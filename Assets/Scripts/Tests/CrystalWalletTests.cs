@@ -287,6 +287,82 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(AdRewardCalculator.Def(AdPlacement.EntropySurge).CrystalAmount, CrystalRules.AdSurgeAmount);
         }
 
+        // ── Phase 4: purchases ──────────────────────────────────────────────
+
+        const string GoogleReceipt =
+            "{\"Store\":\"GooglePlay\",\"TransactionID\":\"GPA.1\",\"Payload\":\"{\\\"json\\\":\\\"{\\\\\\\"orderId\\\\\\\":\\\\\\\"GPA.1\\\\\\\"}\\\",\\\"signature\\\":\\\"c2ln\\\"}\"}";
+        const string AppleReceipt = "{\"Store\":\"AppleAppStore\",\"TransactionID\":\"1000\",\"Payload\":\"TUlJ\"}";
+        const string FakeReceipt  = "{\"Store\":\"fake\",\"TransactionID\":\"x\",\"Payload\":\"ThisIsFakeReceiptData\"}";
+
+        [Test]
+        public void Receipt_ParsesGoogleAndApple_AndTheFakeStoreIsNotRedeemable()
+        {
+            var g = CrystalReceipt.Parse(GoogleReceipt);
+            Assert.AreEqual("GooglePlay", g.Store);
+            Assert.AreEqual("{\"orderId\":\"GPA.1\"}", g.PurchaseData);
+            Assert.AreEqual("c2ln", g.Signature);
+            Assert.IsTrue(g.Redeemable);
+
+            var a = CrystalReceipt.Parse(AppleReceipt);
+            Assert.AreEqual("TUlJ", a.AppleReceipt);
+            Assert.IsTrue(a.Redeemable);
+
+            Assert.IsFalse(CrystalReceipt.Parse(FakeReceipt).Redeemable);
+            Assert.IsFalse(CrystalReceipt.Parse("not json").Redeemable);
+            Assert.IsFalse(CrystalReceipt.Parse(null).Redeemable);
+        }
+
+        [Test]
+        public void Redeem_ReadsTheBalanceFirst_ThenSendsTheReceipt_AndAppliesThePaidBalance()
+        {
+            CrystalWallet.EnabledOverrideForTests = true;
+            var save = NewSave(100);
+            var t = new ScriptedTransport
+            {
+                Reply = (fn, args) => fn == "CrystalWallet"
+                    ? "{\"balance\":100,\"migrated\":true}"
+                    : "{\"outcome\":\"paid\",\"status\":\"VALID\",\"balance\":700}",
+            };
+            PveApi.Transport = t;
+
+            string outcome = CrystalWallet.RedeemAsync("crystals_tier1", GoogleReceipt, 0.99m, "USD").GetAwaiter().GetResult();
+
+            Assert.AreEqual(CrystalRedeemOutcome.Paid, outcome);
+            CollectionAssert.AreEqual(new[] { "CrystalWallet", "CrystalRedeem" }, t.Calls, "the migration runs before a pack is credited");
+            Assert.AreEqual("GooglePlay", t.Args[1]["store"]);
+            Assert.AreEqual("c2ln", t.Args[1]["signature"]);
+            Assert.AreEqual(99, t.Args[1]["localCost"]);
+            Assert.AreEqual(700, save.paidCurrency);
+        }
+
+        [Test]
+        public void Redeem_AnErrorOrUnclearAnswer_KeepsThePurchasePending()
+        {
+            CrystalWallet.EnabledOverrideForTests = true;
+            var save = NewSave(100);
+            PveApi.Transport = new ScriptedTransport
+            {
+                Reply = (fn, args) => fn == "CrystalWallet" ? "{\"balance\":100,\"migrated\":true}" : null,   // network error
+            };
+            Assert.AreEqual(CrystalRedeemOutcome.Retry,
+                CrystalWallet.RedeemAsync("crystals_tier1", GoogleReceipt, 0.99m, "USD").GetAwaiter().GetResult());
+            Assert.AreEqual(100, save.paidCurrency);
+
+            Assert.AreEqual(CrystalRedeemOutcome.Invalid,
+                CrystalWallet.RedeemAsync("crystals_tier1", FakeReceipt, 0.99m, "USD").GetAwaiter().GetResult(),
+                "a receipt the server can't check is confirmed without crystals");
+        }
+
+        [Test]
+        public void Redeem_Offline_BeforeTheFirstBalanceRead_IsRetriedLater()
+        {
+            CrystalWallet.EnabledOverrideForTests = true;
+            NewSave(100);
+            PveApi.Transport = new ScriptedTransport { Reply = (fn, args) => null };
+            Assert.AreEqual(CrystalRedeemOutcome.Retry,
+                CrystalWallet.RedeemAsync("crystals_tier1", GoogleReceipt, 0.99m, "USD").GetAwaiter().GetResult());
+        }
+
         [Test]
         public void MigrationAmount_IsCapped()
         {

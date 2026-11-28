@@ -69,6 +69,47 @@ namespace MobileIdleBuilder
         public const long AdSurgeAmount = 10;
         public const int  AdSurgeDailyCap = 24;
 
+        // ── Purchases (phase 4) ──────────────────────────────────────────────
+
+        /// <summary>
+        /// The Economy real-money purchase id for a crystal pack store product (dashboard: Economy > Real Money
+        /// Purchases, one per pack): the product id in upper case, e.g. crystals_tier1 -> CRYSTALS_TIER1. Null for a
+        /// product that isn't a crystal pack.
+        /// </summary>
+        public static string PurchaseIdFor(string productId)
+        {
+            if (string.IsNullOrEmpty(productId)) return null;
+            foreach (var t in PremiumShopCalculator.CrystalPackTiers)
+                if (t.ProductId == productId) return productId.ToUpperInvariant();
+            return null;
+        }
+
+        /// <summary>Crystals a pack grants (what the Economy purchase's reward must be set to).</summary>
+        public static long PackAmount(string productId)
+        {
+            foreach (var t in PremiumShopCalculator.CrystalPackTiers)
+                if (t.ProductId == productId) return t.CrystalAmount;
+            return 0;
+        }
+
+        /// <summary>
+        /// What a receipt verification status means for the store purchase: Paid and Duplicate confirm it (the
+        /// player has the crystals), Invalid confirms it without crystals (a forged or foreign receipt), and anything
+        /// else keeps it pending so the store delivers it again: a paying player never loses a purchase to an error.
+        /// </summary>
+        public static string RedeemOutcome(string verificationStatus)
+        {
+            switch ((verificationStatus ?? "").ToUpperInvariant())
+            {
+                case "VALID":                     return CrystalRedeemOutcome.Paid;
+                case "INVALIDALREADYREDEEMED":    return CrystalRedeemOutcome.Duplicate;
+                case "INVALIDVERIFICATIONFAILED":
+                case "INVALIDANOTHERPLAYER":
+                case "INVALIDPRODUCTIDMISMATCH":  return CrystalRedeemOutcome.Invalid;
+                default:                          return CrystalRedeemOutcome.Retry;   // VALIDNOTREDEEMED, config, max, unknown
+            }
+        }
+
         /// <summary>Ledger claims older than this many days are dropped (one-time "once" claims are kept).</summary>
         public const int ClaimRetentionDays = 40;
 
@@ -187,6 +228,25 @@ namespace MobileIdleBuilder
         public long balance;
         public long amount;     // credited by this call
         public bool duplicate;  // already paid this period / cap reached: nothing credited, and that's final
+    }
+
+    /// <summary>CrystalRedeem outcomes (<see cref="CrystalRules.RedeemOutcome"/>).</summary>
+    public static class CrystalRedeemOutcome
+    {
+        public const string Paid      = "paid";
+        public const string Duplicate = "duplicate";
+        public const string Invalid   = "invalid";
+        public const string Retry     = "retry";
+    }
+
+    /// <summary>CrystalRedeem response.</summary>
+    [Serializable]
+    public class CrystalRedeemResponse
+    {
+        public string error;
+        public string outcome;      // CrystalRedeemOutcome; empty with an error = retry
+        public string status;       // the store verification status, for the log
+        public long balance;
     }
 
     /// <summary>A grant made while the server couldn't be reached (or not yet sent), kept in the save until it is.</summary>

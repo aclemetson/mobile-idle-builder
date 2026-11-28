@@ -159,6 +159,22 @@ public class ModuleTests
         Assert.DoesNotContain(l.claims, c => c.key.StartsWith("a:daily_login"));
     }
 
+    [Fact]
+    public void CrystalRedeem_MapsPacksAndOnlyConsumesOnADefiniteAnswer()
+    {
+        Assert.Equal("CRYSTALS_TIER1", CrystalRules.PurchaseIdFor("crystals_tier1"));
+        Assert.Equal(20000, CrystalRules.PackAmount("crystals_tier4"));
+        Assert.Null(CrystalRules.PurchaseIdFor("ad_free"));
+        Assert.Equal(CrystalRedeemOutcome.Paid, CrystalRules.RedeemOutcome("VALID"));
+        Assert.Equal(CrystalRedeemOutcome.Duplicate, CrystalRules.RedeemOutcome("INVALIDALREADYREDEEMED"));
+        Assert.Equal(CrystalRedeemOutcome.Invalid, CrystalRules.RedeemOutcome("INVALIDVERIFICATIONFAILED"));
+        Assert.Equal(CrystalRedeemOutcome.Retry, CrystalRules.RedeemOutcome("VALIDNOTREDEEMED"));
+        Assert.Equal(CrystalRedeemOutcome.Retry, CrystalRules.RedeemOutcome("INVALIDCONFIGURATION"));
+        Assert.Equal(CrystalRedeemOutcome.Retry, CrystalRules.RedeemOutcome(null));
+        // The enum names the server API returns are what RedeemOutcome reads.
+        Assert.Equal("VALID", Unity.Services.Economy.Model.PlayerPurchaseGoogleplaystoreResponseVerification.StatusEnum.VALID.ToString());
+    }
+
     sealed class Wrapper { readonly string _j; public Wrapper(string j) => _j = j; public override string ToString() => _j; }
 
     [Fact]
