@@ -1,6 +1,6 @@
 # Feature: Crystals on UGS Economy (server-held balance)
 
-**Status:** spec written 2026-11-28. Phase 1 (wallet + migration) PR #612; phase 2 (spends) PR #613; phase 3 (grants) PR #614; phase 4 (purchases) on feat/economy-4-purchases. Accepted risk: the research skip is priced from the remaining time the client reports.
+**Status:** spec written 2026-11-28. Phase 1 (wallet + migration) PR #612; phase 2 (spends) PR #613; phase 3 (grants) PR #614; phase 4 (purchases) PR #615; phase 5 (docs, dev console) on feat/economy-5-rollout. Code complete; rollout = the dashboard steps in docs/runbooks/economy-setup.md, then economy.enabled on in development, device checks, production. Accepted risk: the research skip is priced from the remaining time the client reports.
 **Size:** XL (5 phases, one PR each).
 **Required reading:** `architecture.md`, `save-system.md`, `economy-balance.md` (Crystals), `feature-flags.md`,
 `tasks/feature-pve-tournaments.md` (Cloud Code module patterns), `../runbooks/pve-backend-setup.md` (deploy).

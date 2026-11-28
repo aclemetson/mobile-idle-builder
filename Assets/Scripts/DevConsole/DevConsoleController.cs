@@ -503,6 +503,21 @@ namespace MobileIdleBuilder.Dev
             // ── PvE backend (phase 3; docs/runbooks/pve-backend-setup.md) ────
             // Results arrive asynchronously and are appended to the log. Using the console marks the save as a
             // dev save, so these joins land in the separate dev brackets.
+            // ── Crystals on UGS Economy (docs/runbooks/economy-setup.md) ─────────
+            _registry.Register("crystals", "Crystal wallet: economy.enabled, server balance read, cached balance, queued grants",
+                _ =>
+                {
+                    var s = SaveManager.Instance?.Current;
+                    return $"economy.enabled={CrystalWallet.Enabled}  serverBalanceRead={CrystalWallet.HasServerBalance}  " +
+                           $"canSpend={CrystalWallet.CanSpend}  cached={s?.paidCurrency ?? 0}  " +
+                           $"queued={s?.pendingCrystalGrants?.Count ?? 0} ({CrystalWallet.PendingSum(s)})  suspended={AccountSuspension.IsSuspended}";
+                });
+
+            _registry.Register("crystals refresh", "Read the server balance now (runs the one-time migration on the first call), then send queued grants",
+                _ => RunPve(CrystalWallet.RefreshAsync(), ok =>
+                    ok ? $"Crystals: server balance read, cached {SaveManager.Instance?.Current?.paidCurrency ?? 0}."
+                       : "Crystals: refresh failed or economy.enabled is off (see the log)."));
+
             _registry.Register("pve status", "PvE server status: week, phase, league, joined, pending rewards",
                 _ => RunPve(PveApi.Status(), FormatPveStatus));
 

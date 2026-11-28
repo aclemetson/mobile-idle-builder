@@ -51,9 +51,13 @@ fallback, for example a player who can no longer open the game, and the only rou
   Do not edit the save key while the player is online: the next autosave overwrites it.
 
 ### Grant or refund crystals
-Crystals live in the save (client-side), not in Economy, so the dashboard cannot grant them. Edit the
-save key's crystal balance in the State tab while the player is offline, and ask them to relaunch. If
-this becomes common, that is the signal to move crystals to UGS Economy.
+- **With `economy.enabled` on** (`docs/runbooks/economy-setup.md`): Player Management -> the player ->
+  **Economy** -> `CRYSTALS` -> edit the balance. The game shows it on the next refresh (launch or resume).
+  The protected `crystal_ledger` item (State tab) shows the one-time migration, the login calendar position
+  and the grants paid per period, which helps with "I didn't get my reward" reports. A purchase that is
+  "being confirmed" means the receipt check hasn't answered yet; it is retried automatically.
+- **With it off** (the save holds the balance): edit the save key's `paidCurrency` in the State tab while the
+  player is offline, and ask them to relaunch.
 
 ### Purge test players (the Editor's leftover guests)
 Every "clear all save" or lost Editor sign-in creates an anonymous player nobody can sign in as again.
@@ -78,9 +82,7 @@ unless you pass `--include-unstamped`.
 The log files hold player ids only; delete them once you're done.
 
 ## Tabs we do not use
-- **Economy:** crystals are client-side for now. A move to Economy (server-authoritative balance, server
-  receipt checks, dashboard grants) is a separate design task once crystal tampering matters; it needs an
-  offline policy first, because every crystal spend would become a network call.
+- **Economy:** used for Crystals once `economy.enabled` is on (`docs/agents/tasks/feature-economy-crystals.md`).
 - **Progression / Leaderboards:** PvE standings are built in Cloud Code (`CloudCode/PveModule`).
 - **Moderation:** built for player reports and chat. Our only player-written content is display names;
   disable the player (Access) for an abusive name.
