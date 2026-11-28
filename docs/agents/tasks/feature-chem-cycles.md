@@ -1,6 +1,6 @@
 # Feature: Chemistry Cycles + Storage building
 
-**Status:** planned 2026-11-28. Phase 1 (Storage on belts) built on `feat/chem-cycles-1-storage`: `storage` building (id 31, after `surplus_containment`, `scripts/storage_building.py`), `StorageSystem`, `StorageRules`, `ChemFormula`, inspector loop list, save field `storageTargets`, `StorageTests`. Phase 2 (Storage in streams) built on `feat/chem-cycles-2-streams` (stacked on phase 1): mouth delivery, side drop for both ports, bank census, open-overflow sale. Phases 3-5 pending.
+**Status:** planned 2026-11-28. Phase 1 (Storage on belts) built on `feat/chem-cycles-1-storage`: `storage` building (id 31, after `surplus_containment`, `scripts/storage_building.py`), `StorageSystem`, `StorageRules`, `ChemFormula`, inspector loop list, save field `storageTargets`, `StorageTests`. Phase 2 (Storage in streams) built on `feat/chem-cycles-2-streams` (stacked on phase 1): mouth delivery, side drop for both ports, bank census, open-overflow sale. Phase 3 (cycle framework, Water + Methane, Feed in, tutorial chapter) built on `feat/chem-cycles-3-cycles`, Editor play-checked 2026-11-28 (loop on its list, loop pay on its two steps only). Phases 4-5 pending.
 **Size:** XL (5 PRs, one per phase below).
 **Required reading:** `architecture.md`, `chemistry-biology.md` (Streams), `data-pipeline.md`, `ecs-patterns.md`,
 `ui-toolkit.md` (inspector), `save-system.md` (BuildingSaveData), `economy-balance.md` (Derived economy),

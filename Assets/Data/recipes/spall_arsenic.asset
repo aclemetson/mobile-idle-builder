@@ -42,3 +42,5 @@ MonoBehaviour:
   isSimplified: 1
   simplificationNote: 'Spallation: a neutron knocks a proton out of selenium, one
     element down.'
+  heat: 0
+  loopEntropy: 0

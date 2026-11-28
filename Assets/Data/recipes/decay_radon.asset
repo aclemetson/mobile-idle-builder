@@ -39,3 +39,5 @@ MonoBehaviour:
   unlocksResearch: {fileID: 0}
   isSimplified: 1
   simplificationNote: Rn-222 decays to Po-218; shown as Polonium.
+  heat: 0
+  loopEntropy: 0

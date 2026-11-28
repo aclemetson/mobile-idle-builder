@@ -4,11 +4,10 @@
 
 Then run MobileIdleBuilder > Import Game Data in the Editor.
 
-Storage is shared (no world). 2x2, ports in local cells, port facing = the way items travel:
-  Loop in      (0,0) facing East  - the belt that closes the loop runs in from the west
-  Loop out     (0,1) facing West  - the first output port: what the loop is short of
-  Overflow out (1,1) facing East  - the second output port: everything the loop does not need
-StorageSystem tells the two outputs apart by order (first Output = Loop out), ConveyorSystem by facing.
+Storage is shared (no world). 2x2. Its final port layout is set by scripts/chemistry_cycles.py (phase 3):
+Loop in on the top-left cell from above, Loop out on the top-right cell upward, Overflow on the bottom-right
+cell downward. StorageSystem tells the two outputs apart by order (first Output = Loop out), ConveyorSystem
+by facing, so the two output ports must face different ways.
 """
 from gamedata_edit import GameData
 
@@ -24,9 +23,9 @@ if not g.has("buildings", "storage"):
                     "loop does not need out of Overflow.",
         is_item_filter=False, is_storage=True, footprint=[2, 2],
         ports=[
-            {"port_type": "Input",  "local_cell": [0, 0], "local_facing": "East"},
-            {"port_type": "Output", "local_cell": [0, 1], "local_facing": "West"},
-            {"port_type": "Output", "local_cell": [1, 1], "local_facing": "East"},
+            {"port_type": "Input",  "local_cell": [0, 1], "local_facing": "South"},
+            {"port_type": "Output", "local_cell": [1, 1], "local_facing": "North"},
+            {"port_type": "Output", "local_cell": [1, 0], "local_facing": "South"},
         ],
         entropy_cost=5000, base_max_output_items=10, base_max_input_items_per_slot=20,
         upgrade_levels=[], storage_upgrade_levels=[], input_upgrade_levels=[],

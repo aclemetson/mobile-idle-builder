@@ -23,6 +23,7 @@ namespace MobileIdleBuilder
         {
             public Dictionary<int, int> Held     = new();   // budget keys in the loop now
             public Dictionary<int, int> Accounted = new();  // input-buffer items already taken out of Held
+            public HashSet<Entity>      Flagged  = new();   // buildings this Storage set OnLoop on
         }
 
         private readonly Dictionary<Entity, Ledger> _ledgers = new();
@@ -74,7 +75,8 @@ namespace MobileIdleBuilder
                 if (censusTick || fresh)
                 {
                     if (!mapsBuilt) { BuildMaps(out segMap, out buildingMap); mapsBuilt = true; }
-                    ledger.Held = Census(e, segMap, buildingMap, out bool closed, out int buildings);
+                    var members = new List<Entity>();
+                    ledger.Held = Census(e, segMap, buildingMap, out bool closed, out int buildings, members);
                     ledger.Accounted.Clear();
                     input = EntityManager.GetBuffer<BuildingInputSlot>(e, isReadOnly: true);
                     for (int i = 0; i < input.Length; i++) ledger.Accounted[input[i].ItemID] = input[i].Quantity;
@@ -82,6 +84,7 @@ namespace MobileIdleBuilder
                     var st = EntityManager.GetComponentData<StorageStatus>(e);
                     st.Closed    = (byte)(closed ? 1 : 0);
                     st.Buildings = buildings;
+                    MarkCycle(e, ledger, members, closed, budget, ref st);
                     EntityManager.SetComponentData(e, st);
                     WriteLoopCounts(EntityManager.GetBuffer<StorageLoopCount>(e), budget, ledger.Held);
                 }
@@ -141,6 +144,39 @@ namespace MobileIdleBuilder
                 SlotBufferUtils.RemoveFromInputBuffer(input, item, moved);
             }
 
+            // Feed in: fresh material, not part of the loop. Same order: a short loop, the reserve, then Overflow.
+            if (EntityManager.HasBuffer<StorageFeedSlot>(e))
+            {
+                var feed = EntityManager.GetBuffer<StorageFeedSlot>(e);
+                for (int i = feed.Length - 1; i >= 0; i--)
+                {
+                    var slot = feed[i];
+                    FilterSystem.RememberSeen(seen, slot.ItemID);
+                    var keys = StorageRules.KeysOfItem(slot.ItemID);
+                    int moved = 0;
+                    for (int u = 0; u < slot.Quantity; u++)
+                    {
+                        var route = StorageRules.RouteArrival(shortfall, reserveRoom, keys);
+                        if (route == StorageRules.Route.Loop && SlotBufferUtils.TotalInOutputBuffer(loopOut) < cap)
+                        {
+                            SlotBufferUtils.AddToOutputBuffer(loopOut, slot.ItemID, 1);
+                            StorageRules.Take(shortfall, keys);
+                            StorageRules.Add(ledger.Held, keys);
+                        }
+                        else if (route != StorageRules.Route.Overflow && StorageRules.Fits(reserveRoom, keys))
+                        {
+                            AddTo(stock, slot.ItemID, 1);
+                            StorageRules.Take(reserveRoom, keys);
+                        }
+                        else if (Total(overflow) < cap) { AddTo(overflow, slot.ItemID, 1); overflowed++; }
+                        else break;
+                        moved++;
+                    }
+                    if (moved >= slot.Quantity) feed.RemoveAt(i);
+                    else if (moved > 0) { slot.Quantity -= moved; feed[i] = slot; }
+                }
+            }
+
             // Top a short loop up from the reserve.
             var stockList = new List<(int, int)>(stock.Length);
             for (int i = 0; i < stock.Length; i++) stockList.Add((stock[i].ItemID, stock[i].Quantity));
@@ -155,6 +191,16 @@ namespace MobileIdleBuilder
                 SlotBufferUtils.AddToOutputBuffer(loopOut, pick, 1);
                 StorageRules.Take(shortfall, keys);
                 StorageRules.Add(ledger.Held, keys);
+            }
+
+            // What Feed in may take next: what the loop still lacks plus the reserve's room.
+            if (EntityManager.HasBuffer<StorageRoom>(e))
+            {
+                var room = EntityManager.GetBuffer<StorageRoom>(e);
+                room.Clear();
+                var sum = new Dictionary<int, int>(shortfall);
+                foreach (var kv in reserveRoom) sum[kv.Key] = (sum.TryGetValue(kv.Key, out var v) ? v : 0) + kv.Value;
+                foreach (var kv in sum) if (kv.Value > 0) room.Add(new StorageRoom { Key = kv.Key, N = kv.Value });
             }
 
             SellOpenOverflow(e, overflow);
@@ -221,7 +267,8 @@ namespace MobileIdleBuilder
         /// building's outputs on, plus Loop out's own queue. <paramref name="closed"/> = the walk got back to Loop in.
         /// </summary>
         private Dictionary<int, int> Census(Entity storage, NativeHashMap<int2, Entity> segMap,
-                                            NativeHashMap<int2, Entity> buildingMap, out bool closed, out int buildings)
+                                            NativeHashMap<int2, Entity> buildingMap, out bool closed, out int buildings,
+                                            List<Entity> members)
         {
             var held = new Dictionary<int, int>();
             closed = false;
@@ -279,6 +326,7 @@ namespace MobileIdleBuilder
                     var b = bldgQueue.Dequeue();
                     if (!seenBldgs.Add(b) || !EntityManager.Exists(b)) continue;
                     buildings++;
+                    members.Add(b);
                     CountSlots(b, held);
                     if (EntityManager.HasComponent<StorageTag>(b)) continue;   // another Storage ends this loop's walk
                     var ports = EntityManager.GetBuffer<PlacedPortData>(b, isReadOnly: true);
@@ -298,7 +346,7 @@ namespace MobileIdleBuilder
         {
             if (!buildingMap.TryGetValue(cell, out var b)) return;
             if (!HasPort(EntityManager, b, cell, dir, PortType.Input)) return;
-            if (b == storage) { if (tail) closed = true; }   // only the loop's own mouth (or belt tail) delivers to it
+            if (b == storage) { if (tail && IsLoopInPort(EntityManager, b, cell, dir)) closed = true; }   // the loop's own mouth only
             else bldgQueue.Enqueue(b);
         }
 
@@ -346,6 +394,60 @@ namespace MobileIdleBuilder
             bldgs.Dispose();
         }
 
+        /// <summary>
+        /// Chem cycles: the loop holds a complete cycle when every step's recipe is set on one of its buildings
+        /// (<see cref="Cycles.Complete"/>). On a closed loop those step buildings get <see cref="RecipeProcessData.OnLoop"/>
+        /// so ProductionSystem pays their loop entropy; buildings that left the loop (or a loop that broke) lose it.
+        /// </summary>
+        private void MarkCycle(Entity storage, Ledger ledger, List<Entity> members, bool closed,
+                               Dictionary<int, int> budget, ref StorageStatus st)
+        {
+            // A loop holding more than its list is being fed from outside (a source on the loop): it is not a
+            // closed cycle, so it earns no loop pay. An empty list keeps nothing in the loop either.
+            bool over = false;
+            foreach (var kv in ledger.Held)
+                if (kv.Value > (budget.TryGetValue(kv.Key, out var want) ? want : 0)) { over = true; break; }
+            st.OverList = (byte)(over ? 1 : 0);
+            bool onList = budget.Count > 0 && !over;
+
+            var recipes = new HashSet<int>();
+            foreach (var m in members)
+                if (EntityManager.HasComponent<RecipeProcessData>(m))
+                    recipes.Add(EntityManager.GetComponentData<RecipeProcessData>(m).RecipeID);
+
+            int complete = Cycles.Complete(recipes, out int best);
+            st.Cycle     = complete + 1;
+            st.NearCycle = best + 1;
+
+            var flag = new HashSet<Entity>();
+            if (closed && onList && complete >= 0)
+                foreach (var m in members)
+                    if (EntityManager.HasComponent<RecipeProcessData>(m)
+                        && Cycles.IsStep(complete, EntityManager.GetComponentData<RecipeProcessData>(m).RecipeID))
+                        flag.Add(m);
+
+            foreach (var m in ledger.Flagged)
+                if (!flag.Contains(m)) SetOnLoop(m, 0);
+            foreach (var m in flag) SetOnLoop(m, 1);
+            ledger.Flagged = flag;
+
+            if (EntityManager.HasBuffer<StorageLoopRecipe>(storage))
+            {
+                var buf = EntityManager.GetBuffer<StorageLoopRecipe>(storage);
+                buf.Clear();
+                foreach (int r in recipes) if (r >= 0) buf.Add(new StorageLoopRecipe { RecipeID = r });
+            }
+        }
+
+        private void SetOnLoop(Entity b, byte on)
+        {
+            if (!EntityManager.Exists(b) || !EntityManager.HasComponent<RecipeProcessData>(b)) return;
+            var rp = EntityManager.GetComponentData<RecipeProcessData>(b);
+            if (rp.OnLoop == on) return;
+            rp.OnLoop = on;
+            EntityManager.SetComponentData(b, rp);
+        }
+
         private void ForgetRemoved(NativeArray<Entity> live)
         {
             if (_ledgers.Count == 0) return;
@@ -353,7 +455,11 @@ namespace MobileIdleBuilder
             for (int i = 0; i < live.Length; i++) keep.Add(live[i]);
             var gone = new List<Entity>();
             foreach (var k in _ledgers.Keys) if (!keep.Contains(k)) gone.Add(k);
-            foreach (var k in gone) _ledgers.Remove(k);
+            foreach (var k in gone)
+            {
+                foreach (var m in _ledgers[k].Flagged) SetOnLoop(m, 0);
+                _ledgers.Remove(k);
+            }
         }
 
         // ── Shared helpers (also used by ConveyorSystem and the inspector) ────
@@ -381,6 +487,53 @@ namespace MobileIdleBuilder
 
         /// <summary>Overflow out: the Storage's second output port.</summary>
         public static bool TryOverflowPort(EntityManager em, Entity e, out PlacedPortData port) => TryOutputPort(em, e, 1, out port);
+
+        /// <summary>The Storage's input port at <paramref name="cell"/> facing <paramref name="dir"/> is its n-th Input
+        /// (0 = Loop in, 1 = Feed in).</summary>
+        private static bool IsInputPort(EntityManager em, Entity e, int2 cell, int dir, int index)
+        {
+            if (!em.HasBuffer<PlacedPortData>(e)) return false;
+            var ports = em.GetBuffer<PlacedPortData>(e, isReadOnly: true);
+            int n = 0;
+            for (int i = 0; i < ports.Length; i++)
+            {
+                if (ports[i].PortType != (int)PortType.Input) continue;
+                if (n++ != index) continue;
+                return ports[i].CellX == cell.x && ports[i].CellY == cell.y && ports[i].Facing == dir;
+            }
+            return false;
+        }
+
+        /// <summary>Loop in: the Storage's first input port, where the loop's mouth (or belt) comes back.</summary>
+        public static bool IsLoopInPort(EntityManager em, Entity e, int2 cell, int dir) => IsInputPort(em, e, cell, dir, 0);
+
+        /// <summary>Feed in: the Storage's second input port, for fresh material from the sources.</summary>
+        public static bool IsFeedPort(EntityManager em, Entity e, int2 cell, int dir) => IsInputPort(em, e, cell, dir, 1);
+
+        /// <summary>Whether Feed in should take an item now (it fits what the loop lacks plus the reserve's room).</summary>
+        public static bool FeedWants(EntityManager em, Entity e, int itemId)
+        {
+            if (!em.HasBuffer<StorageRoom>(e)) return false;
+            var room = em.GetBuffer<StorageRoom>(e, isReadOnly: true);
+            var d = new Dictionary<int, int>();
+            for (int i = 0; i < room.Length; i++) d[room[i].Key] = room[i].N;
+            return StorageRules.Fits(d, StorageRules.KeysOfItem(itemId));
+        }
+
+        /// <summary>Takes an item into Feed in and shrinks its room so one frame cannot over-take.</summary>
+        public static void TakeFeed(EntityManager em, Entity e, int itemId, int qty)
+        {
+            var feed = em.GetBuffer<StorageFeedSlot>(e);
+            bool added = false;
+            for (int i = 0; i < feed.Length && !added; i++)
+                if (feed[i].ItemID == itemId) { var s = feed[i]; s.Quantity += qty; feed[i] = s; added = true; }
+            if (!added) feed.Add(new StorageFeedSlot { ItemID = itemId, Quantity = qty });
+            if (!em.HasBuffer<StorageRoom>(e)) return;
+            var room = em.GetBuffer<StorageRoom>(e);
+            foreach (var (key, n) in StorageRules.KeysOfItem(itemId))
+                for (int i = 0; i < room.Length; i++)
+                    if (room[i].Key == key) { var r = room[i]; r.N -= n * qty; room[i] = r; }
+        }
 
         /// <summary>True when the output port facing <paramref name="facing"/> is the Storage's Overflow port.</summary>
         public static bool IsOverflowFacing(EntityManager em, Entity e, int facing) =>

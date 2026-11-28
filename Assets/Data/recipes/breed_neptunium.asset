@@ -40,3 +40,5 @@ MonoBehaviour:
   isSimplified: 1
   simplificationNote: U-238 captures one of the reactor's own neutrons and beta-decays
     to Np-239.
+  heat: 0
+  loopEntropy: 0

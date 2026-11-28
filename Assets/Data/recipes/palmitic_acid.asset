@@ -41,3 +41,5 @@ MonoBehaviour:
   unlocksResearch: {fileID: 0}
   isSimplified: 0
   simplificationNote: 8 C2H4O2 + 14 H2 -> C16H32O2 + 14 H2O
+  heat: 0
+  loopEntropy: 0

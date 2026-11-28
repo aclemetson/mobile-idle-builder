@@ -60,7 +60,8 @@ namespace MobileIdleBuilder
                     Progress        = 0f,
                     InputsSatisfied = false,
                     IsCrafting      = false,
-                    ByproductEntropy = r != null ? r.EscapeEntropyPerCraft : 0f
+                    ByproductEntropy = r != null ? r.EscapeEntropyPerCraft : 0f,
+                    LoopEntropy      = r != null ? r.loopEntropy : 0f
                 });
 
                 // Recipe input/output slots

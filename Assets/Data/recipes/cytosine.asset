@@ -39,3 +39,5 @@ MonoBehaviour:
   unlocksResearch: {fileID: 0}
   isSimplified: 0
   simplificationNote: 3 HCN + CH2O -> C4H5N3O
+  heat: 0
+  loopEntropy: 0

@@ -121,6 +121,18 @@ MonoBehaviour:
     dialogue: {fileID: 11400000, guid: 0bc2f5a3121eae44ca3ad46e283aca90, type: 2}
   - id: chem_tut_flow
     dialogue: {fileID: 11400000, guid: 8b0076def2dd99749bc2046cf344ac90, type: 2}
+  - id: chem_tut_cycle
+    dialogue: {fileID: 11400000, guid: 84b91d0cf83190e4c85e905931821d8b, type: 2}
+  - id: chem_tut_storage
+    dialogue: {fileID: 11400000, guid: c9ac38124471c2e42b4ed4e4303bcdf6, type: 2}
+  - id: chem_tut_loop
+    dialogue: {fileID: 11400000, guid: c06bc80a9626c604d84fcd81e8154759, type: 2}
+  - id: chem_tut_loop_synth
+    dialogue: {fileID: 11400000, guid: cc1e80bc62a12ae4dbbdf0b76d48c7a1, type: 2}
+  - id: chem_tut_electrolyzer
+    dialogue: {fileID: 11400000, guid: 6525842b794c587458e5e4be8cf21cf8, type: 2}
+  - id: chem_tut_cycle_done
+    dialogue: {fileID: 11400000, guid: 0ad7b2740c1d8af4fb7271e2d3267790, type: 2}
   - id: chem_tut_calorimeter
     dialogue: {fileID: 11400000, guid: ff6fc5db69392d546b77b8ee1e3af969, type: 2}
   - id: chem_tut_bank

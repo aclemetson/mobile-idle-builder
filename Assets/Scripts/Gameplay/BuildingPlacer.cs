@@ -118,7 +118,8 @@ namespace MobileIdleBuilder
                 CraftTime       = craftTime,
                 Progress        = 0f,
                 InputsSatisfied = false,
-                ByproductEntropy = recipe != null ? recipe.EscapeEntropyPerCraft : 0f
+                ByproductEntropy = recipe != null ? recipe.EscapeEntropyPerCraft : 0f,
+                LoopEntropy      = recipe != null ? recipe.loopEntropy : 0f
             });
 
             _em.SetComponentData(entity, new BuildingInventoryConfig
@@ -292,8 +293,11 @@ namespace MobileIdleBuilder
         {
             _em.AddComponent<StorageTag>(entity);
             _em.AddComponentData(entity, new StorageStatus());
+            _em.AddBuffer<StorageLoopRecipe>(entity);
             _em.AddBuffer<StorageStock>(entity);
             _em.AddBuffer<StorageOverflowSlot>(entity);
+            _em.AddBuffer<StorageFeedSlot>(entity);
+            _em.AddBuffer<StorageRoom>(entity);
             _em.AddBuffer<StorageLoopCount>(entity);
             _em.AddBuffer<FilterSeenItem>(entity);   // what has arrived, offered as rows in the inspector
             StorageSystem.WriteTargets(_em.AddBuffer<StorageTarget>(entity), StorageRules.Parse(storageTargets));

@@ -221,7 +221,13 @@ namespace MobileIdleBuilder
             foreach (var (from, bldg, itemID, deliverDir, qty) in buildingDeposits)
             {
                 if (!FrontIsReady(from, itemID)) continue;
-                SlotBufferUtils.AddToInputBuffer(EntityManager.GetBuffer<BuildingInputSlot>(bldg), itemID, qty);
+                var fromCell = EntityManager.GetComponentData<ConveyorSegmentData>(from).Cell;
+                // A Storage's Feed in keeps fresh material apart from what comes back round the loop.
+                if (EntityManager.HasComponent<StorageTag>(bldg)
+                    && StorageSystem.IsFeedPort(EntityManager, bldg, AdjacentCell(fromCell, deliverDir), deliverDir))
+                    StorageSystem.TakeFeed(EntityManager, bldg, itemID, qty);
+                else
+                    SlotBufferUtils.AddToInputBuffer(EntityManager.GetBuffer<BuildingInputSlot>(bldg), itemID, qty);
                 ConveyorItems.RemoveFront(EntityManager, from);
 
                 // The delivery direction may differ from the belt's own exit direction: log it so the
@@ -602,6 +608,25 @@ namespace MobileIdleBuilder
                     if (!buildingMap.TryGetValue(cell, out Entity bldg)) continue;
                     if (EntityManager.HasComponent<EntropySinkTag>(bldg)) continue;
                     if (!HasMatchingPort(bldg, cell, dir, PortType.Input)) continue;
+
+                    // A Storage beside a passing stream takes, at Feed in, only what its loop and reserve still need.
+                    if (EntityManager.HasComponent<StorageTag>(bldg))
+                    {
+                        if (!StorageSystem.IsFeedPort(EntityManager, bldg, cell, dir)) continue;
+                        var passing = EntityManager.GetBuffer<ConveyorItem>(e);
+                        for (int k = 0; k < passing.Length; k++)
+                        {
+                            if (!StorageSystem.FeedWants(EntityManager, bldg, passing[k].ItemID)) continue;
+                            int id = passing[k].ItemID, qty = passing[k].Quantity;
+                            passing.RemoveAt(k);
+                            StorageSystem.TakeFeed(EntityManager, bldg, id, qty);
+                            if (BuildingInputFX.Instance != null) BuildingInputFX.Instance.Trigger(seg.Cell, dir, id);
+                            break;
+                        }
+                        if (passing.Length == 0) break;
+                        continue;
+                    }
+
                     if (!EntityManager.HasComponent<RecipeProcessData>(bldg) || !EntityManager.HasBuffer<RecipeInputSlot>(bldg)) continue;
                     if (EntityManager.GetComponentData<RecipeProcessData>(bldg).RecipeID < 0) continue;
                     if (!EntityManager.HasBuffer<BuildingInputSlot>(bldg) || !EntityManager.HasComponent<BuildingInventoryConfig>(bldg)) continue;

@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1cef400febbad9d449cddb4dbdc51d37, type: 3}
+  m_Name: CycleDatabase
+  m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.CycleDatabaseSO
+  cycles:
+  - id: water_cycle
+    displayName: Water Cycle
+    description: 2 H2 + O2 -> 2 H2O, then 2 H2O -> 2 H2 + O2.
+    research: water_cycle
+    steps:
+    - recipe: water
+      recipeId: 31
+      craftsPerLoop: 1
+      displayName: Water
+      building: Molecular Synthesizer
+    - recipe: electrolysis
+      recipeId: 398
+      craftsPerLoop: 1
+      displayName: Hydrogen Gas
+      building: Electrolyzer
+    loopTarget:
+    - item: hydrogen_gas
+      itemId: 187
+      quantity: 8
+    - item: oxygen_gas
+      itemId: 188
+      quantity: 4
+  - id: methane_cycle
+    displayName: Methane Cycle
+    description: Burn CH4 in O2, split the water, and return CO2 + H2 to CH4 (Sabatier).
+    research: carbon_cycle
+    steps:
+    - recipe: methane_burn
+      recipeId: 399
+      craftsPerLoop: 1
+      displayName: Carbon Dioxide
+      building: Combustor
+    - recipe: electrolysis
+      recipeId: 398
+      craftsPerLoop: 2
+      displayName: Hydrogen Gas
+      building: Electrolyzer
+    - recipe: sabatier
+      recipeId: 400
+      craftsPerLoop: 1
+      displayName: Methane
+      building: Sabatier Reactor
+    loopTarget:
+    - item: methane
+      itemId: 34
+      quantity: 4
+    - item: oxygen_gas
+      itemId: 188
+      quantity: 8

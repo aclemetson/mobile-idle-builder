@@ -230,13 +230,36 @@ namespace MobileIdleBuilder
                            >= System.Math.Max(1, c.minCount);
 
                 case ConditionType.BuildingRecipeSet:
+                {
                     // The recipe set UiEvent fires for any recipe on any building, so it can't tell a
                     // second Combiner set to Neutron from one left on Proton. Read the live recipe.
+                    // min_count (at least 1) buildings must have it: the Chemistry tutorial's second Water synth.
+                    int need = System.Math.Max(1, c.minCount), have = 0;
                     foreach (var (bd, rp, e) in SystemAPI.Query<RefRO<BuildingData>, RefRO<RecipeProcessData>>()
                                                          .WithEntityAccess())
-                        if (MatchesTarget(c, bd.ValueRO, e, ref state) && rp.ValueRO.RecipeID == c.recipeId)
+                        if (MatchesTarget(c, bd.ValueRO, e, ref state) && rp.ValueRO.RecipeID == c.recipeId
+                            && ++have >= need)
                             return true;
                     return false;
+                }
+
+                case ConditionType.StorageTargetSet:
+                    // Chem cycles: a Storage has something on its loop list.
+                    foreach (var (_, e) in SystemAPI.Query<RefRO<StorageStatus>>().WithAll<StorageTag>().WithEntityAccess())
+                        if (SystemAPI.HasBuffer<StorageTarget>(e) && SystemAPI.GetBuffer<StorageTarget>(e).Length > 0)
+                            return true;
+                    return false;
+
+                case ConditionType.CycleRunning:
+                {
+                    // Chem cycles: a Storage's closed loop completes the named cycle (StorageSystem census).
+                    int cycle = Cycles.IndexOf(c.cycleId);
+                    if (cycle < 0) return false;
+                    foreach (var st in SystemAPI.Query<RefRO<StorageStatus>>().WithAll<StorageTag>())
+                        if (st.ValueRO.Closed != 0 && st.ValueRO.Cycle == cycle + 1)
+                            return true;
+                    return false;
+                }
 
                 case ConditionType.ItemCraftedMin:
                     // Automated output belted to the Demon is sold before it can reach the inventory,

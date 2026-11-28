@@ -40,3 +40,5 @@ MonoBehaviour:
   isSimplified: 0
   simplificationNote: Real enrichment separates U-235 from U-238; here the Manipulator
     strips three neutrons, which come out as items.
+  heat: 0
+  loopEntropy: 0
