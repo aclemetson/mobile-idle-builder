@@ -57,6 +57,146 @@ namespace MobileIdleBuilder
         }
 
         static bool InRange(int i, int length) => i >= 0 && i < length;
+
+        // ── Grants (phase 3) ─────────────────────────────────────────────────
+
+        /// <summary>Fixed-amount grants: crystals per grant and grants per UTC day. Mirrors the client constants
+        /// (CyclotronProgress.BonusCrystals, AdRewardCalculator's Crystal Drop and Entropy Surge); a test keeps them equal.</summary>
+        public const long CyclotronAmount = 5;
+        public const int  CyclotronDailyCap = 6;
+        public const long AdDropAmount = 25;
+        public const int  AdDropDailyCap = 1;
+        public const long AdSurgeAmount = 10;
+        public const int  AdSurgeDailyCap = 24;
+
+        /// <summary>Ledger claims older than this many days are dropped (one-time "once" claims are kept).</summary>
+        public const int ClaimRetentionDays = 40;
+
+        public static string Day(DateTime utc) => utc.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+
+        /// <summary>
+        /// The period an achievement's reward belongs to, in server time: Daily = the UTC day, Weekly = the ISO week
+        /// (Monday start, as AchievementService resets), Monthly = the UTC month, anything else (Progression) = once.
+        /// </summary>
+        public static string PeriodKey(string category, DateTime utc)
+        {
+            switch ((category ?? "").ToLowerInvariant())
+            {
+                case "daily":   return "d:" + Day(utc);
+                case "weekly":
+                    int back = ((int)utc.DayOfWeek + 6) % 7;   // days since Monday
+                    return "w:" + Day(utc.Date.AddDays(-back));
+                case "monthly": return "m:" + utc.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture);
+                default:        return "once";
+            }
+        }
+
+        /// <summary>The fixed amount and daily cap of a capped source; false for other sources.</summary>
+        public static bool CappedSource(string source, out long amount, out int dailyCap)
+        {
+            switch (source)
+            {
+                case CrystalSource.Cyclotron: amount = CyclotronAmount; dailyCap = CyclotronDailyCap; return true;
+                case CrystalSource.AdDrop:    amount = AdDropAmount;    dailyCap = AdDropDailyCap;    return true;
+                case CrystalSource.AdSurge:   amount = AdSurgeAmount;   dailyCap = AdSurgeDailyCap;   return true;
+                default: amount = 0; dailyCap = 0; return false;
+            }
+        }
+
+        /// <summary>Drops day-stamped claims older than <see cref="ClaimRetentionDays"/>; "once" claims (no day) stay.</summary>
+        public static void PruneClaims(CrystalLedger ledger, DateTime utc)
+        {
+            if (ledger?.claims == null) return;
+            string cutoff = Day(utc.AddDays(-ClaimRetentionDays));
+            ledger.claims.RemoveAll(c => c == null || (!string.IsNullOrEmpty(c.day) && string.CompareOrdinal(c.day, cutoff) < 0));
+        }
+
+        /// <summary>
+        /// Decides a grant against the ledger and records it there (the caller writes the ledger, then credits the
+        /// amount). <paramref name="achievementReward"/>/<paramref name="achievementCategory"/> come from the server's
+        /// achievement table; <paramref name="loginRewards"/> is the 28-day calendar's crystals; <paramref name="clientLoginIndex"/>
+        /// seeds the server's calendar position on its first login grant. Returns the amount (0 = nothing to pay) and an
+        /// error code for a request that can never be paid.
+        /// </summary>
+        public static long DecideGrant(CrystalLedger ledger, string source, string id, DateTime utc,
+            long achievementReward, string achievementCategory, IReadOnlyList<long> loginRewards, int clientLoginIndex,
+            out bool duplicate, out string error)
+        {
+            duplicate = false; error = null;
+            ledger.claims ??= new List<CrystalClaim>();
+            string day = Day(utc);
+            switch (source)
+            {
+                case CrystalSource.Achievement:
+                {
+                    if (string.IsNullOrEmpty(id) || achievementReward <= 0) { error = CrystalErrors.BadGrant; return 0; }
+                    string period = PeriodKey(achievementCategory, utc);
+                    string key = $"a:{id}:{period}";
+                    if (ledger.claims.Exists(c => c.key == key)) { duplicate = true; return 0; }
+                    ledger.claims.Add(new CrystalClaim { key = key, day = period == "once" ? "" : day, count = 1 });
+                    return achievementReward;
+                }
+                case CrystalSource.Login:
+                {
+                    if (loginRewards == null || loginRewards.Count == 0) { error = CrystalErrors.BadGrant; return 0; }
+                    if (ledger.lastLoginDay == day) { duplicate = true; return 0; }
+                    if (ledger.loginIndex < 0) ledger.loginIndex = Math.Max(0, clientLoginIndex) % loginRewards.Count;
+                    long amount = loginRewards[ledger.loginIndex % loginRewards.Count];
+                    ledger.loginIndex = (ledger.loginIndex + 1) % loginRewards.Count;
+                    ledger.lastLoginDay = day;
+                    return Math.Max(0, amount);
+                }
+                default:
+                {
+                    if (!CappedSource(source, out long amount, out int cap)) { error = CrystalErrors.BadGrant; return 0; }
+                    string key = $"{source}:{day}";
+                    var claim = ledger.claims.Find(c => c.key == key);
+                    if (claim == null) { claim = new CrystalClaim { key = key, day = day }; ledger.claims.Add(claim); }
+                    if (claim.count >= cap) { duplicate = true; return 0; }
+                    claim.count++;
+                    return amount;
+                }
+            }
+        }
+    }
+
+    /// <summary>Where a crystal grant comes from (CrystalGrant's <c>source</c>).</summary>
+    public static class CrystalSource
+    {
+        public const string Achievement = "achievement";   // id = achievement id
+        public const string Login       = "login";         // 28-day calendar
+        public const string Cyclotron   = "cyclotron";     // Cyclotron Kick bonus
+        public const string AdDrop      = "ad_drop";       // Crystal Drop rewarded ad
+        public const string AdSurge     = "ad_surge";      // Entropy Surge ad's crystal roll
+    }
+
+    /// <summary>A one-per-period grant or a per-day counter in the ledger.</summary>
+    [Serializable]
+    public class CrystalClaim
+    {
+        public string key;
+        public string day;      // UTC day it was recorded; "" = keep forever (one-time achievements)
+        public int count;
+    }
+
+    /// <summary>CrystalGrant response.</summary>
+    [Serializable]
+    public class CrystalGrantResponse
+    {
+        public string error;
+        public long balance;
+        public long amount;     // credited by this call
+        public bool duplicate;  // already paid this period / cap reached: nothing credited, and that's final
+    }
+
+    /// <summary>A grant made while the server couldn't be reached (or not yet sent), kept in the save until it is.</summary>
+    [Serializable]
+    public class PendingCrystalGrant
+    {
+        public string source;
+        public string id;
+        public long amount;      // what the cache already shows for it
+        public int loginIndex = -1;
     }
 
     /// <summary>What a crystal spend buys (CrystalSpend's <c>sku</c>).</summary>
@@ -85,6 +225,9 @@ namespace MobileIdleBuilder
         public bool migrated;           // the save balance was carried over (once per player)
         public long migratedAmount;
         public string migratedUtc;
+        public int loginIndex = -1;     // next 28-day calendar position the server pays; -1 = not seeded yet
+        public string lastLoginDay;     // UTC day of the last paid login reward
+        public List<CrystalClaim> claims = new List<CrystalClaim>();
     }
 
     /// <summary>CrystalWallet response: the server balance after any migration.</summary>
@@ -102,5 +245,6 @@ namespace MobileIdleBuilder
         public const string EconomyConfig = "economy_config";   // the CRYSTALS currency is not set up in this environment
         public const string BadSku        = "bad_sku";          // unknown spend or tier
         public const string Insufficient  = "insufficient";     // the server balance is below the price
+        public const string BadGrant      = "bad_grant";        // unknown source / achievement, or nothing to pay for it
     }
 }

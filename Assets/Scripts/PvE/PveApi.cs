@@ -52,8 +52,9 @@ namespace MobileIdleBuilder
         public static Task<PveBoardResponse> Board() =>
             Send<PveBoardResponse>("Board", Args());
 
+        /// <summary>economy: the server pays the reward's crystals into UGS Economy (CrystalWallet.Enabled).</summary>
         public static Task<PveClaimResponse> Claim(string week) =>
-            Send<PveClaimResponse>("Claim", new Dictionary<string, object> { { "week", week } });
+            Send<PveClaimResponse>("Claim", new Dictionary<string, object> { { "week", week }, { "economy", CrystalWallet.Enabled } });
 
         /// <summary>Account deletion step 1: the server removes the caller from their bracket and deletes all their Cloud Save data.</summary>
         public static Task<PveDeleteResponse> DeleteMyData() =>

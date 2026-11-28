@@ -191,7 +191,8 @@ namespace MobileIdleBuilder
             if (!TournamentRules.RewardApplied(save, reward.week))
             {
                 var pool = ItemStars.DiscoveredItemIds(RecipeDatabase.Instance?.Recipes, RecipeKnowledgeService.Current);
-                outcome.starsLanded = TournamentRules.ApplyReward(save, reward, pool, new System.Random());
+                outcome.starsLanded = TournamentRules.ApplyReward(save, reward, pool, new System.Random(),
+                    serverPaysCrystals: CrystalWallet.Enabled);
                 outcome.applied = true;
                 SaveManager.Instance.SaveLocal();
                 GameLogger.Info($"[PvE] Reward {reward.week} applied: {reward.crystals} crystals, {outcome.starsLanded.Count} stars, {reward.strings} Strings.");
@@ -200,6 +201,7 @@ namespace MobileIdleBuilder
             }
             var r = await PveApi.Claim(reward.week);
             if (!string.IsNullOrEmpty(r.error) && r.error != PveErrors.NothingToClaim) outcome.serverError = r.error;
+            if (r.crystalsPaid) _ = CrystalWallet.RefreshAsync();   // the server paid the crystals: show them
             await RefreshAsync();
             return outcome;
         }
@@ -251,6 +253,7 @@ namespace MobileIdleBuilder
                 if (!TournamentRules.RewardApplied(Save, reward.week)) continue;
                 var r = await PveApi.Claim(reward.week);
                 if (string.IsNullOrEmpty(r.error) || r.error == PveErrors.NothingToClaim) { list.Remove(reward); any = true; }
+                if (r.crystalsPaid) _ = CrystalWallet.RefreshAsync();
             }
             if (any) GameLogger.Info("[PvE] Cleared already-applied rewards on the server.");
         }

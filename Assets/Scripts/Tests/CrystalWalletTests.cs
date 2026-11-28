@@ -191,6 +191,102 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(PremiumShopCalculator.CalcResearchSkipCost(90), CrystalRules.Price(CrystalSku.ResearchSkip, 0, 90));
         }
 
+        // ── Phase 3: grants ─────────────────────────────────────────────────
+
+        sealed class ScriptedTransport : IPveTransport
+        {
+            public readonly List<string> Calls = new();
+            public readonly List<Dictionary<string, object>> Args = new();
+            public System.Func<string, Dictionary<string, object>, string> Reply;
+            public Task<string> Call(string function, Dictionary<string, object> args)
+            {
+                Calls.Add(function); Args.Add(args);
+                return Task.FromResult(Reply(function, args));
+            }
+        }
+
+        [Test]
+        public void Credit_Off_AddsToTheSaveOnly()
+        {
+            CrystalWallet.EnabledOverrideForTests = false;
+            var save = NewSave(10);
+            CrystalWallet.Credit(save, CrystalSource.Achievement, "daily_login", 2);
+            Assert.AreEqual(12, save.paidCurrency);
+            Assert.IsEmpty(save.pendingCrystalGrants);
+            Assert.AreEqual(0, _fake.Calls);
+        }
+
+        [Test]
+        public void Credit_BeforeTheFirstRefresh_IsShownAndQueued_ThenMigrationExcludesIt_ThenItIsPaid()
+        {
+            CrystalWallet.EnabledOverrideForTests = true;
+            var save = NewSave(100);
+            var t = new ScriptedTransport
+            {
+                Reply = (fn, args) => fn == "CrystalWallet"
+                    ? "{\"balance\":100,\"migrated\":true,\"migratedAmount\":100}"
+                    : "{\"balance\":105,\"amount\":5}",
+            };
+            PveApi.Transport = t;
+
+            CrystalWallet.Credit(save, CrystalSource.Cyclotron, "", 5);
+            Assert.AreEqual(105, save.paidCurrency, "shown at once");
+            Assert.AreEqual(1, save.pendingCrystalGrants.Count);
+            Assert.IsEmpty(t.Calls, "nothing is sent before the migration");
+
+            Assert.IsTrue(CrystalWallet.RefreshAsync().GetAwaiter().GetResult());
+            CollectionAssert.AreEqual(new[] { "CrystalWallet", "CrystalGrant" }, t.Calls);
+            Assert.AreEqual(100L, t.Args[0]["localBalance"], "the migration carries the save's own balance, not the queued grant");
+            Assert.AreEqual(CrystalSource.Cyclotron, t.Args[1]["source"]);
+            Assert.IsEmpty(save.pendingCrystalGrants);
+            Assert.AreEqual(105, save.paidCurrency);
+        }
+
+        [Test]
+        public void Credit_RefusedByTheServer_LeavesTheQueue_AndTheCacheFollowsTheServer()
+        {
+            CrystalWallet.EnabledOverrideForTests = true;
+            var save = NewSave(50);
+            PveApi.Transport = new ScriptedTransport
+            {
+                Reply = (fn, args) => fn == "CrystalWallet" ? "{\"balance\":50,\"migrated\":true}" : "{\"balance\":50,\"duplicate\":true}",
+            };
+            CrystalWallet.RefreshAsync().GetAwaiter().GetResult();
+
+            CrystalWallet.Credit(save, CrystalSource.AdDrop, "", 25);
+            CrystalWallet.FlushGrantsAsync().GetAwaiter().GetResult();
+            Assert.IsEmpty(save.pendingCrystalGrants);
+            Assert.AreEqual(50, save.paidCurrency, "the cap was reached: the optimistic 25 goes away");
+        }
+
+        [Test]
+        public void Credit_Offline_StaysQueued_AndStaysShown()
+        {
+            CrystalWallet.EnabledOverrideForTests = true;
+            var save = NewSave(0);
+            bool online = true;
+            PveApi.Transport = new ScriptedTransport
+            {
+                Reply = (fn, args) => fn == "CrystalWallet" ? "{\"balance\":0,\"migrated\":true}" : (online ? "{}" : null),
+            };
+            CrystalWallet.RefreshAsync().GetAwaiter().GetResult();
+            online = false;   // an empty reply is a network error
+            CrystalWallet.Credit(save, CrystalSource.Login, "", 10, loginIndex: 3);
+            CrystalWallet.FlushGrantsAsync().GetAwaiter().GetResult();
+            Assert.AreEqual(1, save.pendingCrystalGrants.Count);
+            Assert.AreEqual(3, save.pendingCrystalGrants[0].loginIndex);
+            Assert.AreEqual(10, save.paidCurrency);
+        }
+
+        [Test]
+        public void ServerGrantAmounts_MatchTheGame()
+        {
+            Assert.AreEqual(CyclotronProgress.BonusCrystals, CrystalRules.CyclotronAmount);
+            Assert.AreEqual(AdRewardCalculator.Def(AdPlacement.Crystals).CrystalAmount, CrystalRules.AdDropAmount);
+            Assert.AreEqual(AdRewardCalculator.Def(AdPlacement.Crystals).DailyCap, CrystalRules.AdDropDailyCap);
+            Assert.AreEqual(AdRewardCalculator.Def(AdPlacement.EntropySurge).CrystalAmount, CrystalRules.AdSurgeAmount);
+        }
+
         [Test]
         public void MigrationAmount_IsCapped()
         {

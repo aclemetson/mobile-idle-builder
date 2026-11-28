@@ -402,7 +402,9 @@ namespace MobileIdleBuilder.PveModule
         // ── Claim ─────────────────────────────────────────────────────────
 
         [CloudCodeFunction("Claim")]
-        public async Task<string> Claim(IExecutionContext ctx, string week)
+        /// <param name="economy">The client runs Crystals on UGS Economy (economy.enabled): pay the reward's crystals
+        /// into Economy here, and the client adds none itself (PveClaimResponse.crystalsPaid).</param>
+        public async Task<string> Claim(IExecutionContext ctx, string week, bool economy = false)
         {
             var store = new PveStore(_api, ctx);
             PveReward taken = null;
@@ -418,7 +420,28 @@ namespace MobileIdleBuilder.PveModule
                     return p;
                 },
                 (p, lk) => store.SetProfile(ctx.PlayerId, p, lk));
-            return Ser(taken == null ? new PveClaimResponse { error = PveErrors.NothingToClaim } : new PveClaimResponse { reward = taken });
+            if (taken == null) return Ser(new PveClaimResponse { error = PveErrors.NothingToClaim });
+
+            bool paid = false;
+            if (economy && taken.crystals > 0)
+            {
+                try
+                {
+                    await store.IncrementCrystals(ctx.PlayerId, taken.crystals);
+                    paid = true;
+                }
+                catch
+                {
+                    // Put the reward back so the next claim pays it.
+                    var back = taken;
+                    await PveStore.WithRetry(
+                        () => store.GetProfile(ctx.PlayerId),
+                        p => { p ??= new PveProfile(); if (!p.pendingRewards.Exists(x => x.week == back.week)) p.pendingRewards.Add(back); return p; },
+                        (p, lk) => store.SetProfile(ctx.PlayerId, p, lk));
+                    throw;
+                }
+            }
+            return Ser(new PveClaimResponse { reward = taken, crystalsPaid = paid });
         }
 
         // ── Settlement (scheduled, Sunday 00:00 UTC) ──────────────────────

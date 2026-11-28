@@ -47,7 +47,11 @@ namespace MobileIdleBuilder
             while (sm != null && sm.AwaitingSaveChoice) await Task.Delay(500);
             var save = CurrentSave();
             if (save == null) return false;
-            var r = await CrystalApi.Wallet(save.paidCurrency);
+            // Earned-while-offline grants first, so the balance read includes them. Not before the first read: that
+            // one runs the migration, and the cache must not take a server balance that doesn't hold the save's yet.
+            if (HasServerBalance) await FlushGrantsAsync();
+            // The migration carries the save's own balance: never the optimistic amounts still waiting to be sent.
+            var r = await CrystalApi.Wallet(save.paidCurrency - PendingSum(save));
             if (!string.IsNullOrEmpty(r.error))
             {
                 GameLogger.Warning($"[Crystals] Wallet refresh failed: {r.error}");
@@ -57,17 +61,22 @@ namespace MobileIdleBuilder
                 GameLogger.Info($"[Crystals] Moved {r.migratedAmount}◆ from the save to the server (one time).");
             ApplyServerBalance(CurrentSave() ?? save, r.balance);
             HasServerBalance = true;
+            if (PendingSum(save) > 0) await FlushGrantsAsync();
             return true;
         }
 
-        /// <summary>Writes the server's balance into the save cache (it is saved with the next autosave).</summary>
+        /// <summary>
+        /// Writes the server's balance into the save cache (saved with the next autosave), plus the grants still
+        /// waiting to reach the server: the player already saw those crystals arrive.
+        /// </summary>
         internal static void ApplyServerBalance(SaveData save, long balance)
         {
             if (save == null) return;
-            if (save.paidCurrency != balance)
+            long shown = balance + PendingSum(save);
+            if (save.paidCurrency != shown)
             {
-                GameLogger.Info($"[Crystals] Balance {save.paidCurrency}◆ -> {balance}◆ (server).");
-                save.paidCurrency = balance;
+                GameLogger.Info($"[Crystals] Balance {save.paidCurrency}◆ -> {shown}◆ (server {balance}◆).");
+                save.paidCurrency = shown;
             }
             try { BalanceChanged?.Invoke(); }
             catch (Exception e) { GameLogger.Error($"[Crystals] A BalanceChanged handler failed: {e}"); }
@@ -121,7 +130,7 @@ namespace MobileIdleBuilder
                     return false;
                 }
                 if (save == null) return false;
-                save.paidCurrency = r.balance + r.price;
+                save.paidCurrency = r.balance + PendingSum(save) + r.price;
                 bool applied;
                 try { applied = applyLocal(r.price); }
                 catch (Exception e) { GameLogger.Error($"[Crystals] Applying {sku} failed after the charge: {e}"); applied = false; }
@@ -158,6 +167,64 @@ namespace MobileIdleBuilder
             catch (Exception e) { GameLogger.Error($"[Crystals] A Notice handler failed: {e}"); }
         }
 
+        // ── Grants (phase 3) ─────────────────────────────────────────────────
+
+        /// <summary>
+        /// Adds earned crystals. Off: straight into the save, as before. On: shown at once (added to the cache) and
+        /// queued in the save for the server (CrystalGrant), which checks and pays it; sent now if online, else on
+        /// the next refresh. A grant the server refuses (already paid this period, daily cap) leaves the queue and the
+        /// cache falls back to the server balance.
+        /// </summary>
+        public static void Credit(SaveData save, string source, string id, long amount, int loginIndex = -1)
+        {
+            if (save == null || amount <= 0) return;
+            save.paidCurrency += amount;
+            if (!Enabled) return;
+            save.pendingCrystalGrants ??= new List<PendingCrystalGrant>();
+            save.pendingCrystalGrants.Add(new PendingCrystalGrant { source = source, id = id ?? "", amount = amount, loginIndex = loginIndex });
+            _ = FlushGrantsAsync();
+        }
+
+        static Task s_flush;
+
+        /// <summary>Sends the queued grants, oldest first; stops at the first one that couldn't reach the server.</summary>
+        public static Task FlushGrantsAsync()
+        {
+            if (s_flush != null && !s_flush.IsCompleted) return s_flush;
+            return s_flush = FlushCore();
+        }
+
+        static async Task FlushCore()
+        {
+            var save = CurrentSave();
+            if (!HasServerBalance) return;   // the first refresh (the migration) sends them afterwards
+            while (Enabled && save?.pendingCrystalGrants != null && save.pendingCrystalGrants.Count > 0)
+            {
+                var g = save.pendingCrystalGrants[0];
+                var r = await CrystalApi.Grant(g.source, g.id, g.loginIndex);
+                if (IsTransient(r.error)) return;   // offline / suspended / config: keep it for later
+                save.pendingCrystalGrants.Remove(g);
+                if (!string.IsNullOrEmpty(r.error) || r.duplicate)
+                    GameLogger.Warning($"[Crystals] Grant {g.source}:{g.id} ({g.amount}◆) not paid: {(r.duplicate ? "already paid / cap" : r.error)}.");
+                else
+                    GameLogger.Info($"[Crystals] Grant {g.source}:{g.id} paid {r.amount}◆.");
+                ApplyServerBalance(save, r.balance);
+            }
+        }
+
+        /// <summary>An error that says nothing about the grant itself, so it stays queued.</summary>
+        internal static bool IsTransient(string error) =>
+            !string.IsNullOrEmpty(error) &&
+            (error.StartsWith("network:") || error == PveErrors.Suspended || error == CrystalErrors.EconomyConfig);
+
+        internal static long PendingSum(SaveData save)
+        {
+            long sum = 0;
+            if (save?.pendingCrystalGrants != null)
+                foreach (var g in save.pendingCrystalGrants) if (g != null) sum += g.amount;
+            return sum;
+        }
+
         static SaveData CurrentSave() => SaveOverrideForTests ?? SaveManager.Instance?.Current;
 
         /// <summary>Test seam: the save to read and cache into, instead of SaveManager's.</summary>
@@ -167,7 +234,7 @@ namespace MobileIdleBuilder
         internal static void ResetForTests()
         {
             HasServerBalance = false; s_refresh = null; EnabledOverrideForTests = null; SaveOverrideForTests = null;
-            Busy = false; IsOnlineCheck = () => true;
+            Busy = false; IsOnlineCheck = () => true; s_flush = null;
         }
     }
 
@@ -177,6 +244,10 @@ namespace MobileIdleBuilder
         public static Task<CrystalWalletResponse> Wallet(long localBalance) =>
             PveApi.Send<CrystalWalletResponse>("CrystalWallet",
                 new Dictionary<string, object> { { "localBalance", localBalance } });
+
+        public static Task<CrystalGrantResponse> Grant(string source, string id, int loginIndex) =>
+            PveApi.Send<CrystalGrantResponse>("CrystalGrant", new Dictionary<string, object>
+                { { "source", source }, { "id", id ?? "" }, { "loginIndex", loginIndex } });
 
         public static Task<CrystalSpendResponse> Spend(string sku, int tier, double remainingSeconds) =>
             PveApi.Send<CrystalSpendResponse>("CrystalSpend", new Dictionary<string, object>
