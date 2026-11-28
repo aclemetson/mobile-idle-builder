@@ -66,7 +66,7 @@ namespace MobileIdleBuilder
             return n;
         }
 
-        private static void RememberSeen(DynamicBuffer<FilterSeenItem> seen, int itemId)
+        internal static void RememberSeen(DynamicBuffer<FilterSeenItem> seen, int itemId)
         {
             for (int i = 0; i < seen.Length; i++) if (seen[i].ItemID == itemId) return;
             if (seen.Length >= SeenItemLimit) seen.RemoveAt(0);

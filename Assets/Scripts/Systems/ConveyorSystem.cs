@@ -439,7 +439,7 @@ namespace MobileIdleBuilder
                                   $"has nothing for this side (collector not yet producing?)");
                     continue;
                 }
-                SlotBufferUtils.RemoveFromOutputBuffer(EntityManager.GetBuffer<BuildingOutputSlot>(bldg), itemID, 1);
+                TakeFeedItem(bldg, portFacing, itemID);
                 pulls.Add((e, itemID, seg.IsChainHead ? -1 : bldgDir));
                 if (debugLog)
                     GameLogger.Develop($"[ConveyorSystem] Segment @ {seg.Cell}: pulled itemID={itemID} " +
@@ -902,6 +902,14 @@ namespace MobileIdleBuilder
         /// </summary>
         private int NextFeedItem(Entity building, int portFacing)
         {
+            // A Storage's Overflow port feeds from its own queue (StorageSystem); Loop out from the output buffer.
+            if (EntityManager.HasComponent<StorageTag>(building)
+                && StorageSystem.IsOverflowFacing(EntityManager, building, portFacing))
+            {
+                var over = EntityManager.GetBuffer<StorageOverflowSlot>(building, isReadOnly: true);
+                for (int k = 0; k < over.Length; k++) if (over[k].Quantity > 0) return over[k].ItemID;
+                return -1;
+            }
             if (!EntityManager.HasBuffer<BuildingOutputSlot>(building)) return -1;
             var outputBuf = EntityManager.GetBuffer<BuildingOutputSlot>(building, isReadOnly: true);
             if (outputBuf.Length == 0) return -1;
@@ -912,6 +920,26 @@ namespace MobileIdleBuilder
                 if (outputBuf[k].Quantity > 0 && PortFilterRules.Route(rules, outputBuf[k].ItemID) == portFacing)
                     return outputBuf[k].ItemID;
             return -1;
+        }
+
+        /// <summary>Removes the item <see cref="NextFeedItem"/> picked from the queue that port feeds from.</summary>
+        private void TakeFeedItem(Entity building, int portFacing, int itemID)
+        {
+            if (EntityManager.HasComponent<StorageTag>(building)
+                && StorageSystem.IsOverflowFacing(EntityManager, building, portFacing))
+            {
+                var over = EntityManager.GetBuffer<StorageOverflowSlot>(building);
+                for (int k = 0; k < over.Length; k++)
+                {
+                    if (over[k].ItemID != itemID) continue;
+                    var slot = over[k];
+                    slot.Quantity--;
+                    if (slot.Quantity <= 0) over.RemoveAt(k); else over[k] = slot;
+                    return;
+                }
+                return;
+            }
+            SlotBufferUtils.RemoveFromOutputBuffer(EntityManager.GetBuffer<BuildingOutputSlot>(building), itemID, 1);
         }
 
         private bool HasMatchingPort(Entity building, int2 portCell, int dir, PortType required)
