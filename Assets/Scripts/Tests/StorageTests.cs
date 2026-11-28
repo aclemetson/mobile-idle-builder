@@ -266,6 +266,58 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(1, Stock(storage, ItemA), "from the reserve");
         }
 
+        // ── Live: a stream loop (Chemistry, phase 2) ─────────────────────────
+
+        /// <summary>The same loop as a stream: (-1,1) beside Loop out flows south to its mouth (-1,0) at Loop in.</summary>
+        (Entity head, Entity tail) LoopStream()
+        {
+            var (head, tail) = LoopBelt();
+            foreach (var s in new[] { head, tail })
+                _em.AddComponentData(s, new StreamSegment { Flow = 10f, HasSource = 1 });
+            var rules = _em.CreateEntity();
+            _em.AddComponentData(rules, new ActiveWorldRules { StreamTransport = 1 });
+            return (head, tail);
+        }
+
+        [Test]
+        public void Stream_StorageAtTheMouth_ClosesTheLoop_OpenOverflowIsSold()
+        {
+            var storage = CreateStorage((ItemA, 2));
+            var (head, tail) = LoopStream();
+            SlotBufferUtils.AddToInputBuffer(_em.GetBuffer<BuildingInputSlot>(storage), ItemA, 6);
+
+            Tick(40);
+
+            Assert.AreEqual(1, _em.GetComponentData<StorageStatus>(storage).Closed, "the stream's mouth is this Storage");
+            Assert.AreEqual(2, InLoop(storage, head, tail), "Loop out drops beside the head, the mouth brings them back");
+            Assert.AreEqual(2, Stock(storage, ItemA));
+            Assert.AreEqual(0, Overflow(storage), "no stream at Overflow: sold at the surplus rate, never stuck");
+        }
+
+        [Test]
+        public void Stream_ItemsInABankBuilding_CountAsInTheLoop()
+        {
+            var storage = CreateStorage((ItemA, 2));
+            var (head, tail) = LoopStream();
+
+            // A bank building beside the head, its input facing the stream, already holding one.
+            var bank = _em.CreateEntity();
+            _em.AddComponentData(bank, new BuildingData { IsActive = true, ProductionSpeed = 1f });
+            _em.AddComponentData(bank, new GridPosition { Cell = new int2(-2, 1) });
+            _em.AddBuffer<BuildingInputSlot>(bank);
+            _em.AddBuffer<BuildingOutputSlot>(bank);
+            _em.AddBuffer<PlacedPortData>(bank).Add(new PlacedPortData
+                { PortType = (int)PortType.Input, CellX = -2, CellY = 1, Facing = West });
+            SlotBufferUtils.AddToInputBuffer(_em.GetBuffer<BuildingInputSlot>(bank), ItemA, 1);
+
+            SlotBufferUtils.AddToInputBuffer(_em.GetBuffer<BuildingInputSlot>(storage), ItemA, 5);
+            Tick(40);
+
+            Assert.AreEqual(1, InLoop(storage, head, tail), "only one more is released: the bank holds the other");
+            Assert.AreEqual(2, Stock(storage, ItemA));
+            Assert.AreEqual(1, _em.GetComponentData<StorageStatus>(storage).Buildings, "the bank is on the loop");
+        }
+
         [Test]
         public void NoLoopList_EverythingOverflows_OverflowFeedsItsBelt()
         {
