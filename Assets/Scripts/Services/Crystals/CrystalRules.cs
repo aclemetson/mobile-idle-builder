@@ -4,17 +4,50 @@ using System.Collections.Generic;
 namespace MobileIdleBuilder
 {
     /// <summary>
-    /// Crystals on UGS Economy (docs/agents/tasks/feature-economy-crystals.md): rules and models shared by the
-    /// client and the Cloud Code module (compiled into both, like PveRules). The server holds the balance;
-    /// SaveData.paidCurrency is only the display cache while <c>economy.enabled</c> is on.
+    /// Server-held Crystals (docs/agents/tasks/feature-economy-crystals.md): rules and models shared by the client and
+    /// the Cloud Code module (compiled into both, like PveRules). The balance lives in the protected Cloud Save item
+    /// <see cref="LedgerKey"/> (UGS Economy closed to new projects in 2026); SaveData.paidCurrency is only the display
+    /// cache while <c>economy.enabled</c> is on.
     /// </summary>
     public static class CrystalRules
     {
-        /// <summary>The Economy currency id (dashboard: Economy > Currencies).</summary>
-        public const string CurrencyId = "CRYSTALS";
-
-        /// <summary>Protected Cloud Save player item: the client may read it, only the server writes it.</summary>
+        /// <summary>Protected Cloud Save player item holding the balance and its records: the client may read it, only
+        /// the server writes it.</summary>
         public const string LedgerKey = "crystal_ledger";
+
+        /// <summary>Custom item (made by hand in the dashboard) with the receipt-check settings: <see cref="CrystalSettings"/>.</summary>
+        public const string SettingsId  = "crystal_settings";
+        public const string SettingsKey = "settings";
+
+        /// <summary>Private custom item with one key per redeemed store order, project-wide (<see cref="OrderKey"/>).</summary>
+        public const string OrdersId = "crystal_orders";
+
+        /// <summary>Spends <paramref name="price"/> from the ledger balance; false (nothing changed) when it's short.</summary>
+        public static bool TrySpend(CrystalLedger ledger, long price)
+        {
+            if (ledger == null || price <= 0 || ledger.balance < price) return false;
+            ledger.balance -= price;
+            return true;
+        }
+
+        /// <summary>A Cloud Save key for a store order: prefix + 40 hex of SHA-256(id), within the 50-char key limit.</summary>
+        public static string OrderKey(string prefix, string orderId)
+        {
+            using var sha = System.Security.Cryptography.SHA256.Create();
+            var hash = sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(orderId ?? ""));
+            var sb = new System.Text.StringBuilder(prefix + "_", 44);
+            for (int i = 0; i < 20; i++) sb.Append(hash[i].ToString("x2"));
+            return sb.ToString();
+        }
+
+        /// <summary>Records an order in the player's ledger; false when it was already paid there.</summary>
+        public static bool RecordOrder(CrystalLedger ledger, string orderKey)
+        {
+            ledger.orders ??= new List<string>();
+            if (ledger.orders.Contains(orderKey)) return false;
+            ledger.orders.Add(orderKey);
+            return true;
+        }
 
         /// <summary>
         /// Most crystals the one-time migration carries over from a save: ten of the largest pack (20,000◆). Real
@@ -71,43 +104,12 @@ namespace MobileIdleBuilder
 
         // ── Purchases (phase 4) ──────────────────────────────────────────────
 
-        /// <summary>
-        /// The Economy real-money purchase id for a crystal pack store product (dashboard: Economy > Real Money
-        /// Purchases, one per pack): the product id in upper case, e.g. crystals_tier1 -> CRYSTALS_TIER1. Null for a
-        /// product that isn't a crystal pack.
-        /// </summary>
-        public static string PurchaseIdFor(string productId)
-        {
-            if (string.IsNullOrEmpty(productId)) return null;
-            foreach (var t in PremiumShopCalculator.CrystalPackTiers)
-                if (t.ProductId == productId) return productId.ToUpperInvariant();
-            return null;
-        }
-
-        /// <summary>Crystals a pack grants (what the Economy purchase's reward must be set to).</summary>
+        /// <summary>Crystals a crystal pack store product grants; 0 for a product that isn't a crystal pack.</summary>
         public static long PackAmount(string productId)
         {
             foreach (var t in PremiumShopCalculator.CrystalPackTiers)
                 if (t.ProductId == productId) return t.CrystalAmount;
             return 0;
-        }
-
-        /// <summary>
-        /// What a receipt verification status means for the store purchase: Paid and Duplicate confirm it (the
-        /// player has the crystals), Invalid confirms it without crystals (a forged or foreign receipt), and anything
-        /// else keeps it pending so the store delivers it again: a paying player never loses a purchase to an error.
-        /// </summary>
-        public static string RedeemOutcome(string verificationStatus)
-        {
-            switch ((verificationStatus ?? "").ToUpperInvariant())
-            {
-                case "VALID":                     return CrystalRedeemOutcome.Paid;
-                case "INVALIDALREADYREDEEMED":    return CrystalRedeemOutcome.Duplicate;
-                case "INVALIDVERIFICATIONFAILED":
-                case "INVALIDANOTHERPLAYER":
-                case "INVALIDPRODUCTIDMISMATCH":  return CrystalRedeemOutcome.Invalid;
-                default:                          return CrystalRedeemOutcome.Retry;   // VALIDNOTREDEEMED, config, max, unknown
-            }
         }
 
         /// <summary>Ledger claims older than this many days are dropped (one-time "once" claims are kept).</summary>
@@ -245,7 +247,7 @@ namespace MobileIdleBuilder
     {
         public string error;
         public string outcome;      // CrystalRedeemOutcome; empty with an error = retry
-        public string status;       // the store verification status, for the log
+        public string status;       // what the receipt check found, for the log
         public long balance;
     }
 
@@ -285,9 +287,32 @@ namespace MobileIdleBuilder
         public bool migrated;           // the save balance was carried over (once per player)
         public long migratedAmount;
         public string migratedUtc;
+        public long balance;            // THE crystal balance (server-held); edit it here to grant or refund (support runbook)
         public int loginIndex = -1;     // next 28-day calendar position the server pays; -1 = not seeded yet
         public string lastLoginDay;     // UTC day of the last paid login reward
         public List<CrystalClaim> claims = new List<CrystalClaim>();
+        public List<string> orders = new List<string>();   // store orders paid to this player (OrderKey)
+    }
+
+    /// <summary>Receipt-check settings (custom item crystal_settings / settings, made by hand per environment).</summary>
+    [Serializable]
+    public class CrystalSettings
+    {
+        public string googlePlayPublicKey;   // Play Console > Monetize > Monetization setup > Licensing (base64)
+        public string packageName;           // com.clemtek.mobileidlebuilder; blank = not checked
+    }
+
+    /// <summary>A redeemed store order (crystal_orders / OrderKey), project-wide.</summary>
+    [Serializable]
+    public class CrystalOrder
+    {
+        public string playerId;
+        public string productId;
+        public string store;
+        public string utc;
+        public int localCost;
+        public string localCurrency;
+        public bool paid;
     }
 
     /// <summary>CrystalWallet response: the server balance after any migration.</summary>
@@ -302,7 +327,7 @@ namespace MobileIdleBuilder
 
     public static class CrystalErrors
     {
-        public const string EconomyConfig = "economy_config";   // the CRYSTALS currency is not set up in this environment
+        public const string NotConfigured = "not_configured";   // crystal_settings is missing its receipt key here
         public const string BadSku        = "bad_sku";          // unknown spend or tier
         public const string Insufficient  = "insufficient";     // the server balance is below the price
         public const string BadGrant      = "bad_grant";        // unknown source / achievement, or nothing to pay for it

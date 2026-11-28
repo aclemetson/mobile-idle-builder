@@ -175,7 +175,7 @@ namespace MobileIdleBuilder.PveModule
             _api.CloudSaveData.SetProtectedItemAsync(_ctx, _ctx.ServiceToken, _ctx.ProjectId, playerId,
                 new SetItemBody(PveRules.ProfileKey, Serialize(profile), string.IsNullOrEmpty(writeLock) ? null : writeLock));
 
-        // ── Crystals (UGS Economy + the protected crystal_ledger item) ─────
+        // ── Crystals (the protected crystal_ledger item holds the balance) ─────
 
         public async Task<Locked<CrystalLedger>> GetLedger(string playerId)
         {
@@ -196,31 +196,14 @@ namespace MobileIdleBuilder.PveModule
             _api.CloudSaveData.SetProtectedItemAsync(_ctx, _ctx.ServiceToken, _ctx.ProjectId, playerId,
                 new SetItemBody(CrystalRules.LedgerKey, Serialize(ledger), string.IsNullOrEmpty(writeLock) ? null : writeLock));
 
-        /// <summary>The player's Crystals balance, or null when the currency isn't configured (and published) here.</summary>
-        public async Task<long?> GetCrystals(string playerId)
+        /// <summary>Adds <paramref name="amount"/> (> 0) Crystals to the ledger balance (tournament rewards); returns the new balance.</summary>
+        public async Task<long> AddCrystals(string playerId, long amount)
         {
-            var res = await _api.EconomyCurrencies.GetPlayerCurrenciesAsync(_ctx, _ctx.ServiceToken, _ctx.ProjectId, playerId);
-            foreach (var c in res.Data.Results ?? new List<Unity.Services.Economy.Model.CurrencyBalanceResponse>())
-                if (c.CurrencyId == CrystalRules.CurrencyId) return c.Balance;
-            return null;
-        }
-
-        /// <summary>Adds <paramref name="amount"/> (> 0) Crystals; returns the new balance.</summary>
-        public async Task<long> IncrementCrystals(string playerId, long amount)
-        {
-            var res = await _api.EconomyCurrencies.IncrementPlayerCurrencyBalanceAsync(_ctx, _ctx.ServiceToken,
-                _ctx.ProjectId, playerId, CrystalRules.CurrencyId,
-                new Unity.Services.Economy.Model.CurrencyModifyBalanceRequest(CrystalRules.CurrencyId, amount, null));
-            return res.Data.Balance;
-        }
-
-        /// <summary>Removes <paramref name="amount"/> (> 0) Crystals; returns the new balance. Economy refuses to go below zero.</summary>
-        public async Task<long> DecrementCrystals(string playerId, long amount)
-        {
-            var res = await _api.EconomyCurrencies.DecrementPlayerCurrencyBalanceAsync(_ctx, _ctx.ServiceToken,
-                _ctx.ProjectId, playerId, CrystalRules.CurrencyId,
-                new Unity.Services.Economy.Model.CurrencyModifyBalanceRequest(CrystalRules.CurrencyId, amount, null));
-            return res.Data.Balance;
+            var l = await WithRetry(
+                () => GetLedger(playerId),
+                cur => { cur ??= new CrystalLedger(); cur.balance += amount; return cur; },
+                (cur, lk) => SetLedger(playerId, cur, lk));
+            return l.balance;
         }
 
         // ── Player names ──────────────────────────────────────────────────

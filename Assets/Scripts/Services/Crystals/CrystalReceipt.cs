@@ -4,7 +4,7 @@ using UnityEngine;
 namespace MobileIdleBuilder
 {
     /// <summary>
-    /// Pulls what Economy's receipt check needs out of a Unity IAP receipt (Product.receipt):
+    /// Pulls what the server's receipt check (Cloud Code CrystalRedeem) needs out of a Unity IAP receipt (Product.receipt):
     /// <c>{"Store":"GooglePlay","TransactionID":"...","Payload":"{\"json\":\"...\",\"signature\":\"...\"}"}</c> on Google
     /// Play (purchase data + signature) and <c>{"Store":"AppleAppStore",...,"Payload":"&lt;base64 receipt&gt;"}</c> on iOS.
     /// </summary>
@@ -14,16 +14,18 @@ namespace MobileIdleBuilder
         public readonly string PurchaseData;
         public readonly string Signature;
         public readonly string AppleReceipt;
+        public readonly string TransactionId;
 
-        CrystalReceipt(string store, string purchaseData, string signature, string appleReceipt)
+        CrystalReceipt(string store, string purchaseData, string signature, string appleReceipt, string transactionId)
         {
             Store = store; PurchaseData = purchaseData; Signature = signature; AppleReceipt = appleReceipt;
+            TransactionId = transactionId;
         }
 
         /// <summary>Google Play or App Store with the parts its check needs. The Editor's fake store is not.</summary>
         public bool Redeemable =>
             (Store == "GooglePlay" && !string.IsNullOrEmpty(PurchaseData) && !string.IsNullOrEmpty(Signature)) ||
-            (Store == "AppleAppStore" && !string.IsNullOrEmpty(AppleReceipt));
+            (Store == "AppleAppStore" && !string.IsNullOrEmpty(AppleReceipt) && !string.IsNullOrEmpty(TransactionId));
 
         [Serializable] class Outer { public string Store; public string TransactionID; public string Payload; }
         [Serializable] class GooglePayload { public string json; public string signature; }
@@ -41,11 +43,11 @@ namespace MobileIdleBuilder
                 GooglePayload p = null;
                 try { p = string.IsNullOrEmpty(outer.Payload) ? null : JsonUtility.FromJson<GooglePayload>(outer.Payload); }
                 catch (Exception) { /* unreadable payload: not redeemable */ }
-                return new CrystalReceipt(outer.Store, p?.json, p?.signature, null);
+                return new CrystalReceipt(outer.Store, p?.json, p?.signature, null, outer.TransactionID);
             }
             if (outer.Store == "AppleAppStore")
-                return new CrystalReceipt(outer.Store, null, null, outer.Payload);
-            return new CrystalReceipt(outer.Store, null, null, null);
+                return new CrystalReceipt(outer.Store, null, null, outer.Payload, outer.TransactionID);
+            return new CrystalReceipt(outer.Store, null, null, null, outer.TransactionID);
         }
     }
 }

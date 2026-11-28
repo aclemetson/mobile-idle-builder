@@ -402,8 +402,8 @@ namespace MobileIdleBuilder.PveModule
         // ── Claim ─────────────────────────────────────────────────────────
 
         [CloudCodeFunction("Claim")]
-        /// <param name="economy">The client runs Crystals on UGS Economy (economy.enabled): pay the reward's crystals
-        /// into Economy here, and the client adds none itself (PveClaimResponse.crystalsPaid).</param>
+        /// <param name="economy">The client runs server-held Crystals (economy.enabled): pay the reward's crystals into
+        /// the crystal_ledger here, and the client adds none itself (PveClaimResponse.crystalsPaid).</param>
         public async Task<string> Claim(IExecutionContext ctx, string week, bool economy = false)
         {
             var store = new PveStore(_api, ctx);
@@ -427,7 +427,7 @@ namespace MobileIdleBuilder.PveModule
             {
                 try
                 {
-                    await store.IncrementCrystals(ctx.PlayerId, taken.crystals);
+                    await store.AddCrystals(ctx.PlayerId, taken.crystals);
                     paid = true;
                 }
                 catch

@@ -52,7 +52,7 @@ namespace MobileIdleBuilder
         public static Task<PveBoardResponse> Board() =>
             Send<PveBoardResponse>("Board", Args());
 
-        /// <summary>economy: the server pays the reward's crystals into UGS Economy (CrystalWallet.Enabled).</summary>
+        /// <summary>economy: the server pays the reward's crystals into the crystal_ledger (CrystalWallet.Enabled).</summary>
         public static Task<PveClaimResponse> Claim(string week) =>
             Send<PveClaimResponse>("Claim", new Dictionary<string, object> { { "week", week }, { "economy", CrystalWallet.Enabled } });
 

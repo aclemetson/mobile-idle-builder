@@ -136,7 +136,7 @@ namespace MobileIdleBuilder
         /// <paramref name="starPool"/> (discovered items), and records the week. Returns where each star landed;
         /// empty (and nothing changed) when the week was already applied.
         /// </summary>
-        /// <param name="serverPaysCrystals">economy.enabled: the crystals are paid into UGS Economy by the server's Claim,
+        /// <param name="serverPaysCrystals">economy.enabled: the crystals are paid into the server's crystal_ledger by its Claim,
         /// so none are added here.</param>
         public static System.Collections.Generic.List<string> ApplyReward(SaveData save, PveReward reward,
             System.Collections.Generic.IReadOnlyList<string> starPool, Random rng, bool serverPaysCrystals = false)

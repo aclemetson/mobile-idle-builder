@@ -5,7 +5,8 @@ using System.Threading.Tasks;
 namespace MobileIdleBuilder
 {
     /// <summary>
-    /// Client side of Crystals on UGS Economy (docs/agents/tasks/feature-economy-crystals.md). While
+    /// Client side of server-held Crystals (docs/agents/tasks/feature-economy-crystals.md; the balance is the Cloud Save
+    /// crystal_ledger, UGS Economy having closed to new projects). While
     /// <c>economy.enabled</c> is on, the server holds the balance and <see cref="SaveData.paidCurrency"/> is only the
     /// cached copy the HUD shows (and shows offline). Off: nothing here runs and the save is the balance, as shipped.
     ///
@@ -136,7 +137,7 @@ namespace MobileIdleBuilder
                 catch (Exception e) { GameLogger.Error($"[Crystals] Applying {sku} failed after the charge: {e}"); applied = false; }
                 if (!applied)
                     GameLogger.Error($"[Crystals] {sku}#{tier} was charged {r.price}◆ but could not be applied (state changed). " +
-                                     "Refund it from Player Management > Economy if the player reports it.");
+                                     "Refund it in Player Management > State > crystal_ledger.balance if the player reports it.");
                 ApplyServerBalance(save, r.balance);
                 GameLogger.Info($"[Crystals] Spent {r.price}◆ on {sku}#{tier}; balance {r.balance}◆.");
                 return applied;
@@ -155,7 +156,7 @@ namespace MobileIdleBuilder
             return error switch
             {
                 CrystalErrors.Insufficient  => "Not enough crystals.",
-                CrystalErrors.EconomyConfig => "Crystal purchases are unavailable right now.",
+                CrystalErrors.NotConfigured => "Crystal purchases are unavailable right now.",
                 _                           => "That purchase didn't go through. Try again.",
             };
         }
@@ -170,7 +171,7 @@ namespace MobileIdleBuilder
         // ── Purchases (phase 4) ──────────────────────────────────────────────
 
         /// <summary>
-        /// Redeems a crystal pack store purchase on the server (Economy checks the receipt and grants the pack).
+        /// Redeems a crystal pack store purchase on the server (Cloud Code checks the receipt and grants the pack).
         /// Returns a CrystalRedeemOutcome: Paid / Duplicate (the player has the crystals: confirm the purchase),
         /// Invalid (confirm it, no crystals), Retry (leave it pending; the store delivers it again).
         /// </summary>
@@ -187,7 +188,7 @@ namespace MobileIdleBuilder
             // The first balance read runs the migration; a pack credited before it would be counted twice.
             if (!HasServerBalance && !await RefreshAsync()) return CrystalRedeemOutcome.Retry;
 
-            int localCost = (int)Math.Round(localPrice * 100m);   // minor units (cents), for Economy's purchase record
+            int localCost = (int)Math.Round(localPrice * 100m);   // minor units (cents), kept on the server's order record
             var r = await CrystalApi.Redeem(receipt, productId, localCost, currency ?? "");
             if (!string.IsNullOrEmpty(r.error) || string.IsNullOrEmpty(r.outcome))
             {
@@ -251,7 +252,7 @@ namespace MobileIdleBuilder
         /// <summary>An error that says nothing about the grant itself, so it stays queued.</summary>
         internal static bool IsTransient(string error) =>
             !string.IsNullOrEmpty(error) &&
-            (error.StartsWith("network:") || error == PveErrors.Suspended || error == CrystalErrors.EconomyConfig);
+            (error.StartsWith("network:") || error == PveErrors.Suspended || error == CrystalErrors.NotConfigured);
 
         internal static long PendingSum(SaveData save)
         {
@@ -286,7 +287,8 @@ namespace MobileIdleBuilder
             {
                 { "store", receipt.Store }, { "productId", productId },
                 { "purchaseData", receipt.PurchaseData ?? "" }, { "signature", receipt.Signature ?? "" },
-                { "receipt", receipt.AppleReceipt ?? "" }, { "localCost", localCost }, { "localCurrency", currency ?? "" },
+                { "receipt", receipt.AppleReceipt ?? "" }, { "transactionId", receipt.TransactionId ?? "" },
+                { "localCost", localCost }, { "localCurrency", currency ?? "" },
             });
 
         public static Task<CrystalGrantResponse> Grant(string source, string id, int loginIndex) =>

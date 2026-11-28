@@ -52,9 +52,11 @@ fallback, for example a player who can no longer open the game, and the only rou
 
 ### Grant or refund crystals
 - **With `economy.enabled` on** (`docs/runbooks/economy-setup.md`): Player Management -> the player ->
-  **Economy** -> `CRYSTALS` -> edit the balance. The game shows it on the next refresh (launch or resume).
-  The protected `crystal_ledger` item (State tab) shows the one-time migration, the login calendar position
-  and the grants paid per period, which helps with "I didn't get my reward" reports. A purchase that is
+  **State** -> the protected item `crystal_ledger` -> edit `balance`, preferably while the player is offline (a
+  purchase landing at the same moment would overwrite the edit). The game shows it on the next refresh (launch or
+  resume). The same item shows the one-time migration, the login calendar position, the grants paid per period
+  and the store orders paid, which helps with "I didn't get my reward" reports. A store order is recorded
+  project-wide in the custom item `crystal_orders`. A purchase that is
   "being confirmed" means the receipt check hasn't answered yet; it is retried automatically.
 - **With it off** (the save holds the balance): edit the save key's `paidCurrency` in the State tab while the
   player is offline, and ask them to relaunch.
@@ -82,7 +84,8 @@ unless you pass `--include-unstamped`.
 The log files hold player ids only; delete them once you're done.
 
 ## Tabs we do not use
-- **Economy:** used for Crystals once `economy.enabled` is on (`docs/agents/tasks/feature-economy-crystals.md`).
+- **Economy:** closed to new projects (2026-09-08). Crystals are server-held in Cloud Save instead
+  (`docs/agents/tasks/feature-economy-crystals.md`).
 - **Progression / Leaderboards:** PvE standings are built in Cloud Code (`CloudCode/PveModule`).
 - **Moderation:** built for player reports and chat. Our only player-written content is display names;
   disable the player (Access) for an abusive name.
