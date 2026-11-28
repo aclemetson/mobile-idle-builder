@@ -318,6 +318,56 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(1, _em.GetComponentData<StorageStatus>(storage).Buildings, "the bank is on the loop");
         }
 
+        // ── Live: cycles (phase 3) ───────────────────────────────────────────
+
+        Entity Bank(int2 cell, int recipeId)
+        {
+            var e = _em.CreateEntity();
+            _em.AddComponentData(e, new BuildingData { IsActive = true, ProductionSpeed = 1f });
+            _em.AddComponentData(e, new GridPosition { Cell = cell });
+            _em.AddComponentData(e, new RecipeProcessData { RecipeID = recipeId, CraftTime = 1f });
+            _em.AddBuffer<BuildingInputSlot>(e);
+            _em.AddBuffer<BuildingOutputSlot>(e);
+            _em.AddBuffer<PlacedPortData>(e).Add(new PlacedPortData
+                { PortType = (int)PortType.Input, CellX = cell.x, CellY = cell.y, Facing = West });
+            return e;
+        }
+
+        byte OnLoop(Entity e) => _em.GetComponentData<RecipeProcessData>(e).OnLoop;
+
+        [Test]
+        public void Cycle_CompleteOnAClosedLoop_FlagsItsSteps_AndAMissingStepUnflagsThem()
+        {
+            Cycles.SetForTesting(new[]
+            {
+                new CycleDef { id = "w", steps = new[] { new CycleStep { recipeId = 901 }, new CycleStep { recipeId = 902 } } },
+            });
+            try
+            {
+                var storage = CreateStorage((ItemA, 1));
+                LoopStream();
+                var burn  = Bank(new int2(-2, 1), 901);
+                var split = Bank(new int2(-2, 0), 902);
+
+                Tick(6);
+                Assert.AreEqual(1, _em.GetComponentData<StorageStatus>(storage).Cycle, "the loop runs cycle 0 (+1)");
+                Assert.AreEqual(1, OnLoop(burn));
+                Assert.AreEqual(1, OnLoop(split));
+
+                var rp = _em.GetComponentData<RecipeProcessData>(split);
+                rp.RecipeID = 903;
+                _em.SetComponentData(split, rp);
+                Tick(6);
+
+                var st = _em.GetComponentData<StorageStatus>(storage);
+                Assert.AreEqual(0, st.Cycle, "a step is missing");
+                Assert.AreEqual(1, st.NearCycle, "but it is the nearest cycle");
+                Assert.AreEqual(0, OnLoop(burn), "no complete cycle: no loop pay");
+                Assert.AreEqual(0, OnLoop(split));
+            }
+            finally { Cycles.SetForTesting(null); }
+        }
+
         [Test]
         public void NoLoopList_EverythingOverflows_OverflowFeedsItsBelt()
         {

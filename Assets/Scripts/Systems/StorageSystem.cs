@@ -23,6 +23,7 @@ namespace MobileIdleBuilder
         {
             public Dictionary<int, int> Held     = new();   // budget keys in the loop now
             public Dictionary<int, int> Accounted = new();  // input-buffer items already taken out of Held
+            public HashSet<Entity>      Flagged  = new();   // buildings this Storage set OnLoop on
         }
 
         private readonly Dictionary<Entity, Ledger> _ledgers = new();
@@ -74,7 +75,8 @@ namespace MobileIdleBuilder
                 if (censusTick || fresh)
                 {
                     if (!mapsBuilt) { BuildMaps(out segMap, out buildingMap); mapsBuilt = true; }
-                    ledger.Held = Census(e, segMap, buildingMap, out bool closed, out int buildings);
+                    var members = new List<Entity>();
+                    ledger.Held = Census(e, segMap, buildingMap, out bool closed, out int buildings, members);
                     ledger.Accounted.Clear();
                     input = EntityManager.GetBuffer<BuildingInputSlot>(e, isReadOnly: true);
                     for (int i = 0; i < input.Length; i++) ledger.Accounted[input[i].ItemID] = input[i].Quantity;
@@ -82,6 +84,7 @@ namespace MobileIdleBuilder
                     var st = EntityManager.GetComponentData<StorageStatus>(e);
                     st.Closed    = (byte)(closed ? 1 : 0);
                     st.Buildings = buildings;
+                    MarkCycle(e, ledger, members, closed, ref st);
                     EntityManager.SetComponentData(e, st);
                     WriteLoopCounts(EntityManager.GetBuffer<StorageLoopCount>(e), budget, ledger.Held);
                 }
@@ -221,7 +224,8 @@ namespace MobileIdleBuilder
         /// building's outputs on, plus Loop out's own queue. <paramref name="closed"/> = the walk got back to Loop in.
         /// </summary>
         private Dictionary<int, int> Census(Entity storage, NativeHashMap<int2, Entity> segMap,
-                                            NativeHashMap<int2, Entity> buildingMap, out bool closed, out int buildings)
+                                            NativeHashMap<int2, Entity> buildingMap, out bool closed, out int buildings,
+                                            List<Entity> members)
         {
             var held = new Dictionary<int, int>();
             closed = false;
@@ -279,6 +283,7 @@ namespace MobileIdleBuilder
                     var b = bldgQueue.Dequeue();
                     if (!seenBldgs.Add(b) || !EntityManager.Exists(b)) continue;
                     buildings++;
+                    members.Add(b);
                     CountSlots(b, held);
                     if (EntityManager.HasComponent<StorageTag>(b)) continue;   // another Storage ends this loop's walk
                     var ports = EntityManager.GetBuffer<PlacedPortData>(b, isReadOnly: true);
@@ -346,6 +351,51 @@ namespace MobileIdleBuilder
             bldgs.Dispose();
         }
 
+        /// <summary>
+        /// Chem cycles: the loop holds a complete cycle when every step's recipe is set on one of its buildings
+        /// (<see cref="Cycles.Complete"/>). On a closed loop those step buildings get <see cref="RecipeProcessData.OnLoop"/>
+        /// so ProductionSystem pays their loop entropy; buildings that left the loop (or a loop that broke) lose it.
+        /// </summary>
+        private void MarkCycle(Entity storage, Ledger ledger, List<Entity> members, bool closed, ref StorageStatus st)
+        {
+            var recipes = new HashSet<int>();
+            foreach (var m in members)
+                if (EntityManager.HasComponent<RecipeProcessData>(m))
+                    recipes.Add(EntityManager.GetComponentData<RecipeProcessData>(m).RecipeID);
+
+            int complete = Cycles.Complete(recipes, out int best);
+            st.Cycle     = complete + 1;
+            st.NearCycle = best + 1;
+
+            var flag = new HashSet<Entity>();
+            if (closed && complete >= 0)
+                foreach (var m in members)
+                    if (EntityManager.HasComponent<RecipeProcessData>(m)
+                        && Cycles.IsStep(complete, EntityManager.GetComponentData<RecipeProcessData>(m).RecipeID))
+                        flag.Add(m);
+
+            foreach (var m in ledger.Flagged)
+                if (!flag.Contains(m)) SetOnLoop(m, 0);
+            foreach (var m in flag) SetOnLoop(m, 1);
+            ledger.Flagged = flag;
+
+            if (EntityManager.HasBuffer<StorageLoopRecipe>(storage))
+            {
+                var buf = EntityManager.GetBuffer<StorageLoopRecipe>(storage);
+                buf.Clear();
+                foreach (int r in recipes) if (r >= 0) buf.Add(new StorageLoopRecipe { RecipeID = r });
+            }
+        }
+
+        private void SetOnLoop(Entity b, byte on)
+        {
+            if (!EntityManager.Exists(b) || !EntityManager.HasComponent<RecipeProcessData>(b)) return;
+            var rp = EntityManager.GetComponentData<RecipeProcessData>(b);
+            if (rp.OnLoop == on) return;
+            rp.OnLoop = on;
+            EntityManager.SetComponentData(b, rp);
+        }
+
         private void ForgetRemoved(NativeArray<Entity> live)
         {
             if (_ledgers.Count == 0) return;
@@ -353,7 +403,11 @@ namespace MobileIdleBuilder
             for (int i = 0; i < live.Length; i++) keep.Add(live[i]);
             var gone = new List<Entity>();
             foreach (var k in _ledgers.Keys) if (!keep.Contains(k)) gone.Add(k);
-            foreach (var k in gone) _ledgers.Remove(k);
+            foreach (var k in gone)
+            {
+                foreach (var m in _ledgers[k].Flagged) SetOnLoop(m, 0);
+                _ledgers.Remove(k);
+            }
         }
 
         // ── Shared helpers (also used by ConveyorSystem and the inspector) ────

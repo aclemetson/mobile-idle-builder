@@ -49,8 +49,17 @@ namespace MobileIdleBuilder
     /// <summary>Census result: whether Loop out leads back to this Storage, and how many buildings are on the loop.</summary>
     public struct StorageStatus : IComponentData
     {
-        public byte  Closed;
-        public int   Buildings;
-        public int   Overflowed;   // items sent out of Overflow since placement (runtime only)
+        public byte   Closed;
+        public int    Buildings;
+        public int    Overflowed;   // items sent out of Overflow since placement (runtime only)
+        public int    Cycle;        // chem cycles: 1 + index of the complete cycle on the loop (Cycles.All), 0 = none
+        public int    NearCycle;    // 1 + index of the cycle with the most steps on the loop, 0 = none
+    }
+
+    /// <summary>Recipes set on the loop's buildings at the last census, for the inspector's cycle line.</summary>
+    [InternalBufferCapacity(4)]
+    public struct StorageLoopRecipe : IBufferElementData
+    {
+        public int RecipeID;
     }
 }

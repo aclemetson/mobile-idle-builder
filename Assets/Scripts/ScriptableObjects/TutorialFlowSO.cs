@@ -127,6 +127,8 @@ namespace MobileIdleBuilder
         public string             fieldId;
         /// <summary>BuildingRecipeSet only: RecipeSO.recipeId the target building must be set to.</summary>
         public int                recipeId = -1;
+        /// <summary>CycleRunning only: the cycle (CycleDef.id) a Storage's closed loop must complete.</summary>
+        public string             cycleId;
     }
 
     [Serializable]

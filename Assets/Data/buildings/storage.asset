@@ -50,14 +50,14 @@ MonoBehaviour:
   structureKind: 0
   ports:
   - portType: 0
-    localCell: {x: 0, y: 0}
-    localFacing: 1
-  - portType: 1
     localCell: {x: 0, y: 1}
-    localFacing: 3
+    localFacing: 2
   - portType: 1
     localCell: {x: 1, y: 1}
-    localFacing: 1
+    localFacing: 0
+  - portType: 1
+    localCell: {x: 1, y: 0}
+    localFacing: 2
   placementRule: 0
   compatibleAdjacentCategories: 
   compatibleFields: []

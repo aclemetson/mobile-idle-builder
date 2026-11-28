@@ -37,7 +37,8 @@ namespace MobileIdleBuilder
             float effectiveItemsPerSecondMultiplier,
             string snapshotTimestamp,
             float surplusSaleFraction,
-            Func<BuildingSaveData, float> getManagerOutputMultiplier = null)
+            Func<BuildingSaveData, float> getManagerOutputMultiplier = null,
+            Func<int, bool> isStorage = null)
         {
             var snapshot = new IdleCollectionSnapshot { snapshotTimestampUtc = snapshotTimestamp };
             if (grid == null) return snapshot;
@@ -100,6 +101,12 @@ namespace MobileIdleBuilder
             var carried = new Dictionary<Vector2Int, (float flow, bool source, Dictionary<int, float> items)>();
             var seen    = new HashSet<BuildingSaveData>();
             float Mgr(BuildingSaveData b) => getManagerOutputMultiplier?.Invoke(b) ?? 1f;
+
+            // Chem cycles: a Storage's complete cycle loop is paid on its own, and its step buildings sit out the walk.
+            if (isStorage != null)
+                foreach (var loopBuilding in CycleLoops(conveyors, cellMap, next, isStorage, isCollector, isEntropySink,
+                                                        getRecipeInfo, getSpringFlow, getFlowDraw, eff, snapshot))
+                    seen.Add(loopBuilding);
 
             foreach (var cell in order)
             {
@@ -191,6 +198,86 @@ namespace MobileIdleBuilder
 
             GameLogger.Debug($"[StreamIdle] cells={order.Count} buildings={buildings.Count} chains={snapshot.chains.Count}");
             return snapshot;
+        }
+
+        /// <summary>
+        /// Offline cycle loops (chem cycles, docs/agents/tasks/feature-chem-cycles.md). A loop is the stream whose
+        /// mouth is a Storage; its bank buildings are the ones beside its cells. When their recipes complete a cycle
+        /// (<see cref="Cycles.Complete"/>) the loop turns at its bottleneck rate,
+        /// min over steps(crafts/s of the buildings on that step / crafts per loop), with every building at the
+        /// stream's flow share (supply / draw, capped at 1; upstream-first is not modelled here), and pays
+        /// rate x the loop entropy of one trip round. Returns the step buildings so the walk skips them.
+        /// </summary>
+        static List<BuildingSaveData> CycleLoops(List<ConveyorSaveData> conveyors,
+            Dictionary<Vector2Int, BuildingSaveData> cellMap, Dictionary<Vector2Int, Vector2Int?> next,
+            Func<int, bool> isStorage, Func<int, bool> isCollector, Func<int, bool> isEntropySink,
+            Func<int, int, IdleRecipeInfo> getRecipeInfo, Func<int, float> getSpringFlow, Func<int, float> getFlowDraw,
+            float eff, IdleCollectionSnapshot snapshot)
+        {
+            var steps = new List<BuildingSaveData>();
+            foreach (var chain in conveyors)
+            {
+                if (chain?.cells == null || chain.cells.Length < 2) continue;
+                int len  = chain.cells.Length / 2;
+                var tail = new Vector2Int(chain.cells[len * 2 - 2], chain.cells[len * 2 - 1]);
+                if (next.TryGetValue(tail, out var after) && after != null) continue;   // joins another stream
+                bool atStorage = false;
+                foreach (var d in Dirs)
+                    if (cellMap.TryGetValue(tail + d, out var s) && isStorage(s.buildingId)) { atStorage = true; break; }
+                if (!atStorage) continue;
+
+                var cells = new HashSet<Vector2Int>();
+                for (int i = 0; i < len; i++) cells.Add(new Vector2Int(chain.cells[i * 2], chain.cells[i * 2 + 1]));
+                var banks = new List<BuildingSaveData>();
+                float supply = 0f, draw = 0f;
+                foreach (var c in cells)
+                    foreach (var d in Dirs)
+                    {
+                        if (cells.Contains(c + d) || !cellMap.TryGetValue(c + d, out var b) || banks.Contains(b)) continue;
+                        if (isStorage(b.buildingId) || isEntropySink(b.buildingId)) continue;
+                        float spring = getSpringFlow(b.buildingId);
+                        if (spring > 0f) { supply += spring; banks.Add(b); continue; }
+                        draw += getFlowDraw(b.buildingId);
+                        banks.Add(b);
+                    }
+                float share = draw > 0f ? Mathf.Min(1f, supply / draw) : 0f;
+                if (share <= 0f) continue;
+
+                var recipes = new HashSet<int>();
+                foreach (var b in banks)
+                    if (getSpringFlow(b.buildingId) <= 0f && !isCollector(b.buildingId)) recipes.Add(b.recipeId);
+                int cycle = Cycles.Complete(recipes, out _);
+                if (cycle < 0) continue;
+                var def = Cycles.At(cycle);
+
+                float loopsPerSecond = float.MaxValue, payPerLoop = 0f;
+                foreach (var step in def.steps)
+                {
+                    float crafts = 0f, loopEntropy = 0f;
+                    foreach (var b in banks)
+                    {
+                        if (b.recipeId != step.recipeId || isCollector(b.buildingId)) continue;
+                        var r = getRecipeInfo(b.buildingId, b.recipeId);
+                        if (!r.Valid || r.CraftTimeSeconds <= 0f) continue;
+                        crafts += eff * share / r.CraftTimeSeconds;
+                        loopEntropy = r.LoopEntropy;
+                    }
+                    loopsPerSecond = Mathf.Min(loopsPerSecond, crafts / Mathf.Max(1, step.craftsPerLoop));
+                    payPerLoop    += loopEntropy * Mathf.Max(1, step.craftsPerLoop);
+                }
+                if (loopsPerSecond <= 0f || loopsPerSecond == float.MaxValue || payPerLoop <= 0f) continue;
+
+                snapshot.chains.Add(new IdleChainEntry
+                {
+                    itemId = def.loopTarget != null && def.loopTarget.Length > 0 ? def.loopTarget[0].itemId : -1,
+                    itemsPerSecond = loopsPerSecond, endsAtEntropySink = true,
+                    baseSellValue = payPerLoop, notDelivered = true,
+                });
+                foreach (var b in banks)
+                    if (getSpringFlow(b.buildingId) <= 0f && !isCollector(b.buildingId) && Cycles.IsStep(cycle, b.recipeId))
+                        steps.Add(b);
+            }
+            return steps;
         }
 
         static void Add(Dictionary<int, float> items, int id, float rate)

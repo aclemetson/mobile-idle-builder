@@ -39,3 +39,5 @@ MonoBehaviour:
   unlocksResearch: {fileID: 0}
   isSimplified: 1
   simplificationNote: 'Np-239 beta-decays to Pu-239: how reactors breed plutonium.'
+  heat: 0
+  loopEntropy: 0

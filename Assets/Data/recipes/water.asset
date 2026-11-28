@@ -39,3 +39,5 @@ MonoBehaviour:
   unlocksResearch: {fileID: 0}
   isSimplified: 0
   simplificationNote: 2 H2 + O2 -> 2 H2O
+  heat: 0
+  loopEntropy: 750

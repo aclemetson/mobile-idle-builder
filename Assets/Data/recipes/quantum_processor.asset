@@ -39,3 +39,5 @@ MonoBehaviour:
   unlocksResearch: {fileID: 0}
   isSimplified: 1
   simplificationNote: circuit + superconductor
+  heat: 0
+  loopEntropy: 0

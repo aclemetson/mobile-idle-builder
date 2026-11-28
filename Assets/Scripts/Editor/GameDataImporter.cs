@@ -218,6 +218,9 @@ namespace MobileIdleBuilder.Editor
             // ── Step 12: ResearchDatabaseSO ──────────────────────────────────
             GenerateResearchDatabase(data.research, data.research_blocks, researchLookup);
 
+            // ── Step 12.4: CycleDatabaseSO (chem cycles) ─────────────────────
+            GenerateCycleDatabase(data.cycles, recipeLookup, itemLookup, researchLookup);
+
             // ── Step 12.5: SiteDatabaseSO ────────────────────────────────────
             GenerateSiteDatabase(data.sites, siteLookup);
 
@@ -472,6 +475,8 @@ namespace MobileIdleBuilder.Editor
             so.knownFromStart   = data.known_from_start;
             so.isSimplified     = data.is_simplified;
             so.simplificationNote = data.simplification_note;
+            so.heat               = data.heat;
+            so.loopEntropy        = data.loop_entropy;
 
             if (TryParseEnum<RecipeCategory>(data.category, $"RecipeSO '{data.id}'.category", out var cat))
                 so.category = cat;
@@ -788,6 +793,44 @@ namespace MobileIdleBuilder.Editor
             return so;
         }
 
+        private static void GenerateCycleDatabase(List<CycleJson> cycles, Dictionary<string, RecipeSO> recipeLookup,
+            Dictionary<string, ItemSO> itemLookup, Dictionary<string, ResearchSO> researchLookup)
+        {
+            EnsureDirectory(ResourcesDir);
+            var db = LoadOrCreate<CycleDatabaseSO>($"{ResourcesDir}/CycleDatabase.asset");
+            var list = new List<CycleDef>();
+            foreach (var c in cycles)
+            {
+                if (c == null || string.IsNullOrEmpty(c.id)) continue;
+                if (!string.IsNullOrEmpty(c.research) && !researchLookup.ContainsKey(c.research))
+                    GameLogger.Warning($"[GameDataImporter] cycle '{c.id}': research '{c.research}' not found.");
+                var steps = new List<CycleStep>();
+                foreach (var s in c.steps ?? new List<CycleStepJson>())
+                {
+                    if (!recipeLookup.TryGetValue(s.recipe ?? "", out var r))
+                    { GameLogger.Warning($"[GameDataImporter] cycle '{c.id}': recipe '{s.recipe}' not found."); continue; }
+                    string building = r.validBuildings != null && r.validBuildings.Length > 0 && r.validBuildings[0] != null
+                        ? r.validBuildings[0].displayName : "";
+                    steps.Add(new CycleStep { recipe = s.recipe, recipeId = r.recipeId, craftsPerLoop = Mathf.Max(1, s.crafts_per_loop),
+                                              displayName = r.displayName, building = building });
+                }
+                var targets = new List<CycleTarget>();
+                foreach (var t in c.loop_target ?? new List<CycleTargetJson>())
+                {
+                    if (!itemLookup.TryGetValue(t.item ?? "", out var it))
+                    { GameLogger.Warning($"[GameDataImporter] cycle '{c.id}': item '{t.item}' not found."); continue; }
+                    targets.Add(new CycleTarget { item = t.item, itemId = it.itemId, quantity = Mathf.Max(1, t.quantity) });
+                }
+                list.Add(new CycleDef
+                {
+                    id = c.id, displayName = c.display_name, description = c.description, research = c.research,
+                    steps = steps.ToArray(), loopTarget = targets.ToArray()
+                });
+            }
+            db.cycles = list.ToArray();
+            EditorUtility.SetDirty(db);
+        }
+
         private static void GenerateWorldDatabase(List<WorldJson> worlds,
             Dictionary<string, WorldSO> worldLookup)
         {
@@ -917,6 +960,7 @@ namespace MobileIdleBuilder.Editor
                         minLevel     = s.advance_condition.min_level,
                         fieldId      = s.advance_condition.field_id     ?? "",
                         recipeId     = s.advance_condition.recipe_id,
+                        cycleId      = s.advance_condition.cycle_id     ?? "",
                         buildingType = -1,
                     };
                     if (TryParseEnum<ConditionType>(s.advance_condition.type,

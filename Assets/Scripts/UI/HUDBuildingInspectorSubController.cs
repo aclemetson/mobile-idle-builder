@@ -1161,6 +1161,7 @@ namespace MobileIdleBuilder
                 AddInspectorRow(_inspectorRecipes, parts.Count > 0 ? "Reserve: " + string.Join(", ", parts) : "Reserve: empty");
             }
             if (status.Overflowed > 0) AddInspectorRow(_inspectorRecipes, $"Sent to Overflow: {status.Overflowed}");
+            AddStorageCycleRows(entity, status);
 
             var items = new List<int>();
             foreach (var (id, _) in targets) items.Add(id);
@@ -1174,6 +1175,54 @@ namespace MobileIdleBuilder
                 AddInspectorRow(_inspectorRecipes, "Belt items into Loop in. Each item that arrives gets a row here.");
             foreach (int itemId in items)
                 AddStorageRow(entity, targets, itemId);
+        }
+
+        /// <summary>
+        /// Chem cycles: which cycle the loop runs (or which steps it still lacks), and a button per researched cycle
+        /// that fills the loop list with what that cycle keeps going round.
+        /// </summary>
+        private void AddStorageCycleRows(Entity entity, StorageStatus status)
+        {
+            var complete = Cycles.At(status.Cycle - 1);
+            if (complete != null)
+                AddInspectorRow(_inspectorRecipes, status.Closed != 0
+                    ? $"{complete.displayName}: complete. Its steps pay loop entropy every craft."
+                    : $"{complete.displayName}: every step is here, but the loop is not closed.");
+            else if (Cycles.At(status.NearCycle - 1) is { } near && _em.HasBuffer<StorageLoopRecipe>(entity))
+            {
+                var onLoop = new HashSet<int>();
+                var buf = _em.GetBuffer<StorageLoopRecipe>(entity, isReadOnly: true);
+                for (int i = 0; i < buf.Length; i++) onLoop.Add(buf[i].RecipeID);
+                var missing = new List<string>();
+                foreach (var s in near.steps)
+                    if (!onLoop.Contains(s.recipeId))
+                        missing.Add(string.IsNullOrEmpty(s.building) ? s.displayName : $"{s.displayName} ({s.building})");
+                AddInspectorRow(_inspectorRecipes, $"{near.displayName}: missing {string.Join(", ", missing)}.");
+            }
+
+            var research = ResearchService.Instance;
+            foreach (var c in Cycles.All)
+            {
+                if (c?.loopTarget == null || c.loopTarget.Length == 0) continue;
+                if (!string.IsNullOrEmpty(c.research) && (research == null || !research.IsUnlocked(c.research))) continue;
+                var captured = c;
+                var row = _ui.Take<VisualElement>(_inspectorRecipes, "cycle-row");
+                row.AddToClassList("filter-row");
+                var btn = _ui.Take<Button>(row, "use");
+                string text = $"Use {c.displayName}";
+                if (btn.text != text) btn.text = text;
+                btn.AddToClassList("filter-side-btn");
+                ListTapRouter.Register(_inspectorRecipes, btn, () =>
+                {
+                    if (!_ecsReady || !_em.Exists(entity) || !_em.HasBuffer<StorageTarget>(entity)) return;
+                    var list = new List<(int, int)>();
+                    foreach (var t in captured.loopTarget)
+                        if (t.itemId >= 0 && list.Count < StorageRules.MaxTargets) list.Add((t.itemId, t.quantity));
+                    StorageSystem.WriteTargets(_em.GetBuffer<StorageTarget>(entity), list);
+                    SaveManager.Instance?.SaveLocal();
+                    RefreshInspectorContent();
+                });
+            }
         }
 
         private void AddStorageRow(Entity entity, List<(int itemId, int count)> targets, int itemId)
@@ -1547,7 +1596,8 @@ namespace MobileIdleBuilder
                 Progress        = 0f,
                 InputsSatisfied = false,
                 IsCrafting      = false,
-                ByproductEntropy = recipe.EscapeEntropyPerCraft
+                ByproductEntropy = recipe.EscapeEntropyPerCraft,
+                LoopEntropy      = recipe.loopEntropy
             });
 
             var inputBuf = _em.GetBuffer<RecipeInputSlot>(entity);

@@ -41,3 +41,5 @@ MonoBehaviour:
   unlocksResearch: {fileID: 0}
   isSimplified: 0
   simplificationNote: NH3 + 2 O2 -> HNO3 + H2O
+  heat: 0
+  loopEntropy: 0

@@ -30,6 +30,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: recombination_i
       skipToId: collect_quarks_for_nucleons
@@ -63,6 +64,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -102,6 +104,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -143,6 +146,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -174,6 +178,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -205,6 +210,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -240,6 +246,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -279,6 +286,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -322,6 +330,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -353,6 +362,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -384,6 +394,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -431,6 +442,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -478,6 +490,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -514,6 +527,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -554,6 +568,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -592,6 +607,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -626,6 +642,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -658,6 +675,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -706,6 +724,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -738,6 +757,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -771,6 +791,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -825,6 +846,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -862,6 +884,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -895,6 +918,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -926,6 +950,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -957,6 +982,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -1002,6 +1028,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -1033,6 +1060,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -1064,6 +1092,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -1095,6 +1124,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -1139,6 +1169,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -1172,6 +1203,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -1204,6 +1236,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -1236,6 +1269,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -1268,6 +1302,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -1300,6 +1335,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -1332,6 +1368,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -1364,6 +1401,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -1396,6 +1434,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -1427,6 +1466,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -1459,6 +1499,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -1490,6 +1531,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -1521,6 +1563,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -1553,6 +1596,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -1585,6 +1629,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -1617,6 +1662,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -1648,6 +1694,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -1679,6 +1726,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -1710,6 +1758,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -1741,6 +1790,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -1772,6 +1822,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -1803,6 +1854,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: quark_field
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -1834,6 +1886,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -1866,6 +1919,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -1898,6 +1952,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -1930,6 +1985,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: 5
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -1963,6 +2019,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -1996,6 +2053,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -2030,6 +2088,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -2061,6 +2120,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -2092,6 +2152,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -2124,6 +2185,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -2158,6 +2220,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -2190,6 +2253,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -2222,6 +2286,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -2254,6 +2319,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -2286,6 +2352,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -2317,6 +2384,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -2350,6 +2418,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -2383,6 +2452,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: 208
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -2415,6 +2485,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -2447,6 +2518,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -2479,6 +2551,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: 149
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -2510,6 +2583,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -2544,6 +2618,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -2576,6 +2651,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -2607,6 +2683,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 

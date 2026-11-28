@@ -35,3 +35,5 @@ MonoBehaviour:
   unlocksResearch: {fileID: 0}
   isSimplified: 0
   simplificationNote: Harvested from a fissile field.
+  heat: 0
+  loopEntropy: 0

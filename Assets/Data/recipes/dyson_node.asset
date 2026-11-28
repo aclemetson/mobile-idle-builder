@@ -43,3 +43,5 @@ MonoBehaviour:
   unlocksResearch: {fileID: 0}
   isSimplified: 1
   simplificationNote: every world's capstone
+  heat: 0
+  loopEntropy: 0

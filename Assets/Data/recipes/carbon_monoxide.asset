@@ -39,3 +39,5 @@ MonoBehaviour:
   unlocksResearch: {fileID: 0}
   isSimplified: 0
   simplificationNote: 2 C + O2 -> 2 CO
+  heat: 0
+  loopEntropy: 0

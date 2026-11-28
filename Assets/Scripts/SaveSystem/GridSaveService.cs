@@ -722,7 +722,8 @@ namespace MobileIdleBuilder
                     CraftTimeSeconds = recipe.baseCraftTime > 0f ? recipe.baseCraftTime : 1f,
                     InputItemIds     = inputIds,
                     InputQuantities  = inputQtys,
-                    ByproductEntropy = recipe.EscapeEntropyPerCraft
+                    ByproductEntropy = recipe.EscapeEntropyPerCraft,
+                    LoopEntropy      = recipe.loopEntropy
                 };
             }
 
@@ -766,7 +767,8 @@ namespace MobileIdleBuilder
                     speedMult,
                     DateTime.UtcNow.ToString("O"),
                     SurplusSale.CurrentFraction(),
-                    getManagerOutputMultiplier);
+                    getManagerOutputMultiplier,
+                    id => buildingLookup.TryGetValue(id, out var st) && st.building.isStorage);
                 MirrorActiveSiteSnapshot(save);
                 GameLogger.Debug($"[Idle] RebuildIdleSnapshot (streams) — chains={save.idleSnapshot?.chains?.Count ?? 0}");
                 return;
