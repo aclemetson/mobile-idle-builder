@@ -102,6 +102,21 @@ public class ModuleTests
         Assert.Contains("\"balance\":3200", json);
     }
 
+    [Fact]
+    public void Crystals_ServerPricesMatchTheShopTables()
+    {
+        Assert.Equal(75, CrystalRules.Price(CrystalSku.SpeedUp, 0));
+        Assert.Equal(2000, CrystalRules.Price(CrystalSku.Entropy, 3));
+        Assert.Equal(3600, CrystalRules.Price(CrystalSku.PrestigeCurrency, 3));
+        Assert.Equal(350, CrystalRules.Price(CrystalSku.TimeWarp, 0));
+        Assert.Equal(-1, CrystalRules.Price(CrystalSku.TimeWarp, 3));   // only three Time Warp tiers
+        Assert.Equal(-1, CrystalRules.Price("free_stuff", 0));
+        Assert.Equal(150, CrystalRules.Price(CrystalSku.ResearchSkip, 0, 3600));
+        Assert.Equal(-1, CrystalRules.Price(CrystalSku.ResearchSkip, 0, 0));
+        Assert.Equal(PremiumShopCalculator.CalcResearchSkipCost(CrystalRules.MaxSkipSeconds),
+                     CrystalRules.Price(CrystalSku.ResearchSkip, 0, 1e12));
+    }
+
     sealed class Wrapper { readonly string _j; public Wrapper(string j) => _j = j; public override string ToString() => _j; }
 
     [Fact]

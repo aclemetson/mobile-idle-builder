@@ -19,10 +19,72 @@ namespace MobileIdleBuilder
             => PremiumShopCalculator.GetSpeedBoostMultiplier(SaveManager.Instance?.Current?.speedBoostExpiryUtc);
 
         // ── Purchase methods ──────────────────────────────────────────────────
+        // economy.enabled (CrystalWallet): the server is charged first and the effect applied after it succeeds,
+        // so these return Pending and report the outcome through PurchaseFinished. Off: the save is charged at once.
+
+        /// <summary>A server-charged purchase finished (economy.enabled): its sku and whether it went through.</summary>
+        public event System.Action<string, bool> PurchaseFinished;
+
+        public PurchaseResult TryBuySpeedUp(int tierIndex) =>
+            CrystalWallet.Enabled ? ServerCheckout(CrystalSku.SpeedUp, tierIndex, null, () => TryBuySpeedUpLocal(tierIndex))
+                                  : TryBuySpeedUpLocal(tierIndex);
+
+        public PurchaseResult TryBuyEntropy(int tierIndex) =>
+            CrystalWallet.Enabled ? ServerCheckout(CrystalSku.Entropy, tierIndex, null, () => TryBuyEntropyLocal(tierIndex))
+                                  : TryBuyEntropyLocal(tierIndex);
+
+        public PurchaseResult TryBuyPrestigeCurrency(int tierIndex) =>
+            CrystalWallet.Enabled ? ServerCheckout(CrystalSku.PrestigeCurrency, tierIndex, null, () => TryBuyPrestigeCurrencyLocal(tierIndex))
+                                  : TryBuyPrestigeCurrencyLocal(tierIndex);
+
+        public PurchaseResult TryBuyTimeWarp(int tierIndex) =>
+            CrystalWallet.Enabled ? ServerCheckout(CrystalSku.TimeWarp, tierIndex, TimeWarpHasOutput, () => TryBuyTimeWarpLocal(tierIndex))
+                                  : TryBuyTimeWarpLocal(tierIndex);
+
+        /// <summary>
+        /// The checks the local purchase makes, without charging (tier, boost lock, balance, and an optional extra
+        /// such as Time Warp's "something to collect"), then the server charge. The local purchase runs only once the
+        /// server has charged, with the cached balance set so its own deduction lands on the server's balance.
+        /// </summary>
+        PurchaseResult ServerCheckout(string sku, int tierIndex, System.Func<int, PurchaseResult> extraCheck,
+                                      System.Func<PurchaseResult> buyLocal)
+        {
+            long price = CrystalRules.Price(sku, tierIndex);
+            var save = SaveManager.Instance?.Current;
+            if (price < 0 || save == null) return PurchaseResult.InvalidTier;
+            if (BoostLock.IsLocked(save, GameClock.UtcNow)) return PurchaseResult.BoostActive;
+            if (save.paidCurrency < price) return PurchaseResult.InsufficientCrystals;
+            var extra = extraCheck?.Invoke(tierIndex) ?? PurchaseResult.Success;
+            if (extra != PurchaseResult.Success) return extra;
+            if (CrystalWallet.Busy) return PurchaseResult.Pending;
+            if (!CrystalWallet.CanSpend) { CrystalWallet.ReportCannotSpend(); return PurchaseResult.Offline; }
+
+            _ = Checkout(sku, tierIndex, buyLocal);
+            return PurchaseResult.Pending;
+        }
+
+        async System.Threading.Tasks.Task Checkout(string sku, int tierIndex, System.Func<PurchaseResult> buyLocal)
+        {
+            bool ok = await CrystalWallet.ChargeThenApply(sku, tierIndex, 0, _ => buyLocal() == PurchaseResult.Success);
+            try { PurchaseFinished?.Invoke(sku, ok); }
+            catch (System.Exception e) { GameLogger.Error($"[Shop] A PurchaseFinished handler failed: {e}"); }
+        }
+
+        /// <summary>Time Warp's pre-charge check: refuse when nothing is producing (the local purchase does the same).</summary>
+        PurchaseResult TimeWarpHasOutput(int tierIndex)
+        {
+            var save = SaveManager.Instance?.Current;
+            float hours = PremiumShopCalculator.TimeWarpTiers[tierIndex].Hours;
+            var result = OfflineCollectionService.ComputeForDuration(save, GameBootstrap.Instance?.gameConfig,
+                PersistentUpgradeService.Instance, hours * 3600f);
+            return result == null || !result.HasAnyOutput ? PurchaseResult.NothingToCollect : PurchaseResult.Success;
+        }
+
+        // ── Local purchases (the save is the balance; also the effect step of a server checkout) ──
         // Every boost purchase below refuses while a timed boost runs (BoostLock: one boost at a time).
         // Crystal packs (AwardCrystals) are currency, not a boost, and stay available.
 
-        public PurchaseResult TryBuySpeedUp(int tierIndex)
+        PurchaseResult TryBuySpeedUpLocal(int tierIndex)
         {
             var save = SaveManager.Instance?.Current;
             if (save == null) return PurchaseResult.InvalidTier;
@@ -43,7 +105,7 @@ namespace MobileIdleBuilder
             return PurchaseResult.Success;
         }
 
-        public PurchaseResult TryBuyEntropy(int tierIndex)
+        PurchaseResult TryBuyEntropyLocal(int tierIndex)
         {
             var save = SaveManager.Instance?.Current;
             if (save == null) return PurchaseResult.InvalidTier;
@@ -68,7 +130,7 @@ namespace MobileIdleBuilder
             return PurchaseResult.Success;
         }
 
-        public PurchaseResult TryBuyPrestigeCurrency(int tierIndex)
+        PurchaseResult TryBuyPrestigeCurrencyLocal(int tierIndex)
         {
             var save = SaveManager.Instance?.Current;
             if (save == null) return PurchaseResult.InvalidTier;
@@ -97,7 +159,7 @@ namespace MobileIdleBuilder
         /// Refreshes the snapshot from live state, computes the payout, charges crystals only if
         /// there is something to collect, then applies it to the live ECS world.
         /// </summary>
-        public PurchaseResult TryBuyTimeWarp(int tierIndex)
+        PurchaseResult TryBuyTimeWarpLocal(int tierIndex)
         {
             var save = SaveManager.Instance?.Current;
             if (save == null) return PurchaseResult.InvalidTier;

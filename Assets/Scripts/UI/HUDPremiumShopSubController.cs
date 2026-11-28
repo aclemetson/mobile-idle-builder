@@ -183,15 +183,11 @@ namespace MobileIdleBuilder
                     null,
                     () =>
                     {
-                        var shop   = PremiumShopService.Instance;
-                        var result = shop?.TryBuyTimeWarp(captured) ?? PurchaseResult.InvalidTier;
+                        var result = PremiumShopService.Instance?.TryBuyTimeWarp(captured) ?? PurchaseResult.InvalidTier;
+                        if (result == PurchaseResult.Pending) { Refresh(); return; }   // server checkout: OnServerPurchaseFinished
                         if (result != PurchaseResult.Success) return;
                         Refresh();
-                        // Same toast as the ad's Time Warp, task count included (#535).
-                        GetComponent<HUDController>()?.ShowNotification("▶",
-                            $"Banked {shop.LastTimeWarpHours:F0}h of production" + AdService.TaskSuffix(
-                                shop.LastTimeWarpTaskItems,
-                                OfflineCollectionService.TasksActiveHere(SaveManager.Instance?.Current)));
+                        ShowTimeWarpToast();
                     });
 
                 _tierList.Add(card);
@@ -233,7 +229,7 @@ namespace MobileIdleBuilder
                     () =>
                     {
                         var result = PremiumShopService.Instance?.TryBuySpeedUp(captured) ?? PurchaseResult.InvalidTier;
-                        if (result == PurchaseResult.Success) Refresh();
+                        if (result == PurchaseResult.Success || result == PurchaseResult.Pending) Refresh();
                     });
 
                 _tierList.Add(card);
@@ -267,7 +263,7 @@ namespace MobileIdleBuilder
                     () =>
                     {
                         var result = PremiumShopService.Instance?.TryBuyEntropy(captured) ?? PurchaseResult.InvalidTier;
-                        if (result == PurchaseResult.Success) Refresh();
+                        if (result == PurchaseResult.Success || result == PurchaseResult.Pending) Refresh();
                     });
 
                 _tierList.Add(card);
@@ -297,7 +293,7 @@ namespace MobileIdleBuilder
                     () =>
                     {
                         var result = PremiumShopService.Instance?.TryBuyPrestigeCurrency(captured) ?? PurchaseResult.InvalidTier;
-                        if (result == PurchaseResult.Success) Refresh();
+                        if (result == PurchaseResult.Success || result == PurchaseResult.Pending) Refresh();
                     });
 
                 _tierList.Add(card);
@@ -385,6 +381,8 @@ namespace MobileIdleBuilder
 
         private void SubscribeToPurchases()
         {
+            if (PremiumShopService.Instance != null)
+                PremiumShopService.Instance.PurchaseFinished += OnServerPurchaseFinished;
 #if UNITY_PURCHASING
             if (IAPService.Instance != null)
                 IAPService.Instance.OnPurchaseComplete += OnPurchaseComplete;
@@ -393,6 +391,8 @@ namespace MobileIdleBuilder
 
         private void UnsubscribeFromPurchases()
         {
+            if (PremiumShopService.Instance != null)
+                PremiumShopService.Instance.PurchaseFinished -= OnServerPurchaseFinished;
 #if UNITY_PURCHASING
             if (IAPService.Instance != null)
                 IAPService.Instance.OnPurchaseComplete -= OnPurchaseComplete;
@@ -407,6 +407,26 @@ namespace MobileIdleBuilder
             Refresh();
         }
 #endif
+
+        // Same toast as the ad's Time Warp, task count included (#535).
+        private void ShowTimeWarpToast()
+        {
+            var shop = PremiumShopService.Instance;
+            if (shop == null) return;
+            GetComponent<HUDController>()?.ShowNotification("▶",
+                $"Banked {shop.LastTimeWarpHours:F0}h of production" + AdService.TaskSuffix(
+                    shop.LastTimeWarpTaskItems,
+                    OfflineCollectionService.TasksActiveHere(SaveManager.Instance?.Current)));
+        }
+
+        // economy.enabled: a purchase charged on the server finished (failures already showed a toast).
+        private void OnServerPurchaseFinished(string sku, bool ok)
+        {
+            if (this == null) return;
+            RefreshBalanceLabel();
+            Refresh();
+            if (ok && sku == CrystalSku.TimeWarp) ShowTimeWarpToast();
+        }
 
         // ── Card factory helpers ──────────────────────────────────────────────
 
@@ -455,7 +475,7 @@ namespace MobileIdleBuilder
 
             var buyBtn = new Button(onBuy) { text = _lockMessage != null ? "Locked" : "Buy" };
             buyBtn.AddToClassList("shop-buy-btn");
-            if (!canAfford || _lockMessage != null)
+            if (!canAfford || _lockMessage != null || CrystalWallet.Busy)   // Busy: a server charge is in flight
             {
                 buyBtn.SetEnabled(false);
                 buyBtn.AddToClassList("shop-buy-btn--disabled");

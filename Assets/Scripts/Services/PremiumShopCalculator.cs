@@ -301,5 +301,7 @@ namespace MobileIdleBuilder
         InvalidTier,
         NothingToCollect,
         BoostActive,        // a timed boost is running; no other boost may be bought (BoostLock)
+        Pending,            // economy.enabled: the server is being charged; PremiumShopService.PurchaseFinished reports the outcome
+        Offline,            // economy.enabled: can't charge the server (offline / suspended / balance not read yet)
     }
 }
