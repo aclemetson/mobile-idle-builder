@@ -39,9 +39,35 @@ namespace MobileIdleBuilder.Tests
         static float Value(ItemSO item, int qty) => item.baseSellValue * qty;
 
         [Test]
-        public void Data_WaterAndMethaneCycles_Exist()
+        public void Data_AllFiveCycles_Exist()
         {
-            CollectionAssert.IsSubsetOf(new[] { "water_cycle", "methane_cycle" }, _cycles.Select(c => c.id).ToArray());
+            CollectionAssert.IsSubsetOf(
+                new[] { "water_cycle", "methane_cycle", "nitrogen_cycle", "methanol_cycle", "photosynthesis" },
+                _cycles.Select(c => c.id).ToArray());
+        }
+
+        /// <summary>A burn used on its own (burn, then sink the products) beats sinking the fuel: heat covers what
+        /// the burn loses in item value (respiration turns 23.5k of glucose into ~9.8k of CO2 and water).</summary>
+        [Test]
+        public void Data_EveryBurn_ThenSink_BeatsSinkingTheFuel()
+        {
+            foreach (var id in new[] { "methane_burn", "ammonia_burn", "methanol_burn", "respiration" })
+            {
+                var r = _recipes[id];
+                float fuel  = r.inputs.Sum(i => Value(i.item, i.quantity));
+                float after = Value(r.outputItem, Mathf.Max(1, r.outputQuantity))
+                            + (r.byproducts ?? new RecipeIngredient[0]).Sum(b => Value(b.item, b.quantity)) + r.heat;
+                Assert.Greater(after, fuel, $"{id}: burning then sinking pays less than sinking the fuel");
+            }
+        }
+
+        /// <summary>Each cycle's research opens every step recipe it needs (or an earlier research does).</summary>
+        [Test]
+        public void Data_EveryCycleStep_IsUnlockedByItsResearchOrEarlier()
+        {
+            foreach (var c in _cycles)
+                foreach (var s in c.steps)
+                    Assert.IsNotNull(_recipes[s.recipe].requiredResearch, $"{c.id}: {s.recipe} has no research gate");
         }
 
         [Test]

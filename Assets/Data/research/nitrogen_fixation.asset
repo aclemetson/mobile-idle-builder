@@ -40,6 +40,7 @@ MonoBehaviour:
   unlocksGridExpansion: 0
   unlocksResearch:
   - {fileID: 11400000, guid: 8df3263ba828dd242a8e4db2896dc77f, type: 2}
+  - {fileID: 11400000, guid: fdb42d62704052544a9692d2fc9ea71d, type: 2}
   resetsOnPrestige: 1
   codexEntry: 'Nitrogen gas is nearly inert: its triple bond is one of the strongest
     in chemistry. Fixing it into ammonia, with hydrogen under heat and pressure,

@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56e70ad6e391dc549863f3024a35ad89, type: 3}
+  m_Name: photosynthesis
+  m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ResearchSO
+  id: photosynthesis
+  displayName: Photosynthesis
+  description: 'Life''s own cycle: respire glucose to carbon dioxide and water for
+    heat, and let a Photobioreactor turn them back into glucose and oxygen.'
+  icon: {fileID: 0}
+  branch: 0
+  prerequisites:
+  - {fileID: 11400000, guid: 6091998ca4dbd32428135e92673ca2a6, type: 2}
+  depthInTree: 16
+  block: chem_building_blocks
+  treeX: -1
+  treeY: -1
+  requiredWorld: world_chemistry
+  world: world_chemistry
+  costBaseCurrency: 10000000
+  costPrestigeCurrency: 0
+  durationSeconds: 1500
+  fieldCooldownMult: 1
+  effects: []
+  unlocksItems: []
+  unlocksRecipes:
+  - {fileID: 11400000, guid: 6b3aa5812f2f0c04ab6b049c68080eea, type: 2}
+  - {fileID: 11400000, guid: 0fdc53ced33b13f4c815e1e407a15558, type: 2}
+  unlocksBuildings:
+  - {fileID: 11400000, guid: cd928baa02ab56c499ffa170903b3556, type: 2}
+  unlocksGridExpansion: 0
+  unlocksResearch: []
+  resetsOnPrestige: 1
+  codexEntry: Respiration and photosynthesis are the same reaction run both ways.
+    Together they have kept Earth's air in balance for two billion years.

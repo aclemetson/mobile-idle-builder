@@ -43,5 +43,6 @@ MonoBehaviour:
   unlocksGridExpansion: 0
   unlocksResearch:
   - {fileID: 11400000, guid: 3715d00d16193fd4bba40a31aa510d65, type: 2}
+  - {fileID: 11400000, guid: 21c1cfb49e38c9241a4557294a06e8cb, type: 2}
   resetsOnPrestige: 1
   codexEntry: 'HCOOH: the acid in ant stings, made from carbon monoxide and water.'

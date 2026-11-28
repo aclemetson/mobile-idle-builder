@@ -83,20 +83,29 @@ NEW_BUILDINGS = [
                      "loop it is what keeps a cycle turning.",
          tutorial_note="Chemistry cycles: the step that returns water to gas in the Water and Methane cycles.",
          codex_entry="An electric current through water drives it apart: hydrogen at one electrode, oxygen at the other."),
-    bank(id="combustor", display_name="Combustor", building_id=33, supported_recipes=["methane_burn"],
+    bank(id="combustor", display_name="Combustor", building_id=33,
+         supported_recipes=["methane_burn", "ammonia_burn", "methanol_burn", "respiration"],
          required_research="carbon_cycle",
          description="Burns fuel in oxygen. The heat pays entropy every burn, and the exhaust is worth more than the "
                      "fuel was.",
-         tutorial_note="Chemistry cycles: the burn step.",
+         tutorial_note="Chemistry cycles: the burn step of the Methane, Nitrogen and Methanol cycles, and respiration "
+                       "in Photosynthesis.",
          codex_entry="Combustion is fast oxidation: carbon ends as carbon dioxide, hydrogen as water, and the bonds "
                      "broken on the way give up their energy as heat."),
-    bank(id="sabatier_reactor", display_name="Sabatier Reactor", building_id=34, supported_recipes=["sabatier"],
+    bank(id="sabatier_reactor", display_name="Sabatier Reactor", building_id=34,
+         supported_recipes=["sabatier", "reverse_water_gas_shift"],
          required_research="carbon_cycle",
-         description="Turns carbon dioxide and hydrogen back into methane over a nickel catalyst. It closes the "
-                     "Methane cycle.",
+         description="Turns carbon dioxide and hydrogen back into fuel over a catalyst: methane (Sabatier), and later "
+                     "carbon monoxide for methanol (reverse water-gas shift).",
          tutorial_note="Chemistry cycles: the methane-return step.",
          codex_entry="The Sabatier reaction, CO2 + 4 H2 -> CH4 + 2 H2O, is how a crewed station could make fuel "
                      "from its own breath."),
+    bank(id="photobioreactor", display_name="Photobioreactor", building_id=35, supported_recipes=["photosynthesis"],
+         required_research="photosynthesis", entropy_cost=250000,
+         description="Algae in lit glass tubes turn carbon dioxide and water back into glucose and oxygen. It closes "
+                     "the Photosynthesis cycle.",
+         tutorial_note="Chemistry cycles: the photosynthesis step.",
+         codex_entry="6 CO2 + 6 H2O + light -> C6H12O6 + 6 O2. Every breath you take runs the reaction backwards."),
 ]
 prev = "molecular_synthesizer"
 for b in NEW_BUILDINGS:
@@ -121,16 +130,16 @@ g.update("buildings", "storage", ports=[
 
 # ── Recipes ───────────────────────────────────────────────────────────────
 recipe_template = g.get("recipes", "water")
-next_id = max(r["recipe_id"] for r in data["recipes"] if r["id"] not in ("electrolysis", "methane_burn", "sabatier")) + 1
-existing_ids = {r["id"]: r["recipe_id"] for r in data["recipes"]}
+NEW_RECIPE_IDS = ("electrolysis", "methane_burn", "sabatier", "ammonia_burn", "methanol_burn",
+                  "reverse_water_gas_shift", "respiration", "photosynthesis")
+# Each new recipe's id is fixed by its place in NEW_RECIPE_IDS (append only), so reruns never move or share one.
+FIRST_ID = max(r["recipe_id"] for r in data["recipes"] if r["id"] not in NEW_RECIPE_IDS) + 1
 
 
 def recipe(rid, name, inputs, out, out_q, byproducts, craft, building, research, note):
-    global next_id
     o = dict(recipe_template)
     o.pop("_comment", None)
-    if rid in existing_ids: o["recipe_id"] = existing_ids[rid]
-    else: o["recipe_id"] = next_id; next_id += 1
+    o["recipe_id"] = FIRST_ID + NEW_RECIPE_IDS.index(rid)
     o.update(id=rid, display_name=name, inputs=inputs, output_item=out, output_quantity=out_q,
              byproducts=byproducts, base_craft_time=craft, valid_buildings=[building], required_research=research,
              simplification_note=note)
@@ -146,6 +155,23 @@ NEW_RECIPES = [
     recipe("sabatier", "Methane", [{"item": "carbon_dioxide", "quantity": 1}, {"item": "hydrogen_gas", "quantity": 4}],
            "methane", 1, [{"item": "water", "quantity": 2}], 30.0, "sabatier_reactor", "carbon_cycle",
            "CO2 + 4 H2 -> CH4 + 2 H2O"),
+    # Phase 4: Nitrogen, Methanol and Photosynthesis cycles.
+    recipe("ammonia_burn", "Nitrogen Gas", [{"item": "ammonia", "quantity": 4}, {"item": "oxygen_gas", "quantity": 3}],
+           "nitrogen_gas", 2, [{"item": "water", "quantity": 6}], 30.0, "combustor", "nitrogen_cycle",
+           "4 NH3 + 3 O2 -> 2 N2 + 6 H2O"),
+    recipe("methanol_burn", "Carbon Dioxide", [{"item": "methanol", "quantity": 2}, {"item": "oxygen_gas", "quantity": 3}],
+           "carbon_dioxide", 2, [{"item": "water", "quantity": 4}], 30.0, "combustor", "methanol_cycle",
+           "2 CH3OH + 3 O2 -> 2 CO2 + 4 H2O"),
+    recipe("reverse_water_gas_shift", "Carbon Monoxide",
+           [{"item": "carbon_dioxide", "quantity": 1}, {"item": "hydrogen_gas", "quantity": 1}],
+           "carbon_monoxide", 1, [{"item": "water", "quantity": 1}], 30.0, "sabatier_reactor", "methanol_cycle",
+           "CO2 + H2 -> CO + H2O"),
+    recipe("respiration", "Carbon Dioxide", [{"item": "glucose", "quantity": 1}, {"item": "oxygen_gas", "quantity": 6}],
+           "carbon_dioxide", 6, [{"item": "water", "quantity": 6}], 45.0, "combustor", "photosynthesis",
+           "C6H12O6 + 6 O2 -> 6 CO2 + 6 H2O"),
+    recipe("photosynthesis", "Glucose", [{"item": "carbon_dioxide", "quantity": 6}, {"item": "water", "quantity": 6}],
+           "glucose", 1, [{"item": "oxygen_gas", "quantity": 6}], 90.0, "photobioreactor", "photosynthesis",
+           "6 CO2 + 6 H2O -> C6H12O6 + 6 O2"),
 ]
 prev = "water"
 for r in NEW_RECIPES:
@@ -179,6 +205,27 @@ NEW_RESEARCH = [
          description="Burn methane for heat, split the water it leaves, and turn its carbon dioxide back into "
                      "methane with the hydrogen. Four steps, one loop, no fuel bought.",
          codex_entry="Burning fuel and making it again from the exhaust: the dream of every closed habitat."),
+    node(id="nitrogen_cycle", display_name="Nitrogen Cycle", prerequisites=["nitrogen_fixation", "carbon_cycle"],
+         depth_in_tree=6, cost_base_currency=480000, duration_seconds=300,
+         unlocks_recipes=["ammonia_burn"], unlocks_buildings=[],
+         description="Ammonia burns clean: nitrogen and water, no carbon. Split the water, fix the nitrogen back into "
+                     "ammonia, and burn it again.",
+         codex_entry="Ammonia is a carbon-free fuel: 4 NH3 + 3 O2 -> 2 N2 + 6 H2O. The Haber process makes it again "
+                     "from the nitrogen and hydrogen."),
+    node(id="methanol_cycle", display_name="Methanol Cycle", prerequisites=["carbonyl_chemistry", "carbon_cycle"],
+         depth_in_tree=8, cost_base_currency=1600000, duration_seconds=600, block="chem_small_molecules",
+         unlocks_recipes=["methanol_burn", "reverse_water_gas_shift"], unlocks_buildings=[],
+         description="An e-fuel loop: burn methanol, turn its carbon dioxide into carbon monoxide with hydrogen from "
+                     "split water, and make methanol again in the Catalytic Reactor.",
+         codex_entry="Methanol made from captured CO2 and green hydrogen is one of the fuels a carbon-neutral "
+                     "industry could run on."),
+    node(id="photosynthesis", display_name="Photosynthesis", prerequisites=["sugars"],
+         depth_in_tree=16, cost_base_currency=10000000, duration_seconds=1500, block="chem_building_blocks",
+         unlocks_recipes=["respiration", "photosynthesis"], unlocks_buildings=["photobioreactor"],
+         description="Life's own cycle: respire glucose to carbon dioxide and water for heat, and let a "
+                     "Photobioreactor turn them back into glucose and oxygen.",
+         codex_entry="Respiration and photosynthesis are the same reaction run both ways. Together they have kept "
+                     "Earth's air in balance for two billion years."),
 ]
 prev = "gas_compression"
 for r in NEW_RESEARCH:
@@ -186,7 +233,9 @@ for r in NEW_RESEARCH:
     else: g.insert_after("research", prev, r)
     prev = r["id"]
     RESEARCH[r["id"]] = r
-for parent, child in (("chemistry_lab", "water_cycle"), ("molecular_synthesis", "carbon_cycle")):
+for parent, child in (("chemistry_lab", "water_cycle"), ("molecular_synthesis", "carbon_cycle"),
+                      ("nitrogen_fixation", "nitrogen_cycle"), ("carbonyl_chemistry", "methanol_cycle"),
+                      ("sugars", "photosynthesis")):
     p = g.get("research", parent)
     if child not in p["unlocks_research"]:
         g.update("research", parent, unlocks_research=p["unlocks_research"] + [child])
@@ -202,6 +251,20 @@ CYCLES = [
      "steps": [{"recipe": "methane_burn", "crafts_per_loop": 1}, {"recipe": "electrolysis", "crafts_per_loop": 2},
                {"recipe": "sabatier", "crafts_per_loop": 1}],
      "loop_target": [{"item": "methane", "quantity": 4}, {"item": "oxygen_gas", "quantity": 8}]},
+    {"id": "nitrogen_cycle", "display_name": "Nitrogen Cycle", "research": "nitrogen_cycle", "follows": "nitrogen_fixation",
+     "description": "Burn NH3 to N2 + H2O, split the water, and fix N2 + 3 H2 back into ammonia.",
+     "steps": [{"recipe": "ammonia_burn", "crafts_per_loop": 1}, {"recipe": "electrolysis", "crafts_per_loop": 3},
+               {"recipe": "ammonia", "crafts_per_loop": 2}],
+     "loop_target": [{"item": "ammonia", "quantity": 8}, {"item": "oxygen_gas", "quantity": 6}]},
+    {"id": "methanol_cycle", "display_name": "Methanol Cycle", "research": "methanol_cycle", "follows": "carbonyl_chemistry",
+     "description": "Burn CH3OH, shift CO2 + H2 to CO, split the water, and make methanol from CO + 2 H2.",
+     "steps": [{"recipe": "methanol_burn", "crafts_per_loop": 1}, {"recipe": "reverse_water_gas_shift", "crafts_per_loop": 2},
+               {"recipe": "electrolysis", "crafts_per_loop": 3}, {"recipe": "methanol", "crafts_per_loop": 2}],
+     "loop_target": [{"item": "methanol", "quantity": 4}, {"item": "oxygen_gas", "quantity": 6}]},
+    {"id": "photosynthesis", "display_name": "Photosynthesis", "research": "photosynthesis", "follows": "sugars",
+     "description": "Respire glucose to CO2 + H2O, then photosynthesise them back into glucose and O2.",
+     "steps": [{"recipe": "respiration", "crafts_per_loop": 1}, {"recipe": "photosynthesis", "crafts_per_loop": 1}],
+     "loop_target": [{"item": "glucose", "quantity": 2}, {"item": "oxygen_gas", "quantity": 12}]},
 ]
 
 # Every cycle closes: the atoms each loop makes equal what it uses (checked by ChemistryCycleTests too).
