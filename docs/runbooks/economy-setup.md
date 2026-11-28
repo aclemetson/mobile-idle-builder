@@ -12,8 +12,28 @@ The UGS CLI has no Economy deploy support, so this is set up by hand (it changes
 2. **Currency**: ID `CRYSTALS` (exactly; `CrystalRules.CurrencyId`), name "Crystals", initial balance `0`, no maximum.
 3. **Publish** the configuration. Until it is published the Cloud Code functions return `economy_config` and the
    game keeps showing the cached balance.
-4. Phase 4 adds the real-money purchases (one per crystal pack product id) and the store keys (Google Play
-   license key, App Store shared secret). Not needed for phases 1-3.
+4. **Real Money Purchases** (crystal packs; needed once `economy.enabled` is on, or packs stay pending). One per
+   pack. The ID is the store product id in upper case (`CrystalRules.PurchaseIdFor`), and the reward is the
+   pack's crystals (`PremiumShopCalculator.CrystalPackTiers`):
+
+   | ID | Google Play / App Store product id | Reward |
+   |---|---|---|
+   | `CRYSTALS_TIER1` | `crystals_tier1` | 600 `CRYSTALS` |
+   | `CRYSTALS_TIER2` | `crystals_tier2` | 3,200 `CRYSTALS` |
+   | `CRYSTALS_TIER3` | `crystals_tier3` | 7,500 `CRYSTALS` |
+   | `CRYSTALS_TIER4` | `crystals_tier4` | 20,000 `CRYSTALS` |
+
+5. **Store keys** (Economy -> Settings): the Google Play **license key** (Play Console -> Monetize -> Monetization
+   setup -> Licensing) and the App Store **shared secret** (App Store Connect -> the app -> App information). Without
+   them every receipt check fails, and the game keeps the purchases pending (no crystals, nothing lost). They
+   arrive once the keys are set.
+6. Publish again after any change.
+
+How a purchase flows with the flag on: `IAPService.ProcessPurchase` returns `Pending` and sends the receipt to
+Cloud Code `CrystalRedeem`, which has Economy check it with the store and grant the reward. The purchase is
+confirmed to the store only on a definite answer: paid, already redeemed, or invalid (a forged or foreign
+receipt). Anything else leaves it pending. It is retried when the app resumes, and the store redelivers it on
+the next launch. The Editor's fake store can't be checked, so those purchases are confirmed without crystals.
 
 ## 2. Access Control (block client Economy writes)
 

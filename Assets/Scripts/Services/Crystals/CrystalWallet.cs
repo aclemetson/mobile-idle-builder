@@ -160,11 +160,47 @@ namespace MobileIdleBuilder
             };
         }
 
-        static void RaiseNotice(string message)
+        internal static void RaiseNotice(string message)
         {
             if (string.IsNullOrEmpty(message)) return;
             try { Notice?.Invoke(message); }
             catch (Exception e) { GameLogger.Error($"[Crystals] A Notice handler failed: {e}"); }
+        }
+
+        // ── Purchases (phase 4) ──────────────────────────────────────────────
+
+        /// <summary>
+        /// Redeems a crystal pack store purchase on the server (Economy checks the receipt and grants the pack).
+        /// Returns a CrystalRedeemOutcome: Paid / Duplicate (the player has the crystals: confirm the purchase),
+        /// Invalid (confirm it, no crystals), Retry (leave it pending; the store delivers it again).
+        /// </summary>
+        public static async Task<string> RedeemAsync(string productId, string unityReceipt, decimal localPrice, string currency)
+        {
+            if (!Enabled) return CrystalRedeemOutcome.Retry;
+            var receipt = CrystalReceipt.Parse(unityReceipt);
+            if (!receipt.Redeemable)
+            {
+                GameLogger.Warning($"[Crystals] {productId}: receipt from store '{receipt.Store}' can't be checked on the " +
+                                   "server (the Editor's fake store?); confirming it without crystals.");
+                return CrystalRedeemOutcome.Invalid;
+            }
+            // The first balance read runs the migration; a pack credited before it would be counted twice.
+            if (!HasServerBalance && !await RefreshAsync()) return CrystalRedeemOutcome.Retry;
+
+            int localCost = (int)Math.Round(localPrice * 100m);   // minor units (cents), for Economy's purchase record
+            var r = await CrystalApi.Redeem(receipt, productId, localCost, currency ?? "");
+            if (!string.IsNullOrEmpty(r.error) || string.IsNullOrEmpty(r.outcome))
+            {
+                GameLogger.Warning($"[Crystals] Redeeming {productId} failed ({r.error}); it stays pending and is retried.");
+                return CrystalRedeemOutcome.Retry;
+            }
+            GameLogger.Info($"[Crystals] Redeemed {productId}: {r.outcome} ({r.status}), balance {r.balance}◆.");
+            if (r.outcome == CrystalRedeemOutcome.Paid || r.outcome == CrystalRedeemOutcome.Duplicate)
+            {
+                var save = CurrentSave();
+                ApplyServerBalance(save, r.balance);
+            }
+            return r.outcome;
         }
 
         // ── Grants (phase 3) ─────────────────────────────────────────────────
@@ -244,6 +280,14 @@ namespace MobileIdleBuilder
         public static Task<CrystalWalletResponse> Wallet(long localBalance) =>
             PveApi.Send<CrystalWalletResponse>("CrystalWallet",
                 new Dictionary<string, object> { { "localBalance", localBalance } });
+
+        public static Task<CrystalRedeemResponse> Redeem(CrystalReceipt receipt, string productId, int localCost, string currency) =>
+            PveApi.Send<CrystalRedeemResponse>("CrystalRedeem", new Dictionary<string, object>
+            {
+                { "store", receipt.Store }, { "productId", productId },
+                { "purchaseData", receipt.PurchaseData ?? "" }, { "signature", receipt.Signature ?? "" },
+                { "receipt", receipt.AppleReceipt ?? "" }, { "localCost", localCost }, { "localCurrency", currency ?? "" },
+            });
 
         public static Task<CrystalGrantResponse> Grant(string source, string id, int loginIndex) =>
             PveApi.Send<CrystalGrantResponse>("CrystalGrant", new Dictionary<string, object>

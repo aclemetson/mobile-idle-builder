@@ -124,6 +124,43 @@ namespace MobileIdleBuilder.PveModule
         }
 
         /// <summary>
+        /// Redeems a crystal pack store purchase: Economy checks the receipt with the store and, when valid, grants the
+        /// purchase's reward (the Real Money Purchase CRYSTALS_TIERn) itself. <paramref name="store"/> is Unity IAP's
+        /// receipt Store ("GooglePlay" / "AppleAppStore"). Any exception is reported as an error, which the client
+        /// treats as "retry later" so the purchase stays pending in the store and is delivered again.
+        /// </summary>
+        [CloudCodeFunction("CrystalRedeem")]
+        public async Task<string> CrystalRedeem(IExecutionContext ctx, string store, string productId,
+            string purchaseData = "", string signature = "", string receipt = "", int localCost = 0, string localCurrency = "")
+        {
+            string purchaseId = CrystalRules.PurchaseIdFor(productId);
+            if (purchaseId == null) return Ser(new CrystalRedeemResponse { error = CrystalErrors.BadSku });
+
+            string status;
+            if (store == "GooglePlay")
+            {
+                var res = await _api.EconomyPurchases.RedeemGooglePlayPurchaseAsync(ctx, ctx.ServiceToken, ctx.ProjectId,
+                    ctx.PlayerId, new Unity.Services.Economy.Model.PlayerPurchaseGoogleplaystoreRequest(
+                        purchaseId, purchaseData ?? "", signature ?? "", localCost, localCurrency ?? ""));
+                status = res.Data?.Verification?.Status.ToString();
+            }
+            else if (store == "AppleAppStore")
+            {
+                var res = await _api.EconomyPurchases.RedeemAppleAppStorePurchaseAsync(ctx, ctx.ServiceToken, ctx.ProjectId,
+                    ctx.PlayerId, new Unity.Services.Economy.Model.PlayerPurchaseAppleappstoreRequest(
+                        purchaseId, receipt ?? "", localCost, localCurrency ?? ""));
+                status = res.Data?.Verification?.Status.ToString();
+            }
+            else
+            {
+                return Ser(new CrystalRedeemResponse { error = CrystalErrors.BadSku });
+            }
+
+            var balance = await new PveStore(_api, ctx).GetCrystals(ctx.PlayerId) ?? 0;
+            return Ser(new CrystalRedeemResponse { outcome = CrystalRules.RedeemOutcome(status), status = status, balance = balance });
+        }
+
+        /// <summary>
         /// Charges the caller for a shop purchase or research skip, priced by the server (CrystalRules.Price). The
         /// client applies the effect only after this succeeds. Refused (nothing charged) when the price is unknown or
         /// the balance is short; Economy itself also refuses to go below zero.
