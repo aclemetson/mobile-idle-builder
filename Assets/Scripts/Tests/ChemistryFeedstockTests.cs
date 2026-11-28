@@ -51,19 +51,7 @@ namespace MobileIdleBuilder.Tests
         }
 
         /// <summary>Atom counts from an item's symbol ("C₁₀H₁₆N₅O₁₃P₃"); null when it is not a plain formula.</summary>
-        static Dictionary<string, int> Atoms(string symbol)
-        {
-            if (string.IsNullOrEmpty(symbol)) return null;
-            var plain = new string(symbol.Select(ch => ch >= '₀' && ch <= '₉' ? (char)('0' + (ch - '₀')) : ch).ToArray());
-            if (!System.Text.RegularExpressions.Regex.IsMatch(plain, @"^([A-Z][a-z]?\d*)+$")) return null;
-            var counts = new Dictionary<string, int>();
-            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(plain, @"([A-Z][a-z]?)(\d*)"))
-            {
-                int n = m.Groups[2].Value.Length > 0 ? int.Parse(m.Groups[2].Value) : 1;
-                counts[m.Groups[1].Value] = (counts.TryGetValue(m.Groups[1].Value, out var c) ? c : 0) + n;
-            }
-            return counts;
-        }
+        static Dictionary<string, int> Atoms(string symbol) => ChemFormula.Atoms(symbol);
 
         /// <summary>
         /// Every Chemistry reaction that makes a molecule balances atom for atom, byproducts included (2026-11-23

@@ -272,6 +272,9 @@ namespace MobileIdleBuilder
                 if (_em.HasComponent<StreamStack>(e))
                     bsd.stackSize = _em.GetComponentData<StreamStack>(e).Size;
 
+                if (_em.HasBuffer<StorageTarget>(e))
+                    bsd.storageTargets = StorageRules.Flatten(StorageSystem.ReadTargets(_em, e));
+
                 grid.buildings.Add(bsd);
             }
             entities.Dispose();
@@ -518,7 +521,8 @@ namespace MobileIdleBuilder
                         storageLevel: Mathf.Max(1, bsd.storageLevel),
                         inputLevel:   Mathf.Max(1, bsd.inputLevel),
                         portFilters:  bsd.portFilters,
-                        stackSize:    bsd.stackSize);
+                        stackSize:    bsd.stackSize,
+                        storageTargets: bsd.storageTargets);
                 }
             }
 

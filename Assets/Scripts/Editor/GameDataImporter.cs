@@ -518,6 +518,7 @@ namespace MobileIdleBuilder.Editor
             so.flowDraw            = data.flow_draw;
             so.world               = data.world ?? "";
             so.isItemFilter        = data.is_item_filter;
+            so.isStorage           = data.is_storage;
             so.assignableOutputs   = data.assignable_outputs;
             so.recipeModeLabels    = data.recipe_mode_labels;
             so.recipeModePrefixes  = data.recipe_mode_prefixes;
