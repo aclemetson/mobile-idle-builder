@@ -40,4 +40,4 @@ MonoBehaviour:
   isSimplified: 0
   simplificationNote: 2 H2O -> 2 H2 + O2
   heat: 1000
-  loopEntropy: 780
+  loopEntropy: 950

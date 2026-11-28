@@ -38,6 +38,9 @@ MonoBehaviour:
   baseOutputRate: 1
   supportedRecipes:
   - {fileID: 11400000, guid: b5df7c2004c89d84bb3bbc4abfa42af9, type: 2}
+  - {fileID: 11400000, guid: 2bb3b757ff5be6044b3a06cd9634c147, type: 2}
+  - {fileID: 11400000, guid: a2df39fc9a6ade145820e0c24404098a, type: 2}
+  - {fileID: 11400000, guid: 6b3aa5812f2f0c04ab6b049c68080eea, type: 2}
   inputSlotCount: 1
   inputSlotLabels:
   - Stream
@@ -118,7 +121,8 @@ MonoBehaviour:
   specialUpgrade: {fileID: 0}
   requiredResearch: {fileID: 11400000, guid: 21aa5dac614c9cc4ea1d624896d04f30, type: 2}
   availableFromStart: 0
-  tutorialNote: 'Chemistry cycles: the burn step.'
+  tutorialNote: 'Chemistry cycles: the burn step of the Methane, Nitrogen and Methanol
+    cycles, and respiration in Photosynthesis.'
   collectsDecayParticles: 0
   decayCollectionRate: 0
   codexEntry: 'Combustion is fast oxidation: carbon ends as carbon dioxide, hydrogen

@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.BuildingSO
   id: sabatier_reactor
   displayName: Sabatier Reactor
-  description: Turns carbon dioxide and hydrogen back into methane over a nickel
-    catalyst. It closes the Methane cycle.
+  description: 'Turns carbon dioxide and hydrogen back into fuel over a catalyst:
+    methane (Sabatier), and later carbon monoxide for methanol (reverse water-gas
+    shift).'
   icon: {fileID: 0}
   prefab: {fileID: 0}
   buildingId: 34
@@ -38,6 +39,7 @@ MonoBehaviour:
   baseOutputRate: 1
   supportedRecipes:
   - {fileID: 11400000, guid: e5103935d4a18f042b82bc4216350e34, type: 2}
+  - {fileID: 11400000, guid: 8ae80aad4d24b0044bb3cb08c89d9fc2, type: 2}
   inputSlotCount: 1
   inputSlotLabels:
   - Stream

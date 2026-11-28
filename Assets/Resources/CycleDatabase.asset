@@ -62,3 +62,87 @@ MonoBehaviour:
     - item: oxygen_gas
       itemId: 188
       quantity: 8
+  - id: nitrogen_cycle
+    displayName: Nitrogen Cycle
+    description: Burn NH3 to N2 + H2O, split the water, and fix N2 + 3 H2 back into
+      ammonia.
+    research: nitrogen_cycle
+    steps:
+    - recipe: ammonia_burn
+      recipeId: 401
+      craftsPerLoop: 1
+      displayName: Nitrogen Gas
+      building: Combustor
+    - recipe: electrolysis
+      recipeId: 398
+      craftsPerLoop: 3
+      displayName: Hydrogen Gas
+      building: Electrolyzer
+    - recipe: ammonia
+      recipeId: 33
+      craftsPerLoop: 2
+      displayName: Ammonia
+      building: Molecular Synthesizer
+    loopTarget:
+    - item: ammonia
+      itemId: 35
+      quantity: 8
+    - item: oxygen_gas
+      itemId: 188
+      quantity: 6
+  - id: methanol_cycle
+    displayName: Methanol Cycle
+    description: Burn CH3OH, shift CO2 + H2 to CO, split the water, and make methanol
+      from CO + 2 H2.
+    research: methanol_cycle
+    steps:
+    - recipe: methanol_burn
+      recipeId: 402
+      craftsPerLoop: 1
+      displayName: Carbon Dioxide
+      building: Combustor
+    - recipe: reverse_water_gas_shift
+      recipeId: 403
+      craftsPerLoop: 2
+      displayName: Carbon Monoxide
+      building: Sabatier Reactor
+    - recipe: electrolysis
+      recipeId: 398
+      craftsPerLoop: 3
+      displayName: Hydrogen Gas
+      building: Electrolyzer
+    - recipe: methanol
+      recipeId: 356
+      craftsPerLoop: 2
+      displayName: Methanol
+      building: Catalytic Reactor
+    loopTarget:
+    - item: methanol
+      itemId: 194
+      quantity: 4
+    - item: oxygen_gas
+      itemId: 188
+      quantity: 6
+  - id: photosynthesis
+    displayName: Photosynthesis
+    description: Respire glucose to CO2 + H2O, then photosynthesise them back into
+      glucose and O2.
+    research: photosynthesis
+    steps:
+    - recipe: respiration
+      recipeId: 404
+      craftsPerLoop: 1
+      displayName: Carbon Dioxide
+      building: Combustor
+    - recipe: photosynthesis
+      recipeId: 405
+      craftsPerLoop: 1
+      displayName: Glucose
+      building: Photobioreactor
+    loopTarget:
+    - item: glucose
+      itemId: 150
+      quantity: 2
+    - item: oxygen_gas
+      itemId: 188
+      quantity: 12

@@ -40,4 +40,4 @@ MonoBehaviour:
   isSimplified: 0
   simplificationNote: N2 + 3 H2 -> 2 NH3
   heat: 0
-  loopEntropy: 0
+  loopEntropy: 3900
