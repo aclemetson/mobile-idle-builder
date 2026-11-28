@@ -78,7 +78,7 @@ MonoBehaviour:
       lockedMessages: []
     lockedResearchIds: []
     isSubstep: 0
-    rewardEntropy: 1020000
+    rewardEntropy: 700000
   - id: chem_research_lab
     hintText: Open Research and study the Chemistry Lab.
     advanceCondition:
@@ -402,6 +402,38 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+  - id: chem_cycle_grant
+    hintText: 
+    advanceCondition:
+      type: 0
+      anyOf: 0
+      items: []
+      uiEventId: 
+      researchId: 
+      minCount: 0
+      buildingType: -1
+      buildingIsEntropySink: 0
+      fromBuildingType: -1
+      minLevel: 0
+      fieldId: 
+      recipeId: -1
+      cycleId: 
+    skipCondition:
+      researchId: 
+      skipToId: 
+    onEnter:
+      dialogue: {fileID: 0}
+      highlightTarget: 
+      highlightMode: 0
+      blockCollection: 0
+      collectionFilter: None
+      pulseButtonId: 
+      demonHighlightItemIds: 
+      buildingInteractionGate: 0
+      lockedMessages: []
+    lockedResearchIds: []
+    isSubstep: 0
+    rewardEntropy: 320000
   - id: chem_cycle_intro
     hintText: 
     advanceCondition:
@@ -435,7 +467,7 @@ MonoBehaviour:
     isSubstep: 0
     rewardEntropy: 0
   - id: chem_research_cycle
-    hintText: Open Research and study the Water Cycle.
+    hintText: Open Research and study the Water Cycle (it needs the Chemistry Lab).
     advanceCondition:
       type: 4
       anyOf: 0
@@ -758,3 +790,6 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+  chapters:
+  - id: water_cycle
+    firstStepId: chem_cycle_grant

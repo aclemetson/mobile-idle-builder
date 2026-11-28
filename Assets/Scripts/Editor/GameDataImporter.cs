@@ -245,6 +245,19 @@ namespace MobileIdleBuilder.Editor
                 }
                 wso.tutorialFlow = GenerateTutorialFlow(wt.steps, dialogueLookup, buildingLookup,
                     $"{TutorialDir}/{wt.id}.asset", wt.world, wt.completion_message);
+                if (wso.tutorialFlow != null)
+                {
+                    var chapters = new List<TutorialChapter>();
+                    foreach (var ch in wt.chapters ?? new List<TutorialChapterJson>())
+                    {
+                        if (ch == null || string.IsNullOrEmpty(ch.id)) continue;
+                        if (wso.tutorialFlow.steps == null || !System.Array.Exists(wso.tutorialFlow.steps, s => s.id == ch.first_step))
+                        { GameLogger.Warning($"[GameDataImporter] world_tutorials '{wt.id}' chapter '{ch.id}': step '{ch.first_step}' not found."); continue; }
+                        chapters.Add(new TutorialChapter { id = ch.id, firstStepId = ch.first_step });
+                    }
+                    wso.tutorialFlow.chapters = chapters.ToArray();
+                    EditorUtility.SetDirty(wso.tutorialFlow);
+                }
                 EditorUtility.SetDirty(wso);
             }
             if (mainTutorial != null) TutorialFlowSO.EditorResetStatics(mainTutorial);

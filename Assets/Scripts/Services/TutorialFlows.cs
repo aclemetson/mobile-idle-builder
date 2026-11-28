@@ -48,6 +48,13 @@ namespace MobileIdleBuilder
                 bool done = slot != null && slot.done;
                 ts.IsActive         = !done && count > 0;
                 ts.CurrentStepIndex = done ? count : IndexOf(flow, slot?.currentStepId);
+                // A chapter added after this player passed that point (or finished): go back and run it.
+                int catchUp = CatchUpStep(flow, slot, ts.CurrentStepIndex);
+                if (catchUp >= 0)
+                {
+                    ts.IsActive         = true;
+                    ts.CurrentStepIndex = catchUp;
+                }
                 return;
             }
             // Main tutorial: the same rules ECSLoadBridge applies on load.
@@ -73,7 +80,42 @@ namespace MobileIdleBuilder
             int count = flow.steps?.Length ?? 0;
             slot.done = !ts.IsActive || ts.CurrentStepIndex >= count;
             if (ts.CurrentStepIndex < count) slot.currentStepId = flow.steps[ts.CurrentStepIndex].id;
+            // Record every chapter the player has reached, so a catch-up runs once.
+            if (flow.chapters != null)
+                foreach (var ch in flow.chapters)
+                {
+                    int first = ExactIndexOf(flow, ch?.firstStepId);
+                    if (first < 0 || (ts.CurrentStepIndex < first && !slot.done)) continue;
+                    slot.chapters ??= new List<string>();
+                    if (!slot.chapters.Contains(ch.id)) slot.chapters.Add(ch.id);
+                }
             return true;
+        }
+
+        /// <summary>
+        /// The first step of the earliest chapter this player skipped: their progress (<paramref name="savedIndex"/>,
+        /// the flow's length when done) is past its first step and the slot has not recorded it. -1 = none.
+        /// A player with no slot yet starts from the beginning and meets every chapter in order.
+        /// </summary>
+        public static int CatchUpStep(TutorialFlowSO flow, WorldTutorialSaveData slot, int savedIndex)
+        {
+            if (flow?.chapters == null || slot == null) return -1;
+            foreach (var ch in flow.chapters)
+            {
+                int first = ExactIndexOf(flow, ch?.firstStepId);
+                if (first < 0) continue;
+                if (slot.chapters != null && slot.chapters.Contains(ch.id)) continue;
+                if (savedIndex > first) return first;
+            }
+            return -1;
+        }
+
+        static int ExactIndexOf(TutorialFlowSO flow, string stepId)
+        {
+            if (flow?.steps == null || string.IsNullOrEmpty(stepId)) return -1;
+            for (int i = 0; i < flow.steps.Length; i++)
+                if (flow.steps[i]?.id == stepId) return i;
+            return -1;
         }
 
         /// <summary>Forgets a world's tutorial progress, so it starts from the first step next time (dev 'visit world').</summary>
