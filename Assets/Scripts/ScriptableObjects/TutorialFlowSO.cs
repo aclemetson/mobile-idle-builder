@@ -52,6 +52,13 @@ namespace MobileIdleBuilder
 
         public TutorialStepDef[] steps;
 
+        /// <summary>
+        /// Chapters added after players had already passed that part of the flow (or finished it). A player whose
+        /// saved progress is past a chapter's first step, and who has not been through it, is taken back to it on
+        /// their next visit (<see cref="TutorialFlows.Load"/>). World flows only.
+        /// </summary>
+        public TutorialChapter[] chapters = new TutorialChapter[0];
+
 #if UNITY_EDITOR
         /// <summary>For unit tests only — bypasses OnEnable asset loading.</summary>
         internal static void SetCurrentForTesting(TutorialFlowSO flow) => Current = flow;
@@ -129,6 +136,14 @@ namespace MobileIdleBuilder
         public int                recipeId = -1;
         /// <summary>CycleRunning only: the cycle (CycleDef.id) a Storage's closed loop must complete.</summary>
         public string             cycleId;
+    }
+
+    /// <summary>A named run of steps starting at <see cref="firstStepId"/> (see <see cref="TutorialFlowSO.chapters"/>).</summary>
+    [Serializable]
+    public class TutorialChapter
+    {
+        public string id;
+        public string firstStepId;
     }
 
     [Serializable]

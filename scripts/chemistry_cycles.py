@@ -348,9 +348,15 @@ def step(sid, hint, cond, **on_enter):
     return {"id": sid, "hint": hint, "advance_condition": cond, "on_enter": on_enter}
 
 
+# The chapter opens with its own grant, so a player who finished the tutorial before the chapter existed (and is
+# taken back to it, TutorialFlows.CatchUpStep) can afford it too. New players get the same total as before:
+# chem_grant 700k + this 320k.
+CHAPTER_GRANT = 320000
 CHAPTER = [
+    {"id": "chem_cycle_grant", "hint": "", "advance_condition": {"type": "Auto"}, "on_enter": {},
+     "reward_entropy": CHAPTER_GRANT},
     step("chem_cycle_intro", "", {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, dialogue_id="chem_tut_cycle"),
-    step("chem_research_cycle", "Open Research and study the Water Cycle.",
+    step("chem_research_cycle", "Open Research and study the Water Cycle (it needs the Chemistry Lab).",
          {"type": "ResearchUnlocked", "research_id": "water_cycle"}, pulse_button_id="btn-research"),
     step("chem_place_storage", "Place a Storage with its corner on the glowing tile, above the first stream.",
          {"type": "BuildingMin", "building_id": "storage", "min_count": 1},
@@ -385,8 +391,11 @@ steps = [s for s in tut["steps"] if s["id"] not in CHAPTER_IDS]
 at = next(i for i, s in enumerate(steps) if s["id"] == "chem_calorimeter") + 1
 steps[at:at] = CHAPTER
 for s in steps:
-    if s["id"] == "chem_grant": s["reward_entropy"] = 1020000
+    if s["id"] == "chem_grant": s["reward_entropy"] = 700000
 tut["steps"] = steps
+# Players past chem_cycle_grant who never saw the chapter (they finished the tutorial before it existed) are taken
+# back to it once, on their next visit to Chemistry.
+tut["chapters"] = [{"id": "water_cycle", "first_step": "chem_cycle_grant"}]
 g.put("world_tutorials", tut)
 
 g.save()

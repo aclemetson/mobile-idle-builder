@@ -304,6 +304,8 @@ namespace MobileIdleBuilder
         /// <summary>TutorialStepDef.id of the step to resume at; "" = from the start.</summary>
         public string currentStepId = "";
         public bool   done;
+        /// <summary>Chapters (TutorialFlowSO.chapters ids) this player has reached; null in older saves.</summary>
+        public List<string> chapters = new();
     }
 
     /// <summary>Tracks in-progress count for achievements that require N of something.</summary>

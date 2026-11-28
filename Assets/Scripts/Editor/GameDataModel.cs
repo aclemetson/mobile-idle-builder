@@ -83,6 +83,15 @@ namespace MobileIdleBuilder.Editor
         public string                 world              = "";
         public string                 completion_message = "";
         public List<TutorialStepJson> steps              = new();
+        /// <summary>Chapters added later: players past <c>first_step</c> who have not reached it are taken back to it.</summary>
+        public List<TutorialChapterJson> chapters        = new();
+    }
+
+    [Serializable]
+    internal class TutorialChapterJson
+    {
+        public string id         = "";
+        public string first_step = "";
     }
 
     [Serializable]
