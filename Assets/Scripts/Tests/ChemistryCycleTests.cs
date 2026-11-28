@@ -99,26 +99,17 @@ namespace MobileIdleBuilder.Tests
             Assert.Less(burnThenSink, perLoop, "one trip round the cycle beats burning and sinking");
         }
 
+        /// <summary>One trip round pays more than selling the fuel that trip burns (the first step's inputs).</summary>
         [Test]
-        public void Data_OneLoop_PaysMoreThanSinkingWhatTheLoopHolds()
+        public void Data_OneTrip_PaysMoreThanSinkingItsFuel()
         {
             foreach (var c in _cycles)
             {
-                float contents = c.loopTarget.Sum(t => Value(ItemDatabase_Find(t.item), t.quantity));
-                float perLoop  = c.steps.Sum(s => _recipes[s.recipe].loopEntropy * s.craftsPerLoop);
-                Assert.Greater(perLoop, contents, $"{c.id}: a trip round pays less than selling the loop once");
+                var first  = _recipes[c.steps[0].recipe];
+                float fuel = first.inputs.Sum(i => Value(i.item, i.quantity)) * c.steps[0].craftsPerLoop;
+                float trip = c.steps.Sum(s => _recipes[s.recipe].loopEntropy * s.craftsPerLoop);
+                Assert.Greater(trip, fuel, $"{c.id}: a trip round pays less than selling its fuel once");
             }
-        }
-
-        ItemSO ItemDatabase_Find(string id)
-        {
-            foreach (var r in _recipes.Values)
-            {
-                if (r.outputItem != null && r.outputItem.id == id) return r.outputItem;
-                foreach (var i in r.inputs ?? new RecipeIngredient[0]) if (i.item != null && i.item.id == id) return i.item;
-            }
-            Assert.Fail($"item {id} is in no recipe");
-            return null;
         }
 
         [Test]

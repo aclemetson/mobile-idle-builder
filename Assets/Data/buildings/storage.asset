@@ -14,9 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.BuildingSO
   id: storage
   displayName: Storage
-  description: 'Keeps a set amount of material going round a closed loop. Belt Loop
-    out through your buildings and back into Loop in: it tops up anything the loop
-    loses and sends what the loop does not need out of Overflow.'
+  description: Keeps a closed loop on its list. Fresh material comes in at Feed in
+    and joins the loop only to replace what it loses; the loop comes back at Loop
+    in and goes round again from Loop out; what the loop does not need leaves by
+    Overflow.
   icon: {fileID: 0}
   prefab: {fileID: 0}
   buildingId: 31
@@ -52,6 +53,9 @@ MonoBehaviour:
   - portType: 0
     localCell: {x: 0, y: 1}
     localFacing: 2
+  - portType: 0
+    localCell: {x: 0, y: 0}
+    localFacing: 0
   - portType: 1
     localCell: {x: 1, y: 1}
     localFacing: 0

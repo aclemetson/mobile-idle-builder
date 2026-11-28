@@ -296,6 +296,8 @@ namespace MobileIdleBuilder
             _em.AddBuffer<StorageLoopRecipe>(entity);
             _em.AddBuffer<StorageStock>(entity);
             _em.AddBuffer<StorageOverflowSlot>(entity);
+            _em.AddBuffer<StorageFeedSlot>(entity);
+            _em.AddBuffer<StorageRoom>(entity);
             _em.AddBuffer<StorageLoopCount>(entity);
             _em.AddBuffer<FilterSeenItem>(entity);   // what has arrived, offered as rows in the inspector
             StorageSystem.WriteTargets(_em.AddBuffer<StorageTarget>(entity), StorageRules.Parse(storageTargets));

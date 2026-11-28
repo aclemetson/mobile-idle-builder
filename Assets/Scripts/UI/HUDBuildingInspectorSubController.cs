@@ -1140,6 +1140,9 @@ namespace MobileIdleBuilder
                 AddInspectorRow(_inspectorRecipes, "Not a closed loop: run Loop out through your buildings and back into Loop in.");
             else
                 AddInspectorRow(_inspectorRecipes, $"Closed loop through {status.Buildings} building{(status.Buildings == 1 ? "" : "s")}.");
+            if (status.OverList != 0)
+                AddInspectorRow(_inspectorRecipes, "The loop holds more than its list: something on it adds material. " +
+                                                   "Feed the Storage instead (Feed in, its other input).");
 
             if (_em.HasBuffer<StorageLoopCount>(entity))
             {
@@ -1185,9 +1188,11 @@ namespace MobileIdleBuilder
         {
             var complete = Cycles.At(status.Cycle - 1);
             if (complete != null)
-                AddInspectorRow(_inspectorRecipes, status.Closed != 0
-                    ? $"{complete.displayName}: complete. Its steps pay loop entropy every craft."
-                    : $"{complete.displayName}: every step is here, but the loop is not closed.");
+                AddInspectorRow(_inspectorRecipes, status.Closed == 0
+                    ? $"{complete.displayName}: every step is here, but the loop is not closed."
+                    : status.OverList != 0 || !_em.HasBuffer<StorageTarget>(entity) || _em.GetBuffer<StorageTarget>(entity, isReadOnly: true).Length == 0
+                        ? $"{complete.displayName}: every step is here. Keep it on its list to earn loop entropy."
+                        : $"{complete.displayName}: running. Its steps pay loop entropy every craft.");
             else if (Cycles.At(status.NearCycle - 1) is { } near && _em.HasBuffer<StorageLoopRecipe>(entity))
             {
                 var onLoop = new HashSet<int>();
@@ -1206,12 +1211,10 @@ namespace MobileIdleBuilder
                 if (c?.loopTarget == null || c.loopTarget.Length == 0) continue;
                 if (!string.IsNullOrEmpty(c.research) && (research == null || !research.IsUnlocked(c.research))) continue;
                 var captured = c;
-                var row = _ui.Take<VisualElement>(_inspectorRecipes, "cycle-row");
-                row.AddToClassList("filter-row");
-                var btn = _ui.Take<Button>(row, "use");
+                var btn = _ui.Take<Button>(_inspectorRecipes, "use-cycle");
                 string text = $"Use {c.displayName}";
                 if (btn.text != text) btn.text = text;
-                btn.AddToClassList("filter-side-btn");
+                btn.AddToClassList("craft-btn");
                 ListTapRouter.Register(_inspectorRecipes, btn, () =>
                 {
                     if (!_ecsReady || !_em.Exists(entity) || !_em.HasBuffer<StorageTarget>(entity)) return;

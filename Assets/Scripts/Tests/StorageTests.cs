@@ -318,6 +318,35 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(1, _em.GetComponentData<StorageStatus>(storage).Buildings, "the bank is on the loop");
         }
 
+        // ── Live: Feed in (phase 3) ──────────────────────────────────────────
+
+        [Test]
+        public void FeedIn_FromAPassingStream_TakesOnlyWhatTheLoopAndReserveNeed()
+        {
+            var storage = CreateStorage((ItemA, 2));
+            _em.AddBuffer<StorageFeedSlot>(storage);
+            _em.AddBuffer<StorageRoom>(storage);
+            // Feed in: the second input port, on the bottom-right cell, fed from below.
+            var ports = _em.GetBuffer<PlacedPortData>(storage);
+            ports.Insert(1, new PlacedPortData { PortType = (int)PortType.Input, CellX = 1, CellY = 0, Facing = North });
+
+            // A dry stream tile below it (items stay put) carrying six.
+            var passing = Segment(new int2(1, -1), East, East, head: true);
+            _em.AddComponentData(passing, new StreamSegment { Flow = 0f, HasSource = 0 });
+            var items = _em.GetBuffer<ConveyorItem>(passing);
+            for (int i = 0; i < 6; i++) items.Add(new ConveyorItem { ItemID = ItemA, Progress = 0.9f - i * 0.1f });
+            var rules = _em.CreateEntity();
+            _em.AddComponentData(rules, new ActiveWorldRules { StreamTransport = 1 });
+
+            Tick(20);
+
+            Assert.AreEqual(2, _em.GetBuffer<ConveyorItem>(passing).Length, "two loop + two reserve taken, two float on");
+            Assert.AreEqual(2, Stock(storage, ItemA), "the reserve");
+            Assert.AreEqual(2, SlotBufferUtils.TotalInOutputBuffer(_em.GetBuffer<BuildingOutputSlot>(storage)),
+                "the short loop's share waits at Loop out (no loop drawn)");
+            Assert.AreEqual(0, _em.GetComponentData<StorageStatus>(storage).Closed, "Feed in never closes a loop");
+        }
+
         // ── Live: cycles (phase 3) ───────────────────────────────────────────
 
         Entity Bank(int2 cell, int recipeId)
@@ -334,6 +363,31 @@ namespace MobileIdleBuilder.Tests
         }
 
         byte OnLoop(Entity e) => _em.GetComponentData<RecipeProcessData>(e).OnLoop;
+
+        [Test]
+        public void Cycle_OverItsList_PaysNothing()
+        {
+            Cycles.SetForTesting(new[]
+            {
+                new CycleDef { id = "w", steps = new[] { new CycleStep { recipeId = 901 }, new CycleStep { recipeId = 902 } } },
+            });
+            try
+            {
+                var storage = CreateStorage((ItemA, 1));
+                LoopStream();
+                var burn = Bank(new int2(-2, 1), 901);
+                Bank(new int2(-2, 0), 902);
+                // Something on the loop adds material: the bank holds five against a list of one.
+                SlotBufferUtils.AddToInputBuffer(_em.GetBuffer<BuildingInputSlot>(burn), ItemA, 5);
+
+                Tick(6);
+
+                var st = _em.GetComponentData<StorageStatus>(storage);
+                Assert.AreEqual(1, st.OverList);
+                Assert.AreEqual(0, OnLoop(burn), "a fed loop is not a closed cycle");
+            }
+            finally { Cycles.SetForTesting(null); }
+        }
 
         [Test]
         public void Cycle_CompleteOnAClosedLoop_FlagsItsSteps_AndAMissingStepUnflagsThem()

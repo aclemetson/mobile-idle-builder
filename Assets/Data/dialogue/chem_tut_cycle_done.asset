@@ -21,8 +21,9 @@ MonoBehaviour:
     highlightTarget: 
     action: 
   - speakerName: The Architect
-    text: The vents keep pouring in gas, but the Storage only lets the loop take
-      what it lost. The rest leaves by Overflow and burns in the Calorimeter.
+    text: The vents keep pouring gas down the first stream, but the Storage only
+      takes what the loop loses. Raise its counts to keep more going round and both
+      buildings busy.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

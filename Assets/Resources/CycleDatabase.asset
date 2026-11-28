@@ -31,10 +31,10 @@ MonoBehaviour:
     loopTarget:
     - item: hydrogen_gas
       itemId: 187
-      quantity: 2
+      quantity: 8
     - item: oxygen_gas
       itemId: 188
-      quantity: 1
+      quantity: 4
   - id: methane_cycle
     displayName: Methane Cycle
     description: Burn CH4 in O2, split the water, and return CO2 + H2 to CH4 (Sabatier).
@@ -58,7 +58,7 @@ MonoBehaviour:
     loopTarget:
     - item: methane
       itemId: 34
-      quantity: 1
+      quantity: 4
     - item: oxygen_gas
       itemId: 188
-      quantity: 2
+      quantity: 8

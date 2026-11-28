@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: Now the Electrolyzer, on the glowing tile inside the U. It takes the water
+    text: Then the Electrolyzer, on the glowing tile inside the U. It takes the water
       the Synthesizer makes and drops hydrogen and oxygen back into the stream.
     portrait: {fileID: 0}
     pauseGame: 0

@@ -104,14 +104,20 @@ for b in NEW_BUILDINGS:
     else: g.insert_after("buildings", prev, b)
     prev = b["id"]
 
-# Storage: final port layout (rotation 0). Loop in on the top-left cell from above, Loop out on the top-right
-# cell upward, Overflow on the bottom-right cell downward. A U-shaped stream above it closes the loop and a
-# stream below it takes the overflow (the Chemistry tutorial's layout).
+# Storage: final port layout (rotation 0). Inputs first (Loop in, then Feed in), then outputs (Loop out, then
+# Overflow): StorageSystem tells them apart by order.
+#   Loop in   top-left cell, from above        - the loop's mouth (U-shaped stream above the Storage)
+#   Feed in   bottom-left cell, from below     - takes what the loop and reserve need from a stream passing below
+#   Loop out  top-right cell, upward           - beside the loop's head
+#   Overflow  bottom-right cell, downward      - onto the stream below, downstream of Feed in, to the Calorimeter
 g.update("buildings", "storage", ports=[
     {"port_type": "Input",  "local_cell": [0, 1], "local_facing": "South"},
+    {"port_type": "Input",  "local_cell": [0, 0], "local_facing": "North"},
     {"port_type": "Output", "local_cell": [1, 1], "local_facing": "North"},
     {"port_type": "Output", "local_cell": [1, 0], "local_facing": "South"},
-])
+], description="Keeps a closed loop on its list. Fresh material comes in at Feed in and joins the loop only to "
+               "replace what it loses; the loop comes back at Loop in and goes round again from Loop out; what the "
+               "loop does not need leaves by Overflow.")
 
 # ── Recipes ───────────────────────────────────────────────────────────────
 recipe_template = g.get("recipes", "water")
@@ -190,12 +196,12 @@ CYCLES = [
     {"id": "water_cycle", "display_name": "Water Cycle", "research": "water_cycle", "follows": "chemistry_lab",
      "description": "2 H2 + O2 -> 2 H2O, then 2 H2O -> 2 H2 + O2.",
      "steps": [{"recipe": "water", "crafts_per_loop": 1}, {"recipe": "electrolysis", "crafts_per_loop": 1}],
-     "loop_target": [{"item": "hydrogen_gas", "quantity": 2}, {"item": "oxygen_gas", "quantity": 1}]},
+     "loop_target": [{"item": "hydrogen_gas", "quantity": 8}, {"item": "oxygen_gas", "quantity": 4}]},
     {"id": "methane_cycle", "display_name": "Methane Cycle", "research": "carbon_cycle", "follows": "molecular_synthesis",
      "description": "Burn CH4 in O2, split the water, and return CO2 + H2 to CH4 (Sabatier).",
      "steps": [{"recipe": "methane_burn", "crafts_per_loop": 1}, {"recipe": "electrolysis", "crafts_per_loop": 2},
                {"recipe": "sabatier", "crafts_per_loop": 1}],
-     "loop_target": [{"item": "methane", "quantity": 1}, {"item": "oxygen_gas", "quantity": 2}]},
+     "loop_target": [{"item": "methane", "quantity": 4}, {"item": "oxygen_gas", "quantity": 8}]},
 ]
 
 # Every cycle closes: the atoms each loop makes equal what it uses (checked by ChemistryCycleTests too).
@@ -245,20 +251,24 @@ DIALOGUES = [
              "Do both on one loop and the same atoms go round and round. Every turn pays entropy, and nothing is used up. "
              "Study the Water Cycle."),
     dialogue("chem_tut_storage",
-             "A Storage keeps a loop full. Place it on the glowing tiles, just above the first stream.",
-             "What the loop does not need leaves by its Overflow, on the bottom edge, straight onto that stream and on to "
-             "the Calorimeter."),
+             "A Storage keeps a loop on its list. Place it with its corner on the glowing tile, just above the first "
+             "stream.",
+             "Its Feed in, on the bottom edge, takes the hydrogen and oxygen the loop needs from the first stream as they "
+             "pass. Whatever the loop does not need leaves by Overflow, back onto that stream and on to the Calorimeter."),
     dialogue("chem_tut_loop",
              "The loop needs its own water. Place a Spring on the glowing tile, then trace a channel from the tile below it "
              "round in a U, ending back on the tile above the Storage's left half. That stream's mouth is the Storage."),
+    dialogue("chem_tut_loop_synth",
+             "Now the loop's own reaction. Place a Molecular Synthesizer under the loop, on the glowing tile, and set it "
+             "to Water."),
     dialogue("chem_tut_electrolyzer",
-             "Now the Electrolyzer, on the glowing tile inside the U. It takes the water the Synthesizer makes and drops "
+             "Then the Electrolyzer, on the glowing tile inside the U. It takes the water the Synthesizer makes and drops "
              "hydrogen and oxygen back into the stream."),
     dialogue("chem_tut_cycle_done",
              "The cycle is running. The Synthesizer and the Electrolyzer now pay loop entropy every craft, half as much "
              "again as a building on a straight line earns.",
-             "The vents keep pouring in gas, but the Storage only lets the loop take what it lost. The rest leaves by "
-             "Overflow and burns in the Calorimeter."),
+             "The vents keep pouring gas down the first stream, but the Storage only takes what the loop loses. Raise "
+             "its counts to keep more going round and both buildings busy."),
 ]
 prev = "chem_tut_flow"
 for d in DIALOGUES:
@@ -279,7 +289,7 @@ CHAPTER = [
     step("chem_cycle_intro", "", {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, dialogue_id="chem_tut_cycle"),
     step("chem_research_cycle", "Open Research and study the Water Cycle.",
          {"type": "ResearchUnlocked", "research_id": "water_cycle"}, pulse_button_id="btn-research"),
-    step("chem_place_storage", "Place a Storage on the glowing tiles above the first stream.",
+    step("chem_place_storage", "Place a Storage with its corner on the glowing tile, above the first stream.",
          {"type": "BuildingMin", "building_id": "storage", "min_count": 1},
          dialogue_id="chem_tut_storage", pulse_button_id="btn-place-storage", highlight_target="cells:7,11",
          highlight_mode="Full"),
@@ -291,29 +301,21 @@ CHAPTER = [
                            "Storage's left half.",
          {"type": "ConveyorLinked", "from_building_id": "spring", "building_id": "storage", "min_count": 1},
          pulse_button_id="btn-place-conveyor", highlight_target="cells:8,13>7,13", highlight_mode="Full"),
-    step("chem_loop_h2", "Place a Hydrogen Seep on the glowing tile below the loop.",
-         {"type": "FieldPurchasedMin", "field_id": "hydrogen_gas_field", "min_count": 2},
-         pulse_button_id="btn-place-hydrogen_gas_field", highlight_target="cells:9,12", highlight_mode="Full"),
-    step("chem_loop_o2", "Place an Oxygen Vent on the glowing tile next to it.",
-         {"type": "FieldPurchasedMin", "field_id": "oxygen_gas_field", "min_count": 2},
-         pulse_button_id="btn-place-oxygen_gas_field", highlight_target="cells:10,12", highlight_mode="Full"),
-    step("chem_loop_extractors", "Place an Extractor on each new vent, arrow up at the loop.",
-         {"type": "BuildingMin", "building_id": "element_harvester", "min_count": 4},
-         pulse_button_id="btn-place-element_harvester", highlight_target="cells:9,12", highlight_mode="Full"),
-    step("chem_loop_synth", "Place a Molecular Synthesizer on the glowing tile and set it to Water.",
+    step("chem_loop_synth", "Place a Molecular Synthesizer under the loop on the glowing tile and set it to Water.",
          {"type": "BuildingRecipeSet", "building_id": "molecular_synthesizer", "recipe_id": WATER_RECIPE, "min_count": 2},
-         pulse_button_id="btn-place-molecular_synthesizer", highlight_target="cells:11,12", highlight_mode="Full"),
+         dialogue_id="chem_tut_loop_synth", pulse_button_id="btn-place-molecular_synthesizer",
+         highlight_target="cells:9,12", highlight_mode="Full"),
     step("chem_place_electrolyzer", "Place an Electrolyzer on the glowing tile inside the U.",
          {"type": "BuildingRecipeSet", "building_id": "electrolyzer", "recipe_id": ELECTROLYSIS},
          dialogue_id="chem_tut_electrolyzer", pulse_button_id="btn-place-electrolyzer",
          highlight_target="cells:10,14", highlight_mode="Full"),
     step("chem_storage_target", "Tap the Storage and press Use Water Cycle.",
          {"type": "StorageTargetSet"}, highlight_target="storage", highlight_mode="VisualOnly"),
-    step("chem_cycle_running", "Watch the loop fill. Once every step is on it, the cycle runs.",
+    step("chem_cycle_running", "Watch the Storage fill the loop from the first stream. Then the cycle runs.",
          {"type": "CycleRunning", "cycle_id": "water_cycle"}),
     step("chem_cycle_done", "", {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, dialogue_id="chem_tut_cycle_done"),
 ]
-CHAPTER_IDS = {s["id"] for s in CHAPTER}
+CHAPTER_IDS = {s["id"] for s in CHAPTER} | {"chem_loop_h2", "chem_loop_o2", "chem_loop_extractors"}
 
 tut = g.get("world_tutorials", "tutorial_chemistry")
 steps = [s for s in tut["steps"] if s["id"] not in CHAPTER_IDS]

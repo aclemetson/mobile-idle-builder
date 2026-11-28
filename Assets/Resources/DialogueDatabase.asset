@@ -127,6 +127,8 @@ MonoBehaviour:
     dialogue: {fileID: 11400000, guid: c9ac38124471c2e42b4ed4e4303bcdf6, type: 2}
   - id: chem_tut_loop
     dialogue: {fileID: 11400000, guid: c06bc80a9626c604d84fcd81e8154759, type: 2}
+  - id: chem_tut_loop_synth
+    dialogue: {fileID: 11400000, guid: cc1e80bc62a12ae4dbbdf0b76d48c7a1, type: 2}
   - id: chem_tut_electrolyzer
     dialogue: {fileID: 11400000, guid: 6525842b794c587458e5e4be8cf21cf8, type: 2}
   - id: chem_tut_cycle_done

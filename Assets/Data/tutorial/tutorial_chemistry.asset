@@ -467,7 +467,8 @@ MonoBehaviour:
     isSubstep: 0
     rewardEntropy: 0
   - id: chem_place_storage
-    hintText: Place a Storage on the glowing tiles above the first stream.
+    hintText: Place a Storage with its corner on the glowing tile, above the first
+      stream.
     advanceCondition:
       type: 5
       anyOf: 0
@@ -563,104 +564,9 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
-  - id: chem_loop_h2
-    hintText: Place a Hydrogen Seep on the glowing tile below the loop.
-    advanceCondition:
-      type: 10
-      anyOf: 0
-      items: []
-      uiEventId: 
-      researchId: 
-      minCount: 2
-      buildingType: -1
-      buildingIsEntropySink: 0
-      fromBuildingType: -1
-      minLevel: 0
-      fieldId: hydrogen_gas_field
-      recipeId: -1
-      cycleId: 
-    skipCondition:
-      researchId: 
-      skipToId: 
-    onEnter:
-      dialogue: {fileID: 0}
-      highlightTarget: cells:9,12
-      highlightMode: 1
-      blockCollection: 0
-      collectionFilter: None
-      pulseButtonId: btn-place-hydrogen_gas_field
-      demonHighlightItemIds: 
-      buildingInteractionGate: 0
-      lockedMessages: []
-    lockedResearchIds: []
-    isSubstep: 0
-    rewardEntropy: 0
-  - id: chem_loop_o2
-    hintText: Place an Oxygen Vent on the glowing tile next to it.
-    advanceCondition:
-      type: 10
-      anyOf: 0
-      items: []
-      uiEventId: 
-      researchId: 
-      minCount: 2
-      buildingType: -1
-      buildingIsEntropySink: 0
-      fromBuildingType: -1
-      minLevel: 0
-      fieldId: oxygen_gas_field
-      recipeId: -1
-      cycleId: 
-    skipCondition:
-      researchId: 
-      skipToId: 
-    onEnter:
-      dialogue: {fileID: 0}
-      highlightTarget: cells:10,12
-      highlightMode: 1
-      blockCollection: 0
-      collectionFilter: None
-      pulseButtonId: btn-place-oxygen_gas_field
-      demonHighlightItemIds: 
-      buildingInteractionGate: 0
-      lockedMessages: []
-    lockedResearchIds: []
-    isSubstep: 0
-    rewardEntropy: 0
-  - id: chem_loop_extractors
-    hintText: Place an Extractor on each new vent, arrow up at the loop.
-    advanceCondition:
-      type: 5
-      anyOf: 0
-      items: []
-      uiEventId: 
-      researchId: 
-      minCount: 4
-      buildingType: 14
-      buildingIsEntropySink: 0
-      fromBuildingType: -1
-      minLevel: 0
-      fieldId: 
-      recipeId: -1
-      cycleId: 
-    skipCondition:
-      researchId: 
-      skipToId: 
-    onEnter:
-      dialogue: {fileID: 0}
-      highlightTarget: cells:9,12
-      highlightMode: 1
-      blockCollection: 0
-      collectionFilter: None
-      pulseButtonId: btn-place-element_harvester
-      demonHighlightItemIds: 
-      buildingInteractionGate: 0
-      lockedMessages: []
-    lockedResearchIds: []
-    isSubstep: 0
-    rewardEntropy: 0
   - id: chem_loop_synth
-    hintText: Place a Molecular Synthesizer on the glowing tile and set it to Water.
+    hintText: Place a Molecular Synthesizer under the loop on the glowing tile and
+      set it to Water.
     advanceCondition:
       type: 12
       anyOf: 0
@@ -679,8 +585,8 @@ MonoBehaviour:
       researchId: 
       skipToId: 
     onEnter:
-      dialogue: {fileID: 0}
-      highlightTarget: cells:11,12
+      dialogue: {fileID: 11400000, guid: cc1e80bc62a12ae4dbbdf0b76d48c7a1, type: 2}
+      highlightTarget: cells:9,12
       highlightMode: 1
       blockCollection: 0
       collectionFilter: None
@@ -756,7 +662,8 @@ MonoBehaviour:
     isSubstep: 0
     rewardEntropy: 0
   - id: chem_cycle_running
-    hintText: Watch the loop fill. Once every step is on it, the cycle runs.
+    hintText: Watch the Storage fill the loop from the first stream. Then the cycle
+      runs.
     advanceCondition:
       type: 14
       anyOf: 0
