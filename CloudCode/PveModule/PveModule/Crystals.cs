@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using Unity.Services.CloudCode.Apis;
 using Unity.Services.CloudCode.Core;
+using Unity.Services.CloudCode.Shared;
 
 namespace MobileIdleBuilder.PveModule
 {
@@ -64,6 +65,37 @@ namespace MobileIdleBuilder.PveModule
                 }
             }
             return Ser(new CrystalWalletResponse { balance = balance.Value, migrated = true, migratedAmount = amount });
+        }
+
+        /// <summary>
+        /// Charges the caller for a shop purchase or research skip, priced by the server (CrystalRules.Price). The
+        /// client applies the effect only after this succeeds. Refused (nothing charged) when the price is unknown or
+        /// the balance is short; Economy itself also refuses to go below zero.
+        /// </summary>
+        [CloudCodeFunction("CrystalSpend")]
+        public async Task<string> CrystalSpend(IExecutionContext ctx, string sku, int tier = 0, double remainingSeconds = 0)
+        {
+            long price = CrystalRules.Price(sku, tier, remainingSeconds);
+            if (price <= 0) return Ser(new CrystalSpendResponse { error = CrystalErrors.BadSku });
+
+            var store = new PveStore(_api, ctx);
+            long? balance = await store.GetCrystals(ctx.PlayerId);
+            if (balance == null) return Ser(new CrystalSpendResponse { error = CrystalErrors.EconomyConfig });
+            if (balance.Value < price)
+                return Ser(new CrystalSpendResponse { error = CrystalErrors.Insufficient, balance = balance.Value, price = price });
+
+            try
+            {
+                long after = await store.DecrementCrystals(ctx.PlayerId, price);
+                return Ser(new CrystalSpendResponse { balance = after, price = price });
+            }
+            catch (ApiException e) when (e.Response != null && (int)e.Response.StatusCode >= 400 && (int)e.Response.StatusCode < 500
+                                         && !PveStore.IsNotFound(e))
+            {
+                // Lost a race with another spend: Economy refused to go negative.
+                return Ser(new CrystalSpendResponse { error = CrystalErrors.Insufficient,
+                    balance = await store.GetCrystals(ctx.PlayerId) ?? 0, price = price });
+            }
         }
     }
 }

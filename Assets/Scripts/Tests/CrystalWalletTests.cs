@@ -101,6 +101,96 @@ namespace MobileIdleBuilder.Tests
             finally { AccountSuspension.ResetForTests(); }
         }
 
+        // ── Phase 2: spends ─────────────────────────────────────────────────
+
+        [Test]
+        public void Charge_AppliesLocallyAfterTheServer_AndEndsOnTheServerBalance()
+        {
+            CrystalWallet.EnabledOverrideForTests = true;
+            var save = NewSave(1000);
+            _fake.Reply = "{\"balance\":925,\"price\":75}";
+            long seenPrice = 0;
+            bool ok = CrystalWallet.ChargeThenApply(CrystalSku.SpeedUp, 0, 0, price =>
+            {
+                seenPrice = price;
+                Assert.AreEqual(1000, save.paidCurrency, "the local purchase sees balance + price");
+                save.paidCurrency -= price;   // what the existing local purchase does
+                return true;
+            }).GetAwaiter().GetResult();
+
+            Assert.IsTrue(ok);
+            Assert.AreEqual(75, seenPrice);
+            Assert.AreEqual(925, save.paidCurrency);
+            Assert.AreEqual("CrystalSpend", _fake.LastFunction);
+            Assert.AreEqual(CrystalSku.SpeedUp, _fake.LastArgs["sku"]);
+            Assert.IsFalse(CrystalWallet.Busy);
+        }
+
+        [Test]
+        public void Charge_Refused_AppliesNothing_UpdatesTheCache_AndSaysWhy()
+        {
+            CrystalWallet.EnabledOverrideForTests = true;
+            var save = NewSave(500);
+            _fake.Reply = "{\"error\":\"insufficient\",\"balance\":40,\"price\":75}";
+            string notice = null;
+            void OnNotice(string m) => notice = m;
+            CrystalWallet.Notice += OnNotice;
+            bool applied = false;
+            try
+            {
+                bool ok = CrystalWallet.ChargeThenApply(CrystalSku.SpeedUp, 0, 0, _ => applied = true).GetAwaiter().GetResult();
+                Assert.IsFalse(ok);
+            }
+            finally { CrystalWallet.Notice -= OnNotice; }
+            Assert.IsFalse(applied);
+            Assert.AreEqual(40, save.paidCurrency, "the cache follows the server's real balance");
+            Assert.AreEqual("Not enough crystals.", notice);
+        }
+
+        [Test]
+        public void Charge_NetworkFailure_ChangesNothing()
+        {
+            CrystalWallet.EnabledOverrideForTests = true;
+            var save = NewSave(500);
+            PveApi.Transport = new ThrowingTransport();
+            bool applied = false;
+            Assert.IsFalse(CrystalWallet.ChargeThenApply(CrystalSku.SpeedUp, 0, 0, _ => applied = true).GetAwaiter().GetResult());
+            Assert.IsFalse(applied);
+            Assert.AreEqual(500, save.paidCurrency);
+        }
+
+        sealed class ThrowingTransport : IPveTransport
+        {
+            public Task<string> Call(string function, Dictionary<string, object> args) =>
+                Task.FromException<string>(new System.Exception("offline"));
+        }
+
+        [Test]
+        public void CanSpend_NeedsTheServerBalance_AConnection_AndNoBan()
+        {
+            CrystalWallet.EnabledOverrideForTests = true;
+            NewSave(100);
+            Assert.IsFalse(CrystalWallet.CanSpend, "balance not read yet");
+            _fake.Reply = "{\"balance\":100,\"migrated\":true}";
+            CrystalWallet.RefreshAsync().GetAwaiter().GetResult();
+            Assert.IsTrue(CrystalWallet.CanSpend);
+            CrystalWallet.IsOnlineCheck = () => false;
+            Assert.IsFalse(CrystalWallet.CanSpend, "offline");
+            CrystalWallet.IsOnlineCheck = () => true;
+            AccountSuspension.MarkSuspended();
+            try { Assert.IsFalse(CrystalWallet.CanSpend, "suspended"); }
+            finally { AccountSuspension.ResetForTests(); }
+        }
+
+        [Test]
+        public void Prices_MatchTheShopTables()
+        {
+            Assert.AreEqual(PremiumShopCalculator.SpeedUpTiers[1].CrystalCost, CrystalRules.Price(CrystalSku.SpeedUp, 1));
+            Assert.AreEqual(PremiumShopCalculator.TimeWarpTiers[2].CrystalCost, CrystalRules.Price(CrystalSku.TimeWarp, 2));
+            Assert.AreEqual(-1, CrystalRules.Price(CrystalSku.Entropy, 9));
+            Assert.AreEqual(PremiumShopCalculator.CalcResearchSkipCost(90), CrystalRules.Price(CrystalSku.ResearchSkip, 0, 90));
+        }
+
         [Test]
         public void MigrationAmount_IsCapped()
         {

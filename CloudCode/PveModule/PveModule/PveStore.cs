@@ -214,6 +214,15 @@ namespace MobileIdleBuilder.PveModule
             return res.Data.Balance;
         }
 
+        /// <summary>Removes <paramref name="amount"/> (> 0) Crystals; returns the new balance. Economy refuses to go below zero.</summary>
+        public async Task<long> DecrementCrystals(string playerId, long amount)
+        {
+            var res = await _api.EconomyCurrencies.DecrementPlayerCurrencyBalanceAsync(_ctx, _ctx.ServiceToken,
+                _ctx.ProjectId, playerId, CrystalRules.CurrencyId,
+                new Unity.Services.Economy.Model.CurrencyModifyBalanceRequest(CrystalRules.CurrencyId, amount, null));
+            return res.Data.Balance;
+        }
+
         // ── Player names ──────────────────────────────────────────────────
 
         /// <summary>The player's chosen name, or null when they have none (never auto-generates one).</summary>

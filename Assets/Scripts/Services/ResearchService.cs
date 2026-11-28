@@ -324,6 +324,25 @@ namespace MobileIdleBuilder
             long cost = ActiveSkipCost;
             if (save.paidCurrency < cost) return false;
 
+            // economy.enabled: charge the server first; the research completes when the charge lands
+            // (OnResearchUnlocked rebuilds the panel). Priced by the server from the same remaining time.
+            if (CrystalWallet.Enabled)
+            {
+                if (!CrystalWallet.CanSpend) { CrystalWallet.ReportCannotSpend(); return false; }
+                var research = _activeResearch;
+                _ = CrystalWallet.ChargeThenApply(CrystalSku.ResearchSkip, 0, ActiveRemainingSeconds, price =>
+                {
+                    if (_activeResearch != research) return false;   // finished or changed meanwhile
+                    var s = SaveManager.Instance?.Current;
+                    if (s == null) return false;
+                    s.paidCurrency -= price;
+                    GameLogger.Info($"[ResearchService] Skipped {research.displayName} for {price}◆ (server)");
+                    CompleteResearch(research);
+                    return true;
+                });
+                return false;
+            }
+
             save.paidCurrency -= cost;
             GameLogger.Info($"[ResearchService] Skipped {_activeResearch.displayName} for {cost}◆");
             CompleteResearch(_activeResearch); // clears the timer and saves

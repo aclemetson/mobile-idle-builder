@@ -245,8 +245,14 @@ namespace MobileIdleBuilder
             if (ResearchService.Instance    != null) researchService = ResearchService.Instance;
         }
 
+        void OnCrystalNotice(string message)
+        {
+            if (this != null) ShowNotification("♦", message);
+        }
+
         void OnDisable()
         {
+            CrystalWallet.Notice -= OnCrystalNotice;
             UIInputBlocker.Unregister(GetComponent<UIDocument>());
 
             if (placementController != null)
@@ -355,6 +361,8 @@ namespace MobileIdleBuilder
             ConfirmPrompt.Init(root); // remove confirmations for buildings and belts
             SaveConflictPrompt.Init(root); // "Two saves found": this device vs the cloud save
             AccountSuspensionNotice.Attach(); // one-time "Account suspended" card (banned in Unity Cloud)
+            CrystalWallet.Notice -= OnCrystalNotice; // economy.enabled: "Connect to spend crystals", refusals
+            CrystalWallet.Notice += OnCrystalNotice;
             _surgeOffer?.Init(root, this); // Entropy Surge side icon + offer card
             _testAd?.Init(root);            // ad test mode card (dev builds, ads.test_mode)
             _cyclotron?.Init(root, this);   // Cyclotron Kick minigame (drawer button from the 2nd prestige)
