@@ -209,6 +209,37 @@ public class ModuleTests
             GooglePlayReceipt.Check("", "", publicKey, null, "crystals_tier1", out _));
     }
 
+    sealed class CapturingLogger : Microsoft.Extensions.Logging.ILogger
+    {
+        public readonly List<string> Lines = new List<string>();
+        public readonly List<IReadOnlyList<KeyValuePair<string, object>>> State = new List<IReadOnlyList<KeyValuePair<string, object>>>();
+        public System.IDisposable BeginScope<TState>(TState state) => null;
+        public bool IsEnabled(Microsoft.Extensions.Logging.LogLevel level) => true;
+        public void Log<TState>(Microsoft.Extensions.Logging.LogLevel level, Microsoft.Extensions.Logging.EventId id, TState state,
+                                System.Exception ex, System.Func<TState, System.Exception, string> format)
+        {
+            Lines.Add(format(state, ex));
+            if (state is IReadOnlyList<KeyValuePair<string, object>> kv) State.Add(kv);
+        }
+    }
+
+    [Fact]
+    public void CallLog_LogsFunctionPlayerOutcomeAndSummary_AndReturnsTheJson()
+    {
+        var log = new CapturingLogger();
+        string json = CallLog.Done(log, null, new CrystalSpendResponse { error = CrystalErrors.Insufficient, balance = 40, price = 75 }, "CrystalSpend");
+        Assert.Contains("\"price\":75", json);
+        Assert.Single(log.Lines);
+        Assert.StartsWith("CrystalSpend service insufficient", log.Lines[0]);
+        Assert.Contains(log.State[0], kv => kv.Key == "Outcome" && (string)kv.Value == "insufficient");
+        Assert.Contains(log.State[0], kv => kv.Key == "Function" && (string)kv.Value == "CrystalSpend");
+
+        CallLog.Done(log, null, new PveBoardResponse { week = "2026-11-27", league = "bronze" }, "Board");
+        Assert.Equal("Board service ok rows=0 week=2026-11-27 league=bronze", log.Lines[1]);
+
+        Assert.Contains("\"deleted\":true", CallLog.Done(null, null, new PveDeleteResponse { deleted = true }, "DeleteMyData"));   // no logger: still serializes
+    }
+
     sealed class Wrapper { readonly string _j; public Wrapper(string j) => _j = j; public override string ToString() => _j; }
 
     [Fact]
