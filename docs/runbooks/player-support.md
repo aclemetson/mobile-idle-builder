@@ -44,8 +44,12 @@ fallback, for example a player who can no longer open the game, and the only rou
 4. Reply to the player confirming deletion, within 30 days of the request.
 
 ### Investigate a bug report (Logs tab, State tab)
-- **Logs:** Cloud Code calls from this player (PvE join, snapshot, claim) with errors and timings. Start
-  here for "my tournament score didn't save" or "can't claim rewards".
+- **Logs:** one line per Cloud Code call (`CallLog.cs`): `{Function} {PlayerId} {Outcome} {Summary}`, with
+  Function, PlayerId and Outcome as filterable attributes. Outcome is `ok` or the error code (`outside_window`,
+  `insufficient`, `bad_grant`, ...). The summary shows the response: league and phase for tournament status,
+  balance and amount for crystal calls. Filter on the player id, then the function: `Snapshot` for "my
+  tournament score didn't save", `Claim` for rewards, `CrystalGrant` / `CrystalRedeem` for missing crystals.
+  Retention is 7 days.
 - **State:** the player's Cloud Save keys. The game save is one key; `pve_profile` is a protected item
   written only by Cloud Code. Download the save JSON to reproduce locally (dev console snapshot loader).
   Do not edit the save key while the player is online: the next autosave overwrites it.

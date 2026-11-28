@@ -60,6 +60,13 @@ dotnet test
   `{"deleted":true}`; failures throw, so the client keeps the account and the player can retry. Settings "Delete
   account" needs it deployed: without it the button reports a `network:` error and deletes nothing.
 
+### Logs
+
+Every function logs one line through `CallLog.Done` (`ILogger<T>` injected by Cloud Code; package
+`Microsoft.Extensions.Logging.Abstractions`): function, player (`service` for `SettleWeek`), outcome (`ok` or the
+error code) and a short response summary. See them in Cloud Code -> Logs, or Player Management -> the player ->
+Logs. Kept 7 days. A new function returns `Done(ctx, response)` instead of serializing itself.
+
 ## CI deploy (automatic)
 
 `release-internal.yml` deploys the module to the **development** environment whenever integration merges into a

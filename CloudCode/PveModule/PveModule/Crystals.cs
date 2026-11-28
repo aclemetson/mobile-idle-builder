@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using Unity.Services.CloudCode.Apis;
+using Microsoft.Extensions.Logging;
 using Unity.Services.CloudCode.Core;
 
 namespace MobileIdleBuilder.PveModule
@@ -16,10 +17,17 @@ namespace MobileIdleBuilder.PveModule
     public class Crystals
     {
         readonly IGameApiClient _api;
+        readonly ILogger<Crystals> _log;
 
-        public Crystals(IGameApiClient api) => _api = api;
+        /// <summary>Cloud Code injects both: the game API client and a UGS logger (CallLog, one line per call).</summary>
+        public Crystals(IGameApiClient api, ILogger<Crystals> log)
+        {
+            _api = api;
+            _log = log;
+        }
 
-        static string Ser<T>(T v) => PveStore.Serialize(v);
+        string Done<T>(IExecutionContext ctx, T response, [System.Runtime.CompilerServices.CallerMemberName] string function = "") =>
+            CallLog.Done(_log, ctx, response, function);
 
         /// <summary>
         /// The caller's balance. The first call for a player also carries over the save's balance once
@@ -46,7 +54,7 @@ namespace MobileIdleBuilder.PveModule
                     return l;
                 },
                 (l, lk) => store.SetLedger(ctx.PlayerId, l, lk));
-            return Ser(new CrystalWalletResponse
+            return Done(ctx, new CrystalWalletResponse
             {
                 balance = ledger?.balance ?? 0, migrated = ledger?.migrated ?? false, migratedAmount = credited,
             });
@@ -90,9 +98,9 @@ namespace MobileIdleBuilder.PveModule
                 (l, lk) => store.SetLedger(ctx.PlayerId, l, lk));
 
             long balance = ledger?.balance ?? 0;
-            if (!string.IsNullOrEmpty(error)) return Ser(new CrystalGrantResponse { error = error, balance = balance });
-            if (amount <= 0) return Ser(new CrystalGrantResponse { duplicate = duplicate, balance = balance });
-            return Ser(new CrystalGrantResponse { balance = balance, amount = amount });
+            if (!string.IsNullOrEmpty(error)) return Done(ctx, new CrystalGrantResponse { error = error, balance = balance });
+            if (amount <= 0) return Done(ctx, new CrystalGrantResponse { duplicate = duplicate, balance = balance });
+            return Done(ctx, new CrystalGrantResponse { balance = balance, amount = amount });
         }
 
         /// <summary>
@@ -104,7 +112,7 @@ namespace MobileIdleBuilder.PveModule
         public async Task<string> CrystalSpend(IExecutionContext ctx, string sku, int tier = 0, double remainingSeconds = 0)
         {
             long price = CrystalRules.Price(sku, tier, remainingSeconds);
-            if (price <= 0) return Ser(new CrystalSpendResponse { error = CrystalErrors.BadSku });
+            if (price <= 0) return Done(ctx, new CrystalSpendResponse { error = CrystalErrors.BadSku });
 
             var store = new PveStore(_api, ctx);
             bool charged = false;
@@ -119,7 +127,7 @@ namespace MobileIdleBuilder.PveModule
                     return charged ? l : null;
                 },
                 (l, lk) => store.SetLedger(ctx.PlayerId, l, lk));
-            return Ser(charged
+            return Done(ctx, charged
                 ? new CrystalSpendResponse { balance = seen - price, price = price }
                 : new CrystalSpendResponse { error = CrystalErrors.Insufficient, balance = seen, price = price });
         }
@@ -138,7 +146,7 @@ namespace MobileIdleBuilder.PveModule
             int localCost = 0, string localCurrency = "")
         {
             long amount = CrystalRules.PackAmount(productId);
-            if (amount <= 0) return Ser(new CrystalRedeemResponse { error = CrystalErrors.BadSku });
+            if (amount <= 0) return Done(ctx, new CrystalRedeemResponse { error = CrystalErrors.BadSku });
             var cs = new PveStore(_api, ctx);
 
             string orderKey, status;
@@ -146,34 +154,34 @@ namespace MobileIdleBuilder.PveModule
             {
                 var settings = await cs.GetCustomAnyClass<CrystalSettings>(CrystalRules.SettingsId, CrystalRules.SettingsKey);
                 if (string.IsNullOrEmpty(settings?.googlePlayPublicKey))
-                    return Ser(new CrystalRedeemResponse { error = CrystalErrors.NotConfigured });   // retry once configured
+                    return Done(ctx, new CrystalRedeemResponse { error = CrystalErrors.NotConfigured });   // retry once configured
                 var check = GooglePlayReceipt.Check(purchaseData, signature, settings.googlePlayPublicKey,
                                                     settings.packageName, productId, out string token);
                 if (check != GooglePlayReceipt.Result.Valid)
-                    return Ser(new CrystalRedeemResponse { outcome = CrystalRedeemOutcome.Invalid, status = check.ToString(),
+                    return Done(ctx, new CrystalRedeemResponse { outcome = CrystalRedeemOutcome.Invalid, status = check.ToString(),
                                                            balance = (await cs.GetLedger(ctx.PlayerId)).Value?.balance ?? 0 });
                 orderKey = CrystalRules.OrderKey("gp", token);
                 status = "VALID";
             }
             else if (store == "AppleAppStore")
             {
-                if (string.IsNullOrEmpty(transactionId)) return Ser(new CrystalRedeemResponse { error = CrystalErrors.BadSku });
+                if (string.IsNullOrEmpty(transactionId)) return Done(ctx, new CrystalRedeemResponse { error = CrystalErrors.BadSku });
                 orderKey = CrystalRules.OrderKey("as", transactionId);
                 status = "UNVERIFIED";
             }
             else
             {
-                return Ser(new CrystalRedeemResponse { error = CrystalErrors.BadSku });
+                return Done(ctx, new CrystalRedeemResponse { error = CrystalErrors.BadSku });
             }
 
             // One record per order, project-wide. Written before the credit: a crash between the two leaves an order
             // marked but unpaid for THIS player, which the next delivery of the same purchase pays (paid == false).
             var order = (await cs.GetCustom<CrystalOrder>(CrystalRules.OrdersId, orderKey)).Value;
             if (order != null && order.playerId != ctx.PlayerId)
-                return Ser(new CrystalRedeemResponse { outcome = CrystalRedeemOutcome.Invalid, status = "OTHER_PLAYER",
+                return Done(ctx, new CrystalRedeemResponse { outcome = CrystalRedeemOutcome.Invalid, status = "OTHER_PLAYER",
                                                        balance = (await cs.GetLedger(ctx.PlayerId)).Value?.balance ?? 0 });
             if (order != null && order.paid)
-                return Ser(new CrystalRedeemResponse { outcome = CrystalRedeemOutcome.Duplicate, status = "ALREADY_REDEEMED",
+                return Done(ctx, new CrystalRedeemResponse { outcome = CrystalRedeemOutcome.Duplicate, status = "ALREADY_REDEEMED",
                                                        balance = (await cs.GetLedger(ctx.PlayerId)).Value?.balance ?? 0 });
             order ??= new CrystalOrder { playerId = ctx.PlayerId, productId = productId, store = store,
                                          utc = PveRules.Iso(DateTime.UtcNow), localCost = localCost, localCurrency = localCurrency };
@@ -194,7 +202,7 @@ namespace MobileIdleBuilder.PveModule
 
             order.paid = true;
             await cs.SetCustom(CrystalRules.OrdersId, orderKey, order, null);
-            return Ser(new CrystalRedeemResponse
+            return Done(ctx, new CrystalRedeemResponse
             {
                 outcome = credited ? CrystalRedeemOutcome.Paid : CrystalRedeemOutcome.Duplicate,
                 status = status, balance = ledger?.balance ?? 0,
