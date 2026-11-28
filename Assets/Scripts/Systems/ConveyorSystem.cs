@@ -650,6 +650,27 @@ namespace MobileIdleBuilder
                     if (seg.IsChainHead && EntityManager.HasComponent<StreamSource>(bldg)) continue;   // pass 4 pulls it
                     if (EntityManager.HasBuffer<OutputPortFilter>(bldg)) continue;
                     if (!HasMatchingPort(bldg, cell, OppositeDir(dir), PortType.Output)) continue;
+
+                    // A Storage drops from the queue of the port facing this tile: Loop out or Overflow.
+                    if (EntityManager.HasComponent<StorageTag>(bldg))
+                    {
+                        int storeItem = NextFeedItem(bldg, OppositeDir(dir));
+                        if (storeItem < 0) continue;
+                        var onTile = ConveyorItems.Get(EntityManager, e);
+                        progresses.Clear();
+                        for (int k = 0; k < onTile.Length; k++) progresses.Add(onTile[k].Progress);
+                        int gap = StreamRules.DropIndex(progresses, StreamRules.DropAt, spacing);
+                        if (gap < 0) continue;
+                        TakeFeedItem(bldg, OppositeDir(dir), storeItem);
+                        onTile.Insert(gap, new ConveyorItem
+                        {
+                            ItemID   = storeItem,
+                            Progress = StreamRules.DropAt,
+                            InEdge   = ConveyorItem.EncodeEdge(dir),
+                        });
+                        continue;
+                    }
+
                     if (!EntityManager.HasBuffer<BuildingOutputSlot>(bldg)) continue;
                     var outputBuf = EntityManager.GetBuffer<BuildingOutputSlot>(bldg);
                     if (outputBuf.Length == 0 || outputBuf[0].Quantity <= 0) continue;
@@ -861,14 +882,16 @@ namespace MobileIdleBuilder
             Entity overflowBldg = Entity.Null;
             int    overflowDir  = -1;
             int bestAcceptRank = int.MaxValue, bestOverflowRank = int.MaxValue;
-            // A stream's mouth feeds sinks only: bank buildings take what they need from the side.
+            // A stream's mouth feeds sinks and Storage only (a Storage at the mouth closes a cycle loop): bank
+            // buildings take what they need from the side.
             bool streamTail = EntityManager.HasComponent<StreamSegment>(tail);
             for (int dir = 0; dir < 4; dir++)
             {
                 int2 candidate = AdjacentCell(seg.Cell, dir);
                 if (!buildingMap.TryGetValue(candidate, out Entity cand)) continue;
                 if (!HasMatchingPort(cand, candidate, dir, PortType.Input)) continue;
-                if (streamTail && !EntityManager.HasComponent<EntropySinkTag>(cand)) continue;
+                if (streamTail && !EntityManager.HasComponent<EntropySinkTag>(cand)
+                    && !EntityManager.HasComponent<StorageTag>(cand)) continue;
 
                 int rank = TailInputPriority.Rank(dir == seg.ExitDir, EntityManager.HasComponent<EntropySinkTag>(cand));
                 if (rank >= bestAcceptRank) continue;

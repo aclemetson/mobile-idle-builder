@@ -28,6 +28,7 @@ namespace MobileIdleBuilder
         private readonly Dictionary<Entity, Ledger> _ledgers = new();
         private EntityQuery _storageQuery, _segmentQuery, _buildingQuery;
         private float _timer;
+        private double _saleCarry;
 
         protected override void OnCreate()
         {
@@ -156,12 +157,60 @@ namespace MobileIdleBuilder
                 StorageRules.Add(ledger.Held, keys);
             }
 
+            SellOpenOverflow(e, overflow);
+
             if (overflowed > 0)
             {
                 var st = EntityManager.GetComponentData<StorageStatus>(e);
                 st.Overflowed += overflowed;
                 EntityManager.SetComponentData(e, st);
             }
+        }
+
+        /// <summary>
+        /// In a stream world an Overflow port with no stream in front of it sells what reaches it at the surplus
+        /// rate, like an open stream mouth, so a Storage never stalls its loop. On belts it waits for a belt.
+        /// </summary>
+        private void SellOpenOverflow(Entity e, DynamicBuffer<StorageOverflowSlot> overflow)
+        {
+            if (overflow.Length == 0) return;
+            if (!SystemAPI.TryGetSingleton<ActiveWorldRules>(out var rules) || rules.StreamTransport == 0) return;
+            if (!TryOverflowPort(EntityManager, e, out var port)) return;
+            var front = Step(new int2(port.CellX, port.CellY), port.Facing);
+            if (HasSegmentAt(front)) return;
+
+            float  fraction = SurplusSale.CurrentFraction();
+            double boost    = SystemAPI.TryGetSingleton<EntropyIncomeBoost>(out var eb) && eb.Mult > 0f ? eb.Mult : 1d;
+            double clock    = SystemAPI.TryGetSingleton<FactoryClock>(out var fc) && fc.Rate > 0f ? fc.Rate : 1d;
+            double value    = 0;
+            for (int i = 0; i < overflow.Length; i++)
+                value += SurplusSale.ExactValue(SurplusSale.DemonPrice(overflow[i].ItemID), overflow[i].Quantity, fraction) * boost;
+            overflow.Clear();
+            SurplusSaleLog.Record(e, value, UnityEngine.Time.time);
+
+            _saleCarry += value;
+            long earned = (long)System.Math.Floor(_saleCarry);
+            if (earned <= 0 || !SystemAPI.TryGetSingletonEntity<PlayerProgressData>(out var progressEntity)) return;
+            _saleCarry -= earned;
+            var progress = EntityManager.GetComponentData<PlayerProgressData>(progressEntity);
+            progress.BaseCurrency += earned;
+            EntityManager.SetComponentData(progressEntity, progress);
+            if (SystemAPI.TryGetSingletonEntity<AutomationIncome>(out var incomeEnt))
+            {
+                var income = EntityManager.GetComponentData<AutomationIncome>(incomeEnt);
+                income.Total     += earned;
+                income.Unboosted += earned / (boost * clock);
+                EntityManager.SetComponentData(incomeEnt, income);
+            }
+        }
+
+        private bool HasSegmentAt(int2 cell)
+        {
+            var segs = _segmentQuery.ToComponentDataArray<ConveyorSegmentData>(Allocator.Temp);
+            bool found = false;
+            for (int i = 0; i < segs.Length && !found; i++) found = segs[i].Cell.Equals(cell);
+            segs.Dispose();
+            return found;
         }
 
         // ── Census ────────────────────────────────────────────────────────────
@@ -207,6 +256,7 @@ namespace MobileIdleBuilder
 
                     if (data.NextSegment != Entity.Null) segQueue.Enqueue(data.NextSegment);
 
+                    bool tail = data.NextSegment == Entity.Null;
                     if (EntityManager.HasComponent<BeltSplit>(seg))
                     {
                         var split = EntityManager.GetComponentData<BeltSplit>(seg);
@@ -215,12 +265,13 @@ namespace MobileIdleBuilder
                             if ((split.Mask & (1 << d)) == 0) continue;
                             var c = Step(data.Cell, d);
                             if (segMap.TryGetValue(c, out var branch)) segQueue.Enqueue(branch);
-                            else Feed(c, d, storage, buildingMap, bldgQueue, ref closed);
+                            else Feed(c, d, storage, buildingMap, bldgQueue, tail: true, ref closed);
                         }
                     }
-                    else if (data.NextSegment == Entity.Null)
+                    else if (tail || EntityManager.HasComponent<StreamSegment>(seg))
                     {
-                        for (int d = 0; d < 4; d++) Feed(Step(data.Cell, d), d, storage, buildingMap, bldgQueue, ref closed);
+                        // A belt hands items on at its tail only; a stream also feeds every bank building beside it.
+                        for (int d = 0; d < 4; d++) Feed(Step(data.Cell, d), d, storage, buildingMap, bldgQueue, tail, ref closed);
                     }
                 }
                 else
@@ -243,11 +294,11 @@ namespace MobileIdleBuilder
         /// <summary>A belt tile hands items toward <paramref name="cell"/> (direction <paramref name="dir"/>): queue
         /// the building whose input faces it, or note that the loop is closed when that building is the Storage.</summary>
         private void Feed(int2 cell, int dir, Entity storage, NativeHashMap<int2, Entity> buildingMap,
-                          Queue<Entity> bldgQueue, ref bool closed)
+                          Queue<Entity> bldgQueue, bool tail, ref bool closed)
         {
             if (!buildingMap.TryGetValue(cell, out var b)) return;
             if (!HasPort(EntityManager, b, cell, dir, PortType.Input)) return;
-            if (b == storage) closed = true;
+            if (b == storage) { if (tail) closed = true; }   // only the loop's own mouth (or belt tail) delivers to it
             else bldgQueue.Enqueue(b);
         }
 
