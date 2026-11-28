@@ -117,6 +117,48 @@ public class ModuleTests
                      CrystalRules.Price(CrystalSku.ResearchSkip, 0, 1e12));
     }
 
+    [Fact]
+    public void CrystalGrantTables_ReadTheShippedAchievementsAndCalendar()
+    {
+        var t = CrystalGrantTables.Embedded;
+        Assert.True(t.Achievements.Count > 30);
+        Assert.Equal("Daily", t.Achievements["daily_login"].Category);
+        Assert.Equal(2, t.Achievements["daily_login"].Reward);
+        Assert.Equal(28, t.LoginRewards.Count);
+        Assert.Equal(10, t.LoginRewards[0]);
+    }
+
+    [Fact]
+    public void CrystalGrant_Decisions_ArePerPeriod_Capped_AndSeedTheCalendarOnce()
+    {
+        var day1 = new System.DateTime(2026, 11, 27, 10, 0, 0, System.DateTimeKind.Utc);   // a Friday
+        var l = new CrystalLedger();
+        long Grant(string src, string id, System.DateTime now, long reward = 0, string cat = null, int idx = -1) =>
+            CrystalRules.DecideGrant(l, src, id, now, reward, cat, new long[] { 10, 20, 30 }, idx, out _, out _);
+
+        Assert.Equal(2, Grant(CrystalSource.Achievement, "daily_login", day1, 2, "Daily"));
+        Assert.Equal(0, Grant(CrystalSource.Achievement, "daily_login", day1, 2, "Daily"));            // same day
+        Assert.Equal(2, Grant(CrystalSource.Achievement, "daily_login", day1.AddDays(1), 2, "Daily"));
+        Assert.Equal(50, Grant(CrystalSource.Achievement, "week_x", day1, 50, "Weekly"));
+        Assert.Equal(0, Grant(CrystalSource.Achievement, "week_x", day1.AddDays(2), 50, "Weekly"));     // Sunday, same ISO week
+        Assert.Equal(50, Grant(CrystalSource.Achievement, "week_x", day1.AddDays(3), 50, "Weekly"));    // Monday
+        Assert.Equal(200, Grant(CrystalSource.Achievement, "prog", day1, 200, "Progression"));
+        Assert.Equal(0, Grant(CrystalSource.Achievement, "prog", day1.AddDays(100), 200, "Progression"));
+
+        Assert.Equal(30, Grant(CrystalSource.Login, "", day1, idx: 2));                     // seeded from the client
+        Assert.Equal(0, Grant(CrystalSource.Login, "", day1, idx: 0));                      // once a day
+        Assert.Equal(10, Grant(CrystalSource.Login, "", day1.AddDays(1), idx: 2));          // the server's position, looped
+
+        for (int i = 0; i < CrystalRules.AdDropDailyCap; i++) Assert.Equal(CrystalRules.AdDropAmount, Grant(CrystalSource.AdDrop, "", day1));
+        Assert.Equal(0, Grant(CrystalSource.AdDrop, "", day1));
+        Assert.Equal(0, CrystalRules.DecideGrant(l, "free", "", day1, 0, null, null, -1, out _, out string err));
+        Assert.Equal(CrystalErrors.BadGrant, err);
+
+        CrystalRules.PruneClaims(l, day1.AddDays(200));
+        Assert.Contains(l.claims, c => c.key == "a:prog:once");
+        Assert.DoesNotContain(l.claims, c => c.key.StartsWith("a:daily_login"));
+    }
+
     sealed class Wrapper { readonly string _j; public Wrapper(string j) => _j = j; public override string ToString() => _j; }
 
     [Fact]

@@ -68,6 +68,62 @@ namespace MobileIdleBuilder.PveModule
         }
 
         /// <summary>
+        /// Pays an earned grant the server can check (CrystalRules.DecideGrant): an achievement once per its period
+        /// (amount from achievements.json), the login calendar once per UTC day (the server's own calendar position,
+        /// seeded once from <paramref name="loginIndex"/>), and the Cyclotron / ad crystals up to a daily cap. The ledger
+        /// records the grant before Economy is credited, so a retry is a duplicate rather than a second payment.
+        /// </summary>
+        [CloudCodeFunction("CrystalGrant")]
+        public async Task<string> CrystalGrant(IExecutionContext ctx, string source, string id = "", int loginIndex = -1)
+        {
+            var tables = CrystalGrantTables.Embedded;
+            long reward = 0;
+            string category = null;
+            if (source == CrystalSource.Achievement && !string.IsNullOrEmpty(id) && tables.Achievements.TryGetValue(id, out var a))
+            {
+                reward = a.Reward;
+                category = a.Category;
+            }
+
+            var store = new PveStore(_api, ctx);
+            long? balance = await store.GetCrystals(ctx.PlayerId);
+            if (balance == null) return Ser(new CrystalGrantResponse { error = CrystalErrors.EconomyConfig });
+
+            var now = DateTime.UtcNow;
+            long amount = 0;
+            bool duplicate = false;
+            string error = null, before = null;
+            await PveStore.WithRetry(
+                () => store.GetLedger(ctx.PlayerId),
+                l =>
+                {
+                    l ??= new CrystalLedger();
+                    before = PveStore.Serialize(l);
+                    amount = CrystalRules.DecideGrant(l, source, id, now, reward, category, tables.LoginRewards, loginIndex,
+                                                      out duplicate, out error);
+                    if (amount <= 0) return null;   // nothing to pay: write nothing
+                    CrystalRules.PruneClaims(l, now);
+                    return l;
+                },
+                (l, lk) => store.SetLedger(ctx.PlayerId, l, lk));
+
+            if (!string.IsNullOrEmpty(error)) return Ser(new CrystalGrantResponse { error = error, balance = balance.Value });
+            if (amount <= 0) return Ser(new CrystalGrantResponse { duplicate = duplicate, balance = balance.Value });
+
+            try
+            {
+                balance = await store.IncrementCrystals(ctx.PlayerId, amount);
+            }
+            catch
+            {
+                // Put the ledger back so the client's retry pays it instead of reading it as a duplicate.
+                try { await store.SetLedger(ctx.PlayerId, PveStore.Deserialize<CrystalLedger>(before), null); } catch { /* best effort */ }
+                throw;
+            }
+            return Ser(new CrystalGrantResponse { balance = balance.Value, amount = amount });
+        }
+
+        /// <summary>
         /// Charges the caller for a shop purchase or research skip, priced by the server (CrystalRules.Price). The
         /// client applies the effect only after this succeeds. Refused (nothing charged) when the price is unknown or
         /// the balance is short; Economy itself also refuses to go below zero.
