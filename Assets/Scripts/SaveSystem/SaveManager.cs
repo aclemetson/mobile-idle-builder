@@ -55,6 +55,15 @@ namespace MobileIdleBuilder
         /// loop is about to be suspended, so handlers must not wait on frames.
         /// </summary>
         public event Action Backgrounding;
+
+        /// <summary>
+        /// Current was replaced by another save before the game applied it (the startup "which save?" choice took
+        /// the cloud save, or the dev console swapped saves). GameScene services that copied the save in Start
+        /// (research, megastructure) reload from it here: they start while the loading screen still asks, so they
+        /// read this device's save first (2026-11-27: the cloud run kept the local run's research). Static so a
+        /// service can subscribe before or after SaveManager's Awake.
+        /// </summary>
+        public static event Action<SaveData> CurrentReplaced;
         public bool     IsNewGame { get; private set; }
 
         // True once ReconcileWithCloud() has finished (whether it pulled cloud data, found
@@ -101,6 +110,7 @@ namespace MobileIdleBuilder
         {
             yield return ReconcileWithCloud();
             CloudReconcileDone = true;
+            _ = CrystalWallet.RefreshAsync();   // economy.enabled only: server Crystals balance (+ one-time migration)
 
             // Telemetry starts after reconcile so UGS auth + Remote Config flags are ready and
             // _current.playerId has been synced to the UGS id. Placed here (not inside
@@ -200,13 +210,16 @@ namespace MobileIdleBuilder
         // failure, the previous marker is put back so the unpushed progress still counts as local change.
         async Task<bool> PushAndRecord()
         {
+            if (CloudPushSuspended || AccountSuspension.IsSuspended) return false;
             ulong hash = _local.LastWrittenContentHash;
             _pushingHash = hash;
             _lastPushStartedAt = RealtimeNow();
             var previousMarker = SaveSync.LoadMarker();
             string playerId = _cloud.AccountPlayerId;
             SaveSync.SaveMarker(playerId, _current.lastSaved, hash);
-            bool ok = await _cloud.PushAsync(_current);
+            var push = _cloud.PushAsync(_current);
+            _pushInFlight = push;
+            bool ok = await push;
             if (ok) _lastPushedHash = hash;
             else if (!string.IsNullOrEmpty(playerId)) SaveSync.RestoreMarker(previousMarker);
             return ok;
@@ -231,6 +244,7 @@ namespace MobileIdleBuilder
         // Works identically on Android and iOS — no platform directives needed.
         void OnReturnFromBackground()
         {
+            if (CloudReconcileDone) _ = CrystalWallet.RefreshAsync();   // economy.enabled only
             if (ECSLoadBridge.Instance == null || !ECSLoadBridge.Instance.IsLoaded)
             {
                 GameLogger.Debug($"[Idle] OnReturnFromBackground — ECS not ready (Instance={ECSLoadBridge.Instance != null} IsLoaded={ECSLoadBridge.Instance?.IsLoaded})");
@@ -327,6 +341,14 @@ namespace MobileIdleBuilder
 
             var fetchTask = _cloud.FetchAsync(_current.playerId);
             yield return new WaitUntil(() => fetchTask.IsCompleted);
+
+            // Banned (the load was refused, not empty): keep this device's save and leave the cloud copy alone, so
+            // lifting the ban can't be mistaken for a new account. Pushes stay off for the session (PushAndRecord).
+            if (AccountSuspension.IsSuspended)
+            {
+                GameLogger.Warning("[SaveManager] Account suspended: cloud save skipped; running local-only.");
+                yield break;
+            }
 
             yield return SyncWithCloudSave(fetchTask.Result, IsNewGame, _cloud.AccountSwitched);
         }
@@ -427,6 +449,7 @@ namespace MobileIdleBuilder
             _local.Save(_current);
             SaveSync.SaveMarker(playerId, cloudStamp, _local.LastWrittenContentHash);
             RecipeKnowledgeService.Instance?.AdoptProfileKnowledge();
+            RaiseCurrentReplaced();
             GameLogger.Info("[SaveManager] Reconciled with cloud (took the cloud save).");
         }
 
@@ -623,6 +646,7 @@ namespace MobileIdleBuilder
                 GridSaveService.Instance?.FlushToSave();
             GameLogger.Debug($"[Save] Writing to disk — tutorial step: '{_current.tutorial.currentStepId}'  " +
                       $"active={_current.tutorial.isActive}  inventory items: {_current.currentRun.inventoryKeys?.Count ?? 0}");
+            SavePlatform.Stamp(_current);
             _local.SaveWithBackup(_current);
         }
 
@@ -669,12 +693,35 @@ namespace MobileIdleBuilder
             onDone?.Invoke(!task.IsFaulted);
         }
 
-        /// <summary>Resets in-memory save state to a blank new game. Call before scene reload when wiping saves.</summary>
-        public void ResetToFreshSave()
+        /// <summary>
+        /// Resets in-memory save state to a blank new game. Call before scene reload when wiping saves.
+        /// <paramref name="playerId"/>: the UGS player the new save belongs to (account deletion signs in a new
+        /// guest); null generates a local id, which the next launch's reconcile replaces.
+        /// </summary>
+        public void ResetToFreshSave(string playerId = null)
         {
-            _current  = new SaveData { playerId = GeneratePlayerId() };
+            _current  = new SaveData { playerId = string.IsNullOrEmpty(playerId) ? GeneratePlayerId() : playerId };
             IsNewGame = true;
         }
+
+        // ── Account deletion ──────────────────────────────────────────────────
+
+        // The last cloud push started (completed when none is running).
+        Task<bool> _pushInFlight = Task.FromResult(true);
+
+        /// <summary>True while an account deletion runs: no cloud pushes, so none can recreate the deleted save.</summary>
+        public bool CloudPushSuspended { get; private set; }
+
+        /// <summary>Stops cloud pushes and waits for one already uploading, so the server delete is the last write.</summary>
+        public async Task SuspendCloudPushesAsync()
+        {
+            CloudPushSuspended = true;
+            try { await _pushInFlight; }
+            catch (Exception) { /* a failed push wrote nothing */ }
+        }
+
+        /// <summary>The deletion failed before the account was gone: saving to the cloud carries on.</summary>
+        public void ResumeCloudPushes() => CloudPushSuspended = false;
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         /// <summary>
@@ -689,6 +736,13 @@ namespace MobileIdleBuilder
             _current  = data;
             IsNewGame = false;
             _local.Save(_current);
+            RaiseCurrentReplaced();
+        }
+
+        void RaiseCurrentReplaced()
+        {
+            try { CurrentReplaced?.Invoke(_current); }
+            catch (Exception ex) { GameLogger.Error($"[SaveManager] A CurrentReplaced handler failed: {ex}"); }
         }
 
         /// <summary>

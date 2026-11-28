@@ -58,7 +58,31 @@ namespace MobileIdleBuilder
                 _effectsReady  = true;
             }
 
-            var save = SaveManager.Instance?.Current;
+            LoadFromSave(SaveManager.Instance?.Current);
+            SaveManager.CurrentReplaced += OnCurrentReplaced;
+        }
+
+        protected override void OnDestroy()
+        {
+            SaveManager.CurrentReplaced -= OnCurrentReplaced;
+            base.OnDestroy();
+        }
+
+        void OnCurrentReplaced(SaveData save)
+        {
+            // A destroyed or replaced instance (OnDestroy doesn't run for DestroyImmediate outside Play) lets go.
+            if (this == null || Instance != this) { SaveManager.CurrentReplaced -= OnCurrentReplaced; return; }
+            LoadFromSave(save);
+        }
+
+        /// <summary>
+        /// (Re)reads the unlocked research and the active timer from <paramref name="save"/>. Start runs while the
+        /// loading screen may still be asking "which save?", so a cloud choice calls this again with the cloud save
+        /// (<see cref="SaveManager.CurrentReplaced"/>); the old run's research, timer and effects must not survive.
+        /// </summary>
+        internal void LoadFromSave(SaveData save)
+        {
+            _unlockedIds.Clear();
             long refund = MigrateMergedResearch(save);
             if (refund > 0) RefundRetired(save, refund);
             if (save?.unlockedResearch != null)
@@ -152,7 +176,8 @@ namespace MobileIdleBuilder
             if (_effectsQuery.IsEmptyIgnoreFilter) return;
             _effectsQuery.SetSingleton(new ResearchEffects
             {
-                ConveyorSpeedMult = 1f + GetEffectTotal(ResearchEffectType.ConveyorSpeed)
+                ConveyorSpeedMult = 1f + GetEffectTotal(ResearchEffectType.ConveyorSpeed),
+                MaxStreamStack    = StreamStackRules.Clamp(1 + (int)GetEffectTotal(ResearchEffectType.StreamStack))
             });
             _effectsDirty = false;
         }
@@ -298,6 +323,25 @@ namespace MobileIdleBuilder
 
             long cost = ActiveSkipCost;
             if (save.paidCurrency < cost) return false;
+
+            // economy.enabled: charge the server first; the research completes when the charge lands
+            // (OnResearchUnlocked rebuilds the panel). Priced by the server from the same remaining time.
+            if (CrystalWallet.Enabled)
+            {
+                if (!CrystalWallet.CanSpend) { CrystalWallet.ReportCannotSpend(); return false; }
+                var research = _activeResearch;
+                _ = CrystalWallet.ChargeThenApply(CrystalSku.ResearchSkip, 0, ActiveRemainingSeconds, price =>
+                {
+                    if (_activeResearch != research) return false;   // finished or changed meanwhile
+                    var s = SaveManager.Instance?.Current;
+                    if (s == null) return false;
+                    s.paidCurrency -= price;
+                    GameLogger.Info($"[ResearchService] Skipped {research.displayName} for {price}◆ (server)");
+                    CompleteResearch(research);
+                    return true;
+                });
+                return false;
+            }
 
             save.paidCurrency -= cost;
             GameLogger.Info($"[ResearchService] Skipped {_activeResearch.displayName} for {cost}◆");

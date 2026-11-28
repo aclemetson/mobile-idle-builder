@@ -15,6 +15,7 @@
   <ItemGroup>
     <PackageReference Include="Com.Unity.Services.CloudCode.Core" Version="0.0.9" />
     <PackageReference Include="Com.Unity.Services.CloudCode.Apis" Version="0.0.27" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.2" />
   </ItemGroup>
 
   <ItemGroup>
@@ -22,7 +23,10 @@
     <Compile Include="..\..\..\Assets\Scripts\PvE\PveModels.cs" Link="Shared\PveModels.cs" />
     <Compile Include="..\..\..\Assets\Scripts\PvE\PveCosmetics.cs" Link="Shared\PveCosmetics.cs" />
     <Compile Include="..\..\..\Assets\Scripts\Services\PlayerNameRules.cs" Link="Shared\PlayerNameRules.cs" />
+    <Compile Include="..\..\..\Assets\Scripts\Services\Crystals\CrystalRules.cs" Link="Shared\CrystalRules.cs" />
+    <Compile Include="..\..\..\Assets\Scripts\Services\PremiumShopCalculator.cs" Link="Shared\PremiumShopCalculator.cs" />
     <EmbeddedResource Include="..\..\..\Assets\Data\game_data.json" LogicalName="game_data.json" Link="Shared\game_data.json" />
+    <EmbeddedResource Include="..\..\..\Assets\Data\achievements.json" LogicalName="achievements.json" Link="Shared\achievements.json" />
   </ItemGroup>
 
 </Project>

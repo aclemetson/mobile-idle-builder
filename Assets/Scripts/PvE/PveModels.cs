@@ -36,6 +36,10 @@ namespace MobileIdleBuilder
         public int run_hours = 24;
         public int test_bracket_size = 5;
         public int snapshot_bucket_minutes = 10;
+        /// <summary>Highest league players can reach (a league id); blank = the whole ladder. Not set in game_data.json:
+        /// the server fills it per environment from pve_settings maxLeague (<see cref="PveRules.WithCap"/>), so the dev
+        /// environment can cap at "bronze" while production keeps the full ladder.</summary>
+        public string max_league = "";
         public PveLeagueDef[] leagues;
     }
 
@@ -189,9 +193,18 @@ namespace MobileIdleBuilder
     {
         public string error;
         public PveReward reward;
+        public bool crystalsPaid;       // the server already paid reward.crystals into the crystal_ledger (economy.enabled)
     }
 
     /// <summary>Error codes the module returns in <c>error</c>.</summary>
+    /// <summary>DeleteMyData: every Cloud Save key of the caller is gone and they are off their bracket.</summary>
+    [Serializable]
+    public class PveDeleteResponse
+    {
+        public string error;            // null/"" = ok
+        public bool deleted;
+    }
+
     public static class PveErrors
     {
         public const string OutsideWindow   = "outside_window";
@@ -206,5 +219,6 @@ namespace MobileIdleBuilder
         public const string Config          = "config_missing";
         public const string Retired         = "retired";
         public const string BadLook         = "bad_look";
+        public const string Suspended       = "suspended";   // client only: the account is banned (AccountSuspension), nothing was sent
     }
 }

@@ -175,6 +175,13 @@ namespace MobileIdleBuilder
             }
             else if (CrystalAmounts.TryGetValue(id, out long amount))
             {
+                // economy.enabled: the server checks the receipt and grants the pack; the purchase stays pending in
+                // the store until it answers, so an error never costs the player a paid pack.
+                if (CrystalWallet.Enabled)
+                {
+                    _ = RedeemPack(args.purchasedProduct, amount);
+                    return PurchaseProcessingResult.Pending;
+                }
                 PremiumShopService.Instance?.AwardCrystals(amount);
                 GameLogger.Info($"[IAP] Purchase complete: {id} → +{amount}◆");
                 OnPurchaseComplete?.Invoke(id, true);
@@ -184,6 +191,69 @@ namespace MobileIdleBuilder
                 GameLogger.Warning($"[IAP] Unknown product: {id}");
             }
             return PurchaseProcessingResult.Complete;
+        }
+
+        // ── Crystal packs, server-checked (economy.enabled) ──────────────────────
+
+        readonly List<Product> _pendingRedeem = new();
+        readonly HashSet<string> _redeeming = new();
+
+        async System.Threading.Tasks.Task RedeemPack(Product product, long amount)
+        {
+            if (product == null) return;
+            string id = product.definition.id;
+            string key = id + ":" + product.transactionID;
+            if (!_redeeming.Add(key)) return;   // already being redeemed
+            try
+            {
+                var meta = product.metadata;
+                string outcome = await CrystalWallet.RedeemAsync(id, product.receipt, meta?.localizedPrice ?? 0m, meta?.isoCurrencyCode);
+                switch (outcome)
+                {
+                    case CrystalRedeemOutcome.Paid:
+                    case CrystalRedeemOutcome.Duplicate:
+                        if (outcome == CrystalRedeemOutcome.Paid)
+                        {
+                            var save = SaveManager.Instance?.Current;
+                            if (save != null) save.crystalsPurchased += amount;   // audit trail, as AwardCrystals kept it
+                            SaveManager.Instance?.SaveLocal();
+                        }
+                        Confirm(product);
+                        OnPurchaseComplete?.Invoke(id, true);
+                        break;
+                    case CrystalRedeemOutcome.Invalid:
+                        Confirm(product);
+                        OnPurchaseComplete?.Invoke(id, false);
+                        break;
+                    default:
+                        if (!_pendingRedeem.Contains(product)) _pendingRedeem.Add(product);
+                        CrystalWallet.RaiseNotice("Your purchase is being confirmed. The crystals arrive as soon as it is.");
+                        break;
+                }
+            }
+            catch (Exception e)
+            {
+                GameLogger.Error($"[IAP] Redeeming {id} failed: {e}. It stays pending.");
+                if (!_pendingRedeem.Contains(product)) _pendingRedeem.Add(product);
+            }
+            finally
+            {
+                _redeeming.Remove(key);
+            }
+        }
+
+        void Confirm(Product product)
+        {
+            _pendingRedeem.Remove(product);
+            if (IsInitialized) _controller.ConfirmPendingPurchase(product);
+        }
+
+        // Back from the background (often from the store's own purchase sheet): retry packs still waiting.
+        void OnApplicationPause(bool paused)
+        {
+            if (paused || _pendingRedeem.Count == 0 || !CrystalWallet.Enabled) return;
+            foreach (var p in _pendingRedeem.ToArray())
+                if (CrystalAmounts.TryGetValue(p.definition.id, out long amount)) _ = RedeemPack(p, amount);
         }
 
         public void OnPurchaseFailed(Product product, PurchaseFailureReason failureReason)

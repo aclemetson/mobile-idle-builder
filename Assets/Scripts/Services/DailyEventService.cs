@@ -149,7 +149,7 @@ namespace MobileIdleBuilder
             SaveManager.Instance.SaveLocal();
             long entropy = EntropyFor(reward, save);
             LastClaimedEntropy = entropy;
-            GrantReward(save, reward.crystals, entropy, reward.prestigeCurrency);
+            GrantReward(save, reward.crystals, entropy, reward.prestigeCurrency, idx);
 
             save.loginStreakIndex   = (save.loginStreakIndex + 1) % rewards.Length;
             save.lastLoginRewardUtc = now.Date.ToString("o");
@@ -183,9 +183,10 @@ namespace MobileIdleBuilder
         /// <summary>The larger of the flat floor and the production-scaled amount (pure, for tests).</summary>
         internal static long ScaledEntropy(long floor, long scaled) => Math.Max(Math.Max(floor, scaled), 0);
 
-        void GrantReward(SaveData save, int crystals, long entropy, int prestigeCurrency)
+        // loginIndex: the calendar position paid, which seeds the server's own position once (economy.enabled).
+        void GrantReward(SaveData save, int crystals, long entropy, int prestigeCurrency, int loginIndex)
         {
-            if (crystals > 0)         save.paidCurrency += crystals;
+            if (crystals > 0)         CrystalWallet.Credit(save, CrystalSource.Login, "", crystals, loginIndex);
             if (entropy  > 0)         ECSLoadBridge.Instance?.AddEntropy(entropy);
             if (prestigeCurrency > 0) ECSLoadBridge.Instance?.AddPrestigeCurrency(prestigeCurrency);
         }

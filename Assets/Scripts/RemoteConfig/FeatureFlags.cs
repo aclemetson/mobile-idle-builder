@@ -26,6 +26,7 @@ namespace MobileIdleBuilder
         // ── Keys ──────────────────────────────────────────────────────────────
         public const string PveEnabledKey         = "pve.enabled";
         public const string IapEnabledKey         = "iap.enabled";
+        public const string EconomyEnabledKey     = "economy.enabled";
         public const string AdsEnabledKey         = "ads.enabled";
         public const string AdsTestModeKey        = "ads.test_mode";
         public const string CloudSaveEnabledKey   = "cloudsave.enabled";
@@ -62,6 +63,8 @@ namespace MobileIdleBuilder
         // Chosen so a total fetch failure leaves the game in its current shipped behavior.
         public const bool PveEnabledDefault         = true;  // weekly PvE tournaments (kill-switch; backend: docs/runbooks/pve-backend-setup.md)
         public const bool IapEnabledDefault         = true;
+        // Server-held Crystals (docs/agents/tasks/feature-economy-crystals.md). Off = the save holds the balance (shipped behaviour).
+        public const bool EconomyEnabledDefault     = false;
         public const bool AdsEnabledDefault         = true;  // rewarded-ad placements + Free Rewards panel
         // Test ads: no ad network, a "test ad" card instead, reward still granted. Defaults ON so a dev
         // build can never show a real ad unless the dashboard explicitly turns it off. Only read in dev
@@ -91,7 +94,7 @@ namespace MobileIdleBuilder
         // What's-new notes (#502): CI writes both from docs/whats-new.md on each release. Blank => no notice.
         public const string WhatsNewDefault = "";
         // Settings > Support links. Remote so the inbox / policy host can move without a release.
-        public const string FeedbackEmailDefault    = "aclemetson12492@gmail.com";
+        public const string FeedbackEmailDefault    = "clemtek1@gmail.com";
         public const string PrivacyPolicyUrlDefault = "https://aclemetson.github.io/mobile-idle-builder/privacy-policy.html";
         // Community invite (#533): the server's permanent invite. Remote Config can swap it; blank hides the button.
         public const string DiscordUrlDefault       = "https://discord.gg/aVt8Z9ntkC";
@@ -107,6 +110,7 @@ namespace MobileIdleBuilder
         {
             new FlagDef(PveEnabledKey,         FlagType.Bool),
             new FlagDef(IapEnabledKey,         FlagType.Bool),
+            new FlagDef(EconomyEnabledKey,     FlagType.Bool),
             new FlagDef(AdsEnabledKey,         FlagType.Bool),
             new FlagDef(AdsTestModeKey,        FlagType.Bool),
             new FlagDef(CloudSaveEnabledKey,   FlagType.Bool),
@@ -143,6 +147,7 @@ namespace MobileIdleBuilder
         // ── Typed accessors ───────────────────────────────────────────────────
         public static bool PveEnabled         => GetBool(PveEnabledKey,         PveEnabledDefault);
         public static bool IapEnabled         => GetBool(IapEnabledKey,         IapEnabledDefault);
+        public static bool EconomyEnabled     => GetBool(EconomyEnabledKey,     EconomyEnabledDefault);
         public static bool AdsEnabled         => GetBool(AdsEnabledKey,         AdsEnabledDefault);
 
         /// <summary>

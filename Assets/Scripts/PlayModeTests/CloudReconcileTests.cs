@@ -79,6 +79,8 @@ namespace MobileIdleBuilder.PlayModeTests
             public bool AccountSwitched => Switched;
             public Task<GoogleSignInOutcome> SignInWithGoogleAsync(GoogleAuthMode mode) =>
                 Task.FromResult(GoogleSignInOutcome.AlreadyGoogle);
+            public Task DeleteAccountAsync()                  => Task.CompletedTask;
+            public Task<bool> StartNewGuestAsync()            => Task.FromResult(true);
         }
 
         [Test]
@@ -99,6 +101,24 @@ namespace MobileIdleBuilder.PlayModeTests
             Assert.IsTrue(sm.CloudReconcileDone, "InitialCloudReconcile should set the flag");
             Assert.AreEqual("cloud_step", SaveManager.Instance.Current.tutorial.currentStepId,
                 "Newer cloud save should replace local Current before ECS reads it");
+        }
+
+        [Test]
+        public void Suspended_NoCloudPush_OnBackground_OrFocusLoss()
+        {
+            var sm    = NewSaveManager();
+            var cloud = new FakeCloud();
+            sm.SetCloudServiceForTesting(cloud);
+            AccountSuspension.MarkSuspended();
+            try
+            {
+                InvokePrivate(sm, "OnApplicationPause", true);
+                Assert.AreEqual(0, cloud.PushCount, "a banned account must not keep pushing (every push is refused)");
+            }
+            finally
+            {
+                AccountSuspension.ResetForTests();
+            }
         }
 
         [Test]

@@ -245,8 +245,14 @@ namespace MobileIdleBuilder
             if (ResearchService.Instance    != null) researchService = ResearchService.Instance;
         }
 
+        void OnCrystalNotice(string message)
+        {
+            if (this != null) ShowNotification("♦", message);
+        }
+
         void OnDisable()
         {
+            CrystalWallet.Notice -= OnCrystalNotice;
             UIInputBlocker.Unregister(GetComponent<UIDocument>());
 
             if (placementController != null)
@@ -354,6 +360,9 @@ namespace MobileIdleBuilder
             _modeBars?.Initialize(root);   // placement / conveyor / deconstruct bars, confirm popup, output selector
             ConfirmPrompt.Init(root); // remove confirmations for buildings and belts
             SaveConflictPrompt.Init(root); // "Two saves found": this device vs the cloud save
+            AccountSuspensionNotice.Attach(); // one-time "Account suspended" card (banned in Unity Cloud)
+            CrystalWallet.Notice -= OnCrystalNotice; // economy.enabled: "Connect to spend crystals", refusals
+            CrystalWallet.Notice += OnCrystalNotice;
             _surgeOffer?.Init(root, this); // Entropy Surge side icon + offer card
             _testAd?.Init(root);            // ad test mode card (dev builds, ads.test_mode)
             _cyclotron?.Init(root, this);   // Cyclotron Kick minigame (drawer button from the 2nd prestige)
@@ -512,7 +521,7 @@ namespace MobileIdleBuilder
         /// </summary>
         private void ApplyFeatureFlagGates(VisualElement root)
         {
-            if (!FeatureFlags.PveEnabled)         SetElementVisible(root.Q<Button>("btn-tournament"), false);
+            // pve.enabled off keeps the Tournament button: its panel says "Coming Soon" (production until PvE launches).
             if (!FeatureFlags.AdsEnabled)         SetElementVisible(root.Q<Button>("btn-rewards"), false);
         }
 

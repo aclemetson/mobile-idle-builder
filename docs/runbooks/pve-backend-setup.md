@@ -54,6 +54,19 @@ dotnet test
 
 - `SetLook(nameColor, title)` (#500): the leaderboard look, as PveCosmetics ids validated server-side. Stored on the profile and on this week's member. Join copies it onto new members, and Board returns it per row. Redeploy the module so the game's equip calls stop failing; until then the client just retries on each refresh.
 
+- `DeleteMyData()` (account deletion, `docs/agents/tasks/feature-account-deletion.md`): acts on the caller only.
+  Removes them from their current bracket (`meta.playerIds` and the `m_<playerId>` member record), then deletes
+  every Cloud Save key they own in all four access classes (game save, `pve_profile`, public, private). Returns
+  `{"deleted":true}`; failures throw, so the client keeps the account and the player can retry. Settings "Delete
+  account" needs it deployed: without it the button reports a `network:` error and deletes nothing.
+
+### Logs
+
+Every function logs one line through `CallLog.Done` (`ILogger<T>` injected by Cloud Code; package
+`Microsoft.Extensions.Logging.Abstractions`): function, player (`service` for `SettleWeek`), outcome (`ok` or the
+error code) and a short response summary. See them in Cloud Code -> Logs, or Player Management -> the player ->
+Logs. Kept 7 days. A new function returns `Done(ctx, response)` instead of serializing itself.
+
 ## CI deploy (automatic)
 
 `release-internal.yml` deploys the module to the **development** environment whenever integration merges into a
@@ -99,15 +112,16 @@ The UGS CLI can do the same from a terminal (`ugs scheduler` / `ugs triggers`) i
 Dashboard → **Cloud Save → Game Data** (custom items live there; the other tabs are Configure Indexes, Player Data, Player Files) → add an item with ID `pve_settings`, key `settings`, and this value. Either access class works (the module reads private first, then default); clients can't write either:
 
 ```json
-{ "smallBrackets": true, "allowDebugTime": true }
+{ "smallBrackets": true, "allowDebugTime": true, "maxLeague": "bronze" }
 ```
 
 | Switch | Effect |
 |---|---|
 | `smallBrackets` | every new bracket uses `game_config.pve.test_bracket_size` (5) instead of the league's size |
 | `allowDebugTime` | the server honours the client's `debugNow` (dev console `pve time`) instead of its own clock |
+| `maxLeague` | highest league players can reach (a league id). `bronze` in dev while there are too few players to compete: nobody is promoted and a profile above it plays Bronze from its next join. Blank or missing = the whole ladder. Takes effect on the next call, no redeploy |
 
-**Set both to false (or delete the item) in production.** With `allowDebugTime` on, any client could choose its own time.
+**Set `smallBrackets` and `allowDebugTime` to false (or delete the item) in production, and leave `maxLeague` out there.** With `allowDebugTime` on, any client could choose its own time.
 
 ## 5. Testing from the dev console
 
