@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Unity.Services.CloudCode.Apis;
 using Unity.Services.CloudCode.Apis.Extensions;
+using Microsoft.Extensions.Logging;
 using Unity.Services.CloudCode.Core;
 
 namespace MobileIdleBuilder.PveModule
@@ -25,10 +26,19 @@ namespace MobileIdleBuilder.PveModule
     public class PveTournament
     {
         readonly IGameApiClient _api;
+        readonly ILogger<PveTournament> _log;
 
-        public PveTournament(IGameApiClient api) => _api = api;
+        /// <summary>Cloud Code injects both: the game API client and a UGS logger (CallLog, one line per call).</summary>
+        public PveTournament(IGameApiClient api, ILogger<PveTournament> log)
+        {
+            _api = api;
+            _log = log;
+        }
 
         static string Ser<T>(T v) => PveStore.Serialize(v);
+
+        string Done<T>(IExecutionContext ctx, T response, [System.Runtime.CompilerServices.CallerMemberName] string function = "") =>
+            CallLog.Done(_log, ctx, response, function);
 
         static PveConfig Config() => PveGameConfig.Embedded.Pve;
 
@@ -46,7 +56,7 @@ namespace MobileIdleBuilder.PveModule
         public async Task<string> Status(IExecutionContext ctx, string debugNow = null)
         {
             var cfg = Config();
-            if (cfg?.leagues == null) return Ser(new PveStatusResponse { error = PveErrors.Config });
+            if (cfg?.leagues == null) return Done(ctx, new PveStatusResponse { error = PveErrors.Config });
             var store = new PveStore(_api, ctx);
             var settings = await Settings(store);
             cfg = PveRules.WithCap(cfg, settings.maxLeague);   // this environment's league cap (dev: bronze)
@@ -60,7 +70,7 @@ namespace MobileIdleBuilder.PveModule
                 await SettleBracket(store, cfg, profile.bracketId, now);
                 profile = (await store.GetProfile(ctx.PlayerId)).Value ?? profile;
             }
-            return Ser(await BuildStatus(store, cfg, ctx.PlayerId, profile, now));
+            return Done(ctx, await BuildStatus(store, cfg, ctx.PlayerId, profile, now));
         }
 
         async Task<PveStatusResponse> BuildStatus(PveStore store, PveConfig cfg, string playerId, PveProfile profile, DateTime now)
@@ -102,22 +112,22 @@ namespace MobileIdleBuilder.PveModule
         public async Task<string> Join(IExecutionContext ctx, bool dev = false, string debugNow = null)
         {
             var cfg = Config();
-            if (cfg?.leagues == null) return Ser(new PveStatusResponse { error = PveErrors.Config });
+            if (cfg?.leagues == null) return Done(ctx, new PveStatusResponse { error = PveErrors.Config });
             var store = new PveStore(_api, ctx);
             var settings = await Settings(store);
             cfg = PveRules.WithCap(cfg, settings.maxLeague);   // this environment's league cap (dev: bronze)
             var now = Now(settings, debugNow);
             string week = PveRules.WeekId(now);
 
-            if (!PveRules.CanJoin(now)) return Ser(new PveStatusResponse { error = PveErrors.OutsideWindow });
+            if (!PveRules.CanJoin(now)) return Done(ctx, new PveStatusResponse { error = PveErrors.OutsideWindow });
 
             var profile = (await store.GetProfile(ctx.PlayerId)).Value ?? new PveProfile();
-            if (profile.lastWeek == week) return Ser(new PveStatusResponse { error = PveErrors.AlreadyJoined });
+            if (profile.lastWeek == week) return Done(ctx, new PveStatusResponse { error = PveErrors.AlreadyJoined });
 
             string name = await store.GetPlayerName(ctx.PlayerId);
-            if (string.IsNullOrEmpty(name)) return Ser(new PveStatusResponse { error = PveErrors.NameRequired });
+            if (string.IsNullOrEmpty(name)) return Done(ctx, new PveStatusResponse { error = PveErrors.NameRequired });
             if (PlayerNameRules.Validate(PlayerNameRules.WithoutTag(name), PveGameConfig.Embedded.NamePatterns) != NameCheck.Ok)
-                return Ser(new PveStatusResponse { error = PveErrors.NameBlocked });
+                return Done(ctx, new PveStatusResponse { error = PveErrors.NameBlocked });
 
             // A league above the cap (pve_settings maxLeague) joins at the cap, and the profile is moved there below.
             var leagueDef = PveRules.League(cfg, PveRules.CappedLeague(cfg, profile.league)) ?? cfg.leagues[0];
@@ -176,7 +186,7 @@ namespace MobileIdleBuilder.PveModule
                 },
                 (p, lk) => store.SetProfile(ctx.PlayerId, p, lk));
 
-            return Ser(await BuildStatus(store, cfg, ctx.PlayerId, profile, now));
+            return Done(ctx, await BuildStatus(store, cfg, ctx.PlayerId, profile, now));
         }
 
         // ── Snapshot ──────────────────────────────────────────────────────
@@ -187,7 +197,7 @@ namespace MobileIdleBuilder.PveModule
         public async Task<string> Snapshot(IExecutionContext ctx, double netWorth, double rate, int cap, int atT = -1, string debugNow = null)
         {
             var cfg = Config();
-            if (cfg?.leagues == null) return Ser(new PveSnapshotResponse { error = PveErrors.Config });
+            if (cfg?.leagues == null) return Done(ctx, new PveSnapshotResponse { error = PveErrors.Config });
             var store = new PveStore(_api, ctx);
             var settings = await Settings(store);
             cfg = PveRules.WithCap(cfg, settings.maxLeague);   // this environment's league cap (dev: bronze)
@@ -195,10 +205,10 @@ namespace MobileIdleBuilder.PveModule
 
             var profile = (await store.GetProfile(ctx.PlayerId)).Value;
             if (profile == null || string.IsNullOrEmpty(profile.bracketId) || string.IsNullOrEmpty(profile.lastWeek))
-                return Ser(new PveSnapshotResponse { error = PveErrors.NotJoined });
+                return Done(ctx, new PveSnapshotResponse { error = PveErrors.NotJoined });
             // Once the week is settled the scores are written: nothing more counts (late deliveries included).
             if (now >= PveRules.SettleAfter(profile.lastWeek))
-                return Ser(new PveSnapshotResponse { error = PveErrors.RunOver });
+                return Done(ctx, new PveSnapshotResponse { error = PveErrors.RunOver });
 
             int run = PveRules.RunSeconds(cfg);
             var check = SnapCheck.Accepted;
@@ -220,11 +230,11 @@ namespace MobileIdleBuilder.PveModule
                 },
                 (m, lk) => store.SetCustom(profile.bracketId, key, m, lk));
 
-            if (retired) return Ser(new PveSnapshotResponse { error = PveErrors.Retired });
-            if (check == SnapCheck.RunOver) return Ser(new PveSnapshotResponse { error = PveErrors.RunOver, t = t });
+            if (retired) return Done(ctx, new PveSnapshotResponse { error = PveErrors.Retired });
+            if (check == SnapCheck.RunOver) return Done(ctx, new PveSnapshotResponse { error = PveErrors.RunOver, t = t });
             if (check != SnapCheck.Accepted)
-                return Ser(new PveSnapshotResponse { error = $"{PveErrors.Rejected}:{check}", t = t });
-            return Ser(new PveSnapshotResponse { accepted = written != null, t = t });
+                return Done(ctx, new PveSnapshotResponse { error = $"{PveErrors.Rejected}:{check}", t = t });
+            return Done(ctx, new PveSnapshotResponse { accepted = written != null, t = t });
         }
 
         // ── Retire (#505) ─────────────────────────────────────────────────
@@ -238,7 +248,7 @@ namespace MobileIdleBuilder.PveModule
         public async Task<string> Retire(IExecutionContext ctx, double netWorth, string debugNow = null)
         {
             var cfg = Config();
-            if (cfg?.leagues == null) return Ser(new PveSnapshotResponse { error = PveErrors.Config });
+            if (cfg?.leagues == null) return Done(ctx, new PveSnapshotResponse { error = PveErrors.Config });
             var store = new PveStore(_api, ctx);
             var settings = await Settings(store);
             cfg = PveRules.WithCap(cfg, settings.maxLeague);   // this environment's league cap (dev: bronze)
@@ -246,9 +256,9 @@ namespace MobileIdleBuilder.PveModule
 
             var profile = (await store.GetProfile(ctx.PlayerId)).Value;
             if (profile == null || string.IsNullOrEmpty(profile.bracketId) || string.IsNullOrEmpty(profile.lastWeek))
-                return Ser(new PveSnapshotResponse { error = PveErrors.NotJoined });
+                return Done(ctx, new PveSnapshotResponse { error = PveErrors.NotJoined });
             if (now >= PveRules.SettleAfter(profile.lastWeek))
-                return Ser(new PveSnapshotResponse { error = PveErrors.RunOver });
+                return Done(ctx, new PveSnapshotResponse { error = PveErrors.RunOver });
 
             int run = PveRules.RunSeconds(cfg);
             var check = SnapCheck.Accepted;
@@ -273,10 +283,38 @@ namespace MobileIdleBuilder.PveModule
                 },
                 (m, lk) => store.SetCustom(profile.bracketId, key, m, lk));
 
-            if (already) return Ser(new PveSnapshotResponse { error = PveErrors.Retired });
-            if (check == SnapCheck.RunOver) return Ser(new PveSnapshotResponse { error = PveErrors.RunOver });
-            if (check != SnapCheck.Accepted) return Ser(new PveSnapshotResponse { error = $"{PveErrors.Rejected}:{check}", t = t });
-            return Ser(new PveSnapshotResponse { accepted = true, t = t });
+            if (already) return Done(ctx, new PveSnapshotResponse { error = PveErrors.Retired });
+            if (check == SnapCheck.RunOver) return Done(ctx, new PveSnapshotResponse { error = PveErrors.RunOver });
+            if (check != SnapCheck.Accepted) return Done(ctx, new PveSnapshotResponse { error = $"{PveErrors.Rejected}:{check}", t = t });
+            return Done(ctx, new PveSnapshotResponse { accepted = true, t = t });
+        }
+
+        // ── DeleteMyData (account deletion) ───────────────────────────────
+
+        /// <summary>
+        /// The first step of the Settings "Delete account" flow (docs/agents/tasks/feature-account-deletion.md):
+        /// takes the caller off their bracket (member list and member record, so their name leaves the board and
+        /// settlement skips them), then deletes every Cloud Save key they own, the game save included. Acts only on
+        /// the caller; there is deliberately no player id argument. The client deletes the UGS account afterwards.
+        /// Only the current bracket is cleared: the profile does not record older ones (they are settled history).
+        /// Failures throw, so the client stops before deleting the account and the player can retry.
+        /// </summary>
+        [CloudCodeFunction("DeleteMyData")]
+        public async Task<string> DeleteMyData(IExecutionContext ctx)
+        {
+            var store = new PveStore(_api, ctx);
+            var profile = (await store.GetProfile(ctx.PlayerId)).Value;
+            string bracketId = profile?.bracketId;
+            if (!string.IsNullOrEmpty(bracketId))
+            {
+                await PveStore.WithRetry(
+                    () => store.GetCustom<PveBracketMeta>(bracketId, PveRules.MetaKey),
+                    meta => PveRules.WithoutPlayer(meta, ctx.PlayerId),
+                    (meta, lk) => store.SetCustom(bracketId, PveRules.MetaKey, meta, lk));
+                await store.DeleteCustom(bracketId, PveRules.MemberKey(ctx.PlayerId));
+            }
+            await store.DeleteAllPlayerData(ctx.PlayerId);
+            return Done(ctx, new PveDeleteResponse { deleted = true });
         }
 
         // ── Board ─────────────────────────────────────────────────────────
@@ -285,7 +323,7 @@ namespace MobileIdleBuilder.PveModule
         public async Task<string> Board(IExecutionContext ctx, string debugNow = null)
         {
             var cfg = Config();
-            if (cfg?.leagues == null) return Ser(new PveBoardResponse { error = PveErrors.Config });
+            if (cfg?.leagues == null) return Done(ctx, new PveBoardResponse { error = PveErrors.Config });
             var store = new PveStore(_api, ctx);
             var settings = await Settings(store);
             cfg = PveRules.WithCap(cfg, settings.maxLeague);   // this environment's league cap (dev: bronze)
@@ -293,7 +331,7 @@ namespace MobileIdleBuilder.PveModule
 
             var profile = (await store.GetProfile(ctx.PlayerId)).Value;
             if (profile == null || string.IsNullOrEmpty(profile.bracketId))
-                return Ser(new PveBoardResponse { error = PveErrors.NotJoined });
+                return Done(ctx, new PveBoardResponse { error = PveErrors.NotJoined });
 
             var (meta, members) = await ReadBracket(store, profile.bracketId);
             int run = PveRules.RunSeconds(cfg);
@@ -318,7 +356,7 @@ namespace MobileIdleBuilder.PveModule
                     nameColor = PveCosmetics.IsValid(r.member.nameColor, CosmeticKind.NameColor) ? r.member.nameColor : null,
                     title = PveCosmetics.IsValid(r.member.title, CosmeticKind.Title) ? r.member.title : null,
                 });
-            return Ser(resp);
+            return Done(ctx, resp);
         }
 
         // ── Look (#500) ───────────────────────────────────────────────────
@@ -334,9 +372,9 @@ namespace MobileIdleBuilder.PveModule
         {
             nameColor ??= ""; title ??= "";
             if (!PveCosmetics.IsValid(nameColor, CosmeticKind.NameColor) || !PveCosmetics.IsValid(title, CosmeticKind.Title))
-                return Ser(new PveStatusResponse { error = PveErrors.BadLook });
+                return Done(ctx, new PveStatusResponse { error = PveErrors.BadLook });
             var cfg = Config();
-            if (cfg?.leagues == null) return Ser(new PveStatusResponse { error = PveErrors.Config });
+            if (cfg?.leagues == null) return Done(ctx, new PveStatusResponse { error = PveErrors.Config });
             var store = new PveStore(_api, ctx);
             var settings = await Settings(store);
             cfg = PveRules.WithCap(cfg, settings.maxLeague);   // this environment's league cap (dev: bronze)
@@ -368,13 +406,15 @@ namespace MobileIdleBuilder.PveModule
                     },
                     (m, lk) => store.SetCustom(profile.bracketId, key, m, lk));
             }
-            return Ser(await BuildStatus(store, cfg, ctx.PlayerId, profile, now));
+            return Done(ctx, await BuildStatus(store, cfg, ctx.PlayerId, profile, now));
         }
 
         // ── Claim ─────────────────────────────────────────────────────────
 
         [CloudCodeFunction("Claim")]
-        public async Task<string> Claim(IExecutionContext ctx, string week)
+        /// <param name="economy">The client runs server-held Crystals (economy.enabled): pay the reward's crystals into
+        /// the crystal_ledger here, and the client adds none itself (PveClaimResponse.crystalsPaid).</param>
+        public async Task<string> Claim(IExecutionContext ctx, string week, bool economy = false)
         {
             var store = new PveStore(_api, ctx);
             PveReward taken = null;
@@ -390,7 +430,28 @@ namespace MobileIdleBuilder.PveModule
                     return p;
                 },
                 (p, lk) => store.SetProfile(ctx.PlayerId, p, lk));
-            return Ser(taken == null ? new PveClaimResponse { error = PveErrors.NothingToClaim } : new PveClaimResponse { reward = taken });
+            if (taken == null) return Done(ctx, new PveClaimResponse { error = PveErrors.NothingToClaim });
+
+            bool paid = false;
+            if (economy && taken.crystals > 0)
+            {
+                try
+                {
+                    await store.AddCrystals(ctx.PlayerId, taken.crystals);
+                    paid = true;
+                }
+                catch
+                {
+                    // Put the reward back so the next claim pays it.
+                    var back = taken;
+                    await PveStore.WithRetry(
+                        () => store.GetProfile(ctx.PlayerId),
+                        p => { p ??= new PveProfile(); if (!p.pendingRewards.Exists(x => x.week == back.week)) p.pendingRewards.Add(back); return p; },
+                        (p, lk) => store.SetProfile(ctx.PlayerId, p, lk));
+                    throw;
+                }
+            }
+            return Done(ctx, new PveClaimResponse { reward = taken, crystalsPaid = paid });
         }
 
         // ── Settlement (scheduled, Sunday 00:00 UTC) ──────────────────────
@@ -402,14 +463,14 @@ namespace MobileIdleBuilder.PveModule
         [CloudCodeFunction("SettleWeek")]
         public async Task<string> SettleWeek(IExecutionContext ctx, string week = null)
         {
-            if (!string.IsNullOrEmpty(ctx.PlayerId)) return Ser(new PveStatusResponse { error = "service_only" });
+            if (!string.IsNullOrEmpty(ctx.PlayerId)) return Done(ctx, new PveStatusResponse { error = "service_only" });
             var cfg = Config();
-            if (cfg?.leagues == null) return Ser(new PveStatusResponse { error = PveErrors.Config });
+            if (cfg?.leagues == null) return Done(ctx, new PveStatusResponse { error = PveErrors.Config });
             var store = new PveStore(_api, ctx);
             cfg = PveRules.WithCap(cfg, (await Settings(store)).maxLeague);
             var now = DateTime.UtcNow;
             week ??= PveRules.Phase(now) == PvePhase.Results ? PveRules.WeekId(now) : PveRules.WeekId(now.AddDays(-7));
-            if (now < PveRules.SettleAfter(week)) return Ser(new PveStatusResponse { error = "too_early", week = week });
+            if (now < PveRules.SettleAfter(week)) return Done(ctx, new PveStatusResponse { error = "too_early", week = week });
 
             string indexId = PveRules.WeekIndexId(week);
             var idx = (await store.GetCustom<PveWeekIndex>(indexId, PveRules.IndexKey)).Value;
@@ -428,7 +489,7 @@ namespace MobileIdleBuilder.PveModule
                     i => { if (i == null || i.settled) return null; i.settled = true; return i; },
                     (i, lk) => store.SetCustom(indexId, PveRules.IndexKey, i, lk));
             }
-            return Ser(new PveStatusResponse { week = week, phase = $"settled {settled} bracket(s)" });
+            return Done(ctx, new PveStatusResponse { week = week, phase = $"settled {settled} bracket(s)" });
         }
 
         async Task<(PveBracketMeta meta, List<PveMember> members)> ReadBracket(PveStore store, string bracketId)

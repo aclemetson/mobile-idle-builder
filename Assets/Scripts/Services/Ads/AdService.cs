@@ -310,7 +310,7 @@ namespace MobileIdleBuilder
                 {
                     if (AdRewardCalculator.SurgeRollsCrystals(UnityEngine.Random.value, save))
                     {
-                        save.paidCurrency += def.CrystalAmount;
+                        CrystalWallet.Credit(save, CrystalSource.AdSurge, "", def.CrystalAmount);
                         message = $"+{def.CrystalAmount} crystals";
                         return true;
                     }
@@ -321,7 +321,7 @@ namespace MobileIdleBuilder
                 }
                 case AdRewardKind.Crystals:
                 {
-                    save.paidCurrency += def.CrystalAmount;
+                    CrystalWallet.Credit(save, CrystalSource.AdDrop, "", def.CrystalAmount);
                     message = $"+{def.CrystalAmount} crystals";
                     return true;
                 }

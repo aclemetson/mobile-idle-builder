@@ -52,8 +52,13 @@ namespace MobileIdleBuilder
         public static Task<PveBoardResponse> Board() =>
             Send<PveBoardResponse>("Board", Args());
 
+        /// <summary>economy: the server pays the reward's crystals into the crystal_ledger (CrystalWallet.Enabled).</summary>
         public static Task<PveClaimResponse> Claim(string week) =>
-            Send<PveClaimResponse>("Claim", new Dictionary<string, object> { { "week", week } });
+            Send<PveClaimResponse>("Claim", new Dictionary<string, object> { { "week", week }, { "economy", CrystalWallet.Enabled } });
+
+        /// <summary>Account deletion step 1: the server removes the caller from their bracket and deletes all their Cloud Save data.</summary>
+        public static Task<PveDeleteResponse> DeleteMyData() =>
+            Send<PveDeleteResponse>("DeleteMyData", new Dictionary<string, object>());
 
         static Dictionary<string, object> Args(params (string key, object value)[] pairs)
         {
@@ -63,8 +68,10 @@ namespace MobileIdleBuilder
             return d;
         }
 
-        static async Task<T> Send<T>(string function, Dictionary<string, object> args) where T : class, new()
+        internal static async Task<T> Send<T>(string function, Dictionary<string, object> args) where T : class, new()
         {
+            // A suspended account (AccountSuspension) is refused by every endpoint: don't keep calling.
+            if (AccountSuspension.IsSuspended) return WithError<T>(PveErrors.Suspended);
             string json;
             try
             {
@@ -72,6 +79,7 @@ namespace MobileIdleBuilder
             }
             catch (Exception e)
             {
+                if (AccountSuspension.Report(e)) return WithError<T>(PveErrors.Suspended);
                 GameLogger.Warning($"[PvE] {function} failed: {e.Message}");
                 return WithError<T>("network:" + e.Message);
             }

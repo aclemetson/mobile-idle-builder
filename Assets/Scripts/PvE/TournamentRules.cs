@@ -136,12 +136,14 @@ namespace MobileIdleBuilder
         /// <paramref name="starPool"/> (discovered items), and records the week. Returns where each star landed;
         /// empty (and nothing changed) when the week was already applied.
         /// </summary>
+        /// <param name="serverPaysCrystals">economy.enabled: the crystals are paid into the server's crystal_ledger by its Claim,
+        /// so none are added here.</param>
         public static System.Collections.Generic.List<string> ApplyReward(SaveData save, PveReward reward,
-            System.Collections.Generic.IReadOnlyList<string> starPool, Random rng)
+            System.Collections.Generic.IReadOnlyList<string> starPool, Random rng, bool serverPaysCrystals = false)
         {
             var landed = new System.Collections.Generic.List<string>();
             if (save == null || reward == null || RewardApplied(save, reward.week)) return landed;
-            if (reward.crystals > 0) save.paidCurrency += reward.crystals;
+            if (reward.crystals > 0 && !serverPaysCrystals) save.paidCurrency += reward.crystals;
             // Tournament track (#500): Harmonics scales the Strings, Lucky Draw adds stars.
             if (reward.strings > 0)  save.pveStrings   += TournamentTrack.StringsAfterHarmonics(save, reward.strings);
             int stars = reward.stars + TournamentTrack.ExtraStars(save);
@@ -263,6 +265,7 @@ namespace MobileIdleBuilder
                 PveErrors.Config         => "Tournaments are unavailable right now.",
                 PveErrors.Retired        => "You already left this tournament.",
                 PveErrors.RunOver        => "Your tournament run is already over.",
+                PveErrors.Suspended      => "Your account is suspended, so tournaments are unavailable.",
                 _                        => "Something went wrong. Try again.",
             };
         }

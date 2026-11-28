@@ -54,6 +54,15 @@ namespace MobileIdleBuilder
             if (Instance == this) Instance = null;
         }
 
+        /// <summary>Account deletion: forget the deleted player's server status; the new player fetches their own.</summary>
+        public void ResetForNewAccount()
+        {
+            LastStatus = null;
+            _pendingRetryAt = 0;
+            _forceSnapshot = true;
+            OnChanged?.Invoke();
+        }
+
         // ── State ─────────────────────────────────────────────────────────
 
         /// <summary>Server time as far as the client knows it (the dev console's debug time wins).</summary>
@@ -182,7 +191,8 @@ namespace MobileIdleBuilder
             if (!TournamentRules.RewardApplied(save, reward.week))
             {
                 var pool = ItemStars.DiscoveredItemIds(RecipeDatabase.Instance?.Recipes, RecipeKnowledgeService.Current);
-                outcome.starsLanded = TournamentRules.ApplyReward(save, reward, pool, new System.Random());
+                outcome.starsLanded = TournamentRules.ApplyReward(save, reward, pool, new System.Random(),
+                    serverPaysCrystals: CrystalWallet.Enabled);
                 outcome.applied = true;
                 SaveManager.Instance.SaveLocal();
                 GameLogger.Info($"[PvE] Reward {reward.week} applied: {reward.crystals} crystals, {outcome.starsLanded.Count} stars, {reward.strings} Strings.");
@@ -191,6 +201,7 @@ namespace MobileIdleBuilder
             }
             var r = await PveApi.Claim(reward.week);
             if (!string.IsNullOrEmpty(r.error) && r.error != PveErrors.NothingToClaim) outcome.serverError = r.error;
+            if (r.crystalsPaid) _ = CrystalWallet.RefreshAsync();   // the server paid the crystals: show them
             await RefreshAsync();
             return outcome;
         }
@@ -242,6 +253,7 @@ namespace MobileIdleBuilder
                 if (!TournamentRules.RewardApplied(Save, reward.week)) continue;
                 var r = await PveApi.Claim(reward.week);
                 if (string.IsNullOrEmpty(r.error) || r.error == PveErrors.NothingToClaim) { list.Remove(reward); any = true; }
+                if (r.crystalsPaid) _ = CrystalWallet.RefreshAsync();
             }
             if (any) GameLogger.Info("[PvE] Cleared already-applied rewards on the server.");
         }

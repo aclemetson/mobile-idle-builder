@@ -128,7 +128,7 @@ namespace MobileIdleBuilder
             insight = InsightFor(energy);
             save.cyclotronInsight += insight;
             crystals = BonusCrystalsFor(energy, roll);
-            save.paidCurrency += crystals;
+            CrystalWallet.Credit(save, CrystalSource.Cyclotron, "", crystals);
         }
 
         /// <summary>Crystals a run pays besides the boost. <paramref name="roll"/> is a uniform 0..1 draw.</summary>

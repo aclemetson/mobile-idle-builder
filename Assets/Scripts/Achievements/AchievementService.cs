@@ -624,7 +624,7 @@ namespace MobileIdleBuilder
             _unclaimed.Remove(id);
 
             if (achievement.paidCurrencyReward > 0)
-                save.paidCurrency += achievement.paidCurrencyReward;
+                CrystalWallet.Credit(save, CrystalSource.Achievement, achievement.id, achievement.paidCurrencyReward);
 
             if (achievement.prestigeCurrencyReward > 0)
                 save.prestigeCurrency += achievement.prestigeCurrencyReward;

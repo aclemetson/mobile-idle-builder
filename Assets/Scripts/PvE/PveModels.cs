@@ -193,9 +193,18 @@ namespace MobileIdleBuilder
     {
         public string error;
         public PveReward reward;
+        public bool crystalsPaid;       // the server already paid reward.crystals into the crystal_ledger (economy.enabled)
     }
 
     /// <summary>Error codes the module returns in <c>error</c>.</summary>
+    /// <summary>DeleteMyData: every Cloud Save key of the caller is gone and they are off their bracket.</summary>
+    [Serializable]
+    public class PveDeleteResponse
+    {
+        public string error;            // null/"" = ok
+        public bool deleted;
+    }
+
     public static class PveErrors
     {
         public const string OutsideWindow   = "outside_window";
@@ -210,5 +219,6 @@ namespace MobileIdleBuilder
         public const string Config          = "config_missing";
         public const string Retired         = "retired";
         public const string BadLook         = "bad_look";
+        public const string Suspended       = "suspended";   // client only: the account is banned (AccountSuspension), nothing was sent
     }
 }
