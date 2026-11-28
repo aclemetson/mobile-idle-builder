@@ -503,7 +503,7 @@ namespace MobileIdleBuilder.Dev
             // ── PvE backend (phase 3; docs/runbooks/pve-backend-setup.md) ────
             // Results arrive asynchronously and are appended to the log. Using the console marks the save as a
             // dev save, so these joins land in the separate dev brackets.
-            // ── Crystals on UGS Economy (docs/runbooks/economy-setup.md) ─────────
+            // ── Server-held Crystals (docs/runbooks/economy-setup.md) ────────────
             _registry.Register("crystals", "Crystal wallet: economy.enabled, server balance read, cached balance, queued grants",
                 _ =>
                 {

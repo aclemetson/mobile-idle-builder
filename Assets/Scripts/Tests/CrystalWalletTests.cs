@@ -4,7 +4,7 @@ using NUnit.Framework;
 
 namespace MobileIdleBuilder.Tests
 {
-    /// <summary>Crystals on UGS Economy, phase 1: the wallet read, the one-time migration request, the kill-switch.</summary>
+    /// <summary>Server-held Crystals: the wallet read and migration, spends, grants and purchases (CrystalWallet).</summary>
     public class CrystalWalletTests
     {
         sealed class FakeTransport : IPveTransport
@@ -81,7 +81,7 @@ namespace MobileIdleBuilder.Tests
         {
             CrystalWallet.EnabledOverrideForTests = true;
             var save = NewSave(42);
-            _fake.Reply = "{\"error\":\"economy_config\"}";
+            _fake.Reply = "{\"error\":\"not_configured\"}";
             Assert.IsFalse(CrystalWallet.RefreshAsync().GetAwaiter().GetResult());
             Assert.AreEqual(42, save.paidCurrency);
             Assert.IsFalse(CrystalWallet.HasServerBalance);

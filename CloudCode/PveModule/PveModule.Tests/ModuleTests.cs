@@ -160,19 +160,53 @@ public class ModuleTests
     }
 
     [Fact]
-    public void CrystalRedeem_MapsPacksAndOnlyConsumesOnADefiniteAnswer()
+    public void Crystals_LedgerSpendsOnlyWhatItHas_AndOrdersArePaidOnce()
     {
-        Assert.Equal("CRYSTALS_TIER1", CrystalRules.PurchaseIdFor("crystals_tier1"));
+        var l = new CrystalLedger { balance = 100 };
+        Assert.False(CrystalRules.TrySpend(l, 101));
+        Assert.Equal(100, l.balance);
+        Assert.True(CrystalRules.TrySpend(l, 75));
+        Assert.Equal(25, l.balance);
+        Assert.False(CrystalRules.TrySpend(l, 0));
+
+        string k = CrystalRules.OrderKey("gp", "token-abc");
+        Assert.Equal(43, k.Length);
+        Assert.Matches("^gp_[0-9a-f]{40}$", k);
+        Assert.Equal(k, CrystalRules.OrderKey("gp", "token-abc"));
+        Assert.NotEqual(k, CrystalRules.OrderKey("as", "token-abc"));
+        Assert.True(CrystalRules.RecordOrder(l, k));
+        Assert.False(CrystalRules.RecordOrder(l, k));
         Assert.Equal(20000, CrystalRules.PackAmount("crystals_tier4"));
-        Assert.Null(CrystalRules.PurchaseIdFor("ad_free"));
-        Assert.Equal(CrystalRedeemOutcome.Paid, CrystalRules.RedeemOutcome("VALID"));
-        Assert.Equal(CrystalRedeemOutcome.Duplicate, CrystalRules.RedeemOutcome("INVALIDALREADYREDEEMED"));
-        Assert.Equal(CrystalRedeemOutcome.Invalid, CrystalRules.RedeemOutcome("INVALIDVERIFICATIONFAILED"));
-        Assert.Equal(CrystalRedeemOutcome.Retry, CrystalRules.RedeemOutcome("VALIDNOTREDEEMED"));
-        Assert.Equal(CrystalRedeemOutcome.Retry, CrystalRules.RedeemOutcome("INVALIDCONFIGURATION"));
-        Assert.Equal(CrystalRedeemOutcome.Retry, CrystalRules.RedeemOutcome(null));
-        // The enum names the server API returns are what RedeemOutcome reads.
-        Assert.Equal("VALID", Unity.Services.Economy.Model.PlayerPurchaseGoogleplaystoreResponseVerification.StatusEnum.VALID.ToString());
+        Assert.Equal(0, CrystalRules.PackAmount("ad_free"));
+
+        var back = PveStore.Deserialize<CrystalLedger>(PveStore.Serialize(l));
+        Assert.Equal(25, back.balance);
+        Assert.Single(back.orders);
+    }
+
+    [Fact]
+    public void GooglePlayReceipt_AcceptsOnlyASignedMatchingPurchase()
+    {
+        using var rsa = System.Security.Cryptography.RSA.Create(2048);
+        string publicKey = System.Convert.ToBase64String(rsa.ExportSubjectPublicKeyInfo());
+        string Sign(string data) => System.Convert.ToBase64String(rsa.SignData(System.Text.Encoding.UTF8.GetBytes(data),
+            System.Security.Cryptography.HashAlgorithmName.SHA1, System.Security.Cryptography.RSASignaturePadding.Pkcs1));
+        string data = "{\"orderId\":\"GPA.1\",\"packageName\":\"com.clemtek.mobileidlebuilder\",\"productId\":\"crystals_tier1\",\"purchaseState\":0,\"purchaseToken\":\"tok\"}";
+
+        Assert.Equal(GooglePlayReceipt.Result.Valid,
+            GooglePlayReceipt.Check(data, Sign(data), publicKey, "com.clemtek.mobileidlebuilder", "crystals_tier1", out string token));
+        Assert.Equal("tok", token);
+        Assert.Equal(GooglePlayReceipt.Result.BadSignature,
+            GooglePlayReceipt.Check(data.Replace("GPA.1", "GPA.2"), Sign(data), publicKey, null, "crystals_tier1", out _));
+        Assert.Equal(GooglePlayReceipt.Result.WrongProduct,
+            GooglePlayReceipt.Check(data, Sign(data), publicKey, null, "crystals_tier4", out _));
+        Assert.Equal(GooglePlayReceipt.Result.WrongPackage,
+            GooglePlayReceipt.Check(data, Sign(data), publicKey, "com.other.app", "crystals_tier1", out _));
+        string pending = data.Replace("\"purchaseState\":0", "\"purchaseState\":1");
+        Assert.Equal(GooglePlayReceipt.Result.NotPurchased,
+            GooglePlayReceipt.Check(pending, Sign(pending), publicKey, null, "crystals_tier1", out _));
+        Assert.Equal(GooglePlayReceipt.Result.Unreadable,
+            GooglePlayReceipt.Check("", "", publicKey, null, "crystals_tier1", out _));
     }
 
     sealed class Wrapper { readonly string _j; public Wrapper(string j) => _j = j; public override string ToString() => _j; }

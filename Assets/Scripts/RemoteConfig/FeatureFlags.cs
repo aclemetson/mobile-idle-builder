@@ -63,7 +63,7 @@ namespace MobileIdleBuilder
         // Chosen so a total fetch failure leaves the game in its current shipped behavior.
         public const bool PveEnabledDefault         = true;  // weekly PvE tournaments (kill-switch; backend: docs/runbooks/pve-backend-setup.md)
         public const bool IapEnabledDefault         = true;
-        // Crystals on UGS Economy (docs/agents/tasks/feature-economy-crystals.md). Off = the save holds the balance (shipped behaviour).
+        // Server-held Crystals (docs/agents/tasks/feature-economy-crystals.md). Off = the save holds the balance (shipped behaviour).
         public const bool EconomyEnabledDefault     = false;
         public const bool AdsEnabledDefault         = true;  // rewarded-ad placements + Free Rewards panel
         // Test ads: no ad network, a "test ad" card instead, reward still granted. Defaults ON so a dev

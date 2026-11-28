@@ -193,7 +193,7 @@ namespace MobileIdleBuilder
     {
         public string error;
         public PveReward reward;
-        public bool crystalsPaid;       // the server already paid reward.crystals into UGS Economy (economy.enabled)
+        public bool crystalsPaid;       // the server already paid reward.crystals into the crystal_ledger (economy.enabled)
     }
 
     /// <summary>Error codes the module returns in <c>error</c>.</summary>

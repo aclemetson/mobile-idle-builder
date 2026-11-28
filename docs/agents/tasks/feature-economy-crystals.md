@@ -1,16 +1,21 @@
-# Feature: Crystals on UGS Economy (server-held balance)
+# Feature: Server-held Crystals (Cloud Code + Cloud Save)
 
-**Status:** spec written 2026-11-28. Phase 1 (wallet + migration) PR #612; phase 2 (spends) PR #613; phase 3 (grants) PR #614; phase 4 (purchases) PR #615; phase 5 (docs, dev console) on feat/economy-5-rollout. Code complete; rollout = the dashboard steps in docs/runbooks/economy-setup.md, then economy.enabled on in development, device checks, production. Accepted risk: the research skip is priced from the remaining time the client reports.
-**Size:** XL (5 phases, one PR each).
+**Status:** code complete 2026-11-28, behind `economy.enabled` (off). PRs #612 wallet, #613 spends, #614 grants,
+#615 purchases, #616 docs, #617 the switch from UGS Economy to a Cloud Save balance. Rollout pending:
+`docs/runbooks/economy-setup.md`, then the flag on in development, device checks, production.
+**Size:** XL (6 PRs).
 **Required reading:** `architecture.md`, `save-system.md`, `economy-balance.md` (Crystals), `feature-flags.md`,
 `tasks/feature-pve-tournaments.md` (Cloud Code module patterns), `../runbooks/pve-backend-setup.md` (deploy).
 
 ## Why
 
 Crystals (paid currency) live in `SaveData.paidCurrency` on the device, so anyone can edit them, and support
-can't grant or refund them except by hand-editing a save. With UGS Economy the server holds the balance:
-purchases are checked against the store receipt, earned crystals are checked by Cloud Code, and the Player
-Management > Economy tab shows and edits each player's balance.
+can't grant or refund them except by hand-editing a save. With a server-held balance: purchases are checked
+against the store receipt, earned crystals are checked by Cloud Code, and support edits one field.
+
+**No UGS Economy.** It closed to new projects on 2026-09-08 (found during rollout). The first five PRs were
+built on it. #617 moved the balance to the protected Cloud Save item `crystal_ledger`, following Unity's
+recommended replacement (Cloud Code + Cloud Save + Remote Config). Every other piece stayed.
 
 ## Decisions (user, 2026-11-28)
 
@@ -19,52 +24,43 @@ Management > Economy tab shows and edits each player's balance.
 | Offline | **Block crystal spends while offline.** The rest of the game keeps working offline. |
 | Scope | **Crystals only.** Entropy, prestige currency, Strings, Insight stay in the save. |
 | Earned crystals | **Server-checked grants**: tournament rewards paid by Cloud Code itself; achievement / daily / minigame / ad grants go through a Cloud Code function that checks the claim. |
-| Existing balances | **Trust once, then server**: the save's balance moves to Economy once (capped), then the save copy is only a display cache. |
+| Existing balances | **Trust once, then server**: the save's balance moves to the server once (capped at 200,000◆), then the save copy is only a display cache. |
+| After Economy closed | **Cloud Save balance**; Google Play receipts verified in Cloud Code; App Store purchases paid unverified (deduplicated) until App Store Server API checks are added. |
 
-## Where crystals move today (all client-side)
+## Where crystals move, and the server rule
 
-| Kind | Code | Server rule after the switch |
+| Kind | Code | Server rule (Cloud Code, `CloudCode/PveModule/PveModule/Crystals.cs`) |
 |---|---|---|
-| Grant: achievement claim | `AchievementService.ClaimReward` (`paidCurrencyReward`) | id must exist with that reward; once per achievement period (daily / weekly / monthly from server time; progression once ever) |
-| Grant: daily login | `DailyEventService.GrantReward` | once per server day; amount from the daily table |
-| Grant: Cyclotron Kick bonus | `CyclotronProgress.Collect` (`BonusCrystals`) | fixed amount; at most N per server day |
-| Grant: rewarded ad | `AdService.GrantReward` (Crystals, SurgeRoll) | fixed amount per placement; per-placement daily cap |
-| Grant: tournament reward | `TournamentRules.ApplyReward` (client adds `reward.crystals`) | Cloud Code `Claim` increments Economy itself; the client stops adding |
-| Grant: IAP crystal pack | `IAPService.ProcessPurchase` -> `PremiumShopService.AwardCrystals` | Economy real-money purchase: `RedeemGooglePlayPurchaseAsync` / `RedeemAppleAppStorePurchaseAsync` validate the receipt and grant |
-| Spend: shop (speed-up, entropy, prestige currency, Time Warp) | `PremiumShopService.TryBuy*` via `PremiumShopCalculator` | price from the embedded game data per tier; decrement fails on insufficient balance |
-| Spend: research skip | `ResearchService.SkipActive` (`ActiveSkipCost`, time-scaled) | cost capped at the research's full skip price; must be > 0 |
+| Grant: achievement claim | `AchievementService.ClaimReward` -> `CrystalWallet.Credit` | id must exist with that reward (`achievements.json`, embedded); once per period: UTC day / ISO week / month, Progression once ever |
+| Grant: login calendar | `DailyEventService.GrantReward` -> `Credit` | once per UTC day, at the server's own calendar position (seeded once from the client) |
+| Grant: Cyclotron Kick bonus | `CyclotronProgress.Collect` -> `Credit` | 5◆, at most 6 per UTC day |
+| Grant: rewarded ads | `AdService.GrantReward` -> `Credit` | Crystal Drop 25◆ 1/day; Entropy Surge crystal roll 10◆ up to 24/day |
+| Grant: tournament reward | `Claim(week, economy)` | the server adds it to the ledger; the client adds none (`ApplyReward(serverPaysCrystals)`) |
+| Grant: crystal pack | `IAPService.ProcessPurchase` -> `CrystalWallet.RedeemAsync` -> `CrystalRedeem` | Google Play: signature (license key) + package/product/state; App Store: unverified. One record per order project-wide (`crystal_orders`) |
+| Spend: shop | `PremiumShopService.TryBuy*` -> `CrystalSpend` | price from the shared `PremiumShopCalculator` tables; refused when short |
+| Spend: research skip | `ResearchService.SkipActive` -> `CrystalSpend` | priced from the reported remaining time, capped at 30 days |
 
-Grant caps and ledgers live in a protected Cloud Save player item `crystal_ledger` (client can read, only the
-server writes), like `pve_profile`.
+Every balance change is one read-modify-write of `crystal_ledger` under its write lock (`PveStore.WithRetry`).
+The migration, a spend and a grant each land in a single write together with their record, so concurrent calls
+can't double-spend or double-pay.
 
-## Architecture
+**Accepted risks:** the research skip is priced from the remaining time the client reports, so a lower report
+only makes the player's own skip cheaper. App Store packs are not verified yet.
 
-- **Economy config** (Crystals currency `CRYSTALS`, real-money purchases per crystal-pack product id) as
-  deployable files deployed by CI next to the Cloud Code module.
-- **Access Control** project policy: players may read their balance but never write it (deny client Economy
-  balance writes), so only Cloud Code and receipt redemption change it.
-- **Cloud Code** module `CrystalModule` (same deploy script as `PveModule`): `Wallet` (balance + ledger,
-  runs the one-time migration), `Spend(sku, tier | researchId)`, `Grant(source, id)`. Prices and rewards from
-  the embedded `game_data.json`, as `PveModule` does.
-- **Client** `CrystalWallet`: the balance shown in the HUD (server value, cached in `paidCurrency` for offline
-  display), `CanSpend` (online and not suspended), async `SpendAsync` / `GrantAsync`, refresh on launch and
-  resume. Every call site above goes through it.
-- **Kill-switch** Remote Config `economy.enabled` (default false): off = today's local behaviour, unchanged.
-  Lets each phase merge safely and the rollout go environment by environment.
+## Client
 
-## Phases (one PR each, all behind `economy.enabled`)
-
-1. **Foundation**: Economy package, currency config + deploy, Access policy file, `CrystalModule` with
-   `Wallet` + migration, `CrystalWallet` client (read + migrate + HUD display), flag, deploy script update.
-2. **Spends**: shop tiers and research skip through `Spend`; offline / suspended shows "Connect to spend
-   crystals".
-3. **Grants**: achievements, daily login, Cyclotron, ads through `Grant`; tournament `Claim` pays Economy.
-4. **Purchases**: real-money purchase configs; IAP redeems through Economy on Android and iOS.
-5. **Rollout**: dashboard steps (Google Play license key, Apple shared secret, policy deploy), flag on in
-   development, device test, then production. Update `economy-balance.md` and the support runbook (grant /
-   refund from the Economy tab).
+- `CrystalWallet` (`Assets/Scripts/Services/Crystals/`): reads the balance after the cloud reconcile and on resume
+  (after any "which save?" choice). The first read runs the migration.
+- **Spends:** charge the server, then set the cache to the new balance plus the price and run the unchanged local
+  purchase.
+- **Grants:** `Credit` shows the crystals at once and queues them in `SaveData.pendingCrystalGrants`. The queue
+  is sent only after the first balance read, so the migration never counts a queued grant.
+- **Purchases:** confirmed to the store only on a definite answer.
+- **Cache:** `SaveData.paidCurrency` is the server balance plus what is still queued.
+- **Shared code:** rules and models in `CrystalRules.cs` are compiled into the module too.
+- **Dev console:** `crystals`, `crystals refresh`.
 
 ## Non-goals
 - Strings, entropy, prestige currency on the server.
-- Ad-view verification via LevelPlay server-to-server callbacks (the per-day cap limits abuse instead).
+- Ad-view verification via LevelPlay server-to-server callbacks (the daily caps limit abuse instead).
 - Offline spending.

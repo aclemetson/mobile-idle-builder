@@ -193,7 +193,7 @@ namespace MobileIdleBuilder
             return PurchaseProcessingResult.Complete;
         }
 
-        // ── Crystal packs on UGS Economy (economy.enabled) ────────────────────
+        // ── Crystal packs, server-checked (economy.enabled) ──────────────────────
 
         readonly List<Product> _pendingRedeem = new();
         readonly HashSet<string> _redeeming = new();
