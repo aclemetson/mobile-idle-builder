@@ -171,7 +171,33 @@ namespace MobileIdleBuilder.Tests
         {
             string s = HUDSettingsSubController.AccountText(CloudAccountKind.Guest, null, "guest123", "audience mismatch", null);
             StringAssert.Contains("this device only", s);
-            StringAssert.Contains("Last Google sign-in failed: audience mismatch", s);
+            StringAssert.Contains("Last sign-in failed: audience mismatch", s);
+        }
+
+        [Test]
+        public void AccountText_Apple_ShowsTheRelayEmail_OrJustApple()
+        {
+            StringAssert.Contains("Apple: abc@privaterelay.appleid.com",
+                HUDSettingsSubController.AccountText(CloudAccountKind.Apple, "abc@privaterelay.appleid.com", "p1", null, null));
+            StringAssert.Contains("Signed in with Apple",
+                HUDSettingsSubController.AccountText(CloudAccountKind.Apple, null, "p1", null, null));
+        }
+
+        [Test]
+        public void AccountText_Guest_OffersApple_OnlyWhereItIsAvailable()
+        {
+            StringAssert.Contains("Sign in with Apple or Google",
+                HUDSettingsSubController.AccountText(CloudAccountKind.Guest, null, "g", null, null, appleAvailable: true));
+            StringAssert.DoesNotContain("Apple",
+                HUDSettingsSubController.AccountText(CloudAccountKind.Guest, null, "g", null, null, appleAvailable: false));
+        }
+
+        [Test]
+        public void Settings_HasTheAppleButton_HiddenUntilRefresh()
+        {
+            var uxml = System.IO.File.ReadAllText("Assets/UI/GameHUD.uxml");
+            StringAssert.Contains("name=\"btn-apple-sign-in\"", uxml);
+            StringAssert.Contains("apple-sign-in-btn hidden", uxml);
         }
 
         [Test]
