@@ -60,7 +60,7 @@ namespace MobileIdleBuilder.Tests
             ItemSO Item(string id) { var so = ScriptableObject.CreateInstance<ItemSO>(); so.id = id; return so; }
             var cases = new (string id, BeltItemVisuals.Facing facing)[]
             {
-                ("proton", BeltItemVisuals.Facing.Fixed), ("neutrino", BeltItemVisuals.Facing.Fixed),
+                ("proton", BeltItemVisuals.Facing.Camera), ("neutrino", BeltItemVisuals.Facing.Camera),   // energy look: glows face the camera
                 ("alpha_particle", BeltItemVisuals.Facing.Camera),
                 ("beta_particle", BeltItemVisuals.Facing.AlongBelt), ("gamma_photon", BeltItemVisuals.Facing.AlongBelt),
                 ("steel", BeltItemVisuals.Facing.Camera),   // an icon tile
@@ -132,8 +132,10 @@ namespace MobileIdleBuilder.Tests
                         Assert.IsNotNull(r.sharedMaterial, $"{so.id}/{r.name} has no material");
                     Assert.IsNotNull(go.transform.Find("Nucleus"), so.id);
                     Assert.IsNotNull(go.transform.Find("Shells"), so.id);
-                    Assert.IsNotNull(go.transform.Find("Orbit/Electrons"), so.id);
-                    Assert.AreEqual(AtomStructure.IsNoble(so.atomicNumber), go.transform.Find("Glow") != null, $"{so.id} glow");
+                    bool noble = AtomStructure.IsNoble(so.atomicNumber);
+                    // Noble gases close the outer ring into a halo; everything else shows its valence electrons.
+                    Assert.AreEqual(!noble, go.transform.Find("Orbit/Electrons") != null, $"{so.id} valence electrons");
+                    Assert.AreEqual(noble, go.transform.Find("Glow") != null, $"{so.id} glow");
                     Assert.AreEqual(so.isRadioactive, go.transform.Find("Sparks") != null, $"{so.id} sparks");
                 }
                 finally { Object.DestroyImmediate(go); }
@@ -154,6 +156,76 @@ namespace MobileIdleBuilder.Tests
                 if (so.category is ItemCategory.Alloy or ItemCategory.Component)
                     Assert.IsNull(BeltItemVisuals.TryCreate(so, null), $"{so.id} should still be an icon tile");
             }
+        }
+
+        [TestCase(1,   1, 1, 's', 1)]
+        [TestCase(2,   1, 2, 's', 2)]
+        [TestCase(6,   2, 4, 'p', 2)]
+        [TestCase(10,  2, 8, 'p', 6)]
+        [TestCase(11,  3, 1, 's', 1)]
+        [TestCase(14,  3, 4, 'p', 2)]
+        [TestCase(26,  4, 2, 'd', 6)]    // Fe: half-lit d arc
+        [TestCase(29,  4, 2, 'd', 9)]    // Cu (plain aufbau)
+        [TestCase(31,  4, 3, 'p', 1)]
+        [TestCase(92,  7, 2, 'f', 4)]    // U (plain aufbau: 5f4 6d0)
+        [TestCase(118, 7, 8, 'p', 6)]
+        public void Config_GivesPeriodValenceAndFillGauge(int z, int period, int valence, char block, int fill)
+        {
+            var c = AtomStructure.Config(z);
+            Assert.AreEqual(period, c.period, "period");
+            Assert.AreEqual(valence, c.valence, "valence");
+            Assert.AreEqual(block, c.block, "block");
+            Assert.AreEqual(fill, c.fill, "fill");
+        }
+
+        [Test]
+        public void EveryElement_HasOneToSevenRingsAndUpToEightValenceSparks()
+        {
+            for (int z = 1; z <= 118; z++)
+            {
+                var c = AtomStructure.Config(z);
+                Assert.That(c.period, Is.InRange(1, 7), $"Z{z}");
+                Assert.That(c.valence, Is.InRange(1, 8), $"Z{z}");
+                if (c.block is 'd' or 'f')
+                    Assert.That(c.fill, Is.InRange(1, AtomStructure.BlockCapacity(c.block)), $"Z{z}");
+            }
+        }
+
+        [Test]
+        public void IsotopeMarks_ShowExtraOrMissingNeutrons_CappedAtThree()
+        {
+            var json = System.IO.File.ReadAllText("Assets/Data/game_data.json");
+            var cases = new (string id, int z, int mass, int marks)[]
+            {
+                ("deuterium", 1, 2, 1), ("uranium_235", 92, 235, -3), ("thorium_233", 90, 233, 1),
+                ("radon_211", 86, 211, -3), ("lead_201", 82, 201, -3), ("lead_209", 82, 209, 1),
+            };
+            foreach (var (id, z, mass, marks) in cases)
+            {
+                StringAssert.Contains($"\"id\": \"{id}\"", json, id);
+                Assert.AreEqual(marks, AtomStructure.IsotopeMarks(z, mass), id);
+            }
+            Assert.AreEqual(0, AtomStructure.IsotopeMarks(6, 12), "an element itself has no marks");
+        }
+
+        [Test]
+        public void EnergyMesh_RibbonsAndCardsShareOneLayout()
+        {
+            var b = new EnergyMeshBuilder();
+            b.Path(new[] { Vector3.zero, Vector3.right, Vector3.right * 2f }, 0.1f, Color.white);
+            b.Card(Vector3.up, 0.2f, Color.white);
+            var mesh = b.ToMesh("test");
+            try
+            {
+                Assert.AreEqual(3 * 2 + 4, mesh.vertexCount, "two vertices per ribbon point, four per card");
+                var uv0 = new System.Collections.Generic.List<Vector4>();
+                mesh.GetUVs(0, uv0);
+                Assert.AreEqual(0f, uv0[0].w, "ribbon kind");
+                Assert.AreEqual(1f, uv0[uv0.Count - 1].w, "card kind");
+                Assert.AreEqual(0.1f, uv0[uv0.Count - 1].z, 1e-5f, "card half size");
+                Assert.Greater(mesh.bounds.extents.y, 0.5f, "bounds padded for the billboarded card");
+            }
+            finally { Object.DestroyImmediate(mesh); }
         }
 
         // ── Molecules ─────────────────────────────────────────────────────────
