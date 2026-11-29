@@ -4,15 +4,14 @@ using UnityEngine;
 namespace MobileIdleBuilder
 {
     /// <summary>
-    /// Placeholder structures for the Chemistry cycle buildings (docs/agents/tasks/feature-chem-cycles.md): each shows
+    /// Placeholder structures for the Chemistry cycle buildings not yet redone as real equipment (docs/agents/tasks/
+    /// feature-chem-cycles.md; the Combustor, Electrolyzer and Sabatier Reactor moved to
+    /// <see cref="ChemEquipmentStructure"/>): each shows
     /// its process in the house language (rounded bodies, slow living motion, a flare on each craft) from the shared
     /// builders and the registered <c>MobileIdleBuilder/CollectorStructure</c> shader, so no new shader is needed.
     /// <list type="bullet">
     /// <item><b>Storage</b> (2x2): a wide holding tank with a slowly turning status ring, green while its loop runs a
     /// complete cycle, amber otherwise (<see cref="StorageStatus"/>).</item>
-    /// <item><b>Combustor</b>: a squat iron burner with a flickering flame that flares on each burn.</item>
-    /// <item><b>Electrolyzer</b>: a pale cell with two electrodes; bubbles rise while it works.</item>
-    /// <item><b>Sabatier Reactor</b>: a copper drum wrapped in a catalyst coil that spins up on each craft.</item>
     /// <item><b>Photobioreactor</b>: three green glass algae tubes that brighten with the craft.</item>
     /// </list>
     /// Selected by <see cref="BuildingStructureKind"/>; production ticks are a DROP in <see cref="RecipeProcessData.Progress"/>.
@@ -25,40 +24,28 @@ namespace MobileIdleBuilder
         private static readonly int TipColorId  = Shader.PropertyToID("_TipColor");
 
         public static readonly Color StorageBody      = new Color(0.36f, 0.48f, 0.58f);
-        public static readonly Color CombustorBody    = new Color(0.30f, 0.30f, 0.33f);
-        public static readonly Color ElectrolyzerBody = new Color(0.78f, 0.86f, 0.92f);
-        public static readonly Color SabatierBody     = new Color(0.72f, 0.45f, 0.28f);
         public static readonly Color PhotoBody        = new Color(0.22f, 0.40f, 0.30f);
 
         private static readonly Color RingRunning = new Color(0.35f, 1.0f, 0.55f);
         private static readonly Color RingIdle    = new Color(1.0f, 0.70f, 0.25f);
-        private static readonly Color Flame       = new Color(1.0f, 0.55f, 0.15f);
-        private static readonly Color Bubble      = new Color(0.85f, 0.95f, 1.0f);
         private static readonly Color Algae       = new Color(0.35f, 0.95f, 0.45f);
 
         /// <summary>Body colour per kind (BuildingVisualizer uses it as the tint base).</summary>
         public static Color BodyColor(BuildingStructureKind kind) => kind switch
         {
             BuildingStructureKind.Storage         => StorageBody,
-            BuildingStructureKind.Combustor       => CombustorBody,
-            BuildingStructureKind.Electrolyzer    => ElectrolyzerBody,
-            BuildingStructureKind.SabatierReactor => SabatierBody,
             BuildingStructureKind.Photobioreactor => PhotoBody,
             _                                     => Color.white,
         };
 
         public static bool Handles(BuildingStructureKind kind) =>
-            kind == BuildingStructureKind.Storage || kind == BuildingStructureKind.Combustor ||
-            kind == BuildingStructureKind.Electrolyzer || kind == BuildingStructureKind.SabatierReactor ||
-            kind == BuildingStructureKind.Photobioreactor;
+            kind == BuildingStructureKind.Storage || kind == BuildingStructureKind.Photobioreactor;
 
         private readonly StructureParts _parts = new();
         private BuildingStructureKind _kind;
         private Material  _bodyMat;
         private Material  _accentMat;
-        private Transform _accent;      // flame, ring, coil or tube group
-        private Transform[] _bubbles;
-        private Vector3   _accentScale;
+        private Transform _accent;      // status ring or tube group
 
         private World  _world;
         private Entity _entity;
@@ -78,9 +65,6 @@ namespace MobileIdleBuilder
             switch (kind)
             {
                 case BuildingStructureKind.Storage:         BuildStorage(fw, fh); break;
-                case BuildingStructureKind.Combustor:       BuildCombustor();     break;
-                case BuildingStructureKind.Electrolyzer:    BuildElectrolyzer();  break;
-                case BuildingStructureKind.SabatierReactor: BuildSabatier();      break;
                 case BuildingStructureKind.Photobioreactor: BuildPhoto();         break;
             }
         }
@@ -121,45 +105,6 @@ namespace MobileIdleBuilder
                 new Vector3(0f, 0.6f, 0f), new Vector3(hw * 0.9f, 0.18f, hd * 0.9f));
         }
 
-        private void BuildCombustor()
-        {
-            Body(0.40f, 0.40f, 0.42f, 0.5f, CombustorBody, Flame);
-            _accentMat = _parts.Shaded(Flame, new Color(1f, 0.95f, 0.6f), 0.9f);
-            _accent = StructureParts.AddPrimitive(PrimitiveType.Sphere, "Flame", transform, _accentMat,
-                new Vector3(0f, 0.55f, 0f), new Vector3(0.24f, 0.36f, 0.24f));
-            _accentScale = _accent.localScale;
-        }
-
-        private void BuildElectrolyzer()
-        {
-            Body(0.40f, 0.34f, 0.46f, 0.4f, ElectrolyzerBody, new Color(0.5f, 0.8f, 1f));
-            var anode   = _parts.Shaded(new Color(0.85f, 0.25f, 0.2f), Color.white, 0.4f);
-            var cathode = _parts.Shaded(new Color(0.15f, 0.15f, 0.2f), Color.white, 0.4f);
-            StructureParts.AddPrimitive(PrimitiveType.Cylinder, "Anode", transform, anode,
-                new Vector3(-0.16f, 0.62f, 0f), new Vector3(0.07f, 0.16f, 0.07f));
-            StructureParts.AddPrimitive(PrimitiveType.Cylinder, "Cathode", transform, cathode,
-                new Vector3(0.16f, 0.62f, 0f), new Vector3(0.07f, 0.16f, 0.07f));
-            _accentMat = _parts.Shaded(Bubble, Color.white, 0.6f);
-            _bubbles = new Transform[4];
-            for (int i = 0; i < _bubbles.Length; i++)
-                _bubbles[i] = StructureParts.AddPrimitive(PrimitiveType.Sphere, "Bubble" + i, transform, _accentMat,
-                    new Vector3(i < 2 ? -0.16f : 0.16f, 0.5f, 0f), Vector3.one * 0.06f);
-        }
-
-        private void BuildSabatier()
-        {
-            Body(0.30f, 0.30f, 0.70f, 0.75f, SabatierBody, new Color(1f, 0.8f, 0.5f));
-            _accentMat = _parts.Shaded(new Color(0.75f, 0.75f, 0.8f), Color.white, 0.5f);
-            var coil = _parts.Own(TorusMeshBuilder.Build(36, 8, new TorusMeshBuilder.TorusProfile
-            {
-                MajorRadius = 0.34f, MinorRadius = 0.035f,
-            }));
-            _accent = new GameObject("Coil").transform;
-            _accent.SetParent(transform, worldPositionStays: false);
-            for (int i = 0; i < 3; i++)
-                StructureParts.AddMesh("CoilTurn" + i, _accent, coil, _accentMat, new Vector3(0f, 0.18f + 0.16f * i, 0f));
-        }
-
         private void BuildPhoto()
         {
             Body(0.42f, 0.42f, 0.16f, 0.3f, PhotoBody, Algae);
@@ -195,26 +140,6 @@ namespace MobileIdleBuilder
                 case BuildingStructureKind.Storage:
                     if (_accent != null) _accent.localRotation = Quaternion.Euler(0f, t * 20f, 0f);
                     if (_accentMat != null) _accentMat.SetColor(BaseColorId, _running ? RingRunning : RingIdle);
-                    break;
-                case BuildingStructureKind.Combustor:
-                    if (_accent != null)
-                    {
-                        float flicker = 1f + 0.12f * Mathf.Sin(t * 11f) + 0.08f * Mathf.Sin(t * 17.3f) + pulse;
-                        _accent.localScale = new Vector3(_accentScale.x * (0.9f + 0.1f * flicker), _accentScale.y * flicker, _accentScale.z * (0.9f + 0.1f * flicker));
-                    }
-                    break;
-                case BuildingStructureKind.Electrolyzer:
-                    if (_bubbles != null)
-                        for (int i = 0; i < _bubbles.Length; i++)
-                        {
-                            float f = Mathf.Repeat(t * (_progress > 0f ? 0.8f : 0.15f) + i * 0.27f, 1f);
-                            var p = _bubbles[i].localPosition;
-                            _bubbles[i].localPosition = new Vector3(p.x, 0.5f + 0.35f * f, 0.05f * Mathf.Sin(t * 3f + i));
-                            _bubbles[i].localScale = Vector3.one * 0.06f * (1f - f * 0.5f);
-                        }
-                    break;
-                case BuildingStructureKind.SabatierReactor:
-                    if (_accent != null) _accent.localRotation = Quaternion.Euler(0f, t * (30f + 240f * pulse), 0f);
                     break;
                 case BuildingStructureKind.Photobioreactor:
                     if (_accentMat != null)

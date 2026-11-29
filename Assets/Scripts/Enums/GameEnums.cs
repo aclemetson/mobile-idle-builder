@@ -70,7 +70,10 @@ namespace MobileIdleBuilder
         Combustor,          // burner with a flickering flame
         Electrolyzer,       // cell with two electrodes and rising bubbles
         SabatierReactor,    // copper drum in a catalyst coil
-        Photobioreactor     // green glass algae tubes
+        Photobioreactor,    // green glass algae tubes
+        Calorimeter,        // iron furnace with a chimney vortex (CalorimeterStructure). Appended: serialized ints stay put.
+        ReactionFlask,      // Chemistry's Molecular Synthesizer: gas flask on a ring stand (ChemEquipmentStructure)
+        Extractor           // drilling derrick on an element deposit (ChemEquipmentStructure)
     }
 
     /// <summary>

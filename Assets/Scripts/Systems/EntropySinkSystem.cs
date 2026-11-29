@@ -51,6 +51,7 @@ namespace MobileIdleBuilder
                 // Only Maxwell's Demon logs deliveries for the world tasks (the Chemistry gate is fed in Physics);
                 // Chemistry's Calorimeter pays the same entropy but never counts toward them.
                 bool demon = SystemAPI.HasComponent<DemonTag>(entity);
+                int burned = 0;
 
                 for (int i = 0; i < inputSlots.Length; i++)
                 {
@@ -61,10 +62,15 @@ namespace MobileIdleBuilder
                     float sellValue = prices.Demon(itemID);   // base (1 when none) x tournament stars
 
                     totalEntropy += (long)(sellValue * quantity * boost);
+                    burned += quantity;
                     if (logging && demon) deliveries.Add(new DemonDelivery { ItemID = itemID, Quantity = quantity });
                 }
 
                 inputSlots.Clear();
+
+                // Placed sinks count what they burn so their structure can react (CalorimeterStructure).
+                if (burned > 0 && SystemAPI.HasComponent<SinkActivity>(entity))
+                    SystemAPI.GetComponentRW<SinkActivity>(entity).ValueRW.Burned += burned;
             }
 
             if (totalEntropy <= 0) return;

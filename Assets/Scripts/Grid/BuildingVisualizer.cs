@@ -105,6 +105,8 @@ namespace MobileIdleBuilder
                 BuildingStructureKind.FusionReactor          => FusionPlinth,
                 BuildingStructureKind.Spring                 => SpringStone,
                 _ when ChemCycleStructure.Handles(kind)      => ChemCycleStructure.BodyColor(kind),
+                _ when ChemEquipmentStructure.Handles(kind)  => ChemEquipmentStructure.BodyColor(kind),
+                BuildingStructureKind.Calorimeter            => CalorimeterStructure.BodyIron,
                 _                                            => DefaultCubeColor,
             };
 
@@ -253,7 +255,19 @@ namespace MobileIdleBuilder
                     bool  isCollector  = em.HasComponent<CollectorData>(ent);
                     Color baseColor    = DefaultCubeColor;
                     bool  fieldPending = false;
+                    bool  isEquipment  = ChemEquipmentStructure.Handles(styleKind);
+                    Color fieldColor   = DefaultCubeColor;
                     if (isCollector)
+                    {
+                        var f0 = FieldGenerator.GetFieldAt(x, y);
+                        if (f0 != null) fieldColor = f0.fieldColor;
+                    }
+                    if (isEquipment)
+                    {
+                        baseColor = ChemEquipmentStructure.BodyColor(styleKind); // real-equipment Chemistry buildings
+                        if (isCollector && FieldGenerator.GetFieldAt(x, y) == null) fieldPending = true;
+                    }
+                    else if (isCollector)
                     {
                         var field = FieldGenerator.GetFieldAt(x, y);
                         if (field != null) baseColor = field.fieldColor;
@@ -311,6 +325,10 @@ namespace MobileIdleBuilder
                     {
                         baseColor = ChemCycleStructure.BodyColor(styleKind); // Chemistry cycle buildings
                     }
+                    else if (styleKind == BuildingStructureKind.Calorimeter)
+                    {
+                        baseColor = CalorimeterStructure.BodyIron; // iron furnace body
+                    }
 
                     // PresenceReceiver owns all colour state for this cube; _baseColors remembers the
                     // logical base so power/hover tints restore to it (not white) afterwards.
@@ -320,7 +338,17 @@ namespace MobileIdleBuilder
 
                     // Swap the cube for the procedural spindle structure — a round body tapering to a
                     // singularity point, with a flat front facade + emission aperture facing the output.
-                    if (styleKind == BuildingStructureKind.NucleonHarvester)
+                    if (isEquipment)
+                    {
+                        // Chemistry buildings as real equipment (incl. the Extractor collector): uniform cell scale.
+                        cube.name = $"{styleKind}_{x}_{y}";
+                        cube.transform.localPosition = new Vector3(
+                            (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
+                        cube.transform.localScale = Vector3.one * cs;
+                        cube.AddComponent<ChemEquipmentStructure>().Initialize(ent, styleKind, fieldColor);
+                        if (fieldPending) _pendingFieldColor[cell] = Time.time;
+                    }
+                    else if (styleKind == BuildingStructureKind.NucleonHarvester)
                     {
                         cube.name = $"NucleonHarvester_{x}_{y}";
                         cube.transform.localPosition = new Vector3(
@@ -463,6 +491,15 @@ namespace MobileIdleBuilder
                             (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
                         cube.transform.localScale = Vector3.one * cs;
                         cube.AddComponent<ChemCycleStructure>().Initialize(ent, styleKind, fw, fh);
+                    }
+                    else if (styleKind == BuildingStructureKind.Calorimeter)
+                    {
+                        // Chemistry's placed sink (2x2): furnace stack; uniform cell scale, sized to a 2x2 footprint.
+                        cube.name = $"Calorimeter_{x}_{y}";
+                        cube.transform.localPosition = new Vector3(
+                            (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
+                        cube.transform.localScale = Vector3.one * cs;
+                        cube.AddComponent<CalorimeterStructure>().Initialize(ent);
                     }
 
                     _spawnedCubes[cell] = cube;
@@ -623,6 +660,14 @@ namespace MobileIdleBuilder
                 var field = FieldGenerator.GetFieldAt(cell.Item1, cell.Item2);
                 if (field != null)
                 {
+                    var equipment = _spawnedCubes.TryGetValue(cell, out var eqCube) && eqCube != null
+                        ? eqCube.GetComponent<ChemEquipmentStructure>() : null;
+                    if (equipment != null)
+                    {
+                        equipment.SetFieldColor(field.fieldColor);   // body keeps its own colour; only the sparks take the field's
+                        _resolvedFieldBuffer.Add(cell);
+                        continue;
+                    }
                     _baseColors[cell] = field.fieldColor;
                     if (_spawnedCubes.TryGetValue(cell, out var cube) && cube != null)
                     {

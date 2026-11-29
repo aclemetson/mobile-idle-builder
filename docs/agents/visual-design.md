@@ -398,7 +398,31 @@ door fixtures and a flare on the production tick (DROP in `RecipeProcessData.Pro
   uv.y as the distance from the centre, so the light ripples move outward. Concepts (A rock pool, B wellhead, C geyser,
   D crystal) were built in Blender 2026-11-22; the player chose A.
 - **Stream joins (2026-11-29)**: a Spring's spill flares to exactly the channel's width (`WaterWidthFrac`) at the cell edge; a Spring or Storage output pouring into a stream tile that already has a way in is drawn as a junction arm (`ConveyorVisualizer.CollectSourceSides`); every ribbon's end cross-sections use the exact travel direction, so bends meet the next tile along the edge (they used to tilt a few degrees, leaving a wedge gap); and `StreamWater` is fully opaque (`_Alpha` 1), since at 0.95 the bright gaps between grid tiles showed through where water pieces meet.
-- **Chemistry cycle buildings** (`ChemCycleStructure`, one class switching on kind; placeholders in the house language, `CollectorStructure` shader, no new shader): **Storage** (2x2) a domed holding tank with a turning status ring, green while its loop runs a complete cycle on its list, amber otherwise; **Combustor** a squat iron burner with a flickering flame; **Electrolyzer** a pale cell with red and black electrodes and rising bubbles (faster while crafting); **Sabatier Reactor** a tall copper drum in a three-turn catalyst coil that spins up on each craft; **Photobioreactor** a low base with three green algae tubes that brighten with craft progress. All flare on the craft tick. Built 2026-11-29; candidates for bespoke Blender concepts later.
+- **Chemistry art direction (2026-11-29)**: Chemistry is macroscopic, so its buildings are **real equipment** (steel, brass,
+  copper, glass, ceramic) and the energy of each process is drawn in the field-skin language (`FieldEnergy` shader).
+  Concepts: `scripts/calorimeter_concepts/` and `scripts/chem_buildings/` (renders gitignored). `FieldEnergyAccent`
+  (in `ChemEquipmentStructure.cs`) puts a shared field-concept mesh (`FieldEnergyMeshBuilder.GetShared`) on a building
+  under its own material, with its own flow clock and pop.
+- **Calorimeter — "furnace stack"** (`CalorimeterStructure`, 2x2 placed sink, `structure_kind` Calorimeter): iron firebox on a
+  brick course, grated coal mouth facing the camera, east-side pressure gauge, chimney with brass bands; a chimney plume
+  (`FieldEnergyMeshBuilder.BuildChimneyVortex`, Vortex style, t = 0 at the outer tip so light leaves the chimney). Reacts to
+  `SinkActivity.Burned` (added to every placed sink by `BuildingPlacer`, counted by `EntropySinkSystem`): burn rate -> heat
+  (`HeatFromRate`) drives vortex speed/brightness, coal glow and the needle; each burn flares. Concepts A bomb calorimeter,
+  C steam engine, D dial drum are kept as future unlockable skins.
+- **Real-equipment buildings** (`ChemEquipmentStructure`, one class switching on kind; host = main body for tints): **ReactionFlask**
+  (Molecular Synthesizer, Chemistry only; Biology keeps `MolecularSynthesizer`) flask on a ring stand with two gas lines,
+  teal Vortex inside; **Extractor** (`element_harvester`, a collector: the visualizer checks equipment before collectors, the
+  body keeps its colour and only the sparks take the field colour) yellow derrick, turning gearbox, drill bobbing with the
+  harvest, Fountain sparks at the bit; **Electrolyzer** Hofmann apparatus, gas columns fill with the craft (H2 twice O2,
+  `ElectrolysisFill`), bubbles, teal Fountain at the electrodes; **Combustor** red burner, blue porthole flame, Updraft off the
+  flue; **Sabatier Reactor** horizontal copper vessel, coolant coils lit in a running wave, methane Updraft at the outlet.
+  Glass uses `RenderingMaterials.Transparent`; every flat part falls back to the structure shader when the URP materials are
+  missing (editor icon renderer), so nothing renders magenta. `BuildingIconRenderer` builds these and the Calorimeter.
+- **Chemistry cycle placeholders** (`ChemCycleStructure`, `CollectorStructure` shader): **Storage** a domed holding tank with a
+  turning status ring, green while its loop runs a complete cycle on its list, amber otherwise; **Photobioreactor** a low base
+  with three green algae tubes that brighten with craft progress. Real-equipment concepts for both (Horton sphere, tubular
+  rack) plus the Compound Synthesizer (acid kettle), Catalytic Reactor (packed column) and Organic Synthesizer (distillation
+  rig) are on the `scripts/chem_buildings/` sheet, not built yet.
 - **Channels (stream worlds)**: `MobileIdleBuilder/StreamWater` (concept F2, always included in GraphicsSettings) on the
   belt ribbon: a static world-space pebble bed under clear water, deeper in the middle, with soft caustics laid along the
   ribbon (uv.y, repeating a whole number of times per cell) that scroll with `_BeltPhase`, so the light moves with the items
