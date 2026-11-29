@@ -14783,6 +14783,7 @@
     {
       "_comment": "--- TIER 1 BUILDINGS ---",
       "id": "harvester",
+      "structure_kind": "Harvester",
       "display_name": "Harvester",
       "description": "Extracts fundamental particles from quantum fields. Output depends on the field type it is placed on.",
       "icon_path": "TODO",
@@ -15094,13 +15095,14 @@
       "decay_collection_rate": 0.0,
       "codex_entry": "A bomb calorimeter measures the heat a substance releases when it burns: its enthalpy of combustion.",
       "is_splitter": false,
-      "structure_kind": "None",
+      "structure_kind": "Calorimeter",
       "world": "world_chemistry",
       "is_placed_sink": true,
       "flow_draw": 0.0
     },
     {
       "id": "neutron_capture",
+      "structure_kind": "SpallationChamber",
       "display_name": "Spallation Chamber",
       "description": "Fires neutrons at a heavy element until a proton breaks off, leaving the element one below it. Walks the metals down from Mercury to Cobalt.",
       "icon_path": "TODO",
@@ -15600,7 +15602,7 @@
       "input_slot_labels": ["Stream"],
       "is_entropy_sink": false,
       "footprint": [1, 1],
-      "structure_kind": "MolecularSynthesizer",
+      "structure_kind": "ReactionFlask",
       "ports": [
         { "port_type": "Input", "local_cell": [0, 0], "local_facing": "South" },
         { "port_type": "Output", "local_cell": [0, 0], "local_facing": "North" }
@@ -16095,7 +16097,7 @@
       "input_slot_labels": ["Fuel"],
       "is_entropy_sink": false,
       "footprint": [1, 1],
-      "structure_kind": "None",
+      "structure_kind": "FissionReactor",
       "_note_ports": "Inputs on E/W/N edges, output on the S edge (mirrors the Atom Generator).",
       "ports": [
         { "port_type": "Input", "local_cell": [0, 0], "local_facing": "East" },
@@ -16185,6 +16187,7 @@
       "collects_decay_particles": false,
       "decay_collection_rate": 0.0,
       "codex_entry": "A boring rig for matter itself. Placed on an element seam, it extracts a chosen element in bulk — the raw feedstock for chemistry.",
+      "structure_kind": "Extractor",
       "world": "world_chemistry",
       "flow_draw": 1.0
     },
@@ -17252,7 +17255,7 @@
       "prereq_unlock_ids": [],
       "site_ids": ["site_origin", "site_quark_sea", "site_lepton_storm", "site_actinide_vein"],
       "_theme_note": "Phase 5 per-world map palette (consumed by GridRenderer). Empty/omitted keeps the WorldTheme default. Physics uses the default cool blue-gray look.",
-      "theme": { "background_color": "#0d1117", "tile_color": "#1e2233", "field_tint": "#ffffff" }
+      "theme": { "background_color": "#0d1117", "tile_color": "#1e2233b3", "field_tint": "#ffffff", "backdrop": "space" }
     },
     {
       "id": "world_chemistry",

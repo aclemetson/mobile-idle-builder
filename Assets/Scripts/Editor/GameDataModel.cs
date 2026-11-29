@@ -442,6 +442,7 @@ namespace MobileIdleBuilder.Editor
         public string background_color = "";  // hex, e.g. "#0d1117" (empty = keep WorldTheme default)
         public string tile_color       = "";  // hex base tile colour
         public string field_tint       = "";  // hex multiplier applied to field-tile colours
+        public string backdrop         = "";  // sky behind the map: "" = solid background_color, "space" = SpaceBackdrop
     }
 
     [Serializable]

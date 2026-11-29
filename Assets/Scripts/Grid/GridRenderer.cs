@@ -99,7 +99,7 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>
-        /// Repaints the map for a world theme: base tile colour, camera background, and the field-tile
+        /// Repaints the map for a world theme: base tile colour, camera background (solid or space sky), and the field-tile
         /// tint. Field tiles keep their raw identity colour (stored per cell) and are re-lerped here, so
         /// switching worlds recolours everything consistently.
         /// </summary>
@@ -109,8 +109,9 @@ namespace MobileIdleBuilder
             tileColor       = theme.tileColor;
             _worldFieldTint = theme.fieldTint;
 
+            // Sky: the animated space backdrop for worlds that ask for it, else the solid theme colour.
             var cam = Camera.main;
-            if (cam != null) cam.backgroundColor = theme.backgroundColor;
+            if (cam != null) SpaceBackdrop.Apply(cam, theme);
 
             if (_tiles == null) return;
             for (int x = 0; x < width; x++)

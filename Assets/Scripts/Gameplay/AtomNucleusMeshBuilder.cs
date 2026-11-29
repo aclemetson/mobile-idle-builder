@@ -5,7 +5,7 @@ using UnityEngine.Rendering;
 namespace MobileIdleBuilder
 {
     /// <summary>
-    /// Builds the procedural "nucleus" mesh used by <see cref="AtomGeneratorStructure"/> (the Atom
+    /// Builds the procedural "nucleus" mesh used by the original Atom Generator structure (retired 2026-11-29 for the energy constructs) (the Atom
     /// Generator building) — a round, near-spherical bulb that eases to a small apex, sitting planted on
     /// the tile. Unlike <see cref="CollectorMeshBuilder"/>'s spindle this is <b>round on every side</b>
     /// (no flat front facade): the Atom Generator's input/output holes are placed as separate fixtures at

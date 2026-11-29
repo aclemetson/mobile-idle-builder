@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Molecular Synthesizer
   description: Combines elements into molecules and simple compounds. The first step
     beyond atomic assembly.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 380c1d6ab7437c945bf25992ec4dd84d, type: 3}
   prefab: {fileID: 0}
   buildingId: 8
   tier: 3
@@ -54,7 +54,7 @@ MonoBehaviour:
   recipeModeLabels: []
   recipeModePrefixes: []
   footprint: {x: 1, y: 1}
-  structureKind: 4
+  structureKind: 20
   ports:
   - portType: 0
     localCell: {x: 0, y: 0}

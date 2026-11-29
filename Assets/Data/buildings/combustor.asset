@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Combustor
   description: Burns fuel in oxygen. The heat pays entropy every burn, and the exhaust
     is worth more than the fuel was.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: ebdcbe82f3df63d45b266944b3670d94, type: 3}
   prefab: {fileID: 0}
   buildingId: 33
   tier: 3

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Spallation Chamber
   description: Fires neutrons at a heavy element until a proton breaks off, leaving
     the element one below it. Walks the metals down from Mercury to Cobalt.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: d16bb314a23186f41b5e4682723c6c03, type: 3}
   prefab: {fileID: 0}
   buildingId: 26
   tier: 2
@@ -102,7 +102,7 @@ MonoBehaviour:
   recipeModeLabels: []
   recipeModePrefixes: []
   footprint: {x: 1, y: 1}
-  structureKind: 0
+  structureKind: 23
   ports:
   - portType: 0
     localCell: {x: 0, y: 0}
