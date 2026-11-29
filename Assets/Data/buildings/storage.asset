@@ -14,10 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.BuildingSO
   id: storage
   displayName: Storage
-  description: Keeps a closed loop on its list. Fresh material comes in at Feed in
-    and joins the loop only to replace what it loses; the loop comes back at Loop
-    in and goes round again from Loop out; what the loop does not need leaves by
-    Overflow.
+  description: 'Place it on a stream. It keeps a set number of each element going
+    round a loop: the channel from its side output, past your buildings and back
+    onto the stream above it. What the loop does not need carries straight on.'
   icon: {fileID: 0}
   prefab: {fileID: 0}
   buildingId: 31
@@ -47,21 +46,18 @@ MonoBehaviour:
   assignableOutputs: 0
   recipeModeLabels: []
   recipeModePrefixes: []
-  footprint: {x: 2, y: 2}
+  footprint: {x: 1, y: 1}
   structureKind: 14
   ports:
   - portType: 0
-    localCell: {x: 0, y: 1}
-    localFacing: 2
-  - portType: 0
     localCell: {x: 0, y: 0}
-    localFacing: 0
+    localFacing: 1
   - portType: 1
-    localCell: {x: 1, y: 1}
-    localFacing: 0
-  - portType: 1
-    localCell: {x: 1, y: 0}
+    localCell: {x: 0, y: 0}
     localFacing: 2
+  - portType: 1
+    localCell: {x: 0, y: 0}
+    localFacing: 1
   placementRule: 0
   compatibleAdjacentCategories: 
   compatibleFields: []

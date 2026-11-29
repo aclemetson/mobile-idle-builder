@@ -7,8 +7,9 @@ using Unity.Mathematics;
 namespace MobileIdleBuilder.Tests
 {
     /// <summary>
-    /// Storage building (Chemistry cycles phase 1, docs/agents/tasks/feature-chem-cycles.md): keeps a loop on a
-    /// budget, holds one budget in reserve, sends the rest out of Overflow and refills a loop that loses something.
+    /// Storage building (Chemistry cycles, docs/agents/tasks/feature-chem-cycles.md; 2026-11-29 redesign): a 1x1
+    /// building on a stream with one input, Loop out at 90 degrees and Overflow straight on. It keeps a set number of
+    /// each element (or item) going round the loop that leaves Loop out and joins the stream again above it.
     /// </summary>
     [TestFixture]
     public class StorageTests
@@ -40,6 +41,16 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual((7, 1), helium[0], "an element of Physics is the item itself");
         }
 
+        [Test]
+        public void ElementKeys_AreMinusTheAtomicNumber_SoSavesStayValid()
+        {
+            Assert.AreEqual(-1, StorageRules.ElementKey("H"));
+            Assert.AreEqual(-6, StorageRules.ElementKey("C"));
+            Assert.AreEqual(-8, StorageRules.ElementKey("O"));
+            Assert.AreEqual("O", StorageRules.ElementSymbol(-8));
+            Assert.IsNull(StorageRules.ElementSymbol(501), "an item key is not an element");
+        }
+
         // A tiny chemistry: methane, oxygen, CO2, water, hydrogen.
         const int CH4 = 1, O2 = 2, CO2 = 3, H2O = 4, H2 = 5;
         static readonly Dictionary<int, IReadOnlyList<(int, int)>> Chem = new()
@@ -50,122 +61,68 @@ namespace MobileIdleBuilder.Tests
             [H2O] = StorageRules.KeysFor(H2O, "H2O", ItemCategory.Molecule),
             [H2]  = StorageRules.KeysFor(H2,  "H2",  ItemCategory.RawResource),
         };
-        static IReadOnlyList<(int, int)> ChemKeys(int id) => Chem[id];
+        static IReadOnlyList<(int, int)> ChemKeys(int id) => id < 0 ? new[] { (id, 1) } : Chem[id];
+        static readonly int H = StorageRules.ElementKey("H"), C = StorageRules.ElementKey("C"), O = StorageRules.ElementKey("O");
 
         [Test]
-        public void Budget_IsElements_SoABurnedMethaneIsNotReplaced()
+        public void Setting_IsElements_ItemRowsBecomeTheirAtoms()
         {
-            var targets = new List<(int, int)> { (CH4, 1), (O2, 2) };
-            var budget  = StorageRules.Budget(targets, ChemKeys);
-            Assert.AreEqual(1, budget[StorageRules.ElementKey("C")]);
-            Assert.AreEqual(4, budget[StorageRules.ElementKey("H")]);
-            Assert.AreEqual(4, budget[StorageRules.ElementKey("O")]);
-
-            // The methane burned: the loop now holds CO2 + 2 H2O, the same atoms.
-            var held = new Dictionary<int, int>();
-            StorageRules.Add(held, ChemKeys(CO2));
-            StorageRules.Add(held, ChemKeys(H2O), 2);
-            Assert.IsEmpty(StorageRules.Shortfall(budget, held), "nothing is missing, so nothing is added");
+            // A cycle's loop target (or a save from before the redesign) lists items: they become atoms.
+            var rows = StorageRules.Normalize(new List<(int, int)> { (CH4, 1), (O2, 2) }, ChemKeys);
+            CollectionAssert.AreEqual(new List<(int, int)> { (H, 4), (C, 1), (O, 4) }, rows, "H, C, O by atomic number");
+            // Element rows stay as they are.
+            CollectionAssert.AreEqual(new List<(int, int)> { (H, 10), (O, 5) },
+                StorageRules.Normalize(new List<(int, int)> { (O, 5), (H, 10) }, ChemKeys));
         }
 
         [Test]
-        public void TopUp_PrefersAListedItem_ElseAnyThatFits_NeverOvershoots()
+        public void Joins_OnlyWhenTheLoopIsShortOfEveryElementTheItemCarries()
         {
-            var targets = new List<(int, int)> { (CH4, 1), (O2, 2) };
-            var budget  = StorageRules.Budget(targets, ChemKeys);
+            var budget = new Dictionary<int, int> { [H] = 10, [O] = 5 };
+            var held   = new Dictionary<int, int> { [H] = 8, [O] = 5 };
+            Assert.IsTrue(StorageRules.Joins(budget, held, ChemKeys(H2)), "short of hydrogen: H2 joins");
+            Assert.IsFalse(StorageRules.Joins(budget, held, ChemKeys(H2O)), "oxygen is full: water carries on");
+            Assert.IsFalse(StorageRules.Joins(budget, held, ChemKeys(CH4)), "carbon is not in a water loop");
+            Assert.IsFalse(StorageRules.Joins(new Dictionary<int, int>(), held, ChemKeys(H2)), "no setting: nothing joins");
 
-            // A water was lost: the loop holds CO2 + 1 H2O. Short of H2 + O.
-            var held = new Dictionary<int, int>();
-            StorageRules.Add(held, ChemKeys(CO2));
-            StorageRules.Add(held, ChemKeys(H2O));
-            var shortfall = StorageRules.Shortfall(budget, held);
-
-            var stock = new List<(int, int)> { (CH4, 1), (O2, 2), (H2O, 1) };
-            Assert.AreEqual(H2O, StorageRules.PickTopUp(stock, targets, shortfall, ChemKeys),
-                "methane and oxygen would overshoot (C, O), water fits exactly");
-
-            var onlyMethane = new List<(int, int)> { (CH4, 1) };
-            Assert.AreEqual(-1, StorageRules.PickTopUp(onlyMethane, targets, shortfall, ChemKeys), "nothing fits: wait");
-
-            var empty = StorageRules.Shortfall(budget, new Dictionary<int, int>());
-            Assert.AreEqual(CH4, StorageRules.PickTopUp(stock, targets, empty, ChemKeys), "an empty loop gets the list in order");
+            // A loop on its setting is short of whatever just came back, so it goes round again.
+            var onSetting = new Dictionary<int, int> { [H] = 8, [O] = 4 };   // a water is out at the Storage
+            Assert.IsTrue(StorageRules.Joins(budget, onSetting, ChemKeys(H2O)));
         }
 
         [Test]
-        public void TopUp_ShortOfCarbonButFullOfHydrogen_StillReleasesMethane_WithinTolerance()
+        public void OverList_AllowsOneItemsWorthLessOne_ThenFlagsASource()
         {
-            // The Editor demo (2026-11-29): a methane loop lost a CO2, so it was short of C1 O2 with hydrogen full,
-            // and the reserve's methane (C1 H4) never fit: the loop stayed half-empty for good.
-            var targets = new List<(int, int)> { (CH4, 4), (O2, 8) };
-            var budget  = StorageRules.Budget(targets, ChemKeys);
-            var held = new Dictionary<int, int>(budget);
-            held[StorageRules.ElementKey("C")] -= 1;
-            held[StorageRules.ElementKey("O")] -= 2;
-            var shortfall = StorageRules.Shortfall(budget, held);
-            var tol = StorageRules.Tolerance(targets, ChemKeys);
-            var stock = new List<(int, int)> { (CH4, 4), (O2, 8) };
-
-            Assert.AreEqual(O2, StorageRules.PickTopUp(stock, targets, shortfall, ChemKeys), "the oxygen fits exactly");
-            StorageRules.Take(shortfall, ChemKeys(O2));
-            StorageRules.Add(held, ChemKeys(O2));
-            Assert.AreEqual(-1, StorageRules.PickTopUp(stock, targets, shortfall, ChemKeys), "only carbon short: no exact fit");
-            Assert.AreEqual(CH4, StorageRules.PickTopUp(stock, targets, shortfall, ChemKeys,
-                StorageRules.Headroom(budget, tol, held)), "one methane may overshoot hydrogen by its own 4");
-
-            StorageRules.Add(held, ChemKeys(CH4));
-            Assert.IsFalse(StorageRules.OverList(budget, tol, held), "within tolerance: still a closed cycle");
-            StorageRules.Add(held, ChemKeys(H2));
-            Assert.IsTrue(StorageRules.OverList(budget, tol, held), "beyond it: something feeds the loop");
-        }
-
-        [Test]
-        public void RouteArrival_LoopFirst_ThenReserve_ThenOverflow()
-        {
-            var budget = StorageRules.Budget(new List<(int, int)> { (ItemA, 2) }, id => new[] { (id, 1) });
-            IReadOnlyList<(int, int)> a = new[] { (ItemA, 1) };
-            var shortfall = new Dictionary<int, int>(budget);
-            var reserve   = new Dictionary<int, int>(budget);
-
-            Assert.AreEqual(StorageRules.Route.Loop, StorageRules.RouteArrival(shortfall, reserve, a));
-            StorageRules.Take(shortfall, a);
-            StorageRules.Take(shortfall, a);
-            Assert.AreEqual(StorageRules.Route.Stock, StorageRules.RouteArrival(shortfall, reserve, a), "loop full: reserve");
-            StorageRules.Take(reserve, a);
-            StorageRules.Take(reserve, a);
-            Assert.AreEqual(StorageRules.Route.Overflow, StorageRules.RouteArrival(shortfall, reserve, a), "both full");
-            Assert.AreEqual(StorageRules.Route.Overflow,
-                StorageRules.RouteArrival(shortfall, reserve, new[] { (ItemB, 1) }), "an unlisted item always overflows");
-        }
-
-        [Test]
-        public void RouteFeed_OnlyListedItemsJoin_EvenWhenAnotherFitsTheElements()
-        {
-            // A methane loop (C1 H4 O4 per set) is short of everything. Raw H2 fits the H budget,
-            // but it is not on the list, so it overflows; methane, which is, joins the loop.
-            var budget = StorageRules.Budget(new List<(int, int)> { (CH4, 1), (O2, 2) }, ChemKeys);
-            var shortfall = new Dictionary<int, int>(budget);
-            var reserve   = new Dictionary<int, int>(budget);
-            Assert.AreEqual(StorageRules.Route.Overflow, StorageRules.RouteFeed(false, shortfall, reserve, ChemKeys(H2)));
-            Assert.AreEqual(StorageRules.Route.Loop,     StorageRules.RouteFeed(true,  shortfall, reserve, ChemKeys(CH4)));
+            var budget = new Dictionary<int, int> { [H] = 10, [O] = 5 };
+            var slack  = new Dictionary<int, int>();
+            StorageRules.NoteSlack(slack, ChemKeys(H2O));   // H 1, O 0
+            Assert.IsFalse(StorageRules.OverList(budget, slack, new Dictionary<int, int> { [H] = 11, [O] = 5 }));
+            Assert.IsTrue(StorageRules.OverList(budget, slack, new Dictionary<int, int> { [H] = 12, [O] = 5 }));
+            Assert.IsTrue(StorageRules.OverList(budget, slack, new Dictionary<int, int> { [H] = 10, [O] = 5, [C] = 1 }),
+                "an element the setting does not name");
         }
 
         [Test]
         public void SetCount_CapsRowsAndCounts_ZeroRemoves_SaveRoundTrips()
         {
             var t = new List<(int, int)>();
-            for (int i = 0; i < StorageRules.MaxTargets; i++) Assert.IsTrue(StorageRules.SetCount(t, 100 + i, 1));
-            Assert.IsFalse(StorageRules.SetCount(t, 999, 1), "no fifth row");
-            Assert.IsTrue(StorageRules.SetCount(t, 100, 500));
-            Assert.AreEqual(StorageRules.MaxCount, StorageRules.CountOf(t, 100));
-            Assert.IsTrue(StorageRules.SetCount(t, 101, 0));
-            Assert.AreEqual(0, StorageRules.CountOf(t, 101));
+            for (int i = 0; i < StorageRules.MaxTargets; i++) Assert.IsTrue(StorageRules.SetCount(t, -(1 + i), 1));
+            Assert.IsFalse(StorageRules.SetCount(t, -20, 1), "no fifth row");
+            Assert.IsTrue(StorageRules.SetCount(t, -1, 500));
+            Assert.AreEqual(StorageRules.MaxCount, StorageRules.CountOf(t, -1));
+            Assert.IsTrue(StorageRules.SetCount(t, -2, 0));
+            Assert.AreEqual(0, StorageRules.CountOf(t, -2));
 
             CollectionAssert.AreEqual(t, StorageRules.Parse(StorageRules.Flatten(t)));
             Assert.IsNull(StorageRules.Flatten(new List<(int, int)>()));
             Assert.IsEmpty(StorageRules.Parse(null));
         }
 
-        // ── Live: StorageSystem + ConveyorSystem on a belt loop ──────────────
+        // ── Live: StorageSystem + ConveyorSystem ─────────────────────────────
+        //
+        // The Storage is at (0,0). The stream above it runs east along row 0 and ends at its input: (-2,0) -> (-1,0).
+        // Loop out faces south: the loop runs (0,-1) west to (-1,-1), then north onto (-1,0), joining the stream above
+        // the Storage. Overflow faces east, onto (1,0).
 
         World _world;
         EntityManager _em;
@@ -196,27 +153,25 @@ namespace MobileIdleBuilder.Tests
             }
         }
 
-        /// <summary>A 2x2 Storage at (0,0): Loop in (0,0) from the west, Loop out (0,1) to the west, Overflow (1,1) east.</summary>
-        Entity CreateStorage(params (int item, int count)[] targets)
+        Entity CreateStorage(params (int key, int count)[] targets)
         {
             var e = _em.CreateEntity();
             _em.AddComponentData(e, new BuildingData { IsActive = true, ProductionSpeed = 1f });
             _em.AddComponentData(e, new GridPosition { Cell = new int2(0, 0) });
-            _em.AddComponentData(e, new BuildingFootprint { Width = 2, Height = 2 });
             _em.AddComponentData(e, new BuildingInventoryConfig { InputCapacity = 20, OutputCapacity = 10 });
             _em.AddComponent<StorageTag>(e);
             _em.AddComponentData(e, new StorageStatus());
             _em.AddBuffer<BuildingInputSlot>(e);
             _em.AddBuffer<BuildingOutputSlot>(e);
-            _em.AddBuffer<StorageStock>(e);
             _em.AddBuffer<StorageOverflowSlot>(e);
             _em.AddBuffer<StorageLoopCount>(e);
+            _em.AddBuffer<StorageLoopRecipe>(e);
             _em.AddBuffer<FilterSeenItem>(e);
             _em.AddBuffer<StorageTarget>(e);
             var ports = _em.AddBuffer<PlacedPortData>(e);
             ports.Add(new PlacedPortData { PortType = (int)PortType.Input,  CellX = 0, CellY = 0, Facing = East });
-            ports.Add(new PlacedPortData { PortType = (int)PortType.Output, CellX = 0, CellY = 1, Facing = West });
-            ports.Add(new PlacedPortData { PortType = (int)PortType.Output, CellX = 1, CellY = 1, Facing = East });
+            ports.Add(new PlacedPortData { PortType = (int)PortType.Output, CellX = 0, CellY = 0, Facing = South });
+            ports.Add(new PlacedPortData { PortType = (int)PortType.Output, CellX = 0, CellY = 0, Facing = East });
             StorageSystem.WriteTargets(_em.GetBuffer<StorageTarget>(e), new List<(int, int)>(targets));
             return e;
         }
@@ -233,34 +188,53 @@ namespace MobileIdleBuilder.Tests
             return e;
         }
 
-        /// <summary>The loop belt: (-1,1) heading south, then (-1,0) heading east into Loop in.</summary>
-        (Entity head, Entity tail) LoopBelt()
+        void Link(Entity from, Entity to)
         {
-            var head = Segment(new int2(-1, 1), South, South, head: true);
-            var tail = Segment(new int2(-1, 0), South, East, head: false);
-            var h = _em.GetComponentData<ConveyorSegmentData>(head); h.NextSegment = tail; _em.SetComponentData(head, h);
-            var t = _em.GetComponentData<ConveyorSegmentData>(tail); t.PrevSegment = head; _em.SetComponentData(tail, t);
-            return (head, tail);
+            var a = _em.GetComponentData<ConveyorSegmentData>(from); a.NextSegment = to; _em.SetComponentData(from, a);
+            var b = _em.GetComponentData<ConveyorSegmentData>(to);
+            if (b.PrevSegment == Entity.Null) { b.PrevSegment = from; _em.SetComponentData(to, b); }
+        }
+
+        struct Layout { public Entity Above, Tail, LoopHead, LoopCorner; public Entity[] Loop => new[] { LoopHead, LoopCorner, Tail }; }
+
+        /// <summary>The stream above the Storage and its loop (see the layout note). Streams when <paramref name="stream"/>.</summary>
+        Layout Build(bool stream, bool loop = true, bool above = true)
+        {
+            var l = new Layout();
+            l.Tail = Segment(new int2(-1, 0), East, East, head: !above && !loop);
+            if (above)
+            {
+                l.Above = Segment(new int2(-2, 0), East, East, head: true);
+                Link(l.Above, l.Tail);
+            }
+            if (loop)
+            {
+                l.LoopHead   = Segment(new int2(0, -1), South, West, head: true);
+                l.LoopCorner = Segment(new int2(-1, -1), West, North, head: false);
+                Link(l.LoopHead, l.LoopCorner);
+                Link(l.LoopCorner, l.Tail);
+            }
+            if (stream)
+            {
+                foreach (var s in new[] { l.Above, l.Tail, l.LoopHead, l.LoopCorner })
+                    if (s != Entity.Null) _em.AddComponentData(s, new StreamSegment { Flow = 10f, HasSource = 1 });
+                _em.AddComponentData(_em.CreateEntity(), new ActiveWorldRules { StreamTransport = 1 });
+            }
+            return l;
         }
 
         int OnBelt(params Entity[] segs)
         {
             int n = 0;
-            foreach (var s in segs) n += _em.GetBuffer<ConveyorItem>(s).Length;
+            foreach (var s in segs) if (s != Entity.Null) n += _em.GetBuffer<ConveyorItem>(s).Length;
             return n;
         }
 
-        int InLoop(Entity storage, Entity head, Entity tail) =>
-            OnBelt(head, tail)
+        /// <summary>Everything going round: the loop's tiles, Loop out's queue and what is at the Storage's input.</summary>
+        int Circulating(Entity storage, Layout l) =>
+            OnBelt(l.Loop)
             + SlotBufferUtils.TotalInOutputBuffer(_em.GetBuffer<BuildingOutputSlot>(storage))
             + SlotBufferUtils.TotalInInputBuffer(_em.GetBuffer<BuildingInputSlot>(storage));
-
-        int Stock(Entity storage, int item)
-        {
-            var buf = _em.GetBuffer<StorageStock>(storage);
-            for (int i = 0; i < buf.Length; i++) if (buf[i].ItemID == item) return buf[i].Quantity;
-            return 0;
-        }
 
         int Overflow(Entity storage)
         {
@@ -270,147 +244,112 @@ namespace MobileIdleBuilder.Tests
             return n;
         }
 
+        StorageStatus Status(Entity storage) => _em.GetComponentData<StorageStatus>(storage);
+
         [Test]
-        public void Loop_FillsToItsCount_KeepsAReserve_OverflowsTheRest()
+        public void Belt_LoopKeepsItsCount_TheRestWaitsAtOverflow()
         {
             var storage = CreateStorage((ItemA, 2));
-            var (head, tail) = LoopBelt();
+            var l = Build(stream: false);
             SlotBufferUtils.AddToInputBuffer(_em.GetBuffer<BuildingInputSlot>(storage), ItemA, 6);
 
-            Tick(40);
+            Tick(60);
 
-            Assert.AreEqual(1, _em.GetComponentData<StorageStatus>(storage).Closed, "Loop out leads back to Loop in");
-            Assert.AreEqual(2, InLoop(storage, head, tail), "two go round");
-            Assert.AreEqual(2, Stock(storage, ItemA), "two held in reserve");
-            Assert.AreEqual(2, Overflow(storage), "the rest waits at Overflow (no belt there)");
+            Assert.AreEqual(1, Status(storage).Closed, "the loop comes back onto the belt above the Storage");
+            Assert.AreEqual(2, Circulating(storage, l), "two go round and round");
+            Assert.AreEqual(4, Overflow(storage), "the rest waits at Overflow (no belt there)");
         }
 
         [Test]
-        public void Loop_LosesAnItem_ReserveRefillsIt()
+        public void Stream_LoopKeepsItsCount_OpenOverflowIsSold()
         {
             var storage = CreateStorage((ItemA, 2));
-            var (head, tail) = LoopBelt();
-            SlotBufferUtils.AddToInputBuffer(_em.GetBuffer<BuildingInputSlot>(storage), ItemA, 4);
-            Tick(40);
-            Assert.AreEqual(2, InLoop(storage, head, tail));
-            Assert.AreEqual(2, Stock(storage, ItemA));
-
-            // Something takes an item off the loop (a misrouted belt, a sink).
-            var items = _em.GetBuffer<ConveyorItem>(OnBelt(head) > 0 ? head : tail);
-            Assume.That(items.Length, Is.GreaterThan(0));
-            items.RemoveAt(0);
-
-            Tick(20);
-            Assert.AreEqual(2, InLoop(storage, head, tail), "the loss was topped up");
-            Assert.AreEqual(1, Stock(storage, ItemA), "from the reserve");
-        }
-
-        // ── Live: a stream loop (Chemistry, phase 2) ─────────────────────────
-
-        /// <summary>The same loop as a stream: (-1,1) beside Loop out flows south to its mouth (-1,0) at Loop in.</summary>
-        (Entity head, Entity tail) LoopStream()
-        {
-            var (head, tail) = LoopBelt();
-            foreach (var s in new[] { head, tail })
-                _em.AddComponentData(s, new StreamSegment { Flow = 10f, HasSource = 1 });
-            var rules = _em.CreateEntity();
-            _em.AddComponentData(rules, new ActiveWorldRules { StreamTransport = 1 });
-            return (head, tail);
-        }
-
-        [Test]
-        public void Stream_StorageAtTheMouth_ClosesTheLoop_OpenOverflowIsSold()
-        {
-            var storage = CreateStorage((ItemA, 2));
-            var (head, tail) = LoopStream();
+            var l = Build(stream: true);
             SlotBufferUtils.AddToInputBuffer(_em.GetBuffer<BuildingInputSlot>(storage), ItemA, 6);
 
-            Tick(40);
+            Tick(60);
 
-            Assert.AreEqual(1, _em.GetComponentData<StorageStatus>(storage).Closed, "the stream's mouth is this Storage");
-            Assert.AreEqual(2, InLoop(storage, head, tail), "Loop out drops beside the head, the mouth brings them back");
-            Assert.AreEqual(2, Stock(storage, ItemA));
+            Assert.AreEqual(1, Status(storage).Closed);
+            Assert.AreEqual(2, Circulating(storage, l), "Loop out feeds the loop's head, the stream brings them back");
             Assert.AreEqual(0, Overflow(storage), "no stream at Overflow: sold at the surplus rate, never stuck");
         }
 
         [Test]
-        public void Stream_ItemsInABankBuilding_CountAsInTheLoop()
+        public void Stream_FreshMaterialFromAbove_TopsUpTheLoop_OnlyAsFarAsItsSetting()
+        {
+            var storage = CreateStorage((ItemA, 3));
+            var l = Build(stream: true);
+            var items = _em.GetBuffer<ConveyorItem>(l.Above);
+            for (int i = 0; i < 4; i++) items.Add(new ConveyorItem { ItemID = ItemA, Progress = 0.9f - i * 0.2f });
+            var overflowHead = Segment(new int2(1, 0), East, East, head: true);
+            // Dry, so what Overflow hands it stays there to be counted (a wet mouth would sell it).
+            _em.AddComponentData(overflowHead, new StreamSegment { Flow = 0f, HasSource = 0 });
+
+            Tick(80);
+
+            // The Storage counts the loop's own channel; an item on the shared tile below the join is not counted, so
+            // a fresh one arriving just then may join as well: the loop can run over by what that tile holds.
+            int going = Circulating(storage, l), straightOn = OnBelt(overflowHead) + Overflow(storage);
+            Assert.AreEqual(4, going + straightOn, "nothing is lost");
+            Assert.That(going, Is.InRange(3, 4), "three join the loop (four if one arrived while another was on the shared tile)");
+            Assert.LessOrEqual(_em.GetBuffer<StorageLoopCount>(storage)[0].Have, 3, "the loop's own channel never holds more than its setting");
+        }
+
+        [Test]
+        public void Stream_ItemsInABankBuildingOnTheLoop_CountAsInTheLoop()
         {
             var storage = CreateStorage((ItemA, 2));
-            var (head, tail) = LoopStream();
-
-            // A bank building beside the head, its input facing the stream, already holding one.
+            var l = Build(stream: true);
+            // A bank building below the loop's corner, its input facing it, already holding one.
             var bank = _em.CreateEntity();
             _em.AddComponentData(bank, new BuildingData { IsActive = true, ProductionSpeed = 1f });
-            _em.AddComponentData(bank, new GridPosition { Cell = new int2(-2, 1) });
+            _em.AddComponentData(bank, new GridPosition { Cell = new int2(-1, -2) });
             _em.AddBuffer<BuildingInputSlot>(bank);
             _em.AddBuffer<BuildingOutputSlot>(bank);
             _em.AddBuffer<PlacedPortData>(bank).Add(new PlacedPortData
-                { PortType = (int)PortType.Input, CellX = -2, CellY = 1, Facing = West });
+                { PortType = (int)PortType.Input, CellX = -1, CellY = -2, Facing = South });
             SlotBufferUtils.AddToInputBuffer(_em.GetBuffer<BuildingInputSlot>(bank), ItemA, 1);
 
             SlotBufferUtils.AddToInputBuffer(_em.GetBuffer<BuildingInputSlot>(storage), ItemA, 5);
-            Tick(40);
+            Tick(60);
 
-            Assert.AreEqual(1, InLoop(storage, head, tail), "only one more is released: the bank holds the other");
-            Assert.AreEqual(2, Stock(storage, ItemA));
-            Assert.AreEqual(1, _em.GetComponentData<StorageStatus>(storage).Buildings, "the bank is on the loop");
-        }
-
-        // ── Live: Feed in (phase 3) ──────────────────────────────────────────
-
-        [Test]
-        public void FeedIn_FromAPassingStream_IgnoresItemsOffTheList()
-        {
-            var storage = CreateStorage((ItemA, 2));
-            _em.AddBuffer<StorageFeedSlot>(storage);
-            _em.AddBuffer<StorageRoom>(storage);
-            var ports = _em.GetBuffer<PlacedPortData>(storage);
-            ports.Insert(1, new PlacedPortData { PortType = (int)PortType.Input, CellX = 1, CellY = 0, Facing = North });
-
-            var passing = Segment(new int2(1, -1), East, East, head: true);
-            _em.AddComponentData(passing, new StreamSegment { Flow = 0f, HasSource = 0 });
-            var items = _em.GetBuffer<ConveyorItem>(passing);
-            for (int i = 0; i < 4; i++) items.Add(new ConveyorItem { ItemID = ItemB, Progress = 0.9f - i * 0.1f });
-            var rules = _em.CreateEntity();
-            _em.AddComponentData(rules, new ActiveWorldRules { StreamTransport = 1 });
-
-            Tick(20);
-
-            Assert.AreEqual(4, _em.GetBuffer<ConveyorItem>(passing).Length, "an unlisted item floats past Feed in");
-            Assert.AreEqual(0, Stock(storage, ItemB));
+            Assert.AreEqual(1, Circulating(storage, l), "only one more joins: the bank holds the other");
+            Assert.AreEqual(1, Status(storage).Buildings, "the bank is on the loop");
         }
 
         [Test]
-        public void FeedIn_FromAPassingStream_TakesOnlyWhatTheLoopAndReserveNeed()
+        public void NoLoopChannel_SaysSo_AndAChannelThatEndsElsewhere_IsNotClosed()
         {
             var storage = CreateStorage((ItemA, 2));
-            _em.AddBuffer<StorageFeedSlot>(storage);
-            _em.AddBuffer<StorageRoom>(storage);
-            // Feed in: the second input port, on the bottom-right cell, fed from below.
-            var ports = _em.GetBuffer<PlacedPortData>(storage);
-            ports.Insert(1, new PlacedPortData { PortType = (int)PortType.Input, CellX = 1, CellY = 0, Facing = North });
+            Build(stream: true, loop: false);
+            Tick(2);
+            Assert.AreEqual(0, Status(storage).Closed);
+            Assert.AreEqual((byte)StorageRules.Break.NoChannel, Status(storage).Broken);
 
-            // A dry stream tile below it (items stay put) carrying six.
-            var passing = Segment(new int2(1, -1), East, East, head: true);
-            _em.AddComponentData(passing, new StreamSegment { Flow = 0f, HasSource = 0 });
-            var items = _em.GetBuffer<ConveyorItem>(passing);
-            for (int i = 0; i < 6; i++) items.Add(new ConveyorItem { ItemID = ItemA, Progress = 0.9f - i * 0.1f });
-            var rules = _em.CreateEntity();
-            _em.AddComponentData(rules, new ActiveWorldRules { StreamTransport = 1 });
-
-            Tick(20);
-
-            Assert.AreEqual(2, _em.GetBuffer<ConveyorItem>(passing).Length, "two loop + two reserve taken, two float on");
-            Assert.AreEqual(2, Stock(storage, ItemA), "the reserve");
-            Assert.AreEqual(2, SlotBufferUtils.TotalInOutputBuffer(_em.GetBuffer<BuildingOutputSlot>(storage)),
-                "the short loop's share waits at Loop out (no loop drawn)");
-            Assert.AreEqual(0, _em.GetComponentData<StorageStatus>(storage).Closed, "Feed in never closes a loop");
+            // A channel from Loop out that runs off on its own and never comes back.
+            var head = Segment(new int2(0, -1), South, South, head: true);
+            _em.AddComponentData(head, new StreamSegment { Flow = 10f, HasSource = 1 });
+            Tick(2);
+            Assert.AreEqual(0, Status(storage).Closed);
+            Assert.AreEqual((byte)StorageRules.Break.EndsElsewhere, Status(storage).Broken);
         }
 
-        // ── Live: cycles (phase 3) ───────────────────────────────────────────
+        [Test]
+        public void NoSetting_EverythingOverflows_OverflowFeedsItsBelt()
+        {
+            var storage = CreateStorage();
+            var overflowBelt = Segment(new int2(1, 0), East, East, head: true);
+            SlotBufferUtils.AddToInputBuffer(_em.GetBuffer<BuildingInputSlot>(storage), ItemB, 1);
 
-        Entity Bank(int2 cell, int recipeId)
+            Tick(3);
+
+            Assert.AreEqual(1, OnBelt(overflowBelt), "Overflow handed it to the belt in front of it");
+            Assert.AreEqual(0, SlotBufferUtils.TotalInOutputBuffer(_em.GetBuffer<BuildingOutputSlot>(storage)), "Loop out gets nothing");
+        }
+
+        // ── Live: cycles ─────────────────────────────────────────────────────
+
+        Entity Bank(int2 cell, int facing, int recipeId)
         {
             var e = _em.CreateEntity();
             _em.AddComponentData(e, new BuildingData { IsActive = true, ProductionSpeed = 1f });
@@ -419,32 +358,33 @@ namespace MobileIdleBuilder.Tests
             _em.AddBuffer<BuildingInputSlot>(e);
             _em.AddBuffer<BuildingOutputSlot>(e);
             _em.AddBuffer<PlacedPortData>(e).Add(new PlacedPortData
-                { PortType = (int)PortType.Input, CellX = cell.x, CellY = cell.y, Facing = West });
+                { PortType = (int)PortType.Input, CellX = cell.x, CellY = cell.y, Facing = facing });
             return e;
         }
 
         byte OnLoop(Entity e) => _em.GetComponentData<RecipeProcessData>(e).OnLoop;
 
-        [Test]
-        public void Cycle_OverItsList_PaysNothing()
+        static void TwoStepCycle() => Cycles.SetForTesting(new[]
         {
-            Cycles.SetForTesting(new[]
-            {
-                new CycleDef { id = "w", steps = new[] { new CycleStep { recipeId = 901 }, new CycleStep { recipeId = 902 } } },
-            });
+            new CycleDef { id = "w", steps = new[] { new CycleStep { recipeId = 901 }, new CycleStep { recipeId = 902 } } },
+        });
+
+        [Test]
+        public void Cycle_OverItsSetting_PaysNothing()
+        {
+            TwoStepCycle();
             try
             {
                 var storage = CreateStorage((ItemA, 1));
-                LoopStream();
-                var burn = Bank(new int2(-2, 1), 901);
-                Bank(new int2(-2, 0), 902);
-                // Something on the loop adds material: the bank holds five against a list of one.
+                Build(stream: true);
+                var burn = Bank(new int2(0, -2), South, 901);   // below the loop's head
+                Bank(new int2(-1, -2), South, 902);             // below its corner
+                // Something on the loop adds material: the bank holds five against a setting of one.
                 SlotBufferUtils.AddToInputBuffer(_em.GetBuffer<BuildingInputSlot>(burn), ItemA, 5);
 
                 Tick(6);
 
-                var st = _em.GetComponentData<StorageStatus>(storage);
-                Assert.AreEqual(1, st.OverList);
+                Assert.AreEqual(1, Status(storage).OverList);
                 Assert.AreEqual(0, OnLoop(burn), "a fed loop is not a closed cycle");
             }
             finally { Cycles.SetForTesting(null); }
@@ -453,19 +393,16 @@ namespace MobileIdleBuilder.Tests
         [Test]
         public void Cycle_CompleteOnAClosedLoop_FlagsItsSteps_AndAMissingStepUnflagsThem()
         {
-            Cycles.SetForTesting(new[]
-            {
-                new CycleDef { id = "w", steps = new[] { new CycleStep { recipeId = 901 }, new CycleStep { recipeId = 902 } } },
-            });
+            TwoStepCycle();
             try
             {
                 var storage = CreateStorage((ItemA, 1));
-                LoopStream();
-                var burn  = Bank(new int2(-2, 1), 901);
-                var split = Bank(new int2(-2, 0), 902);
+                Build(stream: true);
+                var burn  = Bank(new int2(0, -2), South, 901);
+                var split = Bank(new int2(-1, -2), South, 902);
 
                 Tick(6);
-                Assert.AreEqual(1, _em.GetComponentData<StorageStatus>(storage).Cycle, "the loop runs cycle 0 (+1)");
+                Assert.AreEqual(1, Status(storage).Cycle, "the loop runs cycle 0 (+1)");
                 Assert.AreEqual(1, OnLoop(burn));
                 Assert.AreEqual(1, OnLoop(split));
 
@@ -474,7 +411,7 @@ namespace MobileIdleBuilder.Tests
                 _em.SetComponentData(split, rp);
                 Tick(6);
 
-                var st = _em.GetComponentData<StorageStatus>(storage);
+                var st = Status(storage);
                 Assert.AreEqual(0, st.Cycle, "a step is missing");
                 Assert.AreEqual(1, st.NearCycle, "but it is the nearest cycle");
                 Assert.AreEqual(0, OnLoop(burn), "no complete cycle: no loop pay");
@@ -484,17 +421,79 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void NoLoopList_EverythingOverflows_OverflowFeedsItsBelt()
+        public void Cycle_ABankOnlyOnTheStreamAboveTheJoin_IsNotOnTheLoop()
         {
-            var storage = CreateStorage();
-            var overflowBelt = Segment(new int2(2, 1), East, East, head: true);
-            SlotBufferUtils.AddToInputBuffer(_em.GetBuffer<BuildingInputSlot>(storage), ItemB, 1);
+            TwoStepCycle();
+            try
+            {
+                var storage = CreateStorage((ItemA, 1));
+                Build(stream: true);
+                Bank(new int2(0, -2), South, 901);
+                var above = Bank(new int2(-2, -1), North, 902);   // beside the stream above the Storage, not the loop
 
-            Tick(3);
+                Tick(6);
+                Assert.AreEqual(0, Status(storage).Cycle, "the second step is not on the loop's own channel");
+                Assert.AreEqual(0, OnLoop(above));
+            }
+            finally { Cycles.SetForTesting(null); }
+        }
 
-            Assert.AreEqual(1, OnBelt(overflowBelt) + Overflow(storage), "nothing is lost");
-            Assert.AreEqual(1, OnBelt(overflowBelt), "Overflow handed it to the belt in front of it");
-            Assert.AreEqual(0, SlotBufferUtils.TotalInOutputBuffer(_em.GetBuffer<BuildingOutputSlot>(storage)), "Loop out gets nothing");
+        // ── Live: water through a Storage (StreamFlowSystem) ─────────────────
+
+        [Test]
+        public void Flow_TheStoragePassesItsWaterOn_LoopFirst_TheRestStraightOn()
+        {
+            using var world = new World("StorageFlowTest");
+            var em = world.EntityManager;
+            var flow = world.CreateSystemManaged<StreamFlowSystem>();
+
+            Entity Seg(int2 cell, int exitDir, bool head)
+            {
+                var e = em.CreateEntity();
+                em.AddComponentData(e, new ConveyorSegmentData { Cell = cell, EntryDir = exitDir, ExitDir = exitDir, IsChainHead = head });
+                em.AddComponentData(e, new StreamSegment());
+                return e;
+            }
+            void Next(Entity a, Entity b) { var d = em.GetComponentData<ConveyorSegmentData>(a); d.NextSegment = b; em.SetComponentData(a, d); }
+            Entity Building(int2 cell, params PlacedPortData[] ports)
+            {
+                var e = em.CreateEntity();
+                em.AddComponentData(e, new BuildingData { IsActive = true });
+                em.AddComponentData(e, new GridPosition { Cell = cell });
+                var buf = em.AddBuffer<PlacedPortData>(e);
+                foreach (var p in ports) buf.Add(p);
+                return e;
+            }
+
+            // Spring at (-3,0) pours into (-2,0); the stream runs to (-1,0) at the Storage's input.
+            var spring = Building(new int2(-3, 0), new PlacedPortData { PortType = (int)PortType.Output, CellX = -3, CellY = 0, Facing = East });
+            em.AddComponentData(spring, new StreamSource { Flow = 10f });
+            var above = Seg(new int2(-2, 0), East, head: true);
+            var tail  = Seg(new int2(-1, 0), East, head: false);
+            Next(above, tail);
+            var storage = Building(new int2(0, 0),
+                new PlacedPortData { PortType = (int)PortType.Input,  CellX = 0, CellY = 0, Facing = East },
+                new PlacedPortData { PortType = (int)PortType.Output, CellX = 0, CellY = 0, Facing = South },
+                new PlacedPortData { PortType = (int)PortType.Output, CellX = 0, CellY = 0, Facing = East });
+            em.AddComponent<StorageTag>(storage);
+            // The loop: (0,-1) -> (-1,-1) -> joins (-1,0). Overflow: (1,0).
+            var loopHead   = Seg(new int2(0, -1), West, head: true);
+            var loopCorner = Seg(new int2(-1, -1), North, head: false);
+            Next(loopHead, loopCorner);
+            Next(loopCorner, tail);
+            var overflow = Seg(new int2(1, 0), East, head: true);
+            // A building on the loop drawing 3 L/s.
+            var bank = Building(new int2(-1, -2), new PlacedPortData { PortType = (int)PortType.Input, CellX = -1, CellY = -2, Facing = South });
+            em.AddComponentData(bank, new StreamConsumer { Draw = 3f });
+            em.AddComponentData(bank, new StreamStatus());
+
+            flow.Update();
+
+            Assert.AreEqual(1, em.GetComponentData<StreamSegment>(loopHead).HasSource, "the loop has water");
+            Assert.AreEqual(1, em.GetComponentData<StreamSegment>(overflow).HasSource, "so does the stream straight on");
+            Assert.AreEqual(7f, em.GetComponentData<StreamSegment>(overflow).Flow, 0.01f, "10 L/s less the loop's 3");
+            Assert.AreEqual(1f, em.GetComponentData<StreamStatus>(bank).Ratio, 0.01f, "the loop's building runs in full");
+            Assert.AreEqual(10f, em.GetComponentData<StreamSegment>(tail).Flow, 0.01f, "the loop's leftover is not counted twice");
         }
     }
 }

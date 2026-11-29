@@ -1134,51 +1134,51 @@ namespace MobileIdleBuilder
 
             AddInspectorRow(_inspectorRecipes, "—— Loop ——");
             var status = _em.HasComponent<StorageStatus>(entity) ? _em.GetComponentData<StorageStatus>(entity) : default;
-            if (targets.Count == 0)
-                AddInspectorRow(_inspectorRecipes, "Nothing kept: every arrival leaves by Overflow. Set counts below.");
-            else if (status.Closed == 0)
-                AddInspectorRow(_inspectorRecipes, "Not a closed loop: run Loop out through your buildings and back into Loop in.");
+            if (status.Closed != 0)
+                AddInspectorRow(_inspectorRecipes, $"Closed loop past {status.Buildings} building{(status.Buildings == 1 ? "" : "s")}.");
             else
-                AddInspectorRow(_inspectorRecipes, $"Closed loop through {status.Buildings} building{(status.Buildings == 1 ? "" : "s")}.");
+                AddInspectorRow(_inspectorRecipes, StorageBreakText((StorageRules.Break)status.Broken));
+            if (targets.Count == 0)
+                AddInspectorRow(_inspectorRecipes, "Nothing kept: everything goes on by Overflow. Set counts below.");
             if (status.OverList != 0)
-                AddInspectorRow(_inspectorRecipes, "The loop holds more than its list: something on it adds material. " +
-                                                   "Feed the Storage instead (Feed in, its other input).");
+                AddInspectorRow(_inspectorRecipes, "The loop holds more than its setting: something on the loop adds material. " +
+                                                   "Put sources on the stream above the Storage instead.");
 
             if (_em.HasBuffer<StorageLoopCount>(entity))
             {
                 var counts = _em.GetBuffer<StorageLoopCount>(entity, isReadOnly: true);
                 var parts  = new List<string>();
                 for (int i = 0; i < counts.Length; i++)
-                {
-                    string name = StorageRules.ElementSymbol(counts[i].Key) ?? ItemName(counts[i].Key);
-                    parts.Add($"{name} {counts[i].Have}/{counts[i].Want}");
-                }
+                    parts.Add($"{StorageRules.KeyName(counts[i].Key)} {counts[i].Have}/{counts[i].Want}");
                 if (parts.Count > 0) AddInspectorRow(_inspectorRecipes, "In the loop: " + string.Join(" · ", parts));
-            }
-
-            if (_em.HasBuffer<StorageStock>(entity))
-            {
-                var stock = _em.GetBuffer<StorageStock>(entity, isReadOnly: true);
-                var parts = new List<string>();
-                for (int i = 0; i < stock.Length; i++) parts.Add($"{stock[i].Quantity} {ItemName(stock[i].ItemID)}");
-                AddInspectorRow(_inspectorRecipes, parts.Count > 0 ? "Reserve: " + string.Join(", ", parts) : "Reserve: empty");
             }
             if (status.Overflowed > 0) AddInspectorRow(_inspectorRecipes, $"Sent to Overflow: {status.Overflowed}");
             AddStorageCycleRows(entity, status);
 
-            var items = new List<int>();
-            foreach (var (id, _) in targets) items.Add(id);
+            // One row per key set, then the atoms (or items) of everything that has arrived.
+            var keys = new List<int>();
+            foreach (var (key, _) in targets) keys.Add(key);
             if (_em.HasBuffer<FilterSeenItem>(entity))
             {
                 var seen = _em.GetBuffer<FilterSeenItem>(entity, isReadOnly: true);
-                for (int i = 0; i < seen.Length; i++) if (!items.Contains(seen[i].ItemID)) items.Add(seen[i].ItemID);
+                for (int i = 0; i < seen.Length; i++)
+                    foreach (var (key, _) in StorageRules.KeysOfItem(seen[i].ItemID))
+                        if (!keys.Contains(key)) keys.Add(key);
             }
             AddInspectorRow(_inspectorRecipes, "—— Keep in the loop ——");
-            if (items.Count == 0)
-                AddInspectorRow(_inspectorRecipes, "Belt items into Loop in. Each item that arrives gets a row here.");
-            foreach (int itemId in items)
-                AddStorageRow(entity, targets, itemId);
+            if (keys.Count == 0)
+                AddInspectorRow(_inspectorRecipes, "Run the stream into the Storage. Each element that arrives gets a row here.");
+            foreach (int key in keys)
+                AddStorageRow(entity, targets, key);
         }
+
+        internal static string StorageBreakText(StorageRules.Break broken) => broken switch
+        {
+            StorageRules.Break.NoChannel     => "No loop yet: draw a channel from the Storage's side output.",
+            StorageRules.Break.EndsElsewhere => "The loop ends somewhere else: bring its channel back onto the stream above the Storage.",
+            StorageRules.Break.SplitsOff     => "The loop splits off: a split on the loop's channel sends material away.",
+            _                                => "The loop does not come back: join its channel onto the stream above the Storage.",
+        };
 
         /// <summary>
         /// Chem cycles: which cycle the loop runs (or which steps it still lacks), and a button per researched cycle
@@ -1194,7 +1194,7 @@ namespace MobileIdleBuilder
                         ? $"{complete.displayName}: every step is here. Keep it on its list to earn loop entropy."
                         : LoopHoldsAnything(entity)
                             ? $"{complete.displayName}: running. Its steps pay loop entropy every craft."
-                            : $"{complete.displayName}: ready. Feed in its listed items to start it.");
+                            : $"{complete.displayName}: ready. Send its elements down the stream to start it.");
             else if (Cycles.At(status.NearCycle - 1) is { } near && _em.HasBuffer<StorageLoopRecipe>(entity))
             {
                 var onLoop = new HashSet<int>();
@@ -1220,9 +1220,10 @@ namespace MobileIdleBuilder
                 ListTapRouter.Register(_inspectorRecipes, btn, () =>
                 {
                     if (!_ecsReady || !_em.Exists(entity) || !_em.HasBuffer<StorageTarget>(entity)) return;
+                    // The cycle's loop target is items; WriteTargets turns them into atoms.
                     var list = new List<(int, int)>();
                     foreach (var t in captured.loopTarget)
-                        if (t.itemId >= 0 && list.Count < StorageRules.MaxTargets) list.Add((t.itemId, t.quantity));
+                        if (t.itemId >= 0) list.Add((t.itemId, t.quantity));
                     StorageSystem.WriteTargets(_em.GetBuffer<StorageTarget>(entity), list);
                     SaveManager.Instance?.SaveLocal();
                     RefreshInspectorContent();
@@ -1238,13 +1239,13 @@ namespace MobileIdleBuilder
             return false;
         }
 
-        private void AddStorageRow(Entity entity, List<(int itemId, int count)> targets, int itemId)
+        private void AddStorageRow(Entity entity, List<(int key, int count)> targets, int itemId)
         {
             int count = StorageRules.CountOf(targets, itemId);
             var row = _ui.Take<VisualElement>(_inspectorRecipes, "storage-row");
             row.AddToClassList("filter-row");
-            ItemIcon(row, ItemDatabase.Instance?.Get(itemId)?.icon);
-            _ui.Label(row, "name", ItemName(itemId), "filter-row__name");
+            ItemIcon(row, itemId >= 0 ? ItemDatabase.Instance?.Get(itemId)?.icon : null);
+            _ui.Label(row, "name", StorageRules.KeyName(itemId), "filter-row__name");
             foreach (int delta in new[] { -1, 0, 1 })
             {
                 int captured = delta;
@@ -1260,7 +1261,7 @@ namespace MobileIdleBuilder
                     var live = StorageSystem.ReadTargets(_em, entity);
                     if (!StorageRules.SetCount(live, itemId, StorageRules.CountOf(live, itemId) + captured))
                     {
-                        InventoryPopupController.NotifyWarning($"A Storage keeps up to {StorageRules.MaxTargets} items.");
+                        InventoryPopupController.NotifyWarning($"A Storage keeps up to {StorageRules.MaxTargets} elements or items.");
                         return;
                     }
                     StorageSystem.WriteTargets(_em.GetBuffer<StorageTarget>(entity), live);

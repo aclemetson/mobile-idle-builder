@@ -245,8 +245,9 @@ namespace MobileIdleBuilder
         FieldPurchasedMin,  // At least minCount purchases of fieldId this run (FieldPurchaseService)
         ItemCraftedMin,     // Each listed item was crafted at least quantity times this session (CraftLog), or is held
         BuildingRecipeSet,  // minCount (at least 1) buildings of the target type have recipeId as their active recipe
-        StorageTargetSet,   // A Storage has at least one item on its loop list (chem cycles)
-        CycleRunning        // A Storage's closed loop completes cycleId (chem cycles)
+        StorageTargetSet,   // A Storage has at least one count on its setting (chem cycles)
+        CycleRunning,       // A Storage's closed loop completes cycleId (chem cycles)
+        StorageLoopClosed   // A Storage's Loop out channel comes back to the stream that feeds it (chem cycles)
     }
 
     /// <summary>How TutorialOverlayController highlights a world target when a step activates.</summary>

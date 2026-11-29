@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: The loop needs its own water. Place a Spring on the glowing tile, then
-      trace a channel from the tile below it round in a U, ending back on the tile
-      above the Storage's left half. That stream's mouth is the Storage.
+    text: Now the loop. Draw a channel from the tile beside the Storage's side output
+      back onto the stream above it. The loop shares the stream's water and brings
+      everything back through the Storage.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

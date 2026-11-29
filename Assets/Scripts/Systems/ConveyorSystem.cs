@@ -221,13 +221,7 @@ namespace MobileIdleBuilder
             foreach (var (from, bldg, itemID, deliverDir, qty) in buildingDeposits)
             {
                 if (!FrontIsReady(from, itemID)) continue;
-                var fromCell = EntityManager.GetComponentData<ConveyorSegmentData>(from).Cell;
-                // A Storage's Feed in keeps fresh material apart from what comes back round the loop.
-                if (EntityManager.HasComponent<StorageTag>(bldg)
-                    && StorageSystem.IsFeedPort(EntityManager, bldg, AdjacentCell(fromCell, deliverDir), deliverDir))
-                    StorageSystem.TakeFeed(EntityManager, bldg, itemID, qty);
-                else
-                    SlotBufferUtils.AddToInputBuffer(EntityManager.GetBuffer<BuildingInputSlot>(bldg), itemID, qty);
+                SlotBufferUtils.AddToInputBuffer(EntityManager.GetBuffer<BuildingInputSlot>(bldg), itemID, qty);
                 ConveyorItems.RemoveFront(EntityManager, from);
 
                 // The delivery direction may differ from the belt's own exit direction: log it so the
@@ -400,9 +394,10 @@ namespace MobileIdleBuilder
                     int facing = OppositeDir(dir);
                     if (!HasMatchingPort(candidateBldg, candidate, facing, PortType.Output)) continue;
                     if (!seg.IsChainHead && NextFeedItem(candidateBldg, facing) < 0) continue;
-                    // A stream's head takes from its Spring only (#543); any other building beside it drops its
-                    // product from the side like every bank building (StreamSideDrop).
-                    if (isStreamSeg && !EntityManager.HasComponent<StreamSource>(candidateBldg)) continue;
+                    // A stream's head takes from its Spring, or from the Storage it leaves (#543, chem cycles); any
+                    // other building beside it drops its product from the side like every bank building (StreamSideDrop).
+                    if (isStreamSeg && !EntityManager.HasComponent<StreamSource>(candidateBldg)
+                        && !EntityManager.HasComponent<StorageTag>(candidateBldg)) continue;
 
                     bldg       = candidateBldg;
                     sourceCell = candidate;
@@ -609,23 +604,8 @@ namespace MobileIdleBuilder
                     if (EntityManager.HasComponent<EntropySinkTag>(bldg)) continue;
                     if (!HasMatchingPort(bldg, cell, dir, PortType.Input)) continue;
 
-                    // A Storage beside a passing stream takes, at Feed in, only what its loop and reserve still need.
-                    if (EntityManager.HasComponent<StorageTag>(bldg))
-                    {
-                        if (!StorageSystem.IsFeedPort(EntityManager, bldg, cell, dir)) continue;
-                        var passing = EntityManager.GetBuffer<ConveyorItem>(e);
-                        for (int k = 0; k < passing.Length; k++)
-                        {
-                            if (!StorageSystem.FeedWants(EntityManager, bldg, passing[k].ItemID)) continue;
-                            int id = passing[k].ItemID, qty = passing[k].Quantity;
-                            passing.RemoveAt(k);
-                            StorageSystem.TakeFeed(EntityManager, bldg, id, qty);
-                            if (BuildingInputFX.Instance != null) BuildingInputFX.Instance.Trigger(seg.Cell, dir, id);
-                            break;
-                        }
-                        if (passing.Length == 0) break;
-                        continue;
-                    }
+                    // A Storage takes only what the stream ending at it delivers (its input is that stream's mouth).
+                    if (EntityManager.HasComponent<StorageTag>(bldg)) continue;
 
                     if (!EntityManager.HasComponent<RecipeProcessData>(bldg) || !EntityManager.HasBuffer<RecipeInputSlot>(bldg)) continue;
                     if (EntityManager.GetComponentData<RecipeProcessData>(bldg).RecipeID < 0) continue;
@@ -672,7 +652,9 @@ namespace MobileIdleBuilder
                 {
                     int2 cell = AdjacentCell(seg.Cell, dir);
                     if (!buildingMap.TryGetValue(cell, out Entity bldg)) continue;
-                    if (seg.IsChainHead && EntityManager.HasComponent<StreamSource>(bldg)) continue;   // pass 4 pulls it
+                    // Pass 4 pulls a Spring or a Storage into the head in front of it.
+                    if (seg.IsChainHead && (EntityManager.HasComponent<StreamSource>(bldg)
+                                            || EntityManager.HasComponent<StorageTag>(bldg))) continue;
                     if (EntityManager.HasBuffer<OutputPortFilter>(bldg)) continue;
                     if (!HasMatchingPort(bldg, cell, OppositeDir(dir), PortType.Output)) continue;
 

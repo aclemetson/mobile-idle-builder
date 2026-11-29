@@ -250,6 +250,11 @@ namespace MobileIdleBuilder
                             return true;
                     return false;
 
+                case ConditionType.StorageLoopClosed:
+                    foreach (var st in SystemAPI.Query<RefRO<StorageStatus>>().WithAll<StorageTag>())
+                        if (st.ValueRO.Closed != 0) return true;
+                    return false;
+
                 case ConditionType.CycleRunning:
                 {
                     // Chem cycles: a Storage's closed loop completes the named cycle (StorageSystem census).

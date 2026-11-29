@@ -168,20 +168,23 @@ namespace MobileIdleBuilder.Tests
                 }, loopTarget = new CycleTarget[0] },
             });
 
+            // The stream from a Spring at (0,1) runs (0,0) -> (3,0) into a Storage at (4,0); Overflow carries on along
+            // (5,0) -> (6,0). The loop leaves the Storage below it at (4,-1), runs west to (2,-1) and joins the stream at
+            // (2,0) (saved as one chain running on to the Storage). Its two step buildings sit below it.
             var g = new GridSaveData();
-            var cells = new List<int>();
-            for (int x = 0; x <= 5; x++) { cells.Add(x); cells.Add(0); }
-            g.conveyors.Add(new ConveyorSaveData { cells = cells.ToArray() });
+            g.conveyors.Add(new ConveyorSaveData { cells = new[] { 0, 0, 1, 0, 2, 0, 3, 0 } });
+            g.conveyors.Add(new ConveyorSaveData { cells = new[] { 5, 0, 6, 0 } });
+            g.conveyors.Add(new ConveyorSaveData { cells = new[] { 4, -1, 3, -1, 2, -1, 2, 0, 3, 0 } });
             g.buildings.Add(new BuildingSaveData { buildingId = Spring, recipeId = -1, position = new[] { 0, 1 } });
-            g.buildings.Add(new BuildingSaveData { buildingId = Synth,  recipeId = 901, position = new[] { 1, 1 } });
-            g.buildings.Add(new BuildingSaveData { buildingId = Elec,   recipeId = 902, position = new[] { 2, 1 } });
-            g.buildings.Add(new BuildingSaveData { buildingId = Store,  recipeId = -1, position = new[] { 6, 0 } });
+            g.buildings.Add(new BuildingSaveData { buildingId = Store,  recipeId = -1, position = new[] { 4, 0 } });
+            g.buildings.Add(new BuildingSaveData { buildingId = Synth,  recipeId = 901, position = new[] { 3, -2 } });
+            g.buildings.Add(new BuildingSaveData { buildingId = Elec,   recipeId = 902, position = new[] { 4, -2 } });
 
             var s = StreamIdleAnalyzer.BuildSnapshot(
                 g,
                 isCollector: _ => false,
                 isEntropySink: _ => false,
-                getFootprint: id => id == Store ? new Vector2Int(2, 2) : Vector2Int.one,
+                getFootprint: _ => Vector2Int.one,
                 getOutputItemId: (_, _) => -1,
                 getCollectorRate: _ => 0f,
                 getItemSellValue: _ => 1f,

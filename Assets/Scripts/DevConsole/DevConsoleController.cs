@@ -741,6 +741,15 @@ namespace MobileIdleBuilder.Dev
                     return $"Unlocked research '{id}'.";
                 });
 
+            _registry.Register("research finish", "Finish the research that is running now",
+                _ =>
+                {
+                    var rs = ResearchService.Instance;
+                    if (rs == null) return "Error: ResearchService not found.";
+                    var done = rs.DevFinishActive();
+                    return done == null ? "No research is running." : $"Finished research '{done.displayName}'.";
+                });
+
             _registry.Register("unlock all research", "Force-unlock every research node (ignores cost/prereqs)",
                 _ =>
                 {
