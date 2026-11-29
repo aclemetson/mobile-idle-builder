@@ -91,7 +91,7 @@ One save per UGS player. A device only shares a save with another device when bo
 
 ## Storage loops (chem cycles)
 
-- The only saved Storage state is its loop list, `BuildingSaveData.storageTargets` (`StorageRules.Flatten`/`Parse`; null = empty, older saves). Building contents are not saved anywhere, so a Storage's reserve, Feed in and Overflow queues start empty after a load, like every building's slots; Feed in refills the loop from the sources. `RecipeProcessData.OnLoop` is runtime only: StorageSystem sets it again within half a second of a load.
+- The only saved Storage state is its setting, `BuildingSaveData.storageTargets` (`StorageRules.Flatten`/`Parse`; null = empty, older saves). Keys are elements (minus the atomic number) or item ids; rows saved before the 2026-11-29 redesign hold items and are expanded into their atoms on load (`StorageSystem.WriteTargets` -> `StorageRules.Normalize`). Building contents are not saved, so a Storage's Loop out and Overflow queues start empty after a load; the stream above refills the loop. `RecipeProcessData.OnLoop` is runtime only: StorageSystem sets it again on the next frame after a load.
 - Offline, `StreamIdleAnalyzer.CycleLoops` pays a complete Storage loop at its bottleneck rate (see `chemistry-biology.md` "Cycles").
 
 ## Idle/offline earnings

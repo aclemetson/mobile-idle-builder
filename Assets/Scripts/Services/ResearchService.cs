@@ -472,6 +472,19 @@ namespace MobileIdleBuilder
 
             GameLogger.Debug($"[TutorialSkip] Force-unlocked research: {researchId}");
         }
+
+        /// <summary>
+        /// Dev console "research finish": completes the research that is running now, through the normal completion
+        /// path (save, recipes, effects, OnResearchUnlocked, so tutorial steps waiting on it advance). Returns the
+        /// finished research, or null when none is running.
+        /// </summary>
+        public ResearchSO DevFinishActive()
+        {
+            var research = _activeResearch;
+            if (research == null) return null;
+            CompleteResearch(research);
+            return research;
+        }
 #endif
 
         // ── Prestige reset ───────────────────────────────────────────────────

@@ -33,7 +33,7 @@ MonoBehaviour:
   linkRadiusTiles: 0
   isSpring: 0
   streamFlow: 0
-  flowDraw: 3
+  flowDraw: 2
   isPlacedSink: 0
   baseOutputRate: 1
   supportedRecipes:
@@ -48,7 +48,7 @@ MonoBehaviour:
   recipeModeLabels: []
   recipeModePrefixes: []
   footprint: {x: 1, y: 1}
-  structureKind: 0
+  structureKind: 18
   ports:
   - portType: 0
     localCell: {x: 0, y: 0}

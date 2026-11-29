@@ -14943,7 +14943,7 @@
     {
       "id": "storage",
       "display_name": "Storage",
-      "description": "Keeps a closed loop on its list. Fresh material comes in at Feed in and joins the loop only to replace what it loses; the loop comes back at Loop in and goes round again from Loop out; what the loop does not need leaves by Overflow.",
+      "description": "Place it on a stream. It keeps a set number of each element going round a loop: the channel from its side output, past your buildings and back onto the stream above it. What the loop does not need carries straight on.",
       "icon_path": "TODO",
       "prefab_path": "TODO",
       "building_id": 31,
@@ -14963,12 +14963,11 @@
       "input_slot_count": 0,
       "input_slot_labels": [],
       "is_entropy_sink": false,
-      "footprint": [2, 2],
+      "footprint": [1, 1],
       "ports": [
-        { "port_type": "Input", "local_cell": [0, 1], "local_facing": "South" },
-        { "port_type": "Input", "local_cell": [0, 0], "local_facing": "North" },
-        { "port_type": "Output", "local_cell": [1, 1], "local_facing": "North" },
-        { "port_type": "Output", "local_cell": [1, 0], "local_facing": "South" }
+        { "port_type": "Input", "local_cell": [0, 0], "local_facing": "East" },
+        { "port_type": "Output", "local_cell": [0, 0], "local_facing": "South" },
+        { "port_type": "Output", "local_cell": [0, 0], "local_facing": "East" }
       ],
       "placement_rule": "Anywhere",
       "compatible_adjacent_categories": [],
@@ -14989,7 +14988,8 @@
       "codex_entry": "A buffer tank on a closed loop. It meters material in and out so the loop never runs dry and never floods.",
       "is_item_filter": false,
       "is_storage": true,
-      "world": ""
+      "world": "",
+      "structure_kind": "Storage"
     },
     {
       "id": "spring",
@@ -15662,7 +15662,7 @@
       "input_slot_labels": ["Stream"],
       "is_entropy_sink": false,
       "footprint": [1, 1],
-      "structure_kind": "None",
+      "structure_kind": "Electrolyzer",
       "ports": [
         { "port_type": "Input", "local_cell": [0, 0], "local_facing": "South" },
         { "port_type": "Output", "local_cell": [0, 0], "local_facing": "North" }
@@ -15697,7 +15697,7 @@
       "decay_collection_rate": 0.0,
       "codex_entry": "An electric current through water drives it apart: hydrogen at one electrode, oxygen at the other.",
       "world": "world_chemistry",
-      "flow_draw": 3.0
+      "flow_draw": 2.0
     },
     {
       "id": "combustor",
@@ -15724,7 +15724,7 @@
       "input_slot_labels": ["Stream"],
       "is_entropy_sink": false,
       "footprint": [1, 1],
-      "structure_kind": "None",
+      "structure_kind": "Combustor",
       "ports": [
         { "port_type": "Input", "local_cell": [0, 0], "local_facing": "South" },
         { "port_type": "Output", "local_cell": [0, 0], "local_facing": "North" }
@@ -15759,7 +15759,7 @@
       "decay_collection_rate": 0.0,
       "codex_entry": "Combustion is fast oxidation: carbon ends as carbon dioxide, hydrogen as water, and the bonds broken on the way give up their energy as heat.",
       "world": "world_chemistry",
-      "flow_draw": 3.0
+      "flow_draw": 2.0
     },
     {
       "id": "sabatier_reactor",
@@ -15786,7 +15786,7 @@
       "input_slot_labels": ["Stream"],
       "is_entropy_sink": false,
       "footprint": [1, 1],
-      "structure_kind": "None",
+      "structure_kind": "SabatierReactor",
       "ports": [
         { "port_type": "Input", "local_cell": [0, 0], "local_facing": "South" },
         { "port_type": "Output", "local_cell": [0, 0], "local_facing": "North" }
@@ -15821,7 +15821,7 @@
       "decay_collection_rate": 0.0,
       "codex_entry": "The Sabatier reaction, CO2 + 4 H2 -> CH4 + 2 H2O, is how a crewed station could make fuel from its own breath.",
       "world": "world_chemistry",
-      "flow_draw": 3.0
+      "flow_draw": 2.0
     },
     {
       "id": "photobioreactor",
@@ -15848,7 +15848,7 @@
       "input_slot_labels": ["Stream"],
       "is_entropy_sink": false,
       "footprint": [1, 1],
-      "structure_kind": "None",
+      "structure_kind": "Photobioreactor",
       "ports": [
         { "port_type": "Input", "local_cell": [0, 0], "local_facing": "South" },
         { "port_type": "Output", "local_cell": [0, 0], "local_facing": "North" }
@@ -15883,7 +15883,7 @@
       "decay_collection_rate": 0.0,
       "codex_entry": "6 CO2 + 6 H2O + light -> C6H12O6 + 6 O2. Every breath you take runs the reaction backwards.",
       "world": "world_chemistry",
-      "flow_draw": 3.0
+      "flow_draw": 2.0
     },
     {
       "id": "materials_forge",
@@ -18189,39 +18189,39 @@
     {
       "id": "chem_tut_storage",
       "lines": [
-        { "speaker_name": "The Architect", "text": "A Storage keeps a loop on its list. Place it with its corner on the glowing tile, just above the first stream.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" },
-        { "speaker_name": "The Architect", "text": "Its Feed in, on the bottom edge, takes the hydrogen and oxygen the loop needs from the first stream as they pass. Whatever the loop does not need leaves by Overflow, back onto that stream and on to the Calorimeter.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+        { "speaker_name": "The Architect", "text": "A Storage sits right on a stream. Place one on the glowing stream tile: it takes the tile's place and turns to face the flow.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" },
+        { "speaker_name": "The Architect", "text": "What the loop does not need carries straight on, to the Calorimeter. Its side output starts the loop. Flip it to put that output on the other side.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
       ]
     },
     {
       "id": "chem_tut_loop",
       "lines": [
-        { "speaker_name": "The Architect", "text": "The loop needs its own water. Place a Spring on the glowing tile, then trace a channel from the tile below it round in a U, ending back on the tile above the Storage's left half. That stream's mouth is the Storage.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+        { "speaker_name": "The Architect", "text": "Now the loop. Draw a channel from the tile beside the Storage's side output back onto the stream above it. The loop shares the stream's water and brings everything back through the Storage.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
       ]
     },
     {
       "id": "chem_tut_loop_synth",
       "lines": [
-        { "speaker_name": "The Architect", "text": "Now the loop's own reaction. Place a Molecular Synthesizer under the loop, on the glowing tile, and set it to Water.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+        { "speaker_name": "The Architect", "text": "Now the loop's own reaction. Place a Molecular Synthesizer below the loop, on the glowing tile, and set it to Water.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
       ]
     },
     {
       "id": "chem_tut_electrolyzer",
       "lines": [
-        { "speaker_name": "The Architect", "text": "Then the Electrolyzer, on the glowing tile inside the U. It takes the water the Synthesizer makes and drops hydrogen and oxygen back into the stream.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+        { "speaker_name": "The Architect", "text": "Then the Electrolyzer beside it. It takes the water the Synthesizer makes and drops hydrogen and oxygen back into the loop.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
       ]
     },
     {
       "id": "chem_tut_cycle_done",
       "lines": [
         { "speaker_name": "The Architect", "text": "The cycle is running. The Synthesizer and the Electrolyzer now pay loop entropy every craft, half as much again as a building on a straight line earns.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" },
-        { "speaker_name": "The Architect", "text": "The vents keep pouring gas down the first stream, but the Storage only takes what the loop loses. Raise its counts to keep more going round and both buildings busy.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+        { "speaker_name": "The Architect", "text": "The Storage counts atoms, not items: it keeps that much hydrogen and oxygen in the loop whether it is gas, water or inside a building, and sends the rest straight on. Raise its counts to keep more going round.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
       ]
     },
     {
       "id": "chem_tut_calorimeter",
       "lines": [
-        { "speaker_name": "The Architect", "text": "Water is flowing to the Calorimeter. It burns whatever reaches it for entropy; finished compounds pay far more than raw gas. Tap it any time to burn what you carry, just like the Demon.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+        { "speaker_name": "The Architect", "text": "Water is flowing to the Calorimeter. It burns whatever reaches it for entropy; finished compounds pay far more than raw gas. Tap it any time to burn what you carry.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
       ]
     },
     {
@@ -18239,13 +18239,13 @@
     {
       "id": "chem_tut_spring",
       "lines": [
-        { "speaker_name": "The Architect", "text": "First, water. A Spring wells it up. Place one on the glowing tile, up and to the left of the Calorimeter.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+        { "speaker_name": "The Architect", "text": "First, water. A Spring wells it up. Place one on the glowing tile at the far left of the lab.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
       ]
     },
     {
       "id": "chem_tut_welcome",
       "lines": [
-        { "speaker_name": "The Architect", "text": "Welcome to the lab. Chemistry plays by different rules: there is no power here, and no Maxwell's Demon. Water does the work, and the Calorimeter in the middle turns finished chemicals into entropy.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" },
+        { "speaker_name": "The Architect", "text": "Welcome to the lab. Chemistry plays by different rules: there is no power here. Water does the work, and the Calorimeter in the middle turns finished chemicals into entropy.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" },
         { "speaker_name": "The Architect", "text": "Every reaction is an equation. Two hydrogen and one oxygen make two water. I have set aside enough entropy for your first stream; spend it on the Chemistry Lab first.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
       ]
     },
@@ -19649,25 +19649,24 @@
         { "id": "chem_welcome", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "chem_tut_welcome"} },
         { "id": "chem_grant", "hint": "", "advance_condition": {"type": "Auto"}, "on_enter": {}, "reward_entropy": 700000 },
         { "id": "chem_research_lab", "hint": "Open Research and study the Chemistry Lab.", "advance_condition": {"type": "ResearchUnlocked", "research_id": "chemistry_lab"}, "on_enter": {"pulse_button_id": "btn-research"} },
-        { "id": "chem_place_spring", "hint": "Place a Spring on the glowing tile.", "advance_condition": {"type": "BuildingMin", "building_id": "spring", "min_count": 1}, "on_enter": {"dialogue_id": "chem_tut_spring", "pulse_button_id": "btn-place-spring", "highlight_target": "cells:5,11", "highlight_mode": "Full"} },
-        { "id": "chem_draw_channel", "hint": "Place a Channel: tap the glowing tile under the Spring, then the one beside the Calorimeter, and confirm.", "advance_condition": {"type": "ConveyorLinked", "from_building_id": "spring", "building_id": "calorimeter", "min_count": 1}, "on_enter": {"dialogue_id": "chem_tut_channel", "pulse_button_id": "btn-place-conveyor", "highlight_target": "cells:5,10>8,10", "highlight_mode": "Full"} },
-        { "id": "chem_place_h2_field", "hint": "Place a Hydrogen Seep on the glowing tile below the stream.", "advance_condition": {"type": "FieldPurchasedMin", "field_id": "hydrogen_gas_field", "min_count": 1}, "on_enter": {"dialogue_id": "chem_tut_fields", "pulse_button_id": "btn-place-hydrogen_gas_field", "highlight_target": "cells:6,9", "highlight_mode": "Full"} },
-        { "id": "chem_place_o2_field", "hint": "Place an Oxygen Vent on the glowing tile next to the Hydrogen Seep.", "advance_condition": {"type": "FieldPurchasedMin", "field_id": "oxygen_gas_field", "min_count": 1}, "on_enter": {"pulse_button_id": "btn-place-oxygen_gas_field", "highlight_target": "cells:7,9", "highlight_mode": "Full"} },
+        { "id": "chem_place_spring", "hint": "Place a Spring on the glowing tile.", "advance_condition": {"type": "BuildingMin", "building_id": "spring", "min_count": 1}, "on_enter": {"dialogue_id": "chem_tut_spring", "pulse_button_id": "btn-place-spring", "highlight_target": "cells:0,11", "highlight_mode": "Full"} },
+        { "id": "chem_draw_channel", "hint": "Place a Channel: tap the glowing tile under the Spring, then the one beside the Calorimeter, and confirm.", "advance_condition": {"type": "ConveyorLinked", "from_building_id": "spring", "building_id": "calorimeter", "min_count": 1}, "on_enter": {"dialogue_id": "chem_tut_channel", "pulse_button_id": "btn-place-conveyor", "highlight_target": "cells:0,10>8,10", "highlight_mode": "Full"} },
+        { "id": "chem_place_h2_field", "hint": "Place a Hydrogen Seep on the glowing tile below the stream.", "advance_condition": {"type": "FieldPurchasedMin", "field_id": "hydrogen_gas_field", "min_count": 1}, "on_enter": {"dialogue_id": "chem_tut_fields", "pulse_button_id": "btn-place-hydrogen_gas_field", "highlight_target": "cells:0,9", "highlight_mode": "Full"} },
+        { "id": "chem_place_o2_field", "hint": "Place an Oxygen Vent on the glowing tile next to the Hydrogen Seep.", "advance_condition": {"type": "FieldPurchasedMin", "field_id": "oxygen_gas_field", "min_count": 1}, "on_enter": {"pulse_button_id": "btn-place-oxygen_gas_field", "highlight_target": "cells:1,9", "highlight_mode": "Full"} },
         { "id": "chem_place_extractors", "hint": "Place an Extractor on each vent with its arrow pointing up at the stream.", "advance_condition": {"type": "BuildingMin", "building_id": "element_harvester", "min_count": 2}, "on_enter": {"dialogue_id": "chem_tut_extractors", "pulse_button_id": "btn-place-element_harvester", "highlight_target": "hydrogen_gas_field", "highlight_mode": "Full"} },
-        { "id": "chem_place_synth", "hint": "Place a Molecular Synthesizer on the glowing tile below the stream.", "advance_condition": {"type": "BuildingMin", "building_id": "molecular_synthesizer", "min_count": 1}, "on_enter": {"dialogue_id": "chem_tut_bank", "pulse_button_id": "btn-place-molecular_synthesizer", "highlight_target": "cells:8,9", "highlight_mode": "Full"} },
+        { "id": "chem_place_synth", "hint": "Place a Molecular Synthesizer on the glowing tile below the stream.", "advance_condition": {"type": "BuildingMin", "building_id": "molecular_synthesizer", "min_count": 1}, "on_enter": {"dialogue_id": "chem_tut_bank", "pulse_button_id": "btn-place-molecular_synthesizer", "highlight_target": "cells:2,9", "highlight_mode": "Full"} },
         { "id": "chem_set_water", "hint": "Tap the Synthesizer and set it to Water: 2 H2 + O2 -> 2 H2O.", "advance_condition": {"type": "BuildingRecipeSet", "building_id": "molecular_synthesizer", "recipe_id": 31}, "on_enter": {"highlight_target": "molecular_synthesizer", "highlight_mode": "VisualOnly"} },
         { "id": "chem_first_water", "hint": "Watch the stream carry hydrogen and oxygen to the Synthesizer.", "advance_condition": {"type": "ItemCraftedMin", "items": [{"item_id": 33, "quantity": 2}]}, "on_enter": {} },
         { "id": "chem_calorimeter", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "chem_tut_calorimeter", "highlight_target": "calorimeter", "highlight_mode": "VisualOnly"} },
         { "id": "chem_cycle_grant", "hint": "", "advance_condition": {"type": "Auto"}, "on_enter": {}, "reward_entropy": 320000 },
         { "id": "chem_cycle_intro", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "chem_tut_cycle"} },
         { "id": "chem_research_cycle", "hint": "Open Research and study the Water Cycle (it needs the Chemistry Lab).", "advance_condition": {"type": "ResearchUnlocked", "research_id": "water_cycle"}, "on_enter": {"pulse_button_id": "btn-research"} },
-        { "id": "chem_place_storage", "hint": "Place a Storage with its corner on the glowing tile, above the first stream.", "advance_condition": {"type": "BuildingMin", "building_id": "storage", "min_count": 1}, "on_enter": {"dialogue_id": "chem_tut_storage", "pulse_button_id": "btn-place-storage", "highlight_target": "cells:7,11", "highlight_mode": "Full"} },
-        { "id": "chem_place_spring_2", "hint": "Place a second Spring on the glowing tile.", "advance_condition": {"type": "BuildingMin", "building_id": "spring", "min_count": 2}, "on_enter": {"dialogue_id": "chem_tut_loop", "pulse_button_id": "btn-place-spring", "highlight_target": "cells:8,14", "highlight_mode": "Full"} },
-        { "id": "chem_draw_loop", "hint": "Trace a channel from below the new Spring round in a U and end it on the tile above the Storage's left half.", "advance_condition": {"type": "ConveyorLinked", "from_building_id": "spring", "building_id": "storage", "min_count": 1}, "on_enter": {"pulse_button_id": "btn-place-conveyor", "highlight_target": "cells:8,13>7,13", "highlight_mode": "Full"} },
-        { "id": "chem_loop_synth", "hint": "Place a Molecular Synthesizer under the loop on the glowing tile and set it to Water.", "advance_condition": {"type": "BuildingRecipeSet", "building_id": "molecular_synthesizer", "recipe_id": 31, "min_count": 2}, "on_enter": {"dialogue_id": "chem_tut_loop_synth", "pulse_button_id": "btn-place-molecular_synthesizer", "highlight_target": "cells:9,12", "highlight_mode": "Full"} },
-        { "id": "chem_place_electrolyzer", "hint": "Place an Electrolyzer on the glowing tile inside the U.", "advance_condition": {"type": "BuildingRecipeSet", "building_id": "electrolyzer", "recipe_id": 398}, "on_enter": {"dialogue_id": "chem_tut_electrolyzer", "pulse_button_id": "btn-place-electrolyzer", "highlight_target": "cells:10,14", "highlight_mode": "Full"} },
+        { "id": "chem_place_storage", "hint": "Place a Storage on the glowing stream tile.", "advance_condition": {"type": "BuildingMin", "building_id": "storage", "min_count": 1}, "on_enter": {"dialogue_id": "chem_tut_storage", "pulse_button_id": "btn-place-storage", "highlight_target": "cells:6,10", "highlight_mode": "Full"} },
+        { "id": "chem_draw_loop", "hint": "Draw a channel from the tile below the Storage back onto the glowing stream tile.", "advance_condition": {"type": "StorageLoopClosed"}, "on_enter": {"dialogue_id": "chem_tut_loop", "pulse_button_id": "btn-place-conveyor", "highlight_target": "cells:6,9>4,10", "highlight_mode": "Full"} },
+        { "id": "chem_loop_synth", "hint": "Place a Molecular Synthesizer below the loop on the glowing tile and set it to Water.", "advance_condition": {"type": "BuildingRecipeSet", "building_id": "molecular_synthesizer", "recipe_id": 31, "min_count": 2}, "on_enter": {"dialogue_id": "chem_tut_loop_synth", "pulse_button_id": "btn-place-molecular_synthesizer", "highlight_target": "cells:5,8", "highlight_mode": "Full"} },
+        { "id": "chem_place_electrolyzer", "hint": "Place an Electrolyzer on the glowing tile below the loop.", "advance_condition": {"type": "BuildingRecipeSet", "building_id": "electrolyzer", "recipe_id": 398}, "on_enter": {"dialogue_id": "chem_tut_electrolyzer", "pulse_button_id": "btn-place-electrolyzer", "highlight_target": "cells:6,8", "highlight_mode": "Full"} },
         { "id": "chem_storage_target", "hint": "Tap the Storage and press Use Water Cycle.", "advance_condition": {"type": "StorageTargetSet"}, "on_enter": {"highlight_target": "storage", "highlight_mode": "VisualOnly"} },
-        { "id": "chem_cycle_running", "hint": "Watch the Storage fill the loop from the first stream. Then the cycle runs.", "advance_condition": {"type": "CycleRunning", "cycle_id": "water_cycle"}, "on_enter": {} },
+        { "id": "chem_cycle_running", "hint": "Watch the Storage fill the loop from the stream. Then the cycle runs.", "advance_condition": {"type": "CycleRunning", "cycle_id": "water_cycle"}, "on_enter": {} },
         { "id": "chem_cycle_done", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "chem_tut_cycle_done"} },
         { "id": "chem_flow", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "chem_tut_flow"} }
       ],

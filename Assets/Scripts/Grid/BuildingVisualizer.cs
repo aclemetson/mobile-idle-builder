@@ -104,6 +104,7 @@ namespace MobileIdleBuilder
                 BuildingStructureKind.RadioactiveContainment => ContainmentLead,
                 BuildingStructureKind.FusionReactor          => FusionPlinth,
                 BuildingStructureKind.Spring                 => SpringStone,
+                _ when ChemCycleStructure.Handles(kind)      => ChemCycleStructure.BodyColor(kind),
                 _                                            => DefaultCubeColor,
             };
 
@@ -306,6 +307,10 @@ namespace MobileIdleBuilder
                     {
                         baseColor = SpringStone; // grey-blue pool stones
                     }
+                    else if (ChemCycleStructure.Handles(styleKind))
+                    {
+                        baseColor = ChemCycleStructure.BodyColor(styleKind); // Chemistry cycle buildings
+                    }
 
                     // PresenceReceiver owns all colour state for this cube; _baseColors remembers the
                     // logical base so power/hover tints restore to it (not white) afterwards.
@@ -448,6 +453,16 @@ namespace MobileIdleBuilder
                         if (_conveyorVisualizer == null) _conveyorVisualizer = FindAnyObjectByType<ConveyorVisualizer>();
                         cube.AddComponent<SpringStructure>().Initialize(outDir, baseColor,
                             _conveyorVisualizer != null ? _conveyorVisualizer.GetStreamMaterial() : null);
+                    }
+                    else if (ChemCycleStructure.Handles(styleKind))
+                    {
+                        // Storage (2x2), Combustor, Electrolyzer, Sabatier Reactor, Photobioreactor: uniform cell
+                        // scale, the body sizes itself to the footprint.
+                        cube.name = $"{styleKind}_{x}_{y}";
+                        cube.transform.localPosition = new Vector3(
+                            (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
+                        cube.transform.localScale = Vector3.one * cs;
+                        cube.AddComponent<ChemCycleStructure>().Initialize(ent, styleKind, fw, fh);
                     }
 
                     _spawnedCubes[cell] = cube;
