@@ -19,7 +19,7 @@ World (Biology)   ── sites[] ── grids[]   ← economic unlock: entropy +
 
 **Shared across all worlds** (one wallet each): entropy (per run), prestige currency ✦, crystals ◆, managers, prestige shop, achievements, net worth. **Prestige** resets all grids + research but **world unlocks survive** (like site unlocks). **Unlock is pure economic:** pay entropy + hold the prerequisite unlock from the prior world (no prestige-count gate).
 
-`WorldSO` fields (proposed): `id`, `displayName`, `unlockCost` (entropy), `prereqUnlockIds` (research/item ids that must be unlocked), `siteIds` (member sites), `theme` (palette/tint for `GridRenderer`).
+`WorldSO` fields (proposed): `id`, `displayName`, `unlockCost` (entropy), `prereqUnlockIds` (research/item ids that must be unlocked), `siteIds` (member sites), `theme` (palette/tint for `GridRenderer`, plus `backdrop`: "space" = animated sky, see `visual-design.md` World sky backdrops).
 
 ## Item categories
 

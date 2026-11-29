@@ -142,6 +142,7 @@ scripts/belt_items/renders/
 scripts/field_concepts/renders/
 scripts/calorimeter_concepts/renders/
 scripts/chem_buildings/renders/
+scripts/physics_energy/renders/
 
 # PvE Cloud Code module build output
 /CloudCode/**/bin/

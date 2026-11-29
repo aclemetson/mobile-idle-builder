@@ -5,6 +5,7 @@
 > Element tile icons added 2026-07-02.
 > Power Relay "broadcast pylon" structure + placement radius ring/highlight added 2026-07-03.
 > Belt Splitter structure + selection-only tile highlight added 2026-11-08; tutorial buildings redesigned ("the physics made visible") 2026-11-08.
+> World sky backdrops (Physics space sky) added 2026-11-29. Maxwell's Demon reworked into a whirlpool 2026-11-29.
 
 How buildings and field structures are rendered, and the art direction they should follow.
 Read this when touching structure visuals, procedural geometry, or shaders.
@@ -12,7 +13,7 @@ Read this when touching structure visuals, procedural geometry, or shaders.
 ## Art direction
 
 **A building's shape shows the process it performs** ("the physics made visible"): a Fusion Reactor is a star
-in a magnetic bottle, Maxwell's Demon is the thought experiment itself. Structures should feel **fluid and woven into the fabric of the universe — not alien, not
+in a magnetic bottle, Maxwell's Demon is a whirlpool that swallows heat. Structures should feel **fluid and woven into the fabric of the universe — not alien, not
 mechanical boxes**. The visual language is **round bodies that taper to sharp points
 (singularities)**. Geometry is organic and continuous rather than faceted or hard-edged;
 motion is slow and alive (drifting, breathing, glowing) rather than mechanical.
@@ -247,22 +248,28 @@ harvest flies a nucleon to the output door. It has no door of its own: Pass 3 dr
 `NucleonHarvesterStructure.PortEdgeLocal` aims the flight at the same spot, so both follow rotation. The 1x1 door is centred because
 its only cell is its centre; **any multi-cell collector must use its port, not its centre.** `NucleonHarvesterStructureTests` pins this.
 
-### Entropy-sink "the thought experiment" structure (Maxwell's Demon)
-Maxwell's thought experiment made literal: a gold ring holds two chambers split by a wall, with fast hot particles on one side
-and slow cold ones on the other. A small demon rides a gate in the wall, which lifts on a timer to let one particle through,
-warming it up. Used by **any building carrying `EntropySinkTag`** (data-driven, no hardcoded id).
+### Entropy-sink "whirlpool" structure (Maxwell's Demon)
+A whirlpool of cool water (2026-11-29; replaced the gold-ring thought experiment): a basin with a breaking foam lip,
+streaks spiralling down into a dark eye. Every item the demon burns becomes a warm ember that leaves an input port,
+splashes into the rim and rides the current into the eye, where it vanishes in a flash; a warm dye follows the same
+spiral from where it landed, mixes into the streaks and fades back to cool over a few seconds. A busy demon runs
+warmer overall and spins a little faster. Used by **any building carrying `DemonTag`**.
 
-- `Assets/Scripts/Gameplay/EntropySinkStructure.cs`: the ring (`TorusMeshBuilder`) is the host's mesh so it keeps the hover tint.
-  Floors are `RevolveMeshBuilder.BuildSector` halves; the wall, gate, demon and particles are primitives moved on the CPU. It is
-  also the **random pattern swapper** for the ring: it holds a pattern for 3-6 s, then crossfades `_Blend` 0 to 1. The gate is
-  time-driven, not tied to real deposits.
-- `Assets/Shaders/EntropySinkTorus.shader`: URP Unlit, `_BaseColor` (left for `PresenceReceiver`) + `_AccentColor` tracing one of
-  **5 procedural patterns** selected by `_PatternA`/`_PatternB`, crossfaded by `_Blend`, scrolled by `_SwirlSpeed`. No textures.
-  The Fusion Reactor reuses it for plasma.
+- `Assets/Scripts/Gameplay/EntropySinkStructure.cs`: the basin (`RevolveMeshBuilder`, funnel profile `SurfaceHeight`) is
+  the host's mesh, so it keeps the hover/power tint (`_BaseColor` = the cool foam colour, `BuildingVisualizer.EntropySinkFoam`).
+  Reads `SinkActivity.Burned` like the Calorimeter (`PreviewBurn` without ECS). Inlets come from `PlacedPortData` input
+  ports (rim angle + the feeding cell); an ember picks a port with a belt in front when there is one. Embers (head +
+  trail beads) and splash droplets are pooled primitives moved on the CPU.
+- `Assets/Shaders/DemonWhirlpool.shader`: URP Unlit, polar coordinates from object space (no UVs). One flow model is
+  shared with the CPU (`SwirlPath`): angular speed `_Spin / r`, inward drift `r = exp(-_Sink * s)`, so a parcel that
+  enters at angle a0 follows `phi = a0 + (_Spin/_Sink)(1/r - 1)`. Streaks are noise in streamline coordinates; each
+  burn is an injection `_Inj0-3 = (angle, flow time, strength)` whose dye is evaluated analytically along that path.
+  `_FlowTime` is the CPU clock (sped up by `_Heat`), `_EyeFlash` the vanish flash.
 
-Wiring: `BuildingVisualizer.Refresh()` Pass 2 detects sinks via `em.HasComponent<EntropySinkTag>(entity)` and scales the host to the
-footprint, so one local unit spans it. **No port arrows:** Pass 3 skips them for the sink (the input ports still exist in ECS
-for conveyor deposits); bespoke input visuals are planned later.
+Wiring: `BuildingVisualizer.Refresh()` Pass 2 detects sinks via `em.HasComponent<DemonTag>(entity)` and scales the host to the
+footprint, so one local unit spans it. **No port arrows:** Pass 3 skips them for the sink (embers show where items enter).
+Preview: the dev scene `Assets/Scenes/Dev/ChemBuildingPreview.unity` has a demon to the right; tick **Demon View** on the
+ChemBuildingPreview component during Play. The Fusion Reactor still uses `EntropySinkTorus.shader` for its plasma.
 
 ### Belt Splitter "river meeting a rock" structure
 The belt's field lattice forks around a teardrop rock with its point upstream; a 3-way uses two smaller rocks with a
@@ -293,6 +300,32 @@ orbit rings that each carry a bright electron. Holes are separate fixtures at th
   (`WireBounce`) and bursts the cluster outward.
 - `Assets/Shaders/AtomGenerator.shader`: URP Unlit, shading only; `_BaseColor` is left for `PresenceReceiver`.
 - `Assets/Scripts/Tests/AtomNucleusMeshBuilderTests.cs`: EditMode invariants.
+
+## World sky backdrops
+
+Each world's sky comes from `WorldTheme.backdrop` (JSON `worlds[].theme.backdrop`). `""` clears the camera
+to the theme's solid `background_color`; `"space"` (Physics) shows an animated deep-space skybox.
+
+- **Wiring:** `GridRenderer.ApplyWorldTheme` calls `SpaceBackdrop.Apply(Camera.main, theme)`, which adds the
+  `SpaceBackdrop` component to the camera on first use (no scene wiring), sets `RenderSettings.skybox` to a
+  runtime material and `clearFlags = Skybox`; any other backdrop disables it and restores the solid colour.
+  If the shader is missing from the build it logs a warning and falls back to the solid colour.
+- **Shader:** `Assets/Shaders/SpaceSky.shader` (`MobileIdleBuilder/SpaceSky`, in Always Included Shaders), fully
+  procedural from the view direction, so the sky sits at infinity: panning leaves it still, orbiting turns it.
+  Layers: nebula (fbm, slow drift) + galactic band with dust lanes, three twinkling star layers (one star
+  per lattice cell, faded before the cell wall), three slowly turning spiral galaxies, a black hole that
+  lenses everything behind it (shadow, photon ring, swirling Doppler-beamed accretion disk, lensed far-side
+  halo, polar jets), and shooting stars. Directions/colours are material properties (`_BHDir`, `_Galaxy0-2`, ...).
+- **Clock + shooting stars:** `SpaceBackdrop.Update` writes `_SkyTime` and every 2.5-7 s (12% chance of a quick
+  follow-up) spawns a meteor in one of two slots (`_Meteor0/1` = start dir + t0, `_Meteor0V/1V` = arc + duration),
+  aimed inside the camera's current view by the pure `MakeMeteor` (unit-tested in `SpaceBackdropTests`).
+- **See-through ground:** tiles use the transparent `TileMaterial`, so a theme's `tile_color` alpha (`#RRGGBBAA`)
+  lets the sky show through. Physics uses `#1e2233b3` (70%); field tiles lerp toward an opaque colour, so they
+  stay a little more solid.
+- **Preview without Play mode:** render a temp camera with `cullingMask = 0` and the material as
+  `RenderSettings.skybox` via `RenderPipeline.SubmitRenderRequest`, setting `_SkyTime` by hand.
+- **Cost:** full-screen procedural noise, but it only shades pixels the map does not cover. If device frame
+  time suffers, bake the static layers (nebula, band, stars) to a cubemap and keep only the moving parts live.
 
 ## Port arrows (on the ground)
 

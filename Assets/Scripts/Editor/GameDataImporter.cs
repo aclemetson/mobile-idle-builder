@@ -800,6 +800,7 @@ namespace MobileIdleBuilder.Editor
                 if (ColorUtility.TryParseHtmlString(data.theme.background_color, out var bg))   so.theme.backgroundColor = bg;
                 if (ColorUtility.TryParseHtmlString(data.theme.tile_color, out var tile))       so.theme.tileColor       = tile;
                 if (ColorUtility.TryParseHtmlString(data.theme.field_tint, out var tint))       so.theme.fieldTint       = tint;
+                so.theme.backdrop = data.theme.backdrop?.Trim() ?? "";
             }
 
             EditorUtility.SetDirty(so);
