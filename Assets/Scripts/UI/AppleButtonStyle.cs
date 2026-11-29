@@ -6,7 +6,8 @@ namespace MobileIdleBuilder
     /// <summary>
     /// The Settings "Sign in with Apple" button in Apple's style (Human Interface Guidelines, Sign in with Apple:
     /// black button, white Apple logo left of the title, the title "Sign in with Apple"). The logo is Apple's
-    /// official asset at <see cref="LogoResource"/> (Resources, white on transparent), supplied from
+    /// official logo-only asset at <see cref="LogoResource"/> (Resources): the white mark centred on a black square
+    /// with Apple's padding, drawn at the button's height so only the mark shows on the black button. From
     /// developer.apple.com/design/resources; until it is there the button shows the title only.
     /// Styles: <c>.apple-sign-in-btn</c> in GameHUD.uss.
     /// </summary>

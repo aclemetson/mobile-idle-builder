@@ -25,7 +25,7 @@ Then redeploy the module (`pve-backend-setup.md`). Without the secrets, sign-in 
 
 ## 4. The button logo
 
-Download the **Sign in with Apple** logo from https://developer.apple.com/design/resources/ (Apple Design Resources, "Sign in with Apple"), take the **white logo-only** image (PNG, transparent background, about 3x the 18 x 22 pt slot), and save it as `Assets/Resources/UI/apple_logo.png`. Set its Texture Type to Sprite (2D and UI) or Default; `AppleButtonStyle` loads it by path. Until it is there the button shows the title only, which App Review may flag.
+Download the **Sign in with Apple** resources from https://developer.apple.com/design/resources/ (a `.dmg`; on Windows, 7-Zip extracts it). Take the **white, logo-only** PNG: the mark centred on a black square with Apple's padding (the committed one is 132 x 132). Save it as `Assets/Resources/UI/apple_logo.png`; `AppleButtonStyle` loads it by path and draws it 44 x 44, the button's height, so on the black button only the mark shows. Import: Default, no mipmaps, clamp. Until it is there the button shows the title only, which App Review may flag. (Committed 2026-11-29.)
 
 ## 5. Check on a device (TestFlight)
 
