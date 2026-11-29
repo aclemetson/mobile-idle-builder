@@ -59,6 +59,14 @@ dotnet test
   every Cloud Save key they own in all four access classes (game save, `pve_profile`, public, private). Returns
   `{"deleted":true}`; failures throw, so the client keeps the account and the player can retry. Settings "Delete
   account" needs it deployed: without it the button reports a `network:` error and deletes nothing.
+  Before deleting, it revokes the caller's Sign in with Apple token if one is stored (`AppleTokens.RevokeAsync`,
+  #564; `{"appleRevoked":true}`); a revoke failure is logged (`[Apple] ... revoke failed`) and does not block it.
+
+- `StoreAppleToken(authorizationCode)` (Sign in with Apple, #564, `AppleSignIn.cs`): exchanges Apple's one-time
+  code for a refresh token (client secret: ES256 JWT from the .p8 key) and keeps it in the caller's **private**
+  Cloud Save item `apple_refresh_token`. Needs the Secret Manager secrets `APPLE_TEAM_ID`, `APPLE_KEY_ID` and
+  `APPLE_PRIVATE_KEY` per environment (`sign-in-with-apple-setup.md`); without them it returns
+  `{"error":"not_configured"}` and sign-in still works.
 
 ### Logs
 

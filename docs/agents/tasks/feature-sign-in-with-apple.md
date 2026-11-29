@@ -1,6 +1,6 @@
 # Feature: Sign in with Apple (iOS) — issue #564
 
-**Status:** in progress 2026-11-29 on `feat/sign-in-with-apple` (client) and `feat/apple-token-revocation` (Cloud Code), into `integration/2026-11-29`.
+**Status:** built 2026-11-29: client PR #630 (`feat/sign-in-with-apple`), Cloud Code on `feat/apple-token-revocation` (stacked), into `integration/2026-11-29`. Not checked on a device yet (needs the manual setup below and an iOS build).
 **Size:** M (2 PRs).
 **Required reading:** `architecture.md`, `save-system.md` (Cross-device saves), `tasks/feature-account-deletion.md`, `../runbooks/pve-backend-setup.md` (Cloud Code deploy).
 
