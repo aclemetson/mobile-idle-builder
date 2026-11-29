@@ -111,6 +111,48 @@ namespace MobileIdleBuilder
             b.Disc(0.045f, 0.16f, 0f, 1f, KindDark, occlusion: 1f, brightness: 0f);   // the eye, drawn last
         }
 
+        /// <summary>
+        /// The Calorimeter's chimney plume: the Vortex language turned upward, four arms spiralling out of a
+        /// chimney mouth (at the origin) and widening as they rise to <paramref name="height"/>, with embers
+        /// drifting up and out and a white-hot disc in the mouth. Draw with <c>FieldEnergy</c> at <c>_Style</c> 1:
+        /// the shader turns the arms about Y and runs their brightness toward t = 0, so each arm is laid out
+        /// from its outer tip (t = 0) down to the mouth (t = 1) and the light reads as leaving the chimney.
+        /// </summary>
+        public static Mesh BuildChimneyVortex(float height = 0.6f, float topRadius = 0.42f, int seed = 11)
+        {
+            var b = new Batch(new System.Random(seed));
+            const int arms = 4;
+            for (int a = 0; a < arms; a++)
+            {
+                float a0 = a * Tau / arms;
+                for (int layer = 0; layer < 2; layer++)
+                {
+                    float wmul  = layer == 0 ? 1f : 0.35f;
+                    float hot   = layer == 0 ? 0.2f : 0.8f;
+                    float alpha = layer == 0 ? 0.8f : 1f;
+                    var r = b.NewRibbon();
+                    const int steps = 40;
+                    for (int i = 0; i <= steps; i++)
+                    {
+                        float t = i / (float)steps;          // 0 = outer tip, 1 = mouth
+                        float s = 1f - t;                    // rise fraction
+                        float rad = 0.05f + (topRadius - 0.05f) * s;
+                        float ang = a0 + s * Tau * 1.4f;
+                        float e = Env(t, 0.35f, 0.08f);
+                        float w = (0.025f + 0.07f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(s * 1.1f))) * wmul;
+                        r.Add(new Vector3(rad * Mathf.Cos(ang), height * s + layer * 0.004f, rad * Mathf.Sin(ang)),
+                              w, hot * (0.4f + 0.6f * t) + 0.2f * t, alpha * e);
+                    }
+                    b.Ribbon(r, KindRibbon, 0f, a, Vector4.zero);
+                }
+            }
+            for (int k = 0; k < 12; k++)
+                b.Card(new Vector4(b.Range(0f, Tau), b.Range(0.08f, topRadius * 0.8f), b.Range(0.1f, height * 0.9f), 0f),
+                       b.Range(0.025f, 0.045f), 0.6f, 1f, KindParticle, b.Value(), k);
+            b.Disc(0.005f, 0.09f, 0.95f, 1f, KindFloor);   // white-hot mouth (static under style 1)
+            return b.ToMesh("FieldEnergy_ChimneyVortex");
+        }
+
         private static void Spiral(float a0, float t, out float r, out float ang, out float dip)
         {
             r   = 0.47f * (1f - t) + 0.07f;

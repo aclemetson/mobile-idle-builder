@@ -54,7 +54,7 @@ MonoBehaviour:
   recipeModeLabels: []
   recipeModePrefixes: []
   footprint: {x: 1, y: 1}
-  structureKind: 4
+  structureKind: 20
   ports:
   - portType: 0
     localCell: {x: 0, y: 0}

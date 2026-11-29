@@ -146,7 +146,7 @@ namespace MobileIdleBuilder.Editor
         {
             int fw = Mathf.Max(1, b.footprint.x), fh = Mathf.Max(1, b.footprint.y);
             var kind  = b.structureKind;
-            var color = BuildingVisualizer.BaseColorFor(kind, b.isEntropySink);
+            var color = BuildingVisualizer.BaseColorFor(kind, b.isEntropySink && kind != BuildingStructureKind.Calorimeter);
             var host  = GameObject.CreatePrimitive(PrimitiveType.Cube);
             host.name = $"Icon_{b.id}";
             UnityEngine.Object.DestroyImmediate(host.GetComponent<Collider>());
@@ -154,6 +154,16 @@ namespace MobileIdleBuilder.Editor
             var pr = host.AddComponent<PresenceReceiver>();
             pr.SetBaseColor(color);
 
+            if (kind == BuildingStructureKind.Calorimeter)
+            {
+                host.AddComponent<CalorimeterStructure>().Initialize(Entity.Null);
+                return host;
+            }
+            if (ChemEquipmentStructure.Handles(kind))
+            {
+                host.AddComponent<ChemEquipmentStructure>().Initialize(Entity.Null, kind, FieldColor(b));
+                return host;
+            }
             if (b.isEntropySink)
             {
                 host.transform.localScale = new Vector3(fw - 0.2f, fw - 0.2f, fh - 0.2f);

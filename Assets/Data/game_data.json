@@ -15094,7 +15094,7 @@
       "decay_collection_rate": 0.0,
       "codex_entry": "A bomb calorimeter measures the heat a substance releases when it burns: its enthalpy of combustion.",
       "is_splitter": false,
-      "structure_kind": "None",
+      "structure_kind": "Calorimeter",
       "world": "world_chemistry",
       "is_placed_sink": true,
       "flow_draw": 0.0
@@ -15600,7 +15600,7 @@
       "input_slot_labels": ["Stream"],
       "is_entropy_sink": false,
       "footprint": [1, 1],
-      "structure_kind": "MolecularSynthesizer",
+      "structure_kind": "ReactionFlask",
       "ports": [
         { "port_type": "Input", "local_cell": [0, 0], "local_facing": "South" },
         { "port_type": "Output", "local_cell": [0, 0], "local_facing": "North" }
@@ -16185,6 +16185,7 @@
       "collects_decay_particles": false,
       "decay_collection_rate": 0.0,
       "codex_entry": "A boring rig for matter itself. Placed on an element seam, it extracts a chosen element in bulk — the raw feedstock for chemistry.",
+      "structure_kind": "Extractor",
       "world": "world_chemistry",
       "flow_draw": 1.0
     },

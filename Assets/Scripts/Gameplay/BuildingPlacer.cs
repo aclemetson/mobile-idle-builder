@@ -163,7 +163,10 @@ namespace MobileIdleBuilder
             }
 
             if (building?.isEntropySink == true)
+            {
                 _em.AddComponentData(entity, new EntropySinkTag());
+                _em.AddComponentData(entity, new SinkActivity());   // burn counter the sink's structure reads
+            }
             if (building != null && building.IsFixedSink)
                 _em.AddComponentData(entity, new DemonTag());
 
