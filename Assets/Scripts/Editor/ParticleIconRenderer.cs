@@ -7,9 +7,11 @@ using UnityEngine.Rendering;
 namespace MobileIdleBuilder.Editor
 {
     /// <summary>
-    /// Renders the menu icons of the nine Physics particles from their energy-construct belt visuals
-    /// (<see cref="BeltItemVisuals"/>, approved 2026-11-29), so the Recipes / codex / pickers show what rides the belts.
-    /// Elements and isotopes keep their periodic-table tiles (<see cref="ElementIconGenerator"/>, which skips these ids).
+    /// Renders menu icons from the energy-construct belt visuals (<see cref="BeltItemVisuals"/>), so the Recipes /
+    /// codex / pickers show what rides the belts: the nine Physics particles (approved 2026-11-29), and every molecule
+    /// and Chemistry feedstock (2026-11-29, replacing the Blender ball-and-stick and text-tile icons; their ids go in
+    /// <c>Assets/Art/Icons/rendered_icons.txt</c>). Elements and isotopes keep their periodic-table tiles
+    /// (<see cref="ElementIconGenerator"/>, which skips both sets).
     /// <para>
     /// The visuals are additive light, so each is drawn on black and the glow becomes the alpha: a transparent PNG at
     /// Assets/Art/Icons/Elements/{id}.png, imported as a sprite. Run MobileIdleBuilder/Import Game Data afterwards so
@@ -30,11 +32,38 @@ namespace MobileIdleBuilder.Editor
         private const int Layer = 31;
 
         [MenuItem("MobileIdleBuilder/Generate Particle Icons")]
-        public static void GenerateAll()
+        public static void GenerateAll() => Generate(Ids, "particle");
+
+        /// <summary>Every item drawn as an energy molecule or a Chemistry feedstock on the belt.</summary>
+        public static List<string> MoleculeIds()
+        {
+            var ids = new List<string>();
+            foreach (var so in Resources.LoadAll<ItemSO>("Items"))
+                if (so != null && !BeltItemVisuals.Has(so.id) && (BeltItemVisuals.IsMolecule(so) || BeltItemVisuals.IsFeedstock(so)))
+                    ids.Add(so.id);
+            ids.Sort(System.StringComparer.Ordinal);
+            return ids;
+        }
+
+        [MenuItem("MobileIdleBuilder/Generate Molecule Icons")]
+        public static void GenerateMolecules()
+        {
+            var ids = MoleculeIds();
+            Generate(ids, "molecule");
+            // Protect them from ElementIconGenerator's text tiles.
+            var listed = new SortedSet<string>(System.StringComparer.Ordinal);
+            if (File.Exists(ElementIconGenerator.RenderedIconsListPath))
+                foreach (var line in File.ReadAllLines(ElementIconGenerator.RenderedIconsListPath))
+                    if (line.Trim().Length > 0) listed.Add(line.Trim());
+            foreach (var id in ids) listed.Add(id);
+            File.WriteAllText(ElementIconGenerator.RenderedIconsListPath, string.Join("\n", listed) + "\n");
+        }
+
+        private static void Generate(IEnumerable<string> ids, string kind)
         {
             Directory.CreateDirectory(GameDataImporter.GeneratedIconsDir);
             var written = new List<string>();
-            foreach (var id in Ids)
+            foreach (var id in ids)
             {
                 var path = $"{GameDataImporter.GeneratedIconsDir}/{GameDataImporter.Sanitize(id)}.png";
                 var tex = Render(id);
@@ -46,10 +75,10 @@ namespace MobileIdleBuilder.Editor
             AssetDatabase.Refresh();
             foreach (var path in written) ConfigureAsSprite(path);
             AssetDatabase.SaveAssets();
-            Debug.Log($"[ParticleIconRenderer] Rendered {written.Count} particle icons. Run 'MobileIdleBuilder/Import Game Data' to assign them.");
+            Debug.Log($"[ParticleIconRenderer] Rendered {written.Count} {kind} icons. Run 'MobileIdleBuilder/Import Game Data' to assign them.");
         }
 
-        /// <summary>Renders one particle to a transparent <see cref="Size"/>-square texture (null if it has no visual).</summary>
+        /// <summary>Renders one item's belt visual to a transparent <see cref="Size"/>-square texture (null if it has none).</summary>
         public static Texture2D Render(string id)
         {
             var root = new GameObject("~ParticleIconRig") { hideFlags = HideFlags.HideAndDontSave };
@@ -57,7 +86,9 @@ namespace MobileIdleBuilder.Editor
             RenderTexture rt = null;
             try
             {
-                var visual = BeltItemVisuals.TryCreate(id, root.transform);
+                var visual = BeltItemVisuals.Has(id)
+                    ? BeltItemVisuals.TryCreate(id, root.transform)
+                    : BeltItemVisuals.TryCreate(Resources.Load<ItemSO>($"Items/{id}"), root.transform);
                 if (visual == null) return null;
                 // Beta and gamma point along their travel (+Z): show them side-on, travelling right.
                 var probe = Item(id);

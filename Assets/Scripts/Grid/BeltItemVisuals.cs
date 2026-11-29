@@ -17,7 +17,11 @@ namespace MobileIdleBuilder
     /// neutrino: a tiny point whose halo swells and fades; gamma: a yellow-white wave packet in a glow</item>
     /// <item>every element and isotope (<see cref="AtomStructure"/>): a nucleus, one faint ring per electron
     /// shell and the outer electrons orbiting on the outer ring; noble gases glow, radioactive ones spark</item>
-    /// <item>every molecule with a structure (<see cref="BeltMoleculeData"/>): a ball-and-stick model that tumbles</item>
+    /// <item>every molecule with a structure (<see cref="BeltMoleculeData"/>): an energy construct (2026-11-29), one
+    /// glowing nucleus in its element colour plus one shell ring per atom, joined by bond sticks (ionic contacts as
+    /// dashed glows)</item>
+    /// <item>Chemistry's feedstocks (<see cref="Feedstocks"/>): graphite / sulfur / phosphorus are the Physics atoms,
+    /// the gases are two Physics atoms bonded</item>
     /// </list>
     ///
     /// All motion is in the shaders, keyed off each item's world position, so a visual has no
@@ -85,7 +89,7 @@ namespace MobileIdleBuilder
             { "gamma_photon",   Facing.AlongBelt },
         };
 
-        private static Material s_MoleculeMat, s_MetalMoleculeMat, s_FrostMat;
+        private static Material s_FrostMat;
         private static Material s_GlowMat, s_QuarkGlowMat, s_SpinGlowMat, s_OrbitGlowMat, s_SparkGlowMat,
                                 s_BreatheGlowMat, s_NeutrinoGlowMat, s_AlphaGlowMat;
         // Atom meshes depend only on Z (and N for light nuclei), so they are shared by every item of an element.
@@ -102,7 +106,7 @@ namespace MobileIdleBuilder
             item != null && item.atomicNumber > 0 &&
             (item.category == ItemCategory.Element || item.category == ItemCategory.Isotope);
 
-        /// <summary>True for a molecule with a ball-and-stick structure (<see cref="BeltMoleculeData"/>).</summary>
+        /// <summary>True for a molecule with a structure (<see cref="BeltMoleculeData"/>), drawn as an energy molecule.</summary>
         public static bool IsMolecule(ItemSO item) => item != null && !IsAtom(item) && BeltMoleculeData.Has(item.id);
 
         /// <summary>
@@ -116,6 +120,8 @@ namespace MobileIdleBuilder
             { "hydrogen_gas", (1, 0, 2, 1) },
             { "oxygen_gas",   (8, 8, 2, 2) },
             { "nitrogen_gas", (7, 7, 2, 3) },
+            { "native_sulfur",  (16, 16, 1, 0) },   // 2026-11-29: the mined elements are their Physics atoms
+            { "red_phosphorus", (15, 16, 1, 0) },
         };
 
         /// <summary>True for a Chemistry feedstock drawn as an atom or a diatomic molecule (<see cref="Feedstocks"/>).</summary>
@@ -130,8 +136,7 @@ namespace MobileIdleBuilder
         {
             if (item == null) return Facing.Camera;
             if (Has(item.id)) return s_Facing.TryGetValue(item.id, out var f) ? f : Facing.Camera;
-            if (IsMolecule(item)) return Facing.Fixed;   // tumbles in its own space
-            return Facing.Camera;                         // atoms and icon tiles
+            return Facing.Camera;   // atoms, molecules (their shell rings are built facing the viewer) and icon tiles
         }
 
         /// <summary>
@@ -160,8 +165,8 @@ namespace MobileIdleBuilder
             bool feedstock = IsFeedstock(item);
             bool atom = !feedstock && IsAtom(item), molecule = !feedstock && !atom && IsMolecule(item);
             if (!feedstock && !atom && !molecule) return null;
-            bool needsEnergy = feedstock || atom;
-            bool needsParticle = feedstock || molecule;   // bond sticks and ball-and-stick molecules
+            bool needsEnergy = feedstock || atom || molecule;
+            bool needsParticle = feedstock || molecule;   // bond sticks
             if ((needsEnergy && Shader.Find(EnergyShader) == null) ||
                 (needsParticle && (Shader.Find(ParticleShader) == null || Shader.Find(CloudShader) == null)))
             {
@@ -177,18 +182,123 @@ namespace MobileIdleBuilder
                 : BuildMolecule(parent, item.id);
         }
 
+        /// <summary>Atomic number of each element symbol used in <c>BeltMolecules.json</c>.</summary>
+        internal static readonly Dictionary<string, int> SymbolZ = new()
+        {
+            { "H", 1 }, { "C", 6 }, { "N", 7 }, { "O", 8 }, { "F", 9 }, { "Na", 11 }, { "Si", 14 }, { "P", 15 },
+            { "S", 16 }, { "Cl", 17 }, { "K", 19 }, { "Ca", 20 }, { "Fe", 26 }, { "Ni", 28 }, { "U", 92 },
+        };
+
         /// <summary>
-        /// A ball-and-stick molecule (<see cref="BeltMoleculeData"/>) that tumbles slowly about Y while its bonds
-        /// vibrate. Ids in <see cref="MetalMolecules"/> are glossy metal.
+        /// Shell-ring radius (Angstrom) of an atom in a molecule: H's single shell is small, every further period a
+        /// little wider. Sized so covalent partners' rings overlap a little (a shared pair, as in the diatomic gases)
+        /// while ions in a lattice stay apart.
+        /// </summary>
+        /// <summary>Tiles per Angstrom cap for small energy molecules (bigger than ball-and-stick: a ring is drawn round each atom).</summary>
+        internal const float MoleculeMaxScale = 0.13f;
+
+        internal static float MoleculeShellRadius(int period) => period <= 1 ? 0.5f : 0.68f + 0.1f * (period - 2);
+
+        /// <summary>
+        /// An energy molecule (2026-11-29, user-approved "simplified bonded atoms"): every atom is a glowing nucleus
+        /// in its element colour (the molecule-icon palette) inside one electron-teal shell ring, and covalent bonds
+        /// are the diatomic gases' sticks, one per shared pair. Ionic contacts (bond order 0) are faint dashed glows.
+        /// Built facing local -Z like an atom; <see cref="ConveyorVisualizer"/> turns it to the camera.
         /// </summary>
         internal static GameObject BuildMolecule(Transform parent, string id)
         {
-            var mesh = CachedMesh($"molecule_{id}", () => BeltMoleculeData.BuildMesh(id, ToShaderSpace));
-            if (mesh == null) return null;
+            var st = BeltMoleculeData.Get(id);
+            if (st == null || st.positions.Length == 0) return null;
+            int n = st.positions.Length;
+
+            var ringA = new float[n];
+            float extent = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                int z = SymbolZ.TryGetValue(st.symbols[i], out var zz) ? zz : 6;
+                ringA[i] = MoleculeShellRadius(AtomStructure.Config(z).period);
+                extent = Mathf.Max(extent, st.positions[i].magnitude + ringA[i]);
+            }
+            float scale = extent > 0f
+                ? Mathf.Min(MoleculeMaxScale, BeltMoleculeData.FitRadius / extent)
+                : MoleculeMaxScale;
+            float k = Mathf.Min(1f, scale / BeltMoleculeData.MaxScale);   // 1 for small molecules, less for big ones
+            var pos = new Vector3[n];
+            for (int i = 0; i < n; i++) pos[i] = st.positions[i] * scale;
+            // Crowded molecules: dim each atom's halo so overlapping glows don't burn out.
+            float crowd = Mathf.Clamp(6f / n, 0.45f, 1f);
+
             var root = Root(parent, id);
-            StructureParts.AddMesh("Molecule", root.transform, mesh,
-                                   MetalMolecules.Contains(id) ? MetalMoleculeMaterial() : MoleculeMaterial(), Vector3.zero);
+            StructureParts.AddMesh("Nuclei", root.transform, CachedMesh($"energy_molecule_nuclei_{id}", () =>
+            {
+                var b = new EnergyMeshBuilder();
+                for (int i = 0; i < n; i++)
+                {
+                    float core = Mathf.Max(0.012f, ringA[i] * scale * 0.36f);
+                    b.Card(pos[i], core * 3.4f, EnergyMeshBuilder.Heat(st.colors[i], 0.1f), 0.42f * crowd);
+                    b.Orb(pos[i], core, st.colors[i], 0.45f, 2.0f);
+                }
+                return b.ToMesh($"MoleculeNuclei_{id}");
+            }), BreatheGlowMaterial(), Vector3.zero);
+
+            StructureParts.AddMesh("Shells", root.transform, CachedMesh($"energy_molecule_shells_{id}", () =>
+            {
+                var b = new EnergyMeshBuilder();
+                float width = Mathf.Clamp(0.016f * k, 0.008f, 0.016f);
+                for (int i = 0; i < n; i++)
+                    b.Ring(pos[i], ringA[i] * scale, Toward, Electron, width, 0.15f, 0.42f * Mathf.Lerp(0.75f, 1f, crowd), 40);
+                foreach (var (ia, ib, order) in st.bonds)
+                {
+                    if (order != 0) continue;
+                    // Ionic contact: short dashes across the gap between the two shells.
+                    var d = pos[ib] - pos[ia];
+                    float len = d.magnitude;
+                    if (len < 1e-5f) continue;
+                    var dir = d / len;
+                    float from = ringA[ia] * scale, to = len - ringA[ib] * scale;
+                    const int dashes = 3;
+                    float step = (to - from) / dashes;
+                    for (int q = 0; q < dashes; q++)
+                    {
+                        var p0 = pos[ia] + dir * (from + step * (q + 0.2f));
+                        var p1 = pos[ia] + dir * (from + step * (q + 0.8f));
+                        b.Path(new[] { p0, p1 }, width * 0.9f, Electron, 0.3f, 0.3f, 0.6f, 0.6f, taper: false);
+                    }
+                }
+                return b.ToMesh($"MoleculeShells_{id}");
+            }), GlowMaterial(), Vector3.zero);
+
+            bool anyCovalent = false;
+            foreach (var bond in st.bonds) anyCovalent |= bond.order > 0;
+            if (anyCovalent)
+                StructureParts.AddMesh("Bonds", root.transform, CachedMesh($"energy_molecule_bonds_{id}", () =>
+                {
+                    var b = new BeltParticleMeshes.Builder();
+                    var color = ToShaderSpace(Electron);
+                    float radius = BondRadius * Mathf.Clamp(k, 0.6f, 1f);
+                    float gap = BondGap * Mathf.Clamp(k, 0.5f, 0.8f);
+                    foreach (var (ia, ib, order) in st.bonds)
+                        if (order > 0) AddBondSticks(b, pos[ia], pos[ib], order, radius, gap, color);
+                    return b.ToMesh($"MoleculeBonds_{id}");
+                }), BondMaterial(), Vector3.zero);
             return root;
+        }
+
+        /// <summary>
+        /// <paramref name="order"/> parallel sticks from <paramref name="a"/> to <paramref name="c"/>, spread
+        /// <paramref name="gap"/> apart across the view (one per shared electron pair).
+        /// </summary>
+        internal static void AddBondSticks(BeltParticleMeshes.Builder b, Vector3 a, Vector3 c, int order, float radius,
+                                           float gap, Color color)
+        {
+            order = Mathf.Clamp(order, 1, 3);
+            var side = Vector3.Cross(c - a, Toward);
+            side = side.sqrMagnitude > 1e-10f ? side.normalized : Vector3.up;
+            for (int q = 0; q < order; q++)
+            {
+                var off = side * ((q - (order - 1) * 0.5f) * gap);
+                b.Tube(a + off, c + off, radius, color, 1f, 2f, 0f, 1f, 6);
+            }
         }
 
         // Diatomic gases: the two atoms' outer shells overlap by this much of a ring radius (a covalent bond shares
@@ -234,13 +344,8 @@ namespace MobileIdleBuilder
         internal static Mesh BondMesh(int order, float half, Color color)
         {
             var b = new BeltParticleMeshes.Builder();
-            order = Mathf.Clamp(order, 1, 3);
-            for (int k = 0; k < order; k++)
-            {
-                float y = (k - (order - 1) * 0.5f) * BondGap;
-                b.Tube(new Vector3(-half, y, 0f), new Vector3(half, y, 0f), BondRadius, color, 1f, 2f, 0f, 1f, 6);
-            }
-            return b.ToMesh($"Bonds_{order}");
+            AddBondSticks(b, new Vector3(-half, 0f, 0f), new Vector3(half, 0f, 0f), order, BondRadius, BondGap, color);
+            return b.ToMesh($"Bonds_{Mathf.Clamp(order, 1, 3)}");
         }
 
         private static Material s_BondMat;
@@ -296,12 +401,6 @@ namespace MobileIdleBuilder
             ref var cache = ref s_StackAuraMats[quantity];
             return CloudMaterial(ref cache, StreamStackRules.StackColor(quantity), 0.45f, 0.12f, 1.6f);
         }
-
-        /// <summary>
-        /// Molecules drawn in glossy metal. Empty since the Ni/Fe catalyst left Chemistry (2026-11-23); Metallurgy's
-        /// compounds join it when they get belt structures.
-        /// </summary>
-        internal static readonly System.Collections.Generic.HashSet<string> MetalMolecules = new();
 
         // ----------------------------------------------------------------
         // Builders
@@ -644,25 +743,6 @@ namespace MobileIdleBuilder
             mat.SetOverrideTag("RenderType", "Transparent");
             mat.renderQueue = TransparentQueue;
             return mat;
-        }
-
-        private static Material MoleculeMaterial()
-        {
-            if (s_MoleculeMat != null) return s_MoleculeMat;
-            s_MoleculeMat = NewParticleMaterial(Color.white);   // colours come from the mesh
-            s_MoleculeMat.SetFloat("_SpinSpeed", 0.5f);          // slow tumble
-            s_MoleculeMat.SetFloat("_JitterAmp", 0.003f);        // bond vibration
-            s_MoleculeMat.SetFloat("_JitterFreq", 16f);
-            return s_MoleculeMat;
-        }
-
-        private static Material MetalMoleculeMaterial()
-        {
-            if (s_MetalMoleculeMat != null) return s_MetalMoleculeMat;
-            s_MetalMoleculeMat = new Material(MoleculeMaterial());
-            s_MetalMoleculeMat.SetFloat("_Metal", 0.8f);
-            s_MetalMoleculeMat.SetFloat("_Gloss", 1f);
-            return s_MetalMoleculeMat;
         }
 
         /// <summary>Liquid hydrogen's droplet: a faint pale-blue bubble whose edge glows (frost).</summary>

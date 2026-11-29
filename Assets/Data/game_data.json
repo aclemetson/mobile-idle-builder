@@ -17265,7 +17265,7 @@
       "prereq_unlock_ids": [],
       "unlock_by_tasks": true,
       "site_ids": ["site_chem_lab"],
-      "theme": {"background_color": "#08171c", "tile_color": "#123039", "field_tint": "#bfeede"},
+      "theme": {"background_color": "#08171c", "tile_color": "#123039b3", "field_tint": "#bfeede", "backdrop": "chemistry"},
       "stream_transport": true
     },
     {

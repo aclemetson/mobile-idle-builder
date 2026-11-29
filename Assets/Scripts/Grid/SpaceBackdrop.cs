@@ -3,22 +3,37 @@ using UnityEngine;
 namespace MobileIdleBuilder
 {
     /// <summary>
-    /// Animated deep-space sky behind the map (stars, nebulae, galaxies, a lensing black hole,
-    /// shooting stars), drawn by the procedural <c>MobileIdleBuilder/SpaceSky</c> skybox shader.
+    /// Animated procedural sky behind the map, chosen per world through <see cref="WorldTheme.backdrop"/>:
+    /// <c>"space"</c> (Physics: stars, nebulae, galaxies, a lensing black hole, shooting stars, drawn by
+    /// <c>MobileIdleBuilder/SpaceSky</c>) or <c>"chemistry"</c> (a primordial-Earth storm over a cloud sea,
+    /// <c>MobileIdleBuilder/ChemSky</c>). See <see cref="Skies"/>.
     /// <para>
-    /// Chosen per world through <see cref="WorldTheme.backdrop"/> (<c>"space"</c>); <see cref="Apply"/>
-    /// is called by <see cref="GridRenderer.ApplyWorldTheme"/>, which adds this component to the camera
-    /// on first use, so nothing is wired in the scene. Any other backdrop value turns it off and restores
-    /// the theme's solid background colour.
+    /// <see cref="Apply"/> is called by <see cref="GridRenderer.ApplyWorldTheme"/>, which adds this component to
+    /// the camera on first use, so nothing is wired in the scene. An empty or unknown backdrop value turns it
+    /// off and restores the theme's solid background colour.
     /// </para>
-    /// Each frame it feeds the shader its clock and, every few seconds, a shooting star aimed inside the
-    /// camera's current view (so the player actually sees them, whichever way the map is turned).
+    /// Each frame it feeds the active sky its clock; for the space sky it also sends, every few seconds, a
+    /// shooting star aimed inside the camera's current view (so the player actually sees them, whichever way
+    /// the map is turned).
     /// </summary>
     [DisallowMultipleComponent]
     public class SpaceBackdrop : MonoBehaviour
     {
         public const string BackdropId = "space";
         public const string ShaderName = "MobileIdleBuilder/SpaceSky";
+        public const string ChemistryBackdropId = "chemistry";
+        public const string ChemistryShaderName = "MobileIdleBuilder/ChemSky";
+
+        /// <summary>
+        /// Backdrop id to skybox shader. Every shader here must be in Always Included Shaders
+        /// (ProjectSettings/GraphicsSettings.asset) or it renders magenta on device.
+        /// </summary>
+        public static readonly System.Collections.Generic.IReadOnlyDictionary<string, string> Skies =
+            new System.Collections.Generic.Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase)
+            {
+                { BackdropId,          ShaderName },
+                { ChemistryBackdropId, ChemistryShaderName },
+            };
 
         static readonly int SkyTimeId = Shader.PropertyToID("_SkyTime");
         static readonly int[] MeteorIds  = { Shader.PropertyToID("_Meteor0"),  Shader.PropertyToID("_Meteor1")  };
@@ -27,52 +42,69 @@ namespace MobileIdleBuilder
         [SerializeField] private Vector2 meteorInterval = new(2.5f, 7f);   // seconds between shooting stars
         [SerializeField, Range(0f, 1f)] private float showerChance = 0.12f; // chance the next one follows at once
 
-        static Material _material;
-        Camera _cam;
-        float  _nextMeteor;
-        int    _slot;
+        static readonly System.Collections.Generic.Dictionary<string, Material> s_Materials =
+            new(System.StringComparer.OrdinalIgnoreCase);
+        Camera   _cam;
+        Material _active;
+        bool     _meteors;
+        float    _nextMeteor;
+        int      _slot;
 
         /// <summary>
-        /// Shows or hides the space sky on <paramref name="cam"/> for a world theme. Returns true when the
-        /// space sky is showing; false means the camera clears to <paramref name="theme"/>'s solid colour
-        /// (other backdrop, or the shader is missing from the build).
+        /// Shows the theme's sky on <paramref name="cam"/>, or hides it. Returns true when a sky is showing; false
+        /// means the camera clears to <paramref name="theme"/>'s solid colour (no or unknown backdrop, or the
+        /// shader is missing from the build).
         /// </summary>
         public static bool Apply(Camera cam, WorldTheme theme)
         {
             if (cam == null || theme == null) return false;
             var sky = cam.GetComponent<SpaceBackdrop>();
 
-            if (WantsSpace(theme) && EnsureMaterial())
+            string id = SkyIdOf(theme);
+            var material = id != null ? MaterialFor(id) : null;
+            if (material != null)
             {
                 if (sky == null) sky = cam.gameObject.AddComponent<SpaceBackdrop>();
-                sky.enabled = true;
-                RenderSettings.skybox = _material;
+                sky._active  = material;
+                sky._meteors = string.Equals(id, BackdropId, System.StringComparison.OrdinalIgnoreCase);
+                sky.enabled  = true;
+                RenderSettings.skybox = material;
                 cam.clearFlags = CameraClearFlags.Skybox;
                 return true;
             }
 
-            if (sky != null) sky.enabled = false;
-            if (RenderSettings.skybox == _material && _material != null) RenderSettings.skybox = null;
+            if (sky != null) { sky.enabled = false; sky._active = null; }
+            if (RenderSettings.skybox != null && s_Materials.ContainsValue(RenderSettings.skybox)) RenderSettings.skybox = null;
             cam.clearFlags      = CameraClearFlags.SolidColor;
             cam.backgroundColor = theme.backgroundColor;
             return false;
         }
 
+        /// <summary>The theme's backdrop id when it names a known sky (trimmed, case-insensitive), else null.</summary>
+        public static string SkyIdOf(WorldTheme theme)
+        {
+            string id = theme?.backdrop?.Trim();
+            return !string.IsNullOrEmpty(id) && Skies.ContainsKey(id) ? id : null;
+        }
+
         /// <summary>True when the theme asks for the space sky (case-insensitive).</summary>
         public static bool WantsSpace(WorldTheme theme)
-            => theme != null && string.Equals(theme.backdrop?.Trim(), BackdropId, System.StringComparison.OrdinalIgnoreCase);
+            => string.Equals(SkyIdOf(theme), BackdropId, System.StringComparison.OrdinalIgnoreCase);
 
-        static bool EnsureMaterial()
+        /// <summary>The runtime material for sky <paramref name="id"/> (one per id, cached); null when the shader is missing.</summary>
+        static Material MaterialFor(string id)
         {
-            if (_material != null) return true;
-            var shader = Shader.Find(ShaderName);
+            if (s_Materials.TryGetValue(id, out var m) && m != null) return m;
+            string shaderName = Skies[id];
+            var shader = Shader.Find(shaderName);
             if (shader == null)
             {
-                GameLogger.Warning($"[SpaceBackdrop] Shader '{ShaderName}' not found; is it in Always Included Shaders? Falling back to a solid background.");
-                return false;
+                GameLogger.Warning($"[SpaceBackdrop] Shader '{shaderName}' not found; is it in Always Included Shaders? Falling back to a solid background.");
+                return null;
             }
-            _material = new Material(shader) { name = "SpaceSky (runtime)" };
-            return true;
+            m = new Material(shader) { name = $"{id} sky (runtime)" };
+            s_Materials[id] = m;
+            return m;
         }
 
         void Awake() => _cam = GetComponent<Camera>();
@@ -81,15 +113,15 @@ namespace MobileIdleBuilder
 
         void Update()
         {
-            if (_material == null) return;
+            if (_active == null) return;
             float now = Time.time;
-            _material.SetFloat(SkyTimeId, now);
+            _active.SetFloat(SkyTimeId, now);
 
-            if (now < _nextMeteor || _cam == null) return;
+            if (!_meteors || now < _nextMeteor || _cam == null) return;
             var t = _cam.transform;
             var m = MakeMeteor(t.forward, t.right, t.up, Random.value, Random.value, Random.value, Random.value, Random.value);
-            _material.SetVector(MeteorIds[_slot],  new Vector4(m.start.x, m.start.y, m.start.z, now));
-            _material.SetVector(MeteorVIds[_slot], new Vector4(m.arc.x, m.arc.y, m.arc.z, m.duration));
+            _active.SetVector(MeteorIds[_slot],  new Vector4(m.start.x, m.start.y, m.start.z, now));
+            _active.SetVector(MeteorVIds[_slot], new Vector4(m.arc.x, m.arc.y, m.arc.z, m.duration));
             _slot = 1 - _slot;
             _nextMeteor = now + (Random.value < showerChance ? Random.Range(0.25f, 0.6f)
                                                              : Random.Range(meteorInterval.x, meteorInterval.y));
