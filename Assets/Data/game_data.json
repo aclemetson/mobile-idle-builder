@@ -14783,6 +14783,7 @@
     {
       "_comment": "--- TIER 1 BUILDINGS ---",
       "id": "harvester",
+      "structure_kind": "Harvester",
       "display_name": "Harvester",
       "description": "Extracts fundamental particles from quantum fields. Output depends on the field type it is placed on.",
       "icon_path": "TODO",
@@ -15101,6 +15102,7 @@
     },
     {
       "id": "neutron_capture",
+      "structure_kind": "SpallationChamber",
       "display_name": "Spallation Chamber",
       "description": "Fires neutrons at a heavy element until a proton breaks off, leaving the element one below it. Walks the metals down from Mercury to Cobalt.",
       "icon_path": "TODO",
@@ -16095,7 +16097,7 @@
       "input_slot_labels": ["Fuel"],
       "is_entropy_sink": false,
       "footprint": [1, 1],
-      "structure_kind": "None",
+      "structure_kind": "FissionReactor",
       "_note_ports": "Inputs on E/W/N edges, output on the S edge (mirrors the Atom Generator).",
       "ports": [
         { "port_type": "Input", "local_cell": [0, 0], "local_facing": "East" },

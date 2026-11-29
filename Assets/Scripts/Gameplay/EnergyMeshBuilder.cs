@@ -93,6 +93,26 @@ namespace MobileIdleBuilder
             _tris.Add(b + 1); _tris.Add(b + 2); _tris.Add(b + 3);
         }
 
+        /// <summary>A soft glow of full diameter <paramref name="size"/> lying flat on the object's XZ plane (a pool of light).</summary>
+        public void GroundGlow(Vector3 centre, float size, Color color, float alpha = 1f, float brightness = 1f)
+        {
+            int b = _pos.Count;
+            var c = color;
+            c.a = alpha;
+            for (int k = 0; k < 4; k++)
+            {
+                float x = (k & 1) == 0 ? -1f : 1f;
+                float y = (k & 2) == 0 ? -1f : 1f;
+                _pos.Add(centre);
+                _tan.Add(Vector3.zero);
+                _col.Add(c);
+                _uv0.Add(new Vector4(x, y, size * 0.5f, 2f));
+                _uv1.Add(new Vector4(0f, 1f, 0f, brightness));
+            }
+            _tris.Add(b); _tris.Add(b + 2); _tris.Add(b + 1);
+            _tris.Add(b + 1); _tris.Add(b + 2); _tris.Add(b + 3);
+        }
+
         /// <summary>A glowing particle: a wide faint halo plus a bright core (the mockups' <c>orb</c>).</summary>
         public void Orb(Vector3 centre, float size, Color color, float heat = 0.35f, float halo = 2.6f, float alpha = 1f)
         {

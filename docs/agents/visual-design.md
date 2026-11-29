@@ -7,6 +7,7 @@
 > Belt Splitter structure + selection-only tile highlight added 2026-11-08; tutorial buildings redesigned ("the physics made visible") 2026-11-08.
 > World sky backdrops (Physics space sky) added 2026-11-29. Maxwell's Demon reworked into a whirlpool 2026-11-29.
 > Physics particles and atoms reworked into energy constructs (EnergyGlow) 2026-11-29.
+> The eleven Physics buildings reworked into energy constructs (EnergyConstructStructure) 2026-11-29.
 
 How buildings and field structures are rendered, and the art direction they should follow.
 Read this when touching structure visuals, procedural geometry, or shaders.
@@ -232,7 +233,7 @@ under a child whose local Y points at the camera (`Toward`), so they turn in the
   (pop envelope), both written by `FieldWireMesh`. The pop fires on the same `TriggerBounce()` as the wire bounce
   (manual taps). Blender mockups: `scripts/field_concepts/mockup_fields.py`. Tests: `FieldEnergyMeshBuilderTests`.
 
-### Field-collector "field drawn to a point" structure (the Harvester building)
+### Field-collector "field drawn to a point" structure (Metal / Organic Harvesters; the Physics Harvester is an energy construct)
 A low cone with a long concave taper to a sharp tip. Rings on the ground contract towards it, a particle condenses at
 the tip as the harvest timer fills, and each harvest flares it and fires a burst from a black doorway on the cone's flat
 front. Used by **any building carrying `CollectorData`** (data-driven, no hardcoded id).
@@ -251,13 +252,6 @@ Wiring: `BuildingVisualizer.Refresh()` Pass 2 detects collectors via `em.HasComp
 the field colour (`FieldGenerator.GetFieldAt(x,y).fieldColor`), tracked per cell in `_baseColors` so tints restore to it. On
 **load** a collector can be created before its field has spawned, so such cells wait in `_pendingFieldColor` until
 `ResolvePendingFieldColors()` (from `Update`) applies the colour, giving up after 10s.
-
-### Nucleon Harvester "two wells, one nucleon" structure (the 2x1 collector)
-The 2x1 harvester declares `structure_kind: NucleonHarvester`, which Pass 2 checks before the generic collector branch, so its
-`CollectorData` still drives it. A cone on each cell draws on its field, and arcs from both tips feed a cluster of quarks between them; each
-harvest flies a nucleon to the output door. It has no door of its own: Pass 3 draws one from the placed port (a low hole fixture), and
-`NucleonHarvesterStructure.PortEdgeLocal` aims the flight at the same spot, so both follow rotation. The 1x1 door is centred because
-its only cell is its centre; **any multi-cell collector must use its port, not its centre.** `NucleonHarvesterStructureTests` pins this.
 
 ### Entropy-sink "whirlpool" structure (Maxwell's Demon)
 A whirlpool of cool water (2026-11-29; replaced the gold-ring thought experiment): a basin with a breaking foam lip,
@@ -297,20 +291,6 @@ draws no holes for it, though unconnected ports still get ground arrows.
   tip flares when `SplitterState.NextFacing` changes. Host rotation points the tip upstream; the `River` child
   undoes it, because belt meshes are built in world directions and units.
 - `Assets/Scripts/Tests/TeardropMeshBuilderTests.cs`: rock shape and fork coverage, slices, and side order.
-
-### Atom Generator "an atom being built" structure (the Atom Generator building)
-A nucleus you can see is made of separate protons and neutrons, clustered around a slim glowing core, circled by tilted electron
-orbit rings that each carry a bright electron. Holes are separate fixtures at the port edges (see "Port holes" below). Selected
-**data-drivenly** by `BuildingStructureKind.AtomGenerator` (see "Choosing a structure" below), not a hardcoded id.
-
-- `Assets/Scripts/Gameplay/AtomNucleusMeshBuilder.cs`: surface-of-revolution builder for the core; the top collapses to one
-  shared apex vertex; `uv.y` runs 0 (base) to 1 (apex).
-- `Assets/Scripts/Gameplay/AtomGeneratorStructure.cs`: builds the core (`CoreProfile`), 14 nucleon spheres spread evenly over a
-  sphere, and 3 tilted orbits (thin `TorusMeshBuilder` rings; each pivot spins about its normal so the ring looks fixed while its
-  electron orbits). A **drop** in `RecipeProcessData.Progress` means an atom was assembled: it fires a decaying `_PulseAmp` flare
-  (`WireBounce`) and bursts the cluster outward.
-- `Assets/Shaders/AtomGenerator.shader`: URP Unlit, shading only; `_BaseColor` is left for `PresenceReceiver`.
-- `Assets/Scripts/Tests/AtomNucleusMeshBuilderTests.cs`: EditMode invariants.
 
 ## World sky backdrops
 
@@ -399,27 +379,34 @@ selected via `structureKind`). All follow the house language (solid rounded bodi
 alive motion; mobile-safe unlit shaders) and — except the two non-conveyor cases — carry the port-hole
 door fixtures and a flare on the production tick (DROP in `RecipeProcessData.Progress`).
 
-- **Basic Generator: "Tesla coil"** (`BasicGeneratorStructure`, Power, no holes): a stepped column (`RevolveMeshBuilder`, tinted cyan)
-  wound with copper rings, topped by a toroidal crown and a glowing tip. A ~1.5s heartbeat flares the tip and strikes lightning
-  (`LineRenderer`) from the crown to the ground, while `GroundRipples` spread outward: power broadcasting. Not a producer, so the
-  pulse is time-driven.
-- **Power Relay — "broadcast pylon"** (`PowerRelayStructure`, Power `1×2`, no holes): a tall smooth amber
-  mast (`RoundedBoxMeshBuilder`, narrow, sized to the footprint) crowned by a horizontal spinning
-  broadcast ring (`TorusMeshBuilder`), emitting **wider, slower** ground ripples than the generator.
-  Deliberately distinct from the generator's thin cyan spire (taller, amber, prominent crown ring). A
-  spreader, not a source — extends coverage but generates no eV; the pulse is time-driven. Reuses the
-  registered `MobileIdleBuilder/CollectorStructure` shader (no new shader/GraphicsSettings entry).
-- **Strong Force Combiner: "quark confinement"** (`StrongForceCombinerStructure`, 2x1): above a rounded housing
-  (`RoundedBoxMeshBuilder`, tall enough for the door fixtures), three quarks in the three colour charges circle each other, joined
-  by flux tubes (`StructureParts.StretchBetween`). With craft progress they spin faster and the tubes pull tighter, then a white
-  nucleon flashes when one is forged.
-- **Fusion Reactor: "star in a magnetic bottle"** (`FusionReactorStructure`, 1x1): a low plinth (host, so it takes the power tint), a
-  plasma ring (`TorusMeshBuilder` + the `EntropySinkTorus` shader) inside six field coils, and a small star (`AtomNucleusMeshBuilder` +
-  the `AtomGenerator` shader) that swells with craft progress and flares on fusion. Its port holes are scaled down and sit low
-  (`CreateHoleFixture`'s `low`), because the plinth has little face to fill. `fission_reactor` is still a placeholder cube.
-- **Isotopic Manipulator — "breathing nucleus"** (`IsotopicManipulatorStructure`, 1×1): the Atom
-  Generator's body + shader, green-tinged, with a slow heavy breathing swell and one tilted equatorial
-  ring whose grey neutrons drift radially IN and OUT (opposite phase) — slower by design.
+- **Physics energy constructs (2026-11-29)** (`EnergyConstructStructure`, one class switching on kind; Blender mockups
+  `scripts/physics_energy/mockup_physics_energy.py`): the eleven Physics buildings are no longer solid bodies but small
+  collections of light in the colours of the particles they handle, on the shared `EnergyGlow` kit (see Belt item visuals).
+  The host mesh is a faint footprint outline + ground glow, tinted by `_BaseColor` (PresenceReceiver), so hover / unpowered
+  tints still land; `EnergyConstructStructure.SigilColor` is the base colour (`BuildingVisualizer.BaseColorFor` defers to it).
+  Ports get ground arrows, never door holes (Pass 3 skips holes for these kinds). Meshes are cached statics; a few children
+  move on the CPU; a finished craft / harvest pulses every part (`_Pulse`). 2-long builds are authored along X and turned 90
+  degrees when the footprint runs along Z. Spallation Chamber, Fission Reactor and Harvester got their own
+  `structure_kind` (enum values appended). The retired solid structures (Tesla coil, broadcast pylon, confinement housing,
+  orbital nucleus, breathing nucleus, star in a bottle, lead shell, two wells) were deleted with this change.
+
+  | building | construct | motion |
+  |---|---|---|
+  | Harvester (`Harvester`, collector) | the field spirals up out of the ground into one particle, in the field's colour | vortex turns, pulses climb the streams, apex breathes |
+  | Nucleon Harvester | up-quark (orange) and down-quark (blue) wells arc into a lilac nucleon | wells turn opposite ways, pulses along the bridges |
+  | Strong Force Combiner | R/G/B colour charges tied by twisting gluon flux tubes; quarks drawn in from both ends | spins faster and pulls tighter with craft progress |
+  | Basic Generator | cyan double coil to a charged point, arcs to the ground, ground rings | ~1.5 s lightning heartbeat, bolts turn so each strike lands elsewhere |
+  | Power Relay (1x2) | two amber masts, a bridging arc, broadcast rings | rings expand and fade every 3 s |
+  | Atom Generator | proton/neutron nucleus, three shell rings with electrons; nucleons in one side, electrons the other | electrons orbit their rings |
+  | Isotopic Manipulator | nucleus in a green field cage, neutron pulses sliding in / out along six rails | slow heavy breathing, cage turns |
+  | Fusion Reactor | pink plasma ring inside blue field coils, two nuclei and a star at the heart | nuclei close in with progress, star swells and flares |
+  | Spallation Chamber (`SpallationChamber`) | neutron beam into a heavy gold nucleus, impact crackle, proton breaking off | proton flies out with progress |
+  | Decay Chamber (2x2) | faint field dome, unstable nucleus, bubble-chamber tracks (beta curls, alpha stubs, gamma wave) | random decay flashes (and on each craft) re-aim the tracks |
+  | Fission Reactor (`FissionReactor`) | uranium core, neutron chain branching outward, Cherenkov-blue pool and vessel rings | pulses run out along the chain |
+
+  Preview: `Assets/Scenes/Dev/ChemBuildingPreview.unity`, tick **Physics View** on ChemBuildingPreview during Play (each
+  construct runs a fake craft cycle). Building icons come from `MobileIdleBuilder/Generate Building Icons`, which turns the
+  additive glow into alpha (`GlowIntoAlpha`) and frames energy constructs by their footprint.
 - **Molecular Synthesizer — "bonded molecule"** (`MolecularSynthesizerStructure`, 1×1): a solid teal
   central bulb (`AtomNucleusMeshBuilder` + AtomGenerator shader) with two smaller satellite lobes fused
   to it; the cluster tumbles slowly; a bond flare on each synthesis. Central bulb on the host so it keeps
@@ -431,10 +418,6 @@ door fixtures and a flare on the production tick (DROP in `RecipeProcessData.Pro
   tall violet rounded body crowned by a slowly rotating halo ring (`TorusMeshBuilder`); a charging glow
   builds with progress, then a crystalline component assembles at the apex and rises with the strongest
   flare of the chain.
-- **Radioactive Containment — "lead shell"** (`RadioactiveContainmentStructure`, 2×2, no holes): a sealed
-  lead-grey dome (`RoundedBoxMeshBuilder` sized to footprint) ringed near the apex by a slow amber-green
-  containment field (`TorusMeshBuilder`); irregular (randomised) decay flashes flare the shell and
-  brighten the ring. Contains rather than emits.
 
 - **Spring — "rock pool"** (`SpringStructure`, 1×1, Chemistry, no arrows or holes): a ring of rough low-poly stones (the
   host mesh, so it keeps hover/selection tints) around a pool of water welling up, open on the output side where a spill lip

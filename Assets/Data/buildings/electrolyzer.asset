@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Electrolyzer
   description: Splits water back into hydrogen and oxygen. On its own it undoes a
     reaction; on a closed loop it is what keeps a cycle turning.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 2e232131dcf80c248866a1be301023b6, type: 3}
   prefab: {fileID: 0}
   buildingId: 32
   tier: 3
