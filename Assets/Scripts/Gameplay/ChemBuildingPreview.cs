@@ -9,8 +9,10 @@ namespace MobileIdleBuilder
     /// BuildingVisualizer does (cube host + PresenceReceiver + structure, cell size 1) but with no ECS entity, then
     /// fakes the activity the structures react to: craft progress and a flare on each finished craft, harvests for the
     /// Extractor, and bursts of burns with lulls for the Calorimeter (so its heat climbs and cools). Maxwell's Demon
-    /// (the Physics whirlpool sink) sits off to the right, the Physics energy constructs further right; tick Demon View or
-    /// Physics View on the component to frame them.
+    /// (the Physics whirlpool sink) sits off to the right, the Physics energy constructs further right, then a gallery of
+    /// every energy molecule / Chemistry feedstock belt item, then a patch of Chemistry grid (70% tiles, a looping water
+    /// stream carrying those items, two machines). Tick Demon View, Physics View, Molecule Gallery View or Chemistry
+    /// View on the component to frame them; the last two turn on the Chemistry storm sky.
     /// Nothing here touches the save: the scene has no SaveManager or bootstrap.
     /// </summary>
     public class ChemBuildingPreview : MonoBehaviour
@@ -22,6 +24,10 @@ namespace MobileIdleBuilder
         [SerializeField] private bool  demonView;
         [Tooltip("Frame the Physics energy-construct buildings. Toggle during Play.")]
         [SerializeField] private bool  physicsView;
+        [Tooltip("Frame a Chemistry grid patch: see-through tiles over the storm sky, a water stream carrying the molecules. Toggle during Play.")]
+        [SerializeField] private bool  chemistryView;
+        [Tooltip("Frame every energy molecule / feedstock belt visual over the Chemistry sky. Toggle during Play.")]
+        [SerializeField] private bool  moleculeGalleryView;
 
         private struct Entry
         {
@@ -61,6 +67,28 @@ namespace MobileIdleBuilder
         };
         private EnergyConstructStructure[] _physics;
         private bool _appliedPhysicsView;
+
+        // Every energy molecule and Chemistry feedstock belt visual, on a grid beyond the Physics patch, facing the camera.
+        private static readonly Vector3 ChemItemsOrigin = new Vector3(28f, 0.4f, 3f);
+        private const int ChemItemsColumns = 5;
+        private const float ChemItemsSpacing = 1.15f;
+        private const float ChemItemsScale = 2.2f;
+        private readonly System.Collections.Generic.List<Transform> _chemItems = new();
+        private bool _appliedChemistryView;
+        private bool _appliedGalleryView;
+
+        // A Chemistry grid patch (cell size 1, like the rest of the showroom): tiles in the world's 70% tile colour, a
+        // stream looping round the inside carrying the gallery's items at the game's base speed (1 cell/s, 2 per cell).
+        private static readonly Vector3 ChemGridOrigin = new Vector3(40f, 0f, -6f);   // cell (0,0) centre
+        private const int ChemGridW = 7, ChemGridH = 11;
+        private static readonly Color ChemTileColor = new Color(0.071f, 0.188f, 0.224f, 0.702f);   // #123039b3
+        private const float StreamItemY = 0.2f;
+        private Vector2Int[] _loop;                       // stream cells, in flow order (closed)
+        private readonly System.Collections.Generic.List<Transform> _streamItems = new();
+        private float _streamPhase;
+        private static readonly int BeltPhaseId = Shader.PropertyToID("_BeltPhase");
+        private CameraClearFlags _camClear;
+        private Color _camBackground;
 
         private static readonly (BuildingStructureKind kind, string name, Vector2Int cell, float period)[] Layout =
         {
@@ -115,6 +143,130 @@ namespace MobileIdleBuilder
             Label("Maxwell's Demon", DemonCentre + new Vector3(0f, 0.02f, -1.75f));
 
             BuildPhysics();
+            BuildChemItems();
+            BuildChemGrid();
+        }
+
+        private void BuildChemGrid()
+        {
+            var tileMat = RenderingMaterials.Instance != null ? RenderingMaterials.Instance.Transparent : null;
+            for (int x = 0; x < ChemGridW; x++)
+            for (int z = 0; z < ChemGridH; z++)
+            {
+                var tile = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                tile.name = $"ChemTile_{x}_{z}";
+                Destroy(tile.GetComponent<Collider>());
+                tile.transform.SetParent(transform, false);
+                tile.transform.localPosition = ChemGridOrigin + new Vector3(x, 0f, z);
+                tile.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                tile.transform.localScale = new Vector3(0.95f, 0.95f, 1f);   // the game's tile gap
+                var mr = tile.GetComponent<MeshRenderer>();
+                if (tileMat != null) mr.sharedMaterial = tileMat;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                tile.AddComponent<PresenceReceiver>().SetBaseColor(ChemTileColor);
+            }
+
+            // A closed loop: up the left column, across the top, down the right, back along the bottom.
+            var loop = new System.Collections.Generic.List<Vector2Int>();
+            for (int z = 1; z <= ChemGridH - 2; z++) loop.Add(new Vector2Int(1, z));
+            for (int x = 2; x <= ChemGridW - 2; x++) loop.Add(new Vector2Int(x, ChemGridH - 2));
+            for (int z = ChemGridH - 3; z >= 1; z--) loop.Add(new Vector2Int(ChemGridW - 2, z));
+            for (int x = ChemGridW - 3; x >= 2; x--) loop.Add(new Vector2Int(x, 1));
+            _loop = loop.ToArray();
+
+            var water = Shader.Find("MobileIdleBuilder/StreamWater");
+            Material streamMat = null;
+            if (water != null) { streamMat = new Material(water); streamMat.SetFloat("_CellSize", 1f); }
+            for (int i = 0; i < _loop.Length; i++)
+            {
+                var (inEdge, exit) = LoopEdges(i);
+                var go = new GameObject($"Stream_{_loop[i].x}_{_loop[i].y}", typeof(MeshFilter), typeof(MeshRenderer));
+                go.transform.SetParent(transform, false);
+                go.transform.localPosition = ChemGridOrigin + new Vector3(_loop[i].x, 0f, _loop[i].y);
+                go.GetComponent<MeshFilter>().sharedMesh =
+                    ConveyorFlowMeshBuilder.Build(1f, (inEdge + 2) % 4, exit, new[] { inEdge });
+                var mr = go.GetComponent<MeshRenderer>();
+                if (streamMat != null) mr.sharedMaterial = streamMat;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+
+            // The stream carries the gallery's items, two per cell, repeating the list.
+            var items = new System.Collections.Generic.List<ItemSO>();
+            foreach (var so in Resources.LoadAll<ItemSO>("Items"))
+                if (so != null && (BeltItemVisuals.IsFeedstock(so) || BeltItemVisuals.IsMolecule(so))) items.Add(so);
+            items.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
+            for (int k = 0; k < _loop.Length * 2 && items.Count > 0; k++)
+            {
+                var anchor = new GameObject("StreamItem").transform;
+                anchor.SetParent(transform, false);
+                if (BeltItemVisuals.TryCreate(items[k % items.Count], anchor) == null) { Destroy(anchor.gameObject); continue; }
+                _streamItems.Add(anchor);
+                _chemItems.Add(anchor);   // faces the camera with the gallery
+            }
+
+            // Two machines inside the loop, so the stream reads against real buildings.
+            var a1 = ChemGridOrigin + new Vector3(3f, 0f, 6f);
+            Host("Electrolyzer (grid)", a1, ChemEquipmentStructure.BodyColor(BuildingStructureKind.Electrolyzer))
+                .AddComponent<ChemEquipmentStructure>().Initialize(Entity.Null, BuildingStructureKind.Electrolyzer, extractorFieldColor);
+            var a2 = ChemGridOrigin + new Vector3(3f, 0f, 3.5f);
+            Host("Combustor (grid)", a2, ChemEquipmentStructure.BodyColor(BuildingStructureKind.Combustor))
+                .AddComponent<ChemEquipmentStructure>().Initialize(Entity.Null, BuildingStructureKind.Combustor, extractorFieldColor);
+        }
+
+        /// <summary>The edge loop cell <paramref name="i"/> is entered from, and the edge it leaves by (0 N, 1 E, 2 S, 3 W).</summary>
+        private (int inEdge, int exit) LoopEdges(int i)
+        {
+            int n = _loop.Length;
+            return (DirTo(_loop[i], _loop[(i - 1 + n) % n]), DirTo(_loop[i], _loop[(i + 1) % n]));
+        }
+
+        private static int DirTo(Vector2Int from, Vector2Int to)
+        {
+            var d = to - from;
+            return d.y > 0 ? 0 : d.x > 0 ? 1 : d.y < 0 ? 2 : 3;
+        }
+
+        /// <summary>Moves the stream's items along the loop at 1 cell/s and scrolls the water with them.</summary>
+        private void UpdateStream()
+        {
+            if (_loop == null || _loop.Length == 0) return;
+            _streamPhase = Mathf.Repeat(_streamPhase + Time.deltaTime, _loop.Length);
+            Shader.SetGlobalFloat(BeltPhaseId, _streamPhase);
+            for (int k = 0; k < _streamItems.Count; k++)
+            {
+                if (_streamItems[k] == null) continue;
+                float s = Mathf.Repeat(_streamPhase + k * 0.5f, _loop.Length);
+                int i = Mathf.FloorToInt(s);
+                var (inEdge, exit) = LoopEdges(i);
+                var local = ConveyorFlowMeshBuilder.CenterlinePoint(1f, inEdge, exit, s - i);
+                _streamItems[k].localPosition = ChemGridOrigin + new Vector3(_loop[i].x, StreamItemY, _loop[i].y) + local;
+            }
+        }
+
+        private void BuildChemItems()
+        {
+            var items = new System.Collections.Generic.List<ItemSO>();
+            foreach (var so in Resources.LoadAll<ItemSO>("Items"))
+                if (so != null && (BeltItemVisuals.IsFeedstock(so) || BeltItemVisuals.IsMolecule(so))) items.Add(so);
+            // Feedstocks first, then molecules by size (atoms in the structure), so the row reads simple to complex.
+            items.Sort((a, b) =>
+            {
+                int fa = BeltItemVisuals.IsFeedstock(a) ? 0 : 1, fb = BeltItemVisuals.IsFeedstock(b) ? 0 : 1;
+                if (fa != fb) return fa.CompareTo(fb);
+                int na = BeltMoleculeData.Get(a.id)?.positions.Length ?? 0, nb = BeltMoleculeData.Get(b.id)?.positions.Length ?? 0;
+                return na != nb ? na.CompareTo(nb) : string.CompareOrdinal(a.id, b.id);
+            });
+            for (int i = 0; i < items.Count; i++)
+            {
+                var anchor = new GameObject("ChemItem_" + items[i].id).transform;
+                anchor.SetParent(transform, false);
+                anchor.localPosition = ChemItemsOrigin + new Vector3((i % ChemItemsColumns) * ChemItemsSpacing, 0f,
+                                                                     -(i / ChemItemsColumns) * ChemItemsSpacing);
+                var visual = BeltItemVisuals.TryCreate(items[i], anchor);
+                if (visual == null) { Destroy(anchor.gameObject); continue; }
+                anchor.localScale = Vector3.one * ChemItemsScale;
+                _chemItems.Add(anchor);
+            }
         }
 
         private void BuildPhysics()
@@ -147,6 +299,7 @@ namespace MobileIdleBuilder
 
         void Update()
         {
+            UpdateStream();
             float t = Time.time;
             if (_entries != null)
                 for (int i = 0; i < _entries.Length; i++)
@@ -197,15 +350,54 @@ namespace MobileIdleBuilder
                     _physics[i].SetPreviewState(now, now < prev);
                 }
 
-            if (demonView == _appliedDemonView && physicsView == _appliedPhysicsView) return;
+            // Chemistry belt items face the camera, as ConveyorVisualizer turns camera-facing items.
+            var view = Camera.main;
+            if (view != null)
+                foreach (var item in _chemItems)
+                    if (item != null) item.rotation = view.transform.rotation;
+
+            if (demonView == _appliedDemonView && physicsView == _appliedPhysicsView && chemistryView == _appliedChemistryView
+                && moleculeGalleryView == _appliedGalleryView) return;
             var cam = Camera.main;
             if (cam == null) return;
-            if (!_camSaved) { _camPos = cam.transform.position; _camRot = cam.transform.rotation; _camSaved = true; }
-            if (physicsView != _appliedPhysicsView && physicsView) demonView = false;
-            if (demonView != _appliedDemonView && demonView) physicsView = false;
+            if (!_camSaved)
+            {
+                _camPos = cam.transform.position; _camRot = cam.transform.rotation;
+                _camClear = cam.clearFlags; _camBackground = cam.backgroundColor;
+                _camSaved = true;
+            }
+            // Ticking one view clears the others.
+            if (physicsView && !_appliedPhysicsView) { demonView = chemistryView = moleculeGalleryView = false; }
+            if (demonView && !_appliedDemonView) { physicsView = chemistryView = moleculeGalleryView = false; }
+            if (chemistryView && !_appliedChemistryView) { physicsView = demonView = moleculeGalleryView = false; }
+            if (moleculeGalleryView && !_appliedGalleryView) { physicsView = demonView = chemistryView = false; }
             _appliedDemonView = demonView;
             _appliedPhysicsView = physicsView;
-            if (physicsView)
+            _appliedChemistryView = chemistryView;
+            _appliedGalleryView = moleculeGalleryView;
+            bool chemSky = chemistryView || moleculeGalleryView;
+
+            // The Chemistry sky only while its view is on; otherwise the showroom's own solid background.
+            SpaceBackdrop.Apply(cam, chemSky
+                ? new WorldTheme { backgroundColor = _camBackground, backdrop = SpaceBackdrop.ChemistryBackdropId }
+                : new WorldTheme { backgroundColor = _camBackground });
+            if (!chemSky) cam.clearFlags = _camClear;
+
+            if (chemistryView)
+            {
+                var pivot = transform.TransformPoint(ChemGridOrigin + new Vector3((ChemGridW - 1) * 0.5f, 0f, (ChemGridH - 1) * 0.5f));
+                cam.transform.position = pivot + new Vector3(0f, 10.4f, -7.8f);   // the game's 53 degrees
+                cam.transform.LookAt(pivot);
+            }
+            else if (moleculeGalleryView)
+            {
+                int rows = (_chemItems.Count + ChemItemsColumns - 1) / ChemItemsColumns;
+                var pivot = transform.TransformPoint(ChemItemsOrigin + new Vector3((ChemItemsColumns - 1) * ChemItemsSpacing * 0.5f, 0f,
+                                                                                    -(rows - 1) * ChemItemsSpacing * 0.5f));
+                cam.transform.position = pivot + new Vector3(0f, 9.6f, -7.2f);   // the game's 53 degrees
+                cam.transform.LookAt(pivot);
+            }
+            else if (physicsView)
             {
                 var pivot = transform.TransformPoint(PhysicsOrigin + new Vector3(3.2f, 0f, -5f));
                 cam.transform.position = pivot + new Vector3(0f, 16f, -12f);

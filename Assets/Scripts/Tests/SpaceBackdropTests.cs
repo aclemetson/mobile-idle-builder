@@ -13,6 +13,35 @@ namespace MobileIdleBuilder.Tests
             Assert.IsFalse(SpaceBackdrop.WantsSpace(new WorldTheme { backdrop = "lab" }));
             Assert.IsTrue(SpaceBackdrop.WantsSpace(new WorldTheme { backdrop = "space" }));
             Assert.IsTrue(SpaceBackdrop.WantsSpace(new WorldTheme { backdrop = " Space " }));
+            Assert.IsFalse(SpaceBackdrop.WantsSpace(new WorldTheme { backdrop = "chemistry" }));
+        }
+
+        [Test]
+        public void SkyIdOf_KnownIdsOnly()
+        {
+            Assert.IsNull(SpaceBackdrop.SkyIdOf(null));
+            Assert.IsNull(SpaceBackdrop.SkyIdOf(new WorldTheme()));
+            Assert.IsNull(SpaceBackdrop.SkyIdOf(new WorldTheme { backdrop = "lab" }));
+            Assert.AreEqual("chemistry", SpaceBackdrop.SkyIdOf(new WorldTheme { backdrop = " Chemistry " }).ToLowerInvariant());
+            Assert.AreEqual("space", SpaceBackdrop.SkyIdOf(new WorldTheme { backdrop = "space" }));
+        }
+
+        [Test]
+        public void EverySky_ShaderExistsAndIsAlwaysIncluded()
+        {
+            var settings = UnityEditor.AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/GraphicsSettings.asset");
+            Assert.IsNotEmpty(settings, "GraphicsSettings.asset loads");
+            var list = new UnityEditor.SerializedObject(settings[0]).FindProperty("m_AlwaysIncludedShaders");
+            var included = new System.Collections.Generic.HashSet<Shader>();
+            for (int i = 0; i < list.arraySize; i++)
+                if (list.GetArrayElementAtIndex(i).objectReferenceValue is Shader s) included.Add(s);
+
+            foreach (var kv in SpaceBackdrop.Skies)
+            {
+                var shader = Shader.Find(kv.Value);
+                Assert.IsNotNull(shader, $"sky '{kv.Key}' shader {kv.Value} exists");
+                Assert.IsTrue(included.Contains(shader), $"sky '{kv.Key}' shader {kv.Value} is in Always Included Shaders");
+            }
         }
 
         [Test]
