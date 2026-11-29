@@ -10,6 +10,7 @@ data type ships. Issues: #163 (Play Console), #176 (App Store).
 |---|---|---|---|---|
 | Player ID (UGS) | UGS Authentication | yes | no (service provider) | Account, cloud save |
 | Google account id (optional link) | Google Sign-In -> UGS | yes | no | Account restore |
+| Apple ID (optional link, iOS; #564) | Sign in with Apple -> UGS; Apple refresh token in protected Cloud Save, only to revoke the link on account deletion | yes | no | Account restore |
 | Player name (PvE leagues) | `PlayerNameService` -> Cloud Code | yes | no, but shown to other players | Tournament standings |
 | Game progress | UGS Cloud Save | yes | no | Cloud save |
 | Gameplay analytics (incl. tutorial steps, rewarded-ad use, purchases by product and price, league entries, feedback-link use; #567) | UGS Analytics (only while `analytics.enabled`) | yes (player id) | no | Balancing |
@@ -28,8 +29,9 @@ request (also covers analytics records). For the Play "delete account" URL use
 https://aclemetson.github.io/mobile-idle-builder/privacy-policy.html#delete. Apple: in-app account deletion is
 required for apps with account creation (Guideline 5.1.1(v)); the Settings button covers it.
 
-The Google account email is stored only on the device (PlayerPrefs, shown in Settings), so it is not
-"collected" in the store sense.
+The Google account email and the Apple email (often a private relay address) are stored only on the device
+(PlayerPrefs, shown in Settings), so they are not "collected" in the store sense. If either is ever uploaded,
+add Contact info -> Email to both store forms.
 
 ## Google Play: Policy and programs -> App content
 

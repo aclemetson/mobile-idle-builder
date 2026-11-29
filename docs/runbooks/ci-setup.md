@@ -311,7 +311,8 @@ The hosted Ubuntu runner is not pre-activated, so game-ci needs a Personal licen
 
 In the **Apple Developer** portal:
 1. Register the App ID `com.clemtek.mobileidlebuilder` (Identifiers) and enable the
-   **In-App Purchase** capability (plus any other capability the app uses).
+   **In-App Purchase** and **Sign in with Apple** capabilities (plus any other capability the app uses;
+   Sign in with Apple: `sign-in-with-apple-setup.md`).
 2. Note your **Team ID** (Membership) -> store it as the `APPLE_TEAM_ID` repo *variable*.
 
 In **App Store Connect**:

@@ -438,6 +438,37 @@
     background-color: rgba(0, 229, 255, 0.15);
 }
 
+/* Settings "Sign in with Apple" (iOS): Apple's black button, white logo left of the title (AppleButtonStyle).
+   Overrides the drawer button look, including hover, so it always reads as Apple's button. */
+.apple-sign-in-btn,
+.apple-sign-in-btn:hover,
+.apple-sign-in-btn:active {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    min-height: 44px;
+    background-color: #000000;
+    border-color: #000000;
+    border-radius: 8px;
+    color: #ffffff;
+}
+
+/* Apple's logo-only asset is the white mark centred on a black square with its own padding, meant to be drawn
+   at the button's full height: a 44px square on the black button shows just the mark. */
+.apple-sign-in-btn__logo {
+    width: 44px;
+    height: 44px;
+    margin-left: -8px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.apple-sign-in-btn__label {
+    color: #ffffff;
+    font-size: var(--font-size-sm);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
 .drawer-nav-btn:disabled {
     opacity: 0.35;
     border-color: transparent;

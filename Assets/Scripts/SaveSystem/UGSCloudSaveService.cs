@@ -11,7 +11,8 @@ namespace MobileIdleBuilder
     /// <summary>
     /// ICloudSaveService backed by Unity Gaming Services Cloud Save.
     /// Signs in with Google on Android and iOS devices (GoogleSignInBridge); anonymous (guest) in the
-    /// Editor and on unsupported platforms, or when Google sign-in fails.
+    /// Editor and on unsupported platforms, or when Google sign-in fails. On iOS a guest can also link an
+    /// Apple ID from Settings (Sign in with Apple, AppleSignInBridge); Apple has no silent sign-in.
     ///
     /// Cross-device saves (docs/agents/save-system.md): a device that ends up as a guest keeps trying a
     /// silent Google sign-in on later launches. Google is linked to the guest player when the Google
@@ -23,6 +24,10 @@ namespace MobileIdleBuilder
     {
         const string k_SaveKey = "save_v1";
         const string k_GoogleProvider = "google.com";
+        const string k_AppleProvider  = "apple.com";
+
+        /// <summary>PlayerPrefs: email of the Apple ID last linked on this device (display only; Apple sends it once).</summary>
+        public const string k_AppleEmailKey = "auth_apple_email";
 
         /// <summary>PlayerPrefs: email of the Google account last signed in on this device (display only).</summary>
         public const string k_GoogleEmailKey = "auth_google_email";
@@ -39,11 +44,22 @@ namespace MobileIdleBuilder
         bool _initialized;
         bool _initFailed;
         bool _hasGoogle;
+        bool _hasApple;
         string _env;
 
         // Set by GoogleSignInBridge on Android / iOS devices before InitializeAsync is called.
         // Null = fall back to anonymous sign-in (Editor, unsupported platforms).
         public static Func<GoogleAuthMode, Task<GoogleCredential>> GoogleAuthProvider;
+
+        // Set by AppleSignInBridge on iOS devices. Null = Sign in with Apple is not offered.
+        public static Func<Task<AppleCredential>> AppleAuthProvider;
+
+        /// <summary>
+        /// Called with Apple's one-time authorization code after every successful Apple sign-in, so the server can
+        /// keep a refresh token to revoke when the account is deleted (AppleTokens, Cloud Code StoreAppleToken).
+        /// Best effort: a failure is logged and the next sign-in tries again.
+        /// </summary>
+        public static Func<string, Task> AppleAuthorizationCodeSink;
 
 #if UNITY_EDITOR
         // Set by UGSEditorAuth before scene load. Calls SignInWithUsernamePasswordAsync internally.
@@ -62,6 +78,7 @@ namespace MobileIdleBuilder
             {
                 if (!_initialized || _initFailed || !AuthenticationService.Instance.IsSignedIn) return CloudAccountKind.None;
                 if (_hasGoogle) return CloudAccountKind.Google;
+                if (_hasApple)  return CloudAccountKind.Apple;
 #if UNITY_EDITOR
                 if (_editorAccount) return CloudAccountKind.Other;
 #endif
@@ -69,7 +86,12 @@ namespace MobileIdleBuilder
             }
         }
 
-        public string AccountEmail => _hasGoogle ? PlayerPrefs.GetString(k_GoogleEmailKey, null) : null;
+        public string AccountEmail =>
+            _hasGoogle ? PlayerPrefs.GetString(k_GoogleEmailKey, null)
+            : _hasApple ? PlayerPrefs.GetString(k_AppleEmailKey, null)
+            : null;
+
+        public bool AppleSignInAvailable => AppleAuthProvider != null;
 
         public string AccountPlayerId =>
             _initialized && !_initFailed ? AuthenticationService.Instance.PlayerId : null;
@@ -138,10 +160,13 @@ namespace MobileIdleBuilder
                 // session marked Guest on every launch, so a Google sign-in never seemed to stick.
                 if (restored || signedInBefore)
                 {
-                    _hasGoogle = await HasGoogleIdentityAsync();
+                    var info = await PlayerInfoAsync();
+                    _hasGoogle = HasIdentity(info, k_GoogleProvider);
+                    _hasApple  = HasIdentity(info, k_AppleProvider);
                     // A device that fell back to guest once used to stay a guest forever, with its own
                     // save. Keep trying a silent Google sign-in (no UI) so it rejoins the Google account.
-                    if (!_hasGoogle && GoogleAuthProvider != null)
+                    // A player signed in with Apple already has a cross-device account: leave it alone.
+                    if (!_hasGoogle && !_hasApple && GoogleAuthProvider != null)
                     {
                         var outcome = await SignInWithGoogleAsync(GoogleAuthMode.Silent);
                         GameLogger.Info($"[UGSCloudSave] Guest session; silent Google sign-in: {outcome}" +
@@ -200,19 +225,20 @@ namespace MobileIdleBuilder
             }
         }
 
-        public async Task<GoogleSignInOutcome> SignInWithGoogleAsync(GoogleAuthMode mode)
+        public async Task<AccountLinkOutcome> SignInWithGoogleAsync(GoogleAuthMode mode)
         {
             if (!_initialized || _initFailed || GoogleAuthProvider == null)
             {
                 LastSignInError = GoogleAuthProvider == null ? "Google sign-in is not available on this platform." : "Not connected.";
-                return GoogleSignInOutcome.Failed;
+                return AccountLinkOutcome.Failed;
             }
-            if (_hasGoogle) return GoogleSignInOutcome.AlreadyGoogle;
-            // After an account deletion only the player's own tap in Settings links Google again.
-            if (mode != GoogleAuthMode.Interactive && GoogleAutoLinkOff)
+            if (_hasGoogle) return AccountLinkOutcome.AlreadyLinked;
+            // After an account deletion only the player's own tap in Settings links Google again, and a player
+            // signed in with Apple is never silently given Google as well.
+            if (mode != GoogleAuthMode.Interactive && (GoogleAutoLinkOff || _hasApple))
             {
                 LastSignInError = null;
-                return GoogleSignInOutcome.Failed;
+                return AccountLinkOutcome.Failed;
             }
 
             var auth = AuthenticationService.Instance;
@@ -224,57 +250,115 @@ namespace MobileIdleBuilder
             catch (Exception ex)
             {
                 LastSignInError = ex.Message;
-                return GoogleSignInOutcome.Failed;
+                return AccountLinkOutcome.Failed;
             }
 
+            var outcome = await LinkOrSwitchAsync("Google",
+                () => auth.LinkWithGoogleAsync(cred.IdToken),
+                () => auth.SignInWithGoogleAsync(cred.IdToken));
+            if (outcome != AccountLinkOutcome.Failed)
+            {
+                _hasGoogle = true;
+                RememberEmail(cred.Email);
+            }
+            return outcome;
+        }
+
+        public async Task<AccountLinkOutcome> SignInWithAppleAsync()
+        {
+            if (!_initialized || _initFailed || AppleAuthProvider == null)
+            {
+                LastSignInError = AppleAuthProvider == null ? "Sign in with Apple is not available on this platform." : "Not connected.";
+                return AccountLinkOutcome.Failed;
+            }
+            if (_hasApple) return AccountLinkOutcome.AlreadyLinked;
+
+            var auth = AuthenticationService.Instance;
+            AppleCredential cred;
             try
             {
-                // Not forceLink: that would take the Google account away from the player that owns it.
-                await auth.LinkWithGoogleAsync(cred.IdToken);
-                _hasGoogle = true;
+                cred = await AppleAuthProvider();
+            }
+            catch (Exception ex)
+            {
+                LastSignInError = ex.Message;
+                return AccountLinkOutcome.Failed;
+            }
+
+            var outcome = await LinkOrSwitchAsync("Apple",
+                () => auth.LinkWithAppleAsync(cred.IdToken),
+                () => auth.SignInWithAppleAsync(cred.IdToken));
+            if (outcome == AccountLinkOutcome.Failed) return outcome;
+
+            _hasApple = true;
+            // The player chose Apple in Settings: the same opt-back-in as the Google button.
+            PlayerPrefs.DeleteKey(k_GoogleAutoLinkOffKey);
+            if (!string.IsNullOrEmpty(cred.Email)) PlayerPrefs.SetString(k_AppleEmailKey, cred.Email);
+            PlayerPrefs.Save();
+            await SendAppleAuthorizationCodeAsync(cred.AuthorizationCode);
+            return outcome;
+        }
+
+        static async Task SendAppleAuthorizationCodeAsync(string code)
+        {
+            if (string.IsNullOrEmpty(code) || AppleAuthorizationCodeSink == null) return;
+            try { await AppleAuthorizationCodeSink(code); }
+            catch (Exception ex) { GameLogger.Warning($"[UGSCloudSave] Storing the Apple token failed ({ex.Message}); retried on the next sign-in."); }
+        }
+
+        /// <summary>
+        /// Links a Google or Apple account to the signed-in player; when the account already has a player (another
+        /// device's progress), switches to that player instead. Not forceLink: that would take the account away from
+        /// the player that owns it. SignOut keeps the guest's session token, so a failed switch restores the guest.
+        /// </summary>
+        async Task<AccountLinkOutcome> LinkOrSwitchAsync(string provider, Func<Task> link, Func<Task> signIn)
+        {
+            var auth = AuthenticationService.Instance;
+            try
+            {
+                await link();
                 LastSignInError = null;
-                RememberEmail(cred.Email);
-                GameLogger.Info($"[UGSCloudSave] Linked Google to guest player {auth.PlayerId}.");
-                return GoogleSignInOutcome.Linked;
+                GameLogger.Info($"[UGSCloudSave] Linked {provider} to guest player {auth.PlayerId}.");
+                return AccountLinkOutcome.Linked;
             }
             catch (AuthenticationException ex) when (ex.ErrorCode == AuthenticationErrorCodes.AccountAlreadyLinked)
             {
-                // The Google account already has a player (the other device's progress): switch to it.
-                // SignOut keeps the guest's session token, so a failed switch can restore the guest.
                 string guestId = auth.PlayerId;
                 auth.SignOut();
                 try
                 {
-                    await auth.SignInWithGoogleAsync(cred.IdToken);
-                    _hasGoogle = true;
+                    await signIn();
                     LastSignInError = null;
-                    RememberEmail(cred.Email);
 
-                    // The Google account was already linked to THIS player (the session just wasn't known to
-                    // be Google). Same player, same cloud save: not a switch, so nothing to choose between.
+                    // The account was already linked to THIS player (the session just wasn't known to have it).
+                    // Same player, same cloud save: not a switch, so nothing to choose between.
                     if (!IsAccountSwitch(guestId, auth.PlayerId))
                     {
-                        GameLogger.Info($"[UGSCloudSave] Google was already linked to this player ({auth.PlayerId}).");
-                        return GoogleSignInOutcome.AlreadyGoogle;
+                        GameLogger.Info($"[UGSCloudSave] {provider} was already linked to this player ({auth.PlayerId}).");
+                        return AccountLinkOutcome.AlreadyLinked;
                     }
 
                     AccountSwitched = true;
-                    GameLogger.Info($"[UGSCloudSave] Google account already used by {auth.PlayerId}; switched from guest {guestId}.");
-                    return GoogleSignInOutcome.SwitchedAccount;
+                    // The player we switched to may have the other provider linked too.
+                    var info = await PlayerInfoAsync();
+                    _hasGoogle = HasIdentity(info, k_GoogleProvider);
+                    _hasApple  = HasIdentity(info, k_AppleProvider);
+                    GameLogger.Info($"[UGSCloudSave] {provider} account already used by {auth.PlayerId}; switched from guest {guestId}.");
+                    return AccountLinkOutcome.SwitchedAccount;
                 }
                 catch (Exception switchEx)
                 {
                     LastSignInError = switchEx.Message;
-                    GameLogger.Warning($"[UGSCloudSave] Switching to the Google player failed ({switchEx.Message}); restoring guest.");
+                    GameLogger.Warning($"[UGSCloudSave] Switching to the {provider} player failed ({switchEx.Message}); restoring guest.");
                     if (!auth.IsSignedIn) await auth.SignInAnonymouslyAsync();
-                    return GoogleSignInOutcome.Failed;
+                    return AccountLinkOutcome.Failed;
                 }
             }
             catch (Exception ex)
             {
                 LastSignInError = ex.Message;
-                GameLogger.Warning($"[UGSCloudSave] LinkWithGoogleAsync failed: {ex.Message}");
-                return GoogleSignInOutcome.Failed;
+                GameLogger.Warning($"[UGSCloudSave] Linking {provider} failed: {ex.Message}");
+                return AccountLinkOutcome.Failed;
             }
         }
 
@@ -285,26 +369,27 @@ namespace MobileIdleBuilder
         internal static bool IsAccountSwitch(string previousPlayerId, string newPlayerId) =>
             !string.IsNullOrEmpty(newPlayerId) && newPlayerId != previousPlayerId;
 
-        static async Task<bool> HasGoogleIdentityAsync()
+        /// <summary>The signed-in player's identities (cached, else fetched); null when they can't be read (treated as guest).</summary>
+        static async Task<PlayerInfo> PlayerInfoAsync()
         {
             var auth = AuthenticationService.Instance;
-            if (HasGoogle(auth.PlayerInfo)) return true;
+            if (auth.PlayerInfo?.Identities != null && auth.PlayerInfo.Identities.Count > 0) return auth.PlayerInfo;
             try
             {
-                return HasGoogle(await auth.GetPlayerInfoAsync());
+                return await auth.GetPlayerInfoAsync();
             }
             catch (Exception ex)
             {
                 GameLogger.Warning($"[UGSCloudSave] GetPlayerInfoAsync failed ({ex.Message}); treating as guest.");
-                return false;
+                return null;
             }
         }
 
-        static bool HasGoogle(PlayerInfo info)
+        internal static bool HasIdentity(PlayerInfo info, string providerTypeId)
         {
             if (info?.Identities == null) return false;
             foreach (var id in info.Identities)
-                if (id?.TypeId == k_GoogleProvider) return true;
+                if (id?.TypeId == providerTypeId) return true;
             return false;
         }
 
@@ -328,9 +413,11 @@ namespace MobileIdleBuilder
             GameLogger.Info($"[UGSCloudSave] Deleted account {deletedId}.");
 
             _hasGoogle = false;
+            _hasApple = false;
             AccountSwitched = false;
             LastSignInError = null;
             PlayerPrefs.DeleteKey(k_GoogleEmailKey);
+            PlayerPrefs.DeleteKey(k_AppleEmailKey);
             PlayerPrefs.SetInt(k_GoogleAutoLinkOffKey, 1);
             PlayerPrefs.Save();
             if (auth.IsSignedIn) auth.SignOut(true);

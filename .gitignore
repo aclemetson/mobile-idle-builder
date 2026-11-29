@@ -78,6 +78,9 @@ crashlytics-build.properties
 
 # Secrets — never commit these
 /secrets/
+# Apple keys and certificates (App Store Connect / Sign in with Apple .p8, signing .p12), wherever they land.
+*.p8
+*.p12
 *.keystore
 google-services.json
 google-services.json.meta
