@@ -43,3 +43,5 @@ MonoBehaviour:
   unlocksResearch: {fileID: 0}
   isSimplified: 0
   simplificationNote: C5H5N5 + C5H10O5 + H3PO4 -> C10H14N5O7P + 2 H2O
+  heat: 0
+  loopEntropy: 0

@@ -197,8 +197,12 @@ namespace MobileIdleBuilder
 
                     // Escaping byproducts (neutrinos, gamma photons) leave the building and are paid
                     // out as entropy right away, scaled like the main output.
-                    if (process.ValueRO.ByproductEntropy > 0f)
-                        escapedEntropy += (long)(process.ValueRO.ByproductEntropy * outMult * entropyBoost);
+                    // On a complete cycle loop (chem cycles) the step pays its loop entropy instead.
+                    float perCraft = process.ValueRO.OnLoop != 0 && process.ValueRO.LoopEntropy > 0f
+                        ? process.ValueRO.LoopEntropy
+                        : process.ValueRO.ByproductEntropy;
+                    if (perCraft > 0f)
+                        escapedEntropy += (long)(perCraft * outMult * entropyBoost);
                 }
 
                 process.ValueRW.Progress   = 0f;

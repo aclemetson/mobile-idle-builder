@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56e70ad6e391dc549863f3024a35ad89, type: 3}
+  m_Name: water_cycle
+  m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ResearchSO
+  id: water_cycle
+  displayName: Water Cycle
+  description: 'Close your first loop: burn hydrogen into water, split the water
+    back with the Electrolyzer, and let a Storage keep the loop full. A closed cycle
+    pays every turn with nothing used up.'
+  icon: {fileID: 0}
+  branch: 0
+  prerequisites:
+  - {fileID: 11400000, guid: a2955157f835c994aad7b5a363eaa3e9, type: 2}
+  depthInTree: 4
+  block: chemistry_entry
+  treeX: -1
+  treeY: -1
+  requiredWorld: world_chemistry
+  world: world_chemistry
+  costBaseCurrency: 210000
+  costPrestigeCurrency: 0
+  durationSeconds: 60
+  fieldCooldownMult: 1
+  effects: []
+  unlocksItems: []
+  unlocksRecipes:
+  - {fileID: 11400000, guid: 74afe478801c28343ac2e768886ef373, type: 2}
+  unlocksBuildings:
+  - {fileID: 11400000, guid: d23ee62fbaff99d46b289f1da5f9aa6a, type: 2}
+  - {fileID: 11400000, guid: b7bce6d7cfb401441b0539149a4878e4, type: 2}
+  unlocksGridExpansion: 0
+  unlocksResearch: []
+  resetsOnPrestige: 1
+  codexEntry: 'Water never runs out on Earth: it evaporates, rains and flows back.
+    Close a loop the same way and the same atoms work for you again and again.'

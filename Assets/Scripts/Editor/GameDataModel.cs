@@ -31,6 +31,7 @@ namespace MobileIdleBuilder.Editor
         public MegastructureJson         megastructure   = new();
         public WorldTasksJson            world_tasks     = new();
         public List<WorldTasksJson>      more_world_tasks = new();  // the other worlds' delivery tasks (2026-11-23)
+        public List<CycleJson>           cycles          = new();   // closed reaction cycles (feature-chem-cycles.md)
 
         /// <summary>Ensures no list field is null after deserialization.</summary>
         public void Initialize()
@@ -54,6 +55,7 @@ namespace MobileIdleBuilder.Editor
             world_tasks     ??= new WorldTasksJson();
             world_tasks.Initialize();
             more_world_tasks ??= new List<WorldTasksJson>();
+            cycles          ??= new List<CycleJson>();
             foreach (var t in more_world_tasks) t?.Initialize();
 
             foreach (var r in research)       r?.Initialize();
@@ -81,6 +83,15 @@ namespace MobileIdleBuilder.Editor
         public string                 world              = "";
         public string                 completion_message = "";
         public List<TutorialStepJson> steps              = new();
+        /// <summary>Chapters added later: players past <c>first_step</c> who have not reached it are taken back to it.</summary>
+        public List<TutorialChapterJson> chapters        = new();
+    }
+
+    [Serializable]
+    internal class TutorialChapterJson
+    {
+        public string id         = "";
+        public string first_step = "";
     }
 
     [Serializable]
@@ -243,6 +254,8 @@ namespace MobileIdleBuilder.Editor
         public string                     unlocks_research    = "";
         public bool                       is_simplified       = false;
         public string                     simplification_note = "";
+        public float                      heat                = 0f;   // entropy per craft wherever it runs (cycle steps)
+        public float                      loop_entropy        = 0f;   // entropy per craft on a complete cycle loop, instead of heat
 
         public void Initialize()
         {
@@ -324,6 +337,7 @@ namespace MobileIdleBuilder.Editor
         public float                  flow_draw                  = 0f;      // L/s a building takes from its stream
         public string                 world                      = "";      // world id it is built in ("" = every world)
         public bool                   is_item_filter             = false;
+        public bool                   is_storage                 = false;   // Storage building (docs/agents/tasks/feature-chem-cycles.md)
         public bool                   assignable_outputs         = false;
         public string[]               recipe_mode_labels         = null;
         public string[]               recipe_mode_prefixes       = null;
@@ -613,6 +627,33 @@ namespace MobileIdleBuilder.Editor
         public string   field_id     = "";
         /// <summary>BuildingRecipeSet only: recipe_id the building_id building must be set to.</summary>
         public int      recipe_id    = -1;
+        /// <summary>CycleRunning only: the cycle id a Storage's loop must complete.</summary>
+        public string   cycle_id     = "";
+    }
+
+    [Serializable]
+    internal class CycleJson
+    {
+        public string                id           = "";
+        public string                display_name = "";
+        public string                description  = "";
+        public string                research     = "";
+        public List<CycleStepJson>   steps        = new();
+        public List<CycleTargetJson> loop_target  = new();
+    }
+
+    [Serializable]
+    internal class CycleStepJson
+    {
+        public string recipe          = "";
+        public int    crafts_per_loop = 1;
+    }
+
+    [Serializable]
+    internal class CycleTargetJson
+    {
+        public string item     = "";
+        public int    quantity = 1;
     }
 
     [Serializable]

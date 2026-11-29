@@ -39,3 +39,5 @@ MonoBehaviour:
   unlocksResearch: {fileID: 0}
   isSimplified: 1
   simplificationNote: U-238 really takes 4.5 billion years; here it takes seconds.
+  heat: 0
+  loopEntropy: 0

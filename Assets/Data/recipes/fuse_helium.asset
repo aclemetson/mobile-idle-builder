@@ -42,3 +42,5 @@ MonoBehaviour:
   isSimplified: 1
   simplificationNote: The proton-proton chain turns two protons into neutrons; the
     two neutrinos and the gamma rays from positron annihilation escape as entropy.
+  heat: 0
+  loopEntropy: 0

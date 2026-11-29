@@ -41,3 +41,5 @@ MonoBehaviour:
   unlocksResearch: {fileID: 0}
   isSimplified: 1
   simplificationNote: titanium + carbon fiber
+  heat: 0
+  loopEntropy: 0

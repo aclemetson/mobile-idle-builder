@@ -95,6 +95,90 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(3, ts.CurrentStepIndex);
         }
 
+        // ── Chapters added later (the Chemistry cycle chapter, 2026-11-28) ─────
+
+        void AddChapterAtW2() =>
+            _chem.chapters = new[] { new TutorialChapter { id = "cycle", firstStepId = "w2" } };
+
+        [Test]
+        public void FinishedBeforeAChapterExisted_IsTakenBackToItOnce()
+        {
+            AddChapterAtW2();
+            var save = new SaveData();
+            var slot = TutorialFlows.Slot(save, "world_chemistry", create: true);
+            slot.done = true;
+            slot.currentStepId = "w3";
+            slot.chapters = null;                                   // an older save
+
+            var ts = new TutorialStateData();
+            TutorialFlows.Load(ref ts, save, _chem);
+            Assert.IsTrue(ts.IsActive, "the finished tutorial reopens for the new chapter");
+            Assert.AreEqual(1, ts.CurrentStepIndex, "at the chapter's first step, not the start");
+
+            // Playing it through records the chapter; the next visit leaves the tutorial finished.
+            TutorialFlowSO.SetCurrentForTesting(_chem);
+            TutorialFlows.Store(save, ts);
+            CollectionAssert.Contains(slot.chapters, "cycle");
+            TutorialFlows.Store(save, new TutorialStateData { IsActive = false, CurrentStepIndex = 3 });
+
+            var again = new TutorialStateData();
+            TutorialFlows.Load(ref again, save, _chem);
+            Assert.IsFalse(again.IsActive);
+        }
+
+        [Test]
+        public void StoppedPastANewChapter_GoesBackToIt()
+        {
+            AddChapterAtW2();
+            var save = new SaveData();
+            var slot = TutorialFlows.Slot(save, "world_chemistry", create: true);
+            slot.currentStepId = "w3";                              // the old last step, now after the chapter
+
+            var ts = new TutorialStateData();
+            TutorialFlows.Load(ref ts, save, _chem);
+
+            Assert.IsTrue(ts.IsActive);
+            Assert.AreEqual(1, ts.CurrentStepIndex);
+        }
+
+        [Test]
+        public void PlayingThroughAChapter_RecordsIt_SoNoCatchUpFollows()
+        {
+            AddChapterAtW2();
+            var save = new SaveData();
+            TutorialFlowSO.SetCurrentForTesting(_chem);
+            TutorialFlows.Store(save, new TutorialStateData { IsActive = true, CurrentStepIndex = 0 });
+            Assert.IsEmpty(TutorialFlows.Slot(save, "world_chemistry", create: false).chapters, "not reached yet");
+
+            TutorialFlows.Store(save, new TutorialStateData { IsActive = true, CurrentStepIndex = 2 });
+            var ts = new TutorialStateData();
+            TutorialFlows.Load(ref ts, save, _chem);
+
+            Assert.AreEqual(2, ts.CurrentStepIndex, "resumes where it was; the chapter was played");
+        }
+
+        [Test]
+        public void NewPlayer_MeetsTheChapterInOrder()
+        {
+            AddChapterAtW2();
+            var ts = new TutorialStateData();
+            TutorialFlows.Load(ref ts, new SaveData(), _chem);
+            Assert.AreEqual(0, ts.CurrentStepIndex);
+        }
+
+        [Test]
+        public void ChemistryTutorial_CycleChapter_OpensWithItsOwnGrant()
+        {
+            var chem = Resources.Load<WorldDatabaseSO>("WorldDatabase")?.allWorlds?
+                .FirstOrDefault(w => w != null && w.id == WorldGate.Chemistry);
+            Assert.IsNotNull(chem?.tutorialFlow, "WorldDatabase missing: run Import Game Data");
+            var flow = chem.tutorialFlow;
+            var chapter = flow.chapters.Single(c => c.id == "water_cycle");
+            var first = flow.steps.Single(s => s.id == chapter.firstStepId);
+            Assert.Greater(first.rewardEntropy, 0, "a returning player can pay for the chapter");
+            Assert.AreEqual(1020000, flow.steps.Sum(s => s.rewardEntropy), "new players get the same total grant");
+        }
+
         [Test]
         public void ResetWorld_StartsThatWorldsTutorialOver_OnlyForThatWorld()
         {

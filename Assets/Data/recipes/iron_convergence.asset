@@ -42,3 +42,5 @@ MonoBehaviour:
   isSimplified: 1
   simplificationNote: 'The two ends meet: Manganese from fusion and Cobalt from the
     descent.'
+  heat: 0
+  loopEntropy: 0

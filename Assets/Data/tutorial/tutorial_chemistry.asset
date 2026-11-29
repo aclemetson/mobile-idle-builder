@@ -30,6 +30,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -61,6 +62,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -92,6 +94,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -123,6 +126,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -155,6 +159,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -186,6 +191,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: hydrogen_gas_field
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -217,6 +223,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: oxygen_gas_field
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -248,6 +255,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -279,6 +287,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -310,6 +319,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: 31
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -343,6 +353,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -374,6 +385,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -381,6 +393,362 @@ MonoBehaviour:
       dialogue: {fileID: 11400000, guid: ff6fc5db69392d546b77b8ee1e3af969, type: 2}
       highlightTarget: calorimeter
       highlightMode: 2
+      blockCollection: 0
+      collectionFilter: None
+      pulseButtonId: 
+      demonHighlightItemIds: 
+      buildingInteractionGate: 0
+      lockedMessages: []
+    lockedResearchIds: []
+    isSubstep: 0
+    rewardEntropy: 0
+  - id: chem_cycle_grant
+    hintText: 
+    advanceCondition:
+      type: 0
+      anyOf: 0
+      items: []
+      uiEventId: 
+      researchId: 
+      minCount: 0
+      buildingType: -1
+      buildingIsEntropySink: 0
+      fromBuildingType: -1
+      minLevel: 0
+      fieldId: 
+      recipeId: -1
+      cycleId: 
+    skipCondition:
+      researchId: 
+      skipToId: 
+    onEnter:
+      dialogue: {fileID: 0}
+      highlightTarget: 
+      highlightMode: 0
+      blockCollection: 0
+      collectionFilter: None
+      pulseButtonId: 
+      demonHighlightItemIds: 
+      buildingInteractionGate: 0
+      lockedMessages: []
+    lockedResearchIds: []
+    isSubstep: 0
+    rewardEntropy: 320000
+  - id: chem_cycle_intro
+    hintText: 
+    advanceCondition:
+      type: 3
+      anyOf: 0
+      items: []
+      uiEventId: dialogue_complete
+      researchId: 
+      minCount: 0
+      buildingType: -1
+      buildingIsEntropySink: 0
+      fromBuildingType: -1
+      minLevel: 0
+      fieldId: 
+      recipeId: -1
+      cycleId: 
+    skipCondition:
+      researchId: 
+      skipToId: 
+    onEnter:
+      dialogue: {fileID: 11400000, guid: 84b91d0cf83190e4c85e905931821d8b, type: 2}
+      highlightTarget: 
+      highlightMode: 0
+      blockCollection: 0
+      collectionFilter: None
+      pulseButtonId: 
+      demonHighlightItemIds: 
+      buildingInteractionGate: 0
+      lockedMessages: []
+    lockedResearchIds: []
+    isSubstep: 0
+    rewardEntropy: 0
+  - id: chem_research_cycle
+    hintText: Open Research and study the Water Cycle (it needs the Chemistry Lab).
+    advanceCondition:
+      type: 4
+      anyOf: 0
+      items: []
+      uiEventId: 
+      researchId: water_cycle
+      minCount: 0
+      buildingType: -1
+      buildingIsEntropySink: 0
+      fromBuildingType: -1
+      minLevel: 0
+      fieldId: 
+      recipeId: -1
+      cycleId: 
+    skipCondition:
+      researchId: 
+      skipToId: 
+    onEnter:
+      dialogue: {fileID: 0}
+      highlightTarget: 
+      highlightMode: 0
+      blockCollection: 0
+      collectionFilter: None
+      pulseButtonId: btn-research
+      demonHighlightItemIds: 
+      buildingInteractionGate: 0
+      lockedMessages: []
+    lockedResearchIds: []
+    isSubstep: 0
+    rewardEntropy: 0
+  - id: chem_place_storage
+    hintText: Place a Storage with its corner on the glowing tile, above the first
+      stream.
+    advanceCondition:
+      type: 5
+      anyOf: 0
+      items: []
+      uiEventId: 
+      researchId: 
+      minCount: 1
+      buildingType: 31
+      buildingIsEntropySink: 0
+      fromBuildingType: -1
+      minLevel: 0
+      fieldId: 
+      recipeId: -1
+      cycleId: 
+    skipCondition:
+      researchId: 
+      skipToId: 
+    onEnter:
+      dialogue: {fileID: 11400000, guid: c9ac38124471c2e42b4ed4e4303bcdf6, type: 2}
+      highlightTarget: cells:7,11
+      highlightMode: 1
+      blockCollection: 0
+      collectionFilter: None
+      pulseButtonId: btn-place-storage
+      demonHighlightItemIds: 
+      buildingInteractionGate: 0
+      lockedMessages: []
+    lockedResearchIds: []
+    isSubstep: 0
+    rewardEntropy: 0
+  - id: chem_place_spring_2
+    hintText: Place a second Spring on the glowing tile.
+    advanceCondition:
+      type: 5
+      anyOf: 0
+      items: []
+      uiEventId: 
+      researchId: 
+      minCount: 2
+      buildingType: 29
+      buildingIsEntropySink: 0
+      fromBuildingType: -1
+      minLevel: 0
+      fieldId: 
+      recipeId: -1
+      cycleId: 
+    skipCondition:
+      researchId: 
+      skipToId: 
+    onEnter:
+      dialogue: {fileID: 11400000, guid: c06bc80a9626c604d84fcd81e8154759, type: 2}
+      highlightTarget: cells:8,14
+      highlightMode: 1
+      blockCollection: 0
+      collectionFilter: None
+      pulseButtonId: btn-place-spring
+      demonHighlightItemIds: 
+      buildingInteractionGate: 0
+      lockedMessages: []
+    lockedResearchIds: []
+    isSubstep: 0
+    rewardEntropy: 0
+  - id: chem_draw_loop
+    hintText: Trace a channel from below the new Spring round in a U and end it on
+      the tile above the Storage's left half.
+    advanceCondition:
+      type: 8
+      anyOf: 0
+      items: []
+      uiEventId: 
+      researchId: 
+      minCount: 1
+      buildingType: 31
+      buildingIsEntropySink: 0
+      fromBuildingType: 29
+      minLevel: 0
+      fieldId: 
+      recipeId: -1
+      cycleId: 
+    skipCondition:
+      researchId: 
+      skipToId: 
+    onEnter:
+      dialogue: {fileID: 0}
+      highlightTarget: cells:8,13>7,13
+      highlightMode: 1
+      blockCollection: 0
+      collectionFilter: None
+      pulseButtonId: btn-place-conveyor
+      demonHighlightItemIds: 
+      buildingInteractionGate: 0
+      lockedMessages: []
+    lockedResearchIds: []
+    isSubstep: 0
+    rewardEntropy: 0
+  - id: chem_loop_synth
+    hintText: Place a Molecular Synthesizer under the loop on the glowing tile and
+      set it to Water.
+    advanceCondition:
+      type: 12
+      anyOf: 0
+      items: []
+      uiEventId: 
+      researchId: 
+      minCount: 2
+      buildingType: 8
+      buildingIsEntropySink: 0
+      fromBuildingType: -1
+      minLevel: 0
+      fieldId: 
+      recipeId: 31
+      cycleId: 
+    skipCondition:
+      researchId: 
+      skipToId: 
+    onEnter:
+      dialogue: {fileID: 11400000, guid: cc1e80bc62a12ae4dbbdf0b76d48c7a1, type: 2}
+      highlightTarget: cells:9,12
+      highlightMode: 1
+      blockCollection: 0
+      collectionFilter: None
+      pulseButtonId: btn-place-molecular_synthesizer
+      demonHighlightItemIds: 
+      buildingInteractionGate: 0
+      lockedMessages: []
+    lockedResearchIds: []
+    isSubstep: 0
+    rewardEntropy: 0
+  - id: chem_place_electrolyzer
+    hintText: Place an Electrolyzer on the glowing tile inside the U.
+    advanceCondition:
+      type: 12
+      anyOf: 0
+      items: []
+      uiEventId: 
+      researchId: 
+      minCount: 0
+      buildingType: 32
+      buildingIsEntropySink: 0
+      fromBuildingType: -1
+      minLevel: 0
+      fieldId: 
+      recipeId: 398
+      cycleId: 
+    skipCondition:
+      researchId: 
+      skipToId: 
+    onEnter:
+      dialogue: {fileID: 11400000, guid: 6525842b794c587458e5e4be8cf21cf8, type: 2}
+      highlightTarget: cells:10,14
+      highlightMode: 1
+      blockCollection: 0
+      collectionFilter: None
+      pulseButtonId: btn-place-electrolyzer
+      demonHighlightItemIds: 
+      buildingInteractionGate: 0
+      lockedMessages: []
+    lockedResearchIds: []
+    isSubstep: 0
+    rewardEntropy: 0
+  - id: chem_storage_target
+    hintText: Tap the Storage and press Use Water Cycle.
+    advanceCondition:
+      type: 13
+      anyOf: 0
+      items: []
+      uiEventId: 
+      researchId: 
+      minCount: 0
+      buildingType: -1
+      buildingIsEntropySink: 0
+      fromBuildingType: -1
+      minLevel: 0
+      fieldId: 
+      recipeId: -1
+      cycleId: 
+    skipCondition:
+      researchId: 
+      skipToId: 
+    onEnter:
+      dialogue: {fileID: 0}
+      highlightTarget: storage
+      highlightMode: 2
+      blockCollection: 0
+      collectionFilter: None
+      pulseButtonId: 
+      demonHighlightItemIds: 
+      buildingInteractionGate: 0
+      lockedMessages: []
+    lockedResearchIds: []
+    isSubstep: 0
+    rewardEntropy: 0
+  - id: chem_cycle_running
+    hintText: Watch the Storage fill the loop from the first stream. Then the cycle
+      runs.
+    advanceCondition:
+      type: 14
+      anyOf: 0
+      items: []
+      uiEventId: 
+      researchId: 
+      minCount: 0
+      buildingType: -1
+      buildingIsEntropySink: 0
+      fromBuildingType: -1
+      minLevel: 0
+      fieldId: 
+      recipeId: -1
+      cycleId: water_cycle
+    skipCondition:
+      researchId: 
+      skipToId: 
+    onEnter:
+      dialogue: {fileID: 0}
+      highlightTarget: 
+      highlightMode: 0
+      blockCollection: 0
+      collectionFilter: None
+      pulseButtonId: 
+      demonHighlightItemIds: 
+      buildingInteractionGate: 0
+      lockedMessages: []
+    lockedResearchIds: []
+    isSubstep: 0
+    rewardEntropy: 0
+  - id: chem_cycle_done
+    hintText: 
+    advanceCondition:
+      type: 3
+      anyOf: 0
+      items: []
+      uiEventId: dialogue_complete
+      researchId: 
+      minCount: 0
+      buildingType: -1
+      buildingIsEntropySink: 0
+      fromBuildingType: -1
+      minLevel: 0
+      fieldId: 
+      recipeId: -1
+      cycleId: 
+    skipCondition:
+      researchId: 
+      skipToId: 
+    onEnter:
+      dialogue: {fileID: 11400000, guid: 0ad7b2740c1d8af4fb7271e2d3267790, type: 2}
+      highlightTarget: 
+      highlightMode: 0
       blockCollection: 0
       collectionFilter: None
       pulseButtonId: 
@@ -405,6 +773,7 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
@@ -421,3 +790,6 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+  chapters:
+  - id: water_cycle
+    firstStepId: chem_cycle_grant

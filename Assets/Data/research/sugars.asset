@@ -40,5 +40,6 @@ MonoBehaviour:
   unlocksGridExpansion: 0
   unlocksResearch:
   - {fileID: 11400000, guid: d52c36fb019a9ae43aedfbee7ae364d1, type: 2}
+  - {fileID: 11400000, guid: d45b807ec782ff24db5dde41e2c19e51, type: 2}
   resetsOnPrestige: 1
   codexEntry: Sugars

@@ -40,3 +40,5 @@ MonoBehaviour:
   isSimplified: 1
   simplificationNote: Real D + D fusion usually makes helium-3 or tritium; here it
     goes straight to helium-4.
+  heat: 0
+  loopEntropy: 0

@@ -437,6 +437,10 @@ namespace MobileIdleBuilder
                 {
                     AddFilterSection(_inspectorEntity);
                 }
+                else if (buildingSO.isStorage)
+                {
+                    AddStorageSection(_inspectorEntity);
+                }
                 else if (buildingSO.supportedRecipes != null)
                 {
                     // Only offer recipes whose gating research has been purchased. Research-gating
@@ -1116,6 +1120,146 @@ namespace MobileIdleBuilder
             AddFilterRow(entity, rules, sides, PortFilterRules.Everything, "Everything else");
         }
 
+        // ── Storage (chem cycles, docs/agents/tasks/feature-chem-cycles.md) ────
+
+        /// <summary>
+        /// A Storage's loop list: one row per listed or arrived item with a count stepper (0 = not kept), whether
+        /// Loop out leads back to Loop in, and what the loop holds against the list's budget (elements for
+        /// chemistry items).
+        /// </summary>
+        private void AddStorageSection(Entity entity)
+        {
+            if (!_em.HasBuffer<StorageTarget>(entity)) return;
+            var targets = StorageSystem.ReadTargets(_em, entity);
+
+            AddInspectorRow(_inspectorRecipes, "—— Loop ——");
+            var status = _em.HasComponent<StorageStatus>(entity) ? _em.GetComponentData<StorageStatus>(entity) : default;
+            if (targets.Count == 0)
+                AddInspectorRow(_inspectorRecipes, "Nothing kept: every arrival leaves by Overflow. Set counts below.");
+            else if (status.Closed == 0)
+                AddInspectorRow(_inspectorRecipes, "Not a closed loop: run Loop out through your buildings and back into Loop in.");
+            else
+                AddInspectorRow(_inspectorRecipes, $"Closed loop through {status.Buildings} building{(status.Buildings == 1 ? "" : "s")}.");
+            if (status.OverList != 0)
+                AddInspectorRow(_inspectorRecipes, "The loop holds more than its list: something on it adds material. " +
+                                                   "Feed the Storage instead (Feed in, its other input).");
+
+            if (_em.HasBuffer<StorageLoopCount>(entity))
+            {
+                var counts = _em.GetBuffer<StorageLoopCount>(entity, isReadOnly: true);
+                var parts  = new List<string>();
+                for (int i = 0; i < counts.Length; i++)
+                {
+                    string name = StorageRules.ElementSymbol(counts[i].Key) ?? ItemName(counts[i].Key);
+                    parts.Add($"{name} {counts[i].Have}/{counts[i].Want}");
+                }
+                if (parts.Count > 0) AddInspectorRow(_inspectorRecipes, "In the loop: " + string.Join(" · ", parts));
+            }
+
+            if (_em.HasBuffer<StorageStock>(entity))
+            {
+                var stock = _em.GetBuffer<StorageStock>(entity, isReadOnly: true);
+                var parts = new List<string>();
+                for (int i = 0; i < stock.Length; i++) parts.Add($"{stock[i].Quantity} {ItemName(stock[i].ItemID)}");
+                AddInspectorRow(_inspectorRecipes, parts.Count > 0 ? "Reserve: " + string.Join(", ", parts) : "Reserve: empty");
+            }
+            if (status.Overflowed > 0) AddInspectorRow(_inspectorRecipes, $"Sent to Overflow: {status.Overflowed}");
+            AddStorageCycleRows(entity, status);
+
+            var items = new List<int>();
+            foreach (var (id, _) in targets) items.Add(id);
+            if (_em.HasBuffer<FilterSeenItem>(entity))
+            {
+                var seen = _em.GetBuffer<FilterSeenItem>(entity, isReadOnly: true);
+                for (int i = 0; i < seen.Length; i++) if (!items.Contains(seen[i].ItemID)) items.Add(seen[i].ItemID);
+            }
+            AddInspectorRow(_inspectorRecipes, "—— Keep in the loop ——");
+            if (items.Count == 0)
+                AddInspectorRow(_inspectorRecipes, "Belt items into Loop in. Each item that arrives gets a row here.");
+            foreach (int itemId in items)
+                AddStorageRow(entity, targets, itemId);
+        }
+
+        /// <summary>
+        /// Chem cycles: which cycle the loop runs (or which steps it still lacks), and a button per researched cycle
+        /// that fills the loop list with what that cycle keeps going round.
+        /// </summary>
+        private void AddStorageCycleRows(Entity entity, StorageStatus status)
+        {
+            var complete = Cycles.At(status.Cycle - 1);
+            if (complete != null)
+                AddInspectorRow(_inspectorRecipes, status.Closed == 0
+                    ? $"{complete.displayName}: every step is here, but the loop is not closed."
+                    : status.OverList != 0 || !_em.HasBuffer<StorageTarget>(entity) || _em.GetBuffer<StorageTarget>(entity, isReadOnly: true).Length == 0
+                        ? $"{complete.displayName}: every step is here. Keep it on its list to earn loop entropy."
+                        : $"{complete.displayName}: running. Its steps pay loop entropy every craft.");
+            else if (Cycles.At(status.NearCycle - 1) is { } near && _em.HasBuffer<StorageLoopRecipe>(entity))
+            {
+                var onLoop = new HashSet<int>();
+                var buf = _em.GetBuffer<StorageLoopRecipe>(entity, isReadOnly: true);
+                for (int i = 0; i < buf.Length; i++) onLoop.Add(buf[i].RecipeID);
+                var missing = new List<string>();
+                foreach (var s in near.steps)
+                    if (!onLoop.Contains(s.recipeId))
+                        missing.Add(string.IsNullOrEmpty(s.building) ? s.displayName : $"{s.displayName} ({s.building})");
+                AddInspectorRow(_inspectorRecipes, $"{near.displayName}: missing {string.Join(", ", missing)}.");
+            }
+
+            var research = ResearchService.Instance;
+            foreach (var c in Cycles.All)
+            {
+                if (c?.loopTarget == null || c.loopTarget.Length == 0) continue;
+                if (!string.IsNullOrEmpty(c.research) && (research == null || !research.IsUnlocked(c.research))) continue;
+                var captured = c;
+                var btn = _ui.Take<Button>(_inspectorRecipes, "use-cycle");
+                string text = $"Use {c.displayName}";
+                if (btn.text != text) btn.text = text;
+                btn.AddToClassList("craft-btn");
+                ListTapRouter.Register(_inspectorRecipes, btn, () =>
+                {
+                    if (!_ecsReady || !_em.Exists(entity) || !_em.HasBuffer<StorageTarget>(entity)) return;
+                    var list = new List<(int, int)>();
+                    foreach (var t in captured.loopTarget)
+                        if (t.itemId >= 0 && list.Count < StorageRules.MaxTargets) list.Add((t.itemId, t.quantity));
+                    StorageSystem.WriteTargets(_em.GetBuffer<StorageTarget>(entity), list);
+                    SaveManager.Instance?.SaveLocal();
+                    RefreshInspectorContent();
+                });
+            }
+        }
+
+        private void AddStorageRow(Entity entity, List<(int itemId, int count)> targets, int itemId)
+        {
+            int count = StorageRules.CountOf(targets, itemId);
+            var row = _ui.Take<VisualElement>(_inspectorRecipes, "storage-row");
+            row.AddToClassList("filter-row");
+            ItemIcon(row, ItemDatabase.Instance?.Get(itemId)?.icon);
+            _ui.Label(row, "name", ItemName(itemId), "filter-row__name");
+            foreach (int delta in new[] { -1, 0, 1 })
+            {
+                int captured = delta;
+                var btn = _ui.Take<Button>(row, "step");
+                string text = delta < 0 ? "-" : delta > 0 ? "+" : count.ToString();
+                if (btn.text != text) btn.text = text;
+                btn.AddToClassList("filter-side-btn");
+                btn.EnableInClassList("filter-side-btn--on", delta == 0 && count > 0);
+                if (delta == 0) continue;
+                ListTapRouter.Register(_inspectorRecipes, btn, () =>
+                {
+                    if (!_ecsReady || !_em.Exists(entity) || !_em.HasBuffer<StorageTarget>(entity)) return;
+                    var live = StorageSystem.ReadTargets(_em, entity);
+                    if (!StorageRules.SetCount(live, itemId, StorageRules.CountOf(live, itemId) + captured))
+                    {
+                        InventoryPopupController.NotifyWarning($"A Storage keeps up to {StorageRules.MaxTargets} items.");
+                        return;
+                    }
+                    StorageSystem.WriteTargets(_em.GetBuffer<StorageTarget>(entity), live);
+                    SaveManager.Instance?.SaveLocal();
+                    RefreshInspectorContent();
+                });
+            }
+        }
+
         // ── Stream stacks (Chemistry, 2026-11-27) ──────────────────────────────
 
         /// <summary>
@@ -1455,7 +1599,8 @@ namespace MobileIdleBuilder
                 Progress        = 0f,
                 InputsSatisfied = false,
                 IsCrafting      = false,
-                ByproductEntropy = recipe.EscapeEntropyPerCraft
+                ByproductEntropy = recipe.EscapeEntropyPerCraft,
+                LoopEntropy      = recipe.loopEntropy
             });
 
             var inputBuf = _em.GetBuffer<RecipeInputSlot>(entity);

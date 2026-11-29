@@ -85,6 +85,7 @@ namespace MobileIdleBuilder
         public string[] inputSlotLabels;    // e.g. ["Protons", "Neutrons", "Electrons"]
         public bool isEntropySink;          // true = Maxwell's Demon; items in input buffer are consumed for entropy
         public bool isItemFilter;           // true = Filter (#321): routes each item to the output side its rules pick
+        public bool isStorage;              // true = Storage (chem cycles): keeps a loop on budget; 1st output Loop out, 2nd Overflow
         public bool assignableOutputs;      // true = the player picks which output side each product leaves by (#322)
         public string[] recipeModeLabels;   // e.g. Slow / Fast: the inspector shows one recipe group at a time (#322)
         public string[] recipeModePrefixes; // recipe id prefix for each mode, same order as recipeModeLabels

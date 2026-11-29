@@ -272,6 +272,9 @@ namespace MobileIdleBuilder
                 if (_em.HasComponent<StreamStack>(e))
                     bsd.stackSize = _em.GetComponentData<StreamStack>(e).Size;
 
+                if (_em.HasBuffer<StorageTarget>(e))
+                    bsd.storageTargets = StorageRules.Flatten(StorageSystem.ReadTargets(_em, e));
+
                 grid.buildings.Add(bsd);
             }
             entities.Dispose();
@@ -518,7 +521,8 @@ namespace MobileIdleBuilder
                         storageLevel: Mathf.Max(1, bsd.storageLevel),
                         inputLevel:   Mathf.Max(1, bsd.inputLevel),
                         portFilters:  bsd.portFilters,
-                        stackSize:    bsd.stackSize);
+                        stackSize:    bsd.stackSize,
+                        storageTargets: bsd.storageTargets);
                 }
             }
 
@@ -718,7 +722,8 @@ namespace MobileIdleBuilder
                     CraftTimeSeconds = recipe.baseCraftTime > 0f ? recipe.baseCraftTime : 1f,
                     InputItemIds     = inputIds,
                     InputQuantities  = inputQtys,
-                    ByproductEntropy = recipe.EscapeEntropyPerCraft
+                    ByproductEntropy = recipe.EscapeEntropyPerCraft,
+                    LoopEntropy      = recipe.loopEntropy
                 };
             }
 
@@ -762,7 +767,8 @@ namespace MobileIdleBuilder
                     speedMult,
                     DateTime.UtcNow.ToString("O"),
                     SurplusSale.CurrentFraction(),
-                    getManagerOutputMultiplier);
+                    getManagerOutputMultiplier,
+                    id => buildingLookup.TryGetValue(id, out var st) && st.building.isStorage);
                 MirrorActiveSiteSnapshot(save);
                 GameLogger.Debug($"[Idle] RebuildIdleSnapshot (streams) — chains={save.idleSnapshot?.chains?.Count ?? 0}");
                 return;

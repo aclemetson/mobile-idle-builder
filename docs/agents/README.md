@@ -39,6 +39,7 @@ Each task file opens with its own Required-reading line and a Status line; updat
 | `tasks/feature-worlds-chem-bio.md` — Chemistry & Biology tracks (worlds) | Phases 1–5 done (PRs #119–128); only P6 economy re-tier remains | XL (5 phases + deferred re-tier) |
 | `tasks/feature-pve-tournaments.md` — weekly 24h league tournaments (UGS Cloud Code), nicknames, item stars | phases 1-5 merged (#492-#496), phase 6 on feat/pve-6-onboarding | XL (6 phases) |
 | `tasks/feature-economy-crystals.md` — server-held Crystals (Cloud Code + Cloud Save balance, checked grants, Google Play receipt checks) behind `economy.enabled` | code complete (PRs #612-#617), rollout pending (settings item + flag) | XL (6 PRs) |
+| `tasks/feature-chem-cycles.md` — Chemistry cycles (water, methane, nitrogen, methanol, photosynthesis) + Storage building (all worlds), loop pay 1.5x wage | built 2026-11-28, PRs #621-#625 (stacked) into integration/2026-11-28b; later cycles not yet played | XL (5 PRs) |
 | `tasks/feature-account-deletion.md` — Settings "Delete account" (store requirement) + Cloud Code `DeleteMyData` | built on feat/account-deletion, on-device check pending | M |
 
 ### Done (`tasks/archive/`)

@@ -50,7 +50,7 @@ namespace MobileIdleBuilder
         public bool PlaceBuilding(int gridX, int gridY, BuildingSO building, RecipeSO recipe,
                                   int? outputDirection = null, int rotation = 0, bool flipped = false,
                                   int speedLevel = 1, int storageLevel = 1, int inputLevel = 1,
-                                  int[] portFilters = null, int stackSize = 1)
+                                  int[] portFilters = null, int stackSize = 1, int[] storageTargets = null)
         {
             int fw = 1, fh = 1;
             var baseFootprint = new UnityEngine.Vector2Int(1, 1);
@@ -118,7 +118,8 @@ namespace MobileIdleBuilder
                 CraftTime       = craftTime,
                 Progress        = 0f,
                 InputsSatisfied = false,
-                ByproductEntropy = recipe != null ? recipe.EscapeEntropyPerCraft : 0f
+                ByproductEntropy = recipe != null ? recipe.EscapeEntropyPerCraft : 0f,
+                LoopEntropy      = recipe != null ? recipe.loopEntropy : 0f
             });
 
             _em.SetComponentData(entity, new BuildingInventoryConfig
@@ -238,6 +239,8 @@ namespace MobileIdleBuilder
 
             if (building != null && (building.isItemFilter || building.assignableOutputs))
                 AddFilterComponents(entity, portFilters, building.isItemFilter);
+            if (building != null && building.isStorage)
+                AddStorageComponents(entity, storageTargets);
 
             GameLogger.Develop($"[BuildingPlacer] Placed '{building?.displayName ?? "Building"}' at ({gridX},{gridY}) footprint {fw}x{fh} rotation={rotation} flipped={flipped}");
             return true;
@@ -283,6 +286,21 @@ namespace MobileIdleBuilder
             BuildingMove.Apply(_em, e, building, gridX, gridY, rotation, flipped, outputDirection);
             GameLogger.Develop($"[BuildingPlacer] Moved '{building?.displayName ?? "Building"}' ({old.x},{old.y}) -> ({gridX},{gridY}) rotation={rotation} flipped={flipped}");
             return true;
+        }
+
+        /// <summary>Storage (chem cycles): its loop list (saved, or empty) and the buffers StorageSystem uses.</summary>
+        private void AddStorageComponents(Entity entity, int[] storageTargets)
+        {
+            _em.AddComponent<StorageTag>(entity);
+            _em.AddComponentData(entity, new StorageStatus());
+            _em.AddBuffer<StorageLoopRecipe>(entity);
+            _em.AddBuffer<StorageStock>(entity);
+            _em.AddBuffer<StorageOverflowSlot>(entity);
+            _em.AddBuffer<StorageFeedSlot>(entity);
+            _em.AddBuffer<StorageRoom>(entity);
+            _em.AddBuffer<StorageLoopCount>(entity);
+            _em.AddBuffer<FilterSeenItem>(entity);   // what has arrived, offered as rows in the inspector
+            StorageSystem.WriteTargets(_em.AddBuffer<StorageTarget>(entity), StorageRules.Parse(storageTargets));
         }
 
         /// <summary>

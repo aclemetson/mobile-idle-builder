@@ -37,3 +37,5 @@ MonoBehaviour:
   unlocksResearch: {fileID: 0}
   isSimplified: 0
   simplificationNote: 6 CH2O -> C6H12O6
+  heat: 0
+  loopEntropy: 0

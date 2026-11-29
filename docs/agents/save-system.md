@@ -85,6 +85,15 @@ One save per UGS player. A device only shares a save with another device when bo
 - **Banned accounts (`AccountSuspension`):** a ban in Unity Cloud keeps the player signed in but refuses every call with 403 / error code 57. The first such refusal (Cloud Save fetch or push, player name, any PvE call) marks the session suspended. `ReconcileWithCloud` then skips the sync (a refused load is never "no cloud save"), `PushAndRecord` and `PushAsync` stop, PvE calls return `PveErrors.Suspended` without a request, and `AccountSuspensionNotice` shows a one-time card. Not persisted: the next launch checks again.
 - **Dashboard requirement (manual):** the UGS Google identity provider must accept the iOS client id as well as the web client id (see `IOSGoogleSignInPostProcess`). Otherwise iPhones always fall back to guest, and the account row shows the error.
 
+## World tutorial chapters
+
+- `WorldTutorialSaveData.chapters` lists the chapter ids (`TutorialFlowSO.chapters`, from `world_tutorials[].chapters`) the player has reached; null in older saves. `TutorialFlows.Store` adds a chapter once the step index reaches its first step (or the flow is done); `TutorialFlows.Load` sends a player whose progress is past a chapter's first step without it recorded back to that step (`CatchUpStep`). Add a chapter whenever new steps go into a world tutorial that players may already have passed.
+
+## Storage loops (chem cycles)
+
+- The only saved Storage state is its loop list, `BuildingSaveData.storageTargets` (`StorageRules.Flatten`/`Parse`; null = empty, older saves). Building contents are not saved anywhere, so a Storage's reserve, Feed in and Overflow queues start empty after a load, like every building's slots; Feed in refills the loop from the sources. `RecipeProcessData.OnLoop` is runtime only: StorageSystem sets it again within half a second of a load.
+- Offline, `StreamIdleAnalyzer.CycleLoops` pays a complete Storage loop at its bottleneck rate (see `chemistry-biology.md` "Cycles").
+
 ## Idle/offline earnings
 
 - `GridSaveService.RebuildIdleSnapshot()` (end of `FlushToSave()`/`LoadGrid()`) walks the saved grid, computes producer→sink chains via `IdleGraphAnalyzer.BuildSnapshot`, baking in `prestigeSpeedMultiplier × boost × megastructure` (`speedMult`) and `prestigeOutputMultiplier × megastructure` into each source's output multiplier.
