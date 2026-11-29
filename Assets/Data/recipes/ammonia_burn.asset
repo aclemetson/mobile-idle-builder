@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad0a1c9f670886948bbbd2f31ea5750e, type: 3}
+  m_Name: ammonia_burn
+  m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.RecipeSO
+  id: ammonia_burn
+  displayName: Nitrogen Gas
+  methodLabel: 
+  recipeId: 401
+  tier: 3
+  category: 5
+  inputs:
+  - item: {fileID: 11400000, guid: d5b02317e42a8894987ece79732b5188, type: 2}
+    quantity: 4
+  - item: {fileID: 11400000, guid: b149446d56d2e3e4ab977d8bc471fadd, type: 2}
+    quantity: 3
+  neutronAdjustment: []
+  outputItem: {fileID: 11400000, guid: d0fea56aa6644c4419ff2c9bd9a53418, type: 2}
+  outputQuantity: 2
+  byproducts:
+  - item: {fileID: 11400000, guid: 6da36f93584ed4c40b3f73317bb4394a, type: 2}
+    quantity: 6
+  baseCraftTime: 30
+  manualCraftTime: 0
+  powerCostIsDynamic: 0
+  fixedPowerCostEV: 200
+  validBuildings:
+  - {fileID: 11400000, guid: fe6a6996d215d7c45bf082c189008b50, type: 2}
+  canCraftManually: 0
+  knownFromStart: 0
+  requiredResearch: {fileID: 11400000, guid: fdb42d62704052544a9692d2fc9ea71d, type: 2}
+  unlocksResearch: {fileID: 0}
+  isSimplified: 0
+  simplificationNote: 4 NH3 + 3 O2 -> 2 N2 + 6 H2O
+  heat: 4700
+  loopEntropy: 1700

@@ -64,7 +64,20 @@ namespace MobileIdleBuilder
         BeltSplitter,       // retired 2026-11-24 (belt splits replaced the building); kept for serialized values
         FusionReactor,      // star in a magnetic bottle
         NucleonHarvester,   // two field wells feeding one nucleon
-        Spring              // rock pool welling up into a stream (Chemistry). Appended: serialized ints stay put.
+        Spring,             // rock pool welling up into a stream (Chemistry). Appended: serialized ints stay put.
+        // Chemistry cycle buildings (ChemCycleStructure). Appended: serialized ints stay put.
+        Storage,            // holding tank with a status ring
+        Combustor,          // burner with a flickering flame
+        Electrolyzer,       // cell with two electrodes and rising bubbles
+        SabatierReactor,    // copper drum in a catalyst coil
+        Photobioreactor,    // green glass algae tubes
+        Calorimeter,        // iron furnace with a chimney vortex (CalorimeterStructure). Appended: serialized ints stay put.
+        ReactionFlask,      // Chemistry's Molecular Synthesizer: gas flask on a ring stand (ChemEquipmentStructure)
+        Extractor,          // drilling derrick on an element deposit (ChemEquipmentStructure)
+        // Physics energy constructs (EnergyConstructStructure, 2026-11-29). Appended: serialized ints stay put.
+        Harvester,          // the field drawn up into one particle
+        SpallationChamber,  // a neutron beam chipping protons off a heavy nucleus
+        FissionReactor      // a branching neutron chain over Cherenkov blue
     }
 
     /// <summary>
@@ -238,7 +251,10 @@ namespace MobileIdleBuilder
         BuildingUpgradeMin, // A building of the target type has a speed upgrade level >= minLevel
         FieldPurchasedMin,  // At least minCount purchases of fieldId this run (FieldPurchaseService)
         ItemCraftedMin,     // Each listed item was crafted at least quantity times this session (CraftLog), or is held
-        BuildingRecipeSet   // A building of the target type has recipeId as its active recipe (RecipeProcessData)
+        BuildingRecipeSet,  // minCount (at least 1) buildings of the target type have recipeId as their active recipe
+        StorageTargetSet,   // A Storage has at least one count on its setting (chem cycles)
+        CycleRunning,       // A Storage's closed loop completes cycleId (chem cycles)
+        StorageLoopClosed   // A Storage's Loop out channel comes back to the stream that feeds it (chem cycles)
     }
 
     /// <summary>How TutorialOverlayController highlights a world target when a step activates.</summary>

@@ -297,6 +297,7 @@ namespace MobileIdleBuilder.PveModule
         /// settlement skips them), then deletes every Cloud Save key they own, the game save included. Acts only on
         /// the caller; there is deliberately no player id argument. The client deletes the UGS account afterwards.
         /// Only the current bracket is cleared: the profile does not record older ones (they are settled history).
+        /// A Sign in with Apple token is revoked with Apple first (AppleTokens.RevokeAsync).
         /// Failures throw, so the client stops before deleting the account and the player can retry.
         /// </summary>
         [CloudCodeFunction("DeleteMyData")]
@@ -313,8 +314,11 @@ namespace MobileIdleBuilder.PveModule
                     (meta, lk) => store.SetCustom(bracketId, PveRules.MetaKey, meta, lk));
                 await store.DeleteCustom(bracketId, PveRules.MemberKey(ctx.PlayerId));
             }
+            // Sign in with Apple (#564): revoke the player's Apple token before its private record goes. Never throws,
+            // so a revoke failure (logged) does not block the deletion.
+            bool appleRevoked = await AppleTokens.RevokeAsync(_api, ctx, _log);
             await store.DeleteAllPlayerData(ctx.PlayerId);
-            return Done(ctx, new PveDeleteResponse { deleted = true });
+            return Done(ctx, new PveDeleteResponse { deleted = true, appleRevoked = appleRevoked });
         }
 
         // ── Board ─────────────────────────────────────────────────────────

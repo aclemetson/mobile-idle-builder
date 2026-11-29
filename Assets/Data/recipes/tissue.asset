@@ -37,3 +37,5 @@ MonoBehaviour:
   unlocksResearch: {fileID: 0}
   isSimplified: 1
   simplificationNote: cells
+  heat: 0
+  loopEntropy: 0

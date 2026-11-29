@@ -23,7 +23,9 @@ Shader "MobileIdleBuilder/StreamWater"
         _CausticsAcross ("Caustic Cells Across", Float) = 2.4
         _CellSize     ("Cell Size (world)", Float) = 1.5
         _EdgeFade     ("Edge Softness", Range(0.001, 0.5)) = 0.12
-        _Alpha        ("Opacity", Range(0, 1)) = 0.95
+        // 1 (2026-11-29): at 0.95 the bright gap between grid tiles showed through where water pieces meet (a Spring's
+        // spill, a joining channel). The banks stay soft through _EdgeFade.
+        _Alpha        ("Opacity", Range(0, 1)) = 1.0
     }
 
     SubShader

@@ -307,6 +307,38 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void OnACycleLoop_ACraftPaysItsLoopEntropy_InsteadOfItsHeat()
+        {
+            var progress = AddProgress(100);
+            var p = _em.GetComponentData<RecipeProcessData>(_buildingEntity);
+            p.ByproductEntropy = 5f;     // heat off the loop
+            p.LoopEntropy      = 40f;
+            p.OnLoop           = 1;
+            _em.SetComponentData(_buildingEntity, p);
+            AddToGlobalInventory(InputItemId, InputQty);
+
+            Tick(CraftTime);
+
+            Assert.AreEqual(140, _em.GetComponentData<PlayerProgressData>(progress).BaseCurrency,
+                "chem cycles: a step on a complete loop pays loop entropy, not heat");
+        }
+
+        [Test]
+        public void OffTheLoop_LoopEntropyIsNotPaid()
+        {
+            var progress = AddProgress(100);
+            var p = _em.GetComponentData<RecipeProcessData>(_buildingEntity);
+            p.ByproductEntropy = 5f;
+            p.LoopEntropy      = 40f;
+            _em.SetComponentData(_buildingEntity, p);
+            AddToGlobalInventory(InputItemId, InputQty);
+
+            Tick(CraftTime);
+
+            Assert.AreEqual(105, _em.GetComponentData<PlayerProgressData>(progress).BaseCurrency);
+        }
+
+        [Test]
         public void CompletedCraft_CountsByproductEntropyAsAutomationIncome()
         {
             AddProgress(100);

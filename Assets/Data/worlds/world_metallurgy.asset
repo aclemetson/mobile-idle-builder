@@ -25,3 +25,4 @@ MonoBehaviour:
     backgroundColor: {r: 0.09019608, g: 0.05882353, b: 0.039215688, a: 1}
     tileColor: {r: 0.2, g: 0.13725491, b: 0.101960786, a: 1}
     fieldTint: {r: 1, g: 0.8235294, b: 0.65882355, a: 1}
+    backdrop: 

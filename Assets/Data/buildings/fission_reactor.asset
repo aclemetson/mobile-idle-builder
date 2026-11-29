@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Fission Reactor
   description: 'A breeder: Uranium soaks up the reactor''s own neutrons and decays
     into Neptunium, then Plutonium.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 8d592d4784ebd6844b7e9ce61d8d6319, type: 3}
   prefab: {fileID: 0}
   buildingId: 12
   tier: 2
@@ -44,11 +44,12 @@ MonoBehaviour:
   - Fuel
   isEntropySink: 0
   isItemFilter: 0
+  isStorage: 0
   assignableOutputs: 1
   recipeModeLabels: []
   recipeModePrefixes: []
   footprint: {x: 1, y: 1}
-  structureKind: 0
+  structureKind: 24
   ports:
   - portType: 0
     localCell: {x: 0, y: 0}

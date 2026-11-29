@@ -37,3 +37,5 @@ MonoBehaviour:
   unlocksResearch: {fileID: 0}
   isSimplified: 0
   simplificationNote: 5 CH2O -> C5H10O5
+  heat: 0
+  loopEntropy: 0

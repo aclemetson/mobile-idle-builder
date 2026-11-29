@@ -118,6 +118,17 @@ namespace MobileIdleBuilder
                         if (ports[i].PortType == (int)PortType.Output)
                             fedBySpring.Add(AdjacentCell(new int2(ports[i].CellX, ports[i].CellY), ports[i].Facing));
                 }
+            // A Storage on a stream passes its water on (StreamFlowSystem), so a channel starting at its Loop out or
+            // Overflow is fed too (chem cycles: the loop's channel).
+            using (var q = _em.CreateEntityQuery(ComponentType.ReadOnly<StorageTag>(), ComponentType.ReadOnly<PlacedPortData>()))
+            using (var storages = q.ToEntityArray(Allocator.Temp))
+                foreach (var st in storages)
+                {
+                    var ports = _em.GetBuffer<PlacedPortData>(st, isReadOnly: true);
+                    for (int i = 0; i < ports.Length; i++)
+                        if (ports[i].PortType == (int)PortType.Output)
+                            fedBySpring.Add(AdjacentCell(new int2(ports[i].CellX, ports[i].CellY), ports[i].Facing));
+                }
 
             SnapshotBelts(out var cellMap, out _, out _);
             bool StreamMouth(Vector2Int c) =>

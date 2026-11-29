@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.Collections;
 using Unity.Entities;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -167,7 +168,51 @@ namespace MobileIdleBuilder
         {
             if (!HasPortLayout) return;
             _flipped = !_flipped;
+            // A Storage on a stream keeps facing the flow: flipping only moves its loop output to the other side.
+            if (_hasCandidate) SnapStorageToLine(_candidateCell);
             RefreshCandidateGhost();
+        }
+
+        /// <summary>
+        /// Chem cycles: a Storage is placed on a stream (or belt) tile, taking that tile's place. True when the pending
+        /// building is a Storage and (x, y) holds a plain segment (no split, no overpass); <paramref name="entryDir"/> is
+        /// the direction items travel through it.
+        /// </summary>
+        private bool StorageOnLine(int x, int y, out int entryDir)
+        {
+            entryDir = -1;
+            if (_pending.building == null || !_pending.building.isStorage || IsEditing) return false;
+            var world = World.DefaultGameObjectInjectionWorld;
+            if (world == null || !world.IsCreated) return false;
+            var em = world.EntityManager;
+            using var query = em.CreateEntityQuery(typeof(ConveyorSegmentData));
+            var segs = query.ToEntityArray(Allocator.Temp);
+            try
+            {
+                foreach (var e in segs)
+                {
+                    var s = em.GetComponentData<ConveyorSegmentData>(e);
+                    if (s.Cell.x != x || s.Cell.y != y) continue;
+                    if (em.HasComponent<BeltSplit>(e) || em.HasComponent<BeltBridge>(e)) return false;
+                    entryDir = s.EntryDir;
+                    return true;
+                }
+            }
+            finally { segs.Dispose(); }
+            return false;
+        }
+
+        /// <summary>Turns a Storage on a stream tile so its input takes the flow (Overflow straight on).</summary>
+        private void SnapStorageToLine(Vector2Int cell)
+        {
+            if (!StorageOnLine(cell.x, cell.y, out int dir)) return;
+            foreach (var input in _pending.building.ports)
+            {
+                if (input.portType != PortType.Input) continue;
+                for (int r = 0; r < 4; r++)
+                    if ((int)PortUtils.TransformPort(input, GetBaseFootprint(), _flipped, r).facing == dir) { _rotation = r; return; }
+                return;
+            }
         }
 
         // ================================================================
@@ -598,6 +643,7 @@ namespace MobileIdleBuilder
         private void SetCandidate(Vector2Int cell)
         {
             _candidateCell = cell;
+            SnapStorageToLine(cell);
             UpdateGhostAt(cell);
             RecomputeCandidateWorld();
 
@@ -774,6 +820,11 @@ namespace MobileIdleBuilder
                 var pfp = GetEffectiveFootprint();
                 unpowered = !PlacementPower.IsFootprintPowered(GetPlacementPowerNodes(), x, y, pfp.x, pfp.y);
             }
+
+            // A Storage on a stream tile takes the tile's place: the stream above now ends at its input and the one
+            // below starts at its Overflow.
+            if (StorageOnLine(x, y, out _))
+                FindAnyObjectByType<ConveyorPlacer>()?.RemoveSegmentAt(x, y);
 
             bool placed = buildingPlacer.PlaceBuilding(
                 x, y, _pending.building, recipe, legacyDir, _rotation, _flipped);
@@ -1003,7 +1054,7 @@ namespace MobileIdleBuilder
                 {
                     int cx = x + dx, cy = y + dy;
                     if (!gridRenderer.IsInBounds(cx, cy)) return PlacementBlock.OffGrid;
-                    if (IsOccupiedByOther(cx, cy)) return PlacementBlock.Occupied;
+                    if (IsOccupiedByOther(cx, cy) && !StorageOnLine(cx, cy, out _)) return PlacementBlock.Occupied;
 
                     var fieldAtCell = FieldGenerator.GetFieldAt(cx, cy);
 

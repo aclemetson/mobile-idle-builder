@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56e70ad6e391dc549863f3024a35ad89, type: 3}
+  m_Name: carbon_cycle
+  m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ResearchSO
+  id: carbon_cycle
+  displayName: Methane Cycle
+  description: Burn methane for heat, split the water it leaves, and turn its carbon
+    dioxide back into methane with the hydrogen. Four steps, one loop, no fuel bought.
+  icon: {fileID: 0}
+  branch: 0
+  prerequisites:
+  - {fileID: 11400000, guid: ec40a54a81e55d841b51adb88670f87d, type: 2}
+  - {fileID: 11400000, guid: c775b97cf64269443879b556a89bc28e, type: 2}
+  depthInTree: 5
+  block: chemistry_entry
+  treeX: -1
+  treeY: -1
+  requiredWorld: world_chemistry
+  world: world_chemistry
+  costBaseCurrency: 420000
+  costPrestigeCurrency: 0
+  durationSeconds: 300
+  fieldCooldownMult: 1
+  effects: []
+  unlocksItems: []
+  unlocksRecipes:
+  - {fileID: 11400000, guid: b5df7c2004c89d84bb3bbc4abfa42af9, type: 2}
+  - {fileID: 11400000, guid: e5103935d4a18f042b82bc4216350e34, type: 2}
+  unlocksBuildings:
+  - {fileID: 11400000, guid: fe6a6996d215d7c45bf082c189008b50, type: 2}
+  - {fileID: 11400000, guid: 00413afaa6c9be14c95e8406664f7d81, type: 2}
+  unlocksGridExpansion: 0
+  unlocksResearch: []
+  resetsOnPrestige: 1
+  codexEntry: 'Burning fuel and making it again from the exhaust: the dream of every
+    closed habitat.'

@@ -168,8 +168,7 @@ namespace MobileIdleBuilder
                     if (bso != null && !WorldGate.BuildingInWorld(bso, activeWorldId)) continue;
 
                     // Skip buildings whose required research has not been purchased yet
-                    if (bso != null && !bso.availableFromStart && bso.requiredResearch != null
-                        && (research == null || !research.IsUnlocked(bso.requiredResearch.id)))
+                    if (bso != null && !BuildingUnlocks.IsUnlocked(bso, research))
                         continue;
 
                     string detail = entry.defaultRecipe != null ? $"Produces: {entry.defaultRecipe.displayName}" : "";

@@ -21,7 +21,7 @@ namespace MobileIdleBuilder
         private const int   Rocks       = 11;
         private const float RingRadius  = 0.36f;   // in cells
         private const float PoolRadius  = 0.33f;
-        private const float GapHalfAngle = 0.42f;  // radians either side of the output, left open for the spill
+        private const float GapHalfAngle = 0.62f;  // radians either side of the output, left open for the (channel-wide) spill
         private const float WaterHeight = 0.035f;
 
         private Mesh _rockMesh, _poolMesh, _spillMesh, _domeMesh;
@@ -168,20 +168,35 @@ namespace MobileIdleBuilder
         /// <summary>The lip of water from the pool's open side to the cell edge, flowing toward +Z.</summary>
         internal static Mesh BuildSpill()
         {
-            float w = 0.2f, z0 = PoolRadius * 0.6f, z1 = 0.5f;
-            var v = new List<Vector3>
+            // Flares smoothly from the pool's opening to exactly the channel's width at the cell edge, so the water
+            // runs on into the channel (or a junction arm) without a pinch (2026-11-29).
+            const int rows = 6;
+            float w0 = SpillStartHalfWidth, w1 = SpillEndHalfWidth, z0 = PoolRadius * 0.6f, z1 = 0.5f;
+            var v = new List<Vector3>(); var uv = new List<Vector2>(); var flow = new List<Vector2>();
+            var tris = new List<int>();
+            for (int r = 0; r <= rows; r++)
             {
-                new Vector3(-w, WaterHeight, z0), new Vector3(w, WaterHeight, z0),
-                new Vector3(-w * 1.2f, WaterHeight * 0.6f, z1), new Vector3(w * 1.2f, WaterHeight * 0.6f, z1),
-            };
-            var uv = new List<Vector2> { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f) };
-            var flow = new List<Vector2> { Vector2.up, Vector2.up, Vector2.up, Vector2.up };
+                float t = r / (float)rows;
+                float w = Mathf.Lerp(w0, w1, t * t * (3f - 2f * t));
+                float z = Mathf.Lerp(z0, z1, t);
+                v.Add(new Vector3(-w, WaterHeight, z)); v.Add(new Vector3(w, WaterHeight, z));
+                uv.Add(new Vector2(0f, t)); uv.Add(new Vector2(1f, t));
+                flow.Add(Vector2.up); flow.Add(Vector2.up);
+                if (r == 0) continue;
+                int a = (r - 1) * 2;
+                tris.AddRange(new[] { a, a + 2, a + 1, a + 1, a + 2, a + 3 });
+            }
             var m = new Mesh { name = "SpringSpill" };
             m.SetVertices(v); m.SetUVs(0, uv); m.SetUVs(3, flow);
-            m.SetTriangles(new[] { 0, 2, 1, 1, 2, 3 }, 0);
+            m.SetTriangles(tris, 0);
             m.RecalculateNormals(); m.RecalculateBounds();
             return m;
         }
+
+        /// <summary>Half the spill's width where it leaves the pool (cells).</summary>
+        internal const float SpillStartHalfWidth = 0.2f;
+        /// <summary>Half the spill's width at the cell edge: the channel's water ribbon.</summary>
+        internal const float SpillEndHalfWidth = ConveyorFlowMeshBuilder.WaterWidthFrac * 0.5f;
 
         /// <summary>A low dome of water in the middle of the pool (scaled flat and bobbed in Update).</summary>
         internal static Mesh BuildDome()

@@ -42,11 +42,12 @@ MonoBehaviour:
   inputSlotLabels: []
   isEntropySink: 1
   isItemFilter: 0
+  isStorage: 0
   assignableOutputs: 0
   recipeModeLabels: []
   recipeModePrefixes: []
   footprint: {x: 2, y: 2}
-  structureKind: 0
+  structureKind: 19
   ports:
   - portType: 0
     localCell: {x: 0, y: 0}

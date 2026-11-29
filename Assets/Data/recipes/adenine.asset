@@ -37,3 +37,5 @@ MonoBehaviour:
   unlocksResearch: {fileID: 0}
   isSimplified: 0
   simplificationNote: 5 HCN -> C5H5N5
+  heat: 0
+  loopEntropy: 0

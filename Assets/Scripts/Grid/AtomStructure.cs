@@ -49,6 +49,61 @@ namespace MobileIdleBuilder
             return shells.Length == 0 ? 0 : shells[shells.Length - 1];
         }
 
+        /// <summary>
+        /// The numbers the energy-construct atom encodes (2026-11-29): the period (one ring each), valence electrons
+        /// (sparks on the outer ring, from the outermost s and p subshells), the block of the last subshell filled
+        /// ('s', 'p', 'd' or 'f') and how many electrons that subshell holds (the d / f fill-gauge arc).
+        /// Plain aufbau, like <see cref="ShellOccupancy"/>.
+        /// </summary>
+        public static (int period, int valence, char block, int fill) Config(int z)
+        {
+            int left = Mathf.Max(0, z), period = 0, lastN = 1, lastCap = 2, lastFill = 0;
+            var perSubshell = new int[Subshells.Length];
+            for (int i = 0; i < Subshells.Length && left > 0; i++)
+            {
+                var (n, capacity) = Subshells[i];
+                int take = Mathf.Min(left, capacity);
+                perSubshell[i] = take;
+                left -= take;
+                lastN = n; lastCap = capacity; lastFill = take;
+                if (capacity <= 6) period = Mathf.Max(period, n);   // s and p subshells set the period
+            }
+            int valence = 0;
+            for (int i = 0; i < Subshells.Length; i++)
+                if (Subshells[i].n == period && Subshells[i].capacity <= 6) valence += perSubshell[i];
+            char block = lastCap switch { 2 => 's', 6 => 'p', 10 => 'd', _ => 'f' };
+            return (period, valence, block, lastFill);
+        }
+
+        /// <summary>Electrons a d (10) or f (14) subshell holds when full; 0 for s / p.</summary>
+        public static int BlockCapacity(char block) => block switch { 'd' => 10, 'f' => 14, _ => 0 };
+
+        // Mass number of each element's item in game_data.json (Z 1..118), so an isotope shows how many neutrons it
+        // has more or fewer than its element. Regenerate if an element's atomic_mass changes.
+        private static readonly int[] StandardMass =
+        {
+            1, 4, 7, 9, 11, 12, 14, 16, 19, 20, 23, 24, 27, 28, 31, 32, 35, 40, 39, 40,
+            45, 48, 51, 52, 55, 56, 59, 58, 63, 65, 69, 74, 75, 80, 79, 84, 85, 88, 89, 90,
+            93, 98, 98, 102, 103, 106, 108, 114, 115, 120, 121, 130, 127, 132, 133, 138, 139, 140, 141, 142,
+            145, 152, 153, 158, 159, 164, 165, 166, 169, 174, 175, 180, 181, 184, 187, 192, 193, 195, 197, 202,
+            205, 208, 209, 209, 210, 222, 223, 226, 227, 232, 231, 238, 237, 244, 243, 247, 247, 251, 252, 257,
+            258, 259, 266, 267, 268, 269, 270, 269, 278, 281, 282, 285, 286, 289, 290, 293, 294, 294,
+        };
+
+        /// <summary>The mass number of element <paramref name="z"/>'s own item (0 when out of range).</summary>
+        public static int StandardMassNumber(int z) => z >= 1 && z <= StandardMass.Length ? StandardMass[z - 1] : 0;
+
+        /// <summary>
+        /// Isotope mark: neutrons more (+) or fewer (-) than the element's own item, capped at 3 either way
+        /// (drawn as filled / hollow neutron motes). 0 for an element itself.
+        /// </summary>
+        public static int IsotopeMarks(int z, int massNumber)
+        {
+            int standard = StandardMassNumber(z);
+            if (standard == 0 || massNumber <= 0) return 0;
+            return Mathf.Clamp(massNumber - standard, -3, 3);
+        }
+
         public static bool IsNoble(int z) => z is 2 or 10 or 18 or 36 or 54 or 86 or 118;
 
         public static bool IsMetal(int z) =>

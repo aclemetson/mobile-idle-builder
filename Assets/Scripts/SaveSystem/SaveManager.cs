@@ -553,29 +553,34 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>
-        /// Settings "Sign in with Google": shows the account picker, then links Google to this guest
-        /// player, or switches to the player that already owns the Google account and settles the two
-        /// saves (asking the player if both have progress). <paramref name="onDone"/> gets a message to show.
+        /// Settings "Sign in with Google" / "Sign in with Apple": shows the provider's sign-in UI, then links the
+        /// account to this guest player, or switches to the player that already owns it and settles the two saves
+        /// (asking the player if both have progress). <paramref name="onDone"/> gets a message to show.
         /// </summary>
-        public IEnumerator SignInWithGoogleFromSettings(Action<string> onDone)
+        public IEnumerator SignInFromSettings(AccountProvider provider, Action<string> onDone)
         {
             if (_cloud == null) { onDone?.Invoke("Cloud save is not available."); yield break; }
 
-            var task = _cloud.SignInWithGoogleAsync(GoogleAuthMode.Interactive);
+            string name = provider == AccountProvider.Apple ? "Apple" : "Google";
+            var task = provider == AccountProvider.Apple
+                ? _cloud.SignInWithAppleAsync()
+                : _cloud.SignInWithGoogleAsync(GoogleAuthMode.Interactive);
             yield return new WaitUntil(() => task.IsCompleted);
-            var outcome = task.IsFaulted ? GoogleSignInOutcome.Failed : task.Result;
+            var outcome = task.IsFaulted ? AccountLinkOutcome.Failed : task.Result;
 
             switch (outcome)
             {
-                case GoogleSignInOutcome.Failed:
-                    onDone?.Invoke($"Google sign-in failed: {_cloud.LastSignInError ?? "unknown error"}");
+                case AccountLinkOutcome.Failed:
+                    onDone?.Invoke(provider == AccountProvider.Apple
+                        ? $"Sign in with Apple failed: {_cloud.LastSignInError ?? "unknown error"}"
+                        : $"Google sign-in failed: {_cloud.LastSignInError ?? "unknown error"}");
                     yield break;
 
-                case GoogleSignInOutcome.AlreadyGoogle:
-                    onDone?.Invoke("Already signed in with Google.");
+                case AccountLinkOutcome.AlreadyLinked:
+                    onDone?.Invoke($"Already signed in with {name}.");
                     yield break;
 
-                case GoogleSignInOutcome.Linked:
+                case AccountLinkOutcome.Linked:
                     // Same player, so the same cloud save: push now so other devices see it.
                     if (FeatureFlags.CloudSaveEnabled && _cloud.IsAvailable)
                     {
@@ -583,15 +588,15 @@ namespace MobileIdleBuilder
                         var push = PushAndRecord();
                         yield return new WaitUntil(() => push.IsCompleted);
                     }
-                    onDone?.Invoke("Signed in with Google. Your progress now syncs across your devices.");
+                    onDone?.Invoke($"Signed in with {name}. Your progress now syncs across your devices.");
                     yield break;
             }
 
-            // SwitchedAccount: this Google account already had a save (another device's).
+            // SwitchedAccount: this account already had a save (another device's).
             _current.playerId = _cloud.AccountPlayerId ?? _current.playerId;
             if (!FeatureFlags.CloudSaveEnabled || !_cloud.IsAvailable)
             {
-                onDone?.Invoke("Signed in with Google.");
+                onDone?.Invoke($"Signed in with {name}.");
                 yield break;
             }
 
@@ -604,13 +609,13 @@ namespace MobileIdleBuilder
             {
                 var push = PushAndRecord();
                 yield return new WaitUntil(() => push.IsCompleted);
-                onDone?.Invoke("Signed in with Google. Your progress now syncs across your devices.");
+                onDone?.Invoke($"Signed in with {name}. Your progress now syncs across your devices.");
                 yield break;
             }
 
             // localIsNew: false. IsNewGame only describes the save found at launch; this session has played since.
             yield return SyncWithCloudSave(cloudSave, localIsNew: false, accountSwitched: true);
-            onDone?.Invoke("Signed in with Google.");
+            onDone?.Invoke($"Signed in with {name}.");
         }
 
         public void SaveLocal(bool skipGridFlush = false, bool skipECSFlush = false)

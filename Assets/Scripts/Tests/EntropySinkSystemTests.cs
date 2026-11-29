@@ -70,6 +70,29 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(0, LoggedDeliveries());
         }
 
+        [Test]
+        public void APlacedSink_CountsWhatItBurns_ForItsStructure()
+        {
+            // CalorimeterStructure reads SinkActivity.Burned to flare; the input slots are cleared the same frame.
+            _em.AddComponentData(_sinkEntity, new SinkActivity());
+            AddInputItems(3, 5);
+            AddInputItems(4, 2);
+            Tick();
+            Assert.AreEqual(7, _em.GetComponentData<SinkActivity>(_sinkEntity).Burned);
+            AddInputItems(3, 1);
+            Tick();
+            Assert.AreEqual(8, _em.GetComponentData<SinkActivity>(_sinkEntity).Burned);
+        }
+
+        [Test]
+        public void ASinkWithoutActivity_StillPays()
+        {
+            AddInputItems(3, 2);
+            Tick();
+            Assert.Greater(GetCurrency(), 0);
+            Assert.IsFalse(_em.HasComponent<SinkActivity>(_sinkEntity));
+        }
+
         [TearDown]
         public void TearDown()
         {

@@ -394,9 +394,10 @@ namespace MobileIdleBuilder
                     int facing = OppositeDir(dir);
                     if (!HasMatchingPort(candidateBldg, candidate, facing, PortType.Output)) continue;
                     if (!seg.IsChainHead && NextFeedItem(candidateBldg, facing) < 0) continue;
-                    // A stream's head takes from its Spring only (#543); any other building beside it drops its
-                    // product from the side like every bank building (StreamSideDrop).
-                    if (isStreamSeg && !EntityManager.HasComponent<StreamSource>(candidateBldg)) continue;
+                    // A stream's head takes from its Spring, or from the Storage it leaves (#543, chem cycles); any
+                    // other building beside it drops its product from the side like every bank building (StreamSideDrop).
+                    if (isStreamSeg && !EntityManager.HasComponent<StreamSource>(candidateBldg)
+                        && !EntityManager.HasComponent<StorageTag>(candidateBldg)) continue;
 
                     bldg       = candidateBldg;
                     sourceCell = candidate;
@@ -439,7 +440,7 @@ namespace MobileIdleBuilder
                                   $"has nothing for this side (collector not yet producing?)");
                     continue;
                 }
-                SlotBufferUtils.RemoveFromOutputBuffer(EntityManager.GetBuffer<BuildingOutputSlot>(bldg), itemID, 1);
+                TakeFeedItem(bldg, portFacing, itemID);
                 pulls.Add((e, itemID, seg.IsChainHead ? -1 : bldgDir));
                 if (debugLog)
                     GameLogger.Develop($"[ConveyorSystem] Segment @ {seg.Cell}: pulled itemID={itemID} " +
@@ -602,6 +603,10 @@ namespace MobileIdleBuilder
                     if (!buildingMap.TryGetValue(cell, out Entity bldg)) continue;
                     if (EntityManager.HasComponent<EntropySinkTag>(bldg)) continue;
                     if (!HasMatchingPort(bldg, cell, dir, PortType.Input)) continue;
+
+                    // A Storage takes only what the stream ending at it delivers (its input is that stream's mouth).
+                    if (EntityManager.HasComponent<StorageTag>(bldg)) continue;
+
                     if (!EntityManager.HasComponent<RecipeProcessData>(bldg) || !EntityManager.HasBuffer<RecipeInputSlot>(bldg)) continue;
                     if (EntityManager.GetComponentData<RecipeProcessData>(bldg).RecipeID < 0) continue;
                     if (!EntityManager.HasBuffer<BuildingInputSlot>(bldg) || !EntityManager.HasComponent<BuildingInventoryConfig>(bldg)) continue;
@@ -647,9 +652,32 @@ namespace MobileIdleBuilder
                 {
                     int2 cell = AdjacentCell(seg.Cell, dir);
                     if (!buildingMap.TryGetValue(cell, out Entity bldg)) continue;
-                    if (seg.IsChainHead && EntityManager.HasComponent<StreamSource>(bldg)) continue;   // pass 4 pulls it
+                    // Pass 4 pulls a Spring or a Storage into the head in front of it.
+                    if (seg.IsChainHead && (EntityManager.HasComponent<StreamSource>(bldg)
+                                            || EntityManager.HasComponent<StorageTag>(bldg))) continue;
                     if (EntityManager.HasBuffer<OutputPortFilter>(bldg)) continue;
                     if (!HasMatchingPort(bldg, cell, OppositeDir(dir), PortType.Output)) continue;
+
+                    // A Storage drops from the queue of the port facing this tile: Loop out or Overflow.
+                    if (EntityManager.HasComponent<StorageTag>(bldg))
+                    {
+                        int storeItem = NextFeedItem(bldg, OppositeDir(dir));
+                        if (storeItem < 0) continue;
+                        var onTile = ConveyorItems.Get(EntityManager, e);
+                        progresses.Clear();
+                        for (int k = 0; k < onTile.Length; k++) progresses.Add(onTile[k].Progress);
+                        int gap = StreamRules.DropIndex(progresses, StreamRules.DropAt, spacing);
+                        if (gap < 0) continue;
+                        TakeFeedItem(bldg, OppositeDir(dir), storeItem);
+                        onTile.Insert(gap, new ConveyorItem
+                        {
+                            ItemID   = storeItem,
+                            Progress = StreamRules.DropAt,
+                            InEdge   = ConveyorItem.EncodeEdge(dir),
+                        });
+                        continue;
+                    }
+
                     if (!EntityManager.HasBuffer<BuildingOutputSlot>(bldg)) continue;
                     var outputBuf = EntityManager.GetBuffer<BuildingOutputSlot>(bldg);
                     if (outputBuf.Length == 0 || outputBuf[0].Quantity <= 0) continue;
@@ -861,14 +889,16 @@ namespace MobileIdleBuilder
             Entity overflowBldg = Entity.Null;
             int    overflowDir  = -1;
             int bestAcceptRank = int.MaxValue, bestOverflowRank = int.MaxValue;
-            // A stream's mouth feeds sinks only: bank buildings take what they need from the side.
+            // A stream's mouth feeds sinks and Storage only (a Storage at the mouth closes a cycle loop): bank
+            // buildings take what they need from the side.
             bool streamTail = EntityManager.HasComponent<StreamSegment>(tail);
             for (int dir = 0; dir < 4; dir++)
             {
                 int2 candidate = AdjacentCell(seg.Cell, dir);
                 if (!buildingMap.TryGetValue(candidate, out Entity cand)) continue;
                 if (!HasMatchingPort(cand, candidate, dir, PortType.Input)) continue;
-                if (streamTail && !EntityManager.HasComponent<EntropySinkTag>(cand)) continue;
+                if (streamTail && !EntityManager.HasComponent<EntropySinkTag>(cand)
+                    && !EntityManager.HasComponent<StorageTag>(cand)) continue;
 
                 int rank = TailInputPriority.Rank(dir == seg.ExitDir, EntityManager.HasComponent<EntropySinkTag>(cand));
                 if (rank >= bestAcceptRank) continue;
@@ -902,6 +932,14 @@ namespace MobileIdleBuilder
         /// </summary>
         private int NextFeedItem(Entity building, int portFacing)
         {
+            // A Storage's Overflow port feeds from its own queue (StorageSystem); Loop out from the output buffer.
+            if (EntityManager.HasComponent<StorageTag>(building)
+                && StorageSystem.IsOverflowFacing(EntityManager, building, portFacing))
+            {
+                var over = EntityManager.GetBuffer<StorageOverflowSlot>(building, isReadOnly: true);
+                for (int k = 0; k < over.Length; k++) if (over[k].Quantity > 0) return over[k].ItemID;
+                return -1;
+            }
             if (!EntityManager.HasBuffer<BuildingOutputSlot>(building)) return -1;
             var outputBuf = EntityManager.GetBuffer<BuildingOutputSlot>(building, isReadOnly: true);
             if (outputBuf.Length == 0) return -1;
@@ -912,6 +950,26 @@ namespace MobileIdleBuilder
                 if (outputBuf[k].Quantity > 0 && PortFilterRules.Route(rules, outputBuf[k].ItemID) == portFacing)
                     return outputBuf[k].ItemID;
             return -1;
+        }
+
+        /// <summary>Removes the item <see cref="NextFeedItem"/> picked from the queue that port feeds from.</summary>
+        private void TakeFeedItem(Entity building, int portFacing, int itemID)
+        {
+            if (EntityManager.HasComponent<StorageTag>(building)
+                && StorageSystem.IsOverflowFacing(EntityManager, building, portFacing))
+            {
+                var over = EntityManager.GetBuffer<StorageOverflowSlot>(building);
+                for (int k = 0; k < over.Length; k++)
+                {
+                    if (over[k].ItemID != itemID) continue;
+                    var slot = over[k];
+                    slot.Quantity--;
+                    if (slot.Quantity <= 0) over.RemoveAt(k); else over[k] = slot;
+                    return;
+                }
+                return;
+            }
+            SlotBufferUtils.RemoveFromOutputBuffer(EntityManager.GetBuffer<BuildingOutputSlot>(building), itemID, 1);
         }
 
         private bool HasMatchingPort(Entity building, int2 portCell, int dir, PortType required)

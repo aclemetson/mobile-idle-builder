@@ -58,6 +58,10 @@ namespace MobileIdleBuilder
         public bool isSimplified;
         [TextArea(1, 3)]
         public string simplificationNote;
+        /// <summary>Chem cycles: entropy each craft pays wherever it runs (a burn's heat). Part of <see cref="EscapeEntropyPerCraft"/>.</summary>
+        public float heat;
+        /// <summary>Chem cycles: entropy each craft pays on a complete cycle loop, instead of <see cref="heat"/>.</summary>
+        public float loopEntropy;
 
         /// <summary>
         /// Every item a craft puts in the building's output: the main output, then each byproduct that doesn't
@@ -82,8 +86,8 @@ namespace MobileIdleBuilder
         {
             get
             {
-                if (byproducts == null) return 0f;
-                float total = 0f;
+                float total = heat > 0f ? heat : 0f;
+                if (byproducts == null) return total;
                 foreach (var b in byproducts)
                     if (b.item != null && b.item.escapesAsEntropy && b.quantity > 0)
                         total += b.quantity * b.item.baseSellValue;

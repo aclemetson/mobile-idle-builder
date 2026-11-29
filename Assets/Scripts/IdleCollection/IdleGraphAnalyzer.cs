@@ -15,6 +15,7 @@ namespace MobileIdleBuilder
         public int[] InputItemIds;
         public int[] InputQuantities;
         public float ByproductEntropy;   // entropy paid per craft by escaping byproducts (neutrinos, gamma)
+        public float LoopEntropy;        // chem cycles: entropy per craft on a complete cycle loop (StorageLoopIdle)
     }
 
     /// <summary>

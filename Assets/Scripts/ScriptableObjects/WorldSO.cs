@@ -15,6 +15,11 @@ namespace MobileIdleBuilder
         public Color backgroundColor = new(0.06f, 0.06f, 0.09f, 1f);
         public Color tileColor       = new(0.12f, 0.12f, 0.16f, 1f);
         public Color fieldTint       = Color.white;
+        /// <summary>
+        /// Sky behind the map. "" = solid <see cref="backgroundColor"/>; "space" = the animated deep-space
+        /// skybox (<see cref="SpaceBackdrop"/>). backgroundColor stays the fallback if the shader is missing.
+        /// </summary>
+        public string backdrop       = "";
     }
 
     /// <summary>
