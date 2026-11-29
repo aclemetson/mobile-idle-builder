@@ -29,13 +29,13 @@ namespace MobileIdleBuilder
         /// <summary>Guest, Google, ... for the Settings account row and the sync rules.</summary>
         CloudAccountKind AccountKind { get; }
 
-        /// <summary>Google email when signed in with Google (may be null if never reported).</summary>
+        /// <summary>Email of the linked Google or Apple account (may be null if never reported).</summary>
         string AccountEmail { get; }
 
         /// <summary>UGS player id the cloud save is stored under, or null when not signed in.</summary>
         string AccountPlayerId { get; }
 
-        /// <summary>Why the last Google sign-in attempt failed (null if it didn't).</summary>
+        /// <summary>Why the last Google or Apple sign-in attempt failed (null if it didn't).</summary>
         string LastSignInError { get; }
 
         /// <summary>
@@ -48,7 +48,16 @@ namespace MobileIdleBuilder
         /// Attaches Google to the signed-in player, or switches to the player that already owns this
         /// Google account. Never throws.
         /// </summary>
-        Task<GoogleSignInOutcome> SignInWithGoogleAsync(GoogleAuthMode mode);
+        Task<AccountLinkOutcome> SignInWithGoogleAsync(GoogleAuthMode mode);
+
+        /// <summary>True on platforms where Sign in with Apple can be offered (iOS devices).</summary>
+        bool AppleSignInAvailable { get; }
+
+        /// <summary>
+        /// Settings "Sign in with Apple": shows Apple's sheet, then attaches the Apple ID to the signed-in player, or
+        /// switches to the player that already owns it. Never throws.
+        /// </summary>
+        Task<AccountLinkOutcome> SignInWithAppleAsync();
 
         /// <summary>
         /// Settings "Delete account": deletes the signed-in UGS account (and its Google link) and signs out,

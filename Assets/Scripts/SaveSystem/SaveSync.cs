@@ -14,6 +14,15 @@ namespace MobileIdleBuilder
         Google,
         /// <summary>Editor username/password test account.</summary>
         Other,
+        /// <summary>Player linked to an Apple ID (Sign in with Apple, iOS): the same save on every device signed in with it.</summary>
+        Apple,
+    }
+
+    /// <summary>The identity providers a guest can link from Settings.</summary>
+    public enum AccountProvider
+    {
+        Google,
+        Apple,
     }
 
     /// <summary>How the Google sign-in bridge may ask for a Google credential.</summary>
@@ -27,15 +36,15 @@ namespace MobileIdleBuilder
         Interactive,
     }
 
-    /// <summary>Result of attaching Google to the signed-in player.</summary>
-    public enum GoogleSignInOutcome
+    /// <summary>Result of attaching Google or Apple to the signed-in player.</summary>
+    public enum AccountLinkOutcome
     {
         Failed,
-        /// <summary>The player already had Google; nothing changed.</summary>
-        AlreadyGoogle,
-        /// <summary>Google was attached to this (guest) player; same save, now reachable from other devices.</summary>
+        /// <summary>The player already had this account; nothing changed.</summary>
+        AlreadyLinked,
+        /// <summary>The account was attached to this (guest) player; same save, now reachable from other devices.</summary>
         Linked,
-        /// <summary>The Google account already belonged to another player (another device's save); now signed in as that player.</summary>
+        /// <summary>The account already belonged to another player (another device's save); now signed in as that player.</summary>
         SwitchedAccount,
     }
 
@@ -43,6 +52,18 @@ namespace MobileIdleBuilder
     public struct GoogleCredential
     {
         public string IdToken;
+        public string Email;
+    }
+
+    /// <summary>
+    /// What Sign in with Apple returns: the identity token UGS signs in with, the one-time authorization code
+    /// Cloud Code exchanges for a revocable refresh token, and the email (Apple sends it only the first time,
+    /// often a private relay address; kept on the device for display only).
+    /// </summary>
+    public struct AppleCredential
+    {
+        public string IdToken;
+        public string AuthorizationCode;
         public string Email;
     }
 

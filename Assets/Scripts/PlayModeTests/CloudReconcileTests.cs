@@ -77,8 +77,10 @@ namespace MobileIdleBuilder.PlayModeTests
             public string AccountPlayerId => PlayerId;
             public string LastSignInError => null;
             public bool AccountSwitched => Switched;
-            public Task<GoogleSignInOutcome> SignInWithGoogleAsync(GoogleAuthMode mode) =>
-                Task.FromResult(GoogleSignInOutcome.AlreadyGoogle);
+            public Task<AccountLinkOutcome> SignInWithGoogleAsync(GoogleAuthMode mode) =>
+                Task.FromResult(AccountLinkOutcome.AlreadyLinked);
+            public bool AppleSignInAvailable => false;
+            public Task<AccountLinkOutcome> SignInWithAppleAsync() => Task.FromResult(AccountLinkOutcome.Failed);
             public Task DeleteAccountAsync()                  => Task.CompletedTask;
             public Task<bool> StartNewGuestAsync()            => Task.FromResult(true);
         }

@@ -35,6 +35,7 @@ namespace MobileIdleBuilder
 
         private Label  _accountLabel;
         private Button _btnGoogleSignIn;
+        private Button _btnAppleSignIn;
         private Button _btnPlayerName;
         private Button _btnDeleteAccount;
         private bool   _deleting;
@@ -70,6 +71,7 @@ namespace MobileIdleBuilder
             if (_btnPrivacyPolicy    != null) _btnPrivacyPolicy.clicked        -= OnPrivacyPolicy;
             if (_btnDiscord          != null) _btnDiscord.clicked              -= OnDiscord;
             if (_btnGoogleSignIn     != null) _btnGoogleSignIn.clicked         -= OnGoogleSignIn;
+            if (_btnAppleSignIn      != null) _btnAppleSignIn.clicked          -= OnAppleSignIn;
             if (_btnPlayerName       != null) _btnPlayerName.clicked           -= OnPlayerName;
             if (_btnDeleteAccount    != null) _btnDeleteAccount.clicked        -= OnDeleteAccount;
             PlayerNameService.OnNameChanged -= OnNameChanged;
@@ -113,6 +115,8 @@ namespace MobileIdleBuilder
             _versionLabel         = root.Q<Label>("settings-version");
             _accountLabel         = root.Q<Label>("settings-account");
             _btnGoogleSignIn      = root.Q<Button>("btn-google-sign-in");
+            _btnAppleSignIn       = root.Q<Button>("btn-apple-sign-in");
+            AppleButtonStyle.Apply(_btnAppleSignIn);
             _btnPlayerName        = root.Q<Button>("btn-player-name");
             _btnDeleteAccount     = root.Q<Button>("btn-delete-account");
 
@@ -136,6 +140,7 @@ namespace MobileIdleBuilder
             if (_btnPrivacyPolicy    != null) _btnPrivacyPolicy.clicked        += OnPrivacyPolicy;
             if (_btnDiscord          != null) _btnDiscord.clicked              += OnDiscord;
             if (_btnGoogleSignIn     != null) _btnGoogleSignIn.clicked         += OnGoogleSignIn;
+            if (_btnAppleSignIn      != null) _btnAppleSignIn.clicked          += OnAppleSignIn;
             if (_btnPlayerName       != null) _btnPlayerName.clicked           += OnPlayerName;
             if (_btnDeleteAccount    != null) _btnDeleteAccount.clicked        += OnDeleteAccount;
             PlayerNameService.OnNameChanged += OnNameChanged;
@@ -225,15 +230,24 @@ namespace MobileIdleBuilder
         {
             var cloud = SaveManager.Instance?.Cloud;
             var kind  = cloud?.AccountKind ?? CloudAccountKind.None;
+            bool apple = cloud?.AppleSignInAvailable ?? false;
             if (_accountLabel != null)
                 _accountLabel.text = AccountText(kind, cloud?.AccountEmail, cloud?.AccountPlayerId,
                                                  kind == CloudAccountKind.Guest ? cloud?.LastSignInError : null,
-                                                 _accountStatus ?? (AccountSuspension.IsSuspended ? SuspendedLine : null));
+                                                 _accountStatus ?? (AccountSuspension.IsSuspended ? SuspendedLine : null),
+                                                 apple);
             if (_btnGoogleSignIn != null)
             {
                 HUDController.SetElementVisible(_btnGoogleSignIn, kind == CloudAccountKind.Guest && !AccountSuspension.IsSuspended);
                 _btnGoogleSignIn.SetEnabled(!_signingIn);
                 _btnGoogleSignIn.text = _signingIn ? "Signing in..." : "Sign in with Google";
+            }
+            if (_btnAppleSignIn != null)
+            {
+                // iOS only (Sign in with Apple, App Review guideline 4.8), for guests like the Google button.
+                HUDController.SetElementVisible(_btnAppleSignIn, apple && kind == CloudAccountKind.Guest && !AccountSuspension.IsSuspended);
+                _btnAppleSignIn.SetEnabled(!_signingIn);
+                AppleButtonStyle.SetText(_btnAppleSignIn, _signingIn ? "Signing in..." : "Sign in with Apple");
             }
             if (_btnPlayerName != null) _btnPlayerName.text = PlayerNameButtonText(PlayerNameService.Current);
             if (_btnDeleteAccount != null)
@@ -312,12 +326,15 @@ namespace MobileIdleBuilder
         /// against each other (same id = same save).
         /// </summary>
         internal static string AccountText(CloudAccountKind kind, string email, string playerId,
-                                           string signInError, string status)
+                                           string signInError, string status, bool appleAvailable = false)
         {
             string text = kind switch
             {
                 CloudAccountKind.Google => string.IsNullOrEmpty(email) ? "Signed in with Google" : $"Google: {email}",
-                CloudAccountKind.Guest  => "Guest: progress is saved for this device only. Sign in with Google to play it on your other devices.",
+                CloudAccountKind.Apple  => string.IsNullOrEmpty(email) ? "Signed in with Apple" : $"Apple: {email}",
+                CloudAccountKind.Guest  => appleAvailable
+                    ? "Guest: progress is saved for this device only. Sign in with Apple or Google to play it on your other devices."
+                    : "Guest: progress is saved for this device only. Sign in with Google to play it on your other devices.",
                 CloudAccountKind.Other  => "Signed in (test account)",
                 _                       => "Offline: progress is saved on this device.",
             };
@@ -326,7 +343,7 @@ namespace MobileIdleBuilder
             if (!string.IsNullOrEmpty(status))
                 text += $"\n{status}";
             else if (!string.IsNullOrEmpty(signInError))
-                text += $"\nLast Google sign-in failed: {signInError}";
+                text += $"\nLast sign-in failed: {signInError}";
             return text;
         }
 
@@ -339,7 +356,21 @@ namespace MobileIdleBuilder
             _signingIn = true;
             _accountStatus = null;
             RefreshAccount();
-            SaveManager.Instance.StartCoroutine(SaveManager.Instance.SignInWithGoogleFromSettings(msg =>
+            SaveManager.Instance.StartCoroutine(SaveManager.Instance.SignInFromSettings(AccountProvider.Google, msg =>
+            {
+                _signingIn = false;
+                _accountStatus = msg;
+                if (this != null) RefreshAccount();
+            }));
+        }
+
+        private void OnAppleSignIn()
+        {
+            if (_signingIn || SaveManager.Instance == null) return;
+            _signingIn = true;
+            _accountStatus = null;
+            RefreshAccount();
+            SaveManager.Instance.StartCoroutine(SaveManager.Instance.SignInFromSettings(AccountProvider.Apple, msg =>
             {
                 _signingIn = false;
                 _accountStatus = msg;
