@@ -60,6 +60,11 @@ namespace MobileIdleBuilder
         public static Task<PveDeleteResponse> DeleteMyData() =>
             Send<PveDeleteResponse>("DeleteMyData", new Dictionary<string, object>());
 
+        /// <summary>Sign in with Apple (#564): hands Apple's one-time authorization code to the server, which keeps a
+        /// refresh token to revoke when the account is deleted.</summary>
+        public static Task<AppleTokenResponse> StoreAppleToken(string authorizationCode) =>
+            Send<AppleTokenResponse>("StoreAppleToken", new Dictionary<string, object> { { "authorizationCode", authorizationCode } });
+
         static Dictionary<string, object> Args(params (string key, object value)[] pairs)
         {
             var d = new Dictionary<string, object>();

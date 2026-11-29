@@ -18,7 +18,15 @@ namespace MobileIdleBuilder
         static void Register()
         {
             UGSCloudSaveService.AppleAuthProvider = SignInAsync;
+            UGSCloudSaveService.AppleAuthorizationCodeSink = StoreTokenAsync;
             Debug.Log("[AppleSignInBridge] Registered.");
+        }
+
+        /// <summary>Cloud Code StoreAppleToken: keeps a refresh token server-side so account deletion can revoke it.</summary>
+        static async Task StoreTokenAsync(string authorizationCode)
+        {
+            var res = await PveApi.StoreAppleToken(authorizationCode);
+            if (!string.IsNullOrEmpty(res?.error)) throw new Exception(res.error);
         }
 
         static async Task<AppleCredential> SignInAsync()

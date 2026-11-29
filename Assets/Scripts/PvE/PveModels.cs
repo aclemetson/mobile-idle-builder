@@ -203,6 +203,21 @@ namespace MobileIdleBuilder
     {
         public string error;            // null/"" = ok
         public bool deleted;
+        public bool appleRevoked;       // a Sign in with Apple token was revoked with Apple first (#564)
+    }
+
+    /// <summary>StoreAppleToken (Sign in with Apple, #564): the refresh token was kept for revocation.</summary>
+    public class AppleTokenResponse
+    {
+        public string error;            // null/"" = ok (AppleTokenErrors)
+        public bool stored;
+    }
+
+    public static class AppleTokenErrors
+    {
+        public const string NoCode        = "no_code";
+        public const string NotConfigured = "not_configured";   // Sign in with Apple secrets missing in this environment
+        public const string Exchange      = "exchange_failed";
     }
 
     public static class PveErrors

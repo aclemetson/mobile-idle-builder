@@ -27,7 +27,8 @@ On failure the account row shows why, and nothing on the device changes.
 
 1. **Stop cloud pushes**: `SaveManager.SuspendCloudPushesAsync` (sets `CloudPushSuspended`, which
    `PushAndRecord` honours, and waits for a push in flight), so nothing recreates the save after step 2.
-2. **Cloud Code `DeleteMyData`** (`PveTournament.cs`): caller only, no player id argument. Removes them from
+2. **Cloud Code `DeleteMyData`** (`PveTournament.cs`): caller only, no player id argument. (Since #564 it first
+   revokes a stored Sign in with Apple token, `AppleTokens.RevokeAsync`, never blocking.) Removes them from
    the current bracket (`PveRules.WithoutPlayer` on `meta.playerIds`, then deletes `m_<playerId>`), then
    `PveStore.DeleteAllPlayerData`: every Cloud Save key in all four access classes (game save, `pve_profile`,
    public, private). Older brackets are not touched: the profile records only the current one, and the
