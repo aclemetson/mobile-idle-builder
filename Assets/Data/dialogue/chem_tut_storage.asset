@@ -14,16 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: A Storage keeps a loop on its list. Place it with its corner on the glowing
-      tile, just above the first stream.
+    text: 'A Storage sits right on a stream. Place one on the glowing stream tile:
+      it takes the tile''s place and turns to face the flow.'
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 
     action: 
   - speakerName: The Architect
-    text: Its Feed in, on the bottom edge, takes the hydrogen and oxygen the loop
-      needs from the first stream as they pass. Whatever the loop does not need leaves
-      by Overflow, back onto that stream and on to the Calorimeter.
+    text: What the loop does not need carries straight on, to the Calorimeter. Its
+      side output starts the loop. Flip it to put that output on the other side.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

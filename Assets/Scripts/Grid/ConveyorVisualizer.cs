@@ -59,6 +59,8 @@ namespace MobileIdleBuilder
         private readonly Dictionary<(int, int, int), bool> _inputPorts = new();
         private readonly HashSet<(int, int)>               _beltCells  = new();
         private readonly List<int>                         _inbound    = new(4);
+        // Stream worlds: per tile, the sides a Spring or a Storage pours into it from (drawn as junction arms).
+        private readonly Dictionary<(int, int), List<int>> _sourceSides = new();
         private readonly Dictionary<(int, int), int>       _splitMasks = new();   // belt splits: cell -> output mask
         private readonly List<int>                         _forkExits  = new(3);
         // Overpasses (BeltBridge): ramp-up cell -> (span direction, length in tiles); ramp-down cell -> span direction.
@@ -473,6 +475,7 @@ namespace MobileIdleBuilder
             }
 
             var inputPorts = CollectInputPorts(em);
+            CollectSourceSides(em);
             var feeds      = _feeds;
             var sinks      = _sinks;
 
@@ -490,6 +493,15 @@ namespace MobileIdleBuilder
                 else                        _tailVisualExit.Remove(cell);
 
                 var inbound = ComputeInboundEdges(seg.Cell, exitMap, _splitMasks, _inbound);   // read by Build, not kept
+                // A second Spring (or a Storage) pouring into a stream tile joins it: draw the junction, so the water
+                // visibly flows in from that side too. One source alone is just where the stream starts.
+                if (em.HasComponent<StreamSegment>(entities[i]) && _sourceSides.TryGetValue(cell, out var sources))
+                {
+                    bool addedEntry = false;
+                    if (inbound.Count == 0) { inbound.Add(OppositeDir(seg.EntryDir)); addedEntry = true; }
+                    foreach (int d in sources) if (!inbound.Contains(d)) inbound.Add(d);
+                    if (addedEntry && inbound.Count < 2) inbound.Clear();
+                }
                 // Overpass ramps: a belt under the span never joins one, and a ramp down is fed from the span side.
                 if (_rampUps.TryGetValue(cell, out var ru)) inbound.Remove(ru.dir);
                 if (_rampDowns.TryGetValue(cell, out int rdDir))
@@ -576,6 +588,28 @@ namespace MobileIdleBuilder
         /// ConveyorSystem.HasMatchingPort; the sink flag feeds TailInputPriority (Demon last).
         /// Returns the reused <c>_inputPorts</c> map, refilled on each call.
         /// </summary>
+        /// <summary>Fills <see cref="_sourceSides"/>: for each tile a Spring or Storage output faces, the side it comes from.</summary>
+        private void CollectSourceSides(EntityManager em)
+        {
+            foreach (var list in _sourceSides.Values) list.Clear();
+            _sourceSides.Clear();
+            using var q = em.CreateEntityQuery(ComponentType.ReadOnly<PlacedPortData>(), ComponentType.ReadOnly<BuildingData>());
+            using var buildings = q.ToEntityArray(Allocator.Temp);
+            foreach (var b in buildings)
+            {
+                if (!em.HasComponent<StreamSource>(b) && !em.HasComponent<StorageTag>(b)) continue;
+                var ports = em.GetBuffer<PlacedPortData>(b, isReadOnly: true);
+                for (int k = 0; k < ports.Length; k++)
+                {
+                    if (ports[k].PortType != (int)PortType.Output) continue;
+                    var into = Adjacent(new int2(ports[k].CellX, ports[k].CellY), ports[k].Facing);
+                    if (!_sourceSides.TryGetValue((into.x, into.y), out var sides))
+                        _sourceSides[(into.x, into.y)] = sides = new List<int>(2);
+                    sides.Add(OppositeDir(ports[k].Facing));
+                }
+            }
+        }
+
         private Dictionary<(int, int, int), bool> CollectInputPorts(EntityManager em)
         {
             var map = _inputPorts;

@@ -16,7 +16,7 @@ MonoBehaviour:
   - speakerName: The Architect
     text: Water is flowing to the Calorimeter. It burns whatever reaches it for entropy;
       finished compounds pay far more than raw gas. Tap it any time to burn what
-      you carry, just like the Demon.
+      you carry.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

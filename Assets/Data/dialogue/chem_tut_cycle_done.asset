@@ -21,9 +21,9 @@ MonoBehaviour:
     highlightTarget: 
     action: 
   - speakerName: The Architect
-    text: The vents keep pouring gas down the first stream, but the Storage only
-      takes what the loop loses. Raise its counts to keep more going round and both
-      buildings busy.
+    text: 'The Storage counts atoms, not items: it keeps that much hydrogen and oxygen
+      in the loop whether it is gas, water or inside a building, and sends the rest
+      straight on. Raise its counts to keep more going round.'
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

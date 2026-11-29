@@ -81,7 +81,8 @@ namespace MobileIdleBuilder
 
             if (edges.Count <= 1)
             {
-                AppendRibbon(verts, uvs, tris, BuildPath(edges[0], exitDir, center, EdgeMid(edges[0]), EdgeMid(exitDir)), hw, 0f, 1f, y);
+                AppendRibbon(verts, uvs, tris, BuildPath(edges[0], exitDir, center, EdgeMid(edges[0]), EdgeMid(exitDir)), hw, 0f, 1f, y,
+                             -DirVec(edges[0]), DirVec(exitDir));
                 AddStripFlow(verts, flows);
                 FillArmFlags(arms, verts.Count, false, PathLengthCells(edges[0], exitDir));
             }
@@ -97,7 +98,8 @@ namespace MobileIdleBuilder
                 foreach (var e in edges)
                 {
                     AppendRibbon(verts, uvs, tris,
-                        BuildPath(e, exitDir, center, EdgeMid(e), EdgeMid(exitDir)), hw, 0f, 1f, y);
+                        BuildPath(e, exitDir, center, EdgeMid(e), EdgeMid(exitDir)), hw, 0f, 1f, y,
+                        -DirVec(e), DirVec(exitDir));
                     AddStripFlow(verts, flows);
                     FillArmFlags(arms, verts.Count, e != main, PathLengthCells(e, exitDir));
                     var axis = e != main ? mainAxis : Vector2.zero;
@@ -260,9 +262,16 @@ namespace MobileIdleBuilder
             return corner + (-outV * Mathf.Cos(a) - inV * Mathf.Sin(a)) * r;
         }
 
-        /// <summary>Emits a flat quad strip along the centreline, width 2*hw, UV.y lerped uvY0→uvY1 by arc length.</summary>
+        /// <summary>
+        /// Emits a flat quad strip along the centreline, width 2*hw, UV.y lerped uvY0→uvY1 by arc length.
+        /// <paramref name="startTangent"/>/<paramref name="endTangent"/> are the true travel directions at the ends:
+        /// with them each end's cross-section lies exactly along the cell edge. Without, a bend's ends took the chord
+        /// to the next arc point and sat a few degrees off the edge, leaving a wedge gap against the next tile
+        /// (seen 2026-11-29 where a Spring's spill and a joining channel met a bend).
+        /// </summary>
         private static void AppendRibbon(List<Vector3> verts, List<Vector2> uvs, List<int> tris,
-                                         IReadOnlyList<Vector3> pts, float hw, float uvY0, float uvY1, float y)
+                                         IReadOnlyList<Vector3> pts, float hw, float uvY0, float uvY1, float y,
+                                         Vector3? startTangent = null, Vector3? endTangent = null)
         {
             int n = pts.Count;
             if (n < 2) return;
@@ -276,8 +285,8 @@ namespace MobileIdleBuilder
             for (int i = 0; i < n; i++)
             {
                 Vector3 tangent =
-                    i == 0       ? pts[1] - pts[0] :
-                    i == n - 1   ? pts[n - 1] - pts[n - 2] :
+                    i == 0       ? startTangent ?? pts[1] - pts[0] :
+                    i == n - 1   ? endTangent ?? pts[n - 1] - pts[n - 2] :
                                    pts[i + 1] - pts[i - 1];
                 tangent.y = 0f;
                 if (tangent.sqrMagnitude < 1e-8f) tangent = Vector3.forward;
