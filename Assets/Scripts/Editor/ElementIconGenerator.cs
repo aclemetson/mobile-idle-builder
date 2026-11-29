@@ -74,6 +74,8 @@ namespace MobileIdleBuilder.Editor
             // Items with a Blender-rendered icon (scripts/molecule_icons) keep it.
             var rendered = LoadRenderedIconIds();
             items.RemoveAll(it => rendered.Contains(GameDataImporter.Sanitize(it.id)));
+            // The Physics particles' icons are renders of their belt visuals (ParticleIconRenderer, 2026-11-29).
+            items.RemoveAll(it => System.Array.IndexOf(ParticleIconRenderer.Ids, it.id) >= 0);
 
             Directory.CreateDirectory(GameDataImporter.GeneratedIconsDir);
 

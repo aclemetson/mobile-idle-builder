@@ -6,6 +6,7 @@
 > Power Relay "broadcast pylon" structure + placement radius ring/highlight added 2026-07-03.
 > Belt Splitter structure + selection-only tile highlight added 2026-11-08; tutorial buildings redesigned ("the physics made visible") 2026-11-08.
 > World sky backdrops (Physics space sky) added 2026-11-29. Maxwell's Demon reworked into a whirlpool 2026-11-29.
+> Physics particles and atoms reworked into energy constructs (EnergyGlow) 2026-11-29.
 
 How buildings and field structures are rendered, and the art direction they should follow.
 Read this when touching structure visuals, procedural geometry, or shaders.
@@ -147,23 +148,31 @@ vacuum foam; warm white contrasts with every world's dark, cool tiles (`#1e2233`
   flat low profile, bend inner radius, centreline arc, arm length / main-axis UVs) and `ConveyorBeltPhaseTests.cs` (phase advances at item speed, wraps, speed fallback).
 
 ### Belt item visuals (what rides the belts)
-Particles, elements and isotopes are small animated 3D objects that show their physics; every other item is still
+Particles, elements and isotopes are small animated energy constructs that show their physics; every other item is still
 its menu icon tile on the belt (a camera-facing quad, `CreateItemTile`). Approved via Blender mockups
 (`scripts/belt_particles/mockup_blender.py`, `scripts/belt_items/mockup_atoms.py`; renders gitignored), then built
 in code like the buildings. Next families planned (2026-11-18, approved plan, not built yet): Materials Forge
 alloys and components as small material samples / devices, biology as helix / bilayer / cell shapes; each gets a
 Blender mockup first.
 
+**Energy-construct look (2026-11-29, `scripts/physics_energy/mockup_particles.py`):** Physics particles and atoms
+are drawn as light, not glossy beads, matching the Physics buildings. One additive shader, `EnergyGlow.shader`, and one
+builder, `Assets/Scripts/Gameplay/EnergyMeshBuilder.cs` (`Path` / `Orb` / `Ring` / `Card`, ported from the mockup
+helpers). Ribbons widen across the camera and cards billboard in the vertex shader, so meshes are built once (cached per
+item) and read from any orbit. Material motion: spin about local Y (`_SpinSpeed`, + a per-item start angle only when
+spinning), whole-object jitter, breathing, flicker, `_Pulse`; flow pulses along ribbons come from `uv1`. Spinning parts sit
+under a child whose local Y points at the camera (`Toward`), so they turn in the view plane.
+
 | id | look | motion |
 |---|---|---|
-| `electron` | teal `#4ECDC4` haze of overlapping puffs around a bright core | breathes, swirls, puffs drift (`ElectronCloud`, additive) |
-| `up_quark` / `down_quark` | glossy bead, orange `#FF6B35` / blue-violet `#6E7BFF` | fast irregular shake + squash ("unstable") |
-| `proton` / `neutron` | shell, violet `#D2A8FF` / grey `#8B949E`; inside uud / udd joined by yellow gluon strings | shell turns see-through ~0.9 s every 4.0 s / 4.7 s; quarks circle and shake inside |
-| `alpha_particle` | bare 2p + 2n bead cluster in a faint violet halo (a helium nucleus with no electrons) | halo breathes, beads shake |
-| `beta_particle` | bright electron bead with a teal comet tail pointing upstream | tail shimmers; turned along the belt |
-| `neutrino` | tiny white point in a pale halo | halo swells and fades (~2.2 Hz) |
-| `gamma_photon` | yellow-white helical wave packet (Gaussian envelope) in a warm glow | glow breathes; turned along the belt |
-| every element / isotope | **atom** (`AtomStructure`): nucleus = proton/neutron bead cluster up to Z 10 (H is one proton, D adds a neutron), above that a beaded ball in the element tile's regime colour (glossy for metals); one faint teal ring per occupied shell (`ShellOccupancy`, plain aufbau), the outer shell's electrons as teal beads on the outer ring; noble gases glow pale cyan, radioactive items throw flickering yellow-green decay sparks | outer electrons orbit (`_SpinSpeed` on the `Orbit` child, whose local Y is the ring normal); nucleus shakes a little |
+| `up_quark` / `down_quark` | hot core with three whipping tendrils, orange `#FF6B35` curling one way / blue-violet `#6E7BFF`, smaller, curling the other | tendrils whirl, the quark shakes |
+| `electron` | teal glow wrapped in three loose orbit loops around a bright core | loops spin, glow breathes |
+| `proton` / `neutron` | a skin of light (rim + faint fill), lilac `#D2A8FF` / pale silver-blue `#C9D6E3` (was grey; grey read as dead), holding uud / udd sparks tied by yellow gluon threads | quarks circle inside |
+| `alpha_particle` | four small bubbles (2 proton, 2 neutron) in a violet halo | shakes and breathes, never turns |
+| `beta_particle` | bright core with a teal comet tail trailing upstream (AlongBelt) | pulses run along the tail |
+| `neutrino` | three faint ghost rings around a pinpoint | swells and fades (~2.2 Hz) |
+| `gamma_photon` | yellow helical wave packet in a warm glow (AlongBelt) | pulses along the wave |
+| every element / isotope | **the periodic table in light** (`AtomStructure.Config`): nucleus glow in the element tile's regime colour (size grows with Z); **one ring per period**; **valence electrons** (1-8, outer s + p) as sparks on the outer ring; a **lit arc** on the (n-1) ring for how full the d subshell is (warm white `#FFE9C2`) or on the (n-2) ring for f (gluon yellow); noble gases close the outer ring into a halo (no sparks); radioactive items throw flickering lime decay sparks; **isotopes** show neutrons more / fewer than their element (`AtomStructure.IsotopeMarks`, table `StandardMass` from `game_data.json`) as up to 3 grey motes / hollow rings beside the nucleus | valence sparks orbit (`Orbit` child, local Y = ring normal), nucleus breathes |
 
 | every molecule / organic compound (22) | **ball-and-stick** (`BeltMoleculeData`): real 3D structure, balls sized by element, each bond half in its atom's colour; big molecules (`hideH`) drop hydrogens and get thicker parts; liquid hydrogen sits in a frosty droplet, the Ni/Fe catalyst is glossy metal | slow tumble about Y (`_SpinSpeed` 0.5), bonds vibrate |
 
@@ -203,7 +212,9 @@ Blender mockup first.
   with the item), not a property block. Visuals can therefore be pooled per item id and reused by any
   item; `ConveyorVisualizer` pools all item visuals (`AcquireItemVisual` / `ReleaseItemVisual`, max 64
   per id) and never billboards the 3D particles.
-- Both shaders are in `m_AlwaysIncludedShaders`. Tests: `Assets/Scripts/Tests/BeltItemVisualsTests.cs`.
+- All three shaders (BeltParticle, ElectronCloud, EnergyGlow) are in `m_AlwaysIncludedShaders`. Tests: `Assets/Scripts/Tests/BeltItemVisualsTests.cs`.
+- `BeltParticle.shader` now serves molecules, diatomic bond sticks and the frost droplet; `ElectronCloud.shader` the stream-stack auras.
+- **Particle menu icons** are renders of these visuals (`MobileIdleBuilder/Generate Particle Icons`, `ParticleIconRenderer`: drawn on black, glow becomes alpha, written over `Assets/Art/Icons/Elements/{id}.png`). `ElementIconGenerator` skips those nine ids; elements and isotopes keep their periodic-table tiles.
 - **Chemistry feedstocks (2026-11-27):** the mined raw resources reuse the Physics atoms (`BeltItemVisuals.Feedstocks`, `BuildFeedstock`): `graphite` is the carbon atom; `hydrogen_gas`, `oxygen_gas` and `nitrogen_gas` are two atoms side by side, outer shells overlapping (nuclei `DiatomicSpacing` = 1.4 ring radii apart), the pair shrunk to `DiatomicWidth` 0.40 tiles, joined by electron-teal bond sticks, one per shared pair (H-H 1, O=O 2, N≡N 3, `BondMesh`, `BondGap` 0.03). Facing Camera, like atoms. Other Chemistry minerals (sulfur, phosphorus, salts) keep their icon tiles.
 - **Stream stacks (2026-11-27):** a stack carrying n > 1 units glows (`SetStackAura`, an ElectronCloud halo of radius `StackAuraRadius` 0.21, kept the same size around every kind of item) in `StreamStackRules.StackColor(n)`: green 2, blue 3, purple 4, gold 5 (loot-rarity order), and draws x`VisualScale` (+8% per extra unit). The inspector's stack buttons use the same colour (outline, filled when chosen), so the colour is one source.
 
