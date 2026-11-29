@@ -139,6 +139,7 @@ __pycache__/
 scripts/molecule_icons/renders/
 scripts/belt_particles/renders/
 scripts/belt_items/renders/
+scripts/field_concepts/renders/
 
 # PvE Cloud Code module build output
 /CloudCode/**/bin/
@@ -148,3 +149,6 @@ scripts/belt_items/renders/
 
 # scripts/purge_test_players.py run logs (player ids)
 purge-*.jsonl
+
+# third party skills will not be kept in our repo
+/skills/
