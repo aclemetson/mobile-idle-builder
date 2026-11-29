@@ -231,7 +231,7 @@ namespace MobileIdleBuilder.Tests
         // ── Molecules ─────────────────────────────────────────────────────────
 
         [Test]
-        public void EveryMoleculeAndOrganicCompound_BuildsABallAndStick_InsideTheItem()
+        public void EveryMoleculeAndOrganicCompound_BuildsAnEnergyMolecule_InsideTheItem()
         {
             int count = 0;
             foreach (var so in Resources.LoadAll<ItemSO>("Items"))
@@ -240,20 +240,50 @@ namespace MobileIdleBuilder.Tests
                 // Organic-harvester recipes reuse the item, so only the item itself needs a structure.
                 count++;
                 Assert.IsTrue(BeltItemVisuals.IsMolecule(so), $"{so.id} has no structure in Resources/BeltMolecules.json");
-                Assert.AreEqual(BeltItemVisuals.Facing.Fixed, BeltItemVisuals.FacingOf(so), so.id);
-                var go = BeltItemVisuals.TryCreate(so, null);
-                Assert.IsNotNull(go, so.id);
-                try
-                {
-                    var mesh = go.transform.Find("Molecule").GetComponent<MeshFilter>().sharedMesh;
-                    float reach = 0f;
-                    foreach (var v in mesh.vertices) reach = Mathf.Max(reach, v.magnitude);
-                    Assert.LessOrEqual(reach, BeltMoleculeData.FitRadius + 1e-4f, $"{so.id} sticks out of its item");
-                    Assert.Greater(reach, 0.05f, $"{so.id} is too small to see");
-                }
-                finally { Object.DestroyImmediate(go); }
+                Assert.AreEqual(BeltItemVisuals.Facing.Camera, BeltItemVisuals.FacingOf(so), so.id);
+                AssertEnergyMoleculeFits(so);
             }
             Assert.AreEqual(38, count, "37 molecules + glucose (2026-11-23: life chemistry added 27; 6 industrial products, the generic precursors and UF6 retired)");
+        }
+
+        [Test]
+        public void Minerals_AreIonicEnergyClusters()
+        {
+            foreach (var id in new[] { "halite", "sylvite", "limestone" })
+            {
+                var so = Resources.Load<ItemSO>($"Items/{id}");
+                Assert.IsNotNull(so, id);
+                Assert.IsTrue(BeltItemVisuals.IsMolecule(so), $"{id} has a structure");
+                var st = BeltMoleculeData.Get(id);
+                bool ionic = false;
+                foreach (var bond in st.bonds) ionic |= bond.order == 0;
+                Assert.IsTrue(ionic, $"{id} has ionic contacts");
+                AssertEnergyMoleculeFits(so);
+            }
+        }
+
+        [Test]
+        public void EveryMoleculeElement_HasAnAtomicNumber()
+        {
+            foreach (var id in BeltMoleculeData.Ids)
+                foreach (var symbol in BeltMoleculeData.Get(id).symbols)
+                    Assert.IsTrue(BeltItemVisuals.SymbolZ.ContainsKey(symbol), $"{id}: no Z for '{symbol}'");
+        }
+
+        static void AssertEnergyMoleculeFits(ItemSO so)
+        {
+            var go = BeltItemVisuals.TryCreate(so, null);
+            Assert.IsNotNull(go, so.id);
+            try
+            {
+                Assert.IsNotNull(go.transform.Find("Nuclei"), $"{so.id} has nuclei");
+                var mesh = go.transform.Find("Shells").GetComponent<MeshFilter>().sharedMesh;
+                float reach = 0f;
+                foreach (var v in mesh.vertices) reach = Mathf.Max(reach, v.magnitude);
+                Assert.LessOrEqual(reach, BeltMoleculeData.FitRadius + 1e-4f, $"{so.id} sticks out of its item");
+                Assert.Greater(reach, 0.05f, $"{so.id} is too small to see");
+            }
+            finally { Object.DestroyImmediate(go); }
         }
 
         [Test]
