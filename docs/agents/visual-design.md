@@ -389,6 +389,7 @@ door fixtures and a flare on the production tick (DROP in `RecipeProcessData.Pro
   runs to the cell edge; a small dome of water bobs in the middle. Pool, spill and dome use the channels' water material, with
   uv.y as the distance from the centre, so the light ripples move outward. Concepts (A rock pool, B wellhead, C geyser,
   D crystal) were built in Blender 2026-11-22; the player chose A.
+- **Chemistry cycle buildings** (`ChemCycleStructure`, one class switching on kind; placeholders in the house language, `CollectorStructure` shader, no new shader): **Storage** (2x2) a domed holding tank with a turning status ring, green while its loop runs a complete cycle on its list, amber otherwise; **Combustor** a squat iron burner with a flickering flame; **Electrolyzer** a pale cell with red and black electrodes and rising bubbles (faster while crafting); **Sabatier Reactor** a tall copper drum in a three-turn catalyst coil that spins up on each craft; **Photobioreactor** a low base with three green algae tubes that brighten with craft progress. All flare on the craft tick. Built 2026-11-29; candidates for bespoke Blender concepts later.
 - **Channels (stream worlds)**: `MobileIdleBuilder/StreamWater` (concept F2, always included in GraphicsSettings) on the
   belt ribbon: a static world-space pebble bed under clear water, deeper in the middle, with soft caustics laid along the
   ribbon (uv.y, repeating a whole number of times per cell) that scroll with `_BeltPhase`, so the light moves with the items

@@ -1192,7 +1192,9 @@ namespace MobileIdleBuilder
                     ? $"{complete.displayName}: every step is here, but the loop is not closed."
                     : status.OverList != 0 || !_em.HasBuffer<StorageTarget>(entity) || _em.GetBuffer<StorageTarget>(entity, isReadOnly: true).Length == 0
                         ? $"{complete.displayName}: every step is here. Keep it on its list to earn loop entropy."
-                        : $"{complete.displayName}: running. Its steps pay loop entropy every craft.");
+                        : LoopHoldsAnything(entity)
+                            ? $"{complete.displayName}: running. Its steps pay loop entropy every craft."
+                            : $"{complete.displayName}: ready. Feed in its listed items to start it.");
             else if (Cycles.At(status.NearCycle - 1) is { } near && _em.HasBuffer<StorageLoopRecipe>(entity))
             {
                 var onLoop = new HashSet<int>();
@@ -1226,6 +1228,14 @@ namespace MobileIdleBuilder
                     RefreshInspectorContent();
                 });
             }
+        }
+
+        private bool LoopHoldsAnything(Entity entity)
+        {
+            if (!_em.HasBuffer<StorageLoopCount>(entity)) return false;
+            var counts = _em.GetBuffer<StorageLoopCount>(entity, isReadOnly: true);
+            for (int i = 0; i < counts.Length; i++) if (counts[i].Have > 0) return true;
+            return false;
         }
 
         private void AddStorageRow(Entity entity, List<(int itemId, int count)> targets, int itemId)

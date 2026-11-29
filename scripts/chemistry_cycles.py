@@ -71,21 +71,22 @@ template = g.get("buildings", "molecular_synthesizer")
 def bank(**kw):
     o = dict(template)
     o.pop("_comment", None)
-    o.update(structure_kind="None", world="world_chemistry", available_from_start=False)
+    # Cycle step buildings draw 2 L/s (not the synthesizer's 3) so one 10 L/s Spring runs a four-step cycle.
+    o.update(structure_kind="None", world="world_chemistry", available_from_start=False, flow_draw=2.0)
     o.update(kw)
     return o
 
 
 NEW_BUILDINGS = [
     bank(id="electrolyzer", display_name="Electrolyzer", building_id=32, supported_recipes=["electrolysis"],
-         required_research="water_cycle",
+         required_research="water_cycle", structure_kind="Electrolyzer",
          description="Splits water back into hydrogen and oxygen. On its own it undoes a reaction; on a closed "
                      "loop it is what keeps a cycle turning.",
          tutorial_note="Chemistry cycles: the step that returns water to gas in the Water and Methane cycles.",
          codex_entry="An electric current through water drives it apart: hydrogen at one electrode, oxygen at the other."),
     bank(id="combustor", display_name="Combustor", building_id=33,
          supported_recipes=["methane_burn", "ammonia_burn", "methanol_burn", "respiration"],
-         required_research="carbon_cycle",
+         required_research="carbon_cycle", structure_kind="Combustor",
          description="Burns fuel in oxygen. The heat pays entropy every burn, and the exhaust is worth more than the "
                      "fuel was.",
          tutorial_note="Chemistry cycles: the burn step of the Methane, Nitrogen and Methanol cycles, and respiration "
@@ -94,14 +95,14 @@ NEW_BUILDINGS = [
                      "broken on the way give up their energy as heat."),
     bank(id="sabatier_reactor", display_name="Sabatier Reactor", building_id=34,
          supported_recipes=["sabatier", "reverse_water_gas_shift"],
-         required_research="carbon_cycle",
+         required_research="carbon_cycle", structure_kind="SabatierReactor",
          description="Turns carbon dioxide and hydrogen back into fuel over a catalyst: methane (Sabatier), and later "
                      "carbon monoxide for methanol (reverse water-gas shift).",
          tutorial_note="Chemistry cycles: the methane-return step.",
          codex_entry="The Sabatier reaction, CO2 + 4 H2 -> CH4 + 2 H2O, is how a crewed station could make fuel "
                      "from its own breath."),
     bank(id="photobioreactor", display_name="Photobioreactor", building_id=35, supported_recipes=["photosynthesis"],
-         required_research="photosynthesis", entropy_cost=250000,
+         required_research="photosynthesis", entropy_cost=250000, structure_kind="Photobioreactor",
          description="Algae in lit glass tubes turn carbon dioxide and water back into glucose and oxygen. It closes "
                      "the Photosynthesis cycle.",
          tutorial_note="Chemistry cycles: the photosynthesis step.",
@@ -124,7 +125,7 @@ g.update("buildings", "storage", ports=[
     {"port_type": "Input",  "local_cell": [0, 0], "local_facing": "North"},
     {"port_type": "Output", "local_cell": [1, 1], "local_facing": "North"},
     {"port_type": "Output", "local_cell": [1, 0], "local_facing": "South"},
-], description="Keeps a closed loop on its list. Fresh material comes in at Feed in and joins the loop only to "
+], structure_kind="Storage", description="Keeps a closed loop on its list. Fresh material comes in at Feed in and joins the loop only to "
                "replace what it loses; the loop comes back at Loop in and goes round again from Loop out; what the "
                "loop does not need leaves by Overflow.")
 

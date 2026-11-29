@@ -64,7 +64,13 @@ namespace MobileIdleBuilder
         BeltSplitter,       // retired 2026-11-24 (belt splits replaced the building); kept for serialized values
         FusionReactor,      // star in a magnetic bottle
         NucleonHarvester,   // two field wells feeding one nucleon
-        Spring              // rock pool welling up into a stream (Chemistry). Appended: serialized ints stay put.
+        Spring,             // rock pool welling up into a stream (Chemistry). Appended: serialized ints stay put.
+        // Chemistry cycle buildings (ChemCycleStructure). Appended: serialized ints stay put.
+        Storage,            // holding tank with a status ring
+        Combustor,          // burner with a flickering flame
+        Electrolyzer,       // cell with two electrodes and rising bubbles
+        SabatierReactor,    // copper drum in a catalyst coil
+        Photobioreactor     // green glass algae tubes
     }
 
     /// <summary>

@@ -92,6 +92,33 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void TopUp_ShortOfCarbonButFullOfHydrogen_StillReleasesMethane_WithinTolerance()
+        {
+            // The Editor demo (2026-11-29): a methane loop lost a CO2, so it was short of C1 O2 with hydrogen full,
+            // and the reserve's methane (C1 H4) never fit: the loop stayed half-empty for good.
+            var targets = new List<(int, int)> { (CH4, 4), (O2, 8) };
+            var budget  = StorageRules.Budget(targets, ChemKeys);
+            var held = new Dictionary<int, int>(budget);
+            held[StorageRules.ElementKey("C")] -= 1;
+            held[StorageRules.ElementKey("O")] -= 2;
+            var shortfall = StorageRules.Shortfall(budget, held);
+            var tol = StorageRules.Tolerance(targets, ChemKeys);
+            var stock = new List<(int, int)> { (CH4, 4), (O2, 8) };
+
+            Assert.AreEqual(O2, StorageRules.PickTopUp(stock, targets, shortfall, ChemKeys), "the oxygen fits exactly");
+            StorageRules.Take(shortfall, ChemKeys(O2));
+            StorageRules.Add(held, ChemKeys(O2));
+            Assert.AreEqual(-1, StorageRules.PickTopUp(stock, targets, shortfall, ChemKeys), "only carbon short: no exact fit");
+            Assert.AreEqual(CH4, StorageRules.PickTopUp(stock, targets, shortfall, ChemKeys,
+                StorageRules.Headroom(budget, tol, held)), "one methane may overshoot hydrogen by its own 4");
+
+            StorageRules.Add(held, ChemKeys(CH4));
+            Assert.IsFalse(StorageRules.OverList(budget, tol, held), "within tolerance: still a closed cycle");
+            StorageRules.Add(held, ChemKeys(H2));
+            Assert.IsTrue(StorageRules.OverList(budget, tol, held), "beyond it: something feeds the loop");
+        }
+
+        [Test]
         public void RouteArrival_LoopFirst_ThenReserve_ThenOverflow()
         {
             var budget = StorageRules.Budget(new List<(int, int)> { (ItemA, 2) }, id => new[] { (id, 1) });
@@ -108,6 +135,18 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(StorageRules.Route.Overflow, StorageRules.RouteArrival(shortfall, reserve, a), "both full");
             Assert.AreEqual(StorageRules.Route.Overflow,
                 StorageRules.RouteArrival(shortfall, reserve, new[] { (ItemB, 1) }), "an unlisted item always overflows");
+        }
+
+        [Test]
+        public void RouteFeed_OnlyListedItemsJoin_EvenWhenAnotherFitsTheElements()
+        {
+            // A methane loop (C1 H4 O4 per set) is short of everything. Raw H2 fits the H budget,
+            // but it is not on the list, so it overflows; methane, which is, joins the loop.
+            var budget = StorageRules.Budget(new List<(int, int)> { (CH4, 1), (O2, 2) }, ChemKeys);
+            var shortfall = new Dictionary<int, int>(budget);
+            var reserve   = new Dictionary<int, int>(budget);
+            Assert.AreEqual(StorageRules.Route.Overflow, StorageRules.RouteFeed(false, shortfall, reserve, ChemKeys(H2)));
+            Assert.AreEqual(StorageRules.Route.Loop,     StorageRules.RouteFeed(true,  shortfall, reserve, ChemKeys(CH4)));
         }
 
         [Test]
@@ -319,6 +358,28 @@ namespace MobileIdleBuilder.Tests
         }
 
         // ── Live: Feed in (phase 3) ──────────────────────────────────────────
+
+        [Test]
+        public void FeedIn_FromAPassingStream_IgnoresItemsOffTheList()
+        {
+            var storage = CreateStorage((ItemA, 2));
+            _em.AddBuffer<StorageFeedSlot>(storage);
+            _em.AddBuffer<StorageRoom>(storage);
+            var ports = _em.GetBuffer<PlacedPortData>(storage);
+            ports.Insert(1, new PlacedPortData { PortType = (int)PortType.Input, CellX = 1, CellY = 0, Facing = North });
+
+            var passing = Segment(new int2(1, -1), East, East, head: true);
+            _em.AddComponentData(passing, new StreamSegment { Flow = 0f, HasSource = 0 });
+            var items = _em.GetBuffer<ConveyorItem>(passing);
+            for (int i = 0; i < 4; i++) items.Add(new ConveyorItem { ItemID = ItemB, Progress = 0.9f - i * 0.1f });
+            var rules = _em.CreateEntity();
+            _em.AddComponentData(rules, new ActiveWorldRules { StreamTransport = 1 });
+
+            Tick(20);
+
+            Assert.AreEqual(4, _em.GetBuffer<ConveyorItem>(passing).Length, "an unlisted item floats past Feed in");
+            Assert.AreEqual(0, Stock(storage, ItemB));
+        }
 
         [Test]
         public void FeedIn_FromAPassingStream_TakesOnlyWhatTheLoopAndReserveNeed()

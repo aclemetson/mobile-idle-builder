@@ -12,6 +12,7 @@ namespace MobileIdleBuilder
     /// the atoms are in as they go round, so a methane that has burned to CO2 + water is not replaced.
     /// <list type="bullet">
     /// <item>An item arriving at Loop in goes straight back out Loop out when the loop is short of all it holds.</item>
+    /// <item>Fresh material at Feed in joins only if it is on the loop list (<see cref="RouteFeed"/>).</item>
     /// <item>Otherwise it joins the reserve while the reserve is under one budget's worth.</item>
     /// <item>Otherwise it leaves by Overflow.</item>
     /// <item>While the loop is short, the reserve tops it up: a listed item first, then anything that fits.</item>
@@ -93,6 +94,51 @@ namespace MobileIdleBuilder
             return b;
         }
 
+        /// <summary>
+        /// How far over its list a loop may run (per key): one unit of the listed item that carries the most of that
+        /// key. A loop short of carbon but full of hydrogen can then take one methane (C1 H4) from the reserve; the
+        /// spare hydrogen leaves by Overflow when it next comes round. Without this the loop stayed short for good.
+        /// </summary>
+        public static Dictionary<int, int> Tolerance(IReadOnlyList<(int itemId, int count)> targets, KeysOf keysOf)
+        {
+            var t = new Dictionary<int, int>();
+            if (targets == null) return t;
+            foreach (var (item, count) in targets)
+            {
+                if (count <= 0) continue;
+                foreach (var (key, n) in keysOf(item))
+                    if (!t.TryGetValue(key, out var have) || n > have) t[key] = n;
+            }
+            return t;
+        }
+
+        /// <summary>What the loop may still take before it is over its list: budget + tolerance - held, per key.</summary>
+        public static Dictionary<int, int> Headroom(Dictionary<int, int> budget, Dictionary<int, int> tolerance,
+                                                    Dictionary<int, int> held)
+        {
+            var h = new Dictionary<int, int>();
+            foreach (var kv in budget)
+            {
+                int tol  = tolerance != null && tolerance.TryGetValue(kv.Key, out var t) ? t : 0;
+                int have = held != null && held.TryGetValue(kv.Key, out var x) ? x : 0;
+                if (kv.Value + tol - have > 0) h[kv.Key] = kv.Value + tol - have;
+            }
+            return h;
+        }
+
+        /// <summary>True when the loop holds more than its list allows (budget + tolerance) of any key.</summary>
+        public static bool OverList(Dictionary<int, int> budget, Dictionary<int, int> tolerance, Dictionary<int, int> held)
+        {
+            if (held == null) return false;
+            foreach (var kv in held)
+            {
+                int want = budget.TryGetValue(kv.Key, out var b) ? b : 0;
+                int tol  = tolerance != null && tolerance.TryGetValue(kv.Key, out var t) ? t : 0;
+                if (kv.Value > want + tol) return true;
+            }
+            return false;
+        }
+
         /// <summary>What the loop is short of: budget minus held, positive entries only.</summary>
         public static Dictionary<int, int> Shortfall(Dictionary<int, int> budget, Dictionary<int, int> held)
         {
@@ -140,11 +186,20 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>
+        /// Where an item arriving at Feed in goes. Fresh material joins only in the forms the loop list names: an
+        /// unlisted item that happens to fit the element budget (raw H2 for a methane loop) would fill the loop and
+        /// the reserve with atoms no step turns back into what the cycle burns, so it leaves by Overflow.
+        /// </summary>
+        public static Route RouteFeed(bool listed, Dictionary<int, int> shortfall, Dictionary<int, int> reserveRoom,
+                                      IReadOnlyList<(int key, int n)> keys) =>
+            listed ? RouteArrival(shortfall, reserveRoom, keys) : Route.Overflow;
+
+        /// <summary>
         /// The reserve item to release into a short loop: the first listed item that fits, else the first other
         /// item that fits; -1 when nothing fits (the loop waits for an arrival).
         /// </summary>
         public static int PickTopUp(IReadOnlyList<(int itemId, int qty)> stock, IReadOnlyList<(int itemId, int count)> targets,
-                                    Dictionary<int, int> shortfall, KeysOf keysOf)
+                                    Dictionary<int, int> shortfall, KeysOf keysOf, Dictionary<int, int> headroom = null)
         {
             if (stock == null || shortfall == null || shortfall.Count == 0) return -1;
             if (targets != null)
@@ -152,7 +207,19 @@ namespace MobileIdleBuilder
                     if (count > 0 && Has(stock, item) && Fits(shortfall, keysOf(item))) return item;
             foreach (var (item, qty) in stock)
                 if (qty > 0 && Fits(shortfall, keysOf(item))) return item;
+            // Nothing fits exactly: a listed item that supplies something the loop lacks may overshoot the rest,
+            // as far as the tolerance allows (see Tolerance).
+            if (headroom != null && targets != null)
+                foreach (var (item, count) in targets)
+                    if (count > 0 && Has(stock, item) && Supplies(shortfall, keysOf(item)) && Fits(headroom, keysOf(item)))
+                        return item;
             return -1;
+        }
+
+        static bool Supplies(Dictionary<int, int> shortfall, IReadOnlyList<(int key, int n)> keys)
+        {
+            foreach (var (key, _) in keys) if (shortfall.ContainsKey(key)) return true;
+            return false;
         }
 
         private static bool Has(IReadOnlyList<(int itemId, int qty)> stock, int item)

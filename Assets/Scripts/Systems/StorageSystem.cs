@@ -28,7 +28,6 @@ namespace MobileIdleBuilder
 
         private readonly Dictionary<Entity, Ledger> _ledgers = new();
         private EntityQuery _storageQuery, _segmentQuery, _buildingQuery;
-        private float _timer;
         private double _saleCarry;
 
         protected override void OnCreate()
@@ -41,9 +40,9 @@ namespace MobileIdleBuilder
 
         protected override void OnUpdate()
         {
-            _timer += SystemAPI.Time.DeltaTime;
-            bool censusTick = _timer >= StorageRules.CensusInterval;
-            if (censusTick) _timer = 0f;
+            // Recounted every frame (2026-11-29): a count kept up between recounts drifted and let the Storage think
+            // the loop was over its list, so returning loop material went to Overflow and the loop leaked.
+            bool censusTick = true;
 
             var storages = _storageQuery.ToEntityArray(Allocator.Temp);
             ForgetRemoved(storages);
@@ -84,7 +83,7 @@ namespace MobileIdleBuilder
                     var st = EntityManager.GetComponentData<StorageStatus>(e);
                     st.Closed    = (byte)(closed ? 1 : 0);
                     st.Buildings = buildings;
-                    MarkCycle(e, ledger, members, closed, budget, ref st);
+                    MarkCycle(e, ledger, members, closed, budget, StorageRules.Tolerance(targets, StorageRules.KeysOfItem), ref st);
                     EntityManager.SetComponentData(e, st);
                     WriteLoopCounts(EntityManager.GetBuffer<StorageLoopCount>(e), budget, ledger.Held);
                 }
@@ -119,13 +118,15 @@ namespace MobileIdleBuilder
                 for (int u = 0; u < qty; u++)
                 {
                     var route = StorageRules.RouteArrival(shortfall, reserveRoom, keys);
-                    if (route == StorageRules.Route.Loop && SlotBufferUtils.TotalInOutputBuffer(loopOut) < cap)
+                    if (route == StorageRules.Route.Loop)
                     {
+                        // The loop's own material never leaks: while Loop out is backed up it waits here.
+                        if (SlotBufferUtils.TotalInOutputBuffer(loopOut) >= cap) break;
                         SlotBufferUtils.AddToOutputBuffer(loopOut, item, 1);
                         StorageRules.Take(shortfall, keys);
                         StorageRules.Add(ledger.Held, keys);
                     }
-                    else if (route != StorageRules.Route.Overflow && StorageRules.Fits(reserveRoom, keys))
+                    else if (route == StorageRules.Route.Stock && StorageRules.Fits(reserveRoom, keys))
                     {
                         AddTo(stock, item, 1);
                         StorageRules.Take(reserveRoom, keys);
@@ -145,6 +146,8 @@ namespace MobileIdleBuilder
             }
 
             // Feed in: fresh material, not part of the loop. Same order: a short loop, the reserve, then Overflow.
+            // Only items on the loop list may join; anything else fed in (a belt ending at Feed in brings it all)
+            // goes straight to Overflow (StorageRules.RouteFeed).
             if (EntityManager.HasBuffer<StorageFeedSlot>(e))
             {
                 var feed = EntityManager.GetBuffer<StorageFeedSlot>(e);
@@ -153,10 +156,11 @@ namespace MobileIdleBuilder
                     var slot = feed[i];
                     FilterSystem.RememberSeen(seen, slot.ItemID);
                     var keys = StorageRules.KeysOfItem(slot.ItemID);
+                    bool listed = StorageRules.CountOf(targets, slot.ItemID) > 0;
                     int moved = 0;
                     for (int u = 0; u < slot.Quantity; u++)
                     {
-                        var route = StorageRules.RouteArrival(shortfall, reserveRoom, keys);
+                        var route = StorageRules.RouteFeed(listed, shortfall, reserveRoom, keys);
                         if (route == StorageRules.Route.Loop && SlotBufferUtils.TotalInOutputBuffer(loopOut) < cap)
                         {
                             SlotBufferUtils.AddToOutputBuffer(loopOut, slot.ItemID, 1);
@@ -177,12 +181,14 @@ namespace MobileIdleBuilder
                 }
             }
 
-            // Top a short loop up from the reserve.
+            // Top a short loop up from the reserve (overshooting another element by at most one listed item).
             var stockList = new List<(int, int)>(stock.Length);
             for (int i = 0; i < stock.Length; i++) stockList.Add((stock[i].ItemID, stock[i].Quantity));
+            var tolerance = StorageRules.Tolerance(targets, StorageRules.KeysOfItem);
             while (shortfall.Count > 0 && SlotBufferUtils.TotalInOutputBuffer(loopOut) < cap)
             {
-                int pick = StorageRules.PickTopUp(stockList, targets, shortfall, StorageRules.KeysOfItem);
+                var headroom = StorageRules.Headroom(budget, tolerance, ledger.Held);
+                int pick = StorageRules.PickTopUp(stockList, targets, shortfall, StorageRules.KeysOfItem, headroom);
                 if (pick < 0) break;
                 var keys = StorageRules.KeysOfItem(pick);
                 RemoveFrom(stock, pick, 1);
@@ -346,6 +352,8 @@ namespace MobileIdleBuilder
         {
             if (!buildingMap.TryGetValue(cell, out var b)) return;
             if (!HasPort(EntityManager, b, cell, dir, PortType.Input)) return;
+            // A sink (Calorimeter) the loop merely passes takes nothing mid-stream: not part of the loop.
+            if (b != storage && EntityManager.HasComponent<EntropySinkTag>(b)) return;
             if (b == storage) { if (tail && IsLoopInPort(EntityManager, b, cell, dir)) closed = true; }   // the loop's own mouth only
             else bldgQueue.Enqueue(b);
         }
@@ -400,13 +408,12 @@ namespace MobileIdleBuilder
         /// so ProductionSystem pays their loop entropy; buildings that left the loop (or a loop that broke) lose it.
         /// </summary>
         private void MarkCycle(Entity storage, Ledger ledger, List<Entity> members, bool closed,
-                               Dictionary<int, int> budget, ref StorageStatus st)
+                               Dictionary<int, int> budget, Dictionary<int, int> tolerance, ref StorageStatus st)
         {
-            // A loop holding more than its list is being fed from outside (a source on the loop): it is not a
-            // closed cycle, so it earns no loop pay. An empty list keeps nothing in the loop either.
-            bool over = false;
-            foreach (var kv in ledger.Held)
-                if (kv.Value > (budget.TryGetValue(kv.Key, out var want) ? want : 0)) { over = true; break; }
+            // A loop holding more than its list (beyond one listed item's worth, StorageRules.Tolerance) is being fed
+            // from outside (a source on the loop): it is not a closed cycle, so it earns no loop pay. An empty list
+            // keeps nothing in the loop either.
+            bool over = StorageRules.OverList(budget, tolerance, ledger.Held);
             st.OverList = (byte)(over ? 1 : 0);
             bool onList = budget.Count > 0 && !over;
 
@@ -513,6 +520,9 @@ namespace MobileIdleBuilder
         /// <summary>Whether Feed in should take an item now (it fits what the loop lacks plus the reserve's room).</summary>
         public static bool FeedWants(EntityManager em, Entity e, int itemId)
         {
+            // Only items on the loop list: a raw gas that merely fits the element budget (H2 for a methane loop)
+            // would fill it with a form no step turns back into what the cycle burns.
+            if (StorageRules.CountOf(ReadTargets(em, e), itemId) <= 0) return false;
             if (!em.HasBuffer<StorageRoom>(e)) return false;
             var room = em.GetBuffer<StorageRoom>(e, isReadOnly: true);
             var d = new Dictionary<int, int>();

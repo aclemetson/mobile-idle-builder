@@ -14989,7 +14989,8 @@
       "codex_entry": "A buffer tank on a closed loop. It meters material in and out so the loop never runs dry and never floods.",
       "is_item_filter": false,
       "is_storage": true,
-      "world": ""
+      "world": "",
+      "structure_kind": "Storage"
     },
     {
       "id": "spring",
@@ -15662,7 +15663,7 @@
       "input_slot_labels": ["Stream"],
       "is_entropy_sink": false,
       "footprint": [1, 1],
-      "structure_kind": "None",
+      "structure_kind": "Electrolyzer",
       "ports": [
         { "port_type": "Input", "local_cell": [0, 0], "local_facing": "South" },
         { "port_type": "Output", "local_cell": [0, 0], "local_facing": "North" }
@@ -15697,7 +15698,7 @@
       "decay_collection_rate": 0.0,
       "codex_entry": "An electric current through water drives it apart: hydrogen at one electrode, oxygen at the other.",
       "world": "world_chemistry",
-      "flow_draw": 3.0
+      "flow_draw": 2.0
     },
     {
       "id": "combustor",
@@ -15724,7 +15725,7 @@
       "input_slot_labels": ["Stream"],
       "is_entropy_sink": false,
       "footprint": [1, 1],
-      "structure_kind": "None",
+      "structure_kind": "Combustor",
       "ports": [
         { "port_type": "Input", "local_cell": [0, 0], "local_facing": "South" },
         { "port_type": "Output", "local_cell": [0, 0], "local_facing": "North" }
@@ -15759,7 +15760,7 @@
       "decay_collection_rate": 0.0,
       "codex_entry": "Combustion is fast oxidation: carbon ends as carbon dioxide, hydrogen as water, and the bonds broken on the way give up their energy as heat.",
       "world": "world_chemistry",
-      "flow_draw": 3.0
+      "flow_draw": 2.0
     },
     {
       "id": "sabatier_reactor",
@@ -15786,7 +15787,7 @@
       "input_slot_labels": ["Stream"],
       "is_entropy_sink": false,
       "footprint": [1, 1],
-      "structure_kind": "None",
+      "structure_kind": "SabatierReactor",
       "ports": [
         { "port_type": "Input", "local_cell": [0, 0], "local_facing": "South" },
         { "port_type": "Output", "local_cell": [0, 0], "local_facing": "North" }
@@ -15821,7 +15822,7 @@
       "decay_collection_rate": 0.0,
       "codex_entry": "The Sabatier reaction, CO2 + 4 H2 -> CH4 + 2 H2O, is how a crewed station could make fuel from its own breath.",
       "world": "world_chemistry",
-      "flow_draw": 3.0
+      "flow_draw": 2.0
     },
     {
       "id": "photobioreactor",
@@ -15848,7 +15849,7 @@
       "input_slot_labels": ["Stream"],
       "is_entropy_sink": false,
       "footprint": [1, 1],
-      "structure_kind": "None",
+      "structure_kind": "Photobioreactor",
       "ports": [
         { "port_type": "Input", "local_cell": [0, 0], "local_facing": "South" },
         { "port_type": "Output", "local_cell": [0, 0], "local_facing": "North" }
@@ -15883,7 +15884,7 @@
       "decay_collection_rate": 0.0,
       "codex_entry": "6 CO2 + 6 H2O + light -> C6H12O6 + 6 O2. Every breath you take runs the reaction backwards.",
       "world": "world_chemistry",
-      "flow_draw": 3.0
+      "flow_draw": 2.0
     },
     {
       "id": "materials_forge",
