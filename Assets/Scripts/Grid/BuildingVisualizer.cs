@@ -73,7 +73,7 @@ namespace MobileIdleBuilder
         private static readonly Color HoverCubeColor     = new Color(1f, 0.82f, 0.15f); // yellow hover highlight
         private static readonly Color UnpoweredCubeColor = new Color(0.9f,  0.25f, 0.25f); // red — no power in range
         private static readonly Color InRangePreviewColor = new Color(0.35f, 1f, 0.75f);  // bright teal-green — inside a generator's radius during placement
-        private static readonly Color EntropySinkGold    = new Color(1.0f, 0.78f, 0.30f); // Maxwell's Demon torus base
+        private static readonly Color EntropySinkFoam    = new Color(0.78f, 0.92f, 1.0f); // Maxwell's Demon whirlpool foam (cool)
         private static readonly Color AtomGeneratorGold  = new Color(1.0f, 0.66f, 0.22f); // Atom Generator nucleus base
         private static readonly Color IsotopicGreen      = new Color(0.5f, 0.85f, 0.55f); // Isotopic Manipulator nucleus base
         private static readonly Color GeneratorCyan       = new Color(0.30f, 0.85f, 1.0f); // Basic Generator spire base
@@ -91,7 +91,7 @@ namespace MobileIdleBuilder
         /// uses). Collectors take their field's colour instead. Used by the Builder icon renderer (#487).
         /// </summary>
         public static Color BaseColorFor(BuildingStructureKind kind, bool isSink) =>
-            isSink ? EntropySinkGold : kind switch
+            isSink ? EntropySinkFoam : kind switch
             {
                 BuildingStructureKind.AtomGenerator          => AtomGeneratorGold,
                 BuildingStructureKind.IsotopicManipulator    => IsotopicGreen,
@@ -275,7 +275,7 @@ namespace MobileIdleBuilder
                     }
                     else if (isSink)
                     {
-                        baseColor = EntropySinkGold; // gold base; power/hover tints restore to gold, not white
+                        baseColor = EntropySinkFoam; // cool foam; power/hover tints restore to it, not white
                     }
                     else if (styleKind == BuildingStructureKind.AtomGenerator)
                     {
@@ -367,8 +367,8 @@ namespace MobileIdleBuilder
                         if (fieldPending) _pendingFieldColor[cell] = Time.time;
                     }
 
-                    // Maxwell's Demon (entropy sink): swap the cube for a flat gold torus that fills the
-                    // footprint. Ports are drawn separately (Pass 3) so they stay put; keep the donut low.
+                    // Maxwell's Demon (entropy sink): swap the cube for a whirlpool basin that fills the
+                    // footprint. Its embers enter from the input ports, so Pass 3 draws no arrows for it.
                     if (isSink)
                     {
                         cube.name = $"Sink_{x}_{y}";

@@ -28,9 +28,10 @@ internal static class StartSceneDefaults
     private static void OnPlayModeChanged(PlayModeStateChange change)
     {
         if (change != PlayModeStateChange.ExitingEditMode) return;
-        bool dev = EditorSceneManager.GetActiveScene().path.StartsWith(DevScenesDir);
-        EditorSceneManager.playModeStartScene = dev ? null : AssetDatabase.LoadAssetAtPath<SceneAsset>(SplashPath);
+        EditorSceneManager.playModeStartScene = DevSceneActive() ? null : AssetDatabase.LoadAssetAtPath<SceneAsset>(SplashPath);
     }
+
+    private static bool DevSceneActive() => EditorSceneManager.GetActiveScene().path.StartsWith(DevScenesDir);
 
     private static void Apply()
     {
@@ -41,8 +42,10 @@ internal static class StartSceneDefaults
             return;
         }
 
-        // Not persisted by Unity, so set it again on every domain reload.
-        EditorSceneManager.playModeStartScene = splash;
+        // Not persisted by Unity, so set it again on every domain reload. Same dev-scene rule as OnPlayModeChanged:
+        // this runs on a delayCall, so entering Play right after a recompile can run it AFTER ExitingEditMode, and
+        // an unconditional splash here then boots the real game (and the player's save) from a dev showroom.
+        EditorSceneManager.playModeStartScene = DevSceneActive() ? null : splash;
 
         // SessionState survives domain reloads, so this opens the splash scene once per Editor session.
         if (SessionState.GetBool(OpenedKey, false)) return;

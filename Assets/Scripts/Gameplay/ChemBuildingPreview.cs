@@ -8,7 +8,8 @@ namespace MobileIdleBuilder
     /// built by MobileIdleBuilder/Dev/Chem Building Preview Scene). Spawns each structure on a small grid the same way
     /// BuildingVisualizer does (cube host + PresenceReceiver + structure, cell size 1) but with no ECS entity, then
     /// fakes the activity the structures react to: craft progress and a flare on each finished craft, harvests for the
-    /// Extractor, and bursts of burns with lulls for the Calorimeter (so its heat climbs and cools).
+    /// Extractor, and bursts of burns with lulls for the Calorimeter (so its heat climbs and cools). Maxwell's Demon
+    /// (the Physics whirlpool sink) sits off to the right; tick Demon View on the component to frame it.
     /// Nothing here touches the save: the scene has no SaveManager or bootstrap.
     /// </summary>
     public class ChemBuildingPreview : MonoBehaviour
@@ -16,6 +17,8 @@ namespace MobileIdleBuilder
         [SerializeField] private float craftSeconds = 3f;
         [SerializeField] private Color extractorFieldColor = new Color(0.31f, 0.80f, 0.77f);
         [SerializeField] private bool  showLabels = true;
+        [Tooltip("Frame Maxwell's Demon (whirlpool) instead of the Chemistry buildings. Toggle during Play.")]
+        [SerializeField] private bool  demonView;
 
         private struct Entry
         {
@@ -27,6 +30,15 @@ namespace MobileIdleBuilder
         private Entry[] _entries;
         private CalorimeterStructure _calorimeter;
         private float _burnTimer;
+        private EntropySinkStructure _demon;
+        private float _demonTimer = 1f;
+        private bool  _appliedDemonView;
+        private Vector3 _camPos;
+        private Quaternion _camRot;
+        private bool  _camSaved;
+
+        // Maxwell's Demon (3x3) sits off to the right on its own patch of ground; demonView frames it.
+        private static readonly Vector3 DemonCentre = new Vector3(9f, 0f, -0.5f);
 
         private static readonly (BuildingStructureKind kind, string name, Vector2Int cell, float period)[] Layout =
         {
@@ -58,6 +70,27 @@ namespace MobileIdleBuilder
             _calorimeter = cal.AddComponent<CalorimeterStructure>();
             _calorimeter.Initialize(Entity.Null);
             Label("Calorimeter", new Vector3(0.5f, 0.02f, -5.62f));
+
+            // Maxwell's Demon, built like BuildingVisualizer does for a 3x3 sink (cell size 1, small gap).
+            var patch = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            patch.name = "DemonGround";
+            Destroy(patch.GetComponent<Collider>());
+            patch.transform.SetParent(transform, false);
+            patch.transform.localPosition = DemonCentre + new Vector3(0f, -0.001f, 0f);
+            patch.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            patch.transform.localScale = new Vector3(6f, 6f, 1f);
+            var opaque = RenderingMaterials.Instance != null ? RenderingMaterials.Instance.Opaque : null;
+            if (opaque != null)
+            {
+                var m = new Material(opaque);
+                m.SetColor("_BaseColor", new Color(0.086f, 0.106f, 0.133f));
+                patch.GetComponent<MeshRenderer>().sharedMaterial = m;
+            }
+            var demon = Host("Maxwell's Demon", DemonCentre, BuildingVisualizer.BaseColorFor(BuildingStructureKind.None, true));
+            demon.transform.localScale = new Vector3(3f - 0.05f, 3f - 0.05f, 3f - 0.05f);
+            _demon = demon.AddComponent<EntropySinkStructure>();
+            _demon.Initialize(Entity.Null);
+            Label("Maxwell's Demon", DemonCentre + new Vector3(0f, 0.02f, -1.75f));
         }
 
         void Update()
@@ -85,6 +118,36 @@ namespace MobileIdleBuilder
                     _burnTimer += Time.deltaTime;
                     if (_burnTimer >= interval) { _burnTimer = 0f; _calorimeter.PreviewBurn(1 + (int)(phase / 3f)); }
                 }
+            }
+        }
+
+        // Demon: items arrive every 0.4-1.6 s, sometimes three at once, so warm dye overlaps and then cools off.
+        private void LateUpdate()
+        {
+            if (_demon != null)
+            {
+                _demonTimer -= Time.deltaTime;
+                if (_demonTimer <= 0f)
+                {
+                    _demon.PreviewBurn(Random.value < 0.2f ? 3 : 1);
+                    _demonTimer = Random.Range(0.4f, 1.6f);
+                }
+            }
+
+            if (demonView == _appliedDemonView) return;
+            var cam = Camera.main;
+            if (cam == null) return;
+            if (!_camSaved) { _camPos = cam.transform.position; _camRot = cam.transform.rotation; _camSaved = true; }
+            _appliedDemonView = demonView;
+            if (demonView)
+            {
+                var pivot = transform.TransformPoint(DemonCentre);
+                cam.transform.position = pivot + new Vector3(0f, 6.2f, -4.65f);   // the game's 53 degrees, closer
+                cam.transform.LookAt(pivot);
+            }
+            else
+            {
+                cam.transform.SetPositionAndRotation(_camPos, _camRot);
             }
         }
 

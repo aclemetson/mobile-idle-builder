@@ -17253,7 +17253,7 @@
       "prereq_unlock_ids": [],
       "site_ids": ["site_origin", "site_quark_sea", "site_lepton_storm", "site_actinide_vein"],
       "_theme_note": "Phase 5 per-world map palette (consumed by GridRenderer). Empty/omitted keeps the WorldTheme default. Physics uses the default cool blue-gray look.",
-      "theme": { "background_color": "#0d1117", "tile_color": "#1e2233", "field_tint": "#ffffff" }
+      "theme": { "background_color": "#0d1117", "tile_color": "#1e2233b3", "field_tint": "#ffffff", "backdrop": "space" }
     },
     {
       "id": "world_chemistry",
