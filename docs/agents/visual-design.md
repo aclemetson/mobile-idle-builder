@@ -211,6 +211,14 @@ Blender mockup first.
 - `Assets/Scripts/Gameplay/FieldWireMesh.cs` — MonoBehaviour; tap bounce.
 - `Assets/Scripts/Gameplay/WireBounce.cs` — pure exponential-decay envelope (reusable).
 - `Assets/Shaders/FieldWireMesh.shader` — URP Unlit, `_Time`-driven noise + radial bounce.
+- **"Flowing energy" concepts (in evaluation, 2026-11-29):** `FieldVisualStyle` (Vortex, Fountain, Updraft, Crackle Sea,
+  Flow Lattice) replaces the wire grid when picked in the dev menu **MobileIdleBuilder > Field Style** (PlayerPrefs
+  `dev.field_visual_style`, default Wire Grid so players are unaffected; "Mixed" spreads the five over the map by cell,
+  "Pop All Fields" fires every pop). `FieldEnergyMeshBuilder` builds one static unit-tile mesh per style (soft ribbons +
+  glow cards, per-vertex kind/phase/params) shared by all fields; `FieldEnergy.shader` (premultiplied blend, in
+  `m_AlwaysIncludedShaders`) does all motion from `_FlowTime` (idle clock, sped up during a pop) and `_Pulse`/`_PulseAge`
+  (pop envelope), both written by `FieldWireMesh`. The pop fires on the same `TriggerBounce()` as the wire bounce
+  (manual taps). Blender mockups: `scripts/field_concepts/mockup_fields.py`. Tests: `FieldEnergyMeshBuilderTests`.
 
 ### Field-collector "field drawn to a point" structure (the Harvester building)
 A low cone with a long concave taper to a sharp tip. Rings on the ground contract towards it, a particle condenses at
