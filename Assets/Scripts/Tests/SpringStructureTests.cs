@@ -45,5 +45,20 @@ namespace MobileIdleBuilder.Tests
             try { Assert.AreEqual(0.5f, spill.bounds.max.z, 1e-4f); }
             finally { Object.DestroyImmediate(spill); }
         }
+
+        [Test]
+        public void Spill_MeetsTheChannelAtTheChannelsWidth()
+        {
+            var spill = SpringStructure.BuildSpill();
+            try
+            {
+                float edgeHalf = 0f;
+                foreach (var v in spill.vertices)
+                    if (Mathf.Abs(v.z - 0.5f) < 1e-4f) edgeHalf = Mathf.Max(edgeHalf, Mathf.Abs(v.x));
+                Assert.AreEqual(ConveyorFlowMeshBuilder.WaterWidthFrac * 0.5f, edgeHalf, 1e-4f,
+                    "no pinch where the Spring's water runs into the channel");
+            }
+            finally { Object.DestroyImmediate(spill); }
+        }
     }
 }

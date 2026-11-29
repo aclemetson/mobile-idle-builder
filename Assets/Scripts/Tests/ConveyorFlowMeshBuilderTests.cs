@@ -20,6 +20,21 @@ namespace MobileIdleBuilder.Tests
         private const float Eps  = 1e-3f;
 
         [Test]
+        public void Bend_EndsLieExactlyOnTheCellEdges_SoNoWedgeGapAgainstTheNextTile()
+        {
+            // Travel enters from the north edge (heading south) and turns to leave by the east edge. Seen 2026-11-29:
+            // the end cross-sections used the chord to the next arc point, a few degrees off the edge.
+            var verts = ConveyorFlowMeshBuilder.Build(Cell, South, East, null).vertices;
+            int n = verts.Length;
+            Assert.AreEqual(Cell * 0.5f, verts[0].z, Eps, "first cross-section on the north edge (left bank)");
+            Assert.AreEqual(Cell * 0.5f, verts[1].z, Eps, "first cross-section on the north edge (right bank)");
+            Assert.AreEqual(Cell * 0.5f, verts[n - 2].x, Eps, "last cross-section on the east edge");
+            Assert.AreEqual(Cell * 0.5f, verts[n - 1].x, Eps, "last cross-section on the east edge");
+            float width = ConveyorFlowMeshBuilder.WaterWidthFrac * Cell;
+            Assert.AreEqual(width, Vector3.Distance(verts[0], verts[1]), Eps, "full width at the edge");
+        }
+
+        [Test]
         public void Straight_IsAFlatRibbonWithinTheCell()
         {
             var mesh = ConveyorFlowMeshBuilder.Build(Cell, East, East, null);
