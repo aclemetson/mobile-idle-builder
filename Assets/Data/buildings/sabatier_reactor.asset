@@ -17,7 +17,7 @@ MonoBehaviour:
   description: 'Turns carbon dioxide and hydrogen back into fuel over a catalyst:
     methane (Sabatier), and later carbon monoxide for methanol (reverse water-gas
     shift).'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: d94e418dfdc4f9144b1601933a20c5fc, type: 3}
   prefab: {fileID: 0}
   buildingId: 34
   tier: 3

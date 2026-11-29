@@ -8,7 +8,8 @@ Shader "MobileIdleBuilder/EnergyGlow"
     //            any camera orbit. uv0.y = distance along the path (0..1) for flow pulses.
     //   card   : position = the glow's centre; the vertex is pushed by uv0.xy * uv0.z in view space, so every
     //            orb faces the camera.
-    //   uv0 = (across or corner.x, along or corner.y, half width / half size, kind 0 ribbon / 1 card)
+    //   flat   : a card lying in the object's XZ plane (a glow on the ground), uv0.w = 2
+    //   uv0 = (across or corner.x, along or corner.y, half width / half size, kind 0 ribbon / 1 card / 2 flat)
     //   uv1 = (flow speed in cycles/s, flow waves along the path, flow phase, brightness)
     //   colour = linear RGB with alpha as a strength multiplier
     // Material-level motion (shared by every vertex of a renderer): spin about local Y, whole-object jitter,
@@ -16,6 +17,7 @@ Shader "MobileIdleBuilder/EnergyGlow"
     // phase hash), so pooled belt items need no per-instance setup and stay SRP-batchable.
     Properties
     {
+        _BaseColor   ("Tint (multiplies vertex colour; PresenceReceiver writes it on building hosts)", Color) = (1, 1, 1, 1)
         _Intensity   ("Intensity", Float) = 1.6
         _SpinSpeed   ("Spin Speed (rad/s, about local Y)", Float) = 0
         _JitterAmp   ("Jitter Amplitude", Float) = 0
@@ -44,6 +46,7 @@ Shader "MobileIdleBuilder/EnergyGlow"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
+                float4 _BaseColor;
                 float _Intensity;
                 float _SpinSpeed;
                 float _JitterAmp;
@@ -92,8 +95,13 @@ Shader "MobileIdleBuilder/EnergyGlow"
                                          sin(t * _JitterFreq * 0.83 + 4.2 + phase));
 
                 float  scale = length(float3(UNITY_MATRIX_M[0].x, UNITY_MATRIX_M[1].x, UNITY_MATRIX_M[2].x));
+                if (v.uv0.w > 1.5) p.xz += v.uv0.xy * v.uv0.z;   // flat glow on the object's ground plane
                 float3 posWS = TransformObjectToWorld(p);
-                if (v.uv0.w > 0.5)
+                if (v.uv0.w > 1.5)
+                {
+                    o.positionCS = TransformWorldToHClip(posWS);
+                }
+                else if (v.uv0.w > 0.5)
                 {
                     float3 posVS = TransformWorldToView(posWS);
                     posVS.xy += v.uv0.xy * v.uv0.z * scale;
@@ -120,7 +128,12 @@ Shader "MobileIdleBuilder/EnergyGlow"
             float4 frag(Varyings i) : SV_Target
             {
                 float prof;
-                if (i.uv0.w > 0.5)
+                if (i.uv0.w > 1.5)
+                {
+                    float r2 = dot(i.uv0.xy, i.uv0.xy);
+                    prof = exp(-r2 * 2.5) * saturate((1.0 - r2) * 2.0);
+                }
+                else if (i.uv0.w > 0.5)
                 {
                     float r2 = dot(i.uv0.xy, i.uv0.xy);
                     prof = (exp(-r2 * 9.0) + 0.3 * exp(-r2 * 3.0)) * saturate((1.0 - r2) * 2.5);
@@ -143,7 +156,7 @@ Shader "MobileIdleBuilder/EnergyGlow"
                 if (_FlickerPeriod > 0.0)
                     flicker = step(frac(i.time / _FlickerPeriod), _FlickerOpen);
 
-                float3 col = i.color.rgb * (i.color.a * prof * flow * i.uv1.w * _Intensity * breathe * flicker * (1.0 + _Pulse));
+                float3 col = i.color.rgb * _BaseColor.rgb * (i.color.a * prof * flow * i.uv1.w * _Intensity * breathe * flicker * (1.0 + _Pulse));
                 return float4(col, 0.0);
             }
             ENDHLSL

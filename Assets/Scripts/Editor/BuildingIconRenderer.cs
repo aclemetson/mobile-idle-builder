@@ -113,6 +113,10 @@ namespace MobileIdleBuilder.Editor
             {
                 preview.AddSingleGO(root);
                 var bounds = Bounds(root);
+                // Glow meshes pad their bounds for billboarding; frame an energy construct by its footprint instead.
+                if (root.GetComponent<EnergyConstructStructure>() != null)
+                    bounds = new Bounds(root.transform.position + Vector3.up * 0.45f,
+                                        new Vector3(Mathf.Max(1, b.footprint.x), 0.9f, Mathf.Max(1, b.footprint.y)));
                 // The game's view: looking down at ~50 degrees, turned 35 degrees.
                 var dir = Quaternion.Euler(50f, -35f, 0f) * Vector3.back;
                 float radius = Mathf.Max(0.01f, bounds.extents.magnitude);
@@ -128,6 +132,7 @@ namespace MobileIdleBuilder.Editor
                 RenderTexture.active = rt;
                 var tex = new Texture2D(rt.width, rt.height, TextureFormat.RGBA32, false);
                 tex.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
+                GlowIntoAlpha(tex);
                 tex.Apply();
                 RenderTexture.active = prev;
                 UnityEngine.Object.DestroyImmediate(preview.EndStaticPreview());
@@ -154,6 +159,13 @@ namespace MobileIdleBuilder.Editor
             var pr = host.AddComponent<PresenceReceiver>();
             pr.SetBaseColor(color);
 
+            if (EnergyConstructStructure.Handles(kind))
+            {
+                // Physics energy constructs (2026-11-29): additive light, turned into alpha in Render.
+                pr.SetBaseColor(kind == BuildingStructureKind.Harvester ? FieldColor(b) : EnergyConstructStructure.SigilColor(kind));
+                host.AddComponent<EnergyConstructStructure>().Initialize(Entity.Null, kind, fw, fh, FieldColor(b));
+                return host;
+            }
             if (kind == BuildingStructureKind.Calorimeter)
             {
                 host.AddComponent<CalorimeterStructure>().Initialize(Entity.Null);
@@ -172,30 +184,12 @@ namespace MobileIdleBuilder.Editor
             }
             switch (kind)
             {
-                case BuildingStructureKind.AtomGenerator:
-                    host.transform.localScale = Vector3.one * (1f + 0.25f * (Mathf.Max(fw, fh) - 1));
-                    host.AddComponent<AtomGeneratorStructure>().Initialize(Entity.Null); break;
-                case BuildingStructureKind.IsotopicManipulator:
-                    host.AddComponent<IsotopicManipulatorStructure>().Initialize(Entity.Null); break;
-                case BuildingStructureKind.BasicGenerator:
-                    host.AddComponent<BasicGeneratorStructure>().Initialize(color); break;
-                case BuildingStructureKind.PowerRelay:
-                    host.AddComponent<PowerRelayStructure>().Initialize(fw, fh); break;
-                case BuildingStructureKind.StrongForceCombiner:
-                    host.AddComponent<StrongForceCombinerStructure>().Initialize(Entity.Null, fw, fh, color); break;
                 case BuildingStructureKind.MolecularSynthesizer:
                     host.AddComponent<MolecularSynthesizerStructure>().Initialize(Entity.Null); break;
                 case BuildingStructureKind.MaterialsForge:
                     host.AddComponent<MaterialsForgeStructure>().Initialize(Entity.Null); break;
                 case BuildingStructureKind.ComponentFabricator:
                     host.AddComponent<ComponentFabricatorStructure>().Initialize(Entity.Null); break;
-                case BuildingStructureKind.RadioactiveContainment:
-                    host.AddComponent<RadioactiveContainmentStructure>().Initialize(fw, fh); break;
-                case BuildingStructureKind.FusionReactor:
-                    host.AddComponent<FusionReactorStructure>().Initialize(Entity.Null, color); break;
-                case BuildingStructureKind.NucleonHarvester:
-                    host.AddComponent<NucleonHarvesterStructure>().Initialize(Entity.Null, fw, fh,
-                        new Vector2(0f, -fh * 0.5f), FieldColor(b)); break;
                 case BuildingStructureKind.Spring:
                     host.AddComponent<SpringStructure>().Initialize((int)OutputDirection.South, color, FlowMaterial()); break;
                 default:
@@ -216,6 +210,24 @@ namespace MobileIdleBuilder.Editor
                     if (f != null && Array.IndexOf(b.compatibleFields, f.fieldType) >= 0) return f.fieldColor;
                 }
             return new Color(0.35f, 0.8f, 0.9f);
+        }
+
+        /// <summary>
+        /// Additive glow (energy constructs) adds colour but leaves alpha at 0 on the transparent background, so
+        /// it would vanish in the icon. Where a pixel's brightest channel exceeds its alpha, use that as the alpha
+        /// and un-premultiply; solid pixels (alpha 1) are untouched.
+        /// </summary>
+        static void GlowIntoAlpha(Texture2D tex)
+        {
+            var px = tex.GetPixels();
+            for (int i = 0; i < px.Length; i++)
+            {
+                var c = px[i];
+                float m = Mathf.Max(c.r, Mathf.Max(c.g, c.b));
+                if (m <= c.a + 1e-4f) continue;
+                px[i] = new Color(c.r / m, c.g / m, c.b / m, m);
+            }
+            tex.SetPixels(px);
         }
 
         static Bounds Bounds(GameObject root)

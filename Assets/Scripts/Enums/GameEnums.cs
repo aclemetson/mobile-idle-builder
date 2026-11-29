@@ -73,7 +73,11 @@ namespace MobileIdleBuilder
         Photobioreactor,    // green glass algae tubes
         Calorimeter,        // iron furnace with a chimney vortex (CalorimeterStructure). Appended: serialized ints stay put.
         ReactionFlask,      // Chemistry's Molecular Synthesizer: gas flask on a ring stand (ChemEquipmentStructure)
-        Extractor           // drilling derrick on an element deposit (ChemEquipmentStructure)
+        Extractor,          // drilling derrick on an element deposit (ChemEquipmentStructure)
+        // Physics energy constructs (EnergyConstructStructure, 2026-11-29). Appended: serialized ints stay put.
+        Harvester,          // the field drawn up into one particle
+        SpallationChamber,  // a neutron beam chipping protons off a heavy nucleus
+        FissionReactor      // a branching neutron chain over Cherenkov blue
     }
 
     /// <summary>

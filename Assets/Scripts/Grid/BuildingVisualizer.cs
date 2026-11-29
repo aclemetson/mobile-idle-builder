@@ -74,16 +74,9 @@ namespace MobileIdleBuilder
         private static readonly Color UnpoweredCubeColor = new Color(0.9f,  0.25f, 0.25f); // red — no power in range
         private static readonly Color InRangePreviewColor = new Color(0.35f, 1f, 0.75f);  // bright teal-green — inside a generator's radius during placement
         private static readonly Color EntropySinkFoam    = new Color(0.78f, 0.92f, 1.0f); // Maxwell's Demon whirlpool foam (cool)
-        private static readonly Color AtomGeneratorGold  = new Color(1.0f, 0.66f, 0.22f); // Atom Generator nucleus base
-        private static readonly Color IsotopicGreen      = new Color(0.5f, 0.85f, 0.55f); // Isotopic Manipulator nucleus base
-        private static readonly Color GeneratorCyan       = new Color(0.30f, 0.85f, 1.0f); // Basic Generator spire base
-        private static readonly Color RelayAmber          = new Color(1.0f, 0.70f, 0.25f); // Power Relay broadcast-pylon base
-        private static readonly Color CombinerSteel       = new Color(0.40f, 0.45f, 0.54f); // Strong Force Combiner housing base
         private static readonly Color MoleculeTeal        = new Color(0.2f, 0.8f, 0.8f);   // Molecular Synthesizer base
         private static readonly Color ForgeSteel          = new Color(0.45f, 0.45f, 0.48f);// Materials Forge furnace base
         private static readonly Color FabricatorViolet     = new Color(0.6f, 0.4f, 0.95f);  // Component Fabricator base
-        private static readonly Color ContainmentLead      = new Color(0.35f, 0.35f, 0.38f);// Radioactive Containment shell base
-        private static readonly Color FusionPlinth         = new Color(0.20f, 0.22f, 0.30f);// Fusion Reactor plinth base
         private static readonly Color SpringStone          = new Color(0.40f, 0.47f, 0.51f);// Spring pool stones
         private const float LowHoleScale = 0.55f; // holes on a low plinth, which has little face to fill
         /// <summary>
@@ -91,18 +84,11 @@ namespace MobileIdleBuilder
         /// uses). Collectors take their field's colour instead. Used by the Builder icon renderer (#487).
         /// </summary>
         public static Color BaseColorFor(BuildingStructureKind kind, bool isSink) =>
-            isSink ? EntropySinkFoam : kind switch
+            isSink ? EntropySinkFoam : EnergyConstructStructure.Handles(kind) ? EnergyConstructStructure.SigilColor(kind) : kind switch
             {
-                BuildingStructureKind.AtomGenerator          => AtomGeneratorGold,
-                BuildingStructureKind.IsotopicManipulator    => IsotopicGreen,
-                BuildingStructureKind.BasicGenerator         => GeneratorCyan,
-                BuildingStructureKind.PowerRelay             => RelayAmber,
-                BuildingStructureKind.StrongForceCombiner    => CombinerSteel,
                 BuildingStructureKind.MolecularSynthesizer   => MoleculeTeal,
                 BuildingStructureKind.MaterialsForge         => ForgeSteel,
                 BuildingStructureKind.ComponentFabricator    => FabricatorViolet,
-                BuildingStructureKind.RadioactiveContainment => ContainmentLead,
-                BuildingStructureKind.FusionReactor          => FusionPlinth,
                 BuildingStructureKind.Spring                 => SpringStone,
                 _ when ChemCycleStructure.Handles(kind)      => ChemCycleStructure.BodyColor(kind),
                 _ when ChemEquipmentStructure.Handles(kind)  => ChemEquipmentStructure.BodyColor(kind),
@@ -256,13 +242,20 @@ namespace MobileIdleBuilder
                     Color baseColor    = DefaultCubeColor;
                     bool  fieldPending = false;
                     bool  isEquipment  = ChemEquipmentStructure.Handles(styleKind);
+                    bool  isEnergy     = EnergyConstructStructure.Handles(styleKind);   // Physics energy constructs
                     Color fieldColor   = DefaultCubeColor;
                     if (isCollector)
                     {
                         var f0 = FieldGenerator.GetFieldAt(x, y);
                         if (f0 != null) fieldColor = f0.fieldColor;
                     }
-                    if (isEquipment)
+                    if (isEnergy)
+                    {
+                        // The footprint outline takes the tints; the Harvester glows in its field's colour.
+                        baseColor = isCollector ? fieldColor : EnergyConstructStructure.SigilColor(styleKind);
+                        if (isCollector && FieldGenerator.GetFieldAt(x, y) == null) fieldPending = true;
+                    }
+                    else if (isEquipment)
                     {
                         baseColor = ChemEquipmentStructure.BodyColor(styleKind); // real-equipment Chemistry buildings
                         if (isCollector && FieldGenerator.GetFieldAt(x, y) == null) fieldPending = true;
@@ -277,26 +270,6 @@ namespace MobileIdleBuilder
                     {
                         baseColor = EntropySinkFoam; // cool foam; power/hover tints restore to it, not white
                     }
-                    else if (styleKind == BuildingStructureKind.AtomGenerator)
-                    {
-                        baseColor = AtomGeneratorGold; // warm nucleus base; tints restore to gold, not white
-                    }
-                    else if (styleKind == BuildingStructureKind.IsotopicManipulator)
-                    {
-                        baseColor = IsotopicGreen; // green-tinged nucleus base
-                    }
-                    else if (styleKind == BuildingStructureKind.BasicGenerator)
-                    {
-                        baseColor = GeneratorCyan; // electric cyan spire base
-                    }
-                    else if (styleKind == BuildingStructureKind.PowerRelay)
-                    {
-                        baseColor = RelayAmber; // amber broadcast-pylon base
-                    }
-                    else if (styleKind == BuildingStructureKind.StrongForceCombiner)
-                    {
-                        baseColor = CombinerSteel; // pale steel knot base
-                    }
                     else if (styleKind == BuildingStructureKind.MolecularSynthesizer)
                     {
                         baseColor = MoleculeTeal; // teal molecule base
@@ -308,14 +281,6 @@ namespace MobileIdleBuilder
                     else if (styleKind == BuildingStructureKind.ComponentFabricator)
                     {
                         baseColor = FabricatorViolet; // violet precision-core base
-                    }
-                    else if (styleKind == BuildingStructureKind.RadioactiveContainment)
-                    {
-                        baseColor = ContainmentLead; // lead-grey shell base
-                    }
-                    else if (styleKind == BuildingStructureKind.FusionReactor)
-                    {
-                        baseColor = FusionPlinth; // dark plinth base
                     }
                     else if (styleKind == BuildingStructureKind.Spring)
                     {
@@ -348,13 +313,15 @@ namespace MobileIdleBuilder
                         cube.AddComponent<ChemEquipmentStructure>().Initialize(ent, styleKind, fieldColor);
                         if (fieldPending) _pendingFieldColor[cell] = Time.time;
                     }
-                    else if (styleKind == BuildingStructureKind.NucleonHarvester)
+                    else if (isEnergy)
                     {
-                        cube.name = $"NucleonHarvester_{x}_{y}";
+                        // Physics buildings as energy constructs: uniform cell scale, the host is the footprint outline.
+                        cube.name = $"{styleKind}_{x}_{y}";
                         cube.transform.localPosition = new Vector3(
                             (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
                         cube.transform.localScale = Vector3.one * cs;
-                        InitializeNucleonHarvester(cube, em, ent, x, y, fw, fh, baseColor);
+                        cube.AddComponent<EnergyConstructStructure>().Initialize(ent, styleKind, fw, fh,
+                            isCollector ? fieldColor : default);
                         if (fieldPending) _pendingFieldColor[cell] = Time.time;
                     }
                     else if (isCollector)
@@ -381,50 +348,9 @@ namespace MobileIdleBuilder
                     // Bespoke producer structures (data-driven via BuildingVisualStyle). Each sits on the
                     // grid plane at uniform cell scale; their input/output holes are drawn in Pass 3 from
                     // PlacedPortData.
-                    if (styleKind == BuildingStructureKind.AtomGenerator)
+                    if (isEnergy)
                     {
-                        cube.name = $"AtomGenerator_{x}_{y}";
-                        cube.transform.localPosition = new Vector3(
-                            (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
-                        // 2x1 since #275: a round nucleus can't stretch, so grow it a little to read as
-                        // spanning both tiles while the port holes stay on the footprint edges.
-                        cube.transform.localScale = Vector3.one * cs * (1f + 0.25f * (Mathf.Max(fw, fh) - 1));
-                        cube.AddComponent<AtomGeneratorStructure>().Initialize(ent);
-                    }
-                    else if (styleKind == BuildingStructureKind.IsotopicManipulator)
-                    {
-                        cube.name = $"IsotopicManipulator_{x}_{y}";
-                        cube.transform.localPosition = new Vector3(
-                            (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
-                        cube.transform.localScale = Vector3.one * cs;
-                        cube.AddComponent<IsotopicManipulatorStructure>().Initialize(ent);
-                    }
-                    else if (styleKind == BuildingStructureKind.BasicGenerator)
-                    {
-                        cube.name = $"BasicGenerator_{x}_{y}";
-                        cube.transform.localPosition = new Vector3(
-                            (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
-                        cube.transform.localScale = Vector3.one * cs;
-                        cube.AddComponent<BasicGeneratorStructure>().Initialize(baseColor);
-                    }
-                    else if (styleKind == BuildingStructureKind.PowerRelay)
-                    {
-                        // Uniform cell scale; the mast body sizes itself to the footprint (fw x fh).
-                        cube.name = $"PowerRelay_{x}_{y}";
-                        cube.transform.localPosition = new Vector3(
-                            (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
-                        cube.transform.localScale = Vector3.one * cs;
-                        cube.AddComponent<PowerRelayStructure>().Initialize(fw, fh);
-                    }
-                    else if (styleKind == BuildingStructureKind.StrongForceCombiner)
-                    {
-                        // Uniform cell scale; the rounded-box body sizes itself to the footprint (fw x fh)
-                        // so it stays undistorted and the door fixtures sit flush on its flat faces.
-                        cube.name = $"StrongForceCombiner_{x}_{y}";
-                        cube.transform.localPosition = new Vector3(
-                            (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
-                        cube.transform.localScale = Vector3.one * cs;
-                        cube.AddComponent<StrongForceCombinerStructure>().Initialize(ent, fw, fh, baseColor);
+                        // built above
                     }
                     else if (styleKind == BuildingStructureKind.MolecularSynthesizer)
                     {
@@ -449,22 +375,6 @@ namespace MobileIdleBuilder
                             (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
                         cube.transform.localScale = Vector3.one * cs;
                         cube.AddComponent<ComponentFabricatorStructure>().Initialize(ent);
-                    }
-                    else if (styleKind == BuildingStructureKind.RadioactiveContainment)
-                    {
-                        // 2x2 housing: uniform cell scale; the dome body sizes itself to the footprint.
-                        cube.name = $"RadioactiveContainment_{x}_{y}";
-                        cube.transform.localPosition = new Vector3(
-                            (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
-                        cube.transform.localScale = Vector3.one * cs;
-                        cube.AddComponent<RadioactiveContainmentStructure>().Initialize(fw, fh);
-                    }
-                    else if (styleKind == BuildingStructureKind.FusionReactor)
-                    {
-                        cube.name = $"FusionReactor_{x}_{y}";
-                        cube.transform.localPosition = new Vector3(x * cs, 0f, y * cs);
-                        cube.transform.localScale = Vector3.one * cs;
-                        cube.AddComponent<FusionReactorStructure>().Initialize(ent, baseColor);
                     }
                     else if (styleKind == BuildingStructureKind.Spring)
                     {
@@ -535,9 +445,8 @@ namespace MobileIdleBuilder
                 int  styleId  = hasStyle ? em.GetComponentData<BuildingVisualStyle>(entities[i]).Kind : 0;
                 // A Spring's spill lip already shows where its stream leaves: no arrow over the pool.
                 if (styleId == (int)BuildingStructureKind.Spring) { _portedCells.Add(cell); continue; }
-                bool drawHoles = hasStyle;
-                bool lowHoles = styleId == (int)BuildingStructureKind.FusionReactor
-                             || styleId == (int)BuildingStructureKind.NucleonHarvester;
+                // Energy constructs have no solid faces to cut doors into: they get ground arrows.
+                bool drawHoles = hasStyle && !EnergyConstructStructure.Handles((BuildingStructureKind)styleId);
 
                 for (int p = 0; p < ports.Length; p++)
                 {
@@ -562,7 +471,7 @@ namespace MobileIdleBuilder
 
                     if (drawHoles)
                     {
-                        var holeGO = CreateHoleFixture(wx, wy, edgeDir, isOut, cs2, lowHoles);
+                        var holeGO = CreateHoleFixture(wx, wy, edgeDir, isOut, cs2, false);
                         if (holeGO != null) arrowList.Add(holeGO);
                     }
                 }
@@ -617,23 +526,6 @@ namespace MobileIdleBuilder
         }
 
         // The door and the nucleon's flight both follow the placed output port, wherever rotation put it.
-        private static void InitializeNucleonHarvester(GameObject host, EntityManager em, Entity entity,
-                                                       int x, int y, int fw, int fh, Color fieldColor)
-        {
-            var portEdge = new Vector2(0f, -fh * 0.5f);
-            if (em.HasBuffer<PlacedPortData>(entity))
-            {
-                var ports = em.GetBuffer<PlacedPortData>(entity);
-                for (int p = 0; p < ports.Length; p++)
-                {
-                    if (ports[p].PortType != (int)PortType.Output) continue;
-                    portEdge = NucleonHarvesterStructure.PortEdgeLocal(ports[p].CellX, ports[p].CellY, ports[p].Facing, x, y, fw, fh);
-                    break;
-                }
-            }
-            host.AddComponent<NucleonHarvesterStructure>().Initialize(entity, fw, fh, portEdge, fieldColor);
-        }
-
         // ----------------------------------------------------------------
         // Power tint — persistently reddens consumer cubes with no generator in range
         // ----------------------------------------------------------------
@@ -673,7 +565,7 @@ namespace MobileIdleBuilder
                     {
                         ApplyCubeColor(cube, field.fieldColor);
                         cube.GetComponent<CollectorStructure>()?.SetFieldColor(field.fieldColor);
-                        cube.GetComponent<NucleonHarvesterStructure>()?.SetFieldColor(field.fieldColor);
+                        cube.GetComponent<EnergyConstructStructure>()?.SetFieldColor(field.fieldColor);
                     }
                     _resolvedFieldBuffer.Add(cell);
                 }

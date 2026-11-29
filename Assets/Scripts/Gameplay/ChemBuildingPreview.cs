@@ -9,7 +9,8 @@ namespace MobileIdleBuilder
     /// BuildingVisualizer does (cube host + PresenceReceiver + structure, cell size 1) but with no ECS entity, then
     /// fakes the activity the structures react to: craft progress and a flare on each finished craft, harvests for the
     /// Extractor, and bursts of burns with lulls for the Calorimeter (so its heat climbs and cools). Maxwell's Demon
-    /// (the Physics whirlpool sink) sits off to the right; tick Demon View on the component to frame it.
+    /// (the Physics whirlpool sink) sits off to the right, the Physics energy constructs further right; tick Demon View or
+    /// Physics View on the component to frame them.
     /// Nothing here touches the save: the scene has no SaveManager or bootstrap.
     /// </summary>
     public class ChemBuildingPreview : MonoBehaviour
@@ -19,6 +20,8 @@ namespace MobileIdleBuilder
         [SerializeField] private bool  showLabels = true;
         [Tooltip("Frame Maxwell's Demon (whirlpool) instead of the Chemistry buildings. Toggle during Play.")]
         [SerializeField] private bool  demonView;
+        [Tooltip("Frame the Physics energy-construct buildings. Toggle during Play.")]
+        [SerializeField] private bool  physicsView;
 
         private struct Entry
         {
@@ -39,6 +42,25 @@ namespace MobileIdleBuilder
 
         // Maxwell's Demon (3x3) sits off to the right on its own patch of ground; demonView frames it.
         private static readonly Vector3 DemonCentre = new Vector3(9f, 0f, -0.5f);
+
+        // The Physics energy constructs on a 4-wide grid further right (cell origin; footprints in cells).
+        private static readonly Vector3 PhysicsOrigin = new Vector3(15f, 0f, 3f);
+        private static readonly (BuildingStructureKind kind, string name, int fw, int fh)[] PhysicsLayout =
+        {
+            (BuildingStructureKind.Harvester, "Harvester", 1, 1),
+            (BuildingStructureKind.NucleonHarvester, "Nucleon Harvester", 2, 1),
+            (BuildingStructureKind.StrongForceCombiner, "Strong Force Combiner", 2, 1),
+            (BuildingStructureKind.BasicGenerator, "Basic Generator", 1, 1),
+            (BuildingStructureKind.PowerRelay, "Power Relay", 1, 2),
+            (BuildingStructureKind.AtomGenerator, "Atom Generator", 2, 1),
+            (BuildingStructureKind.IsotopicManipulator, "Isotopic Manipulator", 1, 1),
+            (BuildingStructureKind.FusionReactor, "Fusion Reactor", 1, 1),
+            (BuildingStructureKind.SpallationChamber, "Spallation Chamber", 1, 1),
+            (BuildingStructureKind.RadioactiveContainment, "Decay Chamber", 2, 2),
+            (BuildingStructureKind.FissionReactor, "Fission Reactor", 1, 1),
+        };
+        private EnergyConstructStructure[] _physics;
+        private bool _appliedPhysicsView;
 
         private static readonly (BuildingStructureKind kind, string name, Vector2Int cell, float period)[] Layout =
         {
@@ -91,6 +113,36 @@ namespace MobileIdleBuilder
             _demon = demon.AddComponent<EntropySinkStructure>();
             _demon.Initialize(Entity.Null);
             Label("Maxwell's Demon", DemonCentre + new Vector3(0f, 0.02f, -1.75f));
+
+            BuildPhysics();
+        }
+
+        private void BuildPhysics()
+        {
+            var patch = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            patch.name = "PhysicsGround";
+            Destroy(patch.GetComponent<Collider>());
+            patch.transform.SetParent(transform, false);
+            patch.transform.localPosition = PhysicsOrigin + new Vector3(3.2f, -0.001f, -5f);
+            patch.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            patch.transform.localScale = new Vector3(11f, 15f, 1f);
+            var opaque = RenderingMaterials.Instance != null ? RenderingMaterials.Instance.Opaque : null;
+            if (opaque != null)
+            {
+                var m = new Material(opaque);
+                m.SetColor("_BaseColor", new Color(0.05f, 0.06f, 0.09f));
+                patch.GetComponent<MeshRenderer>().sharedMaterial = m;
+            }
+            _physics = new EnergyConstructStructure[PhysicsLayout.Length];
+            for (int i = 0; i < PhysicsLayout.Length; i++)
+            {
+                var (kind, name, fw, fh) = PhysicsLayout[i];
+                var at = PhysicsOrigin + new Vector3((i % 3) * 3f + (fw - 1) * 0.5f, 0f, -(i / 3) * 3.2f - (fh - 1) * 0.5f);
+                var host = Host(name, at, EnergyConstructStructure.SigilColor(kind));
+                _physics[i] = host.AddComponent<EnergyConstructStructure>();
+                _physics[i].Initialize(Entity.Null, kind, fw, fh, BeltItemVisuals.UpQuark);
+                Label(name, at + new Vector3(0f, 0.02f, -fh * 0.5f - 0.35f));
+            }
         }
 
         void Update()
@@ -134,12 +186,32 @@ namespace MobileIdleBuilder
                 }
             }
 
-            if (demonView == _appliedDemonView) return;
+            // Physics constructs: each crafts on its own cycle and flares when it wraps.
+            if (_physics != null)
+                for (int i = 0; i < _physics.Length; i++)
+                {
+                    if (_physics[i] == null) continue;
+                    float cycle = 2.5f + 0.4f * i;
+                    float prev = Mathf.Repeat(Time.time - Time.deltaTime + i * 0.37f, cycle) / cycle;
+                    float now  = Mathf.Repeat(Time.time + i * 0.37f, cycle) / cycle;
+                    _physics[i].SetPreviewState(now, now < prev);
+                }
+
+            if (demonView == _appliedDemonView && physicsView == _appliedPhysicsView) return;
             var cam = Camera.main;
             if (cam == null) return;
             if (!_camSaved) { _camPos = cam.transform.position; _camRot = cam.transform.rotation; _camSaved = true; }
+            if (physicsView != _appliedPhysicsView && physicsView) demonView = false;
+            if (demonView != _appliedDemonView && demonView) physicsView = false;
             _appliedDemonView = demonView;
-            if (demonView)
+            _appliedPhysicsView = physicsView;
+            if (physicsView)
+            {
+                var pivot = transform.TransformPoint(PhysicsOrigin + new Vector3(3.2f, 0f, -5f));
+                cam.transform.position = pivot + new Vector3(0f, 16f, -12f);
+                cam.transform.LookAt(pivot);
+            }
+            else if (demonView)
             {
                 var pivot = transform.TransformPoint(DemonCentre);
                 cam.transform.position = pivot + new Vector3(0f, 6.2f, -4.65f);   // the game's 53 degrees, closer
