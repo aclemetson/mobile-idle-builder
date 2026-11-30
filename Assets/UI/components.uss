@@ -557,6 +557,8 @@
 }
 
 .close-btn > .glyph-icon             { width: 16px; height: 16px; }
+.settings-btn > .glyph-icon          { width: 22px; height: 22px; }
+.shop-tab > .glyph-icon              { width: 12px; height: 12px; }
 .placement-confirm-btn > .glyph-icon { width: 26px; height: 26px; }
 .conveyor-icon-btn > .glyph-icon     { width: 16px; height: 16px; }
 .rotate-output-btn > .glyph-icon     { width: 13px; height: 13px; }

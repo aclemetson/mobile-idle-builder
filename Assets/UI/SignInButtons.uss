@@ -1,0 +1,69 @@
+/* Sign-in buttons (SignInButtonStyle.cs), shared by Settings (GameHUD.uxml) and the first-launch sign-in window
+   (LoadingScreen.uxml) so both look the same. Literal values, not tokens: the loading screen loads this without
+   tokens.uss. Load after the host's own sheet so these win over its button rules, including hover and active. */
+
+.sign-in-btn,
+.sign-in-btn:hover,
+.sign-in-btn:active {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border-width: 1px;
+    border-radius: 8px;
+}
+
+.sign-in-btn__label {
+    font-size: 15px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.sign-in-btn:disabled {
+    opacity: 0.6;
+}
+
+/* Apple (HIG): black button, white logo and title. Apple's logo-only asset is the white mark centred on a black
+   square with its own padding, meant to be drawn at the button's full height. */
+.apple-sign-in-btn,
+.apple-sign-in-btn:hover,
+.apple-sign-in-btn:active {
+    background-color: #000000;
+    border-color: #000000;
+    color: #ffffff;
+}
+
+.apple-sign-in-btn .sign-in-btn__label {
+    color: #ffffff;
+}
+
+.apple-sign-in-btn__logo {
+    width: 44px;
+    height: 44px;
+    margin-left: -8px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+/* Google (branding guidelines, dark theme): #131314 fill, #8E918F outline, #E3E3E3 title. The G is cut from
+   Google's dark button (docs/brand/google_sign_in_button_dark.png) on the same #131314, so it needs no alpha.
+   18px with a 14px gap to the title: the same visual size and gap as the Apple mark (a ~16px mark centred in its
+   44px square leaves 14px), so the two buttons read as a pair. */
+.google-sign-in-btn,
+.google-sign-in-btn:hover,
+.google-sign-in-btn:active {
+    background-color: #131314;
+    border-color: #8E918F;
+    color: #E3E3E3;
+}
+
+.google-sign-in-btn .sign-in-btn__label {
+    color: #E3E3E3;
+}
+
+.google-sign-in-btn__logo {
+    width: 18px;
+    height: 18px;
+    margin-right: 14px;
+    -unity-background-scale-mode: scale-to-fit;
+}

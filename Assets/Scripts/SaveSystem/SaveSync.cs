@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace MobileIdleBuilder
@@ -23,6 +24,34 @@ namespace MobileIdleBuilder
     {
         Google,
         Apple,
+    }
+
+    /// <summary>What the player picked on the first-launch sign-in window (<see cref="IFirstSignInChooser"/>).</summary>
+    public enum FirstSignInChoice
+    {
+        Guest,
+        Google,
+        Apple,
+    }
+
+    /// <summary>
+    /// The first-launch sign-in window (SignInChooserPrompt on the loading screen). A fresh install with no cached
+    /// session asks the player here instead of opening the Google account picker by itself, so iOS offers Sign in
+    /// with Apple next to Google, and both platforms offer to play as a guest.
+    /// </summary>
+    public interface IFirstSignInChooser
+    {
+        /// <summary>The window can be shown right now (its host is on screen).</summary>
+        bool CanShow { get; }
+
+        /// <summary>Shows the choice (Apple only when <paramref name="appleAvailable"/>), with <paramref name="error"/> under it when not null.</summary>
+        Task<FirstSignInChoice> ChooseAsync(bool appleAvailable, string error);
+
+        /// <summary>Keeps the window up with a status line while the provider's sign-in runs.</summary>
+        void ShowBusy(string status);
+
+        /// <summary>Hides the window; the sign-in is settled.</summary>
+        void Close();
     }
 
     /// <summary>How the Google sign-in bridge may ask for a Google credential.</summary>

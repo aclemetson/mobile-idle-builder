@@ -149,8 +149,11 @@ namespace MobileIdleBuilder
             const float kCloudTimeout = 5f;
             float cloudElapsed = 0f;
             var sm = SaveManager.Instance;
-            while (sm != null && !sm.CloudReconcileDone && ShouldKeepWaitingForCloud(sm.AwaitingSaveChoice,
-                       SaveConflictPrompt.LoadingScreenReady || SaveConflictPrompt.IsShownOnLoadingScreen,
+            // The first-launch sign-in window (SignInChooserPrompt) only ever opens on the loading screen, so it is
+            // waited on the same way: a returning player who signs in gets their cloud save, not a reload into it.
+            while (sm != null && !sm.CloudReconcileDone && ShouldKeepWaitingForCloud(
+                       sm.AwaitingSaveChoice || SignInChooserPrompt.IsOpen,
+                       SaveConflictPrompt.LoadingScreenReady || SaveConflictPrompt.IsShownOnLoadingScreen || SignInChooserPrompt.IsOpen,
                        cloudElapsed, kCloudTimeout))
             {
                 cloudElapsed += Time.unscaledDeltaTime;
