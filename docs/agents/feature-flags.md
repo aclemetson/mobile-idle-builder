@@ -62,6 +62,11 @@ rollout. Backed by **Unity Remote Config** (UGS) — the same ecosystem as Auth/
 | `gamedata.noticeMessage` | string | (generic) | Body text shown on the update-notice modal. |
 | `whatsnew.version` | string | "" | Build version the what's-new notes are for (#502). Written by CI with `whatsnew.notes`. |
 | `whatsnew.notes` | string | "" | Player-facing release notes (#502), from `docs/whats-new.md`. Shown once per text (`SaveData.lastSeenWhatsNewHash`) on builds >= `whatsnew.version`, never to new players (`WhatsNew.Decide`, `WhatsNewTests`). They share the update-notice card (left-aligned, scrolls); when `gamedata.updatedUtc` also changed, the balance message is appended. Blank = no notice. |
+| `broadcast.id` | string | "" | Dev broadcast (#661): UTC timestamp id (`20261130T1000Z`) written by `.github/workflows/dev-broadcast.yml` to the development environment only. Shown once when the id sorts after `SaveData.lastSeenBroadcastId` (set on dismiss), new players included (`Broadcast.ShouldShow`, `BroadcastTests`). Queued after What's new / the data notice (`NoticeQueue`). Runbook: `docs/runbooks/dev-broadcast.md`. |
+| `broadcast.title` | string | "" | Broadcast card title; blank = "Message from the developer". |
+| `broadcast.message` | string | "" | Broadcast body; blank = no broadcast. |
+| `broadcast.untilUtc` | string | "" | Optional ISO-8601 UTC expiry; blank or unparseable = never expires. |
+| `broadcast.minVersion` | string | "" | Optional minimum app version; older builds skip the message. |
 | `gamedata.overrides` | string | `"{}"` | JSON blob of curated **scalar** overrides applied onto the baked SOs at boot (`GameDataOverrides`). Covers `config` (GameConfigSO), `items` (ItemSO sell values), `research` (ResearchSO costs/durations). Empty ⇒ baked baseline. Takes effect next cold start. See "Game-data overrides" below. |
 | `links.feedbackEmail` | string | `"clemtek1@gmail.com"` | Recipient of Settings > Support > **Send Feedback** (`mailto:` prefilled with version, player id, device; built by `HUDSettingsSubController.BuildFeedbackMailto`). Read at tap time. |
 | `links.privacyPolicyUrl` | string | GitHub Pages `privacy-policy.html` URL | Opened by Settings > Support > **Privacy Policy**. Source is `docs/privacy-policy.html`, served from `develop:/docs`. Read at tap time. |
