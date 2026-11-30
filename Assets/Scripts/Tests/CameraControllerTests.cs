@@ -6,52 +6,73 @@ namespace MobileIdleBuilder.Tests
     [TestFixture]
     public class CameraControllerTests
     {
-        // ── OrbitOffset ──────────────────────────────────────────────────────
-        // The orbit rig seeds yaw/pitch/distance from the legacy offset (0, 8, -6),
-        // so OrbitOffset at that yaw/pitch/distance must round-trip to (0, 8, -6).
+        // ── ClassifyTwoFingerGesture (gesture lock: pinch, twist and tilt never mix) ──
 
         [Test]
-        public void OrbitOffset_DefaultRig_MatchesLegacyOffset()
+        public void Classify_BelowSlop_IsNone()
         {
-            Vector3 legacy   = new Vector3(0f, 8f, -6f);
-            float   distance = legacy.magnitude;                       // 10
-            float   horizLen = new Vector2(legacy.x, legacy.z).magnitude; // 6
-            float   pitch    = Mathf.Atan2(legacy.y, horizLen) * Mathf.Rad2Deg;
-            float   yaw      = Mathf.Atan2(legacy.x, -legacy.z) * Mathf.Rad2Deg;
-
-            Vector3 result = CameraController.OrbitOffset(yaw, pitch, distance);
-
-            Assert.AreEqual(legacy.x, result.x, 1e-4f);
-            Assert.AreEqual(legacy.y, result.y, 1e-4f);
-            Assert.AreEqual(legacy.z, result.z, 1e-4f);
+            Assert.AreEqual(CameraController.TwoFingerGesture.None,
+                CameraController.ClassifyTwoFingerGesture(10f, -8f, 5f, 20f));
         }
 
         [Test]
-        public void OrbitOffset_PitchNinety_IsStraightDown()
+        public void Classify_SpacingDominant_IsPinch()
         {
-            Vector3 result = CameraController.OrbitOffset(0f, 90f, 10f);
-
-            Assert.AreEqual(0f, result.x, 1e-4f);
-            Assert.AreEqual(10f, result.y, 1e-4f);
-            Assert.AreEqual(0f, result.z, 1e-4f);
+            // Fingers spread 40 px with a slight accidental twist and drift.
+            Assert.AreEqual(CameraController.TwoFingerGesture.Pinch,
+                CameraController.ClassifyTwoFingerGesture(-40f, 12f, 6f, 20f));
         }
 
         [Test]
-        public void OrbitOffset_YawNinety_RotatesAroundY()
+        public void Classify_TwistDominant_IsTwist()
         {
-            // At yaw 90, pitch 0 (horizontal), the camera offset swings to +X.
-            Vector3 result = CameraController.OrbitOffset(90f, 0f, 10f);
-
-            Assert.AreEqual(10f, result.x, 1e-4f);
-            Assert.AreEqual(0f, result.y, 1e-4f);
-            Assert.AreEqual(0f, result.z, 1e-4f);
+            Assert.AreEqual(CameraController.TwoFingerGesture.Twist,
+                CameraController.ClassifyTwoFingerGesture(8f, -35f, 4f, 20f));
         }
 
         [Test]
-        public void OrbitOffset_PreservesDistanceAtAnyAngle()
+        public void Classify_VerticalDragDominant_IsTilt()
         {
-            Vector3 result = CameraController.OrbitOffset(37f, 42f, 13.5f);
-            Assert.AreEqual(13.5f, result.magnitude, 1e-3f);
+            Assert.AreEqual(CameraController.TwoFingerGesture.Tilt,
+                CameraController.ClassifyTwoFingerGesture(5f, 3f, 30f, 20f));
+        }
+
+        // ── ResetView (compass) ──────────────────────────────────────────────
+
+        [Test]
+        public void ResetView_RestoresLaunchYawAndPitch()
+        {
+            var go  = new GameObject("cam");
+            var cam = go.AddComponent<CameraController>();
+            try
+            {
+                SetField(cam, "_launchYaw", 0f);
+                SetField(cam, "_launchPitch", 53f);
+                SetField(cam, "_yaw", 135f);
+                SetField(cam, "_pitch", 20f);
+                SetField(cam, "_panVelocity", new Vector3(4f, 0f, 0f));
+
+                cam.ResetView();
+
+                Assert.AreEqual(0f, cam.YawDegrees, 1e-4f);
+                Assert.AreEqual(Vector3.zero, cam.PanVelocity, "reset stops the glide");
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
+        [Test]
+        public void ResetView_IgnoredWhileLocked()
+        {
+            var go  = new GameObject("cam");
+            var cam = go.AddComponent<CameraController>();
+            try
+            {
+                SetField(cam, "_yaw", 90f);
+                cam.SetPanLocked(true);   // e.g. Maxwell's Demon
+                cam.ResetView();
+                Assert.AreEqual(90f, cam.YawDegrees, 1e-4f);
+            }
+            finally { Object.DestroyImmediate(go); }
         }
 
         // ── SignedAngleDelta (two-finger twist -> yaw) ───────────────────────

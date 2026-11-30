@@ -690,6 +690,19 @@
              In stream worlds (Chemistry) the same tool draws channels. -->
         <ui:Button name="btn-place-conveyor" text="" tooltip="Conveyor Belt" class="conveyor-toggle glyph-host blocks-world-input hidden"><MobileIdleBuilder.GlyphIcon icon="Belt" /></ui:Button>
 
+        <!-- ═══ COMPASS (HudChromeSubController) ═══
+             Right edge, under the Entropy Surge icon slot and above the slide panels (they start at 35%).
+             The needle points to the launch "north" as the map rotates; tap smoothly resets the view
+             (CameraController.ResetView: north-up, default tilt and zoom, centred on the grid). Dimmed
+             when the view is already at the default, disabled while the camera is locked (Demon, placement). -->
+        <ui:Button name="btn-compass" text="" tooltip="Reset view" class="compass-btn blocks-world-input">
+            <ui:VisualElement name="compass-needle" class="compass-needle" picking-mode="Ignore">
+                <ui:Label text="N" class="compass-needle__n" picking-mode="Ignore" />
+                <ui:VisualElement class="compass-needle__north" picking-mode="Ignore" />
+                <ui:VisualElement class="compass-needle__south" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:Button>
+
         <!-- ═══ ENTROPY SURGE OFFER (EntropySurgeOfferController.cs) ═══
              The side icon appears when the Entropy Surge ad is off cooldown (every 15 min). Tapping it
              opens the card: Watch plays the ad, No thanks restarts the cooldown, the X just closes the

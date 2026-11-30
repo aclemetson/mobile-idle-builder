@@ -8,6 +8,7 @@
         "Unity.Burst",
         "Unity.Mathematics",
         "Unity.InputSystem",
+        "Unity.Cinemachine",
         "Unity.Transforms",
         "Unity.TextMeshPro",
         "Unity.Services.Core",
