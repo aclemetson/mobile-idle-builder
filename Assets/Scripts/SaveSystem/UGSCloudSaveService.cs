@@ -98,6 +98,7 @@ namespace MobileIdleBuilder
 
         public string LastSignInError { get; private set; }
         public bool   AccountSwitched { get; private set; }
+        public bool   LastFetchFailed { get; private set; }
 
         // Idempotent. On any failure IsAvailable stays false and SaveManager falls back to local-only.
         public async Task InitializeAsync()
@@ -455,12 +456,14 @@ namespace MobileIdleBuilder
         /// </summary>
         public async Task<SaveData> FetchAsync(string playerId)
         {
+            LastFetchFailed = true;
             if (!IsAvailable) return null;
 
             try
             {
                 var keys   = new HashSet<string> { k_SaveKey };
                 var result = await Unity.Services.CloudSave.CloudSaveService.Instance.Data.Player.LoadAsync(keys);
+                LastFetchFailed = false;
 
                 if (!result.TryGetValue(k_SaveKey, out var item))
                 {
@@ -477,6 +480,7 @@ namespace MobileIdleBuilder
             {
                 // A ban refuses the load (403, error 57). It is not "no cloud save": SaveManager stops syncing instead.
                 AccountSuspension.Report(ex);
+                LastFetchFailed = true;   // also a save that loaded but would not parse
                 GameLogger.Warning($"[UGSCloudSave] FetchAsync failed: {ex.Message}");
                 return null;
             }
