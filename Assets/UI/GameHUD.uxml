@@ -14,6 +14,7 @@
     <Style src="GameHUD.uss" />
     <Style src="AchievementsMenu.uss" />
     <Style src="PremiumShop.uss" />
+    <Style src="SignInButtons.uss" />
 
     <ui:VisualElement name="root" class="root" picking-mode="Ignore">
 
@@ -24,7 +25,7 @@
             <ui:Label  name="prestige-topbar-label" text="✦ 0"       class="prestige-topbar-label" />
             <ui:Label  name="crystal-label"         text="♦ 0"       class="crystal-label" />
             <ui:Button name="btn-power-toggle" text="⚡" class="settings-btn power-toggle-btn" />
-            <ui:Button name="btn-settings" text="⚙"         class="settings-btn" />
+            <ui:Button name="btn-settings" text="" class="settings-btn glyph-host"><MobileIdleBuilder.GlyphIcon icon="Settings" /></ui:Button>
         </ui:VisualElement>
 
         <!-- ═══ POWER STRIP (hidden until there is power to report; no room for it in the top bar) ═══ -->
@@ -388,7 +389,7 @@
             </ui:VisualElement>
             <ui:VisualElement name="shop-tabs" class="shop-tabs">
                 <ui:Button name="shop-tab-speedups"  text="⚡ Speed"    class="shop-tab shop-tab--active" />
-                <ui:Button name="shop-tab-timewarp"  text="⏩ Warp"     class="shop-tab" />
+                <ui:Button name="shop-tab-timewarp" class="shop-tab glyph-host glyph-host--row"><MobileIdleBuilder.GlyphIcon icon="FastForward" /><ui:Label text="Warp" picking-mode="Ignore" class="glyph-label" /></ui:Button>
                 <ui:Button name="shop-tab-entropy"   text="◈ Entropy"  class="shop-tab" />
                 <ui:Button name="shop-tab-prestige"  text="✦ Prestige" class="shop-tab" />
                 <ui:Button name="shop-tab-crystals"  text="♦ Buy"      class="shop-tab" />
@@ -451,8 +452,8 @@
                 <ui:Label text="ACCOUNT" class="drawer-section-title" />
                 <ui:Label name="settings-account" text="" class="settings-account" />
                 <ui:Button name="btn-player-name" text="Choose a player name" class="drawer-nav-btn" />
-                <ui:Button name="btn-apple-sign-in" text="" class="drawer-nav-btn apple-sign-in-btn hidden" />
-                <ui:Button name="btn-google-sign-in" text="Sign in with Google" class="drawer-nav-btn hidden" />
+                <ui:Button name="btn-apple-sign-in" text="" class="drawer-nav-btn sign-in-btn apple-sign-in-btn hidden" />
+                <ui:Button name="btn-google-sign-in" text="" class="drawer-nav-btn sign-in-btn google-sign-in-btn hidden" />
                 <ui:Button name="btn-delete-account" text="Delete account" class="drawer-nav-btn drawer-nav-btn--danger" />
                 <ui:Label text="SUPPORT" class="drawer-section-title" />
                 <ui:Button name="btn-send-feedback"  text="Send Feedback"  class="drawer-nav-btn" />
@@ -680,6 +681,27 @@
                 <ui:Button name="btn-game-update-ok" text="OK" class="craft-btn" />
             </ui:VisualElement>
         </ui:VisualElement>
+
+        <!-- ═══ BELT TOOL BUTTON (#649; ModeBarsSubController) ═══
+             Always-on round button for the conveyor tool, bottom right inside the safe area, below the
+             inspector card (bottom: 72px). Tap enters conveyor mode, tap again (lit) leaves it. Named
+             btn-place-conveyor so the tutorial steps that pulse the belt tool point straight at it. Hidden
+             before the main tutorial's first belt step and while placing a building or deconstructing.
+             In stream worlds (Chemistry) the same tool draws channels. -->
+        <ui:Button name="btn-place-conveyor" text="" tooltip="Conveyor Belt" class="conveyor-toggle glyph-host blocks-world-input hidden"><MobileIdleBuilder.GlyphIcon icon="Belt" /></ui:Button>
+
+        <!-- ═══ COMPASS (HudChromeSubController) ═══
+             Right edge, under the Entropy Surge icon slot and above the slide panels (they start at 35%).
+             The needle points to the launch "north" as the map rotates; tap smoothly resets the view
+             (CameraController.ResetView: north-up, default tilt and zoom, centred on the grid). Dimmed
+             when the view is already at the default, disabled while the camera is locked (Demon, placement). -->
+        <ui:Button name="btn-compass" text="" tooltip="Reset view" class="compass-btn blocks-world-input">
+            <ui:VisualElement name="compass-needle" class="compass-needle" picking-mode="Ignore">
+                <ui:Label text="N" class="compass-needle__n" picking-mode="Ignore" />
+                <ui:VisualElement class="compass-needle__north" picking-mode="Ignore" />
+                <ui:VisualElement class="compass-needle__south" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:Button>
 
         <!-- ═══ ENTROPY SURGE OFFER (EntropySurgeOfferController.cs) ═══
              The side icon appears when the Entropy Surge ad is off cooldown (every 15 min). Tapping it

@@ -438,36 +438,7 @@
     background-color: rgba(0, 229, 255, 0.15);
 }
 
-/* Settings "Sign in with Apple" (iOS): Apple's black button, white logo left of the title (AppleButtonStyle).
-   Overrides the drawer button look, including hover, so it always reads as Apple's button. */
-.apple-sign-in-btn,
-.apple-sign-in-btn:hover,
-.apple-sign-in-btn:active {
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-    min-height: 44px;
-    background-color: #000000;
-    border-color: #000000;
-    border-radius: 8px;
-    color: #ffffff;
-}
-
-/* Apple's logo-only asset is the white mark centred on a black square with its own padding, meant to be drawn
-   at the button's full height: a 44px square on the black button shows just the mark. */
-.apple-sign-in-btn__logo {
-    width: 44px;
-    height: 44px;
-    margin-left: -8px;
-    -unity-background-scale-mode: scale-to-fit;
-}
-
-.apple-sign-in-btn__label {
-    color: #ffffff;
-    font-size: var(--font-size-sm);
-    -unity-font-style: bold;
-    -unity-text-align: middle-center;
-}
+/* Sign-in buttons: SignInButtons.uss (loaded after this sheet). */
 
 .drawer-nav-btn:disabled {
     opacity: 0.35;
@@ -2409,4 +2380,110 @@
     background-color: rgba(0, 229, 255, 0.22);
     border-color: var(--color-primary);
     color: var(--color-primary);
+}
+
+/* ---- Belt tool button (#649) ----
+   Round, bottom right, thumb reach; sits under the inspector card (components.uss .output-selector, bottom 72px).
+   The root is already padded to the safe area (SafeAreaAdapter). --on = conveyor mode is active. */
+.conveyor-toggle {
+    position: absolute;
+    right: var(--spacing-md);
+    bottom: 12px; /* 52px tall: top stays 8px under the inspector card (bottom 72px) */
+    width: 52px;
+    height: 52px;
+    margin: 0;
+    padding: 0;
+    border-radius: 26px;
+    border-width: 2px;
+    border-color: var(--color-border);
+    background-color: rgba(10, 14, 26, 0.92);
+    color: var(--color-text-primary);
+}
+
+.conveyor-toggle:hover {
+    border-color: var(--color-primary);
+}
+
+.conveyor-toggle:active {
+    scale: 0.94 0.94;
+}
+
+.conveyor-toggle--on {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+    color: rgb(10, 14, 26);
+}
+
+.conveyor-toggle > .glyph-icon {
+    width: 24px;
+    height: 24px;
+}
+
+/* ---- Compass (camera reset) ----
+   Right edge at 25%: below the Entropy Surge icon (15%, 60px tall) and the top status strips, above
+   the slide panels (their header starts at 35%). The needle element is rotated in code to the
+   camera yaw; --idle dims it when the view is already at the launch view. */
+.compass-btn {
+    position: absolute;
+    right: var(--spacing-md);
+    top: 25%;
+    width: 48px;
+    height: 48px;
+    margin: 0;
+    padding: 0;
+    border-radius: 24px;
+    border-width: 2px;
+    border-color: var(--color-border);
+    background-color: rgba(10, 14, 26, 0.92);
+    transition-property: opacity, scale;
+    transition-duration: 0.2s;
+}
+
+.compass-btn:hover {
+    border-color: var(--color-primary);
+}
+
+.compass-btn:active {
+    scale: 0.94 0.94;
+}
+
+.compass-btn--idle {
+    opacity: 0.55;
+}
+
+.compass-needle {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.compass-needle__n {
+    font-size: 10px;
+    -unity-font-style: bold;
+    color: var(--color-danger);
+    -unity-text-align: middle-center;
+    margin: 0;
+    padding: 0;
+    height: 11px;
+}
+
+.compass-needle__north {
+    width: 4px;
+    height: 12px;
+    border-top-left-radius: 2px;
+    border-top-right-radius: 2px;
+    background-color: var(--color-danger);
+}
+
+.compass-needle__south {
+    width: 4px;
+    height: 12px;
+    margin-bottom: 11px; /* balances the N label so the needle pivots on the button centre */
+    border-bottom-left-radius: 2px;
+    border-bottom-right-radius: 2px;
+    background-color: var(--color-text-secondary);
 }

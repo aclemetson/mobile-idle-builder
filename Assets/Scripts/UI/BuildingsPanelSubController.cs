@@ -125,32 +125,10 @@ namespace MobileIdleBuilder
             }
 
             long currentEntropy = CurrentEntropy;
-            var conveyor  = _hud != null ? _hud.ConveyorController : null;
             var placement = _hud != null ? _hud.PlacementController : null;
             var research  = _hud != null ? _hud.Research : null;
 
-            // ---- Conveyor Belt entry (always first in Logistics, always free) ----
-            if (conveyor != null)
-            {
-                // Named so tutorial steps can point at it (TutorialPulseResolver).
-                var placeBtn = new Button { text = "Place", name = TutorialPulseResolver.PlaceButtonName("conveyor") };
-                ListTapRouter.Register(_list, placeBtn, () =>
-                {
-                    Close();
-                    conveyor.BeginConveyorMode();
-                });
-
-                // Stream worlds (Chemistry): the same tool draws water channels from a Spring.
-                bool streams = WorldRules.StreamTransport(SaveManager.Instance?.Current);
-                string beltName = streams ? "Channel" : "Conveyor Belt";
-                string beltInfo = streams
-                    ? "Draw a stream from a Spring past your buildings; each takes what its reaction needs"
-                    : "Draw paths to move items between buildings.\n\n" +
-                      "Path splitting: hold a placed belt to split it. Its items share out 2 or 3 ways, and each " +
-                      "side can take a bigger share (1-5). Turn sides off until one is left to make it a plain bend.";
-                _pages["logistics"].Add(BuilderMenu.MakeCard(beltName, null, GlyphIcon.Kind.Flip,
-                    MakeCostLabel(0, true), placeBtn, InfoButton(beltName, beltInfo)));
-            }
+            // The Conveyor Belt is not a card here: it has its own round HUD button (#649, ConveyorToggle).
 
             if (placement != null)
             {

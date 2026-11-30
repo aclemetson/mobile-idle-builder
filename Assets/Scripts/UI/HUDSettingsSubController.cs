@@ -116,7 +116,8 @@ namespace MobileIdleBuilder
             _accountLabel         = root.Q<Label>("settings-account");
             _btnGoogleSignIn      = root.Q<Button>("btn-google-sign-in");
             _btnAppleSignIn       = root.Q<Button>("btn-apple-sign-in");
-            AppleButtonStyle.Apply(_btnAppleSignIn);
+            SignInButtonStyle.Apply(_btnGoogleSignIn, AccountProvider.Google);
+            SignInButtonStyle.Apply(_btnAppleSignIn, AccountProvider.Apple);
             _btnPlayerName        = root.Q<Button>("btn-player-name");
             _btnDeleteAccount     = root.Q<Button>("btn-delete-account");
 
@@ -240,14 +241,14 @@ namespace MobileIdleBuilder
             {
                 HUDController.SetElementVisible(_btnGoogleSignIn, kind == CloudAccountKind.Guest && !AccountSuspension.IsSuspended);
                 _btnGoogleSignIn.SetEnabled(!_signingIn);
-                _btnGoogleSignIn.text = _signingIn ? "Signing in..." : "Sign in with Google";
+                SignInButtonStyle.SetText(_btnGoogleSignIn, _signingIn ? "Signing in..." : SignInButtonStyle.Title(AccountProvider.Google));
             }
             if (_btnAppleSignIn != null)
             {
                 // iOS only (Sign in with Apple, App Review guideline 4.8), for guests like the Google button.
                 HUDController.SetElementVisible(_btnAppleSignIn, apple && kind == CloudAccountKind.Guest && !AccountSuspension.IsSuspended);
                 _btnAppleSignIn.SetEnabled(!_signingIn);
-                AppleButtonStyle.SetText(_btnAppleSignIn, _signingIn ? "Signing in..." : "Sign in with Apple");
+                SignInButtonStyle.SetText(_btnAppleSignIn, _signingIn ? "Signing in..." : SignInButtonStyle.Title(AccountProvider.Apple));
             }
             if (_btnPlayerName != null) _btnPlayerName.text = PlayerNameButtonText(PlayerNameService.Current);
             if (_btnDeleteAccount != null)

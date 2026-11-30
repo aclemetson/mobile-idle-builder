@@ -316,7 +316,7 @@ tutorial says, what advances the step, what it blocks, and how to get the items 
 
 ### 32. `place_conveyor`
 
-- **Hint:** Open the menu, tap Builder, then Place on Conveyor Belt. Tap the glowing tile in front of the Harvester, then the glowing tile in front of Maxwell's Demon, and confirm.
+- **Hint:** Tap the round belt button at the bottom right. Tap the glowing tile in front of the Harvester, then the glowing tile in front of Maxwell's Demon, and confirm.
 - **Advances when:** link at least 1 conveyor(s) into Maxwell's Demon (`maxwells_demon`)
 - **Dialogue** (`place_conveyor_context.asset`):
   - The Architect: The Harvester collects into its output buffer. A conveyor carries those particles to Maxwell's Demon automatically. Open the conveyor tool, then tap the tile beside the Harvester's output to set the start. Tap the tile in front of the Demon's input and I will route the belt for you. Tap the check to place it, then Done when you are finished.

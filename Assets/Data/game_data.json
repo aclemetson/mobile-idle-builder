@@ -18701,7 +18701,7 @@
         },
         {
           "speaker_name": "The Architect",
-          "text": "A tip for your belts: hold any belt to split it, sending its items two or three ways. The (i) on the Conveyor Belt card in the Build menu has the details.",
+          "text": "A tip for your belts: hold any belt to split it, sending its items two or three ways. Each side can take a bigger share, and turning sides off until one is left makes a plain bend.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -19285,7 +19285,7 @@
       "_comment": "reward_entropy covers the two quark Harvesters (150e + 225e): steps 34-37 used to be ~14 min of waiting on 0.8 e/s (#274).",
       "id": "place_conveyor",
       "reward_entropy": 375,
-      "hint": "Open the menu, tap Builder, then Place on Conveyor Belt. Tap the glowing tile in front of the Harvester, then the glowing tile in front of Maxwell's Demon, and confirm.",
+      "hint": "Tap the round belt button at the bottom right. Tap the glowing tile in front of the Harvester, then the glowing tile in front of Maxwell's Demon, and confirm.",
       "advance_condition": { "type": "ConveyorLinked", "from_building_id": "harvester", "building_id": "maxwells_demon", "min_count": 1 },
       "on_enter": {
         "dialogue_id": "place_conveyor_context",

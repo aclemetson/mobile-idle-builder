@@ -295,12 +295,30 @@ namespace MobileIdleBuilder
             _prestigeUi?.SetECSContext(_em);
         }
 
+        // Belt-tool button gate (#649): hidden before the main tutorial's first belt step. Not ready = loading.
+        TutorialFlowSO _beltFlow;
+        int            _beltFlowFirstStep = -1;
+        bool BeltsUnlocked()
+        {
+            if (!_ecsReady) return false;
+            if (_tutorialQuery.IsEmpty) return true;
+            var state = _tutorialQuery.GetSingleton<TutorialStateData>();
+            var flow  = TutorialFlowSO.Current;
+            if (!ReferenceEquals(flow, _beltFlow))
+            {
+                _beltFlow          = flow;
+                _beltFlowFirstStep = ConveyorToggle.FirstBeltStep(flow != null ? flow.steps : null);
+            }
+            bool mainFlow = flow == null || string.IsNullOrEmpty(flow.worldId);
+            return ConveyorToggle.BeltsUnlocked(state.IsActive, mainFlow, state.CurrentStepIndex, _beltFlowFirstStep);
+        }
+
         void Update()
         {
             _statusBar?.Tick();
             _inspector?.Tick();
             HandleBackButton();
-            _modeBars?.Tick();
+            _modeBars?.Tick(BeltsUnlocked());
             _buildings?.Tick();
             RefreshBannerClearance();
             _recipes?.Tick(GameClock.UtcNow);

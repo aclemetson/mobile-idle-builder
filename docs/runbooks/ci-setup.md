@@ -23,13 +23,13 @@
 flowchart LR
   PR["PR into integration/**, release/**,<br/>develop or main"] --> T["pr-tests.yml<br/>EditMode + PlayMode tests<br/>(self-hosted Windows runner)"]
   T -->|merge into release/**| A["release-internal.yml<br/>signed .aab -> Google Play internal<br/>+ PvE Cloud Code module -> UGS development"]
-  A -->|release/** merged into develop| I["release-ios.yml<br/>.ipa -> TestFlight"]
-  I -.->|manual| P["prod-release.yml<br/>.aab -> Play production (draft)"]
+  T -->|merge into release/**| I["release-ios.yml<br/>.ipa -> TestFlight Internal Tests"]
+  A -.->|manual| P["prod-release.yml<br/>.aab -> Play production (draft)"]
 ```
 
 Hardening in place:
 - Every action is pinned to a full commit SHA (with the tag in a comment), and Dependabot proposes updates.
-- Each workflow declares least-privilege `permissions:`. Only the two jobs that push a tag or commit get `contents: write`.
+- Each workflow declares least-privilege `permissions:`. Only the jobs that push a tag or commit get `contents: write`: Bump Version, Prod Release, and the two build-tagging jobs (Release Internal `upload`, Release iOS `distribute`).
 - Self-hosted jobs only run for same-repository PRs. Fork PRs never reach the build machine.
 - Signing keys, the Play service account and Apple credentials live only in GitHub Actions secrets. They are never in the repo.
 
@@ -43,14 +43,19 @@ The pipeline maps each branch to a Google Play track:
 |--------------|----------|----------------|
 | Any PR (`develop` / `main` / `release/**`) | `pr-tests.yml` | edit + play mode tests (+ version-code guard on release PRs) |
 | PR merged **into** `release/**` | `release-internal.yml` | `.aab` → Google Play **internal** |
-| Push to `develop` (i.e. a `release/**` merged down) | `release-ios.yml` | `.ipa` → **TestFlight** |
+| PR merged **into** `release/**` | `release-ios.yml` | `.ipa` → **TestFlight** (`TESTFLIGHT_GROUPS`, "Internal Tests") |
 | `release/**` branch **created** | `bump-version.yml` | stamp version from the branch name onto that branch |
 | Manual (`workflow_dispatch`) | `prod-release.yml` | `.aab` → Google Play **production** (draft) — *future, parked* |
 
-iOS builds far less often than Android on purpose: Android ships to its internal track on
-every merge into `release/**`, while iOS ships to TestFlight only when a release branch is
-merged down into `develop` (roughly once per release cycle). They build from points one
-merge apart, but it is the same code.
+Both stores get the same build of the same commit for internal testers: every PR merged into
+`release/**` (normally an `integration/*` promotion) sends Android to the Play internal track
+and iOS to TestFlight. Until 2026-11-30 iOS built only on pushes to `develop`, to save macOS
+minutes; standard GitHub-hosted runners, `macos-latest` included, are free and unlimited on
+public repositories, so it now follows every release merge.
+
+Planned, not built yet: a push to `develop` ships a release build (no dev console) to external
+testers (Play open/closed testing, the external TestFlight group), and a push to `main` ships
+to production. Neither can reuse the internal build, which has the dev console compiled in.
 
 Tests and the version-code guard run **once**, as required checks on the PR (`pr-tests.yml`)
 before the merge is allowed. The merge then triggers `release-internal.yml`, which only
@@ -236,8 +241,9 @@ This same service account is used by both the internal upload and the version-co
 ## 5. iOS / TestFlight
 
 The iOS lane (`release-ios.yml`) runs on **GitHub-hosted** runners (not the self-hosted
-Windows machine -- iOS archiving requires macOS). To keep the expensive macOS minutes
-small, it splits the work, following GameCI's recommended iOS flow:
+Windows machine -- iOS archiving requires macOS) on every PR merged into `release/**`, or by hand
+with `gh workflow run "Release iOS" --ref release/<x.y>`. It keeps the macOS job small by
+splitting the work, following GameCI's recommended iOS flow:
 
 1. **`build` (ubuntu-latest)** -- `game-ci/unity-builder@v4` generates the Xcode project.
    Unity activation works here via the Docker image (Personal license). Output is uploaded
@@ -248,9 +254,12 @@ small, it splits the work, following GameCI's recommended iOS flow:
    via an App Store Connect API key (`-allowProvisioningUpdates`) -- no `.p12` or
    provisioning profile to manage.
 
-> Cost note: macOS minutes bill at a **10x** multiplier. Triggering only on `develop`
-> keeps this to ~once per release. The Library cache + the Ubuntu/macOS split keep each
-> run modest, but this lane is not $0 like Android.
+> Cost note: the repository is public, so standard GitHub-hosted runners (`ubuntu-latest`,
+> `macos-latest`) are free and unlimited (checked 2026-11-30 in GitHub's "Choose the runner for a
+> job" docs). Larger runners (`-large`, `-xlarge`) are billed even on public repos: don't switch
+> to one. If the repo goes private, macOS minutes draw from the plan's included compute at
+> about 10x the Linux rate. The Free plan allows 5 concurrent macOS jobs, and macOS jobs can
+> wait to start at busy times.
 
 ### CocoaPods: who owns the Podfile
 
@@ -278,8 +287,8 @@ window EDM4U documents), after generation and before `pod install`.
 
 `IOSPodfileVerifier` (order 45) now guards this: it re-reads the `<iosPod>` entries from the
 `*Dependencies.xml` files and fails the build if any of them is absent from the generated
-Podfile, so a dropped pod fails the cheap Ubuntu job with the pod named instead of the 10x
-macOS one.
+Podfile, so a dropped pod fails the quick Ubuntu job with the pod named instead of the
+half-hour macOS one.
 
 ### Dev console
 
@@ -320,7 +329,10 @@ In **App Store Connect**:
 4. Create an **App Store Connect API key** (Users and Access -> Integrations -> App Store
    Connect API) with the **App Manager** role. Download the `.p8` (one-time) and note the
    **Key ID** and **Issuer ID**.
-5. TestFlight -> Internal Testing: add internal testers (no Beta App Review required).
+5. TestFlight: create the tester groups CI hands builds to (see "Tester distribution" below): an
+   **internal** group (App Store Connect users, no review) and an **external** group for beta testers
+   (anyone with an email or the public link). Fill in **Test Information** (beta app description, feedback
+   email, contact details) once, or the external group's Beta App Review submission is refused.
 6. For IAP testing: sign the Paid Apps agreement, create the IAP products, and add a
    Sandbox tester.
 
@@ -335,6 +347,41 @@ In **App Store Connect**:
 | `APP_STORE_CONNECT_ISSUER_ID` | secret | ASC API Issuer ID |
 | `APP_STORE_CONNECT_API_KEY_P8` | secret | base64 of the `.p8` (`base64 -i AuthKey_XXX.p8 \| pbcopy`) |
 | `APPLE_TEAM_ID` | **variable** | Apple Developer Team ID |
+| `TESTFLIGHT_GROUPS` | **variable** | TestFlight group names, comma separated, e.g. `Internal,Beta` (#647) |
+
+## 5a. Tester distribution (#647)
+
+Every build that reaches a store goes to its testers with notes and gets a git tag.
+
+| | Android (`release-internal.yml`, every merge into `release/**`) | iOS (`release-ios.yml`, every merge into `release/**`) |
+|---|---|---|
+| Testers | Play **internal testing** track: one email list holding the dev group and the beta testers (up to 100) | TestFlight groups named in `TESTFLIGHT_GROUPS` (now "Internal Tests" only; the external group comes with the develop lane) |
+| Notes | Play release notes, `whatsnew/whatsnew-en-US`, 500 characters | "What to Test", en-US, 4,000 characters |
+| Review | none on the internal track | Apple's Beta App Review for the **external** group, on the first build of each version (about a day); internal testers get it as soon as processing ends |
+| Tag | `build/android/<version>` on the release-branch merge commit | `build/ios/<version>` on the same release-branch merge commit |
+
+Beta testers get every build, not only promoted ones (decided 2026-11-29). iOS moved from develop to release merges
+on 2026-11-30 (macOS runners are free on this public repo).
+
+**Notes** come from `docs/whats-new.md` (the same text as the in-game what's-new card) plus a last line
+`Build <version> (<build number>), commit <sha>`; `scripts/whats_new.py --tester` writes them and cuts long notes
+on a whole line. A build with no player notes still gets the build line.
+
+**iOS distribution** runs in its own `distribute` job on ubuntu, after the macOS upload, so waiting out App
+Store processing (10-30 min, up to 60) is billed at 1x. `scripts/ios/testflight_distribute.py` uses the same App
+Store Connect API key: it waits for the build to be `VALID`, sets What to Test, adds the build to each named
+group (an internal group with "access to all builds" already has it and is skipped), and submits for Beta App
+Review when a group is external (an "already submitted / approved" reply is logged, not failed). With
+`TESTFLIGHT_GROUPS` unset the build gets its notes and joins no group; a name that does not exist fails the job
+and lists the app's groups. The upload is never undone: add the build to a group by hand in App Store Connect.
+
+**Tags** are lightweight tags made through the API by `scripts/ci/tag_build.py`. A re-run of the same version
+leaves the tag alone; tagging never fails a release. To find a tester's build: `git show build/ios/0.6.210`.
+
+**Setup:** create the two TestFlight groups and set `TESTFLIGHT_GROUPS` (Settings -> Secrets and variables ->
+Actions -> Variables). For Android, put the dev and beta testers' emails on the internal testing track's email
+list in Play Console. Helper tests: `python -m unittest scripts/test_tester_distribution.py` (also run by both
+jobs before they use the helpers).
 
 ## 6. GitHub Actions Permissions
 

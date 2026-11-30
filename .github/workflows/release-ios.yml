@@ -1,37 +1,53 @@
 name: Release iOS
 
-# iOS / TestFlight lane.
+# iOS / TestFlight lane for internal testers: the iOS twin of release-internal.yml.
 #
-# Trigger: a push to develop, which happens when a release/** branch is merged
-# down. That is far less often than the Android per-release-merge lane, by design
-# -- iOS builds once per release cycle. The bump-version bot commit on develop
-# carries [skip ci], so it does not re-trigger this workflow.
+# Trigger: a PR merged INTO a release/** branch (normally an integration/* promotion),
+# the same event that sends Android to the Play internal track. The build has the dev
+# console and goes to the TestFlight groups in TESTFLIGHT_GROUPS ("Internal Tests").
+# Until 2026-11-30 this ran on pushes to develop, once per release cycle, to save
+# macOS minutes; standard GitHub-hosted runners (macos-latest included) are free and
+# unlimited on public repos, so it now follows every release merge. External testing
+# (develop) and production (main) lanes are not built yet.
+# A manual run (`gh workflow run "Release iOS" --ref release/<x.y>`) builds the chosen
+# release branch.
 #
 # Split, following GameCI's recommended iOS flow:
 #   1. build   (ubuntu) - game-ci/unity-builder generates the Xcode project. Unity
 #                         activation works here via Docker (Personal license).
 #   2. release (macos)  - xcodebuild archive + export + TestFlight upload. Only the
-#                         Xcode steps need macOS, keeping the 10x-billed mac job small.
+#                         Xcode steps need macOS (macOS jobs start slower and are capped
+#                         at 5 at once on the Free plan).
 #
-# Tests are NOT re-run: pr-tests.yml already gated the PRs into the release branch
-# and into develop. TestFlight rejecting a duplicate build number is the backstop,
+# Tests are NOT re-run: pr-tests.yml already gated the PR into the release branch. TestFlight rejecting a duplicate build number is the backstop,
 # mirroring the Google Play upload on the Android side.
 on:
-  push:
-    branches: [develop]
+  pull_request:
+    types: [closed]
+    branches: ['release/**']
   workflow_dispatch:
 
+# One iOS build per release branch; a burst of merges collapses to the latest.
 concurrency:
-  group: release-ios
+  group: release-ios-${{ github.base_ref || github.ref_name }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
+# The commit the testers get: the merge commit on the release branch (a closed PR's default ref is
+# refs/pull/N/merge), or the dispatched branch head.
+env:
+  BUILD_SHA: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+
 jobs:
   # -- Compile the Unity iOS Xcode project on Linux (cheap, Docker activation) ----
   build:
     name: Unity iOS Build
+    # Same gate as release-internal.yml: a merged same-repo PR, or a manual run on a release branch.
+    if: >-
+      (github.event_name == 'workflow_dispatch' && startsWith(github.ref_name, 'release/')) ||
+      (github.event.pull_request.merged == true && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -50,6 +66,7 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ env.BUILD_SHA }}
           lfs: true
 
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -98,6 +115,8 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.BUILD_SHA }}
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -146,10 +165,66 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
+  # -- Hand the build to the TestFlight groups with What to Test notes, and tag it (#647) ------------------
+  # On ubuntu so waiting out App Store processing (10-30 min) doesn't hold one of the 5 macOS slots. The groups come from
+  # the TESTFLIGHT_GROUPS repo variable (comma separated, e.g. "Internal,Beta"); unset, the build gets its
+  # notes but joins no group. A failure here never undoes the upload: the build stays in TestFlight and can be
+  # added to a group by hand.
+  distribute:
+    name: TestFlight groups and notes
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      contents: write   # the build/ios/<version> tag
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.BUILD_SHA }}
+          sparse-checkout: |
+            scripts
+            docs
+            ProjectSettings/ProjectSettings.asset
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      # CFBundleVersion is AndroidBundleVersionCode (BuildScript.BuildIOS), so both come from ProjectSettings.
+      - name: Read version
+        id: version
+        run: |
+          ver=$(grep -oP 'bundleVersion: \K[0-9]+\.[0-9]+\.[0-9]+' ProjectSettings/ProjectSettings.asset)
+          code=$(grep -oP 'AndroidBundleVersionCode: \K[0-9]+' ProjectSettings/ProjectSettings.asset)
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
+          echo "build=$code" >> "$GITHUB_OUTPUT"
+          echo "iOS $ver ($code)"
+
+      - name: Test the distribution helpers
+        run: python3 -m unittest scripts/test_tester_distribution.py
+
+      - name: Distribute to TestFlight groups
+        env:
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_API_KEY_P8: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8 }}
+          TESTFLIGHT_GROUPS: ${{ vars.TESTFLIGHT_GROUPS }}
+        run: |
+          python3 -m pip install --quiet "PyJWT[crypto]==2.10.1"
+          notes="$RUNNER_TEMP/what-to-test.txt"
+          python3 scripts/whats_new.py --tester "${{ steps.version.outputs.version }}" "${{ steps.version.outputs.build }}" "$BUILD_SHA" 4000 "$notes"
+          python3 scripts/ios/testflight_distribute.py "${{ steps.version.outputs.version }}" "${{ steps.version.outputs.build }}" "$notes"
+
+      # Maps a tester's build back to its commit. Runs even when distribution failed: the upload went through.
+      - name: Tag the build
+        if: always() && steps.version.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/ci/tag_build.py ios "${{ steps.version.outputs.version }}" "$BUILD_SHA"
+
   # -- Staff alert on Discord when any job above fails (#533). Skips while DISCORD_STAFF_WEBHOOK is unset. --
   discord-alert:
     name: Discord failure alert
-    needs: [build, release]
+    needs: [build, release, distribute]
     if: failure()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -164,4 +239,4 @@ jobs:
         env:
           DISCORD_STAFF_WEBHOOK: ${{ secrets.DISCORD_STAFF_WEBHOOK }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: python3 scripts/discord/notify.py alert --webhook-env DISCORD_STAFF_WEBHOOK --text "Release iOS failed on ${{ github.ref_name }}" --url "$RUN_URL"
+        run: python3 scripts/discord/notify.py alert --webhook-env DISCORD_STAFF_WEBHOOK --text "Release iOS failed on ${{ github.base_ref || github.ref_name }}" --url "$RUN_URL"
