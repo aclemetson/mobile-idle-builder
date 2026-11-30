@@ -86,7 +86,7 @@ costs `base x 1.5^(n-1)` for each copy you own (1.4 and 1.3 for higher tiers).
 ### Conveyors
 | Action | How |
 |---|---|
-| Start | Builder panel, Conveyor Belt (`btn-place-conveyor`) |
+| Start | Round belt button, bottom right (`btn-place-conveyor`); tap again (lit) to leave |
 | Draw | Tap the start tile (the tile the source's output faces), then the end tile (the tile in front of the target's input). The route is filled in for you |
 | Bend | `btn-conveyor-rotate` swaps the route's corner |
 | Place / clear | ✓ `btn-conveyor-confirm` / ✕ `btn-conveyor-cancel-candidate` |

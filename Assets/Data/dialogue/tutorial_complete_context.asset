@@ -40,8 +40,8 @@ MonoBehaviour:
     action: 
   - speakerName: The Architect
     text: 'A tip for your belts: hold any belt to split it, sending its items two
-      or three ways. The (i) on the Conveyor Belt card in the Build menu has the
-      details.'
+      or three ways. Each side can take a bigger share, and turning sides off until
+      one is left makes a plain bend.'
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

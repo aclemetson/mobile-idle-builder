@@ -1187,9 +1187,9 @@ MonoBehaviour:
     isSubstep: 0
     rewardEntropy: 0
   - id: place_conveyor
-    hintText: Open the menu, tap Builder, then Place on Conveyor Belt. Tap the glowing
-      tile in front of the Harvester, then the glowing tile in front of Maxwell's
-      Demon, and confirm.
+    hintText: Tap the round belt button at the bottom right. Tap the glowing tile
+      in front of the Harvester, then the glowing tile in front of Maxwell's Demon,
+      and confirm.
     advanceCondition:
       type: 8
       anyOf: 0

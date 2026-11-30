@@ -22,7 +22,7 @@ namespace MobileIdleBuilder
         // Append only: UXML names the icon, and code may store the value.
         public enum Kind
         {
-            Close, Check, Rotate, Flip, Info, Empty, Trash, Undo,
+            Close, Check, Rotate, Flip, Info, Empty, Trash, Undo, Belt,
             // Side-drawer menu icons (#486)
             Build, Recipes, Codex, Stats, Research, Cyclotron, Upgrades, Managers, Megastructure,
             Rewards, Achievements, Worlds, Domains, Tournament, Shop,
@@ -122,6 +122,7 @@ namespace MobileIdleBuilder
                 case Kind.Empty:  DrawEmpty(p, c, h);  break;
                 case Kind.Trash:  DrawTrash(p, c, h);  break;
                 case Kind.Undo:   DrawUndo(p, c, h);   break;
+                case Kind.Belt:   DrawBelt(p, c, h);   break;
                 case Kind.Build:         DrawBuild(p, c, h);         break;
                 case Kind.Recipes:       DrawRecipes(p, c, h);       break;
                 case Kind.Codex:         DrawCodex(p, c, h);         break;
@@ -489,6 +490,19 @@ namespace MobileIdleBuilder
             p.Stroke();
 
             FillArrowhead(p, c + new Vector2(-0.6f * h, -0.37f * h), new Vector2(-1f, 0f), h * 0.55f);
+        }
+
+        // Conveyor belt (the HUD's belt-tool button, #649): a belt seen from above, two rails with two
+        // chevrons between them pointing the way the items move.
+        static void DrawBelt(Painter2D p, Vector2 c, float h)
+        {
+            float w = p.lineWidth;
+            p.lineWidth = w * 0.7f;                                         // rails, lighter than the arrows
+            Poly(p, c, h, false, -0.9f, -0.8f, 0.9f, -0.8f);
+            Poly(p, c, h, false, -0.9f,  0.8f, 0.9f,  0.8f);
+            p.lineWidth = w;
+            Poly(p, c, h, false, -0.6f, -0.42f, -0.18f, 0f, -0.6f, 0.42f);
+            Poly(p, c, h, false,  0.05f, -0.42f,  0.47f, 0f,  0.05f, 0.42f);
         }
 
         // A bin: a lid with a handle over a can that narrows to the bottom, with two ribs.

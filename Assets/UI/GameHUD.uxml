@@ -682,6 +682,14 @@
             </ui:VisualElement>
         </ui:VisualElement>
 
+        <!-- ═══ BELT TOOL BUTTON (#649; ModeBarsSubController) ═══
+             Always-on round button for the conveyor tool, bottom right inside the safe area, below the
+             inspector card (bottom: 72px). Tap enters conveyor mode, tap again (lit) leaves it. Named
+             btn-place-conveyor so the tutorial steps that pulse the belt tool point straight at it. Hidden
+             before the main tutorial's first belt step and while placing a building or deconstructing.
+             In stream worlds (Chemistry) the same tool draws channels. -->
+        <ui:Button name="btn-place-conveyor" text="" tooltip="Conveyor Belt" class="conveyor-toggle glyph-host blocks-world-input hidden"><MobileIdleBuilder.GlyphIcon icon="Belt" /></ui:Button>
+
         <!-- ═══ ENTROPY SURGE OFFER (EntropySurgeOfferController.cs) ═══
              The side icon appears when the Entropy Surge ad is off cooldown (every 15 min). Tapping it
              opens the card: Watch plays the ad, No thanks restarts the cooldown, the X just closes the

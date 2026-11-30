@@ -2381,3 +2381,40 @@
     border-color: var(--color-primary);
     color: var(--color-primary);
 }
+
+/* ---- Belt tool button (#649) ----
+   Round, bottom right, thumb reach; sits under the inspector card (components.uss .output-selector, bottom 72px).
+   The root is already padded to the safe area (SafeAreaAdapter). --on = conveyor mode is active. */
+.conveyor-toggle {
+    position: absolute;
+    right: var(--spacing-md);
+    bottom: 12px; /* 52px tall: top stays 8px under the inspector card (bottom 72px) */
+    width: 52px;
+    height: 52px;
+    margin: 0;
+    padding: 0;
+    border-radius: 26px;
+    border-width: 2px;
+    border-color: var(--color-border);
+    background-color: rgba(10, 14, 26, 0.92);
+    color: var(--color-text-primary);
+}
+
+.conveyor-toggle:hover {
+    border-color: var(--color-primary);
+}
+
+.conveyor-toggle:active {
+    scale: 0.94 0.94;
+}
+
+.conveyor-toggle--on {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+    color: rgb(10, 14, 26);
+}
+
+.conveyor-toggle > .glyph-icon {
+    width: 24px;
+    height: 24px;
+}
