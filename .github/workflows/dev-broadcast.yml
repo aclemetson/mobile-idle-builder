@@ -37,6 +37,10 @@ on:
         description: Show the payload, but do not write Remote Config
         type: boolean
         default: false
+      requested_by:
+        description: Who asked (filled in by the Discord /broadcast command)
+        type: string
+        default: ''
 
 concurrency:
   group: dev-broadcast
@@ -61,6 +65,8 @@ jobs:
       IN_HOURS: ${{ inputs.expires_in_hours }}
       IN_CLEAR: ${{ inputs.clear }}
       IN_DRY_RUN: ${{ inputs.dry_run }}
+      IN_REQUESTED_BY: ${{ inputs.requested_by || github.actor }}
+      DISCORD_DEV_WEBHOOK: ${{ secrets.DISCORD_DEV_WEBHOOK }}
     steps:
       - name: Check the secrets
         run: |
@@ -84,3 +90,17 @@ jobs:
           ./scripts/send-broadcast.ps1 -EnvironmentId $env:ENV_ID -Title $env:IN_TITLE -Message $env:IN_MESSAGE `
             -UntilUtc $env:IN_UNTIL -ExpiresInHours $hours -MinVersion $env:IN_MIN_VERSION `
             -Clear:($env:IN_CLEAR -eq 'true') -DryRun:($env:IN_DRY_RUN -eq 'true')
+
+      # Result to the dev channel (the Discord /broadcast command points here). Skipped while
+      # DISCORD_DEV_WEBHOOK is unset; never fails the run.
+      - name: Post the result to Discord
+        if: always() && env.DISCORD_DEV_WEBHOOK != ''
+        continue-on-error: true
+        env:
+          OUTCOME: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$IN_CLEAR" = "true" ]; then what="cleared the dev broadcast"; else what="sent a dev broadcast: ${IN_MESSAGE:0:150}"; fi
+          [ "$IN_DRY_RUN" = "true" ] && what="$what (dry run)"
+          [ "$OUTCOME" = "success" ] || what="FAILED: $what"
+          python3 scripts/discord/notify.py alert --webhook-env DISCORD_DEV_WEBHOOK --text "$IN_REQUESTED_BY $what" --url "$RUN_URL"

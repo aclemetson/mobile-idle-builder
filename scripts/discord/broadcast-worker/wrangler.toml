@@ -1,0 +1,14 @@
+name = "dev-broadcast"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+GITHUB_REPO = "aclemetson/mobile-idle-builder"
+WORKFLOW_FILE = "dev-broadcast.yml"
+WORKFLOW_REF = "main"
+# Comma-separated Discord role ids allowed to run /broadcast (e.g. the Dev role).
+ALLOWED_ROLE_IDS = ""
+
+# Secrets (never in this file):
+#   npx wrangler secret put DISCORD_PUBLIC_KEY
+#   npx wrangler secret put GITHUB_TOKEN

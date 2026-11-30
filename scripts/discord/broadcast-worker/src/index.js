@@ -1,0 +1,72 @@
+// Cloudflare Worker: Discord /broadcast slash command -> GitHub dev-broadcast.yml workflow (#661).
+// The Worker never touches Remote Config; the workflow (with the UGS secrets) does, and posts the
+// result to DISCORD_DEV_WEBHOOK. Setup: scripts/discord/broadcast-worker/README.md.
+//
+// Secrets (wrangler secret put): DISCORD_PUBLIC_KEY, GITHUB_TOKEN (fine-grained, Actions: write on this repo).
+// Vars (wrangler.toml): GITHUB_REPO, WORKFLOW_FILE, WORKFLOW_REF, ALLOWED_ROLE_IDS.
+
+import {
+  EPHEMERAL, InteractionType, ResponseType, buildInputs, hasAllowedRole, verifySignature,
+} from './logic.js';
+
+const json = (obj, status = 200) =>
+  new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json' } });
+
+const reply = (content) => json({ type: ResponseType.MESSAGE, data: { content, flags: EPHEMERAL } });
+
+async function dispatchWorkflow(env, inputs) {
+  const url = `https://api.github.com/repos/${env.GITHUB_REPO}/actions/workflows/${env.WORKFLOW_FILE}/dispatches`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${env.GITHUB_TOKEN}`,
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+      'User-Agent': 'dev-broadcast-worker',
+    },
+    body: JSON.stringify({ ref: env.WORKFLOW_REF || 'main', inputs }),
+  });
+  if (res.status === 204) return null;
+  return `GitHub returned HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`;
+}
+
+async function editOriginal(interaction, content) {
+  const url = `https://discord.com/api/v10/webhooks/${interaction.application_id}/${interaction.token}/messages/@original`;
+  await fetch(url, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content }) });
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    if (request.method !== 'POST') return new Response('Not found', { status: 404 });
+
+    const body = await request.text();
+    const ok = await verifySignature(
+      env.DISCORD_PUBLIC_KEY,
+      request.headers.get('X-Signature-Ed25519'),
+      request.headers.get('X-Signature-Timestamp'),
+      body,
+    );
+    if (!ok) return new Response('Bad signature', { status: 401 });
+
+    const interaction = JSON.parse(body);
+    if (interaction.type === InteractionType.PING) return json({ type: ResponseType.PONG });
+    if (interaction.type !== InteractionType.APPLICATION_COMMAND || interaction.data?.name !== 'broadcast')
+      return reply('Unknown command.');
+
+    if (!hasAllowedRole(interaction, env.ALLOWED_ROLE_IDS))
+      return reply('Only the dev team can send broadcasts.');
+
+    const { inputs, summary, error } = buildInputs(interaction);
+    if (error) return reply(error);
+
+    // Answer within Discord's 3 s limit, then dispatch and edit the reply.
+    ctx.waitUntil((async () => {
+      const failure = await dispatchWorkflow(env, inputs);
+      const runs = `https://github.com/${env.GITHUB_REPO}/actions/workflows/${env.WORKFLOW_FILE}`;
+      await editOriginal(interaction, failure
+        ? `Could not start the broadcast. ${failure}`
+        : `${summary}\nWorkflow started: <${runs}>. The result posts to the dev channel.`);
+    })());
+    return json({ type: ResponseType.DEFERRED_MESSAGE, data: { flags: EPHEMERAL } });
+  },
+};

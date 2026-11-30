@@ -29,6 +29,10 @@ Locally (same logic, `scripts/send-broadcast.ps1`), with `UGS_SERVICE_KEY_ID`, `
 ./scripts/send-broadcast.ps1 -Clear
 ```
 
+From Discord (once set up, see `scripts/discord/broadcast-worker/README.md`):
+`/broadcast send message:... [title] [hours] [min_version]` or `/broadcast clear`. Only the Dev role can
+run it; the result posts to the dev channel (`DISCORD_DEV_WEBHOOK`).
+
 ## Clear a message
 
 Run the workflow with **clear** ticked. It blanks the message, so players who haven't seen it yet won't.
