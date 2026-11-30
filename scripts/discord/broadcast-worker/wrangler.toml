@@ -7,7 +7,7 @@ GITHUB_REPO = "aclemetson/mobile-idle-builder"
 WORKFLOW_FILE = "dev-broadcast.yml"
 WORKFLOW_REF = "main"
 # Comma-separated Discord role ids allowed to run /broadcast (e.g. the Dev role).
-ALLOWED_ROLE_IDS = "1575353036140707900"
+ALLOWED_ROLE_IDS = "1575351492183982201"
 
 # Secrets (never in this file):
 #   npx wrangler secret put DISCORD_PUBLIC_KEY

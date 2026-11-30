@@ -32,7 +32,7 @@ async function dispatchWorkflow(env, inputs) {
 
 async function editOriginal(interaction, content) {
   const url = `https://discord.com/api/v10/webhooks/${interaction.application_id}/${interaction.token}/messages/@original`;
-  await fetch(url, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content }) });
+  return fetch(url, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content }) });
 }
 
 export default {
@@ -53,6 +53,7 @@ export default {
     if (interaction.type !== InteractionType.APPLICATION_COMMAND || interaction.data?.name !== 'broadcast')
       return reply('Unknown command.');
 
+    console.log(`/broadcast ${interaction.data?.options?.[0]?.name} from roles [${interaction.member?.roles || []}]`);
     if (!hasAllowedRole(interaction, env.ALLOWED_ROLE_IDS))
       return reply('Only the dev team can send broadcasts.');
 
@@ -60,12 +61,24 @@ export default {
     if (error) return reply(error);
 
     // Answer within Discord's 3 s limit, then dispatch and edit the reply.
+    // Every failure is logged (wrangler tail) and reported in the reply, so it never hangs on "thinking".
     ctx.waitUntil((async () => {
-      const failure = await dispatchWorkflow(env, inputs);
+      let failure;
+      try {
+        failure = await dispatchWorkflow(env, inputs);
+      } catch (e) {
+        failure = `Dispatch error: ${e?.message || e}`;
+      }
+      console.log(failure ? `dispatch failed: ${failure}` : `dispatched by ${inputs.requested_by}`);
       const runs = `https://github.com/${env.GITHUB_REPO}/actions/workflows/${env.WORKFLOW_FILE}`;
-      await editOriginal(interaction, failure
-        ? `Could not start the broadcast. ${failure}`
-        : `${summary}\nWorkflow started: <${runs}>. The result posts to the dev channel.`);
+      try {
+        const res = await editOriginal(interaction, failure
+          ? `Could not start the broadcast. ${failure}`
+          : `${summary}\nWorkflow started: <${runs}>. The result posts to the dev channel.`);
+        if (!res.ok) console.error(`reply edit failed: HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
+      } catch (e) {
+        console.error(`reply edit error: ${e?.message || e}`);
+      }
     })());
     return json({ type: ResponseType.DEFERRED_MESSAGE, data: { flags: EPHEMERAL } });
   },
