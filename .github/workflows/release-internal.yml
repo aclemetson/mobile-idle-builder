@@ -37,6 +37,7 @@ jobs:
 
     outputs:
       version: ${{ steps.version.outputs.value }}
+      code: ${{ steps.version.outputs.code }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -54,6 +55,9 @@ jobs:
             echo "value=$ver" >> $env:GITHUB_OUTPUT
           } else {
             Write-Error "Could not parse bundleVersion from ProjectSettings.asset"; exit 1
+          }
+          if ($content -match 'AndroidBundleVersionCode:\s*(\d+)') {
+            echo "code=$($Matches[1])" >> $env:GITHUB_OUTPUT
           }
 
       - name: Write keystore
@@ -226,8 +230,20 @@ jobs:
       UGS_ENV_ID_DEVELOPMENT: ${{ secrets.UGS_ENV_ID_DEVELOPMENT }}
       DISCORD_BETA_WEBHOOK: ${{ secrets.DISCORD_BETA_WEBHOOK }}
       DISCORD_BETA_PING_ROLE_ID: ${{ vars.DISCORD_BETA_PING_ROLE_ID }}
+      # The commit on the release branch: a merged PR's own merge commit, or the dispatched branch head.
+      BUILD_SHA: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+    permissions:
+      contents: write   # the build/android/<version> tag (#647)
 
     steps:
+      # First: checkout empties a workspace that is not a repo, so it must run before the downloads.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            scripts
+            docs
+          persist-credentials: false
+
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: android-aab-${{ github.run_number }}
@@ -256,6 +272,13 @@ jobs:
             echo "::warning::No debug symbols uploaded (missing or over 790 MB): ${f:-none}"
           fi
 
+      # Play release notes (#647): docs/whats-new.md + "Build <version> (<code>), commit <sha>", cut to Play's
+      # 500 characters. Testers see them on the Play testing page and in the store's "What's new".
+      - name: Write release notes
+        run: |
+          python3 -m unittest scripts/test_tester_distribution.py
+          python3 scripts/whats_new.py --tester "${{ needs.build.outputs.version }}" "${{ needs.build.outputs.code }}" "$BUILD_SHA" 500 whatsnew/whatsnew-en-US
+
       - name: Upload to Google Play Internal Testing
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1
         with:
@@ -265,18 +288,19 @@ jobs:
           debugSymbols: ${{ steps.sym.outputs.path }}
           track: internal
           status: completed
+          whatsNewDirectory: whatsnew
+
+      # Maps a tester's build back to its commit (#647). Never fails the release.
+      - name: Tag the build
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/ci/tag_build.py android "${{ needs.build.outputs.version }}" "$BUILD_SHA"
 
       # In-game update prompt: tell older internal builds that this version is out
       # (Remote Config update.latest.android in the development environment, read by
       # AppUpdateCheck on the splash). Skipped until the UGS secrets exist; a Remote
       # Config failure never fails the release.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: env.UGS_SERVICE_KEY_ID != '' || env.DISCORD_BETA_WEBHOOK != ''
-        with:
-          sparse-checkout: |
-            scripts
-            docs
-
       - name: Publish latest Android version for the update prompt
         if: env.UGS_SERVICE_KEY_ID != ''
         continue-on-error: true
