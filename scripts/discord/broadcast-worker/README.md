@@ -31,9 +31,16 @@ Discord /broadcast -> Worker (signature + role) -> GitHub workflow_dispatch -> s
    the application's General Information > Interactions Endpoint URL and save. Discord sends a signed
    PING; saving fails if the signature check is wrong.
 5. **Register the command**:
+   The app must be in the server first (OAuth2 > URL Generator > scope `applications.commands`, open the
+   URL, pick the server), or this fails with 403 Missing Access. PowerShell, from this folder:
    ```
-   DISCORD_APP_ID=... DISCORD_BOT_TOKEN=... DISCORD_GUILD_ID=... node register.mjs
+   $env:DISCORD_APP_ID = "<Application ID>"; $env:DISCORD_GUILD_ID = "<server id>"
+   $env:DISCORD_BOT_TOKEN = "<Bot > Reset Token>"
+   node register.mjs
+   Remove-Item Env:DISCORD_BOT_TOKEN
    ```
+   Bash: `DISCORD_APP_ID=... DISCORD_BOT_TOKEN=... DISCORD_GUILD_ID=... node register.mjs`.
+   `HTTP 201` (new) or `HTTP 200` (updated) means it worked.
    The command is hidden by default (`default_member_permissions: 0`). Server Settings > Integrations >
    the app > allow the Dev role. The Worker checks the role too.
 6. **Result channel**: create a webhook in the dev channel and add it as the GitHub secret
