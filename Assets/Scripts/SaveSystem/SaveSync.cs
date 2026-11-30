@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace MobileIdleBuilder
@@ -23,6 +24,34 @@ namespace MobileIdleBuilder
     {
         Google,
         Apple,
+    }
+
+    /// <summary>What the player picked on the first-launch sign-in window (<see cref="IFirstSignInChooser"/>).</summary>
+    public enum FirstSignInChoice
+    {
+        Guest,
+        Google,
+        Apple,
+    }
+
+    /// <summary>
+    /// The first-launch sign-in window (SignInChooserPrompt on the loading screen). A fresh install with no cached
+    /// session asks the player here instead of opening the Google account picker by itself, so iOS offers Sign in
+    /// with Apple next to Google, and both platforms offer to play as a guest.
+    /// </summary>
+    public interface IFirstSignInChooser
+    {
+        /// <summary>The window can be shown right now (its host is on screen).</summary>
+        bool CanShow { get; }
+
+        /// <summary>Shows the choice (Apple only when <paramref name="appleAvailable"/>), with <paramref name="error"/> under it when not null.</summary>
+        Task<FirstSignInChoice> ChooseAsync(bool appleAvailable, string error);
+
+        /// <summary>Keeps the window up with a status line while the provider's sign-in runs.</summary>
+        void ShowBusy(string status);
+
+        /// <summary>Hides the window; the sign-in is settled.</summary>
+        void Close();
     }
 
     /// <summary>How the Google sign-in bridge may ask for a Google credential.</summary>
@@ -68,7 +97,17 @@ namespace MobileIdleBuilder
     }
 
     /// <summary>What to do with the local save and the cloud save at startup or after an account switch.</summary>
-    public enum SaveSyncAction { KeepLocal, TakeCloud, AskPlayer }
+    public enum SaveSyncAction
+    {
+        KeepLocal,
+        TakeCloud,
+        AskPlayer,
+        /// <summary>
+        /// The local save belongs to another signed-in account and this player has no cloud save: replace it with
+        /// a new game (#646). Keeping it would copy that account's progress into this one.
+        /// </summary>
+        StartFresh,
+    }
 
     /// <summary>
     /// Pure rules for reconciling this device's save with the cloud save (docs/agents/save-system.md,
@@ -82,6 +121,12 @@ namespace MobileIdleBuilder
     ///  - both changed, or the device just moved to another account: the saves have forked, ask the player.
     /// Without a marker (saves from before this existed) the newer stamp wins, as before.
     /// The local side compares content hashes, not stamps, because every autosave re-stamps the file.
+    ///
+    /// Owner rule (#646): a save records the player it was last synced for and whether that player was a guest
+    /// or a signed-in (Google / Apple) account. A save owned by another signed-in account is never kept for this
+    /// player and never pushed: this player's cloud save wins, or a new game when there is none. Without this,
+    /// signing in with a friend's account and then your own copied the friend's progress. A guest save may still
+    /// move into an account (that is how a new player keeps their progress), so that choice stays.
     /// </summary>
     public static class SaveSync
     {
@@ -93,16 +138,53 @@ namespace MobileIdleBuilder
             public string PlayerId;
             public string CloudStamp;
             public ulong  LocalHash;
+            /// <summary>The account kind of <see cref="PlayerId"/>; None in markers written before #646.</summary>
+            public CloudAccountKind OwnerKind;
             public bool   IsSet => !string.IsNullOrEmpty(PlayerId) && !string.IsNullOrEmpty(CloudStamp);
+        }
+
+        /// <summary>Google, Apple and the Editor test account: the same player on every device.</summary>
+        public static bool IsSignedInAccount(CloudAccountKind kind) =>
+            kind == CloudAccountKind.Google || kind == CloudAccountKind.Apple || kind == CloudAccountKind.Other;
+
+        /// <summary>
+        /// True when <paramref name="save"/> belongs to a signed-in account other than <paramref name="playerId"/>.
+        /// The owner comes from the save itself; a save from before #646 falls back to the marker's owner. An
+        /// unknown owner or a guest owner is not another account's save.
+        /// </summary>
+        public static bool BelongsToOtherAccount(SaveData save, Marker marker, string playerId)
+        {
+            if (save == null || string.IsNullOrEmpty(playerId)) return false;
+            string owner = save.ownerPlayerId;
+            var kind = save.ownerAccountKind;
+            if (string.IsNullOrEmpty(owner) && marker.IsSet)
+            {
+                owner = marker.PlayerId;
+                kind  = marker.OwnerKind;
+            }
+            return !string.IsNullOrEmpty(owner) && owner != playerId && IsSignedInAccount(kind);
         }
 
         /// <param name="localHash">Content hash of the local save (<see cref="LocalSaveService.ContentHash"/>).</param>
         /// <param name="accountSwitched">The device just moved from a guest player to an existing Google player.</param>
+        /// <param name="cloudFetchFailed">
+        /// The cloud save could not be read: <paramref name="cloud"/> is null because of an error, not because there
+        /// is none. A save owned by another account is then kept on the device but not pushed; the next launch retries.
+        /// </param>
         public static SaveSyncAction Decide(SaveData local, ulong localHash, bool localIsNew, SaveData cloud,
-                                            Marker marker, string playerId, bool accountSwitched)
+                                            Marker marker, string playerId, bool accountSwitched,
+                                            bool cloudFetchFailed = false)
         {
+            if (local == null || localIsNew) return cloud == null ? SaveSyncAction.KeepLocal : SaveSyncAction.TakeCloud;
+
+            // Another signed-in account's save: this player's cloud save wins, with no choice offered (#646).
+            if (BelongsToOtherAccount(local, marker, playerId))
+            {
+                if (cloud != null) return SaveSyncAction.TakeCloud;
+                return cloudFetchFailed ? SaveSyncAction.KeepLocal : SaveSyncAction.StartFresh;
+            }
+
             if (cloud == null) return SaveSyncAction.KeepLocal;
-            if (local == null || localIsNew) return SaveSyncAction.TakeCloud;
 
             bool otherAccount = marker.IsSet && marker.PlayerId != playerId;
             if (accountSwitched || otherAccount) return SaveSyncAction.AskPlayer;
@@ -137,35 +219,47 @@ namespace MobileIdleBuilder
             return true;
         }
 
-        public static string FormatMarker(string playerId, string cloudStamp, ulong localHash) =>
-            $"{playerId}|{cloudStamp}|{localHash}";
+        /// <summary>"playerId|cloudStamp|hash", plus "|kind" when the owner kind is known (#646).</summary>
+        public static string FormatMarker(string playerId, string cloudStamp, ulong localHash,
+                                          CloudAccountKind ownerKind = CloudAccountKind.None) =>
+            ownerKind == CloudAccountKind.None
+                ? $"{playerId}|{cloudStamp}|{localHash}"
+                : $"{playerId}|{cloudStamp}|{localHash}|{(int)ownerKind}";
 
         public static Marker ParseMarker(string text)
         {
             var m = new Marker();
             if (string.IsNullOrEmpty(text)) return m;
             var parts = text.Split('|');
-            if (parts.Length != 3) return m;
+            if (parts.Length != 3 && parts.Length != 4) return m;
             if (!ulong.TryParse(parts[2], out ulong hash)) return m;
+            var kind = CloudAccountKind.None;
+            if (parts.Length == 4)
+            {
+                if (!int.TryParse(parts[3], out int k) || !Enum.IsDefined(typeof(CloudAccountKind), k)) return m;
+                kind = (CloudAccountKind)k;
+            }
             m.PlayerId   = parts[0];
             m.CloudStamp = parts[1];
             m.LocalHash  = hash;
+            m.OwnerKind  = kind;
             return m;
         }
 
         public static Marker LoadMarker() => ParseMarker(PlayerPrefs.GetString(MarkerKey, ""));
 
-        public static void SaveMarker(string playerId, string cloudStamp, ulong localHash)
+        public static void SaveMarker(string playerId, string cloudStamp, ulong localHash,
+                                      CloudAccountKind ownerKind = CloudAccountKind.None)
         {
             if (string.IsNullOrEmpty(playerId) || string.IsNullOrEmpty(cloudStamp)) return;
-            PlayerPrefs.SetString(MarkerKey, FormatMarker(playerId, cloudStamp, localHash));
+            PlayerPrefs.SetString(MarkerKey, FormatMarker(playerId, cloudStamp, localHash, ownerKind));
             PlayerPrefs.Save();
         }
 
         /// <summary>Restores a marker read earlier (a push that set it optimistically failed).</summary>
         public static void RestoreMarker(Marker m)
         {
-            if (m.IsSet) PlayerPrefs.SetString(MarkerKey, FormatMarker(m.PlayerId, m.CloudStamp, m.LocalHash));
+            if (m.IsSet) PlayerPrefs.SetString(MarkerKey, FormatMarker(m.PlayerId, m.CloudStamp, m.LocalHash, m.OwnerKind));
             else         PlayerPrefs.DeleteKey(MarkerKey);
             PlayerPrefs.Save();
         }

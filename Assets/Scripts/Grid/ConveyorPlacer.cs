@@ -36,10 +36,12 @@ namespace MobileIdleBuilder
         private EntityQuery   _buildingQuery;
         private bool          _queryReady;
 
-        void Start()
+        void Start() => Init(World.DefaultGameObjectInjectionWorld);
+
+        /// <summary>Binds the placer to a world. Start uses the default world; tests pass their own.</summary>
+        internal void Init(World world)
         {
-            var world = World.DefaultGameObjectInjectionWorld;
-            if (world == null) return;
+            if (world == null || _queryReady) return;
             _em            = world.EntityManager;
             _segmentQuery  = _em.CreateEntityQuery(typeof(ConveyorSegmentData));
             _buildingQuery = _em.CreateEntityQuery(typeof(BuildingData), typeof(GridPosition));
@@ -439,6 +441,35 @@ namespace MobileIdleBuilder
         /// </summary>
         public bool RemoveSegmentAt(int x, int y)
         {
+            if (!RemoveSegmentCore(x, y)) return false;
+            RebuildTopology();
+            conveyorVisualizer?.RefreshAll();
+            GameLogger.Develop($"[ConveyorPlacer] Removed conveyor segment at ({x},{y}).");
+            return true;
+        }
+
+        /// <summary>
+        /// Removes every segment on <paramref name="cells"/> (a building placed over belts, #648), then rebuilds
+        /// connectivity once: what is left of each chain re-derives its heads and tails, and an overpass loses its
+        /// span when either ramp goes. Items on the removed tiles are dropped, as when a belt is deconstructed.
+        /// Returns how many segments were removed.
+        /// </summary>
+        public int RemoveSegmentsAt(IReadOnlyList<Vector2Int> cells)
+        {
+            if (cells == null) return 0;
+            int removed = 0;
+            foreach (var c in cells)
+                if (RemoveSegmentCore(c.x, c.y)) removed++;
+            if (removed == 0) return 0;
+            RebuildTopology();
+            conveyorVisualizer?.RefreshAll();
+            GameLogger.Develop($"[ConveyorPlacer] Removed {removed} conveyor segment(s) under a building.");
+            return removed;
+        }
+
+        /// <summary>Destroys the segment at (x, y) and its overpass, without relinking. False when there is none.</summary>
+        private bool RemoveSegmentCore(int x, int y)
+        {
             if (!_queryReady) return false;
 
             var entities = _segmentQuery.ToEntityArray(Allocator.Temp);
@@ -475,11 +506,6 @@ namespace MobileIdleBuilder
             _em.DestroyEntity(target);
             GridOccupancy.Instance?.UnregisterConveyor(x, y);
             conveyorVisualizer?.RemoveBelt(x, y);
-
-            RebuildTopology();
-            conveyorVisualizer?.RefreshAll();
-
-            GameLogger.Develop($"[ConveyorPlacer] Removed conveyor segment at ({x},{y}).");
             return true;
         }
 

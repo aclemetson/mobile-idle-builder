@@ -5,6 +5,11 @@ scripts/set-remote-config.ps1 -JsonFile, which writes whatsnew.notes and whatsne
 The game shows the notes once on a build at least that version (Assets/Scripts/RemoteConfig/WhatsNew.cs).
 
     python scripts/whats_new.py <version> <out.json>     # prints "skip" and writes nothing if there are no notes
+    python scripts/whats_new.py --tester <version> <build> <sha> <limit> <out.txt>
+
+The --tester form writes the store tester notes (#647): the same text plus a "Build <version> (<build>), commit
+<sha>" line, cut to fit <limit> characters (Play release notes 500, TestFlight What to Test 4000). It always
+writes a file, so a build with no player notes still names its commit.
 
 docs/whats-new.md holds the player-facing notes for the next release. HTML comments are for maintainers and
 are stripped; everything else is shown as written (plain text, one point per line).
@@ -35,7 +40,37 @@ def notes_text(md: str) -> str:
     return "\n".join(out).strip()
 
 
+def tester_notes(notes: str, version: str, build: str, sha: str, limit: int) -> str:
+    footer = f"Build {version} ({build}), commit {sha[:7]}."
+    if not notes:
+        return footer
+    room = limit - len(footer) - 2          # the blank line between notes and footer
+    if room < 1:
+        return footer[:limit]
+    if len(notes) > room:
+        cut = notes[: max(room - 3, 0)]
+        cut = cut[: cut.rfind("\n")] if "\n" in cut else cut    # end on a whole line when there is one
+        notes = cut.rstrip() + "..."
+    return f"{notes}\n\n{footer}"
+
+
+def main_tester(argv):
+    if len(argv) != 7:
+        sys.exit(__doc__)
+    version, build, sha, limit, out = argv[2].strip(), argv[3].strip(), argv[4].strip(), int(argv[5]), Path(argv[6])
+    if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+        sys.exit(f"bad version {version!r}")
+    text = notes_text(NOTES.read_text(encoding="utf-8")) if NOTES.exists() else ""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    body = tester_notes(text, version, build, sha, limit)
+    out.write_text(body, encoding="utf-8")
+    print(f"wrote {out} ({len(body)} chars)")
+
+
 def main(argv):
+    if len(argv) > 1 and argv[1] == "--tester":
+        main_tester(argv)
+        return
     if len(argv) != 3:
         sys.exit(__doc__)
     version, out = argv[1].strip(), Path(argv[2])
