@@ -32,6 +32,8 @@ namespace MobileIdleBuilder
                 // "Two saves found" at startup is answered here, before the save is applied to ECS
                 // (ECSLoadBridge waits for it), so the chosen save is the only one ever loaded.
                 SaveConflictPrompt.InitLoadingScreen(root);
+                // A fresh install picks Apple / Google / guest here (UGSCloudSaveService.FirstSignInChooser).
+                SignInChooserPrompt.InitLoadingScreen(root);
             }
 
             if (string.IsNullOrEmpty(SceneLoader.TargetScene))
@@ -132,7 +134,11 @@ namespace MobileIdleBuilder
             GameLogger.Info("[LoadingScreen] Overlay destroyed — transition complete");
         }
 
-        private void OnDestroy() => SaveConflictPrompt.ReleaseLoadingScreen();
+        private void OnDestroy()
+        {
+            SaveConflictPrompt.ReleaseLoadingScreen();
+            SignInChooserPrompt.ReleaseLoadingScreen();
+        }
 
         private void UpdateProgress(float pct)
         {

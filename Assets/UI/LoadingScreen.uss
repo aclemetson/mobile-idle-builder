@@ -155,3 +155,42 @@
     border-color: var(--color-border);
     border-width: 1px;
 }
+
+/* ── First sign-in (SignInChooserPrompt.cs); the provider buttons' look is SignInButtons.uss ─── */
+.ls-sign-in__buttons {
+    align-items: stretch;
+}
+
+.ls-sign-in__btn {
+    min-height: 44px;
+    margin: 0 0 10px 0;
+}
+
+/* Quiet, so the sign-in buttons lead, but the same size so it reads as a real choice. */
+.ls-sign-in__guest,
+.ls-sign-in__guest:hover,
+.ls-sign-in__guest:active {
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: var(--color-text-primary);
+    background-color: transparent;
+    border-color: var(--color-border);
+    border-width: 1px;
+    border-radius: 8px;
+}
+
+.ls-sign-in__error {
+    font-size: var(--font-size-md);
+    color: rgb(255, 138, 128);
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin: 2px 0 8px 0;
+}
+
+.ls-sign-in__hint {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin-top: 4px;
+}
