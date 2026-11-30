@@ -24,6 +24,10 @@ namespace MobileIdleBuilder
     /// Legacy field-collector buildings (no ports, MustBeOnField):
     ///   R  /  Rotate button  →  cycle output direction (original behaviour)
     ///
+    /// Belts and channels don't block a building (#648): the tiles under its footprint turn red in the preview
+    /// and are removed when it is placed or moved there. Other buildings, fields and tiles under an overpass
+    /// still block.
+    ///
     /// Edit mode (<see cref="BeginEdit"/>, from a press-and-hold on a placed building): the same flow
     /// moves, turns or flips that building in place, keeping its entity and everything in it. The bar's
     /// Remove button deletes it after a confirmation.
@@ -101,6 +105,7 @@ namespace MobileIdleBuilder
         private FieldSO        _pendingField;
         private FieldGenerator _fieldGenerator;
         private ConveyorVisualizer _conveyorVisualizer;
+        private ConveyorPlacer     _conveyorPlacer;
 
         /// <summary>The field being bought and placed, or null while placing a building.</summary>
         public FieldSO PendingField => IsPlacing ? _pendingField : null;
@@ -494,6 +499,7 @@ namespace MobileIdleBuilder
                         || _rotation != _editOriginRotation || _flipped != _editOriginFlipped
                         || (legacyDir.HasValue && legacyDir.Value != _editOriginOutputDir);
 
+            if (changed && buildingPlacer != null) RemoveReplacedBelts(x, y);
             if (!changed || buildingPlacer == null ||
                 !buildingPlacer.MoveBuilding(entity, building, x, y, _rotation, _flipped, legacyDir))
             {
@@ -560,7 +566,7 @@ namespace MobileIdleBuilder
         public void CancelPlacement()
         {
             EndEdit(restoreVisual: true); // an edited building that wasn't moved shows again where it was
-            gridRenderer.HideGhost();
+            HideGhost();
             HideRadiusPreview();
             _placementPowerNodes = null;
             DestroyGhostArrow();
@@ -657,6 +663,8 @@ namespace MobileIdleBuilder
             string reason = BlockMessage(BlockAt(cell.x, cell.y), _pending.building?.displayName, _pendingField != null);
             if (reason != null)
                 InventoryPopupController.NotifyWarning(reason);
+            else if (ReplaceMessage(ReplacedBeltCells(cell.x, cell.y).Count, InStreamWorld()) is string replace)
+                InventoryPopupController.NotifyWarning(replace);
         }
 
         /// <summary>Drops the pending candidate and returns to positioning (called by the popup's ✕).</summary>
@@ -665,7 +673,7 @@ namespace MobileIdleBuilder
             if (!_hasCandidate) return;
             _hasCandidate  = false;
             _lastGhostCell = new(-1, -1);
-            gridRenderer.HideGhost();
+            HideGhost();
             HideRadiusPreview();
             DestroyGhostPortArrows();
             if (_ghostArrowGO != null) _ghostArrowGO.SetActive(false);
@@ -681,7 +689,7 @@ namespace MobileIdleBuilder
 
             _hasCandidate = false;
             OnCandidateChanged?.Invoke(false);
-            gridRenderer.HideGhost();
+            HideGhost();
 
             if (IsEditing)
             {
@@ -737,6 +745,7 @@ namespace MobileIdleBuilder
             var  fp    = GetEffectiveFootprint();
             bool valid = IsCellValidForPending(cell.x, cell.y);
             bool powerGhostDrawn = false;
+            gridRenderer.ClearBlockingBelts();
 
             // Preview the power radius for power buildings: a circular ring on the ground plus lighting up
             // the placed buildings that fall inside it (instead of the old square tile wash).
@@ -769,6 +778,8 @@ namespace MobileIdleBuilder
 
             if (!powerGhostDrawn)
                 gridRenderer.ShowGhost(cell.x, cell.y, fp.x, fp.y, valid);
+            // The belts this placement would remove show red inside the ghost (an invalid ghost is all red already).
+            if (valid) gridRenderer.SetBlockingBelts(ReplacedBeltCells(cell.x, cell.y));
             _lastGhostCell = cell;
 
             if (HasPortLayout)
@@ -821,10 +832,9 @@ namespace MobileIdleBuilder
                 unpowered = !PlacementPower.IsFootprintPowered(GetPlacementPowerNodes(), x, y, pfp.x, pfp.y);
             }
 
-            // A Storage on a stream tile takes the tile's place: the stream above now ends at its input and the one
-            // below starts at its Overflow.
-            if (StorageOnLine(x, y, out _))
-                FindAnyObjectByType<ConveyorPlacer>()?.RemoveSegmentAt(x, y);
+            // Belts under the footprint make way (#648). A Storage on a stream tile takes the tile's place: the
+            // stream above now ends at its input and the one below starts at its Overflow.
+            RemoveReplacedBelts(x, y);
 
             bool placed = buildingPlacer.PlaceBuilding(
                 x, y, _pending.building, recipe, legacyDir, _rotation, _flipped);
@@ -1054,7 +1064,10 @@ namespace MobileIdleBuilder
                 {
                     int cx = x + dx, cy = y + dy;
                     if (!gridRenderer.IsInBounds(cx, cy)) return PlacementBlock.OffGrid;
-                    if (IsOccupiedByOther(cx, cy) && !StorageOnLine(cx, cy, out _)) return PlacementBlock.Occupied;
+                    var occ = GridOccupancy.Instance;
+                    if (CellBlocksBuilding(IsOccupiedByOther(cx, cy), occ != null && occ.IsConveyorCell(cx, cy),
+                                           occ != null && occ.IsUnderOverpass(cx, cy)))
+                        return PlacementBlock.Occupied;
 
                     var fieldAtCell = FieldGenerator.GetFieldAt(cx, cy);
 
@@ -1080,6 +1093,56 @@ namespace MobileIdleBuilder
             }
 
             return PlacementBlock.None;
+        }
+
+        /// <summary>
+        /// A footprint tile stops a building when something other than a belt or channel holds it, or an overpass
+        /// passes over it. A belt tile is replaced by the building (#648).
+        /// </summary>
+        internal static bool CellBlocksBuilding(bool occupiedByOther, bool conveyorCell, bool underOverpass) =>
+            underOverpass || (occupiedByOther && !conveyorCell);
+
+        /// <summary>Banner shown when the picked spot will remove belts, or null for none. Keep it short.</summary>
+        internal static string ReplaceMessage(int tiles, bool streams)
+        {
+            if (tiles <= 0) return null;
+            string what = streams ? "channel" : "belt";
+            return tiles == 1 ? $"Placing here removes 1 {what} tile." : $"Placing here removes {tiles} {what} tiles.";
+        }
+
+        private static bool InStreamWorld()
+        {
+            var w = World.DefaultGameObjectInjectionWorld;
+            return w != null && w.IsCreated && WorldRules.IsStreamWorld(w.EntityManager);
+        }
+
+        /// <summary>
+        /// The belt (or channel) tiles under the pending building's footprint at (x, y), which placing it removes.
+        /// Empty while placing a field, which needs bare ground.
+        /// </summary>
+        private List<Vector2Int> ReplacedBeltCells(int x, int y)
+        {
+            var cells = new List<Vector2Int>();
+            var occ   = GridOccupancy.Instance;
+            if (_pendingField != null || _pending.building == null || occ == null) return cells;
+            foreach (var c in FootprintCells(x, y))
+                if (occ.IsConveyorCell(c.x, c.y)) cells.Add(c);
+            return cells;
+        }
+
+        /// <summary>Removes the belts under the footprint at (x, y) so the building can take their tiles.</summary>
+        private void RemoveReplacedBelts(int x, int y)
+        {
+            var cells = ReplacedBeltCells(x, y);
+            if (cells.Count == 0) return;
+            (_conveyorPlacer ??= FindAnyObjectByType<ConveyorPlacer>())?.RemoveSegmentsAt(cells);
+        }
+
+        /// <summary>Hides the ghost and the red tint on the belts it would have removed.</summary>
+        private void HideGhost()
+        {
+            gridRenderer.ClearBlockingBelts();
+            gridRenderer.HideGhost();
         }
 
         /// <summary>
