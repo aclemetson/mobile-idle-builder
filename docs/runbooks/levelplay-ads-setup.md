@@ -78,7 +78,13 @@ Shipped in the repo:
 
 - **ATT prompt:** `AdConsent.RequestIfNeededAsync()` calls the native bridge
   `Assets/Plugins/iOS/TrackingAuthorization.mm`. When the status is still undetermined it shows the system
-  prompt and waits (up to 60 s) for the answer before `LevelPlay.Init`.
+  prompt and waits (up to 60 s) for the answer before `LevelPlay.Init`. `AdService.InitProviderAsync` asks
+  before starting **any** provider, including the test-ad provider, so TestFlight builds (development
+  environment, `ads.test_mode` on) show the prompt too (#176, 2026-11-29). Before that the prompt only came
+  from LevelPlay's init, so it never appeared on TestFlight and the app was missing from Settings > Privacy >
+  Tracking. Declining or "Allow Apps to Request to Track" off still shows ads, just without the IDFA.
+- **Checked in build 0.6.201** (CI Xcode project): 82 `SKAdNetworkIdentifier` entries, the usage string, and
+  `UnityFramework/PrivacyInfo.xcprivacy`.
 - **Info.plist + framework:** `Assets/Scripts/Editor/IOSTrackingPostProcess.cs` writes
   `NSUserTrackingUsageDescription` and weak-links `AppTrackingTransparency.framework` into UnityFramework.
 - **SKAdNetwork ids:** added by the LevelPlay package's own iOS post-process
