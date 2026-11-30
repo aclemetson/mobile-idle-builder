@@ -20,6 +20,15 @@ The workflow writes `broadcast.id` (the current UTC time, `yyyyMMddTHHmmZ`), `br
 `broadcast.message`, `broadcast.untilUtc` and `broadcast.minVersion` in one Remote Config write. Players pick
 it up on their next cold start. A running session does not re-check.
 
+Locally (same logic, `scripts/send-broadcast.ps1`), with `UGS_SERVICE_KEY_ID`, `UGS_SERVICE_SECRET`,
+`UGS_PROJECT_ID` and `UGS_ENV_ID_DEVELOPMENT` set in the shell:
+
+```
+./scripts/send-broadcast.ps1 -Title "Heads up" -Message "Testing" -ExpiresInHours 2
+./scripts/send-broadcast.ps1 -Message "Testing" -DryRun   # show the payload only
+./scripts/send-broadcast.ps1 -Clear
+```
+
 ## Clear a message
 
 Run the workflow with **clear** ticked. It blanks the message, so players who haven't seen it yet won't.

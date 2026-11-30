@@ -3,7 +3,7 @@ name: Dev Broadcast
 # Sends a one-time message to dev builds on their next app open (#661). Writes broadcast.id (a UTC timestamp,
 # so it always sorts after the last one), broadcast.title, broadcast.message and broadcast.untilUtc to Remote
 # Config in the UGS development environment only, so production builds never see it (Broadcast.cs).
-# "clear" blanks the message instead. Run it from the Actions tab, or:
+# "clear" blanks the message instead. The logic lives in scripts/send-broadcast.ps1 (also runnable locally). Run it from the Actions tab, or:
 #   gh workflow run dev-broadcast.yml -f title="Heads up" -f message="New build tonight"
 # Manual workflows run only once this file is on main. Runbook: docs/runbooks/dev-broadcast.md.
 on:
@@ -21,12 +21,20 @@ on:
         description: Optional expiry, ISO-8601 UTC (e.g. 2026-12-07T00:00:00Z)
         type: string
         default: ''
+      expires_in_hours:
+        description: Optional expiry in hours from now (ignored when until_utc is set)
+        type: string
+        default: ''
       min_version:
         description: Optional minimum app version (e.g. 0.6.200)
         type: string
         default: ''
       clear:
         description: Clear the current message instead of sending one
+        type: boolean
+        default: false
+      dry_run:
+        description: Show the payload, but do not write Remote Config
         type: boolean
         default: false
 
@@ -50,7 +58,9 @@ jobs:
       IN_MESSAGE: ${{ inputs.message }}
       IN_UNTIL: ${{ inputs.until_utc }}
       IN_MIN_VERSION: ${{ inputs.min_version }}
+      IN_HOURS: ${{ inputs.expires_in_hours }}
       IN_CLEAR: ${{ inputs.clear }}
+      IN_DRY_RUN: ${{ inputs.dry_run }}
     steps:
       - name: Check the secrets
         run: |
@@ -69,19 +79,8 @@ jobs:
       - name: Write Remote Config
         shell: pwsh
         run: |
-          $clear = $env:IN_CLEAR -eq 'true'
-          if (-not $clear -and [string]::IsNullOrWhiteSpace($env:IN_MESSAGE)) {
-            Write-Error 'Message is empty. Pass a message, or tick clear.'; exit 1
-          }
-          $payload = [ordered]@{
-            'broadcast.id'         = (Get-Date).ToUniversalTime().ToString("yyyyMMdd'T'HHmm'Z'")
-            'broadcast.title'      = if ($clear) { '' } else { $env:IN_TITLE }
-            'broadcast.message'    = if ($clear) { '' } else { $env:IN_MESSAGE }
-            'broadcast.untilUtc'   = if ($clear) { '' } else { $env:IN_UNTIL }
-            'broadcast.minVersion' = if ($clear) { '' } else { $env:IN_MIN_VERSION }
-          }
-          $file = Join-Path $env:RUNNER_TEMP 'broadcast.json'
-          $payload | ConvertTo-Json | Set-Content -Path $file -Encoding utf8
-          ./scripts/set-remote-config.ps1 -EnvironmentId $env:ENV_ID -JsonFile $file
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-          "Broadcast $($payload['broadcast.id']) written to development (clear: $clear)" >> $env:GITHUB_STEP_SUMMARY
+          $hours = 0
+          if ($env:IN_HOURS) { $hours = [double]$env:IN_HOURS }
+          ./scripts/send-broadcast.ps1 -EnvironmentId $env:ENV_ID -Title $env:IN_TITLE -Message $env:IN_MESSAGE `
+            -UntilUtc $env:IN_UNTIL -ExpiresInHours $hours -MinVersion $env:IN_MIN_VERSION `
+            -Clear:($env:IN_CLEAR -eq 'true') -DryRun:($env:IN_DRY_RUN -eq 'true')
