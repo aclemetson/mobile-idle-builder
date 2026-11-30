@@ -66,19 +66,22 @@ namespace MobileIdleBuilder.PlayModeTests
             public SaveData LastPushed;
             public bool IsAvailable => Available;
             public Task InitializeAsync()                     => Task.CompletedTask;
-            public Task<SaveData> FetchAsync(string playerId) => Task.FromResult(ToReturn);
+            public bool FailFetch;
+            public bool LastFetchFailed => FailFetch;
+            public Task<SaveData> FetchAsync(string playerId) => Task.FromResult(FailFetch ? null : ToReturn);
             public Task<bool> PushAsync(SaveData data)        { PushCount++; LastPushed = data; return Task.FromResult(Available && !FailPushes); }
             public Task DeleteAsync()                         => Task.CompletedTask;
 
             public string PlayerId = "player-google";
             public bool Switched;
-            public CloudAccountKind AccountKind => CloudAccountKind.Google;
+            public CloudAccountKind Kind = CloudAccountKind.Google;
+            public CloudAccountKind AccountKind => Kind;
             public string AccountEmail => null;
             public string AccountPlayerId => PlayerId;
             public string LastSignInError => null;
             public bool AccountSwitched => Switched;
-            public Task<AccountLinkOutcome> SignInWithGoogleAsync(GoogleAuthMode mode) =>
-                Task.FromResult(AccountLinkOutcome.AlreadyLinked);
+            public AccountLinkOutcome GoogleOutcome = AccountLinkOutcome.AlreadyLinked;
+            public Task<AccountLinkOutcome> SignInWithGoogleAsync(GoogleAuthMode mode) => Task.FromResult(GoogleOutcome);
             public bool AppleSignInAvailable => false;
             public Task<AccountLinkOutcome> SignInWithAppleAsync() => Task.FromResult(AccountLinkOutcome.Failed);
             public Task DeleteAccountAsync()                  => Task.CompletedTask;
@@ -337,6 +340,174 @@ namespace MobileIdleBuilder.PlayModeTests
             Pump(sm.SaveToCloud());
 
             Assert.AreEqual("old-stamp", SaveSync.LoadMarker().CloudStamp);
+        }
+
+        // ── Another account's save (#646) ─────────────────────────────────────
+
+        /// <summary>A returning local save last synced for <paramref name="owner"/>, with the marker to match.</summary>
+        SaveManager OwnedSaveManager(int localPrestige, string owner, CloudAccountKind kind)
+        {
+            new LocalSaveService().Save(new SaveData
+            {
+                prestigeCount = localPrestige, ownerPlayerId = owner, ownerAccountKind = kind,
+            });
+            var sm = NewSaveManager();
+            Assert.IsFalse(sm.IsNewGame);
+            SaveSync.SaveMarker(owner, "2026-11-14T09:00:00.0000000Z", LocalSaveService.ContentHash(sm.Current), kind);
+            return sm;
+        }
+
+        [Test]
+        public void Push_RecordsTheOwner_InTheSaveAndTheMarker()
+        {
+            var sm = NewSaveManager();
+            var cloud = new FakeCloud();
+            sm.SetCloudServiceForTesting(cloud);
+            sm.RealtimeNow = () => 0f;
+
+            Pump(sm.SaveToCloud());
+
+            Assert.AreEqual("player-google", sm.Current.ownerPlayerId);
+            Assert.AreEqual(CloudAccountKind.Google, sm.Current.ownerAccountKind);
+            Assert.AreEqual("player-google", cloud.LastPushed.ownerPlayerId);
+            Assert.AreEqual(CloudAccountKind.Google, SaveSync.LoadMarker().OwnerKind);
+            Assert.AreEqual(LocalSaveService.ContentHash(sm.Current), SaveSync.LoadMarker().LocalHash,
+                "the owner is written to disk before the hash is recorded, or the next launch sees a local change");
+        }
+
+        [Test]
+        public void FriendsAccountSave_ThisPlayerHasACloudSave_TakesItWithoutAsking()
+        {
+            var sm = OwnedSaveManager(9, "friend-google", CloudAccountKind.Google);
+            bool asked = false;
+            SaveManager.SaveChoiceOverrideForTests = (_, __) => { asked = true; return SaveSyncAction.KeepLocal; };
+            var cloud = new FakeCloud { ToReturn = Stamped(2, "2026-11-14T08:00:00.0000000Z") };
+            sm.SetCloudServiceForTesting(cloud);
+
+            Pump(sm.InitialCloudReconcile());
+
+            Assert.IsFalse(asked, "keeping the friend's save must not be offered");
+            Assert.AreEqual(2, sm.Current.prestigeCount, "this player's own cloud save wins, even when it is older");
+            Assert.AreEqual("player-google", sm.Current.ownerPlayerId);
+            Assert.AreEqual(0, cloud.PushCount);
+        }
+
+        [Test]
+        public void FriendsAccountSave_ThisPlayerHasNoCloudSave_StartsANewGame_AndPushesNothingOfTheFriends()
+        {
+            var sm = OwnedSaveManager(9, "friend-google", CloudAccountKind.Google);
+            var cloud = new FakeCloud { ToReturn = null };
+            sm.SetCloudServiceForTesting(cloud);
+            sm.RealtimeNow = () => 0f;
+
+            Pump(sm.InitialCloudReconcile());
+
+            Assert.AreEqual(0, sm.Current.prestigeCount);
+            Assert.IsTrue(sm.IsNewGame, "a new game, so ECS starts from the defaults");
+            Assert.AreEqual("player-google", sm.Current.ownerPlayerId);
+            Assert.AreEqual(0, cloud.PushCount);
+            Assert.AreEqual(0, new LocalSaveService().Load().prestigeCount, "the friend's save is gone from save.json");
+
+            Pump(sm.SaveToCloud());
+            Assert.AreEqual(1, cloud.PushCount);
+            Assert.AreEqual(0, cloud.LastPushed.prestigeCount, "only the new game reaches this player's cloud save");
+        }
+
+        [Test]
+        public void FriendsAccountSave_CloudUnreadable_IsKeptOnTheDevice_ButNeverPushed()
+        {
+            var sm = OwnedSaveManager(9, "friend-google", CloudAccountKind.Google);
+            var cloud = new FakeCloud { FailFetch = true };
+            sm.SetCloudServiceForTesting(cloud);
+            sm.RealtimeNow = () => 0f;
+
+            Pump(sm.InitialCloudReconcile());
+            Assert.AreEqual(9, sm.Current.prestigeCount, "no new game over a save we could not compare with the cloud");
+
+            Pump(sm.SaveToCloud());
+            InvokePrivate(sm, "OnApplicationPause", true);
+            Assert.AreEqual(0, cloud.PushCount, "the friend's progress must never reach this player's cloud save");
+        }
+
+        [Test]
+        public void FriendsAccountSave_FromALegacyMarker_IsStillRefused()
+        {
+            // A save written before #646 has no owner: the marker's owner is used instead.
+            var sm = ReturningSaveManager(9);
+            SaveSync.SaveMarker("friend-google", "2026-11-14T09:00:00.0000000Z",
+                                LocalSaveService.ContentHash(sm.Current), CloudAccountKind.Google);
+            var cloud = new FakeCloud { ToReturn = Stamped(2, "2026-11-14T08:00:00.0000000Z") };
+            sm.SetCloudServiceForTesting(cloud);
+
+            Pump(sm.InitialCloudReconcile());
+
+            Assert.AreEqual(2, sm.Current.prestigeCount);
+        }
+
+        [Test]
+        public void GuestSave_MovingIntoAnExistingAccount_StillAsks_AndKeepingItPushesIt()
+        {
+            var sm = OwnedSaveManager(5, "guest-7", CloudAccountKind.Guest);
+            bool asked = false;
+            SaveManager.SaveChoiceOverrideForTests = (_, __) => { asked = true; return SaveSyncAction.KeepLocal; };
+            var cloud = new FakeCloud { ToReturn = Stamped(3, "2026-11-14T10:00:00.0000000Z"), Switched = true };
+            sm.SetCloudServiceForTesting(cloud);
+
+            Pump(sm.InitialCloudReconcile());
+
+            Assert.IsTrue(asked, "a guest's progress may still move into an account");
+            Assert.AreEqual(5, sm.Current.prestigeCount);
+            Assert.AreEqual(1, cloud.PushCount);
+            Assert.AreEqual("player-google", sm.Current.ownerPlayerId, "the kept save now belongs to the account");
+            Assert.AreEqual(CloudAccountKind.Google, sm.Current.ownerAccountKind);
+        }
+
+        [Test]
+        public void GuestSave_AccountWithNoCloudSave_IsKept()
+        {
+            var sm = OwnedSaveManager(5, "guest-7", CloudAccountKind.Guest);
+            var cloud = new FakeCloud { ToReturn = null, Switched = true };
+            sm.SetCloudServiceForTesting(cloud);
+            sm.RealtimeNow = () => 0f;
+
+            Pump(sm.InitialCloudReconcile());
+            Pump(sm.SaveToCloud());
+
+            Assert.AreEqual(5, sm.Current.prestigeCount);
+            Assert.AreEqual(1, cloud.PushCount);
+            Assert.AreEqual(5, cloud.LastPushed.prestigeCount);
+        }
+
+        [Test]
+        public void SettingsSwitch_ToAnAccountWithNoCloudSave_WhileHoldingAFriendsSave_StartsANewGame()
+        {
+            var sm = OwnedSaveManager(9, "friend-google", CloudAccountKind.Google);
+            var cloud = new FakeCloud { ToReturn = null, GoogleOutcome = AccountLinkOutcome.SwitchedAccount };
+            sm.SetCloudServiceForTesting(cloud);
+            string message = null;
+
+            Pump(sm.SignInFromSettings(AccountProvider.Google, m => message = m));
+
+            Assert.AreEqual(0, sm.Current.prestigeCount);
+            Assert.AreEqual(0, cloud.PushCount);
+            StringAssert.Contains("new game", message);
+        }
+
+        [Test]
+        public void SettingsSwitch_CloudUnreadable_HoldsPushesUntilRelaunch()
+        {
+            var sm = OwnedSaveManager(5, "guest-7", CloudAccountKind.Guest);
+            var cloud = new FakeCloud { FailFetch = true, GoogleOutcome = AccountLinkOutcome.SwitchedAccount };
+            sm.SetCloudServiceForTesting(cloud);
+            sm.RealtimeNow = () => 0f;
+            string message = null;
+
+            Pump(sm.SignInFromSettings(AccountProvider.Google, m => message = m));
+            Pump(sm.SaveToCloud());
+
+            Assert.AreEqual(0, cloud.PushCount, "the account may have a real save we could not read");
+            Assert.AreEqual(5, sm.Current.prestigeCount);
+            StringAssert.Contains("Restart", message);
         }
 
         // ── Autosave cloud throttling (#280) ──────────────────────────────────

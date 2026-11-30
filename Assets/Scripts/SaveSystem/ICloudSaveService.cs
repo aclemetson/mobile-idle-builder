@@ -12,6 +12,12 @@ namespace MobileIdleBuilder
         Task<SaveData> FetchAsync(string playerId);
 
         /// <summary>
+        /// True when the last <see cref="FetchAsync"/> returned null because the save could not be read (offline, an
+        /// error), not because the player has none. A null that means "no cloud save" leaves it false.
+        /// </summary>
+        bool LastFetchFailed { get; }
+
+        /// <summary>
         /// Push local save to the cloud. Never throws; resolves to true only if the write reached the
         /// cloud. The SaveData must be serialized synchronously, before the first await, so a caller
         /// that is about to be suspended (app backgrounded) still pushes the state it had at call time.
