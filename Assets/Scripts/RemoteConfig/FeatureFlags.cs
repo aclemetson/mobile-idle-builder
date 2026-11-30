@@ -47,6 +47,11 @@ namespace MobileIdleBuilder
         public const string GameDataOverridesKey   = "gamedata.overrides";
         public const string WhatsNewVersionKey     = "whatsnew.version";   // written by CI with the notes (#502)
         public const string WhatsNewNotesKey       = "whatsnew.notes";
+        public const string BroadcastIdKey         = "broadcast.id";   // dev broadcast (#661), written by dev-broadcast.yml
+        public const string BroadcastTitleKey      = "broadcast.title";
+        public const string BroadcastMessageKey    = "broadcast.message";
+        public const string BroadcastUntilUtcKey   = "broadcast.untilUtc";
+        public const string BroadcastMinVersionKey = "broadcast.minVersion";
         public const string FeedbackEmailKey       = "links.feedbackEmail";
         public const string PrivacyPolicyUrlKey    = "links.privacyPolicyUrl";
         public const string DiscordUrlKey          = "links.discordUrl";
@@ -93,6 +98,8 @@ namespace MobileIdleBuilder
         public const string GameDataOverridesDefault = "{}";
         // What's-new notes (#502): CI writes both from docs/whats-new.md on each release. Blank => no notice.
         public const string WhatsNewDefault = "";
+        // Dev broadcast (#661): blank id or message => no notice. All broadcast.* keys default blank.
+        public const string BroadcastDefault = "";
         // Settings > Support links. Remote so the inbox / policy host can move without a release.
         public const string FeedbackEmailDefault    = "clemtek1@gmail.com";
         public const string PrivacyPolicyUrlDefault = "https://aclemetson.github.io/mobile-idle-builder/privacy-policy.html";
@@ -131,6 +138,11 @@ namespace MobileIdleBuilder
             new FlagDef(GameDataOverridesKey,     FlagType.String),
             new FlagDef(WhatsNewVersionKey,       FlagType.String),
             new FlagDef(WhatsNewNotesKey,         FlagType.String),
+            new FlagDef(BroadcastIdKey,           FlagType.String),
+            new FlagDef(BroadcastTitleKey,        FlagType.String),
+            new FlagDef(BroadcastMessageKey,      FlagType.String),
+            new FlagDef(BroadcastUntilUtcKey,     FlagType.String),
+            new FlagDef(BroadcastMinVersionKey,   FlagType.String),
             new FlagDef(FeedbackEmailKey,         FlagType.String),
             new FlagDef(PrivacyPolicyUrlKey,      FlagType.String),
             new FlagDef(DiscordUrlKey,            FlagType.String),
@@ -186,6 +198,11 @@ namespace MobileIdleBuilder
         public static string GameDataOverridesJson => GetString(GameDataOverridesKey,    GameDataOverridesDefault);
         public static string WhatsNewVersion      => GetString(WhatsNewVersionKey,      WhatsNewDefault);
         public static string WhatsNewNotes        => GetString(WhatsNewNotesKey,        WhatsNewDefault);
+        public static string BroadcastId          => GetString(BroadcastIdKey,          BroadcastDefault);
+        public static string BroadcastTitle       => GetString(BroadcastTitleKey,       BroadcastDefault);
+        public static string BroadcastMessage     => GetString(BroadcastMessageKey,     BroadcastDefault);
+        public static string BroadcastUntilUtc    => GetString(BroadcastUntilUtcKey,    BroadcastDefault);
+        public static string BroadcastMinVersion  => GetString(BroadcastMinVersionKey,  BroadcastDefault);
         public static string FeedbackEmail        => GetString(FeedbackEmailKey,        FeedbackEmailDefault);
         public static string PrivacyPolicyUrl     => GetString(PrivacyPolicyUrlKey,     PrivacyPolicyUrlDefault);
         public static string DiscordUrl           => GetString(DiscordUrlKey,           DiscordUrlDefault);

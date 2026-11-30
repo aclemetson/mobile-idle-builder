@@ -1,0 +1,87 @@
+name: Dev Broadcast
+
+# Sends a one-time message to dev builds on their next app open (#661). Writes broadcast.id (a UTC timestamp,
+# so it always sorts after the last one), broadcast.title, broadcast.message and broadcast.untilUtc to Remote
+# Config in the UGS development environment only, so production builds never see it (Broadcast.cs).
+# "clear" blanks the message instead. Run it from the Actions tab, or:
+#   gh workflow run dev-broadcast.yml -f title="Heads up" -f message="New build tonight"
+# Manual workflows run only once this file is on main. Runbook: docs/runbooks/dev-broadcast.md.
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: Title (blank = "Message from the developer")
+        type: string
+        default: ''
+      message:
+        description: Message body
+        type: string
+        default: ''
+      until_utc:
+        description: Optional expiry, ISO-8601 UTC (e.g. 2026-12-07T00:00:00Z)
+        type: string
+        default: ''
+      min_version:
+        description: Optional minimum app version (e.g. 0.6.200)
+        type: string
+        default: ''
+      clear:
+        description: Clear the current message instead of sending one
+        type: boolean
+        default: false
+
+concurrency:
+  group: dev-broadcast
+
+permissions:
+  contents: read
+
+jobs:
+  broadcast:
+    name: Write broadcast to development
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      UGS_SERVICE_KEY_ID: ${{ secrets.UGS_PROJECT_SERVICE_KEY_ID }}
+      UGS_SERVICE_SECRET: ${{ secrets.UGS_PROJECT_SERVICE_KEY_SECRET }}
+      UGS_PROJECT_ID: ${{ secrets.UGS_PROJECT_ID }}
+      ENV_ID: ${{ secrets.UGS_ENV_ID_DEVELOPMENT }}
+      IN_TITLE: ${{ inputs.title }}
+      IN_MESSAGE: ${{ inputs.message }}
+      IN_UNTIL: ${{ inputs.until_utc }}
+      IN_MIN_VERSION: ${{ inputs.min_version }}
+      IN_CLEAR: ${{ inputs.clear }}
+    steps:
+      - name: Check the secrets
+        run: |
+          missing=""
+          for v in UGS_SERVICE_KEY_ID UGS_SERVICE_SECRET UGS_PROJECT_ID ENV_ID; do
+            [ -z "${!v}" ] && missing="$missing $v"
+          done
+          if [ -n "$missing" ]; then echo "::error::Missing secret(s):$missing"; exit 1; fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: /scripts/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Write Remote Config
+        shell: pwsh
+        run: |
+          $clear = $env:IN_CLEAR -eq 'true'
+          if (-not $clear -and [string]::IsNullOrWhiteSpace($env:IN_MESSAGE)) {
+            Write-Error 'Message is empty. Pass a message, or tick clear.'; exit 1
+          }
+          $payload = [ordered]@{
+            'broadcast.id'         = (Get-Date).ToUniversalTime().ToString("yyyyMMdd'T'HHmm'Z'")
+            'broadcast.title'      = if ($clear) { '' } else { $env:IN_TITLE }
+            'broadcast.message'    = if ($clear) { '' } else { $env:IN_MESSAGE }
+            'broadcast.untilUtc'   = if ($clear) { '' } else { $env:IN_UNTIL }
+            'broadcast.minVersion' = if ($clear) { '' } else { $env:IN_MIN_VERSION }
+          }
+          $file = Join-Path $env:RUNNER_TEMP 'broadcast.json'
+          $payload | ConvertTo-Json | Set-Content -Path $file -Encoding utf8
+          ./scripts/set-remote-config.ps1 -EnvironmentId $env:ENV_ID -JsonFile $file
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          "Broadcast $($payload['broadcast.id']) written to development (clear: $clear)" >> $env:GITHUB_STEP_SUMMARY

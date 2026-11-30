@@ -151,11 +151,36 @@ namespace MobileIdleBuilder
                 notice?.Show(FeatureFlags.GameDataNoticeTitle, FeatureFlags.GameDataNoticeMessage);
             }
             if (dataChanged) TelemetryService.Instance?.RecordGameUpdateNotice(FeatureFlags.GameDataVersion);
+            MaybeShowBroadcast(notice, save);
 
             if (save == null || (whatsNew == WhatsNew.Decision.Hide && !dataChanged)) return;
             if (whatsNew != WhatsNew.Decision.Hide) save.lastSeenWhatsNewHash = WhatsNew.Hash(notes);
             if (dataChanged) save.lastSeenGameDataUtc = FeatureFlags.GameDataUpdatedUtc;
             SaveManager.Instance.SaveLocal();
+        }
+
+        /// <summary>
+        /// Dev broadcast (#661): queued after any What's new / data notice, shown once per broadcast.id, and
+        /// marked seen when the player dismisses it (so closing the app before OK shows it again next launch).
+        /// </summary>
+        void MaybeShowBroadcast(GameUpdateNoticeSubController notice, SaveData save)
+        {
+            string id = FeatureFlags.BroadcastId;
+            if (notice == null || !Broadcast.ShouldShow(id, FeatureFlags.BroadcastMessage, FeatureFlags.BroadcastUntilUtc,
+                                                        FeatureFlags.BroadcastMinVersion, Application.version,
+                                                        save?.lastSeenBroadcastId, System.DateTime.UtcNow))
+                return;
+
+            string seenId = id.Trim();
+            notice.Show(Broadcast.Title(FeatureFlags.BroadcastTitle), FeatureFlags.BroadcastMessage.Trim(),
+                        leftAligned: true, onDismiss: () =>
+                        {
+                            var current = SaveManager.Instance?.Current;
+                            if (current == null) return;
+                            current.lastSeenBroadcastId = seenId;
+                            SaveManager.Instance.SaveLocal();
+                        });
+            TelemetryService.Instance?.RecordBroadcastShown(seenId);
         }
     }
 }

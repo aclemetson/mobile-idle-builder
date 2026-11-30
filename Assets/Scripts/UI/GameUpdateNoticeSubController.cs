@@ -1,13 +1,15 @@
+using System;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace MobileIdleBuilder
 {
     /// <summary>
-    /// Sibling MonoBehaviour on the HUD GameObject. Shows a one-shot modal telling the player that
-    /// game values changed (driven by the remote <c>gamedata.updatedUtc</c> stamp). Mirrors
+    /// Sibling MonoBehaviour on the HUD GameObject. Shows one-shot notices on open: the game-data update notice
+    /// (remote <c>gamedata.updatedUtc</c>), What's new (#502) and dev broadcasts (#661). Notices raised on the
+    /// same launch queue up (<see cref="NoticeQueue"/>) and show one after another. Mirrors
     /// <see cref="IdleReturnSubController"/>: Init() is called by HUDController.OnEnable() after the
-    /// UIDocument is ready; Show() is called via HUDController.MaybeShowGameUpdateNotice() from
+    /// UIDocument is ready; Show() is called via HudChromeSubController.MaybeShowGameUpdateNotice() from
     /// ECSLoadBridge after the save is applied.
     /// </summary>
     public class GameUpdateNoticeSubController : MonoBehaviour
@@ -16,6 +18,7 @@ namespace MobileIdleBuilder
         private Label         _title;
         private Label         _message;
         private Button        _okBtn;
+        private readonly NoticeQueue _queue = new NoticeQueue();
 
         public void Init(VisualElement root, HUDController hud)
         {
@@ -29,15 +32,22 @@ namespace MobileIdleBuilder
         }
 
         /// <param name="leftAligned">Release notes (#502) are bullet lists, which read better left-aligned.</param>
-        public void Show(string title, string message, bool leftAligned = false)
+        /// <param name="onDismiss">Runs when the player dismisses this notice (e.g. to mark a broadcast seen).</param>
+        public void Show(string title, string message, bool leftAligned = false, Action onDismiss = null)
         {
             if (_modal == null) return;
-            if (_title   != null) _title.text   = string.IsNullOrEmpty(title)   ? "Game Updated" : title;
+            if (_queue.Enqueue(new NoticeQueue.Notice(title, message, leftAligned, onDismiss)))
+                Display(_queue.Current.Value);
+        }
+
+        private void Display(NoticeQueue.Notice n)
+        {
+            if (_title   != null) _title.text   = string.IsNullOrEmpty(n.Title) ? "Game Updated" : n.Title;
             if (_message != null)
             {
-                _message.text = message ?? "";
-                if (leftAligned) _message.style.unityTextAlign = TextAnchor.UpperLeft;
-                else             _message.style.unityTextAlign = StyleKeyword.Null;
+                _message.text = n.Message ?? "";
+                if (n.LeftAligned) _message.style.unityTextAlign = TextAnchor.UpperLeft;
+                else               _message.style.unityTextAlign = StyleKeyword.Null;
             }
             var scroll = _modal.Q<ScrollView>("game-update-scroll");
             if (scroll != null) scroll.scrollOffset = Vector2.zero;   // a long note opens at its start
@@ -52,7 +62,9 @@ namespace MobileIdleBuilder
 
         private void Hide()
         {
-            _modal?.AddToClassList("hidden");
+            var next = _queue.Dismiss();
+            if (next.HasValue) Display(next.Value);
+            else _modal?.AddToClassList("hidden");
         }
     }
 }

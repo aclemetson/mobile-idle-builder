@@ -286,6 +286,15 @@ namespace MobileIdleBuilder
             Emit("game_update_notice", p);
         }
 
+        /// <summary>A dev broadcast (#661) was shown; id is the broadcast.id timestamp.</summary>
+        public void RecordBroadcastShown(string id)
+        {
+            if (!ShouldRecord) return;
+            var p = NewParams();
+            p["broadcast_id"] = id ?? "";
+            Emit("broadcast_shown", p);
+        }
+
         /// <summary>The player opened the game by tapping a local notification of this kind (NotificationKind name).</summary>
         public void RecordNotificationOpened(string kind)
         {
