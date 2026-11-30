@@ -84,12 +84,36 @@ namespace MobileIdleBuilder
         /// <summary>True when ads are fake test ads (no ad network). The UI labels them as test ads.</summary>
         public bool IsTestMode => _provider is TestAdProvider;
 
-        async System.Threading.Tasks.Task InitProviderAsync()
+        /// <summary>
+        /// Asks for iOS App Tracking Transparency consent (no-op elsewhere). A seam so tests can see the order.
+        /// </summary>
+        internal static Func<System.Threading.Tasks.Task> RequestTrackingConsent = AdConsent.RequestIfNeededAsync;
+
+        System.Threading.Tasks.Task InitProviderAsync() => InitProviderAsync(_provider, RequestTrackingConsent);
+
+        /// <summary>
+        /// Asks for tracking consent, then starts <paramref name="provider"/> and caches the first ad. Consent is
+        /// asked here for every provider, not only inside LevelPlay's init: TestFlight builds run the development
+        /// environment with ads.test_mode on (TestAdProvider), so the prompt never appeared there and could not be
+        /// checked before release (#176). Asking first also keeps LevelPlay's rule (consent before SDK init); its
+        /// own call then returns at once because the status is no longer undetermined.
+        /// </summary>
+        internal static async System.Threading.Tasks.Task InitProviderAsync(IAdProvider provider,
+                                                                          Func<System.Threading.Tasks.Task> requestConsent)
         {
             try
             {
-                await _provider.InitializeAsync();
-                _provider.LoadRewarded();
+                if (requestConsent != null) await requestConsent();
+            }
+            catch (Exception e)
+            {
+                GameLogger.Warning($"[Ads] Tracking consent request failed: {e.Message}");
+            }
+
+            try
+            {
+                await provider.InitializeAsync();
+                provider.LoadRewarded();
             }
             catch (Exception e)
             {

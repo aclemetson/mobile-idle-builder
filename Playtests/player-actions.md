@@ -76,6 +76,7 @@ Skipping a timer costs crystals, so it's not allowed in no-crystal briefs.
 | Flip | `btn-flip-building` on the bottom bar |
 | Confirm / clear | ✓ `btn-confirm-place` (disabled when the cell is invalid) / ✕ `btn-cancel-candidate` |
 | Field output | A Harvester on a quark field asks Up or Down after ✓ |
+| Over belts | A building can go on belt or channel tiles. They show red in the ghost, the banner says how many, and ✓ removes them. Other buildings, fields and tiles under an overpass still block |
 | Leave placement | `btn-cancel-placement` |
 
 Harvesters go on a field tile. A powered building must be inside a generator's radius: 3 tiles at

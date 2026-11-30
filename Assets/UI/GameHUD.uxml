@@ -14,6 +14,7 @@
     <Style src="GameHUD.uss" />
     <Style src="AchievementsMenu.uss" />
     <Style src="PremiumShop.uss" />
+    <Style src="SignInButtons.uss" />
 
     <ui:VisualElement name="root" class="root" picking-mode="Ignore">
 
@@ -24,7 +25,7 @@
             <ui:Label  name="prestige-topbar-label" text="✦ 0"       class="prestige-topbar-label" />
             <ui:Label  name="crystal-label"         text="♦ 0"       class="crystal-label" />
             <ui:Button name="btn-power-toggle" text="⚡" class="settings-btn power-toggle-btn" />
-            <ui:Button name="btn-settings" text="⚙"         class="settings-btn" />
+            <ui:Button name="btn-settings" text="" class="settings-btn glyph-host"><MobileIdleBuilder.GlyphIcon icon="Settings" /></ui:Button>
         </ui:VisualElement>
 
         <!-- ═══ POWER STRIP (hidden until there is power to report; no room for it in the top bar) ═══ -->
@@ -388,7 +389,7 @@
             </ui:VisualElement>
             <ui:VisualElement name="shop-tabs" class="shop-tabs">
                 <ui:Button name="shop-tab-speedups"  text="⚡ Speed"    class="shop-tab shop-tab--active" />
-                <ui:Button name="shop-tab-timewarp"  text="⏩ Warp"     class="shop-tab" />
+                <ui:Button name="shop-tab-timewarp" class="shop-tab glyph-host glyph-host--row"><MobileIdleBuilder.GlyphIcon icon="FastForward" /><ui:Label text="Warp" picking-mode="Ignore" class="glyph-label" /></ui:Button>
                 <ui:Button name="shop-tab-entropy"   text="◈ Entropy"  class="shop-tab" />
                 <ui:Button name="shop-tab-prestige"  text="✦ Prestige" class="shop-tab" />
                 <ui:Button name="shop-tab-crystals"  text="♦ Buy"      class="shop-tab" />
@@ -451,8 +452,8 @@
                 <ui:Label text="ACCOUNT" class="drawer-section-title" />
                 <ui:Label name="settings-account" text="" class="settings-account" />
                 <ui:Button name="btn-player-name" text="Choose a player name" class="drawer-nav-btn" />
-                <ui:Button name="btn-apple-sign-in" text="" class="drawer-nav-btn apple-sign-in-btn hidden" />
-                <ui:Button name="btn-google-sign-in" text="Sign in with Google" class="drawer-nav-btn hidden" />
+                <ui:Button name="btn-apple-sign-in" text="" class="drawer-nav-btn sign-in-btn apple-sign-in-btn hidden" />
+                <ui:Button name="btn-google-sign-in" text="" class="drawer-nav-btn sign-in-btn google-sign-in-btn hidden" />
                 <ui:Button name="btn-delete-account" text="Delete account" class="drawer-nav-btn drawer-nav-btn--danger" />
                 <ui:Label text="SUPPORT" class="drawer-section-title" />
                 <ui:Button name="btn-send-feedback"  text="Send Feedback"  class="drawer-nav-btn" />

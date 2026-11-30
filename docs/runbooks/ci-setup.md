@@ -29,7 +29,7 @@ flowchart LR
 
 Hardening in place:
 - Every action is pinned to a full commit SHA (with the tag in a comment), and Dependabot proposes updates.
-- Each workflow declares least-privilege `permissions:`. Only the two jobs that push a tag or commit get `contents: write`.
+- Each workflow declares least-privilege `permissions:`. Only the jobs that push a tag or commit get `contents: write`: Bump Version, Prod Release, and the two build-tagging jobs (Release Internal `upload`, Release iOS `distribute`).
 - Self-hosted jobs only run for same-repository PRs. Fork PRs never reach the build machine.
 - Signing keys, the Play service account and Apple credentials live only in GitHub Actions secrets. They are never in the repo.
 
@@ -320,7 +320,10 @@ In **App Store Connect**:
 4. Create an **App Store Connect API key** (Users and Access -> Integrations -> App Store
    Connect API) with the **App Manager** role. Download the `.p8` (one-time) and note the
    **Key ID** and **Issuer ID**.
-5. TestFlight -> Internal Testing: add internal testers (no Beta App Review required).
+5. TestFlight: create the tester groups CI hands builds to (see "Tester distribution" below): an
+   **internal** group (App Store Connect users, no review) and an **external** group for beta testers
+   (anyone with an email or the public link). Fill in **Test Information** (beta app description, feedback
+   email, contact details) once, or the external group's Beta App Review submission is refused.
 6. For IAP testing: sign the Paid Apps agreement, create the IAP products, and add a
    Sandbox tester.
 
@@ -335,6 +338,41 @@ In **App Store Connect**:
 | `APP_STORE_CONNECT_ISSUER_ID` | secret | ASC API Issuer ID |
 | `APP_STORE_CONNECT_API_KEY_P8` | secret | base64 of the `.p8` (`base64 -i AuthKey_XXX.p8 \| pbcopy`) |
 | `APPLE_TEAM_ID` | **variable** | Apple Developer Team ID |
+| `TESTFLIGHT_GROUPS` | **variable** | TestFlight group names, comma separated, e.g. `Internal,Beta` (#647) |
+
+## 5a. Tester distribution (#647)
+
+Every build that reaches a store goes to its testers with notes and gets a git tag.
+
+| | Android (`release-internal.yml`, every merge into `release/**`) | iOS (`release-ios.yml`, every push to `develop`) |
+|---|---|---|
+| Testers | Play **internal testing** track: one email list holding the dev group and the beta testers (up to 100) | TestFlight groups named in `TESTFLIGHT_GROUPS`: internal (dev) + external (beta) |
+| Notes | Play release notes, `whatsnew/whatsnew-en-US`, 500 characters | "What to Test", en-US, 4,000 characters |
+| Review | none on the internal track | Apple's Beta App Review for the **external** group, on the first build of each version (about a day); internal testers get it as soon as processing ends |
+| Tag | `build/android/<version>` on the release-branch merge commit | `build/ios/<version>` on the develop commit |
+
+Beta testers get every build, not only promoted ones (decided 2026-11-29). iOS stays develop-only to save macOS
+minutes.
+
+**Notes** come from `docs/whats-new.md` (the same text as the in-game what's-new card) plus a last line
+`Build <version> (<build number>), commit <sha>`; `scripts/whats_new.py --tester` writes them and cuts long notes
+on a whole line. A build with no player notes still gets the build line.
+
+**iOS distribution** runs in its own `distribute` job on ubuntu, after the macOS upload, so waiting out App
+Store processing (10-30 min, up to 60) is billed at 1x. `scripts/ios/testflight_distribute.py` uses the same App
+Store Connect API key: it waits for the build to be `VALID`, sets What to Test, adds the build to each named
+group (an internal group with "access to all builds" already has it and is skipped), and submits for Beta App
+Review when a group is external (an "already submitted / approved" reply is logged, not failed). With
+`TESTFLIGHT_GROUPS` unset the build gets its notes and joins no group; a name that does not exist fails the job
+and lists the app's groups. The upload is never undone: add the build to a group by hand in App Store Connect.
+
+**Tags** are lightweight tags made through the API by `scripts/ci/tag_build.py`. A re-run of the same version
+leaves the tag alone; tagging never fails a release. To find a tester's build: `git show build/ios/0.6.210`.
+
+**Setup:** create the two TestFlight groups and set `TESTFLIGHT_GROUPS` (Settings -> Secrets and variables ->
+Actions -> Variables). For Android, put the dev and beta testers' emails on the internal testing track's email
+list in Play Console. Helper tests: `python -m unittest scripts/test_tester_distribution.py` (also run by both
+jobs before they use the helpers).
 
 ## 6. GitHub Actions Permissions
 

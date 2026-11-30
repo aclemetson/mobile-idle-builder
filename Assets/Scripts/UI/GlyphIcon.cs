@@ -26,6 +26,10 @@ namespace MobileIdleBuilder
             // Side-drawer menu icons (#486)
             Build, Recipes, Codex, Stats, Research, Cyclotron, Upgrades, Managers, Megastructure,
             Rewards, Achievements, Worlds, Domains, Tournament, Shop,
+            // HUD gear (the U+2699 glyph boxed on iOS, whose fonts lack it)
+            Settings,
+            // Shop "Warp" tab (U+23E9 boxed on iOS too)
+            FastForward,
         }
 
         public const string UssClass     = "glyph-icon";
@@ -134,6 +138,8 @@ namespace MobileIdleBuilder
                 case Kind.Domains:       DrawDomains(p, c, h);       break;
                 case Kind.Tournament:    DrawTournament(p, c, h);    break;
                 case Kind.Shop:          DrawShop(p, c, h);          break;
+                case Kind.Settings:      DrawSettings(p, c, h);      break;
+                case Kind.FastForward:   DrawFastForward(p, c, h);   break;
             }
         }
 
@@ -142,6 +148,45 @@ namespace MobileIdleBuilder
         // ── Menu icons (#486). Same stroke weight and colour rules as the rest, drawn in a [-h, h] box. ──
 
         static Vector2 P(Vector2 c, float h, float x, float y) => c + new Vector2(x * h, y * h);
+
+        /// <summary>Fast-forward: two filled triangles pointing right, touching at the middle.</summary>
+        static void DrawFastForward(Painter2D p, Vector2 c, float h)
+        {
+            foreach (float x0 in new[] { -0.9f, 0f })
+            {
+                Poly(p, c, h, true, x0, -0.62f, x0 + 0.9f, 0f, x0, 0.62f);
+                p.Fill();
+            }
+        }
+
+        /// <summary>Gear: eight square teeth around a ring, outlined, with the axle hole as a circle.</summary>
+        static void DrawSettings(Painter2D p, Vector2 c, float h)
+        {
+            const int   teeth = 8;
+            const float outer = 0.86f, body = 0.62f, tipHalf = 9f, rootHalf = 14f;
+            float w = p.lineWidth;
+            p.lineWidth = w * 0.8f;
+            p.BeginPath();
+            for (int i = 0; i < teeth; i++)
+            {
+                float a = i * 360f / teeth;
+                Vector2 At(float deg, float r)
+                {
+                    float rad = deg * Mathf.Deg2Rad;
+                    return c + new Vector2(Mathf.Cos(rad), Mathf.Sin(rad)) * (r * h);
+                }
+                if (i == 0) p.MoveTo(At(a - rootHalf, body)); else p.LineTo(At(a - rootHalf, body));
+                p.LineTo(At(a - tipHalf, outer));
+                p.LineTo(At(a + tipHalf, outer));
+                p.LineTo(At(a + rootHalf, body));
+                p.Arc(c, body * h, new Angle(a + rootHalf, AngleUnit.Degree),
+                      new Angle(a + 360f / teeth - rootHalf, AngleUnit.Degree));
+            }
+            p.ClosePath();
+            p.Stroke();
+            Circle(p, c, 0.26f * h);
+            p.lineWidth = w;
+        }
 
         static void Poly(Painter2D p, Vector2 c, float h, bool close, params float[] xy)
         {

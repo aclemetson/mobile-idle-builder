@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using NUnit.Framework;
 
 namespace MobileIdleBuilder.Tests
@@ -105,6 +108,70 @@ namespace MobileIdleBuilder.Tests
                 TestAdOpen = true, ConfirmOpen = true, SurgeOfferOpen = true, PanelOpen = true,
             };
             Assert.AreEqual(BackNavigation.Layer.TestAd, BackNavigation.TopLayer(s));
+        }
+
+        // ── Tracking consent (#176) ───────────────────────────────────────────
+
+        /// <summary>Records the order AdService drives a provider in.</summary>
+        sealed class RecordingProvider : IAdProvider
+        {
+            readonly List<string> _log;
+            public bool ThrowOnInit;
+            public RecordingProvider(List<string> log) => _log = log;
+            public Task InitializeAsync()
+            {
+                _log.Add("init");
+                if (ThrowOnInit) throw new InvalidOperationException("no network");
+                return Task.CompletedTask;
+            }
+            public bool IsRewardedReady => false;
+            public void LoadRewarded() => _log.Add("load");
+            public void ShowRewarded(Action<bool> onClosed) => onClosed(false);
+            public void LaunchTestSuite() { }
+        }
+
+        // TestFlight runs ads.test_mode (TestAdProvider), whose init never asked, so the prompt never showed there.
+        [Test]
+        public void Consent_IsAskedBeforeAnyProviderStarts_IncludingTestAds()
+        {
+            var log = new List<string>();
+            var task = AdService.InitProviderAsync(new RecordingProvider(log), () => { log.Add("consent"); return Task.CompletedTask; });
+
+            Assert.IsTrue(task.IsCompleted);
+            CollectionAssert.AreEqual(new[] { "consent", "init", "load" }, log);
+        }
+
+        [Test]
+        public void ProviderStillStarts_WhenTheConsentRequestFails()
+        {
+            var log = new List<string>();
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
+            try
+            {
+                AdService.InitProviderAsync(new RecordingProvider(log), () => throw new InvalidOperationException("bridge")).Wait();
+            }
+            finally { UnityEngine.TestTools.LogAssert.ignoreFailingMessages = false; }
+            CollectionAssert.AreEqual(new[] { "init", "load" }, log, "ads must not depend on the tracking answer");
+        }
+
+        [Test]
+        public void ProviderInitFailure_IsContained()
+        {
+            var log = new List<string>();
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
+            try
+            {
+                var provider = new RecordingProvider(log) { ThrowOnInit = true };
+                Assert.DoesNotThrow(() => AdService.InitProviderAsync(provider, () => Task.CompletedTask).Wait());
+            }
+            finally { UnityEngine.TestTools.LogAssert.ignoreFailingMessages = false; }
+            CollectionAssert.AreEqual(new[] { "init" }, log);
+        }
+
+        [Test]
+        public void TheGameAsks_TheRealConsentBridge()
+        {
+            Assert.AreEqual(nameof(AdConsent.RequestIfNeededAsync), AdService.RequestTrackingConsent.Method.Name);
         }
     }
 }
