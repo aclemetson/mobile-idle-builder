@@ -1,26 +1,34 @@
+using Unity.Cinemachine;
+using Unity.Cinemachine.TargetTracking;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.EnhancedTouch;
+using ETouch = UnityEngine.InputSystem.EnhancedTouch.Touch;
 
 namespace MobileIdleBuilder
 {
     /// <summary>
-    /// Replaces IsometricCameraFollow. The camera orbits a ground pivot: it pans by
-    /// single-finger swipe, zooms by pinch or scroll wheel, and rotates by two-finger
-    /// swipe (mobile) or middle-mouse drag (desktop). There is no character to follow —
-    /// ARCH's presence is purely environmental, driven by PresenceSystem.
+    /// Map camera: input layer and facade over a Cinemachine 3 orbit rig. The camera orbits a ground
+    /// pivot. It pans with a one-finger swipe, and a two-finger gesture zooms (pinch), rotates (twist)
+    /// or tilts (vertical drag). On desktop the scroll wheel zooms and a middle-mouse drag orbits.
     ///
-    /// Orbit model: the camera position is always derived from a focal point on the
-    /// Y=0 plane (_pivot) plus a spherical offset built from _yaw (rotation around Y),
-    /// _pitch (angle above the ground, clamped between minPitch and 90), and _distance.
-    /// The serialized <see cref="offset"/> only seeds the initial yaw/pitch/distance so
-    /// the launch view matches the old fixed isometric angle.
+    /// Rig (built at runtime in Awake, so no scene wiring is needed): a "CameraPivot" transform on the
+    /// Y=0 plane, and a CinemachineCamera with CinemachineOrbitalFollow (Sphere orbit) plus
+    /// CinemachineHardLookAt, both targeting the pivot. The Main Camera gets a CinemachineBrain in
+    /// ManualUpdate mode, which this class updates at the end of its LateUpdate so input and camera
+    /// stay on the same frame. Tracking damping is zero so the ground stays under the finger; the
+    /// pan glide below is our own.
     ///
-    /// Tutorial API is API-compatible with the old IsometricCameraFollow:
-    ///   PanTo(worldPos)  — smoothly pan the camera to look at a world point
-    ///   ResumeFollow()   — clear the pan target (returns camera to free movement)
+    /// Two-finger gestures lock to one component (<see cref="ClassifyTwoFingerGesture"/>): the first
+    /// component to pass the slop wins until the fingers lift, so pinch, twist and tilt never fight.
     ///
-    /// Tap-vs-swipe threshold is exposed as TapThreshold so PlayerInputRouter
-    /// can use the same value for consistent gesture discrimination.
+    /// <see cref="ResetView"/> (the HUD compass) returns to the launch view: Cinemachine's axis
+    /// recentering brings yaw and pitch back, while the pivot and FOV are eased here.
+    ///
+    /// Public API (used by the tutorial, placement controllers, Maxwell's Demon and playtests):
+    ///   PanTo(worldPos) / ResumeFollow()  smoothly pan to a world point / clear it
+    ///   SetPanLocked(bool)                freeze all camera input (and the compass reset)
+    ///   TapThreshold, IsPanning, IsGliding  shared tap-vs-drag discrimination
     ///
     /// Attach to Main Camera. Assign gridRenderer in the Inspector.
     /// </summary>
@@ -34,12 +42,16 @@ namespace MobileIdleBuilder
         [SerializeField] private float        scrollZoom       = 4f;      // FOV units per scroll tick
         [SerializeField] private float        tutorialPanSpeed = 4f;
         [SerializeField] private float        minPitch         = 10f;     // near-horizon (degrees above ground)
-        [SerializeField] private float        maxPitch         = 90f;     // straight down
+        [SerializeField] private float        maxPitch         = 89.5f;   // straight down (kept off 90 so look-at stays stable)
         [SerializeField] private float        rotateSpeedTouch = 0.2f;    // degrees per pixel of two-finger vertical (tilt) move
         [SerializeField] private float        rotateSpeedTwist = 1f;      // yaw degrees per degree of two-finger twist
         [SerializeField] private float        rotateSpeedMouse = 0.2f;    // degrees per pixel of middle-mouse drag
         [SerializeField] private float        panInertiaDamping = 6f;     // higher = pan glide stops sooner after release
+        [SerializeField] private float        resetDuration    = 0.35f;   // seconds for the compass reset to settle
         [SerializeField] private GridRenderer gridRenderer;
+
+        /// <summary>Field of view at launch and after a compass reset.</summary>
+        public const float DefaultFOV = 60f;
 
         // ── Player camera preferences (read live from SettingsService) ────────
         private static float PanSensitivity => SettingsService.Instance?.Current?.panSensitivity ?? 1f;
@@ -70,14 +82,36 @@ namespace MobileIdleBuilder
         /// <summary>True while the active pointer gesture qualifies as a drag, not a tap.</summary>
         public bool IsPanning => _isPanActive && _dragAccum > TapThreshold;
 
-        // ── Orbit rig (authoritative camera state) ───────────────────────────
-        private Vector3 _pivot;     // focal point on the Y=0 ground plane
-        private float   _yaw;       // degrees around Y
-        private float   _pitch;     // degrees above ground (clamped minPitch..maxPitch)
-        private float   _distance;  // camera distance from pivot
+        /// <summary>True while camera input is frozen (placement, Maxwell's Demon). The compass is inert then.</summary>
+        public bool IsPanLocked => _panLocked;
 
-        // ── Private state ────────────────────────────────────────────────────
-        private Camera   _cam;
+        public void SetPanLocked(bool locked)
+        {
+            _panLocked = locked;
+            if (locked) CancelReset();
+        }
+
+        // ── Two-finger gesture lock ──────────────────────────────────────────
+        public enum TwoFingerGesture { None, Pinch, Twist, Tilt }
+
+        // ── Orbit state ──────────────────────────────────────────────────────
+        // Pivot is authoritative here and pushed to the pivot transform. Yaw and pitch live in the
+        // OrbitalFollow axes once the rig exists (recentering animates them there); the fields are the
+        // fallback when there is no rig (edit-mode tests).
+        private Vector3 _pivot;     // focal point on the Y=0 ground plane
+        private float   _yaw;       // degrees around Y; +yaw swings the camera toward +X
+        private float   _pitch;     // degrees above ground (clamped minPitch..maxPitch)
+        private float   _launchYaw, _launchPitch;
+        private float   _fov = DefaultFOV;
+
+        // ── Cinemachine rig ──────────────────────────────────────────────────
+        private Camera                   _cam;
+        private CinemachineBrain         _brain;
+        private CinemachineCamera        _vcam;
+        private CinemachineOrbitalFollow _orbit;
+        private Transform                _pivotTarget;
+
+        // ── Gesture state ────────────────────────────────────────────────────
         private Vector2  _panPrev;
         private Vector2  _pressStart;
         private bool     _isPanActive;
@@ -89,6 +123,16 @@ namespace MobileIdleBuilder
         private bool     _isMouseOrbiting;
         private Vector3  _panVelocity;   // world units/sec, drives inertial glide after a pan release
 
+        private bool             _twoFingerActive;
+        private int              _touchIdA, _touchIdB;
+        private Vector2          _twoStartA, _twoStartB, _twoPrevA, _twoPrevB;
+        private TwoFingerGesture _twoGesture;
+
+        // ── Compass reset ────────────────────────────────────────────────────
+        private bool    _resetting;
+        private Vector3 _resetPivotVel;
+        private float   _resetFovVel;
+
         // ── Background / resume (#222) ───────────────────────────────────────
         // Longest frame the inertial glide integrates. The first frame after a resume can report
         // the whole time spent in background, which would otherwise fling the camera.
@@ -99,34 +143,97 @@ namespace MobileIdleBuilder
 
         private bool    _suspended;
         private Vector3 _suspendPivot;
-        private float   _suspendYaw, _suspendPitch, _suspendDistance, _suspendFov;
+        private float   _suspendYaw, _suspendPitch, _suspendFov;
         private int     _resumeGuard;
-
-        public void SetPanLocked(bool locked) => _panLocked = locked;
 
         // ── Lifecycle ────────────────────────────────────────────────────────
 
-        void Start()
+        void Awake()
         {
             _cam              = GetComponent<Camera>();
             _cam.orthographic = false;
-            _cam.fieldOfView  = 60f;
+            _cam.fieldOfView  = DefaultFOV;
 
-            // Seed the orbit rig from the configured offset so the launch view is
-            // identical to the old fixed isometric angle.
-            _distance      = offset.magnitude;
+            // Seed launch yaw/pitch from the configured offset so the launch view matches the old fixed angle.
             float horizLen = new Vector2(offset.x, offset.z).magnitude;
-            _pitch         = Mathf.Clamp(Mathf.Atan2(offset.y, horizLen) * Mathf.Rad2Deg, minPitch, maxPitch);
-            _yaw           = Mathf.Atan2(offset.x, -offset.z) * Mathf.Rad2Deg;
+            _launchPitch   = Mathf.Clamp(Mathf.Atan2(offset.y, horizLen) * Mathf.Rad2Deg, minPitch, maxPitch);
+            _launchYaw     = Mathf.Atan2(offset.x, -offset.z) * Mathf.Rad2Deg;
+            _yaw           = _launchYaw;
+            _pitch         = _launchPitch;
 
-            if (gridRenderer != null)
+            BuildRig();
+        }
+
+        void OnEnable()  => EnhancedTouchSupport.Enable();
+
+        void OnDisable()
+        {
+            IsGliding = false;
+            EnhancedTouchSupport.Disable();
+        }
+
+        void Start()
+        {
+            _pivot = GridCentre();
+            ApplyRig(snap: true);
+        }
+
+        /// <summary>
+        /// Builds the Cinemachine rig: a pivot transform, a CinemachineCamera orbiting it, and a brain on
+        /// this camera that we update by hand. Recentering is off (no auto-recenter); <see cref="ResetView"/>
+        /// triggers it on demand.
+        /// </summary>
+        private void BuildRig()
+        {
+            _brain = GetComponent<CinemachineBrain>();
+            if (_brain == null) _brain = gameObject.AddComponent<CinemachineBrain>();
+            _brain.UpdateMethod      = CinemachineBrain.UpdateMethods.ManualUpdate;
+            _brain.BlendUpdateMethod = CinemachineBrain.BrainUpdateMethods.LateUpdate;
+            _brain.IgnoreTimeScale   = true;
+            _brain.DefaultBlend      = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.Cut, 0f);
+
+            _pivotTarget = new GameObject("CameraPivot").transform;
+
+            var rigGo = new GameObject("CM_MapCamera");
+            _vcam  = rigGo.AddComponent<CinemachineCamera>();
+            _orbit = rigGo.AddComponent<CinemachineOrbitalFollow>();
+            rigGo.AddComponent<CinemachineHardLookAt>();
+
+            _vcam.Follow = _pivotTarget;
+            _vcam.LookAt = _pivotTarget;
+            var lens = _vcam.Lens;
+            lens.FieldOfView    = DefaultFOV;
+            lens.NearClipPlane  = _cam.nearClipPlane;
+            lens.FarClipPlane   = _cam.farClipPlane;
+            _vcam.Lens = lens;
+
+            _orbit.OrbitStyle = CinemachineOrbitalFollow.OrbitStyles.Sphere;
+            _orbit.Radius     = offset.magnitude;
+            _orbit.RecenteringTarget = CinemachineOrbitalFollow.ReferenceFrames.AxisCenter;
+
+            var tracker = _orbit.TrackerSettings;
+            tracker.BindingMode     = BindingMode.WorldSpace;
+            tracker.PositionDamping = Vector3.zero;
+            tracker.RotationDamping = Vector3.zero;
+            _orbit.TrackerSettings  = tracker;
+
+            var recenter = new InputAxis.RecenteringSettings { Enabled = false, Wait = 0f, Time = resetDuration };
+            _orbit.HorizontalAxis = new InputAxis
             {
-                float cx = (gridRenderer.Width  - 1) * gridRenderer.CellSize * 0.5f;
-                float cz = (gridRenderer.Height - 1) * gridRenderer.CellSize * 0.5f;
-                _pivot   = new Vector3(cx, 0f, cz);
-            }
+                Value = ToAxisYaw(_launchYaw), Center = ToAxisYaw(_launchYaw),
+                Range = new Vector2(-180f, 180f), Wrap = true, Recentering = recenter,
+            };
+            _orbit.VerticalAxis = new InputAxis
+            {
+                Value = _launchPitch, Center = _launchPitch,
+                Range = new Vector2(minPitch, maxPitch), Wrap = false, Recentering = recenter,
+            };
+        }
 
-            ApplyRig();
+        void OnDestroy()
+        {
+            if (_vcam != null)        Destroy(_vcam.gameObject);
+            if (_pivotTarget != null) Destroy(_pivotTarget.gameObject);
         }
 
         void OnApplicationPause(bool paused) { if (paused) Suspend(); else Resume(); }
@@ -140,13 +247,13 @@ namespace MobileIdleBuilder
         internal void Suspend()
         {
             if (_suspended) return;
-            _suspended       = true;
-            _suspendPivot    = _pivot;
-            _suspendYaw      = _yaw;
-            _suspendPitch    = _pitch;
-            _suspendDistance = _distance;
-            _suspendFov      = _cam != null ? _cam.fieldOfView : 0f;
+            _suspended    = true;
+            _suspendPivot = _pivot;
+            _suspendYaw   = Yaw;
+            _suspendPitch = Pitch;
+            _suspendFov   = _fov;
             ResetGesture();
+            CancelReset();
         }
 
         /// <summary>Puts the camera back where it was left and briefly ignores input.</summary>
@@ -155,19 +262,20 @@ namespace MobileIdleBuilder
             if (!_suspended) return;
             _suspended = false;
             _pivot     = _suspendPivot;
-            _yaw       = _suspendYaw;
-            _pitch     = _suspendPitch;
-            _distance  = _suspendDistance;
-            if (_cam != null && _suspendFov > 0f) _cam.fieldOfView = _suspendFov;
+            Yaw        = _suspendYaw;
+            Pitch      = _suspendPitch;
+            if (_suspendFov > 0f) _fov = _suspendFov;
             ResetGesture();
             _resumeGuard = ResumeGuardFrames;
-            if (_cam != null) ApplyRig();
+            if (_vcam != null) _vcam.PreviousStateIsValid = false;
+            ApplyRig(snap: true);
         }
 
         private void ResetGesture()
         {
             _isPanActive     = false;
             _isMouseOrbiting = false;
+            _twoFingerActive = false;
             _dragAccum       = 0f;
             _panVelocity     = Vector3.zero;
         }
@@ -176,19 +284,32 @@ namespace MobileIdleBuilder
         internal Vector3 PanVelocity => _panVelocity;
         internal bool    IsSuspended => _suspended;
 
+        /// <summary>Current yaw in degrees (0 = launch "north"); the HUD compass needle follows it.</summary>
+        public float YawDegrees => Yaw;
+
+        /// <summary>True when the view is already at (or very near) the launch view, so the compass can dim.</summary>
+        public bool IsAtDefaultView =>
+            !_resetting
+            && Mathf.Abs(Mathf.DeltaAngle(Yaw, _launchYaw)) < 1f
+            && Mathf.Abs(Pitch - _launchPitch) < 1f
+            && Mathf.Abs(_fov - DefaultFOV) < 1f
+            && (_pivot - GridCentre()).sqrMagnitude < 0.25f;
+
         void LateUpdate()
         {
             if (_resumeGuard > 0)
             {
                 _resumeGuard--;
                 ResetGesture();
-                ApplyRig();
+                ApplyRig(snap: true);
                 return;
             }
 
-            HandleSwipePan();
-            HandleZoom();
-            HandleMouseOrbit();
+            bool gotInput = HandleSwipePan();
+            gotInput |= HandleTwoFinger();
+            gotInput |= HandleScrollZoom();
+            gotInput |= HandleMouseOrbit();
+            if (gotInput) CancelReset();
 
             // Inertial glide: after a pan release, keep drifting and decelerate so the map
             // feels natural rather than snapping to a dead stop. Suppressed while actively
@@ -205,27 +326,87 @@ namespace MobileIdleBuilder
             if (_panTarget.HasValue)
                 _pivot = Vector3.Lerp(_pivot, _panTarget.Value, tutorialPanSpeed * Time.unscaledDeltaTime);
 
+            if (_resetting) StepReset();
+
             IsGliding = !_isPanActive && _panVelocity.sqrMagnitude > GlideTapBlockSpeed * GlideTapBlockSpeed;
 
-            ApplyRig();
+            ApplyRig(snap: false);
         }
 
-        void OnDisable() => IsGliding = false;
+        // ── Compass reset ────────────────────────────────────────────────────
+
+        /// <summary>
+        /// Smoothly returns to the launch view: launch yaw and tilt (Cinemachine axis recentering),
+        /// default zoom, and the pivot back on the grid centre. Ignored while camera input is locked.
+        /// Any new camera gesture cancels it.
+        /// </summary>
+        public void ResetView()
+        {
+            if (_panLocked) return;
+            _panTarget     = null;
+            _panVelocity   = Vector3.zero;
+            _resetPivotVel = Vector3.zero;
+            _resetFovVel   = 0f;
+            _resetting     = true;
+
+            if (_orbit != null)
+            {
+                _orbit.HorizontalAxis.TriggerRecentering();
+                _orbit.VerticalAxis.TriggerRecentering();
+            }
+            else
+            {
+                _yaw   = _launchYaw;
+                _pitch = _launchPitch;
+            }
+        }
+
+        private void StepReset()
+        {
+            float dt     = GlideDelta(Time.unscaledDeltaTime);
+            float smooth = resetDuration * 0.5f;
+            _pivot = Vector3.SmoothDamp(_pivot, GridCentre(), ref _resetPivotVel, smooth, Mathf.Infinity, dt);
+            _fov   = Mathf.SmoothDamp(_fov, DefaultFOV, ref _resetFovVel, smooth, Mathf.Infinity, dt);
+
+            bool settled = (_pivot - GridCentre()).sqrMagnitude < 1e-4f
+                           && Mathf.Abs(_fov - DefaultFOV) < 0.01f
+                           && Mathf.Abs(Mathf.DeltaAngle(Yaw, _launchYaw)) < 0.05f
+                           && Mathf.Abs(Pitch - _launchPitch) < 0.05f;
+            if (settled)
+            {
+                _pivot     = GridCentre();
+                _fov       = DefaultFOV;
+                _resetting = false;
+            }
+        }
+
+        private void CancelReset()
+        {
+            if (!_resetting) return;
+            _resetting = false;
+            if (_orbit != null)
+            {
+                _orbit.HorizontalAxis.CancelRecentering();
+                _orbit.VerticalAxis.CancelRecentering();
+            }
+        }
 
         // ── Swipe pan ────────────────────────────────────────────────────────
 
-        private void HandleSwipePan()
+        private bool HandleSwipePan()
         {
-            if (_panLocked) { _isPanActive = false; return; }
+            if (_panLocked) { _isPanActive = false; return false; }
 
-            // Two-finger gestures are owned by pinch-zoom / rotate; skip single-finger pan
-            // and cancel any inertial glide so the map doesn't drift while zooming/rotating.
+            // Two-finger gestures are owned by zoom/rotate/tilt; skip single-finger pan
+            // and cancel any inertial glide so the map doesn't drift meanwhile.
             if (ActiveTouchCount() >= 2)
             {
                 _isPanActive = false;
                 _panVelocity = Vector3.zero;
-                return;
+                return false;
             }
+
+            bool moved = false;
 
             if (InputUtils.WasPointerPressed())
             {
@@ -249,6 +430,7 @@ namespace MobileIdleBuilder
                 {
                     // Player manually panning cancels any active tutorial pan
                     _panTarget = null;
+                    moved      = true;
 
                     Vector3 prevGround = ScreenToGround(_panPrev);
                     Vector3 curGround  = ScreenToGround(cur);
@@ -270,66 +452,114 @@ namespace MobileIdleBuilder
 
             if (InputUtils.WasPointerReleased())
                 _isPanActive = false; // _panVelocity persists -> inertial glide in LateUpdate
+
+            return moved;
         }
 
-        // ── Zoom + two-finger rotate ──────────────────────────────────────────
+        // ── Two-finger zoom / twist / tilt (EnhancedTouch) ────────────────────
 
-        private void HandleZoom()
+        private bool HandleTwoFinger()
         {
-            // Two-finger touch: pinch distance drives zoom, centroid movement drives rotate.
-            if (ActiveTouchCount() >= 2)
+            if (!EnhancedTouchSupport.enabled) return false;
+            var touches = ETouch.activeTouches;
+            if (touches.Count < 2) { _twoFingerActive = false; return false; }
+
+            var a = touches[0];
+            var b = touches[1];
+            Vector2 posA = a.screenPosition;
+            Vector2 posB = b.screenPosition;
+
+            // A new pair of fingers (or a finger swap) restarts the gesture and its lock.
+            if (!_twoFingerActive || a.touchId != _touchIdA || b.touchId != _touchIdB)
             {
-                var t0   = Touchscreen.current.touches[0];
-                var t1   = Touchscreen.current.touches[1];
-                var pos0 = t0.position.ReadValue();
-                var pos1 = t1.position.ReadValue();
-                var prv0 = pos0 - t0.delta.ReadValue();
-                var prv1 = pos1 - t1.delta.ReadValue();
+                _twoFingerActive = true;
+                _touchIdA   = a.touchId;
+                _touchIdB   = b.touchId;
+                _twoStartA  = _twoPrevA = posA;
+                _twoStartB  = _twoPrevB = posB;
+                _twoGesture = TwoFingerGesture.None;
+                return false;
+            }
 
-                // Zoom from the change in finger SPACING (radial component of the gesture).
-                float prevDist = Vector2.Distance(prv0, prv1);
-                float currDist = Vector2.Distance(pos0, pos1);
+            if (_twoGesture == TwoFingerGesture.None)
+            {
+                float spacing = Vector2.Distance(posA, posB) - Vector2.Distance(_twoStartA, _twoStartB);
+                float radius  = 0.25f * (Vector2.Distance(posA, posB) + Vector2.Distance(_twoStartA, _twoStartB));
+                float twistArc = SignedAngleDelta(_twoStartA, _twoStartB, posA, posB) * Mathf.Deg2Rad * radius;
+                float tilt    = ((posA.y + posB.y) - (_twoStartA.y + _twoStartB.y)) * 0.5f;
+                _twoGesture   = ClassifyTwoFingerGesture(spacing, twistArc, tilt, TapThreshold);
+                // Pinch while the camera is locked still zooms; twist and tilt stay frozen.
+            }
 
-                if (prevDist > 0f)
-                    _cam.fieldOfView = Mathf.Clamp(
-                        _cam.fieldOfView - (currDist - prevDist) * zoomSpeed,
-                        minFOV, maxFOV);
-
-                // Rotate/tilt, decoupled from zoom so the two gestures don't fight:
-                //  - yaw   from TWIST (change in the finger-to-finger angle) — orthogonal to pinch spacing
-                //  - pitch from the vertical movement of the fingers' centroid (tilt)
-                // Frozen while the camera is locked (e.g. Maxwell's Demon minigame).
-                if (!_panLocked)
+            bool changed = false;
+            switch (_twoGesture)
+            {
+                case TwoFingerGesture.Pinch:
                 {
-                    _yaw += SignedAngleDelta(prv0, prv1, pos0, pos1) * rotateSpeedTwist;
-
-                    float centroidDeltaY = ((pos0.y + pos1.y) - (prv0.y + prv1.y)) * 0.5f;
-                    _pitch = Mathf.Clamp(
-                        _pitch + centroidDeltaY * rotateSpeedTouch * TiltSign,
-                        minPitch, maxPitch);
-
+                    float prevDist = Vector2.Distance(_twoPrevA, _twoPrevB);
+                    float currDist = Vector2.Distance(posA, posB);
+                    if (prevDist > 0f)
+                    {
+                        _fov    = Mathf.Clamp(_fov - (currDist - prevDist) * zoomSpeed, minFOV, maxFOV);
+                        changed = true;
+                    }
+                    break;
+                }
+                case TwoFingerGesture.Twist when !_panLocked:
+                    Yaw       += SignedAngleDelta(_twoPrevA, _twoPrevB, posA, posB) * rotateSpeedTwist;
                     _panTarget = null; // manual rotate cancels any tutorial pan
+                    changed    = true;
+                    break;
+                case TwoFingerGesture.Tilt when !_panLocked:
+                {
+                    float centroidDeltaY = ((posA.y + posB.y) - (_twoPrevA.y + _twoPrevB.y)) * 0.5f;
+                    Pitch     += centroidDeltaY * rotateSpeedTouch * TiltSign;
+                    _panTarget = null;
+                    changed    = true;
+                    break;
                 }
             }
 
-            // Scroll wheel (editor / desktop)
-            if (Mouse.current != null)
-            {
-                float scroll = Mouse.current.scroll.y.ReadValue();
-                if (Mathf.Abs(scroll) > 0.01f)
-                    _cam.fieldOfView = Mathf.Clamp(
-                        _cam.fieldOfView - scroll * scrollZoom,
-                        minFOV, maxFOV);
-            }
+            _twoPrevA = posA;
+            _twoPrevB = posB;
+            return changed;
         }
 
-        // ── Middle-mouse orbit (desktop) ──────────────────────────────────────
-
-        private void HandleMouseOrbit()
+        /// <summary>
+        /// Decides which single component a two-finger gesture is, from how far it has moved since the
+        /// second finger landed: the change in finger spacing (pinch, px), the twist as arc length at the
+        /// fingers' radius (px), and the vertical movement of their midpoint (tilt, px). Returns None until
+        /// one passes <paramref name="slopPixels"/>, then the largest. Pure function (unit-tested).
+        /// </summary>
+        public static TwoFingerGesture ClassifyTwoFingerGesture(
+            float spacingDeltaPx, float twistArcPx, float tiltDeltaPx, float slopPixels)
         {
-            if (_panLocked) { _isMouseOrbiting = false; return; }
-            if (Mouse.current == null) return;
+            float pinch = Mathf.Abs(spacingDeltaPx);
+            float twist = Mathf.Abs(twistArcPx);
+            float tilt  = Mathf.Abs(tiltDeltaPx);
+            float max   = Mathf.Max(pinch, Mathf.Max(twist, tilt));
+            if (max < slopPixels) return TwoFingerGesture.None;
+            if (max == pinch) return TwoFingerGesture.Pinch;
+            return max == twist ? TwoFingerGesture.Twist : TwoFingerGesture.Tilt;
+        }
 
+        // ── Scroll zoom + middle-mouse orbit (desktop) ────────────────────────
+
+        private bool HandleScrollZoom()
+        {
+            if (Mouse.current == null) return false;
+            float scroll = Mouse.current.scroll.y.ReadValue();
+            if (Mathf.Abs(scroll) <= 0.01f) return false;
+            _fov = Mathf.Clamp(_fov - scroll * scrollZoom, minFOV, maxFOV);
+            return true;
+        }
+
+        private bool HandleMouseOrbit()
+        {
+            if (_panLocked) { _isMouseOrbiting = false; return false; }
+            if (Mouse.current == null) return false;
+
+            bool changed = false;
             if (Mouse.current.middleButton.wasPressedThisFrame)
             {
                 _mouseOrbitPrev  = Mouse.current.position.ReadValue();
@@ -340,26 +570,45 @@ namespace MobileIdleBuilder
             {
                 Vector2 cur    = Mouse.current.position.ReadValue();
                 Vector2 cDelta = cur - _mouseOrbitPrev;
-                ApplyRotate(cDelta, rotateSpeedMouse);
+                if (cDelta.sqrMagnitude > 0f)
+                {
+                    Yaw       += cDelta.x * rotateSpeedMouse;
+                    Pitch     += cDelta.y * rotateSpeedMouse * TiltSign;
+                    _panTarget = null; // manual rotate cancels any tutorial pan
+                    changed    = true;
+                }
                 _mouseOrbitPrev = cur;
-                _panTarget      = null; // manual rotate cancels any tutorial pan
             }
 
             if (Mouse.current.middleButton.wasReleasedThisFrame)
                 _isMouseOrbiting = false;
+            return changed;
         }
 
         // ── Helpers ──────────────────────────────────────────────────────────
 
-        /// <summary>
-        /// Applies a screen-space drag delta to yaw (horizontal) and pitch (vertical).
-        /// Used by the desktop middle-mouse orbit. Pitch honours the invert-tilt preference
-        /// and is clamped to [minPitch, maxPitch].
-        /// </summary>
-        private void ApplyRotate(Vector2 screenDelta, float speed)
+        // Cinemachine's horizontal axis turns the other way from our yaw (+axis swings toward -X).
+        private static float ToAxisYaw(float yaw) => -yaw;
+
+        private float Yaw
         {
-            _yaw  += screenDelta.x * speed;
-            _pitch = Mathf.Clamp(_pitch + screenDelta.y * speed * TiltSign, minPitch, maxPitch);
+            get => _orbit != null ? -_orbit.HorizontalAxis.Value : _yaw;
+            set
+            {
+                if (_orbit != null) _orbit.HorizontalAxis.Value = Mathf.Repeat(ToAxisYaw(value) + 180f, 360f) - 180f;
+                else _yaw = value;
+            }
+        }
+
+        private float Pitch
+        {
+            get => _orbit != null ? _orbit.VerticalAxis.Value : _pitch;
+            set
+            {
+                float v = Mathf.Clamp(value, minPitch, maxPitch);
+                if (_orbit != null) _orbit.VerticalAxis.Value = v;
+                else _pitch = v;
+            }
         }
 
         /// <summary>
@@ -389,37 +638,30 @@ namespace MobileIdleBuilder
         public static float GlideDelta(float dt) => Mathf.Clamp(dt, 0f, MaxGlideDelta);
 
         /// <summary>
-        /// Recomputes the camera transform from the orbit rig so it always looks at the pivot.
+        /// Pushes pivot and zoom into the Cinemachine rig and updates the brain, so the camera matches
+        /// this frame's input. <paramref name="snap"/> skips any damping (launch, resume).
         /// </summary>
-        private void ApplyRig()
+        private void ApplyRig(bool snap)
         {
-            Vector3 off        = OrbitOffset(_yaw, _pitch, _distance);
-            transform.position = _pivot + off;
-            transform.rotation = Quaternion.LookRotation(-off);
+            if (_vcam == null || _pivotTarget == null || _brain == null) return;
+            _pivotTarget.position = _pivot;
+            var lens = _vcam.Lens;
+            lens.FieldOfView = _fov;
+            _vcam.Lens = lens;
+            if (snap) _vcam.PreviousStateIsValid = false;
+            _brain.ManualUpdate();
         }
 
-        /// <summary>
-        /// Spherical camera offset from a ground pivot. Pure function (unit-tested):
-        /// yaw rotates around Y, pitch is the angle above the ground plane, distance is
-        /// the radius. At yaw 0 the camera sits behind the pivot (-Z), matching the
-        /// original fixed offset convention; at pitch 90 it sits straight overhead.
-        /// </summary>
-        public static Vector3 OrbitOffset(float yawDeg, float pitchDeg, float distance)
+        /// <summary>Centre of the current grid on the ground plane (the launch and compass-reset pivot).</summary>
+        private Vector3 GridCentre()
         {
-            float p     = pitchDeg * Mathf.Deg2Rad;
-            float y     = yawDeg   * Mathf.Deg2Rad;
-            float horiz = distance * Mathf.Cos(p);
-            return new Vector3(
-                horiz * Mathf.Sin(y),
-                distance * Mathf.Sin(p),
-                -horiz * Mathf.Cos(y));
+            if (gridRenderer == null) return Vector3.zero;
+            float cx = (gridRenderer.Width  - 1) * gridRenderer.CellSize * 0.5f;
+            float cz = (gridRenderer.Height - 1) * gridRenderer.CellSize * 0.5f;
+            return new Vector3(cx, 0f, cz);
         }
 
-        /// <summary>
-        /// Returns the number of currently pressed touches.
-        /// Iterates the fixed-size touch array rather than relying on EnhancedTouch,
-        /// which requires an explicit Enable() call.
-        /// </summary>
+        /// <summary>Number of fingers on the screen now.</summary>
         private static int ActiveTouchCount() => InputUtils.ActiveTouchCount();
 
         /// <summary>

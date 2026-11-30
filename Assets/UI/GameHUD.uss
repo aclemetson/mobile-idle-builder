@@ -2418,3 +2418,72 @@
     width: 24px;
     height: 24px;
 }
+
+/* ---- Compass (camera reset) ----
+   Right edge at 25%: below the Entropy Surge icon (15%, 60px tall) and the top status strips, above
+   the slide panels (their header starts at 35%). The needle element is rotated in code to the
+   camera yaw; --idle dims it when the view is already at the launch view. */
+.compass-btn {
+    position: absolute;
+    right: var(--spacing-md);
+    top: 25%;
+    width: 48px;
+    height: 48px;
+    margin: 0;
+    padding: 0;
+    border-radius: 24px;
+    border-width: 2px;
+    border-color: var(--color-border);
+    background-color: rgba(10, 14, 26, 0.92);
+    transition-property: opacity, scale;
+    transition-duration: 0.2s;
+}
+
+.compass-btn:hover {
+    border-color: var(--color-primary);
+}
+
+.compass-btn:active {
+    scale: 0.94 0.94;
+}
+
+.compass-btn--idle {
+    opacity: 0.55;
+}
+
+.compass-needle {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.compass-needle__n {
+    font-size: 10px;
+    -unity-font-style: bold;
+    color: var(--color-danger);
+    -unity-text-align: middle-center;
+    margin: 0;
+    padding: 0;
+    height: 11px;
+}
+
+.compass-needle__north {
+    width: 4px;
+    height: 12px;
+    border-top-left-radius: 2px;
+    border-top-right-radius: 2px;
+    background-color: var(--color-danger);
+}
+
+.compass-needle__south {
+    width: 4px;
+    height: 12px;
+    margin-bottom: 11px; /* balances the N label so the needle pivots on the button centre */
+    border-bottom-left-radius: 2px;
+    border-bottom-right-radius: 2px;
+    background-color: var(--color-text-secondary);
+}

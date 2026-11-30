@@ -35,6 +35,38 @@ namespace MobileIdleBuilder
                 ApplyPowerConnectionState();
                 _btnPowerToggle.clicked += TogglePowerConnections;
             }
+
+            // Compass: needle follows the camera yaw, tap resets the view.
+            _btnCompass   = root.Q<Button>("btn-compass");
+            _compassNeedle = root.Q("compass-needle");
+            if (_btnCompass != null)
+            {
+                _btnCompass.clicked += () => EnsureCamera()?.ResetView();
+                _btnCompass.schedule.Execute(TickCompass).Every(33);
+            }
+        }
+
+        // ── Compass (camera reset) ────────────────────────────────────────────
+
+        Button           _btnCompass;
+        VisualElement    _compassNeedle;
+        CameraController _camera;
+
+        CameraController EnsureCamera()
+        {
+            if (_camera == null) _camera = FindAnyObjectByType<CameraController>();
+            return _camera;
+        }
+
+        /// <summary>Rotates the needle to the camera yaw and dims/disables the button when a reset would do nothing.</summary>
+        void TickCompass()
+        {
+            var cam = EnsureCamera();
+            if (cam == null || _btnCompass == null) return;
+            // Positive yaw turns the view clockwise, so the launch "north" swings clockwise on screen too.
+            if (_compassNeedle != null) _compassNeedle.style.rotate = new Rotate(cam.YawDegrees);
+            _btnCompass.EnableInClassList("compass-btn--idle", cam.IsAtDefaultView || cam.IsPanLocked);
+            _btnCompass.SetEnabled(!cam.IsPanLocked);
         }
 
         // ── Tooltip ───────────────────────────────────────────────────────────
