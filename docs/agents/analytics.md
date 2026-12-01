@@ -180,9 +180,10 @@ boundary is silent by design, so let the counters tell you which half of the pip
    Unregistered events are rejected outright; mismatched params count as *invalid*. The Event Manager's
    "valid / invalid received (last 24h)" counters are the only place this is visible. Note the client cannot
    see this at all — `analytics fire` reporting "accepted" says only that the *SDK* took the event.
-3. **Environment mismatch.** Editor + `DEV_ENVIRONMENT` builds report to `development` (see `UgsEnvironment`);
-   a `production` dashboard view will read empty no matter what the game does. `analytics status` prints the
-   environment actually in use.
+3. **Environment mismatch.** Editor + `DEV_ENVIRONMENT` builds (the internal-track / TestFlight dev builds,
+   `BuildScript` Development variant) report to `development` (see `UgsEnvironment`), so a `production` dashboard
+   view will read empty for them no matter what the game does. Store builds (#416) report to `production`.
+   `analytics status` prints the environment actually in use.
 4. **Not signed in / UGS not initialized.** Collection starts from `SaveManager.InitialCloudReconcile`, after
    UGS init + auth. If auth fails, `StartDataCollection` returns false and logs
    `[Telemetry] Backend refused StartCollection — events will NOT reach the dashboard`.

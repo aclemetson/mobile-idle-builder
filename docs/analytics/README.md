@@ -74,8 +74,8 @@ trigger by normal play, so use the dev console (backtick `` ` `` to open, or sha
    "valid received (last 24h)" count rise. Any **invalid** count = a name/type mismatch in the schema.
 6. Then chart via Data Explorer, or export CSV and open `dashboard.html`.
 
-> Editor and `DEV_ENVIRONMENT` device builds use the `development` environment, so smoke-test data lands
-> there, not in `production`. Real (non-forced) collection still requires `analytics.enabled = true` —
+> Editor and `DEV_ENVIRONMENT` device builds (internal track / TestFlight) use the `development` environment, so
+> smoke-test data lands there, not in `production`. Store builds (Prod Release, Release iOS production) use `production`. Real (non-forced) collection still requires `analytics.enabled = true` —
 > `analytics fire` only bypasses the flag for this manual test.
 > Ingestion is not instant: give the Event Manager counters a few minutes before concluding anything.
 

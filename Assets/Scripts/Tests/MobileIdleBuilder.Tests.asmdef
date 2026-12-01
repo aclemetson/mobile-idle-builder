@@ -5,6 +5,7 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "MobileIdleBuilder",
+        "MobileIdleBuilder.Editor",
         "Unity.Entities",
         "Unity.Collections",
         "Unity.Mathematics",

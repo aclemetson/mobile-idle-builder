@@ -4,7 +4,7 @@ Externally-controlled toggles that change behavior **without an app-store rebuil
 environment (dev vs prod). Use these to ship a feature hidden, kill a misbehaving system, or stage a
 rollout. Backed by **Unity Remote Config** (UGS) — the same ecosystem as Auth/Cloud Save, so no new vendor.
 
-> Verified against: `feature/feature-flags`, 2026-06-21; PvE tournaments (TournamentService) 2026-11-23; game-data publisher (#210), maintenance schedule (#224) and single UGS session (#209) 2026-11-26.
+> Verified against: `feature/feature-flags`, 2026-06-21; production builds + Prod Publish Version (#416) 2026-12-01; PvE tournaments (TournamentService) 2026-11-23; game-data publisher (#210), maintenance schedule (#224) and single UGS session (#209) 2026-11-26.
 
 ## How it works
 
@@ -19,7 +19,9 @@ rollout. Backed by **Unity Remote Config** (UGS) — the same ecosystem as Auth/
   finishes. `FetchAsync` overlays fresh remote values and rewrites the cache.
 - **Environment:** inherited from the existing UGS init in `UGSCloudSaveService.InitializeAsync`
   (editor / `DEV_ENVIRONMENT` → `development`, store builds → `production`). No separate define. A value set
-  in the `production` dashboard environment does not affect editor/internal builds.
+  in the `production` dashboard environment does not affect editor/internal builds. `DEV_ENVIRONMENT` is not in
+  ProjectSettings (#416): only `BuildScript`'s Development variant adds it (`StoreVersion.ExtraDefines`, with
+  `DEVELOPMENT_BUILD`), so `BuildAndroid` / `BuildIOS` and any build from the Build window are production builds.
 - **Timing:** services read flags during `Awake`/`Start` and the HUD during init — all *after* the cache is
   loaded but the network fetch lands later (post-UGS-auth, in `SaveManager.ReconcileWithCloud`). So a flag
   change flips on the **next launch** (once cached). Acceptable for kill-switches. Same-session live
@@ -72,7 +74,7 @@ rollout. Backed by **Unity Remote Config** (UGS) — the same ecosystem as Auth/
 | `links.privacyPolicyUrl` | string | GitHub Pages `privacy-policy.html` URL | Opened by Settings > Support > **Privacy Policy**. Source is `docs/privacy-policy.html`, served from `develop:/docs`. Read at tap time. |
 | `links.discordUrl` | string | `"https://discord.gg/aVt8Z9ntkC"` | Community invite (#533), the server's permanent invite. Settings > Support > **Join our Discord** shows only when this is an https `discord.gg/...` or `discord.com/invite/...` link (`HUDSettingsSubController.IsDiscordInvite`); blank or anything else hides it. Checked each time Settings opens. |
 | `update.enabled` | bool | `false` | Master switch for the boot-time update prompt. See "App update prompt" below. Default off: a fetch failure never prompts. |
-| `update.latest.android` / `update.latest.ios` | string | `""` | Newest published build version (semver, matches `Application.version`). An older build shows "Update" / "Later". Written by CI in **development** after each Play internal / TestFlight upload; set by hand in **production** when a release goes live. Blank: no prompt. |
+| `update.latest.android` / `update.latest.ios` | string | `""` | Newest published build version (semver, matches `Application.version`). An older build shows "Update" / "Later". Written by CI in **development** after each Play internal / TestFlight upload; in **production** by the Prod Publish Version workflow when a release goes live. Blank: no prompt. |
 | `update.minimum.android` / `update.minimum.ios` | string | `""` | Oldest supported version. A build below it gets a blocking prompt (no "Later"). Set by hand for breaking save/economy changes. Blank: never forced. |
 | `update.url.android` / `update.url.ios` | string | `""` | Link the Update button opens. Blank falls back to the Play listing (Android, dev and prod; opted-in internal testers get the test build there), `itms-beta://` (iOS dev, opens TestFlight), or no button (iOS prod: set the App Store link in production before launch). |
 | `update.message` | string | (generic) | Body text of the update prompt. |
@@ -133,9 +135,9 @@ On boot, an out-of-date build pauses on the splash and offers a link to update.
 
 - **Decision** (`AppUpdateCheck.Decide`, pure, `AppUpdateCheckTests`): disabled or unparseable current version: none; current < `update.minimum.*`: **Required** (Update only); current < `update.latest.*`: **Optional** (Update / Later). Versions compare numerically via `System.Version` (`0.5.9 < 0.5.52`, missing parts = 0, `-suffix` ignored). The platform's keys are picked with `#if UNITY_IOS` (the Editor follows the active build target).
 - **Where:** `SplashScreenController.ContinueOrPromptUpdate`, after the maintenance gate answers (and after a maintenance Retry succeeds). It uses the flags the gate just fetched, or the cached ones if the gate timed out. UI: `update-panel` in `SplashScreen.uxml` (reuses the maintenance panel classes; `.update-buttons`, `.update-later-btn` in `SplashScreen.uss`). Update calls `Application.OpenURL` and stays on the panel; Later loads GameScene.
-- **CI writer:** `scripts/set-remote-config.ps1 -EnvironmentId <id> -Key <key> -Value <value>` (Remote Config Admin API, service-account Basic auth; GETs the environment's settings config, changes one key, PUTs the whole array back; `-DryRun` available). Called after the upload in `release-internal.yml` (`update.latest.android`) and `release-ios.yml` (`update.latest.ios`), both in **development**. The step is skipped while the secrets are missing and never fails the release (`continue-on-error`). `prod-release.yml` uploads a Play **draft**, so production's `update.latest.*` is set by hand when the release goes live.
+- **CI writer:** `scripts/set-remote-config.ps1 -EnvironmentId <id> -Key <key> -Value <value>` (Remote Config Admin API, service-account Basic auth; GETs the environment's settings config, changes one key, PUTs the whole array back; `-DryRun` available). Called after the upload in `release-internal.yml` (`update.latest.android`) and `release-ios.yml` (`update.latest.ios`), both in **development**. The step is skipped while the secrets are missing and never fails the release (`continue-on-error`). `prod-release.yml` only puts the bundle on a testing track (you promote it in Play Console), so production's `update.latest.*` / `update.minimum.*` are written by the manual **Prod Publish Version** workflow (`prod-publish-version.yml`, #416) once the store release is live; it waits for approval on the `production` GitHub environment.
 - **What's new (#502):** `release-internal.yml` (upload job) runs `scripts/whats_new.py <version> <json>`. That strips HTML comments from `docs/whats-new.md`, caps it at 1,200 chars and skips when blank. Then `set-remote-config.ps1 -JsonFile` writes `whatsnew.notes` + `whatsnew.version` in **one PUT** (so a player on an older build never sees newer notes with an older version). Rewrite `docs/whats-new.md` in each integration -> release PR. A hotfix that leaves it unchanged republishes the same text, which nobody sees twice. Use `- ` bullets: the game font has no bullet glyph.
-- **Secrets:** `UGS_PROJECT_SERVICE_KEY_ID` / `UGS_PROJECT_SERVICE_KEY_SECRET` (the UGS service account `ci-project`, project role Remote Config Admin, since Remote Config has no environment roles; see `docs/runbooks/secrets.md`; the workflows map them onto the script's generic `UGS_SERVICE_KEY_ID` / `UGS_SERVICE_SECRET`, so another account can reuse the script), `UGS_PROJECT_ID`, `UGS_ENV_ID_DEVELOPMENT`, `UGS_ENV_ID_PRODUCTION` (not used by CI yet: production versions are set by hand).
+- **Secrets:** `UGS_PROJECT_SERVICE_KEY_ID` / `UGS_PROJECT_SERVICE_KEY_SECRET` (the UGS service account `ci-project`, project role Remote Config Admin, since Remote Config has no environment roles; see `docs/runbooks/secrets.md`; the workflows map them onto the script's generic `UGS_SERVICE_KEY_ID` / `UGS_SERVICE_SECRET`, so another account can reuse the script), `UGS_PROJECT_ID`, `UGS_ENV_ID_DEVELOPMENT`, `UGS_ENV_ID_PRODUCTION` (on the `production` GitHub environment; used by Prod Publish Version and Publish Game Data).
 
 ## Adding a flag
 

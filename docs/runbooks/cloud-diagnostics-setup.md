@@ -23,12 +23,10 @@ The project is linked to UGS: `cloudProjectId 1018413c-79e4-42b3-b114-9fdd70b5d3
 
 Both platforms report to the **`development`** UGS environment for internal builds. `UgsEnvironment.Name`
 (`Assets/Scripts/SaveSystem/UgsEnvironment.cs`) returns `"development"` when `UNITY_EDITOR || DEV_ENVIRONMENT`.
-`DEV_ENVIRONMENT` is committed for **both** Android and iPhone in `ProjectSettings.asset`
-(`scriptingDefineSymbols`), so device builds land in `development`, not `production`.
-
-> Before a real **public store release**, strip both `DEV_ENVIRONMENT` defines so builds report to
-> `production`. Crash reporting itself is environment-agnostic, but you want production crashes segmented
-> from internal-test noise.
+`DEV_ENVIRONMENT` is added only by `BuildScript`'s Development variant (internal track, TestFlight from release
+merges), so those builds land in `development`. Store builds (`BuildAndroid` / `BuildIOS`, from Prod Release and
+Release iOS `variant=production`) compile without it and report to `production`, keeping production crashes apart
+from internal-test noise (#416).
 
 ## Manual dashboard steps (one-time)
 

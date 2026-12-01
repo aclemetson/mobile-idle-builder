@@ -120,8 +120,9 @@ Real ads on a developer's own phone risk invalid-traffic flags on the LevelPlay 
 taps). So dev builds use fake ads unless you deliberately turn them off.
 
 - **Which builds:** `FeatureFlags.IsDevBuild` is true in the Editor and in builds compiled with
-  `DEV_ENVIRONMENT` (currently every Android/iOS build, which also points them at the UGS
-  "development" environment). Production builds compile it to false and ignore `ads.test_mode`.
+  `DEV_ENVIRONMENT` (the internal-track and TestFlight dev builds, which also point at the UGS
+  "development" environment). Production builds (`BuildAndroid` / `BuildIOS`, #416) compile it to false and
+  ignore `ads.test_mode`.
 - **Flag:** `ads.test_mode` (bool). The code default is `true`, so a fresh install, or a launch where
   Remote Config hasn't loaded, uses test ads. Create the key as `true` in the **development**
   environment only.

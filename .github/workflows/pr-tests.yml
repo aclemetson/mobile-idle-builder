@@ -92,6 +92,9 @@ jobs:
         with:
           python-version: '3.x'
 
+      - name: Test the version-code rules
+        run: python -m unittest scripts/test_check_version_code.py
+
       - name: Install Google Play API client
         run: pip install --quiet google-api-python-client google-auth
 
