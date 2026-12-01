@@ -42,7 +42,7 @@ device; Google redelivers owned non-consumables). iOS shows a **Restore Purchase
 The entitlement belongs to the **store account**. Any game save that signs in on a device with that
 Google / Apple account gets it back through the receipt.
 
-On a successful purchase, `IAPService.ProcessPurchase` calls
+On a successful purchase (IAP v5: `IAPService.OnPurchasePending`, then `ConfirmPurchase`, #536), `IAPService` calls
 `PremiumShopService.AwardCrystals(amount)`, which adds to `SaveData.paidCurrency` (the ◆ balance)
 and `SaveData.crystalsPurchased` (lifetime audit), then saves.
 

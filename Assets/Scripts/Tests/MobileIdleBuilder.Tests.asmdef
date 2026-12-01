@@ -9,7 +9,8 @@
         "Unity.Entities",
         "Unity.Collections",
         "Unity.Mathematics",
-        "Unity.Services.Core"
+        "Unity.Services.Core",
+        "Unity.Purchasing"
     ],
     "includePlatforms": [
         "Editor"
@@ -22,6 +23,12 @@
     ],
     "autoReferenced": false,
     "defineConstraints": [],
-    "versionDefines": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.purchasing",
+            "expression": "",
+            "define": "UNITY_PURCHASING"
+        }
+    ],
     "noEngineReferences": false
 }
