@@ -4,7 +4,7 @@ using UnityEngine;
 namespace MobileIdleBuilder
 {
     /// <summary>
-    /// Pulls what the server's receipt check (Cloud Code CrystalRedeem) needs out of a Unity IAP receipt (Product.receipt):
+    /// Pulls what the server's receipt check (Cloud Code CrystalRedeem) needs out of a Unity IAP unified receipt (IAP v5 Order.Info.Receipt; the same JSON v4 gave as Product.receipt):
     /// <c>{"Store":"GooglePlay","TransactionID":"...","Payload":"{\"json\":\"...\",\"signature\":\"...\"}"}</c> on Google
     /// Play (purchase data + signature) and <c>{"Store":"AppleAppStore",...,"Payload":"&lt;base64 receipt&gt;"}</c> on iOS.
     /// </summary>

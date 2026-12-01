@@ -36,7 +36,7 @@ recommended replacement (Cloud Code + Cloud Save + Remote Config). Every other p
 | Grant: Cyclotron Kick bonus | `CyclotronProgress.Collect` -> `Credit` | 5◆, at most 6 per UTC day |
 | Grant: rewarded ads | `AdService.GrantReward` -> `Credit` | Crystal Drop 25◆ 1/day; Entropy Surge crystal roll 10◆ up to 24/day |
 | Grant: tournament reward | `Claim(week, economy)` | the server adds it to the ledger; the client adds none (`ApplyReward(serverPaysCrystals)`) |
-| Grant: crystal pack | `IAPService.ProcessPurchase` -> `CrystalWallet.RedeemAsync` -> `CrystalRedeem` | Google Play: signature (license key) + package/product/state; App Store: unverified. One record per order project-wide (`crystal_orders`) |
+| Grant: crystal pack | `IAPService.OnPurchasePending` (IAP v5, was `ProcessPurchase`) -> `CrystalWallet.RedeemAsync` -> `CrystalRedeem` | Google Play: signature (license key) + package/product/state; App Store: unverified. One record per order project-wide (`crystal_orders`) |
 | Spend: shop | `PremiumShopService.TryBuy*` -> `CrystalSpend` | price from the shared `PremiumShopCalculator` tables; refused when short |
 | Spend: research skip | `ResearchService.SkipActive` -> `CrystalSpend` | priced from the reported remaining time, capped at 30 days |
 
