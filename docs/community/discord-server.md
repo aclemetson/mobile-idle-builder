@@ -347,8 +347,8 @@ game's what's-new card shows.
 | every 20 minutes, and when a `from-discord` issue closes or reopens | `discord-sync.yml` | the forum posts | template checks, GitHub issues, status tags (rules in the script's docstring) |
 | weekly (#529, not built yet) | the league job | `#league-results` (webhook) | top players per league; player names only, never player IDs |
 
-Production uploads go to Play as a **draft**, so `#patch-notes` waits for the manual Announce run when the rollout
-actually starts. Publishing `#patch-notes` (an announcement channel) also lets followers' servers get it.
+Production bundles go to a Play testing track and are promoted to production by hand (#416), so `#patch-notes` waits
+for the manual Announce run when the rollout actually starts. Publishing `#patch-notes` (an announcement channel) also lets followers' servers get it.
 
 All of it skips cleanly while its secret is unset, and none of it can fail a release (`continue-on-error` or a
 separate job).

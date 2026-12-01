@@ -6,7 +6,8 @@ unique for the lifetime of the app. We keep the version code in source
 (ProjectSettings.asset, owned by the local pre-commit hook), so this script is
 the gate that rejects a value which:
 
-  * already exists on Google Play (an earlier PR/upload used it), or
+  * would upload a store code (committed x 10 + variant, see MULTIPLIER) that is not
+    above the highest code already on Google Play, or
   * is not greater than the version code currently on the base release branch
     (catches two in-flight PRs that picked the same code before either merged).
 
@@ -30,6 +31,11 @@ import os
 import re
 import subprocess
 import sys
+
+# Builds upload committed * MULTIPLIER + variant (dev 0, QA 1, production 2) as the store code, so the dev
+# and production builds of one commit never collide (#416). Keep in step with
+# Assets/Scripts/Editor/StoreVersion.cs.
+MULTIPLIER = 10
 
 VERSION_CODE_RE = re.compile(r"^\s*AndroidBundleVersionCode:\s*(\d+)\s*$", re.MULTILINE)
 SCOPE = "https://www.googleapis.com/auth/androidpublisher"
@@ -74,6 +80,26 @@ def read_base_branch_code(base_ref, settings_path):
         f"::warning::Base ref '{base_ref}' not available locally; "
         "skipping base-branch comparison (Google Play check still applies)."
     )
+    return None
+
+
+def lowest_store_code(committed):
+    """The smallest code a build of this commit uploads (the Development variant)."""
+    return committed * MULTIPLIER
+
+
+def check(committed, play_max, base_code):
+    """Return an error message, or None when every store build of `committed` is safe to upload.
+
+    Play holds store codes (committed * 10 + variant); the base branch holds a committed code.
+    """
+    if base_code is not None and committed <= base_code:
+        return f"AndroidBundleVersionCode {committed} is not greater than the base branch's {base_code}."
+    if lowest_store_code(committed) <= play_max:
+        return (
+            f"Store code {lowest_store_code(committed)} (AndroidBundleVersionCode {committed} x {MULTIPLIER}) "
+            f"is not greater than {play_max}, the highest code on Google Play."
+        )
     return None
 
 
@@ -131,19 +157,16 @@ def main():
     play_max = google_play_max_code(package_name)
     base_code = read_base_branch_code(base_ref, settings_path)
 
-    floor = max(play_max, base_code or 0)
-    print(f"Proposed version code     : {proposed}")
+    lowest_store = lowest_store_code(proposed)
+    print(f"Committed version code    : {proposed} (store codes {lowest_store}..{lowest_store + MULTIPLIER - 1})")
     print(f"Max on Google Play        : {play_max}")
     print(f"Base branch ({base_ref or 'n/a'}) tip : {base_code if base_code is not None else 'n/a'}")
-    print(f"Must be strictly greater than: {floor}")
 
-    if proposed <= floor:
-        fail(
-            f"AndroidBundleVersionCode {proposed} is not greater than {floor}. "
-            "Bump AndroidBundleVersionCode in ProjectSettings/ProjectSettings.asset."
-        )
+    problem = check(proposed, play_max, base_code)
+    if problem:
+        fail(problem + " Bump AndroidBundleVersionCode in ProjectSettings/ProjectSettings.asset.")
 
-    print(f"OK: version code {proposed} is safe to upload.")
+    print(f"OK: committed code {proposed} (store code {lowest_store}+) is safe to upload.")
 
 
 if __name__ == "__main__":

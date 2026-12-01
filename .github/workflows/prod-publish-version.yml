@@ -1,0 +1,83 @@
+name: Prod Publish Version
+
+# Tells older production builds that a new version is live (#416): sets update.latest.<platform> in the UGS
+# **production** environment, which AppUpdateCheck reads on the splash (docs/agents/feature-flags.md, "App update
+# prompt"). Run it after the store release is live, not when the build is uploaded: Prod Release only puts the
+# bundle on a testing track, and Apple review can take days.
+#
+#   gh workflow run "Prod Publish Version" -f platform=android -f version=0.7.12
+#
+# Optional: minimum forces a blocking update below that version (update.minimum.<platform>), for breaking save or
+# economy changes. Waits for approval on the protected `production` GitHub environment, which holds
+# UGS_ENV_ID_PRODUCTION. Uses the ci-project service account (Remote Config Admin), like the development writes.
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Store whose release went live
+        type: choice
+        options: [android, ios]
+      version:
+        description: The live version (x.y.z, as in bundleVersion)
+        type: string
+        required: true
+      minimum:
+        description: Optional oldest supported version (x.y.z); blank leaves update.minimum unchanged
+        type: string
+        default: ''
+      dry_run:
+        description: Show the change without writing it
+        type: boolean
+        default: false
+
+concurrency:
+  group: prod-publish-version
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Publish ${{ inputs.platform }} ${{ inputs.version }} to production
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      UGS_SERVICE_KEY_ID: ${{ secrets.UGS_PROJECT_SERVICE_KEY_ID }}
+      UGS_SERVICE_SECRET: ${{ secrets.UGS_PROJECT_SERVICE_KEY_SECRET }}
+      UGS_PROJECT_ID: ${{ secrets.UGS_PROJECT_ID }}
+      ENV_ID: ${{ secrets.UGS_ENV_ID_PRODUCTION }}
+      PLATFORM: ${{ inputs.platform }}
+      VERSION: ${{ inputs.version }}
+      MINIMUM: ${{ inputs.minimum }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts
+          persist-credentials: false
+
+      - name: Check inputs
+        shell: pwsh
+        run: |
+          if ($env:VERSION -notmatch '^\d+\.\d+\.\d+$') { Write-Host "::error::version must be x.y.z, got '$env:VERSION'"; exit 1 }
+          if ($env:MINIMUM -and $env:MINIMUM -notmatch '^\d+\.\d+\.\d+$') { Write-Host "::error::minimum must be x.y.z or blank, got '$env:MINIMUM'"; exit 1 }
+          if ($env:MINIMUM -and ([version]$env:MINIMUM -gt [version]$env:VERSION)) { Write-Host "::error::minimum $env:MINIMUM is above the live version $env:VERSION"; exit 1 }
+          if (-not $env:ENV_ID) { Write-Host "::error::UGS_ENV_ID_PRODUCTION is not set on the production environment"; exit 1 }
+
+      - name: Set update.latest
+        shell: pwsh
+        run: |
+          $dry = '${{ inputs.dry_run }}' -eq 'true'
+          ./scripts/set-remote-config.ps1 -EnvironmentId $env:ENV_ID -Key "update.latest.$env:PLATFORM" -Value $env:VERSION -DryRun:$dry
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          "update.latest.$env:PLATFORM = $env:VERSION in production (dry run: $dry)" >> $env:GITHUB_STEP_SUMMARY
+
+      - name: Set update.minimum
+        if: inputs.minimum != ''
+        shell: pwsh
+        run: |
+          $dry = '${{ inputs.dry_run }}' -eq 'true'
+          ./scripts/set-remote-config.ps1 -EnvironmentId $env:ENV_ID -Key "update.minimum.$env:PLATFORM" -Value $env:MINIMUM -DryRun:$dry
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          "update.minimum.$env:PLATFORM = $env:MINIMUM in production (dry run: $dry)" >> $env:GITHUB_STEP_SUMMARY
