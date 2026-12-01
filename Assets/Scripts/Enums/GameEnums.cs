@@ -178,7 +178,8 @@ namespace MobileIdleBuilder
         WorldCraftSpeed,          // additive craft speed in one world only (UpgradeDef.world), e.g. Neutron Economy
         WorldOutput,              // additive output in one world only (UpgradeDef.world), e.g. Fission Yield
         WorldStreamFlow,          // additive Spring flow in one stream world (UpgradeDef.world), e.g. Spring Pressure
-        FreeResearch,             // +1 research per level each run that completes the moment it starts (#491)
+        FreeResearch,             // +1 research per level each run the player may finish at once (#491; chosen since #641)
+        ResearchLabSlots,         // +1 research lab per level: one more research runs at the same time (#641)
     }
 
     public enum AchievementTrigger

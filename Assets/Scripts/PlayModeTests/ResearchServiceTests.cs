@@ -306,29 +306,16 @@ namespace MobileIdleBuilder.PlayModeTests
 
         // ── Research timer ────────────────────────────────────────────────────
 
-        [Test]
-        public void FreeResearch_FirstTimedResearchSkipsItsTimer_ThenTheTimerIsBack()
+        // Runs body with a PersistentUpgradeService holding the given "id:level" upgrades.
+        void WithUpgrades(System.Action body, params string[] levels)
         {
             var upgradesGO = new GameObject("PersistentUpgradeService");
             try
             {
                 var upgrades = upgradesGO.AddComponent<PersistentUpgradeService>();
                 RunAwake(upgrades);
-                upgrades.LoadFromSave(new List<string> { "free_research:1" });
-                SpawnServices();
-                Assert.AreEqual(1, ResearchService.Instance.FreeResearchLeft);
-
-                ResearchService.Instance.Purchase(_resTimed);   // 60 s timer, free
-                Assert.IsTrue(ResearchService.Instance.IsUnlocked(_resTimed.id), "free research finishes at once");
-                Assert.IsFalse(ResearchService.Instance.HasActiveResearch);
-                Assert.AreEqual(900L, _em.GetComponentData<PlayerProgressData>(_playerEntity).BaseCurrency,
-                    "the entropy is still paid");
-                Assert.AreEqual(1, SaveManager.Instance.Current.currentRun.freeResearchUsed);
-                Assert.AreEqual(0, ResearchService.Instance.FreeResearchLeft);
-
-                ResearchService.Instance.Purchase(_resTimed2);  // no free ones left: timed
-                Assert.IsFalse(ResearchService.Instance.IsUnlocked(_resTimed2.id));
-                Assert.IsTrue(ResearchService.Instance.HasActiveResearch);
+                upgrades.LoadFromSave(new List<string>(levels));
+                body();
             }
             finally
             {
@@ -340,6 +327,99 @@ namespace MobileIdleBuilder.PlayModeTests
                     ?.Invoke(svc, null);
                 Object.DestroyImmediate(upgradesGO);
             }
+        }
+
+        [Test]
+        public void FreeResearch_TheTimerRuns_UntilThePlayerChoosesToFinishItFree()
+        {
+            WithUpgrades(() =>
+            {
+                SpawnServices();
+                Assert.AreEqual(1, ResearchService.Instance.FreeResearchLeft);
+
+                ResearchService.Instance.Purchase(_resTimed);   // 60 s timer
+                Assert.IsTrue(ResearchService.Instance.IsActive(_resTimed.id), "starting never spends a free one (#641)");
+                Assert.AreEqual(1, ResearchService.Instance.FreeResearchLeft);
+
+                Assert.IsTrue(ResearchService.Instance.FinishFree(_resTimed.id));
+                Assert.IsTrue(ResearchService.Instance.IsUnlocked(_resTimed.id), "the chosen research finishes at once");
+                Assert.IsFalse(ResearchService.Instance.HasActiveResearch);
+                Assert.AreEqual(900L, _em.GetComponentData<PlayerProgressData>(_playerEntity).BaseCurrency,
+                    "the entropy is still paid");
+                Assert.AreEqual(1, SaveManager.Instance.Current.currentRun.freeResearchUsed);
+                Assert.AreEqual(0, ResearchService.Instance.FreeResearchLeft);
+
+                ResearchService.Instance.Purchase(_resTimed2);
+                Assert.IsFalse(ResearchService.Instance.FinishFree(_resTimed2.id), "none left this run");
+                Assert.IsTrue(ResearchService.Instance.IsActive(_resTimed2.id));
+            }, "free_research:1");
+        }
+
+        [Test]
+        public void FinishFree_FailsForResearchThatIsNotRunning()
+        {
+            WithUpgrades(() =>
+            {
+                SpawnServices();
+                Assert.IsFalse(ResearchService.Instance.FinishFree(_resTimed.id));
+                Assert.AreEqual(0, SaveManager.Instance.Current.currentRun.freeResearchUsed);
+            }, "free_research:2");
+        }
+
+        [Test]
+        public void ParallelLabs_RunsOneMoreResearchPerLevel_AndSavesEveryLab()
+        {
+            WithUpgrades(() =>
+            {
+                SpawnServices();
+                Assert.AreEqual(2, ResearchService.Instance.LabCount);
+
+                ResearchService.Instance.Purchase(_resTimed2);  // 1 h, lab 1
+                ResearchService.Instance.Purchase(_resTimed);   // 60 s, lab 2
+                Assert.IsTrue(ResearchService.Instance.IsActive(_resTimed2.id));
+                Assert.IsTrue(ResearchService.Instance.IsActive(_resTimed.id), "the second lab runs a second research");
+                Assert.IsTrue(ResearchService.Instance.LabsFull);
+                Assert.AreEqual(_resTimed.id, ResearchService.Instance.ActiveResearchId, "the strip shows the first to finish");
+                Assert.IsFalse(ResearchService.Instance.CanPurchase(_resTimed), "a running research can't start again");
+
+                var save = SaveManager.Instance.Current;
+                Assert.AreEqual(_resTimed2.id, save.activeResearchId, "lab 1 keeps the pre-#641 fields");
+                Assert.AreEqual(1, save.currentRun.moreActiveResearch.Count);
+                Assert.AreEqual(_resTimed.id, save.currentRun.moreActiveResearch[0].id);
+
+                Assert.IsTrue(ResearchService.Instance.SkipCost(_resTimed2.id) > ResearchService.Instance.SkipCost(_resTimed.id));
+                save.paidCurrency = 1000;
+                Assert.IsTrue(ResearchService.Instance.Skip(_resTimed2.id), "skip picks the research, not just the first");
+                Assert.IsTrue(ResearchService.Instance.IsUnlocked(_resTimed2.id));
+                Assert.IsTrue(ResearchService.Instance.IsActive(_resTimed.id));
+                Assert.AreEqual(_resTimed.id, save.activeResearchId, "the other research moves to lab 1");
+                Assert.AreEqual(0, save.currentRun.moreActiveResearch.Count);
+            }, "parallel_labs:1");
+        }
+
+        [Test]
+        public void ParallelLabs_RestoresEveryRunningResearchFromTheSave()
+        {
+            var real = Resources.Load<ResearchDatabaseSO>("ResearchDatabase")?.allResearch;
+            if (real == null || real.Length < 2) Assert.Ignore("needs the ResearchDatabase asset");
+            _saveManagerGO = new GameObject("SaveManager");
+            { var sm = _saveManagerGO.AddComponent<SaveManager>(); RunAwake(sm); }
+            var save = SaveManager.Instance.Current;
+            string later = System.DateTime.UtcNow.AddHours(1).ToString("O");
+            ActiveResearchSlots.Write(save, new List<ActiveResearchEntry>
+            {
+                new ActiveResearchEntry { id = real[0].id, completeUtc = later },
+                new ActiveResearchEntry { id = real[1].id, completeUtc = System.DateTime.UtcNow.AddSeconds(-5).ToString("O") },
+            });
+            _serviceGO = new GameObject("ResearchService");
+            var svc = _serviceGO.AddComponent<ResearchService>();
+            RunAwake(svc);
+            RunStart(svc);
+
+            Assert.IsTrue(ResearchService.Instance.IsActive(real[0].id), "lab 1 still running");
+            Assert.IsTrue(ResearchService.Instance.IsUnlocked(real[1].id), "lab 2 finished while the app was closed");
+            Assert.AreEqual(real[0].id, save.activeResearchId);
+            Assert.AreEqual(0, save.currentRun.moreActiveResearch.Count);
         }
 
         [Test]
@@ -394,7 +474,7 @@ namespace MobileIdleBuilder.PlayModeTests
         }
 
         [Test]
-        public void OneAtATime_BlocksStartingSecondResearch()
+        public void OneLab_BlocksStartingSecondResearch()
         {
             SpawnServices();
             ResearchService.Instance.Purchase(_resTimed);   // starts a timer
@@ -462,10 +542,13 @@ namespace MobileIdleBuilder.PlayModeTests
 
         // ── Helpers ───────────────────────────────────────────────────────────
 
-        static void SetActiveCompleteUtc(ResearchService svc, System.DateTime when) =>
-            typeof(ResearchService)
-                .GetField("_activeCompleteUtc", BindingFlags.Instance | BindingFlags.NonPublic)
-                .SetValue(svc, when);
+        static void SetActiveCompleteUtc(ResearchService svc, System.DateTime when)
+        {
+            var labs = (List<(ResearchSO, System.DateTime)>)typeof(ResearchService)
+                .GetField("_active", BindingFlags.Instance | BindingFlags.NonPublic)
+                .GetValue(svc);
+            for (int i = 0; i < labs.Count; i++) labs[i] = (labs[i].Item1, when);
+        }
 
         static void RunStart(MonoBehaviour mb) =>
             mb.GetType()

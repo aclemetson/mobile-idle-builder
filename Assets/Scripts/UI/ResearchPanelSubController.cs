@@ -9,7 +9,7 @@ namespace MobileIdleBuilder
     /// <summary>
     /// The Research panel (research-panel in GameHUD.uxml) (#286, moved out of HUDController): the tree and the
     /// list (toggle remembered in PlayerPrefs), one tab per unlocked world, research cards with cost / Start, the
-    /// live countdown and two-tap Skip on the active research, and the 1 Hz affordability refresh.
+    /// live countdown, two-tap Skip and Finish free on each running research, and the 1 Hz affordability refresh.
     /// HUDController still owns the drawer: it closes other panels before <see cref="Open"/>, raises
     /// OnResearchPanelOpened for the tutorial, and keeps the shared formatters (FormatResearchTimer,
     /// ResearchTimeText, ShortNumber). Sibling MonoBehaviour on the HUD GameObject (added at runtime when missing).
@@ -28,7 +28,8 @@ namespace MobileIdleBuilder
 
         VisualElement   _panel;
         ScrollView      _list;
-        Label           _countdownLabel;     // live countdown on the in-progress card
+        // Running research cards on screen (one per lab, #641): live countdown + skip button, refreshed at 1 Hz.
+        readonly List<(ResearchSO research, Label countdown, Button skip)> _activeRows = new();
         ResearchTreeView _tree;              // #337: shown instead of the list once the tutorial is done
         Button          _modeBtn;
         bool            _treeMode = true;
@@ -39,7 +40,6 @@ namespace MobileIdleBuilder
         string          _selectedId;
         bool            _focusPending;
         ResearchBlock[] _blocks;
-        Button          _skipBtn;
         bool            _skipConfirming;
         IVisualElementScheduledItem _ticker;
 
@@ -224,7 +224,7 @@ namespace MobileIdleBuilder
             HUDController.SetElementVisible(_tabs, shown > 1);
         }
 
-        // Updates just the active card's countdown + skip cost each second, so an open inline
+        // Updates just the running cards' countdowns + skip costs each second, so an open inline
         // skip confirm is not blown away by a full rebuild.
         void UpdateCountdown()
         {
@@ -236,16 +236,18 @@ namespace MobileIdleBuilder
 
             if (_service == null || !_service.HasActiveResearch) return;
 
-            double rem = _service.ActiveRemainingSeconds;
-            if (_countdownLabel != null)
-                _countdownLabel.text = $"⏳ {HudText.FormatResearchTimer(rem)}";
-
-            if (_skipBtn != null && !_skipConfirming)
+            long crystals = SaveManager.Instance?.Current?.paidCurrency ?? 0;
+            foreach (var (research, countdown, skip) in _activeRows)
             {
-                long cost     = _service.ActiveSkipCost;
-                long crystals = SaveManager.Instance?.Current?.paidCurrency ?? 0;
-                _skipBtn.text = $"Skip  ♦{cost:N0}";
-                _skipBtn.SetEnabled(crystals >= cost);
+                if (research == null) continue;
+                if (countdown != null)
+                    countdown.text = $"⏳ {HudText.FormatResearchTimer(_service.RemainingSeconds(research.id))}";
+                if (skip != null && !_skipConfirming)
+                {
+                    long cost = _service.SkipCost(research.id);
+                    skip.text = $"Skip  ♦{cost:N0}";
+                    skip.SetEnabled(crystals >= cost);
+                }
             }
         }
 
@@ -260,7 +262,7 @@ namespace MobileIdleBuilder
             if (!_ecsReady || _progressQuery.IsEmpty) return;
 
             long entropy = CurrentEntropy;
-            bool labBusy = _service.HasActiveResearch;
+            bool labBusy = _service.LabsFull;
 
             // labBusy is part of the key, not just entropy: when a research finishes the lab frees
             // up and every other Start button becomes live again at unchanged entropy.
@@ -279,10 +281,10 @@ namespace MobileIdleBuilder
             }
         }
 
-        /// <summary>The Start button's label: "Lab busy", "Later" while the tutorial holds this research back
-        /// (TutorialResearchPolicy), else "Start".</summary>
+        /// <summary>The Start button's label: "Lab busy" ("Labs busy" with Parallel Labs), "Later" while the
+        /// tutorial holds this research back (TutorialResearchPolicy), else "Start".</summary>
         string StartText(bool labBusy, ResearchSO research) =>
-            labBusy ? "Lab busy"
+            labBusy ? (_service.LabCount > 1 ? "Labs busy" : "Lab busy")
             : !TutorialResearchPolicy.CanBuy(research.id, _service.IsUnlocked) ? "Later"
             : "Start";
 
@@ -291,9 +293,8 @@ namespace MobileIdleBuilder
             if (_list == null) return;
             _list.Clear();
 
-            // Reset per-build references for the active-research card (reassigned below if present).
-            _countdownLabel = null;
-            _skipBtn        = null;
+            // Reset per-build references for the running-research cards (re-added below if present).
+            _activeRows.Clear();
             _skipConfirming = false;
 
             // The rows about to be discarded must not be refreshed after their elements are gone, and the entropy
@@ -372,13 +373,13 @@ namespace MobileIdleBuilder
         {
             ResearchTreeView.NodeState State(ResearchSO r) =>
                 _service.IsUnlocked(r.id) ? ResearchTreeView.NodeState.Done
-                : _service.HasActiveResearch && _service.ActiveResearchId == r.id ? ResearchTreeView.NodeState.Active
+                : _service.IsActive(r.id) ? ResearchTreeView.NodeState.Active
                 : PrereqsMet(r) ? ResearchTreeView.NodeState.Available
                 : ResearchTreeView.NodeState.Locked;
             string Meta(ResearchSO r) => State(r) switch
             {
                 ResearchTreeView.NodeState.Done      => "Researched",
-                ResearchTreeView.NodeState.Active    => $"In progress · {HudText.FormatResearchTimer(_service.ActiveRemainingSeconds)}",
+                ResearchTreeView.NodeState.Active    => $"In progress · {HudText.FormatResearchTimer(_service.RemainingSeconds(r.id))}",
                 ResearchTreeView.NodeState.Available => $"◈ {HudText.ShortNumber(_service.EffectiveCost(r))}" + (currentEntropy >= _service.EffectiveCost(r) ? "  Ready" : ""),
                 _ => WorldLockText(r) ?? $"Locked · ◈ {HudText.ShortNumber(_service.EffectiveCost(r))}",
             };
@@ -451,8 +452,8 @@ namespace MobileIdleBuilder
                     card.Add(effectLabel);
                 }
 
-            bool isActive = _service.HasActiveResearch && _service.ActiveResearchId == research.id;
-            bool labBusy  = _service.HasActiveResearch && !isActive;
+            bool isActive = _service.IsActive(research.id);
+            bool labBusy  = _service.LabsFull && !isActive;
             if (isActive) card.AddToClassList("research-card--in-progress");
 
             if (unlocked) return card;
@@ -472,11 +473,12 @@ namespace MobileIdleBuilder
             }
             else if (isActive)
             {
-                // In-progress: live countdown + skip-for-crystals
-                _countdownLabel = new Label($"⏳ {HudText.FormatResearchTimer(_service.ActiveRemainingSeconds)}");
-                _countdownLabel.AddToClassList("research-card-cost");
-                footer.Add(_countdownLabel);
-                BuildSkipUi(footer);
+                // In-progress: live countdown, Finish free (while the run has some, #641) and skip-for-crystals
+                var countdown = new Label($"⏳ {HudText.FormatResearchTimer(_service.RemainingSeconds(research.id))}");
+                countdown.AddToClassList("research-card-cost");
+                footer.Add(countdown);
+                BuildFreeUi(footer, research);
+                _activeRows.Add((research, countdown, BuildSkipUi(footer, research)));
             }
             else
             {
@@ -516,26 +518,45 @@ namespace MobileIdleBuilder
             return card;
         }
 
-        // Skip button for the in-progress research. First tap reveals a Confirm/Cancel row so
-        // spending crystals is always a deliberate two-tap action (no generic confirm modal exists).
-        void BuildSkipUi(VisualElement footer)
+        // Free Research (#491): shown on a running research while the run has free ones left, so the player
+        // spends them on the timers they choose (#641). One tap: the entropy is already paid, nothing else is spent.
+        void BuildFreeUi(VisualElement footer, ResearchSO research)
         {
-            long cost     = _service.ActiveSkipCost;
+            int left = _service.FreeResearchLeft;
+            if (left <= 0) return;
+            var free = new Button { text = FreeButtonText(left), name = "btn-research-free" };
+            free.AddToClassList("craft-btn");
+            free.clicked += () =>
+            {
+                _service.FinishFree(research.id); // completion fires OnResearchUnlocked → rebuild
+                BuildList();
+            };
+            footer.Add(free);
+        }
+
+        /// <summary>The Finish free button: "Finish free (2)" with the free research this run has left.</summary>
+        internal static string FreeButtonText(int left) => $"Finish free ({left})";
+
+        // Skip button for a running research. First tap reveals a Confirm/Cancel row so
+        // spending crystals is always a deliberate two-tap action (no generic confirm modal exists).
+        Button BuildSkipUi(VisualElement footer, ResearchSO research)
+        {
+            long cost     = _service.SkipCost(research.id);
             long crystals = SaveManager.Instance?.Current?.paidCurrency ?? 0;
 
-            _skipBtn = new Button { text = $"Skip  ♦{cost:N0}" };
-            _skipBtn.AddToClassList("craft-btn");
-            _skipBtn.SetEnabled(crystals >= cost);
-            _skipBtn.clicked += () =>
+            var skipBtn = new Button { text = $"Skip  ♦{cost:N0}" };
+            skipBtn.AddToClassList("craft-btn");
+            skipBtn.SetEnabled(crystals >= cost);
+            skipBtn.clicked += () =>
             {
                 _skipConfirming = true;
-                footer.Remove(_skipBtn);
+                footer.Remove(skipBtn);
 
-                var confirm = new Button { text = $"Confirm  ♦{_service.ActiveSkipCost:N0}" };
+                var confirm = new Button { text = $"Confirm  ♦{_service.SkipCost(research.id):N0}" };
                 confirm.AddToClassList("craft-btn");
                 confirm.clicked += () =>
                 {
-                    _service.SkipActive(); // completion fires OnResearchUnlocked → rebuild
+                    _service.Skip(research.id); // completion fires OnResearchUnlocked → rebuild
                     BuildList();
                 };
 
@@ -547,7 +568,8 @@ namespace MobileIdleBuilder
                 footer.Add(confirm);
                 footer.Add(cancel);
             };
-            footer.Add(_skipBtn);
+            footer.Add(skipBtn);
+            return skipBtn;
         }
     }
 }

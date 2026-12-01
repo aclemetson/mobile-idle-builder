@@ -129,7 +129,7 @@ Gas Compression (Chemistry, one node) is also an improvement at 15 min. Appraisa
 
 **Skip cost (crystals):** `max(1, ceil(remaining_seconds / 3600 × 150))◆` — the documented 150◆/skip-hour anchor against time remaining (`PremiumShopCalculator.CalcResearchSkipCost`). Early research skips cost only 1–2◆; the deepest 4h research costs ~600◆ at full timer. Spent against `SaveData.paidCurrency` in `ResearchService.SkipActive()`.
 
-**Reduction:** the **Research Overdrive** prestige upgrade (`ResearchSpeed` effect) cuts timer length 5%/level up to −50%; applied at research start via `ResearchService.EffectiveDurationSeconds` (a later purchase does not retroactively shorten an in-flight timer).
+**Reduction:** the **Research Overdrive** prestige upgrade (`ResearchSpeed` effect) cuts timer length 5%/level up to −75% (15 levels since #641, `ResearchService.MaxTimerCut`); applied at research start via `ResearchService.EffectiveDurationSeconds` (a later purchase does not retroactively shorten an in-flight timer).
 
 **Logistics gates (per-building capacity upgrades are research-gated).** Each building has three per-building upgrade tracks bought with entropy in the inspector: speed (`upgrade_levels`), output capacity (`storage_upgrade_levels`), and input capacity (`input_upgrade_levels`). Speed is always available; both capacity tracks appear once Surplus Containment is purchased (gate checked in `HUDBuildingInspectorSubController` via `ResearchService.IsUnlocked`):
 
@@ -137,9 +137,9 @@ Gas Compression (Chemistry, one node) is also an improvement at 15 min. Appraisa
 |---|---|---|---|---|
 | `surplus_containment` | Engineering | `automation_i` | 110,000e (`cost_multiplier` 2: twice its curve position) | Output **and** Input Capacity upgrades. Feedstock Buffers (input capacity) was merged in 2026-11-19; saves that owned or were researching it get Surplus Containment (`ResearchService.MergedResearch`). |
 
-## Prestige shop (13 permanent upgrades — `PersistentUpgradeService.cs:48-130`)
+## Prestige shop (core permanent upgrades — `PersistentUpgradeService.cs:48-130`)
 
-All bought with prestige currency (✦); costs roughly double per level (≈5 → 5,400✦ range). The 13 live upgrade ids (no others exist — there is no "Decay Mastery"):
+All bought with prestige currency (✦); costs roughly double per level (≈5 → 5,400✦ range). The core upgrade ids (world tracks below) (no others exist — there is no "Decay Mastery"):
 
 | id | Name | Effect | Levels |
 |---|---|---|---|
@@ -151,15 +151,16 @@ All bought with prestige currency (✦); costs roughly double per level (≈5 �
 | `quantum_yield` | Quantum Yield | +10% recipe output | 20 |
 | `efficient_layouts` | Efficient Layouts | −5% building cost (max −30%) | per-lvl |
 | `turnkey_builder` | Turnkey Builder | +1 pre-placed Harvester / run | per-lvl |
-| `research_overdrive` | Research Overdrive | −5% research timer (max −50%; prereq Memory Resonance 2) | 10 |
-| `free_research` | Free Research | +1 research per run that finishes the moment it starts (entropy still paid; `ResearchService.FreeResearchLeft`, counted in `CurrentRunData.freeResearchUsed`, reset by prestige; research already instant doesn't use one); 25✦ → 1,800✦, prereq Research Overdrive 1 (#491) | 10 |
+| `research_overdrive` | Research Overdrive | −5% research timer (max −75%; 15 levels since #641, levels 11-15 3,600→10,000✦; prereq Memory Resonance 2) | 15 |
+| `free_research` | Free Research | +1 research per run the player may finish at once (entropy still paid). Since #641 nothing is automatic: a running research shows **Finish free (N)** and the player picks which timer to spend it on (`ResearchService.FinishFree`, `FreeResearchLeft`, counted in `CurrentRunData.freeResearchUsed`, reset by prestige); 25✦ → 1,800✦, prereq Research Overdrive 1 (#491) | 10 |
+| `parallel_labs` | Parallel Labs | +1 research lab: one more research runs at the same time (`ResearchLabSlots`, `ResearchService.LabCount`; every run starts with one lab). 300 / 2,000 / 8,000✦, about the Silicon, Iron and Ecosystem walls; prereq Research Overdrive 2 (#641) | 3 |
 | `entropy_echo` | Entropy Echo | +5% prestige currency earned / run | 10 |
 | `idle_time_cap` | Dormant Resonance | +30 min idle runtime (base 30 min, max 12h; 23 levels, 5✦ → 700✦, no prereq) | 23 |
 | `idle_collection_rate` | Idle Efficiency | +5% idle collection rate (base 20%, max 100%) | per-lvl |
 | `salvage_protocols` | Salvage Protocols | +10% removal refund (base 50%, max 100%; prereq Efficient Layouts 1) | 5 |
 | `surplus_resale` | Surplus Brokerage | +10% of the Demon price for auto-sold unused items (base 50%, max 100%) | 5 |
 
-**Deep-game tails (#501, 2026-11-24):** a first pass to the Dyson Node earns about 24k✦ and the 4-year Ascension plan about 700k✦ (`scripts/item_timeline.py` `WALLS` / `ASCENSION`), while the shop held about 86k✦ and its cheap core upgrades maxed by the third wall. The uncapped, live tracks got longer tails, each extra level costing x1.25 (Quantum Yield), x1.3 (Assembly Line, Echo, world tracks) or x1.45 (Memory Resonance) the last: Memory Resonance 5→10, Assembly Line 5→20, Quantum Yield 10→20, Entropy Echo 4→10, Fission Yield 6→15, Neutron Economy 5→15, Spring Pressure 6→12, Catalysis / Growth Media / Furnace Heat / Precision 8→15. The shop now holds about 680k✦, and its priciest level is 48k✦ (Quantum Yield 20, about two loops). Not extended: capped effects (Research Overdrive, idle cap/rate, Salvage, Surplus, Quick Hands, Efficient Layouts), the flat Entropy Headstart, and Expanded Vault / Turnkey Builder, whose effects are not wired yet. `scripts/prestige_plan.py` now reads every cost from `PersistentUpgradeService.cs`. `UpgradeLevelDepthTests` guards this.
+**Deep-game tails (#501, 2026-11-24):** a first pass to the Dyson Node earns about 24k✦ and the 4-year Ascension plan about 700k✦ (`scripts/item_timeline.py` `WALLS` / `ASCENSION`), while the shop held about 86k✦ and its cheap core upgrades maxed by the third wall. The uncapped, live tracks got longer tails, each extra level costing x1.25 (Quantum Yield), x1.3 (Assembly Line, Echo, world tracks) or x1.45 (Memory Resonance) the last: Memory Resonance 5→10, Assembly Line 5→20, Quantum Yield 10→20, Entropy Echo 4→10, Fission Yield 6→15, Neutron Economy 5→15, Spring Pressure 6→12, Catalysis / Growth Media / Furnace Heat / Precision 8→15. The shop now holds about 680k✦, and its priciest level is 48k✦ (Quantum Yield 20, about two loops). Not extended: capped effects (Research Overdrive until #641 took it to 15 levels, idle cap/rate, Salvage, Surplus, Quick Hands, Efficient Layouts), the flat Entropy Headstart, and Expanded Vault / Turnkey Builder, whose effects are not wired yet. `scripts/prestige_plan.py` now reads every cost from `PersistentUpgradeService.cs`. `UpgradeLevelDepthTests` guards this.
 
 **Retired research (2026-11-24):** Rapid Extraction I/II (field tap cooldown -15% / -20%) left the tree, since nobody taps fields once Automation I's harvesters arrive. Transportation I now follows Automation I. Saves drop the nodes; a running timer on one is cancelled and refunded (`ResearchService.RetiredResearch`). The tap-cooldown machinery (`ResearchSO.fieldCooldownMult`, the Quick Hands prestige upgrade) is unchanged.
 

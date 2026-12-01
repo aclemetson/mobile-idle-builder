@@ -103,7 +103,13 @@ namespace MobileIdleBuilder
             if (tutorialDone && idleCapSeconds > 0)
                 inputs.StorageFullIn = TimeSpan.FromSeconds(idleCapSeconds);
 
-            inputs.ResearchDoneIn = Until(save.activeResearchCompleteUtc, gameNow);
+            // Parallel Labs (#641): the research that finishes first.
+            foreach (var lab in ActiveResearchSlots.Read(save))
+            {
+                var left = Until(lab.completeUtc, gameNow);
+                if (left.HasValue && (!inputs.ResearchDoneIn.HasValue || left.Value < inputs.ResearchDoneIn.Value))
+                    inputs.ResearchDoneIn = left;
+            }
 
             double craftLeft = CraftQueue.SecondsRemaining(save.currentRun?.craftQueue, gameNow);
             if (craftLeft > 0) inputs.CraftDoneIn = TimeSpan.FromSeconds(craftLeft);
