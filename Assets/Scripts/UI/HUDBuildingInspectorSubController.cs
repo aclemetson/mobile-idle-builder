@@ -13,10 +13,6 @@ namespace MobileIdleBuilder
     /// </summary>
     public class HUDBuildingInspectorSubController : MonoBehaviour
     {
-        // Research ids that gate the per-building capacity upgrades (must match game_data.json research ids).
-        // Surplus Containment unlocks both capacity tracks (Feedstock Buffers was merged into it, 2026-11-19).
-        private const string OutputCapacityResearchId = "surplus_containment";
-        private const string InputCapacityResearchId  = "surplus_containment";
 
         private VisualElement _buildingInspectorPanel;
         private VisualElement _inspectorStatic;    // pinned above the scrolls: progress bar + one line of buffer chips
@@ -728,9 +724,11 @@ namespace MobileIdleBuilder
         /// and pull the rows below it up under the finger. <paramref name="nextDesc"/> null = no next level.
         /// </summary>
         private void AddUpgradeRow(string title, int currentLevel, int maxLevel, bool isMaxed,
-                                   string nextDesc, int nextCost, System.Action onBuy)
+                                   string nextDesc, int nextCost, System.Action onBuy, string lockedText = null)
         {
-            bool canUpgrade = !isMaxed && nextDesc != null;
+            // lockedText: the next level exists but research hasn't opened it yet ("Needs Surplus Containment III").
+            bool locked     = !isMaxed && lockedText != null;
+            bool canUpgrade = !isMaxed && !locked && nextDesc != null;
 
             var row = _ui.Take<VisualElement>(_inspectorUpgrades, "upgrade-row");
             row.AddToClassList("upgrade-row");
@@ -742,7 +740,8 @@ namespace MobileIdleBuilder
             _ui.Label(header, "level", isMaxed ? $"Lv {currentLevel} / {maxLevel}  MAX" : $"Lv {currentLevel} / {maxLevel}",
                       "upgrade-row-level");
 
-            _ui.Label(row, "desc", canUpgrade ? nextDesc : "Maximum level reached", "upgrade-row-desc");
+            _ui.Label(row, "desc", locked ? $"{nextDesc} · {lockedText}" : canUpgrade ? nextDesc : "Maximum level reached",
+                      "upgrade-row-desc");
 
             bool canAfford = canUpgrade && GetBaseCurrency() >= nextCost;
 
@@ -753,7 +752,7 @@ namespace MobileIdleBuilder
             if (canUpgrade && !canAfford) costLabel.AddToClassList("upgrade-row-cost--unaffordable");
 
             var btn = _ui.Take<Button>(footer, "buy");
-            string btnText = canUpgrade ? "Upgrade" : "Maxed";
+            string btnText = canUpgrade ? "Upgrade" : locked ? "Locked" : "Maxed";
             if (btn.text != btnText) btn.text = btnText;
             btn.AddToClassList("craft-btn");
             btn.SetEnabled(canAfford);
@@ -763,13 +762,13 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>
-        /// Capacity upgrades (input/output) are gated behind dedicated research. Returns true only once
-        /// the unlocking research has been purchased; treats a missing service as "not unlocked".
+        /// The Surplus Containment line's CapacityLevel total (0 with no research or no service): level N of the line
+        /// opens capacity level N + 1 (<see cref="CapacityRules"/>).
         /// </summary>
-        private static bool IsCapacityUpgradeUnlocked(string researchId)
+        private static float CapacityEffect()
         {
             var svc = ResearchService.Instance;
-            return svc != null && svc.IsUnlocked(researchId);
+            return svc != null ? svc.GetEffectTotal(ResearchEffectType.CapacityLevel) : 0f;
         }
 
         /// <summary>
@@ -789,7 +788,8 @@ namespace MobileIdleBuilder
         private void AddStorageUpgradeSection(Entity entity, BuildingSO so, BuildingData bd)
         {
             if (so.storageUpgradeLevels == null || so.storageUpgradeLevels.Length == 0) return;
-            if (!IsCapacityUpgradeUnlocked(OutputCapacityResearchId)) return;
+            float capacity = CapacityEffect();
+            if (CapacityRules.OpenLevel(capacity) <= 1) return;   // the Surplus Containment line opens these
 
             int  currentLevel = bd.StorageUpgradeLevel < 1 ? 1 : bd.StorageUpgradeLevel;
             int  maxLevel     = so.MaxStorageLevel();
@@ -800,7 +800,8 @@ namespace MobileIdleBuilder
             AddUpgradeRow("Storage Upgrade", currentLevel, maxLevel, isMaxed,
                           next.HasValue ? $"{next.Value.maxOutputItems} item output buffer" : null,
                           next?.costBaseCurrency ?? 0,
-                          () => OnStorageUpgradeBought(entity, so, capturedNextLevel));
+                          () => OnStorageUpgradeBought(entity, so, capturedNextLevel),
+                          isMaxed ? null : CapacityRules.LockedText(capturedNextLevel, capacity));
         }
 
         private void OnSpeedUpgradeBought(Entity entity, BuildingSO so, int nextLevel)
@@ -880,7 +881,8 @@ namespace MobileIdleBuilder
         private void AddInputUpgradeSection(Entity entity, BuildingSO so, BuildingData bd)
         {
             if (so.inputUpgradeLevels == null || so.inputUpgradeLevels.Length == 0) return;
-            if (!IsCapacityUpgradeUnlocked(InputCapacityResearchId)) return;
+            float capacity = CapacityEffect();
+            if (CapacityRules.OpenLevel(capacity) <= 1) return;   // the Surplus Containment line opens these
 
             int  currentLevel = bd.InputUpgradeLevel < 1 ? 1 : bd.InputUpgradeLevel;
             int  maxLevel     = so.MaxInputLevel();
@@ -891,7 +893,8 @@ namespace MobileIdleBuilder
             AddUpgradeRow("Input Upgrade", currentLevel, maxLevel, isMaxed,
                           next.HasValue ? $"{next.Value.maxInputItems} item input buffer" : null,
                           next?.costBaseCurrency ?? 0,
-                          () => OnInputUpgradeBought(entity, so, capturedNextLevel));
+                          () => OnInputUpgradeBought(entity, so, capturedNextLevel),
+                          isMaxed ? null : CapacityRules.LockedText(capturedNextLevel, capacity));
         }
 
         private void OnInputUpgradeBought(Entity entity, BuildingSO so, int nextLevel)

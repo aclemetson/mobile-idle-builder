@@ -14,31 +14,30 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ResearchSO
   id: transportation_2
   displayName: Transportation II
-  description: Doubles conveyor belt speed again (8 items/s per belt), so Lv4 buildings
-    can run full.
+  description: Belts run 140% as fast as at the start of the run (2.8 items/s per
+    belt).
   icon: {fileID: 0}
   branch: 3
   prerequisites:
   - {fileID: 11400000, guid: ce913068fb689d64ba2bc135512066d0, type: 2}
-  depthInTree: 1
+  depthInTree: 4
   block: foundations
   treeX: -1
   treeY: -1
   requiredWorld: 
   world: world_physics
   track: 1
-  costBaseCurrency: 401000
+  costBaseCurrency: 131000
   costPrestigeCurrency: 0
-  durationSeconds: 1800
+  durationSeconds: 1170
   fieldCooldownMult: 1
   effects:
   - type: 0
-    value: 2
+    value: 0.2
   unlocksItems: []
   unlocksRecipes: []
   unlocksBuildings: []
   unlocksGridExpansion: 0
-  unlocksResearch:
-  - {fileID: 11400000, guid: 2c81d4a27103bdb4a9e076e504fba132, type: 2}
+  unlocksResearch: []
   resetsOnPrestige: 1
   codexEntry: 

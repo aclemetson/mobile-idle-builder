@@ -10,18 +10,11 @@ namespace MobileIdleBuilder
     /// </summary>
     public static class OverpassRules
     {
-        public const string ResearchId   = "overpasses";
-        public const string ResearchIdII = "overpasses_ii";
-        public const int    SpanI  = 4;   // tiles crossed with Overpasses
-        public const int    SpanII = 8;   // with Overpasses II
-
-        /// <summary>How many tiles an overpass may cross: 0 (locked), 4 or 8.</summary>
-        public static int MaxSpan(Func<string, bool> researched)
-        {
-            if (researched == null) return 0;
-            if (researched(ResearchIdII)) return SpanII;
-            return researched(ResearchId) ? SpanI : 0;
-        }
+        /// <summary>
+        /// How many tiles an overpass may cross: the OverpassSpan research total (Overpasses I gives 4, II-V add 2
+        /// each, so 4..12; 0 = locked, #641 lines 2026-12-01).
+        /// </summary>
+        public static int MaxSpan(float spanEffect) => Math.Max(0, (int)Math.Round(spanEffect));
 
         /// <summary>Tiles strictly between <paramref name="a"/> and <paramref name="b"/> on a straight line (0 = adjacent).</summary>
         public static int Crossed(Vector2Int a, Vector2Int b) => Mathf.Abs(b.x - a.x) + Mathf.Abs(b.y - a.y) - 1;

@@ -79,6 +79,7 @@ namespace MobileIdleBuilder
         void Update()
         {
             TickConveyorPulse();
+            RepaintIfAreaChanged();
             var svc = WorldService.Instance;
             if (svc == null) return;
             int w = svc.ActiveIndex;
@@ -167,6 +168,42 @@ namespace MobileIdleBuilder
         }
 
         public bool IsInBounds(int x, int y) => x >= 0 && x < width && y >= 0 && y < height;
+
+        /// <summary>
+        /// On the map AND inside the buildable area (<see cref="BuildAreaRules"/>: the Physics map starts at 12x12
+        /// and grows with Grid Expansion). Placement of buildings, belts and fields asks this; looking, tapping and
+        /// removing still use <see cref="IsInBounds"/>, so anything already outside keeps working.
+        /// </summary>
+        public bool IsBuildable(int x, int y) =>
+            IsInBounds(x, y) && (!BuildAreaApplies() || BuildAreaRules.Contains(x, y, BuildAreaRings(), width, height));
+
+        static bool BuildAreaApplies() => BuildAreaRules.AppliesTo(WorldGate.ActiveWorldId());
+
+        static int BuildAreaRings()
+        {
+            var svc = ResearchService.Instance;
+            return svc != null ? svc.BuildAreaRings : 0;
+        }
+
+        // Locked tiles (outside the buildable area) are drawn as a dim copy of the floor.
+        const float LockedTileBrightness = 0.35f;
+        const float LockedTileAlpha      = 0.45f;
+        int  _paintedRings = -1;
+        bool _paintedApplies;
+
+        // Polled each frame (two compares): the area changes on a Grid Expansion unlock, a load, a prestige or a
+        // world switch, and repaints the whole map only then.
+        void RepaintIfAreaChanged()
+        {
+            int  rings   = BuildAreaRings();
+            bool applies = BuildAreaApplies();
+            if (rings == _paintedRings && applies == _paintedApplies) return;
+            _paintedRings = rings; _paintedApplies = applies;
+            if (_tiles == null) return;
+            for (int x = 0; x < width; x++)
+                for (int y = 0; y < height; y++)
+                    RestoreCell(x, y);
+        }
 
         /// <summary>
         /// Maps a world-space ground point to the grid cell whose CENTER is nearest.
@@ -549,6 +586,9 @@ namespace MobileIdleBuilder
                 color = occupiedColor;
             else if (_fieldTileColors.TryGetValue(key, out var fieldColorRaw))
                 color = Color.Lerp(tileColor, fieldColorRaw * _worldFieldTint, FieldTileTintStrength);
+            else if (!IsBuildable(x, y))
+                color = new Color(tileColor.r * LockedTileBrightness, tileColor.g * LockedTileBrightness,
+                                  tileColor.b * LockedTileBrightness, tileColor.a * LockedTileAlpha);
             else
                 color = tileColor;
             SetColor(tile.GetComponent<MeshRenderer>(), color);

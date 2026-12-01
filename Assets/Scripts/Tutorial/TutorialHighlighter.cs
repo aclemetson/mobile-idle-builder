@@ -523,7 +523,7 @@ namespace MobileIdleBuilder
         private float CellSize => gridRenderer != null ? gridRenderer.CellSize : 1f;
 
         private bool IsBeltFree(Vector2Int c) =>
-            gridRenderer != null && gridRenderer.IsInBounds(c.x, c.y)
+            gridRenderer != null && gridRenderer.IsBuildable(c.x, c.y)   // inside the build area (Grid Expansion)
             && (GridOccupancy.Instance == null || !GridOccupancy.Instance.IsOccupied(c.x, c.y));
 
         private bool IsBuildable(Vector2Int c) => IsBeltFree(c) && FieldGenerator.GetFieldAt(c.x, c.y) == null;
