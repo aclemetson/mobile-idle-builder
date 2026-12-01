@@ -1044,6 +1044,7 @@ namespace MobileIdleBuilder
                 foreach (var c in FootprintCells(x, y))
                 {
                     if (!gridRenderer.IsInBounds(c.x, c.y)) return PlacementBlock.OffGrid;
+                    if (!gridRenderer.IsBuildable(c.x, c.y)) return PlacementBlock.Locked;
                     if (GridOccupancy.Instance != null && GridOccupancy.Instance.IsOccupied(c.x, c.y)) return PlacementBlock.Occupied;
                     if (FieldGenerator.GetFieldAt(c.x, c.y) != null && !IsMovedFieldCell(c)) return PlacementBlock.OnField;
                 }
@@ -1053,6 +1054,7 @@ namespace MobileIdleBuilder
             if (_pending.building == null)
             {
                 if (!gridRenderer.IsInBounds(x, y)) return PlacementBlock.OffGrid;
+                if (!gridRenderer.IsBuildable(x, y)) return PlacementBlock.Locked;
                 return IsOccupiedByOther(x, y) ? PlacementBlock.Occupied : PlacementBlock.None;
             }
 
@@ -1064,6 +1066,7 @@ namespace MobileIdleBuilder
                 {
                     int cx = x + dx, cy = y + dy;
                     if (!gridRenderer.IsInBounds(cx, cy)) return PlacementBlock.OffGrid;
+                    if (!gridRenderer.IsBuildable(cx, cy)) return PlacementBlock.Locked;
                     var occ = GridOccupancy.Instance;
                     if (CellBlocksBuilding(IsOccupiedByOther(cx, cy), occ != null && occ.IsConveyorCell(cx, cy),
                                            occ != null && occ.IsUnderOverpass(cx, cy)))
@@ -1159,7 +1162,7 @@ namespace MobileIdleBuilder
             x >= _editOrigin.x && x < _editOrigin.x + _editOriginFootprint.x &&
             y >= _editOrigin.y && y < _editOrigin.y + _editOriginFootprint.y;
 
-        internal enum PlacementBlock { None, OffGrid, Occupied, NeedsField, WrongField, OnField, FieldLacksRecipe }
+        internal enum PlacementBlock { None, OffGrid, Occupied, NeedsField, WrongField, OnField, FieldLacksRecipe, Locked }
 
         /// <summary>
         /// One-line reason shown in the notification banner when a tap picks a cell the ✓ can't confirm,
@@ -1171,6 +1174,7 @@ namespace MobileIdleBuilder
             switch (block)
             {
                 case PlacementBlock.OffGrid:    return "Doesn't fit: part of it is off the grid.";
+                case PlacementBlock.Locked:     return "Outside the build area: research Grid Expansion.";
                 case PlacementBlock.Occupied:   return "That spot is taken.";
                 case PlacementBlock.NeedsField: return $"Place {name} on a field tile.";
                 case PlacementBlock.WrongField: return $"{Capitalize(name)} can't harvest this field.";

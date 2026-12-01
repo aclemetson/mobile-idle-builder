@@ -111,6 +111,14 @@ MonoBehaviour:
     maxOutputItems: 2500
     costBaseCurrency: 24000
     costPrestigeCurrency: 0
+  - level: 5
+    maxOutputItems: 12500
+    costBaseCurrency: 96000
+    costPrestigeCurrency: 0
+  - level: 6
+    maxOutputItems: 62500
+    costBaseCurrency: 384000
+    costPrestigeCurrency: 0
   inputUpgradeLevels:
   - level: 2
     maxInputItems: 120
@@ -123,6 +131,14 @@ MonoBehaviour:
   - level: 4
     maxInputItems: 1500
     costBaseCurrency: 24000
+    costPrestigeCurrency: 0
+  - level: 5
+    maxInputItems: 6000
+    costBaseCurrency: 96000
+    costPrestigeCurrency: 0
+  - level: 6
+    maxInputItems: 24000
+    costBaseCurrency: 384000
     costPrestigeCurrency: 0
   hasSpecialUpgrade: 0
   specialUpgrade: {fileID: 0}

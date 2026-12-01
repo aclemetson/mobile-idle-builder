@@ -76,7 +76,8 @@ namespace MobileIdleBuilder
 
         /// <summary>Tiles an overpass may cross now: 0 (locked), 4, or 8 with Overpasses II.</summary>
         public static int MaxSpan() =>
-            OverpassRules.MaxSpan(id => ResearchService.Instance != null && ResearchService.Instance.IsUnlocked(id));
+            OverpassRules.MaxSpan(ResearchService.Instance != null
+                ? ResearchService.Instance.GetEffectTotal(ResearchEffectType.OverpassSpan) : 0f);
         /// <summary>Raised after a belt is confirmed and placed (drives the tutorial's conveyor step).</summary>
         public event Action OnChainPlaced;
 
@@ -125,7 +126,7 @@ namespace MobileIdleBuilder
                 (a, b) =>
                 {
                     int max = MaxSpan();
-                    var check = OverpassRules.CanSpan(a, b, max, c => IsBuildingCell(c.x, c.y) || !gridRenderer.IsInBounds(c.x, c.y),
+                    var check = OverpassRules.CanSpan(a, b, max, c => IsBuildingCell(c.x, c.y) || !gridRenderer.IsBuildable(c.x, c.y),
                         c => GridOccupancy.Instance != null && GridOccupancy.Instance.IsUnderOverpass(c.x, c.y));
                     return OverpassRules.Message(check, max);
                 });
@@ -464,7 +465,7 @@ namespace MobileIdleBuilder
 
         private bool IsFreecell(int x, int y)
         {
-            if (!gridRenderer.IsInBounds(x, y)) return false;
+            if (!gridRenderer.IsBuildable(x, y)) return false;   // outside the build area (Grid Expansion)
             if (GridOccupancy.Instance != null && GridOccupancy.Instance.IsOccupied(x, y)) return false;
             return true;
         }

@@ -25,6 +25,9 @@ namespace MobileIdleBuilder
         /// <summary>Fired whenever a research finishes (instantly, on timer, or via skip).</summary>
         public event Action<ResearchSO> OnResearchUnlocked;
 
+        /// <summary>Grid Expansion levels owned this run (BuildArea effect total), cached when effects change.</summary>
+        public int BuildAreaRings { get; private set; }
+
         public IReadOnlyList<ResearchSO> AllResearch => _allResearch;
 
         private readonly HashSet<string> _unlockedIds = new();
@@ -172,7 +175,11 @@ namespace MobileIdleBuilder
         /// </summary>
         private void TryApplyEffectsToECS()
         {
-            if (!_effectsDirty || !_effectsReady) return;
+            if (!_effectsDirty) return;
+            // Appraisal (item prices) and the build area live outside ECS, so they apply before the ECS singleton exists.
+            ItemStars.SetResearchValueBonus(GetEffectTotal(ResearchEffectType.ItemValue));
+            BuildAreaRings = Mathf.RoundToInt(GetEffectTotal(ResearchEffectType.BuildArea));
+            if (!_effectsReady) return;
             if (_effectsQuery.IsEmptyIgnoreFilter) return;
             _effectsQuery.SetSingleton(new ResearchEffects
             {

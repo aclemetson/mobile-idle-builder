@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56e70ad6e391dc549863f3024a35ad89, type: 3}
+  m_Name: overpasses_v
+  m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ResearchSO
+  id: overpasses_v
+  displayName: Overpasses V
+  description: Overpasses cross up to 12 tiles.
+  icon: {fileID: 0}
+  branch: 3
+  prerequisites:
+  - {fileID: 11400000, guid: 741aeee625212484fa09306f904944c1, type: 2}
+  depthInTree: 9
+  block: foundations
+  treeX: -1
+  treeY: -1
+  requiredWorld: 
+  world: world_physics
+  track: 1
+  costBaseCurrency: 9600000
+  costPrestigeCurrency: 0
+  durationSeconds: 2570
+  fieldCooldownMult: 1
+  effects:
+  - type: 3
+    value: 2
+  unlocksItems: []
+  unlocksRecipes: []
+  unlocksBuildings: []
+  unlocksGridExpansion: 0
+  unlocksResearch: []
+  resetsOnPrestige: 1
+  codexEntry: 'Lift the field lattice off the floor and it carries its current through
+    the air: belts can cross without touching.'

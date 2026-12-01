@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
@@ -12,10 +14,19 @@ namespace MobileIdleBuilder.Tests
     [TestFixture]
     public class ResearchTrackTests
     {
-        static readonly string[] Improvements =
+        static readonly string[] Roman = { "i", "ii", "iii", "iv", "v" };
+
+        // The improvement lines (scripts/research_tracks.py, 2026-12-01): line -> its level ids, level 1 first.
+        static readonly Dictionary<string, string[]> Lines = new()
         {
-            "transportation_1", "transportation_2", "overpasses", "overpasses_ii", "surplus_containment", "gas_compression",
+            ["transportation"] = Enumerable.Range(1, 10).Select(n => "transportation_" + n).ToArray(),
+            ["containment"]    = Enumerable.Range(1, 5).Select(n => n == 1 ? "surplus_containment" : "surplus_containment_" + Roman[n - 1]).ToArray(),
+            ["overpasses"]     = Enumerable.Range(1, 5).Select(n => n == 1 ? "overpasses" : "overpasses_" + Roman[n - 1]).ToArray(),
+            ["appraisal"]      = Enumerable.Range(1, 10).Select(n => "appraisal_" + n).ToArray(),
+            ["expansion"]      = Enumerable.Range(1, 4).Select(n => "grid_expansion_" + n).ToArray(),
         };
+
+        static IEnumerable<string> Improvements => Lines.Values.SelectMany(x => x).Append("gas_compression");
 
         ResearchSO[] _research;
 
@@ -51,24 +62,53 @@ namespace MobileIdleBuilder.Tests
         // ── Data ──────────────────────────────────────────────────────────────
 
         [Test]
-        public void Improvements_AreExactlyTheBoostNodes()
+        public void Improvements_AreExactlyTheLines()
         {
             var tagged = _research.Where(r => r.track == ResearchTrack.Improvement).Select(r => r.id).OrderBy(x => x);
             CollectionAssert.AreEqual(Improvements.OrderBy(x => x), tagged);
+            Assert.AreEqual(35, tagged.Count());
         }
 
         [Test]
-        public void Improvements_FollowTheLadder()
+        public void LineTimers_FifteenMinutesTimesOnePointThree_CappedAtFourHours()
         {
-            // 15 min floor, x2 per improvement before it in its own chain (decided 2026-11-30).
-            Assert.AreEqual(15 * 60, Get("transportation_1").durationSeconds);
-            Assert.AreEqual(30 * 60, Get("transportation_2").durationSeconds);
-            Assert.AreEqual(60 * 60, Get("overpasses").durationSeconds);
-            Assert.AreEqual(120 * 60, Get("overpasses_ii").durationSeconds);
-            Assert.AreEqual(15 * 60, Get("surplus_containment").durationSeconds);
+            foreach (var line in Lines.Values)
+                for (int n = 1; n <= line.Length; n++)
+                {
+                    int want = (int)Math.Min(4 * 3600, Math.Round(15 * 60 * Math.Pow(1.3, n - 1)));
+                    Assert.AreEqual(want, Get(line[n - 1]).durationSeconds, line[n - 1]);
+                }
             Assert.AreEqual(15 * 60, Get("gas_compression").durationSeconds);
-            foreach (var r in _research.Where(r => r.track == ResearchTrack.Improvement))
-                Assert.GreaterOrEqual(r.durationSeconds, 15 * 60, $"{r.id} is under the 15 min floor");
+            Assert.AreEqual(9544, Get("transportation_10").durationSeconds, "level 10 is about 2.7 h");
+        }
+
+        [Test]
+        public void LinePrices_StartWhereTheOldNodesDid_AndRiseEveryLevel()
+        {
+            Assert.AreEqual(81_600, Get("transportation_1").costBaseCurrency);
+            Assert.AreEqual(81_600, Get("appraisal_1").costBaseCurrency);
+            Assert.AreEqual(600_000, Get("overpasses").costBaseCurrency);
+            Assert.AreEqual(1_500, Get("grid_expansion_1").costBaseCurrency, "cheap: the map starts at 12x12");
+            Assert.AreEqual(5_610_000, Get("appraisal_10").costBaseCurrency, "x1.6 a level");
+            foreach (var line in Lines.Values)
+                for (int n = 1; n < line.Length; n++)
+                {
+                    Assert.Greater(Get(line[n]).costBaseCurrency, Get(line[n - 1]).costBaseCurrency, line[n]);
+                    CollectionAssert.Contains(Get(line[n]).prerequisites.Select(p => p.id).ToList(), line[n - 1],
+                        $"{line[n]} follows {line[n - 1]}");
+                }
+        }
+
+        [Test]
+        public void LineEffects_MatchTheirLine()
+        {
+            float Sum(string line, ResearchEffectType type) =>
+                Lines[line].Sum(id => Get(id).effects.Where(e => e.type == type).Sum(e => e.value));
+            Assert.AreEqual(2f, Sum("transportation", ResearchEffectType.ConveyorSpeed), 1e-5f, "x3 belts at X");
+            Assert.AreEqual(5f, Sum("containment", ResearchEffectType.CapacityLevel), 1e-5f, "capacity level 6 at V");
+            Assert.AreEqual(12f, Sum("overpasses", ResearchEffectType.OverpassSpan), 1e-5f, "12 tiles at V");
+            Assert.AreEqual(2f, Sum("appraisal", ResearchEffectType.ItemValue), 1e-5f, "x3 value at X");
+            Assert.AreEqual(4f, Sum("expansion", ResearchEffectType.BuildArea), 1e-5f, "the whole 20x20 at IV");
         }
 
         [Test]
@@ -113,7 +153,7 @@ namespace MobileIdleBuilder.Tests
             Assert.IsFalse(ResearchPanelSubController.Shows(main, WorldGate.Physics, ResearchTrack.Improvement, true, null));
             Assert.IsFalse(ResearchPanelSubController.Shows(chem, WorldGate.Physics, ResearchTrack.Main, true, null));
 
-            foreach (var r in new[] { main, boost, chem }) Object.DestroyImmediate(r);
+            foreach (var r in new[] { main, boost, chem }) UnityEngine.Object.DestroyImmediate(r);
         }
 
         [Test]
@@ -122,7 +162,7 @@ namespace MobileIdleBuilder.Tests
             // During the tutorial, or in a world with no improvements, there is one list.
             var boost = Node("b", WorldGate.Physics, ResearchTrack.Improvement);
             Assert.IsTrue(ResearchPanelSubController.Shows(boost, WorldGate.Physics, ResearchTrack.Main, false, null));
-            Object.DestroyImmediate(boost);
+            UnityEngine.Object.DestroyImmediate(boost);
         }
 
         [Test]
@@ -130,7 +170,7 @@ namespace MobileIdleBuilder.Tests
         {
             var chem = Node("c", WorldGate.Chemistry, ResearchTrack.Main);
             Assert.IsTrue(ResearchPanelSubController.Shows(chem, WorldGate.Physics, ResearchTrack.Improvement, true, "c"));
-            Object.DestroyImmediate(chem);
+            UnityEngine.Object.DestroyImmediate(chem);
         }
 
         [Test]

@@ -13,10 +13,9 @@ MonoBehaviour:
   m_Name: surplus_containment
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ResearchSO
   id: surplus_containment
-  displayName: Surplus Containment
-  description: 'Unlock Output and Input Capacity upgrades on every building: automated
-    production keeps stockpiling instead of stalling when output buffers fill, and
-    multi-input chains keep their intake full between deliveries.'
+  displayName: Surplus Containment I
+  description: 'Buildings can raise their output and input capacity to level 2: automated
+    production keeps stockpiling instead of stalling when buffers fill.'
   icon: {fileID: 0}
   branch: 3
   prerequisites:
@@ -28,11 +27,13 @@ MonoBehaviour:
   requiredWorld: 
   world: world_physics
   track: 1
-  costBaseCurrency: 278000
+  costBaseCurrency: 139000
   costPrestigeCurrency: 0
   durationSeconds: 900
   fieldCooldownMult: 1
-  effects: []
+  effects:
+  - type: 2
+    value: 1
   unlocksItems: []
   unlocksRecipes: []
   unlocksBuildings: []

@@ -1522,15 +1522,13 @@
       "planned": true
     },
     {
-      "_comment": "--- LOGISTICS NODES: unlock per-building capacity upgrades ---",
       "id": "surplus_containment",
-      "display_name": "Surplus Containment",
-      "description": "Unlock Output and Input Capacity upgrades on every building: automated production keeps stockpiling instead of stalling when output buffers fill, and multi-input chains keep their intake full between deliveries.",
+      "display_name": "Surplus Containment I",
+      "description": "Buildings can raise their output and input capacity to level 2: automated production keeps stockpiling instead of stalling when buffers fill.",
       "branch": "Engineering",
       "prerequisites": ["automation_i"],
       "depth_in_tree": 3,
-      "cost_base_currency": 278000,
-      "cost_multiplier": 2.0,
+      "cost_base_currency": 139000,
       "cost_prestige_currency": 0,
       "duration_seconds": 900,
       "unlocks_items": [],
@@ -1543,7 +1541,120 @@
       "icon_path": "TODO",
       "block": "foundations",
       "world": "world_physics",
-      "track": "improvement"
+      "track": "improvement",
+      "effects": [
+        { "type": "CapacityLevel", "value": 1 }
+      ],
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "surplus_containment_ii",
+      "display_name": "Surplus Containment II",
+      "description": "Buildings can raise their output and input capacity to level 3.",
+      "branch": "Engineering",
+      "prerequisites": ["surplus_containment"],
+      "depth_in_tree": 4,
+      "cost_base_currency": 278000,
+      "cost_prestige_currency": 0,
+      "duration_seconds": 1170,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "Once production runs unattended, the bottleneck shifts from speed to storage. Containment fields let a building hold far more feedstock and finished output before it must pause \u2014 the foundation of idle stockpiling.",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "effects": [
+        { "type": "CapacityLevel", "value": 1 }
+      ],
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "surplus_containment_iii",
+      "display_name": "Surplus Containment III",
+      "description": "Buildings can raise their output and input capacity to level 4.",
+      "branch": "Engineering",
+      "prerequisites": ["surplus_containment_ii"],
+      "depth_in_tree": 5,
+      "cost_base_currency": 556000,
+      "cost_prestige_currency": 0,
+      "duration_seconds": 1521,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "Once production runs unattended, the bottleneck shifts from speed to storage. Containment fields let a building hold far more feedstock and finished output before it must pause \u2014 the foundation of idle stockpiling.",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "effects": [
+        { "type": "CapacityLevel", "value": 1 }
+      ],
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "surplus_containment_iv",
+      "display_name": "Surplus Containment IV",
+      "description": "Buildings can raise their output and input capacity to level 5.",
+      "branch": "Engineering",
+      "prerequisites": ["surplus_containment_iii"],
+      "depth_in_tree": 6,
+      "cost_base_currency": 1110000,
+      "cost_prestige_currency": 0,
+      "duration_seconds": 1977,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "Once production runs unattended, the bottleneck shifts from speed to storage. Containment fields let a building hold far more feedstock and finished output before it must pause \u2014 the foundation of idle stockpiling.",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "effects": [
+        { "type": "CapacityLevel", "value": 1 }
+      ],
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "surplus_containment_v",
+      "display_name": "Surplus Containment V",
+      "description": "Buildings can raise their output and input capacity to level 6.",
+      "branch": "Engineering",
+      "prerequisites": ["surplus_containment_iv"],
+      "depth_in_tree": 7,
+      "cost_base_currency": 2220000,
+      "cost_prestige_currency": 0,
+      "duration_seconds": 2570,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "Once production runs unattended, the bottleneck shifts from speed to storage. Containment fields let a building hold far more feedstock and finished output before it must pause \u2014 the foundation of idle stockpiling.",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "effects": [
+        { "type": "CapacityLevel", "value": 1 }
+      ],
+      "advances_curve": false,
+      "planned": true
     },
     {
       "id": "fusion_i",
@@ -2649,94 +2760,782 @@
       "branch": "Engineering",
       "cost_base_currency": 81600,
       "duration_seconds": 900,
-      "description": "Doubles conveyor belt speed (2 items/s per belt becomes 4), so Lv3 buildings can run full.",
+      "description": "Belts run 120% as fast as at the start of the run (2.4 items/s per belt).",
       "effects": [
-        { "type": "ConveyorSpeed", "value": 1.0 }
+        { "type": "ConveyorSpeed", "value": 0.2 }
       ],
       "prerequisites": ["automation_i"],
-      "depth_in_tree": 0,
+      "depth_in_tree": 3,
       "cost_prestige_currency": 0,
       "unlocks_items": [],
       "unlocks_recipes": [],
       "unlocks_buildings": [],
-      "unlocks_grid_expansion": 0,
-      "unlocks_research": ["transportation_2"],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
       "icon_path": "TODO",
       "block": "foundations",
       "world": "world_physics",
-      "track": "improvement"
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
     },
     {
       "id": "transportation_2",
       "display_name": "Transportation II",
       "branch": "Engineering",
-      "cost_base_currency": 401000,
-      "duration_seconds": 1800,
-      "description": "Doubles conveyor belt speed again (8 items/s per belt), so Lv4 buildings can run full.",
+      "cost_base_currency": 131000,
+      "duration_seconds": 1170,
+      "description": "Belts run 140% as fast as at the start of the run (2.8 items/s per belt).",
       "effects": [
-        { "type": "ConveyorSpeed", "value": 2.0 }
+        { "type": "ConveyorSpeed", "value": 0.2 }
       ],
       "prerequisites": ["transportation_1"],
-      "depth_in_tree": 1,
+      "depth_in_tree": 4,
       "cost_prestige_currency": 0,
       "unlocks_items": [],
       "unlocks_recipes": [],
       "unlocks_buildings": [],
-      "unlocks_grid_expansion": 0,
-      "unlocks_research": ["overpasses"],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
       "icon_path": "TODO",
       "advances_curve": false,
       "block": "foundations",
       "world": "world_physics",
-      "track": "improvement"
+      "track": "improvement",
+      "planned": true
     },
     {
-      "id": "overpasses",
-      "display_name": "Overpasses",
+      "id": "transportation_3",
+      "display_name": "Transportation III",
       "branch": "Engineering",
-      "cost_base_currency": 600000,
-      "duration_seconds": 3600,
-      "description": "Raise a belt over others. While drawing a belt, tap Up to lay the next straight stretch as an overpass that crosses up to 4 tiles of belts.",
+      "cost_base_currency": 209000,
+      "duration_seconds": 1521,
+      "description": "Belts run 160% as fast as at the start of the run (3.2 items/s per belt).",
+      "effects": [
+        { "type": "ConveyorSpeed", "value": 0.2 }
+      ],
       "prerequisites": ["transportation_2"],
-      "depth_in_tree": 2,
+      "depth_in_tree": 5,
       "cost_prestige_currency": 0,
       "unlocks_items": [],
       "unlocks_recipes": [],
       "unlocks_buildings": [],
-      "unlocks_grid_expansion": 0,
-      "unlocks_research": ["overpasses_ii"],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "transportation_4",
+      "display_name": "Transportation IV",
+      "branch": "Engineering",
+      "cost_base_currency": 334000,
+      "duration_seconds": 1977,
+      "description": "Belts run 180% as fast as at the start of the run (3.6 items/s per belt).",
+      "effects": [
+        { "type": "ConveyorSpeed", "value": 0.2 }
+      ],
+      "prerequisites": ["transportation_3"],
+      "depth_in_tree": 6,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "transportation_5",
+      "display_name": "Transportation V",
+      "branch": "Engineering",
+      "cost_base_currency": 535000,
+      "duration_seconds": 2570,
+      "description": "Belts run 200% as fast as at the start of the run (4.0 items/s per belt).",
+      "effects": [
+        { "type": "ConveyorSpeed", "value": 0.2 }
+      ],
+      "prerequisites": ["transportation_4"],
+      "depth_in_tree": 7,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "transportation_6",
+      "display_name": "Transportation VI",
+      "branch": "Engineering",
+      "cost_base_currency": 856000,
+      "duration_seconds": 3342,
+      "description": "Belts run 220% as fast as at the start of the run (4.4 items/s per belt).",
+      "effects": [
+        { "type": "ConveyorSpeed", "value": 0.2 }
+      ],
+      "prerequisites": ["transportation_5"],
+      "depth_in_tree": 8,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "transportation_7",
+      "display_name": "Transportation VII",
+      "branch": "Engineering",
+      "cost_base_currency": 1370000,
+      "duration_seconds": 4344,
+      "description": "Belts run 240% as fast as at the start of the run (4.8 items/s per belt).",
+      "effects": [
+        { "type": "ConveyorSpeed", "value": 0.2 }
+      ],
+      "prerequisites": ["transportation_6"],
+      "depth_in_tree": 9,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "transportation_8",
+      "display_name": "Transportation VIII",
+      "branch": "Engineering",
+      "cost_base_currency": 2190000,
+      "duration_seconds": 5647,
+      "description": "Belts run 260% as fast as at the start of the run (5.2 items/s per belt).",
+      "effects": [
+        { "type": "ConveyorSpeed", "value": 0.2 }
+      ],
+      "prerequisites": ["transportation_7"],
+      "depth_in_tree": 10,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "transportation_9",
+      "display_name": "Transportation IX",
+      "branch": "Engineering",
+      "cost_base_currency": 3500000,
+      "duration_seconds": 7342,
+      "description": "Belts run 280% as fast as at the start of the run (5.6 items/s per belt).",
+      "effects": [
+        { "type": "ConveyorSpeed", "value": 0.2 }
+      ],
+      "prerequisites": ["transportation_8"],
+      "depth_in_tree": 11,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "transportation_10",
+      "display_name": "Transportation X",
+      "branch": "Engineering",
+      "cost_base_currency": 5610000,
+      "duration_seconds": 9544,
+      "description": "Belts run 300% as fast as at the start of the run (6.0 items/s per belt).",
+      "effects": [
+        { "type": "ConveyorSpeed", "value": 0.2 }
+      ],
+      "prerequisites": ["transportation_9"],
+      "depth_in_tree": 12,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "overpasses",
+      "display_name": "Overpasses I",
+      "branch": "Engineering",
+      "cost_base_currency": 600000,
+      "duration_seconds": 900,
+      "description": "Raise a belt over others. While drawing a belt, tap Up to lay the next straight stretch as an overpass that crosses up to 4 tiles of belts.",
+      "prerequisites": ["transportation_2"],
+      "depth_in_tree": 5,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "Lift the field lattice off the floor and it carries its current through the air: belts can cross without touching.",
       "icon_path": "TODO",
       "block": "foundations",
       "world": "world_physics",
-      "track": "improvement"
+      "track": "improvement",
+      "effects": [
+        { "type": "OverpassSpan", "value": 4 }
+      ],
+      "advances_curve": false,
+      "planned": true
     },
     {
       "id": "overpasses_ii",
       "display_name": "Overpasses II",
       "branch": "Engineering",
-      "cost_base_currency": 4000000,
-      "duration_seconds": 7200,
-      "description": "Overpasses cross up to 8 tiles.",
+      "cost_base_currency": 1200000,
+      "duration_seconds": 1170,
+      "description": "Overpasses cross up to 6 tiles.",
       "prerequisites": ["overpasses"],
-      "depth_in_tree": 2,
+      "depth_in_tree": 6,
       "cost_prestige_currency": 0,
       "unlocks_items": [],
       "unlocks_recipes": [],
       "unlocks_buildings": [],
-      "unlocks_grid_expansion": 0,
+      "unlocks_grid_expansion": false,
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "A stiffer lattice holds its shape across a longer gap.",
       "icon_path": "TODO",
       "block": "foundations",
       "world": "world_physics",
-      "track": "improvement"
+      "track": "improvement",
+      "effects": [
+        { "type": "OverpassSpan", "value": 2 }
+      ],
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "overpasses_iii",
+      "display_name": "Overpasses III",
+      "branch": "Engineering",
+      "cost_base_currency": 2400000,
+      "duration_seconds": 1521,
+      "description": "Overpasses cross up to 8 tiles.",
+      "prerequisites": ["overpasses_ii"],
+      "depth_in_tree": 7,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "Lift the field lattice off the floor and it carries its current through the air: belts can cross without touching.",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "effects": [
+        { "type": "OverpassSpan", "value": 2 }
+      ],
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "overpasses_iv",
+      "display_name": "Overpasses IV",
+      "branch": "Engineering",
+      "cost_base_currency": 4800000,
+      "duration_seconds": 1977,
+      "description": "Overpasses cross up to 10 tiles.",
+      "prerequisites": ["overpasses_iii"],
+      "depth_in_tree": 8,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "Lift the field lattice off the floor and it carries its current through the air: belts can cross without touching.",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "effects": [
+        { "type": "OverpassSpan", "value": 2 }
+      ],
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "overpasses_v",
+      "display_name": "Overpasses V",
+      "branch": "Engineering",
+      "cost_base_currency": 9600000,
+      "duration_seconds": 2570,
+      "description": "Overpasses cross up to 12 tiles.",
+      "prerequisites": ["overpasses_iv"],
+      "depth_in_tree": 9,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "Lift the field lattice off the floor and it carries its current through the air: belts can cross without touching.",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "effects": [
+        { "type": "OverpassSpan", "value": 2 }
+      ],
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "appraisal_1",
+      "display_name": "Appraisal I",
+      "branch": "Engineering",
+      "cost_base_currency": 81600,
+      "duration_seconds": 900,
+      "description": "Every item is worth 120% of its base price: the Demon, surplus sales and net worth all pay more.",
+      "effects": [
+        { "type": "ItemValue", "value": 0.2 }
+      ],
+      "prerequisites": ["fusion_i"],
+      "depth_in_tree": 4,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "appraisal_2",
+      "display_name": "Appraisal II",
+      "branch": "Engineering",
+      "cost_base_currency": 131000,
+      "duration_seconds": 1170,
+      "description": "Every item is worth 140% of its base price: the Demon, surplus sales and net worth all pay more.",
+      "effects": [
+        { "type": "ItemValue", "value": 0.2 }
+      ],
+      "prerequisites": ["appraisal_1"],
+      "depth_in_tree": 5,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "appraisal_3",
+      "display_name": "Appraisal III",
+      "branch": "Engineering",
+      "cost_base_currency": 209000,
+      "duration_seconds": 1521,
+      "description": "Every item is worth 160% of its base price: the Demon, surplus sales and net worth all pay more.",
+      "effects": [
+        { "type": "ItemValue", "value": 0.2 }
+      ],
+      "prerequisites": ["appraisal_2"],
+      "depth_in_tree": 6,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "appraisal_4",
+      "display_name": "Appraisal IV",
+      "branch": "Engineering",
+      "cost_base_currency": 334000,
+      "duration_seconds": 1977,
+      "description": "Every item is worth 180% of its base price: the Demon, surplus sales and net worth all pay more.",
+      "effects": [
+        { "type": "ItemValue", "value": 0.2 }
+      ],
+      "prerequisites": ["appraisal_3"],
+      "depth_in_tree": 7,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "appraisal_5",
+      "display_name": "Appraisal V",
+      "branch": "Engineering",
+      "cost_base_currency": 535000,
+      "duration_seconds": 2570,
+      "description": "Every item is worth 200% of its base price: the Demon, surplus sales and net worth all pay more.",
+      "effects": [
+        { "type": "ItemValue", "value": 0.2 }
+      ],
+      "prerequisites": ["appraisal_4"],
+      "depth_in_tree": 8,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "appraisal_6",
+      "display_name": "Appraisal VI",
+      "branch": "Engineering",
+      "cost_base_currency": 856000,
+      "duration_seconds": 3342,
+      "description": "Every item is worth 220% of its base price: the Demon, surplus sales and net worth all pay more.",
+      "effects": [
+        { "type": "ItemValue", "value": 0.2 }
+      ],
+      "prerequisites": ["appraisal_5"],
+      "depth_in_tree": 9,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "appraisal_7",
+      "display_name": "Appraisal VII",
+      "branch": "Engineering",
+      "cost_base_currency": 1370000,
+      "duration_seconds": 4344,
+      "description": "Every item is worth 240% of its base price: the Demon, surplus sales and net worth all pay more.",
+      "effects": [
+        { "type": "ItemValue", "value": 0.2 }
+      ],
+      "prerequisites": ["appraisal_6"],
+      "depth_in_tree": 10,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "appraisal_8",
+      "display_name": "Appraisal VIII",
+      "branch": "Engineering",
+      "cost_base_currency": 2190000,
+      "duration_seconds": 5647,
+      "description": "Every item is worth 260% of its base price: the Demon, surplus sales and net worth all pay more.",
+      "effects": [
+        { "type": "ItemValue", "value": 0.2 }
+      ],
+      "prerequisites": ["appraisal_7"],
+      "depth_in_tree": 11,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "appraisal_9",
+      "display_name": "Appraisal IX",
+      "branch": "Engineering",
+      "cost_base_currency": 3500000,
+      "duration_seconds": 7342,
+      "description": "Every item is worth 280% of its base price: the Demon, surplus sales and net worth all pay more.",
+      "effects": [
+        { "type": "ItemValue", "value": 0.2 }
+      ],
+      "prerequisites": ["appraisal_8"],
+      "depth_in_tree": 12,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "appraisal_10",
+      "display_name": "Appraisal X",
+      "branch": "Engineering",
+      "cost_base_currency": 5610000,
+      "duration_seconds": 9544,
+      "description": "Every item is worth 300% of its base price: the Demon, surplus sales and net worth all pay more.",
+      "effects": [
+        { "type": "ItemValue", "value": 0.2 }
+      ],
+      "prerequisites": ["appraisal_9"],
+      "depth_in_tree": 13,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "grid_expansion_1",
+      "display_name": "Grid Expansion I",
+      "branch": "Engineering",
+      "cost_base_currency": 1500,
+      "duration_seconds": 900,
+      "description": "Build on a 14x14 area of the map (a ring of 2 more tiles).",
+      "effects": [
+        { "type": "BuildArea", "value": 1 }
+      ],
+      "prerequisites": ["automation_i"],
+      "depth_in_tree": 3,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "grid_expansion_2",
+      "display_name": "Grid Expansion II",
+      "branch": "Engineering",
+      "cost_base_currency": 6000,
+      "duration_seconds": 1170,
+      "description": "Build on a 16x16 area of the map (a ring of 2 more tiles).",
+      "effects": [
+        { "type": "BuildArea", "value": 1 }
+      ],
+      "prerequisites": ["grid_expansion_1"],
+      "depth_in_tree": 4,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "grid_expansion_3",
+      "display_name": "Grid Expansion III",
+      "branch": "Engineering",
+      "cost_base_currency": 24000,
+      "duration_seconds": 1521,
+      "description": "Build on a 18x18 area of the map (a ring of 2 more tiles).",
+      "effects": [
+        { "type": "BuildArea", "value": 1 }
+      ],
+      "prerequisites": ["grid_expansion_2"],
+      "depth_in_tree": 5,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "grid_expansion_4",
+      "display_name": "Grid Expansion IV",
+      "branch": "Engineering",
+      "cost_base_currency": 96000,
+      "duration_seconds": 1977,
+      "description": "Build on a 20x20 area of the map (a ring of 2 more tiles).",
+      "effects": [
+        { "type": "BuildArea", "value": 1 }
+      ],
+      "prerequisites": ["grid_expansion_3"],
+      "depth_in_tree": 6,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
     }
   ],
 
@@ -14827,7 +15626,9 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 300, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 1200, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 5000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 5000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 20000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 80000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": true,
       "special_upgrade_id": "nucleon_harvester",
@@ -14882,7 +15683,9 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 300, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 1200, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 5000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 5000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 20000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 80000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": "",
@@ -14935,7 +15738,9 @@
       "input_upgrade_levels": [
         { "level": 2, "max_input_items": 120, "cost_base_currency": 700, "cost_prestige_currency": 0 },
         { "level": 3, "max_input_items": 400, "cost_base_currency": 2800, "cost_prestige_currency": 0 },
-        { "level": 4, "max_input_items": 1500, "cost_base_currency": 11000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 11000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 44000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 176000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": "",
@@ -15150,12 +15955,16 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 10000, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 40000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 160000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 160000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 640000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 2560000, "cost_prestige_currency": 0 }
       ],
       "input_upgrade_levels": [
         { "level": 2, "max_input_items": 120, "cost_base_currency": 10000, "cost_prestige_currency": 0 },
         { "level": 3, "max_input_items": 400, "cost_base_currency": 40000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_input_items": 1500, "cost_base_currency": 160000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 160000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 640000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 2560000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -15215,12 +16024,16 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 200, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 800, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 3500, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 3500, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 14000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 56000, "cost_prestige_currency": 0 }
       ],
       "input_upgrade_levels": [
         { "level": 2, "max_input_items": 120, "cost_base_currency": 200, "cost_prestige_currency": 0 },
         { "level": 3, "max_input_items": 400, "cost_base_currency": 800, "cost_prestige_currency": 0 },
-        { "level": 4, "max_input_items": 1500, "cost_base_currency": 3500, "cost_prestige_currency": 0 }
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 3500, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 14000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 56000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -15444,12 +16257,16 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 700, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 2800, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 11000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 11000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 44000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 176000, "cost_prestige_currency": 0 }
       ],
       "input_upgrade_levels": [
         { "level": 2, "max_input_items": 120, "cost_base_currency": 700, "cost_prestige_currency": 0 },
         { "level": 3, "max_input_items": 400, "cost_base_currency": 2800, "cost_prestige_currency": 0 },
-        { "level": 4, "max_input_items": 1500, "cost_base_currency": 11000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 11000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 44000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 176000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -15506,12 +16323,16 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 100, "cost_base_currency": 1500, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 500, "cost_base_currency": 6000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 2500, "cost_base_currency": 24000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 2500, "cost_base_currency": 24000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 12500, "cost_base_currency": 96000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 62500, "cost_base_currency": 384000, "cost_prestige_currency": 0 }
       ],
       "input_upgrade_levels": [
         { "level": 2, "max_input_items": 120, "cost_base_currency": 1500, "cost_prestige_currency": 0 },
         { "level": 3, "max_input_items": 400, "cost_base_currency": 6000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_input_items": 1500, "cost_base_currency": 24000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 24000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 96000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 384000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -15627,12 +16448,16 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 35000, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 140000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 560000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 560000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 2240000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 8960000, "cost_prestige_currency": 0 }
       ],
       "input_upgrade_levels": [
         { "level": 2, "max_input_items": 120, "cost_base_currency": 35000, "cost_prestige_currency": 0 },
         { "level": 3, "max_input_items": 400, "cost_base_currency": 140000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_input_items": 1500, "cost_base_currency": 560000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 560000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 2240000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 8960000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -15689,12 +16514,16 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 35000, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 140000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 560000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 560000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 2240000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 8960000, "cost_prestige_currency": 0 }
       ],
       "input_upgrade_levels": [
         { "level": 2, "max_input_items": 120, "cost_base_currency": 35000, "cost_prestige_currency": 0 },
         { "level": 3, "max_input_items": 400, "cost_base_currency": 140000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_input_items": 1500, "cost_base_currency": 560000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 560000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 2240000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 8960000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -15751,12 +16580,16 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 35000, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 140000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 560000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 560000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 2240000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 8960000, "cost_prestige_currency": 0 }
       ],
       "input_upgrade_levels": [
         { "level": 2, "max_input_items": 120, "cost_base_currency": 35000, "cost_prestige_currency": 0 },
         { "level": 3, "max_input_items": 400, "cost_base_currency": 140000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_input_items": 1500, "cost_base_currency": 560000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 560000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 2240000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 8960000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -15813,12 +16646,16 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 35000, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 140000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 560000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 560000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 2240000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 8960000, "cost_prestige_currency": 0 }
       ],
       "input_upgrade_levels": [
         { "level": 2, "max_input_items": 120, "cost_base_currency": 35000, "cost_prestige_currency": 0 },
         { "level": 3, "max_input_items": 400, "cost_base_currency": 140000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_input_items": 1500, "cost_base_currency": 560000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 560000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 2240000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 8960000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -15875,12 +16712,16 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 35000, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 140000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 560000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 560000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 2240000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 8960000, "cost_prestige_currency": 0 }
       ],
       "input_upgrade_levels": [
         { "level": 2, "max_input_items": 120, "cost_base_currency": 35000, "cost_prestige_currency": 0 },
         { "level": 3, "max_input_items": 400, "cost_base_currency": 140000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_input_items": 1500, "cost_base_currency": 560000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 560000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 2240000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 8960000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -15937,12 +16778,16 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 100, "cost_base_currency": 700000, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 500, "cost_base_currency": 3500000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 2500, "cost_base_currency": 17500000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 2500, "cost_base_currency": 17500000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 12500, "cost_base_currency": 70000000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 62500, "cost_base_currency": 280000000, "cost_prestige_currency": 0 }
       ],
       "input_upgrade_levels": [
         { "level": 2, "max_input_items": 120, "cost_base_currency": 700000, "cost_prestige_currency": 0 },
         { "level": 3, "max_input_items": 400, "cost_base_currency": 3500000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_input_items": 1500, "cost_base_currency": 17500000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 17500000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 70000000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 280000000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -16061,12 +16906,16 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 3000, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 12000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 48000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 48000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 192000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 768000, "cost_prestige_currency": 0 }
       ],
       "input_upgrade_levels": [
         { "level": 2, "max_input_items": 120, "cost_base_currency": 3000, "cost_prestige_currency": 0 },
         { "level": 3, "max_input_items": 400, "cost_base_currency": 12000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_input_items": 1500, "cost_base_currency": 48000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 48000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 192000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 768000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -16125,12 +16974,16 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 10000, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 40000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 160000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 160000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 640000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 2560000, "cost_prestige_currency": 0 }
       ],
       "input_upgrade_levels": [
         { "level": 2, "max_input_items": 120, "cost_base_currency": 10000, "cost_prestige_currency": 0 },
         { "level": 3, "max_input_items": 400, "cost_base_currency": 40000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_input_items": 1500, "cost_base_currency": 160000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 160000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 640000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 2560000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -16183,7 +17036,9 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 15000, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 60000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 240000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 240000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 960000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 3840000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -16240,12 +17095,16 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 70000, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 280000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 1120000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 1120000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 4480000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 17920000, "cost_prestige_currency": 0 }
       ],
       "input_upgrade_levels": [
         { "level": 2, "max_input_items": 120, "cost_base_currency": 70000, "cost_prestige_currency": 0 },
         { "level": 3, "max_input_items": 400, "cost_base_currency": 280000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_input_items": 1500, "cost_base_currency": 1120000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 1120000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 4480000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 17920000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -16298,7 +17157,9 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 60000, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 240000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 960000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 960000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 3840000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 15360000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -16354,12 +17215,16 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 280000, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 1120000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 4480000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 4480000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 17920000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 71680000, "cost_prestige_currency": 0 }
       ],
       "input_upgrade_levels": [
         { "level": 2, "max_input_items": 120, "cost_base_currency": 280000, "cost_prestige_currency": 0 },
         { "level": 3, "max_input_items": 400, "cost_base_currency": 1120000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_input_items": 1500, "cost_base_currency": 4480000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 4480000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 17920000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 71680000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -16415,12 +17280,16 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 1120000, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 4480000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 17920000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 17920000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 71680000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 286720000, "cost_prestige_currency": 0 }
       ],
       "input_upgrade_levels": [
         { "level": 2, "max_input_items": 120, "cost_base_currency": 1120000, "cost_prestige_currency": 0 },
         { "level": 3, "max_input_items": 400, "cost_base_currency": 4480000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_input_items": 1500, "cost_base_currency": 17920000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 17920000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 71680000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 286720000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -16473,7 +17342,9 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 1500000, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 6000000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 24000000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 24000000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 96000000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 384000000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -16528,12 +17399,16 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 5600000, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 22400000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 89600000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 89600000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 358400000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 1433600000, "cost_prestige_currency": 0 }
       ],
       "input_upgrade_levels": [
         { "level": 2, "max_input_items": 120, "cost_base_currency": 5600000, "cost_prestige_currency": 0 },
         { "level": 3, "max_input_items": 400, "cost_base_currency": 22400000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_input_items": 1500, "cost_base_currency": 89600000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 89600000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 358400000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 1433600000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -16591,12 +17466,14 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 28000000, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 112000000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 448000000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 448000000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 1792000000, "cost_prestige_currency": 0 }
       ],
       "input_upgrade_levels": [
         { "level": 2, "max_input_items": 120, "cost_base_currency": 28000000, "cost_prestige_currency": 0 },
         { "level": 3, "max_input_items": 400, "cost_base_currency": 112000000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_input_items": 1500, "cost_base_currency": 448000000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 448000000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 1792000000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,

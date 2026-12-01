@@ -3,12 +3,24 @@ using System.Globalization;
 
 namespace MobileIdleBuilder
 {
-    /// <summary>Kinds of research effect. Only ConveyorSpeed is wired to gameplay so far.</summary>
+    /// <summary>
+    /// Kinds of research effect. Values of one type add up across unlocked research. New values go at the end: the
+    /// research assets store the type as a number.
+    /// </summary>
     public enum ResearchEffectType
     {
+        /// <summary>Belt speed, +fraction (Transportation I-X: 0.2 each).</summary>
         ConveyorSpeed,
         /// <summary>Raises the largest stream stack (Chemistry) by this many: Gas Compression adds 4, so stacks of 1-5.</summary>
         StreamStack,
+        /// <summary>Building capacity levels opened above level 1 (Surplus Containment I-V: 1 each, so level 2..6).</summary>
+        CapacityLevel,
+        /// <summary>Tiles an overpass may cross (Overpasses I: 4, II-V: 2 each, so 4..12).</summary>
+        OverpassSpan,
+        /// <summary>Item value, +fraction of the base price (Appraisal I-X: 0.2 each).</summary>
+        ItemValue,
+        /// <summary>Rings of 2 tiles added to the buildable area (Grid Expansion I-IV: 1 each, 12x12 to 20x20).</summary>
+        BuildArea,
     }
 
     /// <summary>One effect of a research node. Values of the same type add up across unlocked research.</summary>
@@ -30,6 +42,14 @@ namespace MobileIdleBuilder
                     return "+" + Percent(effect.value) + "% belt speed";
                 case ResearchEffectType.StreamStack:
                     return "Stack stream items up to " + StreamStackRules.Clamp(1 + (int)effect.value) + " high";
+                case ResearchEffectType.CapacityLevel:
+                    return "+" + (int)effect.value + " building capacity level";
+                case ResearchEffectType.OverpassSpan:
+                    return "+" + (int)effect.value + " overpass tiles";
+                case ResearchEffectType.ItemValue:
+                    return "+" + Percent(effect.value) + "% item value";
+                case ResearchEffectType.BuildArea:
+                    return "Buildable area +" + (2 * (int)effect.value) + " tiles wide and tall";
                 default:
                     return effect.type + " " + effect.value.ToString(CultureInfo.InvariantCulture);
             }
