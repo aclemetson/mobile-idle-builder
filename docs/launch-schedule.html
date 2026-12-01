@@ -198,8 +198,8 @@ const STREAMS = [
 ];
 // kind: build | human | cont (continuous) | ms (milestone). cp: on the critical path.
 const TASKS = [
-  { id: "f1", s: "found", n: "Production readiness: strip DEV_ENVIRONMENT, prod Android + iOS lanes", iss: "#416", a: "2026-12-07", b: "2026-12-11", est: "1 wk", note: "Every build is a dev build today. Blocks the open beta, which runs on the production environment." },
-  { id: "f2", s: "found", n: "GDPR / ads consent, Analytics consent API, IAP v5", iss: "#536", a: "2026-12-07", b: "2026-12-17", est: "1.5 wk", note: "UnityAnalyticsSink starts collection with no consent today. Legal requirement before outside testers." },
+  { id: "f1", s: "found", n: "Production readiness: strip DEV_ENVIRONMENT, prod Android + iOS lanes", iss: "#416", a: "2026-12-01", b: "2026-12-01", est: "1 d", note: "Done 2026-12-01 (estimate was 1 wk) (#671), planned Dec 7-11: dev variant only, x10 store codes, build-once-promote prod lanes. Dashboard setup is o3." },
+  { id: "f2", s: "found", n: "GDPR / ads consent, Analytics consent API, IAP v5", iss: "#536", a: "2026-12-01", b: "2026-12-11", est: "1.5 wk", note: "Started 2026-12-01 (planned Dec 7) after f1 finished early. UnityAnalyticsSink starts collection with no consent today. Legal requirement before outside testers." },
   { id: "f5", s: "found", n: "iOS ATT, SKAdNetwork IDs, privacy manifest", iss: "#176", a: "2026-12-18", b: "2026-12-22", est: "0.5 wk", deps: ["f2"], note: "Needed for TestFlight external testers in the closed beta." },
   { id: "f3", s: "found", n: "Account-swap save protection", iss: "new", a: "2026-12-14", b: "2026-12-16", est: "0.5 wk", note: "Stop a friend's progressed local save being uploaded to your own cloud account (future-upgrades #6)." },
   { id: "f4", s: "found", n: "Small fixes: time warp task items, surge stacking, prestige shop effects, PvP-win achievement", iss: "new", a: "2026-12-21", b: "2026-12-23", est: "0.5 wk", note: "Expanded Vault and Turnkey Builder are not wired; NotifyPVPWin has no gameplay caller." },
@@ -254,7 +254,7 @@ const TASKS = [
   { id: "k8", s: "mkt", n: "Launch push: press, Reddit, social, Discord", iss: "", a: "2027-05-17", b: "2027-06-04", est: "3 wk", kind: "human" },
 ];
 const RIBBON = ["m1", "m2", "m3", "m4", "m5", "m6"];
-const EXTRA_RIBBON = [{ a: "2026-12-07", n: "Kickoff: Foundation starts" }, { a: "2027-01-15", n: "Pacing + P6 re-tier done" }];
+const EXTRA_RIBBON = [{ a: "2026-12-01", n: "Kickoff: Foundation starts" }, { a: "2027-01-15", n: "Pacing + P6 re-tier done" }];
 
 const DAY = 864e5, PX = 6, LABW = 250;
 const START = new Date("2026-11-30T00:00:00Z"), END = new Date("2027-06-14T00:00:00Z");
