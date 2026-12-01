@@ -13,7 +13,7 @@ data type ships. Issues: #163 (Play Console), #176 (App Store).
 | Apple ID (optional link, iOS; #564) | Sign in with Apple -> UGS; Apple refresh token in protected Cloud Save, only to revoke the link on account deletion | yes | no | Account restore |
 | Player name (PvE leagues) | `PlayerNameService` -> Cloud Code | yes | no, but shown to other players | Tournament standings |
 | Game progress | UGS Cloud Save | yes | no | Cloud save |
-| Gameplay analytics (incl. tutorial steps, rewarded-ad use, purchases by product and price, league entries, feedback-link use; #567) | UGS Analytics (only while `analytics.enabled`) | yes (player id) | no | Balancing |
+| Gameplay analytics (incl. tutorial steps, rewarded-ad use, purchases by product and price, league entries, feedback-link use; #567) | UGS Analytics (only while `analytics.enabled` **and** the player allowed it in the privacy choice, f2) | yes (player id) | no | Balancing |
 | Crash and diagnostic reports | Cloud Diagnostics | device/app info | no | Bug fixing |
 | Advertising ID (GAID / IDFA) + device and network info | LevelPlay and mediated networks | yes | **yes** (ad networks) | Ads, ad measurement, fraud prevention |
 | Purchase history | Google Play Billing / StoreKit via Unity IAP; product and price also in UGS Analytics (`iap_purchase`, #567) | yes | no | Deliver purchases, refunds, Analytics |
@@ -21,7 +21,14 @@ data type ships. Issues: #163 (Play Console), #176 (App Store).
 
 Policy URL: https://aclemetson.github.io/mobile-idle-builder/privacy-policy.html (GitHub Pages, served from
 `develop:/docs`, so a policy edit is live only once it reaches `develop`). The policy covers every row above
-as of 2026-11-26 (purchase history used for analytics since #567).
+as of 2026-12-01 (purchase history used for analytics since #567; the privacy choice since f2).
+
+**Privacy choice (f2, #536, 2026-12-01).** Every player answers a first-launch card (both off until turned on,
+Decline all and Accept all side by side; Settings > Privacy changes it): **personalised ads** (LevelPlay GDPR
+consent per network and the CCPA "do not sell" flag; iOS ATT is only asked after a yes) and **gameplay
+analytics** (UGS Analytics collects only after a yes). That makes analytics **optional** in the store forms below,
+and our own card serves as the consent mechanism. Google's certified consent tool (UMP / IAB TCF) is only needed
+if Google demand (AdMob) is added to mediation; revisit this section then.
 
 Everything goes over HTTPS (all UGS, LevelPlay and store endpoints), so **encrypted in transit: yes**.
 Deletion: in the app (Settings > Delete account: account, cloud save and league data, immediately) or by email
@@ -45,7 +52,7 @@ Data collected (and processed ephemerally: no):
 | Personal info -> User IDs | yes | no | required | App functionality, Account management |
 | Personal info -> Name (player name) | yes | no | optional (only PvE) | App functionality |
 | Financial info -> Purchase history | yes | no | optional | App functionality, Analytics |
-| App activity -> App interactions | yes | no | required | Analytics |
+| App activity -> App interactions | yes | no | optional (privacy choice: gameplay analytics) | Analytics |
 | App activity -> Other actions (gameplay, ad interactions) | yes | **yes** | required | App functionality, Analytics, Fraud prevention, Advertising or marketing |
 | App info and performance -> Crash logs | yes | no | required | Analytics |
 | App info and performance -> Diagnostics | yes | no | required | Analytics, Fraud prevention, Advertising or marketing |

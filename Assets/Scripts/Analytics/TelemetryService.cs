@@ -113,21 +113,45 @@ namespace MobileIdleBuilder
 
         // ── Lifecycle ─────────────────────────────────────────────────────────
 
+        // True once StartIfEnabled has run: UGS is initialized and signed in, so a consent granted later in
+        // Settings can start collection this session.
+        bool _servicesReady;
+
+        internal enum StartDecision { Collect, FlagOff, NoConsent }
+
         /// <summary>
-        /// Starts collection iff the <c>analytics.enabled</c> flag is true. No-op otherwise (the
-        /// service stays fully inert — no sink call, no snapshot loop). Idempotent. Call after UGS
-        /// init + sign-in and the Remote Config fetch (i.e. from SaveManager.ReconcileWithCloud).
+        /// Whether a session collects: the remote switch (a collection phase is open) and the player's own
+        /// consent must both say yes. The flag is checked first so the log names the switch that is off.
+        /// </summary>
+        internal static StartDecision DecideStart(bool flagOn, bool consented)
+            => !flagOn ? StartDecision.FlagOff : !consented ? StartDecision.NoConsent : StartDecision.Collect;
+
+        void OnEnable()  => PrivacyConsent.Changed += OnConsentChanged;
+        void OnDisable() => PrivacyConsent.Changed -= OnConsentChanged;
+
+        /// <summary>
+        /// Starts collection iff the <c>analytics.enabled</c> flag is true AND the player consented to analytics
+        /// (<see cref="PrivacyConsent.Analytics"/>, f2). No-op otherwise (the service stays fully inert — no sink
+        /// call, no snapshot loop). Idempotent. Call after UGS init + sign-in and the Remote Config fetch (i.e.
+        /// from SaveManager.ReconcileWithCloud).
         /// </summary>
         public void StartIfEnabled()
         {
+            _servicesReady = true;
             if (_collecting) return;
 
-            if (!FeatureFlags.AnalyticsEnabled)
+            switch (DecideStart(FeatureFlags.AnalyticsEnabled, PrivacyConsent.Analytics))
             {
-                _startDecided = true;
-                DiscardPreStart("analytics.enabled=false");
-                GameLogger.Info("[Telemetry] Disabled (analytics.enabled=false) — not collecting this session.");
-                return;
+                case StartDecision.FlagOff:
+                    _startDecided = true;
+                    DiscardPreStart("analytics.enabled=false");
+                    GameLogger.Info("[Telemetry] Disabled (analytics.enabled=false) — not collecting this session.");
+                    return;
+                case StartDecision.NoConsent:
+                    _startDecided = true;
+                    DiscardPreStart("no analytics consent");
+                    GameLogger.Info("[Telemetry] Not collecting: the player has not consented to analytics.");
+                    return;
             }
 
             _phase    = string.IsNullOrEmpty(FeatureFlags.AnalyticsPhase) ? "default" : FeatureFlags.AnalyticsPhase;
@@ -143,7 +167,7 @@ namespace MobileIdleBuilder
             _sessionStartTime = Time.realtimeSinceStartup;
             _runStartTime     = _sessionStartTime;
 
-            StartCoroutine(SnapshotLoop());
+            StartSnapshotLoop();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             StartCoroutine(ProbeCollectEndpoint());
 #endif
@@ -156,6 +180,44 @@ namespace MobileIdleBuilder
             // notice when the reconcile overran ECSLoadBridge's timeout) is only now stampable — the
             // player id and phase did not exist until the lines above.
             DrainPreStart();
+        }
+
+        /// <summary>
+        /// The player changed their privacy choice. Withdrawn analytics consent stops collection at once (the
+        /// SDK flushes what it already accepted, then records nothing). A consent given later starts it, once
+        /// UGS is ready; before that, StartIfEnabled picks it up.
+        /// </summary>
+        void OnConsentChanged()
+        {
+            if (_collecting && !PrivacyConsent.Analytics)
+            {
+                _sink.StopCollection();
+                _collecting = false;          // Emit drops from here on
+                StopSnapshotLoop();
+                GameLogger.Info("[Telemetry] Collection stopped: analytics consent withdrawn.");
+            }
+            else if (!_collecting && _servicesReady && PrivacyConsent.Analytics)
+            {
+                StartIfEnabled();
+            }
+        }
+
+        /// <summary>Test seam: what the service does when the privacy choice changes.</summary>
+        internal void NotifyConsentChangedForTests() => OnConsentChanged();
+
+        // One loop at a time: consent withdrawn and given again inside one interval must not leave two running.
+        Coroutine _snapshotLoop;
+
+        void StartSnapshotLoop()
+        {
+            StopSnapshotLoop();
+            _snapshotLoop = StartCoroutine(SnapshotLoop());
+        }
+
+        void StopSnapshotLoop()
+        {
+            if (_snapshotLoop != null) StopCoroutine(_snapshotLoop);
+            _snapshotLoop = null;
         }
 
         IEnumerator SnapshotLoop()
@@ -667,7 +729,7 @@ namespace MobileIdleBuilder
             _startDecided = true;
             _sessionStartTime = Time.realtimeSinceStartup;
             _runStartTime     = _sessionStartTime;
-            StartCoroutine(SnapshotLoop());
+            StartSnapshotLoop();
             StartCoroutine(ProbeCollectEndpoint());
 
             GameLogger.Info($"[Telemetry] DEV force-start (phase='{_phase}'). {_sink.Describe()}");
@@ -775,7 +837,8 @@ namespace MobileIdleBuilder
             else if (!_startDecided)
                 head = $"starting up — flag not resolved yet; {_preStart.Count} event(s) buffered, to be sent or discarded once it is.";
             else
-                head = $"NOT collecting (analytics.enabled={FeatureFlags.AnalyticsEnabled}). 'analytics fire' will force-start.";
+                head = $"NOT collecting (analytics.enabled={FeatureFlags.AnalyticsEnabled}, " +
+                       $"player consent={PrivacyConsent.Analytics}). 'analytics fire' will force-start.";
 
             // 'accepted' only ever meant the SDK took the event. This line is the one that says whether it
             // could possibly have left the device.

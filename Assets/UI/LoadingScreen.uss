@@ -194,3 +194,66 @@
     -unity-text-align: middle-center;
     margin-top: 4px;
 }
+
+/* ── First-launch privacy choice (PrivacyConsentPrompt.cs, f2) ─── */
+.ls-privacy__row {
+    flex-direction: row;
+    align-items: center;
+    padding: var(--spacing-sm) 0;
+    border-top-width: 1px;
+    border-color: var(--color-border);
+}
+
+.ls-privacy__text {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    margin-right: var(--spacing-sm);
+}
+
+.ls-privacy__label {
+    font-size: var(--font-size-md);
+    -unity-font-style: bold;
+    color: var(--color-text-primary);
+    -unity-text-align: middle-left;
+}
+
+.ls-privacy__detail {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    white-space: normal;
+    -unity-text-align: middle-left;
+    margin-top: 2px;
+}
+
+.ls-privacy__toggle {
+    flex-shrink: 0;
+    margin: 0;
+}
+
+/* Decline all and Accept all: same style and size, so declining is as easy as accepting. */
+.ls-privacy__buttons {
+    margin-top: var(--spacing-md);
+}
+
+.ls-privacy__save {
+    flex-grow: 0;
+    flex-basis: auto;
+    margin: var(--spacing-sm) var(--spacing-xs) 0 var(--spacing-xs);
+}
+
+.ls-privacy__footer {
+    align-items: center;
+    margin-top: var(--spacing-xs);
+}
+
+.ls-privacy__policy,
+.ls-privacy__policy:hover,
+.ls-privacy__policy:active {
+    font-size: var(--font-size-sm);
+    color: var(--color-primary);
+    background-color: transparent;
+    border-width: 0;
+    margin: 2px 0 0 0;
+    padding: 4px 8px;
+}

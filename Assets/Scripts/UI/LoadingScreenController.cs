@@ -34,6 +34,8 @@ namespace MobileIdleBuilder
                 SaveConflictPrompt.InitLoadingScreen(root);
                 // A fresh install picks Apple / Google / guest here (UGSCloudSaveService.FirstSignInChooser).
                 SignInChooserPrompt.InitLoadingScreen(root);
+                // First launch: the privacy choice, answered before GameScene loads (f2, PrivacyConsentPrompt).
+                PrivacyConsentPrompt.InitLoadingScreen(root);
             }
 
             if (string.IsNullOrEmpty(SceneLoader.TargetScene))
@@ -55,6 +57,11 @@ namespace MobileIdleBuilder
             // then ensures the GPU has presented its last frame before we touch it again
             // (WaitForSecondsRealtime resumes at Update time, not end-of-frame).
             yield return new WaitForSecondsRealtime(0.1f);
+
+            // First launch (or a new version of the question): the privacy choice comes before the scene loads,
+            // so ads, analytics and UGS never start before the player has answered.
+            yield return PrivacyConsentPrompt.AskIfNeeded();
+
             yield return new WaitForEndOfFrame();
 
             GameLogger.Info($"[LoadingScreen] Phase1 — beginning async load of '{targetScene}'");
@@ -138,6 +145,7 @@ namespace MobileIdleBuilder
         {
             SaveConflictPrompt.ReleaseLoadingScreen();
             SignInChooserPrompt.ReleaseLoadingScreen();
+            PrivacyConsentPrompt.ReleaseLoadingScreen();
         }
 
         private void UpdateProgress(float pct)
