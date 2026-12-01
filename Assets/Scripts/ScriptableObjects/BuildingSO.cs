@@ -190,6 +190,22 @@ namespace MobileIdleBuilder
         /// placement, on load, on a speed upgrade and for offline earnings, so all four agree. Never below
         /// a positive floor (1/s when the data has none), like CollectorSystem.
         /// </summary>
+        public static float CollectorRateForLevel(BuildingSO so, int level, RecipeSO recipe) =>
+            CollectorRateForLevel(so, level) / CollectorSeconds(recipe);
+
+        /// <summary>Seconds per item at level 1 for <paramref name="recipe"/> (its collector_seconds, 1 when unset).</summary>
+        public static float CollectorSeconds(RecipeSO recipe) =>
+            recipe != null && recipe.collectorSeconds > 0f ? recipe.collectorSeconds : 1f;
+
+        /// <summary>The recipe <paramref name="recipeId"/> among <paramref name="so"/>'s supported recipes, or null.</summary>
+        public static RecipeSO SupportedRecipe(BuildingSO so, int recipeId)
+        {
+            if (so?.supportedRecipes == null || recipeId < 0) return null;
+            foreach (var r in so.supportedRecipes)
+                if (r != null && r.recipeId == recipeId) return r;
+            return null;
+        }
+
         public static float CollectorRateForLevel(BuildingSO so, int level)
         {
             float baseRate = so != null && so.baseOutputRate > 0f ? so.baseOutputRate : 1f;

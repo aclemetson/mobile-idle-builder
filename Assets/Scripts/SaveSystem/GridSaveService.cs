@@ -625,7 +625,7 @@ namespace MobileIdleBuilder
                 // 1/sec so a belt is never left unprimed by a rate that resolves to zero.
                 float rate;
                 if (entry.building.baseOutputRate > 0f)
-                    rate = entry.building.baseOutputRate;
+                    rate = BuildingSO.CollectorRateForLevel(entry.building, 1, recipe);
                 else if (recipe != null && recipe.baseCraftTime > 0f)
                     rate = Mathf.Max(1, recipe.outputQuantity) / recipe.baseCraftTime;
                 else
@@ -758,7 +758,7 @@ namespace MobileIdleBuilder
                     getFootprint,
                     getOutputItemId,
                     bsd => buildingLookup.TryGetValue(bsd.buildingId, out var fc)
-                        ? BuildingSO.CollectorRateForLevel(fc.building, bsd.level) : 0f,
+                        ? BuildingSO.CollectorRateForLevel(fc.building, bsd.level, BuildingSO.SupportedRecipe(fc.building, bsd.recipeId)) : 0f,
                     getItemSellValue,
                     getRecipeInfo,
                     id => buildingLookup.TryGetValue(id, out var sp) && sp.building.isSpring
@@ -789,7 +789,7 @@ namespace MobileIdleBuilder
                 SurplusSale.CurrentFraction(),
                 id => buildingLookup.TryGetValue(id, out var fe) && fe.building.isItemFilter,
                 bsd => buildingLookup.TryGetValue(bsd.buildingId, out var fc)
-                    ? BuildingSO.CollectorRateForLevel(fc.building, bsd.level) : 0f,
+                    ? BuildingSO.CollectorRateForLevel(fc.building, bsd.level, BuildingSO.SupportedRecipe(fc.building, bsd.recipeId)) : 0f,
                 bsd => OutputPorts(bsd, buildingLookup.TryGetValue(bsd.buildingId, out var fo) ? fo.building : null));
 
             // Mirror into the per-site snapshot list so inactive sites keep producing offline.

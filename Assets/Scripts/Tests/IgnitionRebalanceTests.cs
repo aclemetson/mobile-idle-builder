@@ -78,14 +78,15 @@ namespace MobileIdleBuilder.Tests
         [Serializable] class GdRecipe { public string id; public float base_craft_time; }
         [Serializable] class GameData { public List<GdRecipe> recipes; }
 
-        [TestCase("proton", 2f)]
-        [TestCase("neutron", 2f)]
-        [TestCase("hydrogen", 2f)]
-        [TestCase("assemble_deuterium", 2f)]
-        [TestCase("helium_4", 4f)]
-        [TestCase("fuse_deuterium", 4f)]
-        [TestCase("fuse_helium", 4f)]
-        [TestCase("fuse_carbon", 6f)]
+        // x2.5 since the 5 s nucleons (#645, scripts/nucleon_pacing.py): the whole chain slowed together.
+        [TestCase("proton", 5f)]
+        [TestCase("neutron", 5f)]
+        [TestCase("hydrogen", 5f)]
+        [TestCase("assemble_deuterium", 5f)]
+        [TestCase("helium_4", 10f)]
+        [TestCase("fuse_deuterium", 10f)]
+        [TestCase("fuse_helium", 10f)]
+        [TestCase("fuse_carbon", 15f)]
         public void IgnitionCraftTimes_ArePinned(string recipeId, float seconds)
         {
             var gd = JsonUtility.FromJson<GameData>(File.ReadAllText("Assets/Data/game_data.json"));
@@ -95,14 +96,38 @@ namespace MobileIdleBuilder.Tests
                 "Ignition craft times are matched to their suppliers; change them with the balance editor, not by hand");
         }
 
+        private static RecipeSO Recipe(string id) =>
+            AssetDatabase.LoadAssetAtPath<RecipeSO>($"Assets/Data/recipes/{id}.asset");
+
         [Test]
         public void OneLv1Harvester_FeedsOneLv1Combiner_Exactly()
         {
-            // A proton takes 2 up quarks; at 2 s a Lv1 Combiner uses 1 up quark/s, one Lv1 Harvester's output.
+            // A proton takes 2 up quarks; at 5 s a Lv1 Combiner uses 0.4 up quark/s, one Lv1 Harvester's output
+            // at the quark field's 2.5 s pace (#645).
             var gd = JsonUtility.FromJson<GameData>(File.ReadAllText("Assets/Data/game_data.json"));
             float proton = gd.recipes.First(x => x.id == "proton").base_craft_time;
-            float harvester = BuildingSO.CollectorRateForLevel(Building("harvester"), 1);
+            float harvester = BuildingSO.CollectorRateForLevel(Building("harvester"), 1, Recipe("collect_up_quark"));
             Assert.AreEqual(harvester, 2f / proton, 1e-5f);
+        }
+
+        [TestCase("collect_up_quark", 1, 0.4f)]
+        [TestCase("collect_electron", 1, 0.4f)]
+        [TestCase("collect_neutron", 4, 3.2f)]
+        [TestCase("collect_uranium", 1, 1f)]
+        public void HarvesterPace_SlowsOnlyTheOpeningParticles(string recipe, int level, float itemsPerSecond)
+        {
+            // The opening chain's particles take 2.5 s an item (collector_seconds); Uranium stays a 1 s mine.
+            var r = Recipe(recipe);
+            Assert.IsNotNull(r, recipe);
+            Assert.AreEqual(itemsPerSecond, BuildingSO.CollectorRateForLevel(Building("harvester"), level, r), 1e-5f);
+        }
+
+        [Test]
+        public void NucleonHarvester_KeepsTheSameEntropyPerSecond()
+        {
+            // 2.5 s a proton worth 7.5 = 3 entropy/s, as 1 s at 3 was.
+            float rate = BuildingSO.CollectorRateForLevel(Building("nucleon_harvester"), 1, Recipe("harvest_proton"));
+            Assert.AreEqual(3f, rate * Recipe("harvest_proton").outputItem.baseSellValue, 1e-4f);
         }
     }
 }

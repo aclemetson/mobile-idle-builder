@@ -31,6 +31,7 @@ MonoBehaviour:
   byproducts: []
   baseCraftTime: 266
   manualCraftTime: 266
+  collectorSeconds: 0
   powerCostIsDynamic: 0
   fixedPowerCostEV: 1330
   validBuildings:

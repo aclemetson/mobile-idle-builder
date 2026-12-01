@@ -3562,7 +3562,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "One of two quark flavours that compose protons and neutrons. Carries a +2/3 electric charge. Quarks are permanently confined — they cannot exist freely outside a hadron.",
-      "base_sell_value": 1.0,
+      "base_sell_value": 2.5,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics"
     },
@@ -3587,7 +3587,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "The heavier of the two light quarks, carrying a -1/3 electric charge. Two down quarks and one up quark bind together to form a neutron.",
-      "base_sell_value": 1.0,
+      "base_sell_value": 2.5,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics"
     },
@@ -3612,7 +3612,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "A fundamental lepton with a -1 charge. Orbits the nucleus of atoms and determines all chemical bonding behaviour. No internal structure has ever been detected.",
-      "base_sell_value": 1.0,
+      "base_sell_value": 2.5,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics"
     },
@@ -3638,7 +3638,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "A baryon composed of two up quarks and one down quark, bound by the strong nuclear force. The number of protons in a nucleus defines which element it is — this number is the atomic number.",
-      "base_sell_value": 3.0,
+      "base_sell_value": 7.5,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics"
     },
@@ -3663,7 +3663,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "A baryon composed of one up quark and two down quarks. Electrically neutral. Adding or removing neutrons from a nucleus produces isotopes of the same element.",
-      "base_sell_value": 3.0,
+      "base_sell_value": 7.5,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics"
     },
@@ -3689,7 +3689,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "The simplest and most abundant element in the universe. One proton, one electron — the starting point for all atomic chemistry. The primary fuel of stars.",
-      "base_sell_value": 5.0,
+      "base_sell_value": 12.5,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics"
     },
@@ -3714,7 +3714,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "The second lightest element, produced in stellar cores through hydrogen fusion. A noble gas — chemically inert. Its nucleus (2 protons + 2 neutrons) is identical to an alpha particle.",
-      "base_sell_value": 15.0,
+      "base_sell_value": 37.5,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics"
     },
@@ -3739,7 +3739,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "A soft alkali metal and the lightest solid element. Critical in battery technology — the backbone of rechargeable batteries used in every mobile device.",
-      "base_sell_value": 79.0,
+      "base_sell_value": 108.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -3765,7 +3765,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "The basis of all organic chemistry. Carbon's ability to form four bonds makes it the backbone of life. Also exists as graphite, diamond, and graphene.",
-      "base_sell_value": 160.0,
+      "base_sell_value": 400.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics"
     },
@@ -3790,7 +3790,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "The third most abundant element in the universe. Highly reactive and essential for combustion and respiration. Makes up 21% of Earth's atmosphere.",
-      "base_sell_value": 351.0,
+      "base_sell_value": 614.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -3816,7 +3816,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "A semiconductor at the heart of modern electronics. Silicon wafers are the foundation of processors, solar cells, and transistors.",
-      "base_sell_value": 1400.0,
+      "base_sell_value": 1730.0,
       "isotope_sell_multiplier": 1.0,
       "planned": true
     },
@@ -3841,7 +3841,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "The most common element on Earth by mass. The endpoint of stellar fusion — stars cannot fuse elements heavier than iron without consuming more energy than they produce.",
-      "base_sell_value": 333000.0,
+      "base_sell_value": 334000.0,
       "isotope_sell_multiplier": 1.0,
       "planned": true
     },
@@ -3893,7 +3893,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "A stable isotope of hydrogen with one added neutron. Found naturally in heavy water. An essential fuel for nuclear fusion reactions alongside tritium.",
-      "base_sell_value": 4.0,
+      "base_sell_value": 10.0,
       "isotope_sell_multiplier": 0.8,
       "world": "world_physics"
     },
@@ -3998,7 +3998,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Harder than steel and lighter than aluminium. Beryllium is transparent to X-rays and used in nuclear reactor reflectors. Toxic in dust form — handle with care.",
-      "base_sell_value": 167.0,
+      "base_sell_value": 203.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4024,7 +4024,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "A metalloid bridging metals and nonmetals. Boron carbide is one of the hardest materials known. Boron-10 absorbs neutrons, making it essential for nuclear reactor control rods.",
-      "base_sell_value": 276.0,
+      "base_sell_value": 320.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4050,7 +4050,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "78% of Earth's atmosphere. Nitrogen is the limiting nutrient in agriculture — the Haber process that synthesises ammonia from it feeds half of humanity.",
-      "base_sell_value": 313.0,
+      "base_sell_value": 561.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4076,7 +4076,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "The most abundant metal in Earth's crust, yet rare in pure form before electrolysis was discovered. Lightweight and corrosion-resistant — the backbone of aerospace and packaging.",
-      "base_sell_value": 1280.0,
+      "base_sell_value": 1600.0,
       "isotope_sell_multiplier": 1.0,
       "planned": true
     },
@@ -4101,7 +4101,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "A transition metal with strong magnetic properties. Critical in stainless steel, lithium-nickel battery cathodes, and superalloys that survive jet engine temperatures.",
-      "base_sell_value": 286000.0,
+      "base_sell_value": 287000.0,
       "isotope_sell_multiplier": 1.0,
       "planned": true
     },
@@ -4126,7 +4126,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "The best electrical conductor among common metals. In our Quantum Foundry, copper is synthesised atom by atom — ironic, given it is the cheapest ore in simpler mining games.",
-      "base_sell_value": 275000.0,
+      "base_sell_value": 276000.0,
       "isotope_sell_multiplier": 1.0,
       "planned": true
     },
@@ -4151,7 +4151,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Zinc galvanises steel against corrosion and is half of brass alloy. Essential in human biology as a cofactor in hundreds of enzymes.",
-      "base_sell_value": 264000.0,
+      "base_sell_value": 265000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4177,7 +4177,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "The highest electrical and thermal conductivity of any element. Used in solar panel contacts, antibacterial coatings, and high-performance circuit connections.",
-      "base_sell_value": 143000.0,
+      "base_sell_value": 144000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4203,7 +4203,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Chemically inert, immune to corrosion, and malleable beyond any other metal. Every connector in space hardware is gold-plated. Its rarity is a product of neutron star collisions.",
-      "base_sell_value": 12200.0,
+      "base_sell_value": 12300.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4229,7 +4229,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "The premier catalytic metal. Platinum in catalytic converters eliminates toxic exhaust. In fuel cells it enables hydrogen-oxygen reactions at room temperature. Rarer than gold.",
-      "base_sell_value": 15400.0,
+      "base_sell_value": 15500.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4255,7 +4255,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "The highest melting point of any element — 3,422°C. Rocket nozzles, light filaments, and plasma-facing components in fusion reactors all rely on tungsten's thermal extremity.",
-      "base_sell_value": 28700.0,
+      "base_sell_value": 28800.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4883,7 +4883,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Fluorine (F), element number 9 with mass number 19. Forged by fusion, climbing the ladder toward iron, the most stable nucleus.",
-      "base_sell_value": 563.0,
+      "base_sell_value": 833.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4909,7 +4909,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Neon (Ne), element number 10 with mass number 20. Forged by fusion, climbing the ladder toward iron, the most stable nucleus.",
-      "base_sell_value": 600.0,
+      "base_sell_value": 885.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4935,7 +4935,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Sodium (Na), element number 11 with mass number 23. Forged by fusion, climbing the ladder toward iron, the most stable nucleus.",
-      "base_sell_value": 883.0,
+      "base_sell_value": 1180.0,
       "isotope_sell_multiplier": 1.0,
       "planned": true
     },
@@ -4960,7 +4960,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Magnesium (Mg), element number 12 with mass number 24. Forged by fusion, climbing the ladder toward iron, the most stable nucleus.",
-      "base_sell_value": 924.0,
+      "base_sell_value": 1240.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4986,7 +4986,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Phosphorus (P), element number 15 with mass number 31. Forged by fusion, climbing the ladder toward iron, the most stable nucleus.",
-      "base_sell_value": 1900.0,
+      "base_sell_value": 2240.0,
       "isotope_sell_multiplier": 1.0,
       "planned": true
     },
@@ -5011,7 +5011,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Sulfur (S), element number 16 with mass number 32. Forged by fusion, climbing the ladder toward iron, the most stable nucleus.",
-      "base_sell_value": 1950.0,
+      "base_sell_value": 2310.0,
       "isotope_sell_multiplier": 1.0,
       "planned": true
     },
@@ -5036,7 +5036,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Chlorine (Cl), element number 17 with mass number 35. Forged by fusion, climbing the ladder toward iron, the most stable nucleus.",
-      "base_sell_value": 2540.0,
+      "base_sell_value": 2900.0,
       "isotope_sell_multiplier": 1.0,
       "planned": true
     },
@@ -5061,7 +5061,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Argon (Ar), element number 18 with mass number 40. Forged by fusion, climbing the ladder toward iron, the most stable nucleus.",
-      "base_sell_value": 2660.0,
+      "base_sell_value": 3040.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5087,7 +5087,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Potassium (K), element number 19 with mass number 39. Forged by fusion, climbing the ladder toward iron, the most stable nucleus.",
-      "base_sell_value": 3350.0,
+      "base_sell_value": 3740.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5113,7 +5113,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Calcium (Ca), element number 20 with mass number 40. Forged by fusion, climbing the ladder toward iron, the most stable nucleus.",
-      "base_sell_value": 3410.0,
+      "base_sell_value": 3810.0,
       "isotope_sell_multiplier": 1.0,
       "planned": true
     },
@@ -5138,7 +5138,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Scandium (Sc), element number 21 with mass number 45. Forged by fusion, climbing the ladder toward iron, the most stable nucleus.",
-      "base_sell_value": 4220.0,
+      "base_sell_value": 4630.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5164,7 +5164,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Titanium (Ti), element number 22 with mass number 48. Forged by fusion, climbing the ladder toward iron, the most stable nucleus.",
-      "base_sell_value": 4490.0,
+      "base_sell_value": 4910.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5190,7 +5190,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Vanadium (V), element number 23 with mass number 51. Forged by fusion, climbing the ladder toward iron, the most stable nucleus.",
-      "base_sell_value": 5560.0,
+      "base_sell_value": 5990.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5216,7 +5216,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Chromium (Cr), element number 24 with mass number 52. Forged by fusion, climbing the ladder toward iron, the most stable nucleus.",
-      "base_sell_value": 5770.0,
+      "base_sell_value": 6220.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5242,7 +5242,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Manganese (Mn), element number 25 with mass number 55. Forged by fusion, climbing the ladder toward iron, the most stable nucleus.",
-      "base_sell_value": 7100.0,
+      "base_sell_value": 7550.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5268,7 +5268,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Cobalt (Co), element number 27 with mass number 59. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 298000.0,
+      "base_sell_value": 299000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5294,7 +5294,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Gallium (Ga), element number 31 with mass number 69. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 255000.0,
+      "base_sell_value": 256000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5320,7 +5320,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Germanium (Ge), element number 32 with mass number 74. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 246000.0,
+      "base_sell_value": 247000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5346,7 +5346,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Arsenic (As), element number 33 with mass number 75. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 238000.0,
+      "base_sell_value": 239000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5372,7 +5372,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Selenium (Se), element number 34 with mass number 80. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 230000.0,
+      "base_sell_value": 231000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5398,7 +5398,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Bromine (Br), element number 35 with mass number 79. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 222000.0,
+      "base_sell_value": 223000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5424,7 +5424,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Krypton (Kr), element number 36 with mass number 84. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 214000.0,
+      "base_sell_value": 215000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5450,7 +5450,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Rubidium (Rb), element number 37 with mass number 85. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 207000.0,
+      "base_sell_value": 208000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5476,7 +5476,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Strontium (Sr), element number 38 with mass number 88. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 200000.0,
+      "base_sell_value": 201000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5502,7 +5502,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Yttrium (Y), element number 39 with mass number 89. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 193000.0,
+      "base_sell_value": 194000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5528,7 +5528,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Zirconium (Zr), element number 40 with mass number 90. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 186000.0,
+      "base_sell_value": 187000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5554,7 +5554,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Niobium (Nb), element number 41 with mass number 93. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 179000.0,
+      "base_sell_value": 180000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5580,7 +5580,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Molybdenum (Mo), element number 42 with mass number 98. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 173000.0,
+      "base_sell_value": 174000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5606,7 +5606,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Technetium (Tc), element number 43 with mass number 98. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 167000.0,
+      "base_sell_value": 168000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5632,7 +5632,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Ruthenium (Ru), element number 44 with mass number 102. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 161000.0,
+      "base_sell_value": 162000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5658,7 +5658,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Rhodium (Rh), element number 45 with mass number 103. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 155000.0,
+      "base_sell_value": 156000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5684,7 +5684,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Palladium (Pd), element number 46 with mass number 106. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 149000.0,
+      "base_sell_value": 150000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5710,7 +5710,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Cadmium (Cd), element number 48 with mass number 114. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 137000.0,
+      "base_sell_value": 138000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5736,7 +5736,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Indium (In), element number 49 with mass number 115. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 132000.0,
+      "base_sell_value": 133000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5762,7 +5762,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Tin (Sn), element number 50 with mass number 120. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 127000.0,
+      "base_sell_value": 128000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5788,7 +5788,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Antimony (Sb), element number 51 with mass number 121. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 122000.0,
+      "base_sell_value": 123000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5814,7 +5814,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Tellurium (Te), element number 52 with mass number 130. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 117000.0,
+      "base_sell_value": 118000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5840,7 +5840,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Iodine (I), element number 53 with mass number 127. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 112000.0,
+      "base_sell_value": 113000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5866,7 +5866,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Xenon (Xe), element number 54 with mass number 132. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 107000.0,
+      "base_sell_value": 108000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5892,7 +5892,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Cesium (Cs), element number 55 with mass number 133. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 102000.0,
+      "base_sell_value": 103000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5918,7 +5918,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Barium (Ba), element number 56 with mass number 138. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 97100.0,
+      "base_sell_value": 97300.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5944,7 +5944,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Lanthanum (La), element number 57 with mass number 139. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 92800.0,
+      "base_sell_value": 93000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5970,7 +5970,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Cerium (Ce), element number 58 with mass number 140. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 88600.0,
+      "base_sell_value": 88800.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5996,7 +5996,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Praseodymium (Pr), element number 59 with mass number 141. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 84400.0,
+      "base_sell_value": 84500.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6022,7 +6022,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Neodymium (Nd), element number 60 with mass number 142. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 80300.0,
+      "base_sell_value": 80400.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6048,7 +6048,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Promethium (Pm), element number 61 with mass number 145. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 76300.0,
+      "base_sell_value": 76400.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6074,7 +6074,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Samarium (Sm), element number 62 with mass number 152. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 72300.0,
+      "base_sell_value": 72400.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6100,7 +6100,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Europium (Eu), element number 63 with mass number 153. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 68400.0,
+      "base_sell_value": 68500.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6126,7 +6126,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Gadolinium (Gd), element number 64 with mass number 158. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 64600.0,
+      "base_sell_value": 64700.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6152,7 +6152,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Terbium (Tb), element number 65 with mass number 159. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 60800.0,
+      "base_sell_value": 60900.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6178,7 +6178,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Dysprosium (Dy), element number 66 with mass number 164. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 57100.0,
+      "base_sell_value": 57200.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6204,7 +6204,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Holmium (Ho), element number 67 with mass number 165. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 53400.0,
+      "base_sell_value": 53500.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6230,7 +6230,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Erbium (Er), element number 68 with mass number 166. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 49700.0,
+      "base_sell_value": 49800.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6256,7 +6256,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Thulium (Tm), element number 69 with mass number 169. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 46100.0,
+      "base_sell_value": 46200.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6282,7 +6282,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Ytterbium (Yb), element number 70 with mass number 174. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 42500.0,
+      "base_sell_value": 42600.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6308,7 +6308,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Lutetium (Lu), element number 71 with mass number 175. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 39000.0,
+      "base_sell_value": 39100.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6334,7 +6334,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Hafnium (Hf), element number 72 with mass number 180. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 35500.0,
+      "base_sell_value": 35600.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6360,7 +6360,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Tantalum (Ta), element number 73 with mass number 181. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 32100.0,
+      "base_sell_value": 32200.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6386,7 +6386,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Rhenium (Re), element number 75 with mass number 187. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 25300.0,
+      "base_sell_value": 25400.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6412,7 +6412,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Osmium (Os), element number 76 with mass number 192. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 22000.0,
+      "base_sell_value": 22100.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6438,7 +6438,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Iridium (Ir), element number 77 with mass number 193. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 18700.0,
+      "base_sell_value": 18800.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6464,7 +6464,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Mercury (Hg), element number 80 with mass number 202. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 8950.0,
+      "base_sell_value": 8960.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6542,7 +6542,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Bismuth (Bi), element number 83 with mass number 209. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 5600.0,
+      "base_sell_value": 5610.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6646,7 +6646,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Francium (Fr), element number 87 with mass number 223. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 4790.0,
+      "base_sell_value": 4800.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6698,7 +6698,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Actinium (Ac), element number 89 with mass number 227. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 4420.0,
+      "base_sell_value": 4430.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6750,7 +6750,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Protactinium (Pa), element number 91 with mass number 231. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 4050.0,
+      "base_sell_value": 4060.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6802,7 +6802,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Americium (Am), element number 95 with mass number 243. Bred neutron-by-neutron beyond uranium; its value climbs past iron.",
-      "base_sell_value": 1380000.0,
+      "base_sell_value": 1390000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6828,7 +6828,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Curium (Cm), element number 96 with mass number 247. Bred neutron-by-neutron beyond uranium; its value climbs past iron.",
-      "base_sell_value": 1550000.0,
+      "base_sell_value": 1560000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6854,7 +6854,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Berkelium (Bk), element number 97 with mass number 247. Bred neutron-by-neutron beyond uranium; its value climbs past iron.",
-      "base_sell_value": 1710000.0,
+      "base_sell_value": 1720000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6880,7 +6880,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Californium (Cf), element number 98 with mass number 251. Bred neutron-by-neutron beyond uranium; its value climbs past iron.",
-      "base_sell_value": 1930000.0,
+      "base_sell_value": 1940000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6906,7 +6906,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Einsteinium (Es), element number 99 with mass number 252. Bred neutron-by-neutron beyond uranium; its value climbs past iron.",
-      "base_sell_value": 2160000.0,
+      "base_sell_value": 2170000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6932,7 +6932,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Fermium (Fm), element number 100 with mass number 257. Bred neutron-by-neutron beyond uranium; its value climbs past iron.",
-      "base_sell_value": 2480000.0,
+      "base_sell_value": 2490000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6958,7 +6958,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Mendelevium (Md), element number 101 with mass number 258. A superheavy nucleus forced together in the accelerator: vanishingly unstable, immensely valued.",
-      "base_sell_value": 2820000.0,
+      "base_sell_value": 2830000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6984,7 +6984,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Nobelium (No), element number 102 with mass number 259. A superheavy nucleus forced together in the accelerator: vanishingly unstable, immensely valued.",
-      "base_sell_value": 3240000.0,
+      "base_sell_value": 3250000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -7010,7 +7010,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Lawrencium (Lr), element number 103 with mass number 266. A superheavy nucleus forced together in the accelerator: vanishingly unstable, immensely valued.",
-      "base_sell_value": 3830000.0,
+      "base_sell_value": 3840000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -7036,7 +7036,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Rutherfordium (Rf), element number 104 with mass number 267. A superheavy nucleus forced together in the accelerator: vanishingly unstable, immensely valued.",
-      "base_sell_value": 4460000.0,
+      "base_sell_value": 4470000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -7062,7 +7062,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Dubnium (Db), element number 105 with mass number 268. A superheavy nucleus forced together in the accelerator: vanishingly unstable, immensely valued.",
-      "base_sell_value": 5240000.0,
+      "base_sell_value": 5250000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -7088,7 +7088,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Seaborgium (Sg), element number 106 with mass number 269. A superheavy nucleus forced together in the accelerator: vanishingly unstable, immensely valued.",
-      "base_sell_value": 6220000.0,
+      "base_sell_value": 6230000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -7114,7 +7114,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Bohrium (Bh), element number 107 with mass number 270. A superheavy nucleus forced together in the accelerator: vanishingly unstable, immensely valued.",
-      "base_sell_value": 7460000.0,
+      "base_sell_value": 7470000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -7140,7 +7140,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Hassium (Hs), element number 108 with mass number 269. A superheavy nucleus forced together in the accelerator: vanishingly unstable, immensely valued.",
-      "base_sell_value": 8980000.0,
+      "base_sell_value": 8990000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -7166,7 +7166,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Meitnerium (Mt), element number 109 with mass number 278. A superheavy nucleus forced together in the accelerator: vanishingly unstable, immensely valued.",
-      "base_sell_value": 11400000.0,
+      "base_sell_value": 11500000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -7192,7 +7192,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Darmstadtium (Ds), element number 110 with mass number 281. A superheavy nucleus forced together in the accelerator: vanishingly unstable, immensely valued.",
-      "base_sell_value": 14200000.0,
+      "base_sell_value": 14300000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -7218,7 +7218,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Roentgenium (Rg), element number 111 with mass number 282. A superheavy nucleus forced together in the accelerator: vanishingly unstable, immensely valued.",
-      "base_sell_value": 17800000.0,
+      "base_sell_value": 17900000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -7244,7 +7244,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Copernicium (Cn), element number 112 with mass number 285. A superheavy nucleus forced together in the accelerator: vanishingly unstable, immensely valued.",
-      "base_sell_value": 22900000.0,
+      "base_sell_value": 23000000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -7270,7 +7270,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Nihonium (Nh), element number 113 with mass number 286. A superheavy nucleus forced together in the accelerator: vanishingly unstable, immensely valued.",
-      "base_sell_value": 29500000.0,
+      "base_sell_value": 29600000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -7296,7 +7296,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Flerovium (Fl), element number 114 with mass number 289. A superheavy nucleus forced together in the accelerator: vanishingly unstable, immensely valued.",
-      "base_sell_value": 39000000.0,
+      "base_sell_value": 39100000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -7322,7 +7322,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Moscovium (Mc), element number 115 with mass number 290. A superheavy nucleus forced together in the accelerator: vanishingly unstable, immensely valued.",
-      "base_sell_value": 52000000.0,
+      "base_sell_value": 52100000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -7348,7 +7348,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Livermorium (Lv), element number 116 with mass number 293. A superheavy nucleus forced together in the accelerator: vanishingly unstable, immensely valued.",
-      "base_sell_value": 70900000.0,
+      "base_sell_value": 71000000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -7374,7 +7374,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Tennessine (Ts), element number 117 with mass number 294. A superheavy nucleus forced together in the accelerator: vanishingly unstable, immensely valued.",
-      "base_sell_value": 97900000.0,
+      "base_sell_value": 98000000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -7400,7 +7400,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Oganesson (Og), element number 118 with mass number 294. A superheavy nucleus forced together in the accelerator: vanishingly unstable, immensely valued.",
-      "base_sell_value": 180000000.0,
+      "base_sell_value": 181000000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -8025,7 +8025,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Thorium-232 that has caught one neutron. It beta-decays within minutes into Protactinium-233, the first step of the thorium fuel cycle that breeds Uranium-233.",
-      "base_sell_value": 3780.0,
+      "base_sell_value": 3790.0,
       "isotope_sell_multiplier": 1.163,
       "world": "world_physics",
       "planned": true
@@ -8051,7 +8051,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Radium-226 plus one neutron. A neutron inside it turns into a proton (beta decay), making Actinium-227.",
-      "base_sell_value": 4140.0,
+      "base_sell_value": 4150.0,
       "isotope_sell_multiplier": 1.155,
       "world": "world_physics",
       "planned": true
@@ -8077,7 +8077,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "A neutron-heavy radon that beta-decays into Francium-223, the only francium found in nature.",
-      "base_sell_value": 4500.0,
+      "base_sell_value": 4510.0,
       "isotope_sell_multiplier": 1.148,
       "world": "world_physics",
       "planned": true
@@ -8129,7 +8129,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Lead-208 plus one neutron. It beta-decays into Bismuth-209, the heaviest element with a near-stable isotope.",
-      "base_sell_value": 5270.0,
+      "base_sell_value": 5280.0,
       "isotope_sell_multiplier": 1.139,
       "world": "world_physics",
       "planned": true
@@ -9211,8 +9211,8 @@
       "output_item": "up_quark",
       "output_quantity": 1,
       "byproducts": [],
-      "base_craft_time": 1.0,
-      "manual_craft_time": 1.0,
+      "base_craft_time": 2.5,
+      "manual_craft_time": 2.5,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 0.0,
       "valid_buildings": ["harvester"],
@@ -9221,7 +9221,8 @@
       "required_research": null,
       "unlocks_research": null,
       "is_simplified": false,
-      "simplification_note": ""
+      "simplification_note": "",
+      "collector_seconds": 2.5
     },
     {
       "id": "collect_down_quark",
@@ -9234,8 +9235,8 @@
       "output_item": "down_quark",
       "output_quantity": 1,
       "byproducts": [],
-      "base_craft_time": 1.0,
-      "manual_craft_time": 1.0,
+      "base_craft_time": 2.5,
+      "manual_craft_time": 2.5,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 0.0,
       "valid_buildings": ["harvester"],
@@ -9244,7 +9245,8 @@
       "required_research": null,
       "unlocks_research": null,
       "is_simplified": false,
-      "simplification_note": ""
+      "simplification_note": "",
+      "collector_seconds": 2.5
     },
     {
       "id": "collect_electron",
@@ -9257,8 +9259,8 @@
       "output_item": "electron",
       "output_quantity": 1,
       "byproducts": [],
-      "base_craft_time": 1.0,
-      "manual_craft_time": 1.0,
+      "base_craft_time": 2.5,
+      "manual_craft_time": 2.5,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 0.0,
       "valid_buildings": ["harvester"],
@@ -9267,7 +9269,8 @@
       "required_research": null,
       "unlocks_research": null,
       "is_simplified": false,
-      "simplification_note": ""
+      "simplification_note": "",
+      "collector_seconds": 2.5
     },
     {
       "id": "harvest_proton",
@@ -9280,8 +9283,8 @@
       "output_item": "proton",
       "output_quantity": 1,
       "byproducts": [],
-      "base_craft_time": 1.0,
-      "manual_craft_time": 1.0,
+      "base_craft_time": 2.5,
+      "manual_craft_time": 2.5,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 0.0,
       "valid_buildings": ["nucleon_harvester"],
@@ -9290,7 +9293,8 @@
       "required_research": "nucleon_harvesting",
       "unlocks_research": null,
       "is_simplified": false,
-      "simplification_note": ""
+      "simplification_note": "",
+      "collector_seconds": 2.5
     },
     {
       "id": "harvest_neutron",
@@ -9303,8 +9307,8 @@
       "output_item": "neutron",
       "output_quantity": 1,
       "byproducts": [],
-      "base_craft_time": 1.0,
-      "manual_craft_time": 1.0,
+      "base_craft_time": 2.5,
+      "manual_craft_time": 2.5,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 0.0,
       "valid_buildings": ["nucleon_harvester"],
@@ -9313,7 +9317,8 @@
       "required_research": "nucleon_harvesting",
       "unlocks_research": null,
       "is_simplified": false,
-      "simplification_note": ""
+      "simplification_note": "",
+      "collector_seconds": 2.5
     },
     {
       "_comment": "--- TIER 1: NUCLEON CRAFTING ---",
@@ -9330,8 +9335,8 @@
       "output_item": "proton",
       "output_quantity": 1,
       "byproducts": [],
-      "base_craft_time": 2.0,
-      "manual_craft_time": 1.0,
+      "base_craft_time": 5.0,
+      "manual_craft_time": 2.5,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 0.0,
       "valid_buildings": ["strong_force_combiner"],
@@ -9356,8 +9361,8 @@
       "output_item": "neutron",
       "output_quantity": 1,
       "byproducts": [],
-      "base_craft_time": 2.0,
-      "manual_craft_time": 1.0,
+      "base_craft_time": 5.0,
+      "manual_craft_time": 2.5,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 0.0,
       "valid_buildings": ["strong_force_combiner"],
@@ -9384,8 +9389,8 @@
       "output_item": "hydrogen",
       "output_quantity": 1,
       "byproducts": [],
-      "base_craft_time": 2.0,
-      "manual_craft_time": 2.0,
+      "base_craft_time": 5.0,
+      "manual_craft_time": 5.0,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 5.0,
       "_note_power": "5 eV = atomic_mass(1) × assembler_ev_per_mass_unit(5)",
@@ -9412,8 +9417,8 @@
       "output_item": "helium_4",
       "output_quantity": 1,
       "byproducts": [],
-      "base_craft_time": 4.0,
-      "manual_craft_time": 4.0,
+      "base_craft_time": 10.0,
+      "manual_craft_time": 10.0,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 20.0,
       "valid_buildings": ["atomic_assembler"],
@@ -9439,8 +9444,8 @@
       "output_item": "deuterium",
       "output_quantity": 1,
       "byproducts": [],
-      "base_craft_time": 2.0,
-      "manual_craft_time": 1.5,
+      "base_craft_time": 5.0,
+      "manual_craft_time": 3.75,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 10.0,
       "valid_buildings": ["atomic_assembler"],
@@ -10859,8 +10864,8 @@
         { "item": "neutrino", "quantity": 2 },
         { "item": "gamma_photon", "quantity": 2 }
       ],
-      "base_craft_time": 4.0,
-      "manual_craft_time": 2.0,
+      "base_craft_time": 10.0,
+      "manual_craft_time": 5.0,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 10.0,
       "valid_buildings": ["fusion_reactor"],
@@ -10886,8 +10891,8 @@
       "byproducts": [
         { "item": "gamma_photon", "quantity": 1 }
       ],
-      "base_craft_time": 6.0,
-      "manual_craft_time": 6.0,
+      "base_craft_time": 15.0,
+      "manual_craft_time": 15.0,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 30.0,
       "valid_buildings": ["fusion_reactor"],
@@ -11172,8 +11177,8 @@
       "byproducts": [
         { "item": "gamma_photon", "quantity": 1 }
       ],
-      "base_craft_time": 4.0,
-      "manual_craft_time": 1.0,
+      "base_craft_time": 10.0,
+      "manual_craft_time": 2.5,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 5.0,
       "valid_buildings": ["fusion_reactor"],
@@ -11589,8 +11594,8 @@
       "output_item": "neutron",
       "output_quantity": 1,
       "byproducts": [],
-      "base_craft_time": 1.0,
-      "manual_craft_time": 1.0,
+      "base_craft_time": 2.5,
+      "manual_craft_time": 2.5,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 0.0,
       "valid_buildings": ["harvester"],
@@ -11599,7 +11604,8 @@
       "required_research": "radioactive_isotopes",
       "unlocks_research": null,
       "is_simplified": false,
-      "simplification_note": ""
+      "simplification_note": "",
+      "collector_seconds": 2.5
     },
     {
       "id": "irradiate_thorium",
@@ -17617,7 +17623,7 @@
         { "item": "up_quark", "weight": 0.5 },
         { "item": "down_quark", "weight": 0.5 }
       ],
-      "tap_cooldown_seconds": 1.5,
+      "tap_cooldown_seconds": 3.75,
       "field_color": "#FF6B35",
       "field_icon_path": "TODO",
       "_note_purchase": "Bought from the Build menu after field_synthesis. Always placed as a pair (one Harvester per quark flavour). Price = base x multiplier^(pairs bought this run).",
@@ -17635,7 +17641,7 @@
       "drops": [
         { "item": "electron", "weight": 1.0 }
       ],
-      "tap_cooldown_seconds": 1.5,
+      "tap_cooldown_seconds": 3.75,
       "field_color": "#4ECDC4",
       "field_icon_path": "TODO",
       "purchase_research": "field_synthesis",
@@ -17682,7 +17688,7 @@
       "drops": [
         { "item": "neutron", "weight": 1.0 }
       ],
-      "tap_cooldown_seconds": 2.0,
+      "tap_cooldown_seconds": 5.0,
       "field_color": "#B0BEC5",
       "field_icon_path": "TODO",
       "codex_entry": "Free neutrons streaming out of the decaying ore around it. Harvest them to feed the Isotopic Manipulator, or strip them from heavy elements yourself.",
@@ -18843,7 +18849,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Run a conveyor from the Combiner's proton output to Maxwell's Demon. Protons sell for 3 entropy each - triple what a raw quark brings.",
+          "text": "Run a conveyor from the Combiner's proton output to Maxwell's Demon. Protons sell for 7.5 entropy each - triple what a raw quark brings.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -18916,7 +18922,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Connect the Atom Generator's output to Maxwell's Demon. Hydrogen sells for 5 entropy. A raw proton and electron would have sold for 4 — assembly adds one entropy per cycle, and that margin compounds as you scale.",
+          "text": "Connect the Atom Generator's output to Maxwell's Demon. Hydrogen sells for 12.5 entropy. A raw proton and electron would have sold for 10 — assembly adds 2.5 entropy per cycle, and that margin compounds as you scale.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -19520,7 +19526,7 @@
         },
         {
           "speaker_name": "The Architect",
-          "text": "Feed the reactor Deuterium and it makes Helium. A second reactor fed that Helium makes Carbon: three Helium-4 for one Carbon, worth 160 entropy.",
+          "text": "Feed the reactor Deuterium and it makes Helium. A second reactor fed that Helium makes Carbon: three Helium-4 for one Carbon, worth 400 entropy.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -20514,7 +20520,7 @@
     },
     {
       "id": "route_carbon_to_demon",
-      "hint": "Belt the Carbon reactor's output into Maxwell's Demon. Each Carbon sells for 160 entropy.",
+      "hint": "Belt the Carbon reactor's output into Maxwell's Demon. Each Carbon sells for 400 entropy.",
       "advance_condition": { "type": "ConveyorLinked", "from_building_id": "fusion_reactor", "building_id": "maxwells_demon", "min_count": 1 },
       "on_enter": { "pulse_button_id": "btn-place-conveyor", "highlight_target": "route:fusion_reactor>maxwells_demon", "highlight_mode": "Full" }
     },

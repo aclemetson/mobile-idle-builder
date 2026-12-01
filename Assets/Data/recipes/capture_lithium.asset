@@ -31,6 +31,7 @@ MonoBehaviour:
     quantity: 1
   baseCraftTime: 3
   manualCraftTime: 3
+  collectorSeconds: 0
   powerCostIsDynamic: 0
   fixedPowerCostEV: 15
   validBuildings:
