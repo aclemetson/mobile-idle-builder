@@ -4,8 +4,9 @@ using UnityEngine;
 namespace MobileIdleBuilder.Tests
 {
     /// <summary>
-    /// Free Research (#491): a prestige-shop upgrade whose levels let the first N research of each run skip
-    /// their timer (the entropy is still paid). The per-run count lives on CurrentRunData, so prestige resets it.
+    /// Free Research (#491): a prestige-shop upgrade whose levels let N research of each run skip their timer
+    /// (the entropy is still paid); since #641 the player picks which running research uses one. The per-run
+    /// count lives on CurrentRunData, so prestige resets it.
     /// </summary>
     public class FreeResearchTests
     {
@@ -44,12 +45,14 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void CardTime_SaysInstant_WhileFreeOnesRemain()
+        public void CardTime_ShowsTheTimer_AndTheFreeOnesLeft()
         {
             Assert.AreEqual("Instant", HudText.ResearchTimeText(0, 0));
-            Assert.AreEqual("Instant", HudText.ResearchTimeText(0, 2), "already instant: no free one is used");
-            Assert.AreEqual("Instant · 2 free left", HudText.ResearchTimeText(90, 2));
+            Assert.AreEqual("Instant", HudText.ResearchTimeText(0, 2), "already instant: no free one is needed");
+            Assert.AreEqual("⏳ " + HudText.FormatResearchTimer(90) + " · 2 free left", HudText.ResearchTimeText(90, 2),
+                "the timer still runs: the player chooses which running research a free one finishes (#641)");
             Assert.AreEqual("⏳ " + HudText.FormatResearchTimer(90), HudText.ResearchTimeText(90, 0));
+            Assert.AreEqual("Finish free (2)", ResearchPanelSubController.FreeButtonText(2));
         }
     }
 }

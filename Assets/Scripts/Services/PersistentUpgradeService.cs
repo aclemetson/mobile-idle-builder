@@ -120,22 +120,33 @@ namespace MobileIdleBuilder
                 new[]{ 150, 750, 3750 },
                 new[]{ ("efficient_layouts", 2) }),
 
+            // 15 levels since #641 (improvements reset on prestige, so their timers come back every run): levels
+            // 11-15 take the cut from -50% to -75%, each x1.3 the last (ResearchService.MaxTimerCut).
             new UpgradeDef(
                 "research_overdrive", "Research Overdrive",
-                "Research timers complete 5% faster per level (max -50%).",
-                UpgradeEffectType.ResearchSpeed, 0.05f, 10,
-                new[]{ 30, 50, 85, 140, 230, 380, 625, 1030, 1700, 2800 },
+                "Research timers complete 5% faster per level (max -75%).",
+                UpgradeEffectType.ResearchSpeed, 0.05f, 15,
+                new[]{ 30, 50, 85, 140, 230, 380, 625, 1030, 1700, 2800,
+                       3600, 4700, 6100, 7900, 10000 },
                 new[]{ ("memory_resonance", 2) }),
 
-            // #491: the first N research of each run skip their timer (still paid in entropy). Early timers
-            // are short and later ones long, so each level is worth more as the tree deepens; priced alongside
-            // Research Overdrive, which it follows.
+            // #491: N research a run skip their timer (still paid in entropy). Since #641 the player picks which:
+            // a running research shows "Finish free" while the run has some left, so they go on the long timers.
             new UpgradeDef(
                 "free_research", "Free Research",
-                "One more research per level finishes the moment you start it, each run (you still pay its entropy).",
+                "Each level lets you finish one more running research at once, every run (you still pay its entropy).",
                 UpgradeEffectType.FreeResearch, 1f, 10,
                 new[]{ 25, 45, 75, 120, 190, 300, 470, 740, 1150, 1800 },
                 new[]{ ("research_overdrive", 1) }),
+
+            // #641: one research lab to start; each level runs one more research at the same time. Lab 2 lands
+            // around the Silicon wall (~130 ✦ a run, docs r1 "Prestige by tier"), lab 3 near Iron, lab 4 late.
+            new UpgradeDef(
+                "parallel_labs", "Parallel Labs",
+                "One more research lab per level: run one more research at the same time.",
+                UpgradeEffectType.ResearchLabSlots, 1f, 3,
+                new[]{ 300, 2000, 8000 },
+                new[]{ ("research_overdrive", 2) }),
 
             new UpgradeDef(
                 "entropy_echo", "Entropy Echo",

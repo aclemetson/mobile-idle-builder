@@ -205,11 +205,22 @@ namespace MobileIdleBuilder.Tests
         public void FromSave_Research_UsesTheSavedFinishTime()
         {
             var save = TutorialDoneSave();
+            save.activeResearchId          = "recombination_i";
             save.activeResearchCompleteUtc = Now.AddMinutes(20).ToString("O");
             Assert.AreEqual(TimeSpan.FromMinutes(20), FromSave(save).ResearchDoneIn);
 
             save.activeResearchCompleteUtc = Now.AddMinutes(-5).ToString("O");
             Assert.IsNull(FromSave(save).ResearchDoneIn, "already finished: nothing to wait for");
+        }
+
+        [Test]
+        public void FromSave_Research_ParallelLabs_UsesTheFirstToFinish()
+        {
+            var save = TutorialDoneSave();
+            save.activeResearchId          = "a";
+            save.activeResearchCompleteUtc = Now.AddMinutes(40).ToString("O");
+            save.currentRun.moreActiveResearch.Add(new ActiveResearchEntry { id = "b", completeUtc = Now.AddMinutes(15).ToString("O") });
+            Assert.AreEqual(TimeSpan.FromMinutes(15), FromSave(save).ResearchDoneIn);
         }
 
         [Test]

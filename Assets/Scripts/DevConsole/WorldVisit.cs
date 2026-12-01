@@ -72,11 +72,7 @@ namespace MobileIdleBuilder.Dev
 
             // Research that only this world offers is forgotten, so its tutorial teaches it again.
             save.unlockedResearch?.RemoveAll(r => researchWorld?.Invoke(r) == world.id);
-            if (!string.IsNullOrEmpty(save.activeResearchId) && researchWorld?.Invoke(save.activeResearchId) == world.id)
-            {
-                save.activeResearchId          = null;
-                save.activeResearchCompleteUtc = null;
-            }
+            ActiveResearchSlots.RemoveWhere(save, id => researchWorld?.Invoke(id) == world.id);
 
             TutorialFlows.ResetWorld(save, world.id);
         }

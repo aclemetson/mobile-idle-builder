@@ -48,10 +48,11 @@ namespace MobileIdleBuilder
             return v.ToString("N0");
         }
 
-        /// <summary>A research card's time: "Instant", "Instant · 2 free left" (Free Research, #491) or "⏳ 1:30".</summary>
+        /// <summary>A research card's time: "Instant", "⏳ 1:30", or "⏳ 1:30 · 2 free left" while the run has Free
+        /// Research to finish a running one with (#491, chosen since #641).</summary>
         internal static string ResearchTimeText(int effectiveSeconds, int freeLeft) =>
             effectiveSeconds <= 0 ? "Instant"
-            : freeLeft > 0 ? $"Instant · {freeLeft} free left"
+            : freeLeft > 0 ? $"⏳ {FormatResearchTimer(effectiveSeconds)} · {freeLeft} free left"
             : $"⏳ {FormatResearchTimer(effectiveSeconds)}";
 
         /// <summary>The lock line on a recipe known from an earlier run but gated by research now (#490).</summary>
