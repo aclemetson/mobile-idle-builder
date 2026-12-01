@@ -43,8 +43,8 @@ without touching shipped builds.
 | `DISCORD_LEAGUE_RESULTS` | webhook URL (set 2026-11-26) | **nothing yet**. Reserved for the weekly league report (#529) | Low | Yes |
 | `GITHUB_TOKEN` | per-run token GitHub issues automatically | several | Scoped to the run | Automatic |
 
-Referenced but **not set** (only in commented-out steps of `prod-release.yml`, the future fastlane iOS lane):
-`MATCH_PASSWORD`, `APPLE_APP_SPECIFIC_PASSWORD`. Set them only if that lane is revived. The ASC API key replaces both.
+`MATCH_PASSWORD` and `APPLE_APP_SPECIFIC_PASSWORD` (the old fastlane iOS placeholder) are gone: the App Store lane
+is Release iOS `variant=production` with the ASC API key (#416).
 
 Repository **variables** (not secret): `APPLE_TEAM_ID`, `DISCORD_GUILD_ID`, `DISCORD_*_FORUM_ID`,
 `DISCORD_*_PING_ROLE_ID`.

@@ -72,7 +72,19 @@ functional gain. Do these steps when you are ready to ship ads.
   `java -jar bundletool.jar dump manifest --bundle <aab>` and look for `AD_ID`. Store answers:
   `docs/runbooks/store-privacy-declarations.md`.
 
-## 5. iOS (App Tracking Transparency + privacy)
+## 5. Privacy choice (GDPR / CCPA, f2 #536) and iOS (App Tracking Transparency)
+
+The first-launch privacy card (`PrivacyConsentPrompt`, asked once for everyone; Settings > Privacy changes it)
+decides personalised ads. `AdConsent.ApplyToAdNetworks()` passes it to LevelPlay **before** `LevelPlay.Init` and
+again on every change:
+
+- `LevelPlayPrivacySettings.SetGDPRConsents` with one entry per network in `AdConsent.GdprNetworks`
+  (`IronSource`, `UnityAds`; network keys from LevelPlay's "Regulation advanced settings" page). **Add a key
+  there whenever a network is enabled in the dashboard.** `LevelPlay.SetConsent(bool)` is obsolete in 9.4.1, so
+  it is not used.
+- `LevelPlayPrivacySettings.SetCCPA(true)` (opted out of sale) when personalised ads are declined.
+- Our own card is the consent tool. If **AdMob** (Google demand) is ever added for fill, Google requires its
+  certified consent tool (UMP / IAB TCF) in the EEA and UK: plan that change with the network.
 
 Shipped in the repo:
 
@@ -82,7 +94,9 @@ Shipped in the repo:
   before starting **any** provider, including the test-ad provider, so TestFlight builds (development
   environment, `ads.test_mode` on) show the prompt too (#176, 2026-11-29). Before that the prompt only came
   from LevelPlay's init, so it never appeared on TestFlight and the app was missing from Settings > Privacy >
-  Tracking. Declining or "Allow Apps to Request to Track" off still shows ads, just without the IDFA.
+  Tracking. Declining or "Allow Apps to Request to Track" off still shows ads, just without the IDFA. Since f2
+  the prompt is skipped entirely when the player declined personalised ads in our privacy card
+  (`AdConsent.ShouldAskForTracking`): asking to track after a "no" would contradict it.
 - **Checked in build 0.6.201** (CI Xcode project): 82 `SKAdNetworkIdentifier` entries, the usage string, and
   `UnityFramework/PrivacyInfo.xcprivacy`.
 - **Info.plist + framework:** `Assets/Scripts/Editor/IOSTrackingPostProcess.cs` writes
@@ -120,8 +134,9 @@ Real ads on a developer's own phone risk invalid-traffic flags on the LevelPlay 
 taps). So dev builds use fake ads unless you deliberately turn them off.
 
 - **Which builds:** `FeatureFlags.IsDevBuild` is true in the Editor and in builds compiled with
-  `DEV_ENVIRONMENT` (currently every Android/iOS build, which also points them at the UGS
-  "development" environment). Production builds compile it to false and ignore `ads.test_mode`.
+  `DEV_ENVIRONMENT` (the internal-track and TestFlight dev builds, which also point at the UGS
+  "development" environment). Production builds (`BuildAndroid` / `BuildIOS`, #416) compile it to false and
+  ignore `ads.test_mode`.
 - **Flag:** `ads.test_mode` (bool). The code default is `true`, so a fresh install, or a launch where
   Remote Config hasn't loaded, uses test ads. Create the key as `true` in the **development**
   environment only.

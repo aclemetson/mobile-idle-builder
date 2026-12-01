@@ -4,16 +4,27 @@ Player-data collection for **economy balancing** — how currency rates scale, h
 run, when/how often players prestige, how big builds get, where progression stalls. Backed by **UGS
 Analytics** (`com.unity.services.analytics`), the same ecosystem as Auth / Cloud Save / Remote Config.
 
-> Verified against: `feature/player-telemetry-analytics`, 2026-06-23; beta events (#567) 2026-11-26.
+> Verified against: `feature/player-telemetry-analytics`, 2026-06-23; beta events (#567) 2026-11-26; player consent + EndUserConsent (f2, #536) 2026-12-01.
 
 ## How it works
 
 - **Package:** `com.unity.services.analytics` 6.3.0 (depends on `services.core` 1.16.0, already present).
   Guarded by the `ANALYTICS` versionDefine in `MobileIdleBuilder.asmdef` (same pattern as `REMOTE_CONFIG`),
   so the project still compiles if the package is absent — the sink just no-ops.
-- **Sink abstraction:** `IAnalyticsSink` (interface) → `UnityAnalyticsSink` (live, wraps
-  `AnalyticsService.Instance.StartDataCollection()` / `RecordEvent(CustomEvent)`). Tests inject a recording
+- **Sink abstraction:** `IAnalyticsSink` (interface) → `UnityAnalyticsSink` (live: `StartCollection` /
+  `StopCollection` grant or deny the `AnalyticsIntent` of Unity's consent signal through `UnityConsentBridge`
+  (`EndUserConsent.SetConsentState`), `RecordEvent(CustomEvent)`). The old `StartDataCollection` is obsolete on
+  Unity 6.2+ and throws once the consent signal is in use, so never call it (#536). Tests inject a recording
   mock. A second sink could be added later without touching any gameplay tap (mirrors `ICloudSaveService`).
+- **Player consent (f2, #536):** collection needs **both** the `analytics.enabled` flag **and** the player's
+  answer to the first-launch privacy card (`PrivacyConsent.Analytics`; `TelemetryService.DecideStart`). The card
+  (`PrivacyConsentPrompt`, LoadingScreen.uxml) is shown to everyone once, before GameScene loads; Settings >
+  Privacy changes it, and `TelemetryService.OnConsentChanged` stops collection at once (or starts it, once UGS is
+  ready). The choice lives in PlayerPrefs (`privacy.consent.*`), per device. `UnityConsentBridge` sets an explicit
+  analytics **Denied** at every launch (BeforeSceneLoad), because Unity treats no signal as granted and the SDK
+  starts on any Granted it reads at UGS init; only `StartIfEnabled` grants it. `PrivacyConsent.CurrentVersion`
+  bump = ask everyone again. Ads side: `AdConsent.ApplyToAdNetworks` (LevelPlay GDPR per network + CCPA), see
+  `docs/runbooks/levelplay-ads-setup.md`.
 - **Service:** `TelemetryService` — self-bootstrapping singleton (`[RuntimeInitializeOnLoadMethod]`, no scene
   placement, persists across scenes), never throws. Started from `SaveManager.InitialCloudReconcile` *after*
   reconcile so UGS auth + Remote Config flags are ready and `playerId` is synced. Runs on **every** exit path
@@ -43,7 +54,9 @@ Analytics** (`com.unity.services.analytics`), the same ecosystem as Auth / Cloud
 - Taps: `SaveManager.InitialCloudReconcile` (start), `AchievementService.Notify{BuildingPlaced,
   ResearchCompleted,TierReached}`, `PrestigeSystem.OnUpdate` (rich pre-reset event), `MegastructureService.Deduct`;
   beta events (#567): `TutorialOverlayController`, `AdService`, `IAPService`, `TournamentService`, `HUDSettingsSubController`.
-- Tests: `Assets/Scripts/Tests/TelemetryServiceTests.cs`.
+- Consent: `Assets/Scripts/Privacy/PrivacyConsent.cs` (the stored choice), `Privacy/UnityConsentBridge.cs`
+  (EndUserConsent), `UI/PrivacyConsentPrompt.cs` (first-launch card), Settings toggles in `HUDSettingsSubController`.
+- Tests: `Assets/Scripts/Tests/TelemetryServiceTests.cs`, `PrivacyConsentTests.cs`, `PrivacyConsentPromptTests.cs`.
 - Dashboard + data dictionary: `docs/analytics/`.
 
 ## Events (v1)
@@ -74,7 +87,7 @@ Every event also carries `player_id` (String) + `collection_phase` (String).
 | `dev_console_used` | command (String) | `DevConsoleController.SubmitCommand` on a successful command; once per session (command name only, no args) |
 | `tutorial_step` | step_id (String), step_index (Int), playtime_total_sec (Int) | `TutorialOverlayController.ReportStep`: each step entered (ECS advance or a UI-event advance), plus `complete` (step_index = step count) when a flow finishes; not on a prestige end. World flows prefix the id (`chemistry/...`). A reload re-entering a step does not re-send it, except step 0. `playtime_total_sec` is **lifetime** foreground play time (`SaveData.playtimeSec`), unlike the session-relative `playtime_*` params elsewhere (#567) |
 | `ad_reward` | placement (String, `AdPlacement` name), granted (Boolean), ad_free (Boolean) | `AdService.ShowInternal` when the ad finishes: `granted` false when skipped or nothing to collect. Ad-Free owners (no ad played) send `ad_free` true. Blocked attempts (cap, cooldown, no fill) send nothing |
-| `iap_purchase` | product_id (String), price (Float), currency (String, ISO) | `IAPService.ProcessPurchase` for a known product, store's localized price. The store can re-deliver a purchase (iOS restore, an Android pending purchase finishing on a later launch), so treat it as "purchase processed" and dedupe by player + product for ad_free |
+| `iap_purchase` | product_id (String), price (Float), currency (String, ISO) | `IAPService.OnPurchasePending` (IAP v5) for a known product, store's localized price. The store can re-deliver a purchase (iOS restore, an Android pending purchase finishing on a later launch), so treat it as "purchase processed" and dedupe by player + product for ad_free |
 | `pve_league` | action (String: `joined` / `finished`), league_tier (Int, position in `game_config.pve.leagues`, 0 = first, -1 unknown), rank (Int, 0 for joined) | `TournamentService.JoinAsync` (joined) and `ClaimAsync` when the week's reward is applied (finished, final rank). A player who never claims sends no `finished` |
 | `feedback_opened` | source (String: `settings_email`, `settings_discord`) | `HUDSettingsSubController.OnSendFeedback` / `OnDiscord` after the link opens |
 
@@ -175,16 +188,19 @@ boundary is silent by design, so let the counters tell you which half of the pip
 
 1. **`analytics.enabled` is false by default.** `TelemetryService.StartIfEnabled` stays inert and logs
    `[Telemetry] Disabled (analytics.enabled=false)`. Set the Remote Config key for the environment under test.
-   `analytics fire` bypasses the flag, so use it to isolate this link.
+   `analytics fire` bypasses the flag, so use it to isolate this link. **No player consent** logs
+   `[Telemetry] Not collecting: the player has not consented to analytics` (Settings > Privacy > Gameplay
+   Analytics on); `analytics status` prints the consent and the `EndUserConsent` state.
 2. **Schemas not registered** in Analytics → Event Manager, or a name/type mismatch against the table above.
    Unregistered events are rejected outright; mismatched params count as *invalid*. The Event Manager's
    "valid / invalid received (last 24h)" counters are the only place this is visible. Note the client cannot
    see this at all — `analytics fire` reporting "accepted" says only that the *SDK* took the event.
-3. **Environment mismatch.** Editor + `DEV_ENVIRONMENT` builds report to `development` (see `UgsEnvironment`);
-   a `production` dashboard view will read empty no matter what the game does. `analytics status` prints the
-   environment actually in use.
+3. **Environment mismatch.** Editor + `DEV_ENVIRONMENT` builds (the internal-track / TestFlight dev builds,
+   `BuildScript` Development variant) report to `development` (see `UgsEnvironment`), so a `production` dashboard
+   view will read empty for them no matter what the game does. Store builds (#416) report to `production`.
+   `analytics status` prints the environment actually in use.
 4. **Not signed in / UGS not initialized.** Collection starts from `SaveManager.InitialCloudReconcile`, after
-   UGS init + auth. If auth fails, `StartDataCollection` returns false and logs
+   UGS init + auth. If the consent signal cannot be set, `StartCollection` returns false and logs
    `[Telemetry] Backend refused StartCollection — events will NOT reach the dashboard`.
 
 **Buffering:** UGS batches events in memory and uploads on its own cadence (~1 min), so `Emit` returning

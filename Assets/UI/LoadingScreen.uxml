@@ -48,4 +48,36 @@
             <ui:Label text="You can sign in later from Settings." class="ls-sign-in__hint"/>
         </ui:VisualElement>
     </ui:VisualElement>
+
+    <!-- First-launch privacy choice (PrivacyConsentPrompt.cs, f2 #536). Asked once, for everyone, before GameScene
+         loads. Both toggles start off; Decline all and Accept all carry the same weight. Settings > Privacy changes it. -->
+    <ui:VisualElement name="privacy-consent" class="ls-save-choice hidden">
+        <ui:VisualElement class="ls-save-choice__card">
+            <ui:Label text="Your privacy" class="ls-save-choice__title"/>
+            <ui:Label name="privacy-consent__message" text="" class="ls-save-choice__message"/>
+            <ui:VisualElement class="ls-privacy__row">
+                <ui:VisualElement class="ls-privacy__text">
+                    <ui:Label text="Personalised ads" class="ls-privacy__label"/>
+                    <ui:Label text="Our ad partner may use your device's advertising ID to tailor the optional reward ads. Off: you still get ads, just not tailored." class="ls-privacy__detail"/>
+                </ui:VisualElement>
+                <ui:Toggle name="privacy-consent__ads" value="false" class="ls-privacy__toggle"/>
+            </ui:VisualElement>
+            <ui:VisualElement class="ls-privacy__row">
+                <ui:VisualElement class="ls-privacy__text">
+                    <ui:Label text="Gameplay analytics" class="ls-privacy__label"/>
+                    <ui:Label text="How the game is played (research, prestige, sessions), to tune its pacing. Never sold." class="ls-privacy__detail"/>
+                </ui:VisualElement>
+                <ui:Toggle name="privacy-consent__analytics" value="false" class="ls-privacy__toggle"/>
+            </ui:VisualElement>
+            <ui:VisualElement class="ls-save-choice__buttons ls-privacy__buttons">
+                <ui:Button name="privacy-consent__decline" text="Decline all" class="ls-save-choice__btn"/>
+                <ui:Button name="privacy-consent__accept" text="Accept all" class="ls-save-choice__btn"/>
+            </ui:VisualElement>
+            <ui:Button name="privacy-consent__save" text="Save my choices" class="ls-save-choice__btn ls-save-choice__btn--secondary ls-privacy__save"/>
+            <ui:VisualElement class="ls-privacy__footer">
+                <ui:Label text="You can change this any time in Settings." class="ls-sign-in__hint"/>
+                <ui:Button name="privacy-consent__policy" text="Privacy Policy" class="ls-privacy__policy"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
 </ui:UXML>

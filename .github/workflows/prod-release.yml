@@ -1,10 +1,26 @@
 name: Prod Release
 
-# Future production pipe (parked). Internal testing is fed by release-internal.yml.
-# This ships to the Google Play *production* track as a draft, and is manual-only
-# so nothing reaches production until we deliberately trigger it.
+# Production Android lane (#416). Manual only, and only from main.
+#
+# Builds BuildScript.BuildAndroid: no dev console, UGS production environment, store version code
+# AndroidBundleVersionCode x 10 + 2 (StoreVersion.cs), so it never collides with the internal (dev) build of
+# the same commit (x 10 + 0). Build once, promote: the .aab goes to the testing track you pick, you smoke-test
+# that exact bundle, then promote the release to production in Play Console. When it is live, run
+# "Prod Publish Version" so older production builds see the update prompt.
+#
+#   gh workflow run "Prod Release" --ref main -f track=beta
+#
+# Tracks: beta = open testing, alpha = closed testing, internal = internal testing (its testers then get this
+# production build until the next internal upload, which has a higher code). The track must already be set up in
+# Play Console. iOS production: Release iOS with -f variant=production.
 on:
   workflow_dispatch:
+    inputs:
+      track:
+        description: 'Play testing track for the production bundle (promote to production in Play Console)'
+        type: choice
+        options: [beta, alpha, internal]
+        default: beta
 
 # Only one production release at a time
 concurrency:
@@ -18,10 +34,12 @@ jobs:
   # ── Job 1: Build AAB on the local Windows machine ────────────────────────────
   build:
     name: Android AAB Build
+    if: github.ref == 'refs/heads/main'
     runs-on: [self-hosted, windows, unity]
 
     outputs:
       version: ${{ steps.version.outputs.value }}
+      code: ${{ steps.version.outputs.code }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -41,6 +59,23 @@ jobs:
           } else {
             Write-Error "Could not parse bundleVersion from ProjectSettings.asset"; exit 1
           }
+          # The store code Play sees: committed x 10 + variant (2 = Production), see StoreVersion.cs.
+          if ($content -match 'AndroidBundleVersionCode:\s*(\d+)') {
+            echo "code=$([int]$Matches[1] * 10 + 2)" >> $env:GITHUB_OUTPUT
+          } else {
+            Write-Error "Could not parse AndroidBundleVersionCode from ProjectSettings.asset"; exit 1
+          }
+
+      # Every build was a dev build while DEV_ENVIRONMENT sat in ProjectSettings (#416). It now comes only from
+      # BuildScript's dev variants; refuse to build if it is back.
+      - name: Check no committed DEV_ENVIRONMENT
+        shell: powershell
+        run: |
+          $content = Get-Content "ProjectSettings\ProjectSettings.asset" -Raw
+          if ($content -match '(?ms)scriptingDefineSymbols:(.*?)\n  \S' -and $Matches[1] -match 'DEV_ENVIRONMENT') {
+            Write-Host "::error::ProjectSettings.asset defines DEV_ENVIRONMENT; a production build would use the UGS development environment."
+            exit 1
+          }
 
       - name: Write keystore
         shell: powershell
@@ -57,13 +92,28 @@ jobs:
         shell: powershell
         run: powershell -ExecutionPolicy Bypass -File .\scripts\ci-library-stash.ps1 -Action Restore -Name prod
 
+      # "shell: powershell" does not propagate a nested process's exit code, so check $LASTEXITCODE here
+      # (same guards as release-internal.yml), and prove from the log that the Production variant was built.
       - name: Build AAB
         shell: powershell
         env:
           ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
-        run: powershell -ExecutionPolicy Bypass -File .\scripts\build-android.ps1
+        run: |
+          powershell -ExecutionPolicy Bypass -File .\scripts\build-android.ps1 -ExecuteMethod MobileIdleBuilder.Editor.BuildScript.BuildAndroid
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "::error::Unity build failed (exit $LASTEXITCODE). See the build-log artifact."
+            exit $LASTEXITCODE
+          }
+          if (-not (Get-ChildItem build\Android\*.aab -ErrorAction SilentlyContinue)) {
+            Write-Host "::error::Build reported success but produced no .aab in build\Android."
+            exit 1
+          }
+          if (-not (Select-String -Path build-android.log -Pattern 'Android build variant: Production, extra defines: \(none\)' -Quiet)) {
+            Write-Host "::error::The build log does not show the Production variant with no extra defines."
+            exit 1
+          }
 
       - name: Sign AAB
         shell: powershell
@@ -74,6 +124,10 @@ jobs:
         run: |
           $aab = (Get-ChildItem build\Android\*.aab | Select-Object -First 1).FullName
           powershell -ExecutionPolicy Bypass -File .\scripts\sign-aab.ps1 -AabPath $aab
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "::error::Signing failed (exit $LASTEXITCODE)."
+            exit $LASTEXITCODE
+          }
 
       - name: Remove keystore
         if: always()
@@ -159,6 +213,10 @@ jobs:
             echo "::warning::No debug symbols uploaded (missing or over 790 MB): ${f:-none}"
           fi
 
+      # Same notes as the internal lane: docs/whats-new.md + "Build <version> (<code>), commit <sha>".
+      - name: Write release notes
+        run: python3 scripts/whats_new.py --tester "$VERSION" "${{ needs.build.outputs.code }}" "$GITHUB_SHA" 500 whatsnew/whatsnew-en-US
+
       - name: Create and push git tag
         run: |
           git config user.name  "github-actions[bot]"
@@ -170,15 +228,16 @@ jobs:
             git push origin "v${VERSION}"
           fi
 
-      - name: Upload to Google Play Production (draft)
+      - name: Upload to the Google Play ${{ inputs.track }} track
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_JSON_KEY }}
           packageName: com.clemtek.mobileidlebuilder
           releaseFiles: ${{ steps.aab.outputs.path }}
           debugSymbols: ${{ steps.sym.outputs.path }}
-          track: production
-          status: draft
+          track: ${{ inputs.track }}
+          status: completed
+          whatsNewDirectory: whatsnew
 
       - name: Create GitHub Release
         env:
@@ -209,28 +268,3 @@ jobs:
           DISCORD_STAFF_WEBHOOK: ${{ secrets.DISCORD_STAFF_WEBHOOK }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: python3 scripts/discord/notify.py alert --webhook-env DISCORD_STAFF_WEBHOOK --text "Prod Release failed on ${{ github.ref_name }}" --url "$RUN_URL"
-
-  # ── iOS build placeholder (enable when macOS runner + Apple Dev account ready) ─
-  # ios-build:
-  #   name: iOS IPA Build
-  #   needs: build
-  #   runs-on: [self-hosted, macos, unity]
-  #   steps:
-  #     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-  #       with:
-  #         lfs: true
-  #     - name: Build Xcode project
-  #       run: |
-  #         /Applications/Unity/Hub/Editor/6000.3.6f1/Unity.app/Contents/MacOS/Unity \
-  #           -batchmode -nographics -quit -projectPath . \
-  #           -executeMethod MobileIdleBuilder.Editor.BuildScript.BuildIOS \
-  #           -logFile build-ios.log
-  #     - name: Archive and sign (fastlane match + gym)
-  #       run: bundle exec fastlane ios release
-  #       env:
-  #         MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
-  #         FASTLANE_APPLE_APPLICATION_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
-  #     - name: Upload to TestFlight (fastlane pilot)
-  #       run: bundle exec fastlane pilot upload
-  #       env:
-  #         FASTLANE_APPLE_APPLICATION_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}

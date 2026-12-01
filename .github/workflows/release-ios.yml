@@ -8,9 +8,15 @@ name: Release iOS
 # Until 2026-11-30 this ran on pushes to develop, once per release cycle, to save
 # macOS minutes; standard GitHub-hosted runners (macos-latest included) are free and
 # unlimited on public repos, so it now follows every release merge. External testing
-# (develop) and production (main) lanes are not built yet.
+# (develop) lane is not built yet.
 # A manual run (`gh workflow run "Release iOS" --ref release/<x.y>`) builds the chosen
 # release branch.
+#
+# Production (#416): `gh workflow run "Release iOS" --ref main -f variant=production` builds
+# BuildScript.BuildIOS (no dev console, UGS production environment, store build number
+# N*10+2) from main and uploads it to App Store Connect. It joins only the TestFlight groups in
+# TESTFLIGHT_PROD_GROUPS (unset: none, plus any group with access to all builds). Smoke-test
+# that exact build, then pick it in App Store Connect and submit it for review by hand.
 #
 # Split, following GameCI's recommended iOS flow:
 #   1. build   (ubuntu) - game-ci/unity-builder generates the Xcode project. Unity
@@ -26,6 +32,12 @@ on:
     types: [closed]
     branches: ['release/**']
   workflow_dispatch:
+    inputs:
+      variant:
+        description: 'development (release/** only) or production (main only)'
+        type: choice
+        options: [development, production]
+        default: development
 
 # One iOS build per release branch; a burst of merges collapses to the latest.
 concurrency:
@@ -39,14 +51,19 @@ permissions:
 # refs/pull/N/merge), or the dispatched branch head.
 env:
   BUILD_SHA: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+  # PR merges are always development. The last digit of the store build number (StoreVersion.cs).
+  VARIANT: ${{ inputs.variant || 'development' }}
+  VARIANT_DIGIT: ${{ inputs.variant == 'production' && '2' || '0' }}
 
 jobs:
   # -- Compile the Unity iOS Xcode project on Linux (cheap, Docker activation) ----
   build:
     name: Unity iOS Build
-    # Same gate as release-internal.yml: a merged same-repo PR, or a manual run on a release branch.
+    # Same gate as release-internal.yml: a merged same-repo PR, or a manual development run on a release
+    # branch. A production run only builds main.
     if: >-
-      (github.event_name == 'workflow_dispatch' && startsWith(github.ref_name, 'release/')) ||
+      (github.event_name == 'workflow_dispatch' && inputs.variant != 'production' && startsWith(github.ref_name, 'release/')) ||
+      (github.event_name == 'workflow_dispatch' && inputs.variant == 'production' && github.ref_name == 'main') ||
       (github.event.pull_request.merged == true && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -90,8 +107,9 @@ jobs:
           # Pinned so builds are reproducible and "latest" needs no API lookup. Bump on purpose.
           cliVersion: v0.1.76
           targetPlatform: iOS
-          # TestFlight is the iOS testing lane: build with the dev console, like the Android internal track.
-          buildMethod: MobileIdleBuilder.Editor.BuildScript.BuildIOSDevelopment
+          # Development: the dev console + UGS development, like the Android internal track. Production: the
+          # App Store build (#416).
+          buildMethod: ${{ inputs.variant == 'production' && 'MobileIdleBuilder.Editor.BuildScript.BuildIOS' || 'MobileIdleBuilder.Editor.BuildScript.BuildIOSDevelopment' }}
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -148,8 +166,9 @@ jobs:
       # (Remote Config update.latest.ios in the development environment). TestFlight
       # processing takes 10-30 min, so the prompt can arrive a little before the build
       # is installable. Skipped until the UGS secrets exist; never fails the release.
+      # Development only: production's update.latest.ios is set by "Prod Publish Version" when the release is live.
       - name: Publish latest iOS version for the update prompt
-        if: env.UGS_SERVICE_KEY_ID != ''
+        if: env.UGS_SERVICE_KEY_ID != '' && env.VARIANT == 'development'
         continue-on-error: true
         shell: pwsh
         run: |
@@ -188,12 +207,13 @@ jobs:
           sparse-checkout-cone-mode: false
           persist-credentials: false
 
-      # CFBundleVersion is AndroidBundleVersionCode (BuildScript.BuildIOS), so both come from ProjectSettings.
+      # CFBundleVersion is the store code AndroidBundleVersionCode x 10 + variant (BuildScript, StoreVersion.cs).
       - name: Read version
         id: version
         run: |
           ver=$(grep -oP 'bundleVersion: \K[0-9]+\.[0-9]+\.[0-9]+' ProjectSettings/ProjectSettings.asset)
-          code=$(grep -oP 'AndroidBundleVersionCode: \K[0-9]+' ProjectSettings/ProjectSettings.asset)
+          committed=$(grep -oP 'AndroidBundleVersionCode: \K[0-9]+' ProjectSettings/ProjectSettings.asset)
+          code=$((committed * 10 + VARIANT_DIGIT))
           echo "version=$ver" >> "$GITHUB_OUTPUT"
           echo "build=$code" >> "$GITHUB_OUTPUT"
           echo "iOS $ver ($code)"
@@ -206,16 +226,21 @@ jobs:
           APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           APP_STORE_CONNECT_API_KEY_P8: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8 }}
-          TESTFLIGHT_GROUPS: ${{ vars.TESTFLIGHT_GROUPS }}
+          DEV_GROUPS: ${{ vars.TESTFLIGHT_GROUPS }}
+          PROD_GROUPS: ${{ vars.TESTFLIGHT_PROD_GROUPS }}
         run: |
+          # Picked here, not with && || in the expression: an unset prod variable would fall through to the dev groups.
+          if [ "$VARIANT" = production ]; then export TESTFLIGHT_GROUPS="$PROD_GROUPS"; else export TESTFLIGHT_GROUPS="$DEV_GROUPS"; fi
           python3 -m pip install --quiet "PyJWT[crypto]==2.10.1"
           notes="$RUNNER_TEMP/what-to-test.txt"
           python3 scripts/whats_new.py --tester "${{ steps.version.outputs.version }}" "${{ steps.version.outputs.build }}" "$BUILD_SHA" 4000 "$notes"
           python3 scripts/ios/testflight_distribute.py "${{ steps.version.outputs.version }}" "${{ steps.version.outputs.build }}" "$notes"
 
       # Maps a tester's build back to its commit. Runs even when distribution failed: the upload went through.
+      # Development only: build/ios/<version> is the release-branch commit testers had; a production build of
+      # that version comes from main's commit.
       - name: Tag the build
-        if: always() && steps.version.outcome == 'success'
+        if: always() && steps.version.outcome == 'success' && env.VARIANT == 'development'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}

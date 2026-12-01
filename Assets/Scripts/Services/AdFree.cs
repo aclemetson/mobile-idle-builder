@@ -8,7 +8,7 @@ namespace MobileIdleBuilder
     ///  - adds a permanent +20% to entropy income, live (the <see cref="EntropyIncomeBoost"/> singleton, on top of
     ///    the Cyclotron boost) and offline (<see cref="OfflineCollectionService"/>).
     /// Ownership lives in <see cref="SaveData.adFree"/> (survives prestige and syncs to the cloud save) and is
-    /// restored from the store receipt on reinstall (IAPService.OnInitialized / RestorePurchases).
+    /// restored from the store receipt on reinstall (IAPService fetches owned purchases at init, and RestorePurchases).
     /// </summary>
     public static class AdFree
     {

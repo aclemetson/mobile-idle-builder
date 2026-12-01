@@ -1,0 +1,362 @@
+<title>Quantum Foundry Launch Schedule</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: masthead with launch date + milestone ribbon, filter row, swimlane Gantt (sticky label column, week grid), inventory table. */
+:root {
+  --bg: #f6f7fa;
+  --surface: #ffffff;
+  --fg: #171a21;
+  --muted: #5d6474;
+  --faint: #e6e9ef;
+  --grid: #eef0f4;
+  --line: #d5d9e2;
+  --accent: #3a2fd0;
+  --holiday: rgba(120, 130, 150, 0.10);
+  --today: #d1343a;
+  --crit: #171a21;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12141a; --surface: #1a1d25; --fg: #eceef3; --muted: #9aa1b2; --faint: #2a2e39; --grid: #21242d;
+    --line: #353a47; --accent: #9d93ff; --holiday: rgba(160, 170, 200, 0.08); --today: #ff6b6f; --crit: #eceef3;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12141a; --surface: #1a1d25; --fg: #eceef3; --muted: #9aa1b2; --faint: #2a2e39; --grid: #21242d;
+  --line: #353a47; --accent: #9d93ff; --holiday: rgba(160, 170, 200, 0.08); --today: #ff6b6f; --crit: #eceef3;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 14px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+}
+.wrap { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+h1, h2 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.5rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+h2 { font-size: 1.25rem; font-weight: 600; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+p { margin: 0; max-width: 68ch; color: var(--muted); }
+
+.mast { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px 32px; align-items: end; }
+.mast .lede { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.launch { text-align: right; }
+.launch .date { font-family: var(--font-display); font-size: clamp(1.6rem, 3.4vw, 2.2rem); font-weight: 700; color: var(--accent); line-height: 1.1; }
+.launch .sub { font-size: 0.85rem; color: var(--muted); }
+@media (max-width: 640px) { .mast { grid-template-columns: 1fr; } .launch { text-align: left; } }
+
+/* milestone ribbon */
+.ribbon { overflow-x: auto; }
+.ribbon ol { list-style: none; margin: 0; padding: 0 0 4px; display: grid; grid-template-columns: repeat(8, minmax(118px, 1fr)); position: relative; }
+.ribbon ol::before { content: ""; position: absolute; left: 6px; right: 6px; top: 6px; height: 2px; background: var(--line); }
+.ribbon li { position: relative; padding: 22px 10px 0 0; display: flex; flex-direction: column; gap: 2px; }
+.ribbon li::before { content: ""; position: absolute; left: 0; top: 0; width: 14px; height: 14px; transform: rotate(45deg) scale(0.8); background: var(--surface); border: 2px solid var(--fg); }
+.ribbon li.big::before { background: var(--accent); border-color: var(--accent); }
+.ribbon .d { font-family: var(--font-mono); font-size: 0.78rem; color: var(--fg); font-variant-numeric: tabular-nums; }
+.ribbon .n { font-size: 0.8rem; color: var(--muted); line-height: 1.3; }
+
+/* controls */
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chip { font: 500 0.8rem var(--font-body); color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px 5px 9px; display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+.chip .sw { width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+.chip[aria-pressed="false"] { color: var(--muted); background: transparent; }
+.chip[aria-pressed="false"] .sw { background: transparent; box-shadow: inset 0 0 0 1.5px var(--c); }
+.chip:focus-visible, .bar:focus-visible, .ms:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
+.chip.crit[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+
+/* gantt */
+.gantt-shell { background: var(--surface); border: 1px solid var(--faint); border-radius: 10px; overflow-x: auto; position: relative; }
+.gantt { position: relative; }
+.ghead { display: flex; position: sticky; top: 0; z-index: 3; background: var(--surface); border-bottom: 1px solid var(--line); }
+.corner { position: sticky; left: 0; z-index: 4; background: var(--surface); flex: 0 0 var(--labw); border-right: 1px solid var(--line); padding: 8px 12px; display: flex; align-items: end; }
+.scale { position: relative; height: 46px; flex: 0 0 auto; }
+.mon { position: absolute; top: 6px; font: 600 0.78rem var(--font-display); color: var(--fg); padding-left: 6px; border-left: 1px solid var(--line); height: 40px; }
+.wk { position: absolute; top: 27px; font: 400 0.66rem var(--font-mono); color: var(--muted); padding-left: 3px; font-variant-numeric: tabular-nums; }
+.row { display: flex; min-height: 34px; border-bottom: 1px solid var(--grid); }
+.row.lane-head { min-height: 30px; background: color-mix(in srgb, var(--c) 7%, var(--surface)); }
+.lab { position: sticky; left: 0; z-index: 2; flex: 0 0 var(--labw); background: inherit; background-color: var(--surface); border-right: 1px solid var(--line); padding: 6px 12px; font-size: 0.8rem; line-height: 1.25; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.row.lane-head .lab { background-color: color-mix(in srgb, var(--c) 7%, var(--surface)); font: 600 0.8rem var(--font-display); }
+.lane-head .lab .sw { width: 10px; height: 10px; border-radius: 3px; background: var(--c); flex: none; }
+.lab .iss { font-family: var(--font-mono); font-size: 0.68rem; color: var(--muted); white-space: nowrap; }
+.lab .txt { min-width: 0; overflow-wrap: anywhere; }
+.track { position: relative; flex: 0 0 auto; }
+.bar { position: absolute; top: 8px; height: 18px; border-radius: 4px; background: var(--c); border: 0; padding: 0; cursor: pointer; }
+.bar.human { background: repeating-linear-gradient(135deg, var(--c) 0 5px, color-mix(in srgb, var(--c) 55%, var(--surface)) 5px 8px); }
+.bar.cont { opacity: 0.55; }
+.bar .bl { position: absolute; left: calc(100% + 6px); top: 0; white-space: nowrap; font: 500 0.68rem var(--font-mono); color: var(--muted); line-height: 18px; pointer-events: none; }
+.ms { position: absolute; top: 9px; width: 16px; height: 16px; margin-left: -8px; transform: rotate(45deg); background: var(--fg); border: 2px solid var(--surface); cursor: pointer; padding: 0; }
+.ms.big { background: var(--accent); }
+.ms + .ml { position: absolute; top: 9px; font: 600 0.7rem var(--font-body); color: var(--fg); white-space: nowrap; line-height: 16px; pointer-events: none; }
+.overlay { position: absolute; top: 0; bottom: 0; pointer-events: none; z-index: 1; }
+.overlay .hol { position: absolute; top: 46px; bottom: 0; background: var(--holiday); }
+.overlay .holt { position: absolute; top: 50px; font: 500 0.64rem var(--font-mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.overlay .today { position: absolute; top: 40px; bottom: 0; width: 2px; background: var(--today); }
+.overlay .todayt { position: absolute; top: 30px; font: 600 0.62rem var(--font-mono); color: var(--today); text-transform: uppercase; letter-spacing: 0.06em; }
+.overlay .vline { position: absolute; top: 46px; bottom: 0; width: 1px; background: var(--grid); }
+.overlay .lock { position: absolute; top: 46px; bottom: 0; width: 0; border-left: 1.5px dashed var(--muted); opacity: 0.6; }
+.gantt.crit-only .bar:not(.cp), .gantt.crit-only .ms:not(.cp) { opacity: 0.15; }
+.bar.cp { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--crit); }
+.gantt:not(.show-cp) .bar.cp { box-shadow: none; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.78rem; color: var(--muted); align-items: center; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { display: inline-block; width: 22px; height: 10px; border-radius: 3px; background: var(--muted); }
+.legend i.h { background: repeating-linear-gradient(135deg, var(--muted) 0 4px, transparent 4px 7px); }
+.legend i.d { width: 10px; height: 10px; border-radius: 0; transform: rotate(45deg) scale(0.85); background: var(--fg); }
+.legend i.cp { background: transparent; box-shadow: inset 0 0 0 2px var(--crit); }
+.legend i.t { width: 2px; height: 14px; background: var(--today); border-radius: 0; }
+
+/* tooltip */
+.tip { position: fixed; z-index: 20; max-width: 320px; background: var(--fg); color: var(--bg); border-radius: 8px; padding: 10px 12px; font-size: 0.78rem; line-height: 1.4; pointer-events: none; box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
+.tip b { font-family: var(--font-display); font-size: 0.88rem; display: block; margin-bottom: 3px; }
+.tip .m { font-family: var(--font-mono); font-size: 0.7rem; opacity: 0.75; font-variant-numeric: tabular-nums; }
+.tip .note { margin-top: 5px; }
+
+/* inventory */
+.inv { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 20px 28px; }
+.grp { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.grp h3 { margin: 0; font: 600 0.95rem var(--font-display); display: flex; align-items: center; gap: 8px; padding-bottom: 6px; border-bottom: 2px solid var(--c); }
+.grp h3 .sw { width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+.grp table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+.grp td { padding: 5px 0; border-bottom: 1px solid var(--faint); vertical-align: top; }
+.grp td.w { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); white-space: nowrap; padding-left: 10px; text-align: right; font-variant-numeric: tabular-nums; }
+.grp td .iss { font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted); }
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px 28px; }
+.notes div { display: flex; flex-direction: column; gap: 4px; }
+.notes h4 { margin: 0; font: 600 0.85rem var(--font-display); }
+.notes p { font-size: 0.82rem; }
+@media (prefers-reduced-motion: no-preference) { .bar, .ms { transition: opacity .15s ease; } }
+</style>
+
+<div class="wrap">
+  <header class="mast">
+    <div class="lede">
+      <span class="eyebrow">Release plan · drafted 1 Dec 2026</span>
+      <h1>Quantum Foundry launch schedule</h1>
+      <p>Everything left before launch: production readiness, the gameplay rework, three thin worlds, live-ops and clans, audio, accessibility, localization and the beta phases. Android soft launch first, then worldwide on Android and iOS. Full-time solo development with parallel Claude sessions.</p>
+    </div>
+    <div class="launch">
+      <div class="eyebrow">Global launch</div>
+      <div class="date">Thu 27 May 2027</div>
+      <div class="sub">Soft launch Mon 5 Apr · 25 weeks from kickoff</div>
+    </div>
+  </header>
+
+  <nav class="ribbon" aria-label="Key milestones"><ol id="ribbon"></ol></nav>
+
+  <section style="display:flex;flex-direction:column;gap:12px">
+    <div class="controls" id="controls" role="group" aria-label="Filter work streams"></div>
+    <div class="gantt-shell"><div class="gantt show-cp" id="gantt"></div></div>
+    <div class="legend">
+      <span><i></i>Build work (Claude-assisted)</span>
+      <span><i class="h"></i>Human-bound (device, console, music, playtest)</span>
+      <span><i class="d"></i>Milestone</span>
+      <span><i class="cp"></i>Critical path</span>
+      <span><i class="t"></i>Today</span>
+    </div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:16px">
+    <h2>What is left, by stream</h2>
+    <div class="inv" id="inv"></div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:16px">
+    <h2>Scheduling rules</h2>
+    <div class="notes">
+      <div><h4>Beta phases end on exit criteria</h4><p>Dates follow <code>docs/testing/beta-plan.md</code>. A phase moves when its exit criteria are met, and everything after it moves with it.</p></div>
+      <div><h4>Google Play 12 x 14 rule</h4><p>The personal developer account needs 12+ testers opted in for 14 days in a row before production access. Recruit 20+ so drop-outs don't reset the count; apply on 2 Feb.</p></div>
+      <div><h4>Features keep landing during beta</h4><p>At most one build a week to testers. Clans land mid open beta, when there are enough players for clan-vs-clan. Content lock on 26 Mar.</p></div>
+      <div><h4>Strings go in tables first</h4><p>The localization system lands before the live-ops features, so their UI is translatable from day one. Translations run in March after the UI settles.</p></div>
+      <div><h4>Soft launch markets</h4><p>Canada, Australia and New Zealand (English). Tuning happens through cloud game data (#530), not builds.</p></div>
+      <div><h4>Holiday slowdown</h4><p>21 Dec to 1 Jan is planned at reduced capacity. Only the research split and small fixes run in that window.</p></div>
+    </div>
+  </section>
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+const STREAMS = [
+  { id: "found", name: "Foundation & launch blockers", c: "--s1" },
+  { id: "core",  name: "Core gameplay rework",          c: "--s2" },
+  { id: "cont",  name: "Content",                       c: "--s3" },
+  { id: "live",  name: "Live-ops & monetization",       c: "--s4" },
+  { id: "pol",   name: "Polish",                        c: "--s5" },
+  { id: "ops",   name: "Beta & launch operations",      c: "--s6" },
+  { id: "mkt",   name: "Marketing & store",             c: "--s7" },
+];
+// kind: build | human | cont (continuous) | ms (milestone). cp: on the critical path.
+const TASKS = [
+  { id: "f1", s: "found", n: "Production readiness: strip DEV_ENVIRONMENT, prod Android + iOS lanes", iss: "#416", a: "2026-12-01", b: "2026-12-01", est: "1 d", note: "Done 2026-12-01 (estimate was 1 wk) (#671), planned Dec 7-11: dev variant only, x10 store codes, build-once-promote prod lanes. Dashboard setup is o3." },
+  { id: "f2", s: "found", n: "GDPR / ads consent, Analytics consent API, IAP v5", iss: "#536", a: "2026-12-01", b: "2026-12-11", est: "1.5 wk", note: "Started 2026-12-01 (planned Dec 7) after f1 finished early. UnityAnalyticsSink starts collection with no consent today. Legal requirement before outside testers." },
+  { id: "f5", s: "found", n: "iOS ATT, SKAdNetwork IDs, privacy manifest", iss: "#176", a: "2026-12-18", b: "2026-12-22", est: "0.5 wk", deps: ["f2"], note: "Needed for TestFlight external testers in the closed beta." },
+  { id: "f3", s: "found", n: "Account-swap save protection", iss: "new", a: "2026-12-14", b: "2026-12-16", est: "0.5 wk", note: "Stop a friend's progressed local save being uploaded to your own cloud account (future-upgrades #6)." },
+  { id: "f4", s: "found", n: "Small fixes: time warp task items, surge stacking, prestige shop effects, PvP-win achievement", iss: "new", a: "2026-12-21", b: "2026-12-23", est: "0.5 wk", note: "Expanded Vault and Turnkey Builder are not wired; NotifyPVPWin has no gameplay caller." },
+  { id: "f6", s: "found", n: "QA environment + dev-push CI tagging", iss: "#660", a: "2027-01-04", b: "2027-01-13", est: "1 wk", deps: ["f1"], cp: true, note: "Separate UGS env and closed tracks for testers. The closed beta runs on it." },
+  { id: "f7", s: "found", n: "Localization system (string tables, UXML binding)", iss: "new", a: "2027-01-11", b: "2027-01-22", est: "1.5 wk", note: "Lands before the live-ops features so their strings start in tables." },
+
+  { id: "r1", s: "core", n: "Research split + pacing (main vs improvements, 5 s nucleon base, prestige roadmap)", iss: "#641 #645", a: "2026-12-14", b: "2027-01-06", est: "2 wk + holiday", cp: true, note: "Closed beta's main question is the opening pacing, so this must land first." },
+  { id: "r2", s: "core", n: "P6 economy re-tier", iss: "new", a: "2027-01-06", b: "2027-01-15", est: "1.5 wk", deps: ["r1"], cp: true, note: "Moves heavy elements and the Megastructure above Biology's ~1B. Regenerate with rebalance_curve.py and prestige_plan.py." },
+  { id: "r3", s: "core", n: "Build over conveyors + conveyor-mode button", iss: "new", a: "2027-01-11", b: "2027-01-13", est: "0.5 wk", note: "future-upgrades #8 and #9." },
+  { id: "r4", s: "core", n: "ConveyorSystem to a Burst ISystem", iss: "#277", a: "2027-01-18", b: "2027-01-26", est: "1 wk", note: "Stops per-frame map rebuilds and allocations; needed for big late-game factories on low-end Android." },
+
+  { id: "c1", s: "cont", n: "Biology tutorial", iss: "new", a: "2027-01-18", b: "2027-01-20", est: "0.5 wk", note: "The only world with no tutorial steps or dialogue." },
+  { id: "c2", s: "cont", n: "Expand Metallurgy + Engineering to Chemistry depth", iss: "new", a: "2027-01-20", b: "2027-02-12", est: "3.5 wk", deps: ["r2"], note: "Metallurgy has 2 buildings / 16 items; Engineering 1 building / 7 items / 0 fields." },
+  { id: "c3", s: "cont", n: "Backdrops: Biology (wire BioSky), Metallurgy, Engineering", iss: "new", a: "2027-02-22", b: "2027-03-05", est: "1.5 wk", kind: "human", note: "Blender concepts, then wire them like the Physics and Chemistry skies." },
+
+  { id: "l2", s: "live", n: "Redeem codes", iss: "#569", a: "2027-01-19", b: "2027-01-21", est: "0.5 wk", note: "Beta incentives for testers and the Discord community." },
+  { id: "l1", s: "live", n: "Live-ops game data in Unity Cloud + anomaly review", iss: "#530", a: "2027-01-25", b: "2027-02-05", est: "2 wk", deps: ["r2"], note: "Events, offers and soft-launch tuning all build on this." },
+  { id: "l3", s: "live", n: "Limited-time offers", iss: "#643", a: "2027-02-08", b: "2027-02-12", est: "1 wk", deps: ["l1"], note: "Real-money boost items defined in Unity Cloud." },
+  { id: "l4", s: "live", n: "Live events + event pass", iss: "#642", a: "2027-02-15", b: "2027-03-05", est: "2.5 wk", deps: ["l1"], note: "Week-long cloud-defined events with point tracks and a paid pass. First live event runs in open beta." },
+  { id: "l6", s: "live", n: "Clans: groups, visits, daily gifts, clan power, clan-vs-clan", iss: "#644", a: "2027-02-15", b: "2027-03-19", est: "5 wk", note: "Largest and riskiest item. Lands mid open beta, when there are enough players to match clans." },
+  { id: "l5", s: "live", n: "PvE analytics pipeline (weekly pull, report, email)", iss: "#529", a: "2027-03-08", b: "2027-03-12", est: "1 wk", note: "Leagues have real players from open beta." },
+
+  { id: "p1", s: "pol", n: "Audio: SFX pass + music", iss: "new", a: "2027-01-11", b: "2027-01-29", est: "3 wk", kind: "human", note: "Nothing plays today, though the volume sliders exist. Music from scripts/music + Ableton." },
+  { id: "p2", s: "pol", n: "Device perf + battery pass (low-end Android)", iss: "new", a: "2027-02-08", b: "2027-02-12", est: "1 wk", kind: "human", deps: ["r4"], note: "Frame rate, heat, battery and memory in big factories, before the open beta." },
+  { id: "p3", s: "pol", n: "Accessibility: text size, haptics, colour-blind-safe items", iss: "new", a: "2027-02-15", b: "2027-02-19", est: "1 wk", note: "Settings has none of these today." },
+  { id: "p4", s: "pol", n: "Translations ES / PT-BR / DE / FR + store listings", iss: "new", a: "2027-03-08", b: "2027-03-18", est: "1.5 wk", deps: ["f7"], note: "After the UI settles; ready for global launch." },
+  { id: "p5", s: "pol", n: "Perf pass 2 on the release candidate", iss: "new", a: "2027-03-29", b: "2027-04-01", est: "0.5 wk", kind: "human" },
+
+  { id: "o1", s: "ops", n: "Phase 0 exit checklist + tester recruiting (20+)", iss: "beta-plan", a: "2027-01-04", b: "2027-01-15", est: "2 wk", kind: "human", cp: true, note: "No P0 bugs, symbolicated crash, IAP and ads on both stores, telemetry live, survey ready." },
+  { id: "m1", s: "ops", n: "Closed beta starts", a: "2027-01-18", kind: "ms", cp: true },
+  { id: "o2", s: "ops", n: "Closed beta (Play closed + TestFlight external)", iss: "beta-plan", a: "2027-01-18", b: "2027-02-12", est: "4 wk", kind: "human", deps: ["f6", "r2", "o1"], cp: true, note: "Main question: do new players understand it and come back? analytics.phase = beta_closed." },
+  { id: "m2", s: "ops", n: "Apply for Play production access", a: "2027-02-02", kind: "ms", cp: true, note: "After 14 days in a row with 12+ testers opted in." },
+  { id: "o3", s: "ops", n: "UGS production env, LevelPlay prod, IAP products, content rating", iss: "#416", a: "2027-02-01", b: "2027-02-19", est: "3 wk", kind: "human", deps: ["f1"], note: "Dashboard and console setup. Never create ads.test_mode in production." },
+  { id: "m3", s: "ops", n: "Open beta starts", a: "2027-02-22", kind: "ms", big: true, cp: true },
+  { id: "o4", s: "ops", n: "Open beta (production env)", iss: "beta-plan", a: "2027-02-22", b: "2027-03-26", est: "5 wk", kind: "human", deps: ["m2", "o3"], cp: true, note: "Main question: do the economy and the weekly league hold up with many players?" },
+  { id: "m4", s: "ops", n: "Content lock", a: "2027-03-26", kind: "ms", cp: true },
+  { id: "o5", s: "ops", n: "Release candidate week", iss: "", a: "2027-03-29", b: "2027-04-02", est: "1 wk", kind: "human", cp: true },
+  { id: "m5", s: "ops", n: "Soft launch: Android, CA / AU / NZ", a: "2027-04-05", kind: "ms", big: true, cp: true },
+  { id: "o6", s: "ops", n: "Soft launch + tuning via cloud data", iss: "beta-plan", a: "2027-04-05", b: "2027-05-14", est: "6 wk", kind: "human", cp: true, note: "Main question: are retention and revenue good enough to launch worldwide? analytics.phase = soft_launch." },
+  { id: "o7", s: "ops", n: "App Store listing, privacy forms, iOS prod build", iss: "#416", a: "2027-04-19", b: "2027-05-07", est: "1 wk", kind: "human" },
+  { id: "o8", s: "ops", n: "Global RC + App Store review", iss: "", a: "2027-05-17", b: "2027-05-26", est: "1.5 wk", kind: "human", deps: ["o6", "o7"], cp: true },
+  { id: "m6", s: "ops", n: "Global launch: Android + iOS", a: "2027-05-27", kind: "ms", big: true, cp: true },
+  { id: "o9", s: "ops", n: "Post-launch hotfix window", iss: "", a: "2027-05-27", b: "2027-06-09", est: "2 wk" },
+
+  { id: "k1", s: "mkt", n: "Build in public: clips 2-3 a week", iss: "#531", a: "2026-12-07", b: "2027-05-27", est: "ongoing", kind: "cont", note: "Belts, particles, fusion. Screen-only clips with original music." },
+  { id: "k2", s: "mkt", n: "Social handles + Discord growth", iss: "#533", a: "2026-12-07", b: "2026-12-18", est: "0.5 wk", kind: "human" },
+  { id: "k3", s: "mkt", n: "Store screenshots (late game) + captions", iss: "", a: "2027-02-08", b: "2027-02-19", est: "1 wk", kind: "human", note: "Needs a real late save from the closed beta." },
+  { id: "k4", s: "mkt", n: "Press kit page", iss: "#531", a: "2027-02-08", b: "2027-02-19", est: "0.5 wk" },
+  { id: "k5", s: "mkt", n: "Store listing experiments (icon, short description)", iss: "", a: "2027-02-22", b: "2027-03-26", est: "ongoing", kind: "cont" },
+  { id: "k6", s: "mkt", n: "Creator outreach (idle YouTubers, streamers)", iss: "#531", a: "2027-02-22", b: "2027-04-02", est: "ongoing", kind: "human" },
+  { id: "k7", s: "mkt", n: "Trailer (30-45 s)", iss: "#531", a: "2027-03-08", b: "2027-03-26", est: "1.5 wk", kind: "human" },
+  { id: "k8", s: "mkt", n: "Launch push: press, Reddit, social, Discord", iss: "", a: "2027-05-17", b: "2027-06-04", est: "3 wk", kind: "human" },
+];
+const RIBBON = ["m1", "m2", "m3", "m4", "m5", "m6"];
+const EXTRA_RIBBON = [{ a: "2026-12-01", n: "Kickoff: Foundation starts" }, { a: "2027-01-15", n: "Pacing + P6 re-tier done" }];
+
+const DAY = 864e5, PX = 6, LABW = 250;
+const START = new Date("2026-11-30T00:00:00Z"), END = new Date("2027-06-14T00:00:00Z");
+const TODAY = new Date("2026-12-01T00:00:00Z");
+const d = s => new Date(s + "T00:00:00Z");
+const x = s => Math.round(((typeof s === "string" ? d(s) : s) - START) / DAY) * PX;
+const W = Math.round((END - START) / DAY) * PX;
+const fmt = (s, wd) => d(s).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short", ...(wd ? { weekday: "short" } : {}) });
+const byId = Object.fromEntries(TASKS.map(t => [t.id, t]));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+let hidden = new Set(); let critOnly = false;
+try { hidden = new Set(JSON.parse(localStorage.getItem("qf-gantt-hidden") || "[]")); } catch (e) {}
+
+function ribbon() {
+  const items = [...EXTRA_RIBBON.map(e => ({ ...e })), ...RIBBON.map(id => byId[id])].sort((p, q) => d(p.a) - d(q.a));
+  document.getElementById("ribbon").innerHTML = items.map(m =>
+    `<li class="${m.big ? "big" : ""}"><span class="d">${fmt(m.a, true)}</span><span class="n">${esc(m.n)}</span></li>`).join("");
+}
+
+function controls() {
+  const el = document.getElementById("controls");
+  el.innerHTML = STREAMS.map(s => `<button class="chip" id="chip-${s.id}" data-s="${s.id}" aria-pressed="${!hidden.has(s.id)}" style="--c:var(${s.c})"><span class="sw"></span>${esc(s.name)}</button>`).join("")
+    + `<span class="sep" aria-hidden="true"></span><button class="chip crit" id="chip-crit" aria-pressed="false">Critical path only</button>`;
+  el.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.id === "chip-crit") { critOnly = !critOnly; b.setAttribute("aria-pressed", critOnly); document.getElementById("gantt").classList.toggle("crit-only", critOnly); return; }
+    const s = b.dataset.s; hidden.has(s) ? hidden.delete(s) : hidden.add(s);
+    b.setAttribute("aria-pressed", !hidden.has(s));
+    try { localStorage.setItem("qf-gantt-hidden", JSON.stringify([...hidden])); } catch (e) {}
+    gantt();
+  });
+}
+
+function gantt() {
+  const g = document.getElementById("gantt");
+  g.style.setProperty("--labw", LABW + "px");
+  g.style.width = (LABW + W) + "px";
+  // header scale
+  let scale = "";
+  for (let m = new Date(Date.UTC(2026, 11, 1)); m < END; m = new Date(Date.UTC(m.getUTCFullYear(), m.getUTCMonth() + 1, 1))) {
+    const lbl = m.toLocaleDateString("en-GB", { timeZone: "UTC", month: "long", ...(m.getUTCMonth() === 0 || +m === Date.UTC(2026, 11, 1) ? { year: "numeric" } : {}) });
+    scale += `<span class="mon" style="left:${x(m)}px">${lbl}</span>`;
+  }
+  let vlines = "";
+  for (let w = new Date(START); w < END; w = new Date(+w + 7 * DAY)) {
+    scale += `<span class="wk" style="left:${x(w)}px">${w.getUTCDate()}</span>`;
+    vlines += `<span class="vline" style="left:${LABW + x(w)}px"></span>`;
+  }
+  let rows = "";
+  for (const s of STREAMS) {
+    if (hidden.has(s.id)) continue;
+    rows += `<div class="row lane-head" style="--c:var(${s.c})"><div class="lab"><span class="sw"></span>${esc(s.name)}</div><div class="track" style="width:${W}px"></div></div>`;
+    for (const t of TASKS.filter(t => t.s === s.id)) {
+      let mark;
+      if (t.kind === "ms") {
+        mark = `<button class="ms ${t.big ? "big" : ""} ${t.cp ? "cp" : ""}" data-id="${t.id}" aria-label="${esc(t.n)}, ${fmt(t.a, true)}" style="left:${x(t.a) + PX / 2}px"></button><span class="ml" style="left:${x(t.a) + 14}px">${fmt(t.a)}</span>`;
+      } else {
+        const left = x(t.a), w = x(t.b) - left + PX;
+        mark = `<button class="bar ${t.kind === "human" ? "human" : ""} ${t.kind === "cont" ? "cont" : ""} ${t.cp ? "cp" : ""}" data-id="${t.id}" aria-label="${esc(t.n)}, ${fmt(t.a)} to ${fmt(t.b)}" style="--c:var(${s.c});left:${left}px;width:${w}px"><span class="bl">${t.est || ""}</span></button>`;
+      }
+      rows += `<div class="row"><div class="lab"><span class="txt">${esc(t.n)}</span>${t.iss && t.iss !== "new" ? `<span class="iss">${esc(t.iss)}</span>` : ""}</div><div class="track" style="width:${W}px">${mark}</div></div>`;
+    }
+  }
+  const hol = `<span class="hol" style="left:${LABW + x("2026-12-21")}px;width:${x("2027-01-02") - x("2026-12-21")}px"></span><span class="holt" style="left:${LABW + x("2026-12-21") + 4}px">Holidays</span>`;
+  const lock = `<span class="lock" style="left:${LABW + x("2027-03-27")}px"></span>`;
+  const today = `<span class="today" style="left:${LABW + x(TODAY) + PX / 2 - 1}px"></span><span class="todayt" style="left:${LABW + x(TODAY) + 6}px">Today</span>`;
+  g.innerHTML = `<div class="ghead"><div class="corner"><span class="eyebrow">Work item</span></div><div class="scale" style="width:${W}px">${scale}</div></div>${rows}<div class="overlay" style="left:0;width:${LABW + W}px">${vlines}${hol}${lock}${today}</div>`;
+}
+
+function inventory() {
+  document.getElementById("inv").innerHTML = STREAMS.map(s => {
+    const items = TASKS.filter(t => t.s === s.id && t.kind !== "ms");
+    return `<div class="grp" style="--c:var(${s.c})"><h3><span class="sw"></span>${esc(s.name)}</h3><table><tbody>${items.map(t =>
+      `<tr><td>${esc(t.n)}${t.iss && t.iss !== "new" ? ` <span class="iss">${esc(t.iss)}</span>` : ""}</td><td class="w">${fmt(t.a)} – ${fmt(t.b)}</td></tr>`).join("")}</tbody></table></div>`;
+  }).join("");
+}
+
+// tooltip
+const tip = document.getElementById("tip");
+function showTip(el, cx, cy) {
+  const t = byId[el.dataset.id]; if (!t) return;
+  const deps = (t.deps || []).map(id => byId[id]?.n).filter(Boolean);
+  const when = t.kind === "ms" ? fmt(t.a, true) : `${fmt(t.a, true)} → ${fmt(t.b, true)}`;
+  tip.innerHTML = `<b>${esc(t.n)}</b><div class="m">${when}${t.est ? " · " + esc(t.est) : ""}${t.iss ? " · " + esc(t.iss) : ""}${t.cp ? " · critical path" : ""}</div>`
+    + (t.note ? `<div class="note">${esc(t.note)}</div>` : "")
+    + (deps.length ? `<div class="note"><span class="m">After:</span> ${deps.map(esc).join("; ")}</div>` : "");
+  tip.hidden = false;
+  const r = tip.getBoundingClientRect();
+  let lx = cx + 14, ly = cy + 14;
+  if (lx + r.width > innerWidth - 8) lx = Math.max(8, cx - r.width - 14);
+  if (ly + r.height > innerHeight - 8) ly = Math.max(8, cy - r.height - 14);
+  tip.style.left = lx + "px"; tip.style.top = ly + "px";
+}
+const gEl = document.getElementById("gantt");
+gEl.addEventListener("pointermove", e => { const el = e.target.closest(".bar,.ms"); el ? showTip(el, e.clientX, e.clientY) : (tip.hidden = true); });
+gEl.addEventListener("pointerleave", () => tip.hidden = true);
+gEl.addEventListener("click", e => { const el = e.target.closest(".bar,.ms"); if (el) showTip(el, e.clientX, e.clientY); });
+gEl.addEventListener("focusin", e => { const el = e.target.closest(".bar,.ms"); if (el) { const r = el.getBoundingClientRect(); showTip(el, r.left, r.bottom); } });
+gEl.addEventListener("focusout", () => tip.hidden = true);
+document.querySelector(".gantt-shell").addEventListener("scroll", () => tip.hidden = true);
+
+ribbon(); controls(); gantt(); inventory();
+// open scrolled so today sits near the left edge of the timeline
+</script>

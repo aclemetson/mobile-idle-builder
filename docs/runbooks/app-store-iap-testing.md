@@ -64,7 +64,7 @@ The first products must be submitted **with an app version**: on the version pag
 **In-App Purchases and Subscriptions**, add all five before submitting the build for review. Submitting
 them alone shows "Unable to Submit for Review: add an app version for the selected platform". That is
 expected: leave the draft submission, test in TestFlight, and submit it with the first App Store version
-(which needs a production build, see #416).
+(a production build: Release iOS with `variant=production`, see `docs/runbooks/ci-setup.md`).
 
 New products can take up to an hour to become loadable.
 
@@ -107,8 +107,9 @@ build from Xcode. Expect:
   its localization or price (status stuck at **Missing Metadata**), or created less than an hour ago.
 - **Feature flag**: `iap.enabled` off in Remote Config skips store init entirely
   (`[IAP] Disabled by feature flag`).
-- **Environment**: TestFlight builds are dev builds (`DEV_ENVIRONMENT`, see #416), so purchases update the
-  save in the UGS **development** environment.
+- **Environment**: TestFlight builds from release merges are dev builds (`DEV_ENVIRONMENT`), so purchases update
+  the save in the UGS **development** environment. A production build (Release iOS, `variant=production`, #416)
+  uses **production**.
 - **Receipt validation**: local receipt validation (AppleTangle) is out of scope for this test pass; add
   it before production hardening, as on Android.
 - **API**: `RestorePurchases` uses the legacy `IAppleExtensions.RestoreTransactions`, which IAP 5 marks
