@@ -25,6 +25,7 @@ MonoBehaviour:
   treeY: -1
   requiredWorld: world_chemistry
   world: world_chemistry
+  track: 0
   costBaseCurrency: 884000000
   costPrestigeCurrency: 0
   durationSeconds: 1800

@@ -182,6 +182,7 @@ namespace MobileIdleBuilder.Editor
         public int      tree_y                 = -1;
         public string   required_world         = "";    // world id that must be unlocked first ("" = none)
         public string   world                  = "";    // world whose Research tab lists it ("" = Physics)
+        public string   track                  = "";    // "main" (default) or "improvement": the Research panel tab (#641)
 
         public void Initialize()
         {

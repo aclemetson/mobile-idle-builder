@@ -34,6 +34,8 @@ namespace MobileIdleBuilder
         bool            _treeMode = true;
         VisualElement   _tabs;               // one tab per unlocked world (Physics / Chemistry / Biology)
         string          _worldTab;           // world id whose research is shown; set to the live world on open
+        VisualElement   _trackTabs;          // Main / Improvements inside the selected world (#641)
+        ResearchTrack   _trackTab = ResearchTrack.Main;
         string          _selectedId;
         bool            _focusPending;
         ResearchBlock[] _blocks;
@@ -101,6 +103,55 @@ namespace MobileIdleBuilder
             _tabs = new VisualElement { name = "research-world-tabs" };
             _tabs.AddToClassList("research-tabs");
             _panel.Insert(_panel.IndexOf(_list), _tabs);
+
+            // Main / Improvements under the world tabs (#641).
+            _trackTabs = new VisualElement { name = "research-track-tabs" };
+            _trackTabs.AddToClassList("research-tabs");
+            _panel.Insert(_panel.IndexOf(_list), _trackTabs);
+        }
+
+        /// <summary>
+        /// The research a tab shows: the world's, on the chosen track. The tutorial's target always shows. A world
+        /// with no improvement research has no Improvements tab, so its research all shows (any track).
+        /// </summary>
+        internal static bool Shows(ResearchSO r, string worldTab, ResearchTrack trackTab, bool worldHasImprovements,
+                                   string tutorialTarget)
+        {
+            if (r == null) return false;
+            if (r.id == tutorialTarget) return true;
+            if (TabOf(r) != worldTab) return false;
+            return !worldHasImprovements || r.track == trackTab;
+        }
+
+        /// <summary>Improvements tab label: "Improvements", with the count ready to start when any are.</summary>
+        internal static string ImprovementsTabText(int available) =>
+            available > 0 ? $"Improvements ({available})" : "Improvements";
+
+        void RefreshTrackTabs(bool show, int improvementsAvailable)
+        {
+            if (_trackTabs == null) return;
+            _trackTabs.Clear();
+            HUDController.SetElementVisible(_trackTabs, show);
+            if (!show) return;
+            foreach (var track in new[] { ResearchTrack.Main, ResearchTrack.Improvement })
+            {
+                var t = track;
+                var tab = new Button(() =>
+                {
+                    if (_trackTab == t) return;
+                    _trackTab     = t;
+                    _selectedId   = null;
+                    _focusPending = true;
+                    BuildList();
+                })
+                {
+                    text = t == ResearchTrack.Main ? "Main" : ImprovementsTabText(improvementsAvailable),
+                    name = t == ResearchTrack.Main ? "research-track-main" : "research-track-improvement",
+                };
+                tab.AddToClassList("research-tab");
+                if (t == _trackTab) tab.AddToClassList("research-tab--selected");
+                _trackTabs.Add(tab);
+            }
         }
 
         /// <summary>World a research belongs to for the tabs (ResearchSO.world; empty = Physics).</summary>
@@ -261,10 +312,16 @@ namespace MobileIdleBuilder
 
             _worldTab ??= WorldGate.ActiveWorldId() ?? WorldGate.Physics;
             RefreshTabs();
-            // Only the selected world's research (the tabs); the tutorial's target always shows.
+            // Only the selected world's research on the selected track (the tabs); the tutorial's target always shows.
+            // The tutorial never asks for an improvement, so it keeps one plain list without the track tabs.
             string tutorialTarget = tutorialActive ? TutorialTargetId() : null;
+            var improvements = _service.AllResearch
+                .Where(r => r != null && TabOf(r) == _worldTab && r.track == ResearchTrack.Improvement).ToList();
+            bool trackTabs = improvements.Count > 0 && !tutorialActive;
+            if (!trackTabs) _trackTab = ResearchTrack.Main;
+            RefreshTrackTabs(trackTabs, improvements.Count(r => !_service.IsUnlocked(r.id) && _service.CanPurchase(r)));
             var shown = _service.AllResearch
-                .Where(r => r != null && (TabOf(r) == _worldTab || r.id == tutorialTarget)).ToList();
+                .Where(r => Shows(r, _worldTab, _trackTab, trackTabs, tutorialTarget)).ToList();
 
             bool treeMode = _tree != null && _treeMode;
             HUDController.SetElementVisible(_list, !treeMode);

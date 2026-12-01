@@ -24,6 +24,7 @@ MonoBehaviour:
   treeY: -1
   requiredWorld: world_metallurgy
   world: world_metallurgy
+  track: 0
   costBaseCurrency: 12900000000
   costPrestigeCurrency: 0
   durationSeconds: 2400

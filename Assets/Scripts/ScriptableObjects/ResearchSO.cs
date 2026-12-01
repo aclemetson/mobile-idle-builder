@@ -2,6 +2,27 @@ using UnityEngine;
 
 namespace MobileIdleBuilder
 {
+    /// <summary>
+    /// Which Research panel tab a node sits on (#641): Main = the progression line (new items, buildings, worlds,
+    /// Chemistry cycles); Improvement = optional boosts on longer timers (scripts/research_tracks.py).
+    /// </summary>
+    public enum ResearchTrack { Main, Improvement }
+
+    public static class ResearchTracks
+    {
+        /// <summary>game_data.json's "track": "improvement" (any case) is Improvement; empty or "main" is Main.
+        /// Returns false for any other value (Main is used then).</summary>
+        public static bool TryParse(string value, out ResearchTrack track)
+        {
+            track = ResearchTrack.Main;
+            if (string.IsNullOrEmpty(value) || string.Equals(value, "main", System.StringComparison.OrdinalIgnoreCase))
+                return true;
+            if (!string.Equals(value, "improvement", System.StringComparison.OrdinalIgnoreCase)) return false;
+            track = ResearchTrack.Improvement;
+            return true;
+        }
+    }
+
     [CreateAssetMenu(fileName = "New Research", menuName = "MobileIdleBuilder/Research")]
     public class ResearchSO : ScriptableObject
     {
@@ -20,6 +41,7 @@ namespace MobileIdleBuilder
         public int treeY = -1;
         public string requiredWorld;        // world id that must be unlocked before this can start ("" = none); WorldGate
         public string world;                // world whose Research tab lists it ("" = Physics); not a gate (see requiredWorld)
+        public ResearchTrack track;         // Main / Improvements tab inside the world's research (#641)
 
         [Header("Cost")]
         public long costBaseCurrency;       // long: late research costs pass 2^31 under the derived economy
