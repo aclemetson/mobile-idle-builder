@@ -134,6 +134,18 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void TreeHighlight_WithAHiddenPrerequisite_DoesNotThrow()
+        {
+            // Transportation I needs Automation I, which the Improvements tab hides. The highlight walk looked the
+            // prerequisite up in the shown list and threw, leaving the tree half-built and panned off-screen.
+            var shown = new[] { Get("transportation_1"), Get("transportation_2"), Get("surplus_containment") };
+            var hot = ResearchTreeView.HotSet(shown, "transportation_1");
+            Assert.IsTrue(hot.Contains("transportation_2"), "what it unlocks lights up");
+            Assert.IsTrue(hot.Contains("automation_i"), "the hidden prerequisite is still part of its chain");
+            Assert.IsFalse(hot.Contains("surplus_containment"));
+        }
+
+        [Test]
         public void ImprovementsTab_CountsWhatCanStart()
         {
             Assert.AreEqual("Improvements", ResearchPanelSubController.ImprovementsTabText(0));
