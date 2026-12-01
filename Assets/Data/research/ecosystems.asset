@@ -26,6 +26,7 @@ MonoBehaviour:
   treeY: -1
   requiredWorld: 
   world: world_biology
+  track: 0
   costBaseCurrency: 13700000000
   costPrestigeCurrency: 0
   durationSeconds: 1800

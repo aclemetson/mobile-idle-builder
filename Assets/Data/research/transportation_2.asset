@@ -26,9 +26,10 @@ MonoBehaviour:
   treeY: -1
   requiredWorld: 
   world: world_physics
+  track: 1
   costBaseCurrency: 401000
   costPrestigeCurrency: 0
-  durationSeconds: 90
+  durationSeconds: 1800
   fieldCooldownMult: 1
   effects:
   - type: 0

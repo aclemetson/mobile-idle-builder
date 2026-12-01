@@ -985,7 +985,7 @@
       "depth_in_tree": 5,
       "cost_base_currency": 400000,
       "cost_prestige_currency": 0,
-      "duration_seconds": 300,
+      "duration_seconds": 900,
       "unlocks_items": [],
       "unlocks_recipes": [],
       "unlocks_buildings": [],
@@ -1002,7 +1002,8 @@
       ],
       "advances_curve": false,
       "planned": true,
-      "description": "Chemistry buildings can drop their products onto the stream in stacks of up to 5."
+      "description": "Chemistry buildings can drop their products onto the stream in stacks of up to 5.",
+      "track": "improvement"
     },
     {
       "id": "water_cycle",
@@ -1531,7 +1532,7 @@
       "cost_base_currency": 278000,
       "cost_multiplier": 2.0,
       "cost_prestige_currency": 0,
-      "duration_seconds": 600,
+      "duration_seconds": 900,
       "unlocks_items": [],
       "unlocks_recipes": [],
       "unlocks_buildings": [],
@@ -1541,7 +1542,8 @@
       "codex_entry": "Once production runs unattended, the bottleneck shifts from speed to storage. Containment fields let a building hold far more feedstock and finished output before it must pause — the foundation of idle stockpiling.",
       "icon_path": "TODO",
       "block": "foundations",
-      "world": "world_physics"
+      "world": "world_physics",
+      "track": "improvement"
     },
     {
       "id": "fusion_i",
@@ -2646,7 +2648,7 @@
       "display_name": "Transportation I",
       "branch": "Engineering",
       "cost_base_currency": 81600,
-      "duration_seconds": 45,
+      "duration_seconds": 900,
       "description": "Doubles conveyor belt speed (2 items/s per belt becomes 4), so Lv3 buildings can run full.",
       "effects": [
         { "type": "ConveyorSpeed", "value": 1.0 }
@@ -2663,14 +2665,15 @@
       "codex_entry": "",
       "icon_path": "TODO",
       "block": "foundations",
-      "world": "world_physics"
+      "world": "world_physics",
+      "track": "improvement"
     },
     {
       "id": "transportation_2",
       "display_name": "Transportation II",
       "branch": "Engineering",
       "cost_base_currency": 401000,
-      "duration_seconds": 90,
+      "duration_seconds": 1800,
       "description": "Doubles conveyor belt speed again (8 items/s per belt), so Lv4 buildings can run full.",
       "effects": [
         { "type": "ConveyorSpeed", "value": 2.0 }
@@ -2688,14 +2691,15 @@
       "icon_path": "TODO",
       "advances_curve": false,
       "block": "foundations",
-      "world": "world_physics"
+      "world": "world_physics",
+      "track": "improvement"
     },
     {
       "id": "overpasses",
       "display_name": "Overpasses",
       "branch": "Engineering",
       "cost_base_currency": 600000,
-      "duration_seconds": 120,
+      "duration_seconds": 3600,
       "description": "Raise a belt over others. While drawing a belt, tap Up to lay the next straight stretch as an overpass that crosses up to 4 tiles of belts.",
       "prerequisites": ["transportation_2"],
       "depth_in_tree": 2,
@@ -2709,14 +2713,15 @@
       "codex_entry": "Lift the field lattice off the floor and it carries its current through the air: belts can cross without touching.",
       "icon_path": "TODO",
       "block": "foundations",
-      "world": "world_physics"
+      "world": "world_physics",
+      "track": "improvement"
     },
     {
       "id": "overpasses_ii",
       "display_name": "Overpasses II",
       "branch": "Engineering",
       "cost_base_currency": 4000000,
-      "duration_seconds": 300,
+      "duration_seconds": 7200,
       "description": "Overpasses cross up to 8 tiles.",
       "prerequisites": ["overpasses"],
       "depth_in_tree": 2,
@@ -2730,7 +2735,8 @@
       "codex_entry": "A stiffer lattice holds its shape across a longer gap.",
       "icon_path": "TODO",
       "block": "foundations",
-      "world": "world_physics"
+      "world": "world_physics",
+      "track": "improvement"
     }
   ],
 

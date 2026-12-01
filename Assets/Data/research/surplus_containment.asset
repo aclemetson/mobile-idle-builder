@@ -27,9 +27,10 @@ MonoBehaviour:
   treeY: -1
   requiredWorld: 
   world: world_physics
+  track: 1
   costBaseCurrency: 278000
   costPrestigeCurrency: 0
-  durationSeconds: 600
+  durationSeconds: 900
   fieldCooldownMult: 1
   effects: []
   unlocksItems: []

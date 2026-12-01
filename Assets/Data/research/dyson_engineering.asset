@@ -25,6 +25,7 @@ MonoBehaviour:
   treeY: -1
   requiredWorld: world_engineering
   world: world_engineering
+  track: 0
   costBaseCurrency: 4740000000000
   costPrestigeCurrency: 0
   durationSeconds: 3600

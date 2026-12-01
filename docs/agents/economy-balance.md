@@ -2,7 +2,7 @@
 
 **Scope:** Currencies, formulas, progression gates, and where authoritative numbers live. Use these numbers; do NOT derive your own. For specific item / recipe / building / cost values not listed, look up `Assets/Data/game_data.json` — the single source of truth that the editor importer turns into ScriptableObjects. Never duplicate that dataset here. (`docs/gameplay_loop_data.js` / `docs/gameplay-loop.html` are a human-only visual reference and may lag behind `game_data.json` — do not treat them as authoritative.)
 
-> Verified against: `b3defb5`, 2026-06-28; prestige multipliers live + research discounts + Entropy Surge 2026-11-11; net worth at list price + stored items 2026-11-19; speed burst as factory clock + one boost at a time 2026-11-19 (surge exempt 2026-11-24); item stars 2026-11-23. If code contradicts this doc, trust the code and update this doc.
+> Verified against: `b3defb5`, 2026-06-28; prestige multipliers live + research discounts + Entropy Surge 2026-11-11; net worth at list price + stored items 2026-11-19; speed burst as factory clock + one boost at a time 2026-11-19 (surge exempt 2026-11-24); item stars 2026-11-23; research tracks + timers 2026-12-01. If code contradicts this doc, trust the code and update this doc.
 
 > Item pacing across worlds (as built and the proposed restructure, with calendar days): `docs/item-timeline.html` / `scripts/item_timeline.py` (see `chemistry-biology.md`).
 
@@ -111,17 +111,9 @@ Tiers: 1 Subatomic, 2 Atomic, 3 Molecular, 4 Materials, 5 Components (`game_data
 
 ### Research timers & skip
 
-Starting a research costs entropy up front and then runs a **real-time timer** (one research at a time — the lab is busy until it finishes or is skipped). Timers tick offline (`activeResearchCompleteUtc` ISO-UTC, same pattern as the speed boost) and complete on the next tick/load. Base time is authored per research as `duration_seconds` in `game_data.json`, seeded from this `depth_in_tree` curve (tutorial nodes are pinned to the low end so the tutorial never stalls):
+Starting a research costs entropy up front and then runs a **real-time timer** (one research at a time — the lab is busy until it finishes or is skipped). Timers tick offline (`activeResearchCompleteUtc` ISO-UTC, same pattern as the speed boost) and complete on the next tick/load. Base time is authored per research as `duration_seconds` in `game_data.json`. Main research runs 10 s (tutorial) to 1 h (Deep Physics, Engineering); the planned blocks set it per phase (`apply_item_timeline.py` `PHASE_DURATION`). `duration_seconds = 0` ⇒ instant unlock (back-compat). Tutorial pins: `recombination_i` 10s, `hydrogen_synthesis` 15s, `automation_i` 20s, `atomic_assembly` 30s.
 
-| depth | base time | depth | base time |
-|---|---|---|---|
-| 0 | 10s | 5 | 60 min |
-| 1 | 30s | 6 | 2 h |
-| 2 | 2 min | 7 | 3 h |
-| 3 | 10 min | 8 | 4 h |
-| 4 | 30 min | (megastructure_theory, depth 8) | 4 h |
-
-`duration_seconds = 0` ⇒ instant unlock (back-compat). Tutorial pins: `recombination_i` 10s, `hydrogen_synthesis` 15s, `automation_i` 20s, `atomic_assembly` 30s.
+**Tracks (#641, 2026-12-01):** every research is Main (progression: items, buildings, worlds, Chemistry cycles) or Improvement (optional boosts), shown on separate Research panel tabs. Improvements run on a ladder, set by `scripts/research_tracks.py` (re-run after the tree editor writes durations): a 15 min floor, x2 per improvement before it in its own chain. Today: Transportation I 15 min, II 30 min; Overpasses 1 h, II 2 h; Surplus Containment 15 min; Gas Compression 15 min. Skipping at full timer costs 38-300◆. The tutorial asks for no improvement (`ResearchTrackTests`).
 
 **Skip cost (crystals):** `max(1, ceil(remaining_seconds / 3600 × 150))◆` — the documented 150◆/skip-hour anchor against time remaining (`PremiumShopCalculator.CalcResearchSkipCost`). Early research skips cost only 1–2◆; the deepest 4h research costs ~600◆ at full timer. Spent against `SaveData.paidCurrency` in `ResearchService.SkipActive()`.
 
