@@ -35,6 +35,6 @@ MonoBehaviour:
   codexEntry: The heavier of the two light quarks, carrying a -1/3 electric charge.
     Two down quarks and one up quark bind together to form a neutron.
   codexUnlocked: 0
-  baseSellValue: 1
+  baseSellValue: 2.5
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

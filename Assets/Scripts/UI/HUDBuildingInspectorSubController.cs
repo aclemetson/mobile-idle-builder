@@ -690,7 +690,7 @@ namespace MobileIdleBuilder
 
             float needed = 0f;
             if (_em.HasComponent<CollectorData>(entity))
-                needed = BuildingSO.CollectorRateForLevel(so, nextLevel);
+                needed = BuildingSO.CollectorRateForLevel(so, nextLevel, CollectorRecipe(entity, so));
             else if (_em.HasComponent<RecipeProcessData>(entity) && _em.HasBuffer<RecipeInputSlot>(entity))
             {
                 var process = _em.GetComponentData<RecipeProcessData>(entity);
@@ -823,7 +823,7 @@ namespace MobileIdleBuilder
             if (_em.HasComponent<CollectorData>(entity))
             {
                 var col = _em.GetComponentData<CollectorData>(entity);
-                col.OutputRate = BuildingSO.CollectorRateForLevel(so, nextLevel);
+                col.OutputRate = BuildingSO.CollectorRateForLevel(so, nextLevel, CollectorRecipe(entity, so));
                 _em.SetComponentData(entity, col);
             }
 
@@ -1744,6 +1744,12 @@ namespace MobileIdleBuilder
             => rp.CraftTime > 0f ? Mathf.Clamp01(rp.Progress / rp.CraftTime) : 0f;
 
         /// <summary>A harvester's progress toward its next item: its timer counts up to 1 / OutputRate. Pure (unit-tested).</summary>
+        // The recipe a field collector runs (its pace: collector_seconds), from the entity's RecipeProcessData.
+        RecipeSO CollectorRecipe(Entity entity, BuildingSO so) =>
+            _em.HasComponent<RecipeProcessData>(entity)
+                ? BuildingSO.SupportedRecipe(so, _em.GetComponentData<RecipeProcessData>(entity).RecipeID)
+                : null;
+
         internal static float CollectorFraction(CollectorData c)
         {
             float rate = c.OutputRate > 0f ? c.OutputRate : 1f;

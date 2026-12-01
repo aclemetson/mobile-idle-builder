@@ -36,6 +36,6 @@ MonoBehaviour:
     a +2/3 electric charge. Quarks are permanently confined \u2014 they cannot exist
     freely outside a hadron."
   codexUnlocked: 0
-  baseSellValue: 1
+  baseSellValue: 2.5
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

@@ -35,6 +35,6 @@ MonoBehaviour:
   codexEntry: The basis of all organic chemistry. Carbon's ability to form four bonds
     makes it the backbone of life. Also exists as graphite, diamond, and graphene.
   codexUnlocked: 0
-  baseSellValue: 160
+  baseSellValue: 400
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

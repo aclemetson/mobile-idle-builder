@@ -36,6 +36,6 @@ MonoBehaviour:
     strong nuclear force. The number of protons in a nucleus defines which element
     it is \u2014 this number is the atomic number."
   codexUnlocked: 0
-  baseSellValue: 3
+  baseSellValue: 7.5
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

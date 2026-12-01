@@ -2637,7 +2637,7 @@ MonoBehaviour:
     rewardEntropy: 0
   - id: route_carbon_to_demon
     hintText: Belt the Carbon reactor's output into Maxwell's Demon. Each Carbon
-      sells for 160 entropy.
+      sells for 400 entropy.
     advanceCondition:
       type: 8
       anyOf: 0
