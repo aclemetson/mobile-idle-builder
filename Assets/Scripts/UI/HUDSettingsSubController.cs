@@ -28,6 +28,9 @@ namespace MobileIdleBuilder
         private Toggle _toggleInvertTilt;
         private Toggle _toggleProgressBars;
 
+        private Toggle _togglePersonalisedAds;   // PrivacyConsent (f2)
+        private Toggle _toggleAnalytics;
+
         private Button _btnSendFeedback;
         private Button _btnPrivacyPolicy;
         private Button _btnDiscord;
@@ -67,6 +70,8 @@ namespace MobileIdleBuilder
             if (_sliderPanSensitivity != null) _sliderPanSensitivity.UnregisterValueChangedCallback(OnPanSensitivityChanged);
             if (_toggleInvertTilt    != null) _toggleInvertTilt.UnregisterValueChangedCallback(OnInvertTiltChanged);
             if (_toggleProgressBars  != null) _toggleProgressBars.UnregisterValueChangedCallback(OnProgressBarsChanged);
+            if (_togglePersonalisedAds != null) _togglePersonalisedAds.UnregisterValueChangedCallback(OnPrivacyChanged);
+            if (_toggleAnalytics     != null) _toggleAnalytics.UnregisterValueChangedCallback(OnPrivacyChanged);
             if (_btnSendFeedback     != null) _btnSendFeedback.clicked         -= OnSendFeedback;
             if (_btnPrivacyPolicy    != null) _btnPrivacyPolicy.clicked        -= OnPrivacyPolicy;
             if (_btnDiscord          != null) _btnDiscord.clicked              -= OnDiscord;
@@ -109,6 +114,8 @@ namespace MobileIdleBuilder
             _sliderPanSensitivity = root.Q<Slider>("slider-pan-sensitivity");
             _toggleInvertTilt     = root.Q<Toggle>("toggle-invert-tilt");
             _toggleProgressBars   = root.Q<Toggle>("toggle-progress-bars");
+            _togglePersonalisedAds = root.Q<Toggle>("toggle-personalised-ads");
+            _toggleAnalytics      = root.Q<Toggle>("toggle-analytics");
             _btnSendFeedback      = root.Q<Button>("btn-send-feedback");
             _btnPrivacyPolicy     = root.Q<Button>("btn-privacy-policy");
             _btnDiscord           = root.Q<Button>("btn-discord");
@@ -137,6 +144,8 @@ namespace MobileIdleBuilder
             if (_sliderPanSensitivity != null) _sliderPanSensitivity.RegisterValueChangedCallback(OnPanSensitivityChanged);
             if (_toggleInvertTilt    != null) _toggleInvertTilt.RegisterValueChangedCallback(OnInvertTiltChanged);
             if (_toggleProgressBars  != null) _toggleProgressBars.RegisterValueChangedCallback(OnProgressBarsChanged);
+            if (_togglePersonalisedAds != null) _togglePersonalisedAds.RegisterValueChangedCallback(OnPrivacyChanged);
+            if (_toggleAnalytics     != null) _toggleAnalytics.RegisterValueChangedCallback(OnPrivacyChanged);
             if (_btnSendFeedback     != null) _btnSendFeedback.clicked         += OnSendFeedback;
             if (_btnPrivacyPolicy    != null) _btnPrivacyPolicy.clicked        += OnPrivacyPolicy;
             if (_btnDiscord          != null) _btnDiscord.clicked              += OnDiscord;
@@ -149,6 +158,10 @@ namespace MobileIdleBuilder
 
         private void SyncFromSettings()
         {
+            // Per device (PlayerPrefs), not in SettingsService: shown even before the save has loaded.
+            _togglePersonalisedAds?.SetValueWithoutNotify(PrivacyConsent.PersonalisedAds);
+            _toggleAnalytics?.SetValueWithoutNotify(PrivacyConsent.Analytics);
+
             var s = SettingsService.Instance?.Current;
             if (s == null) return;
 
@@ -224,6 +237,12 @@ namespace MobileIdleBuilder
 
         private void OnProgressBarsChanged(ChangeEvent<bool> evt)
             => SettingsService.Instance?.SetShowProgressBars(evt.newValue);
+
+        // Either privacy toggle records both, so the stored answer always matches what Settings shows. Takes
+        // effect at once: TelemetryService stops or starts, LevelPlay and Unity's consent signal update.
+        private void OnPrivacyChanged(ChangeEvent<bool> evt)
+            => PrivacyConsent.Set(_togglePersonalisedAds?.value ?? PrivacyConsent.PersonalisedAds,
+                                  _toggleAnalytics?.value ?? PrivacyConsent.Analytics);
 
         // ── Account (cross-device saves) ──────────────────────────────────────
 

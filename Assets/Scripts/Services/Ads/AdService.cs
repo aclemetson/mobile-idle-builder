@@ -89,7 +89,15 @@ namespace MobileIdleBuilder
         /// </summary>
         internal static Func<System.Threading.Tasks.Task> RequestTrackingConsent = AdConsent.RequestIfNeededAsync;
 
-        System.Threading.Tasks.Task InitProviderAsync() => InitProviderAsync(_provider, RequestTrackingConsent);
+        /// <summary>
+        /// Waits for the player's privacy answer (f2). AdService can start while the first-launch card is still
+        /// open on the loading screen; without this wait LevelPlay would init on the "undecided" default and the
+        /// iOS tracking prompt would be skipped for the whole session.
+        /// </summary>
+        internal static Func<System.Threading.Tasks.Task> WaitForPrivacyChoice = PrivacyConsent.WhenSettledAsync;
+
+        System.Threading.Tasks.Task InitProviderAsync()
+            => InitProviderAsync(_provider, RequestTrackingConsent, WaitForPrivacyChoice);
 
         /// <summary>
         /// Asks for tracking consent, then starts <paramref name="provider"/> and caches the first ad. Consent is
@@ -99,8 +107,12 @@ namespace MobileIdleBuilder
         /// own call then returns at once because the status is no longer undetermined.
         /// </summary>
         internal static async System.Threading.Tasks.Task InitProviderAsync(IAdProvider provider,
-                                                                          Func<System.Threading.Tasks.Task> requestConsent)
+                                                                          Func<System.Threading.Tasks.Task> requestConsent,
+                                                                          Func<System.Threading.Tasks.Task> waitForPrivacy = null)
         {
+            // The privacy answer first: it decides whether the tracking prompt is shown at all (AdConsent).
+            if (waitForPrivacy != null) await waitForPrivacy();
+
             try
             {
                 if (requestConsent != null) await requestConsent();

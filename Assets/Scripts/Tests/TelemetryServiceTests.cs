@@ -24,9 +24,17 @@ namespace MobileIdleBuilder.Tests
 
             public readonly List<(string name, IDictionary<string, object> p)> Events = new();
 
+            public int StopCount;
+
             public bool StartCollection()
             {
                 StartCount++;
+                return Accept;
+            }
+
+            public bool StopCollection()
+            {
+                StopCount++;
                 return Accept;
             }
 
@@ -79,6 +87,58 @@ namespace MobileIdleBuilder.Tests
             _svc.RecordTier(3);
             _svc.RecordMegastructureStage(1);
             Assert.IsEmpty(sink.Events, "nothing may reach the backend before the flag decision lands");
+        }
+
+        // ── Player consent (f2, #536) ─────────────────────────────────────────
+
+        [Test]
+        public void DecideStart_NeedsTheFlagAndTheConsent()
+        {
+            Assert.AreEqual(TelemetryService.StartDecision.Collect,   TelemetryService.DecideStart(true,  true));
+            Assert.AreEqual(TelemetryService.StartDecision.NoConsent, TelemetryService.DecideStart(true,  false));
+            Assert.AreEqual(TelemetryService.StartDecision.FlagOff,   TelemetryService.DecideStart(false, true));
+            Assert.AreEqual(TelemetryService.StartDecision.FlagOff,   TelemetryService.DecideStart(false, false));
+        }
+
+        [Test]
+        public void WithdrawingConsent_StopsCollection_AndNothingMoreIsSent()
+        {
+            var store = new PrivacyConsentTests.MemoryStore();
+            PrivacyConsent.UseStoreForTests(store);
+            try
+            {
+                PrivacyConsent.Set(personalisedAds: false, analytics: true);
+                var sink = new RecordingSink();
+                _svc.StartForTesting(sink);
+                _svc.RecordTier(2);
+                Assert.AreEqual(1, sink.Events.Count);
+
+                PrivacyConsent.Set(personalisedAds: false, analytics: false);
+                _svc.NotifyConsentChangedForTests();
+
+                Assert.AreEqual(1, sink.StopCount, "withdrawn consent must stop the backend");
+                Assert.IsFalse(_svc.IsCollecting);
+                _svc.RecordTier(3);
+                Assert.AreEqual(1, sink.Events.Count, "nothing may be sent after consent is withdrawn");
+            }
+            finally { PrivacyConsent.UseStoreForTests(null); }
+        }
+
+        [Test]
+        public void ConsentGivenBeforeServicesAreReady_DoesNotStartCollection()
+        {
+            var store = new PrivacyConsentTests.MemoryStore();
+            PrivacyConsent.UseStoreForTests(store);
+            try
+            {
+                var sink = new RecordingSink();
+                _svc.SetSinkForTesting(sink);
+                PrivacyConsent.Set(personalisedAds: true, analytics: true);
+                _svc.NotifyConsentChangedForTests();   // UGS not ready: StartIfEnabled has not run
+                Assert.AreEqual(0, sink.StartCount, "collection starts only once UGS is ready (StartIfEnabled)");
+                Assert.IsFalse(_svc.IsCollecting);
+            }
+            finally { PrivacyConsent.UseStoreForTests(null); }
         }
 
         // ── Pre-start buffering ───────────────────────────────────────────────

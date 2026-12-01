@@ -19,6 +19,7 @@ Layered, token-efficient context for AI coding sessions on this repo. Read this 
 | balance numbers, currencies, costs, formulas | `economy-balance.md` (values and research costs are generated: "Derived economy") |
 | remote toggles, feature gating, kill-switches, env-specific behavior | `feature-flags.md` |
 | telemetry, analytics events, player data collection, balancing dashboards | `analytics.md` |
+| privacy consent (first-launch card, Settings > Privacy, GDPR/CCPA, EndUserConsent, ATT) | `analytics.md` ("Player consent") + `../runbooks/levelplay-ads-setup.md` section 5 + `../runbooks/store-privacy-declarations.md` |
 | crash/exception reporting, Cloud Diagnostics, debug data to Unity Cloud, symbol upload | `../runbooks/cloud-diagnostics-setup.md` |
 | CI secrets, API keys, service accounts, key rotation, a new `secrets.*` in a workflow | `../runbooks/secrets.md` |
 | building/structure visuals, procedural meshes, shaders, art direction | `visual-design.md` |

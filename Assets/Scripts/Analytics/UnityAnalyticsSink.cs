@@ -22,21 +22,23 @@ namespace MobileIdleBuilder
     /// </summary>
     public sealed class UnityAnalyticsSink : IAnalyticsSink
     {
+        // Analytics 6.3 on Unity 6.2+ starts and stops on Unity's consent signal; the old
+        // Start/StopDataCollection calls are obsolete and throw once that signal is in use (#536).
         public bool StartCollection()
         {
 #if ANALYTICS
-            try
-            {
-                AnalyticsService.Instance.StartDataCollection();
-                return true;
-            }
-            catch (Exception ex)
-            {
-                GameLogger.Warning($"[Telemetry] StartDataCollection failed: {ex.Message}");
-                return false;
-            }
+            return UnityConsentBridge.SetAnalytics(true);
 #else
             GameLogger.Warning("[Telemetry] ANALYTICS define missing — analytics package not compiled in.");
+            return false;
+#endif
+        }
+
+        public bool StopCollection()
+        {
+#if ANALYTICS
+            return UnityConsentBridge.SetAnalytics(false);
+#else
             return false;
 #endif
         }
@@ -103,7 +105,8 @@ namespace MobileIdleBuilder
             try { signedIn = AuthenticationService.Instance.IsSignedIn.ToString(); }
             catch (Exception ex) { signedIn = $"unknown ({ex.Message})"; }
 
-            return $"UGS Analytics — services={state}, signedIn={signedIn}, environment={UgsEnvironment.Name}";
+            return $"UGS Analytics — services={state}, signedIn={signedIn}, environment={UgsEnvironment.Name}; " +
+                   $"{UnityConsentBridge.Describe()}; player consent: {PrivacyConsent.Describe()}";
 #else
             return "UGS Analytics — ANALYTICS define MISSING: package not compiled in, every call is a no-op.";
 #endif

@@ -18,6 +18,12 @@ namespace MobileIdleBuilder
         bool StartCollection();
 
         /// <summary>
+        /// End data collection (the player withdrew analytics consent). Buffered events are flushed by the
+        /// backend, nothing more is recorded. Returns false if the backend refused or threw.
+        /// </summary>
+        bool StopCollection();
+
+        /// <summary>
         /// Record one custom event. <paramref name="parameters"/> values must be of a type the
         /// backend accepts (string, int, long, float, double, bool, DateTime). Returns false if
         /// the backend refused or threw.

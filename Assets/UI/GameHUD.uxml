@@ -455,6 +455,15 @@
                 <ui:Button name="btn-apple-sign-in" text="" class="drawer-nav-btn sign-in-btn apple-sign-in-btn hidden" />
                 <ui:Button name="btn-google-sign-in" text="" class="drawer-nav-btn sign-in-btn google-sign-in-btn hidden" />
                 <ui:Button name="btn-delete-account" text="Delete account" class="drawer-nav-btn drawer-nav-btn--danger" />
+                <ui:Label text="PRIVACY" class="drawer-section-title" />
+                <ui:VisualElement class="settings-row">
+                    <ui:Label text="Personalised Ads" class="settings-label" />
+                    <ui:Toggle name="toggle-personalised-ads" value="false" class="settings-toggle" />
+                </ui:VisualElement>
+                <ui:VisualElement class="settings-row">
+                    <ui:Label text="Gameplay Analytics" class="settings-label" />
+                    <ui:Toggle name="toggle-analytics" value="false" class="settings-toggle" />
+                </ui:VisualElement>
                 <ui:Label text="SUPPORT" class="drawer-section-title" />
                 <ui:Button name="btn-send-feedback"  text="Send Feedback"  class="drawer-nav-btn" />
                 <ui:Button name="btn-discord"        text="Join our Discord" class="drawer-nav-btn hidden" />

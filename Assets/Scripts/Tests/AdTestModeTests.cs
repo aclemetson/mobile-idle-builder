@@ -173,5 +173,36 @@ namespace MobileIdleBuilder.Tests
         {
             Assert.AreEqual(nameof(AdConsent.RequestIfNeededAsync), AdService.RequestTrackingConsent.Method.Name);
         }
+
+        // ── Privacy choice first (f2, #536) ───────────────────────────────────
+        // AdService starts while the first-launch privacy card is still open; found in the Editor 2026-12-01
+        // ("Tracking prompt skipped" logged before "Showing the privacy choice").
+
+        // A UnityTest: the continuation after the answer is posted to Unity's main-thread context, so blocking on
+        // the task would deadlock; yielding frames lets it run.
+        [UnityEngine.TestTools.UnityTest]
+        public System.Collections.IEnumerator NothingStarts_UntilThePlayerHasAnsweredThePrivacyChoice()
+        {
+            var log = new List<string>();
+            var answered = new TaskCompletionSource<bool>();
+            var task = AdService.InitProviderAsync(new RecordingProvider(log),
+                                                   () => { log.Add("tracking"); return Task.CompletedTask; },
+                                                   () => answered.Task);
+
+            yield return null;
+            Assert.IsFalse(task.IsCompleted);
+            CollectionAssert.IsEmpty(log, "no tracking prompt and no ad SDK while the privacy card is open");
+
+            answered.SetResult(true);
+            for (int i = 0; i < 60 && !task.IsCompleted; i++) yield return null;
+            Assert.IsTrue(task.IsCompleted);
+            CollectionAssert.AreEqual(new[] { "tracking", "init", "load" }, log);
+        }
+
+        [Test]
+        public void TheGameWaits_OnTheRealPrivacyChoice()
+        {
+            Assert.AreEqual(nameof(PrivacyConsent.WhenSettledAsync), AdService.WaitForPrivacyChoice.Method.Name);
+        }
     }
 }
