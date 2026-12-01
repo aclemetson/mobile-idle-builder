@@ -8,6 +8,13 @@ Project rules for AI coding agents (Claude Code loads this file automatically). 
 - For balance numbers use the distilled `docs/agents/economy-balance.md`; open `docs/gameplay_loop_data.js` only for specific value lookups (the gameplay-loop HTML/JS/CSS is human-only reference)
 - If your change makes any `docs/agents/` doc wrong, update that doc in the same PR (see Maintenance in `docs/agents/README.md`)
 
+## Launch Schedule
+- The release plan is `docs/launch-schedule.html` (the `TASKS` array is the source of truth): closed beta 2027-01-18, open beta 2027-02-22, content lock 2027-03-26, Android soft launch 2027-04-05, global launch 2027-05-27
+- Design and scope decisions must fit the schedule: size work to its bar, prefer the option that keeps the date, and flag anything that would push a critical-path item (research split/pacing -> P6 re-tier -> closed beta -> open beta -> soft launch -> global)
+- New features not on the chart are post-launch by default; raise them with the owner before starting instead of slipping them in
+- After content lock, only bug fixes, balance changes through cloud game data, and launch ops; no new features
+- When a task finishes early or slips, update its dates in `docs/launch-schedule.html` in the same PR and say what moved
+
 ## Git Workflow
 - All work merges into `develop` only via a release branch (e.g., `release/0.3`) through a PR — never commit directly to `develop` or `main`
 - After running tests and committing on a feature branch, open a PR targeting the correct release branch (confirm the target before creating)
