@@ -165,7 +165,7 @@ MonoBehaviour:
       skipToId: 
     onEnter:
       dialogue: {fileID: 11400000, guid: 0bc2f5a3121eae44ca3ad46e283aca90, type: 2}
-      highlightTarget: cells:3,10>8,10
+      highlightTarget: cells:3,10>11,10
       highlightMode: 1
       blockCollection: 0
       collectionFilter: None
@@ -519,7 +519,7 @@ MonoBehaviour:
       skipToId: 
     onEnter:
       dialogue: {fileID: 11400000, guid: c9ac38124471c2e42b4ed4e4303bcdf6, type: 2}
-      highlightTarget: cells:8,10
+      highlightTarget: cells:9,10
       highlightMode: 1
       blockCollection: 0
       collectionFilter: None
@@ -552,7 +552,7 @@ MonoBehaviour:
       skipToId: 
     onEnter:
       dialogue: {fileID: 11400000, guid: c06bc80a9626c604d84fcd81e8154759, type: 2}
-      highlightTarget: cells:8,9>6,10
+      highlightTarget: cells:9,9>7,10
       highlightMode: 1
       blockCollection: 0
       collectionFilter: None
@@ -585,7 +585,7 @@ MonoBehaviour:
       skipToId: 
     onEnter:
       dialogue: {fileID: 11400000, guid: cc1e80bc62a12ae4dbbdf0b76d48c7a1, type: 2}
-      highlightTarget: cells:7,8
+      highlightTarget: cells:8,8
       highlightMode: 1
       blockCollection: 0
       collectionFilter: None
@@ -617,7 +617,7 @@ MonoBehaviour:
       skipToId: 
     onEnter:
       dialogue: {fileID: 11400000, guid: 6525842b794c587458e5e4be8cf21cf8, type: 2}
-      highlightTarget: cells:8,8
+      highlightTarget: cells:9,8
       highlightMode: 1
       blockCollection: 0
       collectionFilter: None

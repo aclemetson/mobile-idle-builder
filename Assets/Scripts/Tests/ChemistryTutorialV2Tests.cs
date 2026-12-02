@@ -75,13 +75,13 @@ namespace MobileIdleBuilder.Tests
         // ── Content ───────────────────────────────────────────────────────────
 
         [Test]
-        public void ChemLab_StartsWithACalorimeterInTheCentre_AndNoGasVents()
+        public void ChemLab_StartsWithACalorimeter_AndNoGasVents()
         {
             var site = Resources.Load<SiteDatabaseSO>("SiteDatabase").allSites.Single(s => s != null && s.id == "site_chem_lab");
             var cal  = site.startingBuildings.Single();
             Assert.AreEqual("calorimeter", cal.buildingId);
-            // Centre of the 14x14 start area; P6 compacted the tutorial layout around it (chemistry_layout_shift.py).
-            Assert.AreEqual((9, 9), (cal.x, cal.y));
+            // P6 (chemistry_layout_shift.py): moved 3 east with the tutorial layout, into the 14x14 start area.
+            Assert.AreEqual((12, 9), (cal.x, cal.y));
             foreach (var ov in site.fieldOverrides.Where(o => o.field != null &&
                          (o.field.id == "hydrogen_gas_field" || o.field.id == "oxygen_gas_field")))
             {
