@@ -349,15 +349,17 @@ namespace MobileIdleBuilder
             }
         }
 
-        // Prerequisite research done AND its world (WorldGate) open.
+        // Prerequisite research done AND its world (WorldGate) open AND, for a wall, its shop levels owned (WallGate).
         bool PrereqsMet(ResearchSO research) =>
-            _service.WorldOpen(research) &&
+            _service.WorldOpen(research) && _service.ShopGateMet(research) &&
             (research.prerequisites == null || research.prerequisites.Length == 0 ||
              System.Array.TrueForAll(research.prerequisites, p => p == null || _service.IsUnlocked(p.id)));
 
-        /// <summary>"Opens with Chemistry" while the research's world is still locked, else null.</summary>
+        /// <summary>"Opens with Chemistry" while the research's world is still locked, else the wall's missing shop
+        /// levels ("Needs Catalysis VII (prestige shop)"), else null.</summary>
         string WorldLockText(ResearchSO research) =>
-            _service.WorldOpen(research) ? null : $"Opens with {WorldGate.DisplayName(research.requiredWorld)}";
+            !_service.WorldOpen(research) ? $"Opens with {WorldGate.DisplayName(research.requiredWorld)}"
+            : _service.ShopGateText(research);
 
         /// <summary>The research the current tutorial step is waiting for, or null when it waits for something else.</summary>
         string TutorialTargetId()

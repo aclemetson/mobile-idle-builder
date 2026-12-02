@@ -1220,7 +1220,10 @@
       "block": "chem_small_molecules",
       "required_world": "world_chemistry",
       "world": "world_chemistry",
-      "planned": true
+      "planned": true,
+      "required_upgrades": [
+        { "upgrade": "spring_pressure", "level": 2 }
+      ]
     },
     {
       "id": "hydrocarbons",
@@ -1312,7 +1315,10 @@
       "block": "chem_sulfur_phosphorus",
       "required_world": "world_chemistry",
       "world": "world_chemistry",
-      "planned": true
+      "planned": true,
+      "required_upgrades": [
+        { "upgrade": "catalysis", "level": 2 }
+      ]
     },
     {
       "id": "mineral_salts",
@@ -1427,7 +1433,11 @@
       "block": "chem_building_blocks",
       "required_world": "world_chemistry",
       "world": "world_chemistry",
-      "planned": true
+      "planned": true,
+      "required_upgrades": [
+        { "upgrade": "catalysis", "level": 3 },
+        { "upgrade": "spring_pressure", "level": 3 }
+      ]
     },
     {
       "id": "peptides",
@@ -1505,7 +1515,7 @@
       "branch": "Biology",
       "prerequisites": ["membranes"],
       "depth_in_tree": 21,
-      "cost_base_currency": 884000000,
+      "cost_base_currency": 74500000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1800,
       "unlocks_items": ["atp"],
@@ -1519,7 +1529,10 @@
       "block": "chem_molecules_of_life",
       "required_world": "world_chemistry",
       "world": "world_chemistry",
-      "planned": true
+      "planned": true,
+      "required_upgrades": [
+        { "upgrade": "catalysis", "level": 5 }
+      ]
     },
     {
       "id": "surplus_containment",
@@ -1810,7 +1823,11 @@
       "block": "deep_burning",
       "world": "world_physics",
       "planned": true,
-      "required_world": "world_chemistry"
+      "required_world": "world_chemistry",
+      "required_upgrades": [
+        { "upgrade": "research_overdrive", "level": 2 },
+        { "upgrade": "entropy_echo", "level": 1 }
+      ]
     },
     {
       "id": "silicon_burning",
@@ -1879,7 +1896,10 @@
       "block": "actinide_descent",
       "world": "world_physics",
       "planned": true,
-      "required_world": "world_chemistry"
+      "required_world": "world_chemistry",
+      "required_upgrades": [
+        { "upgrade": "fission_yield", "level": 2 }
+      ]
     },
     {
       "id": "isotope_chemistry",
@@ -1911,7 +1931,7 @@
       "branch": "Nuclear",
       "prerequisites": ["isotope_chemistry"],
       "depth_in_tree": 14,
-      "cost_base_currency": 6270000,
+      "cost_base_currency": 4540000,
       "cost_prestige_currency": 0,
       "duration_seconds": 900,
       "unlocks_items": ["radon_223", "francium", "radon_211", "astatine", "lead_209", "bismuth", "lead_201", "thallium"],
@@ -2164,7 +2184,7 @@
       "branch": "Nuclear",
       "prerequisites": ["spallation_10"],
       "depth_in_tree": 25,
-      "cost_base_currency": 70800000,
+      "cost_base_currency": 25500000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1200,
       "unlocks_items": ["zinc", "copper", "nickel", "cobalt"],
@@ -2178,7 +2198,11 @@
       "block": "metal_descent",
       "world": "world_physics",
       "planned": true,
-      "required_world": "world_chemistry"
+      "required_world": "world_chemistry",
+      "required_upgrades": [
+        { "upgrade": "neutron_economy", "level": 2 },
+        { "upgrade": "quantum_yield", "level": 3 }
+      ]
     },
     {
       "id": "iron_convergence",
@@ -2201,7 +2225,11 @@
       "block": "iron_age",
       "world": "world_physics",
       "planned": true,
-      "required_world": "world_chemistry"
+      "required_world": "world_chemistry",
+      "required_upgrades": [
+        { "upgrade": "fission_yield", "level": 3 },
+        { "upgrade": "neutron_economy", "level": 3 }
+      ]
     },
     {
       "id": "fission_i",

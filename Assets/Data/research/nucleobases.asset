@@ -26,6 +26,7 @@ MonoBehaviour:
   requiredWorld: world_chemistry
   world: world_chemistry
   track: 0
+  requiredUpgrades: []
   costBaseCurrency: 9480000
   costPrestigeCurrency: 0
   durationSeconds: 1500

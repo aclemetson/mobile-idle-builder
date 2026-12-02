@@ -26,6 +26,7 @@ MonoBehaviour:
   requiredWorld: 
   world: world_engineering
   track: 1
+  requiredUpgrades: []
   costBaseCurrency: 5120000000000
   costPrestigeCurrency: 0
   durationSeconds: 1977

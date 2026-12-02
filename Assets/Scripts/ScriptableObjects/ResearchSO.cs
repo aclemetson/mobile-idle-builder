@@ -42,6 +42,7 @@ namespace MobileIdleBuilder
         public string requiredWorld;        // world id that must be unlocked before this can start ("" = none); WorldGate
         public string world;                // world whose Research tab lists it ("" = Physics); not a gate (see requiredWorld)
         public ResearchTrack track;         // Main / Improvements tab inside the world's research (#641)
+        public UpgradeRequirement[] requiredUpgrades;   // prestige shop levels a wall's research needs (WallGate, P6)
 
         [Header("Cost")]
         public long costBaseCurrency;       // long: late research costs pass 2^31 under the derived economy

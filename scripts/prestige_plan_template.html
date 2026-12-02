@@ -79,7 +79,7 @@ code { font-family: var(--f-mono); font-size: .92em; }
   <header>
     <div class="eyebrow">Quantum Foundry · economy · Physics and Chemistry worlds</div>
     <h1>Prestige Pacing</h1>
-    <p>Thirty-two runs from the tutorial to ATP, the Chemistry capstone: Physics walls Oxygen to Silicon, then the Chemistry walls (Titanium, HCN, Lead, Phosphoric Acid, Copper, Palmitic Acid, Iron, ATP). Each run says where it prestiges and which ✦ upgrades the player owns at its start; everything else is calculated. Hours are active play with every building running; days add offline earnings between sessions. Yellow fields are editable and recalculate instantly.</p>
+    <p>Twenty-four runs from the tutorial to ATP, the Chemistry capstone: Physics walls Oxygen to Silicon, then the upgrade-gated Chemistry walls (Titanium, HCN, Lead, Phosphoric Acid, Copper, Palmitic Acid, Iron, ATP), each needing prestige shop levels before its research opens. Each run says where it prestiges and which ✦ upgrades the player owns at its start; everything else is calculated. Hours are active play with every building running; days add offline earnings between sessions. Yellow fields are editable and recalculate instantly.</p>
   </header>
 
   <section class="stats" id="stats"></section>
@@ -172,12 +172,14 @@ function compute() {
     const N = p.mgr * (I.LiveBonuses ? (1 + 0.1 * al) * (1 + 0.1 * qy) : 1);
     const O = 1 - (I.Wired ? 0.05 * mr : 0);
     const roF = 1 - 0.05 * ro;
-    let P = 0, Q = 0, gap = 0, gapNode = "", wait = 0, timer = 0, nw = 0, gated = false;
+    let P = 0, Q = 0, gap = 0, gapNode = "", wait = 0, timer = 0, nw = 0, gated = false, locked = false;
     for (let j = 0; j < k; j++) {
       const r = R[j], mem = I.Wired && (j + 1) <= prevMax ? r.mem : 0;
       // Ignition Drive: +25% a level on nodes the opening chain earns (r.open).
       const raw = r.cost / r.rate, bsec = raw / (r.open ? 1 + 0.25 * ign : 1) / (wf[r.world] || 1);
       gated = gated || !!r.gated;
+      // Wall gate (P6): this research needs prestige shop levels the run doesn't own.
+      if ((r.needs || []).some(([u, need]) => (lv[u] || 0) < need)) locked = true;
       const earn = bsec * (1 - mem) * O * (1 + I.Overhead) / (I.Buildings * N);
       P += earn; Q += raw * (1 + I.Overhead) / (I.Buildings * p.mgr);   // pre-fix build: no Ignition Drive
       if (earn > gap) { gap = earn; gapNode = r.name; }
@@ -198,7 +200,7 @@ function compute() {
     cumDays += daysAds;
     out.push({ k, spend, N, O, P, Q, gap, gapNode, avg: P * 60 / k, wait, timer, nw, stars, bank, affordable,
                idleRate, idleCap, daily, days, daysAds, saved: 1 - daysAds / days, daysPre, cumDays,
-               boost: I.CurBoostFrac * P / 2, wall: I.PBase * I.PWall, early: gated && i + 1 < I.GateRuns });
+               boost: I.CurBoostFrac * P / 2, wall: I.PBase * I.PWall, early: gated && i + 1 < I.GateRuns, locked });
     prevMax = Math.max(prevMax, k);
   });
   return { rows: out, gapH, adsPerDay, adH };
@@ -281,7 +283,8 @@ function render() {
     setText(`c${i}P`, fmtN(r.P, 1)); setText(`c${i}Q`, fmtN(r.Q, 1));
     setText(`c${i}G`, fmtN(r.gap)); document.getElementById(`c${i}G`).title = r.gapNode;
     document.getElementById(`c${i}T`).innerHTML = pill(r.gap <= I.GapTarget, "OK", "LONG")
-      + (r.early ? " " + pill(false, "", "EARLY") : "");   // EARLY: stage-gated research before run GateRuns
+      + (r.early ? " " + pill(false, "", "EARLY") : "")    // EARLY: stage-gated research before run GateRuns
+      + (r.locked ? " " + pill(false, "", "LOCKED") : ""); // LOCKED: a wall's shop levels aren't owned (P6)
     setText(`c${i}A`, fmtN(r.avg)); setText(`c${i}W`, fmtN(r.wait, 2));
     setText(`c${i}N`, fmtE(r.nw)); setText(`c${i}X`, fmtN(r.stars)); setText(`c${i}M`, fmtN(r.spend));
     document.getElementById(`c${i}B`).innerHTML = r.affordable ? fmtN(r.bank) : `${fmtN(r.bank)} ${pill(false, "", "SHORT")}`;
