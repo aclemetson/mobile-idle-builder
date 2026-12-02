@@ -142,7 +142,7 @@ p { margin: 0; max-width: 68ch; color: var(--muted); }
 <div class="wrap">
   <header class="mast">
     <div class="lede">
-      <span class="eyebrow">Release plan · drafted 1 Dec 2026</span>
+      <span class="eyebrow">Release plan · updated 2 Dec 2026</span>
       <h1>Quantum Foundry launch schedule</h1>
       <p>Everything left before launch: production readiness, the gameplay rework, three thin worlds, live-ops and clans, audio, accessibility, localization and the beta phases. Android soft launch first, then worldwide on Android and iOS. Full-time solo development with parallel Claude sessions.</p>
     </div>
@@ -180,7 +180,7 @@ p { margin: 0; max-width: 68ch; color: var(--muted); }
       <div><h4>Features keep landing during beta</h4><p>At most one build a week to testers. Clans land mid open beta, when there are enough players for clan-vs-clan. Content lock on 26 Mar.</p></div>
       <div><h4>Strings go in tables first</h4><p>The localization system lands before the live-ops features, so their UI is translatable from day one. Translations run in March after the UI settles.</p></div>
       <div><h4>Soft launch markets</h4><p>Canada, Australia and New Zealand (English). Tuning happens through cloud game data (#530), not builds.</p></div>
-      <div><h4>Holiday slowdown</h4><p>21 Dec to 1 Jan is planned at reduced capacity. Only the research split and small fixes run in that window.</p></div>
+      <div><h4>Holiday slowdown</h4><p>21 Dec to 1 Jan is planned at reduced capacity. Only small fixes and tuning run in that window.</p></div>
     </div>
   </section>
 </div>
@@ -206,8 +206,8 @@ const TASKS = [
   { id: "f6", s: "found", n: "QA environment + dev-push CI tagging", iss: "#660", a: "2027-01-04", b: "2027-01-13", est: "1 wk", deps: ["f1"], cp: true, note: "Separate UGS env and closed tracks for testers. The closed beta runs on it." },
   { id: "f7", s: "found", n: "Localization system (string tables, UXML binding)", iss: "new", a: "2027-01-11", b: "2027-01-22", est: "1.5 wk", note: "Lands before the live-ops features so their strings start in tables." },
 
-  { id: "r1", s: "core", n: "Research split + pacing (main vs improvements, 5 s nucleon base, prestige roadmap)", iss: "#641 #645", a: "2026-12-01", b: "2027-01-06", est: "3 wk", cp: true, note: "Started 2026-12-01 (planned Dec 14) after f2 finished early. PRs 1-4 merged Dec 1 (#677-#681); PR 5 (docs and pacing, #682) and the owner's hand-playtest fixes (#683-#686: atom icons, opening times H = D 5 s and Helium 20 s, power steps, 14x14 start on a 22x22 map, fixed tutorial spots) merged Dec 2; pacing regenerated (about 12.4 active h, 2.6 days with ads). Left: the owner's in-game call on Ignition Drive costs and shop tiers, and a full-tutorial playtest of the new layout. End date kept until those are done. Closed beta's main question is the opening pacing, so this must land first." },
-  { id: "r2", s: "core", n: "P6 economy re-tier", iss: "new", a: "2027-01-06", b: "2027-01-15", est: "1.5 wk", deps: ["r1"], cp: true, note: "Moves heavy elements and the Megastructure above Biology's ~1B. Regenerate with rebalance_curve.py and prestige_plan.py. Added 2026-12-02 (owner): (1) extend prestige_plan.py past the Silicon wall so Chemistry runs are simulated (walls, gaps, days), as Physics is; (2) give Chemistry, Biology, Metallurgy and Engineering their own Grid Expansion lines (per-world build area from #686 is data-only: research tagged with the world), checking each world's tutorial layout fits its start area (Chemistry's starts at x=0, outside a 14x14, so it needs a moved layout or a per-world start rect). Keep economy_plan.py --check green (CI Balance Checks). The added work may need the full 1.5 wk plus a few days; flag before it pushes closed beta." },
+  { id: "r1", s: "core", n: "Research split + pacing (main vs improvements, 5 s nucleon base, prestige roadmap)", iss: "#641 #645", a: "2026-12-01", b: "2026-12-02", est: "2 d", cp: true, note: "Done 2026-12-02 (estimate was 3 wk, planned Dec 14 to Jan 6). Research split, improvement lines and prestige research tracks (#677-#679), 5 s nucleons (#680), Ignition Drive and shop tiers (#681), pacing plan (#682, #687: about 12.4 active h, 2.6 days with ads over the first three walls). From the owner's hand playtest: atom menu icons (#683), opening times H = D 5 s and Helium 20 s / 40, Rewards after the first prestige (#684), power steps take a generator or an upgrade (#685), 22x22 map with a 14x14 start and fixed tutorial spots (#686). Item Timeline plan checked in CI (#687). Promoted to release/0.6 via #689 (0.6.234). Carried into r2: the owner's call on Ignition Drive costs (run 1 earns about 103 stars, enough to max it at once) and a fresh tutorial playtest of the new layout." },
+  { id: "r2", s: "core", n: "P6 economy re-tier", iss: "new", a: "2026-12-03", b: "2026-12-16", est: "2 wk", deps: ["r1"], cp: true, note: "Moved up to Dec 3 to 16 (planned Jan 6 to 15) because r1 finished early; 2 wk instead of 1.5 for the added scope below. Moves heavy elements and the Megastructure above Biology's ~1B. Regenerate with rebalance_curve.py and prestige_plan.py. Added 2026-12-02 (owner): (1) extend prestige_plan.py past the Silicon wall so Chemistry runs are simulated (walls, gaps, days), as Physics is; (2) give Chemistry, Biology, Metallurgy and Engineering their own Grid Expansion lines (per-world build area from #686 is data-only: research tagged with the world), checking each world's tutorial layout fits its start area (Chemistry's starts at x=0, outside a 14x14, so it needs a moved layout or a per-world start rect). Keep economy_plan.py --check green (CI Balance Checks). Also carried from r1: Ignition Drive costs and a fresh tutorial playtest." },
   { id: "r3", s: "core", n: "Build over conveyors + conveyor-mode button", iss: "new", a: "2027-01-11", b: "2027-01-13", est: "0.5 wk", note: "future-upgrades #8 and #9." },
   { id: "r4", s: "core", n: "ConveyorSystem to a Burst ISystem", iss: "#277", a: "2027-01-18", b: "2027-01-26", est: "1 wk", note: "Stops per-frame map rebuilds and allocations; needed for big late-game factories on low-end Android." },
 
@@ -254,11 +254,11 @@ const TASKS = [
   { id: "k8", s: "mkt", n: "Launch push: press, Reddit, social, Discord", iss: "", a: "2027-05-17", b: "2027-06-04", est: "3 wk", kind: "human" },
 ];
 const RIBBON = ["m1", "m2", "m3", "m4", "m5", "m6"];
-const EXTRA_RIBBON = [{ a: "2026-12-01", n: "Kickoff: Foundation starts" }, { a: "2027-01-15", n: "Pacing + P6 re-tier done" }];
+const EXTRA_RIBBON = [{ a: "2026-12-01", n: "Kickoff: Foundation starts" }, { a: "2026-12-16", n: "Pacing + P6 re-tier done" }];
 
 const DAY = 864e5, PX = 6, LABW = 250;
 const START = new Date("2026-11-30T00:00:00Z"), END = new Date("2027-06-14T00:00:00Z");
-const TODAY = new Date("2026-12-01T00:00:00Z");
+const TODAY = new Date("2026-12-02T00:00:00Z");
 const d = s => new Date(s + "T00:00:00Z");
 const x = s => Math.round(((typeof s === "string" ? d(s) : s) - START) / DAY) * PX;
 const W = Math.round((END - START) / DAY) * PX;
