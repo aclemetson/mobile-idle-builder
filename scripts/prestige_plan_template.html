@@ -77,9 +77,9 @@ code { font-family: var(--f-mono); font-size: .92em; }
 
 <div class="wrap">
   <header>
-    <div class="eyebrow">Quantum Foundry · economy · Physics and Chemistry worlds</div>
+    <div class="eyebrow">Quantum Foundry · economy · every world</div>
     <h1>Prestige Pacing</h1>
-    <p>Twenty-four runs from the tutorial to ATP, the Chemistry capstone: Physics walls Oxygen to Silicon, then the upgrade-gated Chemistry walls (Titanium, HCN, Lead, Phosphoric Acid, Copper, Palmitic Acid, Iron, ATP), each needing prestige shop levels before its research opens. Each run says where it prestiges and which ✦ upgrades the player owns at its start; everything else is calculated. Hours are active play with every building running; days add offline earnings between sessions. Yellow fields are editable and recalculate instantly.</p>
+    <p>Thirty-four runs from the tutorial to Dyson Engineering, the Megastructure's research: Physics walls Oxygen to Silicon, the upgrade-gated Chemistry walls to ATP (each needs prestige shop levels before its research opens), then Biology, Metallurgy and Engineering, whose walls are still economic. Deep Physics, an optional branch, is left out. Each run says where it prestiges and which ✦ upgrades the player owns at its start; everything else is calculated. Hours are active play with every building running; days add offline earnings between sessions. Yellow fields are editable and recalculate instantly.</p>
   </header>
 
   <section class="stats" id="stats"></section>
@@ -118,7 +118,7 @@ code { font-family: var(--f-mono); font-size: .92em; }
 
   <section class="panel">
     <details>
-      <summary>Physics and Chemistry research in unlock order</summary>
+      <summary>Research in unlock order</summary>
       <div class="scroll"><table id="research"></table></div>
     </details>
   </section>
@@ -135,7 +135,7 @@ code { font-family: var(--f-mono); font-size: .92em; }
 
 <script>
 const D = /*DATA*/null;
-const LS = "prestige-pacing:v2:" + D.generated;   // v2: 13 upgrade columns (world tracks), runs to ATP
+const LS = "prestige-pacing:v3:" + D.generated;   // v3: 16 upgrade columns, every world to Dyson Engineering
 const UP = D.upgrades;                       // [{id, label, short, costs}]
 const CUM = UP.map(u => { const c = [0]; for (let i = 0; i < u.costs.length; i++) c.push(c[i] + u.costs[i]); return c; });
 const RIDX = Object.fromEntries(D.research.map((r, i) => [r.id, i + 1]));
@@ -160,12 +160,13 @@ function compute() {
   const gapH = (24 - I.ActiveMin / 60) / I.Sessions;
   const adsPerDay = Math.min(I.AdCap, (I.Sessions + Math.floor(I.ActiveMin / I.AdCooldown)) * I.AdWatch);
   const adH = adsPerDay * I.AdReward / 60;
-  const out = []; let prevMax = 0, bank = 0, cumDays = 0;
+  const out = [], reached = []; let prevMax = 0, bank = 0, cumDays = 0;
   S.plan.forEach((p, i) => {
-    const lv = p.levels, [mr, ro, al, qy, echo, head, cap, rate, ign = 0, fy = 0, ne = 0, sp = 0, cat = 0] = lv;
+    const lv = p.levels, [mr, ro, al, qy, echo, head, cap, rate, ign = 0, fy = 0, ne = 0, sp = 0, cat = 0, gm = 0, fh = 0, pr = 0] = lv;
     // World tracks: Physics nodes (r.world 1) take Fission Yield x Neutron Economy, Chemistry nodes (2) take
     // Spring Pressure (x SpringEff) x Catalysis.
-    const wf = [1, (1 + 0.15 * fy) * (1 + 0.1 * ne), (1 + I.SpringEff * 0.2 * sp) * (1 + 0.15 * cat)];
+    const wf = [1, (1 + 0.15 * fy) * (1 + 0.1 * ne), (1 + I.SpringEff * 0.2 * sp) * (1 + 0.15 * cat),
+                1 + 0.15 * gm, 1 + 0.15 * fh, 1 + 0.1 * pr];   // Biology, Metallurgy, Engineering tracks
     const k = RIDX[p.target] || 1;
     let spend = 0;
     UP.forEach((u, j) => { const prev = i ? S.plan[i - 1].levels[j] : 0; const top = CUM[j].length - 1; spend += CUM[j][Math.min(top, clampLv(lv[j]))] - CUM[j][Math.min(top, clampLv(prev))]; });
@@ -200,7 +201,9 @@ function compute() {
     cumDays += daysAds;
     out.push({ k, spend, N, O, P, Q, gap, gapNode, avg: P * 60 / k, wait, timer, nw, stars, bank, affordable,
                idleRate, idleCap, daily, days, daysAds, saved: 1 - daysAds / days, daysPre, cumDays,
-               boost: I.CurBoostFrac * P / 2, wall: I.PBase * I.PWall, early: gated && i + 1 < I.GateRuns, locked });
+               boost: I.CurBoostFrac * P / 2, wall: I.PBase * I.PWall, early: (gated && i + 1 < I.GateRuns) || (D.stageGates || []).some(([fw, fd, n]) =>
+                 k >= fw && reached.concat([k]).filter(x => x >= fd).length < n), locked });
+    reached.push(k);
     prevMax = Math.max(prevMax, k);
   });
   return { rows: out, gapH, adsPerDay, adH };
@@ -297,7 +300,7 @@ function render() {
   const long = m.rows.filter(r => r.gap > I.GapTarget).length, short = m.rows.filter(r => !r.affordable).length;
   const worst = m.rows.reduce((a, r) => r.gap > a.gap ? r : a, m.rows[0]);
   const tiles = [
-    [fmtN(tot.P, 1) + " h", "Active play to clear Physics and Chemistry", `pre-fix build: ${fmtN(tot.Q, 1)} h`],
+    [fmtN(tot.P, 1) + " h", "Active play to the Megastructure's research", `pre-fix build: ${fmtN(tot.Q, 1)} h`],
     [fmtN(tot.E, 1) + " days", "Calendar time with Entropy Surge", `no ads: ${fmtN(tot.D, 1)} days`],
     [`${long} of ${m.rows.length}`, `Runs with a gap over ${I.GapTarget} min`, `worst: ${fmtN(worst.gap)} min, ${worst.gapNode}`],
     [fmtN(tot.X) + " ✦", "Earned across all runs", short ? `${short} run(s) can't afford their upgrades` : "every run's upgrades are affordable"],

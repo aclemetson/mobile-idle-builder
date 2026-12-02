@@ -35,14 +35,22 @@ SHORT = {"memory_resonance": "Mem Res", "research_overdrive": "Overdrive", "asse
          "quantum_yield": "Quantum Y", "entropy_echo": "Echo", "entropy_headstart": "Headstart",
          "idle_time_cap": "Idle cap", "idle_collection_rate": "Idle rate", "ignition_drive": "Ignition",
          "fission_yield": "Fission Y", "neutron_economy": "Neutron E", "spring_pressure": "Spring P",
-         "catalysis": "Catalysis"}
-# Research blocks the plan covers, Physics and Chemistry (P6, 2026-12-02): Ignition through ATP, the Chemistry
-# capstone. Biology and later (bio_*, deep_physics, metallurgy_*, engineering_*) are left for a later pass.
+         "catalysis": "Catalysis", "growth_media": "Growth M", "furnace_heat": "Furnace H",
+         "precision": "Precision"}
+# Research blocks the plan covers (P6, 2026-12-02): every world from Ignition to Dyson Engineering (the Megastructure's
+# research). Ascension is not modelled.
 PHYSICS_BLOCKS = ("ignition", "foundations", "first_fusion", "stellar_forge", "deep_burning", "actinide_descent",
                   "metal_descent", "iron_age")
 CHEMISTRY_BLOCKS = ("chemistry_entry", "chem_small_molecules", "chem_organics", "chem_sulfur_phosphorus",
                     "chem_building_blocks", "chem_molecules_of_life")
-PLAN_BLOCKS = PHYSICS_BLOCKS + CHEMISTRY_BLOCKS
+LATER_BLOCKS = ("bio_biomolecules", "bio_cells", "deep_physics", "bio_multicellular", "bio_ecosystems",
+                "metallurgy_ores", "metallurgy_alloys", "metallurgy_advanced",
+                "engineering_components", "engineering_systems", "engineering_megastructure")
+PLAN_BLOCKS = PHYSICS_BLOCKS + CHEMISTRY_BLOCKS + LATER_BLOCKS
+# Deep Physics (fission_i .. island_of_stability) is an optional side branch: no later research needs it and none of
+# its elements feed a later recipe. Left out by default (a straight block-order run would force its ~105 h Island of
+# Stability grind into every Biology-era run); `--deep` puts it back to see what its oganesson income does.
+DEEP_PHYSICS = "--deep" in sys.argv
 
 # ── Default plan (one row per run). Levels are TOTAL owned at the start of the run. ─────────
 # target, MR, RO, AL, QY, Echo, Headstart, IdleCap, IdleRate, Ignition, Fission Y, Neutron E, Spring P, Catalysis,
@@ -58,31 +66,44 @@ PLAN_BLOCKS = PHYSICS_BLOCKS + CHEMISTRY_BLOCKS
 # Palmitic Acid (fatty_acids: Catalysis 3, Spring 3), Iron (iron_convergence: Fission 3, Neutron 3), ATP
 # (energy_currency: Catalysis 5). Gate levels first, the rest on the best active-hour cut per ✦ (idle tracks held),
 # managers at 2.0x. Planned by a gate-aware greedy pass; every run's Gate column is OK.
+# Runs 25-34 (P6, 2026-12-02): past ATP, one run per Item Timeline wall (economic: no shop gates yet) plus the
+# Biology runs the four Metallurgy delivery stages need, greedy buys incl. Growth Media / Furnace Heat / Precision
+# (tier 5 once a run reached Ecosystems). Deep Physics, an optional branch, is left out (DEEP_PHYSICS).
 PLAN = [
-    ("light_elements",               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1.0),   # tutorial + first wall (Oxygen): ~103 ✦
-    ("light_elements",               0, 0, 0, 0, 0, 1, 2, 0, 4, 0, 0, 0, 0, 1.0),   # the hook: Ignition Drive maxed (75 ✦)
-    ("light_elements",               1, 0, 1, 0, 0, 2, 3, 0, 4, 0, 0, 0, 0, 1.2),
-    ("cno_cycle",                    2, 1, 2, 0, 0, 2, 4, 0, 4, 0, 0, 0, 0, 1.2),   # Oxygen broken; Sodium wall
-    ("cno_cycle",                    2, 1, 2, 1, 0, 3, 5, 0, 4, 0, 0, 0, 0, 1.2),
-    ("cno_cycle",                    3, 2, 3, 1, 0, 3, 6, 0, 4, 0, 0, 0, 0, 1.4),
-    ("fusion_ii",                    3, 2, 3, 2, 0, 3, 7, 0, 4, 0, 0, 0, 0, 1.4),   # Sodium broken; Silicon wall
-    ("fusion_ii",                    3, 2, 4, 2, 0, 3, 7, 0, 4, 0, 0, 0, 0, 1.6),
-    ("fusion_ii",                    4, 2, 4, 2, 0, 3, 7, 0, 4, 0, 0, 0, 0, 1.6),   # then Chemistry opens
-    ("fusion_iii",                   4, 2, 4, 2, 0, 3, 7, 0, 4, 0, 0, 0, 0, 2.0),   # Silicon broken; Titanium wall
-    ("methanol_cycle",               4, 2, 4, 2, 1, 3, 7, 0, 4, 1, 0, 0, 0, 2.0),   # Titanium gate bought; HCN wall
-    ("heavy_elements",               4, 2, 4, 2, 1, 3, 7, 0, 4, 1, 0, 2, 0, 2.0),   # HCN through; Lead wall
-    ("sulfur_chemistry",             4, 2, 4, 2, 1, 3, 7, 0, 4, 2, 0, 2, 0, 2.0),   # Lead through; Phosphoric wall
-    ("sulfur_chemistry",             4, 2, 4, 2, 1, 3, 7, 0, 4, 2, 0, 2, 1, 2.0),
-    ("spallation_10",                4, 2, 4, 3, 1, 3, 7, 0, 4, 2, 0, 2, 2, 2.0),   # Phosphoric through; Copper wall
-    ("spallation_10",                4, 2, 4, 3, 1, 3, 7, 0, 4, 2, 1, 2, 2, 2.0),
-    ("photosynthesis",               5, 2, 4, 3, 1, 3, 7, 0, 4, 2, 2, 2, 2, 2.0),   # Copper through; Palmitic wall
-    ("photosynthesis",               5, 2, 4, 3, 1, 3, 7, 0, 4, 2, 2, 3, 2, 2.0),
-    ("fatty_acids",                  5, 2, 4, 3, 1, 3, 7, 0, 4, 2, 2, 3, 3, 2.0),   # Palmitic through; Iron wall
-    ("fatty_acids",                  5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 2, 3, 3, 2.0),
-    ("membranes",                    5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 3, 2.0),   # Iron through; ATP wall
-    ("membranes",                    5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 4, 2.0),
-    ("membranes",                    5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 4, 2.0),
-    ("energy_currency",              5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 5, 2.0),   # ATP: Chemistry done
+    ("light_elements",               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1.0),   # tutorial + first wall (Oxygen): ~103 ✦
+    ("light_elements",               0, 0, 0, 0, 0, 1, 2, 0, 4, 0, 0, 0, 0, 0, 0, 0, 1.0),   # the hook: Ignition Drive maxed (75 ✦)
+    ("light_elements",               1, 0, 1, 0, 0, 2, 3, 0, 4, 0, 0, 0, 0, 0, 0, 0, 1.2),
+    ("cno_cycle",                    2, 1, 2, 0, 0, 2, 4, 0, 4, 0, 0, 0, 0, 0, 0, 0, 1.2),   # Oxygen broken; Sodium wall
+    ("cno_cycle",                    2, 1, 2, 1, 0, 3, 5, 0, 4, 0, 0, 0, 0, 0, 0, 0, 1.2),
+    ("cno_cycle",                    3, 2, 3, 1, 0, 3, 6, 0, 4, 0, 0, 0, 0, 0, 0, 0, 1.4),
+    ("fusion_ii",                    3, 2, 3, 2, 0, 3, 7, 0, 4, 0, 0, 0, 0, 0, 0, 0, 1.4),   # Sodium broken; Silicon wall
+    ("fusion_ii",                    3, 2, 4, 2, 0, 3, 7, 0, 4, 0, 0, 0, 0, 0, 0, 0, 1.6),
+    ("fusion_ii",                    4, 2, 4, 2, 0, 3, 7, 0, 4, 0, 0, 0, 0, 0, 0, 0, 1.6),   # then Chemistry opens
+    ("fusion_iii",                   4, 2, 4, 2, 0, 3, 7, 0, 4, 0, 0, 0, 0, 0, 0, 0, 2.0),   # Silicon broken; Titanium wall
+    ("methanol_cycle",               4, 2, 4, 2, 1, 3, 7, 0, 4, 1, 0, 0, 0, 0, 0, 0, 2.0),   # Titanium gate bought; HCN wall
+    ("heavy_elements",               4, 2, 4, 2, 1, 3, 7, 0, 4, 1, 0, 2, 0, 0, 0, 0, 2.0),   # HCN through; Lead wall
+    ("sulfur_chemistry",             4, 2, 4, 2, 1, 3, 7, 0, 4, 2, 0, 2, 0, 0, 0, 0, 2.0),   # Lead through; Phosphoric wall
+    ("sulfur_chemistry",             4, 2, 4, 2, 1, 3, 7, 0, 4, 2, 0, 2, 1, 0, 0, 0, 2.0),
+    ("spallation_10",                4, 2, 4, 3, 1, 3, 7, 0, 4, 2, 0, 2, 2, 0, 0, 0, 2.0),   # Phosphoric through; Copper wall
+    ("spallation_10",                4, 2, 4, 3, 1, 3, 7, 0, 4, 2, 1, 2, 2, 0, 0, 0, 2.0),
+    ("photosynthesis",               5, 2, 4, 3, 1, 3, 7, 0, 4, 2, 2, 2, 2, 0, 0, 0, 2.0),   # Copper through; Palmitic wall
+    ("photosynthesis",               5, 2, 4, 3, 1, 3, 7, 0, 4, 2, 2, 3, 2, 0, 0, 0, 2.0),
+    ("fatty_acids",                  5, 2, 4, 3, 1, 3, 7, 0, 4, 2, 2, 3, 3, 0, 0, 0, 2.0),   # Palmitic through; Iron wall
+    ("fatty_acids",                  5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 2, 3, 3, 0, 0, 0, 2.0),
+    ("membranes",                    5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 3, 0, 0, 0, 2.0),   # Iron through; ATP wall
+    ("membranes",                    5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 4, 0, 0, 0, 2.0),
+    ("membranes",                    5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 4, 0, 0, 0, 2.0),
+    ("energy_currency",              5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 5, 0, 0, 0, 2.0),   # ATP: Chemistry done
+    ("biology_lab",                  6, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 5, 0, 0, 0, 2.0),   # Prokaryotic Cell wall
+    ("multicellular_life",           6, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 5, 1, 0, 0, 2.0),   # Ecosystem wall; Metallurgy stages 1-4
+    ("multicellular_life",           6, 2, 5, 3, 1, 3, 7, 0, 4, 3, 3, 3, 5, 2, 0, 0, 2.0),
+    ("multicellular_life",           6, 2, 5, 4, 1, 3, 7, 0, 4, 3, 3, 3, 5, 2, 0, 0, 2.0),
+    ("multicellular_life",           7, 2, 5, 4, 1, 3, 7, 0, 4, 3, 3, 3, 5, 2, 0, 0, 2.0),
+    ("electrolysis",                 7, 2, 6, 4, 1, 3, 7, 0, 4, 3, 3, 3, 5, 2, 0, 0, 2.0),   # Titanium Alloy wall
+    ("superconductors",              7, 2, 6, 4, 1, 3, 7, 0, 4, 3, 3, 3, 5, 2, 1, 0, 2.0),   # Metamaterial wall
+    ("antimatter",                   7, 2, 6, 4, 1, 3, 7, 0, 4, 3, 3, 3, 5, 2, 2, 1, 2.0),   # Graviton Lens wall
+    ("gravitics",                    8, 2, 6, 4, 1, 3, 7, 0, 4, 3, 3, 3, 5, 2, 2, 1, 2.0),   # Dyson Node wall
+    ("dyson_engineering",            8, 2, 7, 4, 1, 3, 7, 0, 4, 3, 3, 3, 5, 2, 2, 1, 2.0),   # the Megastructure's research
 ]
 # Upgrades the plan tracks (column order in Plan). Per-level ✦ costs are read from
 # PersistentUpgradeService.All so the plan can't drift from the game (#501).
@@ -101,9 +122,13 @@ _UPGRADE_LABELS = [
     ("neutron_economy", "Neutron Economy (+10% Physics craft speed)"),
     ("spring_pressure", "Spring Pressure (+20% Spring flow, x SpringEff as Chemistry speed)"),
     ("catalysis", "Catalysis (+15% Chemistry craft speed)"),
+    ("growth_media", "Growth Media (+15% Biology output)"),
+    ("furnace_heat", "Furnace Heat (+15% Metallurgy craft speed)"),
+    ("precision", "Precision (+10% Engineering output)"),
 ]
 # Stage-gated research (required_world past Physics) needs the five "Path to Chemistry" delivery stages, one a run.
-WORLD_CODE = {"world_physics": 1, "world_chemistry": 2}
+WORLD_CODE = {"world_physics": 1, "world_chemistry": 2, "world_biology": 3, "world_metallurgy": 4,
+              "world_engineering": 5}
 
 
 def _upgrade_costs():
@@ -146,8 +171,11 @@ def load_curve():
     sys.path.insert(0, os.path.join(ROOT, "scripts"))
     import progression_curve
     data = progression_curve.load()
-    order, _, _, _ = progression_curve.analyse(data)
     research = {r["id"]: r for r in data["research"]}
+    if not DEEP_PHYSICS:
+        # Leave the optional branch out of the curve itself, so its recipes (oganesson) don't set later best rates.
+        data = dict(data, research=[r for r in data["research"] if r.get("block") != "deep_physics"])
+    order, _, _, _ = progression_curve.analyse(data)
     opening = {r["id"] for r in data["recipes"] if r.get("opening_chain")}
     building_world = {b["id"]: b.get("world") for b in data["buildings"]}
     recipe_world = {r["id"]: building_world.get((r.get("valid_buildings") or [None])[0]) for r in data["recipes"]}
@@ -169,6 +197,22 @@ def load_gates():
     data = json.load(open(os.path.join(ROOT, "Assets", "Data", "game_data.json"), encoding="utf-8"))
     return {r["id"]: [(q["upgrade"], q["level"]) for q in r["required_upgrades"]]
             for r in data["research"] if r.get("required_upgrades")}
+
+
+def load_stage_gates(curve):
+    """Delivery-stage gates past Chemistry (more_world_tasks): [(first # of the world's research, first # of the
+    world its stages are delivered in, stages)]. A stage is delivered once a run, so a run can't reach the world's
+    research until that many runs (this one included) have reached the delivering world."""
+    data = json.load(open(os.path.join(ROOT, "Assets", "Data", "game_data.json"), encoding="utf-8"))
+    world_of = {r["id"]: r.get("world") or "world_physics" for r in data["research"]}
+    first = {}
+    for k, row in enumerate(curve):
+        first.setdefault(world_of.get(row[0]), k + 1)
+    out = []
+    for wt in data.get("more_world_tasks") or []:
+        if wt["world"] in first and wt["deliver_in"] in first:
+            out.append((first[wt["world"]], first[wt["deliver_in"]], len(wt["stages"])))
+    return out
 
 
 def gate_status(curve, k, levels, gates=None):
@@ -206,6 +250,7 @@ def write_html(curve, inputs):
         "research": research,
         "upgrades": [{"id": uid, "label": label, "short": SHORT[uid], "costs": costs} for uid, label, costs in UPGRADES],
         "plan": [{"target": t, "levels": list(lv[:-1]), "mgr": lv[-1]} for t, *lv in PLAN],
+        "stageGates": [list(g) for g in load_stage_gates(curve)],
         "inputs": [{"label": it[0]} if it[1] is None else
                    {"key": it[0], "label": it[1], "value": it[2], "unit": it[3], "note": it[4]} for it in inputs],
     }
@@ -246,10 +291,12 @@ def simulate(curve, inputs, plan=None):
     ad_h = ads * I["AdReward"] / 60
     idx = {row[0]: k + 1 for k, row in enumerate(curve)}
     gates = load_gates()
+    stages = load_stage_gates(curve)
+    reached = []   # each run's furthest research #
     out, bank, cum_days, prev = [], 0.0, 0.0, [0] * len(UPGRADES)
     for i, (target, *lv) in enumerate(plan):
         mgr, lv = lv[-1], list(lv[:-1])
-        mr, ro, al, qy, echo, head, cap, rate, ign, fy, ne, sp, cat = lv
+        mr, ro, al, qy, echo, head, cap, rate, ign, fy, ne, sp, cat, gm, fh, pr = lv
         k = idx[target]
         spend = sum(cum[j][min(len(cum[j]) - 1, lv[j])] - cum[j][min(len(cum[j]) - 1, prev[j])]
                     for j in range(len(UPGRADES)))
@@ -258,11 +305,12 @@ def simulate(curve, inputs, plan=None):
         ro_f = 1 - 0.05 * ro
         phys = (1 + 0.15 * fy) * (1 + 0.1 * ne)
         chem = (1 + I["SpringEff"] * 0.2 * sp) * (1 + 0.15 * cat)
+        world_f = {1: phys, 2: chem, 3: 1 + 0.15 * gm, 4: 1 + 0.15 * fh, 5: 1 + 0.1 * pr}
         P = gap = wait = timer = nw = 0.0
         gap_node, gated = "", False
         for j in range(k):
             rid, _, cost, r_rate, r_timer, _, opening, world, g = curve[j]
-            w = phys if world == 1 else chem if world == 2 else 1.0
+            w = world_f.get(world, 1.0)
             earn = cost / r_rate / (1 + 0.25 * ign * opening) / w * O * (1 + I["Overhead"]) / (I["Buildings"] * N)
             P += earn
             if earn > gap:
@@ -288,8 +336,10 @@ def simulate(curve, inputs, plan=None):
         out.append({"run": i + 1, "target": target, "k": k, "active_h": P, "gap_min": gap, "gap_node": gap_node,
                     "wait_h": wait, "nw": nw, "stars": stars, "spend": spend, "bank": bank,
                     "affordable": affordable, "days_ads": days_ads, "cum_days": cum_days,
-                    "gate": ("EARLY" if gated and i + 1 < I["GateRuns"]
+                    "gate": ("EARLY" if (gated and i + 1 < I["GateRuns"]) or any(
+                                 k >= fw and sum(1 for x in reached + [k] if x >= fd) < n for fw, fd, n in stages)
                              else gate_status(curve, k, lv, gates) or "OK")})
+        reached.append(k)
         prev = lv
     return out
 
@@ -421,18 +471,21 @@ def build():
                    "Cost x discount (e)", "Opening chain earns it (1 = Ignition Drive speeds it up)",
                    "Physics building earns it (1 = Fission Yield / Neutron Economy speed it up)",
                    "Chemistry building earns it (1 = Spring Pressure / Catalysis speed it up)",
-                   "Gated (1 = needs the five Path to Chemistry stages)"],
-           [5, 30, 18, 15, 18, 10, 14, 14, 18, 18, 16, 14, 14, 14, 12])
+                   "Gated (1 = needs the five Path to Chemistry stages)",
+                   "Biology building earns it (1 = Growth Media)", "Metallurgy building earns it (1 = Furnace Heat)",
+                   "Engineering building earns it (1 = Precision)"],
+           [5, 30, 18, 15, 18, 10, 14, 14, 18, 18, 16, 14, 14, 14, 12, 12, 12, 12])
     first, last = 5, 4 + n
     for k, (rid, block, cost, rate, timer, mem, opening, world, gated) in enumerate(curve):
         row = first + k
         vals = [k + 1, rid, block, cost, rate, timer, None, mem, None, None, None, opening,
-                1 if world == 1 else 0, 1 if world == 2 else 0, gated]
+                1 if world == 1 else 0, 1 if world == 2 else 0, gated,
+                1 if world == 3 else 0, 1 if world == 4 else 0, 1 if world == 5 else 0]
         for c, v in enumerate(vals, 1):
             cell = rs.cell(row=row, column=c, value=v)
             if v is None:
                 continue
-            cell.font = BLUE if c in (4, 5, 6, 8, 12, 13, 14, 15) else BLACK
+            cell.font = BLUE if c in (4, 5, 6, 8, 12, 13, 14, 15, 16, 17, 18) else BLACK
         rs.cell(row=row, column=7, value=f"=F{row - 1}" if k else 0).font = BLACK
         rs.cell(row=row, column=9, value=f"=D{row}/E{row}").font = BLACK
         rs.cell(row=row, column=10, value=f"=I{row}*H{row}").font = BLACK
@@ -442,7 +495,8 @@ def build():
             rs.cell(row=row, column=c).number_format = fmt
     for nm, col in (("RIdx", "A"), ("RId", "B"), ("RCost", "D"), ("RTimer", "F"), ("RPrevTimer", "G"),
                     ("RBsec", "I"), ("RBsecMem", "J"), ("RCostMem", "K"), ("ROpen", "L"),
-                    ("RPhys", "M"), ("RChem", "N"), ("RGated", "O")):
+                    ("RPhys", "M"), ("RChem", "N"), ("RGated", "O"), ("RBio", "P"), ("RMet", "Q"),
+                    ("REng", "R")):
         name(wb, nm, f"Research!${col}${first}:${col}${last}")
     rs.freeze_panes = "C5"
 
@@ -506,6 +560,7 @@ def build():
         ("Ignition Drive lv", 8),
         ("Fission Yield lv", 8), ("Neutron Economy lv", 8), ("Spring Pressure lv", 8), ("Catalysis lv", 8),
         ("Gate check", 8),
+        ("Growth Media lv", 8), ("Furnace Heat lv", 8), ("Precision lv", 8),
     ]
     header(pl, 4, [c[0] for c in cols], [c[1] for c in cols])
     pl.row_dimensions[4].height = 75
@@ -513,10 +568,11 @@ def build():
     pl.add_data_validation(dv)
 
     # Same order as UPGRADES: Ignition Drive was added at AJ, the world tracks after it (AK-AN).
-    up_cols = ["D", "E", "F", "G", "H", "I", "J", "K", "AJ", "AK", "AL", "AM", "AN"]
+    up_cols = ["D", "E", "F", "G", "H", "I", "J", "K", "AJ", "AK", "AL", "AM", "AN", "AP", "AQ", "AR"]
     uix = {u: j for j, (u, _, _) in enumerate(UPGRADES)}
     gates = load_gates()
     gate_rows = [(k + 1, gates[row[0]]) for k, row in enumerate(curve) if row[0] in gates]   # (Research #, needs)
+    stage_rows = load_stage_gates(curve)
     p0 = 5
     for i, (target, *levels) in enumerate(PLAN):
         row = p0 + i
@@ -555,7 +611,8 @@ def build():
         # World tracks: Physics nodes (RPhys) take Fission Yield x Neutron Economy, Chemistry nodes (RChem) take
         # Spring Pressure (x SpringEff) x Catalysis.
         wld = (f"(1+RPhys*((1+0.15*AK{R})*(1+0.1*AL{R})-1)"
-               f"+RChem*((1+SpringEff*0.2*AM{R})*(1+0.15*AN{R})-1))")
+               f"+RChem*((1+SpringEff*0.2*AM{R})*(1+0.15*AN{R})-1)"
+               f"+RBio*0.15*AP{R}+RMet*0.15*AQ{R}+REng*0.1*AR{R})")
         earn_arr = f"(RBsec-{mem}*RBsecMem)/{ign}/{wld}*O{R}*(1+Overhead)/(Buildings*N{R})"
         f["P"] = (f"=SUMPRODUCT((RIdx<={k})*(RBsec-{mem}*RBsecMem)/{ign}/{wld})"
                   f"*O{R}*(1+Overhead)/(Buildings*N{R})/3600")
@@ -584,7 +641,10 @@ def build():
         locks = [f"AND(C{R}>={n},OR({','.join(f'{up_cols[uix[u]]}{R}<{lv}' for u, lv in needs)}))"
                  for n, needs in gate_rows]
         locked = f'IF(OR({",".join(locks)}),"LOCKED","OK")' if locks else '"OK"'
-        f["AO"] = f'=IF(AND(SUMPRODUCT((RIdx<={k})*RGated)>0,A{R}<GateRuns),"EARLY",{locked})'
+        # Delivery stages past Chemistry: COUNTIF counts this and earlier runs that reached the delivering world.
+        early = [f"AND(SUMPRODUCT((RIdx<={k})*RGated)>0,A{R}<GateRuns)"] + [
+            f"AND(C{R}>={fw},COUNTIF($C${p0}:C{R},\">=\"&{fd})<{n})" for fw, fd, n in stage_rows]
+        f["AO"] = f'=IF(OR({",".join(early)}),"EARLY",{locked})'
         fmts = {"C": "0", "M": "#,##0", "N": "0.00x", "O": "0%", "P": "0.0", "Q": "0.0", "R": "0",
                 "S": "0", "U": "0.00", "V": "0.0", "W": "#,##0", "X": "#,##0", "Y": "#,##0",
                 "AA": "0%", "AB": "0.0", "AC": "0.0", "AD": "0.0", "AE": "0.0", "AF": "0%", "AG": "0.0",
@@ -622,8 +682,8 @@ def build():
         ("AC4", "Hours of full-speed income per day: active play plus offline earnings at the idle rate, "
                 "each offline gap capped by the idle cap."),
         ("AG4", "Days per run with nothing wired, base idle stats and no ads."),
-        ("AK4", "World tracks (AK-AN) speed up only the research a building of their world earns (Research "
-                "cols M and N). Spring Pressure counts at SpringEff of its +20% flow."),
+        ("AK4", "World tracks (AK-AN, AP-AR) speed up only the research a building of their world earns (Research "
+                "cols M, N, P-R). Spring Pressure counts at SpringEff of its +20% flow."),
         ("AO4", "EARLY = the run reaches stage-gated research (Research col O) before run GateRuns: the five "
                 "Path to Chemistry delivery stages take one run each. LOCKED = it reaches a wall's research "
                 "without the prestige shop levels the wall needs (scripts/wall_gates.py, P6)."),
@@ -752,6 +812,11 @@ def build():
         "LOCKED otherwise), and ATP, Copper and decay_branches were repriced for ~45 min gaps. Runs 10-24 reach "
         "ATP in ~161 active h, ~25.7 days with ads (timeline: day 30); every Chemistry-era gap is under 55 min. "
         "Runs from Copper on are 11-12 active h each.",
+        "8. Past ATP (2026-12-02, runs 25-34, Deep Physics left out as optional): the Megastructure's research "
+        "lands on ~day 96 (timeline first clear ~91), ~614 active h in all, but walls are still economic: single "
+        "grinds of 5-19 h (Biology Lab 306 min, Multicellular Life up to 559, Metamaterials 901, Gravitics 1,147) "
+        "and runs of 23-91 active h. With Deep Physics (--deep), Island of Stability is a ~105 h grind in every "
+        "run and the first clear slips to ~day 260.",
     ]
     for i, text in enumerate(findings):
         c = sm.cell(row=3 + i, column=1, value=text)
