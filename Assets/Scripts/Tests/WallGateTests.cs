@@ -68,6 +68,13 @@ namespace MobileIdleBuilder.Tests
                 ["fatty_acids"]          = new[] { ("catalysis", 3), ("spring_pressure", 3) },
                 ["iron_convergence"]     = new[] { ("fission_yield", 3), ("neutron_economy", 3) },
                 ["energy_currency"]      = new[] { ("catalysis", 5) },
+                // P6 F: the later worlds
+                ["cell_biology"]         = new[] { ("growth_media", 2) },
+                ["ecosystems"]           = new[] { ("growth_media", 4), ("entropy_echo", 2) },
+                ["light_alloys"]         = new[] { ("furnace_heat", 2) },
+                ["metamaterials"]        = new[] { ("furnace_heat", 4), ("precision", 1) },
+                ["gravitics"]            = new[] { ("precision", 3) },
+                ["dyson_engineering"]    = new[] { ("precision", 5) },
             };
             foreach (var kv in expected)
                 CollectionAssert.AreEqual(kv.Value,
@@ -82,16 +89,30 @@ namespace MobileIdleBuilder.Tests
         [Test]
         public void GateLevels_AreRealShopLevels_InATierOpenByThen()
         {
-            // Every gate sits past Silicon, so Chemistry is open: shop tiers 1-3 (ShopTiers.Derived) are available.
-            foreach (var r in Resources.Load<ResearchDatabaseSO>("ResearchDatabase").allResearch)
+            // A shop tier opens at a milestone (ShopTiers.Derived): 2 the Oxygen wall, 3 Chemistry, 4 Iron Convergence,
+            // 5 Ecosystems. A wall may only need tiers whose milestone's block comes no later than the wall's block.
+            var db = Resources.Load<ResearchDatabaseSO>("ResearchDatabase");
+            var byId = db.allResearch.Where(r => r != null).ToDictionary(r => r.id);
+            int Order(ResearchSO r) => System.Array.Find(db.blocks, b => b.id == r.block)?.order ?? int.MaxValue;
+            var milestone = new Dictionary<int, string>
             {
-                if (r?.requiredUpgrades == null) continue;
+                [1] = null, [2] = ShopTiers.OxygenWallResearch, [3] = "chemistry_lab",
+                [4] = ShopTiers.IronResearch, [5] = ShopTiers.EcosystemResearch,
+            };
+            foreach (var r in byId.Values)
+            {
+                if (r.requiredUpgrades == null) continue;
                 foreach (var q in r.requiredUpgrades)
                 {
                     var def = PersistentUpgradeService.All.FirstOrDefault(u => u.id == q.upgradeId);
                     Assert.IsNotNull(def, $"{r.id}: '{q.upgradeId}' is not a shop upgrade");
                     Assert.That(q.level, Is.InRange(1, def.maxLevel), $"{r.id}: {q.upgradeId} level");
-                    Assert.LessOrEqual(def.tier, 3, $"{r.id}: {q.upgradeId} must be buyable once Chemistry opens");
+                    Assert.IsTrue(milestone.ContainsKey(def.tier), $"{r.id}: {q.upgradeId} is tier {def.tier}");
+                    string m = milestone[def.tier];
+                    if (m == null) continue;
+                    Assert.LessOrEqual(Order(byId[m]), Order(r),
+                        $"{r.id}: {q.upgradeId} (tier {def.tier}) opens at {m}, after this wall");
+                    Assert.AreNotEqual(m, r.id, $"{r.id} can't need a tier its own research opens");
                 }
             }
         }

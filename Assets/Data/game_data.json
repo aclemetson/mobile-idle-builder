@@ -2354,7 +2354,7 @@
       "branch": "Biology",
       "prerequisites": ["energy_currency"],
       "depth_in_tree": 6,
-      "cost_base_currency": 1090000000,
+      "cost_base_currency": 167000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1800,
       "unlocks_items": ["protein", "carbohydrate", "lipid_membrane", "nucleic_acid"],
@@ -2377,7 +2377,7 @@
       "branch": "Biology",
       "prerequisites": ["biology_lab"],
       "depth_in_tree": 7,
-      "cost_base_currency": 1090000000,
+      "cost_base_currency": 195000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1800,
       "unlocks_items": ["ribosome", "cell_membrane", "mitochondria", "prokaryotic_cell"],
@@ -2391,7 +2391,10 @@
       "block": "bio_cells",
       "world": "world_biology",
       "planned": true,
-      "_comment": "--- BIOLOGY B2-B4 (Chem/Bio Biology track). Chained after biology_lab; culminates in whole ecosystems, the Biology endgame. Costs are FIRST-PASS (Phase 6 re-tier). ---"
+      "_comment": "--- BIOLOGY B2-B4 (Chem/Bio Biology track). Chained after biology_lab; culminates in whole ecosystems, the Biology endgame. Costs are FIRST-PASS (Phase 6 re-tier). ---",
+      "required_upgrades": [
+        { "upgrade": "growth_media", "level": 2 }
+      ]
     },
     {
       "id": "multicellular_life",
@@ -2400,7 +2403,7 @@
       "branch": "Biology",
       "prerequisites": ["cell_biology"],
       "depth_in_tree": 8,
-      "cost_base_currency": 5290000000,
+      "cost_base_currency": 500000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1800,
       "unlocks_items": ["eukaryotic_cell", "tissue", "organ"],
@@ -2422,7 +2425,7 @@
       "branch": "Biology",
       "prerequisites": ["multicellular_life"],
       "depth_in_tree": 8,
-      "cost_base_currency": 13700000000,
+      "cost_base_currency": 1870000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1800,
       "unlocks_items": ["organism", "population", "ecosystem"],
@@ -2435,7 +2438,11 @@
       "icon_path": "TODO",
       "block": "bio_ecosystems",
       "world": "world_biology",
-      "planned": true
+      "planned": true,
+      "required_upgrades": [
+        { "upgrade": "growth_media", "level": 4 },
+        { "upgrade": "entropy_echo", "level": 2 }
+      ]
     },
     {
       "id": "ore_prospecting",
@@ -2444,7 +2451,7 @@
       "branch": "Materials",
       "prerequisites": [],
       "depth_in_tree": 3,
-      "cost_base_currency": 12900000000,
+      "cost_base_currency": 5830000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 2400,
       "unlocks_items": ["hematite", "coal", "silica"],
@@ -2467,7 +2474,7 @@
       "branch": "Materials",
       "prerequisites": ["ore_prospecting"],
       "depth_in_tree": 4,
-      "cost_base_currency": 14600000000,
+      "cost_base_currency": 5830000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 2400,
       "unlocks_items": ["bauxite", "chalcopyrite", "rutile"],
@@ -2490,7 +2497,7 @@
       "branch": "Materials",
       "prerequisites": ["base_metals"],
       "depth_in_tree": 5,
-      "cost_base_currency": 14600000000,
+      "cost_base_currency": 5830000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 2400,
       "unlocks_items": ["iron_oxide"],
@@ -2513,7 +2520,7 @@
       "branch": "Materials",
       "prerequisites": ["roasting"],
       "depth_in_tree": 6,
-      "cost_base_currency": 14600000000,
+      "cost_base_currency": 6170000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 2400,
       "unlocks_items": ["steel"],
@@ -2536,7 +2543,7 @@
       "branch": "Materials",
       "prerequisites": ["steelmaking"],
       "depth_in_tree": 7,
-      "cost_base_currency": 31200000000,
+      "cost_base_currency": 6170000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 2400,
       "unlocks_items": ["aluminium_ingot", "copper_wire"],
@@ -2559,7 +2566,7 @@
       "branch": "Materials",
       "prerequisites": ["electrolysis"],
       "depth_in_tree": 8,
-      "cost_base_currency": 70700000000,
+      "cost_base_currency": 10400000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 2400,
       "unlocks_items": ["titanium_alloy", "carbon_fiber"],
@@ -2573,7 +2580,10 @@
       "block": "metallurgy_alloys",
       "world": "world_metallurgy",
       "planned": true,
-      "required_world": "world_metallurgy"
+      "required_world": "world_metallurgy",
+      "required_upgrades": [
+        { "upgrade": "furnace_heat", "level": 2 }
+      ]
     },
     {
       "id": "semiconductors",
@@ -2582,7 +2592,7 @@
       "branch": "Materials",
       "prerequisites": ["light_alloys"],
       "depth_in_tree": 9,
-      "cost_base_currency": 70700000000,
+      "cost_base_currency": 26000000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 2400,
       "unlocks_items": ["semiconductor_wafer", "aerogel"],
@@ -2605,7 +2615,7 @@
       "branch": "Materials",
       "prerequisites": ["semiconductors"],
       "depth_in_tree": 10,
-      "cost_base_currency": 70700000000,
+      "cost_base_currency": 28100000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 2400,
       "unlocks_items": ["superconductor"],
@@ -2628,7 +2638,7 @@
       "branch": "Materials",
       "prerequisites": ["superconductors"],
       "depth_in_tree": 11,
-      "cost_base_currency": 709000000000,
+      "cost_base_currency": 36600000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 2400,
       "unlocks_items": ["metamaterial"],
@@ -2642,7 +2652,11 @@
       "block": "metallurgy_advanced",
       "world": "world_metallurgy",
       "planned": true,
-      "required_world": "world_metallurgy"
+      "required_world": "world_metallurgy",
+      "required_upgrades": [
+        { "upgrade": "furnace_heat", "level": 4 },
+        { "upgrade": "precision", "level": 1 }
+      ]
     },
     {
       "id": "circuitry",
@@ -2651,7 +2665,7 @@
       "branch": "Engineering",
       "prerequisites": [],
       "depth_in_tree": 3,
-      "cost_base_currency": 637000000000,
+      "cost_base_currency": 97300000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 3600,
       "unlocks_items": ["circuit_board", "quantum_processor"],
@@ -2674,7 +2688,7 @@
       "branch": "Engineering",
       "prerequisites": ["circuitry"],
       "depth_in_tree": 4,
-      "cost_base_currency": 637000000000,
+      "cost_base_currency": 97300000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 3600,
       "unlocks_items": ["plasma_containment_ring"],
@@ -2697,7 +2711,7 @@
       "branch": "Engineering",
       "prerequisites": ["containment"],
       "depth_in_tree": 5,
-      "cost_base_currency": 637000000000,
+      "cost_base_currency": 133000000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 3600,
       "unlocks_items": ["orbital_frame"],
@@ -2720,7 +2734,7 @@
       "branch": "Engineering",
       "prerequisites": ["structures"],
       "depth_in_tree": 6,
-      "cost_base_currency": 637000000000,
+      "cost_base_currency": 137000000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 3600,
       "unlocks_items": ["antimatter_cell"],
@@ -2743,7 +2757,7 @@
       "branch": "Engineering",
       "prerequisites": ["antimatter"],
       "depth_in_tree": 7,
-      "cost_base_currency": 4740000000000,
+      "cost_base_currency": 183000000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 3600,
       "unlocks_items": ["graviton_lens"],
@@ -2757,7 +2771,10 @@
       "block": "engineering_systems",
       "required_world": "world_engineering",
       "world": "world_engineering",
-      "planned": true
+      "planned": true,
+      "required_upgrades": [
+        { "upgrade": "precision", "level": 3 }
+      ]
     },
     {
       "id": "dyson_engineering",
@@ -2766,7 +2783,7 @@
       "branch": "Engineering",
       "prerequisites": ["gravitics"],
       "depth_in_tree": 8,
-      "cost_base_currency": 4740000000000,
+      "cost_base_currency": 418000000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 3600,
       "unlocks_items": ["dyson_node"],
@@ -2780,7 +2797,10 @@
       "block": "engineering_megastructure",
       "required_world": "world_engineering",
       "world": "world_engineering",
-      "planned": true
+      "planned": true,
+      "required_upgrades": [
+        { "upgrade": "precision", "level": 5 }
+      ]
     },
     {
       "id": "transportation_1",
@@ -3677,7 +3697,7 @@
       "id": "grid_expansion_biology_1",
       "display_name": "Grid Expansion I",
       "branch": "Biology",
-      "cost_base_currency": 1100000000,
+      "cost_base_currency": 170000000,
       "duration_seconds": 900,
       "description": "Build on a 16x16 area of this world's map (one more tile on each side).",
       "effects": [
@@ -3704,7 +3724,7 @@
       "id": "grid_expansion_biology_2",
       "display_name": "Grid Expansion II",
       "branch": "Biology",
-      "cost_base_currency": 2200000000,
+      "cost_base_currency": 340000000,
       "duration_seconds": 1170,
       "description": "Build on a 18x18 area of this world's map (one more tile on each side).",
       "effects": [
@@ -3731,7 +3751,7 @@
       "id": "grid_expansion_biology_3",
       "display_name": "Grid Expansion III",
       "branch": "Biology",
-      "cost_base_currency": 4400000000,
+      "cost_base_currency": 680000000,
       "duration_seconds": 1521,
       "description": "Build on a 20x20 area of this world's map (one more tile on each side).",
       "effects": [
@@ -3758,7 +3778,7 @@
       "id": "grid_expansion_biology_4",
       "display_name": "Grid Expansion IV",
       "branch": "Biology",
-      "cost_base_currency": 8800000000,
+      "cost_base_currency": 1360000000,
       "duration_seconds": 1977,
       "description": "Build on the whole 22x22 map of this world.",
       "effects": [
@@ -3785,7 +3805,7 @@
       "id": "grid_expansion_metallurgy_1",
       "display_name": "Grid Expansion I",
       "branch": "Materials",
-      "cost_base_currency": 13000000000,
+      "cost_base_currency": 6000000000,
       "duration_seconds": 900,
       "description": "Build on a 16x16 area of this world's map (one more tile on each side).",
       "effects": [
@@ -3812,7 +3832,7 @@
       "id": "grid_expansion_metallurgy_2",
       "display_name": "Grid Expansion II",
       "branch": "Materials",
-      "cost_base_currency": 26000000000,
+      "cost_base_currency": 12000000000,
       "duration_seconds": 1170,
       "description": "Build on a 18x18 area of this world's map (one more tile on each side).",
       "effects": [
@@ -3839,7 +3859,7 @@
       "id": "grid_expansion_metallurgy_3",
       "display_name": "Grid Expansion III",
       "branch": "Materials",
-      "cost_base_currency": 52000000000,
+      "cost_base_currency": 24000000000,
       "duration_seconds": 1521,
       "description": "Build on a 20x20 area of this world's map (one more tile on each side).",
       "effects": [
@@ -3866,7 +3886,7 @@
       "id": "grid_expansion_metallurgy_4",
       "display_name": "Grid Expansion IV",
       "branch": "Materials",
-      "cost_base_currency": 104000000000,
+      "cost_base_currency": 48000000000,
       "duration_seconds": 1977,
       "description": "Build on the whole 22x22 map of this world.",
       "effects": [
@@ -3893,7 +3913,7 @@
       "id": "grid_expansion_engineering_1",
       "display_name": "Grid Expansion I",
       "branch": "Engineering",
-      "cost_base_currency": 640000000000,
+      "cost_base_currency": 100000000000,
       "duration_seconds": 900,
       "description": "Build on a 16x16 area of this world's map (one more tile on each side).",
       "effects": [
@@ -3920,7 +3940,7 @@
       "id": "grid_expansion_engineering_2",
       "display_name": "Grid Expansion II",
       "branch": "Engineering",
-      "cost_base_currency": 1280000000000,
+      "cost_base_currency": 200000000000,
       "duration_seconds": 1170,
       "description": "Build on a 18x18 area of this world's map (one more tile on each side).",
       "effects": [
@@ -3947,7 +3967,7 @@
       "id": "grid_expansion_engineering_3",
       "display_name": "Grid Expansion III",
       "branch": "Engineering",
-      "cost_base_currency": 2560000000000,
+      "cost_base_currency": 400000000000,
       "duration_seconds": 1521,
       "description": "Build on a 20x20 area of this world's map (one more tile on each side).",
       "effects": [
@@ -3974,7 +3994,7 @@
       "id": "grid_expansion_engineering_4",
       "display_name": "Grid Expansion IV",
       "branch": "Engineering",
-      "cost_base_currency": 5120000000000,
+      "cost_base_currency": 800000000000,
       "duration_seconds": 1977,
       "description": "Build on the whole 22x22 map of this world.",
       "effects": [

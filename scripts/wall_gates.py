@@ -6,8 +6,9 @@ shop adds a few percent. So each wall's research now needs the shop levels the I
 it (docs/balance/item-timeline-plan.json walls); the player prestiges at the wall until they can buy them
 (ResearchService.CanPurchase, WallGate). Shop levels survive prestige, so a gate stays open once passed.
 
-Only the walls the simulation covers (Physics past Silicon and Chemistry, Titanium to ATP) are gated. Oxygen,
-Sodium and Silicon keep r1's tuned economic walls; Biology, Metallurgy and Engineering wait for their full test.
+Gated: every wall from Titanium to the Dyson Node (Physics past Silicon, Chemistry, then Biology, Metallurgy and
+Engineering since P6 F). Oxygen, Sodium and Silicon keep r1's tuned economic walls. The later worlds' levels
+come from the run simulation, not a hand playtest yet (the owner's later-stage test).
 
     python scripts/wall_gates.py           # write required_upgrades into game_data.json
     python scripts/wall_gates.py --check   # exit 1 unless game_data.json has exactly these gates
@@ -32,6 +33,15 @@ GATES = {
     "fatty_acids":          ("palmitic_acid",   [("catalysis", 3), ("spring_pressure", 3)]),        # Cat 5, SP 4
     "iron_convergence":     ("iron",            [("fission_yield", 3), ("neutron_economy", 3)]),    # FY 5, NE 5
     "energy_currency":      ("atp",             [("catalysis", 5)]),                                # 7
+    # P6 F (2026-12-02): the later worlds, at 0.6x too. Ecosystem's Echo 3 (2,600 cumulative) held the plan at the
+    # wall for 10 runs, so it needs Echo 2. Dyson Node's "every track near max" became Precision 5. Furnace Heat and
+    # Precision are shop tier 5, which opens at Ecosystems: every wall that needs them comes after it.
+    "cell_biology":         ("prokaryotic_cell", [("growth_media", 2)]),                            # GM 3
+    "ecosystems":           ("ecosystem",       [("growth_media", 4), ("entropy_echo", 2)]),        # GM 6, Echo 4
+    "light_alloys":         ("titanium_alloy",  [("furnace_heat", 2)]),                             # FH 3
+    "metamaterials":        ("metamaterial",    [("furnace_heat", 4), ("precision", 1)]),           # FH 6, Pr 1
+    "gravitics":            ("graviton_lens",   [("precision", 3)]),                                # Pr 4
+    "dyson_engineering":    ("dyson_node",      [("precision", 5)]),                                # "near max"
 }
 
 
@@ -42,6 +52,28 @@ REPRICE = {
     "energy_currency": 74_500_000,    # was 884M: a 534 min grind (ATP)
     "spallation_11":   25_500_000,    # was 70.8M: 125 min (Copper)
     "decay_branches":   4_540_000,    # was 6.27M: 69 min
+    # P6 F: past ATP every node whose grind in the first run that reaches it passed 55 min, priced for ~50 min and
+    # iterated with the gated run plan until it settled (prices move net worth, so prestige currency). Never below a
+    # prerequisite (base_metals stays at ore_prospecting's price, a 68 min gap). Deep Physics is left alone: optional.
+    "biology_lab":           167_000_000,    # was 1.09B
+    "cell_biology":          195_000_000,    # was 1.09B
+    "multicellular_life":    500_000_000,    # was 5.29B
+    "ecosystems":          1_870_000_000,    # was 13.7B
+    "ore_prospecting":     5_830_000_000,    # was 12.9B
+    "base_metals":         5_830_000_000,    # was 14.6B
+    "roasting":            5_830_000_000,    # was 14.6B
+    "steelmaking":         6_170_000_000,    # was 14.6B
+    "electrolysis":        6_170_000_000,    # was 31.2B
+    "light_alloys":       10_400_000_000,    # was 70.7B
+    "semiconductors":     26_000_000_000,    # was 70.7B
+    "superconductors":    28_100_000_000,    # was 70.7B
+    "metamaterials":      36_600_000_000,    # was 709B
+    "circuitry":          97_300_000_000,    # was 637B
+    "containment":        97_300_000_000,    # was 637B
+    "structures":        133_000_000_000,    # was 637B
+    "antimatter":        137_000_000_000,    # was 637B
+    "gravitics":         183_000_000_000,    # was 4.74T
+    "dyson_engineering": 418_000_000_000,    # was 4.74T
 }
 
 

@@ -27,7 +27,7 @@ MonoBehaviour:
   world: world_metallurgy
   track: 0
   requiredUpgrades: []
-  costBaseCurrency: 70700000000
+  costBaseCurrency: 28100000000
   costPrestigeCurrency: 0
   durationSeconds: 2400
   fieldCooldownMult: 1

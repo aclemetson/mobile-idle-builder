@@ -27,7 +27,7 @@ MonoBehaviour:
   world: world_biology
   track: 1
   requiredUpgrades: []
-  costBaseCurrency: 4400000000
+  costBaseCurrency: 680000000
   costPrestigeCurrency: 0
   durationSeconds: 1521
   fieldCooldownMult: 1

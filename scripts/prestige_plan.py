@@ -66,9 +66,10 @@ DEEP_PHYSICS = "--deep" in sys.argv
 # Palmitic Acid (fatty_acids: Catalysis 3, Spring 3), Iron (iron_convergence: Fission 3, Neutron 3), ATP
 # (energy_currency: Catalysis 5). Gate levels first, the rest on the best active-hour cut per ✦ (idle tracks held),
 # managers at 2.0x. Planned by a gate-aware greedy pass; every run's Gate column is OK.
-# Runs 25-34 (P6, 2026-12-02): past ATP, one run per Item Timeline wall (economic: no shop gates yet) plus the
-# Biology runs the four Metallurgy delivery stages need, greedy buys incl. Growth Media / Furnace Heat / Precision
-# (tier 5 once a run reached Ecosystems). Deep Physics, an optional branch, is left out (DEEP_PHYSICS).
+# Runs 25-42 (P6 F, 2026-12-02): past ATP the walls are upgrade-gated too (scripts/wall_gates.py) and their long
+# grinds repriced; same gate-aware greedy pass, plus the delivery stages capping how far a run may go (Metallurgy
+# needs 4 runs that reached Biology). Furnace Heat / Precision (tier 5) once a run reached Ecosystems. Deep
+# Physics, an optional branch, is left out (DEEP_PHYSICS).
 PLAN = [
     ("light_elements",               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1.0),   # tutorial + first wall (Oxygen): ~103 ✦
     ("light_elements",               0, 0, 0, 0, 0, 1, 2, 0, 4, 0, 0, 0, 0, 0, 0, 0, 1.0),   # the hook: Ignition Drive maxed (75 ✦)
@@ -94,16 +95,24 @@ PLAN = [
     ("membranes",                    5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 4, 0, 0, 0, 2.0),
     ("membranes",                    5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 4, 0, 0, 0, 2.0),
     ("energy_currency",              5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 5, 0, 0, 0, 2.0),   # ATP: Chemistry done
-    ("biology_lab",                  6, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 5, 0, 0, 0, 2.0),   # Prokaryotic Cell wall
-    ("multicellular_life",           6, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 5, 1, 0, 0, 2.0),   # Ecosystem wall; Metallurgy stages 1-4
-    ("multicellular_life",           6, 2, 5, 3, 1, 3, 7, 0, 4, 3, 3, 3, 5, 2, 0, 0, 2.0),
-    ("multicellular_life",           6, 2, 5, 4, 1, 3, 7, 0, 4, 3, 3, 3, 5, 2, 0, 0, 2.0),
-    ("multicellular_life",           7, 2, 5, 4, 1, 3, 7, 0, 4, 3, 3, 3, 5, 2, 0, 0, 2.0),
-    ("electrolysis",                 7, 2, 6, 4, 1, 3, 7, 0, 4, 3, 3, 3, 5, 2, 0, 0, 2.0),   # Titanium Alloy wall
-    ("superconductors",              7, 2, 6, 4, 1, 3, 7, 0, 4, 3, 3, 3, 5, 2, 1, 0, 2.0),   # Metamaterial wall
-    ("antimatter",                   7, 2, 6, 4, 1, 3, 7, 0, 4, 3, 3, 3, 5, 2, 2, 1, 2.0),   # Graviton Lens wall
-    ("gravitics",                    8, 2, 6, 4, 1, 3, 7, 0, 4, 3, 3, 3, 5, 2, 2, 1, 2.0),   # Dyson Node wall
-    ("dyson_engineering",            8, 2, 7, 4, 1, 3, 7, 0, 4, 3, 3, 3, 5, 2, 2, 1, 2.0),   # the Megastructure's research
+    ("biology_lab",                  5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 5, 1, 0, 0, 2.0),   # Prokaryotic Cell wall (GM 2)
+    ("multicellular_life",           5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 5, 2, 0, 0, 2.0),   # Ecosystem wall (GM 4, Echo 2);
+    ("multicellular_life",           5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 5, 3, 0, 0, 2.0),   # Metallurgy stages 1-4
+    ("multicellular_life",           5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 5, 3, 0, 0, 2.0),
+    ("multicellular_life",           5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 5, 4, 0, 0, 2.0),
+    ("multicellular_life",           5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 5, 4, 0, 0, 2.0),
+    ("electrolysis",                 5, 2, 4, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 0, 0, 2.0),   # Titanium Alloy wall (FH 2)
+    ("superconductors",              5, 2, 4, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 2, 0, 2.0),   # Metamaterial wall (FH 4, Pr 1)
+    ("superconductors",              5, 2, 4, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 2, 1, 2.0),
+    ("superconductors",              5, 2, 4, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 3, 1, 2.0),
+    ("superconductors",              5, 2, 4, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 3, 1, 2.0),
+    ("antimatter",                   6, 2, 4, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 4, 1, 2.0),   # Graviton Lens wall (Pr 3)
+    ("antimatter",                   6, 2, 4, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 4, 2, 2.0),
+    ("gravitics",                    6, 2, 4, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 4, 3, 2.0),   # Dyson Node wall (Pr 5)
+    ("gravitics",                    6, 2, 4, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 4, 3, 2.0),
+    ("gravitics",                    6, 2, 4, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 4, 4, 2.0),
+    ("gravitics",                    6, 2, 4, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 4, 4, 2.0),
+    ("dyson_engineering",            6, 2, 5, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 4, 5, 2.0),   # the Megastructure's research
 ]
 # Upgrades the plan tracks (column order in Plan). Per-level ✦ costs are read from
 # PersistentUpgradeService.All so the plan can't drift from the game (#501).
@@ -817,6 +826,10 @@ def build():
         "grinds of 5-19 h (Biology Lab 306 min, Multicellular Life up to 559, Metamaterials 901, Gravitics 1,147) "
         "and runs of 23-91 active h. With Deep Physics (--deep), Island of Stability is a ~105 h grind in every "
         "run and the first clear slips to ~day 260.",
+        "9. P6 F (2026-12-02): the later walls are upgrade-gated as well (Prokaryotic Cell to Dyson Node) and 19 "
+        "Biology/Metallurgy/Engineering research repriced for ~50 min gaps. Runs 25-42 reach the Megastructure's "
+        "research on ~day 80 (timeline ~91), ~512 active h in all; runs past ATP are 13-24 active h and every "
+        "later gap is 50-54 min except base_metals (68, held at its prerequisite's price).",
     ]
     for i, text in enumerate(findings):
         c = sm.cell(row=3 + i, column=1, value=text)
