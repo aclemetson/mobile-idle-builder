@@ -3,6 +3,7 @@
 The page (docs/item-timeline.html, scripts/item_timeline_template.html) runs the same model in JavaScript;
 this module is what the game data is built from (scripts/apply_item_timeline.py). Keep the two in step:
 `python scripts/economy_plan.py` prints a sample the page should match.
+`python scripts/economy_plan.py --check` exits 1 unless every priced item matches game_data.json (2%).
 
     place(plan)  -> each live row gets "d" (calendar day it unlocks)
     price(plan)  -> each live row gets "wage", "value", "research", "mult", "work", "slowest"
@@ -144,7 +145,46 @@ def build(plan):
     return price(place(plan))
 
 
+GAME_DATA = ROOT / "Assets" / "Data" / "game_data.json"
+TOLERANCE = 0.02   # nice() rounds to 3 significant figures, so a matching price is within 1%
+
+
+def drift(plan, gd):
+    """Items whose model value differs from game_data.json by more than TOLERANCE: (phase, id, game, model).
+    The opening rows (p_ignition) carry the game's hand-tuned values as builtValue, so a change there that the plan
+    didn't get reprices everything after it in the model but not in the game, and shows up here."""
+    items = {i["id"]: i for i in gd["items"]}
+    out = []
+    for r in plan["proposal"]:
+        m = r.get("value")
+        if m is None or r["id"] not in items:
+            continue
+        g = items[r["id"]].get("base_sell_value") or 0
+        if abs(g - m) > max(1.0, TOLERANCE * max(abs(g), abs(m))):
+            out.append((r["phase"], r["id"], g, m))
+    return out
+
+
+def check():
+    """Exit 1 when the plan and the game disagree, so a balance change in one is made in the other (re-running
+    apply_item_timeline.py from a stale plan would put old prices back into the game)."""
+    plan = build(load(PLAN))
+    gd = json.loads(GAME_DATA.read_text(encoding="utf-8"))
+    bad = drift(plan, gd)
+    priced = sum(1 for r in plan["proposal"] if r.get("value") is not None)
+    for ph, iid, g, m in bad:
+        print(f"  {ph:12s} {iid:24s} game {g:>16,.1f}  model {m:>16,.1f}")
+    if bad:
+        print(f"{len(bad)} of {priced} priced items differ from game_data.json: update "
+              "docs/balance/item-timeline-plan.json (opening rows: builtValue and craft) or the game")
+        sys.exit(1)
+    print(f"plan matches game_data.json ({priced} priced items within {TOLERANCE:.0%})")
+
+
 if __name__ == "__main__":
+    if "--check" in sys.argv:
+        check()
+        sys.exit(0)
     plan = build(load(sys.argv[1] if len(sys.argv) > 1 else PLAN))
     sample = ["oxygen", "silicon", "manganese", "uranium", "lead", "iron", "water", "atp", "ecosystem",
               "steel", "metamaterial", "dyson_node"]
