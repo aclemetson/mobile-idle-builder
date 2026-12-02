@@ -51,8 +51,9 @@ building prefabs. Two patterns:
 
 ## Item tile icons (2D menu sprites)
 
-Every `ItemSO` has a **periodic-table tile sprite** used in the HUD menus (not the 3D
-scene). These are 2D UI Toolkit sprites — no custom shader, so the Android magenta rules
+Every `ItemSO` has a menu sprite used in the HUD menus (not the 3D scene). Items with a belt
+visual (particles, molecules, feedstocks and, since 2026-12-01, every element and isotope) use a
+render of it (`ParticleIconRenderer`, below); the rest get a **periodic-table tile sprite**. These are 2D UI Toolkit sprites — no custom shader, so the Android magenta rules
 above do not apply.
 
 - **Generator:** `MobileIdleBuilder/Generate Element Icons` (`Assets/Scripts/Editor/ElementIconGenerator.cs`)
@@ -224,7 +225,7 @@ under a child whose local Y points at the camera (`Toward`), so they turn in the
   per id) and never billboards the 3D particles.
 - All three shaders (BeltParticle, ElectronCloud, EnergyGlow) are in `m_AlwaysIncludedShaders`. Tests: `Assets/Scripts/Tests/BeltItemVisualsTests.cs`.
 - `BeltParticle.shader` now serves molecules, diatomic bond sticks and the frost droplet; `ElectronCloud.shader` the stream-stack auras.
-- **Particle menu icons** are renders of these visuals (`MobileIdleBuilder/Generate Particle Icons`, `ParticleIconRenderer`: drawn on black, glow becomes alpha, written over `Assets/Art/Icons/Elements/{id}.png`). `ElementIconGenerator` skips those nine ids; elements and isotopes keep their periodic-table tiles.
+- **Particle menu icons** are renders of these visuals (`MobileIdleBuilder/Generate Particle Icons`, `ParticleIconRenderer`: drawn on black, glow becomes alpha, written over `Assets/Art/Icons/Elements/{id}.png`). Molecules and feedstocks use `Generate Molecule Icons`, and elements and isotopes use `Generate Atom Icons` (2026-12-01: the Recipes panel's Elements tab shows the atom the player sees on the belt). Every rendered id is listed in `Assets/Art/Icons/rendered_icons.txt`, and `ElementIconGenerator` skips them. Re-run the matching menu, then Import Game Data, after changing a belt visual or adding an item.
 - **Chemistry feedstocks (2026-11-27):** the mined raw resources reuse the Physics atoms (`BeltItemVisuals.Feedstocks`, `BuildFeedstock`): `graphite` is the carbon atom; `hydrogen_gas`, `oxygen_gas` and `nitrogen_gas` are two atoms side by side, outer shells overlapping (nuclei `DiatomicSpacing` = 1.4 ring radii apart), the pair shrunk to `DiatomicWidth` 0.40 tiles, joined by electron-teal bond sticks, one per shared pair (H-H 1, O=O 2, N≡N 3, `BondMesh`, `BondGap` 0.03). Facing Camera, like atoms. Other Chemistry minerals (sulfur, phosphorus, salts) keep their icon tiles.
 - **Stream stacks (2026-11-27):** a stack carrying n > 1 units glows (`SetStackAura`, an ElectronCloud halo of radius `StackAuraRadius` 0.21, kept the same size around every kind of item) in `StreamStackRules.StackColor(n)`: green 2, blue 3, purple 4, gold 5 (loot-rarity order), and draws x`VisualScale` (+8% per extra unit). The inspector's stack buttons use the same colour (outline, filled when chosen), so the colour is one source.
 
