@@ -36,6 +36,6 @@ MonoBehaviour:
     one electron \u2014 the starting point for all atomic chemistry. The primary
     fuel of stars."
   codexUnlocked: 0
-  baseSellValue: 15
+  baseSellValue: 12.5
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

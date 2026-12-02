@@ -3689,7 +3689,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "The simplest and most abundant element in the universe. One proton, one electron — the starting point for all atomic chemistry. The primary fuel of stars.",
-      "base_sell_value": 15.0,
+      "base_sell_value": 12.5,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics"
     },
@@ -3714,7 +3714,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "The second lightest element, produced in stellar cores through hydrogen fusion. A noble gas — chemically inert. Its nucleus (2 protons + 2 neutrons) is identical to an alpha particle.",
-      "base_sell_value": 37.5,
+      "base_sell_value": 40.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics"
     },
@@ -9396,8 +9396,8 @@
       "output_item": "hydrogen",
       "output_quantity": 1,
       "byproducts": [],
-      "base_craft_time": 10.0,
-      "manual_craft_time": 10.0,
+      "base_craft_time": 5.0,
+      "manual_craft_time": 5.0,
       "opening_chain": true,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 5.0,
@@ -9425,8 +9425,8 @@
       "output_item": "helium_4",
       "output_quantity": 1,
       "byproducts": [],
-      "base_craft_time": 10.0,
-      "manual_craft_time": 10.0,
+      "base_craft_time": 20.0,
+      "manual_craft_time": 20.0,
       "opening_chain": true,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 20.0,
@@ -10872,7 +10872,7 @@
       "output_quantity": 1,
       "byproducts": [
         { "item": "neutrino", "quantity": 2 },
-        { "item": "gamma_photon", "quantity": 4 }
+        { "item": "gamma_photon", "quantity": 2 }
       ],
       "base_craft_time": 10.0,
       "manual_craft_time": 5.0,
@@ -18936,7 +18936,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Connect the Atom Generator's output to Maxwell's Demon. Hydrogen sells for 15 entropy. A raw proton and electron would have sold for 10 — assembly adds 5 entropy per cycle, and that margin compounds as you scale.",
+          "text": "Connect the Atom Generator's output to Maxwell's Demon. Hydrogen sells for 12.5 entropy. A raw proton and electron would have sold for 10 — assembly adds 2.5 entropy per cycle, and that margin compounds as you scale.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
