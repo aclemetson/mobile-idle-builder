@@ -371,6 +371,25 @@ namespace MobileIdleBuilder.Editor
             return track;
         }
 
+        /// <summary>The research's wall gate (P6, WallGate); unknown upgrade ids or levels below 1 are skipped with a warning.</summary>
+        private static UpgradeRequirement[] ParseUpgradeRequirements(ResearchJson data)
+        {
+            var list = new List<UpgradeRequirement>();
+            foreach (var req in data.required_upgrades ?? Array.Empty<UpgradeRequirementJson>())
+            {
+                if (req == null) continue;
+                var def = PersistentUpgradeService.All.FirstOrDefault(u => u.id == req.upgrade);
+                if (def == null || req.level < 1 || req.level > def.maxLevel)
+                {
+                    Debug.LogWarning($"[GameDataImporter] ResearchSO '{data.id}'.required_upgrades: " +
+                                     $"'{req.upgrade}' level {req.level} is not a shop level; skipped.");
+                    continue;
+                }
+                list.Add(new UpgradeRequirement { upgradeId = req.upgrade, level = req.level });
+            }
+            return list.ToArray();
+        }
+
         private static ResearchEffect[] ParseResearchEffects(ResearchJson data)
         {
             var list = new List<ResearchEffect>();
@@ -412,6 +431,7 @@ namespace MobileIdleBuilder.Editor
             so.requiredWorld        = data.required_world ?? "";
             so.world                = data.world ?? "";
             so.track                = ParseResearchTrack(data.track, data.id);
+            so.requiredUpgrades     = ParseUpgradeRequirements(data);
 
             if (TryParseEnum<ResearchBranch>(data.branch, $"ResearchSO '{data.id}'.branch", out var branch))
                 so.branch = branch;

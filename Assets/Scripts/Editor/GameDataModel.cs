@@ -155,6 +155,14 @@ namespace MobileIdleBuilder.Editor
         public float  value = 0f;
     }
 
+    /// <summary>A prestige shop level a wall's research needs (P6, WallGate): {"upgrade": "catalysis", "level": 7}.</summary>
+    [Serializable]
+    internal class UpgradeRequirementJson
+    {
+        public string upgrade = "";   // PersistentUpgradeService upgrade id
+        public int    level   = 0;
+    }
+
     [Serializable]
     internal class ResearchJson
     {
@@ -183,9 +191,11 @@ namespace MobileIdleBuilder.Editor
         public string   required_world         = "";    // world id that must be unlocked first ("" = none)
         public string   world                  = "";    // world whose Research tab lists it ("" = Physics)
         public string   track                  = "";    // "main" (default) or "improvement": the Research panel tab (#641)
+        public UpgradeRequirementJson[] required_upgrades = Array.Empty<UpgradeRequirementJson>();   // wall gates (P6)
 
         public void Initialize()
         {
+            required_upgrades ??= Array.Empty<UpgradeRequirementJson>();
             prerequisites    ??= Array.Empty<string>();
             unlocks_items    ??= Array.Empty<string>();
             unlocks_recipes  ??= Array.Empty<string>();

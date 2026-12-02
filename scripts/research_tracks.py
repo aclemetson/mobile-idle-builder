@@ -8,6 +8,7 @@ on the Research panel's Improvements tab. Improvements come in LINES of small st
     Overpasses I-V         span 4, 6, 8, 10, 12 tiles                   OverpassSpan
     Appraisal I-X          +20% item value each (x3 at X)               ItemValue
     Grid Expansion I-IV    buildable area 14x14 -> 16, 18, 20, then the whole 22x22 map   BuildArea
+                           (one line per world since P6: Physics, Chemistry, Biology, Metallurgy, Engineering)
 
 Level n costs first x growth^(n-1), so every run buys the early levels and the top of a line waits for prestige
 upgrades. Timers: 15 min x 1.3 per level, capped at 4 h. Lines are "planned" + "advances_curve": false, so
@@ -53,9 +54,32 @@ LINES = [
                         "net worth all pay more."),
     dict(key="expansion", name="Grid Expansion", levels=4, first=1_500, growth=4.0,
          ids=lambda n: f"grid_expansion_{n}", prereq="automation_i", effect="BuildArea", value=lambda n: 1,
-         desc=lambda n: (f"Build on a {14 + 2 * n}x{14 + 2 * n} area of this world's map (one more tile on each side)."
-                        if n < 4 else "Build on the whole 22x22 map of this world."),
+         desc=lambda n: _expansion_desc(n)),
 ]
+
+
+def _expansion_desc(n):
+    return (f"Build on a {14 + 2 * n}x{14 + 2 * n} area of this world's map (one more tile on each side)."
+            if n < 4 else "Build on the whole 22x22 map of this world.")
+
+
+# Per-world Grid Expansion (P6, 2026-12-02): a world's build area grows only with research tagged with that world
+# (BuildAreaRules.RingsIn), and a world with a line starts on the 14x14. Level 1 costs just over the world's entry
+# research (research never costs less than its prerequisite, ProgressionBalanceTests); Chemistry grows x4 a level
+# like Physics (its research spans 192K to 884M), the later worlds x2 so level IV stays within the world's own
+# research range. Prerequisite = the research that opens the world (or its first one).
+WORLD_EXPANSIONS = [
+    ("chemistry", "world_chemistry", "chemistry_lab", "chemistry_entry", "Chemistry", 200_000, 4.0),
+    # Re-derived in P6 F after the later worlds' entry research was repriced (scripts/wall_gates.py REPRICE).
+    ("biology", "world_biology", "biology_lab", "bio_cells", "Biology", 170_000_000, 2.0),
+    ("metallurgy", "world_metallurgy", "ore_prospecting", "metallurgy_ores", "Materials", 6_000_000_000, 2.0),
+    ("engineering", "world_engineering", "circuitry", "engineering_components", "Engineering",
+     100_000_000_000, 2.0),
+]
+for _key, _world, _prereq, _block, _branch, _first, _growth in WORLD_EXPANSIONS:
+    LINES.append(dict(key=f"expansion_{_key}", name="Grid Expansion", levels=4, first=_first, growth=_growth,
+                      ids=lambda n, k=_key: f"grid_expansion_{k}_{n}", prereq=_prereq, effect="BuildArea",
+                      value=lambda n: 1, desc=_expansion_desc, world=_world, block=_block, branch=_branch))
 SINGLE_IMPROVEMENTS = {"gas_compression"}   # Chemistry; one node, the 15 min floor
 
 
@@ -91,8 +115,9 @@ def planned_nodes(d):
                 "unlocks_items": [], "unlocks_recipes": [], "unlocks_buildings": [],
                 "unlocks_grid_expansion": False, "unlocks_research": [],
                 "resets_on_prestige": True,
-                "block": template.get("block", "foundations"),
-                "world": "world_physics",
+                "block": line.get("block") or template.get("block", "foundations"),
+                "branch": line.get("branch") or template.get("branch"),
+                "world": line.get("world", "world_physics"),
                 "advances_curve": False,
                 "planned": True,
                 "track": "improvement",

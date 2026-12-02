@@ -191,9 +191,9 @@ namespace MobileIdleBuilder
             return svc != null ? svc.BuildAreaRingsIn(WorldGate.ActiveWorldId()) : 0;
         }
 
-        // Locked tiles (outside the buildable area) are drawn as a dim copy of the floor.
-        const float LockedTileBrightness = 0.35f;
-        const float LockedTileAlpha      = 0.45f;
+        // Locked tiles (outside the buildable area) are not drawn at all (P6, owner 2026-12-02: a dimmed ring read as
+        // something to use), and neither are fields on them: the map shows only what this world's Grid Expansion
+        // research has opened.
         int  _paintedRings = -1;
         bool _paintedApplies;
 
@@ -209,6 +209,7 @@ namespace MobileIdleBuilder
             for (int x = 0; x < width; x++)
                 for (int y = 0; y < height; y++)
                     RestoreCell(x, y);
+            FieldGenerator.ShowOnly(IsBuildable);
         }
 
         /// <summary>
@@ -583,6 +584,10 @@ namespace MobileIdleBuilder
             if (tile == null) return;   // already destroyed (e.g. during scene shutdown)
 
             var key = new Vector2Int(x, y);
+            var mr  = tile.GetComponent<MeshRenderer>();
+            bool open = IsBuildable(x, y);
+            mr.enabled = open;          // locked tiles are hidden, not dimmed
+            if (!open) return;
             Color color;
             if (_tutorialHighlightCells.Contains(key))
                 color = tutorialHighlightColor;
@@ -592,12 +597,9 @@ namespace MobileIdleBuilder
                 color = occupiedColor;
             else if (_fieldTileColors.TryGetValue(key, out var fieldColorRaw))
                 color = Color.Lerp(tileColor, fieldColorRaw * _worldFieldTint, FieldTileTintStrength);
-            else if (!IsBuildable(x, y))
-                color = new Color(tileColor.r * LockedTileBrightness, tileColor.g * LockedTileBrightness,
-                                  tileColor.b * LockedTileBrightness, tileColor.a * LockedTileAlpha);
             else
                 color = tileColor;
-            SetColor(tile.GetComponent<MeshRenderer>(), color);
+            SetColor(mr, color);
         }
 
         private static void SetColor(MeshRenderer mr, Color color)

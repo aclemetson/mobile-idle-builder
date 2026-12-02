@@ -58,8 +58,10 @@ namespace MobileIdleBuilder
             // 6 the first Ascension (kept for post-launch tracks); 0 hidden until its effect is wired (f4).
 
             // ── Hook track: Ignition Drive (#645) ────────────────────────────
-            // The 5 s opening chain is the slowest stretch of every run; the first prestige (~50 ✦) buys levels
-            // 1-2 (x1.5, nucleons at 3.3 s) and the next finishes it (x2, 2.5 s). Opening-chain recipes only
+            // The 5 s opening chain is the slowest stretch of every run. The first prestige earns ~103 ✦ (the r1
+            // proposal assumed ~50), enough for all four levels (75 ✦): run 2 is half as long, 2.2 -> 1.1 active h.
+            // Owner kept these prices (P6, 2026-12-02) for that "prestige pays off" moment; doubling or tripling them
+            // moved the Silicon wall only 0.04-0.12 days (scripts/prestige_plan.py). Opening-chain recipes only
             // (game_data opening_chain), so the mid game keeps its pace.
             new UpgradeDef(
                 "ignition_drive", "Ignition Drive",

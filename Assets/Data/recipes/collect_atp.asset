@@ -25,7 +25,7 @@ MonoBehaviour:
   byproducts: []
   baseCraftTime: 299
   manualCraftTime: 299
-  collectorSeconds: 0
+  collectorSeconds: 299
   openingChain: 0
   powerCostIsDynamic: 0
   fixedPowerCostEV: 0

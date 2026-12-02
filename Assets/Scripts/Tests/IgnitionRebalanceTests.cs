@@ -115,10 +115,11 @@ namespace MobileIdleBuilder.Tests
         [TestCase("collect_up_quark", 1, 0.4f)]
         [TestCase("collect_electron", 1, 0.4f)]
         [TestCase("collect_neutron", 4, 3.2f)]
-        [TestCase("collect_uranium", 1, 1f)]
-        public void HarvesterPace_SlowsOnlyTheOpeningParticles(string recipe, int level, float itemsPerSecond)
+        [TestCase("collect_uranium", 1, 1f / 60f)]
+        public void HarvesterPace_FollowsEachMinesCraftTime(string recipe, int level, float itemsPerSecond)
         {
-            // The opening chain's particles take 2.5 s an item (collector_seconds); Uranium stays a 1 s mine.
+            // The opening chain's particles take 2.5 s an item (collector_seconds); since P6 (scripts/mine_pacing.py)
+            // every other mine runs at its craft time too, so Uranium takes 60 s.
             var r = Recipe(recipe);
             Assert.IsNotNull(r, recipe);
             Assert.AreEqual(itemsPerSecond, BuildingSO.CollectorRateForLevel(Building("harvester"), level, r), 1e-5f);
