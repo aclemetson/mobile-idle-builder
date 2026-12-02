@@ -54,7 +54,8 @@ namespace MobileIdleBuilder.Tests
         //    post-iron synthesis climbs from Americium (Z95) to Oganesson = the global max).
         //    See docs/agents/elements-and-isotopes.md. Values = nucYield(Z). ──────────────
 
-        [Test] public void T2_Hydrogen_SellValue()    => AssertSell("hydrogen",   12.5f);
+        // 15 since hydrogen takes 10 s (owner tuning 2026-12-01): inputs 10 + 0.5 e/s x 10 s.
+        [Test] public void T2_Hydrogen_SellValue()    => AssertSell("hydrogen",   15f);
         [Test] public void T2_Helium4_SellValue()     => AssertSell("helium_4",   37.5f);   // #270: pays more per proton than Hydrogen
         [Test] public void T2_Lithium_SellValue()     => AssertSell("lithium",    108f);
         [Test] public void T2_Beryllium_SellValue()   => AssertSell("beryllium",  203f);

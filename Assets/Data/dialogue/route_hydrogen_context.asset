@@ -15,8 +15,8 @@ MonoBehaviour:
   lines:
   - speakerName: The Architect
     text: "Connect the Atom Generator's output to Maxwell's Demon. Hydrogen sells
-      for 12.5 entropy. A raw proton and electron would have sold for 10 \u2014 assembly
-      adds 2.5 entropy per cycle, and that margin compounds as you scale."
+      for 15 entropy. A raw proton and electron would have sold for 10 \u2014 assembly
+      adds 5 entropy per cycle, and that margin compounds as you scale."
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

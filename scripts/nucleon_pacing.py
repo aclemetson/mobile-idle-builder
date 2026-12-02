@@ -45,6 +45,11 @@ OPENING_FIELDS = {"quark_field": 1.5, "electron_field": 1.5, "neutron_field": 2.
 # nucleons stay 5 s, hydrogen 10 s (building and hand craft; hand crafting runs at base_craft_time).
 TUNED_FIELDS = {"quark_field": 2.0, "electron_field": 2.0}
 TUNED_RECIPES = {"hydrogen": 10.0}
+# Hydrogen's price follows its 10 s craft: inputs 10 + 0.5 e/s x 10 s = 15 (it was 12.5 at 5 s). The p-p chain
+# (fuse_helium, 4 H -> He-4) would then lose entropy, so its gamma byproduct goes 2 -> 4 (both positrons annihilate),
+# which keeps its net +3.5 a fusion.
+TUNED_ITEMS = {"hydrogen": 15.0}
+TUNED_BYPRODUCTS = {("fuse_helium", "gamma_photon"): 4}
 
 
 def nice(v):
@@ -121,8 +126,13 @@ def check(d):
         if recipes[rid].get("collector_seconds") != SCALE:
             print(f"  {rid}: collector_seconds {recipes[rid].get('collector_seconds')} (want {SCALE})"); ok = False
     for iid, before in OPENING_ITEMS.items():
-        if abs(items[iid]["base_sell_value"] - before * SCALE) > 1e-9:
-            print(f"  {iid}: {items[iid]['base_sell_value']} (want {before * SCALE})"); ok = False
+        want = TUNED_ITEMS.get(iid, before * SCALE)
+        if abs(items[iid]["base_sell_value"] - want) > 1e-9:
+            print(f"  {iid}: {items[iid]['base_sell_value']} (want {want})"); ok = False
+    for (rid, bid), q in TUNED_BYPRODUCTS.items():
+        have = next((b["quantity"] for b in recipes[rid].get("byproducts") or [] if b["item"] == bid), None)
+        if have != q:
+            print(f"  {rid}: {bid} x{have} (want x{q})"); ok = False
     fields = {f["id"]: f for f in d["fields"]}
     for fid, cd in TUNED_FIELDS.items():
         if abs(fields[fid]["tap_cooldown_seconds"] - cd) > 1e-9:
