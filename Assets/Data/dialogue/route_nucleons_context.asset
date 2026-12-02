@@ -15,7 +15,7 @@ MonoBehaviour:
   lines:
   - speakerName: The Architect
     text: Run a conveyor from the Combiner's proton output to Maxwell's Demon. Protons
-      sell for 3 entropy each - triple what a raw quark brings.
+      sell for 7.5 entropy each - triple what a raw quark brings.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

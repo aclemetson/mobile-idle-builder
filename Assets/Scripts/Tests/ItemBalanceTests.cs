@@ -41,11 +41,11 @@ namespace MobileIdleBuilder.Tests
 
         // ── Tier 1 — Subatomic ───────────────────────────────────────────────
 
-        [Test] public void T1_UpQuark_SellValue()     => AssertSell("up_quark",   1f);
-        [Test] public void T1_DownQuark_SellValue()   => AssertSell("down_quark", 1f);
-        [Test] public void T1_Electron_SellValue()    => AssertSell("electron",   1f);
-        [Test] public void T1_Proton_SellValue()      => AssertSell("proton",     3f);
-        [Test] public void T1_Neutron_SellValue()     => AssertSell("neutron",    3f);
+        [Test] public void T1_UpQuark_SellValue()     => AssertSell("up_quark",   2.5f);
+        [Test] public void T1_DownQuark_SellValue()   => AssertSell("down_quark", 2.5f);
+        [Test] public void T1_Electron_SellValue()    => AssertSell("electron",   2.5f);
+        [Test] public void T1_Proton_SellValue()      => AssertSell("proton",     7.5f);
+        [Test] public void T1_Neutron_SellValue()     => AssertSell("neutron",    7.5f);
 
         // ── Tier 2 — Elements (convergent value model: fusion doubles up to the iron
         //    peak Z26 = 167,772,160; fission fragments (Z36-80, ~200-313) and the decay chain (U 64 -> Pb) follow
@@ -54,35 +54,36 @@ namespace MobileIdleBuilder.Tests
         //    post-iron synthesis climbs from Americium (Z95) to Oganesson = the global max).
         //    See docs/agents/elements-and-isotopes.md. Values = nucYield(Z). ──────────────
 
-        [Test] public void T2_Hydrogen_SellValue()    => AssertSell("hydrogen",   5f);
-        [Test] public void T2_Helium4_SellValue()     => AssertSell("helium_4",   15f);   // #270: pays more per proton than Hydrogen
-        [Test] public void T2_Lithium_SellValue()     => AssertSell("lithium",    79f);
-        [Test] public void T2_Beryllium_SellValue()   => AssertSell("beryllium",  167f);
-        [Test] public void T2_Boron_SellValue()       => AssertSell("boron",      276f);
-        [Test] public void T2_Carbon_SellValue()      => AssertSell("carbon",     160f);
-        [Test] public void T2_Nitrogen_SellValue()    => AssertSell("nitrogen",   313f);
-        [Test] public void T2_Oxygen_SellValue()      => AssertSell("oxygen",     351f);
-        [Test] public void T2_Silicon_SellValue()     => AssertSell("silicon",    1400f);
-        [Test] public void T2_Aluminum_SellValue()    => AssertSell("aluminum",   1280f);
-        [Test] public void T2_Iron_SellValue()        => AssertSell("iron",       333000f);   // natural peak
-        [Test] public void T2_Cobalt_SellValue()      => AssertSell("cobalt",     298000f);   // first capture step up from iron
-        [Test] public void T2_Nickel_SellValue()      => AssertSell("nickel",     286000f);
-        [Test] public void T2_Copper_SellValue()      => AssertSell("copper",     275000f);
-        [Test] public void T2_Zinc_SellValue()        => AssertSell("zinc",       264000f);
-        [Test] public void T2_Technetium_SellValue()  => AssertSell("technetium", 167000f);
-        [Test] public void T2_Silver_SellValue()      => AssertSell("silver",     143000f);
-        [Test] public void T2_Tungsten_SellValue()    => AssertSell("tungsten",   28700f);
-        [Test] public void T2_Platinum_SellValue()    => AssertSell("platinum",   15400f);
-        [Test] public void T2_Gold_SellValue()        => AssertSell("gold",       12200f);
+        [Test] public void T2_Hydrogen_SellValue()    => AssertSell("hydrogen",   12.5f);
+        // 40 since assembled helium takes 20 s (owner tuning 2026-12-02): inputs 35 + 0.25 e/s x 20 s.
+        [Test] public void T2_Helium4_SellValue()     => AssertSell("helium_4",   40f);     // #270: pays more per proton than Hydrogen
+        [Test] public void T2_Lithium_SellValue()     => AssertSell("lithium",    108f);
+        [Test] public void T2_Beryllium_SellValue()   => AssertSell("beryllium",  203f);
+        [Test] public void T2_Boron_SellValue()       => AssertSell("boron",      320f);
+        [Test] public void T2_Carbon_SellValue()      => AssertSell("carbon",     400f);
+        [Test] public void T2_Nitrogen_SellValue()    => AssertSell("nitrogen",   561f);
+        [Test] public void T2_Oxygen_SellValue()      => AssertSell("oxygen",     614f);
+        [Test] public void T2_Silicon_SellValue()     => AssertSell("silicon",    1730f);
+        [Test] public void T2_Aluminum_SellValue()    => AssertSell("aluminum",   1600f);
+        [Test] public void T2_Iron_SellValue()        => AssertSell("iron",       334000f);   // natural peak
+        [Test] public void T2_Cobalt_SellValue()      => AssertSell("cobalt",     299000f);   // first capture step up from iron
+        [Test] public void T2_Nickel_SellValue()      => AssertSell("nickel",     287000f);
+        [Test] public void T2_Copper_SellValue()      => AssertSell("copper",     276000f);
+        [Test] public void T2_Zinc_SellValue()        => AssertSell("zinc",       265000f);
+        [Test] public void T2_Technetium_SellValue()  => AssertSell("technetium", 168000f);
+        [Test] public void T2_Silver_SellValue()      => AssertSell("silver",     144000f);
+        [Test] public void T2_Tungsten_SellValue()    => AssertSell("tungsten",   28800f);
+        [Test] public void T2_Platinum_SellValue()    => AssertSell("platinum",   15500f);
+        [Test] public void T2_Gold_SellValue()        => AssertSell("gold",       12300f);
         [Test] public void T2_Uranium_SellValue()     => AssertSell("uranium",    3170f);          // cheap fission floor
         [Test] public void T2_Plutonium_SellValue()   => AssertSell("plutonium",  2400000f);          // harvested on the Actinide Vein: cheap
-        [Test] public void T2_Americium_SellValue()   => AssertSell("americium",  1380000f);   // first post-iron synthetic
-        [Test] public void T2_Oganesson_SellValue()   => AssertSell("oganesson",  180000000f); // global max
+        [Test] public void T2_Americium_SellValue()   => AssertSell("americium",  1390000f);   // first post-iron synthetic
+        [Test] public void T2_Oganesson_SellValue()   => AssertSell("oganesson",  181000000f); // global max
 
         // ── Tier 2 — Isotopes (base = round(nucYield(Z) × isotopeSellMultiplier)) ──────
 
         // Deuterium sits below half a Helium (0.8x) so fusing two of them is worth more than selling them.
-        [Test] public void T2_Deuterium_SellValue()   => AssertSell("deuterium",    4f);
+        [Test] public void T2_Deuterium_SellValue()   => AssertSell("deuterium",    10f);
         [Test] public void T2_Uranium235_SellValue()  => AssertSell("uranium_235",  4710f);
 
         // ── Tier 2 — Decay particles ─────────────────────────────────────────

@@ -36,6 +36,6 @@ MonoBehaviour:
     and determines all chemical bonding behaviour. No internal structure has ever
     been detected.
   codexUnlocked: 0
-  baseSellValue: 1
+  baseSellValue: 2.5
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

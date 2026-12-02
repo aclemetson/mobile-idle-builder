@@ -42,6 +42,20 @@ namespace MobileIdleBuilder
         public static bool Visible(bool beltsUnlocked, bool placingBuilding, bool deconstructing) =>
             beltsUnlocked && !placingBuilding && !deconstructing;
 
+        /// <summary>The button's resting <c>bottom</c> (px, GameHUD.uss .conveyor-toggle).</summary>
+        public const float RestingBottom = 12f;
+
+        /// <summary>Space kept between the button and a tutorial hint under it (px).</summary>
+        public const float HintGap = 8f;
+
+        /// <summary>
+        /// The button's <c>bottom</c> so it sits above the tutorial hint (banner or its "Show hint" pill) instead of on
+        /// top of it: <paramref name="hintTop"/> is the hint's top edge measured up from the bottom of the button's
+        /// parent, 0 or less when no hint shows. Never below <see cref="RestingBottom"/>.
+        /// </summary>
+        public static float BottomAbove(float hintTop) =>
+            hintTop > 0f ? System.Math.Max(RestingBottom, hintTop + HintGap) : RestingBottom;
+
         /// <summary>Accessible name: the stream worlds draw channels with the same tool.</summary>
         public static string Tooltip(bool streams) => streams ? "Channel" : "Conveyor Belt";
     }

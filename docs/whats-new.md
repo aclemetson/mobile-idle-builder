@@ -5,6 +5,11 @@
   hotfix and nobody sees the same notes twice. Plain text, one "- " point per line (the game font has no bullet glyph), under 1,200 characters.
   HTML comments like this one are stripped. See scripts/whats_new.py.
 -->
-- New privacy choice: the game now asks whether you allow personalised ads and gameplay analytics. Both start off: no analytics, and no personalised ads, until you say yes.
-- Change your answer any time in Settings > Privacy. Turning analytics off stops it straight away.
-- Reward ads stay optional and give the same rewards either way.
+- Research is split into Main and Improvements. Improvement lines (belt speed, containment, overpasses, appraisal, Grid Expansion) reset each run.
+- New prestige tracks: Parallel Labs for more research at once, a stronger Research Overdrive, and Free Research on the node you choose.
+- The opening chain is slower and worth more: nucleons take 5 s and every early item sells for 2.5x. Hydrogen and Deuterium take 5 s, Helium 20 s.
+- Ignition Drive, a new prestige upgrade, speeds up the opening chain. The prestige shop opens in tiers as you progress.
+- You build on a 14x14 area at first; Grid Expansion grows it to the whole map.
+- The tutorial now glows exactly where each building goes and starts it facing the right way. For more power you can place a generator or upgrade the one you have.
+- Free Rewards unlock after your first prestige.
+- Element and isotope icons now show the atoms you see on the belts.

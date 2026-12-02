@@ -23,7 +23,7 @@ MonoBehaviour:
     action: 
   - speakerName: The Architect
     text: 'Feed the reactor Deuterium and it makes Helium. A second reactor fed that
-      Helium makes Carbon: three Helium-4 for one Carbon, worth 160 entropy.'
+      Helium makes Carbon: three Helium-4 for one Carbon, worth 400 entropy.'
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

@@ -290,14 +290,17 @@ namespace MobileIdleBuilder
                 return;
             }
 
+            // Parallel Labs (#641): the research that finishes first, and how many more are running.
             int    remaining = Mathf.CeilToInt((float)rs.ActiveRemainingSeconds);
-            string id        = rs.ActiveResearchId;
+            int    others    = rs.ActiveResearchList.Count - 1;
+            string id        = rs.ActiveResearchId + "|" + others;
             if (id == _lastResearchId && remaining == _lastResearchRemaining) return;
             _lastResearchId        = id;
             _lastResearchRemaining = remaining;
 
             string name = rs.ActiveResearch != null ? rs.ActiveResearch.displayName : "Research";
-            _researchStatusLabel.text = $"🔬 {name}   ⏳ {HudText.FormatResearchTimer(remaining)}";
+            string more = others > 0 ? $"   +{others} more" : "";
+            _researchStatusLabel.text = $"🔬 {name}   ⏳ {HudText.FormatResearchTimer(remaining)}{more}";
             _researchStatus.style.display = DisplayStyle.Flex;
         }
 

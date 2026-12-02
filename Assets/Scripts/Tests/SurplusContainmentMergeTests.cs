@@ -13,7 +13,7 @@ namespace MobileIdleBuilder.Tests
     [TestFixture]
     public class SurplusContainmentMergeTests
     {
-        [System.Serializable] class GdResearch { public string id; public float cost_multiplier; public List<string> unlocks_research; }
+        [System.Serializable] class GdResearch { public string id; public long cost_base_currency; public List<string> unlocks_research; }
         [System.Serializable] class GdRoot { public List<GdResearch> research = new(); }
 
         GdRoot _data;
@@ -30,8 +30,19 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void SurplusContainment_CostsMoreThanItsPosition() =>
-            Assert.Greater(_data.research.Single(r => r.id == "surplus_containment").cost_multiplier, 1f);
+        public void SurplusContainment_IsALine_EachLevelDearer()
+        {
+            // #641 lines (2026-12-01): I-V open capacity levels 2-6, priced x2 a level (scripts/research_tracks.py).
+            var ids = new[] { "surplus_containment", "surplus_containment_ii", "surplus_containment_iii",
+                              "surplus_containment_iv", "surplus_containment_v" };
+            long prev = 0;
+            foreach (var id in ids)
+            {
+                long cost = _data.research.Single(r => r.id == id).cost_base_currency;
+                Assert.Greater(cost, prev, id);
+                prev = cost;
+            }
+        }
 
         [Test]
         public void EveryMergedId_IsGone_AndPointsAtALiveNode()

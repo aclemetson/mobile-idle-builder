@@ -182,7 +182,7 @@ namespace MobileIdleBuilder
             if (building?.placementRule == PlacementRule.MustBeOnField)
             {
                 // At the building's speed level: a load restores upgraded harvesters at their real rate.
-                float rate = BuildingSO.CollectorRateForLevel(building, speedLevel);
+                float rate = BuildingSO.CollectorRateForLevel(building, speedLevel, recipe);
                 _em.AddComponentData(entity, new CollectorData { OutputRate = rate, Timer = 0f });
             }
 

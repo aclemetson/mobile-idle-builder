@@ -19,12 +19,16 @@ namespace MobileIdleBuilder
         public readonly (string id, int minLevel)[] prereqs;
         /// <summary>For WorldCraftSpeed / WorldOutput: the world the bonus applies in (WorldSO id); null = every world.</summary>
         public readonly string              world;
+        /// <summary>Shop tier (ShopTiers, 1-6): its rows show locked until the player first reaches that tier's
+        /// milestone. 0 = hidden from the shop (its effect is not wired yet); levels already owned still apply.</summary>
+        public readonly int                 tier;
 
         public UpgradeDef(string id, string displayName, string description,
             UpgradeEffectType effectType, float effectPerLevel, int maxLevel,
-            int[] levelCosts, (string, int)[] prereqs = null, string world = null)
+            int[] levelCosts, (string, int)[] prereqs = null, string world = null, int tier = 1)
         {
             this.world          = world;
+            this.tier           = tier;
             this.id             = id;
             this.displayName    = displayName;
             this.description    = description;
@@ -50,6 +54,19 @@ namespace MobileIdleBuilder
 
         public static readonly UpgradeDef[] All = new UpgradeDef[]
         {
+            // Shop tiers (#645, ShopTiers): 1 start; 2 the Oxygen wall; 3 Chemistry; 4 Iron; 5 Ecosystems;
+            // 6 the first Ascension (kept for post-launch tracks); 0 hidden until its effect is wired (f4).
+
+            // ── Hook track: Ignition Drive (#645) ────────────────────────────
+            // The 5 s opening chain is the slowest stretch of every run; the first prestige (~50 ✦) buys levels
+            // 1-2 (x1.5, nucleons at 3.3 s) and the next finishes it (x2, 2.5 s). Opening-chain recipes only
+            // (game_data opening_chain), so the mid game keeps its pace.
+            new UpgradeDef(
+                "ignition_drive", "Ignition Drive",
+                "The opening chain, quarks to Carbon, crafts and harvests 25% faster per level.",
+                UpgradeEffectType.OpeningChainSpeed, 0.25f, 4,
+                new[]{ 5, 10, 20, 40 }),
+
             // ── Tier 1: no prerequisites ──────────────────────────────────────
             new UpgradeDef(
                 "entropy_headstart", "Entropy Headstart",
@@ -74,7 +91,7 @@ namespace MobileIdleBuilder
                 "expanded_vault", "Expanded Vault",
                 "Increase inventory capacity by +20 slots per level.",
                 UpgradeEffectType.VaultCapacity, 20f, 5,
-                new[]{ 25, 38, 56, 84, 126 }),
+                new[]{ 25, 38, 56, 84, 126 }, tier: 0),
 
             new UpgradeDef(
                 "field_cooldown", "Quick Hands",
@@ -90,7 +107,7 @@ namespace MobileIdleBuilder
                 UpgradeEffectType.OutputQuantityMultiplier, 0.10f, 20,
                 new[]{ 40, 80, 160, 320, 640, 960, 1500, 2200, 3300, 4900,
                        6100, 7600, 9500, 12000, 15000, 19000, 24000, 30000, 38000, 48000 },
-                new[]{ ("assembly_line", 1) }),
+                new[]{ ("assembly_line", 1) }, tier: 2),
 
             new UpgradeDef(
                 "efficient_layouts", "Efficient Layouts",
@@ -104,13 +121,13 @@ namespace MobileIdleBuilder
                 "Removing a building refunds +10% more of the entropy spent on it per level (base 50%, max 100%).",
                 UpgradeEffectType.DemolishRefund, 0.10f, 5,
                 new[]{ 30, 60, 120, 240, 480 },
-                new[]{ ("efficient_layouts", 1) }),
+                new[]{ ("efficient_layouts", 1) }, tier: 2),
 
             new UpgradeDef(
                 "surplus_resale", "Surplus Brokerage",
                 "Items a building can't use are sold automatically for +10% more of the Demon price per level (base 50%, max 100%).",
                 UpgradeEffectType.SurplusResale, 0.10f, 5,
-                new[]{ 20, 40, 80, 160, 320 }),
+                new[]{ 20, 40, 80, 160, 320 }, tier: 2),
 
             // ── Tier 3: require deeper investment ────────────────────────────
             new UpgradeDef(
@@ -118,31 +135,42 @@ namespace MobileIdleBuilder
                 "Start each run with +1 pre-placed Harvester per level.",
                 UpgradeEffectType.BuildingStartPrePlaced, 1f, 3,
                 new[]{ 150, 750, 3750 },
-                new[]{ ("efficient_layouts", 2) }),
+                new[]{ ("efficient_layouts", 2) }, tier: 0),
 
+            // 15 levels since #641 (improvements reset on prestige, so their timers come back every run): levels
+            // 11-15 take the cut from -50% to -75%, each x1.3 the last (ResearchService.MaxTimerCut).
             new UpgradeDef(
                 "research_overdrive", "Research Overdrive",
-                "Research timers complete 5% faster per level (max -50%).",
-                UpgradeEffectType.ResearchSpeed, 0.05f, 10,
-                new[]{ 30, 50, 85, 140, 230, 380, 625, 1030, 1700, 2800 },
-                new[]{ ("memory_resonance", 2) }),
+                "Research timers complete 5% faster per level (max -75%).",
+                UpgradeEffectType.ResearchSpeed, 0.05f, 15,
+                new[]{ 30, 50, 85, 140, 230, 380, 625, 1030, 1700, 2800,
+                       3600, 4700, 6100, 7900, 10000 },
+                new[]{ ("memory_resonance", 2) }, tier: 2),
 
-            // #491: the first N research of each run skip their timer (still paid in entropy). Early timers
-            // are short and later ones long, so each level is worth more as the tree deepens; priced alongside
-            // Research Overdrive, which it follows.
+            // #491: N research a run skip their timer (still paid in entropy). Since #641 the player picks which:
+            // a running research shows "Finish free" while the run has some left, so they go on the long timers.
             new UpgradeDef(
                 "free_research", "Free Research",
-                "One more research per level finishes the moment you start it, each run (you still pay its entropy).",
+                "Each level lets you finish one more running research at once, every run (you still pay its entropy).",
                 UpgradeEffectType.FreeResearch, 1f, 10,
                 new[]{ 25, 45, 75, 120, 190, 300, 470, 740, 1150, 1800 },
-                new[]{ ("research_overdrive", 1) }),
+                new[]{ ("research_overdrive", 1) }, tier: 2),
+
+            // #641: one research lab to start; each level runs one more research at the same time. Lab 2 lands
+            // around the Silicon wall (~130 ✦ a run, docs r1 "Prestige by tier"), lab 3 near Iron, lab 4 late.
+            new UpgradeDef(
+                "parallel_labs", "Parallel Labs",
+                "One more research lab per level: run one more research at the same time.",
+                UpgradeEffectType.ResearchLabSlots, 1f, 3,
+                new[]{ 300, 2000, 8000 },
+                new[]{ ("research_overdrive", 2) }, tier: 2),
 
             new UpgradeDef(
                 "entropy_echo", "Entropy Echo",
                 "Earn +5% more prestige currency per run per level.",
                 UpgradeEffectType.PrestigeGainMultiplier, 0.05f, 10,
                 new[]{ 200, 600, 1800, 5400, 7000, 9100, 12000, 16000, 21000, 27000 },
-                new[]{ ("entropy_headstart", 3), ("memory_resonance", 3) }),
+                new[]{ ("entropy_headstart", 3), ("memory_resonance", 3) }, tier: 3),
 
             // ── World tracks (Item Timeline, 2026-11-23) ─────────────────────
             // Each world has its own track, bought at its walls: the research there costs more than one run
@@ -153,45 +181,45 @@ namespace MobileIdleBuilder
                 "Physics buildings produce +15% more output per level.",
                 UpgradeEffectType.WorldOutput, 0.15f, 15,
                 new[]{ 95, 140, 190, 270, 370, 520, 680, 880, 1100, 1400,
-                       1800, 2300, 3000, 3900, 5100 }, null, WorldGate.Physics),
+                       1800, 2300, 3000, 3900, 5100 }, null, WorldGate.Physics, tier: 3),
             new UpgradeDef(
                 "neutron_economy", "Neutron Economy",
                 "Physics buildings craft 10% faster per level.",
                 UpgradeEffectType.WorldCraftSpeed, 0.10f, 15,
                 new[]{ 130, 180, 250, 340, 480, 620, 810, 1100, 1400, 1800,
                        2300, 3000, 3900, 5100, 6600 },
-                new[]{ ("fission_yield", 1) }, WorldGate.Physics),
+                new[]{ ("fission_yield", 1) }, WorldGate.Physics, tier: 3),
             new UpgradeDef(
                 "spring_pressure", "Spring Pressure",
                 "Chemistry Springs pour +20% more water per level, so more buildings run at full speed.",
                 UpgradeEffectType.WorldStreamFlow, 0.20f, 12,
                 new[]{ 89, 130, 180, 250, 340, 480, 620, 810, 1100, 1400,
-                       1800, 2300 }, null, WorldGate.Chemistry),
+                       1800, 2300 }, null, WorldGate.Chemistry, tier: 3),
             new UpgradeDef(
                 "catalysis", "Catalysis",
                 "Chemistry buildings react 15% faster per level.",
                 UpgradeEffectType.WorldCraftSpeed, 0.15f, 15,
                 new[]{ 120, 170, 230, 320, 450, 630, 870, 1300, 1700, 2200,
                        2900, 3800, 4900, 6400, 8300 },
-                new[]{ ("spring_pressure", 1) }, WorldGate.Chemistry),
+                new[]{ ("spring_pressure", 1) }, WorldGate.Chemistry, tier: 3),
             new UpgradeDef(
                 "growth_media", "Growth Media",
                 "Biology buildings produce +15% more output per level.",
                 UpgradeEffectType.WorldOutput, 0.15f, 15,
                 new[]{ 180, 250, 350, 480, 680, 940, 1400, 1900, 2500, 3200,
-                       4200, 5500, 7200, 9400, 12000 }, null, WorldGate.Biology),
+                       4200, 5500, 7200, 9400, 12000 }, null, WorldGate.Biology, tier: 4),
             new UpgradeDef(
                 "furnace_heat", "Furnace Heat",
                 "Metallurgy buildings smelt 15% faster per level.",
                 UpgradeEffectType.WorldCraftSpeed, 0.15f, 15,
                 new[]{ 220, 310, 440, 610, 850, 1200, 1700, 2400, 3100, 4000,
-                       5200, 6800, 8800, 11000, 14000 }, null, WorldGate.Metallurgy),
+                       5200, 6800, 8800, 11000, 14000 }, null, WorldGate.Metallurgy, tier: 5),
             new UpgradeDef(
                 "precision", "Precision",
                 "Engineering buildings produce +10% more output per level.",
                 UpgradeEffectType.WorldOutput, 0.10f, 15,
                 new[]{ 240, 330, 460, 650, 900, 1300, 1800, 2500, 3200, 4200,
-                       5500, 7200, 9400, 12000, 16000 }, null, WorldGate.Engineering),
+                       5500, 7200, 9400, 12000, 16000 }, null, WorldGate.Engineering, tier: 5),
             // ── Idle collection ───────────────────────────────────────────────
             // A short 30 min base cap brings players back to collect; the first levels are cheap and have
             // no prerequisite so the first prestige (~50✦) buys the first four levels (2.5 h) straight away.
@@ -276,6 +304,8 @@ namespace MobileIdleBuilder
             if (def.effectType == UpgradeEffectType.WorldCraftSpeed || def.effectType == UpgradeEffectType.WorldOutput
                 || def.effectType == UpgradeEffectType.WorldStreamFlow)
                 WorldRules.RefreshWorldBonus();
+            if (def.effectType == UpgradeEffectType.OpeningChainSpeed)
+                RecipeSpeedTable.Refresh();
             OnUpgradePurchased?.Invoke();
             return true;
         }

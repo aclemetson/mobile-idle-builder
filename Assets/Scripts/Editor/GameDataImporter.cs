@@ -364,6 +364,13 @@ namespace MobileIdleBuilder.Editor
             EditorUtility.SetDirty(so);
         }
 
+        private static ResearchTrack ParseResearchTrack(string value, string id)
+        {
+            if (!ResearchTracks.TryParse(value, out var track))
+                Debug.LogWarning($"[GameDataImporter] ResearchSO '{id}'.track: unknown track '{value}', using Main.");
+            return track;
+        }
+
         private static ResearchEffect[] ParseResearchEffects(ResearchJson data)
         {
             var list = new List<ResearchEffect>();
@@ -404,6 +411,7 @@ namespace MobileIdleBuilder.Editor
             so.treeY                = data.tree_y;
             so.requiredWorld        = data.required_world ?? "";
             so.world                = data.world ?? "";
+            so.track                = ParseResearchTrack(data.track, data.id);
 
             if (TryParseEnum<ResearchBranch>(data.branch, $"ResearchSO '{data.id}'.branch", out var branch))
                 so.branch = branch;
@@ -482,6 +490,8 @@ namespace MobileIdleBuilder.Editor
             so.outputQuantity   = data.output_quantity;
             so.baseCraftTime    = data.base_craft_time;
             so.manualCraftTime  = data.manual_craft_time;
+            so.collectorSeconds = data.collector_seconds;
+            so.openingChain     = data.opening_chain;
             so.powerCostIsDynamic = data.power_cost_is_dynamic;
             so.fixedPowerCostEV = data.fixed_power_cost_ev;
             so.canCraftManually = data.can_craft_manually;

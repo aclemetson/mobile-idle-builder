@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56e70ad6e391dc549863f3024a35ad89, type: 3}
+  m_Name: appraisal_1
+  m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ResearchSO
+  id: appraisal_1
+  displayName: Appraisal I
+  description: 'Every item is worth 120% of its base price: the Demon, surplus sales
+    and net worth all pay more.'
+  icon: {fileID: 0}
+  branch: 3
+  prerequisites:
+  - {fileID: 11400000, guid: 645e42d24518f4046a36a5df35a3b2fd, type: 2}
+  depthInTree: 4
+  block: foundations
+  treeX: -1
+  treeY: -1
+  requiredWorld: 
+  world: world_physics
+  track: 1
+  costBaseCurrency: 81600
+  costPrestigeCurrency: 0
+  durationSeconds: 900
+  fieldCooldownMult: 1
+  effects:
+  - type: 4
+    value: 0.2
+  unlocksItems: []
+  unlocksRecipes: []
+  unlocksBuildings: []
+  unlocksGridExpansion: 0
+  unlocksResearch: []
+  resetsOnPrestige: 1
+  codexEntry: 

@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56e70ad6e391dc549863f3024a35ad89, type: 3}
+  m_Name: transportation_9
+  m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ResearchSO
+  id: transportation_9
+  displayName: Transportation IX
+  description: Belts run 280% as fast as at the start of the run (5.6 items/s per
+    belt).
+  icon: {fileID: 0}
+  branch: 3
+  prerequisites:
+  - {fileID: 11400000, guid: 0f49ed0569495be409d0a64ef297f79c, type: 2}
+  depthInTree: 11
+  block: foundations
+  treeX: -1
+  treeY: -1
+  requiredWorld: 
+  world: world_physics
+  track: 1
+  costBaseCurrency: 3500000
+  costPrestigeCurrency: 0
+  durationSeconds: 7342
+  fieldCooldownMult: 1
+  effects:
+  - type: 0
+    value: 0.2
+  unlocksItems: []
+  unlocksRecipes: []
+  unlocksBuildings: []
+  unlocksGridExpansion: 0
+  unlocksResearch: []
+  resetsOnPrestige: 1
+  codexEntry: 

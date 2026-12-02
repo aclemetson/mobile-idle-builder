@@ -27,7 +27,8 @@ OUT = ROOT / "Playtests" / "tutorial-walkthrough.md"
 CONDITION_TYPES = [
     "Auto", "InventoryMin", "InventoryZero", "UiEvent", "ResearchUnlocked",
     "BuildingMin", "PrestigeRunMin", "PrestigeAvailable", "ConveyorLinked",
-    "BuildingUpgradeMin", "FieldPurchasedMin",
+    "BuildingUpgradeMin", "FieldPurchasedMin", "ItemCraftedMin", "BuildingRecipeSet",
+    "StorageTargetSet", "CycleRunning", "StorageLoopClosed", "PowerSatisfied",
 ]
 HIGHLIGHT_MODES = ["None", "Full", "VisualOnly"]
 INTERACTION_GATES = ["None", "BlockAll", "EntropySinkOnly", "AtomicAssemblerOnly"]
@@ -223,6 +224,9 @@ def main():
             goal = f"upgrade {building_name(adv.get('buildingType')) or 'a building'} to level {adv.get('minLevel')}"
         elif ctype == "FieldPurchasedMin":
             goal = f"buy field `{adv.get('fieldId')}` at least {adv.get('minCount')} time(s)"
+        elif ctype == "PowerSatisfied":
+            goal = ("generators make at least the draw and every powered building is in range "
+                    "(a new generator or an upgraded one)")
         else:
             goal = ctype
         body.append(f"- **Advances when:** {goal}")

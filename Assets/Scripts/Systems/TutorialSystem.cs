@@ -266,6 +266,12 @@ namespace MobileIdleBuilder
                     return false;
                 }
 
+                case ConditionType.PowerSatisfied:
+                    // Either a new generator or an upgraded one will do: the step only asks that the grid
+                    // covers its draw and reaches every building that needs power.
+                    return SystemAPI.TryGetSingleton<PowerGridState>(out var grid)
+                           && PowerSatisfied(grid.Supply, grid.Draw, grid.DisconnectedCount);
+
                 case ConditionType.ItemCraftedMin:
                     // Automated output belted to the Demon is sold before it can reach the inventory,
                     // so count crafts. Holding the item also counts (Empty output, or a craft from a
@@ -280,6 +286,10 @@ namespace MobileIdleBuilder
                     return false;
             }
         }
+
+        /// <summary>True when generators make at least the draw and no building that needs power is out of range.</summary>
+        internal static bool PowerSatisfied(float supply, float draw, int disconnected) =>
+            supply > 0f && supply >= draw && disconnected == 0;
 
         // ── Belt links ────────────────────────────────────────────────────────
 

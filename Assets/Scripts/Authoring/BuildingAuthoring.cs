@@ -129,7 +129,7 @@ namespace MobileIdleBuilder
                 // Autonomous collector (field buildings)
                 if (so != null && so.placementRule == PlacementRule.MustBeOnField)
                 {
-                    float rate = so.baseOutputRate > 0f ? so.baseOutputRate : 1f;
+                    float rate = BuildingSO.CollectorRateForLevel(so, 1, r);
                     AddComponent(entity, new CollectorData { OutputRate = rate, Timer = 0f });
                 }
             }

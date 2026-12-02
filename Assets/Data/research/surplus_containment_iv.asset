@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56e70ad6e391dc549863f3024a35ad89, type: 3}
+  m_Name: surplus_containment_iv
+  m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ResearchSO
+  id: surplus_containment_iv
+  displayName: Surplus Containment IV
+  description: Buildings can raise their output and input capacity to level 5.
+  icon: {fileID: 0}
+  branch: 3
+  prerequisites:
+  - {fileID: 11400000, guid: 0e93200f50a20074eaca515f425a7250, type: 2}
+  depthInTree: 6
+  block: foundations
+  treeX: -1
+  treeY: -1
+  requiredWorld: 
+  world: world_physics
+  track: 1
+  costBaseCurrency: 1110000
+  costPrestigeCurrency: 0
+  durationSeconds: 1977
+  fieldCooldownMult: 1
+  effects:
+  - type: 2
+    value: 1
+  unlocksItems: []
+  unlocksRecipes: []
+  unlocksBuildings: []
+  unlocksGridExpansion: 0
+  unlocksResearch: []
+  resetsOnPrestige: 1
+  codexEntry: "Once production runs unattended, the bottleneck shifts from speed
+    to storage. Containment fields let a building hold far more feedstock and finished
+    output before it must pause \u2014 the foundation of idle stockpiling."

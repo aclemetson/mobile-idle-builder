@@ -27,6 +27,10 @@ namespace MobileIdleBuilder
             state.EntityManager.AddBuffer<DemonDelivery>(log);
         }
 
+        // Fractions of entropy carried between frames: an item worth 2.5 (the 5 s opening chain, #645) or a price
+        // raised by Appraisal (+20%, #641) arrives one at a time, and truncating each one dropped the fraction.
+        double _carry;
+
         // Drops the log when nothing drains it (no WorldTaskService, e.g. tests), so it can't grow without bound.
         const int MaxLoggedDeliveries = 512;
 
@@ -34,7 +38,7 @@ namespace MobileIdleBuilder
         public void OnUpdate(ref SystemState state)
         {
             SystemAPI.TryGetSingleton<ItemValueTable>(out var prices);   // default (not created) = 1 per item
-            long totalEntropy = 0;
+            double exact = 0;
             // Cyclotron Kick boost (1 when none is running).
             float boost = SystemAPI.TryGetSingleton<EntropyIncomeBoost>(out var eb) && eb.Mult > 0f ? eb.Mult : 1f;
             // Speed burst: items arrive faster, so "unboosted" income (Entropy Surge pricing) takes the clock back out.
@@ -61,7 +65,7 @@ namespace MobileIdleBuilder
 
                     float sellValue = prices.Demon(itemID);   // base (1 when none) x tournament stars
 
-                    totalEntropy += (long)(sellValue * quantity * boost);
+                    exact += (double)sellValue * quantity * boost;
                     burned += quantity;
                     if (logging && demon) deliveries.Add(new DemonDelivery { ItemID = itemID, Quantity = quantity });
                 }
@@ -73,7 +77,11 @@ namespace MobileIdleBuilder
                     SystemAPI.GetComponentRW<SinkActivity>(entity).ValueRW.Burned += burned;
             }
 
+            if (exact <= 0) return;
+            _carry += exact;
+            long totalEntropy = (long)System.Math.Floor(_carry + 1e-9);
             if (totalEntropy <= 0) return;
+            _carry -= totalEntropy;
 
             var progress = SystemAPI.GetSingleton<PlayerProgressData>();
             progress.BaseCurrency += totalEntropy;

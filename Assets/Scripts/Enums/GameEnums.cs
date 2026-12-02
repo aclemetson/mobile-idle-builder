@@ -178,7 +178,9 @@ namespace MobileIdleBuilder
         WorldCraftSpeed,          // additive craft speed in one world only (UpgradeDef.world), e.g. Neutron Economy
         WorldOutput,              // additive output in one world only (UpgradeDef.world), e.g. Fission Yield
         WorldStreamFlow,          // additive Spring flow in one stream world (UpgradeDef.world), e.g. Spring Pressure
-        FreeResearch,             // +1 research per level each run that completes the moment it starts (#491)
+        FreeResearch,             // +1 research per level each run the player may finish at once (#491; chosen since #641)
+        ResearchLabSlots,         // +1 research lab per level: one more research runs at the same time (#641)
+        OpeningChainSpeed,        // additive craft + harvest speed on opening_chain recipes only (Ignition Drive, #645)
     }
 
     public enum AchievementTrigger
@@ -254,7 +256,8 @@ namespace MobileIdleBuilder
         BuildingRecipeSet,  // minCount (at least 1) buildings of the target type have recipeId as their active recipe
         StorageTargetSet,   // A Storage has at least one count on its setting (chem cycles)
         CycleRunning,       // A Storage's closed loop completes cycleId (chem cycles)
-        StorageLoopClosed   // A Storage's Loop out channel comes back to the stream that feeds it (chem cycles)
+        StorageLoopClosed,  // A Storage's Loop out channel comes back to the stream that feeds it (chem cycles)
+        PowerSatisfied      // Generators make at least the grid's draw and no powered building is out of range
     }
 
     /// <summary>How TutorialOverlayController highlights a world target when a step activates.</summary>

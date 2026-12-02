@@ -269,16 +269,22 @@ namespace MobileIdleBuilder
             return result;
         }
 
-        static HashSet<string> HotSet(IReadOnlyList<ResearchSO> research, string id)
+        /// <summary>
+        /// The selected node, everything it needs and everything that needs it directly. Walks the prerequisite
+        /// objects, not the shown list: a tab hides some of them (Transportation I's Automation I is Main research,
+        /// so the Improvements tab doesn't show it), and a lookup in the shown list threw, which stopped the rebuild
+        /// halfway (#641).
+        /// </summary>
+        internal static HashSet<string> HotSet(IReadOnlyList<ResearchSO> research, string id)
         {
             if (string.IsNullOrEmpty(id)) return null;
             var byId = research.Where(r => r != null).ToDictionary(r => r.id);
-            if (!byId.ContainsKey(id)) return null;
+            if (!byId.TryGetValue(id, out var selected)) return null;
             var hot = new HashSet<string> { id };
-            var q = new Stack<string>(new[] { id });
+            var q = new Stack<ResearchSO>(new[] { selected });
             while (q.Count > 0)
-                foreach (var p in byId[q.Pop()].prerequisites ?? Array.Empty<ResearchSO>())
-                    if (p != null && hot.Add(p.id)) q.Push(p.id);
+                foreach (var p in q.Pop().prerequisites ?? Array.Empty<ResearchSO>())
+                    if (p != null && hot.Add(p.id)) q.Push(p);
             foreach (var r in byId.Values)
                 if (r.prerequisites != null && r.prerequisites.Any(p => p != null && p.id == id)) hot.Add(r.id);
             return hot;

@@ -25,6 +25,7 @@ namespace MobileIdleBuilder
         public float prestigeOutputMultiplier = 1f;
         public float prestigeCostReduction    = 0f;
         public List<string> permanentUpgrades = new();
+        public int prestigeShopTier;                       // highest prestige shop tier opened (ShopTiers, #645); 0 = never computed. Survives prestige.
         public List<string> unlockedSites      = new();   // site ids unlocked; survives prestige. site_origin implicit.
         public List<string> unlockedWorlds     = new();   // world ids unlocked; survives prestige. world_physics implicit (like site_origin).
         public List<string> worldsIntroSeen    = new();   // one-shot per world: world-unlock intro dialogue shown. Survives prestige.
@@ -53,7 +54,7 @@ namespace MobileIdleBuilder
         public List<string> unlockedRecipes   = new();
         public int recipeKnowledgeVersion;
         public List<string> unlockedResearch  = new();
-        public string activeResearchId;                     // id of the research currently in progress; null/empty = none (one at a time). Cleared on prestige.
+        public string activeResearchId;                     // id of the research in lab 1; null/empty = none. Labs 2+ are currentRun.moreActiveResearch (ActiveResearchSlots). Cleared on prestige.
         public string activeResearchCompleteUtc;            // ISO 8601 UTC — when the active research finishes (same pattern as speedBoostExpiryUtc). Cleared on prestige.
         public List<string> codex                           = new();
         public bool  adFree;                                // Ad-free purchase owned (#503): ad rewards without ads + 20% income. Survives prestige.
@@ -157,6 +158,9 @@ namespace MobileIdleBuilder
         public long  totalEntropyDiscounted;   // list price minus price paid; net worth counts purchases at list price
         public double baseNetWorth;
         public int    freeResearchUsed;            // research this run that skipped its timer (Free Research, #491)
+        // Labs 2+ (Parallel Labs prestige upgrade, #641): research running beside SaveData.activeResearchId, which
+        // stays lab 1 so older saves and readers keep working. Read and write through ActiveResearchSlots.
+        public List<ActiveResearchEntry> moreActiveResearch = new();
         public List<string> inventoryKeys           = new();
         public List<int>    inventoryValues         = new();
         public List<string> nonPersistentUpgrades   = new();
@@ -192,6 +196,14 @@ namespace MobileIdleBuilder
                 return grid;
             }
         }
+    }
+
+    /// <summary>One research running in a lab: its id and when it finishes (ISO 8601 UTC).</summary>
+    [Serializable]
+    public class ActiveResearchEntry
+    {
+        public string id;
+        public string completeUtc;
     }
 
     /// <summary>One queued recipe-menu craft: <c>count</c> items of a recipe, each taking <c>unitSeconds</c>.</summary>

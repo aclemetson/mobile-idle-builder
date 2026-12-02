@@ -985,7 +985,7 @@
       "depth_in_tree": 5,
       "cost_base_currency": 400000,
       "cost_prestige_currency": 0,
-      "duration_seconds": 300,
+      "duration_seconds": 900,
       "unlocks_items": [],
       "unlocks_recipes": [],
       "unlocks_buildings": [],
@@ -1002,7 +1002,8 @@
       ],
       "advances_curve": false,
       "planned": true,
-      "description": "Chemistry buildings can drop their products onto the stream in stacks of up to 5."
+      "description": "Chemistry buildings can drop their products onto the stream in stacks of up to 5.",
+      "track": "improvement"
     },
     {
       "id": "water_cycle",
@@ -1521,17 +1522,15 @@
       "planned": true
     },
     {
-      "_comment": "--- LOGISTICS NODES: unlock per-building capacity upgrades ---",
       "id": "surplus_containment",
-      "display_name": "Surplus Containment",
-      "description": "Unlock Output and Input Capacity upgrades on every building: automated production keeps stockpiling instead of stalling when output buffers fill, and multi-input chains keep their intake full between deliveries.",
+      "display_name": "Surplus Containment I",
+      "description": "Buildings can raise their output and input capacity to level 2: automated production keeps stockpiling instead of stalling when buffers fill.",
       "branch": "Engineering",
       "prerequisites": ["automation_i"],
       "depth_in_tree": 3,
-      "cost_base_currency": 278000,
-      "cost_multiplier": 2.0,
+      "cost_base_currency": 139000,
       "cost_prestige_currency": 0,
-      "duration_seconds": 600,
+      "duration_seconds": 900,
       "unlocks_items": [],
       "unlocks_recipes": [],
       "unlocks_buildings": [],
@@ -1541,7 +1540,121 @@
       "codex_entry": "Once production runs unattended, the bottleneck shifts from speed to storage. Containment fields let a building hold far more feedstock and finished output before it must pause — the foundation of idle stockpiling.",
       "icon_path": "TODO",
       "block": "foundations",
-      "world": "world_physics"
+      "world": "world_physics",
+      "track": "improvement",
+      "effects": [
+        { "type": "CapacityLevel", "value": 1 }
+      ],
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "surplus_containment_ii",
+      "display_name": "Surplus Containment II",
+      "description": "Buildings can raise their output and input capacity to level 3.",
+      "branch": "Engineering",
+      "prerequisites": ["surplus_containment"],
+      "depth_in_tree": 4,
+      "cost_base_currency": 278000,
+      "cost_prestige_currency": 0,
+      "duration_seconds": 1170,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "Once production runs unattended, the bottleneck shifts from speed to storage. Containment fields let a building hold far more feedstock and finished output before it must pause \u2014 the foundation of idle stockpiling.",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "effects": [
+        { "type": "CapacityLevel", "value": 1 }
+      ],
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "surplus_containment_iii",
+      "display_name": "Surplus Containment III",
+      "description": "Buildings can raise their output and input capacity to level 4.",
+      "branch": "Engineering",
+      "prerequisites": ["surplus_containment_ii"],
+      "depth_in_tree": 5,
+      "cost_base_currency": 556000,
+      "cost_prestige_currency": 0,
+      "duration_seconds": 1521,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "Once production runs unattended, the bottleneck shifts from speed to storage. Containment fields let a building hold far more feedstock and finished output before it must pause \u2014 the foundation of idle stockpiling.",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "effects": [
+        { "type": "CapacityLevel", "value": 1 }
+      ],
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "surplus_containment_iv",
+      "display_name": "Surplus Containment IV",
+      "description": "Buildings can raise their output and input capacity to level 5.",
+      "branch": "Engineering",
+      "prerequisites": ["surplus_containment_iii"],
+      "depth_in_tree": 6,
+      "cost_base_currency": 1110000,
+      "cost_prestige_currency": 0,
+      "duration_seconds": 1977,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "Once production runs unattended, the bottleneck shifts from speed to storage. Containment fields let a building hold far more feedstock and finished output before it must pause \u2014 the foundation of idle stockpiling.",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "effects": [
+        { "type": "CapacityLevel", "value": 1 }
+      ],
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "surplus_containment_v",
+      "display_name": "Surplus Containment V",
+      "description": "Buildings can raise their output and input capacity to level 6.",
+      "branch": "Engineering",
+      "prerequisites": ["surplus_containment_iv"],
+      "depth_in_tree": 7,
+      "cost_base_currency": 2220000,
+      "cost_prestige_currency": 0,
+      "duration_seconds": 2570,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "Once production runs unattended, the bottleneck shifts from speed to storage. Containment fields let a building hold far more feedstock and finished output before it must pause \u2014 the foundation of idle stockpiling.",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "effects": [
+        { "type": "CapacityLevel", "value": 1 }
+      ],
+      "advances_curve": false,
+      "planned": true
     },
     {
       "id": "fusion_i",
@@ -2646,91 +2759,783 @@
       "display_name": "Transportation I",
       "branch": "Engineering",
       "cost_base_currency": 81600,
-      "duration_seconds": 45,
-      "description": "Doubles conveyor belt speed (2 items/s per belt becomes 4), so Lv3 buildings can run full.",
+      "duration_seconds": 900,
+      "description": "Belts run 120% as fast as at the start of the run (2.4 items/s per belt).",
       "effects": [
-        { "type": "ConveyorSpeed", "value": 1.0 }
+        { "type": "ConveyorSpeed", "value": 0.2 }
       ],
       "prerequisites": ["automation_i"],
-      "depth_in_tree": 0,
+      "depth_in_tree": 3,
       "cost_prestige_currency": 0,
       "unlocks_items": [],
       "unlocks_recipes": [],
       "unlocks_buildings": [],
-      "unlocks_grid_expansion": 0,
-      "unlocks_research": ["transportation_2"],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
       "icon_path": "TODO",
       "block": "foundations",
-      "world": "world_physics"
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
     },
     {
       "id": "transportation_2",
       "display_name": "Transportation II",
       "branch": "Engineering",
-      "cost_base_currency": 401000,
-      "duration_seconds": 90,
-      "description": "Doubles conveyor belt speed again (8 items/s per belt), so Lv4 buildings can run full.",
+      "cost_base_currency": 131000,
+      "duration_seconds": 1170,
+      "description": "Belts run 140% as fast as at the start of the run (2.8 items/s per belt).",
       "effects": [
-        { "type": "ConveyorSpeed", "value": 2.0 }
+        { "type": "ConveyorSpeed", "value": 0.2 }
       ],
       "prerequisites": ["transportation_1"],
-      "depth_in_tree": 1,
+      "depth_in_tree": 4,
       "cost_prestige_currency": 0,
       "unlocks_items": [],
       "unlocks_recipes": [],
       "unlocks_buildings": [],
-      "unlocks_grid_expansion": 0,
-      "unlocks_research": ["overpasses"],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
       "icon_path": "TODO",
       "advances_curve": false,
       "block": "foundations",
-      "world": "world_physics"
+      "world": "world_physics",
+      "track": "improvement",
+      "planned": true
     },
     {
-      "id": "overpasses",
-      "display_name": "Overpasses",
+      "id": "transportation_3",
+      "display_name": "Transportation III",
       "branch": "Engineering",
-      "cost_base_currency": 600000,
-      "duration_seconds": 120,
-      "description": "Raise a belt over others. While drawing a belt, tap Up to lay the next straight stretch as an overpass that crosses up to 4 tiles of belts.",
+      "cost_base_currency": 209000,
+      "duration_seconds": 1521,
+      "description": "Belts run 160% as fast as at the start of the run (3.2 items/s per belt).",
+      "effects": [
+        { "type": "ConveyorSpeed", "value": 0.2 }
+      ],
       "prerequisites": ["transportation_2"],
-      "depth_in_tree": 2,
+      "depth_in_tree": 5,
       "cost_prestige_currency": 0,
       "unlocks_items": [],
       "unlocks_recipes": [],
       "unlocks_buildings": [],
-      "unlocks_grid_expansion": 0,
-      "unlocks_research": ["overpasses_ii"],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "transportation_4",
+      "display_name": "Transportation IV",
+      "branch": "Engineering",
+      "cost_base_currency": 334000,
+      "duration_seconds": 1977,
+      "description": "Belts run 180% as fast as at the start of the run (3.6 items/s per belt).",
+      "effects": [
+        { "type": "ConveyorSpeed", "value": 0.2 }
+      ],
+      "prerequisites": ["transportation_3"],
+      "depth_in_tree": 6,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "transportation_5",
+      "display_name": "Transportation V",
+      "branch": "Engineering",
+      "cost_base_currency": 535000,
+      "duration_seconds": 2570,
+      "description": "Belts run 200% as fast as at the start of the run (4.0 items/s per belt).",
+      "effects": [
+        { "type": "ConveyorSpeed", "value": 0.2 }
+      ],
+      "prerequisites": ["transportation_4"],
+      "depth_in_tree": 7,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "transportation_6",
+      "display_name": "Transportation VI",
+      "branch": "Engineering",
+      "cost_base_currency": 856000,
+      "duration_seconds": 3342,
+      "description": "Belts run 220% as fast as at the start of the run (4.4 items/s per belt).",
+      "effects": [
+        { "type": "ConveyorSpeed", "value": 0.2 }
+      ],
+      "prerequisites": ["transportation_5"],
+      "depth_in_tree": 8,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "transportation_7",
+      "display_name": "Transportation VII",
+      "branch": "Engineering",
+      "cost_base_currency": 1370000,
+      "duration_seconds": 4344,
+      "description": "Belts run 240% as fast as at the start of the run (4.8 items/s per belt).",
+      "effects": [
+        { "type": "ConveyorSpeed", "value": 0.2 }
+      ],
+      "prerequisites": ["transportation_6"],
+      "depth_in_tree": 9,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "transportation_8",
+      "display_name": "Transportation VIII",
+      "branch": "Engineering",
+      "cost_base_currency": 2190000,
+      "duration_seconds": 5647,
+      "description": "Belts run 260% as fast as at the start of the run (5.2 items/s per belt).",
+      "effects": [
+        { "type": "ConveyorSpeed", "value": 0.2 }
+      ],
+      "prerequisites": ["transportation_7"],
+      "depth_in_tree": 10,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "transportation_9",
+      "display_name": "Transportation IX",
+      "branch": "Engineering",
+      "cost_base_currency": 3500000,
+      "duration_seconds": 7342,
+      "description": "Belts run 280% as fast as at the start of the run (5.6 items/s per belt).",
+      "effects": [
+        { "type": "ConveyorSpeed", "value": 0.2 }
+      ],
+      "prerequisites": ["transportation_8"],
+      "depth_in_tree": 11,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "transportation_10",
+      "display_name": "Transportation X",
+      "branch": "Engineering",
+      "cost_base_currency": 5610000,
+      "duration_seconds": 9544,
+      "description": "Belts run 300% as fast as at the start of the run (6.0 items/s per belt).",
+      "effects": [
+        { "type": "ConveyorSpeed", "value": 0.2 }
+      ],
+      "prerequisites": ["transportation_9"],
+      "depth_in_tree": 12,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "overpasses",
+      "display_name": "Overpasses I",
+      "branch": "Engineering",
+      "cost_base_currency": 600000,
+      "duration_seconds": 900,
+      "description": "Raise a belt over others. While drawing a belt, tap Up to lay the next straight stretch as an overpass that crosses up to 4 tiles of belts.",
+      "prerequisites": ["transportation_2"],
+      "depth_in_tree": 5,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "Lift the field lattice off the floor and it carries its current through the air: belts can cross without touching.",
       "icon_path": "TODO",
       "block": "foundations",
-      "world": "world_physics"
+      "world": "world_physics",
+      "track": "improvement",
+      "effects": [
+        { "type": "OverpassSpan", "value": 4 }
+      ],
+      "advances_curve": false,
+      "planned": true
     },
     {
       "id": "overpasses_ii",
       "display_name": "Overpasses II",
       "branch": "Engineering",
-      "cost_base_currency": 4000000,
-      "duration_seconds": 300,
-      "description": "Overpasses cross up to 8 tiles.",
+      "cost_base_currency": 1200000,
+      "duration_seconds": 1170,
+      "description": "Overpasses cross up to 6 tiles.",
       "prerequisites": ["overpasses"],
-      "depth_in_tree": 2,
+      "depth_in_tree": 6,
       "cost_prestige_currency": 0,
       "unlocks_items": [],
       "unlocks_recipes": [],
       "unlocks_buildings": [],
-      "unlocks_grid_expansion": 0,
+      "unlocks_grid_expansion": false,
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "A stiffer lattice holds its shape across a longer gap.",
       "icon_path": "TODO",
       "block": "foundations",
-      "world": "world_physics"
+      "world": "world_physics",
+      "track": "improvement",
+      "effects": [
+        { "type": "OverpassSpan", "value": 2 }
+      ],
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "overpasses_iii",
+      "display_name": "Overpasses III",
+      "branch": "Engineering",
+      "cost_base_currency": 2400000,
+      "duration_seconds": 1521,
+      "description": "Overpasses cross up to 8 tiles.",
+      "prerequisites": ["overpasses_ii"],
+      "depth_in_tree": 7,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "Lift the field lattice off the floor and it carries its current through the air: belts can cross without touching.",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "effects": [
+        { "type": "OverpassSpan", "value": 2 }
+      ],
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "overpasses_iv",
+      "display_name": "Overpasses IV",
+      "branch": "Engineering",
+      "cost_base_currency": 4800000,
+      "duration_seconds": 1977,
+      "description": "Overpasses cross up to 10 tiles.",
+      "prerequisites": ["overpasses_iii"],
+      "depth_in_tree": 8,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "Lift the field lattice off the floor and it carries its current through the air: belts can cross without touching.",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "effects": [
+        { "type": "OverpassSpan", "value": 2 }
+      ],
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "overpasses_v",
+      "display_name": "Overpasses V",
+      "branch": "Engineering",
+      "cost_base_currency": 9600000,
+      "duration_seconds": 2570,
+      "description": "Overpasses cross up to 12 tiles.",
+      "prerequisites": ["overpasses_iv"],
+      "depth_in_tree": 9,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "Lift the field lattice off the floor and it carries its current through the air: belts can cross without touching.",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "effects": [
+        { "type": "OverpassSpan", "value": 2 }
+      ],
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "appraisal_1",
+      "display_name": "Appraisal I",
+      "branch": "Engineering",
+      "cost_base_currency": 81600,
+      "duration_seconds": 900,
+      "description": "Every item is worth 120% of its base price: the Demon, surplus sales and net worth all pay more.",
+      "effects": [
+        { "type": "ItemValue", "value": 0.2 }
+      ],
+      "prerequisites": ["fusion_i"],
+      "depth_in_tree": 4,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "appraisal_2",
+      "display_name": "Appraisal II",
+      "branch": "Engineering",
+      "cost_base_currency": 131000,
+      "duration_seconds": 1170,
+      "description": "Every item is worth 140% of its base price: the Demon, surplus sales and net worth all pay more.",
+      "effects": [
+        { "type": "ItemValue", "value": 0.2 }
+      ],
+      "prerequisites": ["appraisal_1"],
+      "depth_in_tree": 5,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "appraisal_3",
+      "display_name": "Appraisal III",
+      "branch": "Engineering",
+      "cost_base_currency": 209000,
+      "duration_seconds": 1521,
+      "description": "Every item is worth 160% of its base price: the Demon, surplus sales and net worth all pay more.",
+      "effects": [
+        { "type": "ItemValue", "value": 0.2 }
+      ],
+      "prerequisites": ["appraisal_2"],
+      "depth_in_tree": 6,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "appraisal_4",
+      "display_name": "Appraisal IV",
+      "branch": "Engineering",
+      "cost_base_currency": 334000,
+      "duration_seconds": 1977,
+      "description": "Every item is worth 180% of its base price: the Demon, surplus sales and net worth all pay more.",
+      "effects": [
+        { "type": "ItemValue", "value": 0.2 }
+      ],
+      "prerequisites": ["appraisal_3"],
+      "depth_in_tree": 7,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "appraisal_5",
+      "display_name": "Appraisal V",
+      "branch": "Engineering",
+      "cost_base_currency": 535000,
+      "duration_seconds": 2570,
+      "description": "Every item is worth 200% of its base price: the Demon, surplus sales and net worth all pay more.",
+      "effects": [
+        { "type": "ItemValue", "value": 0.2 }
+      ],
+      "prerequisites": ["appraisal_4"],
+      "depth_in_tree": 8,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "appraisal_6",
+      "display_name": "Appraisal VI",
+      "branch": "Engineering",
+      "cost_base_currency": 856000,
+      "duration_seconds": 3342,
+      "description": "Every item is worth 220% of its base price: the Demon, surplus sales and net worth all pay more.",
+      "effects": [
+        { "type": "ItemValue", "value": 0.2 }
+      ],
+      "prerequisites": ["appraisal_5"],
+      "depth_in_tree": 9,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "appraisal_7",
+      "display_name": "Appraisal VII",
+      "branch": "Engineering",
+      "cost_base_currency": 1370000,
+      "duration_seconds": 4344,
+      "description": "Every item is worth 240% of its base price: the Demon, surplus sales and net worth all pay more.",
+      "effects": [
+        { "type": "ItemValue", "value": 0.2 }
+      ],
+      "prerequisites": ["appraisal_6"],
+      "depth_in_tree": 10,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "appraisal_8",
+      "display_name": "Appraisal VIII",
+      "branch": "Engineering",
+      "cost_base_currency": 2190000,
+      "duration_seconds": 5647,
+      "description": "Every item is worth 260% of its base price: the Demon, surplus sales and net worth all pay more.",
+      "effects": [
+        { "type": "ItemValue", "value": 0.2 }
+      ],
+      "prerequisites": ["appraisal_7"],
+      "depth_in_tree": 11,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "appraisal_9",
+      "display_name": "Appraisal IX",
+      "branch": "Engineering",
+      "cost_base_currency": 3500000,
+      "duration_seconds": 7342,
+      "description": "Every item is worth 280% of its base price: the Demon, surplus sales and net worth all pay more.",
+      "effects": [
+        { "type": "ItemValue", "value": 0.2 }
+      ],
+      "prerequisites": ["appraisal_8"],
+      "depth_in_tree": 12,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "appraisal_10",
+      "display_name": "Appraisal X",
+      "branch": "Engineering",
+      "cost_base_currency": 5610000,
+      "duration_seconds": 9544,
+      "description": "Every item is worth 300% of its base price: the Demon, surplus sales and net worth all pay more.",
+      "effects": [
+        { "type": "ItemValue", "value": 0.2 }
+      ],
+      "prerequisites": ["appraisal_9"],
+      "depth_in_tree": 13,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "grid_expansion_1",
+      "display_name": "Grid Expansion I",
+      "branch": "Engineering",
+      "cost_base_currency": 1500,
+      "duration_seconds": 900,
+      "description": "Build on a 16x16 area of this world's map (one more tile on each side).",
+      "effects": [
+        { "type": "BuildArea", "value": 1 }
+      ],
+      "prerequisites": ["automation_i"],
+      "depth_in_tree": 3,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "grid_expansion_2",
+      "display_name": "Grid Expansion II",
+      "branch": "Engineering",
+      "cost_base_currency": 6000,
+      "duration_seconds": 1170,
+      "description": "Build on a 18x18 area of this world's map (one more tile on each side).",
+      "effects": [
+        { "type": "BuildArea", "value": 1 }
+      ],
+      "prerequisites": ["grid_expansion_1"],
+      "depth_in_tree": 4,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "grid_expansion_3",
+      "display_name": "Grid Expansion III",
+      "branch": "Engineering",
+      "cost_base_currency": 24000,
+      "duration_seconds": 1521,
+      "description": "Build on a 20x20 area of this world's map (one more tile on each side).",
+      "effects": [
+        { "type": "BuildArea", "value": 1 }
+      ],
+      "prerequisites": ["grid_expansion_2"],
+      "depth_in_tree": 5,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "grid_expansion_4",
+      "display_name": "Grid Expansion IV",
+      "branch": "Engineering",
+      "cost_base_currency": 96000,
+      "duration_seconds": 1977,
+      "description": "Build on the whole 22x22 map of this world.",
+      "effects": [
+        { "type": "BuildArea", "value": 1 }
+      ],
+      "prerequisites": ["grid_expansion_3"],
+      "depth_in_tree": 6,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "foundations",
+      "world": "world_physics",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
     }
   ],
 
@@ -2757,7 +3562,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "One of two quark flavours that compose protons and neutrons. Carries a +2/3 electric charge. Quarks are permanently confined — they cannot exist freely outside a hadron.",
-      "base_sell_value": 1.0,
+      "base_sell_value": 2.5,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics"
     },
@@ -2782,7 +3587,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "The heavier of the two light quarks, carrying a -1/3 electric charge. Two down quarks and one up quark bind together to form a neutron.",
-      "base_sell_value": 1.0,
+      "base_sell_value": 2.5,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics"
     },
@@ -2807,7 +3612,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "A fundamental lepton with a -1 charge. Orbits the nucleus of atoms and determines all chemical bonding behaviour. No internal structure has ever been detected.",
-      "base_sell_value": 1.0,
+      "base_sell_value": 2.5,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics"
     },
@@ -2833,7 +3638,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "A baryon composed of two up quarks and one down quark, bound by the strong nuclear force. The number of protons in a nucleus defines which element it is — this number is the atomic number.",
-      "base_sell_value": 3.0,
+      "base_sell_value": 7.5,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics"
     },
@@ -2858,7 +3663,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "A baryon composed of one up quark and two down quarks. Electrically neutral. Adding or removing neutrons from a nucleus produces isotopes of the same element.",
-      "base_sell_value": 3.0,
+      "base_sell_value": 7.5,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics"
     },
@@ -2884,7 +3689,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "The simplest and most abundant element in the universe. One proton, one electron — the starting point for all atomic chemistry. The primary fuel of stars.",
-      "base_sell_value": 5.0,
+      "base_sell_value": 12.5,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics"
     },
@@ -2909,7 +3714,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "The second lightest element, produced in stellar cores through hydrogen fusion. A noble gas — chemically inert. Its nucleus (2 protons + 2 neutrons) is identical to an alpha particle.",
-      "base_sell_value": 15.0,
+      "base_sell_value": 40.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics"
     },
@@ -2934,7 +3739,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "A soft alkali metal and the lightest solid element. Critical in battery technology — the backbone of rechargeable batteries used in every mobile device.",
-      "base_sell_value": 79.0,
+      "base_sell_value": 108.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -2960,7 +3765,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "The basis of all organic chemistry. Carbon's ability to form four bonds makes it the backbone of life. Also exists as graphite, diamond, and graphene.",
-      "base_sell_value": 160.0,
+      "base_sell_value": 400.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics"
     },
@@ -2985,7 +3790,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "The third most abundant element in the universe. Highly reactive and essential for combustion and respiration. Makes up 21% of Earth's atmosphere.",
-      "base_sell_value": 351.0,
+      "base_sell_value": 614.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -3011,7 +3816,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "A semiconductor at the heart of modern electronics. Silicon wafers are the foundation of processors, solar cells, and transistors.",
-      "base_sell_value": 1400.0,
+      "base_sell_value": 1730.0,
       "isotope_sell_multiplier": 1.0,
       "planned": true
     },
@@ -3036,7 +3841,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "The most common element on Earth by mass. The endpoint of stellar fusion — stars cannot fuse elements heavier than iron without consuming more energy than they produce.",
-      "base_sell_value": 333000.0,
+      "base_sell_value": 334000.0,
       "isotope_sell_multiplier": 1.0,
       "planned": true
     },
@@ -3088,7 +3893,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "A stable isotope of hydrogen with one added neutron. Found naturally in heavy water. An essential fuel for nuclear fusion reactions alongside tritium.",
-      "base_sell_value": 4.0,
+      "base_sell_value": 10.0,
       "isotope_sell_multiplier": 0.8,
       "world": "world_physics"
     },
@@ -3193,7 +3998,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Harder than steel and lighter than aluminium. Beryllium is transparent to X-rays and used in nuclear reactor reflectors. Toxic in dust form — handle with care.",
-      "base_sell_value": 167.0,
+      "base_sell_value": 203.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -3219,7 +4024,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "A metalloid bridging metals and nonmetals. Boron carbide is one of the hardest materials known. Boron-10 absorbs neutrons, making it essential for nuclear reactor control rods.",
-      "base_sell_value": 276.0,
+      "base_sell_value": 320.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -3245,7 +4050,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "78% of Earth's atmosphere. Nitrogen is the limiting nutrient in agriculture — the Haber process that synthesises ammonia from it feeds half of humanity.",
-      "base_sell_value": 313.0,
+      "base_sell_value": 561.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -3271,7 +4076,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "The most abundant metal in Earth's crust, yet rare in pure form before electrolysis was discovered. Lightweight and corrosion-resistant — the backbone of aerospace and packaging.",
-      "base_sell_value": 1280.0,
+      "base_sell_value": 1600.0,
       "isotope_sell_multiplier": 1.0,
       "planned": true
     },
@@ -3296,7 +4101,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "A transition metal with strong magnetic properties. Critical in stainless steel, lithium-nickel battery cathodes, and superalloys that survive jet engine temperatures.",
-      "base_sell_value": 286000.0,
+      "base_sell_value": 287000.0,
       "isotope_sell_multiplier": 1.0,
       "planned": true
     },
@@ -3321,7 +4126,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "The best electrical conductor among common metals. In our Quantum Foundry, copper is synthesised atom by atom — ironic, given it is the cheapest ore in simpler mining games.",
-      "base_sell_value": 275000.0,
+      "base_sell_value": 276000.0,
       "isotope_sell_multiplier": 1.0,
       "planned": true
     },
@@ -3346,7 +4151,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Zinc galvanises steel against corrosion and is half of brass alloy. Essential in human biology as a cofactor in hundreds of enzymes.",
-      "base_sell_value": 264000.0,
+      "base_sell_value": 265000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -3372,7 +4177,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "The highest electrical and thermal conductivity of any element. Used in solar panel contacts, antibacterial coatings, and high-performance circuit connections.",
-      "base_sell_value": 143000.0,
+      "base_sell_value": 144000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -3398,7 +4203,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Chemically inert, immune to corrosion, and malleable beyond any other metal. Every connector in space hardware is gold-plated. Its rarity is a product of neutron star collisions.",
-      "base_sell_value": 12200.0,
+      "base_sell_value": 12300.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -3424,7 +4229,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "The premier catalytic metal. Platinum in catalytic converters eliminates toxic exhaust. In fuel cells it enables hydrogen-oxygen reactions at room temperature. Rarer than gold.",
-      "base_sell_value": 15400.0,
+      "base_sell_value": 15500.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -3450,7 +4255,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "The highest melting point of any element — 3,422°C. Rocket nozzles, light filaments, and plasma-facing components in fusion reactors all rely on tungsten's thermal extremity.",
-      "base_sell_value": 28700.0,
+      "base_sell_value": 28800.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4078,7 +4883,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Fluorine (F), element number 9 with mass number 19. Forged by fusion, climbing the ladder toward iron, the most stable nucleus.",
-      "base_sell_value": 563.0,
+      "base_sell_value": 833.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4104,7 +4909,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Neon (Ne), element number 10 with mass number 20. Forged by fusion, climbing the ladder toward iron, the most stable nucleus.",
-      "base_sell_value": 600.0,
+      "base_sell_value": 885.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4130,7 +4935,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Sodium (Na), element number 11 with mass number 23. Forged by fusion, climbing the ladder toward iron, the most stable nucleus.",
-      "base_sell_value": 883.0,
+      "base_sell_value": 1180.0,
       "isotope_sell_multiplier": 1.0,
       "planned": true
     },
@@ -4155,7 +4960,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Magnesium (Mg), element number 12 with mass number 24. Forged by fusion, climbing the ladder toward iron, the most stable nucleus.",
-      "base_sell_value": 924.0,
+      "base_sell_value": 1240.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4181,7 +4986,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Phosphorus (P), element number 15 with mass number 31. Forged by fusion, climbing the ladder toward iron, the most stable nucleus.",
-      "base_sell_value": 1900.0,
+      "base_sell_value": 2240.0,
       "isotope_sell_multiplier": 1.0,
       "planned": true
     },
@@ -4206,7 +5011,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Sulfur (S), element number 16 with mass number 32. Forged by fusion, climbing the ladder toward iron, the most stable nucleus.",
-      "base_sell_value": 1950.0,
+      "base_sell_value": 2310.0,
       "isotope_sell_multiplier": 1.0,
       "planned": true
     },
@@ -4231,7 +5036,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Chlorine (Cl), element number 17 with mass number 35. Forged by fusion, climbing the ladder toward iron, the most stable nucleus.",
-      "base_sell_value": 2540.0,
+      "base_sell_value": 2900.0,
       "isotope_sell_multiplier": 1.0,
       "planned": true
     },
@@ -4256,7 +5061,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Argon (Ar), element number 18 with mass number 40. Forged by fusion, climbing the ladder toward iron, the most stable nucleus.",
-      "base_sell_value": 2660.0,
+      "base_sell_value": 3040.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4282,7 +5087,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Potassium (K), element number 19 with mass number 39. Forged by fusion, climbing the ladder toward iron, the most stable nucleus.",
-      "base_sell_value": 3350.0,
+      "base_sell_value": 3740.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4308,7 +5113,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Calcium (Ca), element number 20 with mass number 40. Forged by fusion, climbing the ladder toward iron, the most stable nucleus.",
-      "base_sell_value": 3410.0,
+      "base_sell_value": 3810.0,
       "isotope_sell_multiplier": 1.0,
       "planned": true
     },
@@ -4333,7 +5138,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Scandium (Sc), element number 21 with mass number 45. Forged by fusion, climbing the ladder toward iron, the most stable nucleus.",
-      "base_sell_value": 4220.0,
+      "base_sell_value": 4630.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4359,7 +5164,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Titanium (Ti), element number 22 with mass number 48. Forged by fusion, climbing the ladder toward iron, the most stable nucleus.",
-      "base_sell_value": 4490.0,
+      "base_sell_value": 4910.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4385,7 +5190,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Vanadium (V), element number 23 with mass number 51. Forged by fusion, climbing the ladder toward iron, the most stable nucleus.",
-      "base_sell_value": 5560.0,
+      "base_sell_value": 5990.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4411,7 +5216,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Chromium (Cr), element number 24 with mass number 52. Forged by fusion, climbing the ladder toward iron, the most stable nucleus.",
-      "base_sell_value": 5770.0,
+      "base_sell_value": 6220.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4437,7 +5242,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Manganese (Mn), element number 25 with mass number 55. Forged by fusion, climbing the ladder toward iron, the most stable nucleus.",
-      "base_sell_value": 7100.0,
+      "base_sell_value": 7550.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4463,7 +5268,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Cobalt (Co), element number 27 with mass number 59. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 298000.0,
+      "base_sell_value": 299000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4489,7 +5294,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Gallium (Ga), element number 31 with mass number 69. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 255000.0,
+      "base_sell_value": 256000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4515,7 +5320,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Germanium (Ge), element number 32 with mass number 74. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 246000.0,
+      "base_sell_value": 247000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4541,7 +5346,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Arsenic (As), element number 33 with mass number 75. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 238000.0,
+      "base_sell_value": 239000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4567,7 +5372,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Selenium (Se), element number 34 with mass number 80. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 230000.0,
+      "base_sell_value": 231000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4593,7 +5398,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Bromine (Br), element number 35 with mass number 79. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 222000.0,
+      "base_sell_value": 223000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4619,7 +5424,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Krypton (Kr), element number 36 with mass number 84. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 214000.0,
+      "base_sell_value": 215000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4645,7 +5450,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Rubidium (Rb), element number 37 with mass number 85. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 207000.0,
+      "base_sell_value": 208000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4671,7 +5476,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Strontium (Sr), element number 38 with mass number 88. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 200000.0,
+      "base_sell_value": 201000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4697,7 +5502,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Yttrium (Y), element number 39 with mass number 89. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 193000.0,
+      "base_sell_value": 194000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4723,7 +5528,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Zirconium (Zr), element number 40 with mass number 90. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 186000.0,
+      "base_sell_value": 187000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4749,7 +5554,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Niobium (Nb), element number 41 with mass number 93. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 179000.0,
+      "base_sell_value": 180000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4775,7 +5580,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Molybdenum (Mo), element number 42 with mass number 98. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 173000.0,
+      "base_sell_value": 174000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4801,7 +5606,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Technetium (Tc), element number 43 with mass number 98. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 167000.0,
+      "base_sell_value": 168000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4827,7 +5632,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Ruthenium (Ru), element number 44 with mass number 102. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 161000.0,
+      "base_sell_value": 162000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4853,7 +5658,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Rhodium (Rh), element number 45 with mass number 103. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 155000.0,
+      "base_sell_value": 156000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4879,7 +5684,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Palladium (Pd), element number 46 with mass number 106. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 149000.0,
+      "base_sell_value": 150000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4905,7 +5710,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Cadmium (Cd), element number 48 with mass number 114. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 137000.0,
+      "base_sell_value": 138000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4931,7 +5736,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Indium (In), element number 49 with mass number 115. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 132000.0,
+      "base_sell_value": 133000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4957,7 +5762,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Tin (Sn), element number 50 with mass number 120. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 127000.0,
+      "base_sell_value": 128000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -4983,7 +5788,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Antimony (Sb), element number 51 with mass number 121. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 122000.0,
+      "base_sell_value": 123000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5009,7 +5814,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Tellurium (Te), element number 52 with mass number 130. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 117000.0,
+      "base_sell_value": 118000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5035,7 +5840,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Iodine (I), element number 53 with mass number 127. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 112000.0,
+      "base_sell_value": 113000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5061,7 +5866,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Xenon (Xe), element number 54 with mass number 132. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 107000.0,
+      "base_sell_value": 108000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5087,7 +5892,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Cesium (Cs), element number 55 with mass number 133. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 102000.0,
+      "base_sell_value": 103000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5113,7 +5918,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Barium (Ba), element number 56 with mass number 138. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 97100.0,
+      "base_sell_value": 97300.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5139,7 +5944,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Lanthanum (La), element number 57 with mass number 139. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 92800.0,
+      "base_sell_value": 93000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5165,7 +5970,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Cerium (Ce), element number 58 with mass number 140. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 88600.0,
+      "base_sell_value": 88800.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5191,7 +5996,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Praseodymium (Pr), element number 59 with mass number 141. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 84400.0,
+      "base_sell_value": 84500.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5217,7 +6022,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Neodymium (Nd), element number 60 with mass number 142. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 80300.0,
+      "base_sell_value": 80400.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5243,7 +6048,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Promethium (Pm), element number 61 with mass number 145. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 76300.0,
+      "base_sell_value": 76400.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5269,7 +6074,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Samarium (Sm), element number 62 with mass number 152. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 72300.0,
+      "base_sell_value": 72400.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5295,7 +6100,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Europium (Eu), element number 63 with mass number 153. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 68400.0,
+      "base_sell_value": 68500.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5321,7 +6126,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Gadolinium (Gd), element number 64 with mass number 158. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 64600.0,
+      "base_sell_value": 64700.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5347,7 +6152,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Terbium (Tb), element number 65 with mass number 159. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 60800.0,
+      "base_sell_value": 60900.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5373,7 +6178,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Dysprosium (Dy), element number 66 with mass number 164. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 57100.0,
+      "base_sell_value": 57200.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5399,7 +6204,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Holmium (Ho), element number 67 with mass number 165. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 53400.0,
+      "base_sell_value": 53500.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5425,7 +6230,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Erbium (Er), element number 68 with mass number 166. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 49700.0,
+      "base_sell_value": 49800.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5451,7 +6256,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Thulium (Tm), element number 69 with mass number 169. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 46100.0,
+      "base_sell_value": 46200.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5477,7 +6282,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Ytterbium (Yb), element number 70 with mass number 174. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 42500.0,
+      "base_sell_value": 42600.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5503,7 +6308,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Lutetium (Lu), element number 71 with mass number 175. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 39000.0,
+      "base_sell_value": 39100.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5529,7 +6334,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Hafnium (Hf), element number 72 with mass number 180. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 35500.0,
+      "base_sell_value": 35600.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5555,7 +6360,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Tantalum (Ta), element number 73 with mass number 181. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 32100.0,
+      "base_sell_value": 32200.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5581,7 +6386,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Rhenium (Re), element number 75 with mass number 187. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 25300.0,
+      "base_sell_value": 25400.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5607,7 +6412,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Osmium (Os), element number 76 with mass number 192. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 22000.0,
+      "base_sell_value": 22100.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5633,7 +6438,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Iridium (Ir), element number 77 with mass number 193. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 18700.0,
+      "base_sell_value": 18800.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5659,7 +6464,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Mercury (Hg), element number 80 with mass number 202. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 8950.0,
+      "base_sell_value": 8960.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5737,7 +6542,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Bismuth (Bi), element number 83 with mass number 209. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 5600.0,
+      "base_sell_value": 5610.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5841,7 +6646,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Francium (Fr), element number 87 with mass number 223. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 4790.0,
+      "base_sell_value": 4800.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5893,7 +6698,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Actinium (Ac), element number 89 with mass number 227. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 4420.0,
+      "base_sell_value": 4430.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5945,7 +6750,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Protactinium (Pa), element number 91 with mass number 231. A fission fragment on the long descent from the heavy actinides back toward iron.",
-      "base_sell_value": 4050.0,
+      "base_sell_value": 4060.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5997,7 +6802,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Americium (Am), element number 95 with mass number 243. Bred neutron-by-neutron beyond uranium; its value climbs past iron.",
-      "base_sell_value": 1380000.0,
+      "base_sell_value": 1390000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6023,7 +6828,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Curium (Cm), element number 96 with mass number 247. Bred neutron-by-neutron beyond uranium; its value climbs past iron.",
-      "base_sell_value": 1550000.0,
+      "base_sell_value": 1560000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6049,7 +6854,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Berkelium (Bk), element number 97 with mass number 247. Bred neutron-by-neutron beyond uranium; its value climbs past iron.",
-      "base_sell_value": 1710000.0,
+      "base_sell_value": 1720000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6075,7 +6880,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Californium (Cf), element number 98 with mass number 251. Bred neutron-by-neutron beyond uranium; its value climbs past iron.",
-      "base_sell_value": 1930000.0,
+      "base_sell_value": 1940000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6101,7 +6906,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Einsteinium (Es), element number 99 with mass number 252. Bred neutron-by-neutron beyond uranium; its value climbs past iron.",
-      "base_sell_value": 2160000.0,
+      "base_sell_value": 2170000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6127,7 +6932,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Fermium (Fm), element number 100 with mass number 257. Bred neutron-by-neutron beyond uranium; its value climbs past iron.",
-      "base_sell_value": 2480000.0,
+      "base_sell_value": 2490000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6153,7 +6958,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Mendelevium (Md), element number 101 with mass number 258. A superheavy nucleus forced together in the accelerator: vanishingly unstable, immensely valued.",
-      "base_sell_value": 2820000.0,
+      "base_sell_value": 2830000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6179,7 +6984,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Nobelium (No), element number 102 with mass number 259. A superheavy nucleus forced together in the accelerator: vanishingly unstable, immensely valued.",
-      "base_sell_value": 3240000.0,
+      "base_sell_value": 3250000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6205,7 +7010,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Lawrencium (Lr), element number 103 with mass number 266. A superheavy nucleus forced together in the accelerator: vanishingly unstable, immensely valued.",
-      "base_sell_value": 3830000.0,
+      "base_sell_value": 3840000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6231,7 +7036,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Rutherfordium (Rf), element number 104 with mass number 267. A superheavy nucleus forced together in the accelerator: vanishingly unstable, immensely valued.",
-      "base_sell_value": 4460000.0,
+      "base_sell_value": 4470000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6257,7 +7062,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Dubnium (Db), element number 105 with mass number 268. A superheavy nucleus forced together in the accelerator: vanishingly unstable, immensely valued.",
-      "base_sell_value": 5240000.0,
+      "base_sell_value": 5250000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6283,7 +7088,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Seaborgium (Sg), element number 106 with mass number 269. A superheavy nucleus forced together in the accelerator: vanishingly unstable, immensely valued.",
-      "base_sell_value": 6220000.0,
+      "base_sell_value": 6230000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6309,7 +7114,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Bohrium (Bh), element number 107 with mass number 270. A superheavy nucleus forced together in the accelerator: vanishingly unstable, immensely valued.",
-      "base_sell_value": 7460000.0,
+      "base_sell_value": 7470000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6335,7 +7140,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Hassium (Hs), element number 108 with mass number 269. A superheavy nucleus forced together in the accelerator: vanishingly unstable, immensely valued.",
-      "base_sell_value": 8980000.0,
+      "base_sell_value": 8990000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6361,7 +7166,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Meitnerium (Mt), element number 109 with mass number 278. A superheavy nucleus forced together in the accelerator: vanishingly unstable, immensely valued.",
-      "base_sell_value": 11400000.0,
+      "base_sell_value": 11500000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6387,7 +7192,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Darmstadtium (Ds), element number 110 with mass number 281. A superheavy nucleus forced together in the accelerator: vanishingly unstable, immensely valued.",
-      "base_sell_value": 14200000.0,
+      "base_sell_value": 14300000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6413,7 +7218,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Roentgenium (Rg), element number 111 with mass number 282. A superheavy nucleus forced together in the accelerator: vanishingly unstable, immensely valued.",
-      "base_sell_value": 17800000.0,
+      "base_sell_value": 17900000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6439,7 +7244,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Copernicium (Cn), element number 112 with mass number 285. A superheavy nucleus forced together in the accelerator: vanishingly unstable, immensely valued.",
-      "base_sell_value": 22900000.0,
+      "base_sell_value": 23000000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6465,7 +7270,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Nihonium (Nh), element number 113 with mass number 286. A superheavy nucleus forced together in the accelerator: vanishingly unstable, immensely valued.",
-      "base_sell_value": 29500000.0,
+      "base_sell_value": 29600000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6491,7 +7296,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Flerovium (Fl), element number 114 with mass number 289. A superheavy nucleus forced together in the accelerator: vanishingly unstable, immensely valued.",
-      "base_sell_value": 39000000.0,
+      "base_sell_value": 39100000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6517,7 +7322,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Moscovium (Mc), element number 115 with mass number 290. A superheavy nucleus forced together in the accelerator: vanishingly unstable, immensely valued.",
-      "base_sell_value": 52000000.0,
+      "base_sell_value": 52100000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6543,7 +7348,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Livermorium (Lv), element number 116 with mass number 293. A superheavy nucleus forced together in the accelerator: vanishingly unstable, immensely valued.",
-      "base_sell_value": 70900000.0,
+      "base_sell_value": 71000000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6569,7 +7374,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Tennessine (Ts), element number 117 with mass number 294. A superheavy nucleus forced together in the accelerator: vanishingly unstable, immensely valued.",
-      "base_sell_value": 97900000.0,
+      "base_sell_value": 98000000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -6595,7 +7400,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Oganesson (Og), element number 118 with mass number 294. A superheavy nucleus forced together in the accelerator: vanishingly unstable, immensely valued.",
-      "base_sell_value": 180000000.0,
+      "base_sell_value": 181000000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -7220,7 +8025,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Thorium-232 that has caught one neutron. It beta-decays within minutes into Protactinium-233, the first step of the thorium fuel cycle that breeds Uranium-233.",
-      "base_sell_value": 3780.0,
+      "base_sell_value": 3790.0,
       "isotope_sell_multiplier": 1.163,
       "world": "world_physics",
       "planned": true
@@ -7246,7 +8051,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Radium-226 plus one neutron. A neutron inside it turns into a proton (beta decay), making Actinium-227.",
-      "base_sell_value": 4140.0,
+      "base_sell_value": 4150.0,
       "isotope_sell_multiplier": 1.155,
       "world": "world_physics",
       "planned": true
@@ -7272,7 +8077,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "A neutron-heavy radon that beta-decays into Francium-223, the only francium found in nature.",
-      "base_sell_value": 4500.0,
+      "base_sell_value": 4510.0,
       "isotope_sell_multiplier": 1.148,
       "world": "world_physics",
       "planned": true
@@ -7324,7 +8129,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Lead-208 plus one neutron. It beta-decays into Bismuth-209, the heaviest element with a near-stable isotope.",
-      "base_sell_value": 5270.0,
+      "base_sell_value": 5280.0,
       "isotope_sell_multiplier": 1.139,
       "world": "world_physics",
       "planned": true
@@ -8406,8 +9211,9 @@
       "output_item": "up_quark",
       "output_quantity": 1,
       "byproducts": [],
-      "base_craft_time": 1.0,
-      "manual_craft_time": 1.0,
+      "base_craft_time": 2.5,
+      "manual_craft_time": 2.5,
+      "opening_chain": true,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 0.0,
       "valid_buildings": ["harvester"],
@@ -8416,7 +9222,8 @@
       "required_research": null,
       "unlocks_research": null,
       "is_simplified": false,
-      "simplification_note": ""
+      "simplification_note": "",
+      "collector_seconds": 2.5
     },
     {
       "id": "collect_down_quark",
@@ -8429,8 +9236,9 @@
       "output_item": "down_quark",
       "output_quantity": 1,
       "byproducts": [],
-      "base_craft_time": 1.0,
-      "manual_craft_time": 1.0,
+      "base_craft_time": 2.5,
+      "manual_craft_time": 2.5,
+      "opening_chain": true,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 0.0,
       "valid_buildings": ["harvester"],
@@ -8439,7 +9247,8 @@
       "required_research": null,
       "unlocks_research": null,
       "is_simplified": false,
-      "simplification_note": ""
+      "simplification_note": "",
+      "collector_seconds": 2.5
     },
     {
       "id": "collect_electron",
@@ -8452,8 +9261,9 @@
       "output_item": "electron",
       "output_quantity": 1,
       "byproducts": [],
-      "base_craft_time": 1.0,
-      "manual_craft_time": 1.0,
+      "base_craft_time": 2.5,
+      "manual_craft_time": 2.5,
+      "opening_chain": true,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 0.0,
       "valid_buildings": ["harvester"],
@@ -8462,7 +9272,8 @@
       "required_research": null,
       "unlocks_research": null,
       "is_simplified": false,
-      "simplification_note": ""
+      "simplification_note": "",
+      "collector_seconds": 2.5
     },
     {
       "id": "harvest_proton",
@@ -8475,8 +9286,9 @@
       "output_item": "proton",
       "output_quantity": 1,
       "byproducts": [],
-      "base_craft_time": 1.0,
-      "manual_craft_time": 1.0,
+      "base_craft_time": 2.5,
+      "manual_craft_time": 2.5,
+      "opening_chain": true,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 0.0,
       "valid_buildings": ["nucleon_harvester"],
@@ -8485,7 +9297,8 @@
       "required_research": "nucleon_harvesting",
       "unlocks_research": null,
       "is_simplified": false,
-      "simplification_note": ""
+      "simplification_note": "",
+      "collector_seconds": 2.5
     },
     {
       "id": "harvest_neutron",
@@ -8498,8 +9311,9 @@
       "output_item": "neutron",
       "output_quantity": 1,
       "byproducts": [],
-      "base_craft_time": 1.0,
-      "manual_craft_time": 1.0,
+      "base_craft_time": 2.5,
+      "manual_craft_time": 2.5,
+      "opening_chain": true,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 0.0,
       "valid_buildings": ["nucleon_harvester"],
@@ -8508,7 +9322,8 @@
       "required_research": "nucleon_harvesting",
       "unlocks_research": null,
       "is_simplified": false,
-      "simplification_note": ""
+      "simplification_note": "",
+      "collector_seconds": 2.5
     },
     {
       "_comment": "--- TIER 1: NUCLEON CRAFTING ---",
@@ -8525,8 +9340,9 @@
       "output_item": "proton",
       "output_quantity": 1,
       "byproducts": [],
-      "base_craft_time": 2.0,
-      "manual_craft_time": 1.0,
+      "base_craft_time": 5.0,
+      "manual_craft_time": 2.5,
+      "opening_chain": true,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 0.0,
       "valid_buildings": ["strong_force_combiner"],
@@ -8551,8 +9367,9 @@
       "output_item": "neutron",
       "output_quantity": 1,
       "byproducts": [],
-      "base_craft_time": 2.0,
-      "manual_craft_time": 1.0,
+      "base_craft_time": 5.0,
+      "manual_craft_time": 2.5,
+      "opening_chain": true,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 0.0,
       "valid_buildings": ["strong_force_combiner"],
@@ -8579,8 +9396,9 @@
       "output_item": "hydrogen",
       "output_quantity": 1,
       "byproducts": [],
-      "base_craft_time": 2.0,
-      "manual_craft_time": 2.0,
+      "base_craft_time": 5.0,
+      "manual_craft_time": 5.0,
+      "opening_chain": true,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 5.0,
       "_note_power": "5 eV = atomic_mass(1) × assembler_ev_per_mass_unit(5)",
@@ -8607,8 +9425,9 @@
       "output_item": "helium_4",
       "output_quantity": 1,
       "byproducts": [],
-      "base_craft_time": 4.0,
-      "manual_craft_time": 4.0,
+      "base_craft_time": 20.0,
+      "manual_craft_time": 20.0,
+      "opening_chain": true,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 20.0,
       "valid_buildings": ["atomic_assembler"],
@@ -8634,8 +9453,9 @@
       "output_item": "deuterium",
       "output_quantity": 1,
       "byproducts": [],
-      "base_craft_time": 2.0,
-      "manual_craft_time": 1.5,
+      "base_craft_time": 5.0,
+      "manual_craft_time": 3.75,
+      "opening_chain": true,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 10.0,
       "valid_buildings": ["atomic_assembler"],
@@ -10054,8 +10874,9 @@
         { "item": "neutrino", "quantity": 2 },
         { "item": "gamma_photon", "quantity": 2 }
       ],
-      "base_craft_time": 4.0,
-      "manual_craft_time": 2.0,
+      "base_craft_time": 10.0,
+      "manual_craft_time": 5.0,
+      "opening_chain": true,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 10.0,
       "valid_buildings": ["fusion_reactor"],
@@ -10081,8 +10902,9 @@
       "byproducts": [
         { "item": "gamma_photon", "quantity": 1 }
       ],
-      "base_craft_time": 6.0,
-      "manual_craft_time": 6.0,
+      "base_craft_time": 15.0,
+      "manual_craft_time": 15.0,
+      "opening_chain": true,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 30.0,
       "valid_buildings": ["fusion_reactor"],
@@ -10367,8 +11189,9 @@
       "byproducts": [
         { "item": "gamma_photon", "quantity": 1 }
       ],
-      "base_craft_time": 4.0,
-      "manual_craft_time": 1.0,
+      "base_craft_time": 10.0,
+      "manual_craft_time": 2.5,
+      "opening_chain": true,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 5.0,
       "valid_buildings": ["fusion_reactor"],
@@ -10784,8 +11607,9 @@
       "output_item": "neutron",
       "output_quantity": 1,
       "byproducts": [],
-      "base_craft_time": 1.0,
-      "manual_craft_time": 1.0,
+      "base_craft_time": 2.5,
+      "manual_craft_time": 2.5,
+      "opening_chain": true,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 0.0,
       "valid_buildings": ["harvester"],
@@ -10794,7 +11618,8 @@
       "required_research": "radioactive_isotopes",
       "unlocks_research": null,
       "is_simplified": false,
-      "simplification_note": ""
+      "simplification_note": "",
+      "collector_seconds": 2.5
     },
     {
       "id": "irradiate_thorium",
@@ -14821,7 +15646,9 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 300, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 1200, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 5000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 5000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 20000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 80000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": true,
       "special_upgrade_id": "nucleon_harvester",
@@ -14876,7 +15703,9 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 300, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 1200, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 5000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 5000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 20000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 80000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": "",
@@ -14929,7 +15758,9 @@
       "input_upgrade_levels": [
         { "level": 2, "max_input_items": 120, "cost_base_currency": 700, "cost_prestige_currency": 0 },
         { "level": 3, "max_input_items": 400, "cost_base_currency": 2800, "cost_prestige_currency": 0 },
-        { "level": 4, "max_input_items": 1500, "cost_base_currency": 11000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 11000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 44000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 176000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": "",
@@ -15144,12 +15975,16 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 10000, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 40000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 160000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 160000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 640000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 2560000, "cost_prestige_currency": 0 }
       ],
       "input_upgrade_levels": [
         { "level": 2, "max_input_items": 120, "cost_base_currency": 10000, "cost_prestige_currency": 0 },
         { "level": 3, "max_input_items": 400, "cost_base_currency": 40000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_input_items": 1500, "cost_base_currency": 160000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 160000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 640000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 2560000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -15209,12 +16044,16 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 200, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 800, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 3500, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 3500, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 14000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 56000, "cost_prestige_currency": 0 }
       ],
       "input_upgrade_levels": [
         { "level": 2, "max_input_items": 120, "cost_base_currency": 200, "cost_prestige_currency": 0 },
         { "level": 3, "max_input_items": 400, "cost_base_currency": 800, "cost_prestige_currency": 0 },
-        { "level": 4, "max_input_items": 1500, "cost_base_currency": 3500, "cost_prestige_currency": 0 }
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 3500, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 14000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 56000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -15438,12 +16277,16 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 700, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 2800, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 11000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 11000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 44000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 176000, "cost_prestige_currency": 0 }
       ],
       "input_upgrade_levels": [
         { "level": 2, "max_input_items": 120, "cost_base_currency": 700, "cost_prestige_currency": 0 },
         { "level": 3, "max_input_items": 400, "cost_base_currency": 2800, "cost_prestige_currency": 0 },
-        { "level": 4, "max_input_items": 1500, "cost_base_currency": 11000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 11000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 44000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 176000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -15500,12 +16343,16 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 100, "cost_base_currency": 1500, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 500, "cost_base_currency": 6000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 2500, "cost_base_currency": 24000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 2500, "cost_base_currency": 24000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 12500, "cost_base_currency": 96000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 62500, "cost_base_currency": 384000, "cost_prestige_currency": 0 }
       ],
       "input_upgrade_levels": [
         { "level": 2, "max_input_items": 120, "cost_base_currency": 1500, "cost_prestige_currency": 0 },
         { "level": 3, "max_input_items": 400, "cost_base_currency": 6000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_input_items": 1500, "cost_base_currency": 24000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 24000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 96000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 384000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -15621,12 +16468,16 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 35000, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 140000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 560000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 560000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 2240000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 8960000, "cost_prestige_currency": 0 }
       ],
       "input_upgrade_levels": [
         { "level": 2, "max_input_items": 120, "cost_base_currency": 35000, "cost_prestige_currency": 0 },
         { "level": 3, "max_input_items": 400, "cost_base_currency": 140000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_input_items": 1500, "cost_base_currency": 560000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 560000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 2240000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 8960000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -15683,12 +16534,16 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 35000, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 140000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 560000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 560000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 2240000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 8960000, "cost_prestige_currency": 0 }
       ],
       "input_upgrade_levels": [
         { "level": 2, "max_input_items": 120, "cost_base_currency": 35000, "cost_prestige_currency": 0 },
         { "level": 3, "max_input_items": 400, "cost_base_currency": 140000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_input_items": 1500, "cost_base_currency": 560000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 560000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 2240000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 8960000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -15745,12 +16600,16 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 35000, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 140000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 560000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 560000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 2240000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 8960000, "cost_prestige_currency": 0 }
       ],
       "input_upgrade_levels": [
         { "level": 2, "max_input_items": 120, "cost_base_currency": 35000, "cost_prestige_currency": 0 },
         { "level": 3, "max_input_items": 400, "cost_base_currency": 140000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_input_items": 1500, "cost_base_currency": 560000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 560000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 2240000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 8960000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -15807,12 +16666,16 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 35000, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 140000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 560000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 560000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 2240000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 8960000, "cost_prestige_currency": 0 }
       ],
       "input_upgrade_levels": [
         { "level": 2, "max_input_items": 120, "cost_base_currency": 35000, "cost_prestige_currency": 0 },
         { "level": 3, "max_input_items": 400, "cost_base_currency": 140000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_input_items": 1500, "cost_base_currency": 560000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 560000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 2240000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 8960000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -15869,12 +16732,16 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 35000, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 140000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 560000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 560000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 2240000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 8960000, "cost_prestige_currency": 0 }
       ],
       "input_upgrade_levels": [
         { "level": 2, "max_input_items": 120, "cost_base_currency": 35000, "cost_prestige_currency": 0 },
         { "level": 3, "max_input_items": 400, "cost_base_currency": 140000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_input_items": 1500, "cost_base_currency": 560000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 560000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 2240000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 8960000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -15931,12 +16798,16 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 100, "cost_base_currency": 700000, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 500, "cost_base_currency": 3500000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 2500, "cost_base_currency": 17500000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 2500, "cost_base_currency": 17500000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 12500, "cost_base_currency": 70000000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 62500, "cost_base_currency": 280000000, "cost_prestige_currency": 0 }
       ],
       "input_upgrade_levels": [
         { "level": 2, "max_input_items": 120, "cost_base_currency": 700000, "cost_prestige_currency": 0 },
         { "level": 3, "max_input_items": 400, "cost_base_currency": 3500000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_input_items": 1500, "cost_base_currency": 17500000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 17500000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 70000000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 280000000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -16055,12 +16926,16 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 3000, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 12000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 48000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 48000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 192000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 768000, "cost_prestige_currency": 0 }
       ],
       "input_upgrade_levels": [
         { "level": 2, "max_input_items": 120, "cost_base_currency": 3000, "cost_prestige_currency": 0 },
         { "level": 3, "max_input_items": 400, "cost_base_currency": 12000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_input_items": 1500, "cost_base_currency": 48000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 48000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 192000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 768000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -16119,12 +16994,16 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 10000, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 40000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 160000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 160000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 640000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 2560000, "cost_prestige_currency": 0 }
       ],
       "input_upgrade_levels": [
         { "level": 2, "max_input_items": 120, "cost_base_currency": 10000, "cost_prestige_currency": 0 },
         { "level": 3, "max_input_items": 400, "cost_base_currency": 40000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_input_items": 1500, "cost_base_currency": 160000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 160000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 640000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 2560000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -16177,7 +17056,9 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 15000, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 60000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 240000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 240000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 960000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 3840000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -16234,12 +17115,16 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 70000, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 280000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 1120000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 1120000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 4480000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 17920000, "cost_prestige_currency": 0 }
       ],
       "input_upgrade_levels": [
         { "level": 2, "max_input_items": 120, "cost_base_currency": 70000, "cost_prestige_currency": 0 },
         { "level": 3, "max_input_items": 400, "cost_base_currency": 280000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_input_items": 1500, "cost_base_currency": 1120000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 1120000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 4480000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 17920000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -16292,7 +17177,9 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 60000, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 240000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 960000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 960000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 3840000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 15360000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -16348,12 +17235,16 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 280000, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 1120000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 4480000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 4480000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 17920000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 71680000, "cost_prestige_currency": 0 }
       ],
       "input_upgrade_levels": [
         { "level": 2, "max_input_items": 120, "cost_base_currency": 280000, "cost_prestige_currency": 0 },
         { "level": 3, "max_input_items": 400, "cost_base_currency": 1120000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_input_items": 1500, "cost_base_currency": 4480000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 4480000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 17920000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 71680000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -16409,12 +17300,16 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 1120000, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 4480000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 17920000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 17920000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 71680000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 286720000, "cost_prestige_currency": 0 }
       ],
       "input_upgrade_levels": [
         { "level": 2, "max_input_items": 120, "cost_base_currency": 1120000, "cost_prestige_currency": 0 },
         { "level": 3, "max_input_items": 400, "cost_base_currency": 4480000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_input_items": 1500, "cost_base_currency": 17920000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 17920000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 71680000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 286720000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -16467,7 +17362,9 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 1500000, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 6000000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 24000000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 24000000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 96000000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 384000000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -16522,12 +17419,16 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 5600000, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 22400000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 89600000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 89600000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 358400000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 1433600000, "cost_prestige_currency": 0 }
       ],
       "input_upgrade_levels": [
         { "level": 2, "max_input_items": 120, "cost_base_currency": 5600000, "cost_prestige_currency": 0 },
         { "level": 3, "max_input_items": 400, "cost_base_currency": 22400000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_input_items": 1500, "cost_base_currency": 89600000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 89600000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 358400000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 1433600000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -16585,12 +17486,14 @@
       "storage_upgrade_levels": [
         { "level": 2, "max_output_items": 150, "cost_base_currency": 28000000, "cost_prestige_currency": 0 },
         { "level": 3, "max_output_items": 750, "cost_base_currency": 112000000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_output_items": 4000, "cost_base_currency": 448000000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 448000000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 1792000000, "cost_prestige_currency": 0 }
       ],
       "input_upgrade_levels": [
         { "level": 2, "max_input_items": 120, "cost_base_currency": 28000000, "cost_prestige_currency": 0 },
         { "level": 3, "max_input_items": 400, "cost_base_currency": 112000000, "cost_prestige_currency": 0 },
-        { "level": 4, "max_input_items": 1500, "cost_base_currency": 448000000, "cost_prestige_currency": 0 }
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 448000000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 1792000000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -16734,7 +17637,7 @@
         { "item": "up_quark", "weight": 0.5 },
         { "item": "down_quark", "weight": 0.5 }
       ],
-      "tap_cooldown_seconds": 1.5,
+      "tap_cooldown_seconds": 2.0,
       "field_color": "#FF6B35",
       "field_icon_path": "TODO",
       "_note_purchase": "Bought from the Build menu after field_synthesis. Always placed as a pair (one Harvester per quark flavour). Price = base x multiplier^(pairs bought this run).",
@@ -16752,7 +17655,7 @@
       "drops": [
         { "item": "electron", "weight": 1.0 }
       ],
-      "tap_cooldown_seconds": 1.5,
+      "tap_cooldown_seconds": 2.0,
       "field_color": "#4ECDC4",
       "field_icon_path": "TODO",
       "purchase_research": "field_synthesis",
@@ -16799,7 +17702,7 @@
       "drops": [
         { "item": "neutron", "weight": 1.0 }
       ],
-      "tap_cooldown_seconds": 2.0,
+      "tap_cooldown_seconds": 5.0,
       "field_color": "#B0BEC5",
       "field_icon_path": "TODO",
       "codex_entry": "Free neutrons streaming out of the decaying ore around it. Harvest them to feed the Isotopic Manipulator, or strip them from heavy elements yourself.",
@@ -17882,7 +18785,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Place the Strong Force Combiner anywhere on the grid. It will show as unpowered until you connect a generator — we will handle that next.",
+          "text": "Place the Strong Force Combiner on the glowing tiles, just above your quark Harvesters. It will show as unpowered until you connect a generator — we will handle that next.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -17960,7 +18863,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Run a conveyor from the Combiner's proton output to Maxwell's Demon. Protons sell for 3 entropy each - triple what a raw quark brings.",
+          "text": "Run a conveyor from the Combiner's proton output to Maxwell's Demon. Protons sell for 7.5 entropy each - triple what a raw quark brings.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -18033,7 +18936,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Connect the Atom Generator's output to Maxwell's Demon. Hydrogen sells for 5 entropy. A raw proton and electron would have sold for 4 — assembly adds one entropy per cycle, and that margin compounds as you scale.",
+          "text": "Connect the Atom Generator's output to Maxwell's Demon. Hydrogen sells for 12.5 entropy. A raw proton and electron would have sold for 10 — assembly adds 2.5 entropy per cycle, and that margin compounds as you scale.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -18080,7 +18983,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "The vacuum will give. Quark fields always form in pairs, one for each flavour you harvest. Open the Build menu and place a Quark Field Pair on two empty tiles.",
+          "text": "The vacuum will give. Quark fields always form in pairs, one for each flavour you harvest. Open the Build menu and place a Quark Field Pair on the two glowing tiles.",
           "portrait_path": "TODO",
           "pause_game": true,
           "highlight_target": "",
@@ -18088,7 +18991,7 @@
         },
         {
           "speaker_name": "The Architect",
-          "text": "Choose the spot well. Every field you place costs ten times the one before it.",
+          "text": "Every field you place costs ten times the one before it, so the glow marks a spot with room for its Harvesters and belts.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -18637,7 +19540,7 @@
         },
         {
           "speaker_name": "The Architect",
-          "text": "Feed the reactor Deuterium and it makes Helium. A second reactor fed that Helium makes Carbon: three Helium-4 for one Carbon, worth 160 entropy.",
+          "text": "Feed the reactor Deuterium and it makes Helium. A second reactor fed that Helium makes Carbon: three Helium-4 for one Carbon, worth 400 entropy.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -19277,7 +20180,7 @@
         "dialogue_id": "place_building_context",
         "pulse_button_id": "btn-place-harvester",
         "_comment": "Full: pan to the lepton field. The camera was left on the Demon by steps 26-28 and the field could sit off screen (#258).",
-        "highlight_target": "electron_field",
+        "highlight_target": "spot:harvester@6,8,0",
         "highlight_mode": "Full"
       }
     },
@@ -19304,11 +20207,11 @@
       "_comment": "Quark harvesters come before the Combiner (#192). min_count 3 = the electron Harvester + one per quark field. reward_entropy covers the Combiner + Basic Generator (200e + 150e) (#274).",
       "id": "place_quark_harvester",
       "reward_entropy": 350,
-      "hint": "Place a Harvester on each quark field. Set one to Up Quarks and the other to Down Quarks.",
+      "hint": "Place a Harvester on each glowing quark field. Set one to Up Quarks and the other to Down Quarks.",
       "advance_condition": { "type": "BuildingMin", "building_id": "harvester", "min_count": 3 },
       "on_enter": {
         "dialogue_id": "place_quark_harvester_context",
-        "pulse_button_id": "btn-place-harvester"
+        "pulse_button_id": "btn-place-harvester", "highlight_target": "spot:harvester@4,9,0;5,9,0", "highlight_mode": "Full"
       }
     },
     {
@@ -19320,22 +20223,22 @@
     },
     {
       "id": "place_sfc",
-      "hint": "Open the Build menu and place a Strong Force Combiner on the glowing tiles, between your quark Harvesters and Maxwell's Demon.",
+      "hint": "Open the Build menu and place a Strong Force Combiner on the glowing tiles, just above your quark Harvesters.",
       "advance_condition": { "type": "BuildingMin", "building_id": "strong_force_combiner", "min_count": 1 },
       "on_enter": {
         "dialogue_id": "place_sfc_context",
         "pulse_button_id": "btn-place-strong_force_combiner",
-        "highlight_target": "suggest:strong_force_combiner:harvester>maxwells_demon",
+        "highlight_target": "spot:strong_force_combiner@4,11,0",
         "highlight_mode": "Full"
       }
     },
     {
       "id": "place_generator",
-      "hint": "Place a Basic Generator within range of the Strong Force Combiner to power it.",
+      "hint": "Place a Basic Generator on the glowing tile, within range of the Strong Force Combiner, to power it.",
       "advance_condition": { "type": "BuildingMin", "building_id": "basic_generator", "min_count": 1 },
       "on_enter": {
         "dialogue_id": "place_generator_context",
-        "pulse_button_id": "btn-place-basic_generator"
+        "pulse_button_id": "btn-place-basic_generator", "highlight_target": "spot:basic_generator@5,13,0", "highlight_mode": "Full"
       }
     },
     {
@@ -19388,12 +20291,12 @@
     },
     {
       "id": "place_atom_generator",
-      "hint": "Place an Atom Generator on the glowing tiles, inside your Basic Generator's power range. The spot leaves room for a belt at each intake and at the output.",
+      "hint": "Place an Atom Generator on the glowing tiles, inside your Basic Generator's power range. It starts turned the right way: a belt fits at each intake and at the output.",
       "advance_condition": { "type": "BuildingMin", "building_id": "atomic_assembler", "min_count": 1 },
       "on_enter": {
         "dialogue_id": "place_atom_gen_context",
         "pulse_button_id": "btn-place-atomic_assembler",
-        "highlight_target": "power:atomic_assembler",
+        "highlight_target": "spot:atomic_assembler@7,12,3",
         "highlight_mode": "Full"
       }
     },
@@ -19460,9 +20363,9 @@
     },
     {
       "id": "place_quark_field_pair",
-      "hint": "Open the Build menu and place a Quark Field Pair on two empty tiles.",
+      "hint": "Open the Build menu and place a Quark Field Pair on the two glowing tiles.",
       "advance_condition": { "type": "FieldPurchasedMin", "field_id": "quark_field", "min_count": 1 },
-      "on_enter": { "dialogue_id": "field_synthesis_unlocked_context", "pulse_button_id": "btn-place-quark_field" }
+      "on_enter": { "dialogue_id": "field_synthesis_unlocked_context", "pulse_button_id": "btn-place-quark_field", "highlight_target": "spot:quark_field@4,14,1", "highlight_mode": "Full" }
     },
     {
       "id": "field_pair_placed",
@@ -19473,15 +20376,15 @@
     {
       "_comment": "Was only described in dialogue, so players reached craft_first_helium with no neutron source (#269). 5 Harvesters = lepton + first pair + new pair.",
       "id": "place_neutron_harvesters",
-      "hint": "Place a Harvester on each new quark field. Set one to Up Quarks and one to Down Quarks.",
+      "hint": "Place a Harvester on each new quark field, facing right. Set one to Up Quarks and one to Down Quarks.",
       "advance_condition": { "type": "BuildingMin", "building_id": "harvester", "min_count": 5 },
-      "on_enter": { "pulse_button_id": "btn-place-harvester" }
+      "on_enter": { "pulse_button_id": "btn-place-harvester", "highlight_target": "spot:harvester@4,14,1;4,15,1", "highlight_mode": "Full" }
     },
     {
       "id": "place_neutron_combiner",
-      "hint": "Place a second Strong Force Combiner near the new Harvesters, inside your generator's power range.",
+      "hint": "Place a second Strong Force Combiner on the glowing tiles, next to the new Harvesters.",
       "advance_condition": { "type": "BuildingMin", "building_id": "strong_force_combiner", "min_count": 2 },
-      "on_enter": { "pulse_button_id": "btn-place-strong_force_combiner", "highlight_target": "power:strong_force_combiner", "highlight_mode": "VisualOnly" }
+      "on_enter": { "pulse_button_id": "btn-place-strong_force_combiner", "highlight_target": "spot:strong_force_combiner@6,14,1", "highlight_mode": "Full" }
     },
     {
       "_comment": "Placing a Combiner leaves it with no recipe, and one with no recipe makes nothing, so Helium would stall later. combiner_recipe_set fires for any recipe, so read the live one (5 = neutron).",
@@ -19562,16 +20465,16 @@
     {
       "id": "place_fusion_reactor",
       "_comment": "#311: the glow is the powered open spot whose input is closest to the Atom Generator's output, wherever the player put it, so the Deuterium belt in route_deuterium_to_reactor stays short.",
-      "hint": "Place a Fusion Reactor (1,500 entropy) on the glowing tile next to your Atom Generator's output, inside your generator's power range.",
+      "hint": "Place a Fusion Reactor (1,500 entropy) on the glowing tile next to your Atom Generator's output.",
       "advance_condition": { "type": "BuildingMin", "building_id": "fusion_reactor", "min_count": 1 },
-      "on_enter": { "pulse_button_id": "btn-place-fusion_reactor", "highlight_target": "power:fusion_reactor@atomic_assembler", "highlight_mode": "Full" }
+      "on_enter": { "pulse_button_id": "btn-place-fusion_reactor", "highlight_target": "spot:fusion_reactor@8,13,3", "highlight_mode": "Full" }
     },
     {
-      "_comment": "Draw is now 2 Combiners 20 + Atom Generator 20 + Fusion Reactor 40 = 80 eV against one Basic Generator's 50. Without this step the whole factory browns out with no explanation.",
+      "_comment": "Draw is now 2 Combiners 20 + Atom Generator 20 + Fusion Reactor 40 = 80 eV against one Basic Generator's 50. Without this step the whole factory browns out with no explanation. A second generator (+50) or upgrading the first to Lv2 (100 eV, 400e) both do; the step waits for supply >= draw with every powered building in range.",
       "id": "power_for_fusion",
-      "hint": "Your factory needs 80 eV and one generator makes 50. Place a second Basic Generator so the reactor and everything near it stays powered.",
-      "advance_condition": { "type": "BuildingMin", "building_id": "basic_generator", "min_count": 2 },
-      "on_enter": { "pulse_button_id": "btn-place-basic_generator" }
+      "hint": "Your factory needs 80 eV and one generator makes 50. Place a second Basic Generator on the glowing tile, or upgrade the current one by selecting it, so the reactor and everything near it stays powered.",
+      "advance_condition": { "type": "PowerSatisfied" },
+      "on_enter": { "pulse_button_id": "btn-place-basic_generator", "highlight_target": "spot:basic_generator@8,11,0", "highlight_mode": "Full" }
     },
     {
       "id": "fusion_explained",
@@ -19598,14 +20501,14 @@
       "id": "place_carbon_reactor",
       "hint": "Place a second Fusion Reactor on the glowing tile next to the first one's output. It will fuse Helium into Carbon.",
       "advance_condition": { "type": "BuildingMin", "building_id": "fusion_reactor", "min_count": 2 },
-      "on_enter": { "pulse_button_id": "btn-place-fusion_reactor", "highlight_target": "power:fusion_reactor@fusion_reactor", "highlight_mode": "Full" }
+      "on_enter": { "pulse_button_id": "btn-place-fusion_reactor", "highlight_target": "spot:fusion_reactor@10,13,3", "highlight_mode": "Full" }
     },
     {
-      "_comment": "Draw is now 2 Combiners 20 + Atom Generator 20 + 2 Fusion Reactors 80 = 120 eV against two Basic Generators' 100.",
+      "_comment": "Draw is now 2 Combiners 20 + Atom Generator 20 + 2 Fusion Reactors 80 = 120 eV against 100 (two Basic Generators, or one at Lv2). Another generator near the new reactor, or an upgrade whose wider range reaches it, both do (PowerSatisfied).",
       "id": "power_for_carbon_reactor",
-      "hint": "Two reactors need 120 eV and your generators make 100. Place a third Basic Generator near the new reactor.",
-      "advance_condition": { "type": "BuildingMin", "building_id": "basic_generator", "min_count": 3 },
-      "on_enter": { "pulse_button_id": "btn-place-basic_generator" }
+      "hint": "Two reactors need 120 eV and your generators make 100. Place another Basic Generator on the glowing tile, or upgrade one by selecting it.",
+      "advance_condition": { "type": "PowerSatisfied" },
+      "on_enter": { "pulse_button_id": "btn-place-basic_generator", "highlight_target": "spot:basic_generator@9,14,0", "highlight_mode": "Full" }
     },
     {
       "_comment": "Set before routing: the reactor-to-reactor route glow picks its start and end from the reactors' recipes (Helium maker to Helium user).",
@@ -19631,7 +20534,7 @@
     },
     {
       "id": "route_carbon_to_demon",
-      "hint": "Belt the Carbon reactor's output into Maxwell's Demon. Each Carbon sells for 160 entropy.",
+      "hint": "Belt the Carbon reactor's output into Maxwell's Demon. Each Carbon sells for 400 entropy.",
       "advance_condition": { "type": "ConveyorLinked", "from_building_id": "fusion_reactor", "building_id": "maxwells_demon", "min_count": 1 },
       "on_enter": { "pulse_button_id": "btn-place-conveyor", "highlight_target": "route:fusion_reactor>maxwells_demon", "highlight_mode": "Full" }
     },

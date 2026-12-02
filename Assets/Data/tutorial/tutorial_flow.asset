@@ -1175,7 +1175,7 @@ MonoBehaviour:
       skipToId: 
     onEnter:
       dialogue: {fileID: 11400000, guid: 72d35512ec798ca4e9e9970d3e19e483, type: 2}
-      highlightTarget: electron_field
+      highlightTarget: spot:harvester@6,8,0
       highlightMode: 1
       blockCollection: 0
       collectionFilter: None
@@ -1254,8 +1254,8 @@ MonoBehaviour:
     isSubstep: 0
     rewardEntropy: 0
   - id: place_quark_harvester
-    hintText: Place a Harvester on each quark field. Set one to Up Quarks and the
-      other to Down Quarks.
+    hintText: Place a Harvester on each glowing quark field. Set one to Up Quarks
+      and the other to Down Quarks.
     advanceCondition:
       type: 5
       anyOf: 0
@@ -1275,8 +1275,8 @@ MonoBehaviour:
       skipToId: 
     onEnter:
       dialogue: {fileID: 11400000, guid: a4d074a0ff7fd374282d2b5741853fac, type: 2}
-      highlightTarget: 
-      highlightMode: 0
+      highlightTarget: spot:harvester@4,9,0;5,9,0
+      highlightMode: 1
       blockCollection: 0
       collectionFilter: None
       pulseButtonId: btn-place-harvester
@@ -1321,7 +1321,7 @@ MonoBehaviour:
     rewardEntropy: 0
   - id: place_sfc
     hintText: Open the Build menu and place a Strong Force Combiner on the glowing
-      tiles, between your quark Harvesters and Maxwell's Demon.
+      tiles, just above your quark Harvesters.
     advanceCondition:
       type: 5
       anyOf: 0
@@ -1341,7 +1341,7 @@ MonoBehaviour:
       skipToId: 
     onEnter:
       dialogue: {fileID: 11400000, guid: e4a40939b3f9df4438fd568bc1a239b1, type: 2}
-      highlightTarget: suggest:strong_force_combiner:harvester>maxwells_demon
+      highlightTarget: spot:strong_force_combiner@4,11,0
       highlightMode: 1
       blockCollection: 0
       collectionFilter: None
@@ -1353,8 +1353,8 @@ MonoBehaviour:
     isSubstep: 0
     rewardEntropy: 0
   - id: place_generator
-    hintText: Place a Basic Generator within range of the Strong Force Combiner to
-      power it.
+    hintText: Place a Basic Generator on the glowing tile, within range of the Strong
+      Force Combiner, to power it.
     advanceCondition:
       type: 5
       anyOf: 0
@@ -1374,8 +1374,8 @@ MonoBehaviour:
       skipToId: 
     onEnter:
       dialogue: {fileID: 11400000, guid: ea9f70166d59cdb41a727a3d7011a8f0, type: 2}
-      highlightTarget: 
-      highlightMode: 0
+      highlightTarget: spot:basic_generator@5,13,0
+      highlightMode: 1
       blockCollection: 0
       collectionFilter: None
       pulseButtonId: btn-place-basic_generator
@@ -1581,8 +1581,9 @@ MonoBehaviour:
     isSubstep: 0
     rewardEntropy: 0
   - id: place_atom_generator
-    hintText: Place an Atom Generator on the glowing tiles, inside your Basic Generator's
-      power range. The spot leaves room for a belt at each intake and at the output.
+    hintText: 'Place an Atom Generator on the glowing tiles, inside your Basic Generator''s
+      power range. It starts turned the right way: a belt fits at each intake and
+      at the output.'
     advanceCondition:
       type: 5
       anyOf: 0
@@ -1602,7 +1603,7 @@ MonoBehaviour:
       skipToId: 
     onEnter:
       dialogue: {fileID: 11400000, guid: 3de8bb1fc3fea6f4bba01d9e117d3e6a, type: 2}
-      highlightTarget: power:atomic_assembler
+      highlightTarget: spot:atomic_assembler@7,12,3
       highlightMode: 1
       blockCollection: 0
       collectionFilter: None
@@ -1840,7 +1841,8 @@ MonoBehaviour:
     isSubstep: 0
     rewardEntropy: 0
   - id: place_quark_field_pair
-    hintText: Open the Build menu and place a Quark Field Pair on two empty tiles.
+    hintText: Open the Build menu and place a Quark Field Pair on the two glowing
+      tiles.
     advanceCondition:
       type: 10
       anyOf: 0
@@ -1860,8 +1862,8 @@ MonoBehaviour:
       skipToId: 
     onEnter:
       dialogue: {fileID: 11400000, guid: 76b5f9be3c3e6234ca54201632110362, type: 2}
-      highlightTarget: 
-      highlightMode: 0
+      highlightTarget: spot:quark_field@4,14,1
+      highlightMode: 1
       blockCollection: 0
       collectionFilter: None
       pulseButtonId: btn-place-quark_field
@@ -1904,8 +1906,8 @@ MonoBehaviour:
     isSubstep: 0
     rewardEntropy: 0
   - id: place_neutron_harvesters
-    hintText: Place a Harvester on each new quark field. Set one to Up Quarks and
-      one to Down Quarks.
+    hintText: Place a Harvester on each new quark field, facing right. Set one to
+      Up Quarks and one to Down Quarks.
     advanceCondition:
       type: 5
       anyOf: 0
@@ -1925,8 +1927,8 @@ MonoBehaviour:
       skipToId: 
     onEnter:
       dialogue: {fileID: 0}
-      highlightTarget: 
-      highlightMode: 0
+      highlightTarget: spot:harvester@4,14,1;4,15,1
+      highlightMode: 1
       blockCollection: 0
       collectionFilter: None
       pulseButtonId: btn-place-harvester
@@ -1937,8 +1939,8 @@ MonoBehaviour:
     isSubstep: 0
     rewardEntropy: 0
   - id: place_neutron_combiner
-    hintText: Place a second Strong Force Combiner near the new Harvesters, inside
-      your generator's power range.
+    hintText: Place a second Strong Force Combiner on the glowing tiles, next to
+      the new Harvesters.
     advanceCondition:
       type: 5
       anyOf: 0
@@ -1958,8 +1960,8 @@ MonoBehaviour:
       skipToId: 
     onEnter:
       dialogue: {fileID: 0}
-      highlightTarget: power:strong_force_combiner
-      highlightMode: 2
+      highlightTarget: spot:strong_force_combiner@6,14,1
+      highlightMode: 1
       blockCollection: 0
       collectionFilter: None
       pulseButtonId: btn-place-strong_force_combiner
@@ -2305,7 +2307,7 @@ MonoBehaviour:
     rewardEntropy: 0
   - id: place_fusion_reactor
     hintText: Place a Fusion Reactor (1,500 entropy) on the glowing tile next to
-      your Atom Generator's output, inside your generator's power range.
+      your Atom Generator's output.
     advanceCondition:
       type: 5
       anyOf: 0
@@ -2325,7 +2327,7 @@ MonoBehaviour:
       skipToId: 
     onEnter:
       dialogue: {fileID: 0}
-      highlightTarget: power:fusion_reactor@atomic_assembler
+      highlightTarget: spot:fusion_reactor@8,13,3
       highlightMode: 1
       blockCollection: 0
       collectionFilter: None
@@ -2338,15 +2340,16 @@ MonoBehaviour:
     rewardEntropy: 0
   - id: power_for_fusion
     hintText: Your factory needs 80 eV and one generator makes 50. Place a second
-      Basic Generator so the reactor and everything near it stays powered.
+      Basic Generator on the glowing tile, or upgrade the current one by selecting
+      it, so the reactor and everything near it stays powered.
     advanceCondition:
-      type: 5
+      type: 16
       anyOf: 0
       items: []
       uiEventId: 
       researchId: 
-      minCount: 2
-      buildingType: 3
+      minCount: 0
+      buildingType: -1
       buildingIsEntropySink: 0
       fromBuildingType: -1
       minLevel: 0
@@ -2358,8 +2361,8 @@ MonoBehaviour:
       skipToId: 
     onEnter:
       dialogue: {fileID: 0}
-      highlightTarget: 
-      highlightMode: 0
+      highlightTarget: spot:basic_generator@8,11,0
+      highlightMode: 1
       blockCollection: 0
       collectionFilter: None
       pulseButtonId: btn-place-basic_generator
@@ -2491,7 +2494,7 @@ MonoBehaviour:
       skipToId: 
     onEnter:
       dialogue: {fileID: 0}
-      highlightTarget: power:fusion_reactor@fusion_reactor
+      highlightTarget: spot:fusion_reactor@10,13,3
       highlightMode: 1
       blockCollection: 0
       collectionFilter: None
@@ -2503,16 +2506,16 @@ MonoBehaviour:
     isSubstep: 0
     rewardEntropy: 0
   - id: power_for_carbon_reactor
-    hintText: Two reactors need 120 eV and your generators make 100. Place a third
-      Basic Generator near the new reactor.
+    hintText: Two reactors need 120 eV and your generators make 100. Place another
+      Basic Generator on the glowing tile, or upgrade one by selecting it.
     advanceCondition:
-      type: 5
+      type: 16
       anyOf: 0
       items: []
       uiEventId: 
       researchId: 
-      minCount: 3
-      buildingType: 3
+      minCount: 0
+      buildingType: -1
       buildingIsEntropySink: 0
       fromBuildingType: -1
       minLevel: 0
@@ -2524,8 +2527,8 @@ MonoBehaviour:
       skipToId: 
     onEnter:
       dialogue: {fileID: 0}
-      highlightTarget: 
-      highlightMode: 0
+      highlightTarget: spot:basic_generator@9,14,0
+      highlightMode: 1
       blockCollection: 0
       collectionFilter: None
       pulseButtonId: btn-place-basic_generator
@@ -2637,7 +2640,7 @@ MonoBehaviour:
     rewardEntropy: 0
   - id: route_carbon_to_demon
     hintText: Belt the Carbon reactor's output into Maxwell's Demon. Each Carbon
-      sells for 160 entropy.
+      sells for 400 entropy.
     advanceCondition:
       type: 8
       anyOf: 0
