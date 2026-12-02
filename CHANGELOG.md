@@ -44,6 +44,16 @@ Building and belt editing that works with fingers, a startup that keeps your acc
 - **CI security**: one UGS service account per job (Remote Config, development Cloud Code, symbol upload), so the self-hosted runner only holds the symbols key; a UGS Key Check workflow; production game-data publishes wait for approval in a protected `production` environment; internal-build AABs are kept 3 days (#534, #581, #583, #584).
 - Store readiness: iOS tracking prompt, Android crash symbols, privacy answers (#563); HUD split into sub-controllers (#286, #548-#555); Burst net-worth systems (#284, #546).
 
+### Research and pacing (r1, December 2026)
+- **Research split**: Main and Improvements tabs, with an improvement timer ladder (#641, #677). Improvement lines (Transportation, Surplus Containment, Overpasses, Appraisal, Grid Expansion) reset each run (#678).
+- **Prestige research tracks**: Parallel Labs (more labs at once), Research Overdrive to -75%, and Free Research on a chosen node (#679).
+- **5 s nucleons**: the opening chain runs x2.5 slower at x2.5 the prices, so entropy per second is unchanged and fewer, worthier items ride the belts (#645, #680). Quark and lepton taps every 2 s; Hydrogen and Deuterium 5 s; assembled Helium 20 s at 40, as long as the D+D route, which earns more through its gamma (#684).
+- **Ignition Drive** (prestige upgrade, +25% a level on the opening chain) and **prestige shop tiers** that open as the game progresses (#681).
+- **Build area**: the map is 22x22 and a run starts on 14x14, grown by each world's own Grid Expansion line (#686).
+- **Tutorial**: every placement step glows the intended spot and starts the building facing the right way (#686); the power steps accept a new generator or an upgrade (#685); Free Rewards wait for the first prestige and the belt button clears the hint (#684).
+- Element and isotope menu icons show the rendered belt atoms (#683).
+- Pacing plan for the first three Physics walls: about 12.4 active hours, 2.6 days with ads (#682, #687). The Item Timeline plan is checked against the game data in CI (#687).
+
 ### Fixes
 - The Research header no longer disappears in list mode, and no panel header shrinks under a long list (#499, #521).
 - **Sign-in sticks**: a Google-linked account no longer shows as Guest after a restart (#431).
