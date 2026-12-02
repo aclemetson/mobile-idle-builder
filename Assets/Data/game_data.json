@@ -12026,7 +12026,8 @@
       "unlocks_research": null,
       "is_simplified": false,
       "simplification_note": "Harvested from a fissile field.",
-      "planned": true
+      "planned": true,
+      "collector_seconds": 60.0
     },
     {
       "id": "collect_neutron",
@@ -15203,7 +15204,8 @@
       "unlocks_research": null,
       "is_simplified": false,
       "simplification_note": "",
-      "planned": true
+      "planned": true,
+      "collector_seconds": 60.0
     },
     {
       "id": "collect_silica",
@@ -15227,7 +15229,8 @@
       "unlocks_research": null,
       "is_simplified": false,
       "simplification_note": "",
-      "planned": true
+      "planned": true,
+      "collector_seconds": 45.0
     },
     {
       "id": "collect_coal",
@@ -15251,7 +15254,8 @@
       "unlocks_research": null,
       "is_simplified": false,
       "simplification_note": "",
-      "planned": true
+      "planned": true,
+      "collector_seconds": 60.0
     },
     {
       "id": "collect_bauxite",
@@ -15275,7 +15279,8 @@
       "unlocks_research": null,
       "is_simplified": false,
       "simplification_note": "",
-      "planned": true
+      "planned": true,
+      "collector_seconds": 75.0
     },
     {
       "id": "collect_chalcopyrite",
@@ -15299,7 +15304,8 @@
       "unlocks_research": null,
       "is_simplified": false,
       "simplification_note": "",
-      "planned": true
+      "planned": true,
+      "collector_seconds": 90.0
     },
     {
       "id": "collect_rutile",
@@ -15323,7 +15329,8 @@
       "unlocks_research": null,
       "is_simplified": false,
       "simplification_note": "",
-      "planned": true
+      "planned": true,
+      "collector_seconds": 120.0
     },
     {
       "id": "aluminium_ingot",
@@ -15399,7 +15406,8 @@
       "unlocks_research": null,
       "is_simplified": false,
       "simplification_note": "",
-      "planned": true
+      "planned": true,
+      "collector_seconds": 112.0
     },
     {
       "id": "collect_phospholipid",
@@ -15423,7 +15431,8 @@
       "unlocks_research": null,
       "is_simplified": false,
       "simplification_note": "",
-      "planned": true
+      "planned": true,
+      "collector_seconds": 268.0
     },
     {
       "id": "collect_amp",
@@ -15447,7 +15456,8 @@
       "unlocks_research": null,
       "is_simplified": false,
       "simplification_note": "",
-      "planned": true
+      "planned": true,
+      "collector_seconds": 139.0
     },
     {
       "id": "collect_atp",
@@ -15471,7 +15481,8 @@
       "unlocks_research": null,
       "is_simplified": false,
       "simplification_note": "",
-      "planned": true
+      "planned": true,
+      "collector_seconds": 299.0
     },
     {
       "id": "circuit_board",
@@ -15663,7 +15674,8 @@
       "unlocks_research": null,
       "is_simplified": false,
       "simplification_note": "",
-      "planned": true
+      "planned": true,
+      "collector_seconds": 20.0
     },
     {
       "id": "protein",
@@ -21112,9 +21124,9 @@
       "deliver_in": "world_biology",
       "display_name": "Path to Metallurgy",
       "stages": [
-        { "id": "metal_task_1", "display_name": "Building Blocks", "description": "Life is built from proteins, sugars and membranes. Send them to Maxwell's Demon.", "items": [{"item": "protein", "quantity": 200}, {"item": "carbohydrate", "quantity": 200}, {"item": "lipid_membrane", "quantity": 150}], "dialogue": "" },
-        { "id": "metal_task_2", "display_name": "First Cells", "description": "A cell copies itself. Send the first ones.", "items": [{"item": "prokaryotic_cell", "quantity": 40}], "dialogue": "" },
-        { "id": "metal_task_3", "display_name": "Bodies", "description": "Tissues and organs: life gets large.", "items": [{"item": "tissue", "quantity": 20}, {"item": "organ", "quantity": 10}], "dialogue": "" },
+        { "id": "metal_task_1", "display_name": "Building Blocks", "description": "Life is built from proteins, sugars and membranes. Send them to Maxwell's Demon.", "items": [{"item": "protein", "quantity": 55}, {"item": "carbohydrate", "quantity": 55}, {"item": "lipid_membrane", "quantity": 40}], "dialogue": "" },
+        { "id": "metal_task_2", "display_name": "First Cells", "description": "A cell copies itself. Send the first ones.", "items": [{"item": "prokaryotic_cell", "quantity": 10}], "dialogue": "" },
+        { "id": "metal_task_3", "display_name": "Bodies", "description": "Tissues and organs: life gets large.", "items": [{"item": "tissue", "quantity": 2}, {"item": "organ", "quantity": 1}], "dialogue": "" },
         { "id": "metal_task_4", "display_name": "A Living World", "description": "One ecosystem, whole. Life is done; now build with metal.", "items": [{"item": "ecosystem", "quantity": 1}], "dialogue": "" }
       ]
     },
@@ -21123,8 +21135,8 @@
       "deliver_in": "world_metallurgy",
       "display_name": "Path to Engineering",
       "stages": [
-        { "id": "eng_task_1", "display_name": "Structural Steel", "description": "Every machine starts as steel. Send it to Maxwell's Demon.", "items": [{"item": "steel", "quantity": 300}], "dialogue": "" },
-        { "id": "eng_task_2", "display_name": "Light Alloys", "description": "Titanium and carbon fibre: strong and light.", "items": [{"item": "titanium_alloy", "quantity": 120}, {"item": "carbon_fiber", "quantity": 120}], "dialogue": "" },
+        { "id": "eng_task_1", "display_name": "Structural Steel", "description": "Every machine starts as steel. Send it to Maxwell's Demon.", "items": [{"item": "steel", "quantity": 130}], "dialogue": "" },
+        { "id": "eng_task_2", "display_name": "Light Alloys", "description": "Titanium and carbon fibre: strong and light.", "items": [{"item": "titanium_alloy", "quantity": 85}, {"item": "carbon_fiber", "quantity": 85}], "dialogue": "" },
         { "id": "eng_task_3", "display_name": "Exotic Materials", "description": "Superconductors and metamaterial: the stuff of machines that bend physics.", "items": [{"item": "superconductor", "quantity": 30}, {"item": "metamaterial", "quantity": 5}], "dialogue": "" }
       ]
     }
