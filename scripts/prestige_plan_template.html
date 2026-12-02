@@ -118,7 +118,7 @@ code { font-family: var(--f-mono); font-size: .92em; }
 
   <section class="panel">
     <details>
-      <summary>Physics research in unlock order</summary>
+      <summary>Physics and Chemistry research in unlock order</summary>
       <div class="scroll"><table id="research"></table></div>
     </details>
   </section>
@@ -135,7 +135,7 @@ code { font-family: var(--f-mono); font-size: .92em; }
 
 <script>
 const D = /*DATA*/null;
-const LS = "prestige-pacing:v1:" + D.generated;
+const LS = "prestige-pacing:v2:" + D.generated;   // v2: 13 upgrade columns (world tracks), runs to ATP
 const UP = D.upgrades;                       // [{id, label, short, costs}]
 const CUM = UP.map(u => { const c = [0]; for (let i = 0; i < u.costs.length; i++) c.push(c[i] + u.costs[i]); return c; });
 const RIDX = Object.fromEntries(D.research.map((r, i) => [r.id, i + 1]));
@@ -162,18 +162,22 @@ function compute() {
   const adH = adsPerDay * I.AdReward / 60;
   const out = []; let prevMax = 0, bank = 0, cumDays = 0;
   S.plan.forEach((p, i) => {
-    const lv = p.levels, [mr, ro, al, qy, echo, head, cap, rate, ign = 0] = lv;
+    const lv = p.levels, [mr, ro, al, qy, echo, head, cap, rate, ign = 0, fy = 0, ne = 0, sp = 0, cat = 0] = lv;
+    // World tracks: Physics nodes (r.world 1) take Fission Yield x Neutron Economy, Chemistry nodes (2) take
+    // Spring Pressure (x SpringEff) x Catalysis.
+    const wf = [1, (1 + 0.15 * fy) * (1 + 0.1 * ne), (1 + I.SpringEff * 0.2 * sp) * (1 + 0.15 * cat)];
     const k = RIDX[p.target] || 1;
     let spend = 0;
     UP.forEach((u, j) => { const prev = i ? S.plan[i - 1].levels[j] : 0; const top = CUM[j].length - 1; spend += CUM[j][Math.min(top, clampLv(lv[j]))] - CUM[j][Math.min(top, clampLv(prev))]; });
     const N = p.mgr * (I.LiveBonuses ? (1 + 0.1 * al) * (1 + 0.1 * qy) : 1);
     const O = 1 - (I.Wired ? 0.05 * mr : 0);
     const roF = 1 - 0.05 * ro;
-    let P = 0, Q = 0, gap = 0, gapNode = "", wait = 0, timer = 0, nw = 0;
+    let P = 0, Q = 0, gap = 0, gapNode = "", wait = 0, timer = 0, nw = 0, gated = false;
     for (let j = 0; j < k; j++) {
       const r = R[j], mem = I.Wired && (j + 1) <= prevMax ? r.mem : 0;
       // Ignition Drive: +25% a level on nodes the opening chain earns (r.open).
-      const raw = r.cost / r.rate, bsec = raw / (r.open ? 1 + 0.25 * ign : 1);
+      const raw = r.cost / r.rate, bsec = raw / (r.open ? 1 + 0.25 * ign : 1) / (wf[r.world] || 1);
+      gated = gated || !!r.gated;
       const earn = bsec * (1 - mem) * O * (1 + I.Overhead) / (I.Buildings * N);
       P += earn; Q += raw * (1 + I.Overhead) / (I.Buildings * p.mgr);   // pre-fix build: no Ignition Drive
       if (earn > gap) { gap = earn; gapNode = r.name; }
@@ -194,7 +198,7 @@ function compute() {
     cumDays += daysAds;
     out.push({ k, spend, N, O, P, Q, gap, gapNode, avg: P * 60 / k, wait, timer, nw, stars, bank, affordable,
                idleRate, idleCap, daily, days, daysAds, saved: 1 - daysAds / days, daysPre, cumDays,
-               boost: I.CurBoostFrac * P / 2, wall: I.PBase * I.PWall });
+               boost: I.CurBoostFrac * P / 2, wall: I.PBase * I.PWall, early: gated && i + 1 < I.GateRuns });
     prevMax = Math.max(prevMax, k);
   });
   return { rows: out, gapH, adsPerDay, adH };
@@ -276,7 +280,8 @@ function render() {
   m.rows.forEach((r, i) => {
     setText(`c${i}P`, fmtN(r.P, 1)); setText(`c${i}Q`, fmtN(r.Q, 1));
     setText(`c${i}G`, fmtN(r.gap)); document.getElementById(`c${i}G`).title = r.gapNode;
-    document.getElementById(`c${i}T`).innerHTML = pill(r.gap <= I.GapTarget, "OK", "LONG");
+    document.getElementById(`c${i}T`).innerHTML = pill(r.gap <= I.GapTarget, "OK", "LONG")
+      + (r.early ? " " + pill(false, "", "EARLY") : "");   // EARLY: stage-gated research before run GateRuns
     setText(`c${i}A`, fmtN(r.avg)); setText(`c${i}W`, fmtN(r.wait, 2));
     setText(`c${i}N`, fmtE(r.nw)); setText(`c${i}X`, fmtN(r.stars)); setText(`c${i}M`, fmtN(r.spend));
     document.getElementById(`c${i}B`).innerHTML = r.affordable ? fmtN(r.bank) : `${fmtN(r.bank)} ${pill(false, "", "SHORT")}`;
@@ -289,7 +294,7 @@ function render() {
   const long = m.rows.filter(r => r.gap > I.GapTarget).length, short = m.rows.filter(r => !r.affordable).length;
   const worst = m.rows.reduce((a, r) => r.gap > a.gap ? r : a, m.rows[0]);
   const tiles = [
-    [fmtN(tot.P, 1) + " h", "Active play to clear Physics", `pre-fix build: ${fmtN(tot.Q, 1)} h`],
+    [fmtN(tot.P, 1) + " h", "Active play to clear Physics and Chemistry", `pre-fix build: ${fmtN(tot.Q, 1)} h`],
     [fmtN(tot.E, 1) + " days", "Calendar time with Entropy Surge", `no ads: ${fmtN(tot.D, 1)} days`],
     [`${long} of ${m.rows.length}`, `Runs with a gap over ${I.GapTarget} min`, `worst: ${fmtN(worst.gap)} min, ${worst.gapNode}`],
     [fmtN(tot.X) + " ✦", "Earned across all runs", short ? `${short} run(s) can't afford their upgrades` : "every run's upgrades are affordable"],
