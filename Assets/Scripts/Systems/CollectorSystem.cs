@@ -57,6 +57,8 @@ namespace MobileIdleBuilder
                 if (wr.OutputMult > 0f) globalOutputMult *= wr.OutputMult;
             }
             if (globalSpeedMult <= 0f) globalSpeedMult = 1f;
+            // Per-recipe speed (Ignition Drive on the opening chain), read by the collector's RecipeProcessData.
+            bool hasRecipeSpeed = SystemAPI.TryGetSingletonBuffer<RecipeSpeedBonus>(out var recipeSpeed, true);
 
             foreach (var (collector, building, recipeOutputSlots, outputSlots, invConfig, entity) in
                 SystemAPI.Query<
@@ -73,7 +75,10 @@ namespace MobileIdleBuilder
                 float streamRatio = SystemAPI.HasComponent<StreamStatus>(entity)
                     ? SystemAPI.GetComponent<StreamStatus>(entity).Ratio
                     : 1f;
-                collector.ValueRW.Timer += deltaTime * globalSpeedMult * streamRatio;
+                float recipeMult = hasRecipeSpeed && SystemAPI.HasComponent<RecipeProcessData>(entity)
+                    ? RecipeSpeedBonus.Lookup(recipeSpeed, SystemAPI.GetComponent<RecipeProcessData>(entity).RecipeID)
+                    : 1f;
+                collector.ValueRW.Timer += deltaTime * globalSpeedMult * streamRatio * recipeMult;
 
                 float rate     = collector.ValueRO.OutputRate > 0f ? collector.ValueRO.OutputRate : 1f;
                 float interval = 1f / rate;

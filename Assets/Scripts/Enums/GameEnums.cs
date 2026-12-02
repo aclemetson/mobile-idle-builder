@@ -180,6 +180,7 @@ namespace MobileIdleBuilder
         WorldStreamFlow,          // additive Spring flow in one stream world (UpgradeDef.world), e.g. Spring Pressure
         FreeResearch,             // +1 research per level each run the player may finish at once (#491; chosen since #641)
         ResearchLabSlots,         // +1 research lab per level: one more research runs at the same time (#641)
+        OpeningChainSpeed,        // additive craft + harvest speed on opening_chain recipes only (Ignition Drive, #645)
     }
 
     public enum AchievementTrigger

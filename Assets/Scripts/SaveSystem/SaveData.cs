@@ -25,6 +25,7 @@ namespace MobileIdleBuilder
         public float prestigeOutputMultiplier = 1f;
         public float prestigeCostReduction    = 0f;
         public List<string> permanentUpgrades = new();
+        public int prestigeShopTier;                       // highest prestige shop tier opened (ShopTiers, #645); 0 = never computed. Survives prestige.
         public List<string> unlockedSites      = new();   // site ids unlocked; survives prestige. site_origin implicit.
         public List<string> unlockedWorlds     = new();   // world ids unlocked; survives prestige. world_physics implicit (like site_origin).
         public List<string> worldsIntroSeen    = new();   // one-shot per world: world-unlock intro dialogue shown. Survives prestige.

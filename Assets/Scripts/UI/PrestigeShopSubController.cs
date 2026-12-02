@@ -65,76 +65,113 @@ namespace MobileIdleBuilder
             // panel left its levels and ✦ affordability stale until it was reopened.
             if (!_subscribed) { svc.OnUpgradePurchased += Refresh; _subscribed = true; }
 
-            foreach (var def in PersistentUpgradeService.All)
+            // Shop tiers (#645): one section per tier; a tier not reached yet lists its rows locked with the
+            // milestone that opens it. Tier 0 upgrades (effect not wired yet) are not listed at all.
+            int openTier = ShopTiers.UpdateLive();
+            for (int tier = 1; tier <= ShopTiers.Max; tier++)
             {
-                int   level       = svc.GetLevel(def.id);
-                bool  prereqsMet  = svc.PrereqsMet(def);
-                bool  isMaxed     = level >= def.maxLevel;
-                int   nextCost    = svc.NextLevelCost(def);
-                bool  canAfford   = !isMaxed && heldPC >= nextCost;
-
-                var row = new VisualElement();
-                row.AddToClassList("upgrade-row");
-                if (!prereqsMet) row.AddToClassList("upgrade-row--locked");
-                else if (isMaxed) row.AddToClassList("upgrade-row--maxed");
-
-                // Header row: name + level badge
-                var header = new VisualElement();
-                header.AddToClassList("upgrade-row-header");
-
-                var nameLabel = new Label(def.displayName);
-                nameLabel.AddToClassList("upgrade-row-name");
-
-                var levelLabel = new Label(isMaxed ? $"Lv {level} / {def.maxLevel}  MAX" : $"Lv {level} / {def.maxLevel}");
-                levelLabel.AddToClassList("upgrade-row-level");
-
-                header.Add(nameLabel);
-                header.Add(levelLabel);
-                row.Add(header);
-
-                // Description
-                var desc = new Label(def.description);
-                desc.AddToClassList("upgrade-row-desc");
-                row.Add(desc);
-
-                // Footer: cost / prereq + buy button
-                var footer = new VisualElement();
-                footer.AddToClassList("upgrade-row-footer");
-
-                if (!prereqsMet)
+                bool tierOpen = tier <= openTier;
+                bool any = false;
+                foreach (var def in PersistentUpgradeService.All)
                 {
-                    var prereqLines = new System.Text.StringBuilder();
-                    foreach (var (reqId, minLevel) in def.prereqs)
-                    {
-                        if (svc.GetLevel(reqId) < minLevel)
-                        {
-                            var reqDef = PersistentUpgradeService.FindDef(reqId);
-                            prereqLines.Append($"Requires {reqDef?.displayName ?? reqId} Lv {minLevel}  ");
-                        }
-                    }
-                    var prereqLabel = new Label(prereqLines.ToString().TrimEnd());
-                    prereqLabel.AddToClassList("upgrade-row-prereq");
-                    footer.Add(prereqLabel);
+                    if (def.tier != tier) continue;
+                    if (!any) { _list.Add(TierHeader(tier, tierOpen)); any = true; }
+                    _list.Add(BuildRow(svc, def, heldPC, tierOpen));
                 }
-                else if (!isMaxed)
-                {
-                    var costLabel = new Label($"✦ {nextCost:N0}");
-                    costLabel.AddToClassList("upgrade-row-cost");
-                    if (!canAfford) costLabel.AddToClassList("upgrade-row-cost--unaffordable");
-                    footer.Add(costLabel);
-
-                    var buyBtn = new Button { text = "Buy" };
-                    buyBtn.AddToClassList("craft-btn");
-                    buyBtn.SetEnabled(canAfford);
-
-                    var capturedDef = def;
-                    buyBtn.clicked += () => OnBuyPressed(capturedDef);
-                    footer.Add(buyBtn);
-                }
-
-                row.Add(footer);
-                _list.Add(row);
             }
+        }
+
+        private static VisualElement TierHeader(int tier, bool open)
+        {
+            var header = new VisualElement();
+            header.AddToClassList("upgrade-tier-header");
+            var title = new Label($"Tier {tier}");
+            title.AddToClassList("upgrade-tier-title");
+            header.Add(title);
+            if (!open)
+            {
+                var opens = new Label($"Opens: {ShopTiers.OpensAt[tier]}");
+                opens.AddToClassList("upgrade-tier-opens");
+                header.Add(opens);
+            }
+            return header;
+        }
+
+        private VisualElement BuildRow(PersistentUpgradeService svc, UpgradeDef def, long heldPC, bool tierOpen)
+        {
+            int   level       = svc.GetLevel(def.id);
+            bool  prereqsMet  = svc.PrereqsMet(def);
+            bool  isMaxed     = level >= def.maxLevel;
+            int   nextCost    = svc.NextLevelCost(def);
+            bool  canAfford   = !isMaxed && heldPC >= nextCost;
+
+            var row = new VisualElement();
+            row.AddToClassList("upgrade-row");
+            if (!tierOpen || !prereqsMet) row.AddToClassList("upgrade-row--locked");
+            else if (isMaxed) row.AddToClassList("upgrade-row--maxed");
+
+            // Header row: name + level badge
+            var header = new VisualElement();
+            header.AddToClassList("upgrade-row-header");
+
+            var nameLabel = new Label(def.displayName);
+            nameLabel.AddToClassList("upgrade-row-name");
+
+            var levelLabel = new Label(isMaxed ? $"Lv {level} / {def.maxLevel}  MAX" : $"Lv {level} / {def.maxLevel}");
+            levelLabel.AddToClassList("upgrade-row-level");
+
+            header.Add(nameLabel);
+            header.Add(levelLabel);
+            row.Add(header);
+
+            // Description
+            var desc = new Label(def.description);
+            desc.AddToClassList("upgrade-row-desc");
+            row.Add(desc);
+
+            // Footer: cost / prereq + buy button
+            var footer = new VisualElement();
+            footer.AddToClassList("upgrade-row-footer");
+
+            if (!tierOpen)
+            {
+                var lockedLabel = new Label($"Opens: {ShopTiers.OpensAt[def.tier]}");
+                lockedLabel.AddToClassList("upgrade-row-prereq");
+                footer.Add(lockedLabel);
+            }
+            else if (!prereqsMet)
+            {
+                var prereqLines = new System.Text.StringBuilder();
+                foreach (var (reqId, minLevel) in def.prereqs)
+                {
+                    if (svc.GetLevel(reqId) < minLevel)
+                    {
+                        var reqDef = PersistentUpgradeService.FindDef(reqId);
+                        prereqLines.Append($"Requires {reqDef?.displayName ?? reqId} Lv {minLevel}  ");
+                    }
+                }
+                var prereqLabel = new Label(prereqLines.ToString().TrimEnd());
+                prereqLabel.AddToClassList("upgrade-row-prereq");
+                footer.Add(prereqLabel);
+            }
+            else if (!isMaxed)
+            {
+                var costLabel = new Label($"✦ {nextCost:N0}");
+                costLabel.AddToClassList("upgrade-row-cost");
+                if (!canAfford) costLabel.AddToClassList("upgrade-row-cost--unaffordable");
+                footer.Add(costLabel);
+
+                var buyBtn = new Button { text = "Buy" };
+                buyBtn.AddToClassList("craft-btn");
+                buyBtn.SetEnabled(canAfford);
+
+                var capturedDef = def;
+                buyBtn.clicked += () => OnBuyPressed(capturedDef);
+                footer.Add(buyBtn);
+            }
+
+            row.Add(footer);
+            return row;
         }
 
         private void OnBuyPressed(UpgradeDef def)
@@ -144,6 +181,7 @@ namespace MobileIdleBuilder
 
             int cost = svc.NextLevelCost(def);
             if (cost < 0) return;
+            if (!ShopTiers.IsOpen(def, ShopTiers.UpdateLive())) return;   // locked tier (#645)
 
             // Read current PC from ECS
             var entity   = _prestigeQuery.GetSingletonEntity();

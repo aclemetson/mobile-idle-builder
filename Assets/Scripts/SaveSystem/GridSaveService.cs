@@ -630,7 +630,7 @@ namespace MobileIdleBuilder
                     rate = Mathf.Max(1, recipe.outputQuantity) / recipe.baseCraftTime;
                 else
                     rate = 1f;
-                return (itemId, rate);
+                return (itemId, rate * RecipeSpeedTable.For(recipe));   // Ignition Drive on the opening chain
             };
 
             // Same global speed factors RebuildIdleSnapshot folds into idle rates (prestige × mega × boost).
@@ -719,7 +719,7 @@ namespace MobileIdleBuilder
                     Valid            = true,
                     OutputItemId     = recipe.outputItem.itemId,
                     OutputQuantity   = recipe.outputQuantity > 0 ? recipe.outputQuantity : 1,
-                    CraftTimeSeconds = recipe.baseCraftTime > 0f ? recipe.baseCraftTime : 1f,
+                    CraftTimeSeconds = (recipe.baseCraftTime > 0f ? recipe.baseCraftTime : 1f) / RecipeSpeedTable.For(recipe),   // Ignition Drive
                     InputItemIds     = inputIds,
                     InputQuantities  = inputQtys,
                     ByproductEntropy = recipe.EscapeEntropyPerCraft,
@@ -758,7 +758,7 @@ namespace MobileIdleBuilder
                     getFootprint,
                     getOutputItemId,
                     bsd => buildingLookup.TryGetValue(bsd.buildingId, out var fc)
-                        ? BuildingSO.CollectorRateForLevel(fc.building, bsd.level, BuildingSO.SupportedRecipe(fc.building, bsd.recipeId)) : 0f,
+                        ? CollectorIdleRate(fc.building, bsd) : 0f,
                     getItemSellValue,
                     getRecipeInfo,
                     id => buildingLookup.TryGetValue(id, out var sp) && sp.building.isSpring
@@ -789,7 +789,7 @@ namespace MobileIdleBuilder
                 SurplusSale.CurrentFraction(),
                 id => buildingLookup.TryGetValue(id, out var fe) && fe.building.isItemFilter,
                 bsd => buildingLookup.TryGetValue(bsd.buildingId, out var fc)
-                    ? BuildingSO.CollectorRateForLevel(fc.building, bsd.level, BuildingSO.SupportedRecipe(fc.building, bsd.recipeId)) : 0f,
+                    ? CollectorIdleRate(fc.building, bsd) : 0f,
                 bsd => OutputPorts(bsd, buildingLookup.TryGetValue(bsd.buildingId, out var fo) ? fo.building : null));
 
             // Mirror into the per-site snapshot list so inactive sites keep producing offline.
@@ -799,6 +799,16 @@ namespace MobileIdleBuilder
 
             int builtChains = save.idleSnapshot?.chains?.Count ?? 0;
             GameLogger.Debug($"[Idle] RebuildIdleSnapshot — buildings={grid.buildings?.Count ?? 0} conveyors={grid.conveyors?.Count ?? 0} chains={builtChains}");
+        }
+
+        /// <summary>
+        /// Offline items per second of a saved field collector: its level's rate on its recipe, times that recipe's
+        /// own speed (Ignition Drive on the opening chain), as CollectorSystem runs it live.
+        /// </summary>
+        internal static float CollectorIdleRate(BuildingSO building, BuildingSaveData bsd)
+        {
+            var recipe = BuildingSO.SupportedRecipe(building, bsd.recipeId);
+            return BuildingSO.CollectorRateForLevel(building, bsd.level, recipe) * RecipeSpeedTable.For(recipe);
         }
 
         /// <summary>A saved building's output ports on the grid: (cell, facing), as BuildingPlacer places them.</summary>

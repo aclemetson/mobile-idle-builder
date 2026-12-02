@@ -491,6 +491,7 @@ namespace MobileIdleBuilder.Editor
             so.baseCraftTime    = data.base_craft_time;
             so.manualCraftTime  = data.manual_craft_time;
             so.collectorSeconds = data.collector_seconds;
+            so.openingChain     = data.opening_chain;
             so.powerCostIsDynamic = data.power_cost_is_dynamic;
             so.fixedPowerCostEV = data.fixed_power_cost_ev;
             so.canCraftManually = data.can_craft_manually;

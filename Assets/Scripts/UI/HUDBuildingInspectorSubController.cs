@@ -1515,6 +1515,9 @@ namespace MobileIdleBuilder
                     globalSpeed = gb.SpeedMult;
                 }
             }
+            // The recipe's own speed (Ignition Drive on the opening chain), as both systems read it.
+            if (_em.HasComponent<RecipeProcessData>(entity))
+                globalSpeed *= RecipeSpeedTable.For(_em.GetComponentData<RecipeProcessData>(entity).RecipeID);
             using (var wq = _em.CreateEntityQuery(ComponentType.ReadOnly<ActiveWorldRules>()))
             {
                 if (!wq.IsEmpty)
