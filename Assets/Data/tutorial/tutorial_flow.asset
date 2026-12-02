@@ -2338,15 +2338,16 @@ MonoBehaviour:
     rewardEntropy: 0
   - id: power_for_fusion
     hintText: Your factory needs 80 eV and one generator makes 50. Place a second
-      Basic Generator so the reactor and everything near it stays powered.
+      Basic Generator, or upgrade the current one by selecting it, so the reactor
+      and everything near it stays powered.
     advanceCondition:
-      type: 5
+      type: 16
       anyOf: 0
       items: []
       uiEventId: 
       researchId: 
-      minCount: 2
-      buildingType: 3
+      minCount: 0
+      buildingType: -1
       buildingIsEntropySink: 0
       fromBuildingType: -1
       minLevel: 0
@@ -2503,16 +2504,16 @@ MonoBehaviour:
     isSubstep: 0
     rewardEntropy: 0
   - id: power_for_carbon_reactor
-    hintText: Two reactors need 120 eV and your generators make 100. Place a third
-      Basic Generator near the new reactor.
+    hintText: Two reactors need 120 eV and your generators make 100. Place another
+      Basic Generator near the new reactor, or upgrade one by selecting it.
     advanceCondition:
-      type: 5
+      type: 16
       anyOf: 0
       items: []
       uiEventId: 
       researchId: 
-      minCount: 3
-      buildingType: 3
+      minCount: 0
+      buildingType: -1
       buildingIsEntropySink: 0
       fromBuildingType: -1
       minLevel: 0
