@@ -41,6 +41,11 @@ COLLECTOR_RECIPES = ["collect_up_quark", "collect_down_quark", "collect_electron
 # Fields whose taps drop opening items: tap cooldown x2.5, or early tapping earns 2.5x as much.
 OPENING_FIELDS = {"quark_field": 1.5, "electron_field": 1.5, "neutron_field": 2.0}
 
+# Hand-tuned after the x2.5 pass (owner, 2026-12-01, from playing the tutorial): quark and lepton taps every 2 s,
+# nucleons stay 5 s, hydrogen 10 s (building and hand craft; hand crafting runs at base_craft_time).
+TUNED_FIELDS = {"quark_field": 2.0, "electron_field": 2.0}
+TUNED_RECIPES = {"hydrogen": 10.0}
+
 
 def nice(v):
     """Round up to 3 significant figures (rebalance_curve.nice / economy_plan.nice)."""
@@ -118,6 +123,13 @@ def check(d):
     for iid, before in OPENING_ITEMS.items():
         if abs(items[iid]["base_sell_value"] - before * SCALE) > 1e-9:
             print(f"  {iid}: {items[iid]['base_sell_value']} (want {before * SCALE})"); ok = False
+    fields = {f["id"]: f for f in d["fields"]}
+    for fid, cd in TUNED_FIELDS.items():
+        if abs(fields[fid]["tap_cooldown_seconds"] - cd) > 1e-9:
+            print(f"  {fid}: tap cooldown {fields[fid]['tap_cooldown_seconds']} (want {cd})"); ok = False
+    for rid, t in TUNED_RECIPES.items():
+        if abs(recipes[rid]["base_craft_time"] - t) > 1e-9:
+            print(f"  {rid}: base_craft_time {recipes[rid]['base_craft_time']} (want {t})"); ok = False
     for rid, cost, worth in losers(d):
         print(f"  {rid}: inputs {cost:,.1f} > output {worth:,.1f}"); ok = False
     print("5 s chain applied" if ok else "game_data.json differs from the 5 s chain")

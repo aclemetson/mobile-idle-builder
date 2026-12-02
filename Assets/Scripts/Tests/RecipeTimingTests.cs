@@ -44,10 +44,12 @@ namespace MobileIdleBuilder.Tests
 
         // ── Tier 2 — Element craft times (= atomic_mass × 2.5 s for the Assembler's opening atoms, #645) ──
 
+        // Hydrogen is the exception: 10 s (owner tuning 2026-12-01, nucleon_pacing.py TUNED_RECIPES), so the first
+        // atom takes longer than the nucleons it is made from. Hand crafting runs at the same time.
         [Test]
-        public void Hydrogen_CraftTime_Is5s()
+        public void Hydrogen_CraftTime_Is10s()
         {
-            Assert.AreEqual(5f, RequireRecipe("hydrogen").base_craft_time, 0.001f);
+            Assert.AreEqual(10f, RequireRecipe("hydrogen").base_craft_time, 0.001f);
         }
 
         [Test]

@@ -27,8 +27,8 @@ MonoBehaviour:
   outputItem: {fileID: 11400000, guid: 41f1f21cc30520d45b7d322ea7882272, type: 2}
   outputQuantity: 1
   byproducts: []
-  baseCraftTime: 5
-  manualCraftTime: 5
+  baseCraftTime: 10
+  manualCraftTime: 10
   collectorSeconds: 0
   openingChain: 1
   powerCostIsDynamic: 0

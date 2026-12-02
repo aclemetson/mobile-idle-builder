@@ -9396,8 +9396,8 @@
       "output_item": "hydrogen",
       "output_quantity": 1,
       "byproducts": [],
-      "base_craft_time": 5.0,
-      "manual_craft_time": 5.0,
+      "base_craft_time": 10.0,
+      "manual_craft_time": 10.0,
       "opening_chain": true,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 5.0,
@@ -17637,7 +17637,7 @@
         { "item": "up_quark", "weight": 0.5 },
         { "item": "down_quark", "weight": 0.5 }
       ],
-      "tap_cooldown_seconds": 3.75,
+      "tap_cooldown_seconds": 2.0,
       "field_color": "#FF6B35",
       "field_icon_path": "TODO",
       "_note_purchase": "Bought from the Build menu after field_synthesis. Always placed as a pair (one Harvester per quark flavour). Price = base x multiplier^(pairs bought this run).",
@@ -17655,7 +17655,7 @@
       "drops": [
         { "item": "electron", "weight": 1.0 }
       ],
-      "tap_cooldown_seconds": 3.75,
+      "tap_cooldown_seconds": 2.0,
       "field_color": "#4ECDC4",
       "field_icon_path": "TODO",
       "purchase_research": "field_synthesis",

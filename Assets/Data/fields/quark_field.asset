@@ -20,7 +20,7 @@ MonoBehaviour:
     weight: 0.5
   - item: {fileID: 11400000, guid: a56a125a7923c0d489b69e975b5a0027, type: 2}
     weight: 0.5
-  tapCooldownSeconds: 3.75
+  tapCooldownSeconds: 2
   world: world_physics
   purchaseResearchId: field_synthesis
   purchaseCostBase: 300

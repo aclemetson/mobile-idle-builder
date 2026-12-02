@@ -81,7 +81,9 @@ namespace MobileIdleBuilder.Tests
         // x2.5 since the 5 s nucleons (#645, scripts/nucleon_pacing.py): the whole chain slowed together.
         [TestCase("proton", 5f)]
         [TestCase("neutron", 5f)]
-        [TestCase("hydrogen", 5f)]
+        // Hydrogen 10 s (owner tuning 2026-12-01): one Combiner now feeds two hydrogen Assemblers, and with only one
+        // the spare protons are sold as surplus.
+        [TestCase("hydrogen", 10f)]
         [TestCase("assemble_deuterium", 5f)]
         [TestCase("helium_4", 10f)]
         [TestCase("fuse_deuterium", 10f)]
