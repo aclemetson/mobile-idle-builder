@@ -55,7 +55,8 @@ namespace MobileIdleBuilder.Tests
         //    See docs/agents/elements-and-isotopes.md. Values = nucYield(Z). ──────────────
 
         [Test] public void T2_Hydrogen_SellValue()    => AssertSell("hydrogen",   12.5f);
-        [Test] public void T2_Helium4_SellValue()     => AssertSell("helium_4",   37.5f);   // #270: pays more per proton than Hydrogen
+        // 40 since assembled helium takes 20 s (owner tuning 2026-12-02): inputs 35 + 0.25 e/s x 20 s.
+        [Test] public void T2_Helium4_SellValue()     => AssertSell("helium_4",   40f);     // #270: pays more per proton than Hydrogen
         [Test] public void T2_Lithium_SellValue()     => AssertSell("lithium",    108f);
         [Test] public void T2_Beryllium_SellValue()   => AssertSell("beryllium",  203f);
         [Test] public void T2_Boron_SellValue()       => AssertSell("boron",      320f);

@@ -323,6 +323,7 @@ namespace MobileIdleBuilder
             RefreshBannerClearance();
             _recipes?.Tick(GameClock.UtcNow);
             _achievements?.TickGate();   // first prestige this session unlocks Weekly/Monthly/Progress
+            ApplyRewardsGate();          // Free Rewards wait for the first prestige
         }
 
         // ============================================================
@@ -540,8 +541,29 @@ namespace MobileIdleBuilder
         private void ApplyFeatureFlagGates(VisualElement root)
         {
             // pve.enabled off keeps the Tournament button: its panel says "Coming Soon" (production until PvE launches).
-            if (!FeatureFlags.AdsEnabled)         SetElementVisible(root.Q<Button>("btn-rewards"), false);
+            _btnRewards = root.Q<Button>("btn-rewards");
+            _adsEnabledAtStart = FeatureFlags.AdsEnabled;
+            _rewardsShown = null;
+            ApplyRewardsGate();
         }
+
+        // Free Rewards (rewarded ads) opens with the first prestige: the tutorial run has no ads (owner, 2026-12-01),
+        // like the Entropy Surge offer. Prestige reloads the scene, but a cloud save chosen on the loading screen can
+        // swap the save under a running HUD, so Update re-checks it.
+        Button _btnRewards;
+        bool   _adsEnabledAtStart;
+        bool?  _rewardsShown;
+        void ApplyRewardsGate()
+        {
+            if (_btnRewards == null) return;
+            bool show = RewardsVisible(_adsEnabledAtStart, SaveManager.Instance?.Current?.tutorial?.hasCompletedFirstRun ?? false);
+            if (_rewardsShown == show) return;
+            _rewardsShown = show;
+            SetElementVisible(_btnRewards, show);
+        }
+
+        /// <summary>The Rewards drawer tile shows when ads are on and the first run (the tutorial run) has ended.</summary>
+        internal static bool RewardsVisible(bool adsEnabled, bool firstRunDone) => adsEnabled && firstRunDone;
 
         internal void OpenWorldsPanel()
         {

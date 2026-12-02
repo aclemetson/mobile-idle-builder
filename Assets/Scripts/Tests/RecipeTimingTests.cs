@@ -42,7 +42,9 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(5f, RequireRecipe("neutron").base_craft_time, 0.001f);
         }
 
-        // ── Tier 2 — Element craft times (= atomic_mass × 2.5 s for the Assembler's opening atoms, #645) ──
+        // ── Tier 2 — Element craft times (owner tuning 2026-12-02, nucleon_pacing.py TUNED_RECIPES) ──
+        // Hydrogen and Deuterium take the same 5 s; assembling Helium from nucleons takes as long as the D + D route
+        // (two Deuterium, then one fusion), 20 s, so the route that pays a gamma is the better one.
 
         [Test]
         public void Hydrogen_CraftTime_Is5s()
@@ -51,9 +53,23 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void Helium_CraftTime_Is10s()
+        public void Helium_CraftTime_Is20s()
         {
-            Assert.AreEqual(10f, RequireRecipe("helium_4").base_craft_time, 0.001f);
+            Assert.AreEqual(20f, RequireRecipe("helium_4").base_craft_time, 0.001f);
+        }
+
+        [Test]
+        public void HydrogenAndDeuterium_TakeTheSameTime()
+        {
+            Assert.AreEqual(RequireRecipe("hydrogen").base_craft_time, RequireRecipe("assemble_deuterium").base_craft_time, 0.001f);
+        }
+
+        [Test]
+        public void DeuteriumRoute_TakesAsLongAsAssembledHelium()
+        {
+            float dRoute = 2f * RequireRecipe("assemble_deuterium").base_craft_time + RequireRecipe("fuse_deuterium").base_craft_time;
+            Assert.AreEqual(RequireRecipe("helium_4").base_craft_time, dRoute, 0.001f,
+                "2 Deuterium + one D+D fusion must take as long as one assembled Helium: the gamma is the D route's edge");
         }
 
         [Test]

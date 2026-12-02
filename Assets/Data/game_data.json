@@ -3714,7 +3714,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "The second lightest element, produced in stellar cores through hydrogen fusion. A noble gas — chemically inert. Its nucleus (2 protons + 2 neutrons) is identical to an alpha particle.",
-      "base_sell_value": 37.5,
+      "base_sell_value": 40.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics"
     },
@@ -9425,8 +9425,8 @@
       "output_item": "helium_4",
       "output_quantity": 1,
       "byproducts": [],
-      "base_craft_time": 10.0,
-      "manual_craft_time": 10.0,
+      "base_craft_time": 20.0,
+      "manual_craft_time": 20.0,
       "opening_chain": true,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 20.0,
@@ -17637,7 +17637,7 @@
         { "item": "up_quark", "weight": 0.5 },
         { "item": "down_quark", "weight": 0.5 }
       ],
-      "tap_cooldown_seconds": 3.75,
+      "tap_cooldown_seconds": 2.0,
       "field_color": "#FF6B35",
       "field_icon_path": "TODO",
       "_note_purchase": "Bought from the Build menu after field_synthesis. Always placed as a pair (one Harvester per quark flavour). Price = base x multiplier^(pairs bought this run).",
@@ -17655,7 +17655,7 @@
       "drops": [
         { "item": "electron", "weight": 1.0 }
       ],
-      "tap_cooldown_seconds": 3.75,
+      "tap_cooldown_seconds": 2.0,
       "field_color": "#4ECDC4",
       "field_icon_path": "TODO",
       "purchase_research": "field_synthesis",

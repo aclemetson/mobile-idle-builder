@@ -41,6 +41,15 @@ COLLECTOR_RECIPES = ["collect_up_quark", "collect_down_quark", "collect_electron
 # Fields whose taps drop opening items: tap cooldown x2.5, or early tapping earns 2.5x as much.
 OPENING_FIELDS = {"quark_field": 1.5, "electron_field": 1.5, "neutron_field": 2.0}
 
+# Hand-tuned after the x2.5 pass (owner, 2026-12-01/02): quark and lepton taps every 2 s. Hydrogen and deuterium
+# take the same 5 s, and two deuterium plus one D+D fusion (5 + 5 + 10 s) take as long as assembling a helium from
+# nucleons, 20 s. The D+D route then pays more: its escaping gamma adds 5 entropy a helium. Helium's price follows its
+# longer craft (inputs 35 + 0.25 e/s x 20 s = 40). Hand crafting runs at base_craft_time.
+TUNED_FIELDS = {"quark_field": 2.0, "electron_field": 2.0}
+TUNED_RECIPES = {"hydrogen": 5.0, "assemble_deuterium": 5.0, "fuse_deuterium": 10.0, "helium_4": 20.0}
+TUNED_ITEMS = {"helium_4": 40.0}
+TUNED_BYPRODUCTS = {("fuse_helium", "gamma_photon"): 2}
+
 
 def nice(v):
     """Round up to 3 significant figures (rebalance_curve.nice / economy_plan.nice)."""
@@ -116,8 +125,26 @@ def check(d):
         if recipes[rid].get("collector_seconds") != SCALE:
             print(f"  {rid}: collector_seconds {recipes[rid].get('collector_seconds')} (want {SCALE})"); ok = False
     for iid, before in OPENING_ITEMS.items():
-        if abs(items[iid]["base_sell_value"] - before * SCALE) > 1e-9:
-            print(f"  {iid}: {items[iid]['base_sell_value']} (want {before * SCALE})"); ok = False
+        want = TUNED_ITEMS.get(iid, before * SCALE)
+        if abs(items[iid]["base_sell_value"] - want) > 1e-9:
+            print(f"  {iid}: {items[iid]['base_sell_value']} (want {want})"); ok = False
+    for (rid, bid), q in TUNED_BYPRODUCTS.items():
+        have = next((b["quantity"] for b in recipes[rid].get("byproducts") or [] if b["item"] == bid), None)
+        if have != q:
+            print(f"  {rid}: {bid} x{have} (want x{q})"); ok = False
+    fields = {f["id"]: f for f in d["fields"]}
+    for fid, cd in TUNED_FIELDS.items():
+        if abs(fields[fid]["tap_cooldown_seconds"] - cd) > 1e-9:
+            print(f"  {fid}: tap cooldown {fields[fid]['tap_cooldown_seconds']} (want {cd})"); ok = False
+    for rid, t in TUNED_RECIPES.items():
+        if abs(recipes[rid]["base_craft_time"] - t) > 1e-9:
+            print(f"  {rid}: base_craft_time {recipes[rid]['base_craft_time']} (want {t})"); ok = False
+    t = {k: recipes[k]["base_craft_time"] for k in ("hydrogen", "assemble_deuterium", "fuse_deuterium", "helium_4")}
+    if t["hydrogen"] != t["assemble_deuterium"]:
+        print(f"  hydrogen {t['hydrogen']} s and deuterium {t['assemble_deuterium']} s should match"); ok = False
+    if 2 * t["assemble_deuterium"] + t["fuse_deuterium"] != t["helium_4"]:
+        print(f"  2 deuterium + D+D fusion ({2 * t['assemble_deuterium'] + t['fuse_deuterium']} s) should take as long "
+              f"as an assembled helium ({t['helium_4']} s)"); ok = False
     for rid, cost, worth in losers(d):
         print(f"  {rid}: inputs {cost:,.1f} > output {worth:,.1f}"); ok = False
     print("5 s chain applied" if ok else "game_data.json differs from the 5 s chain")
