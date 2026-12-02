@@ -54,6 +54,14 @@ Building and belt editing that works with fingers, a startup that keeps your acc
 - Element and isotope menu icons show the rendered belt atoms (#683).
 - Pacing plan for the first three Physics walls: about 12.4 active hours, 2.6 days with ads (#682, #687). The Item Timeline plan is checked against the game data in CI (#687).
 
+### Economy re-tier (P6, December 2026)
+- **Run simulation for every world**: the prestige pacing plan runs from the tutorial to Dyson Engineering, with the world tracks, delivery stages and shop gates modelled (#691, #695). Deep Physics is an optional branch.
+- **Upgrade-gated walls**: from Titanium to the Dyson Node, a wall's research needs prestige shop levels, so the player prestiges at the wall until they are bought; the long single grinds behind them were repriced for about 50 minutes (#693, #696). Past Silicon, a straight run used to beat prestiging.
+- **Build area per world**: every world has its own Grid Expansion line and starts on 14x14; locked tiles and the fields on them are hidden until opened. The Chemistry tutorial layout moved into the start area (#692).
+- **Mines paced by worth**: field collectors take their recipe's craft time per item (they ran at 1 s), and the Metallurgy and Engineering delivery stages were resized to match (#692).
+- Ignition Drive keeps its 5/10/20/40 prices after a cost review; fresh first-session playtest (#694).
+- Plan: the Megastructure's research on about day 80 with ads, every Chemistry-era gap under an hour.
+
 ### Fixes
 - The Research header no longer disappears in list mode, and no panel header shrinks under a long list (#499, #521).
 - **Sign-in sticks**: a Google-linked account no longer shows as Guest after a restart (#431).
