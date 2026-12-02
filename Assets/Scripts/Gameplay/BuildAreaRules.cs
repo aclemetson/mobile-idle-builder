@@ -10,8 +10,8 @@ namespace MobileIdleBuilder
     /// and bought fields need buildable cells; what already stands outside keeps working.
     /// <para>
     /// Per world: a world's area grows only with its own Grid Expansion research (research tagged with that world),
-    /// and a world with no such line builds on its whole map. Today only Physics has one. Pure, for the grid,
-    /// placement and tests.
+    /// and a world with no such line builds on its whole map. Since P6 (2026-12-02) every world has one
+    /// (scripts/research_tracks.py), so every world starts on the 14x14. Pure, for the grid, placement and tests.
     /// </para>
     /// </summary>
     public static class BuildAreaRules
