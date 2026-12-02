@@ -101,6 +101,9 @@ namespace MobileIdleBuilder
             RestoreActiveTimers(save);
             ProcessActiveTimer();
 
+            // A save from before shop tiers (or one mid-run at a milestone) opens its tier now (#645).
+            ShopTiers.Update(save, ShopTiers.OxygenWallPrereqs(), PersistentUpgradeService.Instance);
+
             _effectsDirty = true;
         }
 
@@ -413,6 +416,8 @@ namespace MobileIdleBuilder
                 if (!save.unlockedResearch.Contains(research.id))
                     save.unlockedResearch.Add(research.id);
                 WriteActive(save);
+                // Milestone research (the Oxygen wall's prerequisites, Iron, Ecosystems) opens a shop tier for good.
+                ShopTiers.Update(save, ShopTiers.OxygenWallPrereqs(), PersistentUpgradeService.Instance);
                 SaveManager.Instance.SaveLocal();
             }
 

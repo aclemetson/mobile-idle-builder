@@ -63,6 +63,9 @@ namespace MobileIdleBuilder
                 if (wr.OutputMult > 0f) globalOutputMult *= wr.OutputMult;
             }
 
+            // Per-recipe speed (Ignition Drive on the opening chain); empty or absent = 1 for every recipe.
+            bool hasRecipeSpeed = SystemAPI.TryGetSingletonBuffer<RecipeSpeedBonus>(out var recipeSpeed, true);
+
             foreach (var (building, process, inputs, outputs, localIn, localOut, invConfig, entity) in
                 SystemAPI.Query<
                     RefRO<BuildingData>,
@@ -134,7 +137,8 @@ namespace MobileIdleBuilder
                 }
 
                 // ---- Progress (scaled by available power; 0 stalls, <1 is a brownout) ----
-                process.ValueRW.Progress += deltaTime * building.ValueRO.ProductionSpeed * powerRatio * globalSpeedMult;
+                float recipeMult = hasRecipeSpeed ? RecipeSpeedBonus.Lookup(recipeSpeed, process.ValueRO.RecipeID) : 1f;
+                process.ValueRW.Progress += deltaTime * building.ValueRO.ProductionSpeed * powerRatio * globalSpeedMult * recipeMult;
 
                 if (process.ValueRO.Progress < process.ValueRO.CraftTime) continue;
 

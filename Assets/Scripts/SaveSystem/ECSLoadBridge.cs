@@ -257,6 +257,8 @@ namespace MobileIdleBuilder
             prestige.OutputMultiplier      = save.prestigeOutputMultiplier;
             prestige.CostReduction         = save.prestigeCostReduction;
             _prestigeQuery.SetSingleton(prestige);
+            // Per-recipe speed (Ignition Drive on the opening chain), read live by both production systems.
+            RecipeSpeedTable.Apply(_em);
 
             // Tutorial — always restore so baked defaults never clobber saved progress. This is the main
             // (Physics) tutorial's state, so make it the running flow first; LoadGrid then switches to the

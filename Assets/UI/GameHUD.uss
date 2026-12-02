@@ -1269,6 +1269,30 @@
     font-style: italic;
 }
 
+/* Shop tier headers (#645): "Tier 2" plus what opens it while it is locked. */
+.upgrade-tier-header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: var(--spacing-md);
+    margin-bottom: 4px;
+    padding: 0 var(--spacing-sm);
+}
+
+.upgrade-tier-title {
+    color: #d2a8ff;
+    font-size: var(--font-size-sm);
+    -unity-font-style: bold;
+}
+
+.upgrade-tier-opens {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    white-space: normal;
+    flex-shrink: 1;
+    -unity-text-align: middle-right;
+}
+
 /* ── Megastructure panel ── */
 .megastructure-progress-label {
     color: #d2a8ff;
