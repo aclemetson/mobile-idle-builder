@@ -162,7 +162,7 @@ function compute() {
   const adH = adsPerDay * I.AdReward / 60;
   const out = []; let prevMax = 0, bank = 0, cumDays = 0;
   S.plan.forEach((p, i) => {
-    const lv = p.levels, [mr, ro, al, qy, echo, head, cap, rate] = lv;
+    const lv = p.levels, [mr, ro, al, qy, echo, head, cap, rate, ign = 0] = lv;
     const k = RIDX[p.target] || 1;
     let spend = 0;
     UP.forEach((u, j) => { const prev = i ? S.plan[i - 1].levels[j] : 0; const top = CUM[j].length - 1; spend += CUM[j][Math.min(top, clampLv(lv[j]))] - CUM[j][Math.min(top, clampLv(prev))]; });
@@ -172,9 +172,10 @@ function compute() {
     let P = 0, Q = 0, gap = 0, gapNode = "", wait = 0, timer = 0, nw = 0;
     for (let j = 0; j < k; j++) {
       const r = R[j], mem = I.Wired && (j + 1) <= prevMax ? r.mem : 0;
-      const bsec = r.cost / r.rate;
+      // Ignition Drive: +25% a level on nodes the opening chain earns (r.open).
+      const raw = r.cost / r.rate, bsec = raw / (r.open ? 1 + 0.25 * ign : 1);
       const earn = bsec * (1 - mem) * O * (1 + I.Overhead) / (I.Buildings * N);
-      P += earn; Q += bsec * (1 + I.Overhead) / (I.Buildings * p.mgr);
+      P += earn; Q += raw * (1 + I.Overhead) / (I.Buildings * p.mgr);   // pre-fix build: no Ignition Drive
       if (earn > gap) { gap = earn; gapNode = r.name; }
       const w = r.prevTimer * roF - earn; if (w > 0) wait += w;
       timer += r.timer * roF;
