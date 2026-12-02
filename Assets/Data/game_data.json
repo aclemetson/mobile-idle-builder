@@ -3536,6 +3536,438 @@
       "track": "improvement",
       "advances_curve": false,
       "planned": true
+    },
+    {
+      "id": "grid_expansion_chemistry_1",
+      "display_name": "Grid Expansion I",
+      "branch": "Chemistry",
+      "cost_base_currency": 200000,
+      "duration_seconds": 900,
+      "description": "Build on a 16x16 area of this world's map (one more tile on each side).",
+      "effects": [
+        { "type": "BuildArea", "value": 1 }
+      ],
+      "prerequisites": ["chemistry_lab"],
+      "depth_in_tree": 4,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "chemistry_entry",
+      "world": "world_chemistry",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "grid_expansion_chemistry_2",
+      "display_name": "Grid Expansion II",
+      "branch": "Chemistry",
+      "cost_base_currency": 800000,
+      "duration_seconds": 1170,
+      "description": "Build on a 18x18 area of this world's map (one more tile on each side).",
+      "effects": [
+        { "type": "BuildArea", "value": 1 }
+      ],
+      "prerequisites": ["grid_expansion_chemistry_1"],
+      "depth_in_tree": 5,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "chemistry_entry",
+      "world": "world_chemistry",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "grid_expansion_chemistry_3",
+      "display_name": "Grid Expansion III",
+      "branch": "Chemistry",
+      "cost_base_currency": 3200000,
+      "duration_seconds": 1521,
+      "description": "Build on a 20x20 area of this world's map (one more tile on each side).",
+      "effects": [
+        { "type": "BuildArea", "value": 1 }
+      ],
+      "prerequisites": ["grid_expansion_chemistry_2"],
+      "depth_in_tree": 6,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "chemistry_entry",
+      "world": "world_chemistry",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "grid_expansion_chemistry_4",
+      "display_name": "Grid Expansion IV",
+      "branch": "Chemistry",
+      "cost_base_currency": 12800000,
+      "duration_seconds": 1977,
+      "description": "Build on the whole 22x22 map of this world.",
+      "effects": [
+        { "type": "BuildArea", "value": 1 }
+      ],
+      "prerequisites": ["grid_expansion_chemistry_3"],
+      "depth_in_tree": 7,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "chemistry_entry",
+      "world": "world_chemistry",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "grid_expansion_biology_1",
+      "display_name": "Grid Expansion I",
+      "branch": "Biology",
+      "cost_base_currency": 1100000000,
+      "duration_seconds": 900,
+      "description": "Build on a 16x16 area of this world's map (one more tile on each side).",
+      "effects": [
+        { "type": "BuildArea", "value": 1 }
+      ],
+      "prerequisites": ["biology_lab"],
+      "depth_in_tree": 7,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "bio_cells",
+      "world": "world_biology",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "grid_expansion_biology_2",
+      "display_name": "Grid Expansion II",
+      "branch": "Biology",
+      "cost_base_currency": 2200000000,
+      "duration_seconds": 1170,
+      "description": "Build on a 18x18 area of this world's map (one more tile on each side).",
+      "effects": [
+        { "type": "BuildArea", "value": 1 }
+      ],
+      "prerequisites": ["grid_expansion_biology_1"],
+      "depth_in_tree": 8,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "bio_cells",
+      "world": "world_biology",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "grid_expansion_biology_3",
+      "display_name": "Grid Expansion III",
+      "branch": "Biology",
+      "cost_base_currency": 4400000000,
+      "duration_seconds": 1521,
+      "description": "Build on a 20x20 area of this world's map (one more tile on each side).",
+      "effects": [
+        { "type": "BuildArea", "value": 1 }
+      ],
+      "prerequisites": ["grid_expansion_biology_2"],
+      "depth_in_tree": 9,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "bio_cells",
+      "world": "world_biology",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "grid_expansion_biology_4",
+      "display_name": "Grid Expansion IV",
+      "branch": "Biology",
+      "cost_base_currency": 8800000000,
+      "duration_seconds": 1977,
+      "description": "Build on the whole 22x22 map of this world.",
+      "effects": [
+        { "type": "BuildArea", "value": 1 }
+      ],
+      "prerequisites": ["grid_expansion_biology_3"],
+      "depth_in_tree": 10,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "bio_cells",
+      "world": "world_biology",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "grid_expansion_metallurgy_1",
+      "display_name": "Grid Expansion I",
+      "branch": "Materials",
+      "cost_base_currency": 13000000000,
+      "duration_seconds": 900,
+      "description": "Build on a 16x16 area of this world's map (one more tile on each side).",
+      "effects": [
+        { "type": "BuildArea", "value": 1 }
+      ],
+      "prerequisites": ["ore_prospecting"],
+      "depth_in_tree": 4,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "metallurgy_ores",
+      "world": "world_metallurgy",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "grid_expansion_metallurgy_2",
+      "display_name": "Grid Expansion II",
+      "branch": "Materials",
+      "cost_base_currency": 26000000000,
+      "duration_seconds": 1170,
+      "description": "Build on a 18x18 area of this world's map (one more tile on each side).",
+      "effects": [
+        { "type": "BuildArea", "value": 1 }
+      ],
+      "prerequisites": ["grid_expansion_metallurgy_1"],
+      "depth_in_tree": 5,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "metallurgy_ores",
+      "world": "world_metallurgy",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "grid_expansion_metallurgy_3",
+      "display_name": "Grid Expansion III",
+      "branch": "Materials",
+      "cost_base_currency": 52000000000,
+      "duration_seconds": 1521,
+      "description": "Build on a 20x20 area of this world's map (one more tile on each side).",
+      "effects": [
+        { "type": "BuildArea", "value": 1 }
+      ],
+      "prerequisites": ["grid_expansion_metallurgy_2"],
+      "depth_in_tree": 6,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "metallurgy_ores",
+      "world": "world_metallurgy",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "grid_expansion_metallurgy_4",
+      "display_name": "Grid Expansion IV",
+      "branch": "Materials",
+      "cost_base_currency": 104000000000,
+      "duration_seconds": 1977,
+      "description": "Build on the whole 22x22 map of this world.",
+      "effects": [
+        { "type": "BuildArea", "value": 1 }
+      ],
+      "prerequisites": ["grid_expansion_metallurgy_3"],
+      "depth_in_tree": 7,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "metallurgy_ores",
+      "world": "world_metallurgy",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "grid_expansion_engineering_1",
+      "display_name": "Grid Expansion I",
+      "branch": "Engineering",
+      "cost_base_currency": 640000000000,
+      "duration_seconds": 900,
+      "description": "Build on a 16x16 area of this world's map (one more tile on each side).",
+      "effects": [
+        { "type": "BuildArea", "value": 1 }
+      ],
+      "prerequisites": ["circuitry"],
+      "depth_in_tree": 4,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "engineering_components",
+      "world": "world_engineering",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "grid_expansion_engineering_2",
+      "display_name": "Grid Expansion II",
+      "branch": "Engineering",
+      "cost_base_currency": 1280000000000,
+      "duration_seconds": 1170,
+      "description": "Build on a 18x18 area of this world's map (one more tile on each side).",
+      "effects": [
+        { "type": "BuildArea", "value": 1 }
+      ],
+      "prerequisites": ["grid_expansion_engineering_1"],
+      "depth_in_tree": 5,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "engineering_components",
+      "world": "world_engineering",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "grid_expansion_engineering_3",
+      "display_name": "Grid Expansion III",
+      "branch": "Engineering",
+      "cost_base_currency": 2560000000000,
+      "duration_seconds": 1521,
+      "description": "Build on a 20x20 area of this world's map (one more tile on each side).",
+      "effects": [
+        { "type": "BuildArea", "value": 1 }
+      ],
+      "prerequisites": ["grid_expansion_engineering_2"],
+      "depth_in_tree": 6,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "engineering_components",
+      "world": "world_engineering",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "grid_expansion_engineering_4",
+      "display_name": "Grid Expansion IV",
+      "branch": "Engineering",
+      "cost_base_currency": 5120000000000,
+      "duration_seconds": 1977,
+      "description": "Build on the whole 22x22 map of this world.",
+      "effects": [
+        { "type": "BuildArea", "value": 1 }
+      ],
+      "prerequisites": ["grid_expansion_engineering_3"],
+      "depth_in_tree": 7,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "engineering_components",
+      "world": "world_engineering",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
     }
   ],
 
@@ -11594,7 +12026,8 @@
       "unlocks_research": null,
       "is_simplified": false,
       "simplification_note": "Harvested from a fissile field.",
-      "planned": true
+      "planned": true,
+      "collector_seconds": 60.0
     },
     {
       "id": "collect_neutron",
@@ -12113,7 +12546,8 @@
       "unlocks_research": null,
       "is_simplified": false,
       "simplification_note": "",
-      "planned": true
+      "planned": true,
+      "collector_seconds": 4.0
     },
     {
       "id": "collect_oxygen_gas",
@@ -12137,7 +12571,8 @@
       "unlocks_research": null,
       "is_simplified": false,
       "simplification_note": "",
-      "planned": true
+      "planned": true,
+      "collector_seconds": 4.0
     },
     {
       "id": "collect_graphite",
@@ -12161,7 +12596,8 @@
       "unlocks_research": null,
       "is_simplified": false,
       "simplification_note": "",
-      "planned": true
+      "planned": true,
+      "collector_seconds": 6.0
     },
     {
       "id": "collect_nitrogen_gas",
@@ -12185,7 +12621,8 @@
       "unlocks_research": null,
       "is_simplified": false,
       "simplification_note": "",
-      "planned": true
+      "planned": true,
+      "collector_seconds": 6.0
     },
     {
       "id": "carbon_dioxide",
@@ -14190,7 +14627,8 @@
       "unlocks_research": null,
       "is_simplified": false,
       "simplification_note": "",
-      "planned": true
+      "planned": true,
+      "collector_seconds": 20.0
     },
     {
       "id": "hydrogen_sulfide",
@@ -14241,7 +14679,8 @@
       "unlocks_research": null,
       "is_simplified": false,
       "simplification_note": "",
-      "planned": true
+      "planned": true,
+      "collector_seconds": 20.0
     },
     {
       "id": "phosphoric_acid",
@@ -14322,7 +14761,8 @@
       "unlocks_research": null,
       "is_simplified": false,
       "simplification_note": "",
-      "planned": true
+      "planned": true,
+      "collector_seconds": 20.0
     },
     {
       "id": "collect_sylvite",
@@ -14346,7 +14786,8 @@
       "unlocks_research": null,
       "is_simplified": false,
       "simplification_note": "",
-      "planned": true
+      "planned": true,
+      "collector_seconds": 20.0
     },
     {
       "id": "collect_limestone",
@@ -14370,7 +14811,8 @@
       "unlocks_research": null,
       "is_simplified": false,
       "simplification_note": "",
-      "planned": true
+      "planned": true,
+      "collector_seconds": 20.0
     },
     {
       "id": "glycine",
@@ -14762,7 +15204,8 @@
       "unlocks_research": null,
       "is_simplified": false,
       "simplification_note": "",
-      "planned": true
+      "planned": true,
+      "collector_seconds": 60.0
     },
     {
       "id": "collect_silica",
@@ -14786,7 +15229,8 @@
       "unlocks_research": null,
       "is_simplified": false,
       "simplification_note": "",
-      "planned": true
+      "planned": true,
+      "collector_seconds": 45.0
     },
     {
       "id": "collect_coal",
@@ -14810,7 +15254,8 @@
       "unlocks_research": null,
       "is_simplified": false,
       "simplification_note": "",
-      "planned": true
+      "planned": true,
+      "collector_seconds": 60.0
     },
     {
       "id": "collect_bauxite",
@@ -14834,7 +15279,8 @@
       "unlocks_research": null,
       "is_simplified": false,
       "simplification_note": "",
-      "planned": true
+      "planned": true,
+      "collector_seconds": 75.0
     },
     {
       "id": "collect_chalcopyrite",
@@ -14858,7 +15304,8 @@
       "unlocks_research": null,
       "is_simplified": false,
       "simplification_note": "",
-      "planned": true
+      "planned": true,
+      "collector_seconds": 90.0
     },
     {
       "id": "collect_rutile",
@@ -14882,7 +15329,8 @@
       "unlocks_research": null,
       "is_simplified": false,
       "simplification_note": "",
-      "planned": true
+      "planned": true,
+      "collector_seconds": 120.0
     },
     {
       "id": "aluminium_ingot",
@@ -14958,7 +15406,8 @@
       "unlocks_research": null,
       "is_simplified": false,
       "simplification_note": "",
-      "planned": true
+      "planned": true,
+      "collector_seconds": 112.0
     },
     {
       "id": "collect_phospholipid",
@@ -14982,7 +15431,8 @@
       "unlocks_research": null,
       "is_simplified": false,
       "simplification_note": "",
-      "planned": true
+      "planned": true,
+      "collector_seconds": 268.0
     },
     {
       "id": "collect_amp",
@@ -15006,7 +15456,8 @@
       "unlocks_research": null,
       "is_simplified": false,
       "simplification_note": "",
-      "planned": true
+      "planned": true,
+      "collector_seconds": 139.0
     },
     {
       "id": "collect_atp",
@@ -15030,7 +15481,8 @@
       "unlocks_research": null,
       "is_simplified": false,
       "simplification_note": "",
-      "planned": true
+      "planned": true,
+      "collector_seconds": 299.0
     },
     {
       "id": "circuit_board",
@@ -15222,7 +15674,8 @@
       "unlocks_research": null,
       "is_simplified": false,
       "simplification_note": "",
-      "planned": true
+      "planned": true,
+      "collector_seconds": 20.0
     },
     {
       "id": "protein",
@@ -18103,7 +18556,7 @@
         { "field": "limestone_bed_field", "density_multiplier": 0.0 }
       ],
       "starting_buildings": [
-        { "building": "calorimeter", "x": 9, "y": 9, "rotation": 0 }
+        { "building": "calorimeter", "x": 12, "y": 9, "rotation": 0 }
       ]
     },
     {
@@ -20555,22 +21008,22 @@
         { "id": "chem_welcome", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "chem_tut_welcome"} },
         { "id": "chem_grant", "hint": "", "advance_condition": {"type": "Auto"}, "on_enter": {}, "reward_entropy": 700000 },
         { "id": "chem_research_lab", "hint": "Open Research and study the Chemistry Lab.", "advance_condition": {"type": "ResearchUnlocked", "research_id": "chemistry_lab"}, "on_enter": {"pulse_button_id": "btn-research"} },
-        { "id": "chem_place_spring", "hint": "Place a Spring on the glowing tile.", "advance_condition": {"type": "BuildingMin", "building_id": "spring", "min_count": 1}, "on_enter": {"dialogue_id": "chem_tut_spring", "pulse_button_id": "btn-place-spring", "highlight_target": "cells:0,11", "highlight_mode": "Full"} },
-        { "id": "chem_draw_channel", "hint": "Place a Channel: tap the glowing tile under the Spring, then the one beside the Calorimeter, and confirm.", "advance_condition": {"type": "ConveyorLinked", "from_building_id": "spring", "building_id": "calorimeter", "min_count": 1}, "on_enter": {"dialogue_id": "chem_tut_channel", "pulse_button_id": "btn-place-conveyor", "highlight_target": "cells:0,10>8,10", "highlight_mode": "Full"} },
-        { "id": "chem_place_h2_field", "hint": "Place a Hydrogen Seep on the glowing tile below the stream.", "advance_condition": {"type": "FieldPurchasedMin", "field_id": "hydrogen_gas_field", "min_count": 1}, "on_enter": {"dialogue_id": "chem_tut_fields", "pulse_button_id": "btn-place-hydrogen_gas_field", "highlight_target": "cells:0,9", "highlight_mode": "Full"} },
-        { "id": "chem_place_o2_field", "hint": "Place an Oxygen Vent on the glowing tile next to the Hydrogen Seep.", "advance_condition": {"type": "FieldPurchasedMin", "field_id": "oxygen_gas_field", "min_count": 1}, "on_enter": {"pulse_button_id": "btn-place-oxygen_gas_field", "highlight_target": "cells:1,9", "highlight_mode": "Full"} },
+        { "id": "chem_place_spring", "hint": "Place a Spring on the glowing tile.", "advance_condition": {"type": "BuildingMin", "building_id": "spring", "min_count": 1}, "on_enter": {"dialogue_id": "chem_tut_spring", "pulse_button_id": "btn-place-spring", "highlight_target": "cells:3,11", "highlight_mode": "Full"} },
+        { "id": "chem_draw_channel", "hint": "Place a Channel: tap the glowing tile under the Spring, then the one beside the Calorimeter, and confirm.", "advance_condition": {"type": "ConveyorLinked", "from_building_id": "spring", "building_id": "calorimeter", "min_count": 1}, "on_enter": {"dialogue_id": "chem_tut_channel", "pulse_button_id": "btn-place-conveyor", "highlight_target": "cells:3,10>11,10", "highlight_mode": "Full"} },
+        { "id": "chem_place_h2_field", "hint": "Place a Hydrogen Seep on the glowing tile below the stream.", "advance_condition": {"type": "FieldPurchasedMin", "field_id": "hydrogen_gas_field", "min_count": 1}, "on_enter": {"dialogue_id": "chem_tut_fields", "pulse_button_id": "btn-place-hydrogen_gas_field", "highlight_target": "cells:3,9", "highlight_mode": "Full"} },
+        { "id": "chem_place_o2_field", "hint": "Place an Oxygen Vent on the glowing tile next to the Hydrogen Seep.", "advance_condition": {"type": "FieldPurchasedMin", "field_id": "oxygen_gas_field", "min_count": 1}, "on_enter": {"pulse_button_id": "btn-place-oxygen_gas_field", "highlight_target": "cells:4,9", "highlight_mode": "Full"} },
         { "id": "chem_place_extractors", "hint": "Place an Extractor on each vent with its arrow pointing up at the stream.", "advance_condition": {"type": "BuildingMin", "building_id": "element_harvester", "min_count": 2}, "on_enter": {"dialogue_id": "chem_tut_extractors", "pulse_button_id": "btn-place-element_harvester", "highlight_target": "hydrogen_gas_field", "highlight_mode": "Full"} },
-        { "id": "chem_place_synth", "hint": "Place a Molecular Synthesizer on the glowing tile below the stream.", "advance_condition": {"type": "BuildingMin", "building_id": "molecular_synthesizer", "min_count": 1}, "on_enter": {"dialogue_id": "chem_tut_bank", "pulse_button_id": "btn-place-molecular_synthesizer", "highlight_target": "cells:2,9", "highlight_mode": "Full"} },
+        { "id": "chem_place_synth", "hint": "Place a Molecular Synthesizer on the glowing tile below the stream.", "advance_condition": {"type": "BuildingMin", "building_id": "molecular_synthesizer", "min_count": 1}, "on_enter": {"dialogue_id": "chem_tut_bank", "pulse_button_id": "btn-place-molecular_synthesizer", "highlight_target": "cells:5,9", "highlight_mode": "Full"} },
         { "id": "chem_set_water", "hint": "Tap the Synthesizer and set it to Water: 2 H2 + O2 -> 2 H2O.", "advance_condition": {"type": "BuildingRecipeSet", "building_id": "molecular_synthesizer", "recipe_id": 31}, "on_enter": {"highlight_target": "molecular_synthesizer", "highlight_mode": "VisualOnly"} },
         { "id": "chem_first_water", "hint": "Watch the stream carry hydrogen and oxygen to the Synthesizer.", "advance_condition": {"type": "ItemCraftedMin", "items": [{"item_id": 33, "quantity": 2}]}, "on_enter": {} },
         { "id": "chem_calorimeter", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "chem_tut_calorimeter", "highlight_target": "calorimeter", "highlight_mode": "VisualOnly"} },
         { "id": "chem_cycle_grant", "hint": "", "advance_condition": {"type": "Auto"}, "on_enter": {}, "reward_entropy": 320000 },
         { "id": "chem_cycle_intro", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "chem_tut_cycle"} },
         { "id": "chem_research_cycle", "hint": "Open Research and study the Water Cycle (it needs the Chemistry Lab).", "advance_condition": {"type": "ResearchUnlocked", "research_id": "water_cycle"}, "on_enter": {"pulse_button_id": "btn-research"} },
-        { "id": "chem_place_storage", "hint": "Place a Storage on the glowing stream tile.", "advance_condition": {"type": "BuildingMin", "building_id": "storage", "min_count": 1}, "on_enter": {"dialogue_id": "chem_tut_storage", "pulse_button_id": "btn-place-storage", "highlight_target": "cells:6,10", "highlight_mode": "Full"} },
-        { "id": "chem_draw_loop", "hint": "Draw a channel from the tile below the Storage back onto the glowing stream tile.", "advance_condition": {"type": "StorageLoopClosed"}, "on_enter": {"dialogue_id": "chem_tut_loop", "pulse_button_id": "btn-place-conveyor", "highlight_target": "cells:6,9>4,10", "highlight_mode": "Full"} },
-        { "id": "chem_loop_synth", "hint": "Place a Molecular Synthesizer below the loop on the glowing tile and set it to Water.", "advance_condition": {"type": "BuildingRecipeSet", "building_id": "molecular_synthesizer", "recipe_id": 31, "min_count": 2}, "on_enter": {"dialogue_id": "chem_tut_loop_synth", "pulse_button_id": "btn-place-molecular_synthesizer", "highlight_target": "cells:5,8", "highlight_mode": "Full"} },
-        { "id": "chem_place_electrolyzer", "hint": "Place an Electrolyzer on the glowing tile below the loop.", "advance_condition": {"type": "BuildingRecipeSet", "building_id": "electrolyzer", "recipe_id": 398}, "on_enter": {"dialogue_id": "chem_tut_electrolyzer", "pulse_button_id": "btn-place-electrolyzer", "highlight_target": "cells:6,8", "highlight_mode": "Full"} },
+        { "id": "chem_place_storage", "hint": "Place a Storage on the glowing stream tile.", "advance_condition": {"type": "BuildingMin", "building_id": "storage", "min_count": 1}, "on_enter": {"dialogue_id": "chem_tut_storage", "pulse_button_id": "btn-place-storage", "highlight_target": "cells:9,10", "highlight_mode": "Full"} },
+        { "id": "chem_draw_loop", "hint": "Draw a channel from the tile below the Storage back onto the glowing stream tile.", "advance_condition": {"type": "StorageLoopClosed"}, "on_enter": {"dialogue_id": "chem_tut_loop", "pulse_button_id": "btn-place-conveyor", "highlight_target": "cells:9,9>7,10", "highlight_mode": "Full"} },
+        { "id": "chem_loop_synth", "hint": "Place a Molecular Synthesizer below the loop on the glowing tile and set it to Water.", "advance_condition": {"type": "BuildingRecipeSet", "building_id": "molecular_synthesizer", "recipe_id": 31, "min_count": 2}, "on_enter": {"dialogue_id": "chem_tut_loop_synth", "pulse_button_id": "btn-place-molecular_synthesizer", "highlight_target": "cells:8,8", "highlight_mode": "Full"} },
+        { "id": "chem_place_electrolyzer", "hint": "Place an Electrolyzer on the glowing tile below the loop.", "advance_condition": {"type": "BuildingRecipeSet", "building_id": "electrolyzer", "recipe_id": 398}, "on_enter": {"dialogue_id": "chem_tut_electrolyzer", "pulse_button_id": "btn-place-electrolyzer", "highlight_target": "cells:9,8", "highlight_mode": "Full"} },
         { "id": "chem_storage_target", "hint": "Tap the Storage and press Use Water Cycle.", "advance_condition": {"type": "StorageTargetSet"}, "on_enter": {"highlight_target": "storage", "highlight_mode": "VisualOnly"} },
         { "id": "chem_cycle_running", "hint": "Watch the Storage fill the loop from the stream. Then the cycle runs.", "advance_condition": {"type": "CycleRunning", "cycle_id": "water_cycle"}, "on_enter": {} },
         { "id": "chem_cycle_done", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "chem_tut_cycle_done"} },
@@ -20671,9 +21124,9 @@
       "deliver_in": "world_biology",
       "display_name": "Path to Metallurgy",
       "stages": [
-        { "id": "metal_task_1", "display_name": "Building Blocks", "description": "Life is built from proteins, sugars and membranes. Send them to Maxwell's Demon.", "items": [{"item": "protein", "quantity": 200}, {"item": "carbohydrate", "quantity": 200}, {"item": "lipid_membrane", "quantity": 150}], "dialogue": "" },
-        { "id": "metal_task_2", "display_name": "First Cells", "description": "A cell copies itself. Send the first ones.", "items": [{"item": "prokaryotic_cell", "quantity": 40}], "dialogue": "" },
-        { "id": "metal_task_3", "display_name": "Bodies", "description": "Tissues and organs: life gets large.", "items": [{"item": "tissue", "quantity": 20}, {"item": "organ", "quantity": 10}], "dialogue": "" },
+        { "id": "metal_task_1", "display_name": "Building Blocks", "description": "Life is built from proteins, sugars and membranes. Send them to Maxwell's Demon.", "items": [{"item": "protein", "quantity": 55}, {"item": "carbohydrate", "quantity": 55}, {"item": "lipid_membrane", "quantity": 40}], "dialogue": "" },
+        { "id": "metal_task_2", "display_name": "First Cells", "description": "A cell copies itself. Send the first ones.", "items": [{"item": "prokaryotic_cell", "quantity": 10}], "dialogue": "" },
+        { "id": "metal_task_3", "display_name": "Bodies", "description": "Tissues and organs: life gets large.", "items": [{"item": "tissue", "quantity": 2}, {"item": "organ", "quantity": 1}], "dialogue": "" },
         { "id": "metal_task_4", "display_name": "A Living World", "description": "One ecosystem, whole. Life is done; now build with metal.", "items": [{"item": "ecosystem", "quantity": 1}], "dialogue": "" }
       ]
     },
@@ -20682,8 +21135,8 @@
       "deliver_in": "world_metallurgy",
       "display_name": "Path to Engineering",
       "stages": [
-        { "id": "eng_task_1", "display_name": "Structural Steel", "description": "Every machine starts as steel. Send it to Maxwell's Demon.", "items": [{"item": "steel", "quantity": 300}], "dialogue": "" },
-        { "id": "eng_task_2", "display_name": "Light Alloys", "description": "Titanium and carbon fibre: strong and light.", "items": [{"item": "titanium_alloy", "quantity": 120}, {"item": "carbon_fiber", "quantity": 120}], "dialogue": "" },
+        { "id": "eng_task_1", "display_name": "Structural Steel", "description": "Every machine starts as steel. Send it to Maxwell's Demon.", "items": [{"item": "steel", "quantity": 130}], "dialogue": "" },
+        { "id": "eng_task_2", "display_name": "Light Alloys", "description": "Titanium and carbon fibre: strong and light.", "items": [{"item": "titanium_alloy", "quantity": 85}, {"item": "carbon_fiber", "quantity": 85}], "dialogue": "" },
         { "id": "eng_task_3", "display_name": "Exotic Materials", "description": "Superconductors and metamaterial: the stuff of machines that bend physics.", "items": [{"item": "superconductor", "quantity": 30}, {"item": "metamaterial", "quantity": 5}], "dialogue": "" }
       ]
     }

@@ -95,6 +95,9 @@ jobs:
       - name: Opening chain keeps its tuned times
         run: python scripts/nucleon_pacing.py --check
 
+      - name: Field mines run at their craft time, stages sized to it
+        run: python scripts/mine_pacing.py --check
+
   # Pre-merge gate for PRs into a release branch: catch a duplicate / non-increasing
   # version code while the PR is still open (the build workflow re-checks as a backstop).
   version-guard:

@@ -24,6 +24,11 @@ namespace MobileIdleBuilder.Tests
             ["overpasses"]     = Enumerable.Range(1, 5).Select(n => n == 1 ? "overpasses" : "overpasses_" + Roman[n - 1]).ToArray(),
             ["appraisal"]      = Enumerable.Range(1, 10).Select(n => "appraisal_" + n).ToArray(),
             ["expansion"]      = Enumerable.Range(1, 4).Select(n => "grid_expansion_" + n).ToArray(),
+            // P6 (2026-12-02): one Grid Expansion line per world.
+            ["expansion_chemistry"]   = Enumerable.Range(1, 4).Select(n => "grid_expansion_chemistry_" + n).ToArray(),
+            ["expansion_biology"]     = Enumerable.Range(1, 4).Select(n => "grid_expansion_biology_" + n).ToArray(),
+            ["expansion_metallurgy"]  = Enumerable.Range(1, 4).Select(n => "grid_expansion_metallurgy_" + n).ToArray(),
+            ["expansion_engineering"] = Enumerable.Range(1, 4).Select(n => "grid_expansion_engineering_" + n).ToArray(),
         };
 
         static IEnumerable<string> Improvements => Lines.Values.SelectMany(x => x).Append("gas_compression");
@@ -66,7 +71,7 @@ namespace MobileIdleBuilder.Tests
         {
             var tagged = _research.Where(r => r.track == ResearchTrack.Improvement).Select(r => r.id).OrderBy(x => x);
             CollectionAssert.AreEqual(Improvements.OrderBy(x => x), tagged);
-            Assert.AreEqual(35, tagged.Count());
+            Assert.AreEqual(51, tagged.Count(), "35 + 4 world Grid Expansion lines of 4 (P6)");
         }
 
         [Test]
