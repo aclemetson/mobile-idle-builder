@@ -33,20 +33,27 @@ OUT_HTML = os.path.join(ROOT, "docs", "balance", "prestige-pacing.html")
 TEMPLATE = os.path.join(ROOT, "scripts", "prestige_plan_template.html")
 SHORT = {"memory_resonance": "Mem Res", "research_overdrive": "Overdrive", "assembly_line": "Assembly",
          "quantum_yield": "Quantum Y", "entropy_echo": "Echo", "entropy_headstart": "Headstart",
-         "idle_time_cap": "Idle cap", "idle_collection_rate": "Idle rate"}
-PHYSICS_BLOCKS = ("ignition", "foundations", "stellar_forge", "deep_burning", "actinide_frontier")
+         "idle_time_cap": "Idle cap", "idle_collection_rate": "Idle rate", "ignition_drive": "Ignition"}
+# Physics research blocks in game_data order (the Item Timeline restructure, 2026-11-23, renamed and added some).
+PHYSICS_BLOCKS = ("ignition", "foundations", "first_fusion", "stellar_forge", "deep_burning", "actinide_descent",
+                  "metal_descent", "iron_age", "deep_physics")
 
 # ── Default plan (one row per run). Levels are TOTAL owned at the start of the run. ─────────
-# target, MR, RO, AL, QY, Echo, Headstart, IdleCap, IdleRate, manager income mult
+# target, MR, RO, AL, QY, Echo, Headstart, IdleCap, IdleRate, Ignition, manager income mult
+# The first three Physics walls of the Item Timeline (docs r1 proposal, "Prestige by tier"): a run prestiges after
+# the last research it can afford before the wall item's research. Oxygen (cno_cycle) runs 1-3, Sodium (fusion_ii)
+# runs 4-6, Silicon (mid_elements, Chemistry opens) runs 7-9. Shop tier 2 (Quantum Yield, Overdrive) opens at the
+# Oxygen wall, so nothing from it is owned before run 2. Levels fit each run's ✦ (Plan col Z all OK).
 PLAN = [
-    ("nucleon_harvesting",           0, 0, 0, 0, 0, 0, 0, 0, 1.0),
-    ("light_elements",               1, 0, 1, 0, 0, 1, 0, 0, 1.2),
-    ("fusion_ii",                    2, 0, 2, 1, 0, 1, 1, 0, 1.2),
-    ("mid_elements",                 3, 0, 3, 1, 0, 1, 1, 0, 1.4),   # Chemistry task stage 4 (N, Na, Al)
-    ("mid_elements",                 3, 0, 3, 2, 0, 1, 2, 1, 1.6),   # stage 5 (Silicon): Chemistry opens
-    ("fusion_iii",                   4, 0, 3, 3, 0, 1, 2, 1, 1.6),   # past the gate: Physics resumes
-    ("radioactive_isotopes",         4, 0, 4, 3, 0, 1, 3, 1, 1.8),
-    ("slow_neutron_capture",         5, 0, 4, 3, 0, 1, 3, 1, 2.0),
+    ("light_elements",               0, 0, 0, 0, 0, 0, 0, 0, 0, 1.0),   # tutorial + first wall (Oxygen): ~103 ✦
+    ("light_elements",               0, 0, 0, 0, 0, 1, 2, 0, 4, 1.0),   # the hook: Ignition Drive maxed (75 ✦)
+    ("light_elements",               1, 0, 1, 0, 0, 2, 3, 0, 4, 1.2),
+    ("cno_cycle",                    2, 1, 2, 0, 0, 2, 4, 0, 4, 1.2),   # Oxygen broken; Sodium wall
+    ("cno_cycle",                    2, 1, 2, 1, 0, 3, 5, 0, 4, 1.2),
+    ("cno_cycle",                    3, 2, 3, 1, 0, 3, 6, 0, 4, 1.4),
+    ("fusion_ii",                    3, 2, 3, 2, 0, 3, 7, 0, 4, 1.4),   # Sodium broken; Silicon wall
+    ("fusion_ii",                    3, 2, 4, 2, 0, 3, 7, 0, 4, 1.6),
+    ("fusion_ii",                    4, 2, 4, 2, 0, 3, 7, 0, 4, 1.6),   # then Chemistry opens
 ]
 # Upgrades the plan tracks (column order in Plan). Per-level ✦ costs are read from
 # PersistentUpgradeService.All so the plan can't drift from the game (#501).
@@ -59,6 +66,7 @@ _UPGRADE_LABELS = [
     ("entropy_headstart", "Entropy Headstart (+250e start)"),
     ("idle_time_cap", "Dormant Resonance (+30 min idle cap)"),
     ("idle_collection_rate", "Idle Efficiency (+5% idle rate)"),
+    ("ignition_drive", "Ignition Drive (+25% opening chain speed)"),
 ]
 
 
@@ -92,26 +100,26 @@ THIN = Border(bottom=Side(style="thin", color="BFBFBF"))
 
 
 def load_curve():
-    """Physics nodes in unlock order: (id, block, cost, best rate before, timer s, memory discount).
+    """Physics main-track nodes in unlock order: (id, block, cost, best rate before, timer s, memory discount, opening).
 
     The per-node prestige memory discount was removed from the game on 2026-11-15 (research discounts
-    come from upgrades only), so the last field is always 0; the columns stay so old plans compare.
+    come from upgrades only), so that field is always 0; the columns stay so old plans compare.
+    Improvement-track research (#641: optional boosts, reset on prestige) is left out: a run never needs it.
+    opening = 1 when the best earner before the node is an opening_chain recipe, so Ignition Drive speeds it up.
     """
-    out = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "progression_curve.py"), "--report"],
-                         capture_output=True, text=True, cwd=ROOT, check=True).stdout
-    data = json.load(open(os.path.join(ROOT, "Assets", "Data", "game_data.json"), encoding="utf-8"))
+    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    import progression_curve
+    data = progression_curve.load()
+    order, _, _, _ = progression_curve.analyse(data)
     research = {r["id"]: r for r in data["research"]}
+    opening = {r["id"] for r in data["recipes"] if r.get("opening_chain")}
     rows = []
-    for line in out.splitlines():
-        parts = line.split()
-        if len(parts) < 6 or not parts[0].isdigit():
+    for o in order:
+        r = research[o["id"]]
+        if r.get("block") not in PHYSICS_BLOCKS or r.get("track") == "improvement":
             continue
-        rid = parts[1]
-        r = research[rid]
-        if r["block"] not in PHYSICS_BLOCKS:
-            continue
-        rows.append((rid, r["block"], float(parts[2].replace(",", "")), float(parts[5].replace(",", "")),
-                     r["duration_seconds"], 0.0))
+        rows.append((o["id"], r["block"], float(o["cost"]), float(o["best_rate_before"]),
+                     r["duration_seconds"], 0.0, 1 if o["best_recipe_before"] in opening else 0))
     return rows, data["game_config"]
 
 
@@ -127,9 +135,10 @@ def write_html(curve, inputs):
     data = json.load(open(os.path.join(ROOT, "Assets", "Data", "game_data.json"), encoding="utf-8"))
     names = {r["id"]: r.get("display_name") or r["id"] for r in data["research"]}
     research = []
-    for k, (rid, block, cost, rate, timer, mem) in enumerate(curve):
+    for k, (rid, block, cost, rate, timer, mem, opening) in enumerate(curve):
         research.append({"n": k + 1, "id": rid, "name": names.get(rid, rid), "block": block, "cost": cost,
-                         "rate": rate, "timer": timer, "prevTimer": curve[k - 1][4] if k else 0, "mem": mem})
+                         "rate": rate, "timer": timer, "prevTimer": curve[k - 1][4] if k else 0, "mem": mem,
+                         "open": opening})
     page = {
         "generated": datetime.date.today().isoformat(),
         "research": research,
@@ -257,14 +266,17 @@ def build():
     header(rs, 4, ["#", "Research", "Block", "Cost (e)", "Best rate before (e/s per building)",
                    "Timer (s)", "Previous node's timer (s)", "Memory discount (removed 2026-11-15, always 0)",
                    "Building-seconds to earn (cost / rate)", "Discounted share (col I x col H)",
-                   "Cost x discount (e)"], [5, 30, 18, 15, 18, 10, 14, 14, 18, 18, 16])
+                   "Cost x discount (e)", "Opening chain earns it (1 = Ignition Drive speeds it up)"],
+           [5, 30, 18, 15, 18, 10, 14, 14, 18, 18, 16, 14])
     first, last = 5, 4 + n
-    for k, (rid, block, cost, rate, timer, mem) in enumerate(curve):
+    for k, (rid, block, cost, rate, timer, mem, opening) in enumerate(curve):
         row = first + k
-        vals = [k + 1, rid, block, cost, rate, timer, None, mem]
+        vals = [k + 1, rid, block, cost, rate, timer, None, mem, None, None, None, opening]
         for c, v in enumerate(vals, 1):
             cell = rs.cell(row=row, column=c, value=v)
-            cell.font = BLUE if c in (4, 5, 6, 8) else BLACK
+            if v is None:
+                continue
+            cell.font = BLUE if c in (4, 5, 6, 8, 12) else BLACK
         rs.cell(row=row, column=7, value=f"=F{row - 1}" if k else 0).font = BLACK
         rs.cell(row=row, column=9, value=f"=D{row}/E{row}").font = BLACK
         rs.cell(row=row, column=10, value=f"=I{row}*H{row}").font = BLACK
@@ -273,7 +285,7 @@ def build():
                        (9, "#,##0"), (10, "#,##0"), (11, "#,##0")):
             rs.cell(row=row, column=c).number_format = fmt
     for nm, col in (("RIdx", "A"), ("RId", "B"), ("RCost", "D"), ("RTimer", "F"), ("RPrevTimer", "G"),
-                    ("RBsec", "I"), ("RBsecMem", "J"), ("RCostMem", "K")):
+                    ("RBsec", "I"), ("RBsecMem", "J"), ("RCostMem", "K"), ("ROpen", "L")):
         name(wb, nm, f"Research!${col}${first}:${col}${last}")
     rs.freeze_panes = "C5"
 
@@ -334,13 +346,14 @@ def build():
         ("Days with Entropy Surge ads", 9), ("Run time saved by ads", 9),
         ("Days, pre-fix build (no ads)", 9), ("Cumulative days (with ads)", 10),
         ("Current Entropy Boost: one ad mid-run (h of income)", 13),
+        ("Ignition Drive lv", 8),
     ]
     header(pl, 4, [c[0] for c in cols], [c[1] for c in cols])
     pl.row_dimensions[4].height = 75
     dv = DataValidation(type="list", formula1=f"=Research!$B${first}:$B${last}", allow_blank=False)
     pl.add_data_validation(dv)
 
-    up_cols = ["D", "E", "F", "G", "H", "I", "J", "K"]  # same order as UPGRADES
+    up_cols = ["D", "E", "F", "G", "H", "I", "J", "K", "AJ"]  # same order as UPGRADES (Ignition added last, AJ)
     p0 = 5
     for i, (target, *levels) in enumerate(PLAN):
         row = p0 + i
@@ -351,7 +364,8 @@ def build():
         c.font, c.fill = BLUE, YELLOW
         dv.add(c)
         for j, lv in enumerate(levels):
-            cc = pl.cell(row=row, column=4 + j, value=lv)
+            cc = pl[f"{up_cols[j]}{row}"]
+            cc.value = lv
             cc.font, cc.fill = BLUE, YELLOW
         cc = pl.cell(row=row, column=12, value=mgr)
         cc.font, cc.fill, cc.number_format = BLUE, YELLOW, "0.0x"
@@ -374,8 +388,9 @@ def build():
         # only to research finished on an EARLIER run: nodes up to the furthest target a previous run reached.
         prev_max = f"MAX($C$4:C{R - 1})"
         mem = f"Wired*(RIdx<={prev_max})"
-        earn_arr = f"(RBsec-{mem}*RBsecMem)*O{R}*(1+Overhead)/(Buildings*N{R})"
-        f["P"] = f"=SUMPRODUCT((RIdx<={k})*(RBsec-{mem}*RBsecMem))*O{R}*(1+Overhead)/(Buildings*N{R})/3600"
+        ign = f"(1+0.25*AJ{R}*ROpen)"   # Ignition Drive: +25% a level on nodes the opening chain earns
+        earn_arr = f"(RBsec-{mem}*RBsecMem)/{ign}*O{R}*(1+Overhead)/(Buildings*N{R})"
+        f["P"] = f"=SUMPRODUCT((RIdx<={k})*(RBsec-{mem}*RBsecMem)/{ign})*O{R}*(1+Overhead)/(Buildings*N{R})/3600"
         f["Q"] = f"=SUMPRODUCT((RIdx<={k})*RBsec)*(1+Overhead)/(Buildings*L{R})/3600"
         f["R"] = f"=SUMPRODUCT(MAX((RIdx<={k})*{earn_arr}))/60"
         f["S"] = f"=P{R}*60/C{R}"
@@ -434,6 +449,8 @@ def build():
         ("AC4", "Hours of full-speed income per day: active play plus offline earnings at the idle rate, "
                 "each offline gap capped by the idle cap."),
         ("AG4", "Days per run with nothing wired, base idle stats and no ads."),
+        ("AJ4", "Ignition Drive levels owned at run start: +25% speed a level on the opening chain, so it "
+                "shortens only the nodes whose best earner is an opening_chain recipe (Research col L)."),
         ("AI4", "Today's Entropy Boost pays 10% of net worth. Net worth is everything earned this run, so the "
                 "ad's value grows with run length instead of staying a fixed slice of time."),
     ]
@@ -544,6 +561,9 @@ def build():
         "unlocks (Plan col R). Entropy Surge (10 min of income, 15 min cooldown, 8/day) shipped to soften it.",
         "4. ✦ per run grows slowly (log formula). Columns below come from Plan; flip Inputs!Wired / "
         "LiveBonuses to 0 to compare with the pre-fix build (cols 'pre-fix').",
+        "5. r1 (2026-12-01): the plan follows the Item Timeline walls (Oxygen, Sodium, Silicon) and leaves out "
+        "improvement research (#641, optional). With the 5 s opening chain (#645), Ignition Drive (col AJ) "
+        "halves run 2's active hours (2.1 h to 1.1 h) and brings the Silicon wall from day 3.5 to day 2.6.",
     ]
     for i, text in enumerate(findings):
         c = sm.cell(row=3 + i, column=1, value=text)
