@@ -27,6 +27,11 @@ MonoBehaviour:
   requiredWorld: world_chemistry
   world: world_physics
   track: 0
+  requiredUpgrades:
+  - upgradeId: fission_yield
+    level: 3
+  - upgradeId: neutron_economy
+    level: 3
   costBaseCurrency: 70800000
   costPrestigeCurrency: 0
   durationSeconds: 1800

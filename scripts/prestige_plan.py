@@ -51,10 +51,13 @@ PLAN_BLOCKS = PHYSICS_BLOCKS + CHEMISTRY_BLOCKS
 # the last research it can afford before the wall item's research. Oxygen (cno_cycle) runs 1-3, Sodium (fusion_ii)
 # runs 4-6, Silicon (mid_elements, Chemistry opens) runs 7-9. Shop tier 2 (Quantum Yield, Overdrive) opens at the
 # Oxygen wall, so nothing from it is owned before run 2. Levels fit each run's ✦ (Plan col Z all OK).
-# Runs 10-32 (P6, 2026-12-02): the Item Timeline walls past Silicon, in curve order: Titanium (explosive_burning),
-# HCN (prebiotic_nitrogen), Lead (radioactive_isotopes), Phosphoric Acid (phosphorus_chemistry), Copper
-# (spallation_11), Palmitic Acid (fatty_acids), Iron (iron_convergence), ATP (energy_currency). Each run buys the
-# upgrade level with the best active-hour cut per ✦ it can afford (greedy; idle tracks held), managers at 2.0x.
+# Runs 10-24 (P6 C, 2026-12-02): upgrade-gated walls (scripts/wall_gates.py). A wall's research needs prestige shop
+# levels, so a run prestiges just before the wall until the levels are bought, then runs on to the next wall:
+# Titanium (explosive_burning: Overdrive 2, Echo 1), HCN (prebiotic_nitrogen: Spring 2), Lead (radioactive_isotopes:
+# Fission 2), Phosphoric Acid (phosphorus_chemistry: Catalysis 2), Copper (spallation_11: Neutron 2, Quantum Y 3),
+# Palmitic Acid (fatty_acids: Catalysis 3, Spring 3), Iron (iron_convergence: Fission 3, Neutron 3), ATP
+# (energy_currency: Catalysis 5). Gate levels first, the rest on the best active-hour cut per ✦ (idle tracks held),
+# managers at 2.0x. Planned by a gate-aware greedy pass; every run's Gate column is OK.
 PLAN = [
     ("light_elements",               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1.0),   # tutorial + first wall (Oxygen): ~103 ✦
     ("light_elements",               0, 0, 0, 0, 0, 1, 2, 0, 4, 0, 0, 0, 0, 1.0),   # the hook: Ignition Drive maxed (75 ✦)
@@ -65,29 +68,21 @@ PLAN = [
     ("fusion_ii",                    3, 2, 3, 2, 0, 3, 7, 0, 4, 0, 0, 0, 0, 1.4),   # Sodium broken; Silicon wall
     ("fusion_ii",                    3, 2, 4, 2, 0, 3, 7, 0, 4, 0, 0, 0, 0, 1.6),
     ("fusion_ii",                    4, 2, 4, 2, 0, 3, 7, 0, 4, 0, 0, 0, 0, 1.6),   # then Chemistry opens
-    ("fusion_iii",                   4, 2, 4, 2, 0, 3, 7, 0, 4, 1, 0, 1, 0, 2.0),   # Silicon broken; Titanium wall
-    ("fusion_iii",                   4, 2, 4, 3, 0, 3, 7, 0, 4, 1, 0, 1, 0, 2.0),
-    ("explosive_burning",            4, 2, 4, 3, 0, 3, 7, 0, 4, 1, 0, 1, 1, 2.0),   # Titanium broken; HCN wall
-    ("methanol_cycle",               4, 2, 4, 3, 0, 3, 7, 0, 4, 2, 0, 1, 1, 2.0),
-    ("methanol_cycle",               4, 2, 4, 3, 0, 3, 7, 0, 4, 2, 1, 1, 1, 2.0),
-    ("prebiotic_nitrogen",           5, 2, 4, 3, 0, 3, 7, 0, 4, 2, 1, 1, 1, 2.0),   # HCN broken; Lead wall
-    ("heavy_elements",               5, 2, 4, 3, 0, 3, 7, 0, 4, 3, 1, 1, 1, 2.0),
-    ("heavy_elements",               5, 2, 4, 3, 0, 3, 7, 0, 4, 3, 1, 1, 2, 2.0),
-    ("decay_branches",               5, 2, 4, 3, 0, 3, 7, 0, 4, 3, 1, 2, 2, 2.0),   # Lead broken; Phosphoric wall
-    ("sulfur_chemistry",             6, 2, 4, 3, 0, 3, 7, 0, 4, 3, 1, 2, 2, 2.0),
-    ("sulfur_chemistry",             6, 2, 5, 3, 0, 3, 7, 0, 4, 3, 1, 2, 2, 2.0),
-    ("spallation_10",                6, 2, 5, 3, 0, 3, 7, 0, 4, 3, 1, 2, 3, 2.0),   # Phosphoric broken; Copper wall
-    ("spallation_10",                6, 2, 5, 3, 0, 3, 7, 0, 4, 3, 1, 3, 3, 2.0),
-    ("spallation_10",                6, 2, 5, 3, 0, 3, 7, 0, 4, 3, 2, 3, 3, 2.0),
-    ("photosynthesis",               6, 2, 5, 3, 0, 3, 7, 0, 4, 4, 2, 3, 3, 2.0),   # Copper broken; Palmitic wall
-    ("photosynthesis",               6, 2, 5, 3, 0, 3, 7, 0, 4, 4, 3, 3, 3, 2.0),
-    ("photosynthesis",               6, 2, 5, 3, 1, 3, 7, 0, 4, 4, 3, 3, 3, 2.0),
-    ("fatty_acids",                  6, 2, 5, 3, 1, 3, 7, 0, 4, 4, 3, 4, 3, 2.0),   # Palmitic broken; Iron wall
-    ("fatty_acids",                  6, 2, 5, 3, 1, 3, 7, 0, 4, 4, 3, 4, 3, 2.0),
-    ("membranes",                    6, 2, 5, 4, 1, 3, 7, 0, 4, 4, 3, 4, 3, 2.0),   # Iron broken; ATP wall
-    ("membranes",                    7, 2, 5, 4, 1, 3, 7, 0, 4, 4, 3, 4, 3, 2.0),
-    ("membranes",                    7, 2, 6, 4, 1, 3, 7, 0, 4, 4, 3, 4, 3, 2.0),
-    ("energy_currency",              7, 2, 6, 4, 1, 3, 7, 0, 4, 4, 3, 4, 4, 2.0),   # ATP: Chemistry done
+    ("fusion_iii",                   4, 2, 4, 2, 0, 3, 7, 0, 4, 0, 0, 0, 0, 2.0),   # Silicon broken; Titanium wall
+    ("methanol_cycle",               4, 2, 4, 2, 1, 3, 7, 0, 4, 1, 0, 0, 0, 2.0),   # Titanium gate bought; HCN wall
+    ("heavy_elements",               4, 2, 4, 2, 1, 3, 7, 0, 4, 1, 0, 2, 0, 2.0),   # HCN through; Lead wall
+    ("sulfur_chemistry",             4, 2, 4, 2, 1, 3, 7, 0, 4, 2, 0, 2, 0, 2.0),   # Lead through; Phosphoric wall
+    ("sulfur_chemistry",             4, 2, 4, 2, 1, 3, 7, 0, 4, 2, 0, 2, 1, 2.0),
+    ("spallation_10",                4, 2, 4, 3, 1, 3, 7, 0, 4, 2, 0, 2, 2, 2.0),   # Phosphoric through; Copper wall
+    ("spallation_10",                4, 2, 4, 3, 1, 3, 7, 0, 4, 2, 1, 2, 2, 2.0),
+    ("photosynthesis",               5, 2, 4, 3, 1, 3, 7, 0, 4, 2, 2, 2, 2, 2.0),   # Copper through; Palmitic wall
+    ("photosynthesis",               5, 2, 4, 3, 1, 3, 7, 0, 4, 2, 2, 3, 2, 2.0),
+    ("fatty_acids",                  5, 2, 4, 3, 1, 3, 7, 0, 4, 2, 2, 3, 3, 2.0),   # Palmitic through; Iron wall
+    ("fatty_acids",                  5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 2, 3, 3, 2.0),
+    ("membranes",                    5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 3, 2.0),   # Iron through; ATP wall
+    ("membranes",                    5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 4, 2.0),
+    ("membranes",                    5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 4, 2.0),
+    ("energy_currency",              5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 5, 2.0),   # ATP: Chemistry done
 ]
 # Upgrades the plan tracks (column order in Plan). Per-level ✦ costs are read from
 # PersistentUpgradeService.All so the plan can't drift from the game (#501).
@@ -169,6 +164,24 @@ def load_curve():
     return rows, data["game_config"]
 
 
+def load_gates():
+    """Wall gates (P6, scripts/wall_gates.py): research id -> [(upgrade id, level)] the shop must hold to research it."""
+    data = json.load(open(os.path.join(ROOT, "Assets", "Data", "game_data.json"), encoding="utf-8"))
+    return {r["id"]: [(q["upgrade"], q["level"]) for q in r["required_upgrades"]]
+            for r in data["research"] if r.get("required_upgrades")}
+
+
+def gate_status(curve, k, levels, gates=None):
+    """'LOCKED' when the run's research up to node k crosses a wall whose shop levels it doesn't own, else ''."""
+    gates = load_gates() if gates is None else gates
+    ids = [u for u, _, _ in UPGRADES]
+    for j in range(k):
+        for uid, need in gates.get(curve[j][0], []):
+            if levels[ids.index(uid)] < need:
+                return "LOCKED"
+    return ""
+
+
 def idle_base_hours():
     """GameConfigSO.idleBaseMaxSeconds from the shipped asset, in hours (the model's idle cap base)."""
     import re
@@ -181,10 +194,13 @@ def write_html(curve, inputs):
     data = json.load(open(os.path.join(ROOT, "Assets", "Data", "game_data.json"), encoding="utf-8"))
     names = {r["id"]: r.get("display_name") or r["id"] for r in data["research"]}
     research = []
+    gates = load_gates()
+    uix = {u: j for j, (u, _, _) in enumerate(UPGRADES)}
     for k, (rid, block, cost, rate, timer, mem, opening, world, gated) in enumerate(curve):
         research.append({"n": k + 1, "id": rid, "name": names.get(rid, rid), "block": block, "cost": cost,
                          "rate": rate, "timer": timer, "prevTimer": curve[k - 1][4] if k else 0, "mem": mem,
-                         "open": opening, "world": world, "gated": gated})
+                         "open": opening, "world": world, "gated": gated,
+                         "needs": [[uix[u], lv] for u, lv in gates.get(rid, [])]})
     page = {
         "generated": datetime.date.today().isoformat(),
         "research": research,
@@ -229,6 +245,7 @@ def simulate(curve, inputs, plan=None):
     ads = min(I["AdCap"], (I["Sessions"] + I["ActiveMin"] // I["AdCooldown"]) * I["AdWatch"])
     ad_h = ads * I["AdReward"] / 60
     idx = {row[0]: k + 1 for k, row in enumerate(curve)}
+    gates = load_gates()
     out, bank, cum_days, prev = [], 0.0, 0.0, [0] * len(UPGRADES)
     for i, (target, *lv) in enumerate(plan):
         mgr, lv = lv[-1], list(lv[:-1])
@@ -271,7 +288,8 @@ def simulate(curve, inputs, plan=None):
         out.append({"run": i + 1, "target": target, "k": k, "active_h": P, "gap_min": gap, "gap_node": gap_node,
                     "wait_h": wait, "nw": nw, "stars": stars, "spend": spend, "bank": bank,
                     "affordable": affordable, "days_ads": days_ads, "cum_days": cum_days,
-                    "gate": "EARLY" if gated and i + 1 < I["GateRuns"] else "OK"})
+                    "gate": ("EARLY" if gated and i + 1 < I["GateRuns"]
+                             else gate_status(curve, k, lv, gates) or "OK")})
         prev = lv
     return out
 
@@ -496,6 +514,9 @@ def build():
 
     # Same order as UPGRADES: Ignition Drive was added at AJ, the world tracks after it (AK-AN).
     up_cols = ["D", "E", "F", "G", "H", "I", "J", "K", "AJ", "AK", "AL", "AM", "AN"]
+    uix = {u: j for j, (u, _, _) in enumerate(UPGRADES)}
+    gates = load_gates()
+    gate_rows = [(k + 1, gates[row[0]]) for k, row in enumerate(curve) if row[0] in gates]   # (Research #, needs)
     p0 = 5
     for i, (target, *levels) in enumerate(PLAN):
         row = p0 + i
@@ -559,7 +580,11 @@ def build():
         f["AG"] = f"=MAX(Q{R}/(ActiveMin/60+Sessions*MIN(GapH,IdleBaseH)*0.2),V{R}/24)"
         f["AH"] = f"=AH{R - 1}+AE{R}" if i else f"=AE{R}"
         f["AI"] = f"=CurBoostFrac*P{R}/2"
-        f["AO"] = f'=IF(AND(SUMPRODUCT((RIdx<={k})*RGated)>0,A{R}<GateRuns),"EARLY","OK")'
+        # LOCKED: the run's research reaches a wall (scripts/wall_gates.py) whose shop levels it doesn't own.
+        locks = [f"AND(C{R}>={n},OR({','.join(f'{up_cols[uix[u]]}{R}<{lv}' for u, lv in needs)}))"
+                 for n, needs in gate_rows]
+        locked = f'IF(OR({",".join(locks)}),"LOCKED","OK")' if locks else '"OK"'
+        f["AO"] = f'=IF(AND(SUMPRODUCT((RIdx<={k})*RGated)>0,A{R}<GateRuns),"EARLY",{locked})'
         fmts = {"C": "0", "M": "#,##0", "N": "0.00x", "O": "0%", "P": "0.0", "Q": "0.0", "R": "0",
                 "S": "0", "U": "0.00", "V": "0.0", "W": "#,##0", "X": "#,##0", "Y": "#,##0",
                 "AA": "0%", "AB": "0.0", "AC": "0.0", "AD": "0.0", "AE": "0.0", "AF": "0%", "AG": "0.0",
@@ -600,7 +625,8 @@ def build():
         ("AK4", "World tracks (AK-AN) speed up only the research a building of their world earns (Research "
                 "cols M and N). Spring Pressure counts at SpringEff of its +20% flow."),
         ("AO4", "EARLY = the run reaches stage-gated research (Research col O) before run GateRuns: the five "
-                "Path to Chemistry delivery stages take one run each."),
+                "Path to Chemistry delivery stages take one run each. LOCKED = it reaches a wall's research "
+                "without the prestige shop levels the wall needs (scripts/wall_gates.py, P6)."),
         ("AJ4", "Ignition Drive levels owned at run start: +25% speed a level on the opening chain, so it "
                 "shortens only the nodes whose best earner is an opening_chain recipe (Research col L)."),
         ("AI4", "Today's Entropy Boost pays 10% of net worth. Net worth is everything earned this run, so the "
@@ -720,7 +746,12 @@ def build():
         "with ads (Item Timeline: Chemistry capstone at day 30). Walls barely break: ✦ a run grows only 156 to "
         "279 while world-track levels cost 95 to 1,300, so a repeat buys about one level and cuts the run ~5%. "
         "Runs reach 8-10 active h from Copper on, gaps pass 60 min from Copper (spallation_11), and ATP "
-        "(energy_currency) is a single 6 h grind. Fixes are P6 PR C. Python: prestige_plan.py --report.",
+        "(energy_currency) is a single 6 h grind. Python: prestige_plan.py --report.",
+        "7. P6 C (2026-12-02): past Silicon a straight run to ATP (~60 h) beat prestiging (~174 h), so walls are "
+        "now upgrade-gated (scripts/wall_gates.py): a wall's research needs prestige shop levels (Plan col AO "
+        "LOCKED otherwise), and ATP, Copper and decay_branches were repriced for ~45 min gaps. Runs 10-24 reach "
+        "ATP in ~161 active h, ~25.7 days with ads (timeline: day 30); every Chemistry-era gap is under 55 min. "
+        "Runs from Copper on are 11-12 active h each.",
     ]
     for i, text in enumerate(findings):
         c = sm.cell(row=3 + i, column=1, value=text)

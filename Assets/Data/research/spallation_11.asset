@@ -26,7 +26,12 @@ MonoBehaviour:
   requiredWorld: world_chemistry
   world: world_physics
   track: 0
-  costBaseCurrency: 70800000
+  requiredUpgrades:
+  - upgradeId: neutron_economy
+    level: 2
+  - upgradeId: quantum_yield
+    level: 3
+  costBaseCurrency: 25500000
   costPrestigeCurrency: 0
   durationSeconds: 1200
   fieldCooldownMult: 1
