@@ -147,6 +147,19 @@ namespace MobileIdleBuilder
             WorldGate.ResearchOpen(research, SaveManager.Instance?.Current?.unlockedWorlds);
 
         /// <summary>
+        /// False while <paramref name="research"/> is a wall whose prestige shop levels aren't owned yet (WallGate, P6):
+        /// the player prestiges at the wall until they can buy them.
+        /// </summary>
+        public bool ShopGateMet(ResearchSO research) => WallGate.Met(research, ShopLevel);
+
+        /// <summary>"Needs Catalysis VII (prestige shop)" while the wall's levels are missing, else null.</summary>
+        public string ShopGateText(ResearchSO research) =>
+            WallGate.LockText(research, ShopLevel,
+                id => System.Array.Find(PersistentUpgradeService.All, u => u.id == id)?.displayName ?? id);
+
+        static int ShopLevel(string id) => PersistentUpgradeService.Instance?.GetLevel(id) ?? 0;
+
+        /// <summary>
         /// Product of <see cref="ResearchSO.fieldCooldownMult"/> across every unlocked research node.
         /// Returns 1 when nothing relevant is unlocked. Used to shorten the field tap cooldown
         /// (combines multiplicatively with the permanent prestige reduction).
@@ -290,6 +303,7 @@ namespace MobileIdleBuilder
             if (research == null) return false;
             if (IsUnlocked(research.id) || IsActive(research.id)) return false;
             if (!WorldOpen(research)) return false;
+            if (!ShopGateMet(research)) return false;
 
             if (research.prerequisites != null)
             {

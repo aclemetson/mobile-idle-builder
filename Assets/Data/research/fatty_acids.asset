@@ -26,6 +26,11 @@ MonoBehaviour:
   requiredWorld: world_chemistry
   world: world_chemistry
   track: 0
+  requiredUpgrades:
+  - upgradeId: catalysis
+    level: 3
+  - upgradeId: spring_pressure
+    level: 3
   costBaseCurrency: 35600000
   costPrestigeCurrency: 0
   durationSeconds: 1500

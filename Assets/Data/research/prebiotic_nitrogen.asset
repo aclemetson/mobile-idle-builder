@@ -26,6 +26,9 @@ MonoBehaviour:
   requiredWorld: world_chemistry
   world: world_chemistry
   track: 0
+  requiredUpgrades:
+  - upgradeId: spring_pressure
+    level: 2
   costBaseCurrency: 1690000
   costPrestigeCurrency: 0
   durationSeconds: 600
