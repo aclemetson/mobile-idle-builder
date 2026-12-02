@@ -27,8 +27,12 @@ MonoBehaviour:
   requiredWorld: 
   world: world_biology
   track: 0
-  requiredUpgrades: []
-  costBaseCurrency: 13700000000
+  requiredUpgrades:
+  - upgradeId: growth_media
+    level: 4
+  - upgradeId: entropy_echo
+    level: 2
+  costBaseCurrency: 1870000000
   costPrestigeCurrency: 0
   durationSeconds: 1800
   fieldCooldownMult: 1

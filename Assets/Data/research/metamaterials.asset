@@ -26,8 +26,12 @@ MonoBehaviour:
   requiredWorld: world_metallurgy
   world: world_metallurgy
   track: 0
-  requiredUpgrades: []
-  costBaseCurrency: 709000000000
+  requiredUpgrades:
+  - upgradeId: furnace_heat
+    level: 4
+  - upgradeId: precision
+    level: 1
+  costBaseCurrency: 36600000000
   costPrestigeCurrency: 0
   durationSeconds: 2400
   fieldCooldownMult: 1

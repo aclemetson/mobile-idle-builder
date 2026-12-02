@@ -70,10 +70,11 @@ def _expansion_desc(n):
 # research range. Prerequisite = the research that opens the world (or its first one).
 WORLD_EXPANSIONS = [
     ("chemistry", "world_chemistry", "chemistry_lab", "chemistry_entry", "Chemistry", 200_000, 4.0),
-    ("biology", "world_biology", "biology_lab", "bio_cells", "Biology", 1_100_000_000, 2.0),
-    ("metallurgy", "world_metallurgy", "ore_prospecting", "metallurgy_ores", "Materials", 13_000_000_000, 2.0),
+    # Re-derived in P6 F after the later worlds' entry research was repriced (scripts/wall_gates.py REPRICE).
+    ("biology", "world_biology", "biology_lab", "bio_cells", "Biology", 170_000_000, 2.0),
+    ("metallurgy", "world_metallurgy", "ore_prospecting", "metallurgy_ores", "Materials", 6_000_000_000, 2.0),
     ("engineering", "world_engineering", "circuitry", "engineering_components", "Engineering",
-     640_000_000_000, 2.0),
+     100_000_000_000, 2.0),
 ]
 for _key, _world, _prereq, _block, _branch, _first, _growth in WORLD_EXPANSIONS:
     LINES.append(dict(key=f"expansion_{_key}", name="Grid Expansion", levels=4, first=_first, growth=_growth,
