@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ResearchSO
   id: grid_expansion_2
   displayName: Grid Expansion II
-  description: Build on a 16x16 area of the map (a ring of 2 more tiles).
+  description: Build on a 18x18 area of this world's map (one more tile on each side).
   icon: {fileID: 0}
   branch: 3
   prerequisites:

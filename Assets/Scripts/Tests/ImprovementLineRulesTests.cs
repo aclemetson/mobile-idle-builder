@@ -31,12 +31,26 @@ namespace MobileIdleBuilder.Tests
         // ── Grid Expansion → buildable area ───────────────────────────────────
 
         [Test]
-        public void BuildArea_StartsAtTheCentreTwelve_AndGrowsTwoTilesALevel()
+        public void BuildArea_StartsAtFourteen_AndGrowsOneTileEachSideALevel()
         {
-            Assert.AreEqual(new RectInt(4, 4, 12, 12), BuildAreaRules.Area(0, 20, 20));
-            Assert.AreEqual(new RectInt(3, 3, 14, 14), BuildAreaRules.Area(1, 20, 20));
-            Assert.AreEqual(new RectInt(0, 0, 20, 20), BuildAreaRules.Area(4, 20, 20), "Grid Expansion IV: the whole map");
-            Assert.AreEqual(new RectInt(0, 0, 20, 20), BuildAreaRules.Area(9, 20, 20), "never past the map");
+            // 2026-12-02: the old 12x12 (4..15) plus one row and column on each side, on a 22x22 map.
+            Assert.AreEqual(new RectInt(3, 3, 14, 14), BuildAreaRules.Area(0, 22, 22));
+            Assert.AreEqual(new RectInt(2, 2, 16, 16), BuildAreaRules.Area(1, 22, 22));
+            Assert.AreEqual(new RectInt(1, 1, 18, 18), BuildAreaRules.Area(2, 22, 22));
+            Assert.AreEqual(new RectInt(0, 0, 20, 20), BuildAreaRules.Area(3, 22, 22));
+            Assert.AreEqual(new RectInt(0, 0, 22, 22), BuildAreaRules.Area(4, 22, 22), "Grid Expansion IV: the whole map");
+            Assert.AreEqual(new RectInt(0, 0, 22, 22), BuildAreaRules.Area(9, 22, 22), "never past the map");
+        }
+
+        [Test]
+        public void BuildArea_EveryLevelAddsTiles()
+        {
+            for (int n = 1; n <= BuildAreaRules.MaxRings; n++)
+            {
+                var a = BuildAreaRules.Area(n - 1, 22, 22);
+                var b = BuildAreaRules.Area(n, 22, 22);
+                Assert.Greater(b.width * b.height, a.width * a.height, $"Grid Expansion {n} must grow the area");
+            }
         }
 
         [Test]
@@ -44,18 +58,46 @@ namespace MobileIdleBuilder.Tests
         {
             // Origin Domain: Maxwell's Demon (3x3) at (9,9), quark fields at (4,9) (5,9), electron field at (6,8).
             foreach (var c in new[] { new Vector2Int(9, 9), new Vector2Int(11, 11), new Vector2Int(4, 9),
-                                      new Vector2Int(5, 9), new Vector2Int(6, 8) })
-                Assert.IsTrue(BuildAreaRules.Contains(c.x, c.y, 0, 20, 20), c.ToString());
-            Assert.IsFalse(BuildAreaRules.Contains(3, 9, 0, 20, 20));
-            Assert.IsFalse(BuildAreaRules.Contains(16, 9, 0, 20, 20));
+                                      new Vector2Int(5, 9), new Vector2Int(6, 8), new Vector2Int(3, 3), new Vector2Int(16, 16) })
+                Assert.IsTrue(BuildAreaRules.Contains(c.x, c.y, 0, 22, 22), c.ToString());
+            Assert.IsFalse(BuildAreaRules.Contains(2, 9, 0, 22, 22));
+            Assert.IsFalse(BuildAreaRules.Contains(17, 9, 0, 22, 22));
         }
 
         [Test]
-        public void BuildArea_OnlyPhysicsStartsSmall()
+        public void BuildArea_FallsBackToPhysicsOnly_WithoutResearchData()
         {
             Assert.IsTrue(BuildAreaRules.AppliesTo(WorldGate.Physics));
             Assert.IsTrue(BuildAreaRules.AppliesTo(null), "no save yet: the Physics map");
             Assert.IsFalse(BuildAreaRules.AppliesTo(WorldGate.Chemistry));
+        }
+
+        static ResearchSO Expansion(string world, int value = 1)
+        {
+            var r = ScriptableObject.CreateInstance<ResearchSO>();
+            r.world   = world;
+            r.effects = new[] { new ResearchEffect { type = ResearchEffectType.BuildArea, value = value } };
+            return r;
+        }
+
+        [Test]
+        public void BuildArea_EachWorldGrowsOnlyWithItsOwnLine()
+        {
+            // Owner, 2026-12-02: Grid Expansion is per world, so one world's research never opens another's map.
+            var owned = new[] { Expansion(WorldGate.Physics), Expansion(""), Expansion(WorldGate.Chemistry) };
+            Assert.AreEqual(2, BuildAreaRules.RingsIn(owned, WorldGate.Physics), "an empty world id is Physics");
+            Assert.AreEqual(1, BuildAreaRules.RingsIn(owned, WorldGate.Chemistry));
+            Assert.AreEqual(0, BuildAreaRules.RingsIn(owned, WorldGate.Biology));
+        }
+
+        [Test]
+        public void BuildArea_AWorldWithoutALine_BuildsOnItsWholeMap()
+        {
+            var all = new[] { Expansion(WorldGate.Physics) };
+            Assert.IsTrue(BuildAreaRules.HasLine(all, WorldGate.Physics));
+            Assert.IsFalse(BuildAreaRules.HasLine(all, WorldGate.Chemistry));
+            Assert.IsTrue(BuildAreaRules.HasLine(new[] { Expansion(WorldGate.Chemistry) }, WorldGate.Chemistry),
+                "a world gets a build area as soon as it has its own Grid Expansion research");
         }
 
         // ── Appraisal → item value ────────────────────────────────────────────

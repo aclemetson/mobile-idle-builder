@@ -221,10 +221,87 @@ namespace MobileIdleBuilder
         {
             if (string.IsNullOrEmpty(targetId)) return false;
             if (TryParseSuggest(targetId, out _, out _, out _) || TryParsePower(targetId, out _)) return true;
+            if (TryParseSpots(targetId, out _, out _)) return true;
             // A single fixed tile is where the next thing goes; two tiles are a belt's start and end.
             if (TryParseCells(targetId, out _, out var second)) return second == null;
             if (TryParseRoute(targetId, out _, out _)) return false;
             return isFieldId != null && isFieldId(targetId);
+        }
+
+        /// <summary>One fixed place for the next building or field: its anchor (lowest x and y) and orientation.</summary>
+        public readonly struct Spot
+        {
+            public readonly Vector2Int Anchor;
+            /// <summary>Rotation (0-3, CW) for a building with ports, output direction for a Harvester, 0 or 1 for a field pair.</summary>
+            public readonly int Orientation;
+            public Spot(Vector2Int anchor, int orientation) { Anchor = anchor; Orientation = orientation; }
+        }
+
+        /// <summary>
+        /// Parses "spot:&lt;key&gt;@x,y,r;x,y,r" (e.g. "spot:harvester@4,9,0;5,9,0"): the fixed places for the next
+        /// &lt;key&gt; (a BuildingSO id or a field id), each with its orientation (owner layout 2026-12-02: the Physics
+        /// tutorial glows where the owner built). r may be left out (0).
+        /// </summary>
+        public static bool TryParseSpots(string targetId, out string key, out List<Spot> spots)
+        {
+            key = null; spots = null;
+            const string prefix = "spot:";
+            if (string.IsNullOrEmpty(targetId) || !targetId.StartsWith(prefix, StringComparison.Ordinal)) return false;
+            var rest = targetId.Substring(prefix.Length);
+            int at = rest.IndexOf('@');
+            if (at <= 0) return false;
+            key = rest.Substring(0, at);
+            spots = new List<Spot>();
+            foreach (var part in rest.Substring(at + 1).Split(';'))
+            {
+                var v = part.Split(',');
+                if (v.Length < 2 || v.Length > 3) return false;
+                if (!int.TryParse(v[0].Trim(), out int x) || !int.TryParse(v[1].Trim(), out int y)) return false;
+                int r = 0;
+                if (v.Length == 3 && (!int.TryParse(v[2].Trim(), out r) || r < 0 || r > 3)) return false;
+                spots.Add(new Spot(new Vector2Int(x, y), r));
+            }
+            return spots.Count > 0;
+        }
+
+        /// <summary>
+        /// Tiles a spot covers: <paramref name="baseFootprint"/> turned by the orientation when <paramref name="turns"/>
+        /// (a building with ports, or a field pair); a Harvester's orientation is its output, so it never turns.
+        /// </summary>
+        public static Vector2Int SpotFootprint(Vector2Int baseFootprint, bool turns, int orientation) =>
+            turns ? PortUtils.RotatedFootprint(baseFootprint, orientation) : baseFootprint;
+
+        /// <summary>
+        /// The spots the tutorial glows right now (set by TutorialHighlighter, cleared with the glow), so placement
+        /// can start the ghost in the spot's orientation.
+        /// </summary>
+        public static string ActiveSpotKey { get; private set; }
+        public static IReadOnlyList<Spot> ActiveSpots { get; private set; }
+
+        public static void SetActiveSpots(string key, IReadOnlyList<Spot> spots)
+        {
+            ActiveSpotKey = key;
+            ActiveSpots   = spots;
+        }
+
+        public static void ClearActiveSpots() => SetActiveSpots(null, null);
+
+        /// <summary>
+        /// Orientation to start placing <paramref name="key"/> in: the active spot at <paramref name="cell"/> if one is
+        /// there, else the first active spot (null cell). False when the tutorial is not glowing a spot for it.
+        /// </summary>
+        public static bool TryActiveOrientation(string key, Vector2Int? cell, out int orientation)
+        {
+            orientation = 0;
+            if (string.IsNullOrEmpty(key) || key != ActiveSpotKey || ActiveSpots == null || ActiveSpots.Count == 0) return false;
+            if (cell is Vector2Int c)
+            {
+                foreach (var s in ActiveSpots)
+                    if (s.Anchor == c) { orientation = s.Orientation; return true; }
+                return false;
+            }
+            orientation = ActiveSpots[0].Orientation;
+            return true;
         }
 
         /// <summary>
