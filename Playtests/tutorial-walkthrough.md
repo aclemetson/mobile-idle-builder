@@ -311,7 +311,7 @@ tutorial says, what advances the step, what it blocks, and how to get the items 
 - **Advances when:** have at least 2 x any building
 - **Dialogue** (`place_building_context.asset`):
   - The Architect: Open the Build menu and place a Harvester on the lepton field. It will collect electrons automatically - you will need a steady supply of them for hydrogen later.
-- **Tap:** pulses button `btn-place-harvester`; highlights `electron_field` (Full)
+- **Tap:** pulses button `btn-place-harvester`; highlights `spot:harvester@6,8,0` (Full)
 
 ### 32. `place_conveyor`
 
@@ -333,11 +333,11 @@ tutorial says, what advances the step, what it blocks, and how to get the items 
 
 ### 34. `place_quark_harvester`
 
-- **Hint:** Place a Harvester on each quark field. Set one to Up Quarks and the other to Down Quarks.
+- **Hint:** Place a Harvester on each glowing quark field. Set one to Up Quarks and the other to Down Quarks.
 - **Advances when:** have at least 3 x Harvester (`harvester`)
 - **Dialogue** (`place_quark_harvester_context.asset`):
   - The Architect: Electrons are only part of the story. Place a Harvester on each quark field. A quark field holds both Up and Down Quarks, so when you place each Harvester, choose what it collects: one for Up Quarks, one for Down Quarks.
-- **Tap:** pulses button `btn-place-harvester`
+- **Tap:** pulses button `btn-place-harvester`; highlights `spot:harvester@4,9,0;5,9,0` (Full)
 
 ### 35. `intro_sfc`
 
@@ -348,19 +348,19 @@ tutorial says, what advances the step, what it blocks, and how to get the items 
 
 ### 36. `place_sfc`
 
-- **Hint:** Open the Build menu and place a Strong Force Combiner on the glowing tiles, between your quark Harvesters and Maxwell's Demon.
+- **Hint:** Open the Build menu and place a Strong Force Combiner on the glowing tiles, just above your quark Harvesters.
 - **Advances when:** have at least 1 x Strong Force Combiner (`strong_force_combiner`)
 - **Dialogue** (`place_sfc_context.asset`):
-  - The Architect: Place the Strong Force Combiner anywhere on the grid. It will show as unpowered until you connect a generator — we will handle that next.
-- **Tap:** pulses button `btn-place-strong_force_combiner`; highlights `suggest:strong_force_combiner:harvester>maxwells_demon` (Full)
+  - The Architect: Place the Strong Force Combiner on the glowing tiles, just above your quark Harvesters. It will show as unpowered until you connect a generator — we will handle that next.
+- **Tap:** pulses button `btn-place-strong_force_combiner`; highlights `spot:strong_force_combiner@4,11,0` (Full)
 
 ### 37. `place_generator`
 
-- **Hint:** Place a Basic Generator within range of the Strong Force Combiner to power it.
+- **Hint:** Place a Basic Generator on the glowing tile, within range of the Strong Force Combiner, to power it.
 - **Advances when:** have at least 1 x Basic Generator (`basic_generator`)
 - **Dialogue** (`place_generator_context.asset`):
   - The Architect: The Generator produces electron volts — a local power field. Any powered building within its radius draws from it automatically. Place one near the Combiner.
-- **Tap:** pulses button `btn-place-basic_generator`
+- **Tap:** pulses button `btn-place-basic_generator`; highlights `spot:basic_generator@5,13,0` (Full)
 
 ### 38. `link_generator`
 
@@ -411,11 +411,11 @@ tutorial says, what advances the step, what it blocks, and how to get the items 
 
 ### 44. `place_atom_generator`
 
-- **Hint:** Place an Atom Generator on the glowing tiles, inside your Basic Generator's power range. The spot leaves room for a belt at each intake and at the output.
+- **Hint:** Place an Atom Generator on the glowing tiles, inside your Basic Generator's power range. It starts turned the right way: a belt fits at each intake and at the output.
 - **Advances when:** have at least 1 x Atom Generator (`atomic_assembler`)
 - **Dialogue** (`place_atom_gen_context.asset`):
   - The Architect: Place the Atom Generator on the glowing tiles. It draws 20 eV, and a generator only powers buildings inside its influence circle, so the glow marks a spot in range of your Basic Generator. It is two tiles wide with four intakes, and the glow leaves room for a belt at each one: hydrogen needs protons and electrons now, and helium will need neutrons too.
-- **Tap:** pulses button `btn-place-atomic_assembler`; highlights `power:atomic_assembler` (Full)
+- **Tap:** pulses button `btn-place-atomic_assembler`; highlights `spot:atomic_assembler@7,12,3` (Full)
 
 ### 45. `connect_atom_gen_inputs`
 
@@ -480,12 +480,12 @@ tutorial says, what advances the step, what it blocks, and how to get the items 
 
 ### 52. `place_quark_field_pair`
 
-- **Hint:** Open the Build menu and place a Quark Field Pair on two empty tiles.
+- **Hint:** Open the Build menu and place a Quark Field Pair on the two glowing tiles.
 - **Advances when:** buy field `quark_field` at least 1 time(s)
 - **Dialogue** (`field_synthesis_unlocked_context.asset`):
-  - The Architect: The vacuum will give. Quark fields always form in pairs, one for each flavour you harvest. Open the Build menu and place a Quark Field Pair on two empty tiles.
-  - The Architect: Choose the spot well. Every field you place costs ten times the one before it.
-- **Tap:** pulses button `btn-place-quark_field`
+  - The Architect: The vacuum will give. Quark fields always form in pairs, one for each flavour you harvest. Open the Build menu and place a Quark Field Pair on the two glowing tiles.
+  - The Architect: Every field you place costs ten times the one before it, so the glow marks a spot with room for its Harvesters and belts.
+- **Tap:** pulses button `btn-place-quark_field`; highlights `spot:quark_field@4,14,1` (Full)
 
 ### 53. `field_pair_placed`
 
@@ -497,15 +497,15 @@ tutorial says, what advances the step, what it blocks, and how to get the items 
 
 ### 54. `place_neutron_harvesters`
 
-- **Hint:** Place a Harvester on each new quark field. Set one to Up Quarks and one to Down Quarks.
+- **Hint:** Place a Harvester on each new quark field, facing right. Set one to Up Quarks and one to Down Quarks.
 - **Advances when:** have at least 5 x Harvester (`harvester`)
-- **Tap:** pulses button `btn-place-harvester`
+- **Tap:** pulses button `btn-place-harvester`; highlights `spot:harvester@4,14,1;4,15,1` (Full)
 
 ### 55. `place_neutron_combiner`
 
-- **Hint:** Place a second Strong Force Combiner near the new Harvesters, inside your generator's power range.
+- **Hint:** Place a second Strong Force Combiner on the glowing tiles, next to the new Harvesters.
 - **Advances when:** have at least 2 x Strong Force Combiner (`strong_force_combiner`)
-- **Tap:** pulses button `btn-place-strong_force_combiner`; highlights `power:strong_force_combiner` (VisualOnly)
+- **Tap:** pulses button `btn-place-strong_force_combiner`; highlights `spot:strong_force_combiner@6,14,1` (Full)
 
 ### 56. `set_neutron_recipe`
 
@@ -577,15 +577,15 @@ tutorial says, what advances the step, what it blocks, and how to get the items 
 
 ### 66. `place_fusion_reactor`
 
-- **Hint:** Place a Fusion Reactor (1,500 entropy) on the glowing tile next to your Atom Generator's output, inside your generator's power range.
+- **Hint:** Place a Fusion Reactor (1,500 entropy) on the glowing tile next to your Atom Generator's output.
 - **Advances when:** have at least 1 x Fusion Reactor (`fusion_reactor`)
-- **Tap:** pulses button `btn-place-fusion_reactor`; highlights `power:fusion_reactor@atomic_assembler` (Full)
+- **Tap:** pulses button `btn-place-fusion_reactor`; highlights `spot:fusion_reactor@8,13,3` (Full)
 
 ### 67. `power_for_fusion`
 
-- **Hint:** Your factory needs 80 eV and one generator makes 50. Place a second Basic Generator, or upgrade the current one by selecting it, so the reactor and everything near it stays powered.
+- **Hint:** Your factory needs 80 eV and one generator makes 50. Place a second Basic Generator on the glowing tile, or upgrade the current one by selecting it, so the reactor and everything near it stays powered.
 - **Advances when:** generators make at least the draw and every powered building is in range (a new generator or an upgraded one)
-- **Tap:** pulses button `btn-place-basic_generator`
+- **Tap:** pulses button `btn-place-basic_generator`; highlights `spot:basic_generator@8,11,0` (Full)
 
 ### 68. `fusion_explained`
 
@@ -612,13 +612,13 @@ tutorial says, what advances the step, what it blocks, and how to get the items 
 
 - **Hint:** Place a second Fusion Reactor on the glowing tile next to the first one's output. It will fuse Helium into Carbon.
 - **Advances when:** have at least 2 x Fusion Reactor (`fusion_reactor`)
-- **Tap:** pulses button `btn-place-fusion_reactor`; highlights `power:fusion_reactor@fusion_reactor` (Full)
+- **Tap:** pulses button `btn-place-fusion_reactor`; highlights `spot:fusion_reactor@10,13,3` (Full)
 
 ### 72. `power_for_carbon_reactor`
 
-- **Hint:** Two reactors need 120 eV and your generators make 100. Place another Basic Generator near the new reactor, or upgrade one by selecting it.
+- **Hint:** Two reactors need 120 eV and your generators make 100. Place another Basic Generator on the glowing tile, or upgrade one by selecting it.
 - **Advances when:** generators make at least the draw and every powered building is in range (a new generator or an upgraded one)
-- **Tap:** pulses button `btn-place-basic_generator`
+- **Tap:** pulses button `btn-place-basic_generator`; highlights `spot:basic_generator@9,14,0` (Full)
 
 ### 73. `set_carbon_recipe`
 

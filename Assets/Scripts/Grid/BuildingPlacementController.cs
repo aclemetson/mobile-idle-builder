@@ -549,6 +549,9 @@ namespace MobileIdleBuilder
             DestroyGhostArrow();
             DestroyGhostPortArrows();
 
+            // The tutorial glows a fixed spot for this building or field: start turned the way it goes there.
+            if (moveFieldCells == null && !IsEditing) ApplySpotOrientation(null);
+
             // Create legacy ghost arrow for field collectors that have no port layout
             if (!HasPortLayout && entry.building != null &&
                 entry.building.placementRule == PlacementRule.MustBeOnField)
@@ -646,8 +649,33 @@ namespace MobileIdleBuilder
         // Candidate / confirm flow
         // ================================================================
 
+        /// <summary>
+        /// Turns the pending building or field to the tutorial spot's orientation: the spot anchored at
+        /// <paramref name="cell"/>, or the first glowing spot when <paramref name="cell"/> is null. No-op when the
+        /// tutorial is not glowing a spot for it (TutorialRouteGuide.ActiveSpots).
+        /// </summary>
+        private bool ApplySpotOrientation(Vector2Int? cell)
+        {
+            string key = _pendingField != null ? _pendingField.id : _pending.building?.id;
+            if (!TutorialRouteGuide.TryActiveOrientation(key, cell, out int r)) return false;
+            if (_pendingField != null)
+            {
+                if (!IsPlacingFieldGroup) return false;
+                _rotation = r % 2;
+            }
+            else if (HasPortLayout) _rotation = r;
+            else if (_pending.building != null && _pending.building.placementRule == PlacementRule.MustBeOnField)
+            {
+                _outputDirection = (OutputDirection)r;
+                _ghostArrow?.SetEdge(_outputDirection);
+            }
+            else return false;
+            return true;
+        }
+
         private void SetCandidate(Vector2Int cell)
         {
+            if (!IsEditing && !IsMovingField) ApplySpotOrientation(cell);
             _candidateCell = cell;
             SnapStorageToLine(cell);
             UpdateGhostAt(cell);

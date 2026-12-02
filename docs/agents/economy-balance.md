@@ -125,7 +125,7 @@ Starting a research costs entropy up front and then runs a **real-time timer** i
 | Surplus Containment I-V | 5 | opens building capacity level 2..6 | 139k | x2 | `CapacityLevel`, `CapacityRules` in the inspector |
 | Overpasses I-V | 5 | span 4, then +2 (12 at V) | 600k | x2 | `OverpassSpan`, `OverpassRules.MaxSpan` |
 | Appraisal I-X | 10 | +20% item value (x3 at X) | 81.6k | x1.6 | `ItemValue`, `ItemStars.Multiplier` (every price path) |
-| Grid Expansion I-IV | 4 | buildable area 12x12 -> 14, 16, 18, 20 | 1.5k | x4 | `BuildArea`, `BuildAreaRules` / `GridRenderer.IsBuildable` |
+| Grid Expansion I-IV | 4 | buildable area 14x14 (x/y 3-16) -> 16, 18, 20, then the whole 22x22 map; per world | 1.5k | x4 | `BuildArea`, `BuildAreaRules` / `GridRenderer.IsBuildable` |
 
 Gas Compression (Chemistry, one node) is also an improvement at 15 min. Appraisal multiplies the starred price (stars add to the base price), so it reaches the Demon, Calorimeter, surplus sales, net worth, the idle snapshot and the ECS price table; escaping byproduct entropy stays unboosted. Its prestige effect is mild: ✦ = 50 x log10(net worth / 5000), so x2 value adds about 15 ✦ a run. The build area applies to the Physics map only; buildings and belts already outside it keep working. Capacity levels 5 and 6 (output buffer x5, input x4, price x4 a level) were added to buildings that reach level 4, stopping where the price would pass the C# `int` the upgrade structs use (Tissue Culture and Bioreactor already pass it at levels 3-4: a known bug).
 

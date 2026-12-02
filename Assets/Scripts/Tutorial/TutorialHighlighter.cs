@@ -56,6 +56,7 @@ namespace MobileIdleBuilder
             public bool    HasSecond;    // route targets: a second 1x1 tile (the belt's end)
             public int     SecondX;
             public int     SecondZ;
+            public List<RectInt> Extra;  // spot targets: every other open spot, glowing at once
         }
 
         // ── Public API ────────────────────────────────────────────────────────
@@ -89,6 +90,7 @@ namespace MobileIdleBuilder
             cameraFollow?.ResumeFollow();
             gridRenderer?.ClearTutorialHighlightCell();
             ClearVisual();
+            TutorialRouteGuide.ClearActiveSpots();
         }
 
         // ── Internals ─────────────────────────────────────────────────────────
@@ -96,6 +98,7 @@ namespace MobileIdleBuilder
         private void BeginSearch(string targetId, bool panCamera)
         {
             if (string.IsNullOrEmpty(targetId)) return;
+            if (!TutorialRouteGuide.TryParseSpots(targetId, out _, out _)) TutorialRouteGuide.ClearActiveSpots();
 
             // Cancel any in-progress search for a previous target
             if (_searchRoutine != null)
@@ -165,6 +168,15 @@ namespace MobileIdleBuilder
                 _activeHighlights.Add(TutorialTileHighlight.Spawn(
                     new Vector3(t.SecondX * cs, 0f, t.SecondZ * cs), cs, 1, 1, _highlightMaterial));
             }
+
+            if (t.Extra != null)
+                foreach (var r in t.Extra)
+                {
+                    gridRenderer?.AddTutorialHighlightRect(r.x, r.y, r.width, r.height);
+                    _activeHighlights.Add(TutorialTileHighlight.Spawn(
+                        new Vector3((r.x + (r.width - 1) * 0.5f) * cs, 0f, (r.y + (r.height - 1) * 0.5f) * cs),
+                        cs, r.width, r.height, _highlightMaterial));
+                }
         }
 
         private WorldTarget? FindWorldTarget(string targetId)
@@ -200,6 +212,9 @@ namespace MobileIdleBuilder
             if (TutorialRouteGuide.TryParsePower(targetId, out var powered, out var near))
                 return FindPoweredTarget(powered, near);
 
+            if (TutorialRouteGuide.TryParseSpots(targetId, out var spotKey, out var spots))
+                return FindSpotTarget(spotKey, spots);
+
             // Fixed tiles ("cells:x,y" or "cells:x,y>x2,y2"): a world's scripted starting layout.
             if (TutorialRouteGuide.TryParseCells(targetId, out var c1, out var c2))
             {
@@ -220,6 +235,72 @@ namespace MobileIdleBuilder
             if (placed != null)
                 return FindPlacedBuildingTarget(placed.buildingId);
 
+            return null;
+        }
+
+        // ── Fixed spots (owner layout) ────────────────────────────────────────
+
+        /// <summary>
+        /// Every spot in <paramref name="spots"/> that is still open glows at once (two Harvesters, a field pair); the
+        /// camera goes to the first. A spot is open while its tiles hold no building (and, for a field, no field).
+        /// Null once all are taken, so the search waits; the step's own condition moves the tutorial on.
+        /// Publishes the open spots so placement starts the ghost in their orientation.
+        /// </summary>
+        private WorldTarget? FindSpotTarget(string key, List<TutorialRouteGuide.Spot> spots)
+        {
+            var building = FindBuildingSO(key);
+            FieldSO field = null;
+            if (building == null)
+                foreach (var f in FieldGenerator.AllInstances)
+                    if (f != null && f.Field != null && f.Field.id == key) { field = f.Field; break; }
+            if (building == null && field == null) field = FindFieldSO(key);
+            if (building == null && field == null) return null;
+
+            Vector2Int baseFp; bool turns;
+            if (building != null)
+            {
+                baseFp = new Vector2Int(Mathf.Max(1, building.footprint.x), Mathf.Max(1, building.footprint.y));
+                turns  = building.ports != null && building.ports.Length > 0;
+            }
+            else
+            {
+                baseFp = new Vector2Int(Mathf.Max(1, field.purchaseGroupSize), 1);
+                turns  = true;
+            }
+
+            var open  = new List<TutorialRouteGuide.Spot>();
+            var rects = new List<RectInt>();
+            foreach (var s in spots)
+            {
+                var fp = TutorialRouteGuide.SpotFootprint(baseFp, turns, s.Orientation);
+                bool free = true;
+                for (int x = s.Anchor.x; x < s.Anchor.x + fp.x && free; x++)
+                for (int y = s.Anchor.y; y < s.Anchor.y + fp.y && free; y++)
+                {
+                    if (GridOccupancy.Instance != null && GridOccupancy.Instance.IsOccupied(x, y)) free = false;
+                    else if (field != null && FieldGenerator.GetFieldAt(x, y) != null) free = false;
+                }
+                if (!free) continue;
+                open.Add(s);
+                rects.Add(new RectInt(s.Anchor.x, s.Anchor.y, fp.x, fp.y));
+            }
+            if (open.Count == 0) { TutorialRouteGuide.ClearActiveSpots(); return null; }
+            TutorialRouteGuide.SetActiveSpots(key, open);
+
+            var first = rects[0];
+            float cs = CellSize;
+            return new WorldTarget
+            {
+                AnchorX = first.x, AnchorZ = first.y, FootprintW = first.width, FootprintH = first.height,
+                CameraTarget = new Vector3((first.x + (first.width - 1) * 0.5f) * cs, 0f, (first.y + (first.height - 1) * 0.5f) * cs),
+                Extra = rects.Count > 1 ? rects.GetRange(1, rects.Count - 1) : null
+            };
+        }
+
+        private static FieldSO FindFieldSO(string id)
+        {
+            foreach (var f in Resources.FindObjectsOfTypeAll<FieldSO>())
+                if (f != null && f.id == id) return f;
             return null;
         }
 

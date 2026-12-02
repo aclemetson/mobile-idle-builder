@@ -3435,7 +3435,7 @@
       "branch": "Engineering",
       "cost_base_currency": 1500,
       "duration_seconds": 900,
-      "description": "Build on a 14x14 area of the map (a ring of 2 more tiles).",
+      "description": "Build on a 16x16 area of this world's map (one more tile on each side).",
       "effects": [
         { "type": "BuildArea", "value": 1 }
       ],
@@ -3462,7 +3462,7 @@
       "branch": "Engineering",
       "cost_base_currency": 6000,
       "duration_seconds": 1170,
-      "description": "Build on a 16x16 area of the map (a ring of 2 more tiles).",
+      "description": "Build on a 18x18 area of this world's map (one more tile on each side).",
       "effects": [
         { "type": "BuildArea", "value": 1 }
       ],
@@ -3489,7 +3489,7 @@
       "branch": "Engineering",
       "cost_base_currency": 24000,
       "duration_seconds": 1521,
-      "description": "Build on a 18x18 area of the map (a ring of 2 more tiles).",
+      "description": "Build on a 20x20 area of this world's map (one more tile on each side).",
       "effects": [
         { "type": "BuildArea", "value": 1 }
       ],
@@ -3516,7 +3516,7 @@
       "branch": "Engineering",
       "cost_base_currency": 96000,
       "duration_seconds": 1977,
-      "description": "Build on a 20x20 area of the map (a ring of 2 more tiles).",
+      "description": "Build on the whole 22x22 map of this world.",
       "effects": [
         { "type": "BuildArea", "value": 1 }
       ],
@@ -18785,7 +18785,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Place the Strong Force Combiner anywhere on the grid. It will show as unpowered until you connect a generator — we will handle that next.",
+          "text": "Place the Strong Force Combiner on the glowing tiles, just above your quark Harvesters. It will show as unpowered until you connect a generator — we will handle that next.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -18983,7 +18983,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "The vacuum will give. Quark fields always form in pairs, one for each flavour you harvest. Open the Build menu and place a Quark Field Pair on two empty tiles.",
+          "text": "The vacuum will give. Quark fields always form in pairs, one for each flavour you harvest. Open the Build menu and place a Quark Field Pair on the two glowing tiles.",
           "portrait_path": "TODO",
           "pause_game": true,
           "highlight_target": "",
@@ -18991,7 +18991,7 @@
         },
         {
           "speaker_name": "The Architect",
-          "text": "Choose the spot well. Every field you place costs ten times the one before it.",
+          "text": "Every field you place costs ten times the one before it, so the glow marks a spot with room for its Harvesters and belts.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -20180,7 +20180,7 @@
         "dialogue_id": "place_building_context",
         "pulse_button_id": "btn-place-harvester",
         "_comment": "Full: pan to the lepton field. The camera was left on the Demon by steps 26-28 and the field could sit off screen (#258).",
-        "highlight_target": "electron_field",
+        "highlight_target": "spot:harvester@6,8,0",
         "highlight_mode": "Full"
       }
     },
@@ -20207,11 +20207,11 @@
       "_comment": "Quark harvesters come before the Combiner (#192). min_count 3 = the electron Harvester + one per quark field. reward_entropy covers the Combiner + Basic Generator (200e + 150e) (#274).",
       "id": "place_quark_harvester",
       "reward_entropy": 350,
-      "hint": "Place a Harvester on each quark field. Set one to Up Quarks and the other to Down Quarks.",
+      "hint": "Place a Harvester on each glowing quark field. Set one to Up Quarks and the other to Down Quarks.",
       "advance_condition": { "type": "BuildingMin", "building_id": "harvester", "min_count": 3 },
       "on_enter": {
         "dialogue_id": "place_quark_harvester_context",
-        "pulse_button_id": "btn-place-harvester"
+        "pulse_button_id": "btn-place-harvester", "highlight_target": "spot:harvester@4,9,0;5,9,0", "highlight_mode": "Full"
       }
     },
     {
@@ -20223,22 +20223,22 @@
     },
     {
       "id": "place_sfc",
-      "hint": "Open the Build menu and place a Strong Force Combiner on the glowing tiles, between your quark Harvesters and Maxwell's Demon.",
+      "hint": "Open the Build menu and place a Strong Force Combiner on the glowing tiles, just above your quark Harvesters.",
       "advance_condition": { "type": "BuildingMin", "building_id": "strong_force_combiner", "min_count": 1 },
       "on_enter": {
         "dialogue_id": "place_sfc_context",
         "pulse_button_id": "btn-place-strong_force_combiner",
-        "highlight_target": "suggest:strong_force_combiner:harvester>maxwells_demon",
+        "highlight_target": "spot:strong_force_combiner@4,11,0",
         "highlight_mode": "Full"
       }
     },
     {
       "id": "place_generator",
-      "hint": "Place a Basic Generator within range of the Strong Force Combiner to power it.",
+      "hint": "Place a Basic Generator on the glowing tile, within range of the Strong Force Combiner, to power it.",
       "advance_condition": { "type": "BuildingMin", "building_id": "basic_generator", "min_count": 1 },
       "on_enter": {
         "dialogue_id": "place_generator_context",
-        "pulse_button_id": "btn-place-basic_generator"
+        "pulse_button_id": "btn-place-basic_generator", "highlight_target": "spot:basic_generator@5,13,0", "highlight_mode": "Full"
       }
     },
     {
@@ -20291,12 +20291,12 @@
     },
     {
       "id": "place_atom_generator",
-      "hint": "Place an Atom Generator on the glowing tiles, inside your Basic Generator's power range. The spot leaves room for a belt at each intake and at the output.",
+      "hint": "Place an Atom Generator on the glowing tiles, inside your Basic Generator's power range. It starts turned the right way: a belt fits at each intake and at the output.",
       "advance_condition": { "type": "BuildingMin", "building_id": "atomic_assembler", "min_count": 1 },
       "on_enter": {
         "dialogue_id": "place_atom_gen_context",
         "pulse_button_id": "btn-place-atomic_assembler",
-        "highlight_target": "power:atomic_assembler",
+        "highlight_target": "spot:atomic_assembler@7,12,3",
         "highlight_mode": "Full"
       }
     },
@@ -20363,9 +20363,9 @@
     },
     {
       "id": "place_quark_field_pair",
-      "hint": "Open the Build menu and place a Quark Field Pair on two empty tiles.",
+      "hint": "Open the Build menu and place a Quark Field Pair on the two glowing tiles.",
       "advance_condition": { "type": "FieldPurchasedMin", "field_id": "quark_field", "min_count": 1 },
-      "on_enter": { "dialogue_id": "field_synthesis_unlocked_context", "pulse_button_id": "btn-place-quark_field" }
+      "on_enter": { "dialogue_id": "field_synthesis_unlocked_context", "pulse_button_id": "btn-place-quark_field", "highlight_target": "spot:quark_field@4,14,1", "highlight_mode": "Full" }
     },
     {
       "id": "field_pair_placed",
@@ -20376,15 +20376,15 @@
     {
       "_comment": "Was only described in dialogue, so players reached craft_first_helium with no neutron source (#269). 5 Harvesters = lepton + first pair + new pair.",
       "id": "place_neutron_harvesters",
-      "hint": "Place a Harvester on each new quark field. Set one to Up Quarks and one to Down Quarks.",
+      "hint": "Place a Harvester on each new quark field, facing right. Set one to Up Quarks and one to Down Quarks.",
       "advance_condition": { "type": "BuildingMin", "building_id": "harvester", "min_count": 5 },
-      "on_enter": { "pulse_button_id": "btn-place-harvester" }
+      "on_enter": { "pulse_button_id": "btn-place-harvester", "highlight_target": "spot:harvester@4,14,1;4,15,1", "highlight_mode": "Full" }
     },
     {
       "id": "place_neutron_combiner",
-      "hint": "Place a second Strong Force Combiner near the new Harvesters, inside your generator's power range.",
+      "hint": "Place a second Strong Force Combiner on the glowing tiles, next to the new Harvesters.",
       "advance_condition": { "type": "BuildingMin", "building_id": "strong_force_combiner", "min_count": 2 },
-      "on_enter": { "pulse_button_id": "btn-place-strong_force_combiner", "highlight_target": "power:strong_force_combiner", "highlight_mode": "VisualOnly" }
+      "on_enter": { "pulse_button_id": "btn-place-strong_force_combiner", "highlight_target": "spot:strong_force_combiner@6,14,1", "highlight_mode": "Full" }
     },
     {
       "_comment": "Placing a Combiner leaves it with no recipe, and one with no recipe makes nothing, so Helium would stall later. combiner_recipe_set fires for any recipe, so read the live one (5 = neutron).",
@@ -20465,16 +20465,16 @@
     {
       "id": "place_fusion_reactor",
       "_comment": "#311: the glow is the powered open spot whose input is closest to the Atom Generator's output, wherever the player put it, so the Deuterium belt in route_deuterium_to_reactor stays short.",
-      "hint": "Place a Fusion Reactor (1,500 entropy) on the glowing tile next to your Atom Generator's output, inside your generator's power range.",
+      "hint": "Place a Fusion Reactor (1,500 entropy) on the glowing tile next to your Atom Generator's output.",
       "advance_condition": { "type": "BuildingMin", "building_id": "fusion_reactor", "min_count": 1 },
-      "on_enter": { "pulse_button_id": "btn-place-fusion_reactor", "highlight_target": "power:fusion_reactor@atomic_assembler", "highlight_mode": "Full" }
+      "on_enter": { "pulse_button_id": "btn-place-fusion_reactor", "highlight_target": "spot:fusion_reactor@8,13,3", "highlight_mode": "Full" }
     },
     {
       "_comment": "Draw is now 2 Combiners 20 + Atom Generator 20 + Fusion Reactor 40 = 80 eV against one Basic Generator's 50. Without this step the whole factory browns out with no explanation. A second generator (+50) or upgrading the first to Lv2 (100 eV, 400e) both do; the step waits for supply >= draw with every powered building in range.",
       "id": "power_for_fusion",
-      "hint": "Your factory needs 80 eV and one generator makes 50. Place a second Basic Generator, or upgrade the current one by selecting it, so the reactor and everything near it stays powered.",
+      "hint": "Your factory needs 80 eV and one generator makes 50. Place a second Basic Generator on the glowing tile, or upgrade the current one by selecting it, so the reactor and everything near it stays powered.",
       "advance_condition": { "type": "PowerSatisfied" },
-      "on_enter": { "pulse_button_id": "btn-place-basic_generator" }
+      "on_enter": { "pulse_button_id": "btn-place-basic_generator", "highlight_target": "spot:basic_generator@8,11,0", "highlight_mode": "Full" }
     },
     {
       "id": "fusion_explained",
@@ -20501,14 +20501,14 @@
       "id": "place_carbon_reactor",
       "hint": "Place a second Fusion Reactor on the glowing tile next to the first one's output. It will fuse Helium into Carbon.",
       "advance_condition": { "type": "BuildingMin", "building_id": "fusion_reactor", "min_count": 2 },
-      "on_enter": { "pulse_button_id": "btn-place-fusion_reactor", "highlight_target": "power:fusion_reactor@fusion_reactor", "highlight_mode": "Full" }
+      "on_enter": { "pulse_button_id": "btn-place-fusion_reactor", "highlight_target": "spot:fusion_reactor@10,13,3", "highlight_mode": "Full" }
     },
     {
       "_comment": "Draw is now 2 Combiners 20 + Atom Generator 20 + 2 Fusion Reactors 80 = 120 eV against 100 (two Basic Generators, or one at Lv2). Another generator near the new reactor, or an upgrade whose wider range reaches it, both do (PowerSatisfied).",
       "id": "power_for_carbon_reactor",
-      "hint": "Two reactors need 120 eV and your generators make 100. Place another Basic Generator near the new reactor, or upgrade one by selecting it.",
+      "hint": "Two reactors need 120 eV and your generators make 100. Place another Basic Generator on the glowing tile, or upgrade one by selecting it.",
       "advance_condition": { "type": "PowerSatisfied" },
-      "on_enter": { "pulse_button_id": "btn-place-basic_generator" }
+      "on_enter": { "pulse_button_id": "btn-place-basic_generator", "highlight_target": "spot:basic_generator@9,14,0", "highlight_mode": "Full" }
     },
     {
       "_comment": "Set before routing: the reactor-to-reactor route glow picks its start and end from the reactors' recipes (Helium maker to Helium user).",

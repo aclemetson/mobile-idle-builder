@@ -593,11 +593,18 @@ namespace MobileIdleBuilder
         // Candidate list
         // ----------------------------------------------------------------
 
+        /// <summary>
+        /// Fields spawn inside the original 20x20 map. The map grew to 22x22 (2026-12-02) by a row and column on the
+        /// far sides; the seeded shuffle draws from this same list, so keeping it the same keeps every site's
+        /// starting fields where they were (the Physics tutorial's spots sit on them).
+        /// </summary>
+        internal const int FieldSpan = 20;
+
         private List<Vector2Int> BuildCandidateList()
         {
             var list = new List<Vector2Int>();
-            int w = gridRenderer.Width;
-            int h = gridRenderer.Height;
+            int w = Mathf.Min(gridRenderer.Width, FieldSpan);
+            int h = Mathf.Min(gridRenderer.Height, FieldSpan);
 
             for (int x = edgeMargin; x < w - edgeMargin; x++)
             for (int y = edgeMargin; y < h - edgeMargin; y++)
@@ -611,8 +618,8 @@ namespace MobileIdleBuilder
 
         private bool IsValidCandidate(int x, int y)
         {
-            int w = gridRenderer.Width;
-            int h = gridRenderer.Height;
+            int w = Mathf.Min(gridRenderer.Width, FieldSpan);
+            int h = Mathf.Min(gridRenderer.Height, FieldSpan);
             return x >= edgeMargin && x < w - edgeMargin &&
                    y >= edgeMargin && y < h - edgeMargin &&
                    !_demonExclusionZone.Contains(new Vector2Int(x, y));

@@ -170,19 +170,25 @@ namespace MobileIdleBuilder
         public bool IsInBounds(int x, int y) => x >= 0 && x < width && y >= 0 && y < height;
 
         /// <summary>
-        /// On the map AND inside the buildable area (<see cref="BuildAreaRules"/>: the Physics map starts at 12x12
-        /// and grows with Grid Expansion). Placement of buildings, belts and fields asks this; looking, tapping and
+        /// On the map AND inside the buildable area (<see cref="BuildAreaRules"/>: the Physics map starts at 14x14
+        /// and grows with its own Grid Expansion line). Placement of buildings, belts and fields asks this; looking, tapping and
         /// removing still use <see cref="IsInBounds"/>, so anything already outside keeps working.
         /// </summary>
         public bool IsBuildable(int x, int y) =>
             IsInBounds(x, y) && (!BuildAreaApplies() || BuildAreaRules.Contains(x, y, BuildAreaRings(), width, height));
 
-        static bool BuildAreaApplies() => BuildAreaRules.AppliesTo(WorldGate.ActiveWorldId());
+        // Each world grows with its own Grid Expansion line; a world without one builds on its whole map.
+        static bool BuildAreaApplies()
+        {
+            var svc = ResearchService.Instance;
+            string world = WorldGate.ActiveWorldId();
+            return svc != null ? svc.HasBuildAreaLine(world) : BuildAreaRules.AppliesTo(world);
+        }
 
         static int BuildAreaRings()
         {
             var svc = ResearchService.Instance;
-            return svc != null ? svc.BuildAreaRings : 0;
+            return svc != null ? svc.BuildAreaRingsIn(WorldGate.ActiveWorldId()) : 0;
         }
 
         // Locked tiles (outside the buildable area) are drawn as a dim copy of the floor.

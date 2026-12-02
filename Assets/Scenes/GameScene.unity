@@ -1321,8 +1321,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 947cda4e65ca35d48b3bc4ea5af09780, type: 3}
   m_Name: 
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.GridRenderer
-  width: 20
-  height: 20
+  width: 22
+  height: 22
   cellSize: 1.5
   tileColor: {r: 0.101960786, g: 0.14509805, b: 0.20784314, a: 1}
   occupiedColor: {r: 0, g: 0.565, b: 0.612, a: 1}

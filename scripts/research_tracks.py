@@ -7,7 +7,7 @@ on the Research panel's Improvements tab. Improvements come in LINES of small st
     Surplus Containment I-V  opens building capacity level 2..6         CapacityLevel
     Overpasses I-V         span 4, 6, 8, 10, 12 tiles                   OverpassSpan
     Appraisal I-X          +20% item value each (x3 at X)               ItemValue
-    Grid Expansion I-IV    buildable area 12x12 -> 20x20, a 2-tile ring each   BuildArea
+    Grid Expansion I-IV    buildable area 14x14 -> 16, 18, 20, then the whole 22x22 map   BuildArea
 
 Level n costs first x growth^(n-1), so every run buys the early levels and the top of a line waits for prestige
 upgrades. Timers: 15 min x 1.3 per level, capped at 4 h. Lines are "planned" + "advances_curve": false, so
@@ -53,7 +53,8 @@ LINES = [
                         "net worth all pay more."),
     dict(key="expansion", name="Grid Expansion", levels=4, first=1_500, growth=4.0,
          ids=lambda n: f"grid_expansion_{n}", prereq="automation_i", effect="BuildArea", value=lambda n: 1,
-         desc=lambda n: f"Build on a {12 + 2 * n}x{12 + 2 * n} area of the map (a ring of 2 more tiles)."),
+         desc=lambda n: (f"Build on a {14 + 2 * n}x{14 + 2 * n} area of this world's map (one more tile on each side)."
+                        if n < 4 else "Build on the whole 22x22 map of this world."),
 ]
 SINGLE_IMPROVEMENTS = {"gas_compression"}   # Chemistry; one node, the 15 min floor
 

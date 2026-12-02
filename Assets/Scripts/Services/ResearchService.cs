@@ -26,8 +26,29 @@ namespace MobileIdleBuilder
         /// <summary>Fired whenever a research finishes (instantly, on timer, or via skip).</summary>
         public event Action<ResearchSO> OnResearchUnlocked;
 
-        /// <summary>Grid Expansion levels owned this run (BuildArea effect total), cached when effects change.</summary>
-        public int BuildAreaRings { get; private set; }
+        /// <summary>Physics Grid Expansion levels owned this run (<see cref="BuildAreaRingsIn"/>).</summary>
+        public int BuildAreaRings => BuildAreaRingsIn(WorldGate.Physics);
+
+        // World -> Grid Expansion levels owned this run, cached when effects change. Each world's area grows only with
+        // its own line (owner, 2026-12-02).
+        private readonly Dictionary<string, int> _buildAreaRings = new();
+
+        /// <summary>Grid Expansion levels owned this run in <paramref name="worldId"/> (its own research only).</summary>
+        public int BuildAreaRingsIn(string worldId) =>
+            _buildAreaRings.TryGetValue(BuildAreaRules.WorldKey(worldId), out int n) ? n : 0;
+
+        /// <summary>True when <paramref name="worldId"/> has a Grid Expansion line, so its map starts small.</summary>
+        public bool HasBuildAreaLine(string worldId)
+        {
+            if (_allResearch == null) return BuildAreaRules.AppliesTo(worldId);
+            string key = BuildAreaRules.WorldKey(worldId);
+            if (!_buildAreaLines.TryGetValue(key, out bool has))
+                _buildAreaLines[key] = has = BuildAreaRules.HasLine(_allResearch, key);
+            return has;
+        }
+
+        // World -> has a Grid Expansion line; research data doesn't change while playing, so asked once per world.
+        private readonly Dictionary<string, bool> _buildAreaLines = new();
 
         public IReadOnlyList<ResearchSO> AllResearch => _allResearch;
 
@@ -178,7 +199,7 @@ namespace MobileIdleBuilder
             if (!_effectsDirty) return;
             // Appraisal (item prices) and the build area live outside ECS, so they apply before the ECS singleton exists.
             ItemStars.SetResearchValueBonus(GetEffectTotal(ResearchEffectType.ItemValue));
-            BuildAreaRings = Mathf.RoundToInt(GetEffectTotal(ResearchEffectType.BuildArea));
+            CacheBuildAreaRings();
             if (!_effectsReady) return;
             if (_effectsQuery.IsEmptyIgnoreFilter) return;
             _effectsQuery.SetSingleton(new ResearchEffects
@@ -187,6 +208,20 @@ namespace MobileIdleBuilder
                 MaxStreamStack    = StreamStackRules.Clamp(1 + (int)GetEffectTotal(ResearchEffectType.StreamStack))
             });
             _effectsDirty = false;
+        }
+
+        private void CacheBuildAreaRings()
+        {
+            _buildAreaRings.Clear();
+            if (_allResearch == null) return;
+            var unlocked = new List<ResearchSO>();
+            foreach (var r in _allResearch)
+                if (r != null && IsUnlocked(r.id)) unlocked.Add(r);
+            foreach (var r in unlocked)
+            {
+                string key = BuildAreaRules.WorldKey(r.world);
+                if (!_buildAreaRings.ContainsKey(key)) _buildAreaRings[key] = BuildAreaRules.RingsIn(unlocked, key);
+            }
         }
 
         /// <summary>Research labs: one, plus one per Parallel Labs level (#641).</summary>
