@@ -20470,10 +20470,10 @@
       "on_enter": { "pulse_button_id": "btn-place-fusion_reactor", "highlight_target": "power:fusion_reactor@atomic_assembler", "highlight_mode": "Full" }
     },
     {
-      "_comment": "Draw is now 2 Combiners 20 + Atom Generator 20 + Fusion Reactor 40 = 80 eV against one Basic Generator's 50. Without this step the whole factory browns out with no explanation.",
+      "_comment": "Draw is now 2 Combiners 20 + Atom Generator 20 + Fusion Reactor 40 = 80 eV against one Basic Generator's 50. Without this step the whole factory browns out with no explanation. A second generator (+50) or upgrading the first to Lv2 (100 eV, 400e) both do; the step waits for supply >= draw with every powered building in range.",
       "id": "power_for_fusion",
-      "hint": "Your factory needs 80 eV and one generator makes 50. Place a second Basic Generator so the reactor and everything near it stays powered.",
-      "advance_condition": { "type": "BuildingMin", "building_id": "basic_generator", "min_count": 2 },
+      "hint": "Your factory needs 80 eV and one generator makes 50. Place a second Basic Generator, or upgrade the current one by selecting it, so the reactor and everything near it stays powered.",
+      "advance_condition": { "type": "PowerSatisfied" },
       "on_enter": { "pulse_button_id": "btn-place-basic_generator" }
     },
     {
@@ -20504,10 +20504,10 @@
       "on_enter": { "pulse_button_id": "btn-place-fusion_reactor", "highlight_target": "power:fusion_reactor@fusion_reactor", "highlight_mode": "Full" }
     },
     {
-      "_comment": "Draw is now 2 Combiners 20 + Atom Generator 20 + 2 Fusion Reactors 80 = 120 eV against two Basic Generators' 100.",
+      "_comment": "Draw is now 2 Combiners 20 + Atom Generator 20 + 2 Fusion Reactors 80 = 120 eV against 100 (two Basic Generators, or one at Lv2). Another generator near the new reactor, or an upgrade whose wider range reaches it, both do (PowerSatisfied).",
       "id": "power_for_carbon_reactor",
-      "hint": "Two reactors need 120 eV and your generators make 100. Place a third Basic Generator near the new reactor.",
-      "advance_condition": { "type": "BuildingMin", "building_id": "basic_generator", "min_count": 3 },
+      "hint": "Two reactors need 120 eV and your generators make 100. Place another Basic Generator near the new reactor, or upgrade one by selecting it.",
+      "advance_condition": { "type": "PowerSatisfied" },
       "on_enter": { "pulse_button_id": "btn-place-basic_generator" }
     },
     {
