@@ -125,7 +125,7 @@ namespace MobileIdleBuilder
 
         /// <summary>Improvements tab label: "Improvements", with the count ready to start when any are.</summary>
         internal static string ImprovementsTabText(int available) =>
-            available > 0 ? $"Improvements ({available})" : "Improvements";
+            available > 0 ? Loc.Ui("Improvements ({0})", available) : Loc.Ui("Improvements");
 
         void RefreshTrackTabs(bool show, int improvementsAvailable)
         {
@@ -145,7 +145,7 @@ namespace MobileIdleBuilder
                     BuildList();
                 })
                 {
-                    text = t == ResearchTrack.Main ? "Main" : ImprovementsTabText(improvementsAvailable),
+                    text = t == ResearchTrack.Main ? Loc.Ui("Main") : ImprovementsTabText(improvementsAvailable),
                     name = t == ResearchTrack.Main ? "research-track-main" : "research-track-improvement",
                 };
                 tab.AddToClassList("research-tab");
@@ -245,7 +245,7 @@ namespace MobileIdleBuilder
                 if (skip != null && !_skipConfirming)
                 {
                     long cost = _service.SkipCost(research.id);
-                    skip.text = $"Skip  ♦{cost:N0}";
+                    skip.text = Loc.Ui("Skip  ♦{0:N0}", cost);
                     skip.SetEnabled(crystals >= cost);
                 }
             }
@@ -284,9 +284,9 @@ namespace MobileIdleBuilder
         /// <summary>The Start button's label: "Lab busy" ("Labs busy" with Parallel Labs), "Later" while the
         /// tutorial holds this research back (TutorialResearchPolicy), else "Start".</summary>
         string StartText(bool labBusy, ResearchSO research) =>
-            labBusy ? (_service.LabCount > 1 ? "Labs busy" : "Lab busy")
-            : !TutorialResearchPolicy.CanBuy(research.id, _service.IsUnlocked) ? "Later"
-            : "Start";
+            labBusy ? (_service.LabCount > 1 ? Loc.Ui("Labs busy") : Loc.Ui("Lab busy"))
+            : !TutorialResearchPolicy.CanBuy(research.id, _service.IsUnlocked) ? Loc.Ui("Later")
+            : Loc.Ui("Start");
 
         void BuildList()
         {
@@ -304,7 +304,7 @@ namespace MobileIdleBuilder
 
             if (_service == null || _service.AllResearch == null || _service.AllResearch.Count == 0)
             {
-                _list.Add(new Label("No research available."));
+                _list.Add(new Label(Loc.Ui("No research available.")));
                 return;
             }
 
@@ -330,7 +330,7 @@ namespace MobileIdleBuilder
             if (_modeBtn != null)
             {
                 HUDController.SetElementVisible(_modeBtn, _tree != null);
-                _modeBtn.text = treeMode ? "List" : "Tree";
+                _modeBtn.text = treeMode ? Loc.Ui("List") : Loc.Ui("Tree");
             }
 
             if (treeMode)
@@ -358,7 +358,7 @@ namespace MobileIdleBuilder
         /// <summary>"Opens with Chemistry" while the research's world is still locked, else the wall's missing shop
         /// levels ("Needs Catalysis VII (prestige shop)"), else null.</summary>
         string WorldLockText(ResearchSO research) =>
-            !_service.WorldOpen(research) ? $"Opens with {WorldGate.DisplayName(research.requiredWorld)}"
+            !_service.WorldOpen(research) ? Loc.Ui("Opens with {0}", WorldGate.DisplayName(research.requiredWorld))
             : _service.ShopGateText(research);
 
         /// <summary>The research the current tutorial step is waiting for, or null when it waits for something else.</summary>
@@ -380,10 +380,10 @@ namespace MobileIdleBuilder
                 : ResearchTreeView.NodeState.Locked;
             string Meta(ResearchSO r) => State(r) switch
             {
-                ResearchTreeView.NodeState.Done      => "Researched",
-                ResearchTreeView.NodeState.Active    => $"In progress · {HudText.FormatResearchTimer(_service.RemainingSeconds(r.id))}",
-                ResearchTreeView.NodeState.Available => $"◈ {HudText.ShortNumber(_service.EffectiveCost(r))}" + (currentEntropy >= _service.EffectiveCost(r) ? "  Ready" : ""),
-                _ => WorldLockText(r) ?? $"Locked · ◈ {HudText.ShortNumber(_service.EffectiveCost(r))}",
+                ResearchTreeView.NodeState.Done      => Loc.Ui("Researched"),
+                ResearchTreeView.NodeState.Active    => Loc.Ui("In progress · {0}", HudText.FormatResearchTimer(_service.RemainingSeconds(r.id))),
+                ResearchTreeView.NodeState.Available => $"◈ {HudText.ShortNumber(_service.EffectiveCost(r))}" + (currentEntropy >= _service.EffectiveCost(r) ? "  " + Loc.Ui("Ready") : ""),
+                _ => WorldLockText(r) ?? Loc.Ui("Locked · ◈ {0}", HudText.ShortNumber(_service.EffectiveCost(r))),
             };
 
             // Open on the research the player is working toward: the one the tutorial is asking for (selected,
@@ -408,7 +408,7 @@ namespace MobileIdleBuilder
             var selected = all.FirstOrDefault(r => r != null && r.id == _selectedId);
             if (selected == null)
             {
-                var hint = new Label("Tap a research to see what it unlocks and start it. Drag to move around, pinch to zoom.");
+                var hint = new Label(Loc.Ui("Tap a research to see what it unlocks and start it. Drag to move around, pinch to zoom."));
                 hint.AddToClassList("research-card-desc");
                 detail.Add(hint);
                 return;
@@ -469,7 +469,7 @@ namespace MobileIdleBuilder
                 var prereqNames = string.Join(", ",
                     System.Array.ConvertAll(research.prerequisites ?? System.Array.Empty<ResearchSO>(),
                         p => p != null ? p.DisplayName : "?"));
-                var prereqLabel = new Label(WorldLockText(research) ?? $"Requires: {prereqNames}");
+                var prereqLabel = new Label(WorldLockText(research) ?? Loc.Ui("Requires: {0}", prereqNames));
                 prereqLabel.AddToClassList("research-card-prereq");
                 footer.Add(prereqLabel);
             }
@@ -537,7 +537,7 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>The Finish free button: "Finish free (2)" with the free research this run has left.</summary>
-        internal static string FreeButtonText(int left) => $"Finish free ({left})";
+        internal static string FreeButtonText(int left) => Loc.Ui("Finish free ({0})", left);
 
         // Skip button for a running research. First tap reveals a Confirm/Cancel row so
         // spending crystals is always a deliberate two-tap action (no generic confirm modal exists).
@@ -546,7 +546,7 @@ namespace MobileIdleBuilder
             long cost     = _service.SkipCost(research.id);
             long crystals = SaveManager.Instance?.Current?.paidCurrency ?? 0;
 
-            var skipBtn = new Button { text = $"Skip  ♦{cost:N0}" };
+            var skipBtn = new Button { text = Loc.Ui("Skip  ♦{0:N0}", cost) };
             skipBtn.AddToClassList("craft-btn");
             skipBtn.SetEnabled(crystals >= cost);
             skipBtn.clicked += () =>
@@ -554,7 +554,7 @@ namespace MobileIdleBuilder
                 _skipConfirming = true;
                 footer.Remove(skipBtn);
 
-                var confirm = new Button { text = $"Confirm  ♦{_service.SkipCost(research.id):N0}" };
+                var confirm = new Button { text = Loc.Ui("Confirm  ♦{0:N0}", _service.SkipCost(research.id)) };
                 confirm.AddToClassList("craft-btn");
                 confirm.clicked += () =>
                 {

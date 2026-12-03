@@ -308,14 +308,14 @@ namespace MobileIdleBuilder
             {
                 HUDController.SetElementVisible(_btnGoogleSignIn, kind == CloudAccountKind.Guest && !AccountSuspension.IsSuspended);
                 _btnGoogleSignIn.SetEnabled(!_signingIn);
-                SignInButtonStyle.SetText(_btnGoogleSignIn, _signingIn ? "Signing in..." : SignInButtonStyle.Title(AccountProvider.Google));
+                SignInButtonStyle.SetText(_btnGoogleSignIn, _signingIn ? Loc.Ui("Signing in...") : SignInButtonStyle.Title(AccountProvider.Google));
             }
             if (_btnAppleSignIn != null)
             {
                 // iOS only (Sign in with Apple, App Review guideline 4.8), for guests like the Google button.
                 HUDController.SetElementVisible(_btnAppleSignIn, apple && kind == CloudAccountKind.Guest && !AccountSuspension.IsSuspended);
                 _btnAppleSignIn.SetEnabled(!_signingIn);
-                SignInButtonStyle.SetText(_btnAppleSignIn, _signingIn ? "Signing in..." : SignInButtonStyle.Title(AccountProvider.Apple));
+                SignInButtonStyle.SetText(_btnAppleSignIn, _signingIn ? Loc.Ui("Signing in...") : SignInButtonStyle.Title(AccountProvider.Apple));
             }
             if (_btnPlayerName != null) _btnPlayerName.text = PlayerNameButtonText(PlayerNameService.Current);
             if (_btnDeleteAccount != null)

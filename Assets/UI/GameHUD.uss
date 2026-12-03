@@ -324,13 +324,13 @@
     left: 0;
     top: var(--top-bar-height); /* below top bar */
     bottom: 0;
-    width: 260px;
+    width: 288px;   /* a caption as long as "Investigación" fits its tile */
     background-color: rgba(10, 14, 26, 0.97);
     border-right-width: 1px;
     border-right-color: var(--color-border);
     flex-direction: column;
     z-index: 50;
-    translate: -260px 0;
+    translate: -288px 0;
     transition-property: translate;
     transition-duration: 0.2s;
     transition-timing-function: ease-out;

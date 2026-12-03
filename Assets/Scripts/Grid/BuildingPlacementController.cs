@@ -430,8 +430,8 @@ namespace MobileIdleBuilder
             return true;
         }
 
-        internal const string FieldMoveTutorialMessage = "Fields can't move during the tutorial.";
-        internal const string FieldMoveOccupiedMessage = "Move the Harvester off this field first.";
+        internal static string FieldMoveTutorialMessage => Loc.Ui("Fields can't move during the tutorial.");
+        internal static string FieldMoveOccupiedMessage => Loc.Ui("Move the Harvester off this field first.");
 
         private static bool IsGridOccupied(Vector2Int c) =>
             GridOccupancy.Instance != null && GridOccupancy.Instance.IsOccupied(c.x, c.y);
@@ -868,10 +868,10 @@ namespace MobileIdleBuilder
                 x, y, _pending.building, recipe, legacyDir, _rotation, _flipped);
 
             if (placed && unpowered)
-                InventoryPopupController.NotifyWarning("Unpowered: place it in generator range");
+                InventoryPopupController.NotifyWarning(Loc.Ui("Unpowered: place it in generator range"));
             if (placed && _pending.building != null && _pending.building.flowDraw > 0f
                 && !buildingPlacer.TouchesStream(x, y, _pending.building, _rotation, _flipped))
-                InventoryPopupController.NotifyWarning("No water: place it beside a channel from a Spring");
+                InventoryPopupController.NotifyWarning(Loc.Ui("No water: place it beside a channel from a Spring"));
 
             if (placed)
             {
@@ -898,7 +898,7 @@ namespace MobileIdleBuilder
             _fieldGenerator ??= FindAnyObjectByType<FieldGenerator>();
             var cells = FootprintCells(x, y);
             if (!FieldPurchaseService.TryPurchase(_pendingField, _fieldGenerator, cells))
-                InventoryPopupController.NotifyWarning("Not enough entropy");
+                InventoryPopupController.NotifyWarning(Loc.Ui("Not enough entropy"));
 
             _pendingField = null;
             IsPlacing     = false;
@@ -1137,8 +1137,8 @@ namespace MobileIdleBuilder
         internal static string ReplaceMessage(int tiles, bool streams)
         {
             if (tiles <= 0) return null;
-            string what = streams ? "channel" : "belt";
-            return tiles == 1 ? $"Placing here removes 1 {what} tile." : $"Placing here removes {tiles} {what} tiles.";
+            return streams ? Loc.Ui("Placing here removes {0|# channel tile|# channel tiles}.", tiles)
+                           : Loc.Ui("Placing here removes {0|# belt tile|# belt tiles}.", tiles);
         }
 
         private static bool InStreamWorld()
@@ -1198,17 +1198,18 @@ namespace MobileIdleBuilder
         /// </summary>
         internal static string BlockMessage(PlacementBlock block, string buildingName, bool isField)
         {
-            string name = string.IsNullOrEmpty(buildingName) ? "it" : "the " + buildingName;
+            string name = string.IsNullOrEmpty(buildingName) ? Loc.Ui("it")
+                        : Loc.Language == Loc.English ? "the " + buildingName : buildingName;
             switch (block)
             {
-                case PlacementBlock.OffGrid:    return "Doesn't fit: part of it is off the grid.";
-                case PlacementBlock.Locked:     return "Outside the build area: research Grid Expansion.";
-                case PlacementBlock.Occupied:   return "That spot is taken.";
-                case PlacementBlock.NeedsField: return $"Place {name} on a field tile.";
-                case PlacementBlock.WrongField: return $"{Capitalize(name)} can't harvest this field.";
-                case PlacementBlock.OnField:    return isField ? "A new field needs empty ground."
-                                                               : "Fields are for Harvesters. Pick an empty tile.";
-                case PlacementBlock.FieldLacksRecipe: return $"{Capitalize(name)} can't make its item here.";
+                case PlacementBlock.OffGrid:    return Loc.Ui("Doesn't fit: part of it is off the grid.");
+                case PlacementBlock.Locked:     return Loc.Ui("Outside the build area: research Grid Expansion.");
+                case PlacementBlock.Occupied:   return Loc.Ui("That spot is taken.");
+                case PlacementBlock.NeedsField: return Loc.Ui("Place {0} on a field tile.", name);
+                case PlacementBlock.WrongField: return Loc.Ui("{0} can't harvest this field.", Capitalize(name));
+                case PlacementBlock.OnField:    return isField ? Loc.Ui("A new field needs empty ground.")
+                                                               : Loc.Ui("Fields are for Harvesters. Pick an empty tile.");
+                case PlacementBlock.FieldLacksRecipe: return Loc.Ui("{0} can't make its item here.", Capitalize(name));
                 default:                        return null;
             }
         }

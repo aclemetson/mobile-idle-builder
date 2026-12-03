@@ -13,9 +13,9 @@ namespace MobileIdleBuilder
     /// </summary>
     public sealed class PrivacyConsentPrompt
     {
-        internal const string Message =
+        internal static string Message => Loc.Ui(
             "Quantum Foundry shows optional reward ads and uses gameplay analytics to balance the game. " +
-            "Choose what you allow.";
+            "Choose what you allow.");
 
         static PrivacyConsentPrompt s_loading;
         static readonly object s_modalOwner = new();
@@ -29,8 +29,6 @@ namespace MobileIdleBuilder
             _root      = root;
             _ads       = root.Q<Toggle>("privacy-consent__ads");
             _analytics = root.Q<Toggle>("privacy-consent__analytics");
-            var message = root.Q<Label>("privacy-consent__message");
-            if (message != null) message.text = Message;
 
             var decline = root.Q<Button>("privacy-consent__decline");
             var accept  = root.Q<Button>("privacy-consent__accept");
@@ -88,6 +86,8 @@ namespace MobileIdleBuilder
         {
             if (_open) return;
             _open = true;
+            var message = _root.Q<Label>("privacy-consent__message");
+            if (message != null) message.text = Message;
             _ads?.SetValueWithoutNotify(false);
             _analytics?.SetValueWithoutNotify(false);
             HUDController.SetElementVisible(_root, true);

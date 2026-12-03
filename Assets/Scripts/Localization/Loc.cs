@@ -139,6 +139,13 @@ namespace MobileIdleBuilder
             return _data != null && _data.TryGetValue(english, out var t) ? t : english;
         }
 
+        /// <summary>UI text written in code or UXML, looked up by its English like <see cref="Data"/>. Pass a literal:
+        /// scripts/localization/game_text.py collects the text of every call.</summary>
+        public static string Ui(string english) => Data(english);
+
+        /// <summary><see cref="Ui(string)"/> with <c>{0}</c> arguments and plurals filled in.</summary>
+        public static string Ui(string english, params object[] args) => Format(Data(english), args);
+
         // ── Formatting ────────────────────────────────────────────────────────
 
         static readonly Regex PluralRe = new(@"\{(\d+)\|([^|{}]*)\|([^|{}]*)\}", RegexOptions.Compiled);

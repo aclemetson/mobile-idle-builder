@@ -197,7 +197,7 @@ namespace MobileIdleBuilder
 
         /// <summary>The player-facing line under the sign-in buttons after a failed or cancelled sign-in.</summary>
         internal static string ChooserErrorText(FirstSignInChoice choice) =>
-            $"Couldn't sign in with {(choice == FirstSignInChoice.Apple ? "Apple" : "Google")}. Try again, or play as a guest.";
+            Loc.Ui("Couldn't sign in with {0}. Try again, or play as a guest.", choice == FirstSignInChoice.Apple ? "Apple" : "Google");
 
         /// <summary>A fresh install asks with the window when it can be shown and the sign-in policy wants UI.</summary>
         internal static bool UseChooser(bool chooserCanShow, bool requiresInteractive) => chooserCanShow && requiresInteractive;
@@ -284,7 +284,7 @@ namespace MobileIdleBuilder
                         return;
                     }
 
-                    chooser.ShowBusy("Signing in...");
+                    chooser.ShowBusy(Loc.Ui("Signing in..."));
                     try
                     {
                         if (choice == FirstSignInChoice.Google)

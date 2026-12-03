@@ -15,9 +15,7 @@ namespace MobileIdleBuilder
     /// </summary>
     public sealed class SignInChooserPrompt : IFirstSignInChooser
     {
-        internal const string Title   = "Save your progress";
-        internal const string Message = "Sign in to keep your progress safe and play on all your devices.";
-        internal const string Hint    = "You can sign in later from Settings.";
+        internal static string Message => Loc.Ui("Sign in to keep your progress safe and play on all your devices.");
 
         static SignInChooserPrompt s_loading;
         static readonly object s_modalOwner = new();
@@ -80,6 +78,8 @@ namespace MobileIdleBuilder
             HUDController.SetElementVisible(_apple, appleAvailable);
             HUDController.SetElementVisible(_buttons, true);
             if (_message != null) _message.text = Message;
+            SignInButtonStyle.SetText(_apple, SignInButtonStyle.Title(AccountProvider.Apple));
+            SignInButtonStyle.SetText(_google, SignInButtonStyle.Title(AccountProvider.Google));
             if (_error != null) _error.text = error ?? "";
             HUDController.SetElementVisible(_error, !string.IsNullOrEmpty(error));
 

@@ -157,7 +157,7 @@ namespace MobileIdleBuilder
             if (recipe == null || !recipe.requiresBuilding) return true;
 
             var types = CraftingBuildingTypes(recipe, out missingBuildingName);
-            missingBuildingName ??= "the right building";
+            missingBuildingName ??= Loc.Ui("the right building");
 
             EnsureBound();
             if (!IsReady || types.Count == 0) return false;

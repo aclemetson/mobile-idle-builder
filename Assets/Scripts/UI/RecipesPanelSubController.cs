@@ -124,7 +124,7 @@ namespace MobileIdleBuilder
             if (recipes == null) return;
             if (recipes.Count == 0)
             {
-                _list.Add(new Label("No recipes available."));
+                _list.Add(new Label(Loc.Ui("No recipes available.")));
                 return;
             }
 
@@ -255,7 +255,7 @@ namespace MobileIdleBuilder
             if (isLocked)
                 card.Add(CardHint(HudText.ResearchLockText(ResearchNameFor(recipe.requires_research)), "recipe-lock-hint"));
             else if (!hasBuilding)
-                card.Add(CardHint($"Place {AOrAn(missingBuilding)} to craft this", "recipe-lock-hint"));
+                card.Add(CardHint(Loc.Ui("Place {0} to craft this", RecipeGrouping.WithArticle(missingBuilding)), "recipe-lock-hint"));
 
             string meta = $"{ManualCraftService.UnitSeconds(recipe, speed):0.#}s";
             if (outputItem != null)
@@ -315,7 +315,7 @@ namespace MobileIdleBuilder
             foreach (var method in group.methods)
             {
                 string text = RecipeMenu.ShortMethodTitle(method, BuildingNameFor);
-                if (IsLocked(method)) text += $" · needs {ResearchNameFor(method.requires_research)}";
+                if (IsLocked(method)) text += Loc.Ui(" · needs {0}", ResearchNameFor(method.requires_research));
                 var option = new Button { text = text };
                 option.AddToClassList("recipe-dropup__option");
                 if (method == chosen) option.AddToClassList("recipe-dropup__option--selected");
@@ -341,7 +341,7 @@ namespace MobileIdleBuilder
 
             if (isLocked)
             {
-                var locked = new Button { text = "Locked" };
+                var locked = new Button { text = Loc.Ui("Locked") };
                 locked.AddToClassList("craft-btn");
                 locked.SetEnabled(false);
                 group.Add(locked);
@@ -351,7 +351,7 @@ namespace MobileIdleBuilder
             foreach (int qty in CraftQuantities)
             {
                 bool isMax = qty == CraftMax;
-                var btn = new Button { text = isMax ? "Max" : $"x{qty}" };
+                var btn = new Button { text = isMax ? Loc.Ui("Max") : $"x{qty}" };
                 btn.AddToClassList("craft-btn");
                 btn.AddToClassList("craft-qty-btn");
                 btn.EnableInClassList("craft-btn--unavailable", !(hasBuilding && (isMax ? max >= 1 : max >= qty)));
@@ -373,14 +373,14 @@ namespace MobileIdleBuilder
             switch (craftService.TryEnqueue(recipe, wanted, out string missingBuilding))
             {
                 case ManualCraftService.EnqueueResult.NoBuilding:
-                    InventoryPopupController.NotifyWarning($"Place {AOrAn(missingBuilding)} first");
+                    InventoryPopupController.NotifyWarning(Loc.Ui("Place {0} first", RecipeGrouping.WithArticle(missingBuilding)));
                     break;
                 case ManualCraftService.EnqueueResult.NotEnoughMaterials:
                 case ManualCraftService.EnqueueResult.NotReady:
                     string missing = craftService.DescribeMissing(recipe, wanted);
                     InventoryPopupController.NotifyWarning(missing != null
-                        ? $"Need {missing} in your inventory"
-                        : "Not enough materials");
+                        ? Loc.Ui("Need {0} in your inventory", missing)
+                        : Loc.Ui("Not enough materials"));
                     break;
             }
         }
@@ -402,12 +402,6 @@ namespace MobileIdleBuilder
             if (_list == null) return;
             bool shown = strip != null && !strip.ClassListContains("hidden") && !float.IsNaN(strip.layout.height);
             _list.style.marginBottom = shown ? new StyleLength(strip.layout.height) : new StyleLength(StyleKeyword.Null);
-        }
-
-        static string AOrAn(string name)
-        {
-            if (string.IsNullOrEmpty(name)) return "a building";
-            return ("AEIOU".IndexOf(char.ToUpperInvariant(name[0])) >= 0 ? "an " : "a ") + name;
         }
     }
 }

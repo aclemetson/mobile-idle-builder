@@ -23,11 +23,11 @@ namespace MobileIdleBuilder
 
         public static string TabLabel(string tab) => tab switch
         {
-            "harvest"    => "Harvest",
-            "production" => "Production",
-            "logistics"  => "Logistics",
-            "power"      => "Power",
-            "special"    => "Special",
+            "harvest"    => Loc.Ui("Harvest"),
+            "production" => Loc.Ui("Production"),
+            "logistics"  => Loc.Ui("Logistics"),
+            "power"      => Loc.Ui("Power"),
+            "special"    => Loc.Ui("Special"),
             _            => tab,
         };
 

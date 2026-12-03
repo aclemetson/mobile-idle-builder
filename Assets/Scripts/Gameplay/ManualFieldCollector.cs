@@ -259,8 +259,8 @@ namespace MobileIdleBuilder
         /// </summary>
         internal static string BlockedMessage(string allowedType) =>
             string.IsNullOrEmpty(allowedType)
-                ? "Field collection is paused for this tutorial step."
-                : $"Not yet: collect from the {allowedType} fields for now.";
+                ? Loc.Ui("Field collection is paused for this tutorial step.")
+                : Loc.Ui("Not yet: collect from the {0} fields for now.", allowedType);
 
         /// <summary>
         /// Returns true if manual field collection is permitted given the current tutorial step.

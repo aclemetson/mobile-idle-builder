@@ -39,17 +39,17 @@ namespace MobileIdleBuilder
             switch (effect.type)
             {
                 case ResearchEffectType.ConveyorSpeed:
-                    return "+" + Percent(effect.value) + "% belt speed";
+                    return Loc.Ui("+{0}% belt speed", Percent(effect.value));
                 case ResearchEffectType.StreamStack:
-                    return "Stack stream items up to " + StreamStackRules.Clamp(1 + (int)effect.value) + " high";
+                    return Loc.Ui("Stack stream items up to {0} high", StreamStackRules.Clamp(1 + (int)effect.value));
                 case ResearchEffectType.CapacityLevel:
-                    return "+" + (int)effect.value + " building capacity level";
+                    return Loc.Ui("+{0} building capacity level", (int)effect.value);
                 case ResearchEffectType.OverpassSpan:
-                    return "+" + (int)effect.value + " overpass tiles";
+                    return Loc.Ui("+{0} overpass tiles", (int)effect.value);
                 case ResearchEffectType.ItemValue:
-                    return "+" + Percent(effect.value) + "% item value";
+                    return Loc.Ui("+{0}% item value", Percent(effect.value));
                 case ResearchEffectType.BuildArea:
-                    return "Buildable area +" + (2 * (int)effect.value) + " tiles wide and tall";
+                    return Loc.Ui("Buildable area +{0} tiles wide and tall", 2 * (int)effect.value);
                 default:
                     return effect.type + " " + effect.value.ToString(CultureInfo.InvariantCulture);
             }

@@ -2,7 +2,8 @@
 
 **Status:** started 2026-12-02 (schedule had 2027-01-11 to 01-22). PR 1 (core) on `feat/f7-loc-core`: `Loc`
 (`Assets/Scripts/Localization/Loc.cs`), Settings language picker, culture-aware `NumberFormat`/`DialogueTokens`, `LocTests`.
-PR 2 (game data + dialogue) on `feat/f7-loc-game-data`, 2026-12-03. PRs 3 and 4 remain.
+PR 2 (game data + dialogue) on `feat/f7-loc-game-data`, 2026-12-03.
+PR 3 (menus and buttons) on `feat/f7-loc-menus`, 2026-12-03. PR 4 remains.
 **Size:** L, four PRs (below).
 **Required reading:** `architecture.md`, `data-pipeline.md` (Editing surfaces: dialogue editor, game-value
 references), `ui-toolkit.md`.
@@ -35,7 +36,11 @@ references), `ui-toolkit.md`.
   `hint.<step id>`) only organise it.
 - **In code:** the lowercase SO fields (`displayName`, `description`) hold the English source, for the importer, ids and
   logs. Anything a player reads uses `DisplayName`, `Description`, ... (`LocTests.UiCode_ShowsTranslatedNames`).
-- **Keys for the rest:** UXML labels get `ui.<file>.<element>`; C# strings get hand-named keys (`hud.prestige.confirm`).
+- **UI text works the same way, without keys.** `LocalizedLabels.Bind(root)` translates the text written in a UXML file
+  and follows a language change, except where code has since written other text. In C#, write
+  `Loc.Ui("Place {0} first", name)`: the first argument must be a literal (or literals joined with `+`), because
+  `game_text.py` collects the English from the source. Use a property, not a `const`, for shared messages. Plurals are
+  `{0|# item|# items}`. Don't build sentences from pieces ("a " + name): other languages order and gender them differently.
 - **Pseudo-locale `qps`:** every string accented and 30% longer, wrapped in brackets. Shows clipped text and any
   string that skipped the tables. Dev builds only.
 - **Fonts:** confirm the UI fonts (and TMP fallbacks) carry Latin-1 accents (á é í ó ú ñ ü ç ¿ ¡ ß œ).
@@ -49,10 +54,11 @@ references), `ui-toolkit.md`.
    translations back, and Spanish for everything except the 217 item codex entries (optional for now).
    Not covered, left for PR 4: the prestige shop catalogue and tournament track, which are C# strings.
    The Spanish hints already name menus (Construir, Investigación, Mundos); PRs 3 and 4 must use the same words.
-3. **UXML:** each text label gets a key (extraction script reads the UXML); a binder fills them at runtime and on
-   language change.
-4. **C# strings:** move player-facing literals (~60 UI files) into the tables; a test fails on new literals assigned
-   to `.text`, `ShowNotification` and friends. Spanish for all of it.
+3. **Menus and buttons:** every UXML label, the first-launch windows, and the code text of the Builder, Research, Recipes,
+   belt, placement and removal menus.
+4. **The rest of the C# text** (about 60 files): building inspector, Demon, Upgrades, Prestige, Managers, Achievements,
+   Worlds, Megastructure, Cyclotron, Tournament, Shop, Settings messages, daily events, notifications, world names in
+   `WorldGate`. A test fails on new literals assigned to `.text`, `ShowNotification` and friends.
 
 ## Out of scope
 

@@ -42,7 +42,7 @@ namespace MobileIdleBuilder
             var parts = new List<string>();
             foreach (var req in missing)
                 parts.Add($"{nameOf?.Invoke(req.upgradeId) ?? req.upgradeId} {Roman(req.level)}");
-            return $"Needs {string.Join(", ", parts)} (prestige shop)";
+            return Loc.Ui("Needs {0} (prestige shop)", string.Join(", ", parts));
         }
 
         static readonly string[] Numerals =
