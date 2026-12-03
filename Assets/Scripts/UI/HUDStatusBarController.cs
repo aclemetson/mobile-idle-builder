@@ -178,7 +178,7 @@ namespace MobileIdleBuilder
             bool warn     = brownout || state.DisconnectedCount > 0;
 
             string text = HudText.FormatPowerLabel(state.Draw, state.Supply);
-            if (state.DisconnectedCount > 0) text += $"  ({state.DisconnectedCount} unpowered)";
+            if (state.DisconnectedCount > 0) text += Loc.Ui("  ({0} unpowered)", state.DisconnectedCount);
             if (warn) text = "⚠ " + text;
 
             _powerLabel.text = text;
@@ -221,16 +221,16 @@ namespace MobileIdleBuilder
         /// </summary>
         internal static string FormatFlowLabel(float draw, float supply, int stalled, int overdrawnStreams = 0)
         {
-            string text = $"Flow {draw:0.#} / {supply:0.#} L/s";
+            string text = Loc.Ui("Flow {0:0.#} / {1:0.#} L/s", draw, supply);
             if (stalled <= 0 && overdrawnStreams <= 0) return text;
             var notes = new System.Collections.Generic.List<string>(2);
             if (overdrawnStreams > 0)
-                notes.Add(overdrawnStreams == 1 ? "1 stream over its Springs" : $"{overdrawnStreams} streams over their Springs");
-            if (stalled > 0) notes.Add($"{stalled} short of water");
+                notes.Add(overdrawnStreams == 1 ? Loc.Ui("1 stream over its Springs") : Loc.Ui("{0} streams over their Springs", overdrawnStreams));
+            if (stalled > 0) notes.Add(Loc.Ui("{0} short of water", stalled));
             return $"⚠ {text}  ({string.Join(", ", notes)})";
         }
 
-        private const string PrestigeButtonText = "⬆ Prestige";
+        private static string PrestigeButtonText => Loc.Ui("⬆ Prestige");
         private string _lastPrestigeText;
 
         private void RefreshPrestigeButton()
@@ -298,8 +298,8 @@ namespace MobileIdleBuilder
             _lastResearchId        = id;
             _lastResearchRemaining = remaining;
 
-            string name = rs.ActiveResearch != null ? rs.ActiveResearch.DisplayName : "Research";
-            string more = others > 0 ? $"   +{others} more" : "";
+            string name = rs.ActiveResearch != null ? rs.ActiveResearch.DisplayName : Loc.Ui("Research");
+            string more = others > 0 ? "   " + Loc.Ui("+{0} more", others) : "";
             _researchStatusLabel.text = $"🔬 {name}   ⏳ {HudText.FormatResearchTimer(remaining)}{more}";
             _researchStatus.style.display = DisplayStyle.Flex;
         }
@@ -340,7 +340,7 @@ namespace MobileIdleBuilder
         /// <summary>"⚗ Helium ×3   ⏳ 12s", with "+N more" when other recipes wait behind the front one.</summary>
         internal static string FormatCraftStatus(string recipeName, int frontCount, int itemsBehind, double secondsLeft)
         {
-            string more = itemsBehind > 0 ? $"  +{itemsBehind} more" : "";
+            string more = itemsBehind > 0 ? "  " + Loc.Ui("+{0} more", itemsBehind) : "";
             return $"⚗ {recipeName} ×{frontCount}{more}   ⏳ {HudText.FormatResearchTimer(secondsLeft)}";
         }
     }

@@ -15,12 +15,12 @@ namespace MobileIdleBuilder
 
         public static string TabLabel(string tab) => tab switch
         {
-            "particles" => "Particles",
-            "elements"  => "Elements",
-            "isotopes"  => "Isotopes",
-            "molecules" => "Molecules",
-            "materials" => "Materials",
-            "life"      => "Life",
+            "particles" => Loc.Ui("Particles"),
+            "elements"  => Loc.Ui("Elements"),
+            "isotopes"  => Loc.Ui("Isotopes"),
+            "molecules" => Loc.Ui("Molecules"),
+            "materials" => Loc.Ui("Materials"),
+            "life"      => Loc.Ui("Life"),
             _           => tab,
         };
 
@@ -50,7 +50,7 @@ namespace MobileIdleBuilder
             if (method == null) return "";
             string where = RecipeGrouping.MadeInText(method, buildingName);
             if (string.IsNullOrEmpty(where))
-                return string.IsNullOrEmpty(method.method_label) ? "Craft from the menu" : method.MethodLabel;
+                return string.IsNullOrEmpty(method.method_label) ? Loc.Ui("Craft from the menu") : method.MethodLabel;
             return string.IsNullOrEmpty(method.method_label) ? where : where + " · " + method.MethodLabel;
         }
 
@@ -73,11 +73,11 @@ namespace MobileIdleBuilder
                 }
                 if (names.Count > 0) return string.Join(" / ", names);
             }
-            return "From the menu";
+            return Loc.Ui("From the menu");
         }
 
         /// <summary>The drop-up toggle's text: "3 ways to make" while closed, "Close" while open (plain text: the
         /// UI font has no arrow glyphs).</summary>
-        public static string WaysText(int count, bool open) => open ? "Close" : $"{count} ways to make";
+        public static string WaysText(int count, bool open) => open ? Loc.Ui("Close") : Loc.Ui("{0} ways to make", count);
     }
 }

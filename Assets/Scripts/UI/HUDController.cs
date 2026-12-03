@@ -172,6 +172,8 @@ namespace MobileIdleBuilder
                 return;
             }
 
+            LocalizedLabels.Bind(root);   // before any sub-controller writes text
+
             if (SceneLoader.IsTransitioning)
             {
                 root.style.display = DisplayStyle.None;

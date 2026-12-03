@@ -1,11 +1,12 @@
-"""Translations of game data (names, descriptions, dialogue, hints): Assets/Resources/Localization/Data/<lang>.json.
+"""Translations of game data (names, descriptions, dialogue, hints) and UI text: Assets/Resources/Localization/Data/<lang>.json.
 
     python scripts/localization/game_text.py                      # coverage per language
     python scripts/localization/game_text.py --check              # CI: fails on missing, stale or broken entries
     python scripts/localization/game_text.py --todo es out.json   # {key: English} still to translate
     python scripts/localization/game_text.py --apply es in.json   # {key: translation} -> the table
 
-The English lives only in game_data.json and achievements.json. The game looks a translation up by its English text
+The English lives only in game_data.json, achievements.json, the UXML files the game loads (`UXML`) and the literals
+passed to `Loc.Ui("...")` in code. The game looks a translation up by its English text
 (`Loc.Data`), so the keys here (`item.proton.name`, `dialogue.intro_welcome.1`, `hint.<step>`) only organise the file;
 moving a dialogue line breaks nothing, and a text whose English changed shows in English until it is retranslated.
 One English text has one translation, listed under the first key that uses it.
@@ -13,6 +14,7 @@ One English text has one translation, listed under the first key that uses it.
 A translation must keep the English text's $references, {placeholders} and <tags>. Item codex entries are optional
 for now (`OPTIONAL`): reported, never required.
 """
+import html
 import json
 import re
 import sys
@@ -26,12 +28,34 @@ import dialogue_editor   # noqa: E402
 
 OPTIONAL = re.compile(r"^item\..*\.codex$")
 PROTECTED = re.compile(r"\$[a-z0-9_]+(?:\.[a-z0-9_]+)+|\{[^{}]*\}|<[^<>]+>")
+UXML = ["GameHUD", "LoadingScreen", "SplashScreen"]   # plus the Components they instance
+# The game's name, and text that code replaces before anyone sees it ("Entropy: 0", "Net worth: —").
+UI_SKIP = re.compile(r"^(quantum foundry|title|description)$|\b0\b|: —$", re.I)
+LITERALS = r'"(?:[^"\\]|\\.)*"'
+UI_CALL = re.compile(r"Loc\.Ui\(\s*(" + LITERALS + r"(?:\s*\+\s*" + LITERALS + r")*)")
 # Set in C# by GameDataImporter, not in game_data.json.
 MAIN_TUTORIAL_COMPLETE = "Tutorial complete! The Foundry is yours."
 
 
 def load_game():
     return json.loads((DATA / "game_data.json").read_text(encoding="utf-8"))
+
+
+def ui_strings():
+    """Text in the UXML the game loads, then the literals given to Loc.Ui in code."""
+    ui = ROOT / "Assets" / "UI"
+    files = [ui / f"{n}.uxml" for n in UXML]
+    for path in files:
+        xml = re.sub(r"<!--.*?-->", "", path.read_text(encoding="utf-8-sig"), flags=re.S)
+        for name in re.findall(r'<ui:Instance[^>]*\btemplate="(\w+)"', xml):
+            files.append(ui / "Components" / f"{name}.uxml")
+        for text in re.findall(r'<[\w:.]+\b[^>]*?\stext="([^"]*)"', xml):
+            if not UI_SKIP.search(html.unescape(text)):
+                yield html.unescape(text)
+    for path in sorted((ROOT / "Assets" / "Scripts").rglob("*.cs")):
+        if not {"Tests", "PlayModeTests", "Editor"} & set(path.parts):
+            for call in UI_CALL.findall(path.read_text(encoding="utf-8-sig")):
+                yield "".join(json.loads(part) for part in re.findall(LITERALS, call))
 
 
 def strings(gd=None):
@@ -90,6 +114,12 @@ def strings(gd=None):
     for wt in gd.get("world_tutorials") or []:
         steps(wt["steps"])
         add(f"tutorial.{wt['id']}.complete", wt.get("completion_message"))
+    for text in ui_strings():
+        key = slug = "ui." + re.sub(r"\W+", "_", text.lower()).strip("_")[:40]
+        n = 2
+        while key in out and text not in seen:
+            key, n = f"{slug}_{n}", n + 1
+        add(key, text)
     section("item", gd["items"], codex="codex_entry")
     return out
 
@@ -113,6 +143,11 @@ def write(lang, by_src, english, old=()):
     (TABLES / f"{lang}.json").write_text('{\n  "entries": [\n' + body + "\n  ]\n}\n", encoding="utf-8", newline="\n")
 
 
+def protected(text):
+    """What a translation must keep. A plural's words ({0|# item|# items}) are translated, its number is not."""
+    return sorted(re.sub(r"^\{(\d+)\|[^|]*\|[^|]*\}$", r"{\1|}", token) for token in PROTECTED.findall(text))
+
+
 def problems(lang, english=None):
     """(missing, stale, broken): keys without a translation, with one of older English, or with lost placeholders."""
     english = english or strings()
@@ -122,7 +157,7 @@ def problems(lang, english=None):
     missing = [k for k, en in english.items() if en not in by_src and k not in old_keys]
     stale = [k for k, en in english.items() if en not in by_src and k in old_keys]
     broken = [e["key"] for e in entries
-              if sorted(PROTECTED.findall(e["src"])) != sorted(PROTECTED.findall(e["text"])) or not e["text"].strip()]
+              if protected(e["src"]) != protected(e["text"]) or not e["text"].strip()]
     return missing, stale, broken
 
 

@@ -256,11 +256,11 @@ namespace MobileIdleBuilder
 
             if (isPlacing && _placementLabel != null)
             {
-                string rotateHint = canRotate ? (canFlip ? "  ·  R rotate  ·  F flip" : "  ·  R rotate") : "";
+                string rotateHint = canRotate ? (canFlip ? Loc.Ui("  ·  R rotate  ·  F flip") : Loc.Ui("  ·  R rotate")) : "";
                 bool moving = editing || (_placement?.IsMovingField ?? false);
                 _placementLabel.text = moving
-                    ? $"Tap a tile to move it  ·  confirm to keep it there{rotateHint}"
-                    : $"Tap a tile to position  ·  drag to pan  ·  confirm to place{rotateHint}";
+                    ? Loc.Ui("Tap a tile to move it  ·  confirm to keep it there") + rotateHint
+                    : Loc.Ui("Tap a tile to position  ·  drag to pan  ·  confirm to place") + rotateHint;
             }
         }
 
@@ -368,7 +368,7 @@ namespace MobileIdleBuilder
         {
             if (_btnMode != null)
             {
-                _btnMode.text = isDestroy ? "Destroy" : "Create";
+                _btnMode.text = isDestroy ? Loc.Ui("Destroy") : Loc.Ui("Create");
                 _btnMode.EnableInClassList("conveyor-mode-btn--destroy", isDestroy);
             }
             UpdateConveyorBar();

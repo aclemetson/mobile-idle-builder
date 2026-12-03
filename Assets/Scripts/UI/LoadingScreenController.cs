@@ -23,6 +23,7 @@ namespace MobileIdleBuilder
                 doc.sortingOrder = 100;
 
                 var root = doc.rootVisualElement;
+                LocalizedLabels.Bind(root);
                 _progressBar  = root?.Q<ProgressBar>("progress-bar");
                 _percentLabel = root?.Q<Label>("percent-label");
 

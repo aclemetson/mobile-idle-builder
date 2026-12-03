@@ -149,18 +149,18 @@ namespace MobileIdleBuilder
                     if (bso != null && !BuildingUnlocks.IsUnlocked(bso, research))
                         continue;
 
-                    string detail = entry.defaultRecipe != null ? $"Produces: {entry.defaultRecipe.DisplayName}" : "";
+                    string detail = entry.defaultRecipe != null ? Loc.Ui("Produces: {0}", entry.defaultRecipe.DisplayName) : "";
                     if (!string.IsNullOrEmpty(bso?.Description))
                         detail = string.IsNullOrEmpty(detail) ? bso.Description : $"{detail}\n\n{bso.Description}";
                     if (IsObsolete(bso, research))
-                        detail = $"Obsolete. {bso.ObsoleteCondition}\n\n{detail}";
+                        detail = Loc.Ui("Obsolete. {0}\n\n{1}", bso.ObsoleteCondition, detail);
 
                     int rawCost    = entry.building?.entropyCost ?? 0;
                     long cost      = FreeHarvesters.PriceNow(bso, EntropyWallet.ReducedCost(rawCost, reduction));
                     bool canAfford = currentEntropy >= cost;
                     var costLabel  = MakeCostLabel(cost, canAfford);
 
-                    var placeBtn = new Button { text = "Place" };
+                    var placeBtn = new Button { text = Loc.Ui("Place") };
                     if (bso != null) placeBtn.name = TutorialPulseResolver.PlaceButtonName(bso.id);
                     placeBtn.SetEnabled(canAfford);
                     if (cost > 0) _affordRows.Add((placeBtn, costLabel, cost));
@@ -172,7 +172,7 @@ namespace MobileIdleBuilder
                         placement.BeginPlacement(captured);
                     });
 
-                    string name = entry.building?.DisplayName ?? "Building";
+                    string name = entry.building?.DisplayName ?? Loc.Ui("Building");
                     _pages[BuilderMenu.TabOf(bso)].Add(BuilderMenu.MakeCard(name,
                         BuilderMenu.CardSprite(bso, entry.defaultRecipe), GlyphIcon.Kind.Build,
                         costLabel, placeBtn, InfoButton(name, detail)));
@@ -192,7 +192,7 @@ namespace MobileIdleBuilder
             if (string.IsNullOrEmpty(detail)) return null;
             var info = new Button();
             ListTapRouter.Register(_list, info, () =>
-                ConfirmPrompt.Show(title, detail, "OK", onConfirm: null, cancelLabel: "Close", destructive: false));
+                ConfirmPrompt.Show(title, detail, "OK", onConfirm: null, cancelLabel: Loc.Ui("Close"), destructive: false));
             return info;
         }
 
@@ -217,7 +217,7 @@ namespace MobileIdleBuilder
                 bool canAfford = currentEntropy >= cost;
                 var costLabel  = MakeCostLabel(cost, canAfford);
 
-                var placeBtn = new Button { text = "Place", name = TutorialPulseResolver.PlaceButtonName(field.id) };
+                var placeBtn = new Button { text = Loc.Ui("Place"), name = TutorialPulseResolver.PlaceButtonName(field.id) };
                 placeBtn.SetEnabled(canAfford);
                 _affordRows.Add((placeBtn, costLabel, cost));
 
@@ -238,14 +238,14 @@ namespace MobileIdleBuilder
         }
 
         internal static string FieldPurchaseName(FieldSO field)
-            => field.purchaseGroupSize > 1 ? $"{field.DisplayName} Pair" : field.DisplayName;
+            => field.purchaseGroupSize > 1 ? Loc.Ui("{0} Pair", field.DisplayName) : field.DisplayName;
 
         internal static string FieldPurchaseDetail(FieldSO field)
         {
             string what = field.purchaseGroupSize > 1
-                ? $"{field.purchaseGroupSize} fields side by side"
-                : "One field on an empty tile";
-            return $"{what}. Each one costs {field.purchaseCostMultiplier:0.#}x the last.";
+                ? Loc.Ui("{0} fields side by side", field.purchaseGroupSize)
+                : Loc.Ui("One field on an empty tile");
+            return Loc.Ui("{0}. Each one costs {1:0.#}x the last.", what, field.purchaseCostMultiplier);
         }
 
         /// <summary>True once the research that replaces <paramref name="bso"/> is done (e.g. Nucleon Harvesting

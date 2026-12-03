@@ -85,6 +85,18 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void OpenMenu_CoversTheButton_AndTheTutorialPointsAtItsCloseButton()
+        {
+            var root = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/GameHUD.uxml").CloneTree();
+            var btn = root.Q<Button>(ConveyorToggle.ButtonName);
+            root.Query(className: "slide-panel").ForEach(panel =>
+                Assert.Less(btn.parent.IndexOf(btn), btn.parent.IndexOf(panel), $"{panel.name} must draw over the belt button"));
+
+            root.Q("research-panel").RemoveFromClassList("hidden");
+            Assert.AreSame(root.Q("btn-close-research"), TutorialPulseResolver.Resolve(root, ConveyorToggle.ButtonName));
+        }
+
+        [Test]
         public void MainTutorial_HasABeltStep_AndItsHintNamesTheButton()
         {
             var flow = AssetDatabase.LoadAssetAtPath<TutorialFlowSO>("Assets/Data/tutorial/tutorial_flow.asset");

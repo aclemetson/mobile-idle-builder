@@ -27,6 +27,7 @@ namespace MobileIdleBuilder
         private IEnumerator Start()
         {
             var root    = GetComponent<UIDocument>().rootVisualElement;
+            LocalizedLabels.Bind(root);
             var content = root.Q("splash-content");
             float started = Time.realtimeSinceStartup;
 
