@@ -177,7 +177,7 @@ namespace MobileIdleBuilder
             {
                 HUDController.SetElementVisible(_start, d.showStart);
                 _start.SetEnabled(!_busy);
-                _start.text = _busy && !_claiming ? "Starting..." : "Start tournament";
+                _start.text = _busy && !_claiming ? Loc.Ui("Starting...") : Loc.Ui("Start tournament");
             }
 
             if (_retire != null)
@@ -215,7 +215,7 @@ namespace MobileIdleBuilder
             {
                 HUDController.SetElementVisible(_claim, reward != null);
                 _claim.SetEnabled(!_busy);
-                if (reward != null) _claim.text = _claiming ? "Claiming..." : TournamentPanelText.ClaimButtonText(reward);
+                if (reward != null) _claim.text = _claiming ? Loc.Ui("Claiming...") : TournamentPanelText.ClaimButtonText(reward);
             }
             if (_yourRank != null) _yourRank.text = TournamentPanelText.YourRank(_board, state);
             if (rowsToo) BuildRows(state);
@@ -230,7 +230,7 @@ namespace MobileIdleBuilder
             if (!showBoard) return;
             if (_board == null || _board.rows == null || _board.rows.Count == 0)
             {
-                _list.Add(new Label(_board == null ? "Loading the leaderboard..." : "No one else has started yet."));
+                _list.Add(new Label(_board == null ? Loc.Ui("Loading the leaderboard...") : Loc.Ui("No one else has started yet.")));
                 return;
             }
             int size = _board.rows.Count;
@@ -245,11 +245,11 @@ namespace MobileIdleBuilder
                 if (zone < 0) row.AddToClassList("tournament-row--demote");
 
                 var rank = new Label($"#{r.rank}"); rank.AddToClassList("tournament-row__rank");
-                var name = new Label(r.you ? $"{r.name} (you)" : r.name); name.AddToClassList("tournament-row__name");
+                var name = new Label(r.you ? Loc.Ui("{0} (you)", r.name) : r.name); name.AddToClassList("tournament-row__name");
                 // The player's look (#500): name colour, and the title under the name.
                 var nameColor = TournamentCosmetics.NameColor(r.nameColor);
                 if (nameColor.HasValue) name.style.color = nameColor.Value;
-                string titleText = PveCosmetics.TitleText(r.title);
+                string titleText = Loc.Data(PveCosmetics.TitleText(r.title));
                 if (!string.IsNullOrEmpty(titleText)) name.text += "\n" + titleText;
                 var value = new Label(TournamentPanelText.ValueText(r)); value.AddToClassList("tournament-row__value");
                 if (r.retired) row.AddToClassList("tournament-row--retired");
@@ -267,7 +267,7 @@ namespace MobileIdleBuilder
             var svc = TournamentService.Instance;
             if (svc == null || _busy || !svc.InRun) return;
             var (nw, _, _) = TournamentService.SnapshotValues();
-            ConfirmPrompt.Show("Retire early?", TournamentRules.RetireMessage(nw, svc.RunRemaining), "Retire",
+            ConfirmPrompt.Show(Loc.Ui("Retire early?"), TournamentRules.RetireMessage(nw, svc.RunRemaining), Loc.Ui("Retire"),
                 onConfirm: async () =>
                 {
                     _busy = true;
@@ -277,7 +277,7 @@ namespace MobileIdleBuilder
                     finally { _busy = false; }
                     if (this == null) return;
                     _message = error == null ? null : TournamentRules.ErrorText(error);
-                    if (error == null) _hud?.ShowNotification("🏆", "You retired from the tournament. Your score is locked in.");
+                    if (error == null) _hud?.ShowNotification("🏆", Loc.Ui("You retired from the tournament. Your score is locked in."));
                     _ = RefreshAllAsync();
                 });
         }
@@ -302,16 +302,16 @@ namespace MobileIdleBuilder
             if (_shopBalance != null)
                 _shopBalance.text = TournamentPanelText.BalanceText(strings);
             _shopList.Clear();
-            var title = new Label("Tournament track (permanent)");
+            var title = new Label(Loc.Ui("Tournament track (permanent)"));
             title.AddToClassList("drawer-section-title");
             _shopList.Add(title);
             foreach (var def in TournamentTrack.All)
                 _shopList.Add(TrackRow(save, def));
 
             // Cosmetics (#500 part 3): colours and titles show on the leaderboard; belt themes on your own grid.
-            AddCosmeticSection(save, CosmeticKind.NameColor, "Leaderboard name colour");
-            AddCosmeticSection(save, CosmeticKind.Title,     "Leaderboard title");
-            AddCosmeticSection(save, CosmeticKind.BeltTheme, "Belt theme");
+            AddCosmeticSection(save, CosmeticKind.NameColor, Loc.Ui("Leaderboard name colour"));
+            AddCosmeticSection(save, CosmeticKind.Title,     Loc.Ui("Leaderboard title"));
+            AddCosmeticSection(save, CosmeticKind.BeltTheme, Loc.Ui("Belt theme"));
         }
 
         void AddCosmeticSection(SaveData save, CosmeticKind kind, string heading)
@@ -342,7 +342,7 @@ namespace MobileIdleBuilder
             if (def.kind == CosmeticKind.Title) HUDController.SetElementVisible(swatch, false);
             row.Add(swatch);
 
-            var name = new Label(def.kind == CosmeticKind.Title ? $"\"{def.label}\"" : def.label);
+            var name = new Label(def.kind == CosmeticKind.Title ? $"\"{Loc.Data(def.label)}\"" : Loc.Data(def.label));
             name.AddToClassList("pve-cosmetic-row__name");
             if (def.kind == CosmeticKind.NameColor && hex != null && ColorUtility.TryParseHtmlString(hex, out var nc))
                 name.style.color = nc;
@@ -379,7 +379,7 @@ namespace MobileIdleBuilder
 
             var header = new VisualElement();
             header.AddToClassList("upgrade-row-header");
-            var name = new Label(def.name);
+            var name = new Label(Loc.Data(def.name));
             name.AddToClassList("upgrade-row-name");
             var level = new Label(TournamentPanelText.TrackLevelText(lvl, def.MaxLevel));
             level.AddToClassList("upgrade-row-level");
@@ -387,7 +387,7 @@ namespace MobileIdleBuilder
             header.Add(level);
             row.Add(header);
 
-            var desc = new Label(def.description);
+            var desc = new Label(Loc.Data(def.description));
             desc.AddToClassList("upgrade-row-desc");
             row.Add(desc);
 
@@ -399,7 +399,7 @@ namespace MobileIdleBuilder
             if (!maxed && !afford) costLabel.AddToClassList("upgrade-row-cost--unaffordable");
             footer.Add(costLabel);
 
-            var buy = new Button { text = maxed ? "Maxed" : "Buy" };
+            var buy = new Button { text = maxed ? Loc.Ui("Maxed") : Loc.Ui("Buy") };
             buy.AddToClassList("craft-btn");
             buy.SetEnabled(afford);
             string id = def.id;
@@ -409,7 +409,7 @@ namespace MobileIdleBuilder
                 var s = SaveManager.Instance?.Current;
                 if (!TournamentTrack.TryBuy(s, id)) return;
                 SaveManager.Instance.SaveLocal();
-                _hud?.ShowNotification("★", $"{def.name} is now level {TournamentTrack.Level(s, id)}");
+                _hud?.ShowNotification("★", Loc.Ui("{0} is now level {1}", Loc.Data(def.name), TournamentTrack.Level(s, id)));
                 Rebuild(false);   // header balance
             });
             footer.Add(buy);
@@ -436,7 +436,7 @@ namespace MobileIdleBuilder
                 id => ItemDatabase.GetStatic(id)?.DisplayName ?? id,
                 id => ItemStars.Count(SaveManager.Instance?.Current, id),
                 GameBootstrap.Instance != null ? GameBootstrap.Instance.gameConfig?.pve : null);
-            ConfirmPrompt.Show("Tournament reward", text, "Nice!", onConfirm: null, cancelLabel: "Close", destructive: false);
+            ConfirmPrompt.Show(Loc.Ui("Tournament reward"), text, Loc.Ui("Nice!"), onConfirm: null, cancelLabel: Loc.Ui("Close"), destructive: false);
         }
 
         // ── Start ─────────────────────────────────────────────────────────
@@ -446,7 +446,7 @@ namespace MobileIdleBuilder
             if (_busy) return;
             if (!PlayerNameService.HasName)
             {
-                _message = "Choose a player name first: it's shown on the leaderboard.";
+                _message = Loc.Ui("Choose a player name first: it's shown on the leaderboard.");
                 Rebuild(rowsToo: false);
                 GetComponent<PlayerNamePromptController>()?.OpenFromSettings();
                 return;
@@ -455,7 +455,7 @@ namespace MobileIdleBuilder
             var cfg = GameBootstrap.Instance != null ? GameBootstrap.Instance.gameConfig?.pve : null;
             string league = TournamentRules.LeagueName(cfg, svc?.LastStatus?.profile?.league);
             long gain = _hud != null ? _hud.CurrentPrestigePreview() : 0;
-            ConfirmPrompt.Show("Start the tournament?", TournamentRules.JoinConfirmMessage(gain, league), "Start",
+            ConfirmPrompt.Show(Loc.Ui("Start the tournament?"), TournamentRules.JoinConfirmMessage(gain, league), Loc.Ui("Start"),
                                onConfirm: () => _ = JoinAsync(), destructive: true);
         }
 
@@ -477,7 +477,7 @@ namespace MobileIdleBuilder
             }
             _pendingPrestigeHandled = true;
             _hud?.RequestTournamentPrestige();
-            _hud?.ShowNotification("🏆", "Tournament started! You have 24 hours.");
+            _hud?.ShowNotification("🏆", Loc.Ui("Tournament started! You have 24 hours."));
         }
     }
 
@@ -491,7 +491,7 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>The panel headline while pve.enabled is off (production until PvE launches).</summary>
-        public const string ComingSoon = "Coming Soon";
+        public static string ComingSoon => Loc.Ui("Coming Soon");
 
         public static Lines Describe(TournamentPanelState state, PveStatusResponse status, TournamentSaveData entry,
                                      DateTime now, PveConfig cfg, bool prestigePending)
@@ -503,45 +503,45 @@ namespace MobileIdleBuilder
             {
                 case TournamentPanelState.Disabled:
                     d.headline = ComingSoon;
-                    d.info = "Weekly tournaments are on their way: race a fresh run for 24 hours against other players for crystals and item stars.";
+                    d.info = Loc.Ui("Weekly tournaments are on their way: race a fresh run for 24 hours against other players for crystals and item stars.");
                     break;
                 case TournamentPanelState.Locked:
-                    d.headline = "Locked";
-                    d.info = "Finish the Chemistry tutorial to unlock weekly tournaments.";
+                    d.headline = Loc.Ui("Locked");
+                    d.info = Loc.Ui("Finish the Chemistry tutorial to unlock weekly tournaments.");
                     break;
                 case TournamentPanelState.Offline:
-                    d.headline = status?.error == PveErrors.Suspended ? AccountSuspension.Title : "Can't reach the tournament server";
+                    d.headline = status?.error == PveErrors.Suspended ? AccountSuspension.Title : Loc.Ui("Can't reach the tournament server");
                     d.info = TournamentRules.ErrorText(status?.error ?? "network:");
                     break;
                 case TournamentPanelState.Waiting:
-                    d.headline = $"{league} league";
-                    d.timer = $"Next tournament opens in {TournamentRules.FormatSpan(PveRules.NextEntry(now) - now)} ({TournamentRules.NextOpensLocal(now)}).";
+                    d.headline = Loc.Ui("{0} league", league);
+                    d.timer = Loc.Ui("Next tournament opens in {0} ({1}).", TournamentRules.FormatSpan(PveRules.NextEntry(now) - now), TournamentRules.NextOpensLocal(now));
                     d.result = LastResult(status, cfg);
                     break;
                 case TournamentPanelState.Open:
-                    d.headline = $"{league} league: this week's tournament is open!";
+                    d.headline = Loc.Ui("{0} league: this week's tournament is open!", league);
                     var closes = Parse(status?.phaseEndsUtc) ?? PveRules.PhaseEnds(now);
-                    d.timer = $"Entry closes in {TournamentRules.FormatSpan(closes - now)}.";
-                    d.info = "Start any time before entry closes. Starting prestiges your run; you then have 24 hours " +
-                             "to reach the highest net worth in your bracket. The top players move up a league.";
+                    d.timer = Loc.Ui("Entry closes in {0}.", TournamentRules.FormatSpan(closes - now));
+                    d.info = Loc.Ui("Start any time before entry closes. Starting prestiges your run; you then have 24 hours " +
+                             "to reach the highest net worth in your bracket. The top players move up a league.");
                     d.result = LastResult(status, cfg);
                     d.showStart = true;
                     break;
                 case TournamentPanelState.Running:
-                    d.headline = prestigePending ? "Starting your run..." : $"{league} league: run in progress";
-                    d.timer = $"{TournamentRules.FormatSpan(TournamentRules.Remaining(entry, now))} left";
-                    d.info = "Values are compared at your own elapsed time. ~ marks an estimate for players behind you.";
+                    d.headline = prestigePending ? Loc.Ui("Starting your run...") : Loc.Ui("{0} league: run in progress", league);
+                    d.timer = Loc.Ui("{0} left", TournamentRules.FormatSpan(TournamentRules.Remaining(entry, now)));
+                    d.info = Loc.Ui("Values are compared at your own elapsed time. ~ marks an estimate for players behind you.");
                     d.showRetire = !prestigePending;
                     break;
                 case TournamentPanelState.Finished:
-                    d.headline = entry != null && entry.retired ? "You retired from this tournament" : "Your run is over";
+                    d.headline = entry != null && entry.retired ? Loc.Ui("You retired from this tournament") : Loc.Ui("Your run is over");
                     var at = status?.week != null ? PveRules.SettleAfter(status.week) : now;
-                    d.timer = at > now ? $"Final results in {TournamentRules.FormatSpan(at - now)}." : "Final results are being tallied.";
+                    d.timer = at > now ? Loc.Ui("Final results in {0}.", TournamentRules.FormatSpan(at - now)) : Loc.Ui("Final results are being tallied.");
                     break;
                 case TournamentPanelState.Results:
-                    d.headline = "Results";
+                    d.headline = Loc.Ui("Results");
                     d.result = LastResult(status, cfg);
-                    d.timer = $"Next tournament opens in {TournamentRules.FormatSpan(PveRules.NextEntry(now) - now)}.";
+                    d.timer = Loc.Ui("Next tournament opens in {0}.", TournamentRules.FormatSpan(PveRules.NextEntry(now) - now));
                     break;
             }
             d.timer ??= ""; d.info ??= ""; d.result ??= ""; d.headline ??= "";
@@ -554,15 +554,15 @@ namespace MobileIdleBuilder
             var h = status?.profile?.history;
             if (h == null || h.Count == 0) return "";
             var last = h[h.Count - 1];
-            string move = last.result switch
+            string league = TournamentRules.LeagueName(cfg, last.newLeague);
+            string text = last.result switch
             {
-                "promoted" => $", promoted to {TournamentRules.LeagueName(cfg, last.newLeague)}",
-                "demoted"  => $", moved down to {TournamentRules.LeagueName(cfg, last.newLeague)}",
-                _          => $", staying in {TournamentRules.LeagueName(cfg, last.newLeague)}",
+                "promoted" => Loc.Ui("Last tournament: rank {0} of {1}, promoted to {2}.", last.rank, last.size, league),
+                "demoted"  => Loc.Ui("Last tournament: rank {0} of {1}, moved down to {2}.", last.rank, last.size, league),
+                _          => Loc.Ui("Last tournament: rank {0} of {1}, staying in {2}.", last.rank, last.size, league),
             };
-            string text = $"Last tournament: rank {last.rank} of {last.size}{move}.";
             var reward = status.profile.pendingRewards?.FirstOrDefault(r => r.week == last.week);
-            if (reward != null) text += " Reward waiting: " + RewardSummary(reward);
+            if (reward != null) text += " " + Loc.Ui("Reward waiting: {0}", RewardSummary(reward));
             return text;
         }
 
@@ -575,7 +575,7 @@ namespace MobileIdleBuilder
         }
 
         public static string ValueText(PveBoardRow r) =>
-            r.retired ? NumberFormat.Entropy(r.value) + " (retired)"
+            r.retired ? Loc.Ui("{0} (retired)", NumberFormat.Entropy(r.value))
                       : (r.projected ? "~" : "") + NumberFormat.Entropy(r.value);
 
         public static string PlayedText(int elapsedSeconds) => $"{elapsedSeconds / 3600f:0.0}h";
@@ -597,14 +597,14 @@ namespace MobileIdleBuilder
             string league = TournamentRules.LeagueName(cfg, last.newLeague);
             return last.result switch
             {
-                "promoted" => ($"Promoted to {league}!", "promoted"),
-                "demoted"  => ($"Moved down to {league}", "demoted"),
-                _          => ($"Staying in {league}", "stayed"),
+                "promoted" => (Loc.Ui("Promoted to {0}!", league), "promoted"),
+                "demoted"  => (Loc.Ui("Moved down to {0}", league), "demoted"),
+                _          => (Loc.Ui("Staying in {0}", league), "stayed"),
             };
         }
 
         /// <summary>"Claim 150 ◆ + 5 ★ + 60 Strings".</summary>
-        public static string ClaimButtonText(PveReward r) => r == null ? "" : "Claim " + RewardSummary(r);
+        public static string ClaimButtonText(PveReward r) => r == null ? "" : Loc.Ui("Claim {0}", RewardSummary(r));
 
         /// <summary>"150 ◆ + 5 ★ + 60 Strings", leaving out the parts that are zero.</summary>
         public static string RewardSummary(PveReward r)
@@ -618,18 +618,18 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>"60 Strings" / "1 String".</summary>
-        public static string StringsText(long n) => n == 1 ? "1 String" : $"{n:N0} Strings";
+        public static string StringsText(long n) => Loc.Ui("{0|# String|# Strings}", n);
 
         /// <summary>A cosmetic's button: its price, "Equip", or "Equipped" (tap again to take it off).</summary>
         public static string CosmeticButtonText(bool owned, bool equipped, int cost) =>
-            !owned ? StringsText(cost) : equipped ? "Equipped" : "Equip";
+            !owned ? StringsText(cost) : equipped ? Loc.Ui("Equipped") : Loc.Ui("Equip");
 
         /// <summary>"Lv 2 / 5", or "Lv 5 / 5  MAX".</summary>
         public static string TrackLevelText(int level, int max) =>
-            level >= max ? $"Lv {max} / {max}  MAX" : $"Lv {level} / {max}";
+            level >= max ? Loc.Ui("Lv {0} / {0}  MAX", max) : Loc.Ui("Lv {0} / {1}", level, max);
 
         /// <summary>The balance in the panel header: "Strings: 120".</summary>
-        public static string BalanceText(long n) => $"Strings: {n:N0}";
+        public static string BalanceText(long n) => Loc.Ui("Strings: {0:N0}", n);
 
         /// <summary>"You: #3 of 12" while a board is shown, else "".</summary>
         public static string YourRank(PveBoardResponse b, TournamentPanelState state)
@@ -638,7 +638,7 @@ namespace MobileIdleBuilder
                          || state == TournamentPanelState.Results;
             if (!shown || b?.rows == null) return "";
             var me = b.rows.Find(r => r.you);
-            return me == null ? "" : $"You: #{me.rank} of {b.rows.Count}";
+            return me == null ? "" : Loc.Ui("You: #{0} of {1}", me.rank, b.rows.Count);
         }
 
         /// <summary>
@@ -649,7 +649,7 @@ namespace MobileIdleBuilder
                                         Func<string, string> nameOf, Func<string, int> starsNow, PveConfig cfg = null)
         {
             var sb = new System.Text.StringBuilder();
-            sb.Append($"Rank {r.rank} of {r.size} in {TournamentRules.LeagueName(cfg, r.league)}.");
+            sb.Append(Loc.Ui("Rank {0} of {1} in {2}.", r.rank, r.size, TournamentRules.LeagueName(cfg, r.league)));
             if (r.crystals > 0) sb.Append($"\n+{r.crystals:N0} ◆");
             if (r.strings > 0)  sb.Append($"\n+{StringsText(r.strings)}");
             if (starsLanded != null && starsLanded.Count > 0)
@@ -665,7 +665,7 @@ namespace MobileIdleBuilder
                 {
                     int total = starsNow(id);
                     string got = counts[id] > 1 ? $"★×{counts[id]}" : "★";
-                    sb.Append($"\n{got} {nameOf(id)}: now ★{total} (+{Mathf.RoundToInt(total * ItemStars.BonusPerStar * 100f)}% value)");
+                    sb.Append("\n" + Loc.Ui("{0} {1}: now ★{2} (+{3}% value)", got, nameOf(id), total, Mathf.RoundToInt(total * ItemStars.BonusPerStar * 100f)));
                 }
             }
             return sb.ToString();
@@ -673,9 +673,10 @@ namespace MobileIdleBuilder
 
         public static string BoardFootnote(PveBoardResponse b)
         {
-            string at = b.settled ? "Final standings at 24h." : $"Compared at your time: {TournamentRules.FormatSpan(TimeSpan.FromSeconds(b.viewerT))} in.";
-            string moves = b.promote > 0 || b.demote > 0 ? $" Top {b.promote} move up" + (b.demote > 0 ? $", bottom {b.demote} move down." : ".") : "";
-            return at + moves;
+            string at = b.settled ? Loc.Ui("Final standings at 24h.") : Loc.Ui("Compared at your time: {0} in.", TournamentRules.FormatSpan(TimeSpan.FromSeconds(b.viewerT)));
+            if (b.promote <= 0 && b.demote <= 0) return at;
+            return at + " " + (b.demote > 0 ? Loc.Ui("Top {0} move up, bottom {1} move down.", b.promote, b.demote)
+                                            : Loc.Ui("Top {0} move up.", b.promote));
         }
     }
 }

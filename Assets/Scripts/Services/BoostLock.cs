@@ -60,10 +60,10 @@ namespace MobileIdleBuilder
         /// <summary>Player-facing name of a boost.</summary>
         public static string Name(TimedBoost b) => b switch
         {
-            TimedBoost.SpeedBurst    => "Speed burst",
-            TimedBoost.IdleRate      => "Idle boost",
-            TimedBoost.CyclotronKick => "Cyclotron boost",
-            _                        => "Boost",
+            TimedBoost.SpeedBurst    => Loc.Ui("Speed burst"),
+            TimedBoost.IdleRate      => Loc.Ui("Idle boost"),
+            TimedBoost.CyclotronKick => Loc.Ui("Cyclotron boost"),
+            _                        => Loc.Ui("Boost"),
         };
 
         /// <summary>"Speed burst active: other boosts unlock in 12:34", or null when nothing is locked.</summary>
@@ -71,7 +71,7 @@ namespace MobileIdleBuilder
         {
             var b = Active(save, now);
             if (b == TimedBoost.None) return null;
-            return $"{Name(b)} active: other boosts unlock in {FormatLeft(Remaining(save, now))}";
+            return Loc.Ui("{0} active: other boosts unlock in {1}", Name(b), FormatLeft(Remaining(save, now)));
         }
 
         /// <summary>h:mm:ss above an hour, else m:ss.</summary>

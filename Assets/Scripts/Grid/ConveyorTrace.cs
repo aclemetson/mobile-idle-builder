@@ -71,9 +71,9 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>Player-facing reasons a raised tap is refused (short: the banner doesn't wrap).</summary>
-        public const string SpanStartsOnBeltMessage = "Start an overpass on a new tile.";
-        public const string SpanAfterSpanMessage    = "Lay a belt tile between overpasses.";
-        public const string SpanLandsOnBeltMessage  = "An overpass lands on a free tile.";
+        public static string SpanStartsOnBeltMessage => Loc.Ui("Start an overpass on a new tile.");
+        public static string SpanAfterSpanMessage    => Loc.Ui("Lay a belt tile between overpasses.");
+        public static string SpanLandsOnBeltMessage  => Loc.Ui("An overpass lands on a free tile.");
 
         /// <summary>True when the last segment is an overpass.</summary>
         public bool LastIsSpan => _spans.Count > 0 && _spans[_spans.Count - 1];

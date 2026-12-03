@@ -709,7 +709,7 @@ namespace MobileIdleBuilder
         /// </summary>
         public IEnumerator SignInFromSettings(AccountProvider provider, Action<string> onDone)
         {
-            if (_cloud == null) { onDone?.Invoke("Cloud save is not available."); yield break; }
+            if (_cloud == null) { onDone?.Invoke(Loc.Ui("Cloud save is not available.")); yield break; }
 
             string name = provider == AccountProvider.Apple ? "Apple" : "Google";
             var task = provider == AccountProvider.Apple
@@ -722,12 +722,12 @@ namespace MobileIdleBuilder
             {
                 case AccountLinkOutcome.Failed:
                     onDone?.Invoke(provider == AccountProvider.Apple
-                        ? $"Sign in with Apple failed: {_cloud.LastSignInError ?? "unknown error"}"
-                        : $"Google sign-in failed: {_cloud.LastSignInError ?? "unknown error"}");
+                        ? Loc.Ui("Sign in with Apple failed: {0}", _cloud.LastSignInError ?? Loc.Ui("unknown error"))
+                        : Loc.Ui("Google sign-in failed: {0}", _cloud.LastSignInError ?? Loc.Ui("unknown error")));
                     yield break;
 
                 case AccountLinkOutcome.AlreadyLinked:
-                    onDone?.Invoke($"Already signed in with {name}.");
+                    onDone?.Invoke(Loc.Ui("Already signed in with {0}.", name));
                     yield break;
 
                 case AccountLinkOutcome.Linked:
@@ -738,7 +738,7 @@ namespace MobileIdleBuilder
                         var push = PushAndRecord();
                         yield return new WaitUntil(() => push.IsCompleted);
                     }
-                    onDone?.Invoke($"Signed in with {name}. Your progress now syncs across your devices.");
+                    onDone?.Invoke(Loc.Ui("Signed in with {0}. Your progress now syncs across your devices.", name));
                     yield break;
             }
 
@@ -746,7 +746,7 @@ namespace MobileIdleBuilder
             _current.playerId = _cloud.AccountPlayerId ?? _current.playerId;
             if (!FeatureFlags.CloudSaveEnabled || !_cloud.IsAvailable)
             {
-                onDone?.Invoke($"Signed in with {name}.");
+                onDone?.Invoke(Loc.Ui("Signed in with {0}.", name));
                 yield break;
             }
 
@@ -760,7 +760,7 @@ namespace MobileIdleBuilder
                 // Pushing now could write over a real save this account has but we could not read.
                 _pushesHeldUntilRelaunch = true;
                 GameLogger.Warning($"[SaveManager] {name} account's cloud save unreadable after the switch: no cloud pushes until the next launch.");
-                onDone?.Invoke($"Signed in with {name}, but its save could not be loaded. Restart the game to finish.");
+                onDone?.Invoke(Loc.Ui("Signed in with {0}, but its save could not be loaded. Restart the game to finish.", name));
                 yield break;
             }
 
@@ -768,7 +768,7 @@ namespace MobileIdleBuilder
             {
                 // This device holds another signed-in account's save: never copied into this one (#646).
                 yield return SyncWithCloudSave(null, localIsNew: false, accountSwitched: true);
-                onDone?.Invoke($"Signed in with {name}. This account had no progress yet, so it starts a new game.");
+                onDone?.Invoke(Loc.Ui("Signed in with {0}. This account had no progress yet, so it starts a new game.", name));
                 yield break;
             }
 
@@ -776,13 +776,13 @@ namespace MobileIdleBuilder
             {
                 var push = PushAndRecord();
                 yield return new WaitUntil(() => push.IsCompleted);
-                onDone?.Invoke($"Signed in with {name}. Your progress now syncs across your devices.");
+                onDone?.Invoke(Loc.Ui("Signed in with {0}. Your progress now syncs across your devices.", name));
                 yield break;
             }
 
             // localIsNew: false. IsNewGame only describes the save found at launch; this session has played since.
             yield return SyncWithCloudSave(cloudSave, localIsNew: false, accountSwitched: true);
-            onDone?.Invoke($"Signed in with {name}.");
+            onDone?.Invoke(Loc.Ui("Signed in with {0}.", name));
         }
 
         public void SaveLocal(bool skipGridFlush = false, bool skipECSFlush = false)

@@ -228,26 +228,26 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>The prestige button's text during a run: still available, with the run's time left as a reminder.</summary>
-        public static string PrestigeInRunText(TimeSpan remaining) => $"⬆ Prestige · 🏆 {FormatSpan(remaining)}";
+        public static string PrestigeInRunText(TimeSpan remaining) => Loc.Ui("⬆ Prestige · 🏆 {0}", FormatSpan(remaining));
 
         /// <summary>The card shown before a prestige or Ascension ends the run.</summary>
         public static string PrestigeLeaveMessage(double netWorth, TimeSpan remaining) =>
-            $"You are in a tournament run ({FormatSpan(remaining)} left). Prestiging now ends it early: your score " +
-            $"stays at your current net worth, {NumberFormat.Entropy(netWorth)}, for the rest of the 24 hours.";
+            Loc.Ui("You are in a tournament run ({0} left). Prestiging now ends it early: your score " +
+            "stays at your current net worth, {1}, for the rest of the 24 hours.", FormatSpan(remaining), NumberFormat.Entropy(netWorth));
 
         /// <summary>The card shown before retiring from the Tournament panel.</summary>
         public static string RetireMessage(double netWorth, TimeSpan remaining) =>
-            $"Retire from this tournament with {FormatSpan(remaining)} left? Your score stays at your current net worth, " +
-            $"{NumberFormat.Entropy(netWorth)}, and prestige is yours to use again. Results still come at the end of the week.";
+            Loc.Ui("Retire from this tournament with {0} left? Your score stays at your current net worth, " +
+            "{1}, and prestige is yours to use again. Results still come at the end of the week.", FormatSpan(remaining), NumberFormat.Entropy(netWorth));
 
         /// <summary>The confirm card's message before joining.</summary>
         public static string JoinConfirmMessage(long prestigeGain, string leagueName) =>
-            $"Starting the tournament prestiges your current run (+{prestigeGain:N0} ✦). Then you have 24 hours to " +
-            $"build the highest net worth you can against the other players in your {leagueName} bracket. " +
-            "Prestige stays locked until the 24 hours are up.";
+            Loc.Ui("Starting the tournament prestiges your current run (+{0:N0} ✦). Then you have 24 hours to " +
+            "build the highest net worth you can against the other players in your {1} bracket. " +
+            "Prestige stays locked until the 24 hours are up.", prestigeGain, leagueName);
 
         public static string LeagueName(PveConfig cfg, string leagueId) =>
-            PveRules.League(cfg, leagueId)?.name ?? (string.IsNullOrEmpty(leagueId) ? "Bronze" : leagueId);
+            Loc.Data(PveRules.League(cfg, leagueId)?.name ?? (string.IsNullOrEmpty(leagueId) ? "Bronze" : leagueId));
 
         /// <summary>
         /// A tournament time in the player's own time zone, with the weekday: "Friday 7:00 PM" (en-US). Tournament
@@ -257,9 +257,10 @@ namespace MobileIdleBuilder
                                            System.Globalization.CultureInfo culture = null)
         {
             zone ??= TimeZoneInfo.Local;
-            culture ??= System.Globalization.CultureInfo.CurrentCulture;
             var local = TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), zone);
-            return local.ToString("dddd", culture) + " " + local.ToString("t", culture);
+            // The weekday in the game's language, the clock (12 or 24 h) as the device shows it.
+            return local.ToString("dddd", culture ?? Loc.Culture) + " " +
+                   local.ToString("t", culture ?? System.Globalization.CultureInfo.CurrentCulture);
         }
 
         /// <summary>When this week's entry closes, as local time (the weekly reminder dialogue's {entry_closes}).</summary>
@@ -276,19 +277,19 @@ namespace MobileIdleBuilder
         public static string ErrorText(string error)
         {
             if (string.IsNullOrEmpty(error)) return "";
-            if (error.StartsWith("network:")) return "Couldn't reach the tournament server. Check your connection.";
+            if (error.StartsWith("network:")) return Loc.Ui("Couldn't reach the tournament server. Check your connection.");
             return error switch
             {
-                PveErrors.OutsideWindow  => $"Entry is closed. The next tournament opens {NextOpensLocal(TournamentService.Now)}.",
-                PveErrors.AlreadyJoined  => "You've already entered this week's tournament.",
-                PveErrors.NameRequired   => "Choose a player name first (Settings > Account).",
-                PveErrors.NameBlocked    => "Your player name isn't allowed. Change it in Settings > Account.",
-                PveErrors.NotJoined      => "You haven't entered a tournament yet.",
-                PveErrors.Config         => "Tournaments are unavailable right now.",
-                PveErrors.Retired        => "You already left this tournament.",
-                PveErrors.RunOver        => "Your tournament run is already over.",
-                PveErrors.Suspended      => "Your account is suspended, so tournaments are unavailable.",
-                _                        => "Something went wrong. Try again.",
+                PveErrors.OutsideWindow  => Loc.Ui("Entry is closed. The next tournament opens {0}.", NextOpensLocal(TournamentService.Now)),
+                PveErrors.AlreadyJoined  => Loc.Ui("You've already entered this week's tournament."),
+                PveErrors.NameRequired   => Loc.Ui("Choose a player name first (Settings > Account)."),
+                PveErrors.NameBlocked    => Loc.Ui("Your player name isn't allowed. Change it in Settings > Account."),
+                PveErrors.NotJoined      => Loc.Ui("You haven't entered a tournament yet."),
+                PveErrors.Config         => Loc.Ui("Tournaments are unavailable right now."),
+                PveErrors.Retired        => Loc.Ui("You already left this tournament."),
+                PveErrors.RunOver        => Loc.Ui("Your tournament run is already over."),
+                PveErrors.Suspended      => Loc.Ui("Your account is suspended, so tournaments are unavailable."),
+                _                        => Loc.Ui("Something went wrong. Try again."),
             };
         }
     }

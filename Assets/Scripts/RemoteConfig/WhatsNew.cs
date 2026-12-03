@@ -28,7 +28,7 @@ namespace MobileIdleBuilder
 
         /// <summary>"What's new in 0.6.90".</summary>
         public static string Title(string notesVersion) =>
-            string.IsNullOrWhiteSpace(notesVersion) ? "What's new" : $"What's new in {notesVersion.Trim()}";
+            string.IsNullOrWhiteSpace(notesVersion) ? Loc.Ui("What's new") : Loc.Ui("What's new in {0}", notesVersion.Trim());
 
         /// <summary>Stable FNV-1a hash of the trimmed notes (line endings normalised), as 8 hex digits.</summary>
         public static string Hash(string notes)

@@ -5,8 +5,9 @@
     python scripts/localization/game_text.py --todo es out.json   # {key: English} still to translate
     python scripts/localization/game_text.py --apply es in.json   # {key: translation} -> the table
 
-The English lives only in game_data.json, achievements.json, the UXML files the game loads (`UXML`) and the literals
-passed to `Loc.Ui("...")` in code. The game looks a translation up by its English text
+The English lives only in game_data.json, achievements.json, the UXML files the game loads (`UXML`) and, in code, the
+literals passed to `Loc.Ui("...")` and catalogues shown through `Loc.Data`: the literals between `// loc:begin` and
+`// loc:end`, or on a line ending in `// loc:text`. The game looks a translation up by its English text
 (`Loc.Data`), so the keys here (`item.proton.name`, `dialogue.intro_welcome.1`, `hint.<step>`) only organise the file;
 moving a dialogue line breaks nothing, and a text whose English changed shows in English until it is retranslated.
 One English text has one translation, listed under the first key that uses it.
@@ -33,6 +34,8 @@ UXML = ["GameHUD", "LoadingScreen", "SplashScreen"]   # plus the Components they
 UI_SKIP = re.compile(r"^(quantum foundry|title|description)$|\b0\b|: —$", re.I)
 LITERALS = r'"(?:[^"\\]|\\.)*"'
 UI_CALL = re.compile(r"Loc\.Ui\(\s*(" + LITERALS + r"(?:\s*\+\s*" + LITERALS + r")*)")
+MARKED = re.compile(r"// loc:begin\n(.*?)// loc:end|^([^\n]*)// loc:text$", re.S | re.M)
+CONCAT = re.compile(LITERALS + r"(?:\s*\+\s*" + LITERALS + r")*")
 # Set in C# by GameDataImporter, not in game_data.json.
 MAIN_TUTORIAL_COMPLETE = "Tutorial complete! The Foundry is yours."
 
@@ -42,7 +45,7 @@ def load_game():
 
 
 def ui_strings():
-    """Text in the UXML the game loads, then the literals given to Loc.Ui in code."""
+    """Text in the UXML the game loads, then the literals given to Loc.Ui and the marked catalogues in code."""
     ui = ROOT / "Assets" / "UI"
     files = [ui / f"{n}.uxml" for n in UXML]
     for path in files:
@@ -54,8 +57,14 @@ def ui_strings():
                 yield html.unescape(text)
     for path in sorted((ROOT / "Assets" / "Scripts").rglob("*.cs")):
         if not {"Tests", "PlayModeTests", "Editor"} & set(path.parts):
-            for call in UI_CALL.findall(path.read_text(encoding="utf-8-sig")):
+            code = path.read_text(encoding="utf-8-sig")
+            for call in UI_CALL.findall(code):
                 yield "".join(json.loads(part) for part in re.findall(LITERALS, call))
+            for block, line in MARKED.findall(code):
+                for chain in CONCAT.findall(re.sub(r"//.*", "", block or line)):
+                    text = "".join(json.loads(part) for part in re.findall(LITERALS, chain))
+                    if re.match(r"[A-Z0-9+]", text):   # not an id ("entropy_echo"), colour or price
+                        yield text
 
 
 def strings(gd=None):
@@ -87,6 +96,7 @@ def strings(gd=None):
     section("world", gd["worlds"], name="display_name")
     section("manager", gd["managers"], name="display_name", desc="description")
     section("cycle", gd.get("cycles"), name="display_name")
+    section("league", gd["game_config"]["pve"]["leagues"], name="name")
     section("megastructure", gd["megastructure"].get("stages"), name="display_name")
     for wt in [gd.get("world_tasks")] + list(gd.get("more_world_tasks") or []):
         section("task", (wt or {}).get("stages"), name="display_name")

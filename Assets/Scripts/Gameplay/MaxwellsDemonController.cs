@@ -156,7 +156,7 @@ namespace MobileIdleBuilder
         public void Open(string title = null)
         {
             if (_panel == null) return;
-            if (_titleLabel != null) _titleLabel.text = string.IsNullOrEmpty(title) ? "Maxwell's Demon" : title;
+            if (_titleLabel != null) _titleLabel.text = string.IsNullOrEmpty(title) ? Loc.Ui("Maxwell's Demon") : title;
 
             if (!_ecsReady)
             {
@@ -418,7 +418,7 @@ namespace MobileIdleBuilder
 
             if (!anyItems)
             {
-                var empty = new Label("Inventory is empty.");
+                var empty = new Label(Loc.Ui("Inventory is empty."));
                 empty.AddToClassList("demon-empty-label");
                 _inventoryGrid.Add(empty);
             }
@@ -662,7 +662,7 @@ namespace MobileIdleBuilder
             if (_btnSellConfirm != null && itemSO != null)
             {
                 long val = CalcEntropy(itemSO, _sellQty);
-                _btnSellConfirm.text = $"Sell (+{val} entropy)";
+                _btnSellConfirm.text = Loc.Ui("Sell (+{0} entropy)", val);
             }
         }
 
@@ -790,7 +790,7 @@ namespace MobileIdleBuilder
             if (_dragItemId >= 0)
             {
                 long preview = (long)(_dragSellValue * _dragQuantity * GetMultiplier(null));
-                _earnPreviewLabel.text = $"Will earn: +{preview} entropy";
+                _earnPreviewLabel.text = Loc.Ui("Will earn: +{0} entropy", preview);
                 return;
             }
 
@@ -809,7 +809,7 @@ namespace MobileIdleBuilder
                 total += CalcEntropy(itemSO, slot.Quantity);
             }
 
-            _earnPreviewLabel.text = total > 0 ? $"Total available: {total} entropy" : "";
+            _earnPreviewLabel.text = total > 0 ? Loc.Ui("Total available: {0} entropy", total) : "";
         }
     }
 }

@@ -41,7 +41,7 @@ namespace MobileIdleBuilder
             var svc = ManagerService.Instance;
             if (svc == null)
             {
-                _list.Add(new Label("Managers not available."));
+                _list.Add(new Label(Loc.Ui("Managers not available.")));
                 return;
             }
 
@@ -76,7 +76,7 @@ namespace MobileIdleBuilder
 
                 string status = !hired
                     ? ""
-                    : $"{StarString(stars, mgr.MaxStar)}  {(assigned ? "Assigned" : "Hired")}";
+                    : $"{StarString(stars, mgr.MaxStar)}  {(assigned ? Loc.Ui("Assigned") : Loc.Ui("Hired"))}";
                 var statusLabel = new Label(status);
                 statusLabel.AddToClassList("upgrade-row-level");
 
@@ -98,7 +98,7 @@ namespace MobileIdleBuilder
                     if (!canAfford) costLabel.AddToClassList("upgrade-row-cost--unaffordable");
                     footer.Add(costLabel);
 
-                    var hireBtn = new Button { text = "Hire" };
+                    var hireBtn = new Button { text = Loc.Ui("Hire") };
                     hireBtn.AddToClassList("craft-btn");
                     hireBtn.SetEnabled(canAfford);
                     var capturedId = mgr.id;
@@ -108,8 +108,8 @@ namespace MobileIdleBuilder
                 else
                 {
                     var hint = new Label(assigned
-                        ? "Open a building to reassign."
-                        : "Open a building to assign.");
+                        ? Loc.Ui("Open a building to reassign.")
+                        : Loc.Ui("Open a building to assign."));
                     hint.AddToClassList("upgrade-row-prereq");
                     footer.Add(hint);
 
@@ -123,7 +123,7 @@ namespace MobileIdleBuilder
                         if (!canUp) costLabel.AddToClassList("upgrade-row-cost--unaffordable");
                         footer.Add(costLabel);
 
-                        var upBtn = new Button { text = "Upgrade ★" };
+                        var upBtn = new Button { text = Loc.Ui("Upgrade ★") };
                         upBtn.AddToClassList("craft-btn");
                         upBtn.SetEnabled(canUp);
                         var capturedId = mgr.id;
@@ -133,7 +133,7 @@ namespace MobileIdleBuilder
                     else
                     {
                         // Fully starred: show a disabled "Upgrade Max" in the upgrade button's slot.
-                        var maxBtn = new Button { text = "Upgrade Max" };
+                        var maxBtn = new Button { text = Loc.Ui("Upgrade Max") };
                         maxBtn.AddToClassList("craft-btn");
                         maxBtn.SetEnabled(false);
                         footer.Add(maxBtn);
@@ -156,9 +156,9 @@ namespace MobileIdleBuilder
         {
             switch (type)
             {
-                case ManagerBonusType.CraftSpeed:     return $"{value:0.##}x speed";
-                case ManagerBonusType.OutputQuantity: return $"{value:0.##}x output";
-                case ManagerBonusType.PowerDiscount:  return $"-{(1f - value) * 100f:0}% power";
+                case ManagerBonusType.CraftSpeed:     return Loc.Ui("{0:0.##}x speed", value);
+                case ManagerBonusType.OutputQuantity: return Loc.Ui("{0:0.##}x output", value);
+                case ManagerBonusType.PowerDiscount:  return Loc.Ui("-{0:0}% power", (1f - value) * 100f);
                 default:                              return "";
             }
         }
@@ -170,7 +170,7 @@ namespace MobileIdleBuilder
             if (svc.Hire(managerId))
             {
                 var mgr = svc.Find(managerId);
-                _hud?.ShowNotification("✦", $"Hired {mgr?.DisplayName ?? managerId}!");
+                _hud?.ShowNotification("✦", Loc.Ui("Hired {0}!", mgr?.DisplayName ?? managerId));
             }
             Refresh();
         }
@@ -182,7 +182,7 @@ namespace MobileIdleBuilder
             if (svc.UpgradeStar(managerId))
             {
                 var mgr = svc.Find(managerId);
-                _hud?.ShowNotification("★", $"{mgr?.DisplayName ?? managerId} is now {svc.GetStars(managerId)}★!");
+                _hud?.ShowNotification("★", Loc.Ui("{0} is now {1}★!", mgr?.DisplayName ?? managerId, svc.GetStars(managerId)));
             }
             Refresh();
         }

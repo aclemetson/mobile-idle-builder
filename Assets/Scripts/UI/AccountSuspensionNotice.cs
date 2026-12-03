@@ -33,11 +33,11 @@ namespace MobileIdleBuilder
             string message = AccountSuspension.Message(email);
             if (string.IsNullOrEmpty(email))
             {
-                ConfirmPrompt.Show(AccountSuspension.Title, message, "OK", null, cancelLabel: "Close", destructive: false);
+                ConfirmPrompt.Show(AccountSuspension.Title, message, Loc.Ui("OK"), null, cancelLabel: Loc.Ui("Close"), destructive: false);
                 return;
             }
-            ConfirmPrompt.Show(AccountSuspension.Title, message, "Email support",
-                () => Application.OpenURL(SupportMailto(email)), cancelLabel: "OK", destructive: false);
+            ConfirmPrompt.Show(AccountSuspension.Title, message, Loc.Ui("Email support"),
+                () => Application.OpenURL(SupportMailto(email)), cancelLabel: Loc.Ui("OK"), destructive: false);
         }
 
         internal static string SupportMailto(string email) =>

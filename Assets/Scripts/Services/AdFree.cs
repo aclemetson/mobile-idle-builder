@@ -17,9 +17,9 @@ namespace MobileIdleBuilder
         public const string FallbackPrice = "$9.99";
         public const float  IncomeBonus = 0.20f;
 
-        public const string ShopName = "Ad-Free Forever";
-        public const string ShopDescription =
-            "Every ad reward without the ad (the Entropy Surge included), plus +20% entropy income forever.";
+        public static string ShopName => Loc.Ui("Ad-Free Forever");
+        public static string ShopDescription =>
+            Loc.Ui("Every ad reward without the ad (the Entropy Surge included), plus +20% entropy income forever.");
 
         /// <summary>Fires once when ownership is granted (purchase or restore).</summary>
         public static event Action Granted;

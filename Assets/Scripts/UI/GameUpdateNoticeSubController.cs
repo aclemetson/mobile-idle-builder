@@ -42,7 +42,7 @@ namespace MobileIdleBuilder
 
         private void Display(NoticeQueue.Notice n)
         {
-            if (_title   != null) _title.text   = string.IsNullOrEmpty(n.Title) ? "Game Updated" : n.Title;
+            if (_title   != null) _title.text   = string.IsNullOrEmpty(n.Title) ? Loc.Ui("Game Updated") : n.Title;
             if (_message != null)
             {
                 _message.text = n.Message ?? "";

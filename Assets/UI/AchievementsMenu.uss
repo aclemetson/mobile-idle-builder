@@ -144,6 +144,7 @@
 }
 
 .ach-card-desc {
+    white-space: normal;
     color: var(--color-text-secondary);
     font-size: var(--font-size-xs);
     margin-top: 2px;

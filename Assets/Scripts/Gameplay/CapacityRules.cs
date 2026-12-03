@@ -33,7 +33,7 @@ namespace MobileIdleBuilder
         {
             if (nextLevel <= OpenLevel(capacityEffect)) return null;
             int need = nextLevel - 1;
-            return need >= 1 && need <= Roman.Length ? $"Needs Surplus Containment {Roman[need - 1]}" : "Needs more Surplus Containment";
+            return need >= 1 && need <= Roman.Length ? Loc.Ui("Needs Surplus Containment {0}", Roman[need - 1]) : Loc.Ui("Needs more Surplus Containment");
         }
     }
 }

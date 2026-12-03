@@ -851,6 +851,10 @@
     margin-top: 2px;
 }
 
+#rewards-info {
+    white-space: normal;
+}
+
 .recipe-inputs-row {
     flex-direction: row;
     flex-wrap: wrap;

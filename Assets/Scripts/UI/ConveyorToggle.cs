@@ -57,6 +57,6 @@ namespace MobileIdleBuilder
             hintTop > 0f ? System.Math.Max(RestingBottom, hintTop + HintGap) : RestingBottom;
 
         /// <summary>Accessible name: the stream worlds draw channels with the same tool.</summary>
-        public static string Tooltip(bool streams) => streams ? "Channel" : "Conveyor Belt";
+        public static string Tooltip(bool streams) => streams ? Loc.Ui("Channel") : Loc.Ui("Conveyor Belt");
     }
 }

@@ -39,12 +39,12 @@ namespace MobileIdleBuilder
 
             string fix;
             float baseBelt = BeltItemsPerSecond(itemsPerTile, 1f);
-            if (needed <= baseBelt * 2f + 1e-4f)      fix = " Research Transportation I.";
+            if (needed <= baseBelt * 2f + 1e-4f)      fix = " " + Loc.Ui("Research Transportation I.");
             else if (needed <= baseBelt * 4f + 1e-4f) fix = conveyorSpeedMult >= 2f - 1e-4f
-                                                          ? " Research Transportation II."
-                                                          : " Research Transportation I and II.";
+                                                          ? " " + Loc.Ui("Research Transportation II.")
+                                                          : " " + Loc.Ui("Research Transportation I and II.");
             else                                      fix = "";
-            return $"⚠ Belts carry {belt:0.#}/s; Lv{nextLevel} needs {needed:0.#}/s.{fix}";
+            return Loc.Ui("⚠ Belts carry {0:0.#}/s; Lv{1} needs {2:0.#}/s.", belt, nextLevel, needed) + fix;
         }
     }
 }

@@ -329,7 +329,7 @@ namespace MobileIdleBuilder
         {
             if (!_initialized || _initFailed || GoogleAuthProvider == null)
             {
-                LastSignInError = GoogleAuthProvider == null ? "Google sign-in is not available on this platform." : "Not connected.";
+                LastSignInError = GoogleAuthProvider == null ? Loc.Ui("Google sign-in is not available on this platform.") : Loc.Ui("Not connected.");
                 return AccountLinkOutcome.Failed;
             }
             if (_hasGoogle) return AccountLinkOutcome.AlreadyLinked;
@@ -368,7 +368,7 @@ namespace MobileIdleBuilder
         {
             if (!_initialized || _initFailed || AppleAuthProvider == null)
             {
-                LastSignInError = AppleAuthProvider == null ? "Sign in with Apple is not available on this platform." : "Not connected.";
+                LastSignInError = AppleAuthProvider == null ? Loc.Ui("Sign in with Apple is not available on this platform.") : Loc.Ui("Not connected.");
                 return AccountLinkOutcome.Failed;
             }
             if (_hasApple) return AccountLinkOutcome.AlreadyLinked;

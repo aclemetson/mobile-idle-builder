@@ -48,13 +48,13 @@ namespace MobileIdleBuilder
 
             // Time-away header
             bool wasCapped = result.CappedSeconds < result.ElapsedSeconds - 1f;
-            _timeLabel.text = $"Away: {result.FormatElapsed()}";
+            _timeLabel.text = Loc.Ui("Away: {0}", result.FormatElapsed());
 
             if (_maxLabel != null)
             {
                 _maxLabel.text = wasCapped
-                    ? $"Max Idle: {result.FormatMax()} (cap reached)"
-                    : $"Max Idle: {result.FormatMax()}";
+                    ? Loc.Ui("Max Idle: {0} (cap reached)", result.FormatMax())
+                    : Loc.Ui("Max Idle: {0}", result.FormatMax());
             }
 
             // Clear previous item rows
@@ -63,7 +63,7 @@ namespace MobileIdleBuilder
             if (!result.HasAnyOutput)
             {
                 // Nothing collected — show a single muted message
-                var nothing = new Label("Nothing was collected while you were away.");
+                var nothing = new Label(Loc.Ui("Nothing was collected while you were away."));
                 nothing.AddToClassList("idle-return-nothing");
                 _itemList?.Add(nothing);
                 if (_entropyLabel != null) _entropyLabel.text = "";
@@ -74,7 +74,7 @@ namespace MobileIdleBuilder
                 foreach (var kv in result.ItemsEarned)
                 {
                     var item     = ItemDatabase.GetStatic(kv.Key);
-                    string name  = item?.DisplayName ?? $"Item #{kv.Key}";
+                    string name  = item?.DisplayName ?? Loc.Ui("Item #{0}", kv.Key);
                     var row      = new Label($"{name}  ×{FormatLargeNumber(kv.Value)}");
                     row.AddToClassList("idle-return-value");
                     _itemList?.Add(row);
@@ -84,7 +84,7 @@ namespace MobileIdleBuilder
                 if (_entropyLabel != null)
                 {
                     _entropyLabel.text = result.EntropyEarned > 0
-                        ? $"◈ +{FormatLargeNumber(result.EntropyEarned)} entropy"
+                        ? Loc.Ui("◈ +{0} entropy", FormatLargeNumber(result.EntropyEarned))
                         : "";
                     _entropyLabel.RemoveFromClassList("idle-return-nothing");
                     _entropyLabel.AddToClassList("idle-return-value");
@@ -105,7 +105,7 @@ namespace MobileIdleBuilder
                           && AdService.Instance != null
                           && AdService.Instance.CanWatch(AdPlacement.DoubleOffline);
 
-            _doubleBtn.text = "▶ Double (Watch Ad)";
+            _doubleBtn.text = Loc.Ui("▶ Double (Watch Ad)");
             _doubleBtn.SetEnabled(true);
             if (offerable) _doubleBtn.RemoveFromClassList("hidden");
             else           _doubleBtn.AddToClassList("hidden");
@@ -120,9 +120,9 @@ namespace MobileIdleBuilder
             {
                 if (result.Granted)
                 {
-                    _doubleBtn.text = "Doubled!";
+                    _doubleBtn.text = Loc.Ui("Doubled!");
                     _doubleBtn.SetEnabled(false);
-                    _hud?.ShowNotification("🎬", "Offline earnings doubled!");
+                    _hud?.ShowNotification("🎬", Loc.Ui("Offline earnings doubled!"));
                 }
                 else if (!string.IsNullOrEmpty(result.Message))
                 {

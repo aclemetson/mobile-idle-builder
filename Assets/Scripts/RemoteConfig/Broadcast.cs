@@ -17,7 +17,7 @@ namespace MobileIdleBuilder
     /// </summary>
     public static class Broadcast
     {
-        public const string DefaultTitle = "Message from the developer";
+        public static string DefaultTitle => Loc.Ui("Message from the developer");
 
         public static bool ShouldShow(string id, string message, string untilUtc, string minVersion,
                                       string appVersion, string lastSeenId, DateTime nowUtc)
@@ -58,7 +58,8 @@ namespace MobileIdleBuilder
                 DateTime.TryParseExact(m.Groups[1].Value, "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture,
                                        DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var utc)
                     ? TimeZoneInfo.ConvertTimeFromUtc(utc, zone ?? TimeZoneInfo.Local)
-                          .ToString("ddd, MMM d, h:mm tt", culture ?? CultureInfo.InvariantCulture) + " (your time)"
+                          .ToString(Loc.Ui("ddd, MMM d, h:mm tt"), culture ?? (Loc.Language == Loc.English ? CultureInfo.InvariantCulture : Loc.Culture))
+                      + " " + Loc.Ui("(your time)")
                     : m.Value);
 
         public static string Title(string title) =>
