@@ -1,4 +1,4 @@
-using System.Collections;
+using System.Collections.Generic;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -10,7 +10,7 @@ namespace MobileIdleBuilder
     /// deposits an item into the input buffer.
     ///
     /// Auto-instantiates itself after scene load — no manual scene setup required.
-    /// ConveyorSystem calls Instance.Trigger() on the main thread.
+    /// ConveyorSystem calls Instance.Trigger() on the main thread, for every delivery, so the dots are pooled.
     /// </summary>
     public class BuildingInputFX : MonoBehaviour
     {
@@ -19,6 +19,20 @@ namespace MobileIdleBuilder
         private GridRenderer _gridRenderer;
 
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+
+        private const float DotSeconds = 0.4f;
+        private const float DotScale   = 0.10f;
+
+        private struct Dot
+        {
+            public MeshRenderer Renderer;
+            public Vector3      Start, Velocity;
+            public float        Elapsed;
+        }
+
+        private readonly List<Dot>           _flying = new();
+        private readonly Stack<MeshRenderer> _idle   = new();
+        private MaterialPropertyBlock        _props;
 
         // ----------------------------------------------------------------
         // Auto-creation — no manual scene wiring needed
@@ -32,7 +46,11 @@ namespace MobileIdleBuilder
             go.AddComponent<BuildingInputFX>();
         }
 
-        void Awake() { Instance = this; }
+        void Awake()
+        {
+            Instance = this;
+            _props   = new MaterialPropertyBlock();
+        }
 
         void Start()
         {
@@ -78,43 +96,48 @@ namespace MobileIdleBuilder
 
         private void SpawnDot(Vector3 worldPos, Vector3 velocity, Color color)
         {
+            var mr = _idle.Count > 0 ? _idle.Pop() : CreateDot();
+            mr.transform.position   = worldPos;
+            mr.transform.localScale = Vector3.one * DotScale;
+            _props.SetColor(BaseColorId, color);
+            mr.SetPropertyBlock(_props);
+            mr.enabled = true;
+            _flying.Add(new Dot { Renderer = mr, Start = worldPos, Velocity = velocity });
+        }
+
+        private MeshRenderer CreateDot()
+        {
             var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             go.name = "InputDot";
             Destroy(go.GetComponent<Collider>());
             go.transform.SetParent(transform);
-            go.transform.position   = worldPos;
-            go.transform.localScale = Vector3.one * 0.10f;
 
             var mr = go.GetComponent<MeshRenderer>();
             if (RenderingMaterials.Instance?.Opaque != null)
                 mr.sharedMaterial = RenderingMaterials.Instance.Opaque;
             mr.shadowCastingMode = ShadowCastingMode.Off;
             mr.receiveShadows    = false;
-
-            var mpb = new MaterialPropertyBlock();
-            mpb.SetColor(BaseColorId, color);
-            mr.SetPropertyBlock(mpb);
-
-            StartCoroutine(AnimateDot(go, velocity, 0.4f));
+            return mr;
         }
 
-        private IEnumerator AnimateDot(GameObject go, Vector3 velocity, float duration)
+        void Update()
         {
-            float   elapsed    = 0f;
-            Vector3 startPos   = go.transform.position;
-            float   startScale = 0.10f;
-
-            while (elapsed < duration)
+            for (int i = _flying.Count - 1; i >= 0; i--)
             {
-                if (go == null) yield break;
-                elapsed += Time.deltaTime;
-                float t = elapsed / duration;
-                go.transform.position   = startPos + velocity * t;
-                go.transform.localScale = Vector3.one * Mathf.Lerp(startScale, 0f, t);
-                yield return null;
+                var d = _flying[i];
+                d.Elapsed += Time.deltaTime;
+                if (d.Elapsed >= DotSeconds)
+                {
+                    d.Renderer.enabled = false;
+                    _idle.Push(d.Renderer);
+                    _flying[i] = _flying[_flying.Count - 1];
+                    _flying.RemoveAt(_flying.Count - 1);
+                    continue;
+                }
+                d.Renderer.transform.position   = d.Start + d.Velocity * d.Elapsed;
+                d.Renderer.transform.localScale = Vector3.one * Mathf.Lerp(DotScale, 0f, d.Elapsed / DotSeconds);
+                _flying[i] = d;
             }
-
-            if (go != null) Destroy(go);
         }
 
         private static Vector3 DirToVector3(int dir) =>

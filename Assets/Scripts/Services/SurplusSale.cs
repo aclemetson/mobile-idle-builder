@@ -62,7 +62,7 @@ namespace MobileIdleBuilder
 
     /// <summary>
     /// Recent surplus sales per building, for the inspector's "Selling surplus" row. Main thread only
-    /// (written by the managed ConveyorSystem). Keeps a few seconds of history per building.
+    /// (written by ConveyorSystem). Keeps a few seconds of history per building.
     /// </summary>
     public static class SurplusSaleLog
     {

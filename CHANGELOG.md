@@ -43,6 +43,7 @@ Building and belt editing that works with fingers, a startup that keeps your acc
 - **Beta telemetry**: tutorial funnel (`tutorial_step`, with lifetime play time), rewarded ads by placement, store purchases, PvE league joins and finishes, and feedback-link use (#567, #580).
 - **CI security**: one UGS service account per job (Remote Config, development Cloud Code, symbol upload), so the self-hosted runner only holds the symbols key; a UGS Key Check workflow; production game-data publishes wait for approval in a protected `production` environment; internal-build AABs are kept 3 days (#534, #581, #583, #584).
 - Store readiness: iOS tracking prompt, Android crash symbols, privacy answers (#563); HUD split into sub-controllers (#286, #548-#555); Burst net-worth systems (#284, #546).
+- **Faster belts**: the belt simulation runs as a Burst job with cached lookups, for large factories on low-end phones (#277).
 
 ### Research and pacing (r1, December 2026)
 - **Research split**: Main and Improvements tabs, with an improvement timer ladder (#641, #677). Improvement lines (Transportation, Surplus Containment, Overpasses, Appraisal, Grid Expansion) reset each run (#678).
