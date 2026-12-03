@@ -60,10 +60,10 @@ namespace MobileIdleBuilder
             long preview = HudText.CalculatePrestigePreview(progress.NetWorth);
             long held    = prestige.PrestigeCurrency - prestige.PrestigeCurrencySpent;
 
-            if (_summary != null) _summary.text = $"Net worth: {progress.NetWorth:N0}" +
+            if (_summary != null) _summary.text = Loc.Ui("Net worth: {0:N0}", progress.NetWorth) +
                 (TournamentService.Instance != null && TournamentService.Instance.PrestigeLeavesRun
-                    ? "\nThis ends your tournament run early." : "");
-            if (_currency != null) _currency.text = $"You will receive: {preview} ✦   (current: {held} ✦)";
+                    ? "\n" + Loc.Ui("This ends your tournament run early.") : "");
+            if (_currency != null) _currency.text = Loc.Ui("You will receive: {0} ✦   (current: {1} ✦)", preview, held);
 
             HUDController.SetElementVisible(_panel, true);
             return true;
@@ -84,7 +84,7 @@ namespace MobileIdleBuilder
             if (LeavesTournamentFirst(Confirm)) return;
             Request();
             HUDController.SetElementVisible(_panel, false);
-            _hud?.ShowNotification("✦", "Prestige complete! Starting a new run.");
+            _hud?.ShowNotification("✦", Loc.Ui("Prestige complete! Starting a new run."));
         }
 
         /// <summary>The Megastructure panel's Ascend button: a prestige that also applies <see cref="AscensionRules"/>.</summary>
@@ -94,7 +94,7 @@ namespace MobileIdleBuilder
             if (LeavesTournamentFirst(RequestAscension)) return;
             AscensionRules.Pending = true;
             Confirm();
-            _hud?.ShowNotification("◉", "Ascension! The worlds begin again; the megastructure grows.");
+            _hud?.ShowNotification("◉", Loc.Ui("Ascension! The worlds begin again; the megastructure grows."));
         }
 
         /// <summary>The prestige that starts a tournament run: the normal prestige, exempt from the tournament lock.</summary>
@@ -114,14 +114,14 @@ namespace MobileIdleBuilder
         {
             var svc = TournamentService.Instance;
             if (svc == null || !svc.PrestigeLeavesRun) return false;
-            ConfirmPrompt.Show("End your tournament run?", TournamentRules.PrestigeLeaveMessage(NetWorth, svc.RunRemaining),
-                "End run & prestige", onConfirm: async () =>
+            ConfirmPrompt.Show(Loc.Ui("End your tournament run?"), TournamentRules.PrestigeLeaveMessage(NetWorth, svc.RunRemaining),
+                Loc.Ui("End run & prestige"), onConfirm: async () =>
                 {
                     string error = await svc.RetireAsync();
                     if (this == null) return;
                     if (error != null)
                     {
-                        _hud?.ShowNotification("⚠", TournamentRules.ErrorText(error) + " Prestige not done.", "warning");
+                        _hud?.ShowNotification("⚠", TournamentRules.ErrorText(error) + " " + Loc.Ui("Prestige not done."), "warning");
                         return;
                     }
                     then?.Invoke();

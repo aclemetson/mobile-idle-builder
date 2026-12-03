@@ -82,7 +82,7 @@ namespace MobileIdleBuilder
         public const bool NotificationsEnabledDefault = true;  // local OS notifications (storage full, research done, ...)
         public const bool PushEnabledDefault          = true;  // remote push registration (UGS Push); also needs analytics.enabled
         public const bool MaintenanceEnabledDefault = false; // default off => fail-open (never locks players out)
-        public const string MaintenanceMessageDefault = "We're performing scheduled maintenance. Please check back soon.";
+        public const string MaintenanceMessageDefault = "We're performing scheduled maintenance. Please check back soon."; // loc:text
         public const string MaintenanceUntilUtcDefault = ""; // ISO-8601 UTC; blank => no time line shown
         public const string MaintenanceStartsUtcDefault = ""; // ISO-8601 UTC; blank => maintenance.enabled applies at once (#224)
         public const int    MaintenancePollSecondsDefault = 300; // mid-session re-fetch interval, clamped by MaintenancePollSchedule
@@ -93,8 +93,8 @@ namespace MobileIdleBuilder
         // install (or any fetch failure) silent until the dashboard publishes a stamp.
         public const string GameDataUpdatedUtcDefault  = "";              // ISO-8601 UTC; blank => no notice
         public const int    GameDataVersionDefault     = 0;
-        public const string GameDataNoticeTitleDefault = "Game Updated";
-        public const string GameDataNoticeMessageDefault = "We've adjusted some game values to improve balance. Tap to continue.";
+        public const string GameDataNoticeTitleDefault = "Game Updated"; // loc:text
+        public const string GameDataNoticeMessageDefault = "We've adjusted some game values to improve balance. Tap to continue."; // loc:text
         // Curated scalar overrides applied onto the baked ScriptableObjects at boot (config/items/research).
         // JSON blob; default empty => no overrides, the build runs its baked baseline. See GameDataOverrides.
         public const string GameDataOverridesDefault = "{}";
@@ -114,7 +114,7 @@ namespace MobileIdleBuilder
         // (scripts/set-remote-config.ps1); update.minimum.* is set by hand to force an update.
         public const bool   UpdateEnabledDefault = false;
         public const string UpdateVersionDefault = "";   // latest / minimum, both platforms
-        public const string UpdateMessageDefault = "A new version of Quantum Foundry is available.";
+        public const string UpdateMessageDefault = "A new version of Quantum Foundry is available."; // loc:text
 
         /// <summary>Every registered flag — drives the fetch loop. Keep in sync with the accessors.</summary>
         public static readonly FlagDef[] All =
@@ -204,7 +204,7 @@ namespace MobileIdleBuilder
         public static bool NotificationsEnabled => GetBool(NotificationsEnabledKey, NotificationsEnabledDefault);
         public static bool PushEnabled          => GetBool(PushEnabledKey,          PushEnabledDefault);
         public static bool   MaintenanceEnabled  => GetBool(MaintenanceEnabledKey,  MaintenanceEnabledDefault);
-        public static string MaintenanceMessage  => GetString(MaintenanceMessageKey,  MaintenanceMessageDefault);
+        public static string MaintenanceMessage  => Loc.Data(GetString(MaintenanceMessageKey,  MaintenanceMessageDefault));
         public static string MaintenanceUntilUtc => GetString(MaintenanceUntilUtcKey, MaintenanceUntilUtcDefault);
         public static string MaintenanceStartsUtc => GetString(MaintenanceStartsUtcKey, MaintenanceStartsUtcDefault);
         public static int    MaintenancePollSeconds => GetInt(MaintenancePollSecondsKey, MaintenancePollSecondsDefault);
@@ -212,8 +212,8 @@ namespace MobileIdleBuilder
         public static string AnalyticsPhase   => GetString(AnalyticsPhaseKey,  AnalyticsPhaseDefault);
         public static string GameDataUpdatedUtc   => GetString(GameDataUpdatedUtcKey,   GameDataUpdatedUtcDefault);
         public static int    GameDataVersion      => GetInt(GameDataVersionKey,         GameDataVersionDefault);
-        public static string GameDataNoticeTitle  => GetString(GameDataNoticeTitleKey,  GameDataNoticeTitleDefault);
-        public static string GameDataNoticeMessage => GetString(GameDataNoticeMessageKey, GameDataNoticeMessageDefault);
+        public static string GameDataNoticeTitle  => Loc.Data(GetString(GameDataNoticeTitleKey,  GameDataNoticeTitleDefault));
+        public static string GameDataNoticeMessage => Loc.Data(GetString(GameDataNoticeMessageKey, GameDataNoticeMessageDefault));
         public static string GameDataOverridesJson => GetString(GameDataOverridesKey,    GameDataOverridesDefault);
         public static string WhatsNewVersion      => GetString(WhatsNewVersionKey,      WhatsNewDefault);
         public static string WhatsNewNotes        => GetString(WhatsNewNotesKey,        WhatsNewDefault);
@@ -228,7 +228,7 @@ namespace MobileIdleBuilder
         public static string DiscordUrl           => GetString(DiscordUrlKey,           DiscordUrlDefault);
         public static string BugReportUrl         => GetString(BugReportUrlKey,         BugReportUrlDefault);
         public static bool   UpdateEnabled        => GetBool(UpdateEnabledKey,          UpdateEnabledDefault);
-        public static string UpdateMessage        => GetString(UpdateMessageKey,        UpdateMessageDefault);
+        public static string UpdateMessage        => Loc.Data(GetString(UpdateMessageKey,        UpdateMessageDefault));
 
         /// <summary>Raw string flag read (used by AppUpdateCheck for its per-platform keys).</summary>
         public static string GetStringFlag(string key, string fallback) => GetString(key, fallback);

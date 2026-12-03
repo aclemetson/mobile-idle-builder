@@ -192,7 +192,7 @@ namespace MobileIdleBuilder
             if (string.IsNullOrEmpty(detail)) return null;
             var info = new Button();
             ListTapRouter.Register(_list, info, () =>
-                ConfirmPrompt.Show(title, detail, "OK", onConfirm: null, cancelLabel: Loc.Ui("Close"), destructive: false));
+                ConfirmPrompt.Show(title, detail, Loc.Ui("OK"), onConfirm: null, cancelLabel: Loc.Ui("Close"), destructive: false));
             return info;
         }
 

@@ -63,13 +63,13 @@ namespace MobileIdleBuilder
         /// <summary>Short banner text for a refused span (fits the one-line banner).</summary>
         public static string Message(Check c, int maxSpan) => c switch
         {
-            Check.Locked       => "Research Overpasses to raise belts.",
-            Check.NotStraight  => "Overpasses run in a straight line.",
-            Check.TooShort     => "An overpass must cross a tile.",
-            Check.TooLong      => $"Overpasses cross up to {maxSpan} tiles.",
-            Check.OverBuilding => "Overpasses can't cross buildings.",
-            Check.OverOverpass => "That tile already has an overpass.",
-            Check.RampUnderOverpass => "Ramps can't sit under an overpass.",
+            Check.Locked       => Loc.Ui("Research Overpasses to raise belts."),
+            Check.NotStraight  => Loc.Ui("Overpasses run in a straight line."),
+            Check.TooShort     => Loc.Ui("An overpass must cross a tile."),
+            Check.TooLong      => Loc.Ui("Overpasses cross up to {0} tiles.", maxSpan),
+            Check.OverBuilding => Loc.Ui("Overpasses can't cross buildings."),
+            Check.OverOverpass => Loc.Ui("That tile already has an overpass."),
+            Check.RampUnderOverpass => Loc.Ui("Ramps can't sit under an overpass."),
             _                  => null,
         };
 

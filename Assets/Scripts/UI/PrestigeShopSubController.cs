@@ -56,7 +56,7 @@ namespace MobileIdleBuilder
             var svc = PersistentUpgradeService.Instance;
             if (svc == null)
             {
-                _list.Add(new Label("Prestige upgrades not available."));
+                _list.Add(new Label(Loc.Ui("Prestige upgrades not available.")));
                 return;
             }
 
@@ -85,12 +85,12 @@ namespace MobileIdleBuilder
         {
             var header = new VisualElement();
             header.AddToClassList("upgrade-tier-header");
-            var title = new Label($"Tier {tier}");
+            var title = new Label(Loc.Ui("Tier {0}", tier));
             title.AddToClassList("upgrade-tier-title");
             header.Add(title);
             if (!open)
             {
-                var opens = new Label($"Opens: {ShopTiers.OpensAt[tier]}");
+                var opens = new Label(Loc.Ui("Opens: {0}", Loc.Data(ShopTiers.OpensAt[tier])));
                 opens.AddToClassList("upgrade-tier-opens");
                 header.Add(opens);
             }
@@ -114,10 +114,10 @@ namespace MobileIdleBuilder
             var header = new VisualElement();
             header.AddToClassList("upgrade-row-header");
 
-            var nameLabel = new Label(def.displayName);
+            var nameLabel = new Label(def.DisplayName);
             nameLabel.AddToClassList("upgrade-row-name");
 
-            var levelLabel = new Label(isMaxed ? $"Lv {level} / {def.maxLevel}  MAX" : $"Lv {level} / {def.maxLevel}");
+            var levelLabel = new Label(isMaxed ? Loc.Ui("Lv {0} / {1}  MAX", level, def.maxLevel) : Loc.Ui("Lv {0} / {1}", level, def.maxLevel));
             levelLabel.AddToClassList("upgrade-row-level");
 
             header.Add(nameLabel);
@@ -125,7 +125,7 @@ namespace MobileIdleBuilder
             row.Add(header);
 
             // Description
-            var desc = new Label(def.description);
+            var desc = new Label(def.Description);
             desc.AddToClassList("upgrade-row-desc");
             row.Add(desc);
 
@@ -135,7 +135,7 @@ namespace MobileIdleBuilder
 
             if (!tierOpen)
             {
-                var lockedLabel = new Label($"Opens: {ShopTiers.OpensAt[def.tier]}");
+                var lockedLabel = new Label(Loc.Ui("Opens: {0}", Loc.Data(ShopTiers.OpensAt[def.tier])));
                 lockedLabel.AddToClassList("upgrade-row-prereq");
                 footer.Add(lockedLabel);
             }
@@ -147,7 +147,7 @@ namespace MobileIdleBuilder
                     if (svc.GetLevel(reqId) < minLevel)
                     {
                         var reqDef = PersistentUpgradeService.FindDef(reqId);
-                        prereqLines.Append($"Requires {reqDef?.displayName ?? reqId} Lv {minLevel}  ");
+                        prereqLines.Append(Loc.Ui("Requires {0} Lv {1}", reqDef?.DisplayName ?? reqId, minLevel) + "  ");
                     }
                 }
                 var prereqLabel = new Label(prereqLines.ToString().TrimEnd());
@@ -161,7 +161,7 @@ namespace MobileIdleBuilder
                 if (!canAfford) costLabel.AddToClassList("upgrade-row-cost--unaffordable");
                 footer.Add(costLabel);
 
-                var buyBtn = new Button { text = "Buy" };
+                var buyBtn = new Button { text = Loc.Ui("Buy") };
                 buyBtn.AddToClassList("craft-btn");
                 buyBtn.SetEnabled(canAfford);
 
@@ -209,7 +209,7 @@ namespace MobileIdleBuilder
             _em.SetComponentData(entity, prestige);
 
             SaveManager.Instance?.SaveLocal();
-            _hud?.ShowNotification("✦", $"{def.displayName} upgraded to Lv {svc.GetLevel(def.id)}!");
+            _hud?.ShowNotification("✦", Loc.Ui("{0} upgraded to Lv {1}!", def.DisplayName, svc.GetLevel(def.id)));
 
             // Rebuild the list now that ECS reflects the new balance.
             Refresh();

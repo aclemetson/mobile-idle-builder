@@ -13,7 +13,7 @@ Both use the same OS permission and the same Settings toggle.
 | File | Role |
 |---|---|
 | `Assets/Scripts/Notifications/NotificationPlanner.cs` | Pure rules (unit-tested). `NotificationInputs.FromSave` reads the pending timers from `SaveData`; `NotificationPlanner.Plan` turns them into `PlannedNotification`s (quiet hours, merging, daily cap). Also the `NotificationKind` / `NotificationChannel` enums. |
-| `Assets/Scripts/Notifications/NotificationTexts.cs` | All player-facing copy (English; no localization system yet), Android channel names, the opt-in card text. |
+| `Assets/Scripts/Notifications/NotificationTexts.cs` | All player-facing copy (`Loc.Ui`, in the player's language when the notification is scheduled), Android channel names, the opt-in card text. |
 | `Assets/Scripts/Notifications/NotificationPlatform.cs` | `INotificationPlatform` + `AndroidNotificationPlatform` / `IOSNotificationPlatform` (device builds only, `#if UNITY_ANDROID && !UNITY_EDITOR` etc.) and `EditorNotificationPlatform` (logs the plan). |
 | `Assets/Scripts/Notifications/NotificationService.cs` | Self-bootstrapped singleton (`AfterSceneLoad`, persists). Lifecycle, permission, Settings toggle, opt-in card, telemetry. |
 | `Assets/Scripts/Tests/NotificationPlannerTests.cs` | EditMode tests for the planner and `FromSave`. |

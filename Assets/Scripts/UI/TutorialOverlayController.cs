@@ -495,7 +495,7 @@ namespace MobileIdleBuilder
         // ── Belt feedback (#255) ──────────────────────────────────────────────
 
         // One line in the notification banner, which does not wrap: keep it short.
-        internal const string UnlinkedBeltMessage = "Belt not linked. Draw it between the two glowing tiles.";
+        internal static string UnlinkedBeltMessage => Loc.Ui("Belt not linked. Draw it between the two glowing tiles.");
 
         // The new belt reaches ECS and TutorialSystem a few frames after the chain is placed.
         private const float BeltCheckDelaySeconds = 0.5f;
@@ -632,7 +632,7 @@ namespace MobileIdleBuilder
 
         // ── Craft-step rescue ─────────────────────────────────────────────────
 
-        internal const string RescueMessage = "Out of inputs. Collect a few more to finish crafting.";
+        internal static string RescueMessage => Loc.Ui("Out of inputs. Collect a few more to finish crafting.");
 
         // Field type reopened by TutorialCraftRescue on the current step; null when none is.
         private string _rescueFields;

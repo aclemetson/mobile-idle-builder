@@ -90,7 +90,7 @@ namespace MobileIdleBuilder
         {
             if (string.IsNullOrEmpty(worldId)) return "";
             string s = worldId.StartsWith("world_") ? worldId.Substring(6) : worldId;
-            return s.Length == 0 ? worldId : char.ToUpperInvariant(s[0]) + s.Substring(1);
+            return s.Length == 0 ? worldId : Loc.Data(char.ToUpperInvariant(s[0]) + s.Substring(1));
         }
     }
 }

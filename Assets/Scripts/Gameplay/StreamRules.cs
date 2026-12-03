@@ -65,7 +65,7 @@ namespace MobileIdleBuilder
         public enum Orientation { Keep, Reverse, Refuse }
 
         /// <summary>The banner line when a drawn stream has no source at either end.</summary>
-        public const string NoSourceMessage = "Start a stream at a Spring";
+        public static string NoSourceMessage => Loc.Ui("Start a stream at a Spring");
 
         /// <summary>
         /// Which way a drawn stream run must flow. <paramref name="isFedEnd"/> says whether a cell can start a stream:

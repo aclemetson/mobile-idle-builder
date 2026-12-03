@@ -14,6 +14,7 @@ namespace MobileIdleBuilder
         // Crystal value anchor: $1 ~ 4 hours of progress => 150 crystals = 1 "skip-hour".
         // A 2x offline boost over duration D ~ D skip-hours of bonus production; priced at
         // 150 crystals/skip-hr with a bulk discount on the larger tiers.
+        // loc:begin
         public static readonly SpeedUpTier[] SpeedUpTiers =
         {
             new SpeedUpTier("Quick Burst",      "30 min at 2×",  75,    TimeSpan.FromMinutes(30)),
@@ -21,8 +22,10 @@ namespace MobileIdleBuilder
             new SpeedUpTier("Overclocked",      "8 hr at 2×",    950,   TimeSpan.FromHours(8)),
             new SpeedUpTier("Hyperdrive",       "24 hr at 2×",   2500,  TimeSpan.FromHours(24)),
         };
+        // loc:end
 
         // Self-scaling time-skip: grants a % of the current build's net worth.
+        // loc:begin
         public static readonly EntropyTier[] EntropyTiers =
         {
             new EntropyTier("Trickle",   "10% of net worth",  300,   0.10f,  1000),
@@ -30,9 +33,11 @@ namespace MobileIdleBuilder
             new EntropyTier("Cascade",   "50% of net worth",  1200,  0.50f,  5000),
             new EntropyTier("Flood",     "100% of net worth", 2000,  1.00f,  10000),
         };
+        // loc:end
 
         // Flat grants: prestige currency persists across runs (permanent power, not a time-skip),
         // so a fixed amount is clearer than a net-worth percentage. Bigger tiers give better value.
+        // loc:begin
         public static readonly PrestigeCurrencyTier[] PrestigeCurrencyTiers =
         {
             new PrestigeCurrencyTier("Residue",    500,   50),
@@ -40,17 +45,21 @@ namespace MobileIdleBuilder
             new PrestigeCurrencyTier("Cache",      1900,  500),
             new PrestigeCurrencyTier("Reservoir",  3600,  1500),
         };
+        // loc:end
 
         // Instant offline collection ("Time Warp"): banks N hours of offline production at the
         // current rate, no waiting. Priced ~150◆/skip-hr with a small "instant" premium over the
         // equivalent speed boost.
+        // loc:begin
         public static readonly TimeWarpTier[] TimeWarpTiers =
         {
             new TimeWarpTier("Time Warp I",   "Instantly bank 2 hours of production",   350,  2f),
             new TimeWarpTier("Time Warp II",  "Instantly bank 8 hours of production",   1300, 8f),
             new TimeWarpTier("Time Warp III", "Instantly bank 24 hours of production",  3500, 24f),
         };
+        // loc:end
 
+        // loc:begin
         public static readonly CrystalPackTier[] CrystalPackTiers =
         {
             new CrystalPackTier("Starter Pack",   "crystals_tier1", 600,   "$0.99"),
@@ -58,6 +67,7 @@ namespace MobileIdleBuilder
             new CrystalPackTier("Founder Pack",   "crystals_tier3", 7500,  "$9.99"),
             new CrystalPackTier("Quantum Pack",   "crystals_tier4", 20000, "$19.99"),
         };
+        // loc:end
 
         public const float SpeedBoostMultiplier = 2f;
 

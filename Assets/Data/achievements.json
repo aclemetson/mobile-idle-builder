@@ -23,6 +23,28 @@
       "isHidden":            false
     },
     {
+      "id":                  "daily_craft_200",
+      "displayName":         "Production Line",
+      "description":         "Craft 200 items today.",
+      "category":            "Daily",
+      "triggerType":         "CraftItem",
+      "triggerTargetId":     "",
+      "triggerQuantity":     200,
+      "paidCurrencyReward":  6,
+      "isHidden":            false
+    },
+    {
+      "id":                  "daily_place_3",
+      "displayName":         "Site Expansion",
+      "description":         "Place 3 buildings today.",
+      "category":            "Daily",
+      "triggerType":         "PlaceBuilding",
+      "triggerTargetId":     "",
+      "triggerQuantity":     3,
+      "paidCurrencyReward":  5,
+      "isHidden":            false
+    },
+    {
       "id":                  "daily_entropy_spent_500",
       "displayName":         "Energy Hungry",
       "description":         "Spend 500 entropy today.",

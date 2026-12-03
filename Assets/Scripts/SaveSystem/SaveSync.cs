@@ -282,11 +282,11 @@ namespace MobileIdleBuilder
         /// <summary>Three short lines describing a save for the "which save?" choice.</summary>
         public static string Summary(SaveData save, DateTime nowUtc)
         {
-            if (save == null) return "No save";
+            if (save == null) return Loc.Ui("No save");
             int research = save.unlockedResearch?.Count ?? 0;
-            string line1 = $"Prestige {save.prestigeCount}, {research} research";
-            string line2 = $"Net worth {NumberFormat.Entropy(save.lastKnownNetWorth)}";
-            return $"{line1}\n{line2}\nLast played {Ago(save.lastSaved, nowUtc)}";
+            string line1 = Loc.Ui("Prestige {0}, {1} research", save.prestigeCount, research);
+            string line2 = Loc.Ui("Net worth {0}", NumberFormat.Entropy(save.lastKnownNetWorth));
+            return $"{line1}\n{line2}\n" + Loc.Ui("Last played {0}", Ago(save.lastSaved, nowUtc));
         }
 
         /// <summary>"just now", "5 min ago", "3 h ago", "2 days ago", or "unknown".</summary>
@@ -298,11 +298,11 @@ namespace MobileIdleBuilder
                 return "unknown";
             if (t.Kind == DateTimeKind.Local) t = t.ToUniversalTime();
             var span = nowUtc - t;
-            if (span.TotalMinutes < 1) return "just now";
-            if (span.TotalHours   < 1) return $"{(int)span.TotalMinutes} min ago";
-            if (span.TotalDays    < 1) return $"{(int)span.TotalHours} h ago";
+            if (span.TotalMinutes < 1) return Loc.Ui("just now");
+            if (span.TotalHours   < 1) return Loc.Ui("{0} min ago", (int)span.TotalMinutes);
+            if (span.TotalDays    < 1) return Loc.Ui("{0} h ago", (int)span.TotalHours);
             int days = (int)span.TotalDays;
-            return days == 1 ? "1 day ago" : $"{days} days ago";
+            return Loc.Ui("{0|# day ago|# days ago}", days);
         }
     }
 }

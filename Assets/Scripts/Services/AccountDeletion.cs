@@ -83,15 +83,15 @@ namespace MobileIdleBuilder
         public static string FailureMessage(AccountDeletionFailure failure, string error) => failure switch
         {
             AccountDeletionFailure.None    => null,
-            AccountDeletionFailure.Busy    => "Already deleting your account...",
-            AccountDeletionFailure.Offline => "Can't delete your account while offline. Connect and try again, or email us from the privacy policy.",
-            AccountDeletionFailure.Account => "Your saved data was deleted but the account wasn't. Tap Delete account again to finish.",
-            _                              => $"Couldn't delete your account ({Shorten(error)}). Nothing was deleted on this device. Try again later.",
+            AccountDeletionFailure.Busy    => Loc.Ui("Already deleting your account..."),
+            AccountDeletionFailure.Offline => Loc.Ui("Can't delete your account while offline. Connect and try again, or email us from the privacy policy."),
+            AccountDeletionFailure.Account => Loc.Ui("Your saved data was deleted but the account wasn't. Tap Delete account again to finish."),
+            _                              => Loc.Ui("Couldn't delete your account ({0}). Nothing was deleted on this device. Try again later.", Shorten(error)),
         };
 
         static string Shorten(string error)
         {
-            if (string.IsNullOrEmpty(error)) return "unknown error";
+            if (string.IsNullOrEmpty(error)) return Loc.Ui("unknown error");
             return error.Length <= 80 ? error : error.Substring(0, 80) + "...";
         }
 
@@ -140,7 +140,7 @@ namespace MobileIdleBuilder
         {
             var res = await PveApi.DeleteMyData();
             if (res != null && res.deleted && string.IsNullOrEmpty(res.error)) return null;
-            return string.IsNullOrEmpty(res?.error) ? "the server did not confirm" : res.error;
+            return string.IsNullOrEmpty(res?.error) ? Loc.Ui("the server did not confirm") : res.error;
         }
 
         public Task DeleteAccountAsync() => Cloud.DeleteAccountAsync();

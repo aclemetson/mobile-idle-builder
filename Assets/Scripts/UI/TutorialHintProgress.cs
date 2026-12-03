@@ -26,7 +26,7 @@ namespace MobileIdleBuilder
                 if (req.quantity <= 0) continue;
                 if (sb.Length > 0) sb.Append(", ");
                 int have = Math.Min(Math.Max(countOf(req.itemId), 0), req.quantity);
-                sb.Append(nameOf(req.itemId) ?? $"Item {req.itemId}")
+                sb.Append(nameOf(req.itemId) ?? Loc.Ui("Item {0}", req.itemId))
                   .Append(' ').Append(have).Append('/').Append(req.quantity);
             }
             return sb.Length > 0 ? sb.ToString() : null;

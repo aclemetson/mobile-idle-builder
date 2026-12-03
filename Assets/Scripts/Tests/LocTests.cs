@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -159,7 +160,6 @@ namespace MobileIdleBuilder.Tests
             foreach (var file in Directory.GetFiles(Path.Combine(Application.dataPath, "Scripts", "UI"), "*.cs"))
             {
                 string name = Path.GetFileName(file);
-                if (name == "PrestigeShopSubController.cs") continue;   // C# catalogue, f7 PR 4
                 int n = 0;
                 foreach (var line in File.ReadLines(file))
                 {
@@ -168,6 +168,36 @@ namespace MobileIdleBuilder.Tests
                 }
             }
             Assert.IsEmpty(bad, "English-only names shown to players");
+        }
+
+        [Test]
+        public void Code_ShowsNoUntranslatedText()
+        {
+            // Text a player reads is written Loc.Ui("...") (f8). Looks at the lines that put text on screen; what they
+            // call is not checked, so this catches the usual slip, not every one.
+            var sink    = new Regex(@"(\btext\s*=(?!=)|new Label\(|\bNotify\w*\(|ShowNotification\(|ShowTutorialHint\(|ConfirmPrompt\.Show\(|RaiseNotice\(|AddInspectorRow\()");
+            var locCall = new Regex(@"Loc\.\w+\(\s*""(?:\\.|[^""\\])*""");
+            var hole    = new Regex(@"\{[^{}""]*\}");
+            var literal = new Regex(@"""((?:\\.|[^""\\])*)""");
+            var prose   = new Regex(@"[A-Z][a-z]|[A-Za-z]{2,} [A-Za-z]|[A-Z]{3}");
+            string[] skip = { "Tests", "PlayModeTests", "Editor", "DevConsole", "Playtest" };
+            var bad = new List<string>();
+            string root = Path.Combine(Application.dataPath, "Scripts");
+            foreach (var file in Directory.GetFiles(root, "*.cs", SearchOption.AllDirectories))
+            {
+                if (skip.Contains(file.Substring(root.Length + 1).Split('/', '\\')[0])) continue;
+                int n = 0;
+                foreach (var line in File.ReadLines(file))
+                {
+                    n++;
+                    var m = sink.Match(line);
+                    if (!m.Success || line.Contains("GameLogger") || line.Contains("// loc:dev")) continue;
+                    string rest = hole.Replace(locCall.Replace(line.Substring(m.Index + m.Length), ""), "");
+                    if (literal.Matches(rest).Cast<Match>().Any(l => prose.IsMatch(l.Groups[1].Value)))
+                        bad.Add($"{Path.GetFileName(file)}:{n}");
+                }
+            }
+            Assert.IsEmpty(bad, "English-only text: write Loc.Ui(\"...\"), or end the line with // loc:dev if only we see it");
         }
 
         // ── Shipped tables ───────────────────────────────────────────────────

@@ -12,6 +12,9 @@ namespace MobileIdleBuilder
         public readonly string              id;
         public readonly string              displayName;
         public readonly string              description;
+        /// <summary>The name and description in the player's language (the fields hold the English).</summary>
+        public string DisplayName => Loc.Data(displayName);
+        public string Description => Loc.Data(description);
         public readonly UpgradeEffectType   effectType;
         public readonly float               effectPerLevel; // additive per level
         public readonly int                 maxLevel;
@@ -52,6 +55,7 @@ namespace MobileIdleBuilder
 
         // ── Upgrade catalogue ─────────────────────────────────────────────────
 
+        // loc:begin
         public static readonly UpgradeDef[] All = new UpgradeDef[]
         {
             // Shop tiers (#645, ShopTiers): 1 start; 2 the Oxygen wall; 3 Chemistry; 4 Iron; 5 Ecosystems;
@@ -241,6 +245,7 @@ namespace MobileIdleBuilder
                 new[]{ 80, 120, 180, 270, 405, 608, 912, 1368, 2052, 3078 },
                 new[]{ ("idle_time_cap", 1) }),
         };
+        // loc:end
 
         // ── State ─────────────────────────────────────────────────────────────
 

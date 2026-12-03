@@ -58,7 +58,7 @@ namespace MobileIdleBuilder
 
             var body = new VisualElement();
             body.AddToClassList("ach-card-body");
-            var name = new Label($"Login reward: day {reward.day} of {svc.Content.loginRewards.Length}");
+            var name = new Label(Loc.Ui("Login reward: day {0} of {1}", reward.day, svc.Content.loginRewards.Length));
             name.AddToClassList("ach-card-name");
             body.Add(name);
 
@@ -71,16 +71,16 @@ namespace MobileIdleBuilder
             rewardLabel.AddToClassList("ach-card-reward");
             body.Add(rewardLabel);
 
-            var desc = new Label(offline   ? "Connect to the internet to claim."
-                               : canClaim  ? "Claim once a day. Missing a day never resets your streak."
-                                           : "Claimed. Come back tomorrow!");
+            var desc = new Label(offline   ? Loc.Ui("Connect to the internet to claim.")
+                               : canClaim  ? Loc.Ui("Claim once a day. Missing a day never resets your streak.")
+                                           : Loc.Ui("Claimed. Come back tomorrow!"));
             desc.AddToClassList("ach-card-desc");
             body.Add(desc);
             row.Add(body);
 
             if (canClaim)
             {
-                var claim = new Button { text = "Claim" };
+                var claim = new Button { text = Loc.Ui("Claim") };
                 claim.AddToClassList("ach-claim-btn");
                 claim.clicked += OnClaimPressed;
                 row.Add(claim);
@@ -99,8 +99,8 @@ namespace MobileIdleBuilder
             var reward = svc.CurrentLoginReward;
             if (svc.ClaimLoginReward())
                 _hud?.ShowNotification("🎁", reward != null
-                    ? $"Login reward claimed: {RewardSummary(reward.crystals, svc.LastClaimedEntropy, reward.prestigeCurrency)}"
-                    : "Login reward claimed!");
+                    ? Loc.Ui("Login reward claimed: {0}", RewardSummary(reward.crystals, svc.LastClaimedEntropy, reward.prestigeCurrency))
+                    : Loc.Ui("Login reward claimed!"));
             // ClaimLoginReward fires OnChanged, which redraws the tab.
         }
 
@@ -111,7 +111,7 @@ namespace MobileIdleBuilder
             if (crystals > 0)         parts.Add($"+♦{crystals}");
             if (entropy > 0)          parts.Add("+" + NumberFormat.Entropy(entropy));
             if (prestigeCurrency > 0) parts.Add($"+✦{prestigeCurrency}");
-            return parts.Count > 0 ? string.Join(", ", parts) : "nothing";
+            return parts.Count > 0 ? string.Join(", ", parts) : Loc.Ui("nothing");
         }
 
         private void OnDestroy()

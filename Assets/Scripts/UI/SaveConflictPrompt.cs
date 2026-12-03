@@ -20,8 +20,8 @@ namespace MobileIdleBuilder
     /// </summary>
     public static class SaveConflictPrompt
     {
-        internal const string LocalTitle = "Keep this device's save";
-        internal const string CloudTitle = "Use the cloud save";
+        internal static string LocalTitle => Loc.Ui("Keep this device's save");
+        internal static string CloudTitle => Loc.Ui("Use the cloud save");
 
         /// <summary>The prompt's elements inside one host.</summary>
         internal sealed class Host

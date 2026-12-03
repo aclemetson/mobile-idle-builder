@@ -69,7 +69,7 @@ namespace MobileIdleBuilder
                 shown++;
             }
 
-            if (shown == 0) _list.Add(new Label("Craft items to fill your codex."));
+            if (shown == 0) _list.Add(new Label(Loc.Ui("Craft items to fill your codex.")));
         }
     }
 }

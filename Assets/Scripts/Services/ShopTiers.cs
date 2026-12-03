@@ -19,6 +19,7 @@ namespace MobileIdleBuilder
         public const string EcosystemResearch  = "ecosystems";
 
         /// <summary>What opens each tier, shown on its locked rows (index = tier).</summary>
+        // loc:begin
         public static readonly string[] OpensAt =
         {
             "",
@@ -29,6 +30,7 @@ namespace MobileIdleBuilder
             "Research Ecosystems",
             "Your first Ascension",
         };
+        // loc:end
 
         /// <summary>
         /// The tier the save shows right now, without the sticky field: the furthest milestone in this run's research,

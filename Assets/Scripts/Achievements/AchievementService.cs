@@ -538,8 +538,8 @@ namespace MobileIdleBuilder
 
             string rewardHint = BuildRewardHint(achievement);
             string msg = string.IsNullOrEmpty(rewardHint)
-                ? $"Achievement unlocked: {achievement.DisplayName}"
-                : $"Achievement unlocked: {achievement.DisplayName} — {rewardHint}";
+                ? Loc.Ui("Achievement unlocked: {0}", achievement.DisplayName)
+                : Loc.Ui("Achievement unlocked: {0} — {1}", achievement.DisplayName, rewardHint);
 
             // Tappable: opens the achievements menu on this one's tab; the check button claims it on the spot.
             if (!TutorialRunning) hudController?.ShowAchievementNotification(achievement, msg);
@@ -552,7 +552,7 @@ namespace MobileIdleBuilder
         {
             var parts = new List<string>();
             if (a.paidCurrencyReward    > 0) parts.Add($"♦ {a.paidCurrencyReward}");
-            if (a.prestigeCurrencyReward > 0) parts.Add($"⟳ {a.prestigeCurrencyReward} PC");
+            if (a.prestigeCurrencyReward > 0) parts.Add(Loc.Ui("⟳ {0} PC", a.prestigeCurrencyReward));
             return string.Join(", ", parts);
         }
 
@@ -691,13 +691,13 @@ namespace MobileIdleBuilder
                 return "";
 
             var remaining = resetAt - (ServerClock.UtcNow ?? GameClock.UtcNow);
-            if (remaining <= TimeSpan.Zero) return "Resetting…";
+            if (remaining <= TimeSpan.Zero) return Loc.Ui("Resetting…");
 
             if (remaining.TotalDays >= 1)
-                return $"Resets in {(int)remaining.TotalDays}d {remaining.Hours}h";
+                return Loc.Ui("Resets in {0}d {1}h", (int)remaining.TotalDays, remaining.Hours);
             if (remaining.TotalHours >= 1)
-                return $"Resets in {(int)remaining.TotalHours}h {remaining.Minutes}m";
-            return $"Resets in {remaining.Minutes}m {remaining.Seconds}s";
+                return Loc.Ui("Resets in {0}h {1}m", (int)remaining.TotalHours, remaining.Minutes);
+            return Loc.Ui("Resets in {0}m {1}s", remaining.Minutes, remaining.Seconds);
         }
 
         // ── Dev console helpers ───────────────────────────────────────────────

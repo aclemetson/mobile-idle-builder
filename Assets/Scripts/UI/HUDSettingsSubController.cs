@@ -321,31 +321,31 @@ namespace MobileIdleBuilder
             if (_btnDeleteAccount != null)
             {
                 _btnDeleteAccount.SetEnabled(!_deleting && !_signingIn);
-                _btnDeleteAccount.text = _deleting ? "Deleting account..." : "Delete account";
+                _btnDeleteAccount.text = _deleting ? Loc.Ui("Deleting account...") : Loc.Ui("Delete account");
             }
         }
 
         /// <summary>The account row's status line while the account is suspended (AccountSuspension).</summary>
-        internal const string SuspendedLine = "Account suspended: cloud saves and tournaments are off. Progress is saved on this device.";
+        internal static string SuspendedLine => Loc.Ui("Account suspended: cloud saves and tournaments are off. Progress is saved on this device.");
 
         // ── Delete account (store requirement) ───────────────────────────────
 
-        internal const string DeleteAccountMessage =
-            "This permanently deletes your progress, crystals, league standings and player name, on every device " +
+        internal static string DeleteAccountMessage =>
+            Loc.Ui("This permanently deletes your progress, crystals, league standings and player name, on every device " +
             "signed in to this account. It can't be undone.\n\nStore purchases are not refunded. Ad-free can be " +
-            "restored from the Shop afterwards.";
+            "restored from the Shop afterwards.");
 
-        internal const string DeleteAccountCheckbox = "I understand this can't be undone";
+        internal static string DeleteAccountCheckbox => Loc.Ui("I understand this can't be undone");
 
         private void OnDeleteAccount()
         {
             if (_deleting) return;
-            ConfirmPrompt.Show("Delete account?", DeleteAccountMessage, "Delete forever",
+            ConfirmPrompt.Show(Loc.Ui("Delete account?"), DeleteAccountMessage, Loc.Ui("Delete forever"),
                 onConfirm: () =>
                 {
                     if (!ConfirmPrompt.CheckboxChecked)
                     {
-                        _accountStatus = "Account not deleted: tick the box to confirm.";
+                        _accountStatus = Loc.Ui("Account not deleted: tick the box to confirm.");
                         RefreshAccount();
                         return;
                     }
@@ -357,7 +357,7 @@ namespace MobileIdleBuilder
         private async void RunAccountDeletion()
         {
             _deleting = true;
-            _accountStatus = "Deleting your account...";
+            _accountStatus = Loc.Ui("Deleting your account...");
             RefreshAccount();
             try
             {
@@ -382,8 +382,8 @@ namespace MobileIdleBuilder
         /// <summary>The Settings name row: the current public name (with its UGS tag), or an invitation to pick one.</summary>
         internal static string PlayerNameButtonText(string fullName) =>
             string.IsNullOrEmpty(fullName)
-                ? "Choose a player name"
-                : $"Player name: {PlayerNameRules.WithoutTag(fullName)} {PlayerNameRules.Tag(fullName)}".TrimEnd();
+                ? Loc.Ui("Choose a player name")
+                : Loc.Ui("Player name: {0} {1}", PlayerNameRules.WithoutTag(fullName), PlayerNameRules.Tag(fullName)).TrimEnd();
 
         private void OnPlayerName() => GetComponent<PlayerNamePromptController>()?.OpenFromSettings();
 
@@ -398,20 +398,20 @@ namespace MobileIdleBuilder
         {
             string text = kind switch
             {
-                CloudAccountKind.Google => string.IsNullOrEmpty(email) ? "Signed in with Google" : $"Google: {email}",
-                CloudAccountKind.Apple  => string.IsNullOrEmpty(email) ? "Signed in with Apple" : $"Apple: {email}",
+                CloudAccountKind.Google => string.IsNullOrEmpty(email) ? Loc.Ui("Signed in with Google") : Loc.Ui("Google: {0}", email),
+                CloudAccountKind.Apple  => string.IsNullOrEmpty(email) ? Loc.Ui("Signed in with Apple") : Loc.Ui("Apple: {0}", email),
                 CloudAccountKind.Guest  => appleAvailable
-                    ? "Guest: progress is saved for this device only. Sign in with Apple or Google to play it on your other devices."
-                    : "Guest: progress is saved for this device only. Sign in with Google to play it on your other devices.",
-                CloudAccountKind.Other  => "Signed in (test account)",
-                _                       => "Offline: progress is saved on this device.",
+                    ? Loc.Ui("Guest: progress is saved for this device only. Sign in with Apple or Google to play it on your other devices.")
+                    : Loc.Ui("Guest: progress is saved for this device only. Sign in with Google to play it on your other devices."),
+                CloudAccountKind.Other  => Loc.Ui("Signed in (test account)"),
+                _                       => Loc.Ui("Offline: progress is saved on this device."),
             };
             if (kind != CloudAccountKind.None && !string.IsNullOrEmpty(playerId))
-                text += $"\nPlayer ID {ShortId(playerId)}";
+                text += "\n" + Loc.Ui("Player ID {0}", ShortId(playerId));
             if (!string.IsNullOrEmpty(status))
                 text += $"\n{status}";
             else if (!string.IsNullOrEmpty(signInError))
-                text += $"\nLast sign-in failed: {signInError}";
+                text += "\n" + Loc.Ui("Last sign-in failed: {0}", signInError);
             return text;
         }
 
@@ -512,7 +512,7 @@ namespace MobileIdleBuilder
                                                  string environment = null)
         {
             string subject = $"Feedback {version}";
-            string body    = "Describe the issue or idea:\n\n\n" +
+            string body    = Loc.Ui("Describe the issue or idea:") + "\n\n\n" +
                              "----\n" +
                              $"Version: {version}\n" +
                              $"Player ID: {(string.IsNullOrEmpty(playerId) ? "unknown" : playerId)}\n" +
