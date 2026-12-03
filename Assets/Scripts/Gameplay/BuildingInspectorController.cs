@@ -286,7 +286,7 @@ namespace MobileIdleBuilder
                 foreach (var entry in placementController.availableBuildings)
                 {
                     if (entry.building != null && entry.building.buildingId == buildingType)
-                        return entry.building.displayName;
+                        return entry.building.DisplayName;
                 }
             }
 

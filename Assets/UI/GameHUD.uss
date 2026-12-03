@@ -2040,9 +2040,13 @@
     font-size: var(--font-size-sm);
     -unity-font-style: bold;
     white-space: normal;
+    margin: 0;
+    padding: 0;   /* a two-line name and the cost must fit ResearchTreeView.NodeH */
 }
 
 .rt-node-meta {
+    margin: 0;
+    padding: 0;
     color: var(--color-text-secondary);
     font-size: 11px;
 }

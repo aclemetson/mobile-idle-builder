@@ -29,7 +29,9 @@ namespace MobileIdleBuilder
         [Header("Identity")]
         public string id;
         public string displayName;
+        public string DisplayName => Loc.Data(displayName);
         public string description;
+        public string Description => Loc.Data(description);
         public Sprite icon;
 
         [Header("Tree Position")]

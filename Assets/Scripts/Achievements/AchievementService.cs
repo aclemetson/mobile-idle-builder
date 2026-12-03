@@ -538,8 +538,8 @@ namespace MobileIdleBuilder
 
             string rewardHint = BuildRewardHint(achievement);
             string msg = string.IsNullOrEmpty(rewardHint)
-                ? $"Achievement unlocked: {achievement.displayName}"
-                : $"Achievement unlocked: {achievement.displayName} — {rewardHint}";
+                ? $"Achievement unlocked: {achievement.DisplayName}"
+                : $"Achievement unlocked: {achievement.DisplayName} — {rewardHint}";
 
             // Tappable: opens the achievements menu on this one's tab; the check button claims it on the spot.
             if (!TutorialRunning) hudController?.ShowAchievementNotification(achievement, msg);

@@ -59,7 +59,7 @@ namespace MobileIdleBuilder
 
                 var text = new VisualElement();
                 text.AddToClassList("craft-queue__text");
-                var name = new Label($"{recipe?.name ?? entry.recipeId}  ×{entry.count}");
+                var name = new Label($"{recipe?.DisplayName ?? entry.recipeId}  ×{entry.count}");
                 name.AddToClassList("recipe-inputs");
                 text.Add(name);
 

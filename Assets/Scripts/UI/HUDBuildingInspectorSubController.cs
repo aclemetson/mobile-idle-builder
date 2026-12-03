@@ -468,7 +468,7 @@ namespace MobileIdleBuilder
                         AddInspectorRow(_inspectorRecipes, "No recipes unlocked yet.");
                         var gate = FirstGatingResearch(buildingSO);
                         if (gate != null)
-                            AddInspectorRow(_inspectorRecipes, $"Research {gate.displayName} to unlock one.");
+                            AddInspectorRow(_inspectorRecipes, $"Research {gate.DisplayName} to unlock one.");
                     }
 
                     if (available.Count > 1)
@@ -535,7 +535,7 @@ namespace MobileIdleBuilder
 
                 int   stars    = svc.GetStars(mgr.id);
                 float effValue = svc.EffectiveBonusValue(mgr.id);
-                _ui.Label(row, "name", $"{mgr.displayName} {stars}★  ({ManagerBonusText(mgr.bonusType, effValue)})",
+                _ui.Label(row, "name", $"{mgr.DisplayName} {stars}★  ({ManagerBonusText(mgr.bonusType, effValue)})",
                           "upgrade-row-name");
 
                 var btn = _ui.Take<Button>(row, "assign");
@@ -938,14 +938,14 @@ namespace MobileIdleBuilder
                 if (relevantRecipes.Count == 1)
                 {
                     var r = relevantRecipes[0];
-                    AddInspectorRow(_inspectorStatic, $"  {r.outputItem.displayName ?? r.outputItem.name}");
+                    AddInspectorRow(_inspectorStatic, $"  {r.outputItem.DisplayName ?? r.outputItem.name}");
                 }
                 else
                 {
                     // No matching recipe in the SO — fall back to raw field drops.
                     foreach (var drop in field.drops)
                         if (drop?.item != null)
-                            AddInspectorRow(_inspectorStatic, $"  {drop.item.displayName ?? drop.item.name}");
+                            AddInspectorRow(_inspectorStatic, $"  {drop.item.DisplayName ?? drop.item.name}");
                 }
                 return;
             }
@@ -982,7 +982,7 @@ namespace MobileIdleBuilder
         /// </summary>
         private Button MakeRecipeButton(VisualElement parent, RecipeSO r, bool withMethodLine)
         {
-            string name = r.outputItem?.displayName ?? r.displayName ?? r.name;
+            string name = r.outputItem?.DisplayName ?? r.DisplayName ?? r.name;
             var btn = _ui.Take<Button>(parent, withMethodLine ? "recipe-2line" : "recipe");
             btn.AddToClassList("craft-btn");
             _ui.Own(btn);   // drops an icon left from a recipe that had one
@@ -1046,7 +1046,7 @@ namespace MobileIdleBuilder
                 foreach (int m in modes)
                 {
                     int captured = m;
-                    string label = so.recipeModeLabels != null && m < so.recipeModeLabels.Length ? so.recipeModeLabels[m] : $"Mode {m + 1}";
+                    string label = so.recipeModeLabels != null && m < so.recipeModeLabels.Length ? Loc.Data(so.recipeModeLabels[m]) : $"Mode {m + 1}";
                     var btn = _ui.Take<Button>(row, "mode");
                     if (btn.text != label) btn.text = label;
                     btn.AddToClassList("filter-side-btn");
@@ -1192,12 +1192,12 @@ namespace MobileIdleBuilder
             var complete = Cycles.At(status.Cycle - 1);
             if (complete != null)
                 AddInspectorRow(_inspectorRecipes, status.Closed == 0
-                    ? $"{complete.displayName}: every step is here, but the loop is not closed."
+                    ? $"{complete.DisplayName}: every step is here, but the loop is not closed."
                     : status.OverList != 0 || !_em.HasBuffer<StorageTarget>(entity) || _em.GetBuffer<StorageTarget>(entity, isReadOnly: true).Length == 0
-                        ? $"{complete.displayName}: every step is here. Keep it on its list to earn loop entropy."
+                        ? $"{complete.DisplayName}: every step is here. Keep it on its list to earn loop entropy."
                         : LoopHoldsAnything(entity)
-                            ? $"{complete.displayName}: running. Its steps pay loop entropy every craft."
-                            : $"{complete.displayName}: ready. Send its elements down the stream to start it.");
+                            ? $"{complete.DisplayName}: running. Its steps pay loop entropy every craft."
+                            : $"{complete.DisplayName}: ready. Send its elements down the stream to start it.");
             else if (Cycles.At(status.NearCycle - 1) is { } near && _em.HasBuffer<StorageLoopRecipe>(entity))
             {
                 var onLoop = new HashSet<int>();
@@ -1206,8 +1206,8 @@ namespace MobileIdleBuilder
                 var missing = new List<string>();
                 foreach (var s in near.steps)
                     if (!onLoop.Contains(s.recipeId))
-                        missing.Add(string.IsNullOrEmpty(s.building) ? s.displayName : $"{s.displayName} ({s.building})");
-                AddInspectorRow(_inspectorRecipes, $"{near.displayName}: missing {string.Join(", ", missing)}.");
+                        missing.Add(string.IsNullOrEmpty(s.building) ? s.DisplayName : $"{s.DisplayName} ({s.BuildingName})");
+                AddInspectorRow(_inspectorRecipes, $"{near.DisplayName}: missing {string.Join(", ", missing)}.");
             }
 
             var research = ResearchService.Instance;
@@ -1217,7 +1217,7 @@ namespace MobileIdleBuilder
                 if (!string.IsNullOrEmpty(c.research) && (research == null || !research.IsUnlocked(c.research))) continue;
                 var captured = c;
                 var btn = _ui.Take<Button>(_inspectorRecipes, "use-cycle");
-                string text = $"Use {c.displayName}";
+                string text = $"Use {c.DisplayName}";
                 if (btn.text != text) btn.text = text;
                 btn.AddToClassList("craft-btn");
                 ListTapRouter.Register(_inspectorRecipes, btn, () =>
@@ -1968,7 +1968,7 @@ namespace MobileIdleBuilder
         private static string ItemName(int itemID)
         {
             var item = ItemDatabase.Instance?.Get(itemID);
-            return item?.displayName ?? item?.symbol ?? $"Item {itemID}";
+            return item?.DisplayName ?? item?.symbol ?? $"Item {itemID}";
         }
     }
 }

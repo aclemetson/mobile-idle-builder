@@ -121,7 +121,7 @@ namespace MobileIdleBuilder
                 if (item != null && !WorldGate.ItemInWorld(item, worldId)) continue;
                 seen.Add(slot.ItemID);
                 string label = item != null
-                    ? $"{item.symbol ?? item.displayName}  ×{slot.Quantity}"
+                    ? $"{item.symbol ?? item.DisplayName}  ×{slot.Quantity}"
                     : $"#{slot.ItemID}  ×{slot.Quantity}";
 
                 if (!_inventoryLabels.TryGetValue(slot.ItemID, out var lbl))
@@ -298,7 +298,7 @@ namespace MobileIdleBuilder
             _lastResearchId        = id;
             _lastResearchRemaining = remaining;
 
-            string name = rs.ActiveResearch != null ? rs.ActiveResearch.displayName : "Research";
+            string name = rs.ActiveResearch != null ? rs.ActiveResearch.DisplayName : "Research";
             string more = others > 0 ? $"   +{others} more" : "";
             _researchStatusLabel.text = $"🔬 {name}   ⏳ {HudText.FormatResearchTimer(remaining)}{more}";
             _researchStatus.style.display = DisplayStyle.Flex;

@@ -149,11 +149,11 @@ namespace MobileIdleBuilder
                     if (bso != null && !BuildingUnlocks.IsUnlocked(bso, research))
                         continue;
 
-                    string detail = entry.defaultRecipe != null ? $"Produces: {entry.defaultRecipe.displayName}" : "";
-                    if (!string.IsNullOrEmpty(bso?.description))
-                        detail = string.IsNullOrEmpty(detail) ? bso.description : $"{detail}\n\n{bso.description}";
+                    string detail = entry.defaultRecipe != null ? $"Produces: {entry.defaultRecipe.DisplayName}" : "";
+                    if (!string.IsNullOrEmpty(bso?.Description))
+                        detail = string.IsNullOrEmpty(detail) ? bso.Description : $"{detail}\n\n{bso.Description}";
                     if (IsObsolete(bso, research))
-                        detail = $"Obsolete. {bso.obsoleteCondition}\n\n{detail}";
+                        detail = $"Obsolete. {bso.ObsoleteCondition}\n\n{detail}";
 
                     int rawCost    = entry.building?.entropyCost ?? 0;
                     long cost      = FreeHarvesters.PriceNow(bso, EntropyWallet.ReducedCost(rawCost, reduction));
@@ -172,7 +172,7 @@ namespace MobileIdleBuilder
                         placement.BeginPlacement(captured);
                     });
 
-                    string name = entry.building?.displayName ?? "Building";
+                    string name = entry.building?.DisplayName ?? "Building";
                     _pages[BuilderMenu.TabOf(bso)].Add(BuilderMenu.MakeCard(name,
                         BuilderMenu.CardSprite(bso, entry.defaultRecipe), GlyphIcon.Kind.Build,
                         costLabel, placeBtn, InfoButton(name, detail)));
@@ -238,7 +238,7 @@ namespace MobileIdleBuilder
         }
 
         internal static string FieldPurchaseName(FieldSO field)
-            => field.purchaseGroupSize > 1 ? $"{field.displayName} Pair" : field.displayName;
+            => field.purchaseGroupSize > 1 ? $"{field.DisplayName} Pair" : field.DisplayName;
 
         internal static string FieldPurchaseDetail(FieldSO field)
         {

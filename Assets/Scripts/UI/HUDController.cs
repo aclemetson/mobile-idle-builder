@@ -753,6 +753,7 @@ namespace MobileIdleBuilder
         public void ShowFieldBanner(FieldSO field)   => _banner?.ShowFieldBanner(field);
         public void HideFieldBanner()                => _banner?.HideFieldBanner();
         public void ShowTutorialHint(string message) => _banner?.ShowTutorialHint(message);
+        public void RetextTutorialHint(string message) => _banner?.RetextTutorialHint(message);
         public void HideTutorialHint()               => _banner?.HideTutorialHint();
         public void SetTutorialHintProgress(string progress) => _banner?.SetTutorialHintProgress(progress);
 

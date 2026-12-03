@@ -171,14 +171,14 @@ namespace MobileIdleBuilder
 
         static string ItemProp(ItemSO x, string p) => p switch
         {
-            "name"  => x.displayName,
+            "name"  => x.DisplayName,
             "value" => FormatNumber(x.baseSellValue),
             _       => null,
         };
 
         static string ResearchProp(ResearchSO x, string p) => p switch
         {
-            "name" => x.displayName,
+            "name" => x.DisplayName,
             "cost" => FormatNumber(x.costBaseCurrency),
             "time" => FormatDuration(x.durationSeconds),
             _      => null,
@@ -186,7 +186,7 @@ namespace MobileIdleBuilder
 
         static string BuildingProp(BuildingSO x, string p) => p switch
         {
-            "name"   => x.displayName,
+            "name"   => x.DisplayName,
             "cost"   => FormatNumber(x.entropyCost),
             "power"  => FormatNumber(x.basePowerCostEV),
             "output" => FormatNumber(x.baseOutputEV),
@@ -195,7 +195,7 @@ namespace MobileIdleBuilder
 
         static string FieldProp(FieldSO x, string p) => p switch
         {
-            "name"   => x.displayName,
+            "name"   => x.DisplayName,
             "cost"   => FormatNumber(x.purchaseCostBase),
             "growth" => FormatNumber(x.purchaseCostMultiplier),
             _        => null,
@@ -203,7 +203,7 @@ namespace MobileIdleBuilder
 
         static string RecipeProp(RecipeSO x, string p) => p switch
         {
-            "name" => x.displayName,
+            "name" => x.DisplayName,
             "time" => FormatDuration(x.baseCraftTime),
             _      => null,
         };

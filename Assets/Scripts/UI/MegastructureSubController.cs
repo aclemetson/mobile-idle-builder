@@ -65,7 +65,7 @@ namespace MobileIdleBuilder
                 row.AddToClassList("upgrade-row");
                 row.AddToClassList("upgrade-row--maxed");
 
-                var header = new Label(done.displayName);
+                var header = new Label(done.DisplayName);
                 header.AddToClassList("upgrade-row-name");
                 row.Add(GlyphIcon.TitleRow(GlyphIcon.Kind.Check, header));
 
@@ -156,7 +156,7 @@ namespace MobileIdleBuilder
             var container = new VisualElement();
             container.AddToClassList("upgrade-row");
 
-            var title = new Label(stage.displayName);
+            var title = new Label(stage.DisplayName);
             title.AddToClassList("upgrade-row-name");
             container.Add(title);
 
@@ -177,7 +177,7 @@ namespace MobileIdleBuilder
                 var itemRow = new VisualElement();
                 itemRow.AddToClassList("megastructure-item-row");
 
-                var nameLabel = new Label($"{item.displayName}  {contributed} / {need}  (have {have})");
+                var nameLabel = new Label($"{item.DisplayName}  {contributed} / {need}  (have {have})");
                 nameLabel.AddToClassList("upgrade-row-desc");
                 itemRow.Add(nameLabel);
 

@@ -158,7 +158,7 @@ namespace MobileIdleBuilder
             AddToBuffer(ref buffer, item.itemId, 1);
 
             // Pop the "+1" over the tapped field, in the field's colour (#198).
-            InventoryPopupController.NotifyAt(item.displayName, 1, popupPosition, field.fieldColor);
+            InventoryPopupController.NotifyAt(item.DisplayName, 1, popupPosition, field.fieldColor);
             TelemetryService.Instance?.NotifyFieldCollected();
             return true;
         }

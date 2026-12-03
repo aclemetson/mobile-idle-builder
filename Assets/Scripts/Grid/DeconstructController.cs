@@ -240,7 +240,7 @@ namespace MobileIdleBuilder
         {
             var bd = _em.GetComponentData<BuildingData>(e);
             var so = FindBuildingSO(bd.BuildingType);
-            string name = so != null && !string.IsNullOrEmpty(so.displayName) ? so.displayName : "this building";
+            string name = so != null && !string.IsNullOrEmpty(so.DisplayName) ? so.DisplayName : "this building";
 
             if (DemolishRefund.IsProtected(_em.HasComponent<DemonTag>(e), _sinkQuery.CalculateEntityCount()))
             {

@@ -71,7 +71,7 @@ namespace MobileIdleBuilder
                 var header = new VisualElement();
                 header.AddToClassList("upgrade-row-header");
 
-                var nameLabel = new Label(mgr.displayName);
+                var nameLabel = new Label(mgr.DisplayName);
                 nameLabel.AddToClassList("upgrade-row-name");
 
                 string status = !hired
@@ -84,7 +84,7 @@ namespace MobileIdleBuilder
                 header.Add(statusLabel);
                 row.Add(header);
 
-                var desc = new Label($"{mgr.description}  ({BonusSummary(mgr.bonusType, effValue)})");
+                var desc = new Label($"{mgr.Description}  ({BonusSummary(mgr.bonusType, effValue)})");
                 desc.AddToClassList("upgrade-row-desc");
                 row.Add(desc);
 
@@ -170,7 +170,7 @@ namespace MobileIdleBuilder
             if (svc.Hire(managerId))
             {
                 var mgr = svc.Find(managerId);
-                _hud?.ShowNotification("✦", $"Hired {mgr?.displayName ?? managerId}!");
+                _hud?.ShowNotification("✦", $"Hired {mgr?.DisplayName ?? managerId}!");
             }
             Refresh();
         }
@@ -182,7 +182,7 @@ namespace MobileIdleBuilder
             if (svc.UpgradeStar(managerId))
             {
                 var mgr = svc.Find(managerId);
-                _hud?.ShowNotification("★", $"{mgr?.displayName ?? managerId} is now {svc.GetStars(managerId)}★!");
+                _hud?.ShowNotification("★", $"{mgr?.DisplayName ?? managerId} is now {svc.GetStars(managerId)}★!");
             }
             Refresh();
         }

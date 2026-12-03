@@ -25,6 +25,8 @@ namespace MobileIdleBuilder
         public string id;               // e.g. "proton"
         public string name;             // e.g. "Proton"
         public string method_label;     // optional short method name, e.g. "p-p chain" (#336)
+        public string DisplayName => Loc.Data(name);
+        public string MethodLabel => Loc.Data(method_label);
         public int tier;
         public List<RecipeIngredientJson> inputs;
         public RecipeOutputJson output;
