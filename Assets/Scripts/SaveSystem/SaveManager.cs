@@ -230,7 +230,7 @@ namespace MobileIdleBuilder
             ulong hash = _local.LastWrittenContentHash;
             _pushingHash = hash;
             _lastPushStartedAt = RealtimeNow();
-            SaveSync.SaveMarker(playerId, _current.lastSaved, hash, OwnerKind);
+            SaveSync.SaveMarker(playerId, _current.lastSaved, hash, MarkerOwnerKind(playerId));
             var push = _cloud.PushAsync(_current);
             _pushInFlight = push;
             bool ok = await push;
@@ -450,7 +450,7 @@ namespace MobileIdleBuilder
                             _local.Save(_current);
                             localHash = _local.LastWrittenContentHash;
                         }
-                        SaveSync.SaveMarker(playerId, cloudSave.lastSaved, localHash, OwnerKind);
+                        SaveSync.SaveMarker(playerId, cloudSave.lastSaved, localHash, MarkerOwnerKind(playerId));
                     }
                     break;
             }
@@ -463,13 +463,21 @@ namespace MobileIdleBuilder
         CloudAccountKind OwnerKind => _cloud?.AccountKind ?? CloudAccountKind.None;
 
         /// <summary>
+        /// The owner kind written into the sync marker: the save's own stamp when it is this player's (so a launch
+        /// that misread the account as a guest does not record a guest owner either), else the signed-in kind.
+        /// </summary>
+        CloudAccountKind MarkerOwnerKind(string playerId) =>
+            _current != null && !string.IsNullOrEmpty(playerId) && _current.ownerPlayerId == playerId
+                ? _current.ownerAccountKind : OwnerKind;
+
+        /// <summary>
         /// Records the signed-in player as the owner of <see cref="Current"/> (#646). Returns true when that
         /// changed it (the caller writes it to disk). Does nothing while not signed in.
         /// </summary>
         bool StampOwner(string playerId)
         {
-            var kind = OwnerKind;
-            if (string.IsNullOrEmpty(playerId) || kind == CloudAccountKind.None) return false;
+            if (string.IsNullOrEmpty(playerId) || OwnerKind == CloudAccountKind.None) return false;
+            var kind = SaveSync.OwnerKindToStamp(_current.ownerPlayerId, _current.ownerAccountKind, playerId, OwnerKind);
             if (_current.ownerPlayerId == playerId && _current.ownerAccountKind == kind) return false;
             _current.ownerPlayerId    = playerId;
             _current.ownerAccountKind = kind;
@@ -523,7 +531,7 @@ namespace MobileIdleBuilder
                 IsNewGame = false;
                 StampOwner(playerId);
                 _local.SaveWithBackup(_current);
-                SaveSync.SaveMarker(playerId, cloudStamp, _local.LastWrittenContentHash, OwnerKind);
+                SaveSync.SaveMarker(playerId, cloudStamp, _local.LastWrittenContentHash, MarkerOwnerKind(playerId));
                 RecipeKnowledgeService.Instance?.AdoptProfileKnowledge();
                 PrestigeRunReset.BeginReload();   // the same guarded reload prestige uses
                 return;
@@ -537,7 +545,7 @@ namespace MobileIdleBuilder
             IsNewGame = false;
             StampOwner(playerId);
             _local.Save(_current);
-            SaveSync.SaveMarker(playerId, cloudStamp, _local.LastWrittenContentHash, OwnerKind);
+            SaveSync.SaveMarker(playerId, cloudStamp, _local.LastWrittenContentHash, MarkerOwnerKind(playerId));
             RecipeKnowledgeService.Instance?.AdoptProfileKnowledge();
             RaiseCurrentReplaced();
             GameLogger.Info("[SaveManager] Reconciled with cloud (took the cloud save).");
