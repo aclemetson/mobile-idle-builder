@@ -62,6 +62,15 @@ Building and belt editing that works with fingers, a startup that keeps your acc
 - Ignition Drive keeps its 5/10/20/40 prices after a cost review; fresh first-session playtest (#694).
 - Plan: the Megastructure's research on about day 80 with ads, every Chemistry-era gap under an hour.
 
+### Launch readiness and tester tools (December 2026)
+- **Prestige shop**: Expanded Vault (+20% building storage per level) and Turnkey Builder (free harvesters each run) now work; tournament achievements count promotion-zone finishes (#702).
+- **Dialogue**: Physics and Chemistry rewritten, with numbers read from the live game data; a dialogue editor for the owner (#704).
+- **Localization core**: string tables, a language picker and local number formats, with Spanish started; scroll bars, sliders and toggles restyled (#705).
+- **Saves**: a signed-in account's save is never marked as a guest save, so it can't move into another account (#700).
+- **iOS**: app privacy manifest, and the build fails if the ad-privacy entries are missing (#701).
+- **QA lane**: a QA build variant and workflow, off until its setup is done (#703). QA and production builds compile again (#708).
+- **Tester tools**: Discord `/wipe` resets internal testers' progress at a set time (#708); game speed and prestige snapshots in the dev console (#699).
+
 ### Fixes
 - The Research header no longer disappears in list mode, and no panel header shrinks under a long list (#499, #521).
 - **Sign-in sticks**: a Google-linked account no longer shows as Guest after a restart (#431).
