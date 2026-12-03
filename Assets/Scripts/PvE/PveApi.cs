@@ -60,6 +60,11 @@ namespace MobileIdleBuilder
         public static Task<PveDeleteResponse> DeleteMyData() =>
             Send<PveDeleteResponse>("DeleteMyData", new Dictionary<string, object>());
 
+        /// <summary>Tester wipe (development only): clears the caller's tournament profile, bracket entry and crystals.
+        /// Keeps the account and its sign-ins.</summary>
+        public static Task<PveDeleteResponse> ResetMyData() =>
+            Send<PveDeleteResponse>("ResetMyData", new Dictionary<string, object>());
+
         /// <summary>Sign in with Apple (#564): hands Apple's one-time authorization code to the server, which keeps a
         /// refresh token to revoke when the account is deleted.</summary>
         public static Task<AppleTokenResponse> StoreAppleToken(string authorizationCode) =>

@@ -55,6 +55,13 @@ namespace MobileIdleBuilder
         /// </summary>
         public const long MigrationCap = 200_000;
 
+        /// <summary>
+        /// The ledger after a tester wipe: no balance or claims, still marked migrated so an old save's balance is not
+        /// carried over again, and paid store orders kept so none pays twice. Null (nothing to write) when there is none.
+        /// </summary>
+        public static CrystalLedger Emptied(CrystalLedger ledger, string nowUtc) =>
+            ledger == null ? null : new CrystalLedger { migrated = true, migratedUtc = nowUtc, orders = ledger.orders };
+
         /// <summary>What the one-time migration credits for a save balance of <paramref name="localBalance"/>.</summary>
         public static long MigrationAmount(long localBalance) =>
             localBalance <= 0 ? 0 : Math.Min(localBalance, MigrationCap);

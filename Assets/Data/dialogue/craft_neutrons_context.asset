@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: "Now the neutron \u2014 one Up Quark, two Down Quarks. Net charge zero,
-      but nearly identical mass to the proton. Inside a nucleus, neutrons neutralize
-      the repulsion between protons. Craft two."
+    text: Now the neutron, one Up Quark, two Down Quarks. Net charge zero, but nearly
+      identical mass to the proton. Inside a nucleus, neutrons neutralize the repulsion
+      between protons. Craft two.
     portrait: {fileID: 0}
     pauseGame: 1
     highlightTarget: 

@@ -24,7 +24,7 @@ MonoBehaviour:
     text: "You have built matter from nothing \u2014 quarks to nucleons, nucleons
       to atoms, atoms to isotopes, isotopes to fissile fuel. This is the current
       frontier of the Quantum Foundry. The next tier of synthesis is ahead. Keep
-      building."
+      crafting."
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

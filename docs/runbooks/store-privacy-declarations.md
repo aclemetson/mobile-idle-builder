@@ -122,8 +122,9 @@ Data not linked to you:
 Also on iOS:
 
 - `NSUserTrackingUsageDescription` and the ATT request ship in the build (`IOSTrackingPostProcess`, `AdConsent`).
-- Privacy manifests: Unity writes one for UnityFramework, and the IronSource pod brings its own. Check that
-  both are in the archive (Xcode **Generate Privacy Report** on the `.xcarchive`) and that the report matches
+- Privacy manifests: the app target's own (`Assets/Scripts/Editor/IOSPrivacyManifest.cs`, f5: tracking + the
+  data types in the table above; edit `IOSPrivacyManifest.DataTypes` whenever this table changes), Unity's
+  for UnityFramework, and the IronSource pod's. Check that all three are in the archive (Xcode **Generate Privacy Report** on the `.xcarchive`) and that the report matches
   the table above.
 - Age rating questionnaire: no objectionable content in any category; declare in-app purchases and that
   player names are visible to other players (user-generated content, no chat).

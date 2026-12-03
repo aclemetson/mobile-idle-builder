@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: monthly_pvp_3
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.AchievementSO
   id: monthly_pvp_3
-  displayName: Arena Regular
-  description: Win 3 PVP matches this month.
+  displayName: League Regular
+  description: Finish 3 tournaments in the promotion zone this month (top 3 in Champion).
   icon: {fileID: 0}
   isHidden: 0
   category: 3

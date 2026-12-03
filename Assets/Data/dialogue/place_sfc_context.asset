@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: "Place the Strong Force Combiner on the glowing tiles, just above your
-      quark Harvesters. It will show as unpowered until you connect a generator \u2014
-      we will handle that next."
+    text: Place the Strong Force Combiner on the glowing tiles, just above your quark
+      Harvesters. It will show as unpowered until you connect a generator. We will
+      handle that next.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

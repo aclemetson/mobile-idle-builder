@@ -1,4 +1,4 @@
-// Pure helpers for the /broadcast Discord command (#661). No Worker globals, so node --test covers them.
+// Pure helpers for the /broadcast (#661) and /wipe Discord commands. No Worker globals, so node --test covers them.
 
 export const InteractionType = { PING: 1, APPLICATION_COMMAND: 2 };
 export const ResponseType = { PONG: 1, MESSAGE: 4, DEFERRED_MESSAGE: 5 };
@@ -72,6 +72,45 @@ export function buildInputs(interaction) {
   return { inputs, summary: `Sending "${title || 'Message from the developer'}" to dev builds (${extras}).` };
 }
 
+export const WIPE_MIN_MINUTES = 10; // open games poll every 5 minutes, so all of them see the warning first
+export const WIPE_MAX_DAYS = 30;
+
+/** "YYYY-MM-DD HH:MM" (UTC) as ms, or NaN. Rejects dates JavaScript would roll over, like 02-31. */
+export function parseUtc(text) {
+  const m = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})$/.exec(String(text ?? '').trim());
+  if (!m) return NaN;
+  const ms = Date.parse(`${m[1]}T${m[2]}:00Z`);
+  return Number.isFinite(ms) && new Date(ms).toISOString().startsWith(`${m[1]}T${m[2]}`) ? ms : NaN;
+}
+
+/** Turns the /wipe interaction into dev-wipe.yml workflow inputs. Returns { inputs, summary } or { error }. */
+export function buildWipeInputs(interaction, nowMs = Date.now()) {
+  const sub = interaction?.data?.options?.[0];
+  const requestedBy = invokerName(interaction);
+  if (sub?.name === 'cancel')
+    return { inputs: { cancel: 'true', requested_by: requestedBy }, summary: 'Cancelling the tester wipe.' };
+  if (sub?.name !== 'schedule') return { error: 'Use /wipe schedule or /wipe cancel.' };
+
+  const opt = Object.fromEntries((sub.options || []).map((o) => [o.name, o.value]));
+  const at = parseUtc(opt.utc);
+  const note = String(opt.note ?? '').trim();
+  if (Number.isNaN(at)) return { error: 'utc must look like 2026-12-05 18:00.' };
+  if (at < nowMs + WIPE_MIN_MINUTES * 60e3) return { error: `The wipe must be at least ${WIPE_MIN_MINUTES} minutes from now (UTC).` };
+  if (at > nowMs + WIPE_MAX_DAYS * 864e5) return { error: `The wipe must be within ${WIPE_MAX_DAYS} days.` };
+  if (note.length > 500) return { error: 'The note is longer than 500 characters.' };
+
+  const utc = new Date(at).toISOString().slice(0, 16).replace('T', ' ');
+  const inputs = { at_utc: utc, cancel: 'false', requested_by: requestedBy };
+  if (note) inputs.note = note;
+  const s = at / 1000;
+  return {
+    inputs,
+    summary: `Scheduling a wipe of all internal testers' progress for <t:${s}:F> (<t:${s}:R>). Undo with /wipe cancel.\n`
+      + 'To also send a push, paste this into a Unity campaign (development):\n'
+      + `> **Test progress reset**\n> All test progress resets ${utc} UTC. Open the game for your local time.`,
+  };
+}
+
 /** Slash-command definition registered by register.mjs. */
 export const COMMAND = {
   name: 'broadcast',
@@ -91,3 +130,22 @@ export const COMMAND = {
     { type: 1, name: 'clear', description: 'Clear the current message' },
   ],
 };
+
+export const WIPE_COMMAND = {
+  name: 'wipe',
+  description: 'Reset the progress of every internal tester at a set time',
+  dm_permission: false,
+  default_member_permissions: '0',
+  options: [
+    {
+      type: 1, name: 'schedule', description: 'Warn testers now and reset everyone at this time',
+      options: [
+        { type: 3, name: 'utc', description: 'When, in UTC: 2026-12-05 18:00', required: true, max_length: 16 },
+        { type: 3, name: 'note', description: 'Extra text for the warning', max_length: 500 },
+      ],
+    },
+    { type: 1, name: 'cancel', description: 'Cancel the scheduled wipe' },
+  ],
+};
+
+export const COMMANDS = [COMMAND, WIPE_COMMAND];

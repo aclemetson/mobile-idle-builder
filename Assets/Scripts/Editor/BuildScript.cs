@@ -24,6 +24,10 @@ namespace MobileIdleBuilder.Editor
         // `adb install -r` (device testing without a Play upload, e.g. notifications).
         public static void BuildAndroidDevelopmentApk() => BuildAndroidInternal(appBundle: false, BuildVariant.Development);
 
+        // External testers (f6): the store build (no dev console) on the UGS qa environment, store code N*10+1.
+        // Play closed track "qa" via release-qa.yml.
+        public static void BuildAndroidQa() => BuildAndroidInternal(appBundle: true, BuildVariant.Qa);
+
         public static void BuildWindows()
         {
             string version    = PlayerSettings.bundleVersion;
@@ -58,6 +62,9 @@ namespace MobileIdleBuilder.Editor
         // TestFlight internal build: dev console + UGS development environment, the iOS twin of
         // BuildAndroidDevelopment.
         public static void BuildIOSDevelopment() => BuildIOSInternal(BuildVariant.Development);
+
+        // External TestFlight group (f6): the QA twin of BuildAndroidQa.
+        public static void BuildIOSQa() => BuildIOSInternal(BuildVariant.Qa);
 
         private static void BuildIOSInternal(BuildVariant variant)
         {

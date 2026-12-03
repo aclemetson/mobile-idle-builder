@@ -1,6 +1,6 @@
 """Tags an uploaded store build in git (#647): build/<platform>/<version> on the commit it was built from.
 
-    python scripts/ci/tag_build.py <android|ios> <version> <sha>
+    python scripts/ci/tag_build.py <android|ios|android-qa|ios-qa> <version> <sha>
 
 Run by release-internal.yml and release-ios.yml after the store upload. It uses the gh CLI with GH_TOKEN (the job
 needs contents: write) and GITHUB_REPOSITORY. A lightweight tag through the API needs no checkout or git identity.
@@ -16,8 +16,9 @@ import sys
 
 
 def tag_name(platform: str, version: str) -> str:
-    if platform not in ("android", "ios"):
-        raise ValueError(f"platform must be android or ios, not {platform!r}")
+    # android-qa / ios-qa (f6): the QA lane builds the same version from develop, a different commit.
+    if platform not in ("android", "ios", "android-qa", "ios-qa"):
+        raise ValueError(f"platform must be android, ios, android-qa or ios-qa, not {platform!r}")
     if not re.fullmatch(r"\d+\.\d+\.\d+", version):
         raise ValueError(f"bad version {version!r}")
     return f"build/{platform}/{version}"

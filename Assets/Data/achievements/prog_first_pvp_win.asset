@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: prog_first_pvp_win
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.AchievementSO
   id: prog_first_pvp_win
-  displayName: Arena Debut
-  description: Win your first PVP match.
+  displayName: League Debut
+  description: Finish a tournament in the promotion zone for the first time (top 3 in Champion).
   icon: {fileID: 0}
   isHidden: 0
   category: 0

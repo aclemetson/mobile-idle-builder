@@ -391,6 +391,18 @@
     padding: 0 var(--spacing-sm) var(--spacing-sm);
 }
 
+/* QA build badge (f6): small, low contrast, bottom-left, never takes input. */
+.qa-badge {
+    position: absolute;
+    left: var(--spacing-sm);
+    bottom: var(--spacing-sm);
+    font-size: var(--font-size-sm);
+    color: rgba(255, 255, 255, 0.55);
+    background-color: rgba(0, 0, 0, 0.35);
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
 /* Nav buttons in the drawer */
 .settings-version {
     font-size: var(--font-size-lg);
@@ -688,6 +700,52 @@
 .panel-header-action {
     flex-shrink: 0;
     margin-right: -40px;
+}
+
+/* One setting (label + control). The gap keeps the next section title off the control above it. */
+.settings-row {
+    margin-bottom: var(--spacing-sm);
+}
+
+.settings-row .settings-toggle {
+    margin: 4px var(--spacing-xs) 0;
+}
+
+/* A row of choices in Settings: the language flags and the Low / Medium / High quality segments. */
+.settings-quality-btns {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: var(--spacing-xs) var(--spacing-xs) 0;
+}
+
+.quality-btn {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-height: 40px;
+    margin: 0 4px 0 0;
+    border-width: 1px;
+    border-color: var(--color-border);
+    border-radius: 6px;
+    background-color: var(--color-surface-raised);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.quality-btn:last-child {
+    margin-right: 0;
+}
+
+.quality-btn:hover {
+    border-color: var(--color-primary);
+}
+
+.quality-btn--active {
+    border-color: var(--color-primary);
+    background-color: rgba(0, 229, 255, 0.18);
+    color: var(--color-text-primary);
 }
 
 /* Name of a setting, above its slider, toggle or buttons. */

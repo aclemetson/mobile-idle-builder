@@ -233,6 +233,7 @@ namespace MobileIdleBuilder
         public const string NothingToClaim  = "nothing_to_claim";
         public const string Config          = "config_missing";
         public const string Retired         = "retired";
+        public const string DevOnly         = "dev_only";   // ResetMyData outside the development environment
         public const string BadLook         = "bad_look";
         public const string Suspended       = "suspended";   // client only: the account is banned (AccountSuspension), nothing was sent
     }

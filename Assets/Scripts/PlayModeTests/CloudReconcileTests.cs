@@ -589,6 +589,94 @@ namespace MobileIdleBuilder.PlayModeTests
 
         // ── Helpers ───────────────────────────────────────────────────────────
 
+        // ── Scheduled tester reset (TesterWipe) ───────────────────────────────
+
+        sealed class FakePve : IPveTransport
+        {
+            public string Reply = "{\"deleted\":true}";
+            public readonly List<string> Calls = new();
+            public Task<string> Call(string function, Dictionary<string, object> args)
+            {
+                Calls.Add(function);
+                return Task.FromResult(Reply);
+            }
+        }
+
+        void WithWipe(Action<SaveManager, FakeCloud, FakePve> test)
+        {
+            var transport = PveApi.Transport;
+            var pve = new FakePve();
+            PveApi.Transport = pve;
+            PlayerPrefs.DeleteKey(TesterWipe.ServerResetPendingKey);
+            TesterWipe.EnabledOverrideForTests = true;
+            TesterWipe.AtUtcOverrideForTests   = DateTime.UtcNow.AddHours(-1).ToString("o");
+            try
+            {
+                var sm = NewSaveManager();
+                var cloud = new FakeCloud();
+                sm.SetCloudServiceForTesting(cloud);
+                test(sm, cloud, pve);
+            }
+            finally
+            {
+                TesterWipe.EnabledOverrideForTests = null;
+                TesterWipe.AtUtcOverrideForTests   = null;
+                PveApi.Transport = transport;
+                PlayerPrefs.DeleteKey(TesterWipe.ServerResetPendingKey);
+                string copy = Path.Combine(LocalSaveService.SaveDirectory, TesterWipe.BackupFile);
+                if (File.Exists(copy)) File.Delete(copy);
+            }
+        }
+
+        static SaveData OldSave() => new SaveData
+            { lastSaved = DateTime.UtcNow.AddMinutes(-5).ToString("o"), createdUtc = DateTime.UtcNow.AddDays(-2).ToString("o"), prestigeCount = 7 };
+
+        [Test]
+        public void TesterWipe_ResetsOldLocalAndCloudSave_Once() => WithWipe((sm, cloud, pve) =>
+        {
+            sm.Current.createdUtc          = null;   // a save from before the stamp
+            sm.Current.prestigeCount       = 3;
+            sm.Current.lastSeenBroadcastId = "20261203T1200Z";
+            cloud.ToReturn = OldSave();
+
+            Pump(sm.InitialCloudReconcile());
+
+            Assert.AreEqual(0, sm.Current.prestigeCount, "neither the local nor the old cloud save survives");
+            Assert.AreEqual("20261203T1200Z", sm.Current.lastSeenBroadcastId);
+            Assert.IsFalse(TesterWipe.IsDue(sm.Current), "the new save is not wiped again");
+            Assert.IsTrue(File.Exists(Path.Combine(LocalSaveService.SaveDirectory, TesterWipe.BackupFile)));
+            CollectionAssert.Contains(pve.Calls, "ResetMyData");
+            Assert.AreEqual(0, PlayerPrefs.GetInt(TesterWipe.ServerResetPendingKey, 0));
+        });
+
+        [Test]
+        public void TesterWipe_Offline_StillResets_AndLeavesTheServerForNextLaunch() => WithWipe((sm, cloud, pve) =>
+        {
+            sm.Current.createdUtc    = null;
+            sm.Current.prestigeCount = 3;
+            cloud.Available = false;
+
+            Pump(sm.InitialCloudReconcile());
+
+            Assert.AreEqual(0, sm.Current.prestigeCount);
+            CollectionAssert.DoesNotContain(pve.Calls, "ResetMyData");
+            Assert.AreEqual(1, PlayerPrefs.GetInt(TesterWipe.ServerResetPendingKey, 0));
+        });
+
+        [Test]
+        public void TesterWipe_TakesTheCloudSaveOfADeviceThatAlreadyReset() => WithWipe((sm, cloud, pve) =>
+        {
+            sm.Current.createdUtc = null;
+            var fresh = OldSave();
+            fresh.createdUtc    = DateTime.UtcNow.AddMinutes(-30).ToString("o");
+            fresh.prestigeCount = 1;
+            cloud.ToReturn = fresh;
+
+            Pump(sm.InitialCloudReconcile());
+
+            Assert.AreEqual(1, sm.Current.prestigeCount);
+        });
+
         SaveManager NewSaveManager()
         {
             _go = new GameObject("SaveManager");

@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: Now the loop's own reaction. Place a Molecular Synthesizer below the loop,
-      on the glowing tile, and set it to Water.
+    text: Now the loop's own reaction. Move the Molecular Synthesizer below the loop
+      on the glowing tile.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

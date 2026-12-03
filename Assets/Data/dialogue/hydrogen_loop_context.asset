@@ -14,17 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: "Hydrogen. One proton, one electron \u2014 the simplest atom in existence,
-      and the most abundant in the universe. Your factory is making it continuously,
-      without your input."
+    text: Hydrogen. The simplest atom in existence, and the most abundant in the
+      universe. Your factory is making it continuously, without your input.
     portrait: {fileID: 0}
     pauseGame: 1
-    highlightTarget: 
-    action: 
-  - speakerName: The Architect
-    text: Every element above hydrogen needs neutrons as well as protons. Before
-      you build for them, teach the Atom Generator what to do with them.
-    portrait: {fileID: 0}
-    pauseGame: 0
     highlightTarget: 
     action: 

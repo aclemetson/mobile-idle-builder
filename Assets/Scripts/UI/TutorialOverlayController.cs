@@ -192,7 +192,7 @@ namespace MobileIdleBuilder
                 {
                     hudController?.HideTutorialHint();
                     // Real active -> complete transition only (_wasActive is never set by a save that loads complete).
-                    string done = TutorialFlowSO.Current?.completionMessage;
+                    string done = DialogueTokens.Resolve(TutorialFlowSO.Current?.completionMessage);
                     if (!string.IsNullOrEmpty(done))
                         hudController?.ShowNotification("★", done, "success");
                 }
@@ -276,27 +276,28 @@ namespace MobileIdleBuilder
             if (flow == null || stepIndex >= flow.steps.Length) return;
 
             var step = flow.steps[stepIndex];
+            string hint = DialogueTokens.Resolve(step.hintText);   // resolves $id.property game-data references
 
             // When an inventory goal was just met, flash the next instruction as a popup
             // so the player knows both that the goal is done and what to do next.
-            if (!string.IsNullOrEmpty(step.hintText)
+            if (!string.IsNullOrEmpty(hint)
                 && prevStepIndex >= 0 && prevStepIndex < flow.steps.Length)
             {
                 var prevCond = flow.steps[prevStepIndex].advanceCondition;
                 if (prevCond?.type == ConditionType.InventoryMin
                     || prevCond?.type == ConditionType.InventoryZero)
-                    hudController?.ShowNotification("→", step.hintText);
+                    hudController?.ShowNotification("→", hint);
             }
 
             // Defer the hint bar when this step also plays a dialogue, so the dialogue
             // panel and the bottom hint bar don't cover each other. The hint is revealed
             // by OnDialogueComplete once the dialogue box closes.
-            if (!string.IsNullOrEmpty(step.hintText))
+            if (!string.IsNullOrEmpty(hint))
             {
                 if (step.onEnter?.dialogue != null)
-                    _pendingHintText = step.hintText;
+                    _pendingHintText = hint;
                 else
-                    hudController?.ShowTutorialHint(step.hintText);
+                    hudController?.ShowTutorialHint(hint);
             }
 
             ApplyOnEnterActions(step.onEnter);

@@ -447,8 +447,12 @@ namespace MobileIdleBuilder
         public void NotifyPrestige() =>
             Evaluate(AchievementTrigger.Prestige, targetId: "", delta: 1);
 
-        /// <summary>Call when the player wins a PVP match.</summary>
-        public void NotifyPVPWin() =>
+        /// <summary>
+        /// Call when the player claims a tournament reward that counts as a win (<see cref="TournamentRules.IsWin"/>:
+        /// the promotion zone, or the Champion podium). The trigger keeps its old WinPVP name so saved progress and
+        /// achievements.json stay valid.
+        /// </summary>
+        public void NotifyTournamentWin() =>
             Evaluate(AchievementTrigger.WinPVP, targetId: "", delta: 1);
 
         /// <summary>Call when the player unlocks a codex entry; pass the running total.</summary>

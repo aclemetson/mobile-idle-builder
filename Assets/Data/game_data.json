@@ -18761,7 +18761,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Welcome. I am The Architect — your guide through the Quantum Foundry. This facility builds matter from scratch, starting with the smallest particles in existence.",
+          "text": "Welcome. I am The Architect, your guide through the Quantum Foundry. This facility builds matter from scratch, from smallest particles to massive mega-structures.",
           "portrait_path": "TODO",
           "pause_game": true,
           "highlight_target": "",
@@ -18769,7 +18769,7 @@
         },
         {
           "speaker_name": "The Architect",
-          "text": "Everything solid in the universe — planets, stars, you — began as fundamental particles. Your job is to harvest them, combine them, and build upward.",
+          "text": "Everything solid in the universe, such as planets, stars, and you, began as fundamental particles. Your job is to harvest them, combine them, and build upward.",
           "portrait_path": "TODO",
           "pause_game": true,
           "highlight_target": "",
@@ -18777,7 +18777,7 @@
         },
         {
           "speaker_name": "The Architect",
-          "text": "See that glowing blue field? That is a Lepton Field — saturated with free electrons. Every atom you will ever build needs them.",
+          "text": "See that glowing blue field? That is a Lepton Field. Saturated with free electrons, every atom you will ever build needs them.",
           "portrait_path": "TODO",
           "pause_game": true,
           "highlight_target": "electron_field",
@@ -18798,7 +18798,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Good work. Those electrons gave you your first entropy — the currency that powers this facility. But entropy alone cannot build matter.",
+          "text": "Good work. Those electrons gave you your first entropy, but entropy alone cannot build matter.",
           "portrait_path": "TODO",
           "pause_game": true,
           "highlight_target": "",
@@ -18806,7 +18806,7 @@
         },
         {
           "speaker_name": "The Architect",
-          "text": "That orange field is a Quark Field. It generates Up Quarks and Down Quarks in equal measure every time you mine it — the raw ingredients for every proton and neutron you will ever craft.",
+          "text": "That orange field is a Quark Field. It generates Up Quarks and Down Quarks in equal measure every time you mine it. They are the raw ingredients for every proton and neutron you will ever craft.",
           "portrait_path": "TODO",
           "pause_game": true,
           "highlight_target": "quark_field",
@@ -18819,7 +18819,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Excellent work. You've synthesized protons and neutrons and converted them to entropy — the fundamental energy of this facility.",
+          "text": "Excellent work. You've synthesized protons and neutrons and converted them to entropy. Now, let's make our first atom. Purchase Hydrogen Synthesis in the Research panel.",
           "portrait_path": "TODO",
           "pause_game": true,
           "highlight_target": "",
@@ -18858,7 +18858,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Drag the electrons to the deposit side. The Demon converts particle energy into entropy — the base currency of this facility.",
+          "text": "Drag the electrons to the deposit side. The Demon converts particle energy into entropy, the base currency of this facility.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -18871,7 +18871,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Good. Those electrons built your first entropy. It is a small number for now.",
+          "text": "Good. Those electrons built your first entropy.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -18884,7 +18884,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Quarks are raw particles, like your electrons - the Demon values them the same for now. The real yield comes from organizing them. Bring them in.",
+          "text": "Quarks are raw particles, like your electrons. The Demon values them the same for now. The real yield comes from organizing them. Bring them in.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "maxwells_demon",
@@ -18897,7 +18897,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Deposit all of them. Raw matter yields little on its own - but bind these quarks into protons and atoms, and the Demon pays far more. That is the path ahead.",
+          "text": "Deposit all of them. Raw matter yields little on its own, but bind these quarks into protons and atoms, and the Demon pays far more. That is the path ahead.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -18910,7 +18910,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "You have enough to begin. Open the menu on the left — the Research panel is there.",
+          "text": "You have enough to begin. Open the menu on the left, and find the Research menu.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -18936,7 +18936,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Recombination I. This unlocks the strong nuclear force — the force that binds quarks into nucleons. Purchase it.",
+          "text": "Recombination I. This unlocks the strong nuclear force. It is the force that binds quarks into nucleons. Purchase it.",
           "portrait_path": "TODO",
           "pause_game": true,
           "highlight_target": "",
@@ -18949,7 +18949,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Recombination I is active. The strong nuclear force is now at your disposal — the most powerful fundamental force in nature, and the one that makes atomic structure possible.",
+          "text": "Recombination I is active. The strong nuclear force is now at your disposal. It is the most powerful fundamental force in nature, and the one that makes atomic structure possible.",
           "portrait_path": "TODO",
           "pause_game": true,
           "highlight_target": "",
@@ -18957,7 +18957,7 @@
         },
         {
           "speaker_name": "The Architect",
-          "text": "A proton is two Up Quarks and one Down Quark — net charge +1, the core of every hydrogen atom. A neutron is one Up Quark and two Down Quarks — net charge zero, the stabilizing mass inside every nucleus beyond hydrogen.",
+          "text": "A proton is two Up Quarks and one Down Quark, equaling a net electrical charge +1, the core of every hydrogen atom. A neutron is one Up Quark and two Down Quarks, creating a neutral charge. It is the stabilizing mass inside every nucleus beyond hydrogen.",
           "portrait_path": "TODO",
           "pause_game": true,
           "highlight_target": "",
@@ -18996,7 +18996,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Now the neutron — one Up Quark, two Down Quarks. Net charge zero, but nearly identical mass to the proton. Inside a nucleus, neutrons neutralize the repulsion between protons. Craft two.",
+          "text": "Now the neutron, one Up Quark, two Down Quarks. Net charge zero, but nearly identical mass to the proton. Inside a nucleus, neutrons neutralize the repulsion between protons. Craft two.",
           "portrait_path": "TODO",
           "pause_game": true,
           "highlight_target": "",
@@ -19009,7 +19009,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Protons and neutrons carry significantly more energy than raw quarks. The Demon values organized matter — each layer of complexity compounds your entropy yield. Bring them in.",
+          "text": "Protons and neutrons carry significantly more energy than raw quarks. The Demon values organized matter, each layer of complexity compounds your entropy yield. Bring them in.",
           "portrait_path": "TODO",
           "pause_game": true,
           "highlight_target": "maxwells_demon",
@@ -19048,7 +19048,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Hydrogen synthesis is unlocked. To build a hydrogen atom you need a proton — which you now know how to build — and one electron from the Lepton Field.",
+          "text": "Hydrogen synthesis is unlocked. To build a hydrogen atom you need a proton and one electron from the Lepton Field.",
           "portrait_path": "TODO",
           "pause_game": true,
           "highlight_target": "",
@@ -19095,7 +19095,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Hydrogen. Atomic number 1. The most abundant element in the observable universe — and you built two of them from quarks and energy alone.",
+          "text": "Hydrogen. Atomic number 1. The most abundant element in the observable universe, and you built two of them from quarks and energy alone.",
           "portrait_path": "TODO",
           "pause_game": true,
           "highlight_target": "",
@@ -19108,7 +19108,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Hydrogen atoms carry more bound energy than raw particles. Organized matter always yields more entropy — the Demon knows the difference. Bring it in.",
+          "text": "Hydrogen atoms carry more bound energy than raw particles. The Demon knows the difference. Bring it in.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "maxwells_demon",
@@ -19121,7 +19121,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "You have enough entropy to unlock Automation I — your first engineering breakthrough. It enables the Harvester: a field collector that gathers particles on a continuous cycle, no tapping required.",
+          "text": "You have enough entropy to unlock Automation I, your first engineering breakthrough. It enables the Harvester: a field collector that gathers particles on a continuous cycle, no tapping required.",
           "portrait_path": "TODO",
           "pause_game": true,
           "highlight_target": "",
@@ -19150,7 +19150,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Automation I. Purchase it — then you can place your first Harvester.",
+          "text": "Automation I. Purchase it and place your first Harvester.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -19176,7 +19176,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Open the Build menu and place a Harvester on the lepton field. It will collect electrons automatically - you will need a steady supply of them for hydrogen later.",
+          "text": "Open the Build menu and place a Harvester on the lepton field. It will collect electrons automatically creating a steady supply of them for hydrogen later.",
           "portrait_path": "TODO",
           "pause_game": true,
           "highlight_target": "",
@@ -19189,7 +19189,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Your factory is running. Buildings produce at their rated output continuously — no manual input required.",
+          "text": "Your factory is running. Buildings produce at their rated output continuously.",
           "portrait_path": "TODO",
           "pause_game": true,
           "highlight_target": "",
@@ -19205,7 +19205,7 @@
         },
         {
           "speaker_name": "The Architect",
-          "text": "As production scales, entropy accumulates. But there is a ceiling on each run. When your net worth approaches the prestige threshold, you will have extracted most of this run's value — and it will be time to reset.",
+          "text": "As production scales, entropy accumulates. But there is a ceiling on each run. When your net worth approaches the prestige threshold, you will have extracted most of this run's value, and it will be time to reset.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -19273,7 +19273,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Your quark Harvesters are running. You already have Recombination I — the Strong Force Combiner fuses quarks into protons. Keep accumulating entropy and we will put those quarks to work.",
+          "text": "Your quark Harvesters are running. The Strong Force Combiner fuses quarks into protons. Keep accumulating entropy and we will put those quarks to work.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -19286,7 +19286,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Place the Strong Force Combiner on the glowing tiles, just above your quark Harvesters. It will show as unpowered until you connect a generator — we will handle that next.",
+          "text": "Place the Strong Force Combiner on the glowing tiles, just above your quark Harvesters. It will show as unpowered until you connect a generator. We will handle that next.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -19299,7 +19299,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "The Generator produces electron volts — a local power field. Any powered building within its radius draws from it automatically. Place one near the Combiner.",
+          "text": "The Generator produces electron volts which most facilities use for power. Any facility within its radius draws from it automatically. Place one near the Combiner.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -19312,7 +19312,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "No wiring needed — the Combiner is already inside the Generator's power field, so it comes online the moment a generator is in range. It draws 10 eV, well within the Generator's 50 eV output. Watch the power readout up top: if total draw ever exceeds supply, everything slows down.",
+          "text": "The Combiner is already inside the Generator's power field, so it comes online the moment a generator is in range. It draws $strong_force_combiner.power eV, well within the Generator's $basic_generator.output eV output. Watch the power readout up top: if total draw ever exceeds supply, everything slows down.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -19351,7 +19351,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Open the Combiner and set its recipe to Proton - two Up Quarks and one Down Quark each. A proton is the nucleus of hydrogen, so protons are what we want flowing next.",
+          "text": "Open the Combiner and set its recipe to Proton. A proton is the nucleus of hydrogen, so protons are what we want flowing next.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -19364,7 +19364,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Run a conveyor from the Combiner's proton output to Maxwell's Demon. Protons sell for 7.5 entropy each - triple what a raw quark brings.",
+          "text": "Run a conveyor from the Combiner's proton output to Maxwell's Demon. Protons sell for $proton.value entropy.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -19377,7 +19377,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Protons selling automatically alongside your electrons. The quark Harvester feeds the Combiner, the Combiner feeds the Demon - income with no tapping required.",
+          "text": "Protons selling automatically alongside your electrons. The quark Harvester feeds the Combiner, the Combiner feeds the Demon.",
           "portrait_path": "TODO",
           "pause_game": true,
           "highlight_target": "",
@@ -19385,7 +19385,7 @@
         },
         {
           "speaker_name": "The Architect",
-          "text": "The Atom Generator is available — you researched it when you unlocked Hydrogen Synthesis. Save up 350 entropy and place it.",
+          "text": "The Atom Generator is available. Save up $atomic_assembler.cost entropy and place it. You may be able to use the excess particles in facilities to generate particles manually for an extra boost.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -19398,7 +19398,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Nucleons are selling. But a proton and an electron together can become something more. The Atom Generator takes one of each and produces hydrogen — your first complete atom. It is ready to place.",
+          "text": "Nucleons are selling. But a proton and an electron together can become something more. The Atom Generator takes one of each and produces hydrogen. It is ready to place.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -19411,7 +19411,15 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Place the Atom Generator on the glowing tiles. It draws 20 eV, and a generator only powers buildings inside its influence circle, so the glow marks a spot in range of your Basic Generator. It is two tiles wide with four intakes, and the glow leaves room for a belt at each one: hydrogen needs protons and electrons now, and helium will need neutrons too.",
+          "text": "Place the Atom Generator on the glowing tiles. It draws $atomic_assembler.power eV, and a generator only powers buildings inside its influence circle, so the glow marks a spot in range of your Basic Generator. It is two tiles wide with four intakes, and the glow leaves room for a belt at each one: hydrogen needs protons and electrons now, and helium will need neutrons too.",
+          "portrait_path": "TODO",
+          "pause_game": true,
+          "highlight_target": "",
+          "action": ""
+        },
+        {
+          "speaker_name": "The Architect",
+          "text": "If you need to relocate any facility, press and hold the facility until the build mode starts.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -19437,7 +19445,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Connect the Atom Generator's output to Maxwell's Demon. Hydrogen sells for 12.5 entropy. A raw proton and electron would have sold for 10 — assembly adds 2.5 entropy per cycle, and that margin compounds as you scale.",
+          "text": "Connect the Atom Generator's output to Maxwell's Demon. Hydrogen sells for $hydrogen.value entropy, more than its proton ($proton.value) and electron ($electron.value) fetch on their own. Assembly adds value, and that margin compounds as you scale.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -19450,17 +19458,9 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Hydrogen. One proton, one electron — the simplest atom in existence, and the most abundant in the universe. Your factory is making it continuously, without your input.",
+          "text": "Hydrogen. The simplest atom in existence, and the most abundant in the universe. Your factory is making it continuously, without your input.",
           "portrait_path": "TODO",
           "pause_game": true,
-          "highlight_target": "",
-          "action": ""
-        },
-        {
-          "speaker_name": "The Architect",
-          "text": "Every element above hydrogen needs neutrons as well as protons. Before you build for them, teach the Atom Generator what to do with them.",
-          "portrait_path": "TODO",
-          "pause_game": false,
           "highlight_target": "",
           "action": ""
         }
@@ -19471,7 +19471,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Field Synthesis costs two hundred and fifty entropy. It lets you place new quark and lepton fields wherever there is empty space.",
+          "text": "Field Synthesis costs $field_synthesis.cost entropy. It lets you place new quark and lepton fields wherever there is empty space.",
           "portrait_path": "TODO",
           "pause_game": true,
           "highlight_target": "",
@@ -19484,7 +19484,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "The vacuum will give. Quark fields always form in pairs, one for each flavour you harvest. Open the Build menu and place a Quark Field Pair on the two glowing tiles.",
+          "text": "Quark fields always form in pairs, one for each flavor you harvest. Open the Build menu and place a Quark Field Pair on the two glowing tiles.",
           "portrait_path": "TODO",
           "pause_game": true,
           "highlight_target": "",
@@ -19492,7 +19492,15 @@
         },
         {
           "speaker_name": "The Architect",
-          "text": "Every field you place costs ten times the one before it, so the glow marks a spot with room for its Harvesters and belts.",
+          "text": "Every field you place costs $quark_field.growth times the one before it, so the glow marks a spot with room for its Harvesters and belts.",
+          "portrait_path": "TODO",
+          "pause_game": false,
+          "highlight_target": "",
+          "action": ""
+        },
+        {
+          "speaker_name": "The Architect",
+          "text": "Don't worry, you can always move a field after it's been placed.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -19526,7 +19534,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Before you start saving — your factory is running at base efficiency. Every building here can be upgraded on two separate tracks: Speed and Storage.",
+          "text": "Before you start saving — your factory is running at base efficiency. Every facility here can be upgraded on two separate tracks: Speed and Storage.",
           "portrait_path": "TODO",
           "pause_game": true,
           "highlight_target": "",
@@ -19542,7 +19550,7 @@
         },
         {
           "speaker_name": "The Architect",
-          "text": "Storage upgrades expand the output buffer — how many items a building holds before it stalls. A larger buffer means the factory keeps running longer while you are away.",
+          "text": "Storage upgrades expand the output buffer — how many items a facility holds before it stalls. A larger buffer means the factory keeps running longer while you are away.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -19562,7 +19570,7 @@
       "_worlds_intro_note": "Chem/Bio Phase 5: one-shot intro dialogue played the first time each World is unlocked from the Worlds panel (WorldsSubController). Dialogue id convention is 'intro_' + world id.",
       "id": "intro_world_chemistry",
       "lines": [
-        { "speaker_name": "The Architect", "text": "You have crossed a threshold. Physics forged the elements one nucleus at a time. Out here they come as nature leaves them: hydrogen and oxygen as gases, carbon as graphite, nitrogen in the air.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" },
+        { "speaker_name": "The Architect", "text": "Physics forged the elements one nucleus at a time. Out here they come as nature leaves them: hydrogen, nitrogen, and oxygen as gases, and carbon as graphite.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" },
         { "speaker_name": "The Architect", "text": "Chemistry is open. Travel there from the Worlds panel whenever you wish; every world keeps producing while you are away. I will show you how things work when you arrive.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
       ]
     },
@@ -19609,7 +19617,7 @@
     {
       "id": "chem_tut_loop_synth",
       "lines": [
-        { "speaker_name": "The Architect", "text": "Now the loop's own reaction. Place a Molecular Synthesizer below the loop, on the glowing tile, and set it to Water.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+        { "speaker_name": "The Architect", "text": "Now the loop's own reaction. Move the Molecular Synthesizer below the loop on the glowing tile.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
       ]
     },
     {
@@ -19621,8 +19629,8 @@
     {
       "id": "chem_tut_cycle_done",
       "lines": [
-        { "speaker_name": "The Architect", "text": "The cycle is running. The Synthesizer and the Electrolyzer now pay loop entropy every craft, half as much again as a building on a straight line earns.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" },
-        { "speaker_name": "The Architect", "text": "The Storage counts atoms, not items: it keeps that much hydrogen and oxygen in the loop whether it is gas, water or inside a building, and sends the rest straight on. Raise its counts to keep more going round.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+        { "speaker_name": "The Architect", "text": "The cycle is running. The Synthesizer and the Electrolyzer now pay loop entropy every craft.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" },
+        { "speaker_name": "The Architect", "text": "The Storage counts atoms, not items. Hydrogen and oxygen are kept in any form: gas, water or stored inside a facility, and sends the rest straight on. Raise its counts to keep more going round, but too much will overload the stream.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
       ]
     },
     {
@@ -19634,7 +19642,7 @@
     {
       "id": "chem_tut_bank",
       "lines": [
-        { "speaker_name": "The Architect", "text": "Now a reaction. Place a Molecular Synthesizer on the glowing tile below the stream, downstream of the vents. Its arrows face the water too: it takes what its recipe needs as the stream passes, lets everything else float on, and drops what it makes back in.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+        { "speaker_name": "The Architect", "text": "Place a Molecular Synthesizer on the glowing tile below the stream, downstream of the vents. Its arrows face the water too: it takes what its recipe needs as the stream passes, lets everything else float on, and drops its product.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
       ]
     },
     {
@@ -19748,7 +19756,7 @@
         },
         {
           "speaker_name": "The Architect",
-          "text": "The Storage track works the same way — tap the building again and you will see it below the Speed upgrade. A larger output buffer means the line keeps running while you are offline.",
+          "text": "The Storage track works the same way. Tap the facility again and you will see it below the Speed upgrade. A larger output buffer means the line keeps running while you are offline.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -19779,7 +19787,7 @@
         },
         {
           "speaker_name": "The Architect",
-          "text": "The Research panel shows your next frontier. Nucleosynthesis opens the rest of the periodic table — but it costs five hundred entropy. Let the factory accumulate it.",
+          "text": "The Research panel shows your next frontier. Nucleosynthesis opens the rest of the periodic table, but it costs $atomic_assembly.cost entropy. Let the factory accumulate it.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -19805,17 +19813,9 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Nucleosynthesis is active. Helium-4 is now craftable — two protons, two neutrons, two electrons. It sells for ten entropy, twice hydrogen, so on its own it earns no more. Its real value is as fuel for something far bigger.",
+          "text": "Nucleosynthesis is active. Helium-4 is now craftable: two protons, two neutrons, two electrons. It sells for $helium_4.value entropy. Its real value is as fuel for something far bigger.",
           "portrait_path": "TODO",
           "pause_game": true,
-          "highlight_target": "",
-          "action": ""
-        },
-        {
-          "speaker_name": "The Architect",
-          "text": "Helium-4 is as far as the Atom Generator goes. Every heavier element must be fused from lighter ones, and that road starts with Helium.",
-          "portrait_path": "TODO",
-          "pause_game": false,
           "highlight_target": "",
           "action": ""
         },
@@ -19834,7 +19834,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Helium-4. The second element. Formed in the first three minutes after the Big Bang through primordial nucleosynthesis — you have just replicated one of the universe's oldest reactions.",
+          "text": "Helium-4. The second element. Formed in the first three minutes after the Big Bang through primordial nucleosynthesis. You have just replicated one of the universe's oldest reactions.",
           "portrait_path": "TODO",
           "pause_game": true,
           "highlight_target": "",
@@ -19842,7 +19842,7 @@
         },
         {
           "speaker_name": "The Architect",
-          "text": "Building it one nucleon at a time is slow, and the Atom Generator will go no further than this. Heavier atoms must be fused. I have sent you 6,500 entropy toward that road.",
+          "text": "Creating it one nucleon at a time is slow, and the Atom Generator will go no further than this. Heavier atoms must be fused. I have sent you $craft_first_helium.reward entropy toward that road.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -19863,7 +19863,7 @@
         },
         {
           "speaker_name": "The Architect",
-          "text": "Uranium is not worth building for its own sake. It is where the decay chain begins: Radioactive Isotopes lets it decay step by step down to Lead, and every step is worth more than the last.",
+          "text": "Uranium is not worth creating for its own sake. It is where the decay chain begins: Radioactive Isotopes lets it decay step by step down to Lead, and every step is worth more than the last.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -19931,7 +19931,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Radioactive Isotopes research complete. The Radioactive Containment building is now available. Place it before operating the Manipulator for fissile materials — without it, decay products are uncontrolled.",
+          "text": "Radioactive Isotopes research complete. The Radioactive Containment facility is now available. Place it before operating the Manipulator for fissile materials — without it, decay products are uncontrolled.",
           "portrait_path": "TODO",
           "pause_game": true,
           "highlight_target": "",
@@ -19986,7 +19986,7 @@
         },
         {
           "speaker_name": "The Architect",
-          "text": "You have built matter from nothing — quarks to nucleons, nucleons to atoms, atoms to isotopes, isotopes to fissile fuel. This is the current frontier of the Quantum Foundry. The next tier of synthesis is ahead. Keep building.",
+          "text": "You have built matter from nothing — quarks to nucleons, nucleons to atoms, atoms to isotopes, isotopes to fissile fuel. This is the current frontier of the Quantum Foundry. The next tier of synthesis is ahead. Keep crafting.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -20041,7 +20041,7 @@
         },
         {
           "speaker_name": "The Architect",
-          "text": "Feed the reactor Deuterium and it makes Helium. A second reactor fed that Helium makes Carbon: three Helium-4 for one Carbon, worth 400 entropy.",
+          "text": "Feed the reactor Deuterium and it makes Helium. A second reactor fed that Helium makes Carbon: three Helium-4 for one Carbon, worth $carbon.value entropy.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -20097,7 +20097,15 @@
         },
         {
           "speaker_name": "The Architect",
-          "text": "To open Chemistry, work through the task list that appears at the top of the screen. Each stage asks for elements: send them to Maxwell's Demon and they count toward it while still paying entropy. Progress carries over when you prestige, so it takes a few runs. Tap the list to see what the current stage needs.",
+          "text": "To open Chemistry, work through the task list that appears at the top of the screen. Each stage asks for elements: send them to Maxwell's Demon and they count toward it while still paying entropy.",
+          "portrait_path": "TODO",
+          "pause_game": false,
+          "highlight_target": "",
+          "action": ""
+        },
+        {
+          "speaker_name": "The Architect",
+          "text": "Progress carries over when you prestige, so it takes a few runs. Tap the list to see what the current stage needs.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -20365,7 +20373,7 @@
     },
     {
       "id": "sell_quarks_in_demon",
-      "hint": "Drag your quarks to the right side to sell them.",
+      "hint": "Drag your quarks into the demon to sell them.",
       "advance_condition": {
         "type": "InventoryZero",
         "items": [
@@ -20431,7 +20439,7 @@
     },
     {
       "id": "collect_quarks_for_nucleons",
-      "hint": "Collect 8 Up Quarks and 8 Down Quarks — you'll need them to synthesize 2 Protons and 2 Neutrons.",
+      "hint": "Collect 8 Up Quarks and 8 Down Quarks. You'll need them to synthesize 2 Protons and 2 Neutrons.",
       "advance_condition": {
         "type": "InventoryMin",
         "items": [
@@ -20453,7 +20461,7 @@
     },
     {
       "id": "open_recipe_panel_for_nucleons",
-      "hint": "Open the Build menu to craft nucleons from quarks.",
+      "hint": "Open the Recipe menu to craft nucleons from quarks.",
       "advance_condition": { "type": "UiEvent", "ui_event_id": "recipe_panel_opened" },
       "locked_research_ids": ["hydrogen_synthesis"],
       "on_enter": {
@@ -20468,7 +20476,7 @@
     },
     {
       "id": "craft_two_protons",
-      "hint": "Craft 2 Protons. Each requires 2 Up Quarks + 1 Down Quark.",
+      "hint": "Craft 2 Protons. Each requires 2 Up Quarks and 1 Down Quark.",
       "advance_condition": {
         "type": "InventoryMin",
         "items": [{ "item_id": 4, "quantity": 2 }]
@@ -20478,7 +20486,7 @@
     },
     {
       "id": "craft_two_neutrons",
-      "hint": "Now craft 2 Neutrons. Each requires 1 Up Quark + 2 Down Quarks.",
+      "hint": "Now craft 2 Neutrons. Each requires 1 Up Quark and 2 Down Quarks.",
       "advance_condition": {
         "type": "InventoryMin",
         "items": [{ "item_id": 5, "quantity": 2 }]
@@ -20649,7 +20657,7 @@
     },
     {
       "id": "intro_automation_i",
-      "hint": "",
+      "hint": "Open the Research panel and purchase Automation I.",
       "advance_condition": { "type": "UiEvent", "ui_event_id": "dialogue_complete" },
       "on_enter": {
         "dialogue_id": "intro_automation_i",
@@ -20700,7 +20708,7 @@
     },
     {
       "id": "automation_started",
-      "hint": "Your factory is running, and the Architect sent 375 entropy for your next Harvesters.",
+      "hint": "Your factory is running, and the Architect sent $place_conveyor.reward entropy for your next Harvesters.",
       "advance_condition": { "type": "UiEvent", "ui_event_id": "dialogue_complete" },
       "on_enter": { "dialogue_id": "automation_context" }
     },
@@ -20718,7 +20726,7 @@
     {
       "_comment": "--- PHASE 6 CONT: NUCLEON PIPELINE (steps 34-41) ---",
       "id": "intro_sfc",
-      "hint": "The Architect sent 350 entropy: enough for a Strong Force Combiner and a generator to power it.",
+      "hint": "The Architect sent $place_quark_harvester.reward entropy: enough for a Strong Force Combiner and a generator to power it.",
       "advance_condition": { "type": "UiEvent", "ui_event_id": "dialogue_complete" },
       "on_enter": { "dialogue_id": "intro_sfc_context" }
     },
@@ -20833,7 +20841,7 @@
     { "_comment": "--- PHASE ⑧: ATOMIC ASSEMBLY ---" },
     {
       "id": "post_tutorial_intro",
-      "hint": "Your hydrogen loop is running. Save up 500 entropy to research Nucleosynthesis.",
+      "hint": "Your hydrogen loop is running. Save up $atomic_assembly.cost entropy to research Nucleosynthesis.",
       "advance_condition": { "type": "UiEvent", "ui_event_id": "dialogue_complete" },
       "on_enter": { "dialogue_id": "post_tutorial_intro" }
     },
@@ -20858,7 +20866,7 @@
     { "_comment": "--- PHASE 6b: FIELD SYNTHESIS (more quark fields, so a second Combiner can make neutrons for helium) ---" },
     {
       "id": "buy_field_synthesis",
-      "hint": "Save up 250 entropy and research Field Synthesis.",
+      "hint": "Save up $field_synthesis.cost entropy and research Field Synthesis.",
       "advance_condition": { "type": "ResearchUnlocked", "research_id": "field_synthesis" },
       "on_enter": { "dialogue_id": "intro_field_synthesis_context", "pulse_button_id": "btn-research" }
     },
@@ -20935,7 +20943,7 @@
     },
     {
       "id": "buy_deuterium_synthesis",
-      "hint": "Research Deuterium Synthesis (1,200 entropy) to teach the Atom Generator heavy hydrogen.",
+      "hint": "Research Deuterium Synthesis ($deuterium_synthesis.cost entropy) to teach the Atom Generator heavy hydrogen.",
       "advance_condition": { "type": "ResearchUnlocked", "research_id": "deuterium_synthesis" },
       "on_enter": { "pulse_button_id": "btn-research" }
     },
@@ -20953,27 +20961,27 @@
     { "_comment": "--- PHASE 9b: FUSION, the tutorial's ending (#275). Reactor A fuses Deuterium into Helium, reactor B fuses Helium into Carbon. Heavy elements, isotopes, radioactive isotopes and fission left the tutorial; saves on those steps resume via ECSLoadBridge.RetiredSteps. ---" },
     {
       "id": "intro_nuclear_reactors",
-      "hint": "Fusing two Deuterium is far easier than building Helium nucleon by nucleon.",
+      "hint": "Fusing two Deuterium is far easier than creating Helium nucleon by nucleon.",
       "advance_condition": { "type": "UiEvent", "ui_event_id": "dialogue_complete" },
       "on_enter": { "dialogue_id": "intro_nuclear_reactors_context" }
     },
     {
       "id": "buy_fusion_i",
-      "hint": "Save 4,000 entropy and research Stellar Fusion to unlock the Fusion Reactor.",
+      "hint": "Save $fusion_i.cost entropy and research Stellar Fusion to unlock the Fusion Reactor.",
       "advance_condition": { "type": "ResearchUnlocked", "research_id": "fusion_i" },
       "on_enter": { "pulse_button_id": "btn-research" }
     },
     {
       "id": "place_fusion_reactor",
       "_comment": "#311: the glow is the powered open spot whose input is closest to the Atom Generator's output, wherever the player put it, so the Deuterium belt in route_deuterium_to_reactor stays short.",
-      "hint": "Place a Fusion Reactor (1,500 entropy) on the glowing tile next to your Atom Generator's output.",
+      "hint": "Place a Fusion Reactor ($fusion_reactor.cost entropy) on the glowing tile next to your Atom Generator's output.",
       "advance_condition": { "type": "BuildingMin", "building_id": "fusion_reactor", "min_count": 1 },
       "on_enter": { "pulse_button_id": "btn-place-fusion_reactor", "highlight_target": "spot:fusion_reactor@8,13,3", "highlight_mode": "Full" }
     },
     {
       "_comment": "Draw is now 2 Combiners 20 + Atom Generator 20 + Fusion Reactor 40 = 80 eV against one Basic Generator's 50. Without this step the whole factory browns out with no explanation. A second generator (+50) or upgrading the first to Lv2 (100 eV, 400e) both do; the step waits for supply >= draw with every powered building in range.",
       "id": "power_for_fusion",
-      "hint": "Your factory needs 80 eV and one generator makes 50. Place a second Basic Generator on the glowing tile, or upgrade the current one by selecting it, so the reactor and everything near it stays powered.",
+      "hint": "The Fusion Reactor draws $fusion_reactor.power eV, and one generator makes only $basic_generator.output for everything. Place a second Basic Generator on the glowing tile, or upgrade the current one by selecting it, so the reactor and everything near it stays powered.",
       "advance_condition": { "type": "PowerSatisfied" },
       "on_enter": { "pulse_button_id": "btn-place-basic_generator", "highlight_target": "spot:basic_generator@8,11,0", "highlight_mode": "Full" }
     },
@@ -21007,7 +21015,7 @@
     {
       "_comment": "Draw is now 2 Combiners 20 + Atom Generator 20 + 2 Fusion Reactors 80 = 120 eV against 100 (two Basic Generators, or one at Lv2). Another generator near the new reactor, or an upgrade whose wider range reaches it, both do (PowerSatisfied).",
       "id": "power_for_carbon_reactor",
-      "hint": "Two reactors need 120 eV and your generators make 100. Place another Basic Generator on the glowing tile, or upgrade one by selecting it.",
+      "hint": "A second reactor draws another $fusion_reactor.power eV, more than your generators can spare. Place another Basic Generator on the glowing tile, or upgrade one by selecting it.",
       "advance_condition": { "type": "PowerSatisfied" },
       "on_enter": { "pulse_button_id": "btn-place-basic_generator", "highlight_target": "spot:basic_generator@9,14,0", "highlight_mode": "Full" }
     },
@@ -21035,7 +21043,7 @@
     },
     {
       "id": "route_carbon_to_demon",
-      "hint": "Belt the Carbon reactor's output into Maxwell's Demon. Each Carbon sells for 400 entropy.",
+      "hint": "Belt the Carbon reactor's output into Maxwell's Demon. Each Carbon sells for $carbon.value entropy.",
       "advance_condition": { "type": "ConveyorLinked", "from_building_id": "fusion_reactor", "building_id": "maxwells_demon", "min_count": 1 },
       "on_enter": { "pulse_button_id": "btn-place-conveyor", "highlight_target": "route:fusion_reactor>maxwells_demon", "highlight_mode": "Full" }
     },
@@ -21058,22 +21066,22 @@
         { "id": "chem_research_lab", "hint": "Open Research and study the Chemistry Lab.", "advance_condition": {"type": "ResearchUnlocked", "research_id": "chemistry_lab"}, "on_enter": {"pulse_button_id": "btn-research"} },
         { "id": "chem_place_spring", "hint": "Place a Spring on the glowing tile.", "advance_condition": {"type": "BuildingMin", "building_id": "spring", "min_count": 1}, "on_enter": {"dialogue_id": "chem_tut_spring", "pulse_button_id": "btn-place-spring", "highlight_target": "cells:3,11", "highlight_mode": "Full"} },
         { "id": "chem_draw_channel", "hint": "Place a Channel: tap the glowing tile under the Spring, then the one beside the Calorimeter, and confirm.", "advance_condition": {"type": "ConveyorLinked", "from_building_id": "spring", "building_id": "calorimeter", "min_count": 1}, "on_enter": {"dialogue_id": "chem_tut_channel", "pulse_button_id": "btn-place-conveyor", "highlight_target": "cells:3,10>11,10", "highlight_mode": "Full"} },
-        { "id": "chem_place_h2_field", "hint": "Place a Hydrogen Seep on the glowing tile below the stream.", "advance_condition": {"type": "FieldPurchasedMin", "field_id": "hydrogen_gas_field", "min_count": 1}, "on_enter": {"dialogue_id": "chem_tut_fields", "pulse_button_id": "btn-place-hydrogen_gas_field", "highlight_target": "cells:3,9", "highlight_mode": "Full"} },
-        { "id": "chem_place_o2_field", "hint": "Place an Oxygen Vent on the glowing tile next to the Hydrogen Seep.", "advance_condition": {"type": "FieldPurchasedMin", "field_id": "oxygen_gas_field", "min_count": 1}, "on_enter": {"pulse_button_id": "btn-place-oxygen_gas_field", "highlight_target": "cells:4,9", "highlight_mode": "Full"} },
+        { "id": "chem_place_h2_field", "hint": "Place a Hydrogen Seep on the glowing tile below the stream.", "advance_condition": {"type": "FieldPurchasedMin", "field_id": "hydrogen_gas_field", "min_count": 1}, "on_enter": {"dialogue_id": "chem_tut_fields", "pulse_button_id": "btn-place-hydrogen_gas_field", "highlight_target": "cells:4,9", "highlight_mode": "Full"} },
+        { "id": "chem_place_o2_field", "hint": "Place an Oxygen Vent on the glowing tile next to the Hydrogen Seep.", "advance_condition": {"type": "FieldPurchasedMin", "field_id": "oxygen_gas_field", "min_count": 1}, "on_enter": {"pulse_button_id": "btn-place-oxygen_gas_field", "highlight_target": "cells:5,9", "highlight_mode": "Full"} },
         { "id": "chem_place_extractors", "hint": "Place an Extractor on each vent with its arrow pointing up at the stream.", "advance_condition": {"type": "BuildingMin", "building_id": "element_harvester", "min_count": 2}, "on_enter": {"dialogue_id": "chem_tut_extractors", "pulse_button_id": "btn-place-element_harvester", "highlight_target": "hydrogen_gas_field", "highlight_mode": "Full"} },
-        { "id": "chem_place_synth", "hint": "Place a Molecular Synthesizer on the glowing tile below the stream.", "advance_condition": {"type": "BuildingMin", "building_id": "molecular_synthesizer", "min_count": 1}, "on_enter": {"dialogue_id": "chem_tut_bank", "pulse_button_id": "btn-place-molecular_synthesizer", "highlight_target": "cells:5,9", "highlight_mode": "Full"} },
+        { "id": "chem_place_synth", "hint": "Place a Molecular Synthesizer on the glowing tile below the stream.", "advance_condition": {"type": "BuildingMin", "building_id": "molecular_synthesizer", "min_count": 1}, "on_enter": {"dialogue_id": "chem_tut_bank", "pulse_button_id": "btn-place-molecular_synthesizer", "highlight_target": "cells:6,9", "highlight_mode": "Full"} },
         { "id": "chem_set_water", "hint": "Tap the Synthesizer and set it to Water: 2 H2 + O2 -> 2 H2O.", "advance_condition": {"type": "BuildingRecipeSet", "building_id": "molecular_synthesizer", "recipe_id": 31}, "on_enter": {"highlight_target": "molecular_synthesizer", "highlight_mode": "VisualOnly"} },
         { "id": "chem_first_water", "hint": "Watch the stream carry hydrogen and oxygen to the Synthesizer.", "advance_condition": {"type": "ItemCraftedMin", "items": [{"item_id": 33, "quantity": 2}]}, "on_enter": {} },
         { "id": "chem_calorimeter", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "chem_tut_calorimeter", "highlight_target": "calorimeter", "highlight_mode": "VisualOnly"} },
         { "id": "chem_cycle_grant", "hint": "", "advance_condition": {"type": "Auto"}, "on_enter": {}, "reward_entropy": 320000 },
         { "id": "chem_cycle_intro", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "chem_tut_cycle"} },
         { "id": "chem_research_cycle", "hint": "Open Research and study the Water Cycle (it needs the Chemistry Lab).", "advance_condition": {"type": "ResearchUnlocked", "research_id": "water_cycle"}, "on_enter": {"pulse_button_id": "btn-research"} },
-        { "id": "chem_place_storage", "hint": "Place a Storage on the glowing stream tile.", "advance_condition": {"type": "BuildingMin", "building_id": "storage", "min_count": 1}, "on_enter": {"dialogue_id": "chem_tut_storage", "pulse_button_id": "btn-place-storage", "highlight_target": "cells:9,10", "highlight_mode": "Full"} },
-        { "id": "chem_draw_loop", "hint": "Draw a channel from the tile below the Storage back onto the glowing stream tile.", "advance_condition": {"type": "StorageLoopClosed"}, "on_enter": {"dialogue_id": "chem_tut_loop", "pulse_button_id": "btn-place-conveyor", "highlight_target": "cells:9,9>7,10", "highlight_mode": "Full"} },
-        { "id": "chem_loop_synth", "hint": "Place a Molecular Synthesizer below the loop on the glowing tile and set it to Water.", "advance_condition": {"type": "BuildingRecipeSet", "building_id": "molecular_synthesizer", "recipe_id": 31, "min_count": 2}, "on_enter": {"dialogue_id": "chem_tut_loop_synth", "pulse_button_id": "btn-place-molecular_synthesizer", "highlight_target": "cells:8,8", "highlight_mode": "Full"} },
-        { "id": "chem_place_electrolyzer", "hint": "Place an Electrolyzer on the glowing tile below the loop.", "advance_condition": {"type": "BuildingRecipeSet", "building_id": "electrolyzer", "recipe_id": 398}, "on_enter": {"dialogue_id": "chem_tut_electrolyzer", "pulse_button_id": "btn-place-electrolyzer", "highlight_target": "cells:9,8", "highlight_mode": "Full"} },
+        { "id": "chem_place_storage", "hint": "Place a Storage on the glowing stream tile.", "advance_condition": {"type": "BuildingMin", "building_id": "storage", "min_count": 1}, "on_enter": {"dialogue_id": "chem_tut_storage", "pulse_button_id": "btn-place-storage", "highlight_target": "cells:10,10", "highlight_mode": "Full"} },
+        { "id": "chem_draw_loop", "hint": "Draw a channel from the tile below the Storage back onto the glowing stream tile.", "advance_condition": {"type": "StorageLoopClosed"}, "on_enter": {"dialogue_id": "chem_tut_loop", "pulse_button_id": "btn-place-conveyor", "highlight_target": "cells:10,9>7,10", "highlight_mode": "Full"} },
+        { "id": "chem_loop_synth", "hint": "Press and hold the Molecular Synthesizer, then move it to the glowing tile below the loop.", "advance_condition": {"type": "BuildingRecipeSet", "building_id": "molecular_synthesizer", "recipe_id": 31, "min_count": 1, "cell": "9,8"}, "on_enter": {"dialogue_id": "chem_tut_loop_synth", "highlight_target": "cells:9,8", "highlight_mode": "Full"} },
+        { "id": "chem_place_electrolyzer", "hint": "Place an Electrolyzer on the glowing tile below the loop.", "advance_condition": {"type": "BuildingRecipeSet", "building_id": "electrolyzer", "recipe_id": 398}, "on_enter": {"dialogue_id": "chem_tut_electrolyzer", "pulse_button_id": "btn-place-electrolyzer", "highlight_target": "cells:8,8", "highlight_mode": "Full"} },
         { "id": "chem_storage_target", "hint": "Tap the Storage and press Use Water Cycle.", "advance_condition": {"type": "StorageTargetSet"}, "on_enter": {"highlight_target": "storage", "highlight_mode": "VisualOnly"} },
-        { "id": "chem_cycle_running", "hint": "Watch the Storage fill the loop from the stream. Then the cycle runs.", "advance_condition": {"type": "CycleRunning", "cycle_id": "water_cycle"}, "on_enter": {} },
+        { "id": "chem_cycle_running", "hint": "Watch the Storage fill the loop from the stream.", "advance_condition": {"type": "CycleRunning", "cycle_id": "water_cycle"}, "on_enter": {} },
         { "id": "chem_cycle_done", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "chem_tut_cycle_done"} },
         { "id": "chem_flow", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "chem_tut_flow"} }
       ],

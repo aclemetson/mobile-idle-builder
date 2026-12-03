@@ -162,6 +162,11 @@ namespace MobileIdleBuilder
 
         // ── Condition evaluator ───────────────────────────────────────────────
 
+        /// <summary>True when the building stands on <paramref name="cell"/> (its anchor cell, GridPosition).</summary>
+        private bool OnCell(Entity e, UnityEngine.Vector2Int cell, ref SystemState state) =>
+            SystemAPI.HasComponent<GridPosition>(e)
+            && SystemAPI.GetComponent<GridPosition>(e).Cell.Equals(new Unity.Mathematics.int2(cell.x, cell.y));
+
         private bool EvaluateCondition(TutorialConditionDef c,
             DynamicBuffer<InventorySlot> inv, ref SystemState state)
         {
@@ -238,6 +243,7 @@ namespace MobileIdleBuilder
                     foreach (var (bd, rp, e) in SystemAPI.Query<RefRO<BuildingData>, RefRO<RecipeProcessData>>()
                                                          .WithEntityAccess())
                         if (MatchesTarget(c, bd.ValueRO, e, ref state) && rp.ValueRO.RecipeID == c.recipeId
+                            && (!c.requireCell || OnCell(e, c.cell, ref state))
                             && ++have >= need)
                             return true;
                     return false;

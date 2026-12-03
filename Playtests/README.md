@@ -193,6 +193,9 @@ read the wall clock.
 - **`away <seconds>`** (at least 60) runs the game's real background and resume path with the clock
   moved forward: offline earnings with the idle cap, finished research, ready cooldowns, expired
   boosts, and the welcome-back modal. Also a dev console command.
+- **`time <x>`** (dev console, 2026-12-02) speeds the game up for a person testing by hand, with ECS
+  substeps so fast crafts keep their output. While the playtest driver runs, it hands the speed to the
+  driver (which owns `Time.timeScale`) and adds the substeps; use `time_scale` here instead.
 - **`iap grant <1-4>`** (dev console) simulates buying crystal pack 1 to 4 ($0.99 / $4.99 / $9.99 /
   $19.99) through the store's award path, and logs the dollars to the benchmark.
 

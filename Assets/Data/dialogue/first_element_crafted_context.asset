@@ -14,16 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: "Helium-4. The second element. Formed in the first three minutes after
-      the Big Bang through primordial nucleosynthesis \u2014 you have just replicated
-      one of the universe's oldest reactions."
+    text: Helium-4. The second element. Formed in the first three minutes after the
+      Big Bang through primordial nucleosynthesis. You have just replicated one of
+      the universe's oldest reactions.
     portrait: {fileID: 0}
     pauseGame: 1
     highlightTarget: 
     action: 
   - speakerName: The Architect
-    text: Building it one nucleon at a time is slow, and the Atom Generator will
-      go no further than this. Heavier atoms must be fused. I have sent you 6,500
+    text: Creating it one nucleon at a time is slow, and the Atom Generator will
+      go no further than this. Heavier atoms must be fused. I have sent you $craft_first_helium.reward
       entropy toward that road.
     portrait: {fileID: 0}
     pauseGame: 0

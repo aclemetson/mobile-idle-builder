@@ -52,9 +52,11 @@ namespace MobileIdleBuilder
         public const string BroadcastMessageKey    = "broadcast.message";
         public const string BroadcastUntilUtcKey   = "broadcast.untilUtc";
         public const string BroadcastMinVersionKey = "broadcast.minVersion";
+        public const string WipeAtUtcKey           = "wipe.atUtc";   // scheduled tester reset (TesterWipe), written by dev-wipe.yml
         public const string FeedbackEmailKey       = "links.feedbackEmail";
         public const string PrivacyPolicyUrlKey    = "links.privacyPolicyUrl";
         public const string DiscordUrlKey          = "links.discordUrl";
+        public const string BugReportUrlKey        = "links.bugReportUrl";   // QA builds: Settings > Report a bug (f6)
         public const string UpdateEnabledKey       = "update.enabled";
         public const string UpdateLatestAndroidKey = "update.latest.android";
         public const string UpdateLatestIosKey     = "update.latest.ios";
@@ -105,6 +107,8 @@ namespace MobileIdleBuilder
         public const string PrivacyPolicyUrlDefault = "https://aclemetson.github.io/mobile-idle-builder/privacy-policy.html";
         // Community invite (#533): the server's permanent invite. Remote Config can swap it; blank hides the button.
         public const string DiscordUrlDefault       = "https://discord.gg/aVt8Z9ntkC";
+        // QA builds (f6): where Report a bug opens. Point it at the testers' bug forum in the qa environment.
+        public const string BugReportUrlDefault     = DiscordUrlDefault;
         // App update prompt on the splash (AppUpdateCheck). Off by default so a fetch failure never prompts;
         // blank versions never prompt. CI writes update.latest.* after each store upload
         // (scripts/set-remote-config.ps1); update.minimum.* is set by hand to force an update.
@@ -143,9 +147,11 @@ namespace MobileIdleBuilder
             new FlagDef(BroadcastMessageKey,      FlagType.String),
             new FlagDef(BroadcastUntilUtcKey,     FlagType.String),
             new FlagDef(BroadcastMinVersionKey,   FlagType.String),
+            new FlagDef(WipeAtUtcKey,             FlagType.String),
             new FlagDef(FeedbackEmailKey,         FlagType.String),
             new FlagDef(PrivacyPolicyUrlKey,      FlagType.String),
             new FlagDef(DiscordUrlKey,            FlagType.String),
+            new FlagDef(BugReportUrlKey,          FlagType.String),
             new FlagDef(UpdateEnabledKey,         FlagType.Bool),
             new FlagDef(UpdateLatestAndroidKey,   FlagType.String),
             new FlagDef(UpdateLatestIosKey,       FlagType.String),
@@ -173,10 +179,23 @@ namespace MobileIdleBuilder
 #endif
 
         /// <summary>
-        /// Test ads (<c>ads.test_mode</c>): AdService uses <see cref="TestAdProvider"/> instead of the real
-        /// ad network. Dev builds only; always false in a production build, whatever the dashboard says.
+        /// True in external-tester builds (QA_ENVIRONMENT, f6: UGS "qa" environment, Play closed track, external
+        /// TestFlight group). Store-like: no dev console. Shows the build badge and Settings > Report a bug.
         /// </summary>
-        public static bool AdsTestMode => ResolveAdsTestMode(IsDevBuild, GetBool(AdsTestModeKey, AdsTestModeDefault));
+#if QA_ENVIRONMENT && !UNITY_EDITOR
+        public const bool IsQaBuild = true;
+#else
+        public const bool IsQaBuild = false;
+#endif
+
+        /// <summary>A build installed from a testing track (dev or QA): test ads allowed, TestFlight update link.</summary>
+        public static bool IsTestBuild => IsDevBuild || IsQaBuild;
+
+        /// <summary>
+        /// Test ads (<c>ads.test_mode</c>): AdService uses <see cref="TestAdProvider"/> instead of the real
+        /// ad network. Dev and QA builds only; always false in a production build, whatever the dashboard says.
+        /// </summary>
+        public static bool AdsTestMode => ResolveAdsTestMode(IsTestBuild, GetBool(AdsTestModeKey, AdsTestModeDefault));
 
         /// <summary>Pure rule behind <see cref="AdsTestMode"/>, unit-tested.</summary>
         public static bool ResolveAdsTestMode(bool devBuild, bool flagValue) => devBuild && flagValue;
@@ -203,9 +222,11 @@ namespace MobileIdleBuilder
         public static string BroadcastMessage     => GetString(BroadcastMessageKey,     BroadcastDefault);
         public static string BroadcastUntilUtc    => GetString(BroadcastUntilUtcKey,    BroadcastDefault);
         public static string BroadcastMinVersion  => GetString(BroadcastMinVersionKey,  BroadcastDefault);
+        public static string WipeAtUtc            => GetString(WipeAtUtcKey,            "");
         public static string FeedbackEmail        => GetString(FeedbackEmailKey,        FeedbackEmailDefault);
         public static string PrivacyPolicyUrl     => GetString(PrivacyPolicyUrlKey,     PrivacyPolicyUrlDefault);
         public static string DiscordUrl           => GetString(DiscordUrlKey,           DiscordUrlDefault);
+        public static string BugReportUrl         => GetString(BugReportUrlKey,         BugReportUrlDefault);
         public static bool   UpdateEnabled        => GetBool(UpdateEnabledKey,          UpdateEnabledDefault);
         public static string UpdateMessage        => GetString(UpdateMessageKey,        UpdateMessageDefault);
 

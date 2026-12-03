@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: "Drag the electrons to the deposit side. The Demon converts particle energy
-      into entropy \u2014 the base currency of this facility."
+    text: Drag the electrons to the deposit side. The Demon converts particle energy
+      into entropy, the base currency of this facility.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

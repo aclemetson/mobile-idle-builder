@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.AchievementSO
   id: weekly_pvp_win
   displayName: Competitive Spirit
-  description: Win at least 1 PVP match this week.
+  description: Finish a tournament in the promotion zone this week (top 3 in Champion).
   icon: {fileID: 0}
   isHidden: 0
   category: 2

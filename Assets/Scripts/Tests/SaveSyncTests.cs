@@ -181,6 +181,38 @@ namespace MobileIdleBuilder.Tests
                 "not signed in: nothing to protect");
         }
 
+        // ── Account-swap guard (f3) ───────────────────────────────────────────
+
+        [Test]
+        public void OwnerStamp_NeverTurnsASignedInAccountBackIntoAGuest()
+        {
+            Assert.AreEqual(CloudAccountKind.Google,
+                SaveSync.OwnerKindToStamp("friend", CloudAccountKind.Google, "friend", CloudAccountKind.Guest),
+                "identities unreadable this launch: the friend's account save stays an account save");
+            Assert.AreEqual(CloudAccountKind.Apple,
+                SaveSync.OwnerKindToStamp("friend", CloudAccountKind.Apple, "friend", CloudAccountKind.Guest));
+            Assert.AreEqual(CloudAccountKind.Google,
+                SaveSync.OwnerKindToStamp("guest-7", CloudAccountKind.Guest, "guest-7", CloudAccountKind.Google),
+                "a guest that links Google upgrades");
+            Assert.AreEqual(CloudAccountKind.Guest,
+                SaveSync.OwnerKindToStamp("friend", CloudAccountKind.Google, "guest-7", CloudAccountKind.Guest),
+                "another player's stamp is replaced (the push guard runs before this)");
+            Assert.AreEqual(CloudAccountKind.Guest,
+                SaveSync.OwnerKindToStamp(null, CloudAccountKind.None, P, CloudAccountKind.Guest));
+        }
+
+        [Test]
+        public void FriendsSave_ReadAsGuestOnce_StillCannotMoveIntoYourAccount()
+        {
+            // Signed in as the friend; one launch misreads the friend as a guest and re-stamps the save.
+            var local = Owned(T11, "friend", CloudAccountKind.Google);
+            local.ownerAccountKind = SaveSync.OwnerKindToStamp(local.ownerPlayerId, local.ownerAccountKind,
+                                                               "friend", CloudAccountKind.Guest);
+            // Then you sign in as yourself: your cloud save wins without asking, never "keep this device's save".
+            Assert.AreEqual(SaveSyncAction.TakeCloud, Decide(local, 5, Save(T9), default, switched: true));
+            Assert.AreEqual(SaveSyncAction.StartFresh, Decide(local, 5, null, default));
+        }
+
         [Test]
         public void ContentHash_IgnoresTheStamp_AndLeavesItAlone()
         {

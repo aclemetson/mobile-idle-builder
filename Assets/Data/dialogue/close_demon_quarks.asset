@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: "You have enough to begin. Open the menu on the left \u2014 the Research
-      panel is there."
+    text: You have enough to begin. Open the menu on the left, and find the Research
+      menu.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

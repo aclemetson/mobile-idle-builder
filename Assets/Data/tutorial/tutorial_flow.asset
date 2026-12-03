@@ -30,6 +30,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: recombination_i
@@ -64,6 +66,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -104,6 +108,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -146,6 +152,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -178,6 +186,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -210,6 +220,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -246,6 +258,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -286,6 +300,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -312,7 +328,7 @@ MonoBehaviour:
     isSubstep: 0
     rewardEntropy: 0
   - id: sell_quarks_in_demon
-    hintText: Drag your quarks to the right side to sell them.
+    hintText: Drag your quarks into the demon to sell them.
     advanceCondition:
       type: 2
       anyOf: 0
@@ -330,6 +346,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -362,6 +380,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -394,6 +414,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -442,6 +464,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -490,6 +514,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -508,8 +534,8 @@ MonoBehaviour:
     isSubstep: 0
     rewardEntropy: 0
   - id: collect_quarks_for_nucleons
-    hintText: "Collect 8 Up Quarks and 8 Down Quarks \u2014 you'll need them to synthesize
-      2 Protons and 2 Neutrons."
+    hintText: Collect 8 Up Quarks and 8 Down Quarks. You'll need them to synthesize
+      2 Protons and 2 Neutrons.
     advanceCondition:
       type: 1
       anyOf: 0
@@ -527,6 +553,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -554,7 +582,7 @@ MonoBehaviour:
     isSubstep: 0
     rewardEntropy: 0
   - id: open_recipe_panel_for_nucleons
-    hintText: Open the Build menu to craft nucleons from quarks.
+    hintText: Open the Recipe menu to craft nucleons from quarks.
     advanceCondition:
       type: 3
       anyOf: 0
@@ -568,6 +596,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -591,7 +621,7 @@ MonoBehaviour:
     isSubstep: 0
     rewardEntropy: 0
   - id: craft_two_protons
-    hintText: Craft 2 Protons. Each requires 2 Up Quarks + 1 Down Quark.
+    hintText: Craft 2 Protons. Each requires 2 Up Quarks and 1 Down Quark.
     advanceCondition:
       type: 1
       anyOf: 0
@@ -607,6 +637,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -626,7 +658,7 @@ MonoBehaviour:
     isSubstep: 0
     rewardEntropy: 0
   - id: craft_two_neutrons
-    hintText: Now craft 2 Neutrons. Each requires 1 Up Quark + 2 Down Quarks.
+    hintText: Now craft 2 Neutrons. Each requires 1 Up Quark and 2 Down Quarks.
     advanceCondition:
       type: 1
       anyOf: 0
@@ -642,6 +674,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -675,6 +709,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -724,6 +760,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -757,6 +795,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -791,6 +831,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -846,6 +888,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -884,6 +928,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -918,6 +964,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -950,6 +998,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -982,6 +1032,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -1028,6 +1080,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -1060,6 +1114,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -1078,7 +1134,7 @@ MonoBehaviour:
     isSubstep: 0
     rewardEntropy: 0
   - id: intro_automation_i
-    hintText: 
+    hintText: Open the Research panel and purchase Automation I.
     advanceCondition:
       type: 3
       anyOf: 0
@@ -1092,6 +1148,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -1124,6 +1182,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -1169,6 +1229,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -1203,6 +1265,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -1221,8 +1285,8 @@ MonoBehaviour:
     isSubstep: 0
     rewardEntropy: 375
   - id: automation_started
-    hintText: Your factory is running, and the Architect sent 375 entropy for your
-      next Harvesters.
+    hintText: Your factory is running, and the Architect sent $place_conveyor.reward
+      entropy for your next Harvesters.
     advanceCondition:
       type: 3
       anyOf: 0
@@ -1236,6 +1300,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -1269,6 +1335,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -1287,8 +1355,8 @@ MonoBehaviour:
     isSubstep: 0
     rewardEntropy: 350
   - id: intro_sfc
-    hintText: 'The Architect sent 350 entropy: enough for a Strong Force Combiner
-      and a generator to power it.'
+    hintText: 'The Architect sent $place_quark_harvester.reward entropy: enough for
+      a Strong Force Combiner and a generator to power it.'
     advanceCondition:
       type: 3
       anyOf: 0
@@ -1302,6 +1370,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -1335,6 +1405,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -1368,6 +1440,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -1401,6 +1475,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -1434,6 +1510,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -1466,6 +1544,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -1499,6 +1579,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -1531,6 +1613,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -1563,6 +1647,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -1597,6 +1683,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -1630,6 +1718,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -1663,6 +1753,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -1695,6 +1787,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -1713,7 +1807,8 @@ MonoBehaviour:
     isSubstep: 0
     rewardEntropy: 0
   - id: post_tutorial_intro
-    hintText: Your hydrogen loop is running. Save up 500 entropy to research Nucleosynthesis.
+    hintText: Your hydrogen loop is running. Save up $atomic_assembly.cost entropy
+      to research Nucleosynthesis.
     advanceCondition:
       type: 3
       anyOf: 0
@@ -1727,6 +1822,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -1759,6 +1856,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -1791,6 +1890,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -1809,7 +1910,7 @@ MonoBehaviour:
     isSubstep: 0
     rewardEntropy: 0
   - id: buy_field_synthesis
-    hintText: Save up 250 entropy and research Field Synthesis.
+    hintText: Save up $field_synthesis.cost entropy and research Field Synthesis.
     advanceCondition:
       type: 4
       anyOf: 0
@@ -1823,6 +1924,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -1856,6 +1959,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: quark_field
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -1888,6 +1993,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -1921,6 +2028,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -1954,6 +2063,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -1987,6 +2098,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: 5
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -2021,6 +2134,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -2055,6 +2170,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -2090,6 +2207,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -2122,6 +2241,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -2154,6 +2275,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -2172,8 +2295,8 @@ MonoBehaviour:
     isSubstep: 0
     rewardEntropy: 0
   - id: buy_deuterium_synthesis
-    hintText: Research Deuterium Synthesis (1,200 entropy) to teach the Atom Generator
-      heavy hydrogen.
+    hintText: Research Deuterium Synthesis ($deuterium_synthesis.cost entropy) to
+      teach the Atom Generator heavy hydrogen.
     advanceCondition:
       type: 4
       anyOf: 0
@@ -2187,6 +2310,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -2222,6 +2347,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -2240,7 +2367,7 @@ MonoBehaviour:
     isSubstep: 0
     rewardEntropy: 0
   - id: intro_nuclear_reactors
-    hintText: Fusing two Deuterium is far easier than building Helium nucleon by
+    hintText: Fusing two Deuterium is far easier than creating Helium nucleon by
       nucleon.
     advanceCondition:
       type: 3
@@ -2255,6 +2382,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -2273,8 +2402,8 @@ MonoBehaviour:
     isSubstep: 0
     rewardEntropy: 0
   - id: buy_fusion_i
-    hintText: Save 4,000 entropy and research Stellar Fusion to unlock the Fusion
-      Reactor.
+    hintText: Save $fusion_i.cost entropy and research Stellar Fusion to unlock the
+      Fusion Reactor.
     advanceCondition:
       type: 4
       anyOf: 0
@@ -2288,6 +2417,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -2306,8 +2437,8 @@ MonoBehaviour:
     isSubstep: 0
     rewardEntropy: 0
   - id: place_fusion_reactor
-    hintText: Place a Fusion Reactor (1,500 entropy) on the glowing tile next to
-      your Atom Generator's output.
+    hintText: Place a Fusion Reactor ($fusion_reactor.cost entropy) on the glowing
+      tile next to your Atom Generator's output.
     advanceCondition:
       type: 5
       anyOf: 0
@@ -2321,6 +2452,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -2339,9 +2472,10 @@ MonoBehaviour:
     isSubstep: 0
     rewardEntropy: 0
   - id: power_for_fusion
-    hintText: Your factory needs 80 eV and one generator makes 50. Place a second
-      Basic Generator on the glowing tile, or upgrade the current one by selecting
-      it, so the reactor and everything near it stays powered.
+    hintText: The Fusion Reactor draws $fusion_reactor.power eV, and one generator
+      makes only $basic_generator.output for everything. Place a second Basic Generator
+      on the glowing tile, or upgrade the current one by selecting it, so the reactor
+      and everything near it stays powered.
     advanceCondition:
       type: 16
       anyOf: 0
@@ -2355,6 +2489,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -2387,6 +2523,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -2421,6 +2559,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -2455,6 +2595,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: 208
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -2488,6 +2630,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -2506,8 +2650,9 @@ MonoBehaviour:
     isSubstep: 0
     rewardEntropy: 0
   - id: power_for_carbon_reactor
-    hintText: Two reactors need 120 eV and your generators make 100. Place another
-      Basic Generator on the glowing tile, or upgrade one by selecting it.
+    hintText: A second reactor draws another $fusion_reactor.power eV, more than
+      your generators can spare. Place another Basic Generator on the glowing tile,
+      or upgrade one by selecting it.
     advanceCondition:
       type: 16
       anyOf: 0
@@ -2521,6 +2666,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -2554,6 +2701,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: 149
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -2586,6 +2735,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -2621,6 +2772,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -2640,7 +2793,7 @@ MonoBehaviour:
     rewardEntropy: 0
   - id: route_carbon_to_demon
     hintText: Belt the Carbon reactor's output into Maxwell's Demon. Each Carbon
-      sells for 400 entropy.
+      sells for $carbon.value entropy.
     advanceCondition:
       type: 8
       anyOf: 0
@@ -2654,6 +2807,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -2686,6 +2841,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 

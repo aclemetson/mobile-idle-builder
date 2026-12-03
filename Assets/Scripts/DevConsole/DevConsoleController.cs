@@ -931,11 +931,11 @@ namespace MobileIdleBuilder.Dev
                     return "Local tournament entry cleared (prestige unlocked).";
                 });
 
-            _registry.Register("win pvp", "Notify achievement service of a PVP win",
+            _registry.Register("win tournament", "Count a tournament win (promotion zone) for the achievements",
                 _ =>
                 {
-                    AchievementService.Instance?.NotifyPVPWin();
-                    return "PVP win notified.";
+                    AchievementService.Instance?.NotifyTournamentWin();
+                    return "Tournament win counted.";
                 });
 
             // ── achievements ──────────────────────────────────────────────────
@@ -1384,6 +1384,16 @@ namespace MobileIdleBuilder.Dev
                     return "Deleting cloud + local save. Reloading...";
                 });
 
+            _registry.Register("wipe now", "Run the scheduled tester wipe now: new game, server progress cleared, sign-in and settings kept",
+                _ =>
+                {
+                    var sm = SaveManager.Instance;
+                    if (sm == null || !sm.CloudReconcileDone) return "Error: SaveManager not ready.";
+                    _inputField?.Blur();
+                    sm.StartCoroutine(sm.WipeLiveGame());
+                    return $"Wiping. The old save is kept as {TesterWipe.BackupFile}.";
+                });
+
             _registry.Register("clear all save", "Full fresh-install reset: cloud + local + settings + recipe knowledge + all PlayerPrefs",
                 _ =>
                 {
@@ -1478,6 +1488,19 @@ namespace MobileIdleBuilder.Dev
                            $" 'block load {block.id}' now restores it; 'block fresh {block.id}' still builds from data.";
                 });
 
+            // ── prestige snapshots: start run N+1 of the pacing model (scripts/prestige_plan.py) ──
+            _registry.Register("prestige snapshot list", "List the pacing model's prestige snapshots (prestige currency, next target, expected hours)",
+                _ => PrestigeSnapshotPresets.List());
+
+            _registry.Register("prestige snapshot status", "Time since the last 'prestige snapshot' against the model's expected run length",
+                _ => PrestigeSnapshotStatus());
+
+            _registry.Register("prestige snapshot <n>", "Start as if you just did your Nth prestige, holding the model's prestige currency (buy upgrades yourself). 'visit return' comes back",
+                args => PrestigeSnapshotLoad(args[0], buyPlan: false));
+
+            _registry.Register("prestige snapshot <n> plan", "Like 'prestige snapshot <n>', with the model's upgrade levels for that run already bought",
+                args => PrestigeSnapshotLoad(args[0], buyPlan: true));
+
             _registry.Register("snapshot delete <name>", "Delete a saved snapshot",
                 args => SnapshotDelete(args[0]));
 
@@ -1493,6 +1516,9 @@ namespace MobileIdleBuilder.Dev
                     ? $"Visiting. 'visit return' restores the game saved at " +
                       $"{File.GetLastWriteTime(Path.Combine(SnapshotDir, VisitReturnName + ".json")):g}."
                     : "Not visiting. 'visit <snapshot>' or 'visit world <id>' saves a return point first.");
+
+            _registry.Register("tutorial worlds", "List every world's tutorial and the two ways to jump to it",
+                _ => TutorialWorlds());
 
             _registry.Register("tutorial restart <world>", "Save a return point, then start a world's tutorial over on a fresh map (physics = a fresh run); 'visit return' comes back",
                 args => VisitWorld(args[0]));
@@ -1529,6 +1555,30 @@ namespace MobileIdleBuilder.Dev
                     SaveManager.Instance.DevSimulateAway(seconds);
                     Playtest.PlaytestBenchmark.Active?.AddAway(seconds);
                     return $"Away for {Playtest.PlaytestBenchmark.FormatDuration(seconds)}.";
+                });
+
+            // ── game speed: the whole game (crafting, belts, research timers, cooldowns) x times faster ──
+            _registry.Register("time off", "Back to normal speed (1x)",
+                _ => { DevTimeScale.Off(); return "Game speed 1x."; });
+
+            _registry.Register("time status", "Requested and measured game speed",
+                _ => DevTimeScale.Instance == null
+                    ? "Game speed 1x (normal). 'time <x>' speeds it up."
+                    : $"Game speed {DevTimeScale.Requested:0.##}x requested, {DevTimeScale.Measured:0.##}x measured " +
+                      "(game seconds per real second, last 2 s; lower means the frame rate can't keep up).");
+
+            _registry.Register("time <x>", $"Run the game x times faster ({DevTimeScale.MinScale}-{DevTimeScale.MaxScale}); timers and crafting keep pace. 'away <s>' skips idle time",
+                args =>
+                {
+                    if (!float.TryParse(args[0].TrimEnd('x'), System.Globalization.NumberStyles.Float,
+                                        System.Globalization.CultureInfo.InvariantCulture, out float x) || x <= 0)
+                        return "Error: <x> must be a positive number, e.g. 'time 20'.";
+                    float set = DevTimeScale.Set(x);
+                    if (SaveManager.Instance?.Current != null) SaveManager.Instance.Current.devConsoleUsed = true;
+                    string clamped = Mathf.Approximately(set, x) ? "" : $" (clamped from {x:0.##})";
+                    return Mathf.Approximately(set, 1f) ? "Game speed 1x." :
+                        $"Game speed {set:0.##}x{clamped}. 1 real minute = {set:0.##} game minutes. " +
+                        "'time status' shows the measured speed; 'time off' restores 1x.";
                 });
         }
 
@@ -1728,6 +1778,100 @@ namespace MobileIdleBuilder.Dev
             return $"Starting '{block.displayName}' from its {source}: {data.unlockedResearch.Count} research done, " +
                    $"{data.prestigeCount} prestiges, {data.permanentUpgrades.Count} permanent upgrades, " +
                    $"{data.currentRun.baseCurrency:N0}e. {returnPoint} Type 'visit return' to come back. Reloading...";
+        }
+
+        private const string SnapshotRunPref   = "dev.prestige_snapshot.n";
+        private const string SnapshotStartPref = "dev.prestige_snapshot.start_ticks";
+
+        /// <summary>'prestige snapshot &lt;n&gt; [plan]': the start of run N+1 of the pacing model.</summary>
+        private string PrestigeSnapshotLoad(string key, bool buyPlan)
+        {
+            int count = PrestigeSnapshotData.Snapshots.Length;
+            if (!int.TryParse(key, out int n) || PrestigeSnapshotPresets.Find(n) == null)
+                return $"Error: <n> must be 0-{count - 1} (prestiges done). Type 'prestige snapshot list'.";
+            var snap = PrestigeSnapshotPresets.Find(n);
+            var sm = SaveManager.Instance;
+            if (sm?.Current == null) return "Error: SaveManager not ready.";
+            // A second scene transition stacked on one in progress leaves the loading screen stuck over the game.
+            if (SceneLoader.IsTransitioning || !(ECSLoadBridge.Instance?.SaveApplied ?? false))
+                return "The game is still loading. Try again once it has finished.";
+
+            long startEntropy = GameBootstrap.Instance?.gameConfig != null ? GameBootstrap.Instance.gameConfig.startingEntropy : 0;
+            var data = PrestigeSnapshotPresets.Build(sm.Current, snap, Resources.Load<ResearchDatabaseSO>("ResearchDatabase"),
+                                                     Resources.Load<WorldDatabaseSO>("WorldDatabase"), startEntropy, buyPlan);
+            if (data == null) return "Error: could not build the snapshot's save.";
+
+            string returnPoint = SaveVisitReturnPoint();
+            if (returnPoint.StartsWith("Error")) return returnPoint;
+
+            // Recipe knowledge survives prestige: everything the earlier runs researched is known.
+            var knowledge = RecipeKnowledgeService.Instance;
+            var recipes   = RecipeDatabase.Instance?.Recipes;
+            if (knowledge != null && recipes != null)
+                foreach (var rid in snap.ResearchedEver)
+                    foreach (var recipeId in ResearchService.RecipesGatedBy(recipes, rid))
+                        knowledge.MarkKnown(recipeId);
+
+            PlayerPrefs.SetInt(SnapshotRunPref, n);
+            PlayerPrefs.SetString(SnapshotStartPref, GameClock.UtcNow.Ticks.ToString());
+            PlayerPrefs.Save();
+
+            sm.DevReplaceCurrent(data);
+            SaveManager.ClearLiveRunState();
+            _inputField?.Blur();
+            SceneLoader.GoTo(SceneManager.GetActiveScene().name);
+
+            long held = data.prestigeCurrency - data.prestigeCurrencySpent;
+            string bought = buyPlan
+                ? $"Bought the plan's levels ({PrestigeSnapshotPresets.DescribeLevels(snap.PlanLevels)}), {held:N0} ✦ left."
+                : $"{held:N0} ✦ to spend; the plan buys {PrestigeSnapshotPresets.DescribeLevels(snap.PlanLevels)}.";
+            string worldsOpen = snap.Worlds.Length == 0 ? "Physics only"
+                : "open: " + string.Join(", ", System.Linq.Enumerable.Select(snap.Worlds, PrestigeSnapshotPresets.Short));
+            return $"Prestige {n}: {bought} Model for run {n + 1}: prestige after '{snap.NextTarget}', " +
+                   $"~{snap.ExpectedActiveHours:0.0} active h, ~{snap.ExpectedDays:0.0} days with ads, +{snap.ExpectedEarned} ✦. " +
+                   $"Worlds {worldsOpen}. {returnPoint} 'prestige snapshot status' compares your time; 'visit return' comes back. Reloading...";
+        }
+
+        /// <summary>'prestige snapshot status': game time since the last snapshot load against the model.</summary>
+        private static string PrestigeSnapshotStatus()
+        {
+            if (!PlayerPrefs.HasKey(SnapshotRunPref) ||
+                !long.TryParse(PlayerPrefs.GetString(SnapshotStartPref, ""), out long ticks))
+                return "No prestige snapshot loaded on this device. 'prestige snapshot <n>' starts one.";
+            int n = PlayerPrefs.GetInt(SnapshotRunPref);
+            var snap = PrestigeSnapshotPresets.Find(n);
+            if (snap == null) return $"Snapshot {n} is no longer in the model (data regenerated). Load one again.";
+            double hours = (GameClock.UtcNow - new System.DateTime(ticks, System.DateTimeKind.Utc)).TotalHours;
+            int prestiges = SaveManager.Instance?.Current?.prestigeCount ?? -1;
+            string done = prestiges > n ? $" You prestiged (now {prestiges}), so run {n + 1} is over." : $" Run {n + 1} is still going.";
+            return $"Snapshot {n}: {hours:0.00} game hours since it loaded (time speed and 'away' included). " +
+                   $"Model: ~{snap.ExpectedActiveHours:0.0} active h (~{snap.ExpectedDays:0.0} days with ads) to prestige after " +
+                   $"'{snap.NextTarget}'.{done}";
+        }
+
+        /// <summary>'tutorial worlds': each world's tutorial and the two ways in.</summary>
+        private static string TutorialWorlds()
+        {
+            var worlds = Resources.Load<WorldDatabaseSO>("WorldDatabase");
+            var db     = Resources.Load<ResearchDatabaseSO>("ResearchDatabase");
+            if (worlds?.allWorlds == null) return "Error: no world database.";
+            var sb = new StringBuilder("World tutorials:\n");
+            for (int i = 0; i < worlds.allWorlds.Length; i++)
+            {
+                var w = worlds.allWorlds[i];
+                if (w == null) continue;
+                string name = PrestigeSnapshotPresets.Short(w.id);
+                string first = null;
+                if (i == 0) first = "1";
+                else if (db?.blocks != null)
+                    foreach (var b in System.Linq.Enumerable.OrderBy(db.blocks, b => b.order))
+                        if (BlockStartPresets.BlockWorld(db, b, worlds) == w) { first = b.id; break; }
+                string tut = i == 0 ? "main tutorial" : w.tutorialFlow != null ? "own tutorial" : "no tutorial";
+                sb.AppendLine($"  [{i}] {w.displayName,-12} {tut,-14} 'tutorial restart {name}' (keep your game, fresh map)" +
+                              (first != null ? $"  or  'block load {first}' (a typical first arrival)" : ""));
+            }
+            sb.Append("Both save a return point first; 'visit return' brings your game back.");
+            return sb.ToString();
         }
 
         private static SaveData SnapshotRead(string name, out string error)

@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: "Your factory is running. Buildings produce at their rated output continuously
-      \u2014 no manual input required."
+    text: Your factory is running. Buildings produce at their rated output continuously.
     portrait: {fileID: 0}
     pauseGame: 1
     highlightTarget: 
@@ -29,9 +28,9 @@ MonoBehaviour:
     highlightTarget: 
     action: 
   - speakerName: The Architect
-    text: "As production scales, entropy accumulates. But there is a ceiling on each
+    text: As production scales, entropy accumulates. But there is a ceiling on each
       run. When your net worth approaches the prestige threshold, you will have extracted
-      most of this run's value \u2014 and it will be time to reset."
+      most of this run's value, and it will be time to reset.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

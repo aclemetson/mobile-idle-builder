@@ -14,16 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: "Good work. Those electrons gave you your first entropy \u2014 the currency
-      that powers this facility. But entropy alone cannot build matter."
+    text: Good work. Those electrons gave you your first entropy, but entropy alone
+      cannot build matter.
     portrait: {fileID: 0}
     pauseGame: 1
     highlightTarget: 
     action: 
   - speakerName: The Architect
-    text: "That orange field is a Quark Field. It generates Up Quarks and Down Quarks
-      in equal measure every time you mine it \u2014 the raw ingredients for every
-      proton and neutron you will ever craft."
+    text: That orange field is a Quark Field. It generates Up Quarks and Down Quarks
+      in equal measure every time you mine it. They are the raw ingredients for every
+      proton and neutron you will ever craft.
     portrait: {fileID: 0}
     pauseGame: 1
     highlightTarget: quark_field

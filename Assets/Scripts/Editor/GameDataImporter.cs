@@ -1007,6 +1007,16 @@ namespace MobileIdleBuilder.Editor
                         cycleId      = s.advance_condition.cycle_id     ?? "",
                         buildingType = -1,
                     };
+                    if (!string.IsNullOrEmpty(s.advance_condition.cell))
+                    {
+                        var xy = s.advance_condition.cell.Split(',');
+                        if (xy.Length == 2 && int.TryParse(xy[0], out int cx) && int.TryParse(xy[1], out int cy))
+                        {
+                            def.advanceCondition.requireCell = true;
+                            def.advanceCondition.cell        = new Vector2Int(cx, cy);
+                        }
+                        else GameLogger.Warning($"[GameDataImporter] TutorialStep '{s.id}': bad cell '{s.advance_condition.cell}' (want \"x,y\").");
+                    }
                     if (TryParseEnum<ConditionType>(s.advance_condition.type,
                             $"TutorialStep '{s.id}'.advance_condition.type", out var ct))
                         def.advanceCondition.type = ct;

@@ -14,9 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: "Hydrogen synthesis is unlocked. To build a hydrogen atom you need a proton
-      \u2014 which you now know how to build \u2014 and one electron from the Lepton
-      Field."
+    text: Hydrogen synthesis is unlocked. To build a hydrogen atom you need a proton
+      and one electron from the Lepton Field.
     portrait: {fileID: 0}
     pauseGame: 1
     highlightTarget: 

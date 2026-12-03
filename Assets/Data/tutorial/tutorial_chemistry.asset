@@ -30,6 +30,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -62,6 +64,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -94,6 +98,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -126,6 +132,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -159,6 +167,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -191,13 +201,15 @@ MonoBehaviour:
       minLevel: 0
       fieldId: hydrogen_gas_field
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
     onEnter:
       dialogue: {fileID: 11400000, guid: 30078a786ddba7b4d862553c44001688, type: 2}
-      highlightTarget: cells:3,9
+      highlightTarget: cells:4,9
       highlightMode: 1
       blockCollection: 0
       collectionFilter: None
@@ -223,13 +235,15 @@ MonoBehaviour:
       minLevel: 0
       fieldId: oxygen_gas_field
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
     onEnter:
       dialogue: {fileID: 0}
-      highlightTarget: cells:4,9
+      highlightTarget: cells:5,9
       highlightMode: 1
       blockCollection: 0
       collectionFilter: None
@@ -255,6 +269,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -287,13 +303,15 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
     onEnter:
       dialogue: {fileID: 11400000, guid: b53f81da2a2ebfe469116c837e683176, type: 2}
-      highlightTarget: cells:5,9
+      highlightTarget: cells:6,9
       highlightMode: 1
       blockCollection: 0
       collectionFilter: None
@@ -319,6 +337,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: 31
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -353,6 +373,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -385,6 +407,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -417,6 +441,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -449,6 +475,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -481,6 +509,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -513,13 +543,15 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
     onEnter:
       dialogue: {fileID: 11400000, guid: c9ac38124471c2e42b4ed4e4303bcdf6, type: 2}
-      highlightTarget: cells:9,10
+      highlightTarget: cells:10,10
       highlightMode: 1
       blockCollection: 0
       collectionFilter: None
@@ -546,13 +578,15 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
     onEnter:
       dialogue: {fileID: 11400000, guid: c06bc80a9626c604d84fcd81e8154759, type: 2}
-      highlightTarget: cells:9,9>7,10
+      highlightTarget: cells:10,9>7,10
       highlightMode: 1
       blockCollection: 0
       collectionFilter: None
@@ -564,32 +598,34 @@ MonoBehaviour:
     isSubstep: 0
     rewardEntropy: 0
   - id: chem_loop_synth
-    hintText: Place a Molecular Synthesizer below the loop on the glowing tile and
-      set it to Water.
+    hintText: Press and hold the Molecular Synthesizer, then move it to the glowing
+      tile below the loop.
     advanceCondition:
       type: 12
       anyOf: 0
       items: []
       uiEventId: 
       researchId: 
-      minCount: 2
+      minCount: 1
       buildingType: 8
       buildingIsEntropySink: 0
       fromBuildingType: -1
       minLevel: 0
       fieldId: 
       recipeId: 31
+      requireCell: 1
+      cell: {x: 9, y: 8}
       cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
     onEnter:
       dialogue: {fileID: 11400000, guid: cc1e80bc62a12ae4dbbdf0b76d48c7a1, type: 2}
-      highlightTarget: cells:8,8
+      highlightTarget: cells:9,8
       highlightMode: 1
       blockCollection: 0
       collectionFilter: None
-      pulseButtonId: btn-place-molecular_synthesizer
+      pulseButtonId: 
       demonHighlightItemIds: 
       buildingInteractionGate: 0
       lockedMessages: []
@@ -611,13 +647,15 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: 398
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
       skipToId: 
     onEnter:
       dialogue: {fileID: 11400000, guid: 6525842b794c587458e5e4be8cf21cf8, type: 2}
-      highlightTarget: cells:9,8
+      highlightTarget: cells:8,8
       highlightMode: 1
       blockCollection: 0
       collectionFilter: None
@@ -643,6 +681,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -661,7 +701,7 @@ MonoBehaviour:
     isSubstep: 0
     rewardEntropy: 0
   - id: chem_cycle_running
-    hintText: Watch the Storage fill the loop from the stream. Then the cycle runs.
+    hintText: Watch the Storage fill the loop from the stream.
     advanceCondition:
       type: 14
       anyOf: 0
@@ -675,6 +715,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: water_cycle
     skipCondition:
       researchId: 
@@ -707,6 +749,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -739,6 +783,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
