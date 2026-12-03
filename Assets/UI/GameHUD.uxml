@@ -420,15 +420,15 @@
                 <ui:Label text="AUDIO" class="drawer-section-title" />
                 <ui:VisualElement class="settings-row">
                     <ui:Label text="Master" class="settings-label" />
-                    <ui:Slider name="slider-master-volume" low-value="0" high-value="1" value="1" class="settings-slider" />
+                    <ui:Slider name="slider-master-volume" fill="true" low-value="0" high-value="1" value="1" class="settings-slider" />
                 </ui:VisualElement>
                 <ui:VisualElement class="settings-row">
                     <ui:Label text="SFX" class="settings-label" />
-                    <ui:Slider name="slider-sfx-volume" low-value="0" high-value="1" value="1" class="settings-slider" />
+                    <ui:Slider name="slider-sfx-volume" fill="true" low-value="0" high-value="1" value="1" class="settings-slider" />
                 </ui:VisualElement>
                 <ui:VisualElement class="settings-row">
                     <ui:Label text="Music" class="settings-label" />
-                    <ui:Slider name="slider-music-volume" low-value="0" high-value="1" value="1" class="settings-slider" />
+                    <ui:Slider name="slider-music-volume" fill="true" low-value="0" high-value="1" value="1" class="settings-slider" />
                 </ui:VisualElement>
                 <ui:Label text="GRAPHICS" class="drawer-section-title" />
                 <ui:VisualElement class="settings-row">
@@ -451,7 +451,7 @@
                 <ui:Label text="CAMERA" class="drawer-section-title" />
                 <ui:VisualElement class="settings-row">
                     <ui:Label text="Pan Sensitivity" class="settings-label" />
-                    <ui:Slider name="slider-pan-sensitivity" low-value="0.5" high-value="2" value="1" class="settings-slider" />
+                    <ui:Slider name="slider-pan-sensitivity" fill="true" low-value="0.5" high-value="2" value="1" class="settings-slider" />
                 </ui:VisualElement>
                 <ui:VisualElement class="settings-row">
                     <ui:Label text="Invert Tilt" class="settings-label" />

@@ -14,6 +14,10 @@
 
 Slide-in panels share `class="slide-panel hidden"` — visibility is toggled by adding/removing `hidden`.
 
+### Built-in controls (scroll bars, sliders, toggles)
+
+`Assets/UI/controls.uss` restyles Unity's default controls in the game's look (owner, 2026-12-02: they looked out of place). It is imported by the runtime theme `Assets/UI Toolkit/UnityThemes/UnityDefaultRuntimeTheme.tss`, so it reaches every panel, including the loading screen, which does not load `tokens.uss` (every `var()` there carries a fallback). What it covers: every ScrollView scroll bar (slim rail, cyan thumb, no arrows); sliders with `settings-slider` (thin track, cyan fill when `fill="true"`, round thumb); toggles with `settings-toggle` or `ls-privacy__toggle` (pill switch, the checkmark is the knob); `confirm-prompt__checkbox` (rounded checkbox). New sliders or on/off settings should use those classes rather than default styling. Settings choice rows (`settings-quality-btns` + `quality-btn` / `quality-btn--active`, also the language flags) are in `GameHUD.uss`. Selectors repeat `.unity-*` classes to outrank the default theme; keep that when adding rules.
+
 ## Controller pattern
 
 - `Assets/Scripts/UI/HUDController.cs` is the orchestrator (large file, ~1300 lines).

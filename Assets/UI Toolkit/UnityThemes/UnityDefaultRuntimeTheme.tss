@@ -1,1 +1,3 @@
 @import url("unity-theme://default");
+/* Game look for built-in controls (scroll bars, sliders, toggles): controls.uss */
+@import url("../../UI/controls.uss");

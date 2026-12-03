@@ -702,6 +702,52 @@
     margin-right: -40px;
 }
 
+/* One setting (label + control). The gap keeps the next section title off the control above it. */
+.settings-row {
+    margin-bottom: var(--spacing-sm);
+}
+
+.settings-row .settings-toggle {
+    margin: 4px var(--spacing-xs) 0;
+}
+
+/* A row of choices in Settings: the language flags and the Low / Medium / High quality segments. */
+.settings-quality-btns {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: var(--spacing-xs) var(--spacing-xs) 0;
+}
+
+.quality-btn {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-height: 40px;
+    margin: 0 4px 0 0;
+    border-width: 1px;
+    border-color: var(--color-border);
+    border-radius: 6px;
+    background-color: var(--color-surface-raised);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.quality-btn:last-child {
+    margin-right: 0;
+}
+
+.quality-btn:hover {
+    border-color: var(--color-primary);
+}
+
+.quality-btn--active {
+    border-color: var(--color-primary);
+    background-color: rgba(0, 229, 255, 0.18);
+    color: var(--color-text-primary);
+}
+
 /* Name of a setting, above its slider, toggle or buttons. */
 .settings-label {
     color: var(--color-text-primary);

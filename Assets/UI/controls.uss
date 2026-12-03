@@ -1,0 +1,203 @@
+/* ================================================================
+   controls.uss: Unity's built-in controls in the game's look
+   (scroll bars, sliders, toggles), owner request 2026-12-02.
+   Imported by the runtime theme (UnityDefaultRuntimeTheme.tss) so it
+   reaches every panel, including screens that do not load tokens.uss;
+   every var() therefore carries its tokens.uss value as a fallback.
+   Selectors repeat .unity-* classes to outrank the default theme.
+   ================================================================ */
+
+/* ---- Scroll bars: a slim rail with a cyan thumb, no arrow buttons ---- */
+
+.unity-scroller--vertical {
+    width: 8px;
+    min-width: 8px;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+    margin-left: 6px;
+}
+
+.unity-scroller--horizontal {
+    height: 8px;
+    min-height: 8px;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+    margin-top: 2px;
+}
+
+.unity-scroller .unity-scroller__low-button,
+.unity-scroller .unity-scroller__high-button {
+    display: none;
+}
+
+.unity-scroller > .unity-scroller__slider {
+    margin: 0;
+}
+
+.unity-scroller--vertical > .unity-scroller__slider {
+    width: 8px;
+}
+
+.unity-scroller--horizontal > .unity-scroller__slider {
+    height: 8px;
+}
+
+.unity-scroller > .unity-scroller__slider .unity-base-slider__tracker {
+    background-color: rgba(30, 58, 95, 0.35);
+    border-width: 0;
+    border-radius: 4px;
+}
+
+.unity-scroller--vertical > .unity-scroller__slider .unity-base-slider__tracker {
+    width: 4px;
+    left: 2px;
+    top: 0;
+    bottom: 0;
+    margin: 0;
+}
+
+.unity-scroller--horizontal > .unity-scroller__slider .unity-base-slider__tracker {
+    height: 4px;
+    top: 2px;
+    left: 0;
+    right: 0;
+    margin: 0;
+}
+
+.unity-scroller > .unity-scroller__slider .unity-base-slider__dragger {
+    background-color: rgba(0, 229, 255, 0.45);
+    border-width: 0;
+    border-radius: 4px;
+}
+
+.unity-scroller--vertical > .unity-scroller__slider .unity-base-slider__dragger {
+    width: 6px;
+    left: 1px;
+    margin: 0;
+}
+
+.unity-scroller--horizontal > .unity-scroller__slider .unity-base-slider__dragger {
+    height: 6px;
+    top: 1px;
+    margin: 0;
+}
+
+.unity-scroller > .unity-scroller__slider:hover .unity-base-slider__dragger,
+.unity-scroller > .unity-scroller__slider:active .unity-base-slider__dragger {
+    background-color: var(--color-primary, #00e5ff);
+}
+
+/* ---- Sliders (Settings volume and pan): thin track, cyan fill up to a round thumb ---- */
+
+.settings-slider {
+    margin: 4px var(--spacing-xs, 6px) 0;
+    min-height: 32px;
+}
+
+.settings-slider .unity-base-slider__drag-container {
+    min-height: 32px;
+}
+
+.settings-slider .unity-base-slider__tracker {
+    height: 6px;
+    margin-top: -3px;
+    border-width: 1px;
+    border-color: var(--color-border, #1e3a5f);
+    border-radius: 3px;
+    background-color: var(--color-surface-raised, #1a2336);
+}
+
+.settings-slider .unity-base-slider__fill {
+    height: 6px;
+    margin-top: -3px;
+    border-radius: 3px;
+    background-color: rgba(0, 229, 255, 0.55);
+}
+
+.settings-slider .unity-base-slider__dragger {
+    width: 22px;
+    height: 22px;
+    margin-top: -11px;
+    border-width: 3px;
+    border-color: var(--color-surface, #111827);
+    border-radius: 11px;
+    background-color: var(--color-primary, #00e5ff);
+}
+
+.settings-slider .unity-base-slider__dragger-border {
+    display: none;
+}
+
+.settings-slider:hover .unity-base-slider__dragger,
+.settings-slider:active .unity-base-slider__dragger {
+    background-color: var(--color-text-primary, #e0f7fa);
+}
+
+/* ---- On/off settings: a pill switch. The checkmark becomes the knob and slides across ---- */
+
+.settings-toggle.unity-toggle > .unity-toggle__input,
+.ls-privacy__toggle.unity-toggle > .unity-toggle__input {
+    flex-grow: 0;
+    width: 46px;
+    min-width: 46px;
+    height: 26px;
+    border-width: 1px;
+    border-color: var(--color-border, #1e3a5f);
+    border-radius: 13px;
+    background-color: var(--color-surface-raised, #1a2336);
+    justify-content: center;
+    transition-property: background-color, border-color;
+    transition-duration: 0.15s;
+}
+
+.settings-toggle.unity-toggle > .unity-toggle__input > .unity-toggle__checkmark,
+.ls-privacy__toggle.unity-toggle > .unity-toggle__input > .unity-toggle__checkmark,
+.settings-toggle.unity-toggle:hover > .unity-toggle__input > .unity-toggle__checkmark,
+.ls-privacy__toggle.unity-toggle:hover > .unity-toggle__input > .unity-toggle__checkmark,
+.settings-toggle.unity-toggle:focus > .unity-toggle__input > .unity-toggle__checkmark,
+.ls-privacy__toggle.unity-toggle:focus > .unity-toggle__input > .unity-toggle__checkmark {
+    width: 20px;
+    height: 20px;
+    margin: 0 0 0 2px;
+    border-width: 0;
+    border-radius: 10px;
+    background-image: none;
+    background-color: var(--color-text-secondary, #546e7a);
+    transition-property: margin-left, background-color;
+    transition-duration: 0.15s;
+}
+
+.settings-toggle.unity-toggle:checked > .unity-toggle__input,
+.ls-privacy__toggle.unity-toggle:checked > .unity-toggle__input {
+    background-color: rgba(0, 229, 255, 0.28);
+    border-color: var(--color-primary, #00e5ff);
+}
+
+.settings-toggle.unity-toggle:checked > .unity-toggle__input > .unity-toggle__checkmark,
+.ls-privacy__toggle.unity-toggle:checked > .unity-toggle__input > .unity-toggle__checkmark,
+.settings-toggle.unity-toggle:checked:hover > .unity-toggle__input > .unity-toggle__checkmark,
+.ls-privacy__toggle.unity-toggle:checked:hover > .unity-toggle__input > .unity-toggle__checkmark,
+.settings-toggle.unity-toggle:checked:focus > .unity-toggle__input > .unity-toggle__checkmark,
+.ls-privacy__toggle.unity-toggle:checked:focus > .unity-toggle__input > .unity-toggle__checkmark {
+    margin-left: 22px;
+    background-image: none;
+    background-color: var(--color-primary, #00e5ff);
+}
+
+/* ---- Checkboxes ("Don't ask again" in confirm prompts): rounded box, cyan when ticked ---- */
+
+.confirm-prompt__checkbox.unity-toggle > .unity-toggle__input > .unity-toggle__checkmark {
+    width: 22px;
+    height: 22px;
+    border-width: 2px;
+    border-color: var(--color-border, #1e3a5f);
+    border-radius: 5px;
+    background-color: var(--color-surface-raised, #1a2336);
+    -unity-background-image-tint-color: rgba(0, 0, 0, 0);
+}
+
+.confirm-prompt__checkbox.unity-toggle:checked > .unity-toggle__input > .unity-toggle__checkmark {
+    border-color: var(--color-primary, #00e5ff);
+    background-color: var(--color-primary, #00e5ff);
+    -unity-background-image-tint-color: var(--color-background, #0a0e1a);
+}
