@@ -14,9 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: "Hydrogen atoms carry more bound energy than raw particles. Organized matter
-      always yields more entropy \u2014 the Demon knows the difference. Bring it
-      in."
+    text: Hydrogen atoms carry more bound energy than raw particles. The Demon knows
+      the difference. Bring it in.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: maxwells_demon

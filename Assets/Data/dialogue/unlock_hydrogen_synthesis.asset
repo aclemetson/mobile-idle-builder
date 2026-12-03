@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: "Excellent work. You've synthesized protons and neutrons and converted
-      them to entropy \u2014 the fundamental energy of this facility."
+    text: Excellent work. You've synthesized protons and neutrons and converted them
+      to entropy. Now, let's make our first atom. Purchase Hydrogen Synthesis in
+      the Research panel.
     portrait: {fileID: 0}
     pauseGame: 1
     highlightTarget: 

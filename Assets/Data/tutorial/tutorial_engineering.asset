@@ -30,6 +30,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -62,6 +64,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -94,6 +98,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -126,6 +132,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -158,6 +166,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 

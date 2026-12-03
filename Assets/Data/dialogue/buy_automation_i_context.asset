@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: "Automation I. Purchase it \u2014 then you can place your first Harvester."
+    text: Automation I. Purchase it and place your first Harvester.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

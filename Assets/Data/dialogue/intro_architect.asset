@@ -14,24 +14,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: "Welcome. I am The Architect \u2014 your guide through the Quantum Foundry.
-      This facility builds matter from scratch, starting with the smallest particles
-      in existence."
+    text: Welcome. I am The Architect, your guide through the Quantum Foundry. This
+      facility builds matter from scratch, from smallest particles to massive mega-structures.
     portrait: {fileID: 0}
     pauseGame: 1
     highlightTarget: 
     action: 
   - speakerName: The Architect
-    text: "Everything solid in the universe \u2014 planets, stars, you \u2014 began
+    text: Everything solid in the universe, such as planets, stars, and you, began
       as fundamental particles. Your job is to harvest them, combine them, and build
-      upward."
+      upward.
     portrait: {fileID: 0}
     pauseGame: 1
     highlightTarget: 
     action: 
   - speakerName: The Architect
-    text: "See that glowing blue field? That is a Lepton Field \u2014 saturated with
-      free electrons. Every atom you will ever build needs them."
+    text: See that glowing blue field? That is a Lepton Field. Saturated with free
+      electrons, every atom you will ever build needs them.
     portrait: {fileID: 0}
     pauseGame: 1
     highlightTarget: electron_field

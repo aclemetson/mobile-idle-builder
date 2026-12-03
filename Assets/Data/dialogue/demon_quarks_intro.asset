@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: Quarks are raw particles, like your electrons - the Demon values them the
+    text: Quarks are raw particles, like your electrons. The Demon values them the
       same for now. The real yield comes from organizing them. Bring them in.
     portrait: {fileID: 0}
     pauseGame: 0

@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: "You have enough entropy to unlock Automation I \u2014 your first engineering
+    text: 'You have enough entropy to unlock Automation I, your first engineering
       breakthrough. It enables the Harvester: a field collector that gathers particles
-      on a continuous cycle, no tapping required."
+      on a continuous cycle, no tapping required.'
     portrait: {fileID: 0}
     pauseGame: 1
     highlightTarget: 

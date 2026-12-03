@@ -15,7 +15,7 @@ MonoBehaviour:
   lines:
   - speakerName: The Architect
     text: "Before you start saving \u2014 your factory is running at base efficiency.
-      Every building here can be upgraded on two separate tracks: Speed and Storage."
+      Every facility here can be upgraded on two separate tracks: Speed and Storage."
     portrait: {fileID: 0}
     pauseGame: 1
     highlightTarget: 
@@ -29,7 +29,7 @@ MonoBehaviour:
     highlightTarget: 
     action: 
   - speakerName: The Architect
-    text: "Storage upgrades expand the output buffer \u2014 how many items a building
+    text: "Storage upgrades expand the output buffer \u2014 how many items a facility
       holds before it stalls. A larger buffer means the factory keeps running longer
       while you are away."
     portrait: {fileID: 0}

@@ -129,7 +129,7 @@ namespace MobileIdleBuilder
                 _speaker.text = line.speakerName ?? string.Empty;
 
             if (_text != null)
-                _text.text = line.text ?? string.Empty;
+                _text.text = DialogueTokens.Resolve(line.text ?? string.Empty);
 
             if (_portrait != null)
             {

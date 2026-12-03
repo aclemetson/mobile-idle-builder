@@ -641,6 +641,8 @@ namespace MobileIdleBuilder.Editor
         public string   field_id     = "";
         /// <summary>BuildingRecipeSet only: recipe_id the building_id building must be set to.</summary>
         public int      recipe_id    = -1;
+        /// <summary>BuildingRecipeSet only: "x,y" grid cell the building must stand on (a move step). Empty = anywhere.</summary>
+        public string   cell         = "";
         /// <summary>CycleRunning only: the cycle id a Storage's loop must complete.</summary>
         public string   cycle_id     = "";
     }

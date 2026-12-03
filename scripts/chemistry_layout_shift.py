@@ -6,9 +6,12 @@ The whole layout moves 3 tiles east, Calorimeter included, so it keeps its shape
 after trying a compacted layout around a centred Calorimeter):
 
     y=11  Spring (3,11)
-    y=10  stream (3,10) -> (11,10), Storage on it at (9,10), into the Calorimeter (12,9)-(13,10)
-    y=9   H2 seep (3,9), O2 vent (4,9), Synthesizer (5,9); loop (9,9) -> back onto the stream at (7,10)
-    y=8   loop Synthesizer (8,8), Electrolyzer (9,8)
+    y=10  stream (3,10) -> (11,10), Storage on it at (10,10), into the Calorimeter (12,9)-(13,10)
+    y=9   H2 seep (4,9), O2 vent (5,9), Synthesizer (6,9); loop (10,9) -> back onto the stream at (7,10)
+    y=8   Electrolyzer (8,8), Synthesizer moved here (9,8)
+
+Owner play-through, 2026-12-02: vents, Synthesizer and Storage one tile east of the first shift; the stream's
+Synthesizer is moved into the loop (chem_loop_synth checks its "cell"), with the Electrolyzer to its west.
 
 Idempotent: it writes the tiles below whatever is there.
 Run from scripts/:  python chemistry_layout_shift.py   then Import Game Data in Unity.
@@ -19,13 +22,13 @@ CALORIMETER = (12, 9)
 LAYOUT = {
     "chem_place_spring": "cells:3,11",
     "chem_draw_channel": "cells:3,10>11,10",
-    "chem_place_h2_field": "cells:3,9",
-    "chem_place_o2_field": "cells:4,9",
-    "chem_place_synth": "cells:5,9",
-    "chem_place_storage": "cells:9,10",
-    "chem_draw_loop": "cells:9,9>7,10",
-    "chem_loop_synth": "cells:8,8",
-    "chem_place_electrolyzer": "cells:9,8",
+    "chem_place_h2_field": "cells:4,9",
+    "chem_place_o2_field": "cells:5,9",
+    "chem_place_synth": "cells:6,9",
+    "chem_place_storage": "cells:10,10",
+    "chem_draw_loop": "cells:10,9>7,10",
+    "chem_loop_synth": "cells:9,8",          # the advance condition's "cell" must match
+    "chem_place_electrolyzer": "cells:8,8",
 }
 
 

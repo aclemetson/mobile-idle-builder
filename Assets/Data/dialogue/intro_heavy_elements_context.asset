@@ -22,7 +22,7 @@ MonoBehaviour:
     highlightTarget: 
     action: 
   - speakerName: The Architect
-    text: 'Uranium is not worth building for its own sake. It is where the decay
+    text: 'Uranium is not worth creating for its own sake. It is where the decay
       chain begins: Radioactive Isotopes lets it decay step by step down to Lead,
       and every step is worth more than the last.'
     portrait: {fileID: 0}

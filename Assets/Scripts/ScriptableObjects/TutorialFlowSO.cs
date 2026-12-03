@@ -134,6 +134,10 @@ namespace MobileIdleBuilder
         public string             fieldId;
         /// <summary>BuildingRecipeSet only: RecipeSO.recipeId the target building must be set to.</summary>
         public int                recipeId = -1;
+        /// <summary>BuildingRecipeSet only: when <see cref="requireCell"/>, the building must stand on this grid cell
+        /// (the Chemistry tutorial moves its Synthesizer into the loop).</summary>
+        public bool               requireCell;
+        public Vector2Int         cell;
         /// <summary>CycleRunning only: the cycle (CycleDef.id) a Storage's closed loop must complete.</summary>
         public string             cycleId;
     }

@@ -14,16 +14,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: The vacuum will give. Quark fields always form in pairs, one for each flavour
-      you harvest. Open the Build menu and place a Quark Field Pair on the two glowing
-      tiles.
+    text: Quark fields always form in pairs, one for each flavor you harvest. Open
+      the Build menu and place a Quark Field Pair on the two glowing tiles.
     portrait: {fileID: 0}
     pauseGame: 1
     highlightTarget: 
     action: 
   - speakerName: The Architect
-    text: Every field you place costs ten times the one before it, so the glow marks
-      a spot with room for its Harvesters and belts.
+    text: Every field you place costs $quark_field.growth times the one before it,
+      so the glow marks a spot with room for its Harvesters and belts.
+    portrait: {fileID: 0}
+    pauseGame: 0
+    highlightTarget: 
+    action: 
+  - speakerName: The Architect
+    text: Don't worry, you can always move a field after it's been placed.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

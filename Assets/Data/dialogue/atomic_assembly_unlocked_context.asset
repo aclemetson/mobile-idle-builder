@@ -14,18 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: "Nucleosynthesis is active. Helium-4 is now craftable \u2014 two protons,
-      two neutrons, two electrons. It sells for ten entropy, twice hydrogen, so on
-      its own it earns no more. Its real value is as fuel for something far bigger."
+    text: 'Nucleosynthesis is active. Helium-4 is now craftable: two protons, two
+      neutrons, two electrons. It sells for $helium_4.value entropy. Its real value
+      is as fuel for something far bigger.'
     portrait: {fileID: 0}
     pauseGame: 1
-    highlightTarget: 
-    action: 
-  - speakerName: The Architect
-    text: Helium-4 is as far as the Atom Generator goes. Every heavier element must
-      be fused from lighter ones, and that road starts with Helium.
-    portrait: {fileID: 0}
-    pauseGame: 0
     highlightTarget: 
     action: 
   - speakerName: The Architect

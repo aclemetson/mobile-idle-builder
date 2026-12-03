@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: "Protons and neutrons carry significantly more energy than raw quarks.
-      The Demon values organized matter \u2014 each layer of complexity compounds
-      your entropy yield. Bring them in."
+    text: Protons and neutrons carry significantly more energy than raw quarks. The
+      Demon values organized matter, each layer of complexity compounds your entropy
+      yield. Bring them in.
     portrait: {fileID: 0}
     pauseGame: 1
     highlightTarget: maxwells_demon

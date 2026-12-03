@@ -15,8 +15,8 @@ MonoBehaviour:
   lines:
   - speakerName: The Architect
     text: Open the Build menu and place a Harvester on the lepton field. It will
-      collect electrons automatically - you will need a steady supply of them for
-      hydrogen later.
+      collect electrons automatically creating a steady supply of them for hydrogen
+      later.
     portrait: {fileID: 0}
     pauseGame: 1
     highlightTarget: 
