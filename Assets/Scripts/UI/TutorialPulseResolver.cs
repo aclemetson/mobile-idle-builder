@@ -19,7 +19,7 @@ namespace MobileIdleBuilder
     /// Build-menu Place buttons are named "btn-place-&lt;building or field id&gt;"; they only exist once the
     /// Builder list has been built, so a missing one resolves to the Builder's own button.
     /// "btn-place-conveyor" is the round belt-tool button on the HUD (#649), always in the tree, so it
-    /// resolves to itself.
+    /// resolves to itself, or to the close button of an open panel that covers it.
     /// </summary>
     public static class TutorialPulseResolver
     {
@@ -99,6 +99,15 @@ namespace MobileIdleBuilder
                     return root.Q(DrawerHandle) ?? target;
                 break;
             }
+
+            // Under an open slide panel (the belt button): guide to closing the panel.
+            if (target.parent != null)
+                for (int i = target.parent.IndexOf(target) + 1; i < target.parent.childCount; i++)
+                {
+                    var above = target.parent[i];
+                    if (above.ClassListContains("slide-panel") && !IsHidden(above))
+                        return above.Q(className: "close-btn") ?? target;
+                }
 
             return target;
         }

@@ -141,6 +141,15 @@
             </ui:ScrollView>
         </ui:VisualElement>
 
+        <!-- ═══ BELT TOOL BUTTON (#649; ModeBarsSubController) ═══
+             Always-on round button for the conveyor tool, bottom right inside the safe area, below the
+             inspector card (bottom: 72px). Tap enters conveyor mode, tap again (lit) leaves it. Named
+             btn-place-conveyor so the tutorial steps that pulse the belt tool point straight at it. Hidden
+             before the main tutorial's first belt step and while placing a building or deconstructing.
+             In stream worlds (Chemistry) the same tool draws channels.
+             Placed before the slide panels, so an open menu covers it instead of the other way round. -->
+        <ui:Button name="btn-place-conveyor" text="" tooltip="Conveyor Belt" class="conveyor-toggle glyph-host blocks-world-input hidden"><MobileIdleBuilder.GlyphIcon icon="Belt" /></ui:Button>
+
         <!-- ═══ RECIPE PANEL ═══ -->
         <ui:VisualElement name="recipe-panel" class="slide-panel hidden">
             <ui:VisualElement name="panel-header" class="panel-header">
@@ -699,14 +708,6 @@
                 <ui:Button name="btn-game-update-ok" text="OK" class="craft-btn" />
             </ui:VisualElement>
         </ui:VisualElement>
-
-        <!-- ═══ BELT TOOL BUTTON (#649; ModeBarsSubController) ═══
-             Always-on round button for the conveyor tool, bottom right inside the safe area, below the
-             inspector card (bottom: 72px). Tap enters conveyor mode, tap again (lit) leaves it. Named
-             btn-place-conveyor so the tutorial steps that pulse the belt tool point straight at it. Hidden
-             before the main tutorial's first belt step and while placing a building or deconstructing.
-             In stream worlds (Chemistry) the same tool draws channels. -->
-        <ui:Button name="btn-place-conveyor" text="" tooltip="Conveyor Belt" class="conveyor-toggle glyph-host blocks-world-input hidden"><MobileIdleBuilder.GlyphIcon icon="Belt" /></ui:Button>
 
         <!-- ═══ COMPASS (HudChromeSubController) ═══
              Right edge, under the Entropy Surge icon slot and above the slide panels (they start at 35%).
