@@ -973,6 +973,25 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(1, GetStepIndex());
         }
 
+        [Test]
+        public void BuildingRecipeSet_WithCell_AdvancesOnlyOnceMovedThere()
+        {
+            var step = RecipeSetStep("chem_loop_synth", buildingType: 2, recipeId: 31);
+            step.advanceCondition.requireCell = true;
+            step.advanceCondition.cell        = new Vector2Int(8, 8);
+            MakeFlow(step, UiEventStep("next", "x"));
+            SetStepIndex(0);
+            var synth = CreateBuildingWithRecipe(buildingType: 2, recipeId: 31);
+            _em.AddComponentData(synth, new GridPosition { Cell = new Unity.Mathematics.int2(5, 9) });
+
+            _world.Update();
+            Assert.AreEqual(0, GetStepIndex(), "still on the stream");
+
+            _em.SetComponentData(synth, new GridPosition { Cell = new Unity.Mathematics.int2(8, 8) });
+            _world.Update();
+            Assert.AreEqual(1, GetStepIndex(), "moved into the loop");
+        }
+
         // ── Reward entropy ────────────────────────────────────────────────────
 
         [Test]

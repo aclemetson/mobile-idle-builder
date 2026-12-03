@@ -1,0 +1,586 @@
+<title>Architect Dialogue Editor</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a script reader. Sticky toolbar; section rail on the left (a scrolling chip row on phones);
+   cards in play order, each pairing the tutorial step (left) with the Architect's lines as speech panels (right).
+   Same tokens and faces as the Research Tree editor so the project's tools read as one set. */
+:root {
+  --bg: #eef1f5; --panel: #ffffff; --sunk: #f6f8fb; --ink: #141820; --ink-2: #4b5363; --ink-3: #6f7788;
+  --rule: #d9dee7; --accent: #2a78d6; --accent-ink: #ffffff; --speech: #f1f6fd; --speech-edge: #bcd3ef;
+  --warn: #9a6514; --crit: #c53030; --good: #1f8a4c; --changed: #d4561f; --changed-bg: rgba(235,104,52,.08);
+  --f-display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1216; --panel: #1b2027; --sunk: #151a20; --ink: #e9edf3; --ink-2: #b2bac7; --ink-3: #8a93a1;
+  --rule: #2b323c; --accent: #3987e5; --accent-ink: #ffffff; --speech: #18212d; --speech-edge: #2c4561;
+  --warn: #d69e2e; --crit: #f0605d; --good: #3fb36f; --changed: #e8753f; --changed-bg: rgba(232,117,63,.10); color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1216; --panel: #1b2027; --sunk: #151a20; --ink: #e9edf3; --ink-2: #b2bac7; --ink-3: #8a93a1;
+  --rule: #2b323c; --accent: #3987e5; --accent-ink: #ffffff; --speech: #18212d; --speech-edge: #2c4561;
+  --warn: #d69e2e; --crit: #f0605d; --good: #3fb36f; --changed: #e8753f; --changed-bg: rgba(232,117,63,.10); color-scheme: dark }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.5 var(--f-body); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--panel); }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+  padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  background: var(--panel); border-bottom: 1px solid var(--rule); }
+.bar h1 { font: 600 18px var(--f-display); margin: 0; letter-spacing: .01em; }
+.bar .meta { font: 12px var(--f-mono); color: var(--ink-3); }
+.spacer { flex: 1; }
+.status { font-size: 13px; color: var(--ink-2); }
+.status.dirty { color: var(--changed); } .status.ok { color: var(--good); } .status.err { color: var(--crit); }
+button { font: 500 13px var(--f-body); border-radius: 6px; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); padding: 6px 11px; cursor: pointer; }
+button:hover { border-color: var(--ink-3); }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button.ghost { border-color: transparent; background: transparent; color: var(--ink-2); padding: 4px 7px; }
+button.ghost:hover { border-color: var(--rule); color: var(--ink); }
+button.danger { color: var(--crit); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+:is(button, input, select, textarea):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+input, select, textarea { font: inherit; color: var(--ink); background: var(--sunk); border: 1px solid var(--rule); border-radius: 6px; }
+input[type=search] { padding: 6px 9px; width: 220px; max-width: 100%; }
+label.check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); cursor: pointer; }
+
+.layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 24px; max-width: 1180px; margin: 0 auto;
+  padding-block: 20px 60px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.rail { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 72px); align-self: start; display: grid; gap: 18px; min-width: 0; }
+.rail h2 { font: 600 11px var(--f-body); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); margin: 0 0 6px; }
+.nav { display: grid; gap: 2px; }
+.nav a { display: flex; justify-content: space-between; gap: 8px; padding: 6px 9px; border-radius: 6px; color: var(--ink); text-decoration: none; font-size: 13.5px; }
+.nav a:hover { background: var(--panel); }
+.nav .n { font: 12px var(--f-mono); color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nav .n b { color: var(--changed); font-weight: 500; }
+.langs { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: 500 12px var(--f-mono); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--rule); color: var(--ink-2); background: var(--panel); }
+.rail p, .muted { color: var(--ink-3); font-size: 12.5px; margin: 6px 0 0; }
+.vers { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 12.5px; color: var(--ink-2); }
+
+main { min-width: 0; display: grid; gap: 34px; }
+.sec-head { display: grid; gap: 4px; margin-bottom: 12px; }
+.sec-head h2 { font: 600 20px var(--f-display); margin: 0; scroll-margin-top: 90px; text-wrap: balance; }
+.sec-head p { margin: 0; color: var(--ink-2); max-width: 70ch; }
+.cards { display: grid; gap: 12px; }
+.card { display: grid; grid-template-columns: 190px minmax(0, 1fr); background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+.card.changed { border-color: var(--changed); box-shadow: inset 3px 0 0 var(--changed); }
+.card.retired { opacity: .8; }
+.step { padding: 14px; border-right: 1px solid var(--rule); background: var(--sunk); display: grid; align-content: start; gap: 6px; min-width: 0; }
+.step .no { font: 500 11px var(--f-mono); color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; }
+.step .lab { font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.step .id { font: 11.5px var(--f-mono); color: var(--ink-3); overflow-wrap: anywhere; }
+.step .trig { font-size: 12.5px; color: var(--ink-2); }
+.tag { display: inline-block; font: 500 11px var(--f-body); padding: 1px 7px; border-radius: 999px; border: 1px solid var(--rule); color: var(--ink-2); justify-self: start; }
+.tag.chg { color: var(--changed); border-color: var(--changed); }
+.tag.pause { color: var(--accent); border-color: var(--accent); }
+.body { padding: 14px; display: grid; gap: 10px; min-width: 0; }
+.lines { display: grid; gap: 10px; }
+.line { background: var(--speech); border: 1px solid var(--speech-edge); border-radius: 4px 12px 12px 12px; padding: 8px 10px 6px; display: grid; gap: 6px; }
+.line.changed { background: var(--changed-bg); border-color: var(--changed); }
+.line-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 12px; color: var(--ink-3); }
+.line-head input.speaker { font: 600 12.5px var(--f-display); color: var(--accent); background: transparent; border-color: transparent; padding: 1px 4px; width: 15ch; }
+.line-head input.speaker:hover, .line-head input.speaker:focus { border-color: var(--rule); background: var(--panel); }
+.line-head .pos { font: 11.5px var(--f-mono); font-variant-numeric: tabular-nums; }
+.line-head .tools { margin-left: auto; display: flex; gap: 2px; }
+textarea { width: 100%; resize: vertical; padding: 7px 9px; line-height: 1.5; min-height: 2.6em; field-sizing: content; }
+.line textarea { background: var(--panel); }
+.line-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 12px; color: var(--ink-3); }
+.line-foot select { font-size: 12px; padding: 2px 4px; }
+.count { font: 11.5px var(--f-mono); font-variant-numeric: tabular-nums; }
+.count.long { color: var(--warn); }
+.count.empty { color: var(--crit); }
+.hint { display: grid; gap: 4px; }
+.hint label { font: 600 11px var(--f-body); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); }
+.hint.changed textarea { border-color: var(--changed); background: var(--changed-bg); }
+.card-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.same { font-size: 12.5px; color: var(--ink-3); }
+.preview { font-size: 13px; line-height: 1.5; color: var(--ink-2); background: var(--sunk); border-radius: 6px; padding: 5px 9px; overflow-wrap: anywhere; }
+.preview .lbl { font: 600 10.5px var(--f-body); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); margin-right: 6px; }
+.preview .ref { color: var(--accent); font-weight: 600; }
+.preview .bad { color: var(--crit); font-weight: 600; text-decoration: underline wavy; }
+.ac { position: fixed; z-index: 20; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 10px 28px rgba(0,0,0,.22);
+  max-height: 300px; overflow: auto; width: min(480px, calc(100vw - 32px)); padding: 4px; }
+.ac-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 12px; padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+.ac-row.on { background: var(--speech); outline: 1px solid var(--speech-edge); }
+.ac-tok { font: 12.5px var(--f-mono); color: var(--ink); overflow-wrap: anywhere; }
+.ac-val { font: 600 12.5px var(--f-mono); color: var(--accent); text-align: right; font-variant-numeric: tabular-nums; }
+.ac-desc { grid-column: 1 / -1; font-size: 12px; color: var(--ink-3); }
+.ac-head { font-size: 12px; color: var(--ink-3); padding: 5px 8px; }
+.ac-head code, .refhelp code { font: 12px var(--f-mono); color: var(--ink-2); }
+.refhelp { display: grid; gap: 4px; font-size: 12.5px; color: var(--ink-2); }
+.refhelp dl { margin: 4px 0 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 8px; }
+.refhelp dt { font: 500 12px var(--f-mono); color: var(--ink); }
+.refhelp dd { margin: 0; color: var(--ink-3); overflow-wrap: anywhere; }
+.empty-state { padding: 18px; border: 1px dashed var(--rule); border-radius: 10px; color: var(--ink-3); }
+@media (max-width: 860px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .rail { position: static; }
+  .nav { grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; }
+  .card { grid-template-columns: minmax(0, 1fr); }
+  .step { border-right: 0; border-bottom: 1px solid var(--rule); }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+
+<header class="bar">
+  <h1>Architect Dialogue</h1>
+  <span class="meta" id="meta"></span>
+  <span class="spacer"></span>
+  <input type="search" id="find" placeholder="Search lines, hints, ids" aria-label="Search dialogue">
+  <label class="check"><input type="checkbox" id="onlyChanged"> Changed only</label>
+  <span class="status" id="status" role="status">Loading saved edits…</span>
+  <button id="resetBtn" class="danger">Reset all</button>
+  <button id="saveBtn" class="primary" disabled>Save</button>
+</header>
+
+<div class="layout">
+  <aside class="rail">
+    <div><h2>Play order</h2><nav class="nav" id="nav"></nav></div>
+    <div>
+      <h2>Languages</h2>
+      <div class="langs" id="langs"></div>
+      <p id="langNote"></p>
+    </div>
+    <div class="refhelp">
+      <h2>Game values</h2>
+      <span>Type <code>$</code> in any line or hint to insert a value from the game data, such as <code>$helium_4.value</code>. The game fills in the current number, so the text never goes stale.</span>
+      <dl id="refKinds"></dl>
+    </div>
+    <div>
+      <h2>How saving works</h2>
+      <p>Save keeps your edits here. Then ask Claude to apply them: Claude writes them into the game data, updates every translation for the lines you changed, runs the tests and opens a PR.</p>
+    </div>
+    <div><h2>Saved versions</h2><ul class="vers" id="vers"><li class="muted">Loading…</li></ul></div>
+  </aside>
+  <main id="main"></main>
+</div>
+
+<script>
+const BASE = /*BASELINE*/null;
+const LONG = 240;
+// Game-data references: mirrors Assets/Scripts/UI/DialogueTokens.cs and scripts/dialogue_tokens.py.
+const TK = BASE.tokens;
+const TOKEN_RE = /\$(?:(item|recipe|research|building|field|step)\.)?([a-z0-9_]+)\.([a-z]+)/g;
+const lookupTok = (kind, id, prop) => { const e = (TK.catalog[kind] || {})[id]; return e && prop in e ? e[prop] : null; };
+function firstKind(id, prop) { for (const k of TK.order) if (lookupTok(k, id, prop) != null) return k; return null; }
+function resolveTok(kind, id, prop) { kind = kind || firstKind(id, prop); return kind ? lookupTok(kind, id, prop) : null; }
+const hasRef = text => /\$[a-z]/i.test(text);
+const resolvedText = text => text.replace(TOKEN_RE, (m, k, i, p) => resolveTok(k, i, p) ?? m);
+function badRefs(text) { const out = []; for (const m of text.matchAll(TOKEN_RE)) if (resolveTok(m[1], m[2], m[3]) == null) out.push(m[0]); return out; }
+function previewHtml(text) {
+  let out = "", last = 0;
+  for (const m of text.matchAll(TOKEN_RE)) {
+    const v = resolveTok(m[1], m[2], m[3]);
+    out += esc(text.slice(last, m.index)) + (v == null ? `<span class="bad" title="No such game value">${esc(m[0])}</span>` : `<span class="ref" title="${esc(m[0])}">${esc(v)}</span>`);
+    last = m.index + m[0].length;
+  }
+  return `<span class="lbl">Player sees</span>` + out + esc(text.slice(last));
+}
+const SUGG = [];
+for (const kind of TK.order) for (const [id, props] of Object.entries(TK.catalog[kind] || {})) for (const [prop, val] of Object.entries(props)) {
+  const tok = firstKind(id, prop) === kind ? `$${id}.${prop}` : `$${kind}.${id}.${prop}`;
+  const name = props.name || id;
+  SUGG.push({ tok, kind, id, prop, val, name, desc: `${name} · ${TK.props[kind][prop]} · ${kind}`,
+              key: tok.slice(1), nameKey: name.toLowerCase().replace(/[^a-z0-9]+/g, "_") });
+}
+const clone = o => JSON.parse(JSON.stringify(o));
+let cur = { dialogues: clone(BASE.dialogues), hints: {} };
+const baseHints = {};
+for (const s of BASE.sections) for (const c of s.cards) if (c.hint !== null && c.hintKey) baseHints[c.hintKey] = c.hint;
+cur.hints = clone(baseHints);
+let db = null, savedSig = "", versionRows = null;
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const dlgChanged = id => id && !same(cur.dialogues[id], BASE.dialogues[id]);
+const hintChanged = k => k && k in baseHints && cur.hints[k] !== baseHints[k];
+const cardChanged = c => (!c.repeat && dlgChanged(c.dialogue)) || hintChanged(c.hintKey);
+function diff() {
+  const dialogues = {}, hints = {};
+  for (const id in cur.dialogues) if (dlgChanged(id)) dialogues[id] = cur.dialogues[id];
+  for (const k in cur.hints) if (hintChanged(k)) hints[k] = cur.hints[k];
+  return { dialogues, hints };
+}
+const sig = () => JSON.stringify(diff());
+
+// ── Rendering ──────────────────────────────────────────────
+const main = document.getElementById("main");
+const cardEls = new Map();   // card index key -> element
+
+function selectHtml(cls, value, options, empty) {
+  const opts = [...new Set([...(value ? [value] : []), ...options])];
+  return `<select class="${cls}"><option value="">${empty}</option>${opts.map(o => `<option value="${esc(o)}"${o === value ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
+}
+function lineHtml(id, l, i, n) {
+  const baseL = (BASE.dialogues[id] || [])[i];
+  const ch = !same(l, baseL);
+  const len = resolvedText(l.text).length;
+  return `<div class="line${ch ? " changed" : ""}" data-i="${i}">
+    <div class="line-head">
+      <input class="speaker" list="speakers" value="${esc(l.speaker_name)}" aria-label="Speaker, line ${i + 1}">
+      <span class="pos">${i + 1}/${n}</span>
+      <span class="tools">
+        <button class="ghost" data-act="up" ${i === 0 ? "disabled" : ""} aria-label="Move line ${i + 1} up">↑</button>
+        <button class="ghost" data-act="down" ${i === n - 1 ? "disabled" : ""} aria-label="Move line ${i + 1} down">↓</button>
+        <button class="ghost danger" data-act="del" ${n === 1 ? "disabled" : ""} aria-label="Delete line ${i + 1}">Delete</button>
+      </span>
+    </div>
+    <textarea class="text" rows="2" aria-label="Line ${i + 1} text" spellcheck="true">${esc(l.text)}</textarea>
+    <div class="preview"${hasRef(l.text) ? "" : " hidden"}>${hasRef(l.text) ? previewHtml(l.text) : ""}</div>
+    <div class="line-foot">
+      <span class="count${len === 0 ? " empty" : len > LONG ? " long" : ""}">${len} chars${len > LONG ? " · long" : ""}${len === 0 ? " · empty" : ""}</span>
+      <label class="check"><input type="checkbox" class="pause"${l.pause_game ? " checked" : ""}> Pauses game</label>
+      <label class="check">Highlight ${selectHtml("target", l.highlight_target, BASE.targets, "none")}</label>
+      <label class="check">Action ${selectHtml("action", l.action, BASE.actions, "none")}</label>
+    </div>
+  </div>`;
+}
+function cardHtml(c) {
+  const lines = c.dialogue ? cur.dialogues[c.dialogue] || [] : [];
+  const pauses = lines.some(l => l.pause_game);
+  const ch = cardChanged(c);
+  const left = `<div class="step">
+      ${c.no ? `<span class="no">Step ${c.no}</span>` : ""}
+      <span class="lab">${esc(c.label)}</span>
+      ${c.step ? `<span class="id">${esc(c.step)}</span>` : ""}
+      ${c.trigger ? `<span class="trig">${esc(c.trigger)}</span>` : ""}
+      ${c.dialogue ? `<span class="id">dialogue: ${esc(c.dialogue)}</span>` : ""}
+      ${pauses ? `<span class="tag pause" title="If any line pauses, the whole dialogue pauses from its first line until it closes.">Pauses game</span>` : ""}
+      ${ch ? `<span class="tag chg">Changed</span>` : ""}
+    </div>`;
+  let body = "";
+  if (c.dialogue && c.repeat) body += `<p class="same">Plays <b>${esc(c.dialogue)}</b> again; edit it at its first step.</p>`;
+  else if (c.dialogue) body += `<div class="lines">${lines.map((l, i) => lineHtml(c.dialogue, l, i, lines.length)).join("")}</div>`;
+  else body += `<p class="same">No dialogue on this step, only the hint.</p>`;
+  if (c.hint !== null && c.hintKey) body += `<div class="hint${hintChanged(c.hintKey) ? " changed" : ""}"><label for="h-${esc(c.hintKey)}">Hint bar</label>
+      <textarea class="hinttext" id="h-${esc(c.hintKey)}" rows="1">${esc(cur.hints[c.hintKey])}</textarea>
+      <div class="preview"${hasRef(cur.hints[c.hintKey]) ? "" : " hidden"}>${hasRef(cur.hints[c.hintKey]) ? previewHtml(cur.hints[c.hintKey]) : ""}</div></div>`;
+  const foot = [];
+  if (c.dialogue && !c.repeat) foot.push(`<button data-act="add">Add line</button>`);
+  if (ch) foot.push(`<button class="ghost" data-act="revert">Revert card</button>`);
+  if (foot.length) body += `<div class="card-foot">${foot.join("")}</div>`;
+  return left + `<div class="body">${body}</div>`;
+}
+function renderCard(el) {
+  const c = el._card;
+  el.innerHTML = cardHtml(c);
+  el.classList.toggle("changed", cardChanged(c));
+}
+function render() {
+  main.innerHTML = "";
+  cardEls.clear();
+  for (const s of BASE.sections) {
+    const sec = document.createElement("section");
+    sec.dataset.sec = s.id;
+    sec.innerHTML = `<div class="sec-head"><h2 id="sec-${esc(s.id)}">${esc(s.name)}</h2><p>${esc(s.note)}</p></div><div class="cards"></div>`;
+    const box = sec.querySelector(".cards");
+    s.cards.forEach((c, i) => {
+      const el = document.createElement("article");
+      el.className = "card" + (s.id === "retired" ? " retired" : "");
+      el._card = c; el._sec = s.id;
+      renderCard(el);
+      box.appendChild(el);
+      cardEls.set(`${s.id}:${i}`, el);
+    });
+    if (!s.cards.length) box.innerHTML = `<div class="empty-state">Nothing here.</div>`;
+    main.appendChild(sec);
+  }
+  const dl = document.createElement("datalist"); dl.id = "speakers";
+  dl.innerHTML = BASE.speakers.map(s => `<option value="${esc(s)}">`).join("");
+  main.appendChild(dl);
+  applyFilter(); renderNav();
+}
+function cardsFor(id) { return [...cardEls.values()].filter(el => el._card.dialogue === id && !el._card.repeat); }
+function refreshDialogue(id, full) {
+  // Re-render cards showing this dialogue (full) or just their changed markers (typing, keeps focus).
+  for (const el of cardsFor(id)) {
+    if (full) { renderCard(el); continue; }
+    el.classList.toggle("changed", cardChanged(el._card));
+    el.querySelectorAll(".line").forEach(lineEl => {
+      const i = +lineEl.dataset.i, l = cur.dialogues[id][i];
+      lineEl.classList.toggle("changed", !same(l, (BASE.dialogues[id] || [])[i]));
+      const len = resolvedText(l.text).length, cnt = lineEl.querySelector(".count");
+      setPreview(lineEl.querySelector(".preview"), l.text);
+      cnt.textContent = `${len} chars${len > LONG ? " · long" : ""}${len === 0 ? " · empty" : ""}`;
+      cnt.className = "count" + (len === 0 ? " empty" : len > LONG ? " long" : "");
+    });
+    syncCardTags(el);
+  }
+  afterEdit();
+}
+function setPreview(box, text) {
+  if (!box) return;
+  box.hidden = !hasRef(text);
+  box.innerHTML = box.hidden ? "" : previewHtml(text);
+}
+function syncCardTags(el) {
+  const c = el._card, step = el.querySelector(".step");
+  const lines = c.dialogue ? cur.dialogues[c.dialogue] || [] : [];
+  const want = [lines.some(l => l.pause_game) ? "pause" : "", cardChanged(c) ? "chg" : ""];
+  step.querySelectorAll(".tag").forEach(t => t.remove());
+  if (want[0]) step.insertAdjacentHTML("beforeend", `<span class="tag pause" title="If any line pauses, the whole dialogue pauses from its first line until it closes.">Pauses game</span>`);
+  if (want[1]) step.insertAdjacentHTML("beforeend", `<span class="tag chg">Changed</span>`);
+  const foot = el.querySelector(".card-foot");
+  const hasRevert = !!el.querySelector('[data-act="revert"]');
+  if (want[1] && !hasRevert) {
+    if (foot) foot.insertAdjacentHTML("beforeend", `<button class="ghost" data-act="revert">Revert card</button>`);
+    else el.querySelector(".body").insertAdjacentHTML("beforeend", `<div class="card-foot"><button class="ghost" data-act="revert">Revert card</button></div>`);
+  } else if (!want[1] && hasRevert) el.querySelector('[data-act="revert"]').remove();
+}
+function renderNav() {
+  const nav = document.getElementById("nav");
+  nav.innerHTML = BASE.sections.map(s => {
+    const lines = s.cards.reduce((a, c) => a + (c.dialogue && !c.repeat ? (cur.dialogues[c.dialogue] || []).length : 0), 0);
+    const chg = s.cards.filter(cardChanged).length;
+    return `<a href="#sec-${esc(s.id)}"><span>${esc(s.name)}</span><span class="n">${lines} lines${chg ? ` · <b>${chg} changed</b>` : ""}</span></a>`;
+  }).join("");
+}
+function applyFilter() {
+  const q = document.getElementById("find").value.trim().toLowerCase();
+  const only = document.getElementById("onlyChanged").checked;
+  for (const sec of main.querySelectorAll("section")) {
+    let shown = 0;
+    for (const el of sec.querySelectorAll(".card")) {
+      const c = el._card;
+      const hay = [c.label, c.step, c.dialogue, c.trigger, c.hintKey ? cur.hints[c.hintKey] : "",
+                   ...(c.dialogue ? (cur.dialogues[c.dialogue] || []).flatMap(l => [l.text, resolvedText(l.text)]) : [])].join(" ").toLowerCase();
+      const ok = (!q || hay.includes(q)) && (!only || cardChanged(c));
+      el.hidden = !ok; if (ok) shown++;
+    }
+    sec.hidden = (q || only) && shown === 0;
+  }
+}
+
+// ── Editing ───────────────────────────────────────────────
+main.addEventListener("input", e => {
+  const el = e.target.closest(".card"); if (!el) return;
+  const c = el._card;
+  if (e.target.classList.contains("hinttext")) {
+    cur.hints[c.hintKey] = e.target.value;
+    setPreview(el.querySelector(".hint .preview"), e.target.value);
+    el.querySelector(".hint").classList.toggle("changed", hintChanged(c.hintKey));
+    el.classList.toggle("changed", cardChanged(c)); syncCardTags(el); afterEdit(); return;
+  }
+  const lineEl = e.target.closest(".line"); if (!lineEl) return;
+  const l = cur.dialogues[c.dialogue][+lineEl.dataset.i];
+  if (e.target.classList.contains("text")) l.text = e.target.value;
+  else if (e.target.classList.contains("speaker")) l.speaker_name = e.target.value;
+  else return;
+  refreshDialogue(c.dialogue, false);
+});
+main.addEventListener("change", e => {
+  const el = e.target.closest(".card"); const lineEl = e.target.closest(".line"); if (!el || !lineEl) return;
+  const c = el._card, l = cur.dialogues[c.dialogue][+lineEl.dataset.i];
+  if (e.target.classList.contains("pause")) l.pause_game = e.target.checked;
+  else if (e.target.classList.contains("target")) l.highlight_target = e.target.value;
+  else if (e.target.classList.contains("action")) l.action = e.target.value;
+  else return;
+  refreshDialogue(c.dialogue, false);
+});
+main.addEventListener("click", e => {
+  const btn = e.target.closest("button[data-act]"); if (!btn) return;
+  const el = btn.closest(".card"), c = el._card, act = btn.dataset.act;
+  const lines = c.dialogue ? cur.dialogues[c.dialogue] : null;
+  const i = btn.closest(".line") ? +btn.closest(".line").dataset.i : -1;
+  if (act === "up" && i > 0) [lines[i - 1], lines[i]] = [lines[i], lines[i - 1]];
+  else if (act === "down" && i < lines.length - 1) [lines[i + 1], lines[i]] = [lines[i], lines[i + 1]];
+  else if (act === "del" && lines.length > 1) lines.splice(i, 1);
+  else if (act === "add") {
+    const last = lines[lines.length - 1] || {};
+    lines.push({ speaker_name: last.speaker_name || BASE.speakers[0] || "The Architect", text: "", portrait_path: last.portrait_path || "TODO",
+                 pause_game: false, highlight_target: "", action: "" });
+  } else if (act === "revert") {
+    if (c.dialogue && !c.repeat) cur.dialogues[c.dialogue] = clone(BASE.dialogues[c.dialogue]);
+    if (c.hintKey && c.hintKey in baseHints) cur.hints[c.hintKey] = baseHints[c.hintKey];
+  } else return;
+  if (c.dialogue && !c.repeat) refreshDialogue(c.dialogue, true); else { renderCard(el); afterEdit(); }
+  if (act === "revert" && c.hintKey) renderCard(el);
+  if (act === "add") { const ta = el.querySelectorAll(".line textarea.text"); ta[ta.length - 1]?.focus(); }
+});
+let navTimer = null;
+function afterEdit() { updateStatus(); clearTimeout(navTimer); navTimer = setTimeout(renderNav, 250); }
+
+// ── Autocomplete for $references ───────────────────────────
+const ac = document.createElement("div");
+ac.className = "ac"; ac.hidden = true; ac.setAttribute("role", "listbox"); ac.id = "acList";
+document.body.appendChild(ac);
+let acState = null;   // { ta, start, end, rows, on }
+function acClose() { ac.hidden = true; acState = null; }
+function acRank(q) {
+  if (!q) return [];
+  const [head] = q.split(".");
+  const scored = [];
+  for (const s of SUGG) {
+    let score = -1;
+    if (s.key.startsWith(q)) score = 0;
+    else if (q.includes(".") ? s.key.includes(q) : s.id.startsWith(head)) score = 1;
+    else if (s.nameKey.includes(head) || s.key.includes(head)) score = 2;
+    if (score < 0) continue;
+    scored.push([score + (s.prop === "name" ? 0.5 : 0), s]);
+  }
+  scored.sort((a, b) => a[0] - b[0] || a[1].key.length - b[1].key.length || a[1].key.localeCompare(b[1].key));
+  return scored.slice(0, 40).map(x => x[1]);
+}
+function acRender() {
+  const { rows, on, q } = acState;
+  if (!q) {
+    ac.innerHTML = `<div class="ac-head">Start typing a name: <code>$hydrogen.value</code>, <code>$fusion_i.cost</code>, <code>$helium_4.time</code>. Esc closes.</div>`;
+  } else if (!rows.length) {
+    ac.innerHTML = `<div class="ac-head">No game value matches <code>$${esc(q)}</code>.</div>`;
+  } else {
+    ac.innerHTML = rows.map((s, i) => `<div class="ac-row${i === on ? " on" : ""}" role="option" aria-selected="${i === on}" data-i="${i}">
+      <span class="ac-tok">${esc(s.tok)}</span><span class="ac-val">${esc(s.val)}</span><span class="ac-desc">${esc(s.desc)}</span></div>`).join("");
+    ac.querySelector(".ac-row.on")?.scrollIntoView({ block: "nearest" });
+  }
+  const r = acState.ta.getBoundingClientRect(), h = Math.min(300, ac.scrollHeight || 300);
+  const below = r.bottom + 4 + h < window.innerHeight;
+  ac.style.top = (below ? r.bottom + 4 : Math.max(4, r.top - 4 - h)) + "px";
+  ac.style.left = Math.max(8, Math.min(r.left, window.innerWidth - ac.offsetWidth - 8)) + "px";
+  ac.hidden = false;
+}
+function acCheck(ta) {
+  if (ta.selectionStart !== ta.selectionEnd) return acClose();
+  const pos = ta.selectionStart, before = ta.value.slice(0, pos);
+  const m = before.match(/\$([a-z0-9_.]*)$/i);
+  if (!m) return acClose();
+  const tail = ta.value.slice(pos).match(/^[a-z0-9_.]*/i)[0];
+  const q = (m[1] + tail).toLowerCase();
+  const prev = acState && acState.ta === ta && acState.q === q ? acState.on : 0;
+  const rows = acRank(q);
+  acState = { ta, start: pos - m[0].length, end: pos + tail.length, q, rows, on: Math.min(prev, Math.max(0, rows.length - 1)) };
+  acRender();
+}
+function acAccept(i) {
+  if (!acState || !acState.rows[i]) return;
+  const { ta, start, end } = acState, tok = acState.rows[i].tok;
+  ta.value = ta.value.slice(0, start) + tok + ta.value.slice(end);
+  const caret = start + tok.length;
+  ta.setSelectionRange(caret, caret);
+  acClose();
+  ta.dispatchEvent(new Event("input", { bubbles: true }));
+  acClose();
+  ta.focus();
+}
+const isRefField = el => el?.matches?.("textarea.text, textarea.hinttext");
+main.addEventListener("input", e => { if (isRefField(e.target) && e.isTrusted) acCheck(e.target); });
+main.addEventListener("click", e => { if (isRefField(e.target)) acCheck(e.target); });
+main.addEventListener("keyup", e => { if (isRefField(e.target) && ["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) acCheck(e.target); });
+main.addEventListener("keydown", e => {
+  if (!acState || e.target !== acState.ta) return;
+  const n = acState.rows.length;
+  if (e.key === "Escape") { e.preventDefault(); acClose(); }
+  else if (e.key === "ArrowDown" && n) { e.preventDefault(); acState.on = (acState.on + 1) % n; acRender(); }
+  else if (e.key === "ArrowUp" && n) { e.preventDefault(); acState.on = (acState.on - 1 + n) % n; acRender(); }
+  else if ((e.key === "Enter" || e.key === "Tab") && n) { e.preventDefault(); acAccept(acState.on); }
+});
+main.addEventListener("focusout", e => { if (acState && e.target === acState.ta) setTimeout(() => { if (document.activeElement !== acState?.ta) acClose(); }, 150); });
+ac.addEventListener("mousedown", e => { e.preventDefault(); const row = e.target.closest(".ac-row"); if (row) acAccept(+row.dataset.i); });
+window.addEventListener("scroll", () => { if (acState) acRender(); }, true);
+window.addEventListener("resize", () => { if (acState) acRender(); });
+
+// ── Status, save, load ─────────────────────────────────────
+function counts() { const d = diff(); return { d: Object.keys(d.dialogues).length, h: Object.keys(d.hints).length }; }
+function updateStatus(msg, kind) {
+  const s = document.getElementById("status"), dirty = sig() !== savedSig;
+  document.getElementById("saveBtn").disabled = !db || !dirty;
+  if (msg) { s.textContent = msg; s.className = "status " + (kind || ""); return; }
+  const { d, h } = counts();
+  const what = d + h ? `${d} dialogue${d === 1 ? "" : "s"}, ${h} hint${h === 1 ? "" : "s"} changed` : "No changes from the game";
+  s.textContent = dirty ? `Unsaved: ${what}` : db ? (d + h ? `Saved: ${what}` : what) : "Viewing only: saving isn't available here";
+  s.className = "status " + (dirty ? "dirty" : db ? "ok" : "");
+}
+let flashTimer = null;
+function flash(msg, kind) { updateStatus(msg, kind); clearTimeout(flashTimer); flashTimer = setTimeout(() => updateStatus(), 4000); }
+
+function emptyLines() {
+  const out = [];
+  for (const [id, ls] of Object.entries(diff().dialogues)) ls.forEach((l, i) => { if (!l.text.trim()) out.push(`${id} line ${i + 1}`); });
+  return out;
+}
+async function save() {
+  if (!db) return;
+  const blanks = emptyLines();
+  if (blanks.length) { flash(`Fill in or delete the empty line: ${blanks[0]}`, "err"); return; }
+  const d0 = diff();
+  const unknown = [...Object.values(d0.dialogues).flat().map(l => l.text), ...Object.values(d0.hints)].flatMap(badRefs);
+  if (unknown.length) { flash(`Fix the unknown game value ${unknown[0]} (shown in red) before saving.`, "err"); return; }
+  const btn = document.getElementById("saveBtn"); btn.disabled = true;
+  const d = diff(), c = counts();
+  const body = { savedAt: new Date().toISOString(), baseGenerated: BASE.generated, baseVersion: BASE.version,
+                 dialogueCount: c.d, hintCount: c.h, dialogues: d.dialogues, hints: d.hints };
+  try {
+    await db.doc("edits/working").set(body);
+    await db.collection("versions").add(body);
+    savedSig = sig();
+    flash("Saved. Ask Claude to apply it to the game.", "ok");
+    loadVersions();
+  } catch (e) {
+    flash(e?.code === "quota_exceeded" ? "The save store is full. Ask Claude to clear old versions." : "Couldn't save. Check your connection and try again.", "err");
+    btn.disabled = false;
+  }
+}
+async function loadVersions() {
+  if (!db) return;
+  try { const snap = await db.collection("versions").orderBy("savedAt", "desc").limit(8).get(); versionRows = snap.docs.map(d => d.data()); }
+  catch (e) { versionRows = []; }
+  renderVersions();
+}
+function renderVersions() {
+  const ul = document.getElementById("vers");
+  if (!db) { ul.innerHTML = `<li class="muted">Saving isn't available in this view.</li>`; return; }
+  if (!versionRows) return;
+  if (!versionRows.length) { ul.innerHTML = `<li class="muted">Nothing saved yet.</li>`; return; }
+  ul.innerHTML = "";
+  for (const v of versionRows) {
+    const li = document.createElement("li");
+    li.textContent = `${new Date(v.savedAt).toLocaleString()} · ${v.dialogueCount} dialogues, ${v.hintCount} hints`;
+    ul.appendChild(li);
+  }
+}
+const resetBtn = document.getElementById("resetBtn");
+resetBtn.onclick = () => {
+  if (resetBtn.dataset.armed !== "1") { resetBtn.dataset.armed = "1"; resetBtn.textContent = "Tap again to reset"; setTimeout(() => { resetBtn.dataset.armed = ""; resetBtn.textContent = "Reset all"; }, 4000); return; }
+  resetBtn.dataset.armed = ""; resetBtn.textContent = "Reset all";
+  cur = { dialogues: clone(BASE.dialogues), hints: clone(baseHints) };
+  render(); flash("Back to the game's dialogue. Save to keep it.", "dirty");
+};
+document.getElementById("saveBtn").onclick = save;
+document.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key === "s") { e.preventDefault(); save(); } });
+document.getElementById("find").addEventListener("input", applyFilter);
+document.getElementById("onlyChanged").addEventListener("change", applyFilter);
+
+// ── Start ─────────────────────────────────────────────────
+const nLines = Object.values(BASE.dialogues).reduce((a, l) => a + l.length, 0);
+document.getElementById("meta").textContent = `${Object.keys(BASE.dialogues).length} dialogues · ${nLines} lines · game data ${BASE.version}`;
+const NAMES = { en: "English", es: "Spanish", "pt-BR": "Portuguese (BR)", de: "German", fr: "French" };
+document.getElementById("langs").innerHTML = BASE.languages.map(l => `<span class="chip" title="${esc(NAMES[l] || l)}">${esc(l)}</span>`).join("");
+document.getElementById("langNote").textContent = BASE.languages.length > 1
+  ? "When Claude applies your edits, it rewrites the changed lines in every language listed here."
+  : "English only for now. Once localization lands, Claude also rewrites the changed lines in every language when it applies your edits.";
+document.getElementById("refKinds").innerHTML = TK.order.map(k =>
+  `<dt>${esc(k)}</dt><dd>${Object.keys(TK.props[k]).map(esc).join(", ")}</dd>`).join("") +
+  `<dt>prefix</dt><dd>Two things share an id? Name the kind: <code>$recipe.electrolysis.time</code></dd>`;
+savedSig = sig();
+render();
+(async () => {
+  try { db = window.claude?.use ? await window.claude.use("db") : null; } catch (e) { db = null; }
+  if (!db) { updateStatus(); renderVersions(); return; }
+  const timer = setTimeout(() => flash("Still waiting for your saved edits…", "dirty"), 10000);
+  try {
+    const snap = await db.doc("edits/working").get();
+    clearTimeout(timer);
+    const saved = snap.exists ? snap.data() : null;
+    if (saved && BASE.generated && saved.savedAt < BASE.generated) {
+      flash(`Showing the game's current dialogue. Your save from ${new Date(saved.savedAt).toLocaleString()} was applied.`, "ok");
+    } else if (saved) {
+      for (const [id, ls] of Object.entries(saved.dialogues || {})) if (id in cur.dialogues) cur.dialogues[id] = clone(ls);
+      for (const [k, v] of Object.entries(saved.hints || {})) if (k in baseHints) cur.hints[k] = v;
+      savedSig = sig(); render();
+      flash(`Loaded your save from ${new Date(saved.savedAt).toLocaleString()}`, "ok");
+    } else updateStatus();
+  } catch (e) { clearTimeout(timer); flash("Couldn't load your saved edits. Showing the game's dialogue.", "err"); }
+  loadVersions();
+})();
+</script>

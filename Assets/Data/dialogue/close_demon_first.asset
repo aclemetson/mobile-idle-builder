@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: Good. Those electrons built your first entropy. It is a small number for
-      now.
+    text: Good. Those electrons built your first entropy.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

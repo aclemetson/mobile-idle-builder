@@ -31,9 +31,14 @@ MonoBehaviour:
   - speakerName: The Architect
     text: 'To open Chemistry, work through the task list that appears at the top
       of the screen. Each stage asks for elements: send them to Maxwell''s Demon
-      and they count toward it while still paying entropy. Progress carries over
-      when you prestige, so it takes a few runs. Tap the list to see what the current
-      stage needs.'
+      and they count toward it while still paying entropy.'
+    portrait: {fileID: 0}
+    pauseGame: 0
+    highlightTarget: 
+    action: 
+  - speakerName: The Architect
+    text: Progress carries over when you prestige, so it takes a few runs. Tap the
+      list to see what the current stage needs.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

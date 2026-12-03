@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: 'You have crossed a threshold. Physics forged the elements one nucleus
-      at a time. Out here they come as nature leaves them: hydrogen and oxygen as
-      gases, carbon as graphite, nitrogen in the air.'
+    text: 'Physics forged the elements one nucleus at a time. Out here they come
+      as nature leaves them: hydrogen, nitrogen, and oxygen as gases, and carbon
+      as graphite.'
     portrait: {fileID: 0}
     pauseGame: 1
     highlightTarget: 

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: Deposit all of them. Raw matter yields little on its own - but bind these
+    text: Deposit all of them. Raw matter yields little on its own, but bind these
       quarks into protons and atoms, and the Demon pays far more. That is the path
       ahead.
     portrait: {fileID: 0}

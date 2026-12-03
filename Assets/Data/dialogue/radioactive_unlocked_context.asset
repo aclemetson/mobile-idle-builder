@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: "Radioactive Isotopes research complete. The Radioactive Containment building
+    text: "Radioactive Isotopes research complete. The Radioactive Containment facility
       is now available. Place it before operating the Manipulator for fissile materials
       \u2014 without it, decay products are uncontrolled."
     portrait: {fileID: 0}

@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: "Nucleons are selling. But a proton and an electron together can become
-      something more. The Atom Generator takes one of each and produces hydrogen
-      \u2014 your first complete atom. It is ready to place."
+    text: Nucleons are selling. But a proton and an electron together can become
+      something more. The Atom Generator takes one of each and produces hydrogen.
+      It is ready to place.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

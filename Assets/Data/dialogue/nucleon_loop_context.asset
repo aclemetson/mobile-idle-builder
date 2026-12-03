@@ -15,14 +15,15 @@ MonoBehaviour:
   lines:
   - speakerName: The Architect
     text: Protons selling automatically alongside your electrons. The quark Harvester
-      feeds the Combiner, the Combiner feeds the Demon - income with no tapping required.
+      feeds the Combiner, the Combiner feeds the Demon.
     portrait: {fileID: 0}
     pauseGame: 1
     highlightTarget: 
     action: 
   - speakerName: The Architect
-    text: "The Atom Generator is available \u2014 you researched it when you unlocked
-      Hydrogen Synthesis. Save up 350 entropy and place it."
+    text: The Atom Generator is available. Save up $atomic_assembler.cost entropy
+      and place it. You may be able to use the excess particles in facilities to
+      generate particles manually for an extra boost.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

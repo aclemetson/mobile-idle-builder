@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: "Hydrogen. Atomic number 1. The most abundant element in the observable
-      universe \u2014 and you built two of them from quarks and energy alone."
+    text: Hydrogen. Atomic number 1. The most abundant element in the observable
+      universe, and you built two of them from quarks and energy alone.
     portrait: {fileID: 0}
     pauseGame: 1
     highlightTarget: 

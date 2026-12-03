@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: Field Synthesis costs two hundred and fifty entropy. It lets you place
+    text: Field Synthesis costs $field_synthesis.cost entropy. It lets you place
       new quark and lepton fields wherever there is empty space.
     portrait: {fileID: 0}
     pauseGame: 1

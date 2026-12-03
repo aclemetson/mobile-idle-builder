@@ -21,9 +21,9 @@ MonoBehaviour:
     highlightTarget: 
     action: 
   - speakerName: The Architect
-    text: "The Storage track works the same way \u2014 tap the building again and
-      you will see it below the Speed upgrade. A larger output buffer means the line
-      keeps running while you are offline."
+    text: The Storage track works the same way. Tap the facility again and you will
+      see it below the Speed upgrade. A larger output buffer means the line keeps
+      running while you are offline.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 
