@@ -30,6 +30,9 @@ namespace MobileIdleBuilder
 
         private Toggle _togglePersonalisedAds;   // PrivacyConsent (f2)
         private Toggle _toggleAnalytics;
+        private VisualElement _languageBtns;     // f7: one button per shipped language
+        private Label _languageTitle;
+        private Label _languageNote;
 
         private Button _btnSendFeedback;
         private Button _btnPrivacyPolicy;
@@ -118,6 +121,9 @@ namespace MobileIdleBuilder
             _toggleProgressBars   = root.Q<Toggle>("toggle-progress-bars");
             _togglePersonalisedAds = root.Q<Toggle>("toggle-personalised-ads");
             _toggleAnalytics      = root.Q<Toggle>("toggle-analytics");
+            _languageBtns         = root.Q<VisualElement>("settings-language-btns");
+            _languageTitle        = root.Q<Label>("settings-language-title");
+            _languageNote         = root.Q<Label>("settings-language-note");
             _btnSendFeedback      = root.Q<Button>("btn-send-feedback");
             _btnPrivacyPolicy     = root.Q<Button>("btn-privacy-policy");
             _btnDiscord           = root.Q<Button>("btn-discord");
@@ -159,6 +165,45 @@ namespace MobileIdleBuilder
             if (_btnPlayerName       != null) _btnPlayerName.clicked           += OnPlayerName;
             if (_btnDeleteAccount    != null) _btnDeleteAccount.clicked        += OnDeleteAccount;
             PlayerNameService.OnNameChanged += OnNameChanged;
+            BuildLanguageButtons();
+        }
+
+        // ── Language (f7) ────────────────────────────────────────────────────
+
+        /// <summary>One button per language, each named in its own language, so a player who cannot read the
+        /// current one can still find theirs.</summary>
+        private void BuildLanguageButtons()
+        {
+            if (_languageBtns == null) return;
+            _languageBtns.Clear();
+            foreach (var lang in Loc.Available)
+            {
+                var code = lang.code;
+                var btn = new Button(() => OnLanguagePicked(code)) { text = lang.name, name = "btn-language-" + code };
+                btn.AddToClassList("quality-btn");
+                _languageBtns.Add(btn);
+            }
+            RefreshLanguage();
+        }
+
+        private void OnLanguagePicked(string code)
+        {
+            Loc.SetLanguage(code);
+            RefreshLanguage();
+        }
+
+        private void RefreshLanguage()
+        {
+            if (_languageBtns != null)
+                foreach (var child in _languageBtns.Children())
+                    if (child is Button b) SetQualityActive(b, b.name == "btn-language-" + Loc.Language);
+            if (_languageTitle != null) _languageTitle.text = Loc.T("settings.section.language");
+            if (_languageNote != null)
+            {
+                bool partial = Loc.Language != Loc.English && Loc.Language != Loc.Pseudo;
+                _languageNote.text = partial ? Loc.T("settings.language.partial") : "";
+                _languageNote.style.display = partial ? DisplayStyle.Flex : DisplayStyle.None;
+            }
         }
 
         private void SyncFromSettings()

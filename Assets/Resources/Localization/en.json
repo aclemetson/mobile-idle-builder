@@ -1,0 +1,6 @@
+{
+  "entries": [
+    { "key": "settings.section.language", "text": "LANGUAGE" },
+    { "key": "settings.language.partial", "text": "Translation in progress: some text is still in English." }
+  ]
+}

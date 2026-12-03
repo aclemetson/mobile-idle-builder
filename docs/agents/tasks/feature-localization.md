@@ -1,6 +1,7 @@
 # Feature: Localization system (f7)
 
-**Status:** planned 2026-12-02, started early (schedule had 2027-01-11 to 01-22).
+**Status:** started 2026-12-02 (schedule had 2027-01-11 to 01-22). PR 1 (core) on `feat/f7-loc-core`: `Loc`
+(`Assets/Scripts/Localization/Loc.cs`), Settings language picker, culture-aware `NumberFormat`/`DialogueTokens`, `LocTests`.
 **Size:** L, four PRs (below).
 **Required reading:** `architecture.md`, `data-pipeline.md` (Editing surfaces: dialogue editor, game-value
 references), `ui-toolkit.md`.
@@ -15,8 +16,8 @@ references), `ui-toolkit.md`.
 
 ## Design
 
-- **Tables:** `Assets/Data/Localization/<lang>.json` (`en`, `es`, later `pt-BR`, `de`, `fr`), one flat object
-  `key -> entry`. English entries are `{"text": "..."}`; other languages are `{"text": "...", "src": "<English it
+- **Tables:** `Assets/Resources/Localization/<lang>.json` (+ `languages.json`, the picker's list with native names and cultures) (`en`, `es`, later `pt-BR`, `de`, `fr`), one entry per line
+  under `entries` (JsonUtility-friendly). English entries are `{"key", "text"}`; other languages are `{"text": "...", "src": "<English it
   was translated from>"}`. When the English changes, the entry is **stale**. A stale or missing entry falls back to
   English (an outdated translation could state the wrong rule or number), and the coverage report lists it; the
   apply script retranslates stale entries in the same PR.

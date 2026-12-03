@@ -20,7 +20,7 @@ DATA = ROOT / "Assets" / "Data" / "game_data.json"
 OUT = ROOT / "docs" / "dialogue-editor.html"
 TEMPLATE = Path(__file__).resolve().parent / "dialogue_editor_template.html"
 # Where f7 (localization) is expected to keep per-language string tables. Only used to list languages on the page.
-LOCALE_DIR = ROOT / "Assets" / "Data" / "Localization"
+LOCALE_DIR = ROOT / "Assets" / "Resources" / "Localization"
 
 # Dialogues that C# plays directly, not through a tutorial step.
 CODE_TRIGGERS = {
@@ -38,7 +38,7 @@ def label(step_id):
 def languages():
     langs = ["en"]
     if LOCALE_DIR.is_dir():
-        langs += sorted({p.stem for p in LOCALE_DIR.glob("*.json") if p.stem != "en"})
+        langs += sorted({p.stem for p in LOCALE_DIR.glob("*.json") if p.stem not in ("en", "languages")})
     return langs
 
 
