@@ -10,7 +10,7 @@ namespace MobileIdleBuilder
     /// Simulates item movement along conveyor belt chains.
     ///
     /// The simulation is <see cref="BeltTick"/>, a Burst job run on the main thread. What needs managed code (paying
-    /// surplus sales, the delivery log, the input particles) is listed by the job and done right after it. The
+    /// surplus sales, the delivery log) is listed by the job and done right after it. The
     /// cell lookups (<see cref="BeltTopology"/>) are kept between frames and rebuilt only when a belt or building is
     /// placed, moved, relinked or removed (#277).
     ///
@@ -89,7 +89,7 @@ namespace MobileIdleBuilder
                 ? bs.ItemsPerTile : BeltSettings.DefaultItemsPerTile);
             _tick.Run();
 
-            ShowDeliveries();
+            LogDeliveries();
             if (_tick.Sales.Length > 0) PaySurplus(ref state, clockRate);
         }
 
@@ -134,18 +134,12 @@ namespace MobileIdleBuilder
         // Managed follow-up
         // ----------------------------------------------------------------
 
-        private void ShowDeliveries()
+        // The delivery direction may differ from the belt's own exit direction: logged so the tail is drawn bending
+        // into the input it really feeds.
+        private void LogDeliveries()
         {
-            var particles = BuildingInputFX.Instance;
-            bool show     = particles != null;
             for (int i = 0; i < _tick.Deliveries.Length; i++)
-            {
-                // The delivery direction may differ from the belt's own exit direction: log it so the
-                // tail is drawn bending into the input it really feeds, and aim the input particle burst.
-                var d = _tick.Deliveries[i];
-                if (d.FromTail) TailDeliveryLog.Record(d.Cell, d.Dir);
-                if (show) particles.Trigger(d.Cell, d.Dir, d.ItemID);
-            }
+                TailDeliveryLog.Record(_tick.Deliveries[i].Cell, _tick.Deliveries[i].Dir);
         }
 
         // Surplus sales: the item reached a full input the recipe uses (full-input autosell), or it was
@@ -292,13 +286,11 @@ namespace MobileIdleBuilder
     [BurstCompile]
     internal struct BeltTick : IJob
     {
-        /// <summary>An item that went into a building's input this frame.</summary>
+        /// <summary>A belt's end (or split) put an item into a building's input this frame.</summary>
         public struct Delivery
         {
-            public int2 Cell;       // the belt tile it left
-            public int  Dir;        // toward the building
-            public int  ItemID;
-            public bool FromTail;   // handed over by a belt's end (or split), not taken off a passing stream
+            public int2 Cell;   // the belt tile it left
+            public int  Dir;    // toward the building
         }
 
         /// <summary>An item sold as surplus this frame. Building is Null at a stream's open mouth.</summary>
@@ -539,7 +531,7 @@ namespace MobileIdleBuilder
                 if (!FrontIsReady(h.From, h.ItemID)) continue;
                 SlotBufferUtils.AddToInputBuffer(_inputs[h.Building], h.ItemID, h.Quantity);
                 _items[h.From].RemoveAt(0);
-                Deliveries.Add(new Delivery { Cell = _segments[h.From].Cell, Dir = h.Dir, ItemID = h.ItemID, FromTail = true });
+                Deliveries.Add(new Delivery { Cell = _segments[h.From].Cell, Dir = h.Dir });
             }
 
             for (int i = 0; i < surplus.Length; i++)
@@ -854,7 +846,6 @@ namespace MobileIdleBuilder
                         if (!StreamStackRules.HasRoomFor(SlotBufferUtils.CountInInputBuffer(inputBuf, id), qty, config.InputCapacity)) continue;
                         SlotBufferUtils.AddToInputBuffer(inputBuf, id, qty);
                         items.RemoveAt(k);
-                        Deliveries.Add(new Delivery { Cell = seg.Cell, Dir = dir, ItemID = id });
                         break;
                     }
                     if (items.Length == 0) break;
