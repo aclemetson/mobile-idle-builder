@@ -843,6 +843,12 @@ namespace MobileIdleBuilder
         /// <summary>The deletion failed before the account was gone: saving to the cloud carries on.</summary>
         public void ResumeCloudPushes() => CloudPushSuspended = false;
 
+        void RaiseCurrentReplaced()
+        {
+            try { CurrentReplaced?.Invoke(_current); }
+            catch (Exception ex) { GameLogger.Error($"[SaveManager] A CurrentReplaced handler failed: {ex}"); }
+        }
+
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         /// <summary>
         /// Dev-only: replaces the in-memory save with <paramref name="data"/> and writes it to disk.
@@ -857,12 +863,6 @@ namespace MobileIdleBuilder
             IsNewGame = false;
             _local.Save(_current);
             RaiseCurrentReplaced();
-        }
-
-        void RaiseCurrentReplaced()
-        {
-            try { CurrentReplaced?.Invoke(_current); }
-            catch (Exception ex) { GameLogger.Error($"[SaveManager] A CurrentReplaced handler failed: {ex}"); }
         }
 
         /// <summary>
