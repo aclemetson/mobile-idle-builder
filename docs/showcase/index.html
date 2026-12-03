@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantum Foundry</title>
+<meta name="description" content="A factory game for Android and iOS where you build matter itself, from quarks to atoms and molecules. Watch gameplay and see how it's made.">
+<link rel="canonical" href="https://aclemetson.github.io/mobile-idle-builder/showcase/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Quantum Foundry: gameplay video">
+<meta property="og:description" content="A factory game for Android and iOS where you build matter itself, from quarks to atoms and molecules.">
+<meta property="og:url" content="https://aclemetson.github.io/mobile-idle-builder/showcase/">
+<meta property="og:image" content="https://aclemetson.github.io/mobile-idle-builder/showcase/preview.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="A glowing factory of belts and machines beside the title Quantum Foundry">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* The game's own night sky and belt colours, so one dark palette in both themes. Gameplay is the picture. */
+:root{color-scheme:dark;--bg:#080b18;--panel:#12192b;--line:#2b3b59;--ink:#fff4de;--soft:#b9d3de;--gold:#ffcd7d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main,footer{max-width:1120px;margin:auto;padding:0 max(4vw,18px)}
+h1{font-size:clamp(44px,7vw,76px);line-height:1.02;letter-spacing:-.03em;margin:0 0 18px}
+h2{font-size:clamp(27px,3.4vw,36px);line-height:1.15;letter-spacing:-.015em;margin:0 0 12px;text-wrap:balance}
+h3{font-size:20px;margin:14px 0 2px}
+p{margin:0 0 16px;max-width:62ch}.soft{color:var(--soft)}
+video,img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:#05070f}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:56px;align-items:center;padding-block:44px 24px}
+.lead{font-size:20px}
+.btn{display:inline-block;min-height:48px;padding:11px 22px;border-radius:9px;background:var(--gold);color:#1b1404;font-weight:600;text-decoration:none}
+.btn:hover{background:#ffdca4}a{color:var(--gold)}a:focus-visible,video:focus-visible{outline:3px solid #fff;outline-offset:3px}
+section{padding-block:52px}
+.clips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:26px}.clips p{font-size:16px;margin:0}
+.learn{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:56px;align-items:center}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}
+ul{margin:0;padding-left:20px}li{margin-bottom:10px}
+footer{padding-block:28px 48px;border-top:1px solid var(--line);font-size:16px}
+@media(max-width:860px){.hero,.learn{grid-template-columns:minmax(0,1fr);gap:32px}.hero video,.learn img{max-width:480px}.clips{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:minmax(0,1fr);gap:20px}section{padding-block:36px}}
+</style></head><body><main>
+<div class="hero"><div>
+<h1>Quantum Foundry</h1>
+<p class="lead">A factory game for Android and iOS where you build matter itself. Start with quarks, work up through atoms and molecules, and aim for a Dyson Sphere.</p>
+<p class="soft">In internal testing. A closed beta is planned for January 2027.</p>
+<a class="btn" href="https://github.com/aclemetson/mobile-idle-builder">Read the code on GitHub</a>
+</div>
+<video controls muted playsinline preload="metadata" poster="reel.jpg" width="720" height="900" aria-label="32 seconds of gameplay, from quarks to a full factory"><source src="reel.mp4" type="video/mp4"></video></div>
+
+<section><h2>From quarks to a working factory</h2>
+<div class="clips">
+<div><video class="loop" controls muted loop playsinline preload="none" poster="quarks.jpg" width="540" height="540" aria-label="Quarks on belts entering a machine"><source src="quarks.mp4" type="video/mp4"></video><h3>Quarks</h3><p class="soft">One up quark and two down quarks make a neutron.</p></div>
+<div><video class="loop" controls muted loop playsinline preload="none" poster="atoms.jpg" width="540" height="540" aria-label="A machine building helium atoms"><source src="atoms.mp4" type="video/mp4"></video><h3>Atoms</h3><p class="soft">Protons, neutrons and electrons make helium.</p></div>
+<div><video class="loop" controls muted loop playsinline preload="none" poster="molecules.jpg" width="540" height="540" aria-label="Lab equipment making water"><source src="molecules.mp4" type="video/mp4"></video><h3>Molecules</h3><p class="soft">Hydrogen and oxygen gas make water.</p></div>
+<div><video class="loop" controls muted loop playsinline preload="none" poster="factory.jpg" width="540" height="540" aria-label="The camera pulling back to show a whole factory"><source src="factory.mp4" type="video/mp4"></video><h3>Factory</h3><p class="soft">It keeps producing while the app is closed.</p></div>
+</div></section>
+
+<section class="learn"><img src="learn.jpg" width="720" height="780" loading="lazy" alt="The game's guide explains that helium-4 formed in the first three minutes after the Big Bang">
+<div><h2>You learn the science by playing</h2>
+<p>The production lines are based on real science. To make an element, you need to know what it's made of.</p>
+<p>The story explains each step as you build it, and a Codex keeps what you've discovered: what a proton is, why isotopes differ, where helium comes from.</p></div></section>
+
+<section><h2>How it's built</h2>
+<div class="cols">
+<div><h3>Engineering</h3><ul class="soft"><li>Unity 6 with a data-oriented simulation (ECS and Burst)</li><li>217 items and 231 recipes run from one data file</li><li>Cloud saves shared between Android and iOS</li></ul></div>
+<div><h3>Quality</h3><ul class="soft"><li>2,800+ automated tests, which must pass before a change reaches the main branches</li><li>Automated, signed builds for Google Play and TestFlight</li><li>Balance checks on every pull request</li></ul></div>
+<div><h3>Safety and privacy</h3><ul class="soft"><li>Tailored ads and gameplay analytics stay off until the player opts in</li><li>Players can delete their account in the game</li><li>Secret scanning and CodeQL analysis on the code</li></ul></div>
+</div></section>
+</main>
+<footer class="soft">Made by Anthony Clemetson, using AI coding tools with written specs, project rules and automated checks.</footer>
+<script>{
+// Short clips play while on screen, unless the visitor prefers less motion (then they wait for a tap).
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){
+  const io=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting)e.target.play().catch(()=>{});else e.target.pause()}},{threshold:.4});
+  document.querySelectorAll('video.loop').forEach(v=>io.observe(v))}
+}</script></body></html>

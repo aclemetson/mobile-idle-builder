@@ -2,6 +2,8 @@
 
 Start with the project [README](../README.md). This page indexes everything under `docs/`.
 
+The public gameplay page, with video, is [showcase/](showcase/index.html), served at https://aclemetson.github.io/mobile-idle-builder/showcase/.
+
 ## Architecture and design
 
 | Doc | Contents |
