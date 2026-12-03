@@ -26,6 +26,28 @@ namespace MobileIdleBuilder
         /// <summary>Seconds of play between automatic snapshots.</summary>
         public const float SnapshotIntervalSeconds = 300f;
 
+        /// <summary>A Champion finish this high counts as a win: the top league has no promotion zone.</summary>
+        public const int TopLeagueWinRank = 3;
+
+        /// <summary>
+        /// A tournament "win" for the achievements (f4; the old PvP-win ones): finishing in the league's promotion
+        /// zone (rank 1..promote), or in the top <see cref="TopLeagueWinRank"/> of a league with no promotion (the top
+        /// one). An unknown league or rank is not a win.
+        /// </summary>
+        public static bool IsWin(PveLeagueDef league, int rank)
+        {
+            if (league == null || rank < 1) return false;
+            return rank <= (league.promote > 0 ? league.promote : TopLeagueWinRank);
+        }
+
+        public static bool IsWin(PveConfig cfg, string leagueId, int rank)
+        {
+            if (cfg?.leagues == null) return false;
+            foreach (var l in cfg.leagues)
+                if (l != null && l.id == leagueId) return IsWin(l, rank);
+            return false;
+        }
+
         /// <summary>Tournaments open once the Chemistry tutorial is finished.</summary>
         public static bool IsUnlocked(SaveData save) =>
             save != null && (TutorialFlows.Slot(save, UnlockWorld, create: false)?.done ?? false);

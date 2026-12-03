@@ -295,9 +295,12 @@ namespace MobileIdleBuilder
 
         /// <summary>
         /// Returns the output buffer capacity for <paramref name="level"/>.
-        /// Level 1 = so.baseMaxOutputItems (or 20 if unset). Higher levels use storageUpgradeLevels.
+        /// Level 1 = so.baseMaxOutputItems (or 20 if unset). Higher levels use storageUpgradeLevels. Expanded Vault adds its share.
         /// </summary>
-        public static int OutputCapacityForLevel(BuildingSO so, int level)
+        public static int OutputCapacityForLevel(BuildingSO so, int level) =>
+            CapacityRules.WithVault(BaseOutputCapacity(so, level), CapacityRules.VaultBonusNow);
+
+        static int BaseOutputCapacity(BuildingSO so, int level)
         {
             int baseline = (so != null && so.baseMaxOutputItems > 0) ? so.baseMaxOutputItems : 20;
             if (so == null || level <= 1 || so.storageUpgradeLevels == null) return baseline;
@@ -308,9 +311,12 @@ namespace MobileIdleBuilder
 
         /// <summary>
         /// Returns the input buffer capacity for <paramref name="level"/>.
-        /// Level 1 = so.baseMaxInputItemsPerSlot (or 20 if unset). Higher levels use inputUpgradeLevels.
+        /// Level 1 = so.baseMaxInputItemsPerSlot (or 20 if unset). Higher levels use inputUpgradeLevels. Expanded Vault adds its share.
         /// </summary>
-        public static int InputCapacityForLevel(BuildingSO so, int level)
+        public static int InputCapacityForLevel(BuildingSO so, int level) =>
+            CapacityRules.WithVault(BaseInputCapacity(so, level), CapacityRules.VaultBonusNow);
+
+        static int BaseInputCapacity(BuildingSO so, int level)
         {
             int baseline = (so != null && so.baseMaxInputItemsPerSlot > 0) ? so.baseMaxInputItemsPerSlot : 20;
             if (so == null || level <= 1 || so.inputUpgradeLevels == null) return baseline;

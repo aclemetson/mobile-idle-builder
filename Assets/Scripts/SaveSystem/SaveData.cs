@@ -158,6 +158,7 @@ namespace MobileIdleBuilder
         public long  totalEntropyDiscounted;   // list price minus price paid; net worth counts purchases at list price
         public double baseNetWorth;
         public int    freeResearchUsed;            // research this run that skipped its timer (Free Research, #491)
+        public int    freeHarvestersUsed;          // harvesters placed free this run (Turnkey Builder, f4; FreeHarvesters)
         // Labs 2+ (Parallel Labs prestige upgrade, #641): research running beside SaveData.activeResearchId, which
         // stays lab 1 so older saves and readers keep working. Read and write through ActiveResearchSlots.
         public List<ActiveResearchEntry> moreActiveResearch = new();
