@@ -1,0 +1,91 @@
+name: Dev Wipe
+
+# Schedules (or cancels) a reset of every internal tester's progress: writes wipe.atUtc and the in-game warning to
+# Remote Config in the UGS development environment, then announces it in #beta-announcements. Nothing is deleted
+# here; dev builds reset themselves at that time (TesterWipe.cs). Started by the Discord /wipe command, or:
+#   gh workflow run dev-wipe.yml -f at_utc="2026-12-05 18:00"
+# Manual workflows run only once this file is on main. Runbook: docs/runbooks/dev-broadcast.md.
+on:
+  workflow_dispatch:
+    inputs:
+      at_utc:
+        description: When, in UTC (2026-12-05 18:00)
+        type: string
+        default: ''
+      note:
+        description: Extra text for the warning
+        type: string
+        default: ''
+      cancel:
+        description: Cancel the scheduled wipe instead
+        type: boolean
+        default: false
+      dry_run:
+        description: Show the payload, but write and announce nothing
+        type: boolean
+        default: false
+      requested_by:
+        description: Who asked (filled in by the Discord /wipe command)
+        type: string
+        default: ''
+
+# Shared with dev-broadcast.yml: both rewrite the whole Remote Config settings list.
+concurrency:
+  group: dev-broadcast
+
+permissions:
+  contents: read
+
+jobs:
+  wipe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      IN_AT: ${{ inputs.at_utc }}
+      IN_NOTE: ${{ inputs.note }}
+      IN_CANCEL: ${{ inputs.cancel }}
+      IN_DRY_RUN: ${{ inputs.dry_run }}
+      IN_REQUESTED_BY: ${{ inputs.requested_by || github.actor }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: /scripts/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Write Remote Config
+        shell: pwsh
+        env:
+          UGS_SERVICE_KEY_ID: ${{ secrets.UGS_PROJECT_SERVICE_KEY_ID }}
+          UGS_SERVICE_SECRET: ${{ secrets.UGS_PROJECT_SERVICE_KEY_SECRET }}
+          UGS_PROJECT_ID: ${{ secrets.UGS_PROJECT_ID }}
+          UGS_ENV_ID_DEVELOPMENT: ${{ secrets.UGS_ENV_ID_DEVELOPMENT }}
+        run: |
+          $dry = $env:IN_DRY_RUN -eq 'true'
+          if ($env:IN_CANCEL -eq 'true') { ./scripts/send-broadcast.ps1 -CancelWipe -DryRun:$dry }
+          elseif ($env:IN_AT) { ./scripts/send-broadcast.ps1 -WipeAtUtc $env:IN_AT -Message $env:IN_NOTE -DryRun:$dry }
+          else { Write-Error 'Set at_utc, or tick cancel.'; exit 1 }
+
+      - name: Announce in the beta channel
+        if: inputs.dry_run != true
+        continue-on-error: true
+        env:
+          DISCORD_BETA_WEBHOOK: ${{ secrets.DISCORD_BETA_WEBHOOK }}
+          DISCORD_BETA_PING_ROLE_ID: ${{ vars.DISCORD_BETA_PING_ROLE_ID }}
+          WIPE_AT: ${{ inputs.cancel != true && inputs.at_utc || '' }}
+        run: |
+          python3 scripts/discord/notify.py wipe --webhook-env DISCORD_BETA_WEBHOOK \
+            --ping-role-env DISCORD_BETA_PING_ROLE_ID --at-env WIPE_AT --note-env IN_NOTE
+
+      - name: Post the result to the dev channel
+        if: always()
+        continue-on-error: true
+        env:
+          DISCORD_DEV_WEBHOOK: ${{ secrets.DISCORD_DEV_WEBHOOK }}
+          OUTCOME: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$IN_CANCEL" = "true" ]; then what="cancelled the tester wipe"; else what="scheduled a tester wipe for $IN_AT UTC"; fi
+          [ "$IN_DRY_RUN" = "true" ] && what="$what (dry run)"
+          [ "$OUTCOME" = "success" ] || what="FAILED: $what"
+          python3 scripts/discord/notify.py alert --webhook-env DISCORD_DEV_WEBHOOK --text "$IN_REQUESTED_BY $what" --url "$RUN_URL"
