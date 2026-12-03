@@ -79,7 +79,7 @@ namespace MobileIdleBuilder
             _local = new LocalSaveService();
             SaveData loaded = _local.Load();
             IsNewGame = loaded == null;
-            _current  = loaded ?? new SaveData { playerId = GeneratePlayerId() };
+            _current  = loaded ?? new SaveData { playerId = GeneratePlayerId(), createdUtc = TesterWipe.CreatedStamp() };
 
             if (IsNewGame)
                 GameLogger.Info("[Save] No save file found — starting fresh.");
@@ -331,6 +331,10 @@ namespace MobileIdleBuilder
             }
 #endif
 
+            // Scheduled tester reset (TesterWipe). Before the kill-switch and offline exits: the schedule is cached.
+            if (TesterWipe.IsDue(_current)) StartWipedSave();
+            yield return ResetServerProgressIfPending();
+
             // Cloud-save kill-switch. Note this gates save-data sync only — UGS itself stayed
             // initialized above so Remote Config (and the flags) could load.
             if (!FeatureFlags.CloudSaveEnabled)
@@ -364,7 +368,7 @@ namespace MobileIdleBuilder
                 yield break;
             }
 
-            yield return SyncWithCloudSave(fetchTask.Result, IsNewGame, _cloud.AccountSwitched);
+            yield return SyncWithCloudSave(WithoutWiped(fetchTask.Result), IsNewGame, _cloud.AccountSwitched);
         }
 
         // ── Cross-device sync (docs/agents/save-system.md, "Cross-device saves") ──
@@ -438,7 +442,7 @@ namespace MobileIdleBuilder
                     // Another signed-in account's save, and this player has none in the cloud: a new game (#646).
                     // The old save stays on the device as a file only; it is never offered or pushed.
                     KeepCopy(_current, ReplacedLocalFile);
-                    StartFreshSave(playerId);
+                    StartFreshSave(playerId, "This device's save belongs to another account");
                     break;
 
                 case SaveSyncAction.KeepLocal:
@@ -488,10 +492,10 @@ namespace MobileIdleBuilder
         /// Replaces the local save with a new game for <paramref name="playerId"/> (#646). While the game is running
         /// (an account switch from Settings) the scene reloads from it, the same way as taking a cloud save.
         /// </summary>
-        void StartFreshSave(string playerId)
+        void StartFreshSave(string playerId, string reason)
         {
             bool live = ECSLoadBridge.Instance != null && ECSLoadBridge.Instance.SaveApplied;
-            GameLogger.Warning($"[SaveManager] This device's save belongs to another account; starting a new game for {playerId}.");
+            GameLogger.Warning($"[SaveManager] {reason}; starting a new game for {playerId}.");
             if (live) ClearLiveRunState();
             ResetToFreshSave(playerId);
             // Version 1 with no recipes: the device's knowledge file is rewritten to match, instead of the
@@ -510,6 +514,54 @@ namespace MobileIdleBuilder
                 return;
             }
             RaiseCurrentReplaced();
+        }
+
+        // ── Scheduled tester reset (TesterWipe) ───────────────────────────────
+
+        /// <summary>A cloud save from before a wipe counts as none; the next push replaces it.</summary>
+        static SaveData WithoutWiped(SaveData cloudSave)
+        {
+            if (!TesterWipe.IsDue(cloudSave)) return cloudSave;
+            GameLogger.Info("[SaveManager] Ignoring a cloud save from before the tester wipe.");
+            return null;
+        }
+
+        /// <summary>Resets the game being played: new save, server progress cleared, scene reloaded as a new game.</summary>
+        internal IEnumerator WipeLiveGame()
+        {
+            SaveLocal();   // so the kept copy is current
+            StartWipedSave();
+            yield return ResetServerProgressIfPending();
+        }
+
+        void StartWipedSave()
+        {
+            KeepCopy(_current, TesterWipe.BackupFile);
+            string seenBroadcast = _current.lastSeenBroadcastId;
+            PlayerPrefs.SetInt(TesterWipe.ServerResetPendingKey, 1);
+            PlayerPrefs.Save();
+            StartFreshSave(_cloud?.AccountPlayerId ?? _current.playerId, "Tester wipe");
+            _current.lastSeenBroadcastId = seenBroadcast;   // the warning was read already
+            _local.Save(_current);
+        }
+
+        /// <summary>Clears the tournament profile and crystals the server holds; retried next launch until it works.</summary>
+        IEnumerator ResetServerProgressIfPending()
+        {
+            if (PlayerPrefs.GetInt(TesterWipe.ServerResetPendingKey, 0) != 1) yield break;
+            if (_cloud == null || !_cloud.IsAvailable) yield break;
+            var reset = PveApi.ResetMyData();
+            yield return new WaitUntil(() => reset.IsCompleted);
+            if (reset.IsFaulted || reset.Result == null || !reset.Result.deleted)
+            {
+                GameLogger.Warning($"[SaveManager] Tester wipe: server progress not cleared yet ({(reset.IsFaulted ? reset.Exception?.GetBaseException().Message : reset.Result?.error)}).");
+                yield break;
+            }
+            PlayerPrefs.DeleteKey(TesterWipe.ServerResetPendingKey);
+            PlayerPrefs.Save();
+            _current.tournament = new TournamentSaveData();   // in case a status refresh restored the old entry meanwhile
+            TournamentService.Instance?.ResetForNewAccount();
+            if (CloudReconcileDone) _ = CrystalWallet.RefreshAsync();
         }
 
         void TakeCloudSave(SaveData cloudSave, string playerId)
@@ -701,7 +753,7 @@ namespace MobileIdleBuilder
             SaveLocal();
             var fetch = _cloud.FetchAsync(_current.playerId);
             yield return new WaitUntil(() => fetch.IsCompleted);
-            var cloudSave = fetch.IsFaulted ? null : fetch.Result;
+            var cloudSave = fetch.IsFaulted ? null : WithoutWiped(fetch.Result);
 
             if (cloudSave == null && (fetch.IsFaulted || _cloud.LastFetchFailed))
             {
@@ -820,7 +872,11 @@ namespace MobileIdleBuilder
         /// </summary>
         public void ResetToFreshSave(string playerId = null)
         {
-            _current  = new SaveData { playerId = string.IsNullOrEmpty(playerId) ? GeneratePlayerId() : playerId };
+            _current  = new SaveData
+            {
+                playerId   = string.IsNullOrEmpty(playerId) ? GeneratePlayerId() : playerId,
+                createdUtc = TesterWipe.CreatedStamp(),
+            };
             IsNewGame = true;
         }
 
@@ -843,6 +899,12 @@ namespace MobileIdleBuilder
         /// <summary>The deletion failed before the account was gone: saving to the cloud carries on.</summary>
         public void ResumeCloudPushes() => CloudPushSuspended = false;
 
+        void RaiseCurrentReplaced()
+        {
+            try { CurrentReplaced?.Invoke(_current); }
+            catch (Exception ex) { GameLogger.Error($"[SaveManager] A CurrentReplaced handler failed: {ex}"); }
+        }
+
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         /// <summary>
         /// Dev-only: replaces the in-memory save with <paramref name="data"/> and writes it to disk.
@@ -854,15 +916,10 @@ namespace MobileIdleBuilder
         {
             if (data == null) return;
             _current  = data;
+            _current.createdUtc = TesterWipe.CreatedStamp();   // loaded on purpose: a past tester wipe must not remove it
             IsNewGame = false;
             _local.Save(_current);
             RaiseCurrentReplaced();
-        }
-
-        void RaiseCurrentReplaced()
-        {
-            try { CurrentReplaced?.Invoke(_current); }
-            catch (Exception ex) { GameLogger.Error($"[SaveManager] A CurrentReplaced handler failed: {ex}"); }
         }
 
         /// <summary>

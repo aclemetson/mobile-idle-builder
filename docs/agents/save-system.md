@@ -2,7 +2,7 @@
 
 **Scope:** Save envelope, the ECS bridge, grid persistence, idle snapshot, and how to add a save field safely. Read before touching anything persisted.
 
-> Verified against: `e4ef2c6` + multi-grids Phase 1-2, 2026-06-12; prestige reset + scene reload (`PrestigeRunReset`) 2026-11-07; recipe-id migration (#336) 2026-11-07; Services table (`SaveManager`, `LocalSaveService`) refreshed for #280, 2026-10-31; prestige multipliers live + research discounts + Entropy Surge 2026-11-11; sign-in check, stale-marker rule and non-blocking save choice 2026-11-17; `totalEntropyDiscounted` + load backfill 2026-11-19; world task fields 2026-11-19; boost-window idle weighting 2026-11-19; live cloud swap clears ECS, loading-screen save choice, roaming recipe knowledge 2026-11-21; player name fields + item stars 2026-11-23; PvE tournaments (TournamentService) 2026-11-23; `playtimeSec` 2026-11-26; account deletion (Settings > Delete account) 2026-11-27; `platforms` stamp 2026-11-28; owner stamp never downgrades to guest (f3) 2026-12-02; `freeHarvestersUsed` (f4) 2026-12-02. If code contradicts this doc, trust the code and update this doc.
+> Verified against: `e4ef2c6` + multi-grids Phase 1-2, 2026-06-12; prestige reset + scene reload (`PrestigeRunReset`) 2026-11-07; recipe-id migration (#336) 2026-11-07; Services table (`SaveManager`, `LocalSaveService`) refreshed for #280, 2026-10-31; prestige multipliers live + research discounts + Entropy Surge 2026-11-11; sign-in check, stale-marker rule and non-blocking save choice 2026-11-17; `totalEntropyDiscounted` + load backfill 2026-11-19; world task fields 2026-11-19; boost-window idle weighting 2026-11-19; live cloud swap clears ECS, loading-screen save choice, roaming recipe knowledge 2026-11-21; player name fields + item stars 2026-11-23; PvE tournaments (TournamentService) 2026-11-23; `playtimeSec` 2026-11-26; account deletion (Settings > Delete account) 2026-11-27; `platforms` stamp 2026-11-28; owner stamp never downgrades to guest (f3) 2026-12-02; `freeHarvestersUsed` (f4) 2026-12-02; `createdUtc` + tester wipe 2026-12-03. If code contradicts this doc, trust the code and update this doc.
 
 ## The envelope: `Assets/Scripts/SaveSystem/SaveData.cs`
 
@@ -10,6 +10,7 @@ One JSON-serialized class, written to `Application.persistentDataPath/save.json`
 
 | Field (selection) | Meaning |
 |---|---|
+| `createdUtc` | when this save began as a new game (`TesterWipe.CreatedStamp`); blank = older save. A dev build replaces a local save created before `wipe.atUtc` and ignores such a cloud save (`SaveManager.StartWipedSave`, `WithoutWiped`). Survives prestige |
 | `prestigeCount / prestigeCurrency / prestigeCurrencySpent` | prestige meta, survives prestige |
 | `prestigeSpeedMultiplier / prestigeOutputMultiplier / prestigeCostReduction` | written by `PersistentUpgradeService.cs:224-226` from purchased upgrades |
 | `permanentUpgrades` (List<string>) | purchased upgrade ids (`"id:level"` style — check `PersistentUpgradeService.LoadFromSave`) |

@@ -1,4 +1,7 @@
-# /broadcast Discord command (#661)
+# /broadcast (#661) and /wipe Discord commands
+
+`/wipe schedule utc:<2026-12-05 18:00> [note]` and `/wipe cancel` start `dev-wipe.yml` the same way: a scheduled reset
+of internal testers' progress (`docs/runbooks/dev-broadcast.md`).
 
 `/broadcast send message:<text> [title] [hours] [min_version]` and `/broadcast clear` send or clear the
 dev broadcast from Discord. A Cloudflare Worker (free plan) receives the command, checks the Discord
@@ -30,7 +33,7 @@ Discord /broadcast -> Worker (signature + role) -> GitHub workflow_dispatch -> s
 4. **Interactions endpoint**: paste the Worker URL (`https://dev-broadcast.<account>.workers.dev`) into
    the application's General Information > Interactions Endpoint URL and save. Discord sends a signed
    PING; saving fails if the signature check is wrong.
-5. **Register the command**:
+5. **Register the commands** (again after changing them):
    The app must be in the server first (OAuth2 > URL Generator > scope `applications.commands`, open the
    URL, pick the server), or this fails with 403 Missing Access. PowerShell, from this folder:
    ```

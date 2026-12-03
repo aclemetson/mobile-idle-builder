@@ -43,6 +43,8 @@ namespace MobileIdleBuilder
                 _btnPowerToggle.clicked += TogglePowerConnections;
             }
 
+            root.schedule.Execute(TickBroadcast).Every(2000);
+
             // Compass: needle follows the camera yaw, tap resets the view.
             _btnCompass   = root.Q<Button>("btn-compass");
             _compassNeedle = root.Q("compass-needle");
@@ -140,6 +142,8 @@ namespace MobileIdleBuilder
         public void MaybeShowGameUpdateNotice(GameUpdateNoticeSubController notice)
         {
             var save = SaveManager.Instance?.Current;
+            _notice = notice;
+            _seenFetchCount = FeatureFlagService.Instance?.FetchCount ?? 0;
 
             string notes = FeatureFlags.WhatsNewNotes, notesVersion = FeatureFlags.WhatsNewVersion;
             var whatsNew = WhatsNew.Decide(Application.version, notesVersion, notes, save?.lastSeenWhatsNewHash,
@@ -166,6 +170,25 @@ namespace MobileIdleBuilder
             SaveManager.Instance.SaveLocal();
         }
 
+        GameUpdateNoticeSubController _notice;   // set once the load has finished
+        int    _seenFetchCount;
+        string _queuedBroadcastId;               // shown this session: not queued again while it waits for OK
+
+        /// <summary>
+        /// A message sent while the game is open shows after the next Remote Config fetch (MaintenanceWatcher polls),
+        /// once no dialogue or prompt is on screen.
+        /// </summary>
+        void TickBroadcast()
+        {
+            var flags = FeatureFlagService.Instance;
+            if (_notice == null || flags == null || flags.FetchCount == _seenFetchCount) return;
+            if (ConfirmPrompt.IsOpen || SaveConflictPrompt.IsOpen || PlayerNamePromptController.IsOpen) return;
+            var dialogue = FindAnyObjectByType<DialogueController>();
+            if (dialogue != null && dialogue.IsPlaying) return;
+            _seenFetchCount = flags.FetchCount;
+            MaybeShowBroadcast(_notice, SaveManager.Instance?.Current);
+        }
+
         /// <summary>
         /// Dev broadcast (#661): queued after any What's new / data notice, shown once per broadcast.id, and
         /// marked seen when the player dismisses it (so closing the app before OK shows it again next launch).
@@ -179,7 +202,9 @@ namespace MobileIdleBuilder
                 return;
 
             string seenId = id.Trim();
-            notice.Show(Broadcast.Title(FeatureFlags.BroadcastTitle), FeatureFlags.BroadcastMessage.Trim(),
+            if (seenId == _queuedBroadcastId) return;
+            _queuedBroadcastId = seenId;
+            notice.Show(Broadcast.Title(FeatureFlags.BroadcastTitle), Broadcast.LocalizeTimes(FeatureFlags.BroadcastMessage.Trim()),
                         leftAligned: true, onDismiss: () =>
                         {
                             var current = SaveManager.Instance?.Current;

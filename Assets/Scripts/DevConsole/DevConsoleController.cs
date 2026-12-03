@@ -1384,6 +1384,16 @@ namespace MobileIdleBuilder.Dev
                     return "Deleting cloud + local save. Reloading...";
                 });
 
+            _registry.Register("wipe now", "Run the scheduled tester wipe now: new game, server progress cleared, sign-in and settings kept",
+                _ =>
+                {
+                    var sm = SaveManager.Instance;
+                    if (sm == null || !sm.CloudReconcileDone) return "Error: SaveManager not ready.";
+                    _inputField?.Blur();
+                    sm.StartCoroutine(sm.WipeLiveGame());
+                    return $"Wiping. The old save is kept as {TesterWipe.BackupFile}.";
+                });
+
             _registry.Register("clear all save", "Full fresh-install reset: cloud + local + settings + recipe knowledge + all PlayerPrefs",
                 _ =>
                 {

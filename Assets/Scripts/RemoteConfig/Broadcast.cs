@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.Text.RegularExpressions;
 
 namespace MobileIdleBuilder
 {
@@ -45,6 +46,20 @@ namespace MobileIdleBuilder
                 return false;
             return nowUtc >= until;
         }
+
+        static readonly Regex UtcTime = new(@"\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}) UTC\]", RegexOptions.Compiled);
+
+        /// <summary>
+        /// Message text with every <c>[2026-12-05 18:00 UTC]</c> shown as the player's local time.
+        /// Builds from before this show the bracketed UTC time as written.
+        /// </summary>
+        public static string LocalizeTimes(string message, TimeZoneInfo zone = null, CultureInfo culture = null) =>
+            UtcTime.Replace(message ?? "", m =>
+                DateTime.TryParseExact(m.Groups[1].Value, "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture,
+                                       DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var utc)
+                    ? TimeZoneInfo.ConvertTimeFromUtc(utc, zone ?? TimeZoneInfo.Local)
+                          .ToString("ddd, MMM d, h:mm tt", culture ?? CultureInfo.InvariantCulture) + " (your time)"
+                    : m.Value);
 
         public static string Title(string title) =>
             string.IsNullOrWhiteSpace(title) ? DefaultTitle : title.Trim();

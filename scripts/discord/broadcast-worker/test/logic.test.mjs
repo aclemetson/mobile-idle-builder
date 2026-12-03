@@ -1,7 +1,7 @@
 // node --test scripts/discord/broadcast-worker/test/logic.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildInputs, hasAllowedRole, verifySignature, COMMAND } from '../src/logic.js';
+import { buildInputs, buildWipeInputs, parseUtc, COMMANDS, hasAllowedRole, verifySignature, COMMAND } from '../src/logic.js';
 
 const send = (options, roles = ['111']) => ({
   member: { roles, user: { username: 'dev1' } },
@@ -55,4 +55,32 @@ test('signature check accepts a valid Ed25519 signature and rejects a tampered b
 
 test('command definition has send and clear', () => {
   assert.deepEqual(COMMAND.options.map((o) => o.name), ['send', 'clear']);
+});
+
+const NOW = Date.parse('2026-12-03T12:00:00Z');
+const wipe = (utc, note) => buildWipeInputs({
+  member: { user: { username: 'dev1' } },
+  data: { name: 'wipe', options: [{ name: 'schedule', type: 1, options: [{ name: 'utc', value: utc }, ...(note ? [{ name: 'note', value: note }] : [])] }] },
+}, NOW);
+
+test('wipe schedule maps to workflow inputs and echoes a local-time stamp', () => {
+  const r = wipe('2026-12-05 18:00', 'New balance');
+  assert.deepEqual(r.inputs, { at_utc: '2026-12-05 18:00', cancel: 'false', requested_by: 'dev1', note: 'New balance' });
+  assert.match(r.summary, /<t:1796493600:F>/);
+});
+
+test('wipe rejects bad, past, too soon and too distant times', () => {
+  for (const t of ['soon', '2026-02-31 10:00', '2026-12-03 11:00', '2026-12-03 12:05', '2027-12-05 18:00'])
+    assert.ok(wipe(t).error, t);
+  assert.ok(Number.isNaN(parseUtc('2026-12-05')));
+});
+
+test('wipe cancel', () => {
+  const r = buildWipeInputs({ member: { user: { username: 'dev1' } }, data: { options: [{ name: 'cancel', type: 1 }] } }, NOW);
+  assert.deepEqual(r.inputs, { cancel: 'true', requested_by: 'dev1' });
+});
+
+test('both commands are registered, hidden by default', () => {
+  assert.deepEqual(COMMANDS.map((c) => c.name), ['broadcast', 'wipe']);
+  assert.ok(COMMANDS.every((c) => c.default_member_permissions === '0'));
 });
