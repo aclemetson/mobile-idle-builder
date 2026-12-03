@@ -147,6 +147,14 @@ MonoBehaviour:
     dialogue: {fileID: 11400000, guid: de01fe572e8254a48a1dff034e904cde, type: 2}
   - id: intro_world_metallurgy
     dialogue: {fileID: 11400000, guid: 0b7a869a29d5f0b4fa53dd87ed907f11, type: 2}
+  - id: bio_tut_welcome
+    dialogue: {fileID: 11400000, guid: 47ea028c41c964340902e2be1badd977, type: 2}
+  - id: bio_tut_harvester
+    dialogue: {fileID: 11400000, guid: b05a555e3a673214f948971c68de3e69, type: 2}
+  - id: bio_tut_synth
+    dialogue: {fileID: 11400000, guid: 8ae84a0d0c78ad547b1f3742dc859caa, type: 2}
+  - id: bio_tut_next
+    dialogue: {fileID: 11400000, guid: b4366df295cb30a4da61494568cc7942, type: 2}
   - id: met_tut_welcome
     dialogue: {fileID: 11400000, guid: 06cc16fd6a7dc1147ae63b396cd06329, type: 2}
   - id: met_tut_ore
