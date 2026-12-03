@@ -49,6 +49,15 @@
         </ui:VisualElement>
     </ui:VisualElement>
 
+    <!-- First-launch language choice (LanguagePrompt.cs, f7), before the other windows. Flags are built in code. -->
+    <ui:VisualElement name="language-choice" class="ls-save-choice hidden">
+        <ui:VisualElement class="ls-save-choice__card">
+            <ui:Label name="language-choice__title" text="" class="ls-save-choice__title"/>
+            <ui:VisualElement name="language-choice__flags" class="ls-language__flags"/>
+            <ui:Label name="language-choice__hint" text="" class="ls-sign-in__hint"/>
+        </ui:VisualElement>
+    </ui:VisualElement>
+
     <!-- First-launch privacy choice (PrivacyConsentPrompt.cs, f2 #536). Asked once, for everyone, before GameScene
          loads. Both toggles start off; Decline all and Accept all carry the same weight. Settings > Privacy changes it. -->
     <ui:VisualElement name="privacy-consent" class="ls-save-choice hidden">

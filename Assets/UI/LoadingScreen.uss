@@ -195,6 +195,25 @@
     margin-top: 4px;
 }
 
+/* ── First-launch language choice (LanguagePrompt.cs, f7) ─── */
+.ls-language__flags {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: var(--spacing-sm) 0;
+}
+
+.ls-language__item {
+    align-items: center;
+    margin: var(--spacing-sm);
+}
+
+.ls-language__name {
+    font-size: var(--font-size-md);
+    color: var(--color-text-primary);
+    margin-top: 4px;
+}
+
 /* ── First-launch privacy choice (PrivacyConsentPrompt.cs, f2) ─── */
 .ls-privacy__row {
     flex-direction: row;

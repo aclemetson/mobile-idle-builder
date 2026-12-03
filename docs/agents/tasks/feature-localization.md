@@ -23,7 +23,8 @@ references), `ui-toolkit.md`.
   English (an outdated translation could state the wrong rule or number), and the coverage report lists it; the
   apply script retranslates stale entries in the same PR.
 - **Runtime:** `Loc.T(key)` / `Loc.T(key, args)`; language = saved choice, else the device language, else `en`.
-  Settings gets a Language picker. Changing language re-binds open UI without a restart.
+  A first launch asks before anything else (`LanguagePrompt`, the same flags as Settings through `LanguageFlags`);
+  `clear save` and `clear cloud save` make it ask again. Settings gets a Language picker. Changing language re-binds open UI without a restart.
 - **Formatting:** `{0}`-style arguments; a small plural form `{n|one text|other text}` (ES/PT/DE/FR need only
   one/other; FR treats 0 as one). Numbers use the language's culture (`7,5`, `6.500`), including
   `DialogueTokens.FormatNumber`/`FormatDuration` and `NumberFormat`, so `$references` stay correct per language.

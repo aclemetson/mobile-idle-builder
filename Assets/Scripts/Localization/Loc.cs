@@ -83,10 +83,21 @@ namespace MobileIdleBuilder
         public static void SetLanguage(string code)
         {
             code = string.IsNullOrEmpty(code) ? English : code;
-            if (_language == code && _en != null) return;
-            Use(code);
+            bool changed = _language != code || _en == null;
+            if (changed) Use(code);
+            // Saved even when unchanged: picking the language already in use is still the player's choice.
             try { PlayerPrefs.SetString(PrefKey, code); PlayerPrefs.Save(); } catch (Exception) { /* edit-mode tests */ }
-            Changed?.Invoke();
+            if (changed) Changed?.Invoke();
+        }
+
+        /// <summary>True once the player has picked a language on this device (<see cref="LanguagePrompt"/>).</summary>
+        public static bool HasChoice => !string.IsNullOrEmpty(PlayerPrefs.GetString(PrefKey, ""));
+
+        /// <summary>Back to a first launch: the device language, until the player picks again.</summary>
+        public static void ForgetChoice()
+        {
+            PlayerPrefs.DeleteKey(PrefKey);
+            _en = null;
         }
 
         /// <summary>The text for <paramref name="key"/>; the key itself when even English has none.</summary>

@@ -33,7 +33,7 @@ namespace MobileIdleBuilder
         };
 
         /// <summary>
-        /// Deletes the local save file (save.json + .bak + any leftover .tmp) and the auth/idle PlayerPrefs keys.
+        /// Deletes the local save file (save.json + .bak + any leftover .tmp) and the auth/idle/language PlayerPrefs keys.
         /// When <paramref name="scheduleCloudWipe"/> is true, sets <see cref="SaveManager.k_WipePending"/>
         /// so <c>SaveManager.ReconcileWithCloud()</c> deletes the cloud key on the next boot.
         /// Used by the editor tool (which cannot reach UGS in edit mode) and as the offline
@@ -48,6 +48,7 @@ namespace MobileIdleBuilder
             PlayerPrefs.DeleteKey(SaveManager.BackgroundTimestampKey);
             PlayerPrefs.DeleteKey(AuthSessionPolicy.k_LastOpenedKey);
             PlayerPrefs.DeleteKey(AuthSessionPolicy.k_LastFullAuthKey);
+            Loc.ForgetChoice();   // the next launch asks for the language again, as a first launch does
 
             if (scheduleCloudWipe)
                 PlayerPrefs.SetInt(SaveManager.k_WipePending, 1);
