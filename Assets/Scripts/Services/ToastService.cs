@@ -97,7 +97,7 @@ namespace MobileIdleBuilder
             foreach (var msg in msgs)
             {
                 if (msg?.triggerId != triggerId) continue;
-                InventoryPopupController.NotifyWarning(msg.message);
+                InventoryPopupController.NotifyWarning(Loc.Data(msg.message));
                 return;
             }
         }

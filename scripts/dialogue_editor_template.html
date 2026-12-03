@@ -94,6 +94,11 @@ textarea { width: 100%; resize: vertical; padding: 7px 9px; line-height: 1.5; mi
 .hint { display: grid; gap: 4px; }
 .hint label { font: 600 11px var(--f-body); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); }
 .hint.changed textarea { border-color: var(--changed); background: var(--changed-bg); }
+.tr { display: grid; gap: 4px; border-left: 2px solid var(--speech-edge); padding-left: 10px; }
+.tr .lbl { font: 600 10.5px var(--f-body); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); }
+.tr.changed { border-left-color: var(--changed); }
+.tr p { margin: 0; font-size: 12.5px; color: var(--warn); }
+.langs button.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .card-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .same { font-size: 12.5px; color: var(--ink-3); }
 .preview { font-size: 13px; line-height: 1.5; color: var(--ink-2); background: var(--sunk); border-radius: 6px; padding: 5px 9px; overflow-wrap: anywhere; }
@@ -186,7 +191,24 @@ for (const kind of TK.order) for (const [id, props] of Object.entries(TK.catalog
               key: tok.slice(1), nameKey: name.toLowerCase().replace(/[^a-z0-9]+/g, "_") });
 }
 const clone = o => JSON.parse(JSON.stringify(o));
-let cur = { dialogues: clone(BASE.dialogues), hints: {} };
+// Translations are keyed by their English text, as in the game. cur.tr holds only the ones edited here.
+let cur = { dialogues: clone(BASE.dialogues), hints: {}, tr: {} };
+const NAMES = { en: "English", es: "Spanish", "pt-BR": "Portuguese (BR)", de: "German", fr: "French" };
+let lang = "";
+const trBase = (l, text) => (BASE.translations[l] || {})[text];
+const trEdit = text => Object.values(cur.tr).some(t => text in t);
+function trInner(text) {
+  const base = trBase(lang, text), edited = (cur.tr[lang] || {})[text];
+  const label = `<span class="lbl">${esc(NAMES[lang] || lang)}</span>`;
+  return base === undefined ? `${label}<p>No current translation. Claude writes it when your edits are applied.</p>`
+    : `${label}<textarea class="trtext" rows="2" lang="${esc(lang)}" spellcheck="true" aria-label="${esc(NAMES[lang] || lang)} text" data-src="${esc(text)}">${esc(edited ?? base)}</textarea>`;
+}
+const trHtml = text => lang && text ? `<div class="tr${text in (cur.tr[lang] || {}) ? " changed" : ""}" data-for="${esc(text)}">${trInner(text)}</div>` : "";
+function syncTr(box, text) {   // the English is being typed: its translation no longer applies
+  if (!box || box.dataset.for === text) return;
+  box.dataset.for = text; box.innerHTML = trInner(text);
+  box.classList.toggle("changed", text in (cur.tr[lang] || {}));
+}
 const baseHints = {};
 for (const s of BASE.sections) for (const c of s.cards) if (c.hint !== null && c.hintKey) baseHints[c.hintKey] = c.hint;
 cur.hints = clone(baseHints);
@@ -196,12 +218,15 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<":
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const dlgChanged = id => id && !same(cur.dialogues[id], BASE.dialogues[id]);
 const hintChanged = k => k && k in baseHints && cur.hints[k] !== baseHints[k];
-const cardChanged = c => (!c.repeat && dlgChanged(c.dialogue)) || hintChanged(c.hintKey);
+const cardTexts = c => [...(c.dialogue && !c.repeat ? (cur.dialogues[c.dialogue] || []).map(l => l.text) : []), ...(c.hintKey ? [cur.hints[c.hintKey]] : [])];
+const cardChanged = c => (!c.repeat && dlgChanged(c.dialogue)) || hintChanged(c.hintKey) || cardTexts(c).some(trEdit);
 function diff() {
   const dialogues = {}, hints = {};
   for (const id in cur.dialogues) if (dlgChanged(id)) dialogues[id] = cur.dialogues[id];
   for (const k in cur.hints) if (hintChanged(k)) hints[k] = cur.hints[k];
-  return { dialogues, hints };
+  const translations = {};
+  for (const l in cur.tr) if (Object.keys(cur.tr[l]).length) translations[l] = cur.tr[l];
+  return { dialogues, hints, translations };
 }
 const sig = () => JSON.stringify(diff());
 
@@ -229,6 +254,7 @@ function lineHtml(id, l, i, n) {
     </div>
     <textarea class="text" rows="2" aria-label="Line ${i + 1} text" spellcheck="true">${esc(l.text)}</textarea>
     <div class="preview"${hasRef(l.text) ? "" : " hidden"}>${hasRef(l.text) ? previewHtml(l.text) : ""}</div>
+    ${trHtml(l.text)}
     <div class="line-foot">
       <span class="count${len === 0 ? " empty" : len > LONG ? " long" : ""}">${len} chars${len > LONG ? " · long" : ""}${len === 0 ? " · empty" : ""}</span>
       <label class="check"><input type="checkbox" class="pause"${l.pause_game ? " checked" : ""}> Pauses game</label>
@@ -256,7 +282,7 @@ function cardHtml(c) {
   else body += `<p class="same">No dialogue on this step, only the hint.</p>`;
   if (c.hint !== null && c.hintKey) body += `<div class="hint${hintChanged(c.hintKey) ? " changed" : ""}"><label for="h-${esc(c.hintKey)}">Hint bar</label>
       <textarea class="hinttext" id="h-${esc(c.hintKey)}" rows="1">${esc(cur.hints[c.hintKey])}</textarea>
-      <div class="preview"${hasRef(cur.hints[c.hintKey]) ? "" : " hidden"}>${hasRef(cur.hints[c.hintKey]) ? previewHtml(cur.hints[c.hintKey]) : ""}</div></div>`;
+      <div class="preview"${hasRef(cur.hints[c.hintKey]) ? "" : " hidden"}>${hasRef(cur.hints[c.hintKey]) ? previewHtml(cur.hints[c.hintKey]) : ""}</div>${trHtml(cur.hints[c.hintKey])}</div>`;
   const foot = [];
   if (c.dialogue && !c.repeat) foot.push(`<button data-act="add">Add line</button>`);
   if (ch) foot.push(`<button class="ghost" data-act="revert">Revert card</button>`);
@@ -303,6 +329,7 @@ function refreshDialogue(id, full) {
       lineEl.classList.toggle("changed", !same(l, (BASE.dialogues[id] || [])[i]));
       const len = resolvedText(l.text).length, cnt = lineEl.querySelector(".count");
       setPreview(lineEl.querySelector(".preview"), l.text);
+      syncTr(lineEl.querySelector(".tr"), l.text);
       cnt.textContent = `${len} chars${len > LONG ? " · long" : ""}${len === 0 ? " · empty" : ""}`;
       cnt.className = "count" + (len === 0 ? " empty" : len > LONG ? " long" : "");
     });
@@ -345,7 +372,8 @@ function applyFilter() {
     for (const el of sec.querySelectorAll(".card")) {
       const c = el._card;
       const hay = [c.label, c.step, c.dialogue, c.trigger, c.hintKey ? cur.hints[c.hintKey] : "",
-                   ...(c.dialogue ? (cur.dialogues[c.dialogue] || []).flatMap(l => [l.text, resolvedText(l.text)]) : [])].join(" ").toLowerCase();
+                   ...(c.dialogue ? (cur.dialogues[c.dialogue] || []).flatMap(l => [l.text, resolvedText(l.text)]) : []),
+                   ...(lang ? cardTexts(c).map(t => (cur.tr[lang] || {})[t] ?? trBase(lang, t)) : [])].join(" ").toLowerCase();
       const ok = (!q || hay.includes(q)) && (!only || cardChanged(c));
       el.hidden = !ok; if (ok) shown++;
     }
@@ -357,8 +385,15 @@ function applyFilter() {
 main.addEventListener("input", e => {
   const el = e.target.closest(".card"); if (!el) return;
   const c = el._card;
+  if (e.target.classList.contains("trtext")) {
+    const src = e.target.dataset.src, t = (cur.tr[lang] ??= {});
+    if (e.target.value === trBase(lang, src)) delete t[src]; else t[src] = e.target.value;
+    e.target.closest(".tr").classList.toggle("changed", src in t);
+    el.classList.toggle("changed", cardChanged(c)); syncCardTags(el); afterEdit(); return;
+  }
   if (e.target.classList.contains("hinttext")) {
     cur.hints[c.hintKey] = e.target.value;
+    syncTr(el.querySelector(".hint .tr"), e.target.value);
     setPreview(el.querySelector(".hint .preview"), e.target.value);
     el.querySelector(".hint").classList.toggle("changed", hintChanged(c.hintKey));
     el.classList.toggle("changed", cardChanged(c)); syncCardTags(el); afterEdit(); return;
@@ -392,6 +427,7 @@ main.addEventListener("click", e => {
     lines.push({ speaker_name: last.speaker_name || BASE.speakers[0] || "The Architect", text: "", portrait_path: last.portrait_path || "TODO",
                  pause_game: false, highlight_target: "", action: "" });
   } else if (act === "revert") {
+    for (const t of Object.values(cur.tr)) for (const text of cardTexts(c)) delete t[text];
     if (c.dialogue && !c.repeat) cur.dialogues[c.dialogue] = clone(BASE.dialogues[c.dialogue]);
     if (c.hintKey && c.hintKey in baseHints) cur.hints[c.hintKey] = baseHints[c.hintKey];
   } else return;
@@ -481,14 +517,15 @@ window.addEventListener("scroll", () => { if (acState) acRender(); }, true);
 window.addEventListener("resize", () => { if (acState) acRender(); });
 
 // ── Status, save, load ─────────────────────────────────────
-function counts() { const d = diff(); return { d: Object.keys(d.dialogues).length, h: Object.keys(d.hints).length }; }
+function counts() { const d = diff(); return { d: Object.keys(d.dialogues).length, h: Object.keys(d.hints).length,
+  t: Object.values(d.translations).reduce((a, t) => a + Object.keys(t).length, 0) }; }
 function updateStatus(msg, kind) {
   const s = document.getElementById("status"), dirty = sig() !== savedSig;
   document.getElementById("saveBtn").disabled = !db || !dirty;
   if (msg) { s.textContent = msg; s.className = "status " + (kind || ""); return; }
-  const { d, h } = counts();
-  const what = d + h ? `${d} dialogue${d === 1 ? "" : "s"}, ${h} hint${h === 1 ? "" : "s"} changed` : "No changes from the game";
-  s.textContent = dirty ? `Unsaved: ${what}` : db ? (d + h ? `Saved: ${what}` : what) : "Viewing only: saving isn't available here";
+  const { d, h, t } = counts();
+  const what = d + h + t ? `${d} dialogue${d === 1 ? "" : "s"}, ${h} hint${h === 1 ? "" : "s"}, ${t} translation${t === 1 ? "" : "s"} changed` : "No changes from the game";
+  s.textContent = dirty ? `Unsaved: ${what}` : db ? (d + h + t ? `Saved: ${what}` : what) : "Viewing only: saving isn't available here";
   s.className = "status " + (dirty ? "dirty" : db ? "ok" : "");
 }
 let flashTimer = null;
@@ -506,10 +543,13 @@ async function save() {
   const d0 = diff();
   const unknown = [...Object.values(d0.dialogues).flat().map(l => l.text), ...Object.values(d0.hints)].flatMap(badRefs);
   if (unknown.length) { flash(`Fix the unknown game value ${unknown[0]} (shown in red) before saving.`, "err"); return; }
+  const refs = s => (s.match(/\$[a-z0-9_]+(?:\.[a-z0-9_]+)+|\{[^{}]*\}/g) || []).sort().join();
+  for (const t of Object.values(d0.translations)) for (const [src, text] of Object.entries(t))
+    if (!text.trim() || refs(src) !== refs(text)) { flash(`Keep the same game values in the translation of "${src.slice(0, 40)}…"`, "err"); return; }
   const btn = document.getElementById("saveBtn"); btn.disabled = true;
   const d = diff(), c = counts();
   const body = { savedAt: new Date().toISOString(), baseGenerated: BASE.generated, baseVersion: BASE.version,
-                 dialogueCount: c.d, hintCount: c.h, dialogues: d.dialogues, hints: d.hints };
+                 dialogueCount: c.d, hintCount: c.h, dialogues: d.dialogues, hints: d.hints, translations: JSON.stringify(d.translations) };
   try {
     await db.doc("edits/working").set(body);
     await db.collection("versions").add(body);
@@ -543,7 +583,7 @@ const resetBtn = document.getElementById("resetBtn");
 resetBtn.onclick = () => {
   if (resetBtn.dataset.armed !== "1") { resetBtn.dataset.armed = "1"; resetBtn.textContent = "Tap again to reset"; setTimeout(() => { resetBtn.dataset.armed = ""; resetBtn.textContent = "Reset all"; }, 4000); return; }
   resetBtn.dataset.armed = ""; resetBtn.textContent = "Reset all";
-  cur = { dialogues: clone(BASE.dialogues), hints: clone(baseHints) };
+  cur = { dialogues: clone(BASE.dialogues), hints: clone(baseHints), tr: {} };
   render(); flash("Back to the game's dialogue. Save to keep it.", "dirty");
 };
 document.getElementById("saveBtn").onclick = save;
@@ -554,11 +594,13 @@ document.getElementById("onlyChanged").addEventListener("change", applyFilter);
 // ── Start ─────────────────────────────────────────────────
 const nLines = Object.values(BASE.dialogues).reduce((a, l) => a + l.length, 0);
 document.getElementById("meta").textContent = `${Object.keys(BASE.dialogues).length} dialogues · ${nLines} lines · game data ${BASE.version}`;
-const NAMES = { en: "English", es: "Spanish", "pt-BR": "Portuguese (BR)", de: "German", fr: "French" };
-document.getElementById("langs").innerHTML = BASE.languages.map(l => `<span class="chip" title="${esc(NAMES[l] || l)}">${esc(l)}</span>`).join("");
-document.getElementById("langNote").textContent = BASE.languages.length > 1
-  ? "When Claude applies your edits, it rewrites the changed lines in every language listed here."
-  : "English only for now. Once localization lands, Claude also rewrites the changed lines in every language when it applies your edits.";
+const langBox = document.getElementById("langs");
+function renderLangs() {
+  langBox.innerHTML = BASE.languages.map(l => `<button class="chip" data-lang="${l === "en" ? "" : esc(l)}" aria-pressed="${lang === (l === "en" ? "" : l)}">${esc(NAMES[l] || l)}</button>`).join("");
+}
+langBox.addEventListener("click", e => { const b = e.target.closest("[data-lang]"); if (b) { lang = b.dataset.lang; renderLangs(); render(); } });
+renderLangs();
+document.getElementById("langNote").textContent = "Pick a language to review it under each English line. When Claude applies your edits, it rewrites the changed lines in every language.";
 document.getElementById("refKinds").innerHTML = TK.order.map(k =>
   `<dt>${esc(k)}</dt><dd>${Object.keys(TK.props[k]).map(esc).join(", ")}</dd>`).join("") +
   `<dt>prefix</dt><dd>Two things share an id? Name the kind: <code>$recipe.electrolysis.time</code></dd>`;
@@ -577,6 +619,8 @@ render();
     } else if (saved) {
       for (const [id, ls] of Object.entries(saved.dialogues || {})) if (id in cur.dialogues) cur.dialogues[id] = clone(ls);
       for (const [k, v] of Object.entries(saved.hints || {})) if (k in baseHints) cur.hints[k] = v;
+      for (const [l, t] of Object.entries(JSON.parse(saved.translations || "{}")))
+        for (const [src, text] of Object.entries(t)) if (trBase(l, src) !== undefined) (cur.tr[l] ??= {})[src] = text;
       savedSig = sig(); render();
       flash(`Loaded your save from ${new Date(saved.savedAt).toLocaleString()}`, "ok");
     } else updateStatus();

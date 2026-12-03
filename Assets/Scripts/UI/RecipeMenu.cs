@@ -50,8 +50,8 @@ namespace MobileIdleBuilder
             if (method == null) return "";
             string where = RecipeGrouping.MadeInText(method, buildingName);
             if (string.IsNullOrEmpty(where))
-                return string.IsNullOrEmpty(method.method_label) ? "Craft from the menu" : method.method_label;
-            return string.IsNullOrEmpty(method.method_label) ? where : where + " · " + method.method_label;
+                return string.IsNullOrEmpty(method.method_label) ? "Craft from the menu" : method.MethodLabel;
+            return string.IsNullOrEmpty(method.method_label) ? where : where + " · " + method.MethodLabel;
         }
 
         /// <summary>
@@ -61,7 +61,7 @@ namespace MobileIdleBuilder
         public static string ShortMethodTitle(RecipeJson method, Func<string, string> buildingName)
         {
             if (method == null) return "";
-            if (!string.IsNullOrEmpty(method.method_label)) return method.method_label;
+            if (!string.IsNullOrEmpty(method.method_label)) return method.MethodLabel;
             if (method.requiresBuilding && method.crafted_in != null)
             {
                 var names = new System.Collections.Generic.List<string>();

@@ -66,6 +66,7 @@ Building and belt editing that works with fingers, a startup that keeps your acc
 - **Prestige shop**: Expanded Vault (+20% building storage per level) and Turnkey Builder (free harvesters each run) now work; tournament achievements count promotion-zone finishes (#702).
 - **Dialogue**: Physics and Chemistry rewritten, with numbers read from the live game data; a dialogue editor for the owner (#704).
 - **Localization core**: string tables, a language picker and local number formats, with Spanish started; scroll bars, sliders and toggles restyled (#705).
+- **Spanish game text**: names, descriptions, dialogue and tutorial hints; menus and buttons follow.
 - **Saves**: a signed-in account's save is never marked as a guest save, so it can't move into another account (#700).
 - **iOS**: app privacy manifest, and the build fails if the ad-privacy entries are missing (#701).
 - **QA lane**: a QA build variant and workflow, off until its setup is done (#703). QA and production builds compile again (#708).

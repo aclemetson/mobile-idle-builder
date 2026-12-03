@@ -38,6 +38,7 @@ namespace MobileIdleBuilder
     {
         public string id;
         public string displayName;
+        public string DisplayName => Loc.Data(displayName);
 
         [Tooltip("Entropy cost to unlock this world. 0 = unlocked from start (Physics).")]
         public long unlockCost;

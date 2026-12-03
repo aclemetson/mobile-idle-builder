@@ -6,8 +6,7 @@ The page lists every dialogue in the order the player meets it (Physics tutorial
 dialogues that code plays, then dialogues nothing plays any more), next to the tutorial step that opens it and that
 step's hint. You can edit line text, speaker, the pause flag, highlight and action, add, delete and reorder lines,
 edit step hints, and Save. Saves live in the published artifact's database (doc `edits/working`, history in
-`versions`); scripts/apply_dialogue_edits.py writes a save back into game_data.json (and, once localization exists,
-flags the translations that need redoing).
+`versions`); scripts/apply_dialogue_edits.py writes a save back into game_data.json and the translation tables.
 """
 import json
 from datetime import datetime, timezone
@@ -19,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "Assets" / "Data" / "game_data.json"
 OUT = ROOT / "docs" / "dialogue-editor.html"
 TEMPLATE = Path(__file__).resolve().parent / "dialogue_editor_template.html"
-# Where f7 (localization) is expected to keep per-language string tables. Only used to list languages on the page.
+# String tables per language; Data/<lang>.json holds the game data's translations (scripts/localization/game_text.py).
 LOCALE_DIR = ROOT / "Assets" / "Resources" / "Localization"
 
 # Dialogues that C# plays directly, not through a tutorial step.
@@ -40,6 +39,15 @@ def languages():
     if LOCALE_DIR.is_dir():
         langs += sorted({p.stem for p in LOCALE_DIR.glob("*.json") if p.stem not in ("en", "languages")})
     return langs
+
+
+def translations():
+    """{language: {English: translation}} for dialogue lines and hints."""
+    out = {}
+    for path in sorted((LOCALE_DIR / "Data").glob("*.json")):
+        rows = json.loads(path.read_text(encoding="utf-8"))["entries"]
+        out[path.stem] = {r["src"]: r["text"] for r in rows if r["key"].startswith(("dialogue.", "hint."))}
+    return out
 
 
 def build(gd):
@@ -110,7 +118,7 @@ def build(gd):
     actions = sorted({l["action"] for ls in dialogues.values() for l in ls if l["action"]} | {"pulse_field"})
     speakers = sorted({l["speaker_name"] for ls in dialogues.values() for l in ls})
     return {"sections": sections, "dialogues": dialogues, "targets": targets, "actions": actions,
-            "speakers": speakers, "languages": languages(),
+            "speakers": speakers, "languages": languages(), "translations": translations(),
             "tokens": {"catalog": dialogue_tokens.catalog(gd), "order": dialogue_tokens.KIND_ORDER,
                        "props": dialogue_tokens.PROPS}, "version": gd.get("_meta", {}).get("version", ""),
             "generated": datetime.now(timezone.utc).isoformat()}

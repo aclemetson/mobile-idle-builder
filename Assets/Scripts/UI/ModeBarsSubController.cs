@@ -310,7 +310,7 @@ namespace MobileIdleBuilder
             {
                 var captured = recipe;
                 var item     = recipe.outputItem;
-                string label = item != null ? (item.displayName ?? item.name) : recipe.displayName;
+                string label = item != null ? (item.DisplayName ?? item.name) : recipe.DisplayName;
                 var btn = new Button { text = label };
                 btn.AddToClassList("output-option-btn");
                 btn.clicked += () =>

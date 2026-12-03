@@ -40,8 +40,10 @@ namespace MobileIdleBuilder
         [Header("Identity")]
         public string id;
         public string displayName;
+        public string DisplayName => Loc.Data(displayName);
         [TextArea(1, 3)]
         public string description;
+        public string Description => Loc.Data(description);
         public Sprite icon;
         public GameObject prefab;
 
@@ -54,6 +56,7 @@ namespace MobileIdleBuilder
         public bool isObsoleteable;
         [TextArea(1, 2)]
         public string obsoleteCondition;
+        public string ObsoleteCondition => Loc.Data(obsoleteCondition);
         /// <summary>Research id that makes this building obsolete (Build menu tags it); empty = never.</summary>
         public string obsoletedByResearch;
 

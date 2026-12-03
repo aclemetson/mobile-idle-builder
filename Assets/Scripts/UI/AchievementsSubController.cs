@@ -220,7 +220,7 @@ namespace MobileIdleBuilder
             var a = _service.GetAll()?.FirstOrDefault(x => x != null && x.id == id);
             _service.ClaimReward(id);
             RefreshIfOpen();
-            if (a != null) _hud?.ShowNotification("♦", $"Claimed: {a.displayName}");   // not ✓: blank on Android
+            if (a != null) _hud?.ShowNotification("♦", $"Claimed: {a.DisplayName}");   // not ✓: blank on Android
         }
 
         /// <summary>The first tab with a reward waiting, so the menu opens where the red dot is; Daily otherwise.</summary>
@@ -339,9 +339,9 @@ namespace MobileIdleBuilder
             var body = new VisualElement();
             body.AddToClassList("ach-card-body");
 
-            var nameLabel = new Label(isHidden ? "???" : achievement.displayName);
+            var nameLabel = new Label(isHidden ? "???" : achievement.DisplayName);
             nameLabel.AddToClassList("ach-card-name");
-            var descLabel = new Label(isHidden ? "Complete a hidden objective to reveal." : achievement.description);
+            var descLabel = new Label(isHidden ? "Complete a hidden objective to reveal." : achievement.Description);
             descLabel.AddToClassList("ach-card-desc");
             body.Add(nameLabel);
             body.Add(descLabel);
@@ -361,7 +361,7 @@ namespace MobileIdleBuilder
             if (!isHidden && achievement.rewards != null && achievement.rewards.Length > 0)
             {
                 var cosmeticNames = string.Join(", ", System.Array.ConvertAll(
-                    achievement.rewards, r => r != null ? r.displayName : "?"));
+                    achievement.rewards, r => r != null ? r.DisplayName : "?"));
                 var cosmeticLabel = new Label($"Unlocks: {cosmeticNames}");
                 cosmeticLabel.AddToClassList("ach-card-desc");
                 body.Add(cosmeticLabel);

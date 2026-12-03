@@ -293,7 +293,7 @@ namespace MobileIdleBuilder
         {
             if (field == null) return;
 
-            if (_fieldBannerName != null) _fieldBannerName.text = field.displayName;
+            if (_fieldBannerName != null) _fieldBannerName.text = field.DisplayName;
             if (_fieldBannerType != null) _fieldBannerType.text = field.fieldType.ToString();
 
             if (_fieldBanner != null)
@@ -329,6 +329,13 @@ namespace MobileIdleBuilder
             _tutorialHintShown = true;
             if (_tutorialHintMessage != null) _tutorialHintMessage.text = message;
             ApplyTutorialHintVisibility();
+        }
+
+        /// <summary>Swaps the hint's text in place (language change): never shows, hides or expands it.</summary>
+        public void RetextTutorialHint(string message)
+        {
+            _tutorialHintText = message;
+            if (_tutorialHintMessage != null) _tutorialHintMessage.text = message;
         }
 
         public void HideTutorialHint()

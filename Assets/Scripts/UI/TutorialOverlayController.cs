@@ -56,6 +56,7 @@ namespace MobileIdleBuilder
 
         void Start()
         {
+            Loc.Changed += OnLanguageChanged;
             if (dialogueController != null)
             {
                 dialogueController.OnDialogueComplete   += OnDialogueComplete;
@@ -110,6 +111,7 @@ namespace MobileIdleBuilder
 
         void OnDestroy()
         {
+            Loc.Changed -= OnLanguageChanged;
             if (dialogueController != null)
             {
                 dialogueController.OnDialogueComplete   -= OnDialogueComplete;
@@ -192,7 +194,7 @@ namespace MobileIdleBuilder
                 {
                     hudController?.HideTutorialHint();
                     // Real active -> complete transition only (_wasActive is never set by a save that loads complete).
-                    string done = DialogueTokens.Resolve(TutorialFlowSO.Current?.completionMessage);
+                    string done = DialogueTokens.Resolve(Loc.Data(TutorialFlowSO.Current?.completionMessage));
                     if (!string.IsNullOrEmpty(done))
                         hudController?.ShowNotification("★", done, "success");
                 }
@@ -251,12 +253,27 @@ namespace MobileIdleBuilder
                 progress = TutorialHintProgress.Format(
                     flow.steps[stepIndex].advanceCondition,
                     id => SlotBufferUtils.CountInInventory(inv, id),
-                    id => ItemDatabase.GetStatic(id)?.displayName);
+                    id => ItemDatabase.GetStatic(id)?.DisplayName);
             }
 
             if (progress == _lastHintProgress) return;
             _lastHintProgress = progress;
             hudController?.SetTutorialHintProgress(progress);
+        }
+
+        // The player's language first, then $id.property game-data references.
+        private static string HintFor(TutorialStepDef step) => DialogueTokens.Resolve(Loc.Data(step.hintText));
+
+        private void OnLanguageChanged()
+        {
+            if (!_queryReady || _tutorialQuery.IsEmpty) return;
+            var state = _tutorialQuery.GetSingleton<TutorialStateData>();
+            var flow  = TutorialFlowSO.Current;
+            if (!state.IsActive || flow?.steps == null || state.CurrentStepIndex >= flow.steps.Length) return;
+            string hint = HintFor(flow.steps[state.CurrentStepIndex]);
+            if (string.IsNullOrEmpty(hint)) return;
+            if (!string.IsNullOrEmpty(_pendingHintText)) _pendingHintText = hint;
+            else hudController?.RetextTutorialHint(hint);
         }
 
         // ── Step entry ────────────────────────────────────────────────────────
@@ -276,7 +293,7 @@ namespace MobileIdleBuilder
             if (flow == null || stepIndex >= flow.steps.Length) return;
 
             var step = flow.steps[stepIndex];
-            string hint = DialogueTokens.Resolve(step.hintText);   // resolves $id.property game-data references
+            string hint = HintFor(step);
 
             // When an inventory goal was just met, flash the next instruction as a popup
             // so the player knows both that the goal is done and what to do next.

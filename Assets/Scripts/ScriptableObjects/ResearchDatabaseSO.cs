@@ -13,6 +13,7 @@ namespace MobileIdleBuilder
     {
         public string   id;
         public string   displayName;
+        public string DisplayName => Loc.Data(displayName);
         public int      order;
         public float    targetHours;            // time a player running 5 buildings should spend clearing it
         public bool     anchor;                 // the tutorial block: costs are hand-tuned, not derived

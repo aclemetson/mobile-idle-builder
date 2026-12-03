@@ -44,21 +44,21 @@ namespace MobileIdleBuilder
 
             string building = "";
             if (recipe.validBuildings != null && recipe.validBuildings.Length > 0 && recipe.validBuildings[0] != null)
-                building = recipe.validBuildings[0].displayName ?? recipe.validBuildings[0].name;
+                building = recipe.validBuildings[0].DisplayName ?? recipe.validBuildings[0].name;
 
             var inputs = new List<(string, int)>();
             if (recipe.inputs != null)
                 foreach (var i in recipe.inputs)
-                    if (i.item != null && i.quantity > 0) inputs.Add((i.item.displayName ?? i.item.name, i.quantity));
+                    if (i.item != null && i.quantity > 0) inputs.Add((i.item.DisplayName ?? i.item.name, i.quantity));
 
             // Byproducts that escape as entropy never reach the building, so they stay off the line.
             var co = new List<(string, int)>();
             if (recipe.byproducts != null)
                 foreach (var b in recipe.byproducts)
                     if (b.item != null && b.quantity > 0 && !b.item.escapesAsEntropy)
-                        co.Add((b.item.displayName ?? b.item.name, b.quantity));
+                        co.Add((b.item.DisplayName ?? b.item.name, b.quantity));
 
-            return MethodLine(building, recipe.methodLabel, inputs, co);
+            return MethodLine(building, recipe.MethodLabel, inputs, co);
         }
 
         static string Join(IList<(string name, int quantity)> items)

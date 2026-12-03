@@ -688,7 +688,7 @@ namespace MobileIdleBuilder
             }
 
             // ✓ is disabled on an invalid cell; say why, once per tap.
-            string reason = BlockMessage(BlockAt(cell.x, cell.y), _pending.building?.displayName, _pendingField != null);
+            string reason = BlockMessage(BlockAt(cell.x, cell.y), _pending.building?.DisplayName, _pendingField != null);
             if (reason != null)
                 InventoryPopupController.NotifyWarning(reason);
             else if (ReplaceMessage(ReplacedBeltCells(cell.x, cell.y).Count, InStreamWorld()) is string replace)

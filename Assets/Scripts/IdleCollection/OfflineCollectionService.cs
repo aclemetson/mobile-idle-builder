@@ -303,7 +303,7 @@ namespace MobileIdleBuilder
             if (deliveries == null || deliveries.Count == 0) return "nothing";
             var parts = new List<string>();
             foreach (var kv in deliveries)
-                parts.Add($"{ItemDatabase.GetStatic(kv.Key)?.displayName ?? "#" + kv.Key} {kv.Value:N0}");
+                parts.Add($"{ItemDatabase.GetStatic(kv.Key)?.DisplayName ?? "#" + kv.Key} {kv.Value:N0}");
             return string.Join(", ", parts);
         }
 

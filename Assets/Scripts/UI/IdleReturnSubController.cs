@@ -74,7 +74,7 @@ namespace MobileIdleBuilder
                 foreach (var kv in result.ItemsEarned)
                 {
                     var item     = ItemDatabase.GetStatic(kv.Key);
-                    string name  = item?.displayName ?? $"Item #{kv.Key}";
+                    string name  = item?.DisplayName ?? $"Item #{kv.Key}";
                     var row      = new Label($"{name}  ×{FormatLargeNumber(kv.Value)}");
                     row.AddToClassList("idle-return-value");
                     _itemList?.Add(row);

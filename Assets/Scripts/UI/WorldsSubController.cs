@@ -114,7 +114,7 @@ namespace MobileIdleBuilder
                         ?? WorldTasks.Data;
             string text = WorldTasks.IsComplete(save, tasks)
                 ? $"{WorldGate.DisplayName(tasks.worldId)} is open! Travel there from Worlds."
-                : $"{stage.displayName} delivered. Next: {WorldTasks.CurrentStage(save, tasks)?.displayName}.";
+                : $"{stage.DisplayName} delivered. Next: {WorldTasks.CurrentStage(save, tasks)?.DisplayName}.";
             _hud?.ShowNotification("⚗", text);
             OnTasksChanged();
         }
@@ -136,7 +136,7 @@ namespace MobileIdleBuilder
             if (!show || _taskLabel == null) return;
             int pct = Mathf.FloorToInt(WorldTasks.StageFraction(save, tasks, stage) * 100f);
             _taskLabel.text = $"⚗ {WorldGate.DisplayName(tasks.worldId)}  " +
-                              $"{TaskStageTitle(WorldTasks.CompletedStages(save, tasks), WorldTasks.StageCount(tasks), stage.displayName)}  {pct}%";
+                              $"{TaskStageTitle(WorldTasks.CompletedStages(save, tasks), WorldTasks.StageCount(tasks), stage.DisplayName)}  {pct}%";
         }
 
         public void SetECSContext(EntityManager em)
@@ -191,7 +191,7 @@ namespace MobileIdleBuilder
             var header = new VisualElement();
             header.AddToClassList("upgrade-row-header");
 
-            var nameLabel = new Label(string.IsNullOrEmpty(world.displayName) ? world.id : world.displayName);
+            var nameLabel = new Label(string.IsNullOrEmpty(world.DisplayName) ? world.id : world.DisplayName);
             nameLabel.AddToClassList("upgrade-row-name");
 
             string badge = action switch
@@ -297,7 +297,7 @@ namespace MobileIdleBuilder
                 return box;
             }
 
-            var title = new Label(TaskStageTitle(WorldTasks.CompletedStages(save, tasks), WorldTasks.StageCount(tasks), stage.displayName));
+            var title = new Label(TaskStageTitle(WorldTasks.CompletedStages(save, tasks), WorldTasks.StageCount(tasks), stage.DisplayName));
             title.AddToClassList("upgrade-row-desc");
             box.Add(title);
             var how = new Label("Send these to Maxwell's Demon. They still pay entropy.");
@@ -310,7 +310,7 @@ namespace MobileIdleBuilder
                 if (item == null || !seen.Add(item.itemId)) continue;
                 int need = WorldTasks.Required(stage, item.itemId);
                 int have = Mathf.Min(need, WorldTasks.Delivered(save, item.itemId));
-                box.Add(ProgressBar($"{(string.IsNullOrEmpty(item.displayName) ? item.id : item.displayName)}  {have:N0} / {need:N0}",
+                box.Add(ProgressBar($"{(string.IsNullOrEmpty(item.DisplayName) ? item.id : item.DisplayName)}  {have:N0} / {need:N0}",
                                     need <= 0 ? 1f : (float)have / need));
             }
             return box;
@@ -361,7 +361,7 @@ namespace MobileIdleBuilder
             if (_researchDb?.allResearch != null)
                 foreach (var r in _researchDb.allResearch)
                     if (r != null && r.id == id)
-                        return string.IsNullOrEmpty(r.displayName) ? id : r.displayName;
+                        return string.IsNullOrEmpty(r.DisplayName) ? id : r.DisplayName;
             return id;
         }
 
@@ -453,7 +453,7 @@ namespace MobileIdleBuilder
         private static string WorldName(WorldService svc, int index)
         {
             var w = svc.GetWorld(index);
-            return w == null ? $"world {index}" : (string.IsNullOrEmpty(w.displayName) ? w.id : w.displayName);
+            return w == null ? $"world {index}" : (string.IsNullOrEmpty(w.DisplayName) ? w.id : w.DisplayName);
         }
 
         private long GetCurrentEntropy()

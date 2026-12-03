@@ -468,7 +468,7 @@ namespace MobileIdleBuilder
             row.EnableInClassList(CSS_ItemLocked, !sellable);
             row.userData = item.itemId;
 
-            var nameLabel  = new Label(item.displayName);  nameLabel.AddToClassList("demon-item__name");
+            var nameLabel  = new Label(item.DisplayName);  nameLabel.AddToClassList("demon-item__name");
             var countLabel = new Label($"×{quantity}");    countLabel.AddToClassList("demon-item__count");
             var valLabel   = new Label(sellable ? $"+{CalcEntropy(item, quantity)}" : ""); valLabel.AddToClassList("demon-item__value");
             row.Add(nameLabel);
@@ -590,7 +590,7 @@ namespace MobileIdleBuilder
             _dragItemId     = itemId;
             _dragQuantity   = qty;
             _dragSellValue  = ItemStars.StarredBase(itemSO);
-            _dragItemName   = itemSO?.displayName ?? "";
+            _dragItemName   = itemSO?.DisplayName ?? "";
 
             if (_dragGhostLabel != null) _dragGhostLabel.text = _dragItemName;
             PositionChip(position);
@@ -625,7 +625,7 @@ namespace MobileIdleBuilder
             _dragItemId    = itemId;
             _dragQuantity  = maxQty;
             _dragSellValue = ItemStars.StarredBase(itemSO);
-            _dragItemName  = itemSO?.displayName ?? "";
+            _dragItemName  = itemSO?.DisplayName ?? "";
             if (_dragGhostLabel != null) _dragGhostLabel.text = _dragItemName;
 
             if (_sellItemNameLabel != null)

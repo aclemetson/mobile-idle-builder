@@ -194,9 +194,9 @@ namespace MobileIdleBuilder
                 var all = Resources.Load<BuildingDatabaseSO>("BuildingDatabase")?.allBuildings;
                 if (all != null)
                     foreach (var b in all)
-                        if (b != null && !string.IsNullOrEmpty(b.id)) _buildingNames[b.id] = b.displayName;
+                        if (b != null && !string.IsNullOrEmpty(b.id)) _buildingNames[b.id] = b.displayName;   // English; translated on use
             }
-            return _buildingNames.TryGetValue(buildingId, out var n) ? n : null;
+            return _buildingNames.TryGetValue(buildingId, out var n) ? Loc.Data(n) : null;
         }
 
         string ResearchNameFor(string researchId)
@@ -209,7 +209,7 @@ namespace MobileIdleBuilder
                     foreach (var r in all)
                         if (r != null && !string.IsNullOrEmpty(r.id)) _researchNames[r.id] = r.displayName;
             }
-            return _researchNames.TryGetValue(researchId, out var n) && !string.IsNullOrEmpty(n) ? n : researchId;
+            return _researchNames.TryGetValue(researchId, out var n) && !string.IsNullOrEmpty(n) ? Loc.Data(n) : researchId;
         }
 
         // One card per item (#488): picture, name, inputs, hints, craft time and worth, then the x1/x5/x10/Max
@@ -237,7 +237,7 @@ namespace MobileIdleBuilder
             }
             card.Add(pic);
 
-            var nameLabel = new Label(recipe.name);
+            var nameLabel = new Label(recipe.DisplayName);
             nameLabel.AddToClassList("recipe-name");
             nameLabel.AddToClassList("recipe-card__name");
             card.Add(nameLabel);

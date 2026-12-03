@@ -433,7 +433,7 @@ namespace MobileIdleBuilder
             Rebuild();
             if (!outcome.applied) return;
             string text = TournamentPanelText.RevealText(outcome.reward, outcome.starsLanded,
-                id => ItemDatabase.GetStatic(id)?.displayName ?? id,
+                id => ItemDatabase.GetStatic(id)?.DisplayName ?? id,
                 id => ItemStars.Count(SaveManager.Instance?.Current, id),
                 GameBootstrap.Instance != null ? GameBootstrap.Instance.gameConfig?.pve : null);
             ConfirmPrompt.Show("Tournament reward", text, "Nice!", onConfirm: null, cancelLabel: "Close", destructive: false);

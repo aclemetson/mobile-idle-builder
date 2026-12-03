@@ -12,9 +12,10 @@ Each edited dialogue is rewritten in place in the file's own layout for that dia
 line), so the diff shows only what changed. Afterwards re-run `python scripts/dialogue_editor.py` and the Unity
 "Import Game Data" step so the DialogueSO assets match.
 
-Translations: every changed English string is listed under a key (`dialogue.<id>.<line>`, `hint.<step id>`).
-`--changed-out` writes them to a JSON file. When string tables for other languages exist (localization, f7), the
-same edit must update each language for those keys; the script names the languages that need it.
+Translations: `translations` maps a language to {English text: translation} for the lines the owner corrected in the
+editor; they are written to that language's table. Every English line this changes then needs translating in the same
+PR: `python scripts/localization/game_text.py --todo <lang> out.json` lists them, `--apply <lang> in.json` writes them
+(`--check` runs in CI). `--changed-out` writes the changed English strings to a JSON file.
 """
 import json
 import re
@@ -25,6 +26,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gamedata_edit import GameData, _scan_close, style_of   # noqa: E402
 from dialogue_editor import languages                       # noqa: E402
 import dialogue_tokens                                      # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent / "localization"))
+import game_text                                            # noqa: E402
 
 LINE_KEYS = ["speaker_name", "text", "portrait_path", "pause_game", "highlight_target", "action"]
 
@@ -170,14 +173,21 @@ def main():
             report.append(f"~ hint {key}: {old!r} -> {value!r}")
             changed[f"hint.{step_id}"] = value
 
+    # JSON text in the saved document, because database field names cannot hold whole sentences.
+    translated = saved.get("translations") or {}
+    if isinstance(translated, str):
+        translated = json.loads(translated)
+    for lang, rows in translated.items():
+        for src, text in rows.items():
+            report.append(f"~ {lang}: {src!r} -> {text!r}")
+
     print("\n".join(report) or "no changes")
     if errors:
         print("\n".join(errors))
     others = [l for l in languages() if l != "en"]
     if changed:
         print(f"\n{len(changed)} English strings changed.")
-        print(f"Translations to update for: {', '.join(others)}" if others
-              else "No other languages yet (localization is f7); nothing to translate.")
+        print(f"Translations to update for: {', '.join(others)} (scripts/localization/game_text.py --todo)")
     if changed_out:
         Path(changed_out).write_text(json.dumps(changed, indent=2, ensure_ascii=False), encoding="utf-8")
     if not apply:
@@ -195,6 +205,9 @@ def main():
         scope, step_id = key.rsplit("/", 1)
         set_hint(g, scope, step_id, value)
     g.save()
+    for lang, rows in translated.items():
+        for src in game_text.apply_by_source(lang, rows):
+            print(f"! {lang}: the English of this translation changed, retranslate it: {src!r}")
     print(f"\napplied to {Path(g.path).name}; now run scripts/dialogue_editor.py and Import Game Data")
 
 

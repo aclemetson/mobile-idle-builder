@@ -25,6 +25,7 @@ namespace MobileIdleBuilder
     {
         public string id;
         public string displayName;
+        public string DisplayName => Loc.Data(displayName);
         public ItemSO[] costItems;          // parallel to costQuantities
         public int[]    costQuantities;     // parallel to costItems
         public MegastructureRewardType rewardType;
@@ -42,6 +43,7 @@ namespace MobileIdleBuilder
         [Header("Identity")]
         public string id;
         public string displayName;
+        public string DisplayName => Loc.Data(displayName);
 
         [Header("Gating")]
         [Tooltip("ResearchSO.id that must be unlocked before the megastructure panel/button appears.")]

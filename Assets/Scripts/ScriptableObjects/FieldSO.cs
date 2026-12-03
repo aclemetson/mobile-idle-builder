@@ -20,6 +20,7 @@ namespace MobileIdleBuilder
     {
         public string id;
         public string displayName;
+        public string DisplayName => Loc.Data(displayName);
         [Tooltip("Free-form field-type id (data-driven). Buildings' compatibleFields match on this. See FieldTypes.")]
         public string fieldType = FieldTypes.None;
 

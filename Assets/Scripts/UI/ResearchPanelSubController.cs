@@ -216,7 +216,7 @@ namespace MobileIdleBuilder
                         _selectedId   = null;
                         _focusPending = true;
                         BuildList();
-                    }) { text = w.displayName, name = "research-tab-" + id };
+                    }) { text = w.DisplayName, name = "research-tab-" + id };
                     tab.AddToClassList("research-tab");
                     if (id == _worldTab) tab.AddToClassList("research-tab--selected");
                     _tabs.Add(tab);
@@ -416,7 +416,7 @@ namespace MobileIdleBuilder
             var block = System.Array.Find(_blocks, b => b.id == selected.block);
             if (block != null)
             {
-                var phase = new Label(block.displayName);
+                var phase = new Label(block.DisplayName);
                 phase.AddToClassList("rt-detail-phase");
                 detail.Add(phase);
             }
@@ -435,13 +435,13 @@ namespace MobileIdleBuilder
             card.AddToClassList("research-card");
             if (unlocked) card.AddToClassList("research-card--unlocked");
 
-            var nameLabel = new Label(research.displayName);
+            var nameLabel = new Label(research.DisplayName);
             nameLabel.AddToClassList("research-card-name");
             card.Add(unlocked ? GlyphIcon.TitleRow(GlyphIcon.Kind.Check, nameLabel) : nameLabel);
 
-            if (!string.IsNullOrEmpty(research.description))
+            if (!string.IsNullOrEmpty(research.Description))
             {
-                var descLabel = new Label(research.description);
+                var descLabel = new Label(research.Description);
                 descLabel.AddToClassList("research-card-desc");
                 card.Add(descLabel);
             }
@@ -468,7 +468,7 @@ namespace MobileIdleBuilder
                 // Show what's blocking this research: its world first, else the missing prerequisites
                 var prereqNames = string.Join(", ",
                     System.Array.ConvertAll(research.prerequisites ?? System.Array.Empty<ResearchSO>(),
-                        p => p != null ? p.displayName : "?"));
+                        p => p != null ? p.DisplayName : "?"));
                 var prereqLabel = new Label(WorldLockText(research) ?? $"Requires: {prereqNames}");
                 prereqLabel.AddToClassList("research-card-prereq");
                 footer.Add(prereqLabel);

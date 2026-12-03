@@ -16,6 +16,10 @@ namespace MobileIdleBuilder
     /// language built from English at runtime: accented, about a third longer, bracketed, so clipped text and
     /// strings that skip the tables stand out (editor and development builds only).
     ///
+    /// Game data (names, descriptions, dialogue, hints) has no keys: <see cref="Data"/> looks a text up by its
+    /// English, in Resources/Localization/Data/&lt;code&gt;.json. game_data.json stays the only English source, and a
+    /// text whose English changed (an edit, a remote override) shows in English until it is retranslated.
+    ///
     /// Text: <c>{0}</c> arguments (formatted in the language's culture) and plurals <c>{0|# String|# Strings}</c>,
     /// where <c>#</c> is the number. Language: the saved choice (per device, PlayerPrefs), else the device language
     /// when we have it, else English. Outside Play mode (EditMode tests) it is English unless set.
@@ -37,6 +41,7 @@ namespace MobileIdleBuilder
         static string _language;
         static Dictionary<string, string> _en;
         static Dictionary<string, Entry> _current;
+        static Dictionary<string, string> _data;   // English game-data text -> translation
         static List<LanguageInfo> _languages;
         static CultureInfo _culture;
 
@@ -78,10 +83,21 @@ namespace MobileIdleBuilder
         public static void SetLanguage(string code)
         {
             code = string.IsNullOrEmpty(code) ? English : code;
-            if (_language == code && _en != null) return;
-            Use(code);
+            bool changed = _language != code || _en == null;
+            if (changed) Use(code);
+            // Saved even when unchanged: picking the language already in use is still the player's choice.
             try { PlayerPrefs.SetString(PrefKey, code); PlayerPrefs.Save(); } catch (Exception) { /* edit-mode tests */ }
-            Changed?.Invoke();
+            if (changed) Changed?.Invoke();
+        }
+
+        /// <summary>True once the player has picked a language on this device (<see cref="LanguagePrompt"/>).</summary>
+        public static bool HasChoice => !string.IsNullOrEmpty(PlayerPrefs.GetString(PrefKey, ""));
+
+        /// <summary>Back to a first launch: the device language, until the player picks again.</summary>
+        public static void ForgetChoice()
+        {
+            PlayerPrefs.DeleteKey(PrefKey);
+            _en = null;
         }
 
         /// <summary>The text for <paramref name="key"/>; the key itself when even English has none.</summary>
@@ -110,6 +126,17 @@ namespace MobileIdleBuilder
             if (_language == English || _language == Pseudo) return true;
             return _en.TryGetValue(key ?? "", out var en) && _current != null && _current.TryGetValue(key, out var e)
                    && !string.IsNullOrEmpty(e.text) && (string.IsNullOrEmpty(e.src) || e.src == en);
+        }
+
+        /// <summary>Game-data text in the player's language; the English itself when it has no current translation.
+        /// ScriptableObjects expose it as DisplayName, Description, ... next to the raw English fields.</summary>
+        public static string Data(string english)
+        {
+            if (string.IsNullOrEmpty(english)) return english;
+            EnsureLanguage();
+            if (_language == English) return english;
+            if (_language == Pseudo) return PseudoText(english);
+            return _data != null && _data.TryGetValue(english, out var t) ? t : english;
         }
 
         // ── Formatting ────────────────────────────────────────────────────────
@@ -218,6 +245,7 @@ namespace MobileIdleBuilder
             _en = ToMap(Load(English));
             _current = code == English || code == Pseudo ? null : ToEntryMap(Load(code));
             _language = code == English || code == Pseudo || _current != null ? code : English;
+            _data = _language == English || _language == Pseudo ? null : ToSourceMap(Load("Data/" + _language));
             _culture = null;
         }
 
@@ -247,6 +275,15 @@ namespace MobileIdleBuilder
             return d;
         }
 
+        static Dictionary<string, string> ToSourceMap(Table t)
+        {
+            if (t?.entries == null) return null;
+            var d = new Dictionary<string, string>();
+            foreach (var e in t.entries)
+                if (e != null && !string.IsNullOrEmpty(e.src) && !string.IsNullOrEmpty(e.text)) d.TryAdd(e.src, e.text);
+            return d;
+        }
+
         static CultureInfo CultureFor(string code)
         {
             string name = "en-US";
@@ -258,10 +295,12 @@ namespace MobileIdleBuilder
 
 #if UNITY_EDITOR
         /// <summary>Tests: use these tables instead of Resources (null language table = English only).</summary>
-        internal static void UseTablesForTesting(string code, Table english, Table language, string culture = "en-US")
+        internal static void UseTablesForTesting(string code, Table english, Table language, string culture = "en-US",
+                                                 Table data = null)
         {
             _en = ToMap(english);
             _current = language != null ? ToEntryMap(language) : null;
+            _data = ToSourceMap(data);
             _language = code;
             _culture = CultureInfo.GetCultureInfo(culture);
         }
@@ -269,7 +308,7 @@ namespace MobileIdleBuilder
         /// <summary>Tests: forget everything so the next call loads from Resources again (English).</summary>
         internal static void ResetForTesting()
         {
-            _en = null; _current = null; _language = null; _culture = null; _languages = null;
+            _en = null; _current = null; _data = null; _language = null; _culture = null; _languages = null;
         }
 #endif
     }

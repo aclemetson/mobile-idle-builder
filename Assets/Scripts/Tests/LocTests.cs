@@ -112,6 +112,64 @@ namespace MobileIdleBuilder.Tests
             Assert.IsNull(Loc.DeviceLanguage(SystemLanguage.Japanese));
         }
 
+        // ── Game data (looked up by its English text) ────────────────────────
+
+        [Test]
+        public void Data_TranslatesByEnglishText_AndFallsBackWhenItChanged()
+        {
+            Loc.UseTablesForTesting("es", En, Table(), "es-ES", Table(("item.proton.name", "Protón", "Proton")));
+            Assert.AreEqual("Protón", Loc.Data("Proton"));
+            Assert.AreEqual("Proton Mk2", Loc.Data("Proton Mk2"), "changed English shows in English");
+            Assert.IsNull(Loc.Data(null));
+            Loc.UseTablesForTesting("en", En, null);
+            Assert.AreEqual("Proton", Loc.Data("Proton"));
+        }
+
+        [Test]
+        public void ScriptableObjects_ShowTheirTranslation_AndKeepTheEnglishField()
+        {
+            Loc.UseTablesForTesting("es", En, Table(), "es-ES", Table(("item.proton.name", "Protón", "Proton")));
+            var item = ScriptableObject.CreateInstance<ItemSO>();
+            item.displayName = "Proton";
+            Assert.AreEqual("Protón", item.DisplayName);
+            Assert.AreEqual("Proton", item.displayName);
+            Object.DestroyImmediate(item);
+        }
+
+        [Test]
+        public void ShippedGameData_IsTranslatedInSpanish()
+        {
+            // scripts/localization/game_text.py --check covers every text; this proves the game finds the table and
+            // that the imported assets hold the same English as game_data.json.
+            Loc.UseTablesForTesting("es", En, Table(), "es-ES",
+                JsonUtility.FromJson<Loc.Table>(Resources.Load<TextAsset>("Localization/Data/es").text));
+            var research = Resources.Load<ResearchDatabaseSO>("ResearchDatabase").allResearch;
+            var same = new HashSet<string>();
+            foreach (var r in research.Where(r => r != null && !string.IsNullOrEmpty(r.description)))
+                if (r.Description == r.description) same.Add(r.id);
+            Assert.IsEmpty(same, "research descriptions with no Spanish");
+        }
+
+        [Test]
+        public void UiCode_ShowsTranslatedNames()
+        {
+            // The lowercase fields hold the English source. UI must read DisplayName (Description, ...) instead.
+            var raw = new System.Text.RegularExpressions.Regex(@"\.(displayName|codexEntry|obsoleteCondition)\b");
+            var bad = new List<string>();
+            foreach (var file in Directory.GetFiles(Path.Combine(Application.dataPath, "Scripts", "UI"), "*.cs"))
+            {
+                string name = Path.GetFileName(file);
+                if (name == "PrestigeShopSubController.cs") continue;   // C# catalogue, f7 PR 4
+                int n = 0;
+                foreach (var line in File.ReadLines(file))
+                {
+                    n++;
+                    if (raw.IsMatch(line) && !line.Contains("GameLogger") && !line.Contains("Names[")) bad.Add($"{name}:{n}");
+                }
+            }
+            Assert.IsEmpty(bad, "English-only names shown to players");
+        }
+
         // ── Shipped tables ───────────────────────────────────────────────────
 
         static string Dir => Path.Combine(Application.dataPath, "Resources", "Localization");

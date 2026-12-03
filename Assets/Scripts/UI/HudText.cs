@@ -123,7 +123,7 @@ namespace MobileIdleBuilder
             var parts = recipe.inputs.Select(i =>
             {
                 var item = ItemDatabase.Instance?.Get(i.id);
-                string sym = item?.symbol ?? item?.displayName ?? i.id;
+                string sym = item?.symbol ?? item?.DisplayName ?? i.id;
                 return $"{i.quantity}× {sym}";
             });
             return string.Join("  +  ", parts);
@@ -151,7 +151,7 @@ namespace MobileIdleBuilder
                 first = false;
 
                 var item   = ItemDatabase.Instance?.Get(input.id);
-                string sym = item?.symbol ?? item?.displayName ?? input.id;
+                string sym = item?.symbol ?? item?.DisplayName ?? input.id;
 
                 int itemId = ItemDatabase.Instance?.GetItemId(input.id) ?? -1;
                 int count  = (itemId >= 0 && inventoryCounts.TryGetValue(itemId, out int c)) ? c : 0;
