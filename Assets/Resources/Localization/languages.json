@@ -1,0 +1,9 @@
+{
+  "languages": [
+    { "code": "en", "name": "English", "culture": "en-US" },
+    { "code": "es", "name": "Español", "culture": "es-ES" },
+    { "code": "pt-BR", "name": "Português (Brasil)", "culture": "pt-BR" },
+    { "code": "de", "name": "Deutsch", "culture": "de-DE" },
+    { "code": "fr", "name": "Français", "culture": "fr-FR" }
+  ]
+}

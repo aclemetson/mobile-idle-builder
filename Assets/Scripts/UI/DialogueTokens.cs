@@ -79,8 +79,8 @@ namespace MobileIdleBuilder
             if (double.IsNaN(v) || v < 0) v = 0;
             if (v >= 10_000d) return NumberFormat.Compact(v);
             double r = Math.Round(v, 1, MidpointRounding.AwayFromZero);
-            return Math.Abs(r - Math.Round(r)) < 1e-9 ? Math.Round(r).ToString("N0", CultureInfo.InvariantCulture)
-                                                      : r.ToString("#,##0.0", CultureInfo.InvariantCulture);
+            return Math.Abs(r - Math.Round(r)) < 1e-9 ? Math.Round(r).ToString("N0", Loc.Culture)
+                                                      : r.ToString("#,##0.0", Loc.Culture);
         }
 
         /// <summary>Seconds as dialogue text: "2.5s", "10s", "1m 30s", "2m", "1h 05m", "2h".</summary>
@@ -90,7 +90,7 @@ namespace MobileIdleBuilder
             if (seconds < 60)
             {
                 double r = Math.Round(seconds, 1);
-                return (Math.Abs(r - Math.Round(r)) < 1e-9 ? Math.Round(r).ToString("0") : r.ToString("0.0")) + "s";
+                return (Math.Abs(r - Math.Round(r)) < 1e-9 ? Math.Round(r).ToString("0", Loc.Culture) : r.ToString("0.0", Loc.Culture)) + "s";
             }
             long s = (long)Math.Round(seconds);
             if (s < 3600) return s % 60 == 0 ? $"{s / 60}m" : $"{s / 60}m {s % 60:00}s";
