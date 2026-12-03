@@ -5,7 +5,8 @@
   hotfix and nobody sees the same notes twice. Plain text, one "- " point per line (the game font has no bullet glyph), under 1,200 characters.
   HTML comments like this one are stripped. See scripts/whats_new.py.
 -->
-- Walls past Silicon now need prestige shop levels before their research opens. The Research panel says which (for example Catalysis V for ATP), and the wall research itself costs far less.
-- Every world starts on a 14x14 area and grows with its own Grid Expansion research. Locked edges stay hidden until you open them.
-- Mines run at the pace their items are worth: Chemistry extractors, ore and organic harvesters and the Uranium mine are slower, and the Metallurgy and Engineering delivery goals are smaller to match.
-- The Chemistry tutorial layout moved to fit the new start area.
+- Two prestige shop upgrades now work: Expanded Vault gives every building 20% more storage per level, and Turnkey Builder makes your first harvesters each run free.
+- The Architect's Physics and Chemistry dialogue is rewritten, and the numbers in it now match the game.
+- Tournament achievements count a finish in your league's promotion zone (top 3 in Champion).
+- Settings has a Language choice. Spanish has just started, so most text is still English.
+- Scroll bars, sliders and switches have a new look.
