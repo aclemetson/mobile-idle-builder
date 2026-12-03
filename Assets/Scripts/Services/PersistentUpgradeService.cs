@@ -91,9 +91,9 @@ namespace MobileIdleBuilder
 
             new UpgradeDef(
                 "expanded_vault", "Expanded Vault",
-                "Increase inventory capacity by +20 slots per level.",
-                UpgradeEffectType.VaultCapacity, 20f, 5,
-                new[]{ 25, 38, 56, 84, 126 }, tier: 0),
+                "Every building holds 20% more in its output and input buffers per level (max +100%).",
+                UpgradeEffectType.VaultCapacity, 0.20f, 5,
+                new[]{ 25, 38, 56, 84, 126 }),
 
             new UpgradeDef(
                 "field_cooldown", "Quick Hands",
@@ -134,10 +134,10 @@ namespace MobileIdleBuilder
             // ── Tier 3: require deeper investment ────────────────────────────
             new UpgradeDef(
                 "turnkey_builder", "Turnkey Builder",
-                "Start each run with +1 pre-placed Harvester per level.",
+                "Your first harvester each run is free, +1 per level (any world's harvester).",
                 UpgradeEffectType.BuildingStartPrePlaced, 1f, 3,
                 new[]{ 150, 750, 3750 },
-                new[]{ ("efficient_layouts", 2) }, tier: 0),
+                new[]{ ("efficient_layouts", 2) }),
 
             // 15 levels since #641 (improvements reset on prestige, so their timers come back every run): levels
             // 11-15 take the cut from -50% to -75%, each x1.3 the last (ResearchService.MaxTimerCut).

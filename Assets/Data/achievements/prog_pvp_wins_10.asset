@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.AchievementSO
   id: prog_pvp_wins_10
   displayName: Leaderboard Climber
-  description: Win 10 PVP matches total.
+  description: Finish 10 tournaments in the promotion zone (top 3 in Champion).
   icon: {fileID: 0}
   isHidden: 1
   category: 0

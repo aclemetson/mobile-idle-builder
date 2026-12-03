@@ -648,6 +648,8 @@ namespace MobileIdleBuilder
                 ? _em.GetComponentData<PrestigeData>(_prestigeQuery.GetSingletonEntity()).CostReduction
                 : 0f;
             long cost = EntropyWallet.ReducedCost(rawCost, reduction);
+            // Turnkey Builder: a free harvester charges nothing; net worth still counts it at list price (discount).
+            if (FreeHarvesters.TryUse(entry.building)) cost = 0;
 
             // The building is already placed when this event fires, so charge what the player has
             // rather than refusing (refusing would make it free). See EntropyWallet.SpendUpTo.

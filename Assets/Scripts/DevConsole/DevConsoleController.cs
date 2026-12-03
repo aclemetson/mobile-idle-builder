@@ -931,11 +931,11 @@ namespace MobileIdleBuilder.Dev
                     return "Local tournament entry cleared (prestige unlocked).";
                 });
 
-            _registry.Register("win pvp", "Notify achievement service of a PVP win",
+            _registry.Register("win tournament", "Count a tournament win (promotion zone) for the achievements",
                 _ =>
                 {
-                    AchievementService.Instance?.NotifyPVPWin();
-                    return "PVP win notified.";
+                    AchievementService.Instance?.NotifyTournamentWin();
+                    return "Tournament win counted.";
                 });
 
             // ── achievements ──────────────────────────────────────────────────

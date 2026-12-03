@@ -146,7 +146,7 @@ Gas Compression (Chemistry, one node) is also an improvement at 15 min. Appraisa
 
 All bought with prestige currency (✦); costs roughly double per level (≈5 → 5,400✦ range). The core upgrade ids (world tracks below) (no others exist — there is no "Decay Mastery"):
 
-**Shop tiers (#645).** Every `UpgradeDef` has a `tier`. A tier's rows show locked, with what opens them, until the player first gets there: 1 at the start; 2 at the Oxygen wall (all of `cno_cycle`'s prerequisites researched); 3 when Chemistry unlocks; 4 at `iron_convergence`; 5 at `ecosystems`; 6 at the first Ascension (no upgrades yet, kept for post-launch tracks). `ShopTiers` works it out. The highest tier reached is kept in `SaveData.prestigeShopTier`, so prestige doesn't close it again. Older saves start at the highest tier of anything they already own. Tier 0 is hidden: Expanded Vault and Turnkey Builder, until f4 makes their effects work. Tier 2 holds Quantum Yield, Overdrive, Free Research, Parallel Labs, Salvage and Surplus Brokerage. Tier 3 holds Entropy Echo, Fission Yield, Neutron Economy, Spring Pressure and Catalysis. Tier 4 is Growth Media; tier 5 is Furnace Heat and Precision. Tier 1 holds everything else.
+**Shop tiers (#645).** Every `UpgradeDef` has a `tier`. A tier's rows show locked, with what opens them, until the player first gets there: 1 at the start; 2 at the Oxygen wall (all of `cno_cycle`'s prerequisites researched); 3 when Chemistry unlocks; 4 at `iron_convergence`; 5 at `ecosystems`; 6 at the first Ascension (no upgrades yet, kept for post-launch tracks). `ShopTiers` works it out. The highest tier reached is kept in `SaveData.prestigeShopTier`, so prestige doesn't close it again. Older saves start at the highest tier of anything they already own. Tier 0 is hidden (nothing is in it since f4 wired Expanded Vault and Turnkey Builder into tier 1). Tier 2 holds Quantum Yield, Overdrive, Free Research, Parallel Labs, Salvage and Surplus Brokerage. Tier 3 holds Entropy Echo, Fission Yield, Neutron Economy, Spring Pressure and Catalysis. Tier 4 is Growth Media; tier 5 is Furnace Heat and Precision. Tier 1 holds everything else.
 
 | id | Name | Effect | Levels |
 |---|---|---|---|
@@ -154,11 +154,11 @@ All bought with prestige currency (✦); costs roughly double per level (≈5 �
 | `entropy_headstart` | Entropy Headstart | +250e starting entropy / run | per-lvl |
 | `memory_resonance` | Memory Resonance | −5% research cost (live: `ResearchService.EffectiveCost`; −50% at max, under `ResearchCost.MaxDiscount` 90%) | 10 |
 | `assembly_line` | Assembly Line | +10% craft speed | 20 |
-| `expanded_vault` | Expanded Vault | +20 inventory slots | per-lvl |
+| `expanded_vault` | Expanded Vault | +20% output **and** input buffer capacity on every building (max +100%; `CapacityRules.WithVault` inside `BuildingSO.OutputCapacityForLevel` / `InputCapacityForLevel`, so it reaches buildings placed or loaded after the purchase). Was "+20 inventory slots", which did nothing: the inventory has no cap (f4) | 5 |
 | `field_cooldown` | Quick Hands | −5% field tap cooldown (max −50%) | per-lvl |
 | `quantum_yield` | Quantum Yield | +10% recipe output | 20 |
 | `efficient_layouts` | Efficient Layouts | −5% building cost (max −30%) | per-lvl |
-| `turnkey_builder` | Turnkey Builder | +1 pre-placed Harvester / run | per-lvl |
+| `turnkey_builder` | Turnkey Builder | The first harvester placed each run is free, +1 per level (any world's harvester; `FreeHarvesters`, `currentRun.freeHarvestersUsed`). Was "+1 pre-placed Harvester", never placed (f4) | 3 |
 | `research_overdrive` | Research Overdrive | −5% research timer (max −75%; 15 levels since #641, levels 11-15 3,600→10,000✦; prereq Memory Resonance 2) | 15 |
 | `free_research` | Free Research | +1 research per run the player may finish at once (entropy still paid). Since #641 nothing is automatic: a running research shows **Finish free (N)** and the player picks which timer to spend it on (`ResearchService.FinishFree`, `FreeResearchLeft`, counted in `CurrentRunData.freeResearchUsed`, reset by prestige); 25✦ → 1,800✦, prereq Research Overdrive 1 (#491) | 10 |
 | `parallel_labs` | Parallel Labs | +1 research lab: one more research runs at the same time (`ResearchLabSlots`, `ResearchService.LabCount`; every run starts with one lab). 300 / 2,000 / 8,000✦, about the Silicon, Iron and Ecosystem walls; prereq Research Overdrive 2 (#641) | 3 |

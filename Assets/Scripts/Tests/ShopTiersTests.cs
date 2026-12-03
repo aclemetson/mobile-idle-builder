@@ -60,8 +60,8 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(3, TierOf("fission_yield"));
             Assert.AreEqual(4, TierOf("growth_media"));
             Assert.AreEqual(5, TierOf("precision"));
-            Assert.AreEqual(0, TierOf("expanded_vault"), "hidden until its effect is wired (f4)");
-            Assert.AreEqual(0, TierOf("turnkey_builder"), "hidden until its effect is wired (f4)");
+            Assert.AreEqual(1, TierOf("expanded_vault"), "listed since f4 wired its effect");
+            Assert.AreEqual(1, TierOf("turnkey_builder"), "listed since f4 wired its effect");
         }
 
         [Test]
@@ -79,9 +79,9 @@ namespace MobileIdleBuilder.Tests
         [Test]
         public void IsOpen_RespectsTierAndHidden()
         {
-            var vault = PersistentUpgradeService.FindDef("expanded_vault");
+            var hidden = new UpgradeDef("hidden_test", "Hidden", "", UpgradeEffectType.VaultCapacity, 0f, 1, new[] { 1 }, tier: 0);
             var labs  = PersistentUpgradeService.FindDef("parallel_labs");
-            Assert.IsFalse(ShopTiers.IsOpen(vault, ShopTiers.Max), "hidden is never open");
+            Assert.IsFalse(ShopTiers.IsOpen(hidden, ShopTiers.Max), "hidden is never open");
             Assert.IsFalse(ShopTiers.IsOpen(labs, 1));
             Assert.IsTrue(ShopTiers.IsOpen(labs, 2));
         }

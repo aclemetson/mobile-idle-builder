@@ -156,7 +156,7 @@ namespace MobileIdleBuilder
                         detail = $"Obsolete. {bso.obsoleteCondition}\n\n{detail}";
 
                     int rawCost    = entry.building?.entropyCost ?? 0;
-                    long cost      = EntropyWallet.ReducedCost(rawCost, reduction);
+                    long cost      = FreeHarvesters.PriceNow(bso, EntropyWallet.ReducedCost(rawCost, reduction));
                     bool canAfford = currentEntropy >= cost;
                     var costLabel  = MakeCostLabel(cost, canAfford);
 

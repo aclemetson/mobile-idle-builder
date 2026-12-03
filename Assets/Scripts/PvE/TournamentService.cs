@@ -198,6 +198,10 @@ namespace MobileIdleBuilder
                 GameLogger.Info($"[PvE] Reward {reward.week} applied: {reward.crystals} crystals, {outcome.starsLanded.Count} stars, {reward.strings} Strings.");
                 // Once per week: the RewardApplied guard above keeps a re-claim from reporting again.
                 TelemetryService.Instance?.RecordPveLeague("finished", LeagueTier(reward.league), reward.rank);
+                var pve = GameBootstrap.Instance != null && GameBootstrap.Instance.gameConfig != null
+                    ? GameBootstrap.Instance.gameConfig.pve : null;
+                if (TournamentRules.IsWin(pve, reward.league, reward.rank))
+                    AchievementService.Instance?.NotifyTournamentWin();
             }
             var r = await PveApi.Claim(reward.week);
             if (!string.IsNullOrEmpty(r.error) && r.error != PveErrors.NothingToClaim) outcome.serverError = r.error;
