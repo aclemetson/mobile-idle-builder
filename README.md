@@ -7,7 +7,7 @@
 ![Unity 6](https://img.shields.io/badge/Unity-6000.3-black?logo=unity)
 ![Entities 1.4](https://img.shields.io/badge/DOTS-Entities%201.4-blue)
 ![Platforms](https://img.shields.io/badge/platforms-Android%20%7C%20iOS-green)
-![Tests](https://img.shields.io/badge/tests-1700%2B%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-2800%2B%20passing-brightgreen)
 ![License](https://img.shields.io/badge/license-source--available-lightgrey)
 
 <p>
@@ -20,7 +20,7 @@
 
 Quantum Foundry is a mobile idle/automation game, built solo in Unity with the Data-Oriented Technology Stack (DOTS/ECS). You start with a handful of subatomic particles, harvest them from quantum fields, and wire up harvesters, belts and machines that turn quarks into nucleons, nucleons into elements through fusion and decay chains, and elements into molecules. Every building is "physics made visible": its shape shows the process it performs. The game keeps producing while you're away, and prestige resets trade a run for permanent upgrades.
 
-It's in closed testing on Google Play's internal track and TestFlight (release 0.5).
+It's in internal testing on Google Play and TestFlight (release 0.6), with a closed beta planned for January 2027. The figures below describe the current development builds. `main` is updated at milestones, so the newest code is on the `release/**` and `integration/**` branches.
 
 ## Contents
 
@@ -38,9 +38,9 @@ It's in closed testing on Google Play's internal track and TestFlight (release 0
 ## Features
 
 - **Grid-based automation**: place harvesters on quantum fields, then draw belts with a router that explains why a path is refused. Belt Splitters, Filters and a proximity power grid with relays handle routing and power.
-- **Real science as the tech tree**: 186 items and 199 recipes across 48 research nodes. Physics, Chemistry and Biology are separate worlds, each with its own maps.
+- **Real science as the tech tree**: 217 items and 231 recipes across 130 research nodes. Particle Physics, Chemistry, Biology, Metallurgy and Engineering are separate worlds, each with its own maps.
 - **Idle and offline progress**: an idle snapshot of the factory's flow graph pays out while the app is closed, capped so players come back to collect.
-- **Prestige loop**: net-worth-based prestige currency, a 12-upgrade permanent shop, and a Dyson Sphere megastructure as the endgame project.
+- **Prestige loop**: net-worth-based prestige currency, a shop of permanent upgrades, and a Dyson Sphere megastructure as the endgame project.
 - **Retention systems**: a 28-day login calendar, daily challenges, achievements in daily, weekly, monthly and progression categories, and building managers with star tiers.
 - **A minigame**: the Cyclotron Kick. Tap as a particle crosses the accelerator gap to build energy, which pays out as a timed entropy boost plus Insight for its upgrades.
 - **Live-ops ready**: cloud save across Android and iOS, Remote Config feature flags and kill-switches, a maintenance mode, a forced-update prompt, analytics, crash reporting, rewarded ads and IAP.
@@ -55,7 +55,7 @@ It's in closed testing on Google Play's internal track and TestFlight (release 0
 | UI | UI Toolkit (UXML/USS), one HUD document with sub-controllers |
 | Backend | Unity Gaming Services: Authentication, Cloud Save, Remote Config, Analytics, Cloud Diagnostics |
 | Monetization | Unity IAP (Google Play Billing), Unity LevelPlay rewarded ads |
-| Sign-in | Google Play Games / Google Sign-In, with UGS session-token reuse |
+| Sign-in | Google Play Games / Google Sign-In and Sign in with Apple, with UGS session-token reuse |
 | Tests | Unity Test Framework (NUnit): EditMode logic and ECS-world tests, plus PlayMode integration tests |
 | Tooling | Python (uv) for economy generation, balance and pacing reports, and icon and music pipelines; Blender for 3D molecule icons; PowerShell build and test scripts |
 | CI/CD | GitHub Actions on a self-hosted Windows runner for tests and signed builds (Play internal track, TestFlight); see [docs/runbooks/ci-setup.md](docs/runbooks/ci-setup.md). |
@@ -102,7 +102,7 @@ Boot runs `SplashScene` (auth, cloud reconciliation, maintenance and update chec
 - **Belt simulation at scale.** Belts carry an ordered item buffer with fixed spacing and move tails first, carrying overshoot between ticks. Inputs follow per-item caps and full-input autosell. The same flow graph is analysed offline for idle earnings.
 - **Save integrity.** A load can race the first autosave, which once wiped player progress. `ECSLoadBridge` now gates every flush on a confirmed load (`SaveApplied`). Saves reconcile local and cloud copies, and one save follows the player across Android and iPhone.
 - **Operational safety.** Remote Config flags (remote, then cache, then default) back kill-switches for ads, IAP, analytics and the shop. There's also a maintenance mode with a mid-session watcher and a minimum-version update prompt. A testable `GameClock` drives every player-facing timer.
-- **Tests as the safety net.** 1,700+ automated tests cover production, belts, power, prestige maths, save round-trips, offline earnings, tutorial gating, achievements, ads and IAP policies. The full suite runs before every commit (`scripts/test-local.ps1`), a git hook stamps a new build version on each commit, and `scripts/pre-commit-check.ps1` blocks known script pitfalls.
+- **Tests as the safety net.** 2,800+ automated tests cover production, belts, power, prestige maths, save round-trips, offline earnings, tutorial gating, achievements, ads and IAP policies. The full suite runs before every commit (`scripts/test-local.ps1`), a git hook stamps a new build version on each commit, and `scripts/pre-commit-check.ps1` blocks known script pitfalls.
 - **Supply-chain hygiene.** Every action in the workflows is pinned to a commit SHA with least-privilege permissions. Self-hosted jobs refuse fork PRs, and secrets never touch the repo (secret scanning with push protection, Dependabot, CodeQL).
 
 ## AI-assisted development
@@ -176,8 +176,8 @@ Signing keys, the Google Play service account, UGS project credentials and `goog
 
 ## Status and roadmap
 
-- **0.5 (current):** post-Carbon pacing, Cyclotron Kick, 3D belt particles, belt density and speed research, cross-device save, forced-update prompt, and a derived economy.
-- **Next:** economy re-tier for the Chemistry and Biology worlds, more on-device polish from the Alpha 2 test, then open testing.
+- **0.6 (current):** weekly tournaments, five worlds, touch-friendly building and belt editing, a new energy look for buildings and particles, a first-launch privacy choice and in-app account deletion.
+- **Next:** finish the economy re-tier and Spanish translation, then a closed beta (January 2027), an open beta (February 2027) and a soft launch.
 
 Planned work is tracked in [Issues](https://github.com/aclemetson/mobile-idle-builder/issues) and milestones.
 
