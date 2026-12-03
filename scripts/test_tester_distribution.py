@@ -16,6 +16,8 @@ class TagNameTests(unittest.TestCase):
     def test_names(self):
         self.assertEqual("build/android/0.6.202", tag_build.tag_name("android", "0.6.202"))
         self.assertEqual("build/ios/0.6.202", tag_build.tag_name("ios", "0.6.202"))
+        self.assertEqual("build/android-qa/0.6.202", tag_build.tag_name("android-qa", "0.6.202"))
+        self.assertEqual("build/ios-qa/0.6.202", tag_build.tag_name("ios-qa", "0.6.202"))
 
     def test_bad_input_is_refused(self):
         with self.assertRaises(ValueError):

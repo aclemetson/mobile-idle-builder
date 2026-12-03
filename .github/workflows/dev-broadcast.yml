@@ -2,7 +2,7 @@ name: Dev Broadcast
 
 # Sends a one-time message to dev builds on their next app open (#661). Writes broadcast.id (a UTC timestamp,
 # so it always sorts after the last one), broadcast.title, broadcast.message and broadcast.untilUtc to Remote
-# Config in the UGS development environment only, so production builds never see it (Broadcast.cs).
+# Config in the UGS development environment (or qa, for external testers, f6), never production (Broadcast.cs).
 # "clear" blanks the message instead. The logic lives in scripts/send-broadcast.ps1 (also runnable locally). Run it from the Actions tab, or:
 #   gh workflow run dev-broadcast.yml -f title="Heads up" -f message="New build tonight"
 # Manual workflows run only once this file is on main. Runbook: docs/runbooks/dev-broadcast.md.
@@ -37,6 +37,11 @@ on:
         description: Show the payload, but do not write Remote Config
         type: boolean
         default: false
+      environment:
+        description: Which testers see it (development = internal, qa = external testers, f6)
+        type: choice
+        options: [development, qa]
+        default: development
       requested_by:
         description: Who asked (filled in by the Discord /broadcast command)
         type: string
@@ -50,14 +55,15 @@ permissions:
 
 jobs:
   broadcast:
-    name: Write broadcast to development
+    name: Write broadcast to ${{ inputs.environment || 'development' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
       UGS_SERVICE_KEY_ID: ${{ secrets.UGS_PROJECT_SERVICE_KEY_ID }}
       UGS_SERVICE_SECRET: ${{ secrets.UGS_PROJECT_SERVICE_KEY_SECRET }}
       UGS_PROJECT_ID: ${{ secrets.UGS_PROJECT_ID }}
-      ENV_ID: ${{ secrets.UGS_ENV_ID_DEVELOPMENT }}
+      ENV_ID: ${{ inputs.environment == 'qa' && secrets.UGS_ENV_ID_QA || secrets.UGS_ENV_ID_DEVELOPMENT }}
+      IN_ENV: ${{ inputs.environment || 'development' }}
       IN_TITLE: ${{ inputs.title }}
       IN_MESSAGE: ${{ inputs.message }}
       IN_UNTIL: ${{ inputs.until_utc }}
@@ -100,7 +106,7 @@ jobs:
           OUTCOME: ${{ job.status }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          if [ "$IN_CLEAR" = "true" ]; then what="cleared the dev broadcast"; else what="sent a dev broadcast: ${IN_MESSAGE:0:150}"; fi
+          if [ "$IN_CLEAR" = "true" ]; then what="cleared the $IN_ENV broadcast"; else what="sent a $IN_ENV broadcast: ${IN_MESSAGE:0:150}"; fi
           [ "$IN_DRY_RUN" = "true" ] && what="$what (dry run)"
           [ "$OUTCOME" = "success" ] || what="FAILED: $what"
           python3 scripts/discord/notify.py alert --webhook-env DISCORD_DEV_WEBHOOK --text "$IN_REQUESTED_BY $what" --url "$RUN_URL"

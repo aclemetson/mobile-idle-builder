@@ -7,8 +7,11 @@ name: Release iOS
 # console and goes to the TestFlight groups in TESTFLIGHT_GROUPS ("Internal Tests").
 # Until 2026-11-30 this ran on pushes to develop, once per release cycle, to save
 # macOS minutes; standard GitHub-hosted runners (macos-latest included) are free and
-# unlimited on public repos, so it now follows every release merge. External testing
-# (develop) lane is not built yet.
+# unlimited on public repos, so it now follows every release merge.
+#
+# QA (f6): release-qa.yml calls this workflow (workflow_call, variant=qa) on a push to develop, after the
+# `qa` environment approval. BuildScript.BuildIOSQa: no dev console, UGS qa environment, build number
+# N*10+1, joins the TestFlight groups in TESTFLIGHT_QA_GROUPS (the external testers).
 # A manual run (`gh workflow run "Release iOS" --ref release/<x.y>`) builds the chosen
 # release branch.
 #
@@ -34,10 +37,16 @@ on:
   workflow_dispatch:
     inputs:
       variant:
-        description: 'development (release/** only) or production (main only)'
+        description: 'development (release/** only), qa (develop only) or production (main only)'
         type: choice
-        options: [development, production]
+        options: [development, qa, production]
         default: development
+  workflow_call:
+    inputs:
+      variant:
+        description: 'qa (release-qa.yml)'
+        type: string
+        default: qa
 
 # One iOS build per release branch; a burst of merges collapses to the latest.
 concurrency:
@@ -53,7 +62,7 @@ env:
   BUILD_SHA: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
   # PR merges are always development. The last digit of the store build number (StoreVersion.cs).
   VARIANT: ${{ inputs.variant || 'development' }}
-  VARIANT_DIGIT: ${{ inputs.variant == 'production' && '2' || '0' }}
+  VARIANT_DIGIT: ${{ inputs.variant == 'production' && '2' || inputs.variant == 'qa' && '1' || '0' }}
 
 jobs:
   # -- Compile the Unity iOS Xcode project on Linux (cheap, Docker activation) ----
@@ -62,7 +71,8 @@ jobs:
     # Same gate as release-internal.yml: a merged same-repo PR, or a manual development run on a release
     # branch. A production run only builds main.
     if: >-
-      (github.event_name == 'workflow_dispatch' && inputs.variant != 'production' && startsWith(github.ref_name, 'release/')) ||
+      (inputs.variant == 'qa' && github.ref_name == 'develop') ||
+      (github.event_name == 'workflow_dispatch' && inputs.variant == 'development' && startsWith(github.ref_name, 'release/')) ||
       (github.event_name == 'workflow_dispatch' && inputs.variant == 'production' && github.ref_name == 'main') ||
       (github.event.pull_request.merged == true && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
@@ -109,7 +119,7 @@ jobs:
           targetPlatform: iOS
           # Development: the dev console + UGS development, like the Android internal track. Production: the
           # App Store build (#416).
-          buildMethod: ${{ inputs.variant == 'production' && 'MobileIdleBuilder.Editor.BuildScript.BuildIOS' || 'MobileIdleBuilder.Editor.BuildScript.BuildIOSDevelopment' }}
+          buildMethod: ${{ inputs.variant == 'production' && 'MobileIdleBuilder.Editor.BuildScript.BuildIOS' || inputs.variant == 'qa' && 'MobileIdleBuilder.Editor.BuildScript.BuildIOSQa' || 'MobileIdleBuilder.Editor.BuildScript.BuildIOSDevelopment' }}
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -128,6 +138,7 @@ jobs:
       UGS_SERVICE_SECRET: ${{ secrets.UGS_PROJECT_SERVICE_KEY_SECRET }}
       UGS_PROJECT_ID: ${{ secrets.UGS_PROJECT_ID }}
       UGS_ENV_ID_DEVELOPMENT: ${{ secrets.UGS_ENV_ID_DEVELOPMENT }}
+      UGS_ENV_ID_QA: ${{ secrets.UGS_ENV_ID_QA }}
     # 90 (not 60): the Unity + 9-pod CocoaPods workspace archive can take ~50 min
     # on some Xcode versions, leaving little headroom at 60.
     timeout-minutes: 90
@@ -166,15 +177,18 @@ jobs:
       # (Remote Config update.latest.ios in the development environment). TestFlight
       # processing takes 10-30 min, so the prompt can arrive a little before the build
       # is installable. Skipped until the UGS secrets exist; never fails the release.
-      # Development only: production's update.latest.ios is set by "Prod Publish Version" when the release is live.
+      # Development and QA (each in its own environment); production's update.latest.ios is set by "Prod Publish
+      # Version" when the release is live.
       - name: Publish latest iOS version for the update prompt
-        if: env.UGS_SERVICE_KEY_ID != '' && env.VARIANT == 'development'
+        if: env.UGS_SERVICE_KEY_ID != '' && env.VARIANT != 'production'
         continue-on-error: true
         shell: pwsh
         run: |
           $content = Get-Content "ProjectSettings/ProjectSettings.asset" -Raw
           if ($content -notmatch 'bundleVersion:\s*(\d+\.\d+\.\d+)') { Write-Error "No bundleVersion"; exit 1 }
-          ./scripts/set-remote-config.ps1 -EnvironmentId "$env:UGS_ENV_ID_DEVELOPMENT" -Key update.latest.ios -Value $Matches[1]
+          $envId = if ($env:VARIANT -eq 'qa') { $env:UGS_ENV_ID_QA } else { $env:UGS_ENV_ID_DEVELOPMENT }
+          if (-not $envId) { Write-Host "No environment id for $env:VARIANT; skipped"; exit 0 }
+          ./scripts/set-remote-config.ps1 -EnvironmentId $envId -Key update.latest.ios -Value $Matches[1]
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
@@ -228,23 +242,28 @@ jobs:
           APP_STORE_CONNECT_API_KEY_P8: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8 }}
           DEV_GROUPS: ${{ vars.TESTFLIGHT_GROUPS }}
           PROD_GROUPS: ${{ vars.TESTFLIGHT_PROD_GROUPS }}
+          QA_GROUPS: ${{ vars.TESTFLIGHT_QA_GROUPS }}
         run: |
-          # Picked here, not with && || in the expression: an unset prod variable would fall through to the dev groups.
-          if [ "$VARIANT" = production ]; then export TESTFLIGHT_GROUPS="$PROD_GROUPS"; else export TESTFLIGHT_GROUPS="$DEV_GROUPS"; fi
+          # Picked here, not with && || in the expression: an unset variable would fall through to the dev groups.
+          case "$VARIANT" in
+            production) export TESTFLIGHT_GROUPS="$PROD_GROUPS" ;;
+            qa)         export TESTFLIGHT_GROUPS="$QA_GROUPS" ;;
+            *)          export TESTFLIGHT_GROUPS="$DEV_GROUPS" ;;
+          esac
           python3 -m pip install --quiet "PyJWT[crypto]==2.10.1"
           notes="$RUNNER_TEMP/what-to-test.txt"
           python3 scripts/whats_new.py --tester "${{ steps.version.outputs.version }}" "${{ steps.version.outputs.build }}" "$BUILD_SHA" 4000 "$notes"
           python3 scripts/ios/testflight_distribute.py "${{ steps.version.outputs.version }}" "${{ steps.version.outputs.build }}" "$notes"
 
       # Maps a tester's build back to its commit. Runs even when distribution failed: the upload went through.
-      # Development only: build/ios/<version> is the release-branch commit testers had; a production build of
-      # that version comes from main's commit.
+      # Development and QA: build/ios/<version> (release branch) or build/ios-qa/<version> (develop) is the commit
+      # testers had; a production build of that version comes from main's commit.
       - name: Tag the build
-        if: always() && steps.version.outcome == 'success' && env.VARIANT == 'development'
+        if: always() && steps.version.outcome == 'success' && env.VARIANT != 'production'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/ci/tag_build.py ios "${{ steps.version.outputs.version }}" "$BUILD_SHA"
+        run: python3 scripts/ci/tag_build.py "${{ env.VARIANT == 'qa' && 'ios-qa' || 'ios' }}" "${{ steps.version.outputs.version }}" "$BUILD_SHA"
 
   # -- Staff alert on Discord when any job above fails (#533). Skips while DISCORD_STAFF_WEBHOOK is unset. --
   discord-alert:

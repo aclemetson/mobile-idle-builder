@@ -48,6 +48,7 @@ The pipeline maps each branch to a Google Play track:
 | PR merged **into** `release/**` | `release-internal.yml` | `.aab` → Google Play **internal** |
 | PR merged **into** `release/**` | `release-ios.yml` | `.ipa` → **TestFlight** (`TESTFLIGHT_GROUPS`, "Internal Tests") |
 | `release/**` branch **created** | `bump-version.yml` | stamp version from the branch name onto that branch |
+| Push to `develop` (after `qa` approval) | `release-qa.yml` | QA `.aab` → Play closed track `qa`; QA `.ipa` → TestFlight `TESTFLIGHT_QA_GROUPS` (f6) |
 | Manual on `main` | `prod-release.yml` (`-f track=beta\|alpha\|internal`) | production `.aab` → the chosen Play **testing** track; promote it to production in Play Console |
 | Manual on `main` | `release-ios.yml` (`-f variant=production`) | production `.ipa` → App Store Connect (`TESTFLIGHT_PROD_GROUPS`); submit it for review by hand |
 | Manual on `main`, after a store release is live | `prod-publish-version.yml` | `update.latest.<platform>` (and optional `update.minimum.*`) in UGS **production** |
@@ -66,7 +67,7 @@ public repositories, so it now follows every release merge.
 | Variant | Build methods | Extra defines | UGS environment | Store code | Lanes |
 |---|---|---|---|---|---|
 | Development (0) | `BuildAndroidDevelopment[Apk]`, `BuildIOSDevelopment` | `DEVELOPMENT_BUILD;DEV_ENVIRONMENT` | development | N x 10 + 0 | Release Internal, Release iOS (release merges) |
-| (QA, 1) | reserved for the QA environment (f6) | | | N x 10 + 1 | |
+| QA (1) | `BuildAndroidQa`, `BuildIOSQa` | `QA_ENVIRONMENT` | qa | N x 10 + 1 | Release QA (push to `develop`, after the `qa` approval; `qa-environment.md`) |
 | Production (2) | `BuildAndroid[Apk]`, `BuildIOS`, and any build from the Build window | none | production | N x 10 + 2 | Prod Release, Release iOS `variant=production` |
 
 The production lanes follow **build once, promote**: the bundle testers smoke-test on a testing track (or
@@ -74,8 +75,9 @@ TestFlight) is the one promoted to production. Prod Release refuses to build if 
 ProjectSettings and fails unless the build log shows `Android build variant: Production, extra defines: (none)`.
 Production runs only on `main` (the `production` GitHub environment also allows only `main`).
 
-Planned, not built yet: a push to `develop` ships to external testers (Play closed testing, the external
-TestFlight group), with the QA variant (f6).
+A push to `develop` ships to external testers through **Release QA** (`release-qa.yml`, f6): the Play closed
+track `qa` and the external TestFlight group (`release-ios.yml` called with `variant=qa`), on the UGS `qa`
+environment, after an approval on the `qa` GitHub environment. Setup and flow: `qa-environment.md`.
 
 Tests and the version-code guard run **once**, as required checks on the PR (`pr-tests.yml`)
 before the merge is allowed. The merge then triggers `release-internal.yml`, which only

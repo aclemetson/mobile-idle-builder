@@ -391,6 +391,18 @@
     padding: 0 var(--spacing-sm) var(--spacing-sm);
 }
 
+/* QA build badge (f6): small, low contrast, bottom-left, never takes input. */
+.qa-badge {
+    position: absolute;
+    left: var(--spacing-sm);
+    bottom: var(--spacing-sm);
+    font-size: var(--font-size-sm);
+    color: rgba(255, 255, 255, 0.55);
+    background-color: rgba(0, 0, 0, 0.35);
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
 /* Nav buttons in the drawer */
 .settings-version {
     font-size: var(--font-size-lg);
