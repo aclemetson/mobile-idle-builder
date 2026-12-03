@@ -8,6 +8,7 @@
 release: posts "<version> is out" with the player-facing notes from docs/whats-new.md (the same text the
          game's what's-new card shows; scripts/whats_new.py strips the maintainer comments).
 alert:   posts a one-line staff alert (CI failures).
+wipe:    announces (or cancels) a scheduled reset of test progress; Discord shows each reader their local time.
 
 Every value comes from an environment variable named on the command line, never from the command line itself,
 so webhook URLs never reach the job log. A missing webhook prints "skip" and exits 0: Discord is optional and
@@ -22,6 +23,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -81,6 +83,25 @@ def alert_payload(text: str, url: str | None) -> dict:
     return {"content": "", "embeds": [embed], "allowed_mentions": {"parse": []}}
 
 
+def wipe_payload(at: str | None, note: str, role: str | None) -> dict:
+    """at: "YYYY-MM-DD HH:MM" UTC, or None when the wipe is cancelled."""
+    if at:
+        ts = int(datetime.strptime(at, "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc).timestamp())
+        title = "Test progress reset scheduled"
+        body = (f"All progress in the internal test build resets <t:{ts}:F> (<t:{ts}:R>).\n"
+                "Everyone starts a new game then. Your sign-in and settings are kept.\n"
+                "Please update to the newest test build first.")
+        if note:
+            body += "\n\n" + note[:1000]
+    else:
+        title, body = "Test progress reset cancelled", "The planned reset is cancelled. Your progress is safe."
+    return {
+        "content": f"<@&{role}>" if role else "",
+        "embeds": [{"title": title, "description": body, "color": RED if at else TEAL}],
+        "allowed_mentions": {"parse": [], "roles": [role] if role else []},
+    }
+
+
 def post(url: str, payload: dict) -> None:
     data = json.dumps(payload).encode("utf-8")
     for attempt in range(3):
@@ -111,6 +132,11 @@ def main(argv=None):
     a.add_argument("--webhook-env", required=True)
     a.add_argument("--text", required=True)
     a.add_argument("--url")
+    w = sub.add_parser("wipe")
+    w.add_argument("--webhook-env", required=True)
+    w.add_argument("--ping-role-env")
+    w.add_argument("--at-env", required=True, help='variable holding "YYYY-MM-DD HH:MM" UTC; empty = cancelled')
+    w.add_argument("--note-env")
     args = p.parse_args(argv)
 
     url = webhook_from_env(args.webhook_env)
@@ -122,6 +148,9 @@ def main(argv=None):
             sys.exit(f"bad version {args.version!r}")
         notes = notes_text(NOTES.read_text(encoding="utf-8")) if NOTES.exists() else ""
         payload = release_payload(args.version, args.kind, notes, role_from_env(args.ping_role_env), args.url)
+    elif args.cmd == "wipe":
+        payload = wipe_payload((os.environ.get(args.at_env) or "").strip() or None,
+                               (os.environ.get(args.note_env or "") or "").strip(), role_from_env(args.ping_role_env))
     else:
         payload = alert_payload(args.text, args.url)
     post(url, payload)

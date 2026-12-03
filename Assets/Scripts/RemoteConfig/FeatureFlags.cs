@@ -52,6 +52,7 @@ namespace MobileIdleBuilder
         public const string BroadcastMessageKey    = "broadcast.message";
         public const string BroadcastUntilUtcKey   = "broadcast.untilUtc";
         public const string BroadcastMinVersionKey = "broadcast.minVersion";
+        public const string WipeAtUtcKey           = "wipe.atUtc";   // scheduled tester reset (TesterWipe), written by dev-wipe.yml
         public const string FeedbackEmailKey       = "links.feedbackEmail";
         public const string PrivacyPolicyUrlKey    = "links.privacyPolicyUrl";
         public const string DiscordUrlKey          = "links.discordUrl";
@@ -146,6 +147,7 @@ namespace MobileIdleBuilder
             new FlagDef(BroadcastMessageKey,      FlagType.String),
             new FlagDef(BroadcastUntilUtcKey,     FlagType.String),
             new FlagDef(BroadcastMinVersionKey,   FlagType.String),
+            new FlagDef(WipeAtUtcKey,             FlagType.String),
             new FlagDef(FeedbackEmailKey,         FlagType.String),
             new FlagDef(PrivacyPolicyUrlKey,      FlagType.String),
             new FlagDef(DiscordUrlKey,            FlagType.String),
@@ -220,6 +222,7 @@ namespace MobileIdleBuilder
         public static string BroadcastMessage     => GetString(BroadcastMessageKey,     BroadcastDefault);
         public static string BroadcastUntilUtc    => GetString(BroadcastUntilUtcKey,    BroadcastDefault);
         public static string BroadcastMinVersion  => GetString(BroadcastMinVersionKey,  BroadcastDefault);
+        public static string WipeAtUtc            => GetString(WipeAtUtcKey,            "");
         public static string FeedbackEmail        => GetString(FeedbackEmailKey,        FeedbackEmailDefault);
         public static string PrivacyPolicyUrl     => GetString(PrivacyPolicyUrlKey,     PrivacyPolicyUrlDefault);
         public static string DiscordUrl           => GetString(DiscordUrlKey,           DiscordUrlDefault);

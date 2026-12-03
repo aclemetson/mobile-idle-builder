@@ -12,6 +12,7 @@ namespace MobileIdleBuilder
     {
         public string playerId;
         public string lastSaved;           // ISO 8601
+        public string createdUtc;          // ISO 8601 UTC, when this save began as a new game; blank = before 2026-12-03. Compared with wipe.atUtc (TesterWipe). Survives prestige.
 
         // The player this save was last synced with the cloud for, and whether that player was a guest or a
         // signed-in account (#646, SaveSync.BelongsToOtherAccount). playerId is reset to the signed-in player on

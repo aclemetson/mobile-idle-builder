@@ -128,6 +128,14 @@ class NotifyTests(unittest.TestCase):
         self.assertIn("0.6.250 QA build is ready", p["embeds"][0]["title"])
         self.assertIn("Report a bug", p["embeds"][0]["description"])
 
+    def test_wipe_payload_shows_local_time_and_pings_only_the_role(self):
+        p = notify.wipe_payload("2026-12-05 18:00", "@everyone hi", "123")
+        self.assertIn("<t:1796493600:F>", p["embeds"][0]["description"])
+        self.assertEqual(p["allowed_mentions"], {"parse": [], "roles": ["123"]})
+
+    def test_wipe_payload_without_time_is_a_cancel(self):
+        self.assertIn("cancelled", notify.wipe_payload(None, "", None)["embeds"][0]["title"])
+
     def test_webhook_url_is_validated(self):
         import os
         os.environ["T_HOOK"] = "https://evil.example/api/webhooks/1/x"

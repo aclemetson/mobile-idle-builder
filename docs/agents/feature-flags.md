@@ -71,6 +71,7 @@ rollout. Backed by **Unity Remote Config** (UGS) — the same ecosystem as Auth/
 | `broadcast.message` | string | "" | Broadcast body; blank = no broadcast. |
 | `broadcast.untilUtc` | string | "" | Optional ISO-8601 UTC expiry; blank or unparseable = never expires. |
 | `broadcast.minVersion` | string | "" | Optional minimum app version; older builds skip the message. |
+| `wipe.atUtc` | string | "" | Scheduled reset of internal testers, ISO-8601 UTC (`TesterWipe`, written by `dev-wipe.yml`, development only). A dev build replaces any save created before it once it passes. Blank = none. Runbook: `docs/runbooks/dev-broadcast.md`. |
 | `gamedata.overrides` | string | `"{}"` | JSON blob of curated **scalar** overrides applied onto the baked SOs at boot (`GameDataOverrides`). Covers `config` (GameConfigSO), `items` (ItemSO sell values), `research` (ResearchSO costs/durations). Empty ⇒ baked baseline. Takes effect next cold start. See "Game-data overrides" below. |
 | `links.feedbackEmail` | string | `"clemtek1@gmail.com"` | Recipient of Settings > Support > **Send Feedback** (`mailto:` prefilled with version, player id, device; built by `HUDSettingsSubController.BuildFeedbackMailto`). Read at tap time. |
 | `links.privacyPolicyUrl` | string | GitHub Pages `privacy-policy.html` URL | Opened by Settings > Support > **Privacy Policy**. Source is `docs/privacy-policy.html`, served from `develop:/docs`. Read at tap time. |

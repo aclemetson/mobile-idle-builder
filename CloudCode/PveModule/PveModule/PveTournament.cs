@@ -304,21 +304,50 @@ namespace MobileIdleBuilder.PveModule
         public async Task<string> DeleteMyData(IExecutionContext ctx)
         {
             var store = new PveStore(_api, ctx);
-            var profile = (await store.GetProfile(ctx.PlayerId)).Value;
-            string bracketId = profile?.bracketId;
-            if (!string.IsNullOrEmpty(bracketId))
-            {
-                await PveStore.WithRetry(
-                    () => store.GetCustom<PveBracketMeta>(bracketId, PveRules.MetaKey),
-                    meta => PveRules.WithoutPlayer(meta, ctx.PlayerId),
-                    (meta, lk) => store.SetCustom(bracketId, PveRules.MetaKey, meta, lk));
-                await store.DeleteCustom(bracketId, PveRules.MemberKey(ctx.PlayerId));
-            }
+            await LeaveBracket(store, ctx.PlayerId);
             // Sign in with Apple (#564): revoke the player's Apple token before its private record goes. Never throws,
             // so a revoke failure (logged) does not block the deletion.
             bool appleRevoked = await AppleTokens.RevokeAsync(_api, ctx, _log);
             await store.DeleteAllPlayerData(ctx.PlayerId);
             return Done(ctx, new PveDeleteResponse { deleted = true, appleRevoked = appleRevoked });
+        }
+
+        /// <summary>Takes the player off their current bracket: member list and member record.</summary>
+        static async Task LeaveBracket(PveStore store, string playerId)
+        {
+            string bracketId = (await store.GetProfile(playerId)).Value?.bracketId;
+            if (string.IsNullOrEmpty(bracketId)) return;
+            await PveStore.WithRetry(
+                () => store.GetCustom<PveBracketMeta>(bracketId, PveRules.MetaKey),
+                meta => PveRules.WithoutPlayer(meta, playerId),
+                (meta, lk) => store.SetCustom(bracketId, PveRules.MetaKey, meta, lk));
+            await store.DeleteCustom(bracketId, PveRules.MemberKey(playerId));
+        }
+
+        // ── ResetMyData (tester wipe) ─────────────────────────────────────
+
+        /// <summary>
+        /// The server part of a scheduled tester wipe (TesterWipe.cs): off the bracket, an empty tournament profile
+        /// and an empty crystal ledger. The account, its sign-ins (Apple token included) and the game save are left
+        /// alone; the client replaces the save. Development environment only: in production it would let a player
+        /// collect once-only grants again.
+        /// </summary>
+        [CloudCodeFunction("ResetMyData")]
+        public async Task<string> ResetMyData(IExecutionContext ctx)
+        {
+            if (ctx.EnvironmentName != "development")
+                return Done(ctx, new PveDeleteResponse { error = PveErrors.DevOnly });
+            var store = new PveStore(_api, ctx);
+            await LeaveBracket(store, ctx.PlayerId);
+            await PveStore.WithRetry(
+                () => store.GetProfile(ctx.PlayerId),
+                p => p == null ? null : new PveProfile(),
+                (p, lk) => store.SetProfile(ctx.PlayerId, p, lk));
+            await PveStore.WithRetry(
+                () => store.GetLedger(ctx.PlayerId),
+                l => CrystalRules.Emptied(l, PveRules.Iso(DateTime.UtcNow)),
+                (l, lk) => store.SetLedger(ctx.PlayerId, l, lk));
+            return Done(ctx, new PveDeleteResponse { deleted = true });
         }
 
         // ── Board ─────────────────────────────────────────────────────────
