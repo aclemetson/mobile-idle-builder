@@ -194,7 +194,7 @@ namespace MobileIdleBuilder.Tests
 
         World _world;
         EntityManager _em;
-        ConveyorSystem _system;
+        SystemHandle _system;
         readonly Dictionary<int2, Entity> _cells = new();
 
         [SetUp]
@@ -202,7 +202,7 @@ namespace MobileIdleBuilder.Tests
         {
             _world  = new World("OverpassTests");
             _em     = _world.EntityManager;
-            _system = _world.GetOrCreateSystemManaged<ConveyorSystem>();
+            _system = _world.GetOrCreateSystem<ConveyorSystem>();
             _cells.Clear();
         }
 
@@ -255,7 +255,7 @@ namespace MobileIdleBuilder.Tests
                 beforeFrame?.Invoke();
                 time += dt;
                 _world.SetTime(new TimeData(time, dt));
-                _system.Update();
+                _system.Update(_world.Unmanaged);
             }
         }
 

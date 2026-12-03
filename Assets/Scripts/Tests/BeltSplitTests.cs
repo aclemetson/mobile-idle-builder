@@ -17,13 +17,20 @@ namespace MobileIdleBuilder.Tests
 
         static int[] Weights(int n, int e, int s, int w) => new[] { n, e, s, w };
 
-        static Dictionary<int, int> Run(int mask, int[] weights, int picks, System.Func<int, bool> eligible = null)
+        static BeltSplit Split(int mask, int[] weights)
         {
-            var credits = new int[4];
+            var split = new BeltSplit { Mask = (byte)mask };
+            for (int d = 0; d < 4; d++) split.SetWeight(d, weights[d]);
+            return split;
+        }
+
+        static Dictionary<int, int> Run(int mask, int[] weights, int picks)
+        {
+            var split = Split(mask, weights);
             var count = new Dictionary<int, int>();
             for (int i = 0; i < picks; i++)
             {
-                int d = BeltSplitRules.Pick(mask, x => weights[x], x => credits[x], (x, c) => credits[x] = c, eligible);
+                int d = BeltSplitRules.Pick(ref split);
                 count[d] = count.TryGetValue(d, out int c0) ? c0 + 1 : 1;
             }
             return count;
@@ -57,37 +64,21 @@ namespace MobileIdleBuilder.Tests
         [Test]
         public void TheTurnsInterleave_NotBurst()
         {
-            var credits = new int[4];
-            var w = Weights(1, 2, 0, 0);
-            var seq = Enumerable.Range(0, 6)
-                .Select(_ => BeltSplitRules.Pick((1 << E) | (1 << N), x => w[x], x => credits[x], (x, c) => credits[x] = c, null))
-                .ToList();
+            var split = Split((1 << E) | (1 << N), Weights(1, 2, 0, 0));
+            var seq = Enumerable.Range(0, 6).Select(_ => BeltSplitRules.Pick(ref split)).ToList();
             CollectionAssert.AreEqual(new[] { E, N, E, E, N, E }, seq, "2:1 deals E, N, E, E, N, E");
-        }
-
-        [Test]
-        public void PickOnTheComponent_KeepsItsCredits()
-        {
-            // Regression: delegates on the struct's own methods boxed a copy and lost every credit update.
-            var split = new BeltSplit { Mask = (1 << E) | (1 << N) };
-            split.SetWeight(E, 2);
-            split.SetWeight(N, 1);
-            var seq = Enumerable.Range(0, 6).Select(_ => BeltSplitRules.Pick(ref split, null)).ToList();
-            CollectionAssert.AreEqual(new[] { E, N, E, E, N, E }, seq);
         }
 
         [Test]
         public void ABlockedSide_IsSkipped_AndDoesntHoardTurns()
         {
-            var w = Weights(1, 0, 1, 0);
-            var credits = new int[4];
-            int Pick(bool northOpen) => BeltSplitRules.Pick((1 << N) | (1 << S), x => w[x], x => credits[x],
-                                                             (x, c) => credits[x] = c, d => d != N || northOpen);
+            var split = Split((1 << N) | (1 << S), Weights(1, 0, 1, 0));
+            int Pick(bool northOpen) => BeltSplitRules.Pick(ref split, northOpen ? 0b1111 : 1 << S);
             for (int i = 0; i < 5; i++) Assert.AreEqual(S, Pick(northOpen: false));
             // North reopens: it gets its turn, not five in a row.
             var next = Enumerable.Range(0, 4).Select(_ => Pick(true)).ToList();
             Assert.LessOrEqual(next.Count(d => d == N), 2);
-            Assert.AreEqual(-1, BeltSplitRules.Pick((1 << N), x => 1, x => 0, (x, c) => { }, _ => false), "nothing eligible");
+            Assert.AreEqual(-1, BeltSplitRules.Pick(ref split, 0), "nothing eligible");
         }
 
         // ── Which sides may be outputs ────────────────────────────────────────

@@ -43,36 +43,24 @@ namespace MobileIdleBuilder
         /// Smooth weighted round robin (the same one nginx uses): every eligible side gains its weight, the
         /// richest wins and pays back the total. Over any window the picks match the weights as closely as
         /// whole items allow (2:1 gives A, B, A, A, B, A...), and a side that can't take an item right now
-        /// neither gains nor pays, so a backed-up branch doesn't hoard turns. Returns the direction, or -1 when
-        /// no eligible side.
+        /// neither gains nor pays, so a backed-up branch doesn't hoard turns. <paramref name="eligible"/> has a bit
+        /// per side that can take an item. Updates the split's credits and returns the direction, or -1 when no
+        /// output is eligible.
         /// </summary>
-        public static int Pick(int mask, Func<int, int> weight, Func<int, int> credit, Action<int, int> setCredit,
-                               Func<int, bool> eligible)
+        public static int Pick(ref BeltSplit split, int eligible = 0b1111)
         {
             int best = -1, bestCredit = int.MinValue, total = 0;
             for (int d = 0; d < 4; d++)
             {
-                if (!Has(mask, d) || (eligible != null && !eligible(d))) continue;
-                int w = ClampWeight(weight(d));
-                int c = credit(d) + w;
-                setCredit(d, c);
+                if (!Has(split.Mask & eligible, d)) continue;
+                int w = ClampWeight(split.Weight(d));
+                int c = split.Credit(d) + w;
+                split.SetCredit(d, c);
                 total += w;
                 if (c > bestCredit) { bestCredit = c; best = d; }
             }
-            if (best >= 0) setCredit(best, credit(best) - total);
+            if (best >= 0) split.SetCredit(best, split.Credit(best) - total);
             return best;
-        }
-
-        /// <summary><see cref="Pick"/> over a <see cref="BeltSplit"/> (credits updated in place).</summary>
-        public static int Pick(ref BeltSplit split, Func<int, bool> eligible)
-        {
-            // Plain arrays, not delegates on the struct's own methods: those would box a copy, and the credit
-            // updates would be lost (every pick would go to the heaviest side).
-            var weights = new[] { split.W0, split.W1, split.W2, split.W3 };
-            var credits = new[] { split.C0, split.C1, split.C2, split.C3 };
-            int dir = Pick(split.Mask, d => weights[d], d => credits[d], (d, c) => credits[d] = c, eligible);
-            split.C0 = credits[0]; split.C1 = credits[1]; split.C2 = credits[2]; split.C3 = credits[3];
-            return dir;
         }
 
         /// <summary>

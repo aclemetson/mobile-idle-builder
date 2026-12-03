@@ -50,20 +50,20 @@ namespace MobileIdleBuilder.Tests
         [Test]
         public void DropIndex_EmptyTile_DropsInTheMiddle()
         {
-            Assert.AreEqual(0, StreamRules.DropIndex(new List<float>(), 0.5f, 0.5f));
+            Assert.AreEqual(0, StreamRules.DropIndex(new float[0], 0.5f, 0.5f));
         }
 
         [Test]
         public void DropIndex_KeepsFrontFirstOrder()
         {
-            Assert.AreEqual(1, StreamRules.DropIndex(new List<float> { 1.0f }, 0.5f, 0.5f), "behind the front item");
-            Assert.AreEqual(0, StreamRules.DropIndex(new List<float> { 0.0f }, 0.5f, 0.5f), "ahead of the rear item");
+            Assert.AreEqual(1, StreamRules.DropIndex(new[] { 1.0f }, 0.5f, 0.5f), "behind the front item");
+            Assert.AreEqual(0, StreamRules.DropIndex(new[] { 0.0f }, 0.5f, 0.5f), "ahead of the rear item");
         }
 
         [Test]
         public void DropIndex_NoGap_Waits()
         {
-            Assert.AreEqual(-1, StreamRules.DropIndex(new List<float> { 0.7f }, 0.5f, 0.5f));
+            Assert.AreEqual(-1, StreamRules.DropIndex(new[] { 0.7f }, 0.5f, 0.5f));
         }
 
         [Test]
