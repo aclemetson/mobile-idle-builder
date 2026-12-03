@@ -165,6 +165,21 @@ namespace MobileIdleBuilder
             return !string.IsNullOrEmpty(owner) && owner != playerId && IsSignedInAccount(kind);
         }
 
+        /// <summary>
+        /// The owner kind to stamp on a save for <paramref name="playerId"/>, now signed in as <paramref name="kindNow"/>
+        /// (f3). A player once seen as a signed-in account is never stamped back to guest: the game never unlinks
+        /// Google or Apple, so "guest" for that player only means its identities could not be read this launch
+        /// (UGSCloudSaveService treats a failed GetPlayerInfoAsync as guest). Stamping it would turn a friend's
+        /// account save into a guest save, which may move into your own account when you sign in next.
+        /// </summary>
+        public static CloudAccountKind OwnerKindToStamp(string currentOwner, CloudAccountKind currentKind,
+                                                        string playerId, CloudAccountKind kindNow)
+        {
+            if (kindNow == CloudAccountKind.Guest && currentOwner == playerId && IsSignedInAccount(currentKind))
+                return currentKind;
+            return kindNow;
+        }
+
         /// <param name="localHash">Content hash of the local save (<see cref="LocalSaveService.ContentHash"/>).</param>
         /// <param name="accountSwitched">The device just moved from a guest player to an existing Google player.</param>
         /// <param name="cloudFetchFailed">
