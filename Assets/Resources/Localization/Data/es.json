@@ -919,7 +919,7 @@
     {"key": "hint.bio_set_carbohydrate", "text": "Toca el Biosintetizador y ponlo en Carbohidrato.", "src": "Tap the Biosynthesizer and set it to Carbohydrate."},
     {"key": "hint.bio_link_synth", "text": "Lleva una cinta de la salida del Recolector orgánico al Biosintetizador.", "src": "Belt the Organic Harvester's output to the Biosynthesizer."},
     {"key": "hint.bio_link_demon", "text": "Lleva una cinta de la salida del Biosintetizador al Demonio de Maxwell.", "src": "Belt the Biosynthesizer's output to Maxwell's Demon."},
-    {"key": "hint.bio_first_carbohydrate", "text": "Tres de glucosa hacen un carbohidrato. Espera al primero.", "src": "Three glucose make one carbohydrate. Wait for the first."},
+    {"key": "hint.bio_first_carbohydrate", "text": "El Biosintetizador está encadenando glucosa. Espera tu primer carbohidrato.", "src": "The Biosynthesizer is chaining glucose. Wait for your first carbohydrate."},
     {"key": "tutorial.tutorial_biology.complete", "text": "Tutorial de Biología completado. La vida es tuya para cultivarla.", "src": "Biology tutorial complete. Life is yours to grow."},
     {"key": "hint.met_research", "text": "Abre Investigación y estudia Prospección de minerales.", "src": "Open Research and study Ore Prospecting."},
     {"key": "hint.met_place_ore", "text": "Coloca una Veta de hematita desde el menú Construir.", "src": "Place a Hematite Seam from the Build menu."},

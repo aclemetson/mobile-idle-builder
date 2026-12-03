@@ -288,7 +288,7 @@ MonoBehaviour:
     isSubstep: 0
     rewardEntropy: 0
   - id: bio_first_carbohydrate
-    hintText: Three glucose make one carbohydrate. Wait for the first.
+    hintText: The Biosynthesizer is chaining glucose. Wait for your first carbohydrate.
     advanceCondition:
       type: 11
       anyOf: 0
