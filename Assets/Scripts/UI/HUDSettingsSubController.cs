@@ -34,6 +34,7 @@ namespace MobileIdleBuilder
         private Button _btnSendFeedback;
         private Button _btnPrivacyPolicy;
         private Button _btnDiscord;
+        private Button _btnReportBug;
         private Label  _versionLabel;
 
         private Label  _accountLabel;
@@ -75,6 +76,7 @@ namespace MobileIdleBuilder
             if (_btnSendFeedback     != null) _btnSendFeedback.clicked         -= OnSendFeedback;
             if (_btnPrivacyPolicy    != null) _btnPrivacyPolicy.clicked        -= OnPrivacyPolicy;
             if (_btnDiscord          != null) _btnDiscord.clicked              -= OnDiscord;
+            if (_btnReportBug        != null) _btnReportBug.clicked            -= OnReportBug;
             if (_btnGoogleSignIn     != null) _btnGoogleSignIn.clicked         -= OnGoogleSignIn;
             if (_btnAppleSignIn      != null) _btnAppleSignIn.clicked          -= OnAppleSignIn;
             if (_btnPlayerName       != null) _btnPlayerName.clicked           -= OnPlayerName;
@@ -119,6 +121,8 @@ namespace MobileIdleBuilder
             _btnSendFeedback      = root.Q<Button>("btn-send-feedback");
             _btnPrivacyPolicy     = root.Q<Button>("btn-privacy-policy");
             _btnDiscord           = root.Q<Button>("btn-discord");
+            _btnReportBug         = root.Q<Button>("btn-report-bug");
+            _btnReportBug?.EnableInClassList("hidden", !FeatureFlags.IsQaBuild);
             _versionLabel         = root.Q<Label>("settings-version");
             _accountLabel         = root.Q<Label>("settings-account");
             _btnGoogleSignIn      = root.Q<Button>("btn-google-sign-in");
@@ -149,6 +153,7 @@ namespace MobileIdleBuilder
             if (_btnSendFeedback     != null) _btnSendFeedback.clicked         += OnSendFeedback;
             if (_btnPrivacyPolicy    != null) _btnPrivacyPolicy.clicked        += OnPrivacyPolicy;
             if (_btnDiscord          != null) _btnDiscord.clicked              += OnDiscord;
+            if (_btnReportBug        != null) _btnReportBug.clicked            += OnReportBug;
             if (_btnGoogleSignIn     != null) _btnGoogleSignIn.clicked         += OnGoogleSignIn;
             if (_btnAppleSignIn      != null) _btnAppleSignIn.clicked          += OnAppleSignIn;
             if (_btnPlayerName       != null) _btnPlayerName.clicked           += OnPlayerName;
@@ -404,9 +409,31 @@ namespace MobileIdleBuilder
         {
             string playerId = SaveManager.Instance?.Current?.playerId;
             string device   = $"{SystemInfo.deviceModel} / {SystemInfo.operatingSystem}";
-            Application.OpenURL(BuildFeedbackMailto(FeatureFlags.FeedbackEmail, Application.version, playerId, device));
+            Application.OpenURL(BuildFeedbackMailto(FeatureFlags.FeedbackEmail, Application.version, playerId, device,
+                                                    UgsEnvironment.Name));
             TelemetryService.Instance?.RecordFeedbackOpened("settings_email");
         }
+
+        /// <summary>
+        /// QA builds (f6): copies the build details to the clipboard, then opens the testers' bug forum
+        /// (<c>links.bugReportUrl</c>) so the tester pastes them into the report.
+        /// </summary>
+        private void OnReportBug()
+        {
+            string playerId = SaveManager.Instance?.Current?.playerId;
+            string device   = $"{SystemInfo.deviceModel} / {SystemInfo.operatingSystem}";
+            GUIUtility.systemCopyBuffer = BugReportDetails(Application.version, UgsEnvironment.Name, playerId, device);
+            Application.OpenURL(FeatureFlags.BugReportUrl);
+            TelemetryService.Instance?.RecordFeedbackOpened("settings_bug_report");
+        }
+
+        /// <summary>The build details a QA bug report starts with (pasted from the clipboard).</summary>
+        public static string BugReportDetails(string version, string environment, string playerId, string device) =>
+            $"Version: {version}\n" +
+            $"Environment: {environment}\n" +
+            $"Player ID: {(string.IsNullOrEmpty(playerId) ? "unknown" : playerId)}\n" +
+            $"Device: {device}\n" +
+            "Steps:\n\nExpected:\n\nActual:\n";
 
         private void OnPrivacyPolicy() => Application.OpenURL(FeatureFlags.PrivacyPolicyUrl);
 
@@ -438,14 +465,17 @@ namespace MobileIdleBuilder
         /// Builds the Send Feedback <c>mailto:</c> link. The body is prefilled with the build version,
         /// player id and device so a tester's report can be traced to their save and analytics.
         /// </summary>
-        public static string BuildFeedbackMailto(string email, string version, string playerId, string device)
+        public static string BuildFeedbackMailto(string email, string version, string playerId, string device,
+                                                 string environment = null)
         {
             string subject = $"Feedback {version}";
             string body    = "Describe the issue or idea:\n\n\n" +
                              "----\n" +
                              $"Version: {version}\n" +
                              $"Player ID: {(string.IsNullOrEmpty(playerId) ? "unknown" : playerId)}\n" +
-                             $"Device: {device}\n";
+                             $"Device: {device}\n" +
+                             (string.IsNullOrEmpty(environment) || environment == UgsEnvironment.Production
+                                 ? "" : $"Environment: {environment}\n");
             return $"mailto:{email}?subject={Uri.EscapeDataString(subject)}&body={Uri.EscapeDataString(body)}";
         }
     }

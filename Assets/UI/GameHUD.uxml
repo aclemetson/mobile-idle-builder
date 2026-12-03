@@ -18,6 +18,9 @@
 
     <ui:VisualElement name="root" class="root" picking-mode="Ignore">
 
+        <!-- ═══ QA BUILD BADGE (f6): QA builds only, so tester screenshots show the build and backend ═══ -->
+        <ui:Label name="qa-badge" text="" class="qa-badge hidden" picking-mode="Ignore" />
+
         <!-- ═══ TOP BAR ═══ -->
         <ui:VisualElement name="top-bar" class="top-bar">
             <ui:Button name="btn-prestige"          text="⬆ Prestige" class="prestige-btn" />
@@ -465,6 +468,7 @@
                     <ui:Toggle name="toggle-analytics" value="false" class="settings-toggle" />
                 </ui:VisualElement>
                 <ui:Label text="SUPPORT" class="drawer-section-title" />
+                <ui:Button name="btn-report-bug"     text="Report a bug"   class="drawer-nav-btn hidden" />
                 <ui:Button name="btn-send-feedback"  text="Send Feedback"  class="drawer-nav-btn" />
                 <ui:Button name="btn-discord"        text="Join our Discord" class="drawer-nav-btn hidden" />
                 <ui:Button name="btn-privacy-policy" text="Privacy Policy" class="drawer-nav-btn" />

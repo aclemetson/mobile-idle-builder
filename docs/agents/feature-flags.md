@@ -4,7 +4,7 @@ Externally-controlled toggles that change behavior **without an app-store rebuil
 environment (dev vs prod). Use these to ship a feature hidden, kill a misbehaving system, or stage a
 rollout. Backed by **Unity Remote Config** (UGS) — the same ecosystem as Auth/Cloud Save, so no new vendor.
 
-> Verified against: `feature/feature-flags`, 2026-06-21; production builds + Prod Publish Version (#416) 2026-12-01; PvE tournaments (TournamentService) 2026-11-23; game-data publisher (#210), maintenance schedule (#224) and single UGS session (#209) 2026-11-26.
+> Verified against: `feature/feature-flags`, 2026-06-21; production builds + Prod Publish Version (#416) 2026-12-01; PvE tournaments (TournamentService) 2026-11-23; game-data publisher (#210), maintenance schedule (#224) and single UGS session (#209) 2026-11-26; qa environment (f6) 2026-12-02.
 
 ## How it works
 
@@ -18,8 +18,10 @@ rollout. Backed by **Unity Remote Config** (UGS) — the same ecosystem as Auth/
   `FeatureFlagService.Awake`, so reads are correct from the previous session *before* the network fetch
   finishes. `FetchAsync` overlays fresh remote values and rewrites the cache.
 - **Environment:** inherited from the existing UGS init in `UGSCloudSaveService.InitializeAsync`
-  (editor / `DEV_ENVIRONMENT` → `development`, store builds → `production`). No separate define. A value set
-  in the `production` dashboard environment does not affect editor/internal builds. `DEV_ENVIRONMENT` is not in
+  (`UgsEnvironment.Resolve`: editor / `DEV_ENVIRONMENT` → `development`, `QA_ENVIRONMENT` → `qa` (external
+  testers, f6, `docs/runbooks/qa-environment.md`), store builds → `production`). A value set in one dashboard
+  environment does not affect the others. `FeatureFlags.IsQaBuild` is true only in QA builds (badge, Settings >
+  Report a bug); `IsTestBuild` = dev or QA. `DEV_ENVIRONMENT` is not in
   ProjectSettings (#416): only `BuildScript`'s Development variant adds it (`StoreVersion.ExtraDefines`, with
   `DEVELOPMENT_BUILD`), so `BuildAndroid` / `BuildIOS` and any build from the Build window are production builds.
 - **Timing:** services read flags during `Awake`/`Start` and the HUD during init — all *after* the cache is
@@ -46,7 +48,7 @@ rollout. Backed by **Unity Remote Config** (UGS) — the same ecosystem as Auth/
 | `iap.enabled` | bool | `true` | `IAPService.Start` skips store init (purchases impossible); premium shop hides the Crystals tab. Other shop tabs (spend owned crystals) stay. |
 | `economy.enabled` | bool | `false` | Server-held Crystals (`CrystalWallet`, `docs/agents/tasks/feature-economy-crystals.md`): on, the Cloud Save `crystal_ledger` holds the balance (Cloud Code writes it) and `SaveData.paidCurrency` is a display cache; the first call per player migrates the save balance once. Off = the save is the balance (shipped behaviour). Setup: `docs/runbooks/economy-setup.md` |
 | `ads.enabled` | bool | `true` | `AdService.Start` skips ad-provider init; HUD hides `btn-rewards` (the tile also waits for the first prestige, `HUDController.RewardsVisible`, 2026-12-01: the tutorial run has no ads); the idle-return "Double" button is suppressed. The full reward/limit flow ships, but ads run on `MockAdProvider` until the LevelPlay SDK is wired (see `docs/runbooks/levelplay-ads-setup.md`). |
-| `ads.test_mode` | bool | `true` | **Dev builds only** (`FeatureFlags.IsDevBuild`: Editor or `DEV_ENVIRONMENT`; production builds ignore the key). On: `AdService.CreateProvider` picks `TestAdProvider`, so no ad network runs and Watch opens the "Test Ad" card (`TestAdOverlayController`, `test-ad-modal` in `GameHUD.uxml`): Finish grants the reward, Skip/back grants nothing. Read once at startup, so a change applies on the next launch. Set `true` in the development environment; never create it in production. |
+| `ads.test_mode` | bool | `true` | **Dev and QA builds only** (`FeatureFlags.IsTestBuild`: Editor, `DEV_ENVIRONMENT` or `QA_ENVIRONMENT`; production builds ignore the key). On: `AdService.CreateProvider` picks `TestAdProvider`, so no ad network runs and Watch opens the "Test Ad" card (`TestAdOverlayController`, `test-ad-modal` in `GameHUD.uxml`): Finish grants the reward, Skip/back grants nothing. Read once at startup, so a change applies on the next launch. Set `true` in the development environment; never create it in production. |
 | `cloudsave.enabled` | bool | `true` | `SaveManager` skips cloud data sync (local-only). **UGS still initializes** so Remote Config can load — this gates save sync, not auth. |
 | `dailyevents.enabled` | bool | `true` | `DailyEventService.EnsureToday` no-ops; HUD hides `btn-daily`. |
 | `notifications.enabled` | bool | `true` | Local OS notifications (`NotificationService`): off schedules nothing on background and never shows the post-tutorial opt-in card. Already-scheduled ones are cancelled on the next launch/resume. See `notifications.md`. |

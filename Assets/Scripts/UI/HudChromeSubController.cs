@@ -21,6 +21,13 @@ namespace MobileIdleBuilder
 
         public void Initialize(VisualElement root)
         {
+            // QA builds (f6): version + environment in a corner, so screenshots identify the build.
+            var qaBadge = root.Q<Label>("qa-badge");
+            if (qaBadge != null && FeatureFlags.IsQaBuild)
+            {
+                qaBadge.text = VersionLabel.Format();
+                qaBadge.RemoveFromClassList("hidden");
+            }
             // Tooltip: inner element inside the "tooltip-instance" TemplateContainer
             _tooltip      = root.Q("tooltip-popup");
             _tooltipTitle = root.Q<Label>("tooltip-popup__title");

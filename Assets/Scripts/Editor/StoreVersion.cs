@@ -3,12 +3,14 @@ namespace MobileIdleBuilder.Editor
     /// <summary>
     /// Which UGS environment and tooling a player build is compiled for (#416).
     /// The value is also the last digit of the store version code (see <see cref="StoreVersion"/>),
-    /// so never renumber an existing member. Slot 1 is reserved for the QA environment (f6).
+    /// so never renumber an existing member.
     /// </summary>
     public enum BuildVariant
     {
         /// <summary>Internal testers: dev console + UGS development environment (DEVELOPMENT_BUILD, DEV_ENVIRONMENT).</summary>
         Development = 0,
+        /// <summary>External testers (f6): store-like, no dev console, UGS qa environment (QA_ENVIRONMENT).</summary>
+        Qa = 1,
         /// <summary>Store build: no dev tooling, UGS production environment.</summary>
         Production = 2,
     }
@@ -33,6 +35,11 @@ namespace MobileIdleBuilder.Editor
         /// DEV_ENVIRONMENT is never in ProjectSettings, so a build without these is a production build.
         /// </summary>
         public static string[] ExtraDefines(BuildVariant variant)
-            => variant == BuildVariant.Production ? null : new[] { "DEVELOPMENT_BUILD", "DEV_ENVIRONMENT" };
+            => variant switch
+            {
+                BuildVariant.Development => new[] { "DEVELOPMENT_BUILD", "DEV_ENVIRONMENT" },
+                BuildVariant.Qa          => new[] { "QA_ENVIRONMENT" },
+                _                        => null,
+            };
     }
 }

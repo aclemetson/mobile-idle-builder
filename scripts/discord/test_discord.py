@@ -123,6 +123,11 @@ class NotifyTests(unittest.TestCase):
         self.assertEqual(p["allowed_mentions"], {"parse": [], "roles": []})
         self.assertIn("#beta-feedback", p["embeds"][0]["description"])
 
+    def test_qa_payload_says_qa_and_points_at_report_a_bug(self):
+        p = notify.release_payload("0.6.250", "qa", "", None, None)
+        self.assertIn("0.6.250 QA build is ready", p["embeds"][0]["title"])
+        self.assertIn("Report a bug", p["embeds"][0]["description"])
+
     def test_webhook_url_is_validated(self):
         import os
         os.environ["T_HOOK"] = "https://evil.example/api/webhooks/1/x"

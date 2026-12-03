@@ -23,7 +23,7 @@ on:
       environment:
         description: UGS environment to publish to
         type: choice
-        options: [development, production]
+        options: [development, qa, production]
         default: development
       announce:
         description: Bump gamedata.updatedUtc so players see the update notice
@@ -73,15 +73,16 @@ jobs:
     needs: validate
     if: github.event_name == 'workflow_dispatch'
     # A production publish waits for approval on the protected `production` environment, which also holds
-    # UGS_ENV_ID_PRODUCTION. A development publish runs with no environment.
-    environment: ${{ inputs.environment == 'production' && 'production' || '' }}
+    # UGS_ENV_ID_PRODUCTION. A qa publish waits on the `qa` environment (f6). A development publish runs with no
+    # environment.
+    environment: ${{ inputs.environment == 'production' && 'production' || inputs.environment == 'qa' && 'qa' || '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
       UGS_SERVICE_KEY_ID: ${{ secrets.UGS_PROJECT_SERVICE_KEY_ID }}
       UGS_SERVICE_SECRET: ${{ secrets.UGS_PROJECT_SERVICE_KEY_SECRET }}
       UGS_PROJECT_ID: ${{ secrets.UGS_PROJECT_ID }}
-      ENV_ID: ${{ inputs.environment == 'production' && secrets.UGS_ENV_ID_PRODUCTION || secrets.UGS_ENV_ID_DEVELOPMENT }}
+      ENV_ID: ${{ inputs.environment == 'production' && secrets.UGS_ENV_ID_PRODUCTION || inputs.environment == 'qa' && secrets.UGS_ENV_ID_QA || secrets.UGS_ENV_ID_DEVELOPMENT }}
     steps:
       - name: Check the production confirmation
         if: inputs.environment == 'production' && inputs.confirm != 'production'

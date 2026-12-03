@@ -89,7 +89,7 @@ namespace MobileIdleBuilder
 
         /// <summary>This platform's update link, after defaults.</summary>
         public static string UpdateUrl =>
-            ResolveUrl(IsIos, FeatureFlags.IsDevBuild, FeatureFlags.GetStringFlag(UrlKey, ""));
+            ResolveUrl(IsIos, FeatureFlags.IsTestBuild, FeatureFlags.GetStringFlag(UrlKey, ""));
 
         /// <summary>The decision for this build, from the current flag values.</summary>
         public static AppUpdateKind Evaluate(string currentVersion) =>

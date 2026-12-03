@@ -34,6 +34,7 @@ RED = 0xF87171
 STORE_LINKS = {
     "beta": "Update from the Play Store (internal testing) or TestFlight.",
     "release": "Update from Google Play or the App Store.",
+    "qa": "Update from the Play Store (QA testing) or TestFlight.",
 }
 
 
@@ -56,11 +57,13 @@ def role_from_env(name: str | None) -> str | None:
 
 
 def release_payload(version: str, kind: str, notes: str, role: str | None, url: str | None) -> dict:
-    title = f"Quantum Foundry {version} " + ("beta build is ready" if kind == "beta" else "is out")
+    title = f"Quantum Foundry {version} " + {"beta": "beta build is ready", "qa": "QA build is ready"}.get(kind, "is out")
     body = notes or "Bug fixes and improvements."
     body += "\n\n" + STORE_LINKS[kind]
     if kind == "beta":
         body += " Report problems in #beta-feedback."
+    elif kind == "qa":
+        body += " Report problems in #beta-feedback (Settings > Report a bug copies your build details)."
     embed = {"title": title, "description": body[:4000], "color": TEAL}
     if url:
         embed["url"] = url
@@ -101,7 +104,7 @@ def main(argv=None):
     r = sub.add_parser("release")
     r.add_argument("--webhook-env", required=True)
     r.add_argument("--version", required=True)
-    r.add_argument("--kind", choices=["beta", "release"], required=True)
+    r.add_argument("--kind", choices=["beta", "qa", "release"], required=True)
     r.add_argument("--ping-role-env")
     r.add_argument("--url")
     a = sub.add_parser("alert")
