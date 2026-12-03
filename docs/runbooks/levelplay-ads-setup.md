@@ -104,7 +104,14 @@ Shipped in the repo:
 - **SKAdNetwork ids:** added by the LevelPlay package's own iOS post-process
   (`NetworkManagerSettings.AddNetworksSkadnetworkID`, on by default while
   `Assets/LevelPlay/Editor/NetworkManagerSettings.asset` does not exist). It downloads the id lists at
-  build time, so a build without network access logs an error and ships without them.
+  build time. A failed download only logs an error, so `IOSPrivacyManifest`'s post-process (order 1000, f5)
+  fails the iOS build when the built Info.plist has fewer than 40 `SKAdNetworkIdentifier` entries or no
+  `NSUserTrackingUsageDescription`.
+- **App privacy manifest (f5):** the same post-process writes `PrivacyInfo.xcprivacy` into the main app
+  target's resources: `NSPrivacyTracking` true (IDFA through LevelPlay after the ATT yes), no tracking
+  domains (the IronSource pod lists its own), no required-reason APIs (our native plugins use none; Unity's
+  UnityFramework manifest covers the engine's), and the collected data types from
+  `store-privacy-declarations.md`. Change `IOSPrivacyManifest.DataTypes` with that table.
 - The CocoaPods `pod install` already runs in the iOS archive script, so LevelPlay's pods are picked up.
 
 Still to verify on the first TestFlight build: the prompt appears once on first launch, `SKAdNetworkItems`
