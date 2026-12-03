@@ -135,6 +135,19 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void EveryShippedLanguage_HasAFlag()
+        {
+            // Settings > Language shows flags (owner, 2026-12-02); a language without one would show a bare name.
+            foreach (var file in Directory.GetFiles(Dir, "*.json"))
+            {
+                string code = Path.GetFileNameWithoutExtension(file);
+                if (code == "languages") continue;
+                Assert.IsTrue(File.Exists(Path.Combine(Dir, "Flags", code + ".png")), $"no flag for {code} (scripts/localization/draw_flags.py)");
+            }
+            Assert.IsTrue(File.Exists(Path.Combine(Dir, "Flags", Loc.Pseudo + ".png")), "no flag for the test language");
+        }
+
+        [Test]
         public void Spanish_IsUpToDate()
         {
             // The owner reviews Spanish alongside English (2026-12-02): every English string has a current translation.

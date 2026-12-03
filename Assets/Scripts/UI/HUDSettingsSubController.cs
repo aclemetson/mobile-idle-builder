@@ -170,8 +170,9 @@ namespace MobileIdleBuilder
 
         // ── Language (f7) ────────────────────────────────────────────────────
 
-        /// <summary>One button per language, each named in its own language, so a player who cannot read the
-        /// current one can still find theirs.</summary>
+        /// <summary>One flag button per language (Resources/Localization/Flags/&lt;code&gt;.png, owner's choice
+        /// 2026-12-02), with the language's own name as its tooltip so a player who cannot read the current
+        /// language still finds theirs. A language without a flag shows its name instead.</summary>
         private void BuildLanguageButtons()
         {
             if (_languageBtns == null) return;
@@ -179,11 +180,38 @@ namespace MobileIdleBuilder
             foreach (var lang in Loc.Available)
             {
                 var code = lang.code;
-                var btn = new Button(() => OnLanguagePicked(code)) { text = lang.name, name = "btn-language-" + code };
-                btn.AddToClassList("quality-btn");
+                var btn = new Button(() => OnLanguagePicked(code)) { name = "btn-language-" + code, tooltip = lang.name };
+                var flag = Resources.Load<Texture2D>("Localization/Flags/" + code);
+                if (flag != null) StyleFlagButton(btn, flag);
+                else { btn.text = lang.name; btn.AddToClassList("quality-btn"); }
                 _languageBtns.Add(btn);
             }
             RefreshLanguage();
+        }
+
+        internal const float FlagWidth = 48f, FlagHeight = 32f;
+
+        private static void StyleFlagButton(Button btn, Texture2D flag)
+        {
+            btn.AddToClassList("language-flag");
+            var s = btn.style;
+            s.width = FlagWidth; s.height = FlagHeight;
+            s.paddingLeft = s.paddingRight = s.paddingTop = s.paddingBottom = 0;
+            s.marginRight = 10;
+            s.backgroundImage = new StyleBackground(flag);
+            s.backgroundColor = Color.clear;
+            s.borderTopLeftRadius = s.borderTopRightRadius = s.borderBottomLeftRadius = s.borderBottomRightRadius = 4;
+            s.borderLeftWidth = s.borderRightWidth = s.borderTopWidth = s.borderBottomWidth = 2;
+            SetFlagActive(btn, false);
+        }
+
+        /// <summary>The chosen flag gets an amber frame at full strength; the others are framed in dim grey.</summary>
+        internal static void SetFlagActive(Button btn, bool active)
+        {
+            var c = active ? new Color(1f, 0.75f, 0.2f) : new Color(1f, 1f, 1f, 0.15f);
+            btn.style.borderLeftColor = btn.style.borderRightColor = btn.style.borderTopColor = btn.style.borderBottomColor = c;
+            btn.style.opacity = active ? 1f : 0.55f;
+            btn.EnableInClassList("language-flag--active", active);
         }
 
         private void OnLanguagePicked(string code)
@@ -196,7 +224,11 @@ namespace MobileIdleBuilder
         {
             if (_languageBtns != null)
                 foreach (var child in _languageBtns.Children())
-                    if (child is Button b) SetQualityActive(b, b.name == "btn-language-" + Loc.Language);
+                    if (child is Button b)
+                    {
+                        bool on = b.name == "btn-language-" + Loc.Language;
+                        if (b.ClassListContains("language-flag")) SetFlagActive(b, on); else SetQualityActive(b, on);
+                    }
             if (_languageTitle != null) _languageTitle.text = Loc.T("settings.section.language");
             if (_languageNote != null)
             {
