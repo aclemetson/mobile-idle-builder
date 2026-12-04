@@ -127,7 +127,7 @@ Data not linked to you:
 Also on iOS:
 
 - `NSUserTrackingUsageDescription` and the ATT request ship in the build (`IOSTrackingPostProcess`, `AdConsent`).
-- Privacy manifests: the app target's own (`Assets/Scripts/Editor/IOSPrivacyManifest.cs`, f5: tracking + the
+- Privacy manifests: the app target's own (`Assets/Scripts/Editor/IOSPrivacyManifest.cs`, f5: the
   data types in the table above; edit `IOSPrivacyManifest.DataTypes` whenever this table changes), Unity's
   for UnityFramework, and the IronSource pod's. All three are in the archive
   (checked in build 0.6.277 from the CI Xcode project and archive log).

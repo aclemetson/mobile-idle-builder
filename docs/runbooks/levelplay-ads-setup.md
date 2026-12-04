@@ -108,8 +108,8 @@ Shipped in the repo:
   fails the iOS build when the built Info.plist has fewer than 40 `SKAdNetworkIdentifier` entries or no
   `NSUserTrackingUsageDescription`.
 - **App privacy manifest (f5):** the same post-process writes `PrivacyInfo.xcprivacy` into the main app
-  target's resources: `NSPrivacyTracking` true (IDFA through LevelPlay after the ATT yes), no tracking
-  domains (the IronSource pod lists its own), no required-reason APIs (our native plugins use none; Unity's
+  target's resources: no `NSPrivacyTracking` or tracking domains (Apple rejected tracking = true with an empty
+  list in build 0.6.277, ITMS-91064; the ad pods list none either), no required-reason APIs (our native plugins use none; Unity's
   UnityFramework manifest covers the engine's), and the collected data types from
   `store-privacy-declarations.md`. Change `IOSPrivacyManifest.DataTypes` with that table.
 - The CocoaPods `pod install` already runs in the iOS archive script, so LevelPlay's pods are picked up.
