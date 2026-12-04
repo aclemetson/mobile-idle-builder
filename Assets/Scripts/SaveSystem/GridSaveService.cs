@@ -836,8 +836,9 @@ namespace MobileIdleBuilder
         static float AtpOf(BuildingSO building, BuildingSaveData bsd)
         {
             var recipe = BuildingSO.SupportedRecipe(building, bsd.recipeId);
-            return recipe == null || recipe.atpPerMinute <= 0f ? -building.atpPerCraft
-                : recipe.atpPerMinute / 60f * CollectorIdleRate(building, bsd) / BuildingSO.CollectorRateForLevel(building, 1, recipe);
+            if (recipe == null || recipe.atpPerMinute <= 0f) return -building.atpPerCraft;
+            float bonus = ResearchService.Instance != null ? ResearchService.Instance.GetEffectTotal(ResearchEffectType.AtpSpeed) : 0f;
+            return recipe.atpPerMinute / 60f * (1f + bonus) * CollectorIdleRate(building, bsd) / BuildingSO.CollectorRateForLevel(building, 1, recipe);
         }
 
         int AtpFloating

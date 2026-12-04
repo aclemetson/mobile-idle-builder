@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.BuildingSO
   id: tissue_culture
   displayName: Tissue Culture
-  description: Grows cells into nucleated eukaryotes, then into tissues and organs.
+  description: Grows complex cells, then tissues and organs.
   icon: {fileID: 0}
   prefab: {fileID: 0}
   buildingId: 22
@@ -114,7 +114,7 @@ MonoBehaviour:
     costPrestigeCurrency: 0
   hasSpecialUpgrade: 0
   specialUpgrade: {fileID: 0}
-  requiredResearch: {fileID: 11400000, guid: 8c201ae96fdd4c04f9bbb88f15152c83, type: 2}
+  requiredResearch: {fileID: 11400000, guid: 240993f671ca7ee4dbe584a41e7d081f, type: 2}
   availableFromStart: 0
   tutorialNote: 
   collectsDecayParticles: 0

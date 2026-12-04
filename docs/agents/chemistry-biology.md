@@ -151,8 +151,8 @@ C1 shipped only the three *new* compounds (CO2, table salt, sulfuric acid). Wate
 - **Hidden in Biology**: the belt button, Filter and Storage. Belts in older Biology saves are removed on load.
 - **Offline**: `LivingIdleAnalyzer` (picked in `GridSaveService.RebuildIdleSnapshot`) settles the shares between buildings. Checked against live play: within 2%.
 - **Drawn** by `FeedingVisualizer`: each delivery is the item flying from maker to eater.
-- **Research**: `biology_lab` -> `bio_proteins` -> `bio_glycoproteins` (Cell Assembler) -> `bio_membranes` -> `bio_nucleic_acids` -> `cell_biology`. Each opens its pool and product. Together the five cost what `biology_lab` used to.
-- **Next:** the climb to Early Humans, then evolving (generations and mutations), then the Gene Lab. `scripts/apply_item_timeline.py` doesn't know these changes: edit `game_data.json` directly.
+- **Research**: `biology_lab` -> `bio_proteins` -> `bio_glycoproteins` (Cell Assembler) -> `bio_membranes` -> `bio_nucleic_acids` -> `cell_biology` -> `bio_endosymbiosis` (Tissue Culture, ATP harvesters twice as fast) -> `multicellular_life` -> `bio_animals` (Bioreactor) -> `bio_land_animals` -> `bio_mammals` -> `ecosystems` -> `bio_early_humans`. The nodes cost together what the four old ones did (`REPRICE` in `scripts/wall_gates.py`).
+- **Next:** evolving (generations and mutations), Biology's own building looks, balance, then the Gene Lab. `scripts/apply_item_timeline.py`, `item_timeline.py` and the run plan in `prestige_plan.py` don't know these changes: edit `game_data.json` and `docs/balance/item-timeline-plan.json` directly.
 
 **Unlock (BUILT):** `biology_lab` research, **10M e**, prereq `biochem_precursors`. `world_biology.prereq_unlock_ids = ["biology_lab"]`, `unlock_cost 0`. Opens the Biology world + `site_bio_lab` + Organic Harvester + Biosynthesizer. `ResearchBranch.Biology` added; `ItemCategory.Biomolecule`/`CellPart`/`Organism` added (full split).
 
@@ -165,14 +165,16 @@ C1 shipped only the three *new* compounds (CO2, table salt, sulfuric acid). Wate
 | `lipid_field` | fatty_acid |
 | `nucleotide_field` | nucleotide |
 
-**Tiers, walls, buildings, recipes (BUILT — item_id in parens):**
+**The climb (c4 step 2, 2026-12-03).** Ids are older than the names; saves use the ids. Population (177) is retired and refunded.
 
-| Tier | Wall (research → cost) | Building | Recipes (output ← inputs) |
-|---|---|---|---|
-| B1 Biomolecules | `biology_lab` 10M (opens world) | Biosynthesizer | protein(165) ← amino_acid · carbohydrate(166) ← glucose · lipid_membrane(167) ← fatty_acid · nucleic_acid(168) ← nucleotide. Fields drop the organics (mined); Organic Harvester collects. |
-| B2 Cellular Biology | `cell_biology` 50M | Cell Assembler | ribosome(169) ← protein+nucleic_acid · mitochondria(170) ← protein+lipid_membrane · cell_membrane(171) ← lipid_membrane+protein · prokaryotic_cell(172) ← ribosome+mitochondria+cell_membrane |
-| B3 Multicellular Life | `multicellular_life` 250M | Tissue Culture | eukaryotic_cell(173, CellPart) ← prokaryotic_cell+mitochondria · tissue(174, Organism) ← eukaryotic_cell · organ(175) ← tissue |
-| B4 Ecosystems *(bio endgame)* | `ecosystems` 1B | Bioreactor | organism(176) ← organ · population(177) ← organism · ecosystem(178) ← population |
+| Building | Recipes (output <- inputs) |
+|---|---|
+| Biosynthesizer | Carbohydrate <- 3 glucose; Protein <- 3 dipeptide; Lipid Membrane <- 3 phospholipid; Nucleic Acid <- 3 AMP |
+| Cell Assembler | Glycoprotein <- Carbohydrate + Protein; Cell Membrane <- 2 Lipid Membrane + Glycoprotein; Ribosome <- 2 Protein + Nucleic Acid; Bacterium (`prokaryotic_cell`) <- Cell Membrane + Ribosome + Nucleic Acid; Mitochondria <- Bacterium |
+| Tissue Culture | Complex Cell (`eukaryotic_cell`) <- Bacterium + Mitochondria; Tissue <- 2 Complex Cell; Organ <- 2 Tissue |
+| Bioreactor | Worm (`organism`) <- 2 Organ; Fish, Amphibian, Reptile, Mammal <- the one before; Ecosystem <- one of each of those four; Early Humans <- Mammal + Ecosystem |
+
+One Early Humans delivered is the last Metallurgy stage.
 
 ---
 

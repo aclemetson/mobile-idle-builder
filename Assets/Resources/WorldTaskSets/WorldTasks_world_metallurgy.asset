@@ -42,9 +42,9 @@ MonoBehaviour:
     quantities: 0200000001000000
     dialogueId: 
   - id: metal_task_4
-    displayName: A Living World
-    description: One ecosystem, whole. Life is done; now build with metal.
+    displayName: Early Humans
+    description: Send the first people. They are ready to work with metal.
     items:
-    - {fileID: 11400000, guid: 88e0fca711b528940814ceaa6e48087a, type: 2}
+    - {fileID: 11400000, guid: 3fbad7dfd13ee1240918f6095f859153, type: 2}
     quantities: 01000000
     dialogueId: 

@@ -57,8 +57,13 @@ REPRICE = {
     # prerequisite (base_metals stays at ore_prospecting's price, a 68 min gap). Deep Physics is left alone: optional.
     "biology_lab":           137_000_000,    # was 167M: 30M moved to the bio_* nodes after it (c4)
     "cell_biology":          195_000_000,    # was 1.09B
-    "multicellular_life":    500_000_000,    # was 5.29B
-    "ecosystems":          1_870_000_000,    # was 13.7B
+    "bio_endosymbiosis":     195_000_000,    # these two were multicellular_life, 500M (c4)
+    "multicellular_life":    305_000_000,
+    "bio_animals":           305_000_000,    # these five were ecosystems, 1.87B (c4)
+    "bio_land_animals":      330_000_000,
+    "bio_mammals":           360_000_000,
+    "ecosystems":            400_000_000,
+    "bio_early_humans":      475_000_000,
     "ore_prospecting":     5_830_000_000,    # was 12.9B
     "base_metals":         5_830_000_000,    # was 14.6B
     "roasting":            5_830_000_000,    # was 14.6B

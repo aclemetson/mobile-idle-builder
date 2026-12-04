@@ -35,6 +35,6 @@ MonoBehaviour:
   codexEntry: A protein with sugar chains attached. Cells wear them on the outside,
     and other cells recognise them by touch.
   codexUnlocked: 0
-  baseSellValue: 725000
+  baseSellValue: 722000
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0
