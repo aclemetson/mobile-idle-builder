@@ -10,6 +10,10 @@ namespace MobileIdleBuilder.Editor
     {
         private static readonly string[] Scenes = GetScenePaths();
 
+        // The name under the icon on an Android device. Set for the build only: productName in ProjectSettings is
+        // also the Editor's save folder (persistentDataPath), so changing it there would orphan local saves.
+        public const string AndroidAppName = "Quantum Foundry";
+
         // Store builds (#416): no dev console, UGS production environment, store code N*10+2 (StoreVersion).
         public static void BuildAndroid()    => BuildAndroidInternal(appBundle: true, BuildVariant.Production);
         public static void BuildAndroidApk() => BuildAndroidInternal(appBundle: false, BuildVariant.Production);
@@ -131,7 +135,17 @@ namespace MobileIdleBuilder.Editor
                 extraScriptingDefines = extraDefines,
             };
 
-            BuildResult result = BuildWithStoreCode(options, variant);
+            string committedName = PlayerSettings.productName;
+            BuildResult result;
+            try
+            {
+                PlayerSettings.productName = AndroidAppName;
+                result = BuildWithStoreCode(options, variant);
+            }
+            finally
+            {
+                PlayerSettings.productName = committedName;
+            }
 
             if (result != BuildResult.Succeeded)
             {
