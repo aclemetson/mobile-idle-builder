@@ -99,6 +99,13 @@ namespace MobileIdleBuilder.Dev
             BlockStartPresets.OpenWorlds(save, snap.Worlds.ToList(), snap.Sites, worlds, worked.Contains);
             BlockStartPresets.ResetDeliveryTasks(save);
 
+            // The shop tiers the earlier runs opened (they stay open after a prestige), so the upgrades can be bought.
+            var oxygen = System.Array.Find(db?.allResearch ?? System.Array.Empty<ResearchSO>(),
+                                           r => r != null && r.id == ShopTiers.OxygenWallResearch);
+            save.prestigeShopTier = ShopTiers.Derived(
+                new SaveData { unlockedResearch = snap.ResearchedEver.ToList(), unlockedWorlds = save.unlockedWorlds },
+                oxygen?.prerequisites?.Where(p => p != null).Select(p => p.id));
+
             save.devConsoleUsed = true;
             return save;
         }
