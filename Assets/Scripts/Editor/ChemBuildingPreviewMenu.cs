@@ -15,6 +15,7 @@ namespace MobileIdleBuilder.Editor
     public static class ChemBuildingPreviewMenu
     {
         public const string ScenePath = "Assets/Scenes/Dev/ChemBuildingPreview.unity";
+        public const string BiologyScenePath = "Assets/Scenes/Dev/BioBuildingPreview.unity";
         const string OpaquePath = "Assets/Materials/BuildingMaterial.mat";
         const string TransparentPath = "Assets/Materials/TileMaterial.mat";
         const string VolumeProfilePath = "Assets/Settings/SampleSceneProfile.asset";   // GameScene's Global Volume
@@ -26,11 +27,23 @@ namespace MobileIdleBuilder.Editor
             BuildScene();
         }
 
+        /// <summary>The same for Biology's living buildings (<see cref="BioBuildingPreview"/>).</summary>
+        [MenuItem("MobileIdleBuilder/Dev/Biology Building Preview Scene")]
+        public static void BuildAndOpenBiology()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            BuildBiologyScene();
+        }
+
+        public static void BuildBiologyScene() => BuildScene<BioBuildingPreview>(BiologyScenePath);
+
         /// <summary>Replaces the open scene with a freshly built preview scene and saves it to <see cref="ScenePath"/>.
         /// The caller handles unsaved changes in the open scene.</summary>
-        public static void BuildScene()
+        public static void BuildScene() => BuildScene<ChemBuildingPreview>(ScenePath);
+
+        static void BuildScene<T>(string path) where T : Component
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             {
                 var camGo = new GameObject("Main Camera");
@@ -58,9 +71,9 @@ namespace MobileIdleBuilder.Editor
                 mats.Opaque = AssetDatabase.LoadAssetAtPath<Material>(OpaquePath);
                 mats.Transparent = AssetDatabase.LoadAssetAtPath<Material>(TransparentPath);
 
-                new GameObject("ChemBuildingPreview").AddComponent<ChemBuildingPreview>();
+                new GameObject(typeof(T).Name).AddComponent<T>();
 
-                EditorSceneManager.SaveScene(scene, ScenePath);
+                EditorSceneManager.SaveScene(scene, path);
             }
         }
 
