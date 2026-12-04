@@ -162,6 +162,14 @@ namespace MobileIdleBuilder.Tests
         // ── time ────────────────────────────────────────────────────────────
 
         [Test]
+        public void TimeButton_TogglesBetween20xAndNormal()
+        {
+            Assert.AreEqual("time 20", DevTimeButton.CommandFor(1f));
+            Assert.AreEqual("time off", DevTimeButton.CommandFor(20f));
+            Assert.AreEqual("time off", DevTimeButton.CommandFor(5f), "a typed speed is turned off too");
+        }
+
+        [Test]
         public void Time_ClampsAndShiftsTheClockByTheExtraGameTime()
         {
             Assert.AreEqual(DevTimeScale.MaxScale, DevTimeScale.Clamp(1000f));
