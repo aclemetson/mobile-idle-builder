@@ -77,7 +77,6 @@ namespace MobileIdleBuilder
         private static readonly Color MoleculeTeal        = new Color(0.2f, 0.8f, 0.8f);   // Molecular Synthesizer base
         private static readonly Color ForgeSteel          = new Color(0.45f, 0.45f, 0.48f);// Materials Forge furnace base
         private static readonly Color FabricatorViolet     = new Color(0.6f, 0.4f, 0.95f);  // Component Fabricator base
-        private static readonly Color SpringStone          = new Color(0.40f, 0.47f, 0.51f);// Spring pool stones
         private const float LowHoleScale = 0.55f; // holes on a low plinth, which has little face to fill
         /// <summary>
         /// The base colour a building's model is built with, by structure kind (the same values SyncBuildings
@@ -89,10 +88,7 @@ namespace MobileIdleBuilder
                 BuildingStructureKind.MolecularSynthesizer   => MoleculeTeal,
                 BuildingStructureKind.MaterialsForge         => ForgeSteel,
                 BuildingStructureKind.ComponentFabricator    => FabricatorViolet,
-                BuildingStructureKind.Spring                 => SpringStone,
-                _ when ChemCycleStructure.Handles(kind)      => ChemCycleStructure.BodyColor(kind),
-                _ when ChemEquipmentStructure.Handles(kind)  => ChemEquipmentStructure.BodyColor(kind),
-                BuildingStructureKind.Calorimeter            => CalorimeterStructure.BodyIron,
+                _ when CrystalStructure.Handles(kind)        => CrystalStructure.BodyColor,
                 _                                            => DefaultCubeColor,
             };
 
@@ -241,7 +237,7 @@ namespace MobileIdleBuilder
                     bool  isCollector  = em.HasComponent<CollectorData>(ent);
                     Color baseColor    = DefaultCubeColor;
                     bool  fieldPending = false;
-                    bool  isEquipment  = ChemEquipmentStructure.Handles(styleKind);
+                    bool  isCrystal    = CrystalStructure.Handles(styleKind);          // Chemistry's growing crystals
                     bool  isEnergy     = EnergyConstructStructure.Handles(styleKind);   // Physics energy constructs
                     Color fieldColor   = DefaultCubeColor;
                     if (isCollector)
@@ -255,9 +251,9 @@ namespace MobileIdleBuilder
                         baseColor = isCollector ? fieldColor : EnergyConstructStructure.SigilColor(styleKind);
                         if (isCollector && FieldGenerator.GetFieldAt(x, y) == null) fieldPending = true;
                     }
-                    else if (isEquipment)
+                    else if (isCrystal)
                     {
-                        baseColor = ChemEquipmentStructure.BodyColor(styleKind); // real-equipment Chemistry buildings
+                        baseColor = CrystalStructure.BodyColor; // the stone has its own colours
                         if (isCollector && FieldGenerator.GetFieldAt(x, y) == null) fieldPending = true;
                     }
                     else if (isCollector)
@@ -282,18 +278,6 @@ namespace MobileIdleBuilder
                     {
                         baseColor = FabricatorViolet; // violet precision-core base
                     }
-                    else if (styleKind == BuildingStructureKind.Spring)
-                    {
-                        baseColor = SpringStone; // grey-blue pool stones
-                    }
-                    else if (ChemCycleStructure.Handles(styleKind))
-                    {
-                        baseColor = ChemCycleStructure.BodyColor(styleKind); // Chemistry cycle buildings
-                    }
-                    else if (styleKind == BuildingStructureKind.Calorimeter)
-                    {
-                        baseColor = CalorimeterStructure.BodyIron; // iron furnace body
-                    }
 
                     // PresenceReceiver owns all colour state for this cube; _baseColors remembers the
                     // logical base so power/hover tints restore to it (not white) afterwards.
@@ -303,14 +287,27 @@ namespace MobileIdleBuilder
 
                     // Swap the cube for the procedural spindle structure — a round body tapering to a
                     // singularity point, with a flat front facade + emission aperture facing the output.
-                    if (isEquipment)
+                    if (isCrystal)
                     {
-                        // Chemistry buildings as real equipment (incl. the Extractor collector): uniform cell scale.
+                        // Chemistry's crystals (incl. the Extractor collector): uniform cell scale.
                         cube.name = $"{styleKind}_{x}_{y}";
                         cube.transform.localPosition = new Vector3(
                             (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
                         cube.transform.localScale = Vector3.one * cs;
-                        cube.AddComponent<ChemEquipmentStructure>().Initialize(ent, styleKind, fieldColor);
+                        int outDir = (int)OutputDirection.South;
+                        Material water = null;
+                        if (styleKind == BuildingStructureKind.Spring)
+                        {
+                            if (em.HasBuffer<PlacedPortData>(ent))
+                            {
+                                var ports = em.GetBuffer<PlacedPortData>(ent);
+                                for (int p = 0; p < ports.Length; p++)
+                                    if (ports[p].PortType == (int)PortType.Output) { outDir = ports[p].Facing; break; }
+                            }
+                            if (_conveyorVisualizer == null) _conveyorVisualizer = FindAnyObjectByType<ConveyorVisualizer>();
+                            if (_conveyorVisualizer != null) water = _conveyorVisualizer.GetStreamMaterial();
+                        }
+                        cube.AddComponent<CrystalStructure>().Initialize(ent, styleKind, fieldColor, outDir, water);
                         if (fieldPending) _pendingFieldColor[cell] = Time.time;
                     }
                     else if (isEnergy)
@@ -348,7 +345,7 @@ namespace MobileIdleBuilder
                     // Bespoke producer structures (data-driven via BuildingVisualStyle). Each sits on the
                     // grid plane at uniform cell scale; their input/output holes are drawn in Pass 3 from
                     // PlacedPortData.
-                    if (isEnergy)
+                    if (isEnergy || isCrystal)
                     {
                         // built above
                     }
@@ -375,41 +372,6 @@ namespace MobileIdleBuilder
                             (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
                         cube.transform.localScale = Vector3.one * cs;
                         cube.AddComponent<ComponentFabricatorStructure>().Initialize(ent);
-                    }
-                    else if (styleKind == BuildingStructureKind.Spring)
-                    {
-                        cube.name = $"Spring_{x}_{y}";
-                        cube.transform.localPosition = new Vector3(x * cs, 0f, y * cs);
-                        cube.transform.localScale = Vector3.one * cs;
-                        int outDir = (int)OutputDirection.South;
-                        if (em.HasBuffer<PlacedPortData>(ent))
-                        {
-                            var ports = em.GetBuffer<PlacedPortData>(ent);
-                            for (int p = 0; p < ports.Length; p++)
-                                if (ports[p].PortType == (int)PortType.Output) { outDir = ports[p].Facing; break; }
-                        }
-                        if (_conveyorVisualizer == null) _conveyorVisualizer = FindAnyObjectByType<ConveyorVisualizer>();
-                        cube.AddComponent<SpringStructure>().Initialize(outDir, baseColor,
-                            _conveyorVisualizer != null ? _conveyorVisualizer.GetStreamMaterial() : null);
-                    }
-                    else if (ChemCycleStructure.Handles(styleKind))
-                    {
-                        // Storage (2x2), Combustor, Electrolyzer, Sabatier Reactor, Photobioreactor: uniform cell
-                        // scale, the body sizes itself to the footprint.
-                        cube.name = $"{styleKind}_{x}_{y}";
-                        cube.transform.localPosition = new Vector3(
-                            (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
-                        cube.transform.localScale = Vector3.one * cs;
-                        cube.AddComponent<ChemCycleStructure>().Initialize(ent, styleKind, fw, fh);
-                    }
-                    else if (styleKind == BuildingStructureKind.Calorimeter)
-                    {
-                        // Chemistry's placed sink (2x2): furnace stack; uniform cell scale, sized to a 2x2 footprint.
-                        cube.name = $"Calorimeter_{x}_{y}";
-                        cube.transform.localPosition = new Vector3(
-                            (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
-                        cube.transform.localScale = Vector3.one * cs;
-                        cube.AddComponent<CalorimeterStructure>().Initialize(ent);
                     }
 
                     _spawnedCubes[cell] = cube;
@@ -443,10 +405,11 @@ namespace MobileIdleBuilder
                 // inputs). A Belt Splitter's river is its own opening, so it gets arrows only.
                 bool hasStyle = em.HasComponent<BuildingVisualStyle>(entities[i]);
                 int  styleId  = hasStyle ? em.GetComponentData<BuildingVisualStyle>(entities[i]).Kind : 0;
-                // A Spring's spill lip already shows where its stream leaves: no arrow over the pool.
+                // A Spring's water already shows where its stream leaves: no arrow over the pool.
                 if (styleId == (int)BuildingStructureKind.Spring) { _portedCells.Add(cell); continue; }
-                // Energy constructs have no solid faces to cut doors into: they get ground arrows.
-                bool drawHoles = hasStyle && !EnergyConstructStructure.Handles((BuildingStructureKind)styleId);
+                // Energy constructs and crystals have no solid faces to cut doors into: they get ground arrows.
+                bool drawHoles = hasStyle && !EnergyConstructStructure.Handles((BuildingStructureKind)styleId)
+                                          && !CrystalStructure.Handles((BuildingStructureKind)styleId);
 
                 for (int p = 0; p < ports.Length; p++)
                 {
@@ -552,11 +515,11 @@ namespace MobileIdleBuilder
                 var field = FieldGenerator.GetFieldAt(cell.Item1, cell.Item2);
                 if (field != null)
                 {
-                    var equipment = _spawnedCubes.TryGetValue(cell, out var eqCube) && eqCube != null
-                        ? eqCube.GetComponent<ChemEquipmentStructure>() : null;
-                    if (equipment != null)
+                    var crystal = _spawnedCubes.TryGetValue(cell, out var crystalHost) && crystalHost != null
+                        ? crystalHost.GetComponent<CrystalStructure>() : null;
+                    if (crystal != null)
                     {
-                        equipment.SetFieldColor(field.fieldColor);   // body keeps its own colour; only the sparks take the field's
+                        crystal.SetFieldColor(field.fieldColor);   // the stone keeps its own colour; only its light takes the field's
                         _resolvedFieldBuffer.Add(cell);
                         continue;
                     }

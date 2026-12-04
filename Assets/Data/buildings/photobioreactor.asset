@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Photobioreactor
   description: Algae in lit glass tubes turn carbon dioxide and water back into glucose
     and oxygen. It closes the Photosynthesis cycle.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 80e248f2130eb8644b2a107b8d46ed21, type: 3}
   prefab: {fileID: 0}
   buildingId: 35
   tier: 3

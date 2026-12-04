@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Catalytic Reactor
   description: 'Drives industrial reactions: salts, strong acids, bases, and catalysts
     from mined elements and metals.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: d15163a4983917e438fb498a3318682e, type: 3}
   prefab: {fileID: 0}
   buildingId: 17
   tier: 3
@@ -54,7 +54,7 @@ MonoBehaviour:
   recipeModeLabels: []
   recipeModePrefixes: []
   footprint: {x: 1, y: 1}
-  structureKind: 4
+  structureKind: 31
   ports:
   - portType: 0
     localCell: {x: 0, y: 0}

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: compound_synthesizer
   displayName: Compound Synthesizer
   description: Combines mined minerals with Chemistry's gases into salts and acids.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: a6c8c6a6040e1ba4494f359f57b998f9, type: 3}
   prefab: {fileID: 0}
   buildingId: 15
   tier: 3
@@ -51,7 +51,7 @@ MonoBehaviour:
   recipeModeLabels: []
   recipeModePrefixes: []
   footprint: {x: 1, y: 1}
-  structureKind: 4
+  structureKind: 30
   ports:
   - portType: 0
     localCell: {x: 0, y: 0}
