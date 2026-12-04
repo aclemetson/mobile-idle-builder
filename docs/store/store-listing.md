@@ -99,10 +99,81 @@ English (en-US) is the default language; other languages use Play Console's mach
 not reviewed by a person, so re-run them after every English change and spot-check the big languages.
 "Import translations" is for uploading translations you already have; it does not translate.
 
-## App Store (when the iOS listing is set up)
+## App Store Connect
 
-- Subtitle (20/30): `Idle Physics Factory`
-- Keywords (99/100, without words already in the name or subtitle if that subtitle is used):
-  `idle,factory,physics,science,atom,particle,tycoon,incremental,automation,conveyor,chemistry,offline`
-  With the subtitle above, drop `idle,factory,physics` and add `element,builder,simulator`.
-- No competitor names in keywords (App Review rejects them).
+Apple rejects listings that mention other platforms, beta status or competitor names, so keep those out of the
+App Store text (the TestFlight text may say "test build").
+
+### TestFlight (external testers)
+
+"What to Test" is filled in by CI for each build (`scripts/ios/testflight_distribute.py`).
+
+Beta App Description:
+```
+Quantum Foundry is an idle factory game where you build matter itself: harvest quarks, make protons and neutrons, fuse them into atoms, then move on to molecules and life.
+
+This is a test build. Your progress is kept separate from the released game and may be reset. We most want to hear about bugs, confusing moments, and places where progress feels too slow or too fast. To report a bug, open Settings > Support > Report a bug, or send feedback through TestFlight.
+```
+
+Review notes (Beta App Review, and App Review at launch):
+```
+No account is needed. On first launch, choose "Play as guest".
+
+A tutorial starts automatically and shows the core loop: harvest particles, connect machines with belts, and make new items. Later worlds (Chemistry, Biology, Metallurgy, Engineering) unlock through long-term progress.
+
+Ads are optional rewarded videos. In-app purchases are optional.
+To delete an account: Settings > Delete account.
+```
+
+- Feedback email: the contact address in `docs/privacy-policy.html`
+- Privacy Policy URL: https://aclemetson.github.io/mobile-idle-builder/privacy-policy.html
+- Sign-in required: no
+
+### App Store listing
+
+- Name (29/30): `Quantum Foundry: Idle Factory`
+- Subtitle (23/30): `Build atoms from quarks`
+- Keywords (99/100, no words already in the name or subtitle): `physics,science,particle,tycoon,incremental,automation,conveyor,chemistry,offline,element,simulator`
+- Primary category: Games (Simulation, Strategy)
+- Support URL and Privacy Policy URL: https://aclemetson.github.io/mobile-idle-builder/privacy-policy.html (it lists the contact email)
+
+Promotional text (142/170):
+```
+Start with a handful of quarks. Build protons, atoms, molecules and life in an idle factory where every machine shows the physics it performs.
+```
+
+Description (1314/4,000):
+```
+Start with a handful of quarks and electrons. End with a Dyson Sphere.
+
+Quantum Foundry is an idle factory game where you build matter itself. Harvest particles from glowing quantum fields, lay belts, and run machines that turn quarks into protons and neutrons, then fuse them into atoms.
+
+BUILD A FACTORY OUT OF PHYSICS
+- Place harvesters on quantum fields and route particles between machines
+- Split, filter and power your production lines
+- Watch each building perform the physics it is named for
+
+GO FROM PARTICLES TO LIFE
+- Research your way from hydrogen to heavier elements
+- Bond atoms into molecules in Chemistry
+- Evolve life in Biology, from the first bacterium to early humans
+- Carry on to Metallurgy and Engineering
+
+PROGRESS WHILE YOU ARE AWAY
+- Your factory keeps producing while the app is closed
+- Hire managers and upgrade them to boost your buildings
+- Prestige for permanent upgrades that make every next run faster
+
+COMPETE IN TOURNAMENTS
+- Join league tournaments and race other players' factories
+
+PLAY YOUR WAY
+- A guided tutorial takes you from your first quark to your first Carbon atom
+- Play as a guest, or sign in to carry your progress to a new device
+- Ads are optional: watch one only when you want its reward
+
+Quantum Foundry is free to play and offers optional in-app purchases.
+```
+
+Before submitting: drop the tournaments section if `pve.enabled` is off in production (the game then shows
+"Coming Soon" there).
