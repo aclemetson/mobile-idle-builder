@@ -229,6 +229,7 @@ namespace MobileIdleBuilder
             grid.buildings.Clear();
             grid.conveyors.Clear();
             grid.blockedOutputs = null;
+            grid.atp = AtpFloating;
             grid.splits         = null;
 
             // --- Buildings ---
@@ -418,6 +419,7 @@ namespace MobileIdleBuilder
 
             var grid = EnsureActiveGrid(save);
             if (grid == null) return;
+            if (_ecsReady) AtpFloating = grid.atp;
             if (!forceApply && SaveManager.Instance.IsNewGame) return;
 
             // Belt Splitter buildings became belt splits (2026-11-24): turn any still saved into split tiles.
@@ -798,7 +800,7 @@ namespace MobileIdleBuilder
                     getItemSellValue, getRecipeInfo, speedMult, DateTime.UtcNow.ToString("O"),
                     getManagerOutputMultiplier,
                     bsd => buildingLookup.TryGetValue(bsd.buildingId, out var en)
-                        ? BuildingSO.EnergyFor(en.building, bsd.level, BuildingSO.SupportedRecipe(en.building, bsd.recipeId)) : 0f);
+                        ? AtpOf(en.building, bsd) : 0f);
                 MirrorActiveSiteSnapshot(save);
                 return;
             }
@@ -828,6 +830,31 @@ namespace MobileIdleBuilder
 
             int builtChains = save.idleSnapshot?.chains?.Count ?? 0;
             GameLogger.Debug($"[Idle] RebuildIdleSnapshot — buildings={grid.buildings?.Count ?? 0} conveyors={grid.conveyors?.Count ?? 0} chains={builtChains}");
+        }
+
+        /// <summary>For the offline rates: ATP a harvester lets out a second, or (below zero) what one craft takes.</summary>
+        static float AtpOf(BuildingSO building, BuildingSaveData bsd)
+        {
+            var recipe = BuildingSO.SupportedRecipe(building, bsd.recipeId);
+            return recipe == null || recipe.atpPerMinute <= 0f ? -building.atpPerCraft
+                : recipe.atpPerMinute / 60f * CollectorIdleRate(building, bsd) / BuildingSO.CollectorRateForLevel(building, 1, recipe);
+        }
+
+        int AtpFloating
+        {
+            get
+            {
+                using var q = _em.CreateEntityQuery(ComponentType.ReadOnly<AtpPool>());
+                return q.IsEmpty ? 0 : q.GetSingleton<AtpPool>().Floating;
+            }
+            set
+            {
+                using var q = _em.CreateEntityQuery(ComponentType.ReadWrite<AtpPool>());
+                if (q.IsEmpty) return;
+                var pool = q.GetSingleton<AtpPool>();
+                pool.Floating = value;
+                q.SetSingleton(pool);
+            }
         }
 
         /// <summary>

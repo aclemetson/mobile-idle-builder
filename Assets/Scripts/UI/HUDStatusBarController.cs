@@ -163,8 +163,8 @@ namespace MobileIdleBuilder
             // Stream worlds (Chemistry) have no eV: the strip shows stream flow instead.
             if (WorldRules.IsStreamWorld(_em)) { RefreshFlowLabel(); return; }
 
-            // Living worlds (Biology): the energy its ATP pools give and its buildings use.
-            if (WorldRules.IsLivingWorld(_em)) { RefreshEnergyLabel(); return; }
+            // Living worlds (Biology): the ATP floating on the map and who waits for some.
+            if (WorldRules.IsLivingWorld(_em)) { RefreshAtpLabel(); return; }
 
             // PowerGridState is the singleton written each frame by PowerGridSystem: global eV draw
             // (connected consumers) vs supply (all generators), plus the unpowered consumer count.
@@ -189,16 +189,17 @@ namespace MobileIdleBuilder
             HUDController.SetElementVisible(_powerStatus, ShowsPowerStrip(state.Supply, state.DisconnectedCount));
         }
 
-        private void RefreshEnergyLabel()
+        private void RefreshAtpLabel()
         {
-            using var query = _em.CreateEntityQuery(ComponentType.ReadOnly<LivingEnergy>());
+            using var query = _em.CreateEntityQuery(ComponentType.ReadOnly<AtpPool>());
             if (query.IsEmpty) return;
-            var energy = query.GetSingleton<LivingEnergy>();
-            bool low = energy.Draw > energy.Supply;
-            string text = Loc.Ui("Energy {0:0.#} / {1:0.#}", energy.Draw, energy.Supply);
+            var pool = query.GetSingleton<AtpPool>();
+            bool low = pool.Waiting > 0;
+            string text = Loc.Ui("ATP {0} / {1}", pool.Floating, pool.Cap);
+            if (low) text += Loc.Ui("  ({0} waiting)", pool.Waiting);
             _powerLabel.text = low ? "⚠ " + text : text;
             _powerLabel.EnableInClassList("power-brownout", low);
-            HUDController.SetElementVisible(_powerStatus, energy.Supply > 0f || energy.Draw > 0f);
+            HUDController.SetElementVisible(_powerStatus, pool.PerMinute > 0f || pool.Floating > 0 || low);
             _lastPowerDraw = -1f;   // the power and flow strips redraw after leaving Biology
         }
 

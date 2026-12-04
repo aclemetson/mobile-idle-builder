@@ -66,8 +66,6 @@ namespace MobileIdleBuilder
                 if (wr.OutputMult > 0f) globalOutputMult *= wr.OutputMult;
             }
 
-            float energyRatio = living && SystemAPI.TryGetSingleton<LivingEnergy>(out var energy) ? energy.Ratio : 1f;
-
             // Per-recipe speed (Ignition Drive on the opening chain); empty or absent = 1 for every recipe.
             bool hasRecipeSpeed = SystemAPI.TryGetSingletonBuffer<RecipeSpeedBonus>(out var recipeSpeed, true);
 
@@ -95,7 +93,6 @@ namespace MobileIdleBuilder
                 // draw the building got from the stream beside it, upstream first.
                 if (SystemAPI.HasComponent<StreamStatus>(entity))
                     powerRatio *= SystemAPI.GetComponent<StreamStatus>(entity).Ratio;
-                powerRatio *= energyRatio;
 
                 // ---- Input availability check (drives InputsSatisfied flag for UI) ----
                 // Optional buffer (probed, not queried): entities built without it keep the old path.
@@ -122,6 +119,16 @@ namespace MobileIdleBuilder
                     }
                 }
                 process.ValueRW.InputsSatisfied = satisfied;
+
+                // Living worlds: each craft also takes ATP. A building with its ingredients ready asks for it (AtpSystem).
+                if (living && inputs.Length > 0 && SystemAPI.HasComponent<LivingBuilding>(entity))
+                {
+                    var cell   = SystemAPI.GetComponent<LivingBuilding>(entity);
+                    bool ready = cell.Atp >= cell.AtpPerCraft;
+                    byte wants = (byte)(satisfied && !ready ? 1 : 0);
+                    if (cell.Wants != wants) { cell.Wants = wants; SystemAPI.SetComponent(entity, cell); }
+                    if (!ready) { process.ValueRW.IsCrafting = false; continue; }
+                }
 
                 // Auto-start: begin a new craft cycle whenever inputs are ready.
                 // Guard: collectors have no RecipeInputSlots and are driven by CollectorSystem;
@@ -165,6 +172,12 @@ namespace MobileIdleBuilder
                 if (canComplete)
                 {
                     // Consume inputs
+                    if (living && SystemAPI.HasComponent<LivingBuilding>(entity))
+                    {
+                        var cell = SystemAPI.GetComponent<LivingBuilding>(entity);
+                        cell.Atp = Unity.Mathematics.math.max(0, cell.Atp - cell.AtpPerCraft);
+                        SystemAPI.SetComponent(entity, cell);
+                    }
                     if (useStage)
                         CraftStaging.Consume(inputs, stage);
                     else

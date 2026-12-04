@@ -353,7 +353,7 @@ namespace MobileIdleBuilder
                 showIn = ShowInputBufferSection(_em.GetBuffer<BuildingInputSlot>(_inspectorEntity, isReadOnly: true).Length,
                                                 expectedIn.Count, _em.HasComponent<EntropySinkTag>(_inspectorEntity));
             }
-            bool showOut = _em.HasBuffer<BuildingOutputSlot>(_inspectorEntity) && !_em.HasComponent<EnergySource>(_inspectorEntity);
+            bool showOut = _em.HasBuffer<BuildingOutputSlot>(_inspectorEntity) && !_em.HasComponent<AtpSource>(_inspectorEntity);
 
             if (showIn || showOut)
             {
@@ -498,7 +498,7 @@ namespace MobileIdleBuilder
 
                 AddPowerSection(buildingSO, buildingData, buildingCellX, buildingCellY);
                 AddSpeedUpgradeSection(_inspectorEntity, buildingSO, buildingData);
-                if (!_em.HasComponent<EnergySource>(_inspectorEntity))   // an ATP harvester stores nothing
+                if (!_em.HasComponent<AtpSource>(_inspectorEntity))   // an ATP harvester stores nothing
                     AddStorageUpgradeSection(_inspectorEntity, buildingSO, buildingData);
                 AddInputUpgradeSection(_inspectorEntity, buildingSO, buildingData);
             }
@@ -1300,14 +1300,15 @@ namespace MobileIdleBuilder
             var living = _em.GetComponentData<LivingBuilding>(entity);
             ShowSelectedFeeding(entity, living, cellX, cellY);
 
-            if (_em.HasComponent<EnergySource>(entity))
+            if (_em.HasComponent<AtpSource>(entity))
             {
-                float gives = _em.GetComponentData<EnergySource>(entity).PerRate * _em.GetComponentData<CollectorData>(entity).OutputRate;
-                AddInspectorRow(_inspectorRecipes, Loc.Ui("Gives {0:0.#} energy", gives));
+                AddInspectorRow(_inspectorRecipes, Loc.Ui("Makes {0:0.#} ATP a minute", _em.GetComponentData<AtpSource>(entity).PerMinute));
                 return;   // no items to sell or keep
             }
-            if (living.EnergyUse > 0f)
-                AddInspectorRow(_inspectorRecipes, Loc.Ui("Uses {0:0.#} energy", living.EnergyUse));
+            if (living.AtpPerCraft > 0)
+                AddInspectorRow(_inspectorRecipes, living.Wants != 0
+                    ? Loc.Ui("Waiting for ATP ({0} / {1})", living.Atp, living.AtpPerCraft)
+                    : Loc.Ui("Each craft uses {0} ATP", living.AtpPerCraft));
 
             var row = _ui.Take<VisualElement>(_inspectorRecipes, "spare-row");
             row.AddToClassList("filter-row");

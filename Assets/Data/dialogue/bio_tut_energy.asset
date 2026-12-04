@@ -15,8 +15,8 @@ MonoBehaviour:
   lines:
   - speakerName: The Architect
     text: Sugar is food, but building with it takes energy. ATP is the energy every
-      living cell runs on. An ATP Spring powers the whole world, however far away
-      it is.
+      living cell runs on. A harvester on an ATP Spring lets it out, and it drifts
+      until a building pulls it in.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

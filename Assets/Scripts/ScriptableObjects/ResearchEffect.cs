@@ -21,6 +21,8 @@ namespace MobileIdleBuilder
         ItemValue,
         /// <summary>Rings of 2 tiles added to the buildable area (Grid Expansion I-IV: 1 each, 12x12 to 20x20).</summary>
         BuildArea,
+        /// <summary>More ATP floating on Biology's map (ATP Reserves I-V: 5 each, so 10 to 35).</summary>
+        AtpCapacity,
     }
 
     /// <summary>One effect of a research node. Values of the same type add up across unlocked research.</summary>
@@ -50,6 +52,8 @@ namespace MobileIdleBuilder
                     return Loc.Ui("+{0}% item value", Percent(effect.value));
                 case ResearchEffectType.BuildArea:
                     return Loc.Ui("Buildable area +{0} tiles wide and tall", 2 * (int)effect.value);
+                case ResearchEffectType.AtpCapacity:
+                    return Loc.Ui("+{0} ATP on the map", (int)effect.value);
                 default:
                     return effect.type + " " + effect.value.ToString(CultureInfo.InvariantCulture);
             }

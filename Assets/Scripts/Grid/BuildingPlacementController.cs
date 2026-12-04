@@ -1077,7 +1077,7 @@ namespace MobileIdleBuilder
                         foreach (var i in r.inputs)
                             if (i.item != null) eats.Add(i.item.itemId);
 
-            int makes = recipe != null && recipe.energySupply <= 0f && recipe.outputItem != null ? recipe.outputItem.itemId : -1;
+            int makes = recipe != null && recipe.atpPerMinute <= 0f && recipe.outputItem != null ? recipe.outputItem.itemId : -1;
             EnsureConnectionRenderer().Show(FeedLines.For(world.EntityManager, cs, new RectInt(cell.x, cell.y, fp.x, fp.y),
                 b.buildingId, b.reachTiles, eats, makes, _editEntity));
         }

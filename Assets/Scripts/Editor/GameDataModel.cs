@@ -257,7 +257,7 @@ namespace MobileIdleBuilder.Editor
         public float                      base_craft_time     = 1f;
         public float                      manual_craft_time   = 1f;
         public float                      collector_seconds;   // field collectors: seconds per item at level 1 (0 = 1 s)
-        public float                      energy_supply;       // living worlds: collecting gives this much energy instead of items
+        public float                      atp_per_minute;      // living worlds: the harvester lets out this much ATP a minute instead of items
         public bool                       opening_chain;       // quarks-to-Carbon recipe: the Ignition Drive prestige track speeds it up (#645)
         public bool                       power_cost_is_dynamic = false;
         public float                      fixed_power_cost_ev = 0f;
@@ -339,7 +339,7 @@ namespace MobileIdleBuilder.Editor
         public bool                   power_cost_is_dynamic      = false;
         public float                  base_output_ev             = 0f;
         public float                  reach_tiles                = 0f;      // living worlds: how far it takes food from
-        public float                  energy_use                 = 0f;      // living worlds: energy it uses while it has a recipe
+        public int                    atp_per_craft              = 0;       // living worlds: ATP one craft takes
         public float                  influence_radius_tiles     = 0f;
         public float                  link_radius_tiles          = 0f;
         public float                  base_output_rate           = 1f;

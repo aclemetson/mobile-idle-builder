@@ -4104,6 +4104,141 @@
       "track": "improvement",
       "advances_curve": false,
       "planned": true
+    },
+    {
+      "id": "atp_reserves_1",
+      "display_name": "ATP Reserves I",
+      "branch": "Biology",
+      "cost_base_currency": 150000000,
+      "duration_seconds": 900,
+      "description": "Up to 15 ATP can float on the Biology map.",
+      "effects": [
+        { "type": "AtpCapacity", "value": 5 }
+      ],
+      "prerequisites": ["biology_lab"],
+      "depth_in_tree": 7,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "bio_cells",
+      "world": "world_biology",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "atp_reserves_2",
+      "display_name": "ATP Reserves II",
+      "branch": "Biology",
+      "cost_base_currency": 240000000,
+      "duration_seconds": 1170,
+      "description": "Up to 20 ATP can float on the Biology map.",
+      "effects": [
+        { "type": "AtpCapacity", "value": 5 }
+      ],
+      "prerequisites": ["atp_reserves_1"],
+      "depth_in_tree": 8,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "bio_cells",
+      "world": "world_biology",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "atp_reserves_3",
+      "display_name": "ATP Reserves III",
+      "branch": "Biology",
+      "cost_base_currency": 384000000,
+      "duration_seconds": 1521,
+      "description": "Up to 25 ATP can float on the Biology map.",
+      "effects": [
+        { "type": "AtpCapacity", "value": 5 }
+      ],
+      "prerequisites": ["atp_reserves_2"],
+      "depth_in_tree": 9,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "bio_cells",
+      "world": "world_biology",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "atp_reserves_4",
+      "display_name": "ATP Reserves IV",
+      "branch": "Biology",
+      "cost_base_currency": 614000000,
+      "duration_seconds": 1977,
+      "description": "Up to 30 ATP can float on the Biology map.",
+      "effects": [
+        { "type": "AtpCapacity", "value": 5 }
+      ],
+      "prerequisites": ["atp_reserves_3"],
+      "depth_in_tree": 10,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "bio_cells",
+      "world": "world_biology",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "atp_reserves_5",
+      "display_name": "ATP Reserves V",
+      "branch": "Biology",
+      "cost_base_currency": 983000000,
+      "duration_seconds": 2570,
+      "description": "Up to 35 ATP can float on the Biology map.",
+      "effects": [
+        { "type": "AtpCapacity", "value": 5 }
+      ],
+      "prerequisites": ["atp_reserves_4"],
+      "depth_in_tree": 11,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "bio_cells",
+      "world": "world_biology",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
     }
   ],
 
@@ -15644,7 +15779,7 @@
       "simplification_note": "",
       "planned": true,
       "collector_seconds": 299.0,
-      "energy_supply": 10.0
+      "atp_per_minute": 5
     },
     {
       "id": "circuit_board",
@@ -18075,7 +18210,7 @@
       "decay_collection_rate": 0.0,
       "codex_entry": "A warm, enzyme-packed reactor that polymerises life's monomers. One intake of organic compound in; one macromolecule of life out.",
       "world": "world_biology",
-      "energy_use": 2.0
+      "atp_per_craft": 1
     },
     {
       "_comment": "--- BIOLOGY B2-B4 BUILDINGS (Chem/Bio Biology track) ---",
@@ -18136,7 +18271,7 @@
       "decay_collection_rate": 0.0,
       "codex_entry": "A sterile assembly bay for cellular machinery. Biomolecules go in; ribosomes, organelles, and finally whole living cells come out.",
       "world": "world_biology",
-      "energy_use": 3.0
+      "atp_per_craft": 1
     },
     {
       "id": "tissue_culture",
@@ -18194,7 +18329,7 @@
       "decay_collection_rate": 0.0,
       "codex_entry": "A perfused growth chamber. It nurtures cells into nucleated eukaryotes and coaxes them to bind into tissues and organs.",
       "world": "world_biology",
-      "energy_use": 8.0
+      "atp_per_craft": 5
     },
     {
       "id": "bioreactor",
@@ -18252,7 +18387,7 @@
       "decay_collection_rate": 0.0,
       "codex_entry": "A world in a vessel. It grows organs into organisms, organisms into populations, and populations into a self-sustaining ecosystem — the summit of the Biology track.",
       "world": "world_biology",
-      "energy_use": 20.0
+      "atp_per_craft": 10
     }
   ],
 
@@ -19856,7 +19991,7 @@
     {
       "id": "bio_tut_energy",
       "lines": [
-        { "speaker_name": "The Architect", "text": "Sugar is food, but building with it takes energy. ATP is the energy every living cell runs on. An ATP Spring powers the whole world, however far away it is.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+        { "speaker_name": "The Architect", "text": "Sugar is food, but building with it takes energy. ATP is the energy every living cell runs on. A harvester on an ATP Spring lets it out, and it drifts until a building pulls it in.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
       ]
     },
     {
@@ -19881,7 +20016,7 @@
       "id": "bio_tut_next",
       "lines": [
         { "speaker_name": "The Architect", "text": "Your first glycoprotein: two things you grew, joined into something new. Cells are built this way, one combination at a time.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" },
-        { "speaker_name": "The Architect", "text": "Research opens the next pools. Every building uses energy, so add more ATP Springs as you grow. The lightning button at the top shows who feeds whom.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" },
+        { "speaker_name": "The Architect", "text": "Research opens the next pools. Everything you make takes ATP, so add or upgrade harvesters on ATP Springs when buildings have to wait. The lightning button at the top shows who feeds whom.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" },
         { "speaker_name": "The Architect", "text": "Sell what you make, and the bar at the top counts the way to Metallurgy.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
       ]
     },

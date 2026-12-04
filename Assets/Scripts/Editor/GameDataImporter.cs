@@ -511,7 +511,7 @@ namespace MobileIdleBuilder.Editor
             so.baseCraftTime    = data.base_craft_time;
             so.manualCraftTime  = data.manual_craft_time;
             so.collectorSeconds = data.collector_seconds;
-            so.energySupply     = data.energy_supply;
+            so.atpPerMinute     = data.atp_per_minute;
             so.openingChain     = data.opening_chain;
             so.powerCostIsDynamic = data.power_cost_is_dynamic;
             so.fixedPowerCostEV = data.fixed_power_cost_ev;
@@ -556,7 +556,7 @@ namespace MobileIdleBuilder.Editor
             so.powerCostIsDynamic  = data.power_cost_is_dynamic;
             so.baseOutputEV        = data.base_output_ev;
             so.reachTiles          = data.reach_tiles;
-            so.energyUse           = data.energy_use;
+            so.atpPerCraft         = data.atp_per_craft;
             so.influenceRadiusTiles= data.influence_radius_tiles;
             so.linkRadiusTiles     = data.link_radius_tiles;
             so.baseOutputRate      = data.base_output_rate;

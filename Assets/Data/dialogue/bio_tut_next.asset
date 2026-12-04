@@ -21,8 +21,9 @@ MonoBehaviour:
     highlightTarget: 
     action: 
   - speakerName: The Architect
-    text: Research opens the next pools. Every building uses energy, so add more
-      ATP Springs as you grow. The lightning button at the top shows who feeds whom.
+    text: Research opens the next pools. Everything you make takes ATP, so add or
+      upgrade harvesters on ATP Springs when buildings have to wait. The lightning
+      button at the top shows who feeds whom.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

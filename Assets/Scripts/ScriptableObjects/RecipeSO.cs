@@ -45,8 +45,8 @@ namespace MobileIdleBuilder
         /// <summary>Seconds a field collector (Harvester, Nucleon Harvester) takes per item at level 1 on this recipe;
         /// 0 = 1 s. The opening chain's particles take 2.5 s (#645, 5 s nucleons); every other mine 1 s.</summary>
         public float collectorSeconds;
-        /// <summary>Living worlds: collecting this gives energy at level 1 instead of items (ATP).</summary>
-        public float energySupply;
+        /// <summary>Living worlds: a harvester on this recipe lets out this much ATP a minute at level 1, no items.</summary>
+        public float atpPerMinute;
         /// <summary>Quarks-to-Carbon recipe (game_data opening_chain): the Ignition Drive prestige track speeds it up,
         /// crafting and harvesting both (RecipeSpeedTable).</summary>
         public bool openingChain;

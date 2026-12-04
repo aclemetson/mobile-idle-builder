@@ -110,35 +110,80 @@ namespace MobileIdleBuilder.Tests
                     FeedingSystem.InReach(new int4(0, 0, size - 1, size - 1), reach, new int4(x, y, x, y)), $"({x},{y}) size {size}");
         }
 
-        // ── Energy ──────────────────────────────────────────────────────────
+        // ── ATP ─────────────────────────────────────────────────────────────
+
+        AtpPool Pool
+        {
+            get { using var q = _em.CreateEntityQuery(typeof(AtpPool)); return q.GetSingleton<AtpPool>(); }
+            set { using var q = _em.CreateEntityQuery(typeof(AtpPool)); q.SetSingleton(value); }
+        }
+
+        Entity Asker(int needs, uint ticket = 0)
+        {
+            var e = _em.CreateEntity();
+            _em.AddComponentData(e, new LivingBuilding { AtpPerCraft = needs, Wants = 1, Ticket = ticket });
+            return e;
+        }
 
         [Test]
-        public void Energy_AddsUpSourcesAndWorkingBuildings()
+        public void Atp_OldestAskIsServedInFullFirst()
         {
-            var system = _world.CreateSystem<LivingEnergySystem>();
+            var atp = _world.CreateSystem<AtpSystem>();
+            Pool = new AtpPool { Floating = 4, LastTicket = 9 };
+            var late  = Asker(2, ticket: 9);
+            var first = Asker(3, ticket: 5);
+            atp.Update(_world.Unmanaged);
+            Assert.AreEqual(3, _em.GetComponentData<LivingBuilding>(first).Atp);
+            Assert.AreEqual(1, _em.GetComponentData<LivingBuilding>(late).Atp);
+            Assert.AreEqual(0, Pool.Floating);
+            Assert.AreEqual(1, Pool.Waiting);
+        }
+
+        [Test]
+        public void Atp_HarvestersStopAtTheCap_WhichResearchRaises()
+        {
+            var atp = _world.CreateSystem<AtpSystem>();
             var spring = _em.CreateEntity();
-            _em.AddComponentData(spring, new EnergySource { PerRate = 10f });
-            _em.AddComponentData(spring, new CollectorData { OutputRate = 0.5f });
-            foreach (int recipe in new[] { 1, 2, -1 })
-            {
-                var e = _em.CreateEntity();
-                _em.AddComponentData(e, new LivingBuilding { EnergyUse = 5f });
-                _em.AddComponentData(e, new RecipeProcessData { RecipeID = recipe });
-            }
-            system.Update(_world.Unmanaged);
-            using var query = _em.CreateEntityQuery(typeof(LivingEnergy));
-            var energy = query.GetSingleton<LivingEnergy>();
-            Assert.AreEqual(5f, energy.Supply);
-            Assert.AreEqual(10f, energy.Draw, "a building without a recipe uses none");
-            Assert.AreEqual(0.5f, energy.Ratio);
-            Assert.AreEqual(1f, LivingEnergy.RatioOf(0f, 0f), "nothing needs energy yet");
+            _em.AddComponentData(spring, new AtpSource { PerRate = 600f });
+            _em.AddComponentData(spring, new CollectorData { OutputRate = 2f });   // 20 a second
+            void Run() { _world.SetTime(new Unity.Core.TimeData(0, 1f)); atp.Update(_world.Unmanaged); }
+            Run();
+            Assert.AreEqual(AtpPool.BaseCap, Pool.Floating);
+            _em.AddComponentData(_em.CreateEntity(), new ResearchEffects { ExtraAtp = 5 });
+            Run();
+            Assert.AreEqual(AtpPool.BaseCap + 5, Pool.Floating);
+        }
+
+        [Test]
+        public void Atp_ACraftWaitsForIt_AndUsesItUp()
+        {
+            var production = _world.CreateSystem<ProductionSystem>();
+            _em.AddComponentData(_em.CreateEntity(), new ActiveWorldRules { LivingWorld = 1 });
+            var e = Building(5, 5, reach: 4, eats: Glucose);
+            _em.SetComponentData(e, new LivingBuilding { AtpPerCraft = 1 });
+            _em.AddComponentData(e, new BuildingData { IsActive = true, ProductionSpeed = 1f });
+            _em.AddComponentData(e, new RecipeProcessData { RecipeID = 1, CraftTime = 1f });
+            _em.AddBuffer<RecipeOutputSlot>(e).Add(new RecipeOutputSlot { ItemID = Carb, Quantity = 1 });
+            _em.GetBuffer<BuildingInputSlot>(e).Add(new BuildingInputSlot { ItemID = Glucose, Quantity = 5 });
+            void Run() { _world.SetTime(new Unity.Core.TimeData(0, 2f)); production.Update(_world.Unmanaged); }
+            int Made() => _em.GetBuffer<BuildingOutputSlot>(e).Length;
+
+            Run();
+            Assert.AreEqual(0, Made());
+            var cell = _em.GetComponentData<LivingBuilding>(e);
+            Assert.AreEqual(1, cell.Wants, "it asks once its ingredients are ready");
+            cell.Atp = 1;
+            _em.SetComponentData(e, cell);
+            Run();
+            Assert.AreEqual(1, Made());
+            Assert.AreEqual(0, _em.GetComponentData<LivingBuilding>(e).Atp);
         }
 
         // ── Offline ─────────────────────────────────────────────────────────
 
         // Buildings: 1 = pool (1 glucose/s), 2 = maker (2 glucose -> 1 carb each second), 9 = Demon.
         static IdleCollectionSnapshot Offline(params BuildingSaveData[] buildings) => Offline(null, buildings);
-        static IdleCollectionSnapshot Offline(System.Func<BuildingSaveData, float> energy, params BuildingSaveData[] buildings) => LivingIdleAnalyzer.BuildSnapshot(
+        static IdleCollectionSnapshot Offline(System.Func<BuildingSaveData, float> atp, params BuildingSaveData[] buildings) => LivingIdleAnalyzer.BuildSnapshot(
             new GridSaveData { buildings = new List<BuildingSaveData>(buildings) },
             id => id == 1, id => id == 9, _ => Vector2Int.one, id => id == 2 ? 4f : 0f,
             (id, _) => id == 1 ? Glucose : Carb, _ => 1f, item => item == Carb ? 10f : 1f,
@@ -146,7 +191,7 @@ namespace MobileIdleBuilder.Tests
             {
                 Valid = true, OutputItemId = Carb, OutputQuantity = 1, CraftTimeSeconds = 1f,
                 InputItemIds = new[] { Glucose }, InputQuantities = new[] { 2 },
-            }, 1f, "", getEnergy: energy);
+            }, 1f, "", getAtp: atp);
 
         static BuildingSaveData At(int id, int x, bool keep = false) =>
             new() { buildingId = id, position = new[] { x, 0 }, keepOutput = keep };
@@ -169,14 +214,21 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void Offline_ShortOfEnergy_CraftersSlowDown_AndSpringsMakeNoItems()
+        public void Offline_ShortOfAtp_BusyBuildingsCraftEquallyOften_AndSpringsMakeNoItems()
         {
-            // Two pools feed the maker in full. The building at x = 3 is a spring that gives energy.
-            float Energy(BuildingSaveData b, float gives) => b.position[0] == 3 ? gives : b.buildingId == 2 ? -10f : 0f;
-            IdleCollectionSnapshot Run(float gives) => Offline(b => Energy(b, gives), At(1, 0), At(1, 1), At(2, 2), At(1, 3));
-            Assert.AreEqual(1f,   Rate(Run(10f), Carb), 1e-3f);
-            Assert.AreEqual(0.5f, Rate(Run(5f), Carb), 1e-3f);
-            Assert.AreEqual(1f,   Rate(Run(5f), Glucose), 1e-3f, "two pools make glucose, one is eaten");
+            // Makers take 2 ATP a craft. The building at x = 8 is a harvester on an ATP Spring.
+            IdleCollectionSnapshot Run(float atpPerSecond) => Offline(
+                b => b.position[0] == 8 ? atpPerSecond : b.buildingId == 2 ? -2f : 0f,
+                At(1, 0), At(1, 1), At(2, 2), At(1, 8));
+            Assert.AreEqual(1f,   Rate(Run(2f), Carb), 1e-2f);
+            Assert.AreEqual(0.5f, Rate(Run(1f), Carb), 1e-2f);
+            Assert.AreEqual(1f,   Rate(Run(1f), Glucose), 1e-2f, "two pools make glucose, half is eaten");
+            Assert.AreEqual(0f,   Rate(Offline(b => b.buildingId == 2 ? -2f : 0f, At(1, 0), At(1, 1), At(2, 2)), Carb), 1e-3f, "no ATP");
+
+            // A maker short of food (0.5/s at most) leaves its share of the ATP to the other.
+            var mixed = Offline(b => b.position[0] == 8 ? 1.2f : b.buildingId == 2 ? -1f : 0f,
+                At(1, 0), At(1, 1), At(2, 2), At(1, 20), At(2, 21), At(1, 8));
+            Assert.AreEqual(1.2f, Rate(mixed, Carb), 1e-2f, "0.5 from the hungry one, 0.7 from the other");
         }
 
         [Test]

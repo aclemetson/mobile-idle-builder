@@ -14,7 +14,8 @@ namespace MobileIdleBuilder
     /// </summary>
     public static class LivingIdleAnalyzer
     {
-        const int Rounds = 40;
+        const int Rounds    = 40;
+        const int AtpPasses = 12;
 
         sealed class Node
         {
@@ -24,6 +25,8 @@ namespace MobileIdleBuilder
             public int     OutItem = -1;
             public float   PerCraft;                 // items out per craft (output bonuses included)
             public float   MaxCrafts;                // crafts per second when fully fed
+            public float   Limit;                    // MaxCrafts, or less when ATP is short
+            public int     Atp;                      // ATP per craft
             public float   Crafts;
             public float   Byproduct;
             public int[]   InItems = Array.Empty<int>();
@@ -46,25 +49,19 @@ namespace MobileIdleBuilder
             float speedMultiplier,
             string snapshotTimestamp,
             Func<BuildingSaveData, float> getOutputMultiplier = null,
-            Func<BuildingSaveData, float> getEnergy = null)
+            Func<BuildingSaveData, float> getAtp = null)
         {
             var snapshot = new IdleCollectionSnapshot { snapshotTimestampUtc = snapshotTimestamp };
             if (grid?.buildings == null) return snapshot;
 
-            // Energy given (above zero) and used (below); short of it, every crafter slows down alike (LivingEnergy).
-            float supply = 0f, draw = 0f;
-            foreach (var b in grid.buildings)
-            {
-                float e = b != null && getEnergy != null ? getEnergy(b) : 0f;
-                if (e > 0f) supply += e; else draw -= e;
-            }
-            float energy = LivingEnergy.RatioOf(supply, draw);
-
+            // getAtp: ATP let out a second (above zero), or ATP one craft takes (below).
+            float atpPerSecond = 0f;
             var nodes = new List<Node>();
             foreach (var b in grid.buildings)
             {
                 if (b?.position == null || b.position.Length < 2 || isEntropySink(b.buildingId)) continue;
-                if (getEnergy != null && getEnergy(b) > 0f) continue;   // gives energy, makes no items
+                float atp = getAtp?.Invoke(b) ?? 0f;
+                if (atp > 0f) { atpPerSecond += atp * speedMultiplier; continue; }   // makes no items
                 var fp = Vector2Int.Max(Vector2Int.one, getFootprint(b.buildingId));
                 if (b.rotation % 2 == 1) fp = new Vector2Int(fp.y, fp.x);
                 var n = new Node
@@ -85,14 +82,14 @@ namespace MobileIdleBuilder
                     if (!r.Valid || r.CraftTimeSeconds <= 0f) continue;
                     n.OutItem   = r.OutputItemId;
                     n.PerCraft  = Mathf.Max(1, r.OutputQuantity) * bonus;
-                    n.MaxCrafts = speedMultiplier * energy / r.CraftTimeSeconds;
+                    n.MaxCrafts = speedMultiplier / r.CraftTimeSeconds;
+                    n.Atp       = Mathf.RoundToInt(-atp);
                     n.Byproduct = r.ByproductEntropy;
                     n.InItems   = r.InputItemIds ?? n.InItems;
                     n.InQty     = r.InputQuantities ?? n.InQty;
                     n.Got       = new float[n.InItems.Length];
                 }
                 if (n.OutItem < 0 || n.MaxCrafts <= 0f) continue;
-                n.Crafts = n.MaxCrafts;
                 nodes.Add(n);
             }
 
@@ -104,13 +101,49 @@ namespace MobileIdleBuilder
                         for (int i = 0; i < eater.InItems.Length; i++)
                             if (eater.InItems[i] == food.OutItem && Qty(eater, i) > 0) food.Feeds.Add((eater, i));
 
+            // The queue serves one whole craft at a time, so when ATP is short every busy building crafts equally often:
+            // lower that shared limit until the ATP used matches the ATP made.
+            float limit = 0f;
+            foreach (var n in nodes) if (n.Atp > 0) limit = Mathf.Max(limit, n.MaxCrafts);
+            for (int pass = 0; pass < AtpPasses; pass++)
+            {
+                foreach (var n in nodes) n.Crafts = n.Limit = n.Atp > 0 ? Mathf.Min(n.MaxCrafts, limit) : n.MaxCrafts;
+                Settle(nodes);
+                float used = 0f;
+                foreach (var n in nodes) used += n.Crafts * n.Atp;
+                if (used <= atpPerSecond * 1.001f) break;
+                limit *= atpPerSecond / used;
+            }
+
+            foreach (var n in nodes)
+            {
+                if (n.Spare > 1e-6f)
+                    snapshot.chains.Add(new IdleChainEntry
+                    {
+                        itemId = n.OutItem, itemsPerSecond = n.Spare, endsAtEntropySink = !n.Data.keepOutput,
+                        baseSellValue = getItemSellValue(n.OutItem),
+                    });
+                if (n.Byproduct > 0f && n.Crafts > 0f)
+                    snapshot.chains.Add(new IdleChainEntry
+                    {
+                        itemId = n.OutItem, itemsPerSecond = n.Crafts, endsAtEntropySink = true,
+                        baseSellValue = n.Byproduct, notDelivered = true,
+                    });
+            }
+            GameLogger.Debug($"[LivingIdle] buildings={nodes.Count} chains={snapshot.chains.Count}");
+            return snapshot;
+        }
+
+        /// <summary>Shares the food out over and over until every building's rate settles.</summary>
+        static void Settle(List<Node> nodes)
+        {
             for (int round = 0; round < Rounds; round++)
             {
                 // What each building would eat of an ingredient, given what it gets of the others.
                 var wants = new Dictionary<(Node, int), float>();
                 foreach (var n in nodes)
                     for (int i = 0; i < n.InItems.Length; i++)
-                        wants[(n, i)] = (round == 0 ? n.MaxCrafts : CraftsAllowed(n, except: i)) * Qty(n, i);
+                        wants[(n, i)] = (round == 0 ? n.Limit : CraftsAllowed(n, except: i)) * Qty(n, i);
                 foreach (var n in nodes) Array.Clear(n.Got, 0, n.Got.Length);
 
                 foreach (var food in nodes)
@@ -133,24 +166,6 @@ namespace MobileIdleBuilder
                 }
                 foreach (var n in nodes) n.Crafts = CraftsAllowed(n, except: -1);
             }
-
-            foreach (var n in nodes)
-            {
-                if (n.Spare > 1e-6f)
-                    snapshot.chains.Add(new IdleChainEntry
-                    {
-                        itemId = n.OutItem, itemsPerSecond = n.Spare, endsAtEntropySink = !n.Data.keepOutput,
-                        baseSellValue = getItemSellValue(n.OutItem),
-                    });
-                if (n.Byproduct > 0f && n.Crafts > 0f)
-                    snapshot.chains.Add(new IdleChainEntry
-                    {
-                        itemId = n.OutItem, itemsPerSecond = n.Crafts, endsAtEntropySink = true,
-                        baseSellValue = n.Byproduct, notDelivered = true,
-                    });
-            }
-            GameLogger.Debug($"[LivingIdle] buildings={nodes.Count} chains={snapshot.chains.Count}");
-            return snapshot;
         }
 
         static int Qty(Node n, int i) => i < n.InQty.Length ? n.InQty[i] : 1;
@@ -158,7 +173,7 @@ namespace MobileIdleBuilder
         /// <summary>Crafts per second the food received allows, ignoring ingredient <paramref name="except"/>.</summary>
         static float CraftsAllowed(Node n, int except)
         {
-            float crafts = n.MaxCrafts;
+            float crafts = n.Limit;
             for (int i = 0; i < n.InItems.Length; i++)
                 if (i != except && Qty(n, i) > 0) crafts = Mathf.Min(crafts, n.Got[i] / Qty(n, i));
             return crafts;

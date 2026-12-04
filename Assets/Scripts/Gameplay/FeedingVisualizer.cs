@@ -8,7 +8,7 @@ namespace MobileIdleBuilder
     /// <summary>
     /// Living worlds (Biology): draws each delivery (<see cref="FeedEvent"/>) as the item itself, flying in an arc from the
     /// building or pool that made the item to the one that takes it, so the player sees who feeds whom without belts.
-    /// Creates itself; no scene wiring.
+    /// Also runs <see cref="AtpSwarm"/>. Creates itself; no scene wiring.
     /// </summary>
     public class FeedingVisualizer : MonoBehaviour
     {
@@ -24,7 +24,8 @@ namespace MobileIdleBuilder
         ConveyorVisualizer _items;   // owns the pooled item visuals
         GridRenderer _grid;
         Camera       _cam;
-        EntityQuery  _logQuery;
+        EntityQuery  _logQuery, _atpQuery, _livingQuery;
+        readonly AtpSwarm _atp = new();
         World        _world;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -33,6 +34,8 @@ namespace MobileIdleBuilder
         void Update()
         {
             ReadLog();
+            if (_world != null && _world.IsCreated && _grid != null && !_atpQuery.IsEmpty)
+                _atp.Update(_atpQuery.GetSingleton<AtpPool>().Floating, _livingQuery, _grid.CellSize);
             if (_flying.Count == 0) return;
             if (_cam == null) _cam = Camera.main;
             for (int i = _flying.Count - 1; i >= 0; i--)
@@ -63,16 +66,22 @@ namespace MobileIdleBuilder
             {
                 _world    = world;
                 _logQuery = em.CreateEntityQuery(ComponentType.ReadOnly<FeedLog>(), ComponentType.ReadWrite<FeedEvent>());
+                _atpQuery    = em.CreateEntityQuery(ComponentType.ReadOnly<AtpPool>());
+                _livingQuery = em.CreateEntityQuery(ComponentType.ReadOnly<LivingBuilding>(), ComponentType.ReadOnly<GridPosition>());
                 if (_logQuery.IsEmpty) em.AddBuffer<FeedEvent>(em.CreateEntity(typeof(FeedLog)));
             }
+            if (_grid == null) _grid = FindAnyObjectByType<GridRenderer>();
             if (_logQuery.IsEmpty) return;
             var log = em.GetBuffer<FeedEvent>(_logQuery.GetSingletonEntity());
             if (log.Length == 0) return;
-            if (_grid  == null) _grid  = FindAnyObjectByType<GridRenderer>();
             if (_items == null) _items = FindAnyObjectByType<ConveyorVisualizer>();
             for (int i = 0; _grid != null && _items != null && i < log.Length && _flying.Count < MaxFlying; i++)
-                if (Centre(em, log[i].From, out var from) && Centre(em, log[i].To, out var to))
-                    Launch(log[i].ItemID, from, to);
+            {
+                bool hasFrom = Centre(em, log[i].From, out var from), hasTo = Centre(em, log[i].To, out var to);
+                if (hasFrom && hasTo)                                    Launch(log[i].ItemID, from, to);
+                else if (hasFrom && log[i].To == Entity.Null)            _atp.Release(from);
+                else if (hasTo && log[i].From == Entity.Null)            _atp.PullIn(to);
+            }
             log.Clear();
         }
 
