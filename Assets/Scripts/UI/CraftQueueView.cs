@@ -59,7 +59,7 @@ namespace MobileIdleBuilder
 
                 var text = new VisualElement();
                 text.AddToClassList("craft-queue__text");
-                var name = new Label($"{recipe?.name ?? entry.recipeId}  ×{entry.count}");
+                var name = new Label($"{recipe?.DisplayName ?? entry.recipeId}  ×{entry.count}");
                 name.AddToClassList("recipe-inputs");
                 text.Add(name);
 
@@ -75,7 +75,7 @@ namespace MobileIdleBuilder
                 row.Add(text);
 
                 int index = i;
-                var cancel = new Button(() => _service.CancelQueued(index)) { text = "Cancel" };
+                var cancel = new Button(() => _service.CancelQueued(index)) { text = Loc.Ui("Cancel") };
                 cancel.AddToClassList("craft-btn");
                 cancel.AddToClassList("craft-queue__cancel");
                 row.Add(cancel);
@@ -85,7 +85,7 @@ namespace MobileIdleBuilder
 
             if (queue.entries.Count > shown)
             {
-                var more = new Label($"+{queue.entries.Count - shown} more");
+                var more = new Label(Loc.Ui("+{0} more", queue.entries.Count - shown));
                 more.AddToClassList("recipe-lock-hint");
                 _rows.Add(more);
             }
@@ -103,7 +103,7 @@ namespace MobileIdleBuilder
                 _activeFill.style.width = Length.Percent(CraftQueue.ActiveProgress01(queue, now) * 100f);
 
             int items = CraftQueue.TotalItems(queue);
-            _header.text = $"Crafting {items} item{(items == 1 ? "" : "s")} · {FormatSeconds(CraftQueue.SecondsRemaining(queue, now))} left";
+            _header.text = Loc.Ui("Crafting {0|# item|# items} · {1} left", items, FormatSeconds(CraftQueue.SecondsRemaining(queue, now)));
         }
 
         internal static string FormatSeconds(double seconds)

@@ -155,3 +155,124 @@
     border-color: var(--color-border);
     border-width: 1px;
 }
+
+/* ── First sign-in (SignInChooserPrompt.cs); the provider buttons' look is SignInButtons.uss ─── */
+.ls-sign-in__buttons {
+    align-items: stretch;
+}
+
+.ls-sign-in__btn {
+    min-height: 44px;
+    margin: 0 0 10px 0;
+}
+
+/* Quiet, so the sign-in buttons lead, but the same size so it reads as a real choice. */
+.ls-sign-in__guest,
+.ls-sign-in__guest:hover,
+.ls-sign-in__guest:active {
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: var(--color-text-primary);
+    background-color: transparent;
+    border-color: var(--color-border);
+    border-width: 1px;
+    border-radius: 8px;
+}
+
+.ls-sign-in__error {
+    font-size: var(--font-size-md);
+    color: rgb(255, 138, 128);
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin: 2px 0 8px 0;
+}
+
+.ls-sign-in__hint {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin-top: 4px;
+}
+
+/* ── First-launch language choice (LanguagePrompt.cs, f7) ─── */
+.ls-language__flags {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: var(--spacing-sm) 0;
+}
+
+.ls-language__item {
+    align-items: center;
+    margin: var(--spacing-sm);
+}
+
+.ls-language__name {
+    font-size: var(--font-size-md);
+    color: var(--color-text-primary);
+    margin-top: 4px;
+}
+
+/* ── First-launch privacy choice (PrivacyConsentPrompt.cs, f2) ─── */
+.ls-privacy__row {
+    flex-direction: row;
+    align-items: center;
+    padding: var(--spacing-sm) 0;
+    border-top-width: 1px;
+    border-color: var(--color-border);
+}
+
+.ls-privacy__text {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    margin-right: var(--spacing-sm);
+}
+
+.ls-privacy__label {
+    font-size: var(--font-size-md);
+    -unity-font-style: bold;
+    color: var(--color-text-primary);
+    -unity-text-align: middle-left;
+}
+
+.ls-privacy__detail {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    white-space: normal;
+    -unity-text-align: middle-left;
+    margin-top: 2px;
+}
+
+.ls-privacy__toggle {
+    flex-shrink: 0;
+    margin: 0;
+}
+
+/* Decline all and Accept all: same style and size, so declining is as easy as accepting. */
+.ls-privacy__buttons {
+    margin-top: var(--spacing-md);
+}
+
+.ls-privacy__save {
+    flex-grow: 0;
+    flex-basis: auto;
+    margin: var(--spacing-sm) var(--spacing-xs) 0 var(--spacing-xs);
+}
+
+.ls-privacy__footer {
+    align-items: center;
+    margin-top: var(--spacing-xs);
+}
+
+.ls-privacy__policy,
+.ls-privacy__policy:hover,
+.ls-privacy__policy:active {
+    font-size: var(--font-size-sm);
+    color: var(--color-primary);
+    background-color: transparent;
+    border-width: 0;
+    margin: 2px 0 0 0;
+    padding: 4px 8px;
+}

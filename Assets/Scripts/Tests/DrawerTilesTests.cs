@@ -11,7 +11,7 @@ namespace MobileIdleBuilder.Tests
         {
             "btn-buildings", "btn-recipes", "btn-codex", "btn-stats", "btn-research", "btn-cyclotron", "btn-upgrades",
             "btn-managers", "btn-megastructure", "btn-rewards", "btn-achievements", "btn-worlds",
-            "btn-tournament", "btn-shop",
+            "btn-tournament", "btn-shop", "btn-evolution",
         };
 
         [Test]

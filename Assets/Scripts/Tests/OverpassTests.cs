@@ -20,10 +20,10 @@ namespace MobileIdleBuilder.Tests
         [Test]
         public void MaxSpan_FollowsTheResearch()
         {
-            Assert.AreEqual(0, OverpassRules.MaxSpan(_ => false));
-            Assert.AreEqual(4, OverpassRules.MaxSpan(id => id == OverpassRules.ResearchId));
-            Assert.AreEqual(8, OverpassRules.MaxSpan(_ => true));
-            Assert.AreEqual(0, OverpassRules.MaxSpan(null));
+            Assert.AreEqual(0, OverpassRules.MaxSpan(0f));
+            Assert.AreEqual(4, OverpassRules.MaxSpan(4f), "Overpasses I");
+            Assert.AreEqual(12, OverpassRules.MaxSpan(4f + 4 * 2f), "Overpasses V");
+            Assert.AreEqual(0, OverpassRules.MaxSpan(-1f));
         }
 
         [Test]
@@ -194,7 +194,7 @@ namespace MobileIdleBuilder.Tests
 
         World _world;
         EntityManager _em;
-        ConveyorSystem _system;
+        SystemHandle _system;
         readonly Dictionary<int2, Entity> _cells = new();
 
         [SetUp]
@@ -202,7 +202,7 @@ namespace MobileIdleBuilder.Tests
         {
             _world  = new World("OverpassTests");
             _em     = _world.EntityManager;
-            _system = _world.GetOrCreateSystemManaged<ConveyorSystem>();
+            _system = _world.GetOrCreateSystem<ConveyorSystem>();
             _cells.Clear();
         }
 
@@ -255,7 +255,7 @@ namespace MobileIdleBuilder.Tests
                 beforeFrame?.Invoke();
                 time += dt;
                 _world.SetTime(new TimeData(time, dt));
-                _system.Update();
+                _system.Update(_world.Unmanaged);
             }
         }
 

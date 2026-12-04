@@ -4,18 +4,36 @@
 #if UNITY_PURCHASING
 using System;
 using System.Collections.Generic;
-using UnityEngine;
+using System.Linq;
+using System.Threading.Tasks;
 using UnityEngine.Purchasing;
-using UnityEngine.Purchasing.Extension;
 
 namespace MobileIdleBuilder
 {
+    /// <summary>What a pending store purchase does (pure, so EditMode tests cover it without a store).</summary>
+    public enum IapPendingAction
+    {
+        /// <summary>The ad-free non-consumable: grant it, then confirm.</summary>
+        GrantAdFree,
+        /// <summary>A crystal pack, economy.enabled off: add the crystals to the save, then confirm.</summary>
+        GrantCrystalsLocally,
+        /// <summary>A crystal pack, economy.enabled on: the server checks the receipt; confirm only on its answer.</summary>
+        RedeemOnServer,
+        /// <summary>Not one of ours: confirm so the store stops redelivering it.</summary>
+        UnknownConfirm,
+    }
+
     /// <summary>
-    /// Handles Unity IAP initialisation and consumable crystal pack purchases.
-    /// Persists across scenes; wire up alongside PremiumShopService in SplashScene or GameScene.
-    /// Product IDs must match entries in Google Play Console and App Store Connect.
+    /// Handles Unity IAP (v5 <see cref="StoreController"/> API, #536): consumable crystal packs and the ad-free
+    /// non-consumable (#503). Persists across scenes (PremiumServicesBootstrap creates it). Product IDs must match
+    /// entries in Google Play Console and App Store Connect.
+    ///
+    /// Flow: Connect, FetchProducts, then FetchPurchases (owned ad-free; unfinished purchases from an earlier session
+    /// come back through OnPurchasePending, the v5 default). Every purchase arrives in <see cref="OnPurchasePending"/>
+    /// and stays pending in the store until we call ConfirmPurchase, so a crash or a server error never costs the
+    /// player a paid item: it is delivered again on the next launch.
     /// </summary>
-    public class IAPService : SingletonMonoBehaviour<IAPService>, IDetailedStoreListener
+    public class IAPService : SingletonMonoBehaviour<IAPService>
     {
         protected override bool PersistAcrossScenes => true;
 
@@ -37,11 +55,11 @@ namespace MobileIdleBuilder
 
         /// <summary>True when the store reports the ad-free purchase (#503) as owned on this account.</summary>
         public bool StoreOwnsAdFree =>
-            IsInitialized && (_controller.products.WithID(AdFree.ProductId)?.hasReceipt ?? false);
+            IsInitialized && OwnsProduct(_controller.GetPurchases(), AdFree.ProductId);
+
         public bool IsInitialized { get; private set; }
 
-        private IStoreController   _controller;
-        private IExtensionProvider _extensions;
+        StoreController _controller;
 
         protected override void Awake()
         {
@@ -58,18 +76,52 @@ namespace MobileIdleBuilder
                 GameLogger.Info("[IAP] Disabled by feature flag — store not initialized.");
                 return;
             }
-            InitializePurchasing();
+            _ = InitializePurchasingAsync();
         }
 
-        private void InitializePurchasing()
+        /// <summary>The products we sell, as the store fetches them.</summary>
+        internal static List<ProductDefinition> ProductDefinitions()
         {
-            var builder = ConfigurationBuilder.Instance(StandardPurchasingModule.Instance());
-            builder.AddProduct(ProductCrystals600,   ProductType.Consumable);
-            builder.AddProduct(ProductCrystals3200,  ProductType.Consumable);
-            builder.AddProduct(ProductCrystals7500,  ProductType.Consumable);
-            builder.AddProduct(ProductCrystals20000, ProductType.Consumable);
-            builder.AddProduct(AdFree.ProductId,     ProductType.NonConsumable);
-            UnityPurchasing.Initialize(this, builder);
+            var list = CrystalAmounts.Keys.Select(id => new ProductDefinition(id, ProductType.Consumable)).ToList();
+            list.Add(new ProductDefinition(AdFree.ProductId, ProductType.NonConsumable));
+            return list;
+        }
+
+        async Task InitializePurchasingAsync()
+        {
+            _controller = UnityIAPServices.StoreController();
+            _controller.OnStoreConnected       += () => GameLogger.Info("[IAP] Store connected.");
+            _controller.OnStoreDisconnected    += d => GameLogger.Warning($"[IAP] Store disconnected: {d?.Message}");
+            _controller.OnProductsFetched      += OnProductsFetched;
+            _controller.OnProductsFetchFailed  += f => GameLogger.Warning($"[IAP] Init failed: products not fetched — {f?.FailureReason}");
+            _controller.OnPurchasesFetched     += _ => RestoreAdFreeFromReceipt();
+            _controller.OnPurchasesFetchFailed += f => GameLogger.Warning($"[IAP] Owned purchases not fetched: {f?.FailureReason} ({f?.Message})");
+            _controller.OnPurchasePending      += OnPurchasePending;
+            _controller.OnPurchaseConfirmed    += o => GameLogger.Info($"[IAP] Purchase confirmed: {string.Join(",", ProductIds(o))}");
+            _controller.OnPurchaseFailed       += OnPurchaseFailed;
+            _controller.OnPurchaseDeferred     += o => GameLogger.Info(
+                $"[IAP] Purchase deferred (awaiting approval or payment): {string.Join(",", ProductIds(o))}. " +
+                "It is granted when the store completes it.");
+            _controller.OnCheckEntitlement     += _ => { };
+
+            try
+            {
+                await _controller.Connect();
+            }
+            catch (Exception e)
+            {
+                GameLogger.Warning($"[IAP] Init failed: could not connect to the store — {e.Message}");
+                return;
+            }
+            _controller.FetchProducts(ProductDefinitions());
+        }
+
+        void OnProductsFetched(List<Product> products)
+        {
+            IsInitialized = true;
+            GameLogger.Info($"[IAP] Store initialized ({products?.Count ?? 0} product(s)).");
+            // Owned ad-free (reinstall, new device) and purchases left unfinished by an earlier session.
+            _controller.FetchPurchases();
         }
 
         public void BuyProduct(string productId)
@@ -88,7 +140,14 @@ namespace MobileIdleBuilder
                 OnPurchaseComplete?.Invoke(productId, AdFree.Owned(SaveManager.Instance?.Current));
                 return;
             }
-            _controller.InitiatePurchase(productId);
+            var product = _controller.GetProductById(productId);
+            if (product == null || !product.availableToPurchase)
+            {
+                GameLogger.Warning($"[IAP] {productId} is not available from the store.");
+                OnPurchaseComplete?.Invoke(productId, false);
+                return;
+            }
+            _controller.PurchaseProduct(product);
         }
 
         /// <summary>
@@ -103,111 +162,137 @@ namespace MobileIdleBuilder
             return GetFallbackPrice(productId);
 #else
             if (!IsInitialized) return GetFallbackPrice(productId);
-            var product = _controller.products.WithID(productId);
-            var price   = product?.metadata?.localizedPriceString;
+            var price = _controller.GetProductById(productId)?.metadata?.localizedPriceString;
             return string.IsNullOrEmpty(price) ? GetFallbackPrice(productId) : price;
 #endif
         }
 
-        // ── IDetailedStoreListener ────────────────────────────────────────────
+        // ── Order helpers (pure) ──────────────────────────────────────────────
 
-        public void OnInitialized(IStoreController controller, IExtensionProvider extensions)
+        /// <summary>The product ids in an order's cart (one per order for us; v5 carts can hold more).</summary>
+        internal static IEnumerable<string> ProductIds(Order order)
         {
-            _controller  = controller;
-            _extensions  = extensions;
-            IsInitialized = true;
-            GameLogger.Info("[IAP] Store initialized.");
-            RestoreAdFreeFromReceipt();
+            var items = order?.CartOrdered?.Items();
+            if (items == null) yield break;
+            foreach (var item in items)
+            {
+                string id = item?.Product?.definition?.id;
+                if (!string.IsNullOrEmpty(id)) yield return id;
+            }
         }
 
+        /// <summary>True when a confirmed or pending order holds <paramref name="productId"/>.</summary>
+        internal static bool OwnsProduct(IEnumerable<Order> orders, string productId)
+            => orders != null && orders.Where(o => o is ConfirmedOrder || o is PendingOrder)
+                                       .SelectMany(ProductIds).Contains(productId);
+
+        /// <summary>What to do with a pending purchase of <paramref name="productId"/>.</summary>
+        internal static IapPendingAction DecidePending(string productId, bool serverChecked)
+        {
+            if (productId == AdFree.ProductId) return IapPendingAction.GrantAdFree;
+            if (productId != null && CrystalAmounts.ContainsKey(productId))
+                return serverChecked ? IapPendingAction.RedeemOnServer : IapPendingAction.GrantCrystalsLocally;
+            return IapPendingAction.UnknownConfirm;
+        }
+
+        // ── Purchases ─────────────────────────────────────────────────────────
+
         /// <summary>
-        /// A reinstall or a new device: the store still holds the ad-free receipt, so the save gets it back.
-        /// Google redelivers owned non-consumables at init; iOS needs <see cref="RestorePurchases"/>.
+        /// A reinstall or a new device: the store still holds the ad-free purchase, so the save gets it back.
+        /// FetchPurchases reports owned non-consumables on both stores; iOS also has <see cref="RestorePurchases"/>.
         /// </summary>
         void RestoreAdFreeFromReceipt()
         {
             var save = SaveManager.Instance?.Current;
             if (!StoreOwnsAdFree || !AdFree.Grant(save)) return;
             SaveManager.Instance.SaveLocal();
-            GameLogger.Info("[IAP] Ad-free restored from the store receipt.");
+            GameLogger.Info("[IAP] Ad-free restored from the store.");
             OnPurchaseComplete?.Invoke(AdFree.ProductId, true);
         }
 
-        /// <summary>iOS "Restore Purchases" (App Store requirement for non-consumables). No-op elsewhere.</summary>
+        /// <summary>iOS "Restore Purchases" (App Store requirement for non-consumables). Elsewhere re-reads the store.</summary>
         public void RestorePurchases(Action<bool> onDone = null)
         {
-#if UNITY_IOS
             if (!IsInitialized) { onDone?.Invoke(false); return; }
-            _extensions.GetExtension<IAppleExtensions>().RestoreTransactions((ok, error) =>
+#if UNITY_IOS
+            _controller.RestoreTransactions((ok, error) =>
             {
                 if (!ok) GameLogger.Warning($"[IAP] Restore failed: {error}");
                 RestoreAdFreeFromReceipt();
+                _controller.FetchPurchases();   // anything the restore brought back is applied when this lands
                 onDone?.Invoke(ok);
             });
 #else
             RestoreAdFreeFromReceipt();
+            _controller.FetchPurchases();
             onDone?.Invoke(true);
 #endif
         }
 
-        public void OnInitializeFailed(InitializationFailureReason error)
-            => GameLogger.Warning($"[IAP] Init failed: {error}");
-
-        public void OnInitializeFailed(InitializationFailureReason error, string message)
-            => GameLogger.Warning($"[IAP] Init failed: {error} — {message}");
-
-        public PurchaseProcessingResult ProcessPurchase(PurchaseEventArgs args)
+        void OnPurchasePending(PendingOrder order)
         {
-            string id = args.purchasedProduct.definition.id;
-            if (id == AdFree.ProductId || CrystalAmounts.ContainsKey(id))
-            {
-                var meta = args.purchasedProduct.metadata;
+            string id = ProductIds(order).FirstOrDefault();
+            var meta = id != null ? _controller.GetProductById(id)?.metadata : null;
+            var action = DecidePending(id, CrystalWallet.Enabled);
+
+            if (action != IapPendingAction.UnknownConfirm)
                 TelemetryService.Instance?.RecordIapPurchase(id, meta != null ? (double)meta.localizedPrice : 0d,
                                                             meta?.isoCurrencyCode ?? "");
-            }
-            if (id == AdFree.ProductId)
+            switch (action)
             {
-                var save = SaveManager.Instance?.Current;
-                AdFree.Grant(save);
-                SaveManager.Instance?.SaveLocal();
-                GameLogger.Info("[IAP] Ad-free purchased.");
-                OnPurchaseComplete?.Invoke(id, true);
+                case IapPendingAction.GrantAdFree:
+                    AdFree.Grant(SaveManager.Instance?.Current);
+                    SaveManager.Instance?.SaveLocal();
+                    GameLogger.Info("[IAP] Ad-free purchased.");
+                    Confirm(order);
+                    OnPurchaseComplete?.Invoke(id, true);
+                    break;
+
+                case IapPendingAction.GrantCrystalsLocally:
+                    long amount = CrystalAmounts[id];
+                    PremiumShopService.Instance?.AwardCrystals(amount);
+                    GameLogger.Info($"[IAP] Purchase complete: {id} → +{amount}◆");
+                    Confirm(order);
+                    OnPurchaseComplete?.Invoke(id, true);
+                    break;
+
+                case IapPendingAction.RedeemOnServer:
+                    // economy.enabled: the server checks the receipt and grants the pack; the purchase stays pending
+                    // in the store until it answers, so an error never costs the player a paid pack.
+                    _ = RedeemPack(order, id, CrystalAmounts[id]);
+                    break;
+
+                default:
+                    GameLogger.Warning($"[IAP] Unknown product: {id ?? "(empty cart)"}");
+                    Confirm(order);
+                    break;
             }
-            else if (CrystalAmounts.TryGetValue(id, out long amount))
-            {
-                // economy.enabled: the server checks the receipt and grants the pack; the purchase stays pending in
-                // the store until it answers, so an error never costs the player a paid pack.
-                if (CrystalWallet.Enabled)
-                {
-                    _ = RedeemPack(args.purchasedProduct, amount);
-                    return PurchaseProcessingResult.Pending;
-                }
-                PremiumShopService.Instance?.AwardCrystals(amount);
-                GameLogger.Info($"[IAP] Purchase complete: {id} → +{amount}◆");
-                OnPurchaseComplete?.Invoke(id, true);
-            }
-            else
-            {
-                GameLogger.Warning($"[IAP] Unknown product: {id}");
-            }
-            return PurchaseProcessingResult.Complete;
+        }
+
+        void OnPurchaseFailed(FailedOrder order)
+        {
+            string id = ProductIds(order).FirstOrDefault() ?? "";
+            GameLogger.Warning($"[IAP] Purchase failed: {id} — {order?.FailureReason} ({order?.Details})");
+            OnPurchaseComplete?.Invoke(id, false);
         }
 
         // ── Crystal packs, server-checked (economy.enabled) ──────────────────────
 
-        readonly List<Product> _pendingRedeem = new();
+        readonly List<PendingOrder> _pendingRedeem = new();
         readonly HashSet<string> _redeeming = new();
 
-        async System.Threading.Tasks.Task RedeemPack(Product product, long amount)
+        async Task RedeemPack(PendingOrder order, string id, long amount)
         {
-            if (product == null) return;
-            string id = product.definition.id;
-            string key = id + ":" + product.transactionID;
+            if (order == null) return;
+            string key = id + ":" + order.Info?.TransactionID;
             if (!_redeeming.Add(key)) return;   // already being redeemed
             try
             {
-                var meta = product.metadata;
-                string outcome = await CrystalWallet.RedeemAsync(id, product.receipt, meta?.localizedPrice ?? 0m, meta?.isoCurrencyCode);
+                var meta = _controller.GetProductById(id)?.metadata;
+                // Info.Receipt is the same unified receipt (Store, TransactionID, Payload) v4 gave as product.receipt,
+                // so the Cloud Code check is unchanged.
+                string outcome = await CrystalWallet.RedeemAsync(id, order.Info?.Receipt, meta?.localizedPrice ?? 0m,
+                                                                 meta?.isoCurrencyCode);
                 switch (outcome)
                 {
                     case CrystalRedeemOutcome.Paid:
@@ -218,23 +303,23 @@ namespace MobileIdleBuilder
                             if (save != null) save.crystalsPurchased += amount;   // audit trail, as AwardCrystals kept it
                             SaveManager.Instance?.SaveLocal();
                         }
-                        Confirm(product);
+                        Confirm(order);
                         OnPurchaseComplete?.Invoke(id, true);
                         break;
                     case CrystalRedeemOutcome.Invalid:
-                        Confirm(product);
+                        Confirm(order);
                         OnPurchaseComplete?.Invoke(id, false);
                         break;
                     default:
-                        if (!_pendingRedeem.Contains(product)) _pendingRedeem.Add(product);
-                        CrystalWallet.RaiseNotice("Your purchase is being confirmed. The crystals arrive as soon as it is.");
+                        if (!_pendingRedeem.Contains(order)) _pendingRedeem.Add(order);
+                        CrystalWallet.RaiseNotice(Loc.Ui("Your purchase is being confirmed. The crystals arrive as soon as it is."));
                         break;
                 }
             }
             catch (Exception e)
             {
                 GameLogger.Error($"[IAP] Redeeming {id} failed: {e}. It stays pending.");
-                if (!_pendingRedeem.Contains(product)) _pendingRedeem.Add(product);
+                if (!_pendingRedeem.Contains(order)) _pendingRedeem.Add(order);
             }
             finally
             {
@@ -242,30 +327,21 @@ namespace MobileIdleBuilder
             }
         }
 
-        void Confirm(Product product)
+        void Confirm(PendingOrder order)
         {
-            _pendingRedeem.Remove(product);
-            if (IsInitialized) _controller.ConfirmPendingPurchase(product);
+            _pendingRedeem.Remove(order);
+            if (IsInitialized) _controller.ConfirmPurchase(order);
         }
 
         // Back from the background (often from the store's own purchase sheet): retry packs still waiting.
         void OnApplicationPause(bool paused)
         {
             if (paused || _pendingRedeem.Count == 0 || !CrystalWallet.Enabled) return;
-            foreach (var p in _pendingRedeem.ToArray())
-                if (CrystalAmounts.TryGetValue(p.definition.id, out long amount)) _ = RedeemPack(p, amount);
-        }
-
-        public void OnPurchaseFailed(Product product, PurchaseFailureReason failureReason)
-        {
-            GameLogger.Warning($"[IAP] Purchase failed: {product?.definition.id} — {failureReason}");
-            OnPurchaseComplete?.Invoke(product?.definition.id ?? "", false);
-        }
-
-        public void OnPurchaseFailed(Product product, PurchaseFailureDescription failureDescription)
-        {
-            GameLogger.Warning($"[IAP] Purchase failed: {product?.definition.id} — {failureDescription.reason} ({failureDescription.message})");
-            OnPurchaseComplete?.Invoke(product?.definition.id ?? "", false);
+            foreach (var order in _pendingRedeem.ToArray())
+            {
+                string id = ProductIds(order).FirstOrDefault();
+                if (id != null && CrystalAmounts.TryGetValue(id, out long amount)) _ = RedeemPack(order, id, amount);
+            }
         }
 
         // ── Fallback prices (shown before store initialises) ──────────────────

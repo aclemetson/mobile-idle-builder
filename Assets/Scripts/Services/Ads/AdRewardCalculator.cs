@@ -64,6 +64,7 @@ namespace MobileIdleBuilder
         public static readonly TimeSpan SpeedBoostDuration = TimeSpan.FromMinutes(30);
 
         // ── Placement table ───────────────────────────────────────────────────
+        // loc:begin
         public static readonly AdPlacementDef[] Placements =
         {
             new AdPlacementDef {
@@ -107,6 +108,7 @@ namespace MobileIdleBuilder
                 CrystalAmount = 10, CrystalChance = 0.20f, CooldownMinutes = 15f,
             },
         };
+        // loc:end
 
         public static AdPlacementDef Def(AdPlacement p)
         {

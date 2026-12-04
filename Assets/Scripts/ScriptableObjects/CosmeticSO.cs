@@ -8,8 +8,10 @@ namespace MobileIdleBuilder
         [Header("Identity")]
         public string id;
         public string displayName;
+        public string DisplayName => Loc.Data(displayName);
         [TextArea(1, 3)]
         public string description;
+        public string Description => Loc.Data(description);
         public Sprite previewImage;
 
         [Header("Type")]

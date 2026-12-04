@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: organism
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ItemSO
   id: organism
-  displayName: Organism
-  symbol: Life
+  displayName: Worm
+  symbol: Worm
   icon: {fileID: 21300000, guid: 3f116a4c04d67214e8524ad2365b9a73, type: 3}
   itemId: 176
   tier: 3
@@ -32,9 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Organs integrated into a single living whole that senses, moves, and
-    reproduces. Chemistry has become a creature.
+  codexEntry: Organs working together in one body. Simple worms were among the first
+    animals with a front end and a back end.
   codexUnlocked: 0
-  baseSellValue: 164000000
+  baseSellValue: 180000000
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

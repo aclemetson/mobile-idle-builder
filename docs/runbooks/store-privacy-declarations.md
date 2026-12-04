@@ -11,9 +11,10 @@ data type ships. Issues: #163 (Play Console), #176 (App Store).
 | Player ID (UGS) | UGS Authentication | yes | no (service provider) | Account, cloud save |
 | Google account id (optional link) | Google Sign-In -> UGS | yes | no | Account restore |
 | Apple ID (optional link, iOS; #564) | Sign in with Apple -> UGS; Apple refresh token in protected Cloud Save, only to revoke the link on account deletion | yes | no | Account restore |
+| Email address of a linked Google or Apple account (optional) | In the sign-in token sent to UGS Authentication | yes | no | Account restore |
 | Player name (PvE leagues) | `PlayerNameService` -> Cloud Code | yes | no, but shown to other players | Tournament standings |
 | Game progress | UGS Cloud Save | yes | no | Cloud save |
-| Gameplay analytics (incl. tutorial steps, rewarded-ad use, purchases by product and price, league entries, feedback-link use; #567) | UGS Analytics (only while `analytics.enabled`) | yes (player id) | no | Balancing |
+| Gameplay analytics (incl. tutorial steps, rewarded-ad use, purchases by product and price, league entries, feedback-link use; #567) | UGS Analytics (only while `analytics.enabled` **and** the player allowed it in the privacy choice, f2) | yes (player id) | no | Balancing |
 | Crash and diagnostic reports | Cloud Diagnostics | device/app info | no | Bug fixing |
 | Advertising ID (GAID / IDFA) + device and network info | LevelPlay and mediated networks | yes | **yes** (ad networks) | Ads, ad measurement, fraud prevention |
 | Purchase history | Google Play Billing / StoreKit via Unity IAP; product and price also in UGS Analytics (`iap_purchase`, #567) | yes | no | Deliver purchases, refunds, Analytics |
@@ -21,7 +22,14 @@ data type ships. Issues: #163 (Play Console), #176 (App Store).
 
 Policy URL: https://aclemetson.github.io/mobile-idle-builder/privacy-policy.html (GitHub Pages, served from
 `develop:/docs`, so a policy edit is live only once it reaches `develop`). The policy covers every row above
-as of 2026-11-26 (purchase history used for analytics since #567).
+as of 2026-12-01 (purchase history used for analytics since #567; the privacy choice since f2).
+
+**Privacy choice (f2, #536, 2026-12-01).** Every player answers a first-launch card (both off until turned on,
+Decline all and Accept all side by side; Settings > Privacy changes it): **personalised ads** (LevelPlay GDPR
+consent per network and the CCPA "do not sell" flag; iOS ATT is only asked after a yes) and **gameplay
+analytics** (UGS Analytics collects only after a yes). That makes analytics **optional** in the store forms below,
+and our own card serves as the consent mechanism. Google's certified consent tool (UMP / IAB TCF) is only needed
+if Google demand (AdMob) is added to mediation; revisit this section then.
 
 Everything goes over HTTPS (all UGS, LevelPlay and store endpoints), so **encrypted in transit: yes**.
 Deletion: in the app (Settings > Delete account: account, cloud save and league data, immediately) or by email
@@ -29,9 +37,9 @@ request (also covers analytics records). For the Play "delete account" URL use
 https://aclemetson.github.io/mobile-idle-builder/privacy-policy.html#delete. Apple: in-app account deletion is
 required for apps with account creation (Guideline 5.1.1(v)); the Settings button covers it.
 
-The Google account email and the Apple email (often a private relay address) are stored only on the device
-(PlayerPrefs, shown in Settings), so they are not "collected" in the store sense. If either is ever uploaded,
-add Contact info -> Email to both store forms.
+The Google account email and the Apple email (often a private relay address) are kept on the device (PlayerPrefs,
+shown in Settings), but the sign-in token sent to UGS Authentication can contain them too, so both store forms
+declare the email address (f5, 2026-12-04).
 
 ## Google Play: Policy and programs -> App content
 
@@ -43,9 +51,10 @@ Data collected (and processed ephemerally: no):
 |---|---|---|---|---|
 | Location -> Approximate location | yes | **yes** | required | Analytics, Fraud prevention, Advertising or marketing |
 | Personal info -> User IDs | yes | no | required | App functionality, Account management |
+| Personal info -> Email address | yes | no | optional (only with Google or Apple sign-in) | App functionality, Account management |
 | Personal info -> Name (player name) | yes | no | optional (only PvE) | App functionality |
 | Financial info -> Purchase history | yes | no | optional | App functionality, Analytics |
-| App activity -> App interactions | yes | no | required | Analytics |
+| App activity -> App interactions | yes | no | optional (privacy choice: gameplay analytics) | Analytics |
 | App activity -> Other actions (gameplay, ad interactions) | yes | **yes** | required | App functionality, Analytics, Fraud prevention, Advertising or marketing |
 | App info and performance -> Crash logs | yes | no | required | Analytics |
 | App info and performance -> Diagnostics | yes | no | required | Analytics, Fraud prevention, Advertising or marketing |
@@ -97,26 +106,36 @@ Data linked to you:
 
 | Apple category -> type | Purposes |
 |---|---|
-| Identifiers -> User ID | App functionality |
+| Location -> Coarse location (from the IP address) | App functionality, Analytics, Third-party advertising |
+| Identifiers -> User ID | App functionality, Analytics |
 | Contact info -> Name (player name) | App functionality |
+| Contact info -> Email address (optional Google or Apple sign-in) | App functionality |
 | Purchases -> Purchase history | App functionality, Analytics |
-| Usage data -> Product interaction | Analytics |
+| Usage data -> Product interaction | Analytics, Third-party advertising |
 | Usage data -> Advertising data | Third-party advertising |
 | Other data -> Gameplay content | App functionality |
-| Identifiers -> Device ID (push token) | App functionality |
+| Identifiers -> Device ID (push token, analytics device id) | App functionality, Analytics |
+| Diagnostics -> Performance data | App functionality, Analytics, Third-party advertising |
+| Diagnostics -> Other diagnostic data | App functionality, Analytics |
 
 Data not linked to you:
 
 | Apple category -> type | Purposes |
 |---|---|
-| Diagnostics -> Crash data | App functionality |
-| Diagnostics -> Performance data, Other diagnostic data | App functionality |
+| Diagnostics -> Crash data | App functionality, Analytics |
 
 Also on iOS:
 
 - `NSUserTrackingUsageDescription` and the ATT request ship in the build (`IOSTrackingPostProcess`, `AdConsent`).
-- Privacy manifests: Unity writes one for UnityFramework, and the IronSource pod brings its own. Check that
-  both are in the archive (Xcode **Generate Privacy Report** on the `.xcarchive`) and that the report matches
-  the table above.
+- Privacy manifests: the app target's own (`Assets/Scripts/Editor/IOSPrivacyManifest.cs`, f5: the
+  data types in the table above; edit `IOSPrivacyManifest.DataTypes` whenever this table changes), Unity's
+  for UnityFramework, and the IronSource pod's. All three are in the archive
+  (checked in build 0.6.277 from the CI Xcode project and archive log).
+- Xcode's **Generate Privacy Report** lists more than the table above, because Unity's service packages declare
+  everything they could collect: other contact info, customer support, other usage data and other
+  data types, plus purchase history as tracking. Compare the report with the table, and answer the form from what
+  the game does. The LevelPlay rows follow Unity's
+  [Apple privacy questionnaire](https://docs.unity.com/en-us/grow/levelplay/platform/legal-resources/apple-privacy-questionnaire)
+  (the ad SDKs' own manifests list no data types). Re-check both when a Unity or ad package is updated.
 - Age rating questionnaire: no objectionable content in any category; declare in-app purchases and that
   player names are visible to other players (user-generated content, no chat).

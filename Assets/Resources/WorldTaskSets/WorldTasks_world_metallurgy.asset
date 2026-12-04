@@ -24,14 +24,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 5f83ae9a620d1ba4cafcc198b79ab9a2, type: 2}
     - {fileID: 11400000, guid: 933bfad7e4cfc524288f0b7f1a391b82, type: 2}
     - {fileID: 11400000, guid: 322f1bf46d44c09488ddc3ac803ed97c, type: 2}
-    quantities: c8000000c800000096000000
+    quantities: 370000003700000028000000
     dialogueId: 
   - id: metal_task_2
     displayName: First Cells
     description: A cell copies itself. Send the first ones.
     items:
     - {fileID: 11400000, guid: 3d36bbc3894dfa44e879e5d2118f1130, type: 2}
-    quantities: 28000000
+    quantities: 0a000000
     dialogueId: 
   - id: metal_task_3
     displayName: Bodies
@@ -39,12 +39,12 @@ MonoBehaviour:
     items:
     - {fileID: 11400000, guid: a775b60e267e65748a4383af8c453a13, type: 2}
     - {fileID: 11400000, guid: 8936ca1bd0c8c174a942ecb26037ece1, type: 2}
-    quantities: 140000000a000000
+    quantities: 0200000001000000
     dialogueId: 
   - id: metal_task_4
-    displayName: A Living World
-    description: One ecosystem, whole. Life is done; now build with metal.
+    displayName: Early Humans
+    description: Send the first people. They are ready to work with metal.
     items:
-    - {fileID: 11400000, guid: 88e0fca711b528940814ceaa6e48087a, type: 2}
+    - {fileID: 11400000, guid: 3fbad7dfd13ee1240918f6095f859153, type: 2}
     quantities: 01000000
     dialogueId: 

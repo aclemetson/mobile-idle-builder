@@ -77,7 +77,17 @@ namespace MobileIdleBuilder
         // Physics energy constructs (EnergyConstructStructure, 2026-11-29). Appended: serialized ints stay put.
         Harvester,          // the field drawn up into one particle
         SpallationChamber,  // a neutron beam chipping protons off a heavy nucleus
-        FissionReactor      // a branching neutron chain over Cherenkov blue
+        FissionReactor,     // a branching neutron chain over Cherenkov blue
+        // Biology's living buildings (BioOrganismStructure, 2026-12-04). Appended: serialized ints stay put.
+        Anemone,            // Organic Harvester: arms drink from the pool
+        Ribosome,           // Biosynthesizer: two lobes build a chain
+        LivingCell,         // Cell Assembler: a see-through cell that buds
+        TissueMound,        // Tissue Culture: packed cells, the top one dividing
+        LifeEgg,            // Bioreactor: a young animal growing in an egg
+        // Chemistry crystals without a kind of their own yet (CrystalStructure, 2026-12-04). Appended: serialized ints stay put.
+        SaltCubes,          // Compound Synthesizer: salt cubes locking together
+        Honeycomb,          // Catalytic Reactor: hexagonal columns round a hot core
+        CarbonRing          // Organic Synthesizer: six crystals and their shared electrons
     }
 
     /// <summary>
@@ -178,7 +188,9 @@ namespace MobileIdleBuilder
         WorldCraftSpeed,          // additive craft speed in one world only (UpgradeDef.world), e.g. Neutron Economy
         WorldOutput,              // additive output in one world only (UpgradeDef.world), e.g. Fission Yield
         WorldStreamFlow,          // additive Spring flow in one stream world (UpgradeDef.world), e.g. Spring Pressure
-        FreeResearch,             // +1 research per level each run that completes the moment it starts (#491)
+        FreeResearch,             // +1 research per level each run the player may finish at once (#491; chosen since #641)
+        ResearchLabSlots,         // +1 research lab per level: one more research runs at the same time (#641)
+        OpeningChainSpeed,        // additive craft + harvest speed on opening_chain recipes only (Ignition Drive, #645)
     }
 
     public enum AchievementTrigger
@@ -254,7 +266,8 @@ namespace MobileIdleBuilder
         BuildingRecipeSet,  // minCount (at least 1) buildings of the target type have recipeId as their active recipe
         StorageTargetSet,   // A Storage has at least one count on its setting (chem cycles)
         CycleRunning,       // A Storage's closed loop completes cycleId (chem cycles)
-        StorageLoopClosed   // A Storage's Loop out channel comes back to the stream that feeds it (chem cycles)
+        StorageLoopClosed,  // A Storage's Loop out channel comes back to the stream that feeds it (chem cycles)
+        PowerSatisfied      // Generators make at least the grid's draw and no powered building is out of range
     }
 
     /// <summary>How TutorialOverlayController highlights a world target when a step activates.</summary>

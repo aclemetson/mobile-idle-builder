@@ -43,7 +43,8 @@ server balance the device saw.
 
 ## How purchases flow (flag on)
 
-`IAPService.ProcessPurchase` returns `Pending` and sends the receipt to Cloud Code `CrystalRedeem`:
+`IAPService.OnPurchasePending` (IAP v5, #536) leaves the order pending in the store (no `ConfirmPurchase` until the
+server answers) and sends its unified receipt (`Order.Info.Receipt`) to Cloud Code `CrystalRedeem`:
 1. **Google Play:** checks the signature with the license key, then that the package, product and state match.
 2. **One record per order, project-wide** (the private custom item `crystal_orders`): a receipt can't be redeemed
    twice or by another player.

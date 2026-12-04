@@ -15,15 +15,15 @@ MonoBehaviour:
   lines:
   - speakerName: The Architect
     text: The cycle is running. The Synthesizer and the Electrolyzer now pay loop
-      entropy every craft, half as much again as a building on a straight line earns.
+      entropy every craft.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 
     action: 
   - speakerName: The Architect
-    text: 'The Storage counts atoms, not items: it keeps that much hydrogen and oxygen
-      in the loop whether it is gas, water or inside a building, and sends the rest
-      straight on. Raise its counts to keep more going round.'
+    text: 'The Storage counts atoms, not items. Hydrogen and oxygen are kept in any
+      form: gas, water or stored inside a facility, and sends the rest straight on.
+      Raise its counts to keep more going round, but too much will overload the stream.'
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

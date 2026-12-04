@@ -121,7 +121,7 @@ namespace MobileIdleBuilder
                 if (item != null && !WorldGate.ItemInWorld(item, worldId)) continue;
                 seen.Add(slot.ItemID);
                 string label = item != null
-                    ? $"{item.symbol ?? item.displayName}  ×{slot.Quantity}"
+                    ? $"{item.symbol ?? item.DisplayName}  ×{slot.Quantity}"
                     : $"#{slot.ItemID}  ×{slot.Quantity}";
 
                 if (!_inventoryLabels.TryGetValue(slot.ItemID, out var lbl))
@@ -163,6 +163,9 @@ namespace MobileIdleBuilder
             // Stream worlds (Chemistry) have no eV: the strip shows stream flow instead.
             if (WorldRules.IsStreamWorld(_em)) { RefreshFlowLabel(); return; }
 
+            // Living worlds (Biology): the ATP floating on the map and who waits for some.
+            if (WorldRules.IsLivingWorld(_em)) { RefreshAtpLabel(); return; }
+
             // PowerGridState is the singleton written each frame by PowerGridSystem: global eV draw
             // (connected consumers) vs supply (all generators), plus the unpowered consumer count.
             var state = _powerQuery.GetSingleton<PowerGridState>();
@@ -178,12 +181,26 @@ namespace MobileIdleBuilder
             bool warn     = brownout || state.DisconnectedCount > 0;
 
             string text = HudText.FormatPowerLabel(state.Draw, state.Supply);
-            if (state.DisconnectedCount > 0) text += $"  ({state.DisconnectedCount} unpowered)";
+            if (state.DisconnectedCount > 0) text += Loc.Ui("  ({0} unpowered)", state.DisconnectedCount);
             if (warn) text = "⚠ " + text;
 
             _powerLabel.text = text;
             _powerLabel.EnableInClassList("power-brownout", warn);
             HUDController.SetElementVisible(_powerStatus, ShowsPowerStrip(state.Supply, state.DisconnectedCount));
+        }
+
+        private void RefreshAtpLabel()
+        {
+            using var query = _em.CreateEntityQuery(ComponentType.ReadOnly<AtpPool>());
+            if (query.IsEmpty) return;
+            var pool = query.GetSingleton<AtpPool>();
+            bool low = pool.Waiting > 0;
+            string text = Loc.Ui("ATP {0} / {1}", pool.Floating, pool.Cap);
+            if (low) text += Loc.Ui("  ({0} waiting)", pool.Waiting);
+            _powerLabel.text = low ? "⚠ " + text : text;
+            _powerLabel.EnableInClassList("power-brownout", low);
+            HUDController.SetElementVisible(_powerStatus, pool.PerMinute > 0f || pool.Floating > 0 || low);
+            _lastPowerDraw = -1f;   // the power and flow strips redraw after leaving Biology
         }
 
         private EntityQuery _flowQuery;
@@ -221,16 +238,16 @@ namespace MobileIdleBuilder
         /// </summary>
         internal static string FormatFlowLabel(float draw, float supply, int stalled, int overdrawnStreams = 0)
         {
-            string text = $"Flow {draw:0.#} / {supply:0.#} L/s";
+            string text = Loc.Ui("Flow {0:0.#} / {1:0.#} L/s", draw, supply);
             if (stalled <= 0 && overdrawnStreams <= 0) return text;
             var notes = new System.Collections.Generic.List<string>(2);
             if (overdrawnStreams > 0)
-                notes.Add(overdrawnStreams == 1 ? "1 stream over its Springs" : $"{overdrawnStreams} streams over their Springs");
-            if (stalled > 0) notes.Add($"{stalled} short of water");
+                notes.Add(overdrawnStreams == 1 ? Loc.Ui("1 stream over its Springs") : Loc.Ui("{0} streams over their Springs", overdrawnStreams));
+            if (stalled > 0) notes.Add(Loc.Ui("{0} short of water", stalled));
             return $"⚠ {text}  ({string.Join(", ", notes)})";
         }
 
-        private const string PrestigeButtonText = "⬆ Prestige";
+        private static string PrestigeButtonText => Loc.Ui("⬆ Prestige");
         private string _lastPrestigeText;
 
         private void RefreshPrestigeButton()
@@ -290,14 +307,17 @@ namespace MobileIdleBuilder
                 return;
             }
 
+            // Parallel Labs (#641): the research that finishes first, and how many more are running.
             int    remaining = Mathf.CeilToInt((float)rs.ActiveRemainingSeconds);
-            string id        = rs.ActiveResearchId;
+            int    others    = rs.ActiveResearchList.Count - 1;
+            string id        = rs.ActiveResearchId + "|" + others;
             if (id == _lastResearchId && remaining == _lastResearchRemaining) return;
             _lastResearchId        = id;
             _lastResearchRemaining = remaining;
 
-            string name = rs.ActiveResearch != null ? rs.ActiveResearch.displayName : "Research";
-            _researchStatusLabel.text = $"🔬 {name}   ⏳ {HudText.FormatResearchTimer(remaining)}";
+            string name = rs.ActiveResearch != null ? rs.ActiveResearch.DisplayName : Loc.Ui("Research");
+            string more = others > 0 ? "   " + Loc.Ui("+{0} more", others) : "";
+            _researchStatusLabel.text = $"🔬 {name}   ⏳ {HudText.FormatResearchTimer(remaining)}{more}";
             _researchStatus.style.display = DisplayStyle.Flex;
         }
 
@@ -337,7 +357,7 @@ namespace MobileIdleBuilder
         /// <summary>"⚗ Helium ×3   ⏳ 12s", with "+N more" when other recipes wait behind the front one.</summary>
         internal static string FormatCraftStatus(string recipeName, int frontCount, int itemsBehind, double secondsLeft)
         {
-            string more = itemsBehind > 0 ? $"  +{itemsBehind} more" : "";
+            string more = itemsBehind > 0 ? "  " + Loc.Ui("+{0} more", itemsBehind) : "";
             return $"⚗ {recipeName} ×{frontCount}{more}   ⏳ {HudText.FormatResearchTimer(secondsLeft)}";
         }
     }

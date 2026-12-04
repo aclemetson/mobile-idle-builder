@@ -49,6 +49,11 @@ namespace MobileIdleBuilder
             // iOS App Tracking Transparency must be requested before SDK init on iOS 14+.
             await AdConsent.RequestIfNeededAsync();
 
+            // The player's privacy choice (GDPR per network, CCPA) must also be set before Init, and again if
+            // they change it in Settings.
+            AdConsent.ApplyToAdNetworks();
+            PrivacyConsent.Changed += AdConsent.ApplyToAdNetworks;
+
             // Dev builds opt into the LevelPlay Test Suite (must be set before Init). Keyed off the
             // DEV_ENVIRONMENT compile symbol, not Debug.isDebugBuild: our internal-track builds are
             // non-debuggable release builds (Play rejects debuggable ones), so isDebugBuild is false there.

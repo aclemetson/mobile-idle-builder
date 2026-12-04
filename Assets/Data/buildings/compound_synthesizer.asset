@@ -15,7 +15,7 @@ MonoBehaviour:
   id: compound_synthesizer
   displayName: Compound Synthesizer
   description: Combines mined minerals with Chemistry's gases into salts and acids.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: a6c8c6a6040e1ba4494f359f57b998f9, type: 3}
   prefab: {fileID: 0}
   buildingId: 15
   tier: 3
@@ -30,6 +30,8 @@ MonoBehaviour:
   baseOutputEV: 0
   influenceRadiusTiles: 0
   linkRadiusTiles: 0
+  reachTiles: 0
+  atpPerCraft: 0
   isSpring: 0
   streamFlow: 0
   flowDraw: 3
@@ -49,7 +51,7 @@ MonoBehaviour:
   recipeModeLabels: []
   recipeModePrefixes: []
   footprint: {x: 1, y: 1}
-  structureKind: 4
+  structureKind: 30
   ports:
   - portType: 0
     localCell: {x: 0, y: 0}
@@ -102,6 +104,14 @@ MonoBehaviour:
     maxOutputItems: 4000
     costBaseCurrency: 1120000
     costPrestigeCurrency: 0
+  - level: 5
+    maxOutputItems: 20000
+    costBaseCurrency: 4480000
+    costPrestigeCurrency: 0
+  - level: 6
+    maxOutputItems: 100000
+    costBaseCurrency: 17920000
+    costPrestigeCurrency: 0
   inputUpgradeLevels:
   - level: 2
     maxInputItems: 120
@@ -114,6 +124,14 @@ MonoBehaviour:
   - level: 4
     maxInputItems: 1500
     costBaseCurrency: 1120000
+    costPrestigeCurrency: 0
+  - level: 5
+    maxInputItems: 6000
+    costBaseCurrency: 4480000
+    costPrestigeCurrency: 0
+  - level: 6
+    maxInputItems: 24000
+    costBaseCurrency: 17920000
     costPrestigeCurrency: 0
   hasSpecialUpgrade: 0
   specialUpgrade: {fileID: 0}

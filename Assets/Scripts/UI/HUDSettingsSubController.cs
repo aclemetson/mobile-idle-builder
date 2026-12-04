@@ -28,9 +28,16 @@ namespace MobileIdleBuilder
         private Toggle _toggleInvertTilt;
         private Toggle _toggleProgressBars;
 
+        private Toggle _togglePersonalisedAds;   // PrivacyConsent (f2)
+        private Toggle _toggleAnalytics;
+        private VisualElement _languageBtns;     // f7: one button per shipped language
+        private Label _languageTitle;
+        private Label _languageNote;
+
         private Button _btnSendFeedback;
         private Button _btnPrivacyPolicy;
         private Button _btnDiscord;
+        private Button _btnReportBug;
         private Label  _versionLabel;
 
         private Label  _accountLabel;
@@ -67,9 +74,12 @@ namespace MobileIdleBuilder
             if (_sliderPanSensitivity != null) _sliderPanSensitivity.UnregisterValueChangedCallback(OnPanSensitivityChanged);
             if (_toggleInvertTilt    != null) _toggleInvertTilt.UnregisterValueChangedCallback(OnInvertTiltChanged);
             if (_toggleProgressBars  != null) _toggleProgressBars.UnregisterValueChangedCallback(OnProgressBarsChanged);
+            if (_togglePersonalisedAds != null) _togglePersonalisedAds.UnregisterValueChangedCallback(OnPrivacyChanged);
+            if (_toggleAnalytics     != null) _toggleAnalytics.UnregisterValueChangedCallback(OnPrivacyChanged);
             if (_btnSendFeedback     != null) _btnSendFeedback.clicked         -= OnSendFeedback;
             if (_btnPrivacyPolicy    != null) _btnPrivacyPolicy.clicked        -= OnPrivacyPolicy;
             if (_btnDiscord          != null) _btnDiscord.clicked              -= OnDiscord;
+            if (_btnReportBug        != null) _btnReportBug.clicked            -= OnReportBug;
             if (_btnGoogleSignIn     != null) _btnGoogleSignIn.clicked         -= OnGoogleSignIn;
             if (_btnAppleSignIn      != null) _btnAppleSignIn.clicked          -= OnAppleSignIn;
             if (_btnPlayerName       != null) _btnPlayerName.clicked           -= OnPlayerName;
@@ -109,14 +119,22 @@ namespace MobileIdleBuilder
             _sliderPanSensitivity = root.Q<Slider>("slider-pan-sensitivity");
             _toggleInvertTilt     = root.Q<Toggle>("toggle-invert-tilt");
             _toggleProgressBars   = root.Q<Toggle>("toggle-progress-bars");
+            _togglePersonalisedAds = root.Q<Toggle>("toggle-personalised-ads");
+            _toggleAnalytics      = root.Q<Toggle>("toggle-analytics");
+            _languageBtns         = root.Q<VisualElement>("settings-language-btns");
+            _languageTitle        = root.Q<Label>("settings-language-title");
+            _languageNote         = root.Q<Label>("settings-language-note");
             _btnSendFeedback      = root.Q<Button>("btn-send-feedback");
             _btnPrivacyPolicy     = root.Q<Button>("btn-privacy-policy");
             _btnDiscord           = root.Q<Button>("btn-discord");
+            _btnReportBug         = root.Q<Button>("btn-report-bug");
+            _btnReportBug?.EnableInClassList("hidden", !FeatureFlags.IsQaBuild);
             _versionLabel         = root.Q<Label>("settings-version");
             _accountLabel         = root.Q<Label>("settings-account");
             _btnGoogleSignIn      = root.Q<Button>("btn-google-sign-in");
             _btnAppleSignIn       = root.Q<Button>("btn-apple-sign-in");
-            AppleButtonStyle.Apply(_btnAppleSignIn);
+            SignInButtonStyle.Apply(_btnGoogleSignIn, AccountProvider.Google);
+            SignInButtonStyle.Apply(_btnAppleSignIn, AccountProvider.Apple);
             _btnPlayerName        = root.Q<Button>("btn-player-name");
             _btnDeleteAccount     = root.Q<Button>("btn-delete-account");
 
@@ -136,18 +154,62 @@ namespace MobileIdleBuilder
             if (_sliderPanSensitivity != null) _sliderPanSensitivity.RegisterValueChangedCallback(OnPanSensitivityChanged);
             if (_toggleInvertTilt    != null) _toggleInvertTilt.RegisterValueChangedCallback(OnInvertTiltChanged);
             if (_toggleProgressBars  != null) _toggleProgressBars.RegisterValueChangedCallback(OnProgressBarsChanged);
+            if (_togglePersonalisedAds != null) _togglePersonalisedAds.RegisterValueChangedCallback(OnPrivacyChanged);
+            if (_toggleAnalytics     != null) _toggleAnalytics.RegisterValueChangedCallback(OnPrivacyChanged);
             if (_btnSendFeedback     != null) _btnSendFeedback.clicked         += OnSendFeedback;
             if (_btnPrivacyPolicy    != null) _btnPrivacyPolicy.clicked        += OnPrivacyPolicy;
             if (_btnDiscord          != null) _btnDiscord.clicked              += OnDiscord;
+            if (_btnReportBug        != null) _btnReportBug.clicked            += OnReportBug;
             if (_btnGoogleSignIn     != null) _btnGoogleSignIn.clicked         += OnGoogleSignIn;
             if (_btnAppleSignIn      != null) _btnAppleSignIn.clicked          += OnAppleSignIn;
             if (_btnPlayerName       != null) _btnPlayerName.clicked           += OnPlayerName;
             if (_btnDeleteAccount    != null) _btnDeleteAccount.clicked        += OnDeleteAccount;
             PlayerNameService.OnNameChanged += OnNameChanged;
+            BuildLanguageButtons();
+        }
+
+        // ── Language (f7) ────────────────────────────────────────────────────
+
+        /// <summary>One flag per language, the same buttons as the first-launch window (LanguageFlags).</summary>
+        private void BuildLanguageButtons()
+        {
+            if (_languageBtns == null) return;
+            _languageBtns.Clear();
+            foreach (var lang in Loc.Available)
+                _languageBtns.Add(LanguageFlags.Create(lang, () => OnLanguagePicked(lang.code)));
+            RefreshLanguage();
+        }
+
+        private void OnLanguagePicked(string code)
+        {
+            Loc.SetLanguage(code);
+            RefreshLanguage();
+        }
+
+        private void RefreshLanguage()
+        {
+            if (_languageBtns != null)
+                foreach (var child in _languageBtns.Children())
+                    if (child is Button b)
+                    {
+                        bool on = b.name == "btn-language-" + Loc.Language;
+                        if (b.ClassListContains("language-flag")) LanguageFlags.SetActive(b, on); else SetQualityActive(b, on);
+                    }
+            if (_languageTitle != null) _languageTitle.text = Loc.T("settings.section.language");
+            if (_languageNote != null)
+            {
+                bool partial = Loc.Language != Loc.English && Loc.Language != Loc.Pseudo;
+                _languageNote.text = partial ? Loc.T("settings.language.partial") : "";
+                _languageNote.style.display = partial ? DisplayStyle.Flex : DisplayStyle.None;
+            }
         }
 
         private void SyncFromSettings()
         {
+            // Per device (PlayerPrefs), not in SettingsService: shown even before the save has loaded.
+            _togglePersonalisedAds?.SetValueWithoutNotify(PrivacyConsent.PersonalisedAds);
+            _toggleAnalytics?.SetValueWithoutNotify(PrivacyConsent.Analytics);
+
             var s = SettingsService.Instance?.Current;
             if (s == null) return;
 
@@ -224,6 +286,12 @@ namespace MobileIdleBuilder
         private void OnProgressBarsChanged(ChangeEvent<bool> evt)
             => SettingsService.Instance?.SetShowProgressBars(evt.newValue);
 
+        // Either privacy toggle records both, so the stored answer always matches what Settings shows. Takes
+        // effect at once: TelemetryService stops or starts, LevelPlay and Unity's consent signal update.
+        private void OnPrivacyChanged(ChangeEvent<bool> evt)
+            => PrivacyConsent.Set(_togglePersonalisedAds?.value ?? PrivacyConsent.PersonalisedAds,
+                                  _toggleAnalytics?.value ?? PrivacyConsent.Analytics);
+
         // ── Account (cross-device saves) ──────────────────────────────────────
 
         private void RefreshAccount()
@@ -240,44 +308,44 @@ namespace MobileIdleBuilder
             {
                 HUDController.SetElementVisible(_btnGoogleSignIn, kind == CloudAccountKind.Guest && !AccountSuspension.IsSuspended);
                 _btnGoogleSignIn.SetEnabled(!_signingIn);
-                _btnGoogleSignIn.text = _signingIn ? "Signing in..." : "Sign in with Google";
+                SignInButtonStyle.SetText(_btnGoogleSignIn, _signingIn ? Loc.Ui("Signing in...") : SignInButtonStyle.Title(AccountProvider.Google));
             }
             if (_btnAppleSignIn != null)
             {
                 // iOS only (Sign in with Apple, App Review guideline 4.8), for guests like the Google button.
                 HUDController.SetElementVisible(_btnAppleSignIn, apple && kind == CloudAccountKind.Guest && !AccountSuspension.IsSuspended);
                 _btnAppleSignIn.SetEnabled(!_signingIn);
-                AppleButtonStyle.SetText(_btnAppleSignIn, _signingIn ? "Signing in..." : "Sign in with Apple");
+                SignInButtonStyle.SetText(_btnAppleSignIn, _signingIn ? Loc.Ui("Signing in...") : SignInButtonStyle.Title(AccountProvider.Apple));
             }
             if (_btnPlayerName != null) _btnPlayerName.text = PlayerNameButtonText(PlayerNameService.Current);
             if (_btnDeleteAccount != null)
             {
                 _btnDeleteAccount.SetEnabled(!_deleting && !_signingIn);
-                _btnDeleteAccount.text = _deleting ? "Deleting account..." : "Delete account";
+                _btnDeleteAccount.text = _deleting ? Loc.Ui("Deleting account...") : Loc.Ui("Delete account");
             }
         }
 
         /// <summary>The account row's status line while the account is suspended (AccountSuspension).</summary>
-        internal const string SuspendedLine = "Account suspended: cloud saves and tournaments are off. Progress is saved on this device.";
+        internal static string SuspendedLine => Loc.Ui("Account suspended: cloud saves and tournaments are off. Progress is saved on this device.");
 
         // ── Delete account (store requirement) ───────────────────────────────
 
-        internal const string DeleteAccountMessage =
-            "This permanently deletes your progress, crystals, league standings and player name, on every device " +
+        internal static string DeleteAccountMessage =>
+            Loc.Ui("This permanently deletes your progress, crystals, league standings and player name, on every device " +
             "signed in to this account. It can't be undone.\n\nStore purchases are not refunded. Ad-free can be " +
-            "restored from the Shop afterwards.";
+            "restored from the Shop afterwards.");
 
-        internal const string DeleteAccountCheckbox = "I understand this can't be undone";
+        internal static string DeleteAccountCheckbox => Loc.Ui("I understand this can't be undone");
 
         private void OnDeleteAccount()
         {
             if (_deleting) return;
-            ConfirmPrompt.Show("Delete account?", DeleteAccountMessage, "Delete forever",
+            ConfirmPrompt.Show(Loc.Ui("Delete account?"), DeleteAccountMessage, Loc.Ui("Delete forever"),
                 onConfirm: () =>
                 {
                     if (!ConfirmPrompt.CheckboxChecked)
                     {
-                        _accountStatus = "Account not deleted: tick the box to confirm.";
+                        _accountStatus = Loc.Ui("Account not deleted: tick the box to confirm.");
                         RefreshAccount();
                         return;
                     }
@@ -289,7 +357,7 @@ namespace MobileIdleBuilder
         private async void RunAccountDeletion()
         {
             _deleting = true;
-            _accountStatus = "Deleting your account...";
+            _accountStatus = Loc.Ui("Deleting your account...");
             RefreshAccount();
             try
             {
@@ -314,8 +382,8 @@ namespace MobileIdleBuilder
         /// <summary>The Settings name row: the current public name (with its UGS tag), or an invitation to pick one.</summary>
         internal static string PlayerNameButtonText(string fullName) =>
             string.IsNullOrEmpty(fullName)
-                ? "Choose a player name"
-                : $"Player name: {PlayerNameRules.WithoutTag(fullName)} {PlayerNameRules.Tag(fullName)}".TrimEnd();
+                ? Loc.Ui("Choose a player name")
+                : Loc.Ui("Player name: {0} {1}", PlayerNameRules.WithoutTag(fullName), PlayerNameRules.Tag(fullName)).TrimEnd();
 
         private void OnPlayerName() => GetComponent<PlayerNamePromptController>()?.OpenFromSettings();
 
@@ -330,20 +398,20 @@ namespace MobileIdleBuilder
         {
             string text = kind switch
             {
-                CloudAccountKind.Google => string.IsNullOrEmpty(email) ? "Signed in with Google" : $"Google: {email}",
-                CloudAccountKind.Apple  => string.IsNullOrEmpty(email) ? "Signed in with Apple" : $"Apple: {email}",
+                CloudAccountKind.Google => string.IsNullOrEmpty(email) ? Loc.Ui("Signed in with Google") : Loc.Ui("Google: {0}", email),
+                CloudAccountKind.Apple  => string.IsNullOrEmpty(email) ? Loc.Ui("Signed in with Apple") : Loc.Ui("Apple: {0}", email),
                 CloudAccountKind.Guest  => appleAvailable
-                    ? "Guest: progress is saved for this device only. Sign in with Apple or Google to play it on your other devices."
-                    : "Guest: progress is saved for this device only. Sign in with Google to play it on your other devices.",
-                CloudAccountKind.Other  => "Signed in (test account)",
-                _                       => "Offline: progress is saved on this device.",
+                    ? Loc.Ui("Guest: progress is saved for this device only. Sign in with Apple or Google to play it on your other devices.")
+                    : Loc.Ui("Guest: progress is saved for this device only. Sign in with Google to play it on your other devices."),
+                CloudAccountKind.Other  => Loc.Ui("Signed in (test account)"),
+                _                       => Loc.Ui("Offline: progress is saved on this device."),
             };
             if (kind != CloudAccountKind.None && !string.IsNullOrEmpty(playerId))
-                text += $"\nPlayer ID {ShortId(playerId)}";
+                text += "\n" + Loc.Ui("Player ID {0}", ShortId(playerId));
             if (!string.IsNullOrEmpty(status))
                 text += $"\n{status}";
             else if (!string.IsNullOrEmpty(signInError))
-                text += $"\nLast sign-in failed: {signInError}";
+                text += "\n" + Loc.Ui("Last sign-in failed: {0}", signInError);
             return text;
         }
 
@@ -384,9 +452,31 @@ namespace MobileIdleBuilder
         {
             string playerId = SaveManager.Instance?.Current?.playerId;
             string device   = $"{SystemInfo.deviceModel} / {SystemInfo.operatingSystem}";
-            Application.OpenURL(BuildFeedbackMailto(FeatureFlags.FeedbackEmail, Application.version, playerId, device));
+            Application.OpenURL(BuildFeedbackMailto(FeatureFlags.FeedbackEmail, Application.version, playerId, device,
+                                                    UgsEnvironment.Name));
             TelemetryService.Instance?.RecordFeedbackOpened("settings_email");
         }
+
+        /// <summary>
+        /// QA builds (f6): copies the build details to the clipboard, then opens the testers' bug forum
+        /// (<c>links.bugReportUrl</c>) so the tester pastes them into the report.
+        /// </summary>
+        private void OnReportBug()
+        {
+            string playerId = SaveManager.Instance?.Current?.playerId;
+            string device   = $"{SystemInfo.deviceModel} / {SystemInfo.operatingSystem}";
+            GUIUtility.systemCopyBuffer = BugReportDetails(Application.version, UgsEnvironment.Name, playerId, device);
+            Application.OpenURL(FeatureFlags.BugReportUrl);
+            TelemetryService.Instance?.RecordFeedbackOpened("settings_bug_report");
+        }
+
+        /// <summary>The build details a QA bug report starts with (pasted from the clipboard).</summary>
+        public static string BugReportDetails(string version, string environment, string playerId, string device) =>
+            $"Version: {version}\n" +
+            $"Environment: {environment}\n" +
+            $"Player ID: {(string.IsNullOrEmpty(playerId) ? "unknown" : playerId)}\n" +
+            $"Device: {device}\n" +
+            "Steps:\n\nExpected:\n\nActual:\n";
 
         private void OnPrivacyPolicy() => Application.OpenURL(FeatureFlags.PrivacyPolicyUrl);
 
@@ -418,14 +508,17 @@ namespace MobileIdleBuilder
         /// Builds the Send Feedback <c>mailto:</c> link. The body is prefilled with the build version,
         /// player id and device so a tester's report can be traced to their save and analytics.
         /// </summary>
-        public static string BuildFeedbackMailto(string email, string version, string playerId, string device)
+        public static string BuildFeedbackMailto(string email, string version, string playerId, string device,
+                                                 string environment = null)
         {
             string subject = $"Feedback {version}";
-            string body    = "Describe the issue or idea:\n\n\n" +
+            string body    = Loc.Ui("Describe the issue or idea:") + "\n\n\n" +
                              "----\n" +
                              $"Version: {version}\n" +
                              $"Player ID: {(string.IsNullOrEmpty(playerId) ? "unknown" : playerId)}\n" +
-                             $"Device: {device}\n";
+                             $"Device: {device}\n" +
+                             (string.IsNullOrEmpty(environment) || environment == UgsEnvironment.Production
+                                 ? "" : $"Environment: {environment}\n");
             return $"mailto:{email}?subject={Uri.EscapeDataString(subject)}&body={Uri.EscapeDataString(body)}";
         }
     }

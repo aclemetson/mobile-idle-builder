@@ -10,18 +10,27 @@ namespace MobileIdleBuilder.Editor
     {
         private static readonly string[] Scenes = GetScenePaths();
 
-        public static void BuildAndroid()    => BuildAndroidInternal(appBundle: true);
-        public static void BuildAndroidApk() => BuildAndroidInternal(appBundle: false);
+        // The name under the icon on an Android device. Set for the build only: productName in ProjectSettings is
+        // also the Editor's save folder (persistentDataPath), so changing it there would orphan local saves.
+        public const string AndroidAppName = "Quantum Foundry";
 
-        // Internal testing build: compiles in the dev console and dev-only tooling by defining
-        // the DEVELOPMENT_BUILD symbol, but produces a normal (non-debuggable) release bundle.
-        // We do NOT use BuildOptions.Development -- in Unity 6 that sets android:debuggable="true"
-        // in the manifest, which Google Play rejects ("APK is marked as debuggable").
-        public static void BuildAndroidDevelopment() => BuildAndroidInternal(appBundle: true, devTooling: true);
+        // Store builds (#416): no dev console, UGS production environment, store code N*10+2 (StoreVersion).
+        public static void BuildAndroid()    => BuildAndroidInternal(appBundle: true, BuildVariant.Production);
+        public static void BuildAndroidApk() => BuildAndroidInternal(appBundle: false, BuildVariant.Production);
+
+        // Internal testing build: compiles in the dev console and dev-only tooling (DEVELOPMENT_BUILD) and points
+        // at the UGS development environment (DEV_ENVIRONMENT), but produces a normal (non-debuggable) release
+        // bundle. We do NOT use BuildOptions.Development -- in Unity 6 that sets android:debuggable="true" in the
+        // manifest, which Google Play rejects ("APK is marked as debuggable").
+        public static void BuildAndroidDevelopment() => BuildAndroidInternal(appBundle: true, BuildVariant.Development);
 
         // Same dev tooling as BuildAndroidDevelopment, as an APK for sideloading with
         // `adb install -r` (device testing without a Play upload, e.g. notifications).
-        public static void BuildAndroidDevelopmentApk() => BuildAndroidInternal(appBundle: false, devTooling: true);
+        public static void BuildAndroidDevelopmentApk() => BuildAndroidInternal(appBundle: false, BuildVariant.Development);
+
+        // External testers (f6): the store build (no dev console) on the UGS qa environment, store code N*10+1.
+        // Play closed track "qa" via release-qa.yml.
+        public static void BuildAndroidQa() => BuildAndroidInternal(appBundle: true, BuildVariant.Qa);
 
         public static void BuildWindows()
         {
@@ -51,18 +60,25 @@ namespace MobileIdleBuilder.Editor
             }
         }
 
-        public static void BuildIOS() => BuildIOSInternal(devTooling: false);
+        // App Store build (#416): no dev console, UGS production environment.
+        public static void BuildIOS() => BuildIOSInternal(BuildVariant.Production);
 
-        // TestFlight build: compiles in the dev console and dev-only tooling (DEVELOPMENT_BUILD), the iOS
-        // twin of BuildAndroidDevelopment. Without it the console was compiled out of every iOS build.
-        public static void BuildIOSDevelopment() => BuildIOSInternal(devTooling: true);
+        // TestFlight internal build: dev console + UGS development environment, the iOS twin of
+        // BuildAndroidDevelopment.
+        public static void BuildIOSDevelopment() => BuildIOSInternal(BuildVariant.Development);
 
-        private static void BuildIOSInternal(bool devTooling)
+        // External TestFlight group (f6): the QA twin of BuildAndroidQa.
+        public static void BuildIOSQa() => BuildIOSInternal(BuildVariant.Qa);
+
+        private static void BuildIOSInternal(BuildVariant variant)
         {
             string outputDir = Path.Combine(Directory.GetCurrentDirectory(), "build", "iOS");
             Directory.CreateDirectory(outputDir);
 
-            ConfigureIOSVersioningAndSigning();
+            ConfigureIOSSigning();
+
+            string[] extraDefines = StoreVersion.ExtraDefines(variant);
+            LogVariant("iOS", variant, extraDefines);
 
             // iOS build output is a folder (Xcode project), not a single file.
             var options = new BuildPlayerOptions
@@ -71,15 +87,14 @@ namespace MobileIdleBuilder.Editor
                 locationPathName = outputDir,
                 target           = BuildTarget.iOS,
                 options          = BuildOptions.None,
-                // Same as Android: the symbol only, not BuildOptions.Development (no debuggable player).
-                extraScriptingDefines = devTooling ? new[] { "DEVELOPMENT_BUILD" } : null,
+                // Same as Android: the symbols only, not BuildOptions.Development (no debuggable player).
+                extraScriptingDefines = extraDefines,
             };
-            GameLogger.Info($"iOS build extra defines: {(devTooling ? "DEVELOPMENT_BUILD" : "(none)")}");
 
-            BuildReport report = BuildPipeline.BuildPlayer(options);
-            if (report.summary.result != BuildResult.Succeeded)
+            BuildResult result = BuildWithStoreCode(options, variant);
+            if (result != BuildResult.Succeeded)
             {
-                GameLogger.Error($"iOS build failed: {report.summary.result}");
+                GameLogger.Error($"iOS build failed: {result}");
                 EditorApplication.Exit(1);
             }
             else
@@ -92,7 +107,7 @@ namespace MobileIdleBuilder.Editor
             }
         }
 
-        private static void BuildAndroidInternal(bool appBundle, bool devTooling = false)
+        private static void BuildAndroidInternal(bool appBundle, BuildVariant variant)
         {
             string version   = PlayerSettings.bundleVersion;
             string ext       = appBundle ? "aab" : "apk";
@@ -105,13 +120,11 @@ namespace MobileIdleBuilder.Editor
             EditorUserBuildSettings.buildAppBundle = appBundle;
             ConfigureAndroidDebugSymbols();
 
-            // Define DEVELOPMENT_BUILD for compilation only (dev console + tooling) via
-            // extraScriptingDefines, while keeping options = BuildOptions.None so the bundle is a
-            // normal release build. A real BuildOptions.Development build sets
-            // android:debuggable="true", which Google Play rejects; this gives us the symbol
-            // without the debuggable manifest. Nothing reads Debug.isDebugBuild at runtime.
-            string[] extraDefines = devTooling ? new[] { "DEVELOPMENT_BUILD" } : null;
-            GameLogger.Info($"Android build extra defines: {(extraDefines == null ? "(none)" : string.Join(";", extraDefines))}");
+            // The defines go in for compilation only (extraScriptingDefines), while options stays
+            // BuildOptions.None so the bundle is a normal release build. Nothing reads Debug.isDebugBuild
+            // at runtime.
+            string[] extraDefines = StoreVersion.ExtraDefines(variant);
+            LogVariant("Android", variant, extraDefines);
 
             var options = new BuildPlayerOptions
             {
@@ -122,11 +135,21 @@ namespace MobileIdleBuilder.Editor
                 extraScriptingDefines = extraDefines,
             };
 
-            BuildReport report = BuildPipeline.BuildPlayer(options);
-
-            if (report.summary.result != BuildResult.Succeeded)
+            string committedName = PlayerSettings.productName;
+            BuildResult result;
+            try
             {
-                GameLogger.Error($"Android build failed: {report.summary.result}");
+                PlayerSettings.productName = AndroidAppName;
+                result = BuildWithStoreCode(options, variant);
+            }
+            finally
+            {
+                PlayerSettings.productName = committedName;
+            }
+
+            if (result != BuildResult.Succeeded)
+            {
+                GameLogger.Error($"Android build failed: {result}");
                 EditorApplication.Exit(1);
             }
             else
@@ -136,17 +159,41 @@ namespace MobileIdleBuilder.Editor
             }
         }
 
-        // Keeps iOS in lockstep with the Android version model. CFBundleVersion (the iOS build
-        // number) rides the existing monotonic AndroidBundleVersionCode, so one counter feeds both
-        // stores and TestFlight's "duplicate build number" rejection stays aligned with Google
-        // Play's. Signing is automatic / cloud-managed in CI (xcodebuild -allowProvisioningUpdates
-        // + an App Store Connect API key), so all we configure here is the team id and automatic
-        // signing -- there is no keystore/.p12 to apply at build time.
-        private static void ConfigureIOSVersioningAndSigning()
+        // Builds with the store version code (StoreVersion: N*10 + variant) as both the Android versionCode and
+        // the iOS CFBundleVersion, so one monotonic counter feeds both stores. The committed values are put back
+        // afterwards, so a local build never leaves a x10 code in ProjectSettings for the pre-commit hook to bump.
+        private static BuildResult BuildWithStoreCode(BuildPlayerOptions options, BuildVariant variant)
         {
-            PlayerSettings.iOS.buildNumber = PlayerSettings.Android.bundleVersionCode.ToString();
-            GameLogger.Info($"iOS CFBundleVersion set to {PlayerSettings.iOS.buildNumber} (from AndroidBundleVersionCode)");
+            int committed = PlayerSettings.Android.bundleVersionCode;
+            string committedIosBuild = PlayerSettings.iOS.buildNumber;
+            int storeCode = StoreVersion.StoreCode(committed, variant);
+            try
+            {
+                PlayerSettings.Android.bundleVersionCode = storeCode;
+                PlayerSettings.iOS.buildNumber = storeCode.ToString();
+                GameLogger.Info($"Store version code {storeCode} (committed {committed}, variant {variant})");
+                return BuildPipeline.BuildPlayer(options).summary.result;
+            }
+            finally
+            {
+                PlayerSettings.Android.bundleVersionCode = committed;
+                PlayerSettings.iOS.buildNumber = committedIosBuild;
+            }
+        }
 
+        // prod-release.yml greps the log for "Android build variant: Production, extra defines: (none)" to prove
+        // what it built. Debug.Log, not GameLogger: an EditorPrefs log level must never hide this line.
+        private static void LogVariant(string platform, BuildVariant variant, string[] extraDefines)
+        {
+            UnityEngine.Debug.Log($"{platform} build variant: {variant}, extra defines: " +
+                                  (extraDefines == null ? "(none)" : string.Join(";", extraDefines)));
+        }
+
+        // Signing is automatic / cloud-managed in CI (xcodebuild -allowProvisioningUpdates + an App Store
+        // Connect API key), so all we configure here is the team id and automatic signing -- there is no
+        // keystore/.p12 to apply at build time.
+        private static void ConfigureIOSSigning()
+        {
             string teamId = Environment.GetEnvironmentVariable("APPLE_TEAM_ID");
             if (!string.IsNullOrEmpty(teamId))
             {

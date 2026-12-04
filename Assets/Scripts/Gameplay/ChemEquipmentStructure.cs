@@ -511,7 +511,7 @@ namespace MobileIdleBuilder
 
         /// <summary>Null when the shader is missing (the building simply has no accent).</summary>
         public static FieldEnergyAccent Create(StructureParts parts, Transform parent, FieldVisualStyle style, Color color,
-                                               Vector3 localPosition, float scale)
+                                               Vector3 localPosition, float scale, Mesh mesh = null)
         {
             var shader = Shader.Find("MobileIdleBuilder/FieldEnergy");
             if (shader == null || style == FieldVisualStyle.WireGrid) return null;
@@ -522,7 +522,7 @@ namespace MobileIdleBuilder
             mat.SetFloat(PulseId, 0f);
             mat.SetFloat(PulseAgeId, 10f);
             mat.SetFloat(EmissionId, 1f);
-            var t = StructureParts.AddMesh("Energy_" + style, parent, FieldEnergyMeshBuilder.GetShared(style), mat, localPosition);
+            var t = StructureParts.AddMesh("Energy_" + style, parent, mesh != null ? mesh : FieldEnergyMeshBuilder.GetShared(style), mat, localPosition);
             t.localScale = Vector3.one * scale;
             return new FieldEnergyAccent(mat);
         }

@@ -45,8 +45,8 @@ namespace MobileIdleBuilder
             var svc = MegastructureService.Instance;
             if (svc == null || svc.Data == null)
             {
-                if (_progressLabel != null) _progressLabel.text = "Unavailable";
-                _list.Add(new Label("Megastructure data not available."));
+                if (_progressLabel != null) _progressLabel.text = Loc.Ui("Unavailable");
+                _list.Add(new Label(Loc.Ui("Megastructure data not available.")));
                 return;
             }
 
@@ -55,7 +55,7 @@ namespace MobileIdleBuilder
 
             int total = svc.Data.stages?.Length ?? 0;
             if (_progressLabel != null)
-                _progressLabel.text = $"Stage {Mathf.Min(svc.CompletedStages, total)} / {total}";
+                _progressLabel.text = Loc.Ui("Stage {0} / {1}", Mathf.Min(svc.CompletedStages, total), total);
 
             // Completed stages first (read-only summary of granted rewards).
             for (int i = 0; i < svc.CompletedStages && i < total; i++)
@@ -65,7 +65,7 @@ namespace MobileIdleBuilder
                 row.AddToClassList("upgrade-row");
                 row.AddToClassList("upgrade-row--maxed");
 
-                var header = new Label(done.displayName);
+                var header = new Label(done.DisplayName);
                 header.AddToClassList("upgrade-row-name");
                 row.Add(GlyphIcon.TitleRow(GlyphIcon.Kind.Check, header));
 
@@ -79,7 +79,7 @@ namespace MobileIdleBuilder
             var stage = svc.CurrentStage;
             if (stage == null)
             {
-                var complete = new Label("The Dyson Sphere is complete. All stage rewards are active.");
+                var complete = new Label(Loc.Ui("The Dyson Sphere is complete. All stage rewards are active."));
                 complete.AddToClassList("recipe-name");
                 complete.style.whiteSpace = WhiteSpace.Normal; // wrap so the full sentence fits the panel
                 _list.Add(complete);
@@ -99,23 +99,24 @@ namespace MobileIdleBuilder
             var container = new VisualElement();
             container.AddToClassList("upgrade-row");
 
-            var title = new Label("Ascension");
+            var title = new Label(Loc.Ui("Ascension"));
             title.AddToClassList("upgrade-row-name");
             container.Add(title);
 
             int level = save.megastructureExpansion;
-            var info = new Label($"Megastructure material: {save.megastructureMaterial:N0}   " +
-                                 $"Expansion level {level} (+{Mathf.RoundToInt(AscensionRules.ExpansionBonus(level) * 100f)}% output)   " +
-                                 $"Ascensions: {save.ascensionCount}");
+            var info = new Label(Loc.Ui("Megastructure material: {0:N0}   " +
+                                 "Expansion level {1} (+{2}% output)   " +
+                                 "Ascensions: {3}", save.megastructureMaterial, level, Mathf.RoundToInt(AscensionRules.ExpansionBonus(level) * 100f), save.ascensionCount));
             info.AddToClassList("upgrade-row-desc");
             info.style.whiteSpace = WhiteSpace.Normal;
             container.Add(info);
 
             var footer = new VisualElement();
             footer.AddToClassList("upgrade-row-footer");
+            footer.style.flexWrap = Wrap.Wrap;   // two long buttons
 
             long cost = AscensionRules.ExpansionCost(level);
-            var expand = new Button { text = $"Expand ({cost:N0} material)" };
+            var expand = new Button { text = Loc.Ui("Expand ({0:N0} material)", cost) };
             expand.AddToClassList("craft-btn");
             expand.SetEnabled(save.megastructureMaterial >= cost);
             expand.clicked += () => { svc.BuyExpansion(); Refresh(); };
@@ -128,9 +129,9 @@ namespace MobileIdleBuilder
             bool confirming = Time.unscaledTime < _confirmUntil;
             var ascend = new Button
             {
-                text = !ready ? "Ascend (unlock every research first)"
-                     : confirming ? $"Tap again: Ascend for {AscensionRules.MaterialFor(save.ascensionCount):N0} material"
-                     : $"Ascend (+{AscensionRules.MaterialFor(save.ascensionCount):N0} material)"
+                text = !ready ? Loc.Ui("Ascend (unlock every research first)")
+                     : confirming ? Loc.Ui("Tap again: Ascend for {0:N0} material", AscensionRules.MaterialFor(save.ascensionCount))
+                     : Loc.Ui("Ascend (+{0:N0} material)", AscensionRules.MaterialFor(save.ascensionCount))
             };
             ascend.AddToClassList("craft-btn");
             ascend.SetEnabled(ready);
@@ -143,8 +144,8 @@ namespace MobileIdleBuilder
             footer.Add(ascend);
             container.Add(footer);
 
-            var note = new Label("Ascending resets everything but the prestige shop, managers and the megastructure: " +
-                                 "the worlds lock again and the prestige currency you hold is spent.");
+            var note = new Label(Loc.Ui("Ascending resets everything but the prestige shop, managers and the megastructure: " +
+                                 "the worlds lock again and the prestige currency you hold is spent."));
             note.AddToClassList("upgrade-row-desc");
             note.style.whiteSpace = WhiteSpace.Normal;
             container.Add(note);
@@ -156,11 +157,11 @@ namespace MobileIdleBuilder
             var container = new VisualElement();
             container.AddToClassList("upgrade-row");
 
-            var title = new Label(stage.displayName);
+            var title = new Label(stage.DisplayName);
             title.AddToClassList("upgrade-row-name");
             container.Add(title);
 
-            var reward = new Label($"Reward: {RewardText(stage)}");
+            var reward = new Label(Loc.Ui("Reward: {0}", RewardText(stage)));
             reward.AddToClassList("upgrade-row-desc");
             container.Add(reward);
 
@@ -177,7 +178,7 @@ namespace MobileIdleBuilder
                 var itemRow = new VisualElement();
                 itemRow.AddToClassList("megastructure-item-row");
 
-                var nameLabel = new Label($"{item.displayName}  {contributed} / {need}  (have {have})");
+                var nameLabel = new Label(Loc.Ui("{0}  {1} / {2}  (have {3})", item.DisplayName, contributed, need, have));
                 nameLabel.AddToClassList("upgrade-row-desc");
                 itemRow.Add(nameLabel);
 
@@ -198,13 +199,13 @@ namespace MobileIdleBuilder
 
                     int capturedId = item.itemId;
 
-                    var oneBtn = new Button { text = "Contribute 1" };
+                    var oneBtn = new Button { text = Loc.Ui("Contribute 1") };
                     oneBtn.AddToClassList("craft-btn");
                     oneBtn.SetEnabled(have >= 1);
                     oneBtn.clicked += () => Contribute(capturedId, 1);
                     btnRow.Add(oneBtn);
 
-                    var allBtn = new Button { text = "Contribute all" };
+                    var allBtn = new Button { text = Loc.Ui("Contribute all") };
                     allBtn.AddToClassList("craft-btn");
                     allBtn.SetEnabled(have >= 1);
                     allBtn.clicked += () => ContributeAll(capturedId);
@@ -236,9 +237,9 @@ namespace MobileIdleBuilder
             int pct = Mathf.RoundToInt(stage.rewardValue * 100f);
             return stage.rewardType switch
             {
-                MegastructureRewardType.OutputMultiplier       => $"+{pct}% global output",
-                MegastructureRewardType.SpeedMultiplier        => $"+{pct}% global craft speed",
-                MegastructureRewardType.PrestigeGainMultiplier => $"+{pct}% prestige currency gain",
+                MegastructureRewardType.OutputMultiplier       => Loc.Ui("+{0}% global output", pct),
+                MegastructureRewardType.SpeedMultiplier        => Loc.Ui("+{0}% global craft speed", pct),
+                MegastructureRewardType.PrestigeGainMultiplier => Loc.Ui("+{0}% prestige currency gain", pct),
                 _ => ""
             };
         }

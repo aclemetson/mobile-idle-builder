@@ -14,9 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: "Connect the Atom Generator's output to Maxwell's Demon. Hydrogen sells
-      for 5 entropy. A raw proton and electron would have sold for 4 \u2014 assembly
-      adds one entropy per cycle, and that margin compounds as you scale."
+    text: Connect the Atom Generator's output to Maxwell's Demon. Hydrogen sells
+      for $hydrogen.value entropy, more than its proton ($proton.value) and electron
+      ($electron.value) fetch on their own. Assembly adds value, and that margin
+      compounds as you scale.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

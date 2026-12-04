@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: organism
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.RecipeSO
   id: organism
-  displayName: Organism
+  displayName: Worm
   methodLabel: 
   recipeId: 204
   tier: 4
@@ -27,13 +27,18 @@ MonoBehaviour:
   byproducts: []
   baseCraftTime: 900
   manualCraftTime: 0
+  collectorSeconds: 0
+  atpPerMinute: 0
+  openingChain: 0
+  evolvesFrom: eukaryotic_cell
+  evolveGenerations: 30
   powerCostIsDynamic: 0
   fixedPowerCostEV: 0
   validBuildings:
   - {fileID: 11400000, guid: 14f9eda2ef5d53a41820907a34d68144, type: 2}
   canCraftManually: 0
   knownFromStart: 0
-  requiredResearch: {fileID: 11400000, guid: d4c7bb90e307c664584dbaebb7d2e4b0, type: 2}
+  requiredResearch: {fileID: 11400000, guid: 64cf24db251a66f4e8e0747f3e455336, type: 2}
   unlocksResearch: {fileID: 0}
   isSimplified: 1
   simplificationNote: organs

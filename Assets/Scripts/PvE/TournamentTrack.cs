@@ -33,6 +33,7 @@ namespace MobileIdleBuilder
         public const string SurgeLuck     = "surge_luck";
         public const string Harmonics     = "harmonics";
 
+        // loc:begin
         public static readonly TrackDef[] All =
         {
             new TrackDef(StarResonance, "Star Resonance", "Every item star adds +2% more value per level.",
@@ -44,6 +45,7 @@ namespace MobileIdleBuilder
             new TrackDef(Harmonics, "Harmonics", "+10% Strings from every tournament reward per level.",
                          0.10f, new[] { 40, 120, 360 }),
         };
+        // loc:end
 
         /// <summary>Raised after a purchase (main thread).</summary>
         public static event Action Changed;

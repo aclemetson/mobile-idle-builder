@@ -11,6 +11,8 @@ namespace MobileIdleBuilder
     public struct ActiveWorldRules : IComponentData
     {
         public byte StreamTransport;
+        /// <summary>1 in worlds with WorldSO.livingWorld (Biology): no belts, buildings feed by reach (FeedingSystem).</summary>
+        public byte LivingWorld;
         /// <summary>The live world's prestige-shop track (e.g. Neutron Economy in Physics): craft speed x. 0 = 1.</summary>
         public float SpeedMult;
         /// <summary>The live world's prestige-shop track (e.g. Fission Yield in Physics): output x. 0 = 1.</summary>

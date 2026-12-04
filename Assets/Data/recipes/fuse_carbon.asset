@@ -27,8 +27,13 @@ MonoBehaviour:
   byproducts:
   - item: {fileID: 11400000, guid: 448089786c690e04aa8883e0ba514702, type: 2}
     quantity: 1
-  baseCraftTime: 6
-  manualCraftTime: 6
+  baseCraftTime: 15
+  manualCraftTime: 15
+  collectorSeconds: 0
+  atpPerMinute: 0
+  openingChain: 1
+  evolvesFrom: 
+  evolveGenerations: 0
   powerCostIsDynamic: 0
   fixedPowerCostEV: 30
   validBuildings:

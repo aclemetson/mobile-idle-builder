@@ -1,5 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <Style src="project://database/Assets/UI/LoadingScreen.uss?fileID=7433441132597879392&amp;guid=9a5d0a56fa6d76b499f6d1bd72f48e2b&amp;type=3#LoadingScreen"/>
+    <Style src="SignInButtons.uss"/>
     <ui:VisualElement name="loading-root" class="loading-root">
         <ui:VisualElement class="loading-content">
             <ui:Label name="loading-label" text="Loading..." class="loading-label"/>
@@ -28,6 +29,63 @@
             <ui:VisualElement name="save-choice__confirm-row" class="ls-save-choice__buttons hidden">
                 <ui:Button name="save-choice__back" text="Back" class="ls-save-choice__btn ls-save-choice__btn--secondary"/>
                 <ui:Button name="save-choice__confirm" text="Confirm" class="ls-save-choice__btn"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+
+    <!-- First sign-in on a fresh install (SignInChooserPrompt.cs): Apple (iOS), Google or guest, with the same
+         buttons as Settings (SignInButtonStyle, SignInButtons.uss). ECSLoadBridge waits while it is open. -->
+    <ui:VisualElement name="sign-in-chooser" class="ls-save-choice hidden">
+        <ui:VisualElement class="ls-save-choice__card">
+            <ui:Label text="Save your progress" class="ls-save-choice__title"/>
+            <ui:Label name="sign-in-chooser__message" text="" class="ls-save-choice__message"/>
+            <ui:VisualElement name="sign-in-chooser__buttons" class="ls-sign-in__buttons">
+                <ui:Button name="sign-in-chooser__apple" text="" class="ls-sign-in__btn hidden"/>
+                <ui:Button name="sign-in-chooser__google" text="" class="ls-sign-in__btn"/>
+                <ui:Button name="sign-in-chooser__guest" text="Play as guest" class="ls-sign-in__btn ls-sign-in__guest"/>
+            </ui:VisualElement>
+            <ui:Label name="sign-in-chooser__error" text="" class="ls-sign-in__error hidden"/>
+            <ui:Label text="You can sign in later from Settings." class="ls-sign-in__hint"/>
+        </ui:VisualElement>
+    </ui:VisualElement>
+
+    <!-- First-launch language choice (LanguagePrompt.cs, f7), before the other windows. Flags are built in code. -->
+    <ui:VisualElement name="language-choice" class="ls-save-choice hidden">
+        <ui:VisualElement class="ls-save-choice__card">
+            <ui:Label name="language-choice__title" text="" class="ls-save-choice__title"/>
+            <ui:VisualElement name="language-choice__flags" class="ls-language__flags"/>
+            <ui:Label name="language-choice__hint" text="" class="ls-sign-in__hint"/>
+        </ui:VisualElement>
+    </ui:VisualElement>
+
+    <!-- First-launch privacy choice (PrivacyConsentPrompt.cs, f2 #536). Asked once, for everyone, before GameScene
+         loads. Both toggles start off; Decline all and Accept all carry the same weight. Settings > Privacy changes it. -->
+    <ui:VisualElement name="privacy-consent" class="ls-save-choice hidden">
+        <ui:VisualElement class="ls-save-choice__card">
+            <ui:Label text="Your privacy" class="ls-save-choice__title"/>
+            <ui:Label name="privacy-consent__message" text="" class="ls-save-choice__message"/>
+            <ui:VisualElement class="ls-privacy__row">
+                <ui:VisualElement class="ls-privacy__text">
+                    <ui:Label text="Personalised ads" class="ls-privacy__label"/>
+                    <ui:Label text="Our ad partner may use your device's advertising ID to tailor the optional reward ads. Off: you still get ads, just not tailored." class="ls-privacy__detail"/>
+                </ui:VisualElement>
+                <ui:Toggle name="privacy-consent__ads" value="false" class="ls-privacy__toggle"/>
+            </ui:VisualElement>
+            <ui:VisualElement class="ls-privacy__row">
+                <ui:VisualElement class="ls-privacy__text">
+                    <ui:Label text="Gameplay analytics" class="ls-privacy__label"/>
+                    <ui:Label text="How the game is played (research, prestige, sessions), to tune its pacing. Never sold." class="ls-privacy__detail"/>
+                </ui:VisualElement>
+                <ui:Toggle name="privacy-consent__analytics" value="false" class="ls-privacy__toggle"/>
+            </ui:VisualElement>
+            <ui:VisualElement class="ls-save-choice__buttons ls-privacy__buttons">
+                <ui:Button name="privacy-consent__decline" text="Decline all" class="ls-save-choice__btn"/>
+                <ui:Button name="privacy-consent__accept" text="Accept all" class="ls-save-choice__btn"/>
+            </ui:VisualElement>
+            <ui:Button name="privacy-consent__save" text="Save my choices" class="ls-save-choice__btn ls-save-choice__btn--secondary ls-privacy__save"/>
+            <ui:VisualElement class="ls-privacy__footer">
+                <ui:Label text="You can change this any time in Settings." class="ls-sign-in__hint"/>
+                <ui:Button name="privacy-consent__policy" text="Privacy Policy" class="ls-privacy__policy"/>
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

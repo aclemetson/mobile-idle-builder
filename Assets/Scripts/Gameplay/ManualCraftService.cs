@@ -111,7 +111,7 @@ namespace MobileIdleBuilder
                 int shortBy = input.quantity * count - held;
                 if (shortBy <= 0) continue;
                 var so = ItemDatabase.Instance.Get(input.id);
-                string name = so != null && !string.IsNullOrEmpty(so.displayName) ? so.displayName : input.id;
+                string name = so != null && !string.IsNullOrEmpty(so.DisplayName) ? so.DisplayName : input.id;
                 parts.Add($"{name} ×{shortBy}");
             }
             return parts.Count == 0 ? null : string.Join(", ", parts);
@@ -157,7 +157,7 @@ namespace MobileIdleBuilder
             if (recipe == null || !recipe.requiresBuilding) return true;
 
             var types = CraftingBuildingTypes(recipe, out missingBuildingName);
-            missingBuildingName ??= "the right building";
+            missingBuildingName ??= Loc.Ui("the right building");
 
             EnsureBound();
             if (!IsReady || types.Count == 0) return false;
@@ -206,7 +206,7 @@ namespace MobileIdleBuilder
                 }
                 if (!makes) continue;
                 types.Add(b.buildingId);
-                firstName ??= b.displayName;
+                firstName ??= b.DisplayName;
             }
             return types;
         }

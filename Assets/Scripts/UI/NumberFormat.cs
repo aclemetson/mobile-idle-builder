@@ -6,6 +6,9 @@ namespace MobileIdleBuilder
     /// <summary>Pure number-to-text helpers for the HUD, so EditMode tests need no UI.</summary>
     public static class NumberFormat
     {
+        /// <summary>The player's language decides separators ("1.234,5" in Spanish); see <see cref="Loc.Culture"/>.</summary>
+        static System.Globalization.CultureInfo C => Loc.Culture;
+
         /// <summary>
         /// Compact idle-game number.
         ///   0.05 - 9.9 (not whole) -> "2.5" (one decimal, for per-second rates)
@@ -24,29 +27,29 @@ namespace MobileIdleBuilder
             if (value < 10d)
             {
                 bool whole = Math.Abs(value - Math.Round(value)) < 1e-9;
-                return whole ? Math.Round(value).ToString("N0") : value.ToString("F1");
+                return whole ? Math.Round(value).ToString("N0", C) : value.ToString("F1", C);
             }
 
             if (value < 10_000d)
-                return Math.Round(value, MidpointRounding.AwayFromZero).ToString("N0");
+                return Math.Round(value, MidpointRounding.AwayFromZero).ToString("N0", C);
 
             if (value < 1_000_000d)
-                return $"{value / 1_000.0:F1}K";
+                return (value / 1_000.0).ToString("F1", C) + "K";
 
             if (value < 1_000_000_000d)
-                return $"{value / 1_000_000.0:F2}M";
+                return (value / 1_000_000.0).ToString("F2", C) + "M";
 
             if (value < 1_000_000_000_000d)
-                return $"{value / 1_000_000_000.0:F2}B";
+                return (value / 1_000_000_000.0).ToString("F2", C) + "B";
 
             if (value < 1_000_000_000_000_000d)
-                return $"{value / 1_000_000_000_000.0:F2}T";
+                return (value / 1_000_000_000_000.0).ToString("F2", C) + "T";
 
             if (double.IsInfinity(value)) return "∞";
 
             int    exp  = (int)Math.Floor(Math.Log10(value));
             double coef = value / Math.Pow(10, exp);
-            return $"{coef:F2}×10{ToSuperscript(exp)}";
+            return coef.ToString("F2", C) + "×10" + ToSuperscript(exp);
         }
 
         /// <summary>Entropy amount with the currency glyph, e.g. "◈ 12.3K".</summary>

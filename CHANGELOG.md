@@ -43,6 +43,43 @@ Building and belt editing that works with fingers, a startup that keeps your acc
 - **Beta telemetry**: tutorial funnel (`tutorial_step`, with lifetime play time), rewarded ads by placement, store purchases, PvE league joins and finishes, and feedback-link use (#567, #580).
 - **CI security**: one UGS service account per job (Remote Config, development Cloud Code, symbol upload), so the self-hosted runner only holds the symbols key; a UGS Key Check workflow; production game-data publishes wait for approval in a protected `production` environment; internal-build AABs are kept 3 days (#534, #581, #583, #584).
 - Store readiness: iOS tracking prompt, Android crash symbols, privacy answers (#563); HUD split into sub-controllers (#286, #548-#555); Burst net-worth systems (#284, #546).
+- **Faster belts**: the belt simulation runs as a Burst job with cached lookups, for large factories on low-end phones (#277).
+
+### Research and pacing (r1, December 2026)
+- **Research split**: Main and Improvements tabs, with an improvement timer ladder (#641, #677). Improvement lines (Transportation, Surplus Containment, Overpasses, Appraisal, Grid Expansion) reset each run (#678).
+- **Prestige research tracks**: Parallel Labs (more labs at once), Research Overdrive to -75%, and Free Research on a chosen node (#679).
+- **5 s nucleons**: the opening chain runs x2.5 slower at x2.5 the prices, so entropy per second is unchanged and fewer, worthier items ride the belts (#645, #680). Quark and lepton taps every 2 s; Hydrogen and Deuterium 5 s; assembled Helium 20 s at 40, as long as the D+D route, which earns more through its gamma (#684).
+- **Ignition Drive** (prestige upgrade, +25% a level on the opening chain) and **prestige shop tiers** that open as the game progresses (#681).
+- **Build area**: the map is 22x22 and a run starts on 14x14, grown by each world's own Grid Expansion line (#686).
+- **Tutorial**: every placement step glows the intended spot and starts the building facing the right way (#686); the power steps accept a new generator or an upgrade (#685); Free Rewards wait for the first prestige and the belt button clears the hint (#684).
+- Element and isotope menu icons show the rendered belt atoms (#683).
+- Pacing plan for the first three Physics walls: about 12.4 active hours, 2.6 days with ads (#682, #687). The Item Timeline plan is checked against the game data in CI (#687).
+
+### Economy re-tier (P6, December 2026)
+- **Run simulation for every world**: the prestige pacing plan runs from the tutorial to Dyson Engineering, with the world tracks, delivery stages and shop gates modelled (#691, #695). Deep Physics is an optional branch.
+- **Upgrade-gated walls**: from Titanium to the Dyson Node, a wall's research needs prestige shop levels, so the player prestiges at the wall until they are bought; the long single grinds behind them were repriced for about 50 minutes (#693, #696). Past Silicon, a straight run used to beat prestiging.
+- **Build area per world**: every world has its own Grid Expansion line and starts on 14x14; locked tiles and the fields on them are hidden until opened. The Chemistry tutorial layout moved into the start area (#692).
+- **Mines paced by worth**: field collectors take their recipe's craft time per item (they ran at 1 s), and the Metallurgy and Engineering delivery stages were resized to match (#692).
+- Ignition Drive keeps its 5/10/20/40 prices after a cost review; fresh first-session playtest (#694).
+- Plan: the Megastructure's research on about day 80 with ads, every Chemistry-era gap under an hour.
+
+### Launch readiness and tester tools (December 2026)
+- **Prestige shop**: Expanded Vault (+20% building storage per level) and Turnkey Builder (free harvesters each run) now work; tournament achievements count promotion-zone finishes (#702).
+- **Dialogue**: Physics and Chemistry rewritten, with numbers read from the live game data; a dialogue editor for the owner (#704).
+- **Localization core**: string tables, a language picker and local number formats, with Spanish started; scroll bars, sliders and toggles restyled (#705).
+- **Spanish game text**: names, descriptions, dialogue, tutorial hints, and every menu, message and notification.
+- **Saves**: a signed-in account's save is never marked as a guest save, so it can't move into another account (#700).
+- **iOS**: app privacy manifest, and the build fails if the ad-privacy entries are missing (#701).
+- **QA lane**: a QA build variant and workflow, off until its setup is done (#703). QA and production builds compile again (#708).
+- **Tester tools**: Discord `/wipe` resets internal testers' progress at a set time (#708); game speed and prestige snapshots in the dev console (#699). `time button on` adds a clock button that switches 20x speed on and off. A prestige test plan page lists every run that breaks a wall.
+
+### Chemistry (December 2026)
+- **Crystal buildings**: all 12 Chemistry buildings are growing crystals that form what they make, with new Builder icons (#727).
+
+### Biology (c1 and c4, December 2026)
+- **Living world**: Biology starts empty, buildings feed by reach instead of belts, and floating ATP powers each craft (#717). New tutorial up to the first Glycoprotein (#716, #717).
+- **The climb**: from the first bacterium to early humans, who open Metallurgy. Population is retired and refunded (#718).
+- **Evolving**: each life form needs generations of the one before it, and earns mutations that later forms keep. Biology gets its underwater sky (#722).
 
 ### Fixes
 - The Research header no longer disappears in list mode, and no panel header shrinks under a long list (#499, #521).

@@ -13,7 +13,7 @@ namespace MobileIdleBuilder
     /// </summary>
     public static class TutorialSellPolicy
     {
-        public const string BlockedMessage = "Hold on to these, the tutorial needs them.";
+        public static string BlockedMessage => Loc.Ui("Hold on to these, the tutorial needs them.");
 
         public static bool CanSell(TutorialFlowSO flow, bool active, int stepIndex, int itemId)
         {

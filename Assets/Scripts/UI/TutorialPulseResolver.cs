@@ -6,8 +6,8 @@ namespace MobileIdleBuilder
     /// <summary>
     /// Decides which element the tutorial should pulse so the player can actually see it (#202).
     ///
-    /// A tutorial step names the button it ultimately wants tapped (e.g. "btn-place-conveyor", the
-    /// Place button on the Builder's Conveyor Belt card). That button is often not visible yet: it
+    /// A tutorial step names the button it ultimately wants tapped (e.g. "btn-place-hydrogen_gas_field", the
+    /// Place button on a Builder card). That button is often not visible yet: it
     /// lives in a closed slide panel, which is opened from the side drawer, which may be closed too.
     /// Pulsing it there shows nothing. Instead, pulse the first step of the path the player has not
     /// taken yet:
@@ -16,9 +16,10 @@ namespace MobileIdleBuilder
     ///   panel open                     -> the target itself
     /// Re-resolved every pulse cycle, so the pulse follows the player along the path.
     ///
-    /// Build-menu Place buttons are named "btn-place-&lt;building or field id&gt;" (and "btn-place-conveyor");
-    /// they only exist once the Builder list has been built, so a missing one resolves to the
-    /// Builder's own button.
+    /// Build-menu Place buttons are named "btn-place-&lt;building or field id&gt;"; they only exist once the
+    /// Builder list has been built, so a missing one resolves to the Builder's own button.
+    /// "btn-place-conveyor" is the round belt-tool button on the HUD (#649), always in the tree, so it
+    /// resolves to itself, or to the close button of an open panel that covers it.
     /// </summary>
     public static class TutorialPulseResolver
     {
@@ -46,7 +47,7 @@ namespace MobileIdleBuilder
             ["settings-panel"]      = "btn-settings", // top-bar button, not in the drawer
         };
 
-        /// <summary>Name of the Build-menu Place button for a building id, a field id for sale, or "conveyor".</summary>
+        /// <summary>Name of the Build-menu Place button for a building id or a field id for sale ("conveyor" names the HUD belt button).</summary>
         public static string PlaceButtonName(string buildingId) => PlacePrefix + buildingId;
 
         /// <summary>
@@ -98,6 +99,15 @@ namespace MobileIdleBuilder
                     return root.Q(DrawerHandle) ?? target;
                 break;
             }
+
+            // Under an open slide panel (the belt button): guide to closing the panel.
+            if (target.parent != null)
+                for (int i = target.parent.IndexOf(target) + 1; i < target.parent.childCount; i++)
+                {
+                    var above = target.parent[i];
+                    if (above.ClassListContains("slide-panel") && !IsHidden(above))
+                        return above.Q(className: "close-btn") ?? target;
+                }
 
             return target;
         }

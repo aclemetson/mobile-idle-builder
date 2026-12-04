@@ -57,11 +57,17 @@ namespace MobileIdleBuilder
                 if (pd.OutputMultiplier > 0f) globalOutputMult *= pd.OutputMultiplier;
             }
             // The live world's prestige-shop track (Fission Yield / Neutron Economy in Physics...).
+            // Living worlds: buildings eat only what is within reach, never from the player's inventory.
+            bool living = false;
             if (SystemAPI.TryGetSingleton<ActiveWorldRules>(out var wr))
             {
+                living = wr.LivingWorld != 0;
                 if (wr.SpeedMult  > 0f) globalSpeedMult  *= wr.SpeedMult;
                 if (wr.OutputMult > 0f) globalOutputMult *= wr.OutputMult;
             }
+
+            // Per-recipe speed (Ignition Drive on the opening chain); empty or absent = 1 for every recipe.
+            bool hasRecipeSpeed = SystemAPI.TryGetSingletonBuffer<RecipeSpeedBonus>(out var recipeSpeed, true);
 
             foreach (var (building, process, inputs, outputs, localIn, localOut, invConfig, entity) in
                 SystemAPI.Query<
@@ -93,7 +99,7 @@ namespace MobileIdleBuilder
                 bool hasStage = SystemAPI.HasBuffer<CraftStagingSlot>(entity);
                 DynamicBuffer<CraftStagingSlot> stage = hasStage ? SystemAPI.GetBuffer<CraftStagingSlot>(entity) : default;
                 bool useStage      = hasStage && (stage.Length > 0 || localIn.Length > 0);
-                bool useLocalInput = !useStage && localIn.Length > 0;
+                bool useLocalInput = !useStage && (localIn.Length > 0 || living);
 
                 bool satisfied = true;
                 if (useStage)
@@ -113,6 +119,16 @@ namespace MobileIdleBuilder
                     }
                 }
                 process.ValueRW.InputsSatisfied = satisfied;
+
+                // Living worlds: each craft also takes ATP. A building with its ingredients ready asks for it (AtpSystem).
+                if (living && inputs.Length > 0 && SystemAPI.HasComponent<LivingBuilding>(entity))
+                {
+                    var cell   = SystemAPI.GetComponent<LivingBuilding>(entity);
+                    bool ready = cell.Atp >= cell.AtpPerCraft;
+                    byte wants = (byte)(satisfied && !ready ? 1 : 0);
+                    if (cell.Wants != wants) { cell.Wants = wants; SystemAPI.SetComponent(entity, cell); }
+                    if (!ready) { process.ValueRW.IsCrafting = false; continue; }
+                }
 
                 // Auto-start: begin a new craft cycle whenever inputs are ready.
                 // Guard: collectors have no RecipeInputSlots and are driven by CollectorSystem;
@@ -134,7 +150,8 @@ namespace MobileIdleBuilder
                 }
 
                 // ---- Progress (scaled by available power; 0 stalls, <1 is a brownout) ----
-                process.ValueRW.Progress += deltaTime * building.ValueRO.ProductionSpeed * powerRatio * globalSpeedMult;
+                float recipeMult = hasRecipeSpeed ? RecipeSpeedBonus.Lookup(recipeSpeed, process.ValueRO.RecipeID) : 1f;
+                process.ValueRW.Progress += deltaTime * building.ValueRO.ProductionSpeed * powerRatio * globalSpeedMult * recipeMult;
 
                 if (process.ValueRO.Progress < process.ValueRO.CraftTime) continue;
 
@@ -155,6 +172,17 @@ namespace MobileIdleBuilder
                 if (canComplete)
                 {
                     // Consume inputs
+                    float geneOutput = 1f;   // Biology: the life form's genes (EvolutionSystem)
+                    if (living && SystemAPI.HasComponent<LivingBuilding>(entity))
+                    {
+                        var cell = SystemAPI.GetComponent<LivingBuilding>(entity);
+                        cell.AtpSaved += cell.AtpPerCraft * cell.AtpSaving;
+                        int back = (int)cell.AtpSaved;
+                        cell.AtpSaved -= back;
+                        cell.Atp = Unity.Mathematics.math.max(0, cell.Atp - cell.AtpPerCraft + back);
+                        if (cell.OutputMult > 0f) geneOutput = cell.OutputMult;
+                        SystemAPI.SetComponent(entity, cell);
+                    }
                     if (useStage)
                         CraftStaging.Consume(inputs, stage);
                     else
@@ -171,6 +199,7 @@ namespace MobileIdleBuilder
                     float outMult = SystemAPI.HasComponent<ManagerAssignmentData>(entity)
                         ? SystemAPI.GetComponent<ManagerAssignmentData>(entity).AppliedOutputMult
                         : 1f;
+                    outMult *= geneOutput;
                     outMult *= globalOutputMult; // global output bonuses compose on top of managers
                     // Whole crafts' worth to deposit; the leftover fraction carries to the next craft so a
                     // 1.1x bonus on a 1-item recipe pays out instead of flooring to nothing.

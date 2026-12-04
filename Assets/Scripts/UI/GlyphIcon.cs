@@ -22,10 +22,18 @@ namespace MobileIdleBuilder
         // Append only: UXML names the icon, and code may store the value.
         public enum Kind
         {
-            Close, Check, Rotate, Flip, Info, Empty, Trash, Undo,
+            Close, Check, Rotate, Flip, Info, Empty, Trash, Undo, Belt,
             // Side-drawer menu icons (#486)
             Build, Recipes, Codex, Stats, Research, Cyclotron, Upgrades, Managers, Megastructure,
             Rewards, Achievements, Worlds, Domains, Tournament, Shop,
+            // HUD gear (the U+2699 glyph boxed on iOS, whose fonts lack it)
+            Settings,
+            // Shop "Warp" tab (U+23E9 boxed on iOS too)
+            FastForward,
+            // Evolution menu (Biology)
+            Evolution,
+            // Dev console time button
+            Clock,
         }
 
         public const string UssClass     = "glyph-icon";
@@ -118,6 +126,7 @@ namespace MobileIdleBuilder
                 case Kind.Empty:  DrawEmpty(p, c, h);  break;
                 case Kind.Trash:  DrawTrash(p, c, h);  break;
                 case Kind.Undo:   DrawUndo(p, c, h);   break;
+                case Kind.Belt:   DrawBelt(p, c, h);   break;
                 case Kind.Build:         DrawBuild(p, c, h);         break;
                 case Kind.Recipes:       DrawRecipes(p, c, h);       break;
                 case Kind.Codex:         DrawCodex(p, c, h);         break;
@@ -133,6 +142,10 @@ namespace MobileIdleBuilder
                 case Kind.Domains:       DrawDomains(p, c, h);       break;
                 case Kind.Tournament:    DrawTournament(p, c, h);    break;
                 case Kind.Shop:          DrawShop(p, c, h);          break;
+                case Kind.Settings:      DrawSettings(p, c, h);      break;
+                case Kind.FastForward:   DrawFastForward(p, c, h);   break;
+                case Kind.Evolution:     DrawEvolution(p, c, h);     break;
+                case Kind.Clock:         DrawClock(p, c, h);         break;
             }
         }
 
@@ -141,6 +154,75 @@ namespace MobileIdleBuilder
         // ── Menu icons (#486). Same stroke weight and colour rules as the rest, drawn in a [-h, h] box. ──
 
         static Vector2 P(Vector2 c, float h, float x, float y) => c + new Vector2(x * h, y * h);
+
+        /// <summary>Evolution: a DNA double helix, two crossing strands with rungs.</summary>
+        static void DrawEvolution(Painter2D p, Vector2 c, float h)
+        {
+            foreach (float side in new[] { -1f, 1f })
+            {
+                p.BeginPath();
+                for (int i = 0; i <= 24; i++)
+                {
+                    float y  = -0.9f + 1.8f * i / 24f;
+                    var   pt = P(c, h, side * 0.5f * Mathf.Cos(y * Mathf.PI / 0.9f), y);
+                    if (i == 0) p.MoveTo(pt); else p.LineTo(pt);
+                }
+                p.Stroke();
+            }
+            foreach (float y in new[] { -0.9f, 0f, 0.9f })
+            {
+                p.BeginPath();
+                p.MoveTo(P(c, h, -0.5f, y));
+                p.LineTo(P(c, h, 0.5f, y));
+                p.Stroke();
+            }
+        }
+
+        /// <summary>Clock: a round face with the hands at four o'clock.</summary>
+        static void DrawClock(Painter2D p, Vector2 c, float h)
+        {
+            Circle(p, c, 0.84f * h);
+            Poly(p, c, h, false, 0f, -0.5f, 0f, 0f, 0.35f, 0.2f);
+        }
+
+        /// <summary>Fast-forward: two filled triangles pointing right, touching at the middle.</summary>
+        static void DrawFastForward(Painter2D p, Vector2 c, float h)
+        {
+            foreach (float x0 in new[] { -0.9f, 0f })
+            {
+                Poly(p, c, h, true, x0, -0.62f, x0 + 0.9f, 0f, x0, 0.62f);
+                p.Fill();
+            }
+        }
+
+        /// <summary>Gear: eight square teeth around a ring, outlined, with the axle hole as a circle.</summary>
+        static void DrawSettings(Painter2D p, Vector2 c, float h)
+        {
+            const int   teeth = 8;
+            const float outer = 0.86f, body = 0.62f, tipHalf = 9f, rootHalf = 14f;
+            float w = p.lineWidth;
+            p.lineWidth = w * 0.8f;
+            p.BeginPath();
+            for (int i = 0; i < teeth; i++)
+            {
+                float a = i * 360f / teeth;
+                Vector2 At(float deg, float r)
+                {
+                    float rad = deg * Mathf.Deg2Rad;
+                    return c + new Vector2(Mathf.Cos(rad), Mathf.Sin(rad)) * (r * h);
+                }
+                if (i == 0) p.MoveTo(At(a - rootHalf, body)); else p.LineTo(At(a - rootHalf, body));
+                p.LineTo(At(a - tipHalf, outer));
+                p.LineTo(At(a + tipHalf, outer));
+                p.LineTo(At(a + rootHalf, body));
+                p.Arc(c, body * h, new Angle(a + rootHalf, AngleUnit.Degree),
+                      new Angle(a + 360f / teeth - rootHalf, AngleUnit.Degree));
+            }
+            p.ClosePath();
+            p.Stroke();
+            Circle(p, c, 0.26f * h);
+            p.lineWidth = w;
+        }
 
         static void Poly(Painter2D p, Vector2 c, float h, bool close, params float[] xy)
         {
@@ -444,6 +526,19 @@ namespace MobileIdleBuilder
             p.Stroke();
 
             FillArrowhead(p, c + new Vector2(-0.6f * h, -0.37f * h), new Vector2(-1f, 0f), h * 0.55f);
+        }
+
+        // Conveyor belt (the HUD's belt-tool button, #649): a belt seen from above, two rails with two
+        // chevrons between them pointing the way the items move.
+        static void DrawBelt(Painter2D p, Vector2 c, float h)
+        {
+            float w = p.lineWidth;
+            p.lineWidth = w * 0.7f;                                         // rails, lighter than the arrows
+            Poly(p, c, h, false, -0.9f, -0.8f, 0.9f, -0.8f);
+            Poly(p, c, h, false, -0.9f,  0.8f, 0.9f,  0.8f);
+            p.lineWidth = w;
+            Poly(p, c, h, false, -0.6f, -0.42f, -0.18f, 0f, -0.6f, 0.42f);
+            Poly(p, c, h, false,  0.05f, -0.42f,  0.47f, 0f,  0.05f, 0.42f);
         }
 
         // A bin: a lid with a handle over a can that narrows to the bottom, with two ribs.

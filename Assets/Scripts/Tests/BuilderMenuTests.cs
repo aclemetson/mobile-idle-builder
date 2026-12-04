@@ -97,15 +97,15 @@ namespace MobileIdleBuilder.Tests
                 pages[tab] = page;
                 root.Add(page);
             }
-            var place = new Button { name = TutorialPulseResolver.PlaceButtonName("conveyor") };
+            var place = new Button { name = TutorialPulseResolver.PlaceButtonName("storage") };
             pages["logistics"].Add(place);
             pages["production"].Add(new Button());
             BuilderMenu.ShowTab(bar, pages, "production");
 
             Assert.AreEqual(BuilderMenu.TabButtonName("logistics"),
-                TutorialPulseResolver.Resolve(root, TutorialPulseResolver.PlaceButtonName("conveyor"))?.name);
+                TutorialPulseResolver.Resolve(root, TutorialPulseResolver.PlaceButtonName("storage"))?.name);
             BuilderMenu.ShowTab(bar, pages, "logistics");
-            Assert.AreSame(place, TutorialPulseResolver.Resolve(root, TutorialPulseResolver.PlaceButtonName("conveyor")));
+            Assert.AreSame(place, TutorialPulseResolver.Resolve(root, TutorialPulseResolver.PlaceButtonName("storage")));
         }
     }
 }

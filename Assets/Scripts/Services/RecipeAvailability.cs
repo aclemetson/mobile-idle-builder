@@ -12,9 +12,19 @@ namespace MobileIdleBuilder
 
         public static bool IsAvailable(RecipeSO r, System.Func<string, bool> isResearchUnlocked)
         {
-            if (r == null) return false;
+            if (r == null || !Evolution.IsOpen(r)) return false;   // a life form must evolve first (Biology)
             if (r.knownFromStart || r.requiredResearch == null) return true;
             return isResearchUnlocked != null && isResearchUnlocked(r.requiredResearch.id);
+        }
+
+        /// <summary>The first life form this building could make that is researched but has not evolved yet, or null.</summary>
+        public static LifeForm NextToEvolve(BuildingSO building)
+        {
+            if (building?.supportedRecipes == null || ResearchService.Instance == null) return null;
+            foreach (var r in building.supportedRecipes)
+                if (r != null && r.requiredResearch != null && ResearchService.Instance.IsUnlocked(r.requiredResearch.id)
+                    && !Evolution.IsOpen(r)) return Evolution.FormOf(r);
+            return null;
         }
 
         /// <summary>The building's only available recipe, or null when there are zero or several.</summary>

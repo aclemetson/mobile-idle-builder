@@ -16,8 +16,10 @@ namespace MobileIdleBuilder
         [Header("Identity")]
         public string id;               // matches game_data.json id
         public string displayName;
+        public string DisplayName => Loc.Data(displayName);
         [Tooltip("Optional short method name shown on the picker's method line (#336), e.g. 'p-p chain'.")]
         public string methodLabel;
+        public string MethodLabel => Loc.Data(methodLabel);
 
         [Header("ECS Reference")]
         public int recipeId;            // integer ID used in ECS components
@@ -40,6 +42,18 @@ namespace MobileIdleBuilder
         [Header("Timing")]
         public float baseCraftTime = 1f;
         public float manualCraftTime;           // may differ from building craft time
+        /// <summary>Seconds a field collector (Harvester, Nucleon Harvester) takes per item at level 1 on this recipe;
+        /// 0 = 1 s. The opening chain's particles take 2.5 s (#645, 5 s nucleons); every other mine 1 s.</summary>
+        public float collectorSeconds;
+        /// <summary>Living worlds: a harvester on this recipe lets out this much ATP a minute at level 1, no items.</summary>
+        public float atpPerMinute;
+        /// <summary>Quarks-to-Carbon recipe (game_data opening_chain): the Ignition Drive prestige track speeds it up,
+        /// crafting and harvesting both (RecipeSpeedTable).</summary>
+        public bool openingChain;
+        /// <summary>Life forms (Biology): the recipe id of the form this one evolves from, and how many generations of it
+        /// that takes (<see cref="Evolution"/>). Blank = not evolved.</summary>
+        public string evolvesFrom;
+        public int    evolveGenerations;
 
         [Header("Power")]
         public bool powerCostIsDynamic;         // true = calculated from atomic mass

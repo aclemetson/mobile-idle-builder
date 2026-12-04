@@ -35,6 +35,6 @@ MonoBehaviour:
   codexEntry: A stable isotope of hydrogen with one added neutron. Found naturally
     in heavy water. An essential fuel for nuclear fusion reactions alongside tritium.
   codexUnlocked: 0
-  baseSellValue: 4
+  baseSellValue: 10
   isotopeSellMultiplier: 0.8
   escapesAsEntropy: 0

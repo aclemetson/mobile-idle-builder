@@ -76,6 +76,34 @@ jobs:
           path: TestResults
           retention-days: 14
 
+  # Balance models vs game data (2026-12-02): the Item Timeline plan must price every item the way
+  # game_data.json does, and the opening chain must keep its tuned times. Standard library only, so it
+  # runs on a GitHub-hosted runner in seconds and never touches the self-hosted machine.
+  balance-checks:
+    name: Balance Checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.x'
+
+      - name: Item Timeline plan matches game data
+        run: python scripts/economy_plan.py --check
+
+      - name: Opening chain keeps its tuned times
+        run: python scripts/nucleon_pacing.py --check
+
+      - name: Field mines run at their craft time, stages sized to it
+        run: python scripts/mine_pacing.py --check
+
+      - name: Game-data translations are current
+        run: python scripts/localization/game_text.py --check
+
+      - name: Walls carry their shop gates and gap prices
+        run: python scripts/wall_gates.py --check
+
   # Pre-merge gate for PRs into a release branch: catch a duplicate / non-increasing
   # version code while the PR is still open (the build workflow re-checks as a backstop).
   version-guard:
@@ -91,6 +119,9 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.x'
+
+      - name: Test the version-code rules
+        run: python -m unittest scripts/test_check_version_code.py
 
       - name: Install Google Play API client
         run: pip install --quiet google-api-python-client google-auth

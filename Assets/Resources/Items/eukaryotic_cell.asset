@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: eukaryotic_cell
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ItemSO
   id: eukaryotic_cell
-  displayName: Eukaryotic Cell
-  symbol: Euk
+  displayName: Complex Cell
+  symbol: Cell
   icon: {fileID: 21300000, guid: ad1dfb4845436654db836a1cfaa20d45, type: 3}
   itemId: 173
   tier: 3
@@ -32,9 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: "A cell with a nucleus and specialised organelles. Larger and more
-    capable than its prokaryotic ancestors \u2014 the building block of complex life."
+  codexEntry: A cell with a nucleus, powered by the mitochondria it took in. Every
+    animal, plant and fungus is built from cells like this.
   codexUnlocked: 0
-  baseSellValue: 13000000
+  baseSellValue: 14900000
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

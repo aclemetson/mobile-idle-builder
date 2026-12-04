@@ -149,8 +149,11 @@ namespace MobileIdleBuilder
             const float kCloudTimeout = 5f;
             float cloudElapsed = 0f;
             var sm = SaveManager.Instance;
-            while (sm != null && !sm.CloudReconcileDone && ShouldKeepWaitingForCloud(sm.AwaitingSaveChoice,
-                       SaveConflictPrompt.LoadingScreenReady || SaveConflictPrompt.IsShownOnLoadingScreen,
+            // The first-launch sign-in window (SignInChooserPrompt) only ever opens on the loading screen, so it is
+            // waited on the same way: a returning player who signs in gets their cloud save, not a reload into it.
+            while (sm != null && !sm.CloudReconcileDone && ShouldKeepWaitingForCloud(
+                       sm.AwaitingSaveChoice || SignInChooserPrompt.IsOpen,
+                       SaveConflictPrompt.LoadingScreenReady || SaveConflictPrompt.IsShownOnLoadingScreen || SignInChooserPrompt.IsOpen,
                        cloudElapsed, kCloudTimeout))
             {
                 cloudElapsed += Time.unscaledDeltaTime;
@@ -254,6 +257,8 @@ namespace MobileIdleBuilder
             prestige.OutputMultiplier      = save.prestigeOutputMultiplier;
             prestige.CostReduction         = save.prestigeCostReduction;
             _prestigeQuery.SetSingleton(prestige);
+            // Per-recipe speed (Ignition Drive on the opening chain), read live by both production systems.
+            RecipeSpeedTable.Apply(_em);
 
             // Tutorial — always restore so baked defaults never clobber saved progress. This is the main
             // (Physics) tutorial's state, so make it the running flow first; LoadGrid then switches to the
@@ -483,6 +488,8 @@ namespace MobileIdleBuilder
             { 151, 109000 },  // fatty_acid
             { 153, 31800 },   // nucleotide
             { 38, 20000 },    // uranium_hexafluoride
+            // 2026-12-03 (c4): Biology climbs through animals instead.
+            { 177, 354000000 },   // population
         };
 
         /// <summary>

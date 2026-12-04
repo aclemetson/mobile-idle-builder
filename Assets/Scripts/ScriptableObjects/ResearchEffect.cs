@@ -3,12 +3,28 @@ using System.Globalization;
 
 namespace MobileIdleBuilder
 {
-    /// <summary>Kinds of research effect. Only ConveyorSpeed is wired to gameplay so far.</summary>
+    /// <summary>
+    /// Kinds of research effect. Values of one type add up across unlocked research. New values go at the end: the
+    /// research assets store the type as a number.
+    /// </summary>
     public enum ResearchEffectType
     {
+        /// <summary>Belt speed, +fraction (Transportation I-X: 0.2 each).</summary>
         ConveyorSpeed,
         /// <summary>Raises the largest stream stack (Chemistry) by this many: Gas Compression adds 4, so stacks of 1-5.</summary>
         StreamStack,
+        /// <summary>Building capacity levels opened above level 1 (Surplus Containment I-V: 1 each, so level 2..6).</summary>
+        CapacityLevel,
+        /// <summary>Tiles an overpass may cross (Overpasses I: 4, II-V: 2 each, so 4..12).</summary>
+        OverpassSpan,
+        /// <summary>Item value, +fraction of the base price (Appraisal I-X: 0.2 each).</summary>
+        ItemValue,
+        /// <summary>Rings of 2 tiles added to the buildable area (Grid Expansion I-IV: 1 each, 12x12 to 20x20).</summary>
+        BuildArea,
+        /// <summary>More ATP floating on Biology's map (ATP Reserves I-V: 5 each, so 10 to 35).</summary>
+        AtpCapacity,
+        /// <summary>ATP harvesters in Biology, +fraction (Complex Cells: 1, so twice as fast).</summary>
+        AtpSpeed,
     }
 
     /// <summary>One effect of a research node. Values of the same type add up across unlocked research.</summary>
@@ -27,9 +43,21 @@ namespace MobileIdleBuilder
             switch (effect.type)
             {
                 case ResearchEffectType.ConveyorSpeed:
-                    return "+" + Percent(effect.value) + "% belt speed";
+                    return Loc.Ui("+{0}% belt speed", Percent(effect.value));
                 case ResearchEffectType.StreamStack:
-                    return "Stack stream items up to " + StreamStackRules.Clamp(1 + (int)effect.value) + " high";
+                    return Loc.Ui("Stack stream items up to {0} high", StreamStackRules.Clamp(1 + (int)effect.value));
+                case ResearchEffectType.CapacityLevel:
+                    return Loc.Ui("+{0} building capacity level", (int)effect.value);
+                case ResearchEffectType.OverpassSpan:
+                    return Loc.Ui("+{0} overpass tiles", (int)effect.value);
+                case ResearchEffectType.ItemValue:
+                    return Loc.Ui("+{0}% item value", Percent(effect.value));
+                case ResearchEffectType.BuildArea:
+                    return Loc.Ui("Buildable area +{0} tiles wide and tall", 2 * (int)effect.value);
+                case ResearchEffectType.AtpCapacity:
+                    return Loc.Ui("+{0} ATP on the map", (int)effect.value);
+                case ResearchEffectType.AtpSpeed:
+                    return Loc.Ui("+{0}% ATP from harvesters", Percent(effect.value));
                 default:
                     return effect.type + " " + effect.value.ToString(CultureInfo.InvariantCulture);
             }

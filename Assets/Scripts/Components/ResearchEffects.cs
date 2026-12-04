@@ -17,5 +17,11 @@ namespace MobileIdleBuilder
         /// stacking (before the Gas Compression research). Read through <see cref="StreamStackRules.MaxUnlocked"/>.
         /// </summary>
         public int MaxStreamStack;
+
+        /// <summary>How much more ATP may float on a living world's map (<see cref="AtpPool.Cap"/>).</summary>
+        public int ExtraAtp;
+
+        /// <summary>Added to the speed of ATP harvesters, as a fraction (0 = none).</summary>
+        public float AtpSpeedBonus;
     }
 }

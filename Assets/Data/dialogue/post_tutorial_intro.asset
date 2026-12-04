@@ -21,9 +21,9 @@ MonoBehaviour:
     highlightTarget: 
     action: 
   - speakerName: The Architect
-    text: "The Research panel shows your next frontier. Nucleosynthesis opens the
-      rest of the periodic table \u2014 but it costs five hundred entropy. Let the
-      factory accumulate it."
+    text: The Research panel shows your next frontier. Nucleosynthesis opens the
+      rest of the periodic table, but it costs $atomic_assembly.cost entropy. Let
+      the factory accumulate it.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

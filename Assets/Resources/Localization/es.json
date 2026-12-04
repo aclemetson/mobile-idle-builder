@@ -1,0 +1,8 @@
+{
+  "entries": [
+    { "key": "settings.section.language", "text": "IDIOMA", "src": "LANGUAGE" },
+    { "key": "settings.language.partial", "text": "Traducción en curso: parte del texto sigue en inglés.", "src": "Translation in progress: some text is still in English." },
+    { "key": "language.choice.title", "text": "Elige tu idioma", "src": "Choose your language" },
+    { "key": "language.choice.hint", "text": "Puedes cambiarlo cuando quieras en Ajustes.", "src": "You can change it any time in Settings." }
+  ]
+}

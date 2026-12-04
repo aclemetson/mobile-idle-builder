@@ -289,9 +289,9 @@
    "z": 0,
    "how": "tutorial",
    "node": null,
-   "builtValue": 1.0,
+   "builtValue": 2.5,
    "inputs": [],
-   "craft": 1.0,
+   "craft": 2.5,
    "outQ": 1
   },
   {
@@ -305,9 +305,9 @@
    "z": 0,
    "how": "tutorial",
    "node": null,
-   "builtValue": 1.0,
+   "builtValue": 2.5,
    "inputs": [],
-   "craft": 1.0,
+   "craft": 2.5,
    "outQ": 1
   },
   {
@@ -321,9 +321,9 @@
    "z": 0,
    "how": "tutorial",
    "node": null,
-   "builtValue": 1.0,
+   "builtValue": 2.5,
    "inputs": [],
-   "craft": 1.0,
+   "craft": 2.5,
    "outQ": 1
   },
   {
@@ -337,9 +337,9 @@
    "z": 1,
    "how": "tutorial",
    "node": null,
-   "builtValue": 3.0,
+   "builtValue": 7.5,
    "inputs": [],
-   "craft": 1.0,
+   "craft": 2.5,
    "outQ": 1
   },
   {
@@ -353,9 +353,9 @@
    "z": 0,
    "how": "tutorial",
    "node": null,
-   "builtValue": 3.0,
+   "builtValue": 7.5,
    "inputs": [],
-   "craft": 1.0,
+   "craft": 2.5,
    "outQ": 1
   },
   {
@@ -364,12 +364,12 @@
    "world": "world_physics",
    "phase": "p_ignition",
    "status": "keep",
-   "builtDays": 0.042,
+   "builtDays": 0.02,
    "pinDay": null,
    "z": 1,
    "how": "tutorial",
    "node": null,
-   "builtValue": 4.0,
+   "builtValue": 10.0,
    "inputs": [
     {
      "item": "proton",
@@ -384,7 +384,7 @@
      "q": 1
     }
    ],
-   "craft": 2.0,
+   "craft": 5.0,
    "outQ": 1
   },
   {
@@ -393,12 +393,12 @@
    "world": "world_physics",
    "phase": "p_ignition",
    "status": "keep",
-   "builtDays": 0.002,
+   "builtDays": 0.001,
    "pinDay": null,
    "z": 1,
    "how": "tutorial",
    "node": null,
-   "builtValue": 5.0,
+   "builtValue": 12.5,
    "inputs": [
     {
      "item": "proton",
@@ -409,7 +409,7 @@
      "q": 1
     }
    ],
-   "craft": 2.0,
+   "craft": 5.0,
    "outQ": 1
   },
   {
@@ -418,12 +418,12 @@
    "world": "world_physics",
    "phase": "p_ignition",
    "status": "keep",
-   "builtDays": 0.016,
+   "builtDays": 0.007,
    "pinDay": null,
    "z": 2,
    "how": "tutorial",
    "node": null,
-   "builtValue": 15.0,
+   "builtValue": 40.0,
    "inputs": [
     {
      "item": "proton",
@@ -438,7 +438,7 @@
      "q": 2
     }
    ],
-   "craft": 4.0,
+   "craft": 20.0,
    "outQ": 1
   },
   {
@@ -447,19 +447,19 @@
    "world": "world_physics",
    "phase": "p_ignition",
    "status": "keep",
-   "builtDays": 0.1,
+   "builtDays": 0.049,
    "pinDay": null,
    "z": 6,
    "how": "tutorial",
    "node": null,
-   "builtValue": 160.0,
+   "builtValue": 400.0,
    "inputs": [
     {
      "item": "helium_4",
      "q": 3
     }
    ],
-   "craft": 6.0,
+   "craft": 15.0,
    "outQ": 1
   },
   {
@@ -486,7 +486,7 @@
    "craft": 3.0,
    "outQ": 1,
    "recipe": "capture_lithium",
-   "builtValue": 79.0
+   "builtValue": 108.0
   },
   {
    "id": "beryllium",
@@ -512,7 +512,7 @@
    "craft": 4.0,
    "outQ": 1,
    "recipe": "capture_beryllium",
-   "builtValue": 167.0
+   "builtValue": 203.0
   },
   {
    "id": "boron",
@@ -538,7 +538,7 @@
    "craft": 5.0,
    "outQ": 1,
    "recipe": "capture_boron",
-   "builtValue": 276.0
+   "builtValue": 320.0
   },
   {
    "id": "nitrogen",
@@ -546,7 +546,7 @@
    "world": "world_physics",
    "phase": "p_light1",
    "status": "keep",
-   "builtDays": 1.798,
+   "builtDays": 2.115,
    "pinDay": null,
    "z": 7,
    "how": "fusion",
@@ -564,7 +564,7 @@
    "craft": 7.0,
    "outQ": 1,
    "recipe": "capture_nitrogen",
-   "builtValue": 313.0
+   "builtValue": 561.0
   },
   {
    "id": "oxygen",
@@ -572,7 +572,7 @@
    "world": "world_physics",
    "phase": "p_light1",
    "status": "keep",
-   "builtDays": 1.798,
+   "builtDays": 2.115,
    "pinDay": null,
    "z": 8,
    "how": "fusion",
@@ -590,7 +590,7 @@
    "craft": 8.0,
    "outQ": 1,
    "recipe": "fuse_oxygen",
-   "builtValue": 351.0
+   "builtValue": 614.0
   },
   {
    "id": "neutrino",
@@ -648,7 +648,7 @@
    "craft": 9.0,
    "outQ": 1,
    "recipe": "capture_fluorine",
-   "builtValue": 563.0
+   "builtValue": 833.0
   },
   {
    "id": "neon",
@@ -674,7 +674,7 @@
    "craft": 10.0,
    "outQ": 1,
    "recipe": "fuse_neon",
-   "builtValue": 600.0
+   "builtValue": 885.0
   },
   {
    "id": "sodium",
@@ -700,7 +700,7 @@
    "craft": 11.0,
    "outQ": 1,
    "recipe": "capture_sodium",
-   "builtValue": 883.0
+   "builtValue": 1180.0
   },
   {
    "id": "magnesium",
@@ -726,7 +726,7 @@
    "craft": 12.0,
    "outQ": 1,
    "recipe": "fuse_magnesium",
-   "builtValue": 924.0
+   "builtValue": 1240.0
   },
   {
    "id": "aluminum",
@@ -752,7 +752,7 @@
    "craft": 13.0,
    "outQ": 1,
    "recipe": "capture_aluminum",
-   "builtValue": 1280.0
+   "builtValue": 1600.0
   },
   {
    "id": "silicon",
@@ -778,7 +778,7 @@
    "craft": 14.0,
    "outQ": 1,
    "recipe": "fuse_silicon",
-   "builtValue": 1400.0
+   "builtValue": 1730.0
   },
   {
    "id": "phosphorus",
@@ -804,7 +804,7 @@
    "craft": 15.0,
    "outQ": 1,
    "recipe": "capture_phosphorus",
-   "builtValue": 1900.0
+   "builtValue": 2240.0
   },
   {
    "id": "sulfur",
@@ -830,7 +830,7 @@
    "craft": 16.0,
    "outQ": 1,
    "recipe": "fuse_sulfur",
-   "builtValue": 1950.0
+   "builtValue": 2310.0
   },
   {
    "id": "chlorine",
@@ -856,7 +856,7 @@
    "craft": 17.0,
    "outQ": 1,
    "recipe": "capture_chlorine",
-   "builtValue": 2540.0
+   "builtValue": 2900.0
   },
   {
    "id": "argon",
@@ -882,7 +882,7 @@
    "craft": 20.0,
    "outQ": 1,
    "recipe": "fuse_argon",
-   "builtValue": 2660.0
+   "builtValue": 3040.0
   },
   {
    "id": "potassium",
@@ -890,7 +890,7 @@
    "world": "world_physics",
    "phase": "p_light3",
    "status": "keep",
-   "builtDays": 5.239,
+   "builtDays": 5.554,
    "pinDay": null,
    "z": 19,
    "how": "fusion",
@@ -908,7 +908,7 @@
    "craft": 19.0,
    "outQ": 1,
    "recipe": "capture_potassium",
-   "builtValue": 3350.0
+   "builtValue": 3740.0
   },
   {
    "id": "calcium",
@@ -916,7 +916,7 @@
    "world": "world_physics",
    "phase": "p_light3",
    "status": "keep",
-   "builtDays": 5.239,
+   "builtDays": 5.554,
    "pinDay": null,
    "z": 20,
    "how": "fusion",
@@ -934,7 +934,7 @@
    "craft": 20.0,
    "outQ": 1,
    "recipe": "fuse_calcium",
-   "builtValue": 3410.0
+   "builtValue": 3810.0
   },
   {
    "id": "scandium",
@@ -942,7 +942,7 @@
    "world": "world_physics",
    "phase": "p_light3",
    "status": "keep",
-   "builtDays": 5.239,
+   "builtDays": 5.554,
    "pinDay": null,
    "z": 21,
    "how": "fusion",
@@ -960,7 +960,7 @@
    "craft": 21.0,
    "outQ": 1,
    "recipe": "capture_scandium",
-   "builtValue": 4220.0
+   "builtValue": 4630.0
   },
   {
    "id": "titanium",
@@ -968,7 +968,7 @@
    "world": "world_physics",
    "phase": "p_light3",
    "status": "keep",
-   "builtDays": 5.239,
+   "builtDays": 5.554,
    "pinDay": null,
    "z": 22,
    "how": "fusion",
@@ -986,7 +986,7 @@
    "craft": 24.0,
    "outQ": 1,
    "recipe": "fuse_titanium",
-   "builtValue": 4490.0
+   "builtValue": 4910.0
   },
   {
    "id": "vanadium",
@@ -994,7 +994,7 @@
    "world": "world_physics",
    "phase": "p_light3",
    "status": "keep",
-   "builtDays": 5.345,
+   "builtDays": 5.57,
    "pinDay": null,
    "z": 23,
    "how": "fusion",
@@ -1012,7 +1012,7 @@
    "craft": 23.0,
    "outQ": 1,
    "recipe": "capture_vanadium",
-   "builtValue": 5560.0
+   "builtValue": 5990.0
   },
   {
    "id": "chromium",
@@ -1020,7 +1020,7 @@
    "world": "world_physics",
    "phase": "p_light3",
    "status": "keep",
-   "builtDays": 5.345,
+   "builtDays": 5.57,
    "pinDay": null,
    "z": 24,
    "how": "fusion",
@@ -1038,7 +1038,7 @@
    "craft": 26.0,
    "outQ": 1,
    "recipe": "fuse_chromium",
-   "builtValue": 5770.0
+   "builtValue": 6220.0
   },
   {
    "id": "manganese",
@@ -1046,7 +1046,7 @@
    "world": "world_physics",
    "phase": "p_light3",
    "status": "keep",
-   "builtDays": 5.345,
+   "builtDays": 5.57,
    "pinDay": null,
    "z": 25,
    "how": "fusion",
@@ -1064,7 +1064,7 @@
    "craft": 25.0,
    "outQ": 1,
    "recipe": "capture_manganese",
-   "builtValue": 7100.0
+   "builtValue": 7550.0
   },
   {
    "id": "uranium",
@@ -1072,7 +1072,7 @@
    "world": "world_physics",
    "phase": "p_descent",
    "status": "moved",
-   "builtDays": 5.554,
+   "builtDays": 5.61,
    "pinDay": null,
    "z": 92,
    "how": "mined source",
@@ -1088,7 +1088,7 @@
    "world": "world_physics",
    "phase": "p_descent",
    "status": "moved",
-   "builtDays": 5.554,
+   "builtDays": 5.61,
    "pinDay": null,
    "z": 90,
    "how": "decay chain",
@@ -1110,7 +1110,7 @@
    "world": "world_physics",
    "phase": "p_descent",
    "status": "moved",
-   "builtDays": 5.554,
+   "builtDays": 5.61,
    "pinDay": null,
    "z": 88,
    "how": "decay chain",
@@ -1238,7 +1238,7 @@
    "craft": 4.0,
    "outQ": 1,
    "recipe": "irradiate_thorium",
-   "builtValue": 3780.0
+   "builtValue": 3790.0
   },
   {
    "id": "protactinium",
@@ -1260,7 +1260,7 @@
    "craft": 4.0,
    "outQ": 1,
    "recipe": "decay_thorium_233",
-   "builtValue": 4050.0
+   "builtValue": 4060.0
   },
   {
    "id": "radium_227",
@@ -1286,7 +1286,7 @@
    "craft": 4.0,
    "outQ": 1,
    "recipe": "irradiate_radium",
-   "builtValue": 4140.0
+   "builtValue": 4150.0
   },
   {
    "id": "actinium",
@@ -1308,7 +1308,7 @@
    "craft": 4.0,
    "outQ": 1,
    "recipe": "decay_radium_227",
-   "builtValue": 4420.0
+   "builtValue": 4430.0
   },
   {
    "id": "radon_223",
@@ -1334,7 +1334,7 @@
    "craft": 4.0,
    "outQ": 1,
    "recipe": "irradiate_radon",
-   "builtValue": 4500.0
+   "builtValue": 4510.0
   },
   {
    "id": "francium",
@@ -1356,7 +1356,7 @@
    "craft": 4.0,
    "outQ": 1,
    "recipe": "decay_radon_223",
-   "builtValue": 4790.0
+   "builtValue": 4800.0
   },
   {
    "id": "radon_211",
@@ -1426,7 +1426,7 @@
    "craft": 4.0,
    "outQ": 1,
    "recipe": "irradiate_lead",
-   "builtValue": 5270.0
+   "builtValue": 5280.0
   },
   {
    "id": "bismuth",
@@ -1448,7 +1448,7 @@
    "craft": 4.0,
    "outQ": 1,
    "recipe": "decay_lead_209",
-   "builtValue": 5600.0
+   "builtValue": 5610.0
   },
   {
    "id": "lead_201",
@@ -1549,7 +1549,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 8950.0
+   "builtValue": 8960.0
   },
   {
    "id": "gold",
@@ -1574,7 +1574,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 12200.0
+   "builtValue": 12300.0
   },
   {
    "id": "platinum",
@@ -1599,7 +1599,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 15400.0
+   "builtValue": 15500.0
   },
   {
    "id": "iridium",
@@ -1624,7 +1624,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 18700.0
+   "builtValue": 18800.0
   },
   {
    "id": "osmium",
@@ -1649,7 +1649,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 22000.0
+   "builtValue": 22100.0
   },
   {
    "id": "rhenium",
@@ -1674,7 +1674,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 25300.0
+   "builtValue": 25400.0
   },
   {
    "id": "tungsten",
@@ -1699,7 +1699,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 28700.0
+   "builtValue": 28800.0
   },
   {
    "id": "tantalum",
@@ -1724,7 +1724,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 32100.0
+   "builtValue": 32200.0
   },
   {
    "id": "hafnium",
@@ -1749,7 +1749,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 35500.0
+   "builtValue": 35600.0
   },
   {
    "id": "lutetium",
@@ -1774,7 +1774,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 39000.0
+   "builtValue": 39100.0
   },
   {
    "id": "ytterbium",
@@ -1799,7 +1799,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 42500.0
+   "builtValue": 42600.0
   },
   {
    "id": "thulium",
@@ -1824,7 +1824,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 46100.0
+   "builtValue": 46200.0
   },
   {
    "id": "erbium",
@@ -1849,7 +1849,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 49700.0
+   "builtValue": 49800.0
   },
   {
    "id": "holmium",
@@ -1874,7 +1874,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 53400.0
+   "builtValue": 53500.0
   },
   {
    "id": "dysprosium",
@@ -1899,7 +1899,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 57100.0
+   "builtValue": 57200.0
   },
   {
    "id": "terbium",
@@ -1924,7 +1924,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 60800.0
+   "builtValue": 60900.0
   },
   {
    "id": "gadolinium",
@@ -1949,7 +1949,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 64600.0
+   "builtValue": 64700.0
   },
   {
    "id": "europium",
@@ -1974,7 +1974,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 68400.0
+   "builtValue": 68500.0
   },
   {
    "id": "samarium",
@@ -1999,7 +1999,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 72300.0
+   "builtValue": 72400.0
   },
   {
    "id": "promethium",
@@ -2024,7 +2024,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 76300.0
+   "builtValue": 76400.0
   },
   {
    "id": "neodymium",
@@ -2049,7 +2049,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 80300.0
+   "builtValue": 80400.0
   },
   {
    "id": "praseodymium",
@@ -2074,7 +2074,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 84400.0
+   "builtValue": 84500.0
   },
   {
    "id": "cerium",
@@ -2099,7 +2099,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 88600.0
+   "builtValue": 88800.0
   },
   {
    "id": "lanthanum",
@@ -2124,7 +2124,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 92800.0
+   "builtValue": 93000.0
   },
   {
    "id": "barium",
@@ -2149,7 +2149,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 97100.0
+   "builtValue": 97300.0
   },
   {
    "id": "cesium",
@@ -2174,7 +2174,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 102000.0
+   "builtValue": 103000.0
   },
   {
    "id": "xenon",
@@ -2199,7 +2199,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 107000.0
+   "builtValue": 108000.0
   },
   {
    "id": "iodine",
@@ -2224,7 +2224,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 112000.0
+   "builtValue": 113000.0
   },
   {
    "id": "tellurium",
@@ -2249,7 +2249,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 117000.0
+   "builtValue": 118000.0
   },
   {
    "id": "antimony",
@@ -2274,7 +2274,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 122000.0
+   "builtValue": 123000.0
   },
   {
    "id": "tin",
@@ -2299,7 +2299,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 127000.0
+   "builtValue": 128000.0
   },
   {
    "id": "indium",
@@ -2324,7 +2324,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 132000.0
+   "builtValue": 133000.0
   },
   {
    "id": "cadmium",
@@ -2349,7 +2349,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 137000.0
+   "builtValue": 138000.0
   },
   {
    "id": "silver",
@@ -2374,7 +2374,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 143000.0
+   "builtValue": 144000.0
   },
   {
    "id": "palladium",
@@ -2399,7 +2399,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 149000.0
+   "builtValue": 150000.0
   },
   {
    "id": "rhodium",
@@ -2424,7 +2424,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 155000.0
+   "builtValue": 156000.0
   },
   {
    "id": "ruthenium",
@@ -2449,7 +2449,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 161000.0
+   "builtValue": 162000.0
   },
   {
    "id": "technetium",
@@ -2474,7 +2474,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 167000.0
+   "builtValue": 168000.0
   },
   {
    "id": "molybdenum",
@@ -2499,7 +2499,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 173000.0
+   "builtValue": 174000.0
   },
   {
    "id": "niobium",
@@ -2524,7 +2524,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 179000.0
+   "builtValue": 180000.0
   },
   {
    "id": "zirconium",
@@ -2549,7 +2549,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 186000.0
+   "builtValue": 187000.0
   },
   {
    "id": "yttrium",
@@ -2574,7 +2574,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 193000.0
+   "builtValue": 194000.0
   },
   {
    "id": "strontium",
@@ -2599,7 +2599,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 200000.0
+   "builtValue": 201000.0
   },
   {
    "id": "rubidium",
@@ -2624,7 +2624,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 207000.0
+   "builtValue": 208000.0
   },
   {
    "id": "krypton",
@@ -2649,7 +2649,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 214000.0
+   "builtValue": 215000.0
   },
   {
    "id": "bromine",
@@ -2674,7 +2674,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 222000.0
+   "builtValue": 223000.0
   },
   {
    "id": "selenium",
@@ -2699,7 +2699,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 230000.0
+   "builtValue": 231000.0
   },
   {
    "id": "arsenic",
@@ -2724,7 +2724,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 238000.0
+   "builtValue": 239000.0
   },
   {
    "id": "germanium",
@@ -2749,7 +2749,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 246000.0
+   "builtValue": 247000.0
   },
   {
    "id": "gallium",
@@ -2774,7 +2774,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 255000.0
+   "builtValue": 256000.0
   },
   {
    "id": "zinc",
@@ -2799,7 +2799,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 264000.0
+   "builtValue": 265000.0
   },
   {
    "id": "copper",
@@ -2824,7 +2824,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 275000.0
+   "builtValue": 276000.0
   },
   {
    "id": "nickel",
@@ -2849,7 +2849,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 286000.0
+   "builtValue": 287000.0
   },
   {
    "id": "cobalt",
@@ -2874,7 +2874,7 @@
    ],
    "craft": 30.0,
    "outQ": 1,
-   "builtValue": 298000.0
+   "builtValue": 299000.0
   },
   {
    "id": "iron",
@@ -2899,7 +2899,7 @@
    ],
    "craft": 60.0,
    "outQ": 1,
-   "builtValue": 333000.0
+   "builtValue": 334000.0
   },
   {
    "id": "neptunium",
@@ -2921,7 +2921,7 @@
    "craft": 240.0,
    "outQ": 1,
    "recipe": "breed_neptunium",
-   "builtValue": 58000.0
+   "builtValue": 1150000.0
   },
   {
    "id": "plutonium",
@@ -2943,7 +2943,7 @@
    "craft": 240.0,
    "outQ": 1,
    "recipe": "breed_plutonium",
-   "builtValue": 113000.0
+   "builtValue": 2400000.0
   },
   {
    "id": "americium",
@@ -2973,7 +2973,7 @@
    "craft": 243.0,
    "outQ": 1,
    "recipe": "americium",
-   "builtValue": 66900.0
+   "builtValue": 1390000.0
   },
   {
    "id": "curium",
@@ -3003,7 +3003,7 @@
    "craft": 247.0,
    "outQ": 1,
    "recipe": "curium",
-   "builtValue": 68000.0
+   "builtValue": 1560000.0
   },
   {
    "id": "berkelium",
@@ -3033,7 +3033,7 @@
    "craft": 247.0,
    "outQ": 1,
    "recipe": "berkelium",
-   "builtValue": 68000.0
+   "builtValue": 1720000.0
   },
   {
    "id": "californium",
@@ -3063,7 +3063,7 @@
    "craft": 251.0,
    "outQ": 1,
    "recipe": "californium",
-   "builtValue": 69100.0
+   "builtValue": 1940000.0
   },
   {
    "id": "einsteinium",
@@ -3093,7 +3093,7 @@
    "craft": 252.0,
    "outQ": 1,
    "recipe": "einsteinium",
-   "builtValue": 69400.0
+   "builtValue": 2170000.0
   },
   {
    "id": "fermium",
@@ -3123,7 +3123,7 @@
    "craft": 257.0,
    "outQ": 1,
    "recipe": "fermium",
-   "builtValue": 70800.0
+   "builtValue": 2490000.0
   },
   {
    "id": "mendelevium",
@@ -3153,7 +3153,7 @@
    "craft": 258.0,
    "outQ": 1,
    "recipe": "mendelevium",
-   "builtValue": 84400.0
+   "builtValue": 2830000.0
   },
   {
    "id": "nobelium",
@@ -3183,7 +3183,7 @@
    "craft": 259.0,
    "outQ": 1,
    "recipe": "nobelium",
-   "builtValue": 84700.0
+   "builtValue": 3250000.0
   },
   {
    "id": "lawrencium",
@@ -3213,7 +3213,7 @@
    "craft": 266.0,
    "outQ": 1,
    "recipe": "lawrencium",
-   "builtValue": 87000.0
+   "builtValue": 3840000.0
   },
   {
    "id": "rutherfordium",
@@ -3243,7 +3243,7 @@
    "craft": 267.0,
    "outQ": 1,
    "recipe": "rutherfordium",
-   "builtValue": 87300.0
+   "builtValue": 4470000.0
   },
   {
    "id": "dubnium",
@@ -3273,7 +3273,7 @@
    "craft": 268.0,
    "outQ": 1,
    "recipe": "dubnium",
-   "builtValue": 87600.0
+   "builtValue": 5250000.0
   },
   {
    "id": "seaborgium",
@@ -3303,7 +3303,7 @@
    "craft": 269.0,
    "outQ": 1,
    "recipe": "seaborgium",
-   "builtValue": 88000.0
+   "builtValue": 6230000.0
   },
   {
    "id": "bohrium",
@@ -3333,7 +3333,7 @@
    "craft": 270.0,
    "outQ": 1,
    "recipe": "bohrium",
-   "builtValue": 88300.0
+   "builtValue": 7470000.0
   },
   {
    "id": "hassium",
@@ -3363,7 +3363,7 @@
    "craft": 269.0,
    "outQ": 1,
    "recipe": "hassium",
-   "builtValue": 88000.0
+   "builtValue": 8990000.0
   },
   {
    "id": "meitnerium",
@@ -3393,7 +3393,7 @@
    "craft": 278.0,
    "outQ": 1,
    "recipe": "meitnerium",
-   "builtValue": 90900.0
+   "builtValue": 11500000.0
   },
   {
    "id": "darmstadtium",
@@ -3423,7 +3423,7 @@
    "craft": 281.0,
    "outQ": 1,
    "recipe": "darmstadtium",
-   "builtValue": 91900.0
+   "builtValue": 14300000.0
   },
   {
    "id": "roentgenium",
@@ -3453,7 +3453,7 @@
    "craft": 282.0,
    "outQ": 1,
    "recipe": "roentgenium",
-   "builtValue": 110000.0
+   "builtValue": 17900000.0
   },
   {
    "id": "copernicium",
@@ -3483,7 +3483,7 @@
    "craft": 285.0,
    "outQ": 1,
    "recipe": "copernicium",
-   "builtValue": 111000.0
+   "builtValue": 23000000.0
   },
   {
    "id": "nihonium",
@@ -3513,7 +3513,7 @@
    "craft": 286.0,
    "outQ": 1,
    "recipe": "nihonium",
-   "builtValue": 112000.0
+   "builtValue": 29600000.0
   },
   {
    "id": "flerovium",
@@ -3543,7 +3543,7 @@
    "craft": 289.0,
    "outQ": 1,
    "recipe": "flerovium",
-   "builtValue": 113000.0
+   "builtValue": 39100000.0
   },
   {
    "id": "moscovium",
@@ -3573,7 +3573,7 @@
    "craft": 290.0,
    "outQ": 1,
    "recipe": "moscovium",
-   "builtValue": 113000.0
+   "builtValue": 52100000.0
   },
   {
    "id": "livermorium",
@@ -3603,7 +3603,7 @@
    "craft": 293.0,
    "outQ": 1,
    "recipe": "livermorium",
-   "builtValue": 114000.0
+   "builtValue": 71000000.0
   },
   {
    "id": "tennessine",
@@ -3633,7 +3633,7 @@
    "craft": 294.0,
    "outQ": 1,
    "recipe": "tennessine",
-   "builtValue": 115000.0
+   "builtValue": 98000000.0
   },
   {
    "id": "oganesson",
@@ -3663,7 +3663,7 @@
    "craft": 294.0,
    "outQ": 1,
    "recipe": "oganesson",
-   "builtValue": 115000.0
+   "builtValue": 181000000.0
   },
   {
    "id": "hydrogen_gas",
@@ -3671,7 +3671,7 @@
    "world": "world_chemistry",
    "phase": "c1",
    "status": "keep",
-   "builtDays": 4.427,
+   "builtDays": 4.592,
    "pinDay": null,
    "formula": "H2",
    "how": "mined source",
@@ -3687,7 +3687,7 @@
    "world": "world_chemistry",
    "phase": "c1",
    "status": "keep",
-   "builtDays": 4.427,
+   "builtDays": 4.592,
    "pinDay": null,
    "formula": "O2",
    "how": "mined source",
@@ -3703,7 +3703,7 @@
    "world": "world_chemistry",
    "phase": "c1",
    "status": "keep",
-   "builtDays": 4.427,
+   "builtDays": 4.592,
    "pinDay": null,
    "formula": "H2O",
    "how": "reaction",
@@ -3730,7 +3730,7 @@
    "world": "world_chemistry",
    "phase": "c1",
    "status": "keep",
-   "builtDays": 4.461,
+   "builtDays": 4.597,
    "pinDay": null,
    "formula": "C",
    "how": "mined source",
@@ -3746,7 +3746,7 @@
    "world": "world_chemistry",
    "phase": "c1",
    "status": "keep",
-   "builtDays": 4.461,
+   "builtDays": 4.597,
    "pinDay": null,
    "formula": "CO2",
    "how": "reaction",
@@ -3763,7 +3763,7 @@
     }
    ],
    "node": "molecular_synthesis",
-   "builtValue": 1010.0,
+   "builtValue": 1180.0,
    "craft": 25.0,
    "outQ": 1
   },
@@ -3773,7 +3773,7 @@
    "world": "world_chemistry",
    "phase": "c1",
    "status": "keep",
-   "builtDays": 4.461,
+   "builtDays": 4.597,
    "pinDay": null,
    "formula": "CH4",
    "how": "reaction",
@@ -3790,7 +3790,7 @@
     }
    ],
    "node": "molecular_synthesis",
-   "builtValue": 1830.0,
+   "builtValue": 1320.0,
    "craft": 25.0,
    "outQ": 1
   },
@@ -3800,7 +3800,7 @@
    "world": "world_chemistry",
    "phase": "c1",
    "status": "keep",
-   "builtDays": 4.499,
+   "builtDays": 4.606,
    "pinDay": null,
    "formula": "N2",
    "how": "mined source",
@@ -3816,7 +3816,7 @@
    "world": "world_chemistry",
    "phase": "c1",
    "status": "keep",
-   "builtDays": 4.499,
+   "builtDays": 4.606,
    "pinDay": null,
    "formula": "NH3",
    "how": "reaction",
@@ -3833,7 +3833,7 @@
     }
    ],
    "node": "nitrogen_fixation",
-   "builtValue": 935.0,
+   "builtValue": 1580.0,
    "craft": 72.0,
    "outQ": 2
   },
@@ -3843,7 +3843,7 @@
    "world": "world_chemistry",
    "phase": "c2",
    "status": "new",
-   "builtDays": 5.364,
+   "builtDays": 5.573,
    "pinDay": null,
    "formula": "CO",
    "how": "reaction",
@@ -3870,7 +3870,7 @@
    "world": "world_chemistry",
    "phase": "c2",
    "status": "new",
-   "builtDays": 5.364,
+   "builtDays": 5.573,
    "pinDay": null,
    "formula": "H2O2",
    "how": "reaction",
@@ -3897,7 +3897,7 @@
    "world": "world_chemistry",
    "phase": "c2",
    "status": "new",
-   "builtDays": 5.421,
+   "builtDays": 5.581,
    "pinDay": null,
    "formula": "CH2O",
    "how": "reaction",
@@ -3924,7 +3924,7 @@
    "world": "world_chemistry",
    "phase": "c2",
    "status": "new",
-   "builtDays": 5.421,
+   "builtDays": 5.581,
    "pinDay": null,
    "formula": "CH4O",
    "how": "reaction",
@@ -3951,7 +3951,7 @@
    "world": "world_chemistry",
    "phase": "c2",
    "status": "new",
-   "builtDays": 5.421,
+   "builtDays": 5.581,
    "pinDay": null,
    "formula": "CH2O2",
    "how": "reaction",
@@ -3978,7 +3978,7 @@
    "world": "world_chemistry",
    "phase": "c2",
    "status": "new",
-   "builtDays": 5.488,
+   "builtDays": 5.6,
    "pinDay": null,
    "formula": "HCN",
    "how": "reaction",
@@ -3995,7 +3995,7 @@
     }
    ],
    "node": "prebiotic_nitrogen",
-   "builtValue": 4250.0,
+   "builtValue": 4380.0,
    "craft": 30,
    "outQ": 1
   },
@@ -4005,7 +4005,7 @@
    "world": "world_chemistry",
    "phase": "c2",
    "status": "new",
-   "builtDays": 5.488,
+   "builtDays": 5.6,
    "pinDay": null,
    "formula": "CH4N2O",
    "how": "reaction",
@@ -4022,7 +4022,7 @@
     }
    ],
    "node": "prebiotic_nitrogen",
-   "builtValue": 4440.0,
+   "builtValue": 5900.0,
    "craft": 30,
    "outQ": 1
   },
@@ -4032,7 +4032,7 @@
    "world": "world_chemistry",
    "phase": "c2",
    "status": "keep",
-   "builtDays": 5.488,
+   "builtDays": 5.6,
    "pinDay": null,
    "formula": "HNO3",
    "how": "reaction",
@@ -4049,7 +4049,7 @@
     }
    ],
    "node": "prebiotic_nitrogen",
-   "builtValue": 2900.0,
+   "builtValue": 3550.0,
    "craft": 30.0,
    "outQ": 1
   },
@@ -4072,7 +4072,7 @@
     }
    ],
    "node": "hydrocarbons",
-   "builtValue": 6210.0,
+   "builtValue": 5190.0,
    "craft": 45,
    "outQ": 1
   },
@@ -4095,7 +4095,7 @@
     }
    ],
    "node": "hydrocarbons",
-   "builtValue": 6400.0,
+   "builtValue": 5380.0,
    "craft": 45,
    "outQ": 1
   },
@@ -4122,7 +4122,7 @@
     }
    ],
    "node": "hydrocarbons",
-   "builtValue": 7990.0,
+   "builtValue": 6970.0,
    "craft": 25.0,
    "outQ": 1
   },
@@ -4149,7 +4149,7 @@
     }
    ],
    "node": "alcohols_and_acids",
-   "builtValue": 8830.0,
+   "builtValue": 7810.0,
    "craft": 30.0,
    "outQ": 1
   },
@@ -4426,7 +4426,7 @@
     }
    ],
    "node": "amino_acids",
-   "builtValue": 26400.0,
+   "builtValue": 27100.0,
    "craft": 90,
    "outQ": 1
   },
@@ -4453,7 +4453,7 @@
     }
    ],
    "node": "amino_acids",
-   "builtValue": 26500.0,
+   "builtValue": 27100.0,
    "craft": 90,
    "outQ": 1
   },
@@ -4480,7 +4480,7 @@
     }
    ],
    "node": "amino_acids",
-   "builtValue": 48300.0,
+   "builtValue": 49000.0,
    "craft": 90,
    "outQ": 1
   },
@@ -4507,7 +4507,7 @@
     }
    ],
    "node": "amino_acids",
-   "builtValue": 77000.0,
+   "builtValue": 77700.0,
    "craft": 90,
    "outQ": 1
   },
@@ -4576,7 +4576,7 @@
     }
    ],
    "node": "nucleobases",
-   "builtValue": 44000.0,
+   "builtValue": 44600.0,
    "craft": 90,
    "outQ": 1
   },
@@ -4603,7 +4603,7 @@
     }
    ],
    "node": "nucleobases",
-   "builtValue": 45500.0,
+   "builtValue": 46100.0,
    "craft": 90,
    "outQ": 1
   },
@@ -4630,7 +4630,7 @@
     }
    ],
    "node": "nucleobases",
-   "builtValue": 39900.0,
+   "builtValue": 40300.0,
    "craft": 90,
    "outQ": 1
   },
@@ -4684,7 +4684,7 @@
     }
    ],
    "node": "peptides",
-   "builtValue": 134000.0,
+   "builtValue": 135000.0,
    "craft": 150,
    "outQ": 1
   },
@@ -4882,8 +4882,8 @@
    "builtDays": 6.6,
    "pinDay": null,
    "how": "dipeptides -> protein",
-   "node": "biology_lab",
-   "builtValue": 16900.0,
+   "node": "bio_proteins",
+   "builtValue": 477000.0,
    "inputs": [
     {
      "item": "dipeptide",
@@ -4903,11 +4903,35 @@
    "pinDay": null,
    "how": "glucose chains",
    "node": "biology_lab",
-   "builtValue": 97500.0,
+   "builtValue": 152000.0,
    "inputs": [
     {
      "item": "glucose",
      "q": 3
+    }
+   ],
+   "craft": 60,
+   "outQ": 1
+  },
+  {
+   "id": "glycoprotein",
+   "name": "Glycoprotein",
+   "world": "world_biology",
+   "phase": "b1",
+   "status": "new",
+   "builtDays": null,
+   "pinDay": null,
+   "how": "c4",
+   "node": "bio_glycoproteins",
+   "builtValue": 722000.0,
+   "inputs": [
+    {
+     "item": "carbohydrate",
+     "q": 1
+    },
+    {
+     "item": "protein",
+     "q": 1
     }
    ],
    "craft": 60,
@@ -4922,8 +4946,8 @@
    "builtDays": 6.6,
    "pinDay": null,
    "how": "phospholipid bilayer",
-   "node": "biology_lab",
-   "builtValue": 440000.0,
+   "node": "bio_membranes",
+   "builtValue": 1070000.0,
    "inputs": [
     {
      "item": "phospholipid",
@@ -4942,16 +4966,12 @@
    "builtDays": 6.6,
    "pinDay": null,
    "how": "AMP / nucleotides -> strand",
-   "node": "biology_lab",
-   "builtValue": 132000.0,
+   "node": "bio_nucleic_acids",
+   "builtValue": 678000.0,
    "inputs": [
     {
      "item": "amp",
      "q": 3
-    },
-    {
-     "item": "atp",
-     "q": 1
     }
    ],
    "craft": 75,
@@ -4967,7 +4987,7 @@
    "pinDay": null,
    "how": "protein + nucleic acid",
    "node": "cell_biology",
-   "builtValue": 172000.0,
+   "builtValue": 1850000.0,
    "inputs": [
     {
      "item": "protein",
@@ -4991,43 +5011,15 @@
    "pinDay": null,
    "how": "membrane + protein",
    "node": "cell_biology",
-   "builtValue": 902000.0,
+   "builtValue": 3100000.0,
    "inputs": [
     {
      "item": "lipid_membrane",
      "q": 2
     },
     {
-     "item": "protein",
+     "item": "glycoprotein",
      "q": 1
-    }
-   ],
-   "craft": 90,
-   "outQ": 1
-  },
-  {
-   "id": "mitochondria",
-   "name": "Mitochondria",
-   "world": "world_biology",
-   "phase": "b2",
-   "status": "keep",
-   "builtDays": 6.6,
-   "pinDay": null,
-   "how": "protein + membrane + ATP",
-   "node": "cell_biology",
-   "builtValue": 480000.0,
-   "inputs": [
-    {
-     "item": "protein",
-     "q": 2
-    },
-    {
-     "item": "lipid_membrane",
-     "q": 1
-    },
-    {
-     "item": "atp",
-     "q": 2
     }
    ],
    "craft": 90,
@@ -5035,7 +5027,7 @@
   },
   {
    "id": "prokaryotic_cell",
-   "name": "Prokaryotic Cell",
+   "name": "Bacterium",
    "world": "world_biology",
    "phase": "b2",
    "status": "keep",
@@ -5043,18 +5035,18 @@
    "pinDay": null,
    "how": "first cell",
    "node": "cell_biology",
-   "builtValue": 1570000.0,
+   "builtValue": 6390000.0,
    "inputs": [
+    {
+     "item": "cell_membrane",
+     "q": 1
+    },
     {
      "item": "ribosome",
      "q": 1
     },
     {
-     "item": "mitochondria",
-     "q": 1
-    },
-    {
-     "item": "cell_membrane",
+     "item": "nucleic_acid",
      "q": 1
     }
    ],
@@ -5062,16 +5054,36 @@
    "outQ": 1
   },
   {
+   "id": "mitochondria",
+   "name": "Mitochondria",
+   "world": "world_biology",
+   "phase": "b3",
+   "status": "keep",
+   "builtDays": 6.6,
+   "pinDay": null,
+   "how": "protein + membrane + ATP",
+   "node": "bio_endosymbiosis",
+   "builtValue": 7060000.0,
+   "inputs": [
+    {
+     "item": "prokaryotic_cell",
+     "q": 1
+    }
+   ],
+   "craft": 90,
+   "outQ": 1
+  },
+  {
    "id": "eukaryotic_cell",
-   "name": "Eukaryotic Cell",
+   "name": "Complex Cell",
    "world": "world_biology",
    "phase": "b3",
    "status": "keep",
    "builtDays": 6.6,
    "pinDay": null,
    "how": "cell + mitochondria",
-   "node": "multicellular_life",
-   "builtValue": 2060000.0,
+   "node": "bio_endosymbiosis",
+   "builtValue": 14900000.0,
    "inputs": [
     {
      "item": "prokaryotic_cell",
@@ -5095,7 +5107,7 @@
    "pinDay": null,
    "how": "cells",
    "node": "multicellular_life",
-   "builtValue": 8260000.0,
+   "builtValue": 34700000.0,
    "inputs": [
     {
      "item": "eukaryotic_cell",
@@ -5115,7 +5127,7 @@
    "pinDay": null,
    "how": "tissues",
    "node": "multicellular_life",
-   "builtValue": 33100000.0,
+   "builtValue": 80900000.0,
    "inputs": [
     {
      "item": "tissue",
@@ -5127,15 +5139,15 @@
   },
   {
    "id": "organism",
-   "name": "Organism",
+   "name": "Worm",
    "world": "world_biology",
    "phase": "b4",
    "status": "keep",
    "builtDays": 6.6,
    "pinDay": null,
    "how": "organs",
-   "node": "ecosystems",
-   "builtValue": 133000000.0,
+   "node": "bio_animals",
+   "builtValue": 180000000.0,
    "inputs": [
     {
      "item": "organ",
@@ -5146,20 +5158,80 @@
    "outQ": 1
   },
   {
-   "id": "population",
-   "name": "Population",
+   "id": "fish",
+   "name": "Fish",
    "world": "world_biology",
    "phase": "b4",
-   "status": "keep",
-   "builtDays": 6.6,
+   "status": "new",
+   "builtDays": null,
    "pinDay": null,
-   "how": "organisms",
-   "node": "ecosystems",
-   "builtValue": 666000000.0,
+   "how": "c4",
+   "node": "bio_animals",
+   "builtValue": 199000000.0,
    "inputs": [
     {
      "item": "organism",
-     "q": 2
+     "q": 1
+    }
+   ],
+   "craft": 900,
+   "outQ": 1
+  },
+  {
+   "id": "amphibian",
+   "name": "Amphibian",
+   "world": "world_biology",
+   "phase": "b4",
+   "status": "new",
+   "builtDays": null,
+   "pinDay": null,
+   "how": "c4",
+   "node": "bio_land_animals",
+   "builtValue": 221000000.0,
+   "inputs": [
+    {
+     "item": "fish",
+     "q": 1
+    }
+   ],
+   "craft": 1000,
+   "outQ": 1
+  },
+  {
+   "id": "reptile",
+   "name": "Reptile",
+   "world": "world_biology",
+   "phase": "b4",
+   "status": "new",
+   "builtDays": null,
+   "pinDay": null,
+   "how": "c4",
+   "node": "bio_land_animals",
+   "builtValue": 246000000.0,
+   "inputs": [
+    {
+     "item": "amphibian",
+     "q": 1
+    }
+   ],
+   "craft": 1100,
+   "outQ": 1
+  },
+  {
+   "id": "mammal",
+   "name": "Mammal",
+   "world": "world_biology",
+   "phase": "b4",
+   "status": "new",
+   "builtDays": null,
+   "pinDay": null,
+   "how": "c4",
+   "node": "bio_mammals",
+   "builtValue": 276000000.0,
+   "inputs": [
+    {
+     "item": "reptile",
+     "q": 1
     }
    ],
    "craft": 1200,
@@ -5175,14 +5247,50 @@
    "pinDay": null,
    "how": "Biology capstone",
    "node": "ecosystems",
-   "builtValue": 3340000000.0,
+   "builtValue": 1030000000.0,
    "inputs": [
     {
-     "item": "population",
-     "q": 3
+     "item": "fish",
+     "q": 1
+    },
+    {
+     "item": "amphibian",
+     "q": 1
+    },
+    {
+     "item": "reptile",
+     "q": 1
+    },
+    {
+     "item": "mammal",
+     "q": 1
     }
    ],
    "craft": 1800,
+   "outQ": 1
+  },
+  {
+   "id": "early_humans",
+   "name": "Early Humans",
+   "world": "world_biology",
+   "phase": "b4",
+   "status": "new",
+   "builtDays": null,
+   "pinDay": null,
+   "how": "c4",
+   "node": "bio_early_humans",
+   "builtValue": 1450000000.0,
+   "inputs": [
+    {
+     "item": "mammal",
+     "q": 1
+    },
+    {
+     "item": "ecosystem",
+     "q": 1
+    }
+   ],
+   "craft": 2400,
    "outQ": 1
   },
   {
@@ -5191,11 +5299,11 @@
    "world": "world_metallurgy",
    "phase": "m1",
    "status": "new",
-   "builtDays": null,
+   "builtDays": 6.6,
    "pinDay": null,
    "how": "mined ore, Fe2O3",
    "node": "ore_prospecting",
-   "builtValue": null,
+   "builtValue": 3480000.0,
    "inputs": [],
    "craft": 60,
    "outQ": 1
@@ -5210,7 +5318,7 @@
    "pinDay": null,
    "how": "quartz sand",
    "node": "ore_prospecting",
-   "builtValue": 2970.0,
+   "builtValue": 3000000.0,
    "inputs": [],
    "craft": 45,
    "outQ": 1
@@ -5221,11 +5329,11 @@
    "world": "world_metallurgy",
    "phase": "m1",
    "status": "new",
-   "builtDays": null,
+   "builtDays": 6.6,
    "pinDay": null,
    "how": "mined, carbon for steel and fibre",
    "node": "ore_prospecting",
-   "builtValue": null,
+   "builtValue": 4250000.0,
    "inputs": [],
    "craft": 60,
    "outQ": 1
@@ -5236,11 +5344,11 @@
    "world": "world_metallurgy",
    "phase": "m1",
    "status": "new",
-   "builtDays": null,
+   "builtDays": 6.6,
    "pinDay": null,
    "how": "mined ore",
    "node": "base_metals",
-   "builtValue": null,
+   "builtValue": 5690000.0,
    "inputs": [],
    "craft": 75,
    "outQ": 1
@@ -5251,11 +5359,11 @@
    "world": "world_metallurgy",
    "phase": "m1",
    "status": "new",
-   "builtDays": null,
+   "builtDays": 6.6,
    "pinDay": null,
    "how": "mined ore, CuFeS2",
    "node": "base_metals",
-   "builtValue": null,
+   "builtValue": 7360000.0,
    "inputs": [],
    "craft": 90,
    "outQ": 1
@@ -5266,11 +5374,11 @@
    "world": "world_metallurgy",
    "phase": "m1",
    "status": "new",
-   "builtDays": null,
+   "builtDays": 6.6,
    "pinDay": null,
    "how": "mined ore, TiO2",
    "node": "base_metals",
-   "builtValue": null,
+   "builtValue": 10700000.0,
    "inputs": [],
    "craft": 120,
    "outQ": 1
@@ -5285,7 +5393,7 @@
    "pinDay": null,
    "how": "roasted ore",
    "node": "roasting",
-   "builtValue": 669000.0,
+   "builtValue": 16100000.0,
    "inputs": [
     {
      "item": "hematite",
@@ -5305,7 +5413,7 @@
    "pinDay": null,
    "how": "iron + carbon",
    "node": "steelmaking",
-   "builtValue": 3370000.0,
+   "builtValue": 82900000.0,
    "inputs": [
     {
      "item": "iron_oxide",
@@ -5325,11 +5433,11 @@
    "world": "world_metallurgy",
    "phase": "m2",
    "status": "new",
-   "builtDays": null,
+   "builtDays": 6.6,
    "pinDay": null,
    "how": "electrolysis of bauxite",
    "node": "electrolysis",
-   "builtValue": null,
+   "builtValue": 37800000.0,
    "inputs": [
     {
      "item": "bauxite",
@@ -5345,11 +5453,11 @@
    "world": "world_metallurgy",
    "phase": "m2",
    "status": "new",
-   "builtDays": null,
+   "builtDays": 6.6,
    "pinDay": null,
    "how": "smelted chalcopyrite",
    "node": "electrolysis",
-   "builtValue": null,
+   "builtValue": 44000000.0,
    "inputs": [
     {
      "item": "chalcopyrite",
@@ -5369,7 +5477,7 @@
    "pinDay": null,
    "how": "Kroll process",
    "node": "light_alloys",
-   "builtValue": 2720000.0,
+   "builtValue": 177000000.0,
    "inputs": [
     {
      "item": "rutile",
@@ -5393,7 +5501,7 @@
    "pinDay": null,
    "how": "graphite fibre",
    "node": "light_alloys",
-   "builtValue": 43300.0,
+   "builtValue": 140000000.0,
    "inputs": [
     {
      "item": "coal",
@@ -5413,7 +5521,7 @@
    "pinDay": null,
    "how": "silica + hydrogen gas",
    "node": "semiconductors",
-   "builtValue": 63700.0,
+   "builtValue": 203000000.0,
    "inputs": [
     {
      "item": "silica",
@@ -5433,7 +5541,7 @@
    "pinDay": null,
    "how": "silica gel, dried",
    "node": "semiconductors",
-   "builtValue": 67100.0,
+   "builtValue": 241000000.0,
    "inputs": [
     {
      "item": "silica",
@@ -5453,7 +5561,7 @@
    "pinDay": null,
    "how": "alloy + cooling",
    "node": "superconductors",
-   "builtValue": 259000.0,
+   "builtValue": 581000000.0,
    "inputs": [
     {
      "item": "copper_wire",
@@ -5477,7 +5585,7 @@
    "pinDay": null,
    "how": "Metallurgy capstone",
    "node": "metamaterials",
-   "builtValue": 726000.0,
+   "builtValue": 2690000000.0,
    "inputs": [
     {
      "item": "superconductor",
@@ -5497,10 +5605,10 @@
    "world": "world_engineering",
    "phase": "e1",
    "status": "new",
-   "builtDays": null,
+   "builtDays": 6.6,
    "pinDay": null,
    "how": "wafer + copper wire",
-   "builtValue": null,
+   "builtValue": 2240000000.0,
    "inputs": [
     {
      "item": "semiconductor_wafer",
@@ -5523,7 +5631,7 @@
    "builtDays": 6.6,
    "pinDay": null,
    "how": "circuit + superconductor",
-   "builtValue": 1260000.0,
+   "builtValue": 8190000000.0,
    "inputs": [
     {
      "item": "circuit_board",
@@ -5546,7 +5654,7 @@
    "builtDays": 6.6,
    "pinDay": null,
    "how": "superconducting magnet",
-   "builtValue": 9040000.0,
+   "builtValue": 5970000000.0,
    "inputs": [
     {
      "item": "superconductor",
@@ -5569,7 +5677,7 @@
    "builtDays": 6.6,
    "pinDay": null,
    "how": "titanium + carbon fiber",
-   "builtValue": 55000000.0,
+   "builtValue": 7870000000.0,
    "inputs": [
     {
      "item": "titanium_alloy",
@@ -5596,7 +5704,7 @@
    "builtDays": 6.6,
    "pinDay": null,
    "how": "containment + deep physics",
-   "builtValue": 3230000.0,
+   "builtValue": 13700000000.0,
    "inputs": [
     {
      "item": "plasma_containment_ring",
@@ -5619,7 +5727,7 @@
    "builtDays": 6.6,
    "pinDay": null,
    "how": "metamaterial + processor",
-   "builtValue": 120000000.0,
+   "builtValue": 33600000000.0,
    "inputs": [
     {
      "item": "metamaterial",
@@ -5642,7 +5750,7 @@
    "builtDays": 6.6,
    "pinDay": null,
    "how": "every world's capstone",
-   "builtValue": 22300000.0,
+   "builtValue": 94400000000.0,
    "inputs": [
     {
      "item": "graviton_lens",

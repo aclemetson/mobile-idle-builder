@@ -128,6 +128,9 @@ namespace MobileIdleBuilder
                 GameLogger.Info($"[TutorialSystem] Step '{step.id}' rewarded {step.rewardEntropy} entropy.");
             }
 
+            if (step.rewardItems != null)
+                foreach (var gift in step.rewardItems) StockHarvester(gift, ref state);
+
             tutorial.CurrentStepIndex++;
 
             if (tutorial.CurrentStepIndex >= flow.steps.Length)
@@ -139,6 +142,17 @@ namespace MobileIdleBuilder
                 ? flow.steps[tutorial.CurrentStepIndex].id
                 : "(complete)";
             GameLogger.Debug($"[TutorialSystem] Advanced to step {tutorial.CurrentStepIndex}: {nextId}");
+        }
+
+        private void StockHarvester(ItemCountReq gift, ref SystemState state)
+        {
+            foreach (var (makes, output) in SystemAPI.Query<DynamicBuffer<RecipeOutputSlot>, DynamicBuffer<BuildingOutputSlot>>()
+                         .WithAll<LivingBuilding, CollectorData>())
+            {
+                if (makes.Length == 0 || makes[0].ItemID != gift.itemId) continue;
+                SlotBufferUtils.AddToOutputBuffer(output, gift.itemId, gift.quantity);
+                return;
+            }
         }
 
         /// <summary>
@@ -161,6 +175,11 @@ namespace MobileIdleBuilder
         }
 
         // ── Condition evaluator ───────────────────────────────────────────────
+
+        /// <summary>True when the building stands on <paramref name="cell"/> (its anchor cell, GridPosition).</summary>
+        private bool OnCell(Entity e, UnityEngine.Vector2Int cell, ref SystemState state) =>
+            SystemAPI.HasComponent<GridPosition>(e)
+            && SystemAPI.GetComponent<GridPosition>(e).Cell.Equals(new Unity.Mathematics.int2(cell.x, cell.y));
 
         private bool EvaluateCondition(TutorialConditionDef c,
             DynamicBuffer<InventorySlot> inv, ref SystemState state)
@@ -238,6 +257,7 @@ namespace MobileIdleBuilder
                     foreach (var (bd, rp, e) in SystemAPI.Query<RefRO<BuildingData>, RefRO<RecipeProcessData>>()
                                                          .WithEntityAccess())
                         if (MatchesTarget(c, bd.ValueRO, e, ref state) && rp.ValueRO.RecipeID == c.recipeId
+                            && (!c.requireCell || OnCell(e, c.cell, ref state))
                             && ++have >= need)
                             return true;
                     return false;
@@ -266,6 +286,12 @@ namespace MobileIdleBuilder
                     return false;
                 }
 
+                case ConditionType.PowerSatisfied:
+                    // Either a new generator or an upgraded one will do: the step only asks that the grid
+                    // covers its draw and reaches every building that needs power.
+                    return SystemAPI.TryGetSingleton<PowerGridState>(out var grid)
+                           && PowerSatisfied(grid.Supply, grid.Draw, grid.DisconnectedCount);
+
                 case ConditionType.ItemCraftedMin:
                     // Automated output belted to the Demon is sold before it can reach the inventory,
                     // so count crafts. Holding the item also counts (Empty output, or a craft from a
@@ -280,6 +306,10 @@ namespace MobileIdleBuilder
                     return false;
             }
         }
+
+        /// <summary>True when generators make at least the draw and no building that needs power is out of range.</summary>
+        internal static bool PowerSatisfied(float supply, float draw, int disconnected) =>
+            supply > 0f && supply >= draw && disconnected == 0;
 
         // ── Belt links ────────────────────────────────────────────────────────
 

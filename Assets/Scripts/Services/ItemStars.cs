@@ -70,8 +70,33 @@ namespace MobileIdleBuilder
         public static float Multiplier(int itemId)
         {
             Sync(LiveSave());
-            if (s_byItemId.Count == 0) return 1f;
-            return s_byItemId.TryGetValue(itemId, out int n) ? MultiplierFor(n, s_bonusPerStar) : 1f;
+            float research = 1f + s_researchValueBonus;
+            if (s_byItemId.Count == 0) return research;
+            return s_byItemId.TryGetValue(itemId, out int n) ? MultiplierFor(n, s_bonusPerStar) * research : research;
+        }
+
+        // ── Appraisal research (#641 lines, 2026-12-01) ─────────────────────────
+        // The Appraisal line raises every item's value by a fraction of its price (0.2 a level). It multiplies the
+        // starred price: stars add to the base price, Appraisal scales the result. It rides this multiplier so every
+        // price path (Demon, Calorimeter, surplus sales, stored-item and inventory net worth, the idle snapshot,
+        // the ECS price table) gets it. Escaping byproduct entropy is baked into ECS and stays unboosted, as with stars.
+
+        static float s_researchValueBonus;
+
+        /// <summary>The Appraisal research total now (0 = none): +fraction of every item's price.</summary>
+        public static float ResearchValueBonus => s_researchValueBonus;
+
+        /// <summary>
+        /// Set by ResearchService whenever research effects change (unlock, load, prestige). A change bumps
+        /// <see cref="Stamp"/> so the ECS price table rebuilds, and raises <see cref="OnChanged"/>.
+        /// </summary>
+        public static void SetResearchValueBonus(float bonus)
+        {
+            bonus = Math.Max(0f, bonus);
+            if (Math.Abs(bonus - s_researchValueBonus) < 1e-6f) return;
+            s_researchValueBonus = bonus;
+            s_rebuilds++;
+            OnChanged?.Invoke();
         }
 
         /// <summary>

@@ -30,6 +30,8 @@ MonoBehaviour:
   baseOutputEV: 0
   influenceRadiusTiles: 0
   linkRadiusTiles: 0
+  reachTiles: 0
+  atpPerCraft: 0
   isSpring: 0
   streamFlow: 0
   flowDraw: 4
@@ -109,6 +111,14 @@ MonoBehaviour:
     maxOutputItems: 2500
     costBaseCurrency: 17500000
     costPrestigeCurrency: 0
+  - level: 5
+    maxOutputItems: 12500
+    costBaseCurrency: 70000000
+    costPrestigeCurrency: 0
+  - level: 6
+    maxOutputItems: 62500
+    costBaseCurrency: 280000000
+    costPrestigeCurrency: 0
   inputUpgradeLevels:
   - level: 2
     maxInputItems: 120
@@ -121,6 +131,14 @@ MonoBehaviour:
   - level: 4
     maxInputItems: 1500
     costBaseCurrency: 17500000
+    costPrestigeCurrency: 0
+  - level: 5
+    maxInputItems: 6000
+    costBaseCurrency: 70000000
+    costPrestigeCurrency: 0
+  - level: 6
+    maxInputItems: 24000
+    costBaseCurrency: 280000000
     costPrestigeCurrency: 0
   hasSpecialUpgrade: 0
   specialUpgrade: {fileID: 0}

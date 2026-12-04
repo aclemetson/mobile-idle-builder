@@ -25,7 +25,11 @@ MonoBehaviour:
   treeY: -1
   requiredWorld: world_engineering
   world: world_engineering
-  costBaseCurrency: 4740000000000
+  track: 0
+  requiredUpgrades:
+  - upgradeId: precision
+    level: 5
+  costBaseCurrency: 418000000000
   costPrestigeCurrency: 0
   durationSeconds: 3600
   fieldCooldownMult: 1

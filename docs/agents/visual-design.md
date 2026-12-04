@@ -9,6 +9,7 @@
 > Physics particles and atoms reworked into energy constructs (EnergyGlow) 2026-11-29.
 > The eleven Physics buildings reworked into energy constructs (EnergyConstructStructure) 2026-11-29.
 > Chemistry storm sky (ChemSky), energy molecules and molecule icons rendered from them 2026-11-29.
+> Chemistry buildings became growing crystals (CrystalStructure) 2026-12-04.
 
 How buildings and field structures are rendered, and the art direction they should follow.
 Read this when touching structure visuals, procedural geometry, or shaders.
@@ -51,8 +52,9 @@ building prefabs. Two patterns:
 
 ## Item tile icons (2D menu sprites)
 
-Every `ItemSO` has a **periodic-table tile sprite** used in the HUD menus (not the 3D
-scene). These are 2D UI Toolkit sprites — no custom shader, so the Android magenta rules
+Every `ItemSO` has a menu sprite used in the HUD menus (not the 3D scene). Items with a belt
+visual (particles, molecules, feedstocks and, since 2026-12-01, every element and isotope) use a
+render of it (`ParticleIconRenderer`, below); the rest get a **periodic-table tile sprite**. These are 2D UI Toolkit sprites — no custom shader, so the Android magenta rules
 above do not apply.
 
 - **Generator:** `MobileIdleBuilder/Generate Element Icons` (`Assets/Scripts/Editor/ElementIconGenerator.cs`)
@@ -224,7 +226,7 @@ under a child whose local Y points at the camera (`Toward`), so they turn in the
   per id) and never billboards the 3D particles.
 - All three shaders (BeltParticle, ElectronCloud, EnergyGlow) are in `m_AlwaysIncludedShaders`. Tests: `Assets/Scripts/Tests/BeltItemVisualsTests.cs`.
 - `BeltParticle.shader` now serves molecules, diatomic bond sticks and the frost droplet; `ElectronCloud.shader` the stream-stack auras.
-- **Particle menu icons** are renders of these visuals (`MobileIdleBuilder/Generate Particle Icons`, `ParticleIconRenderer`: drawn on black, glow becomes alpha, written over `Assets/Art/Icons/Elements/{id}.png`). `ElementIconGenerator` skips those nine ids; elements and isotopes keep their periodic-table tiles.
+- **Particle menu icons** are renders of these visuals (`MobileIdleBuilder/Generate Particle Icons`, `ParticleIconRenderer`: drawn on black, glow becomes alpha, written over `Assets/Art/Icons/Elements/{id}.png`). Molecules and feedstocks use `Generate Molecule Icons`, and elements and isotopes use `Generate Atom Icons` (2026-12-01: the Recipes panel's Elements tab shows the atom the player sees on the belt). Every rendered id is listed in `Assets/Art/Icons/rendered_icons.txt`, and `ElementIconGenerator` skips them. Re-run the matching menu, then Import Game Data, after changing a belt visual or adding an item.
 - **Chemistry feedstocks (2026-11-27):** the mined raw resources reuse the Physics atoms (`BeltItemVisuals.Feedstocks`, `BuildFeedstock`): `graphite` is the carbon atom; `hydrogen_gas`, `oxygen_gas` and `nitrogen_gas` are two atoms side by side, outer shells overlapping (nuclei `DiatomicSpacing` = 1.4 ring radii apart), the pair shrunk to `DiatomicWidth` 0.40 tiles, joined by electron-teal bond sticks, one per shared pair (H-H 1, O=O 2, N≡N 3, `BondMesh`, `BondGap` 0.03). Facing Camera, like atoms. Other Chemistry minerals (sulfur, phosphorus, salts) keep their icon tiles.
 - **Stream stacks (2026-11-27):** a stack carrying n > 1 units glows (`SetStackAura`, an ElectronCloud halo of radius `StackAuraRadius` 0.21, kept the same size around every kind of item) in `StreamStackRules.StackColor(n)`: green 2, blue 3, purple 4, gold 5 (loot-rarity order), and draws x`VisualScale` (+8% per extra unit). The inspector's stack buttons use the same colour (outline, filled when chosen), so the colour is one source.
 
@@ -282,8 +284,7 @@ warmer overall and spins a little faster. Used by **any building carrying `Demon
 
 Wiring: `BuildingVisualizer.Refresh()` Pass 2 detects sinks via `em.HasComponent<DemonTag>(entity)` and scales the host to the
 footprint, so one local unit spans it. **No port arrows:** Pass 3 skips them for the sink (embers show where items enter).
-Preview: the dev scene `Assets/Scenes/Dev/ChemBuildingPreview.unity` has a demon to the right; tick **Demon View** on the
-ChemBuildingPreview component during Play. The Fusion Reactor still uses `EntropySinkTorus.shader` for its plasma.
+Preview: the dev scene `Assets/Scenes/Dev/ChemBuildingPreview.unity` shows a demon: press **3** during Play. The Fusion Reactor still uses `EntropySinkTorus.shader` for its plasma.
 
 ### Belt Splitter "river meeting a rock" structure
 The belt's field lattice forks around a teardrop rock with its point upstream; a 3-way uses two smaller rocks with a
@@ -311,7 +312,7 @@ the camera to the theme's solid `background_color`; a known id shows an animated
 |---|---|---|---|
 | `space` | Physics | `SpaceSky` | stars, nebulae, galaxies, lensing black hole, shooting stars |
 | `chemistry` | Chemistry | `ChemSky` | primordial-Earth storm (chosen 2026-11-29): amber-lit cloud sea on a plane far below (the usual downward camera sees it through the 70% tiles), in-cloud lightning (hashed cells, 4-14 s periods, double flicker), magma glow through rare gaps, amber haze above the horizon |
-| (none yet) | Biology | `BioSky` | concept saved for Biology, **not wired**: deep water, light shafts, caustic threads on the floor, rising bubbles. To use it add a `Skies` entry, put it in Always Included Shaders and set the theme |
+| `biology` | Biology | `BioSky` | deep water: light shafts, caustic threads on the floor, rising bubbles (wired 2026-12-04) |
 
 To add a sky: write the shader (view direction only, `_SkyTime` for motion), add it to `Skies` and to Always Included
 Shaders (`SpaceBackdropTests.EverySky_ShaderExistsAndIsAlwaysIncluded` checks), and set the world's `backdrop`. One
@@ -331,9 +332,9 @@ runtime material per id is cached; only the space sky gets meteors.
   follow-up) spawns a meteor in one of two slots (`_Meteor0/1` = start dir + t0, `_Meteor0V/1V` = arc + duration),
   aimed inside the camera's current view by the pure `MakeMeteor` (unit-tested in `SpaceBackdropTests`).
 - **See-through ground:** tiles use the transparent `TileMaterial`, so a theme's `tile_color` alpha (`#RRGGBBAA`)
-  lets the sky show through. Physics uses `#1e2233b3` and Chemistry `#123039b3` (70%); field tiles lerp toward an opaque colour, so they
+  lets the sky show through. Physics uses `#1e2233b3`, Chemistry `#123039b3` and Biology `#17301cb3` (70%); field tiles lerp toward an opaque colour, so they
   stay a little more solid.
-- **Preview:** the dev showroom (`ChemBuildingPreview`, tick Chemistry View) shows the Chemistry sky behind every
+- **Preview:** the dev showroom (`ChemBuildingPreview`, press **4** during Play) shows the Chemistry sky behind every
   energy molecule. Without Play mode: render a temp camera with `cullingMask = 0` and the material as
   `RenderSettings.skybox` via `RenderPipeline.SubmitRenderRequest`, setting `_SkyTime` by hand.
 - **Cost:** full-screen procedural noise, but it only shades pixels the map does not cover. If device frame
@@ -425,7 +426,7 @@ door fixtures and a flare on the production tick (DROP in `RecipeProcessData.Pro
   | Decay Chamber (2x2) | faint field dome, unstable nucleus, bubble-chamber tracks (beta curls, alpha stubs, gamma wave) | random decay flashes (and on each craft) re-aim the tracks |
   | Fission Reactor (`FissionReactor`) | uranium core, neutron chain branching outward, Cherenkov-blue pool and vessel rings | pulses run out along the chain |
 
-  Preview: `Assets/Scenes/Dev/ChemBuildingPreview.unity`, tick **Physics View** on ChemBuildingPreview during Play (each
+  Preview: `Assets/Scenes/Dev/ChemBuildingPreview.unity`, press **2** during Play (each
   construct runs a fake craft cycle). Building icons come from `MobileIdleBuilder/Generate Building Icons`, which turns the
   additive glow into alpha (`GlowIntoAlpha`) and frames energy constructs by their footprint.
 - **Molecular Synthesizer — "bonded molecule"** (`MolecularSynthesizerStructure`, 1×1): a solid teal
@@ -446,7 +447,8 @@ door fixtures and a flare on the production tick (DROP in `RecipeProcessData.Pro
   uv.y as the distance from the centre, so the light ripples move outward. Concepts (A rock pool, B wellhead, C geyser,
   D crystal) were built in Blender 2026-11-22; the player chose A.
 - **Stream joins (2026-11-29)**: a Spring's spill flares to exactly the channel's width (`WaterWidthFrac`) at the cell edge; a Spring or Storage output pouring into a stream tile that already has a way in is drawn as a junction arm (`ConveyorVisualizer.CollectSourceSides`); every ribbon's end cross-sections use the exact travel direction, so bends meet the next tile along the edge (they used to tilt a few degrees, leaving a wedge gap); and `StreamWater` is fully opaque (`_Alpha` 1), since at 0.95 the bright gaps between grid tiles showed through where water pieces meet.
-- **Chemistry art direction (2026-11-29)**: Chemistry is macroscopic, so its buildings are **real equipment** (steel, brass,
+- **Chemistry art direction (2026-11-29, replaced by the crystals below on 2026-12-04; the game no longer builds the Calorimeter,
+  real-equipment and cycle models described here, but their code is still in the project)**: Chemistry is macroscopic, so its buildings are **real equipment** (steel, brass,
   copper, glass, ceramic) and the energy of each process is drawn in the field-skin language (`FieldEnergy` shader).
   Concepts: `scripts/calorimeter_concepts/` and `scripts/chem_buildings/` (renders gitignored). `FieldEnergyAccent`
   (in `ChemEquipmentStructure.cs`) puts a shared field-concept mesh (`FieldEnergyMeshBuilder.GetShared`) on a building
@@ -476,6 +478,25 @@ door fixtures and a flare on the production tick (DROP in `RecipeProcessData.Pro
   ribbon (uv.y, repeating a whole number of times per cell) that scroll with `_BeltPhase`, so the light moves with the items
   and bends never shear it. `ConveyorVisualizer.GetStreamMaterial` falls back to the blue-recoloured lattice if the shader is
   missing. Fallback look if F2 doesn't work out: concept F1 (rippled current, foam streaks along the flow).
+- **Chemistry crystals (2026-12-04, all 12 Chemistry buildings)**: each building is a different growing
+  mineral doing its own reaction (`CrystalStructure`, one class switching on kind). Approved mockups:
+  `scripts/chem_matter/mockup_chem_crystal.py`. On a real building the crystal shows what its recipe makes (`RecipeOutputSlot`),
+  Storage fills with light as its loop fills (ring green while the loop runs a complete cycle, amber otherwise) and the
+  Calorimeter heats up with its burn rate. Crystals get ground arrows, no port holes. `CrystalMeshBuilder` makes
+  the meshes in code and the `Crystal` shader (always included) lights and moves them: light climbs with craft progress, and
+  highlights take the stone's own colour (white turns grey on dark stone). `CraftWatch` reads the craft for both this and Biology.
+  Preview: `Assets/Scenes/Dev/ChemBuildingPreview.unity`, then Play (1 crystals, 2 Physics, 3 Demon, 4 molecules; same
+  `Showroom` camera as the Biology scene).
+- **Biology art direction (2026-12-04)**: Biology's buildings are **soft, wet living things that show what they make**
+  (`BioOrganismStructure`, one class switching on kind): **Anemone** (Organic Harvester), **Ribosome** (Biosynthesizer),
+  **LivingCell** (Cell Assembler), **TissueMound** (Tissue Culture), **LifeEgg** (Bioreactor). Approved mockups:
+  `scripts/bio_buildings/mockup_bio_buildings.py`. Not in the game yet: only the dev scene below shows them.
+  Meshes are baked to `Resources/BioBodies.bytes` (loaded by `BioBodies`); after changing a shape in
+  `scripts/bio_buildings/build_meshes.py` run `uv run --with numpy python scripts/bio_buildings/build_meshes.py`.
+  The `SoftBody` shader (always included) draws tissue, clear skins and contact shadows and does the swaying, gulping and
+  wobbling. Clear skins are drawn depth first (queue 3140), then colour (3150), so a skin never shows its own far side.
+  Preview: `MobileIdleBuilder/Dev/Biology Building Preview Scene`, then Play (drag turns, scroll zooms, click a building for
+  a closer look, Space rests them).
 
 `RoundedBoxMeshBuilder` (superellipsoid dome) is the reusable form for footprint-filling solid bodies;
 `CollectorMeshBuilder` (with FrontFlattenFrac=1) gives round spindles; `AtomNucleusMeshBuilder` gives the

@@ -113,15 +113,14 @@ namespace MobileIdleBuilder
             // Taps anywhere on the machine kick the particle; PointerDown so a fast tap isn't lost to a click.
             _view?.RegisterCallback<PointerDownEvent>(_ => OnTap());
 
-            if (_introText != null) _introText.text = IntroText;
             HUDController.SetElementVisible(_modal, false);
             HUDController.SetElementVisible(_drawerButton, false);
         }
 
-        internal const string IntroText =
-            "Kick the particle each time it crosses the vertical gap. Every good kick adds energy and " +
+        internal static string IntroText =>
+            Loc.Ui("Kick the particle each time it crosses the vertical gap. Every good kick adds energy and " +
             "widens its orbit. The energy you reach in 30 s sets an entropy boost (x1.5 to x3 on everything " +
-            "your factory earns) and pays Insight, which upgrades the cyclotron below.";
+            "your factory earns) and pays Insight, which upgrades the cyclotron below.");
 
         void Update()
         {
@@ -154,7 +153,7 @@ namespace MobileIdleBuilder
             }
             _view?.Animate(Time.unscaledDeltaTime);
             if (_energyFill != null) _energyFill.style.width = Length.Percent(_run.Energy * 100f);
-            if (_energyLabel != null) _energyLabel.text = $"Energy {Mathf.RoundToInt(_run.Energy * 100f)}%";
+            if (_energyLabel != null) _energyLabel.text = Loc.Ui("Energy {0}%", Mathf.RoundToInt(_run.Energy * 100f));
             if (_timerLabel != null) _timerLabel.text = $"{Mathf.CeilToInt(_run.TimeLeft)}s";
             if (_feedbackLeft > 0f)
             {
@@ -171,8 +170,8 @@ namespace MobileIdleBuilder
         internal static string DrawerLabel(TimeSpan cooldownLeft, float boost = 1f, TimeSpan boostLeft = default)
         {
             if (boost > 1f && boostLeft > TimeSpan.Zero)
-                return $"Cyclotron ({FormatMult(boost)} {CeilMinutes(boostLeft)}m)";
-            return cooldownLeft <= TimeSpan.Zero ? "Cyclotron (ready)" : $"Cyclotron ({CeilMinutes(cooldownLeft)}m)";
+                return Loc.Ui("Cyclotron ({0} {1}m)", FormatMult(boost), CeilMinutes(boostLeft));
+            return cooldownLeft <= TimeSpan.Zero ? Loc.Ui("Cyclotron (ready)") : Loc.Ui("Cyclotron ({0}m)", CeilMinutes(cooldownLeft));
         }
 
         static int CeilMinutes(TimeSpan t) => (int)Math.Ceiling(t.TotalMinutes);
@@ -184,7 +183,7 @@ namespace MobileIdleBuilder
         internal static string FormatMult(float m) =>
             "x" + m.ToString(Math.Abs(m - Mathf.Round(m)) < 0.05f ? "0" : "0.0", System.Globalization.CultureInfo.InvariantCulture);
 
-        static string FormatMinutes(double minutes) => $"{minutes:0} min";
+        static string FormatMinutes(double minutes) => Loc.Ui("{0:0} min", minutes);
 
         void Open()
         {
@@ -199,6 +198,7 @@ namespace MobileIdleBuilder
 
         void RefreshIntro(SaveData save)
         {
+            if (_introText != null) _introText.text = IntroText;
             if (save == null) return;
             var now  = GameClock.UtcNow;
             var left = CyclotronProgress.CooldownLeft(save, now);
@@ -208,9 +208,9 @@ namespace MobileIdleBuilder
             if (_start != null)
             {
                 _start.SetEnabled(left <= TimeSpan.Zero);
-                _start.text = left <= TimeSpan.Zero ? "Start run" : $"Ready in {FormatLeft(left)}";
+                _start.text = left <= TimeSpan.Zero ? Loc.Ui("Start run") : Loc.Ui("Ready in {0}", FormatLeft(left));
             }
-            if (_insightLabel != null) _insightLabel.text = $"Insight: {save.cyclotronInsight}";
+            if (_insightLabel != null) _insightLabel.text = Loc.Ui("Insight: {0}", save.cyclotronInsight);
             RefreshUpgrade(save, CyclotronProgress.Upgrade.Boost,    _boostUpText,    _boostUp);
             RefreshUpgrade(save, CyclotronProgress.Upgrade.Cooldown, _cooldownUpText, _cooldownUp);
         }
@@ -221,7 +221,7 @@ namespace MobileIdleBuilder
             bool maxed = CyclotronProgress.IsMaxed(save, u);
             if (text != null) text.text = UpgradeText(u, level);
             if (button == null) return;
-            button.text = maxed ? "Maxed" : $"{CyclotronProgress.UpgradeCost(u, level)} Insight";
+            button.text = maxed ? Loc.Ui("Maxed") : Loc.Ui("{0} Insight", CyclotronProgress.UpgradeCost(u, level));
             button.SetEnabled(CyclotronProgress.CanUpgrade(save, u));
         }
 
@@ -229,23 +229,23 @@ namespace MobileIdleBuilder
         internal static string UpgradeText(CyclotronProgress.Upgrade u, int level)
         {
             bool boost = u == CyclotronProgress.Upgrade.Boost;
-            string name = boost ? "Longer Boost" : "Faster Recharge";
-            string what = boost ? "boost lasts" : "one run every";
             double cur = boost ? CyclotronProgress.BoostMinutes(level) : CyclotronProgress.CooldownMinutes(level);
             if (level >= CyclotronProgress.MaxLevel(u))
-                return $"{name} (Lv {level}, max): {what} {FormatMinutes(cur)}";
+                return boost ? Loc.Ui("Longer Boost (Lv {0}, max): boost lasts {1}", level, FormatMinutes(cur))
+                             : Loc.Ui("Faster Recharge (Lv {0}, max): one run every {1}", level, FormatMinutes(cur));
             double next = boost ? CyclotronProgress.BoostMinutes(level + 1) : CyclotronProgress.CooldownMinutes(level + 1);
-            return $"{name} (Lv {level}): {what} {FormatMinutes(cur)} -> {FormatMinutes(next)}";
+            return boost ? Loc.Ui("Longer Boost (Lv {0}): boost lasts {1} -> {2}", level, FormatMinutes(cur), FormatMinutes(next))
+                         : Loc.Ui("Faster Recharge (Lv {0}): one run every {1} -> {2}", level, FormatMinutes(cur), FormatMinutes(next));
         }
 
         internal static string StatusText(TimeSpan left, double cooldownMinutes, double boostMinutes,
                                           float boost = 1f, TimeSpan boostLeft = default)
         {
-            string s = left <= TimeSpan.Zero ? "Ready to run"
-                                             : $"Next run in {FormatLeft(left)} (one run every {FormatMinutes(cooldownMinutes)})";
+            string s = left <= TimeSpan.Zero ? Loc.Ui("Ready to run")
+                                             : Loc.Ui("Next run in {0} (one run every {1})", FormatLeft(left), FormatMinutes(cooldownMinutes));
             s += boost > 1f && boostLeft > TimeSpan.Zero
-                ? $"\nBoost active: {FormatMult(boost)} entropy for {FormatLeft(boostLeft)}"
-                : $"\nA run's boost lasts {FormatMinutes(boostMinutes)}";
+                ? "\n" + Loc.Ui("Boost active: {0} entropy for {1}", FormatMult(boost), FormatLeft(boostLeft))
+                : "\n" + Loc.Ui("A run's boost lasts {0}", FormatMinutes(boostMinutes));
             return s;
         }
 
@@ -291,7 +291,7 @@ namespace MobileIdleBuilder
             SaveManager.Instance?.SaveLocal();
             _run = new CyclotronRun();
             if (_view != null) _view.Run = _run;
-            if (_feedback != null) _feedback.text = "Tap as it crosses the gap!";
+            if (_feedback != null) _feedback.text = Loc.Ui("Tap as it crosses the gap!");
             _feedbackLeft = 2f;
             ShowStep(Step.Play);
         }
@@ -305,9 +305,9 @@ namespace MobileIdleBuilder
             {
                 _feedback.text = kick switch
                 {
-                    CyclotronRun.Kick.Perfect => _run.Combo > 1 ? $"Perfect! x{_run.Combo}" : "Perfect!",
-                    CyclotronRun.Kick.Good    => "Kick",
-                    _                         => "Mistimed",
+                    CyclotronRun.Kick.Perfect => _run.Combo > 1 ? Loc.Ui("Perfect! x{0}", _run.Combo) : Loc.Ui("Perfect!"),
+                    CyclotronRun.Kick.Good    => Loc.Ui("Kick"),
+                    _                         => Loc.Ui("Mistimed"),
                 };
                 _feedbackLeft = 0.8f;
             }
@@ -323,9 +323,9 @@ namespace MobileIdleBuilder
         }
 
         internal static string ResultText(float energy, int kicks, int perfects, double boostMinutes) =>
-            $"Collision at {Mathf.RoundToInt(energy * 100f)}% energy ({kicks} kick{(kicks == 1 ? "" : "s")}, {perfects} perfect).\n" +
-            $"{FormatMult(CyclotronProgress.MultiplierFor(energy))} entropy for {FormatMinutes(boostMinutes)} " +
-            $"and +{CyclotronProgress.InsightFor(energy)} Insight.";
+            Loc.Ui("Collision at {0}% energy ({1|# kick|# kicks}, {2} perfect).", Mathf.RoundToInt(energy * 100f), kicks, perfects) + "\n" +
+            Loc.Ui("{0} entropy for {1} and +{2} Insight.", FormatMult(CyclotronProgress.MultiplierFor(energy)),
+                   FormatMinutes(boostMinutes), CyclotronProgress.InsightFor(energy));
 
         void CollectAndClose()
         {
@@ -336,9 +336,10 @@ namespace MobileIdleBuilder
                                           out float mult, out int insight, out int crystals);
                 SaveManager.Instance.SaveLocal();
                 SyncBoost(mult);
-                string msg = $"Cyclotron: {FormatMult(mult)} entropy for {FormatMinutes(CyclotronProgress.BoostMinutes(save))}, " +
-                             $"+{insight} Insight";
-                if (crystals > 0) msg += $", +{crystals} crystals";
+                string boostText = FormatMinutes(CyclotronProgress.BoostMinutes(save));
+                string msg = crystals > 0
+                    ? Loc.Ui("Cyclotron: {0} entropy for {1}, +{2} Insight, +{3} crystals", FormatMult(mult), boostText, insight, crystals)
+                    : Loc.Ui("Cyclotron: {0} entropy for {1}, +{2} Insight", FormatMult(mult), boostText, insight);
                 _hud?.ShowNotification("⚛", msg);
             }
             _run = null;

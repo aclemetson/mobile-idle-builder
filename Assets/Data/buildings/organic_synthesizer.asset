@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Organic Synthesizer
   description: 'Assembles carbon chains and the biochemical precursors of life: hydrocarbons,
     alcohols, sugars, amino acids, fatty acids, and nucleotides.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: a950558f5f3a5984196c444a4328cdf8, type: 3}
   prefab: {fileID: 0}
   buildingId: 18
   tier: 3
@@ -31,6 +31,8 @@ MonoBehaviour:
   baseOutputEV: 0
   influenceRadiusTiles: 0
   linkRadiusTiles: 0
+  reachTiles: 0
+  atpPerCraft: 0
   isSpring: 0
   streamFlow: 0
   flowDraw: 5
@@ -68,7 +70,7 @@ MonoBehaviour:
   recipeModeLabels: []
   recipeModePrefixes: []
   footprint: {x: 1, y: 1}
-  structureKind: 4
+  structureKind: 32
   ports:
   - portType: 0
     localCell: {x: 0, y: 0}
@@ -121,6 +123,14 @@ MonoBehaviour:
     maxOutputItems: 4000
     costBaseCurrency: 17920000
     costPrestigeCurrency: 0
+  - level: 5
+    maxOutputItems: 20000
+    costBaseCurrency: 71680000
+    costPrestigeCurrency: 0
+  - level: 6
+    maxOutputItems: 100000
+    costBaseCurrency: 286720000
+    costPrestigeCurrency: 0
   inputUpgradeLevels:
   - level: 2
     maxInputItems: 120
@@ -133,6 +143,14 @@ MonoBehaviour:
   - level: 4
     maxInputItems: 1500
     costBaseCurrency: 17920000
+    costPrestigeCurrency: 0
+  - level: 5
+    maxInputItems: 6000
+    costBaseCurrency: 71680000
+    costPrestigeCurrency: 0
+  - level: 6
+    maxInputItems: 24000
+    costBaseCurrency: 286720000
     costPrestigeCurrency: 0
   hasSpecialUpgrade: 0
   specialUpgrade: {fileID: 0}

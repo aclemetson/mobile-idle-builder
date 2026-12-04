@@ -36,6 +36,6 @@ MonoBehaviour:
     neutral. Adding or removing neutrons from a nucleus produces isotopes of the
     same element.
   codexUnlocked: 0
-  baseSellValue: 3
+  baseSellValue: 7.5
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

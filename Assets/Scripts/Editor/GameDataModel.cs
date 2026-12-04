@@ -155,6 +155,14 @@ namespace MobileIdleBuilder.Editor
         public float  value = 0f;
     }
 
+    /// <summary>A prestige shop level a wall's research needs (P6, WallGate): {"upgrade": "catalysis", "level": 7}.</summary>
+    [Serializable]
+    internal class UpgradeRequirementJson
+    {
+        public string upgrade = "";   // PersistentUpgradeService upgrade id
+        public int    level   = 0;
+    }
+
     [Serializable]
     internal class ResearchJson
     {
@@ -182,9 +190,12 @@ namespace MobileIdleBuilder.Editor
         public int      tree_y                 = -1;
         public string   required_world         = "";    // world id that must be unlocked first ("" = none)
         public string   world                  = "";    // world whose Research tab lists it ("" = Physics)
+        public string   track                  = "";    // "main" (default) or "improvement": the Research panel tab (#641)
+        public UpgradeRequirementJson[] required_upgrades = Array.Empty<UpgradeRequirementJson>();   // wall gates (P6)
 
         public void Initialize()
         {
+            required_upgrades ??= Array.Empty<UpgradeRequirementJson>();
             prerequisites    ??= Array.Empty<string>();
             unlocks_items    ??= Array.Empty<string>();
             unlocks_recipes  ??= Array.Empty<string>();
@@ -245,6 +256,11 @@ namespace MobileIdleBuilder.Editor
         public List<RecipeIngredientJson> byproducts          = new();
         public float                      base_craft_time     = 1f;
         public float                      manual_craft_time   = 1f;
+        public float                      collector_seconds;   // field collectors: seconds per item at level 1 (0 = 1 s)
+        public float                      atp_per_minute;      // living worlds: the harvester lets out this much ATP a minute instead of items
+        public string                     evolves_from        = "";   // life forms: recipe id of the form before it
+        public int                        evolve_generations;         // generations of that form it takes
+        public bool                       opening_chain;       // quarks-to-Carbon recipe: the Ignition Drive prestige track speeds it up (#645)
         public bool                       power_cost_is_dynamic = false;
         public float                      fixed_power_cost_ev = 0f;
         public string[]                   valid_buildings     = Array.Empty<string>();
@@ -324,6 +340,8 @@ namespace MobileIdleBuilder.Editor
         public float                  base_power_cost_ev         = 0f;
         public bool                   power_cost_is_dynamic      = false;
         public float                  base_output_ev             = 0f;
+        public float                  reach_tiles                = 0f;      // living worlds: how far it takes food from
+        public int                    atp_per_craft              = 0;       // living worlds: ATP one craft takes
         public float                  influence_radius_tiles     = 0f;
         public float                  link_radius_tiles          = 0f;
         public float                  base_output_rate           = 1f;
@@ -454,6 +472,7 @@ namespace MobileIdleBuilder.Editor
         public List<string>   prereq_unlock_ids = new();  // research/item ids that gate the unlock
         public bool           unlock_by_tasks   = false;  // world_tasks for this world must be finished (Chemistry gate)
         public bool           stream_transport  = false;  // belts become water streams: side pickup, flow budget, no eV power (Chemistry)
+        public bool           living_world      = false;  // no belts: buildings feed by reach, pools produce by themselves (Biology)
         public List<string>   site_ids          = new();  // member site ids (flat global site list), in order
         public WorldThemeJson theme;                       // map palette/tint (optional; null = defaults)
 
@@ -597,6 +616,7 @@ namespace MobileIdleBuilder.Editor
         public bool                   is_substep           = false;
         /// <summary>Entropy granted once when this step advances. 0 = none.</summary>
         public long                   reward_entropy       = 0;
+        public List<ItemCountReqJson> reward_items         = new();   // living worlds: stocked in the harvester that makes them
 
         public void Initialize()
         {
@@ -628,6 +648,8 @@ namespace MobileIdleBuilder.Editor
         public string   field_id     = "";
         /// <summary>BuildingRecipeSet only: recipe_id the building_id building must be set to.</summary>
         public int      recipe_id    = -1;
+        /// <summary>BuildingRecipeSet only: "x,y" grid cell the building must stand on (a move step). Empty = anywhere.</summary>
+        public string   cell         = "";
         /// <summary>CycleRunning only: the cycle id a Storage's loop must complete.</summary>
         public string   cycle_id     = "";
     }

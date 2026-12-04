@@ -25,13 +25,18 @@ MonoBehaviour:
   byproducts: []
   baseCraftTime: 268
   manualCraftTime: 268
+  collectorSeconds: 268
+  atpPerMinute: 0
+  openingChain: 0
+  evolvesFrom: 
+  evolveGenerations: 0
   powerCostIsDynamic: 0
   fixedPowerCostEV: 0
   validBuildings:
   - {fileID: 11400000, guid: bd1dde8a2ab4c52449e80942eeef3ae3, type: 2}
   canCraftManually: 1
   knownFromStart: 0
-  requiredResearch: {fileID: 11400000, guid: e36ccaa76eca72c44a8fc5f975b07bad, type: 2}
+  requiredResearch: {fileID: 11400000, guid: 472fb99c7ecc88849874607bde9f12d1, type: 2}
   unlocksResearch: {fileID: 0}
   isSimplified: 0
   simplificationNote: 

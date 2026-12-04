@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: "The Generator produces electron volts \u2014 a local power field. Any
-      powered building within its radius draws from it automatically. Place one near
-      the Combiner."
+    text: The Generator produces electron volts which most facilities use for power.
+      Any facility within its radius draws from it automatically. Place one near
+      the Combiner.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

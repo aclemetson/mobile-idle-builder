@@ -98,6 +98,7 @@ namespace MobileIdleBuilder
 
         public string LastSignInError { get; private set; }
         public bool   AccountSwitched { get; private set; }
+        public bool   LastFetchFailed { get; private set; }
 
         // Idempotent. On any failure IsAvailable stays false and SaveManager falls back to local-only.
         public async Task InitializeAsync()
@@ -185,9 +186,26 @@ namespace MobileIdleBuilder
             }
         }
 
-        // No cached session: sign in with Google (account picker when AuthSessionPolicy asks for it), or
-        // as a guest if Google is unavailable. A guest is retried silently on every later launch and
-        // from Settings, so the fallback is no longer permanent.
+        /// <summary>
+        /// The first-launch sign-in window (SignInChooserPrompt registers the loading screen's). Null, or not
+        /// showable, falls back to the Google account picker on its own.
+        /// </summary>
+        public static IFirstSignInChooser FirstSignInChooser;
+
+        /// <summary>How long a fresh install waits for the sign-in window's host before falling back.</summary>
+        const int ChooserWaitMs = 3000;
+
+        /// <summary>The player-facing line under the sign-in buttons after a failed or cancelled sign-in.</summary>
+        internal static string ChooserErrorText(FirstSignInChoice choice) =>
+            Loc.Ui("Couldn't sign in with {0}. Try again, or play as a guest.", choice == FirstSignInChoice.Apple ? "Apple" : "Google");
+
+        /// <summary>A fresh install asks with the window when it can be shown and the sign-in policy wants UI.</summary>
+        internal static bool UseChooser(bool chooserCanShow, bool requiresInteractive) => chooserCanShow && requiresInteractive;
+
+        // No cached session: let the player pick Apple (iOS), Google or guest on the sign-in window; without the
+        // window, sign in with Google (account picker when AuthSessionPolicy asks for it), or as a guest if Google
+        // is unavailable. A guest is retried silently on every later launch and from Settings, so the fallback is
+        // not permanent.
         async Task SignInFreshAsync()
         {
             var auth = AuthenticationService.Instance;
@@ -196,6 +214,14 @@ namespace MobileIdleBuilder
                 await auth.SignInAnonymouslyAsync();
                 return;
             }
+
+            var chooser = await WaitForChooserAsync();
+            if (UseChooser(chooser != null, AuthSessionPolicy.RequiresInteractiveSignIn()))
+            {
+                await SignInWithChooserAsync(chooser);
+                return;
+            }
+
             GoogleCredential cred;
             try
             {
@@ -225,11 +251,85 @@ namespace MobileIdleBuilder
             }
         }
 
+        static async Task<IFirstSignInChooser> WaitForChooserAsync()
+        {
+            for (int waited = 0; ; waited += 100)
+            {
+                var chooser = FirstSignInChooser;
+                if (chooser != null && chooser.CanShow) return chooser;
+                if (waited >= ChooserWaitMs) return null;
+                await Task.Delay(100);
+            }
+        }
+
+        /// <summary>
+        /// Shows the sign-in window until the player is signed in: Apple or Google sign in as that account's player
+        /// (a new player when the account is new to the game; nothing to link, the device has no player yet), and
+        /// guest signs in anonymously. A failed or cancelled provider sign-in shows the window again with a line
+        /// saying so. The window always closes, even when the host goes away (its pending choice becomes guest).
+        /// </summary>
+        async Task SignInWithChooserAsync(IFirstSignInChooser chooser)
+        {
+            var auth = AuthenticationService.Instance;
+            string error = null;
+            try
+            {
+                while (true)
+                {
+                    var choice = await chooser.ChooseAsync(AppleAuthProvider != null, error);
+                    if (choice == FirstSignInChoice.Guest || (choice == FirstSignInChoice.Apple && AppleAuthProvider == null))
+                    {
+                        GameLogger.Info("[UGSCloudSave] First sign-in: playing as a guest.");
+                        await auth.SignInAnonymouslyAsync();
+                        return;
+                    }
+
+                    chooser.ShowBusy(Loc.Ui("Signing in..."));
+                    try
+                    {
+                        if (choice == FirstSignInChoice.Google)
+                        {
+                            var cred = await GoogleAuthProvider(GoogleAuthMode.Interactive);
+                            await auth.SignInWithGoogleAsync(cred.IdToken);
+                            RememberEmail(cred.Email);
+                        }
+                        else
+                        {
+                            var cred = await AppleAuthProvider();
+                            await auth.SignInWithAppleAsync(cred.IdToken);
+                            if (!string.IsNullOrEmpty(cred.Email)) PlayerPrefs.SetString(k_AppleEmailKey, cred.Email);
+                            PlayerPrefs.Save();
+                            await SendAppleAuthorizationCodeAsync(cred.AuthorizationCode);
+                        }
+
+                        // The account's player may have the other provider linked too.
+                        var info = await PlayerInfoAsync();
+                        _hasGoogle = choice == FirstSignInChoice.Google || HasIdentity(info, k_GoogleProvider);
+                        _hasApple  = choice == FirstSignInChoice.Apple  || HasIdentity(info, k_AppleProvider);
+                        LastSignInError = null;
+                        GameLogger.Info($"[UGSCloudSave] First sign-in with {choice}: player {auth.PlayerId}.");
+                        return;
+                    }
+                    catch (Exception ex)
+                    {
+                        LastSignInError = ex.Message;
+                        error = ChooserErrorText(choice);
+                        GameLogger.Info($"[UGSCloudSave] First sign-in with {choice} failed ({ex.Message}); asking again.");
+                        if (auth.IsSignedIn) auth.SignOut();
+                    }
+                }
+            }
+            finally
+            {
+                chooser.Close();
+            }
+        }
+
         public async Task<AccountLinkOutcome> SignInWithGoogleAsync(GoogleAuthMode mode)
         {
             if (!_initialized || _initFailed || GoogleAuthProvider == null)
             {
-                LastSignInError = GoogleAuthProvider == null ? "Google sign-in is not available on this platform." : "Not connected.";
+                LastSignInError = GoogleAuthProvider == null ? Loc.Ui("Google sign-in is not available on this platform.") : Loc.Ui("Not connected.");
                 return AccountLinkOutcome.Failed;
             }
             if (_hasGoogle) return AccountLinkOutcome.AlreadyLinked;
@@ -268,7 +368,7 @@ namespace MobileIdleBuilder
         {
             if (!_initialized || _initFailed || AppleAuthProvider == null)
             {
-                LastSignInError = AppleAuthProvider == null ? "Sign in with Apple is not available on this platform." : "Not connected.";
+                LastSignInError = AppleAuthProvider == null ? Loc.Ui("Sign in with Apple is not available on this platform.") : Loc.Ui("Not connected.");
                 return AccountLinkOutcome.Failed;
             }
             if (_hasApple) return AccountLinkOutcome.AlreadyLinked;
@@ -455,12 +555,14 @@ namespace MobileIdleBuilder
         /// </summary>
         public async Task<SaveData> FetchAsync(string playerId)
         {
+            LastFetchFailed = true;
             if (!IsAvailable) return null;
 
             try
             {
                 var keys   = new HashSet<string> { k_SaveKey };
                 var result = await Unity.Services.CloudSave.CloudSaveService.Instance.Data.Player.LoadAsync(keys);
+                LastFetchFailed = false;
 
                 if (!result.TryGetValue(k_SaveKey, out var item))
                 {
@@ -477,6 +579,7 @@ namespace MobileIdleBuilder
             {
                 // A ban refuses the load (403, error 57). It is not "no cloud save": SaveManager stops syncing instead.
                 AccountSuspension.Report(ex);
+                LastFetchFailed = true;   // also a save that loaded but would not parse
                 GameLogger.Warning($"[UGSCloudSave] FetchAsync failed: {ex.Message}");
                 return null;
             }

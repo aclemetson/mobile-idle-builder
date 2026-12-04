@@ -99,8 +99,8 @@ namespace MobileIdleBuilder
         internal static Func<bool> IsOnlineCheck = () =>
             UnityEngine.Application.internetReachability != UnityEngine.NetworkReachability.NotReachable;
 
-        public const string OfflineText   = "Connect to the internet to spend crystals.";
-        public const string SuspendedText = "Your account is suspended, so crystals can't be spent.";
+        public static string OfflineText   => Loc.Ui("Connect to the internet to spend crystals.");
+        public static string SuspendedText => Loc.Ui("Your account is suspended, so crystals can't be spent.");
 
         /// <summary>Why a spend can't start right now (toast), and a balance refresh so the next try can.</summary>
         public static void ReportCannotSpend()
@@ -155,9 +155,9 @@ namespace MobileIdleBuilder
             if (error.StartsWith("network:")) return OfflineText;
             return error switch
             {
-                CrystalErrors.Insufficient  => "Not enough crystals.",
-                CrystalErrors.NotConfigured => "Crystal purchases are unavailable right now.",
-                _                           => "That purchase didn't go through. Try again.",
+                CrystalErrors.Insufficient  => Loc.Ui("Not enough crystals."),
+                CrystalErrors.NotConfigured => Loc.Ui("Crystal purchases are unavailable right now."),
+                _                           => Loc.Ui("That purchase didn't go through. Try again."),
             };
         }
 

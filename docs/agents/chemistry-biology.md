@@ -54,7 +54,7 @@ Supersedes the C1-C4 tables in "World 2" below (kept for history).
 - **Sources** (Extractor, bought after their node): H2/O2 vents, graphite, N2, and new **Sulfur Vent** (`native_sulfur`), **Phosphate Rock** (`red_phosphorus`), **Halite / Sylvite / Limestone beds**. Chemistry's own ids, never the Physics `sulfur` / `phosphorus`. The Mineral Bed now drops only silicon (the metal chain until phase 3).
 - **Byproducts** (water, hydrogen) leave reactions onto the stream. Every reaction balances atom for atom: `ChemistryFeedstockTests.EveryChemistryReaction_Balances` reads the formulas from item symbols.
 - **Retired** (refunded at their old price on load, `ECSLoadBridge.RetiredItems`): octane, polymer precursor, catalyst, chlorine gas, sodium hydroxide, table salt. Amino acid, fatty acid, nucleotide (Biology's inputs) and uranium hexafluoride (the Superconductor) retire in phase 3. `organic_chemistry` merges into `hydrocarbons`.
-- **Belt visuals:** structures come from PubChem through `scripts/belt_items/build_molecules.py`; the phospholipid is an inline heavy-atom schematic (PubChem has no 3D conformer for it). Icons for new items come from MobileIdleBuilder > Generate Element Icons.
+- **Belt visuals:** structures come from PubChem through `scripts/belt_items/build_molecules.py`; the phospholipid is an inline heavy-atom schematic (PubChem has no 3D conformer for it). Icons for new items come from MobileIdleBuilder > Generate Molecule Icons (molecules and feedstocks) or Generate Atom Icons (elements and isotopes), which render the belt visual. Generate Element Icons draws tiles for anything else.
 - **Prestige shop:** Spring Pressure (+20% Spring flow, `UpgradeEffectType.WorldStreamFlow` -> `ActiveWorldRules.FlowMult`, read by `StreamFlowSystem`, the idle snapshot and the Spring inspector) and Catalysis (+15% Chemistry craft speed).
 
 
@@ -139,6 +139,22 @@ C1 shipped only the three *new* compounds (CO2, table salt, sulfuric acid). Wate
 
 ## World 3 — Biology
 
+> **Tutorial (2026-12-03):** `tutorial_biology` in `world_tutorials`: sugar, ATP, a Carbohydrate, a Protein, then both combine into a Glycoprotein (about 6 minutes). Its glowing tiles must reach each other and its grants must cover what it asks the player to buy (`BiologyTutorialTests`). `reward_items` stocks a harvester so slow peptides don't hold it up. `bio_research` passes by itself on a first arrival; after a prestige it sends the player to study the Biology Lab again. Play it with `tutorial restart biology` or `block fresh bio_cells`, then `visit return`.
+
+**Feeding by reach (2026-12-03, step 1 of the living world, c4).** `world_biology.living_world = true` (`WorldSO.livingWorld`) replaces belts:
+
+- **Pools**: the map starts empty but for the Demon. The player buys and places every pool (`fields[].purchase_*`) and puts an Organic Harvester on it. `site_bio_lab` lists the pools at density 0 because `FieldGenerator.KnownFields` reads them there. Older saves keep the pools they had.
+- **ATP**: a harvester on an ATP Spring lets ATP out onto the map instead of making items (`recipes[].atp_per_minute`, `AtpSource`; speed upgrades raise it). Each craft takes `buildings[].atp_per_craft`. A building with its ingredients ready joins a queue, and `AtpSystem` serves the oldest ask in full first. At most 10 float at once (`AtpPool`), +5 per ATP Reserves research (`AtpCapacity`). Harvesters need none, so the player can't get stuck. `AtpSwarm` draws it drifting and being pulled in. The floating count is saved (`GridSaveData.atp`). ATP is no longer an ingredient in Biology.
+- **Reach**: `buildings[].reach_tiles` (4 on the four Biology crafters), measured like power coverage. `FeedingSystem` shares items in turns between everything in reach with room. A building in a living world never takes from the player's inventory.
+- **Showing it**: `FeedLines` draws a ring and lines in the eater's own colour while placing, when selected, and for the whole map on the HUD's lightning button. Harvesters have no ring.
+- **Spare items** go to the Demon's input, so `EntropySinkSystem` pays for them and counts Metallurgy deliveries. The inspector's Keep (`BuildingSaveData.keepOutput`) sends them to the inventory instead.
+- **Hidden in Biology**: the belt button, Filter and Storage. Belts in older Biology saves are removed on load.
+- **Offline**: `LivingIdleAnalyzer` (picked in `GridSaveService.RebuildIdleSnapshot`) settles the shares between buildings. Checked against live play: within 2%.
+- **Drawn** by `FeedingVisualizer`: each delivery is the item flying from maker to eater.
+- **Research**: `biology_lab` -> `bio_proteins` -> `bio_glycoproteins` (Cell Assembler) -> `bio_membranes` -> `bio_nucleic_acids` -> `cell_biology` -> `bio_endosymbiosis` (Tissue Culture, ATP harvesters twice as fast) -> `multicellular_life` -> `bio_animals` (Bioreactor) -> `bio_land_animals` -> `bio_mammals` -> `ecosystems` -> `bio_early_humans`. The nodes cost together what the four old ones did (`REPRICE` in `scripts/wall_gates.py`).
+- **Evolving (step 3, 2026-12-04)** (`Services/Evolution.cs`): Bacterium, Complex Cell, Worm, Fish, Amphibian, Reptile, Mammal, Early Humans. A life form gains a generation for each one made, eaten or not, also offline (`IdleCollectionSnapshot.lifeForms`). The next form needs its research and enough generations of the one before (`recipes[].evolves_from` / `evolve_generations`; checked in `RecipeAvailability`). On the way, each form earns three mutations, a choice of three each: speed, ATP, reach or output. Later forms keep them. Speed goes through `RecipeSpeedTable`, the rest through `EvolutionSystem` into `LivingBuilding`. Prestige resets the run (`currentRun.evolution`); forms made before (`evolvedForms`) need half the generations. Panel: `EvolutionSubController`. Test with `evolve <form> <n>`. The numbers are first-pass until the balance step.
+- **Next:** Biology's own building looks, balance, then the Gene Lab. `scripts/apply_item_timeline.py` and `item_timeline.py` don't know these changes: edit `game_data.json` and `docs/balance/item-timeline-plan.json` directly.
+
 **Unlock (BUILT):** `biology_lab` research, **10M e**, prereq `biochem_precursors`. `world_biology.prereq_unlock_ids = ["biology_lab"]`, `unlock_cost 0`. Opens the Biology world + `site_bio_lab` + Organic Harvester + Biosynthesizer. `ResearchBranch.Biology` added; `ItemCategory.Biomolecule`/`CellPart`/`Organism` added (full split).
 
 **Fields (drop new `OrganicCompound` items):**
@@ -150,14 +166,16 @@ C1 shipped only the three *new* compounds (CO2, table salt, sulfuric acid). Wate
 | `lipid_field` | fatty_acid |
 | `nucleotide_field` | nucleotide |
 
-**Tiers, walls, buildings, recipes (BUILT — item_id in parens):**
+**The climb (c4 step 2, 2026-12-03).** Ids are older than the names; saves use the ids. Population (177) is retired and refunded.
 
-| Tier | Wall (research → cost) | Building | Recipes (output ← inputs) |
-|---|---|---|---|
-| B1 Biomolecules | `biology_lab` 10M (opens world) | Biosynthesizer | protein(165) ← amino_acid · carbohydrate(166) ← glucose · lipid_membrane(167) ← fatty_acid · nucleic_acid(168) ← nucleotide. Fields drop the organics (mined); Organic Harvester collects. |
-| B2 Cellular Biology | `cell_biology` 50M | Cell Assembler | ribosome(169) ← protein+nucleic_acid · mitochondria(170) ← protein+lipid_membrane · cell_membrane(171) ← lipid_membrane+protein · prokaryotic_cell(172) ← ribosome+mitochondria+cell_membrane |
-| B3 Multicellular Life | `multicellular_life` 250M | Tissue Culture | eukaryotic_cell(173, CellPart) ← prokaryotic_cell+mitochondria · tissue(174, Organism) ← eukaryotic_cell · organ(175) ← tissue |
-| B4 Ecosystems *(bio endgame)* | `ecosystems` 1B | Bioreactor | organism(176) ← organ · population(177) ← organism · ecosystem(178) ← population |
+| Building | Recipes (output <- inputs) |
+|---|---|
+| Biosynthesizer | Carbohydrate <- 3 glucose; Protein <- 3 dipeptide; Lipid Membrane <- 3 phospholipid; Nucleic Acid <- 3 AMP |
+| Cell Assembler | Glycoprotein <- Carbohydrate + Protein; Cell Membrane <- 2 Lipid Membrane + Glycoprotein; Ribosome <- 2 Protein + Nucleic Acid; Bacterium (`prokaryotic_cell`) <- Cell Membrane + Ribosome + Nucleic Acid; Mitochondria <- Bacterium |
+| Tissue Culture | Complex Cell (`eukaryotic_cell`) <- Bacterium + Mitochondria; Tissue <- 2 Complex Cell; Organ <- 2 Tissue |
+| Bioreactor | Worm (`organism`) <- 2 Organ; Fish, Amphibian, Reptile, Mammal <- the one before; Ecosystem <- one of each of those four; Early Humans <- Mammal + Ecosystem |
+
+One Early Humans delivered is the last Metallurgy stage.
 
 ---
 

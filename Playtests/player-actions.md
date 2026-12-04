@@ -76,6 +76,7 @@ Skipping a timer costs crystals, so it's not allowed in no-crystal briefs.
 | Flip | `btn-flip-building` on the bottom bar |
 | Confirm / clear | ✓ `btn-confirm-place` (disabled when the cell is invalid) / ✕ `btn-cancel-candidate` |
 | Field output | A Harvester on a quark field asks Up or Down after ✓ |
+| Over belts | A building can go on belt or channel tiles. They show red in the ghost, the banner says how many, and ✓ removes them. Other buildings, fields and tiles under an overpass still block |
 | Leave placement | `btn-cancel-placement` |
 
 Harvesters go on a field tile. A powered building must be inside a generator's radius: 3 tiles at
@@ -85,7 +86,7 @@ costs `base x 1.5^(n-1)` for each copy you own (1.4 and 1.3 for higher tiers).
 ### Conveyors
 | Action | How |
 |---|---|
-| Start | Builder panel, Conveyor Belt (`btn-place-conveyor`) |
+| Start | Round belt button, bottom right (`btn-place-conveyor`); tap again (lit) to leave |
 | Draw | Tap the start tile (the tile the source's output faces), then the end tile (the tile in front of the target's input). The route is filled in for you |
 | Bend | `btn-conveyor-rotate` swaps the route's corner |
 | Place / clear | ✓ `btn-conveyor-confirm` / ✕ `btn-conveyor-cancel-candidate` |

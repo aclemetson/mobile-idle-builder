@@ -91,6 +91,21 @@ namespace MobileIdleBuilder
 
         void OnDestroy() { _fieldMap.Clear(); _instanceMap.Clear(); } // clean up between Play sessions in the editor
 
+        /// <summary>
+        /// Shows the fields on cells <paramref name="visible"/> accepts and hides the rest (P6: fields outside the
+        /// build area are not shown until Grid Expansion opens their cells). A hidden field keeps its place in the
+        /// registry and its save entry; its collider goes with it, so it can't be tapped either.
+        /// </summary>
+        public static void ShowOnly(Func<int, int, bool> visible)
+        {
+            foreach (var kv in _instanceMap)
+            {
+                if (kv.Value == null) continue;
+                bool show = visible(kv.Key.x, kv.Key.y);
+                if (kv.Value.gameObject.activeSelf != show) kv.Value.gameObject.SetActive(show);
+            }
+        }
+
         /// <summary>Destroys all active fields and resets their grid tile colours. Called by tutorial skip.</summary>
         public void ClearAllFields()
         {
@@ -369,7 +384,10 @@ namespace MobileIdleBuilder
                 var fieldSO = _fieldMap[c];
                 gridRenderer.SetFieldTileColor(c.x, c.y, fieldSO.fieldColor);
                 if (_instanceMap.TryGetValue(c, out var fi) && fi != null)
+                {
                     fi.transform.position = new Vector3(c.x * cs, 0.5f, c.y * cs);
+                    fi.gameObject.SetActive(gridRenderer.IsBuildable(c.x, c.y));
+                }
             }
             return true;
         }
@@ -552,6 +570,9 @@ namespace MobileIdleBuilder
 
             // Per-field tap cooldown + radial countdown wheel (built lazily on first cooldown).
             go.AddComponent<FieldCooldownIndicator>();
+
+            // Outside the build area: hidden until Grid Expansion opens the cell (GridRenderer re-shows it then).
+            if (!gridRenderer.IsBuildable(x, y)) go.SetActive(false);
         }
 
         // ----------------------------------------------------------------
@@ -593,11 +614,18 @@ namespace MobileIdleBuilder
         // Candidate list
         // ----------------------------------------------------------------
 
+        /// <summary>
+        /// Fields spawn inside the original 20x20 map. The map grew to 22x22 (2026-12-02) by a row and column on the
+        /// far sides; the seeded shuffle draws from this same list, so keeping it the same keeps every site's
+        /// starting fields where they were (the Physics tutorial's spots sit on them).
+        /// </summary>
+        internal const int FieldSpan = 20;
+
         private List<Vector2Int> BuildCandidateList()
         {
             var list = new List<Vector2Int>();
-            int w = gridRenderer.Width;
-            int h = gridRenderer.Height;
+            int w = Mathf.Min(gridRenderer.Width, FieldSpan);
+            int h = Mathf.Min(gridRenderer.Height, FieldSpan);
 
             for (int x = edgeMargin; x < w - edgeMargin; x++)
             for (int y = edgeMargin; y < h - edgeMargin; y++)
@@ -611,8 +639,8 @@ namespace MobileIdleBuilder
 
         private bool IsValidCandidate(int x, int y)
         {
-            int w = gridRenderer.Width;
-            int h = gridRenderer.Height;
+            int w = Mathf.Min(gridRenderer.Width, FieldSpan);
+            int h = Mathf.Min(gridRenderer.Height, FieldSpan);
             return x >= edgeMargin && x < w - edgeMargin &&
                    y >= edgeMargin && y < h - edgeMargin &&
                    !_demonExclusionZone.Contains(new Vector2Int(x, y));

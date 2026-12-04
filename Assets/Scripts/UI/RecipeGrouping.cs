@@ -72,13 +72,14 @@ namespace MobileIdleBuilder
                 string name = buildingName?.Invoke(id);
                 parts.Add(WithArticle(string.IsNullOrEmpty(name) ? id : name));
             }
-            return parts.Count == 0 ? "" : "Made in " + string.Join(" or ", parts);
+            return parts.Count == 0 ? "" : Loc.Ui("Made in {0}", string.Join(Loc.Ui(" or "), parts));
         }
 
-        /// <summary>"a Fusion Reactor", "an Atomic Assembler".</summary>
+        /// <summary>"a Fusion Reactor", "an Atomic Assembler"; just the name in other languages, which need its gender.</summary>
         public static string WithArticle(string name)
         {
-            if (string.IsNullOrEmpty(name)) return "a building";
+            if (string.IsNullOrEmpty(name)) return Loc.Ui("a building");
+            if (Loc.Language != Loc.English) return name;
             return ("AEIOU".IndexOf(char.ToUpperInvariant(name[0])) >= 0 ? "an " : "a ") + name;
         }
     }

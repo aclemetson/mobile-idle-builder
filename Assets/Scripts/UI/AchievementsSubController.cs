@@ -141,7 +141,7 @@ namespace MobileIdleBuilder
             _unlocked = true;
             ApplyGate(true);
             _service?.InitPostPrestige();
-            _hud?.ShowTutorialHint("🏆 Weekly, Monthly and Progress achievements unlocked! Open the drawer and tap Achievements.");
+            _hud?.ShowTutorialHint(Loc.Ui("🏆 Weekly, Monthly and Progress achievements unlocked! Open the drawer and tap Achievements."));
             SwapHintPulse("btn-drawer-handle");
         }
 
@@ -220,7 +220,7 @@ namespace MobileIdleBuilder
             var a = _service.GetAll()?.FirstOrDefault(x => x != null && x.id == id);
             _service.ClaimReward(id);
             RefreshIfOpen();
-            if (a != null) _hud?.ShowNotification("♦", $"Claimed: {a.displayName}");   // not ✓: blank on Android
+            if (a != null) _hud?.ShowNotification("♦", Loc.Ui("Claimed: {0}", a.DisplayName));   // not ✓: blank on Android
         }
 
         /// <summary>The first tab with a reward waiting, so the menu opens where the red dot is; Daily otherwise.</summary>
@@ -285,12 +285,12 @@ namespace MobileIdleBuilder
             var all = _service?.GetAll();
             if (all == null || all.Count == 0)
             {
-                _list.Add(new Label("No achievements defined."));
-                if (_title != null) _title.text = "Achievements (0 / 0)";
+                _list.Add(new Label(Loc.Ui("No achievements defined.")));
+                if (_title != null) _title.text = Loc.Ui("Achievements (0 / 0)");
                 return;
             }
 
-            if (_title != null) _title.text = $"Achievements ({_service.CompletedCount} / {all.Count})";
+            if (_title != null) _title.text = Loc.Ui("Achievements ({0} / {1})", _service.CompletedCount, all.Count);
 
             // The Daily tab opens with the 28-day login calendar (the old Daily panel, merged in 2026-11-20).
             if (_category == AchievementCategory.Daily)
@@ -301,7 +301,7 @@ namespace MobileIdleBuilder
 
             if (!AchievementService.CategoryUnlocked(_category))
             {
-                var locked = new Label("Unlocks after your first prestige.");
+                var locked = new Label(Loc.Ui("Unlocks after your first prestige."));
                 locked.AddToClassList("ach-locked-msg");
                 _list.Add(locked);
                 HUDController.SetElementVisible(_claimAll, _service.ClaimableCount > 0);
@@ -339,9 +339,9 @@ namespace MobileIdleBuilder
             var body = new VisualElement();
             body.AddToClassList("ach-card-body");
 
-            var nameLabel = new Label(isHidden ? "???" : achievement.displayName);
+            var nameLabel = new Label(isHidden ? "???" : achievement.DisplayName);
             nameLabel.AddToClassList("ach-card-name");
-            var descLabel = new Label(isHidden ? "Complete a hidden objective to reveal." : achievement.description);
+            var descLabel = new Label(isHidden ? Loc.Ui("Complete a hidden objective to reveal.") : achievement.Description);
             descLabel.AddToClassList("ach-card-desc");
             body.Add(nameLabel);
             body.Add(descLabel);
@@ -361,8 +361,8 @@ namespace MobileIdleBuilder
             if (!isHidden && achievement.rewards != null && achievement.rewards.Length > 0)
             {
                 var cosmeticNames = string.Join(", ", System.Array.ConvertAll(
-                    achievement.rewards, r => r != null ? r.displayName : "?"));
-                var cosmeticLabel = new Label($"Unlocks: {cosmeticNames}");
+                    achievement.rewards, r => r != null ? r.DisplayName : "?"));
+                var cosmeticLabel = new Label(Loc.Ui("Unlocks: {0}", cosmeticNames));
                 cosmeticLabel.AddToClassList("ach-card-desc");
                 body.Add(cosmeticLabel);
             }
@@ -372,7 +372,7 @@ namespace MobileIdleBuilder
 
             if (isClaimable)
             {
-                var claimBtn = new Button { text = "Claim" };
+                var claimBtn = new Button { text = Loc.Ui("Claim") };
                 claimBtn.AddToClassList("ach-claim-btn");
                 string capturedId = achievement.id;
                 claimBtn.clicked += () =>

@@ -59,7 +59,7 @@ namespace MobileIdleBuilder
             // mode (no ad network is running then).
             if (FeatureFlags.IsDevBuild && !testMode)
             {
-                var testBtn = new Button { text = "🧪 Launch Ad Test Suite" };
+                var testBtn = new Button { text = "🧪 Launch Ad Test Suite" };   // loc:dev
                 testBtn.AddToClassList("craft-btn");
                 testBtn.clicked += () => AdService.Instance?.LaunchTestSuite();
                 _rows.Add(testBtn);
@@ -69,11 +69,11 @@ namespace MobileIdleBuilder
             {
                 _info.text = (ads != null && FeatureFlags.AdsEnabled)
                     ? (testMode
-                        ? "TEST ADS: no real ads are shown (ads.test_mode). Limited per day."
-                        : "Watch a short ad for a bonus. Limited per day.")
-                    : "Free rewards are currently unavailable.";
+                        ? Loc.Ui("TEST ADS: no real ads are shown (ads.test_mode). Limited per day.")
+                        : Loc.Ui("Watch a short ad for a bonus. Limited per day."))
+                    : Loc.Ui("Free rewards are currently unavailable.");
                 string lockMsg = BoostLock.Message(SaveManager.Instance?.Current, GameClock.UtcNow);
-                if (lockMsg != null) _info.text += "\n" + lockMsg + ". One boost at a time.";
+                if (lockMsg != null) _info.text += "\n" + Loc.Ui("{0}. One boost at a time.", lockMsg);
             }
 
             foreach (var placement in PanelPlacements)
@@ -86,15 +86,15 @@ namespace MobileIdleBuilder
                 row.AddToClassList("upgrade-row");
                 if (remaining <= 0) row.AddToClassList("upgrade-row--maxed");
 
-                var nameLabel = new Label(def.Name);
+                var nameLabel = new Label(Loc.Data(def.Name));
                 nameLabel.AddToClassList("recipe-name");
                 row.Add(nameLabel);
 
-                var descLabel = new Label($"{def.Description}   ({remaining}/{def.DailyCap} left today)");
+                var descLabel = new Label(Loc.Ui("{0}   ({1}/{2} left today)", Loc.Data(def.Description), remaining, def.DailyCap));
                 descLabel.AddToClassList("recipe-inputs");
                 row.Add(descLabel);
 
-                var watchBtn = new Button { text = remaining > 0 ? "▶ Watch" : "Maxed" };
+                var watchBtn = new Button { text = remaining > 0 ? Loc.Ui("▶ Watch") : Loc.Ui("Maxed") };
                 watchBtn.AddToClassList("craft-btn");
                 watchBtn.SetEnabled(canWatch);
 
@@ -120,7 +120,7 @@ namespace MobileIdleBuilder
         static string SurgeRowText(long entropy, long crystals, float crystalChance)
         {
             int pct = Mathf.RoundToInt(crystalChance * 100f);
-            return $"+{NumberFormat.Compact(entropy)} entropy ({100 - pct}%) or {crystals} crystals ({pct}%)";
+            return Loc.Ui("+{0} entropy ({1}%) or {2} crystals ({3}%)", NumberFormat.Compact(entropy), 100 - pct, crystals, pct);
         }
 
         static void ApplyLiveText(AdPlacement placement, Label desc, Button btn)
@@ -137,16 +137,16 @@ namespace MobileIdleBuilder
                     SurgeRowText(ads.PreviewEntropyReward(), def.CrystalAmount,
                                  AdRewardCalculator.SurgeCrystalChance(SaveManager.Instance?.Current)),
                 AdRewardKind.Entropy when ads != null =>
-                    $"+{NumberFormat.Compact(ads.PreviewEntropyReward())} entropy ({def.NetWorthFraction * 100f:0}% of net worth, min {NumberFormat.Compact(def.MinimumFloor)})",
-                _ => def.Description,
+                    Loc.Ui("+{0} entropy ({1:0}% of net worth, min {2})", NumberFormat.Compact(ads.PreviewEntropyReward()), def.NetWorthFraction * 100f, NumberFormat.Compact(def.MinimumFloor)),
+                _ => Loc.Data(def.Description),
             };
             bool capped = AdRewardCalculator.HasDailyCap(placement);
-            desc.text = capped ? $"{reward}   ({remaining}/{def.DailyCap} left today)" : reward;
+            desc.text = capped ? Loc.Ui("{0}   ({1}/{2} left today)", reward, remaining, def.DailyCap) : reward;
 
-            if (capped && remaining <= 0)        btn.text = "Maxed";
-            else if (locked > System.TimeSpan.Zero)   btn.text = $"Boost active {BoostLock.FormatLeft(locked)}";
-            else if (cooldown > System.TimeSpan.Zero) btn.text = $"Ready in {AdService.FormatCooldown(cooldown)}";
-            else                                 btn.text = ads != null && ads.SkipsAds ? "Claim" : "▶ Watch";
+            if (capped && remaining <= 0)        btn.text = Loc.Ui("Maxed");
+            else if (locked > System.TimeSpan.Zero)   btn.text = Loc.Ui("Boost active {0}", BoostLock.FormatLeft(locked));
+            else if (cooldown > System.TimeSpan.Zero) btn.text = Loc.Ui("Ready in {0}", AdService.FormatCooldown(cooldown));
+            else                                 btn.text = ads != null && ads.SkipsAds ? Loc.Ui("Claim") : Loc.Ui("▶ Watch");
             btn.SetEnabled(ads != null && ads.CanWatch(placement));
         }
 
@@ -158,7 +158,7 @@ namespace MobileIdleBuilder
             ads.Show(placement, result =>
             {
                 if (result.Granted)
-                    _hud?.ShowNotification("🎬", $"Reward: {result.Message}");
+                    _hud?.ShowNotification("🎬", Loc.Ui("Reward: {0}", result.Message));
                 else if (!string.IsNullOrEmpty(result.Message))
                     _hud?.ShowNotification("▶", result.Message);
                 Refresh();

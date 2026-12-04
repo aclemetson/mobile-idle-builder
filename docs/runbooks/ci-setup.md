@@ -3,15 +3,16 @@
 > **Current status (2026-11-21): running.** The pipeline was paused from 2026-11-17 (every workflow
 > `workflow_dispatch` only) and is back on its original triggers: PR Tests on every PR into develop,
 > main, `release/**` and `integration/**`; Release Internal when a PR merges into `release/**`; Release
-> iOS on a push to develop; Bump Version when a `release/**` branch is created. Prod Release stays
-> manual-only (parked). All five are enabled in GitHub, and `Edit Mode Tests` is again a required check
+> iOS when a PR merges into `release/**` (since 2026-11-30); Bump Version when a `release/**` branch is
+> created. Prod Release is manual-only and builds `main` (#416). All five are enabled in GitHub, and `Edit Mode Tests` is again a required check
 > on the "Protect main and develop" ruleset. Still run the suite locally before each PR
 > (`scripts/test-local.ps1`, see `docs/agents/testing.md`); CI is the second line.
 >
 > Manual runs still work alongside the triggers: `gh workflow run "PR Tests" --ref <branch>` tests any
 > branch, and `gh workflow run "Release Internal" --ref release/<x.y>` rebuilds and uploads a release
 > branch to the Play **internal** track (and sets `update.latest.android` in the UGS **development**
-> environment). A manual Release Internal run only builds `release/*` branches.
+> environment). A manual Release Internal run only builds `release/*` branches. Production lanes
+> (Prod Release, Release iOS `variant=production`, Prod Publish Version) are manual and `main`-only (#416).
 >
 > **To pause again:** set each workflow's `on:` to `workflow_dispatch` only, `gh workflow disable` the
 > ones that should not run, and drop `Edit Mode Tests` from the ruleset's required checks (a required
@@ -23,13 +24,15 @@
 flowchart LR
   PR["PR into integration/**, release/**,<br/>develop or main"] --> T["pr-tests.yml<br/>EditMode + PlayMode tests<br/>(self-hosted Windows runner)"]
   T -->|merge into release/**| A["release-internal.yml<br/>signed .aab -> Google Play internal<br/>+ PvE Cloud Code module -> UGS development"]
-  A -->|release/** merged into develop| I["release-ios.yml<br/>.ipa -> TestFlight"]
-  I -.->|manual| P["prod-release.yml<br/>.aab -> Play production (draft)"]
+  T -->|merge into release/**| I["release-ios.yml<br/>.ipa -> TestFlight Internal Tests"]
+  M["main"] -.->|manual| P["prod-release.yml<br/>production .aab -> Play testing track<br/>(promote in Play Console)"]
+  M -.->|manual, variant=production| IP["release-ios.yml<br/>production .ipa -> App Store Connect<br/>(submit by hand)"]
+  P -.->|release live| PV["prod-publish-version.yml<br/>update.latest.* in UGS production"]
 ```
 
 Hardening in place:
 - Every action is pinned to a full commit SHA (with the tag in a comment), and Dependabot proposes updates.
-- Each workflow declares least-privilege `permissions:`. Only the two jobs that push a tag or commit get `contents: write`.
+- Each workflow declares least-privilege `permissions:`. Only the jobs that push a tag or commit get `contents: write`: Bump Version, Prod Release, and the two build-tagging jobs (Release Internal `upload`, Release iOS `distribute`).
 - Self-hosted jobs only run for same-repository PRs. Fork PRs never reach the build machine.
 - Signing keys, the Play service account and Apple credentials live only in GitHub Actions secrets. They are never in the repo.
 
@@ -43,14 +46,38 @@ The pipeline maps each branch to a Google Play track:
 |--------------|----------|----------------|
 | Any PR (`develop` / `main` / `release/**`) | `pr-tests.yml` | edit + play mode tests (+ version-code guard on release PRs) |
 | PR merged **into** `release/**` | `release-internal.yml` | `.aab` → Google Play **internal** |
-| Push to `develop` (i.e. a `release/**` merged down) | `release-ios.yml` | `.ipa` → **TestFlight** |
+| PR merged **into** `release/**` | `release-ios.yml` | `.ipa` → **TestFlight** (`TESTFLIGHT_GROUPS`, "Internal Tests") |
 | `release/**` branch **created** | `bump-version.yml` | stamp version from the branch name onto that branch |
-| Manual (`workflow_dispatch`) | `prod-release.yml` | `.aab` → Google Play **production** (draft) — *future, parked* |
+| Push to `develop` (after `qa` approval) | `release-qa.yml` | QA `.aab` → Play closed track `qa`; QA `.ipa` → TestFlight `TESTFLIGHT_QA_GROUPS` (f6) |
+| Manual on `main` | `prod-release.yml` (`-f track=beta\|alpha\|internal`) | production `.aab` → the chosen Play **testing** track; promote it to production in Play Console |
+| Manual on `main` | `release-ios.yml` (`-f variant=production`) | production `.ipa` → App Store Connect (`TESTFLIGHT_PROD_GROUPS`); submit it for review by hand |
+| Manual on `main`, after a store release is live | `prod-publish-version.yml` | `update.latest.<platform>` (and optional `update.minimum.*`) in UGS **production** |
 
-iOS builds far less often than Android on purpose: Android ships to its internal track on
-every merge into `release/**`, while iOS ships to TestFlight only when a release branch is
-merged down into `develop` (roughly once per release cycle). They build from points one
-merge apart, but it is the same code.
+Both stores get the same build of the same commit for internal testers: every PR merged into
+`release/**` (normally an `integration/*` promotion) sends Android to the Play internal track
+and iOS to TestFlight. Until 2026-11-30 iOS built only on pushes to `develop`, to save macOS
+minutes; standard GitHub-hosted runners, `macos-latest` included, are free and unlimited on
+public repositories, so it now follows every release merge.
+
+### Dev and production builds (#416)
+
+`DEV_ENVIRONMENT` is not in `ProjectSettings.asset`. `BuildScript` picks a `BuildVariant`
+(`Assets/Scripts/Editor/StoreVersion.cs`):
+
+| Variant | Build methods | Extra defines | UGS environment | Store code | Lanes |
+|---|---|---|---|---|---|
+| Development (0) | `BuildAndroidDevelopment[Apk]`, `BuildIOSDevelopment` | `DEVELOPMENT_BUILD;DEV_ENVIRONMENT` | development | N x 10 + 0 | Release Internal, Release iOS (release merges) |
+| QA (1) | `BuildAndroidQa`, `BuildIOSQa` | `QA_ENVIRONMENT` | qa | N x 10 + 1 | Release QA (push to `develop`, after the `qa` approval; `qa-environment.md`) |
+| Production (2) | `BuildAndroid[Apk]`, `BuildIOS`, and any build from the Build window | none | production | N x 10 + 2 | Prod Release, Release iOS `variant=production` |
+
+The production lanes follow **build once, promote**: the bundle testers smoke-test on a testing track (or
+TestFlight) is the one promoted to production. Prod Release refuses to build if `DEV_ENVIRONMENT` is back in
+ProjectSettings and fails unless the build log shows `Android build variant: Production, extra defines: (none)`.
+Production runs only on `main` (the `production` GitHub environment also allows only `main`).
+
+A push to `develop` ships to external testers through **Release QA** (`release-qa.yml`, f6): the Play closed
+track `qa` and the external TestFlight group (`release-ios.yml` called with `variant=qa`), on the UGS `qa`
+environment, after an approval on the `qa` GitHub environment. Setup and flow: `qa-environment.md`.
 
 Tests and the version-code guard run **once**, as required checks on the PR (`pr-tests.yml`)
 before the merge is allowed. The merge then triggers `release-internal.yml`, which only
@@ -100,10 +127,18 @@ lifetime of the app**. Google Play permanently rejects a code it has seen before
 must never be reset. It is owned by the local pre-commit hook (`scripts/bump-version.ps1`),
 not by the minor-version bump.
 
+**Store codes (#416).** The committed `AndroidBundleVersionCode` (N) is a counter, not the code a
+store sees. Each build uploads `N x 10 + variant` (dev 0, QA 1, production 2) as the Android
+versionCode and the iOS `CFBundleVersion`, so the dev and production builds of one commit never
+collide, and every build of a later commit is above every build of an earlier one. `BuildScript`
+sets the store code for the build only and puts N back afterwards. The switch on 2026-12-01 jumped
+the uploaded codes from N (571) to N x 10 (5720+); Play's limit is 2,100,000,000.
+
 `scripts/check-version-code.py` enforces this. It authenticates with the Google Play
 service account, lists every uploaded bundle's version code (read-only — it opens an edit
-and deletes it, never commits), and fails unless the committed value is greater than both
-the Google Play maximum and the version code on the base release branch tip. It runs as a
+and deletes it, never commits), and fails unless N x 10 is greater than the Google Play
+maximum and N is greater than the committed code on the base release branch tip
+(`scripts/test_check_version_code.py`). It runs as a
 **pre-merge check** on PRs into `release/**` (`pr-tests.yml`) — a red check tells you to bump
 the code before merging.
 
@@ -236,8 +271,9 @@ This same service account is used by both the internal upload and the version-co
 ## 5. iOS / TestFlight
 
 The iOS lane (`release-ios.yml`) runs on **GitHub-hosted** runners (not the self-hosted
-Windows machine -- iOS archiving requires macOS). To keep the expensive macOS minutes
-small, it splits the work, following GameCI's recommended iOS flow:
+Windows machine -- iOS archiving requires macOS) on every PR merged into `release/**`, or by hand
+with `gh workflow run "Release iOS" --ref release/<x.y>`. It keeps the macOS job small by
+splitting the work, following GameCI's recommended iOS flow:
 
 1. **`build` (ubuntu-latest)** -- `game-ci/unity-builder@v4` generates the Xcode project.
    Unity activation works here via the Docker image (Personal license). Output is uploaded
@@ -248,9 +284,12 @@ small, it splits the work, following GameCI's recommended iOS flow:
    via an App Store Connect API key (`-allowProvisioningUpdates`) -- no `.p12` or
    provisioning profile to manage.
 
-> Cost note: macOS minutes bill at a **10x** multiplier. Triggering only on `develop`
-> keeps this to ~once per release. The Library cache + the Ubuntu/macOS split keep each
-> run modest, but this lane is not $0 like Android.
+> Cost note: the repository is public, so standard GitHub-hosted runners (`ubuntu-latest`,
+> `macos-latest`) are free and unlimited (checked 2026-11-30 in GitHub's "Choose the runner for a
+> job" docs). Larger runners (`-large`, `-xlarge`) are billed even on public repos: don't switch
+> to one. If the repo goes private, macOS minutes draw from the plan's included compute at
+> about 10x the Linux rate. The Free plan allows 5 concurrent macOS jobs, and macOS jobs can
+> wait to start at busy times.
 
 ### CocoaPods: who owns the Podfile
 
@@ -278,20 +317,30 @@ window EDM4U documents), after generation and before `pod install`.
 
 `IOSPodfileVerifier` (order 45) now guards this: it re-reads the `<iosPod>` entries from the
 `*Dependencies.xml` files and fails the build if any of them is absent from the generated
-Podfile, so a dropped pod fails the cheap Ubuntu job with the pod named instead of the 10x
-macOS one.
+Podfile, so a dropped pod fails the quick Ubuntu job with the pod named instead of the
+half-hour macOS one.
 
 ### Dev console
 
 The TestFlight lane builds with `BuildScript.BuildIOSDevelopment()`, which adds the
 `DEVELOPMENT_BUILD` define (dev console and dev tooling, shake to open) without making a
-debuggable player, the same as the Android internal lane's `BuildAndroidDevelopment()`.
-`BuildIOS()` is the plain build for a future App Store lane.
+debuggable player, and `DEV_ENVIRONMENT` (UGS development), the same as the Android internal
+lane's `BuildAndroidDevelopment()`. `BuildIOS()` is the App Store build (no dev console, UGS
+production).
+
+### App Store lane (#416)
+
+`gh workflow run "Release iOS" --ref main -f variant=production` builds `BuildIOS()` from `main`,
+archives and uploads it like the TestFlight lane, and adds What to Test notes. It joins only the
+groups in the `TESTFLIGHT_PROD_GROUPS` variable (unset: none, though a group with access to all
+builds still gets it), skips the development `update.latest.ios` write and the `build/ios/*` tag.
+Smoke-test that build in TestFlight, then in App Store Connect add it to the app version and
+submit it for review by hand. Once it is live, run Prod Publish Version with `platform=ios`.
 
 ### Build number
 
-`BuildScript.BuildIOS()` (and `BuildIOSDevelopment()`) sets `CFBundleVersion` from the existing
-`AndroidBundleVersionCode`, so one monotonic counter feeds both stores. There is no
+`BuildScript` sets `CFBundleVersion` to the store code (`AndroidBundleVersionCode` x 10 + variant,
+see "Version Code Rules"), so one monotonic counter feeds both stores. There is no
 separate pre-merge iOS guard; TestFlight rejecting a duplicate build number is the
 backstop (the same role the Play upload plays for Android).
 
@@ -320,7 +369,10 @@ In **App Store Connect**:
 4. Create an **App Store Connect API key** (Users and Access -> Integrations -> App Store
    Connect API) with the **App Manager** role. Download the `.p8` (one-time) and note the
    **Key ID** and **Issuer ID**.
-5. TestFlight -> Internal Testing: add internal testers (no Beta App Review required).
+5. TestFlight: create the tester groups CI hands builds to (see "Tester distribution" below): an
+   **internal** group (App Store Connect users, no review) and an **external** group for beta testers
+   (anyone with an email or the public link). Fill in **Test Information** (beta app description, feedback
+   email, contact details) once, or the external group's Beta App Review submission is refused.
 6. For IAP testing: sign the Paid Apps agreement, create the IAP products, and add a
    Sandbox tester.
 
@@ -335,6 +387,42 @@ In **App Store Connect**:
 | `APP_STORE_CONNECT_ISSUER_ID` | secret | ASC API Issuer ID |
 | `APP_STORE_CONNECT_API_KEY_P8` | secret | base64 of the `.p8` (`base64 -i AuthKey_XXX.p8 \| pbcopy`) |
 | `APPLE_TEAM_ID` | **variable** | Apple Developer Team ID |
+| `TESTFLIGHT_GROUPS` | **variable** | TestFlight group names, comma separated, e.g. `Internal,Beta` (#647) |
+| `TESTFLIGHT_PROD_GROUPS` | **variable** | groups for production builds (`variant=production`); optional (#416) |
+
+## 5a. Tester distribution (#647)
+
+Every build that reaches a store goes to its testers with notes and gets a git tag.
+
+| | Android (`release-internal.yml`, every merge into `release/**`) | iOS (`release-ios.yml`, every merge into `release/**`) |
+|---|---|---|
+| Testers | Play **internal testing** track: one email list holding the dev group and the beta testers (up to 100) | TestFlight groups named in `TESTFLIGHT_GROUPS` (now "Internal Tests" only; the external group comes with the develop lane) |
+| Notes | Play release notes, `whatsnew/whatsnew-en-US`, 500 characters | "What to Test", en-US, 4,000 characters |
+| Review | none on the internal track | Apple's Beta App Review for the **external** group, on the first build of each version (about a day); internal testers get it as soon as processing ends |
+| Tag | `build/android/<version>` on the release-branch merge commit | `build/ios/<version>` on the same release-branch merge commit |
+
+Beta testers get every build, not only promoted ones (decided 2026-11-29). iOS moved from develop to release merges
+on 2026-11-30 (macOS runners are free on this public repo).
+
+**Notes** come from `docs/whats-new.md` (the same text as the in-game what's-new card) plus a last line
+`Build <version> (<build number>), commit <sha>`; `scripts/whats_new.py --tester` writes them and cuts long notes
+on a whole line. A build with no player notes still gets the build line.
+
+**iOS distribution** runs in its own `distribute` job on ubuntu, after the macOS upload, so waiting out App
+Store processing (10-30 min, up to 60) is billed at 1x. `scripts/ios/testflight_distribute.py` uses the same App
+Store Connect API key: it waits for the build to be `VALID`, sets What to Test, adds the build to each named
+group (an internal group with "access to all builds" already has it and is skipped), and submits for Beta App
+Review when a group is external (an "already submitted / approved" reply is logged, not failed). With
+`TESTFLIGHT_GROUPS` unset the build gets its notes and joins no group; a name that does not exist fails the job
+and lists the app's groups. The upload is never undone: add the build to a group by hand in App Store Connect.
+
+**Tags** are lightweight tags made through the API by `scripts/ci/tag_build.py`. A re-run of the same version
+leaves the tag alone; tagging never fails a release. To find a tester's build: `git show build/ios/0.6.210`.
+
+**Setup:** create the two TestFlight groups and set `TESTFLIGHT_GROUPS` (Settings -> Secrets and variables ->
+Actions -> Variables). For Android, put the dev and beta testers' emails on the internal testing track's email
+list in Play Console. Helper tests: `python -m unittest scripts/test_tester_distribution.py` (also run by both
+jobs before they use the helpers).
 
 ## 6. GitHub Actions Permissions
 
@@ -351,7 +439,7 @@ Full inventory, blast radius and rotation procedures: `docs/runbooks/secrets.md`
 | `ANDROID_KEYSTORE_PASS` | keystore password | builds |
 | `ANDROID_KEY_ALIAS` | `mobile-idle-builder` | builds |
 | `ANDROID_KEY_PASS` | key password | builds |
-| `GOOGLE_PLAY_JSON_KEY` | GCP service account JSON | internal upload + version guard + prod (future) |
+| `GOOGLE_PLAY_JSON_KEY` | GCP service account JSON | internal upload + version guard + Prod Release |
 | `UNITY_LICENSE` | contents of the `.ulf` | iOS build (game-ci activation) |
 | `UNITY_EMAIL` | Unity ID email | iOS build (game-ci activation) |
 | `UNITY_PASSWORD` | Unity ID password | iOS build (game-ci activation) |
@@ -364,7 +452,7 @@ Full inventory, blast radius and rotation procedures: `docs/runbooks/secrets.md`
 | `UGS_DEV_SERVICE_KEY_ID` / `UGS_DEV_SERVICE_KEY_SECRET` | key of **`ci-development`** (Cloud Code Editor in development) | internal: Cloud Code deploy |
 | `UGS_SYMBOLS_SERVICE_KEY_ID` / `UGS_SYMBOLS_SERVICE_KEY_SECRET` | key of **`ci-symbols`** (Observability Symbols Uploader) | internal + prod: Diagnostics symbol upload (Basic header = base64 of `keyId:secret`, built in the workflow) |
 | `UGS_PROJECT_ID` / `UGS_ENV_ID_DEVELOPMENT` | UGS project / development environment ids | internal: Remote Config + symbol upload |
-| `UGS_ENV_ID_PRODUCTION` | production environment id, in the **`production`** GitHub environment | Publish Game Data to production |
+| `UGS_ENV_ID_PRODUCTION` | production environment id, in the **`production`** GitHub environment | Publish Game Data to production, Prod Publish Version |
 | `DISCORD_BOT_TOKEN` | Foundry Bot token (Discord Developer Portal) | Discord Forum Sync |
 | `DISCORD_BETA_WEBHOOK` / `DISCORD_PATCH_NOTES_WEBHOOK` / `DISCORD_STAFF_WEBHOOK` | channel webhook URLs | beta announcement (internal), Discord Announce, failure alerts (all release workflows) |
 | `DISCORD_GUILD_ID`, `DISCORD_*_FORUM_ID`, `DISCORD_*_PING_ROLE_ID` (variables) | Discord IDs (Developer Mode > Copy ID) | Discord Forum Sync, announcements |

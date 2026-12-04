@@ -8,6 +8,7 @@ namespace MobileIdleBuilder
         [Header("Identity")]
         public string id;               // matches game_data.json id
         public string displayName;
+        public string DisplayName => Loc.Data(displayName);
         public string symbol;           // chemical symbol or notation
         public Sprite icon;
 
@@ -41,6 +42,7 @@ namespace MobileIdleBuilder
         [Header("Codex")]
         [TextArea(2, 5)]
         public string codexEntry;
+        public string CodexEntry => Loc.Data(codexEntry);
         public bool codexUnlocked;      // runtime — false by default, set on first craft
 
         [Header("Economy")]

@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: prokaryotic_cell
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ItemSO
   id: prokaryotic_cell
-  displayName: Prokaryotic Cell
-  symbol: Pro
+  displayName: Bacterium
+  symbol: Bac
   icon: {fileID: 21300000, guid: ec786273e511ffc4a9025cf8b6b6abfd, type: 3}
   itemId: 172
   tier: 3
@@ -32,9 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'The first complete cell: a membrane enclosing ribosomes, energy, and
-    a loop of DNA. Simple, ancient, and alive.'
+  codexEntry: 'The first complete cell: a membrane around ribosomes and a loop of
+    DNA. Bacteria like this had the Earth to themselves for over a billion years.'
   codexUnlocked: 0
-  baseSellValue: 8810000
+  baseSellValue: 6390000
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

@@ -31,9 +31,9 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void BeltSpeedTiers_DoubleThenQuadrupleBeltSpeed()
+        public void BeltSpeedLine_TwentyPercentSteps_ToTripleSpeed()
         {
-            // Transportation I lets Lv3 buildings run full (x2), Transportation II Lv4 (x4); effects add up.
+            // Transportation I-X (#641 lines, 2026-12-01): +20% belt speed each, so x3 at X; effects add up.
             float Effect(string id)
             {
                 var r = _gd.research.First(x => x.id == id);
@@ -42,8 +42,11 @@ namespace MobileIdleBuilder.Tests
                 Assert.AreEqual("ConveyorSpeed", r.effects[0].type, id);
                 return r.effects[0].value;
             }
-            Assert.AreEqual(2f, 1f + Effect("transportation_1"), 1e-6f);
-            Assert.AreEqual(4f, 1f + Effect("transportation_1") + Effect("transportation_2"), 1e-6f);
+            Assert.AreEqual(1.2f, 1f + Effect("transportation_1"), 1e-6f);
+            float total = 1f;
+            for (int n = 1; n <= 10; n++) total += Effect("transportation_" + n);
+            Assert.AreEqual(3f, total, 1e-5f);
+            Assert.IsFalse(_research.ContainsKey("transportation_11"));
             CollectionAssert.Contains(_research["transportation_2"].prerequisites, "transportation_1");
             Assert.AreEqual("foundations", _research["transportation_2"].block);
         }
@@ -51,8 +54,8 @@ namespace MobileIdleBuilder.Tests
         [Test]
         public void ResearchNeverCostsLessThanItsPrerequisites()
         {
-            // The tutorial's first nodes are cheap on purpose: Hydrogen Synthesis and Automation I are taught early.
-            var tutorialDiscounts = new HashSet<string> { "hydrogen_synthesis", "automation_i" };
+            // The tutorial's first nodes are cheap on purpose: Hydrogen Synthesis, Automation I and Proteins are taught early.
+            var tutorialDiscounts = new HashSet<string> { "hydrogen_synthesis", "automation_i", "bio_proteins" };
             foreach (var r in _gd.research.Where(r => !tutorialDiscounts.Contains(r.id)))
                 foreach (var p in r.prerequisites ?? new List<string>())
                     if (_research.TryGetValue(p, out var pre))

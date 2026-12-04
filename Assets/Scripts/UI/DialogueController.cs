@@ -126,10 +126,10 @@ namespace MobileIdleBuilder
             var line = _current.lines[index];
 
             if (_speaker != null)
-                _speaker.text = line.speakerName ?? string.Empty;
+                _speaker.text = Loc.Data(line.speakerName) ?? string.Empty;
 
             if (_text != null)
-                _text.text = line.text ?? string.Empty;
+                _text.text = DialogueTokens.Resolve(Loc.Data(line.text) ?? string.Empty);
 
             if (_portrait != null)
             {

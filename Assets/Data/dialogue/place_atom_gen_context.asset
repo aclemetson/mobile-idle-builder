@@ -14,11 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: 'Place the Atom Generator on the glowing tiles. It draws 20 eV, and a generator
-      only powers buildings inside its influence circle, so the glow marks a spot
-      in range of your Basic Generator. It is two tiles wide with four intakes, and
-      the glow leaves room for a belt at each one: hydrogen needs protons and electrons
-      now, and helium will need neutrons too.'
+    text: 'Place the Atom Generator on the glowing tiles. It draws $atomic_assembler.power
+      eV, and a generator only powers buildings inside its influence circle, so the
+      glow marks a spot in range of your Basic Generator. It is two tiles wide with
+      four intakes, and the glow leaves room for a belt at each one: hydrogen needs
+      protons and electrons now, and helium will need neutrons too.'
+    portrait: {fileID: 0}
+    pauseGame: 1
+    highlightTarget: 
+    action: 
+  - speakerName: The Architect
+    text: If you need to relocate any facility, press and hold the facility until
+      the build mode starts.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

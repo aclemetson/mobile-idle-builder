@@ -41,6 +41,6 @@ MonoBehaviour:
     densityMultiplier: 0
   startingBuildings:
   - buildingId: calorimeter
-    x: 9
+    x: 12
     y: 9
     rotation: 0

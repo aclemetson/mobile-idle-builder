@@ -33,6 +33,7 @@ without touching shipped builds.
 | `UGS_DEV_SERVICE_KEY_ID` / `UGS_DEV_SERVICE_KEY_SECRET` | key of `ci-development` (environment role **Cloud Code Editor** on development; project role **Unity Environment Viewer**, read-only, because `ugs deploy` lists environments) | `release-internal` (cloud-code job) | **Low**: change the development PvE module (internal testers). Refused in production | Yes: procedure A |
 | `UGS_SYMBOLS_SERVICE_KEY_ID` / `UGS_SYMBOLS_SERVICE_KEY_SECRET` | key of `ci-symbols` (project role **Observability Symbols Uploader** only) | `release-internal`, `prod-release` (build jobs, **self-hosted runner**) | **Low**: upload junk debug symbols | Yes: procedure A |
 | `UGS_PROJECT_ID`, `UGS_ENV_ID_DEVELOPMENT`, `UGS_ENV_ID_PRODUCTION` | UGS identifiers (`UGS_ENV_ID_PRODUCTION` belongs in the `production` environment, below) | the same workflows | None alone: identifiers, not credentials | n/a |
+| `UGS_ENV_ID_QA`, `UGS_QA_SERVICE_KEY_ID`, `UGS_QA_SERVICE_KEY_SECRET` (f6) | the `qa` environment id and the `ci-qa` service account (Cloud Code Editor + Remote Config Editor in `qa` only) | Release QA, Release iOS (`variant=qa`), Publish Game Data / Dev Broadcast with `environment=qa` | the key: deploy Cloud Code and write Remote Config in `qa` only | with the other UGS keys; see `qa-environment.md` |
 | `GOOGLE_PLAY_JSON_KEY` | Google Play service account JSON (Release manager) | `pr-tests` (version-code guard), `release-internal`, `prod-release` | **High**: upload and roll out builds to any Play track, change store listing | Yes: new JSON key on the same service account, swap, delete the old key |
 | `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASS`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASS` | Android **upload** keystore and its passwords | `release-internal`, `prod-release` | **Medium**: sign an APK/AAB Play will accept as ours. Still needs the Play JSON or console access to publish | Not freely. Play App Signing holds the real app key, so a lost or leaked upload key is replaced through Play Console support (upload key reset) |
 | `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_API_KEY_P8` | App Store Connect API key (role **Admin**, needed for cloud signing) | `release-ios` | **High**: Admin on App Store Connect (builds, TestFlight, users, agreements) | Yes: create a new key, swap three secrets, revoke the old one. Apple lets you download a `.p8` only once |
@@ -43,8 +44,8 @@ without touching shipped builds.
 | `DISCORD_LEAGUE_RESULTS` | webhook URL (set 2026-11-26) | **nothing yet**. Reserved for the weekly league report (#529) | Low | Yes |
 | `GITHUB_TOKEN` | per-run token GitHub issues automatically | several | Scoped to the run | Automatic |
 
-Referenced but **not set** (only in commented-out steps of `prod-release.yml`, the future fastlane iOS lane):
-`MATCH_PASSWORD`, `APPLE_APP_SPECIFIC_PASSWORD`. Set them only if that lane is revived. The ASC API key replaces both.
+`MATCH_PASSWORD` and `APPLE_APP_SPECIFIC_PASSWORD` (the old fastlane iOS placeholder) are gone: the App Store lane
+is Release iOS `variant=production` with the ASC API key (#416).
 
 Repository **variables** (not secret): `APPLE_TEAM_ID`, `DISCORD_GUILD_ID`, `DISCORD_*_FORUM_ID`,
 `DISCORD_*_PING_ROLE_ID`.

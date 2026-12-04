@@ -32,9 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: "Countless populations woven into one self-sustaining web \u2014 predators,
-    prey, plants, and decomposers cycling matter and energy. A living world."
+  codexEntry: Fish, amphibians, reptiles and mammals living off one another and the
+    plants around them. Nothing in it lives alone.
   codexUnlocked: 0
-  baseSellValue: 1.17e+9
+  baseSellValue: 1.03e+9
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

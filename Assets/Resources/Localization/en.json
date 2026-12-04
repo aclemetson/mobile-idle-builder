@@ -1,0 +1,8 @@
+{
+  "entries": [
+    { "key": "settings.section.language", "text": "LANGUAGE" },
+    { "key": "settings.language.partial", "text": "Translation in progress: some text is still in English." },
+    { "key": "language.choice.title", "text": "Choose your language" },
+    { "key": "language.choice.hint", "text": "You can change it any time in Settings." }
+  ]
+}

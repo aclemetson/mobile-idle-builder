@@ -20,9 +20,9 @@ MonoBehaviour:
     weight: 1
   tapCooldownSeconds: 2.5
   world: world_biology
-  purchaseResearchId: 
-  purchaseCostBase: 0
-  purchaseCostMultiplier: 10
+  purchaseResearchId: bio_proteins
+  purchaseCostBase: 300000
+  purchaseCostMultiplier: 1.5
   purchaseGroupSize: 1
   fieldColor: {r: 0.14901961, g: 0.6509804, b: 0.6039216, a: 1}
   fieldIcon: {fileID: 0}

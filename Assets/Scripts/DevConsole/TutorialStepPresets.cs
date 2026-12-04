@@ -180,9 +180,9 @@ namespace MobileIdleBuilder.Dev
 
         static readonly FieldSaveData[] k_PlaceConveyor_Fields = new[]
         {
-            new FieldSaveData { fieldId = "electron_field", position = new[] {  6, 10 } }, // electron harvester
-            new FieldSaveData { fieldId = "quark_field",    position = new[] {  5,  8 } }, // quark harvester
-            new FieldSaveData { fieldId = "quark_field",    position = new[] {  4,  8 } }, // quark harvester
+            new FieldSaveData { fieldId = "electron_field", position = new[] {  6,  8 } }, // electron harvester
+            new FieldSaveData { fieldId = "quark_field",    position = new[] {  5,  9 } }, // quark harvester
+            new FieldSaveData { fieldId = "quark_field",    position = new[] {  4,  9 } }, // quark harvester
         };
 
         static readonly Dictionary<string, FieldSaveData[]> s_FieldTable = new()
@@ -205,18 +205,18 @@ namespace MobileIdleBuilder.Dev
         static readonly BuildingSaveData[] k_PlaceConveyor_Buildings = new[]
         {
             // A Harvester's output port exists only when it has an outputDirection (BuildingPlacer), so -1
-            // left skipped-to Harvesters unable to feed any belt. Electron faces East toward the Demon;
-            // the quark pair faces South, onto free tiles a belt can start from.
-            new BuildingSaveData { buildingId = 1, recipeId =  3, position = new[] {  6, 10 }, level = 1, rotation = 0, flipped = false, outputDirection = 1 }, // Harvester (electron)
-            new BuildingSaveData { buildingId = 1, recipeId =  1, position = new[] {  5,  8 }, level = 1, rotation = 0, flipped = false, outputDirection = 2 }, // Harvester (quark)
-            new BuildingSaveData { buildingId = 1, recipeId =  2, position = new[] {  4,  8 }, level = 1, rotation = 0, flipped = false, outputDirection = 2 }, // Harvester (quark)
+            // left skipped-to Harvesters unable to feed any belt. The fresh-game fields and the owner's tutorial
+            // layout (2026-12-02, the spot: glows): every Harvester faces North.
+            new BuildingSaveData { buildingId = 1, recipeId =  3, position = new[] {  6,  8 }, level = 1, rotation = 0, flipped = false, outputDirection = 0 }, // Harvester (electron)
+            new BuildingSaveData { buildingId = 1, recipeId =  1, position = new[] {  5,  9 }, level = 1, rotation = 0, flipped = false, outputDirection = 0 }, // Harvester (quark)
+            new BuildingSaveData { buildingId = 1, recipeId =  2, position = new[] {  4,  9 }, level = 1, rotation = 0, flipped = false, outputDirection = 0 }, // Harvester (quark)
         };
         static readonly ConveyorSaveData[] k_PlaceConveyor_Conveyors = new ConveyorSaveData[0];
-        // From automation_started on, the electron belt place_conveyor built: Harvester (6,10) East
-        // -> (7,10) -> (8,10), the tile in front of the Demon's west-edge input at (9,10).
+        // From automation_started on, the electron belt place_conveyor built: Harvester (6,8) North
+        // -> (6,9) -> (7,9) -> (8,9), the tile in front of the Demon's west-edge input at (9,9).
         static readonly ConveyorSaveData[] k_ElectronBelt_Conveyors = new[]
         {
-            new ConveyorSaveData { cells = new[] { 7, 10, 8, 10 } },
+            new ConveyorSaveData { cells = new[] { 6, 9, 7, 9, 8, 9 } },
         };
 
         // ── Steps 31-33: place_conveyor .. place_quark_harvester

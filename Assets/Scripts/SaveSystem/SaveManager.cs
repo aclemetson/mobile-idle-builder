@@ -79,7 +79,7 @@ namespace MobileIdleBuilder
             _local = new LocalSaveService();
             SaveData loaded = _local.Load();
             IsNewGame = loaded == null;
-            _current  = loaded ?? new SaveData { playerId = GeneratePlayerId() };
+            _current  = loaded ?? new SaveData { playerId = GeneratePlayerId(), createdUtc = TesterWipe.CreatedStamp() };
 
             if (IsNewGame)
                 GameLogger.Info("[Save] No save file found — starting fresh.");
@@ -210,13 +210,27 @@ namespace MobileIdleBuilder
         // failure, the previous marker is put back so the unpushed progress still counts as local change.
         async Task<bool> PushAndRecord()
         {
-            if (CloudPushSuspended || AccountSuspension.IsSuspended) return false;
+            if (CloudPushSuspended || AccountSuspension.IsSuspended || _pushesHeldUntilRelaunch) return false;
+            var previousMarker = SaveSync.LoadMarker();
+            string playerId = _cloud.AccountPlayerId;
+
+            // Never push another signed-in account's progress into this player's cloud save (#646). Reconcile
+            // replaces such a save; this only holds when that could not run (the cloud save could not be read).
+            if (SaveSync.BelongsToOtherAccount(_current, previousMarker, playerId))
+            {
+                GameLogger.Warning($"[SaveManager] Not pushing: this save belongs to account {_current.ownerPlayerId ?? previousMarker.PlayerId}, " +
+                                   $"not {playerId}.");
+                return false;
+            }
+
+            // The save now belongs to this player. A changed owner is written to disk first so the hash in
+            // the marker matches the file the next launch compares.
+            if (StampOwner(playerId)) _local.Save(_current);
+
             ulong hash = _local.LastWrittenContentHash;
             _pushingHash = hash;
             _lastPushStartedAt = RealtimeNow();
-            var previousMarker = SaveSync.LoadMarker();
-            string playerId = _cloud.AccountPlayerId;
-            SaveSync.SaveMarker(playerId, _current.lastSaved, hash);
+            SaveSync.SaveMarker(playerId, _current.lastSaved, hash, MarkerOwnerKind(playerId));
             var push = _cloud.PushAsync(_current);
             _pushInFlight = push;
             bool ok = await push;
@@ -317,6 +331,10 @@ namespace MobileIdleBuilder
             }
 #endif
 
+            // Scheduled tester reset (TesterWipe). Before the kill-switch and offline exits: the schedule is cached.
+            if (TesterWipe.IsDue(_current)) StartWipedSave();
+            yield return ResetServerProgressIfPending();
+
             // Cloud-save kill-switch. Note this gates save-data sync only — UGS itself stayed
             // initialized above so Remote Config (and the flags) could load.
             if (!FeatureFlags.CloudSaveEnabled)
@@ -350,7 +368,7 @@ namespace MobileIdleBuilder
                 yield break;
             }
 
-            yield return SyncWithCloudSave(fetchTask.Result, IsNewGame, _cloud.AccountSwitched);
+            yield return SyncWithCloudSave(WithoutWiped(fetchTask.Result), IsNewGame, _cloud.AccountSwitched);
         }
 
         // ── Cross-device sync (docs/agents/save-system.md, "Cross-device saves") ──
@@ -379,10 +397,22 @@ namespace MobileIdleBuilder
             string playerId = _cloud.AccountPlayerId ?? _current.playerId;
             var marker = SaveSync.LoadMarker();
             ulong localHash = LocalSaveService.ContentHash(_current);
-            var action = SaveSync.Decide(_current, localHash, localIsNew, cloudSave, marker, playerId, accountSwitched);
-            GameLogger.Info($"[SaveManager] Cloud sync: {action} (cloud {(cloudSave == null ? "none" : cloudSave.lastSaved)}, " +
-                            $"local {_current.lastSaved}, marker {(marker.IsSet ? marker.CloudStamp : "none")}, switched={accountSwitched}; " +
+            bool fetchFailed = cloudSave == null && _cloud.LastFetchFailed;
+            var action = SaveSync.Decide(_current, localHash, localIsNew, cloudSave, marker, playerId, accountSwitched,
+                                         fetchFailed);
+            GameLogger.Info($"[SaveManager] Cloud sync: {action} (cloud {(cloudSave == null ? (fetchFailed ? "unreadable" : "none") : cloudSave.lastSaved)}, " +
+                            $"local {_current.lastSaved} owned by {_current.ownerAccountKind} {_current.ownerPlayerId ?? "?"}, " +
+                            $"marker {(marker.IsSet ? marker.CloudStamp : "none")}, switched={accountSwitched}; " +
                             $"local grid {GridSummary(_current)}, cloud grid {GridSummary(cloudSave)})");
+
+            // This player's cloud save could not be read and the local save is not known to be theirs (another
+            // player's, or a guest save that just moved to an existing account). Pushing it could overwrite their real
+            // save, so the cloud is left alone until the next launch reads it.
+            if (fetchFailed && (accountSwitched || (marker.IsSet && marker.PlayerId != playerId)))
+            {
+                _pushesHeldUntilRelaunch = true;
+                GameLogger.Warning("[SaveManager] Cloud save unreadable after an account change: no cloud pushes until the next launch.");
+            }
 
             bool asked = action == SaveSyncAction.AskPlayer;
             if (asked)
@@ -408,12 +438,130 @@ namespace MobileIdleBuilder
                     }
                     break;
 
+                case SaveSyncAction.StartFresh:
+                    // Another signed-in account's save, and this player has none in the cloud: a new game (#646).
+                    // The old save stays on the device as a file only; it is never offered or pushed.
+                    KeepCopy(_current, ReplacedLocalFile);
+                    StartFreshSave(playerId, "This device's save belongs to another account");
+                    break;
+
                 case SaveSyncAction.KeepLocal:
                     // Nothing changed on either side: remember that both are in sync.
                     if (cloudSave != null && marker.IsSet && cloudSave.lastSaved == marker.CloudStamp)
-                        SaveSync.SaveMarker(playerId, cloudSave.lastSaved, localHash);
+                    {
+                        if (StampOwner(playerId))
+                        {
+                            _local.Save(_current);
+                            localHash = _local.LastWrittenContentHash;
+                        }
+                        SaveSync.SaveMarker(playerId, cloudSave.lastSaved, localHash, MarkerOwnerKind(playerId));
+                    }
                     break;
             }
+        }
+
+        // Set when an account change left this player's cloud save unread (SyncWithCloudSave, SignInFromSettings).
+        bool _pushesHeldUntilRelaunch;
+
+        /// <summary>The kind of account signed in now, recorded as the owner of the saves it syncs.</summary>
+        CloudAccountKind OwnerKind => _cloud?.AccountKind ?? CloudAccountKind.None;
+
+        /// <summary>
+        /// The owner kind written into the sync marker: the save's own stamp when it is this player's (so a launch
+        /// that misread the account as a guest does not record a guest owner either), else the signed-in kind.
+        /// </summary>
+        CloudAccountKind MarkerOwnerKind(string playerId) =>
+            _current != null && !string.IsNullOrEmpty(playerId) && _current.ownerPlayerId == playerId
+                ? _current.ownerAccountKind : OwnerKind;
+
+        /// <summary>
+        /// Records the signed-in player as the owner of <see cref="Current"/> (#646). Returns true when that
+        /// changed it (the caller writes it to disk). Does nothing while not signed in.
+        /// </summary>
+        bool StampOwner(string playerId)
+        {
+            if (string.IsNullOrEmpty(playerId) || OwnerKind == CloudAccountKind.None) return false;
+            var kind = SaveSync.OwnerKindToStamp(_current.ownerPlayerId, _current.ownerAccountKind, playerId, OwnerKind);
+            if (_current.ownerPlayerId == playerId && _current.ownerAccountKind == kind) return false;
+            _current.ownerPlayerId    = playerId;
+            _current.ownerAccountKind = kind;
+            return true;
+        }
+
+        /// <summary>
+        /// Replaces the local save with a new game for <paramref name="playerId"/> (#646). While the game is running
+        /// (an account switch from Settings) the scene reloads from it, the same way as taking a cloud save.
+        /// </summary>
+        void StartFreshSave(string playerId, string reason)
+        {
+            bool live = ECSLoadBridge.Instance != null && ECSLoadBridge.Instance.SaveApplied;
+            GameLogger.Warning($"[SaveManager] {reason}; starting a new game for {playerId}.");
+            if (live) ClearLiveRunState();
+            ResetToFreshSave(playerId);
+            // Version 1 with no recipes: the device's knowledge file is rewritten to match, instead of the
+            // other account's recipe knowledge being back-filled into the new save (version 0 does that).
+            _current.recipeKnowledgeVersion = 1;
+            StampOwner(playerId);
+            _local.Save(_current);   // no backup rotation: the other account's save must not become save.json.bak
+            RecipeKnowledgeService.Instance?.AdoptProfileKnowledge();
+            if (live)
+            {
+                // The same in-memory resets account deletion does before its reload.
+                PersistentUpgradeService.Instance?.LoadFromSave(new System.Collections.Generic.List<string>());
+                AchievementService.Instance?.ResetInMemory();
+                TournamentService.Instance?.ResetForNewAccount();
+                PrestigeRunReset.BeginReload();
+                return;
+            }
+            RaiseCurrentReplaced();
+        }
+
+        // ── Scheduled tester reset (TesterWipe) ───────────────────────────────
+
+        /// <summary>A cloud save from before a wipe counts as none; the next push replaces it.</summary>
+        static SaveData WithoutWiped(SaveData cloudSave)
+        {
+            if (!TesterWipe.IsDue(cloudSave)) return cloudSave;
+            GameLogger.Info("[SaveManager] Ignoring a cloud save from before the tester wipe.");
+            return null;
+        }
+
+        /// <summary>Resets the game being played: new save, server progress cleared, scene reloaded as a new game.</summary>
+        internal IEnumerator WipeLiveGame()
+        {
+            SaveLocal();   // so the kept copy is current
+            StartWipedSave();
+            yield return ResetServerProgressIfPending();
+        }
+
+        void StartWipedSave()
+        {
+            KeepCopy(_current, TesterWipe.BackupFile);
+            string seenBroadcast = _current.lastSeenBroadcastId;
+            PlayerPrefs.SetInt(TesterWipe.ServerResetPendingKey, 1);
+            PlayerPrefs.Save();
+            StartFreshSave(_cloud?.AccountPlayerId ?? _current.playerId, "Tester wipe");
+            _current.lastSeenBroadcastId = seenBroadcast;   // the warning was read already
+            _local.Save(_current);
+        }
+
+        /// <summary>Clears the tournament profile and crystals the server holds; retried next launch until it works.</summary>
+        IEnumerator ResetServerProgressIfPending()
+        {
+            if (PlayerPrefs.GetInt(TesterWipe.ServerResetPendingKey, 0) != 1) yield break;
+            if (_cloud == null || !_cloud.IsAvailable) yield break;
+            var reset = PveApi.ResetMyData();
+            yield return new WaitUntil(() => reset.IsCompleted);
+            if (reset.IsFaulted || reset.Result == null || !reset.Result.deleted)
+            {
+                GameLogger.Warning($"[SaveManager] Tester wipe: server progress not cleared yet ({(reset.IsFaulted ? reset.Exception?.GetBaseException().Message : reset.Result?.error)}).");
+                yield break;
+            }
+            PlayerPrefs.DeleteKey(TesterWipe.ServerResetPendingKey);
+            PlayerPrefs.Save();
+            _current.tournament = new TournamentSaveData();   // in case a status refresh restored the old entry meanwhile
+            TournamentService.Instance?.ResetForNewAccount();
+            if (CloudReconcileDone) _ = CrystalWallet.RefreshAsync();
         }
 
         void TakeCloudSave(SaveData cloudSave, string playerId)
@@ -433,8 +581,9 @@ namespace MobileIdleBuilder
                 ClearLiveRunState();
                 _current  = cloudSave;
                 IsNewGame = false;
+                StampOwner(playerId);
                 _local.SaveWithBackup(_current);
-                SaveSync.SaveMarker(playerId, cloudStamp, _local.LastWrittenContentHash);
+                SaveSync.SaveMarker(playerId, cloudStamp, _local.LastWrittenContentHash, MarkerOwnerKind(playerId));
                 RecipeKnowledgeService.Instance?.AdoptProfileKnowledge();
                 PrestigeRunReset.BeginReload();   // the same guarded reload prestige uses
                 return;
@@ -446,8 +595,9 @@ namespace MobileIdleBuilder
             // and GridSaveService skipped the currency, inventory and grid of the pulled save, and the next
             // flush wrote the baked defaults back over it (and pushed them to the cloud).
             IsNewGame = false;
+            StampOwner(playerId);
             _local.Save(_current);
-            SaveSync.SaveMarker(playerId, cloudStamp, _local.LastWrittenContentHash);
+            SaveSync.SaveMarker(playerId, cloudStamp, _local.LastWrittenContentHash, MarkerOwnerKind(playerId));
             RecipeKnowledgeService.Instance?.AdoptProfileKnowledge();
             RaiseCurrentReplaced();
             GameLogger.Info("[SaveManager] Reconciled with cloud (took the cloud save).");
@@ -559,7 +709,7 @@ namespace MobileIdleBuilder
         /// </summary>
         public IEnumerator SignInFromSettings(AccountProvider provider, Action<string> onDone)
         {
-            if (_cloud == null) { onDone?.Invoke("Cloud save is not available."); yield break; }
+            if (_cloud == null) { onDone?.Invoke(Loc.Ui("Cloud save is not available.")); yield break; }
 
             string name = provider == AccountProvider.Apple ? "Apple" : "Google";
             var task = provider == AccountProvider.Apple
@@ -572,12 +722,12 @@ namespace MobileIdleBuilder
             {
                 case AccountLinkOutcome.Failed:
                     onDone?.Invoke(provider == AccountProvider.Apple
-                        ? $"Sign in with Apple failed: {_cloud.LastSignInError ?? "unknown error"}"
-                        : $"Google sign-in failed: {_cloud.LastSignInError ?? "unknown error"}");
+                        ? Loc.Ui("Sign in with Apple failed: {0}", _cloud.LastSignInError ?? Loc.Ui("unknown error"))
+                        : Loc.Ui("Google sign-in failed: {0}", _cloud.LastSignInError ?? Loc.Ui("unknown error")));
                     yield break;
 
                 case AccountLinkOutcome.AlreadyLinked:
-                    onDone?.Invoke($"Already signed in with {name}.");
+                    onDone?.Invoke(Loc.Ui("Already signed in with {0}.", name));
                     yield break;
 
                 case AccountLinkOutcome.Linked:
@@ -588,7 +738,7 @@ namespace MobileIdleBuilder
                         var push = PushAndRecord();
                         yield return new WaitUntil(() => push.IsCompleted);
                     }
-                    onDone?.Invoke($"Signed in with {name}. Your progress now syncs across your devices.");
+                    onDone?.Invoke(Loc.Ui("Signed in with {0}. Your progress now syncs across your devices.", name));
                     yield break;
             }
 
@@ -596,26 +746,43 @@ namespace MobileIdleBuilder
             _current.playerId = _cloud.AccountPlayerId ?? _current.playerId;
             if (!FeatureFlags.CloudSaveEnabled || !_cloud.IsAvailable)
             {
-                onDone?.Invoke($"Signed in with {name}.");
+                onDone?.Invoke(Loc.Ui("Signed in with {0}.", name));
                 yield break;
             }
 
             SaveLocal();
             var fetch = _cloud.FetchAsync(_current.playerId);
             yield return new WaitUntil(() => fetch.IsCompleted);
-            var cloudSave = fetch.IsFaulted ? null : fetch.Result;
+            var cloudSave = fetch.IsFaulted ? null : WithoutWiped(fetch.Result);
+
+            if (cloudSave == null && (fetch.IsFaulted || _cloud.LastFetchFailed))
+            {
+                // Pushing now could write over a real save this account has but we could not read.
+                _pushesHeldUntilRelaunch = true;
+                GameLogger.Warning($"[SaveManager] {name} account's cloud save unreadable after the switch: no cloud pushes until the next launch.");
+                onDone?.Invoke(Loc.Ui("Signed in with {0}, but its save could not be loaded. Restart the game to finish.", name));
+                yield break;
+            }
+
+            if (cloudSave == null && SaveSync.BelongsToOtherAccount(_current, SaveSync.LoadMarker(), _current.playerId))
+            {
+                // This device holds another signed-in account's save: never copied into this one (#646).
+                yield return SyncWithCloudSave(null, localIsNew: false, accountSwitched: true);
+                onDone?.Invoke(Loc.Ui("Signed in with {0}. This account had no progress yet, so it starts a new game.", name));
+                yield break;
+            }
 
             if (cloudSave == null)
             {
                 var push = PushAndRecord();
                 yield return new WaitUntil(() => push.IsCompleted);
-                onDone?.Invoke($"Signed in with {name}. Your progress now syncs across your devices.");
+                onDone?.Invoke(Loc.Ui("Signed in with {0}. Your progress now syncs across your devices.", name));
                 yield break;
             }
 
             // localIsNew: false. IsNewGame only describes the save found at launch; this session has played since.
             yield return SyncWithCloudSave(cloudSave, localIsNew: false, accountSwitched: true);
-            onDone?.Invoke($"Signed in with {name}.");
+            onDone?.Invoke(Loc.Ui("Signed in with {0}.", name));
         }
 
         public void SaveLocal(bool skipGridFlush = false, bool skipECSFlush = false)
@@ -705,7 +872,11 @@ namespace MobileIdleBuilder
         /// </summary>
         public void ResetToFreshSave(string playerId = null)
         {
-            _current  = new SaveData { playerId = string.IsNullOrEmpty(playerId) ? GeneratePlayerId() : playerId };
+            _current  = new SaveData
+            {
+                playerId   = string.IsNullOrEmpty(playerId) ? GeneratePlayerId() : playerId,
+                createdUtc = TesterWipe.CreatedStamp(),
+            };
             IsNewGame = true;
         }
 
@@ -728,6 +899,12 @@ namespace MobileIdleBuilder
         /// <summary>The deletion failed before the account was gone: saving to the cloud carries on.</summary>
         public void ResumeCloudPushes() => CloudPushSuspended = false;
 
+        void RaiseCurrentReplaced()
+        {
+            try { CurrentReplaced?.Invoke(_current); }
+            catch (Exception ex) { GameLogger.Error($"[SaveManager] A CurrentReplaced handler failed: {ex}"); }
+        }
+
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         /// <summary>
         /// Dev-only: replaces the in-memory save with <paramref name="data"/> and writes it to disk.
@@ -739,15 +916,10 @@ namespace MobileIdleBuilder
         {
             if (data == null) return;
             _current  = data;
+            _current.createdUtc = TesterWipe.CreatedStamp();   // loaded on purpose: a past tester wipe must not remove it
             IsNewGame = false;
             _local.Save(_current);
             RaiseCurrentReplaced();
-        }
-
-        void RaiseCurrentReplaced()
-        {
-            try { CurrentReplaced?.Invoke(_current); }
-            catch (Exception ex) { GameLogger.Error($"[SaveManager] A CurrentReplaced handler failed: {ex}"); }
         }
 
         /// <summary>

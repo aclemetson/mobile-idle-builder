@@ -102,6 +102,9 @@ namespace MobileIdleBuilder
         /// Covers a tutorial gate without changing the research's cost for everyone else. 0 = none.
         /// Paid by TutorialSystem, so it only works on state-driven steps, not UiEvent ones.</summary>
         public long rewardEntropy;
+        /// <summary>Living worlds: items put in a harvester that makes them when this step advances, so a slow first
+        /// product doesn't hold the tutorial up.</summary>
+        public List<ItemCountReq> rewardItems = new();
     }
 
     /// <summary>Defines when a tutorial step is considered complete.</summary>
@@ -134,6 +137,10 @@ namespace MobileIdleBuilder
         public string             fieldId;
         /// <summary>BuildingRecipeSet only: RecipeSO.recipeId the target building must be set to.</summary>
         public int                recipeId = -1;
+        /// <summary>BuildingRecipeSet only: when <see cref="requireCell"/>, the building must stand on this grid cell
+        /// (the Chemistry tutorial moves its Synthesizer into the loop).</summary>
+        public bool               requireCell;
+        public Vector2Int         cell;
         /// <summary>CycleRunning only: the cycle (CycleDef.id) a Storage's closed loop must complete.</summary>
         public string             cycleId;
     }

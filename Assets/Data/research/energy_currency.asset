@@ -25,7 +25,11 @@ MonoBehaviour:
   treeY: -1
   requiredWorld: world_chemistry
   world: world_chemistry
-  costBaseCurrency: 884000000
+  track: 0
+  requiredUpgrades:
+  - upgradeId: catalysis
+    level: 5
+  costBaseCurrency: 74500000
   costPrestigeCurrency: 0
   durationSeconds: 1800
   fieldCooldownMult: 1

@@ -95,19 +95,6 @@ namespace MobileIdleBuilder
             return hash > 0 ? ugsName.Substring(hash) : "";
         }
 
-        /// <summary>Player-facing reason for a refusal.</summary>
-        public static string Message(NameCheck check) => check switch
-        {
-            NameCheck.Ok            => "",
-            NameCheck.Empty         => "Enter a name.",
-            NameCheck.TooShort      => $"Use at least {MinLength} characters.",
-            NameCheck.TooLong       => $"Use at most {MaxLength} characters.",
-            NameCheck.BadCharacters => "Use letters, numbers, _ and - only.",
-            NameCheck.NoLetter      => "Include at least one letter.",
-            NameCheck.Blocked       => "That name isn't allowed. Try another.",
-            _                       => "That name isn't allowed.",
-        };
-
         // Patterns come from data: compile each once, and skip (not throw on) a malformed one.
         static readonly Dictionary<string, Regex> s_cache = new();
 

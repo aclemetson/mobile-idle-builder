@@ -30,6 +30,7 @@ namespace MobileIdleBuilder
         private HUDBannerController                 _banner;
         private PrestigeShopSubController           _prestigeShop;
         private ManagersSubController               _managers;
+        private EvolutionSubController              _evolution;
         private StatsSubController                  _stats;
         private EntropySurgeOfferController         _surgeOffer;
         private PlayerNamePromptController          _namePrompt;
@@ -63,7 +64,7 @@ namespace MobileIdleBuilder
         private VisualElement _recipePanel, _buildingsPanel, _codexPanel,
                               _researchPanel, _upgradesPanel, _prestigePanel,
                               _achievementsPanel, _tournamentPanel,
-                              _shopPanel, _settingsPanel, _rewardsPanel, _worldsPanel, _managersPanel, _megastructurePanel, _statsPanel;
+                              _shopPanel, _settingsPanel, _rewardsPanel, _worldsPanel, _managersPanel, _megastructurePanel, _statsPanel, _evolutionPanel;
         private VisualElement[] _allPanels;
 
         // ---- Panel content ----
@@ -122,6 +123,7 @@ namespace MobileIdleBuilder
             _banner      = GetComponent<HUDBannerController>();
             _prestigeShop = GetComponent<PrestigeShopSubController>();
             _managers     = GetComponent<ManagersSubController>();
+            _evolution    = GetComponent<EvolutionSubController>() ?? gameObject.AddComponent<EvolutionSubController>();
             _megastructure = GetComponent<MegastructureSubController>();
             _daily        = GetComponent<DailyEventsSubController>();
             // Added in code (not the scene) so the Free Rewards panel works without manual wiring.
@@ -172,6 +174,8 @@ namespace MobileIdleBuilder
                 return;
             }
 
+            LocalizedLabels.Bind(root);   // before any sub-controller writes text
+
             if (SceneLoader.IsTransitioning)
             {
                 root.style.display = DisplayStyle.None;
@@ -196,6 +200,7 @@ namespace MobileIdleBuilder
             _banner?.Init(root);
             _prestigeShop?.Init(root, this);
             _managers?.Init(root, this);
+            _evolution?.Init(root, this);
             _stats?.Init(root, this);
             _megastructure?.Init(root, this);
             _daily?.Init(root, this);
@@ -295,16 +300,35 @@ namespace MobileIdleBuilder
             _prestigeUi?.SetECSContext(_em);
         }
 
+        // Belt-tool button gate (#649): hidden before the main tutorial's first belt step. Not ready = loading.
+        TutorialFlowSO _beltFlow;
+        int            _beltFlowFirstStep = -1;
+        bool BeltsUnlocked()
+        {
+            if (!_ecsReady || WorldRules.LivingWorld(SaveManager.Instance?.Current)) return false;   // Biology has no belts
+            if (_tutorialQuery.IsEmpty) return true;
+            var state = _tutorialQuery.GetSingleton<TutorialStateData>();
+            var flow  = TutorialFlowSO.Current;
+            if (!ReferenceEquals(flow, _beltFlow))
+            {
+                _beltFlow          = flow;
+                _beltFlowFirstStep = ConveyorToggle.FirstBeltStep(flow != null ? flow.steps : null);
+            }
+            bool mainFlow = flow == null || string.IsNullOrEmpty(flow.worldId);
+            return ConveyorToggle.BeltsUnlocked(state.IsActive, mainFlow, state.CurrentStepIndex, _beltFlowFirstStep);
+        }
+
         void Update()
         {
             _statusBar?.Tick();
             _inspector?.Tick();
             HandleBackButton();
-            _modeBars?.Tick();
+            _modeBars?.Tick(BeltsUnlocked());
             _buildings?.Tick();
             RefreshBannerClearance();
             _recipes?.Tick(GameClock.UtcNow);
             _achievements?.TickGate();   // first prestige this session unlocks Weekly/Monthly/Progress
+            ApplyRewardsGate();          // Free Rewards wait for the first prestige
         }
 
         // ============================================================
@@ -329,6 +353,7 @@ namespace MobileIdleBuilder
             _researchPanel     = root.Q("research-panel");
             _upgradesPanel     = root.Q("upgrades-panel");
             _managersPanel     = root.Q("managers-panel");
+            _evolutionPanel    = root.Q("evolution-panel");
             _statsPanel        = root.Q("stats-panel");
             _megastructurePanel = root.Q("megastructure-panel");
             _rewardsPanel      = root.Q("rewards-panel");
@@ -343,7 +368,7 @@ namespace MobileIdleBuilder
             {
                 _recipePanel, _buildingsPanel, _codexPanel,
                 _researchPanel, _upgradesPanel, _managersPanel, _statsPanel, _megastructurePanel, _rewardsPanel, _achievementsPanel, _tournamentPanel, _prestigePanel,
-                _shopPanel, _settingsPanel, _worldsPanel
+                _shopPanel, _settingsPanel, _worldsPanel, _evolutionPanel
             };
 
             // Panel content
@@ -369,6 +394,7 @@ namespace MobileIdleBuilder
             _namePrompt?.Init(root, this);  // "Choose your name" card (PvE leaderboards): after the tutorial + Settings
             _tournament?.Init(root, this);  // Tournament panel (pve-panel): status, join, leaderboard, rewards
             _tournamentIntro?.Init(root, this); // "Tournament open" dialogue once per entry window + pulse to the button
+            _reminders?.Register("btn-evolution", EvolutionSubController.NeedsChoice, menuRow: true);
             _achievements?.RegisterReminders(_reminders, root);   // red dots: drawer row, its tabs, the ≡ handle
 
             _chrome?.Initialize(root);      // tooltip + ⚡ power-connection toggle
@@ -384,6 +410,7 @@ namespace MobileIdleBuilder
             root.Q<Button>("btn-research").clicked     += OpenResearchPanel;
             root.Q<Button>("btn-upgrades").clicked     += () => TryOpenPanel(OpenUpgradesPanel);
             root.Q<Button>("btn-managers")?.RegisterCallback<ClickEvent>(_ => TryOpenPanel(OpenManagersPanel));
+            root.Q<Button>("btn-evolution")?.RegisterCallback<ClickEvent>(_ => TryOpenPanel(OpenEvolutionPanel));
             root.Q<Button>("btn-stats")?.RegisterCallback<ClickEvent>(_ => TryOpenPanel(OpenStatsPanel));
             root.Q<Button>("btn-megastructure")?.RegisterCallback<ClickEvent>(_ => TryOpenPanel(OpenMegastructurePanel));
             // Free Rewards (rewarded ads) — nav button hidden by ApplyFeatureFlagGates when ads.enabled is off.
@@ -407,6 +434,7 @@ namespace MobileIdleBuilder
             root.Q<Button>("btn-close-research").clicked     += () => SetElementVisible(_researchPanel,     false);
             root.Q<Button>("btn-close-upgrades").clicked     += () => SetElementVisible(_upgradesPanel,     false);
             root.Q<Button>("btn-close-managers")?.RegisterCallback<ClickEvent>(_ => SetElementVisible(_managersPanel, false));
+            root.Q<Button>("btn-close-evolution")?.RegisterCallback<ClickEvent>(_ => SetElementVisible(_evolutionPanel, false));
             root.Q<Button>("btn-close-stats")?.RegisterCallback<ClickEvent>(_ => SetElementVisible(_statsPanel, false));
             root.Q<Button>("btn-close-megastructure")?.RegisterCallback<ClickEvent>(_ => SetElementVisible(_megastructurePanel, false));
             var btnCloseRewards = root.Q<Button>("btn-close-rewards");
@@ -492,6 +520,13 @@ namespace MobileIdleBuilder
             SetElementVisible(_managersPanel, true);
         }
 
+        private void OpenEvolutionPanel()
+        {
+            CloseAllPanels();
+            _evolution?.Refresh();
+            SetElementVisible(_evolutionPanel, true);
+        }
+
         private void OpenStatsPanel()
         {
             CloseAllPanels();
@@ -522,8 +557,29 @@ namespace MobileIdleBuilder
         private void ApplyFeatureFlagGates(VisualElement root)
         {
             // pve.enabled off keeps the Tournament button: its panel says "Coming Soon" (production until PvE launches).
-            if (!FeatureFlags.AdsEnabled)         SetElementVisible(root.Q<Button>("btn-rewards"), false);
+            _btnRewards = root.Q<Button>("btn-rewards");
+            _adsEnabledAtStart = FeatureFlags.AdsEnabled;
+            _rewardsShown = null;
+            ApplyRewardsGate();
         }
+
+        // Free Rewards (rewarded ads) opens with the first prestige: the tutorial run has no ads (owner, 2026-12-01),
+        // like the Entropy Surge offer. Prestige reloads the scene, but a cloud save chosen on the loading screen can
+        // swap the save under a running HUD, so Update re-checks it.
+        Button _btnRewards;
+        bool   _adsEnabledAtStart;
+        bool?  _rewardsShown;
+        void ApplyRewardsGate()
+        {
+            if (_btnRewards == null) return;
+            bool show = RewardsVisible(_adsEnabledAtStart, SaveManager.Instance?.Current?.tutorial?.hasCompletedFirstRun ?? false);
+            if (_rewardsShown == show) return;
+            _rewardsShown = show;
+            SetElementVisible(_btnRewards, show);
+        }
+
+        /// <summary>The Rewards drawer tile shows when ads are on and the first run (the tutorial run) has ended.</summary>
+        internal static bool RewardsVisible(bool adsEnabled, bool firstRunDone) => adsEnabled && firstRunDone;
 
         internal void OpenWorldsPanel()
         {
@@ -608,6 +664,8 @@ namespace MobileIdleBuilder
                 ? _em.GetComponentData<PrestigeData>(_prestigeQuery.GetSingletonEntity()).CostReduction
                 : 0f;
             long cost = EntropyWallet.ReducedCost(rawCost, reduction);
+            // Turnkey Builder: a free harvester charges nothing; net worth still counts it at list price (discount).
+            if (FreeHarvesters.TryUse(entry.building)) cost = 0;
 
             // The building is already placed when this event fires, so charge what the player has
             // rather than refusing (refusing would make it free). See EntropyWallet.SpendUpTo.
@@ -711,6 +769,7 @@ namespace MobileIdleBuilder
         public void ShowFieldBanner(FieldSO field)   => _banner?.ShowFieldBanner(field);
         public void HideFieldBanner()                => _banner?.HideFieldBanner();
         public void ShowTutorialHint(string message) => _banner?.ShowTutorialHint(message);
+        public void RetextTutorialHint(string message) => _banner?.RetextTutorialHint(message);
         public void HideTutorialHint()               => _banner?.HideTutorialHint();
         public void SetTutorialHintProgress(string progress) => _banner?.SetTutorialHintProgress(progress);
 

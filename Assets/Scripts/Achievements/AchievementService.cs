@@ -447,8 +447,12 @@ namespace MobileIdleBuilder
         public void NotifyPrestige() =>
             Evaluate(AchievementTrigger.Prestige, targetId: "", delta: 1);
 
-        /// <summary>Call when the player wins a PVP match.</summary>
-        public void NotifyPVPWin() =>
+        /// <summary>
+        /// Call when the player claims a tournament reward that counts as a win (<see cref="TournamentRules.IsWin"/>:
+        /// the promotion zone, or the Champion podium). The trigger keeps its old WinPVP name so saved progress and
+        /// achievements.json stay valid.
+        /// </summary>
+        public void NotifyTournamentWin() =>
             Evaluate(AchievementTrigger.WinPVP, targetId: "", delta: 1);
 
         /// <summary>Call when the player unlocks a codex entry; pass the running total.</summary>
@@ -534,8 +538,8 @@ namespace MobileIdleBuilder
 
             string rewardHint = BuildRewardHint(achievement);
             string msg = string.IsNullOrEmpty(rewardHint)
-                ? $"Achievement unlocked: {achievement.displayName}"
-                : $"Achievement unlocked: {achievement.displayName} — {rewardHint}";
+                ? Loc.Ui("Achievement unlocked: {0}", achievement.DisplayName)
+                : Loc.Ui("Achievement unlocked: {0} — {1}", achievement.DisplayName, rewardHint);
 
             // Tappable: opens the achievements menu on this one's tab; the check button claims it on the spot.
             if (!TutorialRunning) hudController?.ShowAchievementNotification(achievement, msg);
@@ -548,7 +552,7 @@ namespace MobileIdleBuilder
         {
             var parts = new List<string>();
             if (a.paidCurrencyReward    > 0) parts.Add($"♦ {a.paidCurrencyReward}");
-            if (a.prestigeCurrencyReward > 0) parts.Add($"⟳ {a.prestigeCurrencyReward} PC");
+            if (a.prestigeCurrencyReward > 0) parts.Add(Loc.Ui("⟳ {0} PC", a.prestigeCurrencyReward));
             return string.Join(", ", parts);
         }
 
@@ -687,13 +691,13 @@ namespace MobileIdleBuilder
                 return "";
 
             var remaining = resetAt - (ServerClock.UtcNow ?? GameClock.UtcNow);
-            if (remaining <= TimeSpan.Zero) return "Resetting…";
+            if (remaining <= TimeSpan.Zero) return Loc.Ui("Resetting…");
 
             if (remaining.TotalDays >= 1)
-                return $"Resets in {(int)remaining.TotalDays}d {remaining.Hours}h";
+                return Loc.Ui("Resets in {0}d {1}h", (int)remaining.TotalDays, remaining.Hours);
             if (remaining.TotalHours >= 1)
-                return $"Resets in {(int)remaining.TotalHours}h {remaining.Minutes}m";
-            return $"Resets in {remaining.Minutes}m {remaining.Seconds}s";
+                return Loc.Ui("Resets in {0}h {1}m", (int)remaining.TotalHours, remaining.Minutes);
+            return Loc.Ui("Resets in {0}m {1}s", remaining.Minutes, remaining.Seconds);
         }
 
         // ── Dev console helpers ───────────────────────────────────────────────

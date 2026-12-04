@@ -23,6 +23,7 @@ namespace MobileIdleBuilder
                 doc.sortingOrder = 100;
 
                 var root = doc.rootVisualElement;
+                LocalizedLabels.Bind(root);
                 _progressBar  = root?.Q<ProgressBar>("progress-bar");
                 _percentLabel = root?.Q<Label>("percent-label");
 
@@ -32,6 +33,12 @@ namespace MobileIdleBuilder
                 // "Two saves found" at startup is answered here, before the save is applied to ECS
                 // (ECSLoadBridge waits for it), so the chosen save is the only one ever loaded.
                 SaveConflictPrompt.InitLoadingScreen(root);
+                // A fresh install picks Apple / Google / guest here (UGSCloudSaveService.FirstSignInChooser).
+                SignInChooserPrompt.InitLoadingScreen(root);
+                // First launch: the language, before any other window (f7, LanguagePrompt).
+                LanguagePrompt.InitLoadingScreen(root);
+                // First launch: the privacy choice, answered before GameScene loads (f2, PrivacyConsentPrompt).
+                PrivacyConsentPrompt.InitLoadingScreen(root);
             }
 
             if (string.IsNullOrEmpty(SceneLoader.TargetScene))
@@ -53,6 +60,13 @@ namespace MobileIdleBuilder
             // then ensures the GPU has presented its last frame before we touch it again
             // (WaitForSecondsRealtime resumes at Update time, not end-of-frame).
             yield return new WaitForSecondsRealtime(0.1f);
+
+            yield return LanguagePrompt.AskIfNeeded();
+
+            // First launch (or a new version of the question): the privacy choice comes before the scene loads,
+            // so ads, analytics and UGS never start before the player has answered.
+            yield return PrivacyConsentPrompt.AskIfNeeded();
+
             yield return new WaitForEndOfFrame();
 
             GameLogger.Info($"[LoadingScreen] Phase1 — beginning async load of '{targetScene}'");
@@ -132,7 +146,13 @@ namespace MobileIdleBuilder
             GameLogger.Info("[LoadingScreen] Overlay destroyed — transition complete");
         }
 
-        private void OnDestroy() => SaveConflictPrompt.ReleaseLoadingScreen();
+        private void OnDestroy()
+        {
+            SaveConflictPrompt.ReleaseLoadingScreen();
+            SignInChooserPrompt.ReleaseLoadingScreen();
+            PrivacyConsentPrompt.ReleaseLoadingScreen();
+            LanguagePrompt.ReleaseLoadingScreen();
+        }
 
         private void UpdateProgress(float pct)
         {

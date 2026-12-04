@@ -13,30 +13,33 @@ MonoBehaviour:
   m_Name: overpasses
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ResearchSO
   id: overpasses
-  displayName: Overpasses
+  displayName: Overpasses I
   description: Raise a belt over others. While drawing a belt, tap Up to lay the
     next straight stretch as an overpass that crosses up to 4 tiles of belts.
   icon: {fileID: 0}
   branch: 3
   prerequisites:
   - {fileID: 11400000, guid: c1ac57b44a99040488d5ed040b5e8782, type: 2}
-  depthInTree: 2
+  depthInTree: 5
   block: foundations
   treeX: -1
   treeY: -1
   requiredWorld: 
   world: world_physics
+  track: 1
+  requiredUpgrades: []
   costBaseCurrency: 600000
   costPrestigeCurrency: 0
-  durationSeconds: 120
+  durationSeconds: 900
   fieldCooldownMult: 1
-  effects: []
+  effects:
+  - type: 3
+    value: 4
   unlocksItems: []
   unlocksRecipes: []
   unlocksBuildings: []
   unlocksGridExpansion: 0
-  unlocksResearch:
-  - {fileID: 11400000, guid: 8e5db0410ea749147a2292eb0a0100d8, type: 2}
+  unlocksResearch: []
   resetsOnPrestige: 1
   codexEntry: 'Lift the field lattice off the floor and it carries its current through
     the air: belts can cross without touching.'

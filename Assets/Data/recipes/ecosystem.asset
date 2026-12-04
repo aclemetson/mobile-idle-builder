@@ -19,14 +19,25 @@ MonoBehaviour:
   tier: 4
   category: 5
   inputs:
-  - item: {fileID: 11400000, guid: 8ba56f4f09425b24d87600db1bd3f384, type: 2}
-    quantity: 3
+  - item: {fileID: 11400000, guid: 7cf2181a2bd03e64183c670d509a2e2c, type: 2}
+    quantity: 1
+  - item: {fileID: 11400000, guid: 1e94af63c7eff484cb149758ede52870, type: 2}
+    quantity: 1
+  - item: {fileID: 11400000, guid: ba9cbd8d92825a440a7bb689f63f1546, type: 2}
+    quantity: 1
+  - item: {fileID: 11400000, guid: 705d057edce3e174ba68df2b0c0fddd9, type: 2}
+    quantity: 1
   neutronAdjustment: []
   outputItem: {fileID: 11400000, guid: 88e0fca711b528940814ceaa6e48087a, type: 2}
   outputQuantity: 1
   byproducts: []
   baseCraftTime: 1800
   manualCraftTime: 0
+  collectorSeconds: 0
+  atpPerMinute: 0
+  openingChain: 0
+  evolvesFrom: 
+  evolveGenerations: 0
   powerCostIsDynamic: 0
   fixedPowerCostEV: 0
   validBuildings:

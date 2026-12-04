@@ -89,6 +89,50 @@ block's expected prestiges and permanent upgrades bought, worlds and sites that 
 - Back up first with `snapshot save <name>` if you want your current save back (`snapshot load <name>`).
 - Captured save points live in `persistentDataPath/snapshots/block_<id>.json`, per device.
 
+## Part 1.4b — Prestige snapshots, game speed, world tutorials (2026-12-02)
+
+Use these to test prestige pacing against the model without playing for weeks.
+
+**Prestige snapshots** start a run as if you had just done your Nth prestige. The data comes from the pacing model
+(`scripts/prestige_plan.py` PLAN + `simulate()`), generated into `Assets/Scripts/DevConsole/PrestigeSnapshotData.g.cs`
+every time the script runs (or `python scripts/prestige_plan.py --snapshots`).
+
+| Command | What it does |
+|---|---|
+| `prestige snapshot list` | Every snapshot: prestige currency (✦) earned so far, the research the next run prestiges after, expected active hours and days, ✦ that run earns, open worlds |
+| `prestige snapshot <n>` | Start run n+1 after n prestiges, holding all the ✦ the model says you earned, with nothing bought: buy upgrades in the shop yourself |
+| `prestige snapshot <n> plan` | The same, with the model's upgrade levels for that run already bought (and their multipliers, plus Entropy Headstart) |
+| `prestige snapshot status` | Game time since the last snapshot load (game speed and `away` included) against the model's expected run length |
+
+- The run is what a prestige leaves: no research, an empty Physics grid, starting entropy (+ Headstart). Recipe
+  knowledge, sites and worlds match how far the earlier runs got; worlds the next run works in are open, delivery
+  stages are done for open worlds. A world the earlier runs never worked in plays its tutorial on arrival.
+- `prestige snapshot 0` is a fresh game. Like `block load`, it saves the `visit return` point first (only the first
+  return point is kept) and keeps achievements, crystals, managers and settings.
+
+**Test plan:** `docs/testing/prestige-test-plan.html` lists the runs that break a wall, with the jump, upgrades, goal
+and time for each. `python scripts/prestige_test_plan.py` rebuilds it from the model. It's published as a Claude artifact
+that keeps the checklist and notes.
+
+**Game speed** runs the whole game faster: crafting, belts, research timers, cooldowns, boosts and daily resets.
+
+| Command | What it does |
+|---|---|
+| `time <x>` | Run x times faster (0.1 to 100), e.g. `time 20`: 1 real minute = 20 game minutes |
+| `time status` | Requested and measured speed (game seconds per real second); a lower measured speed means the frame rate can't keep up |
+| `time off` | Back to 1x |
+| `time button on` / `time button off` | Show or hide a clock button (left of the Surge icon) that switches between 20x and 1x: green while sped up, blue at normal speed. Stays shown after a restart; hiding it does not change the speed |
+
+- Above 1x the ECS simulation runs fixed 1/30 s steps, several per frame, so fast recipes don't lose output, and the
+  ECS clock moves in step with the timers. Dialogues that pause the game still pause it.
+- High speeds cost frame rate (one ECS step per 1/30 game second); on a device check `time status`.
+- For idle gaps use `away <seconds>` (offline earnings with the idle cap), not a high speed.
+- The speed does not survive an app restart.
+
+**World tutorials**: `tutorial worlds` lists every world with the two ways in: `tutorial restart <world>` (keep your
+game, enter that world on a fresh map, its tutorial from the start) and `block load <its first block>` (a typical
+first arrival).
+
 ## Part 1.5 — Building Spawn (visual / structure testing)
 
 Spawns buildings through the real `BuildingPlacer`, so they get the same components, ports, holes, and

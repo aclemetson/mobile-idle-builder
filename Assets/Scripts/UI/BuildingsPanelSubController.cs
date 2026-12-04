@@ -125,32 +125,10 @@ namespace MobileIdleBuilder
             }
 
             long currentEntropy = CurrentEntropy;
-            var conveyor  = _hud != null ? _hud.ConveyorController : null;
             var placement = _hud != null ? _hud.PlacementController : null;
             var research  = _hud != null ? _hud.Research : null;
 
-            // ---- Conveyor Belt entry (always first in Logistics, always free) ----
-            if (conveyor != null)
-            {
-                // Named so tutorial steps can point at it (TutorialPulseResolver).
-                var placeBtn = new Button { text = "Place", name = TutorialPulseResolver.PlaceButtonName("conveyor") };
-                ListTapRouter.Register(_list, placeBtn, () =>
-                {
-                    Close();
-                    conveyor.BeginConveyorMode();
-                });
-
-                // Stream worlds (Chemistry): the same tool draws water channels from a Spring.
-                bool streams = WorldRules.StreamTransport(SaveManager.Instance?.Current);
-                string beltName = streams ? "Channel" : "Conveyor Belt";
-                string beltInfo = streams
-                    ? "Draw a stream from a Spring past your buildings; each takes what its reaction needs"
-                    : "Draw paths to move items between buildings.\n\n" +
-                      "Path splitting: hold a placed belt to split it. Its items share out 2 or 3 ways, and each " +
-                      "side can take a bigger share (1-5). Turn sides off until one is left to make it a plain bend.";
-                _pages["logistics"].Add(BuilderMenu.MakeCard(beltName, null, GlyphIcon.Kind.Flip,
-                    MakeCostLabel(0, true), placeBtn, InfoButton(beltName, beltInfo)));
-            }
+            // The Conveyor Belt is not a card here: it has its own round HUD button (#649, ConveyorToggle).
 
             if (placement != null)
             {
@@ -161,8 +139,12 @@ namespace MobileIdleBuilder
                 float reduction = _ecsReady && !_prestigeQuery.IsEmpty
                     ? _em.GetComponentData<PrestigeData>(_prestigeQuery.GetSingletonEntity()).CostReduction
                     : 0f;
+                bool living = WorldRules.LivingWorld(SaveManager.Instance?.Current);
                 foreach (var entry in placement.availableBuildings)
                 {
+                    // Belt tools do nothing in a world without belts.
+                    if (living && entry.building != null && (entry.building.isItemFilter || entry.building.isStorage)) continue;
+
                     // Skip buildings that belong to another world (the Molecular Synthesizer is built in Chemistry)
                     var bso = entry.building;
                     if (bso != null && !WorldGate.BuildingInWorld(bso, activeWorldId)) continue;
@@ -171,18 +153,18 @@ namespace MobileIdleBuilder
                     if (bso != null && !BuildingUnlocks.IsUnlocked(bso, research))
                         continue;
 
-                    string detail = entry.defaultRecipe != null ? $"Produces: {entry.defaultRecipe.displayName}" : "";
-                    if (!string.IsNullOrEmpty(bso?.description))
-                        detail = string.IsNullOrEmpty(detail) ? bso.description : $"{detail}\n\n{bso.description}";
+                    string detail = entry.defaultRecipe != null ? Loc.Ui("Produces: {0}", entry.defaultRecipe.DisplayName) : "";
+                    if (!string.IsNullOrEmpty(bso?.Description))
+                        detail = string.IsNullOrEmpty(detail) ? bso.Description : $"{detail}\n\n{bso.Description}";
                     if (IsObsolete(bso, research))
-                        detail = $"Obsolete. {bso.obsoleteCondition}\n\n{detail}";
+                        detail = Loc.Ui("Obsolete. {0}\n\n{1}", bso.ObsoleteCondition, detail);
 
                     int rawCost    = entry.building?.entropyCost ?? 0;
-                    long cost      = EntropyWallet.ReducedCost(rawCost, reduction);
+                    long cost      = FreeHarvesters.PriceNow(bso, EntropyWallet.ReducedCost(rawCost, reduction));
                     bool canAfford = currentEntropy >= cost;
                     var costLabel  = MakeCostLabel(cost, canAfford);
 
-                    var placeBtn = new Button { text = "Place" };
+                    var placeBtn = new Button { text = Loc.Ui("Place") };
                     if (bso != null) placeBtn.name = TutorialPulseResolver.PlaceButtonName(bso.id);
                     placeBtn.SetEnabled(canAfford);
                     if (cost > 0) _affordRows.Add((placeBtn, costLabel, cost));
@@ -194,7 +176,7 @@ namespace MobileIdleBuilder
                         placement.BeginPlacement(captured);
                     });
 
-                    string name = entry.building?.displayName ?? "Building";
+                    string name = entry.building?.DisplayName ?? Loc.Ui("Building");
                     _pages[BuilderMenu.TabOf(bso)].Add(BuilderMenu.MakeCard(name,
                         BuilderMenu.CardSprite(bso, entry.defaultRecipe), GlyphIcon.Kind.Build,
                         costLabel, placeBtn, InfoButton(name, detail)));
@@ -214,7 +196,7 @@ namespace MobileIdleBuilder
             if (string.IsNullOrEmpty(detail)) return null;
             var info = new Button();
             ListTapRouter.Register(_list, info, () =>
-                ConfirmPrompt.Show(title, detail, "OK", onConfirm: null, cancelLabel: "Close", destructive: false));
+                ConfirmPrompt.Show(title, detail, Loc.Ui("OK"), onConfirm: null, cancelLabel: Loc.Ui("Close"), destructive: false));
             return info;
         }
 
@@ -239,7 +221,7 @@ namespace MobileIdleBuilder
                 bool canAfford = currentEntropy >= cost;
                 var costLabel  = MakeCostLabel(cost, canAfford);
 
-                var placeBtn = new Button { text = "Place", name = TutorialPulseResolver.PlaceButtonName(field.id) };
+                var placeBtn = new Button { text = Loc.Ui("Place"), name = TutorialPulseResolver.PlaceButtonName(field.id) };
                 placeBtn.SetEnabled(canAfford);
                 _affordRows.Add((placeBtn, costLabel, cost));
 
@@ -260,14 +242,14 @@ namespace MobileIdleBuilder
         }
 
         internal static string FieldPurchaseName(FieldSO field)
-            => field.purchaseGroupSize > 1 ? $"{field.displayName} Pair" : field.displayName;
+            => field.purchaseGroupSize > 1 ? Loc.Ui("{0} Pair", field.DisplayName) : field.DisplayName;
 
         internal static string FieldPurchaseDetail(FieldSO field)
         {
             string what = field.purchaseGroupSize > 1
-                ? $"{field.purchaseGroupSize} fields side by side"
-                : "One field on an empty tile";
-            return $"{what}. Each one costs {field.purchaseCostMultiplier:0.#}x the last.";
+                ? Loc.Ui("{0} fields side by side", field.purchaseGroupSize)
+                : Loc.Ui("One field on an empty tile");
+            return Loc.Ui("{0}. Each one costs {1:0.#}x the last.", what, field.purchaseCostMultiplier);
         }
 
         /// <summary>True once the research that replaces <paramref name="bso"/> is done (e.g. Nucleon Harvesting

@@ -12,6 +12,13 @@ namespace MobileIdleBuilder
     {
         public string playerId;
         public string lastSaved;           // ISO 8601
+        public string createdUtc;          // ISO 8601 UTC, when this save began as a new game; blank = before 2026-12-03. Compared with wipe.atUtc (TesterWipe). Survives prestige.
+
+        // The player this save was last synced with the cloud for, and whether that player was a guest or a
+        // signed-in account (#646, SaveSync.BelongsToOtherAccount). playerId is reset to the signed-in player on
+        // every launch; these change only when the save is kept for, taken by or pushed to a player.
+        public string ownerPlayerId;
+        public CloudAccountKind ownerAccountKind;
         public int   prestigeCount;
         public long  prestigeCurrency;
         public long  prestigeCurrencySpent;
@@ -19,12 +26,14 @@ namespace MobileIdleBuilder
         public float prestigeOutputMultiplier = 1f;
         public float prestigeCostReduction    = 0f;
         public List<string> permanentUpgrades = new();
+        public int prestigeShopTier;                       // highest prestige shop tier opened (ShopTiers, #645); 0 = never computed. Survives prestige.
         public List<string> unlockedSites      = new();   // site ids unlocked; survives prestige. site_origin implicit.
         public List<string> unlockedWorlds     = new();   // world ids unlocked; survives prestige. world_physics implicit (like site_origin).
         public List<string> worldsIntroSeen    = new();   // one-shot per world: world-unlock intro dialogue shown. Survives prestige.
         public List<WorldTutorialSaveData> worldTutorials = new(); // per-world tutorial progress (Chemistry...); Physics uses `tutorial`. Survives prestige.
         public string lastSeenWhatsNewHash;                // WhatsNew.Hash of the release notes last shown (#502). Survives prestige.
         public string lastSeenGameDataUtc;                 // ISO 8601 UTC — newest gamedata.updatedUtc the player has acknowledged via the update-notice modal. Survives prestige.
+        public string lastSeenBroadcastId;                 // newest broadcast.id the player dismissed (#661). Ordered UTC timestamp. Survives prestige.
         public bool  devConsoleUsed;                       // sticky: a dev-console command ran on this save (alpha builds ship the console). Stamped on telemetry snapshots so balancing data can exclude it. Survives prestige.
         public List<PendingCrystalGrant> pendingCrystalGrants = new();   // economy.enabled: earned crystals not yet confirmed by the server (CrystalWallet); the cached balance already includes them. Survives prestige.
         public List<string> platforms         = new();     // every platform that ever wrote this save (SavePlatform: Editor, Android, iOS, ...). Sticky; read by scripts/purge_test_players.py so a save that was ever on a phone is never purged. Survives prestige.
@@ -46,9 +55,10 @@ namespace MobileIdleBuilder
         public List<string> unlockedRecipes   = new();
         public int recipeKnowledgeVersion;
         public List<string> unlockedResearch  = new();
-        public string activeResearchId;                     // id of the research currently in progress; null/empty = none (one at a time). Cleared on prestige.
+        public string activeResearchId;                     // id of the research in lab 1; null/empty = none. Labs 2+ are currentRun.moreActiveResearch (ActiveResearchSlots). Cleared on prestige.
         public string activeResearchCompleteUtc;            // ISO 8601 UTC — when the active research finishes (same pattern as speedBoostExpiryUtc). Cleared on prestige.
         public List<string> codex                           = new();
+        public List<string> evolvedForms                    = new();   // life forms ever made (Evolution); evolve faster. Survives prestige.
         public bool  adFree;                                // Ad-free purchase owned (#503): ad rewards without ads + 20% income. Survives prestige.
         public long  pveStrings;
         public List<string> pveTrack = new();
@@ -127,6 +137,7 @@ namespace MobileIdleBuilder
     public class IdleCollectionSnapshot
     {
         public List<IdleChainEntry> chains      = new();
+        public List<IdleChainEntry> lifeForms   = new();   // Biology: life forms made per second, eaten or not (Evolution)
         public string snapshotTimestampUtc;
     }
 
@@ -150,6 +161,10 @@ namespace MobileIdleBuilder
         public long  totalEntropyDiscounted;   // list price minus price paid; net worth counts purchases at list price
         public double baseNetWorth;
         public int    freeResearchUsed;            // research this run that skipped its timer (Free Research, #491)
+        public int    freeHarvestersUsed;          // harvesters placed free this run (Turnkey Builder, f4; FreeHarvesters)
+        // Labs 2+ (Parallel Labs prestige upgrade, #641): research running beside SaveData.activeResearchId, which
+        // stays lab 1 so older saves and readers keep working. Read and write through ActiveResearchSlots.
+        public List<ActiveResearchEntry> moreActiveResearch = new();
         public List<string> inventoryKeys           = new();
         public List<int>    inventoryValues         = new();
         public List<string> nonPersistentUpgrades   = new();
@@ -166,6 +181,7 @@ namespace MobileIdleBuilder
         // Recipe-menu craft queue (ManualCraftService, #310). Inputs were taken when each item was
         // queued; cleared with the run on prestige.
         public CraftQueueSaveData craftQueue        = new();
+        public EvolutionSaveData evolution          = new();   // Biology's life forms this run
 
         /// <summary>
         /// The grid for the currently active site. Falls back to the legacy single 'grid'
@@ -185,6 +201,30 @@ namespace MobileIdleBuilder
                 return grid;
             }
         }
+    }
+
+    /// <summary>Biology's life forms this run (<see cref="Evolution"/>).</summary>
+    [Serializable]
+    public class EvolutionSaveData
+    {
+        public int seed;                             // rolls the mutation choices; 0 = not rolled yet
+        public List<LifeFormSaveData> forms = new();
+    }
+
+    [Serializable]
+    public class LifeFormSaveData
+    {
+        public string    id;                         // RecipeSO.id
+        public int       generations;
+        public List<int> genes = new();              // Gene values this form picked itself, oldest first
+    }
+
+    /// <summary>One research running in a lab: its id and when it finishes (ISO 8601 UTC).</summary>
+    [Serializable]
+    public class ActiveResearchEntry
+    {
+        public string id;
+        public string completeUtc;
     }
 
     /// <summary>One queued recipe-menu craft: <c>count</c> items of a recipe, each taking <c>unitSeconds</c>.</summary>
@@ -218,6 +258,7 @@ namespace MobileIdleBuilder
         public int[] blockedOutputs;             // flattened [x0,y0,...] of belt cells whose forward output
                                                  // is an intentional dead-end (ran up to a belt without merging)
         public bool  startersPlaced;             // the site's starting buildings (SiteSO.startingBuildings) were placed this run
+        public int   atp;                        // living worlds: ATP floating on the map (AtpPool)
         public int[] splits;                     // belt splits, flattened [x, y, mask, w0, w1, w2, w3, ...]
                                                  // (BeltSplitRules.Stride per split); null = none
     }
@@ -263,6 +304,7 @@ namespace MobileIdleBuilder
         public int   outputDirection; // -1 = not a field-collector
         public int[] portFilters;     // Filter rules [facing, itemId, …] (PortFilterRules); null = none / defaults
         public int   stackSize;       // stream stack setting (StreamStack, Chemistry producers) 1-5; 0 = 1 (older saves)
+        public bool  keepOutput;      // living worlds: spare items go to the inventory instead of the Demon
         public int[] storageTargets;  // Storage loop list [itemId, count, …] (StorageRules); null = none
     }
 

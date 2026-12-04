@@ -25,7 +25,9 @@ MonoBehaviour:
   treeY: -1
   requiredWorld: world_metallurgy
   world: world_metallurgy
-  costBaseCurrency: 14600000000
+  track: 0
+  requiredUpgrades: []
+  costBaseCurrency: 5830000000
   costPrestigeCurrency: 0
   durationSeconds: 2400
   fieldCooldownMult: 1

@@ -25,6 +25,8 @@ MonoBehaviour:
   treeY: -1
   requiredWorld: 
   world: world_physics
+  track: 0
+  requiredUpgrades: []
   costBaseCurrency: 50
   costPrestigeCurrency: 0
   durationSeconds: 15

@@ -158,7 +158,7 @@ namespace MobileIdleBuilder
             AddToBuffer(ref buffer, item.itemId, 1);
 
             // Pop the "+1" over the tapped field, in the field's colour (#198).
-            InventoryPopupController.NotifyAt(item.displayName, 1, popupPosition, field.fieldColor);
+            InventoryPopupController.NotifyAt(item.DisplayName, 1, popupPosition, field.fieldColor);
             TelemetryService.Instance?.NotifyFieldCollected();
             return true;
         }
@@ -259,8 +259,8 @@ namespace MobileIdleBuilder
         /// </summary>
         internal static string BlockedMessage(string allowedType) =>
             string.IsNullOrEmpty(allowedType)
-                ? "Field collection is paused for this tutorial step."
-                : $"Not yet: collect from the {allowedType} fields for now.";
+                ? Loc.Ui("Field collection is paused for this tutorial step.")
+                : Loc.Ui("Not yet: collect from the {0} fields for now.", allowedType);
 
         /// <summary>
         /// Returns true if manual field collection is permitted given the current tutorial step.

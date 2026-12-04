@@ -253,7 +253,6 @@ tutorial says, what advances the step, what it blocks, and how to get the items 
 - **Tap:** pulses button `btn-recipes`
 - **How to get Hydrogen:**
   - Hydrogen: 1 x Proton, 1 x Electron; craft manually from the recipe panel (btn-recipes)
-  - Hydrogen: ; craft manually from the recipe panel (btn-recipes)
 - **[check stock]** this step blocks collection while asking for items; carry the items in from earlier steps.
 
 ### 25. `hydrogen_crafted`
@@ -312,11 +311,11 @@ tutorial says, what advances the step, what it blocks, and how to get the items 
 - **Advances when:** have at least 2 x any building
 - **Dialogue** (`place_building_context.asset`):
   - The Architect: Open the Build menu and place a Harvester on the lepton field. It will collect electrons automatically - you will need a steady supply of them for hydrogen later.
-- **Tap:** pulses button `btn-place-harvester`; highlights `electron_field` (Full)
+- **Tap:** pulses button `btn-place-harvester`; highlights `spot:harvester@6,8,0` (Full)
 
 ### 32. `place_conveyor`
 
-- **Hint:** Open the menu, tap Builder, then Place on Conveyor Belt. Tap the glowing tile in front of the Harvester, then the glowing tile in front of Maxwell's Demon, and confirm.
+- **Hint:** Tap the round belt button at the bottom right. Tap the glowing tile in front of the Harvester, then the glowing tile in front of Maxwell's Demon, and confirm.
 - **Advances when:** link at least 1 conveyor(s) into Maxwell's Demon (`maxwells_demon`)
 - **Dialogue** (`place_conveyor_context.asset`):
   - The Architect: The Harvester collects into its output buffer. A conveyor carries those particles to Maxwell's Demon automatically. Open the conveyor tool, then tap the tile beside the Harvester's output to set the start. Tap the tile in front of the Demon's input and I will route the belt for you. Tap the check to place it, then Done when you are finished.
@@ -334,11 +333,11 @@ tutorial says, what advances the step, what it blocks, and how to get the items 
 
 ### 34. `place_quark_harvester`
 
-- **Hint:** Place a Harvester on each quark field. Set one to Up Quarks and the other to Down Quarks.
+- **Hint:** Place a Harvester on each glowing quark field. Set one to Up Quarks and the other to Down Quarks.
 - **Advances when:** have at least 3 x Harvester (`harvester`)
 - **Dialogue** (`place_quark_harvester_context.asset`):
   - The Architect: Electrons are only part of the story. Place a Harvester on each quark field. A quark field holds both Up and Down Quarks, so when you place each Harvester, choose what it collects: one for Up Quarks, one for Down Quarks.
-- **Tap:** pulses button `btn-place-harvester`
+- **Tap:** pulses button `btn-place-harvester`; highlights `spot:harvester@4,9,0;5,9,0` (Full)
 
 ### 35. `intro_sfc`
 
@@ -349,19 +348,19 @@ tutorial says, what advances the step, what it blocks, and how to get the items 
 
 ### 36. `place_sfc`
 
-- **Hint:** Open the Build menu and place a Strong Force Combiner on the glowing tiles, between your quark Harvesters and Maxwell's Demon.
+- **Hint:** Open the Build menu and place a Strong Force Combiner on the glowing tiles, just above your quark Harvesters.
 - **Advances when:** have at least 1 x Strong Force Combiner (`strong_force_combiner`)
 - **Dialogue** (`place_sfc_context.asset`):
-  - The Architect: Place the Strong Force Combiner anywhere on the grid. It will show as unpowered until you connect a generator — we will handle that next.
-- **Tap:** pulses button `btn-place-strong_force_combiner`; highlights `suggest:strong_force_combiner:harvester>maxwells_demon` (Full)
+  - The Architect: Place the Strong Force Combiner on the glowing tiles, just above your quark Harvesters. It will show as unpowered until you connect a generator — we will handle that next.
+- **Tap:** pulses button `btn-place-strong_force_combiner`; highlights `spot:strong_force_combiner@4,11,0` (Full)
 
 ### 37. `place_generator`
 
-- **Hint:** Place a Basic Generator within range of the Strong Force Combiner to power it.
+- **Hint:** Place a Basic Generator on the glowing tile, within range of the Strong Force Combiner, to power it.
 - **Advances when:** have at least 1 x Basic Generator (`basic_generator`)
 - **Dialogue** (`place_generator_context.asset`):
   - The Architect: The Generator produces electron volts — a local power field. Any powered building within its radius draws from it automatically. Place one near the Combiner.
-- **Tap:** pulses button `btn-place-basic_generator`
+- **Tap:** pulses button `btn-place-basic_generator`; highlights `spot:basic_generator@5,13,0` (Full)
 
 ### 38. `link_generator`
 
@@ -391,7 +390,7 @@ tutorial says, what advances the step, what it blocks, and how to get the items 
 - **Hint:** Place a Conveyor Belt from the glowing tile above the Combiner to the glowing tile in front of Maxwell's Demon.
 - **Advances when:** link at least 1 conveyor(s) into Maxwell's Demon (`maxwells_demon`)
 - **Dialogue** (`route_nucleons_context.asset`):
-  - The Architect: Run a conveyor from the Combiner's proton output to Maxwell's Demon. Protons sell for 3 entropy each - triple what a raw quark brings.
+  - The Architect: Run a conveyor from the Combiner's proton output to Maxwell's Demon. Protons sell for 7.5 entropy each - triple what a raw quark brings.
 - **Tap:** pulses button `btn-place-conveyor`; highlights `route:strong_force_combiner>maxwells_demon` (Full)
 - **Conveyor placement:** a belt links only when it starts on the glowing tile that the source's output faces, and ends on the glowing tile in front of the target's input. Tap the start tile, then the end tile, then check and Done. Use the glowing tiles; do not pick tiles by guessing coordinates. Maxwell's Demon is 3x3 with input ports along its edges, and a belt that ends at its corner did not link in playtest. A belt that links nothing shows the warning "Belt not linked" about half a second after check, and the camera returns to the glowing tiles: the belt is wrong. Extend it from its end onto the glowing tile, or remove it and redraw it.
 
@@ -412,11 +411,11 @@ tutorial says, what advances the step, what it blocks, and how to get the items 
 
 ### 44. `place_atom_generator`
 
-- **Hint:** Place an Atom Generator on the glowing tiles, inside your Basic Generator's power range. The spot leaves room for a belt at each intake and at the output.
+- **Hint:** Place an Atom Generator on the glowing tiles, inside your Basic Generator's power range. It starts turned the right way: a belt fits at each intake and at the output.
 - **Advances when:** have at least 1 x Atom Generator (`atomic_assembler`)
 - **Dialogue** (`place_atom_gen_context.asset`):
   - The Architect: Place the Atom Generator on the glowing tiles. It draws 20 eV, and a generator only powers buildings inside its influence circle, so the glow marks a spot in range of your Basic Generator. It is two tiles wide with four intakes, and the glow leaves room for a belt at each one: hydrogen needs protons and electrons now, and helium will need neutrons too.
-- **Tap:** pulses button `btn-place-atomic_assembler`; highlights `power:atomic_assembler` (Full)
+- **Tap:** pulses button `btn-place-atomic_assembler`; highlights `spot:atomic_assembler@7,12,3` (Full)
 
 ### 45. `connect_atom_gen_inputs`
 
@@ -432,7 +431,7 @@ tutorial says, what advances the step, what it blocks, and how to get the items 
 - **Hint:** Place a Conveyor Belt from the glowing tile in front of the Atom Generator's output to the glowing tile in front of Maxwell's Demon.
 - **Advances when:** link at least 1 conveyor(s) into Maxwell's Demon (`maxwells_demon`)
 - **Dialogue** (`route_hydrogen_context.asset`):
-  - The Architect: Connect the Atom Generator's output to Maxwell's Demon. Hydrogen sells for 5 entropy. A raw proton and electron would have sold for 4 — assembly adds one entropy per cycle, and that margin compounds as you scale.
+  - The Architect: Connect the Atom Generator's output to Maxwell's Demon. Hydrogen sells for 12.5 entropy. A raw proton and electron would have sold for 10 — assembly adds 2.5 entropy per cycle, and that margin compounds as you scale.
 - **Tap:** pulses button `btn-place-conveyor`; highlights `route:atomic_assembler>maxwells_demon` (Full)
 - **Conveyor placement:** a belt links only when it starts on the glowing tile that the source's output faces, and ends on the glowing tile in front of the target's input. Tap the start tile, then the end tile, then check and Done. Use the glowing tiles; do not pick tiles by guessing coordinates. Maxwell's Demon is 3x3 with input ports along its edges, and a belt that ends at its corner did not link in playtest. A belt that links nothing shows the warning "Belt not linked" about half a second after check, and the camera returns to the glowing tiles: the belt is wrong. Extend it from its end onto the glowing tile, or remove it and redraw it.
 
@@ -481,12 +480,12 @@ tutorial says, what advances the step, what it blocks, and how to get the items 
 
 ### 52. `place_quark_field_pair`
 
-- **Hint:** Open the Build menu and place a Quark Field Pair on two empty tiles.
+- **Hint:** Open the Build menu and place a Quark Field Pair on the two glowing tiles.
 - **Advances when:** buy field `quark_field` at least 1 time(s)
 - **Dialogue** (`field_synthesis_unlocked_context.asset`):
-  - The Architect: The vacuum will give. Quark fields always form in pairs, one for each flavour you harvest. Open the Build menu and place a Quark Field Pair on two empty tiles.
-  - The Architect: Choose the spot well. Every field you place costs ten times the one before it.
-- **Tap:** pulses button `btn-place-quark_field`
+  - The Architect: The vacuum will give. Quark fields always form in pairs, one for each flavour you harvest. Open the Build menu and place a Quark Field Pair on the two glowing tiles.
+  - The Architect: Every field you place costs ten times the one before it, so the glow marks a spot with room for its Harvesters and belts.
+- **Tap:** pulses button `btn-place-quark_field`; highlights `spot:quark_field@4,14,1` (Full)
 
 ### 53. `field_pair_placed`
 
@@ -498,20 +497,20 @@ tutorial says, what advances the step, what it blocks, and how to get the items 
 
 ### 54. `place_neutron_harvesters`
 
-- **Hint:** Place a Harvester on each new quark field. Set one to Up Quarks and one to Down Quarks.
+- **Hint:** Place a Harvester on each new quark field, facing right. Set one to Up Quarks and one to Down Quarks.
 - **Advances when:** have at least 5 x Harvester (`harvester`)
-- **Tap:** pulses button `btn-place-harvester`
+- **Tap:** pulses button `btn-place-harvester`; highlights `spot:harvester@4,14,1;4,15,1` (Full)
 
 ### 55. `place_neutron_combiner`
 
-- **Hint:** Place a second Strong Force Combiner near the new Harvesters, inside your generator's power range.
+- **Hint:** Place a second Strong Force Combiner on the glowing tiles, next to the new Harvesters.
 - **Advances when:** have at least 2 x Strong Force Combiner (`strong_force_combiner`)
-- **Tap:** pulses button `btn-place-strong_force_combiner`; highlights `power:strong_force_combiner` (VisualOnly)
+- **Tap:** pulses button `btn-place-strong_force_combiner`; highlights `spot:strong_force_combiner@6,14,1` (Full)
 
 ### 56. `set_neutron_recipe`
 
 - **Hint:** Tap the new Combiner and set its recipe to Neutron: 1 Up Quark + 2 Down Quarks.
-- **Advances when:** ?12
+- **Advances when:** BuildingRecipeSet
 
 ### 57. `route_quarks_to_neutron_combiner`
 
@@ -530,7 +529,7 @@ tutorial says, what advances the step, what it blocks, and how to get the items 
 ### 59. `craft_first_helium`
 
 - **Hint:** Tap the Atom Generator and set its recipe to Helium-4: 2 protons, 2 neutrons, 2 electrons.
-- **Advances when:** ?11
+- **Advances when:** ItemCraftedMin
 - **Tap:** highlights `atomic_assembler` (VisualOnly)
 
 ### 60. `first_element_context`
@@ -559,7 +558,7 @@ tutorial says, what advances the step, what it blocks, and how to get the items 
 ### 63. `craft_first_deuterium`
 
 - **Hint:** Tap the Atom Generator and set its recipe to Deuterium: 1 proton, 1 neutron, 1 electron.
-- **Advances when:** ?11
+- **Advances when:** ItemCraftedMin
 - **Tap:** highlights `atomic_assembler` (VisualOnly)
 
 ### 64. `intro_nuclear_reactors`
@@ -578,15 +577,15 @@ tutorial says, what advances the step, what it blocks, and how to get the items 
 
 ### 66. `place_fusion_reactor`
 
-- **Hint:** Place a Fusion Reactor (1,500 entropy) on the glowing tile next to your Atom Generator's output, inside your generator's power range.
+- **Hint:** Place a Fusion Reactor (1,500 entropy) on the glowing tile next to your Atom Generator's output.
 - **Advances when:** have at least 1 x Fusion Reactor (`fusion_reactor`)
-- **Tap:** pulses button `btn-place-fusion_reactor`; highlights `power:fusion_reactor@atomic_assembler` (Full)
+- **Tap:** pulses button `btn-place-fusion_reactor`; highlights `spot:fusion_reactor@8,13,3` (Full)
 
 ### 67. `power_for_fusion`
 
-- **Hint:** Your factory needs 80 eV and one generator makes 50. Place a second Basic Generator so the reactor and everything near it stays powered.
-- **Advances when:** have at least 2 x Basic Generator (`basic_generator`)
-- **Tap:** pulses button `btn-place-basic_generator`
+- **Hint:** Your factory needs 80 eV and one generator makes 50. Place a second Basic Generator on the glowing tile, or upgrade the current one by selecting it, so the reactor and everything near it stays powered.
+- **Advances when:** generators make at least the draw and every powered building is in range (a new generator or an upgraded one)
+- **Tap:** pulses button `btn-place-basic_generator`; highlights `spot:basic_generator@8,11,0` (Full)
 
 ### 68. `fusion_explained`
 
@@ -594,7 +593,7 @@ tutorial says, what advances the step, what it blocks, and how to get the items 
 - **Advances when:** UI event `dialogue_complete`
 - **Dialogue** (`fusion_explained_context.asset`):
   - The Architect: Every fusion turns a sliver of mass into energy. It leaves the reactor as particles — gamma rays, neutrinos — that pass straight through your walls. Each one that escapes is paid out as bonus entropy.
-  - The Architect: Feed the reactor Deuterium and it makes Helium. A second reactor fed that Helium makes Carbon: three Helium-4 for one Carbon, worth 160 entropy.
+  - The Architect: Feed the reactor Deuterium and it makes Helium. A second reactor fed that Helium makes Carbon: three Helium-4 for one Carbon, worth 400 entropy.
 
 ### 69. `route_deuterium_to_reactor`
 
@@ -606,25 +605,25 @@ tutorial says, what advances the step, what it blocks, and how to get the items 
 ### 70. `fuse_first_helium`
 
 - **Hint:** Tap the Fusion Reactor and set its recipe to Helium-4 from 2 Deuterium (D-D fusion). Two Deuterium become one Helium, and the gamma ray that escapes pays bonus entropy.
-- **Advances when:** ?12
+- **Advances when:** BuildingRecipeSet
 - **Tap:** highlights `fusion_reactor` (VisualOnly)
 
 ### 71. `place_carbon_reactor`
 
 - **Hint:** Place a second Fusion Reactor on the glowing tile next to the first one's output. It will fuse Helium into Carbon.
 - **Advances when:** have at least 2 x Fusion Reactor (`fusion_reactor`)
-- **Tap:** pulses button `btn-place-fusion_reactor`; highlights `power:fusion_reactor@fusion_reactor` (Full)
+- **Tap:** pulses button `btn-place-fusion_reactor`; highlights `spot:fusion_reactor@10,13,3` (Full)
 
 ### 72. `power_for_carbon_reactor`
 
-- **Hint:** Two reactors need 120 eV and your generators make 100. Place a third Basic Generator near the new reactor.
-- **Advances when:** have at least 3 x Basic Generator (`basic_generator`)
-- **Tap:** pulses button `btn-place-basic_generator`
+- **Hint:** Two reactors need 120 eV and your generators make 100. Place another Basic Generator on the glowing tile, or upgrade one by selecting it.
+- **Advances when:** generators make at least the draw and every powered building is in range (a new generator or an upgraded one)
+- **Tap:** pulses button `btn-place-basic_generator`; highlights `spot:basic_generator@9,14,0` (Full)
 
 ### 73. `set_carbon_recipe`
 
 - **Hint:** Tap the new Fusion Reactor and set its recipe to Carbon. Three Helium-4 become one Carbon.
-- **Advances when:** ?12
+- **Advances when:** BuildingRecipeSet
 - **Tap:** highlights `fusion_reactor` (VisualOnly)
 
 ### 74. `route_helium_to_carbon_reactor`
@@ -637,12 +636,12 @@ tutorial says, what advances the step, what it blocks, and how to get the items 
 ### 75. `craft_first_carbon`
 
 - **Hint:** Wait for the Carbon reactor to collect three Helium-4 and fuse them into Carbon.
-- **Advances when:** ?11
+- **Advances when:** ItemCraftedMin
 - **Tap:** highlights `fusion_reactor` (VisualOnly)
 
 ### 76. `route_carbon_to_demon`
 
-- **Hint:** Belt the Carbon reactor's output into Maxwell's Demon. Each Carbon sells for 160 entropy.
+- **Hint:** Belt the Carbon reactor's output into Maxwell's Demon. Each Carbon sells for 400 entropy.
 - **Advances when:** link at least 1 conveyor(s) into Maxwell's Demon (`maxwells_demon`)
 - **Tap:** pulses button `btn-place-conveyor`; highlights `route:fusion_reactor>maxwells_demon` (Full)
 - **Conveyor placement:** a belt links only when it starts on the glowing tile that the source's output faces, and ends on the glowing tile in front of the target's input. Tap the start tile, then the end tile, then check and Done. Use the glowing tiles; do not pick tiles by guessing coordinates. Maxwell's Demon is 3x3 with input ports along its edges, and a belt that ends at its corner did not link in playtest. A belt that links nothing shows the warning "Belt not linked" about half a second after check, and the camera returns to the glowing tiles: the belt is wrong. Extend it from its end onto the glowing tile, or remove it and redraw it.
@@ -655,4 +654,5 @@ tutorial says, what advances the step, what it blocks, and how to get the items 
   - The Architect: Carbon. The backbone of every living thing, and you forged it from quarks. Your factory now earns several times what hydrogen ever did.
   - The Architect: From here the Foundry is yours. The Research panel climbs on through the light elements to Silicon. Past that, the heavier elements and every molecule wait for Chemistry.
   - The Architect: To open Chemistry, work through the task list that appears at the top of the screen. Each stage asks for elements: send them to Maxwell's Demon and they count toward it while still paying entropy. Progress carries over when you prestige, so it takes a few runs. Tap the list to see what the current stage needs.
+  - The Architect: A tip for your belts: hold any belt to split it, sending its items two or three ways. Each side can take a bigger share, and turning sides off until one is left makes a plain bend.
   - The Architect: One more tool is coming. After your second prestige the Cyclotron opens in the menu: kick a particle around its ring for 30 seconds and everything your factory earns is multiplied, up to three times, for a few minutes. It recharges, so come back to it. Build, balance, and bank the entropy.

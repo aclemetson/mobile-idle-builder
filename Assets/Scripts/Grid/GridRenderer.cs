@@ -79,6 +79,7 @@ namespace MobileIdleBuilder
         void Update()
         {
             TickConveyorPulse();
+            RepaintIfAreaChanged();
             var svc = WorldService.Instance;
             if (svc == null) return;
             int w = svc.ActiveIndex;
@@ -167,6 +168,49 @@ namespace MobileIdleBuilder
         }
 
         public bool IsInBounds(int x, int y) => x >= 0 && x < width && y >= 0 && y < height;
+
+        /// <summary>
+        /// On the map AND inside the buildable area (<see cref="BuildAreaRules"/>: the Physics map starts at 14x14
+        /// and grows with its own Grid Expansion line). Placement of buildings, belts and fields asks this; looking, tapping and
+        /// removing still use <see cref="IsInBounds"/>, so anything already outside keeps working.
+        /// </summary>
+        public bool IsBuildable(int x, int y) =>
+            IsInBounds(x, y) && (!BuildAreaApplies() || BuildAreaRules.Contains(x, y, BuildAreaRings(), width, height));
+
+        // Each world grows with its own Grid Expansion line; a world without one builds on its whole map.
+        static bool BuildAreaApplies()
+        {
+            var svc = ResearchService.Instance;
+            string world = WorldGate.ActiveWorldId();
+            return svc != null ? svc.HasBuildAreaLine(world) : BuildAreaRules.AppliesTo(world);
+        }
+
+        static int BuildAreaRings()
+        {
+            var svc = ResearchService.Instance;
+            return svc != null ? svc.BuildAreaRingsIn(WorldGate.ActiveWorldId()) : 0;
+        }
+
+        // Locked tiles (outside the buildable area) are not drawn at all (P6, owner 2026-12-02: a dimmed ring read as
+        // something to use), and neither are fields on them: the map shows only what this world's Grid Expansion
+        // research has opened.
+        int  _paintedRings = -1;
+        bool _paintedApplies;
+
+        // Polled each frame (two compares): the area changes on a Grid Expansion unlock, a load, a prestige or a
+        // world switch, and repaints the whole map only then.
+        void RepaintIfAreaChanged()
+        {
+            int  rings   = BuildAreaRings();
+            bool applies = BuildAreaApplies();
+            if (rings == _paintedRings && applies == _paintedApplies) return;
+            _paintedRings = rings; _paintedApplies = applies;
+            if (_tiles == null) return;
+            for (int x = 0; x < width; x++)
+                for (int y = 0; y < height; y++)
+                    RestoreCell(x, y);
+            FieldGenerator.ShowOnly(IsBuildable);
+        }
 
         /// <summary>
         /// Maps a world-space ground point to the grid cell whose CENTER is nearest.
@@ -526,9 +570,11 @@ namespace MobileIdleBuilder
         /// <summary>Clears all tutorial highlight cells, restoring each to its normal colour.</summary>
         public void ClearTutorialHighlightCell()
         {
-            foreach (var c in _tutorialHighlightCells)
-                RestoreCell(c.x, c.y);
+            // Emptied first: RestoreCell paints a cell still in the set amber again.
+            var cells = new List<Vector2Int>(_tutorialHighlightCells);
             _tutorialHighlightCells.Clear();
+            foreach (var c in cells)
+                RestoreCell(c.x, c.y);
         }
 
         // ---- Helpers ----
@@ -540,6 +586,10 @@ namespace MobileIdleBuilder
             if (tile == null) return;   // already destroyed (e.g. during scene shutdown)
 
             var key = new Vector2Int(x, y);
+            var mr  = tile.GetComponent<MeshRenderer>();
+            bool open = IsBuildable(x, y);
+            mr.enabled = open;          // locked tiles are hidden, not dimmed
+            if (!open) return;
             Color color;
             if (_tutorialHighlightCells.Contains(key))
                 color = tutorialHighlightColor;
@@ -551,7 +601,7 @@ namespace MobileIdleBuilder
                 color = Color.Lerp(tileColor, fieldColorRaw * _worldFieldTint, FieldTileTintStrength);
             else
                 color = tileColor;
-            SetColor(tile.GetComponent<MeshRenderer>(), color);
+            SetColor(mr, color);
         }
 
         private static void SetColor(MeshRenderer mr, Color color)

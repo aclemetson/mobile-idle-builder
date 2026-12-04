@@ -30,6 +30,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -47,6 +49,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: eng_grant
     hintText: 
     advanceCondition:
@@ -62,6 +65,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -79,6 +84,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 638000000000
+    rewardItems: []
   - id: eng_research
     hintText: Open Research and study Circuitry.
     advanceCondition:
@@ -94,6 +100,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -111,6 +119,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: eng_place_fabricator
     hintText: Place a Component Fabricator.
     advanceCondition:
@@ -126,6 +135,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -143,6 +154,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: eng_next
     hintText: 
     advanceCondition:
@@ -158,6 +170,8 @@ MonoBehaviour:
       minLevel: 0
       fieldId: 
       recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
       researchId: 
@@ -175,4 +189,5 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   chapters: []

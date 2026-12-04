@@ -40,8 +40,10 @@ namespace MobileIdleBuilder
         [Header("Identity")]
         public string id;
         public string displayName;
+        public string DisplayName => Loc.Data(displayName);
         [TextArea(1, 3)]
         public string description;
+        public string Description => Loc.Data(description);
         public Sprite icon;
         public GameObject prefab;
 
@@ -54,6 +56,7 @@ namespace MobileIdleBuilder
         public bool isObsoleteable;
         [TextArea(1, 2)]
         public string obsoleteCondition;
+        public string ObsoleteCondition => Loc.Data(obsoleteCondition);
         /// <summary>Research id that makes this building obsolete (Build menu tags it); empty = never.</summary>
         public string obsoletedByResearch;
 
@@ -65,6 +68,12 @@ namespace MobileIdleBuilder
         public float baseOutputEV;          // for power source buildings only
         public float influenceRadiusTiles;
         public float linkRadiusTiles;
+
+        [Header("Living worlds (WorldSO.livingWorld, e.g. Biology)")]
+        [Tooltip("How far past its edge, in tiles, this building takes food from.")]
+        public float reachTiles;
+        /// <summary>Living worlds: ATP one craft takes (AtpSystem).</summary>
+        public int atpPerCraft;
 
         [Header("Streams (worlds with WorldSO.streamTransport, e.g. Chemistry)")]
         [Tooltip("Spring: the stream starts at this building's output and carries this much flow (L/s).")]
@@ -190,6 +199,22 @@ namespace MobileIdleBuilder
         /// placement, on load, on a speed upgrade and for offline earnings, so all four agree. Never below
         /// a positive floor (1/s when the data has none), like CollectorSystem.
         /// </summary>
+        public static float CollectorRateForLevel(BuildingSO so, int level, RecipeSO recipe) =>
+            CollectorRateForLevel(so, level) / CollectorSeconds(recipe);
+
+        /// <summary>Seconds per item at level 1 for <paramref name="recipe"/> (its collector_seconds, 1 when unset).</summary>
+        public static float CollectorSeconds(RecipeSO recipe) =>
+            recipe != null && recipe.collectorSeconds > 0f ? recipe.collectorSeconds : 1f;
+
+        /// <summary>The recipe <paramref name="recipeId"/> among <paramref name="so"/>'s supported recipes, or null.</summary>
+        public static RecipeSO SupportedRecipe(BuildingSO so, int recipeId)
+        {
+            if (so?.supportedRecipes == null || recipeId < 0) return null;
+            foreach (var r in so.supportedRecipes)
+                if (r != null && r.recipeId == recipeId) return r;
+            return null;
+        }
+
         public static float CollectorRateForLevel(BuildingSO so, int level)
         {
             float baseRate = so != null && so.baseOutputRate > 0f ? so.baseOutputRate : 1f;
@@ -279,9 +304,12 @@ namespace MobileIdleBuilder
 
         /// <summary>
         /// Returns the output buffer capacity for <paramref name="level"/>.
-        /// Level 1 = so.baseMaxOutputItems (or 20 if unset). Higher levels use storageUpgradeLevels.
+        /// Level 1 = so.baseMaxOutputItems (or 20 if unset). Higher levels use storageUpgradeLevels. Expanded Vault adds its share.
         /// </summary>
-        public static int OutputCapacityForLevel(BuildingSO so, int level)
+        public static int OutputCapacityForLevel(BuildingSO so, int level) =>
+            CapacityRules.WithVault(BaseOutputCapacity(so, level), CapacityRules.VaultBonusNow);
+
+        static int BaseOutputCapacity(BuildingSO so, int level)
         {
             int baseline = (so != null && so.baseMaxOutputItems > 0) ? so.baseMaxOutputItems : 20;
             if (so == null || level <= 1 || so.storageUpgradeLevels == null) return baseline;
@@ -292,9 +320,12 @@ namespace MobileIdleBuilder
 
         /// <summary>
         /// Returns the input buffer capacity for <paramref name="level"/>.
-        /// Level 1 = so.baseMaxInputItemsPerSlot (or 20 if unset). Higher levels use inputUpgradeLevels.
+        /// Level 1 = so.baseMaxInputItemsPerSlot (or 20 if unset). Higher levels use inputUpgradeLevels. Expanded Vault adds its share.
         /// </summary>
-        public static int InputCapacityForLevel(BuildingSO so, int level)
+        public static int InputCapacityForLevel(BuildingSO so, int level) =>
+            CapacityRules.WithVault(BaseInputCapacity(so, level), CapacityRules.VaultBonusNow);
+
+        static int BaseInputCapacity(BuildingSO so, int level)
         {
             int baseline = (so != null && so.baseMaxInputItemsPerSlot > 0) ? so.baseMaxInputItemsPerSlot : 20;
             if (so == null || level <= 1 || so.inputUpgradeLevels == null) return baseline;

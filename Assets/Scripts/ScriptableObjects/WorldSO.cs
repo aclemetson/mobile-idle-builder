@@ -38,6 +38,7 @@ namespace MobileIdleBuilder
     {
         public string id;
         public string displayName;
+        public string DisplayName => Loc.Data(displayName);
 
         [Tooltip("Entropy cost to unlock this world. 0 = unlocked from start (Physics).")]
         public long unlockCost;
@@ -50,6 +51,9 @@ namespace MobileIdleBuilder
 
         [Tooltip("World rule: belts are water streams. Buildings sit beside them and take only what their recipe uses; a Spring's flow replaces eV power (Chemistry).")]
         public bool streamTransport;
+
+        [Tooltip("World rule: no belts. Pools produce by themselves and buildings take what they need from anything within their reach (Biology).")]
+        public bool livingWorld;
 
         [Tooltip("This world's own tutorial, run the first time the player is here (null = none). Physics uses the main tutorial.")]
         public TutorialFlowSO tutorialFlow;

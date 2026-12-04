@@ -21,6 +21,13 @@ namespace MobileIdleBuilder
 
         public void Initialize(VisualElement root)
         {
+            // QA builds (f6): version + environment in a corner, so screenshots identify the build.
+            var qaBadge = root.Q<Label>("qa-badge");
+            if (qaBadge != null && FeatureFlags.IsQaBuild)
+            {
+                qaBadge.text = VersionLabel.Format();
+                qaBadge.RemoveFromClassList("hidden");
+            }
             // Tooltip: inner element inside the "tooltip-instance" TemplateContainer
             _tooltip      = root.Q("tooltip-popup");
             _tooltipTitle = root.Q<Label>("tooltip-popup__title");
@@ -35,6 +42,40 @@ namespace MobileIdleBuilder
                 ApplyPowerConnectionState();
                 _btnPowerToggle.clicked += TogglePowerConnections;
             }
+
+            root.schedule.Execute(TickBroadcast).Every(2000);
+
+            // Compass: needle follows the camera yaw, tap resets the view.
+            _btnCompass   = root.Q<Button>("btn-compass");
+            _compassNeedle = root.Q("compass-needle");
+            if (_btnCompass != null)
+            {
+                _btnCompass.clicked += () => EnsureCamera()?.ResetView();
+                _btnCompass.schedule.Execute(TickCompass).Every(33);
+            }
+        }
+
+        // ── Compass (camera reset) ────────────────────────────────────────────
+
+        Button           _btnCompass;
+        VisualElement    _compassNeedle;
+        CameraController _camera;
+
+        CameraController EnsureCamera()
+        {
+            if (_camera == null) _camera = FindAnyObjectByType<CameraController>();
+            return _camera;
+        }
+
+        /// <summary>Rotates the needle to the camera yaw and dims/disables the button when a reset would do nothing.</summary>
+        void TickCompass()
+        {
+            var cam = EnsureCamera();
+            if (cam == null || _btnCompass == null) return;
+            // Positive yaw turns the view clockwise, so the launch "north" swings clockwise on screen too.
+            if (_compassNeedle != null) _compassNeedle.style.rotate = new Rotate(cam.YawDegrees);
+            _btnCompass.EnableInClassList("compass-btn--idle", cam.IsAtDefaultView || cam.IsPanLocked);
+            _btnCompass.SetEnabled(!cam.IsPanLocked);
         }
 
         // ── Tooltip ───────────────────────────────────────────────────────────
@@ -101,6 +142,8 @@ namespace MobileIdleBuilder
         public void MaybeShowGameUpdateNotice(GameUpdateNoticeSubController notice)
         {
             var save = SaveManager.Instance?.Current;
+            _notice = notice;
+            _seenFetchCount = FeatureFlagService.Instance?.FetchCount ?? 0;
 
             string notes = FeatureFlags.WhatsNewNotes, notesVersion = FeatureFlags.WhatsNewVersion;
             var whatsNew = WhatsNew.Decide(Application.version, notesVersion, notes, save?.lastSeenWhatsNewHash,
@@ -119,11 +162,57 @@ namespace MobileIdleBuilder
                 notice?.Show(FeatureFlags.GameDataNoticeTitle, FeatureFlags.GameDataNoticeMessage);
             }
             if (dataChanged) TelemetryService.Instance?.RecordGameUpdateNotice(FeatureFlags.GameDataVersion);
+            MaybeShowBroadcast(notice, save);
 
             if (save == null || (whatsNew == WhatsNew.Decision.Hide && !dataChanged)) return;
             if (whatsNew != WhatsNew.Decision.Hide) save.lastSeenWhatsNewHash = WhatsNew.Hash(notes);
             if (dataChanged) save.lastSeenGameDataUtc = FeatureFlags.GameDataUpdatedUtc;
             SaveManager.Instance.SaveLocal();
+        }
+
+        GameUpdateNoticeSubController _notice;   // set once the load has finished
+        int    _seenFetchCount;
+        string _queuedBroadcastId;               // shown this session: not queued again while it waits for OK
+
+        /// <summary>
+        /// A message sent while the game is open shows after the next Remote Config fetch (MaintenanceWatcher polls),
+        /// once no dialogue or prompt is on screen.
+        /// </summary>
+        void TickBroadcast()
+        {
+            var flags = FeatureFlagService.Instance;
+            if (_notice == null || flags == null || flags.FetchCount == _seenFetchCount) return;
+            if (ConfirmPrompt.IsOpen || SaveConflictPrompt.IsOpen || PlayerNamePromptController.IsOpen) return;
+            var dialogue = FindAnyObjectByType<DialogueController>();
+            if (dialogue != null && dialogue.IsPlaying) return;
+            _seenFetchCount = flags.FetchCount;
+            MaybeShowBroadcast(_notice, SaveManager.Instance?.Current);
+        }
+
+        /// <summary>
+        /// Dev broadcast (#661): queued after any What's new / data notice, shown once per broadcast.id, and
+        /// marked seen when the player dismisses it (so closing the app before OK shows it again next launch).
+        /// </summary>
+        void MaybeShowBroadcast(GameUpdateNoticeSubController notice, SaveData save)
+        {
+            string id = FeatureFlags.BroadcastId;
+            if (notice == null || !Broadcast.ShouldShow(id, FeatureFlags.BroadcastMessage, FeatureFlags.BroadcastUntilUtc,
+                                                        FeatureFlags.BroadcastMinVersion, Application.version,
+                                                        save?.lastSeenBroadcastId, System.DateTime.UtcNow))
+                return;
+
+            string seenId = id.Trim();
+            if (seenId == _queuedBroadcastId) return;
+            _queuedBroadcastId = seenId;
+            notice.Show(Broadcast.Title(FeatureFlags.BroadcastTitle), Broadcast.LocalizeTimes(FeatureFlags.BroadcastMessage.Trim()),
+                        leftAligned: true, onDismiss: () =>
+                        {
+                            var current = SaveManager.Instance?.Current;
+                            if (current == null) return;
+                            current.lastSeenBroadcastId = seenId;
+                            SaveManager.Instance.SaveLocal();
+                        });
+            TelemetryService.Instance?.RecordBroadcastShown(seenId);
         }
     }
 }

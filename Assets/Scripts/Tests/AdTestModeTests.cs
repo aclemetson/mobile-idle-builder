@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using NUnit.Framework;
 
 namespace MobileIdleBuilder.Tests
@@ -105,6 +108,101 @@ namespace MobileIdleBuilder.Tests
                 TestAdOpen = true, ConfirmOpen = true, SurgeOfferOpen = true, PanelOpen = true,
             };
             Assert.AreEqual(BackNavigation.Layer.TestAd, BackNavigation.TopLayer(s));
+        }
+
+        // ── Tracking consent (#176) ───────────────────────────────────────────
+
+        /// <summary>Records the order AdService drives a provider in.</summary>
+        sealed class RecordingProvider : IAdProvider
+        {
+            readonly List<string> _log;
+            public bool ThrowOnInit;
+            public RecordingProvider(List<string> log) => _log = log;
+            public Task InitializeAsync()
+            {
+                _log.Add("init");
+                if (ThrowOnInit) throw new InvalidOperationException("no network");
+                return Task.CompletedTask;
+            }
+            public bool IsRewardedReady => false;
+            public void LoadRewarded() => _log.Add("load");
+            public void ShowRewarded(Action<bool> onClosed) => onClosed(false);
+            public void LaunchTestSuite() { }
+        }
+
+        // TestFlight runs ads.test_mode (TestAdProvider), whose init never asked, so the prompt never showed there.
+        [Test]
+        public void Consent_IsAskedBeforeAnyProviderStarts_IncludingTestAds()
+        {
+            var log = new List<string>();
+            var task = AdService.InitProviderAsync(new RecordingProvider(log), () => { log.Add("consent"); return Task.CompletedTask; });
+
+            Assert.IsTrue(task.IsCompleted);
+            CollectionAssert.AreEqual(new[] { "consent", "init", "load" }, log);
+        }
+
+        [Test]
+        public void ProviderStillStarts_WhenTheConsentRequestFails()
+        {
+            var log = new List<string>();
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
+            try
+            {
+                AdService.InitProviderAsync(new RecordingProvider(log), () => throw new InvalidOperationException("bridge")).Wait();
+            }
+            finally { UnityEngine.TestTools.LogAssert.ignoreFailingMessages = false; }
+            CollectionAssert.AreEqual(new[] { "init", "load" }, log, "ads must not depend on the tracking answer");
+        }
+
+        [Test]
+        public void ProviderInitFailure_IsContained()
+        {
+            var log = new List<string>();
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
+            try
+            {
+                var provider = new RecordingProvider(log) { ThrowOnInit = true };
+                Assert.DoesNotThrow(() => AdService.InitProviderAsync(provider, () => Task.CompletedTask).Wait());
+            }
+            finally { UnityEngine.TestTools.LogAssert.ignoreFailingMessages = false; }
+            CollectionAssert.AreEqual(new[] { "init" }, log);
+        }
+
+        [Test]
+        public void TheGameAsks_TheRealConsentBridge()
+        {
+            Assert.AreEqual(nameof(AdConsent.RequestIfNeededAsync), AdService.RequestTrackingConsent.Method.Name);
+        }
+
+        // ── Privacy choice first (f2, #536) ───────────────────────────────────
+        // AdService starts while the first-launch privacy card is still open; found in the Editor 2026-12-01
+        // ("Tracking prompt skipped" logged before "Showing the privacy choice").
+
+        // A UnityTest: the continuation after the answer is posted to Unity's main-thread context, so blocking on
+        // the task would deadlock; yielding frames lets it run.
+        [UnityEngine.TestTools.UnityTest]
+        public System.Collections.IEnumerator NothingStarts_UntilThePlayerHasAnsweredThePrivacyChoice()
+        {
+            var log = new List<string>();
+            var answered = new TaskCompletionSource<bool>();
+            var task = AdService.InitProviderAsync(new RecordingProvider(log),
+                                                   () => { log.Add("tracking"); return Task.CompletedTask; },
+                                                   () => answered.Task);
+
+            yield return null;
+            Assert.IsFalse(task.IsCompleted);
+            CollectionAssert.IsEmpty(log, "no tracking prompt and no ad SDK while the privacy card is open");
+
+            answered.SetResult(true);
+            for (int i = 0; i < 60 && !task.IsCompleted; i++) yield return null;
+            Assert.IsTrue(task.IsCompleted);
+            CollectionAssert.AreEqual(new[] { "tracking", "init", "load" }, log);
+        }
+
+        [Test]
+        public void TheGameWaits_OnTheRealPrivacyChoice()
+        {
+            Assert.AreEqual(nameof(PrivacyConsent.WhenSettledAsync), AdService.WaitForPrivacyChoice.Method.Name);
         }
     }
 }

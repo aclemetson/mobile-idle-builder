@@ -107,13 +107,7 @@ namespace MobileIdleBuilder.Dev
             // Meta: the prestiges and permanent upgrades a player typically has on first arrival.
             var levels = ParseLevels(block.startPermanentUpgrades);
             save.prestigeCount            = block.startPrestigeCount;
-            save.permanentUpgrades        = levels.Select(kv => $"{kv.Key}:{kv.Value}").ToList();
-            // prestigeCurrency is the lifetime total earned; what the player holds is total minus spent.
-            save.prestigeCurrencySpent    = CurrencySpent(levels);
-            save.prestigeCurrency         = System.Math.Max(block.startPrestigeCurrencyEarned, save.prestigeCurrencySpent);
-            save.prestigeSpeedMultiplier  = 1f + Effect(levels, UpgradeEffectType.CraftSpeedMultiplier);
-            save.prestigeOutputMultiplier = 1f + Effect(levels, UpgradeEffectType.OutputQuantityMultiplier);
-            save.prestigeCostReduction    = Effect(levels, UpgradeEffectType.BuildingCostReduction);
+            ApplyUpgrades(save, levels, block.startPrestigeCurrencyEarned);
 
             // Starting entropy: enough for the block's first research, plus Entropy Headstart, which the
             // prestige reset would have granted.
@@ -122,7 +116,6 @@ namespace MobileIdleBuilder.Dev
 
             // Sites and worlds opened by earlier research (unlocks survive prestige, so a returning player has them).
             var researched = new HashSet<string>(save.unlockedResearch);
-            var sites  = new HashSet<string>(block.startSites ?? System.Array.Empty<string>());
             var opened = new List<string>();
             foreach (var w in worlds?.allWorlds ?? System.Array.Empty<WorldSO>())
             {
@@ -138,25 +131,16 @@ namespace MobileIdleBuilder.Dev
                     if (!w.prereqUnlockIds.All(researched.Contains)) continue;
                 }
                 opened.Add(w.id);
-                foreach (var s in w.siteIds ?? new List<string>()) sites.Add(s);
             }
             // The block's own world (most of its research names it, e.g. chem_organics -> Chemistry) is open too, and
             // the run starts there, on its entry site. Its tutorial plays only at that world's first block; worlds
             // the player has already worked in have theirs done.
             var blockWorld = BlockWorld(db, block, worlds);
-            if (blockWorld != null && !opened.Contains(blockWorld.id))
-            {
-                opened.Add(blockWorld.id);
-                foreach (var s in blockWorld.siteIds ?? new List<string>()) sites.Add(s);
-            }
-            foreach (var wid in opened)
-            {
-                bool worked = db.allResearch.Any(r => r != null && researched.Contains(r.id) && r.world == wid);
-                if (worked || (blockWorld != null && wid != blockWorld.id))
-                    TutorialFlows.Slot(save, wid, create: true).done = true;
-            }
-            save.unlockedWorlds   = opened;
-            save.unlockedSites    = sites.ToList();
+            if (blockWorld != null && !opened.Contains(blockWorld.id)) opened.Add(blockWorld.id);
+            save.worldTutorials = new List<WorldTutorialSaveData>();
+            OpenWorlds(save, opened, block.startSites, worlds,
+                       wid => db.allResearch.Any(r => r != null && researched.Contains(r.id) && r.world == wid)
+                              || (blockWorld != null && wid != blockWorld.id));
             if (blockWorld != null)
             {
                 int worldIndex = System.Array.IndexOf(worlds.allWorlds, blockWorld);
@@ -175,7 +159,56 @@ namespace MobileIdleBuilder.Dev
                 }
             }
 
-            // Delivery tasks: done if their world is open, else as far as this block's prestiges would have got.
+            ResetDeliveryTasks(save);
+            save.devConsoleUsed   = true;
+            return save;
+        }
+
+        /// <summary>
+        /// Owns <paramref name="levels"/> of the permanent upgrades, bought out of <paramref name="earned"/> lifetime
+        /// prestige currency (raised to the cost if it falls short), and sets the prestige multipliers they give.
+        /// </summary>
+        internal static void ApplyUpgrades(SaveData save, Dictionary<string, int> levels, long earned)
+        {
+            save.permanentUpgrades        = levels.Select(kv => $"{kv.Key}:{kv.Value}").ToList();
+            // prestigeCurrency is the lifetime total earned; what the player holds is total minus spent.
+            save.prestigeCurrencySpent    = CurrencySpent(levels);
+            save.prestigeCurrency         = System.Math.Max(earned, save.prestigeCurrencySpent);
+            save.prestigeSpeedMultiplier  = 1f + Effect(levels, UpgradeEffectType.CraftSpeedMultiplier);
+            save.prestigeOutputMultiplier = 1f + Effect(levels, UpgradeEffectType.OutputQuantityMultiplier);
+            save.prestigeCostReduction    = Effect(levels, UpgradeEffectType.BuildingCostReduction);
+        }
+
+        /// <summary>Entropy Headstart's bonus starting entropy for these levels.</summary>
+        internal static long HeadstartEntropy(Dictionary<string, int> levels) =>
+            (long)Effect(levels, UpgradeEffectType.StartingEntropyBonus);
+
+        /// <summary>
+        /// Unlocks exactly the worlds in <paramref name="opened"/> (Physics is implicit), their sites plus
+        /// <paramref name="extraSites"/>, and marks each opened world's tutorial done where
+        /// <paramref name="tutorialDone"/> says so (the others play on arrival).
+        /// </summary>
+        internal static void OpenWorlds(SaveData save, IList<string> opened, IEnumerable<string> extraSites,
+                                        WorldDatabaseSO worlds, System.Func<string, bool> tutorialDone)
+        {
+            var sites = new HashSet<string>(extraSites ?? System.Array.Empty<string>());
+            foreach (var wid in opened)
+            {
+                var w = worlds?.allWorlds == null ? null : System.Array.Find(worlds.allWorlds, x => x != null && x.id == wid);
+                foreach (var s in w?.siteIds ?? new List<string>()) sites.Add(s);
+                if (tutorialDone != null && tutorialDone(wid))
+                    TutorialFlows.Slot(save, wid, create: true).done = true;
+            }
+            save.unlockedWorlds = opened.ToList();
+            save.unlockedSites  = sites.ToList();
+        }
+
+        /// <summary>
+        /// Delivery tasks: done if their world is open, else as far as <see cref="SaveData.prestigeCount"/> prestiges
+        /// would have got (one stage a run). Set unlockedWorlds and prestigeCount first.
+        /// </summary>
+        internal static void ResetDeliveryTasks(SaveData save)
+        {
             var tasks = WorldTasks.Data;
             save.worldTaskVersion = 0;
             save.worldTaskStage   = 0;
@@ -187,8 +220,6 @@ namespace MobileIdleBuilder.Dev
             foreach (var t in WorldTasks.All)
                 if (t != null && t != tasks && save.unlockedWorlds.Contains(t.worldId))
                     WorldTasks.SetStage(save, t, WorldTasks.StageCount(t));
-            save.devConsoleUsed   = true;
-            return save;
         }
     }
 }

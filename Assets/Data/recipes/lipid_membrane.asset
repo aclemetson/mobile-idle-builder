@@ -27,13 +27,18 @@ MonoBehaviour:
   byproducts: []
   baseCraftTime: 60
   manualCraftTime: 0
+  collectorSeconds: 0
+  atpPerMinute: 0
+  openingChain: 0
+  evolvesFrom: 
+  evolveGenerations: 0
   powerCostIsDynamic: 0
   fixedPowerCostEV: 0
   validBuildings:
   - {fileID: 11400000, guid: b85ff890e41307141970afd1c672e695, type: 2}
   canCraftManually: 0
   knownFromStart: 0
-  requiredResearch: {fileID: 11400000, guid: e36ccaa76eca72c44a8fc5f975b07bad, type: 2}
+  requiredResearch: {fileID: 11400000, guid: 472fb99c7ecc88849874607bde9f12d1, type: 2}
   unlocksResearch: {fileID: 0}
   isSimplified: 1
   simplificationNote: phospholipid bilayer

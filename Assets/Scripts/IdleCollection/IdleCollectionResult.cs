@@ -14,6 +14,7 @@ namespace MobileIdleBuilder
         public float MaxSeconds;
         public Dictionary<int, int> ItemsEarned = new();
         public long  EntropyEarned;
+        public Dictionary<int, long> LifeFormsMade  = new(); // Biology: generations gained (Evolution)
         public Dictionary<int, long> DemonDelivered = new(); // items the Demon consumed (world delivery tasks)
 
         public bool HasAnyOutput =>

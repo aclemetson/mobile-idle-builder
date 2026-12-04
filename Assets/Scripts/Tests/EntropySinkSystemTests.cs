@@ -99,6 +99,17 @@ namespace MobileIdleBuilder.Tests
             if (_world.IsCreated) _world.Dispose();
         }
 
+        [Test]
+        public void FractionalPrices_CarryBetweenFrames_InsteadOfTruncating()
+        {
+            // An item worth 2.5 (the 5 s opening chain, #645) or 1.2 (Appraisal I, #641) arrives one per frame;
+            // truncating each sale paid 2 (or 1). A 1.5x boost on the fallback price 1 stands in for both.
+            var boost = _em.CreateEntity();
+            _em.AddComponentData(boost, new EntropyIncomeBoost { Mult = 1.5f });
+            for (int i = 0; i < 4; i++) { AddInputItems(3, 1); Tick(); }
+            Assert.AreEqual(6, GetCurrency(), "4 x 1.5 = 6, not 4 x 1");
+        }
+
         private void Tick() => _world.Update();
 
         private long GetCurrency() =>

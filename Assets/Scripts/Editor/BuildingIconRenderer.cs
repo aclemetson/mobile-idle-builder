@@ -35,18 +35,6 @@ namespace MobileIdleBuilder.Editor
         static bool IsCollector(BuildingSO b) =>
             b.compatibleFields != null && b.compatibleFields.Length > 0 && b.structureKind == BuildingStructureKind.None;
 
-        static Material s_flow;
-
-        // Stand-in for the belts' flow / stream material (ConveyorVisualizer owns the real one at runtime).
-        static Material FlowMaterial()
-        {
-            if (s_flow != null) return s_flow;
-            var shader = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Color");
-            s_flow = new Material(shader) { color = new Color(0.32f, 0.62f, 1f) };
-            if (s_flow.HasProperty("_BaseColor")) s_flow.SetColor("_BaseColor", new Color(0.32f, 0.62f, 1f));
-            return s_flow;
-        }
-
         [MenuItem("MobileIdleBuilder/Generate Building Icons")]
         public static void GenerateAll()
         {
@@ -113,8 +101,8 @@ namespace MobileIdleBuilder.Editor
             {
                 preview.AddSingleGO(root);
                 var bounds = Bounds(root);
-                // Glow meshes pad their bounds for billboarding; frame an energy construct by its footprint instead.
-                if (root.GetComponent<EnergyConstructStructure>() != null)
+                // Glow meshes pad their bounds for billboarding; frame those buildings by footprint instead.
+                if (root.GetComponent<EnergyConstructStructure>() != null || root.GetComponent<CrystalStructure>() != null)
                     bounds = new Bounds(root.transform.position + Vector3.up * 0.45f,
                                         new Vector3(Mathf.Max(1, b.footprint.x), 0.9f, Mathf.Max(1, b.footprint.y)));
                 // The game's view: looking down at ~50 degrees, turned 35 degrees.
@@ -166,14 +154,9 @@ namespace MobileIdleBuilder.Editor
                 host.AddComponent<EnergyConstructStructure>().Initialize(Entity.Null, kind, fw, fh, FieldColor(b));
                 return host;
             }
-            if (kind == BuildingStructureKind.Calorimeter)
+            if (CrystalStructure.Handles(kind))
             {
-                host.AddComponent<CalorimeterStructure>().Initialize(Entity.Null);
-                return host;
-            }
-            if (ChemEquipmentStructure.Handles(kind))
-            {
-                host.AddComponent<ChemEquipmentStructure>().Initialize(Entity.Null, kind, FieldColor(b));
+                host.AddComponent<CrystalStructure>().Initialize(Entity.Null, kind, FieldColor(b));
                 return host;
             }
             if (b.isEntropySink)
@@ -190,8 +173,6 @@ namespace MobileIdleBuilder.Editor
                     host.AddComponent<MaterialsForgeStructure>().Initialize(Entity.Null); break;
                 case BuildingStructureKind.ComponentFabricator:
                     host.AddComponent<ComponentFabricatorStructure>().Initialize(Entity.Null); break;
-                case BuildingStructureKind.Spring:
-                    host.AddComponent<SpringStructure>().Initialize((int)OutputDirection.South, color, FlowMaterial()); break;
                 default:
                     if (IsCollector(b)) { host.AddComponent<CollectorStructure>().Initialize(Entity.Null, FieldColor(b)); break; }
                     UnityEngine.Object.DestroyImmediate(host);

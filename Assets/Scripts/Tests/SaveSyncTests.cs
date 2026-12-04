@@ -119,6 +119,100 @@ namespace MobileIdleBuilder.Tests
             Assert.IsFalse(SaveSync.ParseMarker("a|b|notanumber").IsSet);
         }
 
+        // ── Another account's save (#646) ─────────────────────────────────────
+
+        static SaveData Owned(string stamp, string owner, CloudAccountKind kind) =>
+            new SaveData { lastSaved = stamp, ownerPlayerId = owner, ownerAccountKind = kind };
+
+        [Test]
+        public void Marker_CarriesTheOwnerKind_AndReadsOldThreePartMarkers()
+        {
+            var m = SaveSync.ParseMarker(SaveSync.FormatMarker(P, T10, 5, CloudAccountKind.Apple));
+            Assert.IsTrue(m.IsSet);
+            Assert.AreEqual(CloudAccountKind.Apple, m.OwnerKind);
+            Assert.AreEqual(5UL, m.LocalHash);
+            Assert.AreEqual(CloudAccountKind.None, Marker(P, T10, 5).OwnerKind);
+            Assert.AreEqual($"{P}|{T10}|5", SaveSync.FormatMarker(P, T10, 5), "no kind: the old format");
+            Assert.IsFalse(SaveSync.ParseMarker($"{P}|{T10}|5|99").IsSet, "an unknown kind is garbage");
+        }
+
+        [Test]
+        public void AnotherSignedInAccountsSave_TakesThisPlayersCloudSave_WithoutAsking()
+        {
+            var local = Owned(T11, "friend", CloudAccountKind.Google);
+            Assert.AreEqual(SaveSyncAction.TakeCloud, Decide(local, 5, Save(T9), Marker("friend", T9, 5)));
+            Assert.AreEqual(SaveSyncAction.TakeCloud, Decide(local, 5, Save(T9), default, switched: true));
+            Assert.AreEqual(SaveSyncAction.TakeCloud,
+                            Decide(Owned(T11, "friend", CloudAccountKind.Apple), 5, Save(T9), default));
+        }
+
+        [Test]
+        public void AnotherSignedInAccountsSave_NoCloudSave_StartsFresh_UnlessTheCloudWasUnreadable()
+        {
+            var local = Owned(T11, "friend", CloudAccountKind.Google);
+            Assert.AreEqual(SaveSyncAction.StartFresh, Decide(local, 5, null, default));
+            Assert.AreEqual(SaveSyncAction.KeepLocal,
+                            SaveSync.Decide(local, 5, false, null, default, P, false, cloudFetchFailed: true));
+        }
+
+        [Test]
+        public void GuestSave_StillAsks_AndThisPlayersOwnSave_FollowsTheNormalRules()
+        {
+            Assert.AreEqual(SaveSyncAction.AskPlayer,
+                            Decide(Owned(T11, "guest-7", CloudAccountKind.Guest), 5, Save(T10), default, switched: true));
+            Assert.AreEqual(SaveSyncAction.KeepLocal,
+                            Decide(Owned(T11, "guest-7", CloudAccountKind.Guest), 5, null, default));
+            Assert.AreEqual(SaveSyncAction.KeepLocal,
+                            Decide(Owned(T10, P, CloudAccountKind.Google), 5, Save(T10), Marker(P, T10, 5)));
+        }
+
+        [Test]
+        public void Owner_FromTheSave_ElseFromTheMarker()
+        {
+            Assert.IsTrue(SaveSync.BelongsToOtherAccount(Save(T10),
+                SaveSync.ParseMarker(SaveSync.FormatMarker("friend", T9, 1, CloudAccountKind.Google)), P),
+                "a save from before #646 uses the marker's owner");
+            Assert.IsFalse(SaveSync.BelongsToOtherAccount(Save(T10), Marker("friend", T9, 1), P),
+                "an old marker without a kind: unknown owner, the old behaviour");
+            Assert.IsFalse(SaveSync.BelongsToOtherAccount(Owned(T10, P, CloudAccountKind.Google),
+                SaveSync.ParseMarker(SaveSync.FormatMarker("friend", T9, 1, CloudAccountKind.Google)), P),
+                "the save's own owner wins over the marker");
+            Assert.IsFalse(SaveSync.BelongsToOtherAccount(Owned(T10, "friend", CloudAccountKind.Google), default, null),
+                "not signed in: nothing to protect");
+        }
+
+        // ── Account-swap guard (f3) ───────────────────────────────────────────
+
+        [Test]
+        public void OwnerStamp_NeverTurnsASignedInAccountBackIntoAGuest()
+        {
+            Assert.AreEqual(CloudAccountKind.Google,
+                SaveSync.OwnerKindToStamp("friend", CloudAccountKind.Google, "friend", CloudAccountKind.Guest),
+                "identities unreadable this launch: the friend's account save stays an account save");
+            Assert.AreEqual(CloudAccountKind.Apple,
+                SaveSync.OwnerKindToStamp("friend", CloudAccountKind.Apple, "friend", CloudAccountKind.Guest));
+            Assert.AreEqual(CloudAccountKind.Google,
+                SaveSync.OwnerKindToStamp("guest-7", CloudAccountKind.Guest, "guest-7", CloudAccountKind.Google),
+                "a guest that links Google upgrades");
+            Assert.AreEqual(CloudAccountKind.Guest,
+                SaveSync.OwnerKindToStamp("friend", CloudAccountKind.Google, "guest-7", CloudAccountKind.Guest),
+                "another player's stamp is replaced (the push guard runs before this)");
+            Assert.AreEqual(CloudAccountKind.Guest,
+                SaveSync.OwnerKindToStamp(null, CloudAccountKind.None, P, CloudAccountKind.Guest));
+        }
+
+        [Test]
+        public void FriendsSave_ReadAsGuestOnce_StillCannotMoveIntoYourAccount()
+        {
+            // Signed in as the friend; one launch misreads the friend as a guest and re-stamps the save.
+            var local = Owned(T11, "friend", CloudAccountKind.Google);
+            local.ownerAccountKind = SaveSync.OwnerKindToStamp(local.ownerPlayerId, local.ownerAccountKind,
+                                                               "friend", CloudAccountKind.Guest);
+            // Then you sign in as yourself: your cloud save wins without asking, never "keep this device's save".
+            Assert.AreEqual(SaveSyncAction.TakeCloud, Decide(local, 5, Save(T9), default, switched: true));
+            Assert.AreEqual(SaveSyncAction.StartFresh, Decide(local, 5, null, default));
+        }
+
         [Test]
         public void ContentHash_IgnoresTheStamp_AndLeavesItAlone()
         {

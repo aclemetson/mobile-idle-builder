@@ -10,8 +10,9 @@ namespace MobileIdleBuilder.Editor
     /// Renders menu icons from the energy-construct belt visuals (<see cref="BeltItemVisuals"/>), so the Recipes /
     /// codex / pickers show what rides the belts: the nine Physics particles (approved 2026-11-29), and every molecule
     /// and Chemistry feedstock (2026-11-29, replacing the Blender ball-and-stick and text-tile icons; their ids go in
-    /// <c>Assets/Art/Icons/rendered_icons.txt</c>). Elements and isotopes keep their periodic-table tiles
-    /// (<see cref="ElementIconGenerator"/>, which skips both sets).
+    /// <c>Assets/Art/Icons/rendered_icons.txt</c>), and since 2026-12-01 every element and isotope as its belt atom,
+    /// so the Recipes panel's Elements tab shows what the player sees on screen instead of a periodic-table tile.
+    /// <see cref="ElementIconGenerator"/> skips every id in that list; it still draws the tiles for everything else.
     /// <para>
     /// The visuals are additive light, so each is drawn on black and the glow becomes the alpha: a transparent PNG at
     /// Assets/Art/Icons/Elements/{id}.png, imported as a sprite. Run MobileIdleBuilder/Import Game Data afterwards so
@@ -50,7 +51,31 @@ namespace MobileIdleBuilder.Editor
         {
             var ids = MoleculeIds();
             Generate(ids, "molecule");
-            // Protect them from ElementIconGenerator's text tiles.
+            ProtectFromTiles(ids);
+        }
+
+        /// <summary>Every element and isotope: drawn on the belt as an energy atom (<see cref="BeltItemVisuals.IsAtom"/>).</summary>
+        public static List<string> AtomIds()
+        {
+            var ids = new List<string>();
+            foreach (var so in Resources.LoadAll<ItemSO>("Items"))
+                if (so != null && !BeltItemVisuals.Has(so.id) && BeltItemVisuals.IsAtom(so))
+                    ids.Add(so.id);
+            ids.Sort(System.StringComparer.Ordinal);
+            return ids;
+        }
+
+        [MenuItem("MobileIdleBuilder/Generate Atom Icons")]
+        public static void GenerateAtoms()
+        {
+            var ids = AtomIds();
+            Generate(ids, "atom");
+            ProtectFromTiles(ids);
+        }
+
+        /// <summary>Adds <paramref name="ids"/> to rendered_icons.txt so ElementIconGenerator never overwrites them with tiles.</summary>
+        private static void ProtectFromTiles(IEnumerable<string> ids)
+        {
             var listed = new SortedSet<string>(System.StringComparer.Ordinal);
             if (File.Exists(ElementIconGenerator.RenderedIconsListPath))
                 foreach (var line in File.ReadAllLines(ElementIconGenerator.RenderedIconsListPath))

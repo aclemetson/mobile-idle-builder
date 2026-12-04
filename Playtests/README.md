@@ -193,6 +193,9 @@ read the wall clock.
 - **`away <seconds>`** (at least 60) runs the game's real background and resume path with the clock
   moved forward: offline earnings with the idle cap, finished research, ready cooldowns, expired
   boosts, and the welcome-back modal. Also a dev console command.
+- **`time <x>`** (dev console, 2026-12-02) speeds the game up for a person testing by hand, with ECS
+  substeps so fast crafts keep their output. While the playtest driver runs, it hands the speed to the
+  driver (which owns `Time.timeScale`) and adds the substeps; use `time_scale` here instead.
 - **`iap grant <1-4>`** (dev console) simulates buying crystal pack 1 to 4 ($0.99 / $4.99 / $9.99 /
   $19.99) through the store's award path, and logs the dollars to the benchmark.
 
@@ -205,7 +208,7 @@ Dialogue that pauses the game counts its real reading time as player time.
    scene, never whatever scene was left open. Then `manage_editor` play, and `playtest_control wait`
    until `loaded` is true.
 2. `playtest_control fresh_start` with `scope` `all`: deletes local and cloud saves, settings, recipe
-   knowledge and prefs for a true first launch (it backs up your save first). `scope` `cloud` keeps
+   knowledge and prefs for a true first launch (it backs up your save first). Every scope asks for the language first: tap a flag. `scope` `cloud` keeps
    recipe knowledge and settings, so recipes from earlier runs would show as known.
 3. `playtest_control clock` with the brief's mode and `action_seconds`.
 4. Timed briefs: `playtest_benchmark start` with `scenario` set to the brief's name. Milestones are

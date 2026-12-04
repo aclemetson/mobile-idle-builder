@@ -95,7 +95,7 @@ namespace MobileIdleBuilder
             if (!DateTime.TryParse(isoUtc, CultureInfo.InvariantCulture,
                     DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var utc))
                 return "";
-            return $"Estimated back: {utc.ToLocalTime():MMM d, h:mm tt}";
+            return Loc.Ui("Estimated back: {0}", utc.ToLocalTime().ToString(Loc.Ui("MMM d, h:mm tt"), Loc.Culture));
         }
     }
 }

@@ -28,24 +28,24 @@ namespace MobileIdleBuilder.Tests
         // ── Item count ───────────────────────────────────────────────────────
 
         [Test]
-        public void AllItems_TotalCount_Is217()
+        public void AllItems_TotalCount_Is222()
         {
             // 149 physics + 4 OrganicCompound (P2) + 3 C1 (P4a) + 8 C2-C3 (P4b) + 4 B1 Biomolecules
             // + 10 B2-B4 (4 CellPart B2 + 3 B3 + 3 Organism B4) + 2 fusion particles (neutrino, gamma)
             // + 6 decay-chain isotopes (#322) - Tritium and Carbon-14 (retired 2026-11-19)
             // + 32 life chemistry (Item Timeline phase 2, 2026-11-23) - 6 industrial products retired with it.
-            Assert.AreEqual(217, _items.Length,
-                $"Expected 217 items in Resources/Items/, found {_items.Length}. " +
+            Assert.AreEqual(222, _items.Length,
+                $"Expected 222 items in Resources/Items/, found {_items.Length}. " +
                 "Did a game_data.json import add or remove an item?");
         }
 
         // ── Tier 1 — Subatomic ───────────────────────────────────────────────
 
-        [Test] public void T1_UpQuark_SellValue()     => AssertSell("up_quark",   1f);
-        [Test] public void T1_DownQuark_SellValue()   => AssertSell("down_quark", 1f);
-        [Test] public void T1_Electron_SellValue()    => AssertSell("electron",   1f);
-        [Test] public void T1_Proton_SellValue()      => AssertSell("proton",     3f);
-        [Test] public void T1_Neutron_SellValue()     => AssertSell("neutron",    3f);
+        [Test] public void T1_UpQuark_SellValue()     => AssertSell("up_quark",   2.5f);
+        [Test] public void T1_DownQuark_SellValue()   => AssertSell("down_quark", 2.5f);
+        [Test] public void T1_Electron_SellValue()    => AssertSell("electron",   2.5f);
+        [Test] public void T1_Proton_SellValue()      => AssertSell("proton",     7.5f);
+        [Test] public void T1_Neutron_SellValue()     => AssertSell("neutron",    7.5f);
 
         // ── Tier 2 — Elements (convergent value model: fusion doubles up to the iron
         //    peak Z26 = 167,772,160; fission fragments (Z36-80, ~200-313) and the decay chain (U 64 -> Pb) follow
@@ -54,35 +54,36 @@ namespace MobileIdleBuilder.Tests
         //    post-iron synthesis climbs from Americium (Z95) to Oganesson = the global max).
         //    See docs/agents/elements-and-isotopes.md. Values = nucYield(Z). ──────────────
 
-        [Test] public void T2_Hydrogen_SellValue()    => AssertSell("hydrogen",   5f);
-        [Test] public void T2_Helium4_SellValue()     => AssertSell("helium_4",   15f);   // #270: pays more per proton than Hydrogen
-        [Test] public void T2_Lithium_SellValue()     => AssertSell("lithium",    79f);
-        [Test] public void T2_Beryllium_SellValue()   => AssertSell("beryllium",  167f);
-        [Test] public void T2_Boron_SellValue()       => AssertSell("boron",      276f);
-        [Test] public void T2_Carbon_SellValue()      => AssertSell("carbon",     160f);
-        [Test] public void T2_Nitrogen_SellValue()    => AssertSell("nitrogen",   313f);
-        [Test] public void T2_Oxygen_SellValue()      => AssertSell("oxygen",     351f);
-        [Test] public void T2_Silicon_SellValue()     => AssertSell("silicon",    1400f);
-        [Test] public void T2_Aluminum_SellValue()    => AssertSell("aluminum",   1280f);
-        [Test] public void T2_Iron_SellValue()        => AssertSell("iron",       333000f);   // natural peak
-        [Test] public void T2_Cobalt_SellValue()      => AssertSell("cobalt",     298000f);   // first capture step up from iron
-        [Test] public void T2_Nickel_SellValue()      => AssertSell("nickel",     286000f);
-        [Test] public void T2_Copper_SellValue()      => AssertSell("copper",     275000f);
-        [Test] public void T2_Zinc_SellValue()        => AssertSell("zinc",       264000f);
-        [Test] public void T2_Technetium_SellValue()  => AssertSell("technetium", 167000f);
-        [Test] public void T2_Silver_SellValue()      => AssertSell("silver",     143000f);
-        [Test] public void T2_Tungsten_SellValue()    => AssertSell("tungsten",   28700f);
-        [Test] public void T2_Platinum_SellValue()    => AssertSell("platinum",   15400f);
-        [Test] public void T2_Gold_SellValue()        => AssertSell("gold",       12200f);
+        [Test] public void T2_Hydrogen_SellValue()    => AssertSell("hydrogen",   12.5f);
+        // 40 since assembled helium takes 20 s (owner tuning 2026-12-02): inputs 35 + 0.25 e/s x 20 s.
+        [Test] public void T2_Helium4_SellValue()     => AssertSell("helium_4",   40f);     // #270: pays more per proton than Hydrogen
+        [Test] public void T2_Lithium_SellValue()     => AssertSell("lithium",    108f);
+        [Test] public void T2_Beryllium_SellValue()   => AssertSell("beryllium",  203f);
+        [Test] public void T2_Boron_SellValue()       => AssertSell("boron",      320f);
+        [Test] public void T2_Carbon_SellValue()      => AssertSell("carbon",     400f);
+        [Test] public void T2_Nitrogen_SellValue()    => AssertSell("nitrogen",   561f);
+        [Test] public void T2_Oxygen_SellValue()      => AssertSell("oxygen",     614f);
+        [Test] public void T2_Silicon_SellValue()     => AssertSell("silicon",    1730f);
+        [Test] public void T2_Aluminum_SellValue()    => AssertSell("aluminum",   1600f);
+        [Test] public void T2_Iron_SellValue()        => AssertSell("iron",       334000f);   // natural peak
+        [Test] public void T2_Cobalt_SellValue()      => AssertSell("cobalt",     299000f);   // first capture step up from iron
+        [Test] public void T2_Nickel_SellValue()      => AssertSell("nickel",     287000f);
+        [Test] public void T2_Copper_SellValue()      => AssertSell("copper",     276000f);
+        [Test] public void T2_Zinc_SellValue()        => AssertSell("zinc",       265000f);
+        [Test] public void T2_Technetium_SellValue()  => AssertSell("technetium", 168000f);
+        [Test] public void T2_Silver_SellValue()      => AssertSell("silver",     144000f);
+        [Test] public void T2_Tungsten_SellValue()    => AssertSell("tungsten",   28800f);
+        [Test] public void T2_Platinum_SellValue()    => AssertSell("platinum",   15500f);
+        [Test] public void T2_Gold_SellValue()        => AssertSell("gold",       12300f);
         [Test] public void T2_Uranium_SellValue()     => AssertSell("uranium",    3170f);          // cheap fission floor
         [Test] public void T2_Plutonium_SellValue()   => AssertSell("plutonium",  2400000f);          // harvested on the Actinide Vein: cheap
-        [Test] public void T2_Americium_SellValue()   => AssertSell("americium",  1380000f);   // first post-iron synthetic
-        [Test] public void T2_Oganesson_SellValue()   => AssertSell("oganesson",  180000000f); // global max
+        [Test] public void T2_Americium_SellValue()   => AssertSell("americium",  1390000f);   // first post-iron synthetic
+        [Test] public void T2_Oganesson_SellValue()   => AssertSell("oganesson",  181000000f); // global max
 
         // ── Tier 2 — Isotopes (base = round(nucYield(Z) × isotopeSellMultiplier)) ──────
 
         // Deuterium sits below half a Helium (0.8x) so fusing two of them is worth more than selling them.
-        [Test] public void T2_Deuterium_SellValue()   => AssertSell("deuterium",    4f);
+        [Test] public void T2_Deuterium_SellValue()   => AssertSell("deuterium",    10f);
         [Test] public void T2_Uranium235_SellValue()  => AssertSell("uranium_235",  4710f);
 
         // ── Tier 2 — Decay particles ─────────────────────────────────────────
@@ -127,22 +128,26 @@ namespace MobileIdleBuilder.Tests
         // ── Tier 3 — Biology B1 biomolecules. First-pass values, re-tier in Phase 6. ──
 
         [Test] public void T3_Protein_SellValue()       => AssertSell("protein",       477000f);
-        [Test] public void T3_Carbohydrate_SellValue()  => AssertSell("carbohydrate",  156000f);
+        [Test] public void T3_Carbohydrate_SellValue()  => AssertSell("carbohydrate",  152000f);
         [Test] public void T3_LipidMembrane_SellValue() => AssertSell("lipid_membrane", 1070000f);
-        [Test] public void T3_NucleicAcid_SellValue()   => AssertSell("nucleic_acid",  1040000f);
+        [Test] public void T3_NucleicAcid_SellValue()   => AssertSell("nucleic_acid",  678000f);
 
         // ── Tier 3 — Biology B2-B4 (cells -> organs -> ecosystems). First-pass, re-tier in Phase 6. ──
 
-        [Test] public void T3_Ribosome_SellValue()        => AssertSell("ribosome",         2210000f);
-        [Test] public void T3_Mitochondria_SellValue()    => AssertSell("mitochondria",     2990000f);
-        [Test] public void T3_CellMembrane_SellValue()    => AssertSell("cell_membrane",    2850000f);
-        [Test] public void T3_ProkaryoticCell_SellValue() => AssertSell("prokaryotic_cell", 8810000f);
-        [Test] public void T3_EukaryoticCell_SellValue()  => AssertSell("eukaryotic_cell",  13000000f);
-        [Test] public void T3_Tissue_SellValue()          => AssertSell("tissue",           30500000f);
-        [Test] public void T3_Organ_SellValue()           => AssertSell("organ",            72500000f);
-        [Test] public void T3_Organism_SellValue()        => AssertSell("organism",         164000000f);
-        [Test] public void T3_Population_SellValue()      => AssertSell("population",        354000000f);
-        [Test] public void T3_Ecosystem_SellValue()       => AssertSell("ecosystem",        1170000000f);
+        [Test] public void T3_Ribosome_SellValue()        => AssertSell("ribosome",         1850000f);
+        [Test] public void T3_Mitochondria_SellValue()    => AssertSell("mitochondria",     7060000f);
+        [Test] public void T3_CellMembrane_SellValue()    => AssertSell("cell_membrane",    3100000f);
+        [Test] public void T3_ProkaryoticCell_SellValue() => AssertSell("prokaryotic_cell", 6390000f);
+        [Test] public void T3_EukaryoticCell_SellValue()  => AssertSell("eukaryotic_cell",  14900000f);
+        [Test] public void T3_Tissue_SellValue()          => AssertSell("tissue",           34700000f);
+        [Test] public void T3_Organ_SellValue()           => AssertSell("organ",            80900000f);
+        [Test] public void T3_Organism_SellValue()        => AssertSell("organism",         180000000f);
+        [Test] public void T3_Ecosystem_SellValue()       => AssertSell("ecosystem",        1030000000f);
+        [Test] public void T3_Fish_SellValue() => AssertSell("fish",        199000000f);
+        [Test] public void T3_Amphibian_SellValue() => AssertSell("amphibian",        221000000f);
+        [Test] public void T3_Reptile_SellValue() => AssertSell("reptile",        246000000f);
+        [Test] public void T3_Mammal_SellValue() => AssertSell("mammal",        276000000f);
+        [Test] public void T3_EarlyHumans_SellValue() => AssertSell("early_humans",        1450000000f);
 
         // ── Tier 4 — Materials ───────────────────────────────────────────────
 
@@ -159,7 +164,7 @@ namespace MobileIdleBuilder.Tests
         [Test] public void T5_QuantumProcessor_SellValue()        => AssertSell("quantum_processor",       8190000000f);
         [Test] public void T5_PlasmaContainmentRing_SellValue()   => AssertSell("plasma_containment_ring", 5970000000f);
         [Test] public void T5_AntimatterCell_SellValue()          => AssertSell("antimatter_cell",         13700000000f);
-        [Test] public void T5_DysonNode_SellValue()               => AssertSell("dyson_node",              94500000000f);
+        [Test] public void T5_DysonNode_SellValue()               => AssertSell("dyson_node",              94400000000f);
         [Test] public void T5_OrbitalFrame_SellValue()            => AssertSell("orbital_frame",           7870000000f);
         [Test] public void T5_GravitonLens_SellValue()            => AssertSell("graviton_lens",           33600000000f);
 

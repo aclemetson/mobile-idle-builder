@@ -29,30 +29,47 @@ namespace MobileIdleBuilder.Tests
         // ── Tier 1 — Subatomic craft times ───────────────────────────────────
 
         [Test]
-        public void Proton_CraftTime_Is2s()
+        public void Proton_CraftTime_Is5s()
         {
-            // 2 s: a Lv1 Combiner uses one up quark/s, exactly one Lv1 Harvester (Ignition rebalance).
-            Assert.AreEqual(2f, RequireRecipe("proton").base_craft_time, 0.001f);
+            // 5 s (#645, was 2 s): a Lv1 Combiner uses 0.4 up quark/s, exactly one Lv1 Harvester at the quark
+            // field's 2.5 s pace. The whole opening chain slowed x2.5 and its prices rose x2.5.
+            Assert.AreEqual(5f, RequireRecipe("proton").base_craft_time, 0.001f);
         }
 
         [Test]
-        public void Neutron_CraftTime_Is2s()
+        public void Neutron_CraftTime_Is5s()
         {
-            Assert.AreEqual(2f, RequireRecipe("neutron").base_craft_time, 0.001f);
+            Assert.AreEqual(5f, RequireRecipe("neutron").base_craft_time, 0.001f);
         }
 
-        // ── Tier 2 — Element craft times (= atomic_mass × 1s for Assembler) ──
+        // ── Tier 2 — Element craft times (owner tuning 2026-12-02, nucleon_pacing.py TUNED_RECIPES) ──
+        // Hydrogen and Deuterium take the same 5 s; assembling Helium from nucleons takes as long as the D + D route
+        // (two Deuterium, then one fusion), 20 s, so the route that pays a gamma is the better one.
 
         [Test]
-        public void Hydrogen_CraftTime_Is2s()
+        public void Hydrogen_CraftTime_Is5s()
         {
-            Assert.AreEqual(2f, RequireRecipe("hydrogen").base_craft_time, 0.001f);
+            Assert.AreEqual(5f, RequireRecipe("hydrogen").base_craft_time, 0.001f);
         }
 
         [Test]
-        public void Helium_CraftTime_Is4s()
+        public void Helium_CraftTime_Is20s()
         {
-            Assert.AreEqual(4f, RequireRecipe("helium_4").base_craft_time, 0.001f);
+            Assert.AreEqual(20f, RequireRecipe("helium_4").base_craft_time, 0.001f);
+        }
+
+        [Test]
+        public void HydrogenAndDeuterium_TakeTheSameTime()
+        {
+            Assert.AreEqual(RequireRecipe("hydrogen").base_craft_time, RequireRecipe("assemble_deuterium").base_craft_time, 0.001f);
+        }
+
+        [Test]
+        public void DeuteriumRoute_TakesAsLongAsAssembledHelium()
+        {
+            float dRoute = 2f * RequireRecipe("assemble_deuterium").base_craft_time + RequireRecipe("fuse_deuterium").base_craft_time;
+            Assert.AreEqual(RequireRecipe("helium_4").base_craft_time, dRoute, 0.001f,
+                "2 Deuterium + one D+D fusion must take as long as one assembled Helium: the gamma is the D route's edge");
         }
 
         [Test]

@@ -50,7 +50,8 @@ namespace MobileIdleBuilder
         public bool PlaceBuilding(int gridX, int gridY, BuildingSO building, RecipeSO recipe,
                                   int? outputDirection = null, int rotation = 0, bool flipped = false,
                                   int speedLevel = 1, int storageLevel = 1, int inputLevel = 1,
-                                  int[] portFilters = null, int stackSize = 1, int[] storageTargets = null)
+                                  int[] portFilters = null, int stackSize = 1, int[] storageTargets = null,
+                                  bool keepOutput = false)
         {
             int fw = 1, fh = 1;
             var baseFootprint = new UnityEngine.Vector2Int(1, 1);
@@ -142,6 +143,7 @@ namespace MobileIdleBuilder
                 }
 
                 var outputBuf = _em.GetBuffer<RecipeOutputSlot>(entity);
+                if (recipe.atpPerMinute <= 0f)   // an ATP Spring gives ATP, no items
                 foreach (var (item, qty) in recipe.ProducedOutputs())
                     outputBuf.Add(new RecipeOutputSlot { ItemID = item.itemId, Quantity = qty });
             }
@@ -182,8 +184,13 @@ namespace MobileIdleBuilder
             if (building?.placementRule == PlacementRule.MustBeOnField)
             {
                 // At the building's speed level: a load restores upgraded harvesters at their real rate.
-                float rate = BuildingSO.CollectorRateForLevel(building, speedLevel);
+                float rate = BuildingSO.CollectorRateForLevel(building, speedLevel, recipe);
                 _em.AddComponentData(entity, new CollectorData { OutputRate = rate, Timer = 0f });
+                if (recipe != null && recipe.atpPerMinute > 0f)
+                    _em.AddComponentData(entity, new AtpSource
+                    {
+                        PerRate = recipe.atpPerMinute / BuildingSO.CollectorRateForLevel(building, 1, recipe)
+                    });
             }
 
             if (fw > 1 || fh > 1)
@@ -223,6 +230,13 @@ namespace MobileIdleBuilder
                 // Its products ride the stream in stacks of this many (1-5) once stacking is researched.
                 _em.AddComponentData(entity, new StreamStack { Size = (byte)StreamStackRules.Clamp(stackSize) });
             }
+
+            // Living worlds: no belts, so everything feeds by reach (FeedingSystem).
+            if (building != null && !building.isEntropySink && WorldRules.IsLivingWorld(_em))
+                _em.AddComponentData(entity, new LivingBuilding
+                {
+                    Reach = building.reachTiles, BaseReach = building.reachTiles, Keep = (byte)(keepOutput ? 1 : 0), AtpPerCraft = building.atpPerCraft
+                });
 
             if (hasPorts)
             {

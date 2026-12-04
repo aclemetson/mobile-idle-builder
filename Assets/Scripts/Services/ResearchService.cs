@@ -8,9 +8,10 @@ namespace MobileIdleBuilder
 {
     /// <summary>
     /// Manages the research tree: tracks unlock state, checks affordability, and runs the
-    /// active research timer. Starting a research deducts entropy up front and begins a real-time
-    /// timer (one research at a time); the node unlocks when the timer elapses, on a later tick,
-    /// or offline on the next load. A running timer can be skipped for crystals.
+    /// research timers. Starting a research deducts entropy up front and begins a real-time
+    /// timer in a free lab (one lab, plus one per Parallel Labs level, #641); the node unlocks when the timer
+    /// elapses, on a later tick, or offline on the next load. A running timer can be skipped for crystals, or
+    /// finished with one of the run's Free Research.
     /// </summary>
     public class ResearchService : SingletonMonoBehaviour<ResearchService>
     {
@@ -25,13 +26,36 @@ namespace MobileIdleBuilder
         /// <summary>Fired whenever a research finishes (instantly, on timer, or via skip).</summary>
         public event Action<ResearchSO> OnResearchUnlocked;
 
+        /// <summary>Physics Grid Expansion levels owned this run (<see cref="BuildAreaRingsIn"/>).</summary>
+        public int BuildAreaRings => BuildAreaRingsIn(WorldGate.Physics);
+
+        // World -> Grid Expansion levels owned this run, cached when effects change. Each world's area grows only with
+        // its own line (owner, 2026-12-02).
+        private readonly Dictionary<string, int> _buildAreaRings = new();
+
+        /// <summary>Grid Expansion levels owned this run in <paramref name="worldId"/> (its own research only).</summary>
+        public int BuildAreaRingsIn(string worldId) =>
+            _buildAreaRings.TryGetValue(BuildAreaRules.WorldKey(worldId), out int n) ? n : 0;
+
+        /// <summary>True when <paramref name="worldId"/> has a Grid Expansion line, so its map starts small.</summary>
+        public bool HasBuildAreaLine(string worldId)
+        {
+            if (_allResearch == null) return BuildAreaRules.AppliesTo(worldId);
+            string key = BuildAreaRules.WorldKey(worldId);
+            if (!_buildAreaLines.TryGetValue(key, out bool has))
+                _buildAreaLines[key] = has = BuildAreaRules.HasLine(_allResearch, key);
+            return has;
+        }
+
+        // World -> has a Grid Expansion line; research data doesn't change while playing, so asked once per world.
+        private readonly Dictionary<string, bool> _buildAreaLines = new();
+
         public IReadOnlyList<ResearchSO> AllResearch => _allResearch;
 
         private readonly HashSet<string> _unlockedIds = new();
 
-        // Active timer (one at a time). Cached so Update() avoids per-frame save lookups/parsing.
-        private ResearchSO _activeResearch;
-        private DateTime    _activeCompleteUtc;
+        // Running timers, lab 1 first. Cached so Update() avoids per-frame save lookups/parsing.
+        private readonly List<(ResearchSO research, DateTime completeUtc)> _active = new();
 
         private EntityManager _em;
         private EntityQuery _progressQuery;
@@ -93,10 +117,13 @@ namespace MobileIdleBuilder
             // stayed out of the Recipes panel. MarkKnown is idempotent, so this is cheap on load.
             foreach (var id in _unlockedIds) MarkGatedRecipesKnown(id);
 
-            // Restore an in-progress research timer; complete it immediately if it already elapsed
+            // Restore the in-progress research timers; complete any that already elapsed
             // while the app was closed (offline completion, mirrors the speed-boost UtcNow pattern).
-            RestoreActiveTimer(save);
+            RestoreActiveTimers(save);
             ProcessActiveTimer();
+
+            // A save from before shop tiers (or one mid-run at a milestone) opens its tier now (#645).
+            ShopTiers.Update(save, ShopTiers.OxygenWallPrereqs(), PersistentUpgradeService.Instance);
 
             _effectsDirty = true;
         }
@@ -104,10 +131,7 @@ namespace MobileIdleBuilder
         void Update()
         {
             TryApplyEffectsToECS();
-
-            if (_activeResearch == null) return;
-            if (GameClock.UtcNow >= _activeCompleteUtc)
-                CompleteResearch(_activeResearch);
+            if (_active.Count > 0) ProcessActiveTimer();
         }
 
         // ── Query ────────────────────────────────────────────────────────────
@@ -121,6 +145,19 @@ namespace MobileIdleBuilder
         /// </summary>
         public bool WorldOpen(ResearchSO research) =>
             WorldGate.ResearchOpen(research, SaveManager.Instance?.Current?.unlockedWorlds);
+
+        /// <summary>
+        /// False while <paramref name="research"/> is a wall whose prestige shop levels aren't owned yet (WallGate, P6):
+        /// the player prestiges at the wall until they can buy them.
+        /// </summary>
+        public bool ShopGateMet(ResearchSO research) => WallGate.Met(research, ShopLevel);
+
+        /// <summary>"Needs Catalysis VII (prestige shop)" while the wall's levels are missing, else null.</summary>
+        public string ShopGateText(ResearchSO research) =>
+            WallGate.LockText(research, ShopLevel,
+                id => System.Array.Find(PersistentUpgradeService.All, u => u.id == id)?.displayName ?? id);
+
+        static int ShopLevel(string id) => PersistentUpgradeService.Instance?.GetLevel(id) ?? 0;
 
         /// <summary>
         /// Product of <see cref="ResearchSO.fieldCooldownMult"/> across every unlocked research node.
@@ -172,48 +209,103 @@ namespace MobileIdleBuilder
         /// </summary>
         private void TryApplyEffectsToECS()
         {
-            if (!_effectsDirty || !_effectsReady) return;
+            if (!_effectsDirty) return;
+            // Appraisal (item prices) and the build area live outside ECS, so they apply before the ECS singleton exists.
+            ItemStars.SetResearchValueBonus(GetEffectTotal(ResearchEffectType.ItemValue));
+            CacheBuildAreaRings();
+            if (!_effectsReady) return;
             if (_effectsQuery.IsEmptyIgnoreFilter) return;
             _effectsQuery.SetSingleton(new ResearchEffects
             {
                 ConveyorSpeedMult = 1f + GetEffectTotal(ResearchEffectType.ConveyorSpeed),
-                MaxStreamStack    = StreamStackRules.Clamp(1 + (int)GetEffectTotal(ResearchEffectType.StreamStack))
+                MaxStreamStack    = StreamStackRules.Clamp(1 + (int)GetEffectTotal(ResearchEffectType.StreamStack)),
+                ExtraAtp          = (int)GetEffectTotal(ResearchEffectType.AtpCapacity),
+                AtpSpeedBonus     = GetEffectTotal(ResearchEffectType.AtpSpeed)
             });
             _effectsDirty = false;
         }
 
-        /// <summary>True while a research timer is running (one research at a time).</summary>
-        public bool HasActiveResearch => _activeResearch != null;
-
-        /// <summary>The research currently in progress, or null.</summary>
-        public ResearchSO ActiveResearch => _activeResearch;
-
-        public string ActiveResearchId => _activeResearch?.id;
-
-        /// <summary>Seconds left on the active timer (0 if none / already elapsed).</summary>
-        public double ActiveRemainingSeconds
+        private void CacheBuildAreaRings()
         {
-            get
+            _buildAreaRings.Clear();
+            if (_allResearch == null) return;
+            var unlocked = new List<ResearchSO>();
+            foreach (var r in _allResearch)
+                if (r != null && IsUnlocked(r.id)) unlocked.Add(r);
+            foreach (var r in unlocked)
             {
-                if (_activeResearch == null) return 0;
-                double rem = (_activeCompleteUtc - GameClock.UtcNow).TotalSeconds;
-                return rem > 0 ? rem : 0;
+                string key = BuildAreaRules.WorldKey(r.world);
+                if (!_buildAreaRings.ContainsKey(key)) _buildAreaRings[key] = BuildAreaRules.RingsIn(unlocked, key);
             }
         }
 
-        /// <summary>Crystal cost to skip the active timer right now (0 if none).</summary>
-        public long ActiveSkipCost =>
-            _activeResearch == null ? 0 : PremiumShopCalculator.CalcResearchSkipCost(ActiveRemainingSeconds);
+        /// <summary>Research labs: one, plus one per Parallel Labs level (#641).</summary>
+        public int LabCount =>
+            ActiveResearchSlots.LabCount(PersistentUpgradeService.Instance?.GetEffect(UpgradeEffectType.ResearchLabSlots) ?? 0f);
+
+        /// <summary>True while any research timer is running.</summary>
+        public bool HasActiveResearch => _active.Count > 0;
+
+        /// <summary>True while every lab is running a research: nothing more can start.</summary>
+        public bool LabsFull => _active.Count >= LabCount;
+
+        /// <summary>The research running now, lab 1 first.</summary>
+        public IReadOnlyList<ResearchSO> ActiveResearchList
+        {
+            get
+            {
+                var list = new List<ResearchSO>(_active.Count);
+                foreach (var a in _active) list.Add(a.research);
+                return list;
+            }
+        }
+
+        /// <summary>True while <paramref name="id"/> is running in a lab.</summary>
+        public bool IsActive(string id) => IndexOfActive(id) >= 0;
+
+        /// <summary>Seconds left on <paramref name="id"/>'s timer (0 if it isn't running or already elapsed).</summary>
+        public double RemainingSeconds(string id)
+        {
+            int i = IndexOfActive(id);
+            if (i < 0) return 0;
+            double rem = (_active[i].completeUtc - GameClock.UtcNow).TotalSeconds;
+            return rem > 0 ? rem : 0;
+        }
+
+        /// <summary>Crystal cost to skip <paramref name="id"/>'s timer right now (0 if it isn't running).</summary>
+        public long SkipCost(string id) =>
+            IsActive(id) ? PremiumShopCalculator.CalcResearchSkipCost(RemainingSeconds(id)) : 0;
+
+        /// <summary>The running research that finishes first, or null (the HUD strip shows it).</summary>
+        public ResearchSO ActiveResearch
+        {
+            get
+            {
+                int best = -1;
+                for (int i = 0; i < _active.Count; i++)
+                    if (best < 0 || _active[i].completeUtc < _active[best].completeUtc) best = i;
+                return best < 0 ? null : _active[best].research;
+            }
+        }
+
+        public string ActiveResearchId => ActiveResearch?.id;
+
+        /// <summary>Seconds left on the research that finishes first (0 if none).</summary>
+        public double ActiveRemainingSeconds => RemainingSeconds(ActiveResearchId);
+
+        /// <summary>Crystal cost to skip the research that finishes first (0 if none).</summary>
+        public long ActiveSkipCost => SkipCost(ActiveResearchId);
 
         /// <summary>
         /// Returns true if the player can afford this research and all prerequisites
-        /// are already unlocked. (Does NOT consider the one-at-a-time gate — see <see cref="HasActiveResearch"/>.)
+        /// are already unlocked and it isn't running. (Does NOT consider free labs: see <see cref="LabsFull"/>.)
         /// </summary>
         public bool CanPurchase(ResearchSO research)
         {
             if (research == null) return false;
-            if (IsUnlocked(research.id)) return false;
+            if (IsUnlocked(research.id) || IsActive(research.id)) return false;
             if (!WorldOpen(research)) return false;
+            if (!ShopGateMet(research)) return false;
 
             if (research.prerequisites != null)
             {
@@ -244,18 +336,22 @@ namespace MobileIdleBuilder
             return ResearchCost.Effective(research.costBaseCurrency, global);
         }
 
-        /// <summary>Effective research time after the Research Overdrive prestige bonus (capped at -50%).</summary>
+        /// <summary>Research Overdrive's largest timer cut: 15 levels of 5% (#641; was -50% at 10 levels).</summary>
+        public const float MaxTimerCut = 0.75f;
+
+        /// <summary>Effective research time after the Research Overdrive prestige bonus (capped at <see cref="MaxTimerCut"/>).</summary>
         public int EffectiveDurationSeconds(ResearchSO research)
         {
             if (research == null) return 0;
-            float reduction = Mathf.Min(0.5f,
+            float reduction = Mathf.Min(MaxTimerCut,
                 PersistentUpgradeService.Instance?.GetEffect(UpgradeEffectType.ResearchSpeed) ?? 0f);
             return Mathf.Max(0, Mathf.RoundToInt(research.durationSeconds * (1f - reduction)));
         }
 
         /// <summary>
-        /// Research left this run that will finish the moment it starts: the Free Research levels (#491) less
-        /// the ones already used this run (<see cref="CurrentRunData.freeResearchUsed"/>, reset by prestige).
+        /// Running research the player may still finish at once this run (<see cref="FinishFree"/>): the Free
+        /// Research levels (#491) less the ones already used this run (<see cref="CurrentRunData.freeResearchUsed"/>,
+        /// reset by prestige).
         /// </summary>
         public int FreeResearchLeft =>
             FreeResearchRule.Remaining(PersistentUpgradeService.Instance?.GetEffect(UpgradeEffectType.FreeResearch) ?? 0f,
@@ -264,13 +360,12 @@ namespace MobileIdleBuilder
         // ── Start / complete ─────────────────────────────────────────────────
 
         /// <summary>
-        /// Starts the research: deducts entropy up front and begins the timer. Research with a
-        /// zero (or fully-reduced-to-zero) duration completes instantly. No-op if another research
-        /// is already in progress.
+        /// Starts the research: deducts entropy up front and begins the timer in a free lab. Research with a
+        /// zero (or fully-reduced-to-zero) duration completes instantly. No-op while every lab is busy.
         /// </summary>
         public void Purchase(ResearchSO research)
         {
-            if (research == null || HasActiveResearch || !CanPurchase(research)) return;
+            if (research == null || LabsFull || !CanPurchase(research)) return;
 
             // Check-and-spend in one step; CanPurchase already confirmed the balance.
             long cost = EffectiveCost(research);
@@ -286,24 +381,10 @@ namespace MobileIdleBuilder
                 return;
             }
 
-            // Free Research (#491): a timed research skips its timer while this run has free ones left.
-            var run = SaveManager.Instance?.Current?.currentRun;
-            if (run != null && FreeResearchLeft > 0)
+            _active.Add((research, GameClock.UtcNow.AddSeconds(effective)));
+            if (SaveManager.Instance?.Current != null)
             {
-                run.freeResearchUsed++;
-                GameLogger.Info($"[ResearchService] Free research: {research.displayName} ({FreeResearchLeft} left this run)");
-                CompleteResearch(research);   // saves
-                return;
-            }
-
-            _activeResearch    = research;
-            _activeCompleteUtc = GameClock.UtcNow.AddSeconds(effective);
-
-            var save = SaveManager.Instance?.Current;
-            if (save != null)
-            {
-                save.activeResearchId          = research.id;
-                save.activeResearchCompleteUtc = _activeCompleteUtc.ToString("O");
+                WriteActive(SaveManager.Instance.Current);
                 SaveManager.Instance.SaveLocal();
             }
 
@@ -312,16 +393,37 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>
-        /// Instantly finishes the active research by spending crystals scaled to the time remaining.
-        /// Returns false if there is nothing to skip or the player cannot afford it.
+        /// Free Research (#491, chosen since #641): finishes the running research <paramref name="id"/> at once with
+        /// one of this run's free ones. Returns false when it isn't running or none are left.
         /// </summary>
-        public bool SkipActive()
+        public bool FinishFree(string id)
         {
-            if (_activeResearch == null) return false;
+            int i = IndexOfActive(id);
+            var run = SaveManager.Instance?.Current?.currentRun;
+            if (i < 0 || run == null || FreeResearchLeft <= 0) return false;
+            var research = _active[i].research;
+            run.freeResearchUsed++;
+            GameLogger.Info($"[ResearchService] Free research: {research.displayName} ({FreeResearchLeft} left this run)");
+            CompleteResearch(research);   // saves
+            return true;
+        }
+
+        /// <summary>Skips the running research that finishes first (<see cref="Skip"/>).</summary>
+        public bool SkipActive() => Skip(ActiveResearchId);
+
+        /// <summary>
+        /// Instantly finishes the running research <paramref name="id"/> by spending crystals scaled to the time
+        /// remaining. Returns false if it isn't running or the player cannot afford it.
+        /// </summary>
+        public bool Skip(string id)
+        {
+            int index = IndexOfActive(id);
+            if (index < 0) return false;
+            var target = _active[index].research;
             var save = SaveManager.Instance?.Current;
             if (save == null) return false;
 
-            long cost = ActiveSkipCost;
+            long cost = SkipCost(id);
             if (save.paidCurrency < cost) return false;
 
             // economy.enabled: charge the server first; the research completes when the charge lands
@@ -329,10 +431,10 @@ namespace MobileIdleBuilder
             if (CrystalWallet.Enabled)
             {
                 if (!CrystalWallet.CanSpend) { CrystalWallet.ReportCannotSpend(); return false; }
-                var research = _activeResearch;
-                _ = CrystalWallet.ChargeThenApply(CrystalSku.ResearchSkip, 0, ActiveRemainingSeconds, price =>
+                var research = target;
+                _ = CrystalWallet.ChargeThenApply(CrystalSku.ResearchSkip, 0, RemainingSeconds(id), price =>
                 {
-                    if (_activeResearch != research) return false;   // finished or changed meanwhile
+                    if (!IsActive(research.id)) return false;   // finished or changed meanwhile
                     var s = SaveManager.Instance?.Current;
                     if (s == null) return false;
                     s.paidCurrency -= price;
@@ -344,17 +446,19 @@ namespace MobileIdleBuilder
             }
 
             save.paidCurrency -= cost;
-            GameLogger.Info($"[ResearchService] Skipped {_activeResearch.displayName} for {cost}◆");
-            CompleteResearch(_activeResearch); // clears the timer and saves
+            GameLogger.Info($"[ResearchService] Skipped {target.displayName} for {cost}◆");
+            CompleteResearch(target); // clears the timer and saves
             return true;
         }
 
         /// <summary>
-        /// Marks the research unlocked, clears the active timer, persists, and fires events.
+        /// Marks the research unlocked, frees its lab, persists, and fires events.
         /// </summary>
         private void CompleteResearch(ResearchSO research)
         {
             _unlockedIds.Add(research.id);
+            int lab = IndexOfActive(research.id);
+            if (lab >= 0) _active.RemoveAt(lab);
 
             var save = SaveManager.Instance?.Current;
             if (save != null)
@@ -362,18 +466,13 @@ namespace MobileIdleBuilder
                 save.unlockedResearch ??= new();
                 if (!save.unlockedResearch.Contains(research.id))
                     save.unlockedResearch.Add(research.id);
-
-                if (save.activeResearchId == research.id)
-                {
-                    save.activeResearchId          = null;
-                    save.activeResearchCompleteUtc = null;
-                }
+                WriteActive(save);
+                // Milestone research (the Oxygen wall's prerequisites, Iron, Ecosystems) opens a shop tier for good.
+                ShopTiers.Update(save, ShopTiers.OxygenWallPrereqs(), PersistentUpgradeService.Instance);
                 SaveManager.Instance.SaveLocal();
             }
 
-            _activeResearch    = null;
-            _activeCompleteUtc = default;
-            _effectsDirty      = true;
+            _effectsDirty = true;
 
             // Mark any JSON recipes gated behind this research as "known" (persists across prestige)
             MarkGatedRecipesKnown(research.id);
@@ -406,29 +505,43 @@ namespace MobileIdleBuilder
                     yield return r.id;
         }
 
-        /// <summary>Loads the persisted active-timer state into the cached fields (no completion).</summary>
-        private void RestoreActiveTimer(SaveData save)
+        /// <summary>Loads the persisted timers into the cache (no completion). A save with more running research
+        /// than labs keeps them all: they finish, and no new one starts meanwhile.</summary>
+        private void RestoreActiveTimers(SaveData save)
         {
-            _activeResearch    = null;
-            _activeCompleteUtc = default;
-            if (save == null || string.IsNullOrEmpty(save.activeResearchId)) return;
-
-            var so = FindResearch(save.activeResearchId);
-            if (so == null) return;
-            if (!DateTime.TryParse(save.activeResearchCompleteUtc, null,
-                    DateTimeStyles.RoundtripKind, out var done))
-                return;
-
-            _activeResearch    = so;
-            _activeCompleteUtc = done;
+            _active.Clear();
+            foreach (var e in ActiveResearchSlots.Read(save))
+            {
+                var so = FindResearch(e.id);
+                if (so == null || _unlockedIds.Contains(so.id)) continue;
+                if (!DateTime.TryParse(e.completeUtc, null, DateTimeStyles.RoundtripKind, out var done)) continue;
+                _active.Add((so, done));
+            }
         }
 
-        /// <summary>Completes the active research if its timer has elapsed. Safe to call any time.</summary>
+        /// <summary>Completes every research whose timer has elapsed. Safe to call any time.</summary>
         public void ProcessActiveTimer()
         {
-            if (_activeResearch == null) return;
-            if (GameClock.UtcNow >= _activeCompleteUtc)
-                CompleteResearch(_activeResearch);
+            for (int i = _active.Count - 1; i >= 0; i--)
+                if (i < _active.Count && GameClock.UtcNow >= _active[i].completeUtc)
+                    CompleteResearch(_active[i].research);
+        }
+
+        int IndexOfActive(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return -1;
+            for (int i = 0; i < _active.Count; i++)
+                if (_active[i].research != null && _active[i].research.id == id) return i;
+            return -1;
+        }
+
+        // Mirrors the cache into the save's lab 1 + labs 2+ fields.
+        void WriteActive(SaveData save)
+        {
+            var entries = new List<ActiveResearchEntry>(_active.Count);
+            foreach (var a in _active)
+                entries.Add(new ActiveResearchEntry { id = a.research.id, completeUtc = a.completeUtc.ToString("O") });
+            ActiveResearchSlots.Write(save, entries);
         }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -449,18 +562,13 @@ namespace MobileIdleBuilder
                 save.unlockedResearch ??= new();
                 if (!save.unlockedResearch.Contains(researchId))
                     save.unlockedResearch.Add(researchId);
-
-                if (save.activeResearchId == researchId)
-                {
-                    save.activeResearchId          = null;
-                    save.activeResearchCompleteUtc = null;
-                }
             }
 
-            if (_activeResearch != null && _activeResearch.id == researchId)
+            int lab = IndexOfActive(researchId);
+            if (lab >= 0)
             {
-                _activeResearch    = null;
-                _activeCompleteUtc = default;
+                _active.RemoveAt(lab);
+                if (save != null) WriteActive(save);
             }
 
             MarkGatedRecipesKnown(researchId);
@@ -474,13 +582,13 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>
-        /// Dev console "research finish": completes the research that is running now, through the normal completion
-        /// path (save, recipes, effects, OnResearchUnlocked, so tutorial steps waiting on it advance). Returns the
-        /// finished research, or null when none is running.
+        /// Dev console "research finish": completes the running research that finishes first, through the normal
+        /// completion path (save, recipes, effects, OnResearchUnlocked, so tutorial steps waiting on it advance).
+        /// Returns the finished research, or null when none is running.
         /// </summary>
         public ResearchSO DevFinishActive()
         {
-            var research = _activeResearch;
+            var research = ActiveResearch;
             if (research == null) return null;
             CompleteResearch(research);
             return research;
@@ -497,9 +605,8 @@ namespace MobileIdleBuilder
         public void ResetAll()
         {
             _unlockedIds.Clear();
-            _activeResearch    = null;
-            _activeCompleteUtc = default;
-            _effectsDirty      = true;
+            _active.Clear();
+            _effectsDirty = true;
             GameLogger.Info("[ResearchService] Research reset for prestige.");
         }
 
@@ -549,21 +656,23 @@ namespace MobileIdleBuilder
         };
 
         /// <summary>
-        /// Rewrites merged research ids in <paramref name="save"/> (unlocked list and the running timer) and drops
-        /// retired ones. Returns the entropy to refund for a retired research whose timer was running. Idempotent.
+        /// Rewrites merged research ids in <paramref name="save"/> (unlocked list and the running timers) and drops
+        /// retired ones. Returns the entropy to refund for retired research whose timers were running. Idempotent.
         /// </summary>
         internal static long MigrateMergedResearch(SaveData save)
         {
             if (save == null) return 0;
             long refund = 0;
             save.unlockedResearch?.RemoveAll(id => id != null && RetiredResearch.ContainsKey(id));
-            if (!string.IsNullOrEmpty(save.activeResearchId)
-                && RetiredResearch.TryGetValue(save.activeResearchId, out long price))
-            {
-                refund = price;
-                save.activeResearchId          = null;
-                save.activeResearchCompleteUtc = null;
-            }
+            var labs = ActiveResearchSlots.Read(save);
+            bool labsChanged = false;
+            for (int i = labs.Count - 1; i >= 0; i--)
+                if (RetiredResearch.TryGetValue(labs[i].id, out long price))
+                {
+                    refund += price;
+                    labs.RemoveAt(i);
+                    labsChanged = true;
+                }
             if (save.unlockedResearch != null)
             {
                 for (int i = save.unlockedResearch.Count - 1; i >= 0; i--)
@@ -573,17 +682,16 @@ namespace MobileIdleBuilder
                     if (!save.unlockedResearch.Contains(into)) save.unlockedResearch.Add(into);
                 }
             }
-            if (!string.IsNullOrEmpty(save.activeResearchId)
-                && MergedResearch.TryGetValue(save.activeResearchId, out var active))
+            for (int i = labs.Count - 1; i >= 0; i--)
             {
-                if (save.unlockedResearch != null && save.unlockedResearch.Contains(active))
-                {
-                    // Already owns what the timer was buying: drop the timer rather than run it twice.
-                    save.activeResearchId          = null;
-                    save.activeResearchCompleteUtc = null;
-                }
-                else save.activeResearchId = active;
+                if (!MergedResearch.TryGetValue(labs[i].id, out var active)) continue;
+                labsChanged = true;
+                // Already owns (or already researching) what the timer was buying: drop it rather than run it twice.
+                if ((save.unlockedResearch != null && save.unlockedResearch.Contains(active))
+                    || labs.Exists(e => e.id == active)) labs.RemoveAt(i);
+                else labs[i].id = active;
             }
+            if (labsChanged) ActiveResearchSlots.Write(save, labs);
             return refund;
         }
 

@@ -31,6 +31,11 @@ MonoBehaviour:
     quantity: 2
   baseCraftTime: 30
   manualCraftTime: 0
+  collectorSeconds: 0
+  atpPerMinute: 0
+  openingChain: 0
+  evolvesFrom: 
+  evolveGenerations: 0
   powerCostIsDynamic: 0
   fixedPowerCostEV: 200
   validBuildings:

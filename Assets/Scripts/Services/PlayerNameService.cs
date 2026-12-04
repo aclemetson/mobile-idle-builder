@@ -66,12 +66,12 @@ namespace MobileIdleBuilder
             string name  = PlayerNameRules.Clean(raw);
             var    check = PlayerNameRules.Validate(name, patterns ?? Patterns);
             if (check != NameCheck.Ok)
-                return new NameSetResult(NameSetStatus.Invalid, check, null, PlayerNameRules.Message(check));
+                return new NameSetResult(NameSetStatus.Invalid, check, null, Message(check));
 
             var backend = Backend;
             if (backend == null || !backend.IsReady)
                 return new NameSetResult(NameSetStatus.Offline, check, null,
-                    "You need to be online to set a name. Try again later.");
+                    Loc.Ui("You need to be online to set a name. Try again later."));
 
             string stored;
             try
@@ -81,18 +81,18 @@ namespace MobileIdleBuilder
             catch (AuthenticationException e) when (e.ErrorCode == AuthenticationErrorCodes.InvalidParameters)
             {
                 GameLogger.Warning($"[PlayerName] UGS refused the name: {e.Message}");
-                return new NameSetResult(NameSetStatus.Rejected, check, null, "That name isn't allowed. Try another.");
+                return new NameSetResult(NameSetStatus.Rejected, check, null, Loc.Ui("That name isn't allowed. Try another."));
             }
             catch (RequestFailedException e) when (e.ErrorCode == CommonErrorCodes.TransportError)
             {
                 GameLogger.Warning($"[PlayerName] Network error setting the name: {e.Message}");
                 return new NameSetResult(NameSetStatus.Offline, check, null,
-                    "You need to be online to set a name. Try again later.");
+                    Loc.Ui("You need to be online to set a name. Try again later."));
             }
             catch (Exception e)
             {
                 GameLogger.Warning($"[PlayerName] Setting the name failed: {e.Message}");
-                return new NameSetResult(NameSetStatus.Failed, check, null, "Couldn't save the name. Try again.");
+                return new NameSetResult(NameSetStatus.Failed, check, null, Loc.Ui("Couldn't save the name. Try again."));
             }
 
             if (string.IsNullOrEmpty(stored)) stored = name;
@@ -129,6 +129,19 @@ namespace MobileIdleBuilder
             SaveManager.Instance.SaveLocal();
             OnNameChanged?.Invoke(save.playerName);
         }
+
+        /// <summary>Player-facing reason for a refusal.</summary>
+        public static string Message(NameCheck check) => check switch
+        {
+            NameCheck.Ok            => "",
+            NameCheck.Empty         => Loc.Ui("Enter a name."),
+            NameCheck.TooShort      => Loc.Ui("Use at least {0} characters.", PlayerNameRules.MinLength),
+            NameCheck.TooLong       => Loc.Ui("Use at most {0} characters.", PlayerNameRules.MaxLength),
+            NameCheck.BadCharacters => Loc.Ui("Use letters, numbers, _ and - only."),
+            NameCheck.NoLetter      => Loc.Ui("Include at least one letter."),
+            NameCheck.Blocked       => Loc.Ui("That name isn't allowed. Try another."),
+            _                       => Loc.Ui("That name isn't allowed."),
+        };
     }
 
     /// <summary>UGS Authentication player names. Never auto-generates one: "" means the player has not chosen.</summary>

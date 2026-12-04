@@ -240,12 +240,12 @@ namespace MobileIdleBuilder
         {
             var bd = _em.GetComponentData<BuildingData>(e);
             var so = FindBuildingSO(bd.BuildingType);
-            string name = so != null && !string.IsNullOrEmpty(so.displayName) ? so.displayName : "this building";
+            string name = so != null && !string.IsNullOrEmpty(so.DisplayName) ? so.DisplayName : Loc.Ui("this building");
 
             if (DemolishRefund.IsProtected(_em.HasComponent<DemonTag>(e), _sinkQuery.CalculateEntityCount()))
             {
                 InventoryPopupController.NotifyWarning(
-                    $"{name} can't be removed: it's your only way to turn items into entropy.");
+                    Loc.Ui("{0} can't be removed: it's your only way to turn items into entropy.", name));
                 ClearHover();
                 return;
             }
@@ -257,10 +257,10 @@ namespace MobileIdleBuilder
             long  refund = DemolishRefund.Amount(spent, frac);
 
             string message = refund > 0
-                ? $"You get back {refund:N0} entropy ({Mathf.RoundToInt(frac * 100f)}% of the {spent:N0} spent on it)."
-                : "Nothing was spent on it, so there is nothing to refund.";
+                ? Loc.Ui("You get back {0:N0} entropy ({1}% of the {2:N0} spent on it).", refund, Mathf.RoundToInt(frac * 100f), spent)
+                : Loc.Ui("Nothing was spent on it, so there is nothing to refund.");
             long  discount = DemolishRefund.PlacementDiscount(so, CostReduction());
-            ConfirmPrompt.Show($"Remove {name}?", message, "Remove",
+            ConfirmPrompt.Show(Loc.Ui("Remove {0}?", name), message, Loc.Ui("Remove"),
                 () => { if (RemoveBuilding(e, spent, refund, discount)) onRemoved?.Invoke(); }, ClearHover);
         }
 

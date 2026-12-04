@@ -364,6 +364,32 @@ namespace MobileIdleBuilder.Editor
             EditorUtility.SetDirty(so);
         }
 
+        private static ResearchTrack ParseResearchTrack(string value, string id)
+        {
+            if (!ResearchTracks.TryParse(value, out var track))
+                Debug.LogWarning($"[GameDataImporter] ResearchSO '{id}'.track: unknown track '{value}', using Main.");
+            return track;
+        }
+
+        /// <summary>The research's wall gate (P6, WallGate); unknown upgrade ids or levels below 1 are skipped with a warning.</summary>
+        private static UpgradeRequirement[] ParseUpgradeRequirements(ResearchJson data)
+        {
+            var list = new List<UpgradeRequirement>();
+            foreach (var req in data.required_upgrades ?? Array.Empty<UpgradeRequirementJson>())
+            {
+                if (req == null) continue;
+                var def = PersistentUpgradeService.All.FirstOrDefault(u => u.id == req.upgrade);
+                if (def == null || req.level < 1 || req.level > def.maxLevel)
+                {
+                    Debug.LogWarning($"[GameDataImporter] ResearchSO '{data.id}'.required_upgrades: " +
+                                     $"'{req.upgrade}' level {req.level} is not a shop level; skipped.");
+                    continue;
+                }
+                list.Add(new UpgradeRequirement { upgradeId = req.upgrade, level = req.level });
+            }
+            return list.ToArray();
+        }
+
         private static ResearchEffect[] ParseResearchEffects(ResearchJson data)
         {
             var list = new List<ResearchEffect>();
@@ -404,6 +430,8 @@ namespace MobileIdleBuilder.Editor
             so.treeY                = data.tree_y;
             so.requiredWorld        = data.required_world ?? "";
             so.world                = data.world ?? "";
+            so.track                = ParseResearchTrack(data.track, data.id);
+            so.requiredUpgrades     = ParseUpgradeRequirements(data);
 
             if (TryParseEnum<ResearchBranch>(data.branch, $"ResearchSO '{data.id}'.branch", out var branch))
                 so.branch = branch;
@@ -482,6 +510,11 @@ namespace MobileIdleBuilder.Editor
             so.outputQuantity   = data.output_quantity;
             so.baseCraftTime    = data.base_craft_time;
             so.manualCraftTime  = data.manual_craft_time;
+            so.collectorSeconds = data.collector_seconds;
+            so.atpPerMinute     = data.atp_per_minute;
+            so.openingChain     = data.opening_chain;
+            so.evolvesFrom       = data.evolves_from ?? "";
+            so.evolveGenerations = data.evolve_generations;
             so.powerCostIsDynamic = data.power_cost_is_dynamic;
             so.fixedPowerCostEV = data.fixed_power_cost_ev;
             so.canCraftManually = data.can_craft_manually;
@@ -524,6 +557,8 @@ namespace MobileIdleBuilder.Editor
             so.basePowerCostEV     = data.base_power_cost_ev;
             so.powerCostIsDynamic  = data.power_cost_is_dynamic;
             so.baseOutputEV        = data.base_output_ev;
+            so.reachTiles          = data.reach_tiles;
+            so.atpPerCraft         = data.atp_per_craft;
             so.influenceRadiusTiles= data.influence_radius_tiles;
             so.linkRadiusTiles     = data.link_radius_tiles;
             so.baseOutputRate      = data.base_output_rate;
@@ -782,6 +817,7 @@ namespace MobileIdleBuilder.Editor
 
             so.unlockByTasks   = data.unlock_by_tasks;
             so.streamTransport = data.stream_transport;
+            so.livingWorld     = data.living_world;
             so.prereqUnlockIds = new List<string>(data.prereq_unlock_ids ?? new List<string>());
             foreach (var pid in so.prereqUnlockIds)
                 if (!string.IsNullOrEmpty(pid) && !validPrereqIds.Contains(pid))
@@ -960,6 +996,7 @@ namespace MobileIdleBuilder.Editor
                     hintText  = s.hint,
                     isSubstep = s.is_substep,
                     rewardEntropy = s.reward_entropy,
+                    rewardItems   = (s.reward_items ?? new()).ConvertAll(r => new ItemCountReq { itemId = r.item_id, quantity = r.quantity }),
                 };
 
                 // Advance condition
@@ -977,6 +1014,16 @@ namespace MobileIdleBuilder.Editor
                         cycleId      = s.advance_condition.cycle_id     ?? "",
                         buildingType = -1,
                     };
+                    if (!string.IsNullOrEmpty(s.advance_condition.cell))
+                    {
+                        var xy = s.advance_condition.cell.Split(',');
+                        if (xy.Length == 2 && int.TryParse(xy[0], out int cx) && int.TryParse(xy[1], out int cy))
+                        {
+                            def.advanceCondition.requireCell = true;
+                            def.advanceCondition.cell        = new Vector2Int(cx, cy);
+                        }
+                        else GameLogger.Warning($"[GameDataImporter] TutorialStep '{s.id}': bad cell '{s.advance_condition.cell}' (want \"x,y\").");
+                    }
                     if (TryParseEnum<ConditionType>(s.advance_condition.type,
                             $"TutorialStep '{s.id}'.advance_condition.type", out var ct))
                         def.advanceCondition.type = ct;

@@ -47,9 +47,16 @@ namespace MobileIdleBuilder
         public const string GameDataOverridesKey   = "gamedata.overrides";
         public const string WhatsNewVersionKey     = "whatsnew.version";   // written by CI with the notes (#502)
         public const string WhatsNewNotesKey       = "whatsnew.notes";
+        public const string BroadcastIdKey         = "broadcast.id";   // dev broadcast (#661), written by dev-broadcast.yml
+        public const string BroadcastTitleKey      = "broadcast.title";
+        public const string BroadcastMessageKey    = "broadcast.message";
+        public const string BroadcastUntilUtcKey   = "broadcast.untilUtc";
+        public const string BroadcastMinVersionKey = "broadcast.minVersion";
+        public const string WipeAtUtcKey           = "wipe.atUtc";   // scheduled tester reset (TesterWipe), written by dev-wipe.yml
         public const string FeedbackEmailKey       = "links.feedbackEmail";
         public const string PrivacyPolicyUrlKey    = "links.privacyPolicyUrl";
         public const string DiscordUrlKey          = "links.discordUrl";
+        public const string BugReportUrlKey        = "links.bugReportUrl";   // QA builds: Settings > Report a bug (f6)
         public const string UpdateEnabledKey       = "update.enabled";
         public const string UpdateLatestAndroidKey = "update.latest.android";
         public const string UpdateLatestIosKey     = "update.latest.ios";
@@ -75,7 +82,7 @@ namespace MobileIdleBuilder
         public const bool NotificationsEnabledDefault = true;  // local OS notifications (storage full, research done, ...)
         public const bool PushEnabledDefault          = true;  // remote push registration (UGS Push); also needs analytics.enabled
         public const bool MaintenanceEnabledDefault = false; // default off => fail-open (never locks players out)
-        public const string MaintenanceMessageDefault = "We're performing scheduled maintenance. Please check back soon.";
+        public const string MaintenanceMessageDefault = "We're performing scheduled maintenance. Please check back soon."; // loc:text
         public const string MaintenanceUntilUtcDefault = ""; // ISO-8601 UTC; blank => no time line shown
         public const string MaintenanceStartsUtcDefault = ""; // ISO-8601 UTC; blank => maintenance.enabled applies at once (#224)
         public const int    MaintenancePollSecondsDefault = 300; // mid-session re-fetch interval, clamped by MaintenancePollSchedule
@@ -86,24 +93,28 @@ namespace MobileIdleBuilder
         // install (or any fetch failure) silent until the dashboard publishes a stamp.
         public const string GameDataUpdatedUtcDefault  = "";              // ISO-8601 UTC; blank => no notice
         public const int    GameDataVersionDefault     = 0;
-        public const string GameDataNoticeTitleDefault = "Game Updated";
-        public const string GameDataNoticeMessageDefault = "We've adjusted some game values to improve balance. Tap to continue.";
+        public const string GameDataNoticeTitleDefault = "Game Updated"; // loc:text
+        public const string GameDataNoticeMessageDefault = "We've adjusted some game values to improve balance. Tap to continue."; // loc:text
         // Curated scalar overrides applied onto the baked ScriptableObjects at boot (config/items/research).
         // JSON blob; default empty => no overrides, the build runs its baked baseline. See GameDataOverrides.
         public const string GameDataOverridesDefault = "{}";
         // What's-new notes (#502): CI writes both from docs/whats-new.md on each release. Blank => no notice.
         public const string WhatsNewDefault = "";
+        // Dev broadcast (#661): blank id or message => no notice. All broadcast.* keys default blank.
+        public const string BroadcastDefault = "";
         // Settings > Support links. Remote so the inbox / policy host can move without a release.
         public const string FeedbackEmailDefault    = "clemtek1@gmail.com";
         public const string PrivacyPolicyUrlDefault = "https://aclemetson.github.io/mobile-idle-builder/privacy-policy.html";
         // Community invite (#533): the server's permanent invite. Remote Config can swap it; blank hides the button.
         public const string DiscordUrlDefault       = "https://discord.gg/aVt8Z9ntkC";
+        // QA builds (f6): where Report a bug opens. Point it at the testers' bug forum in the qa environment.
+        public const string BugReportUrlDefault     = DiscordUrlDefault;
         // App update prompt on the splash (AppUpdateCheck). Off by default so a fetch failure never prompts;
         // blank versions never prompt. CI writes update.latest.* after each store upload
         // (scripts/set-remote-config.ps1); update.minimum.* is set by hand to force an update.
         public const bool   UpdateEnabledDefault = false;
         public const string UpdateVersionDefault = "";   // latest / minimum, both platforms
-        public const string UpdateMessageDefault = "A new version of Quantum Foundry is available.";
+        public const string UpdateMessageDefault = "A new version of Quantum Foundry is available."; // loc:text
 
         /// <summary>Every registered flag — drives the fetch loop. Keep in sync with the accessors.</summary>
         public static readonly FlagDef[] All =
@@ -131,9 +142,16 @@ namespace MobileIdleBuilder
             new FlagDef(GameDataOverridesKey,     FlagType.String),
             new FlagDef(WhatsNewVersionKey,       FlagType.String),
             new FlagDef(WhatsNewNotesKey,         FlagType.String),
+            new FlagDef(BroadcastIdKey,           FlagType.String),
+            new FlagDef(BroadcastTitleKey,        FlagType.String),
+            new FlagDef(BroadcastMessageKey,      FlagType.String),
+            new FlagDef(BroadcastUntilUtcKey,     FlagType.String),
+            new FlagDef(BroadcastMinVersionKey,   FlagType.String),
+            new FlagDef(WipeAtUtcKey,             FlagType.String),
             new FlagDef(FeedbackEmailKey,         FlagType.String),
             new FlagDef(PrivacyPolicyUrlKey,      FlagType.String),
             new FlagDef(DiscordUrlKey,            FlagType.String),
+            new FlagDef(BugReportUrlKey,          FlagType.String),
             new FlagDef(UpdateEnabledKey,         FlagType.Bool),
             new FlagDef(UpdateLatestAndroidKey,   FlagType.String),
             new FlagDef(UpdateLatestIosKey,       FlagType.String),
@@ -161,10 +179,23 @@ namespace MobileIdleBuilder
 #endif
 
         /// <summary>
-        /// Test ads (<c>ads.test_mode</c>): AdService uses <see cref="TestAdProvider"/> instead of the real
-        /// ad network. Dev builds only; always false in a production build, whatever the dashboard says.
+        /// True in external-tester builds (QA_ENVIRONMENT, f6: UGS "qa" environment, Play closed track, external
+        /// TestFlight group). Store-like: no dev console. Shows the build badge and Settings > Report a bug.
         /// </summary>
-        public static bool AdsTestMode => ResolveAdsTestMode(IsDevBuild, GetBool(AdsTestModeKey, AdsTestModeDefault));
+#if QA_ENVIRONMENT && !UNITY_EDITOR
+        public const bool IsQaBuild = true;
+#else
+        public const bool IsQaBuild = false;
+#endif
+
+        /// <summary>A build installed from a testing track (dev or QA): test ads allowed, TestFlight update link.</summary>
+        public static bool IsTestBuild => IsDevBuild || IsQaBuild;
+
+        /// <summary>
+        /// Test ads (<c>ads.test_mode</c>): AdService uses <see cref="TestAdProvider"/> instead of the real
+        /// ad network. Dev and QA builds only; always false in a production build, whatever the dashboard says.
+        /// </summary>
+        public static bool AdsTestMode => ResolveAdsTestMode(IsTestBuild, GetBool(AdsTestModeKey, AdsTestModeDefault));
 
         /// <summary>Pure rule behind <see cref="AdsTestMode"/>, unit-tested.</summary>
         public static bool ResolveAdsTestMode(bool devBuild, bool flagValue) => devBuild && flagValue;
@@ -173,7 +204,7 @@ namespace MobileIdleBuilder
         public static bool NotificationsEnabled => GetBool(NotificationsEnabledKey, NotificationsEnabledDefault);
         public static bool PushEnabled          => GetBool(PushEnabledKey,          PushEnabledDefault);
         public static bool   MaintenanceEnabled  => GetBool(MaintenanceEnabledKey,  MaintenanceEnabledDefault);
-        public static string MaintenanceMessage  => GetString(MaintenanceMessageKey,  MaintenanceMessageDefault);
+        public static string MaintenanceMessage  => Loc.Data(GetString(MaintenanceMessageKey,  MaintenanceMessageDefault));
         public static string MaintenanceUntilUtc => GetString(MaintenanceUntilUtcKey, MaintenanceUntilUtcDefault);
         public static string MaintenanceStartsUtc => GetString(MaintenanceStartsUtcKey, MaintenanceStartsUtcDefault);
         public static int    MaintenancePollSeconds => GetInt(MaintenancePollSecondsKey, MaintenancePollSecondsDefault);
@@ -181,16 +212,23 @@ namespace MobileIdleBuilder
         public static string AnalyticsPhase   => GetString(AnalyticsPhaseKey,  AnalyticsPhaseDefault);
         public static string GameDataUpdatedUtc   => GetString(GameDataUpdatedUtcKey,   GameDataUpdatedUtcDefault);
         public static int    GameDataVersion      => GetInt(GameDataVersionKey,         GameDataVersionDefault);
-        public static string GameDataNoticeTitle  => GetString(GameDataNoticeTitleKey,  GameDataNoticeTitleDefault);
-        public static string GameDataNoticeMessage => GetString(GameDataNoticeMessageKey, GameDataNoticeMessageDefault);
+        public static string GameDataNoticeTitle  => Loc.Data(GetString(GameDataNoticeTitleKey,  GameDataNoticeTitleDefault));
+        public static string GameDataNoticeMessage => Loc.Data(GetString(GameDataNoticeMessageKey, GameDataNoticeMessageDefault));
         public static string GameDataOverridesJson => GetString(GameDataOverridesKey,    GameDataOverridesDefault);
         public static string WhatsNewVersion      => GetString(WhatsNewVersionKey,      WhatsNewDefault);
         public static string WhatsNewNotes        => GetString(WhatsNewNotesKey,        WhatsNewDefault);
+        public static string BroadcastId          => GetString(BroadcastIdKey,          BroadcastDefault);
+        public static string BroadcastTitle       => GetString(BroadcastTitleKey,       BroadcastDefault);
+        public static string BroadcastMessage     => GetString(BroadcastMessageKey,     BroadcastDefault);
+        public static string BroadcastUntilUtc    => GetString(BroadcastUntilUtcKey,    BroadcastDefault);
+        public static string BroadcastMinVersion  => GetString(BroadcastMinVersionKey,  BroadcastDefault);
+        public static string WipeAtUtc            => GetString(WipeAtUtcKey,            "");
         public static string FeedbackEmail        => GetString(FeedbackEmailKey,        FeedbackEmailDefault);
         public static string PrivacyPolicyUrl     => GetString(PrivacyPolicyUrlKey,     PrivacyPolicyUrlDefault);
         public static string DiscordUrl           => GetString(DiscordUrlKey,           DiscordUrlDefault);
+        public static string BugReportUrl         => GetString(BugReportUrlKey,         BugReportUrlDefault);
         public static bool   UpdateEnabled        => GetBool(UpdateEnabledKey,          UpdateEnabledDefault);
-        public static string UpdateMessage        => GetString(UpdateMessageKey,        UpdateMessageDefault);
+        public static string UpdateMessage        => Loc.Data(GetString(UpdateMessageKey,        UpdateMessageDefault));
 
         /// <summary>Raw string flag read (used by AppUpdateCheck for its per-platform keys).</summary>
         public static string GetStringFlag(string key, string fallback) => GetString(key, fallback);

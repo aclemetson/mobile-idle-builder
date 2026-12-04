@@ -10,7 +10,8 @@ namespace MobileIdleBuilder
     /// (Create/Destroy, Bend, Place, Undo, New, Up), and the deconstruct overlay. It follows the three
     /// controllers' events and reports which mode is active for the back button. HUDController keeps the
     /// building-placed charge, the tutorial's OnConveyorPlaced, and the pure helpers (ClampPopup, IsTap,
-    /// ConveyorBarLabel). Sibling MonoBehaviour on the HUD GameObject (added at runtime when missing).
+    /// ConveyorBarLabel). It also owns the round belt-tool button (#649, <see cref="ConveyorToggle"/>).
+    /// Sibling MonoBehaviour on the HUD GameObject (added at runtime when missing).
     /// </summary>
     [RequireComponent(typeof(HUDController))]
     public class ModeBarsSubController : MonoBehaviour
@@ -31,6 +32,13 @@ namespace MobileIdleBuilder
         Button        _btnBend, _btnPlace, _btnUndo, _btnNew, _btnUp, _btnMode;
         // Deconstruct
         VisualElement _deconstructOverlay;
+        // Belt-tool button (#649)
+        Button        _btnToggle;
+        bool          _beltsUnlocked;
+        bool?         _toggleStreams;
+        // The tutorial hint shares the bottom-right corner: the button lifts above it while it shows.
+        VisualElement _hintBanner, _hintRestore;
+        float         _toggleBottom = -1f;
 
         // Mode flags mirror the controllers' events. _modeEndedFrame lets the back handler yield on the frame a
         // controller cancelled its mode on the same Escape press, so one press never closes two layers.
@@ -67,6 +75,9 @@ namespace MobileIdleBuilder
             _btnMode         = root.Q<Button>("btn-conveyor-mode");
 
             _deconstructOverlay = root.Q("deconstruct-overlay");
+            _btnToggle          = root.Q<Button>(ConveyorToggle.ButtonName);
+            _hintBanner         = root.Q("tutorial-hint-banner");
+            _hintRestore        = root.Q("tutorial-hint-restore");
 
             foreach (var el in new[] { _placementOverlay, _confirmPopup, _conveyorOverlay, _deconstructOverlay, _outputSelector })
                 HUDController.SetElementVisible(el, false);
@@ -94,6 +105,9 @@ namespace MobileIdleBuilder
             if (_btnNew   != null) _btnNew.clicked   += () => _conveyor?.ResetStart();
             if (_btnUp    != null) _btnUp.clicked    += () => _conveyor?.ToggleRaise();
             if (_btnMode  != null) _btnMode.clicked  += () => _conveyor?.ToggleMode();
+
+            // Belt-tool button: enters conveyor mode, or leaves it when it is on.
+            if (_btnToggle != null) _btnToggle.clicked += OnToggleClicked;
 
             // Deconstruct cancel
             root.Q<Button>("btn-cancel-deconstruct")?.RegisterCallback<ClickEvent>(_ => _deconstruct?.CancelDeconstructMode());
@@ -126,6 +140,7 @@ namespace MobileIdleBuilder
                 _conveyor.IsPointerOverConveyorUI = IsPointerOverConveyorUI;
             }
             if (_deconstruct != null) _deconstruct.OnDeconstructingChanged += OnDeconstructingChanged;
+            RefreshToggle();
         }
 
         public void Detach()
@@ -152,8 +167,65 @@ namespace MobileIdleBuilder
 
         void OnDestroy() => Detach();
 
-        /// <summary>Per-frame: keeps the confirm popup over the candidate cell as the camera moves.</summary>
-        public void Tick() => UpdateConfirmPopup();
+        /// <summary>
+        /// Per-frame: keeps the confirm popup over the candidate cell as the camera moves, and shows the belt-tool
+        /// button once <paramref name="beltsUnlocked"/> (<see cref="ConveyorToggle.BeltsUnlocked"/>).
+        /// </summary>
+        public void Tick(bool beltsUnlocked = true)
+        {
+            UpdateConfirmPopup();
+            if (beltsUnlocked != _beltsUnlocked) { _beltsUnlocked = beltsUnlocked; RefreshToggle(); }
+            RefreshToggleTooltip();
+            RefreshToggleClearance();
+        }
+
+        // Lifts the belt button above the tutorial hint banner (or its "Show hint" pill) while one shows, and back
+        // down when it goes. The banner's height follows its text, so this reads its laid-out top each frame.
+        void RefreshToggleClearance()
+        {
+            if (_btnToggle == null || _btnToggle.parent == null) return;
+            float hintTop = Mathf.Max(HintTop(_hintBanner), HintTop(_hintRestore));
+            float bottom  = ConveyorToggle.BottomAbove(hintTop);
+            if (Mathf.Approximately(bottom, _toggleBottom)) return;
+            _toggleBottom = bottom;
+            _btnToggle.style.bottom = bottom;
+        }
+
+        // Top edge of a shown hint element, in px up from the bottom of the belt button's parent; 0 when hidden.
+        float HintTop(VisualElement hint)
+        {
+            if (hint == null || hint.ClassListContains("hidden") || hint.resolvedStyle.display == DisplayStyle.None) return 0f;
+            var box = hint.worldBound;
+            if (float.IsNaN(box.yMin) || box.height <= 0f) return 0f;
+            return _btnToggle.parent.worldBound.yMax - box.yMin;
+        }
+
+        // ── Belt-tool button (#649) ──────────────────────────────────────────
+
+        void OnToggleClicked()
+        {
+            if (_conveyor == null) return;
+            if (_conveyor.IsPlacing) _conveyor.CancelConveyorMode();
+            else if (!_placingMode && !_deconstructMode) _conveyor.BeginConveyorMode();
+        }
+
+        void RefreshToggle()
+        {
+            if (_btnToggle == null) return;
+            HUDController.SetElementVisible(_btnToggle,
+                _conveyor != null && ConveyorToggle.Visible(_beltsUnlocked, _placingMode, _deconstructMode));
+            _btnToggle.EnableInClassList(ConveyorToggle.OnClass, _conveyorMode);
+        }
+
+        // Stream worlds (Chemistry) draw channels with the same tool; the name follows the active world.
+        void RefreshToggleTooltip()
+        {
+            if (_btnToggle == null) return;
+            bool streams = WorldRules.StreamTransport(SaveManager.Instance?.Current);
+            if (_toggleStreams == streams) return;
+            _toggleStreams = streams;
+            _btnToggle.tooltip = ConveyorToggle.Tooltip(streams);
+        }
 
         void TrackMode(ref bool flag, bool active)
         {
@@ -166,6 +238,7 @@ namespace MobileIdleBuilder
         void OnPlacingChanged(bool isPlacing)
         {
             TrackMode(ref _placingMode, isPlacing);
+            RefreshToggle();
             HUDController.SetElementVisible(_placementOverlay, isPlacing);
             if (!isPlacing)
             {
@@ -183,11 +256,11 @@ namespace MobileIdleBuilder
 
             if (isPlacing && _placementLabel != null)
             {
-                string rotateHint = canRotate ? (canFlip ? "  ·  R rotate  ·  F flip" : "  ·  R rotate") : "";
+                string rotateHint = canRotate ? (canFlip ? Loc.Ui("  ·  R rotate  ·  F flip") : Loc.Ui("  ·  R rotate")) : "";
                 bool moving = editing || (_placement?.IsMovingField ?? false);
                 _placementLabel.text = moving
-                    ? $"Tap a tile to move it  ·  confirm to keep it there{rotateHint}"
-                    : $"Tap a tile to position  ·  drag to pan  ·  confirm to place{rotateHint}";
+                    ? Loc.Ui("Tap a tile to move it  ·  confirm to keep it there") + rotateHint
+                    : Loc.Ui("Tap a tile to position  ·  drag to pan  ·  confirm to place") + rotateHint;
             }
         }
 
@@ -237,7 +310,7 @@ namespace MobileIdleBuilder
             {
                 var captured = recipe;
                 var item     = recipe.outputItem;
-                string label = item != null ? (item.displayName ?? item.name) : recipe.displayName;
+                string label = item != null ? (item.DisplayName ?? item.name) : recipe.DisplayName;
                 var btn = new Button { text = label };
                 btn.AddToClassList("output-option-btn");
                 btn.clicked += () =>
@@ -263,7 +336,8 @@ namespace MobileIdleBuilder
             ScreenPointInElement(_confirmPopup, screenPos) || ScreenPointInElement(_placementBar, screenPos);
 
         /// <summary>Over the conveyor bar strip (NOT the full-screen overlay).</summary>
-        bool IsPointerOverConveyorUI(Vector2 screenPos) => ScreenPointInElement(_conveyorBar, screenPos);
+        bool IsPointerOverConveyorUI(Vector2 screenPos) =>
+            ScreenPointInElement(_conveyorBar, screenPos) || ScreenPointInElement(_btnToggle, screenPos);
 
         static bool ScreenPointInElement(VisualElement el, Vector2 screenPos)
         {
@@ -283,6 +357,7 @@ namespace MobileIdleBuilder
         void OnConveyorPlacingChanged(bool isPlacing)
         {
             TrackMode(ref _conveyorMode, isPlacing);
+            RefreshToggle();
             HUDController.SetElementVisible(_conveyorOverlay, isPlacing);
             // Mode always re-enters in Create with no pending trace (this also refreshes the bar).
             if (isPlacing) OnConveyorModeChanged(false);
@@ -293,7 +368,7 @@ namespace MobileIdleBuilder
         {
             if (_btnMode != null)
             {
-                _btnMode.text = isDestroy ? "Destroy" : "Create";
+                _btnMode.text = isDestroy ? Loc.Ui("Destroy") : Loc.Ui("Create");
                 _btnMode.EnableInClassList("conveyor-mode-btn--destroy", isDestroy);
             }
             UpdateConveyorBar();
@@ -333,6 +408,7 @@ namespace MobileIdleBuilder
         void OnDeconstructingChanged(bool isDeconstructing)
         {
             TrackMode(ref _deconstructMode, isDeconstructing);
+            RefreshToggle();
             HUDController.SetElementVisible(_deconstructOverlay, isDeconstructing);
         }
     }

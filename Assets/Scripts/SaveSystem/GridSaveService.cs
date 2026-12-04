@@ -229,6 +229,7 @@ namespace MobileIdleBuilder
             grid.buildings.Clear();
             grid.conveyors.Clear();
             grid.blockedOutputs = null;
+            grid.atp = AtpFloating;
             grid.splits         = null;
 
             // --- Buildings ---
@@ -271,6 +272,9 @@ namespace MobileIdleBuilder
 
                 if (_em.HasComponent<StreamStack>(e))
                     bsd.stackSize = _em.GetComponentData<StreamStack>(e).Size;
+
+                if (_em.HasComponent<LivingBuilding>(e))
+                    bsd.keepOutput = _em.GetComponentData<LivingBuilding>(e).Keep != 0;
 
                 if (_em.HasBuffer<StorageTarget>(e))
                     bsd.storageTargets = StorageRules.Flatten(StorageSystem.ReadTargets(_em, e));
@@ -408,19 +412,28 @@ namespace MobileIdleBuilder
             if (save != null && _ecsReady)
             {
                 WorldRules.Apply(_em, WorldRules.StreamTransport(save), FindAnyObjectByType<BuildingVisualizer>(),
-                    WorldRules.ActiveWorld(save)?.id);
+                    WorldRules.ActiveWorld(save)?.id, WorldRules.LivingWorld(save));
                 // Each world runs its own tutorial; the Physics one never runs in Chemistry.
                 TutorialFlows.Activate(_em, save, WorldRules.ActiveWorld(save));
             }
 
             var grid = EnsureActiveGrid(save);
             if (grid == null) return;
+            if (_ecsReady) AtpFloating = grid.atp;
             if (!forceApply && SaveManager.Instance.IsNewGame) return;
 
             // Belt Splitter buildings became belt splits (2026-11-24): turn any still saved into split tiles.
             int convertedSplitters = SplitterMigration.Convert(grid);
             if (convertedSplitters > 0)
                 GameLogger.Info($"[GridSaveService] Converted {convertedSplitters} Belt Splitter building(s) into belt splits.");
+
+            // Living worlds have no belts: a Biology site saved before that keeps its buildings and loses its belts.
+            bool living = WorldRules.LivingWorld(save);
+            if (living)
+            {
+                grid.conveyors?.Clear();
+                grid.splits = grid.blockedOutputs = null;
+            }
 
             bool hasBuildings = grid.buildings?.Count > 0;
             bool hasConveyors = grid.conveyors?.Count > 0;
@@ -493,7 +506,7 @@ namespace MobileIdleBuilder
                                             r => r != null && r.recipeId == bsd.recipeId);
                     recipe ??= entry.defaultRecipe;
 
-                    int? outputDir = bsd.outputDirection >= 0 ? (int?)bsd.outputDirection : null;
+                    int? outputDir = !living && bsd.outputDirection >= 0 ? (int?)bsd.outputDirection : null;
 
                     var anchor = new Vector2Int(bsd.position[0], bsd.position[1]);
                     bool collector = entry.building.placementRule == PlacementRule.MustBeOnField;
@@ -522,7 +535,8 @@ namespace MobileIdleBuilder
                         inputLevel:   Mathf.Max(1, bsd.inputLevel),
                         portFilters:  bsd.portFilters,
                         stackSize:    bsd.stackSize,
-                        storageTargets: bsd.storageTargets);
+                        storageTargets: bsd.storageTargets,
+                        keepOutput:   bsd.keepOutput);
                 }
             }
 
@@ -625,12 +639,12 @@ namespace MobileIdleBuilder
                 // 1/sec so a belt is never left unprimed by a rate that resolves to zero.
                 float rate;
                 if (entry.building.baseOutputRate > 0f)
-                    rate = entry.building.baseOutputRate;
+                    rate = BuildingSO.CollectorRateForLevel(entry.building, 1, recipe);
                 else if (recipe != null && recipe.baseCraftTime > 0f)
                     rate = Mathf.Max(1, recipe.outputQuantity) / recipe.baseCraftTime;
                 else
                     rate = 1f;
-                return (itemId, rate);
+                return (itemId, rate * RecipeSpeedTable.For(recipe));   // Ignition Drive on the opening chain
             };
 
             // Same global speed factors RebuildIdleSnapshot folds into idle rates (prestige × mega × boost).
@@ -719,7 +733,7 @@ namespace MobileIdleBuilder
                     Valid            = true,
                     OutputItemId     = recipe.outputItem.itemId,
                     OutputQuantity   = recipe.outputQuantity > 0 ? recipe.outputQuantity : 1,
-                    CraftTimeSeconds = recipe.baseCraftTime > 0f ? recipe.baseCraftTime : 1f,
+                    CraftTimeSeconds = (recipe.baseCraftTime > 0f ? recipe.baseCraftTime : 1f) / RecipeSpeedTable.For(recipe),   // Ignition Drive
                     InputItemIds     = inputIds,
                     InputQuantities  = inputQtys,
                     ByproductEntropy = recipe.EscapeEntropyPerCraft,
@@ -758,7 +772,7 @@ namespace MobileIdleBuilder
                     getFootprint,
                     getOutputItemId,
                     bsd => buildingLookup.TryGetValue(bsd.buildingId, out var fc)
-                        ? BuildingSO.CollectorRateForLevel(fc.building, bsd.level) : 0f,
+                        ? CollectorIdleRate(fc.building, bsd) : 0f,
                     getItemSellValue,
                     getRecipeInfo,
                     id => buildingLookup.TryGetValue(id, out var sp) && sp.building.isSpring
@@ -771,6 +785,25 @@ namespace MobileIdleBuilder
                     id => buildingLookup.TryGetValue(id, out var st) && st.building.isStorage);
                 MirrorActiveSiteSnapshot(save);
                 GameLogger.Debug($"[Idle] RebuildIdleSnapshot (streams) — chains={save.idleSnapshot?.chains?.Count ?? 0}");
+                return;
+            }
+
+            // Living worlds (Biology) feed by reach.
+            if (WorldRules.LivingWorld(save))
+            {
+                save.idleSnapshot = LivingIdleAnalyzer.BuildSnapshot(
+                    grid, isCollector, isEntropySink, getFootprint,
+                    bsd => buildingLookup.TryGetValue(bsd.buildingId, out var re) && re.building.reachTiles > 0f
+                        ? re.building.reachTiles + Evolution.EffectsFor(bsd.recipeId).Reach : 0f,
+                    getOutputItemId,
+                    bsd => buildingLookup.TryGetValue(bsd.buildingId, out var fc)
+                        ? CollectorIdleRate(fc.building, bsd) : 0f,
+                    getItemSellValue, getRecipeInfo, speedMult, DateTime.UtcNow.ToString("O"),
+                    bsd => getManagerOutputMultiplier(bsd) * Evolution.EffectsFor(bsd.recipeId).Output,
+                    bsd => buildingLookup.TryGetValue(bsd.buildingId, out var en)
+                        ? AtpOf(en.building, bsd) : 0f,
+                    Evolution.IsLifeForm);
+                MirrorActiveSiteSnapshot(save);
                 return;
             }
 
@@ -789,7 +822,7 @@ namespace MobileIdleBuilder
                 SurplusSale.CurrentFraction(),
                 id => buildingLookup.TryGetValue(id, out var fe) && fe.building.isItemFilter,
                 bsd => buildingLookup.TryGetValue(bsd.buildingId, out var fc)
-                    ? BuildingSO.CollectorRateForLevel(fc.building, bsd.level) : 0f,
+                    ? CollectorIdleRate(fc.building, bsd) : 0f,
                 bsd => OutputPorts(bsd, buildingLookup.TryGetValue(bsd.buildingId, out var fo) ? fo.building : null));
 
             // Mirror into the per-site snapshot list so inactive sites keep producing offline.
@@ -799,6 +832,43 @@ namespace MobileIdleBuilder
 
             int builtChains = save.idleSnapshot?.chains?.Count ?? 0;
             GameLogger.Debug($"[Idle] RebuildIdleSnapshot — buildings={grid.buildings?.Count ?? 0} conveyors={grid.conveyors?.Count ?? 0} chains={builtChains}");
+        }
+
+        /// <summary>For the offline rates: ATP a harvester lets out a second, or (below zero) what one craft takes.</summary>
+        static float AtpOf(BuildingSO building, BuildingSaveData bsd)
+        {
+            var recipe = BuildingSO.SupportedRecipe(building, bsd.recipeId);
+            if (recipe == null || recipe.atpPerMinute <= 0f) 
+                return -building.atpPerCraft * (1f - Evolution.EffectsFor(bsd.recipeId).AtpSaving);
+            float bonus = ResearchService.Instance != null ? ResearchService.Instance.GetEffectTotal(ResearchEffectType.AtpSpeed) : 0f;
+            return recipe.atpPerMinute / 60f * (1f + bonus) * CollectorIdleRate(building, bsd) / BuildingSO.CollectorRateForLevel(building, 1, recipe);
+        }
+
+        int AtpFloating
+        {
+            get
+            {
+                using var q = _em.CreateEntityQuery(ComponentType.ReadOnly<AtpPool>());
+                return q.IsEmpty ? 0 : q.GetSingleton<AtpPool>().Floating;
+            }
+            set
+            {
+                using var q = _em.CreateEntityQuery(ComponentType.ReadWrite<AtpPool>());
+                if (q.IsEmpty) return;
+                var pool = q.GetSingleton<AtpPool>();
+                pool.Floating = value;
+                q.SetSingleton(pool);
+            }
+        }
+
+        /// <summary>
+        /// Offline items per second of a saved field collector: its level's rate on its recipe, times that recipe's
+        /// own speed (Ignition Drive on the opening chain), as CollectorSystem runs it live.
+        /// </summary>
+        internal static float CollectorIdleRate(BuildingSO building, BuildingSaveData bsd)
+        {
+            var recipe = BuildingSO.SupportedRecipe(building, bsd.recipeId);
+            return BuildingSO.CollectorRateForLevel(building, bsd.level, recipe) * RecipeSpeedTable.For(recipe);
         }
 
         /// <summary>A saved building's output ports on the grid: (cell, facing), as BuildingPlacer places them.</summary>
