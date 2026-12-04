@@ -121,6 +121,7 @@ that keeps the checklist and notes.
 | `time <x>` | Run x times faster (0.1 to 100), e.g. `time 20`: 1 real minute = 20 game minutes |
 | `time status` | Requested and measured speed (game seconds per real second); a lower measured speed means the frame rate can't keep up |
 | `time off` | Back to 1x |
+| `time button on` / `time button off` | Show or hide a clock button (left of the Surge icon) that switches between 20x and 1x: green while sped up, blue at normal speed. Stays shown after a restart; hiding it does not change the speed |
 
 - Above 1x the ECS simulation runs fixed 1/30 s steps, several per frame, so fast recipes don't lose output, and the
   ECS clock moves in step with the timers. Dialogues that pause the game still pause it.
