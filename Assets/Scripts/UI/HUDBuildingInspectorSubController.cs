@@ -464,13 +464,17 @@ namespace MobileIdleBuilder
                         }
                     }
 
-                    if (available.Count == 0 && buildingSO.supportedRecipes.Length > 0)
+                    if (available.Count == 0 && buildingSO.supportedRecipes.Length > 0 && RecipeAvailability.NextToEvolve(buildingSO) == null)
                     {
                         AddInspectorRow(_inspectorRecipes, Loc.Ui("No recipes unlocked yet."));
                         var gate = FirstGatingResearch(buildingSO);
                         if (gate != null)
                             AddInspectorRow(_inspectorRecipes, Loc.Ui("Research {0} to unlock one.", gate.DisplayName));
                     }
+
+                    var toEvolve = RecipeAvailability.NextToEvolve(buildingSO);
+                    if (toEvolve != null)
+                        AddInspectorRow(_inspectorRecipes, toEvolve.Recipe.DisplayName + ": " + EvolutionSubController.LockText(toEvolve));
 
                     if (available.Count > 1)
                     {
@@ -1308,7 +1312,7 @@ namespace MobileIdleBuilder
             if (living.AtpPerCraft > 0)
                 AddInspectorRow(_inspectorRecipes, living.Wants != 0
                     ? Loc.Ui("Waiting for ATP ({0} / {1})", living.Atp, living.AtpPerCraft)
-                    : Loc.Ui("Each craft uses {0} ATP", living.AtpPerCraft));
+                    : Loc.Ui("Each craft uses {0:0.#} ATP", living.AtpPerCraft * (1f - living.AtpSaving)));
 
             var row = _ui.Take<VisualElement>(_inspectorRecipes, "spare-row");
             row.AddToClassList("filter-row");
@@ -1564,6 +1568,8 @@ namespace MobileIdleBuilder
             outMult = _em.HasComponent<ManagerAssignmentData>(entity)
                 ? _em.GetComponentData<ManagerAssignmentData>(entity).AppliedOutputMult
                 : 1f;
+            if (_em.HasComponent<LivingBuilding>(entity) && _em.GetComponentData<LivingBuilding>(entity).OutputMult > 0f)
+                outMult *= _em.GetComponentData<LivingBuilding>(entity).OutputMult;   // Biology: genes
             globalSpeed = 1f;
             using (var q = _em.CreateEntityQuery(ComponentType.ReadOnly<GlobalProductionBonus>()))
             {

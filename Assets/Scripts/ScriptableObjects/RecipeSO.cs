@@ -50,6 +50,10 @@ namespace MobileIdleBuilder
         /// <summary>Quarks-to-Carbon recipe (game_data opening_chain): the Ignition Drive prestige track speeds it up,
         /// crafting and harvesting both (RecipeSpeedTable).</summary>
         public bool openingChain;
+        /// <summary>Life forms (Biology): the recipe id of the form this one evolves from, and how many generations of it
+        /// that takes (<see cref="Evolution"/>). Blank = not evolved.</summary>
+        public string evolvesFrom;
+        public int    evolveGenerations;
 
         [Header("Power")]
         public bool powerCostIsDynamic;         // true = calculated from atomic mass

@@ -258,6 +258,8 @@ namespace MobileIdleBuilder.Editor
         public float                      manual_craft_time   = 1f;
         public float                      collector_seconds;   // field collectors: seconds per item at level 1 (0 = 1 s)
         public float                      atp_per_minute;      // living worlds: the harvester lets out this much ATP a minute instead of items
+        public string                     evolves_from        = "";   // life forms: recipe id of the form before it
+        public int                        evolve_generations;         // generations of that form it takes
         public bool                       opening_chain;       // quarks-to-Carbon recipe: the Ignition Drive prestige track speeds it up (#645)
         public bool                       power_cost_is_dynamic = false;
         public float                      fixed_power_cost_ev = 0f;

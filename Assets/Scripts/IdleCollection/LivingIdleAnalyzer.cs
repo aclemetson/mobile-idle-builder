@@ -26,7 +26,7 @@ namespace MobileIdleBuilder
             public float   PerCraft;                 // items out per craft (output bonuses included)
             public float   MaxCrafts;                // crafts per second when fully fed
             public float   Limit;                    // MaxCrafts, or less when ATP is short
-            public int     Atp;                      // ATP per craft
+            public float   Atp;                      // ATP per craft
             public float   Crafts;
             public float   Byproduct;
             public int[]   InItems = Array.Empty<int>();
@@ -41,7 +41,7 @@ namespace MobileIdleBuilder
             Func<int, bool>       isCollector,
             Func<int, bool>       isEntropySink,
             Func<int, Vector2Int> getFootprint,
-            Func<int, float>      getReach,
+            Func<BuildingSaveData, float> getReach,
             Func<int, int, int>   getOutputItemId,
             Func<BuildingSaveData, float> getCollectorRate,
             Func<int, float>      getItemSellValue,
@@ -49,7 +49,8 @@ namespace MobileIdleBuilder
             float speedMultiplier,
             string snapshotTimestamp,
             Func<BuildingSaveData, float> getOutputMultiplier = null,
-            Func<BuildingSaveData, float> getAtp = null)
+            Func<BuildingSaveData, float> getAtp = null,
+            Func<int, bool> isLifeForm = null)
         {
             var snapshot = new IdleCollectionSnapshot { snapshotTimestampUtc = snapshotTimestamp };
             if (grid?.buildings == null) return snapshot;
@@ -67,7 +68,7 @@ namespace MobileIdleBuilder
                 var n = new Node
                 {
                     Data = b, Cells = new RectInt(b.position[0], b.position[1], fp.x, fp.y),
-                    Reach = getReach(b.buildingId),
+                    Reach = getReach(b),
                 };
                 float bonus = getOutputMultiplier?.Invoke(b) ?? 1f;
                 if (isCollector(b.buildingId))
@@ -83,7 +84,7 @@ namespace MobileIdleBuilder
                     n.OutItem   = r.OutputItemId;
                     n.PerCraft  = Mathf.Max(1, r.OutputQuantity) * bonus;
                     n.MaxCrafts = speedMultiplier / r.CraftTimeSeconds;
-                    n.Atp       = Mathf.RoundToInt(-atp);
+                    n.Atp       = -atp;
                     n.Byproduct = r.ByproductEntropy;
                     n.InItems   = r.InputItemIds ?? n.InItems;
                     n.InQty     = r.InputQuantities ?? n.InQty;
@@ -117,6 +118,13 @@ namespace MobileIdleBuilder
 
             foreach (var n in nodes)
             {
+                if (n.Crafts > 0f && isLifeForm != null && isLifeForm(n.OutItem))
+                {
+                    // One entry per form, so a slow one spread over several buildings doesn't round down to nothing.
+                    var form = snapshot.lifeForms.Find(f => f.itemId == n.OutItem);
+                    if (form == null) snapshot.lifeForms.Add(form = new IdleChainEntry { itemId = n.OutItem });
+                    form.itemsPerSecond += n.Crafts * n.PerCraft;
+                }
                 if (n.Spare > 1e-6f)
                     snapshot.chains.Add(new IdleChainEntry
                     {

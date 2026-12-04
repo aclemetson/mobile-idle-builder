@@ -1,10 +1,8 @@
 Shader "MobileIdleBuilder/BioSky"
 {
-    // Procedural skybox concept saved for the Biology world (2026-11-29, not wired yet): looking down through
+    // Procedural skybox of the Biology world (theme.backdrop "biology"): looking down through
     // deep water. Light shafts sway from above, iterated-sine caustic threads ripple on the far floor,
-    // suspended motes drift and bubbles rise and wobble past. To use it, add a "biology" entry to
-    // SpaceBackdrop's backdrop table, put this shader in Always Included Shaders and set the world's
-    // theme.backdrop. _SkyTime is written each frame by SpaceBackdrop (seconds).
+    // suspended motes drift and bubbles rise and wobble past. _SkyTime is written each frame by SpaceBackdrop (seconds).
     Properties
     {
         _SkyTime  ("Sky Time (s)", Float) = 0

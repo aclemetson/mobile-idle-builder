@@ -25,8 +25,9 @@ namespace MobileIdleBuilder
             return ups == null ? 1f : 1f + ups.GetEffect(UpgradeEffectType.OpeningChainSpeed);
         }
 
-        /// <summary>Speed multiplier for <paramref name="recipe"/> (1 for null or a recipe outside the opening chain).</summary>
-        public static float For(RecipeSO recipe) => recipe != null && recipe.openingChain ? OpeningMultiplier() : 1f;
+        /// <summary>Speed multiplier for <paramref name="recipe"/>: Ignition Drive on the opening chain, genes on a life form.</summary>
+        public static float For(RecipeSO recipe) => recipe == null ? 1f
+            : (recipe.openingChain ? OpeningMultiplier() : 1f) * Evolution.EffectsFor(recipe.recipeId).Speed;
 
         /// <summary>Speed multiplier for the recipe with ECS id <paramref name="recipeId"/>.</summary>
         public static float For(int recipeId)
@@ -68,7 +69,9 @@ namespace MobileIdleBuilder
 
             var buf = em.GetBuffer<RecipeSpeedBonus>(table);
             buf.Clear();
-            if (openingMult == 1f || recipes == null) return;
+            if (recipes == null) return;
+            float MultOf(RecipeSO r) => (r.openingChain ? openingMult : 1f) * Evolution.EffectsFor(r.recipeId).Speed;
+            if (!Array.Exists(recipes, r => r != null && MultOf(r) != 1f)) return;
 
             int maxId = -1;
             foreach (var r in recipes)
@@ -76,8 +79,8 @@ namespace MobileIdleBuilder
             buf.ResizeUninitialized(maxId + 1);
             for (int i = 0; i < buf.Length; i++) buf[i] = new RecipeSpeedBonus { Mult = 1f };
             foreach (var r in recipes)
-                if (r != null && r.openingChain && r.recipeId >= 0)
-                    buf[r.recipeId] = new RecipeSpeedBonus { Mult = openingMult };
+                if (r != null && r.recipeId >= 0)
+                    buf[r.recipeId] = new RecipeSpeedBonus { Mult = MultOf(r) };
         }
     }
 }

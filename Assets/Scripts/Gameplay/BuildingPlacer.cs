@@ -235,7 +235,7 @@ namespace MobileIdleBuilder
             if (building != null && !building.isEntropySink && WorldRules.IsLivingWorld(_em))
                 _em.AddComponentData(entity, new LivingBuilding
                 {
-                    Reach = building.reachTiles, Keep = (byte)(keepOutput ? 1 : 0), AtpPerCraft = building.atpPerCraft
+                    Reach = building.reachTiles, BaseReach = building.reachTiles, Keep = (byte)(keepOutput ? 1 : 0), AtpPerCraft = building.atpPerCraft
                 });
 
             if (hasPorts)

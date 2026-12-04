@@ -30,6 +30,8 @@ namespace MobileIdleBuilder
             Settings,
             // Shop "Warp" tab (U+23E9 boxed on iOS too)
             FastForward,
+            // Evolution menu (Biology)
+            Evolution,
         }
 
         public const string UssClass     = "glyph-icon";
@@ -140,6 +142,7 @@ namespace MobileIdleBuilder
                 case Kind.Shop:          DrawShop(p, c, h);          break;
                 case Kind.Settings:      DrawSettings(p, c, h);      break;
                 case Kind.FastForward:   DrawFastForward(p, c, h);   break;
+                case Kind.Evolution:     DrawEvolution(p, c, h);     break;
             }
         }
 
@@ -148,6 +151,29 @@ namespace MobileIdleBuilder
         // ── Menu icons (#486). Same stroke weight and colour rules as the rest, drawn in a [-h, h] box. ──
 
         static Vector2 P(Vector2 c, float h, float x, float y) => c + new Vector2(x * h, y * h);
+
+        /// <summary>Evolution: a DNA double helix, two crossing strands with rungs.</summary>
+        static void DrawEvolution(Painter2D p, Vector2 c, float h)
+        {
+            foreach (float side in new[] { -1f, 1f })
+            {
+                p.BeginPath();
+                for (int i = 0; i <= 24; i++)
+                {
+                    float y  = -0.9f + 1.8f * i / 24f;
+                    var   pt = P(c, h, side * 0.5f * Mathf.Cos(y * Mathf.PI / 0.9f), y);
+                    if (i == 0) p.MoveTo(pt); else p.LineTo(pt);
+                }
+                p.Stroke();
+            }
+            foreach (float y in new[] { -0.9f, 0f, 0.9f })
+            {
+                p.BeginPath();
+                p.MoveTo(P(c, h, -0.5f, y));
+                p.LineTo(P(c, h, 0.5f, y));
+                p.Stroke();
+            }
+        }
 
         /// <summary>Fast-forward: two filled triangles pointing right, touching at the middle.</summary>
         static void DrawFastForward(Painter2D p, Vector2 c, float h)
