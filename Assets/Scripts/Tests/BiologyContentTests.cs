@@ -85,7 +85,8 @@ namespace MobileIdleBuilder.Tests
                 string fid = kvp.Key;
                 Assert.IsTrue(byField.ContainsKey(fid), $"organic field '{fid}' not introduced on site_bio_lab");
                 var field = byField[fid].field;
-                Assert.Greater(byField[fid].densityMultiplier, 0f, $"{fid} should have a positive count");
+                Assert.AreEqual(0f, byField[fid].densityMultiplier, $"{fid} is bought and placed by the player");
+                Assert.IsTrue(FieldPurchaseService.IsForSale(field), $"{fid} is for sale");
                 Assert.AreEqual("Organic", field.fieldType, $"{fid}.fieldType should be 'Organic'");
                 Assert.IsNotEmpty(field.drops, $"{fid} should drop items");
                 bool dropsExpected = false;
@@ -151,7 +152,7 @@ namespace MobileIdleBuilder.Tests
             // biology_lab -> cell_biology -> multicellular_life -> ecosystems
             var expected = new (string id, string prereq, long cost)[]
             {
-                ("cell_biology",       "biology_lab",        0L),
+                ("cell_biology",       "bio_nucleic_acids",  0L),
                 ("multicellular_life", "cell_biology",       0L),
                 ("ecosystems",         "multicellular_life", 0L),
             };
@@ -166,8 +167,8 @@ namespace MobileIdleBuilder.Tests
             }
 
             var lab = Find("biology_lab");
-            Assert.IsNotNull(System.Array.Find(lab.unlocksResearch, r => r != null && r.id == "cell_biology"),
-                "biology_lab must unlock cell_biology");
+            Assert.IsNotNull(System.Array.Find(lab.unlocksResearch, r => r != null && r.id == "bio_proteins"),
+                "biology_lab must unlock bio_proteins");
         }
 
         [Test]
@@ -179,7 +180,7 @@ namespace MobileIdleBuilder.Tests
 
             var gates = new (string building, string research)[]
             {
-                ("cell_assembler",  "cell_biology"),
+                ("cell_assembler",  "bio_glycoproteins"),
                 ("tissue_culture",  "multicellular_life"),
                 ("bioreactor",      "ecosystems"),
             };

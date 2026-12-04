@@ -66,6 +66,8 @@ namespace MobileIdleBuilder
                 if (wr.OutputMult > 0f) globalOutputMult *= wr.OutputMult;
             }
 
+            float energyRatio = living && SystemAPI.TryGetSingleton<LivingEnergy>(out var energy) ? energy.Ratio : 1f;
+
             // Per-recipe speed (Ignition Drive on the opening chain); empty or absent = 1 for every recipe.
             bool hasRecipeSpeed = SystemAPI.TryGetSingletonBuffer<RecipeSpeedBonus>(out var recipeSpeed, true);
 
@@ -93,6 +95,7 @@ namespace MobileIdleBuilder
                 // draw the building got from the stream beside it, upstream first.
                 if (SystemAPI.HasComponent<StreamStatus>(entity))
                     powerRatio *= SystemAPI.GetComponent<StreamStatus>(entity).Ratio;
+                powerRatio *= energyRatio;
 
                 // ---- Input availability check (drives InputsSatisfied flag for UI) ----
                 // Optional buffer (probed, not queried): entities built without it keep the old path.

@@ -143,6 +143,7 @@ namespace MobileIdleBuilder
                 }
 
                 var outputBuf = _em.GetBuffer<RecipeOutputSlot>(entity);
+                if (recipe.energySupply <= 0f)   // an energy pool gives energy, no items
                 foreach (var (item, qty) in recipe.ProducedOutputs())
                     outputBuf.Add(new RecipeOutputSlot { ItemID = item.itemId, Quantity = qty });
             }
@@ -185,6 +186,11 @@ namespace MobileIdleBuilder
                 // At the building's speed level: a load restores upgraded harvesters at their real rate.
                 float rate = BuildingSO.CollectorRateForLevel(building, speedLevel, recipe);
                 _em.AddComponentData(entity, new CollectorData { OutputRate = rate, Timer = 0f });
+                if (recipe != null && recipe.energySupply > 0f)
+                    _em.AddComponentData(entity, new EnergySource
+                    {
+                        PerRate = BuildingSO.EnergyFor(building, speedLevel, recipe) / rate
+                    });
             }
 
             if (fw > 1 || fh > 1)
@@ -229,7 +235,7 @@ namespace MobileIdleBuilder
             if (building != null && !building.isEntropySink && WorldRules.IsLivingWorld(_em))
                 _em.AddComponentData(entity, new LivingBuilding
                 {
-                    Reach = building.reachTiles, Keep = (byte)(keepOutput ? 1 : 0)
+                    Reach = building.reachTiles, Keep = (byte)(keepOutput ? 1 : 0), EnergyUse = building.energyUse
                 });
 
             if (hasPorts)

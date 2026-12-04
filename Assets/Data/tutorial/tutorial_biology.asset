@@ -49,6 +49,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: bio_research
     hintText: Open Research and study the Biology Lab again.
     advanceCondition:
@@ -83,6 +84,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: bio_grant
     hintText: 
     advanceCondition:
@@ -116,7 +118,148 @@ MonoBehaviour:
       lockedMessages: []
     lockedResearchIds: []
     isSubstep: 0
-    rewardEntropy: 1100000
+    rewardEntropy: 2500000
+    rewardItems: []
+  - id: bio_place_sugar
+    hintText: Place a Sugar Pool on the glowing tile.
+    advanceCondition:
+      type: 10
+      anyOf: 0
+      items: []
+      uiEventId: 
+      researchId: 
+      minCount: 1
+      buildingType: -1
+      buildingIsEntropySink: 0
+      fromBuildingType: -1
+      minLevel: 0
+      fieldId: sugar_field
+      recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
+      cycleId: 
+    skipCondition:
+      researchId: 
+      skipToId: 
+    onEnter:
+      dialogue: {fileID: 0}
+      highlightTarget: cells:5,6
+      highlightMode: 1
+      blockCollection: 0
+      collectionFilter: None
+      pulseButtonId: btn-place-sugar_field
+      demonHighlightItemIds: 
+      buildingInteractionGate: 0
+      lockedMessages: []
+    lockedResearchIds: []
+    isSubstep: 0
+    rewardEntropy: 0
+    rewardItems: []
+  - id: bio_harvest_sugar
+    hintText: Place an Organic Harvester on the Sugar Pool.
+    advanceCondition:
+      type: 5
+      anyOf: 0
+      items: []
+      uiEventId: 
+      researchId: 
+      minCount: 1
+      buildingType: 19
+      buildingIsEntropySink: 0
+      fromBuildingType: -1
+      minLevel: 0
+      fieldId: 
+      recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
+      cycleId: 
+    skipCondition:
+      researchId: 
+      skipToId: 
+    onEnter:
+      dialogue: {fileID: 0}
+      highlightTarget: sugar_field
+      highlightMode: 1
+      blockCollection: 0
+      collectionFilter: None
+      pulseButtonId: btn-place-organic_harvester
+      demonHighlightItemIds: 
+      buildingInteractionGate: 0
+      lockedMessages: []
+    lockedResearchIds: []
+    isSubstep: 0
+    rewardEntropy: 0
+    rewardItems: []
+  - id: bio_place_atp
+    hintText: Place an ATP Spring on the glowing tile.
+    advanceCondition:
+      type: 10
+      anyOf: 0
+      items: []
+      uiEventId: 
+      researchId: 
+      minCount: 1
+      buildingType: -1
+      buildingIsEntropySink: 0
+      fromBuildingType: -1
+      minLevel: 0
+      fieldId: atp_field
+      recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
+      cycleId: 
+    skipCondition:
+      researchId: 
+      skipToId: 
+    onEnter:
+      dialogue: {fileID: 11400000, guid: cb9985e8d8cd4424f8ad17431663c129, type: 2}
+      highlightTarget: cells:9,4
+      highlightMode: 1
+      blockCollection: 0
+      collectionFilter: None
+      pulseButtonId: btn-place-atp_field
+      demonHighlightItemIds: 
+      buildingInteractionGate: 0
+      lockedMessages: []
+    lockedResearchIds: []
+    isSubstep: 0
+    rewardEntropy: 0
+    rewardItems: []
+  - id: bio_harvest_atp
+    hintText: Place an Organic Harvester on the ATP Spring.
+    advanceCondition:
+      type: 5
+      anyOf: 0
+      items: []
+      uiEventId: 
+      researchId: 
+      minCount: 2
+      buildingType: 19
+      buildingIsEntropySink: 0
+      fromBuildingType: -1
+      minLevel: 0
+      fieldId: 
+      recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
+      cycleId: 
+    skipCondition:
+      researchId: 
+      skipToId: 
+    onEnter:
+      dialogue: {fileID: 0}
+      highlightTarget: atp_field
+      highlightMode: 1
+      blockCollection: 0
+      collectionFilter: None
+      pulseButtonId: btn-place-organic_harvester
+      demonHighlightItemIds: 
+      buildingInteractionGate: 0
+      lockedMessages: []
+    lockedResearchIds: []
+    isSubstep: 0
+    rewardEntropy: 0
+    rewardItems: []
   - id: bio_place_synth
     hintText: Place a Biosynthesizer on the glowing tile.
     advanceCondition:
@@ -140,7 +283,7 @@ MonoBehaviour:
       skipToId: 
     onEnter:
       dialogue: {fileID: 11400000, guid: 8ae84a0d0c78ad547b1f3742dc859caa, type: 2}
-      highlightTarget: spot:biosynthesizer@4,3,0
+      highlightTarget: spot:biosynthesizer@7,6,0
       highlightMode: 1
       blockCollection: 0
       collectionFilter: None
@@ -151,40 +294,9 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
-  - id: bio_set_carbohydrate
-    hintText: Tap the Biosynthesizer and set it to Carbohydrate.
-    advanceCondition:
-      type: 12
-      anyOf: 0
-      items: []
-      uiEventId: 
-      researchId: 
-      minCount: 0
-      buildingType: 20
-      buildingIsEntropySink: 0
-      fromBuildingType: -1
-      minLevel: 0
-      fieldId: 
-      recipeId: 194
-      requireCell: 0
-      cell: {x: 0, y: 0}
-      cycleId: 
-    skipCondition:
-      researchId: 
-      skipToId: 
-    onEnter:
-      dialogue: {fileID: 0}
-      highlightTarget: biosynthesizer
-      highlightMode: 2
-      blockCollection: 0
-      collectionFilter: None
-      pulseButtonId: 
-      demonHighlightItemIds: 
-      buildingInteractionGate: 0
-      lockedMessages: []
-    lockedResearchIds: []
-    isSubstep: 0
-    rewardEntropy: 0
+    rewardItems:
+    - itemId: 150
+      quantity: 3
   - id: bio_first_carbohydrate
     hintText: The Biosynthesizer is chaining glucose. Wait for your first carbohydrate.
     advanceCondition:
@@ -220,7 +332,332 @@ MonoBehaviour:
       lockedMessages: []
     lockedResearchIds: []
     isSubstep: 0
+    rewardEntropy: 2900000
+    rewardItems: []
+  - id: bio_research_proteins
+    hintText: Open Research and study Proteins.
+    advanceCondition:
+      type: 4
+      anyOf: 0
+      items: []
+      uiEventId: 
+      researchId: bio_proteins
+      minCount: 0
+      buildingType: -1
+      buildingIsEntropySink: 0
+      fromBuildingType: -1
+      minLevel: 0
+      fieldId: 
+      recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
+      cycleId: 
+    skipCondition:
+      researchId: 
+      skipToId: 
+    onEnter:
+      dialogue: {fileID: 11400000, guid: f891d939785a0e547b868dc839d26740, type: 2}
+      highlightTarget: 
+      highlightMode: 0
+      blockCollection: 0
+      collectionFilter: None
+      pulseButtonId: btn-research
+      demonHighlightItemIds: 
+      buildingInteractionGate: 0
+      lockedMessages: []
+    lockedResearchIds: []
+    isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
+  - id: bio_place_peptides
+    hintText: Place a Peptide Pool on the glowing tile.
+    advanceCondition:
+      type: 10
+      anyOf: 0
+      items: []
+      uiEventId: 
+      researchId: 
+      minCount: 1
+      buildingType: -1
+      buildingIsEntropySink: 0
+      fromBuildingType: -1
+      minLevel: 0
+      fieldId: amino_acid_field
+      recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
+      cycleId: 
+    skipCondition:
+      researchId: 
+      skipToId: 
+    onEnter:
+      dialogue: {fileID: 0}
+      highlightTarget: cells:13,6
+      highlightMode: 1
+      blockCollection: 0
+      collectionFilter: None
+      pulseButtonId: btn-place-amino_acid_field
+      demonHighlightItemIds: 
+      buildingInteractionGate: 0
+      lockedMessages: []
+    lockedResearchIds: []
+    isSubstep: 0
+    rewardEntropy: 0
+    rewardItems: []
+  - id: bio_harvest_peptides
+    hintText: Place an Organic Harvester on the Peptide Pool.
+    advanceCondition:
+      type: 5
+      anyOf: 0
+      items: []
+      uiEventId: 
+      researchId: 
+      minCount: 3
+      buildingType: 19
+      buildingIsEntropySink: 0
+      fromBuildingType: -1
+      minLevel: 0
+      fieldId: 
+      recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
+      cycleId: 
+    skipCondition:
+      researchId: 
+      skipToId: 
+    onEnter:
+      dialogue: {fileID: 0}
+      highlightTarget: amino_acid_field
+      highlightMode: 1
+      blockCollection: 0
+      collectionFilter: None
+      pulseButtonId: btn-place-organic_harvester
+      demonHighlightItemIds: 
+      buildingInteractionGate: 0
+      lockedMessages: []
+    lockedResearchIds: []
+    isSubstep: 0
+    rewardEntropy: 0
+    rewardItems: []
+  - id: bio_place_synth_2
+    hintText: Place a second Biosynthesizer on the glowing tile.
+    advanceCondition:
+      type: 5
+      anyOf: 0
+      items: []
+      uiEventId: 
+      researchId: 
+      minCount: 2
+      buildingType: 20
+      buildingIsEntropySink: 0
+      fromBuildingType: -1
+      minLevel: 0
+      fieldId: 
+      recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
+      cycleId: 
+    skipCondition:
+      researchId: 
+      skipToId: 
+    onEnter:
+      dialogue: {fileID: 0}
+      highlightTarget: spot:biosynthesizer@11,6,0
+      highlightMode: 1
+      blockCollection: 0
+      collectionFilter: None
+      pulseButtonId: btn-place-biosynthesizer
+      demonHighlightItemIds: 
+      buildingInteractionGate: 0
+      lockedMessages: []
+    lockedResearchIds: []
+    isSubstep: 0
+    rewardEntropy: 0
+    rewardItems: []
+  - id: bio_set_protein
+    hintText: Tap the new Biosynthesizer and set it to Protein.
+    advanceCondition:
+      type: 12
+      anyOf: 0
+      items: []
+      uiEventId: 
+      researchId: 
+      minCount: 0
+      buildingType: 20
+      buildingIsEntropySink: 0
+      fromBuildingType: -1
+      minLevel: 0
+      fieldId: 
+      recipeId: 193
+      requireCell: 0
+      cell: {x: 0, y: 0}
+      cycleId: 
+    skipCondition:
+      researchId: 
+      skipToId: 
+    onEnter:
+      dialogue: {fileID: 0}
+      highlightTarget: biosynthesizer
+      highlightMode: 2
+      blockCollection: 0
+      collectionFilter: None
+      pulseButtonId: 
+      demonHighlightItemIds: 
+      buildingInteractionGate: 0
+      lockedMessages: []
+    lockedResearchIds: []
+    isSubstep: 0
+    rewardEntropy: 0
+    rewardItems:
+    - itemId: 219
+      quantity: 3
+  - id: bio_first_protein
+    hintText: Wait for your first protein.
+    advanceCondition:
+      type: 11
+      anyOf: 0
+      items:
+      - itemId: 165
+        quantity: 1
+      uiEventId: 
+      researchId: 
+      minCount: 0
+      buildingType: -1
+      buildingIsEntropySink: 0
+      fromBuildingType: -1
+      minLevel: 0
+      fieldId: 
+      recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
+      cycleId: 
+    skipCondition:
+      researchId: 
+      skipToId: 
+    onEnter:
+      dialogue: {fileID: 0}
+      highlightTarget: biosynthesizer
+      highlightMode: 2
+      blockCollection: 0
+      collectionFilter: None
+      pulseButtonId: 
+      demonHighlightItemIds: 
+      buildingInteractionGate: 0
+      lockedMessages: []
+    lockedResearchIds: []
+    isSubstep: 0
+    rewardEntropy: 6000000
+    rewardItems: []
+  - id: bio_research_glycoproteins
+    hintText: Open Research and study Glycoproteins.
+    advanceCondition:
+      type: 4
+      anyOf: 0
+      items: []
+      uiEventId: 
+      researchId: bio_glycoproteins
+      minCount: 0
+      buildingType: -1
+      buildingIsEntropySink: 0
+      fromBuildingType: -1
+      minLevel: 0
+      fieldId: 
+      recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
+      cycleId: 
+    skipCondition:
+      researchId: 
+      skipToId: 
+    onEnter:
+      dialogue: {fileID: 11400000, guid: 6b1e16f116e346b40be6aefc6f8a8a56, type: 2}
+      highlightTarget: 
+      highlightMode: 0
+      blockCollection: 0
+      collectionFilter: None
+      pulseButtonId: btn-research
+      demonHighlightItemIds: 
+      buildingInteractionGate: 0
+      lockedMessages: []
+    lockedResearchIds: []
+    isSubstep: 0
+    rewardEntropy: 0
+    rewardItems: []
+  - id: bio_place_assembler
+    hintText: Place a Cell Assembler on the glowing tile, between the Biosynthesizers.
+    advanceCondition:
+      type: 5
+      anyOf: 0
+      items: []
+      uiEventId: 
+      researchId: 
+      minCount: 1
+      buildingType: 21
+      buildingIsEntropySink: 0
+      fromBuildingType: -1
+      minLevel: 0
+      fieldId: 
+      recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
+      cycleId: 
+    skipCondition:
+      researchId: 
+      skipToId: 
+    onEnter:
+      dialogue: {fileID: 11400000, guid: fed48a10cf94d3640917545e7944e23c, type: 2}
+      highlightTarget: spot:cell_assembler@9,6,0
+      highlightMode: 1
+      blockCollection: 0
+      collectionFilter: None
+      pulseButtonId: btn-place-cell_assembler
+      demonHighlightItemIds: 
+      buildingInteractionGate: 0
+      lockedMessages: []
+    lockedResearchIds: []
+    isSubstep: 0
+    rewardEntropy: 0
+    rewardItems:
+    - itemId: 219
+      quantity: 3
+  - id: bio_first_glycoprotein
+    hintText: Carbohydrate and protein meet in the Cell Assembler. Wait for your
+      first glycoprotein.
+    advanceCondition:
+      type: 11
+      anyOf: 0
+      items:
+      - itemId: 231
+        quantity: 1
+      uiEventId: 
+      researchId: 
+      minCount: 0
+      buildingType: -1
+      buildingIsEntropySink: 0
+      fromBuildingType: -1
+      minLevel: 0
+      fieldId: 
+      recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
+      cycleId: 
+    skipCondition:
+      researchId: 
+      skipToId: 
+    onEnter:
+      dialogue: {fileID: 0}
+      highlightTarget: cell_assembler
+      highlightMode: 2
+      blockCollection: 0
+      collectionFilter: None
+      pulseButtonId: 
+      demonHighlightItemIds: 
+      buildingInteractionGate: 0
+      lockedMessages: []
+    lockedResearchIds: []
+    isSubstep: 0
+    rewardEntropy: 0
+    rewardItems: []
   - id: bio_next
     hintText: 
     advanceCondition:
@@ -255,4 +692,5 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   chapters: []

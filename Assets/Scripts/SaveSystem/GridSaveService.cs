@@ -796,7 +796,9 @@ namespace MobileIdleBuilder
                     bsd => buildingLookup.TryGetValue(bsd.buildingId, out var fc)
                         ? CollectorIdleRate(fc.building, bsd) : 0f,
                     getItemSellValue, getRecipeInfo, speedMult, DateTime.UtcNow.ToString("O"),
-                    getManagerOutputMultiplier);
+                    getManagerOutputMultiplier,
+                    bsd => buildingLookup.TryGetValue(bsd.buildingId, out var en)
+                        ? BuildingSO.EnergyFor(en.building, bsd.level, BuildingSO.SupportedRecipe(en.building, bsd.recipeId)) : 0f);
                 MirrorActiveSiteSnapshot(save);
                 return;
             }

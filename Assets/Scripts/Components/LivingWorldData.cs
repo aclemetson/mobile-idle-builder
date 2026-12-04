@@ -14,6 +14,24 @@ namespace MobileIdleBuilder
         public byte Keep;
         /// <summary>Which eater is served first next time, so a scarce item is shared in turns.</summary>
         public int Cursor;
+        /// <summary>Energy this building uses while it has a recipe (BuildingSO.energyUse).</summary>
+        public float EnergyUse;
+    }
+
+    /// <summary>A harvester on an energy pool (ATP Spring): it gives energy instead of items, faster with its level.</summary>
+    public struct EnergySource : IComponentData
+    {
+        /// <summary>Energy per unit of CollectorData.OutputRate, so a speed upgrade raises it too.</summary>
+        public float PerRate;
+    }
+
+    /// <summary>Singleton: the living world's one energy supply. Short of energy, every building slows down alike.</summary>
+    public struct LivingEnergy : IComponentData
+    {
+        public float Supply;
+        public float Draw;
+        public float Ratio => RatioOf(Supply, Draw);
+        public static float RatioOf(float supply, float draw) => draw <= supply ? 1f : supply / draw;
     }
 
     /// <summary>

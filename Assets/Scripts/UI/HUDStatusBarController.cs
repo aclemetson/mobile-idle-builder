@@ -163,6 +163,9 @@ namespace MobileIdleBuilder
             // Stream worlds (Chemistry) have no eV: the strip shows stream flow instead.
             if (WorldRules.IsStreamWorld(_em)) { RefreshFlowLabel(); return; }
 
+            // Living worlds (Biology): the energy its ATP pools give and its buildings use.
+            if (WorldRules.IsLivingWorld(_em)) { RefreshEnergyLabel(); return; }
+
             // PowerGridState is the singleton written each frame by PowerGridSystem: global eV draw
             // (connected consumers) vs supply (all generators), plus the unpowered consumer count.
             var state = _powerQuery.GetSingleton<PowerGridState>();
@@ -184,6 +187,19 @@ namespace MobileIdleBuilder
             _powerLabel.text = text;
             _powerLabel.EnableInClassList("power-brownout", warn);
             HUDController.SetElementVisible(_powerStatus, ShowsPowerStrip(state.Supply, state.DisconnectedCount));
+        }
+
+        private void RefreshEnergyLabel()
+        {
+            using var query = _em.CreateEntityQuery(ComponentType.ReadOnly<LivingEnergy>());
+            if (query.IsEmpty) return;
+            var energy = query.GetSingleton<LivingEnergy>();
+            bool low = energy.Draw > energy.Supply;
+            string text = Loc.Ui("Energy {0:0.#} / {1:0.#}", energy.Draw, energy.Supply);
+            _powerLabel.text = low ? "⚠ " + text : text;
+            _powerLabel.EnableInClassList("power-brownout", low);
+            HUDController.SetElementVisible(_powerStatus, energy.Supply > 0f || energy.Draw > 0f);
+            _lastPowerDraw = -1f;   // the power and flow strips redraw after leaving Biology
         }
 
         private EntityQuery _flowQuery;

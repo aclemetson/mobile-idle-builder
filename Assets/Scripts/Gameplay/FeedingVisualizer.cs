@@ -8,6 +8,7 @@ namespace MobileIdleBuilder
     /// <summary>
     /// Living worlds (Biology): draws each delivery (<see cref="FeedEvent"/>) as the item itself, flying in an arc from the
     /// building or pool that made the item to the one that takes it, so the player sees who feeds whom without belts.
+    /// Creates itself; no scene wiring.
     /// </summary>
     public class FeedingVisualizer : MonoBehaviour
     {
@@ -25,6 +26,9 @@ namespace MobileIdleBuilder
         Camera       _cam;
         EntityQuery  _logQuery;
         World        _world;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Create() => DontDestroyOnLoad(new GameObject(nameof(FeedingVisualizer), typeof(FeedingVisualizer)));
 
         void Update()
         {

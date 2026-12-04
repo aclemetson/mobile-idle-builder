@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56e70ad6e391dc549863f3024a35ad89, type: 3}
+  m_Name: bio_glycoproteins
+  m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ResearchSO
+  id: bio_glycoproteins
+  displayName: Glycoproteins
+  description: Combine carbohydrates and proteins into glycoproteins. Unlocks the
+    Cell Assembler.
+  icon: {fileID: 0}
+  branch: 5
+  prerequisites:
+  - {fileID: 11400000, guid: 7ec2cdd9b71487947bc7e825fc0f31ab, type: 2}
+  depthInTree: 8
+  block: bio_cells
+  treeX: -1
+  treeY: -1
+  requiredWorld: 
+  world: world_biology
+  track: 0
+  requiredUpgrades: []
+  costBaseCurrency: 1000000
+  costPrestigeCurrency: 0
+  durationSeconds: 20
+  fieldCooldownMult: 1
+  effects: []
+  unlocksItems:
+  - {fileID: 11400000, guid: 1a4b0756882abf446bf933008b70f63c, type: 2}
+  unlocksRecipes:
+  - {fileID: 11400000, guid: 848d1549051374141a0f5e1bd592b12b, type: 2}
+  unlocksBuildings:
+  - {fileID: 11400000, guid: a0de88d3e739b624194a8e1ca9275fb9, type: 2}
+  unlocksGridExpansion: 0
+  unlocksResearch:
+  - {fileID: 11400000, guid: 472fb99c7ecc88849874607bde9f12d1, type: 2}
+  resetsOnPrestige: 1
+  codexEntry: Cells attach sugar chains to many of their proteins. On the cell's
+    surface they work as name tags that other cells can read.

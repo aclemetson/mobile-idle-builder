@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56e70ad6e391dc549863f3024a35ad89, type: 3}
+  m_Name: bio_membranes
+  m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ResearchSO
+  id: bio_membranes
+  displayName: Lipid Membranes
+  description: Opens the Lipid Film. The Biosynthesizer can line lipids up into membranes.
+  icon: {fileID: 0}
+  branch: 5
+  prerequisites:
+  - {fileID: 11400000, guid: dccc154a9b1bcc047b220f72adfc2a32, type: 2}
+  depthInTree: 9
+  block: bio_cells
+  treeX: -1
+  treeY: -1
+  requiredWorld: 
+  world: world_biology
+  track: 0
+  requiredUpgrades: []
+  costBaseCurrency: 14000000
+  costPrestigeCurrency: 0
+  durationSeconds: 600
+  fieldCooldownMult: 1
+  effects: []
+  unlocksItems:
+  - {fileID: 11400000, guid: 322f1bf46d44c09488ddc3ac803ed97c, type: 2}
+  unlocksRecipes:
+  - {fileID: 11400000, guid: 502e00693d25a774894042a410b1a914, type: 2}
+  - {fileID: 11400000, guid: 441961860dc6c9348a47d0c13c44b5e5, type: 2}
+  unlocksBuildings: []
+  unlocksGridExpansion: 0
+  unlocksResearch:
+  - {fileID: 11400000, guid: 4bea1e8ec698b0d4bad7637dbc399819, type: 2}
+  resetsOnPrestige: 1
+  codexEntry: Phospholipids have one end that likes water and one that avoids it.
+    In water they line up into sheets by themselves.

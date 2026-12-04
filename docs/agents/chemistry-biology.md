@@ -139,17 +139,20 @@ C1 shipped only the three *new* compounds (CO2, table salt, sulfuric acid). Wate
 
 ## World 3 — Biology
 
-> **Tutorial (2026-12-03):** `tutorial_biology` in `world_tutorials`, 7 steps: place a Biosynthesizer beside the Sugar Pool (4,3), set it to Carbohydrate, wait for the first one. The spot depends on `site_bio_lab`'s seeded fields and the 14x14 start area (`BiologyTutorialTests`). `bio_research` passes by itself on a first arrival; after a prestige it sends the player to study the Biology Lab again. Play it with `block fresh bio_cells`, then `visit return`.
+> **Tutorial (2026-12-03):** `tutorial_biology` in `world_tutorials`: sugar, ATP, a Carbohydrate, a Protein, then both combine into a Glycoprotein (about 6 minutes). Its glowing tiles must reach each other and its grants must cover what it asks the player to buy (`BiologyTutorialTests`). `reward_items` stocks a harvester so slow peptides don't hold it up. `bio_research` passes by itself on a first arrival; after a prestige it sends the player to study the Biology Lab again. Play it with `tutorial restart biology` or `block fresh bio_cells`, then `visit return`.
 
 **Feeding by reach (2026-12-03, step 1 of the living world, c4).** `world_biology.living_world = true` (`WorldSO.livingWorld`) replaces belts:
 
-- **Pools** produce by themselves: `LivingPools` puts a free `organic_harvester` on every visible pool, so pools save, upgrade and earn offline like any harvester. They can't be removed (that would refund entropy never spent) or moved.
+- **Pools**: the map starts empty but for the Demon. The player buys and places every pool (`fields[].purchase_*`) and puts an Organic Harvester on it. `site_bio_lab` lists the pools at density 0 because `FieldGenerator.KnownFields` reads them there. Older saves keep the pools they had.
+- **Energy**: a harvester on an ATP Spring gives energy, not items (`recipes[].energy_supply`, `EnergySource`; speed upgrades raise it). Buildings with a recipe use `buildings[].energy_use`. `LivingEnergySystem` adds both up in `LivingEnergy`; when short, every crafter slows down alike, offline too. Harvesters need none, so the player can't get stuck. ATP is no longer an ingredient in Biology.
 - **Reach**: `buildings[].reach_tiles` (4 on the four Biology crafters), measured like power coverage. `FeedingSystem` shares items in turns between everything in reach with room. A building in a living world never takes from the player's inventory.
+- **Showing it**: `FeedLines` draws a ring and lines in the eater's own colour while placing, when selected, and for the whole map on the HUD's lightning button. Harvesters have no ring.
 - **Spare items** go to the Demon's input, so `EntropySinkSystem` pays for them and counts Metallurgy deliveries. The inspector's Keep (`BuildingSaveData.keepOutput`) sends them to the inventory instead.
-- **Hidden in Biology**: the belt button, harvesters, Filter and Storage. Belts in older Biology saves are removed on load.
+- **Hidden in Biology**: the belt button, Filter and Storage. Belts in older Biology saves are removed on load.
 - **Offline**: `LivingIdleAnalyzer` (picked in `GridSaveService.RebuildIdleSnapshot`) settles the shares between buildings. Checked against live play: within 2%.
 - **Drawn** by `FeedingVisualizer`: each delivery is the item flying from maker to eater.
-- **Not built yet:** strains, mutations and the Gene Lab.
+- **Research**: `biology_lab` -> `bio_proteins` -> `bio_glycoproteins` (Cell Assembler) -> `bio_membranes` -> `bio_nucleic_acids` -> `cell_biology`. Each opens its pool and product. Together the five cost what `biology_lab` used to.
+- **Next:** the climb to Early Humans, then evolving (generations and mutations), then the Gene Lab. `scripts/apply_item_timeline.py` doesn't know these changes: edit `game_data.json` directly.
 
 **Unlock (BUILT):** `biology_lab` research, **10M e**, prereq `biochem_precursors`. `world_biology.prereq_unlock_ids = ["biology_lab"]`, `unlock_cost 0`. Opens the Biology world + `site_bio_lab` + Organic Harvester + Biosynthesizer. `ResearchBranch.Biology` added; `ItemCategory.Biomolecule`/`CellPart`/`Organism` added (full split).
 

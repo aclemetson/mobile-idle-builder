@@ -55,7 +55,7 @@ REPRICE = {
     # P6 F: past ATP every node whose grind in the first run that reaches it passed 55 min, priced for ~50 min and
     # iterated with the gated run plan until it settled (prices move net worth, so prestige currency). Never below a
     # prerequisite (base_metals stays at ore_prospecting's price, a 68 min gap). Deep Physics is left alone: optional.
-    "biology_lab":           167_000_000,    # was 1.09B
+    "biology_lab":           137_000_000,    # was 167M: 30M moved to the bio_* nodes after it (c4)
     "cell_biology":          195_000_000,    # was 1.09B
     "multicellular_life":    500_000_000,    # was 5.29B
     "ecosystems":          1_870_000_000,    # was 13.7B

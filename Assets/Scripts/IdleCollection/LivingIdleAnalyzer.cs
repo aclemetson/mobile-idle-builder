@@ -45,15 +45,26 @@ namespace MobileIdleBuilder
             Func<int, int, IdleRecipeInfo> getRecipeInfo,
             float speedMultiplier,
             string snapshotTimestamp,
-            Func<BuildingSaveData, float> getOutputMultiplier = null)
+            Func<BuildingSaveData, float> getOutputMultiplier = null,
+            Func<BuildingSaveData, float> getEnergy = null)
         {
             var snapshot = new IdleCollectionSnapshot { snapshotTimestampUtc = snapshotTimestamp };
             if (grid?.buildings == null) return snapshot;
+
+            // Energy given (above zero) and used (below); short of it, every crafter slows down alike (LivingEnergy).
+            float supply = 0f, draw = 0f;
+            foreach (var b in grid.buildings)
+            {
+                float e = b != null && getEnergy != null ? getEnergy(b) : 0f;
+                if (e > 0f) supply += e; else draw -= e;
+            }
+            float energy = LivingEnergy.RatioOf(supply, draw);
 
             var nodes = new List<Node>();
             foreach (var b in grid.buildings)
             {
                 if (b?.position == null || b.position.Length < 2 || isEntropySink(b.buildingId)) continue;
+                if (getEnergy != null && getEnergy(b) > 0f) continue;   // gives energy, makes no items
                 var fp = Vector2Int.Max(Vector2Int.one, getFootprint(b.buildingId));
                 if (b.rotation % 2 == 1) fp = new Vector2Int(fp.y, fp.x);
                 var n = new Node
@@ -74,7 +85,7 @@ namespace MobileIdleBuilder
                     if (!r.Valid || r.CraftTimeSeconds <= 0f) continue;
                     n.OutItem   = r.OutputItemId;
                     n.PerCraft  = Mathf.Max(1, r.OutputQuantity) * bonus;
-                    n.MaxCrafts = speedMultiplier / r.CraftTimeSeconds;
+                    n.MaxCrafts = speedMultiplier * energy / r.CraftTimeSeconds;
                     n.Byproduct = r.ByproductEntropy;
                     n.InItems   = r.InputItemIds ?? n.InItems;
                     n.InQty     = r.InputQuantities ?? n.InQty;

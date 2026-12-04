@@ -6,13 +6,10 @@ using UnityEngine;
 namespace MobileIdleBuilder.Tests
 {
     /// <summary>
-    /// The Biology tutorial glows a tile for the first Biosynthesizer, close enough to eat from the Sugar Pool.
+    /// The Biology tutorial's glowing tiles: free, inside the start area, and close enough for everything to feed.
     /// </summary>
     public class BiologyTutorialTests
     {
-        // site_bio_lab's seeded layout. The other two Sugar Pools are outside the start area.
-        static readonly Vector2Int SugarPool = new(3, 3);
-
         [TearDown] public void ClearSpots() => TutorialRouteGuide.ClearActiveSpots();
 
         static TutorialStepDef[] Steps()
@@ -23,23 +20,37 @@ namespace MobileIdleBuilder.Tests
             return world.tutorialFlow.steps;
         }
 
-        static TutorialRouteGuide.Spot SpotOf(string stepId, string building)
+        static Vector2Int SpotOf(string stepId)
         {
-            var step = Steps().Single(s => s.id == stepId);
-            Assert.IsTrue(TutorialRouteGuide.TryParseSpots(step.onEnter.highlightTarget, out var key, out var spots), stepId);
-            Assert.AreEqual(building, key);
-            return spots.Single();
+            string target = Steps().Single(s => s.id == stepId).onEnter.highlightTarget;
+            if (TutorialRouteGuide.TryParseSpots(target, out _, out var spots)) return spots.Single().Anchor;
+            var xy = target.Substring("cells:".Length).Split(',');
+            return new Vector2Int(int.Parse(xy[0]), int.Parse(xy[1]));
         }
 
         [Test]
-        public void TheBiosynthesizersSpot_IsInTheStartArea_AndReachesTheSugarPool()
+        public void EverySpot_IsFree_AndEveryBuildingReachesItsFood()
         {
-            var synth = SpotOf("bio_place_synth", "biosynthesizer").Anchor;
-            var so    = Resources.Load<BuildingDatabaseSO>("BuildingDatabase").allBuildings.Single(b => b != null && b.id == "biosynthesizer");
-            Assert.IsTrue(BuildAreaRules.Area(0, 22, 22).Contains(synth));
-            Assert.AreNotEqual(SugarPool, synth);
-            Assert.IsTrue(PowerCoverageMath.FootprintWithinRadius(synth.x, synth.y, synth.x, synth.y,
-                SugarPool.x, SugarPool.y, SugarPool.x, SugarPool.y, so.reachTiles));
+            var demon = new RectInt(9, 9, 3, 3);
+            var ids   = new[] { "bio_place_sugar", "bio_place_atp", "bio_place_synth", "bio_place_peptides", "bio_place_synth_2", "bio_place_assembler" };
+            var spots = ids.Select(SpotOf).ToList();
+            CollectionAssert.AllItemsAreUnique(spots);
+            foreach (var s in spots)
+            {
+                Assert.IsTrue(BuildAreaRules.Area(0, 22, 22).Contains(s), $"{s}");
+                Assert.IsFalse(demon.Contains(s), $"{s}");
+            }
+
+            void Feeds(string food, string eater, string building)
+            {
+                var so = Resources.Load<BuildingDatabaseSO>("BuildingDatabase").allBuildings.Single(b => b != null && b.id == building);
+                Vector2Int f = SpotOf(food), e = SpotOf(eater);
+                Assert.IsTrue(PowerCoverageMath.FootprintWithinRadius(e.x, e.y, e.x, e.y, f.x, f.y, f.x, f.y, so.reachTiles), $"{food} -> {eater}");
+            }
+            Feeds("bio_place_sugar",    "bio_place_synth",     "biosynthesizer");
+            Feeds("bio_place_peptides", "bio_place_synth_2",   "biosynthesizer");
+            Feeds("bio_place_synth",    "bio_place_assembler", "cell_assembler");
+            Feeds("bio_place_synth_2",  "bio_place_assembler", "cell_assembler");
         }
 
         // After a prestige the world is still open but its research is not: the player is sent to study it again.
@@ -47,9 +58,30 @@ namespace MobileIdleBuilder.Tests
         public void BuildingStepsComeAfterTheResearchThatOpensThem()
         {
             var ids = Steps().Select(s => s.id).ToList();
-            var research = Steps().Single(s => s.advanceCondition?.type == ConditionType.ResearchUnlocked);
-            Assert.AreEqual("biology_lab", research.advanceCondition.researchId);
-            Assert.Less(ids.IndexOf(research.id), ids.IndexOf("bio_place_synth"));
+            int Research(string id) => ids.IndexOf(Steps().Single(s => s.advanceCondition?.researchId == id).id);
+            Assert.Less(Research("biology_lab"),       ids.IndexOf("bio_place_sugar"));
+            Assert.Less(Research("bio_proteins"),      ids.IndexOf("bio_place_peptides"));
+            Assert.Less(Research("bio_glycoproteins"), ids.IndexOf("bio_place_assembler"));
+        }
+
+        // The grants must cover what each part of the tutorial asks the player to buy.
+        [Test]
+        public void TheGrants_CoverEverythingTheTutorialAsksFor()
+        {
+            var buildings = Resources.Load<BuildingDatabaseSO>("BuildingDatabase").allBuildings.Where(b => b != null).ToDictionary(b => b.id);
+            var research  = Resources.Load<ResearchDatabaseSO>("ResearchDatabase").allResearch.Where(r => r != null).ToDictionary(r => r.id);
+            var site      = Resources.Load<SiteDatabaseSO>("SiteDatabase").allSites.Single(s => s != null && s.id == "site_bio_lab");
+            long money = 0;
+            foreach (var s in Steps())
+            {
+                var c = s.advanceCondition;
+                string pulse = s.onEnter?.pulseButtonId ?? "";
+                if (c.type == ConditionType.FieldPurchasedMin) money -= site.fieldOverrides.Single(o => o.field.id == c.fieldId).field.purchaseCostBase;
+                if (c.type == ConditionType.BuildingMin)       money -= buildings[pulse.Substring("btn-place-".Length)].entropyCost;
+                if (c.type == ConditionType.ResearchUnlocked && c.researchId != "biology_lab") money -= research[c.researchId].costBaseCurrency;
+                Assert.GreaterOrEqual(money, 0, s.id);
+                money += s.rewardEntropy;
+            }
         }
 
         // Closing a step's dialogue used to clear the step's own glow and the orientation of its spot.

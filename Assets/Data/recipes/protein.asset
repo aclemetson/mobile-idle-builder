@@ -28,6 +28,7 @@ MonoBehaviour:
   baseCraftTime: 60
   manualCraftTime: 0
   collectorSeconds: 0
+  energySupply: 0
   openingChain: 0
   powerCostIsDynamic: 0
   fixedPowerCostEV: 0
@@ -35,7 +36,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b85ff890e41307141970afd1c672e695, type: 2}
   canCraftManually: 0
   knownFromStart: 0
-  requiredResearch: {fileID: 11400000, guid: e36ccaa76eca72c44a8fc5f975b07bad, type: 2}
+  requiredResearch: {fileID: 11400000, guid: 7ec2cdd9b71487947bc7e825fc0f31ab, type: 2}
   unlocksResearch: {fileID: 0}
   isSimplified: 1
   simplificationNote: dipeptides -> protein

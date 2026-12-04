@@ -72,6 +72,8 @@ namespace MobileIdleBuilder
         [Header("Living worlds (WorldSO.livingWorld, e.g. Biology)")]
         [Tooltip("How far past its edge, in tiles, this building takes food from.")]
         public float reachTiles;
+        /// <summary>Living worlds: energy it uses while it has a recipe (LivingEnergy).</summary>
+        public float energyUse;
 
         [Header("Streams (worlds with WorldSO.streamTransport, e.g. Chemistry)")]
         [Tooltip("Spring: the stream starts at this building's output and carries this much flow (L/s).")]
@@ -211,6 +213,18 @@ namespace MobileIdleBuilder
             foreach (var r in so.supportedRecipes)
                 if (r != null && r.recipeId == recipeId) return r;
             return null;
+        }
+
+        /// <summary>
+        /// Living worlds: the energy a building adds at <paramref name="level"/> (a harvester on an energy pool) or,
+        /// below zero, uses.
+        /// </summary>
+        public static float EnergyFor(BuildingSO so, int level, RecipeSO recipe)
+        {
+            if (so == null || recipe == null) return 0f;
+            return recipe.energySupply > 0f
+                ? recipe.energySupply * CollectorRateForLevel(so, level) / CollectorRateForLevel(so, 1)
+                : -so.energyUse;
         }
 
         public static float CollectorRateForLevel(BuildingSO so, int level)

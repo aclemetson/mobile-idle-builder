@@ -353,7 +353,7 @@ namespace MobileIdleBuilder
                 showIn = ShowInputBufferSection(_em.GetBuffer<BuildingInputSlot>(_inspectorEntity, isReadOnly: true).Length,
                                                 expectedIn.Count, _em.HasComponent<EntropySinkTag>(_inspectorEntity));
             }
-            bool showOut = _em.HasBuffer<BuildingOutputSlot>(_inspectorEntity);
+            bool showOut = _em.HasBuffer<BuildingOutputSlot>(_inspectorEntity) && !_em.HasComponent<EnergySource>(_inspectorEntity);
 
             if (showIn || showOut)
             {
@@ -498,7 +498,8 @@ namespace MobileIdleBuilder
 
                 AddPowerSection(buildingSO, buildingData, buildingCellX, buildingCellY);
                 AddSpeedUpgradeSection(_inspectorEntity, buildingSO, buildingData);
-                AddStorageUpgradeSection(_inspectorEntity, buildingSO, buildingData);
+                if (!_em.HasComponent<EnergySource>(_inspectorEntity))   // an ATP harvester stores nothing
+                    AddStorageUpgradeSection(_inspectorEntity, buildingSO, buildingData);
                 AddInputUpgradeSection(_inspectorEntity, buildingSO, buildingData);
             }
 
@@ -1277,6 +1278,18 @@ namespace MobileIdleBuilder
 
         // ── Feeding by reach (Biology) ─────────────────────────────────────────
 
+        /// <summary>The selected building's ring (if it eats) and lines to what it eats from and feeds.</summary>
+        private void ShowSelectedFeeding(Entity entity, LivingBuilding living, int cellX, int cellY)
+        {
+            var gr = GetGridRenderer();
+            if (gr == null || cellX < 0) return;
+            float cs   = gr.CellSize;
+            int   type = _em.GetComponentData<BuildingData>(entity).BuildingType;
+            if (living.Reach > 0f)
+                EnsureRadiusIndicator()?.Show(new Vector3(cellX * cs, 0f, cellY * cs), (living.Reach + 0.5f) * cs, FeedLines.ColorOf(type));
+            EnsureConnectionRenderer()?.Show(FeedLines.ForPlaced(_em, cs, entity, feeds: true));
+        }
+
         /// <summary>
         /// In a living world: shows on the map how far this building takes food from, and lets the player choose what
         /// happens to items nothing needs: sold to Maxwell's Demon, or kept in the inventory.
@@ -1285,7 +1298,16 @@ namespace MobileIdleBuilder
         {
             if (!_em.HasComponent<LivingBuilding>(entity)) return;
             var living = _em.GetComponentData<LivingBuilding>(entity);
-            if (living.Reach > 0f) ShowSelectedPowerRadius(cellX, cellY, 1, 1, living.Reach, 0f);
+            ShowSelectedFeeding(entity, living, cellX, cellY);
+
+            if (_em.HasComponent<EnergySource>(entity))
+            {
+                float gives = _em.GetComponentData<EnergySource>(entity).PerRate * _em.GetComponentData<CollectorData>(entity).OutputRate;
+                AddInspectorRow(_inspectorRecipes, Loc.Ui("Gives {0:0.#} energy", gives));
+                return;   // no items to sell or keep
+            }
+            if (living.EnergyUse > 0f)
+                AddInspectorRow(_inspectorRecipes, Loc.Ui("Uses {0:0.#} energy", living.EnergyUse));
 
             var row = _ui.Take<VisualElement>(_inspectorRecipes, "spare-row");
             row.AddToClassList("filter-row");

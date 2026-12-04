@@ -14,16 +14,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: 'Your first carbohydrate. The other pools work the same way: peptides make
-      protein, lipids make membranes, and nucleotides with ATP make nucleic acid.'
+    text: 'Your first glycoprotein: two things you grew, joined into something new.
+      Cells are built this way, one combination at a time.'
     portrait: {fileID: 0}
     pauseGame: 1
     highlightTarget: 
     action: 
   - speakerName: The Architect
-    text: 'Buildings feed each other too, so place them within reach. Sell proteins,
-      carbohydrates and membranes and the path to Metallurgy opens: the bar at the
-      top counts them.'
+    text: Research opens the next pools. Every building uses energy, so add more
+      ATP Springs as you grow. The lightning button at the top shows who feeds whom.
+    portrait: {fileID: 0}
+    pauseGame: 0
+    highlightTarget: 
+    action: 
+  - speakerName: The Architect
+    text: Sell what you make, and the bar at the top counts the way to Metallurgy.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

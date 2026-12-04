@@ -26,6 +26,7 @@ MonoBehaviour:
   baseCraftTime: 2.5
   manualCraftTime: 2.5
   collectorSeconds: 2.5
+  energySupply: 0
   openingChain: 1
   powerCostIsDynamic: 0
   fixedPowerCostEV: 0

@@ -33,6 +33,7 @@ MonoBehaviour:
   influenceRadiusTiles: 0
   linkRadiusTiles: 0
   reachTiles: 0
+  energyUse: 0
   isSpring: 1
   streamFlow: 10
   flowDraw: 0
