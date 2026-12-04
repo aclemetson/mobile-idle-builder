@@ -108,15 +108,15 @@ Shipped in the repo:
   fails the iOS build when the built Info.plist has fewer than 40 `SKAdNetworkIdentifier` entries or no
   `NSUserTrackingUsageDescription`.
 - **App privacy manifest (f5):** the same post-process writes `PrivacyInfo.xcprivacy` into the main app
-  target's resources: `NSPrivacyTracking` true (IDFA through LevelPlay after the ATT yes), no tracking
-  domains (the IronSource pod lists its own), no required-reason APIs (our native plugins use none; Unity's
+  target's resources: no `NSPrivacyTracking` or tracking domains (Apple rejected tracking = true with an empty
+  list in build 0.6.277, ITMS-91064; the ad pods list none either), no required-reason APIs (our native plugins use none; Unity's
   UnityFramework manifest covers the engine's), and the collected data types from
   `store-privacy-declarations.md`. Change `IOSPrivacyManifest.DataTypes` with that table.
 - The CocoaPods `pod install` already runs in the iOS archive script, so LevelPlay's pods are picked up.
 
-Still to verify on the first TestFlight build: the prompt appears once on first launch, `SKAdNetworkItems`
-is in the built Info.plist, and the IronSource pod's `PrivacyInfo.xcprivacy` is in the archive. Store
-answers: `docs/runbooks/store-privacy-declarations.md`.
+Checked in build 0.6.277 (2026-12-04): `SKAdNetworkItems` is in the built Info.plist (82 ids) and the
+IronSource pod's `PrivacyInfo.xcprivacy` is in the archive. Still to verify on a TestFlight build: the prompt
+appears once, after a yes to personalised ads. Store answers: `docs/runbooks/store-privacy-declarations.md`.
 
 ## 6. Turn it on
 

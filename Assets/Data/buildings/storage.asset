@@ -17,7 +17,7 @@ MonoBehaviour:
   description: 'Place it on a stream. It keeps a set number of each element going
     round a loop: the channel from its side output, past your buildings and back
     onto the stream above it. What the loop does not need carries straight on.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 5bfd95c575834914fbdc0914bf2c59ab, type: 3}
   prefab: {fileID: 0}
   buildingId: 31
   tier: 1

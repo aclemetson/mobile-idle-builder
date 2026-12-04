@@ -32,6 +32,36 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(12, buildings);
         }
 
+        [TestCase("spring")]
+        [TestCase("element_harvester")]
+        [TestCase("molecular_synthesizer")]
+        [TestCase("electrolyzer")]
+        [TestCase("combustor")]
+        [TestCase("sabatier_reactor")]
+        [TestCase("photobioreactor")]
+        [TestCase("compound_synthesizer")]
+        [TestCase("catalytic_reactor")]
+        [TestCase("organic_synthesizer")]
+        [TestCase("storage")]
+        [TestCase("calorimeter")]
+        public void ChemistryBuilding_IsACrystal(string id)
+        {
+            foreach (var guid in UnityEditor.AssetDatabase.FindAssets("t:BuildingSO"))
+            {
+                var b = UnityEditor.AssetDatabase.LoadAssetAtPath<BuildingSO>(UnityEditor.AssetDatabase.GUIDToAssetPath(guid));
+                if (b.id != id) continue;
+                Assert.IsTrue(CrystalStructure.Handles(b.structureKind), b.structureKind.ToString());
+                return;
+            }
+            Assert.Fail("no such building");
+        }
+
+        [TestCase(0, 0, 0f)]
+        [TestCase(3, 12, 0.25f)]
+        [TestCase(20, 12, 1f)]
+        public void StorageLight_FollowsHowFullItsLoopIs(int have, int want, float light) =>
+            Assert.AreEqual(light, CrystalStructure.LoopFill(have, want), 1e-5f);
+
         [Test]
         public void CrystalShader_IsAlwaysIncluded()
         {

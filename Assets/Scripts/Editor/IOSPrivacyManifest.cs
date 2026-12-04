@@ -17,15 +17,15 @@ namespace MobileIdleBuilder.Editor
     ///
     /// Unity writes a PrivacyInfo.xcprivacy for UnityFramework (the engine's required-reason APIs, such as
     /// PlayerPrefs on NSUserDefaults), and the IronSource and GoogleSignIn pods bring their own. The app target
-    /// had none, so nothing declared that the app tracks (IDFA through LevelPlay, after the ATT yes) or which data
-    /// it collects. This manifest says that, and Xcode's privacy report merges all of them.
+    /// had none, so nothing declared which data the app collects, or that the device id is used for tracking (IDFA
+    /// through LevelPlay, after the ATT yes). This manifest says that, and Xcode's privacy report merges all of them.
     ///
     /// <see cref="DataTypes"/> must match "App Store Connect: App Privacy" in
     /// docs/runbooks/store-privacy-declarations.md: change both together.
     ///
     /// The native plugins in Assets/Plugins/iOS call no required-reason API, so NSPrivacyAccessedAPITypes is
-    /// empty. A plugin that starts using one (NSUserDefaults, file timestamps, system boot time, disk space)
-    /// must add its reason here.
+    /// left out (Apple rejects an empty list). A plugin that starts using one (NSUserDefaults, file timestamps,
+    /// system boot time, disk space) must add the key with its reason here.
     /// </summary>
     public static class IOSPrivacyManifest
     {
@@ -59,17 +59,22 @@ namespace MobileIdleBuilder.Editor
         /// <summary>One entry per Apple data type; see the store-privacy-declarations table.</summary>
         public static readonly DataType[] DataTypes =
         {
-            new DataType("UserID",             linked: true,  tracking: false, Functionality),
+            new DataType("UserID",             linked: true,  tracking: false, Functionality, Analytics),
             new DataType("Name",               linked: true,  tracking: false, Functionality),
+            // In the Google or Apple sign-in token sent to UGS Authentication.
+            new DataType("EmailAddress",       linked: true,  tracking: false, Functionality),
             new DataType("PurchaseHistory",    linked: true,  tracking: false, Functionality, Analytics),
-            new DataType("ProductInteraction", linked: true,  tracking: false, Analytics),
+            new DataType("ProductInteraction", linked: true,  tracking: false, Analytics, Advertising),
             new DataType("AdvertisingData",    linked: true,  tracking: false, Advertising),
             new DataType("GameplayContent",    linked: true,  tracking: false, Functionality),
+            // From the IP address: Unity Gaming Services and the ad networks.
+            new DataType("CoarseLocation",     linked: true,  tracking: false, Functionality, Analytics, Advertising),
             // The push token (app functionality) and the IDFA, only after the ATT yes (tracking).
-            new DataType("DeviceID",           linked: true,  tracking: true,  Advertising, Functionality),
-            new DataType("CrashData",          linked: false, tracking: false, Functionality),
-            new DataType("PerformanceData",    linked: false, tracking: false, Functionality),
-            new DataType("OtherDiagnosticData", linked: false, tracking: false, Functionality),
+            new DataType("DeviceID",           linked: true,  tracking: true,  Advertising, Functionality, Analytics),
+            new DataType("CrashData",          linked: false, tracking: false, Functionality, Analytics),
+            // Linked: UGS Analytics sends these with the player id.
+            new DataType("PerformanceData",    linked: true,  tracking: false, Functionality, Analytics, Advertising),
+            new DataType("OtherDiagnosticData", linked: true, tracking: false, Functionality, Analytics),
         };
 
         /// <summary>The PrivacyInfo.xcprivacy plist for the app target.</summary>
@@ -79,11 +84,10 @@ namespace MobileIdleBuilder.Editor
             sb.Append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
             sb.Append("<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n");
             sb.Append("<plist version=\"1.0\">\n<dict>\n");
-            // Tracking happens only through the ad SDK, after the ATT yes. Its pod's manifest lists its own
-            // tracking domains, so the app lists none.
-            sb.Append("\t<key>NSPrivacyTracking</key>\n\t<true/>\n");
-            sb.Append("\t<key>NSPrivacyTrackingDomains</key>\n\t<array/>\n");
-            sb.Append("\t<key>NSPrivacyAccessedAPITypes</key>\n\t<array/>\n");
+            // No NSPrivacyTracking or NSPrivacyTrackingDomains: Apple rejects tracking = true with no domains
+            // (ITMS-91064, build 0.6.277; see TN3181), and iOS blocks every listed domain until the ATT yes, which
+            // could stop ads for players who decline. The ad pods list no domains either. The device id's own
+            // tracking flag below still declares the IDFA.
             sb.Append("\t<key>NSPrivacyCollectedDataTypes</key>\n\t<array>\n");
             foreach (var t in DataTypes)
             {

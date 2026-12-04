@@ -14,13 +14,15 @@ namespace MobileIdleBuilder.Tests
         static XElement ValueOf(XElement dict, string key) =>
             dict.Elements("key").First(k => k.Value == key).ElementsAfterSelf().First();
 
+        // Apple's TN3181: an empty list is invalid, and tracking = true needs at least one domain (ITMS-91064).
         [Test]
-        public void Manifest_IsAPlist_ThatDeclaresTracking_AndNoRequiredReasonApis()
+        public void Manifest_HasNoKeysAppleRejects()
         {
             var dict = RootDict();
-            Assert.AreEqual("true", ValueOf(dict, "NSPrivacyTracking").Name.LocalName);
-            Assert.IsEmpty(ValueOf(dict, "NSPrivacyTrackingDomains").Elements());
-            Assert.IsEmpty(ValueOf(dict, "NSPrivacyAccessedAPITypes").Elements());
+            var keys = dict.Elements("key").Select(k => k.Value).ToList();
+            CollectionAssert.DoesNotContain(keys, "NSPrivacyTracking");
+            CollectionAssert.DoesNotContain(keys, "NSPrivacyTrackingDomains");
+            Assert.IsEmpty(dict.Descendants("array").Where(a => !a.HasElements), "empty arrays");
         }
 
         [Test]
@@ -34,6 +36,7 @@ namespace MobileIdleBuilder.Tests
                 "NSPrivacyCollectedDataTypeUserID", "NSPrivacyCollectedDataTypeName",
                 "NSPrivacyCollectedDataTypePurchaseHistory", "NSPrivacyCollectedDataTypeProductInteraction",
                 "NSPrivacyCollectedDataTypeAdvertisingData", "NSPrivacyCollectedDataTypeGameplayContent",
+                "NSPrivacyCollectedDataTypeCoarseLocation", "NSPrivacyCollectedDataTypeEmailAddress",
                 "NSPrivacyCollectedDataTypeDeviceID", "NSPrivacyCollectedDataTypeCrashData",
                 "NSPrivacyCollectedDataTypePerformanceData", "NSPrivacyCollectedDataTypeOtherDiagnosticData",
             }, types, "keep in step with docs/runbooks/store-privacy-declarations.md");
@@ -42,7 +45,7 @@ namespace MobileIdleBuilder.Tests
                 Assert.IsNotEmpty(ValueOf(e, "NSPrivacyCollectedDataTypePurposes").Elements("string"),
                                   ValueOf(e, "NSPrivacyCollectedDataType").Value);
 
-            // Only the device id (IDFA after the ATT yes) is used for tracking; diagnostics are not linked.
+            // Only the device id (IDFA after the ATT yes) is used for tracking; crash reports are not linked.
             var device = entries.Single(e => ValueOf(e, "NSPrivacyCollectedDataType").Value.EndsWith("DeviceID"));
             Assert.AreEqual("true", ValueOf(device, "NSPrivacyCollectedDataTypeTracking").Name.LocalName);
             Assert.AreEqual(1, entries.Count(e => ValueOf(e, "NSPrivacyCollectedDataTypeTracking").Name.LocalName == "true"));

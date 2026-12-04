@@ -73,6 +73,9 @@ Building and belt editing that works with fingers, a startup that keeps your acc
 - **QA lane**: a QA build variant and workflow, off until its setup is done (#703). QA and production builds compile again (#708).
 - **Tester tools**: Discord `/wipe` resets internal testers' progress at a set time (#708); game speed and prestige snapshots in the dev console (#699). `time button on` adds a clock button that switches 20x speed on and off. A prestige test plan page lists every run that breaks a wall.
 
+### Chemistry (December 2026)
+- **Crystal buildings**: all 12 Chemistry buildings are growing crystals that form what they make, with new Builder icons (#727).
+
 ### Biology (c1 and c4, December 2026)
 - **Living world**: Biology starts empty, buildings feed by reach instead of belts, and floating ATP powers each craft (#717). New tutorial up to the first Glycoprotein (#716, #717).
 - **The climb**: from the first bacterium to early humans, who open Metallurgy. Population is retired and refunded (#718).
