@@ -282,6 +282,7 @@ namespace MobileIdleBuilder
         {
             StopPulseRoutine();
             tutorialHighlighter?.ClearHighlight();
+            _dialogueHighlight = false;
             hudController?.HideTutorialHint();
             _pendingHintText = null;
             CancelHintReveal();
@@ -334,15 +335,7 @@ namespace MobileIdleBuilder
             }
 
             // World highlight
-            switch (enter.highlightMode)
-            {
-                case HighlightMode.Full:
-                    tutorialHighlighter?.ShowHighlight(enter.highlightTarget);
-                    break;
-                case HighlightMode.VisualOnly:
-                    tutorialHighlighter?.ShowVisualOnly(enter.highlightTarget);
-                    break;
-            }
+            ShowStepHighlight(enter);
 
             // UI button pulse
             if (!string.IsNullOrEmpty(enter.pulseButtonId))
@@ -439,17 +432,51 @@ namespace MobileIdleBuilder
             _hintReveal = null;
         }
 
+        // True while the highlight on screen was set by a dialogue line rather than by the step.
+        private bool _dialogueHighlight;
+
+        /// <summary>
+        /// Every dialogue line, and the dialogue closing, asks for a highlight; empty means none. That only takes down
+        /// a highlight a line put up: clearing the step's own lost its glow and the orientation of its spot
+        /// (the Atom Generator no longer started turned the right way).
+        /// </summary>
         private void OnHighlightRequested(string target)
         {
             if (string.IsNullOrEmpty(target))
             {
+                if (!_dialogueHighlight) return;
+                _dialogueHighlight = false;
                 tutorialHighlighter?.ClearHighlight();
+                ShowStepHighlight(CurrentOnEnter());
                 return;
             }
             if (target == "btn-research")
                 StartPulseButton("btn-research");
             else
+            {
+                _dialogueHighlight = true;
                 tutorialHighlighter?.ShowHighlight(target);
+            }
+        }
+
+        private TutorialOnEnter CurrentOnEnter()
+        {
+            var steps = TutorialFlowSO.Current?.steps;
+            return _wasActive && steps != null && _lastStepIndex >= 0 && _lastStepIndex < steps.Length
+                ? steps[_lastStepIndex].onEnter : null;
+        }
+
+        private void ShowStepHighlight(TutorialOnEnter enter)
+        {
+            switch (enter?.highlightMode)
+            {
+                case HighlightMode.Full:
+                    tutorialHighlighter?.ShowHighlight(enter.highlightTarget);
+                    break;
+                case HighlightMode.VisualOnly:
+                    tutorialHighlighter?.ShowVisualOnly(enter.highlightTarget);
+                    break;
+            }
         }
 
         private void OnActionTriggered(string action)

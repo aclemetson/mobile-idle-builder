@@ -19693,6 +19693,32 @@
       ]
     },
     {
+      "id": "bio_tut_welcome",
+      "lines": [
+        { "speaker_name": "The Architect", "text": "Welcome to the living world. The pools around you hold the molecules Chemistry taught you to make. Now they gather by themselves.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" },
+        { "speaker_name": "The Architect", "text": "Belts are back, and so is Maxwell's Demon. Let us grow your first carbohydrate.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+      ]
+    },
+    {
+      "id": "bio_tut_harvester",
+      "lines": [
+        { "speaker_name": "The Architect", "text": "I have set aside enough entropy for your first two buildings. Start with an Organic Harvester on the Sugar Pool: it draws out glucose.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+      ]
+    },
+    {
+      "id": "bio_tut_synth",
+      "lines": [
+        { "speaker_name": "The Architect", "text": "Glucose is fuel. Chained together it becomes a carbohydrate, worth far more. The Biosynthesizer does the chaining.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+      ]
+    },
+    {
+      "id": "bio_tut_next",
+      "lines": [
+        { "speaker_name": "The Architect", "text": "Your first carbohydrate. The other pools work the same way: peptides make protein, lipids make membranes, and nucleotides with ATP make nucleic acid.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" },
+        { "speaker_name": "The Architect", "text": "Send proteins, carbohydrates and membranes to the Demon and the path to Metallurgy opens. The bar at the top counts them. When you are ready, Cell Biology puts them together into the first cell.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+      ]
+    },
+    {
       "id": "met_tut_welcome",
       "lines": [
         { "speaker_name": "The Architect", "text": "Welcome to the foundry. Here ores are mined, not made, and Maxwell's Demon is back to turn what you smelt into entropy.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" },
@@ -21087,6 +21113,23 @@
       ],
       "chapters": [
         { "id": "water_cycle", "first_step": "chem_cycle_grant" }
+      ]
+    },
+    {
+      "id": "tutorial_biology",
+      "world": "world_biology",
+      "completion_message": "Biology tutorial complete. Life is yours to grow.",
+      "steps": [
+        { "id": "bio_welcome", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "bio_tut_welcome"} },
+        { "id": "bio_research", "hint": "Open Research and study the Biology Lab again.", "advance_condition": {"type": "ResearchUnlocked", "research_id": "biology_lab"}, "on_enter": {"pulse_button_id": "btn-research"} },
+        { "id": "bio_grant", "hint": "", "advance_condition": {"type": "Auto"}, "on_enter": {}, "reward_entropy": 1600000 },
+        { "id": "bio_place_harvester", "hint": "Place an Organic Harvester on the glowing Sugar Pool.", "advance_condition": {"type": "BuildingMin", "building_id": "organic_harvester", "min_count": 1}, "on_enter": {"dialogue_id": "bio_tut_harvester", "pulse_button_id": "btn-place-organic_harvester", "highlight_target": "spot:organic_harvester@3,3,1", "highlight_mode": "Full"} },
+        { "id": "bio_place_synth", "hint": "Place a Biosynthesizer on the glowing tile.", "advance_condition": {"type": "BuildingMin", "building_id": "biosynthesizer", "min_count": 1}, "on_enter": {"dialogue_id": "bio_tut_synth", "pulse_button_id": "btn-place-biosynthesizer", "highlight_target": "spot:biosynthesizer@9,3,2", "highlight_mode": "Full"} },
+        { "id": "bio_set_carbohydrate", "hint": "Tap the Biosynthesizer and set it to Carbohydrate.", "advance_condition": {"type": "BuildingRecipeSet", "building_id": "biosynthesizer", "recipe_id": 194}, "on_enter": {"highlight_target": "biosynthesizer", "highlight_mode": "VisualOnly"} },
+        { "id": "bio_link_synth", "hint": "Belt the Organic Harvester's output to the Biosynthesizer.", "advance_condition": {"type": "ConveyorLinked", "from_building_id": "organic_harvester", "building_id": "biosynthesizer", "min_count": 1}, "on_enter": {"pulse_button_id": "btn-place-conveyor", "highlight_target": "route:organic_harvester>biosynthesizer", "highlight_mode": "Full"} },
+        { "id": "bio_link_demon", "hint": "Belt the Biosynthesizer's output to Maxwell's Demon.", "advance_condition": {"type": "ConveyorLinked", "from_building_id": "biosynthesizer", "building_id": "maxwells_demon", "min_count": 1}, "on_enter": {"pulse_button_id": "btn-place-conveyor", "highlight_target": "route:biosynthesizer>maxwells_demon", "highlight_mode": "Full"} },
+        { "id": "bio_first_carbohydrate", "hint": "The Biosynthesizer is chaining glucose. Wait for your first carbohydrate.", "advance_condition": {"type": "ItemCraftedMin", "items": [{"item_id": 166, "quantity": 1}]}, "on_enter": {"highlight_target": "biosynthesizer", "highlight_mode": "VisualOnly"} },
+        { "id": "bio_next", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "bio_tut_next"} }
       ]
     },
     {

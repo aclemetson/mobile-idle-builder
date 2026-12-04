@@ -139,6 +139,8 @@ C1 shipped only the three *new* compounds (CO2, table salt, sulfuric acid). Wate
 
 ## World 3 — Biology
 
+> **Tutorial (2026-12-03):** `tutorial_biology` in `world_tutorials`, 10 steps: Harvester on the Sugar Pool (3,3), Biosynthesizer (9,3) set to Carbohydrate, belt to it, belt up to the Demon. The spots depend on `site_bio_lab`'s seeded fields and the 14x14 start area (`BiologyTutorialTests`). `bio_research` passes by itself on a first arrival; after a prestige it sends the player to study the Biology Lab again. Play it with `block fresh bio_cells`, then `visit return`.
+
 **Unlock (BUILT):** `biology_lab` research, **10M e**, prereq `biochem_precursors`. `world_biology.prereq_unlock_ids = ["biology_lab"]`, `unlock_cost 0`. Opens the Biology world + `site_bio_lab` + Organic Harvester + Biosynthesizer. `ResearchBranch.Biology` added; `ItemCategory.Biomolecule`/`CellPart`/`Organism` added (full split).
 
 **Fields (drop new `OrganicCompound` items):**

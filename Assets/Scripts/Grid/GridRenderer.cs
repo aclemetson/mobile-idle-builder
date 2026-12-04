@@ -570,9 +570,11 @@ namespace MobileIdleBuilder
         /// <summary>Clears all tutorial highlight cells, restoring each to its normal colour.</summary>
         public void ClearTutorialHighlightCell()
         {
-            foreach (var c in _tutorialHighlightCells)
-                RestoreCell(c.x, c.y);
+            // Emptied first: RestoreCell paints a cell still in the set amber again.
+            var cells = new List<Vector2Int>(_tutorialHighlightCells);
             _tutorialHighlightCells.Clear();
+            foreach (var c in cells)
+                RestoreCell(c.x, c.y);
         }
 
         // ---- Helpers ----
