@@ -32,6 +32,8 @@ namespace MobileIdleBuilder
             FastForward,
             // Evolution menu (Biology)
             Evolution,
+            // Dev console time button
+            Clock,
         }
 
         public const string UssClass     = "glyph-icon";
@@ -143,6 +145,7 @@ namespace MobileIdleBuilder
                 case Kind.Settings:      DrawSettings(p, c, h);      break;
                 case Kind.FastForward:   DrawFastForward(p, c, h);   break;
                 case Kind.Evolution:     DrawEvolution(p, c, h);     break;
+                case Kind.Clock:         DrawClock(p, c, h);         break;
             }
         }
 
@@ -173,6 +176,13 @@ namespace MobileIdleBuilder
                 p.LineTo(P(c, h, 0.5f, y));
                 p.Stroke();
             }
+        }
+
+        /// <summary>Clock: a round face with the hands at four o'clock.</summary>
+        static void DrawClock(Painter2D p, Vector2 c, float h)
+        {
+            Circle(p, c, 0.84f * h);
+            Poly(p, c, h, false, 0f, -0.5f, 0f, 0f, 0.35f, 0.2f);
         }
 
         /// <summary>Fast-forward: two filled triangles pointing right, touching at the middle.</summary>

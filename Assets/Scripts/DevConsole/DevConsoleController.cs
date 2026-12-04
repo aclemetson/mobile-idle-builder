@@ -53,6 +53,7 @@ namespace MobileIdleBuilder.Dev
         // ── Commands ──────────────────────────────────────────────────────────
 
         private DevCommandRegistry _registry;
+        private DevTimeButton      _timeButton;
 
         // ── Singleton ─────────────────────────────────────────────────────────
 
@@ -70,6 +71,7 @@ namespace MobileIdleBuilder.Dev
             s_Instance = this;
             DontDestroyOnLoad(gameObject);
             SceneManager.sceneLoaded += OnSceneLoaded;
+            _timeButton = gameObject.AddComponent<DevTimeButton>();
         }
 
         void OnEnable()
@@ -1580,6 +1582,12 @@ namespace MobileIdleBuilder.Dev
                     ? "Game speed 1x (normal). 'time <x>' speeds it up."
                     : $"Game speed {DevTimeScale.Requested:0.##}x requested, {DevTimeScale.Measured:0.##}x measured " +
                       "(game seconds per real second, last 2 s; lower means the frame rate can't keep up).");
+
+            _registry.Register("time button on", "Show a clock button that switches between 20x and normal speed",
+                _ => { _timeButton.SetShown(true); return "Time button shown. Tap it for 20x, again for 1x."; });
+
+            _registry.Register("time button off", "Hide the clock button (the game speed stays as it is)",
+                _ => { _timeButton.SetShown(false); return "Time button hidden."; });
 
             _registry.Register("time <x>", $"Run the game x times faster ({DevTimeScale.MinScale}-{DevTimeScale.MaxScale}); timers and crafting keep pace. 'away <s>' skips idle time",
                 args =>

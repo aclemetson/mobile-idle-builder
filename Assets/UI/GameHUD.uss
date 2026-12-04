@@ -2004,6 +2004,33 @@
     padding: 0;
 }
 
+/* Dev console "time button on" (DevTimeButton): left of the Surge icon slot. Green while sped up. */
+.dev-time-btn {
+    position: absolute;
+    right: 88px;
+    top: 15%;
+    width: 60px;
+    height: 60px;
+    margin: 0;
+    padding: 0;
+    border-radius: 30px;
+    border-width: 2px;
+    border-color: var(--color-primary);
+    background-color: rgba(10, 14, 26, 0.92);
+    color: var(--color-primary);
+}
+
+.dev-time-btn--on {
+    border-color: var(--color-success);
+    background-color: rgba(0, 90, 45, 0.92);
+    color: var(--color-success);
+}
+
+.dev-time-btn > .glyph-icon {
+    width: 30px;
+    height: 30px;
+}
+
 /* Brief "pop" when the icon reappears (toggled for one frame by the controller). */
 .surge-offer-btn--pop {
     scale: 1.15 1.15;
