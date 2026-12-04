@@ -9,6 +9,7 @@
 > Physics particles and atoms reworked into energy constructs (EnergyGlow) 2026-11-29.
 > The eleven Physics buildings reworked into energy constructs (EnergyConstructStructure) 2026-11-29.
 > Chemistry storm sky (ChemSky), energy molecules and molecule icons rendered from them 2026-11-29.
+> Chemistry buildings became growing crystals (CrystalStructure) 2026-12-04.
 
 How buildings and field structures are rendered, and the art direction they should follow.
 Read this when touching structure visuals, procedural geometry, or shaders.
@@ -446,7 +447,8 @@ door fixtures and a flare on the production tick (DROP in `RecipeProcessData.Pro
   uv.y as the distance from the centre, so the light ripples move outward. Concepts (A rock pool, B wellhead, C geyser,
   D crystal) were built in Blender 2026-11-22; the player chose A.
 - **Stream joins (2026-11-29)**: a Spring's spill flares to exactly the channel's width (`WaterWidthFrac`) at the cell edge; a Spring or Storage output pouring into a stream tile that already has a way in is drawn as a junction arm (`ConveyorVisualizer.CollectSourceSides`); every ribbon's end cross-sections use the exact travel direction, so bends meet the next tile along the edge (they used to tilt a few degrees, leaving a wedge gap); and `StreamWater` is fully opaque (`_Alpha` 1), since at 0.95 the bright gaps between grid tiles showed through where water pieces meet.
-- **Chemistry art direction (2026-11-29)**: Chemistry is macroscopic, so its buildings are **real equipment** (steel, brass,
+- **Chemistry art direction (2026-11-29, replaced by the crystals below on 2026-12-04; the game no longer builds the Calorimeter,
+  real-equipment and cycle models described here, but their code is still in the project)**: Chemistry is macroscopic, so its buildings are **real equipment** (steel, brass,
   copper, glass, ceramic) and the energy of each process is drawn in the field-skin language (`FieldEnergy` shader).
   Concepts: `scripts/calorimeter_concepts/` and `scripts/chem_buildings/` (renders gitignored). `FieldEnergyAccent`
   (in `ChemEquipmentStructure.cs`) puts a shared field-concept mesh (`FieldEnergyMeshBuilder.GetShared`) on a building
@@ -476,9 +478,11 @@ door fixtures and a flare on the production tick (DROP in `RecipeProcessData.Pro
   ribbon (uv.y, repeating a whole number of times per cell) that scroll with `_BeltPhase`, so the light moves with the items
   and bends never shear it. `ConveyorVisualizer.GetStreamMaterial` falls back to the blue-recoloured lattice if the shader is
   missing. Fallback look if F2 doesn't work out: concept F1 (rippled current, foam streaks along the flow).
-- **Chemistry crystals (2026-12-04, replaces the real equipment above once wired in)**: each building is a different growing
+- **Chemistry crystals (2026-12-04, all 12 Chemistry buildings)**: each building is a different growing
   mineral doing its own reaction (`CrystalStructure`, one class switching on kind). Approved mockups:
-  `scripts/chem_matter/mockup_chem_crystal.py`. Not in the game yet: only the dev scene shows them. `CrystalMeshBuilder` makes
+  `scripts/chem_matter/mockup_chem_crystal.py`. On a real building the crystal shows what its recipe makes (`RecipeOutputSlot`),
+  Storage fills with light as its loop fills (ring green while the loop runs a complete cycle, amber otherwise) and the
+  Calorimeter heats up with its burn rate. Crystals get ground arrows, no port holes. `CrystalMeshBuilder` makes
   the meshes in code and the `Crystal` shader (always included) lights and moves them: light climbs with craft progress, and
   highlights take the stone's own colour (white turns grey on dark stone). `CraftWatch` reads the craft for both this and Biology.
   Preview: `Assets/Scenes/Dev/ChemBuildingPreview.unity`, then Play (1 crystals, 2 Physics, 3 Demon, 4 molecules; same

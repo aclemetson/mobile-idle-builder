@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Organic Synthesizer
   description: 'Assembles carbon chains and the biochemical precursors of life: hydrocarbons,
     alcohols, sugars, amino acids, fatty acids, and nucleotides.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: a950558f5f3a5984196c444a4328cdf8, type: 3}
   prefab: {fileID: 0}
   buildingId: 18
   tier: 3
@@ -70,7 +70,7 @@ MonoBehaviour:
   recipeModeLabels: []
   recipeModePrefixes: []
   footprint: {x: 1, y: 1}
-  structureKind: 4
+  structureKind: 32
   ports:
   - portType: 0
     localCell: {x: 0, y: 0}

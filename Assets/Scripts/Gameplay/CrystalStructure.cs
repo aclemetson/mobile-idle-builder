@@ -17,7 +17,10 @@ namespace MobileIdleBuilder
 
         static readonly int ChargeId = Shader.PropertyToID("_Charge"), FlashId = Shader.PropertyToID("_Flash");
         static readonly int LifeId = Shader.PropertyToID("_Life"), PulseId = Shader.PropertyToID("_Pulse");
+        static readonly int TintId = Shader.PropertyToID("_BaseColor");
         static readonly Dictionary<string, Mesh> s_Meshes = new();
+        static readonly Color LoopRunning = Hex(0x7CFF9A), LoopIdle = Hex(0xFFB340);   // Storage's ring
+        const float FlareGap = 0.35f, HeatFollow = 1.5f, ProductCheckSeconds = 0.5f;
 
         public static readonly Color BodyColor = Color.white;
 
@@ -43,14 +46,24 @@ namespace MobileIdleBuilder
         Shader     _shader;
         CraftWatch _craft;
         Material   _glow;
-        Transform  _mover, _orbit;
+        Transform  _mover, _orbit, _fieldGlow;
         FieldEnergyAccent _energy;
         Color _field;
         float _life = 1f, _charge, _since = Mathf.Infinity;
 
-        /// <summary><paramref name="outputDir"/>: the side a Spring's stream leaves by (0 N, 1 E, 2 S, 3 W).</summary>
-        public void Initialize(Entity entity, BuildingStructureKind kind, Color fieldColor, int outputDir = 2)
+        World    _world;
+        Entity   _entity;
+        Material _water;
+        int      _burned = -1, _productA = -1, _productB = -1;
+        float    _burnRate, _nextProductCheck;
+
+        /// <summary><paramref name="outputDir"/>: the side a Spring's stream leaves by (0 N, 1 E, 2 S, 3 W), and
+        /// <paramref name="water"/> the streams' own material, so its water runs on into them.</summary>
+        public void Initialize(Entity entity, BuildingStructureKind kind, Color fieldColor, int outputDir = 2, Material water = null)
         {
+            _entity = entity;
+            _world  = entity == Entity.Null ? null : World.DefaultGameObjectInjectionWorld;
+            _water  = water;
             _kind   = kind;
             _field  = fieldColor;
             _craft  = new CraftWatch(entity);
@@ -89,6 +102,79 @@ namespace MobileIdleBuilder
         {
             _craft.Set(progress, working);
             if (finished) Finish();
+        }
+
+        /// <summary>An Extractor placed before its field had spawned takes the field's colour late.</summary>
+        public void SetFieldColor(Color color)
+        {
+            if (_kind != BuildingStructureKind.Extractor) return;
+            _field = color;
+            _energy?.SetColor(color);
+            if (_fieldGlow != null) Destroy(_fieldGlow.gameObject);
+            _fieldGlow = FieldGlow();
+        }
+
+        // ── The real building ─────────────────────────────────────────────────
+
+        void Watch(float dt)
+        {
+            if (_world == null || !_world.IsCreated || !_world.EntityManager.Exists(_entity)) return;   // dev scene: SetPreviewState
+            var em = _world.EntityManager;
+            switch (_kind)
+            {
+                case BuildingStructureKind.Spring:      _craft.Set(1f, true);  break;
+                case BuildingStructureKind.Storage:     WatchLoop(em);         break;
+                case BuildingStructureKind.Calorimeter: WatchBurning(em, dt);  break;
+                default:
+                    if (_craft.Poll()) Finish();
+                    WatchProducts(em);
+                    break;
+            }
+        }
+
+        // Storage fills with light as its loop fills; the ring is green while the loop runs a complete cycle.
+        void WatchLoop(EntityManager em)
+        {
+            if (!em.HasComponent<StorageStatus>(_entity)) return;
+            var status = em.GetComponentData<StorageStatus>(_entity);
+            int have = 0, want = 0;
+            if (em.HasBuffer<StorageLoopCount>(_entity))
+                foreach (var row in em.GetBuffer<StorageLoopCount>(_entity, true))
+                {
+                    have += Mathf.Min(row.Have, row.Want);
+                    want += row.Want;
+                }
+            _craft.Set(LoopFill(have, want), status.Closed != 0);
+            bool running = status.Closed != 0 && status.Cycle > 0 && status.OverList == 0;
+            if (_glow != null) _glow.SetColor(TintId, running ? LoopRunning : LoopIdle);
+        }
+
+        public static float LoopFill(int have, int want) => want <= 0 ? 0f : Mathf.Clamp01((float)have / want);
+
+        // The Calorimeter heats up with its burn rate and flares as it burns.
+        void WatchBurning(EntityManager em, float dt)
+        {
+            if (dt <= 0f || !em.HasComponent<SinkActivity>(_entity)) return;
+            int burned = em.GetComponentData<SinkActivity>(_entity).Burned;
+            int now = _burned < 0 ? 0 : Mathf.Max(0, burned - _burned);   // a loaded save doesn't flare
+            _burned = burned;
+            _burnRate = Mathf.Lerp(_burnRate, now / dt, 1f - Mathf.Exp(-HeatFollow * dt));
+            float heat = CalorimeterStructure.HeatFromRate(_burnRate);
+            _craft.Set(heat, heat > 0.02f);
+            if (now > 0 && _since > FlareGap) Finish();
+        }
+
+        void WatchProducts(EntityManager em)
+        {
+            if (_products.Count == 0 || Time.time < _nextProductCheck) return;
+            _nextProductCheck = Time.time + ProductCheckSeconds;
+            if (!em.HasBuffer<RecipeOutputSlot>(_entity)) return;
+            var made = em.GetBuffer<RecipeOutputSlot>(_entity, true);
+            int a = made.Length > 0 ? made[0].ItemID : -1, b = made.Length > 1 ? made[1].ItemID : -1;
+            if (a == _productA && b == _productB) return;
+            _productA = a;
+            _productB = b;
+            SetProducts(ItemDatabase.GetStatic(a), ItemDatabase.GetStatic(b));
         }
 
         void Finish()
@@ -167,10 +253,14 @@ namespace MobileIdleBuilder
             });
             Light("Glow", b => b.GroundGlow(V(0f, 0.01f, 0f), 1.3f, Hex(0x57C8F2), 0.2f));
             // The water is the Spring's own, as it already runs into the streams; its stones stay hidden.
-            var water = Shader.Find("MobileIdleBuilder/StreamWater");
-            if (water == null) return;
-            var mat = _parts.Own(new Material(water));
-            mat.SetFloat("_CellSize", 1f);
+            var mat = _water;
+            if (mat == null)
+            {
+                var water = Shader.Find("MobileIdleBuilder/StreamWater");
+                if (water == null) return;
+                mat = _parts.Own(new Material(water));
+                mat.SetFloat("_CellSize", 1f);
+            }
             var pool = new GameObject("Water", typeof(MeshFilter), typeof(MeshRenderer));
             pool.transform.SetParent(transform, false);
             pool.AddComponent<SpringStructure>().Initialize(2, Color.white, mat);
@@ -193,14 +283,16 @@ namespace MobileIdleBuilder
                     b.Gem(V(0.27f * Mathf.Cos(a), 0.09f * i, 0.27f * Mathf.Sin(a)), 0.035f, 0.055f, 0x0F5A50, 0x8CFFD0, 4);
                 }
             });
-            Light("Glow", b =>
-            {
-                b.Card(V(0f, 0.2f, -0.04f), 0.28f, _field, 0.8f);
-                b.GroundGlow(V(0f, 0.01f, 0f), 1.4f, _field, 0.35f);
-            });
+            _fieldGlow = FieldGlow();
             _energy = FieldEnergyAccent.Create(_parts, transform, FieldVisualStyle.Fountain, _field, V(0f, 0.13f, 0f), 0.7f);
             AddProduct(0f, 0.3f, -0.3f, 0.5f);
         }
+
+        Transform FieldGlow() => Light("Glow", b =>
+        {
+            b.Card(V(0f, 0.2f, -0.04f), 0.28f, _field, 0.8f);
+            b.GroundGlow(V(0f, 0.01f, 0f), 1.4f, _field, 0.35f);
+        });
 
         void BuildSynthesizer()
         {
@@ -390,8 +482,9 @@ namespace MobileIdleBuilder
                     b.Gem(V(0.29f * Mathf.Cos(a), 0.08f * Mathf.Sin(i * 2.4f), 0.29f * Mathf.Sin(a)), 0.05f, 0.1f, 0x0F4F9C, 0x9CE8FF, 4);
                 }
             });
-            _orbit = Light("Ring", b => b.Ring(Vector3.zero, 0.4f, Vector3.up, Hex(0x7CFF9A), 0.03f, 0.3f, 0.8f, 64, flowSpeed: 0.4f, flowWaves: 3f), V(0f, 0.5f, 0f));
-            Light("Glow", b => b.GroundGlow(V(0f, 0.01f, 0f), 1.4f, Hex(0x7CFFB0), 0.3f));
+            _orbit = Light("Ring", b => b.Ring(Vector3.zero, 0.4f, Vector3.up, Color.white, 0.03f, 0.3f, 0.8f, 64, flowSpeed: 0.4f, flowWaves: 3f), V(0f, 0.5f, 0f));
+            Light("Glow", b => b.GroundGlow(V(0f, 0.01f, 0f), 1.4f, Color.white, 0.3f));
+            if (_glow != null) _glow.SetColor(TintId, LoopRunning);
         }
 
         void BuildCalorimeter()
@@ -420,8 +513,9 @@ namespace MobileIdleBuilder
         void Update()
         {
             if (_shader == null || _craft == null) return;
-            if (_craft.Poll()) Finish();
-            float dt = Time.deltaTime, t = Time.time + transform.position.x * 1.7f, progress = _craft.Progress;
+            float dt = Time.deltaTime;
+            Watch(dt);
+            float t = Time.time + transform.position.x * 1.7f, progress = _craft.Progress;
             _since += dt;
             _life = Mathf.MoveTowards(_life, _craft.Working ? 1f : 0f, dt * 1.5f);
             _charge = progress < _charge ? Mathf.MoveTowards(_charge, progress, dt * 3f) : progress;   // the light drains, never jumps
