@@ -58,6 +58,7 @@ namespace MobileIdleBuilder
         public string activeResearchId;                     // id of the research in lab 1; null/empty = none. Labs 2+ are currentRun.moreActiveResearch (ActiveResearchSlots). Cleared on prestige.
         public string activeResearchCompleteUtc;            // ISO 8601 UTC — when the active research finishes (same pattern as speedBoostExpiryUtc). Cleared on prestige.
         public List<string> codex                           = new();
+        public List<string> evolvedForms                    = new();   // life forms ever made (Evolution); evolve faster. Survives prestige.
         public bool  adFree;                                // Ad-free purchase owned (#503): ad rewards without ads + 20% income. Survives prestige.
         public long  pveStrings;
         public List<string> pveTrack = new();
@@ -136,6 +137,7 @@ namespace MobileIdleBuilder
     public class IdleCollectionSnapshot
     {
         public List<IdleChainEntry> chains      = new();
+        public List<IdleChainEntry> lifeForms   = new();   // Biology: life forms made per second, eaten or not (Evolution)
         public string snapshotTimestampUtc;
     }
 
@@ -179,6 +181,7 @@ namespace MobileIdleBuilder
         // Recipe-menu craft queue (ManualCraftService, #310). Inputs were taken when each item was
         // queued; cleared with the run on prestige.
         public CraftQueueSaveData craftQueue        = new();
+        public EvolutionSaveData evolution          = new();   // Biology's life forms this run
 
         /// <summary>
         /// The grid for the currently active site. Falls back to the legacy single 'grid'
@@ -198,6 +201,22 @@ namespace MobileIdleBuilder
                 return grid;
             }
         }
+    }
+
+    /// <summary>Biology's life forms this run (<see cref="Evolution"/>).</summary>
+    [Serializable]
+    public class EvolutionSaveData
+    {
+        public int seed;                             // rolls the mutation choices; 0 = not rolled yet
+        public List<LifeFormSaveData> forms = new();
+    }
+
+    [Serializable]
+    public class LifeFormSaveData
+    {
+        public string    id;                         // RecipeSO.id
+        public int       generations;
+        public List<int> genes = new();              // Gene values this form picked itself, oldest first
     }
 
     /// <summary>One research running in a lab: its id and when it finishes (ISO 8601 UTC).</summary>

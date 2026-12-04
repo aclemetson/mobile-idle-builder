@@ -54,6 +54,11 @@ summary{cursor:pointer;min-height:32px;padding-top:5px}
 .how{margin:0 0 20px;padding-left:22px;max-width:75ch}
 col.a{width:17%}col.b{width:20%}col.c{width:24%}col.d{width:10%}
 #extra{margin-top:28px;max-width:760px}
+h2{font-size:28px;line-height:1.1;margin:44px 0 8px}
+#checks{list-style:none;margin:16px 0 0;padding:0}
+#checks li{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:8px 24px;padding:14px 12px;border-left:8px solid var(--w);border-bottom:1px solid var(--line)}
+#checks li:has(input:checked){background:var(--field)}
+#checks .cmds{display:flex;flex-wrap:wrap;gap:8px}
 @media(max-width:980px){
  table,tbody{display:block}colgroup,thead{display:none}
  tr{display:grid;grid-template-columns:1fr 1fr;border-left:8px solid var(--w);border-bottom:1px solid var(--line);padding:10px 0}
@@ -62,7 +67,7 @@ col.a{width:17%}col.b{width:20%}col.c{width:24%}col.d{width:10%}
  td:nth-child(4){grid-column:1}td:nth-child(3){grid-row:2/4;grid-column:2}
  .map span{display:none}.map a{height:34px}.map i{width:20px;height:20px;border-width:5px;left:calc(50% - 10px);top:4px}
 }
-@media(max-width:560px){tr,td{display:block}}
+@media(max-width:560px){tr,td,#checks li{display:block}}
 </style></head><body><main>
 <h1>Prestige test plan</h1>
 <p id="status" role="status">Loading your notes…</p>
@@ -76,6 +81,9 @@ col.a{width:17%}col.b{width:20%}col.c{width:24%}col.d{width:10%}
 <p><small>Times are estimates for active play. They assume five buildings on your newest recipe and managers that double your income from run 10 on, so expect up to twice as long without managers. Biology's balance isn't final, so runs 25 and up may change.</small></p>
 <table><colgroup><col class="a"><col class="b"><col class="c"><col class="d"><col></colgroup>
 <thead><tr><th>Wall to break</th><th>Goal for the run</th><th>Prestige currency and upgrades</th><th>Game time</th><th>Your results</th></tr></thead><tbody id="rows"></tbody></table>
+<h2>Biology: evolving</h2>
+<p>Separate from the runs above. Type the commands in order in the dev console. <code>visit return</code> brings your game back afterwards.</p>
+<ul id="checks" class="Biology"></ul>
 <div id="extra" class="in"><label class="wide">Anything else<textarea id="general-notes" data-id="general" data-f="notes"></textarea></label></div>
 </main>
 <script>{
@@ -95,6 +103,16 @@ $("rows").innerHTML=DATA.runs.map(r=>{
 <td><small>To spend</small><b class="big">${n(r.currency)}</b><ul class="buy">${r.buy.map(b=>`<li class="${b.need?"need":""}"><span>${esc(b.name)} ${b.level}</span><span class="num">${n(b.cost)}</span></li>`).join("")}</ul><small>${n(r.currency-spent)} left over</small></td>
 <td><b class="big">${time(r.hours)}</b><small>${time(r.hours/20)} at 20x</small></td>
 <td><div class="in"><label>Game time taken<input type="text" id="hours-${r.id}" data-id="${r.id}" data-f="hours"></label><label>Net worth reached<input type="text" id="worth-${r.id}" data-id="${r.id}" data-f="worth"></label><label class="wide">Notes<textarea id="notes-${r.id}" data-id="${r.id}" data-f="notes"></textarea></label></div></td></tr>`}).join("");
+
+// Feature checks. Saved beside the runs as runs/check-<id>; keep an id once it has notes.
+const CHECKS=[
+ {id:"evolve-mutation",name:"First mutation",cmds:["block fresh bio_multicellular","evolve prokaryotic_cell 5"],see:"The menu shows a red dot. Open Evolution and pick one of three mutations for the Bacterium. The choice should still be there if you close the panel without picking."},
+ {id:"evolve-form",name:"Evolving into the next form",cmds:["block fresh bio_ecosystems","evolve prokaryotic_cell 15"],see:"Before the second command, a Tissue Culture says what Complex Cell evolves from. After it, a message says the Bacterium evolved into a Complex Cell, and the Tissue Culture can make it."},
+ {id:"evolve-away",name:"Generations while away",cmds:["away 3600"],see:"Set up a Cell Assembler making Bacteria first, and note the generation in the Evolution panel. It should be higher when you come back."},
+ {id:"evolve-prestige",name:"Faster after a prestige",cmds:["evolve eukaryotic_cell 1"],see:"Make one Complex Cell, or use the command, then prestige. Back in Biology, the Complex Cell should need 8 generations of Bacterium instead of 15, and the old mutations should be gone."},
+ {id:"evolve-feel",name:"Pace and choices",cmds:[],see:"Play it without the commands. Does each form take too long or too little to evolve, and do the mutations feel worth choosing between? The numbers are first guesses."},
+];
+$("checks").innerHTML=CHECKS.map(c=>`<li><div><label class="tick"><input type="checkbox" id="done-check-${c.id}" data-id="check-${c.id}" data-f="done">${esc(c.name)}</label><p>${esc(c.see)}</p><div class="cmds">${c.cmds.map(x=>`<button type="button" data-copy="${esc(x)}"><code>${esc(x)}</code><small>Copy</small></button>`).join("")}</div></div><div class="in"><label class="wide">Notes<textarea id="notes-check-${c.id}" data-id="check-${c.id}" data-f="notes"></textarea></label></div></li>`).join("");
 
 const fields=[...document.querySelectorAll("[data-f]")], runOf=Object.fromEntries(DATA.runs.map(r=>[r.id,r.run]));
 const timers={}, busy={}, dirty=new Set();

@@ -77,7 +77,17 @@ namespace MobileIdleBuilder
         // Physics energy constructs (EnergyConstructStructure, 2026-11-29). Appended: serialized ints stay put.
         Harvester,          // the field drawn up into one particle
         SpallationChamber,  // a neutron beam chipping protons off a heavy nucleus
-        FissionReactor      // a branching neutron chain over Cherenkov blue
+        FissionReactor,     // a branching neutron chain over Cherenkov blue
+        // Biology's living buildings (BioOrganismStructure, 2026-12-04). Appended: serialized ints stay put.
+        Anemone,            // Organic Harvester: arms drink from the pool
+        Ribosome,           // Biosynthesizer: two lobes build a chain
+        LivingCell,         // Cell Assembler: a see-through cell that buds
+        TissueMound,        // Tissue Culture: packed cells, the top one dividing
+        LifeEgg,            // Bioreactor: a young animal growing in an egg
+        // Chemistry crystals without a kind of their own yet (CrystalStructure, 2026-12-04). Appended: serialized ints stay put.
+        SaltCubes,          // Compound Synthesizer: salt cubes locking together
+        Honeycomb,          // Catalytic Reactor: hexagonal columns round a hot core
+        CarbonRing          // Organic Synthesizer: six crystals and their shared electrons
     }
 
     /// <summary>

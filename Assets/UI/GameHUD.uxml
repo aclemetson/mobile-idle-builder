@@ -101,6 +101,10 @@
                     <MobileIdleBuilder.GlyphIcon icon="Research" class="drawer-tile__icon" />
                     <ui:Label text="Research" class="drawer-tile__caption" />
                 </ui:Button>
+                <ui:Button name="btn-evolution" text="" class="drawer-nav-btn drawer-tile hidden">
+                    <MobileIdleBuilder.GlyphIcon icon="Evolution" class="drawer-tile__icon" />
+                    <ui:Label text="Evolution" class="drawer-tile__caption" />
+                </ui:Button>
                 <ui:Button name="btn-cyclotron" text="" class="drawer-nav-btn drawer-tile hidden">
                     <MobileIdleBuilder.GlyphIcon icon="Cyclotron" class="drawer-tile__icon" />
                     <ui:Label text="Cyclotron" class="drawer-tile__caption" />
@@ -255,6 +259,17 @@
                 </ui:VisualElement>
                 <ui:Label name="stats-footnote" text="" class="upgrade-row-desc" />
             </ui:ScrollView>
+        </ui:VisualElement>
+
+        <!-- ═══ EVOLUTION PANEL (Biology) ═══ -->
+        <ui:VisualElement name="evolution-panel" class="slide-panel hidden">
+            <ui:VisualElement name="panel-header" class="panel-header">
+                <ui:Label text="Evolution" class="panel-title" />
+                <ui:Button name="btn-close-evolution" text="" class="close-btn glyph-host"><MobileIdleBuilder.GlyphIcon icon="Close" /></ui:Button>
+            </ui:VisualElement>
+            <ui:ScrollView name="evolution-list" class="recipe-list"
+                           vertical-scroller-visibility="Auto"
+                           horizontal-scroller-visibility="Hidden" />
         </ui:VisualElement>
 
         <!-- ═══ MANAGERS PANEL ═══ -->

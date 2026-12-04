@@ -793,14 +793,16 @@ namespace MobileIdleBuilder
             {
                 save.idleSnapshot = LivingIdleAnalyzer.BuildSnapshot(
                     grid, isCollector, isEntropySink, getFootprint,
-                    id => buildingLookup.TryGetValue(id, out var re) ? re.building.reachTiles : 0f,
+                    bsd => buildingLookup.TryGetValue(bsd.buildingId, out var re) && re.building.reachTiles > 0f
+                        ? re.building.reachTiles + Evolution.EffectsFor(bsd.recipeId).Reach : 0f,
                     getOutputItemId,
                     bsd => buildingLookup.TryGetValue(bsd.buildingId, out var fc)
                         ? CollectorIdleRate(fc.building, bsd) : 0f,
                     getItemSellValue, getRecipeInfo, speedMult, DateTime.UtcNow.ToString("O"),
-                    getManagerOutputMultiplier,
+                    bsd => getManagerOutputMultiplier(bsd) * Evolution.EffectsFor(bsd.recipeId).Output,
                     bsd => buildingLookup.TryGetValue(bsd.buildingId, out var en)
-                        ? AtpOf(en.building, bsd) : 0f);
+                        ? AtpOf(en.building, bsd) : 0f,
+                    Evolution.IsLifeForm);
                 MirrorActiveSiteSnapshot(save);
                 return;
             }
@@ -836,7 +838,8 @@ namespace MobileIdleBuilder
         static float AtpOf(BuildingSO building, BuildingSaveData bsd)
         {
             var recipe = BuildingSO.SupportedRecipe(building, bsd.recipeId);
-            if (recipe == null || recipe.atpPerMinute <= 0f) return -building.atpPerCraft;
+            if (recipe == null || recipe.atpPerMinute <= 0f) 
+                return -building.atpPerCraft * (1f - Evolution.EffectsFor(bsd.recipeId).AtpSaving);
             float bonus = ResearchService.Instance != null ? ResearchService.Instance.GetEffectTotal(ResearchEffectType.AtpSpeed) : 0f;
             return recipe.atpPerMinute / 60f * (1f + bonus) * CollectorIdleRate(building, bsd) / BuildingSO.CollectorRateForLevel(building, 1, recipe);
         }

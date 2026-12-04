@@ -30,6 +30,7 @@ namespace MobileIdleBuilder
         private HUDBannerController                 _banner;
         private PrestigeShopSubController           _prestigeShop;
         private ManagersSubController               _managers;
+        private EvolutionSubController              _evolution;
         private StatsSubController                  _stats;
         private EntropySurgeOfferController         _surgeOffer;
         private PlayerNamePromptController          _namePrompt;
@@ -63,7 +64,7 @@ namespace MobileIdleBuilder
         private VisualElement _recipePanel, _buildingsPanel, _codexPanel,
                               _researchPanel, _upgradesPanel, _prestigePanel,
                               _achievementsPanel, _tournamentPanel,
-                              _shopPanel, _settingsPanel, _rewardsPanel, _worldsPanel, _managersPanel, _megastructurePanel, _statsPanel;
+                              _shopPanel, _settingsPanel, _rewardsPanel, _worldsPanel, _managersPanel, _megastructurePanel, _statsPanel, _evolutionPanel;
         private VisualElement[] _allPanels;
 
         // ---- Panel content ----
@@ -122,6 +123,7 @@ namespace MobileIdleBuilder
             _banner      = GetComponent<HUDBannerController>();
             _prestigeShop = GetComponent<PrestigeShopSubController>();
             _managers     = GetComponent<ManagersSubController>();
+            _evolution    = GetComponent<EvolutionSubController>() ?? gameObject.AddComponent<EvolutionSubController>();
             _megastructure = GetComponent<MegastructureSubController>();
             _daily        = GetComponent<DailyEventsSubController>();
             // Added in code (not the scene) so the Free Rewards panel works without manual wiring.
@@ -198,6 +200,7 @@ namespace MobileIdleBuilder
             _banner?.Init(root);
             _prestigeShop?.Init(root, this);
             _managers?.Init(root, this);
+            _evolution?.Init(root, this);
             _stats?.Init(root, this);
             _megastructure?.Init(root, this);
             _daily?.Init(root, this);
@@ -350,6 +353,7 @@ namespace MobileIdleBuilder
             _researchPanel     = root.Q("research-panel");
             _upgradesPanel     = root.Q("upgrades-panel");
             _managersPanel     = root.Q("managers-panel");
+            _evolutionPanel    = root.Q("evolution-panel");
             _statsPanel        = root.Q("stats-panel");
             _megastructurePanel = root.Q("megastructure-panel");
             _rewardsPanel      = root.Q("rewards-panel");
@@ -364,7 +368,7 @@ namespace MobileIdleBuilder
             {
                 _recipePanel, _buildingsPanel, _codexPanel,
                 _researchPanel, _upgradesPanel, _managersPanel, _statsPanel, _megastructurePanel, _rewardsPanel, _achievementsPanel, _tournamentPanel, _prestigePanel,
-                _shopPanel, _settingsPanel, _worldsPanel
+                _shopPanel, _settingsPanel, _worldsPanel, _evolutionPanel
             };
 
             // Panel content
@@ -390,6 +394,7 @@ namespace MobileIdleBuilder
             _namePrompt?.Init(root, this);  // "Choose your name" card (PvE leaderboards): after the tutorial + Settings
             _tournament?.Init(root, this);  // Tournament panel (pve-panel): status, join, leaderboard, rewards
             _tournamentIntro?.Init(root, this); // "Tournament open" dialogue once per entry window + pulse to the button
+            _reminders?.Register("btn-evolution", EvolutionSubController.NeedsChoice, menuRow: true);
             _achievements?.RegisterReminders(_reminders, root);   // red dots: drawer row, its tabs, the ≡ handle
 
             _chrome?.Initialize(root);      // tooltip + ⚡ power-connection toggle
@@ -405,6 +410,7 @@ namespace MobileIdleBuilder
             root.Q<Button>("btn-research").clicked     += OpenResearchPanel;
             root.Q<Button>("btn-upgrades").clicked     += () => TryOpenPanel(OpenUpgradesPanel);
             root.Q<Button>("btn-managers")?.RegisterCallback<ClickEvent>(_ => TryOpenPanel(OpenManagersPanel));
+            root.Q<Button>("btn-evolution")?.RegisterCallback<ClickEvent>(_ => TryOpenPanel(OpenEvolutionPanel));
             root.Q<Button>("btn-stats")?.RegisterCallback<ClickEvent>(_ => TryOpenPanel(OpenStatsPanel));
             root.Q<Button>("btn-megastructure")?.RegisterCallback<ClickEvent>(_ => TryOpenPanel(OpenMegastructurePanel));
             // Free Rewards (rewarded ads) — nav button hidden by ApplyFeatureFlagGates when ads.enabled is off.
@@ -428,6 +434,7 @@ namespace MobileIdleBuilder
             root.Q<Button>("btn-close-research").clicked     += () => SetElementVisible(_researchPanel,     false);
             root.Q<Button>("btn-close-upgrades").clicked     += () => SetElementVisible(_upgradesPanel,     false);
             root.Q<Button>("btn-close-managers")?.RegisterCallback<ClickEvent>(_ => SetElementVisible(_managersPanel, false));
+            root.Q<Button>("btn-close-evolution")?.RegisterCallback<ClickEvent>(_ => SetElementVisible(_evolutionPanel, false));
             root.Q<Button>("btn-close-stats")?.RegisterCallback<ClickEvent>(_ => SetElementVisible(_statsPanel, false));
             root.Q<Button>("btn-close-megastructure")?.RegisterCallback<ClickEvent>(_ => SetElementVisible(_megastructurePanel, false));
             var btnCloseRewards = root.Q<Button>("btn-close-rewards");
@@ -511,6 +518,13 @@ namespace MobileIdleBuilder
             CloseAllPanels();
             _managers?.Refresh();
             SetElementVisible(_managersPanel, true);
+        }
+
+        private void OpenEvolutionPanel()
+        {
+            CloseAllPanels();
+            _evolution?.Refresh();
+            SetElementVisible(_evolutionPanel, true);
         }
 
         private void OpenStatsPanel()

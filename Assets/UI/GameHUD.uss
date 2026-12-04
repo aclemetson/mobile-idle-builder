@@ -1310,6 +1310,13 @@
     margin-bottom: 6px;
 }
 
+/* A mutation to choose in the Evolution panel: one full-width button per choice. */
+.evolution-choice {
+    min-height: 44px;
+    margin-top: var(--spacing-xs);
+    white-space: normal;
+}
+
 .upgrade-row-footer {
     flex-direction: row;
     justify-content: space-between;
