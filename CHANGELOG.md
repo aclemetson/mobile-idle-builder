@@ -76,6 +76,7 @@ Building and belt editing that works with fingers, a startup that keeps your acc
 ### Biology (c1 and c4, December 2026)
 - **Living world**: Biology starts empty, buildings feed by reach instead of belts, and floating ATP powers each craft (#717). New tutorial up to the first Glycoprotein (#716, #717).
 - **The climb**: from the first bacterium to early humans, who open Metallurgy. Population is retired and refunded (#718).
+- **Evolving**: each life form needs generations of the one before it, and earns mutations that later forms keep. Biology gets its underwater sky (#722).
 
 ### Fixes
 - The Research header no longer disappears in list mode, and no panel header shrinks under a long list (#499, #521).
