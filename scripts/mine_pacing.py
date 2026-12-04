@@ -10,7 +10,7 @@ already ran at their craft time (2.5 s, scripts/nucleon_pacing.py) and are uncha
 
 Delivery stages (more_world_tasks): their quantities were sized when Biology and Metallurgy mines ran at 1 s, so at
 the model pace they took 2 to 33 hours of five mines. Each stage is resized to about 3 hours of five mines (about a
-quarter of a ~12 active-hour run, the Chemistry gate's rule). The last Metallurgy stage stays one Ecosystem: the
+quarter of a ~12 active-hour run, the Chemistry gate's rule). The last Metallurgy stage is one Early Humans: the
 Biology capstone is worth ~20 h of five mines on its own, and stage progress survives prestige.
 
     python scripts/mine_pacing.py           # apply to game_data.json
@@ -28,7 +28,7 @@ STAGES = {
     "metal_task_1": {"protein": 55, "carbohydrate": 55, "lipid_membrane": 40},
     "metal_task_2": {"prokaryotic_cell": 10},
     "metal_task_3": {"tissue": 2, "organ": 1},
-    "metal_task_4": {"ecosystem": 1},
+    "metal_task_4": {"early_humans": 1},
     "eng_task_1": {"steel": 130},
     "eng_task_2": {"titanium_alloy": 85, "carbon_fiber": 85},
     "eng_task_3": {"superconductor": 30, "metamaterial": 5},

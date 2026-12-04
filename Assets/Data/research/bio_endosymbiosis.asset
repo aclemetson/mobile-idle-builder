@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56e70ad6e391dc549863f3024a35ad89, type: 3}
+  m_Name: bio_endosymbiosis
+  m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ResearchSO
+  id: bio_endosymbiosis
+  displayName: Complex Cells
+  description: Turn bacteria into mitochondria and grow complex cells around them.
+    Harvesters on ATP Springs make ATP twice as fast. Unlocks the Tissue Culture.
+  icon: {fileID: 0}
+  branch: 5
+  prerequisites:
+  - {fileID: 11400000, guid: d2878676895346440b5cd05f90ba887f, type: 2}
+  depthInTree: 12
+  block: bio_multicellular
+  treeX: -1
+  treeY: -1
+  requiredWorld: 
+  world: world_biology
+  track: 0
+  requiredUpgrades: []
+  costBaseCurrency: 195000000
+  costPrestigeCurrency: 0
+  durationSeconds: 1800
+  fieldCooldownMult: 1
+  effects:
+  - type: 7
+    value: 1
+  unlocksItems:
+  - {fileID: 11400000, guid: e830a9dae71a8c842848edddf8156ade, type: 2}
+  - {fileID: 11400000, guid: c97d9822819909e48bad2be38375d5fd, type: 2}
+  unlocksRecipes:
+  - {fileID: 11400000, guid: c4c4525c723042c4aa5855328c3d03be, type: 2}
+  - {fileID: 11400000, guid: 85d297ca7c84a0e4ca2715be3bf71aa8, type: 2}
+  unlocksBuildings:
+  - {fileID: 11400000, guid: d2781fa6f2fd279479d47afa590562b3, type: 2}
+  unlocksGridExpansion: 0
+  unlocksResearch:
+  - {fileID: 11400000, guid: 8c201ae96fdd4c04f9bbb88f15152c83, type: 2}
+  resetsOnPrestige: 1
+  codexEntry: About two billion years ago one cell swallowed another and neither
+    died. The guest became the mitochondrion, and its host had energy to spare.

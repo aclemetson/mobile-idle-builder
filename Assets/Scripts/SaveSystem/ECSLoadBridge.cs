@@ -488,6 +488,8 @@ namespace MobileIdleBuilder
             { 151, 109000 },  // fatty_acid
             { 153, 31800 },   // nucleotide
             { 38, 20000 },    // uranium_hexafluoride
+            // 2026-12-03 (c4): Biology climbs through animals instead.
+            { 177, 354000000 },   // population
         };
 
         /// <summary>

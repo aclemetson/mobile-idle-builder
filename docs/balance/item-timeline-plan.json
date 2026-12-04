@@ -4882,7 +4882,7 @@
    "builtDays": 6.6,
    "pinDay": null,
    "how": "dipeptides -> protein",
-   "node": "biology_lab",
+   "node": "bio_proteins",
    "builtValue": 477000.0,
    "inputs": [
     {
@@ -4903,11 +4903,35 @@
    "pinDay": null,
    "how": "glucose chains",
    "node": "biology_lab",
-   "builtValue": 156000.0,
+   "builtValue": 152000.0,
    "inputs": [
     {
      "item": "glucose",
      "q": 3
+    }
+   ],
+   "craft": 60,
+   "outQ": 1
+  },
+  {
+   "id": "glycoprotein",
+   "name": "Glycoprotein",
+   "world": "world_biology",
+   "phase": "b1",
+   "status": "new",
+   "builtDays": null,
+   "pinDay": null,
+   "how": "c4",
+   "node": "bio_glycoproteins",
+   "builtValue": 722000.0,
+   "inputs": [
+    {
+     "item": "carbohydrate",
+     "q": 1
+    },
+    {
+     "item": "protein",
+     "q": 1
     }
    ],
    "craft": 60,
@@ -4922,7 +4946,7 @@
    "builtDays": 6.6,
    "pinDay": null,
    "how": "phospholipid bilayer",
-   "node": "biology_lab",
+   "node": "bio_membranes",
    "builtValue": 1070000.0,
    "inputs": [
     {
@@ -4942,16 +4966,12 @@
    "builtDays": 6.6,
    "pinDay": null,
    "how": "AMP / nucleotides -> strand",
-   "node": "biology_lab",
-   "builtValue": 1040000.0,
+   "node": "bio_nucleic_acids",
+   "builtValue": 678000.0,
    "inputs": [
     {
      "item": "amp",
      "q": 3
-    },
-    {
-     "item": "atp",
-     "q": 1
     }
    ],
    "craft": 75,
@@ -4967,7 +4987,7 @@
    "pinDay": null,
    "how": "protein + nucleic acid",
    "node": "cell_biology",
-   "builtValue": 2210000.0,
+   "builtValue": 1850000.0,
    "inputs": [
     {
      "item": "protein",
@@ -4991,43 +5011,15 @@
    "pinDay": null,
    "how": "membrane + protein",
    "node": "cell_biology",
-   "builtValue": 2850000.0,
+   "builtValue": 3100000.0,
    "inputs": [
     {
      "item": "lipid_membrane",
      "q": 2
     },
     {
-     "item": "protein",
+     "item": "glycoprotein",
      "q": 1
-    }
-   ],
-   "craft": 90,
-   "outQ": 1
-  },
-  {
-   "id": "mitochondria",
-   "name": "Mitochondria",
-   "world": "world_biology",
-   "phase": "b2",
-   "status": "keep",
-   "builtDays": 6.6,
-   "pinDay": null,
-   "how": "protein + membrane + ATP",
-   "node": "cell_biology",
-   "builtValue": 2990000.0,
-   "inputs": [
-    {
-     "item": "protein",
-     "q": 2
-    },
-    {
-     "item": "lipid_membrane",
-     "q": 1
-    },
-    {
-     "item": "atp",
-     "q": 2
     }
    ],
    "craft": 90,
@@ -5035,7 +5027,7 @@
   },
   {
    "id": "prokaryotic_cell",
-   "name": "Prokaryotic Cell",
+   "name": "Bacterium",
    "world": "world_biology",
    "phase": "b2",
    "status": "keep",
@@ -5043,18 +5035,18 @@
    "pinDay": null,
    "how": "first cell",
    "node": "cell_biology",
-   "builtValue": 8810000.0,
+   "builtValue": 6390000.0,
    "inputs": [
+    {
+     "item": "cell_membrane",
+     "q": 1
+    },
     {
      "item": "ribosome",
      "q": 1
     },
     {
-     "item": "mitochondria",
-     "q": 1
-    },
-    {
-     "item": "cell_membrane",
+     "item": "nucleic_acid",
      "q": 1
     }
    ],
@@ -5062,16 +5054,36 @@
    "outQ": 1
   },
   {
+   "id": "mitochondria",
+   "name": "Mitochondria",
+   "world": "world_biology",
+   "phase": "b3",
+   "status": "keep",
+   "builtDays": 6.6,
+   "pinDay": null,
+   "how": "protein + membrane + ATP",
+   "node": "bio_endosymbiosis",
+   "builtValue": 7060000.0,
+   "inputs": [
+    {
+     "item": "prokaryotic_cell",
+     "q": 1
+    }
+   ],
+   "craft": 90,
+   "outQ": 1
+  },
+  {
    "id": "eukaryotic_cell",
-   "name": "Eukaryotic Cell",
+   "name": "Complex Cell",
    "world": "world_biology",
    "phase": "b3",
    "status": "keep",
    "builtDays": 6.6,
    "pinDay": null,
    "how": "cell + mitochondria",
-   "node": "multicellular_life",
-   "builtValue": 13000000.0,
+   "node": "bio_endosymbiosis",
+   "builtValue": 14900000.0,
    "inputs": [
     {
      "item": "prokaryotic_cell",
@@ -5095,7 +5107,7 @@
    "pinDay": null,
    "how": "cells",
    "node": "multicellular_life",
-   "builtValue": 30500000.0,
+   "builtValue": 34700000.0,
    "inputs": [
     {
      "item": "eukaryotic_cell",
@@ -5115,7 +5127,7 @@
    "pinDay": null,
    "how": "tissues",
    "node": "multicellular_life",
-   "builtValue": 72500000.0,
+   "builtValue": 80900000.0,
    "inputs": [
     {
      "item": "tissue",
@@ -5127,15 +5139,15 @@
   },
   {
    "id": "organism",
-   "name": "Organism",
+   "name": "Worm",
    "world": "world_biology",
    "phase": "b4",
    "status": "keep",
    "builtDays": 6.6,
    "pinDay": null,
    "how": "organs",
-   "node": "ecosystems",
-   "builtValue": 164000000.0,
+   "node": "bio_animals",
+   "builtValue": 180000000.0,
    "inputs": [
     {
      "item": "organ",
@@ -5146,20 +5158,80 @@
    "outQ": 1
   },
   {
-   "id": "population",
-   "name": "Population",
+   "id": "fish",
+   "name": "Fish",
    "world": "world_biology",
    "phase": "b4",
-   "status": "keep",
-   "builtDays": 6.6,
+   "status": "new",
+   "builtDays": null,
    "pinDay": null,
-   "how": "organisms",
-   "node": "ecosystems",
-   "builtValue": 354000000.0,
+   "how": "c4",
+   "node": "bio_animals",
+   "builtValue": 199000000.0,
    "inputs": [
     {
      "item": "organism",
-     "q": 2
+     "q": 1
+    }
+   ],
+   "craft": 900,
+   "outQ": 1
+  },
+  {
+   "id": "amphibian",
+   "name": "Amphibian",
+   "world": "world_biology",
+   "phase": "b4",
+   "status": "new",
+   "builtDays": null,
+   "pinDay": null,
+   "how": "c4",
+   "node": "bio_land_animals",
+   "builtValue": 221000000.0,
+   "inputs": [
+    {
+     "item": "fish",
+     "q": 1
+    }
+   ],
+   "craft": 1000,
+   "outQ": 1
+  },
+  {
+   "id": "reptile",
+   "name": "Reptile",
+   "world": "world_biology",
+   "phase": "b4",
+   "status": "new",
+   "builtDays": null,
+   "pinDay": null,
+   "how": "c4",
+   "node": "bio_land_animals",
+   "builtValue": 246000000.0,
+   "inputs": [
+    {
+     "item": "amphibian",
+     "q": 1
+    }
+   ],
+   "craft": 1100,
+   "outQ": 1
+  },
+  {
+   "id": "mammal",
+   "name": "Mammal",
+   "world": "world_biology",
+   "phase": "b4",
+   "status": "new",
+   "builtDays": null,
+   "pinDay": null,
+   "how": "c4",
+   "node": "bio_mammals",
+   "builtValue": 276000000.0,
+   "inputs": [
+    {
+     "item": "reptile",
+     "q": 1
     }
    ],
    "craft": 1200,
@@ -5175,14 +5247,50 @@
    "pinDay": null,
    "how": "Biology capstone",
    "node": "ecosystems",
-   "builtValue": 1170000000.0,
+   "builtValue": 1030000000.0,
    "inputs": [
     {
-     "item": "population",
-     "q": 3
+     "item": "fish",
+     "q": 1
+    },
+    {
+     "item": "amphibian",
+     "q": 1
+    },
+    {
+     "item": "reptile",
+     "q": 1
+    },
+    {
+     "item": "mammal",
+     "q": 1
     }
    ],
    "craft": 1800,
+   "outQ": 1
+  },
+  {
+   "id": "early_humans",
+   "name": "Early Humans",
+   "world": "world_biology",
+   "phase": "b4",
+   "status": "new",
+   "builtDays": null,
+   "pinDay": null,
+   "how": "c4",
+   "node": "bio_early_humans",
+   "builtValue": 1450000000.0,
+   "inputs": [
+    {
+     "item": "mammal",
+     "q": 1
+    },
+    {
+     "item": "ecosystem",
+     "q": 1
+    }
+   ],
+   "craft": 2400,
    "outQ": 1
   },
   {
@@ -5642,7 +5750,7 @@
    "builtDays": 6.6,
    "pinDay": null,
    "how": "every world's capstone",
-   "builtValue": 94500000000.0,
+   "builtValue": 94400000000.0,
    "inputs": [
     {
      "item": "graviton_lens",

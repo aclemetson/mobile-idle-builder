@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.BuildingSO
   id: bioreactor
   displayName: Bioreactor
-  description: Integrates organs into whole organisms, then populations and entire
-    ecosystems. The Biology endgame.
+  description: Grows organs into animals, from the first worm to whole ecosystems
+    and early humans.
   icon: {fileID: 0}
   prefab: {fileID: 0}
   buildingId: 23
@@ -40,8 +40,12 @@ MonoBehaviour:
   baseOutputRate: 1
   supportedRecipes:
   - {fileID: 11400000, guid: d53537728d9aec347928ba017f4695df, type: 2}
-  - {fileID: 11400000, guid: 3106e20e01a1ea0419b3ba5dc264d799, type: 2}
+  - {fileID: 11400000, guid: 18872d3af1a82f94cad045463865669e, type: 2}
+  - {fileID: 11400000, guid: 0491a4bbb8221d740828405d7f5292b4, type: 2}
+  - {fileID: 11400000, guid: 69a5b9ec151391f49a1a976a87a31537, type: 2}
+  - {fileID: 11400000, guid: 26855d93ba9fcc248b0d1306632a2882, type: 2}
   - {fileID: 11400000, guid: 5a475200ecb7cb146b0d05ff3b53500f, type: 2}
+  - {fileID: 11400000, guid: 4340274b0b89dff4984c92823abbd744, type: 2}
   inputSlotCount: 1
   inputSlotLabels:
   - Living Unit
@@ -114,7 +118,7 @@ MonoBehaviour:
     costPrestigeCurrency: 0
   hasSpecialUpgrade: 0
   specialUpgrade: {fileID: 0}
-  requiredResearch: {fileID: 11400000, guid: d4c7bb90e307c664584dbaebb7d2e4b0, type: 2}
+  requiredResearch: {fileID: 11400000, guid: 64cf24db251a66f4e8e0747f3e455336, type: 2}
   availableFromStart: 0
   tutorialNote: 
   collectsDecayParticles: 0

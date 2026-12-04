@@ -23,6 +23,8 @@ namespace MobileIdleBuilder
         BuildArea,
         /// <summary>More ATP floating on Biology's map (ATP Reserves I-V: 5 each, so 10 to 35).</summary>
         AtpCapacity,
+        /// <summary>ATP harvesters in Biology, +fraction (Complex Cells: 1, so twice as fast).</summary>
+        AtpSpeed,
     }
 
     /// <summary>One effect of a research node. Values of the same type add up across unlocked research.</summary>
@@ -54,6 +56,8 @@ namespace MobileIdleBuilder
                     return Loc.Ui("Buildable area +{0} tiles wide and tall", 2 * (int)effect.value);
                 case ResearchEffectType.AtpCapacity:
                     return Loc.Ui("+{0} ATP on the map", (int)effect.value);
+                case ResearchEffectType.AtpSpeed:
+                    return Loc.Ui("+{0}% ATP from harvesters", Percent(effect.value));
                 default:
                     return effect.type + " " + effect.value.ToString(CultureInfo.InvariantCulture);
             }

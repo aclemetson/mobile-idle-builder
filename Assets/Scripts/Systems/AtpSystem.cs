@@ -24,13 +24,14 @@ namespace MobileIdleBuilder
         public void OnUpdate(ref SystemState state)
         {
             var pool = SystemAPI.GetSingleton<AtpPool>();
-            pool.Cap       = AtpPool.BaseCap + (SystemAPI.TryGetSingleton<ResearchEffects>(out var fx) ? fx.ExtraAtp : 0);
+            SystemAPI.TryGetSingleton<ResearchEffects>(out var fx);   // zeros when absent
+            pool.Cap       = AtpPool.BaseCap + fx.ExtraAtp;
             pool.PerMinute = 0f;
             bool logging = SystemAPI.TryGetSingletonBuffer<FeedEvent>(out var log);
             if (logging && log.Length > MaxLoggedEvents) log.Clear();
 
             // The same speed bonuses as the crafting it feeds (ProductionSystem).
-            float speed = 1f;
+            float speed = 1f + fx.AtpSpeedBonus;
             if (SystemAPI.TryGetSingleton<GlobalProductionBonus>(out var gb) && gb.SpeedMult > 0f) speed *= gb.SpeedMult;
             if (SystemAPI.TryGetSingleton<PrestigeData>(out var pd) && pd.SpeedMultiplier > 0f) speed *= pd.SpeedMultiplier;
             if (SystemAPI.TryGetSingleton<ActiveWorldRules>(out var wr) && wr.SpeedMult > 0f) speed *= wr.SpeedMult;

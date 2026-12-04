@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: eukaryotic_cell
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.RecipeSO
   id: eukaryotic_cell
-  displayName: Eukaryotic Cell
+  displayName: Complex Cell
   methodLabel: 
   recipeId: 201
   tier: 4
@@ -38,7 +38,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d2781fa6f2fd279479d47afa590562b3, type: 2}
   canCraftManually: 0
   knownFromStart: 0
-  requiredResearch: {fileID: 11400000, guid: 8c201ae96fdd4c04f9bbb88f15152c83, type: 2}
+  requiredResearch: {fileID: 11400000, guid: 240993f671ca7ee4dbe584a41e7d081f, type: 2}
   unlocksResearch: {fileID: 0}
   isSimplified: 1
   simplificationNote: cell + mitochondria
