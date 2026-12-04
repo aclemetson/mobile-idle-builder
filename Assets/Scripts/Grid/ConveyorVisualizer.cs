@@ -59,8 +59,9 @@ namespace MobileIdleBuilder
         private readonly Dictionary<(int, int, int), bool> _inputPorts = new();
         private readonly HashSet<(int, int)>               _beltCells  = new();
         private readonly List<int>                         _inbound    = new(4);
-        // Stream worlds: per tile, the sides a Spring or a Storage pours into it from (drawn as junction arms).
-        private readonly Dictionary<(int, int), List<int>> _sourceSides = new();
+        // Per tile, a mask of the sides a building's output feeds it from (drawn as junction arms). In stream worlds
+        // only a Spring or a Storage counts: other buildings drop from the bank.
+        private readonly Dictionary<(int, int), int> _sourceSides = new();
         private readonly Dictionary<(int, int), int>       _splitMasks = new();   // belt splits: cell -> output mask
         private readonly List<int>                         _forkExits  = new(3);
         // Overpasses (BeltBridge): ramp-up cell -> (span direction, length in tiles); ramp-down cell -> span direction.
@@ -495,12 +496,17 @@ namespace MobileIdleBuilder
                 var inbound = ComputeInboundEdges(seg.Cell, exitMap, _splitMasks, _inbound);   // read by Build, not kept
                 // A second Spring (or a Storage) pouring into a stream tile joins it: draw the junction, so the water
                 // visibly flows in from that side too. One source alone is just where the stream starts.
-                if (em.HasComponent<StreamSegment>(entities[i]) && _sourceSides.TryGetValue(cell, out var sources))
+                // A belt running past a building's output takes its items too (#206): its arm reaches the building.
+                if (_sourceSides.TryGetValue(cell, out int sources))
                 {
-                    bool addedEntry = false;
-                    if (inbound.Count == 0) { inbound.Add(OppositeDir(seg.EntryDir)); addedEntry = true; }
-                    foreach (int d in sources) if (!inbound.Contains(d)) inbound.Add(d);
-                    if (addedEntry && inbound.Count < 2) inbound.Clear();
+                    if (em.HasComponent<StreamSegment>(entities[i]))
+                    {
+                        bool addedEntry = false;
+                        if (inbound.Count == 0) { inbound.Add(OppositeDir(seg.EntryDir)); addedEntry = true; }
+                        AddArms(inbound, sources);
+                        if (addedEntry && inbound.Count < 2) inbound.Clear();
+                    }
+                    else if (TakesFromBuildingsAlongside(seg)) AddArms(inbound, sources);
                 }
                 // Overpass ramps: a belt under the span never joins one, and a ramp down is fed from the span side.
                 if (_rampUps.TryGetValue(cell, out var ru)) inbound.Remove(ru.dir);
@@ -583,33 +589,46 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>
-        /// Every building input port as (cell x, cell y, facing) -> whether its building is an entropy
-        /// sink. A tail at cell C feeds direction d when (C + d, d) is a key, the same test as
-        /// ConveyorSystem.HasMatchingPort; the sink flag feeds TailInputPriority (Demon last).
-        /// Returns the reused <c>_inputPorts</c> map, refilled on each call.
+        /// True for a belt that also takes items from a building whose output faces it: the same rule as
+        /// ConveyorSystem's merge cells. A head starts at its building, and a belt that ends here takes nothing.
         /// </summary>
-        /// <summary>Fills <see cref="_sourceSides"/>: for each tile a Spring or Storage output faces, the side it comes from.</summary>
+        internal static bool TakesFromBuildingsAlongside(in ConveyorSegmentData seg) =>
+            !seg.IsChainHead && seg.NextSegment != Entity.Null;
+
+        /// <summary>Adds each side in <paramref name="sideMask"/> that <paramref name="inbound"/> doesn't have yet.</summary>
+        internal static void AddArms(List<int> inbound, int sideMask)
+        {
+            for (int d = 0; d < 4; d++)
+                if ((sideMask & (1 << d)) != 0 && !inbound.Contains(d)) inbound.Add(d);
+        }
+
+        /// <summary>Fills <see cref="_sourceSides"/>: for each tile a building's output faces, the sides it comes from.</summary>
         private void CollectSourceSides(EntityManager em)
         {
-            foreach (var list in _sourceSides.Values) list.Clear();
             _sourceSides.Clear();
+            bool streams = IsStreamWorld();
             using var q = em.CreateEntityQuery(ComponentType.ReadOnly<PlacedPortData>(), ComponentType.ReadOnly<BuildingData>());
             using var buildings = q.ToEntityArray(Allocator.Temp);
             foreach (var b in buildings)
             {
-                if (!em.HasComponent<StreamSource>(b) && !em.HasComponent<StorageTag>(b)) continue;
+                if (streams && !em.HasComponent<StreamSource>(b) && !em.HasComponent<StorageTag>(b)) continue;
                 var ports = em.GetBuffer<PlacedPortData>(b, isReadOnly: true);
                 for (int k = 0; k < ports.Length; k++)
                 {
                     if (ports[k].PortType != (int)PortType.Output) continue;
                     var into = Adjacent(new int2(ports[k].CellX, ports[k].CellY), ports[k].Facing);
-                    if (!_sourceSides.TryGetValue((into.x, into.y), out var sides))
-                        _sourceSides[(into.x, into.y)] = sides = new List<int>(2);
-                    sides.Add(OppositeDir(ports[k].Facing));
+                    _sourceSides.TryGetValue((into.x, into.y), out int sides);
+                    _sourceSides[(into.x, into.y)] = sides | (1 << OppositeDir(ports[k].Facing));
                 }
             }
         }
 
+        /// <summary>
+        /// Every building input port as (cell x, cell y, facing) -> whether its building is an entropy
+        /// sink. A tail at cell C feeds direction d when (C + d, d) is a key, the same test as
+        /// ConveyorSystem.HasMatchingPort; the sink flag feeds TailInputPriority (Demon last).
+        /// Returns the reused <c>_inputPorts</c> map, refilled on each call.
+        /// </summary>
         private Dictionary<(int, int, int), bool> CollectInputPorts(EntityManager em)
         {
             var map = _inputPorts;
