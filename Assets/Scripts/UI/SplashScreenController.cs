@@ -27,6 +27,7 @@ namespace MobileIdleBuilder
         private IEnumerator Start()
         {
             var root    = GetComponent<UIDocument>().rootVisualElement;
+            LocalizedLabels.Bind(root);
             var content = root.Q("splash-content");
             float started = Time.realtimeSinceStartup;
 
@@ -97,16 +98,16 @@ namespace MobileIdleBuilder
             if (message != null)
             {
                 string body = FeatureFlags.UpdateMessage;
-                if (required) body += "\nThis version is no longer supported. Please update to keep playing.";
+                if (required) body += "\n" + Loc.Ui("This version is no longer supported. Please update to keep playing.");
                 if (string.IsNullOrEmpty(url))
-                    body += AppUpdateCheck.IsIos ? "\nUpdate from the App Store." : "\nUpdate from the Play Store.";
+                    body += AppUpdateCheck.IsIos ? "\n" + Loc.Ui("Update from the App Store.") : "\n" + Loc.Ui("Update from the Play Store.");
                 message.text = body;
             }
             if (versions != null)
             {
                 string target = required && string.IsNullOrEmpty(AppUpdateCheck.LatestVersion)
                     ? AppUpdateCheck.MinimumVersion : AppUpdateCheck.LatestVersion;
-                versions.text = $"Installed {current}  ·  Available {target}";
+                versions.text = Loc.Ui("Installed {0}  ·  Available {1}", current, target);
             }
 
             if (update != null)

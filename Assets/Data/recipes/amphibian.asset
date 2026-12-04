@@ -10,24 +10,25 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ad0a1c9f670886948bbbd2f31ea5750e, type: 3}
-  m_Name: population
+  m_Name: amphibian
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.RecipeSO
-  id: population
-  displayName: Population
+  id: amphibian
+  displayName: Amphibian
   methodLabel: 
-  recipeId: 205
+  recipeId: 408
   tier: 4
   category: 5
   inputs:
-  - item: {fileID: 11400000, guid: bf32c39c42d11d346ae9d06a9e0ce027, type: 2}
-    quantity: 2
+  - item: {fileID: 11400000, guid: 7cf2181a2bd03e64183c670d509a2e2c, type: 2}
+    quantity: 1
   neutronAdjustment: []
-  outputItem: {fileID: 11400000, guid: 8ba56f4f09425b24d87600db1bd3f384, type: 2}
+  outputItem: {fileID: 11400000, guid: 1e94af63c7eff484cb149758ede52870, type: 2}
   outputQuantity: 1
   byproducts: []
-  baseCraftTime: 1200
+  baseCraftTime: 1000
   manualCraftTime: 0
   collectorSeconds: 0
+  atpPerMinute: 0
   openingChain: 0
   powerCostIsDynamic: 0
   fixedPowerCostEV: 0
@@ -35,9 +36,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 14f9eda2ef5d53a41820907a34d68144, type: 2}
   canCraftManually: 0
   knownFromStart: 0
-  requiredResearch: {fileID: 11400000, guid: d4c7bb90e307c664584dbaebb7d2e4b0, type: 2}
+  requiredResearch: {fileID: 11400000, guid: e1133c62a8fe5844a93909c3b6a3fcbf, type: 2}
   unlocksResearch: {fileID: 0}
   isSimplified: 1
-  simplificationNote: organisms
+  simplificationNote: 
   heat: 0
   loopEntropy: 0

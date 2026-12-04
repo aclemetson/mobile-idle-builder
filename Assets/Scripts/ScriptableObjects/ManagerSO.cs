@@ -27,8 +27,10 @@ namespace MobileIdleBuilder
         [Header("Identity")]
         public string id;
         public string displayName;
+        public string DisplayName => Loc.Data(displayName);
         [TextArea(2, 4)]
         public string description;
+        public string Description => Loc.Data(description);
         public Sprite portrait;
 
         [Header("Bonus")]

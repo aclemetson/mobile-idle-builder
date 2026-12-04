@@ -218,7 +218,9 @@ namespace MobileIdleBuilder
             _effectsQuery.SetSingleton(new ResearchEffects
             {
                 ConveyorSpeedMult = 1f + GetEffectTotal(ResearchEffectType.ConveyorSpeed),
-                MaxStreamStack    = StreamStackRules.Clamp(1 + (int)GetEffectTotal(ResearchEffectType.StreamStack))
+                MaxStreamStack    = StreamStackRules.Clamp(1 + (int)GetEffectTotal(ResearchEffectType.StreamStack)),
+                ExtraAtp          = (int)GetEffectTotal(ResearchEffectType.AtpCapacity),
+                AtpSpeedBonus     = GetEffectTotal(ResearchEffectType.AtpSpeed)
             });
             _effectsDirty = false;
         }

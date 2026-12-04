@@ -29,6 +29,12 @@ namespace MobileIdleBuilder
                 b.AddToClassList("research-tab");
                 bar.Add(b);
             }
+            void Relabel()
+            {
+                if (bar.panel == null) { Loc.Changed -= Relabel; return; }   // its screen is gone
+                foreach (var tab in tabs) bar.Q<Button>(TabButtonName(prefix, tab)).text = label?.Invoke(tab) ?? tab;
+            }
+            Loc.Changed += Relabel;   // the bar is built once
             return bar;
         }
 

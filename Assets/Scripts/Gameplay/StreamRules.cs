@@ -44,15 +44,15 @@ namespace MobileIdleBuilder
         /// segment's items front first (highest Progress first). Returns the index to insert at, or -1 when
         /// there is no gap (the product waits in the building).
         /// </summary>
-        public static int DropIndex(IList<float> progresses, float at, float spacing)
+        public static int DropIndex(ReadOnlySpan<float> progresses, float at, float spacing)
         {
-            int idx = progresses.Count;
-            for (int i = 0; i < progresses.Count; i++)
+            int idx = progresses.Length;
+            for (int i = 0; i < progresses.Length; i++)
             {
                 float p = progresses[i];
                 float gap = p > at ? p - at : at - p;
                 if (gap < spacing - 1e-4f) return -1;
-                if (p < at && idx == progresses.Count) idx = i;
+                if (p < at && idx == progresses.Length) idx = i;
             }
             return idx;
         }
@@ -65,7 +65,7 @@ namespace MobileIdleBuilder
         public enum Orientation { Keep, Reverse, Refuse }
 
         /// <summary>The banner line when a drawn stream has no source at either end.</summary>
-        public const string NoSourceMessage = "Start a stream at a Spring";
+        public static string NoSourceMessage => Loc.Ui("Start a stream at a Spring");
 
         /// <summary>
         /// Which way a drawn stream run must flow. <paramref name="isFedEnd"/> says whether a cell can start a stream:

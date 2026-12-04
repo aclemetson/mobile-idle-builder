@@ -209,7 +209,7 @@ namespace MobileIdleBuilder
 
         /// <summary>Display name of a key: the element symbol, else the item's name.</summary>
         public static string KeyName(int key) =>
-            ElementSymbol(key) ?? ItemDatabase.GetStatic(key)?.displayName ?? $"#{key}";
+            ElementSymbol(key) ?? ItemDatabase.GetStatic(key)?.DisplayName ?? $"#{key}";
 
         // ── Save ──────────────────────────────────────────────────────────────
 

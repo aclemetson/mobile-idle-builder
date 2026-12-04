@@ -18,8 +18,8 @@ namespace MobileIdleBuilder
         const float PollSeconds        = 1f;
         const float AutoPromptDelaySec = 3f;   // before the notification opt-in card (8 s), so they don't collide
 
-        public const string AutoMessage =
-            "Pick a name for the tournament leaderboards. Other players will see it.";
+        public static string AutoMessage =>
+            Loc.Ui("Pick a name for the tournament leaderboards. Other players will see it.");
 
         HUDController _hud;
         VisualElement _card;
@@ -137,15 +137,15 @@ namespace MobileIdleBuilder
             if (_card == null) return;
             _autoMode = auto;
             _busy     = false;
-            if (_title != null) _title.text = PlayerNameService.HasName ? "Change your name" : "Choose your name";
+            if (_title != null) _title.text = PlayerNameService.HasName ? Loc.Ui("Change your name") : Loc.Ui("Choose your name");
             if (_message != null)
             {
                 string current = PlayerNameService.Current;
                 _message.text = string.IsNullOrEmpty(current)
                     ? AutoMessage
-                    : $"Your name is {PlayerNameRules.WithoutTag(current)} {PlayerNameRules.Tag(current)}. Other players see it on the tournament leaderboards.";
+                    : Loc.Ui("Your name is {0} {1}. Other players see it on the tournament leaderboards.", PlayerNameRules.WithoutTag(current), PlayerNameRules.Tag(current));
             }
-            if (_skip != null) _skip.text = auto ? "Later" : "Cancel";
+            if (_skip != null) _skip.text = auto ? Loc.Ui("Later") : Loc.Ui("Cancel");
             _input?.SetValueWithoutNotify(PlayerNameService.DisplayName);
             RefreshValidation();
 
@@ -184,7 +184,7 @@ namespace MobileIdleBuilder
             string name  = PlayerNameRules.Clean(_input?.value);
             var    check = PlayerNameRules.Validate(name, PlayerNameService.Patterns);
             bool unchanged = name == PlayerNameService.DisplayName && PlayerNameService.HasName;
-            if (_error != null) _error.text = check == NameCheck.Empty ? "" : PlayerNameRules.Message(check);
+            if (_error != null) _error.text = check == NameCheck.Empty ? "" : PlayerNameService.Message(check);
             _save?.SetEnabled(check == NameCheck.Ok && !unchanged);
         }
 
@@ -194,14 +194,14 @@ namespace MobileIdleBuilder
             _busy = true;
             _save?.SetEnabled(false);
             _skip?.SetEnabled(false);
-            if (_error != null) _error.text = "Saving...";
+            if (_error != null) _error.text = Loc.Ui("Saving...");
 
             NameSetResult result;
             try { result = await PlayerNameService.TrySetAsync(_input.value); }
             catch (Exception e)
             {
                 GameLogger.Warning($"[PlayerName] Save threw: {e.Message}");
-                result = new NameSetResult(NameSetStatus.Failed, NameCheck.Ok, null, "Couldn't save the name. Try again.");
+                result = new NameSetResult(NameSetStatus.Failed, NameCheck.Ok, null, Loc.Ui("Couldn't save the name. Try again."));
             }
 
             if (this == null) return;   // HUD destroyed (scene reload) while waiting
@@ -211,7 +211,7 @@ namespace MobileIdleBuilder
             if (result.Ok)
             {
                 Close();
-                _hud?.ShowNotification("✓", $"Name saved: {PlayerNameRules.WithoutTag(result.Name)}");
+                _hud?.ShowNotification("✓", Loc.Ui("Name saved: {0}", PlayerNameRules.WithoutTag(result.Name)));
                 OnSaved?.Invoke();
                 return;
             }

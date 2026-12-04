@@ -61,7 +61,7 @@ namespace MobileIdleBuilder
         /// an unticked checkbox under the message; the callbacks read it from <see cref="CheckboxChecked"/>.
         /// </summary>
         public static void Show(string title, string message, string confirmLabel, Action onConfirm,
-                                Action onCancel = null, string cancelLabel = "Cancel", bool destructive = true,
+                                Action onCancel = null, string cancelLabel = null, bool destructive = true,
                                 string checkboxLabel = null)
         {
             if (s_root == null) { CheckboxChecked = false; onConfirm?.Invoke(); return; }
@@ -85,7 +85,7 @@ namespace MobileIdleBuilder
                 s_confirm.EnableInClassList(DestructiveClass, destructive);
                 s_confirm.EnableInClassList(NeutralClass, !destructive);
             }
-            if (s_cancel != null) s_cancel.text = cancelLabel;
+            if (s_cancel != null) s_cancel.text = cancelLabel ?? Loc.Ui("Cancel");
 
             IsOpen = true;
             HUDController.SetElementVisible(s_root, true);

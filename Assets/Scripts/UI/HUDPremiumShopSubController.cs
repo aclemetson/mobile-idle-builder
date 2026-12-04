@@ -76,7 +76,7 @@ namespace MobileIdleBuilder
             if (_panel == null || _panel.resolvedStyle.display == DisplayStyle.None) { _lockTicker?.Pause(); return; }
             string now = _activeTab == ShopTab.Crystals ? null : BoostLock.Message(SaveManager.Instance?.Current, GameClock.UtcNow);
             if ((now == null) != (_lockMessage == null)) Refresh();          // lock started or ended: rebuild cards
-            else if (now != null && _contextLabel != null) _contextLabel.text = now + ". One boost at a time.";
+            else if (now != null && _contextLabel != null) _contextLabel.text = Loc.Ui("{0}. One boost at a time.", now);
         }
 
         public void Close()
@@ -158,14 +158,14 @@ namespace MobileIdleBuilder
                 case ShopTab.Crystals:         BuildCrystalPackCards();      break;
             }
             if (_lockMessage != null && _contextLabel != null)
-                _contextLabel.text = _lockMessage + ". One boost at a time.";
+                _contextLabel.text = Loc.Ui("{0}. One boost at a time.", _lockMessage);
         }
 
         // ── Time Warp cards (instant offline collection) ──────────────────────
 
         private void BuildTimeWarpCards()
         {
-            _contextLabel.text = "Instantly collect offline production at your current rate";
+            _contextLabel.text = Loc.Ui("Instantly collect offline production at your current rate");
 
             long crystals = SaveManager.Instance?.Current?.paidCurrency ?? 0;
             for (int i = 0; i < PremiumShopCalculator.TimeWarpTiers.Length; i++)
@@ -175,8 +175,8 @@ namespace MobileIdleBuilder
                 bool canAfford = crystals >= tier.CrystalCost;
 
                 var card = MakeTierCard(
-                    tier.Name,
-                    tier.Description,
+                    Loc.Data(tier.Name),
+                    Loc.Data(tier.Description),
                     $"♦ {tier.CrystalCost:N0}",
                     canAfford,
                     false,
@@ -205,11 +205,11 @@ namespace MobileIdleBuilder
             {
                 var expiry    = DateTime.Parse(expiryUtc, null, System.Globalization.DateTimeStyles.RoundtripKind);
                 var remaining = expiry - GameClock.UtcNow;
-                _contextLabel.text = $"ACTIVE: {FormatDuration(remaining)} remaining";
+                _contextLabel.text = Loc.Ui("ACTIVE: {0} remaining", FormatDuration(remaining));
             }
             else
             {
-                _contextLabel.text = "Your whole factory runs at 2x speed, online and offline";
+                _contextLabel.text = Loc.Ui("Your whole factory runs at 2x speed, online and offline");
             }
 
             long crystals = SaveManager.Instance?.Current?.paidCurrency ?? 0;
@@ -220,12 +220,12 @@ namespace MobileIdleBuilder
                 bool canAfford = crystals >= tier.CrystalCost;
 
                 var card = MakeTierCard(
-                    tier.Name,
-                    tier.Description,
+                    Loc.Data(tier.Name),
+                    Loc.Data(tier.Description),
                     $"♦ {tier.CrystalCost:N0}",
                     canAfford,
                     boostActive,
-                    boostActive ? "⚡ Active" : null,
+                    boostActive ? Loc.Ui("⚡ Active") : null,
                     () =>
                     {
                         var result = PremiumShopService.Instance?.TryBuySpeedUp(captured) ?? PurchaseResult.InvalidTier;
@@ -242,8 +242,8 @@ namespace MobileIdleBuilder
         {
             double netWorth = SaveManager.Instance?.Current?.lastKnownNetWorth ?? 0d;
             _contextLabel.text = netWorth > 0f
-                ? $"Based on last net worth: {netWorth:N0}◈"
-                : "Based on last run's net worth (start a run first)";
+                ? Loc.Ui("Based on last net worth: {0:N0}◈", netWorth)
+                : Loc.Ui("Based on last run's net worth (start a run first)");
 
             long crystals = SaveManager.Instance?.Current?.paidCurrency ?? 0;
             for (int i = 0; i < PremiumShopCalculator.EntropyTiers.Length; i++)
@@ -254,8 +254,8 @@ namespace MobileIdleBuilder
                 bool canAfford = crystals >= tier.CrystalCost;
 
                 var card = MakeTierCard(
-                    tier.Name,
-                    $"{amount:N0}◈ ({tier.Description})",
+                    Loc.Data(tier.Name),
+                    $"{amount:N0}◈ ({Loc.Data(tier.Description)})",
                     $"♦ {tier.CrystalCost:N0}",
                     canAfford,
                     false,
@@ -274,7 +274,7 @@ namespace MobileIdleBuilder
 
         private void BuildPrestigeCurrencyCards()
         {
-            _contextLabel.text = "Adds directly to your prestige currency balance";
+            _contextLabel.text = Loc.Ui("Adds directly to your prestige currency balance");
 
             long crystals = SaveManager.Instance?.Current?.paidCurrency ?? 0;
             for (int i = 0; i < PremiumShopCalculator.PrestigeCurrencyTiers.Length; i++)
@@ -284,8 +284,8 @@ namespace MobileIdleBuilder
                 bool canAfford = crystals >= tier.CrystalCost;
 
                 var card = MakeTierCard(
-                    tier.Name,
-                    $"+{tier.PrestigeCurrencyAmount:N0}✦ prestige currency",
+                    Loc.Data(tier.Name),
+                    Loc.Ui("+{0:N0}✦ prestige currency", tier.PrestigeCurrencyAmount),
                     $"♦ {tier.CrystalCost:N0}",
                     canAfford,
                     false,
@@ -308,11 +308,11 @@ namespace MobileIdleBuilder
             // build path too in case it is reached (e.g. flag flipped mid-session).
             if (!FeatureFlags.IapEnabled)
             {
-                _contextLabel.text = "Crystal purchases are currently unavailable.";
+                _contextLabel.text = Loc.Ui("Crystal purchases are currently unavailable.");
                 return;
             }
 
-            _contextLabel.text = "Purchase crystals with real money";
+            _contextLabel.text = Loc.Ui("Purchase crystals with real money");
 
             BuildAdFreeCard();
 
@@ -328,8 +328,8 @@ namespace MobileIdleBuilder
                     tier.DisplayPrice;
 
                 var card = MakeIAPTierCard(
-                    tier.Name,
-                    $"+{tier.CrystalAmount:N0}♦ crystals",
+                    Loc.Data(tier.Name),
+                    Loc.Ui("+{0:N0}♦ crystals", tier.CrystalAmount),
                     price,
                     () => OnIAPBuyPressed(tier.ProductId));
 
@@ -348,17 +348,17 @@ namespace MobileIdleBuilder
 #endif
                 AdFree.FallbackPrice;
 
-            var card = MakeIAPTierCard(AdFree.ShopName, AdFree.ShopDescription, owned ? "Owned" : price,
+            var card = MakeIAPTierCard(AdFree.ShopName, AdFree.ShopDescription, owned ? Loc.Ui("Owned") : price,
                                        () => OnIAPBuyPressed(AdFree.ProductId));
             card.AddToClassList("shop-tier-card--featured");
             if (owned)
-                foreach (var b in card.Query<Button>().ToList()) { b.text = "Owned"; b.SetEnabled(false); }
+                foreach (var b in card.Query<Button>().ToList()) { b.text = Loc.Ui("Owned"); b.SetEnabled(false); }
             _tierList.Add(card);
 
 #if UNITY_PURCHASING && UNITY_IOS
             if (!owned)
             {
-                var restore = new Button(() => IAPService.Instance?.RestorePurchases(_ => Refresh())) { text = "Restore Purchases" };
+                var restore = new Button(() => IAPService.Instance?.RestorePurchases(_ => Refresh())) { text = Loc.Ui("Restore Purchases") };
                 restore.AddToClassList("craft-btn");
                 restore.AddToClassList("shop-restore-btn");
                 _tierList.Add(restore);
@@ -414,7 +414,7 @@ namespace MobileIdleBuilder
             var shop = PremiumShopService.Instance;
             if (shop == null) return;
             GetComponent<HUDController>()?.ShowNotification("▶",
-                $"Banked {shop.LastTimeWarpHours:F0}h of production" + AdService.TaskSuffix(
+                Loc.Ui("Banked {0:F0}h of production", shop.LastTimeWarpHours) + AdService.TaskSuffix(
                     shop.LastTimeWarpTaskItems,
                     OfflineCollectionService.TasksActiveHere(SaveManager.Instance?.Current)));
         }
@@ -473,7 +473,7 @@ namespace MobileIdleBuilder
                 costLabel.AddToClassList("shop-tier-card__cost--unaffordable");
             footer.Add(costLabel);
 
-            var buyBtn = new Button(onBuy) { text = _lockMessage != null ? "Locked" : "Buy" };
+            var buyBtn = new Button(onBuy) { text = _lockMessage != null ? Loc.Ui("Locked") : Loc.Ui("Buy") };
             buyBtn.AddToClassList("shop-buy-btn");
             if (!canAfford || _lockMessage != null || CrystalWallet.Busy)   // Busy: a server charge is in flight
             {
@@ -516,7 +516,7 @@ namespace MobileIdleBuilder
 
 #if UNITY_PURCHASING
             bool iapReady = IAPService.Instance?.IsInitialized ?? false;
-            var buyBtn = new Button(onBuy) { text = iapReady ? "Buy" : "..." };
+            var buyBtn = new Button(onBuy) { text = iapReady ? Loc.Ui("Buy") : "..." };
             buyBtn.AddToClassList("shop-buy-btn");
             buyBtn.AddToClassList("shop-buy-btn--iap");
             if (!iapReady)
@@ -526,7 +526,7 @@ namespace MobileIdleBuilder
             }
             footer.Add(buyBtn);
 #else
-            var comingSoon = new Label("Coming Soon");
+            var comingSoon = new Label(Loc.Ui("Coming Soon"));
             comingSoon.AddToClassList("shop-tier-card__cost");
             comingSoon.style.color = new UnityEngine.UIElements.StyleColor(new UnityEngine.Color(0.5f, 0.5f, 0.5f));
             footer.Add(comingSoon);

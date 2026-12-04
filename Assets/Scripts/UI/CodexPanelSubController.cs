@@ -53,13 +53,13 @@ namespace MobileIdleBuilder
                 var infoCol = new VisualElement();
                 infoCol.AddToClassList("codex-info");
 
-                var name = new Label(item.displayName ?? item.symbol ?? item.id);
+                var name = new Label(item.DisplayName ?? item.symbol ?? item.id);
                 name.AddToClassList("codex-name");
                 infoCol.Add(name);
 
-                if (!string.IsNullOrEmpty(item.codexEntry))
+                if (!string.IsNullOrEmpty(item.CodexEntry))
                 {
-                    var entry = new Label(item.codexEntry);
+                    var entry = new Label(item.CodexEntry);
                     entry.AddToClassList("codex-entry");
                     infoCol.Add(entry);
                 }
@@ -69,7 +69,7 @@ namespace MobileIdleBuilder
                 shown++;
             }
 
-            if (shown == 0) _list.Add(new Label("Craft items to fill your codex."));
+            if (shown == 0) _list.Add(new Label(Loc.Ui("Craft items to fill your codex.")));
         }
     }
 }

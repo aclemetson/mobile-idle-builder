@@ -22,7 +22,7 @@ namespace MobileIdleBuilder
             foreach (var (config, entity) in SystemAPI.Query<RefRO<BuildingInventoryConfig>>()
                                                       .WithAll<ItemFilterTag>().WithEntityAccess())
             {
-                var rules  = ReadRules(EntityManager.GetBuffer<OutputPortFilter>(entity, isReadOnly: true));
+                var rules  = EntityManager.GetBuffer<OutputPortFilter>(entity, isReadOnly: true);
                 var input  = EntityManager.GetBuffer<BuildingInputSlot>(entity);
                 var output = EntityManager.GetBuffer<BuildingOutputSlot>(entity);
                 var seen   = EntityManager.GetBuffer<FilterSeenItem>(entity);

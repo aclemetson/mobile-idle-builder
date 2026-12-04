@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56e70ad6e391dc549863f3024a35ad89, type: 3}
+  m_Name: bio_nucleic_acids
+  m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ResearchSO
+  id: bio_nucleic_acids
+  displayName: Nucleic Acids
+  description: Opens the Nucleotide Pool. The Biosynthesizer can chain nucleotides
+    into nucleic acids.
+  icon: {fileID: 0}
+  branch: 5
+  prerequisites:
+  - {fileID: 11400000, guid: 472fb99c7ecc88849874607bde9f12d1, type: 2}
+  depthInTree: 10
+  block: bio_cells
+  treeX: -1
+  treeY: -1
+  requiredWorld: 
+  world: world_biology
+  track: 0
+  requiredUpgrades: []
+  costBaseCurrency: 14000000
+  costPrestigeCurrency: 0
+  durationSeconds: 600
+  fieldCooldownMult: 1
+  effects: []
+  unlocksItems:
+  - {fileID: 11400000, guid: 299eb3c3033840348a05033f42360df2, type: 2}
+  unlocksRecipes:
+  - {fileID: 11400000, guid: b3fb4d2eaf6fe5d438c6d7c995ad0a8c, type: 2}
+  - {fileID: 11400000, guid: 86271783cbdb4de4292d73ccffdb5ea9, type: 2}
+  unlocksBuildings: []
+  unlocksGridExpansion: 0
+  unlocksResearch:
+  - {fileID: 11400000, guid: d2878676895346440b5cd05f90ba887f, type: 2}
+  resetsOnPrestige: 1
+  codexEntry: DNA and RNA are chains of nucleotides. Their order spells out how to
+    build every protein a cell needs.

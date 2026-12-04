@@ -12,7 +12,7 @@
     left: var(--spacing-sm);
     right: var(--spacing-sm);
     bottom: 64px;   /* anchored above the 56px bottom nav bar, plus room for the display curve */
-    height: 30%;
+    min-height: 30%;   /* grows upward for long lines (Spanish runs longer than English) */
     background-color: rgba(10, 14, 26, 0.96);
     border-width: 1px;
     border-color: var(--color-border);
@@ -29,6 +29,7 @@
     flex-direction: row;
     align-items: center;
     margin-bottom: var(--spacing-sm);
+    flex-shrink: 0;
 }
 
 .dialogue-portrait {
@@ -83,6 +84,10 @@
 /* Docked on the map beside an open slide panel (HUDController.RefreshPanelDocking sets its edges), so it
    no longer covers the recipe or research card it is talking about. The strip is shorter than the
    normal box, so the text drops a size. */
+.dialogue-box--docked {
+    min-height: 0;
+}
+
 .dialogue-box--docked .dialogue-text {
     font-size: var(--font-size-md);
 }

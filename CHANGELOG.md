@@ -43,6 +43,7 @@ Building and belt editing that works with fingers, a startup that keeps your acc
 - **Beta telemetry**: tutorial funnel (`tutorial_step`, with lifetime play time), rewarded ads by placement, store purchases, PvE league joins and finishes, and feedback-link use (#567, #580).
 - **CI security**: one UGS service account per job (Remote Config, development Cloud Code, symbol upload), so the self-hosted runner only holds the symbols key; a UGS Key Check workflow; production game-data publishes wait for approval in a protected `production` environment; internal-build AABs are kept 3 days (#534, #581, #583, #584).
 - Store readiness: iOS tracking prompt, Android crash symbols, privacy answers (#563); HUD split into sub-controllers (#286, #548-#555); Burst net-worth systems (#284, #546).
+- **Faster belts**: the belt simulation runs as a Burst job with cached lookups, for large factories on low-end phones (#277).
 
 ### Research and pacing (r1, December 2026)
 - **Research split**: Main and Improvements tabs, with an improvement timer ladder (#641, #677). Improvement lines (Transportation, Surplus Containment, Overpasses, Appraisal, Grid Expansion) reset each run (#678).
@@ -66,10 +67,15 @@ Building and belt editing that works with fingers, a startup that keeps your acc
 - **Prestige shop**: Expanded Vault (+20% building storage per level) and Turnkey Builder (free harvesters each run) now work; tournament achievements count promotion-zone finishes (#702).
 - **Dialogue**: Physics and Chemistry rewritten, with numbers read from the live game data; a dialogue editor for the owner (#704).
 - **Localization core**: string tables, a language picker and local number formats, with Spanish started; scroll bars, sliders and toggles restyled (#705).
+- **Spanish game text**: names, descriptions, dialogue, tutorial hints, and every menu, message and notification.
 - **Saves**: a signed-in account's save is never marked as a guest save, so it can't move into another account (#700).
 - **iOS**: app privacy manifest, and the build fails if the ad-privacy entries are missing (#701).
 - **QA lane**: a QA build variant and workflow, off until its setup is done (#703). QA and production builds compile again (#708).
-- **Tester tools**: Discord `/wipe` resets internal testers' progress at a set time (#708); game speed and prestige snapshots in the dev console (#699).
+- **Tester tools**: Discord `/wipe` resets internal testers' progress at a set time (#708); game speed and prestige snapshots in the dev console (#699). A prestige test plan page lists every run that breaks a wall.
+
+### Biology (c1 and c4, December 2026)
+- **Living world**: Biology starts empty, buildings feed by reach instead of belts, and floating ATP powers each craft (#717). New tutorial up to the first Glycoprotein (#716, #717).
+- **The climb**: from the first bacterium to early humans, who open Metallurgy. Population is retired and refunded (#718).
 
 ### Fixes
 - The Research header no longer disappears in list mode, and no panel header shrinks under a long list (#499, #521).

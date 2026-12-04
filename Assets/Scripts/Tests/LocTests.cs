@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -110,6 +111,93 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual("es", Loc.DeviceLanguage(SystemLanguage.Spanish));
             Assert.AreEqual("en", Loc.DeviceLanguage(SystemLanguage.English));
             Assert.IsNull(Loc.DeviceLanguage(SystemLanguage.Japanese));
+        }
+
+        // ── Game data (looked up by its English text) ────────────────────────
+
+        [Test]
+        public void Data_TranslatesByEnglishText_AndFallsBackWhenItChanged()
+        {
+            Loc.UseTablesForTesting("es", En, Table(), "es-ES", Table(("item.proton.name", "Protón", "Proton")));
+            Assert.AreEqual("Protón", Loc.Data("Proton"));
+            Assert.AreEqual("Proton Mk2", Loc.Data("Proton Mk2"), "changed English shows in English");
+            Assert.IsNull(Loc.Data(null));
+            Loc.UseTablesForTesting("en", En, null);
+            Assert.AreEqual("Proton", Loc.Data("Proton"));
+        }
+
+        [Test]
+        public void ScriptableObjects_ShowTheirTranslation_AndKeepTheEnglishField()
+        {
+            Loc.UseTablesForTesting("es", En, Table(), "es-ES", Table(("item.proton.name", "Protón", "Proton")));
+            var item = ScriptableObject.CreateInstance<ItemSO>();
+            item.displayName = "Proton";
+            Assert.AreEqual("Protón", item.DisplayName);
+            Assert.AreEqual("Proton", item.displayName);
+            Object.DestroyImmediate(item);
+        }
+
+        [Test]
+        public void ShippedGameData_IsTranslatedInSpanish()
+        {
+            // scripts/localization/game_text.py --check covers every text; this proves the game finds the table and
+            // that the imported assets hold the same English as game_data.json.
+            Loc.UseTablesForTesting("es", En, Table(), "es-ES",
+                JsonUtility.FromJson<Loc.Table>(Resources.Load<TextAsset>("Localization/Data/es").text));
+            var research = Resources.Load<ResearchDatabaseSO>("ResearchDatabase").allResearch;
+            var same = new HashSet<string>();
+            foreach (var r in research.Where(r => r != null && !string.IsNullOrEmpty(r.description)))
+                if (r.Description == r.description) same.Add(r.id);
+            Assert.IsEmpty(same, "research descriptions with no Spanish");
+        }
+
+        [Test]
+        public void UiCode_ShowsTranslatedNames()
+        {
+            // The lowercase fields hold the English source. UI must read DisplayName (Description, ...) instead.
+            var raw = new System.Text.RegularExpressions.Regex(@"\.(displayName|codexEntry|obsoleteCondition)\b");
+            var bad = new List<string>();
+            foreach (var file in Directory.GetFiles(Path.Combine(Application.dataPath, "Scripts", "UI"), "*.cs"))
+            {
+                string name = Path.GetFileName(file);
+                int n = 0;
+                foreach (var line in File.ReadLines(file))
+                {
+                    n++;
+                    if (raw.IsMatch(line) && !line.Contains("GameLogger") && !line.Contains("Names[")) bad.Add($"{name}:{n}");
+                }
+            }
+            Assert.IsEmpty(bad, "English-only names shown to players");
+        }
+
+        [Test]
+        public void Code_ShowsNoUntranslatedText()
+        {
+            // Text a player reads is written Loc.Ui("...") (f8). Looks at the lines that put text on screen; what they
+            // call is not checked, so this catches the usual slip, not every one.
+            var sink    = new Regex(@"(\btext\s*=(?!=)|new Label\(|\bNotify\w*\(|ShowNotification\(|ShowTutorialHint\(|ConfirmPrompt\.Show\(|RaiseNotice\(|AddInspectorRow\()");
+            var locCall = new Regex(@"Loc\.\w+\(\s*""(?:\\.|[^""\\])*""");
+            var hole    = new Regex(@"\{[^{}""]*\}");
+            var literal = new Regex(@"""((?:\\.|[^""\\])*)""");
+            var prose   = new Regex(@"[A-Z][a-z]|[A-Za-z]{2,} [A-Za-z]|[A-Z]{3}");
+            string[] skip = { "Tests", "PlayModeTests", "Editor", "DevConsole", "Playtest" };
+            var bad = new List<string>();
+            string root = Path.Combine(Application.dataPath, "Scripts");
+            foreach (var file in Directory.GetFiles(root, "*.cs", SearchOption.AllDirectories))
+            {
+                if (skip.Contains(file.Substring(root.Length + 1).Split('/', '\\')[0])) continue;
+                int n = 0;
+                foreach (var line in File.ReadLines(file))
+                {
+                    n++;
+                    var m = sink.Match(line);
+                    if (!m.Success || line.Contains("GameLogger") || line.Contains("// loc:dev")) continue;
+                    string rest = hole.Replace(locCall.Replace(line.Substring(m.Index + m.Length), ""), "");
+                    if (literal.Matches(rest).Cast<Match>().Any(l => prose.IsMatch(l.Groups[1].Value)))
+                        bad.Add($"{Path.GetFileName(file)}:{n}");
+                }
+            }
+            Assert.IsEmpty(bad, "English-only text: write Loc.Ui(\"...\"), or end the line with // loc:dev if only we see it");
         }
 
         // ── Shipped tables ───────────────────────────────────────────────────

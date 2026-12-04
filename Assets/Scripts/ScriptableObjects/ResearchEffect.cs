@@ -21,6 +21,10 @@ namespace MobileIdleBuilder
         ItemValue,
         /// <summary>Rings of 2 tiles added to the buildable area (Grid Expansion I-IV: 1 each, 12x12 to 20x20).</summary>
         BuildArea,
+        /// <summary>More ATP floating on Biology's map (ATP Reserves I-V: 5 each, so 10 to 35).</summary>
+        AtpCapacity,
+        /// <summary>ATP harvesters in Biology, +fraction (Complex Cells: 1, so twice as fast).</summary>
+        AtpSpeed,
     }
 
     /// <summary>One effect of a research node. Values of the same type add up across unlocked research.</summary>
@@ -39,17 +43,21 @@ namespace MobileIdleBuilder
             switch (effect.type)
             {
                 case ResearchEffectType.ConveyorSpeed:
-                    return "+" + Percent(effect.value) + "% belt speed";
+                    return Loc.Ui("+{0}% belt speed", Percent(effect.value));
                 case ResearchEffectType.StreamStack:
-                    return "Stack stream items up to " + StreamStackRules.Clamp(1 + (int)effect.value) + " high";
+                    return Loc.Ui("Stack stream items up to {0} high", StreamStackRules.Clamp(1 + (int)effect.value));
                 case ResearchEffectType.CapacityLevel:
-                    return "+" + (int)effect.value + " building capacity level";
+                    return Loc.Ui("+{0} building capacity level", (int)effect.value);
                 case ResearchEffectType.OverpassSpan:
-                    return "+" + (int)effect.value + " overpass tiles";
+                    return Loc.Ui("+{0} overpass tiles", (int)effect.value);
                 case ResearchEffectType.ItemValue:
-                    return "+" + Percent(effect.value) + "% item value";
+                    return Loc.Ui("+{0}% item value", Percent(effect.value));
                 case ResearchEffectType.BuildArea:
-                    return "Buildable area +" + (2 * (int)effect.value) + " tiles wide and tall";
+                    return Loc.Ui("Buildable area +{0} tiles wide and tall", 2 * (int)effect.value);
+                case ResearchEffectType.AtpCapacity:
+                    return Loc.Ui("+{0} ATP on the map", (int)effect.value);
+                case ResearchEffectType.AtpSpeed:
+                    return Loc.Ui("+{0}% ATP from harvesters", Percent(effect.value));
                 default:
                     return effect.type + " " + effect.value.ToString(CultureInfo.InvariantCulture);
             }

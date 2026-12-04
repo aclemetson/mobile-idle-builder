@@ -98,6 +98,9 @@ jobs:
       - name: Field mines run at their craft time, stages sized to it
         run: python scripts/mine_pacing.py --check
 
+      - name: Game-data translations are current
+        run: python scripts/localization/game_text.py --check
+
       - name: Walls carry their shop gates and gap prices
         run: python scripts/wall_gates.py --check
 

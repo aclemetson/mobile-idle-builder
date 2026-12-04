@@ -511,6 +511,7 @@ namespace MobileIdleBuilder.Editor
             so.baseCraftTime    = data.base_craft_time;
             so.manualCraftTime  = data.manual_craft_time;
             so.collectorSeconds = data.collector_seconds;
+            so.atpPerMinute     = data.atp_per_minute;
             so.openingChain     = data.opening_chain;
             so.powerCostIsDynamic = data.power_cost_is_dynamic;
             so.fixedPowerCostEV = data.fixed_power_cost_ev;
@@ -554,6 +555,8 @@ namespace MobileIdleBuilder.Editor
             so.basePowerCostEV     = data.base_power_cost_ev;
             so.powerCostIsDynamic  = data.power_cost_is_dynamic;
             so.baseOutputEV        = data.base_output_ev;
+            so.reachTiles          = data.reach_tiles;
+            so.atpPerCraft         = data.atp_per_craft;
             so.influenceRadiusTiles= data.influence_radius_tiles;
             so.linkRadiusTiles     = data.link_radius_tiles;
             so.baseOutputRate      = data.base_output_rate;
@@ -812,6 +815,7 @@ namespace MobileIdleBuilder.Editor
 
             so.unlockByTasks   = data.unlock_by_tasks;
             so.streamTransport = data.stream_transport;
+            so.livingWorld     = data.living_world;
             so.prereqUnlockIds = new List<string>(data.prereq_unlock_ids ?? new List<string>());
             foreach (var pid in so.prereqUnlockIds)
                 if (!string.IsNullOrEmpty(pid) && !validPrereqIds.Contains(pid))
@@ -990,6 +994,7 @@ namespace MobileIdleBuilder.Editor
                     hintText  = s.hint,
                     isSubstep = s.is_substep,
                     rewardEntropy = s.reward_entropy,
+                    rewardItems   = (s.reward_items ?? new()).ConvertAll(r => new ItemCountReq { itemId = r.item_id, quantity = r.quantity }),
                 };
 
                 // Advance condition

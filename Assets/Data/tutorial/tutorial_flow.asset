@@ -49,6 +49,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: collect_first_electron
     hintText: Tap the electron field to collect 5 electrons.
     advanceCondition:
@@ -93,6 +94,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: direct_to_maxwells_demon
     hintText: Tap Maxwell's Demon to sell your electrons.
     advanceCondition:
@@ -135,6 +137,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: sell_electrons_in_demon
     hintText: Drag your electrons to the right side to sell them.
     advanceCondition:
@@ -171,6 +174,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: close_demon_panel
     hintText: Great! Close the panel when you're ready.
     advanceCondition:
@@ -205,6 +209,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: explain_quark_field
     hintText: 
     advanceCondition:
@@ -239,6 +244,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: collect_quarks
     hintText: Tap the quark field to collect 5 Up Quarks and 5 Down Quarks.
     advanceCondition:
@@ -285,6 +291,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: direct_to_maxwells_demon_quarks
     hintText: Bring your quarks to Maxwell's Demon to convert them to entropy.
     advanceCondition:
@@ -327,6 +334,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: sell_quarks_in_demon
     hintText: Drag your quarks into the demon to sell them.
     advanceCondition:
@@ -365,6 +373,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: close_demon_panel_quarks
     hintText: Great! Close the panel when you're ready.
     advanceCondition:
@@ -399,6 +408,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: open_research_drawer
     hintText: Open the menu on the left to find the Research panel.
     advanceCondition:
@@ -449,6 +459,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: buy_recombination_i
     hintText: Purchase Recombination I to unlock nucleon synthesis.
     advanceCondition:
@@ -499,6 +510,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: recombination_unlocked
     hintText: 
     advanceCondition:
@@ -533,6 +545,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: collect_quarks_for_nucleons
     hintText: Collect 8 Up Quarks and 8 Down Quarks. You'll need them to synthesize
       2 Protons and 2 Neutrons.
@@ -581,6 +594,7 @@ MonoBehaviour:
     - hydrogen_synthesis
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: open_recipe_panel_for_nucleons
     hintText: Open the Recipe menu to craft nucleons from quarks.
     advanceCondition:
@@ -620,6 +634,7 @@ MonoBehaviour:
     - hydrogen_synthesis
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: craft_two_protons
     hintText: Craft 2 Protons. Each requires 2 Up Quarks and 1 Down Quark.
     advanceCondition:
@@ -657,6 +672,7 @@ MonoBehaviour:
     - hydrogen_synthesis
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: craft_two_neutrons
     hintText: Now craft 2 Neutrons. Each requires 1 Up Quark and 2 Down Quarks.
     advanceCondition:
@@ -694,6 +710,7 @@ MonoBehaviour:
     - hydrogen_synthesis
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: direct_to_demon_for_nucleons
     hintText: Tap Maxwell's Demon to sell your Protons and Neutrons for entropy.
     advanceCondition:
@@ -741,6 +758,7 @@ MonoBehaviour:
     - hydrogen_synthesis
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: sell_protons_and_neutrons
     hintText: Deposit your Protons and Neutrons into the Demon.
     advanceCondition:
@@ -780,6 +798,7 @@ MonoBehaviour:
     - hydrogen_synthesis
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: close_demon_after_nucleons
     hintText: Close Maxwell's Demon.
     advanceCondition:
@@ -815,6 +834,7 @@ MonoBehaviour:
     - hydrogen_synthesis
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: buy_hydrogen_synthesis
     hintText: Purchase Hydrogen Synthesis in the Research panel to unlock atomic
       assembly.
@@ -866,6 +886,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: gather_for_hydrogen
     hintText: Collect 4 Up Quarks, 2 Down Quarks, and 2 Electrons to craft Hydrogen
       atoms.
@@ -911,6 +932,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 1
     rewardEntropy: 0
+    rewardItems: []
   - id: craft_protons_for_hydrogen
     hintText: Craft 2 Protons to use in Hydrogen synthesis.
     advanceCondition:
@@ -947,6 +969,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 1
     rewardEntropy: 0
+    rewardItems: []
   - id: craft_hydrogen
     hintText: Combine a Proton and an Electron to craft 2 Hydrogen atoms.
     advanceCondition:
@@ -983,6 +1006,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 1
     rewardEntropy: 0
+    rewardItems: []
   - id: hydrogen_crafted
     hintText: 
     advanceCondition:
@@ -1017,6 +1041,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: direct_to_demon_for_hydrogen
     hintText: Bring your Hydrogen atoms to Maxwell's Demon.
     advanceCondition:
@@ -1063,6 +1088,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: sell_hydrogen_in_demon
     hintText: Deposit your Hydrogen atoms to earn entropy.
     advanceCondition:
@@ -1099,6 +1125,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: close_demon_after_hydrogen
     hintText: Close Maxwell's Demon when ready.
     advanceCondition:
@@ -1133,6 +1160,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: intro_automation_i
     hintText: Open the Research panel and purchase Automation I.
     advanceCondition:
@@ -1167,6 +1195,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: buy_automation_i
     hintText: Purchase Automation I in the Research panel to unlock the Harvester.
     advanceCondition:
@@ -1213,6 +1242,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: place_first_building
     hintText: Place a Harvester on the lepton field to begin collecting electrons
       automatically.
@@ -1248,6 +1278,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: place_conveyor
     hintText: Tap the round belt button at the bottom right. Tap the glowing tile
       in front of the Harvester, then the glowing tile in front of Maxwell's Demon,
@@ -1284,6 +1315,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 375
+    rewardItems: []
   - id: automation_started
     hintText: Your factory is running, and the Architect sent $place_conveyor.reward
       entropy for your next Harvesters.
@@ -1319,6 +1351,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: place_quark_harvester
     hintText: Place a Harvester on each glowing quark field. Set one to Up Quarks
       and the other to Down Quarks.
@@ -1354,6 +1387,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 350
+    rewardItems: []
   - id: intro_sfc
     hintText: 'The Architect sent $place_quark_harvester.reward entropy: enough for
       a Strong Force Combiner and a generator to power it.'
@@ -1389,6 +1423,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: place_sfc
     hintText: Open the Build menu and place a Strong Force Combiner on the glowing
       tiles, just above your quark Harvesters.
@@ -1424,6 +1459,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: place_generator
     hintText: Place a Basic Generator on the glowing tile, within range of the Strong
       Force Combiner, to power it.
@@ -1459,6 +1495,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: link_generator
     hintText: The Combiner powers on automatically while a generator is in range.
       Keep generators close to the buildings they power.
@@ -1494,6 +1531,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: route_quarks_to_sfc
     hintText: Place a Conveyor Belt from the glowing tile in front of a quark Harvester
       to the glowing tile below the Combiner. Do this for both quark Harvesters.
@@ -1529,6 +1567,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: configure_sfc_recipes
     hintText: Open the Combiner and set its recipe to Proton.
     advanceCondition:
@@ -1563,6 +1602,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: route_nucleons_to_demon
     hintText: Place a Conveyor Belt from the glowing tile above the Combiner to the
       glowing tile in front of Maxwell's Demon.
@@ -1598,6 +1638,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: nucleon_loop_complete
     hintText: Your nucleon pipeline is running automatically.
     advanceCondition:
@@ -1632,6 +1673,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: intro_atom_gen
     hintText: Save up entropy to place the Atom Generator.
     advanceCondition:
@@ -1666,6 +1708,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: place_atom_generator
     hintText: 'Place an Atom Generator on the glowing tiles, inside your Basic Generator''s
       power range. It starts turned the right way: a belt fits at each intake and
@@ -1702,6 +1745,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: connect_atom_gen_inputs
     hintText: Re-route the proton belt into the Atom Generator, and feed it electrons
       from your Harvester.
@@ -1737,6 +1781,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: route_hydrogen_to_demon
     hintText: Place a Conveyor Belt from the glowing tile in front of the Atom Generator's
       output to the glowing tile in front of Maxwell's Demon.
@@ -1772,6 +1817,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: hydrogen_loop_complete
     hintText: Your factory is producing hydrogen automatically.
     advanceCondition:
@@ -1806,6 +1852,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: post_tutorial_intro
     hintText: Your hydrogen loop is running. Save up $atomic_assembly.cost entropy
       to research Nucleosynthesis.
@@ -1841,6 +1888,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: buy_atomic_assembly
     hintText: Purchase Nucleosynthesis in the Research panel to unlock Helium-4.
     advanceCondition:
@@ -1875,6 +1923,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: atomic_assembly_unlocked
     hintText: 
     advanceCondition:
@@ -1909,6 +1958,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: buy_field_synthesis
     hintText: Save up $field_synthesis.cost entropy and research Field Synthesis.
     advanceCondition:
@@ -1943,6 +1993,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: place_quark_field_pair
     hintText: Open the Build menu and place a Quark Field Pair on the two glowing
       tiles.
@@ -1978,6 +2029,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: field_pair_placed
     hintText: Harvest the new pair and set a second Combiner to Neutron.
     advanceCondition:
@@ -2012,6 +2064,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: place_neutron_harvesters
     hintText: Place a Harvester on each new quark field, facing right. Set one to
       Up Quarks and one to Down Quarks.
@@ -2047,6 +2100,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: place_neutron_combiner
     hintText: Place a second Strong Force Combiner on the glowing tiles, next to
       the new Harvesters.
@@ -2082,6 +2136,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: set_neutron_recipe
     hintText: 'Tap the new Combiner and set its recipe to Neutron: 1 Up Quark + 2
       Down Quarks.'
@@ -2117,6 +2172,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: route_quarks_to_neutron_combiner
     hintText: Belt both new Harvesters into the second Combiner. Start on the glowing
       tile at each Harvester's output and end on the glowing tile at the Combiner's
@@ -2153,6 +2209,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: route_neutrons_to_atom_gen
     hintText: 'Belt the Neutron Combiner''s output into the Atom Generator''s free
       input. If that output already has a belt, remove it first (belt tool: switch
@@ -2189,6 +2246,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: craft_first_helium
     hintText: 'Tap the Atom Generator and set its recipe to Helium-4: 2 protons,
       2 neutrons, 2 electrons.'
@@ -2226,6 +2284,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 6500
+    rewardItems: []
   - id: first_element_context
     hintText: 
     advanceCondition:
@@ -2260,6 +2319,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: intro_deuterium
     hintText: 
     advanceCondition:
@@ -2294,6 +2354,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: buy_deuterium_synthesis
     hintText: Research Deuterium Synthesis ($deuterium_synthesis.cost entropy) to
       teach the Atom Generator heavy hydrogen.
@@ -2329,6 +2390,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: craft_first_deuterium
     hintText: 'Tap the Atom Generator and set its recipe to Deuterium: 1 proton,
       1 neutron, 1 electron.'
@@ -2366,6 +2428,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: intro_nuclear_reactors
     hintText: Fusing two Deuterium is far easier than creating Helium nucleon by
       nucleon.
@@ -2401,6 +2464,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: buy_fusion_i
     hintText: Save $fusion_i.cost entropy and research Stellar Fusion to unlock the
       Fusion Reactor.
@@ -2436,6 +2500,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: place_fusion_reactor
     hintText: Place a Fusion Reactor ($fusion_reactor.cost entropy) on the glowing
       tile next to your Atom Generator's output.
@@ -2471,6 +2536,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: power_for_fusion
     hintText: The Fusion Reactor draws $fusion_reactor.power eV, and one generator
       makes only $basic_generator.output for everything. Place a second Basic Generator
@@ -2508,6 +2574,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: fusion_explained
     hintText: 
     advanceCondition:
@@ -2542,6 +2609,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: route_deuterium_to_reactor
     hintText: 'Remove the belt from the Atom Generator to Maxwell''s Demon (belt
       tool: switch Create to Destroy, or Builder, Deconstruct), then belt the Atom
@@ -2578,6 +2646,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: fuse_first_helium
     hintText: Tap the Fusion Reactor and set its recipe to Helium-4 from 2 Deuterium
       (D-D fusion). Two Deuterium become one Helium, and the gamma ray that escapes
@@ -2614,6 +2683,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 1800
+    rewardItems: []
   - id: place_carbon_reactor
     hintText: Place a second Fusion Reactor on the glowing tile next to the first
       one's output. It will fuse Helium into Carbon.
@@ -2649,6 +2719,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: power_for_carbon_reactor
     hintText: A second reactor draws another $fusion_reactor.power eV, more than
       your generators can spare. Place another Basic Generator on the glowing tile,
@@ -2685,6 +2756,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: set_carbon_recipe
     hintText: Tap the new Fusion Reactor and set its recipe to Carbon. Three Helium-4
       become one Carbon.
@@ -2720,6 +2792,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: route_helium_to_carbon_reactor
     hintText: Belt the first reactor's Helium into the Carbon reactor.
     advanceCondition:
@@ -2754,6 +2827,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: craft_first_carbon
     hintText: Wait for the Carbon reactor to collect three Helium-4 and fuse them
       into Carbon.
@@ -2791,6 +2865,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: route_carbon_to_demon
     hintText: Belt the Carbon reactor's output into Maxwell's Demon. Each Carbon
       sells for $carbon.value entropy.
@@ -2826,6 +2901,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: tutorial_complete
     hintText: 
     advanceCondition:
@@ -2860,4 +2936,5 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   chapters: []

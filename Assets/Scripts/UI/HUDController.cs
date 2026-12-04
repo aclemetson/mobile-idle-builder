@@ -172,6 +172,8 @@ namespace MobileIdleBuilder
                 return;
             }
 
+            LocalizedLabels.Bind(root);   // before any sub-controller writes text
+
             if (SceneLoader.IsTransitioning)
             {
                 root.style.display = DisplayStyle.None;
@@ -300,7 +302,7 @@ namespace MobileIdleBuilder
         int            _beltFlowFirstStep = -1;
         bool BeltsUnlocked()
         {
-            if (!_ecsReady) return false;
+            if (!_ecsReady || WorldRules.LivingWorld(SaveManager.Instance?.Current)) return false;   // Biology has no belts
             if (_tutorialQuery.IsEmpty) return true;
             var state = _tutorialQuery.GetSingleton<TutorialStateData>();
             var flow  = TutorialFlowSO.Current;
@@ -753,6 +755,7 @@ namespace MobileIdleBuilder
         public void ShowFieldBanner(FieldSO field)   => _banner?.ShowFieldBanner(field);
         public void HideFieldBanner()                => _banner?.HideFieldBanner();
         public void ShowTutorialHint(string message) => _banner?.ShowTutorialHint(message);
+        public void RetextTutorialHint(string message) => _banner?.RetextTutorialHint(message);
         public void HideTutorialHint()               => _banner?.HideTutorialHint();
         public void SetTutorialHintProgress(string progress) => _banner?.SetTutorialHintProgress(progress);
 

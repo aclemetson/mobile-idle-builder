@@ -163,7 +163,7 @@ namespace MobileIdleBuilder
                 !_em.HasComponent<EntropySinkTag>(found))
             {
                 GameLogger.Develop("[Inspector] Blocked by EntropySinkOnly gate");
-                InventoryPopupController.NotifyWarning(GateBlockedMessage("Maxwell's Demon"));
+                InventoryPopupController.NotifyWarning(GateBlockedMessage(Loc.Ui("Maxwell's Demon")));
                 return false;
             }
 
@@ -174,7 +174,7 @@ namespace MobileIdleBuilder
                 if (bd.BuildingType != 4)
                 {
                     GameLogger.Develop($"[Inspector] Blocked by AtomicAssemblerOnly gate (buildingType={bd.BuildingType})");
-                    InventoryPopupController.NotifyWarning(GateBlockedMessage("the Atom Generator"));
+                    InventoryPopupController.NotifyWarning(GateBlockedMessage(Loc.Ui("the Atom Generator")));
                     return false;
                 }
             }
@@ -278,7 +278,7 @@ namespace MobileIdleBuilder
 
         private string GetBuildingDisplayName(Entity e)
         {
-            if (!_ecsReady || !_em.HasComponent<BuildingData>(e)) return "Building";
+            if (!_ecsReady || !_em.HasComponent<BuildingData>(e)) return Loc.Ui("Building");
             int buildingType = _em.GetComponentData<BuildingData>(e).BuildingType;
 
             if (placementController?.availableBuildings != null)
@@ -286,11 +286,11 @@ namespace MobileIdleBuilder
                 foreach (var entry in placementController.availableBuildings)
                 {
                     if (entry.building != null && entry.building.buildingId == buildingType)
-                        return entry.building.displayName;
+                        return entry.building.DisplayName;
                 }
             }
 
-            return $"Building #{buildingType}";
+            return Loc.Ui("Building #{0}", buildingType);
         }
 
         private bool ScreenToWorldGround(Vector2 screenPos, out Vector3 worldPos)
@@ -312,7 +312,7 @@ namespace MobileIdleBuilder
 
         /// <summary>Shown when a tutorial interaction gate rejects a tap, so the block isn't silent (#187).</summary>
         internal static string GateBlockedMessage(string allowedBuilding)
-            => $"Finish the current tutorial step first: tap {allowedBuilding}.";
+            => Loc.Ui("Finish the current tutorial step first: tap {0}.", allowedBuilding);
 
     }
 }

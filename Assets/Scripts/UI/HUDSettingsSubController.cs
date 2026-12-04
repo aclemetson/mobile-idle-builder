@@ -170,48 +170,14 @@ namespace MobileIdleBuilder
 
         // ── Language (f7) ────────────────────────────────────────────────────
 
-        /// <summary>One flag button per language (Resources/Localization/Flags/&lt;code&gt;.png, owner's choice
-        /// 2026-12-02), with the language's own name as its tooltip so a player who cannot read the current
-        /// language still finds theirs. A language without a flag shows its name instead.</summary>
+        /// <summary>One flag per language, the same buttons as the first-launch window (LanguageFlags).</summary>
         private void BuildLanguageButtons()
         {
             if (_languageBtns == null) return;
             _languageBtns.Clear();
             foreach (var lang in Loc.Available)
-            {
-                var code = lang.code;
-                var btn = new Button(() => OnLanguagePicked(code)) { name = "btn-language-" + code, tooltip = lang.name };
-                var flag = Resources.Load<Texture2D>("Localization/Flags/" + code);
-                if (flag != null) StyleFlagButton(btn, flag);
-                else { btn.text = lang.name; btn.AddToClassList("quality-btn"); }
-                _languageBtns.Add(btn);
-            }
+                _languageBtns.Add(LanguageFlags.Create(lang, () => OnLanguagePicked(lang.code)));
             RefreshLanguage();
-        }
-
-        internal const float FlagWidth = 48f, FlagHeight = 32f;
-
-        private static void StyleFlagButton(Button btn, Texture2D flag)
-        {
-            btn.AddToClassList("language-flag");
-            var s = btn.style;
-            s.width = FlagWidth; s.height = FlagHeight;
-            s.paddingLeft = s.paddingRight = s.paddingTop = s.paddingBottom = 0;
-            s.marginRight = 10;
-            s.backgroundImage = new StyleBackground(flag);
-            s.backgroundColor = Color.clear;
-            s.borderTopLeftRadius = s.borderTopRightRadius = s.borderBottomLeftRadius = s.borderBottomRightRadius = 4;
-            s.borderLeftWidth = s.borderRightWidth = s.borderTopWidth = s.borderBottomWidth = 2;
-            SetFlagActive(btn, false);
-        }
-
-        /// <summary>The chosen flag gets an amber frame at full strength; the others are framed in dim grey.</summary>
-        internal static void SetFlagActive(Button btn, bool active)
-        {
-            var c = active ? new Color(1f, 0.75f, 0.2f) : new Color(1f, 1f, 1f, 0.15f);
-            btn.style.borderLeftColor = btn.style.borderRightColor = btn.style.borderTopColor = btn.style.borderBottomColor = c;
-            btn.style.opacity = active ? 1f : 0.55f;
-            btn.EnableInClassList("language-flag--active", active);
         }
 
         private void OnLanguagePicked(string code)
@@ -227,7 +193,7 @@ namespace MobileIdleBuilder
                     if (child is Button b)
                     {
                         bool on = b.name == "btn-language-" + Loc.Language;
-                        if (b.ClassListContains("language-flag")) SetFlagActive(b, on); else SetQualityActive(b, on);
+                        if (b.ClassListContains("language-flag")) LanguageFlags.SetActive(b, on); else SetQualityActive(b, on);
                     }
             if (_languageTitle != null) _languageTitle.text = Loc.T("settings.section.language");
             if (_languageNote != null)
@@ -342,44 +308,44 @@ namespace MobileIdleBuilder
             {
                 HUDController.SetElementVisible(_btnGoogleSignIn, kind == CloudAccountKind.Guest && !AccountSuspension.IsSuspended);
                 _btnGoogleSignIn.SetEnabled(!_signingIn);
-                SignInButtonStyle.SetText(_btnGoogleSignIn, _signingIn ? "Signing in..." : SignInButtonStyle.Title(AccountProvider.Google));
+                SignInButtonStyle.SetText(_btnGoogleSignIn, _signingIn ? Loc.Ui("Signing in...") : SignInButtonStyle.Title(AccountProvider.Google));
             }
             if (_btnAppleSignIn != null)
             {
                 // iOS only (Sign in with Apple, App Review guideline 4.8), for guests like the Google button.
                 HUDController.SetElementVisible(_btnAppleSignIn, apple && kind == CloudAccountKind.Guest && !AccountSuspension.IsSuspended);
                 _btnAppleSignIn.SetEnabled(!_signingIn);
-                SignInButtonStyle.SetText(_btnAppleSignIn, _signingIn ? "Signing in..." : SignInButtonStyle.Title(AccountProvider.Apple));
+                SignInButtonStyle.SetText(_btnAppleSignIn, _signingIn ? Loc.Ui("Signing in...") : SignInButtonStyle.Title(AccountProvider.Apple));
             }
             if (_btnPlayerName != null) _btnPlayerName.text = PlayerNameButtonText(PlayerNameService.Current);
             if (_btnDeleteAccount != null)
             {
                 _btnDeleteAccount.SetEnabled(!_deleting && !_signingIn);
-                _btnDeleteAccount.text = _deleting ? "Deleting account..." : "Delete account";
+                _btnDeleteAccount.text = _deleting ? Loc.Ui("Deleting account...") : Loc.Ui("Delete account");
             }
         }
 
         /// <summary>The account row's status line while the account is suspended (AccountSuspension).</summary>
-        internal const string SuspendedLine = "Account suspended: cloud saves and tournaments are off. Progress is saved on this device.";
+        internal static string SuspendedLine => Loc.Ui("Account suspended: cloud saves and tournaments are off. Progress is saved on this device.");
 
         // ── Delete account (store requirement) ───────────────────────────────
 
-        internal const string DeleteAccountMessage =
-            "This permanently deletes your progress, crystals, league standings and player name, on every device " +
+        internal static string DeleteAccountMessage =>
+            Loc.Ui("This permanently deletes your progress, crystals, league standings and player name, on every device " +
             "signed in to this account. It can't be undone.\n\nStore purchases are not refunded. Ad-free can be " +
-            "restored from the Shop afterwards.";
+            "restored from the Shop afterwards.");
 
-        internal const string DeleteAccountCheckbox = "I understand this can't be undone";
+        internal static string DeleteAccountCheckbox => Loc.Ui("I understand this can't be undone");
 
         private void OnDeleteAccount()
         {
             if (_deleting) return;
-            ConfirmPrompt.Show("Delete account?", DeleteAccountMessage, "Delete forever",
+            ConfirmPrompt.Show(Loc.Ui("Delete account?"), DeleteAccountMessage, Loc.Ui("Delete forever"),
                 onConfirm: () =>
                 {
                     if (!ConfirmPrompt.CheckboxChecked)
                     {
-                        _accountStatus = "Account not deleted: tick the box to confirm.";
+                        _accountStatus = Loc.Ui("Account not deleted: tick the box to confirm.");
                         RefreshAccount();
                         return;
                     }
@@ -391,7 +357,7 @@ namespace MobileIdleBuilder
         private async void RunAccountDeletion()
         {
             _deleting = true;
-            _accountStatus = "Deleting your account...";
+            _accountStatus = Loc.Ui("Deleting your account...");
             RefreshAccount();
             try
             {
@@ -416,8 +382,8 @@ namespace MobileIdleBuilder
         /// <summary>The Settings name row: the current public name (with its UGS tag), or an invitation to pick one.</summary>
         internal static string PlayerNameButtonText(string fullName) =>
             string.IsNullOrEmpty(fullName)
-                ? "Choose a player name"
-                : $"Player name: {PlayerNameRules.WithoutTag(fullName)} {PlayerNameRules.Tag(fullName)}".TrimEnd();
+                ? Loc.Ui("Choose a player name")
+                : Loc.Ui("Player name: {0} {1}", PlayerNameRules.WithoutTag(fullName), PlayerNameRules.Tag(fullName)).TrimEnd();
 
         private void OnPlayerName() => GetComponent<PlayerNamePromptController>()?.OpenFromSettings();
 
@@ -432,20 +398,20 @@ namespace MobileIdleBuilder
         {
             string text = kind switch
             {
-                CloudAccountKind.Google => string.IsNullOrEmpty(email) ? "Signed in with Google" : $"Google: {email}",
-                CloudAccountKind.Apple  => string.IsNullOrEmpty(email) ? "Signed in with Apple" : $"Apple: {email}",
+                CloudAccountKind.Google => string.IsNullOrEmpty(email) ? Loc.Ui("Signed in with Google") : Loc.Ui("Google: {0}", email),
+                CloudAccountKind.Apple  => string.IsNullOrEmpty(email) ? Loc.Ui("Signed in with Apple") : Loc.Ui("Apple: {0}", email),
                 CloudAccountKind.Guest  => appleAvailable
-                    ? "Guest: progress is saved for this device only. Sign in with Apple or Google to play it on your other devices."
-                    : "Guest: progress is saved for this device only. Sign in with Google to play it on your other devices.",
-                CloudAccountKind.Other  => "Signed in (test account)",
-                _                       => "Offline: progress is saved on this device.",
+                    ? Loc.Ui("Guest: progress is saved for this device only. Sign in with Apple or Google to play it on your other devices.")
+                    : Loc.Ui("Guest: progress is saved for this device only. Sign in with Google to play it on your other devices."),
+                CloudAccountKind.Other  => Loc.Ui("Signed in (test account)"),
+                _                       => Loc.Ui("Offline: progress is saved on this device."),
             };
             if (kind != CloudAccountKind.None && !string.IsNullOrEmpty(playerId))
-                text += $"\nPlayer ID {ShortId(playerId)}";
+                text += "\n" + Loc.Ui("Player ID {0}", ShortId(playerId));
             if (!string.IsNullOrEmpty(status))
                 text += $"\n{status}";
             else if (!string.IsNullOrEmpty(signInError))
-                text += $"\nLast sign-in failed: {signInError}";
+                text += "\n" + Loc.Ui("Last sign-in failed: {0}", signInError);
             return text;
         }
 
@@ -546,7 +512,7 @@ namespace MobileIdleBuilder
                                                  string environment = null)
         {
             string subject = $"Feedback {version}";
-            string body    = "Describe the issue or idea:\n\n\n" +
+            string body    = Loc.Ui("Describe the issue or idea:") + "\n\n\n" +
                              "----\n" +
                              $"Version: {version}\n" +
                              $"Player ID: {(string.IsNullOrEmpty(playerId) ? "unknown" : playerId)}\n" +

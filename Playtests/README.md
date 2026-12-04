@@ -208,7 +208,7 @@ Dialogue that pauses the game counts its real reading time as player time.
    scene, never whatever scene was left open. Then `manage_editor` play, and `playtest_control wait`
    until `loaded` is true.
 2. `playtest_control fresh_start` with `scope` `all`: deletes local and cloud saves, settings, recipe
-   knowledge and prefs for a true first launch (it backs up your save first). `scope` `cloud` keeps
+   knowledge and prefs for a true first launch (it backs up your save first). Every scope asks for the language first: tap a flag. `scope` `cloud` keeps
    recipe knowledge and settings, so recipes from earlier runs would show as known.
 3. `playtest_control clock` with the brief's mode and `action_seconds`.
 4. Timed briefs: `playtest_benchmark start` with `scenario` set to the brief's name. Milestones are

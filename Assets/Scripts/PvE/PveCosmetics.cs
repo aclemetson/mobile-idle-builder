@@ -28,6 +28,7 @@ namespace MobileIdleBuilder
     /// </summary>
     public static class PveCosmetics
     {
+        // loc:begin
         public static readonly CosmeticDef[] All =
         {
             new CosmeticDef("color_cyan",   CosmeticKind.NameColor, "Cyan",   25, "#00E5FF"),
@@ -48,6 +49,7 @@ namespace MobileIdleBuilder
             new CosmeticDef("belt_plasma", CosmeticKind.BeltTheme, "Plasma", 100, "#FFC2F4", "#E040FB"),
             new CosmeticDef("belt_ember",  CosmeticKind.BeltTheme, "Ember",  100, "#FFE0B2", "#FF6D00"),
         };
+        // loc:end
 
         public static CosmeticDef Find(string id)
         {

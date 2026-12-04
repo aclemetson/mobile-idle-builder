@@ -17,7 +17,7 @@ namespace MobileIdleBuilder
     /// </summary>
     public static class TutorialResearchPolicy
     {
-        public const string BlockedMessage = "Finish the tutorial's research first.";
+        public static string BlockedMessage => Loc.Ui("Finish the tutorial's research first.");
 
         /// <summary>
         /// The research the tutorial needs next while collection is restricted, or null when any research

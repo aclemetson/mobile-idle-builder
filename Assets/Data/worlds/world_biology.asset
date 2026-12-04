@@ -19,7 +19,8 @@ MonoBehaviour:
   - biology_lab
   unlockByTasks: 0
   streamTransport: 0
-  tutorialFlow: {fileID: 0}
+  livingWorld: 1
+  tutorialFlow: {fileID: 11400000, guid: 49ebd08ae8a484940ae50901245a168b, type: 2}
   siteIds:
   - site_bio_lab
   theme:

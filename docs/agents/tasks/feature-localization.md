@@ -2,6 +2,9 @@
 
 **Status:** started 2026-12-02 (schedule had 2027-01-11 to 01-22). PR 1 (core) on `feat/f7-loc-core`: `Loc`
 (`Assets/Scripts/Localization/Loc.cs`), Settings language picker, culture-aware `NumberFormat`/`DialogueTokens`, `LocTests`.
+PR 2 (game data + dialogue) on `feat/f7-loc-game-data`, 2026-12-03.
+PR 3 (menus and buttons) on `feat/f7-loc-menus`, 2026-12-03. PR 4 (the rest of the C# text) on `feat/f8-loc-code`,
+2026-12-03. All four are done; what is left is the 217 optional item codex entries and the other languages (p4).
 **Size:** L, four PRs (below).
 **Required reading:** `architecture.md`, `data-pipeline.md` (Editing surfaces: dialogue editor, game-value
 references), `ui-toolkit.md`.
@@ -22,14 +25,28 @@ references), `ui-toolkit.md`.
   English (an outdated translation could state the wrong rule or number), and the coverage report lists it; the
   apply script retranslates stale entries in the same PR.
 - **Runtime:** `Loc.T(key)` / `Loc.T(key, args)`; language = saved choice, else the device language, else `en`.
-  Settings gets a Language picker. Changing language re-binds open UI without a restart.
+  A first launch asks before anything else (`LanguagePrompt`, the same flags as Settings through `LanguageFlags`);
+  `clear save` and `clear cloud save` make it ask again. Settings gets a Language picker. Changing language re-binds open UI without a restart.
 - **Formatting:** `{0}`-style arguments; a small plural form `{n|one text|other text}` (ES/PT/DE/FR need only
   one/other; FR treats 0 as one). Numbers use the language's culture (`7,5`, `6.500`), including
   `DialogueTokens.FormatNumber`/`FormatDuration` and `NumberFormat`, so `$references` stay correct per language.
-- **Keys:** game data gets generated keys (`item.<id>.name`, `item.<id>.desc`, `research.<id>.name`, ...,
-  `dialogue.<id>.<line>`, `hint.<step id>`, `tutorial.<flow id>.complete`); UXML labels get `ui.<file>.<element>`;
-  C# strings get hand-named keys (`hud.prestige.confirm`). Dialogue line keys follow line moves: the apply script
-  remaps translations when lines are inserted, deleted or reordered.
+- **Game data is looked up by its English text**, not by key: `Loc.Data(english)` reads
+  `Resources/Localization/Data/<lang>.json`. `game_data.json` and `achievements.json` stay the only English source, so
+  nothing is duplicated in `en.json`, moving a dialogue line needs no remapping, and English changed by remote game data
+  shows in English until it is retranslated. The keys in that file (`item.<id>.name`, `dialogue.<id>.<line>`,
+  `hint.<step id>`) only organise it.
+- **In code:** the lowercase SO fields (`displayName`, `description`) hold the English source, for the importer, ids and
+  logs. Anything a player reads uses `DisplayName`, `Description`, ... (`LocTests.UiCode_ShowsTranslatedNames`).
+- **UI text works the same way, without keys.** `LocalizedLabels.Bind(root)` translates the text written in a UXML file
+  and follows a language change, except where code has since written other text. In C#, write
+  `Loc.Ui("Place {0} first", name)`: the first argument must be a literal (or literals joined with `+`), because
+  `game_text.py` collects the English from the source. Use a property, not a `const`, for shared messages. Plurals are
+  `{0|# item|# items}`. Don't build sentences from pieces ("a " + name): other languages order and gender them differently.
+- **C# catalogues** (shop tiers, prestige upgrades, tournament track) keep plain English fields and are shown through
+  `Loc.Data`. Put the list between `// loc:begin` and `// loc:end`, or end a single line with `// loc:text`, so
+  `game_text.py` collects it. Files `CloudCode/PveModule` also compiles can't call `Loc`: mark them this way too.
+- `LocTests.Code_ShowsNoUntranslatedText` fails on English literals given to `.text`, `new Label`, `ShowNotification`
+  and friends. End the line with `// loc:dev` if only we ever see it.
 - **Pseudo-locale `qps`:** every string accented and 30% longer, wrapped in brackets. Shows clipped text and any
   string that skipped the tables. Dev builds only.
 - **Fonts:** confirm the UI fonts (and TMP fallbacks) carry Latin-1 accents (á é í ó ú ñ ü ç ¿ ¡ ß œ).
@@ -38,15 +55,15 @@ references), `ui-toolkit.md`.
 
 1. **Core:** `Loc` service, table loader, fallback, plurals, culture-aware numbers, language setting + picker,
    pseudo-locale, EditMode tests. Update the launch schedule (f7 started early).
-2. **Game data + dialogue:** extraction script `scripts/localization.py` writes `en.json` from game_data.json and
-   reports coverage/stale per language; importer stores keys on the SOs; display sites call `Loc`. Dialogue editor
-   gains a language switcher (EN | ES side by side), and `apply_dialogue_edits.py` writes `es.json` for changed
-   lines (Claude translates; the owner reviews in the editor). First Spanish pass: Physics + Chemistry dialogue,
-   hints, item/research/building names.
-3. **UXML:** each text label gets a key (extraction script reads the UXML); a binder fills them at runtime and on
-   language change.
-4. **C# strings:** move player-facing literals (~60 UI files) into the tables; a test fails on new literals assigned
-   to `.text`, `ShowNotification` and friends. Spanish for all of it.
+2. **Game data + dialogue:** `scripts/localization/game_text.py` (coverage, `--check` in CI, `--todo`/`--apply` for
+   translating), display sites, the language buttons in the dialogue editor, `apply_dialogue_edits.py` writing corrected
+   translations back, and Spanish for everything except the 217 item codex entries (optional for now).
+   The Spanish hints already name menus (Construir, Investigación, Mundos); PRs 3 and 4 must use the same words.
+3. **Menus and buttons:** every UXML label, the first-launch windows, and the code text of the Builder, Research, Recipes,
+   belt, placement and removal menus.
+4. **The rest of the C# text** (about 60 files): building inspector, Demon, Upgrades, Prestige, Managers, Achievements,
+   Worlds, Megastructure, Cyclotron, Tournament, Shop, Settings messages, daily events, notifications, world names in
+   `WorldGate`. A test fails on new literals assigned to `.text`, `ShowNotification` and friends.
 
 ## Out of scope
 

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.BuildingSO
   id: tissue_culture
   displayName: Tissue Culture
-  description: Grows cells into nucleated eukaryotes, then into tissues and organs.
+  description: Grows complex cells, then tissues and organs.
   icon: {fileID: 0}
   prefab: {fileID: 0}
   buildingId: 22
@@ -30,6 +30,8 @@ MonoBehaviour:
   baseOutputEV: 0
   influenceRadiusTiles: 0
   linkRadiusTiles: 0
+  reachTiles: 4
+  atpPerCraft: 5
   isSpring: 0
   streamFlow: 0
   flowDraw: 0
@@ -51,16 +53,7 @@ MonoBehaviour:
   recipeModePrefixes: []
   footprint: {x: 1, y: 1}
   structureKind: 4
-  ports:
-  - portType: 0
-    localCell: {x: 0, y: 0}
-    localFacing: 3
-  - portType: 0
-    localCell: {x: 0, y: 0}
-    localFacing: 1
-  - portType: 1
-    localCell: {x: 0, y: 0}
-    localFacing: 2
+  ports: []
   placementRule: 0
   compatibleAdjacentCategories: 
   compatibleFields: []
@@ -121,7 +114,7 @@ MonoBehaviour:
     costPrestigeCurrency: 0
   hasSpecialUpgrade: 0
   specialUpgrade: {fileID: 0}
-  requiredResearch: {fileID: 11400000, guid: 8c201ae96fdd4c04f9bbb88f15152c83, type: 2}
+  requiredResearch: {fileID: 11400000, guid: 240993f671ca7ee4dbe584a41e7d081f, type: 2}
   availableFromStart: 0
   tutorialNote: 
   collectsDecayParticles: 0

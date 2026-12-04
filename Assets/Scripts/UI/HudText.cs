@@ -14,7 +14,7 @@ namespace MobileIdleBuilder
     {
         /// <summary>Formats the power readout for the top bar label.</summary>
         internal static string FormatPowerLabel(float current, float max) =>
-            max > 0f ? $"⚡ {current:0.#} / {max:0.#} eV" : "⚡ No power";
+            max > 0f ? Loc.Ui("⚡ {0:0.#} / {1:0.#} eV", current, max) : Loc.Ui("⚡ No power");
 
         /// <summary>
         /// Builds a background-image VisualElement for an item's tile sprite, or null when the
@@ -51,18 +51,18 @@ namespace MobileIdleBuilder
         /// <summary>A research card's time: "Instant", "⏳ 1:30", or "⏳ 1:30 · 2 free left" while the run has Free
         /// Research to finish a running one with (#491, chosen since #641).</summary>
         internal static string ResearchTimeText(int effectiveSeconds, int freeLeft) =>
-            effectiveSeconds <= 0 ? "Instant"
-            : freeLeft > 0 ? $"⏳ {FormatResearchTimer(effectiveSeconds)} · {freeLeft} free left"
+            effectiveSeconds <= 0 ? Loc.Ui("Instant")
+            : freeLeft > 0 ? Loc.Ui("⏳ {0} · {1} free left", FormatResearchTimer(effectiveSeconds), freeLeft)
             : $"⏳ {FormatResearchTimer(effectiveSeconds)}";
 
         /// <summary>The lock line on a recipe known from an earlier run but gated by research now (#490).</summary>
-        internal static string ResearchLockText(string researchName) => $"Research {researchName} to unlock";
+        internal static string ResearchLockText(string researchName) => Loc.Ui("Research {0} to unlock", researchName);
 
         /// <summary>Recipe-row / inspector line for what one item sells for, e.g. "Worth ◈ 2.5 each".</summary>
         internal static string WorthEachText(float price, int stars = 0) =>
             stars > 0
-                ? $"Worth {NumberFormat.Entropy(price)} each · {StarBadge(stars)}"
-                : $"Worth {NumberFormat.Entropy(price)} each";
+                ? Loc.Ui("Worth {0} each · {1}", NumberFormat.Entropy(price), StarBadge(stars))
+                : Loc.Ui("Worth {0} each", NumberFormat.Entropy(price));
 
         /// <summary>Tournament stars on an item, e.g. "★3 +60%" (PvE phase 2, <see cref="ItemStars"/>).</summary>
         internal static string StarBadge(int stars) =>
@@ -70,9 +70,9 @@ namespace MobileIdleBuilder
 
         /// <summary>Recipe-row / inspector line for fusion byproducts that escape as entropy.</summary>
         internal static string EscapeBonusText(float entropyPerCraft) =>
-            $"Releases particles: +{entropyPerCraft:0.#} entropy per craft";
+            Loc.Ui("Releases particles: +{0:0.#} entropy per craft", entropyPerCraft);
 
-        internal static string FormatBuildCost(long cost) => cost > 0 ? $"◈ {cost:N0}" : "Free";
+        internal static string FormatBuildCost(long cost) => cost > 0 ? $"◈ {cost:N0}" : Loc.Ui("Free");
 
         /// <summary>Clamps a popup's top-left so the whole popup stays inside the panel with a margin.</summary>
         public static Vector2 ClampPopup(Vector2 desired, Vector2 size, Vector2 panelSize, float margin)
@@ -87,15 +87,15 @@ namespace MobileIdleBuilder
             => (up - down).sqrMagnitude <= threshold * threshold;
 
         /// <summary>The conveyor bar's instruction while Up is on.</summary>
-        internal const string ConveyorRaiseLabel = "Tap where the overpass lands";
+        internal static string ConveyorRaiseLabel => Loc.Ui("Tap where the overpass lands");
 
         /// <summary>The conveyor bar's instruction for a trace state. Pure (unit-tested); short so it fits the bar.</summary>
         internal static string ConveyorBarLabel(bool destroy, bool hasStart, bool canPlace, bool ended)
         {
-            if (destroy)   return "Tap a belt to remove";
-            if (!hasStart) return "Tap a start";
-            if (ended)     return "Joins a belt: place it";
-            return canPlace ? "Tap the next point, or place" : "Tap the next point";
+            if (destroy)   return Loc.Ui("Tap a belt to remove");
+            if (!hasStart) return Loc.Ui("Tap a start");
+            if (ended)     return Loc.Ui("Joins a belt: place it");
+            return canPlace ? Loc.Ui("Tap the next point, or place") : Loc.Ui("Tap the next point");
         }
 
         /// <summary>True when the HUD is wider than it is tall (the phone is held sideways).</summary>
@@ -123,7 +123,7 @@ namespace MobileIdleBuilder
             var parts = recipe.inputs.Select(i =>
             {
                 var item = ItemDatabase.Instance?.Get(i.id);
-                string sym = item?.symbol ?? item?.displayName ?? i.id;
+                string sym = item?.symbol ?? item?.DisplayName ?? i.id;
                 return $"{i.quantity}× {sym}";
             });
             return string.Join("  +  ", parts);
@@ -151,7 +151,7 @@ namespace MobileIdleBuilder
                 first = false;
 
                 var item   = ItemDatabase.Instance?.Get(input.id);
-                string sym = item?.symbol ?? item?.displayName ?? input.id;
+                string sym = item?.symbol ?? item?.DisplayName ?? input.id;
 
                 int itemId = ItemDatabase.Instance?.GetItemId(input.id) ?? -1;
                 int count  = (itemId >= 0 && inventoryCounts.TryGetValue(itemId, out int c)) ? c : 0;

@@ -138,7 +138,7 @@ namespace MobileIdleBuilder
             for (int i = 0; i < copy.lines.Length; i++)
             {
                 var l = copy.lines[i];
-                l.text = FillTimes(l.text, entryCloses);
+                l.text = FillTimes(Loc.Data(l.text), entryCloses);   // translate first: the filled text matches no entry
                 copy.lines[i] = l;
             }
             return copy;

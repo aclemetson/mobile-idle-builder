@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Entities;
 
 namespace MobileIdleBuilder
 {
@@ -30,6 +31,18 @@ namespace MobileIdleBuilder
             {
                 if (id == itemId && itemId != Everything) return facing;
                 if (id == Everything) fallback = facing;
+            }
+            return fallback;
+        }
+
+        /// <summary>The same, read straight from a placed Filter (Burst).</summary>
+        public static int Route(DynamicBuffer<OutputPortFilter> rules, int itemId)
+        {
+            int fallback = NoRoute;
+            for (int i = 0; i < rules.Length; i++)
+            {
+                if (rules[i].ItemID == itemId && itemId != Everything) return rules[i].Facing;
+                if (rules[i].ItemID == Everything) fallback = rules[i].Facing;
             }
             return fallback;
         }

@@ -26,6 +26,7 @@ MonoBehaviour:
   baseCraftTime: 112
   manualCraftTime: 112
   collectorSeconds: 112
+  atpPerMinute: 0
   openingChain: 0
   powerCostIsDynamic: 0
   fixedPowerCostEV: 0
@@ -33,7 +34,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: bd1dde8a2ab4c52449e80942eeef3ae3, type: 2}
   canCraftManually: 1
   knownFromStart: 0
-  requiredResearch: {fileID: 11400000, guid: e36ccaa76eca72c44a8fc5f975b07bad, type: 2}
+  requiredResearch: {fileID: 11400000, guid: 7ec2cdd9b71487947bc7e825fc0f31ab, type: 2}
   unlocksResearch: {fileID: 0}
   isSimplified: 0
   simplificationNote: 

@@ -25,7 +25,7 @@ namespace MobileIdleBuilder
 
         /// <summary>The provider's button title.</summary>
         public static string Title(AccountProvider provider) =>
-            provider == AccountProvider.Apple ? "Sign in with Apple" : "Sign in with Google";
+            provider == AccountProvider.Apple ? Loc.Ui("Sign in with Apple") : Loc.Ui("Sign in with Google");
 
         /// <summary>Builds the logo + title children once (idempotent).</summary>
         public static void Apply(Button button, AccountProvider provider)

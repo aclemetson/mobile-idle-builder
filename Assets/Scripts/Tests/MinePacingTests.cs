@@ -84,7 +84,7 @@ namespace MobileIdleBuilder.Tests
             }
             Assert.AreEqual(55, Qty("metal_task_1", "protein"));
             Assert.AreEqual(10, Qty("metal_task_2", "prokaryotic_cell"));
-            Assert.AreEqual(1, Qty("metal_task_4", "ecosystem"), "the Biology capstone stays one Ecosystem");
+            Assert.AreEqual(1, Qty("metal_task_4", "early_humans"), "the Biology capstone");
             Assert.AreEqual(130, Qty("eng_task_1", "steel"));
         }
 

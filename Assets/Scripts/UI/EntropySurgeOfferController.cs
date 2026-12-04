@@ -129,7 +129,7 @@ namespace MobileIdleBuilder
                 _message.text = MessageText(ads.PreviewEntropyReward(), AdRewardCalculator.Def(Placement), ads.SkipsAds,
                                             AdRewardCalculator.SurgeCrystalChance(SaveManager.Instance?.Current));
             var watch = _card.Q<Button>("surge-offer__watch");
-            if (watch != null) watch.text = ads.SkipsAds ? "Claim" : "▶ Watch ad";
+            if (watch != null) watch.text = ads.SkipsAds ? Loc.Ui("Claim") : Loc.Ui("▶ Watch ad");
 
             IsOpen = true;
             SetIconVisible(false);
@@ -141,9 +141,9 @@ namespace MobileIdleBuilder
         internal static string MessageText(long entropy, AdPlacementDef def, bool adFree = false, float crystalChance = -1f)
         {
             int crystalPct = UnityEngine.Mathf.RoundToInt((crystalChance >= 0f ? crystalChance : def.CrystalChance) * 100f);
-            string amount = entropy.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
-            return (adFree ? "Claim" : "Watch a short ad for") + $" +{amount} ◈ entropy ({100 - crystalPct}%)"
-                 + $" or {def.CrystalAmount} ◆ crystals ({crystalPct}%)?";
+            return adFree
+                ? Loc.Ui("Claim +{0:N0} ◈ entropy ({1}%) or {2} ◆ crystals ({3}%)?", entropy, 100 - crystalPct, def.CrystalAmount, crystalPct)
+                : Loc.Ui("Watch a short ad for +{0:N0} ◈ entropy ({1}%) or {2} ◆ crystals ({3}%)?", entropy, 100 - crystalPct, def.CrystalAmount, crystalPct);
         }
 
         void Watch()
@@ -154,7 +154,7 @@ namespace MobileIdleBuilder
             ads.Show(Placement, result =>
             {
                 if (result.Granted)
-                    _hud?.ShowNotification("◈", $"Entropy Surge: {result.Message}");
+                    _hud?.ShowNotification("◈", Loc.Ui("Entropy Surge: {0}", result.Message));
                 else if (!string.IsNullOrEmpty(result.Message))
                     _hud?.ShowNotification("▶", result.Message);
                 _nextRefresh = 0f;   // re-evaluate the icon now

@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56e70ad6e391dc549863f3024a35ad89, type: 3}
+  m_Name: bio_early_humans
+  m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ResearchSO
+  id: bio_early_humans
+  displayName: Early Humans
+  description: Mammals in a living world become early humans. They carry the way
+    to Metallurgy.
+  icon: {fileID: 0}
+  branch: 5
+  prerequisites:
+  - {fileID: 11400000, guid: d4c7bb90e307c664584dbaebb7d2e4b0, type: 2}
+  depthInTree: 18
+  block: bio_ecosystems
+  treeX: -1
+  treeY: -1
+  requiredWorld: 
+  world: world_biology
+  track: 0
+  requiredUpgrades: []
+  costBaseCurrency: 475000000
+  costPrestigeCurrency: 0
+  durationSeconds: 1800
+  fieldCooldownMult: 1
+  effects: []
+  unlocksItems:
+  - {fileID: 11400000, guid: 3fbad7dfd13ee1240918f6095f859153, type: 2}
+  unlocksRecipes:
+  - {fileID: 11400000, guid: 4340274b0b89dff4984c92823abbd744, type: 2}
+  unlocksBuildings: []
+  unlocksGridExpansion: 0
+  unlocksResearch: []
+  resetsOnPrestige: 1
+  codexEntry: Hands free, fire lit, stone shaped. Someone was bound to look at a
+    green rock and put it in the fire.

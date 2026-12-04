@@ -97,9 +97,11 @@ namespace MobileIdleBuilder
 
         /// <summary>True when the rotate button / R key should be shown (port layout, legacy field collector, or a field pair).</summary>
         public bool CanRotate =>
-            IsPlacing && (HasPortLayout || IsPlacingFieldGroup ||
-                          (_pending.building != null &&
-                           _pending.building.placementRule == PlacementRule.MustBeOnField));
+            IsPlacing && (HasPortLayout || IsPlacingFieldGroup || TurnsItsOutput(_pending.building));
+
+        /// <summary>A harvester without ports sends its items one way; in a living world (Biology) it has no direction.</summary>
+        private static bool TurnsItsOutput(BuildingSO b) =>
+            b != null && b.placementRule == PlacementRule.MustBeOnField && !WorldRules.LivingWorld(SaveManager.Instance?.Current);
 
         // ---- Field purchase state (Field Synthesis) ----
         private FieldSO        _pendingField;
@@ -128,8 +130,7 @@ namespace MobileIdleBuilder
         // ---- Legacy field-collector state (no ports defined) ----
         /// <summary>True while placing a legacy field collector that has no port layout.</summary>
         public bool RequiresOutputDirection =>
-            IsPlacing && !HasPortLayout && _pending.building != null &&
-            _pending.building.placementRule == PlacementRule.MustBeOnField;
+            IsPlacing && !HasPortLayout && TurnsItsOutput(_pending.building);
 
         // ================================================================
         // Public rotation / flip API  (called by HUD buttons and R / F keys)
@@ -430,8 +431,8 @@ namespace MobileIdleBuilder
             return true;
         }
 
-        internal const string FieldMoveTutorialMessage = "Fields can't move during the tutorial.";
-        internal const string FieldMoveOccupiedMessage = "Move the Harvester off this field first.";
+        internal static string FieldMoveTutorialMessage => Loc.Ui("Fields can't move during the tutorial.");
+        internal static string FieldMoveOccupiedMessage => Loc.Ui("Move the Harvester off this field first.");
 
         private static bool IsGridOccupied(Vector2Int c) =>
             GridOccupancy.Instance != null && GridOccupancy.Instance.IsOccupied(c.x, c.y);
@@ -492,7 +493,7 @@ namespace MobileIdleBuilder
             var  entity   = _editEntity;
             var  building = _pending.building;
             bool hasPorts = building?.ports != null && building.ports.Length > 0;
-            int? legacyDir = (!hasPorts && building != null && building.placementRule == PlacementRule.MustBeOnField)
+            int? legacyDir = (!hasPorts && TurnsItsOutput(building))
                              ? (int?)_outputDirection : null;
 
             bool changed = x != _editOrigin.x || y != _editOrigin.y
@@ -553,8 +554,7 @@ namespace MobileIdleBuilder
             if (moveFieldCells == null && !IsEditing) ApplySpotOrientation(null);
 
             // Create legacy ghost arrow for field collectors that have no port layout
-            if (!HasPortLayout && entry.building != null &&
-                entry.building.placementRule == PlacementRule.MustBeOnField)
+            if (!HasPortLayout && TurnsItsOutput(entry.building))
             {
                 _ghostArrowGO = new GameObject("GhostArrow");
                 _ghostArrowGO.transform.SetParent(gridRenderer.transform, worldPositionStays: false);
@@ -688,7 +688,7 @@ namespace MobileIdleBuilder
             }
 
             // ✓ is disabled on an invalid cell; say why, once per tap.
-            string reason = BlockMessage(BlockAt(cell.x, cell.y), _pending.building?.displayName, _pendingField != null);
+            string reason = BlockMessage(BlockAt(cell.x, cell.y), _pending.building?.DisplayName, _pendingField != null);
             if (reason != null)
                 InventoryPopupController.NotifyWarning(reason);
             else if (ReplaceMessage(ReplacedBeltCells(cell.x, cell.y).Count, InStreamWorld()) is string replace)
@@ -789,6 +789,11 @@ namespace MobileIdleBuilder
                 buildingVisualizer?.HighlightBuildingsInRange(cell.x, cell.y, fp.x, fp.y, radius);
                 ShowConnectionPreview(cell, fp, center, cs);
             }
+            else if (_pending.building != null && WorldRules.LivingWorld(SaveManager.Instance?.Current))
+            {
+                HideRadiusPreview();
+                ShowFeedingPreview(cell, fp);
+            }
             else if (_pending.building != null && _pending.building.requiresPower)
             {
                 // Powered consumer: show every linked node's coverage; the ghost is amber outside it (#302).
@@ -848,8 +853,7 @@ namespace MobileIdleBuilder
             // Check port layout directly on the SO — HasPortLayout depends on IsPlacing, which
             // the output-selector flow clears before calling ConfirmPlacement.
             bool hasPortLayout = _pending.building?.ports != null && _pending.building.ports.Length > 0;
-            int? legacyDir = (!hasPortLayout && _pending.building != null &&
-                              _pending.building.placementRule == PlacementRule.MustBeOnField)
+            int? legacyDir = (!hasPortLayout && TurnsItsOutput(_pending.building))
                              ? (int?)_outputDirection : null;
 
             // Decide before placing so the node snapshot predates the new building (#302).
@@ -868,10 +872,10 @@ namespace MobileIdleBuilder
                 x, y, _pending.building, recipe, legacyDir, _rotation, _flipped);
 
             if (placed && unpowered)
-                InventoryPopupController.NotifyWarning("Unpowered: place it in generator range");
+                InventoryPopupController.NotifyWarning(Loc.Ui("Unpowered: place it in generator range"));
             if (placed && _pending.building != null && _pending.building.flowDraw > 0f
                 && !buildingPlacer.TouchesStream(x, y, _pending.building, _rotation, _flipped))
-                InventoryPopupController.NotifyWarning("No water: place it beside a channel from a Spring");
+                InventoryPopupController.NotifyWarning(Loc.Ui("No water: place it beside a channel from a Spring"));
 
             if (placed)
             {
@@ -898,7 +902,7 @@ namespace MobileIdleBuilder
             _fieldGenerator ??= FindAnyObjectByType<FieldGenerator>();
             var cells = FootprintCells(x, y);
             if (!FieldPurchaseService.TryPurchase(_pendingField, _fieldGenerator, cells))
-                InventoryPopupController.NotifyWarning("Not enough entropy");
+                InventoryPopupController.NotifyWarning(Loc.Ui("Not enough entropy"));
 
             _pendingField = null;
             IsPlacing     = false;
@@ -1044,6 +1048,40 @@ namespace MobileIdleBuilder
             EnsureConnectionRenderer().Show(lines);
         }
 
+        /// <summary>
+        /// Living worlds: the ring of a building that eats, and lines joining it to what it would eat from and feed.
+        /// A harvester has no ring. Before a recipe is picked, a building counts as eating for any it could be set to.
+        /// </summary>
+        private void ShowFeedingPreview(Vector2Int cell, Vector2Int fp)
+        {
+            var b = _pending.building;
+            var world = World.DefaultGameObjectInjectionWorld;
+            if (world == null || !world.IsCreated) return;
+            float cs = gridRenderer.CellSize;
+            if (b.reachTiles > 0f)
+                EnsureRadiusIndicator().Show(
+                    new Vector3((cell.x + (fp.x - 1) * 0.5f) * cs, 0f, (cell.y + (fp.y - 1) * 0.5f) * cs),
+                    (b.reachTiles + Mathf.Max(fp.x, fp.y) * 0.5f) * cs, FeedLines.ColorOf(b.buildingId));
+
+            var recipe = BuildingSO.SupportedRecipe(b, IsEditing ? _editRecipeId : -1) ?? RecipeAvailability.SoleAvailable(b);
+            var eats   = new HashSet<int>();
+            if (b.placementRule == PlacementRule.MustBeOnField)
+            {
+                var field = FieldGenerator.GetFieldAt(cell.x, cell.y);
+                var found = field != null ? FieldRecipes.For(b, field) : null;
+                recipe = found != null && found.Count > 0 ? found[0] : null;
+            }
+            else if (b.supportedRecipes != null)
+                foreach (var r in b.supportedRecipes)
+                    if (r?.inputs != null && (recipe != null ? r == recipe : RecipeAvailability.IsAvailable(r)))
+                        foreach (var i in r.inputs)
+                            if (i.item != null) eats.Add(i.item.itemId);
+
+            int makes = recipe != null && recipe.atpPerMinute <= 0f && recipe.outputItem != null ? recipe.outputItem.itemId : -1;
+            EnsureConnectionRenderer().Show(FeedLines.For(world.EntityManager, cs, new RectInt(cell.x, cell.y, fp.x, fp.y),
+                b.buildingId, b.reachTiles, eats, makes, _editEntity));
+        }
+
         // ---- Footprint helpers ----
 
         private Vector2Int GetBaseFootprint()
@@ -1137,8 +1175,8 @@ namespace MobileIdleBuilder
         internal static string ReplaceMessage(int tiles, bool streams)
         {
             if (tiles <= 0) return null;
-            string what = streams ? "channel" : "belt";
-            return tiles == 1 ? $"Placing here removes 1 {what} tile." : $"Placing here removes {tiles} {what} tiles.";
+            return streams ? Loc.Ui("Placing here removes {0|# channel tile|# channel tiles}.", tiles)
+                           : Loc.Ui("Placing here removes {0|# belt tile|# belt tiles}.", tiles);
         }
 
         private static bool InStreamWorld()
@@ -1198,17 +1236,18 @@ namespace MobileIdleBuilder
         /// </summary>
         internal static string BlockMessage(PlacementBlock block, string buildingName, bool isField)
         {
-            string name = string.IsNullOrEmpty(buildingName) ? "it" : "the " + buildingName;
+            string name = string.IsNullOrEmpty(buildingName) ? Loc.Ui("it")
+                        : Loc.Language == Loc.English ? "the " + buildingName : buildingName;
             switch (block)
             {
-                case PlacementBlock.OffGrid:    return "Doesn't fit: part of it is off the grid.";
-                case PlacementBlock.Locked:     return "Outside the build area: research Grid Expansion.";
-                case PlacementBlock.Occupied:   return "That spot is taken.";
-                case PlacementBlock.NeedsField: return $"Place {name} on a field tile.";
-                case PlacementBlock.WrongField: return $"{Capitalize(name)} can't harvest this field.";
-                case PlacementBlock.OnField:    return isField ? "A new field needs empty ground."
-                                                               : "Fields are for Harvesters. Pick an empty tile.";
-                case PlacementBlock.FieldLacksRecipe: return $"{Capitalize(name)} can't make its item here.";
+                case PlacementBlock.OffGrid:    return Loc.Ui("Doesn't fit: part of it is off the grid.");
+                case PlacementBlock.Locked:     return Loc.Ui("Outside the build area: research Grid Expansion.");
+                case PlacementBlock.Occupied:   return Loc.Ui("That spot is taken.");
+                case PlacementBlock.NeedsField: return Loc.Ui("Place {0} on a field tile.", name);
+                case PlacementBlock.WrongField: return Loc.Ui("{0} can't harvest this field.", Capitalize(name));
+                case PlacementBlock.OnField:    return isField ? Loc.Ui("A new field needs empty ground.")
+                                                               : Loc.Ui("Fields are for Harvesters. Pick an empty tile.");
+                case PlacementBlock.FieldLacksRecipe: return Loc.Ui("{0} can't make its item here.", Capitalize(name));
                 default:                        return null;
             }
         }

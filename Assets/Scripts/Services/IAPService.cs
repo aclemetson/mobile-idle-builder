@@ -312,7 +312,7 @@ namespace MobileIdleBuilder
                         break;
                     default:
                         if (!_pendingRedeem.Contains(order)) _pendingRedeem.Add(order);
-                        CrystalWallet.RaiseNotice("Your purchase is being confirmed. The crystals arrive as soon as it is.");
+                        CrystalWallet.RaiseNotice(Loc.Ui("Your purchase is being confirmed. The crystals arrive as soon as it is."));
                         break;
                 }
             }

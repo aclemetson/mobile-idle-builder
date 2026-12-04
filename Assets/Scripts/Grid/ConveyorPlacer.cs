@@ -203,7 +203,7 @@ namespace MobileIdleBuilder
                 int dir = (int)TravelDir(path[i], path[i + 1]);
                 if (!BeltSplitRules.Has(sm, dir) && BeltSplitRules.Count(sm) >= BeltSplitRules.MaxOutputs)
                 {
-                    refusal = "That split already has 3 outputs.";
+                    refusal = Loc.Ui("That split already has 3 outputs.");
                     return false;
                 }
             }
@@ -335,10 +335,10 @@ namespace MobileIdleBuilder
         internal static string PlayerReason(string topologyReason)
         {
             if (string.IsNullOrEmpty(topologyReason)) return null;
-            if (topologyReason.Contains("inbounds")) return "That belt already takes 3 belts in.";
-            if (topologyReason.Contains("overpass")) return "Overpass ramps join from the side.";
-            if (topologyReason.Contains("fork"))     return "Can't fork a belt. Hold it to split.";
-            return "That belt can't go there.";
+            if (topologyReason.Contains("inbounds")) return Loc.Ui("That belt already takes 3 belts in.");
+            if (topologyReason.Contains("overpass")) return Loc.Ui("Overpass ramps join from the side.");
+            if (topologyReason.Contains("fork"))     return Loc.Ui("Can't fork a belt. Hold it to split.");
+            return Loc.Ui("That belt can't go there.");
         }
 
         /// <summary>

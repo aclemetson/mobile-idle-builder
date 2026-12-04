@@ -18,7 +18,7 @@ namespace MobileIdleBuilder
     {
         // Rows and columns leave real gutters (48px / 74px) so prerequisite lines that skip columns can run
         // between nodes instead of under them (see Route). docs/research-tree.html's Tidy uses the same sizes.
-        public const float NodeW = 196f, NodeH = 64f, ColW = 270f, RowH = 112f, BlockGap = 90f, BandTop = 70f;
+        public const float NodeW = 196f, NodeH = 76f, ColW = 270f, RowH = 112f, BlockGap = 90f, BandTop = 70f;
         const float TrackGap = 6f, LaneInset = 10f, LaneStep = 6f, CornerR = 8f;
         const float MinScale = 0.25f, MaxScale = 1.6f, DragThreshold = 10f;
 
@@ -160,7 +160,7 @@ namespace MobileIdleBuilder
                 node.AddToClassList("rt-node--" + stateOf(r).ToString().ToLowerInvariant());
                 if (r.id == selectedId) node.AddToClassList("rt-node--selected");
                 node.style.left = p.x; node.style.top = p.y; node.style.width = NodeW; node.style.height = NodeH;
-                var name = new Label(r.displayName); name.AddToClassList("rt-node-name");
+                var name = new Label(r.DisplayName); name.AddToClassList("rt-node-name");
                 var meta = new Label(metaOf(r));     meta.AddToClassList("rt-node-meta");
                 node.Add(name); node.Add(meta);
                 _content.Add(node);
@@ -177,7 +177,7 @@ namespace MobileIdleBuilder
                 if (members.Count == 0) continue;
                 float x0 = members.Min(v => v.x) - 24, x1 = members.Max(v => v.x) + NodeW + 24;
                 bandRects.Add(new Rect(x0, 0, x1 - x0, maxY + 30));
-                var label = new Label(b.displayName) { pickingMode = PickingMode.Ignore };
+                var label = new Label(b.DisplayName) { pickingMode = PickingMode.Ignore };
                 label.AddToClassList("rt-band-label");
                 if (k++ % 2 == 1) label.AddToClassList("rt-band-label--alt");
                 label.style.left = x0 + 14; label.style.top = 14;

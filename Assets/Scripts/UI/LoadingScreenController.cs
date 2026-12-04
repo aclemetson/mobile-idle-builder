@@ -23,6 +23,7 @@ namespace MobileIdleBuilder
                 doc.sortingOrder = 100;
 
                 var root = doc.rootVisualElement;
+                LocalizedLabels.Bind(root);
                 _progressBar  = root?.Q<ProgressBar>("progress-bar");
                 _percentLabel = root?.Q<Label>("percent-label");
 
@@ -34,6 +35,8 @@ namespace MobileIdleBuilder
                 SaveConflictPrompt.InitLoadingScreen(root);
                 // A fresh install picks Apple / Google / guest here (UGSCloudSaveService.FirstSignInChooser).
                 SignInChooserPrompt.InitLoadingScreen(root);
+                // First launch: the language, before any other window (f7, LanguagePrompt).
+                LanguagePrompt.InitLoadingScreen(root);
                 // First launch: the privacy choice, answered before GameScene loads (f2, PrivacyConsentPrompt).
                 PrivacyConsentPrompt.InitLoadingScreen(root);
             }
@@ -57,6 +60,8 @@ namespace MobileIdleBuilder
             // then ensures the GPU has presented its last frame before we touch it again
             // (WaitForSecondsRealtime resumes at Update time, not end-of-frame).
             yield return new WaitForSecondsRealtime(0.1f);
+
+            yield return LanguagePrompt.AskIfNeeded();
 
             // First launch (or a new version of the question): the privacy choice comes before the scene loads,
             // so ads, analytics and UGS never start before the player has answered.
@@ -146,6 +151,7 @@ namespace MobileIdleBuilder
             SaveConflictPrompt.ReleaseLoadingScreen();
             SignInChooserPrompt.ReleaseLoadingScreen();
             PrivacyConsentPrompt.ReleaseLoadingScreen();
+            LanguagePrompt.ReleaseLoadingScreen();
         }
 
         private void UpdateProgress(float pct)

@@ -12,7 +12,9 @@ namespace MobileIdleBuilder
         public int    recipeId = -1;   // RecipeSO.recipeId
         public int    craftsPerLoop = 1;
         public string displayName;     // the recipe's name, for the inspector
+        public string DisplayName => Loc.Data(displayName);
         public string building;        // display name of the first building that runs it
+        public string BuildingName => Loc.Data(building);
     }
 
     /// <summary>What a Storage keeps in the loop for this cycle ("Use cycle" in the inspector).</summary>
@@ -34,6 +36,7 @@ namespace MobileIdleBuilder
     {
         public string        id;
         public string        displayName;
+        public string DisplayName => Loc.Data(displayName);
         [TextArea] public string description;
         public string        research;         // ResearchSO id that teaches it
         public CycleStep[]   steps;

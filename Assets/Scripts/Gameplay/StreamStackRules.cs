@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+using System;
 
 namespace MobileIdleBuilder
 {
@@ -58,16 +58,16 @@ namespace MobileIdleBuilder
         /// (<paramref name="total"/> at <paramref name="outputCap"/>) and no slot holds a full stack, the biggest slot
         /// drops what it has rather than stopping the building. Returns the slot index, or -1 to wait.
         /// </summary>
-        public static int PickDrop(IList<int> quantities, int stack, int total, int outputCap, out int quantity)
+        public static int PickDrop(ReadOnlySpan<int> quantities, int stack, int total, int outputCap, out int quantity)
         {
             quantity = 0;
-            if (quantities == null || quantities.Count == 0) return -1;
+            if (quantities.Length == 0) return -1;
             stack = Clamp(stack);
-            for (int i = 0; i < quantities.Count; i++)
+            for (int i = 0; i < quantities.Length; i++)
                 if (quantities[i] >= stack) { quantity = stack; return i; }
             if (total < outputCap) return -1;
             int best = -1;
-            for (int i = 0; i < quantities.Count; i++)
+            for (int i = 0; i < quantities.Length; i++)
                 if (quantities[i] > 0 && (best < 0 || quantities[i] > quantities[best])) best = i;
             if (best >= 0) quantity = quantities[best];
             return best;

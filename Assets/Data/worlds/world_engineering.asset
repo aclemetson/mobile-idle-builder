@@ -18,6 +18,7 @@ MonoBehaviour:
   prereqUnlockIds: []
   unlockByTasks: 1
   streamTransport: 0
+  livingWorld: 0
   tutorialFlow: {fileID: 11400000, guid: 69b371cebe9818149b367b89b2a77c54, type: 2}
   siteIds:
   - site_assembly

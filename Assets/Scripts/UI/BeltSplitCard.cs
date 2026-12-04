@@ -12,7 +12,7 @@ namespace MobileIdleBuilder
     /// </summary>
     public sealed class BeltSplitCard
     {
-        static readonly string[] SideNames = { "North", "East", "South", "West" };
+        internal static string[] SideNames => new[] { Loc.Ui("North"), Loc.Ui("East"), Loc.Ui("South"), Loc.Ui("West") };
 
         readonly VisualElement _root;
         readonly ConveyorPlacer _placer;
@@ -47,7 +47,7 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>Holding an overpass ramp: ramps carry the span, so they don't split.</summary>
-        public const string RampMessage = "Overpass ramps can't split.";
+        public static string RampMessage => Loc.Ui("Overpass ramps can't split.");
 
         /// <summary>Closes the open card (Android back).</summary>
         public static void CloseOpen() => s_open?.Close();
@@ -71,13 +71,13 @@ namespace MobileIdleBuilder
 
             var header = new VisualElement();
             header.AddToClassList("panel-header");
-            var title = new Label("Belt split");
+            var title = new Label(Loc.Ui("Belt split"));
             title.AddToClassList("panel-title");
             header.Add(title);
             card.Add(header);
 
-            var hint = new Label("Pick the sides this belt sends items to (2 or 3). A higher weight sends more that way. " +
-                                 "The arms on the belt show where it splits; draw a belt from an arm to connect it.");
+            var hint = new Label(Loc.Ui("Pick the sides this belt sends items to (2 or 3). A higher weight sends more that way. " +
+                                 "The arms on the belt show where it splits; draw a belt from an arm to connect it."));
             hint.AddToClassList("game-update-message");
             hint.style.unityTextAlign = TextAnchor.UpperLeft;
             card.Add(hint);
@@ -92,11 +92,11 @@ namespace MobileIdleBuilder
 
             var buttons = new VisualElement();
             buttons.AddToClassList("confirm-prompt__buttons");
-            var remove = new Button(RemoveSplit) { text = "No split" };
+            var remove = new Button(RemoveSplit) { text = Loc.Ui("No split") };
             remove.AddToClassList("craft-btn");
             remove.AddToClassList("confirm-prompt__btn");
             remove.AddToClassList("surge-offer__decline");
-            var done = new Button(Close) { text = "Done" };
+            var done = new Button(Close) { text = Loc.Ui("Done") };
             done.AddToClassList("craft-btn");
             done.AddToClassList("confirm-prompt__btn");
             buttons.Add(remove);
@@ -193,17 +193,17 @@ namespace MobileIdleBuilder
     {
         /// <summary>"North (in)" for the way in, "North: on" / "North: off" for the others.</summary>
         public static string SideLabel(string side, bool isInput, bool on) =>
-            isInput ? $"{side} (in)" : on ? $"{side}: on" : $"{side}: off";
+            isInput ? Loc.Ui("{0} (in)", side) : on ? Loc.Ui("{0}: on", side) : Loc.Ui("{0}: off", side);
 
         /// <summary>"Splits 2 : 1 (North, South)", or "Not split" with fewer than two outputs.</summary>
         public static string Summary(int mask, int inbound, int[] weights)
         {
             int outs = mask & BeltSplitRules.AllowedOutputs(inbound);
-            if (BeltSplitRules.Count(outs) < BeltSplitRules.MinOutputs) return "Not split: one way out.";
+            if (BeltSplitRules.Count(outs) < BeltSplitRules.MinOutputs) return Loc.Ui("Not split: one way out.");
             var names = new System.Collections.Generic.List<string>(3);
-            string[] side = { "North", "East", "South", "West" };
+            string[] side = BeltSplitCard.SideNames;
             for (int d = 0; d < 4; d++) if (BeltSplitRules.Has(outs, d)) names.Add(side[d]);
-            return $"Splits {BeltSplitRules.RatioText(outs, d => weights[d])} ({string.Join(", ", names)})";
+            return Loc.Ui("Splits {0} ({1})", BeltSplitRules.RatioText(outs, d => weights[d]), string.Join(", ", names));
         }
     }
 }

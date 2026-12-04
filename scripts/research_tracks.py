@@ -9,6 +9,7 @@ on the Research panel's Improvements tab. Improvements come in LINES of small st
     Appraisal I-X          +20% item value each (x3 at X)               ItemValue
     Grid Expansion I-IV    buildable area 14x14 -> 16, 18, 20, then the whole 22x22 map   BuildArea
                            (one line per world since P6: Physics, Chemistry, Biology, Metallurgy, Engineering)
+    ATP Reserves I-V       +5 ATP on the Biology map each (10 to 35)     AtpCapacity
 
 Level n costs first x growth^(n-1), so every run buys the early levels and the top of a line waits for prestige
 upgrades. Timers: 15 min x 1.3 per level, capped at 4 h. Lines are "planned" + "advances_curve": false, so
@@ -80,6 +81,10 @@ for _key, _world, _prereq, _block, _branch, _first, _growth in WORLD_EXPANSIONS:
     LINES.append(dict(key=f"expansion_{_key}", name="Grid Expansion", levels=4, first=_first, growth=_growth,
                       ids=lambda n, k=_key: f"grid_expansion_{k}_{n}", prereq=_prereq, effect="BuildArea",
                       value=lambda n: 1, desc=_expansion_desc, world=_world, block=_block, branch=_branch))
+LINES.append(dict(key="atp_reserves", name="ATP Reserves", levels=5, first=150_000_000, growth=1.6,
+                  ids=lambda n: f"atp_reserves_{n}", prereq="biology_lab", effect="AtpCapacity", value=lambda n: 5,
+                  desc=lambda n: f"Up to {10 + 5 * n} ATP can float on the Biology map.",
+                  world="world_biology", block="bio_cells", branch="Biology"))
 SINGLE_IMPROVEMENTS = {"gas_compression"}   # Chemistry; one node, the 15 min floor
 
 

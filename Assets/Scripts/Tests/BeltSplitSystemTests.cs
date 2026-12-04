@@ -15,7 +15,7 @@ namespace MobileIdleBuilder.Tests
         const int N = 0, E = 1;
         World _world;
         EntityManager _em;
-        ConveyorSystem _system;
+        SystemHandle _system;
         readonly Dictionary<int2, Entity> _cells = new();
 
         [SetUp]
@@ -23,7 +23,7 @@ namespace MobileIdleBuilder.Tests
         {
             _world  = new World("BeltSplitSystemTests");
             _em     = _world.EntityManager;
-            _system = _world.GetOrCreateSystemManaged<ConveyorSystem>();
+            _system = _world.GetOrCreateSystem<ConveyorSystem>();
             _cells.Clear();
         }
 
@@ -103,7 +103,7 @@ namespace MobileIdleBuilder.Tests
                 }
                 time += dt;
                 _world.SetTime(new TimeData(time, dt));
-                _system.Update();
+                _system.Update(_world.Unmanaged);
             }
 
             Assert.AreEqual(total, fed);
@@ -142,7 +142,7 @@ namespace MobileIdleBuilder.Tests
                 }
                 time += dt;
                 _world.SetTime(new TimeData(time, dt));
-                _system.Update();
+                _system.Update(_world.Unmanaged);
             }
 
             Assert.AreEqual(6, ItemsOn(east), "the full branch never blocked the split");

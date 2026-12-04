@@ -113,8 +113,8 @@ namespace MobileIdleBuilder
             var tasks = System.Array.Find(WorldTasks.All, t => t != null && t.stages != null && System.Array.IndexOf(t.stages, stage) >= 0)
                         ?? WorldTasks.Data;
             string text = WorldTasks.IsComplete(save, tasks)
-                ? $"{WorldGate.DisplayName(tasks.worldId)} is open! Travel there from Worlds."
-                : $"{stage.displayName} delivered. Next: {WorldTasks.CurrentStage(save, tasks)?.displayName}.";
+                ? Loc.Ui("{0} is open! Travel there from Worlds.", WorldGate.DisplayName(tasks.worldId))
+                : Loc.Ui("{0} delivered. Next: {1}.", stage.DisplayName, WorldTasks.CurrentStage(save, tasks)?.DisplayName);
             _hud?.ShowNotification("⚗", text);
             OnTasksChanged();
         }
@@ -136,7 +136,7 @@ namespace MobileIdleBuilder
             if (!show || _taskLabel == null) return;
             int pct = Mathf.FloorToInt(WorldTasks.StageFraction(save, tasks, stage) * 100f);
             _taskLabel.text = $"⚗ {WorldGate.DisplayName(tasks.worldId)}  " +
-                              $"{TaskStageTitle(WorldTasks.CompletedStages(save, tasks), WorldTasks.StageCount(tasks), stage.displayName)}  {pct}%";
+                              $"{TaskStageTitle(WorldTasks.CompletedStages(save, tasks), WorldTasks.StageCount(tasks), stage.DisplayName)}  {pct}%";
         }
 
         public void SetECSContext(EntityManager em)
@@ -154,12 +154,12 @@ namespace MobileIdleBuilder
 
             long entropy = GetCurrentEntropy();
             if (_entropyLabel != null)
-                _entropyLabel.text = $"Entropy: {entropy:N0}";
+                _entropyLabel.text = Loc.Ui("Entropy: {0:N0}", entropy);
 
             var svc = WorldService.Instance;
             if (svc?.AllWorlds == null || svc.AllWorlds.Count == 0)
             {
-                _list.Add(new Label("Worlds not available."));
+                _list.Add(new Label(Loc.Ui("Worlds not available.")));
                 return;
             }
 
@@ -191,14 +191,14 @@ namespace MobileIdleBuilder
             var header = new VisualElement();
             header.AddToClassList("upgrade-row-header");
 
-            var nameLabel = new Label(string.IsNullOrEmpty(world.displayName) ? world.id : world.displayName);
+            var nameLabel = new Label(string.IsNullOrEmpty(world.DisplayName) ? world.id : world.DisplayName);
             nameLabel.AddToClassList("upgrade-row-name");
 
             string badge = action switch
             {
-                WorldRowAction.Active => "Active",
-                WorldRowAction.Travel => "Unlocked",
-                _                     => "Locked",
+                WorldRowAction.Active => Loc.Ui("Active"),
+                WorldRowAction.Travel => Loc.Ui("Unlocked"),
+                _                     => Loc.Ui("Locked"),
             };
             var badgeLabel = new Label(badge);
             badgeLabel.AddToClassList("upgrade-row-level");
@@ -218,7 +218,7 @@ namespace MobileIdleBuilder
                 string need = DescribeMissingPrereqs(world);
                 if (!string.IsNullOrEmpty(need))
                 {
-                    var hint = new Label($"Requires: {need}");
+                    var hint = new Label(Loc.Ui("Requires: {0}", need));
                     hint.AddToClassList("upgrade-row-desc");
                     row.Add(hint);
                 }
@@ -240,7 +240,7 @@ namespace MobileIdleBuilder
             {
                 case WorldRowAction.Active:
                 {
-                    var badgeBtn = new Button { text = "Current" };
+                    var badgeBtn = new Button { text = Loc.Ui("Current") };
                     badgeBtn.AddToClassList("craft-btn");
                     badgeBtn.SetEnabled(false);
                     footer.Add(badgeBtn);
@@ -248,7 +248,7 @@ namespace MobileIdleBuilder
                 }
                 case WorldRowAction.Travel:
                 {
-                    var travelBtn = new Button { text = "Travel" };
+                    var travelBtn = new Button { text = Loc.Ui("Travel") };
                     travelBtn.AddToClassList("craft-btn");
                     int captured = index;
                     travelBtn.clicked += () => OnTravelPressed(captured);
@@ -258,7 +258,7 @@ namespace MobileIdleBuilder
                 case WorldRowAction.Unlock:
                 {
                     bool armed = index == _pendingUnlockIndex;
-                    var unlockBtn = new Button { text = armed ? "Confirm?" : "Unlock" };
+                    var unlockBtn = new Button { text = armed ? Loc.Ui("Confirm?") : Loc.Ui("Unlock") };
                     unlockBtn.AddToClassList("craft-btn");
                     int captured = index;
                     unlockBtn.clicked += () => OnUnlockPressed(captured);
@@ -267,7 +267,7 @@ namespace MobileIdleBuilder
                 }
                 case WorldRowAction.Locked:
                 {
-                    var lockedBtn = new Button { text = "Unlock" };
+                    var lockedBtn = new Button { text = Loc.Ui("Unlock") };
                     lockedBtn.AddToClassList("craft-btn");
                     lockedBtn.SetEnabled(false);
                     footer.Add(lockedBtn);
@@ -291,16 +291,16 @@ namespace MobileIdleBuilder
             var stage = tasks != null && tasks.worldId == world.id ? WorldTasks.CurrentStage(save, tasks) : null;
             if (stage == null)
             {
-                var none = new Label("Opens when its delivery tasks are done.");
+                var none = new Label(Loc.Ui("Opens when its delivery tasks are done."));
                 none.AddToClassList("upgrade-row-desc");
                 box.Add(none);
                 return box;
             }
 
-            var title = new Label(TaskStageTitle(WorldTasks.CompletedStages(save, tasks), WorldTasks.StageCount(tasks), stage.displayName));
+            var title = new Label(TaskStageTitle(WorldTasks.CompletedStages(save, tasks), WorldTasks.StageCount(tasks), stage.DisplayName));
             title.AddToClassList("upgrade-row-desc");
             box.Add(title);
-            var how = new Label("Send these to Maxwell's Demon. They still pay entropy.");
+            var how = new Label(Loc.Ui("Send these to Maxwell's Demon. They still pay entropy."));
             how.AddToClassList("upgrade-row-desc");
             box.Add(how);
 
@@ -310,7 +310,7 @@ namespace MobileIdleBuilder
                 if (item == null || !seen.Add(item.itemId)) continue;
                 int need = WorldTasks.Required(stage, item.itemId);
                 int have = Mathf.Min(need, WorldTasks.Delivered(save, item.itemId));
-                box.Add(ProgressBar($"{(string.IsNullOrEmpty(item.displayName) ? item.id : item.displayName)}  {have:N0} / {need:N0}",
+                box.Add(ProgressBar($"{(string.IsNullOrEmpty(item.DisplayName) ? item.id : item.DisplayName)}  {have:N0} / {need:N0}",
                                     need <= 0 ? 1f : (float)have / need));
             }
             return box;
@@ -318,7 +318,7 @@ namespace MobileIdleBuilder
 
         /// <summary>"Stage 2/5: Light Elements" for the stage after <paramref name="completed"/> finished ones.</summary>
         public static string TaskStageTitle(int completed, int count, string stageName) =>
-            $"Stage {Mathf.Min(completed + 1, count)}/{count}: {stageName}";
+            Loc.Ui("Stage {0}/{1}: {2}", Mathf.Min(completed + 1, count), count, stageName);
 
         private static VisualElement ProgressBar(string text, float fraction)
         {
@@ -361,7 +361,7 @@ namespace MobileIdleBuilder
             if (_researchDb?.allResearch != null)
                 foreach (var r in _researchDb.allResearch)
                     if (r != null && r.id == id)
-                        return string.IsNullOrEmpty(r.displayName) ? id : r.displayName;
+                        return string.IsNullOrEmpty(r.DisplayName) ? id : r.DisplayName;
             return id;
         }
 
@@ -378,7 +378,7 @@ namespace MobileIdleBuilder
             if (svc.SwitchTo(index))
             {
                 ClearPending();
-                _hud?.ShowNotification("◈", $"Traveled to {WorldName(svc, index)}.");
+                _hud?.ShowNotification("◈", Loc.Ui("Traveled to {0}.", WorldName(svc, index)));
                 Refresh();
             }
         }
@@ -400,7 +400,7 @@ namespace MobileIdleBuilder
             var world = svc.GetWorld(index);
             if (world != null && svc.UnlockWorld(world.id))
             {
-                _hud?.ShowNotification("◈", $"Unlocked {WorldName(svc, index)}.");
+                _hud?.ShowNotification("◈", Loc.Ui("Unlocked {0}.", WorldName(svc, index)));
                 PlayWorldIntro(world.id);
             }
             Refresh();
@@ -453,7 +453,7 @@ namespace MobileIdleBuilder
         private static string WorldName(WorldService svc, int index)
         {
             var w = svc.GetWorld(index);
-            return w == null ? $"world {index}" : (string.IsNullOrEmpty(w.displayName) ? w.id : w.displayName);
+            return w == null ? Loc.Ui("world {0}", index) : (string.IsNullOrEmpty(w.DisplayName) ? w.id : w.DisplayName);
         }
 
         private long GetCurrentEntropy()

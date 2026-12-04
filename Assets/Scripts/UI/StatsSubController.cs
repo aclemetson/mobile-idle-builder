@@ -10,12 +10,12 @@ namespace MobileIdleBuilder
     [RequireComponent(typeof(HUDController))]
     public class StatsSubController : MonoBehaviour
     {
-        internal const string Footnote =
-            "Idle payout is estimated from your factory layout when you leave, so it can differ slightly.";
+        internal static string Footnote =>
+            Loc.Ui("Idle payout is estimated from your factory layout when you leave, so it can differ slightly.");
 
         private VisualElement _panel;
-        internal const string StoredSubtitle =
-            "Items waiting in building inputs and outputs. If this keeps climbing, something downstream can't keep up.";
+        internal static string StoredSubtitle =>
+            Loc.Ui("Items waiting in building inputs and outputs. If this keeps climbing, something downstream can't keep up.");
 
         private Label _netWorthValue, _storedValue, _storedSub, _incomeValue, _incomeSub, _idleValue, _idleSub, _capValue, _footnote;
         private HUDController _hud;
@@ -59,7 +59,7 @@ namespace MobileIdleBuilder
             if (_storedValue != null) _storedValue.text = NetWorthText(ECSLoadBridge.Instance?.LiveStoredItemValue);
             if (_storedSub   != null) _storedSub.text   = StoredSubtitle;
             if (_incomeValue != null) _incomeValue.text = IncomeText(perSecond);
-            if (_incomeSub   != null) _incomeSub.text   = "Average over the last 60 s";
+            if (_incomeSub   != null) _incomeSub.text   = Loc.Ui("Average over the last 60 s");
             if (_idleValue   != null) _idleValue.text   = IncomeText(IdleProjection(perSecond, rate, adMult));
             if (_idleSub     != null) _idleSub.text     = IdleSubtitle(rate, adMult);
             if (_capValue    != null) _capValue.text    = FormatCap(cap);
@@ -93,8 +93,8 @@ namespace MobileIdleBuilder
 
         internal static string IdleSubtitle(float rate, float adMult)
         {
-            string s = $"{rate:P0} idle rate";
-            if (adMult > 1f) s += " (ad boost active)";
+            string s = Loc.Ui("{0:P0} idle rate", rate);
+            if (adMult > 1f) s += " " + Loc.Ui("(ad boost active)");
             return s;
         }
 

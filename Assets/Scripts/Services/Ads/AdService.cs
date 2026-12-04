@@ -252,7 +252,7 @@ namespace MobileIdleBuilder
                 Finish(onDone, new AdShowResult
                 {
                     Outcome = AdShowOutcome.NothingToCollect, Placement = AdPlacement.DoubleOffline,
-                    Message = "Nothing to double.",
+                    Message = Loc.Ui("Nothing to double."),
                 });
                 return;
             }
@@ -262,21 +262,21 @@ namespace MobileIdleBuilder
         void ShowInternal(AdPlacement p, IdleCollectionResult doubleOfflineResult, Action<AdShowResult> onDone)
         {
             var save = SaveManager.Instance?.Current;
-            if (save == null) { Finish(onDone, Fail(p, AdShowOutcome.NoSave, "Save not ready.")); return; }
+            if (save == null) { Finish(onDone, Fail(p, AdShowOutcome.NoSave, Loc.Ui("Save not ready."))); return; }
 
             bool skipAd = SkipsAds;
-            if (!skipAd && !EnsureProviderIfEnabled()) { Finish(onDone, Fail(p, AdShowOutcome.Disabled, "Ads are disabled.")); return; }
+            if (!skipAd && !EnsureProviderIfEnabled()) { Finish(onDone, Fail(p, AdShowOutcome.Disabled, Loc.Ui("Ads are disabled."))); return; }
 
             AdRewardCalculator.ApplyDailyReset(save, GameClock.UtcNow);
             if (AdRewardCalculator.IsAtCap(save, p))
             {
-                Finish(onDone, Fail(p, AdShowOutcome.AtDailyCap, "Daily limit reached — come back tomorrow."));
+                Finish(onDone, Fail(p, AdShowOutcome.AtDailyCap, Loc.Ui("Daily limit reached — come back tomorrow.")));
                 return;
             }
             var cooldown = AdRewardCalculator.CooldownRemaining(save, p, GameClock.UtcNow);
             if (cooldown > TimeSpan.Zero)
             {
-                Finish(onDone, Fail(p, AdShowOutcome.OnCooldown, $"Ready again in {FormatCooldown(cooldown)}."));
+                Finish(onDone, Fail(p, AdShowOutcome.OnCooldown, Loc.Ui("Ready again in {0}.", FormatCooldown(cooldown))));
                 return;
             }
             if (BoostLock.BlocksAd(save, p, GameClock.UtcNow))
@@ -286,7 +286,7 @@ namespace MobileIdleBuilder
             }
             if (!skipAd && (_provider == null || !_provider.IsRewardedReady))
             {
-                Finish(onDone, Fail(p, AdShowOutcome.NotReady, "No ad available right now."));
+                Finish(onDone, Fail(p, AdShowOutcome.NotReady, Loc.Ui("No ad available right now.")));
                 return;
             }
 
@@ -299,7 +299,7 @@ namespace MobileIdleBuilder
                 {
                     _provider?.LoadRewarded();
                     TelemetryService.Instance?.RecordAdReward(p.ToString(), granted: false, adFree: skipAd);
-                    Finish(onDone, Fail(p, AdShowOutcome.Declined, "Ad skipped — no reward."));
+                    Finish(onDone, Fail(p, AdShowOutcome.Declined, Loc.Ui("Ad skipped — no reward.")));
                     return;
                 }
 
@@ -309,7 +309,7 @@ namespace MobileIdleBuilder
 
                 if (!granted)
                 {
-                    Finish(onDone, Fail(p, AdShowOutcome.NothingToCollect, message ?? "Nothing to collect."));
+                    Finish(onDone, Fail(p, AdShowOutcome.NothingToCollect, message ?? Loc.Ui("Nothing to collect.")));
                     return;
                 }
 
@@ -339,7 +339,7 @@ namespace MobileIdleBuilder
                     long amount = PreviewEntropyReward();
                     save.currentRun.baseCurrency += amount;
                     ApplyEntropyToECS(amount);
-                    message = $"+{amount:N0} entropy";
+                    message = Loc.Ui("+{0:N0} entropy", amount);
                     return true;
                 }
                 case AdRewardKind.SurgeRoll:
@@ -347,32 +347,32 @@ namespace MobileIdleBuilder
                     if (AdRewardCalculator.SurgeRollsCrystals(UnityEngine.Random.value, save))
                     {
                         CrystalWallet.Credit(save, CrystalSource.AdSurge, "", def.CrystalAmount);
-                        message = $"+{def.CrystalAmount} crystals";
+                        message = Loc.Ui("+{0} crystals", def.CrystalAmount);
                         return true;
                     }
                     save.currentRun.baseCurrency += quotedEntropy;
                     ApplyEntropyToECS(quotedEntropy);
-                    message = $"+{quotedEntropy:N0} entropy";
+                    message = Loc.Ui("+{0:N0} entropy", quotedEntropy);
                     return true;
                 }
                 case AdRewardKind.Crystals:
                 {
                     CrystalWallet.Credit(save, CrystalSource.AdDrop, "", def.CrystalAmount);
-                    message = $"+{def.CrystalAmount} crystals";
+                    message = Loc.Ui("+{0} crystals", def.CrystalAmount);
                     return true;
                 }
                 case AdRewardKind.SpeedBoost:
                 {
                     save.speedBoostExpiryUtc = PremiumShopCalculator.CalcSpeedBoostExpiry(
                         save.speedBoostExpiryUtc, AdRewardCalculator.SpeedBoostDuration);
-                    message = $"2x production for {AdRewardCalculator.SpeedBoostDuration.TotalMinutes:F0} min";
+                    message = Loc.Ui("2x production for {0:F0} min", AdRewardCalculator.SpeedBoostDuration.TotalMinutes);
                     return true;
                 }
                 case AdRewardKind.IdleRateBoost:
                 {
                     save.adsIdleBoostExpiryUtc = PremiumShopCalculator.CalcSpeedBoostExpiry(
                         save.adsIdleBoostExpiryUtc, TimeSpan.FromHours(def.DurationHours));
-                    message = $"+50% idle collection for {def.DurationHours:F0}h";
+                    message = Loc.Ui("+50% idle collection for {0:F0}h", def.DurationHours);
                     return true;
                 }
                 case AdRewardKind.TimeWarp:
@@ -397,18 +397,18 @@ namespace MobileIdleBuilder
             var upgrades = PersistentUpgradeService.Instance;
             var result   = OfflineCollectionService.ComputeForDuration(save, config, upgrades, hours * 3600f);
 
-            if (result == null || !result.HasAnyOutput) { message = "Nothing producing to bank."; return false; }
+            if (result == null || !result.HasAnyOutput) { message = Loc.Ui("Nothing producing to bank."); return false; }
 
             long counted = ApplyCollectionResult(save, result, "time warp (ad)");
-            message = $"Banked {hours:F0}h of production" + TaskSuffix(counted, OfflineCollectionService.TasksActiveHere(save));
+            message = Loc.Ui("Banked {0:F0}h of production", hours) + TaskSuffix(counted, OfflineCollectionService.TasksActiveHere(save));
             return true;
         }
 
         bool GrantDoubleOffline(SaveData save, IdleCollectionResult result, out string message)
         {
-            if (result == null || !result.HasAnyOutput) { message = "Nothing to double."; return false; }
+            if (result == null || !result.HasAnyOutput) { message = Loc.Ui("Nothing to double."); return false; }
             long counted = ApplyCollectionResult(save, result, "double offline");
-            message = "Offline earnings doubled!" + TaskSuffix(counted, OfflineCollectionService.TasksActiveHere(save));
+            message = Loc.Ui("Offline earnings doubled!") + TaskSuffix(counted, OfflineCollectionService.TasksActiveHere(save));
             return true;
         }
 
@@ -417,7 +417,7 @@ namespace MobileIdleBuilder
         /// also shows " (+0 task items)", so a reward that counted nothing says so (#535); otherwise empty.
         /// </summary>
         internal static string TaskSuffix(long counted, bool tasksActive = false) =>
-            counted > 0 || tasksActive ? $" (+{Math.Max(0, counted):N0} task items)" : "";
+            counted > 0 || tasksActive ? " " + Loc.Ui("(+{0:N0} task items)", Math.Max(0, counted)) : "";
 
         // ── ECS write-through helpers (mirror PremiumShopService) ──────────────
 

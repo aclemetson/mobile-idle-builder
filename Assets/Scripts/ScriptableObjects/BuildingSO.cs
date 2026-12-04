@@ -40,8 +40,10 @@ namespace MobileIdleBuilder
         [Header("Identity")]
         public string id;
         public string displayName;
+        public string DisplayName => Loc.Data(displayName);
         [TextArea(1, 3)]
         public string description;
+        public string Description => Loc.Data(description);
         public Sprite icon;
         public GameObject prefab;
 
@@ -54,6 +56,7 @@ namespace MobileIdleBuilder
         public bool isObsoleteable;
         [TextArea(1, 2)]
         public string obsoleteCondition;
+        public string ObsoleteCondition => Loc.Data(obsoleteCondition);
         /// <summary>Research id that makes this building obsolete (Build menu tags it); empty = never.</summary>
         public string obsoletedByResearch;
 
@@ -65,6 +68,12 @@ namespace MobileIdleBuilder
         public float baseOutputEV;          // for power source buildings only
         public float influenceRadiusTiles;
         public float linkRadiusTiles;
+
+        [Header("Living worlds (WorldSO.livingWorld, e.g. Biology)")]
+        [Tooltip("How far past its edge, in tiles, this building takes food from.")]
+        public float reachTiles;
+        /// <summary>Living worlds: ATP one craft takes (AtpSystem).</summary>
+        public int atpPerCraft;
 
         [Header("Streams (worlds with WorldSO.streamTransport, e.g. Chemistry)")]
         [Tooltip("Spring: the stream starts at this building's output and carries this much flow (L/s).")]

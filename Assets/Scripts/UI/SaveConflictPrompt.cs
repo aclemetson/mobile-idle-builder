@@ -20,8 +20,8 @@ namespace MobileIdleBuilder
     /// </summary>
     public static class SaveConflictPrompt
     {
-        internal const string LocalTitle = "Keep this device's save";
-        internal const string CloudTitle = "Use the cloud save";
+        internal static string LocalTitle => Loc.Ui("Keep this device's save");
+        internal static string CloudTitle => Loc.Ui("Use the cloud save");
 
         /// <summary>The prompt's elements inside one host.</summary>
         internal sealed class Host
@@ -116,12 +116,12 @@ namespace MobileIdleBuilder
             GameLogger.Info($"[SaveConflictPrompt] Showing the save choice on the {(s_active == s_loading ? "loading screen" : "HUD")}.");
         }
 
-        internal const string ChooseMessage =
-            "This device and your cloud save have different progress. Choose the one to keep on all your devices.";
+        internal static string ChooseMessage => Loc.Ui(
+            "This device and your cloud save have different progress. Choose the one to keep on all your devices.");
 
         internal static string ConfirmMessage(bool keepLocal) => keepLocal
-            ? "Keep this device's save? It replaces the cloud save, so your other devices load it next time."
-            : "Use the cloud save? It replaces this device's progress.";
+            ? Loc.Ui("Keep this device's save? It replaces the cloud save, so your other devices load it next time.")
+            : Loc.Ui("Use the cloud save? It replaces this device's progress.");
 
         static void ShowOptions()
         {
@@ -136,7 +136,7 @@ namespace MobileIdleBuilder
             if (s_active == null) return;
             s_pendingKeepLocal = keepLocal;
             if (s_active.Message != null) s_active.Message.text = ConfirmMessage(keepLocal);
-            if (s_active.ConfirmButton != null) s_active.ConfirmButton.text = keepLocal ? "Keep this device's" : "Use cloud save";
+            if (s_active.ConfirmButton != null) s_active.ConfirmButton.text = keepLocal ? Loc.Ui("Keep this device's") : Loc.Ui("Use cloud save");
             HUDController.SetElementVisible(s_active.Options, false);
             HUDController.SetElementVisible(s_active.ConfirmRow, true);
         }

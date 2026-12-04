@@ -58,13 +58,13 @@ namespace MobileIdleBuilder
             catch (Exception ex) { GameLogger.Error($"[Account] A Suspended handler failed: {ex}"); }
         }
 
-        public const string Title = "Account suspended";
+        public static string Title => Loc.Ui("Account suspended");
 
         /// <summary>The card and Settings text. <paramref name="supportEmail"/> may be empty.</summary>
         public static string Message(string supportEmail) =>
-            "This account has been suspended from online features. You can keep playing on this device, but " +
-            "cloud saves and tournaments are off." +
-            (string.IsNullOrEmpty(supportEmail) ? "" : $"\n\nIf you think this is a mistake, email {supportEmail}.");
+            Loc.Ui("This account has been suspended from online features. You can keep playing on this device, but " +
+            "cloud saves and tournaments are off.") +
+            (string.IsNullOrEmpty(supportEmail) ? "" : "\n\n" + Loc.Ui("If you think this is a mistake, email {0}.", supportEmail));
 
         /// <summary>Test seam: back to not suspended (also what a new launch starts with).</summary>
         internal static void ResetForTests() => IsSuspended = false;

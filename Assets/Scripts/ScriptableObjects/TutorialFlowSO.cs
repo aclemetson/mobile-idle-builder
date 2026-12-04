@@ -102,6 +102,9 @@ namespace MobileIdleBuilder
         /// Covers a tutorial gate without changing the research's cost for everyone else. 0 = none.
         /// Paid by TutorialSystem, so it only works on state-driven steps, not UiEvent ones.</summary>
         public long rewardEntropy;
+        /// <summary>Living worlds: items put in a harvester that makes them when this step advances, so a slow first
+        /// product doesn't hold the tutorial up.</summary>
+        public List<ItemCountReq> rewardItems = new();
     }
 
     /// <summary>Defines when a tutorial step is considered complete.</summary>

@@ -406,13 +406,21 @@ namespace MobileIdleBuilder
 
         /// <summary>True when the output port facing <paramref name="facing"/> is the Storage's Overflow port.</summary>
         public static bool IsOverflowFacing(EntityManager em, Entity e, int facing) =>
-            TryOverflowPort(em, e, out var p) && p.Facing == facing;
+            em.HasBuffer<PlacedPortData>(e) && IsOverflowFacing(em.GetBuffer<PlacedPortData>(e, isReadOnly: true), facing);
+
+        internal static bool IsOverflowFacing(DynamicBuffer<PlacedPortData> ports, int facing) =>
+            TryOutputPort(ports, 1, out var p) && p.Facing == facing;
 
         private static bool TryOutputPort(EntityManager em, Entity e, int index, out PlacedPortData port)
         {
             port = default;
-            if (!em.HasBuffer<PlacedPortData>(e)) return false;
-            var ports = em.GetBuffer<PlacedPortData>(e, isReadOnly: true);
+            return em.HasBuffer<PlacedPortData>(e)
+                && TryOutputPort(em.GetBuffer<PlacedPortData>(e, isReadOnly: true), index, out port);
+        }
+
+        private static bool TryOutputPort(DynamicBuffer<PlacedPortData> ports, int index, out PlacedPortData port)
+        {
+            port = default;
             int n = 0;
             for (int i = 0; i < ports.Length; i++)
             {
