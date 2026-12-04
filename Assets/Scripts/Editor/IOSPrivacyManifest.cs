@@ -59,17 +59,22 @@ namespace MobileIdleBuilder.Editor
         /// <summary>One entry per Apple data type; see the store-privacy-declarations table.</summary>
         public static readonly DataType[] DataTypes =
         {
-            new DataType("UserID",             linked: true,  tracking: false, Functionality),
+            new DataType("UserID",             linked: true,  tracking: false, Functionality, Analytics),
             new DataType("Name",               linked: true,  tracking: false, Functionality),
+            // In the Google or Apple sign-in token sent to UGS Authentication.
+            new DataType("EmailAddress",       linked: true,  tracking: false, Functionality),
             new DataType("PurchaseHistory",    linked: true,  tracking: false, Functionality, Analytics),
-            new DataType("ProductInteraction", linked: true,  tracking: false, Analytics),
+            new DataType("ProductInteraction", linked: true,  tracking: false, Analytics, Advertising),
             new DataType("AdvertisingData",    linked: true,  tracking: false, Advertising),
             new DataType("GameplayContent",    linked: true,  tracking: false, Functionality),
+            // From the IP address: Unity Gaming Services and the ad networks.
+            new DataType("CoarseLocation",     linked: true,  tracking: false, Functionality, Analytics, Advertising),
             // The push token (app functionality) and the IDFA, only after the ATT yes (tracking).
-            new DataType("DeviceID",           linked: true,  tracking: true,  Advertising, Functionality),
-            new DataType("CrashData",          linked: false, tracking: false, Functionality),
-            new DataType("PerformanceData",    linked: false, tracking: false, Functionality),
-            new DataType("OtherDiagnosticData", linked: false, tracking: false, Functionality),
+            new DataType("DeviceID",           linked: true,  tracking: true,  Advertising, Functionality, Analytics),
+            new DataType("CrashData",          linked: false, tracking: false, Functionality, Analytics),
+            // Linked: UGS Analytics sends these with the player id.
+            new DataType("PerformanceData",    linked: true,  tracking: false, Functionality, Analytics, Advertising),
+            new DataType("OtherDiagnosticData", linked: true, tracking: false, Functionality, Analytics),
         };
 
         /// <summary>The PrivacyInfo.xcprivacy plist for the app target.</summary>

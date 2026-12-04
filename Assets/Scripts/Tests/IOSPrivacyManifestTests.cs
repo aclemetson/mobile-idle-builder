@@ -34,6 +34,7 @@ namespace MobileIdleBuilder.Tests
                 "NSPrivacyCollectedDataTypeUserID", "NSPrivacyCollectedDataTypeName",
                 "NSPrivacyCollectedDataTypePurchaseHistory", "NSPrivacyCollectedDataTypeProductInteraction",
                 "NSPrivacyCollectedDataTypeAdvertisingData", "NSPrivacyCollectedDataTypeGameplayContent",
+                "NSPrivacyCollectedDataTypeCoarseLocation", "NSPrivacyCollectedDataTypeEmailAddress",
                 "NSPrivacyCollectedDataTypeDeviceID", "NSPrivacyCollectedDataTypeCrashData",
                 "NSPrivacyCollectedDataTypePerformanceData", "NSPrivacyCollectedDataTypeOtherDiagnosticData",
             }, types, "keep in step with docs/runbooks/store-privacy-declarations.md");
@@ -42,7 +43,7 @@ namespace MobileIdleBuilder.Tests
                 Assert.IsNotEmpty(ValueOf(e, "NSPrivacyCollectedDataTypePurposes").Elements("string"),
                                   ValueOf(e, "NSPrivacyCollectedDataType").Value);
 
-            // Only the device id (IDFA after the ATT yes) is used for tracking; diagnostics are not linked.
+            // Only the device id (IDFA after the ATT yes) is used for tracking; crash reports are not linked.
             var device = entries.Single(e => ValueOf(e, "NSPrivacyCollectedDataType").Value.EndsWith("DeviceID"));
             Assert.AreEqual("true", ValueOf(device, "NSPrivacyCollectedDataTypeTracking").Name.LocalName);
             Assert.AreEqual(1, entries.Count(e => ValueOf(e, "NSPrivacyCollectedDataTypeTracking").Name.LocalName == "true"));
