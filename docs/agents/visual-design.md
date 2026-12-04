@@ -283,8 +283,7 @@ warmer overall and spins a little faster. Used by **any building carrying `Demon
 
 Wiring: `BuildingVisualizer.Refresh()` Pass 2 detects sinks via `em.HasComponent<DemonTag>(entity)` and scales the host to the
 footprint, so one local unit spans it. **No port arrows:** Pass 3 skips them for the sink (embers show where items enter).
-Preview: the dev scene `Assets/Scenes/Dev/ChemBuildingPreview.unity` has a demon to the right; tick **Demon View** on the
-ChemBuildingPreview component during Play. The Fusion Reactor still uses `EntropySinkTorus.shader` for its plasma.
+Preview: the dev scene `Assets/Scenes/Dev/ChemBuildingPreview.unity` shows a demon: press **3** during Play. The Fusion Reactor still uses `EntropySinkTorus.shader` for its plasma.
 
 ### Belt Splitter "river meeting a rock" structure
 The belt's field lattice forks around a teardrop rock with its point upstream; a 3-way uses two smaller rocks with a
@@ -312,7 +311,7 @@ the camera to the theme's solid `background_color`; a known id shows an animated
 |---|---|---|---|
 | `space` | Physics | `SpaceSky` | stars, nebulae, galaxies, lensing black hole, shooting stars |
 | `chemistry` | Chemistry | `ChemSky` | primordial-Earth storm (chosen 2026-11-29): amber-lit cloud sea on a plane far below (the usual downward camera sees it through the 70% tiles), in-cloud lightning (hashed cells, 4-14 s periods, double flicker), magma glow through rare gaps, amber haze above the horizon |
-| (none yet) | Biology | `BioSky` | concept saved for Biology, **not wired**: deep water, light shafts, caustic threads on the floor, rising bubbles. To use it add a `Skies` entry, put it in Always Included Shaders and set the theme |
+| `biology` | Biology | `BioSky` | deep water: light shafts, caustic threads on the floor, rising bubbles (wired 2026-12-04) |
 
 To add a sky: write the shader (view direction only, `_SkyTime` for motion), add it to `Skies` and to Always Included
 Shaders (`SpaceBackdropTests.EverySky_ShaderExistsAndIsAlwaysIncluded` checks), and set the world's `backdrop`. One
@@ -332,9 +331,9 @@ runtime material per id is cached; only the space sky gets meteors.
   follow-up) spawns a meteor in one of two slots (`_Meteor0/1` = start dir + t0, `_Meteor0V/1V` = arc + duration),
   aimed inside the camera's current view by the pure `MakeMeteor` (unit-tested in `SpaceBackdropTests`).
 - **See-through ground:** tiles use the transparent `TileMaterial`, so a theme's `tile_color` alpha (`#RRGGBBAA`)
-  lets the sky show through. Physics uses `#1e2233b3` and Chemistry `#123039b3` (70%); field tiles lerp toward an opaque colour, so they
+  lets the sky show through. Physics uses `#1e2233b3`, Chemistry `#123039b3` and Biology `#17301cb3` (70%); field tiles lerp toward an opaque colour, so they
   stay a little more solid.
-- **Preview:** the dev showroom (`ChemBuildingPreview`, tick Chemistry View) shows the Chemistry sky behind every
+- **Preview:** the dev showroom (`ChemBuildingPreview`, press **4** during Play) shows the Chemistry sky behind every
   energy molecule. Without Play mode: render a temp camera with `cullingMask = 0` and the material as
   `RenderSettings.skybox` via `RenderPipeline.SubmitRenderRequest`, setting `_SkyTime` by hand.
 - **Cost:** full-screen procedural noise, but it only shades pixels the map does not cover. If device frame
@@ -426,7 +425,7 @@ door fixtures and a flare on the production tick (DROP in `RecipeProcessData.Pro
   | Decay Chamber (2x2) | faint field dome, unstable nucleus, bubble-chamber tracks (beta curls, alpha stubs, gamma wave) | random decay flashes (and on each craft) re-aim the tracks |
   | Fission Reactor (`FissionReactor`) | uranium core, neutron chain branching outward, Cherenkov-blue pool and vessel rings | pulses run out along the chain |
 
-  Preview: `Assets/Scenes/Dev/ChemBuildingPreview.unity`, tick **Physics View** on ChemBuildingPreview during Play (each
+  Preview: `Assets/Scenes/Dev/ChemBuildingPreview.unity`, press **2** during Play (each
   construct runs a fake craft cycle). Building icons come from `MobileIdleBuilder/Generate Building Icons`, which turns the
   additive glow into alpha (`GlowIntoAlpha`) and frames energy constructs by their footprint.
 - **Molecular Synthesizer — "bonded molecule"** (`MolecularSynthesizerStructure`, 1×1): a solid teal
@@ -477,6 +476,23 @@ door fixtures and a flare on the production tick (DROP in `RecipeProcessData.Pro
   ribbon (uv.y, repeating a whole number of times per cell) that scroll with `_BeltPhase`, so the light moves with the items
   and bends never shear it. `ConveyorVisualizer.GetStreamMaterial` falls back to the blue-recoloured lattice if the shader is
   missing. Fallback look if F2 doesn't work out: concept F1 (rippled current, foam streaks along the flow).
+- **Chemistry crystals (2026-12-04, replaces the real equipment above once wired in)**: each building is a different growing
+  mineral doing its own reaction (`CrystalStructure`, one class switching on kind). Approved mockups:
+  `scripts/chem_matter/mockup_chem_crystal.py`. Not in the game yet: only the dev scene shows them. `CrystalMeshBuilder` makes
+  the meshes in code and the `Crystal` shader (always included) lights and moves them: light climbs with craft progress, and
+  highlights take the stone's own colour (white turns grey on dark stone). `CraftWatch` reads the craft for both this and Biology.
+  Preview: `Assets/Scenes/Dev/ChemBuildingPreview.unity`, then Play (1 crystals, 2 Physics, 3 Demon, 4 molecules; same
+  `Showroom` camera as the Biology scene).
+- **Biology art direction (2026-12-04)**: Biology's buildings are **soft, wet living things that show what they make**
+  (`BioOrganismStructure`, one class switching on kind): **Anemone** (Organic Harvester), **Ribosome** (Biosynthesizer),
+  **LivingCell** (Cell Assembler), **TissueMound** (Tissue Culture), **LifeEgg** (Bioreactor). Approved mockups:
+  `scripts/bio_buildings/mockup_bio_buildings.py`. Not in the game yet: only the dev scene below shows them.
+  Meshes are baked to `Resources/BioBodies.bytes` (loaded by `BioBodies`); after changing a shape in
+  `scripts/bio_buildings/build_meshes.py` run `uv run --with numpy python scripts/bio_buildings/build_meshes.py`.
+  The `SoftBody` shader (always included) draws tissue, clear skins and contact shadows and does the swaying, gulping and
+  wobbling. Clear skins are drawn depth first (queue 3140), then colour (3150), so a skin never shows its own far side.
+  Preview: `MobileIdleBuilder/Dev/Biology Building Preview Scene`, then Play (drag turns, scroll zooms, click a building for
+  a closer look, Space rests them).
 
 `RoundedBoxMeshBuilder` (superellipsoid dome) is the reusable form for footprint-filling solid bodies;
 `CollectorMeshBuilder` (with FrontFlattenFrac=1) gives round spindles; `AtomNucleusMeshBuilder` gives the
