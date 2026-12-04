@@ -513,6 +513,8 @@ namespace MobileIdleBuilder.Editor
             so.collectorSeconds = data.collector_seconds;
             so.atpPerMinute     = data.atp_per_minute;
             so.openingChain     = data.opening_chain;
+            so.evolvesFrom       = data.evolves_from ?? "";
+            so.evolveGenerations = data.evolve_generations;
             so.powerCostIsDynamic = data.power_cost_is_dynamic;
             so.fixedPowerCostEV = data.fixed_power_cost_ev;
             so.canCraftManually = data.can_craft_manually;

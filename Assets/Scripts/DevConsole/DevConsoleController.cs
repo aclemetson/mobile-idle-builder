@@ -590,6 +590,20 @@ namespace MobileIdleBuilder.Dev
                 _ => { ItemStars.ClearLive(); return "Stars cleared."; });
 
             // ── item listing ─────────────────────────────────────────────────
+            _registry.Register("evolve <form> <n>", "Biology: add N generations to a life form (prokaryotic_cell, eukaryotic_cell, organism, fish, ...)",
+                args =>
+                {
+                    var save = SaveManager.Instance?.Current;
+                    if (save == null || !int.TryParse(args[1], out int n)) return "Usage: evolve <form> <n>";
+                    foreach (var f in Evolution.Line)
+                        if (f.Id == args[0])
+                        {
+                            Evolution.Made(save, f.ItemId, n);
+                            return $"{f.Id}: generation {Evolution.Generations(save, f)}, {Evolution.Pending(save, f)} mutation(s) to choose";
+                        }
+                    return $"No life form '{args[0]}'.";
+                });
+
             _registry.Register("list items", "List all items with their string IDs",
                 _ =>
                 {

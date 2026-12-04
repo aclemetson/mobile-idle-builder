@@ -30,6 +30,8 @@ MonoBehaviour:
   collectorSeconds: 0
   atpPerMinute: 0
   openingChain: 0
+  evolvesFrom: eukaryotic_cell
+  evolveGenerations: 30
   powerCostIsDynamic: 0
   fixedPowerCostEV: 0
   validBuildings:

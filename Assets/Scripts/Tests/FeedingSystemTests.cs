@@ -185,16 +185,25 @@ namespace MobileIdleBuilder.Tests
         static IdleCollectionSnapshot Offline(params BuildingSaveData[] buildings) => Offline(null, buildings);
         static IdleCollectionSnapshot Offline(System.Func<BuildingSaveData, float> atp, params BuildingSaveData[] buildings) => LivingIdleAnalyzer.BuildSnapshot(
             new GridSaveData { buildings = new List<BuildingSaveData>(buildings) },
-            id => id == 1, id => id == 9, _ => Vector2Int.one, id => id == 2 ? 4f : 0f,
+            id => id == 1, id => id == 9, _ => Vector2Int.one, b => b.buildingId == 2 ? 4f : 0f,
             (id, _) => id == 1 ? Glucose : Carb, _ => 1f, item => item == Carb ? 10f : 1f,
             (id, _) => id != 2 ? default : new IdleRecipeInfo
             {
                 Valid = true, OutputItemId = Carb, OutputQuantity = 1, CraftTimeSeconds = 1f,
                 InputItemIds = new[] { Glucose }, InputQuantities = new[] { 2 },
-            }, 1f, "", getAtp: atp);
+            }, 1f, "", getAtp: atp, isLifeForm: id => id == Carb);
 
         static BuildingSaveData At(int id, int x, bool keep = false) =>
             new() { buildingId = id, position = new[] { x, 0 }, keepOutput = keep };
+
+        [Test]
+        public void Offline_CountsLifeFormsMade_OneEntryPerForm()
+        {
+            var s = Offline(At(1, 0), At(2, 1), At(2, 2));
+            Assert.AreEqual(1, s.lifeForms.Count);
+            Assert.AreEqual(Carb, s.lifeForms[0].itemId);
+            Assert.AreEqual(Rate(s, Carb), s.lifeForms[0].itemsPerSecond, 1e-3f, "nothing eats it here, so all of it is spare");
+        }
 
         static float Rate(IdleCollectionSnapshot s, int item)
         {

@@ -172,10 +172,15 @@ namespace MobileIdleBuilder
                 if (canComplete)
                 {
                     // Consume inputs
+                    float geneOutput = 1f;   // Biology: the life form's genes (EvolutionSystem)
                     if (living && SystemAPI.HasComponent<LivingBuilding>(entity))
                     {
                         var cell = SystemAPI.GetComponent<LivingBuilding>(entity);
-                        cell.Atp = Unity.Mathematics.math.max(0, cell.Atp - cell.AtpPerCraft);
+                        cell.AtpSaved += cell.AtpPerCraft * cell.AtpSaving;
+                        int back = (int)cell.AtpSaved;
+                        cell.AtpSaved -= back;
+                        cell.Atp = Unity.Mathematics.math.max(0, cell.Atp - cell.AtpPerCraft + back);
+                        if (cell.OutputMult > 0f) geneOutput = cell.OutputMult;
                         SystemAPI.SetComponent(entity, cell);
                     }
                     if (useStage)
@@ -194,6 +199,7 @@ namespace MobileIdleBuilder
                     float outMult = SystemAPI.HasComponent<ManagerAssignmentData>(entity)
                         ? SystemAPI.GetComponent<ManagerAssignmentData>(entity).AppliedOutputMult
                         : 1f;
+                    outMult *= geneOutput;
                     outMult *= globalOutputMult; // global output bonuses compose on top of managers
                     // Whole crafts' worth to deposit; the leftover fraction carries to the next craft so a
                     // 1.1x bonus on a 1-item recipe pays out instead of flooring to nothing.

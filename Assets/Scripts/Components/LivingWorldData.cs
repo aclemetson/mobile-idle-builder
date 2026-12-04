@@ -22,6 +22,12 @@ namespace MobileIdleBuilder
         public byte Wants;
         /// <summary>Its place in the queue for ATP, lowest first. 0 = not asking.</summary>
         public uint Ticket;
+        /// <summary>Reach without genes (BuildingSO.reachTiles); EvolutionSystem writes <see cref="Reach"/> from it.</summary>
+        public float BaseReach;
+        /// <summary>Output multiplier from the genes of the life form it makes. 0 = none.</summary>
+        public float OutputMult;
+        /// <summary>Share of each craft's ATP its genes give back, and the part of one ATP saved so far.</summary>
+        public float AtpSaving, AtpSaved;
     }
 
     /// <summary>A harvester on an ATP Spring: it lets ATP out onto the map instead of making items to sell.</summary>

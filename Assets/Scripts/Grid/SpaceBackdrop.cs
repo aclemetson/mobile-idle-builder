@@ -5,8 +5,8 @@ namespace MobileIdleBuilder
     /// <summary>
     /// Animated procedural sky behind the map, chosen per world through <see cref="WorldTheme.backdrop"/>:
     /// <c>"space"</c> (Physics: stars, nebulae, galaxies, a lensing black hole, shooting stars, drawn by
-    /// <c>MobileIdleBuilder/SpaceSky</c>) or <c>"chemistry"</c> (a primordial-Earth storm over a cloud sea,
-    /// <c>MobileIdleBuilder/ChemSky</c>). See <see cref="Skies"/>.
+    /// <c>MobileIdleBuilder/SpaceSky</c>), <c>"chemistry"</c> (a primordial-Earth storm over a cloud sea,
+    /// <c>MobileIdleBuilder/ChemSky</c>) or <c>"biology"</c> (deep water, <c>MobileIdleBuilder/BioSky</c>). See <see cref="Skies"/>.
     /// <para>
     /// <see cref="Apply"/> is called by <see cref="GridRenderer.ApplyWorldTheme"/>, which adds this component to
     /// the camera on first use, so nothing is wired in the scene. An empty or unknown backdrop value turns it
@@ -23,6 +23,8 @@ namespace MobileIdleBuilder
         public const string ShaderName = "MobileIdleBuilder/SpaceSky";
         public const string ChemistryBackdropId = "chemistry";
         public const string ChemistryShaderName = "MobileIdleBuilder/ChemSky";
+        public const string BiologyBackdropId = "biology";
+        public const string BiologyShaderName = "MobileIdleBuilder/BioSky";
 
         /// <summary>
         /// Backdrop id to skybox shader. Every shader here must be in Always Included Shaders
@@ -33,6 +35,7 @@ namespace MobileIdleBuilder
             {
                 { BackdropId,          ShaderName },
                 { ChemistryBackdropId, ChemistryShaderName },
+                { BiologyBackdropId,   BiologyShaderName },
             };
 
         static readonly int SkyTimeId = Shader.PropertyToID("_SkyTime");

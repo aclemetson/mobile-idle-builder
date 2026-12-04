@@ -208,6 +208,12 @@ namespace MobileIdleBuilder
             var result = new IdleCollectionResult();
             foreach (var snap in snapshots)
             {
+                if (snap?.lifeForms != null)
+                    foreach (var form in snap.lifeForms)
+                    {
+                        result.LifeFormsMade.TryGetValue(form.itemId, out long made);
+                        result.LifeFormsMade[form.itemId] = made + (long)Math.Floor((double)form.itemsPerSecond * cappedSeconds * rate);
+                    }
                 if (snap?.chains == null) continue;
                 foreach (var chain in snap.chains)
                 {
@@ -253,11 +259,16 @@ namespace MobileIdleBuilder
         /// many items counted.
         /// </summary>
         public static long CreditDemonDeliveries(SaveData save, IdleCollectionResult result)
-            => CreditDemonDeliveries(save, result?.DemonDelivered, "idle");
+            => CreditDemonDeliveries(save, result, "idle");
 
-        /// <summary>As above, naming the bonus in the log (#535: "time warp (ad)", "time warp (shop)", ...).</summary>
+        /// <summary>As above, naming the bonus in the log (#535: "time warp (ad)", "time warp (shop)", ...).
+        /// Biology's life forms gain their generations here too.</summary>
         public static long CreditDemonDeliveries(SaveData save, IdleCollectionResult result, string source)
-            => CreditDemonDeliveries(save, result?.DemonDelivered, source);
+        {
+            if (result?.LifeFormsMade != null)
+                foreach (var made in result.LifeFormsMade) Evolution.Made(save, made.Key, made.Value);
+            return CreditDemonDeliveries(save, result?.DemonDelivered, source);
+        }
 
         /// <summary>
         /// True when an unfinished task set is delivered in the live world, so a bonus should say how many task
