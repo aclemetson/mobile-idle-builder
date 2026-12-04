@@ -10,7 +10,8 @@ namespace MobileIdleBuilder
     ///   * dashed links between power buildings — bright amber for links that chain back to a generator
     ///     (grid-linked), dim grey for stranded clusters;
     ///   * a coverage ring around every grid-linked node showing the powered area it provides.
-    /// Turned off, it hides everything. Reuses <see cref="PowerConnectionRenderer"/>,
+    /// In a living world (Biology) it shows who feeds whom and how far each building reaches instead
+    /// (<see cref="FeedLines"/>). Turned off, it hides everything. Reuses <see cref="PowerConnectionRenderer"/>,
     /// <see cref="PlacementRadiusIndicator"/>, and <see cref="PowerConnectionGraph"/> so the overlay matches
     /// the placement/selection previews and the grid the simulation computes.
     /// </summary>
@@ -82,6 +83,19 @@ namespace MobileIdleBuilder
             if (gr == null || world == null || !world.IsCreated) { HideAll(); return; }
 
             float cs    = gr.CellSize;
+            if (WorldRules.IsLivingWorld(world.EntityManager))
+            {
+                var feedLines = new List<(Vector3, Vector3, Color)>();
+                var reaches   = new List<(Vector3 centre, float radius, Color color)>();
+                FeedLines.All(world.EntityManager, cs, feedLines, reaches);
+                EnsureRenderer().Show(feedLines);
+                for (int i = 0; i < reaches.Count; i++)
+                    EnsureRing(i).Show(reaches[i].centre, reaches[i].radius, reaches[i].color);
+                for (int i = reaches.Count; i < _rings.Count; i++)
+                    if (_rings[i] != null) _rings[i].Hide();
+                return;
+            }
+
             var nodes = PowerConnectionGraph.GatherFromEcs(world.EntityManager, cs);
             var edges = PowerConnectionGraph.BuildEdges(nodes);
 

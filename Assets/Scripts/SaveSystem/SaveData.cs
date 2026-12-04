@@ -239,6 +239,7 @@ namespace MobileIdleBuilder
         public int[] blockedOutputs;             // flattened [x0,y0,...] of belt cells whose forward output
                                                  // is an intentional dead-end (ran up to a belt without merging)
         public bool  startersPlaced;             // the site's starting buildings (SiteSO.startingBuildings) were placed this run
+        public int   atp;                        // living worlds: ATP floating on the map (AtpPool)
         public int[] splits;                     // belt splits, flattened [x, y, mask, w0, w1, w2, w3, ...]
                                                  // (BeltSplitRules.Stride per split); null = none
     }
@@ -284,6 +285,7 @@ namespace MobileIdleBuilder
         public int   outputDirection; // -1 = not a field-collector
         public int[] portFilters;     // Filter rules [facing, itemId, …] (PortFilterRules); null = none / defaults
         public int   stackSize;       // stream stack setting (StreamStack, Chemistry producers) 1-5; 0 = 1 (older saves)
+        public bool  keepOutput;      // living worlds: spare items go to the inventory instead of the Demon
         public int[] storageTargets;  // Storage loop list [itemId, count, …] (StorageRules); null = none
     }
 

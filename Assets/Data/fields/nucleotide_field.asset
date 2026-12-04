@@ -20,9 +20,9 @@ MonoBehaviour:
     weight: 1
   tapCooldownSeconds: 3
   world: world_biology
-  purchaseResearchId: 
-  purchaseCostBase: 0
-  purchaseCostMultiplier: 10
+  purchaseResearchId: bio_nucleic_acids
+  purchaseCostBase: 1000000
+  purchaseCostMultiplier: 1.5
   purchaseGroupSize: 1
   fieldColor: {r: 0.7294118, g: 0.40784314, b: 0.78431374, a: 1}
   fieldIcon: {fileID: 0}

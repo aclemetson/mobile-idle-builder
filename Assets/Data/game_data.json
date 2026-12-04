@@ -2350,20 +2350,20 @@
     {
       "id": "biology_lab",
       "display_name": "Biology Lab",
-      "description": "Open the Biology world: harvest organic compounds from living fields and assemble them into biomolecules. Gates the Organic Harvester and the Biosynthesizer.",
+      "description": "Open the Biology world: harvest glucose and ATP from living pools and grow your first carbohydrates. Unlocks the Organic Harvester and the Biosynthesizer.",
       "branch": "Biology",
       "prerequisites": ["energy_currency"],
       "depth_in_tree": 6,
-      "cost_base_currency": 167000000,
+      "cost_base_currency": 137000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1800,
-      "unlocks_items": ["protein", "carbohydrate", "lipid_membrane", "nucleic_acid"],
-      "unlocks_recipes": ["protein", "carbohydrate", "lipid_membrane", "nucleic_acid", "collect_glucose", "collect_dipeptide", "collect_phospholipid", "collect_amp", "collect_atp"],
+      "unlocks_items": ["carbohydrate"],
+      "unlocks_recipes": ["carbohydrate", "collect_glucose", "collect_atp"],
       "unlocks_buildings": ["organic_harvester", "biosynthesizer"],
       "unlocks_grid_expansion": false,
-      "unlocks_research": ["cell_biology"],
+      "unlocks_research": ["bio_proteins"],
       "resets_on_prestige": true,
-      "codex_entry": "Chemistry made the parts; biology assembles them into machines that copy themselves. The first tier weaves monomers into the four macromolecules of life: proteins, carbohydrates, lipid membranes, and nucleic acids.",
+      "codex_entry": "Chemistry made the parts; biology assembles them into machines that copy themselves. It starts with sugar for building and ATP for energy.",
       "icon_path": "TODO",
       "block": "bio_biomolecules",
       "world": "world_chemistry",
@@ -2371,18 +2371,106 @@
       "_comment": "--- BIOLOGY WORLD (Chem/Bio Biology track). New branch 'Biology'. biology_lab is the Biology WORLD gate: prereq biochem_precursors (must have unlocked the organic precursors in Chemistry). Costs are FIRST-PASS (Phase 6 re-tier). ---"
     },
     {
-      "id": "cell_biology",
-      "display_name": "Cell Biology",
-      "description": "Assemble biomolecules into organelles and the first whole cells. Unlocks the Cell Assembler.",
+      "id": "bio_proteins",
+      "display_name": "Proteins",
+      "description": "Opens the Peptide Pool. The Biosynthesizer can fold peptides into proteins.",
       "branch": "Biology",
       "prerequisites": ["biology_lab"],
       "depth_in_tree": 7,
+      "cost_base_currency": 1000000,
+      "cost_prestige_currency": 0,
+      "duration_seconds": 20,
+      "unlocks_items": ["protein"],
+      "unlocks_recipes": ["protein", "collect_dipeptide"],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": ["bio_glycoproteins"],
+      "resets_on_prestige": true,
+      "codex_entry": "Proteins are long chains of amino acids that fold into shapes. The shape decides the job: muscle, enzyme or skin.",
+      "icon_path": "TODO",
+      "block": "bio_cells",
+      "world": "world_biology",
+      "planned": true
+    },
+    {
+      "id": "bio_glycoproteins",
+      "display_name": "Glycoproteins",
+      "description": "Combine carbohydrates and proteins into glycoproteins. Unlocks the Cell Assembler.",
+      "branch": "Biology",
+      "prerequisites": ["bio_proteins"],
+      "depth_in_tree": 8,
+      "cost_base_currency": 1000000,
+      "cost_prestige_currency": 0,
+      "duration_seconds": 20,
+      "unlocks_items": ["glycoprotein"],
+      "unlocks_recipes": ["glycoprotein"],
+      "unlocks_buildings": ["cell_assembler"],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": ["bio_membranes"],
+      "resets_on_prestige": true,
+      "codex_entry": "Cells attach sugar chains to many of their proteins. On the cell's surface they work as name tags that other cells can read.",
+      "icon_path": "TODO",
+      "block": "bio_cells",
+      "world": "world_biology",
+      "planned": true
+    },
+    {
+      "id": "bio_membranes",
+      "display_name": "Lipid Membranes",
+      "description": "Opens the Lipid Film. The Biosynthesizer can line lipids up into membranes.",
+      "branch": "Biology",
+      "prerequisites": ["bio_glycoproteins"],
+      "depth_in_tree": 9,
+      "cost_base_currency": 14000000,
+      "cost_prestige_currency": 0,
+      "duration_seconds": 600,
+      "unlocks_items": ["lipid_membrane"],
+      "unlocks_recipes": ["lipid_membrane", "collect_phospholipid"],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": ["bio_nucleic_acids"],
+      "resets_on_prestige": true,
+      "codex_entry": "Phospholipids have one end that likes water and one that avoids it. In water they line up into sheets by themselves.",
+      "icon_path": "TODO",
+      "block": "bio_cells",
+      "world": "world_biology",
+      "planned": true
+    },
+    {
+      "id": "bio_nucleic_acids",
+      "display_name": "Nucleic Acids",
+      "description": "Opens the Nucleotide Pool. The Biosynthesizer can chain nucleotides into nucleic acids.",
+      "branch": "Biology",
+      "prerequisites": ["bio_membranes"],
+      "depth_in_tree": 10,
+      "cost_base_currency": 14000000,
+      "cost_prestige_currency": 0,
+      "duration_seconds": 600,
+      "unlocks_items": ["nucleic_acid"],
+      "unlocks_recipes": ["nucleic_acid", "collect_amp"],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": ["cell_biology"],
+      "resets_on_prestige": true,
+      "codex_entry": "DNA and RNA are chains of nucleotides. Their order spells out how to build every protein a cell needs.",
+      "icon_path": "TODO",
+      "block": "bio_cells",
+      "world": "world_biology",
+      "planned": true
+    },
+    {
+      "id": "cell_biology",
+      "display_name": "Cell Biology",
+      "description": "Assemble biomolecules into organelles and the first whole cells.",
+      "branch": "Biology",
+      "prerequisites": ["bio_nucleic_acids"],
+      "depth_in_tree": 11,
       "cost_base_currency": 195000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1800,
       "unlocks_items": ["ribosome", "cell_membrane", "mitochondria", "prokaryotic_cell"],
       "unlocks_recipes": ["ribosome", "cell_membrane", "mitochondria", "prokaryotic_cell"],
-      "unlocks_buildings": ["cell_assembler"],
+      "unlocks_buildings": [],
       "unlocks_grid_expansion": false,
       "unlocks_research": ["multicellular_life"],
       "resets_on_prestige": true,
@@ -4013,6 +4101,141 @@
       "icon_path": "TODO",
       "block": "engineering_components",
       "world": "world_engineering",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "atp_reserves_1",
+      "display_name": "ATP Reserves I",
+      "branch": "Biology",
+      "cost_base_currency": 150000000,
+      "duration_seconds": 900,
+      "description": "Up to 15 ATP can float on the Biology map.",
+      "effects": [
+        { "type": "AtpCapacity", "value": 5 }
+      ],
+      "prerequisites": ["biology_lab"],
+      "depth_in_tree": 7,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "bio_cells",
+      "world": "world_biology",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "atp_reserves_2",
+      "display_name": "ATP Reserves II",
+      "branch": "Biology",
+      "cost_base_currency": 240000000,
+      "duration_seconds": 1170,
+      "description": "Up to 20 ATP can float on the Biology map.",
+      "effects": [
+        { "type": "AtpCapacity", "value": 5 }
+      ],
+      "prerequisites": ["atp_reserves_1"],
+      "depth_in_tree": 8,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "bio_cells",
+      "world": "world_biology",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "atp_reserves_3",
+      "display_name": "ATP Reserves III",
+      "branch": "Biology",
+      "cost_base_currency": 384000000,
+      "duration_seconds": 1521,
+      "description": "Up to 25 ATP can float on the Biology map.",
+      "effects": [
+        { "type": "AtpCapacity", "value": 5 }
+      ],
+      "prerequisites": ["atp_reserves_2"],
+      "depth_in_tree": 9,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "bio_cells",
+      "world": "world_biology",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "atp_reserves_4",
+      "display_name": "ATP Reserves IV",
+      "branch": "Biology",
+      "cost_base_currency": 614000000,
+      "duration_seconds": 1977,
+      "description": "Up to 30 ATP can float on the Biology map.",
+      "effects": [
+        { "type": "AtpCapacity", "value": 5 }
+      ],
+      "prerequisites": ["atp_reserves_3"],
+      "depth_in_tree": 10,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "bio_cells",
+      "world": "world_biology",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true
+    },
+    {
+      "id": "atp_reserves_5",
+      "display_name": "ATP Reserves V",
+      "branch": "Biology",
+      "cost_base_currency": 983000000,
+      "duration_seconds": 2570,
+      "description": "Up to 35 ATP can float on the Biology map.",
+      "effects": [
+        { "type": "AtpCapacity", "value": 5 }
+      ],
+      "prerequisites": ["atp_reserves_4"],
+      "depth_in_tree": 11,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "bio_cells",
+      "world": "world_biology",
       "track": "improvement",
       "advances_curve": false,
       "planned": true
@@ -8153,6 +8376,31 @@
       "particle_uses": 0,
       "codex_entry": "A chain of nucleotides — DNA and RNA. The molecule of heredity, storing and transcribing the instructions of life.",
       "base_sell_value": 1040000.0,
+      "isotope_sell_multiplier": 1.0,
+      "world": "world_biology",
+      "planned": true
+    },
+    {
+      "id": "glycoprotein",
+      "display_name": "Glycoprotein",
+      "symbol": "GlyP",
+      "icon_path": "TODO",
+      "item_id": 231,
+      "tier": 3,
+      "tier_ref": "tier_3",
+      "category": "CellPart",
+      "atomic_number": 0,
+      "atomic_mass": 0,
+      "charge": "0",
+      "is_radioactive": false,
+      "decay_type": "None",
+      "is_fissile": false,
+      "is_harvested": false,
+      "field_type": "None",
+      "is_secondary_particle": false,
+      "particle_uses": 0,
+      "codex_entry": "A protein with sugar chains attached. Cells wear them on the outside, and other cells recognise them by touch.",
+      "base_sell_value": 725000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_biology",
       "planned": true
@@ -15450,7 +15698,7 @@
       "valid_buildings": ["organic_harvester"],
       "can_craft_manually": true,
       "known_from_start": false,
-      "required_research": "biology_lab",
+      "required_research": "bio_proteins",
       "unlocks_research": null,
       "is_simplified": false,
       "simplification_note": "",
@@ -15475,7 +15723,7 @@
       "valid_buildings": ["organic_harvester"],
       "can_craft_manually": true,
       "known_from_start": false,
-      "required_research": "biology_lab",
+      "required_research": "bio_membranes",
       "unlocks_research": null,
       "is_simplified": false,
       "simplification_note": "",
@@ -15500,7 +15748,7 @@
       "valid_buildings": ["organic_harvester"],
       "can_craft_manually": true,
       "known_from_start": false,
-      "required_research": "biology_lab",
+      "required_research": "bio_nucleic_acids",
       "unlocks_research": null,
       "is_simplified": false,
       "simplification_note": "",
@@ -15530,7 +15778,8 @@
       "is_simplified": false,
       "simplification_note": "",
       "planned": true,
-      "collector_seconds": 299.0
+      "collector_seconds": 299.0,
+      "atp_per_minute": 5
     },
     {
       "id": "circuit_board",
@@ -15745,7 +15994,7 @@
       "valid_buildings": ["biosynthesizer"],
       "can_craft_manually": false,
       "known_from_start": false,
-      "required_research": "biology_lab",
+      "required_research": "bio_proteins",
       "unlocks_research": null,
       "is_simplified": true,
       "simplification_note": "dipeptides -> protein",
@@ -15797,7 +16046,7 @@
       "valid_buildings": ["biosynthesizer"],
       "can_craft_manually": false,
       "known_from_start": false,
-      "required_research": "biology_lab",
+      "required_research": "bio_membranes",
       "unlocks_research": null,
       "is_simplified": true,
       "simplification_note": "phospholipid bilayer",
@@ -15810,8 +16059,7 @@
       "tier": 4,
       "category": "Molecule",
       "inputs": [
-        { "item": "amp", "quantity": 3 },
-        { "item": "atp", "quantity": 1 }
+        { "item": "amp", "quantity": 3 }
       ],
       "neutron_adjustment": [],
       "output_item": "nucleic_acid",
@@ -15824,10 +16072,36 @@
       "valid_buildings": ["biosynthesizer"],
       "can_craft_manually": false,
       "known_from_start": false,
-      "required_research": "biology_lab",
+      "required_research": "bio_nucleic_acids",
       "unlocks_research": null,
       "is_simplified": true,
       "simplification_note": "AMP / nucleotides -> strand",
+      "planned": true
+    },
+    {
+      "id": "glycoprotein",
+      "display_name": "Glycoprotein",
+      "recipe_id": 406,
+      "tier": 4,
+      "category": "Molecule",
+      "inputs": [
+        { "item": "carbohydrate", "quantity": 1 },
+        { "item": "protein", "quantity": 1 }
+      ],
+      "neutron_adjustment": [],
+      "output_item": "glycoprotein",
+      "output_quantity": 1,
+      "byproducts": [],
+      "base_craft_time": 60.0,
+      "manual_craft_time": 0.0,
+      "power_cost_is_dynamic": false,
+      "fixed_power_cost_ev": 0.0,
+      "valid_buildings": ["cell_assembler"],
+      "can_craft_manually": false,
+      "known_from_start": false,
+      "required_research": "bio_glycoproteins",
+      "unlocks_research": null,
+      "is_simplified": true,
       "planned": true
     },
 
@@ -15867,8 +16141,7 @@
       "category": "Molecule",
       "inputs": [
         { "item": "protein", "quantity": 2 },
-        { "item": "lipid_membrane", "quantity": 1 },
-        { "item": "atp", "quantity": 2 }
+        { "item": "lipid_membrane", "quantity": 1 }
       ],
       "neutron_adjustment": [],
       "output_item": "mitochondria",
@@ -17902,10 +18175,7 @@
       "is_entropy_sink": false,
       "footprint": [1, 1],
       "structure_kind": "MolecularSynthesizer",
-      "ports": [
-        { "port_type": "Input", "local_cell": [0, 0], "local_facing": "West" },
-        { "port_type": "Output", "local_cell": [0, 0], "local_facing": "South" }
-      ],
+      "reach_tiles": 4.0,
       "placement_rule": "Anywhere",
       "compatible_adjacent_categories": [],
       "compatible_fields": [],
@@ -17939,13 +18209,14 @@
       "collects_decay_particles": false,
       "decay_collection_rate": 0.0,
       "codex_entry": "A warm, enzyme-packed reactor that polymerises life's monomers. One intake of organic compound in; one macromolecule of life out.",
-      "world": "world_biology"
+      "world": "world_biology",
+      "atp_per_craft": 1
     },
     {
       "_comment": "--- BIOLOGY B2-B4 BUILDINGS (Chem/Bio Biology track) ---",
       "id": "cell_assembler",
       "display_name": "Cell Assembler",
-      "description": "Assembles biomolecules into organelles and whole prokaryotic cells.",
+      "description": "Combines biomolecules into cell parts, then whole cells.",
       "icon_path": "TODO",
       "prefab_path": "TODO",
       "building_id": 21,
@@ -17961,18 +18232,13 @@
       "influence_radius_tiles": 0.0,
       "link_radius_tiles": 0.0,
       "base_output_rate": 1.0,
-      "supported_recipes": ["ribosome", "mitochondria", "cell_membrane", "prokaryotic_cell"],
+      "supported_recipes": ["glycoprotein", "ribosome", "mitochondria", "cell_membrane", "prokaryotic_cell"],
       "input_slot_count": 3,
       "input_slot_labels": ["Biomolecule", "Biomolecule", "Organelle"],
       "is_entropy_sink": false,
       "footprint": [1, 1],
       "structure_kind": "MolecularSynthesizer",
-      "ports": [
-        { "port_type": "Input", "local_cell": [0, 0], "local_facing": "West" },
-        { "port_type": "Input", "local_cell": [0, 0], "local_facing": "North" },
-        { "port_type": "Input", "local_cell": [0, 0], "local_facing": "East" },
-        { "port_type": "Output", "local_cell": [0, 0], "local_facing": "South" }
-      ],
+      "reach_tiles": 4.0,
       "placement_rule": "Anywhere",
       "compatible_adjacent_categories": [],
       "compatible_fields": [],
@@ -17998,13 +18264,14 @@
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
-      "required_research": "cell_biology",
+      "required_research": "bio_glycoproteins",
       "available_from_start": false,
       "tutorial_note": "",
       "collects_decay_particles": false,
       "decay_collection_rate": 0.0,
       "codex_entry": "A sterile assembly bay for cellular machinery. Biomolecules go in; ribosomes, organelles, and finally whole living cells come out.",
-      "world": "world_biology"
+      "world": "world_biology",
+      "atp_per_craft": 1
     },
     {
       "id": "tissue_culture",
@@ -18031,11 +18298,7 @@
       "is_entropy_sink": false,
       "footprint": [1, 1],
       "structure_kind": "MolecularSynthesizer",
-      "ports": [
-        { "port_type": "Input", "local_cell": [0, 0], "local_facing": "West" },
-        { "port_type": "Input", "local_cell": [0, 0], "local_facing": "East" },
-        { "port_type": "Output", "local_cell": [0, 0], "local_facing": "South" }
-      ],
+      "reach_tiles": 4.0,
       "placement_rule": "Anywhere",
       "compatible_adjacent_categories": [],
       "compatible_fields": [],
@@ -18065,7 +18328,8 @@
       "collects_decay_particles": false,
       "decay_collection_rate": 0.0,
       "codex_entry": "A perfused growth chamber. It nurtures cells into nucleated eukaryotes and coaxes them to bind into tissues and organs.",
-      "world": "world_biology"
+      "world": "world_biology",
+      "atp_per_craft": 5
     },
     {
       "id": "bioreactor",
@@ -18092,10 +18356,7 @@
       "is_entropy_sink": false,
       "footprint": [1, 1],
       "structure_kind": "MolecularSynthesizer",
-      "ports": [
-        { "port_type": "Input", "local_cell": [0, 0], "local_facing": "West" },
-        { "port_type": "Output", "local_cell": [0, 0], "local_facing": "South" }
-      ],
+      "reach_tiles": 4.0,
       "placement_rule": "Anywhere",
       "compatible_adjacent_categories": [],
       "compatible_fields": [],
@@ -18125,7 +18386,8 @@
       "collects_decay_particles": false,
       "decay_collection_rate": 0.0,
       "codex_entry": "A world in a vessel. It grows organs into organisms, organisms into populations, and populations into a self-sustaining ecosystem — the summit of the Biology track.",
-      "world": "world_biology"
+      "world": "world_biology",
+      "atp_per_craft": 10
     }
   ],
 
@@ -18379,7 +18641,11 @@
       "field_color": "#8BC34A",
       "field_icon_path": "TODO",
       "codex_entry": "A field thick with photosynthetic bloom, dense in sugars. Harvest glucose \u2014 the universal cellular fuel and the base of every carbohydrate.",
-      "world": "world_biology"
+      "world": "world_biology",
+      "purchase_research": "biology_lab",
+      "purchase_cost_base": 200000,
+      "purchase_cost_multiplier": 1.5,
+      "purchase_group_size": 1
     },
     {
       "id": "amino_acid_field",
@@ -18392,7 +18658,11 @@
       "field_color": "#26A69A",
       "field_icon_path": "TODO",
       "codex_entry": "A primordial pool rich in free amino acids. Harvest them to feed the assembly of proteins.",
-      "world": "world_biology"
+      "world": "world_biology",
+      "purchase_research": "bio_proteins",
+      "purchase_cost_base": 300000,
+      "purchase_cost_multiplier": 1.5,
+      "purchase_group_size": 1
     },
     {
       "id": "lipid_field",
@@ -18405,7 +18675,11 @@
       "field_color": "#FFB74D",
       "field_icon_path": "TODO",
       "codex_entry": "An oily seep of long-chain fatty acids. Harvest them to build the membranes that give cells their boundary.",
-      "world": "world_biology"
+      "world": "world_biology",
+      "purchase_research": "bio_membranes",
+      "purchase_cost_base": 1000000,
+      "purchase_cost_multiplier": 1.5,
+      "purchase_group_size": 1
     },
     {
       "id": "nucleotide_field",
@@ -18418,7 +18692,11 @@
       "field_color": "#BA68C8",
       "field_icon_path": "TODO",
       "codex_entry": "A vein laced with free nucleotides. Harvest them to spell out nucleic acids \u2014 the memory of life.",
-      "world": "world_biology"
+      "world": "world_biology",
+      "purchase_research": "bio_nucleic_acids",
+      "purchase_cost_base": 1000000,
+      "purchase_cost_multiplier": 1.5,
+      "purchase_group_size": 1
     },
     {
       "id": "atp_field",
@@ -18431,7 +18709,11 @@
       "field_color": "#F2C14E",
       "field_icon_path": "TODO",
       "codex_entry": "ATP welling up from a vent of living chemistry: energy, ready to spend.",
-      "world": "world_biology"
+      "world": "world_biology",
+      "purchase_research": "biology_lab",
+      "purchase_cost_base": 200000,
+      "purchase_cost_multiplier": 1.5,
+      "purchase_group_size": 1
     },
     {
       "id": "hematite_field",
@@ -18611,15 +18893,15 @@
       "id": "site_bio_lab",
       "display_name": "Biology Lab",
       "unlock_cost": 0,
-      "_note_bio": "First Biology-world site (Chem/Bio Biology track). The organic fields (sugar/amino_acid/lipid/nucleotide) are introduced here via the absolute-count density-override path (see FieldGenerator.IntroducedFields); the default physics fields are removed. unlock_cost is 0 because the real gate is the Biology WORLD (world_biology, gated by the biology_lab research). Reach it via WorldService (world unlock/switch) once biology_lab is researched.",
+      "_note_bio": "Biology starts empty but for Maxwell's Demon: the player buys and places every pool. The organic fields stay listed at 0 because FieldGenerator.KnownFields and the Build menu read them here.",
       "field_overrides": [
         { "field": "quark_field", "density_multiplier": 0.0 },
         { "field": "electron_field", "density_multiplier": 0.0 },
-        { "field": "sugar_field", "density_multiplier": 3.0 },
-        { "field": "amino_acid_field", "density_multiplier": 3.0 },
-        { "field": "lipid_field", "density_multiplier": 2.0 },
-        { "field": "nucleotide_field", "density_multiplier": 2.0 },
-        { "field": "atp_field", "density_multiplier": 2.0 }
+        { "field": "sugar_field", "density_multiplier": 0.0 },
+        { "field": "amino_acid_field", "density_multiplier": 0.0 },
+        { "field": "lipid_field", "density_multiplier": 0.0 },
+        { "field": "nucleotide_field", "density_multiplier": 0.0 },
+        { "field": "atp_field", "density_multiplier": 0.0 }
       ]
     },
     {
@@ -18674,6 +18956,7 @@
     },
     {
       "id": "world_biology",
+      "living_world": true,
       "display_name": "Biology",
       "unlock_cost": 0,
       "_note_gate": "Chem/Bio Biology track: the 10M + biochem_precursors gate lives on the biology_lab RESEARCH node; researching it opens this world (prereq_unlock_ids). unlock_cost is 0 because the research carries the cost.",
@@ -19695,27 +19978,46 @@
     {
       "id": "bio_tut_welcome",
       "lines": [
-        { "speaker_name": "The Architect", "text": "Welcome to the living world. The pools around you hold the molecules Chemistry taught you to make. Now they gather by themselves.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" },
-        { "speaker_name": "The Architect", "text": "Belts are back, and so is Maxwell's Demon. Let us grow your first carbohydrate.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
-      ]
-    },
-    {
-      "id": "bio_tut_harvester",
-      "lines": [
-        { "speaker_name": "The Architect", "text": "I have set aside enough entropy for your first two buildings. Start with an Organic Harvester on the Sugar Pool: it draws out glucose.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+        { "speaker_name": "The Architect", "text": "Welcome to the living world. It is empty for now, except for Maxwell's Demon.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" },
+        { "speaker_name": "The Architect", "text": "There are no belts here. Living things reach for their food, and the Demon buys whatever is left over. Let us start with sugar.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
       ]
     },
     {
       "id": "bio_tut_synth",
       "lines": [
-        { "speaker_name": "The Architect", "text": "Glucose is fuel. Chained together it becomes a carbohydrate, worth far more. The Biosynthesizer does the chaining.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+        { "speaker_name": "The Architect", "text": "The Biosynthesizer chains glucose into carbohydrates. The ring is how far it can reach for food, and the lines show what it eats from. Keep the Sugar Pool inside it.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+      ]
+    },
+    {
+      "id": "bio_tut_energy",
+      "lines": [
+        { "speaker_name": "The Architect", "text": "Sugar is food, but building with it takes energy. ATP is the energy every living cell runs on. A harvester on an ATP Spring lets it out, and it drifts until a building pulls it in.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+      ]
+    },
+    {
+      "id": "bio_tut_proteins",
+      "lines": [
+        { "speaker_name": "The Architect", "text": "Your first carbohydrate. Life needs more than sugar, though. Study proteins next. I have set aside the entropy.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+      ]
+    },
+    {
+      "id": "bio_tut_combine",
+      "lines": [
+        { "speaker_name": "The Architect", "text": "Carbohydrates and proteins can join together. Study glycoproteins to see how.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+      ]
+    },
+    {
+      "id": "bio_tut_assembler",
+      "lines": [
+        { "speaker_name": "The Architect", "text": "The Cell Assembler combines what other buildings make. Place it where its ring covers both Biosynthesizers.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
       ]
     },
     {
       "id": "bio_tut_next",
       "lines": [
-        { "speaker_name": "The Architect", "text": "Your first carbohydrate. The other pools work the same way: peptides make protein, lipids make membranes, and nucleotides with ATP make nucleic acid.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" },
-        { "speaker_name": "The Architect", "text": "Send proteins, carbohydrates and membranes to the Demon and the path to Metallurgy opens. The bar at the top counts them. When you are ready, Cell Biology puts them together into the first cell.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+        { "speaker_name": "The Architect", "text": "Your first glycoprotein: two things you grew, joined into something new. Cells are built this way, one combination at a time.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" },
+        { "speaker_name": "The Architect", "text": "Research opens the next pools. Everything you make takes ATP, so add or upgrade harvesters on ATP Springs when buildings have to wait. The lightning button at the top shows who feeds whom.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" },
+        { "speaker_name": "The Architect", "text": "Sell what you make, and the bar at the top counts the way to Metallurgy.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
       ]
     },
     {
@@ -21122,13 +21424,22 @@
       "steps": [
         { "id": "bio_welcome", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "bio_tut_welcome"} },
         { "id": "bio_research", "hint": "Open Research and study the Biology Lab again.", "advance_condition": {"type": "ResearchUnlocked", "research_id": "biology_lab"}, "on_enter": {"pulse_button_id": "btn-research"} },
-        { "id": "bio_grant", "hint": "", "advance_condition": {"type": "Auto"}, "on_enter": {}, "reward_entropy": 1600000 },
-        { "id": "bio_place_harvester", "hint": "Place an Organic Harvester on the glowing Sugar Pool.", "advance_condition": {"type": "BuildingMin", "building_id": "organic_harvester", "min_count": 1}, "on_enter": {"dialogue_id": "bio_tut_harvester", "pulse_button_id": "btn-place-organic_harvester", "highlight_target": "spot:organic_harvester@3,3,1", "highlight_mode": "Full"} },
-        { "id": "bio_place_synth", "hint": "Place a Biosynthesizer on the glowing tile.", "advance_condition": {"type": "BuildingMin", "building_id": "biosynthesizer", "min_count": 1}, "on_enter": {"dialogue_id": "bio_tut_synth", "pulse_button_id": "btn-place-biosynthesizer", "highlight_target": "spot:biosynthesizer@9,3,2", "highlight_mode": "Full"} },
-        { "id": "bio_set_carbohydrate", "hint": "Tap the Biosynthesizer and set it to Carbohydrate.", "advance_condition": {"type": "BuildingRecipeSet", "building_id": "biosynthesizer", "recipe_id": 194}, "on_enter": {"highlight_target": "biosynthesizer", "highlight_mode": "VisualOnly"} },
-        { "id": "bio_link_synth", "hint": "Belt the Organic Harvester's output to the Biosynthesizer.", "advance_condition": {"type": "ConveyorLinked", "from_building_id": "organic_harvester", "building_id": "biosynthesizer", "min_count": 1}, "on_enter": {"pulse_button_id": "btn-place-conveyor", "highlight_target": "route:organic_harvester>biosynthesizer", "highlight_mode": "Full"} },
-        { "id": "bio_link_demon", "hint": "Belt the Biosynthesizer's output to Maxwell's Demon.", "advance_condition": {"type": "ConveyorLinked", "from_building_id": "biosynthesizer", "building_id": "maxwells_demon", "min_count": 1}, "on_enter": {"pulse_button_id": "btn-place-conveyor", "highlight_target": "route:biosynthesizer>maxwells_demon", "highlight_mode": "Full"} },
-        { "id": "bio_first_carbohydrate", "hint": "The Biosynthesizer is chaining glucose. Wait for your first carbohydrate.", "advance_condition": {"type": "ItemCraftedMin", "items": [{"item_id": 166, "quantity": 1}]}, "on_enter": {"highlight_target": "biosynthesizer", "highlight_mode": "VisualOnly"} },
+        { "id": "bio_grant", "hint": "", "advance_condition": {"type": "Auto"}, "on_enter": {}, "reward_entropy": 2500000 },
+        { "id": "bio_place_sugar", "hint": "Place a Sugar Pool on the glowing tile.", "advance_condition": {"type": "FieldPurchasedMin", "field_id": "sugar_field", "min_count": 1}, "on_enter": {"pulse_button_id": "btn-place-sugar_field", "highlight_target": "cells:5,6", "highlight_mode": "Full"} },
+        { "id": "bio_harvest_sugar", "hint": "Place an Organic Harvester on the Sugar Pool.", "advance_condition": {"type": "BuildingMin", "building_id": "organic_harvester", "min_count": 1}, "on_enter": {"pulse_button_id": "btn-place-organic_harvester", "highlight_target": "sugar_field", "highlight_mode": "Full"} },
+        { "id": "bio_place_atp", "hint": "Place an ATP Spring on the glowing tile.", "advance_condition": {"type": "FieldPurchasedMin", "field_id": "atp_field", "min_count": 1}, "on_enter": {"dialogue_id": "bio_tut_energy", "pulse_button_id": "btn-place-atp_field", "highlight_target": "cells:9,4", "highlight_mode": "Full"} },
+        { "id": "bio_harvest_atp", "hint": "Place an Organic Harvester on the ATP Spring.", "advance_condition": {"type": "BuildingMin", "building_id": "organic_harvester", "min_count": 2}, "on_enter": {"pulse_button_id": "btn-place-organic_harvester", "highlight_target": "atp_field", "highlight_mode": "Full"} },
+        { "id": "bio_place_synth", "hint": "Place a Biosynthesizer on the glowing tile.", "advance_condition": {"type": "BuildingMin", "building_id": "biosynthesizer", "min_count": 1}, "on_enter": {"dialogue_id": "bio_tut_synth", "pulse_button_id": "btn-place-biosynthesizer", "highlight_target": "spot:biosynthesizer@7,6,0", "highlight_mode": "Full"}, "reward_items": [{"item_id": 150, "quantity": 3}] },
+        { "id": "bio_first_carbohydrate", "hint": "The Biosynthesizer is chaining glucose. Wait for your first carbohydrate.", "advance_condition": {"type": "ItemCraftedMin", "items": [{"item_id": 166, "quantity": 1}]}, "on_enter": {"highlight_target": "biosynthesizer", "highlight_mode": "VisualOnly"}, "reward_entropy": 2900000 },
+        { "id": "bio_research_proteins", "hint": "Open Research and study Proteins.", "advance_condition": {"type": "ResearchUnlocked", "research_id": "bio_proteins"}, "on_enter": {"dialogue_id": "bio_tut_proteins", "pulse_button_id": "btn-research"} },
+        { "id": "bio_place_peptides", "hint": "Place a Peptide Pool on the glowing tile.", "advance_condition": {"type": "FieldPurchasedMin", "field_id": "amino_acid_field", "min_count": 1}, "on_enter": {"pulse_button_id": "btn-place-amino_acid_field", "highlight_target": "cells:13,6", "highlight_mode": "Full"} },
+        { "id": "bio_harvest_peptides", "hint": "Place an Organic Harvester on the Peptide Pool.", "advance_condition": {"type": "BuildingMin", "building_id": "organic_harvester", "min_count": 3}, "on_enter": {"pulse_button_id": "btn-place-organic_harvester", "highlight_target": "amino_acid_field", "highlight_mode": "Full"} },
+        { "id": "bio_place_synth_2", "hint": "Place a second Biosynthesizer on the glowing tile.", "advance_condition": {"type": "BuildingMin", "building_id": "biosynthesizer", "min_count": 2}, "on_enter": {"pulse_button_id": "btn-place-biosynthesizer", "highlight_target": "spot:biosynthesizer@11,6,0", "highlight_mode": "Full"} },
+        { "id": "bio_set_protein", "hint": "Tap the new Biosynthesizer and set it to Protein.", "advance_condition": {"type": "BuildingRecipeSet", "building_id": "biosynthesizer", "recipe_id": 193}, "on_enter": {"highlight_target": "biosynthesizer", "highlight_mode": "VisualOnly"}, "reward_items": [{"item_id": 219, "quantity": 3}] },
+        { "id": "bio_first_protein", "hint": "Wait for your first protein.", "advance_condition": {"type": "ItemCraftedMin", "items": [{"item_id": 165, "quantity": 1}]}, "on_enter": {"highlight_target": "biosynthesizer", "highlight_mode": "VisualOnly"}, "reward_entropy": 6000000 },
+        { "id": "bio_research_glycoproteins", "hint": "Open Research and study Glycoproteins.", "advance_condition": {"type": "ResearchUnlocked", "research_id": "bio_glycoproteins"}, "on_enter": {"dialogue_id": "bio_tut_combine", "pulse_button_id": "btn-research"} },
+        { "id": "bio_place_assembler", "hint": "Place a Cell Assembler on the glowing tile, between the Biosynthesizers.", "advance_condition": {"type": "BuildingMin", "building_id": "cell_assembler", "min_count": 1}, "on_enter": {"dialogue_id": "bio_tut_assembler", "pulse_button_id": "btn-place-cell_assembler", "highlight_target": "spot:cell_assembler@9,6,0", "highlight_mode": "Full"}, "reward_items": [{"item_id": 219, "quantity": 3}] },
+        { "id": "bio_first_glycoprotein", "hint": "Carbohydrate and protein meet in the Cell Assembler. Wait for your first glycoprotein.", "advance_condition": {"type": "ItemCraftedMin", "items": [{"item_id": 231, "quantity": 1}]}, "on_enter": {"highlight_target": "cell_assembler", "highlight_mode": "VisualOnly"} },
         { "id": "bio_next", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "bio_tut_next"} }
       ]
     },

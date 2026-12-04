@@ -54,8 +54,8 @@ namespace MobileIdleBuilder.Tests
         [Test]
         public void ResearchNeverCostsLessThanItsPrerequisites()
         {
-            // The tutorial's first nodes are cheap on purpose: Hydrogen Synthesis and Automation I are taught early.
-            var tutorialDiscounts = new HashSet<string> { "hydrogen_synthesis", "automation_i" };
+            // The tutorial's first nodes are cheap on purpose: Hydrogen Synthesis, Automation I and Proteins are taught early.
+            var tutorialDiscounts = new HashSet<string> { "hydrogen_synthesis", "automation_i", "bio_proteins" };
             foreach (var r in _gd.research.Where(r => !tutorialDiscounts.Contains(r.id)))
                 foreach (var p in r.prerequisites ?? new List<string>())
                     if (_research.TryGetValue(p, out var pre))

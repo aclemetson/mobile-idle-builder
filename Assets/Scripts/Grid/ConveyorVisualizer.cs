@@ -367,7 +367,7 @@ namespace MobileIdleBuilder
         /// particle (<see cref="BeltItemVisuals"/>), then the item's tile sprite as a billboard, then a
         /// colour-coded sphere (e.g. in tests without an ItemDatabase).
         /// </summary>
-        private GameObject AcquireItemVisual(int itemId)
+        internal GameObject AcquireItemVisual(int itemId)
         {
             if (_itemPool.TryGetValue(itemId, out var stack))
             {
@@ -394,7 +394,7 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>Hides <paramref name="go"/> in the pool for <paramref name="itemId"/> (destroyed when the pool is full).</summary>
-        private void ReleaseItemVisual(int itemId, GameObject go)
+        internal void ReleaseItemVisual(int itemId, GameObject go)
         {
             if (go == null) return;
             if (itemId < 0) { _baseScale.Remove(go); Destroy(go); return; }

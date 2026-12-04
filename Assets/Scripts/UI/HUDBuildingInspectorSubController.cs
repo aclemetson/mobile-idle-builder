@@ -353,7 +353,7 @@ namespace MobileIdleBuilder
                 showIn = ShowInputBufferSection(_em.GetBuffer<BuildingInputSlot>(_inspectorEntity, isReadOnly: true).Length,
                                                 expectedIn.Count, _em.HasComponent<EntropySinkTag>(_inspectorEntity));
             }
-            bool showOut = _em.HasBuffer<BuildingOutputSlot>(_inspectorEntity);
+            bool showOut = _em.HasBuffer<BuildingOutputSlot>(_inspectorEntity) && !_em.HasComponent<AtpSource>(_inspectorEntity);
 
             if (showIn || showOut)
             {
@@ -400,7 +400,8 @@ namespace MobileIdleBuilder
                             AddInspectorRow(_inspectorInfo, line);
                         // Always present so the 0.5 s rebuild keeps its layout.
                         var (sold, paid) = SurplusSaleLog.Rate(_inspectorEntity, Time.time);
-                        AddInspectorRow(_inspectorInfo, SurplusLine(sold, paid, SurplusSale.CurrentFraction()));
+                        if (!_em.HasComponent<LivingBuilding>(_inspectorEntity))
+                            AddInspectorRow(_inspectorInfo, SurplusLine(sold, paid, SurplusSale.CurrentFraction()));
                     }
                 }
             }
@@ -493,10 +494,12 @@ namespace MobileIdleBuilder
                     AddFilterSection(_inspectorEntity);
 
                 AddStreamStackSection(_inspectorEntity);
+                AddFeedingSection(_inspectorEntity, buildingCellX, buildingCellY);
 
                 AddPowerSection(buildingSO, buildingData, buildingCellX, buildingCellY);
                 AddSpeedUpgradeSection(_inspectorEntity, buildingSO, buildingData);
-                AddStorageUpgradeSection(_inspectorEntity, buildingSO, buildingData);
+                if (!_em.HasComponent<AtpSource>(_inspectorEntity))   // an ATP harvester stores nothing
+                    AddStorageUpgradeSection(_inspectorEntity, buildingSO, buildingData);
                 AddInputUpgradeSection(_inspectorEntity, buildingSO, buildingData);
             }
 
@@ -1267,6 +1270,63 @@ namespace MobileIdleBuilder
                         return;
                     }
                     StorageSystem.WriteTargets(_em.GetBuffer<StorageTarget>(entity), live);
+                    SaveManager.Instance?.SaveLocal();
+                    RefreshInspectorContent();
+                });
+            }
+        }
+
+        // ── Feeding by reach (Biology) ─────────────────────────────────────────
+
+        /// <summary>The selected building's ring (if it eats) and lines to what it eats from and feeds.</summary>
+        private void ShowSelectedFeeding(Entity entity, LivingBuilding living, int cellX, int cellY)
+        {
+            var gr = GetGridRenderer();
+            if (gr == null || cellX < 0) return;
+            float cs   = gr.CellSize;
+            int   type = _em.GetComponentData<BuildingData>(entity).BuildingType;
+            if (living.Reach > 0f)
+                EnsureRadiusIndicator()?.Show(new Vector3(cellX * cs, 0f, cellY * cs), (living.Reach + 0.5f) * cs, FeedLines.ColorOf(type));
+            EnsureConnectionRenderer()?.Show(FeedLines.ForPlaced(_em, cs, entity, feeds: true));
+        }
+
+        /// <summary>
+        /// In a living world: shows on the map how far this building takes food from, and lets the player choose what
+        /// happens to items nothing needs: sold to Maxwell's Demon, or kept in the inventory.
+        /// </summary>
+        private void AddFeedingSection(Entity entity, int cellX, int cellY)
+        {
+            if (!_em.HasComponent<LivingBuilding>(entity)) return;
+            var living = _em.GetComponentData<LivingBuilding>(entity);
+            ShowSelectedFeeding(entity, living, cellX, cellY);
+
+            if (_em.HasComponent<AtpSource>(entity))
+            {
+                AddInspectorRow(_inspectorRecipes, Loc.Ui("Makes {0:0.#} ATP a minute", _em.GetComponentData<AtpSource>(entity).PerMinute));
+                return;   // no items to sell or keep
+            }
+            if (living.AtpPerCraft > 0)
+                AddInspectorRow(_inspectorRecipes, living.Wants != 0
+                    ? Loc.Ui("Waiting for ATP ({0} / {1})", living.Atp, living.AtpPerCraft)
+                    : Loc.Ui("Each craft uses {0} ATP", living.AtpPerCraft));
+
+            var row = _ui.Take<VisualElement>(_inspectorRecipes, "spare-row");
+            row.AddToClassList("filter-row");
+            _ui.Label(row, "name", Loc.Ui("Spare items"), "filter-row__name");
+            foreach (bool keep in new[] { false, true })
+            {
+                var btn = _ui.Take<Button>(row, "spare");
+                string text = keep ? Loc.Ui("Keep") : Loc.Ui("Sell");
+                if (btn.text != text) btn.text = text;
+                btn.AddToClassList("filter-side-btn");
+                btn.AddToClassList("recipe-mode-btn");
+                btn.EnableInClassList("filter-side-btn--on", keep == (living.Keep != 0));
+                ListTapRouter.Register(_inspectorRecipes, btn, () =>
+                {
+                    if (!_ecsReady || !_em.Exists(entity) || !_em.HasComponent<LivingBuilding>(entity)) return;
+                    var now = _em.GetComponentData<LivingBuilding>(entity);
+                    now.Keep = (byte)(keep ? 1 : 0);
+                    _em.SetComponentData(entity, now);
                     SaveManager.Instance?.SaveLocal();
                     RefreshInspectorContent();
                 });

@@ -32,26 +32,29 @@ namespace MobileIdleBuilder
         /// <summary>True when the live world's belts are streams (pure; for UI and placement checks).</summary>
         public static bool StreamTransport(SaveData save) => ActiveWorld(save)?.streamTransport == true;
 
+        /// <summary>True when the live world has no belts and buildings feed by reach (Biology).</summary>
+        public static bool LivingWorld(SaveData save) => ActiveWorld(save)?.livingWorld == true;
+
         /// <summary>The world whose rules were last applied (null until the first grid load = Physics).</summary>
         public static string CurrentWorldId { get; private set; }
 
         /// <summary>Writes <see cref="ActiveWorldRules"/> and enables or disables the Demon to match.</summary>
         public static void Apply(EntityManager em, bool streamTransport, BuildingVisualizer visualizer = null,
-            string worldId = null)
+            string worldId = null, bool livingWorld = false)
         {
             CurrentWorldId = worldId;
-            SetRules(em, streamTransport);
+            SetRules(em, streamTransport, livingWorld);
             SetDemonEnabled(em, !streamTransport, visualizer);
         }
 
         /// <summary>Creates the <see cref="ActiveWorldRules"/> singleton on first use and sets it.</summary>
-        public static void SetRules(EntityManager em, bool streamTransport)
+        public static void SetRules(EntityManager em, bool streamTransport, bool livingWorld = false)
         {
             using var q = em.CreateEntityQuery(ComponentType.ReadWrite<ActiveWorldRules>());
             var (speed, output) = WorldMultipliers(CurrentWorldId);
             var rules = new ActiveWorldRules
             {
-                StreamTransport = (byte)(streamTransport ? 1 : 0),
+                StreamTransport = (byte)(streamTransport ? 1 : 0), LivingWorld = (byte)(livingWorld ? 1 : 0),
                 SpeedMult = speed, OutputMult = output, FlowMult = SpringFlowMultiplier(CurrentWorldId),
             };
             if (q.IsEmpty) em.CreateEntity(typeof(ActiveWorldRules));
@@ -86,7 +89,8 @@ namespace MobileIdleBuilder
             var em = world.EntityManager;
             using var q = em.CreateEntityQuery(ComponentType.ReadOnly<ActiveWorldRules>());
             if (q.IsEmpty) return;
-            SetRules(em, q.GetSingleton<ActiveWorldRules>().StreamTransport != 0);
+            var now = q.GetSingleton<ActiveWorldRules>();
+            SetRules(em, now.StreamTransport != 0, now.LivingWorld != 0);
         }
 
         /// <summary>Reads the singleton (false when it was never written).</summary>
@@ -94,6 +98,13 @@ namespace MobileIdleBuilder
         {
             using var q = em.CreateEntityQuery(ComponentType.ReadOnly<ActiveWorldRules>());
             return !q.IsEmpty && q.GetSingleton<ActiveWorldRules>().StreamTransport != 0;
+        }
+
+        /// <summary>As <see cref="IsStreamWorld"/>, for living worlds (Biology).</summary>
+        public static bool IsLivingWorld(EntityManager em)
+        {
+            using var q = em.CreateEntityQuery(ComponentType.ReadOnly<ActiveWorldRules>());
+            return !q.IsEmpty && q.GetSingleton<ActiveWorldRules>().LivingWorld != 0;
         }
 
         /// <summary>Disables or re-enables every Maxwell's Demon entity (<see cref="DemonTag"/>).</summary>

@@ -14,14 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: Welcome to the living world. The pools around you hold the molecules Chemistry
-      taught you to make. Now they gather by themselves.
+    text: Welcome to the living world. It is empty for now, except for Maxwell's
+      Demon.
     portrait: {fileID: 0}
     pauseGame: 1
     highlightTarget: 
     action: 
   - speakerName: The Architect
-    text: Belts are back, and so is Maxwell's Demon. Let us grow your first carbohydrate.
+    text: There are no belts here. Living things reach for their food, and the Demon
+      buys whatever is left over. Let us start with sugar.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

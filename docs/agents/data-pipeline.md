@@ -12,6 +12,8 @@
 > Chemistry natural feedstock (2026-11-19): items `hydrogen_gas`/`oxygen_gas`/`graphite`/`nitrogen_gas` (187-190; **next free `item_id` is 191**), research `nitrogen_fixation`, four gas/graphite fields. `fields[]` entries take `world` (`FieldSO.world`, Build-menu purchases are per world); see `chemistry-biology.md`. `scripts/chemistry_feedstock.py` made the edit.
 > Tutorial v2 (2026-11-22): `items[].world`, `sites[].starting_buildings: [{ building, x, y, rotation }]`, tutorial `highlight_target` `cells:x,y` (one tile, a placement suggestion) or `cells:x,y>x2,y2` (a belt's two ends).
 > Per-world tutorials (2026-11-22): top-level `world_tutorials: [{ id, world, completion_message, steps: [...] }]` (steps use the `tutorial_steps` format) -> `Data/tutorial/<id>.asset`, assigned to `WorldSO.tutorialFlow`. The main flow's toast text is `TutorialFlowSO.completionMessage` (set by the importer). See `chemistry-biology.md`.
+> Living world (2026-12-03): `worlds[].living_world`, `buildings[].reach_tiles` and `atp_per_craft`, `recipes[].atp_per_minute`, tutorial `reward_items` (see `chemistry-biology.md` "Feeding by reach").
+>
 > Chemistry streams (2026-11-22, `scripts/chemistry_streams.py`): `worlds[].stream_transport`; `buildings[]` keys `is_spring`, `stream_flow`, `flow_draw`, `is_placed_sink`. Buildings `spring` (29) and `calorimeter` (30) — **next free `building_id` is 31**. Recipe `methane_combustion` (295); the feedstock collect recipes moved off the duplicated 167 to 291-294 — **next free `recipe_id` is 296**. See `chemistry-biology.md` "Streams".
 
 ## Single source of truth

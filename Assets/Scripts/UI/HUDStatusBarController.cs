@@ -163,6 +163,9 @@ namespace MobileIdleBuilder
             // Stream worlds (Chemistry) have no eV: the strip shows stream flow instead.
             if (WorldRules.IsStreamWorld(_em)) { RefreshFlowLabel(); return; }
 
+            // Living worlds (Biology): the ATP floating on the map and who waits for some.
+            if (WorldRules.IsLivingWorld(_em)) { RefreshAtpLabel(); return; }
+
             // PowerGridState is the singleton written each frame by PowerGridSystem: global eV draw
             // (connected consumers) vs supply (all generators), plus the unpowered consumer count.
             var state = _powerQuery.GetSingleton<PowerGridState>();
@@ -184,6 +187,20 @@ namespace MobileIdleBuilder
             _powerLabel.text = text;
             _powerLabel.EnableInClassList("power-brownout", warn);
             HUDController.SetElementVisible(_powerStatus, ShowsPowerStrip(state.Supply, state.DisconnectedCount));
+        }
+
+        private void RefreshAtpLabel()
+        {
+            using var query = _em.CreateEntityQuery(ComponentType.ReadOnly<AtpPool>());
+            if (query.IsEmpty) return;
+            var pool = query.GetSingleton<AtpPool>();
+            bool low = pool.Waiting > 0;
+            string text = Loc.Ui("ATP {0} / {1}", pool.Floating, pool.Cap);
+            if (low) text += Loc.Ui("  ({0} waiting)", pool.Waiting);
+            _powerLabel.text = low ? "⚠ " + text : text;
+            _powerLabel.EnableInClassList("power-brownout", low);
+            HUDController.SetElementVisible(_powerStatus, pool.PerMinute > 0f || pool.Floating > 0 || low);
+            _lastPowerDraw = -1f;   // the power and flow strips redraw after leaving Biology
         }
 
         private EntityQuery _flowQuery;

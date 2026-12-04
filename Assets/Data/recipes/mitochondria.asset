@@ -23,8 +23,6 @@ MonoBehaviour:
     quantity: 2
   - item: {fileID: 11400000, guid: 322f1bf46d44c09488ddc3ac803ed97c, type: 2}
     quantity: 1
-  - item: {fileID: 11400000, guid: 531af99f9a89ad543b6738321f0e3f0e, type: 2}
-    quantity: 2
   neutronAdjustment: []
   outputItem: {fileID: 11400000, guid: e830a9dae71a8c842848edddf8156ade, type: 2}
   outputQuantity: 1
@@ -32,6 +30,7 @@ MonoBehaviour:
   baseCraftTime: 90
   manualCraftTime: 0
   collectorSeconds: 0
+  atpPerMinute: 0
   openingChain: 0
   powerCostIsDynamic: 0
   fixedPowerCostEV: 0

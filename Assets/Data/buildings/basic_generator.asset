@@ -31,6 +31,8 @@ MonoBehaviour:
   baseOutputEV: 50
   influenceRadiusTiles: 2
   linkRadiusTiles: 4
+  reachTiles: 0
+  atpPerCraft: 0
   isSpring: 0
   streamFlow: 0
   flowDraw: 0

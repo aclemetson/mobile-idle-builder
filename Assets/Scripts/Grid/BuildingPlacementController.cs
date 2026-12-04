@@ -97,9 +97,11 @@ namespace MobileIdleBuilder
 
         /// <summary>True when the rotate button / R key should be shown (port layout, legacy field collector, or a field pair).</summary>
         public bool CanRotate =>
-            IsPlacing && (HasPortLayout || IsPlacingFieldGroup ||
-                          (_pending.building != null &&
-                           _pending.building.placementRule == PlacementRule.MustBeOnField));
+            IsPlacing && (HasPortLayout || IsPlacingFieldGroup || TurnsItsOutput(_pending.building));
+
+        /// <summary>A harvester without ports sends its items one way; in a living world (Biology) it has no direction.</summary>
+        private static bool TurnsItsOutput(BuildingSO b) =>
+            b != null && b.placementRule == PlacementRule.MustBeOnField && !WorldRules.LivingWorld(SaveManager.Instance?.Current);
 
         // ---- Field purchase state (Field Synthesis) ----
         private FieldSO        _pendingField;
@@ -128,8 +130,7 @@ namespace MobileIdleBuilder
         // ---- Legacy field-collector state (no ports defined) ----
         /// <summary>True while placing a legacy field collector that has no port layout.</summary>
         public bool RequiresOutputDirection =>
-            IsPlacing && !HasPortLayout && _pending.building != null &&
-            _pending.building.placementRule == PlacementRule.MustBeOnField;
+            IsPlacing && !HasPortLayout && TurnsItsOutput(_pending.building);
 
         // ================================================================
         // Public rotation / flip API  (called by HUD buttons and R / F keys)
@@ -492,7 +493,7 @@ namespace MobileIdleBuilder
             var  entity   = _editEntity;
             var  building = _pending.building;
             bool hasPorts = building?.ports != null && building.ports.Length > 0;
-            int? legacyDir = (!hasPorts && building != null && building.placementRule == PlacementRule.MustBeOnField)
+            int? legacyDir = (!hasPorts && TurnsItsOutput(building))
                              ? (int?)_outputDirection : null;
 
             bool changed = x != _editOrigin.x || y != _editOrigin.y
@@ -553,8 +554,7 @@ namespace MobileIdleBuilder
             if (moveFieldCells == null && !IsEditing) ApplySpotOrientation(null);
 
             // Create legacy ghost arrow for field collectors that have no port layout
-            if (!HasPortLayout && entry.building != null &&
-                entry.building.placementRule == PlacementRule.MustBeOnField)
+            if (!HasPortLayout && TurnsItsOutput(entry.building))
             {
                 _ghostArrowGO = new GameObject("GhostArrow");
                 _ghostArrowGO.transform.SetParent(gridRenderer.transform, worldPositionStays: false);
@@ -789,6 +789,11 @@ namespace MobileIdleBuilder
                 buildingVisualizer?.HighlightBuildingsInRange(cell.x, cell.y, fp.x, fp.y, radius);
                 ShowConnectionPreview(cell, fp, center, cs);
             }
+            else if (_pending.building != null && WorldRules.LivingWorld(SaveManager.Instance?.Current))
+            {
+                HideRadiusPreview();
+                ShowFeedingPreview(cell, fp);
+            }
             else if (_pending.building != null && _pending.building.requiresPower)
             {
                 // Powered consumer: show every linked node's coverage; the ghost is amber outside it (#302).
@@ -848,8 +853,7 @@ namespace MobileIdleBuilder
             // Check port layout directly on the SO — HasPortLayout depends on IsPlacing, which
             // the output-selector flow clears before calling ConfirmPlacement.
             bool hasPortLayout = _pending.building?.ports != null && _pending.building.ports.Length > 0;
-            int? legacyDir = (!hasPortLayout && _pending.building != null &&
-                              _pending.building.placementRule == PlacementRule.MustBeOnField)
+            int? legacyDir = (!hasPortLayout && TurnsItsOutput(_pending.building))
                              ? (int?)_outputDirection : null;
 
             // Decide before placing so the node snapshot predates the new building (#302).
@@ -1042,6 +1046,40 @@ namespace MobileIdleBuilder
             }
 
             EnsureConnectionRenderer().Show(lines);
+        }
+
+        /// <summary>
+        /// Living worlds: the ring of a building that eats, and lines joining it to what it would eat from and feed.
+        /// A harvester has no ring. Before a recipe is picked, a building counts as eating for any it could be set to.
+        /// </summary>
+        private void ShowFeedingPreview(Vector2Int cell, Vector2Int fp)
+        {
+            var b = _pending.building;
+            var world = World.DefaultGameObjectInjectionWorld;
+            if (world == null || !world.IsCreated) return;
+            float cs = gridRenderer.CellSize;
+            if (b.reachTiles > 0f)
+                EnsureRadiusIndicator().Show(
+                    new Vector3((cell.x + (fp.x - 1) * 0.5f) * cs, 0f, (cell.y + (fp.y - 1) * 0.5f) * cs),
+                    (b.reachTiles + Mathf.Max(fp.x, fp.y) * 0.5f) * cs, FeedLines.ColorOf(b.buildingId));
+
+            var recipe = BuildingSO.SupportedRecipe(b, IsEditing ? _editRecipeId : -1) ?? RecipeAvailability.SoleAvailable(b);
+            var eats   = new HashSet<int>();
+            if (b.placementRule == PlacementRule.MustBeOnField)
+            {
+                var field = FieldGenerator.GetFieldAt(cell.x, cell.y);
+                var found = field != null ? FieldRecipes.For(b, field) : null;
+                recipe = found != null && found.Count > 0 ? found[0] : null;
+            }
+            else if (b.supportedRecipes != null)
+                foreach (var r in b.supportedRecipes)
+                    if (r?.inputs != null && (recipe != null ? r == recipe : RecipeAvailability.IsAvailable(r)))
+                        foreach (var i in r.inputs)
+                            if (i.item != null) eats.Add(i.item.itemId);
+
+            int makes = recipe != null && recipe.atpPerMinute <= 0f && recipe.outputItem != null ? recipe.outputItem.itemId : -1;
+            EnsureConnectionRenderer().Show(FeedLines.For(world.EntityManager, cs, new RectInt(cell.x, cell.y, fp.x, fp.y),
+                b.buildingId, b.reachTiles, eats, makes, _editEntity));
         }
 
         // ---- Footprint helpers ----

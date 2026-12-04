@@ -49,6 +49,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: met_grant
     hintText: 
     advanceCondition:
@@ -83,6 +84,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 13000000000
+    rewardItems: []
   - id: met_research
     hintText: Open Research and study Ore Prospecting.
     advanceCondition:
@@ -117,6 +119,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: met_place_ore
     hintText: Place a Hematite Seam from the Build menu.
     advanceCondition:
@@ -151,6 +154,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: met_place_harvester
     hintText: Place a Metal Harvester on the Hematite Seam.
     advanceCondition:
@@ -185,6 +189,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: met_to_demon
     hintText: Belt the Harvester's output to Maxwell's Demon.
     advanceCondition:
@@ -219,6 +224,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   - id: met_next
     hintText: 
     advanceCondition:
@@ -253,4 +259,5 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    rewardItems: []
   chapters: []

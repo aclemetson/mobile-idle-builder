@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c8d1a109e3f4550607082930a1a2b3c4, type: 3}
-  m_Name: bio_tut_harvester
+  m_Name: bio_tut_combine
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: 'I have set aside enough entropy for your first two buildings. Start with
-      an Organic Harvester on the Sugar Pool: it draws out glucose.'
+    text: Carbohydrates and proteins can join together. Study glycoproteins to see
+      how.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

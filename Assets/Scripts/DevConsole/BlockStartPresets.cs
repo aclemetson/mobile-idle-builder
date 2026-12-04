@@ -137,6 +137,7 @@ namespace MobileIdleBuilder.Dev
             // the player has already worked in have theirs done.
             var blockWorld = BlockWorld(db, block, worlds);
             if (blockWorld != null && !opened.Contains(blockWorld.id)) opened.Add(blockWorld.id);
+            save.worldTutorials = new List<WorldTutorialSaveData>();
             OpenWorlds(save, opened, block.startSites, worlds,
                        wid => db.allResearch.Any(r => r != null && researched.Contains(r.id) && r.world == wid)
                               || (blockWorld != null && wid != blockWorld.id));

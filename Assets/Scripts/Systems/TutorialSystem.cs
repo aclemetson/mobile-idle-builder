@@ -128,6 +128,9 @@ namespace MobileIdleBuilder
                 GameLogger.Info($"[TutorialSystem] Step '{step.id}' rewarded {step.rewardEntropy} entropy.");
             }
 
+            if (step.rewardItems != null)
+                foreach (var gift in step.rewardItems) StockHarvester(gift, ref state);
+
             tutorial.CurrentStepIndex++;
 
             if (tutorial.CurrentStepIndex >= flow.steps.Length)
@@ -139,6 +142,17 @@ namespace MobileIdleBuilder
                 ? flow.steps[tutorial.CurrentStepIndex].id
                 : "(complete)";
             GameLogger.Debug($"[TutorialSystem] Advanced to step {tutorial.CurrentStepIndex}: {nextId}");
+        }
+
+        private void StockHarvester(ItemCountReq gift, ref SystemState state)
+        {
+            foreach (var (makes, output) in SystemAPI.Query<DynamicBuffer<RecipeOutputSlot>, DynamicBuffer<BuildingOutputSlot>>()
+                         .WithAll<LivingBuilding, CollectorData>())
+            {
+                if (makes.Length == 0 || makes[0].ItemID != gift.itemId) continue;
+                SlotBufferUtils.AddToOutputBuffer(output, gift.itemId, gift.quantity);
+                return;
+            }
         }
 
         /// <summary>

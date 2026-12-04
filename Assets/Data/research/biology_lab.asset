@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ResearchSO
   id: biology_lab
   displayName: Biology Lab
-  description: 'Open the Biology world: harvest organic compounds from living fields
-    and assemble them into biomolecules. Gates the Organic Harvester and the Biosynthesizer.'
+  description: 'Open the Biology world: harvest glucose and ATP from living pools
+    and grow your first carbohydrates. Unlocks the Organic Harvester and the Biosynthesizer.'
   icon: {fileID: 0}
   branch: 5
   prerequisites:
@@ -28,33 +28,23 @@ MonoBehaviour:
   world: world_chemistry
   track: 0
   requiredUpgrades: []
-  costBaseCurrency: 167000000
+  costBaseCurrency: 137000000
   costPrestigeCurrency: 0
   durationSeconds: 1800
   fieldCooldownMult: 1
   effects: []
   unlocksItems:
-  - {fileID: 11400000, guid: 5f83ae9a620d1ba4cafcc198b79ab9a2, type: 2}
   - {fileID: 11400000, guid: 933bfad7e4cfc524288f0b7f1a391b82, type: 2}
-  - {fileID: 11400000, guid: 322f1bf46d44c09488ddc3ac803ed97c, type: 2}
-  - {fileID: 11400000, guid: 299eb3c3033840348a05033f42360df2, type: 2}
   unlocksRecipes:
-  - {fileID: 11400000, guid: 16ccd82f5311877408bff60eb9d63562, type: 2}
   - {fileID: 11400000, guid: 6b279f427c626c1438a4eec48730f603, type: 2}
-  - {fileID: 11400000, guid: 502e00693d25a774894042a410b1a914, type: 2}
-  - {fileID: 11400000, guid: b3fb4d2eaf6fe5d438c6d7c995ad0a8c, type: 2}
   - {fileID: 11400000, guid: 8a937314ba664414097a020f5613e2b4, type: 2}
-  - {fileID: 11400000, guid: a06984686dc99294d84c99330ffdfcac, type: 2}
-  - {fileID: 11400000, guid: 441961860dc6c9348a47d0c13c44b5e5, type: 2}
-  - {fileID: 11400000, guid: 86271783cbdb4de4292d73ccffdb5ea9, type: 2}
   - {fileID: 11400000, guid: 207eefd1e5cb6174bad50c83b3338bdf, type: 2}
   unlocksBuildings:
   - {fileID: 11400000, guid: bd1dde8a2ab4c52449e80942eeef3ae3, type: 2}
   - {fileID: 11400000, guid: b85ff890e41307141970afd1c672e695, type: 2}
   unlocksGridExpansion: 0
   unlocksResearch:
-  - {fileID: 11400000, guid: d2878676895346440b5cd05f90ba887f, type: 2}
+  - {fileID: 11400000, guid: 7ec2cdd9b71487947bc7e825fc0f31ab, type: 2}
   resetsOnPrestige: 1
-  codexEntry: 'Chemistry made the parts; biology assembles them into machines that
-    copy themselves. The first tier weaves monomers into the four macromolecules
-    of life: proteins, carbohydrates, lipid membranes, and nucleic acids.'
+  codexEntry: Chemistry made the parts; biology assembles them into machines that
+    copy themselves. It starts with sugar for building and ATP for energy.
