@@ -400,7 +400,8 @@ namespace MobileIdleBuilder
                             AddInspectorRow(_inspectorInfo, line);
                         // Always present so the 0.5 s rebuild keeps its layout.
                         var (sold, paid) = SurplusSaleLog.Rate(_inspectorEntity, Time.time);
-                        AddInspectorRow(_inspectorInfo, SurplusLine(sold, paid, SurplusSale.CurrentFraction()));
+                        if (!_em.HasComponent<LivingBuilding>(_inspectorEntity))
+                            AddInspectorRow(_inspectorInfo, SurplusLine(sold, paid, SurplusSale.CurrentFraction()));
                     }
                 }
             }
@@ -493,6 +494,7 @@ namespace MobileIdleBuilder
                     AddFilterSection(_inspectorEntity);
 
                 AddStreamStackSection(_inspectorEntity);
+                AddFeedingSection(_inspectorEntity, buildingCellX, buildingCellY);
 
                 AddPowerSection(buildingSO, buildingData, buildingCellX, buildingCellY);
                 AddSpeedUpgradeSection(_inspectorEntity, buildingSO, buildingData);
@@ -1267,6 +1269,41 @@ namespace MobileIdleBuilder
                         return;
                     }
                     StorageSystem.WriteTargets(_em.GetBuffer<StorageTarget>(entity), live);
+                    SaveManager.Instance?.SaveLocal();
+                    RefreshInspectorContent();
+                });
+            }
+        }
+
+        // ── Feeding by reach (Biology) ─────────────────────────────────────────
+
+        /// <summary>
+        /// In a living world: shows on the map how far this building takes food from, and lets the player choose what
+        /// happens to items nothing needs: sold to Maxwell's Demon, or kept in the inventory.
+        /// </summary>
+        private void AddFeedingSection(Entity entity, int cellX, int cellY)
+        {
+            if (!_em.HasComponent<LivingBuilding>(entity)) return;
+            var living = _em.GetComponentData<LivingBuilding>(entity);
+            if (living.Reach > 0f) ShowSelectedPowerRadius(cellX, cellY, 1, 1, living.Reach, 0f);
+
+            var row = _ui.Take<VisualElement>(_inspectorRecipes, "spare-row");
+            row.AddToClassList("filter-row");
+            _ui.Label(row, "name", Loc.Ui("Spare items"), "filter-row__name");
+            foreach (bool keep in new[] { false, true })
+            {
+                var btn = _ui.Take<Button>(row, "spare");
+                string text = keep ? Loc.Ui("Keep") : Loc.Ui("Sell");
+                if (btn.text != text) btn.text = text;
+                btn.AddToClassList("filter-side-btn");
+                btn.AddToClassList("recipe-mode-btn");
+                btn.EnableInClassList("filter-side-btn--on", keep == (living.Keep != 0));
+                ListTapRouter.Register(_inspectorRecipes, btn, () =>
+                {
+                    if (!_ecsReady || !_em.Exists(entity) || !_em.HasComponent<LivingBuilding>(entity)) return;
+                    var now = _em.GetComponentData<LivingBuilding>(entity);
+                    now.Keep = (byte)(keep ? 1 : 0);
+                    _em.SetComponentData(entity, now);
                     SaveManager.Instance?.SaveLocal();
                     RefreshInspectorContent();
                 });

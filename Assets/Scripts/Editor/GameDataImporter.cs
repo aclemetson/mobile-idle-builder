@@ -554,6 +554,7 @@ namespace MobileIdleBuilder.Editor
             so.basePowerCostEV     = data.base_power_cost_ev;
             so.powerCostIsDynamic  = data.power_cost_is_dynamic;
             so.baseOutputEV        = data.base_output_ev;
+            so.reachTiles          = data.reach_tiles;
             so.influenceRadiusTiles= data.influence_radius_tiles;
             so.linkRadiusTiles     = data.link_radius_tiles;
             so.baseOutputRate      = data.base_output_rate;
@@ -812,6 +813,7 @@ namespace MobileIdleBuilder.Editor
 
             so.unlockByTasks   = data.unlock_by_tasks;
             so.streamTransport = data.stream_transport;
+            so.livingWorld     = data.living_world;
             so.prereqUnlockIds = new List<string>(data.prereq_unlock_ids ?? new List<string>());
             foreach (var pid in so.prereqUnlockIds)
                 if (!string.IsNullOrEmpty(pid) && !validPrereqIds.Contains(pid))

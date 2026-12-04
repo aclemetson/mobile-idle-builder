@@ -21,7 +21,8 @@ MonoBehaviour:
     highlightTarget: 
     action: 
   - speakerName: The Architect
-    text: Belts are back, and so is Maxwell's Demon. Let us grow your first carbohydrate.
+    text: There are no belts here. Living things reach for their food, and Maxwell's
+      Demon buys whatever is left over. Let us grow your first carbohydrate.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

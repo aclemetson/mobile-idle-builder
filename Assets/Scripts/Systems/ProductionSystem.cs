@@ -57,8 +57,11 @@ namespace MobileIdleBuilder
                 if (pd.OutputMultiplier > 0f) globalOutputMult *= pd.OutputMultiplier;
             }
             // The live world's prestige-shop track (Fission Yield / Neutron Economy in Physics...).
+            // Living worlds: buildings eat only what is within reach, never from the player's inventory.
+            bool living = false;
             if (SystemAPI.TryGetSingleton<ActiveWorldRules>(out var wr))
             {
+                living = wr.LivingWorld != 0;
                 if (wr.SpeedMult  > 0f) globalSpeedMult  *= wr.SpeedMult;
                 if (wr.OutputMult > 0f) globalOutputMult *= wr.OutputMult;
             }
@@ -96,7 +99,7 @@ namespace MobileIdleBuilder
                 bool hasStage = SystemAPI.HasBuffer<CraftStagingSlot>(entity);
                 DynamicBuffer<CraftStagingSlot> stage = hasStage ? SystemAPI.GetBuffer<CraftStagingSlot>(entity) : default;
                 bool useStage      = hasStage && (stage.Length > 0 || localIn.Length > 0);
-                bool useLocalInput = !useStage && localIn.Length > 0;
+                bool useLocalInput = !useStage && (localIn.Length > 0 || living);
 
                 bool satisfied = true;
                 if (useStage)

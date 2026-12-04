@@ -272,6 +272,9 @@ namespace MobileIdleBuilder
                 if (_em.HasComponent<StreamStack>(e))
                     bsd.stackSize = _em.GetComponentData<StreamStack>(e).Size;
 
+                if (_em.HasComponent<LivingBuilding>(e))
+                    bsd.keepOutput = _em.GetComponentData<LivingBuilding>(e).Keep != 0;
+
                 if (_em.HasBuffer<StorageTarget>(e))
                     bsd.storageTargets = StorageRules.Flatten(StorageSystem.ReadTargets(_em, e));
 
@@ -408,7 +411,7 @@ namespace MobileIdleBuilder
             if (save != null && _ecsReady)
             {
                 WorldRules.Apply(_em, WorldRules.StreamTransport(save), FindAnyObjectByType<BuildingVisualizer>(),
-                    WorldRules.ActiveWorld(save)?.id);
+                    WorldRules.ActiveWorld(save)?.id, WorldRules.LivingWorld(save));
                 // Each world runs its own tutorial; the Physics one never runs in Chemistry.
                 TutorialFlows.Activate(_em, save, WorldRules.ActiveWorld(save));
             }
@@ -421,6 +424,14 @@ namespace MobileIdleBuilder
             int convertedSplitters = SplitterMigration.Convert(grid);
             if (convertedSplitters > 0)
                 GameLogger.Info($"[GridSaveService] Converted {convertedSplitters} Belt Splitter building(s) into belt splits.");
+
+            // Living worlds have no belts: a Biology site saved before that keeps its buildings and loses its belts.
+            bool living = WorldRules.LivingWorld(save);
+            if (living)
+            {
+                grid.conveyors?.Clear();
+                grid.splits = grid.blockedOutputs = null;
+            }
 
             bool hasBuildings = grid.buildings?.Count > 0;
             bool hasConveyors = grid.conveyors?.Count > 0;
@@ -493,7 +504,7 @@ namespace MobileIdleBuilder
                                             r => r != null && r.recipeId == bsd.recipeId);
                     recipe ??= entry.defaultRecipe;
 
-                    int? outputDir = bsd.outputDirection >= 0 ? (int?)bsd.outputDirection : null;
+                    int? outputDir = !living && bsd.outputDirection >= 0 ? (int?)bsd.outputDirection : null;
 
                     var anchor = new Vector2Int(bsd.position[0], bsd.position[1]);
                     bool collector = entry.building.placementRule == PlacementRule.MustBeOnField;
@@ -522,7 +533,8 @@ namespace MobileIdleBuilder
                         inputLevel:   Mathf.Max(1, bsd.inputLevel),
                         portFilters:  bsd.portFilters,
                         stackSize:    bsd.stackSize,
-                        storageTargets: bsd.storageTargets);
+                        storageTargets: bsd.storageTargets,
+                        keepOutput:   bsd.keepOutput);
                 }
             }
 
@@ -771,6 +783,21 @@ namespace MobileIdleBuilder
                     id => buildingLookup.TryGetValue(id, out var st) && st.building.isStorage);
                 MirrorActiveSiteSnapshot(save);
                 GameLogger.Debug($"[Idle] RebuildIdleSnapshot (streams) — chains={save.idleSnapshot?.chains?.Count ?? 0}");
+                return;
+            }
+
+            // Living worlds (Biology) feed by reach.
+            if (WorldRules.LivingWorld(save))
+            {
+                save.idleSnapshot = LivingIdleAnalyzer.BuildSnapshot(
+                    grid, isCollector, isEntropySink, getFootprint,
+                    id => buildingLookup.TryGetValue(id, out var re) ? re.building.reachTiles : 0f,
+                    getOutputItemId,
+                    bsd => buildingLookup.TryGetValue(bsd.buildingId, out var fc)
+                        ? CollectorIdleRate(fc.building, bsd) : 0f,
+                    getItemSellValue, getRecipeInfo, speedMult, DateTime.UtcNow.ToString("O"),
+                    getManagerOutputMultiplier);
+                MirrorActiveSiteSnapshot(save);
                 return;
             }
 

@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: Glucose is fuel. Chained together it becomes a carbohydrate, worth far
-      more. The Biosynthesizer does the chaining.
+    text: 'The Biosynthesizer chains glucose into carbohydrates, worth far more.
+      I have set aside the entropy for one. The ring shows how far it can reach:
+      keep the Sugar Pool inside it.'
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

@@ -139,8 +139,11 @@ namespace MobileIdleBuilder
                 float reduction = _ecsReady && !_prestigeQuery.IsEmpty
                     ? _em.GetComponentData<PrestigeData>(_prestigeQuery.GetSingletonEntity()).CostReduction
                     : 0f;
+                bool living = WorldRules.LivingWorld(SaveManager.Instance?.Current);
                 foreach (var entry in placement.availableBuildings)
                 {
+                    if (living && LivingPools.HiddenInBuildMenu(entry.building)) continue;
+
                     // Skip buildings that belong to another world (the Molecular Synthesizer is built in Chemistry)
                     var bso = entry.building;
                     if (bso != null && !WorldGate.BuildingInWorld(bso, activeWorldId)) continue;

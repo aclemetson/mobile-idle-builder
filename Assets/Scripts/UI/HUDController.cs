@@ -302,7 +302,7 @@ namespace MobileIdleBuilder
         int            _beltFlowFirstStep = -1;
         bool BeltsUnlocked()
         {
-            if (!_ecsReady) return false;
+            if (!_ecsReady || WorldRules.LivingWorld(SaveManager.Instance?.Current)) return false;   // Biology has no belts
             if (_tutorialQuery.IsEmpty) return true;
             var state = _tutorialQuery.GetSingleton<TutorialStateData>();
             var flow  = TutorialFlowSO.Current;

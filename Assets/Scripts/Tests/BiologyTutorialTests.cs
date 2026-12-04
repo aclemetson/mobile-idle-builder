@@ -6,14 +6,12 @@ using UnityEngine;
 namespace MobileIdleBuilder.Tests
 {
     /// <summary>
-    /// The Biology tutorial glows a fixed layout: a Harvester on the Sugar Pool the player can reach at the start, and
-    /// a Biosynthesizer turned so one belt runs in from the Harvester and one runs out to Maxwell's Demon.
+    /// The Biology tutorial glows a tile for the first Biosynthesizer, close enough to eat from the Sugar Pool.
     /// </summary>
     public class BiologyTutorialTests
     {
         // site_bio_lab's seeded layout. The other two Sugar Pools are outside the start area.
         static readonly Vector2Int SugarPool = new(3, 3);
-        static readonly RectInt    Demon     = new(9, 9, 3, 3);
 
         [TearDown] public void ClearSpots() => TutorialRouteGuide.ClearActiveSpots();
 
@@ -34,25 +32,14 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void Layout_FitsTheStartArea_AndTheBeltsRunStraight()
+        public void TheBiosynthesizersSpot_IsInTheStartArea_AndReachesTheSugarPool()
         {
-            var harvester = SpotOf("bio_place_harvester", "organic_harvester");
-            var synth     = SpotOf("bio_place_synth", "biosynthesizer");
-            var area      = BuildAreaRules.Area(0, 22, 22);
-            Assert.AreEqual(SugarPool, harvester.Anchor);
-            Assert.IsTrue(area.Contains(harvester.Anchor) && area.Contains(synth.Anchor));
-
-            var start = TutorialRouteGuide.OutputFront(harvester.Anchor, (OutputDirection)harvester.Orientation);
+            var synth = SpotOf("bio_place_synth", "biosynthesizer").Anchor;
             var so    = Resources.Load<BuildingDatabaseSO>("BuildingDatabase").allBuildings.Single(b => b != null && b.id == "biosynthesizer");
-            foreach (var port in so.ports)
-            {
-                var (cell, facing) = PortUtils.TransformPort(port, Vector2Int.one, flipped: false, rotation: synth.Orientation);
-                bool input = port.portType == PortType.Input;
-                var front  = synth.Anchor + (input ? TutorialRouteGuide.InputFront(cell, facing) : TutorialRouteGuide.OutputFront(cell, facing));
-                Assert.IsTrue(area.Contains(front), $"{port.portType} belt tile {front} is buildable");
-                if (input) Assert.IsTrue(front.y == start.y && front.x > start.x, $"{start} runs straight to {front}");
-                else       Assert.IsTrue(front.x >= Demon.xMin && front.x < Demon.xMax && front.y < Demon.yMin, $"{front} runs straight up to the Demon");
-            }
+            Assert.IsTrue(BuildAreaRules.Area(0, 22, 22).Contains(synth));
+            Assert.AreNotEqual(SugarPool, synth);
+            Assert.IsTrue(PowerCoverageMath.FootprintWithinRadius(synth.x, synth.y, synth.x, synth.y,
+                SugarPool.x, SugarPool.y, SugarPool.x, SugarPool.y, so.reachTiles));
         }
 
         // After a prestige the world is still open but its research is not: the player is sent to study it again.
@@ -62,7 +49,7 @@ namespace MobileIdleBuilder.Tests
             var ids = Steps().Select(s => s.id).ToList();
             var research = Steps().Single(s => s.advanceCondition?.type == ConditionType.ResearchUnlocked);
             Assert.AreEqual("biology_lab", research.advanceCondition.researchId);
-            Assert.Less(ids.IndexOf(research.id), ids.IndexOf("bio_place_harvester"));
+            Assert.Less(ids.IndexOf(research.id), ids.IndexOf("bio_place_synth"));
         }
 
         // Closing a step's dialogue used to clear the step's own glow and the orientation of its spot.

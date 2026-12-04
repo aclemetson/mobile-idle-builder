@@ -284,6 +284,7 @@ namespace MobileIdleBuilder
         public int   outputDirection; // -1 = not a field-collector
         public int[] portFilters;     // Filter rules [facing, itemId, …] (PortFilterRules); null = none / defaults
         public int   stackSize;       // stream stack setting (StreamStack, Chemistry producers) 1-5; 0 = 1 (older saves)
+        public bool  keepOutput;      // living worlds: spare items go to the inventory instead of the Demon
         public int[] storageTargets;  // Storage loop list [itemId, count, …] (StorageRules); null = none
     }
 

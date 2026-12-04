@@ -17902,10 +17902,7 @@
       "is_entropy_sink": false,
       "footprint": [1, 1],
       "structure_kind": "MolecularSynthesizer",
-      "ports": [
-        { "port_type": "Input", "local_cell": [0, 0], "local_facing": "West" },
-        { "port_type": "Output", "local_cell": [0, 0], "local_facing": "South" }
-      ],
+      "reach_tiles": 4.0,
       "placement_rule": "Anywhere",
       "compatible_adjacent_categories": [],
       "compatible_fields": [],
@@ -17967,12 +17964,7 @@
       "is_entropy_sink": false,
       "footprint": [1, 1],
       "structure_kind": "MolecularSynthesizer",
-      "ports": [
-        { "port_type": "Input", "local_cell": [0, 0], "local_facing": "West" },
-        { "port_type": "Input", "local_cell": [0, 0], "local_facing": "North" },
-        { "port_type": "Input", "local_cell": [0, 0], "local_facing": "East" },
-        { "port_type": "Output", "local_cell": [0, 0], "local_facing": "South" }
-      ],
+      "reach_tiles": 4.0,
       "placement_rule": "Anywhere",
       "compatible_adjacent_categories": [],
       "compatible_fields": [],
@@ -18031,11 +18023,7 @@
       "is_entropy_sink": false,
       "footprint": [1, 1],
       "structure_kind": "MolecularSynthesizer",
-      "ports": [
-        { "port_type": "Input", "local_cell": [0, 0], "local_facing": "West" },
-        { "port_type": "Input", "local_cell": [0, 0], "local_facing": "East" },
-        { "port_type": "Output", "local_cell": [0, 0], "local_facing": "South" }
-      ],
+      "reach_tiles": 4.0,
       "placement_rule": "Anywhere",
       "compatible_adjacent_categories": [],
       "compatible_fields": [],
@@ -18092,10 +18080,7 @@
       "is_entropy_sink": false,
       "footprint": [1, 1],
       "structure_kind": "MolecularSynthesizer",
-      "ports": [
-        { "port_type": "Input", "local_cell": [0, 0], "local_facing": "West" },
-        { "port_type": "Output", "local_cell": [0, 0], "local_facing": "South" }
-      ],
+      "reach_tiles": 4.0,
       "placement_rule": "Anywhere",
       "compatible_adjacent_categories": [],
       "compatible_fields": [],
@@ -18674,6 +18659,7 @@
     },
     {
       "id": "world_biology",
+      "living_world": true,
       "display_name": "Biology",
       "unlock_cost": 0,
       "_note_gate": "Chem/Bio Biology track: the 10M + biochem_precursors gate lives on the biology_lab RESEARCH node; researching it opens this world (prereq_unlock_ids). unlock_cost is 0 because the research carries the cost.",
@@ -19696,26 +19682,20 @@
       "id": "bio_tut_welcome",
       "lines": [
         { "speaker_name": "The Architect", "text": "Welcome to the living world. The pools around you hold the molecules Chemistry taught you to make. Now they gather by themselves.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" },
-        { "speaker_name": "The Architect", "text": "Belts are back, and so is Maxwell's Demon. Let us grow your first carbohydrate.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
-      ]
-    },
-    {
-      "id": "bio_tut_harvester",
-      "lines": [
-        { "speaker_name": "The Architect", "text": "I have set aside enough entropy for your first two buildings. Start with an Organic Harvester on the Sugar Pool: it draws out glucose.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+        { "speaker_name": "The Architect", "text": "There are no belts here. Living things reach for their food, and Maxwell's Demon buys whatever is left over. Let us grow your first carbohydrate.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
       ]
     },
     {
       "id": "bio_tut_synth",
       "lines": [
-        { "speaker_name": "The Architect", "text": "Glucose is fuel. Chained together it becomes a carbohydrate, worth far more. The Biosynthesizer does the chaining.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+        { "speaker_name": "The Architect", "text": "The Biosynthesizer chains glucose into carbohydrates, worth far more. I have set aside the entropy for one. The ring shows how far it can reach: keep the Sugar Pool inside it.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
       ]
     },
     {
       "id": "bio_tut_next",
       "lines": [
         { "speaker_name": "The Architect", "text": "Your first carbohydrate. The other pools work the same way: peptides make protein, lipids make membranes, and nucleotides with ATP make nucleic acid.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" },
-        { "speaker_name": "The Architect", "text": "Send proteins, carbohydrates and membranes to the Demon and the path to Metallurgy opens. The bar at the top counts them. When you are ready, Cell Biology puts them together into the first cell.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+        { "speaker_name": "The Architect", "text": "Buildings feed each other too, so place them within reach. Sell proteins, carbohydrates and membranes and the path to Metallurgy opens: the bar at the top counts them.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
       ]
     },
     {
@@ -21122,12 +21102,9 @@
       "steps": [
         { "id": "bio_welcome", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "bio_tut_welcome"} },
         { "id": "bio_research", "hint": "Open Research and study the Biology Lab again.", "advance_condition": {"type": "ResearchUnlocked", "research_id": "biology_lab"}, "on_enter": {"pulse_button_id": "btn-research"} },
-        { "id": "bio_grant", "hint": "", "advance_condition": {"type": "Auto"}, "on_enter": {}, "reward_entropy": 1600000 },
-        { "id": "bio_place_harvester", "hint": "Place an Organic Harvester on the glowing Sugar Pool.", "advance_condition": {"type": "BuildingMin", "building_id": "organic_harvester", "min_count": 1}, "on_enter": {"dialogue_id": "bio_tut_harvester", "pulse_button_id": "btn-place-organic_harvester", "highlight_target": "spot:organic_harvester@3,3,1", "highlight_mode": "Full"} },
-        { "id": "bio_place_synth", "hint": "Place a Biosynthesizer on the glowing tile.", "advance_condition": {"type": "BuildingMin", "building_id": "biosynthesizer", "min_count": 1}, "on_enter": {"dialogue_id": "bio_tut_synth", "pulse_button_id": "btn-place-biosynthesizer", "highlight_target": "spot:biosynthesizer@9,3,2", "highlight_mode": "Full"} },
+        { "id": "bio_grant", "hint": "", "advance_condition": {"type": "Auto"}, "on_enter": {}, "reward_entropy": 1100000 },
+        { "id": "bio_place_synth", "hint": "Place a Biosynthesizer on the glowing tile.", "advance_condition": {"type": "BuildingMin", "building_id": "biosynthesizer", "min_count": 1}, "on_enter": {"dialogue_id": "bio_tut_synth", "pulse_button_id": "btn-place-biosynthesizer", "highlight_target": "spot:biosynthesizer@4,3,0", "highlight_mode": "Full"} },
         { "id": "bio_set_carbohydrate", "hint": "Tap the Biosynthesizer and set it to Carbohydrate.", "advance_condition": {"type": "BuildingRecipeSet", "building_id": "biosynthesizer", "recipe_id": 194}, "on_enter": {"highlight_target": "biosynthesizer", "highlight_mode": "VisualOnly"} },
-        { "id": "bio_link_synth", "hint": "Belt the Organic Harvester's output to the Biosynthesizer.", "advance_condition": {"type": "ConveyorLinked", "from_building_id": "organic_harvester", "building_id": "biosynthesizer", "min_count": 1}, "on_enter": {"pulse_button_id": "btn-place-conveyor", "highlight_target": "route:organic_harvester>biosynthesizer", "highlight_mode": "Full"} },
-        { "id": "bio_link_demon", "hint": "Belt the Biosynthesizer's output to Maxwell's Demon.", "advance_condition": {"type": "ConveyorLinked", "from_building_id": "biosynthesizer", "building_id": "maxwells_demon", "min_count": 1}, "on_enter": {"pulse_button_id": "btn-place-conveyor", "highlight_target": "route:biosynthesizer>maxwells_demon", "highlight_mode": "Full"} },
         { "id": "bio_first_carbohydrate", "hint": "The Biosynthesizer is chaining glucose. Wait for your first carbohydrate.", "advance_condition": {"type": "ItemCraftedMin", "items": [{"item_id": 166, "quantity": 1}]}, "on_enter": {"highlight_target": "biosynthesizer", "highlight_mode": "VisualOnly"} },
         { "id": "bio_next", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "bio_tut_next"} }
       ]

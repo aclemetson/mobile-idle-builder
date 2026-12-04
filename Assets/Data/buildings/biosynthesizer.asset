@@ -31,6 +31,7 @@ MonoBehaviour:
   baseOutputEV: 0
   influenceRadiusTiles: 0
   linkRadiusTiles: 0
+  reachTiles: 4
   isSpring: 0
   streamFlow: 0
   flowDraw: 0
@@ -52,13 +53,7 @@ MonoBehaviour:
   recipeModePrefixes: []
   footprint: {x: 1, y: 1}
   structureKind: 4
-  ports:
-  - portType: 0
-    localCell: {x: 0, y: 0}
-    localFacing: 3
-  - portType: 1
-    localCell: {x: 0, y: 0}
-    localFacing: 2
+  ports: []
   placementRule: 0
   compatibleAdjacentCategories: 
   compatibleFields: []

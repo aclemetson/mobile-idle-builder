@@ -30,6 +30,7 @@ MonoBehaviour:
   baseOutputEV: 0
   influenceRadiusTiles: 0
   linkRadiusTiles: 0
+  reachTiles: 0
   isSpring: 0
   streamFlow: 0
   flowDraw: 3

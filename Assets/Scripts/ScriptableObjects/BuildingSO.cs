@@ -69,6 +69,10 @@ namespace MobileIdleBuilder
         public float influenceRadiusTiles;
         public float linkRadiusTiles;
 
+        [Header("Living worlds (WorldSO.livingWorld, e.g. Biology)")]
+        [Tooltip("How far past its edge, in tiles, this building takes food from.")]
+        public float reachTiles;
+
         [Header("Streams (worlds with WorldSO.streamTransport, e.g. Chemistry)")]
         [Tooltip("Spring: the stream starts at this building's output and carries this much flow (L/s).")]
         public bool isSpring;

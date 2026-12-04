@@ -139,7 +139,17 @@ C1 shipped only the three *new* compounds (CO2, table salt, sulfuric acid). Wate
 
 ## World 3 — Biology
 
-> **Tutorial (2026-12-03):** `tutorial_biology` in `world_tutorials`, 10 steps: Harvester on the Sugar Pool (3,3), Biosynthesizer (9,3) set to Carbohydrate, belt to it, belt up to the Demon. The spots depend on `site_bio_lab`'s seeded fields and the 14x14 start area (`BiologyTutorialTests`). `bio_research` passes by itself on a first arrival; after a prestige it sends the player to study the Biology Lab again. Play it with `block fresh bio_cells`, then `visit return`.
+> **Tutorial (2026-12-03):** `tutorial_biology` in `world_tutorials`, 7 steps: place a Biosynthesizer beside the Sugar Pool (4,3), set it to Carbohydrate, wait for the first one. The spot depends on `site_bio_lab`'s seeded fields and the 14x14 start area (`BiologyTutorialTests`). `bio_research` passes by itself on a first arrival; after a prestige it sends the player to study the Biology Lab again. Play it with `block fresh bio_cells`, then `visit return`.
+
+**Feeding by reach (2026-12-03, step 1 of the living world, c4).** `world_biology.living_world = true` (`WorldSO.livingWorld`) replaces belts:
+
+- **Pools** produce by themselves: `LivingPools` puts a free `organic_harvester` on every visible pool, so pools save, upgrade and earn offline like any harvester. They can't be removed (that would refund entropy never spent) or moved.
+- **Reach**: `buildings[].reach_tiles` (4 on the four Biology crafters), measured like power coverage. `FeedingSystem` shares items in turns between everything in reach with room. A building in a living world never takes from the player's inventory.
+- **Spare items** go to the Demon's input, so `EntropySinkSystem` pays for them and counts Metallurgy deliveries. The inspector's Keep (`BuildingSaveData.keepOutput`) sends them to the inventory instead.
+- **Hidden in Biology**: the belt button, harvesters, Filter and Storage. Belts in older Biology saves are removed on load.
+- **Offline**: `LivingIdleAnalyzer` (picked in `GridSaveService.RebuildIdleSnapshot`) settles the shares between buildings. Checked against live play: within 2%.
+- **Drawn** by `FeedingVisualizer`: each delivery is the item flying from maker to eater.
+- **Not built yet:** strains, mutations and the Gene Lab.
 
 **Unlock (BUILT):** `biology_lab` research, **10M e**, prereq `biochem_precursors`. `world_biology.prereq_unlock_ids = ["biology_lab"]`, `unlock_cost 0`. Opens the Biology world + `site_bio_lab` + Organic Harvester + Biosynthesizer. `ResearchBranch.Biology` added; `ItemCategory.Biomolecule`/`CellPart`/`Organism` added (full split).
 

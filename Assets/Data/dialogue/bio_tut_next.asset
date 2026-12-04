@@ -21,9 +21,9 @@ MonoBehaviour:
     highlightTarget: 
     action: 
   - speakerName: The Architect
-    text: Send proteins, carbohydrates and membranes to the Demon and the path to
-      Metallurgy opens. The bar at the top counts them. When you are ready, Cell
-      Biology puts them together into the first cell.
+    text: 'Buildings feed each other too, so place them within reach. Sell proteins,
+      carbohydrates and membranes and the path to Metallurgy opens: the bar at the
+      top counts them.'
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

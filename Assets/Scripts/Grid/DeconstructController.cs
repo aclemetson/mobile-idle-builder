@@ -250,6 +250,13 @@ namespace MobileIdleBuilder
                 return;
             }
 
+            if (LivingPools.IsPool(_em, e))
+            {
+                InventoryPopupController.NotifyWarning(Loc.Ui("Pools can't be removed."));
+                ClearHover();
+                return;
+            }
+
             long  spent  = DemolishRefund.EntropySpent(so, bd.UpgradeLevel, bd.StorageUpgradeLevel,
                                                        bd.InputUpgradeLevel, CostReduction());
             float frac   = DemolishRefund.Fraction(

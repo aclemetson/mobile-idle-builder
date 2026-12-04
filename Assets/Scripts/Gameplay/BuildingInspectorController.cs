@@ -221,7 +221,7 @@ namespace MobileIdleBuilder
             if (!ScreenToWorldGround(screenPos, out Vector3 worldPos)) return false;
 
             var e = FindBuildingAtWorld(worldPos);
-            if (e == Entity.Null || _em.HasComponent<DemonTag>(e)) return false;
+            if (e == Entity.Null || _em.HasComponent<DemonTag>(e) || LivingPools.IsPool(_em, e)) return false;
             found = e;
             return true;
         }

@@ -337,6 +337,7 @@ namespace MobileIdleBuilder.Editor
         public float                  base_power_cost_ev         = 0f;
         public bool                   power_cost_is_dynamic      = false;
         public float                  base_output_ev             = 0f;
+        public float                  reach_tiles                = 0f;      // living worlds: how far it takes food from
         public float                  influence_radius_tiles     = 0f;
         public float                  link_radius_tiles          = 0f;
         public float                  base_output_rate           = 1f;
@@ -467,6 +468,7 @@ namespace MobileIdleBuilder.Editor
         public List<string>   prereq_unlock_ids = new();  // research/item ids that gate the unlock
         public bool           unlock_by_tasks   = false;  // world_tasks for this world must be finished (Chemistry gate)
         public bool           stream_transport  = false;  // belts become water streams: side pickup, flow budget, no eV power (Chemistry)
+        public bool           living_world      = false;  // no belts: buildings feed by reach, pools produce by themselves (Biology)
         public List<string>   site_ids          = new();  // member site ids (flat global site list), in order
         public WorldThemeJson theme;                       // map palette/tint (optional; null = defaults)
 

@@ -789,6 +789,15 @@ namespace MobileIdleBuilder
                 buildingVisualizer?.HighlightBuildingsInRange(cell.x, cell.y, fp.x, fp.y, radius);
                 ShowConnectionPreview(cell, fp, center, cs);
             }
+            else if (_pending.building != null && _pending.building.reachTiles > 0f)
+            {
+                // Living worlds: the ring is how far it takes food from; buildings it would touch light up.
+                float cs     = gridRenderer.CellSize;
+                var   center = new Vector3((cell.x + (fp.x - 1) * 0.5f) * cs, 0f, (cell.y + (fp.y - 1) * 0.5f) * cs);
+                float reach  = _pending.building.reachTiles;
+                EnsureRadiusIndicator().Show(center, (reach + Mathf.Max(fp.x, fp.y) * 0.5f) * cs, RadiusRingColor);
+                buildingVisualizer?.HighlightBuildingsInRange(cell.x, cell.y, fp.x, fp.y, reach);
+            }
             else if (_pending.building != null && _pending.building.requiresPower)
             {
                 // Powered consumer: show every linked node's coverage; the ghost is amber outside it (#302).

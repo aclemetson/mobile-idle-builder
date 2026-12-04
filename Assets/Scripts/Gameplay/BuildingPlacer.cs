@@ -50,7 +50,8 @@ namespace MobileIdleBuilder
         public bool PlaceBuilding(int gridX, int gridY, BuildingSO building, RecipeSO recipe,
                                   int? outputDirection = null, int rotation = 0, bool flipped = false,
                                   int speedLevel = 1, int storageLevel = 1, int inputLevel = 1,
-                                  int[] portFilters = null, int stackSize = 1, int[] storageTargets = null)
+                                  int[] portFilters = null, int stackSize = 1, int[] storageTargets = null,
+                                  bool keepOutput = false)
         {
             int fw = 1, fh = 1;
             var baseFootprint = new UnityEngine.Vector2Int(1, 1);
@@ -223,6 +224,13 @@ namespace MobileIdleBuilder
                 // Its products ride the stream in stacks of this many (1-5) once stacking is researched.
                 _em.AddComponentData(entity, new StreamStack { Size = (byte)StreamStackRules.Clamp(stackSize) });
             }
+
+            // Living worlds: no belts, so everything feeds by reach (FeedingSystem).
+            if (building != null && !building.isEntropySink && WorldRules.IsLivingWorld(_em))
+                _em.AddComponentData(entity, new LivingBuilding
+                {
+                    Reach = building.reachTiles, Keep = (byte)(keepOutput ? 1 : 0)
+                });
 
             if (hasPorts)
             {
