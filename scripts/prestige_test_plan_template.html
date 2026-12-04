@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prestige Test Plan</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+/* VOICE a working test sheet
+   IDEA a transit line: each wall is a station, coloured by its world
+   PICTURE the line, filling in as runs are ticked off
+   COLOUR white, black, one line colour per world
+   TYPE Figtree   LAYOUT title, line, table; rows stack on narrow screens */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#f1f3f6);--soft:light-dark(#555d68,#a9b2bf);--line:light-dark(#d5d9df,#333b47);--field:light-dark(#f4f5f7,#1a2029);--focus:light-dark(#0a5cff,#7aa8ff)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1320px;margin:auto;padding:28px max(2.5vw,16px) 60px}
+h1{font-size:clamp(32px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px}
+p{margin:0 0 10px;max-width:70ch}
+code{font:600 14px/1.4 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+#status{color:var(--soft);min-height:1.5em}
+#status.err{color:light-dark(#b3150d,#ff9a92);font-weight:600}
+.Physics{--w:#0a5cff}.Chemistry{--w:#e0302a}.Biology{--w:#00a05a}.Metallurgy{--w:#ffb400}.Engineering{--w:#8a4fd0}
+.map{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));margin:24px 0 30px;padding:0;list-style:none}
+.map a{display:block;position:relative;height:124px;color:inherit;text-decoration:none;font-size:13px}
+.map a::before{content:"";position:absolute;left:0;right:0;top:10px;height:8px;background:var(--w)}
+.map i{position:absolute;left:calc(50% - 14px);top:0;width:28px;height:28px;border-radius:50%;border:6px solid var(--w);background:var(--bg)}
+.map .done i{background:var(--w)}
+.map span{position:absolute;left:50%;top:36px;transform-origin:0 0;transform:rotate(42deg);white-space:nowrap}
+.map li:nth-last-child(-n+2) span{left:auto;right:0;transform:none;top:38px;white-space:normal;text-align:center;width:100%}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:14px;padding:8px 10px;border-bottom:3px solid var(--ink)}
+td{vertical-align:top;padding:16px 10px;border-bottom:1px solid var(--line)}
+td:first-child{border-left:8px solid var(--w)}
+tr{scroll-margin-top:12px}
+tr.done td{background:var(--field)}
+label.tick{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:800;font-size:20px;line-height:1.15;cursor:pointer}
+.tick input{width:26px;height:26px;flex:none;accent-color:var(--w)}
+small{font-size:14px;color:var(--soft);display:block}
+b.big{font-size:20px;font-weight:800;white-space:nowrap}
+ul.buy{list-style:none;margin:6px 0;padding:0;font-size:14px}
+ul.buy li{display:flex;justify-content:space-between;gap:10px}
+ul.buy li.need{font-weight:800}
+.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;background:var(--field);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:6px 10px;cursor:pointer;text-align:left}
+button:hover{border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.in{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.in label{font-size:14px;color:var(--soft)}
+.in .wide{grid-column:1/-1}
+input[type=text],textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--soft);border-radius:6px;padding:8px;min-height:44px}
+textarea{min-height:96px;resize:vertical;display:block}
+details{font-size:14px;margin-top:6px}
+summary{cursor:pointer;min-height:32px;padding-top:5px}
+.how{margin:0 0 20px;padding-left:22px;max-width:75ch}
+col.a{width:17%}col.b{width:20%}col.c{width:24%}col.d{width:10%}
+#extra{margin-top:28px;max-width:760px}
+@media(max-width:980px){
+ table,tbody{display:block}colgroup,thead{display:none}
+ tr{display:grid;grid-template-columns:1fr 1fr;border-left:8px solid var(--w);border-bottom:1px solid var(--line);padding:10px 0}
+ td,td:first-child{border:0;padding:8px 12px}
+ td:nth-child(1),td:nth-child(5){grid-column:1/-1}
+ td:nth-child(4){grid-column:1}td:nth-child(3){grid-row:2/4;grid-column:2}
+ .map span{display:none}.map a{height:34px}.map i{width:20px;height:20px;border-width:5px;left:calc(50% - 10px);top:4px}
+}
+@media(max-width:560px){tr,td{display:block}}
+</style></head><body><main>
+<h1>Prestige test plan</h1>
+<p id="status" role="status">Loading your notes…</p>
+<ol class="map" id="map" aria-label="Walls in order"></ol>
+<ol class="how">
+<li>Type the run's command in the dev console. You start that run with all the prestige currency earned so far and nothing bought.</li>
+<li>Buy the upgrades listed. The ones in bold are required to get through the wall.</li>
+<li>Play to the goal. <code>time 20</code> speeds the game up. Use <code>time off</code> while you build, or your building time counts 20 times over.</li>
+<li><code>prestige snapshot status</code> shows the game time so far. <code>visit return</code> goes back to the game you had before your first jump.</li>
+</ol>
+<p><small>Times are estimates for active play. They assume five buildings on your newest recipe and managers that double your income from run 10 on, so expect up to twice as long without managers. Biology's balance isn't final, so runs 25 and up may change.</small></p>
+<table><colgroup><col class="a"><col class="b"><col class="c"><col class="d"><col></colgroup>
+<thead><tr><th>Wall to break</th><th>Goal for the run</th><th>Prestige currency and upgrades</th><th>Game time</th><th>Your results</th></tr></thead><tbody id="rows"></tbody></table>
+<div id="extra" class="in"><label class="wide">Anything else<textarea id="general-notes" data-id="general" data-f="notes"></textarea></label></div>
+</main>
+<script>{
+const DATA=/*DATA*/null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const $=id=>document.getElementById(id);
+const n=v=>Number(v).toLocaleString("en-US");
+const short=v=>{for(const [d,u] of [[1e12,"T"],[1e9,"B"],[1e6,"M"],[1e3,"K"]])if(v>=d)return (v/d).toPrecision(3).replace(/\.0+$/,"")+u;return String(v)};
+const time=h=>h<1?Math.round(h*60)+" min":h.toFixed(1).replace(".0","")+" h";
+const cls=r=>r.world.split(" ").pop();
+$("map").innerHTML=DATA.runs.map(r=>`<li class="${cls(r)}" id="stop-${r.id}"><a href="#run-${r.run}" aria-label="Run ${r.run}, ${esc(r.wall)}"><i></i><span>${esc(r.wall)}</span></a></li>`).join("");
+$("rows").innerHTML=DATA.runs.map(r=>{
+ const spent=r.buy.reduce((s,b)=>s+b.cost,0), cmd=`prestige snapshot ${r.run-1}`;
+ return `<tr class="${cls(r)}" id="run-${r.run}" data-run="${r.id}">
+<td><label class="tick"><input type="checkbox" id="done-${r.id}" data-id="${r.id}" data-f="done">${esc(r.wall)}</label><small>Run ${r.run}, after ${r.run-1} prestiges</small><p></p><button type="button" data-copy="${cmd}"><code>${cmd}</code><small>Copy</small></button></td>
+<td><small>Net worth</small><b class="big">${short(r.worth)}</b><small>World</small><strong>${esc(r.goalWorld)}</strong><small>Prestige after researching</small><strong>${esc(r.target)}</strong><small>You earn about ${n(r.earns)} prestige currency</small><details><summary>${r.research.length} new research</summary>${r.research.map(esc).join(", ")}</details></td>
+<td><small>To spend</small><b class="big">${n(r.currency)}</b><ul class="buy">${r.buy.map(b=>`<li class="${b.need?"need":""}"><span>${esc(b.name)} ${b.level}</span><span class="num">${n(b.cost)}</span></li>`).join("")}</ul><small>${n(r.currency-spent)} left over</small></td>
+<td><b class="big">${time(r.hours)}</b><small>${time(r.hours/20)} at 20x</small></td>
+<td><div class="in"><label>Game time taken<input type="text" id="hours-${r.id}" data-id="${r.id}" data-f="hours"></label><label>Net worth reached<input type="text" id="worth-${r.id}" data-id="${r.id}" data-f="worth"></label><label class="wide">Notes<textarea id="notes-${r.id}" data-id="${r.id}" data-f="notes"></textarea></label></div></td></tr>`}).join("");
+
+const fields=[...document.querySelectorAll("[data-f]")], runOf=Object.fromEntries(DATA.runs.map(r=>[r.id,r.run]));
+const timers={}, busy={}, dirty=new Set();
+let db=null, loaded=false;
+const say=(t,err)=>{$("status").textContent=t;$("status").className=err?"err":""};
+const progress=()=>{
+ let k=0;
+ for(const r of DATA.runs){const d=$("done-"+r.id).checked;k+=d;$("stop-"+r.id).classList.toggle("done",d);$("run-"+r.run).classList.toggle("done",d)}
+ return `${k} of ${DATA.runs.length} walls tested.`;
+};
+const lock=on=>fields.forEach(f=>f.disabled=on);
+async function save(id){
+ clearTimeout(timers[id]);
+ if(!db||!dirty.has(id)||busy[id])return;
+ busy[id]=true;dirty.delete(id);
+ const doc={run:runOf[id]||0,plan:DATA.generated,savedAt:new Date().toISOString()};
+ for(const f of fields)if(f.dataset.id===id)doc[f.dataset.f]=f.type==="checkbox"?f.checked:f.value;
+ let ok=true;
+ try{await db.doc("runs/"+id).set(doc);if(!dirty.size)say(progress()+" Saved.")}
+ catch(e){ok=false;dirty.add(id);say("Not saved. Your text is still here; edit it again to retry.",true)}
+ busy[id]=false;
+ if(ok&&dirty.has(id))save(id);
+}
+document.addEventListener("input",e=>{
+ const id=e.target.dataset?.id;if(!id)return;
+ dirty.add(id);say(progress()+" Saving…");clearTimeout(timers[id]);
+ timers[id]=setTimeout(()=>save(id),e.target.type==="checkbox"?0:900);
+});
+document.addEventListener("change",e=>{if(e.target.dataset?.id)save(e.target.dataset.id)});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)[...dirty].forEach(save)});
+document.addEventListener("click",async e=>{
+ const b=e.target.closest("[data-copy]");if(!b)return;
+ const s=b.querySelector("small");
+ try{await navigator.clipboard.writeText(b.dataset.copy);s.textContent="Copied"}catch(_){s.textContent="Select the text to copy it"}
+ setTimeout(()=>s.textContent="Copy",1800);
+});
+lock(true);progress();
+(async()=>{
+ try{db=window.claude?.use?await window.claude.use("db"):null}catch(e){db=null}
+ if(!db){say("Notes can't be saved here. Open this page on claude.ai while signed in.",true);return}
+ const slow=setTimeout(()=>say("Still loading your notes…",true),10000);
+ db.collection("runs").onSnapshot(q=>{
+  if(!loaded&&q.metadata.fromCache)return;   // wait for the real notes before allowing edits
+  clearTimeout(slow);
+  for(const d of q.docs){
+   if(dirty.has(d.id)||busy[d.id])continue;
+   const v=d.data();
+   for(const f of fields)if(f.dataset.id===d.id&&f!==(f.type==="checkbox"?null:document.activeElement)){
+    if(f.type==="checkbox")f.checked=v.done===true;else f.value=String(v[f.dataset.f]??"");
+   }
+  }
+  const p=progress();
+  if(!loaded){loaded=true;lock(false);say(p)}
+ },()=>{clearTimeout(slow);lock(true);say("Notes stopped syncing. Reload the page to keep editing.",true)});
+})();
+}</script></body></html>

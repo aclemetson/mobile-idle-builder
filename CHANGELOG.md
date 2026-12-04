@@ -71,7 +71,11 @@ Building and belt editing that works with fingers, a startup that keeps your acc
 - **Saves**: a signed-in account's save is never marked as a guest save, so it can't move into another account (#700).
 - **iOS**: app privacy manifest, and the build fails if the ad-privacy entries are missing (#701).
 - **QA lane**: a QA build variant and workflow, off until its setup is done (#703). QA and production builds compile again (#708).
-- **Tester tools**: Discord `/wipe` resets internal testers' progress at a set time (#708); game speed and prestige snapshots in the dev console (#699).
+- **Tester tools**: Discord `/wipe` resets internal testers' progress at a set time (#708); game speed and prestige snapshots in the dev console (#699). A prestige test plan page lists every run that breaks a wall.
+
+### Biology (c1 and c4, December 2026)
+- **Living world**: Biology starts empty, buildings feed by reach instead of belts, and floating ATP powers each craft (#717). New tutorial up to the first Glycoprotein (#716, #717).
+- **The climb**: from the first bacterium to early humans, who open Metallurgy. Population is retired and refunded (#718).
 
 ### Fixes
 - The Research header no longer disappears in list mode, and no panel header shrinks under a long list (#499, #521).

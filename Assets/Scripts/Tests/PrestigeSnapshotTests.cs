@@ -109,6 +109,21 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(2, from.prestigeCount, "the source save is not modified");
         }
 
+        // The tester buys the plan's levels in the shop, so their tiers must be open and the currency enough.
+        [Test]
+        public void EverySnapshot_CanBuyItsPlanInTheShop()
+        {
+            foreach (var snap in PrestigeSnapshotData.Snapshots.Skip(1))
+            {
+                var save   = Build(snap.PrestigesDone, false);
+                var levels = BlockStartPresets.ParseLevels(snap.PlanLevels);
+                foreach (var id in levels.Keys)
+                    Assert.IsTrue(ShopTiers.IsOpen(PersistentUpgradeService.FindDef(id), save.prestigeShopTier),
+                                  $"snapshot {snap.PrestigesDone}: {id} is locked (tier {save.prestigeShopTier} open)");
+                Assert.LessOrEqual(BlockStartPresets.CurrencySpent(levels), save.prestigeCurrency, $"snapshot {snap.PrestigesDone}");
+            }
+        }
+
         [Test]
         public void Plan_OwnsTheModelsLevels_PaidFromTheCurrency()
         {

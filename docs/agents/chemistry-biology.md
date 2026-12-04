@@ -152,7 +152,7 @@ C1 shipped only the three *new* compounds (CO2, table salt, sulfuric acid). Wate
 - **Offline**: `LivingIdleAnalyzer` (picked in `GridSaveService.RebuildIdleSnapshot`) settles the shares between buildings. Checked against live play: within 2%.
 - **Drawn** by `FeedingVisualizer`: each delivery is the item flying from maker to eater.
 - **Research**: `biology_lab` -> `bio_proteins` -> `bio_glycoproteins` (Cell Assembler) -> `bio_membranes` -> `bio_nucleic_acids` -> `cell_biology` -> `bio_endosymbiosis` (Tissue Culture, ATP harvesters twice as fast) -> `multicellular_life` -> `bio_animals` (Bioreactor) -> `bio_land_animals` -> `bio_mammals` -> `ecosystems` -> `bio_early_humans`. The nodes cost together what the four old ones did (`REPRICE` in `scripts/wall_gates.py`).
-- **Next:** evolving (generations and mutations), Biology's own building looks, balance, then the Gene Lab. `scripts/apply_item_timeline.py`, `item_timeline.py` and the run plan in `prestige_plan.py` don't know these changes: edit `game_data.json` and `docs/balance/item-timeline-plan.json` directly.
+- **Next:** evolving (generations and mutations), Biology's own building looks, balance, then the Gene Lab. `scripts/apply_item_timeline.py` and `item_timeline.py` don't know these changes: edit `game_data.json` and `docs/balance/item-timeline-plan.json` directly.
 
 **Unlock (BUILT):** `biology_lab` research, **10M e**, prereq `biochem_precursors`. `world_biology.prereq_unlock_ids = ["biology_lab"]`, `unlock_cost 0`. Opens the Biology world + `site_bio_lab` + Organic Harvester + Biosynthesizer. `ResearchBranch.Biology` added; `ItemCategory.Biomolecule`/`CellPart`/`Organism` added (full split).
 
