@@ -204,6 +204,15 @@ namespace MobileIdleBuilder
                     BeltSplitCard.Show(root, _conveyorPlacer, belt.Value);
                 }
                 else if (field.HasValue) placementController.BeginFieldMove(field.Value);
+                else if (placementController.CanCarryFields(entity, out string name))
+                {
+                    // A harvester (or extractor) on its field: move it alone, or with the field under it.
+                    var pc = placementController;
+                    ConfirmPrompt.Choose(BuildingPlacementController.MoveChoiceTitle(name),
+                        BuildingPlacementController.MoveChoiceMessage(name),
+                        BuildingPlacementController.MoveBuildingOnly(name),     () => pc.BeginEdit(entity),
+                        BuildingPlacementController.MoveBuildingAndField(name), () => pc.BeginEdit(entity, withFields: true));
+                }
                 else placementController.BeginEdit(entity);
                 return;
             }

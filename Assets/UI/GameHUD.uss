@@ -1523,6 +1523,16 @@
     padding: 0 var(--spacing-md);
 }
 
+/* A choice (ConfirmPrompt.Choose): three full-width buttons, the first choice on top and Cancel last. */
+.confirm-prompt__buttons--stacked {
+    flex-direction: column-reverse;
+}
+
+.confirm-prompt__buttons--stacked .confirm-prompt__btn {
+    flex-grow: 0;
+    margin: var(--spacing-xs) 0;
+}
+
 /* Optional checkbox under the message (e.g. "Don't ask again" on the notification opt-in). */
 .confirm-prompt__checkbox {
     align-self: center;

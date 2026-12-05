@@ -159,6 +159,36 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(0, _ctl.CurrentRotation, "Rotating a non-rotatable building must leave rotation at 0");
         }
 
+        // ── Build mode stays on between placements ───────────────────────────
+
+        [Test]
+        public void KeepsBuilding_WhileTheNextOneIsAffordable()
+        {
+            Assert.IsTrue(BuildingPlacementController.KeepsBuilding(false, 100, 100));
+            Assert.IsTrue(BuildingPlacementController.KeepsBuilding(false, 0, 0), "a free harvester");
+            Assert.IsFalse(BuildingPlacementController.KeepsBuilding(false, 99, 100), "can't pay for another");
+            Assert.IsFalse(BuildingPlacementController.KeepsBuilding(true, 1000, 100), "the tutorial places one at a time");
+        }
+
+        // ── Moving a harvester with its field ────────────────────────────────
+
+        [Test]
+        public void FootprintCellsOf_ListsXThenY_SoCarriedFieldsKeepTheirOrder()
+        {
+            CollectionAssert.AreEqual(new[] { new Vector2Int(2, 5), new Vector2Int(3, 5) },
+                BuildingPlacementController.FootprintCellsOf(new Vector2Int(2, 5), new Vector2Int(2, 1)), "a Nucleon Harvester side by side");
+            CollectionAssert.AreEqual(new[] { new Vector2Int(2, 5), new Vector2Int(2, 6) },
+                BuildingPlacementController.FootprintCellsOf(new Vector2Int(2, 5), new Vector2Int(1, 2)), "turned upright");
+        }
+
+        [Test]
+        public void CanCarryFields_IsFalseWithoutAPlacedBuilding()
+        {
+            Assert.IsFalse(_ctl.CanCarryFields(Unity.Entities.Entity.Null, out var name));
+            Assert.IsNull(name);
+            Assert.IsFalse(_ctl.IsCarryingFields);
+        }
+
         // ── Not placing: CanRotate guards against null pending ────────────────
 
         [Test]
