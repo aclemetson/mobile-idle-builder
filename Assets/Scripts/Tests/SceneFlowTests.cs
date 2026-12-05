@@ -31,12 +31,13 @@ namespace MobileIdleBuilder.Tests
         // Company logo on the splash
         // ================================================================
 
-        [Test]
-        public void SplashScene_ReferencesBothLogoClips()
+        // Raw files, not imported VideoClips: the iOS build runs Unity on Linux, which cannot import H.264 .mp4.
+        [TestCase(SplashScreenController.PortraitFile)]
+        [TestCase(SplashScreenController.LandscapeFile)]
+        public void SplashLogo_ClipShipsInStreamingAssets(string file)
         {
-            var deps = UnityEditor.AssetDatabase.GetDependencies("Assets/Scenes/SplashScene.unity", true);
-            CollectionAssert.Contains(deps, "Assets/Art/Splash/logo_portrait.mp4");
-            CollectionAssert.Contains(deps, "Assets/Art/Splash/logo_landscape.mp4");
+            Assert.IsTrue(System.IO.File.Exists(System.IO.Path.Combine(Application.dataPath, "StreamingAssets", file)), file);
+            StringAssert.EndsWith("/" + file, SplashScreenController.ClipUrl(file));
         }
 
         // Phones, tablets and desktop windows, in both orientations.

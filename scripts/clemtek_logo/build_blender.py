@@ -31,7 +31,7 @@ DEPTH = 0.42             # letter thickness
 CHAMFER = 0.085
 
 # width, height, lens, where the swoop starts, how high the sword hangs before the drop.
-# "portrait" and "landscape" are the game's splash clips (Assets/Art/Splash), kept within the
+# "portrait" and "landscape" are the game's splash clips (Assets/StreamingAssets/Splash), kept within the
 # 1920x1088 H.264 limit of cheap Android decoders. SplashLogoPlayer.cs knows how much of each frame the logo fills.
 FORMATS = {
     "wide": (1920, 1080, 85, (-6.5, -9, 8), 3.6),
