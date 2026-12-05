@@ -6,7 +6,7 @@
 
 ## The one true document
 
-`Assets/UI/GameHUD.uxml` is the ONLY gameplay HUD loaded at runtime (via `UIDocument` on the HUD GameObject in GameScene). `SplashScreen.uxml` and `LoadingScreen.uxml` cover their own scenes (the splash also hosts the maintenance and update-prompt panels; see `feature-flags.md`). **Any other UXML file is suspect — grep that it is loaded before editing it** (CLAUDE.md rule; standalone modal UXMLs have burned us before).
+`Assets/UI/GameHUD.uxml` is the ONLY gameplay HUD loaded at runtime (via `UIDocument` on the HUD GameObject in GameScene). `SplashScreen.uxml` (company logo) and `LoadingScreen.uxml` (title screen with the loading bar) cover their own scenes; the title screen also hosts the maintenance and update-prompt panels (see `feature-flags.md`). **Any other UXML file is suspect — grep that it is loaded before editing it** (CLAUDE.md rule; standalone modal UXMLs have burned us before).
 
 ### Verified element inventory in GameHUD.uxml (by `name=`)
 
@@ -62,7 +62,7 @@ Covered by `TutorialSellPolicyTests`.
 
 ## Landscape and panel docking (2026-11-19)
 
-- **Scale:** `UIScaler.ScaleForScreen` scales from the screen's SHORT side and re-applies when the screen size changes, so the HUD is 540 units on its short side in either orientation (by width, a landscape launch gave a 540x250 HUD). `SplashScreenController` uses the same call.
+- **Scale:** `UIScaler.ScaleForScreen` scales from the screen's SHORT side and re-applies when the screen size changes, so the HUD is 540 units on its short side in either orientation (by width, a landscape launch gave a 540x250 HUD).
 - **Landscape:** `HUDController.QueryElements` toggles `hud--landscape` on `#root` when it is wider than tall (`IsLandscape`). In `GameHUD.uss` that turns every `.slide-panel` into a right-hand side sheet under the top bar (`left: 40%`; `#research-panel` 24%), and lays the research tree out side by side: tree left, `.rt-detail` card right.
 - **Docking:** `HUDController.RefreshPanelDocking` (per frame, from `RefreshBannerClearance`) moves the `tutorial-hint-restore` pill and the `dialogue-box` onto the map beside an open slide panel: above it in portrait, left of it in landscape. `PanelDock.For` picks the strip, and the piece keeps its USS place when the strip is too small. The docked dialogue gets `dialogue-box--docked` (smaller text). Before this the pill sat on the research Start and craft-queue Cancel buttons. Covered by `PanelDockTests`.
 - **Research tree pan:** `ResearchTreeView.ClampAxis` pins content that fits to the top/left edge and stops larger content at the viewport edges. Centring a node in a two-row tree had left a third of the viewport empty above it.

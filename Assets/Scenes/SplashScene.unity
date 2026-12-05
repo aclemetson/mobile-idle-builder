@@ -286,9 +286,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7899ad583a80f004a9cb46925c0a7fbd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.SplashScreenController
-  totalDuration: 2
-  fadeInDuration: 0.5
-  maintenanceTimeoutSeconds: 4
   logoPortrait: {fileID: 32900000, guid: d6b4284a8be7dde4492516467f15ce01, type: 3}
   logoLandscape: {fileID: 32900000, guid: e2e38943aa8a1dc408fc502c54d24eb9, type: 3}
 --- !u!114 &1888732971

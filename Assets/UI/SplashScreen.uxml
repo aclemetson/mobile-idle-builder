@@ -1,37 +1,8 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
-    <Style src="tokens.uss" />
     <Style src="SplashScreen.uss" />
 
-    <ui:VisualElement name="splash-root" class="splash-root">
-
-        <ui:VisualElement name="splash-content" class="splash-content">
-            <ui:Label name="splash-title"    text="QUANTUM FOUNDRY"          class="splash-title" />
-            <ui:VisualElement                                                  class="splash-rule" />
-            <ui:Label name="splash-tagline"  text="Build. Collapse. Repeat." class="splash-tagline" />
-        </ui:VisualElement>
-
-        <ui:VisualElement name="maintenance-panel" class="maintenance-panel hidden">
-            <ui:Label  name="maintenance-title"   text="Under Maintenance" class="maintenance-title" />
-            <ui:Label  name="maintenance-message" text=""                  class="maintenance-message" />
-            <ui:Label  name="maintenance-time"    text=""                  class="maintenance-time" />
-            <ui:Button name="btn-maintenance-retry" text="Retry"           class="maintenance-retry-btn" />
-        </ui:VisualElement>
-
-        <!-- Boot-time update prompt (AppUpdateCheck). Reuses the maintenance panel's layout and styles. -->
-        <ui:VisualElement name="update-panel" class="maintenance-panel hidden">
-            <ui:Label  name="update-title"     text="Update Available" class="maintenance-title" />
-            <ui:Label  name="update-message"   text=""                 class="maintenance-message" />
-            <ui:Label  name="update-versions"  text=""                 class="maintenance-time" />
-            <ui:VisualElement class="update-buttons">
-                <ui:Button name="btn-update"       text="Update" class="maintenance-retry-btn" />
-                <ui:Button name="btn-update-later" text="Later"  class="maintenance-retry-btn update-later-btn" />
-            </ui:VisualElement>
-        </ui:VisualElement>
-
-        <!-- Company logo (SplashLogoPlayer). Last, so it covers everything while it plays. -->
-        <ui:VisualElement name="splash-logo" class="splash-logo hidden">
-            <ui:VisualElement name="splash-logo-video" class="splash-logo__video" picking-mode="Ignore" />
-        </ui:VisualElement>
-
+    <!-- Company logo (SplashLogoPlayer) on black. The title screen that follows is LoadingScreen.uxml. -->
+    <ui:VisualElement name="splash-logo" class="splash-logo">
+        <ui:VisualElement name="splash-logo-video" class="splash-logo__video" picking-mode="Ignore" />
     </ui:VisualElement>
 </ui:UXML>
