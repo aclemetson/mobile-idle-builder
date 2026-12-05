@@ -23,6 +23,8 @@ MonoBehaviour:
     quantity: 1
   - item: {fileID: 11400000, guid: 5eb818a4a52b9cf43b5ba266095f0d45, type: 2}
     quantity: 1
+  - item: {fileID: 11400000, guid: 27311c642d5f3e24b997dd140d37651c, type: 2}
+    quantity: 1
   neutronAdjustment: []
   outputItem: {fileID: 11400000, guid: e9d4fd82ea10f0747bcd10d5cc822c97, type: 2}
   outputQuantity: 1

@@ -106,6 +106,7 @@ namespace MobileIdleBuilder
         public PlacementRule placementRule;
         public BuildingCategory[] compatibleAdjacentCategories;
         public string[] compatibleFields;   // field-type ids this building can be placed on (see FieldTypes)
+        public string[] fieldLayout;        // optional: the field type under each tile, one row per local y ("Quark,Quark"); see FieldLayout
         public string world;                // world id this building is built in ("" = every world); WorldGate
 
         [Header("Economy")]

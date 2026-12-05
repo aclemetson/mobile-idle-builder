@@ -60,6 +60,7 @@ MonoBehaviour:
   compatibleAdjacentCategories: 
   compatibleFields:
   - Quark
+  fieldLayout: []
   world: world_physics
   entropyCost: 500
   baseMaxOutputItems: 20

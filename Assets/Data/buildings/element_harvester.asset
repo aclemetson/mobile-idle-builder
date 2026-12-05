@@ -63,6 +63,7 @@ MonoBehaviour:
   compatibleAdjacentCategories: 
   compatibleFields:
   - Element
+  fieldLayout: []
   world: world_chemistry
   entropyCost: 5000
   baseMaxOutputItems: 20

@@ -714,6 +714,31 @@
    "builtValue": 1180.0
   },
   {
+   "id": "plasma",
+   "name": "Plasma",
+   "world": "world_physics",
+   "phase": "p_light2",
+   "status": "new",
+   "builtDays": null,
+   "pinDay": null,
+   "z": 0,
+   "how": "part",
+   "node": "mid_elements",
+   "builtValue": null,
+   "inputs": [
+    {
+     "item": "hydrogen",
+     "q": 1
+    },
+    {
+     "item": "gamma_photon",
+     "q": 1
+    }
+   ],
+   "craft": 5.0,
+   "outQ": 1
+  },
+  {
    "id": "magnesium",
    "name": "Magnesium",
    "world": "world_physics",
@@ -728,6 +753,10 @@
     {
      "item": "carbon",
      "q": 2
+    },
+    {
+     "item": "plasma",
+     "q": 1
     }
    ],
    "craft": 12.0,
@@ -780,6 +809,10 @@
     {
      "item": "carbon",
      "q": 1
+    },
+    {
+     "item": "plasma",
+     "q": 1
     }
    ],
    "craft": 14.0,
@@ -828,6 +861,10 @@
     {
      "item": "oxygen",
      "q": 2
+    },
+    {
+     "item": "plasma",
+     "q": 1
     }
    ],
    "craft": 16.0,
@@ -879,6 +916,10 @@
     },
     {
      "item": "oxygen",
+     "q": 1
+    },
+    {
+     "item": "plasma",
      "q": 1
     }
    ],

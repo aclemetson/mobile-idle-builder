@@ -67,6 +67,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a86584b878aa4034ea5d10a69c54caf3, type: 2}
   - {fileID: 11400000, guid: 2dcb39dc5b2ca994686b4b565cb636e9, type: 2}
   - {fileID: 11400000, guid: dcb8d59c0937ed845905cec5dc1141cd, type: 2}
+  - {fileID: 11400000, guid: bc2922097f153f241abbebe1e40cddcc, type: 2}
   inputSlotCount: 3
   inputSlotLabels:
   - Protons
@@ -99,6 +100,7 @@ MonoBehaviour:
   placementRule: 0
   compatibleAdjacentCategories: 
   compatibleFields: []
+  fieldLayout: []
   world: world_physics
   entropyCost: 350
   baseMaxOutputItems: 20

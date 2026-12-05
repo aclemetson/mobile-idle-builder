@@ -365,6 +365,7 @@ namespace MobileIdleBuilder.Editor
         public string                 placement_rule             = "Anywhere";
         public string[]               compatible_adjacent_categories = Array.Empty<string>();
         public string[]               compatible_fields          = Array.Empty<string>();
+        public string[]               field_layout               = null;
         public int                    entropy_cost               = 0;
         public int                    base_max_output_items      = 0;
         public int                    base_max_input_items_per_slot = 0;

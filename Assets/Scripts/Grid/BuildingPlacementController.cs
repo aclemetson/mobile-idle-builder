@@ -1273,6 +1273,10 @@ namespace MobileIdleBuilder
                                                                   ft => ft == fieldAtCell.fieldType);
                             if (!compatible) return PlacementBlock.WrongField;
                         }
+                        // A building with a field pattern (the Deuterium Extractor) needs the right field under each tile.
+                        var need = FieldLayout.RequiredAt(_pending.building.fieldLayout, GetBaseFootprint(), _flipped,
+                                                          _rotation, new Vector2Int(dx, dy));
+                        if (need != null && need != fieldAtCell.fieldType) return PlacementBlock.WrongLayout;
                         // A moved harvester keeps its recipe, so the new field must still yield it.
                         if (IsEditing && _editRecipeId >= 0 &&
                             !FieldRecipes.For(_pending.building, fieldAtCell).Exists(r => r != null && r.recipeId == _editRecipeId))
@@ -1352,7 +1356,7 @@ namespace MobileIdleBuilder
             x >= _editOrigin.x && x < _editOrigin.x + _editOriginFootprint.x &&
             y >= _editOrigin.y && y < _editOrigin.y + _editOriginFootprint.y;
 
-        internal enum PlacementBlock { None, OffGrid, Occupied, NeedsField, WrongField, OnField, FieldLacksRecipe, Locked }
+        internal enum PlacementBlock { None, OffGrid, Occupied, NeedsField, WrongField, OnField, FieldLacksRecipe, Locked, WrongLayout }
 
         /// <summary>
         /// One-line reason shown in the notification banner when a tap picks a cell the ✓ can't confirm,
@@ -1372,6 +1376,7 @@ namespace MobileIdleBuilder
                 case PlacementBlock.OnField:    return isField ? Loc.Ui("A new field needs empty ground.")
                                                                : Loc.Ui("Fields are for Harvesters. Pick an empty tile.");
                 case PlacementBlock.FieldLacksRecipe: return Loc.Ui("{0} can't make its item here.", Capitalize(name));
+                case PlacementBlock.WrongLayout: return Loc.Ui("Turn {0} to fit its fields.", name);
                 default:                        return null;
             }
         }

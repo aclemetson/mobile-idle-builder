@@ -60,6 +60,7 @@ MonoBehaviour:
   compatibleAdjacentCategories: 
   compatibleFields:
   - Ore
+  fieldLayout: []
   world: world_metallurgy
   entropyCost: 20000
   baseMaxOutputItems: 20

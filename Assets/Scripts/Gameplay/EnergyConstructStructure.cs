@@ -46,7 +46,8 @@ namespace MobileIdleBuilder
             or BuildingStructureKind.BasicGenerator or BuildingStructureKind.PowerRelay
             or BuildingStructureKind.AtomGenerator or BuildingStructureKind.IsotopicManipulator
             or BuildingStructureKind.FusionReactor or BuildingStructureKind.SpallationChamber
-            or BuildingStructureKind.RadioactiveContainment or BuildingStructureKind.FissionReactor;
+            or BuildingStructureKind.RadioactiveContainment or BuildingStructureKind.FissionReactor
+            or BuildingStructureKind.DeuteriumExtractor;
 
         /// <summary>The footprint outline's colour (the host base colour; tints restore to it). The Harvester uses its field's.</summary>
         public static Color SigilColor(BuildingStructureKind kind) => kind switch
@@ -61,6 +62,7 @@ namespace MobileIdleBuilder
             BuildingStructureKind.SpallationChamber      => Heavy,
             BuildingStructureKind.RadioactiveContainment => DecayC,
             BuildingStructureKind.FissionReactor         => Cherenkov,
+            BuildingStructureKind.DeuteriumExtractor     => NeutronC,
             _                                            => UpQ,
         };
 
@@ -253,6 +255,7 @@ namespace MobileIdleBuilder
                 case BuildingStructureKind.SpallationChamber:      BuildSpallation(); break;
                 case BuildingStructureKind.RadioactiveContainment: BuildDecay(); break;
                 case BuildingStructureKind.FissionReactor:         BuildFission(); break;
+                case BuildingStructureKind.DeuteriumExtractor:     BuildDeuteriumExtractor(); break;
             }
         }
 
@@ -323,6 +326,48 @@ namespace MobileIdleBuilder
                 }
                 b.Card(top, 0.42f, EnergyMeshBuilder.Heat(ProtonC, 0.3f), 0.55f);
             }), NewMat(breathe: 0.12f, breatheFreq: 1f));
+        }
+
+        // ── 2b. Deuterium Extractor: an up and a down quark well feed a proton + neutron, an electron orbits them ──
+        private void BuildDeuteriumExtractor()
+        {
+            var top = V(0f, 0f, 0.9f);
+            _spinA = Pivot("WellUp", V(-1f, 0f, 0f));
+            _spinB = Pivot("WellDown", V(1f, 0f, 0f));
+            _spinASpeed = 0.7f;
+            _spinBSpeed = -0.7f;
+            Part("Streams", _spinA, Cached("nh_well_up", b => Well(b, UpQ, 1f)), NewMat());
+            Part("Streams", _spinB, Cached("nh_well_down", b => Well(b, DownQ, -1f)), NewMat());
+            Part("Bridges", _construct, Cached("de_body", b =>
+            {
+                foreach (var (x, c) in new[] { (-1f, UpQ), (1f, DownQ) })
+                {
+                    var wellTop = V(x, 0f, 0.53f);
+                    b.Orb(wellTop, 0.07f, c, 0.5f);
+                    var mid = (wellTop + top) * 0.5f + V(0f, 0f, 0.3f);
+                    b.Path(EnergyMeshBuilder.Bezier(wellTop, mid, top), 0.035f, c, 0.4f, 0.8f, 0.9f, 0.9f,
+                           flowSpeed: 1f, flowWaves: 2f);
+                }
+            }), NewMat());
+            Part("Nucleus", _construct, Cached("de_nucleus", b =>
+            {
+                b.Orb(top + V(-0.06f, 0f, 0f), 0.07f, ProtonC, 0.5f, 1.6f);
+                b.Orb(top + V(0.06f, 0f, 0f), 0.07f, NeutronC, 0.5f, 1.6f);
+                b.Card(top, 0.5f, EnergyMeshBuilder.Heat(ProtonC, 0.3f), 0.55f);
+            }), NewMat(breathe: 0.12f, breatheFreq: 1f));
+            var orbit = Pivot("Orbit", top, Quaternion.Euler(20f, 0f, 15f));
+            _orbits = new[] { orbit };
+            Part("Orbit", orbit, Cached("de_orbit", b =>
+            {
+                var pts = new List<Vector3>(49);
+                for (int k = 0; k <= 48; k++)
+                {
+                    float a = k / 48f * 2f * Mathf.PI;
+                    pts.Add(new Vector3(0.34f * Mathf.Cos(a), 0f, 0.34f * Mathf.Sin(a)));
+                }
+                b.Path(pts, 0.02f, ElectronC, 0.3f, 0.3f, 0.6f, 0.6f, taper: false);
+                b.Orb(new Vector3(0.34f, 0f, 0f), 0.05f, ElectronC, 0.5f, 1.8f);
+            }), NewMat());
         }
 
         private static void Well(EnergyMeshBuilder b, Color c, float dir)
@@ -702,6 +747,7 @@ namespace MobileIdleBuilder
                     _spinA.Rotate(Vector3.up, (0.6f + 2.5f * _progress) * Mathf.Rad2Deg * dt, Space.Self);
                     _spinA.localScale = Vector3.one * (1f - 0.25f * _progress);
                     break;
+                case BuildingStructureKind.DeuteriumExtractor when _orbits != null:
                 case BuildingStructureKind.AtomGenerator when _orbits != null:
                     for (int k = 0; k < _orbits.Length; k++)
                         _orbits[k].Rotate(Vector3.up, (1.4f + 0.3f * k) * Mathf.Rad2Deg * dt, Space.Self);

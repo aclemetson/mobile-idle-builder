@@ -28,14 +28,14 @@ namespace MobileIdleBuilder.Tests
         // ── Item count ───────────────────────────────────────────────────────
 
         [Test]
-        public void AllItems_TotalCount_Is225()
+        public void AllItems_TotalCount_Is226()
         {
             // 149 physics + 4 OrganicCompound (P2) + 3 C1 (P4a) + 8 C2-C3 (P4b) + 4 B1 Biomolecules
             // + 10 B2-B4 (4 CellPart B2 + 3 B3 + 3 Organism B4) + 2 fusion particles (neutrino, gamma)
             // + 6 decay-chain isotopes (#322) - Tritium and Carbon-14 (retired 2026-11-19)
             // + 32 life chemistry (Item Timeline phase 2, 2026-11-23) - 6 industrial products retired with it.
-            Assert.AreEqual(225, _items.Length,
-                $"Expected 225 items in Resources/Items/, found {_items.Length}. " +
+            Assert.AreEqual(226, _items.Length,
+                $"Expected 226 items in Resources/Items/, found {_items.Length}. " +
                 "Did a game_data.json import add or remove an item?");
         }
 
@@ -63,8 +63,8 @@ namespace MobileIdleBuilder.Tests
         [Test] public void T2_Carbon_SellValue()      => AssertSell("carbon",     400f);
         [Test] public void T2_Nitrogen_SellValue()    => AssertSell("nitrogen",   561f);
         [Test] public void T2_Oxygen_SellValue()      => AssertSell("oxygen",     614f);
-        [Test] public void T2_Silicon_SellValue()     => AssertSell("silicon",    1470f);
-        [Test] public void T2_Aluminum_SellValue()    => AssertSell("aluminum",   1470f);
+        [Test] public void T2_Silicon_SellValue()     => AssertSell("silicon",    1620f);
+        [Test] public void T2_Aluminum_SellValue()    => AssertSell("aluminum",   1620f);
         [Test] public void T2_Iron_SellValue()        => AssertSell("iron",       279000f);   // natural peak
         [Test] public void T2_Cobalt_SellValue()      => AssertSell("cobalt",     63500f);   // first capture step up from iron
         [Test] public void T2_Nickel_SellValue()      => AssertSell("nickel",     54600f);

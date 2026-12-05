@@ -15,12 +15,18 @@
 Scenario D, phase L1 (`docs/agents/tasks/feature-physics-lattice.md`), written by `python scripts/physics_lattice.py --apply` then `python scripts/wall_gates.py`. It changes the descent section below as follows:
 
 - **Burning lattice** (Fusion Reactor, now **3 input slots**: Nucleus A, Nucleus B, Part): `fuse_magnesium` C + C, `fuse_silicon` O + C, `fuse_sulfur` O + O, `fuse_argon` Ne + O, `fuse_calcium` Ne + Ne + Tungsten wall, `fuse_titanium` Mg + Ne + wall, `fuse_chromium` Mg + Mg + wall, `iron_convergence` Mn + Co + wall. C, O, Ne keep `+ He`; odd elements keep `capture_*` (`+ H`). Li/Be/B are spallation of C/O: `capture_lithium` C + p, `capture_beryllium` O + p, `capture_boron` O + n. They give no Helium back: the Item Timeline prices from inputs only, and `progression_curve.py` counts byproducts as value, so a returned Helium was paid twice and cut r1's first-wall runs by ~20%.
-- **Parts** (category `Component`, Isotopic Manipulator): `neutron_flux` (2 n + Be, **makes 4**, `isotope_chemistry`), `tungsten_wall` (W + Mo, `spallation_8`), `control_rod` (B + Ag, `fission_i`). Plasma (Mg..Ar) waits for the Photon field in L2.
+- **Parts** (category `Component`, Isotopic Manipulator): `neutron_flux` (2 n + Be, **makes 4**, `isotope_chemistry`), `tungsten_wall` (W + Mo, `spallation_8`), `control_rod` (B + Ag, `fission_i`). Plasma (Mg..Ar) came with the Photon field in L2 (below).
 - **Fission heads the lower lines:** `split_uranium_235` (U-235 + flux -> Barium + Krypton byproduct, Fission Reactor, opens with `spallation_5`, which now also unlocks the reactor and Krypton). `spall_barium` and `spall_krypton` are gone (`LegacyRecipeIds`), so spallation is three lines: Tl -> Hg..La, Ba -> Cs..Rb, Kr -> Br..Co. Every `spall_*` takes 1 `neutron_flux` instead of a neutron. D's Pu + flux -> Xe + Zr is left out: bred Plutonium is worth ~30x the fragments.
 - **Breeding:** `breed_neptunium` U + flux + Control rod, `breed_plutonium` Np + flux. Fission Reactor has 3 inputs (Fuel, Neutron Flux, Control Rod; new West and North input ports) and 3 assignable outputs.
 - **Neutron field retired:** density 0 at `site_actinide_vein` (neutrons come from the Nucleon Harvester). `collect_neutron` stays for saved fields until the next prestige clears the map.
 - **Research order:** `light_elements` = Li only; `cno_cycle` = N, O, Be, B (they need Oxygen). The descent moved before Calcium (which needs the wall): `fusion_iii` -> `heavy_elements` .. `spallation_11` -> `explosive_burning` -> `silicon_burning` -> `iron_convergence`. The last three are in block `iron_age`. Item Timeline phases: `p_light3` P..Ar (days 4.0-5.2), descent 5.2-9.7, metals 9.7-19.7, new `p_explosive` K..Mn 19.7-22.0, Iron 23. The descent's research was rescaled by its plan share; tuned walls keep their prices.
 - Tests: `FissionDataTests`, `NeutronCaptureTests`, `FusionLadderDataTests`, `IsotopeTrimTests`, `RecipeUnlockOrderTests`, `ItemBalanceTests`.
+
+**L2 (2026-12-05, `scripts/physics_lattice_l2.py`):**
+- **Photon field** (`photon_field`, field type `Photon`) yields `gamma_photon`, the Fusion Reactor's byproduct; bought after `mid_elements` (listed at density 0 on `site_origin`). Harvester recipe `collect_photon`.
+- **Plasma** (`plasma`, Component) = Hydrogen + Gamma Photon in the Atom Generator (`mid_elements`); `fuse_magnesium`, `fuse_silicon`, `fuse_sulfur`, `fuse_argon` take 1 in the Part slot.
+- **Deuterium Extractor** (`deuterium_extractor`, 2x3, research `deuterium_extraction` after `fusion_i`, 25K): `extract_deuterium`, no inputs, 1 s. Its `field_layout` (`BuildingSO.fieldLayout`, rows south first: `Lepton,Lepton`, `Quark,Quark`, `Quark,Quark`) is checked per tile by `FieldLayout` in `BuildingPlacementController`; any field building can use the field.
+- Tests: `PhysicsLatticeL2Tests`.
 
 ## The descent: Item Timeline phase 1 (shipped 2026-11-23)
 

@@ -1683,7 +1683,7 @@
       "unlocks_recipes": ["fuse_deuterium", "fuse_helium", "fuse_carbon"],
       "unlocks_buildings": ["fusion_reactor"],
       "unlocks_grid_expansion": false,
-      "unlocks_research": ["light_elements"],
+      "unlocks_research": ["light_elements", "deuterium_extraction"],
       "resets_on_prestige": true,
       "codex_entry": "Stars fuse hydrogen into helium and onward, releasing binding energy at every step up to iron. The Fusion Reactor reproduces that ladder: combine two cheap light nuclei into one heavier, more valuable atom.",
       "icon_path": "TODO",
@@ -1712,6 +1712,28 @@
       "world": "world_physics",
       "planned": true,
       "_comment": "--- TIER 2 ELEMENT GATES ---"
+    },
+    {
+      "id": "deuterium_extraction",
+      "display_name": "Deuterium Extraction",
+      "description": "The Deuterium Extractor: over two rows of quark fields and a row of lepton fields it makes Deuterium in one step.",
+      "branch": "Engineering",
+      "prerequisites": ["fusion_i"],
+      "depth_in_tree": 4,
+      "cost_base_currency": 25000,
+      "cost_prestige_currency": 0,
+      "duration_seconds": 120,
+      "unlocks_items": [],
+      "unlocks_recipes": ["extract_deuterium"],
+      "unlocks_buildings": ["deuterium_extractor"],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "Heavy water is pulled from seawater, one molecule in six thousand. Here the fields hand it over whole.",
+      "icon_path": "TODO",
+      "block": "first_fusion",
+      "world": "world_physics",
+      "planned": true
     },
     {
       "id": "cno_cycle",
@@ -1760,15 +1782,15 @@
     {
       "id": "mid_elements",
       "display_name": "Neon Burning",
-      "description": "Neon burning climbs to Magnesium, Aluminum and Silicon, the last delivery before Chemistry.",
+      "description": "The Photon field, and Plasma from Hydrogen and its light: Magnesium from two Carbon and Silicon from Oxygen and Carbon burn inside it.",
       "branch": "Astrophysics",
       "prerequisites": ["fusion_ii"],
       "depth_in_tree": 7,
       "cost_base_currency": 1480000,
       "cost_prestige_currency": 0,
       "duration_seconds": 300,
-      "unlocks_items": ["magnesium", "aluminum", "silicon"],
-      "unlocks_recipes": ["fuse_magnesium", "fuse_silicon", "capture_aluminum"],
+      "unlocks_items": ["magnesium", "aluminum", "silicon", "plasma"],
+      "unlocks_recipes": ["fuse_magnesium", "fuse_silicon", "capture_aluminum", "collect_photon", "plasma"],
       "unlocks_buildings": [],
       "unlocks_grid_expansion": false,
       "unlocks_research": ["fusion_iii"],
@@ -4632,7 +4654,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "A semiconductor at the heart of modern electronics. Silicon wafers are the foundation of processors, solar cells, and transistors.",
-      "base_sell_value": 1470.0,
+      "base_sell_value": 1620.0,
       "isotope_sell_multiplier": 1.0,
       "planned": true
     },
@@ -4970,7 +4992,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "The most abundant metal in Earth's crust, yet rare in pure form before electrolysis was discovered. Lightweight and corrosion-resistant — the backbone of aerospace and packaging.",
-      "base_sell_value": 1470.0,
+      "base_sell_value": 1620.0,
       "isotope_sell_multiplier": 1.0,
       "planned": true
     },
@@ -5854,7 +5876,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Magnesium (Mg), element number 12 with mass number 24. Forged by fusion, climbing the ladder toward iron, the most stable nucleus.",
-      "base_sell_value": 1110.0,
+      "base_sell_value": 1260.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -5880,7 +5902,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Phosphorus (P), element number 15 with mass number 31. Forged by fusion, climbing the ladder toward iron, the most stable nucleus.",
-      "base_sell_value": 1970.0,
+      "base_sell_value": 2120.0,
       "isotope_sell_multiplier": 1.0,
       "planned": true
     },
@@ -5905,7 +5927,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Sulfur (S), element number 16 with mass number 32. Forged by fusion, climbing the ladder toward iron, the most stable nucleus.",
-      "base_sell_value": 1770.0,
+      "base_sell_value": 1910.0,
       "isotope_sell_multiplier": 1.0,
       "planned": true
     },
@@ -5930,7 +5952,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Chlorine (Cl), element number 17 with mass number 35. Forged by fusion, climbing the ladder toward iron, the most stable nucleus.",
-      "base_sell_value": 2390.0,
+      "base_sell_value": 2530.0,
       "isotope_sell_multiplier": 1.0,
       "planned": true
     },
@@ -5955,7 +5977,7 @@
       "is_secondary_particle": false,
       "particle_uses": 0,
       "codex_entry": "Argon (Ar), element number 18 with mass number 40. Forged by fusion, climbing the ladder toward iron, the most stable nucleus.",
-      "base_sell_value": 2270.0,
+      "base_sell_value": 2410.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_physics",
       "planned": true
@@ -9027,6 +9049,32 @@
       "world": "world_physics"
     },
     {
+      "id": "plasma",
+      "display_name": "Plasma",
+      "symbol": "H+",
+      "icon_path": "TODO",
+      "item_id": 240,
+      "tier": 3,
+      "tier_ref": "tier_3",
+      "category": "Component",
+      "atomic_number": 0,
+      "atomic_mass": 0,
+      "charge": "+",
+      "is_radioactive": false,
+      "decay_type": "None",
+      "half_life_note": "",
+      "is_fissile": false,
+      "is_harvested": false,
+      "field_type": "None",
+      "is_secondary_particle": false,
+      "particle_uses": 0,
+      "codex_entry": "Hydrogen heated by gamma light until its electrons fly off: a glowing gas of bare nuclei. Burning shells of Carbon, Oxygen and Neon only light up inside it.",
+      "base_sell_value": 145.0,
+      "isotope_sell_multiplier": 1.0,
+      "world": "world_physics",
+      "planned": true
+    },
+    {
       "id": "thorium_233",
       "display_name": "Thorium-233",
       "symbol": "Th-233",
@@ -12001,7 +12049,8 @@
       "tier": 2,
       "category": "Fusion",
       "inputs": [
-        { "item": "carbon", "quantity": 2 }
+        { "item": "carbon", "quantity": 2 },
+        { "item": "plasma", "quantity": 1 }
       ],
       "neutron_adjustment": [],
       "output_item": "magnesium",
@@ -12030,7 +12079,8 @@
       "category": "Fusion",
       "inputs": [
         { "item": "oxygen", "quantity": 1 },
-        { "item": "carbon", "quantity": 1 }
+        { "item": "carbon", "quantity": 1 },
+        { "item": "plasma", "quantity": 1 }
       ],
       "neutron_adjustment": [],
       "output_item": "silicon",
@@ -12058,7 +12108,8 @@
       "tier": 2,
       "category": "Fusion",
       "inputs": [
-        { "item": "oxygen", "quantity": 2 }
+        { "item": "oxygen", "quantity": 2 },
+        { "item": "plasma", "quantity": 1 }
       ],
       "neutron_adjustment": [],
       "output_item": "sulfur",
@@ -12086,7 +12137,8 @@
       "category": "Fusion",
       "inputs": [
         { "item": "neon", "quantity": 1 },
-        { "item": "oxygen", "quantity": 1 }
+        { "item": "oxygen", "quantity": 1 },
+        { "item": "plasma", "quantity": 1 }
       ],
       "neutron_adjustment": [],
       "output_item": "argon",
@@ -16840,6 +16892,86 @@
       "is_simplified": true,
       "simplification_note": "U-235 takes a neutron and splits into Barium and Krypton, the classic fission pair.",
       "planned": true
+    },
+    {
+      "id": "collect_photon",
+      "display_name": "Gamma Photon",
+      "recipe_id": 416,
+      "tier": 1,
+      "category": "Particle",
+      "inputs": [],
+      "neutron_adjustment": [],
+      "output_item": "gamma_photon",
+      "output_quantity": 1,
+      "byproducts": [],
+      "base_craft_time": 2.5,
+      "manual_craft_time": 2.5,
+      "opening_chain": false,
+      "power_cost_is_dynamic": false,
+      "fixed_power_cost_ev": 0.0,
+      "valid_buildings": ["harvester"],
+      "can_craft_manually": true,
+      "known_from_start": false,
+      "required_research": "mid_elements",
+      "unlocks_research": null,
+      "is_simplified": false,
+      "simplification_note": "",
+      "collector_seconds": 2.5
+    },
+    {
+      "id": "plasma",
+      "display_name": "Plasma",
+      "recipe_id": 417,
+      "tier": 3,
+      "category": "Component",
+      "inputs": [
+        { "item": "hydrogen", "quantity": 1 },
+        { "item": "gamma_photon", "quantity": 1 }
+      ],
+      "_note_neutrons": "Hydrogen-1 has no neutrons. Neutron input slot is present in the Atomic Assembler UI but quantity is 0 \u2014 omitted here.",
+      "neutron_adjustment": [],
+      "output_item": "plasma",
+      "output_quantity": 1,
+      "byproducts": [],
+      "base_craft_time": 5.0,
+      "manual_craft_time": 5.0,
+      "opening_chain": false,
+      "power_cost_is_dynamic": false,
+      "fixed_power_cost_ev": 20.0,
+      "_note_power": "5 eV = atomic_mass(1) \u00d7 assembler_ev_per_mass_unit(5)",
+      "valid_buildings": ["atomic_assembler"],
+      "can_craft_manually": true,
+      "known_from_start": false,
+      "required_research": "mid_elements",
+      "unlocks_research": null,
+      "is_simplified": true,
+      "simplification_note": "A Gamma Photon strips Hydrogen's electron: bare nuclei, glowing hot.",
+      "planned": true
+    },
+    {
+      "id": "extract_deuterium",
+      "display_name": "Deuterium",
+      "recipe_id": 418,
+      "tier": 2,
+      "category": "Isotope",
+      "inputs": [],
+      "neutron_adjustment": [],
+      "output_item": "deuterium",
+      "output_quantity": 1,
+      "byproducts": [],
+      "base_craft_time": 1.0,
+      "manual_craft_time": 1.0,
+      "opening_chain": false,
+      "power_cost_is_dynamic": false,
+      "fixed_power_cost_ev": 0.0,
+      "valid_buildings": ["deuterium_extractor"],
+      "can_craft_manually": false,
+      "known_from_start": false,
+      "required_research": "deuterium_extraction",
+      "unlocks_research": null,
+      "is_simplified": true,
+      "simplification_note": "Quarks bind into a proton and a neutron, a lepton field adds the electron: Deuterium in one step.",
+      "collector_seconds": 1.0
     }
   ],
 
@@ -16865,7 +16997,7 @@
       "influence_radius_tiles": 0.0,
       "link_radius_tiles": 0.0,
       "base_output_rate": 1.0,
-      "supported_recipes": ["collect_up_quark", "collect_down_quark", "collect_electron", "collect_uranium", "collect_neutron"],
+      "supported_recipes": ["collect_up_quark", "collect_down_quark", "collect_electron", "collect_uranium", "collect_neutron", "collect_photon"],
       "input_slot_count": 0,
       "input_slot_labels": [],
       "is_entropy_sink": false,
@@ -16873,7 +17005,7 @@
       "ports": [],
       "placement_rule": "MustBeOnField",
       "compatible_adjacent_categories": [],
-      "compatible_fields": ["Quark", "Lepton", "Neutron"],
+      "compatible_fields": ["Quark", "Lepton", "Neutron", "Photon"],
       "entropy_cost": 100,
       "base_max_output_items": 20,
       "base_max_input_items_per_slot": 0,
@@ -16955,6 +17087,63 @@
       "decay_collection_rate": 0.0,
       "codex_entry": "Quarks are never found alone: they are always bound in groups of three. The Nucleon Harvester straddles two quark fields of opposite polarity and draws out whole protons (up, up, down) or neutrons (up, down, down), skipping the Combiner entirely.",
       "world": "world_physics"
+    },
+    {
+      "id": "deuterium_extractor",
+      "display_name": "Deuterium Extractor",
+      "description": "Stands over two rows of quark fields and a row of lepton fields and pulls whole Deuterium out of them, one a second. Turn it until its lepton end covers the lepton fields.",
+      "icon_path": "TODO",
+      "prefab_path": "TODO",
+      "building_id": 36,
+      "tier": 1,
+      "category": "Core",
+      "is_obsoleteable": false,
+      "obsolete_condition": "",
+      "requires_power": false,
+      "is_power_source": false,
+      "base_power_cost_ev": 0.0,
+      "power_cost_is_dynamic": false,
+      "base_output_ev": 0.0,
+      "influence_radius_tiles": 0.0,
+      "link_radius_tiles": 0.0,
+      "base_output_rate": 1.0,
+      "supported_recipes": ["extract_deuterium"],
+      "input_slot_count": 0,
+      "input_slot_labels": [],
+      "is_entropy_sink": false,
+      "footprint": [2, 3],
+      "structure_kind": "DeuteriumExtractor",
+      "ports": [
+        { "port_type": "Output", "local_cell": [0, 0], "local_facing": "South" }
+      ],
+      "placement_rule": "MustBeOnField",
+      "compatible_adjacent_categories": [],
+      "compatible_fields": ["Quark", "Lepton"],
+      "entropy_cost": 2000,
+      "base_max_output_items": 20,
+      "base_max_input_items_per_slot": 0,
+      "upgrade_levels": [
+        { "level": 2, "output_rate": 2.0, "power_cost_ev": 0.0, "output_ev": 0.0, "influence_radius_tiles": 0.0, "cost_base_currency": 1250, "cost_prestige_currency": 0 },
+        { "level": 3, "output_rate": 4.0, "power_cost_ev": 0.0, "output_ev": 0.0, "influence_radius_tiles": 0.0, "cost_base_currency": 5000, "cost_prestige_currency": 0 },
+        { "level": 4, "output_rate": 8.0, "power_cost_ev": 0.0, "output_ev": 0.0, "influence_radius_tiles": 0.0, "cost_base_currency": 20000, "cost_prestige_currency": 0 }
+      ],
+      "storage_upgrade_levels": [
+        { "level": 2, "max_output_items": 150, "cost_base_currency": 300, "cost_prestige_currency": 0 },
+        { "level": 3, "max_output_items": 750, "cost_base_currency": 1200, "cost_prestige_currency": 0 },
+        { "level": 4, "max_output_items": 4000, "cost_base_currency": 5000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 20000, "cost_base_currency": 20000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 100000, "cost_base_currency": 80000, "cost_prestige_currency": 0 }
+      ],
+      "has_special_upgrade": false,
+      "special_upgrade_id": "",
+      "required_research": "deuterium_extraction",
+      "available_from_start": false,
+      "tutorial_note": "Not taught in the tutorial. Replaces a Nucleon Harvester, a Harvester and an Atom Generator on the Deuterium line.",
+      "collects_decay_particles": false,
+      "decay_collection_rate": 0.0,
+      "codex_entry": "Six fields under one roof: the quarks bind into a proton and a neutron while the lepton fields supply the electron, so Deuterium leaves ready-made.",
+      "world": "world_physics",
+      "field_layout": ["Lepton,Lepton", "Quark,Quark", "Quark,Quark"]
     },
     {
       "id": "filter",
@@ -17488,7 +17677,7 @@
       "influence_radius_tiles": 0.0,
       "link_radius_tiles": 0.0,
       "base_output_rate": 1.0,
-      "supported_recipes": ["hydrogen", "assemble_deuterium", "helium_4", "americium", "curium", "berkelium", "californium", "einsteinium", "fermium", "mendelevium", "nobelium", "lawrencium", "rutherfordium", "dubnium", "seaborgium", "bohrium", "hassium", "meitnerium", "darmstadtium", "roentgenium", "copernicium", "nihonium", "flerovium", "moscovium", "livermorium", "tennessine", "oganesson"],
+      "supported_recipes": ["hydrogen", "assemble_deuterium", "helium_4", "americium", "curium", "berkelium", "californium", "einsteinium", "fermium", "mendelevium", "nobelium", "lawrencium", "rutherfordium", "dubnium", "seaborgium", "bohrium", "hassium", "meitnerium", "darmstadtium", "roentgenium", "copernicium", "nihonium", "flerovium", "moscovium", "livermorium", "tennessine", "oganesson", "plasma"],
       "input_slot_count": 3,
       "input_slot_labels": ["Protons", "Neutrons", "Electrons"],
       "is_entropy_sink": false,
@@ -18897,6 +19086,23 @@
       "world": "world_physics"
     },
     {
+      "id": "photon_field",
+      "display_name": "Photon Field",
+      "field_type": "Photon",
+      "drops": [
+        { "item": "gamma_photon", "weight": 1.0 }
+      ],
+      "tap_cooldown_seconds": 2.0,
+      "field_color": "#FFE98A",
+      "field_icon_path": "TODO",
+      "purchase_research": "mid_elements",
+      "purchase_cost_base": 100000,
+      "purchase_cost_multiplier": 2.0,
+      "purchase_group_size": 1,
+      "codex_entry": "A region bright with free light. Tap to catch a Gamma Photon, the same light a Fusion Reactor gives off. Photons heat Hydrogen into Plasma.",
+      "world": "world_physics"
+    },
+    {
       "id": "uranium_field",
       "display_name": "Uranium Vein",
       "field_type": "Uranium",
@@ -19299,7 +19505,9 @@
       "id": "site_origin",
       "display_name": "Origin Domain",
       "unlock_cost": 0,
-      "field_overrides": []
+      "field_overrides": [
+        { "field": "photon_field", "density_multiplier": 0.0 }
+      ]
     },
     {
       "id": "site_quark_sea",

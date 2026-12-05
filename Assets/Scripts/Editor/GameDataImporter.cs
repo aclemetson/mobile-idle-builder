@@ -605,6 +605,7 @@ namespace MobileIdleBuilder.Editor
             so.compatibleAdjacentCategories = ParseEnumArray<BuildingCategory>(
                 data.compatible_adjacent_categories, $"BuildingSO '{data.id}'.compatibleAdjacentCategories");
             so.compatibleFields = data.compatible_fields ?? System.Array.Empty<string>();
+            so.fieldLayout = data.field_layout ?? System.Array.Empty<string>();
 
             if (data.upgrade_levels != null)
             {

@@ -77,6 +77,7 @@ MonoBehaviour:
   placementRule: 0
   compatibleAdjacentCategories: 
   compatibleFields: []
+  fieldLayout: []
   world: world_physics
   entropyCost: 5000
   baseMaxOutputItems: 30

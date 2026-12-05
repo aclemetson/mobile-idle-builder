@@ -85,6 +85,16 @@ Written by `scripts/physics_lattice.py --apply` (then `scripts/wall_gates.py`), 
 - **Prices**: descent research rescaled by plan share (e.g. `heavy_elements` 2.34M -> 1.56M, `explosive_burning` 1.7M -> 40.7M after `spallation_11` 25.5M); `decay_branches` reprice 4.54M -> 2.92M in `wall_gates.py`. Prestige plan: runs 1-9 unchanged, runs 10-19 0.6-2 h faster, 20+ about 0.2-0.6 h slower.
 - Not yet checked in play: a run through the descent with the new order (MCP playtest) and the Fission Reactor's extra input ports on a real map.
 
+## L2 status (2026-12-05)
+
+Written by `scripts/physics_lattice_l2.py --apply` on `feat/physics-lattice-l2` (stacked on L1); EditMode suite green (2958). Owner: test all of L together at the end.
+- **Photon field** (`photon_field`, type `Photon`) yields the existing `gamma_photon` (the Fusion Reactor's byproduct), so field and fusion feed the same part. Bought from the Build menu after `mid_elements` (100K, x2 each); listed at density 0 on `site_origin` so the menu knows it. Harvester recipe `collect_photon` (2.5 s).
+- **Plasma** = Hydrogen + Gamma Photon in the Atom Generator (5 s, value 145); Mg, Si, S and Ar take one in the Fusion Reactor's Part slot. Item Timeline row before Magnesium; values moved ~+150 on Mg..Ar.
+- **Deuterium Extractor** (owner 2026-12-05: 2x3, every tile on a field): `field_layout` rows south first `Lepton,Lepton / Quark,Quark / Quark,Quark`, checked per tile by `FieldLayout` (turns and mirrors with the building; banner "Turn {0} to fit its fields."). Field tiles have no up/down polarity, so the rule is by field type. `extract_deuterium` 1 s, output port at the lepton end, 2000 entropy, new `BuildingStructureKind.DeuteriumExtractor` energy construct.
+- **Research `deuterium_extraction`** costs 25K after `fusion_i` only (not after `nucleon_harvesting`): research may never cost less than a prerequisite, and at 236K+ it slowed prestige runs 3-5 by ~45% in `prestige_plan.py`. At 25K runs move +0.03..0.09 h.
+- **No merge path** (Harvesters into an Extractor) and so no fee rule: it is bought from the Build menu only.
+- Not yet checked in play: placing the Extractor over real fields at each rotation, its construct, buying the Photon field.
+
 ## Schedule
 
 Rows c6 (L1 + L2), c7 (L3), c8 (L4-L6) in `docs/launch-schedule.html`. Proposed: L1 + L2 Dec 7-18 (before closed beta, 2027-01-18); L3 Dec 21 - Jan 8; L4 + L5 Jan 11-15; L6 Jan 13-15. If L3 slips, ship L1 + L2 to closed beta and L3-L5 as a closed-beta update before open beta (2027-02-22). Everything is done well before content lock (2027-03-26). r2 (P6 re-tier) must land first: L1 reruns the same balance scripts.

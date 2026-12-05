@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56e70ad6e391dc549863f3024a35ad89, type: 3}
+  m_Name: deuterium_extraction
+  m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ResearchSO
+  id: deuterium_extraction
+  displayName: Deuterium Extraction
+  description: 'The Deuterium Extractor: over two rows of quark fields and a row
+    of lepton fields it makes Deuterium in one step.'
+  icon: {fileID: 0}
+  branch: 3
+  prerequisites:
+  - {fileID: 11400000, guid: 645e42d24518f4046a36a5df35a3b2fd, type: 2}
+  depthInTree: 4
+  block: first_fusion
+  treeX: -1
+  treeY: -1
+  requiredWorld: 
+  world: world_physics
+  track: 0
+  requiredUpgrades: []
+  costBaseCurrency: 25000
+  costPrestigeCurrency: 0
+  durationSeconds: 120
+  fieldCooldownMult: 1
+  effects: []
+  unlocksItems: []
+  unlocksRecipes:
+  - {fileID: 11400000, guid: af07d9fa26db3f9489aec117f930c8f7, type: 2}
+  unlocksBuildings:
+  - {fileID: 11400000, guid: c26cf68d1ae05a64c85703b226ed70d1, type: 2}
+  unlocksGridExpansion: 0
+  unlocksResearch: []
+  resetsOnPrestige: 1
+  codexEntry: Heavy water is pulled from seawater, one molecule in six thousand.
+    Here the fields hand it over whole.
