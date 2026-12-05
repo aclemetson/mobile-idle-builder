@@ -991,18 +991,21 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>
-        /// A picker button named after the recipe's product. When several buttons make the same product
-        /// (<paramref name="withMethodLine"/>), a smaller second line says the building, inputs and method.
+        /// A picker button named after the recipe's product, with a smaller second line holding its ingredients in
+        /// short form ("3He", "2H₂ + O₂") so the player need not look them up. When several buttons make the same
+        /// product (<paramref name="withMethodLine"/>), that line also says the building and method.
         /// </summary>
         private Button MakeRecipeButton(VisualElement parent, RecipeSO r, bool withMethodLine)
         {
-            string name = r.outputItem?.DisplayName ?? r.DisplayName ?? r.name;
-            var btn = _ui.Take<Button>(parent, withMethodLine ? "recipe-2line" : "recipe");
+            string name   = r.outputItem?.DisplayName ?? r.DisplayName ?? r.name;
+            string second = withMethodLine ? RecipeText.MethodLine(r) : RecipeText.InputsFormula(r);
+            bool twoLines = !string.IsNullOrEmpty(second);
+            var btn = _ui.Take<Button>(parent, twoLines ? "recipe-2line" : "recipe");
             btn.AddToClassList("craft-btn");
             _ui.Own(btn);   // drops an icon left from a recipe that had one
             ItemIcon(btn, r.outputItem?.icon);
 
-            if (!withMethodLine)
+            if (!twoLines)
             {
                 if (btn.text != name) btn.text = name;
                 return btn;
@@ -1014,7 +1017,7 @@ namespace MobileIdleBuilder
             column.pickingMode = PickingMode.Ignore;
             column.AddToClassList("recipe-text-column");
             _ui.Label(column, "name", name).pickingMode = PickingMode.Ignore;
-            _ui.Label(column, "method", RecipeText.MethodLine(r), "recipe-method-line").pickingMode = PickingMode.Ignore;
+            _ui.Label(column, "method", second, "recipe-method-line").pickingMode = PickingMode.Ignore;
             return btn;
         }
 
