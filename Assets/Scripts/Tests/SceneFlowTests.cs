@@ -19,7 +19,7 @@ namespace MobileIdleBuilder.Tests
         // ================================================================
 
         [Test]
-        public void SplashScreenController_DefaultMinimumDuration_IsOneAndAQuarter()
+        public void SplashScreenController_DefaultTitleDuration_IsTwoSeconds()
         {
             var go = new GameObject("Splash");
             go.AddComponent<UIDocument>(); // required by RequireComponent
@@ -29,7 +29,7 @@ namespace MobileIdleBuilder.Tests
                 .GetField("totalDuration", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
             Assert.IsNotNull(field, "totalDuration field must exist");
             // A minimum: the maintenance gate runs in parallel and can extend it (#190).
-            Assert.AreEqual(1.25f, (float)field.GetValue(ctrl), 0.001f);
+            Assert.AreEqual(2f, (float)field.GetValue(ctrl), 0.001f);
 
             Object.DestroyImmediate(go);
         }
@@ -56,6 +56,43 @@ namespace MobileIdleBuilder.Tests
             go.AddComponent<UIDocument>();
             Assert.DoesNotThrow(() => go.AddComponent<SplashScreenController>());
             Object.DestroyImmediate(go);
+        }
+
+        // ================================================================
+        // Company logo on the splash
+        // ================================================================
+
+        [Test]
+        public void SplashScene_ReferencesBothLogoClips()
+        {
+            var deps = UnityEditor.AssetDatabase.GetDependencies("Assets/Scenes/SplashScene.unity", true);
+            CollectionAssert.Contains(deps, "Assets/Art/Splash/logo_portrait.mp4");
+            CollectionAssert.Contains(deps, "Assets/Art/Splash/logo_landscape.mp4");
+        }
+
+        // Phones, tablets and desktop windows, in both orientations.
+        [TestCase(1080, 2400)] [TestCase(1080, 1920)] [TestCase(1536, 2048)] [TestCase(1000, 1000)]
+        [TestCase(2400, 1080)] [TestCase(1920, 1080)] [TestCase(2048, 1536)]
+        public void SplashLogo_IsCentredAndNeverCropsTheLogo(int w, int h)
+        {
+            bool portrait = h >= w;
+            var clip = portrait ? new Vector2(864, 1920) : new Vector2(1920, 864);
+            var safe = portrait ? SplashLogoPlayer.PortraitSafe : SplashLogoPlayer.LandscapeSafe;
+            Rect r = SplashLogoPlayer.FitRect(new Vector2(w, h), clip, safe);
+
+            Assert.AreEqual(w / 2f, r.center.x, 0.1f);
+            Assert.AreEqual(h / 2f, r.center.y, 0.1f);
+            Assert.AreEqual(clip.x / clip.y, r.width / r.height, 0.001f, "must not stretch");
+            Assert.LessOrEqual(r.width * safe.x, w + 0.1f);
+            Assert.LessOrEqual(r.height * safe.y, h + 0.1f);
+        }
+
+        [Test]
+        public void SplashLogo_FillsAPhoneScreen()
+        {
+            Rect r = SplashLogoPlayer.FitRect(new Vector2(1080, 2400), new Vector2(864, 1920), SplashLogoPlayer.PortraitSafe);
+            Assert.AreEqual(1080f, r.width, 0.1f);
+            Assert.AreEqual(2400f, r.height, 0.1f);
         }
 
         // ================================================================
