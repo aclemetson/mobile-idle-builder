@@ -14,25 +14,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ResearchSO
   id: silicon_burning
   displayName: Silicon Burning
-  description: 'Vanadium, Chromium and Manganese: the end of the fusion climb, one
-    step short of Iron.'
+  description: 'Chromium from two Magnesium behind a Tungsten wall, Vanadium and
+    Manganese by capture: one step short of Iron.'
   icon: {fileID: 0}
   branch: 4
   prerequisites:
   - {fileID: 11400000, guid: be0475d498b556b438115e57d3a8a740, type: 2}
-  depthInTree: 10
-  block: deep_burning
+  depthInTree: 25
+  block: iron_age
   treeX: -1
   treeY: -1
   requiredWorld: world_chemistry
   world: world_physics
   track: 0
   requiredUpgrades: []
-  costBaseCurrency: 2340000
+  costBaseCurrency: 42800000
   costPrestigeCurrency: 0
   durationSeconds: 600
   fieldCooldownMult: 1
   effects: []
+  deliveries: []
+  introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: e62f17f097d33ae4498907181c45f781, type: 2}
   - {fileID: 11400000, guid: 645e50d6505ef684bb44d92ee861a907, type: 2}
@@ -44,7 +46,7 @@ MonoBehaviour:
   unlocksBuildings: []
   unlocksGridExpansion: 0
   unlocksResearch:
-  - {fileID: 11400000, guid: abb53d4bc88af97469f50438b6f6f0be, type: 2}
+  - {fileID: 11400000, guid: 38337d98e2e2d9f4ca28b9331c7e1638, type: 2}
   resetsOnPrestige: 1
   codexEntry: 'Vanadium, Chromium and Manganese: the end of the fusion climb, one
     step short of Iron.'

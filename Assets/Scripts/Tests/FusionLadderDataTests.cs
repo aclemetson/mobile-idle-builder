@@ -15,7 +15,7 @@ namespace MobileIdleBuilder.Tests
     public class FusionLadderDataTests
     {
         [System.Serializable] class GdItem     { public string id; public string category; public int atomic_number; public float base_sell_value; }
-        [System.Serializable] class GdRecipe   { public string id; public string output_item; public List<string> valid_buildings; public string required_research; }
+        [System.Serializable] class GdRecipe   { public string id; public string output_item; public List<string> valid_buildings; public string required_research; public string stack_of; }
         [System.Serializable] class GdResearch { public string id; public List<string> prerequisites; }
         [System.Serializable] class GameData   { public List<GdItem> items; public List<GdRecipe> recipes; public List<GdResearch> research; }
 
@@ -101,10 +101,11 @@ namespace MobileIdleBuilder.Tests
 
         /// <summary>
         /// The fusion climb in Item Timeline order (2026-11-23): each node unlocks the next few elements, Silicon
-        /// closes Stellar Forge (the Chemistry gate) and Manganese closes the climb, one step short of Iron.
+        /// closes Stellar Forge (the Chemistry gate) and Manganese closes the climb, one step short of Iron. Since the
+        /// Physics lattice (2026-12-05) Beryllium and Boron are chipped off Oxygen, so they open with it.
         /// </summary>
-        [TestCase("light_elements",    "lithium", "beryllium", "boron")]
-        [TestCase("cno_cycle",         "nitrogen", "oxygen")]
+        [TestCase("light_elements",    "lithium")]
+        [TestCase("cno_cycle",         "nitrogen", "oxygen", "beryllium", "boron")]
         [TestCase("fusion_ii",         "fluorine", "neon", "sodium")]
         [TestCase("mid_elements",      "magnesium", "aluminum", "silicon")]
         [TestCase("fusion_iii",        "phosphorus", "sulfur", "chlorine", "argon")]
@@ -114,7 +115,8 @@ namespace MobileIdleBuilder.Tests
         {
             foreach (var el in elements)
             {
-                var r = _gd.recipes.Single(x => BuiltIn(x, "fusion_reactor") && x.output_item == el);
+                // the plain recipe; the stacks of it (lattice L3) share its research
+                var r = _gd.recipes.Single(x => BuiltIn(x, "fusion_reactor") && x.output_item == el && string.IsNullOrEmpty(x.stack_of));
                 Assert.AreEqual(node, r.required_research, el);
             }
             Assert.IsTrue(Requires(node, "fusion_i"));

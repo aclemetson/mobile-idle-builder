@@ -52,12 +52,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3dd406d44ce658540a4cd3e20f7b456b, type: 2}
   - {fileID: 11400000, guid: 645e42d24518f4046a36a5df35a3b2fd, type: 2}
   - {fileID: 11400000, guid: 73ca7ad6ed41300469e205d78d246637, type: 2}
+  - {fileID: 11400000, guid: 92c7c7f074a4a1f42957690f04be32e7, type: 2}
   - {fileID: 11400000, guid: e28b5908e0980ee4582cacc698ade90d, type: 2}
   - {fileID: 11400000, guid: 99e97a83dd18e7f4594e5ff435365dc6, type: 2}
   - {fileID: 11400000, guid: aebb3fe660204d04a94ce55afc25ce0d, type: 2}
   - {fileID: 11400000, guid: aa95324a2c40e2643bd3f4ce1fcd024a, type: 2}
-  - {fileID: 11400000, guid: be0475d498b556b438115e57d3a8a740, type: 2}
-  - {fileID: 11400000, guid: c8c4e378306357d438114906aeacff30, type: 2}
   - {fileID: 11400000, guid: abb53d4bc88af97469f50438b6f6f0be, type: 2}
   - {fileID: 11400000, guid: aa963b1835a7d48448b4e7401d7ce976, type: 2}
   - {fileID: 11400000, guid: 202753c68bb8ed344a9718acbf017182, type: 2}
@@ -73,6 +72,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 68db96b3a01840542b477e7bf10713ba, type: 2}
   - {fileID: 11400000, guid: 2ac06ddcc41be364c91592ce3f9ef477, type: 2}
   - {fileID: 11400000, guid: 77635a3946f63554da5cd3071dca709b, type: 2}
+  - {fileID: 11400000, guid: be0475d498b556b438115e57d3a8a740, type: 2}
+  - {fileID: 11400000, guid: c8c4e378306357d438114906aeacff30, type: 2}
   - {fileID: 11400000, guid: 38337d98e2e2d9f4ca28b9331c7e1638, type: 2}
   - {fileID: 11400000, guid: 303aa09e9783ce3498c0964e8cd01eb2, type: 2}
   - {fileID: 11400000, guid: 2b649f01e3ad8b040b31fea0a5bc3909, type: 2}
@@ -157,6 +158,18 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d154f2b1f93f9cb4d918f87c6a5dfd36, type: 2}
   - {fileID: 11400000, guid: 2d622cf3baf30f143a9942c0a0f3323a, type: 2}
   - {fileID: 11400000, guid: 6ce0cf31aae55fd4a8ab98a62410a03d, type: 2}
+  - {fileID: 11400000, guid: e75b8f1cd69dca54d912d56adb1f595c, type: 2}
+  - {fileID: 11400000, guid: 5d6105fb0e747394c9b90ad9074ad485, type: 2}
+  - {fileID: 11400000, guid: e229ea519462c734588367ca3f64d471, type: 2}
+  - {fileID: 11400000, guid: 6a1f69e177af22c49bc266e0278f2b60, type: 2}
+  - {fileID: 11400000, guid: c9a087a056740d74f8cf34f645b099f1, type: 2}
+  - {fileID: 11400000, guid: 4a15c44e22436014c825235e14b57e84, type: 2}
+  - {fileID: 11400000, guid: 26c57a7d0e9797945a5b73d84b4a2dbd, type: 2}
+  - {fileID: 11400000, guid: e7332724b45541042bcc7af8334e2ec2, type: 2}
+  - {fileID: 11400000, guid: 12fc0f235169db94d880314d29b70789, type: 2}
+  - {fileID: 11400000, guid: 16c1996f55be66a47b68643ef2f072c4, type: 2}
+  - {fileID: 11400000, guid: 30d0224db45e95948a242aebfaeb4d64, type: 2}
+  - {fileID: 11400000, guid: 74e4c6c609fc9464186a63aca8bd58f3, type: 2}
   blocks:
   - id: ignition
     displayName: Ignition
@@ -238,9 +251,9 @@ MonoBehaviour:
   - id: deep_burning
     displayName: Deep Burning
     order: 6
-    targetHours: 7
+    targetHours: 2.4
     anchor: 0
-    description: Phosphorus to Manganese, the end of the fusion climb.
+    description: 'Phosphorus to Argon: Oxygen burning.'
     startPrestigeCount: 5
     startPrestigeCurrencyEarned: 900
     startEntropy: 4520000
@@ -407,9 +420,10 @@ MonoBehaviour:
   - id: iron_age
     displayName: Iron
     order: 13
-    targetHours: 2
+    targetHours: 6.6
     anchor: 0
-    description: 'Both ends meet: Iron from Manganese and Cobalt.'
+    description: 'Behind the Tungsten wall: Potassium to Manganese, then Iron where
+      both ends meet.'
     startPrestigeCount: 6
     startPrestigeCurrencyEarned: 1100
     startEntropy: 4520000

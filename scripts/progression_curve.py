@@ -38,7 +38,8 @@ def analyse(gd):
     value = {k: float(v.get("base_sell_value") or 0) for k, v in items.items()}
     research = {r["id"]: r for r in gd["research"]}
     block_order = {b["id"]: b.get("order", i) for i, b in enumerate(gd.get("research_blocks") or [])}
-    recipes = gd["recipes"]
+    # Stacked recipes (scripts/stack_recipes.py) need a stacking line, improvement research the curve does not buy.
+    recipes = [r for r in gd["recipes"] if not r.get("stack_of")]
 
     by_research = {}
     free = []

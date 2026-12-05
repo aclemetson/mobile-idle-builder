@@ -21,6 +21,8 @@ MonoBehaviour:
   inputs:
   - item: {fileID: 11400000, guid: 2f5ade56dc84849479196cd977a31212, type: 2}
     quantity: 1
+  - item: {fileID: 11400000, guid: 9ed2d41038c24bc4488c06a168a1d6a0, type: 2}
+    quantity: 1
   neutronAdjustment: []
   outputItem: {fileID: 11400000, guid: e641a470bcfe96d41a60bb21fda4e7ef, type: 2}
   outputQuantity: 1
@@ -34,6 +36,8 @@ MonoBehaviour:
   openingChain: 0
   evolvesFrom: 
   evolveGenerations: 0
+  stackOf: 
+  minStack: 1
   powerCostIsDynamic: 0
   fixedPowerCostEV: 300
   validBuildings:
@@ -43,6 +47,6 @@ MonoBehaviour:
   requiredResearch: {fileID: 11400000, guid: 303aa09e9783ce3498c0964e8cd01eb2, type: 2}
   unlocksResearch: {fileID: 0}
   isSimplified: 1
-  simplificationNote: 'Np-239 beta-decays to Pu-239: how reactors breed plutonium.'
+  simplificationNote: Np-239 takes one more neutron step and beta-decays to Pu-239.
   heat: 0
   loopEntropy: 0

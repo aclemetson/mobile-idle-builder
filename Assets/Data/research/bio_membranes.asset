@@ -32,6 +32,8 @@ MonoBehaviour:
   durationSeconds: 600
   fieldCooldownMult: 1
   effects: []
+  deliveries: []
+  introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: 322f1bf46d44c09488ddc3ac803ed97c, type: 2}
   unlocksRecipes:

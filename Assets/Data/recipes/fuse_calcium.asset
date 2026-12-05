@@ -19,9 +19,9 @@ MonoBehaviour:
   tier: 2
   category: 8
   inputs:
-  - item: {fileID: 11400000, guid: 55585eeeadbafda4aa27cffdaeccfce5, type: 2}
-    quantity: 1
-  - item: {fileID: 11400000, guid: 06518bba2d1ed46478d8250e3ed0edcb, type: 2}
+  - item: {fileID: 11400000, guid: a23e5b9e76e088e4493537f741bcce74, type: 2}
+    quantity: 2
+  - item: {fileID: 11400000, guid: 614e0715ea3a5694a90f42648a84969e, type: 2}
     quantity: 1
   neutronAdjustment: []
   outputItem: {fileID: 11400000, guid: 4c6c94900546a7340bd82fd524fc4c57, type: 2}
@@ -36,6 +36,8 @@ MonoBehaviour:
   openingChain: 0
   evolvesFrom: 
   evolveGenerations: 0
+  stackOf: 
+  minStack: 1
   powerCostIsDynamic: 0
   fixedPowerCostEV: 100
   validBuildings:
@@ -45,6 +47,7 @@ MonoBehaviour:
   requiredResearch: {fileID: 11400000, guid: be0475d498b556b438115e57d3a8a740, type: 2}
   unlocksResearch: {fileID: 0}
   isSimplified: 0
-  simplificationNote: 
+  simplificationNote: Two Neon nuclei fuse; only a Tungsten wall holds plasma this
+    hot.
   heat: 0
   loopEntropy: 0

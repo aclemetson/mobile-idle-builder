@@ -64,6 +64,8 @@ namespace MobileIdleBuilder
             save.worldTaskProgressKeys?.Clear();
             save.worldTaskProgressValues?.Clear();
             save.worldTaskSets?.Clear();
+            save.researchDeliveryKeys?.Clear();     // research packs start over with the worlds (lattice L5)
+            save.researchDeliveryValues?.Clear();
             save.prestigeCurrency = save.prestigeCurrencySpent;   // the shop keeps its upgrades; what was held is spent
             return paid;
         }

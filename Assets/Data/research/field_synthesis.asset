@@ -33,6 +33,8 @@ MonoBehaviour:
   durationSeconds: 20
   fieldCooldownMult: 1
   effects: []
+  deliveries: []
+  introDialogueId: 
   unlocksItems: []
   unlocksRecipes: []
   unlocksBuildings: []

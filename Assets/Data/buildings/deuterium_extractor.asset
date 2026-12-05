@@ -1,0 +1,130 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04844973bb4ba9148b9400a4801a7cf7, type: 3}
+  m_Name: deuterium_extractor
+  m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.BuildingSO
+  id: deuterium_extractor
+  displayName: Deuterium Extractor
+  description: Stands over two rows of quark fields and a row of lepton fields and
+    pulls whole Deuterium out of them, one a second. Turn it until its lepton end
+    covers the lepton fields.
+  icon: {fileID: 0}
+  prefab: {fileID: 0}
+  buildingId: 36
+  tier: 1
+  category: 0
+  isObsoleteable: 0
+  obsoleteCondition: 
+  obsoletedByResearch: 
+  requiresPower: 0
+  isPowerSource: 0
+  basePowerCostEV: 0
+  powerCostIsDynamic: 0
+  baseOutputEV: 0
+  influenceRadiusTiles: 0
+  linkRadiusTiles: 0
+  reachTiles: 0
+  atpPerCraft: 0
+  isSpring: 0
+  streamFlow: 0
+  flowDraw: 0
+  isPlacedSink: 0
+  baseOutputRate: 1
+  supportedRecipes:
+  - {fileID: 11400000, guid: af07d9fa26db3f9489aec117f930c8f7, type: 2}
+  inputSlotCount: 0
+  inputSlotLabels: []
+  isEntropySink: 0
+  isItemFilter: 0
+  isStorage: 0
+  assignableOutputs: 0
+  recipeModeLabels: []
+  recipeModePrefixes: []
+  footprint: {x: 2, y: 3}
+  structureKind: 33
+  ports:
+  - portType: 1
+    localCell: {x: 0, y: 0}
+    localFacing: 2
+  placementRule: 1
+  compatibleAdjacentCategories: 
+  compatibleFields:
+  - Quark
+  - Lepton
+  fieldLayout:
+  - Lepton,Lepton
+  - Quark,Quark
+  - Quark,Quark
+  world: world_physics
+  entropyCost: 2000
+  baseMaxOutputItems: 20
+  baseMaxInputItemsPerSlot: 0
+  upgradeLevels:
+  - level: 2
+    outputRate: 2
+    powerCostEV: 0
+    outputEV: 0
+    influenceRadiusTiles: 0
+    linkRadiusTiles: 0
+    costBaseCurrency: 1250
+    costPrestigeCurrency: 0
+  - level: 3
+    outputRate: 4
+    powerCostEV: 0
+    outputEV: 0
+    influenceRadiusTiles: 0
+    linkRadiusTiles: 0
+    costBaseCurrency: 5000
+    costPrestigeCurrency: 0
+  - level: 4
+    outputRate: 8
+    powerCostEV: 0
+    outputEV: 0
+    influenceRadiusTiles: 0
+    linkRadiusTiles: 0
+    costBaseCurrency: 20000
+    costPrestigeCurrency: 0
+  storageUpgradeLevels:
+  - level: 2
+    maxOutputItems: 150
+    costBaseCurrency: 300
+    costPrestigeCurrency: 0
+  - level: 3
+    maxOutputItems: 750
+    costBaseCurrency: 1200
+    costPrestigeCurrency: 0
+  - level: 4
+    maxOutputItems: 4000
+    costBaseCurrency: 5000
+    costPrestigeCurrency: 0
+  - level: 5
+    maxOutputItems: 20000
+    costBaseCurrency: 20000
+    costPrestigeCurrency: 0
+  - level: 6
+    maxOutputItems: 100000
+    costBaseCurrency: 80000
+    costPrestigeCurrency: 0
+  inputUpgradeLevels: []
+  stackCap: 0
+  stackEffect: 0
+  stackEfficiencyLevels: []
+  hasSpecialUpgrade: 0
+  specialUpgrade: {fileID: 0}
+  requiredResearch: {fileID: 11400000, guid: 92c7c7f074a4a1f42957690f04be32e7, type: 2}
+  availableFromStart: 0
+  tutorialNote: Not taught in the tutorial. Replaces a Nucleon Harvester, a Harvester
+    and an Atom Generator on the Deuterium line.
+  collectsDecayParticles: 0
+  decayCollectionRate: 0
+  codexEntry: 'Six fields under one roof: the quarks bind into a proton and a neutron
+    while the lepton fields supply the electron, so Deuterium leaves ready-made.'

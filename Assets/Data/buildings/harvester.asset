@@ -44,6 +44,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 6211149976db10e4ebd805300b5afa5c, type: 2}
   - {fileID: 11400000, guid: b98b05ac92749df4685ab1edb6588c09, type: 2}
   - {fileID: 11400000, guid: cf0d50209b57a7f49a09aaa452623f03, type: 2}
+  - {fileID: 11400000, guid: a76c030f561ebfb41817ecf0e66a070d, type: 2}
   inputSlotCount: 0
   inputSlotLabels: []
   isEntropySink: 0
@@ -61,6 +62,8 @@ MonoBehaviour:
   - Quark
   - Lepton
   - Neutron
+  - Photon
+  fieldLayout: []
   world: world_physics
   entropyCost: 100
   baseMaxOutputItems: 20
@@ -112,6 +115,9 @@ MonoBehaviour:
     costBaseCurrency: 80000
     costPrestigeCurrency: 0
   inputUpgradeLevels: []
+  stackCap: 0
+  stackEffect: 0
+  stackEfficiencyLevels: []
   hasSpecialUpgrade: 1
   specialUpgrade: {fileID: 0}
   requiredResearch: {fileID: 11400000, guid: e35f80e6c63af0c43b4ce435245bc517, type: 2}

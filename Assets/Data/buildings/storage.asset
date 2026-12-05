@@ -63,6 +63,7 @@ MonoBehaviour:
   placementRule: 0
   compatibleAdjacentCategories: 
   compatibleFields: []
+  fieldLayout: []
   world: 
   entropyCost: 5000
   baseMaxOutputItems: 10
@@ -70,6 +71,9 @@ MonoBehaviour:
   upgradeLevels: []
   storageUpgradeLevels: []
   inputUpgradeLevels: []
+  stackCap: 0
+  stackEffect: 0
+  stackEfficiencyLevels: []
   hasSpecialUpgrade: 0
   specialUpgrade: {fileID: 0}
   requiredResearch: {fileID: 11400000, guid: 5c085c53a899ab445b4b56066019c5c3, type: 2}

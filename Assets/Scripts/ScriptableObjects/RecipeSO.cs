@@ -54,6 +54,10 @@ namespace MobileIdleBuilder
         /// that takes (<see cref="Evolution"/>). Blank = not evolved.</summary>
         public string evolvesFrom;
         public int    evolveGenerations;
+        /// <summary>Physics lattice L3: a stacked recipe (scripts/stack_recipes.py) names the plain recipe it folds and
+        /// the layers a stack needs to offer it (<see cref="StackRules"/>). Blank / 1 = an ordinary recipe.</summary>
+        public string stackOf;
+        public int    minStack = 1;
 
         [Header("Power")]
         public bool powerCostIsDynamic;         // true = calculated from atomic mass

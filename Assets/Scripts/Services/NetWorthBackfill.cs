@@ -37,7 +37,8 @@ namespace MobileIdleBuilder
                         if (b == null) continue;
                         var so = buildingById(b.buildingId);
                         if (so == null || so.IsFixedSink) continue;
-                        total += DemolishRefund.EntropySpent(so, b.level, b.storageLevel, b.inputLevel, 0f);
+                        total += DemolishRefund.EntropySpent(so, b.level, b.storageLevel, b.inputLevel, 0f)
+                               + StackRules.StackSpent(so, b.stackHeight, b.stackLevel, 0f);
                     }
                 }
             return total;

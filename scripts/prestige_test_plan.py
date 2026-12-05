@@ -19,7 +19,7 @@ OUT = ROOT / "docs" / "testing" / "prestige-test-plan.html"
 TEMPLATE = ROOT / "scripts" / "prestige_test_plan_template.html"
 # What players call each wall (the item its research gives).
 WALLS = {
-    "cno_cycle": "Oxygen", "fusion_ii": "Sodium", "mid_elements": "Silicon", "explosive_burning": "Titanium",
+    "cno_cycle": "Oxygen", "fusion_ii": "Sodium", "mid_elements": "Silicon",
     "prebiotic_nitrogen": "Hydrogen Cyanide", "radioactive_isotopes": "Lead", "phosphorus_chemistry": "Phosphoric Acid",
     "spallation_11": "Copper", "fatty_acids": "Palmitic Acid", "iron_convergence": "Iron", "energy_currency": "ATP",
     "biology_lab": "Biology opens", "cell_biology": "Bacterium", "ecosystems": "Ecosystem",
@@ -36,18 +36,56 @@ def rows():
     world = {w["id"]: w["display_name"] for w in data["worlds"]}
     src = (ROOT / "Assets/Scripts/Services/PersistentUpgradeService.cs").read_text(encoding="utf-8")
     upgrade = dict(re.findall(r'new UpgradeDef\(\s*"(\w+)",\s*"([^"]+)"', src))
+    items = {i["id"]: i["display_name"] for i in data["items"]}
+    fastest = {}
+    for rec in data["recipes"]:
+        if not rec.get("stack_of") and (rec["output_item"] not in fastest or
+                                        rec["base_craft_time"] < fastest[rec["output_item"]]["base_craft_time"]):
+            fastest[rec["output_item"]] = rec
+    buildings = {b["id"]: b["display_name"] for b in data["buildings"]}
+
+    def pack(rid):
+        """A research delivery pack (lattice L5): items, and minutes with one base-speed building per item."""
+        dl = research[rid].get("deliveries") or []
+        if not dl:
+            return None
+        mins = max(d["quantity"] * fastest[d["item"]]["base_craft_time"] / 60 for d in dl)
+        makers = sorted({buildings[fastest[d["item"]]["valid_buildings"][0]] for d in dl})
+        return {"research": research[rid]["display_name"], "minutes": round(mins),
+                "items": ", ".join(f"{items[d['item']]} x{d['quantity']}" for d in dl), "makers": ", ".join(makers)}
+
+    def opens(new):
+        """Lattice features the run meets first: research with an intro, and improvement lines it opens."""
+        out = [research[r]["display_name"] for r in new if research[r].get("intro_dialogue")]
+        for r in data["research"]:
+            if r.get("track") == "improvement" and r.get("intro_dialogue") and                     any(p in new for p in r.get("prerequisites") or []):
+                out.append(r["display_name"] + " (improvement, optional)")
+        return out
+
     out, earned, reached = [], 0, 0
     for run, (_, *levels) in zip(plan.simulate(curve, plan.input_rows(cfg)), plan.PLAN):
         if run["k"] > reached and run["run"] > 1:
             new = [row[0] for row in curve[reached:run["k"]]]
-            wall = research[new[0]]
+            # The card is keyed by the wall it breaks (notes are saved under that id); a run that breaks none is
+            # keyed by its first new research.
+            key = next((r for r in new if r in WALLS), new[0])
+            wall = research[key]
             needs = {u: max(lv for r in new for uid, lv in gates.get(r, []) if uid == u)
                      for u in {uid for r in new for uid, _ in gates.get(r, [])}}
             buy = [{"name": upgrade[uid], "level": lv, "cost": sum(costs[:lv]), "need": needs.get(uid, 0)}
                    for (uid, _, costs), lv in zip(plan.UPGRADES, levels[:-1]) if lv]
             buy.sort(key=lambda b: not b["need"])
+            nxt = curve[run["k"]][0] if run["k"] < len(curve) else None
+            stop = None
+            if nxt:
+                owned = {uid: lv for (uid, _, _), lv in zip(plan.UPGRADES, levels[:-1])}
+                gate = [(u, lv) for u, lv in gates.get(nxt, []) if owned.get(u, 0) < lv]   # still missing
+                stop = {"research": research[nxt]["display_name"], "wall": WALLS.get(nxt, ""),
+                        "needs": ", ".join(f"{upgrade[u]} {lv}" for u, lv in gate)}
             out.append({
-                "id": new[0], "run": run["run"], "wall": WALLS[new[0]], "world": world[wall["world"]],
+                "id": key, "run": run["run"], "wall": " + ".join(WALLS[r] for r in new if r in WALLS) or research[key]["display_name"] + " (no wall)",
+                "world": world[wall["world"]], "stop": stop,
+                "packs": [p for p in (pack(r) for r in new) if p], "opens": opens(new),
                 "goalWorld": world[max((research[r]["world"] for r in new), key=list(world).index)],
                 "target": research[run["target"]]["display_name"], "worth": run["nw"],
                 "research": [research[r]["display_name"] for r in new],

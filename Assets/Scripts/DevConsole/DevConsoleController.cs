@@ -761,6 +761,19 @@ namespace MobileIdleBuilder.Dev
                     return $"Unlocked research '{id}'.";
                 });
 
+            _registry.Register("research deliver <id>", "Mark a research's Demon delivery pack as delivered (lattice L5)",
+                args =>
+                {
+                    var save = SaveManager.Instance?.Current;
+                    if (save == null) return "Error: no save loaded.";
+                    var r = System.Array.Find(ResearchDeliveries.All, x => x != null && x.id == args[0]);
+                    if (r == null) return $"Error: research '{args[0]}' not found.";
+                    if (!ResearchDeliveries.Needs(r)) return $"Research '{r.id}' needs no deliveries.";
+                    ResearchDeliveries.Complete(save, r);
+                    SaveManager.Instance.SaveLocal();
+                    return $"Delivered the pack for '{r.id}'.";
+                });
+
             _registry.Register("research finish", "Finish the research that is running now",
                 _ =>
                 {
@@ -1515,10 +1528,15 @@ namespace MobileIdleBuilder.Dev
             _registry.Register("prestige snapshot status", "Time since the last 'prestige snapshot' against the model's expected run length",
                 _ => PrestigeSnapshotStatus());
 
-            _registry.Register("prestige snapshot <n>", "Start as if you just did your Nth prestige, holding the model's prestige currency (buy upgrades yourself). 'visit return' comes back",
+            // Owner 2026-12-05: the plain form buys the plan's levels (the Prestige Test Plan's list), so a test run
+            // starts straight away; 'shop' leaves the prestige currency unspent to buy by hand.
+            _registry.Register("prestige snapshot <n> shop", "Like 'prestige snapshot <n>', but holding the model's prestige currency unspent (buy upgrades yourself)",
                 args => PrestigeSnapshotLoad(args[0], buyPlan: false));
 
-            _registry.Register("prestige snapshot <n> plan", "Like 'prestige snapshot <n>', with the model's upgrade levels for that run already bought",
+            _registry.Register("prestige snapshot <n> plan", "Same as 'prestige snapshot <n>' (kept for old notes)",
+                args => PrestigeSnapshotLoad(args[0], buyPlan: true));
+
+            _registry.Register("prestige snapshot <n>", "Start as if you just did your Nth prestige, with the model's upgrade levels for that run bought from its prestige currency. 'visit return' comes back",
                 args => PrestigeSnapshotLoad(args[0], buyPlan: true));
 
             _registry.Register("snapshot delete <name>", "Delete a saved snapshot",
@@ -1850,7 +1868,8 @@ namespace MobileIdleBuilder.Dev
             long held = data.prestigeCurrency - data.prestigeCurrencySpent;
             string bought = buyPlan
                 ? $"Bought the plan's levels ({PrestigeSnapshotPresets.DescribeLevels(snap.PlanLevels)}), {held:N0} ✦ left."
-                : $"{held:N0} ✦ to spend; the plan buys {PrestigeSnapshotPresets.DescribeLevels(snap.PlanLevels)}.";
+                : $"{held:N0} ✦ to spend; the plan buys {PrestigeSnapshotPresets.DescribeLevels(snap.PlanLevels)} " +
+                  $"('prestige snapshot {n}' buys them for you).";
             string worldsOpen = snap.Worlds.Length == 0 ? "Physics only"
                 : "open: " + string.Join(", ", System.Linq.Enumerable.Select(snap.Worlds, PrestigeSnapshotPresets.Short));
             return $"Prestige {n}: {bought} Model for run {n + 1}: prestige after '{snap.NextTarget}', " +

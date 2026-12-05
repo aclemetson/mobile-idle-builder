@@ -14,13 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ResearchSO
   id: isotope_chemistry
   displayName: Isotope Chemistry
-  description: 'The Isotopic Manipulator: Uranium-235 and the branch isotopes for
-    Protactinium and Actinium.'
+  description: 'The Isotopic Manipulator: Uranium-235, the branch isotopes for Protactinium
+    and Actinium, and Neutron flux from Beryllium.'
   icon: {fileID: 0}
   branch: 1
   prerequisites:
   - {fileID: 11400000, guid: aa963b1835a7d48448b4e7401d7ce976, type: 2}
-  depthInTree: 13
+  depthInTree: 11
   block: actinide_descent
   treeX: -1
   treeY: -1
@@ -28,23 +28,27 @@ MonoBehaviour:
   world: world_physics
   track: 0
   requiredUpgrades: []
-  costBaseCurrency: 3200000
+  costBaseCurrency: 2000000
   costPrestigeCurrency: 0
   durationSeconds: 900
   fieldCooldownMult: 1
   effects: []
+  deliveries: []
+  introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: 2c22aaf8536bf9544b99e1c40b04d0df, type: 2}
   - {fileID: 11400000, guid: 6b40eda9c81166447a2c6d65c24bc3c7, type: 2}
   - {fileID: 11400000, guid: 7099f20fdeb02a7459d315abc0cd3eba, type: 2}
   - {fileID: 11400000, guid: 8bacf782d3cb3454193cc16bff45036e, type: 2}
   - {fileID: 11400000, guid: ea75caa1aef345b4987bc0cad2c2a0e5, type: 2}
+  - {fileID: 11400000, guid: 9ed2d41038c24bc4488c06a168a1d6a0, type: 2}
   unlocksRecipes:
   - {fileID: 11400000, guid: e297838e6c17c8549aaaf00848ed3049, type: 2}
   - {fileID: 11400000, guid: 6966f8f8699f998428149392eacfb28f, type: 2}
   - {fileID: 11400000, guid: bb5ca4790c0140040b816372a7f24335, type: 2}
   - {fileID: 11400000, guid: f21f6382df7ab644e9b26d64ef8d10d6, type: 2}
   - {fileID: 11400000, guid: 3e3cb8392d542c04598095bfddfa48e5, type: 2}
+  - {fileID: 11400000, guid: 23000aa50361d3d488fe59d1276c24f4, type: 2}
   unlocksBuildings:
   - {fileID: 11400000, guid: a6884992fc287db43896dc3de5c78638, type: 2}
   unlocksGridExpansion: 0

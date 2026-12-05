@@ -21,7 +21,7 @@ MonoBehaviour:
   inputs:
   - item: {fileID: 11400000, guid: b38fb179e9f505b4e8dc5d0b5874d70f, type: 2}
     quantity: 1
-  - item: {fileID: 11400000, guid: 8bde997a9b14cda45a30e033c4d1626c, type: 2}
+  - item: {fileID: 11400000, guid: 9ed2d41038c24bc4488c06a168a1d6a0, type: 2}
     quantity: 1
   neutronAdjustment: []
   outputItem: {fileID: 11400000, guid: 3a2da077bc6cc0143a8daf8a8e159dea, type: 2}
@@ -36,6 +36,8 @@ MonoBehaviour:
   openingChain: 0
   evolvesFrom: 
   evolveGenerations: 0
+  stackOf: 
+  minStack: 1
   powerCostIsDynamic: 0
   fixedPowerCostEV: 150
   validBuildings:
@@ -45,7 +47,7 @@ MonoBehaviour:
   requiredResearch: {fileID: 11400000, guid: 77635a3946f63554da5cd3071dca709b, type: 2}
   unlocksResearch: {fileID: 0}
   isSimplified: 1
-  simplificationNote: 'Spallation: a neutron knocks a proton out of nickel, one element
-    down.'
+  simplificationNote: 'Spallation: a charge of Neutron flux knocks a proton out of
+    Nickel, one element down.'
   heat: 0
   loopEntropy: 0

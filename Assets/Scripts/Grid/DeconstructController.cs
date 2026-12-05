@@ -250,10 +250,27 @@ namespace MobileIdleBuilder
                 return;
             }
 
-            long  spent  = DemolishRefund.EntropySpent(so, bd.UpgradeLevel, bd.StorageUpgradeLevel,
-                                                       bd.InputUpgradeLevel, CostReduction());
             float frac   = DemolishRefund.Fraction(
                 PersistentUpgradeService.Instance?.GetEffect(UpgradeEffectType.DemolishRefund) ?? 0f);
+
+            // Physics lattice L3: a stack loses its top layer first, refunded like one building.
+            var (height, stackLevel) = StackRules.Read(_em, e);
+            if (height > 1)
+            {
+                long layer       = EntropyWallet.ReducedCost(so.entropyCost, CostReduction());
+                long layerRefund = DemolishRefund.Amount(layer, frac);
+                ConfirmPrompt.Show(Loc.Ui("Remove a layer of {0}?", name),
+                    Loc.Ui("The stack drops to {0} layers. You get back {1:N0} entropy.", height - 1, layerRefund),
+                    Loc.Ui("Remove"),
+                    () => { if (RemoveStackLayer(e, so, layer, layerRefund, DemolishRefund.PlacementDiscount(so, CostReduction())))
+                                onRemoved?.Invoke(); },
+                    ClearHover);
+                return;
+            }
+
+            long  spent  = DemolishRefund.EntropySpent(so, bd.UpgradeLevel, bd.StorageUpgradeLevel,
+                                                       bd.InputUpgradeLevel, CostReduction())
+                           + StackRules.StackSpent(so, 1, stackLevel, CostReduction());
             long  refund = DemolishRefund.Amount(spent, frac);
 
             string message = refund > 0
@@ -262,6 +279,61 @@ namespace MobileIdleBuilder
             long  discount = DemolishRefund.PlacementDiscount(so, CostReduction());
             ConfirmPrompt.Show(Loc.Ui("Remove {0}?", name), message, Loc.Ui("Remove"),
                 () => { if (RemoveBuilding(e, spent, refund, discount)) onRemoved?.Invoke(); }, ClearHover);
+        }
+
+        /// <summary>
+        /// Takes the top layer off a stack. A stacked recipe that needs more layers than are left falls back to the
+        /// tallest stack of the same base recipe that fits (<see cref="StackRules.AfterHeight"/>); inputs it does not use
+        /// are sold and outputs it does not make go to the inventory, as on a recipe change.
+        /// </summary>
+        private bool RemoveStackLayer(Entity e, BuildingSO so, long spent, long refund, long discount)
+        {
+            if (!_ecsReady || !_em.Exists(e) || !_em.HasComponent<BuildingStack>(e)) return false;
+            var st = _em.GetComponentData<BuildingStack>(e);
+            if (st.Height <= 1) return false;
+            st.Height--;
+            _em.SetComponentData(e, st);
+
+            if (_em.HasComponent<RecipeProcessData>(e) && so?.supportedRecipes != null)
+            {
+                int id = _em.GetComponentData<RecipeProcessData>(e).RecipeID;
+                var current = Array.Find(so.supportedRecipes, r => r != null && r.recipeId == id);
+                var next    = current != null ? StackRules.AfterHeight(so, current, st.Height) : null;
+                if (current != null && next != current)
+                {
+                    if (next != null) StackRules.ApplyRecipe(_em, e, so, next);
+                    SellUnusedAndMoveOutputs(e);
+                }
+            }
+
+            ApplyRefund(spent, refund, discount);
+            if (refund > 0) InventoryPopupController.NotifyEntropy(refund);
+            ClearHover();
+            SaveManager.Instance?.SaveLocal();
+            return true;
+        }
+
+        private void SellUnusedAndMoveOutputs(Entity e)
+        {
+            if (_em.HasBuffer<BuildingInputSlot>(e) && _em.HasBuffer<RecipeInputSlot>(e) && !_progressQuery.IsEmpty)
+            {
+                long earned = SurplusSale.SellUnusedInputs(_em.GetBuffer<BuildingInputSlot>(e), _em.GetBuffer<RecipeInputSlot>(e),
+                                                           SurplusSale.DemonPrice, SurplusSale.CurrentFraction());
+                if (earned > 0)
+                {
+                    var p = _progressQuery.GetSingleton<PlayerProgressData>();
+                    p.BaseCurrency += earned;
+                    _progressQuery.SetSingleton(p);
+                    InventoryPopupController.NotifyEntropy(earned);
+                }
+            }
+            if (!_em.HasBuffer<BuildingOutputSlot>(e) || !_em.HasBuffer<RecipeOutputSlot>(e)) return;
+            using var invQuery = _em.CreateEntityQuery(ComponentType.ReadOnly<PlayerInventoryTag>(),
+                                                    ComponentType.ReadWrite<InventorySlot>());
+            if (invQuery.IsEmpty) return;
+            var inv = _em.GetBuffer<InventorySlot>(invQuery.GetSingletonEntity());
+            RecipeSwitch.MoveUnproducedOutputsToInventory(_em.GetBuffer<BuildingOutputSlot>(e),
+                                                          _em.GetBuffer<RecipeOutputSlot>(e), ref inv);
         }
 
         private bool RemoveBuilding(Entity e, long spent, long refund, long discount)

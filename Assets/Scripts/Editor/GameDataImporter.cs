@@ -432,6 +432,7 @@ namespace MobileIdleBuilder.Editor
             so.world                = data.world ?? "";
             so.track                = ParseResearchTrack(data.track, data.id);
             so.requiredUpgrades     = ParseUpgradeRequirements(data);
+            so.introDialogueId      = data.intro_dialogue ?? "";
 
             if (TryParseEnum<ResearchBranch>(data.branch, $"ResearchSO '{data.id}'.branch", out var branch))
                 so.branch = branch;
@@ -450,6 +451,7 @@ namespace MobileIdleBuilder.Editor
             so.unlocksRecipes   = ResolveArray(data.unlocks_recipes,   recipeLookup,   $"ResearchSO '{data.id}'.unlocksRecipes");
             so.unlocksBuildings = ResolveArray(data.unlocks_buildings, buildingLookup, $"ResearchSO '{data.id}'.unlocksBuildings");
             so.unlocksResearch  = ResolveArray(data.unlocks_research,  researchLookup, $"ResearchSO '{data.id}'.unlocksResearch");
+            so.deliveries       = BuildIngredients(data.deliveries,    itemLookup,     $"ResearchSO '{data.id}'.deliveries");
             EditorUtility.SetDirty(so);
         }
 
@@ -515,6 +517,8 @@ namespace MobileIdleBuilder.Editor
             so.openingChain     = data.opening_chain;
             so.evolvesFrom       = data.evolves_from ?? "";
             so.evolveGenerations = data.evolve_generations;
+            so.stackOf           = data.stack_of ?? "";
+            so.minStack          = Mathf.Max(1, data.min_stack);
             so.powerCostIsDynamic = data.power_cost_is_dynamic;
             so.fixedPowerCostEV = data.fixed_power_cost_ev;
             so.canCraftManually = data.can_craft_manually;
@@ -605,6 +609,17 @@ namespace MobileIdleBuilder.Editor
             so.compatibleAdjacentCategories = ParseEnumArray<BuildingCategory>(
                 data.compatible_adjacent_categories, $"BuildingSO '{data.id}'.compatibleAdjacentCategories");
             so.compatibleFields = data.compatible_fields ?? System.Array.Empty<string>();
+            so.fieldLayout = data.field_layout ?? System.Array.Empty<string>();
+
+            so.stackCap = data.stack_cap;
+            so.stackEffect = default;
+            if (!string.IsNullOrEmpty(data.stack_effect) &&
+                TryParseEnum<ResearchEffectType>(data.stack_effect, $"BuildingSO '{data.id}'.stackEffect", out var se))
+                so.stackEffect = se;
+            so.stackEfficiencyLevels = data.stack_efficiency_levels == null
+                ? System.Array.Empty<BuildingStackEfficiencyLevel>()
+                : data.stack_efficiency_levels.ConvertAll(x => new BuildingStackEfficiencyLevel
+                    { level = x.level, factor = x.factor, costBaseCurrency = x.cost_base_currency }).ToArray();
 
             if (data.upgrade_levels != null)
             {

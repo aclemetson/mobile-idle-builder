@@ -35,6 +35,8 @@ MonoBehaviour:
   effects:
   - type: 7
     value: 1
+  deliveries: []
+  introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: e830a9dae71a8c842848edddf8156ade, type: 2}
   - {fileID: 11400000, guid: c97d9822819909e48bad2be38375d5fd, type: 2}

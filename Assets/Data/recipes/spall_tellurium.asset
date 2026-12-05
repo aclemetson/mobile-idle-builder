@@ -21,7 +21,7 @@ MonoBehaviour:
   inputs:
   - item: {fileID: 11400000, guid: f15dd8d2fad40b240a9bc19b3f9121e7, type: 2}
     quantity: 1
-  - item: {fileID: 11400000, guid: 8bde997a9b14cda45a30e033c4d1626c, type: 2}
+  - item: {fileID: 11400000, guid: 9ed2d41038c24bc4488c06a168a1d6a0, type: 2}
     quantity: 1
   neutronAdjustment: []
   outputItem: {fileID: 11400000, guid: 67680bf3fc373ff459ee1aeb38a0dc77, type: 2}
@@ -36,6 +36,8 @@ MonoBehaviour:
   openingChain: 0
   evolvesFrom: 
   evolveGenerations: 0
+  stackOf: 
+  minStack: 1
   powerCostIsDynamic: 0
   fixedPowerCostEV: 150
   validBuildings:
@@ -45,7 +47,7 @@ MonoBehaviour:
   requiredResearch: {fileID: 11400000, guid: 442e9a2d4f4441a43b925dda800457cc, type: 2}
   unlocksResearch: {fileID: 0}
   isSimplified: 1
-  simplificationNote: 'Spallation: a neutron knocks a proton out of iodine, one element
-    down.'
+  simplificationNote: 'Spallation: a charge of Neutron flux knocks a proton out of
+    Iodine, one element down.'
   heat: 0
   loopEntropy: 0

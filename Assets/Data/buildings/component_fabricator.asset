@@ -70,6 +70,7 @@ MonoBehaviour:
   placementRule: 0
   compatibleAdjacentCategories: 
   compatibleFields: []
+  fieldLayout: []
   world: world_engineering
   entropyCost: 5000000
   baseMaxOutputItems: 10
@@ -109,6 +110,9 @@ MonoBehaviour:
     maxInputItems: 400
     costBaseCurrency: 700000000
     costPrestigeCurrency: 0
+  stackCap: 0
+  stackEffect: 0
+  stackEfficiencyLevels: []
   hasSpecialUpgrade: 0
   specialUpgrade: {fileID: 0}
   requiredResearch: {fileID: 11400000, guid: 407758744366c814d991e87b6a1dd0c1, type: 2}

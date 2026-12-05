@@ -192,6 +192,8 @@ namespace MobileIdleBuilder.Editor
         public string   world                  = "";    // world whose Research tab lists it ("" = Physics)
         public string   track                  = "";    // "main" (default) or "improvement": the Research panel tab (#641)
         public UpgradeRequirementJson[] required_upgrades = Array.Empty<UpgradeRequirementJson>();   // wall gates (P6)
+        public List<RecipeIngredientJson> deliveries = null;   // lattice L5: items the Demon must receive first
+        public string   intro_dialogue         = "";    // lattice L6: dialogue played once per save when it completes
 
         public void Initialize()
         {
@@ -260,6 +262,8 @@ namespace MobileIdleBuilder.Editor
         public float                      atp_per_minute;      // living worlds: the harvester lets out this much ATP a minute instead of items
         public string                     evolves_from        = "";   // life forms: recipe id of the form before it
         public int                        evolve_generations;         // generations of that form it takes
+        public string                     stack_of;                   // Physics lattice L3: the plain recipe this stack folds
+        public int                        min_stack           = 1;    // layers a stack needs to offer it (1 = any building)
         public bool                       opening_chain;       // quarks-to-Carbon recipe: the Ignition Drive prestige track speeds it up (#645)
         public bool                       power_cost_is_dynamic = false;
         public float                      fixed_power_cost_ev = 0f;
@@ -314,6 +318,14 @@ namespace MobileIdleBuilder.Editor
     }
 
     [Serializable]
+    internal class StackEfficiencyLevelJson
+    {
+        public int   level              = 1;
+        public float factor             = 0.8f;
+        public int   cost_base_currency = 0;
+    }
+
+    [Serializable]
     internal class PortJson
     {
         public string port_type   = "Input";
@@ -365,6 +377,10 @@ namespace MobileIdleBuilder.Editor
         public string                 placement_rule             = "Anywhere";
         public string[]               compatible_adjacent_categories = Array.Empty<string>();
         public string[]               compatible_fields          = Array.Empty<string>();
+        public string[]               field_layout               = null;
+        public int                    stack_cap                  = 0;      // Physics lattice L3: highest stack (0 = not stackable)
+        public string                 stack_effect               = null;   // ResearchEffectType that raises the stack
+        public List<StackEfficiencyLevelJson> stack_efficiency_levels = null;
         public int                    entropy_cost               = 0;
         public int                    base_max_output_items      = 0;
         public int                    base_max_input_items_per_slot = 0;
