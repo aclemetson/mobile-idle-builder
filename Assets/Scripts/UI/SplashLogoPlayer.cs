@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.UIElements;
 using UnityEngine.Video;
 
@@ -7,11 +8,19 @@ namespace MobileIdleBuilder
 {
     /// <summary>
     /// Plays the Clemtek Softworks logo over the splash (clips rendered by scripts/clemtek_logo).
-    /// A tap skips it. The last frame stays up until the caller fades or hides it.
+    /// A tap skips it. The last frame stays up until the caller fades it to black.
     /// </summary>
     public sealed class SplashLogoPlayer
     {
-        private const float PrepareTimeout = 2f;
+        private const float PrepareTimeout = 5f;
+        private const float UnitySplashTimeout = 6f;
+
+        // Black before the logo: the GPU is still catching up with the launch, which made the first frames stutter.
+        private const float MinSettle = 0.5f, MaxSettle = 1f;
+        private const int   SmoothFrames = 12;
+
+        // Unity stops video while the app is not in front (a system pop-up at launch), and it may not resume.
+        private const float StallRetry = 0.5f, StallTimeout = 1.5f;
 
         // Share of each clip (width, height) the finished logo needs, with a small margin. Screens of another
         // shape may crop the clip down to this, never further.
@@ -24,9 +33,6 @@ namespace MobileIdleBuilder
         private readonly RenderTexture _texture;
         private readonly Vector2 _safe;
         private bool _skipped, _finished, _failed;
-
-        /// <summary>False when the clip could not play; the caller should fall back to the title.</summary>
-        public bool Succeeded => !_failed;
 
         public SplashLogoPlayer(GameObject host, VisualElement overlay, VideoClip clip, bool portrait)
         {
@@ -59,7 +65,6 @@ namespace MobileIdleBuilder
             _frame.style.backgroundImage = Background.FromRenderTexture(_texture);
             _overlay.RegisterCallback<GeometryChangedEvent>(_ => Layout());
             _overlay.RegisterCallback<PointerDownEvent>(_ => _skipped = true);
-            _overlay.RemoveFromClassList("hidden");
         }
 
         /// <summary>Ends when the clip finishes, is skipped or fails.</summary>
@@ -79,22 +84,52 @@ namespace MobileIdleBuilder
             }
             if (_failed || _skipped) yield break;
 
-            // The first frames after launch stutter; start once three in a row are smooth (or after a second).
+            // Unity's own splash can still cover the screen while this scene already runs.
+            for (float t = 0f; !SplashScreen.isFinished && t < UnitySplashTimeout; t += Step())
+                yield return null;
+
             float settling = 0f;
-            for (int smooth = 0; smooth < 3 && settling < 1f && !_skipped; settling += Step())
+            for (int smooth = 0; settling < MaxSettle && !_skipped && (settling < MinSettle || smooth < SmoothFrames); settling += Step())
             {
                 yield return null;
-                smooth = Time.unscaledDeltaTime < 0.05f ? smooth + 1 : 0;
+                smooth = Time.unscaledDeltaTime < 0.025f ? smooth + 1 : 0;
             }
             if (_skipped) yield break;
 
             _player.Play();
             float left = (float)_player.clip.length + 1f;   // in case the end event never comes
+            float began = Time.realtimeSinceStartup, longest = 0f;
+            int frames = 0;
+            long shown = -1;
+            float stalled = 0f, nextRetry = StallRetry;
             while (!_finished && !_skipped && !_failed && left > 0f)
             {
                 left -= Step();
                 yield return null;
+                frames++;
+                longest = Mathf.Max(longest, Time.unscaledDeltaTime);
+
+                if (_player.frame != shown)
+                {
+                    shown     = _player.frame;
+                    stalled   = 0f;
+                    nextRetry = StallRetry;
+                    continue;
+                }
+                stalled += Step();
+                if (stalled > StallTimeout)
+                {
+                    GameLogger.Warning($"[Splash] Logo video stuck on frame {shown}; moving on.");
+                    break;
+                }
+                if (stalled > nextRetry && !_player.isPlaying)
+                {
+                    nextRetry += StallRetry;
+                    _player.Play();
+                }
             }
+            GameLogger.Info($"[Splash] Logo video: prepared in {waited:F2}s, settled in {settling:F2}s, {frames} frames in " +
+                            $"{Time.realtimeSinceStartup - began:F2}s, longest frame {longest * 1000f:F0} ms");
 
             if (_skipped) _player.Pause();   // silences it and keeps the frame
         }
@@ -103,21 +138,16 @@ namespace MobileIdleBuilder
         // must not count as the video being slow. Unscaled, so a paused game can't hang it either.
         private static float Step() => Mathf.Min(Time.unscaledDeltaTime, 0.1f);
 
-        /// <summary>Fades the last frame out to whatever is behind it.</summary>
+        /// <summary>Fades the last frame to black.</summary>
         public IEnumerator FadeOut(float seconds)
         {
-            for (float t = 0f; t < seconds; t += Step())
+            for (float t = 0f; t < seconds && !_failed; t += Step())
             {
-                _overlay.style.opacity = 1f - t / seconds;
+                _frame.style.opacity = 1f - t / seconds;
                 yield return null;
             }
-            Hide();
-        }
-
-        public void Hide()
-        {
+            _frame.style.opacity = 0f;
             _player.Stop();
-            _overlay.AddToClassList("hidden");
         }
 
         /// <summary>Call from OnDestroy: the texture is not a scene object, so it would leak.</summary>

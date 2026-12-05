@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 
 namespace MobileIdleBuilder
@@ -47,12 +48,14 @@ namespace MobileIdleBuilder
 
         // ── Lifecycle ─────────────────────────────────────────────────────────
 
-        void Start()
+        IEnumerator Start()
         {
+            while (SplashScreenController.LogoPlaying) yield return null;   // SDK init makes the logo video stutter
+
             if (!FeatureFlags.AdsEnabled)
             {
                 GameLogger.Info("[Ads] Disabled by feature flag — provider not initialised.");
-                return;
+                yield break;
             }
             EnsureProvider();
         }

@@ -7,7 +7,7 @@ namespace MobileIdleBuilder.Tests
 {
     /// <summary>
     /// Edit-mode tests for the scene-flow refactor:
-    ///   - SplashScreenController field defaults
+    ///   - Splash (company logo) and title screen (loading)
     ///   - HUDPremiumShopSubController panel visibility toggling
     ///   - HUDSettingsSubController panel visibility and quality button styles
     /// </summary>
@@ -17,37 +17,6 @@ namespace MobileIdleBuilder.Tests
         // ================================================================
         // SplashScreenController
         // ================================================================
-
-        [Test]
-        public void SplashScreenController_DefaultTitleDuration_IsTwoSeconds()
-        {
-            var go = new GameObject("Splash");
-            go.AddComponent<UIDocument>(); // required by RequireComponent
-            var ctrl = go.AddComponent<SplashScreenController>();
-
-            var field = typeof(SplashScreenController)
-                .GetField("totalDuration", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-            Assert.IsNotNull(field, "totalDuration field must exist");
-            // A minimum: the maintenance gate runs in parallel and can extend it (#190).
-            Assert.AreEqual(2f, (float)field.GetValue(ctrl), 0.001f);
-
-            Object.DestroyImmediate(go);
-        }
-
-        [Test]
-        public void SplashScreenController_DefaultFadeInDuration_IsHalfSecond()
-        {
-            var go = new GameObject("Splash");
-            go.AddComponent<UIDocument>();
-            var ctrl = go.AddComponent<SplashScreenController>();
-
-            var field = typeof(SplashScreenController)
-                .GetField("fadeInDuration", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-            Assert.IsNotNull(field, "fadeInDuration field must exist");
-            Assert.AreEqual(0.5f, (float)field.GetValue(ctrl), 0.001f);
-
-            Object.DestroyImmediate(go);
-        }
 
         [Test]
         public void SplashScreenController_CanBeInstantiated()
@@ -93,6 +62,28 @@ namespace MobileIdleBuilder.Tests
             Rect r = SplashLogoPlayer.FitRect(new Vector2(1080, 2400), new Vector2(864, 1920), SplashLogoPlayer.PortraitSafe);
             Assert.AreEqual(1080f, r.width, 0.1f);
             Assert.AreEqual(2400f, r.height, 0.1f);
+        }
+
+        // The sky shader at a phone's full resolution made the splash stutter.
+        [TestCase(1080, 2400, 480, 1067)] [TestCase(2400, 1080, 1067, 480)] [TestCase(320, 480, 320, 480)]
+        public void TitleSky_IsDrawnSmallAndKeepsTheScreensShape(int w, int h, int skyW, int skyH)
+            => Assert.AreEqual(new Vector2Int(skyW, skyH), TitleSky.SizeFor(w, h));
+
+        // Everything LoadingScreenController and LaunchGate look up by name.
+        [Test]
+        public void TitleScreen_HasTheBarVersionAndLaunchPanels()
+        {
+            var root = UnityEditor.AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/LoadingScreen.uxml").CloneTree();
+            Assert.IsNotNull(root.Q<LoadingBar>("progress-bar"));
+            foreach (string label in new[] { "percent-label", "loading-version", "maintenance-message", "maintenance-time",
+                                             "update-message", "update-versions" })
+                Assert.IsNotNull(root.Q<Label>(label), label);
+            foreach (string button in new[] { "btn-maintenance-retry", "btn-update", "btn-update-later" })
+                Assert.IsNotNull(root.Q<Button>(button), button);
+            Assert.IsNotNull(root.Q("title-sky"));
+            Assert.IsNotNull(root.Q("loading-root"));
+            Assert.IsTrue(root.Q("maintenance-panel").ClassListContains("hidden"));
+            Assert.IsTrue(root.Q("update-panel").ClassListContains("hidden"));
         }
 
         // ================================================================
