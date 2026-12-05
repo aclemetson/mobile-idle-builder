@@ -73,8 +73,7 @@ h2{font-size:28px;line-height:1.1;margin:44px 0 8px}
 <p id="status" role="status">Loading your notes…</p>
 <ol class="map" id="map" aria-label="Walls in order"></ol>
 <ol class="how">
-<li>Type the run's command in the dev console. You start that run with all the prestige currency earned so far and nothing bought.</li>
-<li>Buy the upgrades listed. The ones in bold are required to get through the wall.</li>
+<li>Type the run's command in the dev console. You start that run with the upgrades listed already bought from the prestige currency earned so far (the ones in bold are required to get through the wall). Add <code>shop</code> to the command to start with the currency unspent and buy them yourself.</li>
 <li>Play to the goal. <code>time 20</code> speeds the game up. Use <code>time off</code> while you build, or your building time counts 20 times over.</li>
 <li><code>prestige snapshot status</code> shows the game time so far. <code>visit return</code> goes back to the game you had before your first jump.</li>
 </ol>
@@ -100,7 +99,7 @@ $("rows").innerHTML=DATA.runs.map(r=>{
  return `<tr class="${cls(r)}" id="run-${r.run}" data-run="${r.id}">
 <td><label class="tick"><input type="checkbox" id="done-${r.id}" data-id="${r.id}" data-f="done">${esc(r.wall)}</label><small>Run ${r.run}, after ${r.run-1} prestiges</small><p></p><button type="button" data-copy="${cmd}"><code>${cmd}</code><small>Copy</small></button></td>
 <td><small>Net worth</small><b class="big">${short(r.worth)}</b><small>World</small><strong>${esc(r.goalWorld)}</strong><small>Prestige after researching</small><strong>${esc(r.target)}</strong>${r.stop?`<small>The run stops before</small><strong>${esc(r.stop.research)}${r.stop.wall?` (${esc(r.stop.wall)} wall)`:""}</strong>${r.stop.needs?`<small class="need">It needs ${esc(r.stop.needs)} from the prestige shop, which this run cannot buy yet: prestige here and buy it next run.</small>`:`<small>Out of reach this run: prestige when income stalls.</small>`}`:""}${r.packs.map(p=>`<small>Pack for ${esc(p.research)}, delivered to the Demon</small><strong>${esc(p.items)}</strong><small>About ${p.minutes} min with one ${esc(p.makers)} per item. Delivered once; it stays through prestige.</small>`).join("")}${r.opens.length?`<small>New this run</small><strong>${r.opens.map(esc).join(", ")}</strong>`:""}<small>You earn about ${n(r.earns)} prestige currency</small><details><summary>${r.research.length} new research</summary>${r.research.map(esc).join(", ")}</details></td>
-<td><small>To spend</small><b class="big">${n(r.currency)}</b><ul class="buy">${r.buy.map(b=>`<li class="${b.need?"need":""}"><span>${esc(b.name)} ${b.level}</span><span class="num">${n(b.cost)}</span></li>`).join("")}</ul><small>${n(r.currency-spent)} left over</small></td>
+<td><small>Earned so far</small><b class="big">${n(r.currency)}</b><small>The command buys:</small><ul class="buy">${r.buy.map(b=>`<li class="${b.need?"need":""}"><span>${esc(b.name)} ${b.level}</span><span class="num">${n(b.cost)}</span></li>`).join("")}</ul><small>${n(r.currency-spent)} left over</small></td>
 <td><b class="big">${time(r.hours)}</b><small>${time(r.hours/20)} at 20x</small></td>
 <td><div class="in"><label>Game time taken<input type="text" id="hours-${r.id}" data-id="${r.id}" data-f="hours"></label><label>Net worth reached<input type="text" id="worth-${r.id}" data-id="${r.id}" data-f="worth"></label><label class="wide">Notes<textarea id="notes-${r.id}" data-id="${r.id}" data-f="notes"></textarea></label></div></td></tr>`}).join("");
 

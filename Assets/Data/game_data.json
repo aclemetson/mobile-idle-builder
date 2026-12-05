@@ -2212,10 +2212,7 @@
       "world": "world_physics",
       "planned": true,
       "required_world": "world_chemistry",
-      "required_upgrades": [
-        { "upgrade": "research_overdrive", "level": 2 },
-        { "upgrade": "entropy_echo", "level": 1 }
-      ],
+      "required_upgrades": [],
       "deliveries": [
         { "item": "gold", "quantity": 40 },
         { "item": "neodymium", "quantity": 40 },

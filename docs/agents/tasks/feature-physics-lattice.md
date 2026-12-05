@@ -144,7 +144,8 @@ On `feat/physics-lattice`; EditMode suite green.
 - **Stack Efficiency:** the first prices (stacking line / 20, x4) cost 5-7x more per gain than the same building's speed upgrades, and are bought per stack. Now equal to the speed-upgrade prices (Fusion 4.5K/18K/72K, Spallation 15K/60K/240K, Decay 3K/12K/48K): 0.2-11 min of income.
 - **Stacking lines:** level I costs 61 (Fusion), 82 (Spallation) and 93 (Decay) min of income where it opens, x3 a level; kept.
 - **Power (not changed, owner's rule):** a stack of h at factor f draws h x f of one building and crafts in f x the steps' time, so energy per item is h x f^2 of the same steps apart: 3.2x for a 5-high stack at 80%, 1.25x at 50%. Stacks trade power for space and belts until Stack Efficiency is bought. On the play-test list.
-- **Prestige Test Plan:** cards now say where a run stops and what the next wall needs from the shop (owner's run-10 note: Explosive Burning needs Entropy Echo I, bought after that prestige), list packs and new lattice features, and the page has lattice feature checks. Since L1 the Titanium wall (`explosive_burning`) falls in run 21 together with Iron; its Echo 1 / Overdrive 2 gate is owned from run 11, so it no longer stops a run on its own.
+- **Prestige Test Plan:** cards now say where a run stops and what the next wall needs from the shop (owner's run-10 note: Explosive Burning needs Entropy Echo I, bought after that prestige), list packs and new lattice features, and the page has lattice feature checks. Since L1 Explosive Burning (Titanium) falls in run 21 together with Iron and its Echo 1 / Overdrive 2 gate was owned from run 11, so the owner dropped the gate (2026-12-05, `wall_gates.py`).
+- **Snapshots buy the plan (owner 2026-12-05):** `prestige snapshot <n>` now starts the run with the plan's upgrade levels bought (the card's list); `prestige snapshot <n> shop` keeps the currency unspent.
 
 ## Schedule
 

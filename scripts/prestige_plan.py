@@ -83,8 +83,8 @@ PLAN = [
     ("fusion_ii",                    4, 2, 4, 2, 0, 3, 7, 0, 4, 0, 0, 0, 0, 0, 0, 0, 1.6),   # then Chemistry opens
     ("fusion_iii",                   4, 2, 4, 2, 0, 3, 7, 0, 4, 0, 0, 0, 0, 0, 0, 0, 2.0),   # Silicon broken; Chemistry opens
     ("methanol_cycle",               4, 2, 4, 2, 1, 3, 7, 0, 4, 1, 0, 0, 0, 0, 0, 0, 2.0),   # no wall; Echo 1 bought; HCN wall
-                                                                                                 # (Titanium moved after the descent
-                                                                                                 # with the lattice: run 21, with Iron)
+                                                                                                 # (Titanium's gate dropped 2026-12-05:
+                                                                                                 # it falls in run 21, with Iron)
     ("heavy_elements",               4, 2, 4, 2, 1, 3, 7, 0, 4, 1, 0, 2, 0, 0, 0, 0, 2.0),   # HCN through; Lead wall
     ("sulfur_chemistry",             4, 2, 4, 2, 1, 3, 7, 0, 4, 2, 0, 2, 0, 0, 0, 0, 2.0),   # Lead through; Phosphoric wall
     ("sulfur_chemistry",             4, 2, 4, 2, 1, 3, 7, 0, 4, 2, 0, 2, 1, 0, 0, 0, 2.0),

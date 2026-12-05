@@ -19,7 +19,7 @@ OUT = ROOT / "docs" / "testing" / "prestige-test-plan.html"
 TEMPLATE = ROOT / "scripts" / "prestige_test_plan_template.html"
 # What players call each wall (the item its research gives).
 WALLS = {
-    "cno_cycle": "Oxygen", "fusion_ii": "Sodium", "mid_elements": "Silicon", "explosive_burning": "Titanium",
+    "cno_cycle": "Oxygen", "fusion_ii": "Sodium", "mid_elements": "Silicon",
     "prebiotic_nitrogen": "Hydrogen Cyanide", "radioactive_isotopes": "Lead", "phosphorus_chemistry": "Phosphoric Acid",
     "spallation_11": "Copper", "fatty_acids": "Palmitic Acid", "iron_convergence": "Iron", "energy_currency": "ATP",
     "biology_lab": "Biology opens", "cell_biology": "Bacterium", "ecosystems": "Ecosystem",
