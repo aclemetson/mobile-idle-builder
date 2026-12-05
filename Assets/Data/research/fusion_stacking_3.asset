@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56e70ad6e391dc549863f3024a35ad89, type: 3}
+  m_Name: fusion_stacking_3
+  m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ResearchSO
+  id: fusion_stacking_3
+  displayName: Fusion Stacking III
+  description: Fusion Reactor stacks up to 4 high.
+  icon: {fileID: 0}
+  branch: 4
+  prerequisites:
+  - {fileID: 11400000, guid: 5d6105fb0e747394c9b90ad9074ad485, type: 2}
+  depthInTree: 8
+  block: first_fusion
+  treeX: -1
+  treeY: -1
+  requiredWorld: 
+  world: world_physics
+  track: 1
+  requiredUpgrades: []
+  costBaseCurrency: 3600000
+  costPrestigeCurrency: 0
+  durationSeconds: 1521
+  fieldCooldownMult: 1
+  effects:
+  - type: 8
+    value: 1
+  unlocksItems: []
+  unlocksRecipes: []
+  unlocksBuildings: []
+  unlocksGridExpansion: 0
+  unlocksResearch: []
+  resetsOnPrestige: 1
+  codexEntry: 

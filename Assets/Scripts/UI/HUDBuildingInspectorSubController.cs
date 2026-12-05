@@ -452,9 +452,11 @@ namespace MobileIdleBuilder
                     // Only offer recipes whose gating research has been purchased. Research-gating
                     // the picker here is what makes the element/material research tree actually
                     // limit what a crafter can produce (see IsRecipeAvailable).
+                    // A stack offers its stacked recipes only once it is tall enough (StackRules).
+                    int height = StackRules.Read(_em, _inspectorEntity).height;
                     var available = new List<RecipeSO>();
                     foreach (var r in buildingSO.supportedRecipes)
-                        if (IsRecipeAvailable(r)) available.Add(r);
+                        if (IsRecipeAvailable(r) && StackRules.Offers(r, height)) available.Add(r);
                     available = FilterByRecipeMode(_inspectorEntity, buildingSO, available);
 
                     // Exactly one usable recipe and none set yet: assign it instead of leaving the
@@ -506,6 +508,7 @@ namespace MobileIdleBuilder
                     AddFilterSection(_inspectorEntity);
 
                 AddStreamStackSection(_inspectorEntity);
+                AddBuildingStackSection(_inspectorEntity, buildingSO);
                 AddFeedingSection(_inspectorEntity, buildingCellX, buildingCellY);
 
                 AddPowerSection(buildingSO, buildingData, buildingCellX, buildingCellY);
@@ -854,7 +857,7 @@ namespace MobileIdleBuilder
             else if (so.requiresPower && _em.HasComponent<PowerConsumer>(entity))
             {
                 var pc = _em.GetComponentData<PowerConsumer>(entity);
-                pc.DrawEV = BuildingSO.PowerDrawFor(so, nextLevel, CurrentRecipe(entity, so));
+                pc.DrawEV = StackRules.DrawEV(so, nextLevel, CurrentRecipe(entity, so), StackRules.Read(_em, entity).level);
                 _em.SetComponentData(entity, pc);
             }
 
@@ -864,6 +867,58 @@ namespace MobileIdleBuilder
 
             SaveManager.Instance?.SaveLocal();
             _hud?.ShowNotification("⚡", Loc.Ui("Speed upgraded to Lv {0}!", nextLevel));
+            RefreshInspectorContent();
+        }
+
+        /// <summary>
+        /// Physics lattice L3: a stackable building's layers ("Stack: 3 of 5 layers") and its stack efficiency upgrade,
+        /// which lowers a stacked recipe's time and power from 80% of its layers' total to 50%.
+        /// </summary>
+        private void AddBuildingStackSection(Entity entity, BuildingSO so)
+        {
+            if (!StackRules.IsStackable(so) || !_em.HasComponent<BuildingStack>(entity)) return;
+            int max = StackRules.MaxHeightNow(so);
+            if (max <= 1) return;   // no stacking research yet
+            var (height, level) = StackRules.Read(_em, entity);
+            AddInspectorRow(_inspectorInfo, Loc.Ui("Stack: {0} of {1} layers", height, max));
+            if (height < max)
+                AddInspectorRow(_inspectorInfo, Loc.Ui("Build another {0} on it to add a layer.", so.DisplayName));
+
+            int  maxLevel = StackRules.MaxEfficiencyLevel(so);
+            if (maxLevel <= 1) return;
+            bool isMaxed  = level >= maxLevel;
+            var  next     = isMaxed ? null : StackRules.NextEfficiency(so, level);
+            int  captured = level + 1;
+            AddUpgradeRow(Loc.Ui("Stack Efficiency"), level, maxLevel, isMaxed,
+                          next.HasValue ? Loc.Ui("Stacked recipes take {0}% of their layers' time and power",
+                                                 Mathf.RoundToInt(next.Value.factor * 100f)) : null,
+                          next?.costBaseCurrency ?? 0,
+                          () => OnStackEfficiencyBought(entity, so, captured));
+        }
+
+        private void OnStackEfficiencyBought(Entity entity, BuildingSO so, int nextLevel)
+        {
+            if (!_ecsReady || !_em.Exists(entity) || !_em.HasComponent<BuildingStack>(entity)) return;
+            var next = StackRules.NextEfficiency(so, nextLevel - 1);
+            if (!next.HasValue || !TryDeductCurrency(next.Value.costBaseCurrency)) return;
+
+            var st = _em.GetComponentData<BuildingStack>(entity);
+            st.Level = nextLevel;
+            _em.SetComponentData(entity, st);
+
+            var recipe = CurrentRecipe(entity, so);
+            if (recipe != null && _em.HasComponent<RecipeProcessData>(entity))
+            {
+                var rp = _em.GetComponentData<RecipeProcessData>(entity);
+                float old = rp.CraftTime;
+                rp.CraftTime = StackRules.CraftTime(recipe, so, nextLevel);
+                if (old > 0f) rp.Progress *= rp.CraftTime / old;   // keep the share of the craft already done
+                _em.SetComponentData(entity, rp);
+            }
+            StackRules.RebakeDraw(_em, entity, so, recipe);
+
+            SaveManager.Instance?.SaveLocal();
+            _hud?.ShowNotification("⚡", Loc.Ui("Stack efficiency upgraded to Lv {0}!", nextLevel));
             RefreshInspectorContent();
         }
 
@@ -1720,48 +1775,12 @@ namespace MobileIdleBuilder
         {
             if (!_ecsReady || !_em.Exists(entity) || recipe == null) return;
 
-            _em.SetComponentData(entity, new RecipeProcessData
-            {
-                RecipeID        = recipe.recipeId,
-                CraftTime       = recipe.baseCraftTime,
-                Progress        = 0f,
-                InputsSatisfied = false,
-                IsCrafting      = false,
-                ByproductEntropy = recipe.EscapeEntropyPerCraft,
-                LoopEntropy      = recipe.loopEntropy
-            });
-
-            var inputBuf = _em.GetBuffer<RecipeInputSlot>(entity);
-            inputBuf.Clear();
-            if (recipe.inputs != null)
-            {
-                foreach (var input in recipe.inputs)
-                {
-                    if (input.item == null) continue;
-                    inputBuf.Add(new RecipeInputSlot { ItemID = input.item.itemId, Quantity = input.quantity });
-                }
-            }
-
-            var outputBuf = _em.GetBuffer<RecipeOutputSlot>(entity);
-            outputBuf.Clear();
-            foreach (var (item, qty) in recipe.ProducedOutputs())
-                outputBuf.Add(new RecipeOutputSlot { ItemID = item.itemId, Quantity = qty });
-
-            // A half-gathered craft goes back to the input first, so the rule below sells what the new
-            // recipe does not use and the new recipe re-gathers the rest (CraftStaging).
-            if (_em.HasBuffer<CraftStagingSlot>(entity) && _em.HasBuffer<BuildingInputSlot>(entity))
-                CraftStaging.ReturnToInput(_em.GetBuffer<CraftStagingSlot>(entity), _em.GetBuffer<BuildingInputSlot>(entity));
+            // Process data (a stack's craft time), recipe slots, staged inputs back to the input, and the power draw
+            // (Neutron Capture Slow/Fast follow their recipe; a stack draws its layers' power). Then the rule below sells
+            // what the new recipe does not use and the new recipe re-gathers the rest.
+            StackRules.ApplyRecipe(_em, entity, FindBuildingSOForEntity(entity), recipe);
             SellInputsTheRecipeDoesNotUse(entity);
             MoveOutputsTheRecipeDoesNotMake(entity);
-
-            // A building whose draw follows its recipe (Neutron Capture Slow/Fast) re-reads it now.
-            var so = FindBuildingSOForEntity(entity);
-            if (so != null && so.powerCostIsDynamic && _em.HasComponent<PowerConsumer>(entity))
-            {
-                var pc = _em.GetComponentData<PowerConsumer>(entity);
-                pc.DrawEV = BuildingSO.PowerDrawFor(so, _em.GetComponentData<BuildingData>(entity).UpgradeLevel, recipe);
-                _em.SetComponentData(entity, pc);
-            }
 
             // Drives the tutorial's "set the Combiner to Proton" step (combiner_recipe_set).
             _hud?.NotifyBuildingRecipeSet();

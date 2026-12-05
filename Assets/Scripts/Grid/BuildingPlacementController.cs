@@ -933,9 +933,12 @@ namespace MobileIdleBuilder
             int? legacyDir = (!hasPortLayout && TurnsItsOutput(_pending.building))
                              ? (int?)_outputDirection : null;
 
+            // Physics lattice L3: on one of its own, a stackable building becomes a new layer of it.
+            bool stacking = StackTargetAt(x, y, out var stackOn, out bool stackFull) && !stackFull;
+
             // Decide before placing so the node snapshot predates the new building (#302).
             bool unpowered = false;
-            if (_pending.building != null && _pending.building.requiresPower && !_pending.building.isPowerSource)
+            if (!stacking && _pending.building != null && _pending.building.requiresPower && !_pending.building.isPowerSource)
             {
                 var pfp = GetEffectiveFootprint();
                 unpowered = !PlacementPower.IsFootprintPowered(GetPlacementPowerNodes(), x, y, pfp.x, pfp.y);
@@ -943,10 +946,11 @@ namespace MobileIdleBuilder
 
             // Belts under the footprint make way (#648). A Storage on a stream tile takes the tile's place: the
             // stream above now ends at its input and the one below starts at its Overflow.
-            RemoveReplacedBelts(x, y);
+            if (!stacking) RemoveReplacedBelts(x, y);
 
-            bool placed = buildingPlacer.PlaceBuilding(
-                x, y, _pending.building, recipe, legacyDir, _rotation, _flipped);
+            bool placed = stacking
+                ? AddStackLayer(stackOn)
+                : buildingPlacer.PlaceBuilding(x, y, _pending.building, recipe, legacyDir, _rotation, _flipped);
 
             if (placed && unpowered)
                 InventoryPopupController.NotifyWarning(Loc.Ui("Unpowered: place it in generator range"));
@@ -1248,6 +1252,10 @@ namespace MobileIdleBuilder
                 return PlacementBlock.None;
             }
 
+            // Physics lattice L3: a stackable building placed on one of its own adds a layer to it.
+            if (StackTargetAt(x, y, out _, out bool stackFull))
+                return stackFull ? PlacementBlock.StackFull : PlacementBlock.None;
+
             var fp = GetEffectiveFootprint();
 
             for (int dx = 0; dx < fp.x; dx++)
@@ -1356,7 +1364,50 @@ namespace MobileIdleBuilder
             x >= _editOrigin.x && x < _editOrigin.x + _editOriginFootprint.x &&
             y >= _editOrigin.y && y < _editOrigin.y + _editOriginFootprint.y;
 
-        internal enum PlacementBlock { None, OffGrid, Occupied, NeedsField, WrongField, OnField, FieldLacksRecipe, Locked, WrongLayout }
+        internal enum PlacementBlock { None, OffGrid, Occupied, NeedsField, WrongField, OnField, FieldLacksRecipe, Locked, WrongLayout, StackFull }
+
+        /// <summary>
+        /// Physics lattice L3: the building of the pending kind standing at (x, y), when the pending one is stackable,
+        /// stacking research is bought and this is not a move. <paramref name="full"/> = it is already as high as the
+        /// research allows. False when there is nothing to stack on.
+        /// </summary>
+        private bool StackTargetAt(int x, int y, out Entity target, out bool full)
+        {
+            target = Entity.Null;
+            full   = false;
+            var so = _pending.building;
+            if (IsEditing || _pendingField != null || !StackRules.IsStackable(so)) return false;
+            int max = StackRules.MaxHeightNow(so);
+            if (max <= 1) return false;
+            var world = World.DefaultGameObjectInjectionWorld;
+            if (world == null || !world.IsCreated) return false;
+            var em = world.EntityManager;
+            using var query = em.CreateEntityQuery(ComponentType.ReadOnly<BuildingStack>(),
+                                                   ComponentType.ReadOnly<BuildingData>(), ComponentType.ReadOnly<GridPosition>());
+            using var entities = query.ToEntityArray(Unity.Collections.Allocator.Temp);
+            foreach (var e in entities)
+            {
+                var cell = em.GetComponentData<GridPosition>(e).Cell;
+                if (cell.x != x || cell.y != y || em.GetComponentData<BuildingData>(e).BuildingType != so.buildingId) continue;
+                target = e;
+                full   = em.GetComponentData<BuildingStack>(e).Height >= max;
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>Adds a layer to <paramref name="target"/> (charged by OnBuildingPlaced like a new building).</summary>
+        private bool AddStackLayer(Entity target)
+        {
+            var world = World.DefaultGameObjectInjectionWorld;
+            if (world == null || !world.IsCreated || !world.EntityManager.Exists(target)) return false;
+            var em = world.EntityManager;
+            var st = em.GetComponentData<BuildingStack>(target);
+            st.Height = Mathf.Max(1, st.Height) + 1;
+            em.SetComponentData(target, st);
+            InventoryPopupController.NotifyWarning(Loc.Ui("{0} stack: {1} layers", _pending.building.DisplayName, st.Height));
+            return true;
+        }
 
         /// <summary>
         /// One-line reason shown in the notification banner when a tap picks a cell the ✓ can't confirm,
@@ -1377,6 +1428,7 @@ namespace MobileIdleBuilder
                                                                : Loc.Ui("Fields are for Harvesters. Pick an empty tile.");
                 case PlacementBlock.FieldLacksRecipe: return Loc.Ui("{0} can't make its item here.", Capitalize(name));
                 case PlacementBlock.WrongLayout: return Loc.Ui("Turn {0} to fit its fields.", name);
+                case PlacementBlock.StackFull:  return Loc.Ui("This stack is as high as research allows.");
                 default:                        return null;
             }
         }

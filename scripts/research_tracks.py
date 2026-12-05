@@ -85,6 +85,15 @@ LINES.append(dict(key="atp_reserves", name="ATP Reserves", levels=5, first=150_0
                   ids=lambda n: f"atp_reserves_{n}", prereq="biology_lab", effect="AtpCapacity", value=lambda n: 5,
                   desc=lambda n: f"Up to {10 + 5 * n} ATP can float on the Biology map.",
                   world="world_biology", block="bio_cells", branch="Biology"))
+# Physics lattice L3 (owner 2026-12-05): each level lets a Fusion Reactor stack one layer higher (2 to 5); reset on
+# prestige with the buildings, so a stack never outlives its research. After the CNO cycle, the first rung pair a
+# stack can fold (Beryllium from Oxygen from Carbon). Stacked recipes: scripts/stack_recipes.py.
+LINES.append(dict(key="fusion_stacking", name="Fusion Stacking", levels=4, first=400_000, growth=3.0,
+                  ids=lambda n: f"fusion_stacking_{n}", prereq="cno_cycle", effect="FusionStack", value=lambda n: 1,
+                  desc=lambda n: (f"Build a Fusion Reactor on top of another: a stack of up to {n + 1} works the "
+                                  f"rungs below as one building, in 80% of their time.") if n == 1
+                  else f"Fusion Reactor stacks up to {n + 1} high.",
+                  block="first_fusion", branch="Astrophysics"))
 SINGLE_IMPROVEMENTS = {"gas_compression"}   # Chemistry; one node, the 15 min floor
 
 

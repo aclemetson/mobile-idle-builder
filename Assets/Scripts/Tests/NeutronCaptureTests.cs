@@ -20,7 +20,7 @@ namespace MobileIdleBuilder.Tests
     {
         [Serializable] class GdIng      { public string item; public int quantity; }
         [Serializable] class GdItem     { public string id; public string category; public int atomic_number; }
-        [Serializable] class GdRecipe   { public string id; public string output_item; public List<GdIng> inputs; public List<string> valid_buildings; public string required_research; }
+        [Serializable] class GdRecipe   { public string id; public string stack_of; public string output_item; public List<GdIng> inputs; public List<string> valid_buildings; public string required_research; }
         [Serializable] class GdBuilding { public string id; public string display_name; public string required_research; public List<string> supported_recipes; public List<string> recipe_mode_prefixes; }
         [Serializable] class GdResearch { public string id; public List<string> prerequisites; public List<string> unlocks_items; }
         [Serializable] class GameData   { public List<GdItem> items; public List<GdRecipe> recipes; public List<GdBuilding> buildings; public List<GdResearch> research; }
@@ -66,7 +66,8 @@ namespace MobileIdleBuilder.Tests
         [Test]
         public void Iron_JoinsManganeseAndCobalt_BehindATungstenWall()
         {
-            var iron = _gd.recipes.Single(r => r.output_item == "iron" && r.valid_buildings.Contains("fusion_reactor"));
+            var iron = _gd.recipes.Single(r => r.output_item == "iron" && r.valid_buildings.Contains("fusion_reactor")
+                                              && string.IsNullOrEmpty(r.stack_of));   // not the stacks of it (lattice L3)
             CollectionAssert.AreEquivalent(new[] { "manganese", "cobalt", "tungsten_wall" }, iron.inputs.Select(i => i.item));
             Assert.AreEqual("iron_convergence", iron.required_research);
         }

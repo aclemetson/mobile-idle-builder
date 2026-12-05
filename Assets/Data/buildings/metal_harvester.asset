@@ -112,6 +112,9 @@ MonoBehaviour:
     costBaseCurrency: 15360000
     costPrestigeCurrency: 0
   inputUpgradeLevels: []
+  stackCap: 0
+  stackEffect: 0
+  stackEfficiencyLevels: []
   hasSpecialUpgrade: 0
   specialUpgrade: {fileID: 0}
   requiredResearch: {fileID: 11400000, guid: 46e1ca7bf7bba7a479096fb48bb6ead8, type: 2}

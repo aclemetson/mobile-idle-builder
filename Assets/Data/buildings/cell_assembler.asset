@@ -124,6 +124,9 @@ MonoBehaviour:
     maxInputItems: 6000
     costBaseCurrency: 1792000000
     costPrestigeCurrency: 0
+  stackCap: 0
+  stackEffect: 0
+  stackEfficiencyLevels: []
   hasSpecialUpgrade: 0
   specialUpgrade: {fileID: 0}
   requiredResearch: {fileID: 11400000, guid: dccc154a9b1bcc047b220f72adfc2a32, type: 2}

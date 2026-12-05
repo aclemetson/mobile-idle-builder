@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad0a1c9f670886948bbbd2f31ea5750e, type: 3}
+  m_Name: fuse_silicon_stack3
+  m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.RecipeSO
+  id: fuse_silicon_stack3
+  displayName: Silicon
+  methodLabel: Stack of 3
+  recipeId: 437
+  tier: 2
+  category: 8
+  inputs:
+  - item: {fileID: 11400000, guid: 06518bba2d1ed46478d8250e3ed0edcb, type: 2}
+    quantity: 7
+  - item: {fileID: 11400000, guid: 27311c642d5f3e24b997dd140d37651c, type: 2}
+    quantity: 1
+  neutronAdjustment: []
+  outputItem: {fileID: 11400000, guid: e9d4fd82ea10f0747bcd10d5cc822c97, type: 2}
+  outputQuantity: 1
+  byproducts:
+  - item: {fileID: 11400000, guid: 448089786c690e04aa8883e0ba514702, type: 2}
+    quantity: 4
+  baseCraftTime: 41.6
+  manualCraftTime: 41.6
+  collectorSeconds: 0
+  atpPerMinute: 0
+  openingChain: 0
+  evolvesFrom: 
+  evolveGenerations: 0
+  stackOf: fuse_silicon
+  minStack: 3
+  powerCostIsDynamic: 0
+  fixedPowerCostEV: 70
+  validBuildings:
+  - {fileID: 11400000, guid: e11788d032fc84a48819ecc26d1b74fe, type: 2}
+  canCraftManually: 0
+  knownFromStart: 0
+  requiredResearch: {fileID: 11400000, guid: aebb3fe660204d04a94ce55afc25ce0d, type: 2}
+  unlocksResearch: {fileID: 0}
+  isSimplified: 1
+  simplificationNote: A stack of 3 folds 3 layers into one building.
+  heat: 0
+  loopEntropy: 0

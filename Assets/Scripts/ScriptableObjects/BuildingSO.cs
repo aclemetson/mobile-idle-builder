@@ -26,6 +26,14 @@ namespace MobileIdleBuilder
     }
 
     [Serializable]
+    public struct BuildingStackEfficiencyLevel
+    {
+        public int level;
+        public float factor;                 // share of the layers' time and power a stack takes (0.8 at level 1)
+        public int costBaseCurrency;
+    }
+
+    [Serializable]
     public struct BuildingInputUpgradeLevel
     {
         public int level;
@@ -120,6 +128,11 @@ namespace MobileIdleBuilder
         public BuildingUpgradeLevel[] upgradeLevels;
         public BuildingStorageUpgradeLevel[] storageUpgradeLevels; // increases maxOutputItems
         public BuildingInputUpgradeLevel[] inputUpgradeLevels;     // increases input buffer capacity
+
+        [Header("Stacking (Physics lattice L3, StackRules)")]
+        public int stackCap;                                       // highest stack; 0 or 1 = not stackable
+        public ResearchEffectType stackEffect;                     // research effect whose total raises the stack
+        public BuildingStackEfficiencyLevel[] stackEfficiencyLevels;
 
         [Header("Special Upgrade")]
         public bool hasSpecialUpgrade;

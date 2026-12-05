@@ -36,6 +36,8 @@ MonoBehaviour:
   openingChain: 0
   evolvesFrom: 
   evolveGenerations: 0
+  stackOf: 
+  minStack: 1
   powerCostIsDynamic: 0
   fixedPowerCostEV: 85
   validBuildings:

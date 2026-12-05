@@ -37,7 +37,7 @@ namespace MobileIdleBuilder
             RecipeSO found = null;
             foreach (var r in building.supportedRecipes)
             {
-                if (!IsAvailable(r, isResearchUnlocked)) continue;
+                if (!IsAvailable(r, isResearchUnlocked) || StackRules.IsStacked(r)) continue;   // a new building is one layer
                 if (found != null) return null;
                 found = r;
             }

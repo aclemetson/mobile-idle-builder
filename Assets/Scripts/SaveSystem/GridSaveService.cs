@@ -273,6 +273,13 @@ namespace MobileIdleBuilder
                 if (_em.HasComponent<StreamStack>(e))
                     bsd.stackSize = _em.GetComponentData<StreamStack>(e).Size;
 
+                if (_em.HasComponent<BuildingStack>(e))
+                {
+                    var st = _em.GetComponentData<BuildingStack>(e);
+                    bsd.stackHeight = st.Height;
+                    bsd.stackLevel  = st.Level;
+                }
+
                 if (_em.HasComponent<LivingBuilding>(e))
                     bsd.keepOutput = _em.GetComponentData<LivingBuilding>(e).Keep != 0;
 
@@ -539,7 +546,9 @@ namespace MobileIdleBuilder
                         stackSize:    bsd.stackSize,
                         storageTargets: bsd.storageTargets,
                         keepOutput:   bsd.keepOutput,
-                        inputOff:     bsd.inputOff);
+                        inputOff:     bsd.inputOff,
+                        stackHeight:  Mathf.Max(1, bsd.stackHeight),
+                        stackLevel:   Mathf.Max(1, bsd.stackLevel));
                 }
             }
 

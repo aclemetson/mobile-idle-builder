@@ -15,7 +15,7 @@ namespace MobileIdleBuilder.Tests
     public class FusionLadderDataTests
     {
         [System.Serializable] class GdItem     { public string id; public string category; public int atomic_number; public float base_sell_value; }
-        [System.Serializable] class GdRecipe   { public string id; public string output_item; public List<string> valid_buildings; public string required_research; }
+        [System.Serializable] class GdRecipe   { public string id; public string output_item; public List<string> valid_buildings; public string required_research; public string stack_of; }
         [System.Serializable] class GdResearch { public string id; public List<string> prerequisites; }
         [System.Serializable] class GameData   { public List<GdItem> items; public List<GdRecipe> recipes; public List<GdResearch> research; }
 
@@ -115,7 +115,8 @@ namespace MobileIdleBuilder.Tests
         {
             foreach (var el in elements)
             {
-                var r = _gd.recipes.Single(x => BuiltIn(x, "fusion_reactor") && x.output_item == el);
+                // the plain recipe; the stacks of it (lattice L3) share its research
+                var r = _gd.recipes.Single(x => BuiltIn(x, "fusion_reactor") && x.output_item == el && string.IsNullOrEmpty(x.stack_of));
                 Assert.AreEqual(node, r.required_research, el);
             }
             Assert.IsTrue(Requires(node, "fusion_i"));

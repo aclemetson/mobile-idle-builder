@@ -596,6 +596,44 @@ namespace MobileIdleBuilder
             _nucB = Part("NucleusB", _construct, Cached("fus_nuc_b", b => b.Orb(Vector3.zero, 0.07f, ProtonC, 0.6f, 2f)), NewMat(), c);
         }
 
+        /// <summary>Height of one stacked layer, in cells (Physics lattice L3).</summary>
+        public const float LayerRise = 0.4f;
+        private int       _stackHeight = 1;
+        private Transform _layers;
+        private float     _stackLift;   // the star and nuclei sit in the top layer
+
+        public int StackHeight => _stackHeight;
+
+        /// <summary>
+        /// Physics lattice L3: a stack of <paramref name="height"/> shows that many plasma tori and coil rings, one above
+        /// the other, with the fusing nuclei in the top one. Only the Fusion Reactor stacks so far.
+        /// </summary>
+        public void SetStackHeight(int height)
+        {
+            height = Mathf.Max(1, height);
+            if (height == _stackHeight || _construct == null || _kind != BuildingStructureKind.FusionReactor) return;
+            _stackHeight = height;
+            if (_layers != null) Destroy(_layers.gameObject);
+            _layers = null;
+            _mats.RemoveAll(m => m == null);
+            if (height > 1)
+            {
+                var go = new GameObject("Layers");
+                go.transform.SetParent(_construct, worldPositionStays: false);
+                _layers = go.transform;
+                var plasmaMat = NewMat(spin: 2f);
+                var coilMat   = NewMat();
+                for (int i = 1; i < height; i++)
+                {
+                    var up = V(0f, 0f, LayerRise * i);
+                    Part($"Plasma{i}", _layers, Cached("fus_plasma", null), plasmaMat, up);
+                    Part($"Coils{i}",  _layers, Cached("fus_coils", null),  coilMat,   up);
+                }
+            }
+            _stackLift = LayerRise * (height - 1);
+            if (_star != null) _star.localPosition = V(0f, 0f, 0.42f + _stackLift);
+        }
+
         // ── 9. Spallation Chamber: a neutron beam chips a proton off a heavy nucleus ──
         private void BuildSpallation()
         {
@@ -763,7 +801,7 @@ namespace MobileIdleBuilder
                 case BuildingStructureKind.FusionReactor when _nucA != null:
                 {
                     float sep = Mathf.Lerp(0.12f, 0.02f, _progress);
-                    var c = V(0f, 0f, 0.42f);
+                    var c = V(0f, 0f, 0.42f + _stackLift);
                     float a = Time.time * 1.7f;
                     var off = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * sep;
                     _nucA.localPosition = c + off;
@@ -824,6 +862,7 @@ namespace MobileIdleBuilder
             if (!_hasEntity || !_world.IsCreated) { _progress = Mathf.Repeat(Time.time / 4f, 1f); return; }
             var em = _world.EntityManager;
             if (!em.Exists(_entity)) return;
+            if (em.HasComponent<BuildingStack>(_entity)) SetStackHeight(em.GetComponentData<BuildingStack>(_entity).Height);
 
             if (em.HasComponent<CollectorData>(_entity))
             {

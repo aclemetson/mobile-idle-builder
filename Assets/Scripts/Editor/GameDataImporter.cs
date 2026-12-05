@@ -515,6 +515,8 @@ namespace MobileIdleBuilder.Editor
             so.openingChain     = data.opening_chain;
             so.evolvesFrom       = data.evolves_from ?? "";
             so.evolveGenerations = data.evolve_generations;
+            so.stackOf           = data.stack_of ?? "";
+            so.minStack          = Mathf.Max(1, data.min_stack);
             so.powerCostIsDynamic = data.power_cost_is_dynamic;
             so.fixedPowerCostEV = data.fixed_power_cost_ev;
             so.canCraftManually = data.can_craft_manually;
@@ -606,6 +608,16 @@ namespace MobileIdleBuilder.Editor
                 data.compatible_adjacent_categories, $"BuildingSO '{data.id}'.compatibleAdjacentCategories");
             so.compatibleFields = data.compatible_fields ?? System.Array.Empty<string>();
             so.fieldLayout = data.field_layout ?? System.Array.Empty<string>();
+
+            so.stackCap = data.stack_cap;
+            so.stackEffect = default;
+            if (!string.IsNullOrEmpty(data.stack_effect) &&
+                TryParseEnum<ResearchEffectType>(data.stack_effect, $"BuildingSO '{data.id}'.stackEffect", out var se))
+                so.stackEffect = se;
+            so.stackEfficiencyLevels = data.stack_efficiency_levels == null
+                ? System.Array.Empty<BuildingStackEfficiencyLevel>()
+                : data.stack_efficiency_levels.ConvertAll(x => new BuildingStackEfficiencyLevel
+                    { level = x.level, factor = x.factor, costBaseCurrency = x.cost_base_currency }).ToArray();
 
             if (data.upgrade_levels != null)
             {
