@@ -96,7 +96,7 @@ namespace MobileIdleBuilder
 
             foreach (var food in nodes)
                 foreach (var eater in nodes)
-                    if (eater != food && PowerCoverageMath.FootprintWithinRadius(
+                    if (eater != food && !eater.Data.inputOff && PowerCoverageMath.FootprintWithinRadius(
                             eater.Cells.xMin, eater.Cells.yMin, eater.Cells.xMax - 1, eater.Cells.yMax - 1,
                             food.Cells.xMin, food.Cells.yMin, food.Cells.xMax - 1, food.Cells.yMax - 1, eater.Reach))
                         for (int i = 0; i < eater.InItems.Length; i++)

@@ -100,6 +100,31 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void ABuildingSwitchedOff_IsNotFed_AndItsShareGoesToTheOthers()
+        {
+            var pool = Building(5, 5);
+            var on   = Building(6, 5, reach: 4, eats: Glucose);
+            var off  = Building(4, 5, reach: 4, eats: Glucose);
+            Assert.IsTrue(HUDBuildingInspectorSubController.ApplyInputOn(_em, off, on: false));
+            Make(pool, Glucose, 6); Tick();
+            Assert.AreEqual(0, Eaten(off, Glucose));
+            Assert.AreEqual(6, Eaten(on, Glucose));
+
+            Assert.IsTrue(HUDBuildingInspectorSubController.ApplyInputOn(_em, off, on: true));
+            Assert.IsFalse(HUDBuildingInspectorSubController.ApplyInputOn(_em, off, on: true), "already on: no change");
+            Make(pool, Glucose, 2); Tick();
+            Assert.AreEqual(1, Eaten(off, Glucose), "switched back on, it is fed again");
+        }
+
+        [Test]
+        public void Offline_ABuildingSwitchedOff_IsNotFed()
+        {
+            var snap = Offline(At(1, 0), new BuildingSaveData { buildingId = 2, position = new[] { 1, 0 }, inputOff = true });
+            Assert.AreEqual(0f, Rate(snap, Carb), 1e-3f, "the off maker gets no glucose, so makes nothing");
+            Assert.AreEqual(1f, Rate(snap, Glucose), 1e-3f, "the pool's glucose is all spare");
+        }
+
+        [Test]
         public void Reach_MatchesThePowerRing([Values(1f, 3f, 4f)] float reach)
         {
             for (int x = -8; x <= 8; x++)

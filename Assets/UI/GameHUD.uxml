@@ -580,7 +580,11 @@
         <!-- ═══ BUILDING INSPECTOR (tap a placed building to open) ═══ -->
         <ui:VisualElement name="building-inspector-panel" class="output-selector hidden">
             <ui:VisualElement class="panel-header">
-                <ui:Label name="inspector-building-name" text="Building" class="panel-title" />
+                <ui:VisualElement class="inspector-title-block">
+                    <ui:Label name="inspector-building-name" text="Building" class="panel-title" />
+                    <ui:Label name="inspector-building-subtitle" text="" class="inspector-subtitle hidden" />
+                </ui:VisualElement>
+                <ui:Toggle name="toggle-inspector-on" label="On" value="true" class="inspector-on-toggle confirm-prompt__checkbox" />
                 <ui:Button name="btn-inspector-info" text="" class="inspector-info-btn glyph-host"><MobileIdleBuilder.GlyphIcon icon="Info" /></ui:Button>
                 <ui:Button name="btn-close-inspector" text="" class="close-btn glyph-host"><MobileIdleBuilder.GlyphIcon icon="Close" /></ui:Button>
             </ui:VisualElement>
@@ -862,8 +866,9 @@
                 </ui:VisualElement>
                 <ui:Label name="confirm-prompt__message" text="" class="game-update-message" />
                 <ui:Toggle name="confirm-prompt__checkbox" text="" value="false" class="confirm-prompt__checkbox hidden" />
-                <ui:VisualElement class="confirm-prompt__buttons">
+                <ui:VisualElement name="confirm-prompt__buttons" class="confirm-prompt__buttons">
                     <ui:Button name="confirm-prompt__cancel" text="Cancel" class="craft-btn confirm-prompt__btn" />
+                    <ui:Button name="confirm-prompt__alt" text="" class="craft-btn confirm-prompt__btn hidden" />
                     <ui:Button name="confirm-prompt__confirm" text="Remove" class="cancel-placement-btn confirm-prompt__btn" />
                 </ui:VisualElement>
             </ui:VisualElement>

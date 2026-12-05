@@ -25,11 +25,8 @@ namespace MobileIdleBuilder.Editor
         public const string OutDir = GameDataImporter.BuildingIconsDir;
 
         /// <summary>True when the building has a model worth rendering (not the placeholder cube).</summary>
-        /// The Molecular Synthesizer's form is shared by eight Chemistry/Biology buildings and is a plain sphere when
-        /// still, so those show their product too.
         public static bool HasModel(BuildingSO b) =>
-            b != null && b.structureKind != BuildingStructureKind.MolecularSynthesizer
-            && (b.structureKind != BuildingStructureKind.None || b.isEntropySink || IsCollector(b));
+            b != null && (b.structureKind != BuildingStructureKind.None || b.isEntropySink || IsCollector(b));
 
         // Field harvesters: placed on fields, drawn as the collector spindle in the field's colour.
         static bool IsCollector(BuildingSO b) =>
@@ -102,7 +99,8 @@ namespace MobileIdleBuilder.Editor
                 preview.AddSingleGO(root);
                 var bounds = Bounds(root);
                 // Glow meshes pad their bounds for billboarding; frame those buildings by footprint instead.
-                if (root.GetComponent<EnergyConstructStructure>() != null || root.GetComponent<CrystalStructure>() != null)
+                if (root.GetComponent<EnergyConstructStructure>() != null || root.GetComponent<CrystalStructure>() != null
+                    || root.GetComponent<BioOrganismStructure>() != null)
                     bounds = new Bounds(root.transform.position + Vector3.up * 0.45f,
                                         new Vector3(Mathf.Max(1, b.footprint.x), 0.9f, Mathf.Max(1, b.footprint.y)));
                 // The game's view: looking down at ~50 degrees, turned 35 degrees.
@@ -157,6 +155,11 @@ namespace MobileIdleBuilder.Editor
             if (CrystalStructure.Handles(kind))
             {
                 host.AddComponent<CrystalStructure>().Initialize(Entity.Null, kind, FieldColor(b));
+                return host;
+            }
+            if (BioOrganismStructure.Handles(kind))
+            {
+                host.AddComponent<BioOrganismStructure>().Initialize(Entity.Null, kind, FieldColor(b));
                 return host;
             }
             if (b.isEntropySink)

@@ -306,6 +306,7 @@ namespace MobileIdleBuilder
         public int   stackSize;       // stream stack setting (StreamStack, Chemistry producers) 1-5; 0 = 1 (older saves)
         public bool  keepOutput;      // living worlds: spare items go to the inventory instead of the Demon
         public int[] storageTargets;  // Storage loop list [itemId, count, …] (StorageRules); null = none
+        public bool  inputOff;        // switched off in the inspector: takes no input (InputOff)
     }
 
     [Serializable]

@@ -1,7 +1,6 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UIElements;
-using UnityEngine.Video;
 
 namespace MobileIdleBuilder
 {
@@ -12,9 +11,11 @@ namespace MobileIdleBuilder
     [RequireComponent(typeof(UIDocument))]
     public class SplashScreenController : MonoBehaviour
     {
-        // One clip per orientation. Plays once per launch; a tap skips it.
-        [SerializeField] private VideoClip logoPortrait;
-        [SerializeField] private VideoClip logoLandscape;
+        // One clip per orientation, played once per launch; a tap skips it. Raw files in StreamingAssets, played by
+        // URL: the iOS build runs Unity on Linux, which cannot import H.264 .mp4 files, so an imported VideoClip
+        // arrived empty and the logo never showed on iPhone or iPad. The device's own decoder plays the raw file.
+        internal const string PortraitFile  = "Splash/logo_portrait.mp4";
+        internal const string LandscapeFile = "Splash/logo_landscape.mp4";
 
         private const float LogoFadeSeconds = 0.4f;
         private const int   LogoFrameRate   = 60;   // the clips are 60 fps; phones default to 30
@@ -36,7 +37,7 @@ namespace MobileIdleBuilder
         private void Awake()
         {
             // In Awake, so it is set before PremiumServicesBootstrap's services reach their Start.
-            LogoPlaying = !s_logoPlayed && (Portrait ? logoPortrait : logoLandscape) != null;
+            LogoPlaying = !s_logoPlayed;
 
             // The logo covers the whole screen: draw nothing behind it.
             var cam = FindFirstObjectByType<Camera>();
@@ -52,11 +53,13 @@ namespace MobileIdleBuilder
             // Not shown again when maintenance sends a player back here.
             var overlay = GetComponent<UIDocument>().rootVisualElement.Q("splash-logo");
             bool portrait = Portrait;
-            var clip = portrait ? logoPortrait : logoLandscape;
-            if (LogoPlaying && overlay != null && clip != null)
+            // Already shown at this launch: keep that showing's report for 'splash status'.
+            if (LogoPlaying && overlay == null)
+                SplashLogoPlayer.Report("Not played: the splash UI has no 'splash-logo' element.");
+            if (LogoPlaying && overlay != null)
             {
                 s_logoPlayed = true;
-                _logo = new SplashLogoPlayer(gameObject, overlay, clip, portrait);
+                _logo = new SplashLogoPlayer(gameObject, overlay, ClipUrl(portrait ? PortraitFile : LandscapeFile), portrait);
 
                 int frameRate = Application.targetFrameRate;
                 Application.targetFrameRate = LogoFrameRate;
@@ -69,6 +72,9 @@ namespace MobileIdleBuilder
             LaunchGate.Pending = true;
             SceneLoader.GoTo("GameScene");
         }
+
+        /// <summary>Where the player reads a StreamingAssets file (a jar: URL inside the Android package).</summary>
+        internal static string ClipUrl(string file) => Application.streamingAssetsPath + "/" + file;
 
         private void OnDestroy()
         {

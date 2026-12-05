@@ -46,5 +46,28 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(mid, InventoryPopupController.ClampViewport(mid));
             Assert.AreEqual(0.85f, InventoryPopupController.ClampViewport(new Vector3(1.05f, 0.46f, 8f)).x, 1e-6f);
         }
+
+        [Test]
+        public void EntropyText_UsesTheCurrencyGlyphAndCompactNumbers()
+        {
+            Assert.AreEqual("◈ +" + NumberFormat.Compact(12345), InventoryPopupController.EntropyText(12345));
+        }
+
+        [Test]
+        public void GlowColor_IsTheLabelsColourAtTheGlowStrength()
+        {
+            var g = InventoryPopupController.GlowColor(InventoryPopupController.EntropyColor, 0.6f);
+            Assert.AreEqual(InventoryPopupController.EntropyColor.b, g.b, 1e-6f);
+            Assert.AreEqual(0.6f, g.a, 1e-6f);
+            Assert.AreEqual(1f, InventoryPopupController.GlowColor(Color.red, 3f).a, 1e-6f, "clamped");
+        }
+
+        [Test]
+        public void PopupFont_LoadsFromResources_WithTheEntropyGlyphInItsFallback()
+        {
+            Assert.IsTrue(InventoryPopupController.FontHasCharacter('+', false), "Exo 2 popup font missing from Resources");
+            Assert.IsTrue(InventoryPopupController.FontHasCharacter('ñ', false), "Spanish n-tilde");
+            Assert.IsTrue(InventoryPopupController.FontHasCharacter('◈', true), "entropy glyph via the icon fallback");
+        }
     }
 }

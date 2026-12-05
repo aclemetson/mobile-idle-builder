@@ -33,6 +33,13 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>
+        /// Biology: how far a building with nothing to make yet is toward its next life form (its parent's generations
+        /// over the generations needed), so a waiting Bioreactor shows progress instead of looking broken.
+        /// </summary>
+        public static float EvolveFraction(int made, int needed) =>
+            needed <= 0 ? 1f : Mathf.Clamp01((float)made / needed);
+
+        /// <summary>
         /// The fill quad's centre offset (along the bar, from the bar's centre) and width, so the fill grows
         /// from the left edge of a bar <paramref name="width"/> wide.
         /// </summary>
@@ -60,12 +67,14 @@ namespace MobileIdleBuilder
 
         static readonly Color BackColor = new(0.05f, 0.07f, 0.1f, 1f);
         static readonly Color FillColor = new(0.30f, 0.80f, 1.00f, 1f);   // crest blue, as the inspector bar
+        static readonly Color EvolveColor = new(1.00f, 0.78f, 0.25f, 1f);  // gold: waiting to evolve, as the inspector
 
         GridRenderer _grid;
         Mesh _quad;
-        Material _back, _fill;
-        RenderParams _backParams, _fillParams;
-        readonly List<Matrix4x4> _backs = new(), _fills = new();
+        Material _back, _fill, _evolve;
+        RenderParams _backParams, _fillParams, _evolveParams;
+        readonly List<Matrix4x4> _backs = new(), _fills = new(), _evolves = new();
+        readonly Dictionary<int, BuildingSO> _buildings = new();   // by building id, for the evolve bar
         EntityQuery _query;
         World _world;   // the world _query belongs to
 
@@ -79,6 +88,8 @@ namespace MobileIdleBuilder
             _fill = MakeMaterial(FillColor);
             _backParams = new RenderParams(_back) { shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false };
             _fillParams = new RenderParams(_fill) { shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false };
+            _evolve = MakeMaterial(EvolveColor);
+            _evolveParams = new RenderParams(_evolve) { shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false };
         }
 
         void OnDestroy()
@@ -86,6 +97,7 @@ namespace MobileIdleBuilder
             if (_quad != null) Destroy(_quad);
             if (_back != null) Destroy(_back);
             if (_fill != null) Destroy(_fill);
+            if (_evolve != null) Destroy(_evolve);
             if (_world != null && _world.IsCreated) _query.Dispose();
         }
 
@@ -95,7 +107,7 @@ namespace MobileIdleBuilder
             var cam = Camera.main;
             if (cam == null || !TryQuery(out var em)) return;
 
-            _backs.Clear(); _fills.Clear();
+            _backs.Clear(); _fills.Clear(); _evolves.Clear();
             float cs = _grid.CellSize;
             var gridT = _grid.transform;
             var rot   = cam.transform.rotation;
@@ -106,9 +118,14 @@ namespace MobileIdleBuilder
             {
                 bool hasCol = em.HasComponent<CollectorData>(e);
                 bool hasRec = em.HasComponent<RecipeProcessData>(e);
+                var fills = _fills;
                 if (!ProgressBarRules.TryFraction(hasCol, hasCol ? em.GetComponentData<CollectorData>(e) : default,
                                                   hasRec, hasRec ? em.GetComponentData<RecipeProcessData>(e) : default,
-                                                  out float f)) continue;
+                                                  out float f))
+                {
+                    if (hasCol || !hasRec || !em.HasComponent<LivingBuilding>(e) || !TryEvolveFraction(em, e, out f)) continue;
+                    fills = _evolves;
+                }
 
                 var cell = em.GetComponentData<GridPosition>(e).Cell;
                 int fw = 1, fh = 1;
@@ -126,12 +143,32 @@ namespace MobileIdleBuilder
                 var (offset, fillW) = ProgressBarRules.Fill(w, f);
                 if (fillW > 0f)
                     // Nudged toward the camera so the fill never z-fights the background.
-                    _fills.Add(Matrix4x4.TRS(centre + right * offset - cam.transform.forward * 0.002f, rot,
+                    fills.Add(Matrix4x4.TRS(centre + right * offset - cam.transform.forward * 0.002f, rot,
                                              new Vector3(fillW, h, 1f)));
             }
 
             Draw(_backParams, _backs);
             Draw(_fillParams, _fills);
+            Draw(_evolveParams, _evolves);
+        }
+
+        /// <summary>A living building with no recipe whose next life form is researched but not evolved: its progress.</summary>
+        bool TryEvolveFraction(EntityManager em, Entity e, out float fraction)
+        {
+            fraction = 0f;
+            int id = em.GetComponentData<BuildingData>(e).BuildingType;
+            if (!_buildings.TryGetValue(id, out var so))
+            {
+                var db = Resources.Load<BuildingDatabaseSO>("BuildingDatabase");
+                if (db?.allBuildings != null)
+                    foreach (var b in db.allBuildings) if (b != null) _buildings[b.buildingId] = b;
+                if (!_buildings.TryGetValue(id, out so)) _buildings[id] = so = null;
+            }
+            var form = so != null ? RecipeAvailability.NextToEvolve(so) : null;
+            var save = SaveManager.Instance != null ? SaveManager.Instance.Current : null;
+            if (form == null || save == null) return false;
+            fraction = ProgressBarRules.EvolveFraction(Evolution.Generations(save, form.Parent), Evolution.Needed(save, form));
+            return true;
         }
 
         void Draw(RenderParams rp, List<Matrix4x4> matrices)

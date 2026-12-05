@@ -1523,6 +1523,16 @@
     padding: 0 var(--spacing-md);
 }
 
+/* A choice (ConfirmPrompt.Choose): three full-width buttons, the first choice on top and Cancel last. */
+.confirm-prompt__buttons--stacked {
+    flex-direction: column-reverse;
+}
+
+.confirm-prompt__buttons--stacked .confirm-prompt__btn {
+    flex-grow: 0;
+    margin: var(--spacing-xs) 0;
+}
+
 /* Optional checkbox under the message (e.g. "Don't ask again" on the notification opt-in). */
 .confirm-prompt__checkbox {
     align-self: center;
@@ -2195,6 +2205,46 @@
 }
 
 .inspector-info-btn > .glyph-icon { width: 18px; height: 18px; }
+
+/* Title with the recipe's product under it ("subtitle"; hidden when no recipe is set). */
+.inspector-title-block {
+    flex-direction: column;
+    flex-shrink: 1;
+    flex-grow: 1;
+    min-width: 0;
+}
+
+.inspector-subtitle {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* On/off checkbox left of the (i): an off building takes no input (InputOff). */
+.inspector-on-toggle {
+    flex-shrink: 0;
+    margin: 0 var(--spacing-sm) 0 var(--spacing-sm);
+    min-height: 44px;
+    align-items: center;
+}
+
+.inspector-on-toggle > .unity-label {
+    min-width: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-md);
+    margin-right: var(--spacing-xs);
+}
+
+.inspector-on-toggle.unity-toggle:checked > .unity-label {
+    color: var(--color-primary);
+}
+
+.output-selector--power .inspector-on-toggle {
+    display: none;
+}
 
 .inspector-info-btn--active {
     border-color: var(--color-primary);

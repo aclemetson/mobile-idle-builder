@@ -89,6 +89,7 @@ namespace MobileIdleBuilder
                 BuildingStructureKind.MaterialsForge         => ForgeSteel,
                 BuildingStructureKind.ComponentFabricator    => FabricatorViolet,
                 _ when CrystalStructure.Handles(kind)        => CrystalStructure.BodyColor,
+                _ when BioOrganismStructure.Handles(kind)    => BioOrganismStructure.BodyColor,
                 _                                            => DefaultCubeColor,
             };
 
@@ -238,6 +239,7 @@ namespace MobileIdleBuilder
                     Color baseColor    = DefaultCubeColor;
                     bool  fieldPending = false;
                     bool  isCrystal    = CrystalStructure.Handles(styleKind);          // Chemistry's growing crystals
+                    bool  isOrganism   = BioOrganismStructure.Handles(styleKind);      // Biology's living buildings
                     bool  isEnergy     = EnergyConstructStructure.Handles(styleKind);   // Physics energy constructs
                     Color fieldColor   = DefaultCubeColor;
                     if (isCollector)
@@ -251,9 +253,9 @@ namespace MobileIdleBuilder
                         baseColor = isCollector ? fieldColor : EnergyConstructStructure.SigilColor(styleKind);
                         if (isCollector && FieldGenerator.GetFieldAt(x, y) == null) fieldPending = true;
                     }
-                    else if (isCrystal)
+                    else if (isCrystal || isOrganism)
                     {
-                        baseColor = CrystalStructure.BodyColor; // the stone has its own colours
+                        baseColor = BaseColorFor(styleKind, isSink: false); // stone and tissue have their own colours
                         if (isCollector && FieldGenerator.GetFieldAt(x, y) == null) fieldPending = true;
                     }
                     else if (isCollector)
@@ -310,6 +312,16 @@ namespace MobileIdleBuilder
                         cube.AddComponent<CrystalStructure>().Initialize(ent, styleKind, fieldColor, outDir, water);
                         if (fieldPending) _pendingFieldColor[cell] = Time.time;
                     }
+                    else if (isOrganism)
+                    {
+                        // Biology's living buildings (incl. the Organic Harvester collector): uniform cell scale.
+                        cube.name = $"{styleKind}_{x}_{y}";
+                        cube.transform.localPosition = new Vector3(
+                            (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
+                        cube.transform.localScale = Vector3.one * cs;
+                        cube.AddComponent<BioOrganismStructure>().Initialize(ent, styleKind, fieldColor);
+                        if (fieldPending) _pendingFieldColor[cell] = Time.time;
+                    }
                     else if (isEnergy)
                     {
                         // Physics buildings as energy constructs: uniform cell scale, the host is the footprint outline.
@@ -345,7 +357,7 @@ namespace MobileIdleBuilder
                     // Bespoke producer structures (data-driven via BuildingVisualStyle). Each sits on the
                     // grid plane at uniform cell scale; their input/output holes are drawn in Pass 3 from
                     // PlacedPortData.
-                    if (isEnergy || isCrystal)
+                    if (isEnergy || isCrystal || isOrganism)
                     {
                         // built above
                     }
@@ -407,9 +419,10 @@ namespace MobileIdleBuilder
                 int  styleId  = hasStyle ? em.GetComponentData<BuildingVisualStyle>(entities[i]).Kind : 0;
                 // A Spring's water already shows where its stream leaves: no arrow over the pool.
                 if (styleId == (int)BuildingStructureKind.Spring) { _portedCells.Add(cell); continue; }
-                // Energy constructs and crystals have no solid faces to cut doors into: they get ground arrows.
+                // Energy constructs, crystals and organisms have no solid faces to cut doors into: they get ground arrows.
                 bool drawHoles = hasStyle && !EnergyConstructStructure.Handles((BuildingStructureKind)styleId)
-                                          && !CrystalStructure.Handles((BuildingStructureKind)styleId);
+                                          && !CrystalStructure.Handles((BuildingStructureKind)styleId)
+                                          && !BioOrganismStructure.Handles((BuildingStructureKind)styleId);
 
                 for (int p = 0; p < ports.Length; p++)
                 {
@@ -520,6 +533,13 @@ namespace MobileIdleBuilder
                     if (crystal != null)
                     {
                         crystal.SetFieldColor(field.fieldColor);   // the stone keeps its own colour; only its light takes the field's
+                        _resolvedFieldBuffer.Add(cell);
+                        continue;
+                    }
+                    var organism = crystalHost != null ? crystalHost.GetComponent<BioOrganismStructure>() : null;
+                    if (organism != null)
+                    {
+                        organism.SetFieldColor(field.fieldColor);
                         _resolvedFieldBuffer.Add(cell);
                         continue;
                     }

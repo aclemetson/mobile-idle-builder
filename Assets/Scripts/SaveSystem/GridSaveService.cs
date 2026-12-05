@@ -279,6 +279,8 @@ namespace MobileIdleBuilder
                 if (_em.HasBuffer<StorageTarget>(e))
                     bsd.storageTargets = StorageRules.Flatten(StorageSystem.ReadTargets(_em, e));
 
+                bsd.inputOff = _em.HasComponent<InputOff>(e);
+
                 grid.buildings.Add(bsd);
             }
             entities.Dispose();
@@ -536,7 +538,8 @@ namespace MobileIdleBuilder
                         portFilters:  bsd.portFilters,
                         stackSize:    bsd.stackSize,
                         storageTargets: bsd.storageTargets,
-                        keepOutput:   bsd.keepOutput);
+                        keepOutput:   bsd.keepOutput,
+                        inputOff:     bsd.inputOff);
                 }
             }
 
