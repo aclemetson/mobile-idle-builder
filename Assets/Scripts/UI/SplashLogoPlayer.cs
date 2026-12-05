@@ -7,8 +7,8 @@ using UnityEngine.Video;
 namespace MobileIdleBuilder
 {
     /// <summary>
-    /// Plays the Clemtek Softworks logo over the splash (clips rendered by scripts/clemtek_logo).
-    /// A tap skips it. The last frame stays up until the caller fades it to black.
+    /// Plays the Clemtek Softworks logo over the splash (clips rendered by scripts/clemtek_logo), from a raw file in
+    /// StreamingAssets (see <see cref="SplashScreenController"/> for why not an imported VideoClip). A tap skips it. The last frame stays up until the caller fades it to black.
     /// </summary>
     public sealed class SplashLogoPlayer
     {
@@ -30,34 +30,33 @@ namespace MobileIdleBuilder
         private readonly VisualElement _overlay;
         private readonly VisualElement _frame;
         private readonly VideoPlayer _player;
-        private readonly RenderTexture _texture;
+        private RenderTexture _texture;   // made once the video's size is known
         private readonly Vector2 _safe;
         private bool _skipped, _finished, _failed;
         private string _error;
 
         /// <summary>How the logo went at this launch, for the dev console's <c>splash status</c>.</summary>
-        public static string LastReport { get; private set; } = "The logo was not played at this launch.";
+        public static string LastReport { get; private set; } = "The splash scene did not run at this launch.";
 
-        public SplashLogoPlayer(GameObject host, VisualElement overlay, VideoClip clip, bool portrait)
+        internal static void Report(string line)
+        {
+            LastReport = line;
+            GameLogger.Info($"[Splash] {line}");
+        }
+
+        public SplashLogoPlayer(GameObject host, VisualElement overlay, string url, bool portrait)
         {
             _overlay = overlay;
             _frame   = overlay.Q("splash-logo-video");
             _safe    = portrait ? PortraitSafe : LandscapeSafe;
 
-            _texture = new RenderTexture((int)clip.width, (int)clip.height, 0) { name = "SplashLogo" };
-            var previous = RenderTexture.active;
-            RenderTexture.active = _texture;
-            GL.Clear(false, true, Color.black);
-            RenderTexture.active = previous;
-
             _player = host.AddComponent<VideoPlayer>();
             _player.playOnAwake     = false;
-            _player.source          = VideoSource.VideoClip;
-            _player.clip            = clip;
+            _player.source          = VideoSource.Url;
+            _player.url             = url;
             _player.isLooping       = false;
             _player.skipOnDrop      = true;
             _player.renderMode      = VideoRenderMode.RenderTexture;
-            _player.targetTexture   = _texture;
             _player.audioOutputMode = VideoAudioOutputMode.Direct;
             // The default clock is the audio DSP clock. On iOS at a cold launch it may not run yet, and the video
             // then never leaves its first (black) frame: the logo did not show on iPhone or iPad.
@@ -70,7 +69,6 @@ namespace MobileIdleBuilder
                 _failed = true;
             };
 
-            _frame.style.backgroundImage = Background.FromRenderTexture(_texture);
             _overlay.RegisterCallback<GeometryChangedEvent>(_ => Layout());
             _overlay.RegisterCallback<PointerDownEvent>(_ => _skipped = true);
         }
@@ -92,11 +90,12 @@ namespace MobileIdleBuilder
             }
             if (_failed || _skipped)
             {
-                LastReport = _skipped ? $"Skipped by a tap while preparing ({waited:F2}s)."
-                           : _error != null ? $"Video error while preparing: {_error}"
-                           : $"Not prepared after {waited:F2}s; skipped.";
+                Report(_skipped ? $"Skipped by a tap while preparing ({waited:F2}s)."
+                     : _error != null ? $"Video error while preparing {_player.url}: {_error}"
+                     : $"Not prepared after {waited:F2}s ({_player.url}); skipped.");
                 yield break;
             }
+            ShowTexture((int)_player.width, (int)_player.height);
 
             // Unity's own splash can still cover the screen while this scene already runs.
             for (float t = 0f; !SplashScreen.isFinished && t < UnitySplashTimeout; t += Step())
@@ -110,12 +109,12 @@ namespace MobileIdleBuilder
             }
             if (_skipped)
             {
-                LastReport = $"Skipped by a tap before playing (prepared in {waited:F2}s).";
+                Report($"Skipped by a tap before playing (prepared in {waited:F2}s).");
                 yield break;
             }
 
             _player.Play();
-            float left = (float)_player.clip.length + 1f;   // in case the end event never comes
+            float left = (float)_player.length + 1f;   // in case the end event never comes
             float began = Time.realtimeSinceStartup, longest = 0f;
             int frames = 0;
             long shown = -1;
@@ -151,10 +150,9 @@ namespace MobileIdleBuilder
             if (_finished) ending = "finished";
             else if (_skipped) ending = "skipped by a tap";
             else if (_failed) ending = $"video error: {_error}";
-            LastReport = $"Logo {ending}: prepared in {waited:F2}s, settled in {settling:F2}s, video frame {_player.frame}/{_player.frameCount}, " +
-                         $"{frames} screen frames in {Time.realtimeSinceStartup - began:F2}s, longest frame {longest * 1000f:F0} ms, " +
-                         $"{_player.width}x{_player.height}, clip {_player.clip.width}x{_player.clip.height}.";
-            GameLogger.Info($"[Splash] {LastReport}");
+            Report($"Logo {ending}: prepared in {waited:F2}s, settled in {settling:F2}s, video frame {_player.frame}/{_player.frameCount}, " +
+                   $"{frames} screen frames in {Time.realtimeSinceStartup - began:F2}s, longest frame {longest * 1000f:F0} ms, " +
+                   $"{_player.width}x{_player.height}.");
 
             if (_skipped) _player.Pause();   // silences it and keeps the frame
         }
@@ -179,12 +177,28 @@ namespace MobileIdleBuilder
         public void Release()
         {
             if (_player != null) _player.targetTexture = null;
+            if (_texture == null) return;
             _texture.Release();
             Object.Destroy(_texture);
         }
 
+        // Starts black, so nothing shows before the first video frame lands.
+        private void ShowTexture(int width, int height)
+        {
+            _texture = new RenderTexture(Mathf.Max(1, width), Mathf.Max(1, height), 0) { name = "SplashLogo" };
+            var previous = RenderTexture.active;
+            RenderTexture.active = _texture;
+            GL.Clear(false, true, Color.black);
+            RenderTexture.active = previous;
+
+            _player.targetTexture        = _texture;
+            _frame.style.backgroundImage = Background.FromRenderTexture(_texture);
+            Layout();
+        }
+
         private void Layout()
         {
+            if (_texture == null) return;
             var area = new Vector2(_overlay.resolvedStyle.width, _overlay.resolvedStyle.height);
             if (!(area.x > 0f && area.y > 0f)) return;
             Rect r = FitRect(area, new Vector2(_texture.width, _texture.height), _safe);
