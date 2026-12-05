@@ -2216,8 +2216,8 @@
 
 .inspector-subtitle {
     color: var(--color-text-secondary);
-    font-size: var(--font-size-sm);
-    margin-top: 2px;
+    font-size: var(--font-size-md);
+    margin-top: 4px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;

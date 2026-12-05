@@ -2103,8 +2103,9 @@ namespace MobileIdleBuilder
         // ── Header: recipe subtitle + On checkbox ─────────────────────────────
 
         /// <summary>
-        /// The subtitle under the building name: what its recipe makes ("Proton", "Water + Oxygen"). Empty when no
-        /// recipe is set or the building makes nothing.
+        /// The subtitle under the building name: what its recipe makes and what it takes ("Worm → 2Org",
+        /// "Carbon → 3He"), so a building with a fixed recipe shows it too. Empty when no recipe is set or the
+        /// building makes nothing.
         /// </summary>
         internal static string ProductsSubtitle(EntityManager em, Entity entity)
         {
@@ -2119,7 +2120,28 @@ namespace MobileIdleBuilder
                 string name = ItemName(outs[i].ItemID);
                 if (!names.Contains(name)) names.Add(name);
             }
-            return string.Join(" + ", names);
+            if (names.Count == 0) return "";
+
+            // Then what it takes, in the picker's short form: "Worm → 2Org".
+            var terms = new List<string>();
+            if (em.HasBuffer<RecipeInputSlot>(entity))
+            {
+                var ins = em.GetBuffer<RecipeInputSlot>(entity, isReadOnly: true);
+                for (int i = 0; i < ins.Length; i++)
+                {
+                    if (ins[i].Quantity <= 0) continue;
+                    var item = ItemDatabase.Instance?.Get(ins[i].ItemID);
+                    terms.Add(RecipeText.Term(item?.symbol, item?.DisplayName ?? ItemName(ins[i].ItemID), ins[i].Quantity));
+                }
+            }
+            return SubtitleText(names, RecipeText.Formula(terms));
+        }
+
+        /// <summary>"Worm → 2Org"; just the products when the recipe takes nothing.</summary>
+        internal static string SubtitleText(IList<string> products, string inputs)
+        {
+            string made = string.Join(" + ", products);
+            return string.IsNullOrEmpty(inputs) ? made : $"{made} → {inputs}";
         }
 
         /// <summary>True when the building takes input at all, so switching it off means something.</summary>

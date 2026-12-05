@@ -66,6 +66,13 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void InspectorSubtitle_ShowsProductThenIngredients()
+        {
+            Assert.AreEqual("Worm → 2Org", HUDBuildingInspectorSubController.SubtitleText(new[] { "Worm" }, "2Org"));
+            Assert.AreEqual("Proton", HUDBuildingInspectorSubController.SubtitleText(new[] { "Proton" }, ""), "a harvester takes nothing");
+        }
+
+        [Test]
         public void NullRecipe_IsEmpty()
         {
             Assert.AreEqual("", RecipeText.MethodLine((RecipeSO)null));
