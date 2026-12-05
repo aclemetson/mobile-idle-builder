@@ -1,0 +1,78 @@
+# Feature: Physics lattice (scenario D) - wider item tree, Deuterium Extractor, stacking, research deliveries
+
+**Required reading:** `docs/agents/README.md`, `architecture.md`, `elements-and-isotopes.md` ("The descent"), `economy-balance.md` ("Derived economy", improvement lines), `data-pipeline.md`. Design artifact (trees, planner, Iron map): https://claude.ai/artifact/Pk3Cs3efBxYMwetWX2mSjm (scenario D tab, "Building planner for D", "Iron with every upgrade, on the map").
+
+## Why
+
+Playtests: Physics past Carbon is "a bunch of Fusion Reactors with Helium branching off". In `game_data.json` every rung after Carbon is `last rung + helium_4` or `last rung + hydrogen`, the descent is one 54-step spallation line (Hg to Co), Iron is the only recipe that joins two branches, and 17 items are sell-only. Scenario D (chosen by the owner 2026-12-05) makes the tree a lattice, makes side elements needed, and gives the player efficiency unlocks that fold long chains.
+
+## What D is (target state)
+
+1. **Burning lattice.** Even rungs fuse two built nuclei (Z adds up): `Mg = C + C`, `Si = O + C`, `S = O + O`, `Ar = Ne + O`, `Ca = Ne + Ne`, `Ti = Mg + Ne`, `Cr = Mg + Mg`. C, O, Ne keep `+ He`. Odd elements keep the `+ H` capture (`capture_*`). Li/Be/B by spallation of C/O: `Li = C + p`, `Be = O + p`, `B = O + n` (each gives back 1 He). Mg..Ar also take 1 Plasma; Ca..Cr and Fe take 1 Tungsten wall.
+2. **Parts:** `plasma` (H + photon), `neutron_flux` (2 n + Be, **makes 4**), `tungsten_wall` (W + Mo), `control_rod` (B + Ag).
+3. **Fission returns** as the descent's entry points: `U-235 + flux -> Ba + Kr`, `Pu + flux -> Xe + Zr`. Spallation becomes three shorter lines: Tl -> Hg..W, Ba -> Cs..Mo (Ag on the way), Kr -> Br..Co. Spallation and breeding use flux, not raw neutrons.
+4. **Photon field** (new `FieldType.Photon`, Harvester `collect_photon`). **No neutron field**: neutrons come from the Nucleon Harvester.
+5. **Deuterium Extractor** (new building, 2x3) placed over an up-quark field, a down-quark field and a lepton field; makes Deuterium straight from them (planner assumes 1 s).
+6. **Stacking** (new system), three **improvement** lines (reset on prestige, owner 2026-12-05): Fusion Reactor (cap 5), Spallation Chamber (cap 5), Decay Chamber (cap 6). A stack of n folds n same-building steps into one footprint, crafting at 80% of its layers' total time and power (upgrades to 50%).
+7. **Research deliveries** (the "packs"): some Physics nodes also need sets of side elements delivered to the Demon (Light: Li, Be, B; Burning: N, F, Na, Al; Deep burn: P, Cl, K, Sc, V; Heavy: Au, Nd, Zr).
+
+Planner result with every upgrade (Fusion 5, Spallation 5, Decay 6, Extractor, Flux x4): the smallest Iron build is 23 buildings, 117 belt tiles, fits Grid Expansion III (20x20) and makes one Iron every ~6.8 min (bottleneck: the single Helium reactor).
+
+## Design rules (keep runtime simple)
+
+- **A stacked recipe is an ordinary recipe.** `scripts/stack_recipes.py` generates them into `game_data.json` (`stack_of: <base recipe>`, `min_stack: n`) by folding inputs made by the same building, multiplying quantities, keeping every non-folded input (parts, H, flux). `ProductionSystem`, offline `IdleGraphAnalyzer` and the recipe pipeline need no stack logic; only placement, the picker filter and visuals do.
+- **A stack is one building entity** with `StackHeight` (saved in `BuildingSaveData`). Placing the same building on top of one raises the height if the matching improvement level allows it, at the normal next-building price. Demolish pops the top layer.
+- **Stack efficiency (owner, 2026-12-05):** a stack crafts in 80% of the total craft time of its layers (sum of the folded recipes' times x 0.8) and draws 80% of their total power. Building upgrades (a stack-efficiency upgrade line per stackable building) lower both to 50%. The generator writes the base 80% craft time into the stacked recipe; the efficiency multiplier is applied at runtime like other speed effects (`ActiveWorldRules`-style multiplier read by `ProductionSystem`, the idle snapshot and the inspector), and power through `BuildingSO.PowerDrawFor`.
+- **Reuse buildings** (owner, 2026-12-05): Plasma in the Atom Generator (3 slots), Flux / Wall / Control rod in the Isotopic Manipulator. The only new building is the Deuterium Extractor.
+- **Research deliveries reuse the Demon delivery mechanic** (`world_tasks`, `DemonDelivery`, `WorldTasks`), not a new pack item or lab building.
+- Item ids stay; recipes keep their ids where the output is the same element (inputs change). New ids only for new recipes.
+
+## Phases (one PR each, all into the live integration branch)
+
+| # | Scope | Code | Est. |
+|---|---|---|---|
+| L1 | Lattice data: recipes above, parts, Flux x4, fission splits back, three spallation lines, neutron field retired (`collect_neutron` -> `harvest_neutron` save migration). Research reorder: Be/B move into `cno_cycle` (they need O); the descent (`heavy_elements` .. `spallation_*`) moves before `explosive_burning` because Ca..Cr need the Tungsten wall. Update `docs/balance/item-timeline-plan.json`, rerun `apply_item_timeline.py`, `rebalance_curve.py`, `prestige_plan.py`, `economy_plan.py --check`. | data + scripts | 1 wk |
+| L2 | Photon field + Plasma; Deuterium Extractor (placement pattern from `NucleonHarvesterMerge`: covers an up, a down and a lepton field; fee rule so neither path is cheaper), research node after `nucleon_harvesting` + `deuterium_synthesis`, after the tutorial's end. | C# + data + art | 1 wk |
+| L3 | Stacking core with the Fusion Reactor: `stack_recipes.py`, `StackHeight` component + save, place-on-top in `BuildingPlacementController`, picker filter (`min_stack <= height`), stacked visual + lifted progress bar, 80% time and power with the stack-efficiency upgrade (to 50%), `fusion_stacking` improvement line via `research_tracks.py`. Fusion Reactor input slots 2 -> per-recipe distinct inputs (Fe stack needs 5). | C# + data + art | 2 wk |
+| L4 | Spallation + Decay stacking: lines `spallation_stacking`, `decay_stacking`; generator folds spallation steps and decays. | data + small C# | 2 d |
+| L5 | Research deliveries: research nodes with `deliveries[]`, research panel shows progress, Demon credits them (survive prestige like world tasks). | C# + data + UI | 3-4 d |
+| L6 | Dialogue/hints for the new buildings (EN + ES via `apply_dialogue_edits.py`), codex text, docs (`elements-and-isotopes.md`, `economy-balance.md`, `data-pipeline.md`), launch schedule rows. | data + docs | 2 d |
+
+## Testing
+
+**Data (EditMode, run in CI):**
+- `LatticeRecipeTests` (new): each Physics element H..Fe has its D recipe; no rung is `previous + He` past Ne; sell-only items limited to an allow-list (At); every part has at least 2 consumers.
+- `StackRecipeTests` (new): every generated stacked recipe equals the fold of its base recipes (inputs x quantities), folds only same-building steps, respects caps, keeps parts; regenerating is a no-op (generator idempotent).
+- `FissionDataTests`: restored splits conserve protons (Ba 56 + Kr 36 = 92, Xe 54 + Zr 40 = 94) and gain value.
+- `NeutronCaptureTests`: three lines with entry points Tl, Ba, Kr; each step uses flux.
+- `FusionLadderDataTests`, `RecipeUnlockOrderTests`, `ProgressionBalanceTests`, `IgnitionRebalanceTests`, `ChemistryFeedstockTests`: update for the new recipes; `RecipeUnlockOrderTests` must stay green after the research reorder.
+- Flux recipe outputs 4; `economy_plan.py --check` (CI Balance Checks) green.
+
+**Runtime (EditMode harness in `PlayModeTests`):**
+- `StackPlacementTests`: stacking needs the improvement level; height increments and pops; picker lists only `min_stack <= height`; save/load round trip. (Prestige clears every building and the improvement lines together, so no stack ever outlives its research.)
+- `StackEfficiencyTests`: a stack of n crafts in 0.8 x the summed layer time and draws 0.8 x the summed power; each upgrade level lowers both; floor 0.5; online and offline agree.
+- `DeuteriumExtractorPlacementTests`: valid only over up + down + lepton; fee rule; refuses partial cover.
+- Offline: `IdleGraphAnalyzer` earns the same from a stacked recipe as from the online run (one stacked Iron chain), and counts Flux x4.
+- Research deliveries: Demon delivery credits a node, survives save/load and prestige.
+- Localization test (no English-only text) stays green.
+
+**Play checks (MCP, Editor open, back up the save first):**
+- `/playtest first-session`: the tutorial is unchanged up to Carbon (it ends there; `fuse_carbon` stays `3 He`).
+- Build the stacked Iron layout from the artifact by script: fits 20x20, Iron reaches the Demon, rate near one per 7 min.
+- `/playtest automation-loop` and a stability sweep with a big stacked factory (perf).
+- Phone check: stack visuals, tapping a stack, placing on top.
+- Owner hand playtest of a Physics run to the Silicon gate and one past it; compare with `prestige_plan.py` (current plan: about 12.4 active h over the first three walls).
+
+## Decisions (owner, 2026-12-05)
+
+1. Stacks craft in 80% of their layers' total time and draw 80% of their power; building upgrades take both to 50%.
+2. Stacking lines are improvement research (reset on prestige).
+3. Caps: Fusion 5, Spallation 5, Decay 6.
+4. Ca..Cr wait on the descent (Tungsten wall): the L1 research reorder goes ahead.
+5. Reuse the Atom Generator (Plasma) and Isotopic Manipulator (Flux, Wall, Control rod).
+
+Still open: stack-efficiency upgrade costs and levels (suggest 80/70/60/50 as 3 levels per building). Not a concern: stacks after prestige, because prestige resets the buildings and the stacking lines together.
+
+## Schedule
+
+Not on `docs/launch-schedule.html` yet; add it as a content row in L1's PR. Proposed: L1 + L2 Dec 7-18 (before closed beta, 2027-01-18); L3 Dec 21 - Jan 8; L4 + L5 Jan 11-15; L6 Jan 13-15. If L3 slips, ship L1 + L2 to closed beta and L3-L5 as a closed-beta update before open beta (2027-02-22). Everything is done well before content lock (2027-03-26). r2 (P6 re-tier) must land first: L1 reruns the same balance scripts.
