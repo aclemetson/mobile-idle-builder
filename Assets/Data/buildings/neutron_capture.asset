@@ -374,13 +374,13 @@ MonoBehaviour:
     costBaseCurrency: 0
   - level: 2
     factor: 0.7
-    costBaseCurrency: 250000
+    costBaseCurrency: 15000
   - level: 3
     factor: 0.6
-    costBaseCurrency: 1000000
+    costBaseCurrency: 60000
   - level: 4
     factor: 0.5
-    costBaseCurrency: 4000000
+    costBaseCurrency: 240000
   hasSpecialUpgrade: 0
   specialUpgrade: {fileID: 0}
   requiredResearch: {fileID: 11400000, guid: 0cfd34920e495da4782d7cfc42b81da8, type: 2}

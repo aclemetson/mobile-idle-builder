@@ -207,6 +207,22 @@ namespace MobileIdleBuilder.Dev
         /// Delivery tasks: done if their world is open, else as far as <see cref="SaveData.prestigeCount"/> prestiges
         /// would have got (one stage a run). Set unlockedWorlds and prestigeCount first.
         /// </summary>
+        /// <summary>
+        /// Research already done before this point (lattice L5, L6): its delivery pack was delivered and its intro
+        /// seen, so neither holds up or replays in the jumped-to run. The block's own research starts fresh.
+        /// </summary>
+        internal static void MarkResearchedEarlier(SaveData save, IEnumerable<string> researched)
+        {
+            if (save == null || researched == null) return;
+            var done = new HashSet<string>(researched);
+            foreach (var r in ResearchDeliveries.All)
+            {
+                if (r == null || !done.Contains(r.id)) continue;
+                ResearchDeliveries.Complete(save, r);
+                if (ResearchIntros.HasIntro(r)) ResearchIntros.MarkSeen(save, r);
+            }
+        }
+
         internal static void ResetDeliveryTasks(SaveData save)
         {
             var tasks = WorldTasks.Data;
@@ -216,6 +232,9 @@ namespace MobileIdleBuilder.Dev
             save.worldTaskProgressValues?.Clear();
             save.researchDeliveryKeys?.Clear();
             save.researchDeliveryValues?.Clear();
+            save.researchIntrosSeen?.Clear();
+            save.researchIntroVersion = ResearchIntros.Version;
+            MarkResearchedEarlier(save, save.unlockedResearch);
             WorldTasks.Migrate(save, tasks, isNewGame: false);
             // The other worlds' delivery tasks (Metallurgy, Engineering): done if their world is open, else unstarted.
             save.worldTaskSets?.Clear();

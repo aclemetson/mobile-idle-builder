@@ -61,8 +61,8 @@ Planner result with every upgrade (Fusion 5, Spallation 5, Decay 6 as planned, 5
 - Build the stacked Iron layout from the artifact by script: fits 20x20, Iron reaches the Demon, rate near one per 7 min.
 - `/playtest automation-loop` and a stability sweep with a big stacked factory (perf).
 - Phone check: stack visuals, tapping a stack, placing on top.
-- Research packs (L5): judge the pack sizes in play (Fusion II / III 20 each, Explosive Burning / Iron Convergence 10 each; owner kept them 2026-12-05 pending this check). Note how long each pack holds the node up and whether the side elements are already flowing when the node opens; `research deliver <id>` skips a pack.
-- Stack efficiency prices (L3/L4 proposal: first line price / 20, x4 a level): judge in the same run.
+- Research packs (L5): judge the pack sizes in play (balance pass 2026-12-05: Stellar Forge 150 each, Oxygen Burning 60, Explosive Burning 40, Iron Convergence 100; about 10% of the curve's wait for the node, 13-38 min with one base-speed building per element). Note how long each pack holds the node up and whether the side elements are already flowing when the node opens; `research deliver <id>` skips a pack. The Prestige Test Plan cards for runs 7, 10 and 21 list them.
+- Stack efficiency prices (balance pass: the building's own speed-upgrade prices, Fusion 4.5K/18K/72K): judge in the same run. Watch power: a 5-high stack at 80% uses ~3.2x the energy per item of the same steps apart (x1.25 at 50%), the owner's 80% power rule; see `scripts/lattice_balance.py`.
 - Owner hand playtest of a Physics run to the Silicon gate and one past it; compare with `prestige_plan.py` (current plan: about 12.4 active h over the first three walls).
 
 ## Decisions (owner, 2026-12-05)
@@ -121,7 +121,7 @@ On `feat/physics-lattice-l4` (stacked on L3); EditMode suite green (2982).
 ## L5 status (2026-12-05)
 
 On `feat/physics-lattice` (all of L1-L4 consolidated there); EditMode suite green.
-- **Data:** `scripts/physics_lattice_l5.py` (`--check`) writes research `deliveries` (item + quantity, the recipe ingredient shape). Packs: Fusion II = Li, Be, B x20 (Light); Fusion III = N, F, Na, Al x20 (Burning); Explosive Burning = Au, Nd, Zr x10 (Heavy); Iron Convergence = P, Cl, K, Sc, V x10 (Deep burn). Every item is made by research before its node (tested). Quantities are a first proposal for the owner's play test.
+- **Data:** `scripts/physics_lattice_l5.py` (`--check`) writes research `deliveries` (item + quantity, the recipe ingredient shape). Packs: Stellar Forge (`fusion_ii`) = Li, Be, B x150 (Light); Oxygen Burning (`fusion_iii`) = N, F, Na, Al x60 (Burning); Explosive Burning = Au, Nd, Zr x40 (Heavy); Iron Convergence = P, Cl, K, Sc, V x100 (Deep burn). Every item is made by research before its node (tested). Sizes from the balance pass below (first proposal was 20/20/10/10).
 - **Runtime:** `ResearchSO.deliveries`; `ResearchDeliveries` (pure rules) keeps progress in `SaveData.researchDeliveryKeys/Values` ("researchId|itemId"), outside the run, so it survives save/load and prestige; Ascension (and the dev block-start presets) clear it. An item reaching the Demon counts toward the first research in data order that needs it, is not researched this run and belongs to the Demon's world; anything over the quantity is ignored (it still sold). Credited live by `WorldTaskService.DrainDeliveries` and offline / by bonuses in `OfflineCollectionService.CreditDemonDeliveries`.
 - **Gate + UI:** `ResearchService.CanPurchase` needs `DeliveriesMet`; the research card and tree node show "Deliver to the Demon: Lithium 3/20, ..." once the prerequisites are done and redraw as items arrive (`ResearchDeliveries.Revision`). Finishing a pack toasts "Delivered: {0} can start." and saves.
 - Dev console: `research deliver <id>` fills a pack.
@@ -136,6 +136,15 @@ On `feat/physics-lattice`; EditMode suite green.
 - **Docs:** `elements-and-isotopes.md` (L3-L6 summary), `data-pipeline.md` (deliveries, intros, stack fields), this file.
 - Tests: `PhysicsLatticeL6Tests`.
 - Not yet checked in play: each intro showing once, after the research, without clashing with another dialogue.
+
+## Balance pass (2026-12-05)
+
+`scripts/lattice_balance.py` measures what `progression_curve.py` leaves out, in minutes of the curve's income (5 buildings on the best recipe) where each thing opens:
+- **Packs:** the first 20/20/10/10 took 2-5 min with one base-speed building per element against 140-400 min the curve spends reaching the node, so they held nothing up. Now ~10% of that wait: 150/60/40/100 (13, 13, 20, 38 min). Delivered once per save, so only the first run reaching each node pays (runs 7, 10 and 21 of the prestige plan; not in `prestige_plan.py`'s hours).
+- **Stack Efficiency:** the first prices (stacking line / 20, x4) cost 5-7x more per gain than the same building's speed upgrades, and are bought per stack. Now equal to the speed-upgrade prices (Fusion 4.5K/18K/72K, Spallation 15K/60K/240K, Decay 3K/12K/48K): 0.2-11 min of income.
+- **Stacking lines:** level I costs 61 (Fusion), 82 (Spallation) and 93 (Decay) min of income where it opens, x3 a level; kept.
+- **Power (not changed, owner's rule):** a stack of h at factor f draws h x f of one building and crafts in f x the steps' time, so energy per item is h x f^2 of the same steps apart: 3.2x for a 5-high stack at 80%, 1.25x at 50%. Stacks trade power for space and belts until Stack Efficiency is bought. On the play-test list.
+- **Prestige Test Plan:** cards now say where a run stops and what the next wall needs from the shop (owner's run-10 note: Explosive Burning needs Entropy Echo I, bought after that prestige), list packs and new lattice features, and the page has lattice feature checks. Since L1 the Titanium wall (`explosive_burning`) falls in run 21 together with Iron; its Echo 1 / Overdrive 2 gate is owned from run 11, so it no longer stops a run on its own.
 
 ## Schedule
 

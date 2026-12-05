@@ -28,14 +28,19 @@ STACK_TIME = 0.8
 FACTORS = [0.8, 0.7, 0.6, 0.5]   # stack efficiency levels 1-4 (owner: 80%, upgrades reach 50%)
 
 
-def efficiency(first_cost):
-    """The efficiency upgrade: level 1 free at 80%, then 1/20 of the stacking line's first price, x4 a level."""
-    return [{"level": n + 1, "factor": f, "cost_base_currency": 0 if n == 0 else first_cost // 20 * 4 ** (n - 1)}
+def efficiency(speed_costs):
+    """The efficiency upgrade: level 1 free at 80%, then the building's own speed-upgrade prices (levels 2-4), each
+    missing level x4 the one before. Balance pass 2026-12-05 (scripts/lattice_balance.py): the first proposal
+    (1/20 of the stacking line, x4) cost 5-7x more per gain than the speed upgrades, and it is bought per stack."""
+    costs = list(speed_costs)
+    while len(costs) < len(FACTORS) - 1:
+        costs.append(costs[-1] * 4)
+    return [{"level": n + 1, "factor": f, "cost_base_currency": 0 if n == 0 else costs[n - 1]}
             for n, f in enumerate(FACTORS)]
 
 
 # building -> cap, items never folded, research effect that raises it, first price of its stacking line (the
-# research_tracks.py line; efficiency prices follow it). An item with two recipes in the building is never folded.
+# research_tracks.py line, for reference; efficiency prices follow the building's speed upgrades). An item with two recipes in the building is never folded.
 STACKABLE = {
     "fusion_reactor":          dict(cap=5, keep={"helium_4"}, effect="FusionStack", first=400_000),
     # Spallation Chamber (lattice L4): one heavier element + Neutron flux -> the next lighter, a proton per step.
@@ -43,9 +48,12 @@ STACKABLE = {
     # Decay Chamber (lattice L4): U -> Th -> Ra -> Rn -> Po -> Pb, five decays; owner capped it at 5 (was 6).
     "radioactive_containment": dict(cap=5, keep=set(), effect="DecayStack", first=2_000_000),
 }
-BUILDING_FIELDS = {bid: {"stack_cap": c["cap"], "stack_effect": c["effect"],
-                         "stack_efficiency_levels": efficiency(c["first"])}
-                   for bid, c in STACKABLE.items()}
+def building_fields(d):
+    blds = {b["id"]: b for b in d["buildings"]}
+    return {bid: {"stack_cap": c["cap"], "stack_effect": c["effect"],
+                  "stack_efficiency_levels": efficiency(u["cost_base_currency"] for u in sorted(
+                      blds[bid].get("upgrade_levels") or [], key=lambda u: u["level"]))}
+            for bid, c in STACKABLE.items()}
 
 
 def fold_plan(d):
@@ -129,6 +137,7 @@ def main():
     diffs = [s["id"] for s in want if s["id"] not in have or not same(s, have[s["id"]])]
     diffs += [rid for rid in have if rid not in {s["id"] for s in want}]
     blds = {b["id"]: b for b in d["buildings"]}
+    BUILDING_FIELDS = building_fields(d)
     diffs += [f"building {bid}" for bid, f in BUILDING_FIELDS.items()
               if any(blds[bid].get(k) != v for k, v in f.items())]
     if "--check" in sys.argv:

@@ -39,11 +39,11 @@ MonoBehaviour:
   effects: []
   deliveries:
   - item: {fileID: 11400000, guid: e84d6bf8f3fdf014bb7cea6c09b00bf4, type: 2}
-    quantity: 10
+    quantity: 40
   - item: {fileID: 11400000, guid: 3559203236c93ea40b88a2eecb663790, type: 2}
-    quantity: 10
+    quantity: 40
   - item: {fileID: 11400000, guid: 7ff6620ad85a4db44aa38c67562cfa53, type: 2}
-    quantity: 10
+    quantity: 40
   introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: 89b33da28615202459096ab75d854a0d, type: 2}

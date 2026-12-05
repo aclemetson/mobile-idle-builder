@@ -1781,9 +1781,9 @@
       "world": "world_physics",
       "planned": true,
       "deliveries": [
-        { "item": "lithium", "quantity": 20 },
-        { "item": "beryllium", "quantity": 20 },
-        { "item": "boron", "quantity": 20 }
+        { "item": "lithium", "quantity": 150 },
+        { "item": "beryllium", "quantity": 150 },
+        { "item": "boron", "quantity": 150 }
       ]
     },
     {
@@ -1832,10 +1832,10 @@
       "planned": true,
       "required_world": "world_chemistry",
       "deliveries": [
-        { "item": "nitrogen", "quantity": 20 },
-        { "item": "fluorine", "quantity": 20 },
-        { "item": "sodium", "quantity": 20 },
-        { "item": "aluminum", "quantity": 20 }
+        { "item": "nitrogen", "quantity": 60 },
+        { "item": "fluorine", "quantity": 60 },
+        { "item": "sodium", "quantity": 60 },
+        { "item": "aluminum", "quantity": 60 }
       ]
     },
     {
@@ -2217,9 +2217,9 @@
         { "upgrade": "entropy_echo", "level": 1 }
       ],
       "deliveries": [
-        { "item": "gold", "quantity": 10 },
-        { "item": "neodymium", "quantity": 10 },
-        { "item": "zirconium", "quantity": 10 }
+        { "item": "gold", "quantity": 40 },
+        { "item": "neodymium", "quantity": 40 },
+        { "item": "zirconium", "quantity": 40 }
       ]
     },
     {
@@ -2272,11 +2272,11 @@
         { "upgrade": "neutron_economy", "level": 3 }
       ],
       "deliveries": [
-        { "item": "phosphorus", "quantity": 10 },
-        { "item": "chlorine", "quantity": 10 },
-        { "item": "potassium", "quantity": 10 },
-        { "item": "scandium", "quantity": 10 },
-        { "item": "vanadium", "quantity": 10 }
+        { "item": "phosphorus", "quantity": 100 },
+        { "item": "chlorine", "quantity": 100 },
+        { "item": "potassium", "quantity": 100 },
+        { "item": "scandium", "quantity": 100 },
+        { "item": "vanadium", "quantity": 100 }
       ]
     },
     {
@@ -25682,9 +25682,9 @@
       "stack_effect": "SpallationStack",
       "stack_efficiency_levels": [
         { "level": 1, "factor": 0.8, "cost_base_currency": 0 },
-        { "level": 2, "factor": 0.7, "cost_base_currency": 250000 },
-        { "level": 3, "factor": 0.6, "cost_base_currency": 1000000 },
-        { "level": 4, "factor": 0.5, "cost_base_currency": 4000000 }
+        { "level": 2, "factor": 0.7, "cost_base_currency": 15000 },
+        { "level": 3, "factor": 0.6, "cost_base_currency": 60000 },
+        { "level": 4, "factor": 0.5, "cost_base_currency": 240000 }
       ]
     },
     {
@@ -26113,9 +26113,9 @@
       "stack_effect": "DecayStack",
       "stack_efficiency_levels": [
         { "level": 1, "factor": 0.8, "cost_base_currency": 0 },
-        { "level": 2, "factor": 0.7, "cost_base_currency": 100000 },
-        { "level": 3, "factor": 0.6, "cost_base_currency": 400000 },
-        { "level": 4, "factor": 0.5, "cost_base_currency": 1600000 }
+        { "level": 2, "factor": 0.7, "cost_base_currency": 3000 },
+        { "level": 3, "factor": 0.6, "cost_base_currency": 12000 },
+        { "level": 4, "factor": 0.5, "cost_base_currency": 48000 }
       ]
     },
 
@@ -26646,9 +26646,9 @@
       "stack_effect": "FusionStack",
       "stack_efficiency_levels": [
         { "level": 1, "factor": 0.8, "cost_base_currency": 0 },
-        { "level": 2, "factor": 0.7, "cost_base_currency": 20000 },
-        { "level": 3, "factor": 0.6, "cost_base_currency": 80000 },
-        { "level": 4, "factor": 0.5, "cost_base_currency": 320000 }
+        { "level": 2, "factor": 0.7, "cost_base_currency": 4500 },
+        { "level": 3, "factor": 0.6, "cost_base_currency": 18000 },
+        { "level": 4, "factor": 0.5, "cost_base_currency": 72000 }
       ]
     },
     {

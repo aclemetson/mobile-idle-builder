@@ -17,18 +17,20 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gamedata_edit import GameData  # noqa: E402
 
-# node -> [(item, quantity)]. Quantities are a proposal: about a few minutes of one side building each.
+# node -> (quantity of each item, items). Balance pass 2026-12-05 (scripts/lattice_balance.py): about 10% of the
+# progression curve's wait for the node, one base-speed building per element (the first 20/10 were 1-3% of it, so
+# the pack held nothing up). Delivered once per save.
 PACKS = {
-    "fusion_ii":         [("lithium", 20), ("beryllium", 20), ("boron", 20)],                        # Light
-    "fusion_iii":        [("nitrogen", 20), ("fluorine", 20), ("sodium", 20), ("aluminum", 20)],     # Burning
-    "explosive_burning": [("gold", 10), ("neodymium", 10), ("zirconium", 10)],                       # Heavy
-    "iron_convergence":  [("phosphorus", 10), ("chlorine", 10), ("potassium", 10), ("scandium", 10),
-                          ("vanadium", 10)],                                                         # Deep burn
+    "fusion_ii":         (150, ["lithium", "beryllium", "boron"]),                          # Light, ~13 m
+    "fusion_iii":        (60,  ["nitrogen", "fluorine", "sodium", "aluminum"]),             # Burning, ~13 m
+    "explosive_burning": (40,  ["gold", "neodymium", "zirconium"]),                         # Heavy, ~20 m
+    "iron_convergence":  (100, ["phosphorus", "chlorine", "potassium", "scandium", "vanadium"]),   # Deep burn, ~38 m
 }
 
 
 def want(node):
-    return [{"item": i, "quantity": q} for i, q in PACKS.get(node, [])]
+    q, items = PACKS.get(node, (0, []))
+    return [{"item": i, "quantity": q} for i in items]
 
 
 def main():
