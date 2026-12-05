@@ -1981,7 +1981,7 @@ namespace MobileIdleBuilder
             var progress = _playerQuery.GetSingleton<PlayerProgressData>();
             progress.BaseCurrency += earned;
             _playerQuery.SetSingleton(progress);
-            InventoryPopupController.Notify("entropy", (int)System.Math.Min(earned, int.MaxValue));
+            InventoryPopupController.NotifyEntropy(earned);
         }
 
         /// <summary>

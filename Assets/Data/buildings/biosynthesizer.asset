@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Biosynthesizer
   description: 'Assembles organic compounds into the four macromolecules of life:
     proteins, carbohydrates, lipid membranes, and nucleic acids.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: e519b7bcd77cf65449a416922be6bc7f, type: 3}
   prefab: {fileID: 0}
   buildingId: 20
   tier: 3
@@ -53,7 +53,7 @@ MonoBehaviour:
   recipeModeLabels: []
   recipeModePrefixes: []
   footprint: {x: 1, y: 1}
-  structureKind: 4
+  structureKind: 26
   ports: []
   placementRule: 0
   compatibleAdjacentCategories: 

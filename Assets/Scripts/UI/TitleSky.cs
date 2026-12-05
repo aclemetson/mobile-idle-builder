@@ -4,8 +4,10 @@ namespace MobileIdleBuilder
 {
     /// <summary>
     /// The Physics world's space sky behind the title screen, drawn into a small texture: the sky shader is far
-    /// too heavy for a phone's full resolution. The camera belongs to the loading scene, so it goes away when the
-    /// game scene takes over; the texture keeps its last frame until this component is destroyed.
+    /// too heavy for a phone's full resolution. The camera is a child of the title overlay, so it survives into the
+    /// game scene with it (DontDestroyOnLoad) and the sky keeps drawing until the overlay goes: when the camera
+    /// belonged to the loading scene, the sky went black for the last moments of loading. It carries its own
+    /// <see cref="Skybox"/> because the game scene takes over <see cref="RenderSettings.skybox"/> once it is active.
     /// </summary>
     public sealed class TitleSky : MonoBehaviour
     {
@@ -23,12 +25,15 @@ namespace MobileIdleBuilder
         private void Awake()
         {
             var screenCam = FindFirstObjectByType<Camera>();
-            var cam = new GameObject("TitleSky").AddComponent<Camera>();
+            var go = new GameObject("TitleSky");
+            go.transform.SetParent(transform, false);
+            var cam = go.AddComponent<Camera>();
             if (!SpaceBackdrop.Apply(cam, new WorldTheme { backdrop = SpaceBackdrop.BackdropId }))
             {
-                Destroy(cam.gameObject);
+                Destroy(go);
                 return;
             }
+            go.AddComponent<Skybox>().material = RenderSettings.skybox;   // Apply just set it to the space sky
 
             // The skybox is shared by the whole scene: the screen's camera must not draw it at full size as well.
             if (screenCam != null)

@@ -92,6 +92,14 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void DevSpeed_IsTakenOutOfTheRate()
+        {
+            Assert.AreEqual(19.0 / 60.0, IncomeRateTracker.SpeedShift(20f, 20.0 / 60.0, 1.0 / 60.0), 1e-9);
+            Assert.AreEqual(0.0, IncomeRateTracker.SpeedShift(1f, 0.1, 5.0), "normal speed stays on real time");
+            Assert.AreEqual(0.0, IncomeRateTracker.SpeedShift(0f, 0.0, 0.1), "so does a dialogue pause");
+        }
+
+        [Test]
         public void PauseGap_RestartsTheHistory()
         {
             Feed(0, 100, 100.0, 0.0, run: 1);

@@ -1,6 +1,8 @@
 using System.Linq;
 using MobileIdleBuilder.Dev;
 using NUnit.Framework;
+using Unity.Core;
+using Unity.Entities;
 using UnityEngine;
 
 namespace MobileIdleBuilder.Tests
@@ -10,7 +12,7 @@ namespace MobileIdleBuilder.Tests
     /// `time &lt;x&gt;` helpers.
     /// </summary>
     [TestFixture]
-    public class PrestigeSnapshotTests
+    public partial class PrestigeSnapshotTests
     {
         ResearchDatabaseSO _db;
         WorldDatabaseSO _worlds;
@@ -182,6 +184,35 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(1f / 3f, DevTimeScale.WorldMaxDeltaFor(1f, 0.1f), 1e-6, "never below the ECS default");
             Assert.AreEqual(2f, DevTimeScale.WorldMaxDeltaFor(20f, DevTimeScale.HitchCapSeconds), 1e-6);
             Assert.AreEqual(10f, DevTimeScale.WorldMaxDeltaFor(100f, DevTimeScale.HitchCapSeconds), 1e-6);
+        }
+
+        [DisableAutoCreation]
+        partial class StepCounter : SystemBase
+        {
+            public double Simulated;
+            protected override void OnUpdate() => Simulated += SystemAPI.Time.DeltaTime;
+        }
+
+        // Switching to 20x an hour into a session used to simulate that hour again as extra income.
+        [Test]
+        public void Time_SwitchedOnMidSession_SimulatesOnlyTheTimeThatPasses()
+        {
+            using var world = new World("DevTimeScaleTest");
+            var group   = world.CreateSystemManaged<SimulationSystemGroup>();
+            var counter = world.CreateSystemManaged<StepCounter>();
+            group.AddSystemToUpdateList(counter);
+            world.MaximumDeltaTime = 2f;
+            group.RateManager = new DevTimeScale.SubstepRateManager(DevTimeScale.SubstepSeconds);
+
+            double elapsed = 3600;
+            const float frame = 20f / 60f;
+            for (int i = 0; i < 60; i++)
+            {
+                elapsed += frame;
+                world.SetTime(new TimeData(elapsed, frame));
+                group.Update();
+            }
+            Assert.AreEqual(20.0, counter.Simulated, 2 * DevTimeScale.SubstepSeconds, "one real second at 20x");
         }
     }
 }

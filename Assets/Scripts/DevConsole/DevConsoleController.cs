@@ -451,6 +451,10 @@ namespace MobileIdleBuilder.Dev
             _registry.Register("push status", "Remote push: registered / why not / device token (for dashboard Test on Device)",
                 _ => RemotePushService.Instance?.DevStatus() ?? "Error: RemotePushService not running.");
 
+            // ── company logo: what happened at this launch (no device log on iOS without a Mac) ──
+            _registry.Register("splash status", "How the company logo video went at this launch",
+                _ => SplashLogoPlayer.LastReport);
+
             // ── crash reporting check (docs/runbooks/cloud-diagnostics-setup.md, #168) ──
             // The registry catches handler exceptions, so throw on the next frame to make it uncaught.
             _registry.Register("diag exception", "Throw an uncaught exception next frame (Cloud Diagnostics check)",

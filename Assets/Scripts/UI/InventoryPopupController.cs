@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
@@ -9,8 +10,10 @@ namespace MobileIdleBuilder
     /// enters the inventory.  Call <see cref="Notify"/> from any code that grants items, or
     /// <see cref="NotifyAt"/> to spawn the label at a world position (e.g. the tapped field).
     ///
-    /// Labels are bold with a dark outline (one shared material) so they read over any tile,
-    /// pop in slightly and rise on an ease-out curve before fading (#198).
+    /// Labels use Exo 2 Bold (<see cref="FontPath"/>, with the currency icons as its fallback) with a thin dark
+    /// outline and a soft glow in the label's own colour, so they read over any tile; they pop in slightly and
+    /// rise on an ease-out curve before fading (#198). Entropy gains are entropy cyan (<see cref="NotifyEntropy"/>),
+    /// collected items light cyan, field taps their field's colour.
     ///
     /// Uses world-space TextMeshPro objects that float upward and fade out.
     /// The text is oriented to match the camera so it reads correctly in isometric view.
@@ -35,18 +38,37 @@ namespace MobileIdleBuilder
         [SerializeField] private float stackOffset   = 0.4f;
 
         [Header("Appearance")]
-        [SerializeField] private Color  textColor    = Color.white;
         [SerializeField] private Color  warningColor = new Color(1f, 0.65f, 0.1f);
         [SerializeField] private float  fontSize     = 0.45f;  // world-space TMP font size
         [SerializeField] private float  spawnHeight  = 2.0f;   // units above anchor Y
         [SerializeField] private float  atSpawnHeight = 0.8f;  // units above a NotifyAt position (field tiles sit at Y=0)
-        [SerializeField] private float  outlineWidth = 0.25f;  // TMP outline width (0..1)
-        [SerializeField] private Color  outlineColor = new Color(0.04f, 0.05f, 0.1f, 1f);
+        [SerializeField] private float  outlineWidth = 0.18f;  // TMP outline width (0..1)
+        [SerializeField] private Color  outlineColor = new Color(0.04f, 0.05f, 0.1f, 1f);   // --color-background
+        [SerializeField] private float  glowAlpha    = 0.6f;   // glow strength (its colour is the label's)
+        [SerializeField] private float  glowDilate   = 0.45f;  // how far the glow spreads (0..1)
+        [SerializeField] private float  glowSoftness = 0.7f;   // how soft its edge is (0..1)
         [SerializeField] private float  popScale     = 1.3f;   // starting scale of the pop-in
         [SerializeField] private float  popFraction  = 0.12f;  // 0-1: fraction of duration spent popping in
 
+        /// <summary>Exo 2 Bold, under Resources (no scene wiring). The default TMP font is used if it is missing.</summary>
+        public const string FontPath = "Fonts/Exo2-Bold SDF";
+
+        /// <summary>True when the popup font (with its fallbacks, if asked) draws <paramref name="c"/>. For tests.</summary>
+        internal static bool FontHasCharacter(char c, bool searchFallbacks)
+        {
+            var font = Resources.Load<TMP_FontAsset>(FontPath);
+            return font != null && font.HasCharacter(c, searchFallbacks, tryAddCharacter: true);
+        }
+
+        /// <summary>Entropy cyan, the HUD's --color-currency-entropy.</summary>
+        internal static readonly Color EntropyColor = new Color32(0x00, 0xE5, 0xFF, 0xFF);
+        /// <summary>Light cyan, the HUD's --color-text-primary: items collected by hand.</summary>
+        internal static readonly Color ItemColor    = new Color32(0xE0, 0xF7, 0xFA, 0xFF);
+
         private int           _activeCount;
-        private Material      _outlineMaterial; // shared by every popup; created once
+        private TMP_FontAsset _font;
+        private bool          _fontLoaded;
+        private readonly Dictionary<Color32, Material> _materials = new(); // one per label colour, shared
         private HUDController _hud;             // warning banner; found on first warning
 
         // ----------------------------------------------------------------
@@ -71,9 +93,20 @@ namespace MobileIdleBuilder
         public static void Notify(string itemName, int quantity)
         {
             if (Instance == null) return;
-            Instance.StartCoroutine(Instance.ShowPopup($"+{quantity} {itemName}", Instance.textColor,
+            Instance.StartCoroutine(Instance.ShowPopup($"+{quantity} {itemName}", ItemColor,
                 Instance.InView(Instance.anchor.position + Vector3.up * Instance.spawnHeight)));
         }
+
+        /// <summary>Shows an entropy gain ("◈ +12.3K") in entropy cyan above the player.</summary>
+        public static void NotifyEntropy(double amount)
+        {
+            if (Instance == null || amount <= 0) return;
+            Instance.StartCoroutine(Instance.ShowPopup(EntropyText(amount), EntropyColor,
+                Instance.InView(Instance.anchor.position + Vector3.up * Instance.spawnHeight)));
+        }
+
+        /// <summary>The entropy popup's text, with the HUD's currency glyph. Pure (unit-tested).</summary>
+        internal static string EntropyText(double amount) => "◈ +" + NumberFormat.Compact(amount);
 
         /// <summary>
         /// Shows "+<paramref name="quantity"/> <paramref name="itemName"/>" just above
@@ -153,13 +186,15 @@ namespace MobileIdleBuilder
             var go  = new GameObject("InventoryPopup");
             var tmp = go.AddComponent<TextMeshPro>();
 
+            if (!_fontLoaded) { _font = Resources.Load<TMP_FontAsset>(FontPath); _fontLoaded = true; }
+            if (_font != null) tmp.font = _font;
             tmp.text      = text;
             tmp.fontSize  = fontSize;
             tmp.fontStyle = FontStyles.Bold;
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.color     = color;
 
-            var mat = OutlineMaterial(tmp);
+            var mat = LabelMaterial(tmp, color);
             if (mat != null) tmp.fontSharedMaterial = mat;
 
             // Sort above most world geometry
@@ -209,25 +244,39 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>
-        /// One outlined copy of the label's default font material, shared by every popup (setting
-        /// tmp.outlineWidth directly would leak a material instance per popup).
+        /// The label material for <paramref name="color"/>: the font's material with a thin dark outline and a soft
+        /// glow in that colour. The mobile SDF shader has no glow pass, so the glow is a centred, dilated, softened
+        /// underlay, which fades with the label. One per colour, shared by every popup in it (setting tmp.outlineWidth
+        /// directly would leak a material instance per popup).
         /// </summary>
-        private Material OutlineMaterial(TextMeshPro tmp)
+        private Material LabelMaterial(TextMeshPro tmp, Color color)
         {
-            if (_outlineMaterial != null) return _outlineMaterial;
+            Color32 key = color;
+            if (_materials.TryGetValue(key, out var mat) && mat != null) return mat;
             var source = tmp.fontSharedMaterial;
             if (source == null) return null;
 
-            _outlineMaterial = new Material(source) { name = "InventoryPopup Outline" };
-            _outlineMaterial.EnableKeyword(ShaderUtilities.Keyword_Outline);
-            _outlineMaterial.SetFloat(ShaderUtilities.ID_OutlineWidth, outlineWidth);
-            _outlineMaterial.SetColor(ShaderUtilities.ID_OutlineColor, outlineColor);
-            return _outlineMaterial;
+            mat = new Material(source) { name = "InventoryPopup " + ColorUtility.ToHtmlStringRGB(color) };
+            mat.EnableKeyword(ShaderUtilities.Keyword_Outline);
+            mat.SetFloat(ShaderUtilities.ID_OutlineWidth, outlineWidth);
+            mat.SetColor(ShaderUtilities.ID_OutlineColor, outlineColor);
+            mat.EnableKeyword(ShaderUtilities.Keyword_Underlay);
+            mat.SetColor(ShaderUtilities.ID_UnderlayColor, GlowColor(color, glowAlpha));
+            mat.SetFloat(ShaderUtilities.ID_UnderlayOffsetX, 0f);
+            mat.SetFloat(ShaderUtilities.ID_UnderlayOffsetY, 0f);
+            mat.SetFloat(ShaderUtilities.ID_UnderlayDilate, glowDilate);
+            mat.SetFloat(ShaderUtilities.ID_UnderlaySoftness, glowSoftness);
+            _materials[key] = mat;
+            return mat;
         }
+
+        /// <summary>The glow: the label's colour at <paramref name="alpha"/>. Pure (unit-tested).</summary>
+        internal static Color GlowColor(Color label, float alpha) => new(label.r, label.g, label.b, Mathf.Clamp01(alpha));
 
         protected override void OnDestroy()
         {
-            if (_outlineMaterial != null) Destroy(_outlineMaterial);
+            foreach (var m in _materials.Values) if (m != null) Destroy(m);
+            _materials.Clear();
             base.OnDestroy();
         }
     }

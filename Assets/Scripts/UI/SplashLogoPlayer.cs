@@ -33,6 +33,10 @@ namespace MobileIdleBuilder
         private readonly RenderTexture _texture;
         private readonly Vector2 _safe;
         private bool _skipped, _finished, _failed;
+        private string _error;
+
+        /// <summary>How the logo went at this launch, for the dev console's <c>splash status</c>.</summary>
+        public static string LastReport { get; private set; } = "The logo was not played at this launch.";
 
         public SplashLogoPlayer(GameObject host, VisualElement overlay, VideoClip clip, bool portrait)
         {
@@ -55,10 +59,14 @@ namespace MobileIdleBuilder
             _player.renderMode      = VideoRenderMode.RenderTexture;
             _player.targetTexture   = _texture;
             _player.audioOutputMode = VideoAudioOutputMode.Direct;
+            // The default clock is the audio DSP clock. On iOS at a cold launch it may not run yet, and the video
+            // then never leaves its first (black) frame: the logo did not show on iPhone or iPad.
+            _player.timeUpdateMode  = VideoTimeUpdateMode.UnscaledGameTime;
             _player.loopPointReached += _ => _finished = true;
             _player.errorReceived    += (_, message) =>
             {
                 GameLogger.Warning($"[Splash] Logo video failed: {message}");
+                _error  = message;
                 _failed = true;
             };
 
@@ -82,7 +90,13 @@ namespace MobileIdleBuilder
                 }
                 yield return null;
             }
-            if (_failed || _skipped) yield break;
+            if (_failed || _skipped)
+            {
+                LastReport = _skipped ? $"Skipped by a tap while preparing ({waited:F2}s)."
+                           : _error != null ? $"Video error while preparing: {_error}"
+                           : $"Not prepared after {waited:F2}s; skipped.";
+                yield break;
+            }
 
             // Unity's own splash can still cover the screen while this scene already runs.
             for (float t = 0f; !SplashScreen.isFinished && t < UnitySplashTimeout; t += Step())
@@ -94,7 +108,11 @@ namespace MobileIdleBuilder
                 yield return null;
                 smooth = Time.unscaledDeltaTime < 0.025f ? smooth + 1 : 0;
             }
-            if (_skipped) yield break;
+            if (_skipped)
+            {
+                LastReport = $"Skipped by a tap before playing (prepared in {waited:F2}s).";
+                yield break;
+            }
 
             _player.Play();
             float left = (float)_player.clip.length + 1f;   // in case the end event never comes
@@ -102,6 +120,7 @@ namespace MobileIdleBuilder
             int frames = 0;
             long shown = -1;
             float stalled = 0f, nextRetry = StallRetry;
+            string ending = "timed out";
             while (!_finished && !_skipped && !_failed && left > 0f)
             {
                 left -= Step();
@@ -120,6 +139,7 @@ namespace MobileIdleBuilder
                 if (stalled > StallTimeout)
                 {
                     GameLogger.Warning($"[Splash] Logo video stuck on frame {shown}; moving on.");
+                    ending = $"stuck on frame {shown}";
                     break;
                 }
                 if (stalled > nextRetry && !_player.isPlaying)
@@ -128,8 +148,13 @@ namespace MobileIdleBuilder
                     _player.Play();
                 }
             }
-            GameLogger.Info($"[Splash] Logo video: prepared in {waited:F2}s, settled in {settling:F2}s, {frames} frames in " +
-                            $"{Time.realtimeSinceStartup - began:F2}s, longest frame {longest * 1000f:F0} ms");
+            if (_finished) ending = "finished";
+            else if (_skipped) ending = "skipped by a tap";
+            else if (_failed) ending = $"video error: {_error}";
+            LastReport = $"Logo {ending}: prepared in {waited:F2}s, settled in {settling:F2}s, video frame {_player.frame}/{_player.frameCount}, " +
+                         $"{frames} screen frames in {Time.realtimeSinceStartup - began:F2}s, longest frame {longest * 1000f:F0} ms, " +
+                         $"{_player.width}x{_player.height}, clip {_player.clip.width}x{_player.clip.height}.";
+            GameLogger.Info($"[Splash] {LastReport}");
 
             if (_skipped) _player.Pause();   // silences it and keeps the frame
         }
