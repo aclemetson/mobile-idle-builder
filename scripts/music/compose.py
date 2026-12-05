@@ -9,6 +9,8 @@ For every piece the script writes:
   * <name>.mid  - type-1 multi-track MIDI (one track per part, drums on channel 10 / GM map)
                   for import into Ableton
   * <name>.wav  - a rendered preview (44.1 kHz stereo 16-bit); loops are seamless
+  * <name>_stem_<group>.wav - for pieces that define stems (tidal_lab): one seamless layer per
+                  group at the full mix's gain, for adaptive layering in game
 
 Run:  uv run scripts/music/compose.py [--out DIR] [--seed N] [--piece NAME ...]
 """
@@ -223,7 +225,511 @@ def lofi_lab(rng: np.random.Generator) -> dict:
                 post=lofi_post, master_lowpass=7000)
 
 
-PIECES = {"quantum_field": quantum_field, "discovery": discovery, "lofi_lab": lofi_lab}
+# ---- biology (tidal): the BIOLOGY world theme (life starts in water; matches the BioSky
+#      water concept). Calm, lush, melodic; in the spirit of 90s Rare / Nintendo water and
+#      forest themes (wave-sequenced pads, harp and e-piano arpeggios,
+#      a slow written melody, a turn to the relative minor). All material is original.
+#      70 bpm, 44 bars (~151 s): Intro(4) A(8) A'(8, melody) B(8, C minor) Interlude(4)
+#      A''(8, everything) Outro(4) -> wraps to Intro. Also exported as layer stems.
+
+# (bass root, pad voicing). A = Eb Lydian (A natural), second half borrows Ab / Db colour.
+TL_A = [(39, [51, 55, 58, 62, 65]),   # Ebmaj9
+        (39, [53, 57, 60, 65, 67]),   # F(add9)/Eb - Lydian II over the tonic pedal
+        (43, [55, 58, 62, 65, 69]),   # Gm9
+        (36, [51, 55, 58, 62]),       # Cm9
+        (44, [55, 58, 60, 63]),       # Abmaj9
+        (41, [56, 60, 63, 67]),       # Fm9
+        (37, [53, 56, 60, 63]),       # Dbmaj9 (bVII)
+        (46, [56, 60, 63, 65, 67])]   # Bb13sus4 -> home
+TL_B = [(36, [51, 55, 58, 62]),       # Cm9
+        (44, [55, 58, 60, 63]),       # Abmaj9
+        (46, [55, 58, 62, 65]),       # Ebmaj9/Bb
+        (43, [53, 56, 60, 62]),       # G7sus4(b9)
+        (36, [51, 55, 58, 62]),       # Cm9
+        (44, [55, 58, 60, 63]),       # Abmaj9
+        (41, [56, 60, 63, 67]),       # Fm9
+        (46, [56, 60, 63, 65, 67])]   # Bb13sus4
+TL_HOME = [TL_A[0], TL_A[1], TL_A[0], TL_A[7]]
+TL_INTERLUDE = [TL_A[0], TL_A[1], TL_A[4], TL_A[7]]
+
+# Written melodies: (bar, beat, pitch, length in beats). Bar -1 = pickup in the bar before.
+# Rhythm vocabulary on purpose: dotted notes, 16th turns, triplets, syncopated long notes
+# that land off the beat, pickups, and rests - never a run of even quarters.
+T3 = 1 / 3
+TL_MEL_A = [(-1, 3.5, 74, 0.5),                                            # pickup
+            (0, 0, 79, 1.5), (0, 1.5, 77, 0.25), (0, 1.75, 75, 0.25), (0, 2, 74, 2),
+            (1, 0.5, 72, 0.5), (1, 1, 74, 0.5), (1, 1.5, 81, 2.5),        # rest, then syncopated lift
+            (2, 0, 79, 2), (2, 2, 81, 2 * T3), (2, 2 + 2 * T3, 79, 2 * T3), (2, 2 + 4 * T3, 77, 2 * T3),
+            (3, 0, 75, 2.5), (3, 3, 79, 0.5), (3, 3.5, 82, 0.5),          # long, rest, pickup
+            (4, 0, 84, 1), (4, 1, 82, 0.5), (4, 1.5, 79, 2.5),
+            (5, 0, 80, 0.75), (5, 0.75, 79, 0.25), (5, 1, 77, 1.5), (5, 2.5, 75, 0.5), (5, 3, 72, 1),
+            (6, 0, 77, 1.5), (6, 1.5, 80, 1), (6, 2.5, 79, 1.5),
+            (7, 0, 77, 3)]                                                  # breathe
+# Return: same opening, climbs higher in bar 3, and finally resolves home in bar 8.
+TL_MEL_A3 = [(-1, 3.5, 74, 0.5),
+             (0, 0, 79, 1.5), (0, 1.5, 77, 0.25), (0, 1.75, 75, 0.25), (0, 2, 74, 2),
+             (1, 0.5, 72, 0.5), (1, 1, 74, 0.5), (1, 1.5, 81, 2.5),
+             (2, 0, 82, 1.5), (2, 1.5, 81, 0.5), (2, 2, 79, 1),
+             (2, 3, 77, T3), (2, 3 + T3, 79, T3), (2, 3 + 2 * T3, 77, T3),
+             (3, 0, 79, 2.5), (3, 2.5, 77, 0.5), (3, 3, 79, 0.5), (3, 3.5, 82, 0.5),
+             (4, 0, 84, 1), (4, 1, 82, 0.5), (4, 1.5, 79, 2.5),
+             (5, 0, 80, 0.75), (5, 0.75, 79, 0.25), (5, 1, 77, 1.5), (5, 2.5, 75, 0.5), (5, 3, 72, 1),
+             (6, 0, 77, 1.5), (6, 1.5, 80, 1), (6, 2.5, 79, 1.5),
+             (7, 0, 77, 1.5), (7, 1.5, 79, 0.25), (7, 1.75, 77, 0.25), (7, 2, 75, 2)]
+# Bridge: a counter-line over the minor turn, looser and more spacious.
+TL_MEL_B = [(0, 0, 79, 1.5), (0, 1.5, 75, 0.5), (0, 2, 74, 2),
+            (1, 0, 72, 3), (1, 3, 75, 0.5), (1, 3.5, 77, 0.5),
+            (2, 0, 79, 1), (2, 1, 77, 0.5), (2, 1.5, 74, 2.5),
+            (3, 1, 72, 0.5), (3, 1.5, 74, 0.5), (3, 2, 77, 1.5), (3, 3.5, 79, 0.5),
+            (4, 0, 79, 2.5), (4, 2.5, 77, 0.25), (4, 2.75, 75, 0.25), (4, 3, 74, 1),
+            (5, 0, 75, 1.5), (5, 1.5, 72, 2.5),
+            (6, 0, 80, 0.75), (6, 0.75, 79, 0.25), (6, 1, 77, 1), (6, 2, 72, 0.5), (6, 2.5, 75, 1.5),
+            (7, 0, 77, 3)]
+# Harp tunes for the intro (foreshadows the melody's G-F-D opening) and the outro (an echo
+# that slows down and settles, so the wrap back to the intro feels like a breath).
+TL_HARP_INTRO = [(0, 0, 70, 0.5), (0, 0.5, 74, 0.5), (0, 1, 79, 2.5), (0, 3.5, 77, 0.5),
+                 (1, 0, 77, 1), (1, 1, 72, 0.5), (1, 1.5, 81, 2.5),
+                 (2, 0, 79, 0.75), (2, 0.75, 77, 0.25), (2, 1, 74, 1.5), (2, 2.5, 70, 0.5), (2, 3, 74, 1),
+                 (3, 0, 72, 1.5), (3, 1.5, 75, 0.5), (3, 2, 77, 2)]
+TL_HARP_OUTRO = [(0, 0, 79, 2), (0, 2, 77, 0.5), (0, 2.5, 74, 1.5),
+                 (1, 0.5, 72, 0.5), (1, 1, 74, 0.5), (1, 1.5, 81, 2.5),
+                 (2, 0, 79, 3),
+                 (3, 0, 77, 4)]
+# Flowing-but-uneven harp rhythm cells (offset, length) for the interlude arpeggios.
+TL_HARP_CELLS = [[(0, 0.5), (0.5, 0.5), (1, 1), (2, 0.5), (2.5, 1.5)],
+                 [(0, 1.5), (1.5, 0.5), (2, 0.5), (2.5, 0.5), (3, 1)],
+                 [(0, 0.75), (0.75, 0.25), (1, 0.5), (1.5, 2.5)],
+                 [(0, 0.5), (0.5, 0.5), (1, 0.5), (1.5, 0.5), (2, 2)]]
+TL_LINES = {"a2": ("Lead", TL_MEL_A, 74), "b": ("Lead", TL_MEL_B, 58), "a3": ("Lead", TL_MEL_A3, 74),
+            "intro": ("Harp", TL_HARP_INTRO, 64), "outro": ("Harp", TL_HARP_OUTRO, 60)}
+
+TL_BASS_A = [[(0, 2.5, 0), (2.5, 0.5, 7), (3, 1.0, 12)],
+             [(0, 3.5, 0), (3.5, 0.5, 7)],
+             [(0, 1.5, 0), (1.5, 1.0, 12), (2.5, 1.5, 7)]]
+TL_BASS_B = [(0, 1.0, 0), (1.5, 0.5, 12), (2, 1.0, 7), (3, 0.5, 12), (3.5, 0.5, 7)]
+
+TIDAL_STEMS = {"pads": ["WavePad"], "arps": ["Harp", "EPiano", "Arp", "Pings"],
+               "bass": ["Bass"], "melody": ["Lead"], "drums": ["Drums"]}
+
+
+def _updown(pool: list[int]) -> list[int]:
+    return pool + pool[-2:0:-1] if len(pool) > 2 else pool
+
+
+def _line_notes(rng, track: str, line, sec_start: int, base_vel: int, grace: bool = False) -> list[Note]:
+    """Place a written line (bar, beat, pitch, length) at a section start."""
+    out, prev = [], None
+    for bar, beat, pitch, ln in line:
+        start = (sec_start + bar) * 4 + beat
+        # light seeded variation on a repeat: a grace note from the previous pitch
+        if grace and prev is not None and ln >= 1 and prev != pitch and rng.random() < 0.3:
+            out.append(Note(track, prev, start - 0.125, 0.125, base_vel - 14))
+        # accent the downbeats a little more than off-beat notes, for phrasing
+        accent = 4 if beat % 1 == 0 else -4
+        out.append(Note(track, pitch, start, ln, base_vel + accent + int(rng.integers(-4, 5))))
+        prev = pitch
+    return out
+
+
+def tidal_lab(rng: np.random.Generator) -> dict:
+    bpm = 70
+    spb = 60 / bpm
+    sections = [("intro", TL_HOME, {"pad", "harplow"}),
+                ("a", TL_A, {"pad", "bass", "ep", "harp2"}),
+                ("a2", TL_A, {"pad", "bass", "ep", "harp2"}),
+                ("b", TL_B, {"pad", "bass", "arp", "drums", "pings"}),
+                ("interlude", TL_INTERLUDE, {"pad", "harpcells", "pings"}),
+                ("a3", TL_A, {"pad", "bass", "ep", "arp", "drums", "harp2"}),
+                ("outro", TL_HOME, {"pad", "harplow"})]
+    notes: list[Note] = []
+    bar_no = 0
+    for name, chords, parts in sections:
+        sec_start = bar_no
+        for i, (root, voicing) in enumerate(chords):
+            b0 = bar_no * 4
+            last_of_sec = i == len(chords) - 1
+
+            if "pad" in parts:
+                vel = 48 if name in ("intro", "outro") else 56
+                notes += [Note("WavePad", p, b0, 4, vel) for p in voicing]
+
+            if "harplow" in parts:                  # soft low plucks under the harp tune
+                notes.append(Note("Harp", root + 12, b0, 2, int(rng.integers(40, 48))))
+                notes.append(Note("Harp", root + 19, b0 + 2.5, 1.5, int(rng.integers(32, 40))))
+            if "harpcells" in parts:
+                pool = _updown(sorted({root + 24} | {v + 12 for v in voicing}))
+                start = int(rng.integers(len(pool)))
+                for s, (off, ln) in enumerate(TL_HARP_CELLS[int(rng.integers(len(TL_HARP_CELLS)))]):
+                    notes.append(Note("Harp", pool[(start + s) % len(pool)], b0 + off, ln,
+                                      int(rng.integers(48, 58)) + (10 if off == 0 else 0)))
+            if "harp2" in parts:
+                top = sorted(v + 12 for v in voicing)
+                notes.append(Note("Harp", top[-1], b0, 1, int(rng.integers(42, 52))))
+                notes.append(Note("Harp", top[len(top) // 2], b0 + 2, 1, int(rng.integers(36, 46))))
+
+            if "ep" in parts:                      # rolling triplet arpeggio
+                seq = _updown(sorted(voicing))
+                for s in range(12):
+                    notes.append(Note("EPiano", seq[(s + i * 12) % len(seq)], b0 + s / 3, 1.0,
+                                      int(rng.integers(38, 50)) + (8 if s % 3 == 0 else 0)))
+
+            if "arp" in parts:                     # steady 16th ostinato
+                pool = sorted(v + 12 for v in voicing)
+                steps = [0, 2, 1, 3, 2, 1, 3, 2]
+                soft = 10 if name == "a3" else 0
+                for s in range(16):
+                    notes.append(Note("Arp", pool[steps[s % 8] % len(pool)], b0 + s * 0.25, 0.3,
+                                      48 - soft + (14 if s % 4 == 0 else 0) + int(rng.integers(-4, 5))))
+
+            if "bass" in parts:
+                pattern = TL_BASS_B if name == "b" else TL_BASS_A[int(rng.integers(len(TL_BASS_A)))]
+                if last_of_sec and name != "b":
+                    pattern = [(0, 4.0, 0)]
+                for off, ln, iv in pattern:
+                    notes.append(Note("Bass", root + iv, b0 + off, ln, int(rng.integers(72, 86))))
+
+            if "drums" in parts:
+                notes.append(Note("Drums", KICK, b0, 0.5, 72))
+                if not last_of_sec:
+                    notes.append(Note("Drums", KICK, b0 + 2.5, 0.5, 55))
+                notes.append(Note("Drums", RIM, b0 + 1, 0.25, 44))
+                notes.append(Note("Drums", RIM, b0 + 3, 0.25, 50))
+                accents = [34, 18, 26, 18]
+                for s in range(16):
+                    if i % 4 == 3 and s == 14:
+                        notes.append(Note("Drums", OPEN_HAT, b0 + 3.5, 0.5, 34))
+                    elif s < 14 or i % 4 != 3:
+                        if rng.random() > 0.1:
+                            notes.append(Note("Drums", HAT, b0 + s * 0.25, 0.2,
+                                              accents[s % 4] + int(rng.integers(-3, 4))))
+
+            if "pings" in parts:
+                pool = [v + 24 for v in voicing]
+                for s in range(8):
+                    if rng.random() < (0.10 if name == "b" else 0.16):
+                        notes.append(Note("Pings", int(rng.choice(pool)), b0 + s * 0.5, 0.5,
+                                          int(rng.integers(40, 72))))
+            bar_no += 1
+
+        if name in TL_LINES:
+            track, line, base_vel = TL_LINES[name]
+            notes += _line_notes(rng, track, line, sec_start, base_vel, grace=name == "a3")
+
+    loop_len = int(bar_no * 4 * spb * SR)
+    bus_fx = {"WavePad": lambda b: chorus(lowpass(b, 2400), loop_len, depth=0.003, mix=0.6),
+              "EPiano": lambda b: chorus(b, loop_len, rate=0.4, depth=0.0018, mix=0.45),
+              "Lead": lambda b: pingpong(b, 0.75 * spb, fb=0.45, mix=0.3),
+              "Arp": lambda b: pingpong(lowpass(b, 5000), 0.75 * spb, fb=0.35, mix=0.25)}
+    return dict(name="biology_tidal_loop", bpm=bpm, length_beats=bar_no * 4, notes=notes, loop=True,
+                tracks=["WavePad", "Harp", "EPiano", "Arp", "Bass", "Lead", "Drums", "Pings"],
+                instruments=TIDAL_INSTRUMENTS, bus_fx=bus_fx, stems=TIDAL_STEMS,
+                reverb_send={"WavePad": 0.6, "Harp": 0.5, "EPiano": 0.45, "Arp": 0.35, "Bass": 0.08,
+                             "Lead": 0.5, "Drums": 0.12, "Pings": 0.75},
+                pan={"Bass": 0.5, "Lead": 0.55, "Drums": 0.5},
+                rt60=5.5, reverb_length=7.0, tail=12.0, master_lowpass=10000)
+
+
+# ---- physics (drift): the PHYSICS world theme - the first music every player hears.
+#      Spacey but calming, to match the space sky: E Lydian (the bright raised 4th, A#),
+#      66 bpm, no drums. Wave pad + high shimmer, glass-bell "orbit" arpeggios on a dotted-8th
+#      pulse with cascading echoes, pure sub bass, a breathy lead with long echoes, particle
+#      pings. The bridge lifts to borrowed C and D major (bVI / bVII) for a sense of awe.
+#      44 bars (~160 s): Intro(4) A(8) A'(8, melody) B(8) Interlude(4) A''(8) Outro(4).
+
+PH_A = [(40, [56, 59, 63, 66]),       # Emaj9
+        (40, [58, 61, 66, 68]),       # F#(add9)/E - Lydian II over the tonic pedal
+        (40, [56, 59, 63, 66]),       # Emaj9
+        (40, [58, 61, 66, 68]),       # F#/E
+        (37, [52, 56, 59, 63]),       # C#m9
+        (44, [54, 59, 63, 68]),       # G#m7
+        (45, [56, 59, 61, 64]),       # Amaj9 (borrowed natural 4th, a moment of warmth)
+        (47, [54, 59, 61, 64])]       # Bsus4(add9) -> home
+PH_B = [(36, [52, 55, 59, 62]),       # Cmaj9 (bVI)
+        (38, [54, 57, 61, 64]),       # Dmaj9 (bVII)
+        (44, [56, 59, 63, 66]),       # Emaj9/G#
+        (37, [52, 56, 59, 63]),       # C#m9
+        (36, [55, 59, 62, 66]),       # Cmaj9#11
+        (38, [54, 57, 61, 64]),       # Dmaj9
+        (45, [56, 59, 61, 64]),       # Amaj9
+        (47, [54, 59, 61, 64])]       # Bsus4(add9)
+PH_INTRO = [PH_A[0], PH_A[1], PH_A[4], PH_A[7]]
+PH_INTERLUDE = [PH_A[0], PH_A[1], PH_B[0], PH_A[7]]
+PH_OUTRO = [PH_A[0], PH_A[1], PH_A[0], PH_A[1]]          # hovers, then the intro lands on E
+
+PH_MEL_A = [(-1, 3.5, 71, 0.5),
+            (0, 0, 83, 2.5), (0, 2.5, 80, 0.5), (0, 3, 78, 1),               # leap up a 6th
+            (1, 0, 82, 1.5), (1, 1.5, 80, 0.25), (1, 1.75, 78, 0.25), (1, 2, 73, 2),   # the #4
+            (2, 0.5, 75, 0.5), (2, 1, 78, 0.5), (2, 1.5, 83, 2.5),
+            (3, 0, 85, 1), (3, 1, 82, 2),
+            (4, 0, 80, 1.5), (4, 1.5, 83, 0.5), (4, 2, 88, 2),                # peak
+            (5, 0, 87, 0.75), (5, 0.75, 85, 0.25), (5, 1, 83, 1.5), (5, 2.5, 78, 1.5),
+            (6, 0, 80, 2 * T3), (6, 2 * T3, 83, 2 * T3), (6, 4 * T3, 85, 2 * T3), (6, 2, 83, 2),
+            (7, 0, 78, 3)]
+PH_MEL_A3 = (PH_MEL_A[:8]
+             + [(2, 0.5, 78, 0.5), (2, 1, 83, 0.5), (2, 1.5, 88, 2.5),        # climbs higher
+                (3, 0, 87, 1), (3, 1, 85, 0.5), (3, 1.5, 82, 2)]
+             + PH_MEL_A[13:24]
+             + [(7, 0, 78, 1.5), (7, 1.5, 80, 0.25), (7, 1.75, 78, 0.25), (7, 2, 76, 2)])  # home
+PH_MEL_B = [(0, 0, 83, 1.5), (0, 1.5, 79, 0.5), (0, 2, 76, 2),
+            (1, 0.5, 78, 0.5), (1, 1, 81, 0.5), (1, 1.5, 85, 2.5),
+            (2, 0, 83, 3), (2, 3.5, 80, 0.5),
+            (3, 0, 76, 1.5), (3, 1.5, 75, 0.5), (3, 2, 80, 2),
+            (4, 0, 78, 1), (4, 1, 79, 0.5), (4, 1.5, 83, 2.5),                # F# = the #11
+            (5, 0, 81, 0.75), (5, 0.75, 78, 0.25), (5, 1, 76, 1.5), (5, 2.5, 85, 1.5),
+            (6, 0, 83, 2), (6, 2, 80, 0.5), (6, 2.5, 76, 1.5),
+            (7, 0, 78, 3)]
+PH_BELL_INTRO = [(0, 0, 83, 1.5), (0, 1.5, 80, 0.5), (0, 2, 78, 2),
+                 (1, 1, 82, 1.5), (1, 2.5, 85, 1.5),
+                 (2, 0, 83, 0.75), (2, 0.75, 80, 0.25), (2, 1, 76, 3),
+                 (3, 0.5, 78, 0.5), (3, 1, 83, 1), (3, 2, 78, 2)]
+PH_BELL_OUTRO = [(0, 0, 83, 2), (0, 2, 80, 0.5), (0, 2.5, 78, 1.5),
+                 (1, 0.5, 82, 3.5),
+                 (2, 0, 80, 3),
+                 (3, 0, 78, 4)]
+PH_LINES = {"a2": ("Lead", PH_MEL_A, 72), "b": ("Lead", PH_MEL_B, 62), "a3": ("Lead", PH_MEL_A3, 72),
+            "intro": ("Bells", PH_BELL_INTRO, 62), "outro": ("Bells", PH_BELL_OUTRO, 58)}
+PH_ORBIT = [0, 0.75, 1.5, 2.25, 3]                       # dotted-8th pulse, resets each bar
+PHYSICS_STEMS = {"pads": ["WavePad", "Shimmer"], "bells": ["Bells", "Pings"], "bass": ["Bass"],
+                 "melody": ["Lead"], "pulse": ["Pulse"]}
+
+
+def physics_drift(rng: np.random.Generator) -> dict:
+    bpm = 66
+    spb = 60 / bpm
+    sections = [("intro", PH_INTRO, {"pad", "shimmer"}),
+                ("a", PH_A, {"pad", "bass", "orbit"}),
+                ("a2", PH_A, {"pad", "shimmer", "bass", "orbit"}),
+                ("b", PH_B, {"pad", "shimmer", "bass", "pulse", "pings"}),
+                ("interlude", PH_INTERLUDE, {"pad", "shimmer", "pings"}),
+                ("a3", PH_A, {"pad", "shimmer", "bass", "orbit", "pulse", "pings"}),
+                ("outro", PH_OUTRO, {"pad", "shimmer"})]
+    notes: list[Note] = []
+    bar_no = 0
+    for name, chords, parts in sections:
+        sec_start = bar_no
+        for i, (root, voicing) in enumerate(chords):
+            b0 = bar_no * 4
+            if "pad" in parts:
+                vel = 50 if name in ("intro", "outro", "interlude") else 56
+                notes += [Note("WavePad", p, b0, 4, vel) for p in voicing]
+            if "shimmer" in parts:                 # airy octaves above the pad
+                notes += [Note("Shimmer", p + 24, b0, 4, 30) for p in sorted(voicing)[-2:]]
+            if "bass" in parts:
+                notes.append(Note("Bass", root, b0, 4, int(rng.integers(66, 76))))
+            if "orbit" in parts:
+                pool = _updown(sorted(v + 12 for v in voicing))
+                start = int(rng.integers(len(pool)))
+                for s, off in enumerate(PH_ORBIT):
+                    notes.append(Note("Bells", pool[(start + s) % len(pool)], b0 + off, 0.75,
+                                      int(rng.integers(34, 44)) + (8 if s == 0 else 0)))
+            if "pulse" in parts:                   # a faint pulsar shimmer of 16ths
+                pool = sorted(v + 12 for v in voicing)
+                steps = [0, 2, 1, 3, 2, 1, 3, 2]
+                for s in range(16):
+                    notes.append(Note("Pulse", pool[steps[s % 8] % len(pool)], b0 + s * 0.25, 0.3,
+                                      30 + (10 if s % 4 == 0 else 0) + int(rng.integers(-3, 4))))
+            if "pings" in parts:
+                pool = [v + 24 for v in voicing]
+                for s in range(8):
+                    if rng.random() < (0.14 if name == "interlude" else 0.08):
+                        notes.append(Note("Pings", int(rng.choice(pool)), b0 + s * 0.5, 0.5,
+                                          int(rng.integers(38, 66))))
+            bar_no += 1
+        if name in PH_LINES:
+            track, line, base_vel = PH_LINES[name]
+            notes += _line_notes(rng, track, line, sec_start, base_vel, grace=name == "a3")
+
+    loop_len = int(bar_no * 4 * spb * SR)
+    bus_fx = {"WavePad": lambda b: chorus(lowpass(b, 2000), loop_len, depth=0.0035, mix=0.6),
+              "Shimmer": lambda b: chorus(lowpass(b, 6000), loop_len, rate=0.15, depth=0.004, mix=0.7),
+              "Bells": lambda b: pingpong(b, 0.75 * spb, fb=0.5, mix=0.4, taps=6),
+              "Lead": lambda b: pingpong(chorus(b, loop_len, rate=0.3, depth=0.0015, mix=0.3),
+                                         1.5 * spb, fb=0.5, mix=0.35, taps=5),
+              "Pulse": lambda b: lowpass(b, 3000)}
+    return dict(name="physics_drift_loop", bpm=bpm, length_beats=bar_no * 4, notes=notes, loop=True,
+                tracks=["WavePad", "Shimmer", "Bells", "Pulse", "Bass", "Lead", "Pings"],
+                instruments=PHYSICS_INSTRUMENTS, bus_fx=bus_fx, stems=PHYSICS_STEMS,
+                reverb_send={"WavePad": 0.65, "Shimmer": 1.0, "Bells": 0.6, "Pulse": 0.5, "Bass": 0.05,
+                             "Lead": 0.6, "Pings": 0.8},
+                pan={"Bass": 0.5, "Lead": 0.5},
+                rt60=7.0, reverb_length=9.0, tail=14.0, master_lowpass=11000)
+
+
+# ---- chemistry (storm): the CHEMISTRY world theme - storm sky and growing crystals.
+#      Stickerbush-style but calm: D Dorian (minor with a warm raised 6th), 80 bpm, a steady
+#      16th synth arpeggio whose filter slowly opens and closes, a dreamy soft lead, a light
+#      half-time beat, crystal-mallet "growth" flourishes, and a soft rain + distant thunder bed.
+#      48 bars (144 s): Intro(8, filter opening) A(8) A'(8, melody) B(8, relative-major lift)
+#      Interlude(4) A''(8) Outro(4).
+
+CH_A = [(38, [53, 57, 60, 64]),       # Dm9
+        (43, [53, 57, 59, 64]),       # G13 - the Dorian major IV (B natural)
+        (38, [53, 57, 60, 64]),       # Dm9
+        (43, [53, 57, 59, 64]),       # G13
+        (41, [57, 60, 64, 67]),       # Fmaj9
+        (36, [55, 60, 62, 64]),       # C(add9)
+        (46, [57, 60, 62, 65]),       # Bbmaj9 (borrowed bVI)
+        (45, [55, 59, 62, 64])]       # A7sus4(9) -> home
+CH_B = [(41, [57, 60, 64, 67]),       # Fmaj9
+        (40, [55, 59, 62, 64]),       # Em7(11)
+        (38, [53, 57, 60, 64]),       # Dm9
+        (36, [52, 55, 59, 62]),       # Cmaj9
+        (46, [57, 60, 62, 65]),       # Bbmaj9
+        (45, [55, 59, 60, 64]),       # Am9
+        (43, [53, 57, 58, 62]),       # Gm9 (borrowed minor iv - bittersweet)
+        (45, [55, 59, 62, 64])]       # A7sus4(9)
+CH_INTRO = [CH_A[0], CH_A[1]] * 4
+CH_INTERLUDE = [CH_A[4], CH_A[5], CH_A[6], CH_A[7]]
+CH_OUTRO = [CH_A[0], CH_A[1], CH_A[0], CH_A[7]]
+
+CH_MEL_A = [(-1, 3, 69, 0.5), (-1, 3.5, 74, 0.5),
+            (0, 0, 81, 2.5), (0, 2.5, 79, 0.5), (0, 3, 77, 1),
+            (1, 0, 76, 1.5), (1, 1.5, 74, 0.25), (1, 1.75, 76, 0.25), (1, 2, 83, 2),     # the Dorian B
+            (2, 0.5, 81, 0.5), (2, 1, 84, 0.5), (2, 1.5, 81, 2.5),
+            (3, 0, 79, 2 * T3), (3, 2 * T3, 81, 2 * T3), (3, 4 * T3, 83, 2 * T3), (3, 2, 81, 1.5), (3, 3.5, 84, 0.5),
+            (4, 0, 84, 1), (4, 1, 81, 0.5), (4, 1.5, 79, 2.5),
+            (5, 0, 79, 0.75), (5, 0.75, 76, 0.25), (5, 1, 74, 1.5), (5, 2.5, 76, 0.5), (5, 3, 79, 1),
+            (6, 0, 81, 2), (6, 2, 77, 0.5), (6, 2.5, 74, 1.5),
+            (7, 0, 76, 3)]
+CH_MEL_A3 = (CH_MEL_A[:9]
+             + [(2, 0.5, 84, 0.5), (2, 1, 86, 0.5), (2, 1.5, 84, 1.5), (2, 3, 81, 1),        # climbs higher
+                (3, 0, 83, 1.5), (3, 1.5, 81, 0.25), (3, 1.75, 79, 0.25), (3, 2, 81, 1.5), (3, 3.5, 84, 0.5)]
+             + CH_MEL_A[17:28]
+             + [(7, 0, 76, 1.5), (7, 1.5, 79, 0.25), (7, 1.75, 76, 0.25), (7, 2, 74, 2)])    # home
+CH_MEL_B = [(0, 0, 84, 1.5), (0, 1.5, 81, 0.5), (0, 2, 79, 2),
+            (1, 0.5, 76, 0.5), (1, 1, 79, 0.5), (1, 1.5, 83, 2.5),
+            (2, 0, 81, 1), (2, 1, 77, 0.5), (2, 1.5, 76, 2.5),
+            (3, 0.5, 74, 0.5), (3, 1, 76, 0.5), (3, 1.5, 79, 1), (3, 2.5, 83, 1.5),
+            (4, 0, 86, 1.5), (4, 1.5, 84, 0.5), (4, 2, 81, 2),                               # peak
+            (5, 0, 83, 0.75), (5, 0.75, 81, 0.25), (5, 1, 79, 1.5), (5, 2.5, 76, 1.5),
+            (6, 0, 74, 2 * T3), (6, 2 * T3, 77, 2 * T3), (6, 4 * T3, 81, 2 * T3), (6, 2, 82, 2),  # Bb
+            (7, 0, 81, 3)]
+CH_MALLET_INTRO = [(4, 0, 81, 1.5), (4, 1.5, 79, 0.5), (4, 2, 77, 2),
+                   (5, 1, 76, 1), (5, 2, 83, 2),
+                   (6, 0, 81, 0.75), (6, 0.75, 79, 0.25), (6, 1, 74, 3),
+                   (7, 0.5, 76, 0.5), (7, 1, 77, 1), (7, 2, 79, 2)]
+CH_MALLET_OUTRO = [(0, 0, 81, 2), (0, 2, 79, 0.5), (0, 2.5, 77, 1.5),
+                   (1, 0.5, 83, 3.5), (2, 0, 81, 3), (3, 0, 76, 4)]
+CH_LINES = {"a2": ("Lead", CH_MEL_A, 70), "b": ("Lead", CH_MEL_B, 70), "a3": ("Lead", CH_MEL_A3, 70),
+            "intro": ("Mallet", CH_MALLET_INTRO, 64), "outro": ("Mallet", CH_MALLET_OUTRO, 60)}
+CH_BASS = [[(0, 1.5, 0), (1.5, 0.5, 12), (2, 1.0, 0), (3, 0.5, 7), (3.5, 0.5, 12)],
+           [(0, 2.5, 0), (2.5, 0.5, 7), (3, 1.0, 12)],
+           [(0, 1.0, 0), (1.5, 1.0, 0), (2.5, 0.5, 12), (3, 1.0, 7)]]
+CHEMISTRY_STEMS = {"pads": ["WavePad"], "arp": ["Arp"], "crystals": ["Mallet"], "bass": ["Bass"],
+                   "melody": ["Lead"], "drums": ["Drums"], "rain": ["Rain"]}
+
+
+def rain_texture(loop_len: int, rng) -> np.ndarray:
+    """Soft rain bed + droplets + a few distant thunder rolls. Built circularly (FFT filters
+    wrap, thunder tails are rolled around) so it loops without a seam."""
+    n = loop_len
+    bed = np.stack([_band(rng.standard_normal(n), 500, 8000) for _ in range(2)], axis=1)
+    bed = bed / np.abs(bed).max() * 0.05
+    drops = np.zeros((n, 2))
+    for c in range(2):
+        pos = rng.integers(0, n, int(n / SR * 35))
+        drops[pos, c] = rng.exponential(1.0, len(pos)) * rng.choice([-1, 1], len(pos))
+        drops[:, c] = _band(drops[:, c], 2000, 7000)
+    drops = drops / np.abs(drops).max() * 0.08
+    thunder = np.zeros(n)
+    for _ in range(3):
+        ln = int(6 * SR)
+        t = np.arange(ln) / SR
+        roll = _band(rng.standard_normal(ln), 30, 180) * np.minimum(1, t / 0.6) * np.exp(-t / 1.8)
+        roll *= 1 + 0.6 * np.sin(2 * np.pi * rng.uniform(1.5, 3) * t)       # rumble flutter
+        seg = np.zeros(n)
+        seg[:ln] = roll / (np.abs(roll).max() + 1e-9) * rng.uniform(0.12, 0.2)
+        thunder += np.roll(seg, int(rng.integers(0, n)))
+    return bed + drops + np.stack([thunder * 0.9, thunder], axis=1)
+
+
+def sweep(x: np.ndarray, loop_len: int, lo: float, hi: float, cycles: int) -> np.ndarray:
+    """Slow filter sweep (crossfade between a dark and a bright lowpass). Whole LFO cycles
+    over the loop, starting dark, so the loop opens up from its first bar and stays seamless."""
+    a = 0.5 - 0.5 * np.cos(2 * np.pi * cycles * np.arange(x.shape[0]) / loop_len)
+    return lowpass(x, lo) * (1 - a)[:, None] + lowpass(x, hi) * a[:, None]
+
+
+def chemistry_storm(rng: np.random.Generator) -> dict:
+    bpm = 80
+    spb = 60 / bpm
+    sections = [("intro", CH_INTRO, {"pad", "arp"}),
+                ("a", CH_A, {"pad", "arp", "bass", "crystals"}),
+                ("a2", CH_A, {"pad", "arp", "bass", "drums", "crystals"}),
+                ("b", CH_B, {"pad", "arp", "bass", "drums", "crystals"}),
+                ("interlude", CH_INTERLUDE, {"pad", "arp", "crystals"}),
+                ("a3", CH_A, {"pad", "arp", "bass", "drums", "crystals"}),
+                ("outro", CH_OUTRO, {"pad", "arp"})]
+    notes: list[Note] = []
+    bar_no = 0
+    for name, chords, parts in sections:
+        sec_start = bar_no
+        for i, (root, voicing) in enumerate(chords):
+            b0 = bar_no * 4
+            last_of_sec = i == len(chords) - 1
+            if "pad" in parts:
+                vel = 46 if name in ("intro", "outro", "interlude") else 54
+                notes += [Note("WavePad", p, b0, 4, vel) for p in voicing]
+            if "arp" in parts:
+                pool = sorted(v + 12 for v in voicing)
+                steps = [0, 2, 1, 3, 2, 1, 3, 2]
+                soft = 8 if name in ("intro", "interlude", "outro") else 0
+                for s in range(16):
+                    notes.append(Note("Arp", pool[steps[s % 8] % len(pool)], b0 + s * 0.25, 0.3,
+                                      50 - soft + (14 if s % 4 == 0 else 0) + int(rng.integers(-4, 5))))
+            if "bass" in parts:
+                pattern = CH_BASS[int(rng.integers(len(CH_BASS)))]
+                if name == "b":
+                    pattern = [(0, 3.0, 0), (3, 1.0, 7)]
+                for off, ln, iv in pattern:
+                    notes.append(Note("Bass", root + iv, b0 + off, ln, int(rng.integers(70, 84))))
+            if "drums" in parts:                   # light half-time beat
+                notes.append(Note("Drums", KICK, b0, 0.5, 64))
+                if not last_of_sec:
+                    notes.append(Note("Drums", KICK, b0 + 2.5, 0.5, 50))
+                if rng.random() < 0.3:
+                    notes.append(Note("Drums", KICK, b0 + 1.75, 0.5, 40))
+                notes.append(Note("Drums", SNARE, b0 + 2, 0.5, 46))
+                if rng.random() < 0.3:
+                    notes.append(Note("Drums", SNARE, b0 + 3.75, 0.25, 20))
+                accents = [30, 16, 22, 16]
+                for s in range(16):
+                    if last_of_sec and s == 14:
+                        notes.append(Note("Drums", OPEN_HAT, b0 + 3.5, 0.5, 30))
+                    elif not (last_of_sec and s == 15) and rng.random() > 0.12:
+                        notes.append(Note("Drums", HAT, b0 + s * 0.25, 0.2, accents[s % 4] + int(rng.integers(-3, 4))))
+            if "crystals" in parts and rng.random() < (0.5 if name == "interlude" else 0.3):
+                # a crystal "growing": a quick rising figure through the chord, high up
+                pool = sorted({v + 24 for v in voicing} | {v + 12 for v in voicing[-2:]})
+                k = int(rng.integers(3, 5))
+                at = b0 + float(rng.choice([0.5, 1.5, 2.5]))
+                first = int(rng.integers(0, max(1, len(pool) - k)))
+                for j in range(k):
+                    notes.append(Note("Mallet", pool[min(first + j, len(pool) - 1)], at + j * 0.25, 0.5,
+                                      int(rng.integers(36, 50)) + j * 4))
+            bar_no += 1
+        if name in CH_LINES:
+            track, line, base_vel = CH_LINES[name]
+            notes += _line_notes(rng, track, line, sec_start, base_vel, grace=name == "a3")
+
+    loop_len = int(bar_no * 4 * spb * SR)
+    bus_fx = {"WavePad": lambda b: chorus(lowpass(b, 2200), loop_len, depth=0.003, mix=0.55),
+              "Arp": lambda b: pingpong(sweep(b, loop_len, 700, 6000, 3), 0.75 * spb, fb=0.35, mix=0.25),
+              "Lead": lambda b: pingpong(chorus(b, loop_len, rate=0.35, depth=0.002, mix=0.4),
+                                         0.75 * spb, fb=0.45, mix=0.3),
+              "Mallet": lambda b: pingpong(b, 0.5 * spb, fb=0.4, mix=0.3)}
+    return dict(name="chemistry_storm_loop", bpm=bpm, length_beats=bar_no * 4, notes=notes, loop=True,
+                tracks=["WavePad", "Arp", "Mallet", "Bass", "Lead", "Drums"],
+                textures={"Rain": rain_texture},
+                instruments=CHEMISTRY_INSTRUMENTS, bus_fx=bus_fx, stems=CHEMISTRY_STEMS,
+                reverb_send={"WavePad": 0.6, "Arp": 0.35, "Mallet": 0.6, "Bass": 0.06, "Lead": 0.5,
+                             "Drums": 0.15, "Rain": 0.2},
+                pan={"Bass": 0.5, "Lead": 0.5, "Drums": 0.5},
+                rt60=5.0, reverb_length=7.0, tail=12.0, master_lowpass=11000)
+
+
+PIECES = {"quantum_field": quantum_field, "discovery": discovery, "lofi_lab": lofi_lab,
+          "biology": tidal_lab, "physics": physics_drift, "chemistry": chemistry_storm}
 
 
 # =========================================================================== instruments
@@ -347,7 +853,156 @@ def drums(pitch, dur, vel, rng):
     return out / (np.abs(out).max() + 1e-9) * v * 0.045
 
 
+def _make_spectra() -> np.ndarray:
+    """Harmonic amplitude tables (10 partials) for wave sequencing, each summing to 1."""
+    k = np.arange(1, 11, dtype=float)
+    s = np.array([1 / k,
+                  np.where(k % 2 == 1, 1 / k, 0.0),
+                  1 / k ** 2,
+                  np.exp(-((k - 4) / 1.6) ** 2) + 0.6 / k,          # vowel-like bump
+                  np.where(k % 2 == 0, 0.7 / k, 0.25 / k) + (k == 1),
+                  (1 + 0.5 * np.cos(k)) / k ** 1.5])
+    return s / s.sum(axis=1, keepdims=True)
+
+
+WAVE_SPECTRA = _make_spectra()
+
+
+def _smooth(a: np.ndarray, w: int) -> np.ndarray:
+    c = np.cumsum(np.concatenate([[0.0], a]))
+    out = (c[w:] - c[:-w]) / w
+    return np.concatenate([out, np.full(len(a) - len(out), out[-1])])
+
+
+def wave_pad(pitch, dur, vel, rng):
+    """Wave-sequenced pad: crossfades slowly through the spectra tables (Wavestation idea)."""
+    f, rel = mtof(pitch), 3.0
+    n = int((dur + rel) * SR)
+    t = np.arange(n) / SR
+    m = len(WAVE_SPECTRA)
+    pos = rng.random() * m + t / 1.6
+    i0 = np.floor(pos).astype(int) % m
+    i1 = (i0 + 1) % m
+    w = 0.5 - 0.5 * np.cos(np.pi * (pos - np.floor(pos)))
+    out = np.zeros(n)
+    for cents in (-6, 6):
+        ff = f * 2 ** (cents / 1200)
+        for k in range(1, 11):
+            if ff * k > 7000:
+                break
+            amp = WAVE_SPECTRA[i0, k - 1] * (1 - w) + WAVE_SPECTRA[i1, k - 1] * w
+            out += amp * np.sin(2 * np.pi * ff * k * t + rng.random() * 6.283)
+    return out * _attack(n, 1.5) * _hold_release(n, dur, rel) * (vel / 127) * 0.09
+
+
+def seq_bass(pitch, dur, vel, rng):
+    """Round bass whose upper partials step through the spectra tables every 70 ms."""
+    f, rel = mtof(pitch), 0.4
+    n = int((dur + rel) * SR)
+    t = np.arange(n) / SR
+    idx = (np.floor(t / 0.07).astype(int) + int(rng.integers(len(WAVE_SPECTRA)))) % len(WAVE_SPECTRA)
+    out = np.sin(2 * np.pi * f * t)
+    for k in range(2, 7):
+        amp = _smooth(WAVE_SPECTRA[idx, k - 1], int(0.01 * SR))
+        out += 1.6 * amp * np.sin(2 * np.pi * f * k * t)
+    out = np.tanh(1.3 * out)
+    env = _attack(n, 0.015) * np.exp(-t / 1.8) * _hold_release(n, dur, rel)
+    return out * env * (vel / 127) * 0.2
+
+
+def harp(pitch, dur, vel, rng):
+    """Plucked string (additive): pluck-position spectrum, higher partials die first."""
+    f = mtof(pitch)
+    tau = float(np.clip(1.6 * (261.6 / f) ** 0.4, 0.5, 2.5))
+    n = int(min(6.0, 5 * tau) * SR)
+    t = np.arange(n) / SR
+    out = np.zeros(n)
+    for k in range(1, 13):
+        fk = f * k * np.sqrt(1 + 0.00008 * k * k)
+        if fk > 9000:
+            break
+        a = abs(np.sin(np.pi * k * 0.18)) / k ** 1.1
+        out += a * np.sin(2 * np.pi * fk * t + rng.random() * 6.283) * np.exp(-t / (tau / (1 + 0.35 * (k - 1))))
+    return out * _attack(n, 0.002) * (vel / 127) * 0.12
+
+
+def arp_synth(pitch, dur, vel, rng):
+    """Soft square/saw pluck with a closing 'filter' (high partials decay faster)."""
+    f = mtof(pitch)
+    n = int((dur + 0.3) * SR)
+    t = np.arange(n) / SR
+    out = np.zeros(n)
+    for k in range(1, 17):
+        if f * k > 8000:
+            break
+        a = 0.6 * (k % 2) / k + 0.4 / k
+        out += a * np.sin(2 * np.pi * f * k * t) * np.exp(-t * (1.5 + 0.9 * k))
+    return out * _attack(n, 0.003) * _hold_release(n, dur, 0.15) * (vel / 127) * 0.06
+
+
+def glass_bell(pitch, dur, vel, rng):
+    """Celesta / glass bar: inharmonic free-bar modes, upper modes fade fast."""
+    f = mtof(pitch)
+    n = int(4.0 * SR)
+    t = np.arange(n) / SR
+    scale = (440 / f) ** 0.3
+    out = np.zeros(n)
+    for ratio, amp, tau in ((1.0, 1.0, 2.5), (2.756, 0.35, 0.8), (5.404, 0.15, 0.35), (8.933, 0.06, 0.15)):
+        if f * ratio > 12000:
+            break
+        out += amp * np.sin(2 * np.pi * f * ratio * t + rng.random() * 6.283) * np.exp(-t / (tau * scale))
+    return out * _attack(n, 0.001) * (vel / 127) * 0.1
+
+
+def air_lead(pitch, dur, vel, rng):
+    """Breathy, flute-like lead: soft attack, a little breath noise, delayed vibrato."""
+    f, rel = mtof(pitch), 0.8
+    n = int((dur + rel) * SR)
+    t = np.arange(n) / SR
+    vib = 1 + 0.005 * np.sin(2 * np.pi * 4.5 * t) * np.clip((t - 0.4) / 0.5, 0, 1)
+    phase = 2 * np.pi * np.cumsum(f * vib) / SR
+    out = np.sin(phase) + 0.25 * np.sin(2 * phase) + 0.08 * np.sin(3 * phase)
+    breath = _band(rng.standard_normal(n), f * 1.5, f * 6)
+    breath /= np.abs(breath).max() + 1e-9
+    out += 0.12 * breath * (0.4 + 0.6 * np.exp(-t / 0.15))
+    env = _attack(n, 0.12) * _hold_release(n, dur, rel)
+    return out * env * (vel / 127) * 0.11
+
+
+def crystal_mallet(pitch, dur, vel, rng):
+    """Struck crystal: marimba-like modes (1 : 3.93 : 9.54) plus a glassy 2nd partial."""
+    f = mtof(pitch)
+    n = int(3.0 * SR)
+    t = np.arange(n) / SR
+    out = np.zeros(n)
+    for ratio, amp, tau in ((1.0, 1.0, 1.1), (2.0, 0.25, 0.6), (3.93, 0.4, 0.3), (9.54, 0.12, 0.08)):
+        if f * ratio > 12000:
+            break
+        out += amp * np.sin(2 * np.pi * f * ratio * t + rng.random() * 6.283) * np.exp(-t / tau)
+    return out * _attack(n, 0.001) * (vel / 127) * 0.11
+
+
+def dream_lead(pitch, dur, vel, rng):
+    """Dreamy soft synth lead: two detuned, softly rolled-off saws, slow attack, vibrato."""
+    f, rel = mtof(pitch), 0.6
+    n = int((dur + rel) * SR)
+    t = np.arange(n) / SR
+    vib = 1 + 0.004 * np.sin(2 * np.pi * 5 * t) * np.clip((t - 0.35) / 0.4, 0, 1)
+    out = np.zeros(n)
+    for cents in (-7, 7):
+        phase = 2 * np.pi * np.cumsum(f * 2 ** (cents / 1200) * vib) / SR + rng.random() * 6.283
+        out += sum(np.sin(k * phase) / k ** 1.6 for k in range(1, 7))
+    env = _attack(n, 0.06) * _hold_release(n, dur, rel)
+    return out * env * (vel / 127) * 0.07
+
+
 INSTRUMENTS = {"Pad": pad, "Bass": sub_bass, "Pings": ping}
+CHEMISTRY_INSTRUMENTS = {"WavePad": wave_pad, "Arp": arp_synth, "Mallet": crystal_mallet, "Bass": lofi_bass,
+                         "Lead": dream_lead, "Drums": drums}
+PHYSICS_INSTRUMENTS = {"WavePad": wave_pad, "Shimmer": wave_pad, "Bells": glass_bell, "Pulse": arp_synth,
+                       "Bass": sub_bass, "Lead": air_lead, "Pings": ping}
+TIDAL_INSTRUMENTS = {"WavePad": wave_pad, "Harp": harp, "EPiano": epiano, "Arp": arp_synth,
+                     "Bass": seq_bass, "Lead": lead, "Drums": drums, "Pings": ping}
 LOFI_INSTRUMENTS = {"Keys": epiano, "Bass": lofi_bass, "Lead": lead, "Drums": drums, "Pings": ping}
 REVERB_SEND = {"Pad": 0.55, "Bass": 0.08, "Pings": 0.75, "Keys": 0.3, "Lead": 0.4, "Drums": 0.08}
 PAN = {"Lead": 0.6, "Bass": 0.5, "Drums": 0.5}
@@ -363,16 +1018,53 @@ def lowpass(x: np.ndarray, fc: float) -> np.ndarray:
     return np.fft.irfft(spec, n=x.shape[0], axis=0)
 
 
-def reverb(x: np.ndarray, rng, rt60: float = 4.5, length: float = 6.0) -> np.ndarray:
+def make_ir(rng, rt60: float = 4.5, length: float = 6.0) -> np.ndarray:
     n = int(length * SR)
     t = np.arange(n) / SR
     ir = rng.standard_normal((n, 2)) * np.exp(-6.9 * t / rt60)[:, None]
     ir[: int(0.03 * SR)] = 0                              # pre-delay
     ir = lowpass(ir, 5000)
     ir /= np.sqrt((ir ** 2).sum(axis=0))
-    size = 1 << int(np.ceil(np.log2(x.shape[0] + n)))
+    return ir
+
+
+def convolve(x: np.ndarray, ir: np.ndarray) -> np.ndarray:
+    size = 1 << int(np.ceil(np.log2(x.shape[0] + ir.shape[0])))
     out = np.fft.irfft(np.fft.rfft(x, size, axis=0) * np.fft.rfft(ir, size, axis=0), size, axis=0)
     return out[: x.shape[0]]
+
+
+def reverb(x: np.ndarray, rng, rt60: float = 4.5, length: float = 6.0) -> np.ndarray:
+    return convolve(x, make_ir(rng, rt60, length))
+
+
+def chorus(x: np.ndarray, loop_len: int, rate: float = 0.25, depth: float = 0.0025,
+           base: float = 0.014, mix: float = 0.5) -> np.ndarray:
+    """Stereo chorus: one modulated delay per side, opposite LFO phase. The LFO makes whole
+    cycles over loop_len, so the effect is identical across the loop seam."""
+    n = x.shape[0]
+    t = np.arange(n) / SR
+    secs = loop_len / SR
+    f = max(1, round(rate * secs)) / secs
+    mono = x.mean(axis=1)
+    out = x * (1 - 0.4 * mix)
+    for c, ph in ((0, 0.0), (1, np.pi)):
+        read = np.arange(n) - (base + depth * np.sin(2 * np.pi * f * t + ph)) * SR
+        out[:, c] += mix * np.interp(read, np.arange(n), mono, left=0.0)
+    return out
+
+
+def pingpong(x: np.ndarray, delay_s: float, fb: float = 0.45, mix: float = 0.3, taps: int = 5) -> np.ndarray:
+    """Echoes alternating left/right, each quieter and darker (FIR approximation of feedback)."""
+    d = int(delay_s * SR)
+    out = x.copy()
+    src = x.mean(axis=1)
+    for k in range(1, taps + 1):
+        if k * d >= len(src):
+            break
+        src = lowpass(src[:, None], 6000 / k ** 0.5)[:, 0] if k > 1 else src
+        out[k * d:, k % 2] += mix * fb ** (k - 1) * src[: len(src) - k * d]
+    return out
 
 
 def lofi_post(x: np.ndarray, rng) -> np.ndarray:
@@ -401,10 +1093,11 @@ def lofi_post(x: np.ndarray, rng) -> np.ndarray:
 def render(piece: dict, rng) -> np.ndarray:
     spb = 60 / piece["bpm"]
     tracks = piece["tracks"]
-    instruments = LOFI_INSTRUMENTS if "Keys" in tracks else INSTRUMENTS
+    instruments = piece.get("instruments") or (LOFI_INSTRUMENTS if "Keys" in tracks else INSTRUMENTS)
+    send_map, pan_map = piece.get("reverb_send", REVERB_SEND), piece.get("pan", PAN)
     swing, humanize = piece.get("swing", 0.5), piece.get("humanize", 0.0)
     loop_len = int(piece["length_beats"] * spb * SR)
-    tail = int(8 * SR)
+    tail = int(piece.get("tail", 8.0) * SR)
     total = loop_len + tail
     buses = {name: np.zeros((total, 2)) for name in tracks}
 
@@ -421,35 +1114,48 @@ def render(piece: dict, rng) -> np.ndarray:
             pan = rng.uniform(0.15, 0.85)
         elif note.track == "Drums":
             pan = 0.62 if note.pitch in (HAT, OPEN_HAT) else 0.5
-        elif note.track in PAN:
-            pan = PAN[note.track]
+        elif note.track in pan_map:
+            pan = pan_map[note.track]
         else:
             pan = 0.5 + np.clip((note.pitch - 55) / 40, -0.25, 0.25)
         buses[note.track][start:end, 0] += audio * np.sqrt(1 - pan)
         buses[note.track][start:end, 1] += audio * np.sqrt(pan)
 
+    for name, make in piece.get("textures", {}).items():   # non-note layers (e.g. rain)
+        buses[name] = np.zeros((total, 2))
+        buses[name][:loop_len] = make(loop_len, rng)
     if "Pad" in buses:
         buses["Pad"] = lowpass(buses["Pad"], 1800)
-    dry = sum(buses.values())
-    send = sum(buses[k] * REVERB_SEND[k] for k in tracks)
-    mix = dry + 0.9 * reverb(send, rng, rt60=4.5 if "Pad" in tracks else 2.2)
+    for name, fx in piece.get("bus_fx", {}).items():
+        buses[name] = fx(buses[name])
+    rt60 = piece.get("rt60", 4.5 if "Pad" in tracks else 2.2)
+    ir = make_ir(rng, rt60, piece.get("reverb_length", 6.0))
 
-    if piece["loop"]:
-        out = mix[:loop_len].copy()
-        out[:tail] += mix[loop_len:]                      # wrap tail -> seamless loop
-    else:
-        out = mix
-        fade = int(0.5 * SR)
-        out[-fade:] *= np.linspace(1, 0, fade)[:, None]
+    def finish(names: list[str]) -> np.ndarray:
+        dry = sum(buses[k] for k in names)
+        send = sum(buses[k] * send_map[k] for k in names)
+        mix = dry + 0.9 * convolve(send, ir)
+        if piece["loop"]:
+            out = mix[:loop_len].copy()
+            out[:tail] += mix[loop_len:]                  # wrap tail -> seamless loop
+        else:
+            out = mix
+            fade = int(0.5 * SR)
+            out[-fade:] *= np.linspace(1, 0, fade)[:, None]
+        if "post" in piece:
+            out = piece["post"](out, rng)
+        if "master_lowpass" in piece:
+            out = lowpass(out, piece["master_lowpass"])
+        return out
 
-    if "post" in piece:
-        out = piece["post"](out, rng)
-    if "master_lowpass" in piece:
-        out = lowpass(out, piece["master_lowpass"])
-
+    out = finish(list(buses))
     out = np.tanh(out * 1.2) / 1.2                        # gentle soft clip
     piece["_bus_rms_db"] = {k: 20 * np.log10(np.sqrt((b ** 2).mean()) + 1e-12) for k, b in buses.items()}
-    return out / np.max(np.abs(out)) * 0.89               # -1 dBFS peak
+    gain = 0.89 / np.max(np.abs(out))                     # -1 dBFS peak
+    # Stems for adaptive layering: same gain as the full mix (unclipped), so they sum to ~the mix.
+    piece["_stems"] = {g: np.clip(finish(names) * gain, -1, 1)
+                       for g, names in piece.get("stems", {}).items()}
+    return out * gain
 
 
 def write_wav(path: Path, audio: np.ndarray) -> None:
@@ -516,6 +1222,8 @@ def main() -> None:
         write_midi(args.out / f"{piece['name']}.mid", piece)
         audio = render(piece, rng)
         write_wav(args.out / f"{piece['name']}.wav", audio)
+        for group, stem in piece["_stems"].items():
+            write_wav(args.out / f"{piece['name']}_stem_{group}.wav", stem)
         levels = ", ".join(f"{k} {v:.0f}dB" for k, v in piece["_bus_rms_db"].items())
         print(f"{piece['name']}: {len(audio) / SR:.1f}s, {len(piece['notes'])} notes -> {args.out}  [{levels}]")
 
