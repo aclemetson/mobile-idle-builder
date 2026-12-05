@@ -491,7 +491,7 @@ door fixtures and a flare on the production tick (DROP in `RecipeProcessData.Pro
 - **Biology art direction (2026-12-04)**: Biology's buildings are **soft, wet living things that show what they make**
   (`BioOrganismStructure`, one class switching on kind): **Anemone** (Organic Harvester), **Ribosome** (Biosynthesizer),
   **LivingCell** (Cell Assembler), **TissueMound** (Tissue Culture), **LifeEgg** (Bioreactor). Approved mockups:
-  `scripts/bio_buildings/mockup_bio_buildings.py`. Not in the game yet: only the dev scene below shows them.
+  `scripts/bio_buildings/mockup_bio_buildings.py`. In the game since 2026-12-04; they follow the real craft, and the Anemone takes its pool's colour.
   Meshes are baked to `Resources/BioBodies.bytes` (loaded by `BioBodies`); after changing a shape in
   `scripts/bio_buildings/build_meshes.py` run `uv run --with numpy python scripts/bio_buildings/build_meshes.py`.
   The `SoftBody` shader (always included) draws tissue, clear skins and contact shadows and does the swaying, gulping and

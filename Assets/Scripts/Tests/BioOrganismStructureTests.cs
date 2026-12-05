@@ -31,6 +31,23 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(5, organisms);
         }
 
+        [TestCase("organic_harvester", BuildingStructureKind.Anemone)]
+        [TestCase("biosynthesizer", BuildingStructureKind.Ribosome)]
+        [TestCase("cell_assembler", BuildingStructureKind.LivingCell)]
+        [TestCase("tissue_culture", BuildingStructureKind.TissueMound)]
+        [TestCase("bioreactor", BuildingStructureKind.LifeEgg)]
+        public void BiologyBuilding_IsItsOrganism(string id, BuildingStructureKind kind)
+        {
+            foreach (var guid in UnityEditor.AssetDatabase.FindAssets("t:BuildingSO"))
+            {
+                var b = UnityEditor.AssetDatabase.LoadAssetAtPath<BuildingSO>(UnityEditor.AssetDatabase.GUIDToAssetPath(guid));
+                if (b.id != id) continue;
+                Assert.AreEqual(kind, b.structureKind);
+                return;
+            }
+            Assert.Fail("no such building");
+        }
+
         [Test]
         public void SoftBodyShader_IsAlwaysIncluded()
         {
