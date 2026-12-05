@@ -762,7 +762,7 @@ namespace MobileIdleBuilder
             var footer = _ui.Take<VisualElement>(row, "footer");
             footer.AddToClassList("upgrade-row-footer");
 
-            var costLabel = _ui.Label(footer, "cost", canUpgrade ? $"{nextCost:N0} e" : "—", "upgrade-row-cost");
+            var costLabel = _ui.Label(footer, "cost", canUpgrade ? $"{NumberFormat.Compact(nextCost)} e" : "—", "upgrade-row-cost");
             if (canUpgrade && !canAfford) costLabel.AddToClassList("upgrade-row-cost--unaffordable");
 
             var btn = _ui.Take<Button>(footer, "buy");
@@ -1480,7 +1480,7 @@ namespace MobileIdleBuilder
 
             var footer = _ui.Take<VisualElement>(row, "footer");
             footer.AddToClassList("upgrade-row-footer");
-            var costLabel = _ui.Label(footer, "cost", $"{fee:N0} e", "upgrade-row-cost");
+            var costLabel = _ui.Label(footer, "cost", $"{NumberFormat.Compact(fee)} e", "upgrade-row-cost");
             if (!canAfford) costLabel.AddToClassList("upgrade-row-cost--unaffordable");
             var btn = _ui.Take<Button>(footer, "merge");
             if (btn.text != Loc.Ui("Merge")) btn.text = Loc.Ui("Merge");
