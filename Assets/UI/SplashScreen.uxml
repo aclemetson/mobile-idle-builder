@@ -28,5 +28,10 @@
             </ui:VisualElement>
         </ui:VisualElement>
 
+        <!-- Company logo (SplashLogoPlayer). Last, so it covers everything while it plays. -->
+        <ui:VisualElement name="splash-logo" class="splash-logo hidden">
+            <ui:VisualElement name="splash-logo-video" class="splash-logo__video" picking-mode="Ignore" />
+        </ui:VisualElement>
+
     </ui:VisualElement>
 </ui:UXML>
