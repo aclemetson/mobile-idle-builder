@@ -19,10 +19,8 @@ MonoBehaviour:
   tier: 2
   category: 8
   inputs:
-  - item: {fileID: 11400000, guid: a23e5b9e76e088e4493537f741bcce74, type: 2}
-    quantity: 1
-  - item: {fileID: 11400000, guid: 06518bba2d1ed46478d8250e3ed0edcb, type: 2}
-    quantity: 1
+  - item: {fileID: 11400000, guid: 5eb818a4a52b9cf43b5ba266095f0d45, type: 2}
+    quantity: 2
   neutronAdjustment: []
   outputItem: {fileID: 11400000, guid: ffbf17ea0335f1f4a95224f9f5aec3ae, type: 2}
   outputQuantity: 1
@@ -45,6 +43,6 @@ MonoBehaviour:
   requiredResearch: {fileID: 11400000, guid: aebb3fe660204d04a94ce55afc25ce0d, type: 2}
   unlocksResearch: {fileID: 0}
   isSimplified: 0
-  simplificationNote: 
+  simplificationNote: 'Carbon burning: two Carbon nuclei fuse.'
   heat: 0
   loopEntropy: 0

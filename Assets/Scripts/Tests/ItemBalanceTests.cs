@@ -28,14 +28,14 @@ namespace MobileIdleBuilder.Tests
         // ── Item count ───────────────────────────────────────────────────────
 
         [Test]
-        public void AllItems_TotalCount_Is222()
+        public void AllItems_TotalCount_Is225()
         {
             // 149 physics + 4 OrganicCompound (P2) + 3 C1 (P4a) + 8 C2-C3 (P4b) + 4 B1 Biomolecules
             // + 10 B2-B4 (4 CellPart B2 + 3 B3 + 3 Organism B4) + 2 fusion particles (neutrino, gamma)
             // + 6 decay-chain isotopes (#322) - Tritium and Carbon-14 (retired 2026-11-19)
             // + 32 life chemistry (Item Timeline phase 2, 2026-11-23) - 6 industrial products retired with it.
-            Assert.AreEqual(222, _items.Length,
-                $"Expected 222 items in Resources/Items/, found {_items.Length}. " +
+            Assert.AreEqual(225, _items.Length,
+                $"Expected 225 items in Resources/Items/, found {_items.Length}. " +
                 "Did a game_data.json import add or remove an item?");
         }
 
@@ -57,25 +57,25 @@ namespace MobileIdleBuilder.Tests
         [Test] public void T2_Hydrogen_SellValue()    => AssertSell("hydrogen",   12.5f);
         // 40 since assembled helium takes 20 s (owner tuning 2026-12-02): inputs 35 + 0.25 e/s x 20 s.
         [Test] public void T2_Helium4_SellValue()     => AssertSell("helium_4",   40f);     // #270: pays more per proton than Hydrogen
-        [Test] public void T2_Lithium_SellValue()     => AssertSell("lithium",    108f);
-        [Test] public void T2_Beryllium_SellValue()   => AssertSell("beryllium",  203f);
-        [Test] public void T2_Boron_SellValue()       => AssertSell("boron",      320f);
+        [Test] public void T2_Lithium_SellValue()     => AssertSell("lithium",    468f);
+        [Test] public void T2_Beryllium_SellValue()   => AssertSell("beryllium",  705f);
+        [Test] public void T2_Boron_SellValue()       => AssertSell("boron",      728f);
         [Test] public void T2_Carbon_SellValue()      => AssertSell("carbon",     400f);
         [Test] public void T2_Nitrogen_SellValue()    => AssertSell("nitrogen",   561f);
         [Test] public void T2_Oxygen_SellValue()      => AssertSell("oxygen",     614f);
-        [Test] public void T2_Silicon_SellValue()     => AssertSell("silicon",    1730f);
-        [Test] public void T2_Aluminum_SellValue()    => AssertSell("aluminum",   1600f);
-        [Test] public void T2_Iron_SellValue()        => AssertSell("iron",       334000f);   // natural peak
-        [Test] public void T2_Cobalt_SellValue()      => AssertSell("cobalt",     299000f);   // first capture step up from iron
-        [Test] public void T2_Nickel_SellValue()      => AssertSell("nickel",     287000f);
-        [Test] public void T2_Copper_SellValue()      => AssertSell("copper",     276000f);
-        [Test] public void T2_Zinc_SellValue()        => AssertSell("zinc",       265000f);
-        [Test] public void T2_Technetium_SellValue()  => AssertSell("technetium", 168000f);
-        [Test] public void T2_Silver_SellValue()      => AssertSell("silver",     144000f);
-        [Test] public void T2_Tungsten_SellValue()    => AssertSell("tungsten",   28800f);
-        [Test] public void T2_Platinum_SellValue()    => AssertSell("platinum",   15500f);
-        [Test] public void T2_Gold_SellValue()        => AssertSell("gold",       12300f);
-        [Test] public void T2_Uranium_SellValue()     => AssertSell("uranium",    3170f);          // cheap fission floor
+        [Test] public void T2_Silicon_SellValue()     => AssertSell("silicon",    1470f);
+        [Test] public void T2_Aluminum_SellValue()    => AssertSell("aluminum",   1470f);
+        [Test] public void T2_Iron_SellValue()        => AssertSell("iron",       279000f);   // natural peak
+        [Test] public void T2_Cobalt_SellValue()      => AssertSell("cobalt",     63500f);   // first capture step up from iron
+        [Test] public void T2_Nickel_SellValue()      => AssertSell("nickel",     54600f);
+        [Test] public void T2_Copper_SellValue()      => AssertSell("copper",     46300f);
+        [Test] public void T2_Zinc_SellValue()        => AssertSell("zinc",       38300f);
+        [Test] public void T2_Technetium_SellValue()  => AssertSell("technetium", 52800f);
+        [Test] public void T2_Silver_SellValue()      => AssertSell("silver",     35800f);
+        [Test] public void T2_Tungsten_SellValue()    => AssertSell("tungsten",   22700f);
+        [Test] public void T2_Platinum_SellValue()    => AssertSell("platinum",   12000f);
+        [Test] public void T2_Gold_SellValue()        => AssertSell("gold",       9330f);
+        [Test] public void T2_Uranium_SellValue()     => AssertSell("uranium",    2310f);          // cheap fission floor
         [Test] public void T2_Plutonium_SellValue()   => AssertSell("plutonium",  2400000f);          // harvested on the Actinide Vein: cheap
         [Test] public void T2_Americium_SellValue()   => AssertSell("americium",  1390000f);   // first post-iron synthetic
         [Test] public void T2_Oganesson_SellValue()   => AssertSell("oganesson",  181000000f); // global max
@@ -84,7 +84,7 @@ namespace MobileIdleBuilder.Tests
 
         // Deuterium sits below half a Helium (0.8x) so fusing two of them is worth more than selling them.
         [Test] public void T2_Deuterium_SellValue()   => AssertSell("deuterium",    10f);
-        [Test] public void T2_Uranium235_SellValue()  => AssertSell("uranium_235",  4710f);
+        [Test] public void T2_Uranium235_SellValue()  => AssertSell("uranium_235",  3420f);
 
         // ── Tier 2 — Decay particles ─────────────────────────────────────────
 

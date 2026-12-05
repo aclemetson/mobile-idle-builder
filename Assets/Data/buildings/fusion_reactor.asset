@@ -65,10 +65,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b42412ce8930c194f837745e082ac3e6, type: 2}
   - {fileID: 11400000, guid: 3b19ba32c5e471a499e99f7af12fe61a, type: 2}
   - {fileID: 11400000, guid: 2e78ee1afda215e4dac306504f792916, type: 2}
-  inputSlotCount: 2
+  inputSlotCount: 3
   inputSlotLabels:
   - Nucleus A
   - Nucleus B
+  - Part
   isEntropySink: 0
   isItemFilter: 0
   isStorage: 0

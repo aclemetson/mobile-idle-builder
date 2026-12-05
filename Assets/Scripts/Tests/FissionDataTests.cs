@@ -8,16 +8,17 @@ using UnityEngine;
 namespace MobileIdleBuilder.Tests
 {
     /// <summary>
-    /// The nuclear side of the Item Timeline (2026-11-23): Uranium is mined and walked down to Iron, so
-    /// splitting it into Barium + Krypton (worth 66x its fuel under the descent's prices) is gone. The Fission
-    /// Reactor is a breeder instead: Uranium -> Neptunium -> Plutonium, the first transuranics.
+    /// The nuclear side of the Item Timeline (2026-11-23): Uranium is mined and walked down to Iron, and the Fission
+    /// Reactor breeds Uranium -> Neptunium -> Plutonium, the first transuranics. Since the Physics lattice (2026-12-05,
+    /// scripts/physics_lattice.py) it also splits U-235 into Barium + Krypton:
+    /// the heads of the lower spallation lines, priced from the split, so splitting no longer skips the descent.
     /// </summary>
     [TestFixture]
     public class FissionDataTests
     {
         [Serializable] class GdIng      { public string item; public int quantity; }
         [Serializable] class GdItem     { public string id; public string category; public int atomic_number; public float base_sell_value; }
-        [Serializable] class GdRecipe   { public string id; public string output_item; public List<GdIng> inputs; public List<GdIng> byproducts; public List<string> valid_buildings; }
+        [Serializable] class GdRecipe   { public string id; public string output_item; public int output_quantity; public List<GdIng> inputs; public List<GdIng> byproducts; public List<string> valid_buildings; }
         [Serializable] class GdPort     { public string port_type; }
         [Serializable] class GdBuilding { public string id; public bool assignable_outputs; public List<GdPort> ports; }
         [Serializable] class GameData   { public List<GdItem> items; public List<GdRecipe> recipes; public List<GdBuilding> buildings; }
@@ -37,16 +38,28 @@ namespace MobileIdleBuilder.Tests
         [Test]
         public void FissionReactor_BreedsUraniumIntoNeptuniumThenPlutonium()
         {
-            CollectionAssert.AreEquivalent(new[] { "neptunium", "plutonium" }, _reactor.Select(r => r.output_item));
-            foreach (var r in _reactor)
+            var breeders = _reactor.Where(r => r.id.StartsWith("breed_")).ToList();
+            CollectionAssert.AreEquivalent(new[] { "neptunium", "plutonium" }, breeders.Select(r => r.output_item));
+            foreach (var r in breeders)
             {
-                var fuel = _items[r.inputs.Single().item];
+                var fuel = _items[r.inputs[0].item];
                 Assert.AreEqual(fuel.atomic_number + 1, _items[r.output_item].atomic_number,
                     $"{r.id}: one beta decay raises Z by one");
                 Assert.IsTrue(r.byproducts.Any(b => b.item == "beta_particle"), $"{r.id}: emits the beta particle");
+                Assert.IsTrue(r.inputs.Any(i => i.item == "neutron_flux"), $"{r.id}: breeding takes Neutron flux");
             }
-            Assert.IsFalse(_gd.recipes.Any(r => r.id.StartsWith("fission_u235") || r.id.StartsWith("fission_pu239")),
-                "splitting Uranium would skip the descent");
+            Assert.IsTrue(breeders.Single(r => r.output_item == "neptunium").inputs.Any(i => i.item == "control_rod"));
+        }
+
+        [TestCase("split_uranium_235", "uranium_235", "barium", "krypton")]
+        public void Fission_SplitsIntoTwoFragments_ThatConserveProtons(string id, string fuel, string a, string b)
+        {
+            var r = _reactor.Single(x => x.id == id);
+            Assert.AreEqual(fuel, r.inputs[0].item);
+            Assert.IsTrue(r.inputs.Any(i => i.item == "neutron_flux"), "a neutron starts the split");
+            Assert.AreEqual(a, r.output_item);
+            Assert.AreEqual(b, r.byproducts.Single().item);
+            Assert.AreEqual(_items[fuel].atomic_number, _items[a].atomic_number + _items[b].atomic_number);
         }
 
         [Test]
@@ -79,18 +92,19 @@ namespace MobileIdleBuilder.Tests
             foreach (var r in _gd.recipes.Where(r => buildings.Contains(r.valid_buildings[0]) && !exempt.Contains(r.id)))
             {
                 double inV  = r.inputs.Sum(i => _items[i.item].base_sell_value * i.quantity);
-                double outV = _items[r.output_item].base_sell_value
+                double outV = _items[r.output_item].base_sell_value * Math.Max(1, r.output_quantity)
                               + (r.byproducts ?? new List<GdIng>()).Sum(b => _items[b.item].base_sell_value * b.quantity);
                 Assert.Greater(outV / inV, 1.0, $"{r.id}: {inV} -> {outV}");
             }
         }
 
         [Test]
-        public void FissionReactor_HasOneInputAndThreeAssignableOutputs()
+        public void FissionReactor_HasThreeInputsAndThreeAssignableOutputs()
         {
+            // Fuel, Neutron flux and Control rods (physics lattice, 2026-12-05).
             var fr = _gd.buildings.Single(b => b.id == "fission_reactor");
             Assert.IsTrue(fr.assignable_outputs);
-            Assert.AreEqual(1, fr.ports.Count(p => p.port_type == "Input"));
+            Assert.AreEqual(3, fr.ports.Count(p => p.port_type == "Input"));
             Assert.AreEqual(3, fr.ports.Count(p => p.port_type == "Output"));
         }
     }

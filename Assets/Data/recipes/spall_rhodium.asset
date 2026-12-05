@@ -21,7 +21,7 @@ MonoBehaviour:
   inputs:
   - item: {fileID: 11400000, guid: 250a835e60fc5d54598f0179762dba83, type: 2}
     quantity: 1
-  - item: {fileID: 11400000, guid: 8bde997a9b14cda45a30e033c4d1626c, type: 2}
+  - item: {fileID: 11400000, guid: 9ed2d41038c24bc4488c06a168a1d6a0, type: 2}
     quantity: 1
   neutronAdjustment: []
   outputItem: {fileID: 11400000, guid: f13668c429e4b6e48aeb6ad248b56403, type: 2}
@@ -45,7 +45,7 @@ MonoBehaviour:
   requiredResearch: {fileID: 11400000, guid: 2cec6ea9df900004dab0cb69331282cf, type: 2}
   unlocksResearch: {fileID: 0}
   isSimplified: 1
-  simplificationNote: 'Spallation: a neutron knocks a proton out of palladium, one
-    element down.'
+  simplificationNote: 'Spallation: a charge of Neutron flux knocks a proton out of
+    Palladium, one element down.'
   heat: 0
   loopEntropy: 0

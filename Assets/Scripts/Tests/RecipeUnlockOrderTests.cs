@@ -131,7 +131,8 @@ namespace MobileIdleBuilder.Tests
                 Assert.IsTrue(db[node].prerequisites.Any(p => p != null && p.id == prereq), $"{node} should require {prereq}");
             Requires("spallation_1", "decay_branches");      // Mercury from Thallium
             for (int i = 2; i <= 11; i++) Requires($"spallation_{i}", $"spallation_{i - 1}");
-            Requires("iron_convergence", "spallation_11");   // Iron needs Cobalt
+            Requires("explosive_burning", "spallation_11");  // Calcium needs the Tungsten wall (physics lattice)
+            Requires("iron_convergence", "silicon_burning"); // Iron needs Manganese; Cobalt came before
             Assert.AreEqual("spallation_1", _recipes.First(r => r.id == "spall_mercury").requiredResearch?.id,
                             "Mercury (Thallium + neutron) opens the metal descent");
         }

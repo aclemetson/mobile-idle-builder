@@ -19,9 +19,9 @@ MonoBehaviour:
   tier: 2
   category: 8
   inputs:
-  - item: {fileID: 11400000, guid: 06518bba2d1ed46478d8250e3ed0edcb, type: 2}
+  - item: {fileID: 11400000, guid: 5eb818a4a52b9cf43b5ba266095f0d45, type: 2}
     quantity: 1
-  - item: {fileID: 11400000, guid: beb5636689c5d6044aa328785598c25c, type: 2}
+  - item: {fileID: 11400000, guid: 7b87185ea0bd04c459c841407cad7496, type: 2}
     quantity: 1
   neutronAdjustment: []
   outputItem: {fileID: 11400000, guid: 1861494e6440194438a3d3f9af7636d5, type: 2}
@@ -45,6 +45,7 @@ MonoBehaviour:
   requiredResearch: {fileID: 11400000, guid: 73ca7ad6ed41300469e205d78d246637, type: 2}
   unlocksResearch: {fileID: 0}
   isSimplified: 0
-  simplificationNote: 
+  simplificationNote: 'Cosmic-ray spallation: a fast proton chips Carbon down to
+    Lithium.'
   heat: 0
   loopEntropy: 0

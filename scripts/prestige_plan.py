@@ -86,9 +86,11 @@ PLAN = [
     ("heavy_elements",               4, 2, 4, 2, 1, 3, 7, 0, 4, 1, 0, 2, 0, 0, 0, 0, 2.0),   # HCN through; Lead wall
     ("sulfur_chemistry",             4, 2, 4, 2, 1, 3, 7, 0, 4, 2, 0, 2, 0, 0, 0, 0, 2.0),   # Lead through; Phosphoric wall
     ("sulfur_chemistry",             4, 2, 4, 2, 1, 3, 7, 0, 4, 2, 0, 2, 1, 0, 0, 0, 2.0),
-    ("spallation_10",                4, 2, 4, 3, 1, 3, 7, 0, 4, 2, 0, 2, 2, 0, 0, 0, 2.0),   # Phosphoric through; Copper wall
+    ("spallation_10",                4, 2, 4, 2, 1, 3, 7, 0, 4, 2, 0, 2, 2, 0, 0, 0, 2.0),   # Phosphoric through; Copper wall
+                                                                                                 # (QY 3 waits a run since the lattice, 2026-12-05)
     ("spallation_10",                4, 2, 4, 3, 1, 3, 7, 0, 4, 2, 1, 2, 2, 0, 0, 0, 2.0),
-    ("photosynthesis",               5, 2, 4, 3, 1, 3, 7, 0, 4, 2, 2, 2, 2, 0, 0, 0, 2.0),   # Copper through; Palmitic wall
+    ("photosynthesis",               4, 2, 4, 3, 1, 3, 7, 0, 4, 2, 2, 2, 2, 0, 0, 0, 2.0),   # Copper through; Palmitic wall
+                                                                                                 # (Mem Res 5 waits a run since the lattice)
     ("photosynthesis",               5, 2, 4, 3, 1, 3, 7, 0, 4, 2, 2, 3, 2, 0, 0, 0, 2.0),
     ("fatty_acids",                  5, 2, 4, 3, 1, 3, 7, 0, 4, 2, 2, 3, 3, 0, 0, 0, 2.0),   # Palmitic through; Iron wall
     ("fatty_acids",                  5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 2, 3, 3, 0, 0, 0, 2.0),

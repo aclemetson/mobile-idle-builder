@@ -101,10 +101,11 @@ namespace MobileIdleBuilder.Tests
 
         /// <summary>
         /// The fusion climb in Item Timeline order (2026-11-23): each node unlocks the next few elements, Silicon
-        /// closes Stellar Forge (the Chemistry gate) and Manganese closes the climb, one step short of Iron.
+        /// closes Stellar Forge (the Chemistry gate) and Manganese closes the climb, one step short of Iron. Since the
+        /// Physics lattice (2026-12-05) Beryllium and Boron are chipped off Oxygen, so they open with it.
         /// </summary>
-        [TestCase("light_elements",    "lithium", "beryllium", "boron")]
-        [TestCase("cno_cycle",         "nitrogen", "oxygen")]
+        [TestCase("light_elements",    "lithium")]
+        [TestCase("cno_cycle",         "nitrogen", "oxygen", "beryllium", "boron")]
         [TestCase("fusion_ii",         "fluorine", "neon", "sodium")]
         [TestCase("mid_elements",      "magnesium", "aluminum", "silicon")]
         [TestCase("fusion_iii",        "phosphorus", "sulfur", "chlorine", "argon")]

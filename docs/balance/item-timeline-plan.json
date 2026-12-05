@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-22",
+ "generated": "2026-12-05",
  "phases": [
   {
    "id": "p_ignition",
@@ -37,9 +37,9 @@
   {
    "id": "p_light3",
    "world": "world_physics",
-   "name": "Deep Burning: P to Mn",
+   "name": "Deep Burning: P to Ar",
    "start": 4.0,
-   "end": 7.5,
+   "end": 5.2,
    "burst": 1,
    "burstGapH": 1.0,
    "growth": 1.12,
@@ -49,8 +49,8 @@
    "id": "p_descent",
    "world": "world_physics",
    "name": "Actinide Descent: U to Pb",
-   "start": 7.5,
-   "end": 12.0,
+   "start": 5.2,
+   "end": 9.7,
    "burst": 2,
    "burstGapH": 1.0,
    "growth": 1.08,
@@ -60,12 +60,23 @@
    "id": "p_metals",
    "world": "world_physics",
    "name": "Metal Descent: Pb to Co",
-   "start": 12.0,
-   "end": 22.0,
+   "start": 9.7,
+   "end": 19.7,
    "burst": 2,
    "burstGapH": 1.0,
    "growth": 1.03,
    "finale": 1.8
+  },
+  {
+   "id": "p_explosive",
+   "world": "world_physics",
+   "name": "Explosive Burning: K to Mn",
+   "start": 19.7,
+   "end": 22.0,
+   "burst": 1,
+   "burstGapH": 1.0,
+   "growth": 1.12,
+   "finale": 1.6
   },
   {
    "id": "p_iron",
@@ -475,11 +486,11 @@
    "node": "light_elements",
    "inputs": [
     {
-     "item": "helium_4",
+     "item": "carbon",
      "q": 1
     },
     {
-     "item": "deuterium",
+     "item": "proton",
      "q": 1
     }
    ],
@@ -487,58 +498,6 @@
    "outQ": 1,
    "recipe": "capture_lithium",
    "builtValue": 108.0
-  },
-  {
-   "id": "beryllium",
-   "name": "Beryllium",
-   "world": "world_physics",
-   "phase": "p_light1",
-   "status": "keep",
-   "builtDays": 1.16,
-   "pinDay": null,
-   "z": 4,
-   "how": "fusion",
-   "node": "light_elements",
-   "inputs": [
-    {
-     "item": "lithium",
-     "q": 1
-    },
-    {
-     "item": "hydrogen",
-     "q": 1
-    }
-   ],
-   "craft": 4.0,
-   "outQ": 1,
-   "recipe": "capture_beryllium",
-   "builtValue": 203.0
-  },
-  {
-   "id": "boron",
-   "name": "Boron",
-   "world": "world_physics",
-   "phase": "p_light1",
-   "status": "keep",
-   "builtDays": 1.16,
-   "pinDay": null,
-   "z": 5,
-   "how": "fusion",
-   "node": "light_elements",
-   "inputs": [
-    {
-     "item": "beryllium",
-     "q": 1
-    },
-    {
-     "item": "hydrogen",
-     "q": 1
-    }
-   ],
-   "craft": 5.0,
-   "outQ": 1,
-   "recipe": "capture_boron",
-   "builtValue": 320.0
   },
   {
    "id": "nitrogen",
@@ -591,6 +550,58 @@
    "outQ": 1,
    "recipe": "fuse_oxygen",
    "builtValue": 614.0
+  },
+  {
+   "id": "beryllium",
+   "name": "Beryllium",
+   "world": "world_physics",
+   "phase": "p_light1",
+   "status": "keep",
+   "builtDays": 1.16,
+   "pinDay": null,
+   "z": 4,
+   "how": "fusion",
+   "node": "cno_cycle",
+   "inputs": [
+    {
+     "item": "oxygen",
+     "q": 1
+    },
+    {
+     "item": "proton",
+     "q": 1
+    }
+   ],
+   "craft": 4.0,
+   "outQ": 1,
+   "recipe": "capture_beryllium",
+   "builtValue": 203.0
+  },
+  {
+   "id": "boron",
+   "name": "Boron",
+   "world": "world_physics",
+   "phase": "p_light1",
+   "status": "keep",
+   "builtDays": 1.16,
+   "pinDay": null,
+   "z": 5,
+   "how": "fusion",
+   "node": "cno_cycle",
+   "inputs": [
+    {
+     "item": "oxygen",
+     "q": 1
+    },
+    {
+     "item": "neutron",
+     "q": 1
+    }
+   ],
+   "craft": 5.0,
+   "outQ": 1,
+   "recipe": "capture_boron",
+   "builtValue": 320.0
   },
   {
    "id": "neutrino",
@@ -715,12 +726,8 @@
    "node": "mid_elements",
    "inputs": [
     {
-     "item": "neon",
-     "q": 1
-    },
-    {
-     "item": "helium_4",
-     "q": 1
+     "item": "carbon",
+     "q": 2
     }
    ],
    "craft": 12.0,
@@ -767,11 +774,11 @@
    "node": "mid_elements",
    "inputs": [
     {
-     "item": "magnesium",
+     "item": "oxygen",
      "q": 1
     },
     {
-     "item": "helium_4",
+     "item": "carbon",
      "q": 1
     }
    ],
@@ -819,12 +826,8 @@
    "node": "fusion_iii",
    "inputs": [
     {
-     "item": "silicon",
-     "q": 1
-    },
-    {
-     "item": "helium_4",
-     "q": 1
+     "item": "oxygen",
+     "q": 2
     }
    ],
    "craft": 16.0,
@@ -871,11 +874,11 @@
    "node": "fusion_iii",
    "inputs": [
     {
-     "item": "sulfur",
+     "item": "neon",
      "q": 1
     },
     {
-     "item": "helium_4",
+     "item": "oxygen",
      "q": 1
     }
    ],
@@ -888,7 +891,7 @@
    "id": "potassium",
    "name": "Potassium",
    "world": "world_physics",
-   "phase": "p_light3",
+   "phase": "p_explosive",
    "status": "keep",
    "builtDays": 5.554,
    "pinDay": null,
@@ -914,7 +917,7 @@
    "id": "calcium",
    "name": "Calcium",
    "world": "world_physics",
-   "phase": "p_light3",
+   "phase": "p_explosive",
    "status": "keep",
    "builtDays": 5.554,
    "pinDay": null,
@@ -923,11 +926,11 @@
    "node": "explosive_burning",
    "inputs": [
     {
-     "item": "argon",
-     "q": 1
+     "item": "neon",
+     "q": 2
     },
     {
-     "item": "helium_4",
+     "item": "tungsten_wall",
      "q": 1
     }
    ],
@@ -940,7 +943,7 @@
    "id": "scandium",
    "name": "Scandium",
    "world": "world_physics",
-   "phase": "p_light3",
+   "phase": "p_explosive",
    "status": "keep",
    "builtDays": 5.554,
    "pinDay": null,
@@ -966,7 +969,7 @@
    "id": "titanium",
    "name": "Titanium",
    "world": "world_physics",
-   "phase": "p_light3",
+   "phase": "p_explosive",
    "status": "keep",
    "builtDays": 5.554,
    "pinDay": null,
@@ -975,11 +978,15 @@
    "node": "explosive_burning",
    "inputs": [
     {
-     "item": "calcium",
+     "item": "magnesium",
      "q": 1
     },
     {
-     "item": "helium_4",
+     "item": "neon",
+     "q": 1
+    },
+    {
+     "item": "tungsten_wall",
      "q": 1
     }
    ],
@@ -992,7 +999,7 @@
    "id": "vanadium",
    "name": "Vanadium",
    "world": "world_physics",
-   "phase": "p_light3",
+   "phase": "p_explosive",
    "status": "keep",
    "builtDays": 5.57,
    "pinDay": null,
@@ -1018,7 +1025,7 @@
    "id": "chromium",
    "name": "Chromium",
    "world": "world_physics",
-   "phase": "p_light3",
+   "phase": "p_explosive",
    "status": "keep",
    "builtDays": 5.57,
    "pinDay": null,
@@ -1027,11 +1034,11 @@
    "node": "silicon_burning",
    "inputs": [
     {
-     "item": "titanium",
-     "q": 1
+     "item": "magnesium",
+     "q": 2
     },
     {
-     "item": "helium_4",
+     "item": "tungsten_wall",
      "q": 1
     }
    ],
@@ -1044,7 +1051,7 @@
    "id": "manganese",
    "name": "Manganese",
    "world": "world_physics",
-   "phase": "p_light3",
+   "phase": "p_explosive",
    "status": "keep",
    "builtDays": 5.57,
    "pinDay": null,
@@ -1213,6 +1220,31 @@
    "outQ": 1,
    "recipe": "uranium_235",
    "builtValue": 4710.0
+  },
+  {
+   "id": "neutron_flux",
+   "name": "Neutron Flux",
+   "world": "world_physics",
+   "phase": "p_descent",
+   "status": "new",
+   "builtDays": null,
+   "pinDay": null,
+   "z": 0,
+   "how": "part",
+   "node": "isotope_chemistry",
+   "builtValue": null,
+   "inputs": [
+    {
+     "item": "neutron",
+     "q": 2
+    },
+    {
+     "item": "beryllium",
+     "q": 1
+    }
+   ],
+   "craft": 6.0,
+   "outQ": 4
   },
   {
    "id": "thorium_233",
@@ -1543,7 +1575,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -1568,7 +1600,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -1593,7 +1625,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -1618,7 +1650,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -1643,7 +1675,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -1668,7 +1700,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -1693,7 +1725,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -1718,7 +1750,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -1743,7 +1775,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -1768,7 +1800,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -1793,7 +1825,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -1818,7 +1850,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -1843,7 +1875,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -1868,7 +1900,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -1893,7 +1925,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -1918,7 +1950,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -1943,7 +1975,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -1968,7 +2000,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -1993,7 +2025,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -2018,7 +2050,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -2043,7 +2075,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -2068,7 +2100,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -2093,7 +2125,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -2118,7 +2150,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -2135,21 +2167,46 @@
    "builtDays": 6.6,
    "pinDay": null,
    "z": 56,
-   "how": "spallation of lanthanum",
+   "how": "fission of Uranium-235",
    "node": "spallation_5",
    "inputs": [
     {
-     "item": "lanthanum",
+     "item": "uranium_235",
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
-   "craft": 30.0,
-   "outQ": 1,
+   "craft": 20.0,
+   "outQ": 2,
    "builtValue": 97300.0
+  },
+  {
+   "id": "krypton",
+   "name": "Krypton",
+   "world": "world_physics",
+   "phase": "p_metals",
+   "status": "moved",
+   "builtDays": 6.6,
+   "pinDay": null,
+   "z": 36,
+   "how": "fission of Uranium-235",
+   "node": "spallation_5",
+   "inputs": [
+    {
+     "item": "uranium_235",
+     "q": 1
+    },
+    {
+     "item": "neutron_flux",
+     "q": 1
+    }
+   ],
+   "craft": 20.0,
+   "outQ": 2,
+   "builtValue": 215000.0
   },
   {
    "id": "cesium",
@@ -2168,7 +2225,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -2193,7 +2250,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -2218,7 +2275,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -2243,7 +2300,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -2268,7 +2325,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -2293,7 +2350,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -2318,7 +2375,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -2343,7 +2400,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -2368,13 +2425,38 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
    "craft": 30.0,
    "outQ": 1,
    "builtValue": 144000.0
+  },
+  {
+   "id": "control_rod",
+   "name": "Control Rod",
+   "world": "world_physics",
+   "phase": "p_metals",
+   "status": "new",
+   "builtDays": null,
+   "pinDay": null,
+   "z": 0,
+   "how": "part",
+   "node": "fission_i",
+   "builtValue": null,
+   "inputs": [
+    {
+     "item": "boron",
+     "q": 1
+    },
+    {
+     "item": "silver",
+     "q": 1
+    }
+   ],
+   "craft": 20.0,
+   "outQ": 1
   },
   {
    "id": "palladium",
@@ -2393,7 +2475,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -2418,7 +2500,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -2443,7 +2525,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -2468,7 +2550,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -2493,13 +2575,38 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
    "craft": 30.0,
    "outQ": 1,
    "builtValue": 174000.0
+  },
+  {
+   "id": "tungsten_wall",
+   "name": "Tungsten Wall",
+   "world": "world_physics",
+   "phase": "p_metals",
+   "status": "new",
+   "builtDays": null,
+   "pinDay": null,
+   "z": 0,
+   "how": "part",
+   "node": "spallation_8",
+   "builtValue": null,
+   "inputs": [
+    {
+     "item": "tungsten",
+     "q": 1
+    },
+    {
+     "item": "molybdenum",
+     "q": 1
+    }
+   ],
+   "craft": 20.0,
+   "outQ": 1
   },
   {
    "id": "niobium",
@@ -2518,7 +2625,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -2543,7 +2650,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -2568,7 +2675,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -2593,7 +2700,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -2618,38 +2725,13 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
    "craft": 30.0,
    "outQ": 1,
    "builtValue": 208000.0
-  },
-  {
-   "id": "krypton",
-   "name": "Krypton",
-   "world": "world_physics",
-   "phase": "p_metals",
-   "status": "moved",
-   "builtDays": 6.6,
-   "pinDay": null,
-   "z": 36,
-   "how": "spallation of rubidium",
-   "node": "spallation_9",
-   "inputs": [
-    {
-     "item": "rubidium",
-     "q": 1
-    },
-    {
-     "item": "neutron",
-     "q": 1
-    }
-   ],
-   "craft": 30.0,
-   "outQ": 1,
-   "builtValue": 215000.0
   },
   {
    "id": "bromine",
@@ -2668,7 +2750,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -2693,7 +2775,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -2718,7 +2800,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -2743,7 +2825,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -2768,7 +2850,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -2793,7 +2875,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -2818,7 +2900,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -2843,7 +2925,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -2868,7 +2950,7 @@
      "q": 1
     },
     {
-     "item": "neutron",
+     "item": "neutron_flux",
      "q": 1
     }
    ],
@@ -2895,6 +2977,10 @@
     {
      "item": "cobalt",
      "q": 1
+    },
+    {
+     "item": "tungsten_wall",
+     "q": 1
     }
    ],
    "craft": 60.0,
@@ -2915,6 +3001,14 @@
    "inputs": [
     {
      "item": "uranium",
+     "q": 1
+    },
+    {
+     "item": "neutron_flux",
+     "q": 1
+    },
+    {
+     "item": "control_rod",
      "q": 1
     }
    ],
@@ -2937,6 +3031,10 @@
    "inputs": [
     {
      "item": "neptunium",
+     "q": 1
+    },
+    {
+     "item": "neutron_flux",
      "q": 1
     }
    ],

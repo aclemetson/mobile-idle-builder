@@ -19,7 +19,7 @@ MonoBehaviour:
   branch: 1
   prerequisites:
   - {fileID: 11400000, guid: abb53d4bc88af97469f50438b6f6f0be, type: 2}
-  depthInTree: 12
+  depthInTree: 10
   block: actinide_descent
   treeX: -1
   treeY: -1
@@ -29,7 +29,7 @@ MonoBehaviour:
   requiredUpgrades:
   - upgradeId: fission_yield
     level: 2
-  costBaseCurrency: 2340000
+  costBaseCurrency: 1770000
   costPrestigeCurrency: 0
   durationSeconds: 900
   fieldCooldownMult: 1
@@ -39,6 +39,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ce9cee7e590d397499e72e76a815116f, type: 2}
   - {fileID: 11400000, guid: 31a903bb240d2cc4a85b03e7aff3cab4, type: 2}
   unlocksRecipes:
+  - {fileID: 11400000, guid: cf0d50209b57a7f49a09aaa452623f03, type: 2}
   - {fileID: 11400000, guid: 24ad2ce01e38b8143a9fa295cc3e0d18, type: 2}
   - {fileID: 11400000, guid: 720ec7710915cfd48bc6ba4b2d8812cc, type: 2}
   - {fileID: 11400000, guid: 61da60bd071e2124dabf8572d535f6ac, type: 2}

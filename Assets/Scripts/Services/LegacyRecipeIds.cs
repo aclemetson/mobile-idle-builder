@@ -27,6 +27,10 @@ namespace MobileIdleBuilder
             { "plutonium", "breed_plutonium" },
             { "neptunium", "breed_neptunium" },
             { "fuse_iron", "iron_convergence" },
+            // 2026-12-05 Physics lattice (scripts/physics_lattice.py): Barium and Krypton head the two lower spallation
+            // lines and come from splitting U-235, not from the element above them.
+            { "spall_barium", "split_uranium_235" },
+            { "spall_krypton", "split_uranium_235" },
             { "s_capture_cobalt", "spall_cobalt" },
             { "s_capture_nickel", "spall_nickel" },
             { "s_capture_copper", "spall_copper" },

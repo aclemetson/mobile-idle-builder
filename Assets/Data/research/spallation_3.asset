@@ -19,7 +19,7 @@ MonoBehaviour:
   branch: 1
   prerequisites:
   - {fileID: 11400000, guid: d1176c02af836e24eb1d9b3db713a16f, type: 2}
-  depthInTree: 17
+  depthInTree: 15
   block: metal_descent
   treeX: -1
   treeY: -1
@@ -27,7 +27,7 @@ MonoBehaviour:
   world: world_physics
   track: 0
   requiredUpgrades: []
-  costBaseCurrency: 6270000
+  costBaseCurrency: 4670000
   costPrestigeCurrency: 0
   durationSeconds: 1200
   fieldCooldownMult: 1

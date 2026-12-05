@@ -21,7 +21,7 @@ MonoBehaviour:
   inputs:
   - item: {fileID: 11400000, guid: 84ac4c5dcb5353240a87209cfe9ff3c7, type: 2}
     quantity: 1
-  - item: {fileID: 11400000, guid: 8bde997a9b14cda45a30e033c4d1626c, type: 2}
+  - item: {fileID: 11400000, guid: 9ed2d41038c24bc4488c06a168a1d6a0, type: 2}
     quantity: 1
   neutronAdjustment: []
   outputItem: {fileID: 11400000, guid: 2d107c787bc3ed3419df58a5e6eab014, type: 2}
@@ -45,7 +45,7 @@ MonoBehaviour:
   requiredResearch: {fileID: 11400000, guid: 621a1d20a5d7f7d478631ff482fb6585, type: 2}
   unlocksResearch: {fileID: 0}
   isSimplified: 1
-  simplificationNote: 'Spallation: a neutron knocks a proton out of thulium, one
-    element down.'
+  simplificationNote: 'Spallation: a charge of Neutron flux knocks a proton out of
+    Thulium, one element down.'
   heat: 0
   loopEntropy: 0

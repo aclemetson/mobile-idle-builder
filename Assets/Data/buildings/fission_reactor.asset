@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.BuildingSO
   id: fission_reactor
   displayName: Fission Reactor
-  description: 'A breeder: Uranium soaks up the reactor''s own neutrons and decays
-    into Neptunium, then Plutonium.'
+  description: Splits Uranium-235 into Barium and Krypton, and breeds Uranium into
+    Neptunium and Plutonium with Neutron flux and Control rods.
   icon: {fileID: 21300000, guid: 8d592d4784ebd6844b7e9ce61d8d6319, type: 3}
   prefab: {fileID: 0}
   buildingId: 12
@@ -39,11 +39,14 @@ MonoBehaviour:
   isPlacedSink: 0
   baseOutputRate: 1
   supportedRecipes:
+  - {fileID: 11400000, guid: 2d7af9b8f94065e43a7663487a6e72d0, type: 2}
   - {fileID: 11400000, guid: 27b1ffd5a27fa1647b167ff73afaa115, type: 2}
   - {fileID: 11400000, guid: 4587cf12f86bb154e866675da181cac2, type: 2}
-  inputSlotCount: 1
+  inputSlotCount: 3
   inputSlotLabels:
   - Fuel
+  - Neutron Flux
+  - Control Rod
   isEntropySink: 0
   isItemFilter: 0
   isStorage: 0
@@ -65,6 +68,12 @@ MonoBehaviour:
   - portType: 1
     localCell: {x: 0, y: 0}
     localFacing: 2
+  - portType: 0
+    localCell: {x: 0, y: 0}
+    localFacing: 3
+  - portType: 0
+    localCell: {x: 0, y: 0}
+    localFacing: 0
   placementRule: 0
   compatibleAdjacentCategories: 
   compatibleFields: []
@@ -141,7 +150,7 @@ MonoBehaviour:
     costPrestigeCurrency: 0
   hasSpecialUpgrade: 0
   specialUpgrade: {fileID: 0}
-  requiredResearch: {fileID: 11400000, guid: 303aa09e9783ce3498c0964e8cd01eb2, type: 2}
+  requiredResearch: {fileID: 11400000, guid: 0bfa92ae2a56bb5438fb301daee9cc32, type: 2}
   availableFromStart: 0
   tutorialNote: 
   collectsDecayParticles: 0

@@ -73,6 +73,18 @@ Planner result with every upgrade (Fusion 5, Spallation 5, Decay 6, Extractor, F
 
 Still open: stack-efficiency upgrade costs and levels (suggest 80/70/60/50 as 3 levels per building). Not a concern: stacks after prestige, because prestige resets the buildings and the stacking lines together.
 
+## L1 status (2026-12-05)
+
+Written by `scripts/physics_lattice.py --apply` (then `scripts/wall_gates.py`), on `feat/physics-lattice-l1`; EditMode suite green (2945). What differs from the plan above:
+- **Plasma moved to L2**: it needs the Photon field. Mg..Ar fuse without it for now.
+- **No Helium back from Li/Be/B**: the Item Timeline prices recipes from inputs only and `progression_curve.py` counts byproducts as value, so a returned Helium was paid twice (Lithium became the best earner before the Oxygen wall and cut r1's tuned first-wall runs ~20%). Add it back once the model credits byproducts.
+- **No Plutonium split**: bred Plutonium is a Deep Physics item worth ~30x Xenon + Zirconium, so the split would destroy value. Xe and Zr come only from spallation.
+- **Spallation lines**: Tl -> Hg..La (24 steps), Ba -> Cs..Rb (19), Kr -> Br..Co (9). The U-235 split opens with `spallation_5`, which also unlocks the Fission Reactor and Krypton.
+- **Neutron field**: retired by density 0 at the Actinide Vein instead of a save migration; `collect_neutron` stays so saved fields work until the next prestige.
+- **Fusion Reactor** has 3 input slots (Part); **Fission Reactor** 3 inputs (new West and North input ports).
+- **Prices**: descent research rescaled by plan share (e.g. `heavy_elements` 2.34M -> 1.56M, `explosive_burning` 1.7M -> 40.7M after `spallation_11` 25.5M); `decay_branches` reprice 4.54M -> 2.92M in `wall_gates.py`. Prestige plan: runs 1-9 unchanged, runs 10-19 0.6-2 h faster, 20+ about 0.2-0.6 h slower.
+- Not yet checked in play: a run through the descent with the new order (MCP playtest) and the Fission Reactor's extra input ports on a real map.
+
 ## Schedule
 
-Not on `docs/launch-schedule.html` yet; add it as a content row in L1's PR. Proposed: L1 + L2 Dec 7-18 (before closed beta, 2027-01-18); L3 Dec 21 - Jan 8; L4 + L5 Jan 11-15; L6 Jan 13-15. If L3 slips, ship L1 + L2 to closed beta and L3-L5 as a closed-beta update before open beta (2027-02-22). Everything is done well before content lock (2027-03-26). r2 (P6 re-tier) must land first: L1 reruns the same balance scripts.
+Rows c6 (L1 + L2), c7 (L3), c8 (L4-L6) in `docs/launch-schedule.html`. Proposed: L1 + L2 Dec 7-18 (before closed beta, 2027-01-18); L3 Dec 21 - Jan 8; L4 + L5 Jan 11-15; L6 Jan 13-15. If L3 slips, ship L1 + L2 to closed beta and L3-L5 as a closed-beta update before open beta (2027-02-22). Everything is done well before content lock (2027-03-26). r2 (P6 re-tier) must land first: L1 reruns the same balance scripts.

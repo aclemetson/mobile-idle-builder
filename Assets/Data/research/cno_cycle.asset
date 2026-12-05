@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ResearchSO
   id: cno_cycle
   displayName: CNO Cycle
-  description: Capture a proton on Carbon for Nitrogen; fuse Carbon with helium for
-    Oxygen.
+  description: Capture a proton on Carbon for Nitrogen; fuse Carbon with Helium for
+    Oxygen, then chip Oxygen into Beryllium and Boron.
   icon: {fileID: 0}
   branch: 4
   prerequisites:
@@ -36,8 +36,12 @@ MonoBehaviour:
   unlocksItems:
   - {fileID: 11400000, guid: 593455915dc02b64b9e543f6d8e40dd5, type: 2}
   - {fileID: 11400000, guid: 029e7a65cdb493b44bdde7f91055319a, type: 2}
+  - {fileID: 11400000, guid: 7a943f92f16babd4d99dcc1c0b813968, type: 2}
+  - {fileID: 11400000, guid: 7ccf03d0ad1be2d4a9a061bbe7f99d2d, type: 2}
   unlocksRecipes:
   - {fileID: 11400000, guid: a2f350106494f5c44ba427f09c97f0e0, type: 2}
+  - {fileID: 11400000, guid: a2a978fc6f2cab44c8794d522ce614d5, type: 2}
+  - {fileID: 11400000, guid: 04e9637445ae72b4b9c9b8a09bd7b352, type: 2}
   - {fileID: 11400000, guid: 18d8c24fc0a976944b3b0a238ce26f4a, type: 2}
   unlocksBuildings: []
   unlocksGridExpansion: 0

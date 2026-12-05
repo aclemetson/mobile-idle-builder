@@ -14,12 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ResearchSO
   id: iron_convergence
   displayName: Iron Convergence
-  description: 'Manganese from fusion and Cobalt from the descent meet: Iron, the
-    most tightly bound nucleus.'
+  description: 'Manganese from fusion and Cobalt from the descent meet behind a Tungsten
+    wall: Iron, the most tightly bound nucleus.'
   icon: {fileID: 0}
   branch: 4
   prerequisites:
-  - {fileID: 11400000, guid: 77635a3946f63554da5cd3071dca709b, type: 2}
+  - {fileID: 11400000, guid: c8c4e378306357d438114906aeacff30, type: 2}
   depthInTree: 26
   block: iron_age
   treeX: -1

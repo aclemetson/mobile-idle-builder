@@ -51,7 +51,8 @@ GATES = {
 REPRICE = {
     "energy_currency": 74_500_000,    # was 884M: a 534 min grind (ATP)
     "spallation_11":   25_500_000,    # was 70.8M: 125 min (Copper)
-    "decay_branches":   4_540_000,    # was 6.27M: 69 min
+    "decay_branches":   2_920_000,    # was 6.27M: 69 min; 4.54M until the Physics lattice (2026-12-05) moved the
+                                      # descent before Explosive Burning (scripts/physics_lattice.py rescaled it)
     # P6 F: past ATP every node whose grind in the first run that reaches it passed 55 min, priced for ~50 min and
     # iterated with the gated run plan until it settled (prices move net worth, so prestige currency). Never below a
     # prerequisite (base_metals stays at ore_prospecting's price, a 68 min gap). Deep Physics is left alone: optional.

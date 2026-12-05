@@ -21,7 +21,7 @@ MonoBehaviour:
   inputs:
   - item: {fileID: 11400000, guid: d33431e9cab622546bd9ce5c288ab98f, type: 2}
     quantity: 1
-  - item: {fileID: 11400000, guid: 8bde997a9b14cda45a30e033c4d1626c, type: 2}
+  - item: {fileID: 11400000, guid: 9ed2d41038c24bc4488c06a168a1d6a0, type: 2}
     quantity: 1
   neutronAdjustment: []
   outputItem: {fileID: 11400000, guid: 963db6353672d4b4990fa12a6dc2a238, type: 2}
@@ -45,7 +45,7 @@ MonoBehaviour:
   requiredResearch: {fileID: 11400000, guid: 2cec6ea9df900004dab0cb69331282cf, type: 2}
   unlocksResearch: {fileID: 0}
   isSimplified: 1
-  simplificationNote: 'Spallation: a neutron knocks a proton out of technetium, one
-    element down.'
+  simplificationNote: 'Spallation: a charge of Neutron flux knocks a proton out of
+    Technetium, one element down.'
   heat: 0
   loopEntropy: 0

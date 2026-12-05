@@ -56,8 +56,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 99e97a83dd18e7f4594e5ff435365dc6, type: 2}
   - {fileID: 11400000, guid: aebb3fe660204d04a94ce55afc25ce0d, type: 2}
   - {fileID: 11400000, guid: aa95324a2c40e2643bd3f4ce1fcd024a, type: 2}
-  - {fileID: 11400000, guid: be0475d498b556b438115e57d3a8a740, type: 2}
-  - {fileID: 11400000, guid: c8c4e378306357d438114906aeacff30, type: 2}
   - {fileID: 11400000, guid: abb53d4bc88af97469f50438b6f6f0be, type: 2}
   - {fileID: 11400000, guid: aa963b1835a7d48448b4e7401d7ce976, type: 2}
   - {fileID: 11400000, guid: 202753c68bb8ed344a9718acbf017182, type: 2}
@@ -73,6 +71,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 68db96b3a01840542b477e7bf10713ba, type: 2}
   - {fileID: 11400000, guid: 2ac06ddcc41be364c91592ce3f9ef477, type: 2}
   - {fileID: 11400000, guid: 77635a3946f63554da5cd3071dca709b, type: 2}
+  - {fileID: 11400000, guid: be0475d498b556b438115e57d3a8a740, type: 2}
+  - {fileID: 11400000, guid: c8c4e378306357d438114906aeacff30, type: 2}
   - {fileID: 11400000, guid: 38337d98e2e2d9f4ca28b9331c7e1638, type: 2}
   - {fileID: 11400000, guid: 303aa09e9783ce3498c0964e8cd01eb2, type: 2}
   - {fileID: 11400000, guid: 2b649f01e3ad8b040b31fea0a5bc3909, type: 2}
@@ -238,9 +238,9 @@ MonoBehaviour:
   - id: deep_burning
     displayName: Deep Burning
     order: 6
-    targetHours: 7
+    targetHours: 2.4
     anchor: 0
-    description: Phosphorus to Manganese, the end of the fusion climb.
+    description: 'Phosphorus to Argon: Oxygen burning.'
     startPrestigeCount: 5
     startPrestigeCurrencyEarned: 900
     startEntropy: 4520000
@@ -407,9 +407,10 @@ MonoBehaviour:
   - id: iron_age
     displayName: Iron
     order: 13
-    targetHours: 2
+    targetHours: 6.6
     anchor: 0
-    description: 'Both ends meet: Iron from Manganese and Cobalt.'
+    description: 'Behind the Tungsten wall: Potassium to Manganese, then Iron where
+      both ends meet.'
     startPrestigeCount: 6
     startPrestigeCurrencyEarned: 1100
     startEntropy: 4520000

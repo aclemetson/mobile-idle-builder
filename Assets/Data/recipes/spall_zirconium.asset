@@ -21,7 +21,7 @@ MonoBehaviour:
   inputs:
   - item: {fileID: 11400000, guid: 52b2fc80b709dd34a9e10e068d2714c3, type: 2}
     quantity: 1
-  - item: {fileID: 11400000, guid: 8bde997a9b14cda45a30e033c4d1626c, type: 2}
+  - item: {fileID: 11400000, guid: 9ed2d41038c24bc4488c06a168a1d6a0, type: 2}
     quantity: 1
   neutronAdjustment: []
   outputItem: {fileID: 11400000, guid: 7ff6620ad85a4db44aa38c67562cfa53, type: 2}
@@ -45,7 +45,7 @@ MonoBehaviour:
   requiredResearch: {fileID: 11400000, guid: 68db96b3a01840542b477e7bf10713ba, type: 2}
   unlocksResearch: {fileID: 0}
   isSimplified: 1
-  simplificationNote: 'Spallation: a neutron knocks a proton out of niobium, one
-    element down.'
+  simplificationNote: 'Spallation: a charge of Neutron flux knocks a proton out of
+    Niobium, one element down.'
   heat: 0
   loopEntropy: 0

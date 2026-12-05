@@ -21,7 +21,7 @@ MonoBehaviour:
   inputs:
   - item: {fileID: 11400000, guid: 9ffbf013a224d3947b74fb8730a66349, type: 2}
     quantity: 1
-  - item: {fileID: 11400000, guid: 8bde997a9b14cda45a30e033c4d1626c, type: 2}
+  - item: {fileID: 11400000, guid: 9ed2d41038c24bc4488c06a168a1d6a0, type: 2}
     quantity: 1
   neutronAdjustment: []
   outputItem: {fileID: 11400000, guid: 949b7487c47f6eb4cab3b5e207c6a8a0, type: 2}
@@ -45,7 +45,7 @@ MonoBehaviour:
   requiredResearch: {fileID: 11400000, guid: 2ac06ddcc41be364c91592ce3f9ef477, type: 2}
   unlocksResearch: {fileID: 0}
   isSimplified: 1
-  simplificationNote: 'Spallation: a neutron knocks a proton out of arsenic, one
-    element down.'
+  simplificationNote: 'Spallation: a charge of Neutron flux knocks a proton out of
+    Arsenic, one element down.'
   heat: 0
   loopEntropy: 0

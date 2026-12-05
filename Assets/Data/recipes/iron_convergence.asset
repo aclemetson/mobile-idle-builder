@@ -23,6 +23,8 @@ MonoBehaviour:
     quantity: 1
   - item: {fileID: 11400000, guid: 3a2da077bc6cc0143a8daf8a8e159dea, type: 2}
     quantity: 1
+  - item: {fileID: 11400000, guid: 614e0715ea3a5694a90f42648a84969e, type: 2}
+    quantity: 1
   neutronAdjustment: []
   outputItem: {fileID: 11400000, guid: 9ab6b2ff36ba7bb44b7492230edc55d2, type: 2}
   outputQuantity: 1
@@ -45,7 +47,7 @@ MonoBehaviour:
   requiredResearch: {fileID: 11400000, guid: 38337d98e2e2d9f4ca28b9331c7e1638, type: 2}
   unlocksResearch: {fileID: 0}
   isSimplified: 1
-  simplificationNote: 'The two ends meet: Manganese from fusion and Cobalt from the
-    descent.'
+  simplificationNote: 'The two ends meet: Manganese from fusion, Cobalt from the
+    descent, behind a Tungsten wall.'
   heat: 0
   loopEntropy: 0

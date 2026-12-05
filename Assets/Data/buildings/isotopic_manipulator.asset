@@ -46,6 +46,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8aeb67e5e6833c247b314632493b03da, type: 2}
   - {fileID: 11400000, guid: b3ccdeea14324e64aa912819440eba25, type: 2}
   - {fileID: 11400000, guid: fda950d3c5d2fe14c991f08b25f7e940, type: 2}
+  - {fileID: 11400000, guid: 23000aa50361d3d488fe59d1276c24f4, type: 2}
+  - {fileID: 11400000, guid: 34985fb4b94891d4ca260aa485a1765a, type: 2}
+  - {fileID: 11400000, guid: 29dd8c467a7eaed458714d23c74e2fc7, type: 2}
   inputSlotCount: 2
   inputSlotLabels:
   - Base Element
