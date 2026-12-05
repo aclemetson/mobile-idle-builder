@@ -1,17 +1,37 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UIElements;
+using UnityEngine.Video;
 
 namespace MobileIdleBuilder
 {
     [RequireComponent(typeof(UIDocument))]
     public class SplashScreenController : MonoBehaviour
     {
-        // Minimum time the splash stays up. The maintenance gate runs in parallel, so the splash
-        // ends at max(totalDuration, gate finished) instead of totalDuration + gate (#190).
-        [SerializeField] private float totalDuration  = 1.25f;
+        // Minimum time the game title stays up. The maintenance gate runs in parallel from the start, so
+        // the title ends at max(totalDuration, gate finished) instead of totalDuration + gate (#190).
+        [SerializeField] private float totalDuration  = 2f;
         [SerializeField] private float fadeInDuration = 0.5f;
         [SerializeField] private float maintenanceTimeoutSeconds = 4f;
+
+        // Company logo, one clip per orientation. Plays once per launch; a tap skips it.
+        [SerializeField] private VideoClip logoPortrait;
+        [SerializeField] private VideoClip logoLandscape;
+
+        private const float LogoFadeSeconds = 0.6f;
+
+        // The title's camera: the Physics sky's black hole sits above the title and drifts slowly.
+        private const float SkyFov        = 50f;
+        private const float BlackHoleY    = 0.45f;   // -1 bottom .. 1 top of the screen
+        private const float SkyDriftSpeed = 0.35f;   // degrees per second
+        private static readonly Vector3 BlackHoleDir = new(0.42f, -0.30f, 0.86f);   // SpaceSky.shader _BHDir
+
+        private static bool s_logoPlayed;
+        private SplashLogoPlayer _logo;
+        private Transform _skyCamera;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetLogoPlayed() => s_logoPlayed = false;
 
         private void Awake()
         {
@@ -36,11 +56,33 @@ namespace MobileIdleBuilder
             // UGS init + Remote Config fetch overlap the splash instead of following it.
             var maintTask = MaintenanceGate.IsUnderMaintenanceAsync(maintenanceTimeoutSeconds);
 
-            // Background is immediately visible; only text fades in
+            // Company logo first; not shown again when maintenance sends a player back here.
+            bool portrait = Screen.height >= Screen.width;
+            var clip      = portrait ? logoPortrait : logoLandscape;
+            var overlay   = root.Q("splash-logo");
+            if (!s_logoPlayed && clip != null && overlay != null)
+            {
+                s_logoPlayed = true;
+                _logo = new SplashLogoPlayer(gameObject, overlay, clip, portrait);
+                yield return _logo.Play();
+            }
+
+            // Only now: drawing the sky behind the video would cost frames for nothing.
+            ShowSky(root);
+            if (_logo != null)
+            {
+                if (_logo.Succeeded) yield return _logo.FadeOut(LogoFadeSeconds);
+                else _logo.Hide();
+            }
+
+            // Then the game title over the space sky. A tap moves on.
+            float titleStarted = Time.realtimeSinceStartup;
+            bool tapped = false;
+            root.RegisterCallback<PointerDownEvent>(_ => tapped = true);
             float elapsed = 0f;
             while (elapsed < fadeInDuration)
             {
-                elapsed += Time.deltaTime;
+                elapsed += Time.unscaledDeltaTime;   // a paused game can land here
                 float t = Mathf.Clamp01(elapsed / fadeInDuration);
                 if (content != null) content.style.opacity = t;
                 yield return null;
@@ -48,9 +90,9 @@ namespace MobileIdleBuilder
 
             if (content != null) content.style.opacity = 1f;
 
-            // Hand off once both the minimum splash time has passed and the gate has answered.
+            // Hand off once the title has had its time (or a tap) and the gate has answered.
             yield return new WaitUntil(() =>
-                maintTask.IsCompleted && Time.realtimeSinceStartup - started >= totalDuration);
+                maintTask.IsCompleted && (tapped || Time.realtimeSinceStartup - titleStarted >= totalDuration));
             GameLogger.Info($"[Splash] Leaving after {Time.realtimeSinceStartup - started:F2}s");
 
             if (maintTask.Result)
@@ -58,6 +100,29 @@ namespace MobileIdleBuilder
             else
                 ContinueOrPromptUpdate(root);
         }
+
+        private void OnDestroy() => _logo?.Release();
+
+        private void Update()
+        {
+            if (_skyCamera != null) _skyCamera.Rotate(0f, SkyDriftSpeed * Time.deltaTime, 0f, Space.Self);
+        }
+
+        /// <summary>Puts the Physics world's space sky behind the title. Without it the plain dark background stays.</summary>
+        private void ShowSky(VisualElement root)
+        {
+            var cam = FindFirstObjectByType<Camera>();   // the splash camera has no MainCamera tag
+            if (cam == null || !SpaceBackdrop.Apply(cam, new WorldTheme { backdrop = SpaceBackdrop.BackdropId })) return;
+
+            cam.fieldOfView = SkyFov;
+            float pitch = Mathf.Atan(BlackHoleY * Mathf.Tan(SkyFov * 0.5f * Mathf.Deg2Rad)) * Mathf.Rad2Deg;
+            _skyCamera = cam.transform;
+            _skyCamera.rotation = Quaternion.LookRotation(BlackHoleDir) * Quaternion.Euler(pitch, 0f, 0f);
+            root.Q("splash-root")?.AddToClassList("splash-root--sky");
+        }
+
+        /// <summary>The maintenance and update panels need the plain background to stay readable.</summary>
+        private void HideSky(VisualElement root) => root.Q("splash-root")?.RemoveFromClassList("splash-root--sky");
 
         /// <summary>
         /// Update prompt (<see cref="AppUpdateCheck"/>, flag <c>update.enabled</c>): uses the flags the
@@ -91,6 +156,8 @@ namespace MobileIdleBuilder
 
             string url = AppUpdateCheck.UpdateUrl;
             bool required = kind == AppUpdateKind.Required;
+            _logo?.Hide();
+            HideSky(root);
 
             var content = root.Q("splash-content");
             if (content != null) content.style.display = DisplayStyle.None;
@@ -132,6 +199,8 @@ namespace MobileIdleBuilder
         private void ShowMaintenance(VisualElement root)
         {
             GameLogger.Info("[Maintenance] Active — showing maintenance screen, not loading GameScene.");
+            _logo?.Hide();
+            HideSky(root);
 
             var content = root.Q("splash-content");
             var panel   = root.Q("maintenance-panel");

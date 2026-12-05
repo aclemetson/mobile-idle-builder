@@ -1,0 +1,154 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.UIElements;
+using UnityEngine.Video;
+
+namespace MobileIdleBuilder
+{
+    /// <summary>
+    /// Plays the Clemtek Softworks logo over the splash (clips rendered by scripts/clemtek_logo).
+    /// A tap skips it. The last frame stays up until the caller fades or hides it.
+    /// </summary>
+    public sealed class SplashLogoPlayer
+    {
+        private const float PrepareTimeout = 2f;
+
+        // Share of each clip (width, height) the finished logo needs, with a small margin. Screens of another
+        // shape may crop the clip down to this, never further.
+        internal static readonly Vector2 PortraitSafe  = new Vector2(0.86f, 0.36f);
+        internal static readonly Vector2 LandscapeSafe = new Vector2(0.70f, 0.76f);
+
+        private readonly VisualElement _overlay;
+        private readonly VisualElement _frame;
+        private readonly VideoPlayer _player;
+        private readonly RenderTexture _texture;
+        private readonly Vector2 _safe;
+        private bool _skipped, _finished, _failed;
+
+        /// <summary>False when the clip could not play; the caller should fall back to the title.</summary>
+        public bool Succeeded => !_failed;
+
+        public SplashLogoPlayer(GameObject host, VisualElement overlay, VideoClip clip, bool portrait)
+        {
+            _overlay = overlay;
+            _frame   = overlay.Q("splash-logo-video");
+            _safe    = portrait ? PortraitSafe : LandscapeSafe;
+
+            _texture = new RenderTexture((int)clip.width, (int)clip.height, 0) { name = "SplashLogo" };
+            var previous = RenderTexture.active;
+            RenderTexture.active = _texture;
+            GL.Clear(false, true, Color.black);
+            RenderTexture.active = previous;
+
+            _player = host.AddComponent<VideoPlayer>();
+            _player.playOnAwake     = false;
+            _player.source          = VideoSource.VideoClip;
+            _player.clip            = clip;
+            _player.isLooping       = false;
+            _player.skipOnDrop      = true;
+            _player.renderMode      = VideoRenderMode.RenderTexture;
+            _player.targetTexture   = _texture;
+            _player.audioOutputMode = VideoAudioOutputMode.Direct;
+            _player.loopPointReached += _ => _finished = true;
+            _player.errorReceived    += (_, message) =>
+            {
+                GameLogger.Warning($"[Splash] Logo video failed: {message}");
+                _failed = true;
+            };
+
+            _frame.style.backgroundImage = Background.FromRenderTexture(_texture);
+            _overlay.RegisterCallback<GeometryChangedEvent>(_ => Layout());
+            _overlay.RegisterCallback<PointerDownEvent>(_ => _skipped = true);
+            _overlay.RemoveFromClassList("hidden");
+        }
+
+        /// <summary>Ends when the clip finishes, is skipped or fails.</summary>
+        public IEnumerator Play()
+        {
+            float waited = 0f;
+            _player.Prepare();
+            while (!_player.isPrepared && !_failed && !_skipped)
+            {
+                waited += Step();
+                if (waited > PrepareTimeout)
+                {
+                    GameLogger.Warning("[Splash] Logo video took too long to prepare; skipping it.");
+                    _failed = true;
+                }
+                yield return null;
+            }
+            if (_failed || _skipped) yield break;
+
+            // The first frames after launch stutter; start once three in a row are smooth (or after a second).
+            float settling = 0f;
+            for (int smooth = 0; smooth < 3 && settling < 1f && !_skipped; settling += Step())
+            {
+                yield return null;
+                smooth = Time.unscaledDeltaTime < 0.05f ? smooth + 1 : 0;
+            }
+            if (_skipped) yield break;
+
+            _player.Play();
+            float left = (float)_player.clip.length + 1f;   // in case the end event never comes
+            while (!_finished && !_skipped && !_failed && left > 0f)
+            {
+                left -= Step();
+                yield return null;
+            }
+
+            if (_skipped) _player.Pause();   // silences it and keeps the frame
+        }
+
+        // Frame time with long freezes capped: a slow launch blocks the main thread for seconds, and that
+        // must not count as the video being slow. Unscaled, so a paused game can't hang it either.
+        private static float Step() => Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+
+        /// <summary>Fades the last frame out to whatever is behind it.</summary>
+        public IEnumerator FadeOut(float seconds)
+        {
+            for (float t = 0f; t < seconds; t += Step())
+            {
+                _overlay.style.opacity = 1f - t / seconds;
+                yield return null;
+            }
+            Hide();
+        }
+
+        public void Hide()
+        {
+            _player.Stop();
+            _overlay.AddToClassList("hidden");
+        }
+
+        /// <summary>Call from OnDestroy: the texture is not a scene object, so it would leak.</summary>
+        public void Release()
+        {
+            if (_player != null) _player.targetTexture = null;
+            _texture.Release();
+            Object.Destroy(_texture);
+        }
+
+        private void Layout()
+        {
+            var area = new Vector2(_overlay.resolvedStyle.width, _overlay.resolvedStyle.height);
+            if (!(area.x > 0f && area.y > 0f)) return;
+            Rect r = FitRect(area, new Vector2(_texture.width, _texture.height), _safe);
+            _frame.style.left   = r.x;
+            _frame.style.top    = r.y;
+            _frame.style.width  = r.width;
+            _frame.style.height = r.height;
+        }
+
+        /// <summary>
+        /// Where to draw a clip on a screen: centred, filling the screen if it can without cropping into
+        /// the clip's <paramref name="safe"/> share, else as large as keeps that share visible.
+        /// </summary>
+        internal static Rect FitRect(Vector2 screen, Vector2 clip, Vector2 safe)
+        {
+            float cover = Mathf.Max(screen.x / clip.x, screen.y / clip.y);
+            float limit = Mathf.Min(screen.x / (clip.x * safe.x), screen.y / (clip.y * safe.y));
+            Vector2 size = clip * Mathf.Min(cover, limit);
+            return new Rect((screen - size) * 0.5f, size);
+        }
+    }
+}

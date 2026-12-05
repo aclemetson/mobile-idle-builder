@@ -1,5 +1,5 @@
 /* ================================================================
-   SplashScreen.uss — Placeholder launch splash
+   SplashScreen.uss — Launch splash: company logo, then the game title
    ================================================================ */
 
 @import url("tokens.uss");
@@ -11,6 +11,11 @@
     justify-content: center;
 }
 
+/* The space sky (SpaceBackdrop on the splash camera) shows through. */
+.splash-root--sky {
+    background-color: rgba(0, 0, 0, 0);
+}
+
 .splash-content {
     align-items: center;
     opacity: 0;   /* faded in by SplashScreenController */
@@ -18,10 +23,11 @@
 
 .splash-title {
     font-size: 64px;
-    color: var(--color-primary);
+    color: rgb(236, 252, 255);
+    text-shadow: 0 2px 5px rgba(0, 10, 25, 0.8);
     -unity-font-style: bold;
     -unity-text-align: middle-center;
-    letter-spacing: 4px;
+    letter-spacing: 6px;
     white-space: normal;
 }
 
@@ -35,9 +41,30 @@
 
 .splash-tagline {
     font-size: var(--font-size-lg);
-    color: var(--color-text-secondary);
+    color: rgb(190, 214, 226);
+    text-shadow: 0 1px 4px rgba(0, 10, 25, 0.8);
     -unity-text-align: middle-center;
     letter-spacing: 2px;
+}
+
+/* ---- Company logo video: full screen on black, sized by SplashLogoPlayer ---- */
+
+.splash-logo {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgb(0, 0, 0);
+    overflow: hidden;
+}
+
+.splash-logo.hidden {
+    display: none;
+}
+
+.splash-logo__video {
+    position: absolute;
 }
 
 /* ---- Maintenance overlay (shown in place of splash-content when under maintenance) ---- */
