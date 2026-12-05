@@ -116,6 +116,15 @@ On `feat/physics-lattice-l4` (stacked on L3); EditMode suite green (2982).
 - Tests: `PhysicsLatticeL4Tests`; `DecayChainTests`, `NeutronCaptureTests`, `ProgressionBalanceTests` (spallation speed by depth) look at plain recipes only.
 - Pacing unchanged (stacked recipes stay out of `progression_curve.analyse`).
 
+## L5 status (2026-12-05)
+
+On `feat/physics-lattice` (all of L1-L4 consolidated there); EditMode suite green.
+- **Data:** `scripts/physics_lattice_l5.py` (`--check`) writes research `deliveries` (item + quantity, the recipe ingredient shape). Packs: Fusion II = Li, Be, B x20 (Light); Fusion III = N, F, Na, Al x20 (Burning); Explosive Burning = Au, Nd, Zr x10 (Heavy); Iron Convergence = P, Cl, K, Sc, V x10 (Deep burn). Every item is made by research before its node (tested). Quantities are a first proposal for the owner's play test.
+- **Runtime:** `ResearchSO.deliveries`; `ResearchDeliveries` (pure rules) keeps progress in `SaveData.researchDeliveryKeys/Values` ("researchId|itemId"), outside the run, so it survives save/load and prestige; Ascension (and the dev block-start presets) clear it. An item reaching the Demon counts toward the first research in data order that needs it, is not researched this run and belongs to the Demon's world; anything over the quantity is ignored (it still sold). Credited live by `WorldTaskService.DrainDeliveries` and offline / by bonuses in `OfflineCollectionService.CreditDemonDeliveries`.
+- **Gate + UI:** `ResearchService.CanPurchase` needs `DeliveriesMet`; the research card and tree node show "Deliver to the Demon: Lithium 3/20, ..." once the prerequisites are done and redraw as items arrive (`ResearchDeliveries.Revision`). Finishing a pack toasts "Delivered: {0} can start." and saves.
+- Dev console: `research deliver <id>` fills a pack.
+- Tests: `PhysicsLatticeL5Tests` (data, credit order, save/load + `PrestigeRunReset.ResetRun`, Ascension, offline credit).
+
 ## Schedule
 
 Rows c6 (L1 + L2), c7 (L3), c8 (L4-L6) in `docs/launch-schedule.html`. Proposed: L1 + L2 Dec 7-18 (before closed beta, 2027-01-18); L3 Dec 21 - Jan 8; L4 + L5 Jan 11-15; L6 Jan 13-15. If L3 slips, ship L1 + L2 to closed beta and L3-L5 as a closed-beta update before open beta (2027-02-22). Everything is done well before content lock (2027-03-26). r2 (P6 re-tier) must land first: L1 reruns the same balance scripts.

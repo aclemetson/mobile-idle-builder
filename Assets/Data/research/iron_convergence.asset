@@ -37,6 +37,17 @@ MonoBehaviour:
   durationSeconds: 1800
   fieldCooldownMult: 1
   effects: []
+  deliveries:
+  - item: {fileID: 11400000, guid: 1ee670598b76c72439e7169644de8bb6, type: 2}
+    quantity: 10
+  - item: {fileID: 11400000, guid: e2885cf7c807ea541a5f209360e39266, type: 2}
+    quantity: 10
+  - item: {fileID: 11400000, guid: 89b33da28615202459096ab75d854a0d, type: 2}
+    quantity: 10
+  - item: {fileID: 11400000, guid: 5ed6af1e7dd24c145b1ddd327ae7f06a, type: 2}
+    quantity: 10
+  - item: {fileID: 11400000, guid: e62f17f097d33ae4498907181c45f781, type: 2}
+    quantity: 10
   unlocksItems:
   - {fileID: 11400000, guid: 9ab6b2ff36ba7bb44b7492230edc55d2, type: 2}
   unlocksRecipes:

@@ -450,6 +450,7 @@ namespace MobileIdleBuilder.Editor
             so.unlocksRecipes   = ResolveArray(data.unlocks_recipes,   recipeLookup,   $"ResearchSO '{data.id}'.unlocksRecipes");
             so.unlocksBuildings = ResolveArray(data.unlocks_buildings, buildingLookup, $"ResearchSO '{data.id}'.unlocksBuildings");
             so.unlocksResearch  = ResolveArray(data.unlocks_research,  researchLookup, $"ResearchSO '{data.id}'.unlocksResearch");
+            so.deliveries       = BuildIngredients(data.deliveries,    itemLookup,     $"ResearchSO '{data.id}'.deliveries");
             EditorUtility.SetDirty(so);
         }
 

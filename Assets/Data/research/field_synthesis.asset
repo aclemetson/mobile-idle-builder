@@ -33,6 +33,7 @@ MonoBehaviour:
   durationSeconds: 20
   fieldCooldownMult: 1
   effects: []
+  deliveries: []
   unlocksItems: []
   unlocksRecipes: []
   unlocksBuildings: []

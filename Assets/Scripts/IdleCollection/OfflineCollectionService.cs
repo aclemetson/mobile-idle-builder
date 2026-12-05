@@ -301,6 +301,9 @@ namespace MobileIdleBuilder
                 finished.AddRange(WorldTasks.CreditAll(save, tasks, deliveries, out long c));
                 counted += c;
             }
+            long packs = ResearchDeliveries.CreditAll(save, ResearchDeliveries.All, ResearchDeliveries.ResearchedIn(save),
+                                                      here, deliveries);   // research packs (lattice L5)
+            if (packs > 0) GameLogger.Info($"[ResearchDeliveries] {source}: {packs} item(s) counted toward research packs.");
             GameLogger.Info($"[WorldTasks] {source}: {counted} item(s) counted toward the tasks; reached the Demon: " +
                             DescribeDeliveries(deliveries) + ".");
             foreach (var stage in finished)

@@ -761,6 +761,19 @@ namespace MobileIdleBuilder.Dev
                     return $"Unlocked research '{id}'.";
                 });
 
+            _registry.Register("research deliver <id>", "Mark a research's Demon delivery pack as delivered (lattice L5)",
+                args =>
+                {
+                    var save = SaveManager.Instance?.Current;
+                    if (save == null) return "Error: no save loaded.";
+                    var r = System.Array.Find(ResearchDeliveries.All, x => x != null && x.id == args[0]);
+                    if (r == null) return $"Error: research '{args[0]}' not found.";
+                    if (!ResearchDeliveries.Needs(r)) return $"Research '{r.id}' needs no deliveries.";
+                    ResearchDeliveries.Complete(save, r);
+                    SaveManager.Instance.SaveLocal();
+                    return $"Delivered the pack for '{r.id}'.";
+                });
+
             _registry.Register("research finish", "Finish the research that is running now",
                 _ =>
                 {

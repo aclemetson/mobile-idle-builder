@@ -115,6 +115,10 @@ namespace MobileIdleBuilder
         // Delivery tasks of the other worlds (Metallurgy, Engineering: 2026-11-23), one entry per world. The Chemistry
         // gate keeps the fields above. Survive prestige the same way.
         public List<WorldTaskProgressData> worldTaskSets = new();
+        // Research deliveries (Physics lattice L5, ResearchDeliveries): items delivered to the Demon toward a research's
+        // pack, keyed "researchId|itemId". Survive prestige like the world tasks (a pack is delivered once).
+        public List<string> researchDeliveryKeys      = new();
+        public List<int>    researchDeliveryValues    = new(); // parallel to researchDeliveryKeys
         // Ascension (2026-11-23, AscensionRules): survive prestige and Ascension.
         public int          ascensionCount            = 0;
         public long         megastructureMaterial     = 0;

@@ -1777,7 +1777,12 @@
       "icon_path": "TODO",
       "block": "stellar_forge",
       "world": "world_physics",
-      "planned": true
+      "planned": true,
+      "deliveries": [
+        { "item": "lithium", "quantity": 20 },
+        { "item": "beryllium", "quantity": 20 },
+        { "item": "boron", "quantity": 20 }
+      ]
     },
     {
       "id": "mid_elements",
@@ -1822,7 +1827,13 @@
       "block": "deep_burning",
       "world": "world_physics",
       "planned": true,
-      "required_world": "world_chemistry"
+      "required_world": "world_chemistry",
+      "deliveries": [
+        { "item": "nitrogen", "quantity": 20 },
+        { "item": "fluorine", "quantity": 20 },
+        { "item": "sodium", "quantity": 20 },
+        { "item": "aluminum", "quantity": 20 }
+      ]
     },
     {
       "id": "heavy_elements",
@@ -2201,6 +2212,11 @@
       "required_upgrades": [
         { "upgrade": "research_overdrive", "level": 2 },
         { "upgrade": "entropy_echo", "level": 1 }
+      ],
+      "deliveries": [
+        { "item": "gold", "quantity": 10 },
+        { "item": "neodymium", "quantity": 10 },
+        { "item": "zirconium", "quantity": 10 }
       ]
     },
     {
@@ -2251,6 +2267,13 @@
       "required_upgrades": [
         { "upgrade": "fission_yield", "level": 3 },
         { "upgrade": "neutron_economy", "level": 3 }
+      ],
+      "deliveries": [
+        { "item": "phosphorus", "quantity": 10 },
+        { "item": "chlorine", "quantity": 10 },
+        { "item": "potassium", "quantity": 10 },
+        { "item": "scandium", "quantity": 10 },
+        { "item": "vanadium", "quantity": 10 }
       ]
     },
     {

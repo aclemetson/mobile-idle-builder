@@ -110,6 +110,12 @@ namespace MobileIdleBuilder
                     if (finished != null) StageFinished(finished);
                 }
             }
+
+            // Research packs (lattice L5) count what reaches the Demon too.
+            var service = ResearchService.Instance;
+            System.Func<string, bool> researched = service != null ? service.IsUnlocked : ResearchDeliveries.ResearchedIn(save);
+            for (int i = 0; i < buffer.Length; i++)
+                ResearchDeliveries.Credit(save, ResearchDeliveries.All, researched, here, buffer[i].ItemID, buffer[i].Quantity);
             buffer.Clear();
         }
 
@@ -120,10 +126,25 @@ namespace MobileIdleBuilder
         void AnnounceBonusCredits()
         {
             if (_seenRevision != WorldTasks.Revision) { _seenRevision = WorldTasks.Revision; _dirty = true; }
+            AnnounceResearchPacks();
             if (WorldTasks.PendingAnnouncements.Count == 0) return;
             var stages = WorldTasks.PendingAnnouncements.ToArray();
             WorldTasks.PendingAnnouncements.Clear();
             foreach (var stage in stages) StageFinished(stage);
+        }
+
+        /// <summary>A research pack is complete (live or offline): say so, save, and let the panel redraw.</summary>
+        void AnnounceResearchPacks()
+        {
+            if (ResearchDeliveries.PendingAnnouncements.Count == 0) return;
+            var done = ResearchDeliveries.PendingAnnouncements.ToArray();
+            ResearchDeliveries.PendingAnnouncements.Clear();
+            foreach (var r in done)
+            {
+                GameLogger.Info($"[ResearchDeliveries] Pack delivered: {r.id}");
+                InventoryPopupController.NotifyWarning(Loc.Ui("Delivered: {0} can start.", r.DisplayName));
+            }
+            SaveManager.Instance?.SaveLocal();
         }
 
         void StageFinished(WorldTaskStage stage)

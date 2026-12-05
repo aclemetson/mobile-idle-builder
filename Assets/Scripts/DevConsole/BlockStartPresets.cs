@@ -214,6 +214,8 @@ namespace MobileIdleBuilder.Dev
             save.worldTaskStage   = 0;
             save.worldTaskProgressKeys?.Clear();
             save.worldTaskProgressValues?.Clear();
+            save.researchDeliveryKeys?.Clear();
+            save.researchDeliveryValues?.Clear();
             WorldTasks.Migrate(save, tasks, isNewGame: false);
             // The other worlds' delivery tasks (Metallurgy, Engineering): done if their world is open, else unstarted.
             save.worldTaskSets?.Clear();
