@@ -120,7 +120,7 @@ MonoBehaviour:
     costBaseCurrency: 8000
     costPrestigeCurrency: 0
   inputUpgradeLevels: []
-  stackCap: 6
+  stackCap: 5
   stackEffect: 10
   stackEfficiencyLevels:
   - level: 1

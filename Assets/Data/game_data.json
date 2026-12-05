@@ -26080,7 +26080,7 @@
       "codex_entry": "Required housing for any building producing radioactive isotopes. Safely contains decay events and harvests alpha and beta particles as usable energy currency.",
       "assignable_outputs": true,
       "world": "world_physics",
-      "stack_cap": 6,
+      "stack_cap": 5,
       "stack_effect": "DecayStack",
       "stack_efficiency_levels": [
         { "level": 1, "factor": 0.8, "cost_base_currency": 0 },

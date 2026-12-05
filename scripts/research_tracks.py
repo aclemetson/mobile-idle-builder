@@ -94,8 +94,8 @@ LINES.append(dict(key="fusion_stacking", name="Fusion Stacking", levels=4, first
                                   f"rungs below as one building, in 80% of their time.") if n == 1
                   else f"Fusion Reactor stacks up to {n + 1} high.",
                   block="first_fusion", branch="Astrophysics"))
-# Lattice L4: the Spallation Chamber (cap 5) after the first spallation node, and the Decay Chamber after Heavy
-# Elements. The owner's Decay cap is 6, but U -> Th -> Ra -> Rn -> Po -> Pb is five steps, so its line stops at 5 high.
+# Lattice L4: the Spallation Chamber (cap 5) after the first spallation node, and the Decay Chamber (cap 5: the
+# U -> Pb chain is five decays; owner 2026-12-05) after Heavy Elements.
 LINES.append(dict(key="spallation_stacking", name="Spallation Stacking", levels=4, first=5_000_000, growth=3.0,
                   ids=lambda n: f"spallation_stacking_{n}", prereq="spallation_1", effect="SpallationStack",
                   value=lambda n: 1,

@@ -9,7 +9,7 @@ using UnityEngine;
 namespace MobileIdleBuilder.Tests
 {
     /// <summary>
-    /// Physics lattice L4 (2026-12-05): Spallation Chamber (cap 5) and Decay Chamber (cap 6) stacking with their own
+    /// Physics lattice L4 (2026-12-05): Spallation Chamber (cap 5) and Decay Chamber (cap 5) stacking with their own
     /// improvement lines, the picker that lists each recipe once at its tallest fitting stack, and the layered
     /// construct every stackable kind uses.
     /// </summary>
@@ -40,11 +40,11 @@ namespace MobileIdleBuilder.Tests
 
         [TestCase("fusion_reactor", 5, "FusionStack")]
         [TestCase("neutron_capture", 5, "SpallationStack")]
-        [TestCase("radioactive_containment", 6, "DecayStack")]
+        [TestCase("radioactive_containment", 5, "DecayStack")]   // owner 2026-12-05: 5 (the chain is five decays)
         public void StackableBuildings_CapsAndEffects(string id, int cap, string effect)
         {
             var b = _buildings[id];
-            Assert.AreEqual(cap, b.stack_cap, "owner: Fusion 5, Spallation 5, Decay 6");
+            Assert.AreEqual(cap, b.stack_cap, "owner: Fusion 5, Spallation 5, Decay 5");
             Assert.AreEqual(effect, b.stack_effect);
             Assert.AreEqual(0.5f, b.stack_efficiency_levels.Last().factor, 1e-4f);
             foreach (var s in _gd.recipes.Where(r => r.stack_of != null && r.stack_of != "" && r.valid_buildings[0] == id))

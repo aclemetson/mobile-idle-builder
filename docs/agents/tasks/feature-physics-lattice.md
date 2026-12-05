@@ -13,10 +13,10 @@ Playtests: Physics past Carbon is "a bunch of Fusion Reactors with Helium branch
 3. **Fission returns** as the descent's entry points: `U-235 + flux -> Ba + Kr`, `Pu + flux -> Xe + Zr`. Spallation becomes three shorter lines: Tl -> Hg..W, Ba -> Cs..Mo (Ag on the way), Kr -> Br..Co. Spallation and breeding use flux, not raw neutrons.
 4. **Photon field** (new `FieldType.Photon`, Harvester `collect_photon`). **No neutron field**: neutrons come from the Nucleon Harvester.
 5. **Deuterium Extractor** (new building, 2x3) placed over an up-quark field, a down-quark field and a lepton field; makes Deuterium straight from them (planner assumes 1 s).
-6. **Stacking** (new system), three **improvement** lines (reset on prestige, owner 2026-12-05): Fusion Reactor (cap 5), Spallation Chamber (cap 5), Decay Chamber (cap 6). A stack of n folds n same-building steps into one footprint, crafting at 80% of its layers' total time and power (upgrades to 50%).
+6. **Stacking** (new system), three **improvement** lines (reset on prestige, owner 2026-12-05): Fusion Reactor (cap 5), Spallation Chamber (cap 5), Decay Chamber (cap 5; was 6, owner cut it 2026-12-05 because the U chain is five decays). A stack of n folds n same-building steps into one footprint, crafting at 80% of its layers' total time and power (upgrades to 50%).
 7. **Research deliveries** (the "packs"): some Physics nodes also need sets of side elements delivered to the Demon (Light: Li, Be, B; Burning: N, F, Na, Al; Deep burn: P, Cl, K, Sc, V; Heavy: Au, Nd, Zr).
 
-Planner result with every upgrade (Fusion 5, Spallation 5, Decay 6, Extractor, Flux x4): the smallest Iron build is 23 buildings, 117 belt tiles, fits Grid Expansion III (20x20) and makes one Iron every ~6.8 min (bottleneck: the single Helium reactor).
+Planner result with every upgrade (Fusion 5, Spallation 5, Decay 6 as planned, 5 as built, Extractor, Flux x4): the smallest Iron build is 23 buildings, 117 belt tiles, fits Grid Expansion III (20x20) and makes one Iron every ~6.8 min (bottleneck: the single Helium reactor).
 
 ## Design rules (keep runtime simple)
 
@@ -67,7 +67,7 @@ Planner result with every upgrade (Fusion 5, Spallation 5, Decay 6, Extractor, F
 
 1. Stacks craft in 80% of their layers' total time and draw 80% of their power; building upgrades take both to 50%.
 2. Stacking lines are improvement research (reset on prestige).
-3. Caps: Fusion 5, Spallation 5, Decay 6.
+3. Caps: Fusion 5, Spallation 5, Decay 5 (6 at first; cut to 5 on 2026-12-05, the U -> Pb chain is five decays).
 4. Ca..Cr wait on the descent (Tungsten wall): the L1 research reorder goes ahead.
 5. Reuse the Atom Generator (Plasma) and Isotopic Manipulator (Flux, Wall, Control rod).
 
@@ -109,8 +109,8 @@ On `feat/physics-lattice-l3` (stacked on L2); EditMode suite green (2970). Owner
 ## L4 status (2026-12-05)
 
 On `feat/physics-lattice-l4` (stacked on L3); EditMode suite green (2982).
-- **Data:** `stack_recipes.py` `STACKABLE` now holds the Spallation Chamber (`neutron_capture`, cap 5, `SpallationStack`) and the Decay Chamber (`radioactive_containment`, cap 6, `DecayStack`). 245 stacked recipes in all: 57 fusion, 178 spallation (n steps down a line take 1 heavier element + n Neutron flux and give n protons), 10 decay (U -> Th -> Ra -> Rn -> Po -> Pb, n alphas). Efficiency prices follow each line's first price / 20, x4 a level: Fusion 20K/80K/320K, Spallation 250K/1M/4M, Decay 100K/400K/1.6M.
-- **Research:** Spallation Stacking I-IV (5M x3 after `spallation_1`, block `metal_descent`) and Decay Stacking I-IV (2M x3 after `heavy_elements`, block `actinide_descent`). **Decay cap 6 is unreachable:** the only decay chain is five steps, so the line stops at 5 high (no 6-layer recipe exists); a sixth level needs a longer chain (e.g. U-238's full series) and is an owner call.
+- **Data:** `stack_recipes.py` `STACKABLE` now holds the Spallation Chamber (`neutron_capture`, cap 5, `SpallationStack`) and the Decay Chamber (`radioactive_containment`, cap 5, `DecayStack`). 245 stacked recipes in all: 57 fusion, 178 spallation (n steps down a line take 1 heavier element + n Neutron flux and give n protons), 10 decay (U -> Th -> Ra -> Rn -> Po -> Pb, n alphas). Efficiency prices follow each line's first price / 20, x4 a level: Fusion 20K/80K/320K, Spallation 250K/1M/4M, Decay 100K/400K/1.6M.
+- **Research:** Spallation Stacking I-IV (5M x3 after `spallation_1`, block `metal_descent`) and Decay Stacking I-IV (2M x3 after `heavy_elements`, block `actinide_descent`). **Decay cap 5 (owner 2026-12-05):** the only decay chain is five steps, so the planned cap 6 could never be reached; the owner cut it to 5.
 - **Picker:** with 52 spallation recipes a 5-high stack would list ~230; `StackRules.PickerList` shows each base recipe once, as the tallest stack that fits. Adding a layer does not switch the running recipe (the player picks the taller one, so belts are never rerouted unasked).
 - **Visual (all stackable kinds):** `EnergyConstructStructure.SetStackHeight` lifts the live construct to the top layer and fills the layers below with still copies of its glowing parts (not the moving nuclei or flyer); a layer rises `Rise(fw, fh)` = 0.4 x the longer footprint side (the 2x2 Decay Chamber 0.8), and the progress bar follows.
 - Tests: `PhysicsLatticeL4Tests`; `DecayChainTests`, `NeutronCaptureTests`, `ProgressionBalanceTests` (spallation speed by depth) look at plain recipes only.

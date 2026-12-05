@@ -40,8 +40,8 @@ STACKABLE = {
     "fusion_reactor":          dict(cap=5, keep={"helium_4"}, effect="FusionStack", first=400_000),
     # Spallation Chamber (lattice L4): one heavier element + Neutron flux -> the next lighter, a proton per step.
     "neutron_capture":         dict(cap=5, keep=set(), effect="SpallationStack", first=5_000_000),
-    # Decay Chamber (lattice L4): U -> Th -> Ra -> Rn -> Po -> Pb is the only chain, so stacks reach 5 of the cap 6.
-    "radioactive_containment": dict(cap=6, keep=set(), effect="DecayStack", first=2_000_000),
+    # Decay Chamber (lattice L4): U -> Th -> Ra -> Rn -> Po -> Pb, five decays; owner capped it at 5 (was 6).
+    "radioactive_containment": dict(cap=5, keep=set(), effect="DecayStack", first=2_000_000),
 }
 BUILDING_FIELDS = {bid: {"stack_cap": c["cap"], "stack_effect": c["effect"],
                          "stack_efficiency_levels": efficiency(c["first"])}
