@@ -19,6 +19,14 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void WaitingToEvolve_FillsWithTheParentsGenerations()
+        {
+            Assert.AreEqual(0.4f, ProgressBarRules.EvolveFraction(12, 30), 1e-5f);
+            Assert.AreEqual(1f, ProgressBarRules.EvolveFraction(45, 30), "never past full");
+            Assert.AreEqual(1f, ProgressBarRules.EvolveFraction(0, 0));
+        }
+
+        [Test]
         public void Crafter_FollowsItsCraft_AndShowsEmptyWhileWaiting()
         {
             Assert.IsTrue(Try(false, default, true, new RecipeProcessData { RecipeID = 3, CraftTime = 4f, Progress = 1f }, out float f));

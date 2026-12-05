@@ -23,6 +23,8 @@ namespace MobileIdleBuilder
         private ScrollView    _inspectorRecipes;   // Set Recipe picker (scrolls)
         private ScrollView    _inspectorUpgrades;  // power + speed/storage/input + manager (scrolls)
         private Label         _inspectorBuildingName;
+        private Label         _inspectorSubtitle;  // what the recipe makes, under the title; hidden without a recipe
+        private Toggle        _onToggle;           // On/off: an off building takes no input (InputOff)
 
         private Entity _inspectorEntity      = Entity.Null;
         private float  _inspectorRefreshTimer;
@@ -158,7 +160,10 @@ namespace MobileIdleBuilder
             _inspectorRecipes       = root.Q<ScrollView>("inspector-recipes");
             _inspectorUpgrades      = root.Q<ScrollView>("inspector-upgrades");
             _inspectorBuildingName  = root.Q<Label>("inspector-building-name");
-            _inspectorInfo          = root.Q("inspector-info");
+            _inspectorSubtitle      = root.Q<Label>("inspector-building-subtitle");
+            _onToggle               = root.Q<Toggle>("toggle-inspector-on");
+            _onToggle?.RegisterValueChangedCallback(evt => SetInputOn(_inspectorEntity, evt.newValue));
+            _inspectorInfo        = root.Q("inspector-info");
             _inspectorInfoCard      = root.Q("inspector-info-card");
             _infoButton             = root.Q<Button>("btn-inspector-info");
             if (_infoButton != null) _infoButton.clicked += ToggleInfo;
@@ -184,6 +189,9 @@ namespace MobileIdleBuilder
 
         public void Tick()
         {
+            _autoRecipeTimer += Time.deltaTime;
+            if (_autoRecipeTimer >= 1f) { _autoRecipeTimer = 0f; AssignWaitingLivingRecipes(); }
+
             if (_inspectorEntity == Entity.Null) return;
             UpdateCraftProgressBar(); // smooth per-frame fill between the 0.5s full rebuilds
             _inspectorRefreshTimer += Time.deltaTime;
@@ -264,6 +272,7 @@ namespace MobileIdleBuilder
             }
 
             var buildingSO = GetBuildingSO(_inspectorEntity);
+            UpdateHeader(_inspectorEntity);
 
             // Power sources (generators, relays) get a MINIMAL top-right card so the on-grid influence
             // ring stays visible: Output/Coverage + the coverage upgrade only. Grid-wide power totals live
@@ -291,7 +300,7 @@ namespace MobileIdleBuilder
             if (!isCollector && _em.HasComponent<RecipeProcessData>(_inspectorEntity))
             {
                 var rp = _em.GetComponentData<RecipeProcessData>(_inspectorEntity);
-                if (rp.CraftTime > 0f)
+                if (rp.CraftTime > 0f && rp.RecipeID >= 0)   // no recipe yet: nothing is crafting
                 {
                     _craftProgressFill = AddCraftProgressBar(_inspectorStatic, rp);
                 }
@@ -473,8 +482,7 @@ namespace MobileIdleBuilder
                     }
 
                     var toEvolve = RecipeAvailability.NextToEvolve(buildingSO);
-                    if (toEvolve != null)
-                        AddInspectorRow(_inspectorRecipes, toEvolve.Recipe.DisplayName + ": " + EvolutionSubController.LockText(toEvolve));
+                    if (toEvolve != null) AddEvolveProgress(toEvolve);
 
                     if (available.Count > 1)
                     {
@@ -754,7 +762,7 @@ namespace MobileIdleBuilder
             var footer = _ui.Take<VisualElement>(row, "footer");
             footer.AddToClassList("upgrade-row-footer");
 
-            var costLabel = _ui.Label(footer, "cost", canUpgrade ? $"{nextCost:N0} e" : "—", "upgrade-row-cost");
+            var costLabel = _ui.Label(footer, "cost", canUpgrade ? $"{NumberFormat.Compact(nextCost)} e" : "—", "upgrade-row-cost");
             if (canUpgrade && !canAfford) costLabel.AddToClassList("upgrade-row-cost--unaffordable");
 
             var btn = _ui.Take<Button>(footer, "buy");
@@ -983,18 +991,21 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>
-        /// A picker button named after the recipe's product. When several buttons make the same product
-        /// (<paramref name="withMethodLine"/>), a smaller second line says the building, inputs and method.
+        /// A picker button named after the recipe's product, with a smaller second line holding its ingredients in
+        /// short form ("3He", "2H₂ + O₂") so the player need not look them up. When several buttons make the same
+        /// product (<paramref name="withMethodLine"/>), that line also says the building and method.
         /// </summary>
         private Button MakeRecipeButton(VisualElement parent, RecipeSO r, bool withMethodLine)
         {
-            string name = r.outputItem?.DisplayName ?? r.DisplayName ?? r.name;
-            var btn = _ui.Take<Button>(parent, withMethodLine ? "recipe-2line" : "recipe");
+            string name   = r.outputItem?.DisplayName ?? r.DisplayName ?? r.name;
+            string second = withMethodLine ? RecipeText.MethodLine(r) : RecipeText.InputsFormula(r);
+            bool twoLines = !string.IsNullOrEmpty(second);
+            var btn = _ui.Take<Button>(parent, twoLines ? "recipe-2line" : "recipe");
             btn.AddToClassList("craft-btn");
             _ui.Own(btn);   // drops an icon left from a recipe that had one
             ItemIcon(btn, r.outputItem?.icon);
 
-            if (!withMethodLine)
+            if (!twoLines)
             {
                 if (btn.text != name) btn.text = name;
                 return btn;
@@ -1006,7 +1017,7 @@ namespace MobileIdleBuilder
             column.pickingMode = PickingMode.Ignore;
             column.AddToClassList("recipe-text-column");
             _ui.Label(column, "name", name).pickingMode = PickingMode.Ignore;
-            _ui.Label(column, "method", RecipeText.MethodLine(r), "recipe-method-line").pickingMode = PickingMode.Ignore;
+            _ui.Label(column, "method", second, "recipe-method-line").pickingMode = PickingMode.Ignore;
             return btn;
         }
 
@@ -1309,6 +1320,16 @@ namespace MobileIdleBuilder
                 AddInspectorRow(_inspectorRecipes, Loc.Ui("Makes {0:0.#} ATP a minute", _em.GetComponentData<AtpSource>(entity).PerMinute));
                 return;   // no items to sell or keep
             }
+            // Nothing in reach makes an ingredient: say so, or the building just sits there (feeding has no belts to see).
+            if (_em.HasBuffer<RecipeInputSlot>(entity))
+                foreach (int item in FeedLines.Unfed(_em, entity))
+                {
+                    var so = ItemDatabase.GetStatic(item);
+                    var warn = _ui.Label(_inspectorRecipes, "row", Loc.Ui("Nothing within {0:0} tiles makes {1}. Move it closer to one that does.",
+                        living.Reach, so != null ? so.DisplayName : item.ToString()), "recipe-inputs");
+                    warn.style.whiteSpace = WhiteSpace.Normal;   // a sentence: wrap instead of running off the panel
+                }
+
             if (living.AtpPerCraft > 0)
                 AddInspectorRow(_inspectorRecipes, living.Wants != 0
                     ? Loc.Ui("Waiting for ATP ({0} / {1})", living.Atp, living.AtpPerCraft)
@@ -1459,7 +1480,7 @@ namespace MobileIdleBuilder
 
             var footer = _ui.Take<VisualElement>(row, "footer");
             footer.AddToClassList("upgrade-row-footer");
-            var costLabel = _ui.Label(footer, "cost", $"{fee:N0} e", "upgrade-row-cost");
+            var costLabel = _ui.Label(footer, "cost", $"{NumberFormat.Compact(fee)} e", "upgrade-row-cost");
             if (!canAfford) costLabel.AddToClassList("upgrade-row-cost--unaffordable");
             var btn = _ui.Take<Button>(footer, "merge");
             if (btn.text != Loc.Ui("Merge")) btn.text = Loc.Ui("Merge");
@@ -1670,6 +1691,31 @@ namespace MobileIdleBuilder
             return null;
         }
 
+        float _autoRecipeTimer;
+
+        /// <summary>
+        /// Biology: a building placed before its life form evolved has no recipe it can use, so it is placed without one.
+        /// Once that form evolves (live, offline or on load), give it the recipe when it is the only one it can use, as
+        /// placement does; otherwise it sat idle until the player happened to open it.
+        /// </summary>
+        private void AssignWaitingLivingRecipes()
+        {
+            if (!_ecsReady || ECSLoadBridge.Instance == null || !ECSLoadBridge.Instance.IsLoaded) return;
+            using var query = _em.CreateEntityQuery(ComponentType.ReadOnly<LivingBuilding>(),
+                ComponentType.ReadOnly<RecipeProcessData>(), ComponentType.ReadOnly<BuildingData>());
+            if (query.IsEmpty) return;
+            using var entities = query.ToEntityArray(Unity.Collections.Allocator.Temp);
+            foreach (var e in entities)
+            {
+                if (_em.GetComponentData<RecipeProcessData>(e).RecipeID >= 0) continue;
+                if (_em.HasComponent<CollectorData>(e)) continue;   // a harvester's recipe comes from its pool
+                var recipe = RecipeAvailability.SoleAvailable(GetBuildingSO(e));
+                if (recipe == null) continue;
+                SetBuildingRecipe(e, recipe);
+                if (e == _inspectorEntity) RefreshInspectorContent();
+            }
+        }
+
         private void SetBuildingRecipe(Entity entity, RecipeSO recipe)
         {
             if (!_ecsReady || !_em.Exists(entity) || recipe == null) return;
@@ -1827,7 +1873,31 @@ namespace MobileIdleBuilder
         private VisualElement AddCraftProgressBar(VisualElement parent, RecipeProcessData rp)
             => AddProgressBar(parent, CraftFraction(rp));
 
-        private VisualElement AddProgressBar(VisualElement parent, float fraction)
+        /// <summary>
+        /// A recipe waiting to evolve (Biology): "Waiting to evolve: Worm", a gold bar of its parent's generations and
+        /// "Complex Cell made: 12 / 30 (Tissue Culture)", so a building with nothing to make yet shows why.
+        /// </summary>
+        private void AddEvolveProgress(LifeForm form)
+        {
+            var save = SaveManager.Instance != null ? SaveManager.Instance.Current : null;
+            int need = Evolution.Needed(save, form);
+            int made = Mathf.Min(need, Evolution.Generations(save, form.Parent));
+            AddInspectorRow(_inspectorRecipes, Loc.Ui("Waiting to evolve: {0}", form.Recipe.DisplayName));
+            AddProgressBar(_inspectorRecipes, need <= 0 ? 1f : (float)made / need, EvolveColor);
+            var maker = form.Parent.Recipe.validBuildings != null && form.Parent.Recipe.validBuildings.Length > 0
+                ? form.Parent.Recipe.validBuildings[0] : null;
+            AddInspectorRow(_inspectorRecipes, maker != null
+                ? Loc.Ui("{0} made: {1} / {2} ({3})", form.Parent.Recipe.DisplayName, made, need, maker.DisplayName)
+                : Loc.Ui("{0} made: {1} / {2}", form.Parent.Recipe.DisplayName, made, need));
+        }
+
+        /// <summary>Evolving progress: gold, apart from the blue craft bar (also the map's waiting bar).</summary>
+        internal static readonly Color EvolveColor = new(1.00f, 0.78f, 0.25f);
+
+        private VisualElement AddProgressBar(VisualElement parent, float fraction) =>
+            AddProgressBar(parent, fraction, new Color(0.30f, 0.80f, 1.00f)); // crest blue
+
+        private VisualElement AddProgressBar(VisualElement parent, float fraction, Color color)
         {
             var bar = _ui.Take<VisualElement>(parent, "progress");
             bar.style.height              = 10;
@@ -1840,7 +1910,7 @@ namespace MobileIdleBuilder
 
             var fill = _ui.Take<VisualElement>(bar, "fill");
             fill.style.height          = Length.Percent(100);
-            fill.style.backgroundColor = new Color(0.30f, 0.80f, 1.00f); // crest blue
+            fill.style.backgroundColor = color;
             fill.style.width           = Length.Percent(fraction * 100f);
             return fill;
         }
@@ -2028,6 +2098,90 @@ namespace MobileIdleBuilder
 
             RefreshInspectorContent();
             return true;
+        }
+
+        // ── Header: recipe subtitle + On checkbox ─────────────────────────────
+
+        /// <summary>
+        /// The subtitle under the building name: what its recipe makes and what it takes ("Worm → 2Org",
+        /// "Carbon → 3He"), so a building with a fixed recipe shows it too. Empty when no recipe is set or the
+        /// building makes nothing.
+        /// </summary>
+        internal static string ProductsSubtitle(EntityManager em, Entity entity)
+        {
+            if (em.HasComponent<RecipeProcessData>(entity) && em.GetComponentData<RecipeProcessData>(entity).RecipeID < 0
+                && !em.HasComponent<CollectorData>(entity))
+                return "";
+            if (!em.HasBuffer<RecipeOutputSlot>(entity)) return "";
+            var outs  = em.GetBuffer<RecipeOutputSlot>(entity, isReadOnly: true);
+            var names = new List<string>(outs.Length);
+            for (int i = 0; i < outs.Length; i++)
+            {
+                string name = ItemName(outs[i].ItemID);
+                if (!names.Contains(name)) names.Add(name);
+            }
+            if (names.Count == 0) return "";
+
+            // Then what it takes, in the picker's short form: "Worm → 2Org".
+            var terms = new List<string>();
+            if (em.HasBuffer<RecipeInputSlot>(entity))
+            {
+                var ins = em.GetBuffer<RecipeInputSlot>(entity, isReadOnly: true);
+                for (int i = 0; i < ins.Length; i++)
+                {
+                    if (ins[i].Quantity <= 0) continue;
+                    var item = ItemDatabase.Instance?.Get(ins[i].ItemID);
+                    terms.Add(RecipeText.Term(item?.symbol, item?.DisplayName ?? ItemName(ins[i].ItemID), ins[i].Quantity));
+                }
+            }
+            return SubtitleText(names, RecipeText.Formula(terms));
+        }
+
+        /// <summary>"Worm → 2Org"; just the products when the recipe takes nothing.</summary>
+        internal static string SubtitleText(IList<string> products, string inputs)
+        {
+            string made = string.Join(" + ", products);
+            return string.IsNullOrEmpty(inputs) ? made : $"{made} → {inputs}";
+        }
+
+        /// <summary>True when the building takes input at all, so switching it off means something.</summary>
+        internal static bool CanSwitchOff(EntityManager em, Entity entity) =>
+            em.HasBuffer<BuildingInputSlot>(entity) && !em.HasComponent<EntropySinkTag>(entity);
+
+        private void UpdateHeader(Entity entity)
+        {
+            if (_inspectorSubtitle != null)
+            {
+                string sub = ProductsSubtitle(_em, entity);
+                if (_inspectorSubtitle.text != sub) _inspectorSubtitle.text = sub;
+                _inspectorSubtitle.EnableInClassList("hidden", string.IsNullOrEmpty(sub));
+            }
+            if (_onToggle != null)
+            {
+                bool can = CanSwitchOff(_em, entity);
+                _onToggle.style.display = can ? DisplayStyle.Flex : DisplayStyle.None;
+                if (_onToggle.label != Loc.Ui("On")) _onToggle.label = Loc.Ui("On");
+                // Without a notification, so showing the state never writes it back.
+                _onToggle.SetValueWithoutNotify(!_em.HasComponent<InputOff>(entity));
+            }
+        }
+
+        /// <summary>Switches a building's input on or off (the inspector's On checkbox) and saves.</summary>
+        internal static bool ApplyInputOn(EntityManager em, Entity entity, bool on)
+        {
+            if (entity == Entity.Null || !em.Exists(entity)) return false;
+            bool isOff = em.HasComponent<InputOff>(entity);
+            if (on == !isOff) return false;
+            if (on) em.RemoveComponent<InputOff>(entity);
+            else    em.AddComponent<InputOff>(entity);
+            return true;
+        }
+
+        private void SetInputOn(Entity entity, bool on)
+        {
+            if (!_ecsReady || !ApplyInputOn(_em, entity, on)) return;
+            SaveManager.Instance?.SaveLocal();
+            RefreshInspectorContent();
         }
 
         private static string ItemName(int itemID)

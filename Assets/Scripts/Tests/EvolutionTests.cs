@@ -96,6 +96,35 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void Twins_CountsOnlyTheFormsOwnGenes_SoTheLineDoesNotMultiply()
+        {
+            var bacterium = Form("prokaryotic_cell");
+            var complex   = Form("eukaryotic_cell");
+            Make("prokaryotic_cell", 1000);
+            Make("eukaryotic_cell", 1000);
+            foreach (var form in new[] { bacterium, complex })
+                while (Evolution.Pending(_save, form) > 0)
+                {
+                    var options = Evolution.Options(_save, form);
+                    Assert.IsTrue(Evolution.Pick(_save, form, options.Contains(Gene.Twins) ? Gene.Twins : options[0]));
+                }
+
+            int Own(LifeForm f, Gene g)
+            {
+                int n = 0;
+                foreach (var x in Evolution.Genes(_save, f)) if (x == g) n++;
+                return n;
+            }
+            int bacteriumTwins = Own(bacterium, Gene.Twins);
+            int complexTwins   = Own(complex, Gene.Twins) - bacteriumTwins;
+            Assert.Greater(bacteriumTwins + complexTwins, 0, "the seed offered Twins at least once");
+            Assert.AreEqual(1f + Evolution.TwinsStep * complexTwins, Evolution.EffectsOf(_save, complex).Output, 1e-4f,
+                "inherited Twins don't count");
+            Assert.AreEqual(Evolution.Effects(Evolution.Genes(_save, complex)).Speed, Evolution.EffectsOf(_save, complex).Speed,
+                1e-4f, "other genes are inherited");
+        }
+
+        [Test]
         public void TimeAway_GainsGenerations_EvenWhenEverythingIsEaten()
         {
             int item = Form("prokaryotic_cell").ItemId;

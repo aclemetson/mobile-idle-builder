@@ -207,7 +207,7 @@ namespace MobileIdleBuilder
             header.Add(badgeLabel);
             row.Add(header);
 
-            // A task-gated world (Chemistry) shows its delivery stage instead of research.
+            // A task-gated world (Chemistry, Metallurgy, Engineering) shows its delivery stage instead of research.
             if (action == WorldRowAction.Locked && world.unlockByTasks)
             {
                 row.Add(BuildTaskProgress(world));
@@ -286,9 +286,9 @@ namespace MobileIdleBuilder
         private VisualElement BuildTaskProgress(WorldSO world)
         {
             var box = new VisualElement();
-            var tasks = WorldTasks.Data;
+            var tasks = WorldTasks.For(world.id);   // each gated world has its own (more_world_tasks), not only Chemistry
             var save  = SaveManager.Instance?.Current;
-            var stage = tasks != null && tasks.worldId == world.id ? WorldTasks.CurrentStage(save, tasks) : null;
+            var stage = WorldTasks.CurrentStage(save, tasks);
             if (stage == null)
             {
                 var none = new Label(Loc.Ui("Opens when its delivery tasks are done."));
@@ -300,7 +300,8 @@ namespace MobileIdleBuilder
             var title = new Label(TaskStageTitle(WorldTasks.CompletedStages(save, tasks), WorldTasks.StageCount(tasks), stage.DisplayName));
             title.AddToClassList("upgrade-row-desc");
             box.Add(title);
-            var how = new Label(Loc.Ui("Send these to Maxwell's Demon. They still pay entropy."));
+            var how = new Label(Loc.Ui("Send these to Maxwell's Demon in {0}. They still pay entropy.",
+                WorldGate.DisplayName(string.IsNullOrEmpty(tasks.deliverIn) ? WorldGate.Physics : tasks.deliverIn)));
             how.AddToClassList("upgrade-row-desc");
             box.Add(how);
 
@@ -309,7 +310,7 @@ namespace MobileIdleBuilder
             {
                 if (item == null || !seen.Add(item.itemId)) continue;
                 int need = WorldTasks.Required(stage, item.itemId);
-                int have = Mathf.Min(need, WorldTasks.Delivered(save, item.itemId));
+                int have = Mathf.Min(need, WorldTasks.Delivered(save, tasks, item.itemId));
                 box.Add(ProgressBar($"{(string.IsNullOrEmpty(item.DisplayName) ? item.id : item.DisplayName)}  {have:N0} / {need:N0}",
                                     need <= 0 ? 1f : (float)have / need));
             }

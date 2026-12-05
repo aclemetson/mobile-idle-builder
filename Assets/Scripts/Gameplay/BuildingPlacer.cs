@@ -51,7 +51,7 @@ namespace MobileIdleBuilder
                                   int? outputDirection = null, int rotation = 0, bool flipped = false,
                                   int speedLevel = 1, int storageLevel = 1, int inputLevel = 1,
                                   int[] portFilters = null, int stackSize = 1, int[] storageTargets = null,
-                                  bool keepOutput = false)
+                                  bool keepOutput = false, bool inputOff = false)
         {
             int fw = 1, fh = 1;
             var baseFootprint = new UnityEngine.Vector2Int(1, 1);
@@ -237,6 +237,8 @@ namespace MobileIdleBuilder
                 {
                     Reach = building.reachTiles, BaseReach = building.reachTiles, Keep = (byte)(keepOutput ? 1 : 0), AtpPerCraft = building.atpPerCraft
                 });
+
+            if (inputOff) _em.AddComponentData(entity, new InputOff());
 
             if (hasPorts)
             {
