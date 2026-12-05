@@ -39,6 +39,7 @@ MonoBehaviour:
     quantity: 20
   - item: {fileID: 11400000, guid: 7ccf03d0ad1be2d4a9a061bbe7f99d2d, type: 2}
     quantity: 20
+  introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: e6ba63c2e5deb7d41b3d61d79e8aaaa5, type: 2}
   - {fileID: 11400000, guid: a23e5b9e76e088e4493537f741bcce74, type: 2}

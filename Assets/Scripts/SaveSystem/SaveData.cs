@@ -119,6 +119,10 @@ namespace MobileIdleBuilder
         // pack, keyed "researchId|itemId". Survive prestige like the world tasks (a pack is delivered once).
         public List<string> researchDeliveryKeys      = new();
         public List<int>    researchDeliveryValues    = new(); // parallel to researchDeliveryKeys
+        // Research intro dialogues already played (lattice L6, ResearchIntros): research ids. Survive prestige, so
+        // each plays once per save. researchIntroVersion 0 = not yet migrated (research done before it existed).
+        public List<string> researchIntrosSeen        = new();
+        public int          researchIntroVersion      = 0;
         // Ascension (2026-11-23, AscensionRules): survive prestige and Ascension.
         public int          ascensionCount            = 0;
         public long         megastructureMaterial     = 0;

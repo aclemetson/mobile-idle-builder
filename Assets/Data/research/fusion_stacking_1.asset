@@ -36,6 +36,7 @@ MonoBehaviour:
   - type: 8
     value: 1
   deliveries: []
+  introDialogueId: lattice_fusion_stacking
   unlocksItems: []
   unlocksRecipes: []
   unlocksBuildings: []

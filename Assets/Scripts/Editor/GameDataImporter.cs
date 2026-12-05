@@ -432,6 +432,7 @@ namespace MobileIdleBuilder.Editor
             so.world                = data.world ?? "";
             so.track                = ParseResearchTrack(data.track, data.id);
             so.requiredUpgrades     = ParseUpgradeRequirements(data);
+            so.introDialogueId      = data.intro_dialogue ?? "";
 
             if (TryParseEnum<ResearchBranch>(data.branch, $"ResearchSO '{data.id}'.branch", out var branch))
                 so.branch = branch;

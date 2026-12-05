@@ -61,6 +61,8 @@ Planner result with every upgrade (Fusion 5, Spallation 5, Decay 6 as planned, 5
 - Build the stacked Iron layout from the artifact by script: fits 20x20, Iron reaches the Demon, rate near one per 7 min.
 - `/playtest automation-loop` and a stability sweep with a big stacked factory (perf).
 - Phone check: stack visuals, tapping a stack, placing on top.
+- Research packs (L5): judge the pack sizes in play (Fusion II / III 20 each, Explosive Burning / Iron Convergence 10 each; owner kept them 2026-12-05 pending this check). Note how long each pack holds the node up and whether the side elements are already flowing when the node opens; `research deliver <id>` skips a pack.
+- Stack efficiency prices (L3/L4 proposal: first line price / 20, x4 a level): judge in the same run.
 - Owner hand playtest of a Physics run to the Silicon gate and one past it; compare with `prestige_plan.py` (current plan: about 12.4 active h over the first three walls).
 
 ## Decisions (owner, 2026-12-05)
@@ -124,6 +126,16 @@ On `feat/physics-lattice` (all of L1-L4 consolidated there); EditMode suite gree
 - **Gate + UI:** `ResearchService.CanPurchase` needs `DeliveriesMet`; the research card and tree node show "Deliver to the Demon: Lithium 3/20, ..." once the prerequisites are done and redraw as items arrive (`ResearchDeliveries.Revision`). Finishing a pack toasts "Delivered: {0} can start." and saves.
 - Dev console: `research deliver <id>` fills a pack.
 - Tests: `PhysicsLatticeL5Tests` (data, credit order, save/load + `PrestigeRunReset.ResetRun`, Ascension, offline credit).
+
+## L6 status (2026-12-05)
+
+On `feat/physics-lattice`; EditMode suite green.
+- **Intro dialogues:** `scripts/physics_lattice_l6.py` (`--check`) adds six dialogues (The Architect, pausing) and links them with research `intro_dialogue`: `deuterium_extraction` (Extractor footprint and turning), `cno_cycle` (research packs, Stellar Forge's first), `mid_elements` (Photon field, Plasma), `fusion_stacking_1`, `spallation_stacking_1`, `decay_stacking_1`. No balance numbers in the text (data-pipeline rule); later wording goes through the Dialogue editor like any dialogue.
+- **Runtime:** a new general mechanism, since post-tutorial Physics had no way to play a dialogue: `ResearchIntros` (pure) + `ResearchIntroService` (bootstrapped singleton, checks once a second) plays the first researched node whose intro has not played, once no dialogue is showing and the tutorial is not running. Seen ids survive prestige (`SaveData.researchIntrosSeen`); a save that already has the research when it first meets the feature counts it as seen (`researchIntroVersion`).
+- **Codex:** the new parts and the Photon field already had codex text from L1/L2; Plasma's codex now has Spanish. `scripts/dialogue_editor.py` lists research intros under their research.
+- **Docs:** `elements-and-isotopes.md` (L3-L6 summary), `data-pipeline.md` (deliveries, intros, stack fields), this file.
+- Tests: `PhysicsLatticeL6Tests`.
+- Not yet checked in play: each intro showing once, after the research, without clashing with another dialogue.
 
 ## Schedule
 

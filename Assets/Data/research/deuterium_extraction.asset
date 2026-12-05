@@ -34,6 +34,7 @@ MonoBehaviour:
   fieldCooldownMult: 1
   effects: []
   deliveries: []
+  introDialogueId: lattice_deuterium_extractor
   unlocksItems: []
   unlocksRecipes:
   - {fileID: 11400000, guid: af07d9fa26db3f9489aec117f930c8f7, type: 2}

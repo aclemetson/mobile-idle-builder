@@ -34,6 +34,7 @@ MonoBehaviour:
   fieldCooldownMult: 1
   effects: []
   deliveries: []
+  introDialogueId: lattice_research_packs
   unlocksItems:
   - {fileID: 11400000, guid: 593455915dc02b64b9e543f6d8e40dd5, type: 2}
   - {fileID: 11400000, guid: 029e7a65cdb493b44bdde7f91055319a, type: 2}

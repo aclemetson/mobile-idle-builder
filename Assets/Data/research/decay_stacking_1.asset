@@ -36,6 +36,7 @@ MonoBehaviour:
   - type: 10
     value: 1
   deliveries: []
+  introDialogueId: lattice_decay_stacking
   unlocksItems: []
   unlocksRecipes: []
   unlocksBuildings: []

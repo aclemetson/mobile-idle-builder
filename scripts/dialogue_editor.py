@@ -96,6 +96,14 @@ def build(gd):
             other.append({"step": "", "no": 0, "label": label(did), "dialogue": did, "trigger": why,
                           "repeat": False, "hint": None, "hintKey": ""})
             used.add(did)
+    names = {r["id"]: r.get("display_name") or r["id"] for r in gd.get("research") or []}
+    for r in gd.get("research") or []:   # research intros (lattice L6, ResearchIntros)
+        did = r.get("intro_dialogue") or ""
+        if did in dialogues and did not in used:
+            other.append({"step": "", "no": 0, "label": label(did), "dialogue": did,
+                          "trigger": f"Plays once per save when {names[r['id']]} is researched (ResearchIntros)",
+                          "repeat": False, "hint": None, "hintKey": ""})
+            used.add(did)
     for wt in [gd.get("world_tasks")] + list(gd.get("more_world_tasks") or []):
         for st in (wt or {}).get("stages") or []:
             if st.get("dialogue") and st["dialogue"] in dialogues and st["dialogue"] not in used:

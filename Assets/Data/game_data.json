@@ -1733,7 +1733,8 @@
       "icon_path": "TODO",
       "block": "first_fusion",
       "world": "world_physics",
-      "planned": true
+      "planned": true,
+      "intro_dialogue": "lattice_deuterium_extractor"
     },
     {
       "id": "cno_cycle",
@@ -1755,7 +1756,8 @@
       "icon_path": "TODO",
       "block": "first_fusion",
       "world": "world_physics",
-      "planned": true
+      "planned": true,
+      "intro_dialogue": "lattice_research_packs"
     },
     {
       "id": "fusion_ii",
@@ -1804,7 +1806,8 @@
       "icon_path": "TODO",
       "block": "stellar_forge",
       "world": "world_physics",
-      "planned": true
+      "planned": true,
+      "intro_dialogue": "lattice_photon_plasma"
     },
     {
       "id": "fusion_iii",
@@ -4423,7 +4426,8 @@
       "world": "world_physics",
       "track": "improvement",
       "advances_curve": false,
-      "planned": true
+      "planned": true,
+      "intro_dialogue": "lattice_fusion_stacking"
     },
     {
       "id": "fusion_stacking_2",
@@ -4531,7 +4535,8 @@
       "world": "world_physics",
       "track": "improvement",
       "advances_curve": false,
-      "planned": true
+      "planned": true,
+      "intro_dialogue": "lattice_spallation_stacking"
     },
     {
       "id": "spallation_stacking_2",
@@ -4639,7 +4644,8 @@
       "world": "world_physics",
       "track": "improvement",
       "advances_curve": false,
-      "planned": true
+      "planned": true,
+      "intro_dialogue": "lattice_decay_stacking"
     },
     {
       "id": "decay_stacking_2",
@@ -29439,6 +29445,53 @@
           "highlight_target": "",
           "action": ""
         }
+      ]
+    },
+    {
+      "_comment": "2026-12-05 Physics lattice L6: plays once per save when its research completes (ResearchIntros).",
+      "id": "lattice_deuterium_extractor",
+      "lines": [
+        { "speaker_name": "The Architect", "text": "The Deuterium Extractor draws Deuterium straight out of the fields. No Harvesters and no crafting in between.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" },
+        { "speaker_name": "The Architect", "text": "It is two tiles by three: two rows of quark fields and one row of lepton fields under it. Turn it until every tile sits on its field.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" }
+      ]
+    },
+    {
+      "_comment": "2026-12-05 Physics lattice L6: plays once per save when its research completes (ResearchIntros).",
+      "id": "lattice_research_packs",
+      "lines": [
+        { "speaker_name": "The Architect", "text": "Some research needs more than entropy. Stellar Forge waits for a pack of Lithium, Beryllium and Boron delivered to the Demon.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" },
+        { "speaker_name": "The Architect", "text": "Send them to the Demon as usual: they still sell, and each one counts toward the pack. A delivered pack stays delivered when you prestige.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" }
+      ]
+    },
+    {
+      "_comment": "2026-12-05 Physics lattice L6: plays once per save when its research completes (ResearchIntros).",
+      "id": "lattice_photon_plasma",
+      "lines": [
+        { "speaker_name": "The Architect", "text": "Photon Fields are in the Build menu now. They give Gamma Photons, the same light your Fusion Reactors give off.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" },
+        { "speaker_name": "The Architect", "text": "Heat Hydrogen with a Gamma Photon in the Atom Generator to make Plasma. Magnesium, Silicon, Sulfur and Argon each burn one in the Fusion Reactor's part slot.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" }
+      ]
+    },
+    {
+      "_comment": "2026-12-05 Physics lattice L6: plays once per save when its research completes (ResearchIntros).",
+      "id": "lattice_fusion_stacking",
+      "lines": [
+        { "speaker_name": "The Architect", "text": "Build a Fusion Reactor on top of another to stack them. A stack runs several fusion steps in one building: Helium and parts in, the heavier element out.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" },
+        { "speaker_name": "The Architect", "text": "A stack runs faster and draws less power than its layers would apart. Raise its Stack Efficiency in the building's panel to save more.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" },
+        { "speaker_name": "The Architect", "text": "Stacking research resets when you prestige, along with the buildings.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" }
+      ]
+    },
+    {
+      "_comment": "2026-12-05 Physics lattice L6: plays once per save when its research completes (ResearchIntros).",
+      "id": "lattice_spallation_stacking",
+      "lines": [
+        { "speaker_name": "The Architect", "text": "Spallation Chambers stack too. Each layer chips one more proton off: one heavy element and Neutron Flux in, an element several steps lighter out.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" }
+      ]
+    },
+    {
+      "_comment": "2026-12-05 Physics lattice L6: plays once per save when its research completes (ResearchIntros).",
+      "id": "lattice_decay_stacking",
+      "lines": [
+        { "speaker_name": "The Architect", "text": "Decay Chambers stack too. Each layer lets the nucleus decay once more; a full stack takes Uranium all the way down to Lead.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" }
       ]
     },
     {

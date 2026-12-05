@@ -65,6 +65,10 @@ namespace MobileIdleBuilder
                  "Survives prestige: ResearchDeliveries.")]
         public RecipeIngredient[] deliveries;
 
+        [Tooltip("Physics lattice L6: dialogue played once per save, the first time this research completes " +
+                 "(ResearchIntros). Empty = none.")]
+        public string introDialogueId;
+
         [Header("Unlocks")]
         public ItemSO[] unlocksItems;
         public RecipeSO[] unlocksRecipes;

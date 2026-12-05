@@ -36,6 +36,7 @@ MonoBehaviour:
   - type: 9
     value: 1
   deliveries: []
+  introDialogueId: lattice_spallation_stacking
   unlocksItems: []
   unlocksRecipes: []
   unlocksBuildings: []
