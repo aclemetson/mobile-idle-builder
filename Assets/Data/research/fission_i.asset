@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ResearchSO
   id: fission_i
   displayName: Breeder Reactor
-  description: The Fission Reactor breeds Uranium into Neptunium and Plutonium, the
-    first transuranics.
+  description: The Fission Reactor breeds Uranium into Neptunium and Plutonium, held
+    steady by Control rods.
   icon: {fileID: 0}
   branch: 1
   prerequisites:
@@ -33,14 +33,17 @@ MonoBehaviour:
   durationSeconds: 3600
   fieldCooldownMult: 1
   effects: []
+  deliveries: []
+  introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: 2f5ade56dc84849479196cd977a31212, type: 2}
   - {fileID: 11400000, guid: e641a470bcfe96d41a60bb21fda4e7ef, type: 2}
+  - {fileID: 11400000, guid: 757280d96f4f19e47b6504480a18bd96, type: 2}
   unlocksRecipes:
   - {fileID: 11400000, guid: 27b1ffd5a27fa1647b167ff73afaa115, type: 2}
   - {fileID: 11400000, guid: 4587cf12f86bb154e866675da181cac2, type: 2}
-  unlocksBuildings:
-  - {fileID: 11400000, guid: e4346b137e117ed4a80e2d84116dc0f8, type: 2}
+  - {fileID: 11400000, guid: 29dd8c467a7eaed458714d23c74e2fc7, type: 2}
+  unlocksBuildings: []
   unlocksGridExpansion: 0
   unlocksResearch:
   - {fileID: 11400000, guid: 2b649f01e3ad8b040b31fea0a5bc3909, type: 2}

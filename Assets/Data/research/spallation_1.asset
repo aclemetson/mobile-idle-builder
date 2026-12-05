@@ -19,7 +19,7 @@ MonoBehaviour:
   branch: 1
   prerequisites:
   - {fileID: 11400000, guid: b9331ed30290719499cca9cf3a6c9773, type: 2}
-  depthInTree: 15
+  depthInTree: 13
   block: metal_descent
   treeX: -1
   treeY: -1
@@ -27,11 +27,13 @@ MonoBehaviour:
   world: world_physics
   track: 0
   requiredUpgrades: []
-  costBaseCurrency: 6270000
+  costBaseCurrency: 4220000
   costPrestigeCurrency: 0
   durationSeconds: 1200
   fieldCooldownMult: 1
   effects: []
+  deliveries: []
+  introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: 0cf2a132d6616cd46b0b092934a80a1c, type: 2}
   - {fileID: 11400000, guid: e84d6bf8f3fdf014bb7cea6c09b00bf4, type: 2}

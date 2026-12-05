@@ -19,9 +19,9 @@ MonoBehaviour:
   tier: 2
   category: 8
   inputs:
-  - item: {fileID: 11400000, guid: 4236c7094747bed418dfcc0397e20a57, type: 2}
-    quantity: 1
-  - item: {fileID: 11400000, guid: 06518bba2d1ed46478d8250e3ed0edcb, type: 2}
+  - item: {fileID: 11400000, guid: ffbf17ea0335f1f4a95224f9f5aec3ae, type: 2}
+    quantity: 2
+  - item: {fileID: 11400000, guid: 614e0715ea3a5694a90f42648a84969e, type: 2}
     quantity: 1
   neutronAdjustment: []
   outputItem: {fileID: 11400000, guid: 645e50d6505ef684bb44d92ee861a907, type: 2}
@@ -36,6 +36,8 @@ MonoBehaviour:
   openingChain: 0
   evolvesFrom: 
   evolveGenerations: 0
+  stackOf: 
+  minStack: 1
   powerCostIsDynamic: 0
   fixedPowerCostEV: 130
   validBuildings:
@@ -45,6 +47,6 @@ MonoBehaviour:
   requiredResearch: {fileID: 11400000, guid: c8c4e378306357d438114906aeacff30, type: 2}
   unlocksResearch: {fileID: 0}
   isSimplified: 0
-  simplificationNote: 
+  simplificationNote: Two Magnesium nuclei fuse behind a Tungsten wall.
   heat: 0
   loopEntropy: 0

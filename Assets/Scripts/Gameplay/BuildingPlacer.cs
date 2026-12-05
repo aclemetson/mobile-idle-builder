@@ -51,7 +51,8 @@ namespace MobileIdleBuilder
                                   int? outputDirection = null, int rotation = 0, bool flipped = false,
                                   int speedLevel = 1, int storageLevel = 1, int inputLevel = 1,
                                   int[] portFilters = null, int stackSize = 1, int[] storageTargets = null,
-                                  bool keepOutput = false)
+                                  bool keepOutput = false, bool inputOff = false,
+                                  int stackHeight = 1, int stackLevel = 1)
         {
             int fw = 1, fh = 1;
             var baseFootprint = new UnityEngine.Vector2Int(1, 1);
@@ -111,7 +112,14 @@ namespace MobileIdleBuilder
             });
 
             int   recipeId  = recipe != null ? recipe.recipeId      : -1;
-            float craftTime = recipe != null ? recipe.baseCraftTime : 1f;
+            // A stackable building (Physics lattice L3) keeps its layers and efficiency level on one entity.
+            if (StackRules.IsStackable(building))
+                _em.AddComponentData(entity, new BuildingStack
+                {
+                    Height = Mathf.Clamp(stackHeight, 1, building.stackCap),
+                    Level  = Mathf.Clamp(stackLevel, 1, StackRules.MaxEfficiencyLevel(building))
+                });
+            float craftTime = recipe != null ? StackRules.CraftTime(recipe, building, stackLevel) : 1f;
 
             _em.SetComponentData(entity, new RecipeProcessData
             {
@@ -214,7 +222,7 @@ namespace MobileIdleBuilder
             {
                 _em.AddComponentData(entity, new PowerConsumer
                 {
-                    DrawEV = BuildingSO.PowerDrawFor(building, speedLevel, recipe)
+                    DrawEV = StackRules.DrawEV(building, speedLevel, recipe, stackLevel)
                 });
                 _em.AddComponentData(entity, new PowerStatus { IsConnected = 0, ThrottleRatio = 0f });
             }
@@ -237,6 +245,8 @@ namespace MobileIdleBuilder
                 {
                     Reach = building.reachTiles, BaseReach = building.reachTiles, Keep = (byte)(keepOutput ? 1 : 0), AtpPerCraft = building.atpPerCraft
                 });
+
+            if (inputOff) _em.AddComponentData(entity, new InputOff());
 
             if (hasPorts)
             {

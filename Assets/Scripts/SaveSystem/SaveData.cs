@@ -115,6 +115,14 @@ namespace MobileIdleBuilder
         // Delivery tasks of the other worlds (Metallurgy, Engineering: 2026-11-23), one entry per world. The Chemistry
         // gate keeps the fields above. Survive prestige the same way.
         public List<WorldTaskProgressData> worldTaskSets = new();
+        // Research deliveries (Physics lattice L5, ResearchDeliveries): items delivered to the Demon toward a research's
+        // pack, keyed "researchId|itemId". Survive prestige like the world tasks (a pack is delivered once).
+        public List<string> researchDeliveryKeys      = new();
+        public List<int>    researchDeliveryValues    = new(); // parallel to researchDeliveryKeys
+        // Research intro dialogues already played (lattice L6, ResearchIntros): research ids. Survive prestige, so
+        // each plays once per save. researchIntroVersion 0 = not yet migrated (research done before it existed).
+        public List<string> researchIntrosSeen        = new();
+        public int          researchIntroVersion      = 0;
         // Ascension (2026-11-23, AscensionRules): survive prestige and Ascension.
         public int          ascensionCount            = 0;
         public long         megastructureMaterial     = 0;
@@ -305,7 +313,10 @@ namespace MobileIdleBuilder
         public int[] portFilters;     // Filter rules [facing, itemId, …] (PortFilterRules); null = none / defaults
         public int   stackSize;       // stream stack setting (StreamStack, Chemistry producers) 1-5; 0 = 1 (older saves)
         public bool  keepOutput;      // living worlds: spare items go to the inventory instead of the Demon
+        public int   stackHeight;     // Physics lattice L3: layers of a stackable building (BuildingStack); 0 = 1
+        public int   stackLevel;      // its stack efficiency level; 0 = 1
         public int[] storageTargets;  // Storage loop list [itemId, count, …] (StorageRules); null = none
+        public bool  inputOff;        // switched off in the inspector: takes no input (InputOff)
     }
 
     [Serializable]

@@ -157,6 +157,14 @@ namespace MobileIdleBuilder
             WallGate.LockText(research, ShopLevel,
                 id => System.Array.Find(PersistentUpgradeService.All, u => u.id == id)?.displayName ?? id);
 
+        /// <summary>False while <paramref name="research"/>'s pack is not yet delivered to the Demon (lattice L5).</summary>
+        public bool DeliveriesMet(ResearchSO research) =>
+            ResearchDeliveries.IsDone(SaveManager.Instance?.Current, research);
+
+        /// <summary>"Deliver to the Demon: Lithium 3/20, ..." while the pack is missing, else null.</summary>
+        public string DeliveryText(ResearchSO research) =>
+            ResearchDeliveries.LockText(SaveManager.Instance?.Current, research);
+
         static int ShopLevel(string id) => PersistentUpgradeService.Instance?.GetLevel(id) ?? 0;
 
         /// <summary>
@@ -306,6 +314,7 @@ namespace MobileIdleBuilder
             if (IsUnlocked(research.id) || IsActive(research.id)) return false;
             if (!WorldOpen(research)) return false;
             if (!ShopGateMet(research)) return false;
+            if (!DeliveriesMet(research)) return false;
 
             if (research.prerequisites != null)
             {

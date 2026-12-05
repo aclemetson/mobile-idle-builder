@@ -19,9 +19,11 @@ MonoBehaviour:
   tier: 2
   category: 8
   inputs:
-  - item: {fileID: 11400000, guid: 51f867538a1670e4e981f8d03a51aa51, type: 2}
+  - item: {fileID: 11400000, guid: a23e5b9e76e088e4493537f741bcce74, type: 2}
     quantity: 1
-  - item: {fileID: 11400000, guid: 06518bba2d1ed46478d8250e3ed0edcb, type: 2}
+  - item: {fileID: 11400000, guid: 029e7a65cdb493b44bdde7f91055319a, type: 2}
+    quantity: 1
+  - item: {fileID: 11400000, guid: 27311c642d5f3e24b997dd140d37651c, type: 2}
     quantity: 1
   neutronAdjustment: []
   outputItem: {fileID: 11400000, guid: 55585eeeadbafda4aa27cffdaeccfce5, type: 2}
@@ -36,6 +38,8 @@ MonoBehaviour:
   openingChain: 0
   evolvesFrom: 
   evolveGenerations: 0
+  stackOf: 
+  minStack: 1
   powerCostIsDynamic: 0
   fixedPowerCostEV: 100
   validBuildings:
@@ -45,6 +49,6 @@ MonoBehaviour:
   requiredResearch: {fileID: 11400000, guid: aa95324a2c40e2643bd3f4ce1fcd024a, type: 2}
   unlocksResearch: {fileID: 0}
   isSimplified: 0
-  simplificationNote: 
+  simplificationNote: Neon and Oxygen fuse in a burning shell.
   heat: 0
   loopEntropy: 0

@@ -90,6 +90,7 @@ MonoBehaviour:
   placementRule: 0
   compatibleAdjacentCategories: 
   compatibleFields: []
+  fieldLayout: []
   world: 
   entropyCost: 0
   baseMaxOutputItems: 0
@@ -121,6 +122,9 @@ MonoBehaviour:
     costBaseCurrency: 600
     costPrestigeCurrency: 0
   inputUpgradeLevels: []
+  stackCap: 0
+  stackEffect: 0
+  stackEfficiencyLevels: []
   hasSpecialUpgrade: 0
   specialUpgrade: {fileID: 0}
   requiredResearch: {fileID: 0}

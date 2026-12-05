@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ResearchSO
   id: mid_elements
   displayName: Neon Burning
-  description: Neon burning climbs to Magnesium, Aluminum and Silicon, the last delivery
-    before Chemistry.
+  description: 'The Photon field, and Plasma from Hydrogen and its light: Magnesium
+    from two Carbon and Silicon from Oxygen and Carbon burn inside it.'
   icon: {fileID: 0}
   branch: 4
   prerequisites:
@@ -33,14 +33,19 @@ MonoBehaviour:
   durationSeconds: 300
   fieldCooldownMult: 1
   effects: []
+  deliveries: []
+  introDialogueId: lattice_photon_plasma
   unlocksItems:
   - {fileID: 11400000, guid: ffbf17ea0335f1f4a95224f9f5aec3ae, type: 2}
   - {fileID: 11400000, guid: 31333edf10e38474c90fafe8f7d578e3, type: 2}
   - {fileID: 11400000, guid: e9d4fd82ea10f0747bcd10d5cc822c97, type: 2}
+  - {fileID: 11400000, guid: 27311c642d5f3e24b997dd140d37651c, type: 2}
   unlocksRecipes:
   - {fileID: 11400000, guid: 3aa75351a59a7df458d9ce4ab5cf936e, type: 2}
   - {fileID: 11400000, guid: 2bf96794b3af2ae4e93b5eab183e17a0, type: 2}
   - {fileID: 11400000, guid: c216c34d551829b46ac369db8907609c, type: 2}
+  - {fileID: 11400000, guid: a76c030f561ebfb41817ecf0e66a070d, type: 2}
+  - {fileID: 11400000, guid: bc2922097f153f241abbebe1e40cddcc, type: 2}
   unlocksBuildings: []
   unlocksGridExpansion: 0
   unlocksResearch:

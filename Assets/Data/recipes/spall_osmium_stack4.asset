@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad0a1c9f670886948bbbd2f31ea5750e, type: 3}
+  m_Name: spall_osmium_stack4
+  m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.RecipeSO
+  id: spall_osmium_stack4
+  displayName: Osmium
+  methodLabel: Stack of 4
+  recipeId: 484
+  tier: 3
+  category: 3
+  inputs:
+  - item: {fileID: 11400000, guid: 0cf2a132d6616cd46b0b092934a80a1c, type: 2}
+    quantity: 1
+  - item: {fileID: 11400000, guid: 9ed2d41038c24bc4488c06a168a1d6a0, type: 2}
+    quantity: 4
+  neutronAdjustment: []
+  outputItem: {fileID: 11400000, guid: d275487ee1618bd4db239f1eca3ce7e9, type: 2}
+  outputQuantity: 1
+  byproducts:
+  - item: {fileID: 11400000, guid: 7b87185ea0bd04c459c841407cad7496, type: 2}
+    quantity: 4
+  baseCraftTime: 96
+  manualCraftTime: 96
+  collectorSeconds: 0
+  atpPerMinute: 0
+  openingChain: 0
+  evolvesFrom: 
+  evolveGenerations: 0
+  stackOf: spall_osmium
+  minStack: 4
+  powerCostIsDynamic: 0
+  fixedPowerCostEV: 150
+  validBuildings:
+  - {fileID: 11400000, guid: 89772d87e649bbe4e998b5f20469f43d, type: 2}
+  canCraftManually: 0
+  knownFromStart: 0
+  requiredResearch: {fileID: 11400000, guid: 0cfd34920e495da4782d7cfc42b81da8, type: 2}
+  unlocksResearch: {fileID: 0}
+  isSimplified: 1
+  simplificationNote: A stack of 4 folds 4 layers into one building.
+  heat: 0
+  loopEntropy: 0

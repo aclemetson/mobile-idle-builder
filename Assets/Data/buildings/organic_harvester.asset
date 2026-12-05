@@ -59,6 +59,7 @@ MonoBehaviour:
   compatibleAdjacentCategories: 
   compatibleFields:
   - Organic
+  fieldLayout: []
   world: world_biology
   entropyCost: 500000
   baseMaxOutputItems: 20
@@ -110,6 +111,9 @@ MonoBehaviour:
     costBaseCurrency: 384000000
     costPrestigeCurrency: 0
   inputUpgradeLevels: []
+  stackCap: 0
+  stackEffect: 0
+  stackEfficiencyLevels: []
   hasSpecialUpgrade: 0
   specialUpgrade: {fileID: 0}
   requiredResearch: {fileID: 11400000, guid: e36ccaa76eca72c44a8fc5f975b07bad, type: 2}

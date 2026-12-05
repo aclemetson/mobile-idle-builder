@@ -21,6 +21,10 @@ MonoBehaviour:
   inputs:
   - item: {fileID: 11400000, guid: ae97d5b34020944489d374a606b1cc39, type: 2}
     quantity: 1
+  - item: {fileID: 11400000, guid: 9ed2d41038c24bc4488c06a168a1d6a0, type: 2}
+    quantity: 1
+  - item: {fileID: 11400000, guid: 757280d96f4f19e47b6504480a18bd96, type: 2}
+    quantity: 1
   neutronAdjustment: []
   outputItem: {fileID: 11400000, guid: 2f5ade56dc84849479196cd977a31212, type: 2}
   outputQuantity: 1
@@ -34,6 +38,8 @@ MonoBehaviour:
   openingChain: 0
   evolvesFrom: 
   evolveGenerations: 0
+  stackOf: 
+  minStack: 1
   powerCostIsDynamic: 0
   fixedPowerCostEV: 300
   validBuildings:
@@ -43,7 +49,7 @@ MonoBehaviour:
   requiredResearch: {fileID: 11400000, guid: 303aa09e9783ce3498c0964e8cd01eb2, type: 2}
   unlocksResearch: {fileID: 0}
   isSimplified: 1
-  simplificationNote: U-238 captures one of the reactor's own neutrons and beta-decays
-    to Np-239.
+  simplificationNote: U-238 captures a neutron from the flux, held steady by a control
+    rod, and beta-decays to Np-239.
   heat: 0
   loopEntropy: 0

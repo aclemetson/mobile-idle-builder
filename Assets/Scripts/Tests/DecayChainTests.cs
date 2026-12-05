@@ -19,7 +19,7 @@ namespace MobileIdleBuilder.Tests
     {
         [Serializable] class GdIng      { public string item; public int quantity; }
         [Serializable] class GdItem     { public string id; public string category; public int atomic_number; public int atomic_mass; public string decay_type; public float base_sell_value; }
-        [Serializable] class GdRecipe   { public string id; public string output_item; public List<GdIng> inputs; public List<GdIng> byproducts; public List<string> valid_buildings; public string required_research; }
+        [Serializable] class GdRecipe   { public string id; public string stack_of; public string output_item; public List<GdIng> inputs; public List<GdIng> byproducts; public List<string> valid_buildings; public string required_research; }
         [Serializable] class GdBuilding { public string id; public bool assignable_outputs; public List<string> supported_recipes; }
         [Serializable] class GameData   { public List<GdItem> items; public List<GdRecipe> recipes; public List<GdBuilding> buildings; }
 
@@ -33,7 +33,9 @@ namespace MobileIdleBuilder.Tests
             _items = _gd.items.ToDictionary(i => i.id);
         }
 
-        IEnumerable<GdRecipe> In(string building) => _gd.recipes.Where(r => r.valid_buildings.Contains(building));
+        // plain recipes: a stack (lattice L4) folds several of them into one craft
+        IEnumerable<GdRecipe> In(string building) =>
+            _gd.recipes.Where(r => r.valid_buildings.Contains(building) && string.IsNullOrEmpty(r.stack_of));
 
         [Test]
         public void EveryElementFromThalliumToProtactinium_ComesFromTheDecayChamber()

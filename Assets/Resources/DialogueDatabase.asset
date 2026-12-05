@@ -217,6 +217,18 @@ MonoBehaviour:
     dialogue: {fileID: 11400000, guid: a5540aeff9bc6ae4b9ffec407e63040c, type: 2}
   - id: intro_cyclotron
     dialogue: {fileID: 11400000, guid: c8010d473d24e3f41bd40323248be0c9, type: 2}
+  - id: lattice_deuterium_extractor
+    dialogue: {fileID: 11400000, guid: a5575ac4366f2f249b9e90035b0241ee, type: 2}
+  - id: lattice_research_packs
+    dialogue: {fileID: 11400000, guid: efe310d39f0597f418d6833be9f260c0, type: 2}
+  - id: lattice_photon_plasma
+    dialogue: {fileID: 11400000, guid: c253111dcf6b0cb45a26141857c70dd2, type: 2}
+  - id: lattice_fusion_stacking
+    dialogue: {fileID: 11400000, guid: 440f2a4a0d0233a4e82179777c9c93aa, type: 2}
+  - id: lattice_spallation_stacking
+    dialogue: {fileID: 11400000, guid: dfc209ab77f34854798229058e4d1513, type: 2}
+  - id: lattice_decay_stacking
+    dialogue: {fileID: 11400000, guid: 4345bf7ad6cffbb4aa7af0a8c4700a38, type: 2}
   - id: pve_intro
     dialogue: {fileID: 11400000, guid: 8ef996e5c833b8f4598e578d99e2234f, type: 2}
   - id: pve_intro_weekly

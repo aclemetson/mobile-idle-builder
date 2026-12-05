@@ -321,6 +321,7 @@ namespace MobileIdleBuilder
         [ReadOnly] private ComponentLookup<RecipeProcessData>       _recipes;
         [ReadOnly] private ComponentLookup<EntropySinkTag>          _sinks;
         [ReadOnly] private ComponentLookup<StorageTag>              _storages;
+        [ReadOnly] private ComponentLookup<InputOff>                _inputOff;
         [ReadOnly] private BufferLookup<RecipeInputSlot>            _recipeInputs;
         [ReadOnly] private BufferLookup<PlacedPortData>             _ports;
         [ReadOnly] private BufferLookup<OutputPortFilter>           _filters;
@@ -344,6 +345,7 @@ namespace MobileIdleBuilder
             _recipes         = state.GetComponentLookup<RecipeProcessData>(true);
             _sinks           = state.GetComponentLookup<EntropySinkTag>(true);
             _storages        = state.GetComponentLookup<StorageTag>(true);
+            _inputOff        = state.GetComponentLookup<InputOff>(true);
             _recipeInputs    = state.GetBufferLookup<RecipeInputSlot>(true);
             _ports           = state.GetBufferLookup<PlacedPortData>(true);
             _filters         = state.GetBufferLookup<OutputPortFilter>(true);
@@ -366,6 +368,7 @@ namespace MobileIdleBuilder
             _recipes.Update(ref state);
             _sinks.Update(ref state);
             _storages.Update(ref state);
+            _inputOff.Update(ref state);
             _recipeInputs.Update(ref state);
             _ports.Update(ref state);
             _filters.Update(ref state);
@@ -826,7 +829,7 @@ namespace MobileIdleBuilder
                 {
                     int2 cell = AdjacentCell(seg.Cell, dir);
                     if (!_map.BuildingAt.TryGetValue(cell, out Entity bldg)) continue;
-                    if (_sinks.HasComponent(bldg)) continue;
+                    if (_sinks.HasComponent(bldg) || _inputOff.HasComponent(bldg)) continue;
                     if (!HasMatchingPort(bldg, cell, dir, PortType.Input)) continue;
 
                     // A Storage takes only what the stream ending at it delivers (its input is that stream's mouth).
@@ -938,6 +941,8 @@ namespace MobileIdleBuilder
         /// </summary>
         private InputDecision DecideDeposit(Entity tail, Entity bldg, int itemID, int qty)
         {
+            // Switched off by the player: takes nothing, so the item goes to another input or waits.
+            if (_inputOff.HasComponent(bldg)) return InputDecision.Wait;
             var inputBuf = _inputs[bldg];
             int cap      = _configs[bldg].InputCapacity;
             // A stream stack goes in whole (StreamStackRules.HasRoomFor): it counts as full once the last unit

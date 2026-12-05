@@ -87,7 +87,9 @@ namespace MobileIdleBuilder
         // Chemistry crystals without a kind of their own yet (CrystalStructure, 2026-12-04). Appended: serialized ints stay put.
         SaltCubes,          // Compound Synthesizer: salt cubes locking together
         Honeycomb,          // Catalytic Reactor: hexagonal columns round a hot core
-        CarbonRing          // Organic Synthesizer: six crystals and their shared electrons
+        CarbonRing,         // Organic Synthesizer: six crystals and their shared electrons
+        // Physics lattice L2 (2026-12-05). Appended: serialized ints stay put.
+        DeuteriumExtractor  // quark wells and a lepton orbit drawn into one Deuterium (EnergyConstructStructure)
     }
 
     /// <summary>

@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad0a1c9f670886948bbbd2f31ea5750e, type: 3}
+  m_Name: control_rod
+  m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.RecipeSO
+  id: control_rod
+  displayName: Control Rod
+  methodLabel: 
+  recipeId: 414
+  tier: 3
+  category: 7
+  inputs:
+  - item: {fileID: 11400000, guid: 7ccf03d0ad1be2d4a9a061bbe7f99d2d, type: 2}
+    quantity: 1
+  - item: {fileID: 11400000, guid: 4d06a5ac69529a348ba53b0c7f8f7bb9, type: 2}
+    quantity: 1
+  neutronAdjustment: []
+  outputItem: {fileID: 11400000, guid: 757280d96f4f19e47b6504480a18bd96, type: 2}
+  outputQuantity: 1
+  byproducts: []
+  baseCraftTime: 20
+  manualCraftTime: 20
+  collectorSeconds: 0
+  atpPerMinute: 0
+  openingChain: 0
+  evolvesFrom: 
+  evolveGenerations: 0
+  stackOf: 
+  minStack: 1
+  powerCostIsDynamic: 0
+  fixedPowerCostEV: 30
+  validBuildings:
+  - {fileID: 11400000, guid: a6884992fc287db43896dc3de5c78638, type: 2}
+  canCraftManually: 0
+  knownFromStart: 0
+  requiredResearch: {fileID: 11400000, guid: 303aa09e9783ce3498c0964e8cd01eb2, type: 2}
+  unlocksResearch: {fileID: 0}
+  isSimplified: 1
+  simplificationNote: Boron for neutron capture in a Silver alloy.
+  heat: 0
+  loopEntropy: 0

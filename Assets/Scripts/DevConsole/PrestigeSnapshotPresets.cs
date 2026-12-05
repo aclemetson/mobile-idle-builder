@@ -98,6 +98,7 @@ namespace MobileIdleBuilder.Dev
             save.worldTutorials = new List<WorldTutorialSaveData>();
             BlockStartPresets.OpenWorlds(save, snap.Worlds.ToList(), snap.Sites, worlds, worked.Contains);
             BlockStartPresets.ResetDeliveryTasks(save);
+            BlockStartPresets.MarkResearchedEarlier(save, snap.ResearchedEver);   // packs and intros of earlier runs
 
             // The shop tiers the earlier runs opened (they stay open after a prestige), so the upgrades can be bought.
             var oxygen = System.Array.Find(db?.allResearch ?? System.Array.Empty<ResearchSO>(),

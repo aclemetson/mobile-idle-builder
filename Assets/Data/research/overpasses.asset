@@ -35,6 +35,8 @@ MonoBehaviour:
   effects:
   - type: 3
     value: 4
+  deliveries: []
+  introDialogueId: 
   unlocksItems: []
   unlocksRecipes: []
   unlocksBuildings: []

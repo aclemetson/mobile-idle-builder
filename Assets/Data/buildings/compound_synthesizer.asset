@@ -62,6 +62,7 @@ MonoBehaviour:
   placementRule: 0
   compatibleAdjacentCategories: 
   compatibleFields: []
+  fieldLayout: []
   world: world_chemistry
   entropyCost: 10000
   baseMaxOutputItems: 20
@@ -133,6 +134,9 @@ MonoBehaviour:
     maxInputItems: 24000
     costBaseCurrency: 17920000
     costPrestigeCurrency: 0
+  stackCap: 0
+  stackEffect: 0
+  stackEfficiencyLevels: []
   hasSpecialUpgrade: 0
   specialUpgrade: {fileID: 0}
   requiredResearch: {fileID: 11400000, guid: 3715d00d16193fd4bba40a31aa510d65, type: 2}

@@ -60,7 +60,7 @@ namespace MobileIdleBuilder.Tests
                 .ToDictionary(r => r.id);
             var expected = new Dictionary<string, (string, int)[]>
             {
-                ["explosive_burning"]    = new[] { ("research_overdrive", 2), ("entropy_echo", 1) },
+                // Titanium (explosive_burning) is no longer gated: since the lattice it falls with Iron (owner 2026-12-05)
                 ["prebiotic_nitrogen"]   = new[] { ("spring_pressure", 2) },
                 ["radioactive_isotopes"] = new[] { ("fission_yield", 2) },
                 ["phosphorus_chemistry"] = new[] { ("catalysis", 2) },

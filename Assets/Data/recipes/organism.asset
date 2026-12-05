@@ -32,6 +32,8 @@ MonoBehaviour:
   openingChain: 0
   evolvesFrom: eukaryotic_cell
   evolveGenerations: 30
+  stackOf: 
+  minStack: 1
   powerCostIsDynamic: 0
   fixedPowerCostEV: 0
   validBuildings:

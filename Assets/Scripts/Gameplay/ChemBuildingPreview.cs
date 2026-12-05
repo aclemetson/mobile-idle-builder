@@ -45,6 +45,7 @@ namespace MobileIdleBuilder
         {
             (BuildingStructureKind.Harvester, "Harvester", 1, 1),
             (BuildingStructureKind.NucleonHarvester, "Nucleon\nHarvester", 2, 1),
+            (BuildingStructureKind.DeuteriumExtractor, "Deuterium\nExtractor", 2, 3),
             (BuildingStructureKind.StrongForceCombiner, "Strong Force\nCombiner", 2, 1),
             (BuildingStructureKind.BasicGenerator, "Basic\nGenerator", 1, 1),
             (BuildingStructureKind.PowerRelay, "Power Relay", 1, 2),

@@ -6,7 +6,7 @@ shop adds a few percent. So each wall's research now needs the shop levels the I
 it (docs/balance/item-timeline-plan.json walls); the player prestiges at the wall until they can buy them
 (ResearchService.CanPurchase, WallGate). Shop levels survive prestige, so a gate stays open once passed.
 
-Gated: every wall from Titanium to the Dyson Node (Physics past Silicon, Chemistry, then Biology, Metallurgy and
+Gated: every wall from Hydrogen Cyanide to the Dyson Node (Titanium until 2026-12-05) (Physics past Silicon, Chemistry, then Biology, Metallurgy and
 Engineering since P6 F). Oxygen, Sodium and Silicon keep r1's tuned economic walls. The later worlds' levels
 come from the run simulation, not a hand playtest yet (the owner's later-stage test).
 
@@ -25,7 +25,8 @@ from gamedata_edit import GameData  # noqa: E402
 # 0.6x takes ~24 runs and ~29 days, near the timeline's day 30, without raising prestige_currency_scale (which would
 # shift r1's tuned Physics runs). Item Timeline levels in comments.
 GATES = {
-    "explosive_burning":    ("titanium",        [("research_overdrive", 2), ("entropy_echo", 1)]),   # RO 3, Echo 1
+    # Titanium (explosive_burning, RO 2 + Echo 1) dropped 2026-12-05 (owner): since the Physics lattice it comes after
+    # the descent, in the same run as Iron, and its levels are owned from run 11, so it no longer walled anything.
     "prebiotic_nitrogen":   ("hydrogen_cyanide", [("spring_pressure", 2)]),                         # 2
     "radioactive_isotopes": ("lead",            [("fission_yield", 2)]),                            # 2
     "phosphorus_chemistry": ("phosphoric_acid", [("catalysis", 2)]),                                # 3
@@ -51,7 +52,8 @@ GATES = {
 REPRICE = {
     "energy_currency": 74_500_000,    # was 884M: a 534 min grind (ATP)
     "spallation_11":   25_500_000,    # was 70.8M: 125 min (Copper)
-    "decay_branches":   4_540_000,    # was 6.27M: 69 min
+    "decay_branches":   2_920_000,    # was 6.27M: 69 min; 4.54M until the Physics lattice (2026-12-05) moved the
+                                      # descent before Explosive Burning (scripts/physics_lattice.py rescaled it)
     # P6 F: past ATP every node whose grind in the first run that reaches it passed 55 min, priced for ~50 min and
     # iterated with the gated run plan until it settled (prices move net worth, so prestige currency). Never below a
     # prerequisite (base_metals stays at ore_prospecting's price, a 68 min gap). Deep Physics is left alone: optional.
