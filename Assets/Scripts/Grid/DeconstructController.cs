@@ -275,7 +275,7 @@ namespace MobileIdleBuilder
             // A belt tail that fed this building now feeds something else or nothing: redraw it (#223).
             conveyorVisualizer?.RefreshAll();
             ApplyRefund(spent, refund, discount);
-            if (refund > 0) InventoryPopupController.Notify("entropy", (int)System.Math.Min(refund, int.MaxValue));
+            if (refund > 0) InventoryPopupController.NotifyEntropy(refund);
             ClearHover();
             SaveManager.Instance?.SaveLocal();
             GameLogger.Develop($"[Deconstruct] Removed building at ({fx},{fy}), refund {refund} of {spent}.");

@@ -113,6 +113,10 @@ Entropy, prestige, crystals and power are single-colour glyphs in a small custom
 
 To change a shape, edit `ICONS` in `scripts/currency_icons/build_font.py` (24x24 grid, y down; `solid()` / `hole()` set the winding), run it (needs `pip install fonttools`), then run **MobileIdleBuilder > Build Currency Icon Font**. That bakes a static SDF asset, `Assets/Fonts/CurrencyIcons SDF.asset`, and wires it into `gamePanelSettings`. A new symbol must be one the default font lacks (check `FontAsset.HasCharacter`), or it never reaches the fallback. Check the result at 13px in the running game.
 
+## Floating popups (world text)
+
+The "+N" labels that rise over the map (`InventoryPopupController`: entropy from the Demon, sales and refunds, items collected by hand, field taps) use **Exo 2 Bold** (SIL OFL, `Assets/Fonts/Exo2-Bold.ttf` + `Exo2-OFL.txt`), baked as a dynamic TMP asset `Assets/Resources/Fonts/Exo2-Bold SDF.asset` (loaded by path, no scene wiring) with `CurrencyIcons TMP SDF` as its fallback for the currency glyphs. Entropy reads "◈ +12.3K" in entropy cyan `#00E5FF` (`NotifyEntropy`), items in light cyan `#E0F7FA`, field taps in their field colour (lightened). Each colour gets one shared material: a thin `--color-background` outline plus a soft glow in the label's colour. The mobile SDF shader has no glow pass, so the glow is a centred underlay (dilate 0.45, softness 0.7, alpha 0.6). The HUD itself still uses the default font.
+
 ## Reference implementations
 
 ### Conveyor "quantum field" lattice (belts)

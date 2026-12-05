@@ -15,6 +15,8 @@ namespace MobileIdleBuilder
     ///   2. While IsPlacing, a ghost tile follows the pointer.
     ///      Cyan = valid cell.  Red = occupied, out of bounds, or wrong field type.
     ///   3. Player taps a valid cell → building is placed (with optional output-selector for fields).
+    ///      Build mode stays on with the same building and orientation, so several can go down in a row
+    ///      (<see cref="KeepsBuilding"/>): it ends when the next one can't be afforded, and during the tutorial.
     ///   4. CancelPlacement() exits at any point (cancel button or Escape).
     ///
     /// Port-layout buildings (those with BuildingSO.ports defined):
@@ -289,6 +291,12 @@ namespace MobileIdleBuilder
         /// <summary>True while a placed building is being moved (edit mode is a kind of placement).</summary>
         public bool IsEditing => IsPlacing && _editEntity != Entity.Null;
 
+        // The field cells under an edited harvester that move with it, sorted like FootprintCells; null when it moves alone.
+        private List<Vector2Int> _carryFields;
+
+        /// <summary>True while an edited harvester takes the field (or quark pair) under it along.</summary>
+        public bool IsCarryingFields => IsEditing && _carryFields != null;
+
         /// <summary>Raised when placement mode begins (true) or ends (false).</summary>
         public event Action<bool> OnPlacingChanged;
 
@@ -338,7 +346,9 @@ namespace MobileIdleBuilder
         /// building's own cell with its current orientation; ✓ moves it there, Cancel leaves it where it
         /// was, and the bar's Remove button deletes it after a confirmation. Moving is free.
         /// </summary>
-        public bool BeginEdit(Entity entity)
+        /// <param name="withFields">Take the field tiles under a harvester (or extractor) along; see
+        /// <see cref="CanCarryFields"/>. The building and its fields then move as one.</param>
+        public bool BeginEdit(Entity entity, bool withFields = false)
         {
             var world = World.DefaultGameObjectInjectionWorld;
             if (world == null || !world.IsCreated) return false;
@@ -379,6 +389,7 @@ namespace MobileIdleBuilder
                 ? em.GetComponentData<OutputDirectionData>(entity).Direction : -1;
             _editRecipeId        = em.HasComponent<RecipeProcessData>(entity)
                 ? em.GetComponentData<RecipeProcessData>(entity).RecipeID : -1;
+            _carryFields         = withFields ? FieldCellsUnder(building, _editOrigin, _editOriginFootprint) : null;
 
             BeginPlacementCore(new BuildingEntry { building = building }, null);
 
@@ -431,6 +442,54 @@ namespace MobileIdleBuilder
             return true;
         }
 
+        /// <summary>
+        /// True when holding <paramref name="entity"/> should ask whether its field goes too: a harvester (or
+        /// extractor) standing on fields, outside the tutorial. <paramref name="name"/> is the building's name.
+        /// </summary>
+        public bool CanCarryFields(Entity entity, out string name)
+        {
+            name = null;
+            var world = World.DefaultGameObjectInjectionWorld;
+            if (world == null || !world.IsCreated || (SaveManager.Instance?.Current?.tutorial?.isActive ?? false)) return false;
+            var em = world.EntityManager;
+            if (!em.Exists(entity) || !em.HasComponent<BuildingData>(entity) || !em.HasComponent<GridPosition>(entity)) return false;
+            var building = FindBuilding(em.GetComponentData<BuildingData>(entity).BuildingType);
+            if (building == null) return false;
+            var cell = em.GetComponentData<GridPosition>(entity).Cell;
+            var fp   = em.HasComponent<BuildingFootprint>(entity) ? em.GetComponentData<BuildingFootprint>(entity) : default;
+            var size = new Vector2Int(Mathf.Max(1, fp.Width), Mathf.Max(1, fp.Height));
+            if (FieldCellsUnder(building, new Vector2Int(cell.x, cell.y), size) == null) return false;
+            name = building.DisplayName;
+            return true;
+        }
+
+        /// <summary>
+        /// The field cells under a harvester's footprint (x, then y, as <see cref="FootprintCells"/> lists them), or
+        /// null unless it is a harvester standing on a field in every tile.
+        /// </summary>
+        private static List<Vector2Int> FieldCellsUnder(BuildingSO b, Vector2Int origin, Vector2Int size)
+        {
+            if (b == null || b.placementRule != PlacementRule.MustBeOnField) return null;
+            var cells = FootprintCellsOf(origin, size);
+            return cells.TrueForAll(c => FieldGenerator.GetFieldAt(c.x, c.y) != null) ? cells : null;
+        }
+
+        /// <summary>Every cell of a <paramref name="size"/> footprint anchored at <paramref name="origin"/>, x then y.</summary>
+        internal static List<Vector2Int> FootprintCellsOf(Vector2Int origin, Vector2Int size)
+        {
+            var cells = new List<Vector2Int>(size.x * size.y);
+            for (int dx = 0; dx < size.x; dx++)
+                for (int dy = 0; dy < size.y; dy++)
+                    cells.Add(new Vector2Int(origin.x + dx, origin.y + dy));
+            return cells;
+        }
+
+        internal static string MoveChoiceTitle(string name) => Loc.Ui("Move {0}", name);
+        internal static string MoveChoiceMessage(string name) =>
+            Loc.Ui("Move the {0} on its own, or take its field along?", name);
+        internal static string MoveBuildingOnly(string name) => Loc.Ui("{0} only", name);
+        internal static string MoveBuildingAndField(string name) => Loc.Ui("{0} and field", name);
+
         internal static string FieldMoveTutorialMessage => Loc.Ui("Fields can't move during the tutorial.");
         internal static string FieldMoveOccupiedMessage => Loc.Ui("Move the Harvester off this field first.");
 
@@ -481,6 +540,7 @@ namespace MobileIdleBuilder
         /// <summary>Leaves edit mode's hold on the building, showing it again where it was if asked.</summary>
         private void EndEdit(bool restoreVisual)
         {
+            _carryFields = null;
             if (_editEntity == Entity.Null) return;
             if (restoreVisual) buildingVisualizer?.SetBuildingHidden(_editOrigin.x, _editOrigin.y, false);
             _editEntity   = Entity.Null;
@@ -492,6 +552,7 @@ namespace MobileIdleBuilder
         {
             var  entity   = _editEntity;
             var  building = _pending.building;
+            var  carried  = IsCarryingFields ? _carryFields : null;
             bool hasPorts = building?.ports != null && building.ports.Length > 0;
             int? legacyDir = (!hasPorts && TurnsItsOutput(building))
                              ? (int?)_outputDirection : null;
@@ -500,10 +561,25 @@ namespace MobileIdleBuilder
                         || _rotation != _editOriginRotation || _flipped != _editOriginFlipped
                         || (legacyDir.HasValue && legacyDir.Value != _editOriginOutputDir);
 
-            if (changed && buildingPlacer != null) RemoveReplacedBelts(x, y);
+            if (changed && buildingPlacer != null && carried == null) RemoveReplacedBelts(x, y);
+
+            // Its fields go first, so a field that can't move leaves the building where it was too.
+            List<Vector2Int> fieldsTo = null;
+            if (changed && buildingPlacer != null && carried != null)
+            {
+                _fieldGenerator ??= FindAnyObjectByType<FieldGenerator>();
+                fieldsTo = FootprintCells(x, y);
+                if (_fieldGenerator == null || fieldsTo.Count != carried.Count || !_fieldGenerator.MoveFields(carried, fieldsTo))
+                {
+                    CancelPlacement();
+                    return;
+                }
+            }
+
             if (!changed || buildingPlacer == null ||
                 !buildingPlacer.MoveBuilding(entity, building, x, y, _rotation, _flipped, legacyDir))
             {
+                if (fieldsTo != null) _fieldGenerator.MoveFields(fieldsTo, carried);   // put them back
                 CancelPlacement(); // nothing to do (or blocked): the building stays as it was
                 return;
             }
@@ -688,7 +764,8 @@ namespace MobileIdleBuilder
             }
 
             // ✓ is disabled on an invalid cell; say why, once per tap.
-            string reason = BlockMessage(BlockAt(cell.x, cell.y), _pending.building?.DisplayName, _pendingField != null);
+            string reason = BlockMessage(BlockAt(cell.x, cell.y), _pending.building?.DisplayName,
+                                         _pendingField != null || IsCarryingFields);
             if (reason != null)
                 InventoryPopupController.NotifyWarning(reason);
             else if (ReplaceMessage(ReplacedBeltCells(cell.x, cell.y).Count, InStreamWorld()) is string replace)
@@ -877,6 +954,7 @@ namespace MobileIdleBuilder
                 && !buildingPlacer.TouchesStream(x, y, _pending.building, _rotation, _flipped))
                 InventoryPopupController.NotifyWarning(Loc.Ui("No water: place it beside a channel from a Spring"));
 
+            bool again = false;
             if (placed)
             {
                 buildingVisualizer.Refresh();
@@ -885,16 +963,56 @@ namespace MobileIdleBuilder
                 OnBuildingPlaced?.Invoke(_pending);
                 AchievementService.Instance?.NotifyBuildingPlaced(_pending.building?.id ?? _pending.building?.name ?? "");
                 SaveManager.Instance?.SaveLocal();
+
+                // Charged by now (HUDController.OnBuildingPlaced), so the balance is what is left for the next one.
+                bool tutorial = SaveManager.Instance?.Current?.tutorial?.isActive ?? false;
+                long nextCost = NextCost(_pending.building, out long balance);
+                again = KeepsBuilding(tutorial, balance, nextCost);
+                if (!again && !tutorial && _pending.building != null)
+                    InventoryPopupController.NotifyWarning(
+                        Loc.Ui("Not enough entropy for another {0}.", _pending.building.DisplayName));
             }
 
             HideRadiusPreview();
             _placementPowerNodes = null;
-            DestroyGhostArrow();
             DestroyGhostPortArrows();
+            if (again)
+            {
+                // Same building, same turn: the next tap places another.
+                if (_ghostArrowGO != null) _ghostArrowGO.SetActive(false);
+                _lastGhostCell     = new(-1, -1);
+                _awaitingSelection = false;
+                bool wasPlacing    = IsPlacing;   // the output selector left placement while it was open
+                IsPlacing          = true;
+                if (!wasPlacing) OnPlacingChanged?.Invoke(true);
+                return;
+            }
             IsPlacing          = false;
             _awaitingSelection = false;
             cameraController?.SetPanLocked(false);
             OnPlacingChanged?.Invoke(false);
+        }
+
+        /// <summary>
+        /// Build mode stays on after a placement while another of the same building can be paid for. The
+        /// tutorial places one at a time: its next step usually wants something else.
+        /// </summary>
+        internal static bool KeepsBuilding(bool tutorialActive, long balance, long nextCost) =>
+            !tutorialActive && balance >= nextCost;
+
+        /// <summary>What the next one of <paramref name="b"/> costs now, as the Builder card prices it.</summary>
+        private static long NextCost(BuildingSO b, out long balance)
+        {
+            balance = 0;
+            var world = World.DefaultGameObjectInjectionWorld;
+            if (b == null || world == null || !world.IsCreated) return long.MaxValue;
+            var em = world.EntityManager;
+            using var progress = em.CreateEntityQuery(typeof(PlayerProgressData));
+            using var prestige = em.CreateEntityQuery(typeof(PrestigeData));
+            if (progress.CalculateEntityCount() != 1) return long.MaxValue;
+            balance = progress.GetSingleton<PlayerProgressData>().BaseCurrency;
+            float reduction = prestige.CalculateEntityCount() == 1 ? prestige.GetSingleton<PrestigeData>().CostReduction : 0f;
+            return FreeHarvesters.PriceNow(b, EntropyWallet.ReducedCost(b.entropyCost, reduction));
         }
 
         private void ConfirmFieldPurchase(int x, int y)
@@ -911,15 +1029,7 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>Every cell the pending footprint covers when anchored at (x, y).</summary>
-        internal List<Vector2Int> FootprintCells(int x, int y)
-        {
-            var fp    = GetEffectiveFootprint();
-            var cells = new List<Vector2Int>(fp.x * fp.y);
-            for (int dx = 0; dx < fp.x; dx++)
-                for (int dy = 0; dy < fp.y; dy++)
-                    cells.Add(new Vector2Int(x + dx, y + dy));
-            return cells;
-        }
+        internal List<Vector2Int> FootprintCells(int x, int y) => FootprintCellsOf(new Vector2Int(x, y), GetEffectiveFootprint());
 
         // ---- Ghost port arrows ----
 
@@ -1124,6 +1234,20 @@ namespace MobileIdleBuilder
                 return IsOccupiedByOther(x, y) ? PlacementBlock.Occupied : PlacementBlock.None;
             }
 
+            // A harvester taking its field along needs bare ground, like a moved field: no other building, belt or field.
+            if (IsCarryingFields)
+            {
+                var occ = GridOccupancy.Instance;
+                foreach (var c in FootprintCells(x, y))
+                {
+                    if (!gridRenderer.IsInBounds(c.x, c.y)) return PlacementBlock.OffGrid;
+                    if (!gridRenderer.IsBuildable(c.x, c.y)) return PlacementBlock.Locked;
+                    if (IsOccupiedByOther(c.x, c.y) || (occ != null && occ.IsUnderOverpass(c.x, c.y))) return PlacementBlock.Occupied;
+                    if (FieldGenerator.GetFieldAt(c.x, c.y) != null && !_carryFields.Contains(c)) return PlacementBlock.OnField;
+                }
+                return PlacementBlock.None;
+            }
+
             var fp = GetEffectiveFootprint();
 
             for (int dx = 0; dx < fp.x; dx++)
@@ -1193,7 +1317,7 @@ namespace MobileIdleBuilder
         {
             var cells = new List<Vector2Int>();
             var occ   = GridOccupancy.Instance;
-            if (_pendingField != null || _pending.building == null || occ == null) return cells;
+            if (_pendingField != null || _pending.building == null || occ == null || IsCarryingFields) return cells;
             foreach (var c in FootprintCells(x, y))
                 if (occ.IsConveyorCell(c.x, c.y)) cells.Add(c);
             return cells;
