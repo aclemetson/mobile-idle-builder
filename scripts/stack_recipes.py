@@ -25,19 +25,27 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gamedata_edit import GameData  # noqa: E402
 
 STACK_TIME = 0.8
-# building -> (cap, items never folded). An item with two recipes in the building (Helium) is never folded either.
+FACTORS = [0.8, 0.7, 0.6, 0.5]   # stack efficiency levels 1-4 (owner: 80%, upgrades reach 50%)
+
+
+def efficiency(first_cost):
+    """The efficiency upgrade: level 1 free at 80%, then 1/20 of the stacking line's first price, x4 a level."""
+    return [{"level": n + 1, "factor": f, "cost_base_currency": 0 if n == 0 else first_cost // 20 * 4 ** (n - 1)}
+            for n, f in enumerate(FACTORS)]
+
+
+# building -> cap, items never folded, research effect that raises it, first price of its stacking line (the
+# research_tracks.py line; efficiency prices follow it). An item with two recipes in the building is never folded.
 STACKABLE = {
-    "fusion_reactor": (5, {"helium_4"}),
+    "fusion_reactor":          dict(cap=5, keep={"helium_4"}, effect="FusionStack", first=400_000),
+    # Spallation Chamber (lattice L4): one heavier element + Neutron flux -> the next lighter, a proton per step.
+    "neutron_capture":         dict(cap=5, keep=set(), effect="SpallationStack", first=5_000_000),
+    # Decay Chamber (lattice L4): U -> Th -> Ra -> Rn -> Po -> Pb is the only chain, so stacks reach 5 of the cap 6.
+    "radioactive_containment": dict(cap=6, keep=set(), effect="DecayStack", first=2_000_000),
 }
-# building -> what it writes on the building: the research effect that raises its stack height, and the stack
-# efficiency upgrade (time and power factor; level 1 is the 80% every stack starts at, owner: upgrades reach 50%).
-EFFICIENCY = [{"level": 1, "factor": 0.8, "cost_base_currency": 0},
-              {"level": 2, "factor": 0.7, "cost_base_currency": 20_000},
-              {"level": 3, "factor": 0.6, "cost_base_currency": 80_000},
-              {"level": 4, "factor": 0.5, "cost_base_currency": 320_000}]
-BUILDING_FIELDS = {
-    "fusion_reactor": {"stack_cap": 5, "stack_effect": "FusionStack", "stack_efficiency_levels": EFFICIENCY},
-}
+BUILDING_FIELDS = {bid: {"stack_cap": c["cap"], "stack_effect": c["effect"],
+                         "stack_efficiency_levels": efficiency(c["first"])}
+                   for bid, c in STACKABLE.items()}
 
 
 def fold_plan(d):
@@ -47,7 +55,7 @@ def fold_plan(d):
     for b in d["buildings"]:
         if b["id"] not in STACKABLE:
             continue
-        cap, keep = STACKABLE[b["id"]]
+        cap, keep = STACKABLE[b["id"]]["cap"], STACKABLE[b["id"]]["keep"]
         base = [recipes[rid] for rid in b["supported_recipes"] if rid in recipes and not recipes[rid].get("stack_of")]
         makers = {}
         for r in base:

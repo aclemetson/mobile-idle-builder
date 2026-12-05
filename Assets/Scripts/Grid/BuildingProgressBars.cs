@@ -138,7 +138,7 @@ namespace MobileIdleBuilder
                 float lift = Lift + LiftPerExtraCell * (Mathf.Max(fw, fh) - 1);
                 // A stack (Physics lattice L3) is taller by its layers.
                 if (em.HasComponent<BuildingStack>(e))
-                    lift += EnergyConstructStructure.LayerRise * (Mathf.Max(1, em.GetComponentData<BuildingStack>(e).Height) - 1);
+                    lift += EnergyConstructStructure.Rise(fw, fh) * (Mathf.Max(1, em.GetComponentData<BuildingStack>(e).Height) - 1);
                 var centre = gridT.TransformPoint(new Vector3((cell.x + (fw - 1) * 0.5f) * cs, lift * cs,
                                                               (cell.y + (fh - 1) * 0.5f) * cs));
                 float w = BarWidth * cs, h = BarHeight * cs;

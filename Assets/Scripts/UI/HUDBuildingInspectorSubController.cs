@@ -452,11 +452,11 @@ namespace MobileIdleBuilder
                     // Only offer recipes whose gating research has been purchased. Research-gating
                     // the picker here is what makes the element/material research tree actually
                     // limit what a crafter can produce (see IsRecipeAvailable).
-                    // A stack offers its stacked recipes only once it is tall enough (StackRules).
-                    int height = StackRules.Read(_em, _inspectorEntity).height;
+                    // A stack offers each recipe once, as its tallest stack that fits (StackRules.PickerList).
                     var available = new List<RecipeSO>();
                     foreach (var r in buildingSO.supportedRecipes)
-                        if (IsRecipeAvailable(r) && StackRules.Offers(r, height)) available.Add(r);
+                        if (IsRecipeAvailable(r)) available.Add(r);
+                    available = StackRules.PickerList(available, StackRules.Read(_em, _inspectorEntity).height);
                     available = FilterByRecipeMode(_inspectorEntity, buildingSO, available);
 
                     // Exactly one usable recipe and none set yet: assign it instead of leaving the

@@ -32,6 +32,28 @@ namespace MobileIdleBuilder
         /// <summary>True when a stack <paramref name="height"/> high may run <paramref name="r"/>.</summary>
         public static bool Offers(RecipeSO r, int height) => r == null || r.minStack <= Mathf.Max(1, height);
 
+        /// <summary>
+        /// What a stack <paramref name="height"/> high offers in its picker: each base recipe once, as its tallest stack
+        /// that fits (a 5-high Spallation stack lists its 52 elements, not 230 recipes), in the order of
+        /// <paramref name="available"/>. A single building gets the plain recipes.
+        /// </summary>
+        public static System.Collections.Generic.List<RecipeSO> PickerList(
+            System.Collections.Generic.IEnumerable<RecipeSO> available, int height)
+        {
+            var best  = new System.Collections.Generic.Dictionary<string, RecipeSO>();
+            var order = new System.Collections.Generic.List<string>();
+            foreach (var r in available)
+            {
+                if (r == null || !Offers(r, height)) continue;
+                string key = string.IsNullOrEmpty(r.stackOf) ? r.id : r.stackOf;
+                if (!best.TryGetValue(key, out var have)) { best[key] = r; order.Add(key); }
+                else if (r.minStack > have.minStack) best[key] = r;
+            }
+            var list = new System.Collections.Generic.List<RecipeSO>(order.Count);
+            foreach (var k in order) list.Add(best[k]);
+            return list;
+        }
+
         /// <summary>Time and power share at efficiency <paramref name="level"/> (level 1 or no table = 80%).</summary>
         public static float Factor(BuildingSO so, int level)
         {

@@ -94,6 +94,22 @@ LINES.append(dict(key="fusion_stacking", name="Fusion Stacking", levels=4, first
                                   f"rungs below as one building, in 80% of their time.") if n == 1
                   else f"Fusion Reactor stacks up to {n + 1} high.",
                   block="first_fusion", branch="Astrophysics"))
+# Lattice L4: the Spallation Chamber (cap 5) after the first spallation node, and the Decay Chamber after Heavy
+# Elements. The owner's Decay cap is 6, but U -> Th -> Ra -> Rn -> Po -> Pb is five steps, so its line stops at 5 high.
+LINES.append(dict(key="spallation_stacking", name="Spallation Stacking", levels=4, first=5_000_000, growth=3.0,
+                  ids=lambda n: f"spallation_stacking_{n}", prereq="spallation_1", effect="SpallationStack",
+                  value=lambda n: 1,
+                  desc=lambda n: (f"Build a Spallation Chamber on top of another: a stack of up to {n + 1} chips "
+                                  f"{n + 1} protons off in one go, in 80% of the steps' time.") if n == 1
+                  else f"Spallation Chamber stacks up to {n + 1} high.",
+                  block="metal_descent", branch="Nuclear"))
+LINES.append(dict(key="decay_stacking", name="Decay Stacking", levels=4, first=2_000_000, growth=3.0,
+                  ids=lambda n: f"decay_stacking_{n}", prereq="heavy_elements", effect="DecayStack",
+                  value=lambda n: 1,
+                  desc=lambda n: (f"Build a Decay Chamber on top of another: a stack of up to {n + 1} lets "
+                                  f"{n + 1} decays happen inside, in 80% of their time.") if n == 1
+                  else f"Decay Chamber stacks up to {n + 1} high.",
+                  block="actinide_descent", branch="Nuclear"))
 SINGLE_IMPROVEMENTS = {"gas_compression"}   # Chemistry; one node, the 15 min floor
 
 

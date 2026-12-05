@@ -34,7 +34,8 @@ namespace MobileIdleBuilder.Tests
         {
             _gd    = JsonUtility.FromJson<GameData>(File.ReadAllText("Assets/Data/game_data.json"));
             _items = _gd.items.ToDictionary(i => i.id);
-            _spall = _gd.recipes.Where(r => r.valid_buildings.Contains("neutron_capture")).ToList();
+            _spall = _gd.recipes.Where(r => r.valid_buildings.Contains("neutron_capture")
+                                            && string.IsNullOrEmpty(r.stack_of)).ToList();   // not the stacks (lattice L4)
         }
 
         [Test]
@@ -92,7 +93,7 @@ namespace MobileIdleBuilder.Tests
             var nc = _gd.buildings.Single(b => b.id == "neutron_capture");
             Assert.AreEqual("Spallation Chamber", nc.display_name);
             Assert.AreEqual("spallation_1", nc.required_research);
-            CollectionAssert.AreEquivalent(_spall.Select(r => r.id), nc.supported_recipes);
+            CollectionAssert.AreEquivalent(_spall.Select(r => r.id), nc.supported_recipes.Where(id => !id.Contains("_stack")));
             Assert.IsTrue(nc.recipe_mode_prefixes == null || nc.recipe_mode_prefixes.Count == 0, "no Slow / Fast modes");
         }
 

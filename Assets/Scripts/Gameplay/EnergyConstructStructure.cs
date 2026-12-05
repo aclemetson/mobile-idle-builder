@@ -596,42 +596,62 @@ namespace MobileIdleBuilder
             _nucB = Part("NucleusB", _construct, Cached("fus_nuc_b", b => b.Orb(Vector3.zero, 0.07f, ProtonC, 0.6f, 2f)), NewMat(), c);
         }
 
-        /// <summary>Height of one stacked layer, in cells (Physics lattice L3).</summary>
+        /// <summary>Height of one stacked layer per cell of footprint (Physics lattice L3).</summary>
         public const float LayerRise = 0.4f;
+
+        /// <summary>How far one layer of a <paramref name="fw"/> x <paramref name="fh"/> stack rises, in cells.</summary>
+        public static float Rise(int fw, int fh) => LayerRise * Mathf.Max(1, Mathf.Max(fw, fh));
+
         private int       _stackHeight = 1;
         private Transform _layers;
-        private float     _stackLift;   // the star and nuclei sit in the top layer
 
         public int StackHeight => _stackHeight;
 
         /// <summary>
-        /// Physics lattice L3: a stack of <paramref name="height"/> shows that many plasma tori and coil rings, one above
-        /// the other, with the fusing nuclei in the top one. Only the Fusion Reactor stacks so far.
+        /// Physics lattice L3/L4: a stack of <paramref name="height"/> lifts the live construct to the top layer and fills
+        /// the layers under it with still copies of its glowing parts (not the moving nuclei or the flying particle).
         /// </summary>
         public void SetStackHeight(int height)
         {
             height = Mathf.Max(1, height);
-            if (height == _stackHeight || _construct == null || _kind != BuildingStructureKind.FusionReactor) return;
+            if (height == _stackHeight || _construct == null) return;
             _stackHeight = height;
-            if (_layers != null) Destroy(_layers.gameObject);
-            _layers = null;
-            _mats.RemoveAll(m => m == null);
-            if (height > 1)
+            if (_layers != null)
             {
-                var go = new GameObject("Layers");
-                go.transform.SetParent(_construct, worldPositionStays: false);
-                _layers = go.transform;
-                var plasmaMat = NewMat(spin: 2f);
-                var coilMat   = NewMat();
-                for (int i = 1; i < height; i++)
+                if (Application.isPlaying) Destroy(_layers.gameObject); else DestroyImmediate(_layers.gameObject);
+            }
+            _layers = null;
+            float rise = Rise(_fw, _fh);
+            _construct.localPosition = Vector3.up * (rise * (height - 1));
+            if (height <= 1) return;
+
+            var go = new GameObject("Layers");
+            go.transform.SetParent(transform, worldPositionStays: false);
+            go.transform.localRotation = _construct.localRotation;
+            _layers = go.transform;
+            var moving = new HashSet<Transform> { _star, _nucA, _nucB, _flyer };
+            var toConstruct = _construct.worldToLocalMatrix;
+            foreach (var mf in _construct.GetComponentsInChildren<MeshFilter>())
+            {
+                if (mf.sharedMesh == null || Moving(mf.transform, moving)) continue;
+                var mr = mf.GetComponent<MeshRenderer>();
+                if (mr == null || mr.sharedMaterial == null) continue;
+                var m = toConstruct * mf.transform.localToWorldMatrix;
+                for (int i = 0; i < height - 1; i++)
                 {
-                    var up = V(0f, 0f, LayerRise * i);
-                    Part($"Plasma{i}", _layers, Cached("fus_plasma", null), plasmaMat, up);
-                    Part($"Coils{i}",  _layers, Cached("fus_coils", null),  coilMat,   up);
+                    var t = StructureParts.AddMesh($"{mf.name}{i}", _layers, mf.sharedMesh, mr.sharedMaterial,
+                                                   (Vector3)m.GetColumn(3) + Vector3.up * (rise * i));
+                    t.localRotation = m.rotation;
+                    t.localScale    = m.lossyScale;
                 }
             }
-            _stackLift = LayerRise * (height - 1);
-            if (_star != null) _star.localPosition = V(0f, 0f, 0.42f + _stackLift);
+        }
+
+        private bool Moving(Transform t, HashSet<Transform> moving)
+        {
+            for (var c = t; c != null && c != _construct; c = c.parent)
+                if (moving.Contains(c)) return true;
+            return false;
         }
 
         // ── 9. Spallation Chamber: a neutron beam chips a proton off a heavy nucleus ──
@@ -801,7 +821,7 @@ namespace MobileIdleBuilder
                 case BuildingStructureKind.FusionReactor when _nucA != null:
                 {
                     float sep = Mathf.Lerp(0.12f, 0.02f, _progress);
-                    var c = V(0f, 0f, 0.42f + _stackLift);
+                    var c = V(0f, 0f, 0.42f);
                     float a = Time.time * 1.7f;
                     var off = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * sep;
                     _nucA.localPosition = c + off;

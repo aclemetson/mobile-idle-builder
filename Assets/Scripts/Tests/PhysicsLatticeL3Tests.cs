@@ -55,7 +55,7 @@ namespace MobileIdleBuilder.Tests
         [Test]
         public void EveryStackedRecipe_FoldsAFusionRecipe_AndIsOfferedByTheReactor()
         {
-            var stacked = _gd.recipes.Where(r => !string.IsNullOrEmpty(r.stack_of)).ToList();
+            var stacked = _gd.recipes.Where(r => !string.IsNullOrEmpty(r.stack_of) && r.valid_buildings[0] == "fusion_reactor").ToList();
             Assert.Greater(stacked.Count, 40);
             foreach (var s in stacked)
             {

@@ -31,6 +31,8 @@ namespace MobileIdleBuilder.Tests
             ["expansion_engineering"] = Enumerable.Range(1, 4).Select(n => "grid_expansion_engineering_" + n).ToArray(),
             ["atp_reserves"]          = Enumerable.Range(1, 5).Select(n => "atp_reserves_" + n).ToArray(),
             ["fusion_stacking"]       = Enumerable.Range(1, 4).Select(n => "fusion_stacking_" + n).ToArray(),   // lattice L3
+            ["spallation_stacking"]   = Enumerable.Range(1, 4).Select(n => "spallation_stacking_" + n).ToArray(), // lattice L4
+            ["decay_stacking"]        = Enumerable.Range(1, 4).Select(n => "decay_stacking_" + n).ToArray(),
         };
 
         static IEnumerable<string> Improvements => Lines.Values.SelectMany(x => x).Append("gas_compression");
@@ -73,7 +75,7 @@ namespace MobileIdleBuilder.Tests
         {
             var tagged = _research.Where(r => r.track == ResearchTrack.Improvement).Select(r => r.id).OrderBy(x => x);
             CollectionAssert.AreEqual(Improvements.OrderBy(x => x), tagged);
-            Assert.AreEqual(60, tagged.Count(), "35 + 4 world Grid Expansion lines of 4 (P6) + 5 ATP Reserves + 4 Fusion Stacking");
+            Assert.AreEqual(68, tagged.Count(), "35 + 4 world Grid Expansion lines of 4 (P6) + 5 ATP Reserves + 3 stacking lines of 4");
         }
 
         [Test]
