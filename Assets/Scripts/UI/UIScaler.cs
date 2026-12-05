@@ -21,8 +21,7 @@ namespace MobileIdleBuilder
         [SerializeField] private float scaleFactor = DefaultScaleFactor;
 
         /// <summary>
-        /// Panel scale for a screen width. Scenes without a UIScaler component (SplashScene) call
-        /// this directly so every scene renders the shared gamePanelSettings at the same scale.
+        /// Panel scale for a screen width.
         /// </summary>
         public static float ComputeScale(int screenWidth,
                                          float designWidth = DefaultDesignWidth,

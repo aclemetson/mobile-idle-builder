@@ -93,7 +93,7 @@ flowchart TB
   RC -.-> UI
 ```
 
-Boot runs `SplashScene` (auth, cloud reconciliation, maintenance and update checks), then `LoadingScreen`, then `GameScene`. The detailed map lives in [docs/agents/architecture.md](docs/agents/architecture.md), and the major decisions are recorded as ADRs in [docs/adr/](docs/adr/).
+Boot runs `SplashScene` (company logo), then `LoadingScreen` (the title screen: maintenance and update checks, loading), then `GameScene`. The detailed map lives in [docs/agents/architecture.md](docs/agents/architecture.md), and the major decisions are recorded as ADRs in [docs/adr/](docs/adr/).
 
 ## Engineering highlights
 

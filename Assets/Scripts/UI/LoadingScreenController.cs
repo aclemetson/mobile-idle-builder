@@ -5,11 +5,19 @@ using UnityEngine.UIElements;
 
 namespace MobileIdleBuilder
 {
+    /// <summary>
+    /// The title screen: game title over the space sky with the loading bar and version. Everything loads here,
+    /// after the company logo and on every later reload (prestige, account deletion), then the game appears.
+    /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public class LoadingScreenController : MonoBehaviour
     {
-        private ProgressBar _progressBar;
+        private const float FadeInSeconds = 0.5f;
+
+        private LoadingBar _progressBar;
         private Label _percentLabel;
+        private VisualElement _root;
+        private float _displayed;   // what the bar shows, 0-1
 
         private void Start()
         {
@@ -22,13 +30,18 @@ namespace MobileIdleBuilder
                 // survives into the destination scene where other UIDocuments exist at order 0).
                 doc.sortingOrder = 100;
 
-                var root = doc.rootVisualElement;
+                var root = _root = doc.rootVisualElement;
                 LocalizedLabels.Bind(root);
-                _progressBar  = root?.Q<ProgressBar>("progress-bar");
+                _progressBar  = root?.Q<LoadingBar>("progress-bar");
                 _percentLabel = root?.Q<Label>("percent-label");
 
                 var versionLabel = root?.Q<Label>("loading-version");
                 if (versionLabel != null) versionLabel.text = VersionLabel.Format();
+
+                var sky = root?.Q("title-sky");
+                var skyTexture = gameObject.AddComponent<TitleSky>().Texture;
+                if (sky != null && skyTexture != null) sky.style.backgroundImage = Background.FromRenderTexture(skyTexture);
+                StartCoroutine(FadeIn(sky, root?.Q("loading-root")));
 
                 // "Two saves found" at startup is answered here, before the save is applied to ECS
                 // (ECSLoadBridge waits for it), so the chosen save is the only one ever loaded.
@@ -50,6 +63,17 @@ namespace MobileIdleBuilder
             StartCoroutine(LoadAsync(SceneLoader.TargetScene));
         }
 
+        private static IEnumerator FadeIn(params VisualElement[] elements)
+        {
+            for (float t = 0f; ; t += Mathf.Min(Time.unscaledDeltaTime, 0.05f))
+            {
+                foreach (var e in elements)
+                    if (e != null) e.style.opacity = Mathf.Clamp01(t / FadeInSeconds);
+                if (t >= FadeInSeconds) yield break;
+                yield return null;
+            }
+        }
+
         private IEnumerator LoadAsync(string targetScene)
         {
             // Wait for keyboard-dismiss WINDOW_INSETS_CHANGED events to fully settle before
@@ -67,6 +91,14 @@ namespace MobileIdleBuilder
             // so ads, analytics and UGS never start before the player has answered.
             yield return PrivacyConsentPrompt.AskIfNeeded();
 
+            // Coming from the splash: never load GameScene during maintenance or on an unsupported version.
+            if (LaunchGate.Pending && _root != null)
+            {
+                var creep = StartCoroutine(CreepDuringChecks());
+                yield return LaunchGate.Run(_root);
+                StopCoroutine(creep);
+            }
+
             yield return new WaitForEndOfFrame();
 
             GameLogger.Info($"[LoadingScreen] Phase1 — beginning async load of '{targetScene}'");
@@ -81,7 +113,7 @@ namespace MobileIdleBuilder
             op.allowSceneActivation = false;
 
             // Phase 1 — scene file loading (op.progress: 0→0.9, displayed: 0%→90%).
-            float displayed = 0f;
+            float displayed = _displayed;
             // Fast enough that the bar tracks real progress instead of adding >= 1.5 s of
             // animation on top of an already-finished load (#190).
             const float fillSpeed = 2f;
@@ -89,7 +121,7 @@ namespace MobileIdleBuilder
 
             while (op.progress < 0.9f || displayed < 0.9f)
             {
-                float target = (op.progress / 0.9f) * 0.9f;
+                float target = Mathf.Max(displayed, op.progress);   // never backwards from the launch checks' share
                 displayed = Mathf.MoveTowards(displayed, target, Time.deltaTime * fillSpeed);
                 UpdateProgress(displayed * 100f);
                 phase1LogTimer += Time.deltaTime;
@@ -146,6 +178,17 @@ namespace MobileIdleBuilder
             GameLogger.Info("[LoadingScreen] Overlay destroyed — transition complete");
         }
 
+        // The launch checks have no progress of their own; a slow crawl shows the app is working.
+        private IEnumerator CreepDuringChecks()
+        {
+            while (true)
+            {
+                _displayed = Mathf.MoveTowards(_displayed, 0.15f, Time.unscaledDeltaTime * 0.06f);
+                UpdateProgress(_displayed * 100f);
+                yield return null;
+            }
+        }
+
         private void OnDestroy()
         {
             SaveConflictPrompt.ReleaseLoadingScreen();
@@ -156,7 +199,7 @@ namespace MobileIdleBuilder
 
         private void UpdateProgress(float pct)
         {
-            if (_progressBar  != null) _progressBar.value  = pct;
+            if (_progressBar  != null) _progressBar.Progress = pct / 100f;
             if (_percentLabel != null) _percentLabel.text  = $"{Mathf.RoundToInt(pct)}%";
         }
     }

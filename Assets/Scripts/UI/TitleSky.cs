@@ -1,0 +1,74 @@
+using UnityEngine;
+
+namespace MobileIdleBuilder
+{
+    /// <summary>
+    /// The Physics world's space sky behind the title screen, drawn into a small texture: the sky shader is far
+    /// too heavy for a phone's full resolution. The camera belongs to the loading scene, so it goes away when the
+    /// game scene takes over; the texture keeps its last frame until this component is destroyed.
+    /// </summary>
+    public sealed class TitleSky : MonoBehaviour
+    {
+        private const float Fov        = 50f;
+        private const float BlackHoleY = 0.45f;   // -1 bottom .. 1 top of the screen: above the title
+        private const float DriftSpeed = 0.35f;   // degrees per second
+        private const int   ShortSide  = 480;     // pixels
+        private static readonly Vector3 BlackHoleDir = new(0.42f, -0.30f, 0.86f);   // SpaceSky.shader _BHDir
+
+        private Camera _camera;
+
+        /// <summary>Null when the sky is not available; the title then keeps its plain dark background.</summary>
+        public RenderTexture Texture { get; private set; }
+
+        private void Awake()
+        {
+            var screenCam = FindFirstObjectByType<Camera>();
+            var cam = new GameObject("TitleSky").AddComponent<Camera>();
+            if (!SpaceBackdrop.Apply(cam, new WorldTheme { backdrop = SpaceBackdrop.BackdropId }))
+            {
+                Destroy(cam.gameObject);
+                return;
+            }
+
+            // The skybox is shared by the whole scene: the screen's camera must not draw it at full size as well.
+            if (screenCam != null)
+            {
+                screenCam.clearFlags      = CameraClearFlags.SolidColor;
+                screenCam.backgroundColor = Color.black;
+            }
+
+            Vector2Int size = SizeFor(Screen.width, Screen.height);
+            Texture = new RenderTexture(size.x, size.y, 24) { name = "TitleSky" };
+
+            cam.targetTexture = Texture;
+            cam.cullingMask   = 0;
+            cam.allowHDR      = false;
+            cam.allowMSAA     = false;
+            cam.fieldOfView   = Fov;
+            float pitch = Mathf.Atan(BlackHoleY * Mathf.Tan(Fov * 0.5f * Mathf.Deg2Rad)) * Mathf.Rad2Deg;
+            cam.transform.rotation = Quaternion.LookRotation(BlackHoleDir) * Quaternion.Euler(pitch, 0f, 0f);
+            _camera = cam;
+        }
+
+        private void Update()
+        {
+            if (_camera != null) _camera.transform.Rotate(0f, DriftSpeed * Time.unscaledDeltaTime, 0f, Space.Self);
+        }
+
+        private void OnDestroy()
+        {
+            if (_camera != null) Destroy(_camera.gameObject);
+            if (Texture == null) return;
+            if (_camera != null) _camera.targetTexture = null;
+            Texture.Release();
+            Destroy(Texture);
+        }
+
+        /// <summary>The screen's shape with its short side at most <see cref="ShortSide"/> pixels.</summary>
+        internal static Vector2Int SizeFor(int width, int height)
+        {
+            float scale = Mathf.Min(1f, ShortSide / (float)Mathf.Max(1, Mathf.Min(width, height)));
+            return new Vector2Int(Mathf.Max(1, Mathf.RoundToInt(width * scale)), Mathf.Max(1, Mathf.RoundToInt(height * scale)));
+        }
+    }
+}

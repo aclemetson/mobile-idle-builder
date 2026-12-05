@@ -1,53 +1,6 @@
 /* ================================================================
-   SplashScreen.uss — Launch splash: company logo, then the game title
+   SplashScreen.uss — Company logo video: full screen on black, sized by SplashLogoPlayer
    ================================================================ */
-
-@import url("tokens.uss");
-
-.splash-root {
-    flex-grow: 1;
-    background-color: var(--color-background);
-    align-items: center;
-    justify-content: center;
-}
-
-/* The space sky (SpaceBackdrop on the splash camera) shows through. */
-.splash-root--sky {
-    background-color: rgba(0, 0, 0, 0);
-}
-
-.splash-content {
-    align-items: center;
-    opacity: 0;   /* faded in by SplashScreenController */
-}
-
-.splash-title {
-    font-size: 64px;
-    color: rgb(236, 252, 255);
-    text-shadow: 0 2px 5px rgba(0, 10, 25, 0.8);
-    -unity-font-style: bold;
-    -unity-text-align: middle-center;
-    letter-spacing: 6px;
-    white-space: normal;
-}
-
-.splash-rule {
-    width: 120px;
-    height: 2px;
-    background-color: var(--color-primary);
-    margin-top: var(--spacing-sm);
-    margin-bottom: var(--spacing-sm);
-}
-
-.splash-tagline {
-    font-size: var(--font-size-lg);
-    color: rgb(190, 214, 226);
-    text-shadow: 0 1px 4px rgba(0, 10, 25, 0.8);
-    -unity-text-align: middle-center;
-    letter-spacing: 2px;
-}
-
-/* ---- Company logo video: full screen on black, sized by SplashLogoPlayer ---- */
 
 .splash-logo {
     position: absolute;
@@ -59,82 +12,6 @@
     overflow: hidden;
 }
 
-.splash-logo.hidden {
-    display: none;
-}
-
 .splash-logo__video {
     position: absolute;
-}
-
-/* ---- Maintenance overlay (shown in place of splash-content when under maintenance) ---- */
-
-.maintenance-panel {
-    align-items: center;
-    justify-content: center;
-    max-width: 480px;
-    padding-left: var(--spacing-lg);
-    padding-right: var(--spacing-lg);
-}
-
-.maintenance-panel.hidden {
-    display: none;
-}
-
-.maintenance-title {
-    font-size: 32px;
-    color: var(--color-primary);
-    -unity-font-style: bold;
-    -unity-text-align: middle-center;
-    letter-spacing: 2px;
-    margin-bottom: var(--spacing-md);
-}
-
-.maintenance-message {
-    font-size: var(--font-size-md);
-    color: var(--color-text-primary);
-    -unity-text-align: middle-center;
-    white-space: normal;
-    margin-bottom: var(--spacing-sm);
-}
-
-.maintenance-time {
-    font-size: var(--font-size-sm);
-    color: var(--color-text-secondary);
-    -unity-text-align: middle-center;
-    margin-bottom: var(--spacing-lg);
-}
-
-.maintenance-retry-btn {
-    padding-top: var(--spacing-sm);
-    padding-bottom: var(--spacing-sm);
-    padding-left: var(--spacing-lg);
-    padding-right: var(--spacing-lg);
-    background-color: var(--color-primary);
-    color: var(--color-background);
-    border-radius: var(--border-radius);
-    border-width: 0;
-    font-size: var(--font-size-md);
-    -unity-font-style: bold;
-}
-
-/* ---- Update prompt (update-panel reuses the maintenance-panel classes above) ---- */
-
-.update-buttons {
-    flex-direction: row;
-    justify-content: center;
-    flex-wrap: wrap;
-}
-
-.update-buttons > .maintenance-retry-btn {
-    margin-left: var(--spacing-sm);
-    margin-right: var(--spacing-sm);
-    margin-top: var(--spacing-sm);
-}
-
-.update-later-btn {
-    background-color: rgba(0, 0, 0, 0);
-    color: var(--color-text-secondary);
-    border-width: 1px;
-    border-color: var(--color-text-secondary);
 }

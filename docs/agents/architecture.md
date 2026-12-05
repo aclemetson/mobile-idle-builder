@@ -7,12 +7,12 @@
 ## Scene & boot flow
 
 ```
-SplashScene  ──►  LoadingScreen (overlay scene)  ──►  GameScene
-  auth + cloud      SceneLoader transition             single gameplay scene
-  reconciliation                                       contains ECS SubScene (TestSubScene)
+SplashScene  ──►  LoadingScreen (title screen)  ──►  GameScene
+  company logo      launch checks + all loading       single gameplay scene
+                    (SceneLoader transition)          contains ECS SubScene (TestSubScene)
 ```
 
-1. `SplashScene`: the company logo video plays once per launch (`SplashLogoPlayer`, clips in `Assets/Art/Splash/`, rendered by `scripts/clemtek_logo/`; a tap skips it), then the game title over the Physics space sky, while the maintenance gate runs; persistent singletons awake (`SaveManager`, `SettingsService`); UGS auth + cloud save reconciliation; then `SceneLoader.GoTo("GameScene")`. `PremiumShopService` and `IAPService` are not scene-placed — they are created at startup by `PremiumServicesBootstrap` (`[RuntimeInitializeOnLoadMethod]`, `Assets/Scripts/Bootstrap/`).
+1. `SplashScene`: only the company logo video (`SplashLogoPlayer`, clips in `Assets/Art/Splash/`, rendered by `scripts/clemtek_logo/`), once per launch; a tap skips it. Keep startup work out of it: ads and store init wait through `SplashScreenController.LogoPlaying`, because they make the video stutter. Then `SceneLoader.GoTo("GameScene")`. The `LoadingScreen` scene is the title screen: game title over the space sky (`TitleSky`), loading bar (`LoadingBar`) and version. It asks the first-launch questions, runs the maintenance and update checks (`LaunchGate`, only when coming from the splash), loads GameScene and stays up until `ECSLoadBridge.IsLoaded`. Prestige and other reloads show it too. `PremiumShopService` and `IAPService` are not scene-placed — they are created at startup by `PremiumServicesBootstrap` (`[RuntimeInitializeOnLoadMethod]`, `Assets/Scripts/Bootstrap/`).
 2. `GameScene`: ECS world spawns; SubScene bakes `Assets/Scripts/Authoring/*` into entities; `ECSLoadBridge` polls for ECS singletons (5s world timeout + 10s entity timeout), then applies `SaveData` → ECS and calls `GridSaveService.Instance.LoadGrid()`. Only after `ECSLoadBridge.IsLoaded == true` is gameplay state valid.
 3. There is no MainMenu scene. All menus (shop, settings, prestige, etc.) are panels inside the single `Assets/UI/GameHUD.uxml`.
 

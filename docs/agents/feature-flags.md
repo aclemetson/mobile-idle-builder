@@ -100,18 +100,18 @@ rollout. Backed by **Unity Remote Config** (UGS) — the same ecosystem as Auth/
 
 ## Maintenance mode
 
-When `maintenance.enabled` is true the app shows the splash, then a maintenance overlay (message +
+When `maintenance.enabled` is true the title screen shows a maintenance panel (message +
 "Estimated back: <local time>" + Retry) **instead of loading GameScene**.
 
-- **Splash gate** (`MaintenanceGate.IsUnderMaintenanceAsync`, called from `SplashScreenController`): runs a
-  time-boxed UGS init + flag fetch before `SceneLoader.GoTo("GameScene")`. Checked for **every** user.
+- **Splash gate** (`MaintenanceGate.IsUnderMaintenanceAsync`, called from `LaunchGate` on the title screen): runs a
+  time-boxed UGS init + flag fetch before GameScene loads. Checked on every load that comes from the splash.
 - **Mid-session** (`MaintenanceWatcher`, self-bootstrapped): polls every `maintenance.pollSeconds` (5 min) while
   in GameScene, and immediately when the app returns from the background (at most one check per 10 s;
   `MaintenancePollSchedule`, #224). A window scheduled with `maintenance.startsUtc` is armed from the
   fetched flags and trips at its start on the server clock (`ServerClock`, device clock fallback). Only an armed
   schedule trips without a fetch, so a player who got in through fail-open with stale cached flags is not bounced. If
   maintenance is active it flushes the save (`SaveManager.SaveLocal` + `SaveToCloud`) and returns to the
-  splash, which re-shows the overlay.
+  splash, which goes straight to the title screen and its maintenance panel.
 - **Fail-open:** any fetch failure/timeout ⇒ NOT in maintenance (offline players are never locked out).
 - **Account-link-safe, one sign-in per launch (#209):** the gate only restores an existing cached session and
   never creates a player. A brand-new install (no session token) skips the check. GameScene's normal Google/anon
@@ -134,10 +134,10 @@ When `maintenance.enabled` is true the app shows the splash, then a maintenance 
 
 ## App update prompt
 
-On boot, an out-of-date build pauses on the splash and offers a link to update.
+On boot, an out-of-date build pauses on the title screen and offers a link to update.
 
 - **Decision** (`AppUpdateCheck.Decide`, pure, `AppUpdateCheckTests`): disabled or unparseable current version: none; current < `update.minimum.*`: **Required** (Update only); current < `update.latest.*`: **Optional** (Update / Later). Versions compare numerically via `System.Version` (`0.5.9 < 0.5.52`, missing parts = 0, `-suffix` ignored). The platform's keys are picked with `#if UNITY_IOS` (the Editor follows the active build target).
-- **Where:** `SplashScreenController.ContinueOrPromptUpdate`, after the maintenance gate answers (and after a maintenance Retry succeeds). It uses the flags the gate just fetched, or the cached ones if the gate timed out. UI: `update-panel` in `SplashScreen.uxml` (reuses the maintenance panel classes; `.update-buttons`, `.update-later-btn` in `SplashScreen.uss`). Update calls `Application.OpenURL` and stays on the panel; Later loads GameScene.
+- **Where:** `LaunchGate.ShowUpdate`, after the maintenance gate answers (and after a maintenance Retry succeeds). It uses the flags the gate just fetched, or the cached ones if the gate timed out. UI: `update-panel` in `LoadingScreen.uxml` (shares the `.gate-panel` classes with the maintenance panel). Update calls `Application.OpenURL` and stays on the panel; Later loads GameScene.
 - **CI writer:** `scripts/set-remote-config.ps1 -EnvironmentId <id> -Key <key> -Value <value>` (Remote Config Admin API, service-account Basic auth; GETs the environment's settings config, changes one key, PUTs the whole array back; `-DryRun` available). Called after the upload in `release-internal.yml` (`update.latest.android`) and `release-ios.yml` (`update.latest.ios`), both in **development**. The step is skipped while the secrets are missing and never fails the release (`continue-on-error`). `prod-release.yml` only puts the bundle on a testing track (you promote it in Play Console), so production's `update.latest.*` / `update.minimum.*` are written by the manual **Prod Publish Version** workflow (`prod-publish-version.yml`, #416) once the store release is live; it waits for approval on the `production` GitHub environment.
 - **What's new (#502):** `release-internal.yml` (upload job) runs `scripts/whats_new.py <version> <json>`. That strips HTML comments from `docs/whats-new.md`, caps it at 1,200 chars and skips when blank. Then `set-remote-config.ps1 -JsonFile` writes `whatsnew.notes` + `whatsnew.version` in **one PUT** (so a player on an older build never sees newer notes with an older version). Rewrite `docs/whats-new.md` in each integration -> release PR. A hotfix that leaves it unchanged republishes the same text, which nobody sees twice. Use `- ` bullets: the game font has no bullet glyph.
 - **Secrets:** `UGS_PROJECT_SERVICE_KEY_ID` / `UGS_PROJECT_SERVICE_KEY_SECRET` (the UGS service account `ci-project`, project role Remote Config Admin, since Remote Config has no environment roles; see `docs/runbooks/secrets.md`; the workflows map them onto the script's generic `UGS_SERVICE_KEY_ID` / `UGS_SERVICE_SECRET`, so another account can reuse the script), `UGS_PROJECT_ID`, `UGS_ENV_ID_DEVELOPMENT`, `UGS_ENV_ID_PRODUCTION` (on the `production` GitHub environment; used by Prod Publish Version and Publish Game Data).

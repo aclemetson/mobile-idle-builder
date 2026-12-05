@@ -3,6 +3,7 @@
 // Product IDs must be registered identically in Google Play Console and App Store Connect.
 #if UNITY_PURCHASING
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -67,14 +68,16 @@ namespace MobileIdleBuilder
             if (Instance != this) return;
         }
 
-        private void Start()
+        private IEnumerator Start()
         {
+            while (SplashScreenController.LogoPlaying) yield return null;   // store init makes the logo video stutter
+
             // Remote kill-switch: skip store initialization so purchases are impossible without a rebuild.
             // BuyProduct already no-ops while IsInitialized is false.
             if (!FeatureFlags.IapEnabled)
             {
                 GameLogger.Info("[IAP] Disabled by feature flag — store not initialized.");
-                return;
+                yield break;
             }
             _ = InitializePurchasingAsync();
         }
