@@ -39,7 +39,7 @@ namespace MobileIdleBuilder
         Shader    _shader;
         Transform _root;                    // everything but the host; squashes when a craft finishes
         Transform _product, _second, _fill; // product: what leaves when a craft finishes
-        Vector3   _productHome;
+        Vector3   _productHome;             // where it last sat; fast crafts leave from here, not from mid-air
         Material  _chain, _glow, _bodyMat, _fillMat;
 
         CraftWatch _craft;
@@ -267,11 +267,10 @@ namespace MobileIdleBuilder
         {
             if (leave >= 1f)
             {
-                _product.localPosition = home;
+                _product.localPosition = _productHome = home;
                 _product.localScale = Vector3.one * Mathf.Max(0.001f, grown);
                 return;
             }
-            if (_since <= Time.deltaTime) _productHome = _product.localPosition;
             _product.localPosition = _productHome + new Vector3(0f, 0.75f * leave * leave, 0f);
             _product.localScale = Vector3.one * Mathf.Max(0.001f, 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 1f, leave)));
         }

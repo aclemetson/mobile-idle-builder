@@ -15,7 +15,7 @@ MonoBehaviour:
   id: tissue_culture
   displayName: Tissue Culture
   description: Grows complex cells, then tissues and organs.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 53583c5f161dab94e8353ed02f856e9d, type: 3}
   prefab: {fileID: 0}
   buildingId: 22
   tier: 3
@@ -52,7 +52,7 @@ MonoBehaviour:
   recipeModeLabels: []
   recipeModePrefixes: []
   footprint: {x: 1, y: 1}
-  structureKind: 4
+  structureKind: 28
   ports: []
   placementRule: 0
   compatibleAdjacentCategories: 

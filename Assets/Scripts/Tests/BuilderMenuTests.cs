@@ -55,10 +55,11 @@ namespace MobileIdleBuilder.Tests
             Assert.IsNotNull(assembler.icon, "rendered icon imported (run Generate Building Icons + Import Game Data)");
             Assert.AreSame(assembler.icon, BuilderMenu.CardSprite(assembler, null));
 
-            var bioreactor = Load("bioreactor");   // shares the Molecular Synthesizer form: no render of its own
-            Assert.IsNull(bioreactor.icon);
+            var bioreactor = Object.Instantiate(Load("bioreactor"));
+            bioreactor.icon = null;   // as a building without a render of its own
             var sprite = BuilderMenu.CardSprite(bioreactor, null);
             Assert.IsNotNull(sprite, "falls back to a product icon");
+            Object.DestroyImmediate(bioreactor);
             Assert.IsNull(BuilderMenu.CardSprite(null, null));
         }
 

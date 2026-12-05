@@ -35,7 +35,6 @@ namespace MobileIdleBuilder
             public Transform Anchor;
             public Vector3   Home;
             public float     From;    // craft progress at which it starts to form
-            public Vector3   Left;    // where it was when the craft finished
         }
 
         readonly StructureParts   _parts = new();
@@ -181,7 +180,6 @@ namespace MobileIdleBuilder
         {
             _since = 0f;
             _energy?.Pop();
-            foreach (var p in _products) p.Left = p.Anchor.localPosition;
         }
 
         // ── Parts ─────────────────────────────────────────────────────────────
@@ -231,7 +229,7 @@ namespace MobileIdleBuilder
             t.SetParent(transform, false);
             t.localPosition = new Vector3(x, y, z);
             t.localScale = Vector3.zero;
-            _products.Add(new Product { Anchor = t, Home = t.localPosition, Left = t.localPosition, From = from });
+            _products.Add(new Product { Anchor = t, Home = t.localPosition, From = from });
         }
 
         static Color Hex(int rgb) => EnergyMeshBuilder.Hex(rgb);
@@ -560,7 +558,7 @@ namespace MobileIdleBuilder
                 p.Anchor.localPosition = p.Home + V(0f, 0.015f * Mathf.Sin(t * 2f), 0f);
                 if (leave < 1f)
                 {
-                    p.Anchor.localPosition = p.Left + V(0f, 0.7f * leave * leave, 0f);
+                    p.Anchor.localPosition = p.Home + V(0f, 0.7f * leave * leave, 0f);
                     size = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.4f, 1f, leave));
                 }
                 p.Anchor.localScale = Vector3.one * (size * 1.15f);
