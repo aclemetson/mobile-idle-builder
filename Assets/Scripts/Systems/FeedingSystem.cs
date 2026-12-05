@@ -126,6 +126,7 @@ namespace MobileIdleBuilder
         /// <summary>How many more of <paramref name="item"/> this building takes (0 when its recipe doesn't use it).</summary>
         int Room(ref SystemState state, Entity eater, int item)
         {
+            if (SystemAPI.HasComponent<InputOff>(eater)) return 0;   // switched off by the player
             if (!InputAcceptance.RecipeUses(SystemAPI.GetBuffer<RecipeInputSlot>(eater), item)) return 0;
             return SystemAPI.GetComponent<BuildingInventoryConfig>(eater).InputCapacity
                  - SlotBufferUtils.CountInInputBuffer(SystemAPI.GetBuffer<BuildingInputSlot>(eater), item);

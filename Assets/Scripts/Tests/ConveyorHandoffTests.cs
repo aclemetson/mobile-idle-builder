@@ -146,6 +146,35 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(0, InputTotal(side),  "The side input is only a fallback");
         }
 
+        // ── A building switched off in the inspector takes nothing ───────────
+
+        [Test]
+        public void SwitchedOffBuilding_IsSkipped_TheOtherInputGetsTheItem()
+        {
+            var ahead = CreateBuildingWithInput(new int2(1, 0), East);
+            var side  = CreateBuildingWithInput(new int2(0, 1), North);
+            _em.AddComponent<InputOff>(ahead);
+            CreateLoadedTail(new int2(0, 0), East);
+
+            Tick();
+
+            Assert.AreEqual(0, InputTotal(ahead), "An off building takes no input");
+            Assert.AreEqual(1, InputTotal(side),  "The item goes to the next input instead");
+        }
+
+        [Test]
+        public void SwitchedOffBuilding_Alone_ItemWaitsOnBelt()
+        {
+            var building = CreateBuildingWithInput(new int2(1, 0), East);
+            _em.AddComponent<InputOff>(building);
+            var tail = CreateLoadedTail(new int2(0, 0), East);
+
+            Tick();
+
+            Assert.AreEqual(0, InputTotal(building));
+            Assert.IsTrue(ConveyorItems.Has(_em, tail), "With nowhere to go, the item waits");
+        }
+
         // ── Negative: input faces away from the belt ─────────────────────────
 
         [Test]
