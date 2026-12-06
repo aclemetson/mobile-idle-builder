@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quantum Foundry Marketing</title>
+<title>Clemtek Softworks Marketing</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;700;800&family=Inter:wght@400;500;600&display=swap">
 <style>
@@ -96,8 +96,8 @@ footer{color:var(--mute);font-size:13px}
 <header class="band">
   <div class="wrap top">
     <div>
-      <h1>Quantum Foundry socials and marketing checklist</h1>
-      <p class="lede">Every task from the marketing plan (#531) and the launch schedule's marketing lane, laid out as a belt toward global launch on 27 May 2027. Tick items off as you go; ticks and handles save for everyone who opens this page.</p>
+      <h1>Clemtek Softworks socials and marketing checklist</h1>
+      <p class="lede">Studio accounts, one set for every game (see docs/marketing/studio-brand.md), and every Quantum Foundry task from the marketing plan (#531) and the launch schedule's marketing lane, laid out as a belt toward global launch on 27 May 2027. Tick items off as you go; ticks and handles save for everyone who opens this page.</p>
       <nav class="nav" aria-label="Sections"><a href="#socials">Socials</a><a href="#bios">Bio kit</a><a href="#checklist">Checklist</a></nav>
     </div>
     <div class="figs" aria-live="polite">
@@ -117,7 +117,7 @@ footer{color:var(--mute);font-size:13px}
 <section class="band" id="socials">
   <div class="wrap">
     <div class="sec">
-      <div><h2>Socials</h2><p>One handle everywhere if it is free: <b>@quantumfoundry</b>, then <b>@quantumfoundrygame</b> as the fallback. Claim all of them this week even the ones you won't post on yet, so nobody else takes the name. Set the status and handle here as you go.</p></div>
+      <div><h2>Socials</h2><p>Studio accounts only: <b>@clemteksoftworks</b> everywhere it fits, <b>@ClemtekSW</b> on X (15-character limit), and <b>@clemteksoftworks.com</b> on Bluesky. Games are hashtags and website pages, not handles. Claim them all this week, including the ones you won't post on yet, so nobody else takes the name. Set the status and handle here as you go.</p></div>
       <span class="status" id="syncNote">Loading saved progress…</span>
     </div>
     <div class="grid" id="socialGrid"></div>
@@ -126,7 +126,7 @@ footer{color:var(--mute);font-size:13px}
 
 <section class="band" id="bios" style="padding-top:0">
   <div class="wrap">
-    <div class="sec"><div><h2>Bio kit</h2><p>Copy-ready profile text, drawn from the store listing. Swap the Discord line for the invite link once the vanity URL is set.</p></div></div>
+    <div class="sec"><div><h2>Bio kit</h2><p>Copy-ready profile text: the studio first, then the current game. When there is a second game, change the game line, not the account. Every bio links to clemteksoftworks.com.</p></div></div>
     <div class="bios" id="bioList"></div>
   </div>
 </section>
@@ -146,7 +146,7 @@ footer{color:var(--mute);font-size:13px}
   </div>
 </section>
 
-<footer class="band" style="padding-top:0"><div class="wrap">Sources: docs/marketing/marketing-plan.md, docs/launch-schedule.html (rows k1 to k8), docs/store/store-listing.md. Profile image sizes change often: check each platform's current spec before exporting.</div></footer>
+<footer class="band" style="padding-top:0"><div class="wrap">Sources: docs/marketing/studio-brand.md, docs/marketing/marketing-plan.md, docs/launch-schedule.html (rows k1 to k8), docs/store/store-listing.md. Profile image sizes change often: check each platform's current spec before exporting.</div></footer>
 </main>
 
 <script>
@@ -156,34 +156,40 @@ const START=D(2026,12,1),END=D(2027,6,7);
 const MS=[["Closed beta",D(2027,1,18),"Closed β"],["Open beta",D(2027,2,22),"Open β"],["Content lock",D(2027,3,26),"Lock"],["Soft launch",D(2027,4,5),"Soft"],["Global launch",D(2027,5,27),"Global"]];
 
 const SOCIALS=[
- {id:"tiktok",n:"TikTok",p:1,role:"Main clip channel: belts, fusion, satisfying factory loops. 2 to 3 a week.",spec:"Avatar 200x200 min · bio 80 chars",init:"todo"},
- {id:"youtube",n:"YouTube",p:1,role:"Shorts from the same clips, plus the trailer and the Play store promo video.",spec:"Avatar 800x800 · banner 2560x1440 (safe 1546x423)",init:"todo"},
- {id:"instagram",n:"Instagram",p:1,role:"Reels cross-post; also unlocks Threads and a Meta business account.",spec:"Avatar 320x320 · bio 150 chars",init:"todo"},
- {id:"reddit",n:"Reddit",p:1,role:"u/ dev account for Feedback Friday and launch posts. Consider claiming r/QuantumFoundry too.",spec:"Avatar 256x256 · banner 1920x384",init:"todo"},
- {id:"domain",n:"Domain + press email",p:1,role:"quantumfoundry domain (if free) for the press kit and link hub, plus a press@ address for pitches.",spec:"Point at GitHub Pages; email forwarding is enough",init:"todo"},
- {id:"x",n:"X",p:2,role:"Indie dev and press contacts; screenshot Saturday, devlog threads.",spec:"Avatar 400x400 · header 1500x500",init:"todo"},
- {id:"bluesky",n:"Bluesky",p:2,role:"Active gamedev crowd; cross-post the same devlog posts as X.",spec:"Avatar 1000x1000 · banner 3000x1000",init:"todo"},
- {id:"threads",n:"Threads",p:3,role:"Comes with Instagram. Hold the name; post only when there is time.",spec:"Uses the Instagram profile",init:"todo"},
- {id:"facebook",n:"Facebook page",p:3,role:"Not for posting. Needed later if the soft-launch paid test runs on Meta.",spec:"Avatar 320x320 · cover 851x315",init:"todo"},
- {id:"discord",n:"Discord",p:1,role:"Home for testers and fans: sign-ups, patch notes, league results.",spec:"Live (#533)",init:"live"}
+ {id:"tiktok",n:"TikTok",p:1,role:"@clemteksoftworks. Main clip channel: belts, fusion, satisfying factory loops. 2 to 3 a week, always tagged #QuantumFoundry.",spec:"Avatar 200x200 min · bio 80 chars",init:"todo"},
+ {id:"youtube",n:"YouTube",p:1,role:"@clemteksoftworks. Shorts, trailers and the Play promo video, with one playlist for each game.",spec:"Avatar 800x800 · banner 2560x1440 (safe 1546x423)",init:"todo"},
+ {id:"instagram",n:"Instagram",p:1,role:"@clemteksoftworks. Reels cross-posts. It also enables Threads and the Meta business account.",spec:"Avatar 320x320 · bio 150 chars",init:"todo"},
+ {id:"reddit",n:"Reddit",p:1,role:"u/clemteksoftworks, the dev account for Feedback Friday and launch posts. Manual posting, not through Postiz.",spec:"Avatar 256x256 · banner 1920x384",init:"todo"},
+ {id:"domain",n:"Studio email",p:1,role:"Live: hello@, press@, support@ and dev@ on clemteksoftworks.com forward to Gmail through Cloudflare Email Routing. Add each as a Gmail send-as address.",spec:"Receive: Cloudflare Email Routing · send: Gmail SMTP",init:"live"},
+ {id:"website",n:"clemteksoftworks.com",p:1,role:"Live: studio home and link hub, /quantum-foundry, its /press kit, /privacy and /terms (TikTok audit). Cloudflare Pages, own repo.",spec:"Static site · Cloudflare Pages",init:"live"},
+ {id:"x",n:"X",p:2,role:"@ClemtekSW (X allows 15 characters). Indie dev and press contacts; Screenshot Saturday, devlog threads.",spec:"Avatar 400x400 · header 1500x500",init:"todo"},
+ {id:"bluesky",n:"Bluesky",p:2,later:1,role:"Later: @clemteksoftworks.com is a domain handle (a DNS TXT record on Cloudflare), so no one can take it meanwhile. Gamedev crowd; cross-posts from X.",spec:"Avatar 1000x1000 · banner 3000x1000",init:"todo"},
+ {id:"linkedin",n:"LinkedIn page",p:2,later:1,role:"Later, for the press push. Clemtek Softworks company page. Studio milestones and portfolio; it also makes the studio credible to press.",spec:"Logo 400x400 · cover 1128x191",init:"todo"},
+ {id:"threads",n:"Threads",p:3,later:1,role:"Later: one tap from the Instagram account, which keeps the name tied to it.",spec:"Uses the Instagram profile",init:"todo"},
+ {id:"facebook",n:"Facebook page",p:3,later:1,role:"Later. Not for posting: make it for a Meta paid test (soft launch), or if Postiz needs it to post to Instagram.",spec:"Avatar 320x320 · cover 851x315",init:"todo"},
+ {id:"discord",n:"Discord",p:1,role:"Live (#533). Rename it to Clemtek Softworks: START HERE becomes STUDIO (plus #general; devlogs go in #announcements), GAME becomes QUANTUM FOUNDRY; FEEDBACK, BETA and Foundry Bot stay.",spec:"Icon: the sword mark · channel and webhook IDs stay the same",init:"live"}
 ];
 const STATUSES=[["todo","To claim"],["claimed","Claimed"],["profile","Profile done"],["live","Posting"]];
 
 const BIOS=[
- {n:"Short (TikTok, X, Bluesky)",t:"Build matter itself. An idle factory from quarks to atoms, molecules and life. Closed beta Jan 2027."},
- {n:"Medium (Instagram, Threads, Reddit)",t:"Quantum Foundry: an idle factory game where you build matter itself. Harvest quarks, fuse atoms, bond molecules, power a Dyson Sphere. Closed beta January 2027. Join the Discord to play first."},
- {n:"Long (YouTube About, Facebook)",t:"Start with a handful of quarks and electrons. End with a Dyson Sphere. Quantum Foundry is an idle factory game for Android and iOS where every building shows the physics it performs: fusion, decay chains and chemical reactions happen right on your belts. Devlogs, factory clips and patch notes here. Closed beta opens January 2027; join the Discord for an invite."},
- {n:"Pinned first post",t:"I'm building Quantum Foundry, an idle factory game where you build matter itself, from quarks to atoms to molecules. Every machine shows the real physics it performs. Follow along for factory clips every week, and join the Discord if you want into the closed beta in January."}
+ {n:"Short (TikTok, X, Bluesky)",t:"Indie games about how things are made. Now: Quantum Foundry, an idle factory where you build matter itself. #QuantumFoundry"},
+ {n:"Medium (Instagram, Threads, Reddit)",t:"Clemtek Softworks: one developer making games about how things are made. Now building Quantum Foundry, an idle factory game where you build matter itself, from quarks to a Dyson Sphere. Closed beta January 2027."},
+ {n:"Long (YouTube About, Facebook, LinkedIn)",t:"Clemtek Softworks is an independent game studio making games about how things are made. Our first game, Quantum Foundry, is an idle factory game for Android and iOS: start with a handful of quarks and end with a Dyson Sphere, with fusion, decay chains and chemical reactions happening right on your belts. Devlogs, factory clips and patch notes here. Closed beta opens January 2027; join the Discord for an invite at clemteksoftworks.com."},
+ {n:"Pinned first post",t:"I'm Clemtek Softworks, and I'm building Quantum Foundry, an idle factory game where you build matter itself, from quarks to atoms to molecules. Every machine shows the real physics it performs. Follow along for factory clips every week, and join the Discord if you want into the closed beta in January. #QuantumFoundry #idlegame #gamedev"}
 ];
 
 // who: you | claude | both. src: plan/schedule reference. s: suggested (not in plan or schedule)
 const PHASES=[
  {id:"f",n:"Foundations",when:"5 to 18 Dec",goal:"Own the name everywhere and start the clip habit.",items:[
-  {id:"handles",t:"Claim the handle on every platform",d:"Work through the Socials cards above; priority 1 first.",who:"you",due:D(2026,12,18),src:"k2"},
-  {id:"domain",t:"Register the domain and set up a press@ email",d:"Needed by the press kit page and every pitch.",who:"you",due:D(2026,12,18),src:"plan wk1"},
+  {id:"handles",t:"Claim @clemteksoftworks on every platform",d:"Work through the Socials cards above, priority 1 first. Use @ClemtekSW on X. Bluesky, LinkedIn, Threads and Facebook wait until marketing needs them.",who:"you",due:D(2026,12,18),src:"k2"},
+  {id:"domain",t:"Studio email on clemteksoftworks.com",d:"The domain is registered. Set up Email Routing for hello@, press@, support@ and dev@, and add Gmail send-as for each. Then move the privacy policy, feedback link and store contact from the Gmail address to support@.",who:"you",due:D(2026,12,11),src:"plan wk1"},
+  {id:"site",t:"Studio website: home and link hub, game page, privacy, terms",d:"clemteksoftworks.com on Cloudflare Pages from its own repo. /privacy and /terms come first because the TikTok audit needs them.",who:"claude",due:D(2026,12,13),s:1},
+  {id:"discordrename",t:"Rename the Discord server to Clemtek Softworks",d:"Name and sword icon; START HERE to STUDIO with #general moved in; GAME to QUANTUM FOUNDRY; Onboarding defaults and welcome sign; repost #welcome. Then run Discord Check. Checklist in docs/community/discord-server.md.",who:"you",due:D(2026,12,13),s:1},
+  {id:"devnames",t:"Same studio name in every store and developer account",d:"Play Console developer name, App Store Connect seller, LevelPlay, UGS org: all Clemtek Softworks, with contact dev@ / support@.",who:"you",due:D(2026,12,18),s:1},
   {id:"icon",t:"New app icon and avatar in the energy look",d:"3 to 4 Blender concepts judged at 48px and in a circle crop; you pick one. Then the in-game build icons in a PR. Feature graphic is redone with the k3 screenshots.",who:"both",due:D(2026,12,11),s:1},
+  {id:"postiz",t:"Self-hosted Postiz: post once, send everywhere",d:"Live at social.clemteksoftworks.com. Connect the studio accounts as they are claimed, and tag each post with its game (quantum-foundry). Start the TikTok app audit once /privacy and /terms are up.",who:"both",due:D(2026,12,18),s:1},
   {id:"brandkit",t:"Profile pictures and banners for each platform",d:"From the new icon, at the sizes on each card.",who:"claude",due:D(2026,12,13),s:1},
-  {id:"linkhub",t:"Link hub page (store links, Discord, socials)",d:"One page every bio links to; GitHub Pages next to the press kit.",who:"claude",due:D(2026,12,13),s:1},
+  {id:"linkhub",t:"Link hub on the studio home page (store links, Discord, socials)",d:"clemteksoftworks.com is the one link in every bio. It lists each game with its store and Discord links.",who:"claude",due:D(2026,12,13),s:1},
   {id:"capture",t:"Clip capture script for the Editor",d:"Three camera paths: belt close-up, fusion building, factory zoom-out.",who:"claude",due:D(2026,12,11),src:"plan wk1"},
   {id:"clips1",t:"Record and post the first 2 clips",d:"Claude drafts captions and hooks; you post.",who:"both",due:D(2026,12,13),src:"plan wk1"},
   {id:"signup",t:"Beta sign-up form and pinned Discord post",d:"Device, platform, idle games played, Discord handle.",who:"claude",due:D(2026,12,13),src:"plan wk1"},
@@ -246,19 +252,19 @@ const isLate=i=>!checks[i.id]&&!i.ongoing&&i.due<today;
 function figs(){
   const n=ALL.filter(i=>checks[i.id]).length;
   document.getElementById("fDone").textContent=n+"/"+ALL.length;
-  const h=SOCIALS.filter(s=>sState(s.id).status!=="todo").length;
-  document.getElementById("fHandles").textContent=h+"/"+SOCIALS.length;
+  const now=SOCIALS.filter(s=>!s.later||sState(s.id).status!=="todo"),h=now.filter(s=>sState(s.id).status!=="todo").length;
+  document.getElementById("fHandles").textContent=h+"/"+now.length;
   document.getElementById("fDays").textContent=Math.max(0,Math.round((MS[0][1]-today)/864e5));
 }
 
 function renderSocials(){
   document.getElementById("socialGrid").innerHTML=SOCIALS.map(s=>{const st=sState(s.id);return `
   <div class="card${st.status==="live"?" live":""}">
-    <div class="hd"><h3>${s.n}</h3><span class="pri p${s.p}">Priority ${s.p}</span></div>
+    <div class="hd"><h3>${s.n}</h3><span class="pri p${s.later?0:s.p}">${s.later?"Later":"Priority "+s.p}</span></div>
     <p class="role">${s.role}</p>
     <small>${s.spec}</small>
     <div class="row2">
-      <input id="h-${s.id}" data-h="${s.id}" placeholder="@quantumfoundry" value="${esc(st.handle)}" aria-label="${s.n} handle" autocomplete="off">
+      <input id="h-${s.id}" data-h="${s.id}" placeholder="@clemteksoftworks" value="${esc(st.handle)}" aria-label="${s.n} handle" autocomplete="off">
       <select id="s-${s.id}" data-s="${s.id}" aria-label="${s.n} status">${STATUSES.map(([v,l])=>`<option value="${v}"${v===st.status?" selected":""}>${l}</option>`).join("")}</select>
     </div>
   </div>`}).join("");

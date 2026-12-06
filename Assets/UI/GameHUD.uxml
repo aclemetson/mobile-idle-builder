@@ -506,6 +506,13 @@
                 <ui:Button name="btn-apple-sign-in" text="" class="drawer-nav-btn sign-in-btn apple-sign-in-btn hidden" />
                 <ui:Button name="btn-google-sign-in" text="" class="drawer-nav-btn sign-in-btn google-sign-in-btn hidden" />
                 <ui:Button name="btn-delete-account" text="Delete account" class="drawer-nav-btn drawer-nav-btn--danger" />
+                <ui:Label text="REDEEM CODE" class="drawer-section-title" />
+                <ui:Label name="redeem-note" text="" class="settings-account hidden" />
+                <ui:VisualElement name="redeem-row" class="redeem-row">
+                    <ui:TextField name="redeem-input" max-length="30" class="name-prompt__input redeem-input" />
+                    <ui:Button name="btn-redeem" text="Redeem" class="drawer-nav-btn redeem-btn" />
+                </ui:VisualElement>
+                <ui:Label name="redeem-result" text="" class="settings-account hidden" />
                 <ui:Label text="PRIVACY" class="drawer-section-title" />
                 <ui:VisualElement class="settings-row">
                     <ui:Label text="Personalised Ads" class="settings-label" />

@@ -134,6 +134,9 @@ namespace MobileIdleBuilder
         // cleared on the server; this list stops a retry of the server step from granting it twice. Newest last,
         // trimmed to TournamentRules.ClaimedWeeksKept. Survives prestige.
         public List<string> pveClaimedWeeks                 = new();
+        // Redeem codes (#569) whose reward this save has applied: stops a replayed answer from granting twice. The
+        // server's per-account record is the real once-per-account rule. Survives prestige.
+        public List<string> redeemedCodes                   = new();
         // PvE onboarding (TournamentIntroController): the full intro has been shown once; tournamentIntroWeek = the
         // week id whose "tournament open" message was last shown (one per entry window). Survive prestige.
         public bool   tournamentIntroSeen;

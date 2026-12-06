@@ -49,7 +49,7 @@ Nothing below is in code. Until a step is done, the matching workflow step is sk
       ledger / economy modules too if `economy.enabled` will be on.
 - [ ] Analytics on in `qa`. Its events stay apart from `development` in the balancing dashboard (filter by environment).
 - [ ] Push: FCM and APNs keys for `qa`.
-- [ ] Service account `ci-qa`: Cloud Code Editor + Remote Config Editor in `qa` only (mirror `ci-development`).
+- [ ] Service account `ci-qa`: Cloud Code Editor in `qa` only (mirror `ci-development`). Remote Config in qa is written with `ci-project`.
 - [ ] Sign-in: the same Google and Apple client ids as dev work (same app id); nothing new.
 
 ### Google Play
@@ -68,7 +68,8 @@ Nothing below is in code. Until a step is done, the matching workflow step is sk
 - [ ] Environment **`qa`**: required reviewer (you), deployment branch rule `develop`.
 - [ ] Secrets: `UGS_ENV_ID_QA`, `UGS_QA_SERVICE_KEY_ID`, `UGS_QA_SERVICE_KEY_SECRET` (the `ci-qa` account).
 - [ ] Variables: `TESTFLIGHT_QA_GROUPS` (the external group's name), optional `PLAY_QA_TRACK`.
-- [ ] Optional: add the `ci-qa` key to `ugs-key-check.yml` once it exists (it should reach only `qa`).
+- [x] Add the `ci-qa` key to `ugs-key-check.yml` (2026-12-05, #534): it must reach Cloud Code in `qa` and be
+      refused Remote Config and everything in development. Rotate it with `scripts/rotate-ugs-key.ps1 -Account ci-qa` (secrets.md, procedure A).
 - [ ] **Last:** repository variable `QA_LANE_ENABLED` = `true`. Release QA does nothing until then (GitHub would
       create a missing `qa` environment with no reviewers, so the lane must not run before the environment exists).
       Then run it once by hand: `gh workflow run "Release QA" --ref develop`.
