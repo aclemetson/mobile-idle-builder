@@ -134,8 +134,8 @@ Ads are optional rewarded videos. In-app purchases are optional.
 To delete an account: Settings > Delete account.
 ```
 
-- Feedback email: the contact address in `docs/privacy-policy.html`
-- Privacy Policy URL: https://aclemetson.github.io/mobile-idle-builder/privacy-policy.html
+- Feedback email: support@clemteksoftworks.com
+- Privacy Policy URL: https://clemteksoftworks.com/privacy/
 - Sign-in required: no
 
 ### App Store listing
@@ -144,7 +144,7 @@ To delete an account: Settings > Delete account.
 - Subtitle (23/30): `Build atoms from quarks`
 - Keywords (99/100, no words already in the name or subtitle): `physics,science,particle,tycoon,incremental,automation,conveyor,chemistry,offline,element,simulator`
 - Primary category: Games (Simulation, Strategy)
-- Support URL and Privacy Policy URL: https://aclemetson.github.io/mobile-idle-builder/privacy-policy.html (it lists the contact email)
+- Support URL: https://clemteksoftworks.com/quantum-foundry/ (lists support@clemteksoftworks.com). Privacy Policy URL: https://clemteksoftworks.com/privacy/
 
 Promotional text (142/170):
 ```
