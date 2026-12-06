@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -6,6 +7,8 @@ namespace MobileIdleBuilder
     /// <summary>
     /// Populates the Statistics panel (stats-panel): net worth, value stored in buildings, automation income per
     /// second, the idle projection and the idle earnings cap. Sits as a component alongside HUDController on the same GameObject.
+    /// With two or more worlds unlocked, world tabs (#782) split income and the idle projection by world
+    /// (<see cref="WorldStats"/>); net worth and the cap stay totals.
     /// </summary>
     [RequireComponent(typeof(HUDController))]
     public class StatsSubController : MonoBehaviour
@@ -22,6 +25,14 @@ namespace MobileIdleBuilder
         private IncomeRateTracker _tracker;
         private IVisualElementScheduledItem _ticker;
 
+        // World tabs (#782): -1 = All, else a world index. Rebuilt only when the unlocked set or the choice changes.
+        private VisualElement _worldTabs;
+        private Label _worldNote;
+        private int _worldTab = -1;
+        private string _tabsKey;
+        private WorldDatabaseSO _worldDb;
+        private SiteDatabaseSO _siteDb;
+
         public void Init(VisualElement root, HUDController hud)
         {
             _hud         = hud;
@@ -37,7 +48,27 @@ namespace MobileIdleBuilder
             _footnote    = root.Q<Label>("stats-footnote");
             if (_panel == null) GameLogger.Warning("[Stats] stats-panel not found in GameHUD.uxml");
             _ticker = null; // the UI was rebuilt; schedule on the new panel
+
+            // World tabs under the header, like the Research panel's.
+            _worldTabs = null;
+            _worldNote = null;
+            _tabsKey   = null;
+            var list = root.Q("stats-list");
+            if (_panel != null && list != null)
+            {
+                _worldTabs = new VisualElement { name = "stats-world-tabs" };
+                _worldTabs.AddToClassList("research-tabs");
+                _panel.Insert(_panel.IndexOf(list), _worldTabs);
+                _worldNote = new Label { name = "stats-world-note" };
+                _worldNote.AddToClassList("upgrade-row-desc");
+                list.Insert(0, _worldNote);
+                HUDController.SetElementVisible(_worldTabs, false);
+                HUDController.SetElementVisible(_worldNote, false);
+            }
         }
+
+        /// <summary>Opens on All, so the totals show first.</summary>
+        public void ResetWorldTab() => _worldTab = -1;
 
         /// <summary>Fills the labels with current values.</summary>
         public void Refresh()
@@ -55,12 +86,22 @@ namespace MobileIdleBuilder
             float adMult = OfflineCollectionService.GetAdIdleMultiplier(save);
             float cap    = config != null ? OfflineCollectionService.GetEffectiveIdleCap(config, upgrades) : 0f;
 
+            // Per world (#782): the world the player is in runs live; the others earn from their layouts while away.
+            var worlds = UnlockedWorlds(out int activeWorld);
+            RefreshWorldTabs(worlds);
+            bool allTab    = _worldTab < 0;
+            bool inThisTab = allTab || _worldTab == activeWorld;
+            double income  = allTab ? perSecond : WorldStats.Income(inThisTab, perSecond, LayoutRate(save, _worldTab));
+            var others = new List<double>();
+            foreach (int w in worlds) if (w != activeWorld) others.Add(LayoutRate(save, w));
+            double idleBase = allTab ? WorldStats.AllWorldsIncome(perSecond, others) : income;
+
             if (_netWorthValue != null) _netWorthValue.text = NetWorthText(ECSLoadBridge.Instance?.LiveNetWorth);
-            if (_storedValue != null) _storedValue.text = NetWorthText(ECSLoadBridge.Instance?.LiveStoredItemValue);
-            if (_storedSub   != null) _storedSub.text   = StoredSubtitle;
-            if (_incomeValue != null) _incomeValue.text = IncomeText(perSecond);
-            if (_incomeSub   != null) _incomeSub.text   = Loc.Ui("Average over the last 60 s");
-            if (_idleValue   != null) _idleValue.text   = IncomeText(IdleProjection(perSecond, rate, adMult));
+            if (_storedValue != null) _storedValue.text = inThisTab ? NetWorthText(ECSLoadBridge.Instance?.LiveStoredItemValue) : NetWorthText(null);
+            if (_storedSub   != null) _storedSub.text   = inThisTab ? StoredSubtitle : AwayStoredSubtitle;
+            if (_incomeValue != null) _incomeValue.text = IncomeText(income);
+            if (_incomeSub   != null) _incomeSub.text   = inThisTab ? Loc.Ui("Average over the last 60 s") : AwayIncomeSubtitle;
+            if (_idleValue   != null) _idleValue.text   = IncomeText(IdleProjection(idleBase, rate, adMult));
             if (_idleSub     != null) _idleSub.text     = IdleSubtitle(rate, adMult);
             if (_capValue    != null) _capValue.text    = FormatCap(cap);
             if (_footnote    != null) _footnote.text    = Footnote;
@@ -79,6 +120,71 @@ namespace MobileIdleBuilder
             if (_panel == null || _panel.ClassListContains("hidden")) { _ticker?.Pause(); return; }
             Refresh();
         }
+
+        // ---- World tabs (#782) ----
+
+        // Unlocked world indices in order, and the one the player is in.
+        private static List<int> UnlockedWorlds(out int active)
+        {
+            var list = new List<int>();
+            var ws = WorldService.Instance;
+            active = ws != null ? ws.ActiveIndex : 0;
+            if (ws?.AllWorlds == null) return list;
+            for (int i = 0; i < ws.AllWorlds.Count; i++)
+                if (ws.AllWorlds[i] != null && ws.IsUnlocked(i)) list.Add(i);
+            return list;
+        }
+
+        private double LayoutRate(SaveData save, int world)
+        {
+            if (_worldDb == null) _worldDb = Resources.Load<WorldDatabaseSO>("WorldDatabase");
+            if (_siteDb  == null) _siteDb  = Resources.Load<SiteDatabaseSO>("SiteDatabase");
+            return WorldStats.LayoutRate(save, _worldDb, _siteDb, world);
+        }
+
+        private void RefreshWorldTabs(List<int> worlds)
+        {
+            bool show = WorldStats.ShowTabs(worlds.Count);
+            if (!show || !worlds.Contains(_worldTab)) _worldTab = -1;
+            if (_worldNote != null)
+            {
+                _worldNote.text = WorldNote;
+                HUDController.SetElementVisible(_worldNote, show && _worldTab >= 0);
+            }
+            if (_worldTabs == null) return;
+            HUDController.SetElementVisible(_worldTabs, show);
+            string key = show ? $"{string.Join(",", worlds)}|{_worldTab}|{Loc.Ui("All")}" : "";
+            if (key == _tabsKey) return;
+            _tabsKey = key;
+            _worldTabs.Clear();
+            if (!show) return;
+            AddWorldTab(-1, Loc.Ui("All"));
+            var ws = WorldService.Instance;
+            foreach (int w in worlds) AddWorldTab(w, ws?.GetWorld(w)?.DisplayName ?? w.ToString());
+        }
+
+        private void AddWorldTab(int world, string label)
+        {
+            var tab = new Button(() =>
+            {
+                if (_worldTab == world) return;
+                _worldTab = world;
+                Refresh();
+            })
+            { text = label, name = world < 0 ? "stats-world-all" : $"stats-world-{world}" };
+            tab.AddToClassList("research-tab");
+            if (world == _worldTab) tab.AddToClassList("research-tab--selected");
+            _worldTabs.Add(tab);
+        }
+
+        internal static string WorldNote =>
+            Loc.Ui("Income and idle earnings for this world. Net worth and the idle cap count every world.");
+
+        internal static string AwayIncomeSubtitle =>
+            Loc.Ui("What its layout earns. You earn from a world you are not in while you are away.");
+
+        internal static string AwayStoredSubtitle =>
+            Loc.Ui("Counted only for the world you are in.");
 
         // ---- Pure helpers (tested) ----
 
