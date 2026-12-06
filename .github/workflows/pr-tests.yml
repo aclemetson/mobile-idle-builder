@@ -104,6 +104,9 @@ jobs:
       - name: Walls carry their shop gates and gap prices
         run: python scripts/wall_gates.py --check
 
+      - name: Redeem code script rules (#569)
+        run: python -m unittest scripts/test_redeem_codes.py
+
   # Pre-merge gate for PRs into a release branch: catch a duplicate / non-increasing
   # version code while the PR is still open (the build workflow re-checks as a backstop).
   version-guard:
