@@ -10,6 +10,7 @@
 > The eleven Physics buildings reworked into energy constructs (EnergyConstructStructure) 2026-11-29.
 > Chemistry storm sky (ChemSky), energy molecules and molecule icons rendered from them 2026-11-29.
 > Chemistry buildings became growing crystals (CrystalStructure) 2026-12-04.
+> App icon (red/green/blue quark triplet) and Android adaptive layers added 2026-12-05.
 
 How buildings and field structures are rendered, and the art direction they should follow.
 Read this when touching structure visuals, procedural geometry, or shaders.
@@ -106,6 +107,17 @@ The eight H/C/N/O icons used to be Blender renders; `scripts/molecule_icons/` st
 - **Representative structures** for generic items: `amino_acid` = glycine (the recipe's exact atoms),
   `polymer_precursor` = ethylene, `fatty_acid` = octanoic acid (C8; the recipe implies C16, which is a
   hairline at icon size).
+
+## App icon
+
+Since 2026-12-05: three quarks carrying red, green and blue colour charge (`#FF4D4D`, `#4DFF88`, `#4D8BFF`, the
+colour-charge palette of `scripts/physics_energy/mockup_physics_energy.py`) spiral into a white, colour-neutral
+proton; each gluon thread blends between the two colours it joins. It shows colour charge, not flavour, so the
+quarks are not the belt's orange up / blue down. Source: `scripts/app_icon/mockup_icons.py` (concept
+`B3_rgb_bold`, `export_final`). Unity uses `Assets/Art/Icons/quantum_foundry_icon_1024.png` as the default icon
+(every iOS size and the App Store 1024) and the Android adaptive pair `quantum_foundry_icon_adaptive_bg.png` /
+`_fg.png` (foreground = the whole icon shrunk into the 66/108 dp safe circle; both opaque, because transparent
+renders wash the glow colours out). Store copies: `docs/store/` (see `docs/store/store-listing.md`).
 
 ## Currency icons
 
