@@ -39,7 +39,7 @@ TrailerCapture.Pose("bio_buildings", 2f, "v")   // hold a frame of the move to c
 TrailerCapture.Record("bio_buildings", "vh")    // both formats, one take each; poll TrailerCapture.Status
 ```
 
-Only the camera is recorded, so the HUD never shows; building progress bars and port arrows are hidden for the take. Clips
+Only the camera is recorded, so the HUD never shows; building progress bars, port arrows and in-world text (the "+N" popups, item labels) are hidden for the take, so a clip is the game alone. Clips
 land in `out/footage/<shot>_<v|h>.mp4`; `video.py` skips the preroll. Film on the world the save already has open
 (or a fixture), and switch worlds only through the in-game Worlds menu.
 
@@ -55,3 +55,8 @@ comes back afterwards:
 `Playtests/fixtures/trailer_physics.json` is the Physics factory for the trailer: the `first_helium` layout with a
 deuterium fusion line, as the tutorial teaches it (quark and electron harvesters, proton and neutron combiners, an
 assembler making deuterium, a Fusion Reactor fusing it to helium-4 on the belt into the Demon).
+
+`Playtests/fixtures/trailer_chemistry.json` is the Chemistry stage, the tutorial's layout: Springs feeding a stream past a
+Hydrogen Seep and Oxygen Vent into a Molecular Synthesizer making water for the Calorimeter, with the Water Cycle
+loop (Storage, Synthesizer, Electrolyzer) beside it. Chemistry's storm is a cloud sea under the platform, so its
+shots look down through the tiles rather than at the horizon.

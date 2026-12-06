@@ -16,7 +16,8 @@ namespace MobileIdleBuilder.Capture.Editor
     /// local timeline (<c>scripts/social/local/trailer.json</c>, content stays local):
     /// <code>"capture": { "keys": [ { "t": 0, "at": [10, 7], "yaw": 20, "pitch": 32, "dist": 14, "fov": 50 }, ... ],
     ///              "h_fov_scale": 0.62, "preroll": 0.5 }</code>
-    /// Only the camera is recorded (Unity Recorder, camera input), so the HUD never shows. Each format is a separate
+    /// Only the camera is recorded (Unity Recorder, camera input), so the HUD never shows; in-world UI (progress bars,
+    /// port arrows, floating text) is hidden for the take. Each format is a separate
     /// take at 30 fps: <c>scripts/social/out/footage/&lt;shot&gt;_&lt;v|h&gt;.mp4</c>, which video.py picks up.
     /// <para>Call from the MCP <c>execute_code</c> or the menu while playing: <see cref="Record"/>, <see cref="Pose"/>
     /// (hold a frame of the move to check framing), <see cref="Release"/>. Never touches the save.</para>
@@ -240,9 +241,21 @@ namespace MobileIdleBuilder.Capture.Editor
             _holdT = -1f;
         }
 
+        // Text drawn in the world (the "+N" popups over the Demon and fields, colour-blind item labels) comes and goes
+        // during a take, so it is hidden every frame: the footage shows the game, never its UI.
+        private static void HideWorldText()
+        {
+            foreach (var text in UnityEngine.Object.FindObjectsByType<TMPro.TextMeshPro>(FindObjectsSortMode.None))
+            {
+                var r = text.GetComponent<Renderer>();
+                if (r != null && r.enabled) { r.enabled = false; _hiddenRenderers.Add(r); }
+            }
+        }
+
         private static void Apply(ScriptableRenderContext _, Camera cam)
         {
             if (_path == null || cam != Camera.main) return;
+            HideWorldText();
             var grid = UnityEngine.Object.FindAnyObjectByType<GridRenderer>();
             float cs = grid != null ? grid.CellSize : 1.5f;
             var key = _path.Evaluate(ShotTime);

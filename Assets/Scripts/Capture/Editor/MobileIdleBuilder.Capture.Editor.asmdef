@@ -5,7 +5,8 @@
         "MobileIdleBuilder",
         "Unity.Recorder.Editor",
         "Unity.Recorder.Base",
-        "Unity.RenderPipelines.Core.Runtime"
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [
         "Editor"
