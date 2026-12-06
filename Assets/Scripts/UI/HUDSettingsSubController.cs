@@ -28,6 +28,13 @@ namespace MobileIdleBuilder
         private Toggle _toggleInvertTilt;
         private Toggle _toggleProgressBars;
 
+        // Accessibility (p3)
+        private VisualElement _root;
+        private readonly Button[] _btnTextSize = new Button[TextSize.Steps];
+        private readonly Action[] _onTextSize  = new Action[TextSize.Steps];
+        private Toggle _toggleHaptics;
+        private Toggle _toggleColorBlind;
+
         private Toggle _togglePersonalisedAds;   // PrivacyConsent (f2)
         private Toggle _toggleAnalytics;
         private VisualElement _languageBtns;     // f7: one button per shipped language
@@ -56,9 +63,11 @@ namespace MobileIdleBuilder
         public void Initialize(VisualElement root)
         {
             Cleanup();
+            _root = root;
             QueryElements(root);
             BindControls();
             HUDController.SetElementVisible(_panel, false);
+            ApplyTextSize(SettingsService.Instance?.Current?.textSize ?? TextSize.Normal);
         }
 
         public void Cleanup()
@@ -74,6 +83,11 @@ namespace MobileIdleBuilder
             if (_sliderPanSensitivity != null) _sliderPanSensitivity.UnregisterValueChangedCallback(OnPanSensitivityChanged);
             if (_toggleInvertTilt    != null) _toggleInvertTilt.UnregisterValueChangedCallback(OnInvertTiltChanged);
             if (_toggleProgressBars  != null) _toggleProgressBars.UnregisterValueChangedCallback(OnProgressBarsChanged);
+            for (int i = 0; i < TextSize.Steps; i++)
+                if (_btnTextSize[i] != null && _onTextSize[i] != null) _btnTextSize[i].clicked -= _onTextSize[i];
+            if (_toggleHaptics       != null) _toggleHaptics.UnregisterValueChangedCallback(OnHapticsChanged);
+            if (_toggleColorBlind    != null) _toggleColorBlind.UnregisterValueChangedCallback(OnColorBlindChanged);
+            SettingsService.AccessibilityChanged -= OnAccessibilityChanged;
             if (_togglePersonalisedAds != null) _togglePersonalisedAds.UnregisterValueChangedCallback(OnPrivacyChanged);
             if (_toggleAnalytics     != null) _toggleAnalytics.UnregisterValueChangedCallback(OnPrivacyChanged);
             if (_btnSendFeedback     != null) _btnSendFeedback.clicked         -= OnSendFeedback;
@@ -119,6 +133,10 @@ namespace MobileIdleBuilder
             _sliderPanSensitivity = root.Q<Slider>("slider-pan-sensitivity");
             _toggleInvertTilt     = root.Q<Toggle>("toggle-invert-tilt");
             _toggleProgressBars   = root.Q<Toggle>("toggle-progress-bars");
+            for (int i = 0; i < TextSize.Steps; i++)
+                _btnTextSize[i]   = root.Q<Button>("btn-text-size-" + i);
+            _toggleHaptics        = root.Q<Toggle>("toggle-haptics");
+            _toggleColorBlind     = root.Q<Toggle>("toggle-color-blind");
             _togglePersonalisedAds = root.Q<Toggle>("toggle-personalised-ads");
             _toggleAnalytics      = root.Q<Toggle>("toggle-analytics");
             _languageBtns         = root.Q<VisualElement>("settings-language-btns");
@@ -154,6 +172,15 @@ namespace MobileIdleBuilder
             if (_sliderPanSensitivity != null) _sliderPanSensitivity.RegisterValueChangedCallback(OnPanSensitivityChanged);
             if (_toggleInvertTilt    != null) _toggleInvertTilt.RegisterValueChangedCallback(OnInvertTiltChanged);
             if (_toggleProgressBars  != null) _toggleProgressBars.RegisterValueChangedCallback(OnProgressBarsChanged);
+            for (int i = 0; i < TextSize.Steps; i++)
+            {
+                int step = i;
+                _onTextSize[i] = () => OnTextSizePicked(step);
+                if (_btnTextSize[i] != null) _btnTextSize[i].clicked += _onTextSize[i];
+            }
+            if (_toggleHaptics       != null) _toggleHaptics.RegisterValueChangedCallback(OnHapticsChanged);
+            if (_toggleColorBlind    != null) _toggleColorBlind.RegisterValueChangedCallback(OnColorBlindChanged);
+            SettingsService.AccessibilityChanged += OnAccessibilityChanged;
             if (_togglePersonalisedAds != null) _togglePersonalisedAds.RegisterValueChangedCallback(OnPrivacyChanged);
             if (_toggleAnalytics     != null) _toggleAnalytics.RegisterValueChangedCallback(OnPrivacyChanged);
             if (_btnSendFeedback     != null) _btnSendFeedback.clicked         += OnSendFeedback;
@@ -230,6 +257,44 @@ namespace MobileIdleBuilder
                 _toggleProgressBars.SetValueWithoutNotify(s.showProgressBars);
 
             ApplyQualityButtonStyles(s.graphicsQuality);
+
+            _toggleHaptics?.SetValueWithoutNotify(s.haptics);
+            _toggleColorBlind?.SetValueWithoutNotify(s.colorBlindMode);
+            ApplyTextSize(s.textSize);
+        }
+
+        // ── Accessibility (p3) ───────────────────────────────────────────────
+
+        private void OnTextSizePicked(int step)
+        {
+            if (SettingsService.Instance != null) SettingsService.Instance.SetTextSize(step);
+            else ApplyTextSize(step);
+        }
+
+        private void OnHapticsChanged(ChangeEvent<bool> evt)
+        {
+            SettingsService.Instance?.SetHaptics(evt.newValue);
+            if (evt.newValue) Haptics.Play(HapticKind.Medium);   // a sample, so the player feels what they turned on
+        }
+
+        private void OnColorBlindChanged(ChangeEvent<bool> evt)
+            => SettingsService.Instance?.SetColorBlindMode(evt.newValue);
+
+        // Also runs after a settings reset (save wipe), so the HUD never keeps an old text size.
+        private void OnAccessibilityChanged(SettingsData s)
+        {
+            if (this == null || s == null) return;
+            ApplyTextSize(s.textSize);
+            _toggleHaptics?.SetValueWithoutNotify(s.haptics);
+            _toggleColorBlind?.SetValueWithoutNotify(s.colorBlindMode);
+        }
+
+        /// <summary>Puts the text-size class on the HUD root and lights the matching "Aa" button.</summary>
+        private void ApplyTextSize(int step)
+        {
+            int s = TextSize.Clamp(step);
+            TextSize.Apply(_root, s);
+            for (int i = 0; i < TextSize.Steps; i++) SetQualityActive(_btnTextSize[i], i == s);
         }
 
         private void OnMasterVolumeChanged(ChangeEvent<float> evt)

@@ -319,6 +319,7 @@ namespace MobileIdleBuilder
                 AdRewardCalculator.IncrementWatch(save, p);
                 AdRewardCalculator.RecordWatch(save, p, GameClock.UtcNow);
                 SaveManager.Instance.SaveLocal();
+                Sfx.Play(SfxId.AdBoostOn);   // every ad reward is a power-up; its end sounds via SfxWatchers
                 Finish(onDone, new AdShowResult { Outcome = AdShowOutcome.Granted, Placement = p, Message = message });
             }
 

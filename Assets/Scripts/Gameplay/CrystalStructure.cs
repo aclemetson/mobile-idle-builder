@@ -180,6 +180,8 @@ namespace MobileIdleBuilder
         {
             _since = 0f;
             _energy?.Pop();
+            // The crystal flashes a growth stage: a glassy tink, shared by every crystal (rate-limited, SfxCatalog).
+            if (_kind != BuildingStructureKind.Calorimeter) Sfx.Play(SfxId.CrystalGrow);
         }
 
         // ── Parts ─────────────────────────────────────────────────────────────

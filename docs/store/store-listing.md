@@ -83,8 +83,17 @@ Check before each release: the tournament Strings shop line needs the build that
 | Phone screenshots | 2-8, 9:16, >= 1080 px short side | `docs/store/screenshots/` |
 | Tablet screenshots | optional (7" and 10") | not yet |
 
-Regenerate the icon and feature graphic with `python scripts/store/feature_graphic.py` (Pillow; Inter font
-from the Unity Editor install).
+The app icon (2026-12-05) is three quarks in red, green and blue colour charge spiralling into a white,
+colour-neutral proton, drawn in the game's energy look. It is rendered in Blender by
+`scripts/app_icon/mockup_icons.py` (`export_final`), which writes the 1024 icon, the Android adaptive layers and
+the bare backdrop to `scripts/app_icon/renders/final/` (gitignored); `compose_sheet.py` checks it at 96/48/28 px
+and in circle and squircle masks. Copy the renders over the `Assets/Art/Icons/quantum_foundry_icon_*` files.
+
+Regenerate the 512 icon and feature graphic with
+`python scripts/store/feature_graphic.py --icon scripts/app_icon/renders/final/icon_1024.png` (Pillow; Inter
+font from the Unity Editor install). Then put them on the Play listing with the **Play Store Listing Graphics**
+workflow (`gh workflow run "Play Store Listing Graphics" -f dry_run=false`, after the change reaches main;
+needs the service account's "Manage store presence" permission). The App Store icon comes from the build.
 
 Screenshots so far (Editor, 1080x2340 captures cropped to 1080x1920 because Play rejects ratios over 2:1):
 `01-factory.png` (first_helium fixture, camera FOV 75), `02-research.png` (list view; the tree view is too

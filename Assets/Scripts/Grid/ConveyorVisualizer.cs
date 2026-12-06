@@ -49,6 +49,8 @@ namespace MobileIdleBuilder
         // item at the front of a belt leaves, and the 3D particles cost more to build than a quad.
         private const int MaxPooledPerItem = 64;
         private readonly Dictionary<int, Stack<GameObject>> _itemPool = new();
+        // Colour-blind mode (p3): the symbol label on each item visual, placed every frame (ItemLabels).
+        private readonly Dictionary<GameObject, Transform> _labels = new();
         // Item ids drawn as 3D visuals (BeltItemVisuals) and how each is turned; anything else is a billboarded tile.
         private readonly Dictionary<int, BeltItemVisuals.Facing> _particleFacing = new();
         // Per-frame scratch, reused so Update allocates nothing.
@@ -118,8 +120,41 @@ namespace MobileIdleBuilder
         // Unity lifecycle
         // ----------------------------------------------------------------
 
-        void OnEnable()  => TournamentCosmetics.Changed += ApplyBeltTheme;
-        void OnDisable() => TournamentCosmetics.Changed -= ApplyBeltTheme;
+        void OnEnable()
+        {
+            TournamentCosmetics.Changed += ApplyBeltTheme;
+            SettingsService.AccessibilityChanged += OnAccessibilityChanged;
+            _labelsShown = ColorBlindPalette.Enabled;
+        }
+
+        void OnDisable()
+        {
+            TournamentCosmetics.Changed -= ApplyBeltTheme;
+            SettingsService.AccessibilityChanged -= OnAccessibilityChanged;
+        }
+
+        // Colour-blind mode changes item colours and labels: drop every item visual (shown and pooled) so the next
+        // frame builds them again in the new look. Other accessibility changes leave the belts alone.
+        private bool _labelsShown;
+
+        private void OnAccessibilityChanged(SettingsData s)
+        {
+            if (s == null || s.colorBlindMode == _labelsShown) return;
+            _labelsShown = s.colorBlindMode;
+            DropItemVisuals();
+        }
+
+        internal void DropItemVisuals()
+        {
+            foreach (var go in _itemSpheres.Values) if (go) Destroy(go);
+            foreach (var stack in _itemPool.Values)
+                foreach (var go in stack) if (go) Destroy(go);
+            _itemSpheres.Clear();
+            _itemSpriteIds.Clear();
+            _itemPool.Clear();
+            _baseScale.Clear();
+            _labels.Clear();
+        }
 
         /// <summary>
         /// The belt lattice's colours: the equipped belt theme (#500, bought with Strings) or the default warm
@@ -170,6 +205,7 @@ namespace MobileIdleBuilder
                 foreach (var go in stack) if (go) Destroy(go);
             _itemPool.Clear();
             _baseScale.Clear();
+            _labels.Clear();
             TailDeliveryLog.Clear();   // scene reload (e.g. prestige): the next layout starts fresh
             _spawnedBelts.Clear();
             _itemSpheres.Clear();
@@ -326,6 +362,9 @@ namespace MobileIdleBuilder
                         dir.y = 0f;
                         if (dir.sqrMagnitude > 1e-8f) sphere.transform.localRotation = Quaternion.LookRotation(dir, Vector3.up);
                     }
+
+                    if (_labels.Count > 0 && _labels.TryGetValue(sphere, out var label))
+                        ItemLabels.PlaceBeltLabel(label, sphere.transform.position, cs, _cam != null ? _cam.transform : null);
                 }
             }
 
@@ -382,26 +421,36 @@ namespace MobileIdleBuilder
             }
 
             var so = ItemDatabase.Instance != null ? ItemDatabase.Instance.Get(itemId) : null;
+            GameObject visual;
             var particle = so != null ? BeltItemVisuals.TryCreate(so, gridRenderer.transform) : null;
             if (particle != null)
             {
                 _particleFacing[itemId] = BeltItemVisuals.FacingOf(so);
-                return particle;
+                visual = particle;
             }
-            var icon = so != null ? so.icon : null;
-            return (icon != null && icon.texture != null)
-                ? CreateItemTile(gridRenderer.transform, icon.texture)
-                : CreateItemSphere(gridRenderer.transform, itemId);
+            else
+            {
+                var icon = so != null ? so.icon : null;
+                visual = (icon != null && icon.texture != null)
+                    ? CreateItemTile(gridRenderer.transform, icon.texture)
+                    : CreateItemSphere(gridRenderer.transform, itemId);
+            }
+            if (ColorBlindPalette.Enabled && so != null)
+            {
+                var label = ItemLabels.AttachBelt(visual, so.symbol);
+                if (label != null) _labels[visual] = label;
+            }
+            return visual;
         }
 
         /// <summary>Hides <paramref name="go"/> in the pool for <paramref name="itemId"/> (destroyed when the pool is full).</summary>
         internal void ReleaseItemVisual(int itemId, GameObject go)
         {
             if (go == null) return;
-            if (itemId < 0) { _baseScale.Remove(go); Destroy(go); return; }
+            if (itemId < 0) { _baseScale.Remove(go); _labels.Remove(go); Destroy(go); return; }
             if (!_itemPool.TryGetValue(itemId, out var stack))
                 _itemPool[itemId] = stack = new Stack<GameObject>();
-            if (stack.Count >= MaxPooledPerItem) { _baseScale.Remove(go); Destroy(go); return; }
+            if (stack.Count >= MaxPooledPerItem) { _baseScale.Remove(go); _labels.Remove(go); Destroy(go); return; }
             go.SetActive(false);
             stack.Push(go);
         }

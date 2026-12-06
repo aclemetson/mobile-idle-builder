@@ -834,6 +834,7 @@ namespace MobileIdleBuilder
             bd.UpgradeLevel    = nextLevel;
             bd.ProductionSpeed = BuildingSO.ProductionSpeedForLevel(so, nextLevel);
             _em.SetComponentData(entity, bd);
+            Sfx.Play(SfxId.Upgrade);
 
             // Field collectors run on CollectorData.OutputRate, not ProductionSpeed: without this a
             // Harvester's speed upgrade cost entropy and changed nothing.
@@ -934,6 +935,7 @@ namespace MobileIdleBuilder
             var bd = _em.GetComponentData<BuildingData>(entity);
             bd.StorageUpgradeLevel = nextLevel;
             _em.SetComponentData(entity, bd);
+            Sfx.Play(SfxId.Upgrade);
 
             if (_em.HasComponent<BuildingInventoryConfig>(entity))
             {
@@ -978,6 +980,7 @@ namespace MobileIdleBuilder
             var bd = _em.GetComponentData<BuildingData>(entity);
             bd.InputUpgradeLevel = nextLevel;
             _em.SetComponentData(entity, bd);
+            Sfx.Play(SfxId.Upgrade);
 
             if (_em.HasComponent<BuildingInventoryConfig>(entity))
             {

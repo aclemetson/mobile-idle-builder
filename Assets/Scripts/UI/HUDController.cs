@@ -175,6 +175,7 @@ namespace MobileIdleBuilder
             }
 
             LocalizedLabels.Bind(root);   // before any sub-controller writes text
+            UiSfx.Attach(root);           // tap / tab / toggle / slider sounds for every control
 
             if (SceneLoader.IsTransitioning)
             {
@@ -681,7 +682,11 @@ namespace MobileIdleBuilder
 
         /// <summary>Raised by the building inspector when the player sets a building's recipe.
         /// Drives the tutorial's "set the Combiner to Proton" step.</summary>
-        public void NotifyBuildingRecipeSet() => OnBuildingRecipeSet?.Invoke();
+        public void NotifyBuildingRecipeSet()
+        {
+            Sfx.Play(SfxId.RecipeChange);
+            OnBuildingRecipeSet?.Invoke();
+        }
 
         // ============================================================
         // Back button (#205)
@@ -834,10 +839,28 @@ namespace MobileIdleBuilder
                 if (panel != null && !panel.ClassListContains("hidden")) { openPanel = panel; break; }
             menuOpen |= openPanel != null;
             MenuOpen = menuOpen || (_inspector != null && _inspector.IsOpen) || (_cyclotron != null && _cyclotron.IsOpen);
+            PlayMenuSound(openPanel);
             _drawer?.RefreshPanelDocking(DrawerIsOpen ? null : openPanel);
             if (_banner == null) return;
             _banner.SetMenuOpen(menuOpen);
             _banner.RefreshNotificationClearance();
+        }
+
+        // The menu on screen last frame (a panel, the drawer or the inspector), for the open/close swooshes.
+        // Derived from what is visible, like the banner clearance, so every open and close path sounds.
+        object _sfxMenu;
+        bool   _sfxMenuReady;
+
+        private void PlayMenuSound(VisualElement openPanel)
+        {
+            object now = openPanel != null                        ? (object)openPanel
+                       : DrawerIsOpen                             ? _drawer
+                       : _inspector != null && _inspector.IsOpen  ? _inspector
+                       : null;
+            if (!_sfxMenuReady) { _sfxMenu = now; _sfxMenuReady = true; return; }   // no swoosh for the state at load
+            var sound = UiSfx.PanelChange(_sfxMenu, now);
+            _sfxMenu = now;
+            if (sound.HasValue) Sfx.Play(sound.Value);
         }
 
         private void CloseAllPanels()

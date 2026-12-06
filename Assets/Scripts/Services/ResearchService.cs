@@ -398,6 +398,7 @@ namespace MobileIdleBuilder
             }
 
             GameLogger.Info($"[ResearchService] Started: {research.displayName} ({effective}s)");
+            Sfx.Play(SfxId.ResearchStart);
             OnResearchStarted?.Invoke(research);
         }
 
@@ -484,9 +485,10 @@ namespace MobileIdleBuilder
             _effectsDirty = true;
 
             // Mark any JSON recipes gated behind this research as "known" (persists across prestige)
-            MarkGatedRecipesKnown(research.id);
+            int discovered = MarkGatedRecipesKnown(research.id);
 
             GameLogger.Info($"[ResearchService] Completed: {research.displayName}");
+            Sfx.Play(CompletionSound(BuildAreaRules.Grows(research), discovered));
             OnResearchUnlocked?.Invoke(research);
 
             AchievementService.Instance?.NotifyResearchCompleted(research.id);
@@ -498,13 +500,26 @@ namespace MobileIdleBuilder
             AchievementService.Instance?.NotifyCodexUnlocked(RecipeKnowledgeService.CountCodexEntries());
         }
 
-        private static void MarkGatedRecipesKnown(string researchId)
+        /// <summary>Marks the research's recipes known; returns how many were new to the player (not from an earlier run).</summary>
+        private static int MarkGatedRecipesKnown(string researchId)
         {
             var knowledge = RecipeKnowledgeService.Instance;
-            if (knowledge == null || RecipeDatabase.Instance?.Recipes == null) return;
+            if (knowledge == null || RecipeDatabase.Instance?.Recipes == null) return 0;
+            int discovered = 0;
             foreach (var id in RecipesGatedBy(RecipeDatabase.Instance.Recipes, researchId))
+            {
+                if (!knowledge.IsKnown(id)) discovered++;
                 knowledge.MarkKnown(id);
+            }
+            return discovered;
         }
+
+        /// <summary>
+        /// The research-complete sound: Grid Expansion opens the map, research that teaches a recipe the player
+        /// never had is a discovery (the reveal sting), anything else the discovery chime. Pure.
+        /// </summary>
+        internal static SfxId CompletionSound(bool growsArea, int recipesDiscovered) =>
+            growsArea ? SfxId.Expand : recipesDiscovered > 0 ? SfxId.Discover : SfxId.ResearchDone;
 
         /// <summary>Ids of the JSON recipes that <paramref name="researchId"/> unlocks.</summary>
         internal static IEnumerable<string> RecipesGatedBy(IEnumerable<RecipeJson> recipes, string researchId)

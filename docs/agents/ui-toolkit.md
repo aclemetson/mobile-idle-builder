@@ -2,7 +2,7 @@
 
 **Scope:** How the runtime UI is structured and how to add a panel without falling into the known traps. Read before any UI/UXML/USS work.
 
-> Verified against: `deea0a4`, 2026-06-11; back-button rule 2026-10-31 (#205); Recipes tab groups by output item 2026-11-07 (#336); Entropy Surge offer 2026-11-11; building edit mode 2026-11-17, field move 2026-11-25 (#542); conveyor tracing + `TapGesture` 2026-11-17; Statistics stored-value row 2026-11-19; landscape side sheets + PanelDock 2026-11-19; player name card 2026-11-23; PvE tournaments (TournamentService) 2026-11-23. If code contradicts this doc, trust the code and update this doc.
+> Verified against: `deea0a4`, 2026-06-11; back-button rule 2026-10-31 (#205); Recipes tab groups by output item 2026-11-07 (#336); Entropy Surge offer 2026-11-11; building edit mode 2026-11-17, field move 2026-11-25 (#542); conveyor tracing + `TapGesture` 2026-11-17; Statistics stored-value row 2026-11-19; landscape side sheets + PanelDock 2026-11-19; player name card 2026-11-23; PvE tournaments (TournamentService) 2026-11-23; Settings > Accessibility (text size) 2026-12-05. If code contradicts this doc, trust the code and update this doc.
 
 ## The one true document
 
@@ -197,6 +197,10 @@ How it works: each `UIDocument` self-registers via `UIInputBlocker.Register` in 
 **Modal overlays:** `UIInputBlocker.SetModal(owner, active)` registers a full-screen/debug overlay that blocks *all* world input while open, regardless of pointer position — skip per-element hit-testing entirely. The dev console uses this (`DevConsoleController.SetVisible` / `OnDisable`): it shares the HUD's `PanelSettings` (`gamePanelSettings`), so two `UIDocument`s render into one runtime panel, and per-element `worldBound` hit-testing across that shared panel proved unreliable on-device. A debug console doesn't need precise hit-testing — block everything while it's up. Use `SetModal` for any true modal where "block the whole screen" is acceptable; use the class/`worldBound` path for partial HUD chrome (bars, drawers) that must let the world stay live elsewhere.
 
 **When adding a new full-screen or interactive panel:** give its root the `blocks-world-input` class (or a class already in `BlockingClasses`) so taps/pans on it don't leak to the world — or call `SetModal` if it's a true modal. `IsBlockingElement` and the modal short-circuit are covered by `UIInputBlockerTests` (pure, edit-mode).
+
+## Settings > Accessibility (p3)
+
+The Accessibility section of `settings-panel` (`HUDSettingsSubController`) holds Text Size (`btn-text-size-0`..`3`, "Aa" buttons drawn at fixed px sizes, `quality-btn` styling), `toggle-haptics` and `toggle-color-blind` (see `architecture.md` for haptics and colour-blind mode). **Text size** is one class on the HUD root, `text-size--0`..`3` (`TextSize.Apply`; Normal = 1), and `tokens.uss` redefines `--font-size-sm/md/lg/xl` under it (0.85x, 1x, 1.2x, 1.4x). So only text that uses those tokens scales: hard-coded px sizes and `--font-size-xs` stay put, and buttons and panels keep their size. **New text should use the tokens.** The top bar keeps the normal sizes at every step (`.text-size--N .top-bar` rules), because it has no width to spare. The controller applies the stored step in `Initialize` and again on `SettingsService.AccessibilityChanged` (including a settings reset). Covered by `AccessibilityTests`.
 
 ## Styling
 

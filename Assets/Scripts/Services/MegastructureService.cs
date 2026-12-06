@@ -178,6 +178,7 @@ namespace MobileIdleBuilder
             OnChanged?.Invoke();
             if (completed)
             {
+                Sfx.Play(SfxId.DysonSegment);
                 OnStageCompleted?.Invoke(stage);
                 TelemetryService.Instance?.RecordMegastructureStage(SaveManager.Instance?.Current?.megastructureStage ?? 0);
             }

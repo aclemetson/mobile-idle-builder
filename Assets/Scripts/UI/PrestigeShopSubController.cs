@@ -192,6 +192,7 @@ namespace MobileIdleBuilder
             // Deduct currency and advance the upgrade level
             prestige.PrestigeCurrencySpent += cost;
             svc.AddLevel(def.id);
+            Sfx.Play(SfxId.BigPurchase);
 
             // Sync aggregated multipliers into ECS in one write
             var save = SaveManager.Instance?.Current;

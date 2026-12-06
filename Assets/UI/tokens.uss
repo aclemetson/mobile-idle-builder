@@ -45,3 +45,38 @@
        shader effects when a glow is needed. */
     --border-glow-color: #00e5ff;  /* matches --color-primary; drive opacity in code */
 }
+
+/* ---- Text size (Settings > Accessibility, p3; TextSize.cs) ----
+   One class on the HUD root redefines the font tokens for everything under it: Small 0.85x, Normal (no class
+   rule, the :root values above), Large 1.2x, Extra large 1.4x. Only text grows; buttons and panels keep
+   their size. */
+.text-size--0 {
+    --font-size-sm: 11px;
+    --font-size-md: 14px;
+    --font-size-lg: 19px;
+    --font-size-xl: 24px;
+}
+
+.text-size--2 {
+    --font-size-sm: 16px;
+    --font-size-md: 20px;
+    --font-size-lg: 26px;
+    --font-size-xl: 34px;
+}
+
+.text-size--3 {
+    --font-size-sm: 18px;
+    --font-size-md: 24px;
+    --font-size-lg: 31px;
+    --font-size-xl: 39px;
+}
+
+/* The top bar has no width to spare (TopBarLayoutTests): it always keeps the normal sizes. */
+.text-size--0 .top-bar,
+.text-size--2 .top-bar,
+.text-size--3 .top-bar {
+    --font-size-sm: 13px;
+    --font-size-md: 17px;
+    --font-size-lg: 22px;
+    --font-size-xl: 28px;
+}

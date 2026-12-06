@@ -301,6 +301,8 @@ namespace MobileIdleBuilder
             if (_step != Step.Play || _run == null || _run.Done) return;
             var kick = _run.Tap();
             _view?.Flash(kick == CyclotronRun.Kick.Miss);
+            if (kick == CyclotronRun.Kick.Miss) Sfx.Play(SfxId.Deny);
+            else Sfx.Play(SfxId.Tap, pitch: kick == CyclotronRun.Kick.Perfect ? 1.25f + 0.05f * Mathf.Min(_run.Combo, 6) : 1f);
             if (_feedback != null)
             {
                 _feedback.text = kick switch
@@ -317,10 +319,15 @@ namespace MobileIdleBuilder
         {
             if (_run == null) return;
             ShowStep(Step.Result);
+            // The charge-up and collision whoom, pitched by the boost tier it earned (x1.5 low .. x3 high).
+            Sfx.Play(SfxId.CyclotronKick, pitch: CyclotronKickPitch(CyclotronProgress.MultiplierFor(_run.Energy)));
             if (_resultText != null)
                 _resultText.text = ResultText(_run.Energy, _run.Kicks, _run.Perfects,
                                               CyclotronProgress.BoostMinutes(SaveManager.Instance?.Current));
         }
+
+        /// <summary>Pitch of the result whoom: 0.9 at a x1.5 boost up to 1.2 at x3. Pure.</summary>
+        internal static float CyclotronKickPitch(float multiplier) => 0.9f + 0.2f * Mathf.Clamp(multiplier - 1.5f, 0f, 1.5f);
 
         internal static string ResultText(float energy, int kicks, int perfects, double boostMinutes) =>
             Loc.Ui("Collision at {0}% energy ({1|# kick|# kicks}, {2} perfect).", Mathf.RoundToInt(energy * 100f), kicks, perfects) + "\n" +
