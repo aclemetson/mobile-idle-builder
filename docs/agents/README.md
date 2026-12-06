@@ -19,6 +19,8 @@ Layered, token-efficient context for AI coding sessions on this repo. Read this 
 | balance numbers, currencies, costs, formulas | `economy-balance.md` (values and research costs are generated: "Derived economy") |
 | remote toggles, feature gating, kill-switches, env-specific behavior | `feature-flags.md` |
 | QA builds, the `qa` UGS environment, external testers, Release QA | `../runbooks/qa-environment.md` + `feature-flags.md` |
+| Social posting (self-hosted Postiz on server-windows, `tools/postiz/`) | `../runbooks/postiz-self-host.md` + `../marketing/studio-brand.md` section 5 |
+| marketing, social handles, bios, studio website/email, Clemtek Softworks brand | `../marketing/studio-brand.md` (studio-level) + `../marketing/marketing-plan.md` (Quantum Foundry) |
 | telemetry, analytics events, player data collection, balancing dashboards | `analytics.md` |
 | privacy consent (first-launch card, Settings > Privacy, GDPR/CCPA, EndUserConsent, ATT) | `analytics.md` ("Player consent") + `../runbooks/levelplay-ads-setup.md` section 5 + `../runbooks/store-privacy-declarations.md` |
 | crash/exception reporting, Cloud Diagnostics, debug data to Unity Cloud, symbol upload | `../runbooks/cloud-diagnostics-setup.md` |

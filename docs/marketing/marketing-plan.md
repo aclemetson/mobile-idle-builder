@@ -3,7 +3,8 @@
 How Quantum Foundry gets seen by the players most likely to love it. This is an **outline to refine over several
 sessions**: every section ends with open questions for the owner. Issue #531. Related: beta plan
 (`docs/testing/beta-plan.md`, #532), Discord (`docs/community/discord-server.md`, #533), store listing
-(`docs/store/store-listing.md`), redeem codes for incentives (#569).
+(`docs/store/store-listing.md`), redeem codes for incentives (#569). **Accounts, domain, email, voice and Discord
+layout are studio-level: see `docs/marketing/studio-brand.md`.** This plan covers only what is specific to Quantum Foundry.
 
 > Drafted 2026-11-26. Dates are targets tied to the beta phases, and a phase moves when its exit criteria are met.
 
@@ -47,7 +48,8 @@ factory is a working picture of how matter is made. No other idle game shows thi
 | Paid UA (optional) | small test only in soft launch to measure cost per install | one network, capped budget | 3 |
 
 **Open questions**
-- Which social accounts already exist, and under which handle? One handle everywhere (e.g. `@quantumfoundry`) if it's free.
+- ~~Which social accounts, under which handle?~~ Decided 2026-12-05: studio-only accounts, `@clemteksoftworks` everywhere
+  (`@ClemtekSW` on X), and the game is told apart by `#QuantumFoundry`. See `studio-brand.md`.
 - Face-on-camera devlogs or screen-only clips with captions and music? Screen-only is cheaper and works well for factory content.
 
 ## 3. Assets
@@ -59,7 +61,7 @@ factory is a working picture of how matter is made. No other idle game shows thi
 | Store screenshots | partial, `docs/store/screenshots/` | need 6-8 with captions: belts, fusion, periodic table, worlds, leagues, Dyson Sphere |
 | GIFs / short clips (3-10 s) | to do | belt particles, a fusion reaction, a splitter, a factory zoom-out. Reused by every channel |
 | Trailer (30-45 s) | to do | needed for the store (Play promo video) and press; built from the same clips |
-| Press kit page | to do | one HTML page: fact sheet, description, screenshots, logo, trailer, contact. Can live on GitHub Pages |
+| Press kit page | to do | one HTML page: fact sheet, description, screenshots, logo, trailer, contact. At `clemteksoftworks.com/quantum-foundry/press` |
 | Music for clips | in progress, `scripts/music/` | original tracks avoid copyright strikes on clips |
 
 **Open questions**
@@ -109,7 +111,7 @@ network) only to measure cost per install. Optional: $50-100 for trailer music o
 ## 7. First 4 weeks of concrete actions
 
 **Week 1 (Nov 30 - Dec 6): foundations**
-- [ ] Owner: claim one handle on TikTok, YouTube, Instagram and Reddit (u/), plus the domain if wanted.
+- [ ] Owner: claim `@clemteksoftworks` on TikTok, YouTube, Instagram and Reddit (u/). The domain is done (clemteksoftworks.com); set up the studio email.
 - [ ] Claude: write a clip capture script for the Editor (3 camera paths: belt close-up, fusion building, factory zoom-out).
 - [ ] Owner + Claude: record and post the first 2 clips. Claude drafts the captions.
 - [ ] Claude: beta sign-up form questions (device, platform, idle games played, Discord handle) and a pinned Discord post.
@@ -137,3 +139,4 @@ network) only to measure cost per install. Optional: $50-100 for trailer music o
 | Date | Change |
 |---|---|
 | 2026-11-26 | outline drafted (#531) |
+| 2026-12-05 | moved to studio-level accounts and site (`studio-brand.md`); handles question closed |

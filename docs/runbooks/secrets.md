@@ -63,6 +63,7 @@ Repository **variables** (not secret): `APPLE_TEAM_ID`, `DISCORD_GUILD_ID`, `DIS
 | UGS service account `ops-player-purge` (key id + secret) | password manager only; never a GitHub secret. Set as `UGS_PURGE_SERVICE_KEY_ID` / `UGS_PURGE_SERVICE_KEY_SECRET` in the shell for one run | `scripts/purge_test_players.py` (`player-support.md`, "Purge test players") | **High**: delete any player and their Cloud Save data, production included (deletions can't be undone) | Yes: delete the key after a cleanup and create a new one next time |
 | `secrets/Unity_v*.alf` | license *request* file | manual Unity activation | None | n/a |
 | `google-services.json` | repo root, gitignored | local Android builds (Firebase/FCM config) | Low: client config, ships in the APK | n/a |
+| Postiz `.env` (JWT secret, database password, Cloudflare tunnel token, each social platform's app secret, Postiz Discord bot token) | `~/postiz/.env` in WSL on server-windows (mode 600), platform secrets also in the password manager | social posting (`postiz-self-host.md`) | **Medium**: post as the game on every connected social account | Yes: reset in each platform's developer portal or the Cloudflare tunnel page, edit `.env`, `docker compose up -d` |
 | Discord bot owner account, Google Play Console, Apple ID, Unity ID, GitHub account | password manager + 2FA | everything above | **Critical**: each one can mint all the keys above | Password change; keep 2FA on |
 
 ### Client-side IDs (in source, not secret)
