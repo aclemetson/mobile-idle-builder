@@ -84,19 +84,19 @@ earned), `research_completed`, `tier_reached`, `tutorial_step` (lifetime play ti
   It also carries `version`, `minAppVersion` and the `sourceCommit` of the game data it was made from.
 - **CCD** stores the packs: one public bucket per environment, holding every pack ever published under
   unique names, so a file never changes once it exists. A public bucket needs no auth. That's fine here,
-  because the same numbers can already be read from the APK. Client URL:
-  `https://<projectId>.client-api.unity3dusercontent.com/client_api/v1/buckets/<bucket>/release_by_badge/latest/entry_by_path/content/?path=gamedata-pack-<v>.json`.
-  The docs mark these routes as deprecated in favour of environment-named routes; the phase 1 spike settles
-  which one to use.
-- **Remote Config** holds the pointer: `gamedata.pack` = `{"version":12,"path":"gamedata-pack-12.json",
-  "sha256":"...","minAppVersion":"0.7.0"}`, plus the existing notice keys. That keeps environments, Game
+  because the same numbers can already be read from the APK. Client URL (environment route, confirmed in
+  phase 1; the route without `environments/<env>` reads production only and is deprecated):
+  `https://<projectId>.client-api.unity3dusercontent.com/client_api/v1/environments/<env>/buckets/<bucket>/release_by_badge/latest/entry_by_path/content/?path=gamedata-pack-<v>.json`.
+- **Remote Config** holds the pointer: `gamedata.pack` = `{"version":12,"bucket":"<bucket id>",
+  "path":"gamedata-pack-12.json","sha256":"...","minAppVersion":"0.7.0"}`, plus the existing notice keys. That keeps environments, Game
   Overrides (a pack for 10% of players, or for one app version), single-PUT publishing and rollback, all
   of which work today.
 - `gamedata.overrides` stays as the hotfix path for a value or two, applied on top of the pack.
 
 **Bandwidth check:** a client downloads only when the pointer's hash differs from its cached pack. At a
 worst-case 400 KB a pack, 50 GB covers about 125,000 full downloads a month. A typical change of a few KB
-covers millions. If the server sends gzip (to check in phase 1), sizes drop by about 10x.
+covers millions. The CDN gzips on the fly (phase 1), and `game_data.json` itself gzips to 9% of its size,
+so real downloads are about a tenth of those sizes.
 
 **Making a pack** (`scripts/gamedata_pack.py build`): make the change in `game_data.json` the usual way, with
 the generator scripts (`rebalance_curve.py`, `stack_recipes.py`, `wall_gates.py`) on a live-ops branch, so
@@ -109,6 +109,24 @@ consistent with the generators, never edited by hand.
 ids that exist in the target release, finite values and per-field ranges (no zero craft times),
 `economy_plan.py --check`, and a `prestige_plan.py --report` run on the patched data with the walls, gaps
 and days to Megastructure printed in the PR.
+
+### Phase 1 results (#763, 2026-12-06)
+
+Done in the free tier with no payment card. The UGS CLI is the npm package `ugs` (2.1.0; `npx -y ugs@2.1.0`).
+
+| Question | Answer |
+|---|---|
+| Service account | `ci-ccd`: organization role **Cloud Content Delivery API Public Editor** + project role **Unity Environments Viewer**. CCD has no project or environment roles, so it can write every environment's buckets (`docs/runbooks/secrets.md`) |
+| Buckets | `gamedata`, public, one per environment: development `5d1f9e36-1b25-482e-a4f3-aa922e99ffec`, qa `ec04ad70-6277-49d6-90e3-dc78d5b9d3b0`, production `aaa88bce-5864-46d6-aa10-4ba3a65a1aad`. Project `1018413c-79e4-42b3-b114-9fdd70b5d380` |
+| Upload from CI | `UGS_CLI_SERVICE_KEY_ID` / `UGS_CLI_SERVICE_SECRET_KEY` / `UGS_CLI_PROJECT_ID` / `UGS_CLI_ENVIRONMENT_NAME` / `UGS_CLI_BUCKET_NAME` env vars, no login step; `ugs ccd entries sync <dir> -r -n "<notes>"` uploads and makes a release in about 1 s. Never pass `-x` on a publish (it deletes old packs, which rollback needs) |
+| `latest` badge | Created and moved automatically to each new release; no badge commands needed |
+| Client route | The environment route above answers 307 to a signed Google Cloud Storage URL, no auth. The route without an environment returned 404 for a development bucket (it reads production) |
+| Integrity | The final response's `ETag` is the file's MD5 and matched the upload. The pointer still carries sha256 |
+| gzip | Sent as `Content-Encoding: gzip` when asked (`Accept-Encoding: gzip`); UnityWebRequest decompresses it |
+| New file under `latest` | Served 1 s after the release |
+| **Overwritten file** | **Old copy served for up to 5 minutes**: the 307 redirect is cached until the next 5-minute mark (`Expires` 16:40, then 16:45). So pack names are never reused; a new pack is always a new path, which is served at once |
+| Caching on the device | The storage response is `Cache-Control: private, max-age=0`, so nothing stale is kept by HTTP caches; the game keeps its own cached copy |
+| Limits | File size, entry count and rate limits are not stated in the docs; a pack is well under 1 MB |
 
 ## 3. Runtime
 
@@ -160,7 +178,7 @@ every player on their next launch (#530 risk).
 
 | # | Phase | Size | Notes |
 |---|---|---|---|
-| 1 (#763) | **CCD spike**: a bucket in each environment (dev, qa, prod); upload and release from CI with a service account (UGS CLI, which the docs recommend); confirm the client route (badge route vs the newer environment route), cache headers, gzip, how fast "latest" updates, and whether billing needs a payment card | 0.5 d | Answers the unknowns below before any code |
+| 1 (#763, **done** 2026-12-06) | **CCD spike**: a bucket in each environment (dev, qa, prod); upload and release from CI with a service account (UGS CLI, which the docs recommend); confirm the client route (badge route vs the newer environment route), cache headers, gzip, how fast "latest" updates, and whether billing needs a payment card | 0.5 d | Answers the unknowns below before any code |
 | 2 (#764) | **Pack format and generator**: `scripts/gamedata_pack.py build/validate`, structural refusal, ranges, the plan sim in the PR, tests | 2 d | Replaces the overrides part of `gamedata_publish.py` |
 | 3 (#765) | **Runtime**: download, cache, hash, apply; registries for recipes, buildings and fields; the `data_pack` dimension; tests that a pack reaches buildings already placed, stacked recipes, offline earnings and the input buffer size | 3 d | `GameDataOverrides` grows, or is joined by a `GameDataPack` |
 | 4 (#766) | **Publish workflow**: upload to CCD, then write the Remote Config pointer and notice in one PUT; a `rollback_to` input; production approval | 1 d | Extends `publish-gamedata.yml` |
