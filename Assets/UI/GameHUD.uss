@@ -1607,8 +1607,7 @@
     font-size: var(--font-size-sm);
 }
 
-/* Builder cards (#487): a horizontal row per tab. The ScrollView scrolls sideways; each tab page is a row. */
-.builder-cards .unity-scroll-view__content-container,
+/* Recipe cards (#488): a horizontal row per tab. The ScrollView scrolls sideways; each tab page is a row. */
 .recipe-cards .unity-scroll-view__content-container {
     flex-direction: row;
     padding-bottom: 0;
@@ -1618,6 +1617,17 @@
     flex-direction: row;
     align-items: flex-start;
     padding: var(--spacing-xs) var(--spacing-sm);
+}
+
+/* Builder cards (#719): the tiles wrap onto new rows (three across on a portrait phone) and the menu
+   scrolls down. The content container keeps .recipe-list's bottom padding so the last row clears the
+   hint pill. .builder-page is shared with the Recipes menu, so the wrap is scoped to .builder-cards. */
+.builder-cards .builder-page {
+    flex-wrap: wrap;
+}
+
+.builder-cards .building-tile {
+    margin-bottom: var(--spacing-sm);
 }
 
 .building-tile {
