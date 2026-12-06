@@ -8,7 +8,7 @@
 
 ## Context
 
-Chemistry is currently a linear chain: mined H2/O2/graphite/N2 become molecules, and the molecules go to the Calorimeter. The user wants research to guide players into building closed **cycles** (burn methane, split the water, turn the CO2 back into methane, repeat) that earn more than sinking. To keep a loop closed without the sources flooding it, a new **Storage** building (all worlds) holds a set amount of material in the loop, tops up any loss, and sends the surplus out a second output to the sink.
+Chemistry is currently a linear chain: mined H2/O2/graphite/N2 become molecules, and the molecules go to the Calorimeter. The user wants research to guide players into building closed **cycles** (burn methane, split the water, turn the CO2 back into methane, repeat) that earn more than sinking. To keep a loop closed without the sources flooding it, a new **Storage** building (Chemistry only since #783) holds a set amount of material in the loop, tops up any loss, and sends the surplus out a second output to the sink.
 
 Decisions so far (user, 2026-11-28):
 - **Pay:** per craft. Each step building on a complete loop pays **1.5 x the cycle's wage x craft time**. A burn step used on its own gets just enough heat to earn about 1x wage. So: sink CH4 < burn + sink the products < run the cycle.
@@ -48,9 +48,9 @@ A new top-level `cycles[]` list: `id`, `display_name`, `description`, `research`
 - Research: five off-curve nodes, one per cycle, each opening its buildings and recipes. Each has a short dialogue on unlock, and the first one explains Storage.
 - Authored through a script (`scripts/chemistry_cycles.py`, same pattern as `chemistry_streams.py` using `gamedata_edit.GameData`), and added as rows in the Item Timeline plan so `economy_plan.py` prices them.
 
-## Storage building (all worlds)
+## Storage building (Chemistry only)
 
-`storage`: shared (empty `world`), 2x2. Ports: **Loop in**, **Loop out**, **Overflow out**. The template is the Filter: `isItemFilter` ports in JSON, `BuildingPlacer.AddFilterComponents`, per-side routing through `OutputPortFilter` and `ConveyorSystem.NextFeedItem`, and settings saved like `portFilters`. Storage gets its own `StorageTag`, `StorageTarget` buffer and routing rule instead of the per-item route.
+`storage`: `world_chemistry` (was shared until #783: the owner wants it out of Physics and Biology), 2x2. Ports: **Loop in**, **Loop out**, **Overflow out**. The template is the Filter: `isItemFilter` ports in JSON, `BuildingPlacer.AddFilterComponents`, per-side routing through `OutputPortFilter` and `ConveyorSystem.NextFeedItem`, and settings saved like `portFilters`. Storage gets its own `StorageTag`, `StorageTarget` buffer and routing rule instead of the per-item route.
 
 **Layout in stream worlds: no ring streams.** The code accepts a closed ring, but the ring breaks: tiles go dry depending on processing order (`StreamFlowSystem.cs:127`), nothing reaches a mouth, Pass 4 never pulls from the Spring, and `GridSaveService` saves chains only from chain heads, so the ring disappears on reload. The loop is a normal stream drawn in a U instead: Spring, head, the reaction banks, then the mouth back beside the head. Storage sits at the mouth and touches the head:
 - **Loop in = the mouth.** `ConveyorSystem.TryPickInput` (`:871`) delivers a tail only to `EntropySinkTag` buildings. Allow `StorageTag` too. With no recipe set, `DecideDeposit` already takes any item up to the cap, and a full Storage lets the mouth sell the item as surplus (`:213`), so the stream never jams.

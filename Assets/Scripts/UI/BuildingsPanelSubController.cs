@@ -143,8 +143,8 @@ namespace MobileIdleBuilder
                 bool living = WorldRules.LivingWorld(SaveManager.Instance?.Current);
                 foreach (var entry in placement.availableBuildings)
                 {
-                    // Belt tools do nothing in a world without belts.
-                    if (living && entry.building != null && (entry.building.isItemFilter || entry.building.isStorage)) continue;
+                    // Belt tools do nothing in a world without belts. (Storage is Chemistry-only through its world, #783.)
+                    if (living && entry.building != null && entry.building.isItemFilter) continue;
 
                     // Skip buildings that belong to another world (the Molecular Synthesizer is built in Chemistry)
                     var bso = entry.building;
