@@ -15,7 +15,7 @@ namespace MobileIdleBuilder.Capture.Editor
     /// Records trailer shots in Play mode. Each shot's camera move is the <c>capture</c> block of its segment in the
     /// local timeline (<c>scripts/social/local/trailer.json</c>, content stays local):
     /// <code>"capture": { "keys": [ { "t": 0, "at": [10, 7], "yaw": 20, "pitch": 32, "dist": 14, "fov": 50 }, ... ],
-    ///              "h_fov_scale": 0.62, "preroll": 0.5 }</code>
+    ///              "h_fov_scale": 0.62, "preroll": 0.5, "settle": false }</code>
     /// Only the camera is recorded (Unity Recorder, camera input), so the HUD never shows; in-world UI (progress bars,
     /// port arrows, floating text, items' fallback icon tiles) is hidden for the take. Each format is a separate
     /// take at 30 fps: <c>scripts/social/out/footage/&lt;shot&gt;_&lt;v|h&gt;.mp4</c>, which video.py picks up.
@@ -108,6 +108,7 @@ namespace MobileIdleBuilder.Capture.Editor
             var path = new TrailerCameraPath();
             if (cap["h_fov_scale"] != null) path.LandscapeFovScale = (float)cap["h_fov_scale"];
             path.Aim = (string)cap["aim"];
+            path.Settle = cap["settle"] != null && (bool)cap["settle"];
             var prev = new TrailerCameraPath.Key { Pitch = 35f, Dist = 16f, Fov = 50f };
             foreach (var k in cap["keys"] ?? new JArray())
             {

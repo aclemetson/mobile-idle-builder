@@ -81,5 +81,20 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(50f, path.FovFor(k, "v"));
             Assert.Less(path.FovFor(k, "h"), 50f);
         }
+
+        [Test]
+        public void Settle_EasesToAStopOnTheLastKey_AndHoldsThere()
+        {
+            var path = new TrailerCameraPath { Settle = true };
+            path.Keys.Add(new TrailerCameraPath.Key { T = 0f, Fov = 60f, Dist = 6f });
+            path.Keys.Add(new TrailerCameraPath.Key { T = 5f, Fov = 30f, Dist = 6f });
+
+            Assert.That(path.Evaluate(5f).Fov, Is.EqualTo(30f).Within(1e-4f));
+            Assert.That(path.Evaluate(9f).Fov, Is.EqualTo(30f).Within(1e-4f), "holds after the last key");
+            float late = path.Evaluate(4.9f).Fov - path.Evaluate(5f).Fov;
+            float early = path.Evaluate(0f).Fov - path.Evaluate(0.1f).Fov;
+            Assert.That(late, Is.LessThan(early * 0.01f), "slows to a stop");
+            Assert.That(path.Evaluate(-0.5f).Fov, Is.GreaterThan(60f), "still moving before the first key (preroll)");
+        }
     }
 }

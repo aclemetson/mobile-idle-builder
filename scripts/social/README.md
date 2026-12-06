@@ -77,5 +77,13 @@ The camera never stops: it moves at a constant rate between keys and carries on 
 two moving shots (keep consecutive moves gentle so a cut never jolts). A capture block's `"aim": "black_hole"` makes
 yaw and pitch offsets from the Physics sky's black hole, which drifts as the sky turns. Takes record at 80 Mbps H.264
 High (the Recorder's own "High" preset is a 9 Mbps Baseline that blocks up on stars and grids); video.py keeps the
-segments near-lossless and encodes the cut at CRF 14. An end card with recorded footage (`endcard_<v|h>.mp4`) uses it
-as the background, with the title at the top and the details at the bottom.
+segments near-lossless and encodes the cut at CRF 13 with a faint grain and x264 aq-mode 3 (dark sky gradients band
+otherwise). An end card with recorded footage (`endcard_<v|h>.mp4`) uses it as the background, with the title at the
+top and the details at the bottom. The closing shot sets `"settle": true`: its last move eases to a stop on the last
+key and holds, and the card's layers come in after that (the debut trailer pushes in on the black hole for 5 s).
+
+Every building must sit on drawn tiles: a fixture whose layout reaches outside the 14x14 starting area (x/y 3 to 16)
+needs that world's Grid Expansion research (`grid_expansion_1`..`4`, `grid_expansion_chemistry_1`..`4`, ...), or the
+tiles under it are not drawn.
+
+Video text is Sora (SIL OFL). video.py downloads it into `local/fonts/` on first use, like other content.

@@ -1,21 +1,21 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><style>
 /* Video text layers: rendered transparent at the video size, faded in and out by video.py.
-   Same type as the post cards: cream statement text with a soft glow (Cosmos), Exo 2 for labels. */
-@font-face { font-family: "Exo 2"; font-weight: 700; src: url("{{FONT_EXO}}") format("truetype"); }
+   Cream text with a soft glow (Cosmos look), all in Sora (OFL, geometric; owner pick 2026-12-06 over Segoe UI). */
+@font-face { font-family: "Sora"; font-weight: 100 800; src: url("{{FONT_SORA}}") format("truetype"); }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { width: {{W}}px; height: {{H}}px; overflow: hidden; background: transparent; }
-body { font-family: "Segoe UI Semibold", "Segoe UI", sans-serif; color: #fbecd0; -webkit-font-smoothing: antialiased; position: relative; }
+body { font-family: "Sora", "Segoe UI", sans-serif; font-weight: 600; color: #fbecd0; -webkit-font-smoothing: antialiased; position: relative; }
 /* Safe zone: vertical video keeps text off the top 13% and bottom 20% and the right rail (TikTok/Reels/Shorts UI). */
 .zone { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .v .zone { left: 80px; right: 150px; top: 250px; bottom: 380px; }
 .h .zone { left: 160px; right: 160px; top: 90px; bottom: 90px; }
 
-.statement { font-size: {{SIZE}}px; line-height: 1.16; letter-spacing: -.01em; max-width: {{MAXW}}px;
+.statement { font-size: {{SIZE}}px; line-height: 1.18; letter-spacing: -.015em; max-width: {{MAXW}}px;
   text-shadow: 0 0 36px rgba(251,236,208,.30), 0 4px 30px rgba(0,0,0,.85), 0 0 3px rgba(0,0,0,.6); }
 .statement .hl { color: #f5c46b; }
 
-.label { font-family: "Exo 2", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: .42em;
+.label { font-weight: 600; text-transform: uppercase; letter-spacing: .42em;
   color: #3fe0d0; font-size: {{SIZE}}px; text-shadow: 0 0 24px rgba(63,224,208,.45); padding-left: .42em; }
 .at-bottom { justify-content: flex-end; }
 .at-bottom .label { margin-bottom: {{OFFSET}}px; }
@@ -23,10 +23,11 @@ body { font-family: "Segoe UI Semibold", "Segoe UI", sans-serif; color: #fbecd0;
 /* End card layers: title (with the glyph), platforms, date. */
 .glyph { width: {{GLYPH}}px; height: {{GLYPH}}px; border-radius: 50%; margin-bottom: 36px;
   -webkit-mask-image: radial-gradient(circle, #000 50%, transparent 71%); mask-image: radial-gradient(circle, #000 50%, transparent 71%); }
-.title { font-size: {{SIZE}}px; line-height: 1.02; letter-spacing: -.01em; text-shadow: 0 0 50px rgba(251,236,208,.35); }
+.title { font-size: {{SIZE}}px; font-weight: 700; line-height: 1.02; letter-spacing: -.02em; text-shadow: 0 0 50px rgba(251,236,208,.35); }
 .rule { width: 60%; height: 3px; margin: 34px auto 0; background: linear-gradient(90deg, transparent, #f5c46b, transparent); }
 .platforms { font-size: {{SIZE}}px; color: #c9d3ee; letter-spacing: .04em; }
-.date { font-family: "Exo 2", sans-serif; font-weight: 700; font-size: {{SIZE}}px; letter-spacing: .08em; color: #f5c46b; text-shadow: 0 0 28px rgba(245,196,107,.45); }
+.date { font-weight: 700; font-size: {{SIZE}}px; letter-spacing: .08em; color: #f5c46b; text-shadow: 0 0 28px rgba(245,196,107,.45); }
+.platforms, .date { white-space: nowrap; }
 .stack { display: flex; flex-direction: column; align-items: center; }
 .spacer { height: {{GAP}}px; }
 .hidden { visibility: hidden; }

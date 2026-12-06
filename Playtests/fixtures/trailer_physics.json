@@ -563,7 +563,11 @@
   "field_synthesis",
   "atomic_assembly",
   "deuterium_synthesis",
-  "fusion_i"
+  "fusion_i",
+  "grid_expansion_1",
+  "grid_expansion_2",
+  "grid_expansion_3",
+  "grid_expansion_4"
  ],
  "activeResearchId": "",
  "activeResearchCompleteUtc": "",

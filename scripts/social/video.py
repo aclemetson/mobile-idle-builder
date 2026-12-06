@@ -65,9 +65,23 @@ def snapshot(page_html, w, h, png, transparent=True):
 
 # ── Text layers ──────────────────────────────────────────────────────────────────────────────────────────
 
+SORA_URL = "https://raw.githubusercontent.com/google/fonts/main/ofl/sora/Sora%5Bwght%5D.ttf"
+
+
+def trailer_font():
+    """Sora (SIL OFL), the video text font: kept in local/fonts like other content, fetched once when missing."""
+    path = HERE / "local" / "fonts" / "Sora[wght].ttf"
+    if not path.exists():
+        import urllib.request
+        path.parent.mkdir(parents=True, exist_ok=True)
+        print(f"  fetching Sora -> {path}")
+        urllib.request.urlretrieve(SORA_URL, path)
+    return path
+
+
 def overlay_page(fmt, w, h, body, size, maxw=900, glyph=0, gap=0, offset=0):
     t = (HERE / "templates" / "overlay.html").read_text(encoding="utf-8")
-    values = {"FONT_EXO": uri(ROOT / "Assets/Fonts/Exo2-Bold.ttf"), "W": w, "H": h, "FMT": fmt, "BODY": body,
+    values = {"FONT_SORA": uri(trailer_font()), "W": w, "H": h, "FMT": fmt, "BODY": body,
               "SIZE": size, "MAXW": maxw, "GLYPH": glyph, "GAP": gap, "OFFSET": offset}
     for k, v in values.items():
         t = t.replace("{{" + k + "}}", str(v))
@@ -90,7 +104,7 @@ def text_layer(fmt, w, h, text, png):
 def card_layers(fmt, w, h, seg, folder):
     """End card: one PNG per layer, each drawn in the full layout with the other parts hidden, so they line up."""
     parts = {l["part"]: l["copy"] for l in seg["layers"]}
-    glyph, title, small, date, gap = (420, 132, 46, 58, 70) if fmt == "v" else (300, 120, 40, 50, 44)
+    glyph, title, small, date, gap = (420, 132, 42, 48, 70) if fmt == "v" else (300, 120, 40, 50, 44)
     pngs = []
     framed = footage_for(seg["shot"], fmt) is not None   # over footage: title on top, details at the bottom
     for layer in seg["layers"]:

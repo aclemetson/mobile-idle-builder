@@ -617,7 +617,15 @@
   "overpasses",
   "overpasses_ii",
   "chemistry_lab",
-  "water_cycle"
+  "water_cycle",
+  "grid_expansion_1",
+  "grid_expansion_2",
+  "grid_expansion_3",
+  "grid_expansion_4",
+  "grid_expansion_chemistry_1",
+  "grid_expansion_chemistry_2",
+  "grid_expansion_chemistry_3",
+  "grid_expansion_chemistry_4"
  ],
  "activeResearchId": "",
  "activeResearchCompleteUtc": "",

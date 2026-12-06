@@ -4,7 +4,8 @@ using UnityEngine;
 namespace MobileIdleBuilder.Capture.Editor
 {
     /// <summary>
-    /// A trailer shot's camera move: keyframes of an orbit around a ground point, at a constant rate so the camera never stops.
+    /// A trailer shot's camera move: keyframes of an orbit around a ground point, at a constant rate so the camera never stops
+    /// (except a <see cref="Settle"/> shot, which eases to a stop on its last key).
     /// Pure data and maths (tested); <see cref="TrailerCapture"/> applies it to the game camera.
     /// </summary>
     public sealed class TrailerCameraPath
@@ -30,6 +31,12 @@ namespace MobileIdleBuilder.Capture.Editor
         /// now (0, 0 = centred), since the sky turns slowly and a fixed angle drifts off it.
         /// </summary>
         public string Aim;
+
+        /// <summary>
+        /// For a closing shot: the last leg eases out (cubic) to a full stop on the last key, and the pose holds there
+        /// after it. Before the leg it still extrapolates at the leg's starting rate, so the cut into it is moving.
+        /// </summary>
+        public bool Settle;
 
         /// <summary>Yaw and pitch (degrees, this class's convention) of a camera looking along <paramref name="dir"/>.</summary>
         public static (float yaw, float pitch) AnglesOf(Vector3 dir)
@@ -63,6 +70,7 @@ namespace MobileIdleBuilder.Capture.Editor
             var a = Keys[i];
             var b = Keys[i + 1];
             float u = b.T > a.T ? (t - a.T) / (b.T - a.T) : 1f;   // below 0 or above 1 outside the keys: extrapolates
+            if (Settle && i == Keys.Count - 2) u = SettleCurve(u);
             return new Key
             {
                 T     = t,
@@ -72,6 +80,18 @@ namespace MobileIdleBuilder.Capture.Editor
                 Dist  = Mathf.Max(0.5f, Mathf.LerpUnclamped(a.Dist, b.Dist, u)),
                 Fov   = Mathf.Clamp(Mathf.LerpUnclamped(a.Fov, b.Fov, u), 10f, 120f),
             };
+        }
+
+        /// <summary>
+        /// Ease-out cubic on [0, 1] (rate 3 at the start, 0 at the end), linear at that starting rate below 0 and held
+        /// at 1 above it.
+        /// </summary>
+        public static float SettleCurve(float u)
+        {
+            if (u <= 0f) return 3f * u;
+            if (u >= 1f) return 1f;
+            float r = 1f - u;
+            return 1f - r * r * r;
         }
 
         /// <summary>World camera position and rotation for a pose, with <paramref name="cellSize"/> world units per grid cell.</summary>
