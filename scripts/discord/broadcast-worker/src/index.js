@@ -8,12 +8,13 @@
 //   UGS_PROJECT_ID, UGS_ENV_IDS (JSON env name -> id), UGS_REDEEM_KEY_ID, UGS_REDEEM_KEY_SECRET (ops-redeem-codes
 //   service account), DISCORD_STAFF_WEBHOOK (optional).
 // Vars (wrangler.toml): GITHUB_REPO, WORKFLOW_FILE, WIPE_WORKFLOW_FILE, WORKFLOW_REF, ALLOWED_ROLE_IDS,
-//   CODE_STAFF_ROLE_IDS, CLAIM_ENVS.
+//   CODE_STAFF_ROLE_IDS, CLAIM_ENVS, CODE_CHANNEL_IDS, CLAIM_CHANNEL_IDS.
 
 import {
   EPHEMERAL, InteractionType, ResponseType, buildInputs, buildWipeInputs, hasAllowedRole, verifySignature,
 } from './logic.js';
 import { handleClaim, handleCode } from './commands.js';
+import { channelRefusal } from './codes.js';
 import { CloudSave } from './ugs.js';
 
 const json = (obj, status = 200) =>
@@ -57,6 +58,9 @@ async function postAudit(env, content) {
 /** /code and /claim: answer deferred within Discord's 3 s, work against Cloud Save, then edit the reply. */
 function redeemCommand(interaction, env, ctx) {
   const name = interaction.data.name;
+  const wrongChannel = channelRefusal(name, interaction.channel_id,
+    name === 'claim' ? env.CLAIM_CHANNEL_IDS : env.CODE_CHANNEL_IDS);
+  if (wrongChannel) return reply(wrongChannel);
   ctx.waitUntil((async () => {
     let out;
     try {
