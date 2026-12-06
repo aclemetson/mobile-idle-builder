@@ -98,6 +98,28 @@ def main():
         if header is None:
             print(f"::warning::UGS_{name}_SERVICE_KEY_ID / _SECRET not set: its checks are skipped.")
 
+    # Each UGS_ENV_ID_* secret must name the environment it claims to. The project-scoped key reads every
+    # environment, so a swapped id passes its checks and only shows up as an env-scoped key's 403.
+    # Prints environment names only, never ids.
+    lister = next((h for h in (keys["PROJECT"], keys["QA"], keys["DEV"]) if h), None)
+    if lister:
+        print("\n== environment ids")
+        status, data = call("GET", f"{API}/unity/v1/projects/{project}/environments", lister)
+        names = {e.get("id"): e.get("name") for e in (data or {}).get("results", [])} if status == 200 else None
+        if names is None:
+            print(f"::warning::Could not list environments (HTTP {status}): environment ids not checked.")
+        else:
+            for secret, want, value in (("UGS_ENV_ID_DEVELOPMENT", "development", dev),
+                                        ("UGS_ENV_ID_PRODUCTION", "production", prod),
+                                        ("UGS_ENV_ID_QA", "qa", qa)):
+                if not value:
+                    continue
+                got = names.get(value)
+                ok = got == want
+                results.append(ok)
+                print(f"[{'PASS' if ok else 'FAIL'}] {secret} is environment '{got or 'not in this project'}' "
+                      f"(expected '{want}')")
+
     if keys["PROJECT"]:
         h = keys["PROJECT"]
         print("\n== ci-project (Remote Config Admin, project)")
