@@ -143,8 +143,10 @@ def build_segment(seg, i, fmt, w, h, fps, work):
     inputs, filters = [], []
     src = seg.get("source", "").replace("{orient}", ORIENT[fmt])
     if src:                                   # a finished video (the studio logo): fit inside, black bars
+        # Picture only: the source's own sound is never used. "hold" keeps its last frame on screen that much longer.
         inputs += ["-i", str(ROOT / src)]
-        filters.append(f"[0:v]scale={w}:{h}:force_original_aspect_ratio=decrease,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:black,setsar=1,fps={fps},trim=duration={d},setpts=PTS-STARTPTS[b]")
+        hold = f"tpad=stop_mode=clone:stop_duration={seg['hold']}," if seg.get("hold") else ""
+        filters.append(f"[0:v]{hold}scale={w}:{h}:force_original_aspect_ratio=decrease,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:black,setsar=1,fps={fps},trim=duration={d},setpts=PTS-STARTPTS[b]")
     elif seg.get("card"):
         inputs += ["-loop", "1", "-t", str(d), "-i", str(backdrop(w, h, work / "card_bg.png"))]
         filters.append(f"[0:v]fps={fps},setsar=1[b]")
