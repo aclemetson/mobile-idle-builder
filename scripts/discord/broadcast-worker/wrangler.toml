@@ -14,8 +14,11 @@ ALLOWED_ROLE_IDS = "1575351492183982201"
 # Redeem codes (/code for staff, /claim for members; docs/runbooks/redeem-codes.md).
 # Roles that may run /code against development and qa (e.g. Moderator). The Developer role always can.
 CODE_STAFF_ROLE_IDS = "1575351492183982201"
+# Channels each command works in (comma-separated; blank = any). /code: the staff channel; /claim: #rewards.
+CODE_CHANNEL_IDS = "1579178188335226911"
+CLAIM_CHANNEL_IDS = "1579180633320718527"
 # Environments /claim looks in for open campaigns (comma-separated): add qa while a closed beta runs.
-CLAIM_ENVS = "development"
+CLAIM_ENVS = "production"
 
 # Secrets (never in this file):
 #   npx wrangler secret put DISCORD_PUBLIC_KEY
