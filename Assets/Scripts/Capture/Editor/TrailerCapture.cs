@@ -139,18 +139,8 @@ namespace MobileIdleBuilder.Capture.Editor
             }
             _format = _takes.Dequeue();
             bool portrait = _format == "v";
-            Directory.CreateDirectory(Path.Combine(ProjectRoot, FootageDir));
 
-            var movie = ScriptableObject.CreateInstance<MovieRecorderSettings>();
-            movie.name = $"{_shot}_{_format}";
-            movie.Enabled = true;
-            movie.EncoderSettings = new CoreEncoderSettings
-            {
-                Codec = CoreEncoderSettings.OutputCodec.MP4,
-                EncodingQuality = CoreEncoderSettings.VideoEncodingQuality.High,
-            };
-            movie.CaptureAudio = false;
-            movie.ImageInputSettings = new CameraInputSettings
+            var input = new CameraInputSettings
             {
                 Source = ImageSource.MainCamera,
                 OutputWidth = portrait ? 1080 : 1920,
@@ -158,7 +148,41 @@ namespace MobileIdleBuilder.Capture.Editor
                 CaptureUI = false,
                 FlipFinalOutput = false,
             };
-            movie.OutputFile = Path.Combine(ProjectRoot, FootageDir, $"{_shot}_{_format}").Replace('\\', '/');
+            StartRecorder(input, $"{_shot}_{_format}");
+        }
+
+        /// <summary>
+        /// Records the Game view as the player sees it, HUD included, for <paramref name="seconds"/>: for shots whose
+        /// subject is a screen of the game (the Cyclotron, the research tree) rather than the world. Portrait
+        /// 1080x1920 (the Recorder sets the Game view to it), saved as <c>&lt;shot&gt;.mp4</c>, which video.py uses
+        /// for both formats (a segment's <c>"fit": "blur"</c> sets it over a blurred copy in 16:9). The camera is
+        /// left to the game; drive the screen yourself while it records.
+        /// </summary>
+        public static string RecordScreen(string shot, float seconds)
+        {
+            if (!EditorApplication.isPlaying) return Status = "error: enter Play mode first";
+            if (_recording) return Status = "error: already recording " + _shot;
+            _shot = shot; _duration = seconds; _preroll = 0f;
+            _takes.Clear();
+            var input = new GameViewInputSettings { OutputWidth = 1080, OutputHeight = 1920, FlipFinalOutput = false };
+            StartRecorder(input, shot);
+            return Status;
+        }
+
+        private static bool StartRecorder(ImageInputSettings input, string fileName)
+        {
+            var movie = ScriptableObject.CreateInstance<MovieRecorderSettings>();
+            movie.name = fileName;
+            movie.Enabled = true;
+            movie.EncoderSettings = new CoreEncoderSettings
+            {
+                Codec = CoreEncoderSettings.OutputCodec.MP4,
+                EncodingQuality = CoreEncoderSettings.VideoEncodingQuality.High,
+            };
+            movie.CaptureAudio = false;
+            movie.ImageInputSettings = input;
+            Directory.CreateDirectory(Path.Combine(ProjectRoot, FootageDir));
+            movie.OutputFile = Path.Combine(ProjectRoot, FootageDir, fileName).Replace('\\', '/');
 
             var settings = ScriptableObject.CreateInstance<RecorderControllerSettings>();
             settings.AddRecorderSettings(movie);
@@ -171,15 +195,16 @@ namespace MobileIdleBuilder.Capture.Editor
             _controller.PrepareRecording();
             if (!_controller.StartRecording())
             {
-                Status = $"error: Recorder refused to start {_shot}_{_format}";
+                Status = $"error: Recorder refused to start {fileName}";
                 Release();
-                return;
+                return false;
             }
             _recording = true;
             _t0 = Time.time;
-            Status = $"recording {_shot}_{_format}";
+            Status = $"recording {fileName}";
             EditorApplication.update -= Tick;
             EditorApplication.update += Tick;
+            return true;
         }
 
         private static void Tick()

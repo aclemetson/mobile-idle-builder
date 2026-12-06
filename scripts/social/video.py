@@ -150,9 +150,17 @@ def build_segment(seg, i, fmt, w, h, fps, work):
         filters.append(f"[0:v]fps={fps},setsar=1[b]")
     elif (clip := footage_for(seg["shot"], fmt)):
         # TrailerCapture holds the first frame for the shot's preroll before the move starts: skip it.
-        skip = float(seg.get("capture", {}).get("preroll", 0))
+        # A segment's "start" (seconds) picks a later part of a longer take, such as a screen recording.
+        skip = float(seg.get("start", seg.get("capture", {}).get("preroll", 0)))
         inputs += (["-ss", f"{skip:.3f}"] if skip else []) + ["-i", str(clip)]
-        filters.append(f"[0:v]scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},setsar=1,fps={fps},trim=duration={d},setpts=PTS-STARTPTS[b]")
+        if seg.get("fit") == "blur":
+            # a screen recording (TrailerCapture.RecordScreen, portrait): whole, over a blurred copy filling the frame
+            filters.append(f"[0:v]fps={fps},trim=duration={d},setpts=PTS-STARTPTS,split[bg][fg]")
+            filters.append(f"[bg]scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},boxblur=40:2,eq=brightness=-0.12[bgb]")
+            filters.append(f"[fg]scale={w}:{h}:force_original_aspect_ratio=decrease[fgs]")
+            filters.append("[bgb][fgs]overlay=(W-w)/2:(H-h)/2,setsar=1[b]")
+        else:
+            filters.append(f"[0:v]scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},setsar=1,fps={fps},trim=duration={d},setpts=PTS-STARTPTS[b]")
     else:
         inputs += ["-loop", "1", "-t", str(d), "-i", str(slate(seg["shot"], seg.get("brief", ""), w, h, work / f"slate_{seg['shot']}.png"))]
         filters.append(f"[0:v]fps={fps},setsar=1[b]")

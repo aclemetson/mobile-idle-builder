@@ -60,3 +60,13 @@ assembler making deuterium, a Fusion Reactor fusing it to helium-4 on the belt i
 Hydrogen Seep and Oxygen Vent into a Molecular Synthesizer making water for the Calorimeter, with the Water Cycle
 loop (Storage, Synthesizer, Electrolyzer) beside it. Chemistry's storm is a cloud sea under the platform, so its
 shots look down through the tiles rather than at the horizon.
+
+### Screen shots (the Cyclotron, the research tree)
+
+Some shots are a screen of the game rather than the world, so they record the Game view with its UI:
+`TrailerCapture.RecordScreen(shot, seconds)` (portrait 1080x1920, saved as `<shot>.mp4`, used for both formats).
+Drive the screen from `execute_code` while it records, and hide the rest of the HUD (set `display: none` on every
+sibling along the panel's path to the root, then restore it), so only the panel shows over the game. In the timeline,
+`"fit": "blur"` sets the portrait clip over a blurred copy in 16:9, and `"start"` picks the part of a longer take to use.
+Film these on a copy of a real save (`snapshot save <name>`, `visit <name>`, `visit return`), so a Cyclotron run or a
+research start never touches the real game.
