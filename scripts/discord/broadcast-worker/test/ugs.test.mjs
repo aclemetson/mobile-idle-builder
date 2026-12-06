@@ -53,6 +53,17 @@ test('update retries a lock conflict, refuses a key without a lock', async () =>
   await assert.rejects(cs.update('redeem_codes', 'NOLK', (d) => d), /no write lock/);
 });
 
+test('fetch is called unbound, like the Workers runtime requires', async () => {
+  const f = fakeFetch();
+  // Workers' fetch throws "Illegal invocation" when called with another `this`.
+  const strict = function (url, init) {
+    if (this !== undefined && this !== globalThis) throw new TypeError('Illegal invocation');
+    return f.fn(url, init);
+  };
+  const cs = new CloudSave(ENV, 'qa', strict);
+  assert.equal(await cs.get('redeem_codes', 'ABCD'), null);
+});
+
 test('missing configuration is a clear error', () => {
   assert.throws(() => new CloudSave(ENV, 'production'), /No environment id for production/);
   assert.throws(() => new CloudSave({ ...ENV, UGS_REDEEM_KEY_SECRET: '' }, 'qa'), /secrets/);

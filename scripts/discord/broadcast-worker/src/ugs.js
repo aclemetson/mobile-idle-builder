@@ -18,7 +18,8 @@ export class CloudSave {
       throw new Error('The Worker is missing UGS_PROJECT_ID or the redeem service-account secrets.');
     this.auth = `Basic ${btoa(`${env.UGS_REDEEM_KEY_ID}:${env.UGS_REDEEM_KEY_SECRET}`)}`;
     this.root = `${API}/cloud-save/v1/data/projects/${env.UGS_PROJECT_ID}/environments/${ids[envName]}/custom`;
-    this.fetch = fetchImpl;
+    // Never call fetch as a method of this object: Workers throw "Illegal invocation" when fetch's `this` isn't the global.
+    this.fetch = (url, init) => fetchImpl(url, init);
   }
 
   async call(method, url, body) {
