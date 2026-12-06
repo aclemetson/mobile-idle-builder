@@ -1,4 +1,4 @@
-# /broadcast (#661) and /wipe Discord commands
+# /broadcast (#661), /wipe, /code and /claim Discord commands
 
 `/wipe schedule utc:<2026-12-05 18:00> [note]` and `/wipe cancel` start `dev-wipe.yml` the same way: a scheduled reset
 of internal testers' progress (`docs/runbooks/dev-broadcast.md`).
@@ -49,8 +49,36 @@ Discord /broadcast -> Worker (signature + role) -> GitHub workflow_dispatch -> s
 6. **Result channel**: create a webhook in the dev channel and add it as the GitHub secret
    `DISCORD_DEV_WEBHOOK`.
 
+## Redeem codes: /code and /claim (#569)
+
+`/code` (staff) makes and manages redeem codes and claim campaigns; `/claim` (members) hands out a member's own code.
+Unlike /broadcast, these talk to UGS Cloud Save directly, because codes must never appear in this public repo's
+workflow inputs or logs. Usage and rules: `docs/runbooks/redeem-codes.md`, "Discord".
+
+1. **Service account**: Unity Cloud > Administration > Service accounts > `discord-codes-worker`, role
+   **Cloud Save Editor** in each environment the commands may touch (development, qa, production). Make a key.
+2. **Secrets** (from this folder):
+   ```
+   npx wrangler secret put UGS_REDEEM_KEY_ID
+   npx wrangler secret put UGS_REDEEM_KEY_SECRET
+   npx wrangler secret put UGS_PROJECT_ID
+   npx wrangler secret put UGS_ENV_IDS        # {"development":"<id>","qa":"<id>","production":"<id>"}
+   npx wrangler secret put DISCORD_STAFF_WEBHOOK   # optional: a webhook in the staff channel, for the audit lines
+   ```
+   Leave an environment out of `UGS_ENV_IDS` to keep the commands away from it.
+3. **Roles** in `wrangler.toml`: `CODE_STAFF_ROLE_IDS` = the Moderator role (development and qa); production
+   always needs a role in `ALLOWED_ROLE_IDS` (the Developer). `CLAIM_ENVS` = where `/claim` looks (`production`;
+   `qa,production` while a closed beta runs). `CODE_CHANNEL_IDS` / `CLAIM_CHANNEL_IDS` = the channels each command
+   works in (staff channel / #rewards; blank = any). Then `npx wrangler deploy`.
+4. **Register** with `node register.mjs` as above (all four commands). In Server Settings > Integrations > the app:
+   allow `/code` for Developer and Moderator (it is hidden by default); `/claim` is open to everyone.
+5. **Module**: deploy the PvE module (`RedeemCode` with campaigns) to each environment first, or claimed codes
+   are not held to once per account across a campaign.
+
+Check from Discord: `/code campaigns env:development` answers "No campaigns" (the key and ids work).
+
 ## Tests
 
 ```
-node --test test/logic.test.mjs
+node --test test/*.mjs
 ```

@@ -114,6 +114,44 @@ public class RedeemCodesTests
     }
 
     [Fact]
+    public void Campaign_RewardOncePerAccount_AcrossItsCodes()
+    {
+        var c = new RedeemCampaign { id = "join", rewardCrystals = 50 };
+        Assert.Equal(RedeemResult.Ok, RedeemCodeRules.TakeCampaign(c, "player"));
+        // The same game account with a code from a second Discord account.
+        Assert.Equal(RedeemResult.RewardClaimed, RedeemCodeRules.TakeCampaign(c, "player"));
+        Assert.Equal(RedeemResult.Ok, RedeemCodeRules.TakeCampaign(c, "other"));
+        // Code refused after the campaign step: the slot is given back.
+        Assert.True(RedeemCodeRules.ForgetCampaign(c, "other"));
+        Assert.Equal(new List<string> { "player" }, c.redeemedBy);
+        Assert.Equal(RedeemResult.Ok, RedeemCodeRules.TakeCampaign(null, "player"));   // no campaign key: the code decides
+        Assert.False(RedeemCodeRules.ForgetCampaign(null, "player"));
+    }
+
+    [Fact]
+    public void Campaign_RoundTripsEveryField_TheWorkerWrites()
+    {
+        // The server writes the whole key back after adding a redeemer: nothing the Worker stored may be lost.
+        string worker = "{\"id\":\"join\",\"label\":\"Discord join\",\"rewardCrystals\":50,\"cosmetics\":[\"color_gold\"],"
+                      + "\"roleId\":\"123\",\"claimEndsUtc\":\"2027-03-01T00:00:00.0000000Z\",\"codeExpiresUtc\":\"\",\"maxClaims\":500,"
+                      + "\"disabled\":false,\"note\":\"n\",\"createdBy\":\"dev\",\"createdUtc\":\"2026-12-06T00:00:00.0000000Z\","
+                      + "\"claims\":{\"111\":\"JOINABC\",\"222\":\"JOINDEF\"},\"redeemedBy\":[]}";
+        var c = PveStore.Deserialize<RedeemCampaign>(worker);
+        RedeemCodeRules.TakeCampaign(c, "p1");
+        var back = PveStore.Deserialize<RedeemCampaign>(PveStore.Serialize(c));
+        Assert.Equal("JOINDEF", back.claims["222"]);
+        Assert.Equal(2, back.claims.Count);
+        Assert.Equal("123", back.roleId);
+        Assert.Equal(500, back.maxClaims);
+        Assert.Equal("dev", back.createdBy);
+        Assert.Equal(new List<string> { "p1" }, back.redeemedBy);
+
+        var def = PveStore.Deserialize<RedeemCodeDef>(PveStore.Serialize(new RedeemCodeDef { id = "JOINABC", campaign = "join" }));
+        Assert.Equal("join", def.campaign);
+        Assert.Equal("join", RedeemCodeRules.RecordFor(def, Now, false).campaign);
+    }
+
+    [Fact]
     public void AccountProviders_GoogleAndAppleOnly()
     {
         Assert.True(RedeemCodeRules.IsAccountProvider(new[] { "google.com" }));

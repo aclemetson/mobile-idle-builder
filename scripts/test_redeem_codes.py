@@ -75,6 +75,19 @@ class Definition(unittest.TestCase):
         d["redeemedBy"] = ["a", "b"]
         self.assertIn("2/inf", r.summary(d).replace(" ", ""))
 
+    def test_summary_names_the_campaign(self):
+        d = r.make_definition("JOINABCDEFGH", 50, [], "", "", 1, "claim", CAT)
+        d["campaign"] = "discord-join"
+        self.assertIn("[discord-join]", r.summary(d))
+
+    def test_campaign_summary(self):
+        c = {"id": "discord-join", "label": "Thanks for joining", "rewardCrystals": 50, "cosmetics": [],
+             "roleId": "", "maxClaims": 500, "claims": {"1": "A", "2": "B"}, "redeemedBy": ["p"], "disabled": False}
+        line = r.campaign_summary(c)
+        self.assertIn("claimed 2/500, redeemed 1", line)
+        self.assertIn("any member", line)
+        self.assertIn("CLOSED", r.campaign_summary({**c, "disabled": True}))
+
 
 if __name__ == "__main__":
     unittest.main()

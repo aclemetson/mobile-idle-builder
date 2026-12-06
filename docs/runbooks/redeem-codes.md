@@ -68,6 +68,48 @@ Edits are written with the key's write lock, so an edit never erases a redemptio
 script says to run it again). Don't edit a code's key by hand in the dashboard: a save there without the lock can drop
 redeemers.
 
+## Discord: `/code` (staff) and `/claim` (members)
+
+The Discord app that runs `/broadcast` also runs these (Cloudflare Worker, `scripts/discord/broadcast-worker/`). It
+talks to Cloud Save directly: the repo is public, so codes never go through GitHub workflow inputs or logs. Replies
+are ephemeral (only the caller sees them).
+
+| Command | Who | What |
+|---|---|---|
+| `/code create env crystals [code] [count] [prefix] [cosmetic] [max_uses] [starts] [expires] [note]` | staff; production only the Developer role | a named shared code (`code`, unlimited unless `max_uses`), or `count` (up to 25) random single-use codes shown only to you |
+| `/code list env`, `/code show env code` | staff | uses, reward, dates (claimed campaign codes are counted, not listed) |
+| `/code disable env code`, `/code enable env code` | staff | written with the write lock, like the script |
+| `/code campaign-open env id label crystals [cosmetic] [role] [claim_ends] [code_expires] [max_claims] [note]` | staff | lets members `/claim` their own single-use code; the same id again changes the terms and keeps the claims |
+| `/code campaign-close env id`, `/code campaigns env` | staff | stop claims (claimed codes keep working); claimed and redeemed counts |
+| `/claim` | every member past rules screening | their code for every open campaign they qualify for, in each `CLAIM_ENVS` environment; asking again shows the same code |
+
+**Channels.** `/claim` works only in `#rewards` (`CLAIM_CHANNEL_IDS`), `/code` only in the staff channel
+(`CODE_CHANNEL_IDS`); anywhere else the Worker answers "Use /claim in #rewards". Also set each command's channels in
+Server Settings > Integrations > the app, so members never see `/code` at all.
+
+Changes (not lookups, not claims) post one line to the staff channel (`DISCORD_STAFF_WEBHOOK`). Single-use codes are
+never posted there.
+
+**Campaigns.** One key per campaign in the private custom item `redeem_campaigns` (`RedeemCampaign` in
+`RedeemCodeRules.cs`). `claims` (Discord user id -> code) gives each Discord account one code; `redeemedBy` gives each
+game account the reward once: a player with two Discord accounts can claim two codes, but the second redeem on the
+same game account says "This account already got this reward with another code." (`RewardClaimed`). Claimed codes
+are single-use, tagged with `campaign`, and expire at `code_expires`.
+
+Typical uses:
+
+- Discord join reward, production: `/code campaign-open env:production id:discord-join label:Thanks for joining the Discord crystals:50`.
+  Announce it with "run /claim"; AutoMod blocks the phrase "free crystals", so don't use it.
+- Closed beta tester reward, qa: `/code campaign-open env:qa id:beta-1 label:Closed beta thank-you (beta build) crystals:250 cosmetic:Title: Idle Physicist role:@Beta Tester claim_ends:2027-02-22`,
+  with `CLAIM_ENVS = "qa,production"` in `wrangler.toml` while the beta runs.
+- A one-off shared code for a stream or a shout-out: `/code create env:production code:LEAGUE1 crystals:25 max_uses:3 expires:2027-03-01`.
+
+Batches over 25 codes and CSV exports stay with the script. The script also reads campaigns:
+`python scripts/redeem_codes.py --env production campaigns` and `campaign-show <id> [--claims]`.
+
+Setup (once): `scripts/discord/broadcast-worker/README.md`, "Redeem codes". The Worker uses its own service account
+`discord-codes-worker` (Cloud Save Editor), so the script's `ops-redeem-codes` key can still be deleted after a batch.
+
 ## Support
 
 - "My code didn't work": `show` the code (expired? used up? disabled?). The player's own record is their protected
@@ -75,8 +117,11 @@ redeemers.
   rewards, `failuresUtc` their recent wrong tries.
 - Lost crystals with economy on: the ledger's `orders` holds `redeem:<code>` once paid. A redemption that died before
   paying is paid on the player's next attempt with the same code.
+- "I claimed a code on Discord but it says I already got this reward": that game account redeemed another code of
+  the same campaign (`campaign-show <id>`: the player id is in `redeemedBy`). Working as intended.
+- "My /claim code is for the beta build": the campaign lives in `qa`; it only works in a beta build.
 - Analytics: `code_redeemed` with `result` (Ok, AlreadyUsed, Expired, UsedUp, Invalid, SignInRequired,
-  RateLimited, Network); `code_id` only for real codes.
+  RateLimited, RewardClaimed, Network); `code_id` only for real codes.
 
 ## Checking the server-side sign-in check
 
