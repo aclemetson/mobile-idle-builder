@@ -203,6 +203,8 @@ namespace MobileIdleBuilder
                 if (_footprints.TryGetValue(cell, out var fp)) { fw = fp.Item1; fh = fp.Item2; }
 
                 bool isSink = em.HasComponent<DemonTag>(ent);
+                // In a living world (Biology) the Demon is drawn as a Phagocyte, a giant cell that eats the spares.
+                bool isPhagocyte = isSink && WorldRules.IsLivingWorld(em);
 
                 for (int dx = 0; dx < fw; dx++)
                     for (int dy = 0; dy < fh; dy++)
@@ -263,6 +265,10 @@ namespace MobileIdleBuilder
                         var field = FieldGenerator.GetFieldAt(x, y);
                         if (field != null) baseColor = field.fieldColor;
                         else fieldPending = true; // field not spawned yet (load ordering) — resolve later
+                    }
+                    else if (isPhagocyte)
+                    {
+                        baseColor = BioOrganismStructure.BodyColor; // tissue has its own colours
                     }
                     else if (isSink)
                     {
@@ -345,7 +351,16 @@ namespace MobileIdleBuilder
 
                     // Maxwell's Demon (entropy sink): swap the cube for a whirlpool basin that fills the
                     // footprint. Its embers enter from the input ports, so Pass 3 draws no arrows for it.
-                    if (isSink)
+                    if (isPhagocyte)
+                    {
+                        // Its meshes are in footprint units: scale by the whole (square) footprint.
+                        cube.name = $"Phagocyte_{x}_{y}";
+                        cube.transform.localPosition = new Vector3(
+                            (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
+                        cube.transform.localScale = Vector3.one * (cs * Mathf.Min(fw, fh));
+                        cube.AddComponent<BioOrganismStructure>().InitializeSink(ent);
+                    }
+                    else if (isSink)
                     {
                         cube.name = $"Sink_{x}_{y}";
                         cube.transform.localPosition = new Vector3(

@@ -89,7 +89,10 @@ namespace MobileIdleBuilder
         Honeycomb,          // Catalytic Reactor: hexagonal columns round a hot core
         CarbonRing,         // Organic Synthesizer: six crystals and their shared electrons
         // Physics lattice L2 (2026-12-05). Appended: serialized ints stay put.
-        DeuteriumExtractor  // quark wells and a lepton orbit drawn into one Deuterium (EnergyConstructStructure)
+        DeuteriumExtractor, // quark wells and a lepton orbit drawn into one Deuterium (EnergyConstructStructure)
+        // Maxwell's Demon in a living world (BioOrganismStructure.InitializeSink, 2026-12-06). Never in data: the
+        // visualizer picks it for the Demon in Biology. Appended: serialized ints stay put.
+        Phagocyte           // a giant clear cell that engulfs the spare items
     }
 
     /// <summary>
