@@ -19,7 +19,8 @@ new set of accounts.
 | Domain | **clemteksoftworks.com** | Registered on Cloudflare. |
 | Game names | Quantum Foundry, ... | Game names are hashtags and website pages. They are never account handles. |
 
-Claim the handle on every platform in section 3, including the ones you won't post on yet.
+Claim the handle on every priority 1 and 2 platform in section 3. Bluesky, LinkedIn, Threads and Facebook wait
+until marketing needs them (decided 2026-12-06): none of them can be lost meanwhile (see section 3).
 
 ## 2. Domain map
 
@@ -57,11 +58,11 @@ in-game feedback link and the privacy policy use `support@`.
 | Instagram | @clemteksoftworks | 1 | Reels cross-posts. It also enables Threads and the Meta business account. |
 | Reddit | u/clemteksoftworks | 1 | The dev account for Feedback Friday and launch posts. Reddit stays manual because of each subreddit's rules. |
 | Discord | Clemtek Softworks server | 1 | Live (#533). See section 6. |
-| Bluesky | @clemteksoftworks.com | 2 | Gamedev crowd and devlogs |
+| Bluesky | @clemteksoftworks.com | later | Gamedev crowd and devlogs. A domain handle, so it can't be squatted. |
 | X | @clemteksoft | 2 | Indie dev and press contacts |
-| LinkedIn | Clemtek Softworks company page | 2 | Studio news, and the portfolio for employers. It also gives the studio a credible presence for press. |
-| Threads | Comes with Instagram | 3 | Hold the name |
-| Facebook page | Clemtek Softworks | 3 | Not for posting. It is required for Meta paid tests and the Instagram API. |
+| LinkedIn | Clemtek Softworks company page | later | For the press push. Studio news, and the portfolio for employers. It also gives the studio a credible presence for press. |
+| Threads | Comes with Instagram | later | One tap from Instagram when wanted |
+| Facebook page | Clemtek Softworks | later | Not for posting. Make it for a Meta paid test (soft launch), or if Postiz needs it to post to Instagram. |
 | Google Play developer name | Clemtek Softworks | - | Check that the Play Console and App Store Connect seller names match |
 
 ## 4. Voice and content mix
@@ -128,6 +129,7 @@ with the server.
 
 | Date | Change |
 |---|---|
+| 2026-12-06 | Bluesky, LinkedIn, Threads and Facebook deferred until marketing needs them |
 | 2026-12-06 | Discord layout: STUDIO + QUANTUM FOUNDRY categories, FEEDBACK/BETA unchanged, a bot per game, no game role until a second game |
 | 2026-12-05 | Site and studio email live; game contact moved to support@ and the privacy URL to clemteksoftworks.com/privacy/ |
 | 2026-12-05 | Studio-first setup decided: studio-only accounts, clemteksoftworks.com site, one Discord server with game categories |
