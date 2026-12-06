@@ -14,7 +14,7 @@ new set of accounts.
 |---|---|---|
 | Studio name | **Clemtek Softworks** | Always these two words, capital C and S. Never "ClemTek" or "Clemtek Software". |
 | Handle | **@clemteksoftworks** | Use it everywhere it fits. |
-| Short handle | **@clemteksoft** | Only where 16 characters is too long. X allows 15, so X uses this. Fallback: @clemtekgames. |
+| Short handle | **@ClemtekSW** | Only where 16 characters is too long. X allows 15, so X uses this (claimed 2026-12-06; @clemteksoft was the plan). |
 | Bluesky | **@clemteksoftworks.com** | A domain handle, verified by a DNS TXT record on Cloudflare. It is free, and no one can squat it. |
 | Domain | **clemteksoftworks.com** | Registered on Cloudflare. |
 | Game names | Quantum Foundry, ... | Game names are hashtags and website pages. They are never account handles. |
@@ -59,7 +59,7 @@ in-game feedback link and the privacy policy use `support@`.
 | Reddit | u/clemteksoftworks | 1 | The dev account for Feedback Friday and launch posts. Reddit stays manual because of each subreddit's rules. |
 | Discord | Clemtek Softworks server | 1 | Live (#533). See section 6. |
 | Bluesky | @clemteksoftworks.com | later | Gamedev crowd and devlogs. A domain handle, so it can't be squatted. |
-| X | @clemteksoft | 2 | Indie dev and press contacts |
+| X | @ClemtekSW | 2 | Indie dev and press contacts |
 | LinkedIn | Clemtek Softworks company page | later | For the press push. Studio news, and the portfolio for employers. It also gives the studio a credible presence for press. |
 | Threads | Comes with Instagram | later | One tap from Instagram when wanted |
 | Facebook page | Clemtek Softworks | later | Not for posting. Make it for a Meta paid test (soft launch), or if Postiz needs it to post to Instagram. |
@@ -129,6 +129,7 @@ with the server.
 
 | Date | Change |
 |---|---|
+| 2026-12-06 | X claimed as @ClemtekSW; social tiles added to the clemteksoftworks.com home page |
 | 2026-12-06 | Bluesky, LinkedIn, Threads and Facebook deferred until marketing needs them |
 | 2026-12-06 | Discord layout: STUDIO + QUANTUM FOUNDRY categories, FEEDBACK/BETA unchanged, a bot per game, no game role until a second game |
 | 2026-12-05 | Site and studio email live; game contact moved to support@ and the privacy URL to clemteksoftworks.com/privacy/ |

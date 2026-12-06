@@ -49,7 +49,7 @@ factory is a working picture of how matter is made. No other idle game shows thi
 
 **Open questions**
 - ~~Which social accounts, under which handle?~~ Decided 2026-12-05: studio-only accounts, `@clemteksoftworks` everywhere
-  (`@clemteksoft` on X), and the game is told apart by `#QuantumFoundry`. See `studio-brand.md`.
+  (`@ClemtekSW` on X), and the game is told apart by `#QuantumFoundry`. See `studio-brand.md`.
 - Face-on-camera devlogs or screen-only clips with captions and music? Screen-only is cheaper and works well for factory content.
 
 ## 3. Assets

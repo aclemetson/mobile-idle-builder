@@ -117,7 +117,7 @@ footer{color:var(--mute);font-size:13px}
 <section class="band" id="socials">
   <div class="wrap">
     <div class="sec">
-      <div><h2>Socials</h2><p>Studio accounts only: <b>@clemteksoftworks</b> everywhere it fits, <b>@clemteksoft</b> where 16 characters is too long (X), and <b>@clemteksoftworks.com</b> on Bluesky. Games are hashtags and website pages, not handles. Claim them all this week, including the ones you won't post on yet, so nobody else takes the name. Set the status and handle here as you go.</p></div>
+      <div><h2>Socials</h2><p>Studio accounts only: <b>@clemteksoftworks</b> everywhere it fits, <b>@ClemtekSW</b> on X (15-character limit), and <b>@clemteksoftworks.com</b> on Bluesky. Games are hashtags and website pages, not handles. Claim them all this week, including the ones you won't post on yet, so nobody else takes the name. Set the status and handle here as you go.</p></div>
       <span class="status" id="syncNote">Loading saved progress…</span>
     </div>
     <div class="grid" id="socialGrid"></div>
@@ -162,7 +162,7 @@ const SOCIALS=[
  {id:"reddit",n:"Reddit",p:1,role:"u/clemteksoftworks, the dev account for Feedback Friday and launch posts. Manual posting, not through Postiz.",spec:"Avatar 256x256 · banner 1920x384",init:"todo"},
  {id:"domain",n:"Studio email",p:1,role:"Live: hello@, press@, support@ and dev@ on clemteksoftworks.com forward to Gmail through Cloudflare Email Routing. Add each as a Gmail send-as address.",spec:"Receive: Cloudflare Email Routing · send: Gmail SMTP",init:"live"},
  {id:"website",n:"clemteksoftworks.com",p:1,role:"Live: studio home and link hub, /quantum-foundry, its /press kit, /privacy and /terms (TikTok audit). Cloudflare Pages, own repo.",spec:"Static site · Cloudflare Pages",init:"live"},
- {id:"x",n:"X",p:2,role:"@clemteksoft (X allows 15 characters). Indie dev and press contacts; Screenshot Saturday, devlog threads.",spec:"Avatar 400x400 · header 1500x500",init:"todo"},
+ {id:"x",n:"X",p:2,role:"@ClemtekSW (X allows 15 characters). Indie dev and press contacts; Screenshot Saturday, devlog threads.",spec:"Avatar 400x400 · header 1500x500",init:"todo"},
  {id:"bluesky",n:"Bluesky",p:2,later:1,role:"Later: @clemteksoftworks.com is a domain handle (a DNS TXT record on Cloudflare), so no one can take it meanwhile. Gamedev crowd; cross-posts from X.",spec:"Avatar 1000x1000 · banner 3000x1000",init:"todo"},
  {id:"linkedin",n:"LinkedIn page",p:2,later:1,role:"Later, for the press push. Clemtek Softworks company page. Studio milestones and portfolio; it also makes the studio credible to press.",spec:"Logo 400x400 · cover 1128x191",init:"todo"},
  {id:"threads",n:"Threads",p:3,later:1,role:"Later: one tap from the Instagram account, which keeps the name tied to it.",spec:"Uses the Instagram profile",init:"todo"},
@@ -181,7 +181,7 @@ const BIOS=[
 // who: you | claude | both. src: plan/schedule reference. s: suggested (not in plan or schedule)
 const PHASES=[
  {id:"f",n:"Foundations",when:"5 to 18 Dec",goal:"Own the name everywhere and start the clip habit.",items:[
-  {id:"handles",t:"Claim @clemteksoftworks on every platform",d:"Work through the Socials cards above, priority 1 first. Use @clemteksoft on X. Bluesky, LinkedIn, Threads and Facebook wait until marketing needs them.",who:"you",due:D(2026,12,18),src:"k2"},
+  {id:"handles",t:"Claim @clemteksoftworks on every platform",d:"Work through the Socials cards above, priority 1 first. Use @ClemtekSW on X. Bluesky, LinkedIn, Threads and Facebook wait until marketing needs them.",who:"you",due:D(2026,12,18),src:"k2"},
   {id:"domain",t:"Studio email on clemteksoftworks.com",d:"The domain is registered. Set up Email Routing for hello@, press@, support@ and dev@, and add Gmail send-as for each. Then move the privacy policy, feedback link and store contact from the Gmail address to support@.",who:"you",due:D(2026,12,11),src:"plan wk1"},
   {id:"site",t:"Studio website: home and link hub, game page, privacy, terms",d:"clemteksoftworks.com on Cloudflare Pages from its own repo. /privacy and /terms come first because the TikTok audit needs them.",who:"claude",due:D(2026,12,13),s:1},
   {id:"discordrename",t:"Rename the Discord server to Clemtek Softworks",d:"Name and sword icon; START HERE to STUDIO with #general moved in and a new read-only #devlog; GAME to QUANTUM FOUNDRY; Onboarding defaults and welcome sign; repost #welcome. Then run Discord Check. Checklist in docs/community/discord-server.md.",who:"you",due:D(2026,12,13),s:1},
