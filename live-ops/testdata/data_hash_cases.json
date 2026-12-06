@@ -1,0 +1,35 @@
+{
+  "_comment": "Written by gamedata_pack.py hash-cases. The game's data hash (#765) must give these answers.",
+  "cases": [
+    {
+      "name": "lf",
+      "base64": "ewogICJhIjogMQp9Cg==",
+      "hash": "5e36b6560513586c"
+    },
+    {
+      "name": "crlf",
+      "base64": "ew0KICAiYSI6IDENCn0NCg==",
+      "hash": "5e36b6560513586c"
+    },
+    {
+      "name": "bom_crlf",
+      "base64": "77u/ew0KICAiYSI6IDENCn0NCg==",
+      "hash": "5e36b6560513586c"
+    },
+    {
+      "name": "lone_cr_kept",
+      "base64": "eyJhIjoNMX0=",
+      "hash": "e15363ab217f8a87"
+    },
+    {
+      "name": "utf8_text",
+      "base64": "eyJuYW1lIjogIlByb3TDs24g4pymIn0K",
+      "hash": "01878aeaacbea7b5"
+    },
+    {
+      "name": "empty",
+      "base64": "",
+      "hash": "e3b0c44298fc1c14"
+    }
+  ]
+}

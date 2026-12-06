@@ -9,12 +9,19 @@ name: Publish Game Data
 # the PR. Publishing is manual (workflow_dispatch). Manual workflows run only once this file is on main
 # (the default branch), and they publish the file from the branch you pick in the Run workflow form.
 # Production also needs the confirm input set to "production".
+#
+# Live-ops data packs (#764, live-ops/packs/, docs/design/live-ops-game-data.md) are checked here too: every pack
+# against the game_data.json of the base commit it names (read through the GitHub API, so the job never fetches
+# the whole repo), and for each pack a PR adds or changes, the prestige plan before and after it in the summary.
+# Uploading packs to CCD is #766.
 on:
   pull_request:
     paths:
       - 'live-ops/**'
       - 'scripts/gamedata_publish.py'
       - 'scripts/test_gamedata_publish.py'
+      - 'scripts/gamedata_pack.py'
+      - 'scripts/test_gamedata_pack.py'
       - 'scripts/set-remote-config.ps1'
       - 'Assets/Scripts/RemoteConfig/GameDataOverrides.cs'
       - '.github/workflows/publish-gamedata.yml'
@@ -44,6 +51,7 @@ concurrency:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   validate:
@@ -59,14 +67,67 @@ jobs:
             /Assets/Scripts/RemoteConfig/
             /Assets/Data/game_data.json
             /Assets/Data/overrides.sample.json
+            /Assets/Data/settings/game_config.asset
           sparse-checkout-cone-mode: false
           persist-credentials: false
 
       - name: Unit tests
-        run: python3 -m unittest scripts/test_gamedata_publish.py
+        run: |
+          python3 -m unittest scripts/test_gamedata_publish.py
+          python3 -m unittest scripts/test_gamedata_pack.py
 
       - name: Validate live-ops/gamedata.json
         run: python3 scripts/gamedata_publish.py validate
+
+      - name: Validate data packs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          shopt -s nullglob
+          mkdir -p "$RUNNER_TEMP/bases"
+          failed=0
+          for pack in live-ops/packs/gamedata-pack-*.json; do
+            commit=$(python3 -c 'import json,sys; p=json.load(open(sys.argv[1])); print(p.get("baseCommit") or p.get("baseRef") or "")' "$pack")
+            base="$RUNNER_TEMP/bases/$commit.json"
+            if [ ! -f "$base" ]; then
+              if ! gh api -H "Accept: application/vnd.github.raw" \
+                  "repos/$GITHUB_REPOSITORY/contents/Assets/Data/game_data.json?ref=$commit" > "$base"; then
+                echo "::error file=$pack::can't read game_data.json at base '$commit'"
+                rm -f "$base"; failed=1; continue
+              fi
+            fi
+            python3 scripts/gamedata_pack.py validate "$pack" --base-file "$base" || failed=1
+          done
+          exit $failed
+
+      - name: Prestige plan before and after each changed pack
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          changed=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" \
+            --jq '.[] | select(.status != "removed") | .filename' \
+            | grep -E '^live-ops/packs/gamedata-pack-.*\.json$' || true)
+          [ -z "$changed" ] && { echo "No pack changed in this PR."; exit 0; }
+          pip install --quiet openpyxl
+          cp Assets/Data/game_data.json "$RUNNER_TEMP/branch_game_data.json"
+          for pack in $changed; do
+            commit=$(python3 -c 'import json,sys; p=json.load(open(sys.argv[1])); print(p.get("baseCommit") or p.get("baseRef") or "")' "$pack")
+            base="$RUNNER_TEMP/bases/$commit.json"
+            python3 scripts/gamedata_pack.py apply "$pack" --base-file "$base" --out "$RUNNER_TEMP/after.json"
+            cp "$base" Assets/Data/game_data.json
+            python3 scripts/prestige_plan.py --report > "$RUNNER_TEMP/before.txt"
+            cp "$RUNNER_TEMP/after.json" Assets/Data/game_data.json
+            python3 scripts/prestige_plan.py --report > "$RUNNER_TEMP/after.txt"
+            {
+              echo "### $(basename "$pack")"
+              echo "Base \`$commit\`. Prestige plan (scripts/prestige_plan.py --report) on the base data, then with the pack applied."
+              echo "<details><summary>Before</summary>"; echo; echo '```'; cat "$RUNNER_TEMP/before.txt"; echo '```'; echo "</details>"
+              echo; echo "After:"; echo '```'; cat "$RUNNER_TEMP/after.txt"; echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          done
+          cp "$RUNNER_TEMP/branch_game_data.json" Assets/Data/game_data.json
 
   publish:
     name: Publish to ${{ inputs.environment }}
