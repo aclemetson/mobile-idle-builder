@@ -18,7 +18,8 @@ namespace MobileIdleBuilder.Tests
         {
             var t = new StallTracker(10f);
             var e = new Entity { Index = 1, Version = 1 };
-            for (int i = 0; i < 9; i++) Assert.IsFalse(t.Observe(e, 5, 3, 0.5f, 1f), $"{i + 1}s still");
+            // The first sighting only sets the baseline (0 s still); each later one adds the time since the last.
+            for (int i = 0; i < 10; i++) Assert.IsFalse(t.Observe(e, 5, 3, 0.5f, 1f), $"{i} s still");
             Assert.IsTrue(t.Observe(e, 5, 3, 0.5f, 1f), "10 s still");
             Assert.IsTrue(t.MarkReported(e), "reported once");
             Assert.IsFalse(t.MarkReported(e), "not again while it lasts");
