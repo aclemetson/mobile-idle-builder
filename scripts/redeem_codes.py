@@ -11,6 +11,11 @@ creates it, and every later edit (disable, enable) is written with the lock it r
     python scripts/redeem_codes.py --env production list
     python scripts/redeem_codes.py --env production show DISCORD2026
     python scripts/redeem_codes.py --env production disable DISCORD2026        # enable turns it back on
+    python scripts/redeem_codes.py --env production campaigns                  # Discord /claim campaigns (read-only)
+    python scripts/redeem_codes.py --env production campaign-show discord-join
+
+Discord: staff make codes and open claim campaigns with /code, members get their own code with /claim
+(scripts/discord/broadcast-worker). Bigger batches than 25 and CSV exports stay here.
 
 --count N makes N random single-use codes (max uses 1 unless --max-uses says otherwise) and writes them to
 redeem-codes-<env>-<timestamp>.csv in the current folder. --dry-run prints what would be written.
@@ -35,6 +40,7 @@ from pathlib import Path
 
 API = "https://services.api.unity.com"
 CODES_ID = "redeem_codes"                      # RedeemCodeRules.CodesId
+CAMPAIGNS_ID = "redeem_campaigns"              # RedeemCodeRules.CampaignsId
 ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # RedeemCodeRules.Alphabet (no 0/O, 1/I)
 MIN_LEN, MAX_LEN = 4, 24                       # RedeemCodeRules.MinLength / MaxLength
 RANDOM_LEN = 10
@@ -109,15 +115,26 @@ def summary(d):
     reward = ", ".join(([f"{d['rewardCrystals']} crystals"] if d.get("rewardCrystals") else []) + list(d.get("cosmetics") or []))
     state = "DISABLED" if d.get("disabled") else ""
     when = f"{d.get('startsUtc') or 'now'} .. {d.get('expiresUtc') or 'never'}"
-    return f"{d.get('id'):<24} {uses:>6}/{cap if cap else 'inf':<6} {reward:<40} {when}  {state} {d.get('note') or ''}".rstrip()
+    campaign = f"[{d['campaign']}] " if d.get("campaign") else ""
+    return f"{d.get('id'):<24} {uses:>6}/{cap if cap else 'inf':<6} {reward:<40} {when}  {state} {campaign}{d.get('note') or ''}".rstrip()
+
+
+def campaign_summary(c):
+    claims = len(c.get("claims") or {})
+    cap = c.get("maxClaims") or 0
+    reward = ", ".join(([f"{c['rewardCrystals']} crystals"] if c.get("rewardCrystals") else []) + list(c.get("cosmetics") or []))
+    who = f"role {c['roleId']}" if c.get("roleId") else "any member"
+    state = "CLOSED" if c.get("disabled") else f"open until {c.get('claimEndsUtc') or 'closed'}"
+    return (f"{c.get('id'):<24} claimed {claims}/{cap if cap else 'inf'}, redeemed {len(c.get('redeemedBy') or [])}  "
+            f"{reward}  {who}  {state}  \"{c.get('label') or ''}\"")
 
 
 # ── HTTP ───────────────────────────────────────────────────────────────────────────────────────────────────
 
 class Api:
-    def __init__(self, key_id, secret, project, env_id):
+    def __init__(self, key_id, secret, project, env_id, item=CODES_ID):
         self.header = "Basic " + base64.b64encode(f"{key_id}:{secret}".encode()).decode()
-        self.base = f"/cloud-save/v1/data/projects/{project}/environments/{env_id}/custom/{CODES_ID}/private/items"
+        self.base = f"/cloud-save/v1/data/projects/{project}/environments/{env_id}/custom/{item}/private/items"
 
     def call(self, method, path, query=None, body=None, attempts=6):
         url = API + path + ("?" + urllib.parse.urlencode(query, doseq=True) if query else "")
@@ -254,6 +271,23 @@ def cmd_set_disabled(api, args, disabled):
     print(summary(d))
 
 
+def cmd_campaigns(api, _args):
+    camps = sorted(api.all(), key=lambda c: (bool(c.get("disabled")), c.get("id") or ""))
+    for c in camps:
+        print(campaign_summary(c))
+    print(f"{len(camps)} campaigns (open, change and close them with /code in Discord)")
+
+
+def cmd_campaign_show(api, args):
+    c, _ = api.get(args.campaign.strip().lower())
+    if c is None:
+        sys.exit("No such campaign.")
+    # Discord user ids -> codes stay out of the console by default: counts only unless asked.
+    if not args.claims:
+        c["claims"] = f"{len(c.get('claims') or {})} (add --claims to print them)"
+    print(json.dumps(c, indent=2))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--env", required=True, choices=ENVS)
@@ -272,6 +306,10 @@ def main(argv=None):
     sub.add_parser("list")
     for name in ("show", "disable", "enable"):
         sub.add_parser(name).add_argument("code")
+    sub.add_parser("campaigns")
+    cs = sub.add_parser("campaign-show")
+    cs.add_argument("campaign")
+    cs.add_argument("--claims", action="store_true", help="also print each Discord user id and its code")
     args = ap.parse_args(argv)
 
     env_id = os.environ.get(f"UGS_ENV_ID_{args.env.upper()}")
@@ -283,7 +321,7 @@ def main(argv=None):
                                   ("UGS_PROJECT_ID", project), (f"UGS_ENV_ID_{args.env.upper()}", env_id)) if not v]
         if missing:
             sys.exit("Missing environment variables: " + ", ".join(missing))
-        api = Api(key_id, secret, project, env_id)
+        api = Api(key_id, secret, project, env_id, CAMPAIGNS_ID if args.command.startswith("campaign") else CODES_ID)
 
     if args.command == "create":
         cmd_create(api, args)
@@ -291,6 +329,10 @@ def main(argv=None):
         cmd_list(api, args)
     elif args.command == "show":
         cmd_show(api, args)
+    elif args.command == "campaigns":
+        cmd_campaigns(api, args)
+    elif args.command == "campaign-show":
+        cmd_campaign_show(api, args)
     else:
         cmd_set_disabled(api, args, args.command == "disable")
 

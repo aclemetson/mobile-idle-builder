@@ -450,7 +450,7 @@ Set up first. Every rule: block the message, **send an alert to `#mod-log`**, ex
 |---|---|---|
 | **Beta Tester** role + credit in the patch notes | beta phases | no code needed |
 | Weekly shout-outs: best factory screenshot, league top 3 | from the open beta | posted in `#announcements` |
-| Crystal reward codes (join the server, finish a beta) | after the redeem-code feature exists | follow-up issue #569 |
+| Crystal reward codes (join the server, finish a beta) | when staff open a campaign | `/code campaign-open` (staff), members run `/claim` for their own code; once per game account. `docs/runbooks/redeem-codes.md`, "Discord" |
 | Name colour or title for testers in game | later | reuses the PvE cosmetics (name colours, titles) |
 
 Never reward store ratings or reviews: both Google Play and the App Store ban incentivised reviews. A reward

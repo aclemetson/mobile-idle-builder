@@ -63,7 +63,7 @@ namespace MobileIdleBuilder.Tests
         {
             var save = new SaveData();
             foreach (var res in new[] { RedeemResult.Expired, RedeemResult.UsedUp, RedeemResult.Invalid,
-                                        RedeemResult.SignInRequired, RedeemResult.RateLimited, null })
+                                        RedeemResult.SignInRequired, RedeemResult.RateLimited, RedeemResult.RewardClaimed, null })
             {
                 var r = Ok();
                 r.result = res;
@@ -88,7 +88,7 @@ namespace MobileIdleBuilder.Tests
 
             var seen = new HashSet<string>();
             foreach (var res in new[] { RedeemResult.Expired, RedeemResult.UsedUp, RedeemResult.Invalid,
-                                        RedeemResult.SignInRequired, RedeemResult.RateLimited })
+                                        RedeemResult.SignInRequired, RedeemResult.RateLimited, RedeemResult.RewardClaimed })
                 Assert.IsTrue(seen.Add(RedeemCodeService.Message(new RedeemCodeResponse { result = res })), res);
             StringAssert.Contains("server", RedeemCodeService.Message(new RedeemCodeResponse { error = "network:offline" }));
             StringAssert.Contains("suspended", RedeemCodeService.Message(new RedeemCodeResponse { error = PveErrors.Suspended }));
