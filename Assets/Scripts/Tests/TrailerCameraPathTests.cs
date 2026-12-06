@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace MobileIdleBuilder.Tests
 {
-    /// <summary>Trailer capture camera moves (<see cref="TrailerCameraPath"/>): keys hold at the ends and ease between.</summary>
+    /// <summary>Trailer capture camera moves (<see cref="TrailerCameraPath"/>): a constant rate that carries on past the keys.</summary>
     public class TrailerCameraPathTests
     {
         static TrailerCameraPath TwoKeys()
@@ -16,21 +16,50 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void Evaluate_HoldsTheEndKeys()
+        public void Evaluate_KeepsMovingPastTheEndKeys()
         {
-            var path = TwoKeys();
-            Assert.AreEqual(10f, path.Evaluate(-1f).Dist, 1e-4f);
-            Assert.AreEqual(20f, path.Evaluate(9f).Dist, 1e-4f);
+            var path = TwoKeys();   // dist 10 -> 20 over 4 s: 2.5 per second
+            Assert.AreEqual(7.5f, path.Evaluate(-1f).Dist, 1e-4f, "before the first key it carries the first leg's rate");
+            Assert.AreEqual(22.5f, path.Evaluate(5f).Dist, 1e-4f, "after the last key it carries the last leg's rate");
         }
 
         [Test]
-        public void Evaluate_EasesBetweenKeys_AndTurnsTheShortWayRound()
+        public void Evaluate_MovesAtAConstantRate_AndTurnsTheShortWayRound()
         {
-            var mid = TwoKeys().Evaluate(2f);
+            var path = TwoKeys();
+            var mid = path.Evaluate(2f);
             Assert.AreEqual(15f, mid.Dist, 1e-3f);
             Assert.AreEqual(new Vector2(4, 2), mid.At);
             Assert.AreEqual(0f, Mathf.DeltaAngle(0f, mid.Yaw), 1e-3f, "350 -> 10 should pass through 0, not 180");
-            Assert.Less(TwoKeys().Evaluate(0.4f).Dist - 10f, 0.4f, "eased: slow out of the first key");
+            float start = path.Evaluate(0.1f).Dist - path.Evaluate(0f).Dist;
+            float middle = path.Evaluate(2.1f).Dist - path.Evaluate(2f).Dist;
+            Assert.AreEqual(middle, start, 1e-4f, "no ease: as fast leaving a key as in the middle");
+        }
+
+        [Test]
+        public void Evaluate_UsesTheLegTheTimeFallsIn()
+        {
+            var path = TwoKeys();
+            path.Keys.Add(new TrailerCameraPath.Key { T = 6f, At = new Vector2(8, 4), Yaw = 10f, Pitch = 50f, Dist = 30f, Fov = 40f });
+            Assert.AreEqual(25f, path.Evaluate(5f).Dist, 1e-4f);
+            Assert.AreEqual(17.5f, path.Evaluate(3f).Dist, 1e-4f);
+        }
+
+        [Test]
+        public void UnspinSky_UndoesTheShadersSpin_AndAnglesOfAimsAlongIt()
+        {
+            var axis = new Vector3(0.15f, 1f, 0.1f).normalized;
+            var b = new Vector3(0.42f, -0.30f, 0.86f).normalized;
+            const float angle = 0.3f;
+            var world = TrailerCameraPath.UnspinSky(b, axis, angle);
+            // the shader's rotateAxis(world, axis, angle) must give back b
+            float s = Mathf.Sin(angle), c = Mathf.Cos(angle);
+            var spun = world * c + Vector3.Cross(axis, world) * s + axis * Vector3.Dot(axis, world) * (1f - c);
+            Assert.Less((spun - b).magnitude, 1e-4f);
+
+            var (yaw, pitch) = TrailerCameraPath.AnglesOf(world);
+            var forward = Quaternion.Euler(pitch, yaw, 0f) * Vector3.forward;
+            Assert.Greater(Vector3.Dot(forward, world.normalized), 0.9999f);
         }
 
         [Test]

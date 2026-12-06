@@ -107,6 +107,7 @@ namespace MobileIdleBuilder.Capture.Editor
         {
             var path = new TrailerCameraPath();
             if (cap["h_fov_scale"] != null) path.LandscapeFovScale = (float)cap["h_fov_scale"];
+            path.Aim = (string)cap["aim"];
             var prev = new TrailerCameraPath.Key { Pitch = 35f, Dist = 16f, Fov = 50f };
             foreach (var k in cap["keys"] ?? new JArray())
             {
@@ -177,7 +178,12 @@ namespace MobileIdleBuilder.Capture.Editor
             movie.EncoderSettings = new CoreEncoderSettings
             {
                 Codec = CoreEncoderSettings.OutputCodec.MP4,
-                EncodingQuality = CoreEncoderSettings.VideoEncodingQuality.High,
+                // "High" is about 9 Mbps Baseline, which breaks star fields and grids into blocks; footage is
+                // re-encoded by video.py anyway, so record near-lossless.
+                EncodingQuality = CoreEncoderSettings.VideoEncodingQuality.Custom,
+                EncodingProfile = CoreEncoderSettings.H264EncodingProfile.High,
+                TargetBitRate = 80f,
+                KeyframeDistance = 30,
             };
             movie.CaptureAudio = false;
             movie.ImageInputSettings = input;
@@ -277,6 +283,21 @@ namespace MobileIdleBuilder.Capture.Editor
             }
         }
 
+        // SpaceSky.shader turns the whole sky (black hole included) by _SkyTime * _SkySpin about this axis.
+        private static readonly Vector3 SkySpinAxis = new(0.15f, 1f, 0.1f);
+
+        /// <summary>The camera yaw and pitch that centre the Physics sky's black hole right now.</summary>
+        private static bool SkyBlackHole(out float yaw, out float pitch)
+        {
+            yaw = pitch = 0f;
+            var sky = RenderSettings.skybox;
+            if (sky == null || !sky.HasProperty("_BHDir")) return false;
+            Vector3 b = sky.GetVector("_BHDir");
+            float angle = sky.GetFloat("_SkyTime") * sky.GetFloat("_SkySpin");
+            (yaw, pitch) = TrailerCameraPath.AnglesOf(TrailerCameraPath.UnspinSky(b.normalized, SkySpinAxis, angle));
+            return true;
+        }
+
         private static void Apply(ScriptableRenderContext _, Camera cam)
         {
             if (_path == null || cam != Camera.main) return;
@@ -284,6 +305,11 @@ namespace MobileIdleBuilder.Capture.Editor
             var grid = UnityEngine.Object.FindAnyObjectByType<GridRenderer>();
             float cs = grid != null ? grid.CellSize : 1.5f;
             var key = _path.Evaluate(ShotTime);
+            if (_path.Aim == "black_hole" && SkyBlackHole(out var aimYaw, out var aimPitch))
+            {
+                key.Yaw += aimYaw;
+                key.Pitch += aimPitch;
+            }
             var (pos, rot) = TrailerCameraPath.Place(key, cs);
             if (grid != null) { pos = grid.transform.TransformPoint(pos); rot = grid.transform.rotation * rot; }
             cam.transform.SetPositionAndRotation(pos, rot);

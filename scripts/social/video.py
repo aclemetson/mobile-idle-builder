@@ -92,14 +92,19 @@ def card_layers(fmt, w, h, seg, folder):
     parts = {l["part"]: l["copy"] for l in seg["layers"]}
     glyph, title, small, date, gap = (420, 132, 46, 58, 70) if fmt == "v" else (300, 120, 40, 50, 44)
     pngs = []
+    framed = footage_for(seg["shot"], fmt) is not None   # over footage: title on top, details at the bottom
     for layer in seg["layers"]:
         show = lambda p: "" if p == layer["part"] else " hidden"  # noqa: E731
-        body = (f'<div class="zone"><div class="stack">'
-                f'<div class="stack{show("title")}"><img class="glyph" src="{uri(ROOT / "docs/store/icon-512.png")}" alt="">'
-                f'<div class="title" style="font-size:{title}px">{html.escape(parts.get("title", ""))}</div><div class="rule"></div></div>'
-                f'<div class="spacer"></div><div class="platforms{show("platforms")}" style="font-size:{small}px">{html.escape(parts.get("platforms", ""))}</div>'
-                f'<div class="spacer" style="height:{gap // 2}px"></div><div class="date{show("date")}" style="font-size:{date}px">{html.escape(parts.get("date", ""))}</div>'
-                f'</div></div>')
+        title_block = (f'<div class="stack{show("title")}">'
+                       + ("" if framed else f'<img class="glyph" src="{uri(ROOT / "docs/store/icon-512.png")}" alt="">')
+                       + f'<div class="title" style="font-size:{title}px">{html.escape(parts.get("title", ""))}</div><div class="rule"></div></div>')
+        details = (f'<div class="platforms{show("platforms")}" style="font-size:{small}px">{html.escape(parts.get("platforms", ""))}</div>'
+                   f'<div class="spacer" style="height:{gap // 2}px"></div><div class="date{show("date")}" style="font-size:{date}px">{html.escape(parts.get("date", ""))}</div>')
+        if framed:
+            body = (f'<div class="zone" style="justify-content:space-between">{title_block}'
+                    f'<div class="stack">{details}</div></div>')
+        else:
+            body = f'<div class="zone"><div class="stack">{title_block}<div class="spacer"></div>{details}</div></div>'
         pngs.append(snapshot(overlay_page(fmt, w, h, body, title, glyph=glyph, gap=gap), w, h, folder / f"card_{layer['part']}.png"))
     return pngs
 
@@ -147,10 +152,10 @@ def build_segment(seg, i, fmt, w, h, fps, work):
         inputs += ["-i", str(ROOT / src)]
         hold = f"tpad=stop_mode=clone:stop_duration={seg['hold']}," if seg.get("hold") else ""
         filters.append(f"[0:v]{hold}scale={w}:{h}:force_original_aspect_ratio=decrease,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:black,setsar=1,fps={fps},trim=duration={d},setpts=PTS-STARTPTS[b]")
-    elif seg.get("card"):
+    elif seg.get("card") and not footage_for(seg["shot"], fmt):
         inputs += ["-loop", "1", "-t", str(d), "-i", str(backdrop(w, h, work / "card_bg.png"))]
         filters.append(f"[0:v]fps={fps},setsar=1[b]")
-    elif (clip := footage_for(seg["shot"], fmt)):
+    elif (clip := footage_for(seg["shot"], fmt)):   # a shot, or an end card's recorded background
         # TrailerCapture holds the first frame for the shot's preroll before the move starts: skip it.
         # A segment's "start" (seconds) picks a later part of a longer take, such as a screen recording.
         skip = float(seg.get("start", seg.get("capture", {}).get("preroll", 0)))
@@ -187,7 +192,7 @@ def build_segment(seg, i, fmt, w, h, fps, work):
         last = f"o{n}"
     filters.append(f"[{last}]format=yuv420p[v]")
     run([ff, "-y", *inputs, "-filter_complex", ";".join(filters), "-map", "[v]", "-t", str(d), "-r", str(fps),
-         "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-an", str(out)])
+         "-c:v", "libx264", "-preset", "medium", "-crf", "8", "-an", str(out)])
     return out
 
 
@@ -219,7 +224,7 @@ def join(parts, segments, starts, fps, out_video):
         filters.append(f"[{last}][s{i}]xfade=transition={kind}:duration={f}:offset={starts[i]:.3f}[x{i}]")
         last = f"x{i}"
     run([ff, "-y", *inputs, "-filter_complex", ";".join(filters), "-map", f"[{last}]", "-c:v", "libx264",
-         "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", "-an", str(out_video)])
+         "-preset", "slow", "-crf", "14", "-profile:v", "high", "-pix_fmt", "yuv420p", "-an", str(out_video)])
 
 
 def music_bed(spec, segments, starts, length, fmt, out_audio):

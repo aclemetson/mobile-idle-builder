@@ -70,3 +70,12 @@ sibling along the panel's path to the root, then restore it), so only the panel 
 `"fit": "blur"` sets the portrait clip over a blurred copy in 16:9, and `"start"` picks the part of a longer take to use.
 Film these on a copy of a real save (`snapshot save <name>`, `visit <name>`, `visit return`), so a Cyclotron run or a
 research start never touches the real game.
+
+### Camera motion and quality
+
+The camera never stops: it moves at a constant rate between keys and carries on past them, so every crossfade joins
+two moving shots (keep consecutive moves gentle so a cut never jolts). A capture block's `"aim": "black_hole"` makes
+yaw and pitch offsets from the Physics sky's black hole, which drifts as the sky turns. Takes record at 80 Mbps H.264
+High (the Recorder's own "High" preset is a 9 Mbps Baseline that blocks up on stars and grids); video.py keeps the
+segments near-lossless and encodes the cut at CRF 14. An end card with recorded footage (`endcard_<v|h>.mp4`) uses it
+as the background, with the title at the top and the details at the bottom.
