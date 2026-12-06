@@ -1,8 +1,12 @@
 # Discord Server
 
-The structure of the Quantum Foundry Discord: security, roles, channels, onboarding, templates, automation,
+The structure of the Clemtek Softworks Discord: security, roles, channels, onboarding, templates, automation,
 incentives and moderation. Issue #533. It is the community hub the beta plan relies on (`docs/testing/beta-plan.md`):
 tester recruiting, the beta feedback channel, patch notes and weekly league results.
+
+It is the studio's server (`docs/marketing/studio-brand.md` section 6): a **STUDIO** category for everyone, then a
+category for each game. Quantum Foundry is the only game so far, so its feedback and beta categories are FEEDBACK
+and BETA, and Foundry Bot is its bot. A later game gets its own categories and its own bot.
 
 **Invite (permanent):** https://discord.gg/aVt8Z9ntkC
 
@@ -158,10 +162,11 @@ Set these on the **category** and let channels sync, except where a single chann
 
 | Category / channel | Role | Override |
 |---|---|---|
-| START HERE: `#welcome`, `#announcements` | @everyone | Send Messages ❌, Create Public Threads ❌, Add Reactions ✅ |
+| STUDIO: `#welcome`, `#announcements`, `#devlog` | @everyone | Send Messages ❌, Create Public Threads ❌, Add Reactions ✅ |
 | `#rules` | @everyone | Send Messages ❌ |
-| GAME: `#patch-notes`, `#league-results` | @everyone | Send Messages ❌, Create Public Threads ✅, Send Messages in Threads ✅ (discuss in threads) |
-| GAME: `#general`, `#screenshots`, `#strategy` | (none) | inherit |
+| STUDIO: `#general` | (none) | inherit |
+| QUANTUM FOUNDRY: `#patch-notes`, `#league-results` | @everyone | Send Messages ❌, Create Public Threads ✅, Send Messages in Threads ✅ (discuss in threads) |
+| QUANTUM FOUNDRY: `#screenshots`, `#strategy` | (none) | inherit |
 | FEEDBACK category | Foundry Bot (the member: Add members or roles > Foundry Bot) | View Channel ✅, Read Message History ✅, Send Messages in Threads ✅, Manage Threads ✅, Embed Links ✅ |
 | BETA category (private) | @everyone | View Channel ❌ |
 | | Beta Tester | View Channel ✅ |
@@ -182,8 +187,8 @@ listed. **Public** means: leave it off. Channels inside a category inherit its p
 
 | Category | Privacy | Who can see it |
 |---|---|---|
-| **START HERE** | Public | everyone |
-| **GAME** | Public | everyone |
+| **STUDIO** | Public | everyone |
+| **QUANTUM FOUNDRY** | Public | everyone |
 | **FEEDBACK** | Public | everyone (+ Foundry Bot override) |
 | **BETA** | **Private** | Beta Tester, Moderator (+ Foundry Bot on `#beta-feedback`) |
 | **VOICE** | Public | everyone |
@@ -194,11 +199,12 @@ its own thread), and read-only channels only allow reactions or threads.
 
 | Category | Channel | Privacy | Type | Who can post | Purpose |
 |---|---|---|---|---|---|
-| **START HERE** | `#welcome` | Public | text, read-only | Developer | the welcome message below |
+| **STUDIO** | `#welcome` | Public | text, read-only | Developer | the welcome message below |
 | | `#rules` | Public | text, read-only | Developer | the rules below; pick it as the Rules channel when enabling Community |
-| | `#announcements` | Public | announcement, read-only | Developer | events, beta phases, big news; other servers can follow it |
-| **GAME** | `#patch-notes` | Public | announcement, read-only (threads allowed) | Developer, webhook | release notes; posted with the **Discord Announce** workflow when a production release rolls out |
+| | `#announcements` | Public | announcement, read-only | Developer | studio news, new games, beta phases, events; other servers (a game's own server later) can follow it |
 | | `#general` | Public | text, slowmode 5 s | everyone | general chat |
+| | `#devlog` | Public | announcement, read-only | Developer | behind-the-scenes posts and clips, the same as the studio socials (Postiz can post here) |
+| **QUANTUM FOUNDRY** | `#patch-notes` | Public | announcement, read-only (threads allowed) | Developer, webhook | release notes; posted with the **Discord Announce** workflow when a production release rolls out |
 | | `#strategy` | Public | forum (posts only), tags: Physics, Chemistry, Biology, Metallurgy, Engineering, Prestige, Leagues | everyone | builds, layouts, prestige timing |
 | | `#screenshots` | Public | media channel (posts only) | everyone | factory screenshots and clips; good source of marketing material (ask first) |
 | | `#league-results` | Public | text, read-only (threads allowed) | webhook, Developer | weekly PvE league results (#529); players react and discuss in threads |
@@ -234,8 +240,8 @@ players can't apply them, and the bot (Manage Threads) can. The bot looks tags u
 
 Server Settings > Onboarding. Turn on rules screening first (Security above).
 
-**Default channels** (everyone gets these): `#welcome`, `#rules`, `#announcements`, `#patch-notes`, `#general`,
-`#strategy`, `#screenshots`, `#bug-reports`, `#suggestions`. Five of them (`#general`, `#strategy`, `#screenshots`,
+**Default channels** (everyone gets these): `#welcome`, `#rules`, `#announcements`, `#general`, `#devlog`,
+`#patch-notes`, `#strategy`, `#screenshots`, `#bug-reports`, `#suggestions`. Five of them (`#general`, `#strategy`, `#screenshots`,
 `#bug-reports`, `#suggestions`) are ones @everyone can post in, which meets Discord's onboarding requirement.
 
 **Questions:**
@@ -249,8 +255,12 @@ Server Settings > Onboarding. Turn on rules screening first (Security above).
 Beta Tester itself is never self-assigned: the Developer gives it after adding the person to the Play internal
 testing list or TestFlight (beta plan, "Recruiting").
 
+There is no game role yet: with one game, everyone sees the QUANTUM FOUNDRY category. When a second game arrives,
+add a question "Which games do you play?" whose answers give each game's role, and make each game's categories
+visible to its role (`docs/marketing/studio-brand.md` section 7).
+
 **Server Guide** (Onboarding > Server Guide):
-- Welcome sign: "Welcome to the Quantum Foundry community! Build, prestige, compare factories."
+- Welcome sign: "Welcome to Clemtek Softworks, home of Quantum Foundry! Build, prestige, compare factories."
 - To-do list: 1) Read the rules (`#rules`). 2) Say hi in `#general`. 3) Share your factory in `#screenshots`.
   4) Found a bug? Use the template in `#bug-reports`.
 - Resource pages: `#welcome`, `#patch-notes`.
@@ -260,16 +270,20 @@ testing list or TestFlight (beta plan, "Recruiting").
 ### `#welcome` (post as the Developer, then lock the channel)
 
 ```
-**Welcome to Quantum Foundry!** ⚛️
-An idle factory game where you build matter from quarks up: atoms, molecules, life.
+**Welcome to Clemtek Softworks!** ⚔️
+An indie studio making games about how things are made. Everything we make lives here.
+Website: https://clemteksoftworks.com
 
-**Get the game**
+**Quantum Foundry** ⚛️
+Our first game: an idle factory where you build matter from quarks up: atoms, molecules, life.
 Google Play: <link from docs/store/store-listing.md>
 App Store: <link>
 
 **Find your way**
-📝 #patch-notes  what changed in each update
+📢 #announcements  studio news, new games, beta calls
+🛠️ #devlog  behind the scenes and work-in-progress clips
 💬 #general  chat
+📝 #patch-notes  what changed in each Quantum Foundry update
 🧠 #strategy  builds, layouts, prestige timing
 🏭 #screenshots  show off your factory
 🐞 #bug-reports  one post per bug, use the template
@@ -472,8 +486,12 @@ Never ask for passwords, emails or payment details in public channels.
 
 ## Set-up checklist
 
-- [ ] Create the server; name "Quantum Foundry"; icon `docs/store/icon-512.png`; banner from
-      `docs/store/feature-graphic.png`
+- [x] Create the server
+- [ ] Rebrand to the studio (2026-12-06): name "Clemtek Softworks"; icon
+      `scripts/clemtek_logo/renders/social/youtube_avatar_sword_800.png` (the sword mark; the renders folder is
+      gitignored, regenerate from `clemtek_logo.png`); rename START HERE to STUDIO and GAME to QUANTUM FOUNDRY;
+      move `#general` into STUDIO; add `#devlog`; update the Onboarding default channels and welcome sign; repost
+      `#welcome`. A server banner needs boost level 2, so skip it
 - [ ] Owner account 2FA (authenticator app) and backup codes
 - [ ] Enable Community; apply the Security settings above
 - [ ] Create roles in the order above, then categories and channels with their privacy and overrides

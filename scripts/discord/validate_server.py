@@ -41,9 +41,10 @@ TEXT, VOICE, CATEGORY, ANNOUNCEMENT, FORUM, MEDIA = 0, 2, 4, 5, 15, 16
 REQUIRE_TAG = 1 << 4
 
 EXPECTED = {   # category -> [(channel, allowed types, read_only)]
-    "start here": [("welcome", {TEXT}, True), ("rules", {TEXT}, True), ("announcements", {ANNOUNCEMENT}, True)],
-    "game": [("patch-notes", {ANNOUNCEMENT}, True), ("general", {TEXT}, False), ("strategy", {FORUM}, False),
-             ("screenshots", {MEDIA, TEXT}, False), ("league-results", {TEXT, ANNOUNCEMENT}, True)],
+    "studio": [("welcome", {TEXT}, True), ("rules", {TEXT}, True), ("announcements", {ANNOUNCEMENT}, True),
+               ("general", {TEXT}, False), ("devlog", {TEXT, ANNOUNCEMENT}, True)],
+    "quantum foundry": [("patch-notes", {ANNOUNCEMENT}, True), ("strategy", {FORUM}, False),
+                        ("screenshots", {MEDIA, TEXT}, False), ("league-results", {TEXT, ANNOUNCEMENT}, True)],
     "feedback": [("bug-reports", {FORUM}, False), ("suggestions", {FORUM}, False)],
     "beta": [("beta-announcements", {TEXT, ANNOUNCEMENT}, True), ("beta-feedback", {FORUM}, False)],
     "staff": [("mod-log", {TEXT}, False), ("mod-chat", {TEXT}, False), ("ci-alerts", {TEXT}, False),
@@ -93,7 +94,7 @@ def get(path: str, token: str | None = None):
 
 
 def norm(name: str) -> str:
-    """'📢┃patch-notes' -> 'patch-notes'; 'START HERE' -> 'start here'."""
+    """'📢┃patch-notes' -> 'patch-notes'; 'QUANTUM FOUNDRY' -> 'quantum foundry'."""
     return re.sub(r"[^a-z0-9\- ']", "", name.lower()).strip(" -")
 
 

@@ -96,25 +96,31 @@ example a game-specific TikTok if one clip format takes off).
 Discord has no parent and child servers. The closest feature is **announcement channel following**: a message
 published in one server's announcement channel is copied into any server that follows it.
 
-**Now:** one server named **Clemtek Softworks**:
-- `STUDIO`: #announcements (an announcement channel), #general, #devlog
-- `QUANTUM FOUNDRY`: the current game channels (patch notes, leagues, beta, feedback forum), and a Quantum Foundry role
-- Onboarding question: "Which games do you play?" gives each game's role, which shows its category
+**Now:** one server named **Clemtek Softworks** (layout decided 2026-12-06; the full spec is
+`docs/community/discord-server.md`):
+- `STUDIO`: #welcome, #rules, #announcements (an announcement channel), #general, #devlog
+- `QUANTUM FOUNDRY`: #patch-notes, #strategy, #screenshots, #league-results
+- `FEEDBACK` and `BETA` stay as they are: they belong to Quantum Foundry, the only game so far
+- Each game keeps its own bot. Foundry Bot is Quantum Foundry's and keeps its name
+- No game role yet. With a second game, add the onboarding question "Which games do you play?", whose answers
+  give each game's role, which shows that game's categories
 
 **If a game outgrows its category** (thousands of members, or its own moderators), give it its own server. That
 server follows the studio #announcements, so studio news still reaches everyone, and the studio server links to it.
 Discord's per-server ranking and recommendations are the same either way. One server keeps the community in one
 place, and that matters more for a solo developer.
 
-The forum sync bot and webhooks (`docs/community/discord-server.md`) keep working when the server or categories are
-renamed. Channel and webhook IDs don't change.
+The forum sync bot and webhooks keep working when the server or categories are renamed: channel and webhook IDs
+don't change. Discord Check (`scripts/discord/validate_server.py`) does look categories up by name, so it changes
+with the server.
 
 ## 7. Adding a new game
 
 1. Add `clemteksoftworks.com/<game>` and `/<game>/press` from the Quantum Foundry pages as a template.
 2. Add a section for the game to `/privacy` if it collects anything different.
 3. Choose a hashtag, make a YouTube playlist, and add a Postiz tag.
-4. Add a Discord category, a role, and an onboarding answer.
+4. Add Discord categories for the game (channels, feedback, beta), a role and an onboarding answer (the first
+   time, also add the question and a Quantum Foundry role), the game's own bot, and the categories to Discord Check.
 5. Copy `docs/marketing/marketing-plan.md` into the new game's repo. Its audiences and channels are game-specific, but the accounts are not.
 6. Link the new game from every other game's press kit and from the studio home page ("more from Clemtek Softworks").
 
@@ -122,5 +128,6 @@ renamed. Channel and webhook IDs don't change.
 
 | Date | Change |
 |---|---|
+| 2026-12-06 | Discord layout: STUDIO + QUANTUM FOUNDRY categories, FEEDBACK/BETA unchanged, a bot per game, no game role until a second game |
 | 2026-12-05 | Site and studio email live; game contact moved to support@ and the privacy URL to clemteksoftworks.com/privacy/ |
 | 2026-12-05 | Studio-first setup decided: studio-only accounts, clemteksoftworks.com site, one Discord server with game categories |
