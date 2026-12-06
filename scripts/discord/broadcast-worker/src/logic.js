@@ -148,4 +148,5 @@ export const WIPE_COMMAND = {
   ],
 };
 
+// /code and /claim (redeem codes, #569) are defined in codes.js.
 export const COMMANDS = [COMMAND, WIPE_COMMAND];

@@ -1517,6 +1517,7 @@
     {"key": "ui.that_code_has_been_used_up", "text": "Ese código ya se ha agotado.", "src": "That code has been used up."},
     {"key": "ui.that_isn_t_a_valid_code_check_it_and_try", "text": "Ese código no es válido. Revísalo e inténtalo de nuevo.", "src": "That isn't a valid code. Check it and try again."},
     {"key": "ui.too_many_tries_wait_a_while_then_try_aga", "text": "Demasiados intentos. Espera un rato y vuelve a intentarlo.", "src": "Too many tries. Wait a while, then try again."},
+    {"key": "ui.this_account_already_got_this_reward_wit", "text": "Esta cuenta ya obtuvo esta recompensa con otro código.", "src": "This account already got this reward with another code."},
     {"key": "ui.your_account_is_suspended_so_codes_can_t", "text": "Tu cuenta está suspendida, así que no se pueden canjear códigos.", "src": "Your account is suspended, so codes can't be redeemed."},
     {"key": "ui.couldn_t_reach_the_server_check_your_con", "text": "No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.", "src": "Couldn't reach the server. Check your connection and try again."},
     {"key": "ui.sign_in_with_google_or_apple_to_redeem_c", "text": "Inicia sesión con Google o Apple para canjear códigos. Cada código sirve una vez por cuenta.", "src": "Sign in with Google or Apple to redeem codes. A code works once per account."},

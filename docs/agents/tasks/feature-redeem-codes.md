@@ -88,6 +88,16 @@ written to a CSV), `list` (with uses), `disable`. Uses the UGS Cloud Save admin 
 already used for Cloud Code deploys (`docs/runbooks/secrets.md`); `--env development|qa|production`. Random codes:
 10 characters from an alphabet without 0/O/1/I.
 
+## Discord (`/code`, `/claim`; owner, 2026-12-06)
+
+Staff commands plus a member self-serve claim, environment per command. The Worker in
+`scripts/discord/broadcast-worker/` (`src/codes.js` rules, `src/commands.js` handlers, `src/ugs.js` Cloud Save calls)
+writes `redeem_codes` and the new `redeem_campaigns` item directly with its own service account; production needs the
+Developer role. A campaign hands each Discord user one single-use code tagged with `campaign`; `RedeemCode` adds the
+player to the campaign's `redeemedBy` under its lock before taking the code (and takes them off again if the code is
+refused), so a reward is once per game account per campaign: `RewardClaimed` otherwise. Account deletion clears it.
+Runbook section "Discord".
+
 ## Docs
 
 - `docs/runbooks/redeem-codes.md`: create a code, hand out tester codes, disable one, read uses; store rules
