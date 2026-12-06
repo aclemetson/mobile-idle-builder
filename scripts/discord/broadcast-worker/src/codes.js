@@ -187,6 +187,17 @@ export function staffRefusal(interaction, env, staffRoleIds, devRoleIds, hasRole
   return hasRole(interaction, staffRoleIds) || hasRole(interaction, devRoleIds) ? null : 'Only staff can use /code.';
 }
 
+/**
+ * Channel lock: <allowed> is a comma-separated channel id list (blank = any channel). Returns null when the
+ * command may run in <channelId>, else the refusal naming where to use it. Discord's per-command channel settings
+ * hide the command; this is what actually refuses it, for everyone (admins included).
+ */
+export function channelRefusal(command, channelId, allowed) {
+  const ids = String(allowed || '').split(',').map((s) => s.trim()).filter(Boolean);
+  if (!ids.length || ids.includes(channelId)) return null;
+  return `Use /${command} in ${ids.map((id) => `<#${id}>`).join(' or ')}.`;
+}
+
 /** Validated /code create options: { codes: [ids], fields } or { error }. */
 export function parseCreate(opt, rand) {
   const count = opt.count === undefined ? 0 : Number(opt.count);

@@ -68,7 +68,8 @@ workflow inputs or logs. Usage and rules: `docs/runbooks/redeem-codes.md`, "Disc
    Leave an environment out of `UGS_ENV_IDS` to keep the commands away from it.
 3. **Roles** in `wrangler.toml`: `CODE_STAFF_ROLE_IDS` = the Moderator role (development and qa); production
    always needs a role in `ALLOWED_ROLE_IDS` (the Developer). `CLAIM_ENVS` = where `/claim` looks (`production`;
-   `qa,production` while a closed beta runs). Then `npx wrangler deploy`.
+   `qa,production` while a closed beta runs). `CODE_CHANNEL_IDS` / `CLAIM_CHANNEL_IDS` = the channels each command
+   works in (staff channel / #rewards; blank = any). Then `npx wrangler deploy`.
 4. **Register** with `node register.mjs` as above (all four commands). In Server Settings > Integrations > the app:
    allow `/code` for Developer and Moderator (it is hidden by default); `/claim` is open to everyone.
 5. **Module**: deploy the PvE module (`RedeemCode` with campaigns) to each environment first, or claimed codes

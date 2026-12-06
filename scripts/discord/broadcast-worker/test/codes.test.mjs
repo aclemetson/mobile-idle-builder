@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  ALPHABET, CAMPAIGNS_ID, CODES_ID, COSMETICS, CODE_COMMAND, decideClaim, isoDate, makeDefinition, normalize,
+  ALPHABET, CAMPAIGNS_ID, channelRefusal, CODES_ID, COSMETICS, CODE_COMMAND, decideClaim, isoDate, makeDefinition, normalize,
   parseCreate, randomCode, staffRefusal, wellFormed,
 } from '../src/codes.js';
 import { handleClaim, handleCode } from '../src/commands.js';
@@ -167,6 +167,14 @@ test('/claim: a claim that loses the race switches its code off', async () => {
   assert.match(r.content, /all codes have been claimed/);
   const orphan = (await s.production.list(CODES_ID)).find((d) => d.campaign === 'join');
   assert.equal(orphan.disabled, true);
+});
+
+test('channel lock', () => {
+  assert.equal(channelRefusal('claim', 'c1', ''), null, 'blank = any channel');
+  assert.equal(channelRefusal('claim', 'c1', 'c1'), null);
+  assert.equal(channelRefusal('code', 'c2', ' c1 , c2 '), null);
+  assert.equal(channelRefusal('claim', 'staff', 'rewards'), 'Use /claim in <#rewards>.');
+  assert.equal(channelRefusal('code', 'rewards', 'a,b'), 'Use /code in <#a> or <#b>.');
 });
 
 test('decideClaim', () => {
