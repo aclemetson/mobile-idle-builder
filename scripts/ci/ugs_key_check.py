@@ -104,6 +104,9 @@ def main():
         configs = check("read development Remote Config", "GET", rc(dev), h, ALLOWED)
         if prod:
             check("read production Remote Config", "GET", rc(prod), h, ALLOWED)
+        if qa:
+            # Release QA publishes the qa update prompt with this key; also proves UGS_ENV_ID_QA is a real id.
+            check("read qa Remote Config", "GET", rc(qa), h, ALLOWED)
         check("Cloud Code in development (should not have it)", "GET", cc(dev), h, DENIED)
         if write:
             settings = [c for c in (configs or {}).get("configs", []) if c.get("type") == "settings"]
