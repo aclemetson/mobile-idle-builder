@@ -81,17 +81,42 @@ earned), `research_completed`, `tier_reached`, `tutorial_step` (lifetime play ti
 
 - **The pack**: `gamedata-pack-<version>.json`, a list of changes to numbers only, addressed by string id
   and field, in the same shape as today's overrides but covering the allow-list from section 1.
-  It also carries `version`, `minAppVersion` and the `sourceCommit` of the game data it was made from.
+  It also carries `version`, `base` (the data hash of the build it was made against, see "Packs across
+  builds" below) and the `sourceCommit` of the game data it was made from.
 - **CCD** stores the packs: one public bucket per environment, holding every pack ever published under
   unique names, so a file never changes once it exists. A public bucket needs no auth. That's fine here,
   because the same numbers can already be read from the APK. Client URL (environment route, confirmed in
   phase 1; the route without `environments/<env>` reads production only and is deprecated):
   `https://<projectId>.client-api.unity3dusercontent.com/client_api/v1/environments/<env>/buckets/<bucket>/release_by_badge/latest/entry_by_path/content/?path=gamedata-pack-<v>.json`.
-- **Remote Config** holds the pointer: `gamedata.pack` = `{"version":12,"bucket":"<bucket id>",
-  "path":"gamedata-pack-12.json","sha256":"...","minAppVersion":"0.7.0"}`, plus the existing notice keys. That keeps environments, Game
+- **Remote Config** holds the pointer: `gamedata.pack` = a list with **one entry per live baseline**,
+  `{"bucket":"<bucket id>","packs":[{"base":"ab12...","version":12,"path":"gamedata-pack-12.json","sha256":"..."},
+  {"base":"cd34...","version":3,"path":"gamedata-pack-cd34-3.json","sha256":"..."}]}`, plus the existing
+  notice keys. A build applies only the entry whose `base` equals its own data hash. That keeps environments, Game
   Overrides (a pack for 10% of players, or for one app version), single-PUT publishing and rollback, all
   of which work today.
 - `gamedata.overrides` stays as the hotfix path for a value or two, applied on top of the pack.
+
+### Packs across builds
+
+A pack is a set of changes against **one build's baseline**, never against another pack. Each publish makes a
+complete pack for that baseline (every number that differs from the build), so only the newest pack per
+baseline matters, and rolling back means pointing at an older one.
+
+- **Data hash:** when the importer runs, it stores `dataHash` in `GameConfigSO`: the sha256 of
+  `game_data.json` (BOM removed, CRLF turned to LF, so a Windows checkout and the Linux iOS build host
+  agree), first 16 hex characters. `gamedata_pack.py` computes the same hash from the release tag's file
+  and writes it as the pack's `base`. A test checks that the C# and Python hashes match.
+- **Choosing a pack:** the game takes the entry in `gamedata.pack.packs` whose `base` equals its
+  `dataHash`. If there's no match, it uses its built-in data. So a pack made for another build is never
+  applied, and a build whose data didn't change (a code-only release) keeps using the same pack.
+- **When a build ships with new data:** the live pack's tuning is already in `game_data.json`, because
+  packs are made from edits there. The new build has a new hash and starts with no pack. The publish
+  workflow adds its entry the first time a pack is made for it. The old build's entry stays, so players
+  who haven't updated keep their tuning.
+- **Cleanup:** the publish workflow drops entries for baselines below `update.minimum.*`, and an entry
+  can be removed by hand once almost nobody runs that build (analytics `data_pack`).
+- **`gamedata.overrides` (hotfix) has no base.** It applies to every build, so fold its values into
+  `game_data.json` and empty it when a build with new data ships.
 
 **Bandwidth check:** a client downloads only when the pointer's hash differs from its cached pack. At a
 worst-case 400 KB a pack, 50 GB covers about 125,000 full downloads a month. A typical change of a few KB
@@ -131,10 +156,11 @@ Done in the free tier with no payment card. The UGS CLI is the npm package `ugs`
 ## 3. Runtime
 
 1. **Boot (no network wait):** load the cached pack from `persistentDataPath/gamedata_pack.json` if its
-   hash matches the cached pointer and its `minAppVersion` is met. Apply it to the SOs in the same places
+   sha256 matches the cached pointer entry and its `base` equals the build's `GameConfigSO.dataHash`. Apply it to the SOs in the same places
    as today (`GameBootstrap`, `ItemDatabase`, `ResearchService`), plus the recipe and building/field
    registries, **before** `ECSLoadBridge` and `LoadGrid`. Then apply `gamedata.overrides` on top.
-2. **After the flag fetch** (`SaveManager.ReconcileWithCloud`): if `gamedata.pack` names a different hash,
+2. **After the flag fetch** (`SaveManager.ReconcileWithCloud`): pick the `gamedata.pack` entry for this
+   build's `dataHash`. If it names a different sha256 from the cached pack (or there's no entry: clear the cache),
    download the file in the background, check its sha256, parse it, check ids and ranges, and only then
    replace the cache. The new pack applies on the **next cold start**, the same model as today, so values
    never change under a running factory or its offline-earnings snapshot.
@@ -179,9 +205,9 @@ every player on their next launch (#530 risk).
 | # | Phase | Size | Notes |
 |---|---|---|---|
 | 1 (#763, **done** 2026-12-06) | **CCD spike**: a bucket in each environment (dev, qa, prod); upload and release from CI with a service account (UGS CLI, which the docs recommend); confirm the client route (badge route vs the newer environment route), cache headers, gzip, how fast "latest" updates, and whether billing needs a payment card | 0.5 d | Answers the unknowns below before any code |
-| 2 (#764) | **Pack format and generator**: `scripts/gamedata_pack.py build/validate`, structural refusal, ranges, the plan sim in the PR, tests | 2 d | Replaces the overrides part of `gamedata_publish.py` |
-| 3 (#765) | **Runtime**: download, cache, hash, apply; registries for recipes, buildings and fields; the `data_pack` dimension; tests that a pack reaches buildings already placed, stacked recipes, offline earnings and the input buffer size | 3 d | `GameDataOverrides` grows, or is joined by a `GameDataPack` |
-| 4 (#766) | **Publish workflow**: upload to CCD, then write the Remote Config pointer and notice in one PUT; a `rollback_to` input; production approval | 1 d | Extends `publish-gamedata.yml` |
+| 2 (#764) | **Pack format and generator**: `scripts/gamedata_pack.py build/validate`, the `base` data hash, structural refusal, ranges, the plan sim in the PR, tests | 2 d | Replaces the overrides part of `gamedata_publish.py` |
+| 3 (#765) | **Runtime**: `dataHash` written by the importer, pick the pack for this build, download, cache, hash, apply; registries for recipes, buildings and fields; the `data_pack` dimension; tests that a pack reaches buildings already placed, stacked recipes, offline earnings and the input buffer size | 3 d | `GameDataOverrides` grows, or is joined by a `GameDataPack` |
+| 4 (#766) | **Publish workflow**: upload to CCD, then update this build's entry in the Remote Config pointer list (keep the other baselines, drop those below `update.minimum.*`) and the notice in one PUT; a `rollback_to` input; production approval | 1 d | Extends `publish-gamedata.yml` |
 | 5 (#767) | **Telemetry additions**: `wall_reached`, `world_unlocked`, run time on research and tier events | 0.5 d | Ship before the closed beta so the data exists |
 | 6 (#768) | **Weekly review job** with #529 | 2 d | Report and draft PR only |
 | 7 (#769) | **Docs and runbook**: `docs/runbooks/live-ops-data.md`, `feature-flags.md`, `data-pipeline.md`, `analytics.md` | 0.5 d | |
