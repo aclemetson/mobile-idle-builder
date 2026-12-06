@@ -459,7 +459,9 @@ Full inventory, blast radius and rotation procedures: `docs/runbooks/secrets.md`
 
 One UGS service account per job (Unity Cloud Dashboard > Administration > Service accounts); roles, scopes and
 rotation are in `docs/runbooks/secrets.md`. After creating or rotating a key, run **UGS Key Check** (it checks each
-key's allowed and refused calls).
+key's allowed and refused calls); `scripts/rotate-ugs-key.ps1` does that for you. **Secret Rotation Reminder**
+(`secret-rotation-reminder.yml`, Mondays, main only) opens an issue when a UGS key is due, from the
+`UGS_ROTATED_<ACCOUNT>` repository variables.
 
 The Discord secrets, variables and workflows (`discord-sync.yml`, `discord-announce.yml`, the `discord-alert` jobs) are
 set up in `docs/community/discord-server.md` ("Automation"). All of them skip while unset.
