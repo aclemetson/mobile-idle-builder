@@ -33,3 +33,30 @@ merging them. Publish `main` again afterwards to put development back on the mer
 the only source.
 
 Manual workflows only show up once the workflow file is on `main`.
+
+## Data packs (#764)
+
+A data pack carries a re-tune too large for `gamedata.overrides`: any number listed in `pack_fields.json`, as
+changes against one release build's `game_data.json`. Plan and runtime: `docs/design/live-ops-game-data.md`.
+Packs are made and checked here. Uploading them to CCD (#766) and the game reading them (#765) come later, so a
+pack in `packs/` does nothing in the game yet.
+
+1. Cut a branch from the release tag players run (for example `build/ios/0.6.312`), not from an integration
+   branch: integration may hold new content, and a pack refuses anything but numbers.
+2. Change `Assets/Data/game_data.json` the usual way, through the generator scripts where they own the numbers
+   (`rebalance_curve.py`, `stack_recipes.py`, `wall_gates.py`), so every derived value is regenerated.
+3. `python scripts/gamedata_pack.py build --base <release tag> --version <n>` writes
+   `packs/gamedata-pack-<base>-<n>.json`. `<base>` is the release's data hash, which the game compares with its
+   own, so a pack never reaches another build. Raise `<n>` for each new pack; a name is never reused (CCD keeps
+   serving an overwritten file for up to 5 minutes).
+4. Open the PR. **Publish Game Data** validates every pack against its base and puts the prestige plan before
+   and after the pack in the run summary. Balance Checks run on the edited `game_data.json` as for any PR.
+
+Each pack is complete against its base, never on top of an older pack. Large changes (over 10x either way) are
+printed as warnings. `build` refuses: ids added or removed, any change to text, references, flags or list
+order, fields outside `pack_fields.json` (including `game_config.pve`, daily rewards and
+`belt_items_per_tile`), values out of range, and values moved between 0 and non-zero.
+
+Other commands: `validate [pack ...]`, `apply <pack> --base <ref> --out <file>` (base plus pack, for a hand
+check), `hash [file | --ref <ref>]`. `testdata/data_hash_cases.json` (from `hash-cases`) holds the hash
+answers the game's C# side must match.
