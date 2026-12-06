@@ -83,6 +83,10 @@ are ephemeral (only the caller sees them).
 | `/code campaign-close env id`, `/code campaigns env` | staff | stop claims (claimed codes keep working); claimed and redeemed counts |
 | `/claim` | every member past rules screening | their code for every open campaign they qualify for, in each `CLAIM_ENVS` environment; asking again shows the same code |
 
+**Channels.** `/claim` works only in `#rewards` (`CLAIM_CHANNEL_IDS`), `/code` only in the staff channel
+(`CODE_CHANNEL_IDS`); anywhere else the Worker answers "Use /claim in #rewards". Also set each command's channels in
+Server Settings > Integrations > the app, so members never see `/code` at all.
+
 Changes (not lookups, not claims) post one line to the staff channel (`DISCORD_STAFF_WEBHOOK`). Single-use codes are
 never posted there.
 
