@@ -65,23 +65,27 @@ def snapshot(page_html, w, h, png, transparent=True):
 
 # ── Text layers ──────────────────────────────────────────────────────────────────────────────────────────
 
-SORA_URL = "https://raw.githubusercontent.com/google/fonts/main/ofl/sora/Sora%5Bwght%5D.ttf"
+FONT_URL = "https://raw.githubusercontent.com/google/fonts/main/ofl/rajdhani/{}"
+FONT_FILES = {"FONT_SEMIBOLD": "Rajdhani-SemiBold.ttf", "FONT_BOLD": "Rajdhani-Bold.ttf"}
 
 
-def trailer_font():
-    """Sora (SIL OFL), the video text font: kept in local/fonts like other content, fetched once when missing."""
-    path = HERE / "local" / "fonts" / "Sora[wght].ttf"
-    if not path.exists():
-        import urllib.request
-        path.parent.mkdir(parents=True, exist_ok=True)
-        print(f"  fetching Sora -> {path}")
-        urllib.request.urlretrieve(SORA_URL, path)
-    return path
+def trailer_fonts():
+    """Rajdhani (SIL OFL), the video text font: kept in local/fonts like other content, fetched once when missing."""
+    paths = {}
+    for key, name in FONT_FILES.items():
+        path = HERE / "local" / "fonts" / name
+        if not path.exists():
+            import urllib.request
+            path.parent.mkdir(parents=True, exist_ok=True)
+            print(f"  fetching {name} -> {path}")
+            urllib.request.urlretrieve(FONT_URL.format(name), path)
+        paths[key] = uri(path)
+    return paths
 
 
 def overlay_page(fmt, w, h, body, size, maxw=900, glyph=0, gap=0, offset=0):
     t = (HERE / "templates" / "overlay.html").read_text(encoding="utf-8")
-    values = {"FONT_SORA": uri(trailer_font()), "W": w, "H": h, "FMT": fmt, "BODY": body,
+    values = {**trailer_fonts(), "W": w, "H": h, "FMT": fmt, "BODY": body,
               "SIZE": size, "MAXW": maxw, "GLYPH": glyph, "GAP": gap, "OFFSET": offset}
     for k, v in values.items():
         t = t.replace("{{" + k + "}}", str(v))
@@ -90,11 +94,11 @@ def overlay_page(fmt, w, h, body, size, maxw=900, glyph=0, gap=0, offset=0):
 
 def text_layer(fmt, w, h, text, png):
     if text["kind"] == "statement":
-        size, maxw = (84, 820) if fmt == "v" else (78, 1400)
+        size, maxw = (94, 820) if fmt == "v" else (88, 1400)
         body = f'<div class="zone"><div class="statement">{text["copy"]}</div></div>'
         return snapshot(overlay_page(fmt, w, h, body, size, maxw), w, h, png)
     # label (e.g. "Game debut" under the studio logo)
-    size = 40 if fmt == "v" else 34
+    size = 44 if fmt == "v" else 38
     where = " at-bottom" if text.get("at") == "bottom" else ""
     offset = 330 if fmt == "v" else 80
     body = f'<div class="zone{where}"><div class="label">{html.escape(text["copy"])}</div></div>'
@@ -104,7 +108,7 @@ def text_layer(fmt, w, h, text, png):
 def card_layers(fmt, w, h, seg, folder):
     """End card: one PNG per layer, each drawn in the full layout with the other parts hidden, so they line up."""
     parts = {l["part"]: l["copy"] for l in seg["layers"]}
-    glyph, title, small, date, gap = (420, 132, 42, 48, 70) if fmt == "v" else (300, 120, 40, 50, 44)
+    glyph, title, small, date, gap = (420, 148, 48, 56, 70) if fmt == "v" else (300, 136, 46, 58, 44)
     pngs = []
     framed = footage_for(seg["shot"], fmt) is not None   # over footage: title on top, details at the bottom
     for layer in seg["layers"]:

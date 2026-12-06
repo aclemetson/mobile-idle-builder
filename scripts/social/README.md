@@ -86,4 +86,4 @@ Every building must sit on drawn tiles: a fixture whose layout reaches outside t
 needs that world's Grid Expansion research (`grid_expansion_1`..`4`, `grid_expansion_chemistry_1`..`4`, ...), or the
 tiles under it are not drawn.
 
-Video text is Sora (SIL OFL). video.py downloads it into `local/fonts/` on first use, like other content.
+Video text is Rajdhani (SIL OFL), SemiBold and Bold. video.py downloads it into `local/fonts/` on first use, like other content.

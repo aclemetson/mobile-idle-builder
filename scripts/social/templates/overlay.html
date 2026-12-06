@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><style>
 /* Video text layers: rendered transparent at the video size, faded in and out by video.py.
-   Cream text with a soft glow (Cosmos look), all in Sora (OFL, geometric; owner pick 2026-12-06 over Segoe UI). */
-@font-face { font-family: "Sora"; font-weight: 100 800; src: url("{{FONT_SORA}}") format("truetype"); }
+   Cream text with a soft glow (Cosmos look), all in Rajdhani (OFL, squared and technical; owner pick 2026-12-06). */
+@font-face { font-family: "Rajdhani"; font-weight: 600; src: url("{{FONT_SEMIBOLD}}") format("truetype"); }
+@font-face { font-family: "Rajdhani"; font-weight: 700; src: url("{{FONT_BOLD}}") format("truetype"); }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { width: {{W}}px; height: {{H}}px; overflow: hidden; background: transparent; }
-body { font-family: "Sora", "Segoe UI", sans-serif; font-weight: 600; color: #fbecd0; -webkit-font-smoothing: antialiased; position: relative; }
+body { font-family: "Rajdhani", "Segoe UI", sans-serif; font-weight: 600; color: #fbecd0; -webkit-font-smoothing: antialiased; position: relative; }
 /* Safe zone: vertical video keeps text off the top 13% and bottom 20% and the right rail (TikTok/Reels/Shorts UI). */
 .zone { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .v .zone { left: 80px; right: 150px; top: 250px; bottom: 380px; }
