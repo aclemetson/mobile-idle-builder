@@ -8,7 +8,7 @@ Accounts (env vars, empty = skipped):
   ci-project      UGS_PROJECT_SERVICE_KEY_ID / UGS_PROJECT_SERVICE_KEY_SECRET   Remote Config Admin (project)
   ci-development  UGS_DEV_SERVICE_KEY_ID / UGS_DEV_SERVICE_KEY_SECRET           Cloud Code Editor (development env)
   ci-symbols      UGS_SYMBOLS_SERVICE_KEY_ID / UGS_SYMBOLS_SERVICE_KEY_SECRET   Observability Symbols Uploader (project)
-  ci-qa           UGS_QA_SERVICE_KEY_ID / UGS_QA_SERVICE_KEY_SECRET             Cloud Code + Remote Config Editor (qa env)
+  ci-qa           UGS_QA_SERVICE_KEY_ID / UGS_QA_SERVICE_KEY_SECRET             Cloud Code Editor (qa env)
 Also: UGS_PROJECT_ID, UGS_ENV_ID_DEVELOPMENT, UGS_ENV_ID_PRODUCTION (production checks skip without it),
 UGS_ENV_ID_QA (the ci-qa checks skip without it).
 
@@ -167,9 +167,10 @@ def main():
         print("::warning::UGS_ENV_ID_QA not set: the ci-qa checks are skipped.")
     elif keys["QA"]:
         h = keys["QA"]
-        print("\n== ci-qa (Cloud Code Editor + Remote Config Editor, qa environment)")
+        print("\n== ci-qa (Cloud Code Editor, qa environment)")
         check("list Cloud Code modules in qa", "GET", cc(qa), h, ALLOWED)
-        check("read qa Remote Config", "GET", rc(qa), h, ALLOWED)
+        # Remote Config in qa is written with ci-project, so this key has no Remote Config role.
+        check("read qa Remote Config (should not have it)", "GET", rc(qa), h, DENIED)
         check("list Cloud Code modules in development (must be denied)", "GET", cc(dev), h, DENIED)
         check("read development Remote Config (must be denied)", "GET", rc(dev), h, DENIED)
         if prod:
