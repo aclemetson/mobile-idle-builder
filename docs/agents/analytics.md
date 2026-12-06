@@ -90,7 +90,7 @@ Every event also carries `player_id` (String) + `collection_phase` (String).
 | `iap_purchase` | product_id (String), price (Float), currency (String, ISO) | `IAPService.OnPurchasePending` (IAP v5) for a known product, store's localized price. The store can re-deliver a purchase (iOS restore, an Android pending purchase finishing on a later launch), so treat it as "purchase processed" and dedupe by player + product for ad_free |
 | `pve_league` | action (String: `joined` / `finished`), league_tier (Int, position in `game_config.pve.leagues`, 0 = first, -1 unknown), rank (Int, 0 for joined) | `TournamentService.JoinAsync` (joined) and `ClaimAsync` when the week's reward is applied (finished, final rank). A player who never claims sends no `finished` |
 | `feedback_opened` | source (String: `settings_email`, `settings_discord`) | `HUDSettingsSubController.OnSendFeedback` / `OnDiscord` after the link opens |
-| `code_redeemed` | result (String: `Ok`, `AlreadyUsed`, `Expired`, `UsedUp`, `Invalid`, `SignInRequired`, `RateLimited`, `Network`), code_id (String, empty unless Ok/AlreadyUsed), reward_crystals (Int), cosmetics (String, comma-joined ids) | `RedeemCodeService.RedeemAsync` after every server answer (#569); a malformed code never leaves the device and is not sent |
+| `code_redeemed` | result (String: `Ok`, `AlreadyUsed`, `Expired`, `UsedUp`, `Invalid`, `SignInRequired`, `RateLimited`, `RewardClaimed`, `Network`), code_id (String, empty unless Ok/AlreadyUsed), reward_crystals (Int), cosmetics (String, comma-joined ids) | `RedeemCodeService.RedeemAsync` after every server answer (#569); a malformed code never leaves the device and is not sent |
 
 ### Dev console in alpha builds (#169)
 

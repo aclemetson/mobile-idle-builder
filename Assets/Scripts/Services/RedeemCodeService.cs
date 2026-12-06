@@ -101,6 +101,7 @@ namespace MobileIdleBuilder
                 case RedeemResult.Invalid:        return Loc.Ui("That isn't a valid code. Check it and try again.");
                 case RedeemResult.SignInRequired: return SignInLine;
                 case RedeemResult.RateLimited:    return Loc.Ui("Too many tries. Wait a while, then try again.");
+                case RedeemResult.RewardClaimed:  return Loc.Ui("This account already got this reward with another code.");
             }
             if (r?.error == PveErrors.Suspended) return Loc.Ui("Your account is suspended, so codes can't be redeemed.");
             return Loc.Ui("Couldn't reach the server. Check your connection and try again.");

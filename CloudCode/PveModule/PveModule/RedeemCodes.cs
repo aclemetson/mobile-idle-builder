@@ -60,6 +60,19 @@ namespace MobileIdleBuilder.PveModule
 
             if (!await IsSignedInAccount(ctx)) return Done(ctx, new RedeemCodeResponse { result = RedeemResult.SignInRequired });
 
+            // A Discord-claimed code belongs to a campaign: its reward counts once per account across all of the
+            // campaign's codes (one player, several Discord accounts). Taken first, under the campaign's lock, and given
+            // back below if the code itself is then refused.
+            var peek = (await store.GetCustom<RedeemCodeDef>(RedeemCodeRules.CodesId, id)).Value;
+            string campaignId = null;
+            if (!string.IsNullOrEmpty(peek?.campaign) && RedeemCodeRules.Check(peek, now) == RedeemResult.Ok
+                && !(peek.redeemedBy?.Contains(player) ?? false))
+            {
+                campaignId = peek.campaign;
+                string held = await TakeCampaign(store, campaignId, player);
+                if (held != RedeemResult.Ok) return Done(ctx, new RedeemCodeResponse { result = held });
+            }
+
             // THE once-per-account write: check + add the player + count the use, under the code's write lock.
             string taken = RedeemResult.Invalid;
             RedeemCodeDef def = null;
@@ -78,6 +91,8 @@ namespace MobileIdleBuilder.PveModule
                     return store.SetCustom(RedeemCodeRules.CodesId, id, d, lk);
                 });
 
+            if (taken != RedeemResult.Ok && campaignId != null)
+                await ForgetCampaign(store, campaignId, player);   // the code was refused (or already held): give the campaign slot back
             if (taken != RedeemResult.Ok && taken != RedeemResult.AlreadyUsed)
                 return Done(ctx, await Fail(store, player, now, taken));
 
@@ -154,6 +169,27 @@ namespace MobileIdleBuilder.PveModule
             return r;
         }
 
+        /// <summary>Adds the player to the campaign's redeemers: Ok, or RewardClaimed when they are already on it.</summary>
+        static async Task<string> TakeCampaign(PveStore store, string campaignId, string player)
+        {
+            string result = RedeemResult.Ok;
+            await PveStore.WithRetry(
+                () => store.GetCustom<RedeemCampaign>(RedeemCodeRules.CampaignsId, campaignId),
+                c =>
+                {
+                    result = RedeemCodeRules.TakeCampaign(c, player);
+                    return c != null && result == RedeemResult.Ok ? c : null;
+                },
+                (c, lk) => store.SetCustom(RedeemCodeRules.CampaignsId, campaignId, c, lk));
+            return result;
+        }
+
+        static Task ForgetCampaign(PveStore store, string campaignId, string player) =>
+            PveStore.WithRetry(
+                () => store.GetCustom<RedeemCampaign>(RedeemCodeRules.CampaignsId, campaignId),
+                c => RedeemCodeRules.ForgetCampaign(c, player) ? c : null,
+                (c, lk) => store.SetCustom(RedeemCodeRules.CampaignsId, campaignId, c, lk));
+
         /// <summary>
         /// Account deletion (DeleteMyData): takes the player off every code they redeemed (the codes are listed in
         /// their redeem_history, which is deleted right after). The use counts stay. Throws on a Cloud Save failure, so
@@ -164,10 +200,13 @@ namespace MobileIdleBuilder.PveModule
             var history = (await store.GetProtected<RedeemHistory>(playerId, RedeemCodeRules.HistoryKey)).Value;
             if (history?.redeemed == null) return;
             foreach (var r in history.redeemed)
+            {
                 await PveStore.WithRetry(
                     () => store.GetCustom<RedeemCodeDef>(RedeemCodeRules.CodesId, r.codeId),
                     d => RedeemCodeRules.Forget(d, playerId) ? d : null,
                     (d, lk) => store.SetCustom(RedeemCodeRules.CodesId, r.codeId, d, lk));
+                if (!string.IsNullOrEmpty(r.campaign)) await ForgetCampaign(store, r.campaign, playerId);
+            }
         }
 
         /// <summary>

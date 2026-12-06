@@ -15,6 +15,7 @@ namespace MobileIdleBuilder
         public const string Invalid        = "Invalid";          // no such code
         public const string SignInRequired = "SignInRequired";   // guests cannot redeem
         public const string RateLimited    = "RateLimited";      // too many wrong codes lately
+        public const string RewardClaimed  = "RewardClaimed";    // this account already got this campaign's reward (another code)
         public const string Error          = "Error";            // server trouble; try again
     }
 
@@ -38,6 +39,32 @@ namespace MobileIdleBuilder
         public bool disabled;
         public string note;           // who it is for (admin only)
         public List<string> redeemedBy = new List<string>();   // UGS player ids (one per account, every device)
+        public string campaign;       // set on codes a Discord /claim made: the reward counts once per account per campaign
+    }
+
+    /// <summary>
+    /// A Discord claim campaign (private custom item <see cref="RedeemCodeRules.CampaignsId"/>, key = id), opened with
+    /// /code campaign-open. The Discord Worker writes <see cref="claims"/> (once per Discord user); the RedeemCode
+    /// function writes <see cref="redeemedBy"/> (once per game account), each under the key's write lock. Every field
+    /// is listed here because the server writes the whole key back: a field missing from this class would be lost.
+    /// </summary>
+    [Serializable]
+    public class RedeemCampaign
+    {
+        public string id;
+        public string label;              // shown to members: which reward, which build
+        public long rewardCrystals;
+        public List<string> cosmetics = new List<string>();
+        public string roleId;             // Discord role needed to claim; empty = any member past rules screening
+        public string claimEndsUtc;       // ISO; empty = open until closed
+        public string codeExpiresUtc;     // ISO; expiry of each claimed code; empty = never
+        public int maxClaims;             // 0 = no cap
+        public bool disabled;
+        public string note;
+        public string createdBy;
+        public string createdUtc;
+        public Dictionary<string, string> claims = new Dictionary<string, string>();   // Discord user id -> code
+        public List<string> redeemedBy = new List<string>();                          // UGS player ids
     }
 
     /// <summary>One code this account redeemed.</summary>
@@ -50,6 +77,7 @@ namespace MobileIdleBuilder
         public List<string> cosmetics = new List<string>();
         public bool serverPays;       // economy was on when redeemed: the server pays the crystals, the client never does
         public bool paid;             // serverPays: the crystals reached crystal_ledger
+        public string campaign;       // the code's campaign, if any (account deletion clears it there too)
     }
 
     /// <summary>Protected player item <see cref="RedeemCodeRules.HistoryKey"/>: the client may read it, only the server writes.</summary>
@@ -77,6 +105,9 @@ namespace MobileIdleBuilder
     {
         /// <summary>Private custom item with one key per code (normalized id). Clients can neither read nor write it.</summary>
         public const string CodesId = "redeem_codes";
+
+        /// <summary>Private custom item with one key per Discord claim campaign (<see cref="RedeemCampaign"/>).</summary>
+        public const string CampaignsId = "redeem_campaigns";
 
         /// <summary>Protected player item with the codes this account redeemed.</summary>
         public const string HistoryKey = "redeem_history";
@@ -170,10 +201,29 @@ namespace MobileIdleBuilder
         public static bool Forget(RedeemCodeDef def, string playerId) =>
             def?.redeemedBy != null && def.redeemedBy.Remove(playerId);
 
+        /// <summary>
+        /// The once-per-account rule for a campaign: Ok adds <paramref name="playerId"/> to its redeemers; RewardClaimed
+        /// when this account already got the reward through another of the campaign's codes. A missing campaign is
+        /// not a refusal (Ok, nothing to write): the code itself still decides.
+        /// </summary>
+        public static string TakeCampaign(RedeemCampaign campaign, string playerId)
+        {
+            if (campaign == null) return RedeemResult.Ok;
+            campaign.redeemedBy ??= new List<string>();
+            if (campaign.redeemedBy.Contains(playerId)) return RedeemResult.RewardClaimed;
+            campaign.redeemedBy.Add(playerId);
+            return RedeemResult.Ok;
+        }
+
+        /// <summary>Takes the player off the campaign again (the code itself was refused, or account deletion).</summary>
+        public static bool ForgetCampaign(RedeemCampaign campaign, string playerId) =>
+            campaign?.redeemedBy != null && campaign.redeemedBy.Remove(playerId);
+
         /// <summary>The account's record for a code it holds, built from the code (history lost or never written).</summary>
         public static RedeemRecord RecordFor(RedeemCodeDef def, DateTime now, bool serverPays) => new RedeemRecord
         {
             codeId = def.id, atUtc = PveRules.Iso(now), crystals = def.rewardCrystals, serverPays = serverPays,
+            campaign = string.IsNullOrEmpty(def.campaign) ? null : def.campaign,
             cosmetics = new List<string>(def.cosmetics ?? new List<string>()),
         };
 
