@@ -140,6 +140,7 @@ only ever holds the symbols key, and the Cloud Code key can't reach production.
 |---|---|---|
 | UGS `ci-project` key (Remote Config) | every 90 days, and right away after any suspected leak | procedure A |
 | UGS `ci-development`, `ci-symbols`, `ci-qa` keys | every 180 days | procedure A |
+| UGS `ci-ccd` key (CCD game data packs) | every 90 days, like `ci-project` (it can change what every player loads) | procedure A |
 | Google Play service account key | every 180 days | procedure B |
 | App Store Connect API key | every 180 days | procedure C |
 | Discord bot token and webhooks | only on suspected leak, or when someone with server admin leaves | procedure D |
@@ -156,7 +157,7 @@ repository variables `UGS_ROTATED_CI_PROJECT`, `UGS_ROTATED_CI_DEVELOPMENT`, `UG
 `UGS_ROTATED_CI_QA` (yyyy-MM-dd), which `scripts/rotate-ugs-key.ps1` sets; an account without a date counts as due.
 The workflow runs on a schedule only from `main`. The other secrets in the schedule have no reminder yet.
 
-### A. UGS service account keys (`ci-project`, `ci-development`, `ci-symbols`, `ci-qa`)
+### A. UGS service account keys (`ci-project`, `ci-development`, `ci-symbols`, `ci-qa`, `ci-ccd`)
 
 The three accounts and their roles (Unity Cloud Dashboard > Administration > Service accounts). Never add a role
 to make a job pass without writing it here first.
@@ -167,8 +168,9 @@ to make a job pass without writing it here first.
 | `ci-development` | Unity Environment Viewer | development: Cloud Code Editor | `UGS_DEV_SERVICE_KEY_ID` / `_SECRET` |
 | `ci-symbols` | LiveOps > Observability Symbols Uploader | none | `UGS_SYMBOLS_SERVICE_KEY_ID` / `_SECRET` |
 | `ci-qa` | none | qa: Cloud Code Editor | `UGS_QA_SERVICE_KEY_ID` / `_SECRET` |
+| `ci-ccd` (#530, 2026-12-06) | Unity Environments Viewer; **organization** role Cloud Content Delivery API Public Editor (CCD has no project or environment roles) | none | none yet: local `secrets/ci-ccd.env` (`UGS_CLI_SERVICE_KEY_ID` / `UGS_CLI_SERVICE_SECRET_KEY`); becomes `UGS_CCD_SERVICE_KEY_ID` / `_SECRET` with the publish workflow (#766) |
 
-None of them has Unity Environments Admin, Authentication, Cloud Save, Economy, Leaderboards or any organization role.
+None of them has Unity Environments Admin, Authentication, Cloud Save, Economy or Leaderboards, and only `ci-ccd` has an organization role (it can write CCD buckets in every environment, production included: game data packs).
 A `ci-production` account (production environment roles only) gets created when CI first needs production Cloud
 Code, Cloud Save or Leaderboards (for example the #529 league report); its key lives only in the `production`
 GitHub environment as `UGS_PROD_SERVICE_KEY_ID` / `_SECRET`.
