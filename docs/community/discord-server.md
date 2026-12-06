@@ -78,8 +78,8 @@ Order matters: a role can only manage roles below it. Top to bottom:
 | **Foundry Bot** | our bot. Invited with no permissions, so Discord gives it **no role**; its overrides are on the bot member itself | none server-wide; channel overrides on the forums only |
 | **Beta Tester** | testers in an active beta phase | sees the **BETA** category |
 | **League Regular** | optional cosmetic: players who post league results often | none (a colour and recognition) |
-| **Android** / **iPhone** | picked in Onboarding | none (shown on bug reports, helps triage) |
-| **Patch Notes Ping** / **League Ping** / **Beta News Ping** | picked in Onboarding | none; announcements ping these instead of @everyone |
+| **Android** / **iPhone** | not in Onboarding since 2026-12-06 (the questions are studio-wide); kept for later use | none |
+| **Studio News Ping** / **Patch Notes Ping** / **League Ping** / **Beta News Ping** | picked in Onboarding | none; announcements ping these instead of @everyone (Studio News Ping for `#announcements`) |
 | **@everyone** | every member | read and post in public channels, once they've accepted the rules |
 
 There is no "Player" role. The posting gate is rules screening ("Members must accept rules before they can talk"),
@@ -94,8 +94,8 @@ which Discord enforces for @everyone. That keeps Onboarding valid: Discord requi
 | Moderator | green `#34D399` | yes | yes (members can call a mod) | by hand |
 | Beta Tester | amber `#FBBF24` | yes | no | by hand, after adding the tester to Play / TestFlight |
 | League Regular | purple `#A78BFA` | no | no | by hand, weekly |
-| Android / iPhone | none | no | no | Onboarding |
-| Patch Notes / League / Beta News Ping | none | no | no (only the Developer and the webhooks ping them) | Onboarding |
+| Android / iPhone | none | no | no | not given out at the moment |
+| Studio News / Patch Notes / League / Beta News Ping | none | no | no (only the Developer and the webhooks ping them) | Onboarding |
 | @everyone | n/a | n/a | n/a | everyone |
 
 ### Server-level permissions (Server Settings > Roles > the role > Permissions)
@@ -247,16 +247,16 @@ Server Settings > Onboarding. Turn on rules screening first (Security above).
 
 | # | Question | Shown | Type | Answers -> roles / channels |
 |---|---|---|---|---|
-| 1 | Where do you play Quantum Foundry? | before joining, **required** | single choice | 🤖 Android -> **Android** · 🍎 iPhone or iPad -> **iPhone** · 👀 Not playing yet -> (none) |
-| 2 | Which announcements should ping you? | before joining, optional | multiple choice | 📝 New updates and patch notes -> **Patch Notes Ping** · 🏆 Weekly tournament results -> **League Ping** + `#league-results` · 🧪 Beta builds and tester calls -> **Beta News Ping** |
-| 3 | What are you here for? | after joining, optional | multiple choice | 🏭 Sharing factories -> `#screenshots` · 🧠 Strategy and optimising -> `#strategy` · 🐞 Reporting bugs and ideas -> `#bug-reports`, `#suggestions` · 🧪 I want to beta test -> **Beta News Ping** + `#announcements` |
+| 1 | What brings you here? | before joining, **required** | multiple choice | 🎮 Playing our games -> `#general`, `#patch-notes` · 🛠️ Watching how the games get made -> `#announcements` · 🧪 Testing games before they're released -> **Beta News Ping** · 💬 Just hanging out -> `#general` |
+| 2 | What should ping you? | before joining, optional | multiple choice | 📢 Studio news and new game reveals -> **Studio News Ping** · 📝 Quantum Foundry updates and patch notes -> **Patch Notes Ping** · 🏆 Quantum Foundry tournament results -> **League Ping** + `#league-results` · 🧪 Beta builds and tester calls -> **Beta News Ping** |
 
 Beta Tester itself is never self-assigned: the Developer gives it after adding the person to the Play internal
 testing list or TestFlight (beta plan, "Recruiting").
 
-There is no game role yet: with one game, everyone sees the QUANTUM FOUNDRY category. When a second game arrives,
-add a question "Which games do you play?" whose answers give each game's role, and make each game's categories
-visible to its role (`docs/marketing/studio-brand.md` section 7).
+Both questions are about the studio (2026-12-06); there are no after-joining questions. There is no game role yet:
+with one game, everyone sees the QUANTUM FOUNDRY category. When a second game arrives, add its ping answer to
+question 2, give question 1's "Playing our games" answers per game with each game's role, and make each game's
+categories visible to its role (`docs/marketing/studio-brand.md` section 7).
 
 **Server Guide** (Onboarding > Server Guide):
 - Welcome sign: "Welcome to Clemtek Softworks, home of Quantum Foundry! Build, prestige, compare factories."
