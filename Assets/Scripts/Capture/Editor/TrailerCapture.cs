@@ -17,7 +17,7 @@ namespace MobileIdleBuilder.Capture.Editor
     /// <code>"capture": { "keys": [ { "t": 0, "at": [10, 7], "yaw": 20, "pitch": 32, "dist": 14, "fov": 50 }, ... ],
     ///              "h_fov_scale": 0.62, "preroll": 0.5 }</code>
     /// Only the camera is recorded (Unity Recorder, camera input), so the HUD never shows; in-world UI (progress bars,
-    /// port arrows, floating text) is hidden for the take. Each format is a separate
+    /// port arrows, floating text, items' fallback icon tiles) is hidden for the take. Each format is a separate
     /// take at 30 fps: <c>scripts/social/out/footage/&lt;shot&gt;_&lt;v|h&gt;.mp4</c>, which video.py picks up.
     /// <para>Call from the MCP <c>execute_code</c> or the menu while playing: <see cref="Record"/>, <see cref="Pose"/>
     /// (hold a frame of the move to check framing), <see cref="Release"/>. Never touches the save.</para>
@@ -276,6 +276,10 @@ namespace MobileIdleBuilder.Capture.Editor
         // during a take, so it is hidden every frame: the footage shows the game, never its UI.
         private static void HideWorldText()
         {
+            // An item with no 3D look rides as a flat icon tile (ConveyorVisualizer's fallback; every Biology item
+            // so far): UI, not the game, so it is left out of the shot too.
+            foreach (var r in UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+                if (r.enabled && r.gameObject.name == "ConveyorItemTile") { r.enabled = false; _hiddenRenderers.Add(r); }
             foreach (var text in UnityEngine.Object.FindObjectsByType<TMPro.TextMeshPro>(FindObjectsSortMode.None))
             {
                 var r = text.GetComponent<Renderer>();

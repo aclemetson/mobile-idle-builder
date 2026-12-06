@@ -223,8 +223,12 @@ def join(parts, segments, starts, fps, out_video):
         f = seg.get("join_dur", 0.6 if kind == "fadeblack" else 0.5)
         filters.append(f"[{last}][s{i}]xfade=transition={kind}:duration={f}:offset={starts[i]:.3f}[x{i}]")
         last = f"x{i}"
-    run([ff, "-y", *inputs, "-filter_complex", ";".join(filters), "-map", f"[{last}]", "-c:v", "libx264",
-         "-preset", "slow", "-crf", "14", "-profile:v", "high", "-pix_fmt", "yuv420p", "-an", str(out_video)])
+    # Dark smooth gradients (the space sky, dimmed under text) band and block in 8-bit H.264: a faint temporal
+    # grain dithers them, and aq-mode 3 gives dark flat areas their share of the bits.
+    filters.append(f"[{last}]noise=alls=2:allf=t,format=yuv420p[out]")
+    run([ff, "-y", *inputs, "-filter_complex", ";".join(filters), "-map", "[out]", "-c:v", "libx264",
+         "-preset", "slow", "-crf", "13", "-profile:v", "high", "-x264-params", "aq-mode=3:aq-strength=1.0",
+         "-pix_fmt", "yuv420p", "-an", str(out_video)])
 
 
 def music_bed(spec, segments, starts, length, fmt, out_audio):
