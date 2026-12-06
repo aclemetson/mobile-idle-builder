@@ -193,7 +193,8 @@ By hand, if the script can't run:
    ```
 3. Check it: Actions > **UGS Key Check** > Run workflow. Every line must be PASS: each key's allowed calls return
    200 and its refused calls 403 (a 403 where 200 was expected means a missing role; a 200 where 403 was
-   expected means the account has too much).
+   expected means the account has too much). It also matches each `UGS_ENV_ID_*` secret to its environment's name: an
+   env-scoped key refused in its own environment is often a wrong ID, not a missing role.
 4. Delete the **old** key in the dashboard. Update the password manager entry.
 5. `gh variable set UGS_ROTATED_<ACCOUNT> --body <yyyy-MM-dd>` (for example `UGS_ROTATED_CI_PROJECT`), and close
    the reminder issue.
