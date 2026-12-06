@@ -78,9 +78,13 @@ Check before each release: the tournament Strings shop line needs the build that
 ### Graphics
 | Asset | Spec | File |
 |---|---|---|
-| App icon | 512x512 PNG | `docs/store/icon-512.png` (from `Assets/Art/Icons/quantum_foundry_icon_1024.png`) |
-| Feature graphic | 1024x500 PNG, no alpha | `docs/store/feature-graphic.png` |
-| Phone screenshots | 2-8, 9:16, >= 1080 px short side | `docs/store/screenshots/` |
+| App icon | 512x512 PNG | press kit `https://clemteksoftworks.com/assets/games/quantum-foundry/icon-512.png` (made by `scripts/store/feature_graphic.py` from `Assets/Art/Icons/quantum_foundry_icon_1024.png`) |
+| Feature graphic | 1024x500 PNG, no alpha | press kit `https://clemteksoftworks.com/assets/games/quantum-foundry/feature-graphic.png` |
+| Phone screenshots | 2-8, 9:16, >= 1080 px short side | press kit `https://clemteksoftworks.com/assets/games/quantum-foundry/01-factory.png` .. `03-worlds.png` |
+
+Store and marketing images are not in this repo (owner rule 2026-12-06: media outside `Assets/` stays local).
+`scripts/store/` writes them to `docs/store/` on your machine (ignored by git); publish them to the studio site's
+press kit (`clemteksoftworks-site/assets/games/quantum-foundry/`), which is where the listing workflow fetches them.
 | Tablet screenshots | optional (7" and 10") | not yet |
 
 The app icon (2026-12-05) is three quarks in red, green and blue colour charge spiralling into a white,
