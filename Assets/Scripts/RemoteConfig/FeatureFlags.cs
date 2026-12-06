@@ -103,8 +103,8 @@ namespace MobileIdleBuilder
         // Dev broadcast (#661): blank id or message => no notice. All broadcast.* keys default blank.
         public const string BroadcastDefault = "";
         // Settings > Support links. Remote so the inbox / policy host can move without a release.
-        public const string FeedbackEmailDefault    = "clemtek1@gmail.com";
-        public const string PrivacyPolicyUrlDefault = "https://aclemetson.github.io/mobile-idle-builder/privacy-policy.html";
+        public const string FeedbackEmailDefault    = "support@clemteksoftworks.com";
+        public const string PrivacyPolicyUrlDefault = "https://clemteksoftworks.com/privacy/";
         // Community invite (#533): the server's permanent invite. Remote Config can swap it; blank hides the button.
         public const string DiscordUrlDefault       = "https://discord.gg/aVt8Z9ntkC";
         // QA builds (f6): where Report a bug opens. Point it at the testers' bug forum in the qa environment.

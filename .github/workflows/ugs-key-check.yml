@@ -37,6 +37,9 @@ jobs:
       UGS_DEV_SERVICE_KEY_SECRET: ${{ secrets.UGS_DEV_SERVICE_KEY_SECRET }}
       UGS_SYMBOLS_SERVICE_KEY_ID: ${{ secrets.UGS_SYMBOLS_SERVICE_KEY_ID }}
       UGS_SYMBOLS_SERVICE_KEY_SECRET: ${{ secrets.UGS_SYMBOLS_SERVICE_KEY_SECRET }}
+      UGS_ENV_ID_QA: ${{ secrets.UGS_ENV_ID_QA }}
+      UGS_QA_SERVICE_KEY_ID: ${{ secrets.UGS_QA_SERVICE_KEY_ID }}
+      UGS_QA_SERVICE_KEY_SECRET: ${{ secrets.UGS_QA_SERVICE_KEY_SECRET }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

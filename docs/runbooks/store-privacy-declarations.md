@@ -20,8 +20,8 @@ data type ships. Issues: #163 (Play Console), #176 (App Store).
 | Purchase history | Google Play Billing / StoreKit via Unity IAP; product and price also in UGS Analytics (`iap_purchase`, #567) | yes | no | Deliver purchases, refunds, Analytics |
 | Push notification token | Unity Push Notifications | yes | no | Notifications |
 
-Policy URL: https://aclemetson.github.io/mobile-idle-builder/privacy-policy.html (GitHub Pages, served from
-`develop:/docs`, so a policy edit is live only once it reaches `develop`). The policy covers every row above
+Policy URL: https://clemteksoftworks.com/privacy/ (Cloudflare Pages from the `clemteksoftworks-site`
+repo; a push to its `main` is live in about a minute). The old GitHub Pages URL redirects there. The policy covers every row above
 as of 2026-12-01 (purchase history used for analytics since #567; the privacy choice since f2).
 
 **Privacy choice (f2, #536, 2026-12-01).** Every player answers a first-launch card (both off until turned on,
@@ -34,7 +34,7 @@ if Google demand (AdMob) is added to mediation; revisit this section then.
 Everything goes over HTTPS (all UGS, LevelPlay and store endpoints), so **encrypted in transit: yes**.
 Deletion: in the app (Settings > Delete account: account, cloud save and league data, immediately) or by email
 request (also covers analytics records). For the Play "delete account" URL use
-https://aclemetson.github.io/mobile-idle-builder/privacy-policy.html#delete. Apple: in-app account deletion is
+https://clemteksoftworks.com/privacy/#delete. Apple: in-app account deletion is
 required for apps with account creation (Guideline 5.1.1(v)); the Settings button covers it.
 
 The Google account email and the Apple email (often a private relay address) are kept on the device (PlayerPrefs,
