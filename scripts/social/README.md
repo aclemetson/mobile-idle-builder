@@ -19,3 +19,26 @@ python scripts/social/video.py --format v     # 9:16 (or h for 16:9; both when o
 Needs Microsoft Edge (headless renders) and ffmpeg (`winget install Gyan.FFmpeg`, or set `FFMPEG`).
 A shot with no recorded footage renders as a labelled placeholder slate, so a timeline can be reviewed early.
 Vertical formats keep text inside the TikTok / Reels / Shorts safe zone (`templates/overlay.html`, `base.css`).
+
+## Recording gameplay shots
+
+`Assets/Scripts/Capture/Editor/TrailerCapture.cs` (Editor only, Unity Recorder) records a shot in Play mode. Give the
+shot's segment in `local/trailer.json` a `capture` block, a camera orbit eased between keys:
+
+```json
+"capture": { "preroll": 0.5, "h_fov_scale": 0.62, "keys": [
+  { "t": 0,   "at": [7, 5.5],  "yaw": -30, "pitch": 30, "dist": 11, "fov": 52 },
+  { "t": 4.3, "at": [10.5, 6.5], "yaw": 12, "pitch": 34, "dist": 10, "fov": 50 } ] }
+```
+
+`at` is a grid cell on the active site, `yaw` 0 looks north, `dist` is in world units, and `fov` is the portrait vertical
+FOV (landscape uses `fov * h_fov_scale`). Then, in Play mode (for example through the MCP `execute_code`):
+
+```
+TrailerCapture.Pose("bio_buildings", 2f, "v")   // hold a frame of the move to check framing; Release() hands the camera back
+TrailerCapture.Record("bio_buildings", "vh")    // both formats, one take each; poll TrailerCapture.Status
+```
+
+Only the camera is recorded, so the HUD never shows; building progress bars are switched off for the take. Clips
+land in `out/footage/<shot>_<v|h>.mp4`; `video.py` skips the preroll. Film on the world the save already has open
+(or a fixture), and switch worlds only through the in-game Worlds menu.

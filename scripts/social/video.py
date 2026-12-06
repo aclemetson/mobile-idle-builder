@@ -149,7 +149,9 @@ def build_segment(seg, i, fmt, w, h, fps, work):
         inputs += ["-loop", "1", "-t", str(d), "-i", str(backdrop(w, h, work / "card_bg.png"))]
         filters.append(f"[0:v]fps={fps},setsar=1[b]")
     elif (clip := footage_for(seg["shot"], fmt)):
-        inputs += ["-i", str(clip)]
+        # TrailerCapture holds the first frame for the shot's preroll before the move starts: skip it.
+        skip = float(seg.get("capture", {}).get("preroll", 0))
+        inputs += (["-ss", f"{skip:.3f}"] if skip else []) + ["-i", str(clip)]
         filters.append(f"[0:v]scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},setsar=1,fps={fps},trim=duration={d},setpts=PTS-STARTPTS[b]")
     else:
         inputs += ["-loop", "1", "-t", str(d), "-i", str(slate(seg["shot"], seg.get("brief", ""), w, h, work / f"slate_{seg['shot']}.png"))]
