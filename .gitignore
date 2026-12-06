@@ -158,3 +158,6 @@ purge-*.jsonl
 
 # third party skills will not be kept in our repo
 /skills/
+
+# Cloudflare wrangler local cache (account id, temp builds) for the Discord workers
+**/.wrangler/
