@@ -184,6 +184,9 @@ namespace MobileIdleBuilder
                 if (endedFlow?.steps != null && state.CurrentStepIndex >= endedFlow.steps.Length
                     && _lastStepIndex < endedFlow.steps.Length)
                     ReportStep(state.CurrentStepIndex);
+                // A real finish (not a prestige mid-flow): the first tutorial ends at first Carbon.
+                if (endedFlow?.steps != null && state.CurrentStepIndex >= endedFlow.steps.Length)
+                    Sfx.Play(TutorialFlows.WorldFlowActive ? SfxId.TutorialStep : SfxId.FirstCarbon);
                 UnlockAllFields();
                 StopPulseRoutine();
                 tutorialHighlighter?.ClearHighlight();
@@ -227,6 +230,7 @@ namespace MobileIdleBuilder
                 // prevIdx -1 is the first frame after a load (or a flow switch): the step was already reported
                 // when it was entered, so only step 0 (a fresh start) counts as new here.
                 if (prevIdx >= 0 || state.CurrentStepIndex == 0) ReportStep(state.CurrentStepIndex);
+                if (prevIdx >= 0 && state.CurrentStepIndex > prevIdx) Sfx.Play(SfxId.TutorialStep);
                 OnStepChanged(state.CurrentStepIndex, prevIdx);
             }
 
@@ -384,6 +388,7 @@ namespace MobileIdleBuilder
 
             _lastStepIndex = state.CurrentStepIndex;
             ReportStep(state.CurrentStepIndex);
+            if (state.IsActive) Sfx.Play(SfxId.TutorialStep);   // the finish plays its own sting
             OnStepChanged(state.CurrentStepIndex);
         }
 

@@ -141,6 +141,7 @@ namespace MobileIdleBuilder
 
             SaveManager.Instance?.SaveLocal();
             GameLogger.Info($"[WorldService] Unlocked world '{world.id}' for {world.unlockCost}e.");
+            Sfx.Play(SfxId.WorldUnlock);
             OnWorldsChanged?.Invoke();
             return true;
         }
@@ -192,6 +193,7 @@ namespace MobileIdleBuilder
             }
 
             bool ok = siteSvc.SwitchTo(siteIndex);   // updates activeWorldIndex via WorldLayout
+            if (ok) Sfx.Play(SfxId.WorldSwitch);     // over the music's fade to the new world's theme
             if (ok) OnWorldsChanged?.Invoke();
             return ok;
         }

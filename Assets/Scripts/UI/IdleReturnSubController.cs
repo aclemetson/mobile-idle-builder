@@ -45,6 +45,7 @@ namespace MobileIdleBuilder
         {
             if (_modal == null || result == null) return;
             _pendingResult = result;
+            Sfx.Play(SfxId.OfflineEarnings);
 
             // Time-away header
             bool wasCapped = result.CappedSeconds < result.ElapsedSeconds - 1f;

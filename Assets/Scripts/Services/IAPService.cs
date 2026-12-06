@@ -248,6 +248,7 @@ namespace MobileIdleBuilder
                     SaveManager.Instance?.SaveLocal();
                     GameLogger.Info("[IAP] Ad-free purchased.");
                     Confirm(order);
+                    Sfx.Play(SfxId.Purchase);
                     OnPurchaseComplete?.Invoke(id, true);
                     break;
 
@@ -256,6 +257,7 @@ namespace MobileIdleBuilder
                     PremiumShopService.Instance?.AwardCrystals(amount);
                     GameLogger.Info($"[IAP] Purchase complete: {id} → +{amount}◆");
                     Confirm(order);
+                    Sfx.PlayInstead(SfxId.Purchase, SfxId.Crystals);
                     OnPurchaseComplete?.Invoke(id, true);
                     break;
 
@@ -307,6 +309,7 @@ namespace MobileIdleBuilder
                             SaveManager.Instance?.SaveLocal();
                         }
                         Confirm(order);
+                        if (outcome == CrystalRedeemOutcome.Paid) Sfx.PlayInstead(SfxId.Purchase, SfxId.Crystals);
                         OnPurchaseComplete?.Invoke(id, true);
                         break;
                     case CrystalRedeemOutcome.Invalid:
