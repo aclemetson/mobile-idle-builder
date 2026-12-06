@@ -130,6 +130,14 @@ release tag players run, and writes only the numbers that changed. It refuses st
 added or removed, changed references, or fields outside the allow-list. This way packs are always
 consistent with the generators, never edited by hand.
 
+**Pack format (#764).** `live-ops/pack_fields.json` lists the fields a pack may change, with range rules
+(`int`, `min`, `positive`; no value moves between 0 and non-zero). One change per line:
+`{"s":"recipes","id":"proton","p":"inputs[up_quark].quantity","v":3}`. `s` is the section, `id` the entry (none
+for `game_config` and `megastructure`) and `p` the path, where a list step names its entry by key (`inputs[<item>]`,
+`upgrade_levels[<level>]`, `stages[<id>]`, `star_costs[<position>]`; keys in `list_keys`). The header has `format`,
+`version`, `base` (data hash), `baseRef`, `baseCommit`, `sourceCommit` and `createdUtc`. How to make one:
+`live-ops/README.md`, "Data packs".
+
 **Checks before publishing** (CI, extending `gamedata_publish.py validate`): JSON shape, the allow-list,
 ids that exist in the target release, finite values and per-field ranges (no zero craft times),
 `economy_plan.py --check`, and a `prestige_plan.py --report` run on the patched data with the walls, gaps
@@ -205,7 +213,7 @@ every player on their next launch (#530 risk).
 | # | Phase | Size | Notes |
 |---|---|---|---|
 | 1 (#763, **done** 2026-12-06) | **CCD spike**: a bucket in each environment (dev, qa, prod); upload and release from CI with a service account (UGS CLI, which the docs recommend); confirm the client route (badge route vs the newer environment route), cache headers, gzip, how fast "latest" updates, and whether billing needs a payment card | 0.5 d | Answers the unknowns below before any code |
-| 2 (#764) | **Pack format and generator**: `scripts/gamedata_pack.py build/validate`, the `base` data hash, structural refusal, ranges, the plan sim in the PR, tests | 2 d | Replaces the overrides part of `gamedata_publish.py` |
+| 2 (#764, built 2026-12-06) | **Pack format and generator**: `scripts/gamedata_pack.py build/validate`, the `base` data hash, structural refusal, ranges, the plan sim in the PR, tests | 2 d | Replaces the overrides part of `gamedata_publish.py` |
 | 3 (#765) | **Runtime**: `dataHash` written by the importer, pick the pack for this build, download, cache, hash, apply; registries for recipes, buildings and fields; the `data_pack` dimension; tests that a pack reaches buildings already placed, stacked recipes, offline earnings and the input buffer size | 3 d | `GameDataOverrides` grows, or is joined by a `GameDataPack` |
 | 4 (#766) | **Publish workflow**: upload to CCD, then update this build's entry in the Remote Config pointer list (keep the other baselines, drop those below `update.minimum.*`) and the notice in one PUT; a `rollback_to` input; production approval | 1 d | Extends `publish-gamedata.yml` |
 | 5 (#767) | **Telemetry additions**: `wall_reached`, `world_unlocked`, run time on research and tier events | 0.5 d | Ship before the closed beta so the data exists |
