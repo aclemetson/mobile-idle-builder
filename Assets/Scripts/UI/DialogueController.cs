@@ -124,6 +124,7 @@ namespace MobileIdleBuilder
         private void ShowLine(int index)
         {
             var line = _current.lines[index];
+            Sfx.Play(SfxId.DialogueLine);
 
             if (_speaker != null)
                 _speaker.text = Loc.Data(line.speakerName) ?? string.Empty;

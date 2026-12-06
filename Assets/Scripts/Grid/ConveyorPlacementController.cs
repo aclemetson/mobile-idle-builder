@@ -41,7 +41,12 @@ namespace MobileIdleBuilder
         // Public state / events
         // ----------------------------------------------------------------
 
-        public bool IsPlacing     { get; private set; }
+        public bool IsPlacing
+        {
+            get => _isPlacing;
+            private set { _isPlacing = value; SfxAmbience.PlacingBelts = value; }   // build-mode hum
+        }
+        private bool _isPlacing;
         public bool IsDestroyMode => _mode == Mode.Destroy;
 
         /// <summary>True when ✓ can place something: a traced belt of two or more points, or a single belt.</summary>
@@ -191,6 +196,7 @@ namespace MobileIdleBuilder
         /// </summary>
         public void RotatePath()
         {
+            Sfx.Play(SfxId.Rotate);
             if (_isSingle)
             {
                 _singleDir = NextDir(_singleDir);
@@ -234,6 +240,7 @@ namespace MobileIdleBuilder
                 return;
             }
 
+            Sfx.Play(SfxId.BeltPlaced);
             SaveManager.Instance?.SaveLocal();
             OnChainPlaced?.Invoke();
             ClearTrace(); // the belt is finished: the next tap starts a new one
@@ -294,6 +301,7 @@ namespace MobileIdleBuilder
                 // Belts are free to replace, so removal needs no confirmation (only buildings ask).
                 if (IsConveyorCell(cell) && conveyorPlacer.RemoveSegmentAt(cell.x, cell.y))
                 {
+                    Sfx.Play(SfxId.Remove, volumeScale: 0.6f);
                     gridRenderer.ClearDeconstructHover();
                     _hoverCell = new(-1, -1);
                     SaveManager.Instance?.SaveLocal();
@@ -318,6 +326,7 @@ namespace MobileIdleBuilder
             switch (result)
             {
                 case ConveyorTrace.AddResult.Started:
+                    Sfx.Play(SfxId.BeltPoint);
                     SetHasStart(true);
                     ClearHover();
                     Repaint(pulseLast: false);
@@ -325,6 +334,8 @@ namespace MobileIdleBuilder
 
                 case ConveyorTrace.AddResult.Added:
                 case ConveyorTrace.AddResult.Merged:
+                    // Pitch climbs with each point of the trace (the "zip" of drawing a long belt).
+                    Sfx.Play(SfxId.BeltPoint, pitch: 1f + 0.06f * Mathf.Min(NodeCount, 8));
                     Repaint(pulseLast: true);
                     break;
 

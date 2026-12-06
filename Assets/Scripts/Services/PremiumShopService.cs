@@ -66,6 +66,7 @@ namespace MobileIdleBuilder
         async System.Threading.Tasks.Task Checkout(string sku, int tierIndex, System.Func<PurchaseResult> buyLocal)
         {
             bool ok = await CrystalWallet.ChargeThenApply(sku, tierIndex, 0, _ => buyLocal() == PurchaseResult.Success);
+            if (ok) Sfx.Play(SfxId.BigPurchase);
             try { PurchaseFinished?.Invoke(sku, ok); }
             catch (System.Exception e) { GameLogger.Error($"[Shop] A PurchaseFinished handler failed: {e}"); }
         }

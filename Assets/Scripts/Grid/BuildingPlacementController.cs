@@ -81,7 +81,12 @@ namespace MobileIdleBuilder
         [SerializeField] private BuildingVisualizer  buildingVisualizer;
         [SerializeField] private CameraController    cameraController;
 
-        public bool IsPlacing { get; private set; }
+        public bool IsPlacing
+        {
+            get => _isPlacing;
+            private set { _isPlacing = value; SfxAmbience.PlacingBuildings = value; }   // build-mode hum
+        }
+        private bool _isPlacing;
 
         // ---- Port-layout state ----
         private int  _rotation; // 0-3, applied CW
@@ -140,6 +145,7 @@ namespace MobileIdleBuilder
 
         public void Rotate()
         {
+            Sfx.Play(SfxId.Rotate);
             if (IsPlacing && IsPlacingFieldGroup)
             {
                 // A pair only has two distinct orientations: side by side, or one above the other.
@@ -175,6 +181,7 @@ namespace MobileIdleBuilder
         public void Flip()
         {
             if (!HasPortLayout) return;
+            Sfx.Play(SfxId.Rotate);
             _flipped = !_flipped;
             // A Storage on a stream keeps facing the flow: flipping only moves its loop output to the other side.
             if (_hasCandidate) SnapStorageToLine(_candidateCell);
@@ -767,7 +774,10 @@ namespace MobileIdleBuilder
             string reason = BlockMessage(BlockAt(cell.x, cell.y), _pending.building?.DisplayName,
                                          _pendingField != null || IsCarryingFields);
             if (reason != null)
+            {
+                Sfx.PlayInstead(SfxId.PlaceInvalid, SfxId.Deny);   // the quiet buzz, not the warning's thup too
                 InventoryPopupController.NotifyWarning(reason);
+            }
             else if (ReplaceMessage(ReplacedBeltCells(cell.x, cell.y).Count, InStreamWorld()) is string replace)
                 InventoryPopupController.NotifyWarning(replace);
         }
@@ -847,6 +857,7 @@ namespace MobileIdleBuilder
         /// <summary>Draws the ghost (and port arrows / power coverage) at a cell without locking it in.</summary>
         private void UpdateGhostAt(Vector2Int cell)
         {
+            if (cell != _lastGhostCell && gridRenderer.IsInBounds(cell.x, cell.y)) Sfx.Play(SfxId.Snap);
             var  fp    = GetEffectiveFootprint();
             bool valid = IsCellValidForPending(cell.x, cell.y);
             bool powerGhostDrawn = false;
@@ -961,6 +972,7 @@ namespace MobileIdleBuilder
             bool again = false;
             if (placed)
             {
+                Sfx.PlayPlace();
                 buildingVisualizer.Refresh();
                 // A new building can give a belt tail an input to feed: redraw so the tail points at it (#223).
                 (_conveyorVisualizer ??= FindAnyObjectByType<ConveyorVisualizer>())?.RefreshAll();

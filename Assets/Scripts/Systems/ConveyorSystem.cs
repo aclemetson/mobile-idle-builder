@@ -158,6 +158,7 @@ namespace MobileIdleBuilder
                 _surplusCarry += value;
                 if (s.Building != Entity.Null) SurplusSaleLog.Record(s.Building, value, now);
             }
+            Sfx.Play(SfxId.FullSell);   // clunk + tinkle, at most every few seconds (SfxCatalog)
 
             long earned = (long)System.Math.Floor(_surplusCarry);
             if (earned <= 0 || !SystemAPI.TryGetSingletonRW<PlayerProgressData>(out var progress)) return;

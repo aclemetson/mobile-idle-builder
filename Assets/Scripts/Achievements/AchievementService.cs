@@ -542,7 +542,11 @@ namespace MobileIdleBuilder
                 : Loc.Ui("Achievement unlocked: {0} — {1}", achievement.DisplayName, rewardHint);
 
             // Tappable: opens the achievements menu on this one's tab; the check button claims it on the spot.
-            if (!TutorialRunning) hudController?.ShowAchievementNotification(achievement, msg);
+            if (!TutorialRunning)
+            {
+                hudController?.ShowAchievementNotification(achievement, msg);
+                Sfx.Play(SfxId.Achievement);
+            }
             OnAchievementUnlocked?.Invoke(achievement);
 
             GameLogger.Info($"[Achievements] Unlocked: {achievement.id}");

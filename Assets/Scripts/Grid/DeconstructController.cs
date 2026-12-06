@@ -308,6 +308,7 @@ namespace MobileIdleBuilder
 
             ApplyRefund(spent, refund, discount);
             if (refund > 0) InventoryPopupController.NotifyEntropy(refund);
+            Sfx.Play(SfxId.Remove);
             ClearHover();
             SaveManager.Instance?.SaveLocal();
             return true;
@@ -348,6 +349,7 @@ namespace MobileIdleBuilder
             conveyorVisualizer?.RefreshAll();
             ApplyRefund(spent, refund, discount);
             if (refund > 0) InventoryPopupController.NotifyEntropy(refund);
+            Sfx.Play(SfxId.Remove);
             ClearHover();
             SaveManager.Instance?.SaveLocal();
             GameLogger.Develop($"[Deconstruct] Removed building at ({fx},{fy}), refund {refund} of {spent}.");
@@ -374,6 +376,7 @@ namespace MobileIdleBuilder
         {
             if (conveyorPlacer != null && conveyorPlacer.RemoveSegmentAt(x, y))
             {
+                Sfx.Play(SfxId.Remove, volumeScale: 0.6f);
                 SaveManager.Instance?.SaveLocal();
                 GameLogger.Develop($"[Deconstruct] Removed conveyor segment at ({x},{y}).");
             }

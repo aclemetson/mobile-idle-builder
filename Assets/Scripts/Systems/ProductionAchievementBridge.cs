@@ -51,6 +51,7 @@ namespace MobileIdleBuilder
                 AchievementService.Instance?.NotifyCraft(itemId, evt.Quantity);
                 TierProgress.NotifyItemProduced(evt.ItemID);
                 CraftLog.Record(evt.ItemID, evt.Quantity);
+                ElementSfx.Crafted(evt.ItemID);
                 Evolution.Made(SaveManager.Instance != null ? SaveManager.Instance.Current : null, evt.ItemID, evt.Quantity);
             }
         }

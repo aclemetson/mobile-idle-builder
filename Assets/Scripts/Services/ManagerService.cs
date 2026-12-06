@@ -153,6 +153,7 @@ namespace MobileIdleBuilder
             _hired.Add(managerId);
             FlushToSave();
             SaveManager.Instance?.SaveLocal();   // persists the deducted PrestigeCurrencySpent + roster
+            Sfx.Play(SfxId.Manager);
             OnChanged?.Invoke();
             return true;
         }
@@ -217,6 +218,7 @@ namespace MobileIdleBuilder
             if (!TryDeductPrestige(cost)) return false;
 
             _stars[managerId] = next;
+            Sfx.Play(SfxId.Manager, pitch: 1f + 0.06f * (next - 1));   // each star a step higher
 
             // Re-bake on the live building so the new star takes effect immediately.
             var entry = GetAssignment(managerId);

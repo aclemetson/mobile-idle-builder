@@ -103,6 +103,7 @@ namespace MobileIdleBuilder
                                      System.Action onTap = null, System.Action onAccept = null)
         {
             if (_notificationBanner == null) return;
+            if (modifier == "warning") Sfx.Play(SfxId.Deny);   // "can't do that": blocked, can't afford, no room
 
             CancelSwipe(resumeAutoHide: false);
             _notificationBanner.style.translate = StyleKeyword.Null;
