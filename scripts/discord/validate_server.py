@@ -42,7 +42,7 @@ REQUIRE_TAG = 1 << 4
 
 EXPECTED = {   # category -> [(channel, allowed types, read_only)]
     "studio": [("welcome", {TEXT}, True), ("rules", {TEXT}, True), ("announcements", {ANNOUNCEMENT}, True),
-               ("general", {TEXT}, False), ("devlog", {TEXT, ANNOUNCEMENT}, True)],
+               ("general", {TEXT}, False)],
     "quantum foundry": [("patch-notes", {ANNOUNCEMENT}, True), ("strategy", {FORUM}, False),
                         ("screenshots", {MEDIA, TEXT}, False), ("league-results", {TEXT, ANNOUNCEMENT}, True)],
     "feedback": [("bug-reports", {FORUM}, False), ("suggestions", {FORUM}, False)],

@@ -162,7 +162,7 @@ Set these on the **category** and let channels sync, except where a single chann
 
 | Category / channel | Role | Override |
 |---|---|---|
-| STUDIO: `#welcome`, `#announcements`, `#devlog` | @everyone | Send Messages ❌, Create Public Threads ❌, Add Reactions ✅ |
+| STUDIO: `#welcome`, `#announcements` | @everyone | Send Messages ❌, Create Public Threads ❌, Add Reactions ✅ |
 | `#rules` | @everyone | Send Messages ❌ |
 | STUDIO: `#general` | (none) | inherit |
 | QUANTUM FOUNDRY: `#patch-notes`, `#league-results` | @everyone | Send Messages ❌, Create Public Threads ✅, Send Messages in Threads ✅ (discuss in threads) |
@@ -201,9 +201,8 @@ its own thread), and read-only channels only allow reactions or threads.
 |---|---|---|---|---|---|
 | **STUDIO** | `#welcome` | Public | text, read-only | Developer | the welcome message below |
 | | `#rules` | Public | text, read-only | Developer | the rules below; pick it as the Rules channel when enabling Community |
-| | `#announcements` | Public | announcement, read-only | Developer | studio news, new games, beta phases, events; other servers (a game's own server later) can follow it |
+| | `#announcements` | Public | announcement, read-only | Developer | studio news, devlogs and clips, new games, beta phases, events; other servers (a game's own server later) can follow it |
 | | `#general` | Public | text, slowmode 5 s | everyone | general chat |
-| | `#devlog` | Public | announcement, read-only | Developer | behind-the-scenes posts and clips, the same as the studio socials (Postiz can post here) |
 | **QUANTUM FOUNDRY** | `#patch-notes` | Public | announcement, read-only (threads allowed) | Developer, webhook | release notes; posted with the **Discord Announce** workflow when a production release rolls out |
 | | `#strategy` | Public | forum (posts only), tags: Physics, Chemistry, Biology, Metallurgy, Engineering, Prestige, Leagues | everyone | builds, layouts, prestige timing |
 | | `#screenshots` | Public | media channel (posts only) | everyone | factory screenshots and clips; good source of marketing material (ask first) |
@@ -240,7 +239,7 @@ players can't apply them, and the bot (Manage Threads) can. The bot looks tags u
 
 Server Settings > Onboarding. Turn on rules screening first (Security above).
 
-**Default channels** (everyone gets these): `#welcome`, `#rules`, `#announcements`, `#general`, `#devlog`,
+**Default channels** (everyone gets these): `#welcome`, `#rules`, `#announcements`, `#general`,
 `#patch-notes`, `#strategy`, `#screenshots`, `#bug-reports`, `#suggestions`. Five of them (`#general`, `#strategy`, `#screenshots`,
 `#bug-reports`, `#suggestions`) are ones @everyone can post in, which meets Discord's onboarding requirement.
 
@@ -280,8 +279,7 @@ Google Play: <link from docs/store/store-listing.md>
 App Store: <link>
 
 **Find your way**
-📢 #announcements  studio news, new games, beta calls
-🛠️ #devlog  behind the scenes and work-in-progress clips
+📢 #announcements  studio news, devlogs, new games, beta calls
 💬 #general  chat
 📝 #patch-notes  what changed in each Quantum Foundry update
 🧠 #strategy  builds, layouts, prestige timing
@@ -490,7 +488,7 @@ Never ask for passwords, emails or payment details in public channels.
 - [ ] Rebrand to the studio (2026-12-06): name "Clemtek Softworks"; icon
       `scripts/clemtek_logo/renders/social/youtube_avatar_sword_800.png` (the sword mark; the renders folder is
       gitignored, regenerate from `clemtek_logo.png`); rename START HERE to STUDIO and GAME to QUANTUM FOUNDRY;
-      move `#general` into STUDIO; add `#devlog`; update the Onboarding default channels and welcome sign; repost
+      move `#general` into STUDIO; update the Onboarding default channels and welcome sign; repost
       `#welcome`. A server banner needs boost level 2, so skip it
 - [ ] Owner account 2FA (authenticator app) and backup codes
 - [ ] Enable Community; apply the Security settings above

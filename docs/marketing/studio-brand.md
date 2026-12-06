@@ -99,7 +99,7 @@ published in one server's announcement channel is copied into any server that fo
 
 **Now:** one server named **Clemtek Softworks** (layout decided 2026-12-06; the full spec is
 `docs/community/discord-server.md`):
-- `STUDIO`: #welcome, #rules, #announcements (an announcement channel), #general, #devlog
+- `STUDIO`: #welcome, #rules, #announcements (an announcement channel; it also carries the devlogs), #general
 - `QUANTUM FOUNDRY`: #patch-notes, #strategy, #screenshots, #league-results
 - `FEEDBACK` and `BETA` stay as they are: they belong to Quantum Foundry, the only game so far
 - Each game keeps its own bot. Foundry Bot is Quantum Foundry's and keeps its name
@@ -129,6 +129,7 @@ with the server.
 
 | Date | Change |
 |---|---|
+| 2026-12-06 | No #devlog channel: devlogs go in #announcements |
 | 2026-12-06 | X claimed as @ClemtekSW; social tiles added to the clemteksoftworks.com home page |
 | 2026-12-06 | Bluesky, LinkedIn, Threads and Facebook deferred until marketing needs them |
 | 2026-12-06 | Discord layout: STUDIO + QUANTUM FOUNDRY categories, FEEDBACK/BETA unchanged, a bot per game, no game role until a second game |
