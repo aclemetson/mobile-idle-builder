@@ -101,9 +101,10 @@ namespace MobileIdleBuilder
                 _list.scrollOffset = Vector2.zero;
             });
             _panel.Insert(_panel.IndexOf(_list), _tabs);
-            _list.mode = ScrollViewMode.Horizontal;
-            _list.horizontalScrollerVisibility = ScrollerVisibility.Auto;
-            _list.verticalScrollerVisibility   = ScrollerVisibility.Hidden;
+            // Tiles wrap onto new rows and the menu scrolls down, never sideways (#719, replaces #487's row).
+            _list.mode = ScrollViewMode.Vertical;
+            _list.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            _list.verticalScrollerVisibility   = ScrollerVisibility.Auto;
             _list.AddToClassList("builder-cards");
         }
 
