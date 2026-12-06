@@ -39,6 +39,7 @@ namespace MobileIdleBuilder.Capture.Editor
         private static bool _recording, _hooked;
         private static MonoBehaviour _cameraController;
         private static readonly List<Behaviour> _hidden = new();   // in-world UI switched off for the shot
+        private static readonly List<Renderer> _hiddenRenderers = new();
         private static float _savedFov;
 
         // ── Entry points ──────────────────────────────────────────────────────
@@ -215,6 +216,10 @@ namespace MobileIdleBuilder.Capture.Editor
             // Building progress bars are drawn in the world, so the camera would record them.
             foreach (var bars in UnityEngine.Object.FindObjectsByType<BuildingProgressBars>(FindObjectsSortMode.None))
                 if (bars.enabled) { bars.enabled = false; _hidden.Add(bars); }
+            // So are the arrows on ports that still want a belt (the game toggles their objects, so hide the renderers).
+            foreach (var arrow in UnityEngine.Object.FindObjectsByType<PortGroundArrow>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                foreach (var r in arrow.GetComponentsInChildren<Renderer>(true))
+                    if (r.enabled) { r.enabled = false; _hiddenRenderers.Add(r); }
             RenderPipelineManager.beginCameraRendering += Apply;
             _hooked = true;
         }
@@ -230,6 +235,8 @@ namespace MobileIdleBuilder.Capture.Editor
             _cameraController = null;
             foreach (var b in _hidden) if (b != null) b.enabled = true;
             _hidden.Clear();
+            foreach (var r in _hiddenRenderers) if (r != null) r.enabled = true;
+            _hiddenRenderers.Clear();
             _holdT = -1f;
         }
 

@@ -39,6 +39,19 @@ TrailerCapture.Pose("bio_buildings", 2f, "v")   // hold a frame of the move to c
 TrailerCapture.Record("bio_buildings", "vh")    // both formats, one take each; poll TrailerCapture.Status
 ```
 
-Only the camera is recorded, so the HUD never shows; building progress bars are switched off for the take. Clips
+Only the camera is recorded, so the HUD never shows; building progress bars and port arrows are hidden for the take. Clips
 land in `out/footage/<shot>_<v|h>.mp4`; `video.py` skips the preroll. Film on the world the save already has open
 (or a fixture), and switch worlds only through the in-game Worlds menu.
+
+### Staged worlds
+
+A world that the dev save doesn't have built is filmed on a fixture, through a dev-console visit so the real game
+comes back afterwards:
+
+1. Copy the fixture into the save's `snapshots/` folder, then in Play: `visit <name>` (saves a return point first).
+   Check `visit status` beforehand: an old return point is kept across visits, so rename a stale `visit_return.json`.
+2. Pose, record, then `visit return`.
+
+`Playtests/fixtures/trailer_physics.json` is the Physics factory for the trailer: the `first_helium` layout with a
+deuterium fusion line, as the tutorial teaches it (quark and electron harvesters, proton and neutron combiners, an
+assembler making deuterium, a Fusion Reactor fusing it to helium-4 on the belt into the Demon).
