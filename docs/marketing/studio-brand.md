@@ -25,16 +25,15 @@ Claim the handle on every platform in section 3, including the ones you won't po
 
 | Address | What lives there | Status |
 |---|---|---|
-| `clemteksoftworks.com` | Studio home: the games, the socials, and a contact link. This is the link hub that every bio points to. | to build |
-| `clemteksoftworks.com/quantum-foundry` | Game page: store badges, trailer, Discord and beta sign-up | to build |
-| `clemteksoftworks.com/quantum-foundry/press` | Press kit: fact sheet, screenshots, logo, icon, trailer | to build (k4) |
-| `clemteksoftworks.com/privacy` | Privacy policy for every game, with a section for each game where they differ | move from GitHub Pages |
-| `clemteksoftworks.com/terms` | Terms of service. The TikTok app audit needs it. | to write |
+| `clemteksoftworks.com` | Studio home: the games, the socials, and a contact link. This is the link hub that every bio points to. | live |
+| `clemteksoftworks.com/quantum-foundry` | Game page: store badges, trailer, Discord and beta sign-up | live |
+| `clemteksoftworks.com/quantum-foundry/press` | Press kit: fact sheet, screenshots, logo, icon, trailer | live, v1 (k4: trailer and late-game screenshots still to add) |
+| `clemteksoftworks.com/privacy` | Privacy policy for every game, with a section for each game where they differ | live; the old GitHub Pages URL redirects here |
+| `clemteksoftworks.com/terms` | Terms of service. The TikTok app audit needs it. Virginia law. | live (draft, review before launch) |
 | `social.clemteksoftworks.com` | Postiz (self-hosted, `docs/runbooks/postiz-self-host.md`) | live |
 
-The site is static on Cloudflare Pages in its own repo (`clemteksoftworks-site`), because it outlives any single
-game. Until it is up, the store listings keep the GitHub Pages privacy URL. When the site is up, add a redirect
-from the old URL and update both store consoles in the same week.
+The site is static on Cloudflare Pages in its own private repo (`aclemetson/clemteksoftworks-site`), because it
+outlives any single game. It went live on 2026-12-05. A push to `main` deploys it.
 
 ### Email (Cloudflare Email Routing, forwarding to the studio Gmail)
 
@@ -45,9 +44,9 @@ from the old URL and update both store consoles in the same week.
 | `support@` | Player support: the privacy policy, store listings and the in-game feedback link |
 | `dev@` | Developer and platform accounts (Postiz apps, Play Console, App Store Connect, ad networks) |
 
-Email Routing only receives mail. To reply from these addresses, add each one to Gmail as a "Send mail as"
-address over Gmail's SMTP with an app password. When `support@` works, update the contact address in
-`docs/privacy-policy.html`, the in-game feedback link and both store listings at the same time.
+Email Routing only receives mail. To reply from these addresses, each one is a Gmail "Send mail as" address over
+Gmail's SMTP with an app password, and the SPF record includes `_spf.google.com`. Live since 2026-12-05; the
+in-game feedback link and the privacy policy use `support@`.
 
 ## 3. Accounts
 
@@ -123,4 +122,5 @@ renamed. Channel and webhook IDs don't change.
 
 | Date | Change |
 |---|---|
+| 2026-12-05 | Site and studio email live; game contact moved to support@ and the privacy URL to clemteksoftworks.com/privacy/ |
 | 2026-12-05 | Studio-first setup decided: studio-only accounts, clemteksoftworks.com site, one Discord server with game categories |
