@@ -140,8 +140,17 @@ def main():
     elif keys["QA"]:
         h = keys["QA"]
         print("\n== ci-qa (Cloud Code Editor + Remote Config Editor, qa environment)")
-        check("list Cloud Code modules in qa", "GET", cc(qa), h, ALLOWED)
-        check("read qa Remote Config", "GET", rc(qa), h, ALLOWED)
+        # Its roles are environment roles only. The UGS CLI (Release QA's deploy) trades the key for a token
+        # scoped to qa first; the key sent directly as Basic auth is refused even in qa (seen 2026-12-05).
+        status, data = call("POST", f"{API}/auth/v1/token-exchange?projectId={project}&environmentId={qa}", h)
+        token = (data or {}).get("accessToken") if isinstance(status, int) and status < 300 else None
+        results.append(token is not None)
+        print(f"[{'PASS' if token else 'FAIL'}] exchange the key for a qa token: HTTP {status} (expected allowed)")
+        if token:
+            t = "Bearer " + token
+            check("list Cloud Code modules in qa (qa token)", "GET", cc(qa), t, ALLOWED)
+            check("read qa Remote Config (qa token)", "GET", rc(qa), t, ALLOWED)
+            check("list Cloud Code modules in development (qa token, must be denied)", "GET", cc(dev), t, DENIED)
         check("list Cloud Code modules in development (must be denied)", "GET", cc(dev), h, DENIED)
         check("read development Remote Config (must be denied)", "GET", rc(dev), h, DENIED)
         if prod:
