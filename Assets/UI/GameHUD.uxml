@@ -481,6 +481,25 @@
                     <ui:Label text="Invert Tilt" class="settings-label" />
                     <ui:Toggle name="toggle-invert-tilt" value="false" class="settings-toggle" />
                 </ui:VisualElement>
+                <ui:Label text="ACCESSIBILITY" class="drawer-section-title" />
+                <ui:VisualElement class="settings-row">
+                    <ui:Label text="Text Size" class="settings-label" />
+                    <ui:VisualElement name="settings-text-size-btns" class="settings-quality-btns">
+                        <ui:Button name="btn-text-size-0" text="Aa" class="quality-btn text-size-btn text-size-btn--0" />
+                        <ui:Button name="btn-text-size-1" text="Aa" class="quality-btn text-size-btn text-size-btn--1 quality-btn--active" />
+                        <ui:Button name="btn-text-size-2" text="Aa" class="quality-btn text-size-btn text-size-btn--2" />
+                        <ui:Button name="btn-text-size-3" text="Aa" class="quality-btn text-size-btn text-size-btn--3" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="settings-row">
+                    <ui:Label text="Haptics" class="settings-label" />
+                    <ui:Toggle name="toggle-haptics" value="true" class="settings-toggle" />
+                </ui:VisualElement>
+                <ui:VisualElement class="settings-row">
+                    <ui:Label text="Colour-Blind Mode" class="settings-label" />
+                    <ui:Toggle name="toggle-color-blind" value="false" class="settings-toggle" />
+                </ui:VisualElement>
+                <ui:Label text="Shows each item&apos;s symbol on belts and fields, and uses item colours that stay distinct with any colour blindness." class="settings-account" />
                 <ui:Label text="ACCOUNT" class="drawer-section-title" />
                 <ui:Label name="settings-account" text="" class="settings-account" />
                 <ui:Button name="btn-player-name" text="Choose a player name" class="drawer-nav-btn" />

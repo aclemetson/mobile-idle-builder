@@ -25,6 +25,7 @@ namespace MobileIdleBuilder
         /// <summary>Returns the display color for an item by its ItemID.</summary>
         public static Color For(int itemID)
         {
+            if (ColorBlindPalette.Enabled) return ColorBlindPalette.ForItemId(itemID);   // p3
             if (s_Overrides.TryGetValue(itemID, out var c)) return c;
             float hue = (itemID * 0.618034f) % 1f; // golden-ratio spread
             return Color.HSVToRGB(hue, 0.9f, 1f);

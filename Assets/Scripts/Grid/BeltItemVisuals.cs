@@ -74,7 +74,7 @@ namespace MobileIdleBuilder
             { "up_quark",       p => BuildQuark(p, "up_quark",   UpQuark,   0.05f,  1f) },
             { "down_quark",     p => BuildQuark(p, "down_quark", DownQuark, 0.042f, -1f) },
             { "proton",         p => BuildNucleon(p, "proton",  Proton,  UpQuark, UpQuark, DownQuark) },
-            { "neutron",        p => BuildNucleon(p, "neutron", Neutron, UpQuark, DownQuark, DownQuark) },
+            { "neutron",        p => BuildNucleon(p, "neutron", ColorBlindPalette.Neutron(Neutron), UpQuark, DownQuark, DownQuark) },
             { "alpha_particle", BuildAlpha },
             { "beta_particle",  BuildBeta },
             { "neutrino",       BuildNeutrino },
@@ -454,7 +454,7 @@ namespace MobileIdleBuilder
         {
             const float R = 0.13f;
             var root = Root(parent, id);
-            StructureParts.AddMesh("Shell", root.transform, CachedMesh($"energy_shell_{id}", () =>
+            StructureParts.AddMesh("Shell", root.transform, CachedMesh($"energy_shell_{id}{ColorBlindPalette.Key}", () =>
             {
                 var b = new EnergyMeshBuilder();
                 b.Card(Vector3.zero, R * 2f, EnergyMeshBuilder.Heat(shell, 0.1f), 0.18f);
@@ -513,12 +513,13 @@ namespace MobileIdleBuilder
         private static GameObject BuildAlpha(Transform parent)
         {
             var root = Root(parent, "alpha_particle");
-            StructureParts.AddMesh("Nucleus", root.transform, CachedMesh("energy_alpha", () =>
+            StructureParts.AddMesh("Nucleus", root.transform, CachedMesh($"energy_alpha{ColorBlindPalette.Key}", () =>
             {
                 var b = new EnergyMeshBuilder();
                 b.Card(Vector3.zero, 0.4f, EnergyMeshBuilder.Heat(Proton, 0.1f), 0.25f);
                 var spots = new[] { new Vector2(-0.045f, 0.045f), new Vector2(0.045f, -0.045f), new Vector2(0.045f, 0.045f), new Vector2(-0.045f, -0.045f) };
-                var cols = new[] { Proton, Proton, Neutron, Neutron };
+                var neutron = ColorBlindPalette.Neutron(Neutron);
+                var cols = new[] { Proton, Proton, neutron, neutron };
                 for (int k = 0; k < 4; k++)
                 {
                     var c = new Vector3(spots[k].x, spots[k].y, 0f);
@@ -613,10 +614,11 @@ namespace MobileIdleBuilder
             var cfg = AtomStructure.Config(z);
             int period = Mathf.Max(1, cfg.period);
             float core = EnergyNucleusRadius(z);
-            Color hue = AtomStructure.RegimeColor(z);
+            Color hue = ColorBlindPalette.Regime(z);          // colour-blind mode swaps the regime colours (p3)
+            Color neutronMark = ColorBlindPalette.Neutron(Neutron);
             bool noble = AtomStructure.IsNoble(z);
 
-            StructureParts.AddMesh("Nucleus", root.transform, CachedMesh($"energy_nucleus_{z}_{isotopeMarks}", () =>
+            StructureParts.AddMesh("Nucleus", root.transform, CachedMesh($"energy_nucleus_{z}_{isotopeMarks}{ColorBlindPalette.Key}", () =>
             {
                 var b = new EnergyMeshBuilder();
                 b.Card(Vector3.zero, core * 4.5f, EnergyMeshBuilder.Heat(hue, 0.1f), 0.35f);
@@ -625,8 +627,8 @@ namespace MobileIdleBuilder
                 for (int i = 0; i < k; i++)
                 {
                     var p = new Vector3(core * 1.9f, (i - (k - 1) * 0.5f) * core * 1.4f, -0.005f);
-                    if (isotopeMarks > 0) b.Orb(p, core * 0.55f, Neutron, 0.5f, 1.8f);
-                    else b.Ring(p, core * 0.45f, Toward, Neutron, core * 0.2f, 0.4f, 0.95f, 24);
+                    if (isotopeMarks > 0) b.Orb(p, core * 0.55f, neutronMark, 0.5f, 1.8f);
+                    else b.Ring(p, core * 0.45f, Toward, neutronMark, core * 0.2f, 0.4f, 0.95f, 24);
                 }
                 return b.ToMesh($"Nucleus_{z}");
             }), BreatheGlowMaterial(), Vector3.zero);
