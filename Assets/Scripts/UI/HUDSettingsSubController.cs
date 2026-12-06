@@ -56,6 +56,14 @@ namespace MobileIdleBuilder
         private bool   _signingIn;
         private string _accountStatus;   // result of the last Settings sign-in, shown under the account
 
+        // Redeem Code (#569)
+        private Label         _redeemNote;
+        private VisualElement _redeemRow;
+        private TextField     _redeemInput;
+        private Button        _btnRedeem;
+        private Label         _redeemResult;
+        private string        _redeemStatus;
+
         private Button _btnClose;
 
         // ── Lifecycle ─────────────────────────────────────────────────────────
@@ -98,6 +106,7 @@ namespace MobileIdleBuilder
             if (_btnAppleSignIn      != null) _btnAppleSignIn.clicked          -= OnAppleSignIn;
             if (_btnPlayerName       != null) _btnPlayerName.clicked           -= OnPlayerName;
             if (_btnDeleteAccount    != null) _btnDeleteAccount.clicked        -= OnDeleteAccount;
+            if (_btnRedeem           != null) _btnRedeem.clicked               -= OnRedeem;
             PlayerNameService.OnNameChanged -= OnNameChanged;
         }
 
@@ -155,6 +164,11 @@ namespace MobileIdleBuilder
             SignInButtonStyle.Apply(_btnAppleSignIn, AccountProvider.Apple);
             _btnPlayerName        = root.Q<Button>("btn-player-name");
             _btnDeleteAccount     = root.Q<Button>("btn-delete-account");
+            _redeemNote           = root.Q<Label>("redeem-note");
+            _redeemRow            = root.Q<VisualElement>("redeem-row");
+            _redeemInput          = root.Q<TextField>("redeem-input");
+            _btnRedeem            = root.Q<Button>("btn-redeem");
+            _redeemResult         = root.Q<Label>("redeem-result");
 
             if (_versionLabel != null) _versionLabel.text = VersionLabel.Format();
         }
@@ -191,6 +205,7 @@ namespace MobileIdleBuilder
             if (_btnAppleSignIn      != null) _btnAppleSignIn.clicked          += OnAppleSignIn;
             if (_btnPlayerName       != null) _btnPlayerName.clicked           += OnPlayerName;
             if (_btnDeleteAccount    != null) _btnDeleteAccount.clicked        += OnDeleteAccount;
+            if (_btnRedeem           != null) _btnRedeem.clicked               += OnRedeem;
             PlayerNameService.OnNameChanged += OnNameChanged;
             BuildLanguageButtons();
         }
@@ -388,6 +403,48 @@ namespace MobileIdleBuilder
                 _btnDeleteAccount.SetEnabled(!_deleting && !_signingIn);
                 _btnDeleteAccount.text = _deleting ? Loc.Ui("Deleting account...") : Loc.Ui("Delete account");
             }
+            RefreshRedeem(kind);
+        }
+
+        // ── Redeem Code (#569) ────────────────────────────────────────────────
+
+        /// <summary>Signed-in accounts get the code field; a guest gets the sign-in line (the buttons are just above).</summary>
+        private void RefreshRedeem(CloudAccountKind kind)
+        {
+            bool can = RedeemCodeService.CanRedeem(kind);
+            HUDController.SetElementVisible(_redeemRow, can);
+            if (_redeemNote != null)
+            {
+                _redeemNote.text = AccountSuspension.IsSuspended
+                    ? Loc.Ui("Your account is suspended, so codes can't be redeemed.")
+                    : RedeemCodeService.SignInLine;
+                HUDController.SetElementVisible(_redeemNote, !can);
+            }
+            if (_btnRedeem != null)
+            {
+                _btnRedeem.SetEnabled(can && !RedeemCodeService.Busy && !_signingIn && !_deleting);
+                _btnRedeem.text = RedeemCodeService.Busy ? Loc.Ui("Checking...") : Loc.Ui("Redeem");
+            }
+            if (_redeemResult != null)
+            {
+                _redeemResult.text = _redeemStatus ?? "";
+                HUDController.SetElementVisible(_redeemResult, can && !string.IsNullOrEmpty(_redeemStatus));
+            }
+        }
+
+        private async void OnRedeem()
+        {
+            if (RedeemCodeService.Busy || _redeemInput == null) return;
+            string code = _redeemInput.value;
+            if (string.IsNullOrWhiteSpace(code)) return;
+            _redeemStatus = null;
+            var task = RedeemCodeService.RedeemAsync(code);
+            RefreshAccount();   // shows "Checking..." while the call runs
+            string line = await task;
+            if (this == null) return;
+            if (line != null) _redeemStatus = line;
+            if (line != null && RedeemCodeService.LastSucceeded) _redeemInput.SetValueWithoutNotify("");
+            RefreshAccount();
         }
 
         /// <summary>The account row's status line while the account is suspended (AccountSuspension).</summary>

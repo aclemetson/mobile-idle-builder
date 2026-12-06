@@ -459,6 +459,22 @@ namespace MobileIdleBuilder
             Emit("pve_league", p);
         }
 
+        /// <summary>
+        /// A redeem code attempt (#569). <paramref name="result"/> is a RedeemResult (Ok, AlreadyUsed, Invalid, ...;
+        /// "Network" when the server was not reached). <paramref name="codeId"/> only for a real code (Ok /
+        /// AlreadyUsed): a mistyped code is never sent. Cosmetics are joined with commas.
+        /// </summary>
+        public void RecordCodeRedeemed(string result, string codeId, long crystals, string cosmetics)
+        {
+            if (!ShouldRecord) return;
+            var p = NewParams();
+            p["result"]          = result ?? "";
+            p["code_id"]         = codeId ?? "";
+            p["reward_crystals"] = crystals;
+            p["cosmetics"]       = cosmetics ?? "";
+            Emit("code_redeemed", p);
+        }
+
         /// <summary>The player opened a feedback channel. <paramref name="source"/>: <c>settings_email</c>, <c>settings_discord</c>.</summary>
         public void RecordFeedbackOpened(string source)
         {

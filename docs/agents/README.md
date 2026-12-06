@@ -27,6 +27,7 @@ Layered, token-efficient context for AI coding sessions on this repo. Read this 
 | rewarded ads, ad SDK, LevelPlay go-live | `../runbooks/levelplay-ads-setup.md` |
 | PvE tournaments, leagues, player names, item stars, Cloud Code module | `tasks/feature-pve-tournaments.md` + `../runbooks/pve-backend-setup.md` |
 | player support in the Unity Cloud dashboard (ban, delete, logs), account deletion | `../runbooks/player-support.md` + `tasks/feature-account-deletion.md` |
+| redeem codes (Settings > Redeem Code, making codes, `RedeemCode` Cloud Code) | `tasks/feature-redeem-codes.md` + `../runbooks/redeem-codes.md` |
 | sign-in providers (Google, Sign in with Apple), account linking | `save-system.md` (Cross-device saves) + `tasks/feature-sign-in-with-apple.md` + `../runbooks/sign-in-with-apple-setup.md` |
 | any code change (before committing) | `testing.md` |
 | AI playtests (agent plays in the Editor via MCP), playtest briefs, fixtures, `playtest_*` tools | `../../Playtests/README.md` |
@@ -45,6 +46,7 @@ Each task file opens with its own Required-reading line and a Status line; updat
 | `tasks/feature-chem-cycles.md` — Chemistry cycles (water, methane, nitrogen, methanol, photosynthesis) + Storage building (all worlds), loop pay 1.5x wage | built 2026-11-28, PRs #621-#625 (stacked) into integration/2026-11-28b; later cycles not yet played | XL (5 PRs) |
 | `tasks/feature-sign-in-with-apple.md` — Sign in with Apple on iOS (#564): link/switch like Google, Settings button, Cloud Code token revocation on account deletion | in progress 2026-11-29 | M (2 PRs) |
 | `tasks/feature-account-deletion.md` — Settings "Delete account" (store requirement) + Cloud Code `DeleteMyData` | built on feat/account-deletion, on-device check pending | M |
+| `tasks/feature-redeem-codes.md` — Settings > Redeem Code (#569): server-checked codes, once per account on every device, sign-in required, `scripts/redeem_codes.py` | built 2026-12-06 on feat/569-redeem-codes; module deploy + device check pending | S-M |
 
 ### Done (`tasks/archive/`)
 
