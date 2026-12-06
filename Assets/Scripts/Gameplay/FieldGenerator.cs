@@ -91,6 +91,21 @@ namespace MobileIdleBuilder
 
         void OnDestroy() { _fieldMap.Clear(); _instanceMap.Clear(); } // clean up between Play sessions in the editor
 
+        void OnEnable()  => SettingsService.AccessibilityChanged += OnAccessibilityChanged;
+        void OnDisable() => SettingsService.AccessibilityChanged -= OnAccessibilityChanged;
+
+        // Colour-blind mode (p3): every field tile shows its symbols, or none. Hidden fields get theirs too.
+        private void OnAccessibilityChanged(SettingsData s)
+        {
+            if (s == null || gridRenderer == null) return;
+            foreach (var kv in _instanceMap)
+            {
+                if (kv.Value == null) continue;
+                if (s.colorBlindMode) ItemLabels.AttachField(kv.Value.gameObject, kv.Value.Field, gridRenderer.CellSize);
+                else                  ItemLabels.Remove(kv.Value.gameObject);
+            }
+        }
+
         /// <summary>
         /// Shows the fields on cells <paramref name="visible"/> accepts and hides the rest (P6: fields outside the
         /// build area are not shown until Grid Expansion opens their cells). A hidden field keeps its place in the
@@ -570,6 +585,8 @@ namespace MobileIdleBuilder
 
             // Per-field tap cooldown + radial countdown wheel (built lazily on first cooldown).
             go.AddComponent<FieldCooldownIndicator>();
+
+            if (ColorBlindPalette.Enabled) ItemLabels.AttachField(go, fieldSO, cs);
 
             // Outside the build area: hidden until Grid Expansion opens the cell (GridRenderer re-shows it then).
             if (!gridRenderer.IsBuildable(x, y)) go.SetActive(false);

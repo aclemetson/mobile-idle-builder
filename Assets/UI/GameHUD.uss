@@ -742,6 +742,12 @@
     border-color: var(--color-primary);
 }
 
+/* Settings > Text size choices (p3): each "Aa" is drawn at its own step's size, in px so it never scales. */
+.text-size-btn--0 { font-size: 11px; }
+.text-size-btn--1 { font-size: 14px; }
+.text-size-btn--2 { font-size: 18px; }
+.text-size-btn--3 { font-size: 22px; }
+
 .quality-btn--active {
     border-color: var(--color-primary);
     background-color: rgba(0, 229, 255, 0.18);

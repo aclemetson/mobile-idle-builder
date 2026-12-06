@@ -67,6 +67,20 @@ namespace MobileIdleBuilder
         public void SetInvertTilt(bool on)           { _current.invertTilt = on; Save(); }
         public void SetShowProgressBars(bool on)     { _current.showProgressBars = on; Save(); }
 
+        // ── Accessibility (p3) ────────────────────────────────────────────
+
+        /// <summary>
+        /// Raised after a text-size, haptics or colour-blind change (and after <see cref="ResetToDefaults"/>), so the
+        /// HUD, belts and fields can redraw. Static so a listener can subscribe before the service exists.
+        /// </summary>
+        public static event Action<SettingsData> AccessibilityChanged;
+
+        public void SetTextSize(int step)            { _current.textSize = TextSize.Clamp(step); Save(); RaiseAccessibility(); }
+        public void SetHaptics(bool on)              { _current.haptics = on; Save(); RaiseAccessibility(); }
+        public void SetColorBlindMode(bool on)       { _current.colorBlindMode = on; Apply(); Save(); RaiseAccessibility(); }
+
+        void RaiseAccessibility() => AccessibilityChanged?.Invoke(_current);
+
         /// <summary>
         /// Drops every setting back to its default and applies it. This service survives scene loads,
         /// so a save wipe must reset it explicitly — otherwise the old preferences stay in memory and
@@ -76,6 +90,7 @@ namespace MobileIdleBuilder
         {
             _current = new SettingsData();
             Apply();
+            RaiseAccessibility();
         }
 
         // ── Internal ──────────────────────────────────────────────────────
@@ -83,6 +98,7 @@ namespace MobileIdleBuilder
         void Apply()
         {
             AudioListener.volume = _current.masterVolume;
+            ColorBlindPalette.Enabled = _current.colorBlindMode;
             // The project has fewer quality levels than the 0-2 the settings model assumes (default 2 is
             // out of range): leave the platform default alone rather than forcing another level.
             if (_current.graphicsQuality >= 0 && _current.graphicsQuality < QualitySettings.names.Length)

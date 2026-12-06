@@ -96,11 +96,17 @@ namespace MobileIdleBuilder
         }
     }
 
-    /// <summary>Short entry point for game code: <c>Sfx.Play(SfxId.Tap)</c>. Silent until the service exists.</summary>
+    /// <summary>
+    /// Short entry point for game code: <c>Sfx.Play(SfxId.Tap)</c>. Silent until the service exists. Key moments
+    /// also vibrate (<see cref="HapticMap"/>, p3), whatever the volume.
+    /// </summary>
     public static class Sfx
     {
-        public static void Play(SfxId id, float pitch = 1f, float volumeScale = 1f) =>
+        public static void Play(SfxId id, float pitch = 1f, float volumeScale = 1f)
+        {
             SfxService.Instance?.PlayOne(id, pitch, volumeScale);
+            Haptics.ForSfx(id);
+        }
 
         /// <summary>Plays <paramref name="id"/> and keeps <paramref name="covered"/> quiet for its repeat limit.</summary>
         public static void PlayInstead(SfxId id, SfxId covered)

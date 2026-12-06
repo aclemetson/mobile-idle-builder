@@ -21,5 +21,10 @@ namespace MobileIdleBuilder
         // ── Camera ────────────────────────────────────────────────────────────
         public float panSensitivity = 1f;     // multiplier on map-drag speed (0.5 = slow .. 2 = fast)
         public bool  invertTilt      = false;  // flip the vertical (tilt/pitch) drag direction
+
+        // ── Accessibility (p3) ────────────────────────────────────────────────
+        public int   textSize        = TextSize.Normal;  // 0 Small, 1 Normal, 2 Large, 3 Extra large (TextSize)
+        public bool  haptics         = true;   // vibrate at key moments (HapticMap)
+        public bool  colorBlindMode  = false;  // item symbols on belts and fields + safe item colours (ColorBlindPalette)
     }
 }
