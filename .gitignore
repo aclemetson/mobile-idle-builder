@@ -145,6 +145,7 @@ scripts/chem_buildings/renders/
 scripts/physics_energy/renders/
 scripts/bio_buildings/renders/
 scripts/chem_matter/renders/
+scripts/app_icon/renders/
 
 # PvE Cloud Code module build output
 /CloudCode/**/bin/

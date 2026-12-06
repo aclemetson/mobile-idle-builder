@@ -2,8 +2,9 @@
 
     python scripts/store/feature_graphic.py [--font-dir DIR] [--out PATH]
 
-Layout: the icon's atom-in-a-ring on the left, the game name and tagline on the right, on a starfield that
-matches the icon's background. Text uses Inter (SIL Open Font License), which ships with the Unity Editor.
+Layout: the icon's quark triplet (red/green/blue colour charge fusing into a proton) on the left, the game
+name and tagline on the right, on a starfield that matches the icon's backdrop. The icon and its backdrop are
+rendered by scripts/app_icon/mockup_icons.py (export_final). Text uses Inter (SIL Open Font License), which ships with the Unity Editor.
 Keep the title and atom inside the middle ~80% (Play crops and overlays the edges in some placements).
 """
 import argparse
@@ -15,6 +16,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
 ICON = ROOT / "Assets/Art/Icons/quantum_foundry_icon_1024.png"
+BACKDROP = ROOT / "scripts/app_icon/renders/final/backdrop.png"   # the icon's backdrop with no subject
 DEFAULT_FONTS = Path(r"C:/Program Files/Unity/Hub/Editor/6000.3.6f1/Editor/Data/Resources/Fonts")
 DEFAULT_OUT = ROOT / "docs/store/feature-graphic.png"
 
@@ -28,11 +30,11 @@ WARM_WHITE = (255, 244, 222)
 ICE = (196, 232, 240)
 
 
-def background(icon: Image.Image, centre) -> Image.Image:
-    # The icon's radial vignette (navy behind the atom, near-black at the corners), re-centred on the atom so
-    # the pasted icon disc blends in. Then a sprinkle of stars like the icon's.
-    inner = icon.getpixel((512, 200))
-    outer = icon.getpixel((20, 20))
+def background(backdrop: Image.Image, centre) -> Image.Image:
+    # The icon's radial vignette (lighter navy in the middle, near-black at the corners), re-centred on the
+    # emblem so the pasted icon disc blends in. Then a sprinkle of stars like the icon's.
+    inner = backdrop.resize((64, 64), Image.BOX).getpixel((32, 32))
+    outer = backdrop.resize((64, 64), Image.BOX).getpixel((1, 1))
     bg = Image.new("RGB", (W, H))
     px = bg.load()
     cx, cy = centre
@@ -51,14 +53,15 @@ def background(icon: Image.Image, centre) -> Image.Image:
     return bg
 
 
-def atom(icon: Image.Image, size: int) -> Image.Image:
-    # The ring sits on a ~380 px radius; crop a little outside it and feather the edge into the background.
-    crop = icon.crop((112, 112, 912, 912)).resize((size, size), Image.LANCZOS).convert("RGBA")
+def emblem(icon: Image.Image, size: int) -> Image.Image:
+    # The quark triplet fills ~92% of the icon's half-width: take the whole icon and feather a circle into
+    # the background.
+    crop = icon.resize((size, size), Image.LANCZOS).convert("RGBA")
     mask = Image.new("L", (size, size), 0)
     d = ImageDraw.Draw(mask)
-    pad = int(size * 0.02)
+    pad = int(size * 0.1)   # wide feather: the icon's corners are darker than the banner's vignette
     d.ellipse((pad, pad, size - pad, size - pad), fill=255)
-    mask = mask.filter(ImageFilter.GaussianBlur(size * 0.02))
+    mask = mask.filter(ImageFilter.GaussianBlur(size * 0.07))
     crop.putalpha(mask)
     return crop
 
@@ -75,12 +78,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--font-dir", type=Path, default=DEFAULT_FONTS)
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    ap.add_argument("--icon", type=Path, default=ICON)
+    ap.add_argument("--backdrop", type=Path, default=BACKDROP)
     args = ap.parse_args()
 
-    icon = Image.open(ICON).convert("RGB")
-    a = atom(icon, 380)
-    ax, ay = 104, (H - a.height) // 2
-    img = background(icon, (ax + a.width // 2, ay + a.height // 2)).convert("RGBA")
+    icon = Image.open(args.icon).convert("RGB")
+    a = emblem(icon, 400)
+    ax, ay = 94, (H - a.height) // 2
+    img = background(Image.open(args.backdrop).convert("RGB"), (ax + a.width // 2, ay + a.height // 2)).convert("RGBA")
     img.alpha_composite(a, (ax, ay))
 
     semibold = ImageFont.truetype(str(args.font_dir / "Inter-SemiBold.ttf"), 76)

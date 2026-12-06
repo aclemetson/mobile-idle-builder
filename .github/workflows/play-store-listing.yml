@@ -1,0 +1,53 @@
+name: Play Store Listing Graphics
+
+# Uploads docs/store/icon-512.png (hi-res icon) and docs/store/feature-graphic.png to the Google Play listing (en-US)
+# through the Play Developer API (scripts/store/play_listing_images.py). Run it after a PR that changes those files
+# reaches main; the in-app launcher icon ships with the next build, this updates the store page itself.
+#
+#   gh workflow run "Play Store Listing Graphics" -f dry_run=true     # validate only
+#   gh workflow run "Play Store Listing Graphics" -f dry_run=false    # publish
+#
+# Waits for approval on the protected `production` environment. The GOOGLE_PLAY_JSON_KEY service account needs the
+# Play Console permission "Manage store presence". The App Store icon needs nothing here: it comes from the build.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Upload into an edit, validate it, then discard it
+        type: boolean
+        default: true
+
+concurrency:
+  group: play-store-listing
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    name: Upload store graphics (dry run ${{ inputs.dry_run }})
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            scripts/store
+            docs/store
+          persist-credentials: false
+
+      - name: Install the Play API client
+        run: python3 -m pip install --quiet google-api-python-client==2.187.0 google-auth==2.43.0
+
+      - name: Upload
+        env:
+          GOOGLE_PLAY_JSON_KEY: ${{ secrets.GOOGLE_PLAY_JSON_KEY }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            python3 scripts/store/play_listing_images.py --dry-run
+          else
+            python3 scripts/store/play_listing_images.py
+          fi

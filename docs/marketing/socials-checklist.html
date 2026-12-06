@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantum Foundry Marketing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE work: a launch tracker the owner ticks off every week
+   IDEA a production belt: every marketing task is a particle riding the belt toward global launch, milestones are stations
+   PICTURE the launch belt, Dec 2026 to Jun 2027, stations at the five dates, a particle per task, lit when done
+   COLOUR white / near-black ground, graphite belt, warm field glow, electron blue for done, proton red for late
+   TYPE Exo 2 (the game's own font) + Inter
+   LAYOUT title and three figures across the top, belt full width, then socials grid, then the phase checklist in one column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0f14);--ink:light-dark(#14161b,#eceef3);--mute:light-dark(#5b6170,#9aa1b1);--line:light-dark(#e3e5ea,#252a35);--panel:light-dark(#f4f5f8,#151922);--belt:light-dark(#2a2e37,#1b1f29);--glow:light-dark(#ffd98a,#ffd98a);--done:light-dark(#2457e6,#6f9bff);--late:light-dark(#d1343a,#ff6b70);--field:#10131b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Exo 2",Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,48px);font-weight:800;text-wrap:balance}
+h2{font-size:28px;font-weight:700}
+h3{font-size:19px;font-weight:700}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:end}
+.lede{color:var(--mute);max-width:62ch;margin:10px 0 0}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.fg{background:var(--panel);border-radius:10px;padding:12px 14px}
+.fg b{display:block;font:800 clamp(26px,3.4vw,36px)/1 "Exo 2",sans-serif;white-space:nowrap}
+.fg span{color:var(--mute);font-size:13px}
+.beltband{background:var(--field);color:#eceef3;padding:18px max(5vw,16px) 10px}
+.fig{position:relative;min-height:250px;max-width:1240px;margin:0 auto}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:600 13px Inter,sans-serif;fill:#d9dde6}
+.key{max-width:1240px;margin:6px auto 0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:#aab1c0}
+.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.nav a{color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px}
+.nav a:hover{border-color:var(--mute)}
+.sec{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.sec p{margin:6px 0 0;color:var(--mute);max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.card.live{border-color:var(--done)}
+.card .hd{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.card small{color:var(--mute);font-size:13px}
+.card .role{font-size:14px;margin:0}
+.pri{font-size:12px;font-weight:600;border-radius:999px;padding:2px 8px;background:var(--panel);white-space:nowrap}
+.pri.p1{background:color-mix(in srgb,var(--glow) 45%,var(--panel))}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+input,select,button{font:inherit;font-size:16px;color:var(--ink)}
+input,select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+select{width:auto}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--done);outline-offset:2px}
+.bios{margin-top:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.bio{background:var(--panel);border-radius:12px;padding:14px}
+.bio p{margin:6px 0 10px;font-size:15px}
+.bio .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--mute);font-size:13px}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:8px;min-height:40px;padding:6px 14px;cursor:pointer}
+.btn:hover{border-color:var(--mute)}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters button{border:1px solid var(--line);background:var(--bg);border-radius:999px;min-height:40px;padding:6px 14px;cursor:pointer;font-size:14px}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.phase{margin-top:26px}
+.ph{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:8px}
+.ph .when{color:var(--mute);font-size:14px;white-space:nowrap}
+.ph .goal{grid-column:1/-1;color:var(--mute);font-size:14px;margin:0}
+.meter{grid-column:1/-1;height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:4px}
+.meter i{display:block;height:100%;background:var(--done)}
+ul.items{list-style:none;margin:0;padding:0}
+.it{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
+.chk{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--bg);cursor:pointer;display:grid;place-items:center;padding:0}
+.chk svg{width:20px;height:20px;opacity:0}
+.it.done .chk{background:var(--done);border-color:var(--done)}
+.it.done .chk svg{opacity:1}
+.it.done .t{text-decoration:line-through;color:var(--mute)}
+.t{font-weight:600}
+.d{color:var(--mute);font-size:14px;margin-top:2px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tag{font-size:12px;border-radius:6px;padding:2px 8px;background:var(--panel);white-space:nowrap}
+.tag.you{background:color-mix(in srgb,var(--glow) 40%,var(--panel))}
+.tag.claude{background:color-mix(in srgb,var(--done) 18%,var(--panel))}
+.tag.new{border:1px dashed var(--mute);background:transparent}
+.due{font-size:14px;white-space:nowrap;text-align:right;color:var(--mute);padding-top:10px}
+.due.late{color:var(--late);font-weight:600}
+.status{font-size:13px;color:var(--mute)}
+.empty{color:var(--mute);padding:12px 0}
+footer{color:var(--mute);font-size:13px}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.it{grid-template-columns:44px minmax(0,1fr)}.due{grid-column:2;text-align:left;padding-top:0}.fig{min-height:220px}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap top">
+    <div>
+      <h1>Quantum Foundry socials and marketing checklist</h1>
+      <p class="lede">Every task from the marketing plan (#531) and the launch schedule's marketing lane, laid out as a belt toward global launch on 27 May 2027. Tick items off as you go; ticks and handles save for everyone who opens this page.</p>
+      <nav class="nav" aria-label="Sections"><a href="#socials">Socials</a><a href="#bios">Bio kit</a><a href="#checklist">Checklist</a></nav>
+    </div>
+    <div class="figs" aria-live="polite">
+      <div class="fg"><b id="fDone">0/0</b><span>tasks done</span></div>
+      <div class="fg"><b id="fHandles">0/0</b><span>handles claimed</span></div>
+      <div class="fg"><b id="fDays">0</b><span>days to closed beta</span></div>
+    </div>
+  </div>
+</header>
+
+<section class="beltband" aria-label="Launch belt">
+  <div class="fig" id="belt"><svg id="beltSvg" role="img" aria-label="Timeline of marketing tasks from December 2026 to June 2027 with launch milestones"></svg></div>
+  <div class="key"><span><i style="background:#6f9bff"></i>done</span><span><i style="border:2px solid #ffd98a"></i>open</span><span><i style="background:#ff6b70"></i>past due</span><span>Stations are the launch-schedule dates</span></div>
+</section>
+
+<main>
+<section class="band" id="socials">
+  <div class="wrap">
+    <div class="sec">
+      <div><h2>Socials</h2><p>One handle everywhere if it is free: <b>@quantumfoundry</b>, then <b>@quantumfoundrygame</b> as the fallback. Claim all of them this week even the ones you won't post on yet, so nobody else takes the name. Set the status and handle here as you go.</p></div>
+      <span class="status" id="syncNote">Loading saved progress…</span>
+    </div>
+    <div class="grid" id="socialGrid"></div>
+  </div>
+</section>
+
+<section class="band" id="bios" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec"><div><h2>Bio kit</h2><p>Copy-ready profile text, drawn from the store listing. Swap the Discord line for the invite link once the vanity URL is set.</p></div></div>
+    <div class="bios" id="bioList"></div>
+  </div>
+</section>
+
+<section class="band" id="checklist" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec">
+      <div><h2>Checklist by phase</h2><p>Dates follow <code>docs/launch-schedule.html</code>. Items marked <span class="tag new">suggested</span> are not in the plan or the schedule yet: say yes or cut them.</p></div>
+      <div class="filters" role="group" aria-label="Filter tasks">
+        <button data-f="all" aria-pressed="true">All</button>
+        <button data-f="you" aria-pressed="false">Yours</button>
+        <button data-f="claude" aria-pressed="false">Claude's</button>
+        <button data-f="open" aria-pressed="false">Open only</button>
+      </div>
+    </div>
+    <div id="phases"></div>
+  </div>
+</section>
+
+<footer class="band" style="padding-top:0"><div class="wrap">Sources: docs/marketing/marketing-plan.md, docs/launch-schedule.html (rows k1 to k8), docs/store/store-listing.md. Profile image sizes change often: check each platform's current spec before exporting.</div></footer>
+</main>
+
+<script>
+{
+const D=(y,m,d)=>new Date(y,m-1,d);
+const START=D(2026,12,1),END=D(2027,6,7);
+const MS=[["Closed beta",D(2027,1,18),"Closed β"],["Open beta",D(2027,2,22),"Open β"],["Content lock",D(2027,3,26),"Lock"],["Soft launch",D(2027,4,5),"Soft"],["Global launch",D(2027,5,27),"Global"]];
+
+const SOCIALS=[
+ {id:"tiktok",n:"TikTok",p:1,role:"Main clip channel: belts, fusion, satisfying factory loops. 2 to 3 a week.",spec:"Avatar 200x200 min · bio 80 chars",init:"todo"},
+ {id:"youtube",n:"YouTube",p:1,role:"Shorts from the same clips, plus the trailer and the Play store promo video.",spec:"Avatar 800x800 · banner 2560x1440 (safe 1546x423)",init:"todo"},
+ {id:"instagram",n:"Instagram",p:1,role:"Reels cross-post; also unlocks Threads and a Meta business account.",spec:"Avatar 320x320 · bio 150 chars",init:"todo"},
+ {id:"reddit",n:"Reddit",p:1,role:"u/ dev account for Feedback Friday and launch posts. Consider claiming r/QuantumFoundry too.",spec:"Avatar 256x256 · banner 1920x384",init:"todo"},
+ {id:"domain",n:"Domain + press email",p:1,role:"quantumfoundry domain (if free) for the press kit and link hub, plus a press@ address for pitches.",spec:"Point at GitHub Pages; email forwarding is enough",init:"todo"},
+ {id:"x",n:"X",p:2,role:"Indie dev and press contacts; screenshot Saturday, devlog threads.",spec:"Avatar 400x400 · header 1500x500",init:"todo"},
+ {id:"bluesky",n:"Bluesky",p:2,role:"Active gamedev crowd; cross-post the same devlog posts as X.",spec:"Avatar 1000x1000 · banner 3000x1000",init:"todo"},
+ {id:"threads",n:"Threads",p:3,role:"Comes with Instagram. Hold the name; post only when there is time.",spec:"Uses the Instagram profile",init:"todo"},
+ {id:"facebook",n:"Facebook page",p:3,role:"Not for posting. Needed later if the soft-launch paid test runs on Meta.",spec:"Avatar 320x320 · cover 851x315",init:"todo"},
+ {id:"discord",n:"Discord",p:1,role:"Home for testers and fans: sign-ups, patch notes, league results.",spec:"Live (#533)",init:"live"}
+];
+const STATUSES=[["todo","To claim"],["claimed","Claimed"],["profile","Profile done"],["live","Posting"]];
+
+const BIOS=[
+ {n:"Short (TikTok, X, Bluesky)",t:"Build matter itself. An idle factory from quarks to atoms, molecules and life. Closed beta Jan 2027."},
+ {n:"Medium (Instagram, Threads, Reddit)",t:"Quantum Foundry: an idle factory game where you build matter itself. Harvest quarks, fuse atoms, bond molecules, power a Dyson Sphere. Closed beta January 2027. Join the Discord to play first."},
+ {n:"Long (YouTube About, Facebook)",t:"Start with a handful of quarks and electrons. End with a Dyson Sphere. Quantum Foundry is an idle factory game for Android and iOS where every building shows the physics it performs: fusion, decay chains and chemical reactions happen right on your belts. Devlogs, factory clips and patch notes here. Closed beta opens January 2027; join the Discord for an invite."},
+ {n:"Pinned first post",t:"I'm building Quantum Foundry, an idle factory game where you build matter itself, from quarks to atoms to molecules. Every machine shows the real physics it performs. Follow along for factory clips every week, and join the Discord if you want into the closed beta in January."}
+];
+
+// who: you | claude | both. src: plan/schedule reference. s: suggested (not in plan or schedule)
+const PHASES=[
+ {id:"f",n:"Foundations",when:"5 to 18 Dec",goal:"Own the name everywhere and start the clip habit.",items:[
+  {id:"handles",t:"Claim the handle on every platform",d:"Work through the Socials cards above; priority 1 first.",who:"you",due:D(2026,12,18),src:"k2"},
+  {id:"domain",t:"Register the domain and set up a press@ email",d:"Needed by the press kit page and every pitch.",who:"you",due:D(2026,12,18),src:"plan wk1"},
+  {id:"icon",t:"New app icon and avatar in the energy look",d:"3 to 4 Blender concepts judged at 48px and in a circle crop; you pick one. Then the in-game build icons in a PR. Feature graphic is redone with the k3 screenshots.",who:"both",due:D(2026,12,11),s:1},
+  {id:"brandkit",t:"Profile pictures and banners for each platform",d:"From the new icon, at the sizes on each card.",who:"claude",due:D(2026,12,13),s:1},
+  {id:"linkhub",t:"Link hub page (store links, Discord, socials)",d:"One page every bio links to; GitHub Pages next to the press kit.",who:"claude",due:D(2026,12,13),s:1},
+  {id:"capture",t:"Clip capture script for the Editor",d:"Three camera paths: belt close-up, fusion building, factory zoom-out.",who:"claude",due:D(2026,12,11),src:"plan wk1"},
+  {id:"clips1",t:"Record and post the first 2 clips",d:"Claude drafts captions and hooks; you post.",who:"both",due:D(2026,12,13),src:"plan wk1"},
+  {id:"signup",t:"Beta sign-up form and pinned Discord post",d:"Device, platform, idle games played, Discord handle.",who:"claude",due:D(2026,12,13),src:"plan wk1"},
+  {id:"incentive",t:"Decide the tester incentive",d:"Crystal code (#569), a Discord role, a title, or a mix.",who:"you",due:D(2026,12,13),src:"plan wk2"}
+ ]},
+ {id:"b",n:"Build in public",when:"7 Dec to 18 Jan",goal:"First followers and 50 beta sign-ups before closed beta.",items:[
+  {id:"cadence",t:"Clips 2 to 3 a week, every week to launch",d:"Proton-making, satisfying belts, weekly 'what I changed' devlog.",who:"both",due:D(2027,5,27),src:"k1",ongoing:1},
+  {id:"calendar",t:"Posting calendar for the next 4 weeks",d:"Which clip goes where and when; reuse each clip on every channel.",who:"claude",due:D(2026,12,18),s:1},
+  {id:"ffpost",t:"Draft the r/incremental_games Feedback Friday post",d:"You post once the closed beta build is ready.",who:"claude",due:D(2026,12,18),src:"plan wk2"},
+  {id:"recruit",t:"Recruiting post on Discord and Reddit with the sign-up form",d:"",who:"you",due:D(2026,12,20),src:"plan wk3"},
+  {id:"clipreview",t:"Review clip numbers: which hook worked?",d:"Note the winner in the marketing plan and repeat its format.",who:"both",due:D(2026,12,20),src:"plan wk3"},
+  {id:"shotlist",t:"Trailer shot list and a rough cut from clips so far",d:"",who:"claude",due:D(2026,12,27),src:"plan wk4"},
+  {id:"signups50",t:"Reach 50 beta sign-ups",d:"Keeps 20+ active testers and meets Play's 12 testers for 14 days rule.",who:"both",due:D(2027,1,15),src:"plan metrics"}
+ ]},
+ {id:"c",n:"Closed beta",when:"18 Jan to 22 Feb",goal:"Testers who match the audience; first word of mouth.",items:[
+  {id:"invite",t:"Invite the first 20 to 50 testers",d:"Play closed track and TestFlight external.",who:"you",due:D(2027,1,18),src:"plan wk4"},
+  {id:"weekly",t:"Weekly 'what we changed' post in Discord",d:"#patch-notes is automated; add a human summary.",who:"both",due:D(2027,2,22),src:"plan wk4",ongoing:1},
+  {id:"creators",t:"Build the creator list (idle YouTubers and streamers)",d:"Mid-size idle and factory channels, with contact routes.",who:"claude",due:D(2027,2,19),s:1},
+  {id:"screens",t:"Store screenshots from a late save, with captions",d:"6 to 8: belts, fusion, periodic table, worlds, leagues, Dyson Sphere.",who:"you",due:D(2027,2,19),src:"k3"},
+  {id:"presskit",t:"Press kit page",d:"Fact sheet, description, screenshots, logo, trailer slot, contact.",who:"claude",due:D(2027,2,19),src:"k4"},
+  {id:"prereg",t:"Google Play pre-registration",d:"Collects installs from clip viewers before the store page is open.",who:"you",due:D(2027,2,22),s:1}
+ ]},
+ {id:"o",n:"Open beta",when:"22 Feb to 5 Apr",goal:"A store page people find; first press and creators.",items:[
+  {id:"aso",t:"Store listing experiments: icon and short description",d:"Play Console store listing experiments.",who:"you",due:D(2027,3,26),src:"k5",ongoing:1},
+  {id:"bigsubs",t:"Open beta posts on r/AndroidGaming and r/iosgaming",d:"Read each sub's self-promo rules first.",who:"you",due:D(2027,2,24),src:"plan §2"},
+  {id:"pressob",t:"Press pitch batch for open beta",d:"Claude drafts the pitch and list; you send from the press address.",who:"both",due:D(2027,3,5),src:"plan §2"},
+  {id:"outreach",t:"Creator outreach with beta access",d:"",who:"you",due:D(2027,4,2),src:"k6"},
+  {id:"trailer",t:"Trailer, 30 to 45 seconds",d:"Also the Play promo video and the press kit video.",who:"both",due:D(2027,3,26),src:"k7"},
+  {id:"featuring",t:"Featuring nominations to Google Play and the App Store",d:"Submit well ahead of global launch; both stores ask for lead time.",who:"you",due:D(2027,3,26),src:"plan §4"},
+  {id:"discord100",t:"Reach 100 Discord members",d:"",who:"both",due:D(2027,3,26),src:"plan metrics"}
+ ]},
+ {id:"s",n:"Soft launch",when:"5 Apr to 27 May",goal:"Measure cost per install against revenue per player.",items:[
+  {id:"paid",t:"Capped paid install test on one network",d:"$200 to $500 proposed; you decide if it runs at all.",who:"you",due:D(2027,4,30),src:"plan §5"},
+  {id:"keywords",t:"ASO keyword iteration",d:"",who:"both",due:D(2027,5,10),src:"plan §4"},
+  {id:"reviews",t:"Reply to store reviews",d:"",who:"you",due:D(2027,5,27),src:"plan §4",ongoing:1},
+  {id:"metrics",t:"Weekly metrics summary",d:"UGS Analytics and Play Console exports.",who:"claude",due:D(2027,5,27),src:"plan §6",ongoing:1}
+ ]},
+ {id:"g",n:"Global launch",when:"17 May to 4 Jun",goal:"The biggest single push.",items:[
+  {id:"launchpress",t:"Launch press batch",d:"",who:"both",due:D(2027,5,24),src:"k8"},
+  {id:"launchposts",t:"Launch posts on every channel",d:"",who:"you",due:D(2027,5,27),src:"k8"},
+  {id:"launchleague",t:"Launch-week league event",d:"Set through cloud game data, not a build.",who:"both",due:D(2027,5,27),src:"plan §4"},
+  {id:"retro",t:"Launch retro: update the marketing plan",d:"What worked, what to keep doing after launch.",who:"both",due:D(2027,6,4),s:1}
+ ]}
+];
+const ALL=PHASES.flatMap(p=>p.items);
+
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=(()=>{const n=new Date();return D(n.getFullYear(),n.getMonth()+1,n.getDate())})();
+const fmt=d=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+const store={get(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch(e){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+let checks=store.get("qf-checks",{});
+let socials=store.get("qf-socials",{});
+let filter=store.get("qf-filter","all");
+let db=null;
+
+const sState=id=>socials[id]||{status:SOCIALS.find(s=>s.id===id).init,handle:""};
+const isLate=i=>!checks[i.id]&&!i.ongoing&&i.due<today;
+
+function figs(){
+  const n=ALL.filter(i=>checks[i.id]).length;
+  document.getElementById("fDone").textContent=n+"/"+ALL.length;
+  const h=SOCIALS.filter(s=>sState(s.id).status!=="todo").length;
+  document.getElementById("fHandles").textContent=h+"/"+SOCIALS.length;
+  document.getElementById("fDays").textContent=Math.max(0,Math.round((MS[0][1]-today)/864e5));
+}
+
+function renderSocials(){
+  document.getElementById("socialGrid").innerHTML=SOCIALS.map(s=>{const st=sState(s.id);return `
+  <div class="card${st.status==="live"?" live":""}">
+    <div class="hd"><h3>${s.n}</h3><span class="pri p${s.p}">Priority ${s.p}</span></div>
+    <p class="role">${s.role}</p>
+    <small>${s.spec}</small>
+    <div class="row2">
+      <input id="h-${s.id}" data-h="${s.id}" placeholder="@quantumfoundry" value="${esc(st.handle)}" aria-label="${s.n} handle" autocomplete="off">
+      <select id="s-${s.id}" data-s="${s.id}" aria-label="${s.n} status">${STATUSES.map(([v,l])=>`<option value="${v}"${v===st.status?" selected":""}>${l}</option>`).join("")}</select>
+    </div>
+  </div>`}).join("");
+}
+
+function renderBios(){
+  document.getElementById("bioList").innerHTML=BIOS.map((b,i)=>`
+  <div class="bio"><h3>${b.n}</h3><p id="bio-${i}">${esc(b.t)}</p>
+  <div class="meta"><span>${b.t.length} characters</span><button class="btn" data-copy="${i}">Copy</button></div></div>`).join("");
+}
+
+function renderPhases(){
+  const show=i=>filter==="all"||(filter==="open"&&!checks[i.id])||(filter==="you"&&(i.who==="you"||i.who==="both"))||(filter==="claude"&&(i.who==="claude"||i.who==="both"));
+  const who={you:'<span class="tag you">You</span>',claude:'<span class="tag claude">Claude</span>',both:'<span class="tag you">You</span><span class="tag claude">Claude</span>'};
+  document.getElementById("phases").innerHTML=PHASES.map(p=>{
+    const done=p.items.filter(i=>checks[i.id]).length,vis=p.items.filter(show);
+    return `<div class="phase"><div class="ph"><h3>${p.n}</h3><span class="when">${p.when} · ${done}/${p.items.length}</span><p class="goal">${p.goal}</p><div class="meter"><i style="width:${done/p.items.length*100}%"></i></div></div>
+    <ul class="items">${vis.length?vis.map(i=>`<li class="it${checks[i.id]?" done":""}">
+      <button class="chk" data-c="${i.id}" aria-pressed="${!!checks[i.id]}" aria-label="Mark done: ${esc(i.t)}"><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div><div class="t">${i.t}</div>${i.d?`<div class="d">${i.d}</div>`:""}<div class="tags">${who[i.who]}${i.src?`<span class="tag">${i.src}</span>`:""}${i.s?'<span class="tag new">suggested</span>':""}${i.ongoing?'<span class="tag">ongoing</span>':""}</div></div>
+      <div class="due${isLate(i)?" late":""}">${i.ongoing?"until ":""}${fmt(i.due)}${isLate(i)?" · late":""}</div></li>`).join(""):'<li class="empty">Nothing here for this filter.</li>'}</ul></div>`}).join("");
+}
+
+const s=document.getElementById("beltSvg");
+const draw=()=>{
+  const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const L=16,R=W-16,x=d=>L+(d-START)/(END-START)*(R-L),by=104,small=W<620;
+  let o=`<defs><linearGradient id="bg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3a3f4b"/><stop offset="1" stop-color="#1c2029"/></linearGradient><radialGradient id="gl"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient></defs>`;
+  for(let m=0;m<7;m++){const d=D(2026,12+m,1);if(d>END)break;const X=x(d);o+=`<line x1="${X}" x2="${X}" y1="${by+16}" y2="${H-22}" stroke="#2a3040"/>${(!small||m%2===0)?`<text x="${X+4}" y="${H-6}" style="font-weight:500;fill:#8d95a7">${d.toLocaleDateString("en-GB",{month:"short"})}</text>`:""}`}
+  o+=`<rect x="${L}" y="${by-9}" width="${R-L}" height="18" rx="9" fill="url(#bg)"/><rect x="${L}" y="${by-9}" width="${R-L}" height="3" rx="1.5" fill="#596073"/>`;
+  for(let X=L+12;X<R-6;X+=small?18:14)o+=`<line x1="${X}" x2="${X-5}" y1="${by-5}" y2="${by+7}" stroke="#4a5060" stroke-width="2"/>`;
+  MS.forEach(([n,d,sh],k)=>{const X=x(d),up=k%2===0,ty=up?22:52;o+=`<rect x="${X-3}" y="${ty+6}" width="6" height="${by-ty-14}" fill="#59607a"/><rect x="${X-11}" y="${by-15}" width="22" height="30" rx="4" fill="#cfd5e2"/><rect x="${X-11}" y="${by-15}" width="22" height="6" rx="3" fill="#fff"/><text x="${X}" y="${ty}" text-anchor="middle">${small?sh:n}</text><text x="${X}" y="${ty+14}" text-anchor="middle" style="font-weight:500;fill:#9aa3b5;font-size:12px">${small?"":fmt(d)}</text>`});
+  const lanes=[];const r=small?4.5:6;
+  ALL.slice().sort((a,b)=>a.due-b.due).forEach(i=>{const X=x(i.due);let l=0;while(lanes[l]!==undefined&&X-lanes[l]<r*2+2)l++;lanes[l]=X;const Y=by+26+l*(r*2+3);if(Y>H-28)return;
+    const c=checks[i.id]?"#6f9bff":isLate(i)?"#ff6b70":"none",st=checks[i.id]?"#6f9bff":isLate(i)?"#ff6b70":"#ffd98a";
+    if(checks[i.id])o+=`<circle cx="${X}" cy="${Y}" r="${r*2.4}" fill="url(#gl)"/>`;
+    o+=`<circle cx="${X}" cy="${Y}" r="${r}" fill="${c}" stroke="${st}" stroke-width="2"><title>${esc(i.t)} · ${fmt(i.due)}</title></circle>`});
+  const T=x(today);o+=`<line x1="${T}" x2="${T}" y1="${by-30}" y2="${H-22}" stroke="#ffd98a" stroke-dasharray="3 3"/><text x="${T+6}" y="${by-22}" style="fill:#ffd98a">Today</text>`;
+  s.innerHTML=o;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);
+
+function all(){figs();renderSocials();renderPhases();draw()}
+
+async function saveCheck(id){
+  store.set("qf-checks",checks);
+  if(db)try{await db.doc("checks/"+id).set({done:!!checks[id],at:new Date().toString()})}catch(e){note("Saved in this browser only: "+(e.code||"error"))}
+}
+const pend={};
+async function saveSocial(id){
+  store.set("qf-socials",socials);
+  if(!db)return;
+  if(pend[id])return pend[id].again=true;
+  pend[id]={};
+  try{do{pend[id].again=false;await db.doc("socials/"+id).set(Object.assign({},sState(id)))}while(pend[id].again)}catch(e){note("Saved in this browser only: "+(e.code||"error"))}
+  delete pend[id];
+}
+const note=t=>document.getElementById("syncNote").textContent=t;
+
+document.addEventListener("click",e=>{
+  const c=e.target.closest("[data-c]");
+  if(c){const id=c.dataset.c;checks[id]=!checks[id];if(!checks[id])delete checks[id];figs();renderPhases();draw();saveCheck(id);document.querySelector(`[data-c="${id}"]`)?.focus();return}
+  const f=e.target.closest("[data-f]");
+  if(f){filter=f.dataset.f;store.set("qf-filter",filter);document.querySelectorAll("[data-f]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===filter));renderPhases();return}
+  const cp=e.target.closest("[data-copy]");
+  if(cp){const t=BIOS[+cp.dataset.copy].t;navigator.clipboard.writeText(t).then(()=>{cp.textContent="Copied";setTimeout(()=>cp.textContent="Copy",1500)},()=>{cp.textContent="Select the text";const r=document.createRange();r.selectNodeContents(document.getElementById("bio-"+cp.dataset.copy));const sel=getSelection();sel.removeAllRanges();sel.addRange(r)})}
+});
+document.addEventListener("change",e=>{
+  const id=e.target.dataset.s;if(!id)return;
+  socials[id]=Object.assign({},sState(id),{status:e.target.value});figs();e.target.closest(".card").classList.toggle("live",e.target.value==="live");saveSocial(id);
+});
+let tm={};
+document.addEventListener("input",e=>{
+  const id=e.target.dataset.h;if(!id)return;
+  socials[id]=Object.assign({},sState(id),{handle:e.target.value.slice(0,80)});
+  clearTimeout(tm[id]);tm[id]=setTimeout(()=>saveSocial(id),700);
+});
+
+document.querySelectorAll("[data-f]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===filter));
+renderBios();all();
+note("Saved in this browser");
+
+(async()=>{
+  try{db=window.claude?.use?await window.claude.use("db"):null}catch(e){db=null}
+  if(!db){note("Saved in this browser only");return}
+  let timer=setTimeout(()=>note("Can't reach saved progress yet; showing this browser's copy"),10000);
+  const done=snap=>{if(!snap.metadata.fromCache){clearTimeout(timer);note("Saved for everyone with access")}};
+  db.collection("checks").onSnapshot(q=>{const n={};q.docs.forEach(d=>{if(d.data()?.done===true)n[d.id]=true});checks=n;store.set("qf-checks",checks);figs();renderPhases();draw();done(q)},()=>{clearTimeout(timer);note("Saved in this browser only")});
+  db.collection("socials").onSnapshot(q=>{const a=document.activeElement;q.docs.forEach(d=>{const v=d.data()||{};if(SOCIALS.some(s=>s.id===d.id))socials[d.id]={status:STATUSES.some(x=>x[0]===v.status)?v.status:"todo",handle:String(v.handle??"").slice(0,80)}});
+    if(!(a&&(a.dataset.h||a.dataset.s))){renderSocials()}figs();done(q)},()=>{});
+})();
+}
+</script>
+</body>
+</html>
