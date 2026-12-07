@@ -51,7 +51,7 @@ MonoBehaviour:
     rewardEntropy: 0
     rewardItems: []
   - id: bio_research
-    hintText: Open Research and study the Biology Lab again.
+    hintText: Open Research and study the Biology Lab.
     advanceCondition:
       type: 4
       anyOf: 0

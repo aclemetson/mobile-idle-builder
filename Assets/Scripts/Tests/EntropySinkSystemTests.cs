@@ -61,13 +61,14 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void APlacedSink_PaysButNeverCountsForTheWorldTasks()
+        public void APlacedSink_PaysAndCountsForTheWorldTasks()
         {
-            // Chemistry's Calorimeter: EntropySinkTag without DemonTag.
+            // Chemistry's Calorimeter (EntropySinkTag without DemonTag): the Path to Biology is delivered there
+            // (2026-12-07). WorldTaskService credits only the sets delivered in the live world.
             AddInputItems(3, 5);
             Tick();
             Assert.Greater(GetCurrency(), 0);
-            Assert.AreEqual(0, LoggedDeliveries());
+            Assert.AreEqual(5, LoggedDeliveries());
         }
 
         [Test]

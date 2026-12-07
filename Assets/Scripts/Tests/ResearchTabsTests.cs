@@ -37,7 +37,8 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(WorldGate.Physics, Tab("heavy_elements"), "gated by Chemistry, but Physics research");
             Assert.AreEqual(WorldGate.Chemistry, Tab("chemistry_lab"));
             Assert.AreEqual(WorldGate.Metallurgy, Tab("roasting"), "unlocks the Metallurgy-only Materials Forge (2026-11-23)");
-            Assert.AreEqual(WorldGate.Chemistry, Tab("biology_lab"), "opens Biology, so it is researched from Chemistry");
+            Assert.AreEqual(WorldGate.Biology, Tab("biology_lab"), "first Biology research, like the Chemistry Lab (2026-12-07)");
+            Assert.AreEqual(WorldGate.Metallurgy, Tab("ore_prospecting"), "the Metal Foundry");
             Assert.AreEqual("world_biology", Tab("cell_biology"));
         }
 
