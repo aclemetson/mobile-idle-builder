@@ -3,24 +3,25 @@
 **Scope:** How game content is authored, imported, and consumed. Read before adding/changing items, recipes, buildings, research, tiers, fields, dialogue, or any new content type.
 
 > Verified against: `0af6ae2`, 2026-11-07 (recipes read from the importer output, #336 phase B). If code contradicts this doc, trust the code and update this doc.
-> Power Relay added (`building_id 13`) 2026-07-03 — next free `building_id` is 14.
+> Next free ids (2026-12-07): `building_id` 37, `item_id` 241, `recipe_id` 664. Never reuse 27/28. Grep the max in `game_data.json` before adding; these notes go stale.
+> Power Relay added (`building_id 13`) 2026-07-03.
 > `worlds` section + `WorldSO`/`WorldDatabaseSO` added 2026-07-06 (Chem/Bio Phase 1); `_meta.version` bumped to 0.3.9.
 > Chem/Bio Phase 2 (2026-07-06, `_meta.version` 0.3.10): **field "type" is now a data-driven string** (`FieldSO.fieldType`/`BuildingSO.compatibleFields`/`TutorialFlowSO.collectionFilter` are `string`/`string[]`; the `FieldType` enum is gone — use the `FieldTypes` helper; JSON was already string-valued). New `ItemCategory.OrganicCompound` + items 150–153; element fields; `site_chem_lab`. New items still need a generated tile — run **Generate Element Icons** then **Import Game Data** (a new item with no icon fails `ItemIconTests`).
 > Chem/Bio Phase 4a (2026-07-06, `_meta.version` 0.3.11): `chemistry_lab` research; `element_harvester` (`building_id 14`) + `compound_synthesizer` (`building_id 15`); 6 `collect_<element>` + 3 compound recipes (`recipe_id 164–172`); Molecule items `carbon_dioxide`/`table_salt`/`sulfuric_acid` (150–156). Field-type `"ElementMetal"` added.
-> Chem/Bio Phase 4b + full Biology (2026-07-09, `_meta.version` → 0.3.14): C2–C4 + Biology B1–B4 content. Enums grew: `ItemCategory` += `Biomolecule`/`CellPart`/`Organism`; `ResearchBranch` += `Biology` (both **appended** to preserve serialized ints). Buildings 16–23 (metal_harvester, catalytic_reactor, organic_synthesizer, organic_harvester, biosynthesizer, cell_assembler, tissue_culture, bioreactor) — **next free `building_id` is 24**. Recipes 173–206 — **next free `recipe_id` is 207**. Items 157–178 (8 chem C2–C3 + 14 biology) — **next free `item_id` is 179**. New field-type `"Organic"`. New worlds `world_biology` + site `site_bio_lab` + 4 organic fields. Icons regenerated (run the batch **twice** for brand-new items — see the two-pass note below).
-> Belt Splitters (`splitter_2` / `splitter_3`, `building_id` 27 / 28) were removed 2026-11-24: belt splits replaced them (press-and-hold a belt). Their ids stay retired for `SplitterMigration`; never reuse 27 or 28. Next free `building_id` is 29.
-> Chemistry natural feedstock (2026-11-19): items `hydrogen_gas`/`oxygen_gas`/`graphite`/`nitrogen_gas` (187-190; **next free `item_id` is 191**), research `nitrogen_fixation`, four gas/graphite fields. `fields[]` entries take `world` (`FieldSO.world`, Build-menu purchases are per world); see `chemistry-biology.md`. `scripts/chemistry_feedstock.py` made the edit.
+> Chem/Bio Phase 4b + full Biology (2026-07-09, `_meta.version` → 0.3.14): C2–C4 + Biology B1–B4 content. Enums grew: `ItemCategory` += `Biomolecule`/`CellPart`/`Organism`; `ResearchBranch` += `Biology` (both **appended** to preserve serialized ints). Buildings 16–23 (metal_harvester, catalytic_reactor, organic_synthesizer, organic_harvester, biosynthesizer, cell_assembler, tissue_culture, bioreactor). Recipes 173–206. Items 157–178 (8 chem C2–C3 + 14 biology). New field-type `"Organic"`. New worlds `world_biology` + site `site_bio_lab` + 4 organic fields. Icons regenerated (run the batch **twice** for brand-new items — see the two-pass note below).
+> Belt Splitters (`splitter_2` / `splitter_3`, `building_id` 27 / 28) were removed 2026-11-24: belt splits replaced them (press-and-hold a belt). Their ids stay retired for `SplitterMigration`; never reuse 27 or 28.
+> Chemistry natural feedstock (2026-11-19): items `hydrogen_gas`/`oxygen_gas`/`graphite`/`nitrogen_gas` (187-190), research `nitrogen_fixation`, four gas/graphite fields. `fields[]` entries take `world` (`FieldSO.world`, Build-menu purchases are per world); see `chemistry-biology.md`. `scripts/chemistry_feedstock.py` made the edit.
 > Tutorial v2 (2026-11-22): `items[].world`, `sites[].starting_buildings: [{ building, x, y, rotation }]`, tutorial `highlight_target` `cells:x,y` (one tile, a placement suggestion) or `cells:x,y>x2,y2` (a belt's two ends).
 > Per-world tutorials (2026-11-22): top-level `world_tutorials: [{ id, world, completion_message, steps: [...] }]` (steps use the `tutorial_steps` format) -> `Data/tutorial/<id>.asset`, assigned to `WorldSO.tutorialFlow`. The main flow's toast text is `TutorialFlowSO.completionMessage` (set by the importer). See `chemistry-biology.md`.
 > Living world (2026-12-03): `worlds[].living_world`, `buildings[].reach_tiles` and `atp_per_craft`, `recipes[].atp_per_minute`, tutorial `reward_items` (see `chemistry-biology.md` "Feeding by reach").
 >
-> Chemistry streams (2026-11-22, `scripts/chemistry_streams.py`): `worlds[].stream_transport`; `buildings[]` keys `is_spring`, `stream_flow`, `flow_draw`, `is_placed_sink`. Buildings `spring` (29) and `calorimeter` (30) — **next free `building_id` is 31**. Recipe `methane_combustion` (295); the feedstock collect recipes moved off the duplicated 167 to 291-294 — **next free `recipe_id` is 296**. See `chemistry-biology.md` "Streams".
+> Chemistry streams (2026-11-22, `scripts/chemistry_streams.py`): `worlds[].stream_transport`; `buildings[]` keys `is_spring`, `stream_flow`, `flow_draw`, `is_placed_sink`. Buildings `spring` (29) and `calorimeter` (30). Recipe `methane_combustion` (295); the feedstock collect recipes moved off the duplicated 167 to 291-294. See `chemistry-biology.md` "Streams".
 
 ## Single source of truth
 
 `Assets/Data/game_data.json` (~5,400 lines). Top-level keys:
-`_meta`, `game_config`, `tiers`, `research_blocks`, `research`, `items`, `recipes`, `buildings`, `fields`, `sites`, `worlds`, `managers`, `dialogues`, `daily_rewards`, `tutorial_steps`, `megastructure`.
-- **Research blocks** (`research_blocks`, 2026-11-02): game phases with `id`, `name`, `order`, `target_hours`, `anchor`. Every `research[]` node names its `block`. Imported into `ResearchDatabaseSO.blocks` (with each block's first-arrival state for the dev console's `block load`) and `ResearchSO.block` / `treeX` / `treeY` (the in-game research tree). They also drive `scripts/rebalance_curve.py`, `scripts/progression_curve.py` and the research tree editor. `research[].cost_base_currency` is a `long`. **Research effects (#339):** `research[].effects` is a list of `{ "type", "value" }` (`ResearchEffectJson` -> `ResearchSO.effects` of `ResearchEffect`, type = `ResearchEffectType` name; an unknown type logs an error and is skipped). Values of one type add up across unlocked research; only `ConveyorSpeed` is wired (`ResearchEffects` singleton, see `ecs-patterns.md`). `field_cooldown_mult` remains the separate scalar modifier.
+`_meta`, `game_config`, `tiers`, `research_blocks`, `research`, `items`, `recipes`, `buildings`, `fields`, `sites`, `worlds`, `managers`, `dialogues`, `daily_rewards`, `tutorial_steps`, `world_tutorials`, `megastructure`, `world_tasks`, `more_world_tasks`, `cycles` (the model is `GameDataJson`, `GameDataModel.cs:14-34`).
+- **Research blocks** (`research_blocks`, 2026-11-02): game phases with `id`, `name`, `order`, `target_hours`, `anchor`. Every `research[]` node names its `block`. Imported into `ResearchDatabaseSO.blocks` (with each block's first-arrival state for the dev console's `block load`) and `ResearchSO.block` / `treeX` / `treeY` (the in-game research tree). They also drive `scripts/rebalance_curve.py`, `scripts/progression_curve.py` and the research tree editor. `research[].cost_base_currency` is a `long`. **Research effects (#339):** `research[].effects` is a list of `{ "type", "value" }` (`ResearchEffectJson` -> `ResearchSO.effects` of `ResearchEffect`, type = `ResearchEffectType` name; an unknown type logs an error and is skipped). Values of one type add up across unlocked research; wired types: `ConveyorSpeed`, `StreamStack`, `AtpCapacity` and `AtpSpeed` (the `ResearchEffects` singleton, see `ecs-patterns.md`), `ItemValue` (`ItemStars.SetResearchValueBonus`), `BuildArea` (`BuildAreaRules`), `OverpassSpan` (`ConveyorPlacementController`) and `CapacityLevel` (`HUDBuildingInspectorSubController`), all read through `ResearchService.GetEffectTotal`. `FusionStack`, `SpallationStack` and `DecayStack` exist in the enum and effect text but nothing reads them through `GetEffectTotal` yet. `field_cooldown_mult` remains the separate scalar modifier.
 
 Separate file: `Assets/Data/achievements.json` → imported by `Assets/Scripts/Editor/AchievementImporter.cs`.
 
@@ -52,9 +53,9 @@ Separate file: `Assets/Data/achievements.json` → imported by `Assets/Scripts/E
 
 ## The importer
 
-`Assets/Scripts/Editor/GameDataImporter.cs` — Editor menu **MobileIdleBuilder → Import Game Data**. Also auto-runs after script compilation when `game_data.json` is newer than `Assets/Data/tutorial/tutorial_flow.asset` (`AutoImportIfMissing()`, `GameDataImporter.cs:51`).
+`Assets/Scripts/Editor/GameDataImporter.cs` — Editor menu **MobileIdleBuilder → Import Game Data**. Also auto-runs after script compilation when `game_data.json` is newer than `Assets/Data/tutorial/tutorial_flow.asset` (`AutoImportIfMissing()`, `GameDataImporter.cs:55`).
 
-Generation order is a strict dependency chain (documented in the file header): GameConfig → Tiers pass 1 → Research pass 1 → Items → Recipes → Buildings → wire RecipeSO.validBuildings → Research pass 2 → Fields → Dialogue → Tiers pass 2.
+Generation order is a strict dependency chain (documented in the file header): GameConfig → Tiers pass 1 → Research pass 1 → Items → Recipes → Buildings → wire RecipeSO.validBuildings → Research pass 2 → Fields → Sites → Dialogue → Tiers pass 2 → Tutorial flow → ResearchDatabase → Cycles → SiteDatabase → Worlds (+ world tutorials) → WorldDatabase → RecipeDatabase → BuildingDatabase → Managers → DialogueDatabase → DailyContent → Megastructure → WorldTasks (`GameDataImporter.cs:149-291`).
 
 JSON is parsed with `JsonUtility` into `GameDataJson` (`Assets/Scripts/Editor/GameDataModel.cs`) — **so new JSON fields require matching C# fields in GameDataModel.cs or they are silently ignored.**
 
@@ -84,8 +85,8 @@ Two tools edit `game_data.json` directly; both still require the importer to run
 ## Example entries (trimmed)
 
 ```jsonc
-// item
-{ "id": "dyson_node", "display_name": "Dyson Node", "tier": "tier_5",
+// item (ids below are illustrative; `megastructure_theory` and `component_engineering` do not exist in the data)
+{ "id": "dyson_node", "display_name": "Dyson Node", "tier": 5, "tier_ref": "tier_5",
   "base_sell_value": 5000000000000, "icon_path": "TODO", "codex_entry": "..." }
 
 // recipe (inputs/output are string item ids)
@@ -124,6 +125,6 @@ Both capacity tracks are research-gated in the UI by `surplus_containment` (Feed
 - `JsonUtility` does not support dictionaries — use parallel key/value lists or entry classes (see `SaveData.inventoryKeys/inventoryValues` for the established pattern).
 - Bad string cross-refs fail as importer **warnings**, not errors — grep the Unity console output for `[GameDataImporter]` after importing.
 - Bump `_meta.version` when adding content sections.
-- The prestige-shop upgrade catalogue is NOT in game_data.json — it is hardcoded in `PersistentUpgradeService.cs:48`. Don't look for it in JSON.
+- The prestige-shop upgrade catalogue is NOT in game_data.json — it is hardcoded in `PersistentUpgradeService.cs:59`. Don't look for it in JSON.
 
 **Building icons (#487):** `MobileIdleBuilder/Generate Building Icons` renders each building's 3D model (the bespoke `*Structure`, the Demon torus, the collector spindle) to `Assets/Art/Icons/Buildings/{id}.png`; `GameDataImporter` assigns it to `BuildingSO.icon` while `icon_path` is `TODO` (same convention as element icons). Re-run both after changing a building's model.

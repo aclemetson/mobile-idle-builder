@@ -32,6 +32,11 @@ namespace MobileIdleBuilder
         private VisualElement _root;
         private readonly Button[] _btnTextSize = new Button[TextSize.Steps];
         private readonly Action[] _onTextSize  = new Action[TextSize.Steps];
+        private readonly Button[] _btnTextSpeed = new Button[TextSpeed.Steps];
+        private readonly Action[] _onTextSpeed  = new Action[TextSpeed.Steps];
+        private Label _textSpeedSample;
+        private readonly TextReveal _sampleReveal = new();
+        private IVisualElementScheduledItem _sampleTick;
         private Toggle _toggleHaptics;
         private Toggle _toggleColorBlind;
 
@@ -76,10 +81,14 @@ namespace MobileIdleBuilder
             BindControls();
             HUDController.SetElementVisible(_panel, false);
             ApplyTextSize(SettingsService.Instance?.Current?.textSize ?? TextSize.Normal);
+            ApplyTextSpeed(SettingsService.Instance?.Current?.textSpeed ?? TextSpeed.Normal);
         }
 
         public void Cleanup()
         {
+            for (int i = 0; i < TextSpeed.Steps; i++)
+                if (_btnTextSpeed[i] != null && _onTextSpeed[i] != null) _btnTextSpeed[i].clicked -= _onTextSpeed[i];
+            _sampleTick?.Pause();
             if (_btnClose            != null) _btnClose.clicked                -= Close;
             if (_sliderMaster        != null) _sliderMaster.UnregisterValueChangedCallback(OnMasterVolumeChanged);
             if (_sliderSFX           != null) _sliderSFX.UnregisterValueChangedCallback(OnSFXVolumeChanged);
@@ -144,6 +153,9 @@ namespace MobileIdleBuilder
             _toggleProgressBars   = root.Q<Toggle>("toggle-progress-bars");
             for (int i = 0; i < TextSize.Steps; i++)
                 _btnTextSize[i]   = root.Q<Button>("btn-text-size-" + i);
+            for (int i = 0; i < TextSpeed.Steps; i++)
+                _btnTextSpeed[i]  = root.Q<Button>("btn-text-speed-" + i);
+            _textSpeedSample      = root.Q<Label>("settings-text-speed-sample");
             _toggleHaptics        = root.Q<Toggle>("toggle-haptics");
             _toggleColorBlind     = root.Q<Toggle>("toggle-color-blind");
             _togglePersonalisedAds = root.Q<Toggle>("toggle-personalised-ads");
@@ -191,6 +203,12 @@ namespace MobileIdleBuilder
                 int step = i;
                 _onTextSize[i] = () => OnTextSizePicked(step);
                 if (_btnTextSize[i] != null) _btnTextSize[i].clicked += _onTextSize[i];
+            }
+            for (int i = 0; i < TextSpeed.Steps; i++)
+            {
+                int step = i;
+                _onTextSpeed[i] = () => OnTextSpeedPicked(step);
+                if (_btnTextSpeed[i] != null) _btnTextSpeed[i].clicked += _onTextSpeed[i];
             }
             if (_toggleHaptics       != null) _toggleHaptics.RegisterValueChangedCallback(OnHapticsChanged);
             if (_toggleColorBlind    != null) _toggleColorBlind.RegisterValueChangedCallback(OnColorBlindChanged);
@@ -276,6 +294,7 @@ namespace MobileIdleBuilder
             _toggleHaptics?.SetValueWithoutNotify(s.haptics);
             _toggleColorBlind?.SetValueWithoutNotify(s.colorBlindMode);
             ApplyTextSize(s.textSize);
+            ApplyTextSpeed(s.textSpeed);
         }
 
         // ── Accessibility (p3) ───────────────────────────────────────────────
@@ -284,6 +303,43 @@ namespace MobileIdleBuilder
         {
             if (SettingsService.Instance != null) SettingsService.Instance.SetTextSize(step);
             else ApplyTextSize(step);
+        }
+
+        private void OnTextSpeedPicked(int step)
+        {
+            if (SettingsService.Instance != null) SettingsService.Instance.SetTextSpeed(step);
+            else ApplyTextSpeed(step);
+            PlayTextSpeedSample(step);   // so the player sees the speed they picked
+        }
+
+        /// <summary>Lights the matching Text speed button.</summary>
+        private void ApplyTextSpeed(int step)
+        {
+            int s = TextSpeed.Clamp(step);
+            for (int i = 0; i < TextSpeed.Steps; i++) SetQualityActive(_btnTextSpeed[i], i == s);
+        }
+
+        /// <summary>Replays the sample line under the Text speed row at <paramref name="step"/>, like a dialogue line.</summary>
+        private void PlayTextSpeedSample(int step)
+        {
+            if (_textSpeedSample == null) return;
+            _sampleReveal.Reset(Loc.Ui("Dialogue appears one letter at a time, at this speed."));
+            float cps = TextSpeed.For(step, Loc.RevealScale);
+            if (cps <= 0f) _sampleReveal.Complete();
+            _textSpeedSample.text = _sampleReveal.Markup();
+            if (_sampleReveal.IsComplete) { _sampleTick?.Pause(); return; }
+
+            int shown = _sampleReveal.Visible;
+            _sampleTick?.Pause();
+            _sampleTick = _textSpeedSample.schedule.Execute(() =>
+            {
+                if (_sampleReveal.Advance(Time.unscaledDeltaTime, cps) != shown)
+                {
+                    shown = _sampleReveal.Visible;
+                    _textSpeedSample.text = _sampleReveal.Markup();
+                }
+                if (_sampleReveal.IsComplete) _sampleTick?.Pause();
+            }).Every(0);
         }
 
         private void OnHapticsChanged(ChangeEvent<bool> evt)
@@ -300,6 +356,7 @@ namespace MobileIdleBuilder
         {
             if (this == null || s == null) return;
             ApplyTextSize(s.textSize);
+            ApplyTextSpeed(s.textSpeed);
             _toggleHaptics?.SetValueWithoutNotify(s.haptics);
             _toggleColorBlind?.SetValueWithoutNotify(s.colorBlindMode);
         }

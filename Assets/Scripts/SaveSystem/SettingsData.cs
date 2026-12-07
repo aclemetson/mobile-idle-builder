@@ -26,5 +26,6 @@ namespace MobileIdleBuilder
         public int   textSize        = TextSize.Normal;  // 0 Small, 1 Normal, 2 Large, 3 Extra large (TextSize)
         public bool  haptics         = true;   // vibrate at key moments (HapticMap)
         public bool  colorBlindMode  = false;  // item symbols on belts and fields + safe item colours (ColorBlindPalette)
+        public int   textSpeed       = TextSpeed.Normal;  // dialogue reveal: 0 Slow, 1 Normal, 2 Fast, 3 Instant (TextSpeed, #809)
     }
 }

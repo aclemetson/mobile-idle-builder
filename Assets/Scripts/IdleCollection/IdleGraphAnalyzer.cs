@@ -16,6 +16,21 @@ namespace MobileIdleBuilder
         public int[] InputQuantities;
         public float ByproductEntropy;   // entropy paid per craft by escaping byproducts (neutrinos, gamma)
         public float LoopEntropy;        // chem cycles: entropy per craft on a complete cycle loop (StorageLoopIdle)
+
+        /// <summary>
+        /// The recipe info for building <paramref name="b"/>, its craft time divided by that building's own speed
+        /// (<paramref name="getCraftSpeed"/>: speed level x a Craft Speed manager, as <c>BuildingData.ProductionSpeed</c>
+        /// is live). Without it an upgraded crafting building counted as level 1 offline and in the other worlds.
+        /// </summary>
+        public static IdleRecipeInfo For(BuildingSaveData b, Func<int, int, IdleRecipeInfo> getRecipeInfo,
+                                         Func<BuildingSaveData, float> getCraftSpeed)
+        {
+            var info = getRecipeInfo?.Invoke(b.buildingId, b.recipeId) ?? default;
+            if (!info.Valid || getCraftSpeed == null || info.CraftTimeSeconds <= 0f) return info;
+            float speed = getCraftSpeed(b);
+            if (speed > 0f) info.CraftTimeSeconds /= speed;
+            return info;
+        }
     }
 
     /// <summary>
@@ -90,7 +105,9 @@ namespace MobileIdleBuilder
             float surplusSaleFraction = 0f,
             Func<int, bool> isFilter = null,
             Func<BuildingSaveData, float> getCollectorRate = null,
-            Func<BuildingSaveData, IEnumerable<(Vector2Int cell, int facing)>> getOutputPorts = null)
+            Func<BuildingSaveData, IEnumerable<(Vector2Int cell, int facing)>> getOutputPorts = null,
+            Func<BuildingSaveData, float> getCraftSpeed = null,
+            IDictionary<BuildingSaveData, float> craftRates = null)
         {
             var snapshot = new IdleCollectionSnapshot { snapshotTimestampUtc = snapshotTimestamp };
             if (grid == null) return snapshot;
@@ -107,7 +124,7 @@ namespace MobileIdleBuilder
             for (int i = 0; i < n; i++)
             {
                 var bsd  = buildings[i];
-                var info = getRecipeInfo?.Invoke(bsd.buildingId, bsd.recipeId) ?? default;
+                var info = IdleRecipeInfo.For(bsd, getRecipeInfo, getCraftSpeed);
                 nodes[i] = new Node
                 {
                     Bsd         = bsd,
@@ -422,6 +439,11 @@ namespace MobileIdleBuilder
                     notDelivered      = true   // escape entropy per craft; the item itself goes wherever its belt goes
                 });
             }
+
+            // Each fed crafting building's steady-state crafts a second, for WorldPrimer (a world comes back running).
+            if (craftRates != null)
+                foreach (var node in nodes)
+                    if (node.Recipe.Valid && !node.IsSink && node.CraftsPerSec > 0f) craftRates[node.Bsd] = node.CraftsPerSec;
 
             GameLogger.Debug($"[IdleGraph] buildings={n} conveyors={conveyors.Count} chains={snapshot.chains.Count}");
             return snapshot;

@@ -70,12 +70,13 @@ namespace MobileIdleBuilder
         // ── Accessibility (p3) ────────────────────────────────────────────
 
         /// <summary>
-        /// Raised after a text-size, haptics or colour-blind change (and after <see cref="ResetToDefaults"/>), so the
+        /// Raised after a text-size, text-speed, haptics or colour-blind change (and after <see cref="ResetToDefaults"/>), so the
         /// HUD, belts and fields can redraw. Static so a listener can subscribe before the service exists.
         /// </summary>
         public static event Action<SettingsData> AccessibilityChanged;
 
         public void SetTextSize(int step)            { _current.textSize = TextSize.Clamp(step); Save(); RaiseAccessibility(); }
+        public void SetTextSpeed(int step)           { _current.textSpeed = TextSpeed.Clamp(step); Save(); RaiseAccessibility(); }
         public void SetHaptics(bool on)              { _current.haptics = on; Save(); RaiseAccessibility(); }
         public void SetColorBlindMode(bool on)       { _current.colorBlindMode = on; Apply(); Save(); RaiseAccessibility(); }
 

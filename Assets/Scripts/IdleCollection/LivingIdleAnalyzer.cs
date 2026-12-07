@@ -50,7 +50,9 @@ namespace MobileIdleBuilder
             string snapshotTimestamp,
             Func<BuildingSaveData, float> getOutputMultiplier = null,
             Func<BuildingSaveData, float> getAtp = null,
-            Func<int, bool> isLifeForm = null)
+            Func<int, bool> isLifeForm = null,
+            Func<BuildingSaveData, float> getCraftSpeed = null,
+            IDictionary<BuildingSaveData, float> craftRates = null)
         {
             var snapshot = new IdleCollectionSnapshot { snapshotTimestampUtc = snapshotTimestamp };
             if (grid?.buildings == null) return snapshot;
@@ -79,7 +81,7 @@ namespace MobileIdleBuilder
                 }
                 else
                 {
-                    var r = getRecipeInfo(b.buildingId, b.recipeId);
+                    var r = IdleRecipeInfo.For(b, getRecipeInfo, getCraftSpeed);
                     if (!r.Valid || r.CraftTimeSeconds <= 0f) continue;
                     n.OutItem   = r.OutputItemId;
                     n.PerCraft  = Mathf.Max(1, r.OutputQuantity) * bonus;
@@ -138,6 +140,10 @@ namespace MobileIdleBuilder
                         baseSellValue = n.Byproduct, notDelivered = true,
                     });
             }
+            // Each fed crafting building's steady-state crafts a second, for WorldPrimer (a world comes back running).
+            if (craftRates != null)
+                foreach (var n in nodes)
+                    if (n.Crafts > 0f && n.InItems.Length > 0) craftRates[n.Data] = n.Crafts;
             GameLogger.Debug($"[LivingIdle] buildings={nodes.Count} chains={snapshot.chains.Count}");
             return snapshot;
         }
@@ -173,6 +179,53 @@ namespace MobileIdleBuilder
                     food.Spare = Mathf.Max(0f, left);
                 }
                 foreach (var n in nodes) n.Crafts = CraftsAllowed(n, except: -1);
+            }
+
+            // The rounds above share food out by the crafts of the round before and may not settle, which left the
+            // books unbalanced (2026-12-07 parity check: a Biology layout ate and sold more than it made, so the
+            // snapshot overpaid by ~25%). Now every building wants exactly what it crafts and crafts can only drop,
+            // which ends at a rate the food really supports; the last share-out sets the spare from those crafts.
+            for (int round = 0; round < Rounds * 5; round++)
+            {
+                ShareOut(nodes, n => n.Crafts);
+                bool changed = false;
+                foreach (var n in nodes)
+                {
+                    float c = Mathf.Min(n.Crafts, CraftsAllowed(n, except: -1));
+                    if (c < n.Crafts - 1e-7f) changed = true;
+                    n.Crafts = c;
+                }
+                if (!changed) break;
+            }
+            ShareOut(nodes, n => n.Crafts);
+        }
+
+        /// <summary>One share-out: each food's output goes to its hungry eaters in even turns; the rest is spare.</summary>
+        static void ShareOut(List<Node> nodes, Func<Node, float> crafting)
+        {
+            var wants = new Dictionary<(Node, int), float>();
+            foreach (var n in nodes)
+            {
+                for (int i = 0; i < n.InItems.Length; i++) wants[(n, i)] = crafting(n) * Qty(n, i);
+                Array.Clear(n.Got, 0, n.Got.Length);
+            }
+            foreach (var food in nodes)
+            {
+                float left = food.Crafts * food.PerCraft;
+                var hungry = food.Feeds.FindAll(f => wants[f] > 1e-7f);
+                while (hungry.Count > 0 && left > 1e-7f)
+                {
+                    float share = left / hungry.Count;
+                    foreach (var f in hungry)
+                    {
+                        float give = Mathf.Min(share, wants[f]);
+                        f.eater.Got[f.input] += give;
+                        wants[f] -= give;
+                        left     -= give;
+                    }
+                    if (hungry.RemoveAll(f => wants[f] <= 1e-7f) == 0) break;
+                }
+                food.Spare = Mathf.Max(0f, left);
             }
         }
 

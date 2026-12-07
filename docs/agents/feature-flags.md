@@ -14,7 +14,7 @@ rollout. Backed by **Unity Remote Config** (UGS) — the same ecosystem as Auth/
 - **Resolution order (every read):** remote (fetched this session) > on-disk cache (last known values) >
   compile-time default in `FeatureFlags`. Defaults are chosen so a total fetch failure leaves the game in
   its current shipped state.
-- **Cache:** `feature_flags.json` in `Application.persistentDataPath`. Loaded synchronously in
+- **Cache:** `feature_flags.json` in `LocalSaveService.SaveDirectory` (`FeatureFlagService.cs:65`; `persistentDataPath` unless a test overrides it). Loaded synchronously in
   `FeatureFlagService.Awake`, so reads are correct from the previous session *before* the network fetch
   finishes. `FetchAsync` overlays fresh remote values and rewrites the cache.
 - **Environment:** inherited from the existing UGS init in `UGSCloudSaveService.InitializeAsync`
@@ -76,6 +76,7 @@ rollout. Backed by **Unity Remote Config** (UGS) — the same ecosystem as Auth/
 | `links.feedbackEmail` | string | `"support@clemteksoftworks.com"` | Recipient of Settings > Support > **Send Feedback** (`mailto:` prefilled with version, player id, device; built by `HUDSettingsSubController.BuildFeedbackMailto`). Read at tap time. |
 | `links.privacyPolicyUrl` | string | `"https://clemteksoftworks.com/privacy/"` | Opened by Settings > Support > **Privacy Policy**. Source is the `clemteksoftworks-site` repo (`privacy/index.html`, Cloudflare Pages); the old GitHub Pages `docs/privacy-policy.html` now redirects there. Read at tap time. |
 | `links.discordUrl` | string | `"https://discord.gg/aVt8Z9ntkC"` | Community invite (#533), the server's permanent invite. Settings > Support > **Join our Discord** shows only when this is an https `discord.gg/...` or `discord.com/invite/...` link (`HUDSettingsSubController.IsDiscordInvite`); blank or anything else hides it. Checked each time Settings opens. |
+| `links.bugReportUrl` | string | `"https://discord.gg/aVt8Z9ntkC"` | QA builds only (`FeatureFlags.IsQaBuild`): where Settings > **Report a bug** opens (`HUDSettingsSubController.OnReportBug`, f6). It copies the build details to the clipboard first. Defaults to the Discord invite; point it at the testers' bug forum in the qa environment. Read at tap time. |
 | `update.enabled` | bool | `false` | Master switch for the boot-time update prompt. See "App update prompt" below. Default off: a fetch failure never prompts. |
 | `update.latest.android` / `update.latest.ios` | string | `""` | Newest published build version (semver, matches `Application.version`). An older build shows "Update" / "Later". Written by CI in **development** after each Play internal / TestFlight upload; in **production** by the Prod Publish Version workflow when a release goes live. Blank: no prompt. |
 | `update.minimum.android` / `update.minimum.ios` | string | `""` | Oldest supported version. A build below it gets a blocking prompt (no "Later"). Set by hand for breaking save/economy changes. Blank: never forced. |

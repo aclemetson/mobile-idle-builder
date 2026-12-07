@@ -121,5 +121,15 @@ namespace MobileIdleBuilder.Tests
                 TutorialPulseResolver.Resolve(root, "btn-target")?.name);
             Assert.AreEqual("elements", MenuTabs.PickTab("life", new HashSet<string> { "elements", "isotopes" }, RecipeMenu.Tabs));
         }
+
+        [Test]
+        public void DropUp_OpensUpWhenItFits_ElseDown_ElseTowardTheRoomierSide()
+        {
+            Assert.IsTrue(RecipeMenu.DropUpOpensUp(spaceAbove: 200, spaceBelow: 50, menuHeight: 120), "fits above");
+            Assert.IsTrue(RecipeMenu.DropUpOpensUp(200, 400, 120), "fits both: up, as before");
+            Assert.IsFalse(RecipeMenu.DropUpOpensUp(40, 300, 120), "top row: no room above, opens down");
+            Assert.IsTrue(RecipeMenu.DropUpOpensUp(100, 60, 120), "fits neither: more room above");
+            Assert.IsFalse(RecipeMenu.DropUpOpensUp(-30, 90, 120), "toggle scrolled above the top: down");
+        }
     }
 }

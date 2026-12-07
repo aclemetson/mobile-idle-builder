@@ -150,7 +150,7 @@ namespace MobileIdleBuilder
             GridSaveService.Instance?.ClearGrid();
 
             // 4. Rebuild the target site. LoadGrid restores saved buildings/conveyors/fields.
-            GridSaveService.Instance?.LoadGrid(forceApply: true);
+            GridSaveService.Instance?.LoadGrid(forceApply: true, prime: true);   // comes back running
 
             // First visit: no saved fields yet — generate them from the site's field overrides.
             if (targetGrid.fields == null || targetGrid.fields.Count == 0)

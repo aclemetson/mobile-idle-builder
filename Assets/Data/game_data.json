@@ -851,7 +851,7 @@
       "_comment": "Lets the player buy and place extra fields from the Build menu. Prices live on each field (purchase_cost_*), so this node gates no building.",
       "id": "field_synthesis",
       "display_name": "Field Synthesis",
-      "description": "Condense new quark and lepton fields onto empty tiles. Quark fields come in pairs. Each one costs ten times the last.",
+      "description": "Condense new quark and lepton fields onto empty tiles. Quark fields come in pairs. Each one costs three times the last.",
       "branch": "Engineering",
       "prerequisites": ["automation_i"],
       "depth_in_tree": 3,
@@ -8703,7 +8703,7 @@
       "_chem_c1_note": "Chemistry C1 inorganic compounds (Chem/Bio Phase 4a). Synthesized by the Compound Synthesizer from mined elements. Category Molecule (reuses the existing category). base_sell_value is FIRST-PASS: it tracks today's (physics-era) element values, which the Phase 6 economy re-tier will re-cost.",
       "id": "carbon_dioxide",
       "display_name": "Carbon Dioxide",
-      "symbol": "CO2",
+      "symbol": "CO₂",
       "icon_path": "TODO",
       "item_id": 154,
       "tier": 3,
@@ -8730,7 +8730,7 @@
     {
       "id": "sulfuric_acid",
       "display_name": "Sulfuric Acid",
-      "symbol": "H2SO4",
+      "symbol": "H₂SO₄",
       "icon_path": "TODO",
       "item_id": 156,
       "tier": 3,
@@ -8757,7 +8757,7 @@
     {
       "id": "nitric_acid",
       "display_name": "Nitric Acid",
-      "symbol": "HNO3",
+      "symbol": "HNO₃",
       "icon_path": "TODO",
       "item_id": 160,
       "tier": 3,
@@ -8784,7 +8784,7 @@
     {
       "id": "ethane",
       "display_name": "Ethane",
-      "symbol": "C2H6",
+      "symbol": "C₂H₆",
       "icon_path": "TODO",
       "item_id": 161,
       "tier": 3,
@@ -8811,7 +8811,7 @@
     {
       "id": "ethanol",
       "display_name": "Ethanol",
-      "symbol": "C2H6O",
+      "symbol": "C₂H₆O",
       "icon_path": "TODO",
       "item_id": 163,
       "tier": 3,

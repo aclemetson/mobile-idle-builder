@@ -22,9 +22,9 @@ Project rules for AI coding agents (Claude Code loads this file automatically). 
 - For a PR into `develop`, review `docs/store/store-listing.md` (and the privacy declarations) against the release and fill in the template's "Store listing" section; for other targets delete that section
 
 ## Testing
-- Always run the full Unity test suite (`scripts/test-local.ps1`) before committing
+- Always run the full Unity test suite before committing: `scripts/test-local.ps1 -TestPlatform editmode` and `scripts/test-local.ps1 -TestPlatform playmode`
 - Fix any tests that break as a result of your changes, including previously-passing regression tests
-- Use the `commit-unity` skill for the full test → commit → push → PR workflow
+- Use the `commit-unity` skill, if installed (it lives outside this repo), for the full test → commit → push → PR workflow
 
 ## Media Stays Local
 - Only what the game ships lives in the repo, under `Assets/` (and `Packages/`). Concept renders, store/social images, video, audio, Blender files, spreadsheets and other media made anywhere else stay on the machine that made them (proprietary work in progress, and repo size)
