@@ -161,6 +161,26 @@ namespace MobileIdleBuilder.Tests
                                "a world first entered this run plays its tutorial");
         }
 
+        // Owner, run 13 (Lead): Chemistry was entered in run 11, yet the snapshot replayed its tutorial (and its
+        // entropy). The slot was done but recorded no chapters, so catch-up ran every chapter again.
+        [Test]
+        public void AWorldTheEarlierRunsWorkedIn_DoesNotReplayItsTutorial()
+        {
+            foreach (var snap in PrestigeSnapshotData.Snapshots)
+            {
+                var save = Build(snap.PrestigesDone, false);
+                foreach (var wid in snap.Worlds)
+                {
+                    bool worked = snap.ResearchedEver.Any(r => _db.allResearch.FirstOrDefault(x => x != null && x.id == r)?.world == wid);
+                    var flow = _worlds.allWorlds.First(w => w != null && w.id == wid).tutorialFlow;
+                    if (!worked || flow == null) continue;
+                    var ts = new TutorialStateData();
+                    TutorialFlows.Load(ref ts, save, flow);
+                    Assert.IsFalse(ts.IsActive, $"snapshot {snap.PrestigesDone}: {wid} tutorial replays");
+                }
+            }
+        }
+
         // ── time ────────────────────────────────────────────────────────────
 
         [Test]
