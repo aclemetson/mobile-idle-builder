@@ -316,6 +316,7 @@ namespace MobileIdleBuilder
             public int    Dir;                 // toward the building (-1 at an open mouth)
             public int    Index, ItemID, Quantity;
             public byte   Kind;                // BeltIntakeLog.Deliver / Sold / SoldAtMouth
+            public byte   Stays;               // 1: part of a stack was taken, the rest stays at Index (#829)
         }
 
         private struct Handover { public Entity From, Building; public int ItemID, Dir, Quantity; }
@@ -909,11 +910,20 @@ namespace MobileIdleBuilder
                         int id  = items[k].ItemID;
                         int qty = items[k].Quantity;
                         if (!InputAcceptance.RecipeUses(recipeInputs, id)) continue;
-                        // A stack is taken whole or not at all: it floats on when the input has no room for all of it.
-                        if (!StreamStackRules.HasRoomFor(SlotBufferUtils.CountInInputBuffer(inputBuf, id), qty, config.InputCapacity)) continue;
-                        SlotBufferUtils.AddToInputBuffer(inputBuf, id, qty);
-                        items.RemoveAt(k);
-                        LogIntake(e, bldg, seg.Cell, dir, k, id, qty, BeltIntakeLog.Deliver);
+                        // The building takes as many as its input has room for; the rest float on as a smaller
+                        // stack (#829). Nothing waits for room.
+                        int take = StreamStackRules.Grab(SlotBufferUtils.CountInInputBuffer(inputBuf, id), qty, config.InputCapacity);
+                        if (take <= 0) continue;
+                        SlotBufferUtils.AddToInputBuffer(inputBuf, id, take);
+                        if (take == qty) items.RemoveAt(k);
+                        else
+                        {
+                            var left = items[k];
+                            int rest = qty - take;
+                            left.Stack = (byte)(rest > 1 ? rest : 0);
+                            items[k] = left;
+                        }
+                        LogIntake(e, bldg, seg.Cell, dir, k, id, take, BeltIntakeLog.Deliver, stays: take < qty);
                         break;
                     }
                     if (items.Length == 0) break;
@@ -1223,13 +1233,14 @@ namespace MobileIdleBuilder
         // ----------------------------------------------------------------
 
         // For the intake animation only; capped so a huge factory can't flood the visual side.
-        private void LogIntake(Entity segment, Entity building, int2 cell, int dir, int index, int itemId, int quantity, byte kind)
+        private void LogIntake(Entity segment, Entity building, int2 cell, int dir, int index, int itemId, int quantity, byte kind,
+                               bool stays = false)
         {
             if (Intakes.Length >= BeltIntakeLog.MaxPerFrame) return;
             Intakes.Add(new Intake
             {
                 Segment = segment, Building = building, Cell = cell, Dir = dir,
-                Index = index, ItemID = itemId, Quantity = quantity, Kind = kind,
+                Index = index, ItemID = itemId, Quantity = quantity, Kind = kind, Stays = (byte)(stays ? 1 : 0),
             });
         }
 

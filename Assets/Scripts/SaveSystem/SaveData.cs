@@ -317,7 +317,7 @@ namespace MobileIdleBuilder
         public bool  flipped;
         public int   outputDirection; // -1 = not a field-collector
         public int[] portFilters;     // Filter rules [facing, itemId, …] (PortFilterRules); null = none / defaults
-        public int   stackSize;       // stream stack setting (StreamStack, Chemistry producers) 1-5; 0 = 1 (older saves)
+        public int   stackSize;       // stream stack setting (StreamStack, Chemistry harvesters, #829) 1-5; 0 = 1 (older saves)
         public bool  keepOutput;      // living worlds: spare items go to the inventory instead of the Demon
         public int   stackHeight;     // Physics lattice L3: layers of a stackable building (BuildingStack); 0 = 1
         public int   stackLevel;      // its stack efficiency level; 0 = 1

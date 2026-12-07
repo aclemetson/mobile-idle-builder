@@ -235,8 +235,10 @@ namespace MobileIdleBuilder
             {
                 _em.AddComponentData(entity, new StreamConsumer { Draw = building.flowDraw });
                 _em.AddComponentData(entity, new StreamStatus { OnStream = 0, Ratio = 0f });
-                // Its products ride the stream in stacks of this many (1-5) once stacking is researched.
-                _em.AddComponentData(entity, new StreamStack { Size = (byte)StreamStackRules.Clamp(stackSize) });
+                // A harvester's products ride the stream in stacks of this many (1-5) once stacking is researched (#829).
+                // Crafters drop one at a time, so they get no setting (an older save's crafter setting is dropped).
+                if (StreamStackRules.HasStackSetting(building))
+                    _em.AddComponentData(entity, new StreamStack { Size = (byte)StreamStackRules.Clamp(stackSize) });
             }
 
             // Living worlds: no belts, so everything feeds by reach (FeedingSystem).
