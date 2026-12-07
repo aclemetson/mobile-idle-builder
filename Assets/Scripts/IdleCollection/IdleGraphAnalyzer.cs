@@ -332,7 +332,8 @@ namespace MobileIdleBuilder
                     // Per building when the caller can (speed level), else the type's base rate.
                     float baseRate = getCollectorRate != null ? getCollectorRate(node.Bsd)
                                                               : getOutputRate(node.Bsd.buildingId);
-                    float rate = baseRate * eff * Mgr(node);
+                    // Switched off in the inspector: it harvests nothing (#827).
+                    float rate = node.Bsd.inputOff ? 0f : baseRate * eff * Mgr(node);
                     node.OutputItemId = itemId;
                     node.OutputRate   = (itemId >= 0 && rate > 0f) ? rate : 0f;
                     node.Computed     = true;
@@ -542,7 +543,8 @@ namespace MobileIdleBuilder
             var r = node.Recipe;
             if (!r.Valid || r.OutputItemId < 0) { node.OutputItemId = -1; node.OutputRate = 0f; return; }
 
-            float craftsPerSec = r.CraftTimeSeconds > 0f ? eff / r.CraftTimeSeconds : 0f;
+            // Switched off in the inspector: it crafts nothing (#827).
+            float craftsPerSec = r.CraftTimeSeconds > 0f && !node.Bsd.inputOff ? eff / r.CraftTimeSeconds : 0f;
 
             int inputs = r.InputItemIds?.Length ?? 0;
             for (int k = 0; k < inputs; k++)
