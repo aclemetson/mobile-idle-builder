@@ -4,8 +4,8 @@ using UnityEngine.UIElements;
 namespace MobileIdleBuilder
 {
     /// <summary>
-    /// Build menu grid (#775): always <see cref="Columns"/> tiles a row. Tiles grow to <see cref="NaturalWidth"/> at
-    /// most (so landscape doesn't stretch them) and shrink to fit a narrow portrait panel. The space left over is
+    /// Card grid shared by the Build menu (#775) and the Recipes menu (#812): always <see cref="Columns"/> tiles a
+    /// row. Tiles grow to their natural width (<see cref="NaturalWidth"/> unless one is passed) at most (so landscape doesn't stretch them) and shrink to fit a narrow portrait panel. The space left over is
     /// split equally between the tiles and beside them (at most <see cref="MaxGap"/> each); anything beyond that
     /// goes to both sides equally, so the group stays centred. The last row keeps the same columns.
     ///
@@ -38,17 +38,18 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>
-        /// Layout for a page <paramref name="width"/> wide. Whole pixels, rounded down, with one pixel kept spare,
-        /// so pixel snapping can never push a row over the width and wrap it early.
+        /// Layout for a page <paramref name="width"/> wide, with tiles at most <paramref name="naturalWidth"/>
+        /// (the Builder's 168 by default; Recipes cards are wider). Whole pixels, rounded down, with one pixel kept
+        /// spare, so pixel snapping can never push a row over the width and wrap it early.
         /// </summary>
-        public static Layout For(float width)
+        public static Layout For(float width, float naturalWidth = NaturalWidth)
         {
-            if (float.IsNaN(width) || width <= 1f) return new Layout(NaturalWidth, MinGap, 0f);
+            if (float.IsNaN(width) || width <= 1f) return new Layout(naturalWidth, MinGap, 0f);
             width = Mathf.Floor(width) - 1f;
 
             // Columns tiles and Columns + 1 equal spaces (both sides count as one each).
             float fit  = (width - (Columns + 1) * MinGap) / Columns;
-            float tile = Mathf.Max(1f, Mathf.Floor(Mathf.Min(NaturalWidth, fit)));
+            float tile = Mathf.Max(1f, Mathf.Floor(Mathf.Min(naturalWidth, fit)));
             float gap  = Mathf.Floor(Mathf.Clamp((width - Columns * tile) / (Columns + 1), 0f, MaxGap));
             float side = Mathf.Max(0f, Mathf.Floor((width - Columns * tile - (Columns - 1) * gap) / 2f));
             return new Layout(tile, gap, side);

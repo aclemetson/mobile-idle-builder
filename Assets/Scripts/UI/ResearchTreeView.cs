@@ -8,7 +8,8 @@ namespace MobileIdleBuilder
 {
     /// <summary>
     /// The research tree (#337): every research node, laid out inside its research block (game phase), with lines
-    /// to its prerequisites. Pan by dragging, zoom by pinch or mouse wheel, tap a node to show its card below.
+    /// to its prerequisites. Pan by dragging (it keeps gliding after a swipe, #811), zoom by pinch or mouse wheel,
+    /// tap a node to show its card below.
     ///
     /// Positions come from the research tree editor (docs/research-tree.html → ResearchSO.treeX/treeY). Nodes
     /// without one get the editor's own Tidy layout: blocks left to right, and inside a block one column per
@@ -36,6 +37,14 @@ namespace MobileIdleBuilder
         string _focusOnLayout;
         Vector2 _contentSize;
         const float EdgePad = 8f;
+
+        // Motion after the finger lifts (#811): a swipe's glide, or the short glide to a focused node on a tab switch.
+        const float FocusGlideSeconds = 0.25f;
+        readonly PanGlide _glide = new();
+        IVisualElementScheduledItem _ticker;
+        double _lastTick, _tweenStart = -1;
+        Vector2 _tweenFrom, _tweenTo;
+        static double Now => Time.unscaledTimeAsDouble;
 
         /// <summary>Raised when the player taps a node.</summary>
         public event Action<ResearchSO> NodeSelected;
@@ -139,11 +148,46 @@ namespace MobileIdleBuilder
             return pos;
         }
 
+        /// <summary>
+        /// The node a freshly shown tree centres on (#811), the same rule on every open and tab switch:
+        /// the tutorial's target research; else the lowest available one (earliest block, then leftmost column,
+        /// then cheapest, then id); else the one in progress; else the furthest one researched; else the first
+        /// node. Null only for an empty tab.
+        /// </summary>
+        public static ResearchSO PickFocus(IReadOnlyList<ResearchSO> shown, IReadOnlyList<ResearchBlock> blocks,
+                                           Func<ResearchSO, NodeState> stateOf, string tutorialTargetId)
+        {
+            var list = (shown ?? Array.Empty<ResearchSO>()).Where(r => r != null).ToList();
+            if (list.Count == 0) return null;
+            var tutorial = list.FirstOrDefault(r => r.id == tutorialTargetId);
+            if (tutorial != null) return tutorial;
+
+            var pos = Layout(list, blocks);
+            var blockOrder = (blocks ?? Array.Empty<ResearchBlock>()).OrderBy(b => b.order).Select(b => b.id).ToList();
+            int BlockIndex(ResearchSO r) { int i = blockOrder.IndexOf(r.block); return i < 0 ? int.MaxValue : i; }
+            IEnumerable<ResearchSO> Lowest(Func<ResearchSO, bool> where) => list.Where(where)
+                .OrderBy(BlockIndex)
+                .ThenBy(r => pos.TryGetValue(r.id, out var p) ? p.x : float.MaxValue)
+                .ThenBy(r => r.costBaseCurrency)
+                .ThenBy(r => r.id, StringComparer.Ordinal);
+
+            return Lowest(r => stateOf(r) == NodeState.Available).FirstOrDefault()
+                ?? Lowest(r => stateOf(r) == NodeState.Active).FirstOrDefault()
+                ?? Lowest(r => stateOf(r) == NodeState.Done).LastOrDefault()
+                ?? Lowest(_ => true).First();
+        }
+
         // ── Build ─────────────────────────────────────────────────────────────
 
-        /// <summary>Rebuilds every node. Pan and zoom are kept, so a refresh never moves the player's view.</summary>
+        /// <summary>
+        /// Rebuilds every node. Pan and zoom are kept, so a refresh never moves the player's view, unless
+        /// <paramref name="focusId"/> names a node to centre on. That happens after the new layout is in place:
+        /// centring before it used the previous tab's positions and left the view where it was (#811).
+        /// <paramref name="glideToFocus"/> glides there instead of jumping (a tab switch).
+        /// </summary>
         public void Rebuild(IReadOnlyList<ResearchSO> research, IReadOnlyList<ResearchBlock> blocks,
-                            Func<ResearchSO, NodeState> stateOf, Func<ResearchSO, string> metaOf, string selectedId)
+                            Func<ResearchSO, NodeState> stateOf, Func<ResearchSO, string> metaOf, string selectedId,
+                            string focusId = null, bool glideToFocus = false)
         {
             SelectedId = selectedId;
             foreach (var n in _nodes.Values) n.RemoveFromHierarchy();
@@ -202,6 +246,7 @@ namespace MobileIdleBuilder
             _lines.style.width = maxX + 60;   _lines.style.height = maxY + 60;
             _bands.style.width = maxX + 60;   _bands.style.height = maxY + 60;
             ApplyTransform();
+            if (!string.IsNullOrEmpty(focusId)) FocusOn(focusId, glideToFocus);
         }
 
         /// <summary>
@@ -290,20 +335,90 @@ namespace MobileIdleBuilder
             return hot;
         }
 
-        /// <summary>Centres the view on a node once the panel has a size (or now, if it already has one).</summary>
-        public void FocusOn(string id)
+        /// <summary>
+        /// Centres the view on a node once the panel has a size (or now, if it already has one). Any glide stops.
+        /// <paramref name="glide"/> eases there over a quarter second; the first layout always snaps.
+        /// </summary>
+        public void FocusOn(string id, bool glide = false)
         {
             if (string.IsNullOrEmpty(id)) return;
-            if (_viewport.resolvedStyle.width > 0 && !float.IsNaN(_viewport.resolvedStyle.width)) CenterOn(id);
+            StopMotion();
+            if (_viewport.resolvedStyle.width > 0 && !float.IsNaN(_viewport.resolvedStyle.width)) CenterOn(id, glide);
             else _focusOnLayout = id;
         }
 
-        void CenterOn(string id)
+        /// <summary>The node waiting for the first layout to centre on, if any (tests).</summary>
+        internal string PendingFocusId => _focusOnLayout;
+
+        void CenterOn(string id, bool glide = false)
         {
-            if (!_pos.TryGetValue(id, out var p)) return;
-            _offset = new Vector2(_viewport.resolvedStyle.width / 2 - (p.x + NodeW / 2) * _scale,
-                                  _viewport.resolvedStyle.height / 2 - (p.y + NodeH / 2) * _scale);
+            var view = new Vector2(_viewport.resolvedStyle.width, _viewport.resolvedStyle.height);
+            if (!TryCenterOffset(id, view, out var target)) return;
+            if (glide && _placed)
+            {
+                _tweenFrom = _offset; _tweenTo = target; _tweenStart = Now;
+                StartTicker();
+                return;
+            }
+            _offset = target;
             ApplyTransform();
+        }
+
+        /// <summary>
+        /// The pan offset that puts node <paramref name="id"/> in the middle of a <paramref name="view"/>-sized
+        /// viewport, clamped as <see cref="ApplyTransform"/> would. Uses the current layout (the last Rebuild).
+        /// </summary>
+        internal bool TryCenterOffset(string id, Vector2 view, out Vector2 offset)
+        {
+            offset = _offset;
+            if (id == null || !_pos.TryGetValue(id, out var p)) return false;
+            offset = new Vector2(view.x / 2 - (p.x + NodeW / 2) * _scale, view.y / 2 - (p.y + NodeH / 2) * _scale);
+            if (view.x > 0 && view.y > 0 && _contentSize.x > 0)
+            {
+                offset.x = ClampAxis(offset.x, _contentSize.x * _scale, view.x, EdgePad);
+                offset.y = ClampAxis(offset.y, _contentSize.y * _scale, view.y, EdgePad);
+            }
+            return true;
+        }
+
+        /// <summary>Stops a swipe's glide or a focus glide straight away (a new touch, zoom, focus, panel closed).</summary>
+        public void StopMotion()
+        {
+            _glide.Stop();
+            _tweenStart = -1;
+            _ticker?.Pause();
+        }
+
+        bool Moving => _glide.Gliding || _tweenStart >= 0;
+
+        void StartTicker()
+        {
+            _lastTick = Now;
+            if (_ticker == null) _ticker = schedule.Execute(Tick).Every(0);
+            else _ticker.Resume();
+        }
+
+        // Unscaled time, so the tree glides while the game is paused. Nothing here allocates.
+        void Tick()
+        {
+            double now = Now;
+            float dt = (float)Math.Min(now - _lastTick, 0.1);
+            _lastTick = now;
+            if (_tweenStart >= 0)
+            {
+                float t = (float)((now - _tweenStart) / FocusGlideSeconds);
+                _offset = Vector2.LerpUnclamped(_tweenFrom, _tweenTo, PanGlide.EaseOut(t));
+                if (t >= 1f) { _offset = _tweenTo; _tweenStart = -1; }
+                ApplyTransform();
+            }
+            else if (_glide.Gliding)
+            {
+                var wanted = _glide.Step(_offset, dt);
+                _offset = wanted;
+                ApplyTransform();               // clamps _offset to the tree's edges
+                _glide.HitEdges(wanted, _offset);
+            }
+            if (!Moving) _ticker?.Pause();
         }
 
         void FitHeight()
@@ -341,7 +456,7 @@ namespace MobileIdleBuilder
 
         readonly Dictionary<int, Vector2> _pointers = new();
         Vector2 _downPos, _downOffset;
-        bool _dragging;
+        bool _dragging, _pinched, _tapStopsMotion;
         float _pinchDist, _pinchScale;
         Vector2 _pinchMid;
 
@@ -349,12 +464,22 @@ namespace MobileIdleBuilder
         {
             _viewport.RegisterCallback<PointerDownEvent>(e =>
             {
+                // A touch that stops a glide only stops it: it never opens the node under it.
+                bool wasMoving = Moving;
+                StopMotion();
                 _pointers[e.pointerId] = e.position;
-                if (_pointers.Count == 1) { _downPos = e.position; _downOffset = _offset; _dragging = false; }
+                if (_pointers.Count == 1)
+                {
+                    _downPos = e.position; _downOffset = _offset; _dragging = false; _pinched = false;
+                    _tapStopsMotion = wasMoving;
+                    _glide.ClearSamples();
+                    _glide.AddSample(e.position, Now);
+                }
                 else if (_pointers.Count == 2)
                 {
                     var pts = _pointers.Values.ToArray();
-                    _pinchDist = Vector2.Distance(pts[0], pts[1]); _pinchScale = _scale; _pinchMid = (pts[0] + pts[1]) / 2; _dragging = true;
+                    _pinchDist = Vector2.Distance(pts[0], pts[1]); _pinchScale = _scale; _pinchMid = (pts[0] + pts[1]) / 2;
+                    _dragging = true; _pinched = true;
                 }
             }, TrickleDown.TrickleDown);
 
@@ -369,6 +494,7 @@ namespace MobileIdleBuilder
                     if (_pinchDist > 1f) ZoomAt(_pinchMid, Mathf.Clamp(_pinchScale * d / _pinchDist, MinScale, MaxScale));
                     return;
                 }
+                _glide.AddSample(e.position, Now);
                 Vector2 delta = (Vector2)e.position - _downPos;
                 if (!_dragging && delta.magnitude > DragThreshold)
                 {
@@ -380,9 +506,12 @@ namespace MobileIdleBuilder
 
             void End(IPointerEvent e, VisualElement target)
             {
-                bool tap = _pointers.Count == 1 && !_dragging;
+                bool single = _pointers.Count == 1;
+                bool tap = single && !_dragging && !_tapStopsMotion;
+                bool swipe = single && _dragging && !_pinched;      // a pinch gets no momentum
                 _pointers.Remove(e.pointerId);
                 if (_viewport.HasPointerCapture(e.pointerId)) _viewport.ReleasePointer(e.pointerId);
+                if (swipe && _glide.Release(Now)) StartTicker();
                 if (!tap) return;
                 for (var t = target; t != null && t != _viewport; t = t.parent)
                     if (t.userData is ResearchSO r) { NodeSelected?.Invoke(r); return; }
@@ -392,6 +521,7 @@ namespace MobileIdleBuilder
 
             _viewport.RegisterCallback<WheelEvent>(e =>
             {
+                StopMotion();
                 ZoomAt(e.mousePosition, Mathf.Clamp(_scale * Mathf.Exp(-e.delta.y * 0.05f), MinScale, MaxScale));
                 e.StopPropagation();
             });

@@ -1607,10 +1607,17 @@
     font-size: var(--font-size-sm);
 }
 
-/* Recipe cards (#488): a horizontal row per tab. The ScrollView scrolls sideways; each tab page is a row. */
-.recipe-cards .unity-scroll-view__content-container {
-    flex-direction: row;
-    padding-bottom: 0;
+/* Recipe cards (#812): three a row, scrolling down, like the Builder. RecipesPanelSubController lays the grid out
+   with BuilderGrid (card width, gaps, side padding). Every card in a row is as tall as the tallest, so the craft
+   buttons line up. On Elements the cards sit in the sub-pages; the Elements page just stacks them, full width. */
+.recipe-cards .builder-page {
+    flex-wrap: wrap;
+    align-items: stretch;
+}
+
+.recipe-cards .builder-page.recipes-elements-host {
+    flex-direction: column;
+    flex-wrap: nowrap;
 }
 
 /* Recipes second row (2026-12-06): the Elements sub-tabs (Light / Stellar / Spallation / Heavy / Synthetic, only on
@@ -1728,14 +1735,13 @@
 
 .building-tile__info > .glyph-icon { width: 16px; height: 16px; }
 
-/* Recipe cards (#488): one per item, in a horizontal row per item-type tab. */
+/* Recipe cards (#488, #812): one per item. BuilderGrid sets the width and side margins; 176px is the natural width. */
 .recipe-card {
     flex-direction: column;
     align-items: stretch;
     width: 176px;
-    min-height: 300px;
     flex-shrink: 0;
-    margin: 0 var(--spacing-sm) 0 0;
+    margin: 0 0 var(--spacing-sm) 0;
     padding: var(--spacing-sm);
     background-color: var(--color-surface-raised);
     border-radius: var(--border-radius);
@@ -1753,6 +1759,12 @@
     align-items: center;
 }
 
+/* A narrow portrait grid (cards under RecipeMenu.NarrowCardWidth) gives the text the room. */
+.recipe-cards--narrow .recipe-card__icon {
+    width: 44px;
+    height: 44px;
+}
+
 .recipe-card__name {
     -unity-text-align: middle-center;
     white-space: normal;
@@ -1761,6 +1773,10 @@
 
 .recipe-card__inputs {
     justify-content: center;
+}
+
+.recipe-card__inputs > Label {
+    white-space: normal;
 }
 
 .recipe-card__hint {
@@ -1789,9 +1805,21 @@
     margin: 0 0 var(--spacing-xs) 0;
 }
 
-.recipe-card__craft {
+/* x1 / x5 / x10 / Max as a 2 x 2 grid across the card, touch targets at least 40px tall. */
+.recipe-card__craft.craft-qty-group {
     width: 100%;
-    justify-content: center;
+    justify-content: space-between;
+}
+
+.recipe-card__craft > .craft-qty-btn {
+    width: 48%;
+    min-height: 40px;
+    margin: 2px 0;
+}
+
+.recipe-card__craft > .craft-btn:disabled {
+    width: 100%;
+    min-height: 40px;
 }
 
 .recipe-card--unavailable .recipe-card__icon {
@@ -1805,12 +1833,10 @@
     opacity: 0.5;
 }
 
-/* The method drop-up: opens upward over the card from just above the toggle. */
+/* The method drop-up floats over the cards: up from its card's toggle, or down when there is no room above
+   (RecipesPanelSubController.PlaceDropUp sets left, width and top). */
 .recipe-dropup {
     position: absolute;
-    left: 4px;
-    right: 4px;
-    bottom: 108px;
     padding: 4px;
     background-color: var(--color-surface);
     border-width: 1px;
