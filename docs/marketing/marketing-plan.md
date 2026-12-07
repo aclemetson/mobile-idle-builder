@@ -57,7 +57,7 @@ factory is a working picture of how matter is made. No other idle game shows thi
 | Asset | Status | Notes |
 |---|---|---|
 | Store copy (title, short, full description) | **done**, `docs/store/store-listing.md` | revisit per phase |
-| Icon, feature graphic | **done**, `docs/store/icon-512.png`, `feature-graphic.png` | A/B test the icon in Play store listing experiments at open beta |
+| Icon, feature graphic | **done**, on the press kit (clemteksoftworks.com/assets/games/quantum-foundry/), not in the repo | A/B test the icon in Play store listing experiments at open beta |
 | Store screenshots | partial, `docs/store/screenshots/` | need 6-8 with captions: belts, fusion, periodic table, worlds, leagues, Dyson Sphere |
 | GIFs / short clips (3-10 s) | to do | belt particles, a fusion reaction, a splitter, a factory zoom-out. Reused by every channel |
 | Trailer (30-45 s) | to do | needed for the store (Play promo video) and press; built from the same clips |

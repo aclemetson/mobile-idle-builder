@@ -27,6 +27,7 @@ namespace MobileIdleBuilder
         VisualElement _tabs;
         readonly Dictionary<string, VisualElement> _pages = new();
         string        _tab;
+        float         _gridWidth = float.NaN;   // viewport width the pages were last laid out for (#775)
         FieldGenerator _fieldGenerator;   // source of the fields sold here
 
         // Automation can raise entropy past a cost while the panel is open: buttons re-enable on an entropy
@@ -106,6 +107,20 @@ namespace MobileIdleBuilder
             _list.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             _list.verticalScrollerVisibility   = ScrollerVisibility.Auto;
             _list.AddToClassList("builder-cards");
+            // Three tiles a row at any width (#775): re-lay out whenever the viewport changes size, including when
+            // the vertical scroller appears and takes its strip.
+            _list.contentViewport.RegisterCallback<GeometryChangedEvent>(_ => LayOutGrid(force: false));
+        }
+
+        void LayOutGrid(bool force)
+        {
+            if (_list == null) return;
+            float width = _list.contentViewport.resolvedStyle.width;
+            if (float.IsNaN(width) || width <= 0f) return;   // not laid out yet: the geometry event follows
+            if (!force && Mathf.Approximately(width, _gridWidth)) return;
+            _gridWidth = width;
+            var layout = BuilderGrid.For(width);
+            foreach (var page in _pages.Values) BuilderGrid.Apply(page, layout);
         }
 
         void BuildList()
@@ -188,6 +203,7 @@ namespace MobileIdleBuilder
             foreach (var kv in _pages) if (kv.Value.childCount > 0) withCards.Add(kv.Key);
             _tab = BuilderMenu.PickTab(_tab, withCards);
             BuilderMenu.ShowTab(_tabs, _pages, _tab);
+            LayOutGrid(force: true);
         }
 
         // The (i) on a Builder card: the building's details in a card (#487). Routed through ListTapRouter like

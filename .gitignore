@@ -135,18 +135,6 @@ __pycache__/
 # Benchmark timings stay on the machine that ran them
 /Playtests/benchmarks/
 
-# Molecule icon pipeline: intermediate Blender renders
-scripts/molecule_icons/renders/
-scripts/belt_particles/renders/
-scripts/belt_items/renders/
-scripts/field_concepts/renders/
-scripts/calorimeter_concepts/renders/
-scripts/chem_buildings/renders/
-scripts/physics_energy/renders/
-scripts/bio_buildings/renders/
-scripts/bio_demon_concepts/renders/
-scripts/chem_matter/renders/
-scripts/app_icon/renders/
 
 # PvE Cloud Code module build output
 /CloudCode/**/bin/
@@ -162,3 +150,117 @@ purge-*.jsonl
 
 # Cloudflare wrangler local cache (account id, temp builds) for the Discord workers
 **/.wrangler/
+
+# ── Media and content stay local (owner, 2026-12-06) ─────────────────────────────────────────────
+# Only what the game itself ships lives in the repo, and that is under Assets/. Media made anywhere else
+# (concept renders, store and social images, video, audio, Blender files, mockups) is proprietary work in
+# progress and repo weight: it stays on the machine that made it. scripts/ci/check_media.py fails a PR that
+# tracks one anyway. Docs reference published copies (clemteksoftworks.com) instead of files here.
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.bmp
+*.tga
+*.tif
+*.tiff
+*.exr
+*.hdr
+*.psd
+*.svg
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.avi
+*.wav
+*.mp3
+*.ogg
+*.flac
+*.m4a
+*.aac
+*.mid
+*.midi
+*.blend
+*.fbx
+*.glb
+*.gltf
+*.obj
+*.pdf
+*.xlsx
+*.zip
+# ...except what the game ships (re-included by extension only, so the ignores above for test scenes,
+# MCP screenshots and caches under Assets/ still hold).
+!/Assets/**/*.png
+!/Assets/**/*.jpg
+!/Assets/**/*.jpeg
+!/Assets/**/*.gif
+!/Assets/**/*.webp
+!/Assets/**/*.bmp
+!/Assets/**/*.tga
+!/Assets/**/*.tif
+!/Assets/**/*.tiff
+!/Assets/**/*.exr
+!/Assets/**/*.hdr
+!/Assets/**/*.psd
+!/Assets/**/*.svg
+!/Assets/**/*.mp4
+!/Assets/**/*.mov
+!/Assets/**/*.webm
+!/Assets/**/*.mkv
+!/Assets/**/*.avi
+!/Assets/**/*.wav
+!/Assets/**/*.mp3
+!/Assets/**/*.ogg
+!/Assets/**/*.flac
+!/Assets/**/*.m4a
+!/Assets/**/*.aac
+!/Assets/**/*.mid
+!/Assets/**/*.midi
+!/Assets/**/*.blend
+!/Assets/**/*.fbx
+!/Assets/**/*.glb
+!/Assets/**/*.gltf
+!/Assets/**/*.obj
+!/Assets/**/*.pdf
+!/Assets/**/*.xlsx
+!/Assets/**/*.zip
+!/Packages/**/*.png
+!/Packages/**/*.jpg
+!/Packages/**/*.jpeg
+!/Packages/**/*.gif
+!/Packages/**/*.webp
+!/Packages/**/*.bmp
+!/Packages/**/*.tga
+!/Packages/**/*.tif
+!/Packages/**/*.tiff
+!/Packages/**/*.exr
+!/Packages/**/*.hdr
+!/Packages/**/*.psd
+!/Packages/**/*.svg
+!/Packages/**/*.mp4
+!/Packages/**/*.mov
+!/Packages/**/*.webm
+!/Packages/**/*.mkv
+!/Packages/**/*.avi
+!/Packages/**/*.wav
+!/Packages/**/*.mp3
+!/Packages/**/*.ogg
+!/Packages/**/*.flac
+!/Packages/**/*.m4a
+!/Packages/**/*.aac
+!/Packages/**/*.mid
+!/Packages/**/*.midi
+!/Packages/**/*.blend
+!/Packages/**/*.fbx
+!/Packages/**/*.glb
+!/Packages/**/*.gltf
+!/Packages/**/*.obj
+!/Packages/**/*.pdf
+!/Packages/**/*.xlsx
+!/Packages/**/*.zip
+# Content tool sandboxes: generated renders and output, and local content (post text, scripts, footage).
+**/renders/
+**/out/
+**/local/

@@ -11,9 +11,9 @@
 ![License](https://img.shields.io/badge/license-source--available-lightgrey)
 
 <p>
-  <img src="docs/media/factory.png" alt="A factory: harvesters on quantum fields feeding belts of particles into machines" width="300">
+  <img src="https://clemteksoftworks.com/assets/games/quantum-foundry/01-factory-small.jpg" alt="A factory: harvesters on quantum fields feeding belts of particles into machines" width="300">
   &nbsp;&nbsp;
-  <img src="docs/media/research-tree.png" alt="The research tree panel over the factory" width="300">
+  <img src="https://clemteksoftworks.com/assets/games/quantum-foundry/02-research-small.jpg" alt="The research tree panel over the factory" width="300">
 </p>
 
 </div>

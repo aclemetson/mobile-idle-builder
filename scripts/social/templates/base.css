@@ -1,0 +1,74 @@
+/* Social post cards: shared frame. Each look (forge, cosmos) sets the variables below.
+   One card = one page at exactly the post size; render.py screenshots it with headless Edge. */
+@font-face { font-family: "Exo 2"; font-weight: 700; src: url("{{FONT_EXO}}") format("truetype"); }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: var(--w); height: var(--h); overflow: hidden; }
+body {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: var(--fg);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  position: relative;
+}
+
+/* Safe zone: platform UI (TikTok/Reels buttons, captions) covers the edges of vertical posts. */
+.card { position: absolute; inset: var(--safe-top) var(--pad) var(--safe-bottom) var(--pad); display: flex; flex-direction: column; }
+
+.eyebrow {
+  font-family: "Exo 2", sans-serif; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .28em; font-size: 26px; color: var(--accent);
+  display: flex; align-items: center; gap: 18px;
+}
+.eyebrow::after { content: ""; flex: 1; height: 2px; background: linear-gradient(90deg, var(--rule), transparent); }
+
+.title { font-family: var(--title-font); font-weight: 700; color: var(--title); line-height: 1.08; letter-spacing: var(--title-track); text-transform: var(--title-case); }
+.sub { color: var(--muted); font-size: 34px; line-height: 1.35; }
+.hl { color: var(--accent); }
+
+/* Footer: studio handle + game tag, always at the bottom of the safe zone. */
+.foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; padding-top: 28px; border-top: 2px solid var(--rule); }
+.foot .studio { display: flex; align-items: center; gap: 16px; font-size: 26px; color: var(--steel); letter-spacing: .04em; }
+.foot .studio img { height: 40px; }
+.foot .tag { font-family: "Exo 2", sans-serif; font-weight: 700; font-size: 26px; color: var(--accent); letter-spacing: .06em; }
+
+/* Backdrop: on vertical posts the art fills the whole canvas (blurred, dimmed) while the text keeps to the
+   safe zone, so the covered edges never look empty. Feed posts keep a clean background. */
+.backdrop { position: absolute; inset: -80px; background-size: cover; background-position: center;
+  filter: blur(46px) brightness(.38) saturate(1.25); transform: scale(1.08); }
+.backdrop::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.15), rgba(0,0,0,.45)); }
+.feed .backdrop { display: none; }
+
+/* Image frame */
+.shot { position: relative; border-radius: 28px; overflow: hidden; border: 2px solid var(--rule); box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.03) inset; }
+.shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* ── Looks ─────────────────────────────────────────────────────────────── */
+.forge {
+  --bg: radial-gradient(1200px 900px at 50% 18%, rgba(63,224,208,.13), transparent 60%), linear-gradient(180deg, #0f141d, #0b0e14 60%);
+  --fg: #e6ecf3; --muted: #9aa8b8; --steel: #c9d6e3; --title: #e6ecf3;
+  --accent: #3fe0d0; --accent-2: #c4a3ff; --rule: #263042; --panel: #161c28;
+  --title-font: "Exo 2", sans-serif; --title-track: .01em; --title-case: uppercase;
+}
+.forge .title { background: linear-gradient(180deg, #f4f8fc 0%, #c9d6e3 55%, #8ea0b4 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+.cosmos {
+  --bg:
+    radial-gradient(1.5px 1.5px at 12% 18%, #fff8, transparent), radial-gradient(1.2px 1.2px at 78% 9%, #fff7, transparent),
+    radial-gradient(1.4px 1.4px at 63% 41%, #fff6, transparent), radial-gradient(1px 1px at 31% 72%, #fff8, transparent),
+    radial-gradient(1.6px 1.6px at 88% 66%, #fff6, transparent), radial-gradient(1px 1px at 45% 90%, #fff7, transparent),
+    radial-gradient(1.3px 1.3px at 6% 52%, #fff6, transparent), radial-gradient(1.1px 1.1px at 94% 33%, #fff7, transparent),
+    radial-gradient(900px 700px at 30% 25%, rgba(120,140,255,.10), transparent 65%),
+    radial-gradient(800px 700px at 80% 85%, rgba(255,150,120,.07), transparent 65%),
+    linear-gradient(180deg, #1a1f36, #0e1122);
+  --fg: #e9ecff; --muted: #b9c9e8; --steel: #c9d3ee; --title: #fbecd0;
+  --accent: #f5c46b; --accent-2: #9fc2ff; --rule: rgba(245,196,107,.35); --panel: rgba(20,24,44,.75);
+  --title-font: "Segoe UI Semibold", "Segoe UI", sans-serif; --title-track: -.01em; --title-case: none;
+}
+.cosmos .title { text-shadow: 0 0 40px rgba(251,236,208,.25); }
+
+/* ── Sizes ─────────────────────────────────────────────────────────────── */
+.feed  { --w: 1080px; --h: 1350px; --pad: 72px; --safe-top: 72px; --safe-bottom: 64px; }
+/* 9:16: keep text off the top ~13% and bottom ~20% (TikTok/Reels/Shorts overlays) and the right rail. */
+.story { --w: 1080px; --h: 1920px; --pad: 72px; --safe-top: 250px; --safe-bottom: 380px; }
+.story .card { right: 150px; }

@@ -371,7 +371,7 @@ branch with **dry run** ticked (Actions > Discord Forum Sync > Run workflow).
 
 ### Set up the bot (once)
 
-1. https://discord.com/developers/applications > **New Application** "Foundry Bot" (icon: `docs/store/icon-512.png`).
+1. https://discord.com/developers/applications > **New Application** "Foundry Bot" (icon: https://clemteksoftworks.com/assets/games/quantum-foundry/icon-512.png).
 2. **Bot** tab:
    - **Public Bot: off** (only you can add it to servers).
    - **Message Content Intent: on** (it reads the first message of each forum post; free and unreviewed under
