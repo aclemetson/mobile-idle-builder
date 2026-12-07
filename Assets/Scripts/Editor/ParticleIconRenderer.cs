@@ -12,6 +12,9 @@ namespace MobileIdleBuilder.Editor
     /// and Chemistry feedstock (2026-11-29, replacing the Blender ball-and-stick and text-tile icons; their ids go in
     /// <c>Assets/Art/Icons/rendered_icons.txt</c>), and since 2026-12-01 every element and isotope as its belt atom,
     /// so the Recipes panel's Elements tab shows what the player sees on screen instead of a periodic-table tile.
+    /// Since 2026-12-06 also Biology's 19 products (<see cref="BioItemVisuals"/>): those are solid, so they are drawn on a
+    /// clear background in their rest pose (the shader's motion held still), and the camera-facing ones straight on
+    /// while the animals swim to the right, seen from the game camera's height, as in the approved Blender review.
     /// <see cref="ElementIconGenerator"/> skips every id in that list; it still draws the tiles for everything else.
     /// <para>
     /// The visuals are additive light, so each is drawn on black and the glow becomes the alpha: a transparent PNG at
@@ -73,6 +76,24 @@ namespace MobileIdleBuilder.Editor
             ProtectFromTiles(ids);
         }
 
+        /// <summary>Biology's products with a soft-body look (<see cref="BioItemVisuals"/>) that exist as items.</summary>
+        public static List<string> BioIds()
+        {
+            var ids = new List<string>();
+            foreach (var id in BioItemVisuals.Ids)
+                if (Resources.Load<ItemSO>($"Items/{id}") != null) ids.Add(id);
+            ids.Sort(System.StringComparer.Ordinal);
+            return ids;
+        }
+
+        [MenuItem("MobileIdleBuilder/Generate Biology Item Icons")]
+        public static void GenerateBioItems()
+        {
+            var ids = BioIds();
+            Generate(ids, "Biology item");
+            ProtectFromTiles(ids);
+        }
+
         /// <summary>Adds <paramref name="ids"/> to rendered_icons.txt so ElementIconGenerator never overwrites them with tiles.</summary>
         private static void ProtectFromTiles(IEnumerable<string> ids)
         {
@@ -120,19 +141,23 @@ namespace MobileIdleBuilder.Editor
                 bool along = BeltItemVisuals.FacingOf(probe) == BeltItemVisuals.Facing.AlongBelt;
                 Object.DestroyImmediate(probe);
                 if (along) visual.transform.rotation = Quaternion.LookRotation(Vector3.right, Vector3.up);
+                bool solid = BioItemVisuals.Has(id);
+                if (solid) BioItemVisuals.HoldStill(visual);
                 foreach (var t in root.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = Layer;
 
                 var cam = camGo.AddComponent<Camera>();
                 cam.cullingMask = 1 << Layer;
                 cam.clearFlags = CameraClearFlags.SolidColor;
-                cam.backgroundColor = Color.black;
+                cam.backgroundColor = solid ? new Color(0f, 0f, 0f, 0f) : Color.black;
                 cam.orthographic = true;
-                cam.orthographicSize = 0.21f;
+                cam.orthographicSize = solid ? 0.25f : 0.21f;
                 cam.nearClipPlane = 0.01f;
                 cam.farClipPlane = 10f;
-                cam.transform.position = new Vector3(0f, 0f, -3f);   // looking down +Z at the visual's camera side
-                cam.transform.rotation = Quaternion.identity;
+                // Looking down +Z at the visual's camera side; a swimming animal is seen from the game camera's height.
+                cam.transform.rotation = solid && along ? Quaternion.Euler(BioAnimalPitch, 0f, 0f) : Quaternion.identity;
+                cam.transform.position = cam.transform.rotation * new Vector3(0f, 0f, -3f);
                 cam.aspect = 1f;
+                if (solid) FitSolid(cam, visual);
 
                 int px = Size * Supersample;
                 rt = new RenderTexture(px, px, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
@@ -149,7 +174,7 @@ namespace MobileIdleBuilder.Editor
                 RenderTexture.active = prev;
                 cam.targetTexture = null;
 
-                var icon = GlowToAlpha(big, Supersample);
+                var icon = solid ? Downsample(big, Supersample) : GlowToAlpha(big, Supersample);
                 Object.DestroyImmediate(big);
                 return icon;
             }
@@ -159,6 +184,64 @@ namespace MobileIdleBuilder.Editor
                 Object.DestroyImmediate(root);
                 Object.DestroyImmediate(camGo);
             }
+        }
+
+        /// <summary>
+        /// Centres the camera on a Biology item and frames it with a small margin, so long ones (a frog's legs) stay in
+        /// shot and small ones fill it. BioBodies grows each mesh's bounds by 0.2 for the shader's motion, so that is taken
+        /// back off first.
+        /// </summary>
+        private static void FitSolid(Camera cam, GameObject visual)
+        {
+            var view = cam.transform.worldToLocalMatrix;
+            Vector2 lo = new(float.MaxValue, float.MaxValue), hi = new(float.MinValue, float.MinValue);
+            foreach (var f in visual.GetComponentsInChildren<MeshFilter>())
+            {
+                if (f.sharedMesh == null || f.name == "Glow") continue;
+                var b = f.sharedMesh.bounds;
+                b.Expand(-0.2f);
+                for (int k = 0; k < 8; k++)
+                {
+                    var corner = b.center + Vector3.Scale(b.extents, new Vector3((k & 1) == 0 ? -1 : 1, (k & 2) == 0 ? -1 : 1, (k & 4) == 0 ? -1 : 1));
+                    var v = view.MultiplyPoint3x4(f.transform.localToWorldMatrix.MultiplyPoint3x4(corner));
+                    lo = Vector2.Min(lo, v); hi = Vector2.Max(hi, v);
+                }
+            }
+            if (lo.x > hi.x) return;
+            var centre = (lo + hi) * 0.5f;
+            cam.transform.position += cam.transform.rotation * new Vector3(centre.x, centre.y, 0f);
+            cam.orthographicSize = Mathf.Max(hi.x - lo.x, hi.y - lo.y) * 0.5f * 1.08f;
+        }
+
+        /// <summary>How far above the horizon a swimming animal's icon is seen from (the Blender review's camera).</summary>
+        private const float BioAnimalPitch = 53f;
+
+        /// <summary>
+        /// A solid render on a clear background to a sprite: box downsample by <paramref name="factor"/>, colour weighted by
+        /// alpha so the edges don't darken. Pure, so it can be tested without rendering.
+        /// </summary>
+        public static Texture2D Downsample(Texture2D src, int factor)
+        {
+            int w = src.width / factor, h = src.height / factor;
+            var input = src.GetPixels();
+            var output = new Color[w * h];
+            float inv = 1f / (factor * factor);
+            for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                float r = 0f, g = 0f, b = 0f, a = 0f;
+                for (int dy = 0; dy < factor; dy++)
+                for (int dx = 0; dx < factor; dx++)
+                {
+                    var c = input[(y * factor + dy) * src.width + (x * factor + dx)];
+                    r += c.r * c.a; g += c.g * c.a; b += c.b * c.a; a += c.a;
+                }
+                output[y * w + x] = a > 1e-4f ? new Color(r / a, g / a, b / a, a * inv) : new Color(0f, 0f, 0f, 0f);
+            }
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            tex.SetPixels(output);
+            tex.Apply();
+            return tex;
         }
 
         /// <summary>

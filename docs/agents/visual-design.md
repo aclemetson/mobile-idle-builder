@@ -177,8 +177,8 @@ vacuum foam; warm white contrasts with every world's dark, cool tiles (`#1e2233`
 Particles, elements and isotopes are small animated energy constructs that show their physics; every other item is still
 its menu icon tile on the belt (a camera-facing quad, `CreateItemTile`). Approved via Blender mockups
 (`scripts/belt_particles/mockup_blender.py`, `scripts/belt_items/mockup_atoms.py`; renders gitignored), then built
-in code like the buildings. Next families planned (2026-11-18, approved plan, not built yet): Materials Forge
-alloys and components as small material samples / devices, biology as helix / bilayer / cell shapes; each gets a
+in code like the buildings. Biology's 19 products have soft-body looks since 2026-12-06 (see "Biology items" below). Still
+planned (2026-11-18, not built yet): Materials Forge alloys and components as small material samples / devices; they get a
 Blender mockup first.
 
 **Energy-construct look (2026-11-29, `scripts/physics_energy/mockup_particles.py`):** Physics particles and atoms
@@ -519,6 +519,20 @@ door fixtures and a flare on the production tick (DROP in `RecipeProcessData.Pro
   wobbling. Clear skins are drawn depth first (queue 3140), then colour (3150), so a skin never shows its own far side.
   Preview: `MobileIdleBuilder/Dev/Biology Building Preview Scene`, then Play (drag turns, scroll zooms, click a building for
   a closer look, Space rests them).
+- **Biology items (2026-12-06, schedule c10)**: the 19 products (Protein to Early Humans) are small soft, wet living
+  things in the buildings' look (concept A of three; the owner asked for organic movement). Shapes, facing and motion are
+  defined once in `scripts/bio_items/items.py`; `build_meshes.py` bakes them into `BioBodies.bytes` (`item_<id>`, plus
+  `item_<id>_skin` for a clear skin) and writes `Resources/BioItems.json` (facing, motion, skin colours, glows).
+  `BioItemVisuals` builds them and `BeltItemVisuals` routes those ids there. Animals (worm, bacterium, fish, frog,
+  turtle, mammal) face `AlongBelt`, head first, also when flying between buildings (`FeedingVisualizer` keeps each
+  flight's facing); the rest face the camera. Motion is all in `SoftBody`: item-only properties `_Spin`, `_Breathe`,
+  `_Beat`/`_BeatSpeed` (the heart's lub-dub), `_SwayShape` (sway weighted per axis), `_RippleScale` (2.6, a tighter wobble)
+  and `_Roam` + a per-copy `_Seed` (property block): the building clock hashes the tile, which would jump on a moving
+  item. Gotcha: `_Bands` swells every part at s=0, so only strand-only items (DNA) use it. `scripts/bio_items/motion.py`
+  is a numpy copy of the shader's vertex motion for the Blender review (`mockup_bio_items.py`, GIFs via `make_gif.py`):
+  keep it in step with `SoftBody.shader`. Menu icons: **MobileIdleBuilder/Generate Biology Item Icons** (solid, rest
+  pose, framed to the model; animals seen from the game camera's height), then Import Game Data. 840 to 4,500 triangles
+  each. Review page: https://claude.ai/artifact/BgZ35FCDJQyVreBuXirxA5.
 - **Maxwell's Demon in Biology = Phagocyte (2026-12-06)**: in a living world `BuildingVisualizer` draws the Demon as a
   giant clear cell (`BioOrganismStructure.InitializeSink`, kind `Phagocyte`, never in data) that engulfs the spare items:
   pad with seven swaying feet, nucleus, mitochondria and four item-coloured vacuoles under a clear wall. Each item the sink
