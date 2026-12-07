@@ -429,6 +429,15 @@ jobs:
             { echo "## Nightly audit: $FOCUS"; echo; cat audit-out/report.md; } >> "$GITHUB_STEP_SUMMARY"
           fi
 
+      # Comparison runs: job summaries cannot be read through the API, so keep the report as a short-lived artifact
+      # (public like the summary; never for security).
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && needs.plan.outputs.publish != 'true' && env.FOCUS != 'security' && hashFiles('audit-out/report.md') != ''
+        with:
+          name: audit-report-${{ github.run_id }}
+          path: audit-out/report.md
+          retention-days: 7
+
       - name: Fail if no report
         if: hashFiles('audit-out/report.md') == ''
         run: |
