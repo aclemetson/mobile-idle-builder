@@ -347,6 +347,73 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(0, SlotBufferUtils.TotalInOutputBuffer(_em.GetBuffer<BuildingOutputSlot>(storage)), "Loop out gets nothing");
         }
 
+        // ── Live: streams never stall at a Storage (#830) ────────────────────
+
+        [Test]
+        public void Census_FindsWhereTheLoopJoinsTheStream()
+        {
+            var storage = CreateStorage((ItemA, 2));
+            var l = Build(stream: true);
+            Tick(1);
+            Assert.AreEqual(l.Tail, Status(storage).LoopJoin, "the loop rejoins on the tile above the Storage");
+            Assert.AreEqual(l.LoopCorner, Status(storage).LoopFeeder, "its last tile hands into the join");
+        }
+
+        [Test]
+        public void TheLoopHasRightOfWayAtItsJoin()
+        {
+            var storage = CreateStorage((ItemB, 2));
+            var l = Build(stream: true);
+            Tick(1);   // census: the join is known
+            // Both sides ready at the join, and the turn order would pick the stream above (west) first.
+            _em.GetBuffer<ConveyorItem>(l.Tail).Clear();
+            _em.GetBuffer<ConveyorItem>(l.Above).Add(new ConveyorItem { ItemID = ItemA, Progress = 1f });
+            _em.GetBuffer<ConveyorItem>(l.LoopCorner).Add(new ConveyorItem { ItemID = ItemB, Progress = 1f });
+            var tail = _em.GetComponentData<ConveyorSegmentData>(l.Tail);
+            tail.MergeCursor = West;
+            _em.SetComponentData(l.Tail, tail);
+
+            Tick(1);
+
+            var joined = _em.GetBuffer<ConveyorItem>(l.Tail);
+            Assert.AreEqual(1, joined.Length);
+            Assert.AreEqual(ItemB, joined[0].ItemID, "the loop's item goes first");
+            Assert.AreEqual(1, OnBelt(l.Above), "the stream waits for the gap behind it");
+        }
+
+        [Test]
+        public void ABigStack_TheLoopsShortfallJoins_TheRestLeavesByOverflow()
+        {
+            var storage = CreateStorage((ItemA, 2));
+            var cfg = _em.GetComponentData<BuildingInventoryConfig>(storage);
+            cfg.InputCapacity = 3;   // smaller than the stack: it used to be sold at the mouth, loop and all
+            _em.SetComponentData(storage, cfg);
+            var l = Build(stream: true, above: false);
+            _em.GetBuffer<ConveyorItem>(l.Tail).Add(new ConveyorItem { ItemID = ItemA, Progress = 0.95f, Stack = 5 });
+
+            Tick(60);
+
+            Assert.AreEqual(2, Circulating(storage, l), "two of the five join the loop");
+            Assert.AreEqual(3, Status(storage).Overflowed, "the other three leave by Overflow");
+        }
+
+        [Test]
+        public void AFullOverflow_SpillsAtTheSurplusRate_TheInputNeverWaits()
+        {
+            var storage = CreateStorage();   // no setting: everything leaves by Overflow
+            Build(stream: true, loop: false);
+            var overflowHead = Segment(new int2(1, 0), East, East, head: true);
+            _em.AddComponentData(overflowHead, new StreamSegment { Flow = 0f, HasSource = 0 });   // dry: backs up
+            SlotBufferUtils.AddToInputBuffer(_em.GetBuffer<BuildingInputSlot>(storage), ItemB, 30);
+
+            Tick(5);
+
+            Assert.AreEqual(0, SlotBufferUtils.TotalInInputBuffer(_em.GetBuffer<BuildingInputSlot>(storage)),
+                "nothing waits at the input");
+            Assert.LessOrEqual(Overflow(storage), 10, "Overflow's queue stays within its capacity");
+            Assert.AreEqual(30, Status(storage).Overflowed, "all thirty left: queued, on the channel or spilled");
+        }
+
         // ── Live: cycles ─────────────────────────────────────────────────────
 
         Entity Bank(int2 cell, int facing, int recipeId)

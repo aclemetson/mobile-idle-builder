@@ -48,6 +48,13 @@ namespace MobileIdleBuilder
         public int    Cycle;        // chem cycles: 1 + index of the complete cycle on the loop (Cycles.All), 0 = none
         public int    NearCycle;    // 1 + index of the cycle with the most steps on the loop, 0 = none
         public byte   OverList;     // the loop holds more than its setting: something on it adds material (no loop pay)
+        /// <summary>
+        /// Where the loop's own channel joins another stream (#830): <see cref="LoopJoin"/> is the merge tile and
+        /// <see cref="LoopFeeder"/> the loop's last tile, which hands into it. ConveyorSystem gives the loop right of
+        /// way there, like a roundabout. Entity.Null when the loop never joins anything (or the census found no loop).
+        /// </summary>
+        public Entity LoopJoin;
+        public Entity LoopFeeder;
     }
 
     /// <summary>Recipes set on the loop's buildings at the last census, for the inspector's cycle line.</summary>
