@@ -101,6 +101,48 @@ namespace MobileIdleBuilder.Tests
             Assert.IsFalse(process.IsCrafting,          "Inactive building must not start crafting");
         }
 
+        // ── Switched off in the inspector (#827) ─────────────────────────────
+
+        [Test]
+        public void SwitchedOff_PausesMidCraft_AndResumesWhereItLeftOff()
+        {
+            AddToGlobalInventory(InputItemId, InputQty);
+            Tick(1f);                                   // starts, half way (craft time 2 s)
+            var before = _em.GetComponentData<RecipeProcessData>(_buildingEntity);
+            Assert.IsTrue(before.IsCrafting);
+            Assert.AreEqual(1f, before.Progress, 1e-4f);
+
+            _em.AddComponent<InputOff>(_buildingEntity);
+            Tick(5f);                                   // long enough to finish twice if it kept going
+            var paused = _em.GetComponentData<RecipeProcessData>(_buildingEntity);
+            Assert.AreEqual(1f, paused.Progress, 1e-4f, "an off building keeps its progress, no more");
+            Assert.IsTrue(paused.IsCrafting, "the paused craft is kept, not dropped");
+            Assert.AreEqual(0, OutputTotal(), "an off building makes nothing");
+
+            _em.RemoveComponent<InputOff>(_buildingEntity);
+            Tick(1f);                                   // the remaining second finishes it
+            Assert.AreEqual(1, OutputTotal(), "back on, it finishes the craft it paused");
+        }
+
+        [Test]
+        public void SwitchedOff_DoesNotStartACraft()
+        {
+            _em.AddComponent<InputOff>(_buildingEntity);
+            AddToGlobalInventory(InputItemId, InputQty);
+            Tick(1f);
+            var process = _em.GetComponentData<RecipeProcessData>(_buildingEntity);
+            Assert.IsFalse(process.IsCrafting, "an off building starts nothing");
+            Assert.AreEqual(0f, process.Progress);
+        }
+
+        private int OutputTotal()
+        {
+            var buf = _em.GetBuffer<BuildingOutputSlot>(_buildingEntity);
+            int total = 0;
+            for (int i = 0; i < buf.Length; i++) total += buf[i].Quantity;
+            return total;
+        }
+
         // ── Input availability ───────────────────────────────────────────────
 
         [Test]

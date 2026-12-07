@@ -322,7 +322,7 @@ namespace MobileIdleBuilder
         public int   stackHeight;     // Physics lattice L3: layers of a stackable building (BuildingStack); 0 = 1
         public int   stackLevel;      // its stack efficiency level; 0 = 1
         public int[] storageTargets;  // Storage loop list [itemId, count, …] (StorageRules); null = none
-        public bool  inputOff;        // switched off in the inspector: takes no input (InputOff)
+        public bool  inputOff;        // switched off in the inspector: the building stops (InputOff, #827)
     }
 
     [Serializable]
