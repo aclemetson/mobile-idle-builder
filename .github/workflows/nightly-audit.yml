@@ -10,8 +10,12 @@ name: Nightly Audit
 # whose body is replaced each run; reply in a comment to dismiss findings. Security reports go to the private staff
 # Discord channel, never to a public issue. Runbook: docs/runbooks/nightly-audit.md.
 #
-# Scheduled runs only start from the default branch, so this file lives on main; it audits AUDIT_REF (default
-# develop). The tools come from this workflow's own commit, so they need not exist on the audited branch.
+# Scheduled runs only start from the default branch, so this file lives on main. It audits the newest release/*
+# branch (the most up-to-date code) or, when none exists (a release was just merged into develop), develop.
+# AUDIT_REF pins a branch instead. The tools come from this workflow's own commit, so they need not exist there.
+#
+# Kill switch: repository variable AUDIT_ENABLED=false stops the scheduled runs (manual runs still work):
+#   gh variable set AUDIT_ENABLED --body false      (back on: --body true, or delete the variable)
 on:
   schedule:
     - cron: '0 8 * * *'   # 08:00 UTC = 02:00 US Central, when nobody is using the runner
@@ -23,9 +27,23 @@ on:
         default: auto
         options: [auto, security, performance, cleanliness, unused-files, tests, docs-drift, ci-deps]
       ref:
-        description: Branch to audit (empty = AUDIT_REF variable, else develop)
+        description: Branch to audit (empty = AUDIT_REF variable, else newest release/*, else develop)
         type: string
         default: ''
+      model:
+        description: Model override (empty = the focus's model from the table in the plan job)
+        type: choice
+        default: ''
+        options: ['', claude-opus-5-5, claude-sonnet-5-5, claude-haiku-5-5]
+      effort:
+        description: Effort override (empty = the focus's effort)
+        type: choice
+        default: ''
+        options: ['', low, medium, high, xhigh]
+      publish:
+        description: Update the focus's issue (off = report only in the run summary, for model comparisons)
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -40,18 +58,40 @@ env:
 jobs:
   plan:
     name: Pick tonight's focus
+    # Kill switch: AUDIT_ENABLED=false skips scheduled runs; a manual run always goes ahead.
+    if: github.event_name != 'schedule' || vars.AUDIT_ENABLED != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 2
+    permissions:
+      contents: read
+      issues: read
     outputs:
       focus: ${{ steps.pick.outputs.focus }}
       ref: ${{ steps.pick.outputs.ref }}
+      ref_kind: ${{ steps.pick.outputs.ref_kind }}
+      sha: ${{ steps.pick.outputs.sha }}
       unity: ${{ steps.pick.outputs.unity }}
+      model: ${{ steps.pick.outputs.model }}
+      effort: ${{ steps.pick.outputs.effort }}
+      publish: ${{ steps.pick.outputs.publish }}
+      skip: ${{ steps.pick.outputs.skip }}
     steps:
+      # Model and effort per focus (the table below). Precedence: the run's inputs, then the AUDIT_MODEL /
+      # AUDIT_EFFORT variables, then the table. A scheduled run is skipped when the audited commit is the one this focus last reported on (the issue
+      # carries it), so a quiet week costs nothing; security has no issue and always runs.
       - id: pick
         env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
           INPUT_FOCUS: ${{ inputs.focus }}
           INPUT_REF: ${{ inputs.ref }}
+          INPUT_MODEL: ${{ inputs.model }}
+          INPUT_EFFORT: ${{ inputs.effort }}
+          INPUT_PUBLISH: ${{ inputs.publish }}
           VAR_REF: ${{ vars.AUDIT_REF }}
+          VAR_MODEL: ${{ vars.AUDIT_MODEL }}
+          VAR_EFFORT: ${{ vars.AUDIT_EFFORT }}
         run: |
           set -euo pipefail
           focus="${INPUT_FOCUS:-auto}"
@@ -61,14 +101,58 @@ jobs:
               5) focus=tests ;; 6) focus=docs-drift ;; 7) focus=ci-deps ;;
             esac
           fi
-          ref="${INPUT_REF:-${VAR_REF:-develop}}"
+          # Branch: an explicit one wins; else the newest release/* (version order); else develop.
+          ref="${INPUT_REF:-$VAR_REF}"
+          ref_kind=pinned
+          if [ -z "$ref" ]; then
+            ref=$(gh api "repos/$GH_REPO/git/matching-refs/heads/release/" --jq '.[].ref' \
+                  | sed 's#^refs/heads/##' | sort -V | tail -1)
+            ref_kind=release
+            if [ -z "$ref" ]; then ref=develop; ref_kind=develop; fi
+          fi
           case "$ref" in *[!A-Za-z0-9._/-]*) echo "bad ref: $ref"; exit 1 ;; esac
+          sha=$(gh api "repos/$GH_REPO/commits/$ref" --jq .sha)
+
+          case "$focus" in
+            # Every focus on Opus 5.5 at its default effort (owner decision 2026-12-07: a Sonnet/medium docs-drift
+            # test missed both high findings). An empty effort means Claude Code's default. Usage is bounded by
+            # AUDIT_MAX_BUDGET_USD per run instead. Keep the per-focus table so a focus can move later.
+            security|performance|cleanliness|unused-files|tests|docs-drift|ci-deps)
+              model=claude-opus-5-5; effort= ;;
+            *) echo "unknown focus: $focus"; exit 1 ;;
+          esac
+          model="${INPUT_MODEL:-${VAR_MODEL:-$model}}"
+          effort="${INPUT_EFFORT:-${VAR_EFFORT:-$effort}}"
+          publish="${INPUT_PUBLISH:-true}"
+
+          skip=false
+          if [ "$EVENT" = schedule ] && [ "$focus" != security ]; then
+            # Issue titles: keep in step with TITLES in tools/nightly-audit/publish_report.py.
+            case "$focus" in
+              performance) title="Performance" ;;        cleanliness) title="Code cleanliness" ;;
+              unused-files) title="Unused files" ;;      tests) title="Test gaps" ;;
+              docs-drift) title="Docs drift" ;;          ci-deps) title="CI, build and dependencies" ;;
+            esac
+            last=$(gh issue list --state open --label nightly-audit --limit 50 --json title,body \
+                     --jq ".[] | select(.title == \"Nightly audit: $title\") | .body" \
+                   | grep -o 'audited-sha: [0-9a-f]*' | head -1 | cut -d' ' -f2 || true)
+            [ -n "$last" ] && [ "$last" = "$sha" ] && skip=true
+          fi
+
           unity=false
           case "$focus" in performance|cleanliness) unity=true ;; esac
-          echo "focus=$focus" >> "$GITHUB_OUTPUT"
-          echo "ref=$ref" >> "$GITHUB_OUTPUT"
-          echo "unity=$unity" >> "$GITHUB_OUTPUT"
-          echo "Focus: $focus, ref: $ref, Project Auditor: $unity" >> "$GITHUB_STEP_SUMMARY"
+          [ "$skip" = true ] && unity=false
+          {
+            echo "focus=$focus"; echo "ref=$ref"; echo "ref_kind=$ref_kind"; echo "sha=$sha"; echo "unity=$unity"
+            echo "model=$model"; echo "effort=$effort"; echo "publish=$publish"; echo "skip=$skip"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "Focus: $focus | branch: \`$ref\` ($ref_kind) at \`${sha:0:9}\` | model: $model (${effort:-default} effort)"
+            echo "| Project Auditor: $unity | publish: $publish"
+            if [ "$skip" = true ]; then
+              echo; echo "Skipped: \`$ref\` has not moved since the last $focus report."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
 
   # Unity Project Auditor (ships with the 6000.3 editor) on a throwaway checkout: the package and the batchmode
   # script are added for the run only and never committed to the game.
@@ -81,7 +165,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.plan.outputs.ref }}
+          ref: ${{ needs.plan.outputs.sha }}
           lfs: true
           persist-credentials: false
 
@@ -150,7 +234,7 @@ jobs:
     name: Claude audit (${{ needs.plan.outputs.focus }})
     needs: [plan, auditor]
     # Runs when the auditor was skipped or failed too: the prompt tells Claude to say the input is missing.
-    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -161,6 +245,9 @@ jobs:
     env:
       FOCUS: ${{ needs.plan.outputs.focus }}
       AUDIT_REF: ${{ needs.plan.outputs.ref }}
+      REF_KIND: ${{ needs.plan.outputs.ref_kind }}
+      MODEL: ${{ needs.plan.outputs.model }}
+      EFFORT: ${{ needs.plan.outputs.effort }}
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -179,7 +266,7 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.plan.outputs.ref }}
+          ref: ${{ needs.plan.outputs.sha }}
           fetch-depth: 200   # git log for the tests and docs-drift focuses
           persist-credentials: false
 
@@ -217,6 +304,10 @@ jobs:
             cat "$TOOLS/prompts/$FOCUS.md"; echo
             echo "## Run"; echo
             echo "- Branch: \`$AUDIT_REF\` at \`$(git rev-parse --short HEAD)\`, $(date -u +%F)"
+            case "$REF_KIND" in
+              release) echo "- This is the open release branch: the newest code, not yet merged into \`develop\`" ;;
+              develop) echo "- No release branch is open, so this is \`develop\` (the last release was merged)" ;;
+            esac
             echo "- Write the report to \`audit-out/report.md\` (the only file you may write)"
             echo "- Tool inputs in \`audit-in/\`: $(ls audit-in | grep -v owner-notes | tr '\n' ' ')"
             echo
@@ -249,19 +340,18 @@ jobs:
           ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
           SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
           WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
-          MODEL: ${{ vars.AUDIT_MODEL || 'claude-opus-5-5' }}
           MAX_TURNS: ${{ vars.AUDIT_MAX_TURNS || '80' }}
-          # Hard dollar cap per run: Console workspaces cap rate (tokens and requests per minute), not spend.
-          MAX_BUDGET_USD: ${{ vars.AUDIT_MAX_BUDGET_USD || '5' }}
+          # Hard cap per run in API-equivalent dollars. Claude Code enforces it on the Max plan token too
+          # (error_max_budget_usd), so it is the usage meter there: 7 runs x $15 = $105 a week at most, the stand-in
+          # for "5% of the weekly Max allowance". Calibrate with the runbook's Cost section.
+          MAX_BUDGET_USD: ${{ vars.AUDIT_MAX_BUDGET_USD || '15' }}
         run: |
           set +e -uo pipefail   # handle claude's exit code ourselves (the default shell is bash -e)
           refresher=""
-          budget_args=(--max-budget-usd "$MAX_BUDGET_USD")
           if [ -n "$OAUTH_TOKEN" ]; then
             unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN ANTHROPIC_FEDERATION_RULE_ID ANTHROPIC_ORGANIZATION_ID \
               ANTHROPIC_IDENTITY_TOKEN_FILE ANTHROPIC_SERVICE_ACCOUNT_ID ANTHROPIC_WORKSPACE_ID
             export CLAUDE_CODE_OAUTH_TOKEN="$OAUTH_TOKEN"
-            budget_args=()   # a subscription has usage limits, not dollar spend; --max-turns still bounds the run
             echo "Auth: Max plan token"
           elif [ -n "$FEDERATION_RULE_ID" ]; then
             jwt_file="$RUNNER_TEMP/github-oidc.jwt"
@@ -285,10 +375,18 @@ jobs:
           fi
           unset FALLBACK_API_KEY OAUTH_TOKEN
 
+          # A busy model falls back to the other one rather than losing the night.
+          fallback=claude-sonnet-5-5
+          [ "$MODEL" = claude-sonnet-5-5 ] && fallback=claude-opus-5-5
+          effort_args=()
+          [ -n "$EFFORT" ] && effort_args=(--effort "$EFFORT")
+          echo "Model: $MODEL, effort: ${EFFORT:-default}, fallback: $fallback, cap: \$$MAX_BUDGET_USD, turns: $MAX_TURNS"
           claude -p "$(cat audit-in/prompt.md)" \
             --model "$MODEL" \
+            ${effort_args[@]+"${effort_args[@]}"} \
+            --fallback-model "$fallback" \
             --max-turns "$MAX_TURNS" \
-            ${budget_args[@]+"${budget_args[@]}"} \
+            --max-budget-usd "$MAX_BUDGET_USD" \
             --allowedTools "Read,Grep,Glob,Write,Bash(git log:*),Bash(git show:*),Bash(git diff:*),Bash(git blame:*)" \
             --disallowedTools "WebFetch,WebSearch,Edit,NotebookEdit" \
             --output-format json > audit-out/claude.json 2> audit-out/claude.stderr
@@ -319,12 +417,28 @@ jobs:
         if: always() && hashFiles('audit-out/report.md') != ''
         env:
           DISCORD_STAFF_WEBHOOK: ${{ secrets.DISCORD_STAFF_WEBHOOK }}
+          PUBLISH: ${{ needs.plan.outputs.publish }}
+          AUDITED_SHA: ${{ needs.plan.outputs.sha }}
         run: |
-          python3 "$TOOLS/publish_report.py" publish --focus "$FOCUS" --report audit-out/report.md \
-            --run-url "$RUN_URL" --usage audit-out/claude.json
+          if [ "$PUBLISH" = true ]; then
+            python3 "$TOOLS/publish_report.py" publish --focus "$FOCUS" --report audit-out/report.md \
+              --run-url "$RUN_URL" --usage audit-out/claude.json \
+              --ref "$AUDIT_REF" --ref-kind "$REF_KIND" --sha "$AUDITED_SHA" --model "$MODEL" --effort "$EFFORT"
+          else
+            echo "publish is off: the report is only in this run's summary (never for security)"
+          fi
           if [ "$FOCUS" != security ]; then
             { echo "## Nightly audit: $FOCUS"; echo; cat audit-out/report.md; } >> "$GITHUB_STEP_SUMMARY"
           fi
+
+      # Comparison runs: job summaries cannot be read through the API, so keep the report as a short-lived artifact
+      # (public like the summary; never for security).
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && needs.plan.outputs.publish != 'true' && env.FOCUS != 'security' && hashFiles('audit-out/report.md') != ''
+        with:
+          name: audit-report-${{ github.run_id }}
+          path: audit-out/report.md
+          retention-days: 7
 
       - name: Fail if no report
         if: hashFiles('audit-out/report.md') == ''
