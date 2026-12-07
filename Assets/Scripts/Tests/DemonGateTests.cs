@@ -1,4 +1,7 @@
+using System.Collections.Generic;
 using NUnit.Framework;
+using Unity.Entities;
+using Unity.Mathematics;
 using UnityEngine;
 
 namespace MobileIdleBuilder.Tests
@@ -74,6 +77,75 @@ namespace MobileIdleBuilder.Tests
         {
             Assert.AreEqual(ConveyorFlowMeshBuilder.WaterWidthFrac, EntropySinkStructure.FeedWidth(0f), 1e-5f);
             Assert.Less(EntropySinkStructure.FeedWidth(1f), EntropySinkStructure.FeedWidth(0.5f));
+        }
+
+        // ── Which feeds show (#814): only belts that deliver into the Demon ──────────────────────────────────
+
+        // The Demon's input port at (5, 5) takes items travelling North, so its feed cell is (5, 4) below it.
+        const int North = (int)OutputDirection.North, East = (int)OutputDirection.East, South = (int)OutputDirection.South;
+        static readonly int2 FeedCell = new int2(5, 4);
+
+        static Dictionary<(int, int, int), bool> DemonPort(bool alsoAnotherInputEast = false)
+        {
+            var ports = new Dictionary<(int, int, int), bool> { [(5, 5, North)] = true };
+            if (alsoAnotherInputEast) ports[(6, 4, East)] = false;   // a building to the east, its input facing the belt
+            return ports;
+        }
+
+        static bool Shows(ConveyorSegmentData seg, Dictionary<(int, int, int), bool> ports)
+        {
+            bool isTail = seg.NextSegment == Entity.Null;
+            int drawn = isTail ? ConveyorVisualizer.DrawnExit(seg, ports, new bool[4], new bool[4]) : seg.ExitDir;
+            return EntropySinkStructure.FeedShows(true, isTail, drawn, North);
+        }
+
+        [Test]
+        public void Feed_HiddenForABeltThatOnlyPassesBy()
+        {
+            TailDeliveryLog.Clear();
+            var passing = new ConveyorSegmentData
+            {
+                Cell = FeedCell, EntryDir = East, ExitDir = East, NextSegment = new Entity { Index = 7, Version = 1 },
+            };
+            Assert.IsFalse(Shows(passing, DemonPort()), "a belt running along the Demon's edge feeds nothing");
+        }
+
+        [Test]
+        public void Feed_ShowsForABeltThatEndsAtTheInlet()
+        {
+            TailDeliveryLog.Clear();
+            var straightIn = new ConveyorSegmentData { Cell = FeedCell, EntryDir = North, ExitDir = North };
+            Assert.IsTrue(Shows(straightIn, DemonPort()));
+
+            // A tail delivers to any input that faces it, so one that ends beside the port still feeds the Demon.
+            var endsSideways = new ConveyorSegmentData { Cell = FeedCell, EntryDir = East, ExitDir = East };
+            Assert.IsTrue(Shows(endsSideways, DemonPort()));
+        }
+
+        [Test]
+        public void Feed_HiddenWhenTheTailDeliversElsewhere()
+        {
+            TailDeliveryLog.Clear();
+            // Heading East into another building's input: that input ranks ahead of the Demon (Demon last).
+            var tail = new ConveyorSegmentData { Cell = FeedCell, EntryDir = East, ExitDir = East };
+            Assert.IsFalse(Shows(tail, DemonPort(alsoAnotherInputEast: true)));
+        }
+
+        [Test]
+        public void Feed_FollowsWhereTheTailHasBeenDelivering()
+        {
+            TailDeliveryLog.Clear();
+            var tail = new ConveyorSegmentData { Cell = FeedCell, EntryDir = East, ExitDir = East };
+            TailDeliveryLog.Record(FeedCell, North);   // it has been feeding the Demon
+            Assert.IsTrue(Shows(tail, DemonPort(alsoAnotherInputEast: true)));
+            TailDeliveryLog.Clear();
+        }
+
+        [Test]
+        public void FeedShows_NeedsABelt()
+        {
+            Assert.IsFalse(EntropySinkStructure.FeedShows(false, true, North, North));
+            Assert.IsFalse(EntropySinkStructure.FeedShows(true, true, South, North));
         }
     }
 }

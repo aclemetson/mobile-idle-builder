@@ -56,7 +56,8 @@ namespace MobileIdleBuilder
             public Vector3    Dir;       // host-local travel direction (into the footprint)
             public Vector2Int FeedCell;  // the cell a belt would occupy to feed this port
             public bool       HasFeedCell;
-            public bool       Fed;       // a belt is there now (or a preview shows one)
+            public int        TravelDir; // OutputDirection items travel in through this port (its Facing)
+            public bool       Fed;       // a belt delivers here now (or a preview shows one)
             public List<Vector3> Path;   // host-local feed centreline, edge -> gate
             public float      Length;    // in cells
             public float[]    Cum;       // cells travelled at each path point
@@ -392,6 +393,7 @@ namespace MobileIdleBuilder
                         {
                             Edge = new Vector3(local.x, 0f, local.z), Dir = new Vector3(dirLocal.x, 0f, dirLocal.z),
                             FeedCell = new Vector2Int(ports[i].CellX + from.x, ports[i].CellY + from.y), HasFeedCell = true,
+                            TravelDir = ports[i].Facing,
                         });
                     }
                     if (cs > 0f && transform.lossyScale.x > 0f) _cellLocal = cs / transform.lossyScale.x;
@@ -441,7 +443,21 @@ namespace MobileIdleBuilder
 
         // ── Feeds ──────────────────────────────────────────────────────────────
 
-        // Which inlets have a belt in front. Previews feed a corner, a middle and the opposite corner.
+        /// <summary>
+        /// Whether an inlet's feed shows (#814): only for a belt that delivers into it, the same rule ConveyorSystem
+        /// uses. That is a tail (a belt that ends in front of the port) drawn exiting into the port
+        /// (<paramref name="drawnExit"/>, from <see cref="ConveyorVisualizer.DrawnExit"/>), so the feed always
+        /// continues the belt on screen. A belt that only runs past the Demon delivers nothing and draws no feed.
+        /// </summary>
+        public static bool FeedShows(bool hasBelt, bool isTail, int drawnExit, int travelDir) =>
+            hasBelt && isTail && drawnExit == travelDir;
+
+        private EntityQuery _segQuery, _portQuery;
+        private bool _queriesMade;
+        private readonly Dictionary<(int, int, int), bool> _inputPorts = new();
+        private readonly bool[] _feedScratch = new bool[4], _sinkScratch = new bool[4];
+
+        // Which inlets a belt delivers into. Previews feed a corner, a middle and the opposite corner.
         private int FedMask()
         {
             int mask = 0;
@@ -452,8 +468,34 @@ namespace MobileIdleBuilder
             }
             var occ = GridOccupancy.Instance;
             if (occ == null) return 0;
+            int withBelt = 0;
             for (int i = 0; i < _inlets.Count && i < 31; i++)
-                if (_inlets[i].HasFeedCell && occ.IsConveyorCell(_inlets[i].FeedCell.x, _inlets[i].FeedCell.y)) mask |= 1 << i;
+                if (_inlets[i].HasFeedCell && occ.IsConveyorCell(_inlets[i].FeedCell.x, _inlets[i].FeedCell.y)) withBelt |= 1 << i;
+            if (withBelt == 0 || !_hasEntity || _world == null || !_world.IsCreated) return 0;
+
+            // Only when a belt sits in front of an inlet: read the belts and ports (twice a second at most).
+            var em = _world.EntityManager;
+            if (!_queriesMade)
+            {
+                _segQuery  = em.CreateEntityQuery(ComponentType.ReadOnly<ConveyorSegmentData>());
+                _portQuery = em.CreateEntityQuery(ComponentType.ReadOnly<PlacedPortData>());
+                _queriesMade = true;
+            }
+            ConveyorVisualizer.FillInputPorts(em, _portQuery, _inputPorts);
+            using var segs = _segQuery.ToComponentDataArray<ConveyorSegmentData>(Unity.Collections.Allocator.Temp);
+            for (int s = 0; s < segs.Length; s++)
+            {
+                var seg = segs[s];
+                for (int i = 0; i < _inlets.Count && i < 31; i++)
+                {
+                    if ((withBelt & (1 << i)) == 0) continue;
+                    var feed = _inlets[i].FeedCell;
+                    if (seg.Cell.x != feed.x || seg.Cell.y != feed.y) continue;
+                    bool isTail = seg.NextSegment == Entity.Null;
+                    int drawn = isTail ? ConveyorVisualizer.DrawnExit(seg, _inputPorts, _feedScratch, _sinkScratch) : seg.ExitDir;
+                    if (FeedShows(true, isTail, drawn, _inlets[i].TravelDir)) mask |= 1 << i;
+                }
+            }
             return mask;
         }
 
