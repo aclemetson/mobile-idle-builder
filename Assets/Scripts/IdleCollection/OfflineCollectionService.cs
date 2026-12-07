@@ -288,11 +288,13 @@ namespace MobileIdleBuilder
         /// the world delivery tasks. Stages it finishes are queued for <see cref="WorldTaskService"/> to announce,
         /// as live deliveries are. Returns how many items counted toward the tasks.
         /// </summary>
-        public static long CreditDemonDeliveries(SaveData save, IDictionary<int, long> deliveries, string source)
+        public static long CreditDemonDeliveries(SaveData save, IDictionary<int, long> deliveries, string source,
+                                                 string worldId = null)
         {
             if (save == null || deliveries == null || deliveries.Count == 0) return 0;
-            // The sets delivered in the world those deliveries came from (the live world's Demon).
-            string here = WorldRules.ActiveWorld(save)?.id;
+            // The sets delivered in the world those deliveries came from: the live world's Demon, or the world named
+            // by worldId (a world earning while the player is in another one, OtherWorldsIncome).
+            string here = worldId ?? WorldRules.ActiveWorld(save)?.id;
             var finished = new List<WorldTaskStage>();
             long counted = 0;
             foreach (var tasks in WorldTasks.All)

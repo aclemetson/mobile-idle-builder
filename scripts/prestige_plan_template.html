@@ -1,4 +1,6 @@
+<!DOCTYPE html>
 <title>Prestige Pacing</title>
+<meta name="claude:search" content="An interactive prestige pacing planner for an idle factory game: one row per prestige run with its target research and shop upgrade levels, and the active hours, longest grind, prestige currency and days each run takes. Edit levers such as worlds earning at once or research cost multipliers and every run recalculates. A balance spreadsheet and economy simulator in one page.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -135,7 +137,7 @@ code { font-family: var(--f-mono); font-size: .92em; }
 
 <script>
 const D = /*DATA*/null;
-const LS = "prestige-pacing:v3:" + D.generated;   // v3: 16 upgrade columns, every world to Dyson Engineering
+const LS = "prestige-pacing:v4:" + D.generated;   // v4: AllWorlds input (every world keeps earning, 0.6.337)
 const UP = D.upgrades;                       // [{id, label, short, costs}]
 const CUM = UP.map(u => { const c = [0]; for (let i = 0; i < u.costs.length; i++) c.push(c[i] + u.costs[i]); return c; });
 const RIDX = Object.fromEntries(D.research.map((r, i) => [r.id, i + 1]));
@@ -175,9 +177,17 @@ function compute() {
     const roF = 1 - 0.05 * ro;
     let P = 0, Q = 0, gap = 0, gapNode = "", wait = 0, timer = 0, nw = 0, gated = false, locked = false;
     for (let j = 0; j < k; j++) {
-      const r = R[j], mem = I.Wired && (j + 1) <= prevMax ? r.mem : 0;
+      const r0 = R[j], mem = I.Wired && (j + 1) <= prevMax ? r0.mem : 0;
+      // Model-only cost levers: LateCost on nodes earned while 2+ worlds run, x the node's speedup ^ Reprice.
+      const cf = (r0.late && I.LateCost ? I.LateCost : 1) * Math.pow(r0.speedup || 1, I.Reprice || 0);
+      const r = cf !== 1 ? Object.assign({}, r0, { cost: r0.cost * cf }) : r0;
       // Ignition Drive: +25% a level on nodes the opening chain earns (r.open).
-      const raw = r.cost / r.rate, bsec = raw / (r.open ? 1 + 0.25 * ign : 1) / (wf[r.world] || 1);
+      const raw = r.cost / r.rate;
+      // AllWorlds (0.6.337): every world reached keeps earning, so the node is paid by each world's best rate at its
+      // own track (Ignition Drive on the Physics opening chain); 0 = the one-world model.
+      let paid = 0;
+      if (I.AllWorlds && r.wr) for (let w = 1; w <= 5; w++) paid += (r.wr[w] || 0) * wf[w] * (w === 1 && r.wopen ? 1 + 0.25 * ign : 1);
+      const bsec = paid > 0 ? r.cost / paid : raw / (r.open ? 1 + 0.25 * ign : 1) / (wf[r.world] || 1);
       gated = gated || !!r.gated;
       // Wall gate (P6): this research needs prestige shop levels the run doesn't own.
       if ((r.needs || []).some(([u, need]) => (lv[u] || 0) < need)) locked = true;

@@ -260,6 +260,18 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>
+        /// Craft speed multiplier for the building at (siteIndex, posKey) in the offline/other-world snapshot: a
+        /// CraftSpeed manager's value, else 1 (live it is baked into <c>BuildingData.ProductionSpeed</c>).
+        /// </summary>
+        public float GetIdleCraftSpeedMultiplierAt(int siteIndex, int posKey)
+        {
+            if (!_loaded) LoadFromSave();
+            var mgr = GetManagerAtBuilding(siteIndex, posKey);
+            return (mgr != null && mgr.bonusType == ManagerBonusType.CraftSpeed)
+                ? EffectiveBonusValue(mgr.id) : 1f;
+        }
+
+        /// <summary>
         /// Assigns a hired manager to the building at (siteIndex, posKey). Enforces one manager per
         /// building (any existing manager on that building is unassigned) and one building per manager
         /// (the manager is moved off any previous building). Applies the bonus to the live entity when

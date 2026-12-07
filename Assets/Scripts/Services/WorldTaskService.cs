@@ -115,7 +115,10 @@ namespace MobileIdleBuilder
             var service = ResearchService.Instance;
             System.Func<string, bool> researched = service != null ? service.IsUnlocked : ResearchDeliveries.ResearchedIn(save);
             for (int i = 0; i < buffer.Length; i++)
+            {
                 ResearchDeliveries.Credit(save, ResearchDeliveries.All, researched, here, buffer[i].ItemID, buffer[i].Quantity);
+                IdleParityProbe.Delivered(buffer[i].ItemID, buffer[i].Quantity);   // [Parity] log
+            }
             buffer.Clear();
         }
 
