@@ -33,10 +33,19 @@ namespace MobileIdleBuilder
         // Mode bars (placement, conveyor, deconstruct) start where the banner does, so they move down for it.
         private readonly List<VisualElement> _pushedControls = new();
         // The inspector starts there too, but moving it would shift its buttons under the finger, and its upgrades
-        // are what raise the banner. So while it is open the banner sits over the top bar instead.
+        // are what raise the banner. So while it is open the banner goes to a free spot instead (BannerSlot: above
+        // or below the inspector, or under the top HUD), and over the top bar only when there is none.
         private VisualElement _inspectorPanel;
         private VisualElement _topBar;
         private bool          _inspectorOpen;
+        // The status strips under the top bar (power, research, craft, task): the top HUD the banner stays below.
+        private readonly List<VisualElement> _topStrips = new();
+        // Other things the banner must not cover while the inspector is open.
+        private readonly List<VisualElement> _avoid = new();
+        private readonly List<Rect>          _avoidRects = new();
+        private const float LeftInsetPx  = 56f;   // components.uss .notification-banner left: clears the drawer handle
+        private const float RightInsetPx = 20f;   // its right: var(--spacing-md)
+        private const float SlotGapPx    = 8f;
 
         private VisualElement _tutorialHintBanner;
         private Label         _tutorialHintMessage;
@@ -66,6 +75,15 @@ namespace MobileIdleBuilder
             _pushedControls.AddRange(root.Query(className: "placement-overlay").ToList());
             _inspectorPanel = root.Q("building-inspector-panel");
             _topBar         = root.Q("top-bar");
+            _topStrips.Clear();
+            foreach (var n in new[] { "power-status", "research-status", "craft-status", "task-status" })
+                if (root.Q(n) is { } strip) _topStrips.Add(strip);
+            _avoid.Clear();
+            foreach (var n in new[] { "btn-place-conveyor", "tutorial-hint-banner", "tutorial-hint-restore",
+                                      "btn-drawer-handle", "surge-offer-btn", "field-proximity-banner" })
+                if (root.Q(n) is { } el) _avoid.Add(el);
+            // The inspector's height follows its content; keep the banner clear of it as it changes.
+            _inspectorPanel?.RegisterCallback<GeometryChangedEvent>(_ => { if (_inspectorOpen) ApplyNotificationClearance(); });
             if (_notificationBanner != null)
             {
                 // A wrapped message is taller, so the push follows the banner's real height.
@@ -200,15 +218,55 @@ namespace MobileIdleBuilder
         {
             if (_notificationBanner == null) return;
 
-            if (_inspectorOpen && _topBar != null && _notificationBanner.parent != null)
-                _notificationBanner.style.top = _topBar.worldBound.yMin - _notificationBanner.parent.worldBound.yMin;
-            else
-                _notificationBanner.style.top = StyleKeyword.Null;
+            if (_inspectorOpen && _notificationBanner.parent != null) PlaceBesideInspector();
+            else SetBannerSpot(StyleKeyword.Null, StyleKeyword.Null, StyleKeyword.Null);
 
             float height = _notificationBanner.layout.height;
             bool  push   = _notificationUp && !_inspectorOpen && height > 0f;   // false for an unresolved NaN too
             ApplyControlsPush(push ? height + ControlsGapPx : 0f);
         }
+
+        /// <summary>
+        /// While the inspector is open: the first free spot <see cref="BannerSlot"/> finds, so the banner covers no
+        /// other UI (top bar, power strip, the inspector, the belt button). Over the top bar only when none is free.
+        /// </summary>
+        private void PlaceBesideInspector()
+        {
+            var parent = _notificationBanner.parent.worldBound;
+            float height = _notificationBanner.layout.height;
+            if (float.IsNaN(height) || height <= 0f) height = 48f;   // not laid out yet: GeometryChanged places it again
+
+            float belowTop = _topBar != null && Shown(_topBar) ? _topBar.worldBound.yMax : parent.yMin;
+            _avoidRects.Clear();
+            if (_topBar != null && Shown(_topBar)) _avoidRects.Add(_topBar.worldBound);
+            foreach (var s in _topStrips)
+                if (Shown(s)) { _avoidRects.Add(s.worldBound); belowTop = Mathf.Max(belowTop, s.worldBound.yMax); }
+            foreach (var a in _avoid)
+                if (Shown(a)) _avoidRects.Add(a.worldBound);
+            var inspector = _inspectorPanel.worldBound;
+            _avoidRects.Add(inspector);
+
+            var area = Rect.MinMaxRect(parent.xMin + LeftInsetPx, parent.yMin, parent.xMax - RightInsetPx, parent.yMax);
+            var spot = BannerSlot.Pick(area, height, SlotGapPx, inspector, belowTop, _avoidRects);
+            if (spot is Rect r)
+                SetBannerSpot(r.yMin - parent.yMin, r.xMin - parent.xMin, parent.xMax - r.xMax);
+            else if (_topBar != null)   // nowhere free: over the top bar, as before
+                SetBannerSpot(_topBar.worldBound.yMin - parent.yMin, StyleKeyword.Null, StyleKeyword.Null);
+        }
+
+        // Writes only what changed, so a GeometryChanged it causes doesn't loop.
+        private void SetBannerSpot(StyleLength top, StyleLength left, StyleLength right)
+        {
+            var s = _notificationBanner.style;
+            if (s.top != top)     s.top   = top;
+            if (s.left != left)   s.left  = left;
+            if (s.right != right) s.right = right;
+        }
+
+        private static bool Shown(VisualElement e) =>
+            e != null && e.panel != null && !e.ClassListContains("hidden")
+            && e.resolvedStyle.display != DisplayStyle.None && e.resolvedStyle.visibility != Visibility.Hidden
+            && e.worldBound.width > 0f && e.worldBound.height > 0f;
 
         /// <summary>Moves the mode bars down by this many panel pixels.</summary>
         internal void ApplyControlsPush(float px)

@@ -1125,7 +1125,6 @@
     {"key": "ui.select_output_to_collect", "text": "Elige qué recoger", "src": "Select output to collect"},
     {"key": "ui.building", "text": "Edificio", "src": "Building"},
     {"key": "ui.inventory_2", "text": "Inventario", "src": "Inventory"},
-    {"key": "ui.the_demon", "text": "El Demonio", "src": "The Demon"},
     {"key": "ui.drag_particles_here", "text": "Arrastra partículas aquí", "src": "Drag particles here"},
     {"key": "ui.deposit_all", "text": "Depositar todo", "src": "Deposit All"},
     {"key": "ui.show_hint", "text": "Ver pista", "src": "Show hint"},

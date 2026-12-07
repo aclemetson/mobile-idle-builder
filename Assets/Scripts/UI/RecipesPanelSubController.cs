@@ -7,7 +7,8 @@ namespace MobileIdleBuilder
 {
     /// <summary>
     /// The Recipes panel (recipe-panel in GameHUD.uxml) (#286, moved out of HUDController): item-type tabs over a
-    /// horizontal row of cards (RecipeMenu, #488), one card per output item with its chosen method and the
+    /// grid of cards three a row that scrolls down, laid out like the Builder's (BuilderGrid, #812; a sideways row
+    /// before, #488), one card per output item with its chosen method and the
     /// x1/x5/x10/Max craft buttons, the method drop-up, and the craft-queue strip floating over the panel bottom.
     /// HUDController still owns the drawer (closes other panels before <see cref="Open"/>, raises
     /// OnRecipePanelOpened for the tutorial) and the shared recipe text helpers (BuildIngredientsUI,
@@ -35,6 +36,8 @@ namespace MobileIdleBuilder
         string _elementTab;
         Toggle _hideLocked;
         string _openDropUp;   // output id of the card whose method drop-up is open
+        float  _gridWidth;    // viewport width the grid was last laid out for
+        bool   _dropUpScrolled;
 
         CraftQueueView     _queueView;
         ManualCraftService _queueSource;   // the service the strip and QueueChanged are bound to
@@ -146,10 +149,29 @@ namespace MobileIdleBuilder
             _filterRow.Add(_elementTabs);
             _filterRow.Add(_hideLocked);
             _panel.Insert(_panel.IndexOf(_list), _filterRow);
-            _list.mode = ScrollViewMode.Horizontal;
-            _list.horizontalScrollerVisibility = ScrollerVisibility.Auto;
-            _list.verticalScrollerVisibility   = ScrollerVisibility.Hidden;
+            // Three cards a row, scrolling down like the Builder (#812). Re-laid out whenever the viewport changes
+            // size, including when the vertical scroller appears and takes its strip (#775).
+            _list.mode = ScrollViewMode.Vertical;
+            _list.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            _list.verticalScrollerVisibility   = ScrollerVisibility.Auto;
             _list.AddToClassList("recipe-cards");
+            _list.contentViewport.RegisterCallback<GeometryChangedEvent>(_ => LayOutGrid(force: false));
+        }
+
+        // Card widths, gaps and side padding for the viewport width. Elements holds its cards one level down, in
+        // the sub-pages, so the grid goes on those; the Elements page itself only stacks them.
+        void LayOutGrid(bool force)
+        {
+            if (_list == null) return;
+            float width = _list.contentViewport.resolvedStyle.width;
+            if (float.IsNaN(width) || width <= 0f) return;   // not laid out yet: the geometry event follows
+            if (!force && Mathf.Approximately(width, _gridWidth)) return;
+            _gridWidth = width;
+            var layout = BuilderGrid.For(width, RecipeMenu.CardWidth);
+            _list.EnableInClassList("recipe-cards--narrow", layout.TileWidth < RecipeMenu.NarrowCardWidth);
+            foreach (var kv in _pages)
+                if (kv.Key != "elements") BuilderGrid.Apply(kv.Value, layout);
+            foreach (var sub in _elementPages.Values) BuilderGrid.Apply(sub, layout);
         }
 
         void BuildList()
@@ -176,7 +198,12 @@ namespace MobileIdleBuilder
                 _pages[tab] = page;
                 _list.Add(page);
             }
-            // Elements holds one sub-page per group; only the chosen one shows, so the page stays a single row.
+            // Elements holds one sub-page per group; only the chosen one shows. The Elements page only stacks them
+            // (a column, no side padding), so a sub-page is as wide as the viewport the grid is worked out for.
+            // As a wrapping row like the other pages, it stretched its sub-page and every card grew ~1800px tall.
+            _pages["elements"].AddToClassList("recipes-elements-host");
+            _pages["elements"].style.paddingLeft  = 0;
+            _pages["elements"].style.paddingRight = 0;
             foreach (var group in RecipeMenu.ElementGroups)
             {
                 var sub = MenuTabs.MakePage(RecipeMenu.ElementPrefix, group, "builder-page");
@@ -196,6 +223,7 @@ namespace MobileIdleBuilder
                     && WorldGate.RecipeInWorld(recipe.crafted_in, BuildingById, activeWorldId))
                     known.Add(recipe);
 
+            (VisualElement card, Button toggle, VisualElement menu) dropUp = default;
             foreach (var group in RecipeGrouping.Group(known))
             {
                 var chosen = RecipeGrouping.PickMethod(group,
@@ -207,10 +235,13 @@ namespace MobileIdleBuilder
 
                 var outputItem = ItemDatabase.Instance?.Get(group.outputId);
                 string tab = RecipeMenu.TabOf(outputItem != null ? outputItem.category : (ItemCategory?)null);
-                var card = BuildCard(group, chosen, outputItem, inventoryCounts);
-                if (tab == "elements") _elementPages[RecipeMenu.ElementGroupOf(outputItem.atomicNumber)].Add(card);
-                else _pages[tab].Add(card);
+                var card = BuildCard(group, chosen, outputItem, inventoryCounts, out var waysToggle);
+                var page = tab == "elements" ? _elementPages[RecipeMenu.ElementGroupOf(outputItem.atomicNumber)] : _pages[tab];
+                page.Add(card);
+                if (waysToggle != null && _openDropUp == group.outputId)
+                    dropUp = (card, waysToggle, BuildMethodDropUp(group, chosen));
             }
+            if (dropUp.menu != null) AddDropUp(dropUp.card, dropUp.toggle, dropUp.menu);
 
             // An Elements page counts as filled when any of its sub-pages has a card.
             foreach (var kv in _elementPages)
@@ -223,6 +254,7 @@ namespace MobileIdleBuilder
             foreach (var kv in _pages) if (kv.Value.childCount > 0) withCards.Add(kv.Key);
             _tab = MenuTabs.PickTab(_tab, withCards, RecipeMenu.Tabs);
             ShowTabs();
+            LayOutGrid(force: true);
         }
 
         // Shows the chosen tab, and on Elements the chosen sub-tab (empty sub-tabs hide, like empty tabs).
@@ -287,8 +319,10 @@ namespace MobileIdleBuilder
         // One card per item (#488): picture, name, inputs, hints, craft time and worth, then the x1/x5/x10/Max
         // buttons for the chosen method. An item with several methods shows the chosen one and a drop-up to pick
         // another (the choice is remembered for the session).
-        VisualElement BuildCard(RecipeGroup group, RecipeJson recipe, ItemSO outputItem, Dictionary<int, int> inventoryCounts)
+        VisualElement BuildCard(RecipeGroup group, RecipeJson recipe, ItemSO outputItem, Dictionary<int, int> inventoryCounts,
+                                out Button waysToggle)
         {
+            waysToggle = null;
             var craftService = Craft;
             bool isLocked = IsLocked(recipe);
             int  max      = isLocked ? 0 : (craftService?.MaxCraftable(recipe) ?? 0);
@@ -359,15 +393,60 @@ namespace MobileIdleBuilder
                     RebuildKeepingScroll();
                 });
                 card.Add(toggle);
+                waysToggle = toggle;
             }
 
             var craft = BuildCraftButtons(recipe, isLocked, hasBuilding, max);
             craft.AddToClassList("recipe-card__craft");
             card.Add(craft);
-
-            if (several && _openDropUp == group.outputId)
-                card.Add(BuildMethodDropUp(group, recipe));
             return card;
+        }
+
+        // The drop-up floats over the whole list, added last to the list's content: inside its card, the next card
+        // in the grid painted over it; inside the wrapping page, Yoga counted it in the row height, so placing it
+        // lower stretched the row and moved it lower again (cards grew ~1800px tall). Placed once it has a size.
+        void AddDropUp(VisualElement card, VisualElement toggle, VisualElement menu)
+        {
+            menu.style.position   = Position.Absolute;
+            menu.style.visibility = Visibility.Hidden;   // until placed, so it never flashes at the list's corner
+            _dropUpScrolled = false;
+            _list.contentContainer.Add(menu);
+            menu.RegisterCallback<GeometryChangedEvent>(_ => PlaceDropUp(menu, card, toggle));
+            card.RegisterCallback<GeometryChangedEvent>(_ => PlaceDropUp(menu, card, toggle));
+        }
+
+        // Opens up over the card when it fits above the toggle in the visible part of the list, else down over the
+        // craft buttons, else toward the roomier side and scrolls the list so it shows in full (#812: a top-row
+        // card's drop-up opened off the top of the list).
+        void PlaceDropUp(VisualElement menu, VisualElement card, VisualElement toggle)
+        {
+            var page = menu.parent;
+            float h = menu.layout.height;
+            if (page == null || float.IsNaN(h) || h <= 0f || float.IsNaN(card.layout.width)) return;
+            Rect view = _list.contentViewport.worldBound, t = toggle.worldBound;
+            float above = t.yMin - view.yMin, below = view.yMax - t.yMax;
+            bool up = RecipeMenu.DropUpOpensUp(above, below, h);
+
+            Rect c = page.WorldToLocal(card.worldBound), tl = page.WorldToLocal(t);
+            float left = c.x + 4f, width = Mathf.Max(0f, c.width - 8f);
+            float top = up ? tl.yMin - h - 2f : tl.yMax + 2f;
+            SetIfMoved(menu.style.left, left, v => menu.style.left = v);
+            SetIfMoved(menu.style.width, width, v => menu.style.width = v);
+            SetIfMoved(menu.style.top, top, v => menu.style.top = v);
+            menu.style.visibility = Visibility.Visible;
+
+            if (!_dropUpScrolled && h > (up ? above : below))
+            {
+                _dropUpScrolled = true;
+                _list.ScrollTo(menu);
+            }
+        }
+
+        // Only writes a style that actually moved, so placing the menu can't feed its own geometry event forever.
+        static void SetIfMoved(StyleLength current, float value, Action<float> set)
+        {
+            if (current.keyword == StyleKeyword.Undefined && Mathf.Abs(current.value.value - value) < 0.5f) return;
+            set(value);
         }
 
         static Label CardHint(string text, string ussClass)
@@ -466,8 +545,8 @@ namespace MobileIdleBuilder
             if (IsOpen && !ListTapRouter.GestureInProgress) RebuildKeepingScroll();
         }
 
-        // While the queue strip floats over the bottom of the panel, lift the bottom of the card row by its
-        // height so the craft buttons stay clear of it (#488: the cards scroll sideways, not down).
+        // While the queue strip floats over the bottom of the panel, lift the bottom of the list by its height so
+        // the last row's craft buttons stay clear of it.
         void UpdateListClearance()
         {
             var strip = _queueView?.Root;

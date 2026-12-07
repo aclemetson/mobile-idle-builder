@@ -15,7 +15,6 @@ namespace MobileIdleBuilder.Playtest
     public static class PlaytestUi
     {
         private const int MaxTextLength = 120;
-        private const string ScrollViewportClass = "unity-scroll-view__content-viewport";
 
         // Overlays and modals worth naming in the state snapshot when shown.
         private static readonly string[] OverlayNames =
@@ -49,8 +48,9 @@ namespace MobileIdleBuilder.Playtest
         public static UiListing List(string filter = null, bool interactiveOnly = false)
         {
             var listing = new UiListing { screenWidth = Screen.width, screenHeight = Screen.height };
+            // Clip to the screen too, so a row hanging off the bottom edge is not reported as tappable.
             foreach (var root in VisibleRoots())
-                Walk(root, root, null, null, listing, filter, interactiveOnly);
+                Walk(root, root, null, root.worldBound, listing, filter, interactiveOnly);
             return listing;
         }
 
@@ -80,6 +80,32 @@ namespace MobileIdleBuilder.Playtest
                 return null;
             }
             return matches[index];
+        }
+
+        /// <summary>
+        /// Scrolls the ScrollView that holds a shown, interactive element named or reading
+        /// <paramref name="nameOrText"/> so the element comes into view, as a player would drag the list.
+        /// True when it scrolled; the new layout is only read on a later frame. For tap_element when
+        /// <see cref="Find"/> found nothing because the row is scrolled out of view.
+        /// </summary>
+        public static bool ScrollIntoView(string nameOrText)
+        {
+            foreach (var root in VisibleRoots())
+                foreach (var sv in root.Query<ScrollView>().ToList())
+                {
+                    if (!IsShown(sv)) continue;
+                    VisualElement hit = null;
+                    sv.contentContainer.Query<VisualElement>().ForEach(e =>
+                    {
+                        if (hit != null || KindOf(e) is null or "text" || !IsShown(e)) return;
+                        string text = TextOf(e);
+                        if (string.Equals(e.name, nameOrText, StringComparison.OrdinalIgnoreCase) ||
+                            (text != null && text.IndexOf(nameOrText, StringComparison.OrdinalIgnoreCase) >= 0))
+                            hit = e;
+                    });
+                    if (hit != null) { sv.ScrollTo(hit); return true; }
+                }
+            return false;
         }
 
         /// <summary>Named slide panels and overlays that are currently shown.</summary>
@@ -121,8 +147,10 @@ namespace MobileIdleBuilder.Playtest
             if (!IsSelfVisible(el)) return;
 
             if (el.ClassListContains("slide-panel") && !string.IsNullOrEmpty(el.name)) panel = el.name;
-            if (el.ClassListContains(ScrollViewportClass))
-                clip = clip.HasValue ? Intersect(clip.Value, el.worldBound) : el.worldBound;
+            // Children() on a ScrollView skips its viewport and goes straight to the content, so clip
+            // to the viewport here; rows scrolled out of it are not on screen.
+            if (el is ScrollView scroll)
+                clip = clip.HasValue ? Intersect(clip.Value, scroll.contentViewport.worldBound) : scroll.contentViewport.worldBound;
 
             string kind = KindOf(el);
             if (kind != null)

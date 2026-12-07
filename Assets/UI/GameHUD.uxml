@@ -650,7 +650,9 @@
                 <ui:VisualElement class="demon-divider" />
                 <!-- Right: the Demon -->
                 <ui:VisualElement class="demon-demon-column">
-                    <ui:Label text="The Demon" class="demon-column-title" />
+                    <!-- No heading here (#815); an invisible copy of the Inventory heading keeps the drop zone
+                         level with the inventory grid at every text size and language. -->
+                    <ui:Label text="Inventory" class="demon-column-title demon-column-title--spacer" picking-mode="Ignore" />
                     <ui:VisualElement name="demon-drop-zone" class="demon-drop-zone">
                         <ui:Label text="∞" class="demon-icon" />
                         <ui:Label text="Drag particles here" class="demon-drop-hint" />

@@ -73,10 +73,61 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void FormulaTerm_PrefersTheFormulaOverAShorterName()
+        {
+            Assert.AreEqual("CH₄N₂O", RecipeText.FormulaTerm("CH₄N₂O", "Urea", 1), "Chemistry writes the formula");
+            Assert.AreEqual("2NH₃", RecipeText.FormulaTerm("NH₃", "Ammonia", 2));
+            Assert.AreEqual("C₁₆H₃₂O₂", RecipeText.FormulaTerm("C₁₆H₃₂O₂", "Palmitic Acid (fatty acid)", 1));
+            Assert.AreEqual("ATP", RecipeText.FormulaTerm("C₁₀H₁₆N₅O₁₃P₃", "ATP", 1), "past the length limit the name reads better");
+            Assert.AreEqual("Water", RecipeText.FormulaTerm(null, "Water", 1));
+        }
+
+        [Test]
+        public void Equation_PutsInputsBeforeTheArrow()
+        {
+            Assert.AreEqual("CO₂ + 2NH₃ → CH₄N₂O + H₂O", RecipeText.Equation("CO₂ + 2NH₃", "CH₄N₂O + H₂O"));
+            Assert.AreEqual("H₂O", RecipeText.Equation("", "H₂O"), "a harvester takes nothing");
+            Assert.AreEqual("", RecipeText.Equation(null, null));
+        }
+
+        [Test]
+        public void ChemEquation_WritesTheWholeReaction()
+        {
+            var co2   = Item("CO₂", "Carbon Dioxide");
+            var nh3   = Item("NH₃", "Ammonia");
+            var urea  = Item("CH₄N₂O", "Urea");
+            var water = Item("H₂O", "Water");
+            var heat  = Item("γ", "Photon");
+            heat.escapesAsEntropy = true;
+            var r = UnityEngine.ScriptableObject.CreateInstance<RecipeSO>();
+            try
+            {
+                r.inputs         = new[] { new RecipeIngredient { item = co2, quantity = 1 }, new RecipeIngredient { item = nh3, quantity = 2 } };
+                r.outputItem     = urea;
+                r.outputQuantity = 1;
+                r.byproducts     = new[] { new RecipeIngredient { item = water, quantity = 1 }, new RecipeIngredient { item = heat, quantity = 1 } };
+                Assert.AreEqual("CO₂ + 2NH₃ → CH₄N₂O + H₂O", RecipeText.ChemEquation(r), "an escaping byproduct is left out");
+            }
+            finally
+            {
+                foreach (var o in new UnityEngine.Object[] { r, co2, nh3, urea, water, heat }) UnityEngine.Object.DestroyImmediate(o);
+            }
+        }
+
+        static ItemSO Item(string symbol, string name)
+        {
+            var i = UnityEngine.ScriptableObject.CreateInstance<ItemSO>();
+            i.symbol = symbol;
+            i.name   = name;
+            return i;
+        }
+
+        [Test]
         public void NullRecipe_IsEmpty()
         {
             Assert.AreEqual("", RecipeText.MethodLine((RecipeSO)null));
             Assert.AreEqual("", RecipeText.InputsFormula(null));
+            Assert.AreEqual("", RecipeText.ChemEquation(null));
         }
     }
 }
