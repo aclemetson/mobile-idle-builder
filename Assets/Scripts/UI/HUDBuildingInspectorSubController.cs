@@ -24,7 +24,7 @@ namespace MobileIdleBuilder
         private ScrollView    _inspectorUpgrades;  // power + speed/storage/input + manager (scrolls)
         private Label         _inspectorBuildingName;
         private Label         _inspectorSubtitle;  // what the recipe makes, under the title; hidden without a recipe
-        private Toggle        _onToggle;           // On/off: an off building takes no input (InputOff)
+        private Toggle        _onToggle;           // On/off: an off building stops altogether (InputOff, #827)
 
         private Entity _inspectorEntity      = Entity.Null;
         private float  _inspectorRefreshTimer;
@@ -682,8 +682,9 @@ namespace MobileIdleBuilder
             if (next.HasValue)
             {
                 if (so.isPowerSource)
+                    // Generators grow their eV, not their reach (#831): a Power Relay carries power further.
                     descText = next.Value.outputEV > 0f
-                        ? Loc.Ui("→ {0:0.#} eV  ·  {1:0.#} tiles", next.Value.outputEV, next.Value.influenceRadiusTiles)
+                        ? Loc.Ui("→ {0:0.#} eV", next.Value.outputEV)
                         : Loc.Ui("→ {0:0.#} tiles coverage", next.Value.influenceRadiusTiles);
                 else
                     descText = Loc.Ui("{0:F1}× production speed", next.Value.outputRate);
@@ -1427,9 +1428,9 @@ namespace MobileIdleBuilder
         // ── Stream stacks (Chemistry, 2026-11-27) ──────────────────────────────
 
         /// <summary>
-        /// On a Chemistry producer (<see cref="StreamStack"/>) once Gas Compression is researched: how many of its
-        /// products ride the stream as one item (1 up to what research allows). A stack waits in the building until
-        /// it is full, and a building downstream takes it only when its input has room for all of it.
+        /// On a Chemistry harvester (<see cref="StreamStack"/>, #829) once Gas Compression is researched: how many of its
+        /// products ride the stream as one item (1 up to what research allows). A stack waits in the harvester until
+        /// it is full; a building downstream takes as many as it has room for and leaves the rest.
         /// </summary>
         private void AddStreamStackSection(Entity entity)
         {
@@ -1461,7 +1462,7 @@ namespace MobileIdleBuilder
                 });
             }
             if (current > 1)
-                AddInspectorRow(_inspectorRecipes, Loc.Ui("Drops {0} at a time; buildings downstream need room for all {0}.", current));
+                AddInspectorRow(_inspectorRecipes, Loc.Ui("Drops {0} at a time; buildings downstream take what they have room for.", current));
         }
 
         /// <summary>

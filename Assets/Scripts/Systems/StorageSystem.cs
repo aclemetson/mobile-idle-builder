@@ -19,6 +19,11 @@ namespace MobileIdleBuilder
     /// (<see cref="StorageRules.Joins"/>), else out of Overflow. <see cref="ConveyorSystem"/> hands Loop out's queue
     /// (<see cref="BuildingOutputSlot"/>) and Overflow's (<see cref="StorageOverflowSlot"/>) to the channels in front.
     /// </para>
+    /// <para>
+    /// Streams never stall here (#830): the census records where the loop joins the stream
+    /// (<see cref="StorageStatus.LoopJoin"/>) and ConveyorSystem gives the loop right of way there; the input takes any
+    /// stack; and when Overflow's queue is full in a stream world the rest spills, sold at the surplus rate.
+    /// </para>
     /// </summary>
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     [UpdateBefore(typeof(ConveyorSystem))]
@@ -49,9 +54,12 @@ namespace MobileIdleBuilder
 
                 var members = new List<Entity>();
                 var slack   = new Dictionary<int, int>();
-                var held    = Census(e, segMap, buildingMap, inbound, members, slack, out var broken);
+                var held    = Census(e, segMap, buildingMap, inbound, members, slack, out var broken,
+                                     out var loopFeeder, out var loopJoin);
 
                 var st = EntityManager.GetComponentData<StorageStatus>(e);
+                st.LoopFeeder = loopFeeder;
+                st.LoopJoin   = loopJoin;
                 st.Closed    = (byte)(broken == StorageRules.Break.None ? 1 : 0);
                 st.Broken    = (byte)broken;
                 st.Buildings = members.Count;
@@ -77,6 +85,10 @@ namespace MobileIdleBuilder
             var overflow = EntityManager.GetBuffer<StorageOverflowSlot>(e);
             var seen     = EntityManager.GetBuffer<FilterSeenItem>(e);
             int overflowed = 0;
+            // Streams never stall (#830): with the Overflow queue full, what would wait in the input spills over
+            // and is sold at the surplus rate, like an open stream mouth. On belts it still waits.
+            bool spills = SystemAPI.TryGetSingleton<ActiveWorldRules>(out var rules) && rules.StreamTransport != 0;
+            List<(int item, int qty)> spilled = null;
 
             for (int i = input.Length - 1; i >= 0; i--)
             {
@@ -93,13 +105,15 @@ namespace MobileIdleBuilder
                         StorageRules.Add(held, keys);
                     }
                     else if (Total(overflow) < cap) { AddTo(overflow, item, 1); overflowed++; }
-                    else break;   // both outputs backed up: the rest waits in the input, so the stream backs up
+                    else if (spills) { (spilled ??= new List<(int, int)>()).Add((item, 1)); overflowed++; }
+                    else break;   // belts: both outputs backed up, the rest waits in the input and the belt backs up
                     moved++;
                 }
                 if (moved > 0) SlotBufferUtils.RemoveFromInputBuffer(input, item, moved);
             }
 
             SellOpenOverflow(e, overflow);
+            if (spilled != null) SellAtSurplus(e, spilled);
 
             if (overflowed > 0)
             {
@@ -121,13 +135,21 @@ namespace MobileIdleBuilder
             var front = Step(new int2(port.CellX, port.CellY), port.Facing);
             if (HasSegmentAt(front)) return;
 
+            var sold = new List<(int item, int qty)>(overflow.Length);
+            for (int i = 0; i < overflow.Length; i++) sold.Add((overflow[i].ItemID, overflow[i].Quantity));
+            overflow.Clear();
+            SellAtSurplus(e, sold);
+        }
+
+        /// <summary>Sells items at the surplus rate (the Demon's price x the surplus fraction), paid as entropy.</summary>
+        private void SellAtSurplus(Entity e, List<(int item, int qty)> items)
+        {
             float  fraction = SurplusSale.CurrentFraction();
             double boost    = SystemAPI.TryGetSingleton<EntropyIncomeBoost>(out var eb) && eb.Mult > 0f ? eb.Mult : 1d;
             double clock    = SystemAPI.TryGetSingleton<FactoryClock>(out var fc) && fc.Rate > 0f ? fc.Rate : 1d;
             double value    = 0;
-            for (int i = 0; i < overflow.Length; i++)
-                value += SurplusSale.ExactValue(SurplusSale.DemonPrice(overflow[i].ItemID), overflow[i].Quantity, fraction) * boost;
-            overflow.Clear();
+            foreach (var (item, qty) in items)
+                value += SurplusSale.ExactValue(SurplusSale.DemonPrice(item), qty, fraction) * boost;
             SurplusSaleLog.Record(e, value, UnityEngine.Time.time);
 
             _saleCarry += value;
@@ -165,8 +187,11 @@ namespace MobileIdleBuilder
         /// </summary>
         private Dictionary<int, int> Census(Entity storage, NativeHashMap<int2, Entity> segMap,
                                             NativeHashMap<int2, Entity> buildingMap, Dictionary<Entity, int> inbound,
-                                            List<Entity> members, Dictionary<int, int> slack, out StorageRules.Break broken)
+                                            List<Entity> members, Dictionary<int, int> slack, out StorageRules.Break broken,
+                                            out Entity loopFeeder, out Entity loopJoin)
         {
+            loopFeeder = Entity.Null;
+            loopJoin   = Entity.Null;
             var held = new Dictionary<int, int>();
             var loopOut = EntityManager.GetBuffer<BuildingOutputSlot>(storage, isReadOnly: true);
             for (int i = 0; i < loopOut.Length; i++) Count(held, slack, loopOut[i].ItemID, loopOut[i].Quantity);
@@ -178,15 +203,21 @@ namespace MobileIdleBuilder
             var visited = new HashSet<Entity>();
             var seenBldg = new HashSet<Entity> { storage };
             bool exclusive = true;
-            Entity start = cur;
+            Entity start = cur, prev = Entity.Null;
             for (int nodes = 0; nodes < StorageRules.MaxRegionNodes; nodes++)
             {
                 if (!EntityManager.Exists(cur) || !visited.Add(cur)) { broken = StorageRules.Break.NotBack; return held; }
                 var data   = EntityManager.GetComponentData<ConveyorSegmentData>(cur);
                 bool stream = EntityManager.HasComponent<StreamSegment>(cur);
 
-                // The loop's own channel ends where another stream (or belt) flows into it.
-                if (exclusive && cur != start && inbound.TryGetValue(cur, out int ins) && ins > 1) exclusive = false;
+                // The loop's own channel ends where another stream (or belt) flows into it: that merge tile is the
+                // loop's join, where it has right of way (#830). Only a tile-to-tile hand-off counts (prev feeds cur).
+                if (exclusive && cur != start && inbound.TryGetValue(cur, out int ins) && ins > 1)
+                {
+                    exclusive = false;
+                    if (prev != Entity.Null) { loopFeeder = prev; loopJoin = cur; }
+                }
+                prev = cur;
 
                 if (exclusive)
                 {
@@ -235,7 +266,8 @@ namespace MobileIdleBuilder
                         && !visited.Contains(o))
                         next = o;
                 if (next == Entity.Null) { broken = StorageRules.Break.EndsElsewhere; return held; }
-                cur = next;
+                prev = Entity.Null;   // through a building: the next tile is not handed to by a tile
+                cur  = next;
             }
             broken = StorageRules.Break.NotBack;
             return held;

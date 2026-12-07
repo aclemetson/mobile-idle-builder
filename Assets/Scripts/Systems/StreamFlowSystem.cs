@@ -59,6 +59,8 @@ namespace MobileIdleBuilder
             }
 
             var buildingMap = BuildCellMap();
+            // Only a working building draws (#828): off, idle and blocked banks leave their water to the rest.
+            _work = WorkDemand.Get(ref CheckedStateRef);
             // Spring Pressure (prestige shop, Chemistry track): every Spring pours this much more.
             float springMult = SystemAPI.TryGetSingleton<ActiveWorldRules>(out var wr) && wr.FlowMult > 0f ? wr.FlowMult : 1f;
 
@@ -129,8 +131,9 @@ namespace MobileIdleBuilder
                     if (st.OnStream != 0 && !(wasDry && source)) continue;
                     if (!HasPort(b, cell, dir, PortType.Input) && !HasPort(b, cell, Opposite(dir), PortType.Output)) continue;
 
-                    float d = EntityManager.GetComponentData<StreamConsumer>(b).Draw;
-                    float ratio = source ? StreamRules.Take(ref left, d) : 0f;
+                    float d = DrawOf(b);
+                    // A building not working takes no water; its ratio says whether water is there for it to start.
+                    float ratio = !source ? 0f : d > 0f ? StreamRules.Take(ref left, d) : left > 0f ? 1f : 0f;
                     if (source) fed.Add(b);
                     status[b]   = new StreamStatus { OnStream = 1, Ratio = ratio };
                     streamOf[b] = net;   // a building beside a dry channel and a fed one counts on the fed one
@@ -168,7 +171,7 @@ namespace MobileIdleBuilder
             float draw = 0f;
             foreach (var kv in streamOf)
             {
-                float d = EntityManager.GetComponentData<StreamConsumer>(kv.Key).Draw;
+                float d = DrawOf(kv.Key);
                 draw += d;
                 totals.TryGetValue(kv.Value, out var t);
                 t.Draw += d;
@@ -201,6 +204,11 @@ namespace MobileIdleBuilder
             consumers.Dispose();
             segs.Dispose();
         }
+
+        WorkDemand _work;
+
+        /// <summary>What a bank building draws now: its draw while it is working, 0 when off, idle or blocked (#828).</summary>
+        float DrawOf(Entity b) => _work.Wants(b) ? EntityManager.GetComponentData<StreamConsumer>(b).Draw : 0f;
 
         NativeHashMap<int2, Entity> BuildCellMap()
         {
@@ -282,7 +290,7 @@ namespace MobileIdleBuilder
                     if (!EntityManager.HasComponent<StreamConsumer>(b)) continue;
                     if (!HasPort(b, cell, dir, PortType.Input) && !HasPort(b, cell, Opposite(dir), PortType.Output)) continue;
                     counted.Add(b);
-                    draw += EntityManager.GetComponentData<StreamConsumer>(b).Draw;
+                    draw += DrawOf(b);
                 }
                 cur = seg.OutputBlocked ? Entity.Null : seg.NextSegment;
             }

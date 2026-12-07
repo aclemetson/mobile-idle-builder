@@ -155,7 +155,8 @@ namespace MobileIdleBuilder.Tests
             _em.AddComponentData(e, new BuildingInventoryConfig { InputCapacity = 10, OutputCapacity = 10 });
             _em.AddComponentData(e, new StreamConsumer { Draw = draw });
             _em.AddComponentData(e, new StreamStatus());
-            _em.AddComponentData(e, new RecipeProcessData { RecipeID = recipeInput >= 0 ? 1 : -1 });
+            // A working crafter (#828: only working buildings draw); with no recipe input it takes nothing off the stream.
+            _em.AddComponentData(e, new RecipeProcessData { RecipeID = 1, IsCrafting = true });
             var ri = _em.AddBuffer<RecipeInputSlot>(e);
             if (recipeInput >= 0) ri.Add(new RecipeInputSlot { ItemID = recipeInput, Quantity = 2 });
             return e;
@@ -178,6 +179,27 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(4f / 6f, Status(b).Ratio, 1e-5f);
             Assert.AreEqual(0f, Status(c).Ratio, "the stream ran dry upstream");
             Assert.AreEqual(1, Status(c).OnStream);
+        }
+
+        [Test]
+        public void AnIdleOrOffBank_TakesNoWater_SoTheNextGetsItsShare()   // #828
+        {
+            Spring(10f);
+            Stream();
+            var idle = Bank(1, 6f);
+            var p = _em.GetComponentData<RecipeProcessData>(idle);
+            p.IsCrafting = false;   // waiting for its inputs
+            _em.SetComponentData(idle, p);
+            var off  = Bank(2, 6f);
+            _em.AddComponent<InputOff>(off);
+            var next = Bank(3, 10f);
+
+            Tick();
+
+            Assert.AreEqual(1f, Status(next).Ratio, 1e-5f, "the idle and the off bank left their water");
+            Assert.AreEqual(1f, Status(idle).Ratio, 1e-5f, "water is there for the idle one when it starts");
+            Assert.AreEqual(10f, _em.CreateEntityQuery(typeof(StreamGridState)).GetSingleton<StreamGridState>().Draw, 1e-5f,
+                "only the working bank counts in the draw");
         }
 
         [Test]

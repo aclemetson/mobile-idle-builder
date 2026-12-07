@@ -25784,9 +25784,9 @@
       "base_max_output_items": 0,
       "base_max_input_items_per_slot": 0,
       "upgrade_levels": [
-        { "level": 2, "output_rate": 0.0, "power_cost_ev": 0.0, "output_ev": 100.0, "influence_radius_tiles": 3.0, "link_radius_tiles": 5.0, "cost_base_currency": 400, "cost_prestige_currency": 0 },
-        { "level": 3, "output_rate": 0.0, "power_cost_ev": 0.0, "output_ev": 200.0, "influence_radius_tiles": 4.0, "link_radius_tiles": 6.0, "cost_base_currency": 1600, "cost_prestige_currency": 0 },
-        { "level": 4, "output_rate": 0.0, "power_cost_ev": 0.0, "output_ev": 400.0, "influence_radius_tiles": 5.0, "link_radius_tiles": 7.0, "cost_base_currency": 6000, "cost_prestige_currency": 0 }
+        { "level": 2, "output_rate": 0.0, "power_cost_ev": 0.0, "output_ev": 100.0, "influence_radius_tiles": 0.0, "link_radius_tiles": 0.0, "cost_base_currency": 400, "cost_prestige_currency": 0 },
+        { "level": 3, "output_rate": 0.0, "power_cost_ev": 0.0, "output_ev": 200.0, "influence_radius_tiles": 0.0, "link_radius_tiles": 0.0, "cost_base_currency": 1600, "cost_prestige_currency": 0 },
+        { "level": 4, "output_rate": 0.0, "power_cost_ev": 0.0, "output_ev": 400.0, "influence_radius_tiles": 0.0, "link_radius_tiles": 0.0, "cost_base_currency": 6000, "cost_prestige_currency": 0 }
       ],
       "storage_upgrade_levels": [],
       "has_special_upgrade": false,
