@@ -63,6 +63,16 @@
     -unity-text-align: middle-center;
 }
 
+/* The Demon column has no heading (#815): this hidden copy of the Inventory heading takes the same height, so both
+   columns start level. Stacked (portrait) there is nothing to line up with. */
+.demon-column-title--spacer {
+    visibility: hidden;
+}
+
+.demon-demon-column--portrait > .demon-column-title--spacer {
+    display: none;
+}
+
 .demon-inventory-grid {
     flex-grow: 1;
     background-color: rgba(0, 0, 0, 0.25);
