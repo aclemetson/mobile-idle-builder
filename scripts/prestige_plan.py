@@ -1,5 +1,7 @@
 """Build docs/balance/prestige-pacing.xlsx: a prestige pacing plan for Physics and Chemistry (to ATP).
 
+The .xlsx is local output (not in the repo); the .html page is the shared copy.
+
 Reads the research curve the game is balanced on (scripts/progression_curve.py: unlock order,
 cost, best earning rate before each node) plus timers from
 Assets/Data/game_data.json, then writes a workbook whose plan is driven by live formulas:

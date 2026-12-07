@@ -73,7 +73,7 @@ namespace MobileIdleBuilder
         private static readonly Color HoverCubeColor     = new Color(1f, 0.82f, 0.15f); // yellow hover highlight
         private static readonly Color UnpoweredCubeColor = new Color(0.9f,  0.25f, 0.25f); // red — no power in range
         private static readonly Color InRangePreviewColor = new Color(0.35f, 1f, 0.75f);  // bright teal-green — inside a generator's radius during placement
-        private static readonly Color EntropySinkFoam    = new Color(0.78f, 0.92f, 1.0f); // Maxwell's Demon whirlpool foam (cool)
+        private static readonly Color EntropySinkFoam    = EntropySinkStructure.Ice; // Maxwell's Demon footprint outline (cool)
         private static readonly Color MoleculeTeal        = new Color(0.2f, 0.8f, 0.8f);   // Molecular Synthesizer base
         private static readonly Color ForgeSteel          = new Color(0.45f, 0.45f, 0.48f);// Materials Forge furnace base
         private static readonly Color FabricatorViolet     = new Color(0.6f, 0.4f, 0.95f);  // Component Fabricator base
@@ -343,15 +343,17 @@ namespace MobileIdleBuilder
                         if (fieldPending) _pendingFieldColor[cell] = Time.time;
                     }
 
-                    // Maxwell's Demon (entropy sink): swap the cube for a whirlpool basin that fills the
-                    // footprint. Its embers enter from the input ports, so Pass 3 draws no arrows for it.
+                    // Maxwell's Demon (entropy sink): swap the cube for the sorting gate that fills the footprint.
+                    // Belts flow on into it (feeds drawn with the belt material), so Pass 3 draws no arrows for it.
                     if (isSink)
                     {
                         cube.name = $"Sink_{x}_{y}";
                         cube.transform.localPosition = new Vector3(
                             (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
                         cube.transform.localScale = new Vector3(cs * fw - gap, cs * fw - gap, cs * fh - gap);
-                        cube.AddComponent<EntropySinkStructure>().Initialize(ent);
+                        if (_conveyorVisualizer == null) _conveyorVisualizer = FindAnyObjectByType<ConveyorVisualizer>();
+                        cube.AddComponent<EntropySinkStructure>().Initialize(ent,
+                            _conveyorVisualizer != null ? _conveyorVisualizer.GetFlowMaterial() : null);
                     }
 
                     // Bespoke producer structures (data-driven via BuildingVisualStyle). Each sits on the
