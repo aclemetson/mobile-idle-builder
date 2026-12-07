@@ -124,6 +124,20 @@ namespace MobileIdleBuilder
             save?.worldTutorials?.RemoveAll(s => s == null || s.worldId == worldId);
         }
 
+        /// <summary>
+        /// Marks <paramref name="worldId"/>'s tutorial finished, as a player who played it through would have it:
+        /// done, with every chapter of <paramref name="flow"/> recorded so <see cref="CatchUpStep"/> replays none.
+        /// </summary>
+        public static void MarkDone(SaveData save, string worldId, TutorialFlowSO flow)
+        {
+            var slot = Slot(save, worldId, create: true);
+            slot.done = true;
+            if (flow?.chapters == null) return;
+            slot.chapters ??= new List<string>();
+            foreach (var ch in flow.chapters)
+                if (!string.IsNullOrEmpty(ch?.id) && !slot.chapters.Contains(ch.id)) slot.chapters.Add(ch.id);
+        }
+
         public static WorldTutorialSaveData Slot(SaveData save, string worldId, bool create)
         {
             save.worldTutorials ??= new List<WorldTutorialSaveData>();
