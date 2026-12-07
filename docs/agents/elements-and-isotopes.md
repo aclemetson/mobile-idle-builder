@@ -24,7 +24,7 @@ Scenario D, phase L1 (`docs/agents/tasks/feature-physics-lattice.md`), written b
 
 **L2 (2026-12-05, `scripts/physics_lattice_l2.py`):**
 - **Photon field** (`photon_field`, field type `Photon`) yields `gamma_photon`, the Fusion Reactor's byproduct; bought after `mid_elements` (listed at density 0 on `site_origin`). Harvester recipe `collect_photon`.
-- **Plasma** (`plasma`, Component) = Hydrogen + Gamma Photon in the Atom Generator (`mid_elements`); `fuse_magnesium`, `fuse_silicon`, `fuse_sulfur`, `fuse_argon` take 1 in the Part slot.
+- **Plasma** (`plasma`, Component, symbol `pl`, charge 0: bare protons + free electrons, not `H+` which is just a proton; owner 2026-12-06) = Hydrogen + Gamma Photon in the Atom Generator (`mid_elements`); `fuse_magnesium`, `fuse_silicon`, `fuse_sulfur`, `fuse_argon` take 1 in the Part slot.
 - **Deuterium Extractor** (`deuterium_extractor`, 2x3, research `deuterium_extraction` after `cno_cycle`, 370K / 5 min since 2026-12-06; draws 40 eV, like the Nucleon Harvester's 10 eV): `extract_deuterium`, no inputs, 1 s. Its `field_layout` (`BuildingSO.fieldLayout`, rows south first: `Lepton,Lepton`, `Quark,Quark`, `Quark,Quark`) is checked per tile by `FieldLayout` in `BuildingPlacementController`; any field building can use the field.
 - Tests: `PhysicsLatticeL2Tests`.
 

@@ -41,6 +41,37 @@ namespace MobileIdleBuilder
             _                             => "life",   // Biomolecule, CellPart, Organism
         };
 
+        /// <summary>Prefix of the Elements tab's sub-tabs ("recipes-el-tab-light", pages "recipes-el-page-light").</summary>
+        public const string ElementPrefix = "recipes-el";
+
+        /// <summary>
+        /// The Elements tab's sub-tabs (2026-12-06), in the order the run reaches them, grouped by how the elements
+        /// are made: light nuclei (H-Ne: p-p chain, triple alpha, CNO), stellar burning (Na-Fe, the shells up to
+        /// Iron), spallation (Co-Hg, chipped down from heavier nuclei), heavy (Tl-Pu: decay chains, Uranium,
+        /// fission) and synthetic (Am-Og, made in the lab).
+        /// </summary>
+        public static readonly string[] ElementGroups = { "light", "stellar", "spallation", "heavy", "synthetic" };
+
+        public static string ElementGroupLabel(string group) => group switch
+        {
+            "light"      => Loc.Ui("Light"),
+            "stellar"    => Loc.Ui("Stellar"),
+            "spallation" => Loc.Ui("Spallation"),
+            "heavy"      => Loc.Ui("Heavy"),
+            "synthetic"  => Loc.Ui("Synthetic"),
+            _            => group,
+        };
+
+        /// <summary>The Elements sub-tab for atomic number <paramref name="z"/>.</summary>
+        public static string ElementGroupOf(int z) =>
+            z <= 10 ? "light" : z <= 26 ? "stellar" : z <= 80 ? "spallation" : z <= 94 ? "heavy" : "synthetic";
+
+        /// <summary>
+        /// True when a card stays in the list: with "Hide locked" on, an item none of whose methods this run's
+        /// research has unlocked (known from an earlier run) is left out.
+        /// </summary>
+        public static bool ShowCard(bool anyMethodUnlocked, bool hideLocked) => anyMethodUnlocked || !hideLocked;
+
         /// <summary>
         /// How a method reads in the drop-up and on the card: "Made in a Fusion Reactor · Fast", the method label,
         /// or "Craft from the menu".
