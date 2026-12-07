@@ -65,9 +65,27 @@ def snapshot(page_html, w, h, png, transparent=True):
 
 # ── Text layers ──────────────────────────────────────────────────────────────────────────────────────────
 
+FONT_URL = "https://raw.githubusercontent.com/google/fonts/main/ofl/rajdhani/{}"
+FONT_FILES = {"FONT_SEMIBOLD": "Rajdhani-SemiBold.ttf", "FONT_BOLD": "Rajdhani-Bold.ttf"}
+
+
+def trailer_fonts():
+    """Rajdhani (SIL OFL), the video text font: kept in local/fonts like other content, fetched once when missing."""
+    paths = {}
+    for key, name in FONT_FILES.items():
+        path = HERE / "local" / "fonts" / name
+        if not path.exists():
+            import urllib.request
+            path.parent.mkdir(parents=True, exist_ok=True)
+            print(f"  fetching {name} -> {path}")
+            urllib.request.urlretrieve(FONT_URL.format(name), path)
+        paths[key] = uri(path)
+    return paths
+
+
 def overlay_page(fmt, w, h, body, size, maxw=900, glyph=0, gap=0, offset=0):
     t = (HERE / "templates" / "overlay.html").read_text(encoding="utf-8")
-    values = {"FONT_EXO": uri(ROOT / "Assets/Fonts/Exo2-Bold.ttf"), "W": w, "H": h, "FMT": fmt, "BODY": body,
+    values = {**trailer_fonts(), "W": w, "H": h, "FMT": fmt, "BODY": body,
               "SIZE": size, "MAXW": maxw, "GLYPH": glyph, "GAP": gap, "OFFSET": offset}
     for k, v in values.items():
         t = t.replace("{{" + k + "}}", str(v))
@@ -76,11 +94,11 @@ def overlay_page(fmt, w, h, body, size, maxw=900, glyph=0, gap=0, offset=0):
 
 def text_layer(fmt, w, h, text, png):
     if text["kind"] == "statement":
-        size, maxw = (84, 820) if fmt == "v" else (78, 1400)
+        size, maxw = (94, 820) if fmt == "v" else (88, 1400)
         body = f'<div class="zone"><div class="statement">{text["copy"]}</div></div>'
         return snapshot(overlay_page(fmt, w, h, body, size, maxw), w, h, png)
     # label (e.g. "Game debut" under the studio logo)
-    size = 40 if fmt == "v" else 34
+    size = 44 if fmt == "v" else 38
     where = " at-bottom" if text.get("at") == "bottom" else ""
     offset = 330 if fmt == "v" else 80
     body = f'<div class="zone{where}"><div class="label">{html.escape(text["copy"])}</div></div>'
@@ -90,16 +108,21 @@ def text_layer(fmt, w, h, text, png):
 def card_layers(fmt, w, h, seg, folder):
     """End card: one PNG per layer, each drawn in the full layout with the other parts hidden, so they line up."""
     parts = {l["part"]: l["copy"] for l in seg["layers"]}
-    glyph, title, small, date, gap = (420, 132, 46, 58, 70) if fmt == "v" else (300, 120, 40, 50, 44)
+    glyph, title, small, date, gap = (420, 148, 48, 56, 70) if fmt == "v" else (300, 136, 46, 58, 44)
     pngs = []
+    framed = footage_for(seg["shot"], fmt) is not None   # over footage: title on top, details at the bottom
     for layer in seg["layers"]:
         show = lambda p: "" if p == layer["part"] else " hidden"  # noqa: E731
-        body = (f'<div class="zone"><div class="stack">'
-                f'<div class="stack{show("title")}"><img class="glyph" src="{uri(ROOT / "docs/store/icon-512.png")}" alt="">'
-                f'<div class="title" style="font-size:{title}px">{html.escape(parts.get("title", ""))}</div><div class="rule"></div></div>'
-                f'<div class="spacer"></div><div class="platforms{show("platforms")}" style="font-size:{small}px">{html.escape(parts.get("platforms", ""))}</div>'
-                f'<div class="spacer" style="height:{gap // 2}px"></div><div class="date{show("date")}" style="font-size:{date}px">{html.escape(parts.get("date", ""))}</div>'
-                f'</div></div>')
+        title_block = (f'<div class="stack{show("title")}">'
+                       + ("" if framed else f'<img class="glyph" src="{uri(ROOT / "docs/store/icon-512.png")}" alt="">')
+                       + f'<div class="title" style="font-size:{title}px">{html.escape(parts.get("title", ""))}</div><div class="rule"></div></div>')
+        details = (f'<div class="platforms{show("platforms")}" style="font-size:{small}px">{html.escape(parts.get("platforms", ""))}</div>'
+                   f'<div class="spacer" style="height:{gap // 2}px"></div><div class="date{show("date")}" style="font-size:{date}px">{html.escape(parts.get("date", ""))}</div>')
+        if framed:
+            body = (f'<div class="zone" style="justify-content:space-between">{title_block}'
+                    f'<div class="stack">{details}</div></div>')
+        else:
+            body = f'<div class="zone"><div class="stack">{title_block}<div class="spacer"></div>{details}</div></div>'
         pngs.append(snapshot(overlay_page(fmt, w, h, body, title, glyph=glyph, gap=gap), w, h, folder / f"card_{layer['part']}.png"))
     return pngs
 
@@ -143,14 +166,26 @@ def build_segment(seg, i, fmt, w, h, fps, work):
     inputs, filters = [], []
     src = seg.get("source", "").replace("{orient}", ORIENT[fmt])
     if src:                                   # a finished video (the studio logo): fit inside, black bars
+        # Picture only: the source's own sound is never used. "hold" keeps its last frame on screen that much longer.
         inputs += ["-i", str(ROOT / src)]
-        filters.append(f"[0:v]scale={w}:{h}:force_original_aspect_ratio=decrease,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:black,setsar=1,fps={fps},trim=duration={d},setpts=PTS-STARTPTS[b]")
-    elif seg.get("card"):
+        hold = f"tpad=stop_mode=clone:stop_duration={seg['hold']}," if seg.get("hold") else ""
+        filters.append(f"[0:v]{hold}scale={w}:{h}:force_original_aspect_ratio=decrease,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:black,setsar=1,fps={fps},trim=duration={d},setpts=PTS-STARTPTS[b]")
+    elif seg.get("card") and not footage_for(seg["shot"], fmt):
         inputs += ["-loop", "1", "-t", str(d), "-i", str(backdrop(w, h, work / "card_bg.png"))]
         filters.append(f"[0:v]fps={fps},setsar=1[b]")
-    elif (clip := footage_for(seg["shot"], fmt)):
-        inputs += ["-i", str(clip)]
-        filters.append(f"[0:v]scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},setsar=1,fps={fps},trim=duration={d},setpts=PTS-STARTPTS[b]")
+    elif (clip := footage_for(seg["shot"], fmt)):   # a shot, or an end card's recorded background
+        # TrailerCapture holds the first frame for the shot's preroll before the move starts: skip it.
+        # A segment's "start" (seconds) picks a later part of a longer take, such as a screen recording.
+        skip = float(seg.get("start", seg.get("capture", {}).get("preroll", 0)))
+        inputs += (["-ss", f"{skip:.3f}"] if skip else []) + ["-i", str(clip)]
+        if seg.get("fit") == "blur":
+            # a screen recording (TrailerCapture.RecordScreen, portrait): whole, over a blurred copy filling the frame
+            filters.append(f"[0:v]fps={fps},trim=duration={d},setpts=PTS-STARTPTS,split[bg][fg]")
+            filters.append(f"[bg]scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},boxblur=40:2,eq=brightness=-0.12[bgb]")
+            filters.append(f"[fg]scale={w}:{h}:force_original_aspect_ratio=decrease[fgs]")
+            filters.append("[bgb][fgs]overlay=(W-w)/2:(H-h)/2,setsar=1[b]")
+        else:
+            filters.append(f"[0:v]scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},setsar=1,fps={fps},trim=duration={d},setpts=PTS-STARTPTS[b]")
     else:
         inputs += ["-loop", "1", "-t", str(d), "-i", str(slate(seg["shot"], seg.get("brief", ""), w, h, work / f"slate_{seg['shot']}.png"))]
         filters.append(f"[0:v]fps={fps},setsar=1[b]")
@@ -175,7 +210,7 @@ def build_segment(seg, i, fmt, w, h, fps, work):
         last = f"o{n}"
     filters.append(f"[{last}]format=yuv420p[v]")
     run([ff, "-y", *inputs, "-filter_complex", ";".join(filters), "-map", "[v]", "-t", str(d), "-r", str(fps),
-         "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-an", str(out)])
+         "-c:v", "libx264", "-preset", "medium", "-crf", "8", "-an", str(out)])
     return out
 
 
@@ -206,8 +241,12 @@ def join(parts, segments, starts, fps, out_video):
         f = seg.get("join_dur", 0.6 if kind == "fadeblack" else 0.5)
         filters.append(f"[{last}][s{i}]xfade=transition={kind}:duration={f}:offset={starts[i]:.3f}[x{i}]")
         last = f"x{i}"
-    run([ff, "-y", *inputs, "-filter_complex", ";".join(filters), "-map", f"[{last}]", "-c:v", "libx264",
-         "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", "-an", str(out_video)])
+    # Dark smooth gradients (the space sky, dimmed under text) band and block in 8-bit H.264: a faint temporal
+    # grain dithers them, and aq-mode 3 gives dark flat areas their share of the bits.
+    filters.append(f"[{last}]noise=alls=2:allf=t,format=yuv420p[out]")
+    run([ff, "-y", *inputs, "-filter_complex", ";".join(filters), "-map", "[out]", "-c:v", "libx264",
+         "-preset", "slow", "-crf", "13", "-profile:v", "high", "-x264-params", "aq-mode=3:aq-strength=1.0",
+         "-pix_fmt", "yuv420p", "-an", str(out_video)])
 
 
 def music_bed(spec, segments, starts, length, fmt, out_audio):
