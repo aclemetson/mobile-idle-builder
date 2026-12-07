@@ -1502,6 +1502,9 @@ namespace MobileIdleBuilder.Dev
             _registry.Register("snapshot list", "List all saved snapshots",
                 _ => SnapshotList());
 
+            _registry.Register("parity", "Log live vs idle-snapshot production for this world since you arrived ([Parity] lines)",
+                _ => IdleParityProbe.Instance != null ? IdleParityProbe.Instance.Log(force: true) : "Parity probe not running.");
+
             // ── research blocks (game phases): start any phase as a first-time arrival ───────
             _registry.Register("block list", "List research blocks (game phases) and what 'block load' gives you",
                 _ => BlockList());

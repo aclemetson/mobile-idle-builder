@@ -86,21 +86,25 @@ namespace MobileIdleBuilder
             float adMult = OfflineCollectionService.GetAdIdleMultiplier(save);
             float cap    = config != null ? OfflineCollectionService.GetEffectiveIdleCap(config, upgrades) : 0f;
 
-            // Per world (#782): the world the player is in runs live; the others earn from their layouts while away.
+            // Per world (#782): the world the player is in runs live; the others are paid from their layouts, in full
+            // while the game is open (OtherWorldsIncome) and at the idle rate while it is closed.
             var worlds = UnlockedWorlds(out int activeWorld);
             RefreshWorldTabs(worlds);
             bool allTab    = _worldTab < 0;
             bool inThisTab = allTab || _worldTab == activeWorld;
-            double income  = allTab ? perSecond : WorldStats.Income(inThisTab, perSecond, LayoutRate(save, _worldTab));
+            double paid    = OtherWorldsPaidMultiplier(save);
             var others = new List<double>();
             foreach (int w in worlds) if (w != activeWorld) others.Add(LayoutRate(save, w));
+            double income  = allTab ? WorldStats.AllWorldsIncome(perSecond, Scaled(others, paid))
+                                    : WorldStats.Income(inThisTab && _worldTab == activeWorld, perSecond, LayoutRate(save, _worldTab) * paid);
             double idleBase = allTab ? WorldStats.AllWorldsIncome(perSecond, others) : income;
 
             if (_netWorthValue != null) _netWorthValue.text = NetWorthText(ECSLoadBridge.Instance?.LiveNetWorth);
             if (_storedValue != null) _storedValue.text = inThisTab ? NetWorthText(ECSLoadBridge.Instance?.LiveStoredItemValue) : NetWorthText(null);
             if (_storedSub   != null) _storedSub.text   = inThisTab ? StoredSubtitle : AwayStoredSubtitle;
             if (_incomeValue != null) _incomeValue.text = IncomeText(income);
-            if (_incomeSub   != null) _incomeSub.text   = inThisTab ? Loc.Ui("Average over the last 60 s") : AwayIncomeSubtitle;
+            if (_incomeSub   != null) _incomeSub.text   = allTab && others.Count > 0 ? AllIncomeSubtitle
+                                                        : inThisTab ? Loc.Ui("Average over the last 60 s") : AwayIncomeSubtitle;
             if (_idleValue   != null) _idleValue.text   = IncomeText(IdleProjection(idleBase, rate, adMult));
             if (_idleSub     != null) _idleSub.text     = IdleSubtitle(rate, adMult);
             if (_capValue    != null) _capValue.text    = FormatCap(cap);
@@ -181,7 +185,19 @@ namespace MobileIdleBuilder
             Loc.Ui("Income and idle earnings for this world. Net worth and the idle cap count every world.");
 
         internal static string AwayIncomeSubtitle =>
-            Loc.Ui("What its layout earns. You earn from a world you are not in while you are away.");
+            Loc.Ui("What its layout earns. It is paid in full while you play in another world.");
+
+        internal static string AllIncomeSubtitle =>
+            Loc.Ui("This world's last 60 s plus what your other worlds earn");
+
+        /// <summary>What a world the player is not in is paid on top of its layout rate: Ad-Free and the speed burst.</summary>
+        private static double OtherWorldsPaidMultiplier(SaveData save) =>
+            AdFree.IncomeMultiplier(save) * PremiumShopCalculator.GetSpeedBoostMultiplier(save?.speedBoostExpiryUtc);
+
+        private static IEnumerable<double> Scaled(List<double> rates, double by)
+        {
+            foreach (var r in rates) yield return r * by;
+        }
 
         internal static string AwayStoredSubtitle =>
             Loc.Ui("Counted only for the world you are in.");

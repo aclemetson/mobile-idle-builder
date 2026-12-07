@@ -199,7 +199,22 @@ namespace MobileIdleBuilder
 
         /// <summary>Pure rule behind <see cref="AdsTestMode"/>, unit-tested.</summary>
         public static bool ResolveAdsTestMode(bool devBuild, bool flagValue) => devBuild && flagValue;
-        public static bool CloudSaveEnabled   => GetBool(CloudSaveEnabledKey,   CloudSaveEnabledDefault);
+        public static bool CloudSaveEnabled   => !LocalOnlySaveInEditor && GetBool(CloudSaveEnabledKey, CloudSaveEnabledDefault);
+
+        /// <summary>EditorPrefs key of the Editor's "local save only" switch (MobileIdleBuilder/Dev menu).</summary>
+        public const string LocalOnlySavePref = "QF.LocalOnlySave";
+
+        /// <summary>
+        /// Editor only: the cloud save is off for this machine, so Play sessions read and write the local save alone
+        /// and never pull or overwrite the account's cloud save (testing on a hand-edited save while a phone plays the
+        /// real one). Play mode only, so the EditMode suite's cloud tests are untouched. Always false in a build.
+        /// </summary>
+        public static bool LocalOnlySaveInEditor =>
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying && UnityEditor.EditorPrefs.GetBool(LocalOnlySavePref, false);
+#else
+            false;
+#endif
         public static bool DailyEventsEnabled => GetBool(DailyEventsEnabledKey, DailyEventsEnabledDefault);
         public static bool NotificationsEnabled => GetBool(NotificationsEnabledKey, NotificationsEnabledDefault);
         public static bool PushEnabled          => GetBool(PushEnabledKey,          PushEnabledDefault);
