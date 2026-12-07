@@ -11,6 +11,11 @@ namespace MobileIdleBuilder
     ///
     /// Attach to any scene GameObject; wire the UIDocument reference in the Inspector
     /// (or it will auto-find one in the scene on Start).
+    ///
+    /// Lines appear letter by letter at the player's Text speed (#809, <see cref="TextReveal"/>, unscaled time so
+    /// a pausing dialogue and DevTimeScale don't change it). A tap on ▶ / ✓ or on the box while a line is still
+    /// appearing shows the whole line; the next tap on ▶ / ✓ moves on, so no line is skipped unseen. Instant shows
+    /// the line at once, as before. Highlight, action and sound still fire when the line starts.
     /// </summary>
     public class DialogueController : MonoBehaviour
     {
@@ -38,6 +43,9 @@ namespace MobileIdleBuilder
         private DialogueSO _current;
         private int        _lineIndex;
 
+        private readonly TextReveal _reveal = new();
+        private int _shownVisible = -1;   // clusters in the label's text, so it is rebuilt only when that changes
+
         /// <summary>True while a dialogue is on screen.</summary>
         public bool IsPlaying => _current != null;
 
@@ -60,6 +68,7 @@ namespace MobileIdleBuilder
 
             if (_nextBtn != null)
                 _nextBtn.clicked += AdvanceLine;
+            _box?.RegisterCallback<ClickEvent>(OnBoxClicked);
 
             if (_box != null)
                 _box.AddToClassList("hidden");
@@ -72,6 +81,46 @@ namespace MobileIdleBuilder
         {
             if (_nextBtn != null)
                 _nextBtn.clicked -= AdvanceLine;
+            _box?.UnregisterCallback<ClickEvent>(OnBoxClicked);
+        }
+
+        void Update()
+        {
+            if (_current == null || _reveal.IsComplete) return;
+            _reveal.Advance(Time.unscaledDeltaTime, RevealSpeed());
+            ShowRevealed();
+        }
+
+        /// <summary>True while the line on screen is still appearing.</summary>
+        public bool IsRevealing => _current != null && !_reveal.IsComplete;
+
+        /// <summary>Clusters per second from the Text speed setting and the language (0 = Instant).</summary>
+        static float RevealSpeed() =>
+            TextSpeed.For(SettingsService.Instance?.Current?.textSpeed ?? TextSpeed.Normal, Loc.RevealScale);
+
+        /// <summary>Puts the revealed part in the label, rebuilding the string only when more is shown.</summary>
+        private void ShowRevealed()
+        {
+            if (_text == null || _reveal.Visible == _shownVisible) return;
+            _shownVisible = _reveal.Visible;
+            _text.text = _reveal.Markup();
+        }
+
+        /// <summary>Shows the rest of a line still appearing. Returns false when it was already whole.</summary>
+        private bool FinishReveal()
+        {
+            if (_reveal.IsComplete) return false;
+            _reveal.Complete();
+            ShowRevealed();
+            return true;
+        }
+
+        // A tap on the box (not on ▶ / ✓, which has its own click) only finishes the reveal; it never advances.
+        private void OnBoxClicked(ClickEvent evt)
+        {
+            if (_current == null) return;
+            if (_nextBtn != null && evt.target is VisualElement t && (t == _nextBtn || _nextBtn.Contains(t))) return;
+            FinishReveal();
         }
 
         /// <summary>Begins playing a dialogue sequence from the first line.</summary>
@@ -104,12 +153,14 @@ namespace MobileIdleBuilder
         /// <summary>Hides the dialogue box immediately.</summary>
         public void HideDialogue()
         {
+            _reveal.Complete();
             SetBoxVisible(false);
             _current = null;
         }
 
         private void AdvanceLine()
         {
+            if (_current != null && FinishReveal()) return;   // first tap shows the whole line
             _lineIndex++;
             if (_current == null || _lineIndex >= _current.lines.Length)
             {
@@ -129,8 +180,11 @@ namespace MobileIdleBuilder
             if (_speaker != null)
                 _speaker.text = Loc.Data(line.speakerName) ?? string.Empty;
 
-            if (_text != null)
-                _text.text = DialogueTokens.Resolve(Loc.Data(line.text) ?? string.Empty);
+            // Tokens are resolved first, so "$helium_4.value" appears as "40", letter by letter.
+            _reveal.Reset(DialogueTokens.Resolve(Loc.Data(line.text) ?? string.Empty));
+            _shownVisible = -1;
+            if (RevealSpeed() <= 0f) _reveal.Complete();   // Instant: the whole line on the first frame
+            ShowRevealed();
 
             if (_portrait != null)
             {

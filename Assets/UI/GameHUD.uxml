@@ -492,6 +492,16 @@
                     </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement class="settings-row">
+                    <ui:Label text="Text Speed" class="settings-label" />
+                    <ui:VisualElement name="settings-text-speed-btns" class="settings-quality-btns">
+                        <ui:Button name="btn-text-speed-0" text="Slow" class="quality-btn" />
+                        <ui:Button name="btn-text-speed-1" text="Normal" class="quality-btn quality-btn--active" />
+                        <ui:Button name="btn-text-speed-2" text="Fast" class="quality-btn" />
+                        <ui:Button name="btn-text-speed-3" text="Instant" class="quality-btn" />
+                    </ui:VisualElement>
+                    <ui:Label name="settings-text-speed-sample" text="Dialogue appears one letter at a time, at this speed." class="text-speed-sample" />
+                </ui:VisualElement>
+                <ui:VisualElement class="settings-row">
                     <ui:Label text="Haptics" class="settings-label" />
                     <ui:Toggle name="toggle-haptics" value="true" class="settings-toggle" />
                 </ui:VisualElement>

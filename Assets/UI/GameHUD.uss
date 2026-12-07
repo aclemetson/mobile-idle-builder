@@ -748,6 +748,14 @@
 .text-size-btn--2 { font-size: 18px; }
 .text-size-btn--3 { font-size: 22px; }
 
+/* Settings > Text speed (#809): a dialogue-sized sample that replays at the picked speed. */
+.text-speed-sample {
+    font-size: var(--font-size-md);
+    color: var(--color-text-secondary);
+    white-space: normal;
+    margin: var(--spacing-xs) var(--spacing-xs) 0;
+}
+
 .quality-btn--active {
     border-color: var(--color-primary);
     background-color: rgba(0, 229, 255, 0.18);
