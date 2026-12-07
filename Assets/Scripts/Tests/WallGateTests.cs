@@ -53,6 +53,43 @@ namespace MobileIdleBuilder.Tests
             Object.DestroyImmediate(r);
         }
 
+        static ResearchSO Node(string id, params ResearchSO[] prereqs)
+        {
+            var r = ScriptableObject.CreateInstance<ResearchSO>();
+            r.id = id;
+            r.prerequisites = prereqs;
+            return r;
+        }
+
+        [Test]
+        public void ReachedBy_TheWallWhoseLastPrerequisiteJustFinished_WhileItsLevelsAreMissing()
+        {
+            var a = Node("a");
+            var b = Node("b");
+            var wall = Gated(("catalysis", 2));
+            wall.prerequisites = new[] { a, b };
+            var plain = Node("plain", a);                       // no shop levels: not a wall
+            var all = new[] { a, b, wall, plain };
+            var done = new HashSet<string> { "a" };
+            int level = 0;
+
+            List<string> Reached(ResearchSO completed) =>
+                WallGate.ReachedBy(completed, all, done.Contains, _ => true, _ => level).Select(r => r.id).ToList();
+
+            CollectionAssert.IsEmpty(Reached(a), "b is still missing");
+            done.Add("b");
+            CollectionAssert.AreEqual(new[] { "wall" }, Reached(b));
+            CollectionAssert.IsEmpty(WallGate.ReachedBy(b, all, done.Contains, _ => false, _ => level),
+                "a wall in a locked world is not reached");
+            level = 2;
+            CollectionAssert.IsEmpty(Reached(b), "levels owned: the player walks through");
+            level = 0;
+            done.Add("wall");
+            CollectionAssert.IsEmpty(Reached(b), "already unlocked");
+
+            foreach (var r in all) Object.DestroyImmediate(r);
+        }
+
         [Test]
         public void GeneratedWalls_CarryTheirGates()
         {

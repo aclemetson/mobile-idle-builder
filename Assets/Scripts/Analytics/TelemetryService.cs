@@ -285,7 +285,7 @@ namespace MobileIdleBuilder
             p["run_count"]                = runCount;
             p["networth_before"]          = netWorthBefore;
             p["prestige_currency_earned"] = prestigeCurrencyEarned;
-            p["playtime_run_sec"]         = (long)(now - _runStartTime);
+            p["playtime_run_sec"]         = RunSec();   // still the ending run: ResetRun stamps the next one after this
             p["building_count"]           = buildingCount;
             p["highest_tier"]             = highestTier;
             Emit("prestige_completed", p);
@@ -314,6 +314,7 @@ namespace MobileIdleBuilder
             var p = NewParams();
             p["research_id"]          = researchId ?? "";
             p["entropy_spent_total"]  = entropySpent;
+            AddRunParams(p);
             Emit("research_completed", p);
         }
 
@@ -323,8 +324,48 @@ namespace MobileIdleBuilder
             if (!ShouldRecord) return;
             var p = NewParams();
             p["tier"] = tier;
+            AddRunParams(p);
             Emit("tier_reached", p);
         }
+
+        /// <summary>
+        /// The run reached a wall (#767): a completed research left <paramref name="researchId"/>'s prerequisites
+        /// done while its prestige shop levels are still missing (WallGate), so the player now prestiges to pass it.
+        /// The time from this event to the next <c>prestige_completed</c> is the time spent at the wall.
+        /// </summary>
+        public void RecordWallReached(string researchId)
+        {
+            if (!ShouldRecord) return;
+            var p = NewParams();
+            p["research_id"] = researchId ?? "";
+            p["networth"]    = TryReadEcs(out var progress, out _, out _) ? progress.NetWorth : 0d;
+            AddRunParams(p);
+            Emit("wall_reached", p);
+        }
+
+        /// <summary>A world was unlocked (#767), e.g. <c>world_chemistry</c>.</summary>
+        public void RecordWorldUnlocked(string worldId)
+        {
+            if (!ShouldRecord) return;
+            var p = NewParams();
+            p["world_id"]           = worldId ?? "";
+            p["playtime_total_sec"] = SaveManager.Instance?.Current?.playtimeSec ?? 0L;
+            AddRunParams(p);
+            Emit("world_unlocked", p);
+        }
+
+        // run_count + playtime_run_sec, the pacing review's per-run clock (#767). run_count is the 1-based run
+        // number, the same value prestige_completed sends when this run ends (PrestigeSystem increments RunCount
+        // first), so events join to their run. Read from the save (the ECS RunCount mirror) so it works before ECS
+        // loads (offline research completions).
+        void AddRunParams(IDictionary<string, object> p)
+        {
+            p["run_count"]        = (long)(SaveManager.Instance?.Current?.prestigeCount ?? 0) + 1;
+            p["playtime_run_sec"] = RunSec();
+        }
+
+        long RunSec() => RunPlaytime.Seconds(SaveManager.Instance?.Current,
+                                             (long)(Time.realtimeSinceStartup - _runStartTime));
 
         /// <summary>A megastructure stage was completed (pass the new completed-stage count).</summary>
         public void RecordMegastructureStage(int stage)

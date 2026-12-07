@@ -32,12 +32,14 @@ the `collect endpoint:` line. See `docs/agents/analytics.md`.
 |---|---|---|---|
 | Net worth per prestige (curve over run #) | `prestige_completed.networth_before` vs `run_count` | Is per-run power growing too fast / too slow across prestiges? | prestige threshold / `prestige_base`, output multipliers |
 | Prestige currency earned per run | `prestige_completed.prestige_currency_earned` | Is the reward formula `floor(log10(netWorth/prestige_base) × prestige_scale)` paying out at the right rate? | `prestige_base`, `prestige_scale` constants |
-| Run length | `prestige_completed.playtime_run_sec` (histogram) | How long is a run? Early runs a grind or trivial? | early-game cost curves, research-gate costs |
+| Run length | `prestige_completed.playtime_run_sec` (histogram; across sessions since #767) | How long is a run? Early runs a grind or trivial? | early-game cost curves, research-gate costs |
 | Income scaling within a run | `player_snapshot.entropy_per_sec` over `playtime_total_sec` | How steep is income growth mid-run? Does it stall? | building production speeds, recipe sell values |
 | Build size / saturation | `building_placed.building_count_after`, `player_snapshot.building_count` | Are builds plateauing (grid full) or under-using space? | grid size, building costs, conveyor limits |
 | Building mix | `building_placed.building_id` frequency | Which buildings are over/under-used? | per-building cost/output balance |
 | Tier progression | `tier_reached.tier`, `player_snapshot.highest_tier` + time-to-tier | Where do players stall in tier progression? | tier unlock costs, research gating |
-| Research path / bottleneck | `research_completed.research_id` sequence + `entropy_spent_total` | Which research is a bottleneck or skipped? | research costs & prerequisites |
+| Research path / bottleneck | `research_completed.research_id` sequence + `entropy_spent_total`, `playtime_run_sec` | Which research is a bottleneck or skipped, and how far into a run is it reached? | research costs & prerequisites |
+| Time at a wall | `wall_reached` (research_id, run_count, time) to the next `prestige_completed` with the same `run_count` | How long do players sit at each wall before prestiging, and on which run do they reach it? | wall shop levels, prestige reward, pre-wall costs |
+| World unlock timing | `world_unlocked.world_id` with `playtime_total_sec` / `run_count` | When (lifetime play time, run number) do players open Chemistry and Biology? | world unlock costs, delivery stages |
 | Endgame reach | `megastructure_stage.stage`, `player_snapshot.megastructure_stage` | How far into the Dyson Sphere endgame do players get, and how fast? | megastructure contribution requirements |
 | Prestige re-engagement | `player_snapshot.prestige_count` distribution | Do players re-enter the prestige loop or stop after run 1? | prestige reward attractiveness, early-loop pacing |
 | Paid currency balance | `player_snapshot.paid_currency` | How much Crystals (◆) do players accumulate / hold unspent? | crystal sink pricing, achievement/IAP grant rates |
