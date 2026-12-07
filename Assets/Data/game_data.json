@@ -25497,7 +25497,7 @@
       "codex_entry": "A buffer tank on a closed loop. It meters material in and out so the loop never runs dry and never floods.",
       "is_item_filter": false,
       "is_storage": true,
-      "world": "",
+      "world": "world_chemistry",
       "structure_kind": "Storage"
     },
     {

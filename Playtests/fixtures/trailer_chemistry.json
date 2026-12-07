@@ -1,0 +1,1861 @@
+{
+ "playerId": "uid_832f1d3dd25a44c1a6c416e25d43bf17",
+ "lastSaved": "2026-12-06T20:25:14.7531648Z",
+ "createdUtc": "2026-12-06T20:21:01.9525355Z",
+ "ownerPlayerId": null,
+ "ownerAccountKind": null,
+ "prestigeCount": 0,
+ "prestigeCurrency": 0,
+ "prestigeCurrencySpent": 0,
+ "prestigeSpeedMultiplier": 1.0,
+ "prestigeOutputMultiplier": 1.0,
+ "prestigeCostReduction": 0.0,
+ "permanentUpgrades": [],
+ "prestigeShopTier": 4,
+ "unlockedSites": [
+  "site_chem_lab"
+ ],
+ "unlockedWorlds": [
+  "world_chemistry"
+ ],
+ "worldsIntroSeen": [],
+ "worldTutorials": [
+  {
+   "worldId": "world_chemistry",
+   "currentStepId": "chem_flow",
+   "done": true,
+   "chapters": [
+    "water_cycle"
+   ]
+  }
+ ],
+ "lastSeenWhatsNewHash": "d29ef02d",
+ "lastSeenGameDataUtc": "2026-11-26T22:58:55Z",
+ "lastSeenBroadcastId": "",
+ "devConsoleUsed": true,
+ "pendingCrystalGrants": [],
+ "platforms": [
+  "Editor"
+ ],
+ "playtimeSec": 376,
+ "playerName": null,
+ "itemStarIds": [],
+ "itemStarCounts": [],
+ "namePromptSkipped": false,
+ "idleSnapshot": {
+  "chains": [
+   {
+    "itemId": 187,
+    "itemsPerSecond": 0.25,
+    "endsAtEntropySink": true,
+    "baseSellValue": 130.0,
+    "notDelivered": true
+   },
+   {
+    "itemId": 188,
+    "itemsPerSecond": 0.25,
+    "endsAtEntropySink": true,
+    "baseSellValue": 132.0,
+    "notDelivered": true
+   },
+   {
+    "itemId": 187,
+    "itemsPerSecond": 0.06666667014360428,
+    "endsAtEntropySink": true,
+    "baseSellValue": 1700.0,
+    "notDelivered": true
+   }
+  ],
+  "lifeForms": [],
+  "snapshotTimestampUtc": "2026-12-06T20:25:14.7500642Z"
+ },
+ "siteSnapshots": [
+  {
+   "chains": [
+    {
+     "itemId": 3,
+     "itemsPerSecond": 0.20000000298023224,
+     "endsAtEntropySink": true,
+     "baseSellValue": 1.25,
+     "notDelivered": true
+    },
+    {
+     "itemId": 2,
+     "itemsPerSecond": 0.20000000298023224,
+     "endsAtEntropySink": true,
+     "baseSellValue": 1.25,
+     "notDelivered": true
+    },
+    {
+     "itemId": 1,
+     "itemsPerSecond": 0.20000000298023224,
+     "endsAtEntropySink": true,
+     "baseSellValue": 1.25,
+     "notDelivered": true
+    },
+    {
+     "itemId": 7,
+     "itemsPerSecond": 0.10000000149011612,
+     "endsAtEntropySink": true,
+     "baseSellValue": 40.0,
+     "notDelivered": false
+    },
+    {
+     "itemId": 7,
+     "itemsPerSecond": 0.10000000149011612,
+     "endsAtEntropySink": true,
+     "baseSellValue": 5.0,
+     "notDelivered": true
+    }
+   ],
+   "lifeForms": [],
+   "snapshotTimestampUtc": "2026-12-06T20:05:16.9103775Z"
+  },
+  {
+   "chains": [],
+   "lifeForms": [],
+   "snapshotTimestampUtc": ""
+  },
+  {
+   "chains": [],
+   "lifeForms": [],
+   "snapshotTimestampUtc": ""
+  },
+  {
+   "chains": [],
+   "lifeForms": [],
+   "snapshotTimestampUtc": ""
+  },
+  {
+   "chains": [
+    {
+     "itemId": 187,
+     "itemsPerSecond": 0.25,
+     "endsAtEntropySink": true,
+     "baseSellValue": 130.0,
+     "notDelivered": true
+    },
+    {
+     "itemId": 188,
+     "itemsPerSecond": 0.25,
+     "endsAtEntropySink": true,
+     "baseSellValue": 132.0,
+     "notDelivered": true
+    },
+    {
+     "itemId": 187,
+     "itemsPerSecond": 0.06666667014360428,
+     "endsAtEntropySink": true,
+     "baseSellValue": 1700.0,
+     "notDelivered": true
+    }
+   ],
+   "lifeForms": [],
+   "snapshotTimestampUtc": "2026-12-06T20:25:14.7500642Z"
+  }
+ ],
+ "idleCollectionApplied": "2026-12-06T20:02:50.7243872Z",
+ "unlockedRecipes": [
+  "proton",
+  "neutron",
+  "hydrogen",
+  "helium_4",
+  "collect_uranium",
+  "uranium_235",
+  "breed_plutonium",
+  "water",
+  "methane",
+  "ammonia",
+  "assemble_deuterium",
+  "electrolysis",
+  "methane_burn",
+  "sabatier",
+  "ammonia_burn",
+  "methanol_burn",
+  "reverse_water_gas_shift",
+  "respiration",
+  "photosynthesis",
+  "americium",
+  "curium",
+  "berkelium",
+  "californium",
+  "einsteinium",
+  "fermium",
+  "mendelevium",
+  "nobelium",
+  "lawrencium",
+  "rutherfordium",
+  "dubnium",
+  "seaborgium",
+  "bohrium",
+  "hassium",
+  "meitnerium",
+  "darmstadtium",
+  "roentgenium",
+  "copernicium",
+  "nihonium",
+  "flerovium",
+  "moscovium",
+  "livermorium",
+  "tennessine",
+  "oganesson",
+  "fuse_helium",
+  "fuse_carbon",
+  "fuse_oxygen",
+  "fuse_neon",
+  "fuse_magnesium",
+  "fuse_silicon",
+  "fuse_sulfur",
+  "fuse_argon",
+  "fuse_calcium",
+  "fuse_titanium",
+  "fuse_chromium",
+  "fuse_deuterium",
+  "capture_lithium",
+  "capture_beryllium",
+  "capture_boron",
+  "capture_nitrogen",
+  "capture_fluorine",
+  "capture_sodium",
+  "capture_aluminum",
+  "capture_phosphorus",
+  "capture_chlorine",
+  "capture_potassium",
+  "capture_scandium",
+  "capture_vanadium",
+  "capture_manganese",
+  "irradiate_thorium",
+  "irradiate_radium",
+  "irradiate_radon",
+  "irradiate_lead",
+  "strip_radon",
+  "strip_lead",
+  "decay_uranium",
+  "decay_thorium",
+  "decay_radium",
+  "decay_radon",
+  "decay_polonium",
+  "decay_thorium_233",
+  "decay_radium_227",
+  "decay_radon_223",
+  "decay_lead_209",
+  "decay_radon_211",
+  "decay_lead_201",
+  "carbon_dioxide",
+  "spall_mercury",
+  "spall_gold",
+  "spall_platinum",
+  "spall_iridium",
+  "spall_osmium",
+  "spall_rhenium",
+  "spall_tungsten",
+  "spall_tantalum",
+  "spall_hafnium",
+  "spall_lutetium",
+  "spall_ytterbium",
+  "spall_thulium",
+  "spall_erbium",
+  "spall_holmium",
+  "spall_dysprosium",
+  "spall_terbium",
+  "spall_gadolinium",
+  "spall_europium",
+  "spall_samarium",
+  "spall_promethium",
+  "spall_neodymium",
+  "spall_praseodymium",
+  "spall_cerium",
+  "spall_lanthanum",
+  "spall_cesium",
+  "spall_xenon",
+  "spall_iodine",
+  "spall_tellurium",
+  "spall_antimony",
+  "spall_tin",
+  "spall_indium",
+  "spall_cadmium",
+  "spall_silver",
+  "spall_palladium",
+  "spall_rhodium",
+  "spall_ruthenium",
+  "spall_technetium",
+  "spall_molybdenum",
+  "spall_niobium",
+  "spall_zirconium",
+  "spall_yttrium",
+  "spall_strontium",
+  "spall_rubidium",
+  "split_uranium_235",
+  "spall_bromine",
+  "spall_selenium",
+  "spall_arsenic",
+  "spall_germanium",
+  "spall_gallium",
+  "spall_zinc",
+  "spall_copper",
+  "spall_nickel",
+  "spall_cobalt",
+  "iron_convergence",
+  "breed_neptunium",
+  "carbon_monoxide",
+  "hydrogen_peroxide",
+  "formaldehyde",
+  "methanol",
+  "formic_acid",
+  "hydrogen_cyanide",
+  "urea",
+  "ethylene",
+  "acetylene",
+  "acetic_acid",
+  "glycerol",
+  "hydrogen_sulfide",
+  "phosphoric_acid",
+  "glycerol_phosphate",
+  "glycine",
+  "alanine",
+  "serine",
+  "cysteine",
+  "ribose",
+  "adenine",
+  "guanine",
+  "cytosine",
+  "palmitic_acid",
+  "dipeptide",
+  "amp",
+  "phospholipid",
+  "atp",
+  "sulfuric_acid",
+  "nitric_acid",
+  "ethane",
+  "ethanol",
+  "glucose",
+  "protein",
+  "carbohydrate",
+  "lipid_membrane",
+  "nucleic_acid",
+  "ribosome",
+  "mitochondria",
+  "cell_membrane",
+  "prokaryotic_cell",
+  "eukaryotic_cell",
+  "tissue",
+  "organ",
+  "organism",
+  "glycoprotein",
+  "fish",
+  "amphibian",
+  "reptile",
+  "neutron_flux",
+  "tungsten_wall",
+  "plasma",
+  "capture_lithium_stack2",
+  "capture_beryllium_stack2",
+  "capture_beryllium_stack3",
+  "capture_boron_stack2",
+  "capture_boron_stack3",
+  "capture_nitrogen_stack2",
+  "fuse_oxygen_stack2",
+  "capture_fluorine_stack2",
+  "capture_fluorine_stack3",
+  "fuse_neon_stack2",
+  "fuse_neon_stack3",
+  "capture_sodium_stack2",
+  "capture_sodium_stack3",
+  "capture_sodium_stack4",
+  "fuse_magnesium_stack2",
+  "capture_aluminum_stack2",
+  "capture_aluminum_stack3",
+  "fuse_silicon_stack2",
+  "fuse_silicon_stack3",
+  "capture_phosphorus_stack2",
+  "capture_phosphorus_stack3",
+  "capture_phosphorus_stack4",
+  "fuse_sulfur_stack2",
+  "fuse_sulfur_stack3",
+  "capture_chlorine_stack2",
+  "capture_chlorine_stack3",
+  "capture_chlorine_stack4",
+  "fuse_argon_stack2",
+  "fuse_argon_stack3",
+  "fuse_argon_stack4",
+  "capture_potassium_stack2",
+  "capture_potassium_stack3",
+  "capture_potassium_stack4",
+  "capture_potassium_stack5",
+  "fuse_calcium_stack2",
+  "fuse_calcium_stack3",
+  "fuse_calcium_stack4",
+  "capture_scandium_stack2",
+  "capture_scandium_stack3",
+  "capture_scandium_stack4",
+  "capture_scandium_stack5",
+  "fuse_titanium_stack2",
+  "fuse_titanium_stack3",
+  "fuse_titanium_stack4",
+  "capture_vanadium_stack2",
+  "capture_vanadium_stack3",
+  "capture_vanadium_stack4",
+  "capture_vanadium_stack5",
+  "fuse_chromium_stack2",
+  "fuse_chromium_stack3",
+  "capture_manganese_stack2",
+  "capture_manganese_stack3",
+  "capture_manganese_stack4",
+  "iron_convergence_stack2",
+  "iron_convergence_stack3",
+  "iron_convergence_stack4",
+  "iron_convergence_stack5",
+  "spall_gold_stack2",
+  "spall_platinum_stack2",
+  "spall_platinum_stack3",
+  "spall_iridium_stack2",
+  "spall_iridium_stack3",
+  "spall_iridium_stack4",
+  "spall_osmium_stack2",
+  "spall_osmium_stack3",
+  "spall_osmium_stack4",
+  "spall_osmium_stack5",
+  "spall_rhenium_stack2",
+  "spall_rhenium_stack3",
+  "spall_rhenium_stack4",
+  "spall_rhenium_stack5",
+  "spall_tungsten_stack2",
+  "spall_tungsten_stack3",
+  "spall_tungsten_stack4",
+  "spall_tungsten_stack5",
+  "spall_tantalum_stack2",
+  "spall_tantalum_stack3",
+  "spall_tantalum_stack4",
+  "spall_tantalum_stack5",
+  "spall_hafnium_stack2",
+  "spall_hafnium_stack3",
+  "spall_hafnium_stack4",
+  "spall_hafnium_stack5",
+  "spall_lutetium_stack2",
+  "spall_lutetium_stack3",
+  "spall_lutetium_stack4",
+  "spall_lutetium_stack5",
+  "spall_ytterbium_stack2",
+  "spall_ytterbium_stack3",
+  "spall_ytterbium_stack4",
+  "spall_ytterbium_stack5",
+  "spall_thulium_stack2",
+  "spall_thulium_stack3",
+  "spall_thulium_stack4",
+  "spall_thulium_stack5",
+  "spall_erbium_stack2",
+  "spall_erbium_stack3",
+  "spall_erbium_stack4",
+  "spall_erbium_stack5",
+  "spall_holmium_stack2",
+  "spall_holmium_stack3",
+  "spall_holmium_stack4",
+  "spall_holmium_stack5",
+  "spall_dysprosium_stack2",
+  "spall_dysprosium_stack3",
+  "spall_dysprosium_stack4",
+  "spall_dysprosium_stack5",
+  "spall_terbium_stack2",
+  "spall_terbium_stack3",
+  "spall_terbium_stack4",
+  "spall_terbium_stack5",
+  "spall_gadolinium_stack2",
+  "spall_gadolinium_stack3",
+  "spall_gadolinium_stack4",
+  "spall_gadolinium_stack5",
+  "spall_europium_stack2",
+  "spall_europium_stack3",
+  "spall_europium_stack4",
+  "spall_europium_stack5",
+  "spall_samarium_stack2",
+  "spall_samarium_stack3",
+  "spall_samarium_stack4",
+  "spall_samarium_stack5",
+  "spall_promethium_stack2",
+  "spall_promethium_stack3",
+  "spall_promethium_stack4",
+  "spall_promethium_stack5",
+  "spall_neodymium_stack2",
+  "spall_neodymium_stack3",
+  "spall_neodymium_stack4",
+  "spall_neodymium_stack5",
+  "spall_praseodymium_stack2",
+  "spall_praseodymium_stack3",
+  "spall_praseodymium_stack4",
+  "spall_praseodymium_stack5",
+  "spall_cerium_stack2",
+  "spall_cerium_stack3",
+  "spall_cerium_stack4",
+  "spall_cerium_stack5",
+  "spall_lanthanum_stack2",
+  "spall_lanthanum_stack3",
+  "spall_lanthanum_stack4",
+  "spall_lanthanum_stack5",
+  "spall_xenon_stack2",
+  "spall_iodine_stack2",
+  "spall_iodine_stack3",
+  "spall_tellurium_stack2",
+  "spall_tellurium_stack3",
+  "spall_tellurium_stack4",
+  "spall_antimony_stack2",
+  "spall_antimony_stack3",
+  "spall_antimony_stack4",
+  "spall_antimony_stack5",
+  "spall_tin_stack2",
+  "spall_tin_stack3",
+  "spall_tin_stack4",
+  "spall_tin_stack5",
+  "spall_indium_stack2",
+  "spall_indium_stack3",
+  "spall_indium_stack4",
+  "spall_indium_stack5",
+  "spall_cadmium_stack2",
+  "spall_cadmium_stack3",
+  "spall_cadmium_stack4",
+  "spall_cadmium_stack5",
+  "spall_silver_stack2",
+  "spall_silver_stack3",
+  "spall_silver_stack4",
+  "spall_silver_stack5",
+  "spall_palladium_stack2",
+  "spall_palladium_stack3",
+  "spall_palladium_stack4",
+  "spall_palladium_stack5",
+  "spall_rhodium_stack2",
+  "spall_rhodium_stack3",
+  "spall_rhodium_stack4",
+  "spall_rhodium_stack5",
+  "spall_ruthenium_stack2",
+  "spall_ruthenium_stack3",
+  "spall_ruthenium_stack4",
+  "spall_ruthenium_stack5",
+  "spall_technetium_stack2",
+  "spall_technetium_stack3",
+  "spall_technetium_stack4",
+  "spall_technetium_stack5",
+  "spall_molybdenum_stack2",
+  "spall_molybdenum_stack3",
+  "spall_molybdenum_stack4",
+  "spall_molybdenum_stack5",
+  "spall_niobium_stack2",
+  "spall_niobium_stack3",
+  "spall_niobium_stack4",
+  "spall_niobium_stack5",
+  "spall_zirconium_stack2",
+  "spall_zirconium_stack3",
+  "spall_zirconium_stack4",
+  "spall_zirconium_stack5",
+  "spall_yttrium_stack2",
+  "spall_yttrium_stack3",
+  "spall_yttrium_stack4",
+  "spall_yttrium_stack5",
+  "spall_strontium_stack2",
+  "spall_strontium_stack3",
+  "spall_strontium_stack4",
+  "spall_strontium_stack5",
+  "spall_rubidium_stack2",
+  "spall_rubidium_stack3",
+  "spall_rubidium_stack4",
+  "spall_rubidium_stack5",
+  "spall_selenium_stack2",
+  "spall_arsenic_stack2",
+  "spall_arsenic_stack3",
+  "spall_germanium_stack2",
+  "spall_germanium_stack3",
+  "spall_germanium_stack4",
+  "spall_gallium_stack2",
+  "spall_gallium_stack3",
+  "spall_gallium_stack4",
+  "spall_gallium_stack5",
+  "spall_zinc_stack2",
+  "spall_zinc_stack3",
+  "spall_zinc_stack4",
+  "spall_zinc_stack5",
+  "spall_copper_stack2",
+  "spall_copper_stack3",
+  "spall_copper_stack4",
+  "spall_copper_stack5",
+  "spall_nickel_stack2",
+  "spall_nickel_stack3",
+  "spall_nickel_stack4",
+  "spall_nickel_stack5",
+  "spall_cobalt_stack2",
+  "spall_cobalt_stack3",
+  "spall_cobalt_stack4",
+  "spall_cobalt_stack5",
+  "decay_thorium_stack2",
+  "decay_radium_stack2",
+  "decay_radium_stack3",
+  "decay_radon_stack2",
+  "decay_radon_stack3",
+  "decay_radon_stack4",
+  "decay_polonium_stack2",
+  "decay_polonium_stack3",
+  "decay_polonium_stack4",
+  "decay_polonium_stack5",
+  "spall_barium",
+  "spall_krypton"
+ ],
+ "recipeKnowledgeVersion": 1,
+ "unlockedResearch": [
+  "recombination_i",
+  "hydrogen_synthesis",
+  "automation_i",
+  "field_synthesis",
+  "atomic_assembly",
+  "deuterium_synthesis",
+  "fusion_i",
+  "power_distribution",
+  "nucleon_harvesting",
+  "surplus_containment",
+  "light_elements",
+  "cno_cycle",
+  "fusion_ii",
+  "mid_elements",
+  "transportation_1",
+  "transportation_2",
+  "overpasses",
+  "overpasses_ii",
+  "chemistry_lab",
+  "water_cycle",
+  "grid_expansion_1",
+  "grid_expansion_2",
+  "grid_expansion_3",
+  "grid_expansion_4",
+  "grid_expansion_chemistry_1",
+  "grid_expansion_chemistry_2",
+  "grid_expansion_chemistry_3",
+  "grid_expansion_chemistry_4"
+ ],
+ "activeResearchId": "",
+ "activeResearchCompleteUtc": "",
+ "codex": [],
+ "evolvedForms": [],
+ "adFree": false,
+ "pveStrings": 0,
+ "pveTrack": [],
+ "pveCosmetics": [],
+ "pveNameColor": "",
+ "pveTitle": "",
+ "pveBeltTheme": "",
+ "paidCurrency": 0,
+ "crystalsPurchased": 0,
+ "lastKnownNetWorth": 5959633.0,
+ "speedBoostExpiryUtc": "",
+ "achievements": [
+  "daily_login",
+  "prog_first_craft",
+  "prog_tier_2",
+  "daily_craft_50",
+  "prog_tier_3"
+ ],
+ "achievementProgress": [
+  {
+   "id": "daily_complete",
+   "count": 3
+  },
+  {
+   "id": "weekly_complete",
+   "count": 3
+  },
+  {
+   "id": "monthly_complete",
+   "count": 3
+  },
+  {
+   "id": "daily_craft_200",
+   "count": 143
+  },
+  {
+   "id": "weekly_craft_500",
+   "count": 143
+  },
+  {
+   "id": "monthly_craft_5000",
+   "count": 143
+  },
+  {
+   "id": "prog_craft_1000",
+   "count": 143
+  },
+  {
+   "id": "prog_craft_10000",
+   "count": 143
+  },
+  {
+   "id": "prog_craft_100000",
+   "count": 143
+  }
+ ],
+ "unclaimedAchievements": [
+  "daily_login",
+  "prog_first_craft",
+  "prog_tier_2",
+  "daily_craft_50",
+  "prog_tier_3"
+ ],
+ "dailyResetUtc": "2026-12-07T00:00:00.0000000Z",
+ "weeklyResetUtc": "2026-12-07T00:00:00.0000000Z",
+ "monthlyResetUtc": "2027-01-01T00:00:00.0000000Z",
+ "loginStreakIndex": 0,
+ "lastLoginRewardUtc": "",
+ "adWatchCounts": [],
+ "adWatchResetUtc": "2026-12-07T00:00:00.0000000Z",
+ "adLastWatch": [],
+ "adsIdleBoostExpiryUtc": "",
+ "cyclotronLastRunUtc": "",
+ "cyclotronBoostExpiryUtc": "",
+ "cyclotronBoostMultiplier": 0.0,
+ "cyclotronInsight": 0,
+ "cyclotronBoostLevel": 0,
+ "cyclotronCooldownLevel": 0,
+ "cyclotronIntroSeen": false,
+ "hiredManagers": [],
+ "managerAssignments": [],
+ "managerStars": [],
+ "megastructureStage": 0,
+ "megastructureContribKeys": [],
+ "megastructureContribValues": [],
+ "worldTaskStage": 5,
+ "worldTaskProgressKeys": [],
+ "worldTaskProgressValues": [],
+ "worldTaskVersion": 1,
+ "worldTaskSets": [],
+ "researchDeliveryKeys": [],
+ "researchDeliveryValues": [],
+ "researchIntrosSeen": [
+  "cno_cycle",
+  "mid_elements"
+ ],
+ "researchIntroVersion": 1,
+ "ascensionCount": 0,
+ "megastructureMaterial": 0,
+ "megastructureExpansion": 0,
+ "tutorial": {
+  "currentStepId": "tutorial_complete",
+  "isActive": false,
+  "hasCompletedFirstRun": true
+ },
+ "pvpRun": {
+  "state": "Available",
+  "runStartUtc": "",
+  "runEndUtc": "",
+  "submittedScore": 0
+ },
+ "tournament": {
+  "week": "",
+  "bracketId": "",
+  "league": "",
+  "startUtc": "",
+  "runEndsUtc": "",
+  "prestigeCountAtJoin": -1,
+  "finalSent": false,
+  "retired": false,
+  "pendingT": -1,
+  "pendingNw": 0.0,
+  "pendingRate": 0.0,
+  "pendingCap": 0
+ },
+ "pveClaimedWeeks": [],
+ "redeemedCodes": [],
+ "tournamentIntroSeen": false,
+ "tournamentIntroWeek": "",
+ "currentRun": {
+  "baseCurrency": 23058,
+  "totalEntropySpent": 10762,
+  "totalEntropyDiscounted": 5881613,
+  "baseNetWorth": 34188.0,
+  "freeResearchUsed": 0,
+  "freeHarvestersUsed": 0,
+  "moreActiveResearch": [],
+  "inventoryKeys": [],
+  "inventoryValues": [],
+  "nonPersistentUpgrades": [],
+  "grid": {
+   "size": {
+    "x": 0,
+    "y": 0
+   },
+   "expansions": [],
+   "buildings": [
+    {
+     "buildingId": 30,
+     "recipeId": -1,
+     "position": [
+      9,
+      9
+     ],
+     "level": 1,
+     "storageLevel": 1,
+     "inputLevel": 1,
+     "rotation": 0,
+     "flipped": false,
+     "outputDirection": -1,
+     "portFilters": [],
+     "stackSize": 0,
+     "keepOutput": false,
+     "stackHeight": 0,
+     "stackLevel": 0,
+     "storageTargets": [],
+     "inputOff": false
+    },
+    {
+     "buildingId": 29,
+     "recipeId": -1,
+     "position": [
+      0,
+      11
+     ],
+     "level": 1,
+     "storageLevel": 1,
+     "inputLevel": 1,
+     "rotation": 0,
+     "flipped": false,
+     "outputDirection": -1,
+     "portFilters": [],
+     "stackSize": 0,
+     "keepOutput": false,
+     "stackHeight": 0,
+     "stackLevel": 0,
+     "storageTargets": [],
+     "inputOff": false
+    },
+    {
+     "buildingId": 29,
+     "recipeId": -1,
+     "position": [
+      0,
+      9
+     ],
+     "level": 1,
+     "storageLevel": 1,
+     "inputLevel": 1,
+     "rotation": 2,
+     "flipped": false,
+     "outputDirection": -1,
+     "portFilters": [],
+     "stackSize": 0,
+     "keepOutput": false,
+     "stackHeight": 0,
+     "stackLevel": 0,
+     "storageTargets": [],
+     "inputOff": false
+    },
+    {
+     "buildingId": 31,
+     "recipeId": -1,
+     "position": [
+      6,
+      10
+     ],
+     "level": 1,
+     "storageLevel": 1,
+     "inputLevel": 1,
+     "rotation": 0,
+     "flipped": false,
+     "outputDirection": -1,
+     "portFilters": [],
+     "stackSize": 0,
+     "keepOutput": false,
+     "stackHeight": 0,
+     "stackLevel": 0,
+     "storageTargets": [
+      -1,
+      16,
+      -8,
+      8
+     ],
+     "inputOff": false
+    },
+    {
+     "buildingId": 8,
+     "recipeId": 31,
+     "position": [
+      3,
+      9
+     ],
+     "level": 1,
+     "storageLevel": 1,
+     "inputLevel": 1,
+     "rotation": 0,
+     "flipped": false,
+     "outputDirection": -1,
+     "portFilters": [],
+     "stackSize": 1,
+     "keepOutput": false,
+     "stackHeight": 0,
+     "stackLevel": 0,
+     "storageTargets": [],
+     "inputOff": false
+    },
+    {
+     "buildingId": 32,
+     "recipeId": 398,
+     "position": [
+      6,
+      8
+     ],
+     "level": 1,
+     "storageLevel": 1,
+     "inputLevel": 1,
+     "rotation": 0,
+     "flipped": false,
+     "outputDirection": -1,
+     "portFilters": [],
+     "stackSize": 1,
+     "keepOutput": false,
+     "stackHeight": 0,
+     "stackLevel": 0,
+     "storageTargets": [],
+     "inputOff": false
+    },
+    {
+     "buildingId": 8,
+     "recipeId": 31,
+     "position": [
+      5,
+      8
+     ],
+     "level": 1,
+     "storageLevel": 1,
+     "inputLevel": 1,
+     "rotation": 0,
+     "flipped": false,
+     "outputDirection": -1,
+     "portFilters": [],
+     "stackSize": 1,
+     "keepOutput": false,
+     "stackHeight": 0,
+     "stackLevel": 0,
+     "storageTargets": [],
+     "inputOff": false
+    },
+    {
+     "buildingId": 14,
+     "recipeId": 291,
+     "position": [
+      1,
+      9
+     ],
+     "level": 1,
+     "storageLevel": 1,
+     "inputLevel": 1,
+     "rotation": 0,
+     "flipped": false,
+     "outputDirection": 0,
+     "portFilters": [],
+     "stackSize": 1,
+     "keepOutput": false,
+     "stackHeight": 0,
+     "stackLevel": 0,
+     "storageTargets": [],
+     "inputOff": false
+    },
+    {
+     "buildingId": 14,
+     "recipeId": 292,
+     "position": [
+      2,
+      9
+     ],
+     "level": 1,
+     "storageLevel": 1,
+     "inputLevel": 1,
+     "rotation": 0,
+     "flipped": false,
+     "outputDirection": 0,
+     "portFilters": [],
+     "stackSize": 1,
+     "keepOutput": false,
+     "stackHeight": 0,
+     "stackLevel": 0,
+     "storageTargets": [],
+     "inputOff": false
+    }
+   ],
+   "conveyors": [
+    {
+     "cells": [
+      0,
+      10,
+      1,
+      10,
+      2,
+      10,
+      3,
+      10,
+      4,
+      10,
+      5,
+      10
+     ],
+     "singleDir": -1
+    },
+    {
+     "cells": [
+      7,
+      10,
+      8,
+      10
+     ],
+     "singleDir": -1
+    },
+    {
+     "cells": [
+      6,
+      9,
+      5,
+      9,
+      4,
+      9,
+      4,
+      10,
+      5,
+      10
+     ],
+     "singleDir": -1
+    }
+   ],
+   "fields": [
+    {
+     "fieldId": "hydrogen_gas_field",
+     "position": [
+      1,
+      9
+     ],
+     "cooldownEndUtc": "",
+     "cooldownDurationSec": 0.0
+    },
+    {
+     "fieldId": "oxygen_gas_field",
+     "position": [
+      2,
+      9
+     ],
+     "cooldownEndUtc": "",
+     "cooldownDurationSec": 0.0
+    }
+   ],
+   "blockedOutputs": [],
+   "startersPlaced": true,
+   "atp": 0,
+   "splits": []
+  },
+  "grids": [
+   {
+    "size": {
+     "x": 0,
+     "y": 0
+    },
+    "expansions": [],
+    "buildings": [
+     {
+      "buildingId": 7,
+      "recipeId": -1,
+      "position": [
+       9,
+       9
+      ],
+      "level": 1,
+      "storageLevel": 0,
+      "inputLevel": 0,
+      "rotation": 0,
+      "flipped": false,
+      "outputDirection": -1,
+      "portFilters": [],
+      "stackSize": 0,
+      "keepOutput": false,
+      "stackHeight": 0,
+      "stackLevel": 0,
+      "storageTargets": [],
+      "inputOff": false
+     },
+     {
+      "buildingId": 2,
+      "recipeId": 4,
+      "position": [
+       4,
+       11
+      ],
+      "level": 1,
+      "storageLevel": 1,
+      "inputLevel": 1,
+      "rotation": 0,
+      "flipped": false,
+      "outputDirection": -1,
+      "portFilters": [],
+      "stackSize": 0,
+      "keepOutput": false,
+      "stackHeight": 0,
+      "stackLevel": 0,
+      "storageTargets": [],
+      "inputOff": false
+     },
+     {
+      "buildingId": 4,
+      "recipeId": 207,
+      "position": [
+       3,
+       13
+      ],
+      "level": 1,
+      "storageLevel": 1,
+      "inputLevel": 1,
+      "rotation": 0,
+      "flipped": false,
+      "outputDirection": -1,
+      "portFilters": [],
+      "stackSize": 0,
+      "keepOutput": false,
+      "stackHeight": 0,
+      "stackLevel": 0,
+      "storageTargets": [],
+      "inputOff": false
+     },
+     {
+      "buildingId": 2,
+      "recipeId": 5,
+      "position": [
+       7,
+       3
+      ],
+      "level": 1,
+      "storageLevel": 1,
+      "inputLevel": 1,
+      "rotation": 2,
+      "flipped": false,
+      "outputDirection": -1,
+      "portFilters": [],
+      "stackSize": 0,
+      "keepOutput": false,
+      "stackHeight": 0,
+      "stackLevel": 0,
+      "storageTargets": [],
+      "inputOff": false
+     },
+     {
+      "buildingId": 3,
+      "recipeId": -1,
+      "position": [
+       3,
+       11
+      ],
+      "level": 1,
+      "storageLevel": 1,
+      "inputLevel": 1,
+      "rotation": 0,
+      "flipped": false,
+      "outputDirection": -1,
+      "portFilters": [],
+      "stackSize": 0,
+      "keepOutput": false,
+      "stackHeight": 0,
+      "stackLevel": 0,
+      "storageTargets": [],
+      "inputOff": false
+     },
+     {
+      "buildingId": 3,
+      "recipeId": -1,
+      "position": [
+       6,
+       3
+      ],
+      "level": 1,
+      "storageLevel": 1,
+      "inputLevel": 1,
+      "rotation": 0,
+      "flipped": false,
+      "outputDirection": -1,
+      "portFilters": [],
+      "stackSize": 0,
+      "keepOutput": false,
+      "stackHeight": 0,
+      "stackLevel": 0,
+      "storageTargets": [],
+      "inputOff": false
+     },
+     {
+      "buildingId": 1,
+      "recipeId": 3,
+      "position": [
+       6,
+       8
+      ],
+      "level": 1,
+      "storageLevel": 1,
+      "inputLevel": 1,
+      "rotation": 0,
+      "flipped": false,
+      "outputDirection": 0,
+      "portFilters": [],
+      "stackSize": 0,
+      "keepOutput": false,
+      "stackHeight": 0,
+      "stackLevel": 0,
+      "storageTargets": [],
+      "inputOff": false
+     },
+     {
+      "buildingId": 1,
+      "recipeId": 1,
+      "position": [
+       4,
+       9
+      ],
+      "level": 1,
+      "storageLevel": 1,
+      "inputLevel": 1,
+      "rotation": 0,
+      "flipped": false,
+      "outputDirection": 0,
+      "portFilters": [],
+      "stackSize": 0,
+      "keepOutput": false,
+      "stackHeight": 0,
+      "stackLevel": 0,
+      "storageTargets": [],
+      "inputOff": false
+     },
+     {
+      "buildingId": 1,
+      "recipeId": 2,
+      "position": [
+       5,
+       9
+      ],
+      "level": 1,
+      "storageLevel": 1,
+      "inputLevel": 1,
+      "rotation": 0,
+      "flipped": false,
+      "outputDirection": 0,
+      "portFilters": [],
+      "stackSize": 0,
+      "keepOutput": false,
+      "stackHeight": 0,
+      "stackLevel": 0,
+      "storageTargets": [],
+      "inputOff": false
+     },
+     {
+      "buildingId": 1,
+      "recipeId": 1,
+      "position": [
+       7,
+       6
+      ],
+      "level": 1,
+      "storageLevel": 1,
+      "inputLevel": 1,
+      "rotation": 0,
+      "flipped": false,
+      "outputDirection": 2,
+      "portFilters": [],
+      "stackSize": 0,
+      "keepOutput": false,
+      "stackHeight": 0,
+      "stackLevel": 0,
+      "storageTargets": [],
+      "inputOff": false
+     },
+     {
+      "buildingId": 1,
+      "recipeId": 2,
+      "position": [
+       8,
+       6
+      ],
+      "level": 1,
+      "storageLevel": 1,
+      "inputLevel": 1,
+      "rotation": 0,
+      "flipped": false,
+      "outputDirection": 2,
+      "portFilters": [],
+      "stackSize": 0,
+      "keepOutput": false,
+      "stackHeight": 0,
+      "stackLevel": 0,
+      "storageTargets": [],
+      "inputOff": false
+     },
+     {
+      "buildingId": 11,
+      "recipeId": 208,
+      "position": [
+       2,
+       9
+      ],
+      "level": 1,
+      "storageLevel": 1,
+      "inputLevel": 1,
+      "rotation": 0,
+      "flipped": false,
+      "outputDirection": -1,
+      "portFilters": [],
+      "stackSize": 0,
+      "keepOutput": false,
+      "stackHeight": 1,
+      "stackLevel": 1,
+      "storageTargets": [],
+      "inputOff": false
+     }
+    ],
+    "conveyors": [
+     {
+      "cells": [
+       8,
+       10
+      ],
+      "singleDir": 1
+     },
+     {
+      "cells": [
+       3,
+       12,
+       2,
+       12,
+       2,
+       11,
+       2,
+       10
+      ],
+      "singleDir": -1
+     },
+     {
+      "cells": [
+       2,
+       8,
+       2,
+       7,
+       3,
+       7,
+       4,
+       7,
+       5,
+       7,
+       6,
+       7,
+       7,
+       7,
+       8,
+       7,
+       9,
+       7,
+       9,
+       8
+      ],
+      "singleDir": -1
+     },
+     {
+      "cells": [
+       8,
+       5,
+       8,
+       4
+      ],
+      "singleDir": -1
+     },
+     {
+      "cells": [
+       4,
+       12,
+       5,
+       12,
+       6,
+       12,
+       6,
+       13,
+       5,
+       13
+      ],
+      "singleDir": -1
+     },
+     {
+      "cells": [
+       5,
+       10
+      ],
+      "singleDir": 0
+     },
+     {
+      "cells": [
+       8,
+       2,
+       7,
+       2,
+       6,
+       2,
+       5,
+       2,
+       4,
+       2,
+       3,
+       2,
+       2,
+       2,
+       1,
+       2,
+       1,
+       3,
+       1,
+       4,
+       1,
+       5,
+       1,
+       6,
+       1,
+       7,
+       1,
+       8,
+       1,
+       9,
+       1,
+       10,
+       1,
+       11,
+       1,
+       12,
+       1,
+       13,
+       2,
+       13
+      ],
+      "singleDir": -1
+     },
+     {
+      "cells": [
+       7,
+       5,
+       7,
+       4
+      ],
+      "singleDir": -1
+     },
+     {
+      "cells": [
+       6,
+       9,
+       7,
+       9,
+       7,
+       10,
+       7,
+       11,
+       7,
+       12,
+       7,
+       13,
+       7,
+       14,
+       7,
+       15,
+       6,
+       15,
+       5,
+       15,
+       4,
+       15,
+       4,
+       14
+      ],
+      "singleDir": -1
+     },
+     {
+      "cells": [
+       4,
+       10
+      ],
+      "singleDir": 0
+     }
+    ],
+    "fields": [
+     {
+      "fieldId": "quark_field",
+      "position": [
+       4,
+       9
+      ],
+      "cooldownEndUtc": "",
+      "cooldownDurationSec": 0.0
+     },
+     {
+      "fieldId": "quark_field",
+      "position": [
+       5,
+       9
+      ],
+      "cooldownEndUtc": "",
+      "cooldownDurationSec": 0.0
+     },
+     {
+      "fieldId": "electron_field",
+      "position": [
+       6,
+       8
+      ],
+      "cooldownEndUtc": "",
+      "cooldownDurationSec": 0.0
+     },
+     {
+      "fieldId": "quark_field",
+      "position": [
+       7,
+       6
+      ],
+      "cooldownEndUtc": "",
+      "cooldownDurationSec": 0.0
+     },
+     {
+      "fieldId": "quark_field",
+      "position": [
+       8,
+       6
+      ],
+      "cooldownEndUtc": "",
+      "cooldownDurationSec": 0.0
+     }
+    ],
+    "blockedOutputs": [],
+    "startersPlaced": true,
+    "atp": 0,
+    "splits": []
+   },
+   {
+    "size": {
+     "x": 0,
+     "y": 0
+    },
+    "expansions": [],
+    "buildings": [],
+    "conveyors": [],
+    "fields": [],
+    "blockedOutputs": [],
+    "startersPlaced": false,
+    "atp": 0,
+    "splits": []
+   },
+   {
+    "size": {
+     "x": 0,
+     "y": 0
+    },
+    "expansions": [],
+    "buildings": [],
+    "conveyors": [],
+    "fields": [],
+    "blockedOutputs": [],
+    "startersPlaced": false,
+    "atp": 0,
+    "splits": []
+   },
+   {
+    "size": {
+     "x": 0,
+     "y": 0
+    },
+    "expansions": [],
+    "buildings": [],
+    "conveyors": [],
+    "fields": [],
+    "blockedOutputs": [],
+    "startersPlaced": false,
+    "atp": 0,
+    "splits": []
+   },
+   {
+    "size": {
+     "x": 0,
+     "y": 0
+    },
+    "expansions": [],
+    "buildings": [
+     {
+      "buildingId": 30,
+      "recipeId": -1,
+      "position": [
+       9,
+       9
+      ],
+      "level": 1,
+      "storageLevel": 1,
+      "inputLevel": 1,
+      "rotation": 0,
+      "flipped": false,
+      "outputDirection": -1,
+      "portFilters": [],
+      "stackSize": 0,
+      "keepOutput": false,
+      "stackHeight": 0,
+      "stackLevel": 0,
+      "storageTargets": [],
+      "inputOff": false
+     },
+     {
+      "buildingId": 29,
+      "recipeId": -1,
+      "position": [
+       0,
+       11
+      ],
+      "level": 1,
+      "storageLevel": 1,
+      "inputLevel": 1,
+      "rotation": 0,
+      "flipped": false,
+      "outputDirection": -1,
+      "portFilters": [],
+      "stackSize": 0,
+      "keepOutput": false,
+      "stackHeight": 0,
+      "stackLevel": 0,
+      "storageTargets": [],
+      "inputOff": false
+     },
+     {
+      "buildingId": 29,
+      "recipeId": -1,
+      "position": [
+       0,
+       9
+      ],
+      "level": 1,
+      "storageLevel": 1,
+      "inputLevel": 1,
+      "rotation": 2,
+      "flipped": false,
+      "outputDirection": -1,
+      "portFilters": [],
+      "stackSize": 0,
+      "keepOutput": false,
+      "stackHeight": 0,
+      "stackLevel": 0,
+      "storageTargets": [],
+      "inputOff": false
+     },
+     {
+      "buildingId": 31,
+      "recipeId": -1,
+      "position": [
+       6,
+       10
+      ],
+      "level": 1,
+      "storageLevel": 1,
+      "inputLevel": 1,
+      "rotation": 0,
+      "flipped": false,
+      "outputDirection": -1,
+      "portFilters": [],
+      "stackSize": 0,
+      "keepOutput": false,
+      "stackHeight": 0,
+      "stackLevel": 0,
+      "storageTargets": [
+       -1,
+       16,
+       -8,
+       8
+      ],
+      "inputOff": false
+     },
+     {
+      "buildingId": 8,
+      "recipeId": 31,
+      "position": [
+       3,
+       9
+      ],
+      "level": 1,
+      "storageLevel": 1,
+      "inputLevel": 1,
+      "rotation": 0,
+      "flipped": false,
+      "outputDirection": -1,
+      "portFilters": [],
+      "stackSize": 1,
+      "keepOutput": false,
+      "stackHeight": 0,
+      "stackLevel": 0,
+      "storageTargets": [],
+      "inputOff": false
+     },
+     {
+      "buildingId": 32,
+      "recipeId": 398,
+      "position": [
+       6,
+       8
+      ],
+      "level": 1,
+      "storageLevel": 1,
+      "inputLevel": 1,
+      "rotation": 0,
+      "flipped": false,
+      "outputDirection": -1,
+      "portFilters": [],
+      "stackSize": 1,
+      "keepOutput": false,
+      "stackHeight": 0,
+      "stackLevel": 0,
+      "storageTargets": [],
+      "inputOff": false
+     },
+     {
+      "buildingId": 8,
+      "recipeId": 31,
+      "position": [
+       5,
+       8
+      ],
+      "level": 1,
+      "storageLevel": 1,
+      "inputLevel": 1,
+      "rotation": 0,
+      "flipped": false,
+      "outputDirection": -1,
+      "portFilters": [],
+      "stackSize": 1,
+      "keepOutput": false,
+      "stackHeight": 0,
+      "stackLevel": 0,
+      "storageTargets": [],
+      "inputOff": false
+     },
+     {
+      "buildingId": 14,
+      "recipeId": 291,
+      "position": [
+       1,
+       9
+      ],
+      "level": 1,
+      "storageLevel": 1,
+      "inputLevel": 1,
+      "rotation": 0,
+      "flipped": false,
+      "outputDirection": 0,
+      "portFilters": [],
+      "stackSize": 1,
+      "keepOutput": false,
+      "stackHeight": 0,
+      "stackLevel": 0,
+      "storageTargets": [],
+      "inputOff": false
+     },
+     {
+      "buildingId": 14,
+      "recipeId": 292,
+      "position": [
+       2,
+       9
+      ],
+      "level": 1,
+      "storageLevel": 1,
+      "inputLevel": 1,
+      "rotation": 0,
+      "flipped": false,
+      "outputDirection": 0,
+      "portFilters": [],
+      "stackSize": 1,
+      "keepOutput": false,
+      "stackHeight": 0,
+      "stackLevel": 0,
+      "storageTargets": [],
+      "inputOff": false
+     }
+    ],
+    "conveyors": [
+     {
+      "cells": [
+       0,
+       10,
+       1,
+       10,
+       2,
+       10,
+       3,
+       10,
+       4,
+       10,
+       5,
+       10
+      ],
+      "singleDir": -1
+     },
+     {
+      "cells": [
+       7,
+       10,
+       8,
+       10
+      ],
+      "singleDir": -1
+     },
+     {
+      "cells": [
+       6,
+       9,
+       5,
+       9,
+       4,
+       9,
+       4,
+       10,
+       5,
+       10
+      ],
+      "singleDir": -1
+     }
+    ],
+    "fields": [
+     {
+      "fieldId": "hydrogen_gas_field",
+      "position": [
+       1,
+       9
+      ],
+      "cooldownEndUtc": "",
+      "cooldownDurationSec": 0.0
+     },
+     {
+      "fieldId": "oxygen_gas_field",
+      "position": [
+       2,
+       9
+      ],
+      "cooldownEndUtc": "",
+      "cooldownDurationSec": 0.0
+     }
+    ],
+    "blockedOutputs": [],
+    "startersPlaced": true,
+    "atp": 0,
+    "splits": []
+   }
+  ],
+  "activeSiteIndex": 4,
+  "activeWorldIndex": 1,
+  "researchProgressKeys": [],
+  "researchProgressValues": [],
+  "fieldPurchaseIds": [
+   "quark_field",
+   "hydrogen_gas_field",
+   "oxygen_gas_field"
+  ],
+  "fieldPurchaseCounts": [
+   1,
+   1,
+   1
+  ],
+  "craftQueue": {
+   "entries": [],
+   "activeCompleteUtc": ""
+  },
+  "evolution": {
+   "seed": 0,
+   "forms": []
+  }
+ }
+}

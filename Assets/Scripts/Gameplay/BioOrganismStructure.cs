@@ -44,6 +44,16 @@ namespace MobileIdleBuilder
 
         CraftWatch _craft;
         float _life = 1f;
+
+        // Phagocyte (the Demon in Biology): the sink it watches, and the vacuoles that light up as it eats.
+        Entity _sink;
+        World  _world;
+        int    _lastEaten = -1, _previewEaten, _nextVacuole;
+        readonly List<Transform> _vacuoles = new();
+        readonly List<Vector3>   _vacuoleHome = new();
+        readonly List<float>     _vacuoleSize = new();
+        readonly List<Material>  _vacuoleGlow = new();
+        float[] _vacuolePulse = System.Array.Empty<float>();
         float  _since = Mathf.Infinity;     // seconds since a craft finished
 
         static Color Hex(int rgb) => EnergyMeshBuilder.Hex(rgb);
@@ -66,12 +76,39 @@ namespace MobileIdleBuilder
                 case BuildingStructureKind.LifeEgg:     BuildEgg();      break;
             }
             SetFieldColor(fieldColor);
+            AddShadow(1.25f);
+        }
 
+        /// <summary>
+        /// Maxwell's Demon in a living world: a <b>Phagocyte</b>, a giant clear cell that engulfs the spare items
+        /// (approved concept A, scripts/bio_demon_concepts/). Its meshes are in footprint units, so the host is scaled by
+        /// the whole footprint, not by one cell. It gulps and lights a vacuole each time the sink takes an item.
+        /// </summary>
+        public void InitializeSink(Entity entity)
+        {
+            _kind   = BuildingStructureKind.Phagocyte;
+            _sink   = entity;
+            _world  = entity == Entity.Null ? null : World.DefaultGameObjectInjectionWorld;
+            _craft  = new CraftWatch(Entity.Null);
+            _shader = Shader.Find(ShaderName);
+            if (_shader == null) { GameLogger.Warning("[BioOrganism] SoftBody shader missing."); return; }
+
+            _root = new GameObject("Organism").transform;
+            _root.SetParent(transform, false);
+            BuildPhagocyte();
+            AddShadow(1.05f);
+        }
+
+        void AddShadow(float size)
+        {
             var shadow = Material(("_Mode", 2f), ("_SrcBlend", 5f), ("_DstBlend", 10f), ("_ZWrite", 0f));   // alpha blend
             shadow.renderQueue = 3050;   // over the tiles
             var t = StructureParts.AddMesh("Shadow", transform, BioBodies.Get("shadow"), shadow, new Vector3(0.03f, 0.008f, -0.02f));
-            t.localScale = Vector3.one * 1.25f;
+            t.localScale = Vector3.one * size;
         }
+
+        /// <summary>Preview without ECS (dev scene): the Phagocyte eats <paramref name="items"/> this frame.</summary>
+        public void PreviewEat(int items) => _previewEaten += Mathf.Max(0, items);
 
         /// <summary>The Organic Harvester takes its pool's colour (fields can spawn after the building on load).</summary>
         public void SetFieldColor(Color color)
@@ -207,11 +244,98 @@ namespace MobileIdleBuilder
             Skin("bubble", new Vector3(0f, 0.53f, 0f), 0xFFE9A8, 0xF2A93B, 0.12f, 0.85f, 0.003f).localScale = new Vector3(0.64f, 0.78f, 0.64f);
         }
 
+        // Footprint units (1 = the whole footprint). Mesh heights match scripts/bio_buildings/build_meshes.py phagocyte().
+        void BuildPhagocyte()
+        {
+            // No _Gulp: on a pad merged from many parts it throws the joins out into spikes.
+            Host("phago_pad", ("_Sway", 0.012f), ("_SwaySpeed", 0.8f));
+            Part("phago_core", new Vector3(0f, 0.19f, 0f), Material(("_Drift", 0.006f)));
+            Part("phago_mito", new Vector3(0f, 0.15f, 0f), Material(("_Drift", 0.01f)));
+            Glow(new Vector3(-0.09f, 0.2f, 0.075f), 0.32f, 0x7B5BE0, 0.22f);
+
+            // Vacuoles: clear sacs holding what it ate, each in an item colour (glucose, protein, nucleic acid, membrane).
+            (Vector3 at, float r, int edge, int body)[] vac =
+            {
+                (new Vector3(0.14f, 0.15f, -0.09f), 0.075f, 0xC9F78A, 0xA6E83C),
+                (new Vector3(0.06f, 0.21f, 0.15f),  0.06f,  0xFFC49A, 0xFF9A5C),
+                (new Vector3(-0.19f, 0.125f, -0.14f), 0.055f, 0xA8E4FF, 0x5CC8FF),
+                (new Vector3(0.21f, 0.11f, 0.09f),  0.05f,  0xFFE79A, 0xFFD65C),
+            };
+            foreach (var (at, r, edge, body) in vac)
+            {
+                var v = new GameObject("Vacuole").transform;
+                v.SetParent(_root, false);
+                v.localPosition = at;
+                var sac = Skin("bubble", Vector3.zero, edge, body, 0.12f, 0.7f, 0.004f, v);
+                sac.localScale = Vector3.one * (2f * r);
+                // Drawn before the cell wall: the wall's depth pass would hide them otherwise.
+                var sacMats = sac.GetComponent<MeshRenderer>().sharedMaterials;
+                sacMats[0].renderQueue = 3120;
+                sacMats[1].renderQueue = 3130;
+                Glow(Vector3.zero, 2.4f * r, body, 0.55f, v);
+                _vacuoles.Add(v);
+                _vacuoleHome.Add(at);
+                _vacuoleSize.Add(1f);
+                _vacuoleGlow.Add(_glow);
+            }
+            _vacuolePulse = new float[_vacuoles.Count];
+
+            Skin("phago_wall", new Vector3(0f, 0.14f, 0f), 0xA8FFF0, 0x1FA894, 0.06f, 0.85f, 0.005f);
+        }
+
+        // Items the sink took since the last frame (0 on the first read, so a loaded save doesn't gulp).
+        int PollEaten()
+        {
+            if (_previewEaten > 0) { int n = _previewEaten; _previewEaten = 0; return n; }
+            if (_world == null || !_world.IsCreated) return 0;
+            var em = _world.EntityManager;
+            if (!em.Exists(_sink) || !em.HasComponent<SinkActivity>(_sink)) return 0;
+            int total = em.GetComponentData<SinkActivity>(_sink).Burned;
+            int delta = _lastEaten < 0 ? 0 : Mathf.Max(0, total - _lastEaten);
+            _lastEaten = total;
+            return delta;
+        }
+
+        void UpdatePhagocyte(float dt, float t)
+        {
+            int eaten = PollEaten();
+            if (eaten > 0)
+            {
+                if (_since > 0.5f) _since = 0f;   // a gulp, not a stutter when many arrive at once
+                for (int i = 0; i < Mathf.Min(eaten, _vacuoles.Count); i++)
+                {
+                    _vacuolePulse[_nextVacuole] = 1f;
+                    _nextVacuole = (_nextVacuole + 1) % _vacuoles.Count;
+                }
+            }
+            for (int i = 0; i < _vacuoles.Count; i++)
+            {
+                _vacuolePulse[i] *= Mathf.Exp(-dt / 0.6f);
+                float p = _vacuolePulse[i];
+                var bob = new Vector3(Mathf.Sin(t * 0.5f + i * 2.1f), Mathf.Sin(t * 0.37f + i * 1.3f) * 0.6f, Mathf.Cos(t * 0.43f + i * 1.7f)) * 0.012f;
+                _vacuoles[i].localPosition = _vacuoleHome[i] + bob;
+                _vacuoles[i].localScale = Vector3.one * (_vacuoleSize[i] * (1f + 0.3f * p));
+                if (_vacuoleGlow[i] != null) _vacuoleGlow[i].SetFloat(PulseId, 1.4f * p);
+            }
+        }
+
         // ── Motion ────────────────────────────────────────────────────────────
 
         void Update()
         {
             if (_root == null) return;
+            if (_kind == BuildingStructureKind.Phagocyte)
+            {
+                // Always alive (it never crafts); a gulp is a gentler squash than a finished craft.
+                float dtp = Time.deltaTime, tp = Time.time;
+                _since += dtp;
+                UpdatePhagocyte(dtp, tp);
+                float gulp = _since < 1.5f ? WireBounce.Amplitude(_since, 1f, 4f) : 0f;
+                foreach (var m in _mats) { m.SetFloat(FlashId, gulp * 0.35f); m.SetFloat(LifeId, 1f); }
+                float sq = 0.01f * Mathf.Sin(tp * 1.1f) - (_since < 1.5f ? 0.05f * gulp * Mathf.Cos(_since * 12f) : 0f);
+                _root.localScale = new Vector3(1f - sq * 0.5f, 1f + sq, 1f - sq * 0.5f);
+                return;
+            }
             if (_craft.Poll()) _since = 0f;
             float progress = _craft.Progress;
             float dt = Time.deltaTime, t = Time.time + transform.position.x * 1.7f;

@@ -107,6 +107,12 @@ jobs:
       - name: Redeem code script rules (#569)
         run: python -m unittest scripts/test_redeem_codes.py
 
+      - name: Pacing report parsing (#767)
+        run: python -m unittest scripts/test_pacing_report.py
+
+      - name: No media outside Assets/ (stays local)
+        run: python scripts/ci/check_media.py
+
   # Pre-merge gate for PRs into a release branch: catch a duplicate / non-increasing
   # version code while the PR is still open (the build workflow re-checks as a backstop).
   version-guard:

@@ -1,0 +1,129 @@
+{
+  "_comment": "Which game_data.json numbers a live-ops data pack may change (#764, docs/design/live-ops-game-data.md). Read by scripts/gamedata_pack.py and, from #765, by the game's tests, so both sides honour the same list. Paths are relative to one entry of the section (game_config: the object itself). A 'name[]' step walks a list, matched by the key in list_keys ('#' = position). Rules: int = whole numbers only; min = lowest value (default 0); positive = above zero. A value never changes between 0 and non-zero, because 0 means 'off' in many fields (manual crafting, power output, prestige costs). Keep out: ids, tiers, references, anything Cloud Code reads (game_config.pve, daily_rewards, name filter), and values baked into the ECS SubScene (belt_items_per_tile).",
+  "format": 1,
+  "list_keys": {
+    "inputs": "item",
+    "byproducts": "item",
+    "deliveries": "item",
+    "effects": "type",
+    "drops": "item",
+    "costs": "item",
+    "stages": "id",
+    "upgrade_levels": "level",
+    "input_upgrade_levels": "level",
+    "storage_upgrade_levels": "level",
+    "stack_efficiency_levels": "level",
+    "star_bonus_values": "#",
+    "star_costs": "#"
+  },
+  "sections": {
+    "game_config": {
+      "single": true,
+      "paths": {
+        "base_craft_time_multiplier": { "positive": true },
+        "manual_craft_time_base": { "positive": true },
+        "atomic_assembler_ev_per_mass_unit": {},
+        "isotopic_manipulator_ev_per_neutron": {},
+        "net_worth_to_prestige_currency_rate": { "positive": true },
+        "prestige_wall_multiplier": { "min": 1 },
+        "prestige_base_value": { "positive": true },
+        "prestige_currency_scale": { "positive": true },
+        "alpha_particle_ev_value": {},
+        "beta_particle_ev_value": {},
+        "starting_entropy": { "int": true },
+        "building_purchase_multiplier_t1": { "min": 1 },
+        "building_purchase_multiplier_t2": { "min": 1 },
+        "building_purchase_multiplier_t3_plus": { "min": 1 }
+      }
+    },
+    "items": {
+      "paths": {
+        "base_sell_value": { "positive": true },
+        "isotope_sell_multiplier": { "positive": true }
+      }
+    },
+    "research": {
+      "paths": {
+        "cost_base_currency": { "int": true, "positive": true },
+        "cost_prestige_currency": { "int": true },
+        "duration_seconds": { "int": true, "positive": true },
+        "deliveries[].quantity": { "int": true, "positive": true },
+        "effects[].value": { "positive": true }
+      }
+    },
+    "recipes": {
+      "paths": {
+        "base_craft_time": { "positive": true },
+        "manual_craft_time": {},
+        "output_quantity": { "int": true, "positive": true },
+        "inputs[].quantity": { "int": true, "positive": true },
+        "byproducts[].quantity": { "int": true, "positive": true },
+        "heat": {},
+        "loop_entropy": {},
+        "fixed_power_cost_ev": {},
+        "atp_per_minute": { "positive": true },
+        "collector_seconds": { "positive": true },
+        "evolve_generations": { "int": true, "positive": true }
+      }
+    },
+    "buildings": {
+      "paths": {
+        "entropy_cost": { "int": true },
+        "base_output_rate": {},
+        "base_output_ev": {},
+        "base_power_cost_ev": {},
+        "base_max_input_items_per_slot": { "int": true },
+        "base_max_output_items": { "int": true },
+        "decay_collection_rate": {},
+        "atp_per_craft": { "int": true, "positive": true },
+        "flow_draw": {},
+        "stream_flow": { "positive": true },
+        "upgrade_levels[].cost_base_currency": { "int": true, "positive": true },
+        "upgrade_levels[].cost_prestige_currency": { "int": true },
+        "upgrade_levels[].output_rate": {},
+        "upgrade_levels[].output_ev": {},
+        "upgrade_levels[].power_cost_ev": {},
+        "input_upgrade_levels[].cost_base_currency": { "int": true, "positive": true },
+        "input_upgrade_levels[].cost_prestige_currency": { "int": true },
+        "input_upgrade_levels[].max_input_items": { "int": true, "positive": true },
+        "storage_upgrade_levels[].cost_base_currency": { "int": true, "positive": true },
+        "storage_upgrade_levels[].cost_prestige_currency": { "int": true },
+        "storage_upgrade_levels[].max_output_items": { "int": true, "positive": true },
+        "stack_efficiency_levels[].cost_base_currency": { "int": true }
+      }
+    },
+    "fields": {
+      "paths": {
+        "purchase_cost_base": { "int": true, "positive": true },
+        "purchase_cost_multiplier": { "min": 1 },
+        "tap_cooldown_seconds": { "positive": true },
+        "drops[].weight": { "positive": true }
+      }
+    },
+    "sites": {
+      "paths": {
+        "unlock_cost": { "int": true }
+      }
+    },
+    "worlds": {
+      "paths": {
+        "unlock_cost": { "int": true }
+      }
+    },
+    "managers": {
+      "paths": {
+        "bonus_value": { "positive": true },
+        "hire_cost_prestige": { "int": true, "positive": true },
+        "star_bonus_values[]": { "positive": true },
+        "star_costs[]": { "int": true }
+      }
+    },
+    "megastructure": {
+      "single": true,
+      "paths": {
+        "stages[].costs[].quantity": { "int": true, "positive": true },
+        "stages[].reward_value": { "positive": true }
+      }
+    }
+  }
+}

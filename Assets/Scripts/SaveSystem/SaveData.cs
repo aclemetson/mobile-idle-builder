@@ -173,6 +173,9 @@ namespace MobileIdleBuilder
         public double baseNetWorth;
         public int    freeResearchUsed;            // research this run that skipped its timer (Free Research, #491)
         public int    freeHarvestersUsed;          // harvesters placed free this run (Turnkey Builder, f4; FreeHarvesters)
+        // SaveData.playtimeSec when this run began (PrestigeRunReset stamps it), so run play time spans sessions
+        // (#767, RunPlaytime). -1 = a run that began before the field existed.
+        public long   playtimeStartSec             = -1;
         // Labs 2+ (Parallel Labs prestige upgrade, #641): research running beside SaveData.activeResearchId, which
         // stays lab 1 so older saves and readers keep working. Read and write through ActiveResearchSlots.
         public List<ActiveResearchEntry> moreActiveResearch = new();

@@ -28,7 +28,7 @@ namespace MobileIdleBuilder
         {
             if (save == null) return;
 
-            save.currentRun = new CurrentRunData { baseCurrency = startingEntropy };
+            save.currentRun = new CurrentRunData { baseCurrency = startingEntropy, playtimeStartSec = save.playtimeSec };
             ResetSitesForPrestige(save);
 
             save.lastKnownNetWorth          = 0f;

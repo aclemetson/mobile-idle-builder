@@ -492,6 +492,8 @@ namespace MobileIdleBuilder
             OnResearchUnlocked?.Invoke(research);
 
             AchievementService.Instance?.NotifyResearchCompleted(research.id);
+            foreach (var wall in WallGate.ReachedBy(research, _allResearch, IsUnlocked, WorldOpen, ShopLevel))
+                TelemetryService.Instance?.RecordWallReached(wall.id);
 
             // Research is the only thing that unlocks codex entries (it is what marks recipes
             // known, just above), so this is the one place the total can change. NotifyCodexUnlocked

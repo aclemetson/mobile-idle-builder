@@ -1,5 +1,8 @@
 """Uploads the store graphics in docs/store/ to the Google Play listing (en-US) through the Play Developer API.
 
+docs/store/ is local only (media outside Assets/ is not in the repo): locally it holds what feature_graphic.py made;
+the workflow fills it from the studio press kit first.
+
     GOOGLE_PLAY_JSON_KEY='<service account json>' python scripts/store/play_listing_images.py [--dry-run]
 
 Replaces the hi-res icon (docs/store/icon-512.png) and the feature graphic (docs/store/feature-graphic.png) in one
