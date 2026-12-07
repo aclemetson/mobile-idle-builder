@@ -109,6 +109,24 @@ namespace MobileIdleBuilder
 
         /// <summary>The drop-up toggle's text: "3 ways to make" while closed, "Close" while open (plain text: the
         /// UI font has no arrow glyphs).</summary>
+        /// <summary>Natural width of a Recipes card in the 3-wide grid (#812); BuilderGrid shrinks it on a narrow screen.</summary>
+        public const float CardWidth = 176f;
+
+        /// <summary>Below this card width the picture shrinks (56px to 44px) to leave room for the text.</summary>
+        public const float NarrowCardWidth = 110f;
+
+        /// <summary>
+        /// Which way the method drop-up opens (#812): up over the card when it fits above the toggle, else down
+        /// when it fits below, else toward whichever side has more room (the list then scrolls it fully on screen).
+        /// Space is measured inside the list's visible area.
+        /// </summary>
+        public static bool DropUpOpensUp(float spaceAbove, float spaceBelow, float menuHeight)
+        {
+            if (menuHeight <= spaceAbove) return true;
+            if (menuHeight <= spaceBelow) return false;
+            return spaceAbove >= spaceBelow;
+        }
+
         public static string WaysText(int count, bool open) => open ? Loc.Ui("Close") : Loc.Ui("{0} ways to make", count);
     }
 }
