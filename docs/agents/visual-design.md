@@ -304,8 +304,10 @@ two floating dishes either side, hot (orange, fast particles) and cold (blue, sl
   is the footprint sigil + ground glow, so it keeps the hover/power tint (`_BaseColor` = `EntropySinkStructure.Ice`,
   `BuildingVisualizer.EntropySinkFoam`). Geometry is authored in cells and divided by 3 (the host is scaled to the
   footprint, one local unit spans it).
-- **Feeds (belts flow in seamlessly):** every input port with a belt in its feed cell (`GridOccupancy.IsConveyorCell`,
-  polled every 0.5 s) gets a ribbon drawn with the belt's own material (`ConveyorVisualizer.GetFlowMaterial()`, passed
+- **Feeds (belts flow in seamlessly):** every input port a belt delivers into gets a ribbon. Polled every 0.5 s:
+  `FedMask` reads the belt in the feed cell and shows the feed only for a tail drawn exiting into that port
+  (`FeedShows` + `ConveyorVisualizer.DrawnExit`, the rule ConveyorSystem delivers by; #814), so a belt that only runs
+  past the Demon draws none. The ribbon is drawn with the belt's own material (`ConveyorVisualizer.GetFlowMaterial()`, passed
   in by BuildingVisualizer). The lattice is world-aligned, so it continues across the footprint edge; uv.y counts cells
   from the edge, so the wave packets stay in phase. Path = `FeedPath`: a cubic that leaves the edge on the belt's
   heading and meets the gate ring radially (works from all 12 edge cells, corners included); width `FeedWidth` goes
