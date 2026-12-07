@@ -10,7 +10,7 @@ namespace MobileIdleBuilder
     ///  - only on a build at least as new as the notes (a player who hasn't updated yet doesn't see them),
     ///  - only once per text (the save keeps a hash, so a hotfix release with unchanged notes stays quiet),
     ///  - never to a brand-new player (nothing "changed" for them; the marker is set silently).
-    /// Pure so the rules are unit-tested; HUDController.MaybeShowGameUpdateNotice wires it to the modal.
+    /// Pure so the rules are unit-tested; HudChromeSubController.MaybeShowGameUpdateNotice wires it to the modal.
     /// </summary>
     public static class WhatsNew
     {
