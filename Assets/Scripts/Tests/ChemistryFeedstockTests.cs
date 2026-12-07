@@ -93,6 +93,11 @@ namespace MobileIdleBuilder.Tests
                 Assert.IsTrue(WorldGate.BuildingInWorld(b, WorldGate.Physics), $"{id} is built in Physics");
                 Assert.IsFalse(WorldGate.BuildingInWorld(b, WorldGate.Chemistry), $"{id} is not built in Chemistry");
             }
+            // Storage keeps Chemistry's cycles whole: Chemistry-only (#783).
+            var storage = _buildings.Single(x => x.isStorage);
+            Assert.IsTrue(WorldGate.BuildingInWorld(storage, WorldGate.Chemistry), "Storage is built in Chemistry");
+            Assert.IsFalse(WorldGate.BuildingInWorld(storage, WorldGate.Physics), "Storage is not built in Physics");
+            Assert.IsFalse(WorldGate.BuildingInWorld(storage, WorldGate.Biology), "Storage is not built in Biology");
             // Logistics and the Demon work everywhere (the Demon is switched off at runtime in stream worlds).
             foreach (var b in _buildings.Where(x => x.isItemFilter || x.IsFixedSink))
                 Assert.IsTrue(string.IsNullOrEmpty(b.world), $"{b.id} is shared by every world");
