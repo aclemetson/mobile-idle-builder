@@ -233,9 +233,10 @@ jobs:
       # Read-only tools plus Write (for the report) and git history. No web access, no edits, nothing is pushed
       # (the checkout has no credentials). The JSON result holds the transcript summary; only cost and turn count
       # are printed, because logs on this public repo are public.
-      # Workload identity first: the job's GitHub OIDC token (audience https://api.anthropic.com) is exchanged
-      # for a short-lived Anthropic access token, inside this step only, and Claude Code sends it as a Bearer
-      # token. The ANTHROPIC_API_KEY secret is only a fallback when the federation variables are not set.
+      # Workload identity: Claude Code does the exchange itself (ANTHROPIC_FEDERATION_RULE_ID + _ORGANIZATION_ID +
+      # an identity-token file) and refreshes its access token, which lasts 10 minutes. The GitHub OIDC token it
+      # exchanges lasts only 5, so a background loop rewrites the file every 2 minutes for the length of the run.
+      # The ANTHROPIC_API_KEY secret is only a fallback when the federation variables are not set.
       - name: Run Claude
         timeout-minutes: 50
         env:
@@ -249,43 +250,57 @@ jobs:
           # Hard dollar cap per run: Console workspaces cap rate (tokens and requests per minute), not spend.
           MAX_BUDGET_USD: ${{ vars.AUDIT_MAX_BUDGET_USD || '5' }}
         run: |
-          set -uo pipefail
+          set +e -uo pipefail   # handle claude's exit code ourselves (the default shell is bash -e)
+          refresher=""
           if [ -n "$FEDERATION_RULE_ID" ]; then
-            jwt=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-              "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.anthropic.com" | jq -er .value) \
-              || { echo "::error::could not get a GitHub OIDC token (id-token: write missing?)"; exit 1; }
-            echo "::add-mask::$jwt"
-            request=$(jq -n --arg jwt "$jwt" --arg rule "$FEDERATION_RULE_ID" --arg org "$ORGANIZATION_ID" \
-              --arg sa "$SERVICE_ACCOUNT_ID" --arg ws "$WORKSPACE_ID" \
-              '{grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: $jwt,
-                federation_rule_id: $rule, organization_id: $org}
-               + (if $sa != "" then {service_account_id: $sa} else {} end)
-               + (if $ws != "" then {workspace_id: $ws} else {} end)')
-            exchange=$(curl -sS https://api.anthropic.com/v1/oauth/token -H "content-type: application/json" --data "$request")
-            token=$(jq -er '.access_token' <<<"$exchange") \
-              || { echo "::error::token exchange failed: $(jq -c '.error // {type: "no access_token"}' <<<"$exchange")"; exit 1; }
-            echo "::add-mask::$token"
-            echo "Workload identity: access token valid for $(jq -r '.expires_in // "?"' <<<"$exchange") s"
-            export ANTHROPIC_AUTH_TOKEN="$token"
-            unset FALLBACK_API_KEY
+            jwt_file="$RUNNER_TEMP/github-oidc.jwt"
+            fetch_jwt() {
+              curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+                "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.anthropic.com" \
+                | jq -er .value > "$jwt_file.tmp" && mv "$jwt_file.tmp" "$jwt_file"
+            }
+            fetch_jwt || { echo "::error::could not get a GitHub OIDC token (id-token: write missing?)"; exit 1; }
+            ( while sleep 120; do fetch_jwt || echo "::warning::GitHub OIDC token refresh failed"; done ) &
+            refresher=$!
+            export ANTHROPIC_FEDERATION_RULE_ID="$FEDERATION_RULE_ID"
+            export ANTHROPIC_ORGANIZATION_ID="$ORGANIZATION_ID"
+            export ANTHROPIC_IDENTITY_TOKEN_FILE="$jwt_file"
+            [ -n "$SERVICE_ACCOUNT_ID" ] && export ANTHROPIC_SERVICE_ACCOUNT_ID="$SERVICE_ACCOUNT_ID"
+            [ -n "$WORKSPACE_ID" ] && export ANTHROPIC_WORKSPACE_ID="$WORKSPACE_ID"
+            echo "Auth: workload identity (rule $FEDERATION_RULE_ID)"
           else
             export ANTHROPIC_API_KEY="$FALLBACK_API_KEY"
+            echo "Auth: API key fallback"
           fi
+          unset FALLBACK_API_KEY
+
           claude -p "$(cat audit-in/prompt.md)" \
             --model "$MODEL" \
             --max-turns "$MAX_TURNS" \
             --max-budget-usd "$MAX_BUDGET_USD" \
             --allowedTools "Read,Grep,Glob,Write,Bash(git log:*),Bash(git show:*),Bash(git diff:*),Bash(git blame:*)" \
             --disallowedTools "WebFetch,WebSearch,Edit,NotebookEdit" \
-            --output-format json > audit-out/claude.json
+            --output-format json > audit-out/claude.json 2> audit-out/claude.stderr
           code=$?
+          [ -n "$refresher" ] && kill "$refresher" 2>/dev/null
+          echo "claude exit code: $code"
+          # Errors are printed (they hold no report content); a successful run prints only turns and cost.
           python3 - <<'EOF'
-          import json
+          import json, pathlib
+          raw = pathlib.Path("audit-out/claude.json").read_text(errors="replace") if pathlib.Path("audit-out/claude.json").exists() else ""
           try:
-              u = json.load(open("audit-out/claude.json"))
-          except Exception as e:
-              print(f"no usable JSON result: {e}"); raise SystemExit(0)
-          print(f"subtype={u.get('subtype')} error={u.get('is_error')} turns={u.get('num_turns')} cost=${u.get('total_cost_usd', 0):.2f}")
+              u = json.loads(raw)
+          except ValueError:
+              print("no JSON result. stdout:", raw[:1500])
+              u = None
+          if u is not None:
+              cost = u.get("total_cost_usd") or 0
+              print(f"subtype={u.get('subtype')} error={u.get('is_error')} turns={u.get('num_turns')} cost=${cost:.2f}")
+              if u.get("is_error") or u.get("subtype") != "success":
+                  print("result:", str(u.get("result", ""))[:1500])
+          err = pathlib.Path("audit-out/claude.stderr")
+          if err.exists() and err.stat().st_size:
+              print("stderr:", err.read_text(errors="replace")[-3000:])
           EOF
           exit $code
 
