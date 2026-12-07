@@ -96,8 +96,24 @@ def usage_line(path: str | None) -> str:
     return ", ".join(parts)
 
 
-def post_discord(webhook: str, title: str, report: Path, run_url: str, usage: str) -> None:
-    content = f"**{title}** ({usage or 'usage n/a'}). Full report attached. Run: {run_url}"
+def audited_line(args: argparse.Namespace) -> str:
+    """Which branch and commit the report covers, and whether that is the open release branch or develop."""
+    if not args.ref:
+        return ""
+    short = (args.sha or "")[:9]
+    kind = {
+        "release": "the open release branch (newest code, not yet in `develop`)",
+        "develop": "no release branch is open (the last release was merged into `develop`)",
+        "pinned": "a branch pinned by the run or `AUDIT_REF`",
+    }.get(args.ref_kind or "", "")
+    line = f"Audited `{args.ref}`" + (f" at `{short}`" if short else "") + (f", {kind}" if kind else "")
+    if args.model:
+        line += f". Model: {args.model}" + (f" ({args.effort} effort)" if args.effort else "")
+    return line + "."
+
+
+def post_discord(webhook: str, title: str, report: Path, run_url: str, usage: str, audited: str = "") -> None:
+    content = f"**{title}** ({usage or 'usage n/a'}). {audited} Full report attached. Run: {run_url}"
     boundary = uuid.uuid4().hex
     payload = json.dumps({"content": content[:1900], "allowed_mentions": {"parse": []}})
     body = (
@@ -120,12 +136,13 @@ def cmd_publish(args: argparse.Namespace) -> int:
         raise SystemExit(f"no report at {report}: the Claude step wrote nothing")
     usage = usage_line(args.usage)
     title = title_for(args.focus)
+    audited = audited_line(args)
 
     if args.focus == "security":
         webhook = os.environ.get("DISCORD_STAFF_WEBHOOK", "")
         if not webhook:
             raise SystemExit("DISCORD_STAFF_WEBHOOK is not set; refusing to publish a security report anywhere public")
-        post_discord(webhook, title, report, args.run_url, usage)
+        post_discord(webhook, title, report, args.run_url, usage, audited)
         print("security report posted to the staff channel")
         return 0
 
@@ -135,7 +152,11 @@ def cmd_publish(args: argparse.Namespace) -> int:
     header = (f"_Updated by the nightly audit ({usage or 'usage n/a'}). [Run]({args.run_url}). "
               f"Reply in a comment to dismiss or explain a finding (e.g. `2: intended`); the next run on this "
               f"focus reads your comments._\n\n")
-    body = header + text
+    if audited:
+        header += f"**{audited}**\n\n"
+    # The plan job reads this marker to skip a scheduled run when the branch has not moved since this report.
+    marker = f"<!-- audited-sha: {args.sha} -->\n" if args.sha else ""
+    body = marker + header + text
 
     gh("label", "create", LABEL, "--color", "5319e7", "--force",
        "--description", "Nightly Claude code audit (tools/nightly-audit)")
@@ -162,6 +183,11 @@ def main() -> int:
     p.add_argument("--report", required=True)
     p.add_argument("--run-url", required=True)
     p.add_argument("--usage")
+    p.add_argument("--ref", help="audited branch")
+    p.add_argument("--ref-kind", choices=["release", "develop", "pinned"])
+    p.add_argument("--sha", help="audited commit (full SHA)")
+    p.add_argument("--model")
+    p.add_argument("--effort")
     args = ap.parse_args()
     return cmd_notes(args) if args.cmd == "notes" else cmd_publish(args)
 

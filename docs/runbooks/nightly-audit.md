@@ -19,8 +19,9 @@ cannot judge.
 
 ## How a run works
 
-1. `plan` picks the focus (or the `focus` input of a manual run) and the branch (`ref` input, else the `AUDIT_REF`
-   variable, else `develop`).
+1. `plan` picks the focus (or the `focus` input of a manual run), the branch (`ref` input, else the `AUDIT_REF`
+   variable, else the newest `release/*`, else `develop`), the model and effort, and whether to skip an unchanged
+   branch. It does not run at all on a schedule while `AUDIT_ENABLED` is `false`.
 2. Tuesday and Wednesday: `auditor` runs on `server-windows`. It checks the branch out, adds
    `com.unity.project-auditor` 1.0.2 (it ships with the 6000.3 editor) and `tools/nightly-audit/unity/` to that
    checkout for the run only, runs Unity in batchmode for Android, and uploads `project-auditor.json` (3-day
@@ -81,10 +82,31 @@ created in the same workspace, `gh secret set ANTHROPIC_API_KEY`).
 
 | Variable | Default | Use |
 |---|---|---|
-| `AUDIT_MODEL` | `claude-opus-5-5` | `claude-sonnet-5-5` halves the cost at some loss of judgement |
+| `AUDIT_ENABLED` | unset (on) | **kill switch**: `gh variable set AUDIT_ENABLED --body false` stops the scheduled runs; `--body true` (or `gh variable delete AUDIT_ENABLED`) turns them back on. Manual runs still work while it is off |
+| `AUDIT_MODEL` | per focus (below) | one model for every focus, overriding the table |
+| `AUDIT_EFFORT` | per focus (below) | one effort level (`low` to `xhigh`) for every focus |
 | `AUDIT_MAX_TURNS` | `80` | lower to cap a run's length |
 | `AUDIT_MAX_BUDGET_USD` | `5` | hard dollar cap per run on the Console paths (Claude Code `--max-budget-usd`); 7 runs a week at the cap is about $150 a month at most. Ignored on the Max plan token |
-| `AUDIT_REF` | `develop` | audit the live integration branch instead |
+| `AUDIT_REF` | newest `release/*`, else `develop` | pin one branch instead |
+
+**Model and effort per focus** (the table in the `plan` job; chosen 2026-12-07 to save Max usage). Opus 5.5 where
+the judgement is hardest, Sonnet 5.5 (about half the usage) elsewhere, lower effort on the mechanical nights:
+
+| Focus | Model | Effort |
+|---|---|---|
+| security | `claude-opus-5-5` | high |
+| performance, cleanliness, tests, docs-drift | `claude-sonnet-5-5` | medium |
+| unused-files, ci-deps | `claude-sonnet-5-5` | low |
+
+A busy model falls back to the other one (`--fallback-model`). To compare models on one focus without touching the
+issue: `gh workflow run nightly-audit.yml -f focus=docs-drift -f model=claude-opus-5-5 -f publish=false`; the
+report is in the run's summary (never for security, which is not printed anywhere public).
+
+**Which branch.** Work lands in a `release/*` branch before `develop`, so the audit reads the newest `release/*`
+(version order) while one is open, and `develop` right after a release is merged and none is. The report's header
+says which, with the commit. A scheduled run is **skipped** when that commit is the one its focus last reported on
+(the issue body carries it in an `audited-sha` comment), so a quiet week uses nothing; security always runs. Nothing
+needs to be pushed nightly for the audit to be useful.
 
 ### 3. First runs
 
@@ -99,8 +121,9 @@ project for Android (expect 20+ minutes).
 
 **On the Max plan token** there is no per-run bill: each run uses part of the owner's Max usage allowance. The
 dollar figure in a report's header is then Claude Code's API-equivalent estimate, not a charge; use it to judge how
-heavy a focus is. If the nightly runs crowd out daytime work, lower `AUDIT_MAX_TURNS` or set `AUDIT_MODEL` to
-`claude-sonnet-5-5`.
+heavy a focus is. If the nightly runs crowd out daytime work, lower `AUDIT_MAX_TURNS` or `AUDIT_EFFORT`, or turn
+the schedule off with `AUDIT_ENABLED=false`. Baseline: docs-drift on Opus 5.5 (2026-12-07) took 87 turns, about 8
+minutes, $9.16 API-equivalent.
 
 **On the Console paths:** Opus 5.5 is $4 per million input tokens and $20 per million output; most of a run is cached input (reading files).
 Each report's header shows the turns and the dollar cost of that run, so the real figure is visible from the first
