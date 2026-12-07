@@ -26,6 +26,12 @@ Project rules for AI coding agents (Claude Code loads this file automatically). 
 - Fix any tests that break as a result of your changes, including previously-passing regression tests
 - Use the `commit-unity` skill for the full test → commit → push → PR workflow
 
+## Media Stays Local
+- Only what the game ships lives in the repo, under `Assets/` (and `Packages/`). Concept renders, store/social images, video, audio, Blender files, spreadsheets and other media made anywhere else stay on the machine that made them (proprietary work in progress, and repo size)
+- `.gitignore` ignores media extensions outside `Assets/`, and every `renders/`, `out/` and `local/` folder; `scripts/ci/check_media.py` fails the PR if one is tracked anyway. Never `git add -f` media
+- Content tools commit their code and templates only; their content (post text, video scripts, footage) goes in the tool's `local/` folder
+- Docs link published copies (the studio press kit on clemteksoftworks.com) instead of repo files
+
 ## Unity Project Conventions
 - Always verify MonoBehaviour subclasses call `base.Awake()` when overriding Awake (recurring source of bugs)
 - Check that new components/services are actually instantiated in the scene and serialized fields are wired before declaring done
