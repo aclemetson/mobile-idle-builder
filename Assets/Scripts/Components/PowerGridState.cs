@@ -13,7 +13,7 @@ namespace MobileIdleBuilder
         public float Supply;
         /// <summary>Total eV demanded by all connected consumers (after manager PowerDiscount).</summary>
         public float Draw;
-        /// <summary>Supply/Draw ratio applied to connected consumers: 1 when supply meets demand, else Supply/Draw.</summary>
+        /// <summary>The lowest grid's Supply/Draw ratio (each grid throttles its own consumers, #831); 1 when every grid has enough.</summary>
         public float Ratio;
         /// <summary>Number of consumers within range of a generator.</summary>
         public int   ConnectedCount;
@@ -23,5 +23,7 @@ namespace MobileIdleBuilder
         public int   TotalNodeCount;
         /// <summary>Number of power nodes that chain back to a generator (IsGridLinked). Generators are always linked; stranded relays are not.</summary>
         public int   LinkedNodeCount;
+        /// <summary>Grids whose draw is more than their supply (#831): a brownout even when the totals look fine.</summary>
+        public int   ShortGridCount;
     }
 }

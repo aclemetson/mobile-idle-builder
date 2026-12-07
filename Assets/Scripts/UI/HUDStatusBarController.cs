@@ -39,6 +39,7 @@ namespace MobileIdleBuilder
         private float _lastPowerDraw          = -1f;
         private float _lastPowerSupply        = -1f;
         private int   _lastDisconnected       = -1;
+        private int   _lastShortGrids;
         private bool  _lastPrestigeAvailable  = false;
         private long  _lastHeldPC             = long.MinValue;
         private long  _lastCrystals           = long.MinValue;
@@ -172,12 +173,15 @@ namespace MobileIdleBuilder
 
             if (Mathf.Approximately(state.Draw, _lastPowerDraw) &&
                 Mathf.Approximately(state.Supply, _lastPowerSupply) &&
-                state.DisconnectedCount == _lastDisconnected) return;
+                state.DisconnectedCount == _lastDisconnected &&
+                state.ShortGridCount == _lastShortGrids) return;
+            _lastShortGrids   = state.ShortGridCount;
             _lastPowerDraw    = state.Draw;
             _lastPowerSupply  = state.Supply;
             _lastDisconnected = state.DisconnectedCount;
 
-            bool brownout = state.Draw > state.Supply + 0.001f;
+            // A grid short of power browns out even when the totals look fine: grids don't share (#831).
+            bool brownout = state.Draw > state.Supply + 0.001f || state.ShortGridCount > 0;
             bool warn     = brownout || state.DisconnectedCount > 0;
 
             string text = HudText.FormatPowerLabel(state.Draw, state.Supply);

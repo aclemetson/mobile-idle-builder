@@ -682,8 +682,9 @@ namespace MobileIdleBuilder
             if (next.HasValue)
             {
                 if (so.isPowerSource)
+                    // Generators grow their eV, not their reach (#831): a Power Relay carries power further.
                     descText = next.Value.outputEV > 0f
-                        ? Loc.Ui("→ {0:0.#} eV  ·  {1:0.#} tiles", next.Value.outputEV, next.Value.influenceRadiusTiles)
+                        ? Loc.Ui("→ {0:0.#} eV", next.Value.outputEV)
                         : Loc.Ui("→ {0:0.#} tiles coverage", next.Value.influenceRadiusTiles);
                 else
                     descText = Loc.Ui("{0:F1}× production speed", next.Value.outputRate);

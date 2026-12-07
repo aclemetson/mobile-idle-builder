@@ -6,19 +6,19 @@ using Unity.Mathematics;
 namespace MobileIdleBuilder
 {
     /// <summary>
-    /// Proximity power grid with a single shared eV pool and range-limited node-to-node connectivity.
+    /// Proximity power grids: every group of nodes linked to each other is its own grid with its own eV (#831).
     ///
     /// Each frame:
     ///   1. Clamps every PowerNodeData.CurrentEV to [0, MaxEV] (legacy contract, kept for tests).
     ///   2. Gathers every power node (PowerNodeData + GridPosition) into footprint boxes.
-    ///   3. Connectivity flood: a node is grid-linked if it is a generator (MaxEV &gt; 0) or chains, link by
-    ///      link, to one. Two nodes link when within max(LinkRadiusA, LinkRadiusB) of each other. Writes
-    ///      each node's PowerNodeData.IsGridLinked and sums supply from linked generators.
+    ///   3. Grids: nodes chain into groups (two link when within max(LinkRadiusA, LinkRadiusB) of each other).
+    ///      A group with a generator (MaxEV &gt; 0) is a live grid with supply = its generators' eV. Writes each
+    ///      node's PowerNodeData.IsGridLinked (in a live grid).
     ///   4. For each consumer (PowerConsumer + PowerStatus): connected if its footprint is within the
-    ///      influence radius of any LINKED node. Effective draw = DrawEV x AppliedPowerMult (manager
-    ///      PowerDiscount). Connected consumers add to global draw.
-    ///   5. ratio = draw &lt;= supply ? 1 : supply/draw. Each consumer's ThrottleRatio = connected ? ratio : 0.
-    ///   6. Writes the PowerGridState singleton for the HUD.
+    ///      influence radius of a node in a live grid (two grids: the one with more supply). Working consumers
+    ///      (<see cref="WorkDemand"/>, #828) add DrawEV x AppliedPowerMult (manager PowerDiscount) to that grid.
+    ///   5. Each grid's ratio = draw &lt;= supply ? 1 : supply/draw; a consumer gets its grid's ratio, 0 unconnected.
+    ///   6. Writes the PowerGridState singleton for the HUD (totals, worst ratio, grids short of power).
     ///
     /// Runs before ProductionSystem so crafting reads fresh power state in the same frame.
     /// </summary>
@@ -31,6 +31,7 @@ namespace MobileIdleBuilder
         {
             public int   MinX, MinY, MaxX, MaxY;
             public float Radius;
+            public int   Grid;     // index of the node's grid (#831)
         }
 
         private struct NodeBox
@@ -93,48 +94,59 @@ namespace MobileIdleBuilder
                 });
             }
 
-            // ---- 3. Connectivity flood + supply --------------------------------
-            // A node is grid-linked if it is a generator or chains (within max link range) to one.
-            // Only linked nodes provide consumer coverage; supply sums the linked generators.
+            // ---- 3. Grids: nodes chained link by link (#831) -------------------
+            // Each group of linked nodes is its own grid with its own supply. A grid is live if it holds a
+            // generator; only live grids cover consumers. Two generators that can't reach each other don't share.
             int nodeCount = allNodes.Length;
-            var linked = new NativeArray<bool>(nodeCount, Allocator.Temp);
+            var comp  = new NativeArray<int>(nodeCount, Allocator.Temp);
+            var stack = new NativeList<int>(8, Allocator.Temp);
+            for (int i = 0; i < nodeCount; i++) comp[i] = -1;
+            int gridCount = 0;
             for (int i = 0; i < nodeCount; i++)
-                linked[i] = allNodes[i].IsGenerator;
-
-            bool changed = true;
-            while (changed)
             {
-                changed = false;
-                for (int i = 0; i < nodeCount; i++)
+                if (comp[i] >= 0) continue;
+                comp[i] = gridCount;
+                stack.Clear();
+                stack.Add(i);
+                while (stack.Length > 0)
                 {
-                    for (int j = i + 1; j < nodeCount; j++)
+                    int a = stack[stack.Length - 1];
+                    stack.RemoveAt(stack.Length - 1);
+                    for (int j = 0; j < nodeCount; j++)
                     {
-                        if (linked[i] == linked[j]) continue;
-                        if (NodesLinked(allNodes[i], allNodes[j]))
-                        {
-                            linked[i] = true;
-                            linked[j] = true;
-                            changed   = true;
-                        }
+                        if (comp[j] >= 0 || !NodesLinked(allNodes[a], allNodes[j])) continue;
+                        comp[j] = gridCount;
+                        stack.Add(j);
                     }
                 }
+                gridCount++;
             }
 
-            var   gens          = new NativeList<GenBox>(8, Allocator.Temp);
-            float supply        = 0f;
-            int   linkedNodes   = 0;
-            var   nodeLookup    = SystemAPI.GetComponentLookup<PowerNodeData>(false);
+            var gridSupply = new NativeArray<float>(math.max(gridCount, 1), Allocator.Temp);
+            var gridLive   = new NativeArray<bool>(math.max(gridCount, 1), Allocator.Temp);
+            var gridDraw   = new NativeArray<float>(math.max(gridCount, 1), Allocator.Temp);
+            for (int i = 0; i < nodeCount; i++)
+            {
+                gridSupply[comp[i]] += allNodes[i].MaxEV;
+                if (allNodes[i].IsGenerator) gridLive[comp[i]] = true;
+            }
+
+            var   gens        = new NativeList<GenBox>(8, Allocator.Temp);
+            float supply      = 0f;
+            int   linkedNodes = 0;
+            var   nodeLookup  = SystemAPI.GetComponentLookup<PowerNodeData>(false);
 
             for (int i = 0; i < nodeCount; i++)
             {
-                var n = allNodes[i];
+                var  n    = allNodes[i];
+                bool live = gridLive[comp[i]];
 
                 // Persist the connectivity result so the HUD/inspector/overlay can read it per node.
                 var data = nodeLookup[n.E];
-                data.IsGridLinked = linked[i];
+                data.IsGridLinked = live;
                 nodeLookup[n.E] = data;
 
-                if (!linked[i]) continue;
+                if (!live) continue;
 
                 linkedNodes++;
                 supply += n.MaxEV;
@@ -144,16 +156,18 @@ namespace MobileIdleBuilder
                     MinY   = n.MinY,
                     MaxX   = n.MaxX,
                     MaxY   = n.MaxY,
-                    Radius = n.Radius
+                    Radius = n.Radius,
+                    Grid   = comp[i]
                 });
             }
 
-            // ---- 4. Connection + global draw -----------------------------------
+            // ---- 4. Connection + per-grid draw ---------------------------------
             float draw = 0f;
             int   connectedCount = 0;
             int   disconnectedCount = 0;
             // Only a working building draws (#828): off, idle and blocked ones leave their power to the rest.
-            var work = WorkDemand.Get(ref state);
+            var work     = WorkDemand.Get(ref state);
+            var gridOf   = new NativeHashMap<Entity, int>(64, Allocator.Temp);
 
             foreach (var (consumer, status, pos, entity) in
                      SystemAPI.Query<RefRO<PowerConsumer>, RefRW<PowerStatus>, RefRO<GridPosition>>()
@@ -168,17 +182,21 @@ namespace MobileIdleBuilder
                     h = fp.Height;
                 }
 
-                bool connected = IsWithinAnyGenerator(gens, cell.x, cell.y, cell.x + w - 1, cell.y + h - 1);
+                int grid = CoveringGrid(gens, gridSupply, cell.x, cell.y, cell.x + w - 1, cell.y + h - 1);
+                bool connected = grid >= 0;
                 status.ValueRW.IsConnected = (byte)(connected ? 1 : 0);
 
                 if (connected)
                 {
                     connectedCount++;
+                    gridOf[entity] = grid;
                     if (!work.Wants(entity)) continue;
                     float powerMult = SystemAPI.HasComponent<ManagerAssignmentData>(entity)
                         ? SystemAPI.GetComponent<ManagerAssignmentData>(entity).AppliedPowerMult
                         : 1f;
-                    draw += consumer.ValueRO.DrawEV * powerMult;
+                    float d = consumer.ValueRO.DrawEV * powerMult;
+                    gridDraw[grid] += d;
+                    draw += d;
                 }
                 else
                 {
@@ -186,12 +204,18 @@ namespace MobileIdleBuilder
                 }
             }
 
-            float ratio = (draw <= supply || draw <= 0f) ? 1f : supply / draw;
-
-            // ---- 5. Apply throttle ratio ---------------------------------------
-            foreach (var status in SystemAPI.Query<RefRW<PowerStatus>>())
+            // ---- 5. Apply each grid's throttle ratio ---------------------------
+            int   shortGrids = 0;
+            float worst      = 1f;
+            for (int g = 0; g < gridCount; g++)
             {
-                status.ValueRW.ThrottleRatio = status.ValueRO.IsConnected != 0 ? ratio : 0f;
+                float r = GridRatio(gridSupply[g], gridDraw[g]);
+                if (r < 0.999f) { shortGrids++; worst = math.min(worst, r); }
+            }
+            foreach (var (status, entity) in SystemAPI.Query<RefRW<PowerStatus>>().WithEntityAccess())
+            {
+                status.ValueRW.ThrottleRatio = status.ValueRO.IsConnected != 0 && gridOf.TryGetValue(entity, out int g)
+                    ? GridRatio(gridSupply[g], gridDraw[g]) : 0f;
             }
 
             // ---- 6. Publish grid state -----------------------------------------
@@ -199,17 +223,27 @@ namespace MobileIdleBuilder
             {
                 Supply            = supply,
                 Draw              = draw,
-                Ratio             = ratio,
+                Ratio             = worst,
                 ConnectedCount    = connectedCount,
                 DisconnectedCount = disconnectedCount,
                 TotalNodeCount    = nodeCount,
-                LinkedNodeCount   = linkedNodes
+                LinkedNodeCount   = linkedNodes,
+                ShortGridCount    = shortGrids
             });
 
             gens.Dispose();
             allNodes.Dispose();
-            linked.Dispose();
+            comp.Dispose();
+            stack.Dispose();
+            gridSupply.Dispose();
+            gridLive.Dispose();
+            gridDraw.Dispose();
+            gridOf.Dispose();
         }
+
+        /// <summary>A grid's speed: 1 when its supply meets its draw, else supply/draw.</summary>
+        public static float GridRatio(float supply, float draw) =>
+            (draw <= supply || draw <= 0f) ? 1f : supply / draw;
 
         /// <summary>
         /// True if two power nodes are within grid-connection range of each other: distance within
@@ -241,22 +275,24 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>
-        /// True if the consumer rectangle [cMinX..cMaxX] x [cMinY..cMaxY] overlaps the circular power area
-        /// of ANY generator. The power area is a circle centred on the generator footprint with radius
-        /// Rc = InfluenceRadius + half its larger dimension; a consumer connects if any part of its
-        /// footprint SQUARE (each cell spans +/-0.5) touches that circle. Managed mirror:
+        /// The grid whose power area reaches the consumer rectangle [cMinX..cMaxX] x [cMinY..cMaxY], or -1. The power
+        /// area is a circle centred on a node's footprint with radius Rc = InfluenceRadius + half its larger
+        /// dimension; a consumer is reached if any part of its footprint SQUARE (each cell spans +/-0.5) touches it.
+        /// Reached by two grids, it joins the one with more supply. Managed mirror of the circle test:
         /// <see cref="PowerCoverageMath.FootprintWithinRadius"/> (keep the two in sync).
         /// </summary>
-        private static bool IsWithinAnyGenerator(NativeList<GenBox> gens,
-                                                 int cMinX, int cMinY, int cMaxX, int cMaxY)
+        private static int CoveringGrid(NativeList<GenBox> gens, NativeArray<float> gridSupply,
+                                        int cMinX, int cMinY, int cMaxX, int cMaxY)
         {
             float tMinWX = cMinX - 0.5f, tMaxWX = cMaxX + 0.5f;
             float tMinWY = cMinY - 0.5f, tMaxWY = cMaxY + 0.5f;
+            int best = -1;
 
             for (int i = 0; i < gens.Length; i++)
             {
                 var g = gens[i];
                 if (g.Radius <= 0f) continue;
+                if (best >= 0 && (g.Grid == best || gridSupply[g.Grid] <= gridSupply[best])) continue;
 
                 float srcW = g.MaxX - g.MinX + 1;
                 float srcH = g.MaxY - g.MinY + 1;
@@ -266,9 +302,9 @@ namespace MobileIdleBuilder
 
                 float dx = math.max(0f, math.max(tMinWX - ccx, ccx - tMaxWX));
                 float dy = math.max(0f, math.max(tMinWY - ccy, ccy - tMaxWY));
-                if (dx * dx + dy * dy <= rc * rc) return true;
+                if (dx * dx + dy * dy <= rc * rc) best = g.Grid;
             }
-            return false;
+            return best;
         }
     }
 }
