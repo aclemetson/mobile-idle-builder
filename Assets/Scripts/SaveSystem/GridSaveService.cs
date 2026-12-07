@@ -622,6 +622,8 @@ namespace MobileIdleBuilder
 
         // Steady-state crafts a second of each fed building on the active site, from the last snapshot (WorldPrimer).
         readonly Dictionary<BuildingSaveData, float> _activeCraftRates = new();
+        /// <summary>The active site's per-building crafts a second from the last snapshot (IdleParityProbe).</summary>
+        public IReadOnlyDictionary<BuildingSaveData, float> ActiveCraftRates => _activeCraftRates;
 
         // ── Belt priming (continuous-motion illusion) ─────────────────────────
 
