@@ -531,6 +531,7 @@ namespace MobileIdleBuilder
         private void OpenStatsPanel()
         {
             CloseAllPanels();
+            _stats?.ResetWorldTab();
             _stats?.Refresh();
             SetElementVisible(_statsPanel, true);
             _stats?.StartTicker();
