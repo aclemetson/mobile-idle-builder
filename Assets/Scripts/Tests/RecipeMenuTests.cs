@@ -49,6 +49,29 @@ namespace MobileIdleBuilder.Tests
             CollectionAssert.Contains(RecipeMenu.Tabs, RecipeMenu.TabOf(null));
         }
 
+        [TestCase(1, "light")]     [TestCase(10, "light")]       // H .. Ne
+        [TestCase(11, "stellar")]  [TestCase(26, "stellar")]     // Na .. Fe
+        [TestCase(27, "spallation")] [TestCase(80, "spallation")] // Co .. Hg
+        [TestCase(81, "heavy")]    [TestCase(94, "heavy")]       // Tl .. Pu
+        [TestCase(95, "synthetic")] [TestCase(118, "synthetic")] // Am .. Og
+        public void Elements_SplitByHowTheyAreMade(int z, string group) =>
+            Assert.AreEqual(group, RecipeMenu.ElementGroupOf(z));
+
+        [Test]
+        public void EveryElementGroup_IsASubTab()
+        {
+            for (int z = 1; z <= 118; z++)
+                CollectionAssert.Contains(RecipeMenu.ElementGroups, RecipeMenu.ElementGroupOf(z), z.ToString());
+        }
+
+        [Test]
+        public void HideLocked_DropsOnlyCardsWithNoUnlockedMethod()
+        {
+            Assert.IsTrue(RecipeMenu.ShowCard(anyMethodUnlocked: true, hideLocked: true));
+            Assert.IsFalse(RecipeMenu.ShowCard(anyMethodUnlocked: false, hideLocked: true), "known from an earlier run, locked now");
+            Assert.IsTrue(RecipeMenu.ShowCard(anyMethodUnlocked: false, hideLocked: false), "switch off: locked cards show");
+        }
+
         [Test]
         public void MethodTitle_SaysWhereAndHow()
         {

@@ -320,6 +320,9 @@ namespace MobileIdleBuilder
                     if (outBuf.Length > 0)
                     {
                         ReadOutputMult(_inspectorEntity, out float cOutMult, out float cSpeed);
+                        // Powered collectors (Nucleon Harvester, Deuterium Extractor) earn at the grid's throttle.
+                        if (_em.HasComponent<PowerStatus>(_inspectorEntity))
+                            cSpeed *= _em.GetComponentData<PowerStatus>(_inspectorEntity).ThrottleRatio;
                         AddInspectorRow(_inspectorInfo, CollectorValueLine(
                             ItemValue.CollectorPerSecond(SurplusSale.DemonPrice(outBuf[0].ItemID), col.OutputRate,
                                                          cOutMult, cSpeed)));

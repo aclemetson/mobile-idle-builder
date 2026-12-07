@@ -184,6 +184,7 @@ namespace MobileIdleBuilder
             _portQuery = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<PlacedPortData>());
             _effectsQuery = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ResearchEffects>());
             _clockQuery   = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<FactoryClock>());
+            BeltIntakeLog.Clear();   // anything logged before the first visual pass has no visual to hand over
             _queriesReady = true;
         }
 
@@ -207,6 +208,7 @@ namespace MobileIdleBuilder
             _baseScale.Clear();
             _labels.Clear();
             TailDeliveryLog.Clear();   // scene reload (e.g. prestige): the next layout starts fresh
+            BeltIntakeLog.Clear();
             _spawnedBelts.Clear();
             _itemSpheres.Clear();
             _itemSpriteIds.Clear();
@@ -255,6 +257,7 @@ namespace MobileIdleBuilder
             if (!_queriesReady) return;
             UpdateBeltPhase();
             RedrawTailsIfDeliveryChanged();
+            ProcessIntakes();
             if (_itemQuery.IsEmpty)
             {
                 // No belts left: drop any item visuals still showing.
@@ -383,6 +386,71 @@ namespace MobileIdleBuilder
             }
             foreach (var slot in toRemove) { _itemSpheres.Remove(slot); _itemSpriteIds.Remove(slot); }
         }
+
+        // ----------------------------------------------------------------
+        // Intakes: an item that went into a building keeps its own visual, handed to ItemIntakeAnimator
+        // ----------------------------------------------------------------
+
+        private readonly List<BeltTick.Intake> _intakes = new();
+
+        // Runs before the slot pass, so each removed item's visual is still where it was last drawn. Each intake
+        // mirrors the tick's RemoveAt: its slot's visual leaves, and the visuals behind it move up one slot, so they
+        // keep following their own items instead of popping.
+        private void ProcessIntakes()
+        {
+            if (BeltIntakeLog.Count == 0) return;
+            BeltIntakeLog.Drain(_intakes);
+            var animator = ItemIntakeAnimator.Instance;
+            for (int i = 0; i < _intakes.Count; i++)
+            {
+                var it   = _intakes[i];
+                var slot = (it.Segment, it.Index);
+                GameObject go = null;
+                if (_itemSpheres.TryGetValue(slot, out var shown))
+                {
+                    int shownId = _itemSpriteIds.TryGetValue(slot, out int id) ? id : -1;
+                    _itemSpheres.Remove(slot);
+                    _itemSpriteIds.Remove(slot);
+                    if (shownId == it.ItemID) go = shown;
+                    else ReleaseItemVisual(shownId, shown);
+                }
+                ShiftSlotsDown(_itemSpheres, it.Segment, it.Index);
+                ShiftSlotsDown(_itemSpriteIds, it.Segment, it.Index);
+
+                if (animator != null && animator.Launch(this, go, it)) continue;
+                if (go != null) ReleaseIntakeVisual(it.ItemID, go);
+            }
+            _intakes.Clear();
+        }
+
+        /// <summary>
+        /// After the item at <paramref name="removedIndex"/> left <paramref name="segment"/>'s buffer, moves the keys of
+        /// the slots behind it down by one, as RemoveAt moved the items. Slots are contiguous (the visual pass fills
+        /// every index), so it stops at the first gap.
+        /// </summary>
+        internal static void ShiftSlotsDown<T>(Dictionary<(Entity, int), T> map, Entity segment, int removedIndex)
+        {
+            for (int k = removedIndex + 1; map.Remove((segment, k), out var value); k++)
+                map[(segment, k - 1)] = value;
+        }
+
+        /// <summary>The size <paramref name="go"/> is drawn at on a belt (before stream-stack scaling).</summary>
+        internal Vector3 BaseScaleOf(GameObject go) =>
+            go != null && _baseScale.TryGetValue(go, out var s) ? s : (go != null ? go.transform.localScale : Vector3.one);
+
+        /// <summary>Returns an item visual that played an intake: its belt size back, then into the pool.</summary>
+        internal void ReleaseIntakeVisual(int itemId, GameObject go)
+        {
+            if (go == null) return;
+            go.transform.localScale = BaseScaleOf(go);
+            BeltItemVisuals.SetStackAura(go, 1, go.transform.localScale.x);
+            ReleaseItemVisual(itemId, go);
+        }
+
+        /// <summary>The parent every item visual is drawn under (the grid).</summary>
+        internal Transform ItemParent => gridRenderer != null ? gridRenderer.transform : transform;
+
+        internal float CellSize => gridRenderer != null ? gridRenderer.CellSize : 1f;
 
         /// <summary>Advances the global <c>_BeltPhase</c> at the current conveyor speed (see <see cref="BeltPhaseId"/>).</summary>
         private void UpdateBeltPhase()

@@ -1868,9 +1868,15 @@
     {"key": "ui.molecules", "text": "Moléculas", "src": "Molecules"},
     {"key": "ui.materials", "text": "Materiales", "src": "Materials"},
     {"key": "ui.life", "text": "Vida", "src": "Life"},
+    {"key": "ui.light", "text": "Ligeros", "src": "Light"},
+    {"key": "ui.stellar", "text": "Estelares", "src": "Stellar"},
+    {"key": "ui.spallation", "text": "Espalación", "src": "Spallation"},
+    {"key": "ui.heavy", "text": "Pesados", "src": "Heavy"},
+    {"key": "ui.synthetic", "text": "Sintéticos", "src": "Synthetic"},
     {"key": "ui.craft_from_the_menu", "text": "Crear desde el menú", "src": "Craft from the menu"},
     {"key": "ui.from_the_menu", "text": "Desde el menú", "src": "From the menu"},
     {"key": "ui.0_ways_to_make", "text": "{0} formas de crear", "src": "{0} ways to make"},
+    {"key": "ui.hide_locked", "text": "Ocultar bloqueados", "src": "Hide locked"},
     {"key": "ui.no_recipes_available", "text": "No hay recetas disponibles.", "src": "No recipes available."},
     {"key": "ui.place_0_to_craft_this", "text": "Para crear esto, coloca {0}", "src": "Place {0} to craft this"},
     {"key": "ui.needs_0", "text": " · necesita {0}", "src": " · needs {0}"},
@@ -1998,6 +2004,6 @@
     {"key": "item.neutron_flux.codex", "text": "Un haz de neutrones libres arrancados del berilio. Una carga impulsa cuatro pasos de espalación o de reproducción. Las fuentes de espalación reales disparan protones contra blancos pesados para obtener justo esto.", "src": "A beam of free neutrons, knocked out of Beryllium. One charge drives four spallation or breeding steps. Real spallation sources fire protons at heavy targets to make exactly this."},
     {"key": "item.tungsten_wall.codex", "text": "Una placa de tungsteno blindada con molibdeno que da la cara al plasma. Los reactores de fusión reales recubren sus paredes más calientes con tungsteno, el metal con el punto de fusión más alto.", "src": "A plasma-facing tile of Tungsten armoured with Molybdenum. Real fusion reactors line their hottest walls with Tungsten, the metal with the highest melting point."},
     {"key": "item.control_rod.codex", "text": "El boro absorbe neutrones; las aleaciones de plata le dan forma. Las barras entran y salen del núcleo de un reactor para mantener estable la reacción en cadena.", "src": "Boron soaks up neutrons; Silver alloys hold it in shape. Rods slide in and out of a reactor core to keep the chain reaction steady."},
-    {"key": "item.plasma.codex", "text": "Hidrógeno calentado por luz gamma hasta que sus electrones salen despedidos: un gas brillante de núcleos desnudos. Las capas en combustión de Carbono, Oxígeno y Neón solo se encienden dentro de él.", "src": "Hydrogen heated by gamma light until its electrons fly off: a glowing gas of bare nuclei. Burning shells of Carbon, Oxygen and Neon only light up inside it."}
+    {"key": "item.plasma.codex", "text": "Hidrógeno calentado por luz gamma hasta que sus electrones salen despedidos: una sopa brillante de protones desnudos y electrones libres, ya no unidos en átomos. Las capas en combustión de Carbono, Oxígeno y Neón solo se encienden dentro de él.", "src": "Hydrogen heated by gamma light until its electrons fly off: a glowing soup of bare protons and free electrons, no longer bound into atoms. Burning shells of Carbon, Oxygen and Neon only light up inside it."}
   ]
 }

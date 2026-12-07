@@ -244,6 +244,20 @@ under a child whose local Y points at the camera (`Toward`), so they turn in the
 - `BeltParticle.shader` now serves molecules, diatomic bond sticks and the frost droplet; `ElectronCloud.shader` the stream-stack auras.
 - **Particle menu icons** are renders of these visuals (`MobileIdleBuilder/Generate Particle Icons`, `ParticleIconRenderer`: drawn on black, glow becomes alpha, written over `Assets/Art/Icons/Elements/{id}.png`). Molecules and feedstocks use `Generate Molecule Icons`, and elements and isotopes use `Generate Atom Icons` (2026-12-01: the Recipes panel's Elements tab shows the atom the player sees on the belt). Every rendered id is listed in `Assets/Art/Icons/rendered_icons.txt`, and `ElementIconGenerator` skips them. Re-run the matching menu, then Import Game Data, after changing a belt visual or adding an item.
 - **Chemistry feedstocks (2026-11-27):** the mined raw resources reuse the Physics atoms (`BeltItemVisuals.Feedstocks`, `BuildFeedstock`): `graphite` is the carbon atom; `hydrogen_gas`, `oxygen_gas` and `nitrogen_gas` are two atoms side by side, outer shells overlapping (nuclei `DiatomicSpacing` = 1.4 ring radii apart), the pair shrunk to `DiatomicWidth` 0.40 tiles, joined by electron-teal bond sticks, one per shared pair (H-H 1, O=O 2, N≡N 3, `BondMesh`, `BondGap` 0.03). Facing Camera, like atoms. Other Chemistry minerals (sulfur, phosphorus, salts) keep their icon tiles.
+- **Items going into buildings (2026-12-07):** an item never vanishes on the belt. `ConveyorSystem` logs each item a
+  building takes (`BeltTick.Intake`: segment, buffer index at removal, building, cell, direction, kind Deliver / Sold /
+  SoldAtMouth) into `BeltIntakeLog`; `ConveyorVisualizer.ProcessIntakes` (before the slot pass) detaches that slot's
+  visual and shifts the later slots' keys down (`ShiftSlotsDown`) so the items behind keep their visuals, then hands it to
+  `ItemIntakeAnimator` (self-creating): 0.5 s slide to the footprint centre (`BuildingCentre`), shrinking (`Travel` /
+  `Shrink`), a pooled fading `TrailRenderer`, an EnergyGlow ring at the port edge, and a spark burst in the item's
+  colour (most vivid vertex colour of its glow mesh) from one shared ParticleSystem. Sparks and trails use
+  `Assets/Shaders/IntakeFx.shader` (additive, vertex colour, soft falloff, no texture; in `m_AlwaysIncludedShaders`):
+  the field particle template is plain URP Unlit, which ignores vertex colour and drew them white. Only intakes in view animate: the
+  path from belt to centre, padded by a cell, is tested against the camera frustum (planes computed once per frame,
+  `PathVisible`); off-screen items vanish as before and take no flight slot, trail, ring or sparks. Caps: 96 flights
+  (past that the item vanishes as before, sparks only), 24 rings, sparks/rings throttled per building/port, no trails or rings past
+  60 units from the camera. Stream-bank pickups (Chemistry) log the slot the item left, so the right item slides into
+  the bank building. Biology has no belts (`FeedingVisualizer`). Tests: `ItemIntakeTests`.
 - **Stream stacks (2026-11-27):** a stack carrying n > 1 units glows (`SetStackAura`, an ElectronCloud halo of radius `StackAuraRadius` 0.21, kept the same size around every kind of item) in `StreamStackRules.StackColor(n)`: green 2, blue 3, purple 4, gold 5 (loot-rarity order), and draws x`VisualScale` (+8% per extra unit). The inspector's stack buttons use the same colour (outline, filled when chosen), so the colour is one source.
 
 ### Field wire-mesh (tappable resource fields)
@@ -296,9 +310,12 @@ two floating dishes either side, hot (orange, fast particles) and cold (blue, sl
   from the edge, so the wave packets stay in phase. Path = `FeedPath`: a cubic that leaves the edge on the belt's
   heading and meets the gate ring radially (works from all 12 edge cells, corners included); width `FeedWidth` goes
   from the belt's 0.7 to 0.25.
-- **Riders:** each burned item (`SinkActivity.Burned` delta; `PreviewBurn` without ECS) rides a fed inlet at belt speed
-  (the change in global `_BeltPhase`), rises through the gate and fades into the hot or cold dish (alternating); the
-  gate core flashes. Pool of 10.
+- **Riders (2026-12-07):** the real belt item rides the feed of the belt it came from (`ItemIntakeAnimator` via
+  `TryGetFeed` / `FeedPointWorld`) at belt speed (the change in global `_BeltPhase`), shrinking to nothing at the gate;
+  `ItemArrived` flashes the gate core and an orb (pool of 10) rises and fades into the hot or cold dish (alternating).
+  Burns no item rode in for (hand deposits, intakes over the animator's cap) raise an orb straight from the gate
+  (`MatchBurns` holds burns one frame so a carried item's burn never raises a second orb). Only the dev preview
+  (`PreviewBurn`) still sends an orb down a random feed. `EntropySinkStructure.ForEntity` finds a Demon by entity.
 - **Chamber gas:** 7 free particles per dish moved on the CPU by `StepGas` (random swerve, occasional knock, speed
   eased to the chamber's, bounce off the dish rim). Hot: fast, streaked along their motion; cold: slow drift.
 

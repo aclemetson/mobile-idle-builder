@@ -14,8 +14,10 @@ namespace MobileIdleBuilder
     /// material (<see cref="ConveyorVisualizer.GetFlowMaterial"/>, one world-aligned lattice) that leaves the
     /// footprint edge on the belt's own heading and curves into a radial approach to the gate
     /// (<see cref="FeedPath"/>). Its <c>uv.y</c> counts cells from the edge, so the wave packets carry on in phase.
-    /// Each item the demon burns (<see cref="SinkActivity"/>) rides a feed into the gate at belt speed (read from the
-    /// global <c>_BeltPhase</c>), then lifts into one of the chambers.
+    /// Each belt item the demon takes rides its own belt's feed into the gate at belt speed, shrinking as it goes
+    /// (<see cref="ItemIntakeAnimator"/>, via <see cref="TryGetFeed"/>/<see cref="FeedPointWorld"/>); at the gate it
+    /// flashes and a sorted orb lifts into one of the chambers (<see cref="ItemArrived"/>). Burns no item rode in for
+    /// (<see cref="SinkActivity"/>, e.g. a deposit by hand) send an orb up from the gate.
     /// </para>
     /// BuildingVisualizer attaches this to any building carrying <see cref="DemonTag"/> and scales the host to the
     /// footprint, so one local unit spans it. Geometry is authored in cells (<see cref="C"/>) and divided by 3.
@@ -92,6 +94,16 @@ namespace MobileIdleBuilder
         private float  _spawnTimer, _feedCheck, _pulse, _lastPhase = -1f;
         private bool   _nextWarm;
         private int    _fedMask = -1;
+        // Burns whose item is riding a feed in (ItemIntakeAnimator): their orb rises when the item reaches the gate
+        // (ItemArrived), so PollBurned must not spawn one for them too. Burns are held one frame before spawning an
+        // orb, because the intake and the burn can be seen in either order within a frame.
+        private int    _carried, _burnHeld;
+
+        private static readonly Dictionary<Entity, EntropySinkStructure> s_ByEntity = new();
+
+        /// <summary>The Demon drawn for building <paramref name="building"/>, or null.</summary>
+        public static EntropySinkStructure ForEntity(Entity building) =>
+            building != Entity.Null && s_ByEntity.TryGetValue(building, out var d) && d != null ? d : null;
 
         /// <summary>
         /// Builds the gate. Call once after the host has been positioned and scaled. <paramref name="feedMaterial"/> is
@@ -105,6 +117,7 @@ namespace MobileIdleBuilder
             _hasEntity    = entity != Entity.Null && _world != null && _world.IsCreated;
             _feedMat      = feedMaterial;
             _previewFeeds = previewFeeds;
+            if (_hasEntity) s_ByEntity[entity] = this;
 
             var p = transform.localPosition;
             transform.localPosition = new Vector3(p.x, 0f, p.z);
@@ -523,7 +536,8 @@ namespace MobileIdleBuilder
             if (_feedCheck <= 0f) { _feedCheck = 0.5f; RefreshFeeds(); }
 
             int burned = PollBurned();
-            if (burned > 0) _queued = Mathf.Min(MaxRiders, _queued + burned);
+            int orbs = MatchBurns(ref _burnHeld, ref _carried, burned);
+            if (orbs > 0) _queued = Mathf.Min(MaxRiders, _queued + orbs);
             _spawnTimer -= dt;
             if (_queued > 0 && _spawnTimer <= 0f && Spawn()) { _queued--; _spawnTimer = 0.15f; }
 
@@ -545,6 +559,63 @@ namespace MobileIdleBuilder
             return d;
         }
 
+        /// <summary>
+        /// Orbs to send up from the gate now for burns no carried item accounts for: burns held from last frame plus
+        /// this frame's <paramref name="burned"/>, less the items riding feeds (<paramref name="carried"/>). This frame's
+        /// unmatched burns are held one frame, since the intake that carries them may be seen after the burn.
+        /// </summary>
+        public static int MatchBurns(ref int held, ref int carried, int burned)
+        {
+            int match = Mathf.Min(carried, held);
+            held -= match; carried -= match;
+            int fresh = Mathf.Max(0, burned);
+            match = Mathf.Min(carried, fresh);
+            fresh -= match; carried -= match;
+            int orbs = held;
+            held = fresh;
+            return orbs;
+        }
+
+        /// <summary>
+        /// The feed a belt on <paramref name="beltCell"/> runs into: its inlet and length in cells. False when no input
+        /// port faces that cell (or there are no feed paths, e.g. a preview without an entity).
+        /// </summary>
+        public bool TryGetFeed(Vector2Int beltCell, out int inlet, out float lengthCells)
+        {
+            for (int i = 0; i < _inlets.Count; i++)
+            {
+                var inl = _inlets[i];
+                if (!inl.HasFeedCell || inl.FeedCell != beltCell || inl.Path == null || inl.Path.Count < 2) continue;
+                inlet = i;
+                lengthCells = inl.Length;
+                return true;
+            }
+            inlet = -1;
+            lengthCells = 0f;
+            return false;
+        }
+
+        /// <summary>World point <paramref name="cells"/> along feed <paramref name="inlet"/>, and the travel direction there.</summary>
+        public Vector3 FeedPointWorld(int inlet, float cells, out Vector3 tangentWorld)
+        {
+            var inl = _inlets[inlet];
+            var p = PointAt(inl, cells);
+            var q = PointAt(inl, Mathf.Min(inl.Length, cells + 0.05f));
+            if ((q - p).sqrMagnitude < 1e-10f) q = p + (p - PointAt(inl, Mathf.Max(0f, cells - 0.05f)));
+            tangentWorld = transform.TransformDirection(q - p);
+            return transform.TransformPoint(p);
+        }
+
+        /// <summary>An item is on its way in along a feed (its burn should not raise an orb of its own).</summary>
+        public void NotifyCarried() => _carried = Mathf.Min(_carried + 1, 64);
+
+        /// <summary>A carried item reached the gate: flash, and its orb rises into a chamber.</summary>
+        public void ItemArrived()
+        {
+            _pulse = 1f;
+            Spawn(-1);
+        }
+
         /// <summary>Preview without ECS (dev scene): burn <paramref name="items"/> this frame.</summary>
         public void PreviewBurn(int items) => _previewBurned += Mathf.Max(0, items);
 
@@ -561,22 +632,27 @@ namespace MobileIdleBuilder
             return delta;
         }
 
-        private bool Spawn()
+        // A burn with no item riding in (a deposit by hand, or more intakes than the animator flies at once) rises
+        // straight from the gate. Only the dev preview, which has no belt items, sends an orb down a feed.
+        private bool Spawn() => Spawn(_previewFeeds ? RandomFedInlet() : -1);
+
+        private int RandomFedInlet()
+        {
+            int fed = 0;
+            for (int i = 0; i < _inlets.Count; i++) if (_inlets[i].Fed && _inlets[i].Path != null) fed++;
+            if (fed == 0) return -1;
+            int pick = Random.Range(0, fed);
+            for (int i = 0; i < _inlets.Count; i++)
+                if (_inlets[i].Fed && _inlets[i].Path != null && pick-- == 0) return i;
+            return -1;
+        }
+
+        private bool Spawn(int inlet)
         {
             int slot = -1;
             for (int i = 0; i < _riders.Length; i++)
                 if (_riders[i].T != null && !_riders[i].Active) { slot = i; break; }
             if (slot < 0) { _pulse = 1f; return true; }   // all busy: still flash the gate
-
-            int fed = 0;
-            for (int i = 0; i < _inlets.Count; i++) if (_inlets[i].Fed && _inlets[i].Path != null) fed++;
-            int inlet = -1;
-            if (fed > 0)
-            {
-                int pick = Random.Range(0, fed);
-                for (int i = 0; i < _inlets.Count; i++)
-                    if (_inlets[i].Fed && _inlets[i].Path != null && pick-- == 0) { inlet = i; break; }
-            }
 
             ref var r = ref _riders[slot];
             r.Active = true;
@@ -632,6 +708,10 @@ namespace MobileIdleBuilder
             return Vector3.Lerp(inl.Path[i], inl.Path[i + 1], span > 1e-5f ? (cells - inl.Cum[i]) / span : 0f);
         }
 
-        void OnDestroy() => _parts.Dispose();
+        void OnDestroy()
+        {
+            if (_hasEntity && s_ByEntity.TryGetValue(_entity, out var d) && d == this) s_ByEntity.Remove(_entity);
+            _parts.Dispose();
+        }
     }
 }

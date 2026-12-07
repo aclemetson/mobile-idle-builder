@@ -151,6 +151,39 @@ namespace MobileIdleBuilder.Tests
                 "OutputQuantity 3x manager must deposit 3 items per collector interval");
         }
 
+        // ── Power (Nucleon Harvester, Deuterium Extractor) ───────────────────
+
+        [Test]
+        public void PoweredCollector_OutOfGeneratorRange_MakesNothing()
+        {
+            _em.AddComponentData(_buildingEntity, new PowerStatus { IsConnected = 0, ThrottleRatio = 0f });
+
+            Tick(deltaTime: 10f);
+
+            Assert.AreEqual(0, OutputCount(), "An unpowered collector must stall like an unpowered crafter");
+        }
+
+        [Test]
+        public void PoweredCollector_InBrownout_RunsAtTheThrottle()
+        {
+            _em.AddComponentData(_buildingEntity, new PowerStatus { IsConnected = 1, ThrottleRatio = 0.5f });
+
+            Tick(deltaTime: 1f);
+            Assert.AreEqual(0, OutputCount(), "At 50% power a 1 s harvest takes 2 s");
+            Tick(deltaTime: 1f);
+            Assert.AreEqual(1, OutputCount());
+        }
+
+        [Test]
+        public void PoweredCollector_FullyPowered_RunsAtFullSpeed()
+        {
+            _em.AddComponentData(_buildingEntity, new PowerStatus { IsConnected = 1, ThrottleRatio = 1f });
+
+            Tick(deltaTime: 1f);
+
+            Assert.AreEqual(1, OutputCount());
+        }
+
         // ── Output capacity ──────────────────────────────────────────────────
 
         [Test]

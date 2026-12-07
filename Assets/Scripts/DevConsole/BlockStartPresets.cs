@@ -197,7 +197,7 @@ namespace MobileIdleBuilder.Dev
                 var w = worlds?.allWorlds == null ? null : System.Array.Find(worlds.allWorlds, x => x != null && x.id == wid);
                 foreach (var s in w?.siteIds ?? new List<string>()) sites.Add(s);
                 if (tutorialDone != null && tutorialDone(wid))
-                    TutorialFlows.Slot(save, wid, create: true).done = true;
+                    TutorialFlows.MarkDone(save, wid, w?.tutorialFlow);   // chapters too, or catch-up replays it
             }
             save.unlockedWorlds = opened.ToList();
             save.unlockedSites  = sites.ToList();
