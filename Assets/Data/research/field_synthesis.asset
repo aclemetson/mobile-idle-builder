@@ -15,7 +15,7 @@ MonoBehaviour:
   id: field_synthesis
   displayName: Field Synthesis
   description: Condense new quark and lepton fields onto empty tiles. Quark fields
-    come in pairs. Each one costs ten times the last.
+    come in pairs. Each one costs three times the last.
   icon: {fileID: 0}
   branch: 3
   prerequisites:

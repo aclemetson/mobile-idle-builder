@@ -87,7 +87,7 @@ namespace MobileIdleBuilder
         public event Action OnChainPlaced;
 
         /// <summary>
-        /// Direct hit-test for the conveyor toolbar strip, assigned by HUDController (ScreenPointInElement on
+        /// Direct hit-test for the conveyor toolbar strip, assigned by ModeBarsSubController (ScreenPointInElement on
         /// the conveyor-bar). Folded into the press UI check alongside UIInputBlocker so taps on the bar never
         /// leak to the grid behind it.
         /// </summary>
