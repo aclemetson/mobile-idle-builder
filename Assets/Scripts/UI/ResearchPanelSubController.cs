@@ -39,6 +39,7 @@ namespace MobileIdleBuilder
         ResearchTrack   _trackTab = ResearchTrack.Main;
         string          _selectedId;
         bool            _focusPending;
+        bool            _focusGlide;    // the pending focus glides there: a tab switch, not a first open
         ResearchBlock[] _blocks;
         bool            _skipConfirming;
         IVisualElementScheduledItem _ticker;
@@ -142,6 +143,7 @@ namespace MobileIdleBuilder
                     _trackTab     = t;
                     _selectedId   = null;
                     _focusPending = true;
+                    _focusGlide   = true;
                     BuildList();
                 })
                 {
@@ -181,7 +183,11 @@ namespace MobileIdleBuilder
             else                 _ticker.Resume();
         }
 
-        public void Close() => HUDController.SetElementVisible(_panel, false);
+        public void Close()
+        {
+            _tree?.StopMotion();
+            HUDController.SetElementVisible(_panel, false);
+        }
 
         /// <summary>
         /// A research finished. During the tutorial the panel closes: every step after a tutorial research needs
@@ -215,6 +221,7 @@ namespace MobileIdleBuilder
                         _worldTab     = id;
                         _selectedId   = null;
                         _focusPending = true;
+                        _focusGlide   = true;
                         BuildList();
                     }) { text = w.DisplayName, name = "research-tab-" + id };
                     tab.AddToClassList("research-tab");
@@ -401,22 +408,20 @@ namespace MobileIdleBuilder
                 _ => WorldLockText(r) ?? Loc.Ui("Locked · ◈ {0}", HudText.ShortNumber(_service.EffectiveCost(r))),
             };
 
-            // Open on the research the player is working toward: the one the tutorial is asking for (selected,
-            // so its Start button is on screen), else the one in progress, else the first available.
+            // Every open, tab switch and switch to the tree centres on and selects the research the player is
+            // working toward (ResearchTreeView.PickFocus, #811); the tutorial's target first, so its Start button is
+            // on screen. Rebuild centres once the new tab's layout exists.
+            string focusId = null;
+            bool glide = _focusGlide;
+            _focusGlide = false;
             if (_focusPending)
             {
                 _focusPending = false;
-                var tutorialTarget = all.FirstOrDefault(r => r != null && r.id == tutorialTargetId);
-                if (tutorialTarget != null) _selectedId = tutorialTarget.id;
-                var target = tutorialTarget
-                          ?? all.FirstOrDefault(r => r != null && State(r) == ResearchTreeView.NodeState.Active)
-                          ?? all.Where(r => r != null && State(r) == ResearchTreeView.NodeState.Available)
-                                .OrderBy(r => System.Array.FindIndex(_blocks, b => b.id == r.block)).ThenBy(r => r.costBaseCurrency)
-                                .FirstOrDefault();
-                if (target != null) { _selectedId ??= target.id; _tree.FocusOn(target.id); }
+                var target = ResearchTreeView.PickFocus(all, _blocks, State, tutorialTargetId);
+                if (target != null) _selectedId = focusId = target.id;
             }
 
-            _tree.Rebuild(all, _blocks, State, Meta, _selectedId);
+            _tree.Rebuild(all, _blocks, State, Meta, _selectedId, focusId, glide);
 
             var detail = _tree.Detail;
             detail.Clear();
