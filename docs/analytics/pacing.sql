@@ -15,9 +15,11 @@ WITH pacing AS (
     SELECT
         EVENT_TIMESTAMP,
         EVENT_NAME,
-        CLIENT_VERSION,
-        PLATFORM,
-        UNITY_ENVIRONMENT_NAME                        AS ENVIRONMENT,
+        -- Only EVENT_* columns are read directly: the table's other documented columns are not in every project's
+        -- SQL Data Explorer (UNITY_ENVIRONMENT_NAME failed; the environment is the selector). A missing JSON key is
+        -- NULL, never an error.
+        EVENT_JSON:clientVersion::STRING              AS CLIENT_VERSION,
+        EVENT_JSON:platform::STRING                   AS PLATFORM,
         EVENT_JSON:player_id::STRING                  AS PLAYER_ID,
         EVENT_JSON:collection_phase::STRING           AS PHASE,
         EVENT_JSON:run_count::INTEGER                 AS RUN_COUNT,
