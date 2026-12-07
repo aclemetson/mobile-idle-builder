@@ -31,6 +31,28 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(5, organisms);
         }
 
+        [Test]
+        public void Phagocyte_HasAllItsBodies_WithinTheDemonBudget()
+        {
+            // Maxwell's Demon in Biology: one 3x3 building, so it gets about three 1x1 budgets.
+            var host = new GameObject("Phagocyte", typeof(MeshFilter), typeof(MeshRenderer));
+            try
+            {
+                host.AddComponent<BioOrganismStructure>().InitializeSink(Entity.Null);
+                long triangles = 0;
+                int parts = 0;
+                foreach (var f in host.GetComponentsInChildren<MeshFilter>())
+                {
+                    Assert.IsNotNull(f.sharedMesh, f.name);
+                    triangles += f.sharedMesh.GetIndexCount(0) / 3;
+                    parts++;
+                }
+                Assert.Greater(parts, 8, "pad, core, mito, wall, vacuoles, glows, shadow");
+                Assert.Less(triangles, 36000);
+            }
+            finally { Object.DestroyImmediate(host); }
+        }
+
         [TestCase("organic_harvester", BuildingStructureKind.Anemone)]
         [TestCase("biosynthesizer", BuildingStructureKind.Ribosome)]
         [TestCase("cell_assembler", BuildingStructureKind.LivingCell)]

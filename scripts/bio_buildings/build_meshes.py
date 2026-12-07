@@ -149,6 +149,34 @@ def egg():
                                sphere(ball(at(0.15, 2.42, 0.108), 0.026, "#1B1030", phase=0.2), 6, 8))
 
 
+def phagocyte():
+    """Maxwell's Demon in Biology (scripts/bio_demon_concepts, concept A). Unlike the others it is drawn in FOOTPRINT units
+    (1 = the whole footprint, any size) and scaled by the footprint in BioOrganismStructure."""
+    deep, pale = "#1E8C7E", "#3FC4AE"
+    pods = []
+    for i in range(7):
+        a = i / 7 * TAU + 0.4
+        ln = 0.4 + 0.07 * ((i * 0.618) % 1)
+        pods.append(limb([pol(0.25, a, 0.045), pol(0.34, a + 0.06, 0.04), pol(ln, a + 0.12, 0.032)], (0.065, 0.048, 0.034), deep, pale,
+                         k=0.04, sway=(0, 1), phase=i / 7))
+    MESHES["phago_pad"] = mesh([ball((0, 0, 0.03), (0.38, 0.355, 0.042), deep)] + pods, 0.045, 0.014)
+    nuc = np.array([-0.09, 0.075, 0.0])
+    MESHES["phago_core"] = mesh([ball(nuc, (0.105, 0.095, 0.09), "#7B5BE0", phase=0.5),
+                                 ball(nuc + [-0.02, -0.06, 0.045], 0.038, "#D9B8FF", k=0.01, phase=0.5)], 0.01, 0.012, floor=False)
+    mito = []
+    for i, (r, a, z) in enumerate(((0.2, 0.3, 0.0), (0.24, 1.4, 0.03), (0.16, 2.6, -0.02), (0.26, 3.5, 0.02), (0.19, 4.4, 0.04),
+                                   (0.25, 5.3, -0.01), (0.13, 5.9, 0.05))):
+        p = pol(r, a, z)
+        d = np.array([math.cos(a + 1.3), math.sin(a + 1.3), 0.2]) * 0.028
+        mito.append(tube(limb([p - d, p + [0, 0, 0.008], p + d], (0.018, 0.022, 0.018), "#FF7A3C", "#FFB45C", phase=(i * 0.618) % 1),
+                         None, 0.004, 8, 5, floor=False))
+    MESHES["phago_mito"] = join(*mito)
+    wall = [ball((0, 0, 0), (0.4, 0.375, 0.24), pale)]
+    for i in range(8):
+        wall.append(ball(pol(0.26, i * 2.35, -0.05 + 0.11 * ((i * 0.618 + 0.3) % 1)), 0.14, pale))
+    MESHES["phago_wall"] = mesh(wall, 0.075, 0.021, floor=False)
+
+
 def write():
     b = bytearray(struct.pack("<i", len(MESHES)))
     srgb = lambda c: np.where(c <= 0.0031308, c * 12.92, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - 0.055)
@@ -169,6 +197,6 @@ def write():
     print(OUT, len(b) // 1024, "KB")
 
 
-for make in (shared, anemone, ribosome, cell, tissue, egg):
+for make in (shared, anemone, ribosome, cell, tissue, egg, phagocyte):
     make()
 write()

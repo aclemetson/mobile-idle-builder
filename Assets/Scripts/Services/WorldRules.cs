@@ -43,8 +43,27 @@ namespace MobileIdleBuilder
             string worldId = null, bool livingWorld = false)
         {
             CurrentWorldId = worldId;
+            bool wasLiving = IsLivingWorld(em);
             SetRules(em, streamTransport, livingWorld);
             SetDemonEnabled(em, !streamTransport, visualizer);
+            // The Demon is one fixture across worlds and its visual is built once: a living world draws it as a
+            // Phagocyte, the others as the Demon, so redraw it when that changes.
+            if (wasLiving != livingWorld && !streamTransport) RedrawDemons(em, visualizer);
+        }
+
+        /// <summary>Drops every enabled Demon's visual so the visualizer rebuilds it for the live world's rules.</summary>
+        static void RedrawDemons(EntityManager em, BuildingVisualizer visualizer)
+        {
+            if (visualizer == null) return;
+            using var q = em.CreateEntityQuery(ComponentType.ReadOnly<DemonTag>(), ComponentType.ReadOnly<GridPosition>());
+            var demons = q.ToEntityArray(Allocator.Temp);
+            foreach (var e in demons)
+            {
+                var cell = em.GetComponentData<GridPosition>(e).Cell;
+                visualizer.RemoveBuilding(cell.x, cell.y);
+            }
+            demons.Dispose();
+            visualizer.Refresh();
         }
 
         /// <summary>Creates the <see cref="ActiveWorldRules"/> singleton on first use and sets it.</summary>

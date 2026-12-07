@@ -519,6 +519,15 @@ door fixtures and a flare on the production tick (DROP in `RecipeProcessData.Pro
   wobbling. Clear skins are drawn depth first (queue 3140), then colour (3150), so a skin never shows its own far side.
   Preview: `MobileIdleBuilder/Dev/Biology Building Preview Scene`, then Play (drag turns, scroll zooms, click a building for
   a closer look, Space rests them).
+- **Maxwell's Demon in Biology = Phagocyte (2026-12-06)**: in a living world `BuildingVisualizer` draws the Demon as a
+  giant clear cell (`BioOrganismStructure.InitializeSink`, kind `Phagocyte`, never in data) that engulfs the spare items:
+  pad with seven swaying feet, nucleus, mitochondria and four item-coloured vacuoles under a clear wall. Each item the sink
+  takes (`SinkActivity.Burned`) gives a soft squash/flash and swells the next vacuole. Concepts (A Phagocyte, B Reef
+  Heart, C Tree of Life): `scripts/bio_demon_concepts/mockup_bio_center.py`. Its `phago_*` meshes are in **footprint
+  units** (1 = the whole footprint) and the host is scaled by the footprint, unlike the per-cell organisms. Gotchas: no
+  `_Gulp` on a body merged from many parts (the joins spike); clear sacs inside a clear skin use queues 3120/3130 so the
+  wall's depth pass (3140) doesn't hide them. The Demon is one fixture across worlds, so `WorldRules.Apply` redraws it
+  when the living-world flag changes (the visual is otherwise built once). Physics keeps its own Demon look.
 
 `RoundedBoxMeshBuilder` (superellipsoid dome) is the reusable form for footprint-filling solid bodies;
 `CollectorMeshBuilder` (with FrontFlattenFrac=1) gives round spindles; `AtomNucleusMeshBuilder` gives the

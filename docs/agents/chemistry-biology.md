@@ -149,6 +149,7 @@ C1 shipped only the three *new* compounds (CO2, table salt, sulfuric acid). Wate
 - **Reach**: `buildings[].reach_tiles` (4 on the four Biology crafters), measured like power coverage. `FeedingSystem` shares items in turns between everything in reach with room. A building in a living world never takes from the player's inventory.
 - **Showing it**: `FeedLines` draws a ring and lines in the eater's own colour while placing, when selected, and for the whole map on the HUD's lightning button. Harvesters have no ring.
 - **Spare items** go to the Demon's input, so `EntropySinkSystem` pays for them and counts Metallurgy deliveries. The inspector's Keep (`BuildingSaveData.keepOutput`) sends them to the inventory instead.
+- **The Demon's look**: in Biology the Demon is drawn as a Phagocyte, a giant cell that eats the spares (same entity and rules; see `visual-design.md`).
 - **Hidden in Biology**: the belt button, Filter and Storage. Belts in older Biology saves are removed on load.
 - **Offline**: `LivingIdleAnalyzer` (picked in `GridSaveService.RebuildIdleSnapshot`) settles the shares between buildings. Checked against live play: within 2%.
 - **Drawn** by `FeedingVisualizer`: each delivery is the item flying from maker to eater.
