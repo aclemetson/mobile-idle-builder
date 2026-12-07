@@ -91,6 +91,17 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void OversuppliedItems_AreTheSpareOutputs_NotByproducts()
+        {
+            var snap = new IdleCollectionSnapshot();
+            snap.chains.Add(new IdleChainEntry { itemId = 5, itemsPerSecond = 0.01f, endsAtEntropySink = true });
+            snap.chains.Add(new IdleChainEntry { itemId = 6, itemsPerSecond = 0.2f, endsAtEntropySink = false });   // kept
+            snap.chains.Add(new IdleChainEntry { itemId = 7, itemsPerSecond = 1f, endsAtEntropySink = true, notDelivered = true });
+            var items = WorldPrimer.OversuppliedItems(snap);
+            CollectionAssert.AreEquivalent(new[] { 5, 6 }, items);
+        }
+
+        [Test]
         public void ByCell_KeysTheAnalyzerRatesByAnchor_DropsIdleOnes()
         {
             var a = new BuildingSaveData { position = new[] { 3, 4 } };

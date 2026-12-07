@@ -170,5 +170,25 @@ namespace MobileIdleBuilder.Tests
             }
             finally { UnityEngine.Object.DestroyImmediate(so); }
         }
+
+        [Test]
+        public void CraftIdleSpeed_StackedRecipe_RunsAtItsEfficiencyLevel_AsLive()
+        {
+            var so = ScriptableObject.CreateInstance<BuildingSO>();
+            var r  = ScriptableObject.CreateInstance<RecipeSO>();
+            try
+            {
+                r.recipeId = 5; r.baseCraftTime = 10f; r.minStack = 3;
+                so.supportedRecipes = new[] { r };
+                so.stackEfficiencyLevels = new[] { new BuildingStackEfficiencyLevel { level = 2, factor = 0.5f } };
+                var bsd = new BuildingSaveData { level = 1, recipeId = 5, stackLevel = 2 };
+                float live = StackRules.CraftTime(r, so, 2);
+                Assert.AreEqual(10f / live, GridSaveService.CraftIdleSpeed(so, bsd, 1f), 1e-4f,
+                    "the snapshot crafts in the same time the live building does");
+                r.minStack = 1;
+                Assert.AreEqual(1f, GridSaveService.CraftIdleSpeed(so, bsd, 1f), 1e-5f, "unstacked: as listed");
+            }
+            finally { UnityEngine.Object.DestroyImmediate(so); UnityEngine.Object.DestroyImmediate(r); }
+        }
     }
 }

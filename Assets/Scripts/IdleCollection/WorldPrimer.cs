@@ -41,6 +41,35 @@ namespace MobileIdleBuilder
             return (v - Mathf.Floor(v)) * 0.9f;
         }
 
+        static void FillOversupplied(EntityManager em, Entity e, ICollection<int> fullItems)
+        {
+            if (!em.HasComponent<BuildingInventoryConfig>(e) || em.HasComponent<InputOff>(e)) return;
+            int cap = em.GetComponentData<BuildingInventoryConfig>(e).InputCapacity;
+            if (cap <= 0) return;
+            var recipe = em.GetBuffer<RecipeInputSlot>(e);
+            var items = new List<int>(recipe.Length);
+            foreach (var r in recipe) if (r.Quantity > 0 && fullItems.Contains(r.ItemID)) items.Add(r.ItemID);
+            var inputs = em.GetBuffer<BuildingInputSlot>(e);
+            foreach (int item in items)
+            {
+                int missing = cap - SlotBufferUtils.CountInInputBuffer(inputs, item);
+                if (missing > 0) SlotBufferUtils.AddToInputBuffer(inputs, item, missing);
+            }
+        }
+
+        /// <summary>
+        /// Items a living world's snapshot sells or keeps from a building's spare output: made faster than the
+        /// buildings in reach eat them, so their eaters sit full in steady state. Byproduct entries are not spare.
+        /// </summary>
+        public static HashSet<int> OversuppliedItems(IdleCollectionSnapshot snapshot)
+        {
+            var items = new HashSet<int>();
+            if (snapshot?.chains == null) return items;
+            foreach (var c in snapshot.chains)
+                if (!c.notDelivered && c.itemsPerSecond > 0f && c.itemId >= 0) items.Add(c.itemId);
+            return items;
+        }
+
         /// <summary>One fed crafting building, for <see cref="CraftsToPrime"/>.</summary>
         public struct Node
         {
@@ -103,8 +132,15 @@ namespace MobileIdleBuilder
         /// <summary>
         /// Fills each fed crafting building's inputs for <see cref="CraftsToPrime"/> crafts and starts it mid-craft.
         /// Returns how many were primed. Never throws; a building already holding enough keeps what it has.
+        /// <para>
+        /// <paramref name="fullItems"/>: items made faster than they are eaten (<see cref="OversuppliedItems"/>). In a
+        /// running living world every input of those is full: FeedingSystem fills its eaters to their input capacity
+        /// before the Demon gets the rest, so priming them full lets the spare reach the Demon at once instead of
+        /// after the buffers fill (hours for an item made every few minutes).
+        /// </para>
         /// </summary>
-        public static int PrimeBuildings(EntityManager em, IReadOnlyDictionary<Vector2Int, float> fedByCell)
+        public static int PrimeBuildings(EntityManager em, IReadOnlyDictionary<Vector2Int, float> fedByCell,
+                                         ICollection<int> fullItems = null)
         {
             if (fedByCell == null || fedByCell.Count == 0) return 0;
             em.CompleteAllTrackedJobs();
@@ -120,7 +156,12 @@ namespace MobileIdleBuilder
             foreach (var e in entities)
             {
                 var cell = em.GetComponentData<GridPosition>(e).Cell;
-                if (!fedByCell.TryGetValue(new Vector2Int(cell.x, cell.y), out float rate) || rate <= 0f) continue;
+                if (!fedByCell.TryGetValue(new Vector2Int(cell.x, cell.y), out float rate) || rate <= 0f)
+                {
+                    // Starved of something else, it still sits full of what is oversupplied; it just doesn't craft.
+                    if (fullItems != null) FillOversupplied(em, e, fullItems);
+                    continue;
+                }
                 var bd = em.GetComponentData<BuildingData>(e);
                 if (!bd.IsActive) continue;
                 var recipe  = em.GetBuffer<RecipeInputSlot>(e);
@@ -152,7 +193,10 @@ namespace MobileIdleBuilder
                 for (int i = 0; i < node.InItems.Length; i++)
                 {
                     if (node.InQty[i] <= 0) continue;
-                    int missing = crafts[j] * node.InQty[i] - SlotBufferUtils.CountInInputBuffer(inputs, node.InItems[i]);
+                    int want = crafts[j] * node.InQty[i];
+                    if (fullItems != null && node.InputCapacity > 0 && fullItems.Contains(node.InItems[i]))
+                        want = Mathf.Max(want, node.InputCapacity);
+                    int missing = want - SlotBufferUtils.CountInInputBuffer(inputs, node.InItems[i]);
                     if (missing > 0) SlotBufferUtils.AddToInputBuffer(inputs, node.InItems[i], missing);
                 }
 

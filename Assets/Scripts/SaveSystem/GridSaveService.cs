@@ -613,7 +613,9 @@ namespace MobileIdleBuilder
             // inputs and a part-done craft, so a long chain (Biology) does not restart from its first building.
             if (_ecsReady && primeWorld)
             {
-                int primed = WorldPrimer.PrimeBuildings(_em, WorldPrimer.ByCell(_activeCraftRates));
+                // Living worlds feed by reach and fill every eater before selling, so oversupplied inputs sit full.
+                var full = WorldRules.LivingWorld(save) ? WorldPrimer.OversuppliedItems(save.idleSnapshot) : null;
+                int primed = WorldPrimer.PrimeBuildings(_em, WorldPrimer.ByCell(_activeCraftRates), full);
                 GameLogger.Debug($"[Prime] {primed} building(s) started mid-craft.");
             }
         }
@@ -943,7 +945,15 @@ namespace MobileIdleBuilder
         internal static float CraftIdleSpeed(BuildingSO building, BuildingSaveData bsd, float managerSpeed)
         {
             float level = BuildingSO.ProductionSpeedForLevel(building, bsd?.level ?? 1);
-            return level * (managerSpeed > 0f ? managerSpeed : 1f);
+            // A stacked recipe (Physics lattice) crafts in StackRules.CraftTime live, not the listed time.
+            var recipe = BuildingSO.SupportedRecipe(building, bsd?.recipeId ?? -1);
+            float stack = 1f;
+            if (recipe != null && recipe.baseCraftTime > 0f)
+            {
+                float live = StackRules.CraftTime(recipe, building, Mathf.Max(1, bsd.stackLevel));
+                if (live > 0f) stack = recipe.baseCraftTime / live;
+            }
+            return level * stack * (managerSpeed > 0f ? managerSpeed : 1f);
         }
 
         internal static float CollectorIdleRate(BuildingSO building, BuildingSaveData bsd)
