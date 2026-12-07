@@ -657,8 +657,8 @@ namespace MobileIdleBuilder
         /// (<see cref="TailDeliveryLog"/>), falling back to the TryPickInput ranking before its first
         /// delivery. <paramref name="feeds"/> / <paramref name="sinks"/> are scratch arrays.
         /// </summary>
-        private static int DrawnExit(ConveyorSegmentData seg, Dictionary<(int, int, int), bool> inputPorts,
-                                     bool[] feeds, bool[] sinks)
+        internal static int DrawnExit(ConveyorSegmentData seg, Dictionary<(int, int, int), bool> inputPorts,
+                                      bool[] feeds, bool[] sinks)
         {
             if (seg.NextSegment != Entity.Null) return seg.ExitDir;
             for (int d = 0; d < 4; d++)
@@ -748,10 +748,19 @@ namespace MobileIdleBuilder
         /// </summary>
         private Dictionary<(int, int, int), bool> CollectInputPorts(EntityManager em)
         {
-            var map = _inputPorts;
+            FillInputPorts(em, _portQuery, _inputPorts);
+            return _inputPorts;
+        }
+
+        /// <summary>
+        /// Fills <paramref name="map"/> with every building input port, as <see cref="CollectInputPorts"/> describes.
+        /// Shared with <see cref="EntropySinkStructure"/>, which draws a Demon feed only where a tail is drawn into it.
+        /// </summary>
+        internal static void FillInputPorts(EntityManager em, EntityQuery portQuery, Dictionary<(int, int, int), bool> map)
+        {
             map.Clear();
-            if (_portQuery.IsEmpty) return map;
-            var buildings = _portQuery.ToEntityArray(Allocator.Temp);
+            if (portQuery.IsEmpty) return;
+            var buildings = portQuery.ToEntityArray(Allocator.Temp);
             for (int b = 0; b < buildings.Length; b++)
             {
                 bool isSink = em.HasComponent<EntropySinkTag>(buildings[b]);
@@ -761,7 +770,6 @@ namespace MobileIdleBuilder
                         map[(ports[p].CellX, ports[p].CellY, ports[p].Facing)] = isSink;
             }
             buildings.Dispose();
-            return map;
         }
 
         /// <summary>Destroys all belt ribbons and rebuilds them from current ECS data. Call after any
