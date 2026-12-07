@@ -135,7 +135,7 @@ code { font-family: var(--f-mono); font-size: .92em; }
 
 <script>
 const D = /*DATA*/null;
-const LS = "prestige-pacing:v3:" + D.generated;   // v3: 16 upgrade columns, every world to Dyson Engineering
+const LS = "prestige-pacing:v4:" + D.generated;   // v4: AllWorlds input (every world keeps earning, 0.6.337)
 const UP = D.upgrades;                       // [{id, label, short, costs}]
 const CUM = UP.map(u => { const c = [0]; for (let i = 0; i < u.costs.length; i++) c.push(c[i] + u.costs[i]); return c; });
 const RIDX = Object.fromEntries(D.research.map((r, i) => [r.id, i + 1]));
@@ -177,7 +177,12 @@ function compute() {
     for (let j = 0; j < k; j++) {
       const r = R[j], mem = I.Wired && (j + 1) <= prevMax ? r.mem : 0;
       // Ignition Drive: +25% a level on nodes the opening chain earns (r.open).
-      const raw = r.cost / r.rate, bsec = raw / (r.open ? 1 + 0.25 * ign : 1) / (wf[r.world] || 1);
+      const raw = r.cost / r.rate;
+      // AllWorlds (0.6.337): every world reached keeps earning, so the node is paid by each world's best rate at its
+      // own track (Ignition Drive on the Physics opening chain); 0 = the one-world model.
+      let paid = 0;
+      if (I.AllWorlds && r.wr) for (let w = 1; w <= 5; w++) paid += (r.wr[w] || 0) * wf[w] * (w === 1 && r.wopen ? 1 + 0.25 * ign : 1);
+      const bsec = paid > 0 ? r.cost / paid : raw / (r.open ? 1 + 0.25 * ign : 1) / (wf[r.world] || 1);
       gated = gated || !!r.gated;
       // Wall gate (P6): this research needs prestige shop levels the run doesn't own.
       if ((r.needs || []).some(([u, need]) => (lv[u] || 0) < need)) locked = true;

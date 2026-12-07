@@ -176,6 +176,24 @@ CENTER = Alignment(horizontal="center", vertical="center", wrap_text=True)
 THIN = Border(bottom=Side(style="thin", color="BFBFBF"))
 
 
+# Research id -> ([best rate per world code 1-5, index 0 unused], Physics best is the opening chain). Filled by
+# load_curve. Every world the player reached keeps earning in full while they play another (2026-12-07, 0.6.337),
+# so with AllWorlds = 1 a node is paid by the best layout of every world so far, each at its own world track.
+WORLD_RATES = {}
+
+
+def node_seconds(rid, cost, rate, opening, world, wf, ign, all_worlds):
+    """Building-seconds to earn one node, before the shared multipliers: cost / (rate x world track x Ignition)."""
+    if all_worlds:
+        rates, phys_open = WORLD_RATES.get(rid, (None, 0))
+        if rates:
+            total = sum(rates[w] * wf.get(w, 1.0) * ((1 + 0.25 * ign) if w == 1 and phys_open else 1)
+                        for w in range(1, 6))
+            if total > 0:
+                return cost / total
+    return cost / rate / (1 + 0.25 * ign * opening) / wf.get(world, 1.0)
+
+
 def load_curve():
     """Physics main-track nodes in unlock order: (id, block, cost, best rate before, timer s, memory discount, opening).
 
@@ -196,11 +214,19 @@ def load_curve():
     building_world = {b["id"]: b.get("world") for b in data["buildings"]}
     recipe_world = {r["id"]: building_world.get((r.get("valid_buildings") or [None])[0]) for r in data["recipes"]}
     rows = []
+    WORLD_RATES.clear()
     for o in order:
         r = research[o["id"]]
         if r.get("block") not in PLAN_BLOCKS or r.get("track") == "improvement":
             continue
         best = o["best_recipe_before"]
+        by_world = o.get("best_by_world_before") or {}
+        rates = [0.0] * 6
+        for wid, (w_rate, _) in by_world.items():
+            code = WORLD_CODE.get(wid, 0)
+            if code: rates[code] = float(w_rate)
+        phys_best = by_world.get("world_physics", (0, None))[1]
+        WORLD_RATES[o["id"]] = (rates, 1 if phys_best in opening else 0)
         rows.append((o["id"], r["block"], float(o["cost"]), float(o["best_rate_before"]),
                      r["duration_seconds"], 0.0, 1 if best in opening else 0,
                      WORLD_CODE.get(recipe_world.get(best), 0),
@@ -260,6 +286,7 @@ def write_html(curve, inputs):
         research.append({"n": k + 1, "id": rid, "name": names.get(rid, rid), "block": block, "cost": cost,
                          "rate": rate, "timer": timer, "prevTimer": curve[k - 1][4] if k else 0, "mem": mem,
                          "open": opening, "world": world, "gated": gated,
+                         "wr": WORLD_RATES.get(rid, ([0.0] * 6, 0))[0], "wopen": WORLD_RATES.get(rid, ([0.0] * 6, 0))[1],
                          "needs": [[uix[u], lv] for u, lv in gates.get(rid, [])]})
     page = {
         "generated": datetime.date.today().isoformat(),
@@ -400,8 +427,8 @@ def simulate(curve, inputs, plan=None):
         gap_node, gated = "", False
         for j in range(k):
             rid, _, cost, r_rate, r_timer, _, opening, world, g = curve[j]
-            w = world_f.get(world, 1.0)
-            earn = cost / r_rate / (1 + 0.25 * ign * opening) / w * O * (1 + I["Overhead"]) / (I["Buildings"] * N)
+            earn = (node_seconds(rid, cost, r_rate, opening, world, world_f, ign, I.get("AllWorlds", 0))
+                    * O * (1 + I["Overhead"]) / (I["Buildings"] * N))
             P += earn
             if earn > gap:
                 gap, gap_node = earn, rid
@@ -460,6 +487,10 @@ def input_rows(cfg):
         ("Production model", None, None, None),
         ("Buildings", "Buildings earning on the newest recipe", 5, "count",
          "research_blocks target_hours assume 5 buildings (game_data.json _research_blocks_note)."),
+        ("AllWorlds", "Every world reached keeps earning while you play another (1 = live game)", 1, "flag",
+         "Since 0.6.337 (OtherWorldsIncome) each world's layout pays its idle snapshot in full while the player is "
+         "elsewhere, so a node is paid by the best recipe of every world reached so far, each at its world track. "
+         "Assumes each world runs Buildings buildings on its best recipe. 0 = the old one-world model."),
         ("Overhead", "Extra entropy beyond research (buildings, upgrades, unspent)", 0.2, "fraction",
          "Assumption. Scales both time and net worth. progression_curve.py counts research only (0)."),
         ("SpringEff", "Share of Spring Pressure's extra flow that becomes Chemistry speed", 0.5, "fraction",
@@ -563,8 +594,11 @@ def build():
                    "Chemistry building earns it (1 = Spring Pressure / Catalysis speed it up)",
                    "Gated (1 = needs the five Path to Chemistry stages)",
                    "Biology building earns it (1 = Growth Media)", "Metallurgy building earns it (1 = Furnace Heat)",
-                   "Engineering building earns it (1 = Precision)"],
-           [5, 30, 18, 15, 18, 10, 14, 14, 18, 18, 16, 14, 14, 14, 12, 12, 12, 12])
+                   "Engineering building earns it (1 = Precision)",
+                   "Best Physics rate before (e/s per building)", "Best Chemistry rate before",
+                   "Best Biology rate before", "Best Metallurgy rate before", "Best Engineering rate before",
+                   "Physics best is the opening chain (1 = Ignition Drive)"],
+           [5, 30, 18, 15, 18, 10, 14, 14, 18, 18, 16, 14, 14, 14, 12, 12, 12, 12, 14, 14, 14, 14, 14, 12])
     first, last = 5, 4 + n
     for k, (rid, block, cost, rate, timer, mem, opening, world, gated) in enumerate(curve):
         row = first + k
@@ -576,6 +610,12 @@ def build():
             if v is None:
                 continue
             cell.font = BLUE if c in (4, 5, 6, 8, 12, 13, 14, 15, 16, 17, 18) else BLACK
+        w_rates, w_open = WORLD_RATES.get(rid, ([0.0] * 6, 0))
+        for c, v in enumerate(list(w_rates[1:6]) + [w_open], 19):
+            cell = rs.cell(row=row, column=c, value=v)
+            cell.font = BLUE
+            if c < 24:
+                cell.number_format = "#,##0.0"
         rs.cell(row=row, column=7, value=f"=F{row - 1}" if k else 0).font = BLACK
         rs.cell(row=row, column=9, value=f"=D{row}/E{row}").font = BLACK
         rs.cell(row=row, column=10, value=f"=I{row}*H{row}").font = BLACK
@@ -586,7 +626,8 @@ def build():
     for nm, col in (("RIdx", "A"), ("RId", "B"), ("RCost", "D"), ("RTimer", "F"), ("RPrevTimer", "G"),
                     ("RBsec", "I"), ("RBsecMem", "J"), ("RCostMem", "K"), ("ROpen", "L"),
                     ("RPhys", "M"), ("RChem", "N"), ("RGated", "O"), ("RBio", "P"), ("RMet", "Q"),
-                    ("REng", "R")):
+                    ("REng", "R"), ("RW1", "S"), ("RW2", "T"), ("RW3", "U"), ("RW4", "V"), ("RW5", "W"),
+                    ("RWOpen", "X")):
         name(wb, nm, f"Research!${col}${first}:${col}${last}")
     rs.freeze_panes = "C5"
 
@@ -703,8 +744,15 @@ def build():
         wld = (f"(1+RPhys*((1+0.15*AK{R})*(1+0.1*AL{R})-1)"
                f"+RChem*((1+SpringEff*0.2*AM{R})*(1+0.15*AN{R})-1)"
                f"+RBio*0.15*AP{R}+RMet*0.15*AQ{R}+REng*0.1*AR{R})")
-        earn_arr = f"(RBsec-{mem}*RBsecMem)/{ign}/{wld}*O{R}*(1+Overhead)/(Buildings*N{R})"
-        f["P"] = (f"=SUMPRODUCT((RIdx<={k})*(RBsec-{mem}*RBsecMem)/{ign}/{wld})"
+        # AllWorlds = 1: every world reached keeps earning (0.6.337), so a node is paid by each world's best rate at
+        # its own track; 0 = the one-world model (best rate overall, at its world's track).
+        allw = (f"(RW1*(1+0.15*AK{R})*(1+0.1*AL{R})*(1+0.25*AJ{R}*RWOpen)"
+                f"+RW2*(1+SpringEff*0.2*AM{R})*(1+0.15*AN{R})"
+                f"+RW3*(1+0.15*AP{R})+RW4*(1+0.15*AQ{R})+RW5*(1+0.1*AR{R}))")
+        node = (f"(AllWorlds*RCost/{allw}"
+                f"+(1-AllWorlds)*(RBsec-{mem}*RBsecMem)/{ign}/{wld})")
+        earn_arr = f"{node}*O{R}*(1+Overhead)/(Buildings*N{R})"
+        f["P"] = (f"=SUMPRODUCT((RIdx<={k})*{node})"
                   f"*O{R}*(1+Overhead)/(Buildings*N{R})/3600")
         f["Q"] = f"=SUMPRODUCT((RIdx<={k})*RBsec)*(1+Overhead)/(Buildings*L{R})/3600"
         f["R"] = f"=SUMPRODUCT(MAX((RIdx<={k})*{earn_arr}))/60"
