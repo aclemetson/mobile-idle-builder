@@ -76,9 +76,8 @@ jobs:
       publish: ${{ steps.pick.outputs.publish }}
       skip: ${{ steps.pick.outputs.skip }}
     steps:
-      # Model and effort per focus: Opus where the judgement is hardest (security), Sonnet elsewhere, lower effort on
-      # the mechanical nights. Precedence: the run's inputs, then the AUDIT_MODEL / AUDIT_EFFORT variables, then the
-      # table. A scheduled run is skipped when the audited commit is the one this focus last reported on (the issue
+      # Model and effort per focus (the table below). Precedence: the run's inputs, then the AUDIT_MODEL /
+      # AUDIT_EFFORT variables, then the table. A scheduled run is skipped when the audited commit is the one this focus last reported on (the issue
       # carries it), so a quiet week costs nothing; security has no issue and always runs.
       - id: pick
         env:
@@ -115,10 +114,11 @@ jobs:
           sha=$(gh api "repos/$GH_REPO/commits/$ref" --jq .sha)
 
           case "$focus" in
-            security)                      model=claude-opus-5-5;   effort=high ;;
-            performance|cleanliness|tests) model=claude-sonnet-5-5; effort=medium ;;
-            docs-drift)                    model=claude-sonnet-5-5; effort=medium ;;
-            unused-files|ci-deps)          model=claude-sonnet-5-5; effort=low ;;
+            # Every focus on Opus 5.5 at its default effort (owner decision 2026-12-07: a Sonnet/medium docs-drift
+            # test missed both high findings). An empty effort means Claude Code's default. Usage is bounded by
+            # AUDIT_MAX_BUDGET_USD per run instead. Keep the per-focus table so a focus can move later.
+            security|performance|cleanliness|unused-files|tests|docs-drift|ci-deps)
+              model=claude-opus-5-5; effort= ;;
             *) echo "unknown focus: $focus"; exit 1 ;;
           esac
           model="${INPUT_MODEL:-${VAR_MODEL:-$model}}"
@@ -147,7 +147,7 @@ jobs:
             echo "model=$model"; echo "effort=$effort"; echo "publish=$publish"; echo "skip=$skip"
           } >> "$GITHUB_OUTPUT"
           {
-            echo "Focus: $focus | branch: \`$ref\` ($ref_kind) at \`${sha:0:9}\` | model: $model ($effort)"
+            echo "Focus: $focus | branch: \`$ref\` ($ref_kind) at \`${sha:0:9}\` | model: $model (${effort:-default} effort)"
             echo "| Project Auditor: $unity | publish: $publish"
             if [ "$skip" = true ]; then
               echo; echo "Skipped: \`$ref\` has not moved since the last $focus report."
@@ -341,17 +341,17 @@ jobs:
           SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
           WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
           MAX_TURNS: ${{ vars.AUDIT_MAX_TURNS || '80' }}
-          # Hard dollar cap per run: Console workspaces cap rate (tokens and requests per minute), not spend.
-          MAX_BUDGET_USD: ${{ vars.AUDIT_MAX_BUDGET_USD || '5' }}
+          # Hard cap per run in API-equivalent dollars. Claude Code enforces it on the Max plan token too
+          # (error_max_budget_usd), so it is the usage meter there: 7 runs x $15 = $105 a week at most, the stand-in
+          # for "5% of the weekly Max allowance". Calibrate with the runbook's Cost section.
+          MAX_BUDGET_USD: ${{ vars.AUDIT_MAX_BUDGET_USD || '15' }}
         run: |
           set +e -uo pipefail   # handle claude's exit code ourselves (the default shell is bash -e)
           refresher=""
-          budget_args=(--max-budget-usd "$MAX_BUDGET_USD")
           if [ -n "$OAUTH_TOKEN" ]; then
             unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN ANTHROPIC_FEDERATION_RULE_ID ANTHROPIC_ORGANIZATION_ID \
               ANTHROPIC_IDENTITY_TOKEN_FILE ANTHROPIC_SERVICE_ACCOUNT_ID ANTHROPIC_WORKSPACE_ID
             export CLAUDE_CODE_OAUTH_TOKEN="$OAUTH_TOKEN"
-            budget_args=()   # a subscription has usage limits, not dollar spend; --max-turns still bounds the run
             echo "Auth: Max plan token"
           elif [ -n "$FEDERATION_RULE_ID" ]; then
             jwt_file="$RUNNER_TEMP/github-oidc.jwt"
@@ -378,13 +378,15 @@ jobs:
           # A busy model falls back to the other one rather than losing the night.
           fallback=claude-sonnet-5-5
           [ "$MODEL" = claude-sonnet-5-5 ] && fallback=claude-opus-5-5
-          echo "Model: $MODEL, effort: $EFFORT, fallback: $fallback"
+          effort_args=()
+          [ -n "$EFFORT" ] && effort_args=(--effort "$EFFORT")
+          echo "Model: $MODEL, effort: ${EFFORT:-default}, fallback: $fallback, cap: \$$MAX_BUDGET_USD, turns: $MAX_TURNS"
           claude -p "$(cat audit-in/prompt.md)" \
             --model "$MODEL" \
-            --effort "$EFFORT" \
+            ${effort_args[@]+"${effort_args[@]}"} \
             --fallback-model "$fallback" \
             --max-turns "$MAX_TURNS" \
-            ${budget_args[@]+"${budget_args[@]}"} \
+            --max-budget-usd "$MAX_BUDGET_USD" \
             --allowedTools "Read,Grep,Glob,Write,Bash(git log:*),Bash(git show:*),Bash(git diff:*),Bash(git blame:*)" \
             --disallowedTools "WebFetch,WebSearch,Edit,NotebookEdit" \
             --output-format json > audit-out/claude.json 2> audit-out/claude.stderr
