@@ -36,19 +36,30 @@ dismissed items. Close the issue to start the focus fresh; the next run opens a 
 
 ## Setup (once)
 
-### 1. API key
+### 1. Anthropic access: workload identity (no stored key)
 
-The audit bills the Claude API (Console), not a claude.ai subscription.
+The audit bills the Claude API (Console), not a claude.ai subscription. It signs in with **workload identity
+federation**: each run asks GitHub for an OIDC token (audience `https://api.anthropic.com`, which is why the job
+has `id-token: write`) and exchanges it at `https://api.anthropic.com/v1/oauth/token` for a short-lived access
+token. Nothing long-lived is stored in GitHub.
 
-1. Sign in at <https://console.anthropic.com>. Under **Settings > Workspaces**, create a workspace named
-   `nightly-audit`, so this spend is separate and capped on its own.
-2. In that workspace, set a **monthly spend limit** (start around $150; see Cost below).
-3. **API keys > Create key**, workspace `nightly-audit`, name `github-nightly-audit`. Copy it; it is shown once.
-4. Store it as a repository secret without it touching your shell history:
+1. In the Console, use a workspace for this spend alone (e.g. `nightly-audit`) and give it a **monthly spend limit**
+   (start around $150; see Cost below).
+2. Create the federation rule for GitHub Actions and a service account with access to that workspace. **Narrow the
+   rule's conditions** to this repository and this workflow on `main` (the token's `repository` and
+   `job_workflow_ref` claims, e.g. `aclemetson/mobile-idle-builder/.github/workflows/nightly-audit.yml@refs/heads/main`).
+   The repo is public: a rule that matches any workflow or branch lets any workflow the owner pushes mint tokens.
+3. Set the IDs as repository **variables** (identifiers, not secrets):
    ```
-   gh secret set ANTHROPIC_API_KEY
+   gh variable set ANTHROPIC_FEDERATION_RULE_ID --body fdrl_...
+   gh variable set ANTHROPIC_ORGANIZATION_ID    --body <org uuid>
+   gh variable set ANTHROPIC_SERVICE_ACCOUNT_ID --body svac_...
+   gh variable set ANTHROPIC_WORKSPACE_ID       --body wrkspc_...
    ```
-   (paste at the prompt). Or GitHub > Settings > Secrets and variables > Actions > New repository secret.
+4. Delete the Console's `anthropic-wif-test.yml` sample workflow once it has passed; it runs on every push.
+
+**Fallback:** with `ANTHROPIC_FEDERATION_RULE_ID` unset, the job uses an `ANTHROPIC_API_KEY` secret instead (a key
+created in the same workspace, `gh secret set ANTHROPIC_API_KEY`).
 
 ### 2. Optional repository variables
 
@@ -75,8 +86,11 @@ week. If a focus is consistently expensive and quiet, lower `AUDIT_MAX_TURNS` or
 
 ## Rotation and failure
 
-* **Key rotation:** create a new key in the `nightly-audit` workspace, `gh secret set ANTHROPIC_API_KEY`, delete the
-  old key. A leaked key can spend up to the workspace limit and nothing else.
+* **Access:** nothing to rotate with workload identity. To cut access, disable the federation rule or the service
+  account. If the API-key fallback is in use: new key in the workspace, `gh secret set ANTHROPIC_API_KEY`, delete the
+  old key; a leaked key can spend up to the workspace limit and nothing else.
+* **Token exchange failed:** the Run Claude step prints the API's error type. Usually the rule's conditions do not
+  match this run (manual runs from a branch other than `main` carry a different `job_workflow_ref`).
 * **No report:** the run fails with "Claude wrote no report"; the Run Claude step prints the result subtype
   (`error_max_turns`, API error) and the cost.
 * **Auditor failed:** the audit still runs and says the input is missing; the auditor step prints the last 60 lines
