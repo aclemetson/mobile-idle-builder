@@ -7,9 +7,10 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { width: {{W}}px; height: {{H}}px; overflow: hidden; background: transparent; }
 body { font-family: "Rajdhani", "Segoe UI", sans-serif; font-weight: 600; color: #fbecd0; -webkit-font-smoothing: antialiased; position: relative; }
-/* Safe zone: vertical video keeps text off the top 13% and bottom 20% and the right rail (TikTok/Reels/Shorts UI). */
+/* Safe zone: vertical video keeps text off the top 13% and bottom 20% and the right rail (TikTok/Reels/Shorts UI).
+   The sides match, so centred text sits on the video's centre line (an 80 px left side put it 35 px off, 2026-12-06). */
 .zone { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-.v .zone { left: 80px; right: 150px; top: 250px; bottom: 380px; }
+.v .zone { left: 150px; right: 150px; top: 250px; bottom: 380px; }
 .h .zone { left: 160px; right: 160px; top: 90px; bottom: 90px; }
 
 .statement { font-size: {{SIZE}}px; line-height: 1.18; letter-spacing: -.015em; max-width: {{MAXW}}px;
