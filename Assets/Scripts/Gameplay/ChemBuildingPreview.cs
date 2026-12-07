@@ -78,7 +78,8 @@ namespace MobileIdleBuilder
             var demon = _room.Host("Maxwell's Demon", DemonCentre, BuildingVisualizer.BaseColorFor(BuildingStructureKind.None, true), 3f);
             demon.transform.localScale = Vector3.one * 2.95f;   // 3x3 with the game's gap
             _demon = demon.AddComponent<EntropySinkStructure>();
-            _demon.Initialize(Entity.Null);
+            var belts = FindAnyObjectByType<ConveyorVisualizer>();
+            _demon.Initialize(Entity.Null, belts != null ? belts.GetFlowMaterial() : null, previewFeeds: true);
         }
 
         // ── Scene pieces ──────────────────────────────────────────────────────

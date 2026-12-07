@@ -5,7 +5,7 @@
 > Element tile icons added 2026-07-02.
 > Power Relay "broadcast pylon" structure + placement radius ring/highlight added 2026-07-03.
 > Belt Splitter structure + selection-only tile highlight added 2026-11-08; tutorial buildings redesigned ("the physics made visible") 2026-11-08.
-> World sky backdrops (Physics space sky) added 2026-11-29. Maxwell's Demon reworked into a whirlpool 2026-11-29.
+> World sky backdrops (Physics space sky) added 2026-11-29. Maxwell's Demon reworked into a sorting gate 2026-12-06 (was a whirlpool).
 > Physics particles and atoms reworked into energy constructs (EnergyGlow) 2026-11-29.
 > The eleven Physics buildings reworked into energy constructs (EnergyConstructStructure) 2026-11-29.
 > Chemistry storm sky (ChemSky), energy molecules and molecule icons rendered from them 2026-11-29.
@@ -18,7 +18,7 @@ Read this when touching structure visuals, procedural geometry, or shaders.
 ## Art direction
 
 **A building's shape shows the process it performs** ("the physics made visible"): a Fusion Reactor is a star
-in a magnetic bottle, Maxwell's Demon is a whirlpool that swallows heat. Structures should feel **fluid and woven into the fabric of the universe — not alien, not
+in a magnetic bottle, Maxwell's Demon is a gate that sorts hot from cold. Structures should feel **fluid and woven into the fabric of the universe — not alien, not
 mechanical boxes**. The visual language is **round bodies that taper to sharp points
 (singularities)**. Geometry is organic and continuous rather than faceted or hard-edged;
 motion is slow and alive (drifting, breathing, glowing) rather than mechanical.
@@ -280,27 +280,32 @@ the field colour (`FieldGenerator.GetFieldAt(x,y).fieldColor`), tracked per cell
 **load** a collector can be created before its field has spawned, so such cells wait in `_pendingFieldColor` until
 `ResolvePendingFieldColors()` (from `Update`) applies the colour, giving up after 10s.
 
-### Entropy-sink "whirlpool" structure (Maxwell's Demon)
-A whirlpool of cool water (2026-11-29; replaced the gold-ring thought experiment): a basin with a breaking foam lip,
-streaks spiralling down into a dark eye. Every item the demon burns becomes a warm ember that leaves an input port,
-splashes into the rim and rides the current into the eye, where it vanishes in a flash; a warm dye follows the same
-spiral from where it landed, mixes into the streaks and fades back to cool over a few seconds. A busy demon runs
-warmer overall and spins a little faster. Used by **any building carrying `DemonTag`**.
+### Entropy-sink "sorting gate" structure (Maxwell's Demon)
+The thought experiment drawn as light (2026-12-06, owner pick from `scripts/demon_concepts/mockup_demon.py`; replaced
+the 2026-11-29 whirlpool): a gold gate ring on the floor at the centre, a membrane of ice light standing over it, and
+two floating dishes either side, hot (orange, fast particles) and cold (blue, slow). Used by **any building carrying
+`DemonTag`**.
 
-- `Assets/Scripts/Gameplay/EntropySinkStructure.cs`: the basin (`RevolveMeshBuilder`, funnel profile `SurfaceHeight`) is
-  the host's mesh, so it keeps the hover/power tint (`_BaseColor` = the cool foam colour, `BuildingVisualizer.EntropySinkFoam`).
-  Reads `SinkActivity.Burned` like the Calorimeter (`PreviewBurn` without ECS). Inlets come from `PlacedPortData` input
-  ports (rim angle + the feeding cell); an ember picks a port with a belt in front when there is one. Embers (head +
-  trail beads) and splash droplets are pooled primitives moved on the CPU.
-- `Assets/Shaders/DemonWhirlpool.shader`: URP Unlit, polar coordinates from object space (no UVs). One flow model is
-  shared with the CPU (`SwirlPath`): angular speed `_Spin / r`, inward drift `r = exp(-_Sink * s)`, so a parcel that
-  enters at angle a0 follows `phi = a0 + (_Spin/_Sink)(1/r - 1)`. Streaks are noise in streamline coordinates; each
-  burn is an injection `_Inj0-3 = (angle, flow time, strength)` whose dye is evaluated analytically along that path.
-  `_FlowTime` is the CPU clock (sped up by `_Heat`), `_EyeFlash` the vanish flash.
+- `Assets/Scripts/Gameplay/EntropySinkStructure.cs`, all `EnergyGlow` like the other Physics buildings. The host mesh
+  is the footprint sigil + ground glow, so it keeps the hover/power tint (`_BaseColor` = `EntropySinkStructure.Ice`,
+  `BuildingVisualizer.EntropySinkFoam`). Geometry is authored in cells and divided by 3 (the host is scaled to the
+  footprint, one local unit spans it).
+- **Feeds (belts flow in seamlessly):** every input port with a belt in its feed cell (`GridOccupancy.IsConveyorCell`,
+  polled every 0.5 s) gets a ribbon drawn with the belt's own material (`ConveyorVisualizer.GetFlowMaterial()`, passed
+  in by BuildingVisualizer). The lattice is world-aligned, so it continues across the footprint edge; uv.y counts cells
+  from the edge, so the wave packets stay in phase. Path = `FeedPath`: a cubic that leaves the edge on the belt's
+  heading and meets the gate ring radially (works from all 12 edge cells, corners included); width `FeedWidth` goes
+  from the belt's 0.7 to 0.25.
+- **Riders:** each burned item (`SinkActivity.Burned` delta; `PreviewBurn` without ECS) rides a fed inlet at belt speed
+  (the change in global `_BeltPhase`), rises through the gate and fades into the hot or cold dish (alternating); the
+  gate core flashes. Pool of 10.
+- **Chamber gas:** 7 free particles per dish moved on the CPU by `StepGas` (random swerve, occasional knock, speed
+  eased to the chamber's, bounce off the dish rim). Hot: fast, streaked along their motion; cold: slow drift.
 
-Wiring: `BuildingVisualizer.Refresh()` Pass 2 detects sinks via `em.HasComponent<DemonTag>(entity)` and scales the host to the
-footprint, so one local unit spans it. **No port arrows:** Pass 3 skips them for the sink (embers show where items enter).
-Preview: the dev scene `Assets/Scenes/Dev/ChemBuildingPreview.unity` shows a demon: press **3** during Play. The Fusion Reactor still uses `EntropySinkTorus.shader` for its plasma.
+Wiring: `BuildingVisualizer.Refresh()` Pass 2 detects sinks via `em.HasComponent<DemonTag>(entity)`. **No port
+arrows:** Pass 3 skips them for the sink (the feeds show where items enter). Preview: the dev scene
+`Assets/Scenes/Dev/ChemBuildingPreview.unity`, press **3** during Play (feeds shown on a corner, middle and opposite
+corner). The Fusion Reactor still uses `EntropySinkTorus.shader` for its plasma.
 
 ### Belt Splitter "river meeting a rock" structure
 The belt's field lattice forks around a teardrop rock with its point upstream; a 3-way uses two smaller rocks with a
