@@ -1,0 +1,307 @@
+name: Nightly Audit
+
+# Claude Code reads the code every night with one focus per weekday (UTC day of the run):
+#   Mon security | Tue performance | Wed cleanliness | Thu unused-files | Fri tests | Sat docs-drift | Sun ci-deps
+# Performance and cleanliness nights first run Unity Project Auditor on the self-hosted runner; Claude triages its
+# output. Unused-files night runs tools/nightly-audit/find_unused_assets.py. CodeQL, secret scanning and Dependabot
+# keep doing pattern security; this covers what they cannot (game trust boundaries, hot paths, dead code, drift).
+#
+# Report only: nothing is committed. Each focus keeps one open issue "Nightly audit: <Focus>" (label nightly-audit)
+# whose body is replaced each run; reply in a comment to dismiss findings. Security reports go to the private staff
+# Discord channel, never to a public issue. Runbook: docs/runbooks/nightly-audit.md.
+#
+# Scheduled runs only start from the default branch, so this file lives on main; it audits AUDIT_REF (default
+# develop). The tools come from this workflow's own commit, so they need not exist on the audited branch.
+on:
+  schedule:
+    - cron: '0 8 * * *'   # 08:00 UTC = 02:00 US Central, when nobody is using the runner
+  workflow_dispatch:
+    inputs:
+      focus:
+        description: Focus to run (auto = by weekday)
+        type: choice
+        default: auto
+        options: [auto, security, performance, cleanliness, unused-files, tests, docs-drift, ci-deps]
+      ref:
+        description: Branch to audit (empty = AUDIT_REF variable, else develop)
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-audit
+  cancel-in-progress: false
+
+env:
+  CLAUDE_CODE_VERSION: '2.1.337'
+
+jobs:
+  plan:
+    name: Pick tonight's focus
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      focus: ${{ steps.pick.outputs.focus }}
+      ref: ${{ steps.pick.outputs.ref }}
+      unity: ${{ steps.pick.outputs.unity }}
+    steps:
+      - id: pick
+        env:
+          INPUT_FOCUS: ${{ inputs.focus }}
+          INPUT_REF: ${{ inputs.ref }}
+          VAR_REF: ${{ vars.AUDIT_REF }}
+        run: |
+          set -euo pipefail
+          focus="${INPUT_FOCUS:-auto}"
+          if [ "$focus" = auto ]; then
+            case "$(date -u +%u)" in
+              1) focus=security ;; 2) focus=performance ;; 3) focus=cleanliness ;; 4) focus=unused-files ;;
+              5) focus=tests ;; 6) focus=docs-drift ;; 7) focus=ci-deps ;;
+            esac
+          fi
+          ref="${INPUT_REF:-${VAR_REF:-develop}}"
+          case "$ref" in *[!A-Za-z0-9._/-]*) echo "bad ref: $ref"; exit 1 ;; esac
+          unity=false
+          case "$focus" in performance|cleanliness) unity=true ;; esac
+          echo "focus=$focus" >> "$GITHUB_OUTPUT"
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          echo "unity=$unity" >> "$GITHUB_OUTPUT"
+          echo "Focus: $focus, ref: $ref, Project Auditor: $unity" >> "$GITHUB_STEP_SUMMARY"
+
+  # Unity Project Auditor (ships with the 6000.3 editor) on a throwaway checkout: the package and the batchmode
+  # script are added for the run only and never committed to the game.
+  auditor:
+    name: Project Auditor
+    needs: plan
+    if: needs.plan.outputs.unity == 'true'
+    runs-on: [self-hosted, windows, unity]
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.ref }}
+          lfs: true
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: .nightly-tools
+          sparse-checkout: tools/nightly-audit
+          persist-credentials: false
+
+      # Own stash name: an Android-target Library, so the editor-target test stash never thrashes.
+      - name: Restore Library
+        shell: powershell
+        run: powershell -ExecutionPolicy Bypass -File .\scripts\ci-library-stash.ps1 -Action Restore -Name audit
+
+      - name: Add Project Auditor for this run
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dest = 'Assets\NightlyAudit\Editor'
+          New-Item -ItemType Directory -Force $dest | Out-Null
+          Copy-Item .nightly-tools\tools\nightly-audit\unity\* $dest
+          $path = (Resolve-Path 'Packages\manifest.json').Path
+          $m = [IO.File]::ReadAllText($path)
+          if ($m -notmatch 'com\.unity\.project-auditor') {
+            $m = [regex]::Replace($m, '"dependencies"\s*:\s*\{', "`"dependencies`": {`n    `"com.unity.project-auditor`": `"1.0.2`",", 1)
+            [IO.File]::WriteAllText($path, $m, (New-Object System.Text.UTF8Encoding $false))
+          }
+
+      - name: Run Project Auditor (Android)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = ((Get-Content ProjectSettings\ProjectVersion.txt | Select-String 'm_EditorVersion:').Line -split ':\s*')[1].Trim()
+          $unity = if ($env:UNITY_PATH) { $env:UNITY_PATH } else { "C:\Program Files\Unity\Hub\Editor\$version\Editor\Unity.exe" }
+          $out = Join-Path $PWD 'audit-out'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          $log = Join-Path $out 'unity.log'
+          $unityArgs = @('-batchmode', '-nographics', '-quit', '-projectPath', "`"$PWD`"", '-buildTarget', 'Android',
+                    '-executeMethod', 'NightlyAudit.ProjectAuditorCI.Run', '-auditOut', "`"$out`"", '-logFile', "`"$log`"")
+          $proc = Start-Process -FilePath $unity -ArgumentList $unityArgs -Wait -PassThru -NoNewWindow
+          $json = Join-Path $out 'project-auditor.json'
+          if ($proc.ExitCode -ne 0 -or -not (Test-Path $json)) {
+            Write-Host "Unity exit code $($proc.ExitCode); no report. Last log lines:"
+            if (Test-Path $log) { Get-Content $log -Tail 60 }
+            exit 1
+          }
+          Write-Host "Project Auditor report: $((Get-Item $json).Length) bytes"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: project-auditor-${{ github.run_id }}
+          path: audit-out/project-auditor.json
+          retention-days: 3
+
+      # always(): leave the workspace and the stash as the other workflows expect them.
+      - name: Remove Project Auditor, save Library
+        if: always()
+        shell: powershell
+        run: |
+          git checkout -- Packages/manifest.json Packages/packages-lock.json 2>$null
+          if (Test-Path Assets\NightlyAudit) { Remove-Item -Recurse -Force Assets\NightlyAudit, Assets\NightlyAudit.meta -ErrorAction SilentlyContinue }
+          powershell -ExecutionPolicy Bypass -File .\scripts\ci-library-stash.ps1 -Action Save -Name audit
+
+  audit:
+    name: Claude audit (${{ needs.plan.outputs.focus }})
+    needs: [plan, auditor]
+    # Runs when the auditor was skipped or failed too: the prompt tells Claude to say the input is missing.
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      issues: write
+      security-events: read
+      id-token: write   # GitHub OIDC token, exchanged for an Anthropic access token (workload identity)
+    env:
+      FOCUS: ${{ needs.plan.outputs.focus }}
+      AUDIT_REF: ${{ needs.plan.outputs.ref }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      TOOLS: .nightly-tools/tools/nightly-audit
+    steps:
+      - name: Check Anthropic credentials are configured
+        env:
+          FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+        run: |
+          if [ -z "$FEDERATION_RULE_ID" ] && [ "$HAS_KEY" != true ]; then
+            echo "::error::Set the ANTHROPIC_* workload identity variables (or an ANTHROPIC_API_KEY secret); see docs/runbooks/nightly-audit.md"
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.ref }}
+          fetch-depth: 200   # git log for the tests and docs-drift focuses
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: .nightly-tools
+          sparse-checkout: tools/nightly-audit
+          persist-credentials: false
+
+      - run: mkdir -p audit-in audit-out
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.auditor.result == 'success'
+        with:
+          name: project-auditor-${{ github.run_id }}
+          path: audit-in
+
+      - name: Gather inputs
+        run: |
+          set -euo pipefail
+          if [ "$FOCUS" = unused-files ]; then
+            python3 "$TOOLS/find_unused_assets.py" --project . --json audit-in/unused-assets.json
+          fi
+          if [ "$FOCUS" = security ]; then
+            gh api "repos/$GH_REPO/code-scanning/alerts?state=open&per_page=100" \
+              --jq '[.[] | {rule: .rule.id, severity: .rule.security_severity_level, description: .rule.description,
+                            path: .most_recent_instance.location.path, line: .most_recent_instance.location.start_line}]' \
+              > audit-in/codeql-alerts.json || echo '[]' > audit-in/codeql-alerts.json
+          fi
+          python3 "$TOOLS/publish_report.py" notes --focus "$FOCUS" --out audit-in/owner-notes.md
+
+          {
+            cat "$TOOLS/prompts/common.md"; echo
+            cat "$TOOLS/prompts/$FOCUS.md"; echo
+            echo "## Run"; echo
+            echo "- Branch: \`$AUDIT_REF\` at \`$(git rev-parse --short HEAD)\`, $(date -u +%F)"
+            echo "- Write the report to \`audit-out/report.md\` (the only file you may write)"
+            echo "- Tool inputs in \`audit-in/\`: $(ls audit-in | grep -v owner-notes | tr '\n' ' ')"
+            echo
+            cat audit-in/owner-notes.md
+          } > audit-in/prompt.md
+          echo "Prompt: $(wc -c < audit-in/prompt.md) bytes"
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+
+      - name: Install Claude Code
+        run: npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+
+      # Read-only tools plus Write (for the report) and git history. No web access, no edits, nothing is pushed
+      # (the checkout has no credentials). The JSON result holds the transcript summary; only cost and turn count
+      # are printed, because logs on this public repo are public.
+      # Workload identity first: the job's GitHub OIDC token (audience https://api.anthropic.com) is exchanged
+      # for a short-lived Anthropic access token, inside this step only, and Claude Code sends it as a Bearer
+      # token. The ANTHROPIC_API_KEY secret is only a fallback when the federation variables are not set.
+      - name: Run Claude
+        timeout-minutes: 50
+        env:
+          FALLBACK_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+          SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+          WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+          MODEL: ${{ vars.AUDIT_MODEL || 'claude-opus-5-5' }}
+          MAX_TURNS: ${{ vars.AUDIT_MAX_TURNS || '80' }}
+          # Hard dollar cap per run: Console workspaces cap rate (tokens and requests per minute), not spend.
+          MAX_BUDGET_USD: ${{ vars.AUDIT_MAX_BUDGET_USD || '5' }}
+        run: |
+          set -uo pipefail
+          if [ -n "$FEDERATION_RULE_ID" ]; then
+            jwt=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+              "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.anthropic.com" | jq -er .value) \
+              || { echo "::error::could not get a GitHub OIDC token (id-token: write missing?)"; exit 1; }
+            echo "::add-mask::$jwt"
+            request=$(jq -n --arg jwt "$jwt" --arg rule "$FEDERATION_RULE_ID" --arg org "$ORGANIZATION_ID" \
+              --arg sa "$SERVICE_ACCOUNT_ID" --arg ws "$WORKSPACE_ID" \
+              '{grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: $jwt,
+                federation_rule_id: $rule, organization_id: $org}
+               + (if $sa != "" then {service_account_id: $sa} else {} end)
+               + (if $ws != "" then {workspace_id: $ws} else {} end)')
+            exchange=$(curl -sS https://api.anthropic.com/v1/oauth/token -H "content-type: application/json" --data "$request")
+            token=$(jq -er '.access_token' <<<"$exchange") \
+              || { echo "::error::token exchange failed: $(jq -c '.error // {type: "no access_token"}' <<<"$exchange")"; exit 1; }
+            echo "::add-mask::$token"
+            echo "Workload identity: access token valid for $(jq -r '.expires_in // "?"' <<<"$exchange") s"
+            export ANTHROPIC_AUTH_TOKEN="$token"
+            unset FALLBACK_API_KEY
+          else
+            export ANTHROPIC_API_KEY="$FALLBACK_API_KEY"
+          fi
+          claude -p "$(cat audit-in/prompt.md)" \
+            --model "$MODEL" \
+            --max-turns "$MAX_TURNS" \
+            --max-budget-usd "$MAX_BUDGET_USD" \
+            --allowedTools "Read,Grep,Glob,Write,Bash(git log:*),Bash(git show:*),Bash(git diff:*),Bash(git blame:*)" \
+            --disallowedTools "WebFetch,WebSearch,Edit,NotebookEdit" \
+            --output-format json > audit-out/claude.json
+          code=$?
+          python3 - <<'EOF'
+          import json
+          try:
+              u = json.load(open("audit-out/claude.json"))
+          except Exception as e:
+              print(f"no usable JSON result: {e}"); raise SystemExit(0)
+          print(f"subtype={u.get('subtype')} error={u.get('is_error')} turns={u.get('num_turns')} cost=${u.get('total_cost_usd', 0):.2f}")
+          EOF
+          exit $code
+
+      - name: Publish
+        if: always() && hashFiles('audit-out/report.md') != ''
+        env:
+          DISCORD_STAFF_WEBHOOK: ${{ secrets.DISCORD_STAFF_WEBHOOK }}
+        run: |
+          python3 "$TOOLS/publish_report.py" publish --focus "$FOCUS" --report audit-out/report.md \
+            --run-url "$RUN_URL" --usage audit-out/claude.json
+          if [ "$FOCUS" != security ]; then
+            { echo "## Nightly audit: $FOCUS"; echo; cat audit-out/report.md; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Fail if no report
+        if: hashFiles('audit-out/report.md') == ''
+        run: |
+          echo "::error::Claude wrote no report (turn limit, API error or refusal). See the Run Claude step."
+          exit 1
