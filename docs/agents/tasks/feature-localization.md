@@ -1,6 +1,6 @@
 # Feature: Localization system (f7)
 
-**Status:** started 2026-12-02 (schedule had 2027-01-11 to 01-22). PR 1 (core) on `feat/f7-loc-core`: `Loc`
+**Status:** done 2026-12-03 (f7, #705 #712; on develop). History: started 2026-12-02 (schedule had 2027-01-11 to 01-22). PR 1 (core) on `feat/f7-loc-core`: `Loc`
 (`Assets/Scripts/Localization/Loc.cs`), Settings language picker, culture-aware `NumberFormat`/`DialogueTokens`, `LocTests`.
 PR 2 (game data + dialogue) on `feat/f7-loc-game-data`, 2026-12-03.
 PR 3 (menus and buttons) on `feat/f7-loc-menus`, 2026-12-03. PR 4 (the rest of the C# text) on `feat/f8-loc-code`,

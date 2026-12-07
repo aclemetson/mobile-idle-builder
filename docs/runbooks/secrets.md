@@ -29,18 +29,19 @@ without touching shipped builds.
 
 | Secret | What it is | Read by | Blast radius if leaked | Rotates |
 |---|---|---|---|---|
-| `UGS_PROJECT_SERVICE_KEY_ID` / `UGS_PROJECT_SERVICE_KEY_SECRET` | key of `ci-project` (project role **Remote Config Admin**) | `release-internal` (upload job), `release-ios` (release job), `publish-gamedata` | **High**: edit Remote Config in **every** environment, production included (maintenance mode, kill-switches, game data overrides). Remote Config has no environment roles, so this can't be narrowed. Only GitHub-hosted jobs get it | Yes: procedure A |
-| `UGS_DEV_SERVICE_KEY_ID` / `UGS_DEV_SERVICE_KEY_SECRET` | key of `ci-development` (environment role **Cloud Code Editor** on development; project role **Unity Environment Viewer**, read-only, because `ugs deploy` lists environments) | `release-internal` (cloud-code job) | **Low**: change the development PvE module (internal testers). Refused in production | Yes: procedure A |
-| `UGS_SYMBOLS_SERVICE_KEY_ID` / `UGS_SYMBOLS_SERVICE_KEY_SECRET` | key of `ci-symbols` (project role **Observability Symbols Uploader** only) | `release-internal`, `prod-release` (build jobs, **self-hosted runner**) | **Low**: upload junk debug symbols | Yes: procedure A |
+| `UGS_PROJECT_SERVICE_KEY_ID` / `UGS_PROJECT_SERVICE_KEY_SECRET` | key of `ci-project` (project role **Remote Config Admin**) | `release-internal` (upload job), `release-qa` (upload job), `release-ios` (release job), `publish-gamedata`, `dev-broadcast`, `dev-wipe`, `prod-publish-version`, `ugs-key-check` | **High**: edit Remote Config in **every** environment, production included (maintenance mode, kill-switches, game data overrides). Remote Config has no environment roles, so this can't be narrowed. Only GitHub-hosted jobs get it | Yes: procedure A |
+| `UGS_DEV_SERVICE_KEY_ID` / `UGS_DEV_SERVICE_KEY_SECRET` | key of `ci-development` (environment role **Cloud Code Editor** on development; project role **Unity Environment Viewer**, read-only, because `ugs deploy` lists environments) | `release-internal` (cloud-code job), `ugs-key-check` | **Low**: change the development PvE module (internal testers). Refused in production | Yes: procedure A |
+| `UGS_SYMBOLS_SERVICE_KEY_ID` / `UGS_SYMBOLS_SERVICE_KEY_SECRET` | key of `ci-symbols` (project role **Observability Symbols Uploader** only) | `release-internal`, `prod-release`, `release-qa` (build jobs, **self-hosted runner**), `ugs-key-check` | **Low**: upload junk debug symbols | Yes: procedure A |
 | `UGS_PROJECT_ID`, `UGS_ENV_ID_DEVELOPMENT`, `UGS_ENV_ID_PRODUCTION` | UGS identifiers (`UGS_ENV_ID_PRODUCTION` belongs in the `production` environment, below) | the same workflows | None alone: identifiers, not credentials | n/a |
-| `UGS_ENV_ID_QA`, `UGS_QA_SERVICE_KEY_ID`, `UGS_QA_SERVICE_KEY_SECRET` (f6) | the `qa` environment id and the `ci-qa` service account (Cloud Code Editor in `qa` only) | id: Release QA, Release iOS (`variant=qa`), Publish Game Data / Dev Broadcast with `environment=qa` (all write qa Remote Config with `ci-project`); key: Release QA's Cloud Code deploy | the key: deploy Cloud Code in `qa` only | Yes: procedure A (`ci-qa`) |
-| `GOOGLE_PLAY_JSON_KEY` | Google Play service account JSON (Release manager) | `pr-tests` (version-code guard), `release-internal`, `prod-release` | **High**: upload and roll out builds to any Play track, change store listing | Yes: new JSON key on the same service account, swap, delete the old key |
-| `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASS`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASS` | Android **upload** keystore and its passwords | `release-internal`, `prod-release` | **Medium**: sign an APK/AAB Play will accept as ours. Still needs the Play JSON or console access to publish | Not freely. Play App Signing holds the real app key, so a lost or leaked upload key is replaced through Play Console support (upload key reset) |
+| `UGS_ENV_ID_QA`, `UGS_QA_SERVICE_KEY_ID`, `UGS_QA_SERVICE_KEY_SECRET` (f6) | the `qa` environment id and the `ci-qa` service account (Cloud Code Editor in `qa` only) | id: Release QA, Release iOS (`variant=qa`), Publish Game Data / Dev Broadcast with `environment=qa` (all write qa Remote Config with `ci-project`); key: Release QA's Cloud Code deploy, and UGS Key Check (read only) | the key: deploy Cloud Code in `qa` only | Yes: procedure A (`ci-qa`) |
+| `GOOGLE_PLAY_JSON_KEY` | Google Play service account JSON (Release manager) | `pr-tests` (version-code guard), `release-internal`, `prod-release`, `release-qa` (upload), `play-store-listing` | **High**: upload and roll out builds to any Play track, change store listing | Yes: new JSON key on the same service account, swap, delete the old key |
+| `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASS`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASS` | Android **upload** keystore and its passwords | `release-internal`, `prod-release`, `release-qa` (build jobs) | **Medium**: sign an APK/AAB Play will accept as ours. Still needs the Play JSON or console access to publish | Not freely. Play App Signing holds the real app key, so a lost or leaked upload key is replaced through Play Console support (upload key reset) |
 | `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_API_KEY_P8` | App Store Connect API key (role **Admin**, needed for cloud signing) | `release-ios` | **High**: Admin on App Store Connect (builds, TestFlight, users, agreements) | Yes: create a new key, swap three secrets, revoke the old one. Apple lets you download a `.p8` only once |
 | `IOS_SIGNING_CERT_P12_BASE64`, `IOS_SIGNING_CERT_PASSWORD` | the fixed **Apple Development** certificate + private key (`.p12`, base64) the iOS archive step signs with | `release-ios` (macOS job; imported into a temporary keychain, deleted at job end) | **Low-Medium**: sign development builds for our team's registered devices. Not App Store or TestFlight signing (export uses cloud-managed distribution) | Yes: procedure F, yearly (the certificate expires after 1 year) |
 | `UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD` | Unity license file and Unity ID login for game-ci activation | `release-ios` | **High**: the password is your **personal Unity ID** | Password: change in Unity ID, then update the secret. License: re-activate |
 | `DISCORD_BOT_TOKEN` | Foundry Bot token | `discord-sync`, `discord-check` | **Medium**: post, edit and delete as the bot in the server (its role's permissions) | Yes: Reset Token in the Developer Portal, swap the secret |
 | `DISCORD_BETA_WEBHOOK`, `DISCORD_PATCH_NOTES_WEBHOOK`, `DISCORD_STAFF_WEBHOOK` | channel webhook URLs | `discord-announce`, `discord-check`, release workflows (alerts) | **Low**: post spam into that one channel | Yes: delete the webhook, create a new one, swap |
+| `DISCORD_DEV_WEBHOOK` | dev channel webhook URL (`/broadcast` and `/wipe` results) | `dev-broadcast`, `dev-wipe` | **Low**: post spam into the dev channel | Yes: procedure D |
 | `DISCORD_LEAGUE_RESULTS` | webhook URL (set 2026-11-26) | **nothing yet**. Reserved for the weekly league report (#529) | Low | Yes |
 | `GITHUB_TOKEN` | per-run token GitHub issues automatically | several | Scoped to the run | Automatic |
 
@@ -48,7 +49,9 @@ without touching shipped builds.
 is Release iOS `variant=production` with the ASC API key (#416).
 
 Repository **variables** (not secret): `APPLE_TEAM_ID`, `DISCORD_GUILD_ID`, `DISCORD_*_FORUM_ID`,
-`DISCORD_*_PING_ROLE_ID`.
+`DISCORD_*_PING_ROLE_ID`, `TESTFLIGHT_GROUPS`, `TESTFLIGHT_PROD_GROUPS`, `TESTFLIGHT_QA_GROUPS` (tester groups
+for Release iOS), `PLAY_QA_TRACK` (Play track for Release QA, default `qa`) and `QA_LANE_ENABLED` (must be `true`
+for the QA lane to run).
 
 ### Secrets held outside GitHub
 
@@ -208,7 +211,8 @@ By hand, if the script can't run:
 
 1. Google Cloud Console > IAM > Service accounts > the Play account > Keys > Add key > JSON.
 2. `gh secret set GOOGLE_PLAY_JSON_KEY < path/to/new.json`. Replace the copy in `secrets/`.
-3. Check it: open any PR into an `integration/**` branch. The PR Tests version-code guard reads Play with this key.
+3. Check it: open any PR into a `release/**` branch. The PR Tests Version Code Guard job (`pr-tests.yml`) reads Play with
+   this key. It runs only for `release/**` base branches, so an `integration/**` PR skips it and proves nothing.
 4. Delete the old key in Google Cloud.
 
 ### C. App Store Connect API key
@@ -269,16 +273,16 @@ No Mac needed:
 ## The `production` GitHub environment
 
 Holds `UGS_ENV_ID_PRODUCTION` (and later `UGS_PROD_SERVICE_KEY_*`). Only a job that declares `environment: production`
-can read it, and that job waits for your approval. Today that is the production publish in `publish-gamedata.yml`
-(a development publish declares no environment and runs straight away).
+can read it, and that job waits for your approval. Today those jobs are the production publish in `publish-gamedata.yml`
+and `prod-publish-version.yml` (a development publish declares no environment and runs straight away).
 
 It protects the *production publish*, not the Remote Config key: `ci-project` can write production from any job
 that holds it, because UGS has no environment roles for Remote Config. That's why its key is only given to
 GitHub-hosted jobs and rotates every 90 days.
 
 **Done (2026-11-26, checked 2026-12-05):** required reviewer = the owner, deployments from `main` only, and
-`UGS_ENV_ID_PRODUCTION` lives only in the environment (the repository copy is deleted). `play-store-listing.yml`
-and `prod-publish-version.yml` use it too. The steps below are kept for a rebuild.
+`UGS_ENV_ID_PRODUCTION` lives only in the environment (the repository copy is deleted). `prod-publish-version.yml` uses it too.
+`play-store-listing.yml` declares the environment but reads no production secret. The steps below are kept for a rebuild.
 
 Set it up (manual, because GitHub never shows a secret's value again):
 1. Settings > Environments > `production` (the first production publish creates it if it doesn't exist) >

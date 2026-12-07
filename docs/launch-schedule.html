@@ -283,7 +283,7 @@ const EXTRA_RIBBON = [{ a: "2026-12-01", n: "Kickoff: Foundation starts" }, { a:
 
 const DAY = 864e5, PX = 6, LABW = 250;
 const START = new Date("2026-11-30T00:00:00Z"), END = new Date("2027-06-14T00:00:00Z");
-const TODAY = new Date("2026-12-04T00:00:00Z");
+const TODAY = new Date(new Date().toISOString().slice(0, 10) + "T00:00:00Z");
 const d = s => new Date(s + "T00:00:00Z");
 const x = s => Math.round(((typeof s === "string" ? d(s) : s) - START) / DAY) * PX;
 const W = Math.round((END - START) / DAY) * PX;

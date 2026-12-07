@@ -98,7 +98,7 @@ stamp existed falls back to this session's run time until its next prestige.
 | `ad_reward` | placement (String, `AdPlacement` name), granted (Boolean), ad_free (Boolean) | `AdService.ShowInternal` when the ad finishes: `granted` false when skipped or nothing to collect. Ad-Free owners (no ad played) send `ad_free` true. Blocked attempts (cap, cooldown, no fill) send nothing |
 | `iap_purchase` | product_id (String), price (Float), currency (String, ISO) | `IAPService.OnPurchasePending` (IAP v5) for a known product, store's localized price. The store can re-deliver a purchase (iOS restore, an Android pending purchase finishing on a later launch), so treat it as "purchase processed" and dedupe by player + product for ad_free |
 | `pve_league` | action (String: `joined` / `finished`), league_tier (Int, position in `game_config.pve.leagues`, 0 = first, -1 unknown), rank (Int, 0 for joined) | `TournamentService.JoinAsync` (joined) and `ClaimAsync` when the week's reward is applied (finished, final rank). A player who never claims sends no `finished` |
-| `feedback_opened` | source (String: `settings_email`, `settings_discord`) | `HUDSettingsSubController.OnSendFeedback` / `OnDiscord` after the link opens |
+| `feedback_opened` | source (String: `settings_email`, `settings_discord`, `settings_bug_report`) | `HUDSettingsSubController.OnSendFeedback` / `OnDiscord` / `OnReportBug` after the link opens |
 | `code_redeemed` | result (String: `Ok`, `AlreadyUsed`, `Expired`, `UsedUp`, `Invalid`, `SignInRequired`, `RateLimited`, `RewardClaimed`, `Network`), code_id (String, empty unless Ok/AlreadyUsed), reward_crystals (Int), cosmetics (String, comma-joined ids) | `RedeemCodeService.RedeemAsync` after every server answer (#569); a malformed code never leaves the device and is not sent |
 
 ### Dev console in alpha builds (#169)
@@ -274,6 +274,6 @@ Dev console (`DevConsoleController`, `#if UNITY_EDITOR || DEVELOPMENT_BUILD`):
 dropped server-side and the client never learns about it. See `docs/analytics/README.md`.
 
 ## Out of scope (v1)
-- GDPR/consent gating + sampling/batching (needed before store-scale release).
+- Sampling/batching (needed before store-scale release). Consent gating is live (see "Player consent" above).
 - Automated/live HTML feed (would need paid UGS Data Access or a second sink).
 - Same-session phase switching (flags are once-per-launch).
