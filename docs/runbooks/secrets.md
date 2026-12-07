@@ -40,6 +40,7 @@ without touching shipped builds.
 | `DISCORD_BOT_TOKEN` | Foundry Bot token | `discord-sync`, `discord-check` | **Medium**: post, edit and delete as the bot in the server (its role's permissions) | Yes: Reset Token in the Developer Portal, swap the secret |
 | `DISCORD_BETA_WEBHOOK`, `DISCORD_PATCH_NOTES_WEBHOOK`, `DISCORD_STAFF_WEBHOOK` | channel webhook URLs | `discord-announce`, `discord-check`, release workflows (alerts) | **Low**: post spam into that one channel | Yes: delete the webhook, create a new one, swap |
 | `DISCORD_LEAGUE_RESULTS` | webhook URL (set 2026-11-26) | **nothing yet**. Reserved for the weekly league report (#529) | Low | Yes |
+| `ANTHROPIC_API_KEY` | Claude API key in the Console workspace `nightly-audit` (monthly spend limit set there) | `nightly-audit` (GitHub-hosted job only) | **Low**: spend up to the workspace limit; the workspace holds nothing else | Yes: new key in the workspace, swap the secret, delete the old key ([runbook](nightly-audit.md)) |
 | `GITHUB_TOKEN` | per-run token GitHub issues automatically | several | Scoped to the run | Automatic |
 
 Referenced but **not set** (only in commented-out steps of `prod-release.yml`, the future fastlane iOS lane):
