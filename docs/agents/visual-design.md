@@ -301,6 +301,8 @@ the bake reverses triangle winding because the Blender-to-Unity axis swap mirror
 - **Ore seams** `OreSeam` replaces the wire grid on `fieldType == "Ore"` fields (`FieldGenerator`): dark ground quad with
   glowing cracks (joined across cells, world space) and a hashed `seam_rock_0..2`, hidden while a building stands on
   the cell. A tap flares it (`TriggerBounce`, from `ManualFieldCollector`).
+- Showroom: `Assets/Scenes/Dev/MetallurgyPreview.unity` (`MetallurgyPreviewDriver`): Play shows the forge crafting, the
+  drill, all six seams, steel cooling along a belt and all 16 items.
 - Tests: `MetallurgyLookTests`.
 
 ### Field wire-mesh (tappable resource fields)
