@@ -17,7 +17,11 @@ namespace MobileIdleBuilder
         const float Scale         = 1.6f;   // belt items are small; in the air they need to be seen from further off
         const int   MaxFlying     = 64;
 
-        struct Flight { public GameObject Item; public int ItemId; public Vector3 From, To, BaseScale; public float Start; }
+        struct Flight
+        {
+            public GameObject Item; public int ItemId; public Vector3 From, To, BaseScale; public float Start;
+            public BeltItemVisuals.Facing Facing;   // animals swim head first towards the building; the rest face the camera
+        }
 
         readonly List<Flight> _flying = new();
         readonly Dictionary<GameObject, Vector3> _baseScale = new();
@@ -53,7 +57,14 @@ namespace MobileIdleBuilder
                 var tr = f.Item.transform;
                 tr.localPosition = Vector3.Lerp(f.From, f.To, t) + Vector3.up * (4f * ArcHeight * t * (1f - t));
                 tr.localScale    = f.BaseScale * (Scale * Mathf.Clamp01(6f * Mathf.Min(t, 1f - t)));
-                if (_cam != null) tr.rotation = Quaternion.LookRotation(tr.position - _cam.transform.position, Vector3.up);
+                if (f.Facing == BeltItemVisuals.Facing.AlongBelt)
+                {
+                    var dir = f.To - f.From;
+                    dir.y = 0f;
+                    if (dir.sqrMagnitude > 1e-6f) tr.localRotation = Quaternion.LookRotation(dir, Vector3.up);
+                }
+                else if (f.Facing == BeltItemVisuals.Facing.Camera && _cam != null)
+                    tr.rotation = Quaternion.LookRotation(tr.position - _cam.transform.position, Vector3.up);
             }
         }
 
@@ -109,7 +120,9 @@ namespace MobileIdleBuilder
             if (!_baseScale.TryGetValue(go, out var scale)) _baseScale[go] = scale = go.transform.localScale;
             go.transform.localScale    = Vector3.zero;
             go.transform.localPosition = from;
-            _flying.Add(new Flight { Item = go, ItemId = itemId, From = from, To = to, BaseScale = scale, Start = Time.time });
+            var so = ItemDatabase.Instance != null ? ItemDatabase.Instance.Get(itemId) : null;
+            _flying.Add(new Flight { Item = go, ItemId = itemId, From = from, To = to, BaseScale = scale, Start = Time.time,
+                                     Facing = BeltItemVisuals.FacingOf(so) });
         }
     }
 }

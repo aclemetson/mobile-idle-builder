@@ -1,18 +1,25 @@
 """Bakes the Biology buildings' soft bodies for the game: Assets/Resources/BioBodies.bytes, read by BioBodies.cs.
+It also bakes the 19 Biology items (scripts/bio_items/items.py) as item_<id> / item_<id>_skin, and writes how each moves
+and faces to Assets/Resources/BioItems.json (read by BioItemVisuals.cs).
 
     uv run --with numpy python scripts/bio_buildings/build_meshes.py
 
 The approved look is mockup_bio_buildings.py; these are the same bodies at phone detail, split into the pieces that move
 (BioOrganismStructure.cs) and carrying what SoftBody.shader needs to move them. Blender axes (Z up) go in, Unity's come out.
 """
+import json
 import math
 import pathlib
 import struct
+import sys
 
 import numpy as np
 from soft_body import ball, join, limb, mesh, sphere, tube
 
 OUT = pathlib.Path(__file__).resolve().parents[2] / "Assets" / "Resources" / "BioBodies.bytes"
+ITEMS_OUT = OUT.with_name("BioItems.json")
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "bio_items"))
+import items as bio_items  # noqa: E402
 TAU = 2 * math.pi
 MESHES = {}
 
@@ -177,6 +184,44 @@ def phagocyte():
     MESHES["phago_wall"] = mesh(wall, 0.075, 0.021, floor=False)
 
 
+def head_first(m):
+    """An animal's head (+X) turned to +Y, which write() makes Unity +Z: the way it travels."""
+    v, q, n, col, an = m
+    turn = lambda a: np.stack([-a[:, 1], a[:, 0], a[:, 2]], 1)
+    an = an.copy()
+    an[:, 0:3] = turn(an[:, 0:3])
+    return turn(v), q, turn(n), col, an
+
+
+def items():
+    """The 19 Biology products (approved look A, 2026-12-06): the meshes here, the rest in BioItems.json."""
+    hexc = lambda h: [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    entries = []
+    for iid in bio_items.IDS:
+        out, it = bio_items.bake(iid)
+        along = it.facing == "along"
+        fix = head_first if along else (lambda m: m)
+        MESHES[f"item_{iid}"] = fix(out["body"])
+        if out["skin"] is not None:
+            MESHES[f"item_{iid}_skin"] = fix(out["skin"])
+        m, s = it.motion, bio_items.SCALE
+        e = {"id": iid, "facing": it.facing,
+             "sway": m["sway"] * s, "swaySpeed": m["swaySpeed"], "shape": list(m["shape"]), "wobble": m["wobble"] * s,
+             "drift": m["drift"] * s, "bands": m["bands"], "spin": m["spin"], "breathe": m["breathe"], "beat": m["beat"],
+             "beatSpeed": m["beatSpeed"], "glows": []}
+        if it.skin:
+            _, _, edge, body, clear, rim = it.skin
+            e["skin"] = {"edge": hexc(edge), "body": hexc(body), "clear": clear, "rim": rim}
+        for c, size, col, alpha in it.glows:
+            x, y, z = bio_items.point(it, c)
+            if along:
+                x, y = -y, x
+            e["glows"].append({"at": [x, z, y], "size": size * s, "color": hexc(col), "alpha": alpha})   # Unity axes
+        entries.append(e)
+    ITEMS_OUT.write_text(json.dumps({"scale": bio_items.SCALE, "items": entries}, indent=1) + chr(10))
+    print(ITEMS_OUT, len(entries), "items")
+
+
 def write():
     b = bytearray(struct.pack("<i", len(MESHES)))
     srgb = lambda c: np.where(c <= 0.0031308, c * 12.92, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - 0.055)
@@ -197,6 +242,6 @@ def write():
     print(OUT, len(b) // 1024, "KB")
 
 
-for make in (shared, anemone, ribosome, cell, tissue, egg, phagocyte):
+for make in (shared, anemone, ribosome, cell, tissue, egg, phagocyte, items):
     make()
 write()

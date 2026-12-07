@@ -149,9 +149,10 @@ namespace MobileIdleBuilder.Tests
             foreach (var so in Resources.LoadAll<ItemSO>("Items"))
             {
                 if (so == null) continue;
-                // Chemistry's feedstocks (graphite, H2, O2, N2) are drawn from the Physics atoms since 2026-11-27.
+                // Chemistry's feedstocks (graphite, H2, O2, N2) are drawn from the Physics atoms since 2026-11-27, and
+                // Biology's products are soft living things since 2026-12-06 (BioItemVisualsTests).
                 bool expected = BeltItemVisuals.Has(so.id) || BeltItemVisuals.IsAtom(so) || BeltItemVisuals.IsMolecule(so)
-                             || BeltItemVisuals.IsFeedstock(so);
+                             || BeltItemVisuals.IsFeedstock(so) || BioItemVisuals.Has(so.id);
                 Assert.AreEqual(expected, BeltItemVisuals.Has(so), so.id);
                 if (so.category is ItemCategory.Alloy or ItemCategory.Component)
                     Assert.IsNull(BeltItemVisuals.TryCreate(so, null), $"{so.id} should still be an icon tile");
