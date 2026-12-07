@@ -682,6 +682,50 @@ namespace MobileIdleBuilder
             if (grid == null) return;
             if (placementController?.availableBuildings == null) return;
 
+            int active = save.currentRun?.activeSiteIndex ?? 0;
+            save.idleSnapshot = BuildSiteSnapshot(save, grid, active, WorldRules.ActiveWorld(save));
+            // Mirror into the per-site snapshot list so inactive sites keep producing.
+            MirrorActiveSiteSnapshot(save);
+            int others = RefreshOtherSiteSnapshots(save, active);
+
+            GameLogger.Debug($"[Idle] RebuildIdleSnapshot — buildings={grid.buildings?.Count ?? 0} conveyors={grid.conveyors?.Count ?? 0} " +
+                             $"chains={save.idleSnapshot?.chains?.Count ?? 0} otherSites={others}");
+        }
+
+        /// <summary>
+        /// Rebuilds every other site's snapshot from its saved grid with today's multipliers (prestige, shop,
+        /// research, stars, managers), so a world the player is not in earns at what its layout makes now, not at
+        /// what it made when they left it. Retired and never-built sites have empty grids and stay empty. Returns
+        /// how many were rebuilt.
+        /// </summary>
+        private int RefreshOtherSiteSnapshots(SaveData save, int active)
+        {
+            var grids = save.currentRun?.grids;
+            if (grids == null) return 0;
+            var worlds = Resources.Load<WorldDatabaseSO>("WorldDatabase");
+            var sites  = Resources.Load<SiteDatabaseSO>("SiteDatabase");
+            save.siteSnapshots ??= new List<IdleCollectionSnapshot>();
+            int rebuilt = 0;
+            for (int i = 0; i < grids.Count; i++)
+            {
+                if (i == active || grids[i]?.buildings == null || grids[i].buildings.Count == 0) continue;
+                int w = WorldLayout.WorldIndexForSiteIndex(worlds, sites, i);
+                var world = worlds?.allWorlds != null && w >= 0 && w < worlds.allWorlds.Length ? worlds.allWorlds[w] : null;
+                while (save.siteSnapshots.Count <= i) save.siteSnapshots.Add(new IdleCollectionSnapshot());
+                save.siteSnapshots[i] = BuildSiteSnapshot(save, grids[i], i, world);
+                rebuilt++;
+            }
+            return rebuilt;
+        }
+
+        /// <summary>
+        /// The idle snapshot of site <paramref name="siteIndex"/> (grid <paramref name="grid"/>, in
+        /// <paramref name="world"/>): rates per chain at the full rate, before the idle collection cut.
+        /// </summary>
+        private IdleCollectionSnapshot BuildSiteSnapshot(SaveData save, GridSaveData grid, int siteIndex, WorldSO world)
+        {
+            string worldId = world?.id;
+
             // Build lookup: buildingId → BuildingSO and defaultRecipe
             var buildingLookup = new Dictionary<int, BuildingPlacementController.BuildingEntry>();
             foreach (var entry in placementController.availableBuildings)
@@ -762,11 +806,11 @@ namespace MobileIdleBuilder
             // Quantum Yield (prestige output) composes the same way it does live in ProductionSystem.
             if (save.prestigeOutputMultiplier > 0f) megaOutputMult *= save.prestigeOutputMultiplier;
             // The live world's shop track (Fission Yield, Neutron Economy...), as ProductionSystem reads it.
-            var (worldSpeed, worldOutput) = WorldRules.WorldMultipliers(WorldRules.ActiveWorld(save)?.id);
+            var (worldSpeed, worldOutput) = WorldRules.WorldMultipliers(worldId);
             megaOutputMult *= worldOutput;
             float speedMult = (save.prestigeSpeedMultiplier > 0f ? save.prestigeSpeedMultiplier : 1f) * megaSpeedMult * worldSpeed;
 
-            int activeSite = save.currentRun?.activeSiteIndex ?? 0;
+            int activeSite = siteIndex;
             float getManagerOutputMultiplier(BuildingSaveData bsd)
             {
                 if (bsd?.position == null || bsd.position.Length < 2) return megaOutputMult;
@@ -774,10 +818,19 @@ namespace MobileIdleBuilder
                 return (ManagerService.Instance?.GetIdleOutputMultiplierAt(activeSite, posKey) ?? 1f) * megaOutputMult;
             }
 
+            // A crafting building's own speed, as live BuildingData.ProductionSpeed: its speed level x a Craft Speed
+            // manager. Collectors read their level through CollectorIdleRate instead.
+            float getCraftSpeed(BuildingSaveData bsd) => CraftIdleSpeed(
+                buildingLookup.TryGetValue(bsd.buildingId, out var ce) ? ce.building : null, bsd,
+                bsd?.position != null && bsd.position.Length >= 2
+                    ? ManagerService.Instance?.GetIdleCraftSpeedMultiplierAt(
+                          activeSite, ManagerService.EncodePos(bsd.position[0], bsd.position[1])) ?? 1f
+                    : 1f);
+
             // Stream worlds (Chemistry) produce along ordered streams, not producer-to-consumer belts.
-            if (WorldRules.StreamTransport(save))
+            if (world?.streamTransport == true)
             {
-                save.idleSnapshot = StreamIdleAnalyzer.BuildSnapshot(
+                return StreamIdleAnalyzer.BuildSnapshot(
                     grid,
                     isCollector,
                     isEntropySink,
@@ -788,22 +841,20 @@ namespace MobileIdleBuilder
                     getItemSellValue,
                     getRecipeInfo,
                     id => buildingLookup.TryGetValue(id, out var sp) && sp.building.isSpring
-                        ? sp.building.streamFlow * WorldRules.SpringFlowMultiplier(WorldRules.ActiveWorld(save)?.id) : 0f,
+                        ? sp.building.streamFlow * WorldRules.SpringFlowMultiplier(worldId) : 0f,
                     id => buildingLookup.TryGetValue(id, out var fd) ? fd.building.flowDraw : 0f,
                     speedMult,
                     DateTime.UtcNow.ToString("O"),
                     SurplusSale.CurrentFraction(),
                     getManagerOutputMultiplier,
-                    id => buildingLookup.TryGetValue(id, out var st) && st.building.isStorage);
-                MirrorActiveSiteSnapshot(save);
-                GameLogger.Debug($"[Idle] RebuildIdleSnapshot (streams) — chains={save.idleSnapshot?.chains?.Count ?? 0}");
-                return;
+                    id => buildingLookup.TryGetValue(id, out var st) && st.building.isStorage,
+                    getCraftSpeed);
             }
 
             // Living worlds (Biology) feed by reach.
-            if (WorldRules.LivingWorld(save))
+            if (world?.livingWorld == true)
             {
-                save.idleSnapshot = LivingIdleAnalyzer.BuildSnapshot(
+                return LivingIdleAnalyzer.BuildSnapshot(
                     grid, isCollector, isEntropySink, getFootprint,
                     bsd => buildingLookup.TryGetValue(bsd.buildingId, out var re) && re.building.reachTiles > 0f
                         ? re.building.reachTiles + Evolution.EffectsFor(bsd.recipeId).Reach : 0f,
@@ -814,12 +865,11 @@ namespace MobileIdleBuilder
                     bsd => getManagerOutputMultiplier(bsd) * Evolution.EffectsFor(bsd.recipeId).Output,
                     bsd => buildingLookup.TryGetValue(bsd.buildingId, out var en)
                         ? AtpOf(en.building, bsd) : 0f,
-                    Evolution.IsLifeForm);
-                MirrorActiveSiteSnapshot(save);
-                return;
+                    Evolution.IsLifeForm,
+                    getCraftSpeed);
             }
 
-            save.idleSnapshot = IdleGraphAnalyzer.BuildSnapshot(
+            return IdleGraphAnalyzer.BuildSnapshot(
                 grid,
                 isCollector,
                 isEntropySink,
@@ -835,15 +885,8 @@ namespace MobileIdleBuilder
                 id => buildingLookup.TryGetValue(id, out var fe) && fe.building.isItemFilter,
                 bsd => buildingLookup.TryGetValue(bsd.buildingId, out var fc)
                     ? CollectorIdleRate(fc.building, bsd) : 0f,
-                bsd => OutputPorts(bsd, buildingLookup.TryGetValue(bsd.buildingId, out var fo) ? fo.building : null));
-
-            // Mirror into the per-site snapshot list so inactive sites keep producing offline.
-            // The active site's entry is always kept current here; inactive entries persist from
-            // the last time each site was active (rebuilt on switch-away via SaveLocal → FlushToSave).
-            MirrorActiveSiteSnapshot(save);
-
-            int builtChains = save.idleSnapshot?.chains?.Count ?? 0;
-            GameLogger.Debug($"[Idle] RebuildIdleSnapshot — buildings={grid.buildings?.Count ?? 0} conveyors={grid.conveyors?.Count ?? 0} chains={builtChains}");
+                bsd => OutputPorts(bsd, buildingLookup.TryGetValue(bsd.buildingId, out var fo) ? fo.building : null),
+                getCraftSpeed);
         }
 
         /// <summary>For the offline rates: ATP a harvester lets out a second, or (below zero) what one craft takes.</summary>
@@ -877,6 +920,16 @@ namespace MobileIdleBuilder
         /// Offline items per second of a saved field collector: its level's rate on its recipe, times that recipe's
         /// own speed (Ignition Drive on the opening chain), as CollectorSystem runs it live.
         /// </summary>
+        /// <summary>
+        /// A crafting building's speed for the snapshot: <see cref="BuildingSO.ProductionSpeedForLevel"/> at its level
+        /// (what BuildingPlacer sets live) times a Craft Speed manager's value.
+        /// </summary>
+        internal static float CraftIdleSpeed(BuildingSO building, BuildingSaveData bsd, float managerSpeed)
+        {
+            float level = BuildingSO.ProductionSpeedForLevel(building, bsd?.level ?? 1);
+            return level * (managerSpeed > 0f ? managerSpeed : 1f);
+        }
+
         internal static float CollectorIdleRate(BuildingSO building, BuildingSaveData bsd)
         {
             var recipe = BuildingSO.SupportedRecipe(building, bsd.recipeId);

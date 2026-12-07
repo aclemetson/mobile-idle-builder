@@ -50,7 +50,8 @@ namespace MobileIdleBuilder
             string snapshotTimestamp,
             Func<BuildingSaveData, float> getOutputMultiplier = null,
             Func<BuildingSaveData, float> getAtp = null,
-            Func<int, bool> isLifeForm = null)
+            Func<int, bool> isLifeForm = null,
+            Func<BuildingSaveData, float> getCraftSpeed = null)
         {
             var snapshot = new IdleCollectionSnapshot { snapshotTimestampUtc = snapshotTimestamp };
             if (grid?.buildings == null) return snapshot;
@@ -79,7 +80,7 @@ namespace MobileIdleBuilder
                 }
                 else
                 {
-                    var r = getRecipeInfo(b.buildingId, b.recipeId);
+                    var r = IdleRecipeInfo.For(b, getRecipeInfo, getCraftSpeed);
                     if (!r.Valid || r.CraftTimeSeconds <= 0f) continue;
                     n.OutItem   = r.OutputItemId;
                     n.PerCraft  = Mathf.Max(1, r.OutputQuantity) * bonus;
