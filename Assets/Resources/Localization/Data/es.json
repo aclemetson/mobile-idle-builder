@@ -1669,7 +1669,7 @@
     {"key": "ui.dry_the_stream_ran_out_of_water_upstream", "text": "Seco: la corriente se quedó sin agua río arriba", "src": "Dry: the stream ran out of water upstream"},
     {"key": "ui.short_of_water_0_0_speed", "text": "Con poca agua, {0:0}% de velocidad", "src": "Short of water, {0:0}% speed"},
     {"key": "ui.flowing", "text": "Con agua", "src": "Flowing"},
-    {"key": "ui.0_0_ev_1_0_tiles", "text": "→ {0:0.#} eV  ·  {1:0.#} casillas", "src": "→ {0:0.#} eV  ·  {1:0.#} tiles"},
+    {"key": "ui.0_0_ev", "text": "→ {0:0.#} eV", "src": "→ {0:0.#} eV"},
     {"key": "ui.0_0_tiles_coverage", "text": "→ {0:0.#} casillas de cobertura", "src": "→ {0:0.#} tiles coverage"},
     {"key": "ui.0_f1_production_speed", "text": "{0:F1}× de velocidad de producción", "src": "{0:F1}× production speed"},
     {"key": "ui.coverage_upgrade", "text": "Mejora de cobertura", "src": "Coverage Upgrade"},

@@ -205,6 +205,64 @@ namespace MobileIdleBuilder.Tests
             Assert.IsFalse(WorkDemand.Wants(false, true,  false, false, false, true, 0, 10), "no recipe set");
         }
 
+        // ── Separate grids (#831) ─────────────────────────────────────────────
+
+        [Test]
+        public void TwoGeneratorsOutOfReach_AreSeparateGrids_ThatDontShare()
+        {
+            MakeGenerator(0, 0,  outputEV: 10f, radius: 2f, linkRadius: 4f);
+            MakeGenerator(40, 0, outputEV: 50f, radius: 2f, linkRadius: 4f);
+            var poor = MakeConsumer(1, 0,  drawEV: 20f);   // asks the small grid for twice what it has
+            var rich = MakeConsumer(41, 0, drawEV: 20f);
+
+            Tick();
+
+            Assert.AreEqual(0.5f, Status(poor).ThrottleRatio, 0.001f, "the small grid can't borrow the far one's eV");
+            Assert.AreEqual(1f,   Status(rich).ThrottleRatio, 0.001f, "the far grid has plenty");
+            Assert.AreEqual(1, GridState().ShortGridCount, "one grid browns out though the totals (60 vs 40) look fine");
+            Assert.AreEqual(0.5f, GridState().Ratio, 0.001f, "the HUD ratio is the worst grid's");
+        }
+
+        [Test]
+        public void ARelayJoiningTwoGenerators_MakesOneGrid()
+        {
+            MakeGenerator(0, 0,  outputEV: 10f, radius: 2f, linkRadius: 4f);
+            MakeGenerator(10, 0, outputEV: 50f, radius: 2f, linkRadius: 4f);
+            MakeGenerator(5, 0,  outputEV: 0f,  radius: 5f, linkRadius: 6f);   // a relay between them
+            var c = MakeConsumer(1, 0, drawEV: 20f);
+
+            Tick();
+
+            Assert.AreEqual(1f, Status(c).ThrottleRatio, 0.001f, "linked through the relay, the grids pool their eV");
+            Assert.AreEqual(0, GridState().ShortGridCount);
+        }
+
+        [Test]
+        public void AConsumerReachedByTwoGrids_JoinsTheStrongerOne()
+        {
+            MakeGenerator(0, 0, outputEV: 10f, radius: 3f, linkRadius: 1f);
+            MakeGenerator(6, 0, outputEV: 50f, radius: 3f, linkRadius: 1f);
+            var c = MakeConsumer(3, 0, drawEV: 20f);
+            Tick();
+            Assert.AreEqual(1f, Status(c).ThrottleRatio, 0.001f);
+        }
+
+        [Test]
+        public void GeneratorUpgrades_AddPower_NotReach()
+        {
+            var gen = UnityEditor.AssetDatabase.LoadAssetAtPath<BuildingSO>("Assets/Data/buildings/basic_generator.asset");
+            Assert.IsNotNull(gen);
+            float ev = gen.baseOutputEV;
+            for (int level = 2; level <= gen.MaxSpeedLevel(); level++)
+            {
+                Assert.AreEqual(gen.influenceRadiusTiles, BuildingSO.InfluenceRadiusForLevel(gen, level), $"L{level} reach");
+                Assert.AreEqual(gen.linkRadiusTiles,      BuildingSO.LinkRadiusForLevel(gen, level),      $"L{level} link");
+                float next = BuildingSO.PowerOutputForLevel(gen, level);
+                Assert.Greater(next, ev, $"L{level} adds eV");
+                ev = next;
+            }
+        }
+
         [Test]
         public void ConsumerWithinRadius_IsConnectedAtFullSpeed()
         {
