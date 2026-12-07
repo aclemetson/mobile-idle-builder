@@ -146,6 +146,17 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(BuildingStructureKind.ScrewDrill, so.structureKind);
         }
 
+        [Test]
+        public void CraftWatchPreview_ReportsAWrapAsOneFinish()
+        {
+            var watch = new CraftWatch(Entity.Null);
+            watch.Set(0.9f, true);
+            Assert.IsFalse(watch.Poll());
+            watch.Set(0.05f, true);
+            Assert.IsTrue(watch.Poll(), "progress went back to the start: a craft finished");
+            Assert.IsFalse(watch.Poll(), "reported once");
+        }
+
         [TestCase(0, 180f)]   // North
         [TestCase(1, 270f)]   // East
         [TestCase(2, 0f)]     // South: the model's own front
