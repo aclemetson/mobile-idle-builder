@@ -581,7 +581,9 @@ namespace MobileIdleBuilder
 
             // Field overlay (wire mesh, or a FieldVisualStyle concept); pops on tap. The cell picks
             // the concept when the dev setting is Mixed, so neighbours show different ones.
-            go.AddComponent<FieldWireMesh>().Initialize(fieldSO.fieldColor, cs, x * 2 + y * 3);
+            // Metallurgy's ore fields are seams instead (OreSeam, 2026-12-07): rock with cracks glowing in the ore's colour.
+            if (OreSeam.Handles(fieldSO)) go.AddComponent<OreSeam>().Initialize(fieldSO, cs, x, y);
+            else go.AddComponent<FieldWireMesh>().Initialize(fieldSO.fieldColor, cs, x * 2 + y * 3);
 
             // Per-field tap cooldown + radial countdown wheel (built lazily on first cooldown).
             go.AddComponent<FieldCooldownIndicator>();

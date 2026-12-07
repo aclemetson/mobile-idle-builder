@@ -92,7 +92,9 @@ namespace MobileIdleBuilder
         DeuteriumExtractor, // quark wells and a lepton orbit drawn into one Deuterium (EnergyConstructStructure)
         // Maxwell's Demon in a living world (BioOrganismStructure.InitializeSink, 2026-12-06). Never in data: the
         // visualizer picks it for the Demon in Biology. Appended: serialized ints stay put.
-        Phagocyte           // a giant clear cell that engulfs the spare items
+        Phagocyte,          // a giant clear cell that engulfs the spare items
+        // Metallurgy "Forge glow" (2026-12-07). Appended: serialized ints stay put.
+        ScrewDrill          // Metal Harvester: a lattice derrick driving an auger into a glowing seam (MetalDrillStructure)
     }
 
     /// <summary>

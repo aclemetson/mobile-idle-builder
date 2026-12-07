@@ -177,9 +177,8 @@ vacuum foam; warm white contrasts with every world's dark, cool tiles (`#1e2233`
 Particles, elements and isotopes are small animated energy constructs that show their physics; every other item is still
 its menu icon tile on the belt (a camera-facing quad, `CreateItemTile`). Approved via Blender mockups
 (`scripts/belt_particles/mockup_blender.py`, `scripts/belt_items/mockup_atoms.py`; renders gitignored), then built
-in code like the buildings. Biology's 19 products have soft-body looks since 2026-12-06 (see "Biology items" below). Still
-planned (2026-11-18, not built yet): Materials Forge alloys and components as small material samples / devices; they get a
-Blender mockup first.
+in code like the buildings. Biology's 19 products have soft-body looks since 2026-12-06 (see "Biology items" below), and
+Metallurgy's 16 items have baked "Forge glow" models since 2026-12-07 (see "Metallurgy: Forge glow" below).
 
 **Energy-construct look (2026-11-29, `scripts/physics_energy/mockup_particles.py`):** Physics particles and atoms
 are drawn as light, not glossy beads, matching the Physics buildings. One additive shader, `EnergyGlow.shader`, and one
@@ -260,6 +259,39 @@ under a child whose local Y points at the camera (`Toward`), so they turn in the
   the bank building. Biology has no belts (`FeedingVisualizer`). Tests: `ItemIntakeTests`.
 - **Stream stacks (2026-11-27):** a stack carrying n > 1 units glows (`SetStackAura`, an ElectronCloud halo of radius `StackAuraRadius` 0.21, kept the same size around every kind of item) in `StreamStackRules.StackColor(n)`: green 2, blue 3, purple 4, gold 5 (loot-rarity order), and draws x`VisualScale` (+8% per extra unit). The inspector's stack buttons use the same colour (outline, filled when chosen), so the colour is one source.
 
+### Metallurgy: Forge glow (items, Materials Forge, Metal Harvester, ore seams; 2026-12-07)
+Owner picks from the Blender concepts in `scripts/metal_items/mockup_metallurgy.py` (renders gitignored): the "Forge glow"
+look, Forge A (crucible pour) and Harvester A (screw drill). Everything is baked, not built procedurally:
+`scripts/metal_items/bake_meshes.py` (run in Blender over the MCP) execs the mockup with `RUN=[]`, joins each piece,
+Cycles-bakes base colour, emission and roughness into face-corner colours, reads metallic, part and heat mask from the
+material names, and writes `Assets/Resources/MetalBodies.bytes` (29 meshes, about 2 MB). Re-run it after any mockup change;
+the bake reverses triangle winding because the Blender-to-Unity axis swap mirrors.
+
+- **Shader** `Assets/Shaders/MetalForge.shader` (in `m_AlwaysIncludedShaders`): its own warm key, cool rim and room
+  reflection (no URP lights), Fresnel by roughness/metallic. Parts in uv1.z: 0 solid, 1 molten crust (Voronoi), 2 crystal
+  tinted `_Tint`, 3 flicker, 4 floating bob, 5 seam ground (world-space cracks along a vein band in `_Tint`), 6 molten in
+  `_Tint`, 7 iridescent thin film (titanium, wafer, chalcopyrite, metamaterial). The fragment rounds the interpolated part
+  id: exact compares on it flickered into stripes. Final colour is multiplied by `_BaseColor`, so `PresenceReceiver`
+  tints still work (these kinds' base colour is white).
+- **Cooling on belts:** hot products (steel, aluminium, copper wire, titanium, iron-oxide pellets) glow by distance to the
+  nearest Materials Forge: `MetalLook.AddForge/RemoveForge/PushForges` fill the globals `_ForgePos[16]`/`_ForgeCount`, and
+  the shader fades the blackbody glow over `_CoolDistance` (3.5 units). No per-item state, since belt visuals are re-used
+  per segment slot. `_Heat >= 0` on a property block overrides it (the forge's own mould ingots).
+- **Items** `MetalItemVisuals` (`item_<id>` meshes, one shared material, `Facing.Camera`: baked in the mockup camera's
+  frame). `BeltItemVisuals` routes them after Biology and before the molecule look, so silica and iron oxide lost their
+  molecule look. Menu icons: **MobileIdleBuilder > Generate Metallurgy Item Icons** (solid framing like Biology's).
+- **Materials Forge** `MaterialsForgeStructure`: octagonal furnace with a crusted pool and flue; the crucible tips toward
+  the moulds over craft progress 0.72 to 0.88 (`CraftWatch`), the pour stream is moved and stretched to hang from the
+  spout, each finish fills mould 0 white-hot and shifts the others down, cooling. Front (moulds, local -Z) faces the
+  output port: `YawFor(dir) = (dir*90+180) % 360`.
+- **Metal Harvester** `MetalDrillStructure`, structure kind `ScrewDrill` (`metal_harvester` in game_data.json): yellow
+  derrick, the auger spins while harvesting and bores down with progress, lifts and flares on each ore; the hole and
+  chunks glow in the seam's colour (`MetalLook.SeamGlow`, per ore field id).
+- **Ore seams** `OreSeam` replaces the wire grid on `fieldType == "Ore"` fields (`FieldGenerator`): dark ground quad with
+  glowing cracks (joined across cells, world space) and a hashed `seam_rock_0..2`, hidden while a building stands on
+  the cell. A tap flares it (`TriggerBounce`, from `ManualFieldCollector`).
+- Tests: `MetallurgyLookTests`.
+
 ### Field wire-mesh (tappable resource fields)
 - `Assets/Scripts/Gameplay/FieldWireMeshBuilder.cs` — line-topology grid mesh.
 - `Assets/Scripts/Gameplay/FieldWireMesh.cs` — MonoBehaviour; tap bounce.
@@ -274,7 +306,7 @@ under a child whose local Y points at the camera (`Toward`), so they turn in the
   (pop envelope), both written by `FieldWireMesh`. The pop fires on the same `TriggerBounce()` as the wire bounce
   (manual taps). Blender mockups: `scripts/field_concepts/mockup_fields.py`. Tests: `FieldEnergyMeshBuilderTests`.
 
-### Field-collector "field drawn to a point" structure (Metal / Organic Harvesters; the Physics Harvester is an energy construct)
+### Field-collector "field drawn to a point" structure (Organic Harvester; the Physics Harvester is an energy construct, the Metal Harvester a screw drill)
 A low cone with a long concave taper to a sharp tip. Rings on the ground contract towards it, a particle condenses at
 the tip as the harvest timer fills, and each harvest flares it and fires a burst from a black doorway on the cone's flat
 front. Used by **any building carrying `CollectorData`** (data-driven, no hardcoded id).
@@ -473,9 +505,10 @@ door fixtures and a flare on the production tick (DROP in `RecipeProcessData.Pro
   central bulb (`AtomNucleusMeshBuilder` + AtomGenerator shader) with two smaller satellite lobes fused
   to it; the cluster tumbles slowly; a bond flare on each synthesis. Central bulb on the host so it keeps
   power/hover tints.
-- **Materials Forge — "crucible"** (`MaterialsForgeStructure`, 1×1): a rounded steel furnace block
-  (`RoundedBoxMeshBuilder`) with an orange heat crown and a shimmering molten pool on top; on each forge a
-  white-hot ingot rises from the pool and cools to steel, with a body flare.
+- **Materials Forge — "crucible pour"** (`MaterialsForgeStructure`, 1×1, since 2026-12-07): a baked octagonal furnace
+  whose crucible tips and pours into three moulds; see "Metallurgy: Forge glow" above.
+- **Metal Harvester — "screw drill"** (`MetalDrillStructure`, kind `ScrewDrill`, since 2026-12-07): see "Metallurgy:
+  Forge glow" above. (The Organic Harvester keeps the field-collector cone.)
 - **Component Fabricator — "precision core"** (`ComponentFabricatorStructure`, 1×1, endgame): a sleek
   tall violet rounded body crowned by a slowly rotating halo ring (`TorusMeshBuilder`); a charging glow
   builds with progress, then a crystalline component assembles at the apex and rises with the strongest
