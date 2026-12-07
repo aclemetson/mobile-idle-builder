@@ -98,17 +98,8 @@ namespace MobileIdleBuilder
 
         bool Centre(EntityManager em, Entity e, out Vector3 pos)
         {
-            pos = default;
-            if (!em.Exists(e) || !em.HasComponent<GridPosition>(e)) return false;
-            int2 cell = em.GetComponentData<GridPosition>(e).Cell;
-            float2 size = 1f;
-            if (em.HasComponent<BuildingFootprint>(e))
-            {
-                var fp = em.GetComponentData<BuildingFootprint>(e);
-                size = new float2(fp.Width, fp.Height);
-            }
-            float2 c = (cell + (size - 1f) * 0.5f) * _grid.CellSize;
-            pos = new Vector3(c.x, 0.7f, c.y);
+            if (!BuildingCentre.TryGet(em, e, _grid.CellSize, out pos)) return false;
+            pos.y = 0.7f;
             return true;
         }
 
