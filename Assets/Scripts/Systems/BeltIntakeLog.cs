@@ -35,4 +35,34 @@ namespace MobileIdleBuilder
 
         public static void Clear() => Pending.Clear();
     }
+
+    /// <summary>
+    /// The reverse of <see cref="BeltIntakeLog"/>: items a building put onto a belt or stream this frame, written by
+    /// <see cref="ConveyorSystem"/> and drained by <see cref="ConveyorVisualizer"/>, which has the new item grow out
+    /// of the building (<see cref="ItemIntakeAnimator"/>) instead of popping up on the belt. Runtime and visual only.
+    /// </summary>
+    public static class BeltOutflowLog
+    {
+        /// <summary>The most emissions kept per frame (the job logs no more than this either).</summary>
+        public const int MaxPerFrame = 256;
+
+        static readonly List<BeltTick.Emission> Pending = new();
+
+        internal static int Count => Pending.Count;
+
+        internal static void Record(in BeltTick.Emission emission)
+        {
+            if (Pending.Count < MaxPerFrame) Pending.Add(emission);
+        }
+
+        /// <summary>Moves everything logged into <paramref name="into"/> (cleared first) and empties the log.</summary>
+        internal static void Drain(List<BeltTick.Emission> into)
+        {
+            into.Clear();
+            into.AddRange(Pending);
+            Pending.Clear();
+        }
+
+        public static void Clear() => Pending.Clear();
+    }
 }

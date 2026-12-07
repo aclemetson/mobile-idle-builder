@@ -142,6 +142,8 @@ namespace MobileIdleBuilder
                 TailDeliveryLog.Record(_tick.Deliveries[i].Cell, _tick.Deliveries[i].Dir);
             for (int i = 0; i < _tick.Intakes.Length; i++)
                 BeltIntakeLog.Record(_tick.Intakes[i]);
+            for (int i = 0; i < _tick.Emissions.Length; i++)
+                BeltOutflowLog.Record(_tick.Emissions[i]);
         }
 
         // Surplus sales: the item reached a full input the recipe uses (full-input autosell), or it was
@@ -313,8 +315,20 @@ namespace MobileIdleBuilder
             public byte   Kind;                // BeltIntakeLog.Deliver / Sold / SoldAtMouth
         }
 
+        /// <summary>
+        /// An item a building put onto a belt or stream this frame, for the outgoing animation (<see cref="BeltOutflowLog"/>).
+        /// <c>Index</c> is its place in the tile's item buffer right after it was added (a bank drop inserts mid-buffer).
+        /// </summary>
+        public struct Emission
+        {
+            public Entity Segment, Building;
+            public int2   Cell;                // the belt tile it entered
+            public int    Dir;                 // from that tile toward the building
+            public int    Index, ItemID;
+        }
+
         private struct Handover { public Entity From, Building; public int ItemID, Dir, Quantity; }
-        private struct Pull     { public Entity Segment; public int ItemID, FromDir; }
+        private struct Pull     { public Entity Segment, Building; public int ItemID, FromDir, BuildingDir; }
 
         public float Dt, SpeedMult, Spacing;
         public int   MaxStreamStack;
@@ -322,6 +336,7 @@ namespace MobileIdleBuilder
         public NativeList<Delivery> Deliveries;
         public NativeList<Sale>     Sales;
         public NativeList<Intake>   Intakes;
+        public NativeList<Emission> Emissions;
 
         private BeltTopology _map;
 
@@ -350,7 +365,8 @@ namespace MobileIdleBuilder
             Deliveries       = new NativeList<Delivery>(32, Allocator.Persistent);
             Sales            = new NativeList<Sale>(32, Allocator.Persistent);
             Intakes          = new NativeList<Intake>(32, Allocator.Persistent);
-            _segments       = state.GetComponentLookup<ConveyorSegmentData>();
+            Emissions        = new NativeList<Emission>(32, Allocator.Persistent);
+            _segments      = state.GetComponentLookup<ConveyorSegmentData>();
             _splits          = state.GetComponentLookup<BeltSplit>();
             _items           = state.GetBufferLookup<ConveyorItem>();
             _inputs          = state.GetBufferLookup<BuildingInputSlot>();
@@ -398,6 +414,7 @@ namespace MobileIdleBuilder
             Deliveries.Dispose();
             Sales.Dispose();
             Intakes.Dispose();
+            Emissions.Dispose();
         }
 
         public void Execute()
@@ -405,6 +422,7 @@ namespace MobileIdleBuilder
             Deliveries.Clear();
             Sales.Clear();
             Intakes.Clear();
+            Emissions.Clear();
 
             // Belt splits: every item that reached one is given its exit by weighted turns, among the sides that
             // have a belt or a building input facing the split, so it curves toward its branch as it crosses the tile.
@@ -703,7 +721,11 @@ namespace MobileIdleBuilder
                     if (itemID >= 0)   // else the building has nothing for this side yet
                     {
                         TakeFeedItem(bldg, facing, itemID);
-                        pulls.Add(new Pull { Segment = e, ItemID = itemID, FromDir = seg.IsChainHead ? -1 : dir });
+                        pulls.Add(new Pull
+                        {
+                            Segment = e, Building = bldg, ItemID = itemID,
+                            FromDir = seg.IsChainHead ? -1 : dir, BuildingDir = dir,
+                        });
                     }
                     break;
                 }
@@ -723,6 +745,8 @@ namespace MobileIdleBuilder
                     Progress = rear == null ? 0f : rear.Value - sp,
                     InEdge   = p.FromDir >= 0 ? ConveyorItem.EncodeEdge(p.FromDir) : (byte)0,
                 });
+                LogEmission(p.Segment, p.Building, _segments[p.Segment].Cell, p.BuildingDir,
+                            _items[p.Segment].Length - 1, p.ItemID);
                 if (p.FromDir >= 0)
                 {
                     // A merge cell fed by a building: animate from the building side, then hand the turn on.
@@ -951,6 +975,7 @@ namespace MobileIdleBuilder
                         InEdge   = ConveyorItem.EncodeEdge(dir),
                         Stack    = (byte)(qty > 1 ? qty : 0),
                     });
+                    LogEmission(e, bldg, seg.Cell, dir, at, itemID);
                 }
             }
         }
@@ -1188,6 +1213,16 @@ namespace MobileIdleBuilder
             {
                 Segment = segment, Building = building, Cell = cell, Dir = dir,
                 Index = index, ItemID = itemId, Quantity = quantity, Kind = kind,
+            });
+        }
+
+        // For the outgoing animation only; capped like the intakes.
+        private void LogEmission(Entity segment, Entity building, int2 cell, int dir, int index, int itemId)
+        {
+            if (Emissions.Length >= BeltOutflowLog.MaxPerFrame) return;
+            Emissions.Add(new Emission
+            {
+                Segment = segment, Building = building, Cell = cell, Dir = dir, Index = index, ItemID = itemId,
             });
         }
 

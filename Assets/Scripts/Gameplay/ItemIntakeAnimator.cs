@@ -68,11 +68,17 @@ namespace MobileIdleBuilder
 
         struct FadingTrail { public TrailRenderer Trail; public float Until; }
 
+        // An item growing out of a building (the reverse of an intake). ConveyorVisualizer still places it on its
+        // belt every frame and asks Emerging() how far out of the building it is yet.
+        struct Outgoing { public Vector3 From; public float Age; public TrailRenderer Trail; }
+
         readonly List<Flight>       _flights = new();
         readonly List<Ring>         _rings   = new();
         readonly Stack<Transform>   _freeRings  = new();
         readonly Stack<TrailRenderer> _freeTrails = new();
         readonly List<FadingTrail>  _fading  = new();
+        readonly Dictionary<GameObject, Outgoing> _outgoing = new();
+        readonly List<GameObject>   _outKeys = new();
         readonly Dictionary<Entity, float>       _lastSpark = new();
         readonly Dictionary<(int, int, int), float> _lastRing = new();
         readonly Dictionary<int, Color> _colors = new();
@@ -135,6 +141,16 @@ namespace MobileIdleBuilder
             return 1f - t * t;
         }
 
+        /// <summary>Outgoing, the intake run backwards: how far from the building centre toward its belt place an
+        /// item is at time fraction <paramref name="t"/> (fast out of the building, easing onto the belt).</summary>
+        public static float EmergeTravel(float t) => 1f - Travel(1f - t);
+
+        /// <summary>Outgoing size at fraction <paramref name="t"/>: nothing at the centre, whole on the belt.</summary>
+        public static float Grow(float t) => Shrink(1f - t);
+
+        /// <summary>Intakes and outgoing items in flight together; both count against <see cref="MaxFlights"/>.</summary>
+        public int InFlight => _flights.Count + _outgoing.Count;
+
         // ── Launch ────────────────────────────────────────────────────────────
 
         /// <summary>
@@ -171,7 +187,7 @@ namespace MobileIdleBuilder
                 SpawnRing(parent, cellCentre + ConveyorFlowMeshBuilder.Dir(intake.Dir) * (0.5f * cs) + Vector3.up * ItemY,
                           ConveyorFlowMeshBuilder.Dir(intake.Dir), cs, color, (intake.Cell.x, intake.Cell.y, intake.Dir));
 
-            if (_flights.Count >= MaxFlights)
+            if (InFlight >= MaxFlights)
             {
                 Sparks(parent.TransformPoint(to), color, cs, intake.Building);
                 return false;
@@ -210,6 +226,86 @@ namespace MobileIdleBuilder
             if (near) f.Trail = AttachTrail(item.transform, color, cs);
             _flights.Add(f);
             return true;
+        }
+
+        /// <summary>
+        /// Plays one outgoing item: <paramref name="item"/> (already in its belt slot) grows out of the building's centre
+        /// to its place on the belt over <see cref="Seconds"/>, with a puff of sparks at the building, a ring at the port
+        /// it crosses and a short trail. Off screen, or past the shared cap, it just appears on the belt as before.
+        /// </summary>
+        internal void LaunchOut(ConveyorVisualizer owner, GameObject item, in BeltTick.Emission emission)
+        {
+            var world = World.DefaultGameObjectInjectionWorld;
+            if (owner == null || item == null || world == null || !world.IsCreated) return;
+            if (InFlight >= MaxFlights || _outgoing.ContainsKey(item)) return;
+            var em = world.EntityManager;
+            float cs = owner.CellSize;
+            var parent = owner.ItemParent;
+
+            if (!BuildingCentre.TryGet(em, emission.Building, cs, out var centre)) return;
+            var from = centre + Vector3.up * TargetY;
+            var cellCentre = new Vector3(emission.Cell.x * cs, 0f, emission.Cell.y * cs);
+            var to = cellCentre + Vector3.up * ItemY;
+
+            if (_cam == null) _cam = Camera.main;
+            if (!OnScreen(parent.TransformPoint(from), parent.TransformPoint(to), cs)) return;
+
+            var color = ColorOf(emission.ItemID, item);
+            bool near = _cam != null && (parent.TransformPoint(from) - _cam.transform.position).sqrMagnitude < FarDistance * FarDistance;
+            if (near && emission.Dir >= 0)
+            {
+                var toward = ConveyorFlowMeshBuilder.Dir(emission.Dir);
+                SpawnRing(parent, cellCentre + toward * (0.5f * cs) + Vector3.up * ItemY, -toward, cs, color,
+                          (emission.Cell.x, emission.Cell.y, emission.Dir));
+            }
+            Sparks(parent.TransformPoint(from), color, cs, emission.Building);
+
+            // Start it hidden at the centre; the belt pass grows it out from the next frame on.
+            item.transform.localPosition = from;
+            item.transform.localScale    = Vector3.zero;
+            _outgoing[item] = new Outgoing { From = from, Trail = near ? AttachTrail(item.transform, color, cs) : null };
+        }
+
+        /// <summary>
+        /// True while <paramref name="item"/> is growing out of a building: <paramref name="from"/> is the building
+        /// centre (grid-local), <paramref name="grow"/> its size factor and <paramref name="along"/> how far it is from
+        /// there to its belt place (0..1).
+        /// </summary>
+        public bool Emerging(GameObject item, out Vector3 from, out float grow, out float along)
+        {
+            from = default; grow = 1f; along = 1f;
+            if (_outgoing.Count == 0 || !_outgoing.TryGetValue(item, out var o)) return false;
+            float t = o.Age / Seconds;
+            from  = o.From;
+            grow  = Grow(t);
+            along = EmergeTravel(t);
+            return true;
+        }
+
+        /// <summary>Stops an outgoing animation early (its visual went back to the pool).</summary>
+        public void ForgetOut(GameObject item)
+        {
+            if (_outgoing.Count == 0 || !_outgoing.Remove(item, out var o)) return;
+            DropTrail(o.Trail);
+        }
+
+        void UpdateOutgoing(float dt)
+        {
+            if (_outgoing.Count == 0) return;
+            _outKeys.Clear();
+            _outKeys.AddRange(_outgoing.Keys);
+            foreach (var item in _outKeys)
+            {
+                var o = _outgoing[item];
+                o.Age += dt;
+                if (item == null || !item.activeInHierarchy || o.Age >= Seconds)
+                {
+                    DropTrail(o.Trail);
+                    _outgoing.Remove(item);
+                    continue;
+                }
+                _outgoing[item] = o;
+            }
         }
 
         // The camera's view, worked out once per frame (non-allocating) and shared by every intake that frame.
@@ -303,6 +399,7 @@ namespace MobileIdleBuilder
                 _flights[i] = f;
             }
 
+            UpdateOutgoing(dt);
             UpdateRings(dt);
             UpdateFadingTrails();
             if (_lastSpark.Count > 512) _lastSpark.Clear();

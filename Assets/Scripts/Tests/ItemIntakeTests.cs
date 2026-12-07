@@ -39,6 +39,7 @@ namespace MobileIdleBuilder.Tests
         {
             if (_world != null && _world.IsCreated) _world.Dispose();
             BeltIntakeLog.Clear();
+            BeltOutflowLog.Clear();
         }
 
         void Tick(float dt = 1f)
@@ -177,6 +178,76 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(5, _log[0].ItemID);
             Assert.AreEqual(bank, _log[0].Building);
             Assert.AreEqual(North, _log[0].Dir, "the bank is North of the stream tile");
+        }
+
+        // ── ECS: outgoing (the reverse) ──────────────────────────────────────
+
+        readonly List<BeltTick.Emission> _out = new();
+
+        [Test]
+        public void BuildingFeedingABeltHead_LogsAnEmission()
+        {
+            var building = _em.CreateEntity();
+            _em.AddComponentData(building, new BuildingData { IsActive = true, ProductionSpeed = 1f });
+            _em.AddComponentData(building, new GridPosition { Cell = new int2(0, 0) });
+            _em.AddBuffer<PlacedPortData>(building).Add(new PlacedPortData
+                { PortType = (int)PortType.Output, CellX = 0, CellY = 0, Facing = East });
+            _em.AddBuffer<BuildingInputSlot>(building);
+            SlotBufferUtils.AddToOutputBuffer(_em.AddBuffer<BuildingOutputSlot>(building), ItemId, 1);
+            _em.AddComponentData(building, new BuildingInventoryConfig { OutputCapacity = 10, InputCapacity = 10 });
+
+            var head = _em.CreateEntity();
+            _em.AddComponentData(head, new ConveyorSegmentData
+            {
+                Cell = new int2(1, 0), EntryDir = East, ExitDir = East, TransportTime = 1f, IsChainHead = true,
+            });
+            _em.AddBuffer<ConveyorItem>(head);
+            BeltOutflowLog.Clear();
+
+            Tick(0.02f);
+            BeltOutflowLog.Drain(_out);
+
+            Assert.AreEqual(1, _out.Count);
+            Assert.AreEqual(head, _out[0].Segment);
+            Assert.AreEqual(building, _out[0].Building);
+            Assert.AreEqual(ItemId, _out[0].ItemID);
+            Assert.AreEqual(0, _out[0].Index);
+            Assert.AreEqual(new int2(1, 0), _out[0].Cell);
+            Assert.AreEqual(3, _out[0].Dir, "from the belt tile back toward the building (West)");
+        }
+
+        [Test]
+        public void ShiftSlotsUp_FreesTheSlotForAnInsert()
+        {
+            var seg   = new Entity { Index = 3, Version = 1 };
+            var other = new Entity { Index = 4, Version = 1 };
+            var map = new Dictionary<(Entity, int), string>
+            {
+                [(seg, 0)] = "a", [(seg, 1)] = "b", [(seg, 2)] = "c", [(other, 1)] = "x",
+            };
+
+            ConveyorVisualizer.ShiftSlotsUp(map, seg, 1);
+
+            Assert.AreEqual("a", map[(seg, 0)]);
+            Assert.IsFalse(map.ContainsKey((seg, 1)), "free for the new item");
+            Assert.AreEqual("b", map[(seg, 2)]);
+            Assert.AreEqual("c", map[(seg, 3)]);
+            Assert.AreEqual("x", map[(other, 1)], "other tiles are untouched");
+        }
+
+        [Test]
+        public void OutgoingTween_IsTheIntakeBackwards()
+        {
+            Assert.AreEqual(0f, ItemIntakeAnimator.Grow(0f), 1e-6f, "nothing at the centre");
+            Assert.AreEqual(1f, ItemIntakeAnimator.Grow(1f), 1e-6f, "whole on the belt");
+            Assert.AreEqual(0f, ItemIntakeAnimator.EmergeTravel(0f), 1e-6f);
+            Assert.AreEqual(1f, ItemIntakeAnimator.EmergeTravel(1f), 1e-6f);
+            for (float t = 0f; t <= 1f; t += 0.125f)
+            {
+                Assert.AreEqual(ItemIntakeAnimator.Shrink(1f - t), ItemIntakeAnimator.Grow(t), 1e-6f);
+                Assert.AreEqual(1f - ItemIntakeAnimator.Travel(1f - t), ItemIntakeAnimator.EmergeTravel(t), 1e-6f);
+            }
+            Assert.Greater(ItemIntakeAnimator.EmergeTravel(0.5f), 0.5f, "fast out of the building, easing onto the belt");
         }
 
         // ── Visual side: pure helpers ─────────────────────────────────────────
