@@ -25,9 +25,9 @@ MonoBehaviour:
   isObsoleteable: 0
   obsoleteCondition: 
   obsoletedByResearch: 
-  requiresPower: 0
+  requiresPower: 1
   isPowerSource: 0
-  basePowerCostEV: 0
+  basePowerCostEV: 40
   powerCostIsDynamic: 0
   baseOutputEV: 0
   influenceRadiusTiles: 0
@@ -71,7 +71,7 @@ MonoBehaviour:
   upgradeLevels:
   - level: 2
     outputRate: 2
-    powerCostEV: 0
+    powerCostEV: 66
     outputEV: 0
     influenceRadiusTiles: 0
     linkRadiusTiles: 0
@@ -79,7 +79,7 @@ MonoBehaviour:
     costPrestigeCurrency: 0
   - level: 3
     outputRate: 4
-    powerCostEV: 0
+    powerCostEV: 105
     outputEV: 0
     influenceRadiusTiles: 0
     linkRadiusTiles: 0
@@ -87,7 +87,7 @@ MonoBehaviour:
     costPrestigeCurrency: 0
   - level: 4
     outputRate: 8
-    powerCostEV: 0
+    powerCostEV: 170
     outputEV: 0
     influenceRadiusTiles: 0
     linkRadiusTiles: 0
