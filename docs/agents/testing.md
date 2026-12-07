@@ -2,13 +2,13 @@
 
 **Scope:** Test layout, exact runner invocation, and what kind of test each change needs. Read before committing anything.
 
-> Verified against: `deea0a4`, 2026-06-11; file counts refreshed 2026-11-17. If code contradicts this doc, trust the code and update this doc.
+> Verified against: `deea0a4`, 2026-06-11; file counts refreshed 2026-12-07. If code contradicts this doc, trust the code and update this doc.
 
 ## Layout
 
 | Suite | Location | Assembly | Notes |
 |---|---|---|---|
-| EditMode (146 files) | `Assets/Scripts/Tests/` | `MobileIdleBuilder.Tests` | Pure logic + manually-ticked ECS worlds. Fast. |
+| EditMode (261 files) | `Assets/Scripts/Tests/` | `MobileIdleBuilder.Tests` | Pure logic + manually-ticked ECS worlds. Fast. |
 | PlayMode (21 files) | `Assets/Scripts/PlayModeTests/` | `MobileIdleBuilder.PlayModeTests` | Scene/service integration (save round-trips, services). |
 
 ## Running (the only sanctioned way)
@@ -21,7 +21,7 @@
 - Default Unity path: `C:\Program Files\Unity\Hub\Editor\6000.3.6f1\Editor\Unity.exe` (override with `-UnityPath`, or the `UNITY_PATH` env var when `-UnityPath` is not passed).
 - The script kills orphaned batchmode Unity processes, refuses to run if the editor has the project open, runs `-batchmode -nographics -runTests -testResults TestResults\<platform>.xml`, waits up to 30 min, parses the NUnit XML, exit code 0 = all pass.
 - **Never** add `-quit` to a `-runTests` invocation (kills Unity before results are written). **No results XML = the run did not happen** — check `TestResults\unity-<platform>.log`, do not assume pass (CLAUDE.md rules).
-- CLAUDE.md mandates the FULL suite (both platforms) before commit. The `commit-unity` skill wraps test → commit → push → PR.
+- CLAUDE.md mandates the FULL suite (both platforms) before commit. `test-local.ps1` defaults to `-TestPlatform editmode`, so run it again with `-TestPlatform playmode`. The `commit-unity` skill (if installed) wraps test → commit → push → PR.
 
 ## Pattern tests to copy
 

@@ -12,7 +12,7 @@ One JSON-serialized class, written to `Application.persistentDataPath/save.json`
 |---|---|
 | `createdUtc` | when this save began as a new game (`TesterWipe.CreatedStamp`); blank = older save. A dev build replaces a local save created before `wipe.atUtc` and ignores such a cloud save (`SaveManager.StartWipedSave`, `WithoutWiped`). Survives prestige |
 | `prestigeCount / prestigeCurrency / prestigeCurrencySpent` | prestige meta, survives prestige |
-| `prestigeSpeedMultiplier / prestigeOutputMultiplier / prestigeCostReduction` | written by `PersistentUpgradeService.cs:224-226` from purchased upgrades |
+| `prestigeSpeedMultiplier / prestigeOutputMultiplier / prestigeCostReduction` | written by `PersistentUpgradeService.cs:355-359` (`FlushEffectsToSave`) from purchased upgrades |
 | `permanentUpgrades` (List<string>) | purchased upgrade ids (`"id:level"` style — check `PersistentUpgradeService.LoadFromSave`) |
 | `prestigeShopTier` | highest prestige shop tier opened (`ShopTiers`, #645). It only goes up, through `ShopTiers.Update` on research load and completion and on shop open. Survives prestige. 0 = never computed |
 | `idleSnapshot` + `idleCollectionApplied` | active site's offline-earnings chain snapshot + double-apply guard timestamp |
@@ -63,11 +63,11 @@ Cyclotron Kick (`CyclotronProgress`, survive prestige): `cyclotronIntroSeen` (on
 ## The bridge: `Assets/Scripts/SaveSystem/ECSLoadBridge.cs`
 
 - `InitializeAsync()` polls for the ECS world (5s) then for the `PlayerProgressData` / `PrestigeData` / `PlayerInventoryTag` / `TutorialStateData` entities (10s) — all four are gated so a late tutorial singleton can't leave the baked step-0 default standing — then waits for `SaveManager.CloudReconcileDone` (≤5s, and not at all once `SaveManager.AwaitingSaveChoice` is set, see "Ask" below) so a cloud-replaced `Current` is applied to ECS rather than a stale local one, then (an exception while applying is caught: `IsLoaded` is still set so the loading screen can't hang at 99%, and `SaveApplied` stays false so nothing flushes the half-applied state):
-  - `ApplyLoadedSave()`: permanent upgrades (multipliers recomputed from the levels via `PersistentUpgradeService.FlushEffectsToSave`) → `PrestigeData` (pure prestige values; the timed speed boost is not composed in) → tutorial state → offline earnings (`OfflineCollectionService.CalculateAndApply`) → currency + inventory (skipped on fresh install so baked defaults stand, `IsNewGame` guard at `ECSLoadBridge.cs:183`).
-  - Then `GridSaveService.Instance.LoadGrid()` re-places saved buildings via `BuildingPlacer.PlaceBuilding()` (`GridSaveService.cs:256`).
+  - `ApplyLoadedSave()`: permanent upgrades (multipliers recomputed from the levels via `PersistentUpgradeService.FlushEffectsToSave`) → `PrestigeData` (pure prestige values; the timed speed boost is not composed in) → tutorial state → offline earnings (`OfflineCollectionService.CalculateAndApply`) → currency + inventory (skipped on fresh install so baked defaults stand, `IsNewGame` guard at `ECSLoadBridge.cs:305`). `ApplyLoadedSave()` also runs `SiteRetirement.Migrate` (`ECSLoadBridge.cs:222`) and the megastructure restore (`:242-246`).
+  - Then `GridSaveService.Instance.LoadGrid()` re-places saved buildings via `BuildingPlacer.PlaceBuilding()` (`GridSaveService.cs:538`).
   - Sets `IsLoaded = true`.
 - `FlushToSave()` (called by every `SaveManager.SaveLocal()`): snapshots ECS → SaveData. `PrestigeData.SpeedMultiplier` is persisted as-is: it never contains the timed speed boost (older builds composed it in at load and divided it back out on save, which persisted it doubled if the boost expired mid-session).
-- Write-through helpers for live purchases: `AddEntropy()` / `AddPrestigeCurrency()` (`ECSLoadBridge.cs:279-294`).
+- Write-through helpers for live purchases: `AddEntropy()` / `AddPrestigeCurrency()` / `AddInventoryItems()` (`ECSLoadBridge.cs:428-465`).
 
 ## Cross-device saves
 
@@ -123,9 +123,9 @@ One save per UGS player. A device only shares a save with another device when bo
 ## Adding a save field — the rules
 
 1. **Additive only.** Never rename/remove/retype existing fields. New fields get field initializers as defaults — old JSON missing the field deserializes to the default, which must mean "feature never used".
-2. Checklist: field in `SaveData.cs` (+ default) → write site (service or `FlushToSave()`) → read site (`ApplyLoadedSave()` if ECS-visible, or service `LoadFromSave`) → reset-on-prestige decision (does `PrestigeSystem.OnUpdate` need to clear it? see `PrestigeSystem.cs:103-110`) → test.
+2. Checklist: field in `SaveData.cs` (+ default) → write site (service or `FlushToSave()`) → read site (`ApplyLoadedSave()` if ECS-visible, or service `LoadFromSave`) → reset-on-prestige decision (a run-scoped field must be cleared in `PrestigeRunReset.ResetRun`, `PrestigeRunReset.cs:27`, called from `PrestigeSystem.cs:123`; `PrestigeSystem.cs:103-110` only updates `TutorialStateData`) → test.
 3. Test: round-trip (save → load → assert) AND legacy-load (deserialize a JSON string *without* your field, assert defaults). Copy patterns in `Assets/Scripts/PlayModeTests/SaveSystemTests.cs`.
-4. Timed effects: store ISO 8601 UTC string, compare with `DateTime.UtcNow`, copy `speedBoostExpiryUtc` (store the expiry, read it where it takes effect, e.g. `PremiumShopService.GetSpeedBoostMultiplier`). Never compose a timed multiplier into a persisted ECS value: it outlives its expiry.
+4. Timed effects: store ISO 8601 UTC string, compare with `GameClock.UtcNow` (never `DateTime.UtcNow`), copy `speedBoostExpiryUtc` (store the expiry, read it where it takes effect, e.g. `PremiumShopService.GetSpeedBoostMultiplier`). Never compose a timed multiplier into a persisted ECS value: it outlives its expiry.
 
 ## Pitfalls
 
