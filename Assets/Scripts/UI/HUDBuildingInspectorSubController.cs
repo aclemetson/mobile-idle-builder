@@ -1054,12 +1054,17 @@ namespace MobileIdleBuilder
         /// <summary>
         /// A picker button named after the recipe's product, with a smaller second line holding its ingredients in
         /// short form ("3He", "2H₂ + O₂") so the player need not look them up. When several buttons make the same
-        /// product (<paramref name="withMethodLine"/>), that line also says the building and method.
+        /// product (<paramref name="withMethodLine"/>), that line also says the building and method. In Chemistry the
+        /// line is always the whole reaction in formulas ("CO₂ + 2NH₃ → CH₄N₂O + H₂O"), so the player sees what each
+        /// recipe makes.
         /// </summary>
         private Button MakeRecipeButton(VisualElement parent, RecipeSO r, bool withMethodLine)
         {
             string name   = r.outputItem?.DisplayName ?? r.DisplayName ?? r.name;
-            string second = withMethodLine ? RecipeText.MethodLine(r) : RecipeText.InputsFormula(r);
+            // In Chemistry the equation also tells apart recipes making the same product (the Combustor's CO₂ burns).
+            string second = InChemistry()  ? RecipeText.ChemEquation(r)
+                          : withMethodLine ? RecipeText.MethodLine(r)
+                          : RecipeText.InputsFormula(r);
             bool twoLines = !string.IsNullOrEmpty(second);
             var btn = _ui.Take<Button>(parent, twoLines ? "recipe-2line" : "recipe");
             btn.AddToClassList("craft-btn");
@@ -2130,10 +2135,11 @@ namespace MobileIdleBuilder
         /// <summary>
         /// The subtitle under the building name: what its recipe makes and what it takes ("Worm → 2Org",
         /// "Carbon → 3He"), so a building with a fixed recipe shows it too. Empty when no recipe is set or the
-        /// building makes nothing.
+        /// building makes nothing. In Chemistry it is the reaction in formulas instead (<see cref="ChemSubtitle"/>).
         /// </summary>
-        internal static string ProductsSubtitle(EntityManager em, Entity entity)
+        internal static string ProductsSubtitle(EntityManager em, Entity entity, bool chemistry = false)
         {
+            if (chemistry) return ChemSubtitle(em, entity);
             if (em.HasComponent<RecipeProcessData>(entity) && em.GetComponentData<RecipeProcessData>(entity).RecipeID < 0
                 && !em.HasComponent<CollectorData>(entity))
                 return "";
@@ -2162,6 +2168,40 @@ namespace MobileIdleBuilder
             return SubtitleText(names, RecipeText.Formula(terms));
         }
 
+        /// <summary>
+        /// Chemistry's subtitle: the set recipe as an equation in formulas, inputs first, as the recipe buttons write it
+        /// ("CO₂ + 2NH₃ → CH₄N₂O + H₂O"). Empty when no recipe is set or the building makes nothing.
+        /// </summary>
+        internal static string ChemSubtitle(EntityManager em, Entity entity)
+        {
+            if (em.HasComponent<RecipeProcessData>(entity) && em.GetComponentData<RecipeProcessData>(entity).RecipeID < 0
+                && !em.HasComponent<CollectorData>(entity))
+                return "";
+            if (!em.HasBuffer<RecipeOutputSlot>(entity)) return "";
+            var outs = em.GetBuffer<RecipeOutputSlot>(entity, isReadOnly: true);
+            var products = new List<string>(outs.Length);
+            for (int i = 0; i < outs.Length; i++) products.Add(FormulaTermFor(outs[i].ItemID, outs[i].Quantity));
+            if (products.Count == 0) return "";
+
+            var inputs = new List<string>();
+            if (em.HasBuffer<RecipeInputSlot>(entity))
+            {
+                var ins = em.GetBuffer<RecipeInputSlot>(entity, isReadOnly: true);
+                for (int i = 0; i < ins.Length; i++)
+                    if (ins[i].Quantity > 0) inputs.Add(FormulaTermFor(ins[i].ItemID, ins[i].Quantity));
+            }
+            return RecipeText.Equation(RecipeText.Formula(inputs), RecipeText.Formula(products));
+        }
+
+        static string FormulaTermFor(int itemId, int quantity)
+        {
+            var item = ItemDatabase.Instance?.Get(itemId);
+            return RecipeText.FormulaTerm(item?.symbol, item?.DisplayName ?? ItemName(itemId), quantity);
+        }
+
+        /// <summary>True while the player is in Chemistry, where recipe lines are written as equations.</summary>
+        static bool InChemistry() => WorldGate.ActiveWorldId() == "world_chemistry";
+
         /// <summary>"Worm → 2Org"; just the products when the recipe takes nothing.</summary>
         internal static string SubtitleText(IList<string> products, string inputs)
         {
@@ -2177,7 +2217,7 @@ namespace MobileIdleBuilder
         {
             if (_inspectorSubtitle != null)
             {
-                string sub = ProductsSubtitle(_em, entity);
+                string sub = ProductsSubtitle(_em, entity, InChemistry());
                 if (_inspectorSubtitle.text != sub) _inspectorSubtitle.text = sub;
                 _inspectorSubtitle.EnableInClassList("hidden", string.IsNullOrEmpty(sub));
             }

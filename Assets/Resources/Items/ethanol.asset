@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ItemSO
   id: ethanol
   displayName: Ethanol
-  symbol: C2H6O
+  symbol: "C\u2082H\u2086O"
   icon: {fileID: 21300000, guid: 5ab38f1255db7644d9062329931ab687, type: 3}
   itemId: 163
   tier: 3

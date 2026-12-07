@@ -2295,13 +2295,18 @@
     min-width: 0;
 }
 
+/* The inspector's name and recipe line wrap instead of ending in "…": "Compound Synthesizer" and a Chemistry
+   equation ("CO₂ + 2NH₃ → CH₄N₂O + H₂O") are too long for one line beside the On / (i) / close buttons. */
+.inspector-title-block > .panel-title {
+    white-space: normal;
+    overflow: visible;
+}
+
 .inspector-subtitle {
     color: var(--color-text-secondary);
     font-size: var(--font-size-md);
     margin-top: 4px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    white-space: normal;
 }
 
 /* On/off checkbox left of the (i): an off building takes no input (InputOff). */
