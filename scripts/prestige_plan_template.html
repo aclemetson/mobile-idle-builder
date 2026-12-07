@@ -175,7 +175,10 @@ function compute() {
     const roF = 1 - 0.05 * ro;
     let P = 0, Q = 0, gap = 0, gapNode = "", wait = 0, timer = 0, nw = 0, gated = false, locked = false;
     for (let j = 0; j < k; j++) {
-      const r = R[j], mem = I.Wired && (j + 1) <= prevMax ? r.mem : 0;
+      const r0 = R[j], mem = I.Wired && (j + 1) <= prevMax ? r0.mem : 0;
+      // Model-only cost levers: LateCost on nodes earned while 2+ worlds run, x the node's speedup ^ Reprice.
+      const cf = (r0.late && I.LateCost ? I.LateCost : 1) * Math.pow(r0.speedup || 1, I.Reprice || 0);
+      const r = cf !== 1 ? Object.assign({}, r0, { cost: r0.cost * cf }) : r0;
       // Ignition Drive: +25% a level on nodes the opening chain earns (r.open).
       const raw = r.cost / r.rate;
       // AllWorlds (0.6.337): every world reached keeps earning, so the node is paid by each world's best rate at its

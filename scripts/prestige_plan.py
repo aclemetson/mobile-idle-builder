@@ -180,6 +180,31 @@ THIN = Border(bottom=Side(style="thin", color="BFBFBF"))
 # load_curve. Every world the player reached keeps earning in full while they play another (2026-12-07, 0.6.337),
 # so with AllWorlds = 1 a node is paid by the best layout of every world so far, each at its own world track.
 WORLD_RATES = {}
+CURVE_ROWS = {}   # research id -> its curve row, for speedup()
+
+
+def speedup(rid):
+    """How much faster the all-worlds income earns this node than the one-world model (world tracks at 0, Ignition
+    Drive maxed as from run 2): the Reprice lever raises its cost by speedup ** Reprice."""
+    row = CURVE_ROWS.get(rid)
+    if not row:
+        return 1.0
+    _, _, cost, rate, _, _, opening, world, _ = row
+    wf = {w: 1.0 for w in range(1, 6)}
+    one = node_seconds(rid, cost, rate, opening, world, wf, 4, 0)
+    allw = node_seconds(rid, cost, rate, opening, world, wf, 4, 1)
+    return one / allw if allw > 0 else 1.0
+
+
+def cost_factor(rid, I):
+    """The model-only cost levers on a node: LateCost (flat, 2+ worlds running) x speedup ** Reprice."""
+    return (1 + late_node(rid) * (I.get("LateCost", 1.0) - 1)) * speedup(rid) ** I.get("Reprice", 0.0)
+
+
+def late_node(rid):
+    """1 when two or more worlds are earning by this node: the research the all-worlds income speeds up."""
+    rates = WORLD_RATES.get(rid, ([0.0] * 6, 0))[0]
+    return 1 if sum(1 for r in rates[1:6] if r > 0) >= 2 else 0
 
 
 def node_seconds(rid, cost, rate, opening, world, wf, ign, all_worlds):
@@ -231,6 +256,8 @@ def load_curve():
                      r["duration_seconds"], 0.0, 1 if best in opening else 0,
                      WORLD_CODE.get(recipe_world.get(best), 0),
                      1 if (r.get("world") or "world_physics") != "world_physics" else 0))
+    CURVE_ROWS.clear()
+    CURVE_ROWS.update({row[0]: row for row in rows})
     return rows, data["game_config"]
 
 
@@ -287,6 +314,7 @@ def write_html(curve, inputs):
                          "rate": rate, "timer": timer, "prevTimer": curve[k - 1][4] if k else 0, "mem": mem,
                          "open": opening, "world": world, "gated": gated,
                          "wr": WORLD_RATES.get(rid, ([0.0] * 6, 0))[0], "wopen": WORLD_RATES.get(rid, ([0.0] * 6, 0))[1],
+                         "late": late_node(rid), "speedup": round(speedup(rid), 4),
                          "needs": [[uix[u], lv] for u, lv in gates.get(rid, [])]})
     page = {
         "generated": datetime.date.today().isoformat(),
@@ -427,6 +455,7 @@ def simulate(curve, inputs, plan=None):
         gap_node, gated = "", False
         for j in range(k):
             rid, _, cost, r_rate, r_timer, _, opening, world, g = curve[j]
+            cost *= cost_factor(rid, I)
             earn = (node_seconds(rid, cost, r_rate, opening, world, world_f, ign, I.get("AllWorlds", 0))
                     * O * (1 + I["Overhead"]) / (I["Buildings"] * N))
             P += earn
@@ -491,6 +520,12 @@ def input_rows(cfg):
          "Since 0.6.337 (OtherWorldsIncome) each world's layout pays its idle snapshot in full while the player is "
          "elsewhere, so a node is paid by the best recipe of every world reached so far, each at its world track. "
          "Assumes each world runs Buildings buildings on its best recipe. 0 = the old one-world model."),
+        ("LateCost", "Cost multiplier on research earned while 2+ worlds run (test lever)", 1.0, "x",
+         "Model only, the game data is unchanged: tries winning back the days the all-worlds income saves by "
+         "pricing those nodes higher (Research col Y flags them). Raises net worth and so ✦ too."),
+        ("Reprice", "Raise each node's cost by its own all-worlds speedup, to this power (test lever)", 0.0, "power",
+         "Model only, the game data is unchanged. 1 = every node takes as long as it did before every world earned "
+         "(cost x speedup, Research col Z); 0.5 = halfway. Applies on top of LateCost."),
         ("Overhead", "Extra entropy beyond research (buildings, upgrades, unspent)", 0.2, "fraction",
          "Assumption. Scales both time and net worth. progression_curve.py counts research only (0)."),
         ("SpringEff", "Share of Spring Pressure's extra flow that becomes Chemistry speed", 0.5, "fraction",
@@ -597,8 +632,10 @@ def build():
                    "Engineering building earns it (1 = Precision)",
                    "Best Physics rate before (e/s per building)", "Best Chemistry rate before",
                    "Best Biology rate before", "Best Metallurgy rate before", "Best Engineering rate before",
-                   "Physics best is the opening chain (1 = Ignition Drive)"],
-           [5, 30, 18, 15, 18, 10, 14, 14, 18, 18, 16, 14, 14, 14, 12, 12, 12, 12, 14, 14, 14, 14, 14, 12])
+                   "Physics best is the opening chain (1 = Ignition Drive)",
+                   "Earned while 2+ worlds run (1 = LateCost applies)",
+                   "All-worlds speedup (Reprice raises cost by this ^ Reprice)"],
+           [5, 30, 18, 15, 18, 10, 14, 14, 18, 18, 16, 14, 14, 14, 12, 12, 12, 12, 14, 14, 14, 14, 14, 12, 12, 12])
     first, last = 5, 4 + n
     for k, (rid, block, cost, rate, timer, mem, opening, world, gated) in enumerate(curve):
         row = first + k
@@ -611,10 +648,10 @@ def build():
                 continue
             cell.font = BLUE if c in (4, 5, 6, 8, 12, 13, 14, 15, 16, 17, 18) else BLACK
         w_rates, w_open = WORLD_RATES.get(rid, ([0.0] * 6, 0))
-        for c, v in enumerate(list(w_rates[1:6]) + [w_open], 19):
+        for c, v in enumerate(list(w_rates[1:6]) + [w_open, late_node(rid), round(speedup(rid), 4)], 19):
             cell = rs.cell(row=row, column=c, value=v)
             cell.font = BLUE
-            if c < 24:
+            if c < 24 or c == 26:
                 cell.number_format = "#,##0.0"
         rs.cell(row=row, column=7, value=f"=F{row - 1}" if k else 0).font = BLACK
         rs.cell(row=row, column=9, value=f"=D{row}/E{row}").font = BLACK
@@ -627,7 +664,7 @@ def build():
                     ("RBsec", "I"), ("RBsecMem", "J"), ("RCostMem", "K"), ("ROpen", "L"),
                     ("RPhys", "M"), ("RChem", "N"), ("RGated", "O"), ("RBio", "P"), ("RMet", "Q"),
                     ("REng", "R"), ("RW1", "S"), ("RW2", "T"), ("RW3", "U"), ("RW4", "V"), ("RW5", "W"),
-                    ("RWOpen", "X")):
+                    ("RWOpen", "X"), ("RLate", "Y"), ("RSpeed", "Z")):
         name(wb, nm, f"Research!${col}${first}:${col}${last}")
     rs.freeze_panes = "C5"
 
@@ -749,7 +786,8 @@ def build():
         allw = (f"(RW1*(1+0.15*AK{R})*(1+0.1*AL{R})*(1+0.25*AJ{R}*RWOpen)"
                 f"+RW2*(1+SpringEff*0.2*AM{R})*(1+0.15*AN{R})"
                 f"+RW3*(1+0.15*AP{R})+RW4*(1+0.15*AQ{R})+RW5*(1+0.1*AR{R}))")
-        node = (f"(AllWorlds*RCost/{allw}"
+        late = "(1+RLate*(LateCost-1))*RSpeed^Reprice"   # model-only cost levers (LateCost, Reprice)
+        node = (f"{late}*(AllWorlds*RCost/{allw}"
                 f"+(1-AllWorlds)*(RBsec-{mem}*RBsecMem)/{ign}/{wld})")
         earn_arr = f"{node}*O{R}*(1+Overhead)/(Buildings*N{R})"
         f["P"] = (f"=SUMPRODUCT((RIdx<={k})*{node})"
@@ -761,7 +799,7 @@ def build():
         wait = f"(RPrevTimer*(1-0.05*E{R})-{earn_arr})"
         f["U"] = f"=SUMPRODUCT((RIdx<={k})*({wait}>0)*{wait})/3600"
         f["V"] = f"=SUMPRODUCT((RIdx<={k})*RTimer)*(1-0.05*E{R})/3600"
-        f["W"] = (f"=SUMPRODUCT((RIdx<={k})*(RCost-{mem}*RCostMem))*O{R}*(1+Overhead)"
+        f["W"] = (f"=SUMPRODUCT((RIdx<={k})*{late}*(RCost-{mem}*RCostMem))*O{R}*(1+Overhead)"
                   f"+StartE+250*I{R}")
         f["X"] = f"=IF(W{R}>=PBase*PWall,INT(INT(LOG10(W{R}/PBase)*PScale)*(1+0.05*H{R})),0)"
         f["Y"] = (f"=Y{R - 1}-M{R}+X{R}" if i else f"=-M{R}+X{R}")
