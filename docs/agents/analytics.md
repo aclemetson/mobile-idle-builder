@@ -57,7 +57,8 @@ Analytics** (`com.unity.services.analytics`), the same ecosystem as Auth / Cloud
 - Consent: `Assets/Scripts/Privacy/PrivacyConsent.cs` (the stored choice), `Privacy/UnityConsentBridge.cs`
   (EndUserConsent), `UI/PrivacyConsentPrompt.cs` (first-launch card), Settings toggles in `HUDSettingsSubController`.
 - Tests: `Assets/Scripts/Tests/TelemetryServiceTests.cs`, `PrivacyConsentTests.cs`, `PrivacyConsentPromptTests.cs`.
-- Dashboard + data dictionary: `docs/analytics/`.
+- Dashboard + data dictionary: `docs/analytics/`. Pacing report (#767): `docs/analytics/pacing.sql` (SQL Data Explorer
+  export) + `scripts/pacing_report.py` -> `local/analytics/pacing-report.html`; see `docs/analytics/README.md`.
 
 ## Events (v1)
 
