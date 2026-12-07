@@ -663,7 +663,7 @@ def build():
     for nm, col in (("RIdx", "A"), ("RId", "B"), ("RCost", "D"), ("RTimer", "F"), ("RPrevTimer", "G"),
                     ("RBsec", "I"), ("RBsecMem", "J"), ("RCostMem", "K"), ("ROpen", "L"),
                     ("RPhys", "M"), ("RChem", "N"), ("RGated", "O"), ("RBio", "P"), ("RMet", "Q"),
-                    ("REng", "R"), ("RW1", "S"), ("RW2", "T"), ("RW3", "U"), ("RW4", "V"), ("RW5", "W"),
+                    ("REng", "R"), ("RWPhys", "S"), ("RWChem", "T"), ("RWBio", "U"), ("RWMet", "V"), ("RWEng", "W"),
                     ("RWOpen", "X"), ("RLate", "Y"), ("RSpeed", "Z")):
         name(wb, nm, f"Research!${col}${first}:${col}${last}")
     rs.freeze_panes = "C5"
@@ -781,11 +781,12 @@ def build():
         wld = (f"(1+RPhys*((1+0.15*AK{R})*(1+0.1*AL{R})-1)"
                f"+RChem*((1+SpringEff*0.2*AM{R})*(1+0.15*AN{R})-1)"
                f"+RBio*0.15*AP{R}+RMet*0.15*AQ{R}+REng*0.1*AR{R})")
+        # (Not RW1..RW5: those are cell addresses in Excel.)
         # AllWorlds = 1: every world reached keeps earning (0.6.337), so a node is paid by each world's best rate at
         # its own track; 0 = the one-world model (best rate overall, at its world's track).
-        allw = (f"(RW1*(1+0.15*AK{R})*(1+0.1*AL{R})*(1+0.25*AJ{R}*RWOpen)"
-                f"+RW2*(1+SpringEff*0.2*AM{R})*(1+0.15*AN{R})"
-                f"+RW3*(1+0.15*AP{R})+RW4*(1+0.15*AQ{R})+RW5*(1+0.1*AR{R}))")
+        allw = (f"(RWPhys*(1+0.15*AK{R})*(1+0.1*AL{R})*(1+0.25*AJ{R}*RWOpen)"
+                f"+RWChem*(1+SpringEff*0.2*AM{R})*(1+0.15*AN{R})"
+                f"+RWBio*(1+0.15*AP{R})+RWMet*(1+0.15*AQ{R})+RWEng*(1+0.1*AR{R}))")
         late = "(1+RLate*(LateCost-1))*RSpeed^Reprice"   # model-only cost levers (LateCost, Reprice)
         node = (f"{late}*(AllWorlds*RCost/{allw}"
                 f"+(1-AllWorlds)*(RBsec-{mem}*RBsecMem)/{ign}/{wld})")
