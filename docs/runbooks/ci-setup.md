@@ -32,7 +32,7 @@ flowchart LR
 
 Hardening in place:
 - Every action is pinned to a full commit SHA (with the tag in a comment), and Dependabot proposes updates.
-- Each workflow declares least-privilege `permissions:`. Only the jobs that push a tag or commit get `contents: write`: Bump Version, Prod Release, and the two build-tagging jobs (Release Internal `upload`, Release iOS `distribute`).
+- Each workflow declares least-privilege `permissions:`. Only the jobs that push a tag or commit get `contents: write`: Bump Version, Prod Release, and the build-tagging jobs (Release Internal `upload`, Release QA `upload` and `ios`, Release iOS `distribute`).
 - Self-hosted jobs only run for same-repository PRs. Fork PRs never reach the build machine.
 - Signing keys, the Play service account and Apple credentials live only in GitHub Actions secrets. They are never in the repo.
 
@@ -44,7 +44,7 @@ The pipeline maps each branch to a Google Play track:
 
 | Branch event | Workflow | Track / action |
 |--------------|----------|----------------|
-| Any PR (`develop` / `main` / `release/**`) | `pr-tests.yml` | edit + play mode tests (+ version-code guard on release PRs) |
+| Any PR (`develop` / `main` / `release/**` / `integration/**`) | `pr-tests.yml` | edit + play mode tests, balance checks (+ version-code guard on release PRs) |
 | PR merged **into** `release/**` | `release-internal.yml` | `.aab` → Google Play **internal** |
 | PR merged **into** `release/**` | `release-ios.yml` | `.ipa` → **TestFlight** (`TESTFLIGHT_GROUPS`, "Internal Tests") |
 | `release/**` branch **created** | `bump-version.yml` | stamp version from the branch name onto that branch |
@@ -220,7 +220,7 @@ Net behavior:
 | Any other same-repo author | waits for owner approval | run only after **Approve** |
 | Fork | n/a (blocked by fork check) | never |
 
-This applies to **all** PRs that hit the runner (`develop`, `main`, `release/**`) — the gate
+This applies to **all** PRs that hit the runner (`develop`, `main`, `release/**`, `integration/**`) — the gate
 has no branch filter. The `version-guard` job is unaffected; it runs only on `ubuntu-latest`.
 
 **One-time setup** (already done; recreate if the environment is deleted):
@@ -275,7 +275,7 @@ Windows machine -- iOS archiving requires macOS) on every PR merged into `releas
 with `gh workflow run "Release iOS" --ref release/<x.y>`. It keeps the macOS job small by
 splitting the work, following GameCI's recommended iOS flow:
 
-1. **`build` (ubuntu-latest)** -- `game-ci/unity-builder@v4` generates the Xcode project.
+1. **`build` (ubuntu-latest)** -- `game-ci/unity-builder` v6 (pinned by SHA) generates the Xcode project.
    Unity activation works here via the Docker image (Personal license). Output is uploaded
    as the `ios-xcode-project` artifact.
 2. **`release` (macos-latest)** -- downloads the artifact and runs
@@ -367,7 +367,7 @@ In the **Apple Developer** portal:
 In **App Store Connect**:
 3. Create the app (My Apps -> +) against that bundle ID.
 4. Create an **App Store Connect API key** (Users and Access -> Integrations -> App Store
-   Connect API) with the **App Manager** role. Download the `.p8` (one-time) and note the
+   Connect API) with the **Admin** role (cloud-managed signing fails with App Manager; see `secrets.md`). Download the `.p8` (one-time) and note the
    **Key ID** and **Issuer ID**.
 5. TestFlight: create the tester groups CI hands builds to (see "Tester distribution" below): an
    **internal** group (App Store Connect users, no review) and an **external** group for beta testers
