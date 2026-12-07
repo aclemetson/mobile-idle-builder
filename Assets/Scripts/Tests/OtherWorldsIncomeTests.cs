@@ -92,7 +92,7 @@ namespace MobileIdleBuilder.Tests
 
         // ── Snapshot: a crafting building's own speed ────────────────────────
 
-        static IdleCollectionSnapshot CollectorSynth(float craftSpeed)
+        static IdleCollectionSnapshot CollectorSynth(float craftSpeed, IDictionary<BuildingSaveData, float> craftRates = null)
         {
             // Collector (item 10 at 10/s) -> synth (1 x item 10 -> item 20 in 2 s) -> Demon.
             var grid = new GridSaveData
@@ -120,7 +120,8 @@ namespace MobileIdleBuilder.Tests
                         InputItemIds = new[] { 10 }, InputQuantities = new[] { 1 }
                     }
                     : default,
-                getCraftSpeed: craftSpeed > 0f ? b => b.buildingId == 3 ? craftSpeed : 1f : null);
+                getCraftSpeed: craftSpeed > 0f ? b => b.buildingId == 3 ? craftSpeed : 1f : null,
+                craftRates: craftRates);
         }
 
         static float DeliveredOf(IdleCollectionSnapshot snap, int item)
@@ -141,6 +142,19 @@ namespace MobileIdleBuilder.Tests
         public void Snapshot_CraftSpeed_StillLimitedByInputs()
         {
             Assert.AreEqual(10f, DeliveredOf(CollectorSynth(100f), 20), 1e-3f, "never faster than the 10/s it is fed");
+        }
+
+        [Test]
+        public void Snapshot_ReportsEachFedCraftersRate_ForThePrimer()
+        {
+            var rates = new Dictionary<BuildingSaveData, float>();
+            CollectorSynth(4f, rates);
+            Assert.AreEqual(1, rates.Count, "only the crafting building; the collector and the Demon are not primed");
+            foreach (var kv in rates)
+            {
+                Assert.AreEqual(3, kv.Key.buildingId);
+                Assert.AreEqual(2f, kv.Value, 1e-4f);
+            }
         }
 
         [Test]

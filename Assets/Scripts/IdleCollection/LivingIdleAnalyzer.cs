@@ -51,7 +51,8 @@ namespace MobileIdleBuilder
             Func<BuildingSaveData, float> getOutputMultiplier = null,
             Func<BuildingSaveData, float> getAtp = null,
             Func<int, bool> isLifeForm = null,
-            Func<BuildingSaveData, float> getCraftSpeed = null)
+            Func<BuildingSaveData, float> getCraftSpeed = null,
+            IDictionary<BuildingSaveData, float> craftRates = null)
         {
             var snapshot = new IdleCollectionSnapshot { snapshotTimestampUtc = snapshotTimestamp };
             if (grid?.buildings == null) return snapshot;
@@ -139,6 +140,10 @@ namespace MobileIdleBuilder
                         baseSellValue = n.Byproduct, notDelivered = true,
                     });
             }
+            // Each fed crafting building's steady-state crafts a second, for WorldPrimer (a world comes back running).
+            if (craftRates != null)
+                foreach (var n in nodes)
+                    if (n.Crafts > 0f && n.InItems.Length > 0) craftRates[n.Data] = n.Crafts;
             GameLogger.Debug($"[LivingIdle] buildings={nodes.Count} chains={snapshot.chains.Count}");
             return snapshot;
         }

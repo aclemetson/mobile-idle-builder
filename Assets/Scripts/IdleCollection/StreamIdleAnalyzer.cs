@@ -39,7 +39,8 @@ namespace MobileIdleBuilder
             float surplusSaleFraction,
             Func<BuildingSaveData, float> getManagerOutputMultiplier = null,
             Func<int, bool> isStorage = null,
-            Func<BuildingSaveData, float> getCraftSpeed = null)
+            Func<BuildingSaveData, float> getCraftSpeed = null,
+            IDictionary<BuildingSaveData, float> craftRates = null)
         {
             var snapshot = new IdleCollectionSnapshot { snapshotTimestampUtc = snapshotTimestamp };
             if (grid == null) return snapshot;
@@ -170,6 +171,11 @@ namespace MobileIdleBuilder
                         crafts = Mathf.Min(crafts, avail / q);
                     }
                     if (crafts <= 0f) continue;
+                    if (craftRates != null && nIn > 0)   // for WorldPrimer (a world comes back running)
+                    {
+                        craftRates.TryGetValue(b, out float had);
+                        craftRates[b] = had + crafts;
+                    }
                     for (int k = 0; k < nIn; k++)
                     {
                         int q = r.InputQuantities != null && k < r.InputQuantities.Length ? r.InputQuantities[k] : 1;

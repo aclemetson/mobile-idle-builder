@@ -106,7 +106,8 @@ namespace MobileIdleBuilder
             Func<int, bool> isFilter = null,
             Func<BuildingSaveData, float> getCollectorRate = null,
             Func<BuildingSaveData, IEnumerable<(Vector2Int cell, int facing)>> getOutputPorts = null,
-            Func<BuildingSaveData, float> getCraftSpeed = null)
+            Func<BuildingSaveData, float> getCraftSpeed = null,
+            IDictionary<BuildingSaveData, float> craftRates = null)
         {
             var snapshot = new IdleCollectionSnapshot { snapshotTimestampUtc = snapshotTimestamp };
             if (grid == null) return snapshot;
@@ -438,6 +439,11 @@ namespace MobileIdleBuilder
                     notDelivered      = true   // escape entropy per craft; the item itself goes wherever its belt goes
                 });
             }
+
+            // Each fed crafting building's steady-state crafts a second, for WorldPrimer (a world comes back running).
+            if (craftRates != null)
+                foreach (var node in nodes)
+                    if (node.Recipe.Valid && !node.IsSink && node.CraftsPerSec > 0f) craftRates[node.Bsd] = node.CraftsPerSec;
 
             GameLogger.Debug($"[IdleGraph] buildings={n} conveyors={conveyors.Count} chains={snapshot.chains.Count}");
             return snapshot;

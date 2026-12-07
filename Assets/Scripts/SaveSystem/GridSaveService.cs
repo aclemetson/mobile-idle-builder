@@ -412,7 +412,9 @@ namespace MobileIdleBuilder
             GameLogger.Info($"[GridSave] Placed {site.startingBuildings.Count} starting building(s) on '{site.id}'.");
         }
 
-        public void LoadGrid(bool forceApply = false)
+        /// <param name="prime">Make the site look like it kept running (belts, building inputs, part-done crafts) even
+        /// with <paramref name="forceApply"/>: a world switch. The tutorial-skip path leaves it off and starts empty.</param>
+        public void LoadGrid(bool forceApply = false, bool prime = false)
         {
             var save = SaveManager.Instance?.Current;
 
@@ -598,14 +600,26 @@ namespace MobileIdleBuilder
             // instead of visibly re-filling from the harvesters. Presentation only; offline EARNINGS
             // are granted separately by OfflineCollectionService. Skip on the tutorial-skip preset
             // path (forceApply) — a first session starts from an empty, un-primed factory.
-            if (_ecsReady && hasConveyors && !forceApply)
+            bool primeWorld = !forceApply || prime;
+            if (_ecsReady && hasConveyors && primeWorld)
                 PrimeBelts(save, buildingLookup);
             else
                 GameLogger.Debug($"[Prime] skipped — ecsReady={_ecsReady} hasConveyors={hasConveyors} forceApply={forceApply}");
 
             PlaceStartingBuildings(save, grid);
             RebuildIdleSnapshot(save);
+
+            // A world comes back running (2026-12-07): every building the snapshot says is fed starts with a craft's
+            // inputs and a part-done craft, so a long chain (Biology) does not restart from its first building.
+            if (_ecsReady && primeWorld)
+            {
+                int primed = WorldPrimer.PrimeBuildings(_em, WorldPrimer.ByCell(_activeCraftRates));
+                GameLogger.Debug($"[Prime] {primed} building(s) started mid-craft.");
+            }
         }
+
+        // Steady-state crafts a second of each fed building on the active site, from the last snapshot (WorldPrimer).
+        readonly Dictionary<BuildingSaveData, float> _activeCraftRates = new();
 
         // ── Belt priming (continuous-motion illusion) ─────────────────────────
 
@@ -683,7 +697,8 @@ namespace MobileIdleBuilder
             if (placementController?.availableBuildings == null) return;
 
             int active = save.currentRun?.activeSiteIndex ?? 0;
-            save.idleSnapshot = BuildSiteSnapshot(save, grid, active, WorldRules.ActiveWorld(save));
+            _activeCraftRates.Clear();
+            save.idleSnapshot = BuildSiteSnapshot(save, grid, active, WorldRules.ActiveWorld(save), _activeCraftRates);
             // Mirror into the per-site snapshot list so inactive sites keep producing.
             MirrorActiveSiteSnapshot(save);
             int others = RefreshOtherSiteSnapshots(save, active);
@@ -722,7 +737,8 @@ namespace MobileIdleBuilder
         /// The idle snapshot of site <paramref name="siteIndex"/> (grid <paramref name="grid"/>, in
         /// <paramref name="world"/>): rates per chain at the full rate, before the idle collection cut.
         /// </summary>
-        private IdleCollectionSnapshot BuildSiteSnapshot(SaveData save, GridSaveData grid, int siteIndex, WorldSO world)
+        private IdleCollectionSnapshot BuildSiteSnapshot(SaveData save, GridSaveData grid, int siteIndex, WorldSO world,
+                                                         IDictionary<BuildingSaveData, float> craftRates = null)
         {
             string worldId = world?.id;
 
@@ -848,7 +864,7 @@ namespace MobileIdleBuilder
                     SurplusSale.CurrentFraction(),
                     getManagerOutputMultiplier,
                     id => buildingLookup.TryGetValue(id, out var st) && st.building.isStorage,
-                    getCraftSpeed);
+                    getCraftSpeed, craftRates: craftRates);
             }
 
             // Living worlds (Biology) feed by reach.
@@ -866,7 +882,7 @@ namespace MobileIdleBuilder
                     bsd => buildingLookup.TryGetValue(bsd.buildingId, out var en)
                         ? AtpOf(en.building, bsd) : 0f,
                     Evolution.IsLifeForm,
-                    getCraftSpeed);
+                    getCraftSpeed, craftRates: craftRates);
             }
 
             return IdleGraphAnalyzer.BuildSnapshot(
@@ -886,7 +902,7 @@ namespace MobileIdleBuilder
                 bsd => buildingLookup.TryGetValue(bsd.buildingId, out var fc)
                     ? CollectorIdleRate(fc.building, bsd) : 0f,
                 bsd => OutputPorts(bsd, buildingLookup.TryGetValue(bsd.buildingId, out var fo) ? fo.building : null),
-                getCraftSpeed);
+                getCraftSpeed, craftRates: craftRates);
         }
 
         /// <summary>For the offline rates: ATP a harvester lets out a second, or (below zero) what one craft takes.</summary>
