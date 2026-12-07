@@ -159,8 +159,12 @@ namespace MobileIdleBuilder
             if (!mouth && BuildingCentre.TryGet(em, intake.Building, cs, out var centre)) to = centre + Vector3.up * TargetY;
             else to = from - Vector3.up * 0.1f;   // an open mouth: it sinks where it is
 
-            var color = ColorOf(intake.ItemID, item);
             if (_cam == null) _cam = Camera.main;
+            // Off screen: nobody sees it, so it vanishes as before and takes no flight slot, trail, ring or sparks.
+            // (A Demon burn with no carried item raises its orb from the gate, as for a hand deposit.)
+            if (!OnScreen(parent.TransformPoint(from), parent.TransformPoint(to), cs)) return false;
+
+            var color = ColorOf(intake.ItemID, item);
             bool near = _cam != null && (parent.TransformPoint(from) - _cam.transform.position).sqrMagnitude < FarDistance * FarDistance;
 
             if (near && !mouth && intake.Dir >= 0)
@@ -206,6 +210,37 @@ namespace MobileIdleBuilder
             if (near) f.Trail = AttachTrail(item.transform, color, cs);
             _flights.Add(f);
             return true;
+        }
+
+        // The camera's view, worked out once per frame (non-allocating) and shared by every intake that frame.
+        readonly Plane[] _frustum = new Plane[6];
+        int _frustumFrame = -1;
+
+        /// <summary>
+        /// True when any part of the path from <paramref name="a"/> to <paramref name="b"/> (world), padded by about a
+        /// cell for the shrinking item, its trail and sparks, is inside the camera's view. True without a camera, so
+        /// nothing is lost when there is no main camera to test against.
+        /// </summary>
+        bool OnScreen(Vector3 a, Vector3 b, float cs)
+        {
+            if (_cam == null) return true;
+            if (_frustumFrame != Time.frameCount)
+            {
+                GeometryUtility.CalculateFrustumPlanes(_cam, _frustum);
+                _frustumFrame = Time.frameCount;
+            }
+            return PathVisible(_frustum, a, b, cs);
+        }
+
+        /// <summary>Whether the box around <paramref name="a"/>..<paramref name="b"/>, padded by
+        /// <paramref name="pad"/>, touches the view <paramref name="frustum"/>.</summary>
+        public static bool PathVisible(Plane[] frustum, Vector3 a, Vector3 b, float pad)
+        {
+            var bounds = new Bounds((a + b) * 0.5f, Vector3.zero);
+            bounds.Encapsulate(a);
+            bounds.Encapsulate(b);
+            bounds.Expand(pad * 2f);
+            return GeometryUtility.TestPlanesAABB(frustum, bounds);
         }
 
         // ── Per frame ─────────────────────────────────────────────────────────

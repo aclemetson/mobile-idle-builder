@@ -252,8 +252,10 @@ under a child whose local Y points at the camera (`Toward`), so they turn in the
   `Shrink`), a pooled fading `TrailRenderer`, an EnergyGlow ring at the port edge, and a spark burst in the item's
   colour (most vivid vertex colour of its glow mesh) from one shared ParticleSystem. Sparks and trails use
   `Assets/Shaders/IntakeFx.shader` (additive, vertex colour, soft falloff, no texture; in `m_AlwaysIncludedShaders`):
-  the field particle template is plain URP Unlit, which ignores vertex colour and drew them white. Caps: 96 flights (past that the
-  item vanishes as before, sparks only), 24 rings, sparks/rings throttled per building/port, no trails or rings past
+  the field particle template is plain URP Unlit, which ignores vertex colour and drew them white. Only intakes in view animate: the
+  path from belt to centre, padded by a cell, is tested against the camera frustum (planes computed once per frame,
+  `PathVisible`); off-screen items vanish as before and take no flight slot, trail, ring or sparks. Caps: 96 flights
+  (past that the item vanishes as before, sparks only), 24 rings, sparks/rings throttled per building/port, no trails or rings past
   60 units from the camera. Stream-bank pickups (Chemistry) log the slot the item left, so the right item slides into
   the bank building. Biology has no belts (`FeedingVisualizer`). Tests: `ItemIntakeTests`.
 - **Stream stacks (2026-11-27):** a stack carrying n > 1 units glows (`SetStackAura`, an ElectronCloud halo of radius `StackAuraRadius` 0.21, kept the same size around every kind of item) in `StreamStackRules.StackColor(n)`: green 2, blue 3, purple 4, gold 5 (loot-rarity order), and draws x`VisualScale` (+8% per extra unit). The inspector's stack buttons use the same colour (outline, filled when chosen), so the colour is one source.

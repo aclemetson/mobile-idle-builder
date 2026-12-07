@@ -213,6 +213,22 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void OnlyIntakesInView_AreAnimated()
+        {
+            // A camera at the origin looking down +Z, 60 degree view (matrix only: no camera or graphics device needed).
+            var viewProj = Matrix4x4.Perspective(60f, 1f, 0.1f, 100f) * Matrix4x4.Scale(new Vector3(1f, 1f, -1f));
+            var frustum = GeometryUtility.CalculateFrustumPlanes(viewProj);
+
+            Assert.IsTrue(ItemIntakeAnimator.PathVisible(frustum, new Vector3(0f, 0f, 10f), new Vector3(1f, 0f, 10f), 0.5f));
+            Assert.IsFalse(ItemIntakeAnimator.PathVisible(frustum, new Vector3(40f, 0f, 10f), new Vector3(41f, 0f, 10f), 0.5f),
+                "well off to the side");
+            Assert.IsFalse(ItemIntakeAnimator.PathVisible(frustum, new Vector3(0f, 0f, -10f), new Vector3(1f, 0f, -10f), 0.5f),
+                "behind the camera");
+            Assert.IsTrue(ItemIntakeAnimator.PathVisible(frustum, new Vector3(6.2f, 0f, 10f), new Vector3(7f, 0f, 10f), 1f),
+                "just past the edge, but its padding (trail, sparks) reaches into view");
+        }
+
+        [Test]
         public void BuildingCentre_IsTheFootprintCentre()
         {
             Assert.AreEqual(new Vector3(2f, 0f, 3f), BuildingCentre.Of(new int2(2, 3), 1, 1, 1f));
