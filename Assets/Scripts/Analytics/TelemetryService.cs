@@ -819,6 +819,8 @@ namespace MobileIdleBuilder
             RecordIapPurchase("dev_test_product", 0.99, "USD");
             RecordPveLeague("joined", 0, 0);
             RecordFeedbackOpened("dev_test");
+            RecordWallReached("dev_test_wall");
+            RecordWorldUnlocked("dev_test_world");
             // Sends prestige_completed AND an internal player_snapshot:
             RecordPrestige(runCount: 1, netWorthBefore: 12345f, prestigeCurrencyEarned: 42,
                            buildingCount: 7, highestTier: 3);
