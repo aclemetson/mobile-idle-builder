@@ -332,14 +332,16 @@ namespace MobileIdleBuilder
                         onDeck  = s >= 1f;
                         local   = onDeck ? ConveyorFlowMeshBuilder.Dir(rampUp.dir) * cs * (s - 0.5f)
                                          : ConveyorFlowMeshBuilder.CenterlinePoint(cs, entry, rampUp.dir, s);
-                        lift    = onDeck ? OverpassRules.DeckHeight : ConveyorFlowMeshBuilder.RampLift(local, rampUp.dir, cs, true);
+                        // Lifted by distance along the ramp's own path, so items ride a turning ramp smoothly (#813).
+                        lift    = onDeck ? OverpassRules.DeckHeight : ConveyorFlowMeshBuilder.RampLiftAlong(s, true);
                         t       = Mathf.Min(s, 0.98f);
                         exitDir = rampUp.dir;
                     }
                     else
                     {
                         local = ConveyorFlowMeshBuilder.CenterlinePoint(cs, entry, exitDir, t);
-                        lift  = isRampDown ? ConveyorFlowMeshBuilder.RampLift(local, downDir, cs, false) : 0f;
+                        // Down the ramp along the item's own path; an item joining from the side stays on the ground.
+                        lift  = isRampDown && entry == OppositeDir(downDir) ? ConveyorFlowMeshBuilder.RampLiftAlong(t, false) : 0f;
                     }
                     Vector3 pos = cellCenter + local;
                     pos.y       = 0.3f + lift;
@@ -644,7 +646,7 @@ namespace MobileIdleBuilder
                 {
                     var go = SpawnBeltTrack(seg.Cell.x, seg.Cell.y, seg.EntryDir, exitDir, inbound, cs);
                     if (_rampUps.TryGetValue(cell, out var up)) BuildOverpass(go, up.dir, up.len, cs);
-                    else if (_rampDowns.TryGetValue(cell, out int downDir)) LiftFlow(go, downDir, cs, false);
+                    else if (_rampDowns.TryGetValue(cell, out int downDir)) LiftFlow(go, false, OppositeDir(downDir));
                     _spawnedBelts[cell] = go;
                 }
             }
@@ -657,8 +659,8 @@ namespace MobileIdleBuilder
         /// (<see cref="TailDeliveryLog"/>), falling back to the TryPickInput ranking before its first
         /// delivery. <paramref name="feeds"/> / <paramref name="sinks"/> are scratch arrays.
         /// </summary>
-        private static int DrawnExit(ConveyorSegmentData seg, Dictionary<(int, int, int), bool> inputPorts,
-                                     bool[] feeds, bool[] sinks)
+        internal static int DrawnExit(ConveyorSegmentData seg, Dictionary<(int, int, int), bool> inputPorts,
+                                      bool[] feeds, bool[] sinks)
         {
             if (seg.NextSegment != Entity.Null) return seg.ExitDir;
             for (int d = 0; d < 4; d++)
@@ -748,10 +750,19 @@ namespace MobileIdleBuilder
         /// </summary>
         private Dictionary<(int, int, int), bool> CollectInputPorts(EntityManager em)
         {
-            var map = _inputPorts;
+            FillInputPorts(em, _portQuery, _inputPorts);
+            return _inputPorts;
+        }
+
+        /// <summary>
+        /// Fills <paramref name="map"/> with every building input port, as <see cref="CollectInputPorts"/> describes.
+        /// Shared with <see cref="EntropySinkStructure"/>, which draws a Demon feed only where a tail is drawn into it.
+        /// </summary>
+        internal static void FillInputPorts(EntityManager em, EntityQuery portQuery, Dictionary<(int, int, int), bool> map)
+        {
             map.Clear();
-            if (_portQuery.IsEmpty) return map;
-            var buildings = _portQuery.ToEntityArray(Allocator.Temp);
+            if (portQuery.IsEmpty) return;
+            var buildings = portQuery.ToEntityArray(Allocator.Temp);
             for (int b = 0; b < buildings.Length; b++)
             {
                 bool isSink = em.HasComponent<EntropySinkTag>(buildings[b]);
@@ -761,7 +772,6 @@ namespace MobileIdleBuilder
                         map[(ports[p].CellX, ports[p].CellY, ports[p].Facing)] = isSink;
             }
             buildings.Dispose();
-            return map;
         }
 
         /// <summary>Destroys all belt ribbons and rebuilds them from current ECS data. Call after any
@@ -907,17 +917,17 @@ namespace MobileIdleBuilder
         // ----------------------------------------------------------------
 
         // Lifts a ramp tile's ribbon (spawned by SpawnBeltTrack) toward the deck.
-        private static void LiftFlow(GameObject beltRoot, int spanDir, float cs, bool rampUp)
+        private static void LiftFlow(GameObject beltRoot, bool rampUp, int spanEdge = -1)
         {
             var mf = beltRoot.transform.Find("Flow")?.GetComponent<MeshFilter>();
-            if (mf != null && mf.sharedMesh != null) ConveyorFlowMeshBuilder.LiftRamp(mf.sharedMesh, spanDir, cs, rampUp);
+            if (mf != null && mf.sharedMesh != null) ConveyorFlowMeshBuilder.LiftRamp(mf.sharedMesh, rampUp, spanEdge);
         }
 
         // The whole overpass hangs off its ramp-up tile: the ramp, a raised belt over each tile crossed, and a girder
         // along each side of the deck. Removing the ramp-up's visual removes all of it.
         private void BuildOverpass(GameObject rampUpRoot, int spanDir, int len, float cs)
         {
-            LiftFlow(rampUpRoot, spanDir, cs, true);
+            LiftFlow(rampUpRoot, true);
             Vector3 along = ConveyorFlowMeshBuilder.Dir(spanDir);
             float   deckY = ConveyorFlowMeshBuilder.FlowY + OverpassRules.DeckHeight;
             for (int k = 1; k < len; k++)

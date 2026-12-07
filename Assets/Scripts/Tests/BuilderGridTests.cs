@@ -93,5 +93,35 @@ namespace MobileIdleBuilder.Tests
             float row = 2 * (g.Side - half) + BuilderGrid.Columns * (g.TileWidth + g.Gap);
             Assert.AreEqual(g.RowWidth, row, 0.001f);
         }
+
+        // ── Recipes (#812): same grid, wider natural card ────────────────────
+
+        [Test]
+        public void NaturalWidth_DefaultsToTheBuilders_SoTheBuilderIsUnchanged()
+        {
+            foreach (float w in new[] { 300f, 360f, 420f, 600f, 800f, 1200f })
+            {
+                var a = BuilderGrid.For(w); var b = BuilderGrid.For(w, BuilderGrid.NaturalWidth);
+                Assert.AreEqual(a.TileWidth, b.TileWidth, $"width {w}");
+                Assert.AreEqual(a.Gap, b.Gap, $"width {w}");
+                Assert.AreEqual(a.Side, b.Side, $"width {w}");
+            }
+        }
+
+        [Test]
+        public void RecipeCards_StopAtTheirNaturalWidth_AndShrinkOnAPhone()
+        {
+            var wide = BuilderGrid.For(1200f, RecipeMenu.CardWidth);
+            Assert.AreEqual(RecipeMenu.CardWidth, wide.TileWidth, "landscape: natural width, group centred");
+            Assert.LessOrEqual(wide.RowWidth, 1200f);
+
+            foreach (float w in new[] { 340f, 360f, 380f, 420f })
+            {
+                var g = BuilderGrid.For(w, RecipeMenu.CardWidth);
+                Assert.Less(g.TileWidth, RecipeMenu.CardWidth, $"portrait {w}");
+                Assert.LessOrEqual(g.RowWidth, w, $"three cards fit in {w}");
+            }
+            Assert.AreEqual(RecipeMenu.CardWidth, BuilderGrid.For(float.NaN, RecipeMenu.CardWidth).TileWidth);
+        }
     }
 }

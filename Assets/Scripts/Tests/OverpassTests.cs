@@ -80,6 +80,81 @@ namespace MobileIdleBuilder.Tests
             Assert.Greater(OverpassRules.DeckHeight, 0.45f, "clears the items on the belts underneath");
         }
 
+        // ---- Ramps that turn (#813): lifted along the belt, not along the span ------------------------
+
+        [Test]
+        public void RampLiftAlong_MatchesRampLift_OnAStraightTile()
+        {
+            const float cs = 1f;
+            for (float t = 0f; t <= 1.0001f; t += 0.05f)
+            {
+                var local = ConveyorFlowMeshBuilder.Dir(E) * cs * (t - 0.5f);   // eastbound: entry edge west, exit east
+                Assert.AreEqual(ConveyorFlowMeshBuilder.RampLift(local, E, cs, true), ConveyorFlowMeshBuilder.RampLiftAlong(t, true), 1e-5f);
+                Assert.AreEqual(ConveyorFlowMeshBuilder.RampLift(local, E, cs, false), ConveyorFlowMeshBuilder.RampLiftAlong(t, false), 1e-5f);
+            }
+        }
+
+        static void AssertLevelAcross(Mesh mesh)
+        {
+            var v = mesh.vertices;
+            for (int i = 0; i + 1 < v.Length; i += 2)
+                Assert.AreEqual(v[i].y, v[i + 1].y, 1e-5f, "the ribbon tilts across its width at vertex " + i);
+        }
+
+        static void AssertEdgeHeight(Mesh mesh, float uvY, float y, string what)
+        {
+            var v = mesh.vertices;
+            var uv = new List<Vector2>();
+            mesh.GetUVs(0, uv);
+            int found = 0;
+            for (int i = 0; i < v.Length; i++)
+                if (Mathf.Abs(uv[i].y - uvY) < 1e-4f) { Assert.AreEqual(y, v[i].y, 1e-5f, what); found++; }
+            Assert.Greater(found, 0, what);
+        }
+
+        [Test]
+        public void RampDown_ThatTurns_StaysLevelAndMeetsTheNextBelt()
+        {
+            // An eastbound span lands on this tile (enters through its west edge) and the belt turns north.
+            var mesh = ConveyorFlowMeshBuilder.Build(1f, E, N, new List<int> { W });
+            ConveyorFlowMeshBuilder.LiftRamp(mesh, false, W);
+            AssertLevelAcross(mesh);
+            AssertEdgeHeight(mesh, 0f, ConveyorFlowMeshBuilder.FlowY + OverpassRules.DeckHeight, "leaves the deck at the span edge");
+            AssertEdgeHeight(mesh, 1f, ConveyorFlowMeshBuilder.FlowY, "flush with the next belt at the exit edge");
+        }
+
+        [Test]
+        public void RampUp_ThatTurns_StaysLevelAndMeetsTheDeck()
+        {
+            // A belt arrives from the south (northbound) and turns east onto an eastbound span.
+            var mesh = ConveyorFlowMeshBuilder.Build(1f, N, E, new List<int> { S });
+            ConveyorFlowMeshBuilder.LiftRamp(mesh, true);
+            AssertLevelAcross(mesh);
+            AssertEdgeHeight(mesh, 0f, ConveyorFlowMeshBuilder.FlowY, "starts on the ground");
+            AssertEdgeHeight(mesh, 1f, ConveyorFlowMeshBuilder.FlowY + OverpassRules.DeckHeight, "meets the deck at the span edge");
+        }
+
+        [Test]
+        public void RampDown_ABeltJoiningFromTheSide_StaysOnTheGround()
+        {
+            // Span lands through the west edge and turns north; a second belt enters from the south, straight into the
+            // north exit, so it is the merge's main arm and the span's arm is the secondary one.
+            var mesh = ConveyorFlowMeshBuilder.Build(1f, E, N, new List<int> { W, S });
+            ConveyorFlowMeshBuilder.LiftRamp(mesh, false, W);
+            var v = mesh.vertices;
+            var uv = new List<Vector2>();
+            mesh.GetUVs(0, uv);
+            bool sawRaised = false, sawSideArm = false;
+            for (int i = 0; i + 1 < v.Length; i += 2)
+            {
+                if (uv[i].y > 1e-4f) continue;   // look at each arm's first cross-section (its entry edge)
+                var mid = (v[i] + v[i + 1]) * 0.5f;
+                if (ConveyorFlowMeshBuilder.EdgeOf(mid) == W) { sawRaised = true; Assert.AreEqual(ConveyorFlowMeshBuilder.FlowY + OverpassRules.DeckHeight, mid.y, 1e-5f); }
+                if (ConveyorFlowMeshBuilder.EdgeOf(mid) == S) { sawSideArm = true; Assert.AreEqual(ConveyorFlowMeshBuilder.FlowY, mid.y, 1e-5f, "the side belt arrives on the ground"); }
+            }
+            Assert.IsTrue(sawRaised && sawSideArm);
+        }
+
         // ---- Links (ConveyorTopology) --------------------------------------
 
         // An eastbound overpass from (0,0) to (3,0) over (1,0) and (2,0), then on to (4,0). A northbound belt runs

@@ -18,14 +18,27 @@ namespace MobileIdleBuilder
         /// name. A quantity above one goes in front, touching a symbol like a chemical coefficient ("3He", "2H₂")
         /// and spaced from a name or an isotope ("2 Glucose", "2 H-2").
         /// </summary>
-        public static string Term(string symbol, string name, int quantity)
+        public static string Term(string symbol, string name, int quantity) =>
+            Term(symbol, name, quantity, MaxSymbolLength, preferSymbol: false);
+
+        /// <summary>Longest formula a Chemistry line writes out ("C₁₆H₃₂O₂"); a longer one reads worse than the name.</summary>
+        public const int MaxFormulaLength = 10;
+
+        /// <summary>
+        /// One term the way a chemist writes it: the item's formula whenever it has one up to
+        /// <see cref="MaxFormulaLength"/> ("CH₄N₂O", not "Urea"), else its name. Quantities as in <see cref="Term(string, string, int)"/>.
+        /// </summary>
+        public static string FormulaTerm(string symbol, string name, int quantity) =>
+            Term(symbol, name, quantity, MaxFormulaLength, preferSymbol: true);
+
+        static string Term(string symbol, string name, int quantity, int maxSymbol, bool preferSymbol)
         {
             name ??= "";
             // "Palmitic Acid (fatty acid)" -> "Palmitic Acid": the note in brackets is for the codex, not a recipe line.
             int bracket = name.IndexOf(" (", System.StringComparison.Ordinal);
             if (bracket > 0) name = name.Substring(0, bracket);
-            bool useSymbol = !string.IsNullOrEmpty(symbol) && symbol.Length <= MaxSymbolLength
-                             && (name.Length == 0 || symbol.Length <= name.Length);
+            bool useSymbol = !string.IsNullOrEmpty(symbol) && symbol.Length <= maxSymbol
+                             && (preferSymbol || name.Length == 0 || symbol.Length <= name.Length);
             string label = useSymbol ? symbol : name;
             if (quantity <= 1) return label;
             bool tight = useSymbol && label.Length > 0 && char.IsLetter(label[0])
@@ -74,6 +87,40 @@ namespace MobileIdleBuilder
             foreach (var i in recipe.inputs)
                 if (i.item != null && i.quantity > 0) terms.Add(Term(i.item.symbol, i.item.DisplayName ?? i.item.name, i.quantity));
             return Formula(terms);
+        }
+
+        /// <summary>A reaction: "CO₂ + 2NH₃ → CH₄N₂O + H₂O". Either side alone when the other is empty.</summary>
+        public static string Equation(string inputs, string products)
+        {
+            inputs ??= "";
+            products ??= "";
+            if (inputs.Length == 0) return products;
+            if (products.Length == 0) return inputs;
+            return $"{inputs} → {products}";
+        }
+
+        /// <summary>
+        /// A recipe as a chemical equation in formulas (<see cref="FormulaTerm"/>): its inputs, then its product and the
+        /// byproducts that land in the building ("CO₂ + 2NH₃ → CH₄N₂O + H₂O"). Byproducts that escape as entropy are left out.
+        /// </summary>
+        public static string ChemEquation(RecipeSO recipe)
+        {
+            if (recipe == null) return "";
+            var ins = new List<string>();
+            if (recipe.inputs != null)
+                foreach (var i in recipe.inputs)
+                    if (i.item != null && i.quantity > 0) ins.Add(FormulaTerm(i.item.symbol, i.item.DisplayName ?? i.item.name, i.quantity));
+
+            var outs = new List<string>();
+            if (recipe.outputItem != null)
+                outs.Add(FormulaTerm(recipe.outputItem.symbol, recipe.outputItem.DisplayName ?? recipe.outputItem.name,
+                                     recipe.outputQuantity > 0 ? recipe.outputQuantity : 1));
+            if (recipe.byproducts != null)
+                foreach (var b in recipe.byproducts)
+                    if (b.item != null && b.quantity > 0 && !b.item.escapesAsEntropy)
+                        outs.Add(FormulaTerm(b.item.symbol, b.item.DisplayName ?? b.item.name, b.quantity));
+
+            return Equation(Formula(ins), Formula(outs));
         }
 
         /// <summary>Method line for a recipe asset: first valid building, its inputs, and non-escaping byproducts.</summary>
