@@ -67,6 +67,22 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void SwitchedOff_HarvestsNothing_AndKeepsItsTimer()   // #827
+        {
+            _em.SetComponentData(_buildingEntity, new CollectorData { OutputRate = 1f, Timer = 0.6f });
+            _em.AddComponent<InputOff>(_buildingEntity);
+
+            Tick(deltaTime: 10f);
+
+            Assert.AreEqual(0, OutputCount(), "an off harvester harvests nothing");
+            Assert.AreEqual(0.6f, _em.GetComponentData<CollectorData>(_buildingEntity).Timer, 1e-4f, "its timer holds");
+
+            _em.RemoveComponent<InputOff>(_buildingEntity);
+            Tick(deltaTime: 0.5f);   // 0.6 + 0.5 passes the 1 s interval
+            Assert.AreEqual(1, OutputCount(), "back on, it carries on from where it stopped");
+        }
+
+        [Test]
         public void WhenNoRecipeOutputSlots_NothingProduced()
         {
             // Replace the buffer with an empty one

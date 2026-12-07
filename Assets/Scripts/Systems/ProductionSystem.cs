@@ -82,6 +82,18 @@ namespace MobileIdleBuilder
                 if (!building.ValueRO.IsActive)  continue;
                 if (process.ValueRO.RecipeID < 0) continue;
 
+                // Switched off in the inspector (#827): the building stops altogether. Its craft keeps its progress and
+                // its buffers stay as they are, so it carries on where it left off once it is switched back on.
+                if (SystemAPI.HasComponent<InputOff>(entity))
+                {
+                    if (SystemAPI.HasComponent<LivingBuilding>(entity))
+                    {
+                        var cell = SystemAPI.GetComponent<LivingBuilding>(entity);
+                        if (cell.Wants != 0) { cell.Wants = 0; SystemAPI.SetComponent(entity, cell); }   // asks for no ATP
+                    }
+                    continue;
+                }
+
                 // ---- Power availability (proximity grid) ----
                 // Power consumers carry PowerStatus, written by PowerGridSystem earlier this frame.
                 // ThrottleRatio is 0 when disconnected (no generator in range), <1 during a brownout,

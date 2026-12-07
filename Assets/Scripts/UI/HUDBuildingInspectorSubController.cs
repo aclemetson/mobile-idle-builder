@@ -24,7 +24,7 @@ namespace MobileIdleBuilder
         private ScrollView    _inspectorUpgrades;  // power + speed/storage/input + manager (scrolls)
         private Label         _inspectorBuildingName;
         private Label         _inspectorSubtitle;  // what the recipe makes, under the title; hidden without a recipe
-        private Toggle        _onToggle;           // On/off: an off building takes no input (InputOff)
+        private Toggle        _onToggle;           // On/off: an off building stops altogether (InputOff, #827)
 
         private Entity _inspectorEntity      = Entity.Null;
         private float  _inspectorRefreshTimer;

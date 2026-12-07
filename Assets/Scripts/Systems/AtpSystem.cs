@@ -41,6 +41,8 @@ namespace MobileIdleBuilder
             foreach (var (source, collector, e) in SystemAPI.Query<RefRW<AtpSource>, RefRO<CollectorData>>().WithEntityAccess())
             {
                 ref var s = ref source.ValueRW;
+                // Switched off in the inspector: makes no ATP; its progress waits for it to come back on (#827).
+                if (SystemAPI.HasComponent<InputOff>(e)) { s.PerMinute = 0f; continue; }
                 s.PerMinute     = s.PerRate * collector.ValueRO.OutputRate * speed;
                 pool.PerMinute += s.PerMinute;
                 s.Progress     += s.PerMinute * minutes;
