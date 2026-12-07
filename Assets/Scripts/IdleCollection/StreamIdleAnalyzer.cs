@@ -148,9 +148,9 @@ namespace MobileIdleBuilder
                 foreach (var b in bank)
                 {
                     if (isEntropySink(b.buildingId) || !seen.Add(b)) continue;
+                    if (b.inputOff) continue;   // switched off: makes nothing (#827) and takes no water (#828)
                     float share = source ? StreamRules.Take(ref flow, getFlowDraw(b.buildingId)) : 0f;
                     if (share <= 0f) continue;
-                    if (b.inputOff) continue;   // switched off: makes nothing (#827)
 
                     if (isCollector(b.buildingId))
                     {

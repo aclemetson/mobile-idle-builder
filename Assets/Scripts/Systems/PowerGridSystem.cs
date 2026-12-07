@@ -152,6 +152,8 @@ namespace MobileIdleBuilder
             float draw = 0f;
             int   connectedCount = 0;
             int   disconnectedCount = 0;
+            // Only a working building draws (#828): off, idle and blocked ones leave their power to the rest.
+            var work = WorkDemand.Get(ref state);
 
             foreach (var (consumer, status, pos, entity) in
                      SystemAPI.Query<RefRO<PowerConsumer>, RefRW<PowerStatus>, RefRO<GridPosition>>()
@@ -172,6 +174,7 @@ namespace MobileIdleBuilder
                 if (connected)
                 {
                     connectedCount++;
+                    if (!work.Wants(entity)) continue;
                     float powerMult = SystemAPI.HasComponent<ManagerAssignmentData>(entity)
                         ? SystemAPI.GetComponent<ManagerAssignmentData>(entity).AppliedPowerMult
                         : 1f;
