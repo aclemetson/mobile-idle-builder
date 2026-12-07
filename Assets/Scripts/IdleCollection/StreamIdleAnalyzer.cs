@@ -217,7 +217,7 @@ namespace MobileIdleBuilder
                         itemsPerSecond    = kv.Value,
                         endsAtEntropySink = true,
                         baseSellValue     = sink ? price : price * surplusSaleFraction,
-                        notDelivered      = true,   // never Maxwell's Demon: no world-task credit (WorldTasks)
+                        notDelivered      = !sink,  // the Calorimeter counts for the world tasks; an open mouth is a surplus sale
                     });
                 }
             }

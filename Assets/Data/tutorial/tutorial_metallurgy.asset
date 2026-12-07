@@ -86,7 +86,7 @@ MonoBehaviour:
     rewardEntropy: 13000000000
     rewardItems: []
   - id: met_research
-    hintText: Open Research and study Ore Prospecting.
+    hintText: Open Research and study the Metal Foundry.
     advanceCondition:
       type: 4
       anyOf: 0
