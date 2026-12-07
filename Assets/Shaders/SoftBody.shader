@@ -6,6 +6,10 @@ Shader "MobileIdleBuilder/SoftBody"
     //   colour = sRGB colour, alpha = how open the spot is (0 in a crease)
     //   uv0    = nearest point on the part's centre line, w = how far along the part (0..1)
     //   uv1    = (how much it sways, the part's own phase, how much of _Accent it takes, unused)
+    // Biology's items (scripts/bio_items/, BioItemVisuals) use the same shader with a few more motions, all off by default:
+    // spin, breathe, a heartbeat, sway weighted per axis, and _Roam: a moving item keeps its own clock (_Seed, per renderer)
+    // instead of the building clock, which hashes the tile it stands on and would jump each time it crossed one.
+    // scripts/bio_items/motion.py is a numpy copy of vert() for the Blender review: keep the two in step.
     // _Mode: 0 tissue, 1 clear skin, 2 contact shadow. A skin is drawn twice (BioOrganismStructure): depth first, then colour,
     // so only its nearest surface shows.
     Properties
@@ -25,6 +29,14 @@ Shader "MobileIdleBuilder/SoftBody"
         _Wobble    ("Wobble", Float) = 0
         _Bands     ("Beads sliding along the part", Float) = 0
         _Grow      ("Grown up to here along the part (2 = all)", Float) = 2
+        _SwayShape ("Sway per axis (x, up, z)", Vector) = (1, 1, 1, 0)
+        _Spin      ("Spin about up (rad/s)", Float) = 0
+        _Breathe   ("Breathe: swell and settle", Float) = 0
+        _Beat      ("Heartbeat swell", Float) = 0
+        _BeatSpeed ("Heartbeats per second", Float) = 1.1
+        _RippleScale ("Wobble ripple scale", Float) = 1
+        _Roam      ("Moves about: own clock, not the tile's", Float) = 0
+        _Seed      ("Clock offset (per renderer)", Float) = 0
         [HideInInspector] _SrcBlend  ("", Float) = 1
         [HideInInspector] _DstBlend  ("", Float) = 0
         [HideInInspector] _ZWrite    ("", Float) = 1
@@ -66,6 +78,14 @@ Shader "MobileIdleBuilder/SoftBody"
                 float _Wobble;
                 float _Bands;
                 float _Grow;
+                float4 _SwayShape;
+                float _Spin;
+                float _Breathe;
+                float _Beat;
+                float _BeatSpeed;
+                float _RippleScale;
+                float _Roam;
+                float _Seed;
             CBUFFER_END
 
             struct Attributes
@@ -91,9 +111,16 @@ Shader "MobileIdleBuilder/SoftBody"
                 Varyings o;
                 // Stable per building, so neighbours don't move in step.
                 float3 origin = TransformObjectToWorld(float3(0, 0, 0));
-                float  t  = _Time.y + frac(dot(floor(origin.xz + 0.5), float2(0.37, 0.73))) * 20.0;
+                float  t  = _Time.y + (_Roam > 0.5 ? _Seed : frac(dot(floor(origin.xz + 0.5), float2(0.37, 0.73))) * 20.0);
                 float3 p  = v.positionOS.xyz;
                 float3 c  = v.axis.xyz;
+                float3 nOS = v.normalOS;
+
+                float fb = frac(t * _BeatSpeed);
+                float swell = 1.0 + _Breathe * sin(t * 2.2)
+                            + _Beat * (exp(-(fb - 0.08) * (fb - 0.08) * 600.0) + 0.55 * exp(-(fb - 0.26) * (fb - 0.26) * 600.0));
+                p *= swell;
+                c *= swell;
                 float  s  = v.axis.w;
                 float  ph = v.anim.y;
                 float  life = lerp(0.35, 1.0, _Life);
@@ -109,12 +136,18 @@ Shader "MobileIdleBuilder/SoftBody"
 
                 p += (_Drift * life) * float3(sin(t * 0.61 + ph * 17.0), sin(t * 0.47 + ph * 29.0), sin(t * 0.53 + ph * 41.0));
                 float a = t * _SwaySpeed + ph * TWO_PI - s * 1.8;
-                p += (v.anim.x * _Sway * life) * float3(sin(a), 0.4 * sin(a * 1.31 + 1.0), cos(a * 0.87 + ph * 9.0));
-                p += v.normalOS * (_Wobble * life * (sin(p.x * 9.0 + t * 1.3) + sin(p.y * 8.0 - t * 1.1) + sin(p.z * 10.0 + t * 0.9)) * 0.333);
+                p += (v.anim.x * _Sway * life) * float3(sin(a), 0.4 * sin(a * 1.31 + 1.0), cos(a * 0.87 + ph * 9.0)) * _SwayShape.xyz;
+                float3 r = p * _RippleScale;
+                p += nOS * (_Wobble * life * (sin(r.x * 9.0 + t * 1.3) + sin(r.y * 8.0 - t * 1.1) + sin(r.z * 10.0 + t * 0.9)) * 0.333);
+
+                float sa, ca;
+                sincos(t * _Spin, sa, ca);
+                p   = float3(p.x * ca + p.z * sa, p.y, -p.x * sa + p.z * ca);
+                nOS = float3(nOS.x * ca + nOS.z * sa, nOS.y, -nOS.x * sa + nOS.z * ca);
 
                 float3 ws = TransformObjectToWorld(p);
                 o.positionCS = TransformWorldToHClip(ws);
-                o.normalWS = TransformObjectToWorldNormal(v.normalOS);
+                o.normalWS = TransformObjectToWorldNormal(nOS);
                 o.viewWS = GetCameraPositionWS() - ws;
                 o.color = v.color;
                 o.band = float3(bead, beads, v.anim.z);
