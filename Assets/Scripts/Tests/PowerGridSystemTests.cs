@@ -144,6 +144,125 @@ namespace MobileIdleBuilder.Tests
             return q.GetSingleton<PowerGridState>();
         }
 
+        // ── Draw only while working (#828) ────────────────────────────────────
+
+        /// <summary>A crafter consumer: <paramref name="crafting"/> or <paramref name="ready"/> make it work.</summary>
+        private Entity MakeCrafter(int x, int y, float drawEV, bool crafting, bool ready = false)
+        {
+            var e = MakeConsumer(x, y, drawEV);
+            _em.AddComponentData(e, new BuildingData { IsActive = true, ProductionSpeed = 1f });
+            _em.AddComponentData(e, new RecipeProcessData { RecipeID = 1, CraftTime = 1f, IsCrafting = crafting, InputsSatisfied = ready });
+            _em.AddBuffer<RecipeInputSlot>(e).Add(new RecipeInputSlot { ItemID = 1, Quantity = 1 });
+            _em.AddBuffer<BuildingOutputSlot>(e);
+            _em.AddComponentData(e, new BuildingInventoryConfig { InputCapacity = 10, OutputCapacity = 10 });
+            return e;
+        }
+
+        [Test]
+        public void AnIdleCrafter_DrawsNothing_SoTheWorkingOneGetsFullPower()
+        {
+            MakeGenerator(0, 0, outputEV: 10f, radius: 5f);
+            var working = MakeCrafter(1, 0, drawEV: 10f, crafting: true);
+            var idle    = MakeCrafter(2, 0, drawEV: 10f, crafting: false);   // waiting for inputs
+
+            Tick();
+
+            Assert.AreEqual(10f, GridState().Draw, 0.001f, "only the working crafter draws");
+            Assert.AreEqual(1f, Status(working).ThrottleRatio, 0.001f, "it gets full power");
+            Assert.AreEqual(1, Status(idle).IsConnected, "the idle one is still in range");
+        }
+
+        [Test]
+        public void ACrafterReadyToStart_DrawsItsShare()
+        {
+            MakeGenerator(0, 0, outputEV: 10f, radius: 5f);
+            MakeCrafter(1, 0, drawEV: 10f, crafting: false, ready: true);
+            Tick();
+            Assert.AreEqual(10f, GridState().Draw, 0.001f, "inputs ready: it needs its power to start");
+        }
+
+        [Test]
+        public void AnOffCrafter_DrawsNothing()
+        {
+            MakeGenerator(0, 0, outputEV: 10f, radius: 5f);
+            var off = MakeCrafter(1, 0, drawEV: 10f, crafting: true);
+            _em.AddComponent<InputOff>(off);
+            Tick();
+            Assert.AreEqual(0f, GridState().Draw, 0.001f);
+        }
+
+        [Test]
+        public void WorkDemand_Rule()
+        {
+            Assert.IsFalse(WorkDemand.Wants(true,  true,  false, true, true,  true,  0, 10), "off");
+            Assert.IsFalse(WorkDemand.Wants(false, false, false, true, true,  true,  0, 10), "inactive");
+            Assert.IsTrue (WorkDemand.Wants(false, true,  true,  false, false, false, 9, 10), "harvester with room");
+            Assert.IsFalse(WorkDemand.Wants(false, true,  true,  false, false, false, 10, 10), "harvester full");
+            Assert.IsTrue (WorkDemand.Wants(false, true,  false, true, true,  false, 10, 10), "crafting");
+            Assert.IsTrue (WorkDemand.Wants(false, true,  false, true, false, true,  0, 10), "ready to start");
+            Assert.IsFalse(WorkDemand.Wants(false, true,  false, true, false, true,  10, 10), "ready but output full");
+            Assert.IsFalse(WorkDemand.Wants(false, true,  false, true, false, false, 0, 10), "waiting for inputs");
+            Assert.IsFalse(WorkDemand.Wants(false, true,  false, false, false, true, 0, 10), "no recipe set");
+        }
+
+        // ── Separate grids (#831) ─────────────────────────────────────────────
+
+        [Test]
+        public void TwoGeneratorsOutOfReach_AreSeparateGrids_ThatDontShare()
+        {
+            MakeGenerator(0, 0,  outputEV: 10f, radius: 2f, linkRadius: 4f);
+            MakeGenerator(40, 0, outputEV: 50f, radius: 2f, linkRadius: 4f);
+            var poor = MakeConsumer(1, 0,  drawEV: 20f);   // asks the small grid for twice what it has
+            var rich = MakeConsumer(41, 0, drawEV: 20f);
+
+            Tick();
+
+            Assert.AreEqual(0.5f, Status(poor).ThrottleRatio, 0.001f, "the small grid can't borrow the far one's eV");
+            Assert.AreEqual(1f,   Status(rich).ThrottleRatio, 0.001f, "the far grid has plenty");
+            Assert.AreEqual(1, GridState().ShortGridCount, "one grid browns out though the totals (60 vs 40) look fine");
+            Assert.AreEqual(0.5f, GridState().Ratio, 0.001f, "the HUD ratio is the worst grid's");
+        }
+
+        [Test]
+        public void ARelayJoiningTwoGenerators_MakesOneGrid()
+        {
+            MakeGenerator(0, 0,  outputEV: 10f, radius: 2f, linkRadius: 4f);
+            MakeGenerator(10, 0, outputEV: 50f, radius: 2f, linkRadius: 4f);
+            MakeGenerator(5, 0,  outputEV: 0f,  radius: 5f, linkRadius: 6f);   // a relay between them
+            var c = MakeConsumer(1, 0, drawEV: 20f);
+
+            Tick();
+
+            Assert.AreEqual(1f, Status(c).ThrottleRatio, 0.001f, "linked through the relay, the grids pool their eV");
+            Assert.AreEqual(0, GridState().ShortGridCount);
+        }
+
+        [Test]
+        public void AConsumerReachedByTwoGrids_JoinsTheStrongerOne()
+        {
+            MakeGenerator(0, 0, outputEV: 10f, radius: 3f, linkRadius: 1f);
+            MakeGenerator(6, 0, outputEV: 50f, radius: 3f, linkRadius: 1f);
+            var c = MakeConsumer(3, 0, drawEV: 20f);
+            Tick();
+            Assert.AreEqual(1f, Status(c).ThrottleRatio, 0.001f);
+        }
+
+        [Test]
+        public void GeneratorUpgrades_AddPower_NotReach()
+        {
+            var gen = UnityEditor.AssetDatabase.LoadAssetAtPath<BuildingSO>("Assets/Data/buildings/basic_generator.asset");
+            Assert.IsNotNull(gen);
+            float ev = gen.baseOutputEV;
+            for (int level = 2; level <= gen.MaxSpeedLevel(); level++)
+            {
+                Assert.AreEqual(gen.influenceRadiusTiles, BuildingSO.InfluenceRadiusForLevel(gen, level), $"L{level} reach");
+                Assert.AreEqual(gen.linkRadiusTiles,      BuildingSO.LinkRadiusForLevel(gen, level),      $"L{level} link");
+                float next = BuildingSO.PowerOutputForLevel(gen, level);
+                Assert.Greater(next, ev, $"L{level} adds eV");
+                ev = next;
+            }
+        }
+
         [Test]
         public void ConsumerWithinRadius_IsConnectedAtFullSpeed()
         {

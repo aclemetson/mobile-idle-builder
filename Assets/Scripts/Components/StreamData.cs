@@ -68,7 +68,7 @@ namespace MobileIdleBuilder
     }
 
     /// <summary>
-    /// A bank building's stack setting (every building with a flow draw, i.e. Chemistry's producers): it drops its
+    /// A harvester's stack setting (Chemistry harvesters only since #829; crafters drop one at a time): it drops its
     /// products onto the stream in stacks of <see cref="Size"/> (1-5), once it holds that many. Capped by the
     /// stacking research (<see cref="ResearchEffects.MaxStreamStack"/>), so it acts as 1 until that is done.
     /// Saved in <c>BuildingSaveData.stackSize</c>. See <see cref="StreamStackRules"/>.

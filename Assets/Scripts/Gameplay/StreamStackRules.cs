@@ -3,15 +3,23 @@ using System;
 namespace MobileIdleBuilder
 {
     /// <summary>
-    /// Pure rules for stream stacks (Chemistry, 2026-11-27; unit-tested). A bank building drops its products onto
-    /// the stream in stacks of 1-<see cref="Max"/> (<see cref="StreamStack"/>), so a crowded stream carries more in
-    /// the same space. A stack rides as one item (<see cref="ConveyorItem.Stack"/>), is taken by a building only when
-    /// its input has room for all of it, and pays its full count at the mouth.
+    /// Pure rules for stream stacks (Chemistry, 2026-11-27, reworked 2026-12-07 #829; unit-tested). A harvester drops
+    /// its products onto the stream in stacks of 1-<see cref="Max"/> (<see cref="StreamStack"/>), waiting until it holds
+    /// a full stack, so a crowded stream carries more in the same space; crafters drop one at a time. A stack rides as
+    /// one item (<see cref="ConveyorItem.Stack"/>). A building beside the stream takes as many as its input has room for
+    /// (<see cref="Grab"/>) and leaves the rest as a smaller stack; the mouth pays its full count.
     /// </summary>
     public static class StreamStackRules
     {
         /// <summary>The largest stack the setting offers.</summary>
         public const int Max = 5;
+
+        /// <summary>
+        /// Whether a building gets a stack setting (<see cref="StreamStack"/>): harvesters (field collectors) only, and
+        /// only those that sit on a stream (a flow draw). Crafters drop one at a time (#829).
+        /// </summary>
+        public static bool HasStackSetting(BuildingSO building) =>
+            building != null && building.flowDraw > 0f && building.placementRule == PlacementRule.MustBeOnField;
 
         /// <summary>The largest stack the research allows: <see cref="ResearchEffects.MaxStreamStack"/>, 1 when none.</summary>
         public static int MaxUnlocked(int maxStreamStack) => Clamp(maxStreamStack);
@@ -51,6 +59,17 @@ namespace MobileIdleBuilder
 
         /// <summary>True when an input holding <paramref name="held"/> of an item takes a whole stack of <paramref name="quantity"/>.</summary>
         public static bool HasRoomFor(int held, int quantity, int cap) => held + quantity <= cap;
+
+        /// <summary>
+        /// How many of a passing stack of <paramref name="quantity"/> an input holding <paramref name="held"/> takes
+        /// (#829): as many as it has room for, up to the whole stack. The rest float on as a smaller stack.
+        /// </summary>
+        public static int Grab(int held, int quantity, int cap)
+        {
+            int room = cap - held;
+            if (room <= 0 || quantity <= 0) return 0;
+            return quantity < room ? quantity : room;
+        }
 
         /// <summary>
         /// Which output to drop and how many. <paramref name="quantities"/> are the building's output slots in order.

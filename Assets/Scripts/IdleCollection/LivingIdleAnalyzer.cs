@@ -63,6 +63,7 @@ namespace MobileIdleBuilder
             foreach (var b in grid.buildings)
             {
                 if (b?.position == null || b.position.Length < 2 || isEntropySink(b.buildingId)) continue;
+                if (b.inputOff) continue;   // switched off: makes and eats nothing (#827)
                 float atp = getAtp?.Invoke(b) ?? 0f;
                 if (atp > 0f) { atpPerSecond += atp * speedMultiplier; continue; }   // makes no items
                 var fp = Vector2Int.Max(Vector2Int.one, getFootprint(b.buildingId));

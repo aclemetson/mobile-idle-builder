@@ -41,6 +41,8 @@ namespace MobileIdleBuilder
         private int _deliveryLogVersion = -1;
 
         private readonly Dictionary<(int, int), GameObject> _spawnedBelts = new();
+        private readonly Dictionary<(int, int), GameObject> _storageWater = new();   // water drawn under Storage tiles
+        private readonly HashSet<(int, int)>                _segmentCells = new();   // scratch for Refresh
         private readonly Dictionary<(Entity, int), GameObject> _itemSpheres = new();
         private readonly Dictionary<(Entity, int), int>       _itemSpriteIds = new();   // which item each visual shows
         private readonly Dictionary<GameObject, Vector3>      _baseScale     = new();   // each visual's own size, before stream-stack scaling
@@ -201,6 +203,8 @@ namespace MobileIdleBuilder
             }
 
             foreach (var go in _spawnedBelts.Values) DestroyBelt(go);
+            foreach (var go in _storageWater.Values) DestroyBelt(go);
+            _storageWater.Clear();
             foreach (var go in _itemSpheres.Values)  if (go) Destroy(go);
             foreach (var stack in _itemPool.Values)
                 foreach (var go in stack) if (go) Destroy(go);
@@ -209,6 +213,7 @@ namespace MobileIdleBuilder
             _labels.Clear();
             TailDeliveryLog.Clear();   // scene reload (e.g. prestige): the next layout starts fresh
             BeltIntakeLog.Clear();
+            BeltOutflowLog.Clear();
             _spawnedBelts.Clear();
             _itemSpheres.Clear();
             _itemSpriteIds.Clear();
@@ -258,6 +263,7 @@ namespace MobileIdleBuilder
             UpdateBeltPhase();
             RedrawTailsIfDeliveryChanged();
             ProcessIntakes();
+            ProcessOutflows();
             if (_itemQuery.IsEmpty)
             {
                 // No belts left: drop any item visuals still showing.
@@ -283,6 +289,7 @@ namespace MobileIdleBuilder
             var seen = _seenSlots;
             seen.Clear();
             if (_cam == null) _cam = Camera.main;
+            var animator = ItemIntakeAnimator.Instance;
 
             for (int i = 0; i < entities.Length; i++)
             {
@@ -353,6 +360,13 @@ namespace MobileIdleBuilder
                     sphere.transform.localScale = baseScale * StreamStackRules.VisualScale(item.Quantity);
                     BeltItemVisuals.SetStackAura(sphere, item.Quantity, baseScale.x);
 
+                    // Just left a building: it grows out of the building's centre to its place on the belt.
+                    if (animator != null && animator.Emerging(sphere, out var emergeFrom, out float grow, out float along))
+                    {
+                        sphere.transform.localPosition = Vector3.Lerp(emergeFrom, pos, along);
+                        sphere.transform.localScale   *= grow;
+                    }
+
                     // Tiles and atoms face the camera so they stay readable as it orbits; a comet tail or wave
                     // packet points along the belt (round on corners too); round particles are left alone.
                     var facing = _particleFacing.TryGetValue(item.ItemID, out var f) ? f : BeltItemVisuals.Facing.Camera;
@@ -406,6 +420,13 @@ namespace MobileIdleBuilder
             for (int i = 0; i < _intakes.Count; i++)
             {
                 var it   = _intakes[i];
+                // Part of a stack taken (#829): the rest stays on the tile, so its visual stays too; the intake plays
+                // without carrying it.
+                if (it.Stays != 0)
+                {
+                    if (animator != null) animator.Launch(this, null, it);
+                    continue;
+                }
                 var slot = (it.Segment, it.Index);
                 GameObject go = null;
                 if (_itemSpheres.TryGetValue(slot, out var shown))
@@ -423,6 +444,48 @@ namespace MobileIdleBuilder
                 if (go != null) ReleaseIntakeVisual(it.ItemID, go);
             }
             _intakes.Clear();
+        }
+
+        private readonly List<BeltTick.Emission> _outflows = new();
+
+        // Runs after the intakes (the tick takes items before it adds any) and before the slot pass. Each emission
+        // mirrors the tick's Add/Insert: the visuals from its slot on move up one, so a bank drop mid-stream doesn't
+        // make the items behind it swap looks; the new item gets its own visual, which grows out of the building.
+        private void ProcessOutflows()
+        {
+            if (BeltOutflowLog.Count == 0) return;
+            BeltOutflowLog.Drain(_outflows);
+            var animator = ItemIntakeAnimator.Instance;
+            for (int i = 0; i < _outflows.Count; i++)
+            {
+                var em   = _outflows[i];
+                var slot = (em.Segment, em.Index);
+                ShiftSlotsUp(_itemSpheres, em.Segment, em.Index);
+                ShiftSlotsUp(_itemSpriteIds, em.Segment, em.Index);
+                if (animator == null) continue;   // the slot pass gives it a plain visual
+
+                var go = AcquireItemVisual(em.ItemID);
+                if (go == null) continue;
+                _itemSpheres[slot]   = go;
+                _itemSpriteIds[slot] = em.ItemID;
+                animator.LaunchOut(this, go, em);
+            }
+            _outflows.Clear();
+        }
+
+        /// <summary>
+        /// Before an item is inserted at <paramref name="index"/> in <paramref name="segment"/>'s buffer, moves the keys
+        /// of that slot and the slots behind it up by one, as Insert moves the items, leaving <paramref name="index"/> free.
+        /// </summary>
+        internal static void ShiftSlotsUp<T>(Dictionary<(Entity, int), T> map, Entity segment, int index)
+        {
+            int end = index;
+            while (map.ContainsKey((segment, end))) end++;
+            for (int k = end - 1; k >= index; k--)
+            {
+                map[(segment, k + 1)] = map[(segment, k)];
+                map.Remove((segment, k));
+            }
         }
 
         /// <summary>
@@ -517,6 +580,7 @@ namespace MobileIdleBuilder
         internal void ReleaseItemVisual(int itemId, GameObject go)
         {
             if (go == null) return;
+            ItemIntakeAnimator.Instance?.ForgetOut(go);   // gone before it finished growing out
             if (itemId < 0) { _baseScale.Remove(go); _labels.Remove(go); Destroy(go); return; }
             if (!_itemPool.TryGetValue(itemId, out var stack))
                 _itemPool[itemId] = stack = new Stack<GameObject>();
@@ -576,9 +640,11 @@ namespace MobileIdleBuilder
             _splitMasks.Clear();
             _rampUps.Clear();
             _rampDowns.Clear();
+            _segmentCells.Clear();
             for (int i = 0; i < entities.Length; i++)
             {
                 var seg = em.GetComponentData<ConveyorSegmentData>(entities[i]);
+                _segmentCells.Add((seg.Cell.x, seg.Cell.y));
                 if (em.HasComponent<BeltSplit>(entities[i]))
                     _splitMasks[(seg.Cell.x, seg.Cell.y)] = em.GetComponentData<BeltSplit>(entities[i]).Mask;
                 if (em.HasComponent<BeltBridge>(entities[i]))
@@ -652,6 +718,7 @@ namespace MobileIdleBuilder
             }
 
             entities.Dispose();
+            SpawnStorageWater(em, cs);
         }
 
         /// <summary>
@@ -780,6 +847,8 @@ namespace MobileIdleBuilder
         {
             foreach (var go in _spawnedBelts.Values) DestroyBelt(go);
             _spawnedBelts.Clear();
+            foreach (var go in _storageWater.Values) DestroyBelt(go);
+            _storageWater.Clear();
             _tailVisualExit.Clear();
             Refresh();
             RefreshGapMarkers();
@@ -974,19 +1043,58 @@ namespace MobileIdleBuilder
         }
 
         // A belt split's tile: the fork mesh in the belts' own material.
-        private GameObject SpawnFork(int x, int y, int inEdgeDir, List<int> exits, float cs)
+        private GameObject SpawnFork(int x, int y, int inEdgeDir, List<int> exits, float cs, Material material = null,
+                                     string name = "BeltSplit")
         {
-            var root = new GameObject($"BeltSplit_{x}_{y}");
+            var root = new GameObject($"{name}_{x}_{y}");
             root.transform.SetParent(gridRenderer.transform, worldPositionStays: false);
             root.transform.localPosition = new Vector3(x * cs, 0f, y * cs);
             var flow = new GameObject("Flow", typeof(MeshFilter), typeof(MeshRenderer));
             flow.transform.SetParent(root.transform, worldPositionStays: false);
             flow.GetComponent<MeshFilter>().sharedMesh = ConveyorFlowMeshBuilder.BuildFork(cs, inEdgeDir, exits);
             var mr = flow.GetComponent<MeshRenderer>();
-            mr.sharedMaterial    = GetFlowMaterial();
+            mr.sharedMaterial    = material != null ? material : GetFlowMaterial();
             mr.shadowCastingMode = ShadowCastingMode.Off;
             mr.receiveShadows    = false;
             return root;
+        }
+
+        /// <summary>
+        /// Stream worlds: the water under each Storage tile, so the river runs on through the building instead
+        /// of stopping at one edge and starting again at the other. Purely visual. The channel comes in at the
+        /// input and leaves straight on; a side outlet is drawn only once a stream leaves it (the loop).
+        /// </summary>
+        private void SpawnStorageWater(EntityManager em, float cs)
+        {
+            if (!IsStreamWorld()) return;
+            using var q = em.CreateEntityQuery(ComponentType.ReadOnly<StorageTag>(), ComponentType.ReadOnly<PlacedPortData>());
+            using var storages = q.ToEntityArray(Allocator.Temp);
+            foreach (var s in storages)
+            {
+                var ports = em.GetBuffer<PlacedPortData>(s, isReadOnly: true);
+                int inIdx = -1;
+                for (int k = 0; k < ports.Length; k++)
+                    if (ports[k].PortType == (int)PortType.Input) { inIdx = k; break; }
+                if (inIdx < 0) continue;
+
+                var cell = (ports[inIdx].CellX, ports[inIdx].CellY);
+                if (_storageWater.ContainsKey(cell)) continue;
+                int travel = ports[inIdx].Facing;
+
+                _forkExits.Clear();
+                for (int k = 0; k < ports.Length; k++)
+                {
+                    if (ports[k].PortType != (int)PortType.Output) continue;
+                    if (ports[k].CellX != cell.Item1 || ports[k].CellY != cell.Item2) continue;
+                    int d  = ports[k].Facing;
+                    var nb = Adjacent(new int2(cell.Item1, cell.Item2), d);
+                    if ((d == travel || _segmentCells.Contains((nb.x, nb.y))) && !_forkExits.Contains(d))
+                        _forkExits.Add(d);
+                }
+                if (_forkExits.Count == 0) _forkExits.Add(travel);
+                _storageWater[cell] = SpawnFork(cell.Item1, cell.Item2, OppositeDir(travel), _forkExits, cs,
+                                                GetStreamMaterial(), "StorageWater");
+            }
         }
 
         // ----------------------------------------------------------------

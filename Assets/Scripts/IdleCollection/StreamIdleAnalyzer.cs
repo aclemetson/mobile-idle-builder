@@ -148,6 +148,7 @@ namespace MobileIdleBuilder
                 foreach (var b in bank)
                 {
                     if (isEntropySink(b.buildingId) || !seen.Add(b)) continue;
+                    if (b.inputOff) continue;   // switched off: makes nothing (#827) and takes no water (#828)
                     float share = source ? StreamRules.Take(ref flow, getFlowDraw(b.buildingId)) : 0f;
                     if (share <= 0f) continue;
 
@@ -217,7 +218,7 @@ namespace MobileIdleBuilder
                         itemsPerSecond    = kv.Value,
                         endsAtEntropySink = true,
                         baseSellValue     = sink ? price : price * surplusSaleFraction,
-                        notDelivered      = true,   // never Maxwell's Demon: no world-task credit (WorldTasks)
+                        notDelivered      = !sink,  // the Calorimeter counts for the world tasks; an open mouth is a surplus sale
                     });
                 }
             }
@@ -318,7 +319,7 @@ namespace MobileIdleBuilder
                 float crafts = 0f, loopEntropy = 0f;
                 foreach (var b in loop.Banks)
                 {
-                    if (b.recipeId != step.recipeId || isCollector(b.buildingId)) continue;
+                    if (b.recipeId != step.recipeId || isCollector(b.buildingId) || b.inputOff) continue;
                     var r = IdleRecipeInfo.For(b, getRecipeInfo, getCraftSpeed);
                     if (!r.Valid || r.CraftTimeSeconds <= 0f) continue;
                     crafts += eff * share / r.CraftTimeSeconds;
@@ -338,7 +339,7 @@ namespace MobileIdleBuilder
                     var own = new List<(BuildingSaveData b, float c)>();
                     foreach (var b in loop.Banks)
                     {
-                        if (b.recipeId != step.recipeId || isCollector(b.buildingId)) continue;
+                        if (b.recipeId != step.recipeId || isCollector(b.buildingId) || b.inputOff) continue;
                         var r = IdleRecipeInfo.For(b, getRecipeInfo, getCraftSpeed);
                         if (!r.Valid || r.CraftTimeSeconds <= 0f || (r.InputItemIds?.Length ?? 0) == 0) continue;
                         float c = eff * share / r.CraftTimeSeconds;

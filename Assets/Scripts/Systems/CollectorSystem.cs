@@ -74,6 +74,8 @@ namespace MobileIdleBuilder
             {
                 if (!building.ValueRO.IsActive) continue;
                 if (recipeOutputSlots.Length == 0) continue;
+                // Switched off in the inspector: harvests nothing, and its timer holds until it is back on (#827).
+                if (SystemAPI.HasComponent<InputOff>(entity)) continue;
 
                 // Stream worlds: an Extractor runs at the share of flow it got from its stream (StreamFlowSystem).
                 float streamRatio = SystemAPI.HasComponent<StreamStatus>(entity)

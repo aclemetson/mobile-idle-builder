@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: ore_prospecting
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ResearchSO
   id: ore_prospecting
-  displayName: Ore Prospecting
-  description: 'Ore Prospecting: Hematite (iron ore), Coal, Silica.'
+  displayName: Metal Foundry
+  description: 'Fire up the Metallurgy world: mine hematite (iron ore), coal and
+    silica with the Metal Harvester.'
   icon: {fileID: 0}
   branch: 2
   prerequisites: []
@@ -47,4 +48,5 @@ MonoBehaviour:
   unlocksResearch:
   - {fileID: 11400000, guid: 828849a49214dc7408020c77c903ef80, type: 2}
   resetsOnPrestige: 1
-  codexEntry: Ore Prospecting
+  codexEntry: Biology learned to use tools; metallurgy makes them. It starts with
+    ore dug from the ground and the fire to work it.

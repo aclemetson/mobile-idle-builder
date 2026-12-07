@@ -1522,7 +1522,7 @@
       "unlocks_recipes": ["atp"],
       "unlocks_buildings": [],
       "unlocks_grid_expansion": false,
-      "unlocks_research": ["biology_lab"],
+      "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "Adenosine triphosphate: the energy currency of every living cell.",
       "icon_path": "TODO",
@@ -2395,10 +2395,10 @@
     {
       "id": "biology_lab",
       "display_name": "Biology Lab",
-      "description": "Open the Biology world: harvest glucose and ATP from living pools and grow your first carbohydrates. Unlocks the Organic Harvester and the Biosynthesizer.",
+      "description": "Set up in the Biology world: harvest glucose and ATP from living pools and grow your first carbohydrates. Unlocks the Organic Harvester and the Biosynthesizer.",
       "branch": "Biology",
-      "prerequisites": ["energy_currency"],
-      "depth_in_tree": 6,
+      "prerequisites": [],
+      "depth_in_tree": 3,
       "cost_base_currency": 137000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1800,
@@ -2411,9 +2411,10 @@
       "codex_entry": "Chemistry made the parts; biology assembles them into machines that copy themselves. It starts with sugar for building and ATP for energy.",
       "icon_path": "TODO",
       "block": "bio_biomolecules",
-      "world": "world_chemistry",
+      "world": "world_biology",
       "planned": true,
-      "_comment": "--- BIOLOGY WORLD (Chem/Bio Biology track). New branch 'Biology'. biology_lab is the Biology WORLD gate: prereq biochem_precursors (must have unlocked the organic precursors in Chemistry). Costs are FIRST-PASS (Phase 6 re-tier). ---"
+      "required_world": "world_biology",
+      "_comment": "--- BIOLOGY WORLD. biology_lab is the first node of the Biology tree (like chemistry_lab): the world opens from the Path to Biology delivery stages made in Chemistry (more_world_tasks). ---"
     },
     {
       "id": "bio_proteins",
@@ -2692,8 +2693,8 @@
     },
     {
       "id": "ore_prospecting",
-      "display_name": "Ore Prospecting",
-      "description": "Ore Prospecting: Hematite (iron ore), Coal, Silica.",
+      "display_name": "Metal Foundry",
+      "description": "Fire up the Metallurgy world: mine hematite (iron ore), coal and silica with the Metal Harvester.",
       "branch": "Materials",
       "prerequisites": [],
       "depth_in_tree": 3,
@@ -2706,7 +2707,7 @@
       "unlocks_grid_expansion": false,
       "unlocks_research": ["base_metals"],
       "resets_on_prestige": true,
-      "codex_entry": "Ore Prospecting",
+      "codex_entry": "Biology learned to use tools; metallurgy makes them. It starts with ore dug from the ground and the fire to work it.",
       "icon_path": "TODO",
       "block": "metallurgy_ores",
       "world": "world_metallurgy",
@@ -25783,9 +25784,9 @@
       "base_max_output_items": 0,
       "base_max_input_items_per_slot": 0,
       "upgrade_levels": [
-        { "level": 2, "output_rate": 0.0, "power_cost_ev": 0.0, "output_ev": 100.0, "influence_radius_tiles": 3.0, "link_radius_tiles": 5.0, "cost_base_currency": 400, "cost_prestige_currency": 0 },
-        { "level": 3, "output_rate": 0.0, "power_cost_ev": 0.0, "output_ev": 200.0, "influence_radius_tiles": 4.0, "link_radius_tiles": 6.0, "cost_base_currency": 1600, "cost_prestige_currency": 0 },
-        { "level": 4, "output_rate": 0.0, "power_cost_ev": 0.0, "output_ev": 400.0, "influence_radius_tiles": 5.0, "link_radius_tiles": 7.0, "cost_base_currency": 6000, "cost_prestige_currency": 0 }
+        { "level": 2, "output_rate": 0.0, "power_cost_ev": 0.0, "output_ev": 100.0, "influence_radius_tiles": 0.0, "link_radius_tiles": 0.0, "cost_base_currency": 400, "cost_prestige_currency": 0 },
+        { "level": 3, "output_rate": 0.0, "power_cost_ev": 0.0, "output_ev": 200.0, "influence_radius_tiles": 0.0, "link_radius_tiles": 0.0, "cost_base_currency": 1600, "cost_prestige_currency": 0 },
+        { "level": 4, "output_rate": 0.0, "power_cost_ev": 0.0, "output_ev": 400.0, "influence_radius_tiles": 0.0, "link_radius_tiles": 0.0, "cost_base_currency": 6000, "cost_prestige_currency": 0 }
       ],
       "storage_upgrade_levels": [],
       "has_special_upgrade": false,
@@ -27908,8 +27909,9 @@
       "living_world": true,
       "display_name": "Biology",
       "unlock_cost": 0,
-      "_note_gate": "Chem/Bio Biology track: the 10M + biochem_precursors gate lives on the biology_lab RESEARCH node; researching it opens this world (prereq_unlock_ids). unlock_cost is 0 because the research carries the cost.",
-      "prereq_unlock_ids": ["biology_lab"],
+      "_note_gate": "2026-12-07: delivery stages made in Chemistry (more_world_tasks, Path to Biology) unlock it; biology_lab is then the first research in the Biology tree.",
+      "prereq_unlock_ids": [],
+      "unlock_by_tasks": true,
       "site_ids": ["site_bio_lab"],
       "theme": { "background_color": "#0a160d", "tile_color": "#17301cb3", "field_tint": "#cfeeb0", "backdrop": "biology" }
     },
@@ -30419,7 +30421,7 @@
       "completion_message": "Biology tutorial complete. Life is yours to grow.",
       "steps": [
         { "id": "bio_welcome", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "bio_tut_welcome"} },
-        { "id": "bio_research", "hint": "Open Research and study the Biology Lab again.", "advance_condition": {"type": "ResearchUnlocked", "research_id": "biology_lab"}, "on_enter": {"pulse_button_id": "btn-research"} },
+        { "id": "bio_research", "hint": "Open Research and study the Biology Lab.", "advance_condition": {"type": "ResearchUnlocked", "research_id": "biology_lab"}, "on_enter": {"pulse_button_id": "btn-research"} },
         { "id": "bio_grant", "hint": "", "advance_condition": {"type": "Auto"}, "on_enter": {}, "reward_entropy": 2500000 },
         { "id": "bio_place_sugar", "hint": "Place a Sugar Pool on the glowing tile.", "advance_condition": {"type": "FieldPurchasedMin", "field_id": "sugar_field", "min_count": 1}, "on_enter": {"pulse_button_id": "btn-place-sugar_field", "highlight_target": "cells:5,6", "highlight_mode": "Full"} },
         { "id": "bio_harvest_sugar", "hint": "Place an Organic Harvester on the Sugar Pool.", "advance_condition": {"type": "BuildingMin", "building_id": "organic_harvester", "min_count": 1}, "on_enter": {"pulse_button_id": "btn-place-organic_harvester", "highlight_target": "sugar_field", "highlight_mode": "Full"} },
@@ -30446,7 +30448,7 @@
       "steps": [
         { "id": "met_welcome", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "met_tut_welcome"} },
         { "id": "met_grant", "hint": "", "advance_condition": {"type": "Auto"}, "on_enter": {}, "reward_entropy": 13000000000 },
-        { "id": "met_research", "hint": "Open Research and study Ore Prospecting.", "advance_condition": {"type": "ResearchUnlocked", "research_id": "ore_prospecting"}, "on_enter": {"pulse_button_id": "btn-research"} },
+        { "id": "met_research", "hint": "Open Research and study the Metal Foundry.", "advance_condition": {"type": "ResearchUnlocked", "research_id": "ore_prospecting"}, "on_enter": {"pulse_button_id": "btn-research"} },
         { "id": "met_place_ore", "hint": "Place a Hematite Seam from the Build menu.", "advance_condition": {"type": "FieldPurchasedMin", "field_id": "hematite_field", "min_count": 1}, "on_enter": {"dialogue_id": "met_tut_ore", "pulse_button_id": "btn-place-hematite_field"} },
         { "id": "met_place_harvester", "hint": "Place a Metal Harvester on the Hematite Seam.", "advance_condition": {"type": "BuildingMin", "building_id": "metal_harvester", "min_count": 1}, "on_enter": {"dialogue_id": "met_tut_harvester", "pulse_button_id": "btn-place-metal_harvester", "highlight_target": "hematite_field", "highlight_mode": "Full"} },
         { "id": "met_to_demon", "hint": "Belt the Harvester's output to Maxwell's Demon.", "advance_condition": {"type": "ConveyorLinked", "from_building_id": "metal_harvester", "building_id": "maxwells_demon", "min_count": 1}, "on_enter": {"pulse_button_id": "btn-place-conveyor"} },
@@ -30525,6 +30527,17 @@
     ]
   },
   "more_world_tasks": [
+    {
+      "world": "world_biology",
+      "deliver_in": "world_chemistry",
+      "display_name": "Path to Biology",
+      "stages": [
+        { "id": "bio_task_1", "display_name": "Primordial Soup", "description": "Methane, ammonia and hydrogen cyanide: the raw broth life started in. Send them to the Calorimeter.", "items": [{"item": "methane", "quantity": 200}, {"item": "ammonia", "quantity": 200}, {"item": "hydrogen_cyanide", "quantity": 100}], "dialogue": "" },
+        { "id": "bio_task_2", "display_name": "Acids and Oils", "description": "Sulfuric and phosphoric acid, and glycerol: the backbone pieces of every cell.", "items": [{"item": "sulfuric_acid", "quantity": 150}, {"item": "phosphoric_acid", "quantity": 150}, {"item": "glycerol", "quantity": 80}], "dialogue": "" },
+        { "id": "bio_task_3", "display_name": "Building Blocks", "description": "An amino acid, a sugar and a base: the first letters of life's alphabet.", "items": [{"item": "glycine", "quantity": 40}, {"item": "glucose", "quantity": 60}, {"item": "adenine", "quantity": 30}], "dialogue": "" },
+        { "id": "bio_task_4", "display_name": "Molecules of Life", "description": "Peptides, membranes and ATP. Fill the order and Biology opens.", "items": [{"item": "dipeptide", "quantity": 20}, {"item": "phospholipid", "quantity": 15}, {"item": "atp", "quantity": 20}], "dialogue": "" }
+      ]
+    },
     {
       "world": "world_metallurgy",
       "deliver_in": "world_biology",

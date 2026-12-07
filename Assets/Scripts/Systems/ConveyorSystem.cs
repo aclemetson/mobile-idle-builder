@@ -81,6 +81,11 @@ namespace MobileIdleBuilder
             float speedMult = SystemAPI.TryGetSingleton<ResearchEffects>(out var fx) ? fx.ConveyorSpeedMult : 1f;
 
             _tick.Refresh(ref state);
+            // Storage loops' joins (#830), from the census StorageSystem ran earlier this frame.
+            _tick.LoopJoins.Clear();
+            foreach (var st in SystemAPI.Query<RefRO<StorageStatus>>())
+                if (st.ValueRO.LoopJoin != Entity.Null && st.ValueRO.LoopFeeder != Entity.Null)
+                    _tick.LoopJoins.TryAdd(st.ValueRO.LoopJoin, st.ValueRO.LoopFeeder);
             _tick.Dt        = SystemAPI.Time.DeltaTime * clockRate;
             _tick.SpeedMult = speedMult > 0f ? speedMult : 1f;
             // Stream stacks (Chemistry): the largest stack the research allows, 1 before it.
@@ -142,6 +147,8 @@ namespace MobileIdleBuilder
                 TailDeliveryLog.Record(_tick.Deliveries[i].Cell, _tick.Deliveries[i].Dir);
             for (int i = 0; i < _tick.Intakes.Length; i++)
                 BeltIntakeLog.Record(_tick.Intakes[i]);
+            for (int i = 0; i < _tick.Emissions.Length; i++)
+                BeltOutflowLog.Record(_tick.Emissions[i]);
         }
 
         // Surplus sales: the item reached a full input the recipe uses (full-input autosell), or it was
@@ -311,10 +318,23 @@ namespace MobileIdleBuilder
             public int    Dir;                 // toward the building (-1 at an open mouth)
             public int    Index, ItemID, Quantity;
             public byte   Kind;                // BeltIntakeLog.Deliver / Sold / SoldAtMouth
+            public byte   Stays;               // 1: part of a stack was taken, the rest stays at Index (#829)
+        }
+
+        /// <summary>
+        /// An item a building put onto a belt or stream this frame, for the outgoing animation (<see cref="BeltOutflowLog"/>).
+        /// <c>Index</c> is its place in the tile's item buffer right after it was added (a bank drop inserts mid-buffer).
+        /// </summary>
+        public struct Emission
+        {
+            public Entity Segment, Building;
+            public int2   Cell;                // the belt tile it entered
+            public int    Dir;                 // from that tile toward the building
+            public int    Index, ItemID;
         }
 
         private struct Handover { public Entity From, Building; public int ItemID, Dir, Quantity; }
-        private struct Pull     { public Entity Segment; public int ItemID, FromDir; }
+        private struct Pull     { public Entity Segment, Building; public int ItemID, FromDir, BuildingDir; }
 
         public float Dt, SpeedMult, Spacing;
         public int   MaxStreamStack;
@@ -322,8 +342,15 @@ namespace MobileIdleBuilder
         public NativeList<Delivery> Deliveries;
         public NativeList<Sale>     Sales;
         public NativeList<Intake>   Intakes;
+        public NativeList<Emission> Emissions;
 
         private BeltTopology _map;
+
+        /// <summary>
+        /// A Storage loop's join -> the loop's last tile (#830, from <see cref="StorageStatus"/>): at that merge the loop
+        /// has right of way, like a roundabout, so it never queues behind the stream it rejoins.
+        /// </summary>
+        public NativeHashMap<Entity, Entity> LoopJoins;
 
         private ComponentLookup<ConveyorSegmentData> _segments;
         private ComponentLookup<BeltSplit>           _splits;
@@ -350,7 +377,9 @@ namespace MobileIdleBuilder
             Deliveries       = new NativeList<Delivery>(32, Allocator.Persistent);
             Sales            = new NativeList<Sale>(32, Allocator.Persistent);
             Intakes          = new NativeList<Intake>(32, Allocator.Persistent);
-            _segments       = state.GetComponentLookup<ConveyorSegmentData>();
+            Emissions        = new NativeList<Emission>(32, Allocator.Persistent);
+            LoopJoins        = new NativeHashMap<Entity, Entity>(8, Allocator.Persistent);
+            _segments        = state.GetComponentLookup<ConveyorSegmentData>();
             _splits          = state.GetComponentLookup<BeltSplit>();
             _items           = state.GetBufferLookup<ConveyorItem>();
             _inputs          = state.GetBufferLookup<BuildingInputSlot>();
@@ -398,6 +427,8 @@ namespace MobileIdleBuilder
             Deliveries.Dispose();
             Sales.Dispose();
             Intakes.Dispose();
+            Emissions.Dispose();
+            LoopJoins.Dispose();
         }
 
         public void Execute()
@@ -405,6 +436,7 @@ namespace MobileIdleBuilder
             Deliveries.Clear();
             Sales.Clear();
             Intakes.Clear();
+            Emissions.Clear();
 
             // Belt splits: every item that reached one is given its exit by weighted turns, among the sides that
             // have a belt or a building input facing the split, so it curves toward its branch as it crosses the tile.
@@ -586,7 +618,14 @@ namespace MobileIdleBuilder
                 Entity chosen = Entity.Null;
                 int    chosenDir = -1;
                 bool   buildingTurn = false;
-                for (int k = 0; k < 4; k++)
+                // A Storage loop's join: the loop goes first whenever it has an item ready (#830), so the loop
+                // never queues behind the stream it rejoins. The stream takes every gap the loop leaves.
+                if (LoopJoins.TryGetValue(target, out Entity loopFeeder) && LoopReady(loopFeeder, target, out int loopDir))
+                {
+                    chosen    = loopFeeder;
+                    chosenDir = loopDir;
+                }
+                for (int k = 0; k < 4 && chosen == Entity.Null; k++)
                 {
                     int dir   = (cursor + k) % 4;
                     int2 nc   = AdjacentCell(tSeg.Cell, dir);
@@ -658,6 +697,24 @@ namespace MobileIdleBuilder
             }
         }
 
+        /// <summary>
+        /// True when a Storage loop's last tile <paramref name="feeder"/> hands its front item into the join
+        /// <paramref name="target"/> now (linked to it, item at the edge, room behind). <paramref name="dir"/> is the side of
+        /// the join the loop comes in from.
+        /// </summary>
+        private bool LoopReady(Entity feeder, Entity target, out int dir)
+        {
+            dir = -1;
+            if (!_segments.TryGetComponent(feeder, out var f) || f.OutputBlocked || f.NextSegment != target) return false;
+            if (!HasItems(feeder)) return false;
+            float front = _items[feeder][0].Progress;
+            if (front < 1f || !RoomInto(target, feeder, front)) return false;
+            var cell = _segments[target].Cell;
+            for (int d = 0; d < 4; d++)
+                if (math.all(AdjacentCell(cell, d) == f.Cell)) { dir = d; return true; }
+            return false;   // not side by side (an overpass): leave it to the usual turns
+        }
+
         // ----------------------------------------------------------------
         // Pass 4 — Pull items from building output buffers onto chain heads
         // ----------------------------------------------------------------
@@ -703,7 +760,11 @@ namespace MobileIdleBuilder
                     if (itemID >= 0)   // else the building has nothing for this side yet
                     {
                         TakeFeedItem(bldg, facing, itemID);
-                        pulls.Add(new Pull { Segment = e, ItemID = itemID, FromDir = seg.IsChainHead ? -1 : dir });
+                        pulls.Add(new Pull
+                        {
+                            Segment = e, Building = bldg, ItemID = itemID,
+                            FromDir = seg.IsChainHead ? -1 : dir, BuildingDir = dir,
+                        });
                     }
                     break;
                 }
@@ -723,6 +784,8 @@ namespace MobileIdleBuilder
                     Progress = rear == null ? 0f : rear.Value - sp,
                     InEdge   = p.FromDir >= 0 ? ConveyorItem.EncodeEdge(p.FromDir) : (byte)0,
                 });
+                LogEmission(p.Segment, p.Building, _segments[p.Segment].Cell, p.BuildingDir,
+                            _items[p.Segment].Length - 1, p.ItemID);
                 if (p.FromDir >= 0)
                 {
                     // A merge cell fed by a building: animate from the building side, then hand the turn on.
@@ -871,11 +934,20 @@ namespace MobileIdleBuilder
                         int id  = items[k].ItemID;
                         int qty = items[k].Quantity;
                         if (!InputAcceptance.RecipeUses(recipeInputs, id)) continue;
-                        // A stack is taken whole or not at all: it floats on when the input has no room for all of it.
-                        if (!StreamStackRules.HasRoomFor(SlotBufferUtils.CountInInputBuffer(inputBuf, id), qty, config.InputCapacity)) continue;
-                        SlotBufferUtils.AddToInputBuffer(inputBuf, id, qty);
-                        items.RemoveAt(k);
-                        LogIntake(e, bldg, seg.Cell, dir, k, id, qty, BeltIntakeLog.Deliver);
+                        // The building takes as many as its input has room for; the rest float on as a smaller
+                        // stack (#829). Nothing waits for room.
+                        int take = StreamStackRules.Grab(SlotBufferUtils.CountInInputBuffer(inputBuf, id), qty, config.InputCapacity);
+                        if (take <= 0) continue;
+                        SlotBufferUtils.AddToInputBuffer(inputBuf, id, take);
+                        if (take == qty) items.RemoveAt(k);
+                        else
+                        {
+                            var left = items[k];
+                            int rest = qty - take;
+                            left.Stack = (byte)(rest > 1 ? rest : 0);
+                            items[k] = left;
+                        }
+                        LogIntake(e, bldg, seg.Cell, dir, k, id, take, BeltIntakeLog.Deliver, stays: take < qty);
                         break;
                     }
                     if (items.Length == 0) break;
@@ -951,6 +1023,7 @@ namespace MobileIdleBuilder
                         InEdge   = ConveyorItem.EncodeEdge(dir),
                         Stack    = (byte)(qty > 1 ? qty : 0),
                     });
+                    LogEmission(e, bldg, seg.Cell, dir, at, itemID);
                 }
             }
         }
@@ -972,6 +1045,10 @@ namespace MobileIdleBuilder
             if (_inputOff.HasComponent(bldg)) return InputDecision.Wait;
             var inputBuf = _inputs[bldg];
             int cap      = _configs[bldg].InputCapacity;
+            // A Storage takes any stack while it has room for one more (#830): StorageSystem.Route splits it unit by
+            // unit at once (the loop's shortfall to Loop out, the rest to Overflow), so a big stack never waits.
+            if (_storages.HasComponent(bldg))
+                return SlotBufferUtils.CountInInputBuffer(inputBuf, itemID) < cap ? InputDecision.Accept : InputDecision.Wait;
             // A stream stack goes in whole (StreamStackRules.HasRoomFor): it counts as full once the last unit
             // would not fit. For one unit (qty 1) this is the plain count.
             int count    = SlotBufferUtils.CountInInputBuffer(inputBuf, itemID) + (qty > 1 ? qty - 1 : 0);
@@ -1181,13 +1258,24 @@ namespace MobileIdleBuilder
         // ----------------------------------------------------------------
 
         // For the intake animation only; capped so a huge factory can't flood the visual side.
-        private void LogIntake(Entity segment, Entity building, int2 cell, int dir, int index, int itemId, int quantity, byte kind)
+        private void LogIntake(Entity segment, Entity building, int2 cell, int dir, int index, int itemId, int quantity, byte kind,
+                               bool stays = false)
         {
             if (Intakes.Length >= BeltIntakeLog.MaxPerFrame) return;
             Intakes.Add(new Intake
             {
                 Segment = segment, Building = building, Cell = cell, Dir = dir,
-                Index = index, ItemID = itemId, Quantity = quantity, Kind = kind,
+                Index = index, ItemID = itemId, Quantity = quantity, Kind = kind, Stays = (byte)(stays ? 1 : 0),
+            });
+        }
+
+        // For the outgoing animation only; capped like the intakes.
+        private void LogEmission(Entity segment, Entity building, int2 cell, int dir, int index, int itemId)
+        {
+            if (Emissions.Length >= BeltOutflowLog.MaxPerFrame) return;
+            Emissions.Add(new Emission
+            {
+                Segment = segment, Building = building, Cell = cell, Dir = dir, Index = index, ItemID = itemId,
             });
         }
 
