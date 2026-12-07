@@ -40,6 +40,7 @@ without touching shipped builds.
 | `DISCORD_BOT_TOKEN` | Foundry Bot token | `discord-sync`, `discord-check` | **Medium**: post, edit and delete as the bot in the server (its role's permissions) | Yes: Reset Token in the Developer Portal, swap the secret |
 | `DISCORD_BETA_WEBHOOK`, `DISCORD_PATCH_NOTES_WEBHOOK`, `DISCORD_STAFF_WEBHOOK` | channel webhook URLs | `discord-announce`, `discord-check`, release workflows (alerts) | **Low**: post spam into that one channel | Yes: delete the webhook, create a new one, swap |
 | `DISCORD_LEAGUE_RESULTS` | webhook URL (set 2026-11-26) | **nothing yet**. Reserved for the weekly league report (#529) | Low | Yes |
+| `CLAUDE_CODE_OAUTH_TOKEN` | long-lived Claude Code token for the **owner's Max plan**, made by `claude setup-token` (set 2026-12-07). The nightly audit signs in with it first | `nightly-audit` (GitHub-hosted job only) | **Medium**: run Claude Code against the owner's Max usage allowance (crowding out the owner's own use) until revoked. No access to the owner's chats, files or billing | Yes: `claude setup-token`, `gh secret set CLAUDE_CODE_OAUTH_TOKEN`, revoke the old token ([runbook](nightly-audit.md)) |
 | `ANTHROPIC_API_KEY` (fallback only) | Claude API key in the Console workspace used by the nightly audit. **Normally not set**: the audit signs in by workload identity (repository variables `ANTHROPIC_FEDERATION_RULE_ID`, `_ORGANIZATION_ID`, `_SERVICE_ACCOUNT_ID`, `_WORKSPACE_ID`: identifiers, not credentials) | `nightly-audit` (GitHub-hosted job only) | **Low**: spend up to the workspace limit | Yes: new key, swap, delete the old ([runbook](nightly-audit.md)) |
 | `GITHUB_TOKEN` | per-run token GitHub issues automatically | several | Scoped to the run | Automatic |
 
@@ -140,6 +141,7 @@ only ever holds the symbols key, and the Cloud Code key can't reach production.
 | Discord bot token and webhooks | only on suspected leak, or when someone with server admin leaves | procedure D |
 | APNs key, FCM sender key | only on suspected leak | re-upload in **each** UGS environment |
 | Upload keystore | **never** routinely. Only on loss or leak, through Play Console support | procedure E |
+| `CLAUDE_CODE_OAUTH_TOKEN` (Max plan) | before it expires (about a year after `claude setup-token`), and on suspected leak | `claude setup-token`, `gh secret set CLAUDE_CODE_OAUTH_TOKEN`, revoke the old token ([runbook](nightly-audit.md)) |
 | Unity ID password | on suspected leak. Prefer replacing it with a dedicated CI Unity account | change, then `gh secret set UNITY_PASSWORD` |
 
 Log each rotation in the table at the bottom so the next one is easy to date.

@@ -36,9 +36,25 @@ dismissed items. Close the issue to start the focus fresh; the next run opens a 
 
 ## Setup (once)
 
-### 1. Anthropic access: workload identity (no stored key)
+### 1. Anthropic access
 
-The audit bills the Claude API (Console), not a claude.ai subscription. It signs in with **workload identity
+The Run Claude step signs in with the first of these that is set:
+
+1. **`CLAUDE_CODE_OAUTH_TOKEN` secret: the owner's Max plan (in use since 2026-12-07).** The runs count toward the
+   Max plan's usage limits (shared with the owner's own Claude Code use) instead of billing the Console, so
+   `AUDIT_MAX_BUDGET_USD` is not applied; `AUDIT_MAX_TURNS` still bounds a run. The step unsets every `ANTHROPIC_*`
+   credential so nothing reaches the Console. Setup:
+   ```
+   claude setup-token                       # on the owner's machine; signs in in the browser, prints a long-lived token
+   gh secret set CLAUDE_CODE_OAUTH_TOKEN    # paste the token at the prompt (never on the command line)
+   ```
+2. **Workload identity** (below), billing the Console. The first runs failed with "Credit balance is too low"
+   because the Console org has no API credits; it still works as a fallback once credits are bought.
+3. **`ANTHROPIC_API_KEY` secret**, billing the Console.
+
+#### Workload identity (no stored key)
+
+This path bills the Claude API (Console), not a claude.ai subscription. It signs in with **workload identity
 federation**: each run asks GitHub for an OIDC token (audience `https://api.anthropic.com`, which is why the job
 has `id-token: write`) and exchanges it at `https://api.anthropic.com/v1/oauth/token` for a short-lived access
 token. Nothing long-lived is stored in GitHub.
@@ -67,7 +83,7 @@ created in the same workspace, `gh secret set ANTHROPIC_API_KEY`).
 |---|---|---|
 | `AUDIT_MODEL` | `claude-opus-5-5` | `claude-sonnet-5-5` halves the cost at some loss of judgement |
 | `AUDIT_MAX_TURNS` | `80` | lower to cap a run's length |
-| `AUDIT_MAX_BUDGET_USD` | `5` | hard dollar cap per run (Claude Code `--max-budget-usd`); 7 runs a week at the cap is about $150 a month at most |
+| `AUDIT_MAX_BUDGET_USD` | `5` | hard dollar cap per run on the Console paths (Claude Code `--max-budget-usd`); 7 runs a week at the cap is about $150 a month at most. Ignored on the Max plan token |
 | `AUDIT_REF` | `develop` | audit the live integration branch instead |
 
 ### 3. First runs
@@ -81,7 +97,12 @@ project for Android (expect 20+ minutes).
 
 ## Cost
 
-Opus 5.5 is $4 per million input tokens and $20 per million output; most of a run is cached input (reading files).
+**On the Max plan token** there is no per-run bill: each run uses part of the owner's Max usage allowance. The
+dollar figure in a report's header is then Claude Code's API-equivalent estimate, not a charge; use it to judge how
+heavy a focus is. If the nightly runs crowd out daytime work, lower `AUDIT_MAX_TURNS` or set `AUDIT_MODEL` to
+`claude-sonnet-5-5`.
+
+**On the Console paths:** Opus 5.5 is $4 per million input tokens and $20 per million output; most of a run is cached input (reading files).
 Each report's header shows the turns and the dollar cost of that run, so the real figure is visible from the first
 week. Every run stops at `AUDIT_MAX_BUDGET_USD` (default $5), which bounds the month at about 30 times that. A run
 that hits the cap still publishes the partial report it has written (the prompt has Claude write it early); raise
@@ -90,7 +111,12 @@ run down; they do not cap spend.
 
 ## Rotation and failure
 
-* **Access:** nothing to rotate with workload identity. To cut access, disable the federation rule or the service
+* **Max plan token:** the step log says "Auth: Max plan token". The token is long-lived (about a year). To rotate it,
+  or if it was revoked or expired (the run fails with an authentication error): run `claude setup-token` again,
+  then `gh secret set CLAUDE_CODE_OAUTH_TOKEN`. To cut access, revoke the token in claude.ai settings and delete
+  the secret; the audit then falls back to workload identity. A run that hits the Max usage limit fails with a
+  rate-limit result; it is not retried, and the next night's focus runs as usual.
+* **Workload identity:** nothing to rotate. To cut access, disable the federation rule or the service
   account. If the API-key fallback is in use: new key in the workspace, `gh secret set ANTHROPIC_API_KEY`, delete the
   old key; a leaked key can spend up to the workspace limit and nothing else.
 * **Token exchange failed:** the Run Claude step prints the API's error type. Usually the rule's conditions do not
