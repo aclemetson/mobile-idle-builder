@@ -32,7 +32,12 @@ namespace MobileIdleBuilder
 
         [Serializable] public class Entry { public string key; public string text; public string src; }
         [Serializable] public class Table { public List<Entry> entries = new(); }
-        [Serializable] public class LanguageInfo { public string code; public string name; public string culture; }
+        [Serializable] public class LanguageInfo
+        {
+            public string code; public string name; public string culture;
+            /// <summary>Dialogue reveal speed multiplier (#809): below 1 for dense scripts such as Chinese. 0 or missing = 1.</summary>
+            public float revealScale = 1f;
+        }
         [Serializable] class LanguageList { public List<LanguageInfo> languages = new(); }
 
         /// <summary>Raised after the language changes, so open UI can refresh its text.</summary>
@@ -55,6 +60,18 @@ namespace MobileIdleBuilder
             {
                 EnsureLanguage();
                 return _culture ??= CultureFor(_language);
+            }
+        }
+
+        /// <summary>Reveal speed multiplier of the current language (<c>revealScale</c> in languages.json, default 1).</summary>
+        public static float RevealScale
+        {
+            get
+            {
+                string code = Language;
+                foreach (var l in Available)
+                    if (l.code == code) return l.revealScale > 0f ? l.revealScale : 1f;
+                return 1f;
             }
         }
 

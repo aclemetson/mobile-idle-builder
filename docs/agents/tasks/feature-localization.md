@@ -68,3 +68,5 @@ references), `ui-toolkit.md`.
 ## Out of scope
 
 Store listings and screenshots (p4), right-to-left and CJK scripts, voice-over.
+
+**Ready for RTL and CJK (#809):** the dialogue reveal (`TextReveal`) already steps in reading order through grapheme clusters and lets the text engine place glyphs, so it needs no change when the first RTL language lands. In joining scripts (Arabic, Syriac, N'Ko, Mongolian) the hidden part only starts at word breaks, so those lines appear word by word and shaping never breaks. Dense scripts can reveal slower with an optional `revealScale` (default 1) on their `languages.json` entry. Mirroring the layout, RTL fonts and the Advanced Text Generator remain the RTL work's job; check the colour-tag hiding with the Advanced Text Generator on when it is enabled.

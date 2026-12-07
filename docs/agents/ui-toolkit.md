@@ -2,7 +2,7 @@
 
 **Scope:** How the runtime UI is structured and how to add a panel without falling into the known traps. Read before any UI/UXML/USS work.
 
-> Verified against: `deea0a4`, 2026-06-11; back-button rule 2026-10-31 (#205); Recipes tab groups by output item 2026-11-07 (#336); Entropy Surge offer 2026-11-11; building edit mode 2026-11-17, field move 2026-11-25 (#542); conveyor tracing + `TapGesture` 2026-11-17; Statistics stored-value row 2026-11-19; landscape side sheets + PanelDock 2026-11-19; player name card 2026-11-23; PvE tournaments (TournamentService) 2026-11-23; Settings > Accessibility (text size) 2026-12-05. If code contradicts this doc, trust the code and update this doc.
+> Verified against: `deea0a4`, 2026-06-11; back-button rule 2026-10-31 (#205); Recipes tab groups by output item 2026-11-07 (#336); Entropy Surge offer 2026-11-11; building edit mode 2026-11-17, field move 2026-11-25 (#542); conveyor tracing + `TapGesture` 2026-11-17; Statistics stored-value row 2026-11-19; landscape side sheets + PanelDock 2026-11-19; player name card 2026-11-23; PvE tournaments (TournamentService) 2026-11-23; Settings > Accessibility (text size) 2026-12-05; dialogue text reveal + Text speed 2026-12-07 (#809). If code contradicts this doc, trust the code and update this doc.
 
 ## The one true document
 
@@ -203,6 +203,15 @@ How it works: each `UIDocument` self-registers via `UIInputBlocker.Register` in 
 ## Settings > Accessibility (p3)
 
 The Accessibility section of `settings-panel` (`HUDSettingsSubController`) holds Text Size (`btn-text-size-0`..`3`, "Aa" buttons drawn at fixed px sizes, `quality-btn` styling), `toggle-haptics` and `toggle-color-blind` (see `architecture.md` for haptics and colour-blind mode). **Text size** is one class on the HUD root, `text-size--0`..`3` (`TextSize.Apply`; Normal = 1), and `tokens.uss` redefines `--font-size-sm/md/lg/xl` under it (0.85x, 1x, 1.2x, 1.4x). So only text that uses those tokens scales: hard-coded px sizes and `--font-size-xs` stay put, and buttons and panels keep their size. **New text should use the tokens.** The top bar keeps the normal sizes at every step (`.text-size--N .top-bar` rules), because it has no width to spare. The controller applies the stored step in `Initialize` and again on `SettingsService.AccessibilityChanged` (including a settings reset). Covered by `AccessibilityTests`.
+
+**Text speed (#809)** is the row under Text Size: `btn-text-speed-0`..`3` (Slow / Normal / Fast / Instant, `quality-btn`), stored in `SettingsData.textSpeed` (default Normal; old saves load as Normal), `SettingsService.SetTextSpeed`, pure table `TextSpeed` (20 / 40 / 80 / instant grapheme clusters a second, times the language's `revealScale` from `languages.json`, default 1). Picking one replays `settings-text-speed-sample` at that speed.
+
+**Dialogue text reveal (#809):** `DialogueController` shows each line letter by letter through `TextReveal` (pure, `UI/TextReveal.cs`, reusable for hints or toasts) on `Time.unscaledDeltaTime`, so a pausing dialogue (`timeScale` 0) and DevTimeScale don't change it. Rules that matter when touching it:
+- The whole line is in the label from the first frame; the part not shown yet is wrapped in `<color=#00000000>` (6000.3 has no `<alpha>` tag; vertex post-processing via `PostProcessTextVertices` has no glyph-to-character map, so it was rejected). Words never re-wrap and the box never grows. Never reveal with a growing substring.
+- Steps are grapheme clusters, never `char`s. Unity's Mono `StringInfo` uses pre-.NET 5 rules, so `TextReveal.ClusterLength` adds ZWJ emoji, skin tones, flag pairs and Indic viramas. Rich-text tags are skipped; colour/mark tags in the hidden part are dropped so a `</color>` cannot show the rest early.
+- Tokens (`DialogueTokens.Resolve`) are resolved before the reveal. The label text is rebuilt only when the visible count changes.
+- The first tap on `btn-dialogue-next` or on the box while a line appears shows the whole line; only the button then advances (the box tap never advances, the blocker does nothing). Instant = the old behaviour. Highlight, action and the line sound still fire when the line starts.
+- `TextReveal.PauseFor` is the one punctuation-pause table for every language. Covered by `TextRevealTests`.
 
 ## Styling
 
