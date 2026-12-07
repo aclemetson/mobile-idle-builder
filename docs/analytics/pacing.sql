@@ -41,7 +41,8 @@ dev_players AS (
     FROM EVENTS
     WHERE EVENT_DATE >= DATEADD(day, -30, CURRENT_DATE)
       AND (EVENT_NAME = 'dev_console_used'
-           OR (EVENT_NAME = 'player_snapshot' AND EVENT_JSON:dev_console_used::BOOLEAN))
+           -- UGS stores Boolean params as 0/1, which won't cast to BOOLEAN; compare as text (covers true/1).
+           OR (EVENT_NAME = 'player_snapshot' AND LOWER(EVENT_JSON:dev_console_used::STRING) IN ('1', 'true')))
 )
 SELECT p.*, IFF(d.PLAYER_ID IS NULL, FALSE, TRUE) AS DEV_CONSOLE
 FROM pacing p
