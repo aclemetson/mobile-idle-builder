@@ -17,7 +17,9 @@ namespace MobileIdleBuilder
     [RequireComponent(typeof(HUDController))]
     public class RecipesPanelSubController : MonoBehaviour
     {
-        const string TabPref = "recipes_tab";
+        const string TabPref        = "recipes_tab";
+        const string ElementTabPref = "recipes_element_tab";
+        const string HideLockedPref = "recipes_hide_locked";
         const int CraftMax = -1;
         static readonly int[] CraftQuantities = { 1, 5, 10, CraftMax };
 
@@ -27,6 +29,11 @@ namespace MobileIdleBuilder
         VisualElement _tabs;
         readonly Dictionary<string, VisualElement> _pages = new();
         string _tab;
+        // The Elements tab's sub-tabs (RecipeMenu.ElementGroups): a second bar under the main one, shown on Elements.
+        VisualElement _filterRow, _elementTabs;
+        readonly Dictionary<string, VisualElement> _elementPages = new();
+        string _elementTab;
+        Toggle _hideLocked;
         string _openDropUp;   // output id of the card whose method drop-up is open
 
         CraftQueueView     _queueView;
@@ -101,10 +108,44 @@ namespace MobileIdleBuilder
                 _tab        = tab;
                 _openDropUp = null;
                 PlayerPrefs.SetString(TabPref, tab);
-                MenuTabs.ShowTab(RecipeMenu.Prefix, _tabs, _pages, tab);
+                ShowTabs();
                 _list.scrollOffset = Vector2.zero;
             });
             _panel.Insert(_panel.IndexOf(_list), _tabs);
+
+            // Second row: the Elements sub-tabs (only on Elements) and the "Hide locked" switch (every tab).
+            _elementTab  = PlayerPrefs.GetString(ElementTabPref, null);
+            _elementTabs = MenuTabs.MakeTabBar(RecipeMenu.ElementPrefix, RecipeMenu.ElementGroups,
+                RecipeMenu.ElementGroupLabel, group =>
+                {
+                    _elementTab = group;
+                    _openDropUp = null;
+                    PlayerPrefs.SetString(ElementTabPref, group);
+                    ShowTabs();
+                    _list.scrollOffset = Vector2.zero;
+                });
+            _elementTabs.AddToClassList("recipes-subtabs");
+            _hideLocked = new Toggle(Loc.Ui("Hide locked")) { name = "recipes-hide-locked" };
+            _hideLocked.AddToClassList("settings-toggle");
+            _hideLocked.AddToClassList("recipes-hide-locked");
+            _hideLocked.SetValueWithoutNotify(PlayerPrefs.GetInt(HideLockedPref, 1) == 1);
+            _hideLocked.RegisterValueChangedCallback(e =>
+            {
+                PlayerPrefs.SetInt(HideLockedPref, e.newValue ? 1 : 0);
+                _openDropUp = null;
+                BuildList();
+            });
+            void Relabel()
+            {
+                if (_hideLocked.panel == null) { Loc.Changed -= Relabel; return; }
+                _hideLocked.label = Loc.Ui("Hide locked");
+            }
+            Loc.Changed += Relabel;
+            _filterRow = new VisualElement { name = "recipes-filter-row" };
+            _filterRow.AddToClassList("recipes-filter-row");
+            _filterRow.Add(_elementTabs);
+            _filterRow.Add(_hideLocked);
+            _panel.Insert(_panel.IndexOf(_list), _filterRow);
             _list.mode = ScrollViewMode.Horizontal;
             _list.horizontalScrollerVisibility = ScrollerVisibility.Auto;
             _list.verticalScrollerVisibility   = ScrollerVisibility.Hidden;
@@ -117,6 +158,7 @@ namespace MobileIdleBuilder
             EnsureTabs();
             _list.Clear();
             _pages.Clear();
+            _elementPages.Clear();
 
             var inventoryCounts = Craft?.GetInventoryCounts() ?? new Dictionary<int, int>();
 
@@ -134,6 +176,15 @@ namespace MobileIdleBuilder
                 _pages[tab] = page;
                 _list.Add(page);
             }
+            // Elements holds one sub-page per group; only the chosen one shows, so the page stays a single row.
+            foreach (var group in RecipeMenu.ElementGroups)
+            {
+                var sub = MenuTabs.MakePage(RecipeMenu.ElementPrefix, group, "builder-page");
+                sub.AddToClassList("recipes-element-page");
+                _elementPages[group] = sub;
+                _pages["elements"].Add(sub);
+            }
+            bool hideLocked = _hideLocked == null || _hideLocked.value;
 
             // One card per output item (#336): hide recipes the player has never unlocked or that are made in
             // another world (Chemistry's molecules stay out of the Physics list), then group the rest.
@@ -150,15 +201,36 @@ namespace MobileIdleBuilder
                 var chosen = RecipeGrouping.PickMethod(group,
                     _methodChoice.TryGetValue(group.outputId, out var rid) ? rid : null,
                     m => !IsLocked(m));
+                bool anyUnlocked = false;
+                foreach (var m in group.methods) if (!IsLocked(m)) { anyUnlocked = true; break; }
+                if (!RecipeMenu.ShowCard(anyUnlocked, hideLocked)) continue;
+
                 var outputItem = ItemDatabase.Instance?.Get(group.outputId);
                 string tab = RecipeMenu.TabOf(outputItem != null ? outputItem.category : (ItemCategory?)null);
-                _pages[tab].Add(BuildCard(group, chosen, outputItem, inventoryCounts));
+                var card = BuildCard(group, chosen, outputItem, inventoryCounts);
+                if (tab == "elements") _elementPages[RecipeMenu.ElementGroupOf(outputItem.atomicNumber)].Add(card);
+                else _pages[tab].Add(card);
             }
+
+            // An Elements page counts as filled when any of its sub-pages has a card.
+            foreach (var kv in _elementPages)
+                if (kv.Value.childCount == 0) kv.Value.RemoveFromHierarchy();
+            var elementGroupsWithCards = new HashSet<string>();
+            foreach (var kv in _elementPages) if (kv.Value.childCount > 0) elementGroupsWithCards.Add(kv.Key);
+            _elementTab = MenuTabs.PickTab(_elementTab, elementGroupsWithCards, RecipeMenu.ElementGroups);
 
             var withCards = new HashSet<string>();
             foreach (var kv in _pages) if (kv.Value.childCount > 0) withCards.Add(kv.Key);
             _tab = MenuTabs.PickTab(_tab, withCards, RecipeMenu.Tabs);
+            ShowTabs();
+        }
+
+        // Shows the chosen tab, and on Elements the chosen sub-tab (empty sub-tabs hide, like empty tabs).
+        void ShowTabs()
+        {
             MenuTabs.ShowTab(RecipeMenu.Prefix, _tabs, _pages, _tab);
+            MenuTabs.ShowTab(RecipeMenu.ElementPrefix, _elementTabs, _elementPages, _elementTab);
+            HUDController.SetElementVisible(_elementTabs, _tab == "elements");
         }
 
         // Rebuilds the list in place, keeping the scroll position (after expand / method changes).

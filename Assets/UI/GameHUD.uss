@@ -1613,6 +1613,43 @@
     padding-bottom: 0;
 }
 
+/* Recipes second row (2026-12-06): the Elements sub-tabs (Light / Stellar / Spallation / Heavy / Synthetic, only on
+   Elements) and the "Hide locked" switch on the right (every tab). */
+.recipes-filter-row {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    min-height: 34px;
+    padding: 0 var(--spacing-md) var(--spacing-sm) 0;
+}
+
+.recipes-subtabs {
+    flex-grow: 1;
+    flex-shrink: 1;
+    padding-bottom: 0;
+}
+
+.recipes-subtabs .research-tab {
+    font-size: var(--font-size-sm);
+    padding: 2px var(--spacing-xs);
+}
+
+.builder-page > .recipes-element-page {
+    padding: 0;
+}
+
+.recipes-hide-locked {
+    margin: 0 0 0 auto;
+    flex-shrink: 0;
+}
+
+.recipes-hide-locked > .unity-label {
+    min-width: 0;
+    margin-right: var(--spacing-xs);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+}
+
 .builder-page {
     flex-direction: row;
     align-items: flex-start;
