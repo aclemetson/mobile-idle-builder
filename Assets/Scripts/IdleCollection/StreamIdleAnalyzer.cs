@@ -224,7 +224,7 @@ namespace MobileIdleBuilder
 
             foreach (var loop in loops)
                 CycleLoop(loop, storageWater.TryGetValue(loop.FeedTail, out var water) ? water : 0f,
-                          isCollector, getRecipeInfo, getFlowDraw, eff, snapshot, getCraftSpeed);
+                          isCollector, getRecipeInfo, getFlowDraw, eff, snapshot, getCraftSpeed, craftRates);
 
             GameLogger.Debug($"[StreamIdle] cells={order.Count} buildings={buildings.Count} chains={snapshot.chains.Count}");
             return snapshot;
@@ -299,7 +299,7 @@ namespace MobileIdleBuilder
         /// </summary>
         static void CycleLoop(Loop loop, float water, Func<int, bool> isCollector, Func<int, int, IdleRecipeInfo> getRecipeInfo,
             Func<int, float> getFlowDraw, float eff, IdleCollectionSnapshot snapshot,
-            Func<BuildingSaveData, float> getCraftSpeed = null)
+            Func<BuildingSaveData, float> getCraftSpeed = null, IDictionary<BuildingSaveData, float> craftRates = null)
         {
             float draw = 0f;
             foreach (var b in loop.Banks) draw += getFlowDraw(b.buildingId);
@@ -328,6 +328,30 @@ namespace MobileIdleBuilder
                 payPerLoop    += loopEntropy * Mathf.Max(1, step.craftsPerLoop);
             }
             if (loopsPerSecond <= 0f || loopsPerSecond == float.MaxValue || payPerLoop <= 0f) return;
+
+            // Each bank's share of the loop's crafts, for WorldPrimer (a world comes back running): the slowest step sets
+            // the pace, and a step's crafts are shared over its banks by their own speed.
+            if (craftRates != null)
+                foreach (var step in def.steps)
+                {
+                    float total = 0f;
+                    var own = new List<(BuildingSaveData b, float c)>();
+                    foreach (var b in loop.Banks)
+                    {
+                        if (b.recipeId != step.recipeId || isCollector(b.buildingId)) continue;
+                        var r = IdleRecipeInfo.For(b, getRecipeInfo, getCraftSpeed);
+                        if (!r.Valid || r.CraftTimeSeconds <= 0f || (r.InputItemIds?.Length ?? 0) == 0) continue;
+                        float c = eff * share / r.CraftTimeSeconds;
+                        own.Add((b, c));
+                        total += c;
+                    }
+                    float stepCrafts = loopsPerSecond * Mathf.Max(1, step.craftsPerLoop);
+                    foreach (var (b, c) in own)
+                    {
+                        craftRates.TryGetValue(b, out float had);
+                        craftRates[b] = had + (total > 0f ? stepCrafts * c / total : 0f);
+                    }
+                }
 
             snapshot.chains.Add(new IdleChainEntry
             {
