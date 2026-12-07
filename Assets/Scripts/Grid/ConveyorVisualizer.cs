@@ -406,6 +406,13 @@ namespace MobileIdleBuilder
             for (int i = 0; i < _intakes.Count; i++)
             {
                 var it   = _intakes[i];
+                // Part of a stack taken (#829): the rest stays on the tile, so its visual stays too; the intake plays
+                // without carrying it.
+                if (it.Stays != 0)
+                {
+                    if (animator != null) animator.Launch(this, null, it);
+                    continue;
+                }
                 var slot = (it.Segment, it.Index);
                 GameObject go = null;
                 if (_itemSpheres.TryGetValue(slot, out var shown))

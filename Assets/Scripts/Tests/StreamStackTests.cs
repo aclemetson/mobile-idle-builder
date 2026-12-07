@@ -57,6 +57,41 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void OnlyStreamHarvesters_GetAStackSetting()   // #829
+        {
+            var harvester = UnityEngine.ScriptableObject.CreateInstance<BuildingSO>();
+            harvester.placementRule = PlacementRule.MustBeOnField;
+            harvester.flowDraw = 1f;
+            var crafter = UnityEngine.ScriptableObject.CreateInstance<BuildingSO>();
+            crafter.placementRule = PlacementRule.Anywhere;
+            crafter.flowDraw = 1f;
+            var dryHarvester = UnityEngine.ScriptableObject.CreateInstance<BuildingSO>();
+            dryHarvester.placementRule = PlacementRule.MustBeOnField;
+            try
+            {
+                Assert.IsTrue(StreamStackRules.HasStackSetting(harvester), "a harvester on a stream stacks");
+                Assert.IsFalse(StreamStackRules.HasStackSetting(crafter), "a crafter drops one at a time");
+                Assert.IsFalse(StreamStackRules.HasStackSetting(dryHarvester), "a harvester off the streams has no setting");
+                Assert.IsFalse(StreamStackRules.HasStackSetting(null));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(harvester);
+                UnityEngine.Object.DestroyImmediate(crafter);
+                UnityEngine.Object.DestroyImmediate(dryHarvester);
+            }
+        }
+
+        [Test]
+        public void Grab_TakesWhatFits_UpToTheWholeStack()   // #829
+        {
+            Assert.AreEqual(3, StreamStackRules.Grab(5, 3, 10), "room for 5: takes all 3");
+            Assert.AreEqual(2, StreamStackRules.Grab(8, 5, 10), "room for 2: takes 2");
+            Assert.AreEqual(0, StreamStackRules.Grab(10, 5, 10), "full: takes none");
+            Assert.AreEqual(0, StreamStackRules.Grab(12, 1, 10), "over its cap: takes none");
+        }
+
+        [Test]
         public void VisualScale_GrowsWithTheStack()
         {
             Assert.AreEqual(1f,    StreamStackRules.VisualScale(1), 1e-5f);
@@ -266,21 +301,54 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void Pickup_LeavesAStackThatDoesNotFit_FloatingOn()
+        public void Pickup_TakesWhatFits_AndLeavesASmallerStackFloatingOn()   // #829
         {
             Research(5);
             Spring();
             var segs = Stream();
             var a = Bank(1, recipeInput: 5);
             SlotBufferUtils.AddToInputBuffer(_em.GetBuffer<BuildingInputSlot>(a), 5, 8);
-            _em.GetBuffer<ConveyorItem>(segs[1]).Add(new ConveyorItem { ItemID = 5, Progress = 0.2f, Stack = 3 });
+            _em.GetBuffer<ConveyorItem>(segs[1]).Add(new ConveyorItem { ItemID = 5, Progress = 0.2f, Stack = 5 });
 
             Tick();
 
-            Assert.AreEqual(8, SlotBufferUtils.CountInInputBuffer(_em.GetBuffer<BuildingInputSlot>(a), 5), "room for 2, not 3");
+            Assert.AreEqual(10, SlotBufferUtils.CountInInputBuffer(_em.GetBuffer<BuildingInputSlot>(a), 5), "room for 2: it takes 2");
             var left = _em.GetBuffer<ConveyorItem>(segs[1]);
-            Assert.AreEqual(1, left.Length, "the stack floats on, whole");
-            Assert.AreEqual(3, left[0].Quantity);
+            Assert.AreEqual(1, left.Length, "the rest floats on");
+            Assert.AreEqual(3, left[0].Quantity, "as a stack of 3");
+        }
+
+        [Test]
+        public void Pickup_LeavingOne_IsAPlainItem()
+        {
+            Research(5);
+            Spring();
+            var segs = Stream();
+            var a = Bank(1, recipeInput: 5);
+            SlotBufferUtils.AddToInputBuffer(_em.GetBuffer<BuildingInputSlot>(a), 5, 9);
+            _em.GetBuffer<ConveyorItem>(segs[1]).Add(new ConveyorItem { ItemID = 5, Progress = 0.2f, Stack = 2 });
+
+            Tick();
+
+            var left = _em.GetBuffer<ConveyorItem>(segs[1]);
+            Assert.AreEqual(1, left.Length);
+            Assert.AreEqual(0, left[0].Stack, "one left: no stack");
+            Assert.AreEqual(1, left[0].Quantity);
+        }
+
+        [Test]
+        public void Pickup_AFullInput_LetsTheStackPass()
+        {
+            Research(5);
+            Spring();
+            var segs = Stream();
+            var a = Bank(1, recipeInput: 5);
+            SlotBufferUtils.AddToInputBuffer(_em.GetBuffer<BuildingInputSlot>(a), 5, 10);
+            _em.GetBuffer<ConveyorItem>(segs[1]).Add(new ConveyorItem { ItemID = 5, Progress = 0.2f, Stack = 4 });
+
+            Tick();
+
+            Assert.AreEqual(4, _em.GetBuffer<ConveyorItem>(segs[1])[0].Quantity, "no room: the whole stack floats on");
         }
 
         [Test]
