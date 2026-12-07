@@ -34,6 +34,32 @@ namespace MobileIdleBuilder
             return missing;
         }
 
+        /// <summary>
+        /// The walls <paramref name="completed"/> just brought the run to (#767, <c>wall_reached</c>): research that
+        /// lists it as a prerequisite, now has every prerequisite done, is in an open world and not yet unlocked,
+        /// but still misses prestige shop levels. A wall whose levels are already owned is not reached (the player
+        /// walks through it).
+        /// </summary>
+        public static List<ResearchSO> ReachedBy(ResearchSO completed, IEnumerable<ResearchSO> all,
+                                                 Func<string, bool> isUnlocked, Func<ResearchSO, bool> worldOpen,
+                                                 Func<string, int> levelOf)
+        {
+            var reached = new List<ResearchSO>();
+            if (completed == null || all == null || isUnlocked == null) return reached;
+            foreach (var r in all)
+            {
+                if (r == null || r.prerequisites == null || isUnlocked(r.id)) continue;
+                if (Array.IndexOf(r.prerequisites, completed) < 0) continue;
+                if (Met(r, levelOf)) continue;              // not a wall, or its levels are owned
+                if (worldOpen != null && !worldOpen(r)) continue;
+                bool ready = true;
+                foreach (var pre in r.prerequisites)
+                    if (pre != null && !isUnlocked(pre.id)) { ready = false; break; }
+                if (ready) reached.Add(r);
+            }
+            return reached;
+        }
+
         /// <summary>"Needs Spring Pressure II, Catalysis III (prestige shop)" while a level is missing, else null.</summary>
         public static string LockText(ResearchSO research, Func<string, int> levelOf, Func<string, string> nameOf)
         {

@@ -57,7 +57,8 @@ Analytics** (`com.unity.services.analytics`), the same ecosystem as Auth / Cloud
 - Consent: `Assets/Scripts/Privacy/PrivacyConsent.cs` (the stored choice), `Privacy/UnityConsentBridge.cs`
   (EndUserConsent), `UI/PrivacyConsentPrompt.cs` (first-launch card), Settings toggles in `HUDSettingsSubController`.
 - Tests: `Assets/Scripts/Tests/TelemetryServiceTests.cs`, `PrivacyConsentTests.cs`, `PrivacyConsentPromptTests.cs`.
-- Dashboard + data dictionary: `docs/analytics/`.
+- Dashboard + data dictionary: `docs/analytics/`. Pacing report (#767): `docs/analytics/pacing.sql` (SQL Data Explorer
+  export) + `scripts/pacing_report.py` -> `local/analytics/pacing-report.html`; see `docs/analytics/README.md`.
 
 ## Events (v1)
 
@@ -71,12 +72,20 @@ game: the SDK reports success and nothing appears in the dashboard.
 
 Every event also carries `player_id` (String) + `collection_phase` (String).
 
+**Run clock (#767):** `run_count` on `research_completed`, `tier_reached`, `wall_reached` and `world_unlocked` is the
+1-based run number, the same value `prestige_completed` sends when that run ends, so events join to their run.
+`playtime_run_sec` is `RunPlaytime.Seconds`: lifetime `SaveData.playtimeSec` minus `CurrentRunData.playtimeStartSec`,
+which `PrestigeRunReset.ResetRun` stamps at each prestige. The first run counts from 0; a run that began before the
+stamp existed falls back to this session's run time until its next prestige.
+
 | Event | Params (type) | Tap |
 |---|---|---|
-| `prestige_completed` | run_count (Int), networth_before (Float), prestige_currency_earned (Int), playtime_run_sec (Int), building_count (Int), highest_tier (Int) | `PrestigeSystem.OnUpdate` (values captured pre-reset) |
+| `prestige_completed` | run_count (Int), networth_before (Float), prestige_currency_earned (Int), playtime_run_sec (Int), building_count (Int), highest_tier (Int) | `PrestigeSystem.OnUpdate` (values captured pre-reset). `playtime_run_sec` is the run's foreground play time across sessions (`RunPlaytime`, #767; before #767 it was this session only) |
 | `building_placed` | building_id (String), building_count_after (Int) | `AchievementService.NotifyBuildingPlaced` |
-| `research_completed` | research_id (String), entropy_spent_total (Int) | `AchievementService.NotifyResearchCompleted` |
-| `tier_reached` | tier (Int) | `AchievementService.NotifyTierReached`, driven by `TierProgress.NotifyItemProduced` from both production paths (manual craft + automated recipe output) |
+| `research_completed` | research_id (String), entropy_spent_total (Int), run_count (Int), playtime_run_sec (Int) | `AchievementService.NotifyResearchCompleted` |
+| `tier_reached` | tier (Int), run_count (Int), playtime_run_sec (Int) | `AchievementService.NotifyTierReached`, driven by `TierProgress.NotifyItemProduced` from both production paths (manual craft + automated recipe output) |
+| `wall_reached` | research_id (String, the wall's research), networth (Float), run_count (Int), playtime_run_sec (Int) | `ResearchService.CompleteResearch` via `WallGate.ReachedBy` (#767): the completed research was the last prerequisite of a wall whose prestige shop levels are still missing, in an open world. Not sent when the levels are owned (the player walks through). Time at the wall = the next `prestige_completed` with the same `run_count` minus this event's time |
+| `world_unlocked` | world_id (String), playtime_total_sec (Int, lifetime), run_count (Int), playtime_run_sec (Int) | `WorldService.UnlockWorld` (#767) |
 | `megastructure_stage` | stage (Int) | `MegastructureService.Deduct` on stage completion |
 | `broadcast_shown` | broadcast_id (String) | `HudChromeSubController.MaybeShowBroadcast` when a dev broadcast (#661) is queued for display (`broadcast.id` newer than `SaveData.lastSeenBroadcastId`) |
 | `game_update_notice` | data_version (Int) | `HUDController.MaybeShowGameUpdateNotice` when the update modal is shown (newer `gamedata.updatedUtc` than the saved marker) |

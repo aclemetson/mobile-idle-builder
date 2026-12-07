@@ -37,6 +37,35 @@ Custom event **parameters can only be used as dimensions/filters — you cannot 
   `base_currency` / `paid_currency` balances. These are continuous, so they aren't aggregatable *and* are
   useless as a dimension (every value is unique).
 
+## Pacing report (runs, walls, worlds, research timing)
+
+The pacing events (#767: `wall_reached`, `world_unlocked`, and the run clock on `research_completed`,
+`tier_reached`, `prestige_completed`) need raw rows, which Data Explorer v2 can't give. UGS has no free automated
+export (raw export is the paid Snowflake "Data Access"), so the pull is one manual step through **SQL Data
+Explorer**, which queries the raw `EVENTS` table:
+
+1. Unity Dashboard > Analytics > **SQL Data Explorer**, pick the environment (`development` for internal testers).
+2. Paste [`pacing.sql`](pacing.sql) and run it (30-day window; edit the two `30`s for another).
+3. Export the results as CSV into `local/analytics/` in the repo root. Git ignores `local/`, so player data never
+   reaches the repo.
+4. `python scripts/pacing_report.py` reads the newest CSV there and writes `local/analytics/pacing-report.html`.
+   Open it from disk (no server, no network).
+
+The page shows, with filters for the collection phase, dev-console players and partial runs:
+
+- **Walls:** players reaching each wall, the run they first reach it on, and time at the wall (play and calendar)
+  until the prestige that ends the run; players still there.
+- **Run length by run number:** median and 90th-percentile play time, calendar time, and the research the pacing
+  plan (`scripts/prestige_plan.py` `PLAN`) has that run reach.
+- **Worlds:** when each world opens, in lifetime play hours and run number.
+- **Research:** how far into a run each research lands, and research reached after more than 60 minutes of play
+  without one (slow stretches).
+- **Player timeline:** every run of one player as a bar with research, tier, wall, world and prestige marks.
+
+Dev-console players are off by default: presets and time skips make their timings meaningless. A partial run is
+the first run seen for a player when it isn't run 1: the data started mid-run, and a run that began before #767
+counts only its last session. `EVENTS` refreshes every 1-2 hours. Tests: `python -m unittest scripts/test_pacing_report.py`.
+
 ## Using `dashboard.html`
 
 - Open the file directly in a browser (no server needed), or publish `docs/analytics/` via GitHub Pages.

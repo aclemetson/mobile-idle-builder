@@ -142,6 +142,7 @@ namespace MobileIdleBuilder
             SaveManager.Instance?.SaveLocal();
             GameLogger.Info($"[WorldService] Unlocked world '{world.id}' for {world.unlockCost}e.");
             Sfx.Play(SfxId.WorldUnlock);
+            TelemetryService.Instance?.RecordWorldUnlocked(world.id);
             OnWorldsChanged?.Invoke();
             return true;
         }
