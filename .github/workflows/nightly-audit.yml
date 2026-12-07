@@ -170,9 +170,10 @@ jobs:
         env:
           FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
           HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+          HAS_OAUTH: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
         run: |
-          if [ -z "$FEDERATION_RULE_ID" ] && [ "$HAS_KEY" != true ]; then
-            echo "::error::Set the ANTHROPIC_* workload identity variables (or an ANTHROPIC_API_KEY secret); see docs/runbooks/nightly-audit.md"
+          if [ "$HAS_OAUTH" != true ] && [ -z "$FEDERATION_RULE_ID" ] && [ "$HAS_KEY" != true ]; then
+            echo "::error::Set a CLAUDE_CODE_OAUTH_TOKEN secret, the ANTHROPIC_* workload identity variables or an ANTHROPIC_API_KEY secret; see docs/runbooks/nightly-audit.md"
             exit 1
           fi
 
@@ -236,10 +237,13 @@ jobs:
       # Workload identity: Claude Code does the exchange itself (ANTHROPIC_FEDERATION_RULE_ID + _ORGANIZATION_ID +
       # an identity-token file) and refreshes its access token, which lasts 10 minutes. The GitHub OIDC token it
       # exchanges lasts only 5, so a background loop rewrites the file every 2 minutes for the length of the run.
-      # The ANTHROPIC_API_KEY secret is only a fallback when the federation variables are not set.
+      # Auth order: the CLAUDE_CODE_OAUTH_TOKEN secret (the owner's Max plan, from `claude setup-token`) comes first;
+      # then workload identity; then the ANTHROPIC_API_KEY secret. On the Max plan the run counts toward the plan's
+      # usage limits, so the dollar cap does not apply and the Console variables are unset so nothing bills the API.
       - name: Run Claude
         timeout-minutes: 50
         env:
+          OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           FALLBACK_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
           ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
@@ -252,7 +256,14 @@ jobs:
         run: |
           set +e -uo pipefail   # handle claude's exit code ourselves (the default shell is bash -e)
           refresher=""
-          if [ -n "$FEDERATION_RULE_ID" ]; then
+          budget_args=(--max-budget-usd "$MAX_BUDGET_USD")
+          if [ -n "$OAUTH_TOKEN" ]; then
+            unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN ANTHROPIC_FEDERATION_RULE_ID ANTHROPIC_ORGANIZATION_ID \
+              ANTHROPIC_IDENTITY_TOKEN_FILE ANTHROPIC_SERVICE_ACCOUNT_ID ANTHROPIC_WORKSPACE_ID
+            export CLAUDE_CODE_OAUTH_TOKEN="$OAUTH_TOKEN"
+            budget_args=()   # a subscription has usage limits, not dollar spend; --max-turns still bounds the run
+            echo "Auth: Max plan token"
+          elif [ -n "$FEDERATION_RULE_ID" ]; then
             jwt_file="$RUNNER_TEMP/github-oidc.jwt"
             fetch_jwt() {
               curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
@@ -272,12 +283,12 @@ jobs:
             export ANTHROPIC_API_KEY="$FALLBACK_API_KEY"
             echo "Auth: API key fallback"
           fi
-          unset FALLBACK_API_KEY
+          unset FALLBACK_API_KEY OAUTH_TOKEN
 
           claude -p "$(cat audit-in/prompt.md)" \
             --model "$MODEL" \
             --max-turns "$MAX_TURNS" \
-            --max-budget-usd "$MAX_BUDGET_USD" \
+            ${budget_args[@]+"${budget_args[@]}"} \
             --allowedTools "Read,Grep,Glob,Write,Bash(git log:*),Bash(git show:*),Bash(git diff:*),Bash(git blame:*)" \
             --disallowedTools "WebFetch,WebSearch,Edit,NotebookEdit" \
             --output-format json > audit-out/claude.json 2> audit-out/claude.stderr
