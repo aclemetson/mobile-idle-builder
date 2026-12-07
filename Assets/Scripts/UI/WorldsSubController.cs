@@ -300,8 +300,13 @@ namespace MobileIdleBuilder
             var title = new Label(TaskStageTitle(WorldTasks.CompletedStages(save, tasks), WorldTasks.StageCount(tasks), stage.DisplayName));
             title.AddToClassList("upgrade-row-desc");
             box.Add(title);
-            var how = new Label(Loc.Ui("Send these to Maxwell's Demon in {0}. They still pay entropy.",
-                WorldGate.DisplayName(string.IsNullOrEmpty(tasks.deliverIn) ? WorldGate.Physics : tasks.deliverIn)));
+            // Stream worlds (Chemistry) burn deliveries in the Calorimeter; the others in Maxwell's Demon.
+            string home = string.IsNullOrEmpty(tasks.deliverIn) ? WorldGate.Physics : tasks.deliverIn;
+            var svc = WorldService.Instance;
+            bool streams = svc != null && (svc.GetWorld(svc.IndexOf(home))?.streamTransport ?? false);
+            var how = new Label(streams
+                ? Loc.Ui("Send these to the Calorimeter in {0}. They still pay entropy.", WorldGate.DisplayName(home))
+                : Loc.Ui("Send these to Maxwell's Demon in {0}. They still pay entropy.", WorldGate.DisplayName(home)));
             how.AddToClassList("upgrade-row-desc");
             box.Add(how);
 

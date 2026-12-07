@@ -257,6 +257,17 @@ under a child whose local Y points at the camera (`Toward`), so they turn in the
   (past that the item vanishes as before, sparks only), 24 rings, sparks/rings throttled per building/port, no trails or rings past
   60 units from the camera. Stream-bank pickups (Chemistry) log the slot the item left, so the right item slides into
   the bank building. Biology has no belts (`FeedingVisualizer`). Tests: `ItemIntakeTests`.
+- **Items coming out of buildings (2026-12-07):** the intake run backwards. `ConveyorSystem` logs each item a building
+  puts on a belt or stream (`BeltTick.Emission`: segment, buffer index after the add, building, cell, direction toward
+  the building; pass-4 pulls and stream-bank drops) into `BeltOutflowLog`. `ConveyorVisualizer.ProcessOutflows` (after
+  intakes, before the slot pass) shifts the slot keys up (`ShiftSlotsUp`, mirroring a mid-buffer Insert), gives the new
+  item its visual and calls `ItemIntakeAnimator.LaunchOut`: sparks at the building, a port ring, a trail. The belt pass
+  still places the item each frame and asks `Emerging` for the blend: from the footprint centre to its belt place over
+  0.5 s (`EmergeTravel` = 1 - Travel(1 - t)), growing from nothing (`Grow` = Shrink(1 - t)). Outgoing items share the
+  96 cap with intakes (`InFlight`); off screen or over the cap they just appear on the belt.
+- **Water through Storage (2026-12-07):** in stream worlds `ConveyorVisualizer.SpawnStorageWater` draws a water fork
+  under each Storage tile (input edge to the straight-on exit, plus the side outlet once a stream leaves it), so the
+  river runs through the building. Rebuilt with the belts in `RefreshAll`.
 - **Stream stacks (2026-11-27):** a stack carrying n > 1 units glows (`SetStackAura`, an ElectronCloud halo of radius `StackAuraRadius` 0.21, kept the same size around every kind of item) in `StreamStackRules.StackColor(n)`: green 2, blue 3, purple 4, gold 5 (loot-rarity order), and draws x`VisualScale` (+8% per extra unit). The inspector's stack buttons use the same colour (outline, filled when chosen), so the colour is one source.
 
 ### Metallurgy: Forge glow (items, Materials Forge, Metal Harvester, ore seams; 2026-12-07)

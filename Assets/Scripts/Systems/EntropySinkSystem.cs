@@ -52,9 +52,9 @@ namespace MobileIdleBuilder
             {
                 if (!building.ValueRO.IsActive) continue;
                 if (inputSlots.Length == 0) continue;
-                // Only Maxwell's Demon logs deliveries for the world tasks (the Chemistry gate is fed in Physics);
-                // Chemistry's Calorimeter pays the same entropy but never counts toward them.
-                bool demon = SystemAPI.HasComponent<DemonTag>(entity);
+                // Every sink logs deliveries for the world tasks: Maxwell's Demon, and Chemistry's Calorimeter (the
+                // Path to Biology is delivered there). WorldTaskService credits only the sets delivered in the live
+                // world, so silicon burned in Chemistry never counts toward the Physics stages.
                 int burned = 0;
 
                 for (int i = 0; i < inputSlots.Length; i++)
@@ -67,7 +67,7 @@ namespace MobileIdleBuilder
 
                     exact += (double)sellValue * quantity * boost;
                     burned += quantity;
-                    if (logging && demon) deliveries.Add(new DemonDelivery { ItemID = itemID, Quantity = quantity });
+                    if (logging) deliveries.Add(new DemonDelivery { ItemID = itemID, Quantity = quantity });
                 }
 
                 inputSlots.Clear();

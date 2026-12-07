@@ -14,18 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ResearchSO
   id: biology_lab
   displayName: Biology Lab
-  description: 'Open the Biology world: harvest glucose and ATP from living pools
-    and grow your first carbohydrates. Unlocks the Organic Harvester and the Biosynthesizer.'
+  description: 'Set up in the Biology world: harvest glucose and ATP from living
+    pools and grow your first carbohydrates. Unlocks the Organic Harvester and the
+    Biosynthesizer.'
   icon: {fileID: 0}
   branch: 5
-  prerequisites:
-  - {fileID: 11400000, guid: 419cb6fafa94fd54eae5d89981cd3100, type: 2}
-  depthInTree: 6
+  prerequisites: []
+  depthInTree: 3
   block: bio_biomolecules
   treeX: -1
   treeY: -1
-  requiredWorld: 
-  world: world_chemistry
+  requiredWorld: world_biology
+  world: world_biology
   track: 0
   requiredUpgrades: []
   costBaseCurrency: 137000000

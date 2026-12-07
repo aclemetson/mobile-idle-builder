@@ -24,29 +24,46 @@ namespace MobileIdleBuilder.Tests
             Assert.IsTrue(System.Enum.IsDefined(typeof(ItemCategory), "Organism"), "ItemCategory.Organism");
         }
 
-        // ── biology_lab research gates the Biology world ───────────────────────
+        // ── Chemistry's delivery stages open Biology; biology_lab is its first research ──
 
         [Test]
-        public void BiologyLabResearch_GatesWorld()
+        public void BiologyWorld_UnlocksFromTasksDeliveredInChemistry()
+        {
+            // 2026-12-07: like Chemistry (Physics stages) and Metallurgy (Biology stages), Biology opens from the
+            // Path to Biology delivered to the Calorimeter in Chemistry.
+            var wdb = Resources.Load<WorldDatabaseSO>("WorldDatabase");
+            var bio = System.Array.Find(wdb.allWorlds, w => w != null && w.id == "world_biology");
+            Assert.IsNotNull(bio, "world_biology missing");
+            Assert.IsTrue(bio.unlockByTasks, "world_biology opens from delivery stages");
+            Assert.IsEmpty(bio.prereqUnlockIds, "no research opens Biology any more");
+            Assert.AreEqual(0, bio.unlockCost);
+            CollectionAssert.Contains(bio.siteIds, "site_bio_lab", "world_biology owns site_bio_lab");
+
+            WorldTasks.All = null;   // the imported sets
+            var tasks = WorldTasks.For("world_biology");
+            Assert.IsNotNull(tasks, "Resources/WorldTaskSets has Biology's tasks: run Import Game Data");
+            Assert.AreEqual(WorldGate.Chemistry, tasks.deliverIn);
+            Assert.GreaterOrEqual(tasks.stages.Length, 3);
+            var save = new SaveData();
+            Assert.IsFalse(WorldService.PrereqsMet(save, bio, tasks));
+            WorldTasks.SetStage(save, tasks, tasks.stages.Length);
+            Assert.IsTrue(WorldService.PrereqsMet(save, bio, tasks));
+        }
+
+        [Test]
+        public void BiologyLab_IsTheFirstBiologyResearch()
         {
             var rdb = Resources.Load<ResearchDatabaseSO>("ResearchDatabase");
             Assert.IsNotNull(rdb, "ResearchDatabase missing — run Import Game Data");
             var lab = System.Array.Find(rdb.allResearch, r => r != null && r.id == "biology_lab");
             Assert.IsNotNull(lab, "biology_lab research missing");
-            // 2026-11-23 (Item Timeline phase 3): Biology starts after ATP, the end of life chemistry.
-            var pre = System.Array.Find(rdb.allResearch, r => r != null && r.id == "energy_currency");
-            Assert.GreaterOrEqual(lab.costBaseCurrency, pre.costBaseCurrency, "biology_lab never costs less than its prerequisite");
             Assert.AreEqual(ResearchBranch.Biology, lab.branch, "biology_lab is on the Biology branch");
-            Assert.IsNotNull(System.Array.Find(lab.prerequisites, p => p != null && p.id == "energy_currency"),
-                "biology_lab requires energy_currency (ATP)");
-
-            var wdb = Resources.Load<WorldDatabaseSO>("WorldDatabase");
-            var bio = System.Array.Find(wdb.allWorlds, w => w != null && w.id == "world_biology");
-            Assert.IsNotNull(bio, "world_biology missing");
-            CollectionAssert.Contains(bio.prereqUnlockIds, "biology_lab",
-                "world_biology is gated by the biology_lab research");
-            Assert.AreEqual(0, bio.unlockCost, "world unlock cost moved onto the research node");
-            CollectionAssert.Contains(bio.siteIds, "site_bio_lab", "world_biology owns site_bio_lab");
+            Assert.AreEqual("world_biology", lab.world, "sits in the Biology research tab");
+            Assert.AreEqual("world_biology", lab.requiredWorld, "researchable once Biology is open");
+            Assert.IsEmpty(lab.prerequisites, "nothing in Chemistry leads to it: the tasks open Biology");
+            var atp = System.Array.Find(rdb.allResearch, r => r != null && r.id == "energy_currency");
+            Assert.IsNull(System.Array.Find(atp.unlocksResearch, r => r != null && r.id == "biology_lab"));
+            Assert.GreaterOrEqual(lab.costBaseCurrency, atp.costBaseCurrency, "still priced after ATP");
         }
 
         // ── site_bio_lab introduces the organic fields, zeroes the physics fields ─
