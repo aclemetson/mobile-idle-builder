@@ -13,9 +13,13 @@ namespace MobileIdleBuilder
     ///
     /// Runs before ConveyorSystem so items are available to be pulled in the same frame
     /// they are produced.
+    ///
+    /// A collector that needs power (the Nucleon Harvester and Deuterium Extractor) runs at the
+    /// throttle PowerGridSystem wrote this frame, like a crafter: 0 when out of range of a generator.
     /// </summary>
     [BurstCompile]
     [UpdateInGroup(typeof(SimulationSystemGroup))]
+    [UpdateAfter(typeof(PowerGridSystem))]
     [UpdateBefore(typeof(ConveyorSystem))]
     public partial struct CollectorSystem : ISystem
     {
@@ -75,6 +79,9 @@ namespace MobileIdleBuilder
                 float streamRatio = SystemAPI.HasComponent<StreamStatus>(entity)
                     ? SystemAPI.GetComponent<StreamStatus>(entity).Ratio
                     : 1f;
+                // Powered collectors: PowerGridSystem's throttle (0 unconnected, <1 brownout). Unpowered ones have no PowerStatus.
+                if (SystemAPI.HasComponent<PowerStatus>(entity))
+                    streamRatio *= SystemAPI.GetComponent<PowerStatus>(entity).ThrottleRatio;
                 float recipeMult = hasRecipeSpeed && SystemAPI.HasComponent<RecipeProcessData>(entity)
                     ? RecipeSpeedBonus.Lookup(recipeSpeed, SystemAPI.GetComponent<RecipeProcessData>(entity).RecipeID)
                     : 1f;

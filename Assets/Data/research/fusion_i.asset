@@ -48,7 +48,6 @@ MonoBehaviour:
   unlocksGridExpansion: 0
   unlocksResearch:
   - {fileID: 11400000, guid: 73ca7ad6ed41300469e205d78d246637, type: 2}
-  - {fileID: 11400000, guid: 92c7c7f074a4a1f42957690f04be32e7, type: 2}
   resetsOnPrestige: 1
   codexEntry: 'Stars fuse hydrogen into helium and onward, releasing binding energy
     at every step up to iron. The Fusion Reactor reproduces that ladder: combine

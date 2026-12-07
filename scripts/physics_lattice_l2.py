@@ -13,6 +13,7 @@ What it does:
 - Deuterium Extractor: a 2x3 field building over two rows of quark fields and a row of lepton fields
   (`field_layout`, owner 2026-12-05) that makes Deuterium straight from them, one a second. Research
   `deuterium_extraction` right after the tutorial (First Fusion; priced low, 25K, so early runs keep their pace).
+  Since moved by hand (2026-12-06, owner): after CNO Cycle at 370K / 5 min, and the Extractor draws 40 eV.
 """
 import copy
 import json

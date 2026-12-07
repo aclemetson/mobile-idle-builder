@@ -49,6 +49,7 @@ MonoBehaviour:
   unlocksGridExpansion: 0
   unlocksResearch:
   - {fileID: 11400000, guid: 99e97a83dd18e7f4594e5ff435365dc6, type: 2}
+  - {fileID: 11400000, guid: 92c7c7f074a4a1f42957690f04be32e7, type: 2}
   resetsOnPrestige: 1
   codexEntry: Capture a proton on Carbon for Nitrogen; fuse Carbon with helium for
     Oxygen.
