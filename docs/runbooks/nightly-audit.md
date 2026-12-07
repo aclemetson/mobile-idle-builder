@@ -43,8 +43,8 @@ federation**: each run asks GitHub for an OIDC token (audience `https://api.anth
 has `id-token: write`) and exchanges it at `https://api.anthropic.com/v1/oauth/token` for a short-lived access
 token. Nothing long-lived is stored in GitHub.
 
-1. In the Console, use a workspace for this spend alone (e.g. `nightly-audit`) and give it a **monthly spend limit**
-   (start around $150; see Cost below).
+1. In the Console, use a workspace for this spend alone (e.g. `nightly-audit`). Its limits are **rate** limits
+   (tokens and requests per minute, per model), not a dollar cap; the dollar cap is `AUDIT_MAX_BUDGET_USD` below.
 2. Create the federation rule for GitHub Actions and a service account with access to that workspace. **Narrow the
    rule's conditions** to this repository and this workflow on `main` (the token's `repository` and
    `job_workflow_ref` claims, e.g. `aclemetson/mobile-idle-builder/.github/workflows/nightly-audit.yml@refs/heads/main`).
@@ -67,6 +67,7 @@ created in the same workspace, `gh secret set ANTHROPIC_API_KEY`).
 |---|---|---|
 | `AUDIT_MODEL` | `claude-opus-5-5` | `claude-sonnet-5-5` halves the cost at some loss of judgement |
 | `AUDIT_MAX_TURNS` | `80` | lower to cap a run's length |
+| `AUDIT_MAX_BUDGET_USD` | `5` | hard dollar cap per run (Claude Code `--max-budget-usd`); 7 runs a week at the cap is about $150 a month at most |
 | `AUDIT_REF` | `develop` | audit the live integration branch instead |
 
 ### 3. First runs
@@ -82,7 +83,10 @@ project for Android (expect 20+ minutes).
 
 Opus 5.5 is $4 per million input tokens and $20 per million output; most of a run is cached input (reading files).
 Each report's header shows the turns and the dollar cost of that run, so the real figure is visible from the first
-week. If a focus is consistently expensive and quiet, lower `AUDIT_MAX_TURNS` or switch that night's model.
+week. Every run stops at `AUDIT_MAX_BUDGET_USD` (default $5), which bounds the month at about 30 times that. A run
+that hits the cap still publishes the partial report it has written (the prompt has Claude write it early); raise
+the cap if reports keep ending in "Next time" lists that matter. The Console's workspace rate limits only slow a
+run down; they do not cap spend.
 
 ## Rotation and failure
 

@@ -246,6 +246,8 @@ jobs:
           WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
           MODEL: ${{ vars.AUDIT_MODEL || 'claude-opus-5-5' }}
           MAX_TURNS: ${{ vars.AUDIT_MAX_TURNS || '80' }}
+          # Hard dollar cap per run: Console workspaces cap rate (tokens and requests per minute), not spend.
+          MAX_BUDGET_USD: ${{ vars.AUDIT_MAX_BUDGET_USD || '5' }}
         run: |
           set -uo pipefail
           if [ -n "$FEDERATION_RULE_ID" ]; then
@@ -272,6 +274,7 @@ jobs:
           claude -p "$(cat audit-in/prompt.md)" \
             --model "$MODEL" \
             --max-turns "$MAX_TURNS" \
+            --max-budget-usd "$MAX_BUDGET_USD" \
             --allowedTools "Read,Grep,Glob,Write,Bash(git log:*),Bash(git show:*),Bash(git diff:*),Bash(git blame:*)" \
             --disallowedTools "WebFetch,WebSearch,Edit,NotebookEdit" \
             --output-format json > audit-out/claude.json
