@@ -23,8 +23,10 @@ Test ads follow `ads.test_mode` in the qa environment (`FeatureFlags.IsTestBuild
 **Money in the closed beta (#840, decided 2026-12-08):** testers can't buy anything, test purchases included.
 QA builds start with IAP off (`FeatureFlags.IapEnabledDefault`), and `iap.enabled = false` in `qa` keeps it off, so
 the premium shop hides the Crystals packs, the Ad-Free card and Restore Purchases. Crystals earned in game still
-work. Rewarded ads show **test ads** (`ads.test_mode = true` in `qa`): no live ad traffic from a small invited group,
-which ad networks can flag as invalid. Live ad fill is checked by internal testers on LevelPlay test devices.
+work. Rewarded ads show **test ads** (`ads.test_mode = true` in `qa`): Unity's terms forbid live ads to beta
+testers ([Unity Ads FAQ](https://docs.unity.com/grow/en-us/ads/references/faq); full sources in
+`docs/testing/beta-plan.md`). Live ad fill is checked by internal testers on LevelPlay test devices.
+Both keys were set in `qa` by the owner on 2026-12-08.
 
 ## How a QA release happens
 
