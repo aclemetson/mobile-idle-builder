@@ -2,6 +2,11 @@ name = "dev-broadcast"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
 
+# Timers: each cron here starts the workflows listed for it in src/timers.js (keep the two in step; a test checks).
+# GitHub's own schedule trigger fires hours late or not at all, so these are the real nightly/20-minute triggers.
+[triggers]
+crons = ["17 8 * * *", "*/20 * * * *"]
+
 [vars]
 GITHUB_REPO = "aclemetson/mobile-idle-builder"
 WORKFLOW_FILE = "dev-broadcast.yml"
