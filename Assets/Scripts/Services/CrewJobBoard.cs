@@ -3,6 +3,14 @@ using System.Collections.Generic;
 
 namespace MobileIdleBuilder
 {
+    /// <summary>A crew building's hauling priority (C4c). The numbers are what the save keeps (Normal is never stored).</summary>
+    public enum CrewPriority
+    {
+        Normal = 0,
+        High   = 1,   // planned before Normal buildings of the same job class
+        Off    = 2,   // transporters ignore the building: no deliveries to it, no pickups from it
+    }
+
     /// <summary>One recipe input of a crew building as the job board sees it.</summary>
     public sealed class CrewBoardInput
     {
@@ -21,6 +29,8 @@ namespace MobileIdleBuilder
         public bool IsDemon;                  // Maxwell's Demon: the surplus sink, never a source or a consumer
         public bool Running;                  // at least one worker of the building's role is posted on it
         public int  OutputCapacity;
+        public CrewPriority Priority;         // C4c; the Demon is always Normal whatever this says (see EffectivePriority)
+        public CrewPriority EffectivePriority => IsDemon ? CrewPriority.Normal : Priority;
         public readonly List<CrewBoardInput> Inputs = new List<CrewBoardInput>();
         public readonly Dictionary<int, int> Out      = new Dictionary<int, int>();   // item -> quantity in the output buffer
         public readonly Dictionary<int, int> Outgoing = new Dictionary<int, int>();   // reserved to leave (not picked up yet)
@@ -75,6 +85,53 @@ namespace MobileIdleBuilder
 
         struct Need { public CrewBoardBuilding To; public int Item, Qty, Priority, Order; }
 
+        /// <summary>An open need as the Jobs view lists it: what <see cref="Dest"/> still wants of <see cref="Item"/> and what is already on its way.</summary>
+        public struct OpenNeed
+        {
+            public CrewBoardBuilding Dest;
+            public int Item;
+            public int Wanted;      // still to be booked (after the incoming reservations)
+            public int OnTheWay;    // reserved to arrive
+        }
+
+        // Priority rank: High before Normal (Off buildings are filtered out before ranking).
+        static int Rank(CrewBoardBuilding b) => b.EffectivePriority == CrewPriority.High ? 0 : 1;
+
+        // The needs of every running consumer that is not Off, sorted by (class, priority High first, the board's order).
+        static List<Need> BuildNeeds(IReadOnlyList<CrewBoardBuilding> buildings, CrewConfig cfg, Dictionary<long, int> incoming)
+        {
+            var needs = new List<Need>();
+            int order = 0;
+            foreach (var b in buildings)
+            {
+                if (b.IsDemon || !b.Running || !b.HasSpot || b.EffectivePriority == CrewPriority.Off) continue;
+                foreach (var inp in b.Inputs)
+                {
+                    int qty = Math.Max(cfg.BufferUnits, inp.RecipeQty * 2) - inp.Have - Get(incoming, b.Key, inp.Item);
+                    if (qty > 0) needs.Add(new Need { To = b, Item = inp.Item, Qty = qty, Priority = PrioInput, Order = order++ });
+                }
+            }
+            needs.Sort((x, y) =>
+            {
+                if (x.Priority != y.Priority) return x.Priority.CompareTo(y.Priority);
+                int rx = Rank(x.To), ry = Rank(y.To);
+                return rx != ry ? rx.CompareTo(ry) : x.Order.CompareTo(y.Order);   // stable
+            });
+            return needs;
+        }
+
+        /// <summary>The open needs in board order (input class, High first), for the Jobs view. Reads the buildings' reservations; changes nothing.</summary>
+        public static List<OpenNeed> OpenNeeds(IReadOnlyList<CrewBoardBuilding> buildings, CrewConfig cfg)
+        {
+            var list = new List<OpenNeed>();
+            if (buildings == null) return list;
+            var incoming = new Dictionary<long, int>();
+            foreach (var b in buildings) foreach (var kv in b.Incoming) Add(incoming, b.Key, kv.Key, kv.Value);
+            foreach (var n in BuildNeeds(buildings, cfg, incoming))
+                list.Add(new OpenNeed { Dest = n.To, Item = n.Item, Wanted = n.Qty, OnTheWay = Get(incoming, n.To.Key, n.Item) });
+            return list;
+        }
+
         static long K(int key, int item) => ((long)key << 32) | (uint)item;
         static int Get(Dictionary<long, int> d, int key, int item) => d.TryGetValue(K(key, item), out int v) ? v : 0;
         static void Add(Dictionary<long, int> d, int key, int item, int qty) => d[K(key, item)] = Get(d, key, item) + qty;
@@ -104,18 +161,7 @@ namespace MobileIdleBuilder
             }
 
             // 1. Needs: the inputs of every running consumer.
-            var needs = new List<Need>();
-            int order = 0;
-            foreach (var b in buildings)
-            {
-                if (b.IsDemon || !b.Running || !b.HasSpot) continue;
-                foreach (var inp in b.Inputs)
-                {
-                    int qty = Math.Max(cfg.BufferUnits, inp.RecipeQty * 2) - inp.Have - Get(incoming, b.Key, inp.Item);
-                    if (qty > 0) needs.Add(new Need { To = b, Item = inp.Item, Qty = qty, Priority = PrioInput, Order = order++ });
-                }
-            }
-            needs.Sort((x, y) => x.Priority != y.Priority ? x.Priority.CompareTo(y.Priority) : x.Order.CompareTo(y.Order));   // stable
+            var needs = BuildNeeds(buildings, cfg, incoming);
 
             var pool = new List<CrewBoardWorker>(idle);
 
@@ -142,10 +188,12 @@ namespace MobileIdleBuilder
             }
 
             // 3. Surplus: output nobody asked for goes to the Demon to be sold.
-            foreach (var b in buildings)
+            var origins = new List<CrewBoardBuilding>(buildings);
+            origins.Sort((x, y) => Rank(x) != Rank(y) ? Rank(x).CompareTo(Rank(y)) : IndexOf(buildings, x).CompareTo(IndexOf(buildings, y)));   // High first, stable
+            foreach (var b in origins)
             {
                 if (pool.Count == 0) break;
-                if (b.IsDemon || !b.HasSpot || b.Out.Count == 0) continue;
+                if (b.IsDemon || !b.HasSpot || b.Out.Count == 0 || b.EffectivePriority == CrewPriority.Off) continue;
                 var items = new List<int>(b.Out.Keys);
                 items.Sort();
                 foreach (int item in items)
@@ -170,6 +218,12 @@ namespace MobileIdleBuilder
             return plans;
         }
 
+        static int IndexOf(IReadOnlyList<CrewBoardBuilding> list, CrewBoardBuilding b)
+        {
+            for (int i = 0; i < list.Count; i++) if (ReferenceEquals(list[i], b)) return i;
+            return -1;
+        }
+
         static int Free(CrewBoardBuilding b, Dictionary<long, int> outgoing, int item) =>
             (b.Out.TryGetValue(item, out int have) ? have : 0) - Get(outgoing, b.Key, item);
 
@@ -180,7 +234,7 @@ namespace MobileIdleBuilder
             int bd = int.MaxValue;
             foreach (var b in buildings)
             {
-                if (b == to || b.IsDemon || !b.HasSpot) continue;
+                if (b == to || b.IsDemon || !b.HasSpot || b.EffectivePriority == CrewPriority.Off) continue;
                 if (Free(b, outgoing, item) <= 0) continue;
                 int d = dist(b.SpotX, b.SpotY, to.SpotX, to.SpotY);
                 if (d == Unreachable) continue;

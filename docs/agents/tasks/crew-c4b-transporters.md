@@ -126,3 +126,7 @@ nobody needs goes to Maxwell's Demon, which sells it for money (C2b). Trucks rep
   - a worked example: a harvester and a Roaster, one miner, one smelter and two transporters. Who carries what?
   - a visual checklist for the owner;
   - decisions beyond the brief, and anything unsure.
+
+## Follow-ups
+
+- **Storage piles moved to C5** (the owner's call, 2026-12-08), with the truck dock and orders. C4c (`crew-c4c-priorities-job-board.md`) took the hauling priorities and the Jobs view instead.

@@ -192,7 +192,7 @@ namespace MobileIdleBuilder.Tests
 
         // ── The hauler, in an ECS world ──────────────────────────────────────
 
-        sealed class Def { public Entity E; public int Key; public bool Recipe, Running, Demon; }
+        sealed class Def { public Entity E; public int Key; public bool Recipe, Running, Demon; public CrewPriority Prio; }
 
         sealed class Rig : IDisposable
         {
@@ -279,6 +279,7 @@ namespace MobileIdleBuilder.Tests
                     if (spot >= 0) { hb.Board.SpotX = spot % Cache.Width; hb.Board.SpotY = spot / Cache.Width; }
                     hb.Board.Running = d.Running;
                     hb.Board.IsDemon = d.Demon;
+                    hb.Board.Priority = d.Prio;
                     list.Add(hb);
                 }
                 return list;
@@ -432,6 +433,25 @@ namespace MobileIdleBuilder.Tests
             var blob = b.CreateBlobAssetReference<ItemValueBlob>(Allocator.Persistent);
             b.Dispose();
             return blob;
+        }
+
+        [Test]
+        public void AHaulUnderWayToABuildingThatTurnsOff_StillFinishes()
+        {
+            using var rig = new Rig();
+            rig.Harvester(4, 10, 20);
+            var r = rig.Roaster(10, 10, qty: 2);
+            rig.Hire(1);
+            rig.Sync_(entering: true);
+            rig.Tick(); rig.Arrive(1); rig.Tick();   // picked up 5, on the way to the roaster
+            r.Prio = CrewPriority.Off;
+            rig.Tick();
+            Assert.AreEqual(CrewHaulPhase.ToDest, rig.Haul(1).Phase, "the haul is not cancelled");
+            rig.Arrive(1);
+            rig.Tick();
+            Assert.AreEqual(5, rig.InQty(r, rig.Hematite), "delivered although the roaster is Off now");
+            rig.Tick();
+            Assert.AreEqual(CrewHaulPhase.None, rig.Haul(1).Phase, "and nothing new is planned for it");
         }
 
         [Test]

@@ -289,7 +289,15 @@
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:Label name="crew-strike-banner" text="" class="crew-strike-banner hidden" />
+            <!-- C4c: two views of the panel; the tab texts are set in code (Loc.Ui) -->
+            <ui:VisualElement name="crew-tabs" class="crew-tabs">
+                <ui:Button name="crew-tab-crew" text="" class="craft-btn crew-tab crew-tab--on" />
+                <ui:Button name="crew-tab-jobs" text="" class="craft-btn crew-tab" />
+            </ui:VisualElement>
             <ui:ScrollView name="crew-list" class="recipe-list"
+                           vertical-scroller-visibility="Auto"
+                           horizontal-scroller-visibility="Hidden" />
+            <ui:ScrollView name="crew-jobs-list" class="recipe-list hidden"
                            vertical-scroller-visibility="Auto"
                            horizontal-scroller-visibility="Hidden" />
         </ui:VisualElement>

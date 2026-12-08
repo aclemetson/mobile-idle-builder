@@ -237,7 +237,50 @@ namespace MobileIdleBuilder
         {
             var run = Run;
             if (run == null) return;
-            if (CrewRules.DropPosts(run, CrewRules.PosKey(anchorX, anchorY)) > 0) Changed(refresh: false);
+            int key = CrewRules.PosKey(anchorX, anchorY);
+            bool dropped = CrewRules.DropPosts(run, key) > 0;
+            dropped |= CrewPriorities.Remove(run, key);   // C4c: its hauling priority goes with it
+            if (dropped) Changed(refresh: false);
+        }
+
+        /// <summary>
+        /// A building was moved (C4c): its hauling priority follows it to the new anchor. (Workers' posts are not moved here: a move
+        /// has never carried them.) Called by BuildingPlacer.MoveBuilding.
+        /// </summary>
+        public void OnBuildingMoved(int oldX, int oldY, int newX, int newY)
+        {
+            var run = Run;
+            if (run == null) return;
+            int oldKey = CrewRules.PosKey(oldX, oldY), newKey = CrewRules.PosKey(newX, newY);
+            bool prio = CrewPriorities.Move(run, oldKey, newKey);
+            int posts = CrewRules.MovePosts(run.crew, oldKey, newKey);   // the crew follows the building (Opus review)
+            if (posts > 0) Changed();
+            else if (prio) Changed(refresh: false);
+        }
+
+        // ── Hauling priority (C4c) ───────────────────────────────────────────
+
+        /// <summary>The hauling priority of the building anchored at <paramref name="posKey"/> (Normal when none was set).</summary>
+        public CrewPriority GetPriority(int posKey) => CrewPriorities.Get(Run, posKey);
+
+        /// <summary>
+        /// Sets a crew building's hauling priority. Refused (false) for anything that is not a crew building anchored at
+        /// <paramref name="posKey"/>: the Demon and the crew quarters are always Normal. Normal clears the entry.
+        /// </summary>
+        public bool SetPriority(int posKey, CrewPriority p)
+        {
+            var run = Run;
+            if (run == null || !IsLive) return false;
+            if (!TryFindBuilding(posKey / 10000, posKey % 10000, out var found) || found.PosKey != posKey) return false;
+            if (IsQuarters(found)) return false;
+            if (CrewPriorities.Set(run, posKey, p)) Changed(refresh: false);
+            return true;
+        }
+
+        bool IsQuarters(FoundBuilding found)
+        {
+            var so = BuildingOf(_world.EntityManager.GetComponentData<BuildingData>(found.Entity).BuildingType);
+            return so != null && so.id == QuartersId;
         }
 
         /// <summary>True when demolishing one crew quarters still leaves a bed for every worker (the demolish is refused otherwise).</summary>
@@ -515,7 +558,7 @@ namespace MobileIdleBuilder
         /// The buildings transporters carry between: every crew-world building with an output or a recipe input, and the Demon.
         /// Each is a snapshot of its buffers plus its work spot; "running" means a worker of the building's role is posted on it.
         /// </summary>
-        List<CrewHaulBuilding> BuildHaulBuildings()
+        List<CrewHaulBuilding> BuildHaulBuildings(Dictionary<int, string> names = null)
         {
             var list = new List<CrewHaulBuilding>();
             if (!EnsureWorld() || _sync == null) return list;
@@ -535,6 +578,8 @@ namespace MobileIdleBuilder
                 hb.Board.HasSpot = spot >= 0;
                 if (spot >= 0 && CrewNavHost.IsActive) { hb.Board.SpotX = spot % CrewNavHost.Width; hb.Board.SpotY = spot / CrewNavHost.Width; }
                 hb.Board.IsDemon = demon;
+                hb.Board.Priority = demon ? CrewPriority.Normal : CrewPriorities.Get(run, key);
+                if (names != null) names[key] = so != null ? so.DisplayName : "";
                 string role = demon ? null : RoleOf(em, e);
                 if (role != null && run?.crew != null)
                     foreach (var w in run.crew)
@@ -542,6 +587,51 @@ namespace MobileIdleBuilder
                 list.Add(hb);
             }
             return list;
+        }
+
+        /// <summary>
+        /// The Jobs section's view (C4c): the open needs and the transporters' hauls, read from the buildings' buffers and the
+        /// roster's haul mirror (the reservations are rebuilt from the hauls, as the hauler does each tick). Null when not live.
+        /// </summary>
+        public CrewJobView.Model BuildJobView()
+        {
+            var run = Run;
+            if (run == null || !IsLive || _sync == null) return null;
+            var names = new Dictionary<int, string>();
+            var buildings = BuildHaulBuildings(names);
+            var byKey = new Dictionary<int, CrewHaulBuilding>();
+            foreach (var b in buildings) byKey[b.Board.Key] = b;
+
+            var workers = new List<CrewViewWorker>();
+            int number = 0;
+            var em = _world.EntityManager;
+            var transporters = new List<CrewWorkerSaveData>();
+            foreach (var w in run.crew) if (w.role == CrewRules.Transporter) transporters.Add(w);
+            transporters.Sort((a, b) => a.id.CompareTo(b.id));
+            foreach (var w in transporters)
+            {
+                number++;
+                bool hasHaul = w.haulPhase != CrewHaulPhase.None;
+                bool confused = _sync.TryGetAgent(w.id, out var entity) && em.GetComponentData<CrewAgent>(entity).State == CrewAgentState.Confused;
+                int item = hasHaul ? CrewItems.EcsId(w.haulItem) : -1;
+                bool carrying = w.haulPhase == CrewHaulPhase.ToDest;
+                int qty = carrying ? w.haulCarried : w.haulQty;
+                workers.Add(new CrewViewWorker
+                {
+                    Number = number, HasHaul = hasHaul, Carrying = carrying, Confused = confused,
+                    Source = w.haulSource, Dest = w.haulDest, Item = item, Qty = qty,
+                });
+                if (hasHaul && byKey.TryGetValue(w.haulDest, out var dst) && item >= 0)
+                {
+                    var inc = dst.Board.Incoming;
+                    inc[item] = (inc.TryGetValue(item, out int v) ? v : 0) + qty;
+                }
+            }
+            var boards = new List<CrewBoardBuilding>(buildings.Count);
+            foreach (var b in buildings) boards.Add(b.Board);
+            return CrewJobView.Build(boards, Config, workers,
+                key => names.TryGetValue(key, out var n) ? n : Loc.Ui("a building"),
+                id => id >= 0 ? (ItemDatabase.Instance?.Get(id)?.DisplayName ?? "") : "?");
         }
 
         protected override void OnDestroy()
