@@ -25255,7 +25255,7 @@
       "ports": [],
       "placement_rule": "MustBeOnField",
       "compatible_adjacent_categories": [],
-      "compatible_fields": ["Quark", "Lepton", "Neutron", "Photon"],
+      "compatible_fields": ["Quark", "Lepton", "Neutron", "Photon", "Uranium"],
       "entropy_cost": 100,
       "base_max_output_items": 20,
       "base_max_input_items_per_slot": 0,
