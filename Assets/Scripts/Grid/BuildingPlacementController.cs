@@ -425,6 +425,13 @@ namespace MobileIdleBuilder
             var field = FieldGenerator.GetFieldAt(cell.x, cell.y);
             if (field == null) return false;
 
+            // A base ore vein (C2d) stays at its fixed cell.
+            if (!BaseFieldRules.CanMove(FieldGenerator.IsBaseField(cell)))
+            {
+                InventoryPopupController.NotifyWarning(BaseFieldRules.RefusalText());
+                return false;
+            }
+
             if (SaveManager.Instance?.Current?.tutorial?.isActive ?? false)
             {
                 InventoryPopupController.NotifyWarning(FieldMoveTutorialMessage);
@@ -478,7 +485,8 @@ namespace MobileIdleBuilder
         {
             if (b == null || b.placementRule != PlacementRule.MustBeOnField) return null;
             var cells = FootprintCellsOf(origin, size);
-            return cells.TrueForAll(c => FieldGenerator.GetFieldAt(c.x, c.y) != null) ? cells : null;
+            // A base ore vein can't be carried along, so a harvester on one moves on its own.
+            return cells.TrueForAll(c => FieldGenerator.GetFieldAt(c.x, c.y) != null && !FieldGenerator.IsBaseField(c)) ? cells : null;
         }
 
         /// <summary>Every cell of a <paramref name="size"/> footprint anchored at <paramref name="origin"/>, x then y.</summary>

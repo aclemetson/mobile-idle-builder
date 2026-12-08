@@ -136,14 +136,16 @@ namespace MobileIdleBuilder
             if (cooldown != null && cooldown.IsOnCooldown)
                 return false;
 
-            if (!CollectOne(field, instance.transform.position))
+            // A base ore vein in the crew world sells its ore for cash at once (C2d); every other field collects the item.
+            bool sold = BaseFieldRules.PaysCash(MoneyWallet.IsLive(_em), FieldGenerator.IsBaseField(instance.Cell));
+            if (sold ? !SellOne(field, instance.transform.position) : !CollectOne(field, instance.transform.position))
                 return false;
 
             // Tap juice: bounce the wire-mesh and birth a particle burst from the tile.
             instance.GetComponent<FieldWireMesh>()?.TriggerBounce();
             instance.GetComponent<FieldEffect>()?.Burst(TapBurstCount);
 
-            cooldown?.StartCooldown(EffectiveCooldownFor(field.tapCooldownSeconds));
+            cooldown?.StartCooldown(BaseFieldRules.TapCooldown(sold, EffectiveCooldownFor(field.tapCooldownSeconds), BaseFieldRules.VeinCooldown));
             return true;
         }
 
@@ -161,6 +163,26 @@ namespace MobileIdleBuilder
             InventoryPopupController.NotifyAt(item.DisplayName, 1, popupPosition, field.fieldColor);
             TelemetryService.Instance?.NotifyFieldCollected();
             return true;
+        }
+
+        /// <summary>A base vein tap: one ore sold at once for <c>crew_vein_price</c> of its money value (C2d), with a "+$27.84" float.</summary>
+        private bool SellOne(FieldSO field, Vector3 popupPosition)
+        {
+            var item = PickWeightedItem(field);
+            if (item == null) return false;
+            using var money = MoneyWallet.CreateQuery(_em);
+            double paid = SellOre(money, item, BaseFieldRules.VeinPrice);
+            if (paid <= 0d) return false;
+            InventoryPopupController.NotifyTextAt("+" + MoneyFormat.Cents(paid), popupPosition, field.fieldColor);
+            TelemetryService.Instance?.NotifyFieldCollected();
+            return true;
+        }
+
+        /// <summary>Pays one ore into Money and Lifetime at <paramref name="veinPrice"/> x its money value. Returns the $ paid (0 = no money value).</summary>
+        internal static double SellOre(EntityQuery moneyQuery, ItemSO item, float veinPrice)
+        {
+            double pay = BaseFieldRules.TapPayout(item != null ? item.moneyValue : 0d, veinPrice);
+            return pay > 0d && MoneyWallet.Earn(moneyQuery, pay) ? pay : 0d;
         }
 
         // ----------------------------------------------------------------

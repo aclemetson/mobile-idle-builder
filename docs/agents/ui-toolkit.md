@@ -2,7 +2,7 @@
 
 **Scope:** How the runtime UI is structured and how to add a panel without falling into the known traps. Read before any UI/UXML/USS work.
 
-> Verified against: `deea0a4`, 2026-06-11; back-button rule 2026-10-31 (#205); Recipes tab groups by output item 2026-11-07 (#336); Entropy Surge offer 2026-11-11; building edit mode 2026-11-17, field move 2026-11-25 (#542); conveyor tracing + `TapGesture` 2026-11-17; Statistics stored-value row 2026-11-19; landscape side sheets + PanelDock 2026-11-19; player name card 2026-11-23; PvE tournaments (TournamentService) 2026-11-23; Settings > Accessibility (text size) 2026-12-05; dialogue text reveal + Text speed 2026-12-07 (#809). If code contradicts this doc, trust the code and update this doc. Managers removed (C1), 2026-12-08.
+> Verified against: `deea0a4`, 2026-06-11; back-button rule 2026-10-31 (#205); Recipes tab groups by output item 2026-11-07 (#336); Entropy Surge offer 2026-11-11; building edit mode 2026-11-17, field move 2026-11-25 (#542); conveyor tracing + `TapGesture` 2026-11-17; Statistics stored-value row 2026-11-19; landscape side sheets + PanelDock 2026-11-19; player name card 2026-11-23; PvE tournaments (TournamentService) 2026-11-23; Settings > Accessibility (text size) 2026-12-05; dialogue text reveal + Text speed 2026-12-07 (#809). If code contradicts this doc, trust the code and update this doc. Managers removed (C1), 2026-12-08; Crew panel (C2d), 2026-12-08.
 
 ## The one true document
 
@@ -212,6 +212,15 @@ The Accessibility section of `settings-panel` (`HUDSettingsSubController`) holds
 - Tokens (`DialogueTokens.Resolve`) are resolved before the reveal. The label text is rebuilt only when the visible count changes.
 - The first tap on `btn-dialogue-next` or on the box while a line appears shows the whole line; only the button then advances (the box tap never advances, the blocker does nothing). Instant = the old behaviour. Highlight, action and the line sound still fire when the line starts.
 - `TextReveal.PauseFor` is the one punctuation-pause table for every language. Covered by `TextRevealTests`.
+
+## Crew panel, payday wheel and inspector Crew section (crew world, C2d)
+
+All in `GameHUD.uxml` / `GameHUD.uss` (the only HUD loaded at runtime; rules at the end of the file under "Crew panel, payday wheel...").
+- **Tile:** `btn-crew` in the drawer grid (the `Managers` person glyph, caption "Crew"), hidden until `CrewPanelSubController` sees the crew world live and the save loaded (`CrewText.TileVisible`, polled every 0.25 s). Opens `crew-panel` (a `slide-panel`, in `_allPanels`, closes with `btn-close-crew`).
+- **Panel:** `crew-header` (four `crew-stat` cells that wrap: `crew-money`, `crew-payroll`, `crew-net`, `crew-beds`), `crew-strike-banner` (hidden unless someone strikes), then the `crew-list` ScrollView built in code: a **Hire** row per hireable role (salary at L1, count hired, Hire button, the refusal reason in words under it when disabled) and the roster (role + level, salary or "On strike", a post button that selects and pans to the building via `HUDController.FocusCrewBuilding`, Promote with its fee, Retrain with a role picker, Fire behind `ConfirmPrompt`). Buttons go through `ListTapRouter`; the list rebuilds only when its key changes and never mid-press. No fixed heights: rows wrap.
+- **Payday wheel:** `payday-wheel` (`PaydayWheel`, a Painter2D `[UxmlElement]` ring with the seconds in `payday-wheel__label`), on the left edge under the drawer handle (`top: 160px`). Shown once the crew world is live and the payroll is above 0 (`CrewText.WheelVisible`), hidden while any menu is open (`HUDController.MenuOpen`). A payday that strikes someone flashes it red for 1.5 s (`CrewService.OnPayday`).
+- **Inspector Crew section** (`HUDBuildingInspectorSubController.AddCrewSection`, in `inspector-recipes`, crew-world buildings only): the role needed now (`CrewText.NeededRole`: the recipe's `crewRole`, so the Materials Forge says Smelter on iron oxide and Forger on steel), the work multiplier ("x2.0" or "stopped: no smelter / on strike / no recipe", `CrewText.WorkText`), two `crew-slot` rows (worker and level or "empty", each with Unassign), **Hire into this slot** (hire + post in one tap, `CrewService.HireInto`) with its reason line, and **Assign idle worker (N)**. Every row is always present, so the section never changes height (no layout bounce). Crew quarters show their beds.
+- Tests: `CrewPanelTests` (including the UXML element lookups).
 
 ## Player-facing text (localization)
 

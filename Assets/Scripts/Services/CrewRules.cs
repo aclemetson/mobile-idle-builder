@@ -258,6 +258,42 @@ namespace MobileIdleBuilder
             return CrewResult.Ok;
         }
 
+        /// <summary>How many workers hold a post on the building anchored at <paramref name="posKey"/>.</summary>
+        public static int SlotsUsed(IReadOnlyList<CrewWorkerSaveData> roster, int posKey)
+        {
+            int n = 0;
+            if (roster != null)
+                foreach (var w in roster) if (w.postPosKey == posKey) n++;
+            return n;
+        }
+
+        /// <summary>The workers with no post and the given role, oldest first (the ones "Assign idle worker" can pick).</summary>
+        public static List<CrewWorkerSaveData> IdleOfRole(IReadOnlyList<CrewWorkerSaveData> roster, string role)
+        {
+            var list = new List<CrewWorkerSaveData>();
+            if (roster != null)
+                foreach (var w in roster) if (w.postPosKey == NoPost && w.role == role) list.Add(w);
+            list.Sort((a, b) => a.id.CompareTo(b.id));
+            return list;
+        }
+
+        /// <summary>
+        /// Hire into a slot: hires a worker of <paramref name="role"/> and posts it on the building anchored at
+        /// <paramref name="posKey"/> in one step. Refused, and nothing changes, when the building needs another role
+        /// (<paramref name="buildingRole"/> null = no jobs), its slots are full, or the hire itself is refused.
+        /// </summary>
+        public static CrewResult HireInto(CrewConfig c, CurrentRunData run, int quarters, double money, string role,
+                                          int posKey, string buildingRole, out CrewWorkerSaveData worker)
+        {
+            worker = null;
+            if (string.IsNullOrEmpty(buildingRole) || role != buildingRole) return CrewResult.WrongRole;
+            if (SlotsUsed(run.crew, posKey) >= c.SlotsPerBuilding) return CrewResult.SlotsFull;
+            var r = Hire(c, run, quarters, money, role, out worker);
+            if (r != CrewResult.Ok) return r;
+            worker.postPosKey = posKey;
+            return CrewResult.Ok;
+        }
+
         /// <summary>Dismisses a worker, freeing the bed. No refund.</summary>
         public static CrewResult Fire(CurrentRunData run, int id)
         {

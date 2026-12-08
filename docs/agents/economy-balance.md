@@ -237,6 +237,17 @@ Worked example: hire 2 miners and 1 smelter from the $2,000 seed. Payroll = 15 +
 
 Opening (settled 2026-12-08, Opus review): Ore Prospecting is free, so the run opens mining the starting ores, selling them at the Demon from the $2,000 seed, and the first paid research is Base Metals at $58,300. This is the sim's opening (about 41 min to cash and goods for Base Metals); C10 re-tunes it.
 
+## Base ore veins and net income (C2d, 2026-12-08)
+
+The way out of a cash crunch, and the readout that says whether the crew pays for itself.
+
+| Rule | Value |
+|---|---|
+| Base veins | `site_foundry.base_fields` in `game_data.json`: **hematite (6, 8), coal (9, 8), quartz sand (12, 8)**, inside the Grid Expansion level 0 area (x/y 3-16), always present from the start of a run. No harvester on them up front; a Metal Harvester can still go on one. They can't be moved or removed (`BaseFieldRules`) |
+| Tap | the ordinary field tap (its cooldown, research and prestige reductions included) sells one ore at once for `crew_vein_price` (0.8) x its `money_value` into `Money` and `Lifetime`, with a "+$27.84" float: hematite $27.84, coal $34.00, silica $24.00. Other crew-world fields collect the item as before. Item stars and Appraisal are not applied |
+| Rate | a base vein tapped for cash in the crew world waits `crew_vein_cooldown` **30 s** (not its field's 3 s, and tap-speed research doesn't shorten it), so the three veins give **6 taps a minute**, the sandbox rate: about $170 a minute, enough to cover a short payday (a 3-worker crew costs $55) but not an income that skips the crew (Opus review: at 3 s it was about $1,700 a minute, Base Metals in 35 min of tapping) |
+| Net income | `CrewLedger` (in memory, run-scoped, resets on load): money earned in each payday window (the rise in `CrewMoney.Lifetime`; the seed grant and refunds don't count) minus the payroll paid at its end, **averaged over the last 5 paydays, shown per minute** in the Crew panel. A dash until the first payday |
+
 ## Managers (retired in C1, 2026-12)
 
 The hireable managers (8 crew, hire + star tiers, a 20,925✦ sink at most) are gone: the `managers` block left `game_data.json`, and every ✦ a save had spent on them was refunded once on load (`ManagerRetirement.Migrate`, see `save-system.md`). The prestige shop is now the only ✦ sink. `scripts/prestige_plan.py` keeps an extra income multiplier column at 1.0 for every run; its pre-C1 values were 1.2-1.6x (runs 3-9) and 2.0x (run 10 on), so pacing from run 7 on is longer until the balance PR that follows C1.

@@ -30,6 +30,7 @@ namespace MobileIdleBuilder
         private HUDBannerController                 _banner;
         private PrestigeShopSubController           _prestigeShop;
         private EvolutionSubController              _evolution;
+        private CrewPanelSubController              _crew;
         private StatsSubController                  _stats;
         private EntropySurgeOfferController         _surgeOffer;
         private PlayerNamePromptController          _namePrompt;
@@ -64,7 +65,7 @@ namespace MobileIdleBuilder
         private VisualElement _recipePanel, _buildingsPanel, _codexPanel,
                               _researchPanel, _upgradesPanel, _prestigePanel,
                               _achievementsPanel, _tournamentPanel,
-                              _shopPanel, _settingsPanel, _rewardsPanel, _worldsPanel, _megastructurePanel, _statsPanel, _evolutionPanel;
+                              _shopPanel, _settingsPanel, _rewardsPanel, _worldsPanel, _megastructurePanel, _statsPanel, _evolutionPanel, _crewPanel;
         private VisualElement[] _allPanels;
 
         // ---- Panel content ----
@@ -123,6 +124,7 @@ namespace MobileIdleBuilder
             _banner      = GetComponent<HUDBannerController>();
             _prestigeShop = GetComponent<PrestigeShopSubController>();
             _evolution    = GetComponent<EvolutionSubController>() ?? gameObject.AddComponent<EvolutionSubController>();
+            _crew         = GetComponent<CrewPanelSubController>() ?? gameObject.AddComponent<CrewPanelSubController>();
             _megastructure = GetComponent<MegastructureSubController>();
             _daily        = GetComponent<DailyEventsSubController>();
             // Added in code (not the scene) so the Free Rewards panel works without manual wiring.
@@ -200,6 +202,7 @@ namespace MobileIdleBuilder
             _banner?.Init(root);
             _prestigeShop?.Init(root, this);
             _evolution?.Init(root, this);
+            _crew?.Init(root, this);
             _stats?.Init(root, this);
             _megastructure?.Init(root, this);
             _daily?.Init(root, this);
@@ -353,6 +356,7 @@ namespace MobileIdleBuilder
             _researchPanel     = root.Q("research-panel");
             _upgradesPanel     = root.Q("upgrades-panel");
             _evolutionPanel    = root.Q("evolution-panel");
+            _crewPanel         = root.Q("crew-panel");
             _statsPanel        = root.Q("stats-panel");
             _megastructurePanel = root.Q("megastructure-panel");
             _rewardsPanel      = root.Q("rewards-panel");
@@ -367,7 +371,7 @@ namespace MobileIdleBuilder
             {
                 _recipePanel, _buildingsPanel, _codexPanel,
                 _researchPanel, _upgradesPanel, _statsPanel, _megastructurePanel, _rewardsPanel, _achievementsPanel, _tournamentPanel, _prestigePanel,
-                _shopPanel, _settingsPanel, _worldsPanel, _evolutionPanel
+                _shopPanel, _settingsPanel, _worldsPanel, _evolutionPanel, _crewPanel
             };
 
             // Panel content
@@ -409,6 +413,7 @@ namespace MobileIdleBuilder
             root.Q<Button>("btn-research").clicked     += OpenResearchPanel;
             root.Q<Button>("btn-upgrades").clicked     += () => TryOpenPanel(OpenUpgradesPanel);
             root.Q<Button>("btn-evolution")?.RegisterCallback<ClickEvent>(_ => TryOpenPanel(OpenEvolutionPanel));
+            root.Q<Button>("btn-crew")?.RegisterCallback<ClickEvent>(_ => TryOpenPanel(OpenCrewPanel));
             root.Q<Button>("btn-stats")?.RegisterCallback<ClickEvent>(_ => TryOpenPanel(OpenStatsPanel));
             root.Q<Button>("btn-megastructure")?.RegisterCallback<ClickEvent>(_ => TryOpenPanel(OpenMegastructurePanel));
             // Free Rewards (rewarded ads) — nav button hidden by ApplyFeatureFlagGates when ads.enabled is off.
@@ -432,6 +437,7 @@ namespace MobileIdleBuilder
             root.Q<Button>("btn-close-research").clicked     += () => SetElementVisible(_researchPanel,     false);
             root.Q<Button>("btn-close-upgrades").clicked     += () => SetElementVisible(_upgradesPanel,     false);
             root.Q<Button>("btn-close-evolution")?.RegisterCallback<ClickEvent>(_ => SetElementVisible(_evolutionPanel, false));
+            root.Q<Button>("btn-close-crew")?.RegisterCallback<ClickEvent>(_ => SetElementVisible(_crewPanel, false));
             root.Q<Button>("btn-close-stats")?.RegisterCallback<ClickEvent>(_ => SetElementVisible(_statsPanel, false));
             root.Q<Button>("btn-close-megastructure")?.RegisterCallback<ClickEvent>(_ => SetElementVisible(_megastructurePanel, false));
             var btnCloseRewards = root.Q<Button>("btn-close-rewards");
@@ -515,6 +521,28 @@ namespace MobileIdleBuilder
             CloseAllPanels();
             _evolution?.Refresh();
             SetElementVisible(_evolutionPanel, true);
+        }
+
+        private void OpenCrewPanel()
+        {
+            CloseAllPanels();
+            _crew?.Open();
+            SetElementVisible(_crewPanel, true);
+        }
+
+        /// <summary>
+        /// Crew panel, tapping a posted worker (C2d): closes the menus, pans the camera to the crew building anchored at
+        /// <paramref name="posKey"/> (x * 10000 + y) and opens its inspector.
+        /// </summary>
+        public void FocusCrewBuilding(int posKey)
+        {
+            var crew = CrewService.Instance;
+            if (crew == null || !crew.TryFindBuilding(posKey / 10000, posKey % 10000, out var found)) return;
+            CloseAllPanels();
+            var grid = FindAnyObjectByType<GridRenderer>();
+            float cs = grid != null ? grid.CellSize : 1f;
+            FindAnyObjectByType<CameraController>()?.PanTo(new Vector3((posKey / 10000) * cs, 0f, (posKey % 10000) * cs));
+            ShowBuildingInspector(found.Entity, crew.BuildingNameAt(posKey) ?? Loc.Ui("Building"));
         }
 
         private void OpenStatsPanel()

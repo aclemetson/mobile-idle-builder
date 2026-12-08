@@ -524,7 +524,99 @@ namespace MobileIdleBuilder
                 if (!_em.HasComponent<AtpSource>(_inspectorEntity))   // an ATP harvester stores nothing
                     AddStorageUpgradeSection(_inspectorEntity, buildingSO, buildingData);
                 AddInputUpgradeSection(_inspectorEntity, buildingSO, buildingData);
+                AddCrewSection(buildingSO, buildingCellX, buildingCellY);
             }
+        }
+
+        // ── Crew UI (crew world, C2d) ─────────────────────────────────────────
+
+        /// <summary>
+        /// Crew-world buildings: the role this building needs now, its job slots (worker and level, or "empty", each with
+        /// Unassign), the work multiplier ("x2.0" or why it is stopped), Hire into this slot (hire + post in one tap) and
+        /// Assign idle worker. Crew quarters show their beds. Every row is always present, so the section never changes
+        /// height between refreshes (no layout bounce). Rules: <see cref="CrewRules"/>; words: <see cref="CrewText"/>.
+        /// </summary>
+        private void AddCrewSection(BuildingSO so, int cellX, int cellY)
+        {
+            var crew = CrewService.Instance;
+            if (so == null || crew == null || cellX < 0 || so.world != WorldGate.Engineering || !crew.IsLive) return;
+            if (!crew.TryFindBuilding(cellX, cellY, out var found)) return;
+            var cfg = crew.Config;
+
+            AddInspectorRow(_inspectorRecipes, Loc.Ui("—— Crew ——"));
+            if (so.id == CrewService.QuartersId)
+            {
+                AddInspectorRow(_inspectorRecipes, Loc.Ui("Beds: {0} here, {1} in all, {2} in use.", cfg.BedsPerQuarters, crew.Beds, crew.Roster.Count));
+                return;
+            }
+            if (!_em.HasComponent<RecipeProcessData>(_inspectorEntity) && !_em.HasComponent<CollectorData>(_inspectorEntity)) return;
+
+            int posKey = found.PosKey;
+            string role = found.Role;
+            var onBuilding = new List<CrewWorkerSaveData>();
+            bool strikers = false;
+            foreach (var w in crew.Roster)
+                if (w.postPosKey == posKey) { onBuilding.Add(w); strikers |= w.striking; }
+
+            AddInspectorRow(_inspectorRecipes, CrewText.NeededRole(role));
+            AddInspectorRow(_inspectorRecipes, Loc.Ui("Work: {0}", CrewText.WorkText(CrewRules.WorkUnits(cfg, onBuilding, role), role, strikers)));
+
+            for (int i = 0; i < cfg.SlotsPerBuilding; i++)
+            {
+                var worker = i < onBuilding.Count ? onBuilding[i] : null;
+                var row = _ui.Take<VisualElement>(_inspectorRecipes, "crew-slot-" + i);
+                row.AddToClassList("crew-slot");
+                _ui.Label(row, "name", Loc.Ui("Slot {0}: {1}", i + 1, CrewText.SlotText(worker)), "recipe-inputs");
+                var un = _ui.Take<Button>(row, "unassign");
+                if (un.text != Loc.Ui("Unassign")) un.text = Loc.Ui("Unassign");
+                un.AddToClassList("craft-btn");
+                un.SetEnabled(worker != null);
+                int id = worker != null ? worker.id : -1;
+                ListTapRouter.Register(_inspectorRecipes, un, () =>
+                {
+                    CrewService.Instance?.Unassign(id);
+                    RefreshInspectorContent();
+                });
+            }
+
+            // Hire into this slot: the main way to hire.
+            var why = role == null ? CrewResult.WrongRole : crew.CanHireInto(role, posKey);
+            var hire = _ui.Take<Button>(_inspectorRecipes, "crew-hire");
+            string hireText = role == null ? Loc.Ui("Hire into this slot") : Loc.Ui("Hire {0} into this slot", CrewText.RoleName(role).ToLowerInvariant());
+            if (hire.text != hireText) hire.text = hireText;
+            hire.AddToClassList("craft-btn");
+            hire.SetEnabled(why == CrewResult.Ok);
+            string hireRole = role;
+            ListTapRouter.Register(_inspectorRecipes, hire, () =>
+            {
+                var c = CrewService.Instance;
+                if (c == null || hireRole == null) return;
+                var r = c.HireInto(hireRole, posKey, out _);
+                if (r != CrewResult.Ok) InventoryPopupController.NotifyWarning(CrewText.Reason(r));
+                else SaveManager.Instance?.SaveLocal();
+                RefreshInspectorContent();
+            });
+            AddInspectorRow(_inspectorRecipes, why == CrewResult.Ok
+                ? Loc.Ui("Hires one and posts it here.")
+                : (role == null ? CrewText.Reason(CrewResult.WrongRole) : CrewText.Reason(why)));
+
+            // Assign idle worker: the oldest unassigned worker of the right role.
+            var idle = role == null ? new List<CrewWorkerSaveData>() : CrewRules.IdleOfRole(crew.Roster, role);
+            var assign = _ui.Take<Button>(_inspectorRecipes, "crew-assign");
+            string assignText = Loc.Ui("Assign idle worker ({0})", idle.Count);
+            if (assign.text != assignText) assign.text = assignText;
+            assign.AddToClassList("craft-btn");
+            assign.SetEnabled(idle.Count > 0 && onBuilding.Count < cfg.SlotsPerBuilding);
+            ListTapRouter.Register(_inspectorRecipes, assign, () =>
+            {
+                var c = CrewService.Instance;
+                if (c == null || hireRole == null) return;
+                var list = CrewRules.IdleOfRole(c.Roster, hireRole);
+                if (list.Count == 0) return;
+                var r = c.Assign(list[0].id, posKey);
+                if (r != CrewResult.Ok) InventoryPopupController.NotifyWarning(CrewText.Reason(r));
+                RefreshInspectorContent();
+            });
         }
 
         // ── Power UI ──────────────────────────────────────────────────────────

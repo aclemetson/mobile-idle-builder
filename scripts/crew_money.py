@@ -6,7 +6,7 @@ bonus (+30% per chain step) come from the owner decisions in tasks/feature-metal
 
 What it writes into Assets/Data/game_data.json (all derived, so never edit them by hand):
 
-    game_config.crew_money_scale / crew_depth_bonus / crew_seed_grant / crew_prestige_conv   the four constants
+    game_config.crew_money_scale / crew_depth_bonus / crew_seed_grant / crew_prestige_conv   the five constants
     items[].money_value      for every item a crew recipe makes or takes:
                              base_sell_value / crew_money_scale x (1 + crew_depth_bonus) ^ depth
                              depth = 0 for an item no crew recipe with inputs makes (ores, silica, coal, ecosystem),
@@ -35,6 +35,8 @@ CONFIG = {
     "crew_depth_bonus": 0.3,         # +30% per chain step
     "crew_seed_grant": 2000,         # $ once per run
     "crew_prestige_conv": 3000,      # e of net worth per $ of lifetime money
+    "crew_vein_price": 0.8,          # a base vein tap sells one ore at this share of its money_value (C2d)
+    "crew_vein_cooldown": 30,        # s between taps of one base vein in the crew world: 3 veins = 6 taps a minute (the sandbox)
 }
 
 # The sim's $ table (crew_sim.py BUILD_COST): harvester, alloy forge (placeholder for the Materials Forge until C3

@@ -33,6 +33,8 @@ MonoBehaviour:
   crewDepthBonus: 0.3
   crewSeedGrant: 2000
   crewPrestigeConv: 3000
+  crewVeinPrice: 0.8
+  crewVeinCooldown: 30
   crewPaydaySeconds: 60
   crewSalaryGrowth: 1.25
   crewPromoPaydays: 10

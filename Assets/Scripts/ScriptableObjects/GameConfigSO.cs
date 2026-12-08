@@ -61,6 +61,10 @@ namespace MobileIdleBuilder
         public int crewSeedGrant = 2000;
         [Tooltip("Net worth (entropy) per $ of lifetime money.")]
         public float crewPrestigeConv = 3000f;
+        [Tooltip("A base ore vein tap sells one ore at this share of its money_value (C2d).")]
+        public float crewVeinPrice = 0.8f;
+        [Tooltip("Seconds between taps of one base vein in the crew world (C2d). 30 s x 3 veins = 6 taps a minute, the sandbox rate; cash for a crunch, not an income.")]
+        public float crewVeinCooldown = 30f;
 
         [Header("Crew payroll (C2c)")]
         [Tooltip("Seconds of factory time between paydays.")]
