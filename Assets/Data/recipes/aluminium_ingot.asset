@@ -19,13 +19,13 @@ MonoBehaviour:
   tier: 4
   category: 6
   inputs:
-  - item: {fileID: 11400000, guid: 08a42bc6878841e45b2c34dc6d240484, type: 2}
-    quantity: 2
+  - item: {fileID: 11400000, guid: 0f60eaa0308529e4d804e2e04b140998, type: 2}
+    quantity: 1
   neutronAdjustment: []
   outputItem: {fileID: 11400000, guid: e55206a266b6ab64d8c01038f32ad411, type: 2}
   outputQuantity: 1
   byproducts: []
-  baseCraftTime: 240
+  baseCraftTime: 120
   manualCraftTime: 0
   collectorSeconds: 0
   atpPerMinute: 0
@@ -38,7 +38,7 @@ MonoBehaviour:
   powerCostIsDynamic: 0
   fixedPowerCostEV: 0
   validBuildings:
-  - {fileID: 11400000, guid: d204cf5b07a4a09479660d498daf5e79, type: 2}
+  - {fileID: 11400000, guid: aaa2a4bc235e7654998e7a8339513fba, type: 2}
   canCraftManually: 0
   knownFromStart: 0
   requiredResearch: {fileID: 11400000, guid: cb2a1a0069313204aa80255a12b3e9ac, type: 2}

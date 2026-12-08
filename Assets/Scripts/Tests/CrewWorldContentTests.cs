@@ -7,7 +7,7 @@ namespace MobileIdleBuilder.Tests
 {
     /// <summary>
     /// C2a (2026-12-08): one crew world, Engineering, from ore to the Dyson Sphere. Ores are mined on its own site
-    /// (site_foundry), the Materials Forge smelts them, and its research is one chain from Ore Prospecting to
+    /// (site_foundry), the metalworking buildings smelt them, and its research is one chain from Ore Prospecting to
     /// Metamaterials, then Circuitry onwards. Run Import Game Data first.
     /// </summary>
     [TestFixture]
@@ -15,6 +15,7 @@ namespace MobileIdleBuilder.Tests
     {
         ResearchSO[] _research;
         BuildingSO[] _buildings;
+        static readonly string[] CrewBuildingIds = { "roaster", "blast_furnace", "rolling_mill", "electrolysis_cell", "alloy_forge", "fab" };
 
         [OneTimeSetUp]
         public void Load()
@@ -93,18 +94,19 @@ namespace MobileIdleBuilder.Tests
         public void CrewBuildings_MineAndSmelt_WithoutPower()
         {
             var harvester = _buildings.Single(b => b.id == "metal_harvester");
-            var forge     = _buildings.Single(b => b.id == "materials_forge");
-            foreach (var b in new[] { harvester, forge })
+            foreach (var b in new[] { harvester }.Concat(_buildings.Where(x => CrewBuildingIds.Contains(x.id))))
             {
                 Assert.AreEqual(WorldGate.Engineering, b.world, b.id);
                 Assert.IsFalse(b.requiresPower, $"{b.id}: generators are Physics-only");
             }
             Assert.AreEqual(WorldGate.Engineering, _buildings.Single(b => b.id == "component_fabricator").world);
             CollectionAssert.Contains(harvester.compatibleFields, "Ore");
-            var forged = forge.supportedRecipes.Select(r => r.outputItem.id).ToList();
-            foreach (var id in new[] { "iron_oxide", "steel", "aluminium_ingot", "copper_wire", "titanium_alloy",
-                                       "carbon_fiber", "semiconductor_wafer", "aerogel", "superconductor", "metamaterial" })
-                CollectionAssert.Contains(forged, id, $"the Materials Forge makes {id}");
+            var made = _buildings.Where(x => CrewBuildingIds.Contains(x.id))
+                .SelectMany(x => x.supportedRecipes).Select(r => r.outputItem.id).ToList();
+            foreach (var id in new[] { "iron_oxide", "pig_iron", "steel", "alumina", "aluminium_ingot", "copper_cathode", "copper_wire",
+                                       "titanium_alloy", "carbon_fiber", "metallurgical_silicon", "semiconductor_wafer", "aerogel",
+                                       "superconductor", "metamaterial" })
+                CollectionAssert.Contains(made, id, $"the six metalworking buildings make {id}");
         }
 
         [Test]

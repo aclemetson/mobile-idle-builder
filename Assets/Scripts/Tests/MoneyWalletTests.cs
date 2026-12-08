@@ -458,11 +458,11 @@ namespace MobileIdleBuilder.Tests
             var hematite = Resources.Load<ItemSO>("Items/hematite");
             var steel = Resources.Load<ItemSO>("Items/steel");
             Assert.IsNotNull(hematite); Assert.IsNotNull(steel);
-            // depth 0: base / scale.   steel = 3 iron oxide (hematite x2, depth 1) + coal: depth 2.
+            // depth 0: base / scale.   steel = 1 pig iron (3 iron oxide (hematite x2, depth 1) + coal: depth 2): depth 3.
             Assert.AreEqual(hematite.baseSellValue / cfg.crewMoneyScale, hematite.moneyValue, 1e-3f);
-            Assert.AreEqual(steel.baseSellValue / cfg.crewMoneyScale * Mathf.Pow(1.3f, 2), steel.moneyValue, 0.01f);
+            Assert.AreEqual(steel.baseSellValue / cfg.crewMoneyScale * Mathf.Pow(1.3f, 3), steel.moneyValue, 0.01f);
             Assert.AreEqual(34.8f, hematite.moneyValue, 0.01f);
-            Assert.AreEqual(1401.01f, steel.moneyValue, 0.05f);
+            Assert.AreEqual(1821.31f, steel.moneyValue, 0.05f);
         }
 
         [Test]
@@ -480,7 +480,12 @@ namespace MobileIdleBuilder.Tests
 
             var buildings = Resources.Load<BuildingDatabaseSO>("BuildingDatabase").allBuildings.Where(b => b != null).ToArray();
             Assert.AreEqual(300, buildings.Single(b => b.id == "metal_harvester").moneyCost);
-            Assert.AreEqual(4000, buildings.Single(b => b.id == "materials_forge").moneyCost);
+            Assert.AreEqual(1500, buildings.Single(b => b.id == "roaster").moneyCost);
+            Assert.AreEqual(3000, buildings.Single(b => b.id == "blast_furnace").moneyCost);
+            Assert.AreEqual(4000, buildings.Single(b => b.id == "rolling_mill").moneyCost);
+            Assert.AreEqual(6000, buildings.Single(b => b.id == "electrolysis_cell").moneyCost);
+            Assert.AreEqual(15000, buildings.Single(b => b.id == "alloy_forge").moneyCost);
+            Assert.AreEqual(20000, buildings.Single(b => b.id == "fab").moneyCost);
             Assert.AreEqual(30000, buildings.Single(b => b.id == "component_fabricator").moneyCost);
         }
 

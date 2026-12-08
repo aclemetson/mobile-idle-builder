@@ -148,6 +148,18 @@ namespace MobileIdleBuilder
             building != null && !building.IsFixedSink;
 
         /// <summary>
+        /// The catalogue entry for a saved building id. An id the database no longer has (the Materials Forge, split into
+        /// six buildings in C3) is skipped with one warning: no entity, no occupancy, no exception.
+        /// </summary>
+        internal static bool TryFindEntry(Dictionary<int, BuildingPlacementController.BuildingEntry> lookup, int buildingId,
+                                          out BuildingPlacementController.BuildingEntry entry)
+        {
+            if (lookup.TryGetValue(buildingId, out entry)) return true;
+            GameLogger.Warning($"[GridSaveService] buildingId {buildingId} not in availableBuildings — skipped.");
+            return false;
+        }
+
+        /// <summary>
         /// A saved building that no longer fits anywhere near its old anchor (its footprint grew) is
         /// dropped and its placement cost returned, so the player loses nothing. Every LoadGrid caller
         /// runs after ECSLoadBridge.ApplyLoadedSave has copied the currency into ECS (SaveApplied is only
@@ -520,11 +532,8 @@ namespace MobileIdleBuilder
 
                 foreach (var bsd in grid.buildings)
                 {
-                    if (!buildingLookup.TryGetValue(bsd.buildingId, out var entry))
-                    {
-                        GameLogger.Warning($"[GridSaveService] buildingId {bsd.buildingId} not in availableBuildings — skipped.");
+                    if (!TryFindEntry(buildingLookup, bsd.buildingId, out var entry))
                         continue;
-                    }
 
                     if (!IsRestorable(entry.building))
                     {

@@ -128,12 +128,13 @@ namespace MobileIdleBuilder.Tests
         // ── Inspector: needed role and work text ─────────────────────────────
 
         [Test]
-        public void MaterialsForge_NeedsASmelterOnIronOxide_AndAForgerOnSteel()
+        public void Roaster_NeedsASmelterOnIronOxide_AndTheRollingMillAForgerOnSteel()
         {
-            var forge = Resources.Load<BuildingDatabaseSO>("BuildingDatabase").allBuildings
-                .Single(b => b != null && b.id == "materials_forge");
-            var ironOxide = forge.supportedRecipes.First(r => r.outputItem != null && r.outputItem.id == "iron_oxide");
-            var steel     = forge.supportedRecipes.First(r => r.outputItem != null && r.outputItem.id == "steel");
+            var all = Resources.Load<BuildingDatabaseSO>("BuildingDatabase").allBuildings;
+            var roaster = all.Single(b => b != null && b.id == "roaster");
+            var mill    = all.Single(b => b != null && b.id == "rolling_mill");
+            var ironOxide = roaster.supportedRecipes.First(r => r.outputItem != null && r.outputItem.id == "iron_oxide");
+            var steel     = mill.supportedRecipes.First(r => r.outputItem != null && r.outputItem.id == "steel");
             Assert.AreEqual("Needs: Smelter", CrewText.NeededRole(ironOxide.crewRole));
             Assert.AreEqual("Needs: Forger",  CrewText.NeededRole(steel.crewRole));
             StringAssert.Contains("set a recipe", CrewText.NeededRole(null));

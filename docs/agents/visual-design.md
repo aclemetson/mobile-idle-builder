@@ -178,7 +178,7 @@ Particles, elements and isotopes are small animated energy constructs that show 
 its menu icon tile on the belt (a camera-facing quad, `CreateItemTile`). Approved via Blender mockups
 (`scripts/belt_particles/mockup_blender.py`, `scripts/belt_items/mockup_atoms.py`; renders gitignored), then built
 in code like the buildings. Biology's 19 products have soft-body looks since 2026-12-06 (see "Biology items" below). Still
-planned (2026-11-18, not built yet): Materials Forge alloys and components as small material samples / devices; they get a
+planned (2026-11-18, not built yet): metalworking alloys and components as small material samples / devices; they get a
 Blender mockup first.
 
 **Energy-construct look (2026-11-29, `scripts/physics_energy/mockup_particles.py`):** Physics particles and atoms
@@ -484,7 +484,7 @@ door fixtures and a flare on the production tick (DROP in `RecipeProcessData.Pro
   central bulb (`AtomNucleusMeshBuilder` + AtomGenerator shader) with two smaller satellite lobes fused
   to it; the cluster tumbles slowly; a bond flare on each synthesis. Central bulb on the host so it keeps
   power/hover tints.
-- **Materials Forge — "crucible"** (`MaterialsForgeStructure`, 1×1): a rounded steel furnace block
+- **Alloy Forge — "crucible"** (`MaterialsForgeStructure`, structure kind `MaterialsForge`, 1×1; the old Materials Forge, which C3 split into six buildings, and the Alloy Forge is its successor; the Roaster, Blast Furnace, Rolling Mill, Electrolysis Cell and Fab use the placeholder cube until their looks arrive): a rounded steel furnace block
   (`RoundedBoxMeshBuilder`) with an orange heat crown and a shimmering molten pool on top; on each forge a
   white-hot ingot rises from the pool and cools to steel, with a body flare.
 - **Component Fabricator — "precision core"** (`ComponentFabricatorStructure`, 1×1, endgame): a sleek

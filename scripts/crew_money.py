@@ -27,7 +27,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gamedata_edit import GameData  # noqa: E402
 
 CREW_WORLD = "world_engineering"
-CREW_BUILDINGS = {"metal_harvester", "materials_forge", "component_fabricator"}
+CREW_BUILDINGS = {"metal_harvester", "roaster", "blast_furnace", "rolling_mill", "electrolysis_cell", "alloy_forge", "fab",
+                  "component_fabricator"}
 
 # The four constants (game_config keys) and their defaults.
 CONFIG = {
@@ -39,10 +40,12 @@ CONFIG = {
     "crew_vein_cooldown": 30,        # s between taps of one base vein in the crew world: 3 veins = 6 taps a minute (the sandbox)
 }
 
-# The sim's $ table (crew_sim.py BUILD_COST): harvester, alloy forge (placeholder for the Materials Forge until C3
-# splits it) and assembly line (the Component Fabricator).
+# The sim's $ table (crew_sim.py BUILD_COST): harvester, the six metalworking buildings C3 split the Materials Forge
+# into, and assembly line (the Component Fabricator).
 # crew_quarters ($1,500, C2c) is the sim's quarters price; it has no recipe, so it is not in CREW_BUILDINGS.
-BUILDING_COSTS = {"metal_harvester": 300, "materials_forge": 4000, "component_fabricator": 30000, "crew_quarters": 1500}
+BUILDING_COSTS = {"metal_harvester": 300, "roaster": 1500, "blast_furnace": 3000, "rolling_mill": 4000,
+                  "electrolysis_cell": 6000, "alloy_forge": 15000, "fab": 20000,
+                  "component_fabricator": 30000, "crew_quarters": 1500}
 
 # Research the crew world starts with in the sim (its first ores are mineable from the start; the first paid research
 # is Base Metals at $58,300, earned from the $2,000 seed in the sim's ~41 min opening). $0 here = free in the game.
