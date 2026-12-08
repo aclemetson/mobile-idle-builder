@@ -8,7 +8,7 @@ on the Research panel's Improvements tab. Improvements come in LINES of small st
     Overpasses I-V         span 4, 6, 8, 10, 12 tiles                   OverpassSpan
     Appraisal I-X          +20% item value each (x3 at X)               ItemValue
     Grid Expansion I-IV    buildable area 14x14 -> 16, 18, 20, then the whole 22x22 map   BuildArea
-                           (one line per world since P6: Physics, Chemistry, Biology, Metallurgy, Engineering)
+                           (one line per world since P6: Physics, Chemistry, Biology, Engineering)
     ATP Reserves I-V       +5 ATP on the Biology map each (10 to 35)     AtpCapacity
 
 Level n costs first x growth^(n-1), so every run buys the early levels and the top of a line waits for prestige
@@ -73,9 +73,8 @@ WORLD_EXPANSIONS = [
     ("chemistry", "world_chemistry", "chemistry_lab", "chemistry_entry", "Chemistry", 200_000, 4.0),
     # Re-derived in P6 F after the later worlds' entry research was repriced (scripts/wall_gates.py REPRICE).
     ("biology", "world_biology", "biology_lab", "bio_cells", "Biology", 170_000_000, 2.0),
-    ("metallurgy", "world_metallurgy", "ore_prospecting", "metallurgy_ores", "Materials", 6_000_000_000, 2.0),
-    ("engineering", "world_engineering", "circuitry", "engineering_components", "Engineering",
-     100_000_000_000, 2.0),
+    # One crew world since C2a (2026-12-08): the line starts at the ore research, with the old Metallurgy costs.
+    ("engineering", "world_engineering", "ore_prospecting", "metallurgy_ores", "Materials", 6_000_000_000, 2.0),
 ]
 for _key, _world, _prereq, _block, _branch, _first, _growth in WORLD_EXPANSIONS:
     LINES.append(dict(key=f"expansion_{_key}", name="Grid Expansion", levels=4, first=_first, growth=_growth,

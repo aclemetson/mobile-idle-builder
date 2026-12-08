@@ -3,7 +3,7 @@ namespace MobileIdleBuilder
     /// <summary>
     /// Which music plays in which world. Pure, testable. Tracks are OGG clips under
     /// <c>Assets/Resources/Music/</c>, made by <c>scripts/music/compose.py</c> (one theme per world).
-    /// Worlds without their own theme yet (Metallurgy, Engineering) play the Physics theme.
+    /// Worlds without their own theme yet (Engineering) plays the Physics theme.
     /// </summary>
     public static class MusicTracks
     {

@@ -207,7 +207,7 @@ namespace MobileIdleBuilder
             header.Add(badgeLabel);
             row.Add(header);
 
-            // A task-gated world (Chemistry, Metallurgy, Engineering) shows its delivery stage instead of research.
+            // A task-gated world (Chemistry, Engineering) shows its delivery stage instead of research.
             if (action == WorldRowAction.Locked && world.unlockByTasks)
             {
                 row.Add(BuildTaskProgress(world));

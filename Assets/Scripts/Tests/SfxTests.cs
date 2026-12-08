@@ -120,7 +120,7 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(0f, AmbienceMix.Target(SfxLoop.Field, true, "world_chemistry", 0, 0, false));
             Assert.AreEqual(1f, AmbienceMix.Target(SfxLoop.Living, true, "world_biology", 0, 0, false));
             Assert.AreEqual(0f, AmbienceMix.Target(SfxLoop.Harvesters, true, "world_biology", 0, 5, false));
-            Assert.AreEqual(1f, AmbienceMix.Target(SfxLoop.Field, true, "world_metallurgy", 0, 0, false),
+            Assert.AreEqual(1f, AmbienceMix.Target(SfxLoop.Field, true, "world_engineering", 0, 0, false),
                             "worlds without their own bed use Physics, like the music");
         }
 

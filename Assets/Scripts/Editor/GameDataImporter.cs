@@ -282,7 +282,7 @@ namespace MobileIdleBuilder.Editor
 
             // ── Step 15: WorldTaskSO (Chemistry gate delivery stages; needs itemLookup) ──
             GenerateWorldTasks(data.world_tasks, itemLookup);
-            // The other worlds' tasks (Metallurgy, Engineering): one asset each under Resources/WorldTaskSets.
+            // The other worlds' tasks (Engineering): one asset each under Resources/WorldTaskSets.
             foreach (var more in data.more_world_tasks)
                 GenerateWorldTasks(more, itemLookup, $"{ResourcesDir}/WorldTaskSets", $"WorldTasks_{more?.world}");
 

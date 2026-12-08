@@ -10,8 +10,7 @@ namespace MobileIdleBuilder.Tests
         [TestCase("world_physics",     MusicTracks.Physics)]
         [TestCase("world_chemistry",   MusicTracks.Chemistry)]
         [TestCase("world_biology",     MusicTracks.Biology)]
-        [TestCase("world_metallurgy",  MusicTracks.Physics)]   // no own theme yet
-        [TestCase("world_engineering", MusicTracks.Physics)]
+        [TestCase("world_engineering", MusicTracks.Physics)]   // no own theme yet
         [TestCase(null,                MusicTracks.Physics)]
         [TestCase("",                  MusicTracks.Physics)]
         public void ForWorld_MapsEachWorldToItsTheme(string worldId, string expected)

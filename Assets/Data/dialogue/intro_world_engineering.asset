@@ -14,16 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: 'Physics, chemistry, life and metal: you have every material. Engineering
-      puts them together into machines, and the machines into a megastructure around
-      the star.'
+    text: 'Life is complete, and it needs tools. Deep in the crust the elements you
+      forged lie as ores: iron in hematite, copper in chalcopyrite, aluminium in
+      bauxite, titanium in rutile.'
     portrait: {fileID: 0}
     pauseGame: 1
     highlightTarget: 
     action: 
   - speakerName: The Architect
-    text: Engineering is open. Its parts take materials from every world; carry them
-      in your inventory and the Component Fabricator draws on it.
+    text: Engineering is open. Travel there from the Worlds panel. Smelt the ores
+      into steel and alloys, build the alloys into machines, and the machines into
+      a megastructure around the star.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

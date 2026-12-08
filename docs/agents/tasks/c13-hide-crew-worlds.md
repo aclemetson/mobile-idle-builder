@@ -36,7 +36,7 @@ One remote flag, **`engineering.enabled`** (bool, **default `false`**). When it 
    fine, but don't break them.
 5. **Worlds panel:** `WorldsSubController` must not draw a card, a locked teaser or an "Opens with ..." line for a
    hidden world.
-6. **Anything else that names a crew world to the player.** Grep for `world_metallurgy`, `world_engineering`,
+6. **Anything else that names a crew world to the player.** Grep for `world_engineering` (`world_metallurgy` was folded into it in C2a, 2026-12-08),
    `WorldGate.Metallurgy`, `WorldGate.Engineering`, `requiredWorld` and `AllWorlds` in non-test code. Candidates
    found so far: `ResearchPanelSubController` (research tree blocks for the crew worlds), `StatsSubController`,
    `WorldStats`, `PersistentUpgradeService` (prestige-shop tracks tied to a world, such as `furnace_heat` and

@@ -17,8 +17,9 @@ MonoBehaviour:
   description: 'Circuitry: Circuit Board, Quantum Processor.'
   icon: {fileID: 0}
   branch: 3
-  prerequisites: []
-  depthInTree: 3
+  prerequisites:
+  - {fileID: 11400000, guid: 82a63f39ed765ee46b77823300765c11, type: 2}
+  depthInTree: 12
   block: engineering_components
   treeX: -1
   treeY: -1

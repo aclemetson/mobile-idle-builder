@@ -71,7 +71,7 @@ namespace MobileIdleBuilder
         // Chosen so a total fetch failure leaves the game in its current shipped behavior.
         public const bool PveEnabledDefault         = true;  // weekly PvE tournaments (kill-switch; backend: docs/runbooks/pve-backend-setup.md)
         public const bool IapEnabledDefault         = true;
-        // Metallurgy + Engineering (the crew worlds, task c13). Hidden until the crew world lands for the soft launch;
+        // Engineering (the one crew world, tasks c13 and C2a). Hidden until the crew world lands for the soft launch;
         // the development environment sets it true. Default off so a fetch failure never shows an unfinished world.
         public const bool EngineeringEnabledDefault = false;
         // Server-held Crystals (docs/agents/tasks/feature-economy-crystals.md). Off = the save holds the balance (shipped behaviour).
@@ -175,7 +175,7 @@ namespace MobileIdleBuilder
         internal static bool? EngineeringEnabledOverride;
 
         /// <summary>
-        /// Metallurgy and Engineering are visible (see <see cref="WorldGate.IsHidden(string)"/>). The Unity Editor
+        /// The Engineering crew world is visible (see <see cref="WorldGate.IsHidden(string)"/>). The Unity Editor
         /// always sees them, as if the flag were on, so the crew world can be built while every environment keeps
         /// it off for devices (owner, 2026-12-08). Tests pin it with <see cref="EngineeringEnabledOverride"/>.
         /// </summary>

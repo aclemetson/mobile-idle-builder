@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "version": "0.3.17",
+    "version": "0.3.18",
     "description": "Single source of truth for all game ScriptableObjects. Run MobileIdleBuilder > Import Game Data in the Unity Editor to generate or update all assets.",
     "conventions": {
       "cross_refs": "Use the string 'id' of the target object. Importer resolves to SO reference.",
@@ -746,7 +746,7 @@
       "target_hours": 10.0,
       "anchor": false,
       "planned": true,
-      "description": "Circuit boards, quantum processors and plasma containment, from Metallurgy's materials.",
+      "description": "Circuit boards, quantum processors and plasma containment, from the ore-to-metamaterial chain.",
       "start_prestige_count": 25,
       "start_prestige_currency_earned": 11000,
       "start_permanent_upgrades": ["assembly_line:5", "memory_resonance:5", "entropy_headstart:5", "quantum_yield:5", "idle_time_cap:5", "research_overdrive:4", "idle_collection_rate:5", "efficient_layouts:4", "surplus_resale:4", "expanded_vault:5", "field_cooldown:5", "salvage_protocols:4", "turnkey_builder:3", "entropy_echo:2"],
@@ -2694,7 +2694,7 @@
     {
       "id": "ore_prospecting",
       "display_name": "Metal Foundry",
-      "description": "Fire up the Metallurgy world: mine hematite (iron ore), coal and silica with the Metal Harvester.",
+      "description": "Open the ore fields: mine hematite (iron ore), coal and silica with the Metal Harvester.",
       "branch": "Materials",
       "prerequisites": [],
       "depth_in_tree": 3,
@@ -2710,9 +2710,9 @@
       "codex_entry": "Biology learned to use tools; metallurgy makes them. It starts with ore dug from the ground and the fire to work it.",
       "icon_path": "TODO",
       "block": "metallurgy_ores",
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "planned": true,
-      "required_world": "world_metallurgy"
+      "required_world": "world_engineering"
     },
     {
       "id": "base_metals",
@@ -2733,9 +2733,9 @@
       "codex_entry": "Base Metal Ores",
       "icon_path": "TODO",
       "block": "metallurgy_ores",
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "planned": true,
-      "required_world": "world_metallurgy"
+      "required_world": "world_engineering"
     },
     {
       "id": "roasting",
@@ -2756,9 +2756,9 @@
       "codex_entry": "Roasting",
       "icon_path": "TODO",
       "block": "metallurgy_ores",
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "planned": true,
-      "required_world": "world_metallurgy"
+      "required_world": "world_engineering"
     },
     {
       "id": "steelmaking",
@@ -2779,9 +2779,9 @@
       "codex_entry": "Steelmaking",
       "icon_path": "TODO",
       "block": "metallurgy_alloys",
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "planned": true,
-      "required_world": "world_metallurgy"
+      "required_world": "world_engineering"
     },
     {
       "id": "electrolysis",
@@ -2802,9 +2802,9 @@
       "codex_entry": "Electrolysis",
       "icon_path": "TODO",
       "block": "metallurgy_alloys",
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "planned": true,
-      "required_world": "world_metallurgy"
+      "required_world": "world_engineering"
     },
     {
       "id": "light_alloys",
@@ -2825,9 +2825,9 @@
       "codex_entry": "Light Alloys",
       "icon_path": "TODO",
       "block": "metallurgy_alloys",
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "planned": true,
-      "required_world": "world_metallurgy",
+      "required_world": "world_engineering",
       "required_upgrades": [
         { "upgrade": "furnace_heat", "level": 2 }
       ]
@@ -2851,9 +2851,9 @@
       "codex_entry": "Semiconductors",
       "icon_path": "TODO",
       "block": "metallurgy_advanced",
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "planned": true,
-      "required_world": "world_metallurgy"
+      "required_world": "world_engineering"
     },
     {
       "id": "superconductors",
@@ -2874,9 +2874,9 @@
       "codex_entry": "Superconductors",
       "icon_path": "TODO",
       "block": "metallurgy_advanced",
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "planned": true,
-      "required_world": "world_metallurgy"
+      "required_world": "world_engineering"
     },
     {
       "id": "metamaterials",
@@ -2892,14 +2892,14 @@
       "unlocks_recipes": ["metamaterial"],
       "unlocks_buildings": [],
       "unlocks_grid_expansion": false,
-      "unlocks_research": [],
+      "unlocks_research": ["circuitry"],
       "resets_on_prestige": true,
       "codex_entry": "Metamaterials",
       "icon_path": "TODO",
       "block": "metallurgy_advanced",
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "planned": true,
-      "required_world": "world_metallurgy",
+      "required_world": "world_engineering",
       "required_upgrades": [
         { "upgrade": "furnace_heat", "level": 4 },
         { "upgrade": "precision", "level": 1 }
@@ -2910,8 +2910,8 @@
       "display_name": "Circuitry",
       "description": "Circuitry: Circuit Board, Quantum Processor.",
       "branch": "Engineering",
-      "prerequisites": [],
-      "depth_in_tree": 3,
+      "prerequisites": ["metamaterials"],
+      "depth_in_tree": 12,
       "cost_base_currency": 97300000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 3600,
@@ -3951,7 +3951,7 @@
         { "type": "BuildArea", "value": 1 }
       ],
       "prerequisites": ["biology_lab"],
-      "depth_in_tree": 7,
+      "depth_in_tree": 4,
       "cost_prestige_currency": 0,
       "unlocks_items": [],
       "unlocks_recipes": [],
@@ -3978,7 +3978,7 @@
         { "type": "BuildArea", "value": 1 }
       ],
       "prerequisites": ["grid_expansion_biology_1"],
-      "depth_in_tree": 8,
+      "depth_in_tree": 5,
       "cost_prestige_currency": 0,
       "unlocks_items": [],
       "unlocks_recipes": [],
@@ -4005,7 +4005,7 @@
         { "type": "BuildArea", "value": 1 }
       ],
       "prerequisites": ["grid_expansion_biology_2"],
-      "depth_in_tree": 9,
+      "depth_in_tree": 6,
       "cost_prestige_currency": 0,
       "unlocks_items": [],
       "unlocks_recipes": [],
@@ -4032,7 +4032,7 @@
         { "type": "BuildArea", "value": 1 }
       ],
       "prerequisites": ["grid_expansion_biology_3"],
-      "depth_in_tree": 10,
+      "depth_in_tree": 7,
       "cost_prestige_currency": 0,
       "unlocks_items": [],
       "unlocks_recipes": [],
@@ -4049,7 +4049,7 @@
       "planned": true
     },
     {
-      "id": "grid_expansion_metallurgy_1",
+      "id": "grid_expansion_engineering_1",
       "display_name": "Grid Expansion I",
       "branch": "Materials",
       "cost_base_currency": 6000000000,
@@ -4070,114 +4070,6 @@
       "codex_entry": "",
       "icon_path": "TODO",
       "block": "metallurgy_ores",
-      "world": "world_metallurgy",
-      "track": "improvement",
-      "advances_curve": false,
-      "planned": true
-    },
-    {
-      "id": "grid_expansion_metallurgy_2",
-      "display_name": "Grid Expansion II",
-      "branch": "Materials",
-      "cost_base_currency": 12000000000,
-      "duration_seconds": 1170,
-      "description": "Build on a 18x18 area of this world's map (one more tile on each side).",
-      "effects": [
-        { "type": "BuildArea", "value": 1 }
-      ],
-      "prerequisites": ["grid_expansion_metallurgy_1"],
-      "depth_in_tree": 5,
-      "cost_prestige_currency": 0,
-      "unlocks_items": [],
-      "unlocks_recipes": [],
-      "unlocks_buildings": [],
-      "unlocks_grid_expansion": false,
-      "unlocks_research": [],
-      "resets_on_prestige": true,
-      "codex_entry": "",
-      "icon_path": "TODO",
-      "block": "metallurgy_ores",
-      "world": "world_metallurgy",
-      "track": "improvement",
-      "advances_curve": false,
-      "planned": true
-    },
-    {
-      "id": "grid_expansion_metallurgy_3",
-      "display_name": "Grid Expansion III",
-      "branch": "Materials",
-      "cost_base_currency": 24000000000,
-      "duration_seconds": 1521,
-      "description": "Build on a 20x20 area of this world's map (one more tile on each side).",
-      "effects": [
-        { "type": "BuildArea", "value": 1 }
-      ],
-      "prerequisites": ["grid_expansion_metallurgy_2"],
-      "depth_in_tree": 6,
-      "cost_prestige_currency": 0,
-      "unlocks_items": [],
-      "unlocks_recipes": [],
-      "unlocks_buildings": [],
-      "unlocks_grid_expansion": false,
-      "unlocks_research": [],
-      "resets_on_prestige": true,
-      "codex_entry": "",
-      "icon_path": "TODO",
-      "block": "metallurgy_ores",
-      "world": "world_metallurgy",
-      "track": "improvement",
-      "advances_curve": false,
-      "planned": true
-    },
-    {
-      "id": "grid_expansion_metallurgy_4",
-      "display_name": "Grid Expansion IV",
-      "branch": "Materials",
-      "cost_base_currency": 48000000000,
-      "duration_seconds": 1977,
-      "description": "Build on the whole 22x22 map of this world.",
-      "effects": [
-        { "type": "BuildArea", "value": 1 }
-      ],
-      "prerequisites": ["grid_expansion_metallurgy_3"],
-      "depth_in_tree": 7,
-      "cost_prestige_currency": 0,
-      "unlocks_items": [],
-      "unlocks_recipes": [],
-      "unlocks_buildings": [],
-      "unlocks_grid_expansion": false,
-      "unlocks_research": [],
-      "resets_on_prestige": true,
-      "codex_entry": "",
-      "icon_path": "TODO",
-      "block": "metallurgy_ores",
-      "world": "world_metallurgy",
-      "track": "improvement",
-      "advances_curve": false,
-      "planned": true
-    },
-    {
-      "id": "grid_expansion_engineering_1",
-      "display_name": "Grid Expansion I",
-      "branch": "Engineering",
-      "cost_base_currency": 100000000000,
-      "duration_seconds": 900,
-      "description": "Build on a 16x16 area of this world's map (one more tile on each side).",
-      "effects": [
-        { "type": "BuildArea", "value": 1 }
-      ],
-      "prerequisites": ["circuitry"],
-      "depth_in_tree": 4,
-      "cost_prestige_currency": 0,
-      "unlocks_items": [],
-      "unlocks_recipes": [],
-      "unlocks_buildings": [],
-      "unlocks_grid_expansion": false,
-      "unlocks_research": [],
-      "resets_on_prestige": true,
-      "codex_entry": "",
-      "icon_path": "TODO",
-      "block": "engineering_components",
       "world": "world_engineering",
       "track": "improvement",
       "advances_curve": false,
@@ -4186,8 +4078,8 @@
     {
       "id": "grid_expansion_engineering_2",
       "display_name": "Grid Expansion II",
-      "branch": "Engineering",
-      "cost_base_currency": 200000000000,
+      "branch": "Materials",
+      "cost_base_currency": 12000000000,
       "duration_seconds": 1170,
       "description": "Build on a 18x18 area of this world's map (one more tile on each side).",
       "effects": [
@@ -4204,7 +4096,7 @@
       "resets_on_prestige": true,
       "codex_entry": "",
       "icon_path": "TODO",
-      "block": "engineering_components",
+      "block": "metallurgy_ores",
       "world": "world_engineering",
       "track": "improvement",
       "advances_curve": false,
@@ -4213,8 +4105,8 @@
     {
       "id": "grid_expansion_engineering_3",
       "display_name": "Grid Expansion III",
-      "branch": "Engineering",
-      "cost_base_currency": 400000000000,
+      "branch": "Materials",
+      "cost_base_currency": 24000000000,
       "duration_seconds": 1521,
       "description": "Build on a 20x20 area of this world's map (one more tile on each side).",
       "effects": [
@@ -4231,7 +4123,7 @@
       "resets_on_prestige": true,
       "codex_entry": "",
       "icon_path": "TODO",
-      "block": "engineering_components",
+      "block": "metallurgy_ores",
       "world": "world_engineering",
       "track": "improvement",
       "advances_curve": false,
@@ -4240,8 +4132,8 @@
     {
       "id": "grid_expansion_engineering_4",
       "display_name": "Grid Expansion IV",
-      "branch": "Engineering",
-      "cost_base_currency": 800000000000,
+      "branch": "Materials",
+      "cost_base_currency": 48000000000,
       "duration_seconds": 1977,
       "description": "Build on the whole 22x22 map of this world.",
       "effects": [
@@ -4258,7 +4150,7 @@
       "resets_on_prestige": true,
       "codex_entry": "",
       "icon_path": "TODO",
-      "block": "engineering_components",
+      "block": "metallurgy_ores",
       "world": "world_engineering",
       "track": "improvement",
       "advances_curve": false,
@@ -4275,7 +4167,7 @@
         { "type": "AtpCapacity", "value": 5 }
       ],
       "prerequisites": ["biology_lab"],
-      "depth_in_tree": 7,
+      "depth_in_tree": 4,
       "cost_prestige_currency": 0,
       "unlocks_items": [],
       "unlocks_recipes": [],
@@ -4302,7 +4194,7 @@
         { "type": "AtpCapacity", "value": 5 }
       ],
       "prerequisites": ["atp_reserves_1"],
-      "depth_in_tree": 8,
+      "depth_in_tree": 5,
       "cost_prestige_currency": 0,
       "unlocks_items": [],
       "unlocks_recipes": [],
@@ -4329,7 +4221,7 @@
         { "type": "AtpCapacity", "value": 5 }
       ],
       "prerequisites": ["atp_reserves_2"],
-      "depth_in_tree": 9,
+      "depth_in_tree": 6,
       "cost_prestige_currency": 0,
       "unlocks_items": [],
       "unlocks_recipes": [],
@@ -4356,7 +4248,7 @@
         { "type": "AtpCapacity", "value": 5 }
       ],
       "prerequisites": ["atp_reserves_3"],
-      "depth_in_tree": 10,
+      "depth_in_tree": 7,
       "cost_prestige_currency": 0,
       "unlocks_items": [],
       "unlocks_recipes": [],
@@ -4383,7 +4275,7 @@
         { "type": "AtpCapacity", "value": 5 }
       ],
       "prerequisites": ["atp_reserves_4"],
-      "depth_in_tree": 11,
+      "depth_in_tree": 8,
       "cost_prestige_currency": 0,
       "unlocks_items": [],
       "unlocks_recipes": [],
@@ -5759,7 +5651,7 @@
       "codex_entry": "Silicon dioxide — the primary component of sand, glass, and quartz. Ultrapure silica is the substrate from which semiconductor wafers are grown.",
       "base_sell_value": 3000000.0,
       "isotope_sell_multiplier": 1.0,
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "planned": true
     },
     {
@@ -5785,7 +5677,7 @@
       "codex_entry": "Iron oxide — rust — is the thermite reaction's fuel and the precursor ore for steel production. In the Foundry we synthesise it directly from pure iron and oxygen.",
       "base_sell_value": 16100000.0,
       "isotope_sell_multiplier": 1.0,
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "planned": true
     },
     {
@@ -5812,7 +5704,7 @@
       "codex_entry": "Iron alloyed with controlled carbon content. The structural material of the industrial age — bridges, skyscrapers, ships. Synthesised here by reducing iron oxide with methane.",
       "base_sell_value": 82900000.0,
       "isotope_sell_multiplier": 1.0,
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "planned": true
     },
     {
@@ -5838,7 +5730,7 @@
       "codex_entry": "Crystalline carbon arranged in long chains — five times stronger than steel at one quarter the weight. The structural material of spacecraft, racing vehicles, and megastructures.",
       "base_sell_value": 140000000.0,
       "isotope_sell_multiplier": 1.0,
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "planned": true
     },
     {
@@ -5864,7 +5756,7 @@
       "codex_entry": "Titanium alloyed with aluminium and vanadium — the aerospace standard. Survives re-entry temperatures, resists saltwater corrosion, and biocompatible enough for implants.",
       "base_sell_value": 177000000.0,
       "isotope_sell_multiplier": 1.0,
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "planned": true
     },
     {
@@ -5890,7 +5782,7 @@
       "codex_entry": "Ultrapure crystalline silicon sliced to sub-millimetre thickness. The substrate on which every integrated circuit is etched. Grown from molten silica in hydrogen atmosphere.",
       "base_sell_value": 203000000.0,
       "isotope_sell_multiplier": 1.0,
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "planned": true
     },
     {
@@ -5916,7 +5808,7 @@
       "codex_entry": "The lightest solid material ever synthesised — 99.8% air by volume. An extraordinary thermal insulator. Used in Mars rover heat shields and as structural fill in megastructures.",
       "base_sell_value": 241000000.0,
       "isotope_sell_multiplier": 1.0,
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "planned": true
     },
     {
@@ -5942,7 +5834,7 @@
       "codex_entry": "A material with zero electrical resistance below its critical temperature. Enables MRI machines, maglev trains, and the magnetic confinement coils of fusion reactors.",
       "base_sell_value": 581000000.0,
       "isotope_sell_multiplier": 1.0,
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "planned": true
     },
     {
@@ -5968,7 +5860,7 @@
       "codex_entry": "Engineered at the nanoscale to have properties impossible in natural materials — negative refractive index, electromagnetic cloaking, and exotic gravitational interactions.",
       "base_sell_value": 2690000000.0,
       "isotope_sell_multiplier": 1.0,
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "planned": true
     },
 
@@ -10432,7 +10324,7 @@
       "codex_entry": "Iron ore. Roasted, then reduced with carbon into steel.",
       "base_sell_value": 3480000.0,
       "isotope_sell_multiplier": 1.0,
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "planned": true
     },
     {
@@ -10458,7 +10350,7 @@
       "codex_entry": "Nearly pure carbon. Steel needs it; so does carbon fibre.",
       "base_sell_value": 4250000.0,
       "isotope_sell_multiplier": 1.0,
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "planned": true
     },
     {
@@ -10484,7 +10376,7 @@
       "codex_entry": "The ore of aluminium, a metal too reactive to find free.",
       "base_sell_value": 5690000.0,
       "isotope_sell_multiplier": 1.0,
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "planned": true
     },
     {
@@ -10510,7 +10402,7 @@
       "codex_entry": "The most common copper ore.",
       "base_sell_value": 7360000.0,
       "isotope_sell_multiplier": 1.0,
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "planned": true
     },
     {
@@ -10536,7 +10428,7 @@
       "codex_entry": "Titanium dioxide: strong, light titanium is locked inside.",
       "base_sell_value": 10700000.0,
       "isotope_sell_multiplier": 1.0,
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "planned": true
     },
     {
@@ -10562,7 +10454,7 @@
       "codex_entry": "Aluminium won by electrolysis: light, and it never rusts through.",
       "base_sell_value": 37800000.0,
       "isotope_sell_multiplier": 1.0,
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "planned": true
     },
     {
@@ -10588,7 +10480,7 @@
       "codex_entry": "Drawn copper, the conductor of every circuit.",
       "base_sell_value": 44000000.0,
       "isotope_sell_multiplier": 1.0,
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "planned": true
     },
     {
@@ -26511,7 +26403,7 @@
       "collects_decay_particles": false,
       "decay_collection_rate": 0.0,
       "codex_entry": "Operates at extreme temperatures and pressures to force molecular precursors into stable alloy lattices. Slower than the Molecular Synthesizer by design — materials science demands patience.",
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "flow_draw": 4.0
     },
     {
@@ -26893,7 +26785,7 @@
       "collects_decay_particles": false,
       "decay_collection_rate": 0.0,
       "codex_entry": "A heavier cousin of the Element Harvester, geared for metal lodes. Extracts iron, copper, aluminum, or nickel to feed reactors and catalysts.",
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "flow_draw": 1.0
     },
     {
@@ -27654,7 +27546,7 @@
       "id": "hematite_field",
       "display_name": "Hematite Seam",
       "field_type": "Ore",
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "drops": [
         { "item": "hematite", "weight": 1.0 }
       ],
@@ -27672,7 +27564,7 @@
       "id": "coal_field",
       "display_name": "Coal Seam",
       "field_type": "Ore",
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "drops": [
         { "item": "coal", "weight": 1.0 }
       ],
@@ -27690,7 +27582,7 @@
       "id": "quartz_sand_field",
       "display_name": "Quartz Sand",
       "field_type": "Ore",
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "drops": [
         { "item": "silica", "weight": 1.0 }
       ],
@@ -27708,7 +27600,7 @@
       "id": "bauxite_field",
       "display_name": "Bauxite Bed",
       "field_type": "Ore",
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "drops": [
         { "item": "bauxite", "weight": 1.0 }
       ],
@@ -27726,7 +27618,7 @@
       "id": "chalcopyrite_field",
       "display_name": "Chalcopyrite Vein",
       "field_type": "Ore",
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "drops": [
         { "item": "chalcopyrite", "weight": 1.0 }
       ],
@@ -27744,7 +27636,7 @@
       "id": "rutile_field",
       "display_name": "Rutile Sands",
       "field_type": "Ore",
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "drops": [
         { "item": "rutile", "weight": 1.0 }
       ],
@@ -27844,7 +27736,7 @@
       "id": "site_foundry",
       "display_name": "Foundry",
       "unlock_cost": 0,
-      "_note_metal": "First Metallurgy-world site (Item Timeline phase 3, 2026-11-23). Ore fields are listed at density 0 and bought after their research; the Demon is back.",
+      "_note_metal": "The Engineering world's one site (Item Timeline phase 3, 2026-11-23; folded into Engineering 2026-12-08). Ore fields are listed at density 0 and bought after their research; the Demon is back.",
       "field_overrides": [
         { "field": "quark_field", "density_multiplier": 0.0 },
         { "field": "electron_field", "density_multiplier": 0.0 },
@@ -27854,16 +27746,6 @@
         { "field": "bauxite_field", "density_multiplier": 0.0 },
         { "field": "chalcopyrite_field", "density_multiplier": 0.0 },
         { "field": "rutile_field", "density_multiplier": 0.0 }
-      ]
-    },
-    {
-      "id": "site_assembly",
-      "display_name": "Assembly Bay",
-      "unlock_cost": 0,
-      "_note_eng": "First Engineering-world site (Item Timeline phase 4, 2026-11-23). No fields: every part is built from other worlds' materials carried in the inventory.",
-      "field_overrides": [
-        { "field": "quark_field", "density_multiplier": 0.0 },
-        { "field": "electron_field", "density_multiplier": 0.0 }
       ]
     }
   ],
@@ -27902,23 +27784,13 @@
       "theme": { "background_color": "#0a160d", "tile_color": "#17301cb3", "field_tint": "#cfeeb0", "backdrop": "biology" }
     },
     {
-      "id": "world_metallurgy",
-      "display_name": "Metallurgy",
-      "unlock_cost": 0,
-      "_note_gate": "Item Timeline phase 3 (2026-11-23): delivery stages made in Biology (more_world_tasks) unlock it.",
-      "prereq_unlock_ids": [],
-      "unlock_by_tasks": true,
-      "site_ids": ["site_foundry"],
-      "theme": {"background_color": "#170f0a", "tile_color": "#33231a", "field_tint": "#ffd2a8"}
-    },
-    {
       "id": "world_engineering",
       "display_name": "Engineering",
       "unlock_cost": 0,
-      "_note_gate": "Item Timeline phase 4 (2026-11-23): delivery stages made in Metallurgy (more_world_tasks) unlock it.",
+      "_note_gate": "2026-12-08 (C2a): one crew world, ore to the Dyson Sphere. Delivery stages made in Biology (more_world_tasks, Path to Engineering) unlock it.",
       "prereq_unlock_ids": [],
       "unlock_by_tasks": true,
-      "site_ids": ["site_assembly"],
+      "site_ids": ["site_foundry"],
       "theme": {"background_color": "#0d0f1a", "tile_color": "#1f2440", "field_tint": "#c8d2ff"}
     }
   ],
@@ -28854,13 +28726,6 @@
       ]
     },
     {
-      "id": "intro_world_metallurgy",
-      "lines": [
-        { "speaker_name": "The Architect", "text": "Life is complete, and it needs tools. Deep in the crust the elements you forged lie as ores: iron in hematite, copper in chalcopyrite, aluminium in bauxite, titanium in rutile.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" },
-        { "speaker_name": "The Architect", "text": "Metallurgy is open. Travel there from the Worlds panel. Smelt ores into steel and alloys, and the alloys into the materials a megastructure needs.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
-      ]
-    },
-    {
       "id": "bio_tut_welcome",
       "lines": [
         { "speaker_name": "The Architect", "text": "Welcome to the living world. It is empty for now, except for Maxwell's Demon.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" },
@@ -28933,27 +28798,8 @@
     {
       "id": "intro_world_engineering",
       "lines": [
-        { "speaker_name": "The Architect", "text": "Physics, chemistry, life and metal: you have every material. Engineering puts them together into machines, and the machines into a megastructure around the star.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" },
-        { "speaker_name": "The Architect", "text": "Engineering is open. Its parts take materials from every world; carry them in your inventory and the Component Fabricator draws on it.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
-      ]
-    },
-    {
-      "id": "eng_tut_welcome",
-      "lines": [
-        { "speaker_name": "The Architect", "text": "The assembly bay. Nothing grows or is mined here: every part is built from what the other worlds make.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" },
-        { "speaker_name": "The Architect", "text": "I have set aside enough entropy for Circuitry. A circuit board is a wafer and copper wire from Metallurgy.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
-      ]
-    },
-    {
-      "id": "eng_tut_fabricator",
-      "lines": [
-        { "speaker_name": "The Architect", "text": "Place a Component Fabricator. It takes its parts from your inventory when nothing feeds it by belt.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
-      ]
-    },
-    {
-      "id": "eng_tut_next",
-      "lines": [
-        { "speaker_name": "The Architect", "text": "Each Engineering part is slow and precious. The last is the Dyson Node; finish every research in one run and you can Ascend from the Megastructure panel.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+        { "speaker_name": "The Architect", "text": "Life is complete, and it needs tools. Deep in the crust the elements you forged lie as ores: iron in hematite, copper in chalcopyrite, aluminium in bauxite, titanium in rutile.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" },
+        { "speaker_name": "The Architect", "text": "Engineering is open. Travel there from the Worlds panel. Smelt the ores into steel and alloys, build the alloys into machines, and the machines into a megastructure around the star.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
       ]
     },
     {
@@ -30377,8 +30223,8 @@
     },
     {
       "id": "tutorial_metallurgy",
-      "world": "world_metallurgy",
-      "completion_message": "Metallurgy tutorial complete. The foundry is yours.",
+      "world": "world_engineering",
+      "completion_message": "Engineering tutorial complete. The foundry is yours.",
       "steps": [
         { "id": "met_welcome", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "met_tut_welcome"} },
         { "id": "met_grant", "hint": "", "advance_condition": {"type": "Auto"}, "on_enter": {}, "reward_entropy": 13000000000 },
@@ -30387,18 +30233,6 @@
         { "id": "met_place_harvester", "hint": "Place a Metal Harvester on the Hematite Seam.", "advance_condition": {"type": "BuildingMin", "building_id": "metal_harvester", "min_count": 1}, "on_enter": {"dialogue_id": "met_tut_harvester", "pulse_button_id": "btn-place-metal_harvester", "highlight_target": "hematite_field", "highlight_mode": "Full"} },
         { "id": "met_to_demon", "hint": "Belt the Harvester's output to Maxwell's Demon.", "advance_condition": {"type": "ConveyorLinked", "from_building_id": "metal_harvester", "building_id": "maxwells_demon", "min_count": 1}, "on_enter": {"pulse_button_id": "btn-place-conveyor"} },
         { "id": "met_next", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "met_tut_next"} }
-      ]
-    },
-    {
-      "id": "tutorial_engineering",
-      "world": "world_engineering",
-      "completion_message": "Engineering tutorial complete. Build the megastructure.",
-      "steps": [
-        { "id": "eng_welcome", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "eng_tut_welcome"} },
-        { "id": "eng_grant", "hint": "", "advance_condition": {"type": "Auto"}, "on_enter": {}, "reward_entropy": 638000000000 },
-        { "id": "eng_research", "hint": "Open Research and study Circuitry.", "advance_condition": {"type": "ResearchUnlocked", "research_id": "circuitry"}, "on_enter": {"pulse_button_id": "btn-research"} },
-        { "id": "eng_place_fabricator", "hint": "Place a Component Fabricator.", "advance_condition": {"type": "BuildingMin", "building_id": "component_fabricator", "min_count": 1}, "on_enter": {"dialogue_id": "eng_tut_fabricator", "pulse_button_id": "btn-place-component_fabricator"} },
-        { "id": "eng_next", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "eng_tut_next"} }
       ]
     }
   ],
@@ -30473,24 +30307,14 @@
       ]
     },
     {
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "deliver_in": "world_biology",
-      "display_name": "Path to Metallurgy",
+      "display_name": "Path to Engineering",
       "stages": [
         { "id": "metal_task_1", "display_name": "Building Blocks", "description": "Life is built from proteins, sugars and membranes. Send them to Maxwell's Demon.", "items": [{"item": "protein", "quantity": 55}, {"item": "carbohydrate", "quantity": 55}, {"item": "lipid_membrane", "quantity": 40}], "dialogue": "" },
         { "id": "metal_task_2", "display_name": "First Cells", "description": "A cell copies itself. Send the first ones.", "items": [{"item": "prokaryotic_cell", "quantity": 10}], "dialogue": "" },
         { "id": "metal_task_3", "display_name": "Bodies", "description": "Tissues and organs: life gets large.", "items": [{"item": "tissue", "quantity": 2}, {"item": "organ", "quantity": 1}], "dialogue": "" },
         { "id": "metal_task_4", "display_name": "Early Humans", "description": "Send the first people. They are ready to work with metal.", "items": [{"item": "early_humans", "quantity": 1}], "dialogue": "" }
-      ]
-    },
-    {
-      "world": "world_engineering",
-      "deliver_in": "world_metallurgy",
-      "display_name": "Path to Engineering",
-      "stages": [
-        { "id": "eng_task_1", "display_name": "Structural Steel", "description": "Every machine starts as steel. Send it to Maxwell's Demon.", "items": [{"item": "steel", "quantity": 130}], "dialogue": "" },
-        { "id": "eng_task_2", "display_name": "Light Alloys", "description": "Titanium and carbon fibre: strong and light.", "items": [{"item": "titanium_alloy", "quantity": 85}, {"item": "carbon_fiber", "quantity": 85}], "dialogue": "" },
-        { "id": "eng_task_3", "display_name": "Exotic Materials", "description": "Superconductors and metamaterial: the stuff of machines that bend physics.", "items": [{"item": "superconductor", "quantity": 30}, {"item": "metamaterial", "quantity": 5}], "dialogue": "" }
       ]
     }
   ],

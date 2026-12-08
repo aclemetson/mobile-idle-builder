@@ -230,6 +230,21 @@ namespace MobileIdleBuilder
             // copied into ECS below. The notice is shown by HudChromeSubController.
             ManagerRetirement.Migrate(save);
 
+            // C2a: Metallurgy folded into Engineering; testers' progress in either world resets once (no migration).
+            {
+                var crewResearch = new HashSet<string>();
+                var allResearch  = Resources.Load<ResearchDatabaseSO>("ResearchDatabase")?.allResearch;
+                if (allResearch != null)
+                    foreach (var r in allResearch)
+                        if (r != null && (r.world == WorldGate.Engineering || r.requiredWorld == WorldGate.Engineering))
+                            crewResearch.Add(r.id);
+                var sites   = Resources.Load<SiteDatabaseSO>("SiteDatabase")?.allSites;
+                int foundry = -1;
+                if (sites != null)
+                    for (int i = 0; i < sites.Length; i++) if (sites[i] != null && sites[i].id == "site_foundry") foundry = i;
+                CrewWorldReset.Migrate(save, crewResearch, foundry, sites?.Length ?? 0);
+            }
+
             // Restore purchased permanent upgrades first — effects depend on this. The multipliers are then
             // recomputed from the levels (the source of truth) rather than trusted from the save: older
             // builds composed the premium speed boost into the saved speed multiplier and could persist it

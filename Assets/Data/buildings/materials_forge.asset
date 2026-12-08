@@ -70,7 +70,7 @@ MonoBehaviour:
   compatibleAdjacentCategories: 
   compatibleFields: []
   fieldLayout: []
-  world: world_metallurgy
+  world: world_engineering
   entropyCost: 50000
   baseMaxOutputItems: 15
   baseMaxInputItemsPerSlot: 30

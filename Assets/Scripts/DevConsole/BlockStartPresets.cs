@@ -236,7 +236,7 @@ namespace MobileIdleBuilder.Dev
             save.researchIntroVersion = ResearchIntros.Version;
             MarkResearchedEarlier(save, save.unlockedResearch);
             WorldTasks.Migrate(save, tasks, isNewGame: false);
-            // The other worlds' delivery tasks (Metallurgy, Engineering): done if their world is open, else unstarted.
+            // The other worlds' delivery tasks (Engineering): done if their world is open, else unstarted.
             save.worldTaskSets?.Clear();
             foreach (var t in WorldTasks.All)
                 if (t != null && t != tasks && save.unlockedWorlds.Contains(t.worldId))
