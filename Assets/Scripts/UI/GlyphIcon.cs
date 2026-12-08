@@ -24,7 +24,7 @@ namespace MobileIdleBuilder
         {
             Close, Check, Rotate, Flip, Info, Empty, Trash, Undo, Belt,
             // Side-drawer menu icons (#486)
-            Build, Recipes, Codex, Stats, Research, Cyclotron, Upgrades, Managers, Megastructure,
+            Build, Recipes, Codex, Stats, Research, Cyclotron, Upgrades, Managers /* unused since C1 */, Megastructure,
             Rewards, Achievements, Worlds, Domains, Tournament, Shop,
             // HUD gear (the U+2699 glyph boxed on iOS, whose fonts lack it)
             Settings,

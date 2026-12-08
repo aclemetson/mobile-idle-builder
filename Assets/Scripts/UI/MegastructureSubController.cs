@@ -144,7 +144,7 @@ namespace MobileIdleBuilder
             footer.Add(ascend);
             container.Add(footer);
 
-            var note = new Label(Loc.Ui("Ascending resets everything but the prestige shop, managers and the megastructure: " +
+            var note = new Label(Loc.Ui("Ascending resets everything but the prestige shop and the megastructure: " +
                                  "the worlds lock again and the prestige currency you hold is spent."));
             note.AddToClassList("upgrade-row-desc");
             note.style.whiteSpace = WhiteSpace.Normal;

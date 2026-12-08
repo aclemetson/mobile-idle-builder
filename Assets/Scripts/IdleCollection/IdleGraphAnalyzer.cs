@@ -19,7 +19,7 @@ namespace MobileIdleBuilder
 
         /// <summary>
         /// The recipe info for building <paramref name="b"/>, its craft time divided by that building's own speed
-        /// (<paramref name="getCraftSpeed"/>: speed level x a Craft Speed manager, as <c>BuildingData.ProductionSpeed</c>
+        /// (<paramref name="getCraftSpeed"/>: its speed level, as <c>BuildingData.ProductionSpeed</c>
         /// is live). Without it an upgraded crafting building counted as level 1 offline and in the other worlds.
         /// </summary>
         public static IdleRecipeInfo For(BuildingSaveData b, Func<int, int, IdleRecipeInfo> getRecipeInfo,
@@ -84,7 +84,7 @@ namespace MobileIdleBuilder
                 if (to >= 0) all[to].Incoming.Add(self);
             }
             public int   OutputItemId = -1;
-            public float OutputRate;         // items/sec (speed + manager scaled; pre idle-collection-rate)
+            public float OutputRate;         // items/sec (speed scaled; pre idle-collection-rate)
             public float CraftsPerSec;       // synthesizers: steady-state crafts/sec (input-limited)
             public bool  Computed;
             public int   OutgoingCount => Outgoing.Count;

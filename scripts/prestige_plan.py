@@ -57,7 +57,7 @@ DEEP_PHYSICS = "--deep" in sys.argv
 
 # ── Default plan (one row per run). Levels are TOTAL owned at the start of the run. ─────────
 # target, MR, RO, AL, QY, Echo, Headstart, IdleCap, IdleRate, Ignition, Fission Y, Neutron E, Spring P, Catalysis,
-# manager income mult
+# extra income mult (1.0 everywhere: managers retired in C1, 2026-12; the column stays as a spare lever)
 # The first three Physics walls of the Item Timeline (docs r1 proposal, "Prestige by tier"): a run prestiges after
 # the last research it can afford before the wall item's research. Oxygen (cno_cycle) runs 1-3, Sodium (fusion_ii)
 # runs 4-6, Silicon (mid_elements, Chemistry opens) runs 7-9. Shop tier 2 (Quantum Yield, Overdrive) opens at the
@@ -68,7 +68,7 @@ DEEP_PHYSICS = "--deep" in sys.argv
 # Fission 2), Phosphoric Acid (phosphorus_chemistry: Catalysis 2), Copper (spallation_11: Neutron 2, Quantum Y 3),
 # Palmitic Acid (fatty_acids: Catalysis 3, Spring 3), Iron (iron_convergence: Fission 3, Neutron 3), ATP
 # (energy_currency: Catalysis 5). Gate levels first, the rest on the best active-hour cut per ✦ (idle tracks held),
-# managers at 2.0x. Planned by a gate-aware greedy pass; every run's Gate column is OK.
+# no manager boost (retired in C1: the pre-C1 plan assumed 1.2-2.0x). Planned by a gate-aware greedy pass; every run's Gate column is OK.
 # Runs 25-42 (P6 F, 2026-12-02): past ATP the walls are upgrade-gated too (scripts/wall_gates.py) and their long
 # grinds repriced; same gate-aware greedy pass, plus the delivery stages capping how far a run may go (Metallurgy
 # needs 4 runs that reached Biology). Furnace Heat / Precision (tier 5) once a run reached Ecosystems. Deep
@@ -76,50 +76,50 @@ DEEP_PHYSICS = "--deep" in sys.argv
 PLAN = [
     ("light_elements",               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1.0),   # tutorial + first wall (Oxygen): ~103 ✦
     ("light_elements",               0, 0, 0, 0, 0, 1, 2, 0, 4, 0, 0, 0, 0, 0, 0, 0, 1.0),   # the hook: Ignition Drive maxed (75 ✦)
-    ("light_elements",               1, 0, 1, 0, 0, 2, 3, 0, 4, 0, 0, 0, 0, 0, 0, 0, 1.2),
-    ("cno_cycle",                    2, 1, 2, 0, 0, 2, 4, 0, 4, 0, 0, 0, 0, 0, 0, 0, 1.2),   # Oxygen broken; Sodium wall
-    ("cno_cycle",                    2, 1, 2, 1, 0, 3, 5, 0, 4, 0, 0, 0, 0, 0, 0, 0, 1.2),
-    ("cno_cycle",                    3, 2, 3, 1, 0, 3, 6, 0, 4, 0, 0, 0, 0, 0, 0, 0, 1.4),
-    ("fusion_ii",                    3, 2, 3, 2, 0, 3, 7, 0, 4, 0, 0, 0, 0, 0, 0, 0, 1.4),   # Sodium broken; Silicon wall
-    ("fusion_ii",                    3, 2, 4, 2, 0, 3, 7, 0, 4, 0, 0, 0, 0, 0, 0, 0, 1.6),
-    ("fusion_ii",                    4, 2, 4, 2, 0, 3, 7, 0, 4, 0, 0, 0, 0, 0, 0, 0, 1.6),   # then Chemistry opens
-    ("fusion_iii",                   4, 2, 4, 2, 0, 3, 7, 0, 4, 0, 0, 0, 0, 0, 0, 0, 2.0),   # Silicon broken; Chemistry opens
-    ("methanol_cycle",               4, 2, 4, 2, 1, 3, 7, 0, 4, 1, 0, 0, 0, 0, 0, 0, 2.0),   # no wall; Echo 1 bought; HCN wall
+    ("light_elements",               1, 0, 1, 0, 0, 2, 3, 0, 4, 0, 0, 0, 0, 0, 0, 0, 1.0),
+    ("cno_cycle",                    2, 1, 2, 0, 0, 2, 4, 0, 4, 0, 0, 0, 0, 0, 0, 0, 1.0),   # Oxygen broken; Sodium wall
+    ("cno_cycle",                    2, 1, 2, 1, 0, 3, 5, 0, 4, 0, 0, 0, 0, 0, 0, 0, 1.0),
+    ("cno_cycle",                    3, 2, 3, 1, 0, 3, 6, 0, 4, 0, 0, 0, 0, 0, 0, 0, 1.0),
+    ("fusion_ii",                    3, 2, 3, 2, 0, 3, 7, 0, 4, 0, 0, 0, 0, 0, 0, 0, 1.0),   # Sodium broken; Silicon wall
+    ("fusion_ii",                    3, 2, 4, 2, 0, 3, 7, 0, 4, 0, 0, 0, 0, 0, 0, 0, 1.0),
+    ("fusion_ii",                    4, 2, 4, 2, 0, 3, 7, 0, 4, 0, 0, 0, 0, 0, 0, 0, 1.0),   # then Chemistry opens
+    ("fusion_iii",                   4, 2, 4, 2, 0, 3, 7, 0, 4, 0, 0, 0, 0, 0, 0, 0, 1.0),   # Silicon broken; Chemistry opens
+    ("methanol_cycle",               4, 2, 4, 2, 1, 3, 7, 0, 4, 1, 0, 0, 0, 0, 0, 0, 1.0),   # no wall; Echo 1 bought; HCN wall
                                                                                                  # (Titanium's gate dropped 2026-12-05:
                                                                                                  # it falls in run 21, with Iron)
-    ("heavy_elements",               4, 2, 4, 2, 1, 3, 7, 0, 4, 1, 0, 2, 0, 0, 0, 0, 2.0),   # HCN through; Lead wall
-    ("sulfur_chemistry",             4, 2, 4, 2, 1, 3, 7, 0, 4, 2, 0, 2, 0, 0, 0, 0, 2.0),   # Lead through; Phosphoric wall
-    ("sulfur_chemistry",             4, 2, 4, 2, 1, 3, 7, 0, 4, 2, 0, 2, 1, 0, 0, 0, 2.0),
-    ("spallation_10",                4, 2, 4, 2, 1, 3, 7, 0, 4, 2, 0, 2, 2, 0, 0, 0, 2.0),   # Phosphoric through; Copper wall
+    ("heavy_elements",               4, 2, 4, 2, 1, 3, 7, 0, 4, 1, 0, 2, 0, 0, 0, 0, 1.0),   # HCN through; Lead wall
+    ("sulfur_chemistry",             4, 2, 4, 2, 1, 3, 7, 0, 4, 2, 0, 2, 0, 0, 0, 0, 1.0),   # Lead through; Phosphoric wall
+    ("sulfur_chemistry",             4, 2, 4, 2, 1, 3, 7, 0, 4, 2, 0, 2, 1, 0, 0, 0, 1.0),
+    ("spallation_10",                4, 2, 4, 2, 1, 3, 7, 0, 4, 2, 0, 2, 2, 0, 0, 0, 1.0),   # Phosphoric through; Copper wall
                                                                                                  # (QY 3 waits a run since the lattice, 2026-12-05)
-    ("spallation_10",                4, 2, 4, 3, 1, 3, 7, 0, 4, 2, 1, 2, 2, 0, 0, 0, 2.0),
-    ("photosynthesis",               4, 2, 4, 3, 1, 3, 7, 0, 4, 2, 2, 2, 2, 0, 0, 0, 2.0),   # Copper through; Palmitic wall
+    ("spallation_10",                4, 2, 4, 3, 1, 3, 7, 0, 4, 2, 1, 2, 2, 0, 0, 0, 1.0),
+    ("photosynthesis",               4, 2, 4, 3, 1, 3, 7, 0, 4, 2, 2, 2, 2, 0, 0, 0, 1.0),   # Copper through; Palmitic wall
                                                                                                  # (Mem Res 5 waits a run since the lattice)
-    ("photosynthesis",               5, 2, 4, 3, 1, 3, 7, 0, 4, 2, 2, 3, 2, 0, 0, 0, 2.0),
-    ("fatty_acids",                  5, 2, 4, 3, 1, 3, 7, 0, 4, 2, 2, 3, 3, 0, 0, 0, 2.0),   # Palmitic through; Iron wall
-    ("fatty_acids",                  5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 2, 3, 3, 0, 0, 0, 2.0),
-    ("membranes",                    5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 3, 0, 0, 0, 2.0),   # Iron through; ATP wall
-    ("membranes",                    5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 4, 0, 0, 0, 2.0),
-    ("membranes",                    5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 4, 0, 0, 0, 2.0),
-    ("energy_currency",              5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 5, 0, 0, 0, 2.0),   # ATP: Chemistry done
-    ("bio_nucleic_acids",            5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 5, 1, 0, 0, 2.0),   # Bacterium wall (GM 2)
-    ("bio_mammals",                  5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 5, 2, 0, 0, 2.0),   # Ecosystem wall (GM 4, Echo 2);
-    ("bio_mammals",                  5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 5, 3, 0, 0, 2.0),   # Metallurgy stages 1-4
-    ("bio_mammals",                  5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 5, 3, 0, 0, 2.0),
-    ("bio_mammals",                  5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 5, 4, 0, 0, 2.0),
-    ("bio_mammals",                  5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 5, 4, 0, 0, 2.0),
-    ("electrolysis",                 5, 2, 4, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 0, 0, 2.0),   # Titanium Alloy wall (FH 2)
-    ("superconductors",              5, 2, 4, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 2, 0, 2.0),   # Metamaterial wall (FH 4, Pr 1)
-    ("superconductors",              5, 2, 4, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 2, 1, 2.0),
-    ("superconductors",              5, 2, 4, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 3, 1, 2.0),
-    ("superconductors",              5, 2, 4, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 3, 1, 2.0),
-    ("antimatter",                   6, 2, 4, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 4, 1, 2.0),   # Graviton Lens wall (Pr 3)
-    ("antimatter",                   6, 2, 4, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 4, 2, 2.0),
-    ("gravitics",                    6, 2, 4, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 4, 3, 2.0),   # Dyson Node wall (Pr 5)
-    ("gravitics",                    6, 2, 4, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 4, 3, 2.0),
-    ("gravitics",                    6, 2, 4, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 4, 4, 2.0),
-    ("gravitics",                    6, 2, 4, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 4, 4, 2.0),
-    ("dyson_engineering",            6, 2, 5, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 4, 5, 2.0),   # the Megastructure's research
+    ("photosynthesis",               5, 2, 4, 3, 1, 3, 7, 0, 4, 2, 2, 3, 2, 0, 0, 0, 1.0),
+    ("fatty_acids",                  5, 2, 4, 3, 1, 3, 7, 0, 4, 2, 2, 3, 3, 0, 0, 0, 1.0),   # Palmitic through; Iron wall
+    ("fatty_acids",                  5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 2, 3, 3, 0, 0, 0, 1.0),
+    ("membranes",                    5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 3, 0, 0, 0, 1.0),   # Iron through; ATP wall
+    ("membranes",                    5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 4, 0, 0, 0, 1.0),
+    ("membranes",                    5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 4, 0, 0, 0, 1.0),
+    ("energy_currency",              5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 5, 0, 0, 0, 1.0),   # ATP: Chemistry done
+    ("bio_nucleic_acids",            5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 5, 1, 0, 0, 1.0),   # Bacterium wall (GM 2)
+    ("bio_mammals",                  5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 5, 2, 0, 0, 1.0),   # Ecosystem wall (GM 4, Echo 2);
+    ("bio_mammals",                  5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 5, 3, 0, 0, 1.0),   # Metallurgy stages 1-4
+    ("bio_mammals",                  5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 5, 3, 0, 0, 1.0),
+    ("bio_mammals",                  5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 5, 4, 0, 0, 1.0),
+    ("bio_mammals",                  5, 2, 4, 3, 1, 3, 7, 0, 4, 3, 3, 3, 5, 4, 0, 0, 1.0),
+    ("electrolysis",                 5, 2, 4, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 0, 0, 1.0),   # Titanium Alloy wall (FH 2)
+    ("superconductors",              5, 2, 4, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 2, 0, 1.0),   # Metamaterial wall (FH 4, Pr 1)
+    ("superconductors",              5, 2, 4, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 2, 1, 1.0),
+    ("superconductors",              5, 2, 4, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 3, 1, 1.0),
+    ("superconductors",              5, 2, 4, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 3, 1, 1.0),
+    ("antimatter",                   6, 2, 4, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 4, 1, 1.0),   # Graviton Lens wall (Pr 3)
+    ("antimatter",                   6, 2, 4, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 4, 2, 1.0),
+    ("gravitics",                    6, 2, 4, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 4, 3, 1.0),   # Dyson Node wall (Pr 5)
+    ("gravitics",                    6, 2, 4, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 4, 3, 1.0),
+    ("gravitics",                    6, 2, 4, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 4, 4, 1.0),
+    ("gravitics",                    6, 2, 4, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 4, 4, 1.0),
+    ("dyson_engineering",            6, 2, 5, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 4, 5, 1.0),   # the Megastructure's research
 ]
 # Upgrades the plan tracks (column order in Plan). Per-level ✦ costs are read from
 # PersistentUpgradeService.All so the plan can't drift from the game (#501).
@@ -714,7 +714,7 @@ def build():
         ("Run", 5), ("Prestige after research", 28), ("Nodes unlocked", 9),
         ("Memory Res. lv", 8), ("Overdrive lv", 8), ("Assembly lv", 8), ("Quantum Y. lv", 8),
         ("Echo lv", 7), ("Headstart lv", 8), ("Idle cap lv", 7), ("Idle rate lv", 7),
-        ("Manager income mult", 9),
+        ("Extra income mult", 9),
         ("✦ spent at run start", 9), ("Production mult (live)", 9), ("Research cost factor", 9),
         ("Active hours", 9), ("Active hours, pre-fix build", 9),
         ("Longest gap between unlocks (active min)", 11), ("Avg active min per unlock", 9),
@@ -844,11 +844,11 @@ def build():
     pl.freeze_panes = "C5"
     notes = [
         ("B4", "Run ends with a prestige right after this research completes. Pick from the dropdown."),
-        ("L4", "Live income multiplier from managers on the 5 buildings. One 2x OutputQuantity manager on one "
-               "of 5 buildings = (4+2)/5 = 1.2x."),
+        ("L4", "Extra income multiplier. 1.0 everywhere: managers (the old source of 1.2-2.0x) were retired in C1. "
+               "A spare lever for what-if runs."),
         ("P4", "Active-play hours to earn every research up to the target: sum of cost/rate, with this run's "
                "discounts and multipliers, plus Overhead."),
-        ("Q4", "Same run with nothing wired (Wired=0, LiveBonuses=0): only managers speed it up."),
+        ("Q4", "Same run with nothing wired (Wired=0, LiveBonuses=0): only Assembly Line and Quantum Yield change it."),
         ("R4", "The single longest research grind in the run. This is the lull the player feels."),
         ("U4", "Time an always-on player waits on a research timer with nothing left to earn for. Near 0 means "
                "timers never gate progress: the grind does."),

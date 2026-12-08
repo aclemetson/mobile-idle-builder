@@ -556,10 +556,6 @@ namespace MobileIdleBuilder
 
             buildingVisualizer?.Refresh();
 
-            // Re-bake manager bonuses onto the freshly re-placed building entities (the entities are
-            // brand new, so any CraftSpeed bonus was lost; OutputQuantity/PowerDiscount components too).
-            ManagerService.Instance?.ReapplyAllAssignments();
-
             // --- Restore conveyors ---
             if (hasConveyors && conveyorPlacer != null)
             {
@@ -713,7 +709,7 @@ namespace MobileIdleBuilder
 
         /// <summary>
         /// Rebuilds every other site's snapshot from its saved grid with today's multipliers (prestige, shop,
-        /// research, stars, managers), so a world the player is not in earns at what its layout makes now, not at
+        /// research, stars), so a world the player is not in earns at what its layout makes now, not at
         /// what it made when they left it. Retired and never-built sites have empty grids and stay empty. Returns
         /// how many were rebuilt.
         /// </summary>
@@ -820,7 +816,7 @@ namespace MobileIdleBuilder
             // No speed-burst factor here: the snapshot is the unboosted rate and OfflineCollectionService
             // weights the time away by how much of it the burst actually covered.
             // Megastructure global bonuses fold into the idle calc: speed onto the rate multiplier,
-            // output onto each source's output multiplier (alongside the per-building manager bonus).
+            // output onto each source's output multiplier.
             float megaSpeedMult  = 1f + (MegastructureService.Instance?.GetSpeedBonus()  ?? 0f);
             float megaOutputMult = 1f + (MegastructureService.Instance?.GetOutputBonus() ?? 0f);
             // Quantum Yield (prestige output) composes the same way it does live in ProductionSystem.
@@ -830,22 +826,12 @@ namespace MobileIdleBuilder
             megaOutputMult *= worldOutput;
             float speedMult = (save.prestigeSpeedMultiplier > 0f ? save.prestigeSpeedMultiplier : 1f) * megaSpeedMult * worldSpeed;
 
-            int activeSite = siteIndex;
-            float getManagerOutputMultiplier(BuildingSaveData bsd)
-            {
-                if (bsd?.position == null || bsd.position.Length < 2) return megaOutputMult;
-                int posKey = ManagerService.EncodePos(bsd.position[0], bsd.position[1]);
-                return (ManagerService.Instance?.GetIdleOutputMultiplierAt(activeSite, posKey) ?? 1f) * megaOutputMult;
-            }
+            float getOutputMultiplier(BuildingSaveData bsd) => megaOutputMult;
 
-            // A crafting building's own speed, as live BuildingData.ProductionSpeed: its speed level x a Craft Speed
-            // manager. Collectors read their level through CollectorIdleRate instead.
+            // A crafting building's own speed, as live BuildingData.ProductionSpeed: its speed level.
+            // Collectors read their level through CollectorIdleRate instead.
             float getCraftSpeed(BuildingSaveData bsd) => CraftIdleSpeed(
-                buildingLookup.TryGetValue(bsd.buildingId, out var ce) ? ce.building : null, bsd,
-                bsd?.position != null && bsd.position.Length >= 2
-                    ? ManagerService.Instance?.GetIdleCraftSpeedMultiplierAt(
-                          activeSite, ManagerService.EncodePos(bsd.position[0], bsd.position[1])) ?? 1f
-                    : 1f);
+                buildingLookup.TryGetValue(bsd.buildingId, out var ce) ? ce.building : null, bsd);
 
             // Stream worlds (Chemistry) produce along ordered streams, not producer-to-consumer belts.
             if (world?.streamTransport == true)
@@ -866,7 +852,7 @@ namespace MobileIdleBuilder
                     speedMult,
                     DateTime.UtcNow.ToString("O"),
                     SurplusSale.CurrentFraction(),
-                    getManagerOutputMultiplier,
+                    getOutputMultiplier,
                     id => buildingLookup.TryGetValue(id, out var st) && st.building.isStorage,
                     getCraftSpeed, craftRates: craftRates);
             }
@@ -882,7 +868,7 @@ namespace MobileIdleBuilder
                     bsd => buildingLookup.TryGetValue(bsd.buildingId, out var fc)
                         ? CollectorIdleRate(fc.building, bsd) : 0f,
                     getItemSellValue, getRecipeInfo, speedMult, DateTime.UtcNow.ToString("O"),
-                    bsd => getManagerOutputMultiplier(bsd) * Evolution.EffectsFor(bsd.recipeId).Output,
+                    bsd => getOutputMultiplier(bsd) * Evolution.EffectsFor(bsd.recipeId).Output,
                     bsd => buildingLookup.TryGetValue(bsd.buildingId, out var en)
                         ? AtpOf(en.building, bsd) : 0f,
                     Evolution.IsLifeForm,
@@ -899,7 +885,7 @@ namespace MobileIdleBuilder
                 getItemSellValue,
                 speedMult,
                 DateTime.UtcNow.ToString("O"),
-                getManagerOutputMultiplier,
+                getOutputMultiplier,
                 getRecipeInfo,
                 SurplusSale.CurrentFraction(),
                 id => buildingLookup.TryGetValue(id, out var fe) && fe.building.isItemFilter,
@@ -942,9 +928,9 @@ namespace MobileIdleBuilder
         /// </summary>
         /// <summary>
         /// A crafting building's speed for the snapshot: <see cref="BuildingSO.ProductionSpeedForLevel"/> at its level
-        /// (what BuildingPlacer sets live) times a Craft Speed manager's value.
+        /// (what BuildingPlacer sets live), scaled by its stack efficiency.
         /// </summary>
-        internal static float CraftIdleSpeed(BuildingSO building, BuildingSaveData bsd, float managerSpeed)
+        internal static float CraftIdleSpeed(BuildingSO building, BuildingSaveData bsd)
         {
             float level = BuildingSO.ProductionSpeedForLevel(building, bsd?.level ?? 1);
             // A stacked recipe (Physics lattice) crafts in StackRules.CraftTime live, not the listed time.
@@ -955,7 +941,7 @@ namespace MobileIdleBuilder
                 float live = StackRules.CraftTime(recipe, building, Mathf.Max(1, bsd.stackLevel));
                 if (live > 0f) stack = recipe.baseCraftTime / live;
             }
-            return level * stack * (managerSpeed > 0f ? managerSpeed : 1f);
+            return level * stack;
         }
 
         internal static float CollectorIdleRate(BuildingSO building, BuildingSaveData bsd)

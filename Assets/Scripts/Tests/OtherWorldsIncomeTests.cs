@@ -7,7 +7,7 @@ namespace MobileIdleBuilder.Tests
 {
     /// <summary>
     /// Worlds keep earning while the player is in another one (2026-12-07): the full-rate earner, and the snapshot now
-    /// counting a crafting building's own speed (level and Craft Speed manager) as live production does.
+    /// counting a crafting building's own speed (its speed level and stack) as live production does.
     /// </summary>
     [TestFixture]
     public class OtherWorldsIncomeTests
@@ -158,15 +158,14 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void CraftIdleSpeed_LevelTimesManager()
+        public void CraftIdleSpeed_IsTheLevelsSpeed()
         {
             var so = ScriptableObject.CreateInstance<BuildingSO>();
             try
             {
                 so.upgradeLevels = new[] { new BuildingUpgradeLevel { level = 2, outputRate = 1.5f } };
-                Assert.AreEqual(1f,   GridSaveService.CraftIdleSpeed(so, new BuildingSaveData { level = 1 }, 1f), 1e-5f);
-                Assert.AreEqual(1.5f, GridSaveService.CraftIdleSpeed(so, new BuildingSaveData { level = 2 }, 1f), 1e-5f);
-                Assert.AreEqual(3f,   GridSaveService.CraftIdleSpeed(so, new BuildingSaveData { level = 2 }, 2f), 1e-5f);
+                Assert.AreEqual(1f,   GridSaveService.CraftIdleSpeed(so, new BuildingSaveData { level = 1 }), 1e-5f);
+                Assert.AreEqual(1.5f, GridSaveService.CraftIdleSpeed(so, new BuildingSaveData { level = 2 }), 1e-5f);
             }
             finally { UnityEngine.Object.DestroyImmediate(so); }
         }
@@ -183,10 +182,10 @@ namespace MobileIdleBuilder.Tests
                 so.stackEfficiencyLevels = new[] { new BuildingStackEfficiencyLevel { level = 2, factor = 0.5f } };
                 var bsd = new BuildingSaveData { level = 1, recipeId = 5, stackLevel = 2 };
                 float live = StackRules.CraftTime(r, so, 2);
-                Assert.AreEqual(10f / live, GridSaveService.CraftIdleSpeed(so, bsd, 1f), 1e-4f,
+                Assert.AreEqual(10f / live, GridSaveService.CraftIdleSpeed(so, bsd), 1e-4f,
                     "the snapshot crafts in the same time the live building does");
                 r.minStack = 1;
-                Assert.AreEqual(1f, GridSaveService.CraftIdleSpeed(so, bsd, 1f), 1e-5f, "unstacked: as listed");
+                Assert.AreEqual(1f, GridSaveService.CraftIdleSpeed(so, bsd), 1e-5f, "unstacked: as listed");
             }
             finally { UnityEngine.Object.DestroyImmediate(so); UnityEngine.Object.DestroyImmediate(r); }
         }

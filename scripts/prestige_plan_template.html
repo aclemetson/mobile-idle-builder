@@ -229,7 +229,7 @@ function buildPlan() {
     <th class="grp sep" colspan="6">Time</th><th class="grp sep" colspan="4">Prestige</th><th class="grp sep" colspan="3">Days</th></tr><tr>
     <th>Run</th><th>Prestige after research</th>`;
   UP.forEach((u, j) => h += `<th class="num${j ? "" : " sep"}" title="${u.label}">${u.short}</th>`);
-  h += `<th class="num" title="Live income multiplier from managers on the 5 buildings. One 2x manager on one of 5 = 1.2x.">Mgr ×</th>
+  h += `<th class="num" title="Extra income multiplier. 1.0 everywhere: managers were retired in C1. A spare lever for what-if runs.">Extra ×</th>
     <th class="num sep" title="Active-play hours to earn every research up to the target">Active h</th>
     <th class="num" title="Same run in the pre-fix build: no research discounts, Assembly/Quantum idle-only">Pre-fix h</th>
     <th class="num">Longest gap (min)</th><th>Gap</th><th class="num">Avg min / unlock</th><th class="num" title="Waiting on a research timer with nothing left to earn">Timer wait h</th>
@@ -238,7 +238,7 @@ function buildPlan() {
   S.plan.forEach((p, i) => {
     h += `<tr><td class="num">${i + 1}</td><td><select id="t${i}" data-i="${i}" aria-label="Run ${i + 1} prestige target">${opts}</select></td>`;
     UP.forEach((u, j) => h += `<td class="num${j ? "" : " sep"}"><input type="number" id="l${i}_${j}" data-i="${i}" data-j="${j}" min="0" max="${u.costs.length}" step="1" aria-label="Run ${i + 1} ${u.label}"></td>`);
-    h += `<td class="num"><input type="number" id="m${i}" data-i="${i}" min="1" step="0.1" aria-label="Run ${i + 1} manager multiplier"></td>`;
+    h += `<td class="num"><input type="number" id="m${i}" data-i="${i}" min="1" step="0.1" aria-label="Run ${i + 1} extra income multiplier"></td>`;
     h += `<td class="num sep" id="c${i}P"></td><td class="num" id="c${i}Q"></td><td class="num" id="c${i}G"></td><td id="c${i}T"></td><td class="num" id="c${i}A"></td><td class="num" id="c${i}W"></td>
       <td class="num sep" id="c${i}N"></td><td class="num" id="c${i}X"></td><td class="num" id="c${i}M"></td><td class="num" id="c${i}B"></td>
       <td class="num sep" id="c${i}D"></td><td class="num" id="c${i}E"></td><td class="num" id="c${i}F"></td></tr>`;
