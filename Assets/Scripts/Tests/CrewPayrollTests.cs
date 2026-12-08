@@ -390,7 +390,7 @@ namespace MobileIdleBuilder.Tests
             _buildings = Resources.Load<BuildingDatabaseSO>("BuildingDatabase").allBuildings.Where(b => b != null).ToArray();
         }
 
-        static readonly string[] CrewBuildings = { "metal_harvester", "materials_forge", "component_fabricator" };
+        static readonly string[] CrewBuildings = { "metal_harvester", "roaster", "blast_furnace", "rolling_mill", "electrolysis_cell", "alloy_forge", "fab", "component_fabricator" };
 
         IEnumerable<RecipeSO> CrewRecipes() =>
             _recipes.Where(r => r.validBuildings != null && r.validBuildings.Any(b => b != null && CrewBuildings.Contains(b.id)));
@@ -410,17 +410,19 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void BuildingRole_HarvesterIsAMiner_ForgeSmeltsOxideAndAluminiumElseForges_FabricatorForges()
+        public void BuildingRole_HarvesterMines_RoasterFurnaceAndCellSmelt_MillForgeFabAndFabricatorForge()
         {
             foreach (var r in CrewRecipes().Where(r => r.validBuildings.Any(b => b.id == "metal_harvester")))
                 Assert.AreEqual("miner", r.crewRole, r.id);
             Assert.AreEqual("smelter", Recipe("iron_oxide").crewRole);
             Assert.AreEqual("smelter", Recipe("aluminium_ingot").crewRole);
             Assert.AreEqual("forger", Recipe("steel").crewRole);
-            foreach (var r in CrewRecipes().Where(r => r.validBuildings.Any(b => b.id == "component_fabricator")))
-                Assert.AreEqual("forger", r.crewRole, r.id);
-            foreach (var r in CrewRecipes().Where(r => r.validBuildings.Any(b => b.id == "materials_forge") && r.id != "iron_oxide" && r.id != "aluminium_ingot"))
-                Assert.AreEqual("forger", r.crewRole, r.id);
+            foreach (var b in new[] { "roaster", "blast_furnace", "electrolysis_cell" })
+                foreach (var r in CrewRecipes().Where(r => r.validBuildings.Any(v => v.id == b)))
+                    Assert.AreEqual("smelter", r.crewRole, $"{b}: {r.id}");
+            foreach (var b in new[] { "rolling_mill", "alloy_forge", "fab", "component_fabricator" })
+                foreach (var r in CrewRecipes().Where(r => r.validBuildings.Any(v => v.id == b)))
+                    Assert.AreEqual("forger", r.crewRole, $"{b}: {r.id}");
         }
 
         [Test]

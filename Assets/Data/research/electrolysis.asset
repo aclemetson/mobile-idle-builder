@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ResearchSO
   id: electrolysis
   displayName: Electrolysis
-  description: 'Electrolysis: Aluminium Ingot, Copper Wire.'
+  description: 'Electrolysis: Alumina, Copper, Aluminium Ingot, Copper Wire.'
   icon: {fileID: 0}
   branch: 2
   prerequisites:
@@ -36,12 +36,17 @@ MonoBehaviour:
   deliveries: []
   introDialogueId: 
   unlocksItems:
+  - {fileID: 11400000, guid: 0f60eaa0308529e4d804e2e04b140998, type: 2}
+  - {fileID: 11400000, guid: f4caba44141f348429177f6359f8034f, type: 2}
   - {fileID: 11400000, guid: e55206a266b6ab64d8c01038f32ad411, type: 2}
   - {fileID: 11400000, guid: b075389c6c7909a42baef9bf5c332045, type: 2}
   unlocksRecipes:
+  - {fileID: 11400000, guid: 9c92d54d765c045479f087a944af67b4, type: 2}
+  - {fileID: 11400000, guid: 214ea1a242466b94eb2391654b353396, type: 2}
   - {fileID: 11400000, guid: 1416f0252cbbbd84ca3836e80f4a27d7, type: 2}
   - {fileID: 11400000, guid: 43b81269ada262c4fa0d9cfde6cdd070, type: 2}
-  unlocksBuildings: []
+  unlocksBuildings:
+  - {fileID: 11400000, guid: aaa2a4bc235e7654998e7a8339513fba, type: 2}
   unlocksGridExpansion: 0
   unlocksResearch:
   - {fileID: 11400000, guid: 57aa8ecd6478e5047b3ccbf84fa1775c, type: 2}

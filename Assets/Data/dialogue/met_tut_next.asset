@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: 'Ore reaches the Demon. Next, Roasting opens the Materials Forge: two hematite
-      make iron oxide, and iron oxide with coal makes steel.'
+    text: 'Ore reaches the Demon. Next, Roasting opens the Roaster: two hematite
+      make iron oxide. Steelmaking then turns it into pig iron in the Blast Furnace,
+      and steel in the Rolling Mill.'
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

@@ -38,7 +38,7 @@ MonoBehaviour:
   powerCostIsDynamic: 0
   fixedPowerCostEV: 0
   validBuildings:
-  - {fileID: 11400000, guid: d204cf5b07a4a09479660d498daf5e79, type: 2}
+  - {fileID: 11400000, guid: 03c0d3c8d10749f46bac1191de48edaa, type: 2}
   canCraftManually: 0
   knownFromStart: 0
   requiredResearch: {fileID: 11400000, guid: d972fab1d135c7f4694979b3619e3406, type: 2}

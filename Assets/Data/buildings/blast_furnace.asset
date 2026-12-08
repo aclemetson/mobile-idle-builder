@@ -10,14 +10,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 04844973bb4ba9148b9400a4801a7cf7, type: 3}
-  m_Name: materials_forge
+  m_Name: blast_furnace
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.BuildingSO
-  id: materials_forge
-  displayName: Materials Forge
-  description: Synthesises alloys and advanced materials from molecular precursors.
-  icon: {fileID: 21300000, guid: 95a98de0ba0029f4c9b9cc4583143f79, type: 3}
+  id: blast_furnace
+  displayName: Blast Furnace
+  description: Smelts oxides and ores into pig iron, copper and silicon metal.
+  icon: {fileID: 0}
   prefab: {fileID: 0}
-  buildingId: 9
+  buildingId: 39
   tier: 4
   category: 1
   isObsoleteable: 0
@@ -38,16 +38,9 @@ MonoBehaviour:
   isPlacedSink: 0
   baseOutputRate: 0.5
   supportedRecipes:
-  - {fileID: 11400000, guid: 5ca28e7c456b5d644b892fb78df04308, type: 2}
-  - {fileID: 11400000, guid: 10c02035ae7c1ec4398fa9d4d0d19537, type: 2}
-  - {fileID: 11400000, guid: eaf3cd13e4f877f4bac45df8e3ad7352, type: 2}
-  - {fileID: 11400000, guid: 4a4f782d9a14f8a49801706630a8ca81, type: 2}
-  - {fileID: 11400000, guid: f3d2af9a771e62d4e99c11cfa1eb8470, type: 2}
-  - {fileID: 11400000, guid: 4928b1063bab4d343b8f81bcd14dd1f7, type: 2}
-  - {fileID: 11400000, guid: bdfedfe0a6559ab429d82dc778e6fdf3, type: 2}
-  - {fileID: 11400000, guid: 2a9cbaca2f12ce249acb2300ace3a5e3, type: 2}
-  - {fileID: 11400000, guid: 1416f0252cbbbd84ca3836e80f4a27d7, type: 2}
-  - {fileID: 11400000, guid: 43b81269ada262c4fa0d9cfde6cdd070, type: 2}
+  - {fileID: 11400000, guid: 2b658925458540e4985e2eea21788210, type: 2}
+  - {fileID: 11400000, guid: 214ea1a242466b94eb2391654b353396, type: 2}
+  - {fileID: 11400000, guid: 215afc6a2e4be49498cf130ba1e57c5f, type: 2}
   inputSlotCount: 1
   inputSlotLabels:
   - Stream
@@ -58,7 +51,7 @@ MonoBehaviour:
   recipeModeLabels: []
   recipeModePrefixes: []
   footprint: {x: 1, y: 1}
-  structureKind: 5
+  structureKind: 0
   ports:
   - portType: 0
     localCell: {x: 0, y: 0}
@@ -72,7 +65,7 @@ MonoBehaviour:
   fieldLayout: []
   world: world_engineering
   entropyCost: 50000
-  moneyCost: 4000
+  moneyCost: 3000
   baseMaxOutputItems: 15
   baseMaxInputItemsPerSlot: 30
   upgradeLevels:
@@ -147,11 +140,10 @@ MonoBehaviour:
   stackEfficiencyLevels: []
   hasSpecialUpgrade: 0
   specialUpgrade: {fileID: 0}
-  requiredResearch: {fileID: 11400000, guid: d972fab1d135c7f4694979b3619e3406, type: 2}
+  requiredResearch: {fileID: 11400000, guid: 6eeac5569bd9dd04f86b51a6807ba544, type: 2}
   availableFromStart: 0
   tutorialNote: 
   collectsDecayParticles: 0
   decayCollectionRate: 0
-  codexEntry: "Operates at extreme temperatures and pressures to force molecular
-    precursors into stable alloy lattices. Slower than the Molecular Synthesizer
-    by design \u2014 materials science demands patience."
+  codexEntry: Coke burns in a blast of air and strips the oxygen from the ore. What
+    runs out the bottom is metal.

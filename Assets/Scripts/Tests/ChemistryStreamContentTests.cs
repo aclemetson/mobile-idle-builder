@@ -75,7 +75,8 @@ namespace MobileIdleBuilder.Tests
         {
             // The stream runs past one side: the input and the output sit on the same cell edge.
             foreach (var id in new[] { "molecular_synthesizer", "compound_synthesizer", "catalytic_reactor",
-                                       "organic_synthesizer", "materials_forge" })
+                                       "organic_synthesizer", "roaster", "blast_furnace", "rolling_mill",
+                                       "electrolysis_cell", "alloy_forge", "fab" })
             {
                 var ports = B(id).ports;
                 var inputs  = ports.Where(p => p.portType == PortType.Input).ToArray();

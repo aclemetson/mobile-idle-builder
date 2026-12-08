@@ -19,13 +19,13 @@ MonoBehaviour:
   tier: 4
   category: 6
   inputs:
-  - item: {fileID: 11400000, guid: ecfdff4d481641549b76b7a93a753176, type: 2}
-    quantity: 2
+  - item: {fileID: 11400000, guid: f4caba44141f348429177f6359f8034f, type: 2}
+    quantity: 1
   neutronAdjustment: []
   outputItem: {fileID: 11400000, guid: b075389c6c7909a42baef9bf5c332045, type: 2}
   outputQuantity: 1
   byproducts: []
-  baseCraftTime: 240
+  baseCraftTime: 120
   manualCraftTime: 0
   collectorSeconds: 0
   atpPerMinute: 0
@@ -38,12 +38,12 @@ MonoBehaviour:
   powerCostIsDynamic: 0
   fixedPowerCostEV: 0
   validBuildings:
-  - {fileID: 11400000, guid: d204cf5b07a4a09479660d498daf5e79, type: 2}
+  - {fileID: 11400000, guid: c8d4e177d7a1118449cefb7b6975d179, type: 2}
   canCraftManually: 0
   knownFromStart: 0
   requiredResearch: {fileID: 11400000, guid: cb2a1a0069313204aa80255a12b3e9ac, type: 2}
   unlocksResearch: {fileID: 0}
   isSimplified: 1
-  simplificationNote: smelted chalcopyrite
+  simplificationNote: drawn copper
   heat: 0
   loopEntropy: 0
