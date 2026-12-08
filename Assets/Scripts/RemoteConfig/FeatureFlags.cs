@@ -69,7 +69,9 @@ namespace MobileIdleBuilder
         // ── Defaults ──────────────────────────────────────────────────────────
         // Chosen so a total fetch failure leaves the game in its current shipped behavior.
         public const bool PveEnabledDefault         = true;  // weekly PvE tournaments (kill-switch; backend: docs/runbooks/pve-backend-setup.md)
-        public const bool IapEnabledDefault         = true;
+        // Off in QA builds (closed beta, #840): testers can't start any purchase, test purchases included, even when
+        // the qa Remote Config fetch fails. Dev builds (internal IAP testing) and production default on.
+        public const bool IapEnabledDefault         = !IsQaBuild;
         // Server-held Crystals (docs/agents/tasks/feature-economy-crystals.md). Off = the save holds the balance (shipped behaviour).
         public const bool EconomyEnabledDefault     = false;
         public const bool AdsEnabledDefault         = true;  // rewarded-ad placements + Free Rewards panel

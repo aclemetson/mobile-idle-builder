@@ -12,7 +12,7 @@ a date. The dates in the timeline are targets.
 | Phase | Track (Android / iOS) | Testers | Length | Main question | UGS environment |
 |---|---|---|---|---|---|
 | 0. Internal | Play **internal** / TestFlight **internal** | 1-10 (owner, friends) | until exit | Does it run, save and pay correctly on real devices? | development |
-| 1. Closed beta | Play **closed** / TestFlight **external** (invite) | 20-50 | 3-4 weeks (at least 14 days, see below) | Do new players understand it and come back? | development |
+| 1. Closed beta | Play **closed** / TestFlight **external** (invite) | 20-50 | 3-4 weeks (at least 14 days, see below) | Do new players understand it and come back? | **qa** (QA builds, `docs/runbooks/qa-environment.md`) |
 | 2. Open beta | Play **open testing** / TestFlight **public link** | 200-1,000 | 4-6 weeks | Does the economy and the weekly league hold up with many players? | **production** |
 | 3. Soft launch | Play + App Store **production**, 1-3 countries | organic + small paid test | 4-8 weeks | Are retention and revenue good enough to launch worldwide? | production |
 
@@ -69,7 +69,14 @@ Setup:
 - Play Console > Testing > **Closed testing**: tester list (email list or Google Group), opt-in link.
 - TestFlight > **External testing** group (the first build needs Beta App Review, usually about a day).
 - Discord `#beta-testers` channel with a role (#533), or an email list until Discord exists.
-- Set `analytics.phase = beta_closed`.
+- Set `analytics.phase = beta_closed` (in `qa`).
+- Money (#840, decided 2026-12-08): no purchases, test purchases included. QA builds start with IAP off and
+  `iap.enabled = false` in `qa`; crystals earned in game still work. Rewarded ads show test ads
+  (`ads.test_mode = true` in `qa`): AdMob warns that live-ad clicks from testers can get the account suspended for
+  invalid traffic ([AdMob: test ads](https://support.google.com/admob/answer/9691433),
+  [AdMob blog](https://blog.google/products/admob/the-importance-of-test-ads-in-your-app/)), and no store rule
+  requires live ads in a closed test. IAP and live-ad fill stay Phase 0 (internal) checks; paying players are
+  first measured in Phase 2.
 
 Rhythm:
 - One build a week at most, with what's-new notes (#502). Avoid more than one build per week: testers stop
