@@ -121,13 +121,16 @@ PLAN = [
     ("gravitics",                    6, 2, 4, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 4, 4, 1.0),
     ("dyson_engineering",            6, 2, 5, 3, 2, 3, 7, 0, 4, 3, 3, 3, 5, 4, 4, 5, 1.0),   # the Megastructure's research
 ]
+# Assembly Line / Quantum Yield effect per level (PersistentUpgradeService: 0.125 since C1's re-tune, 2026-12-08;
+# managers were retired and the first clear went 54 -> 105 days, design target 91: 12.5% brings it to about 93).
+SHOP_STEP = 0.125
 # Upgrades the plan tracks (column order in Plan). Per-level ✦ costs are read from
 # PersistentUpgradeService.All so the plan can't drift from the game (#501).
 _UPGRADE_LABELS = [
     ("memory_resonance", "Memory Resonance (-5% research cost)"),
     ("research_overdrive", "Research Overdrive (-5% timer)"),
-    ("assembly_line", "Assembly Line (+10% craft speed)"),
-    ("quantum_yield", "Quantum Yield (+10% output)"),
+    ("assembly_line", "Assembly Line (+12.5% craft speed)"),
+    ("quantum_yield", "Quantum Yield (+12.5% output)"),
     ("entropy_echo", "Entropy Echo (+5% prestige currency)"),
     ("entropy_headstart", "Entropy Headstart (+250e start)"),
     ("idle_time_cap", "Dormant Resonance (+30 min idle cap)"),
@@ -445,7 +448,7 @@ def simulate(curve, inputs, plan=None):
         k = idx[target]
         spend = sum(cum[j][min(len(cum[j]) - 1, lv[j])] - cum[j][min(len(cum[j]) - 1, prev[j])]
                     for j in range(len(UPGRADES)))
-        N = mgr * (1 + 0.1 * al) * (1 + 0.1 * qy)
+        N = mgr * (1 + SHOP_STEP * al) * (1 + SHOP_STEP * qy)
         O = 1 - 0.05 * mr
         ro_f = 1 - 0.05 * ro
         phys = (1 + 0.15 * fy) * (1 + 0.1 * ne)

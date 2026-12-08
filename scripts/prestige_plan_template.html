@@ -172,7 +172,7 @@ function compute() {
     const k = RIDX[p.target] || 1;
     let spend = 0;
     UP.forEach((u, j) => { const prev = i ? S.plan[i - 1].levels[j] : 0; const top = CUM[j].length - 1; spend += CUM[j][Math.min(top, clampLv(lv[j]))] - CUM[j][Math.min(top, clampLv(prev))]; });
-    const N = p.mgr * (I.LiveBonuses ? (1 + 0.1 * al) * (1 + 0.1 * qy) : 1);
+    const N = p.mgr * (I.LiveBonuses ? (1 + 0.125 * al) * (1 + 0.125 * qy) : 1);
     const O = 1 - (I.Wired ? 0.05 * mr : 0);
     const roF = 1 - 0.05 * ro;
     let P = 0, Q = 0, gap = 0, gapNode = "", wait = 0, timer = 0, nw = 0, gated = false, locked = false;

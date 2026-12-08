@@ -156,10 +156,10 @@ All bought with prestige currency (✦); costs roughly double per level early, t
 | `ignition_drive` | Ignition Drive | +25% craft **and** harvest speed on the opening chain only (recipes with `opening_chain` in game_data: quarks to Carbon, the ones `nucleon_pacing.py` slowed x2.5). 5 / 10 / 20 / 40✦ (75✦ in all); the first prestige buys levels 1-2 (x1.5) and the next one finishes it (x2, nucleons at 2.5 s). `OpeningChainSpeed` is turned into a per-recipe `RecipeSpeedBonus` table by `RecipeSpeedTable`, which both production systems read by `RecipeID`; the idle snapshot, belt priming and the inspector use `RecipeSpeedTable.For` (#645) | 4 |
 | `entropy_headstart` | Entropy Headstart | +250e starting entropy / run | per-lvl |
 | `memory_resonance` | Memory Resonance | −5% research cost (live: `ResearchService.EffectiveCost`; −50% at max, under `ResearchCost.MaxDiscount` 90%) | 10 |
-| `assembly_line` | Assembly Line | +10% craft speed | 20 |
+| `assembly_line` | Assembly Line | +12.5% craft speed (10% before C1's re-tune) | 20 |
 | `expanded_vault` | Expanded Vault | +20% output **and** input buffer capacity on every building (max +100%; `CapacityRules.WithVault` inside `BuildingSO.OutputCapacityForLevel` / `InputCapacityForLevel`, so it reaches buildings placed or loaded after the purchase). Was "+20 inventory slots", which did nothing: the inventory has no cap (f4) | 5 |
 | `field_cooldown` | Quick Hands | −5% field tap cooldown (max −50%) | per-lvl |
-| `quantum_yield` | Quantum Yield | +10% recipe output | 20 |
+| `quantum_yield` | Quantum Yield | +12.5% recipe output (10% before C1's re-tune) | 20 |
 | `efficient_layouts` | Efficient Layouts | −5% building cost (max −30%) | per-lvl |
 | `turnkey_builder` | Turnkey Builder | The first harvester placed each run is free, +1 per level (any world's harvester; `FreeHarvesters`, `currentRun.freeHarvestersUsed`). Was "+1 pre-placed Harvester", never placed (f4) | 3 |
 | `research_overdrive` | Research Overdrive | −5% research timer (max −75%; 15 levels since #641, levels 11-15 3,600→10,000✦; prereq Memory Resonance 2) | 15 |
@@ -237,7 +237,7 @@ Findings from the full earning re-evaluation. These are the things most likely t
 
 1. **Prestige multipliers (resolved 2026-11-11).** Assembly Line / Quantum Yield are now live in `ProductionSystem`/`CollectorSystem` and folded into the idle snapshot, and research discounts (Memory Resonance) are charged. The per-node prestige memory discount was removed 2026-11-15 (discounts come from upgrades only). Before this, every run replayed at full price and roughly full time, which made play slow down after the first prestige.
 
-2. **Output scaling paths.** Output scales via prestige-shop `quantum_yield`, world shop tracks and the megastructure `GlobalProductionBonus`, all live in `ProductionSystem`/`CollectorSystem` and folded into the idle snapshot. Managers (the old 2x-8x per-building boost) were retired in C1, so late-game output is now a good deal lower: re-check new high-tier balance against these paths only.
+2. **Output scaling paths.** Output scales via prestige-shop `quantum_yield`, world shop tracks and the megastructure `GlobalProductionBonus`, all live in `ProductionSystem`/`CollectorSystem` and folded into the idle snapshot. Managers (the old 2x-8x per-building boost) were retired in C1; to make up part of it, Assembly Line and Quantum Yield went from +10% to +12.5% a level (2026-12-08), which puts a first clear to Dyson Engineering at about 93 days (design target 91; 105 without the re-tune, 54 with managers). Re-check new high-tier balance against these paths only.
 
 3. **Crystal faucet vs sink headroom.** Free faucet ≈ 3,500◆/mo for a completionist (~23 skip-hours) against sinks anchored at 150◆/skip-hour. New crystal sinks are safe to add, but new *faucets* (more achievements/challenges as content grows) compound — keep the completionist monthly total near the ~23 skip-hour target so premium time-skips retain value.
 
