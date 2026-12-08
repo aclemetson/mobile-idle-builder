@@ -103,7 +103,7 @@ namespace MobileIdleBuilder
     /// <c>compatibleFields</c> lists the field-type ids a building can be placed on; and
     /// <c>TutorialFlowSO.collectionFilter</c> restricts manual collection to one type.
     /// The sentinel <see cref="None"/> ("None"/empty/null) means "no type / no restriction".
-    /// Known ids in game_data.json today: None, Quark, Lepton, Uranium, Plutonium, Element.
+    /// Known ids in game_data.json today: None, Quark, Lepton, Neutron, Photon, Uranium, Element, Organic, Ore.
     /// </summary>
     public static class FieldTypes
     {

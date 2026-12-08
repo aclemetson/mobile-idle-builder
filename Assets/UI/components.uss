@@ -453,6 +453,12 @@
 /* Size the upgrade block to its single row instead of collapsing to just the scrollbar arrows
    (flex-basis:0 only distributes height inside a top-and-bottom anchored panel; this card is
    content-sized). */
+.output-selector--power .inspector-lists {
+    flex-grow: 0;
+    flex-shrink: 0;
+    flex-basis: auto;
+}
+
 .output-selector--power .inspector-scroll--upgrades {
     flex-grow: 0;
     flex-shrink: 0;

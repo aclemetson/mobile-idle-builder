@@ -253,7 +253,13 @@ namespace MobileIdleBuilder.Editor
                         if (ch == null || string.IsNullOrEmpty(ch.id)) continue;
                         if (wso.tutorialFlow.steps == null || !System.Array.Exists(wso.tutorialFlow.steps, s => s.id == ch.first_step))
                         { GameLogger.Warning($"[GameDataImporter] world_tutorials '{wt.id}' chapter '{ch.id}': step '{ch.first_step}' not found."); continue; }
-                        chapters.Add(new TutorialChapter { id = ch.id, firstStepId = ch.first_step });
+                        int requires = -1;
+                        if (!string.IsNullOrEmpty(ch.requires_building))
+                        {
+                            if (buildingLookup.TryGetValue(ch.requires_building, out var rb) && rb != null) requires = rb.buildingId;
+                            else GameLogger.Warning($"[GameDataImporter] world_tutorials '{wt.id}' chapter '{ch.id}': building '{ch.requires_building}' not found.");
+                        }
+                        chapters.Add(new TutorialChapter { id = ch.id, firstStepId = ch.first_step, requiresBuildingId = requires });
                     }
                     wso.tutorialFlow.chapters = chapters.ToArray();
                     EditorUtility.SetDirty(wso.tutorialFlow);

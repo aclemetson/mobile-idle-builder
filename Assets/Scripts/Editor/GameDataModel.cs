@@ -90,8 +90,9 @@ namespace MobileIdleBuilder.Editor
     [Serializable]
     internal class TutorialChapterJson
     {
-        public string id         = "";
-        public string first_step = "";
+        public string id                = "";
+        public string first_step        = "";
+        public string requires_building = "";   // optional: a catch-up waits until the site has this building
     }
 
     [Serializable]
