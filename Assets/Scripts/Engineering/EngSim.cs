@@ -46,6 +46,7 @@ namespace MobileIdleBuilder.Engineering
         public int Qty;
         public bool Carrying;
         public int Priority;
+        public bool OnStage;                     // builders: working on the megastructure's current stage
     }
 
     public sealed class EngTruck
@@ -97,6 +98,18 @@ namespace MobileIdleBuilder.Engineering
 
         public EngBuilding Dock { get; private set; }
         public EngBuilding Lab { get; private set; }
+
+        // megastructure (the Dyson Sphere): one site, built like any building, then put up stage by stage
+        public EngBuilding Site { get; private set; }
+        public int Stage;
+        public float StageWork;                  // builder-seconds left on the current stage
+        public float OutBonus, SpeedBonus, PrestigeBonus;   // stage rewards so far (prestige is only stored here)
+        // supply truck: brings the supply item (ecosystem) from another world's stock to the dock
+        public bool SupplyActive;                // on the road
+        public float SupplyIn;                   // seconds until it arrives
+        public int SupplyWaiting;                // at the dock, not yet unloaded
+        public int SupplyTrips;
+        float _unloadAcc;
 
         public EngSim(EngData data, int width = 30, int height = 22, int seed = 7)
         {
@@ -171,6 +184,13 @@ namespace MobileIdleBuilder.Engineering
         // ── buildings ───────────────────────────────────────────────────────────────────────────────────────────
         public bool IsUnlocked(string unlock) => unlock == "start" || Researched.Contains(unlock);
 
+        public int StageCount => Data.megastructure?.stages?.Length ?? 0;
+        public EngStage CurrentStage => Stage < StageCount ? Data.megastructure.stages[Stage] : null;
+        /// <summary>The sphere is going up: the site is placed and the last stage is not done.</summary>
+        public bool SphereOn => Site != null && Stage < StageCount;
+        /// <summary>Crafting speed from the OutputMultiplier and SpeedMultiplier rewards so far.</summary>
+        public float SphereMult => (1f + OutBonus) * (1f + SpeedBonus);
+
         public int CountOf(string kind)
         {
             int n = 0;
@@ -192,7 +212,7 @@ namespace MobileIdleBuilder.Engineering
             var d = Data.Building(kind);
             if (d == null) return "unknown building";
             if (!IsUnlocked(d.unlock)) return "needs research";
-            if (kind == "dock" || kind == "lab") return "only one";
+            if (kind == "dock" || kind == "lab" || (kind == "megasite" && Site != null)) return "only one";
             if (x < 0 || y < 1 || x + d.w > W || y + d.h > H) return "off the map";
             for (int dx = 0; dx < d.w; dx++)
             for (int dy = 0; dy < d.h; dy++)
@@ -255,13 +275,14 @@ namespace MobileIdleBuilder.Engineering
             for (int dy = 0; dy < d.h; dy++)
                 Tiles[Idx(x + dx, y + dy)] = EngTile.Building;
             Buildings.Add(b);
+            if (kind == "megasite") { Site = b; Stage = 0; StageWork = T.stageBuildWork; }
             _fields.Clear();
             return b;
         }
 
         public void Demolish(EngBuilding b)
         {
-            if (b == Dock || b == Lab) return;
+            if (b == Dock || b == Lab || b == Site) return;
             foreach (var w in Workers.ToArray())
             {
                 if (w.Post == b) Unassign(w);
@@ -582,6 +603,7 @@ namespace MobileIdleBuilder.Engineering
             Produce(dt);
             Research(dt);
             Trucking(dt);
+            MegaSite();
             _boardIn -= dt;
             if (_boardIn <= 0f) { JobBoard(); _boardIn = 0.5f; }
             foreach (var w in Workers) Act(w, dt);
@@ -604,9 +626,10 @@ namespace MobileIdleBuilder.Engineering
             foreach (var k in new List<string>(Dock.In.Keys))
             {
                 if (keep.Contains(k)) continue;
-                int n = Get(Dock.In, k);
+                int n = Get(Dock.In, k) - SphereHold(k);        // sphere parts at the dock are not sold
+                if (n <= 0) continue;
                 Earn(n * Data.Price(k) * T.veinPrice);
-                Dock.In.Remove(k);
+                Take(Dock.In, k, n);
             }
             double due = Payroll + Owed;
             if (Money >= due) { Money -= due; Owed = 0; Strike = false; }
@@ -633,7 +656,7 @@ namespace MobileIdleBuilder.Engineering
                     b.Status = s > 0 ? $"{s:0} eV" : "no operators";
                 }
                 else if (b.Recipe != null && b.Recipe.power > 0 && b.Active)
-                    demand += b.Recipe.power == 2 ? T.drawEVElectro : T.drawEV;
+                    demand += b.Recipe.power == 3 ? T.drawEVAntimatter : b.Recipe.power == 2 ? T.drawEVElectro : T.drawEV;
             }
             PowerSupply = supply; PowerDemand = demand;
             PowerRatio = demand <= 0f ? 1f : Math.Min(1f, supply / demand);
@@ -661,14 +684,14 @@ namespace MobileIdleBuilder.Engineering
                 foreach (var w in b.Staff) if (w.State == EngWorkerState.Working) work += WorkMult(w);
                 if (Strike) { b.Status = "on strike"; continue; }
                 if (work <= 0f) { b.Status = b.Staff.Count == 0 ? "no workers" : "workers walking"; continue; }
-                if (Get(b.Out, r.output) >= OutCap) { b.Status = "output full"; continue; }
+                if (Get(b.Out, r.output) >= OutLimit(r.output)) { b.Status = "output full"; continue; }
                 bool have = true;
                 foreach (var q in r.inputs) if (Get(b.In, q.item) < q.qty) have = false;
                 if (!have) { b.Status = "waiting for inputs"; continue; }
                 b.Active = true;
                 float power = r.power > 0 ? PowerRatio : 1f;
                 if (r.power > 0 && power <= 0f) { b.Status = "no power"; continue; }
-                b.Progress += dt * work * T.workRate * power / r.craft;
+                b.Progress += dt * work * T.workRate * power * SphereMult / r.craft;
                 b.Status = r.power > 0 && power < 1f ? $"low power {power:P0}" : "working";
                 if (b.Progress >= 1f)
                 {
@@ -687,6 +710,11 @@ namespace MobileIdleBuilder.Engineering
             Researched.Add(Researching.id);
             Note($"Research done: {Researching.name}");
             Researching = null;
+            AssignRecipes();
+        }
+
+        void AssignRecipes()
+        {
             foreach (var b in Buildings)
                 if (b.Recipe == null && b.Kind != "harvester")
                     foreach (var r in Data.recipes)
@@ -716,6 +744,7 @@ namespace MobileIdleBuilder.Engineering
             float load = 0f;
             foreach (var w in Dock.Staff) if (w.State == EngWorkerState.Working && !Strike) load += T.loadRate * WorkMult(w);
             Dock.Status = Dock.Staff.Count == 0 ? "no loaders" : $"{load:0.0} items/s";
+            load = Supply(dt, load);
             foreach (var t in Trucks)
             {
                 if (t.Away > 0f)
@@ -724,10 +753,10 @@ namespace MobileIdleBuilder.Engineering
                     if (t.Away <= 0f) NewOrder(t);
                     continue;
                 }
-                if (load <= 0f || Get(Dock.In, t.Item) <= 0) continue;
+                if (load <= 0f || Get(Dock.In, t.Item) - SphereHold(t.Item) <= 0) continue;
                 t.LoadAcc += load * dt;
                 load = 0f;                                 // one truck loads at a time
-                while (t.LoadAcc >= 1f && Get(Dock.In, t.Item) > 0 && t.Loaded < t.Qty)
+                while (t.LoadAcc >= 1f && Get(Dock.In, t.Item) - SphereHold(t.Item) > 0 && t.Loaded < t.Qty)
                 {
                     Take(Dock.In, t.Item, 1);
                     t.Loaded++;
@@ -753,16 +782,127 @@ namespace MobileIdleBuilder.Engineering
                 if (bl.Built && bl.Recipe != null && all.Contains(bl.Recipe.output) && !items.Contains(bl.Recipe.output))
                     items.Add(bl.Recipe.output);
             if (items.Count == 0) items.AddRange(all);
+            items.RemoveAll(k => SphereHold(k) > 0);            // sphere parts are not for sale
+            if (items.Count == 0) { t.Away = 10f; return; }
             items.Sort(string.CompareOrdinal);
             t.Item = items[_rng.Next(items.Count)];
             t.Qty = (int)T.orderSize;
             t.Loaded = 0;
         }
 
+        // ── megastructure ───────────────────────────────────────────────────────────────────────────────────────
+        /// <summary>Parts of <paramref name="item"/> still to be made for the sphere: every remaining stage's cost
+        /// less what the current stage already has on site. 0 when the sphere is not going up.</summary>
+        public int SphereNeed(string item)
+        {
+            if (!SphereOn) return 0;
+            int n = 0;
+            for (int i = Stage; i < StageCount; i++)
+                foreach (var q in Data.megastructure.stages[i].costs) if (q.item == item) n += q.qty;
+            return Math.Max(0, n - Get(Site.In, item));
+        }
+
+        int SphereHold(string item) => SphereNeed(item);
+
+        /// <summary>Output stock a building stops at: outCap plus the sphere parts still needed while it goes up.</summary>
+        public int OutLimit(string item) => SphereOn ? (int)T.outCap + SphereNeed(item) : OutCap;
+
+        public bool StageReady()
+        {
+            if (!SphereOn || !Site.Built) return false;
+            foreach (var q in CurrentStage.costs) if (Get(Site.In, q.item) < q.qty) return false;
+            return true;
+        }
+
+        /// <summary>Once every part is on site and builders have spent the stage's work, the stage completes.</summary>
+        void MegaSite()
+        {
+            if (!StageReady() || StageWork > 0f) return;
+            var st = CurrentStage;
+            foreach (var q in st.costs) Take(Site.In, q.item, q.qty);
+            if (st.reward == "OutputMultiplier") OutBonus += st.value;
+            else if (st.reward == "SpeedMultiplier") SpeedBonus += st.value;
+            else PrestigeBonus += st.value;
+            Stage++;
+            StageWork = T.stageBuildWork;
+            Note($"{Data.megastructure.name}: {st.name} complete ({Stage}/{StageCount})");
+            foreach (var w in Workers)
+                if (w.OnStage) { w.OnStage = false; w.To = null; w.State = EngWorkerState.Idle; }
+        }
+
+        // ── supply truck ────────────────────────────────────────────────────────────────────────────────────────
+        public double SupplyCost => Data.supply == null ? 0 : Data.supply.supplyBatch * Data.supply.supplyPrice * Data.Price(Data.supply.item);
+
+        /// <summary>The supply truck is on once the dyson_node recipe is unlocked. Every supplyTrip seconds it brings
+        /// supplyBatch items to the dock, charged on arrival (it waits when the cash isn't there); loaders unload it
+        /// into the dock's stock. Returns the loading capacity left for the trucks.</summary>
+        float Supply(float dt, float load)
+        {
+            var sp = Data.supply;
+            if (sp == null || string.IsNullOrEmpty(sp.item)) return load;
+            if (SupplyWaiting > 0 && load > 0f)
+            {
+                _unloadAcc += load * dt;
+                while (_unloadAcc >= 1f && SupplyWaiting > 0) { Add(Dock.Out, sp.item, 1); SupplyWaiting--; _unloadAcc -= 1f; }
+                load = 0f;                                      // the loaders are busy with it
+            }
+            else _unloadAcc = 0f;
+            if (!SupplyActive)
+            {
+                if (!SupplyNeeded(sp.item)) return load;
+                if (Get(Dock.Out, sp.item) + SupplyWaiting > (int)(sp.supplyBatch / 2)) return load;
+                SupplyActive = true;
+                SupplyIn = sp.supplyTrip;
+            }
+            if (SupplyIn > 0f) SupplyIn -= dt;
+            if (SupplyIn <= 0f && Money >= SupplyCost + Payroll)
+            {
+                Money -= SupplyCost;
+                SupplyWaiting += (int)sp.supplyBatch;
+                SupplyActive = false;
+                SupplyTrips++;
+                Note($"Supply truck: {(int)sp.supplyBatch} {Data.Item(sp.item).name} for ${SupplyCost:0}");
+            }
+            return load;
+        }
+
+        /// <summary>True once a recipe that takes the supply item is unlocked (dyson_node).</summary>
+        bool SupplyNeeded(string item)
+        {
+            foreach (var r in Data.recipes)
+                if (IsUnlocked(r.unlock))
+                    foreach (var q in r.inputs) if (q.item == item) return true;
+            return false;
+        }
+
+        /// <summary>Dev helper (the sandbox's "Skip to Engineering" button): research up to superconductors, cash for
+        /// the 3 assembly buildings and 10 paydays of payroll, and 20 of each input the Engineering recipes take from
+        /// earlier steps in the dock's stock. Changes nothing else.</summary>
+        public void SkipToEngineering()
+        {
+            foreach (var r in Data.research)
+            {
+                Researched.Add(r.id);
+                if (r.id == "superconductors") break;
+            }
+            if (Researching != null && Researched.Contains(Researching.id)) Researching = null;
+            AssignRecipes();
+            Money += CostOf("assembly_line") + CostOf("clean_room") + CostOf("antimatter_lab") + 10 * Payroll;
+            var made = new HashSet<string>();
+            foreach (var r in Data.recipes) if (!IsEngineeringRecipe(r)) made.Add(r.output);
+            foreach (var r in Data.recipes)
+                if (IsEngineeringRecipe(r))
+                    foreach (var q in r.inputs)
+                        if (made.Contains(q.item)) Dock.Out[q.item] = Get(Dock.Out, q.item) < 20 ? 20 : Get(Dock.Out, q.item);
+        }
+
+        bool IsEngineeringRecipe(EngRecipe r) =>
+            r.building == "assembly_line" || r.building == "clean_room" || r.building == "antimatter_lab";
+
         // ── job board (transporters) ────────────────────────────────────────────────────────────────────────────
         struct Need { public EngBuilding To; public string Item; public int Qty, Priority; }
 
-        public const int PrioLab = 0, PrioCoal = 1, PrioInput = 2, PrioOrder = 3, PrioSurplus = 4;
+        public const int PrioLab = 0, PrioSite = 1, PrioCoal = 2, PrioInput = 3, PrioOrder = 4, PrioSurplus = 5;
 
         void JobBoard()
         {
@@ -770,6 +910,9 @@ namespace MobileIdleBuilder.Engineering
             var r = NextResearch;
             if (r != null && Researching == null && r.goodsQty > 0 && DeliverGoods)
                 AddNeed(needs, Lab, r.goods, r.goodsQty - GoodsAtLab(r), PrioLab);
+            if (Site != null && Site.Built && SphereOn)
+                foreach (var q in CurrentStage.costs)
+                    AddNeed(needs, Site, q.item, q.qty - Get(Site.In, q.item), PrioSite);
             foreach (var b in Buildings)
             {
                 if (!b.Built) continue;
@@ -809,6 +952,7 @@ namespace MobileIdleBuilder.Engineering
                 foreach (var k in new List<string>(b.Out.Keys))
                 {
                     if (idle.Count == 0) break;
+                    if (SphereHold(k) > 0) continue;                // sphere parts stay for the site
                     int free = Get(b.Out, k) - Get(b.Outgoing, k);
                     if (free < Math.Min(Capacity(idle[0]), OutCap / 2)) continue;
                     var w = NearestWorker(idle, b.Entrance);
@@ -832,7 +976,7 @@ namespace MobileIdleBuilder.Engineering
             int bd = int.MaxValue;
             foreach (var b in Buildings)
             {
-                if (b == to || b == Dock || b == Lab || !b.Built) continue;
+                if (b == to || b == Lab || !b.Built) continue;     // the dock's Out holds supply and dev-granted stock
                 if (Get(b.Out, item) - Get(b.Outgoing, item) <= 0) continue;
                 int d = Math.Abs(b.X - to.X) + Math.Abs(b.Y - to.Y);
                 if (d < bd) { bd = d; best = b; }
@@ -868,7 +1012,7 @@ namespace MobileIdleBuilder.Engineering
                 if (!w.Carrying) Take(w.From.Outgoing, w.Item, w.Qty);
                 if (w.To != null) Take(w.To.Incoming, w.Item, w.Qty);
             }
-            w.From = null; w.To = null; w.Item = null; w.Qty = 0; w.Carrying = false;
+            w.From = null; w.To = null; w.Item = null; w.Qty = 0; w.Carrying = false; w.OnStage = false;
         }
 
         // ── workers acting and walking ──────────────────────────────────────────────────────────────────────────
@@ -931,7 +1075,11 @@ namespace MobileIdleBuilder.Engineering
                     w.State = EngWorkerState.Idle;
                 }
             }
-            else if (w.Role == EngRole.Builder && w.To != null && w.Cell == w.To.Entrance && !Strike)
+            else if (w.Role == EngRole.Builder && w.OnStage && w.To != null && w.Cell == w.To.Entrance && !Strike)
+            {
+                if (StageReady()) StageWork -= dt * WorkMult(w);
+            }
+            else if (w.Role == EngRole.Builder && !w.OnStage && w.To != null && w.Cell == w.To.Entrance && !Strike)
             {
                 w.To.BuildLeft -= dt * WorkMult(w);
                 if (w.To.Built)
@@ -944,8 +1092,19 @@ namespace MobileIdleBuilder.Engineering
             }
         }
 
+        bool AnyUnbuilt()
+        {
+            foreach (var b in Buildings) if (!b.Built) return true;
+            return false;
+        }
+
         void BuilderJob(EngWorker w)
         {
+            if (w.OnStage)
+            {
+                if (StageReady() && !AnyUnbuilt()) return;      // construction comes before the stage
+                w.OnStage = false; w.To = null;
+            }
             if (w.To != null && (w.To.Built || !Buildings.Contains(w.To))) w.To = null;
             if (w.To != null) return;
             EngBuilding best = null;
@@ -957,6 +1116,7 @@ namespace MobileIdleBuilder.Engineering
                 if (d < bd) { bd = d; best = b; }
             }
             if (best != null) { w.To = best; GoTo(w, best.Entrance); }
+            else if (StageReady()) { w.To = Site; w.OnStage = true; GoTo(w, Site.Entrance); }
             else if (w.Target != HomeCell()) GoTo(w, HomeCell());
         }
 
