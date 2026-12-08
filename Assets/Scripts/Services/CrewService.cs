@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Unity.Collections;
+using MobileIdleBuilder.Crew;
 using Unity.Entities;
 using UnityEngine;
 
@@ -16,7 +17,10 @@ namespace MobileIdleBuilder
     /// other worlds there is no payday and no production (C9 adds the snapshot).</item>
     /// <item>Pays every <c>crew_payday_seconds</c> of factory time (<see cref="FactoryClock"/>, as production does).</item>
     /// <item>Writes <see cref="CrewStaff"/> on crew-world buildings (a few times a second and after every change):
-    /// ProductionSystem and CollectorSystem read it.</item>
+    /// ProductionSystem and CollectorSystem read it. Since C4a a worker counts only while its agent stands at its post.</item>
+    /// <item>C4a: owns the map side of the crew. While the crew world is live and the save is applied it creates
+    /// <see cref="CrewNavHost"/> (flow-field cache + <c>CrewNav</c> singleton), the <see cref="CrewAgentSync"/> (one agent per
+    /// worker) and the <see cref="CrewAgentRenderer"/>; it destroys them when another world goes live.</item>
     /// </list>
     /// Self-bootstrapped like <see cref="WorldService"/>: no scene wiring, nothing to lose in a scene refactor.
     /// </summary>
@@ -47,6 +51,13 @@ namespace MobileIdleBuilder
         World        _world;
         EntityQuery  _moneyQuery, _clockQuery, _buildingQuery, _staffQuery;
         float        _refreshIn;
+
+        // C4a: workers on the map.
+        CrewAgentSync _sync;
+        readonly HashSet<int> _arrived = new HashSet<int>();
+        int  _rosterStamp, _syncedVersion = -1;
+        bool _entering;           // the next agent sync is the first in this world: posted workers spawn at their post
+        float _navRetryIn;
 
         Dictionary<int, BuildingSO> _buildingsByType;
         Dictionary<int, RecipeSO>   _recipesById;
@@ -90,6 +101,9 @@ namespace MobileIdleBuilder
         public bool IsLive => EnsureWorld() && MoneyWallet.IsLive(_moneyQuery) && Run != null;
 
         // ── Actions ──────────────────────────────────────────────────────────
+
+        /// <summary>True while the crew world's map navigation is up (workers are agents; a worker counts only at its post).</summary>
+        public bool WorkersOnMap => _sync != null && CrewNavHost.IsActive;
 
         public CrewResult Hire(string role, out CrewWorkerSaveData worker)
         {
@@ -318,12 +332,16 @@ namespace MobileIdleBuilder
             {
                 Ledger.Reset();
                 _ledgerRun = null;
+                DestroyNav();
                 // Outside the crew world no building may carry a staffing multiplier.
                 if (!_staffQuery.IsEmpty) _world.EntityManager.RemoveComponent<CrewStaff>(_staffQuery);
                 return;
             }
             var bridge = ECSLoadBridge.Instance;
             if (bridge == null || !bridge.SaveApplied) return;   // money isn't loaded yet: a payday now would strike everyone
+
+            EnsureNav();
+            if (CrewNavHost.IsActive) { PollBuildArea(); SyncAgents(false); }
 
             float clock = _clockQuery.IsEmpty ? 1f : FactoryClock.Sanitize(_clockQuery.GetSingleton<FactoryClock>().Rate);
             double money = MoneyWallet.Balance(_moneyQuery);
@@ -355,8 +373,119 @@ namespace MobileIdleBuilder
 
         void Changed(bool refresh = true)
         {
-            if (refresh) RefreshStaff();
+            if (refresh) { SyncAgents(true); RefreshStaff(); }
             OnRosterChanged?.Invoke();
+        }
+
+        // ── Workers on the map (C4a) ─────────────────────────────────────────
+
+        /// <summary>Where the crew world's map navigation is created: here, once the world is live and the save applied.</summary>
+        void EnsureNav()
+        {
+            if (CrewNavHost.IsActive) return;
+            _navRetryIn -= Time.unscaledDeltaTime;
+            if (_navRetryIn > 0f) return;
+            _navRetryIn = 1f;
+            var grid = FindAnyObjectByType<GridRenderer>();
+            if (grid == null) return;   // no map yet: the C2c rule (every posted worker counts) holds until there is one
+            string world = WorldGate.ActiveWorldId();
+            var rs = ResearchService.Instance;
+            bool applies = rs != null ? rs.HasBuildAreaLine(world) : BuildAreaRules.AppliesTo(world);
+            int rings = rs != null ? rs.BuildAreaRingsIn(world) : 0;
+            var em = _world.EntityManager;
+            if (!CrewNavHost.Create(em, grid.Width, grid.Height, applies, rings)) return;
+            CrewNavHost.Resync(em);
+            _sync = new CrewAgentSync(em);
+            _entering = true;
+            _syncedVersion = -1;
+            if (GetComponent<CrewAgentRenderer>() == null) gameObject.AddComponent<CrewAgentRenderer>();
+            GameLogger.Info($"[Crew] map navigation up: {grid.Width}x{grid.Height}.");
+        }
+
+        /// <summary>Where the crew world's navigation is destroyed: when another world goes live, the world is replaced, or this service goes.</summary>
+        void DestroyNav(bool worldGone = false)
+        {
+            if (_sync != null)
+            {
+                if (!worldGone) _sync.DestroyAll();
+                _sync = null;
+            }
+            if (CrewNavHost.IsActive) CrewNavHost.Destroy();
+            _syncedVersion = -1;
+            _rosterStamp = 0;
+        }
+
+        // The Grid Expansion area (research, a load, a prestige) is polled like GridRenderer does: two compares a frame.
+        void PollBuildArea()
+        {
+            string world = WorldGate.ActiveWorldId();
+            var rs = ResearchService.Instance;
+            bool applies = rs != null ? rs.HasBuildAreaLine(world) : BuildAreaRules.AppliesTo(world);
+            int rings = rs != null ? rs.BuildAreaRingsIn(world) : 0;
+            CrewNavHost.SetBuildArea(applies, rings);
+        }
+
+        static int RosterStamp(IReadOnlyList<CrewWorkerSaveData> roster)
+        {
+            unchecked
+            {
+                int h = roster.Count;
+                foreach (var w in roster)
+                {
+                    h = h * 31 + w.id;
+                    h = h * 31 + w.postPosKey;
+                    h = h * 31 + (w.role?.GetHashCode() ?? 0);
+                    h = h * 31 + w.level;
+                    h = h * 31 + (w.striking ? 1 : 0);
+                }
+                return h;
+            }
+        }
+
+        /// <summary>
+        /// Brings the agents in line with the roster and the map. Runs when the roster changed (hire, fire, assign, retrain,
+        /// strike, a payday), the obstacles changed (a building placed, moved or demolished, the area grew) or on entering the world.
+        /// </summary>
+        void SyncAgents(bool force)
+        {
+            if (_sync == null || !CrewNavHost.IsActive) return;
+            var roster = Roster;
+            int stamp = RosterStamp(roster);
+            int version = CrewNavHost.ObstacleVersion;
+            if (!force && !_entering && stamp == _rosterStamp && version == _syncedVersion) return;
+
+            var em = _world.EntityManager;
+            var infos = new List<CrewBuildingInfo>();
+            using (var entities = _buildingQuery.ToEntityArray(Allocator.Temp))
+                foreach (var e in entities)
+                {
+                    var so = BuildingOf(em.GetComponentData<BuildingData>(e).BuildingType);
+                    if (!IsCrewBuilding(so)) continue;
+                    var cell = em.GetComponentData<GridPosition>(e).Cell;
+                    int w = 1, h = 1;
+                    if (em.HasComponent<BuildingFootprint>(e))
+                    {
+                        var fp = em.GetComponentData<BuildingFootprint>(e);
+                        w = fp.Width; h = fp.Height;
+                    }
+                    infos.Add(new CrewBuildingInfo
+                    {
+                        PosKey = CrewRules.PosKey(cell.x, cell.y), Box = new CrewBox(cell.x, cell.y, w, h), IsQuarters = so.id == QuartersId,
+                    });
+                }
+
+            var site = SiteService.Instance != null ? SiteService.Instance.GetSite(SiteService.Instance.ActiveIndex) : null;
+            bool hasSpawn = site != null && site.hasCrewSpawn;
+            _sync.Sync(roster, infos, hasSpawn ? site.crewSpawn : default, hasSpawn, Config, CrewNavHost.Cache, _entering);
+            _entering = false;
+            _rosterStamp = stamp;
+            _syncedVersion = CrewNavHost.ObstacleVersion;   // the sync itself never changes obstacles
+        }
+
+        protected override void OnDestroy()
+        {
+            if (Instance == this) DestroyNav(worldGone: _world == null || !_world.IsCreated);
+            base.OnDestroy();
         }
 
         /// <summary>
@@ -372,6 +501,12 @@ namespace MobileIdleBuilder
             var em = _world.EntityManager;
             using var entities = _buildingQuery.ToEntityArray(Allocator.Temp);
             var onBuilding = new List<CrewWorkerSaveData>();
+            HashSet<int> arrived = null;
+            if (_sync != null && CrewNavHost.IsActive)
+            {
+                _sync.CollectArrived(run.crew, CrewNavHost.Cache, _arrived);
+                arrived = _arrived;
+            }
             foreach (var e in entities)
             {
                 if (!em.HasComponent<RecipeProcessData>(e) && !em.HasComponent<CollectorData>(e)) continue;
@@ -381,7 +516,9 @@ namespace MobileIdleBuilder
                 int key = CrewRules.PosKey(cell.x, cell.y);
                 onBuilding.Clear();
                 foreach (var w in run.crew) if (w.postPosKey == key) onBuilding.Add(w);
-                float mult = CrewRules.WorkUnits(cfg, onBuilding, RoleOf(em, e));
+                string role = RoleOf(em, e);
+                // C4a: with the map up, only workers standing at their post count; without it the C2c rule (all posted) holds.
+                float mult = arrived != null ? CrewRules.WorkUnits(cfg, onBuilding, role, arrived) : CrewRules.WorkUnits(cfg, onBuilding, role);
                 if (em.HasComponent<CrewStaff>(e))
                 {
                     if (!Mathf.Approximately(em.GetComponentData<CrewStaff>(e).WorkMult, mult))
@@ -396,6 +533,7 @@ namespace MobileIdleBuilder
             var w = World.DefaultGameObjectInjectionWorld;
             if (w == null || !w.IsCreated) return false;
             if (w == _world) return true;
+            if (_sync != null || CrewNavHost.IsActive) DestroyNav(worldGone: true);   // the old world went: nothing of it to destroy
             _world = w;
             var em = w.EntityManager;
             _moneyQuery    = MoneyWallet.CreateQuery(em);

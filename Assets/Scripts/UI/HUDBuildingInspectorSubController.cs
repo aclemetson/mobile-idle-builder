@@ -1644,6 +1644,7 @@ namespace MobileIdleBuilder
             var c = _em.GetComponentData<GridPosition>(e).Cell;
             _em.DestroyEntity(e);
             GridOccupancy.Instance?.ReleaseRect(c.x, c.y, 1, 1);
+            Crew.CrewNavHost.SetFootprint(c.x, c.y, 1, 1, false);
             GetBuildingVisualizer()?.RemoveBuilding(c.x, c.y);
         }
 

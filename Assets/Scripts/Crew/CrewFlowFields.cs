@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using Unity.Burst;
 using Unity.Collections;
@@ -156,7 +157,9 @@ namespace MobileIdleBuilder.Crew
     /// Owns the walkable grid and one cached flow field per destination. A field is built the first
     /// time it is needed and reused by every walker heading there; any obstacle change bumps
     /// <see cref="ObstacleVersion"/>, which makes every field stale until <see cref="RebuildStale"/>.
-    /// Main thread only (no job may be reading the arrays while it writes).
+    /// Main thread only. Jobs that read or write the arrays (the move system's, the scheduled rebuild) are tracked in
+    /// <see cref="Pending"/>: <see cref="SetBlocked"/> and <see cref="Dispose"/> complete it first, so an obstacle change
+    /// never races a reader (they are rare events; the per-frame path never completes anything).
     /// </summary>
     public sealed class CrewFlowFieldCache : IDisposable
     {
@@ -169,6 +172,12 @@ namespace MobileIdleBuilder.Crew
         public int DestCount { get; private set; }
         public int ObstacleVersion { get; private set; }
 
+        /// <summary>The last job chain that reads or writes these arrays (set by <see cref="CrewMoveSystem"/> in the game).</summary>
+        public JobHandle Pending;
+
+        /// <summary>The most fields a frame rebuilds in the game (C4a; phones are slow, see the C0 spike results).</summary>
+        public const int MaxRebuildsPerFrame = 2;
+
         public double LastRebuildMs { get; private set; }
         public int    LastRebuildCount { get; private set; }
         public int    TotalFieldBuilds { get; private set; }
@@ -180,6 +189,9 @@ namespace MobileIdleBuilder.Crew
             DestCells = new NativeArray<int>(capacity, Allocator.Persistent);
             Fields    = new NativeArray<int>(capacity * width * height, Allocator.Persistent);
             _builtVersion = new int[capacity];
+            // A field nobody has built yet must read "no path" (not cost 0 everywhere), and a free slot has no cell.
+            for (int i = 0; i < Fields.Length; i++) Fields[i] = CrewFlowField.Unreachable;
+            for (int i = 0; i < capacity; i++) DestCells[i] = -1;
         }
 
         public int Cells => Width * Height;
@@ -192,6 +204,7 @@ namespace MobileIdleBuilder.Crew
             int i = CellIndex(x, y);
             byte v = (byte)(blocked ? 1 : 0);
             if (Blocked[i] == v) return;
+            Pending.Complete();   // a move job may still be reading Blocked
             Blocked[i] = v;
             ObstacleVersion++;
         }
@@ -202,10 +215,35 @@ namespace MobileIdleBuilder.Crew
             int cell = CellIndex(x, y);
             int found = FindDestination(cell);
             if (found >= 0) return found;
+            for (int i = 0; i < DestCount; i++)
+                if (DestCells[i] < 0) { Occupy(i, cell); return i; }   // reuse a released slot
             if (DestCount >= Capacity) return -1;
-            DestCells[DestCount] = cell;
-            _builtVersion[DestCount] = -1;
+            Occupy(DestCount, cell);
             return DestCount++;
+        }
+
+        void Occupy(int slot, int cell)
+        {
+            Pending.Complete();   // a job may be reading the slot's cell
+            DestCells[slot] = cell;
+            _builtVersion[slot] = -1;
+        }
+
+        /// <summary>
+        /// Frees every slot that <paramref name="inUse"/> does not list (a building went, a worker went home), so the
+        /// cache never fills up with dead destinations. A freed slot has no cell and is never stale.
+        /// </summary>
+        public int ReleaseUnused(ICollection<int> inUse)
+        {
+            int freed = 0;
+            for (int i = 0; i < DestCount; i++)
+                if (DestCells[i] >= 0 && !inUse.Contains(i))
+                {
+                    Pending.Complete();
+                    DestCells[i] = -1;
+                    freed++;
+                }
+            return freed;
         }
 
         public int FindDestination(int cell)
@@ -214,7 +252,7 @@ namespace MobileIdleBuilder.Crew
             return -1;
         }
 
-        public bool IsStale(int slot) => _builtVersion[slot] != ObstacleVersion;
+        public bool IsStale(int slot) => DestCells[slot] >= 0 && _builtVersion[slot] != ObstacleVersion;
 
         public int StaleCount()
         {
@@ -226,17 +264,22 @@ namespace MobileIdleBuilder.Crew
         /// <summary>Walking cost from a cell to the slot's destination (Unreachable when there is no path).</summary>
         public int Cost(int slot, int x, int y) => Fields[slot * Cells + CellIndex(x, y)];
 
-        /// <summary>Rebuilds every stale field (Burst, parallel across destinations; or serially on the main thread).</summary>
-        public int RebuildStale(bool singleThread = false)
+        /// <summary>
+        /// Rebuilds stale fields now (Burst, parallel across destinations; or serially on the main thread), at most
+        /// <paramref name="max"/> of them, lowest slot first. Completes the job: for tests, the spike scene and the
+        /// benchmark. The game uses <see cref="ScheduleRebuildStale"/>.
+        /// </summary>
+        public int RebuildStale(bool singleThread = false, int max = int.MaxValue)
         {
-            int stale = StaleCount();
+            int stale = Math.Min(StaleCount(), max);
             LastRebuildCount = stale;
             if (stale == 0) { LastRebuildMs = 0; return 0; }
 
             long t0 = Stopwatch.GetTimestamp();
+            Pending.Complete();
             var slots = new NativeArray<int>(stale, Allocator.TempJob);
             int k = 0;
-            for (int i = 0; i < DestCount; i++) if (IsStale(i)) slots[k++] = i;
+            for (int i = 0; i < DestCount && k < stale; i++) if (IsStale(i)) slots[k++] = i;
 
             var job = new BuildFlowFieldJob
             {
@@ -244,12 +287,39 @@ namespace MobileIdleBuilder.Crew
             };
             if (singleThread) job.Run(stale);
             else job.Schedule(stale, 1).Complete();
+            for (int j = 0; j < stale; j++) _builtVersion[slots[j]] = ObstacleVersion;
             slots.Dispose();
 
-            for (int i = 0; i < DestCount; i++) _builtVersion[i] = ObstacleVersion;
             TotalFieldBuilds += stale;
             LastRebuildMs = (Stopwatch.GetTimestamp() - t0) * 1000.0 / Stopwatch.Frequency;
             return stale;
+        }
+
+        /// <summary>
+        /// Schedules the rebuild of up to <paramref name="max"/> stale fields (lowest slot first) after
+        /// <paramref name="dependency"/> and returns the new handle; nothing is completed. Anything that reads the fields
+        /// must be scheduled after the returned handle. The slots are marked built at once (the job writes them before
+        /// any job chained after it reads them), so the next call picks the next ones. Returns the dependency unchanged
+        /// when nothing is stale. <paramref name="scheduled"/> is how many were scheduled.
+        /// </summary>
+        public JobHandle ScheduleRebuildStale(int max, JobHandle dependency, out int scheduled)
+        {
+            int stale = Math.Min(StaleCount(), max);
+            scheduled = stale;
+            if (stale <= 0) return dependency;
+
+            var slots = new NativeArray<int>(stale, Allocator.TempJob);
+            int k = 0;
+            for (int i = 0; i < DestCount && k < stale; i++) if (IsStale(i)) slots[k++] = i;
+            for (int j = 0; j < stale; j++) _builtVersion[slots[j]] = ObstacleVersion;
+
+            var job = new BuildFlowFieldJob
+            {
+                Width = Width, Height = Height, Blocked = Blocked, DestCells = DestCells, Slots = slots, Fields = Fields,
+            };
+            var h = job.Schedule(stale, 1, dependency);
+            TotalFieldBuilds += stale;
+            return slots.Dispose(h);
         }
 
         /// <summary>Marks every field stale (forces a full rebuild; used by the benchmark).</summary>
@@ -258,13 +328,19 @@ namespace MobileIdleBuilder.Crew
             for (int i = 0; i < DestCount; i++) _builtVersion[i] = -1;
         }
 
-        public CrewNav ToNav() => new CrewNav
+        /// <summary>
+        /// The singleton's view. <paramref name="wholeCapacity"/> (the game) reports every slot as addressable, so the
+        /// component never changes after it is created (writing it would sync the move jobs); the spike reports the span in use.
+        /// </summary>
+        public CrewNav ToNav(bool wholeCapacity = false) => new CrewNav
         {
-            Width = Width, Height = Height, DestCount = DestCount, Blocked = Blocked, DestCells = DestCells, Fields = Fields,
+            Width = Width, Height = Height, DestCount = wholeCapacity ? Capacity : DestCount,
+            Blocked = Blocked, DestCells = DestCells, Fields = Fields,
         };
 
         public void Dispose()
         {
+            Pending.Complete();
             if (Blocked.IsCreated)   Blocked.Dispose();
             if (DestCells.IsCreated) DestCells.Dispose();
             if (Fields.IsCreated)    Fields.Dispose();

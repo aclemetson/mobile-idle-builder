@@ -41,6 +41,8 @@
     "crew_base_beds": 10,
     "crew_beds_per_quarters": 20,
     "crew_cap": 100,
+    "crew_walk_speed": 0.4,
+    "crew_haul_speed": 0.2,
     "crew_vein_price": 0.8,
     "_comment_purchase_scaling": "Each successive placement of the same building type costs more. Formula: base_cost × multiplier^(n-1) where n = number of buildings of that type already placed.",
     "building_purchase_multiplier_t1": 1.5,
@@ -28417,6 +28419,8 @@
       "id": "site_foundry",
       "display_name": "Foundry",
       "unlock_cost": 0,
+      "_note_crew_spawn": "C4a: where workers appear and go home when no crew quarters stand: a cell on the south edge of the starting area (x/y 3-16).",
+      "crew_spawn": { "x": 10, "y": 3 },
       "_note_metal": "The Engineering world's one site (Item Timeline phase 3, 2026-11-23; folded into Engineering 2026-12-08). Ore fields are listed at density 0 and bought after their research; the Demon is back.",
       "field_overrides": [
         { "field": "quark_field", "density_multiplier": 0.0 },

@@ -45,14 +45,20 @@ namespace MobileIdleBuilder.Crew
             a.Cell = cell;
             a.Timer += dt;
 
-            if (nav.DestCount == 0 || a.Target >= nav.DestCount) { Enter(ref a, CrewAgentState.Confused); a.Seed = rng.NextUInt(); return; }
+            if (nav.DestCount == 0 || a.Target < 0 || a.Target >= nav.DestCount)
+            {
+                // No destination at all (a post with no work spot, or the cache is full): wait for one.
+                if (a.State != CrewAgentState.Confused) Enter(ref a, CrewAgentState.Confused);
+                a.Seed = rng.NextUInt() | 1u;
+                return;
+            }
             int dest = nav.DestCells[a.Target];
             int offset = a.Target * w * h;
             float2 vel = separation * SeparationWeight;
 
             if (a.State == CrewAgentState.Arrived)
             {
-                if (a.Timer >= ArrivePause)
+                if (a.Hold == 0 && a.Timer >= ArrivePause)   // a site worker (Hold) stays at its post
                 {
                     a.Target = PickTarget(ref rng, a.Target, nav.DestCount);
                     Enter(ref a, CrewAgentState.Walking);
@@ -72,7 +78,7 @@ namespace MobileIdleBuilder.Crew
             else
             {
                 if (a.State != CrewAgentState.Confused) Enter(ref a, CrewAgentState.Confused);
-                else if (a.Timer >= ConfusedRepick)
+                else if (a.Hold == 0 && a.Timer >= ConfusedRepick)
                 {
                     // The job goes back to the board: try another destination (stays confused if none is reachable).
                     a.Target = PickTarget(ref rng, a.Target, nav.DestCount);
@@ -110,9 +116,10 @@ namespace MobileIdleBuilder.Crew
 
         /// <summary>
         /// Push away from agents closer than <see cref="SeparationRadius"/>, using the agents binned by
-        /// cell (counting sort: agents of cell c are sorted[cellStart[c] .. cellStart[c+1])).
+        /// cell (counting sort: agents of cell c are sorted[cellStart[c] .. cellStart[c+1])); positions is the
+        /// snapshot of every agent's position in query order.
         /// </summary>
-        public static float2 Separation(int self, float2 p, NativeArray<CrewAgent> agents,
+        public static float2 Separation(int self, float2 p, NativeArray<float2> positions,
                                         NativeArray<int> cellStart, NativeArray<int> sorted, int w, int h)
         {
             int cx = (int)math.floor(p.x), cy = (int)math.floor(p.y);
@@ -126,7 +133,7 @@ namespace MobileIdleBuilder.Crew
                 {
                     int j = sorted[k];
                     if (j == self) continue;
-                    float2 d = p - agents[j].Position;
+                    float2 d = p - positions[j];
                     float dsq = math.lengthsq(d);
                     if (dsq >= r * r) continue;
                     float dist = math.sqrt(dsq);

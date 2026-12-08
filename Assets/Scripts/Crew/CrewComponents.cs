@@ -26,6 +26,23 @@ namespace MobileIdleBuilder.Crew
         public float  Timer;    // seconds in the current state
         public float2 Heading;  // last walking direction (for facing)
         public uint   Seed;     // Unity.Mathematics.Random state (next destination picks)
+        /// <summary>
+        /// C4a: 1 = a site worker with a fixed post. It stays Arrived at its destination (no ping-pong to another
+        /// one) and stays Confused until a path opens (no re-pick). 0 = the spike's wandering agent.
+        /// </summary>
+        public byte   Hold;
+    }
+
+    /// <summary>
+    /// C4a: links an agent entity to a roster worker (<c>CrewWorkerSaveData.id</c>). Role is the index in
+    /// <see cref="CrewRoleIndex"/>; Striking is 1 while the worker is on strike (a sign over the head).
+    /// </summary>
+    public struct CrewWorkerRef : IComponentData
+    {
+        public int  Id;
+        public byte Role;
+        public byte Level;
+        public byte Striking;
     }
 
     /// <summary>
@@ -36,7 +53,7 @@ namespace MobileIdleBuilder.Crew
     {
         public int Width;
         public int Height;
-        public int DestCount;
+        public int DestCount;   // slots the agents may use: the cache's span (spike) or its capacity (the game)
         [ReadOnly] public NativeArray<byte> Blocked;
         [ReadOnly] public NativeArray<int>  DestCells;
         [ReadOnly] public NativeArray<int>  Fields;
@@ -47,8 +64,13 @@ namespace MobileIdleBuilder.Crew
     /// <summary>Main-thread timings for the spike readout (Stopwatch, milliseconds).</summary>
     public static class CrewSpikeStats
     {
-        public static double MoveMs;        // CrewMoveSystem.OnUpdate, jobs included (completed in the update)
+        public static double MoveMs;        // CrewMoveSystem.OnUpdate; includes the jobs only when CompleteForTiming
         public static int    Confused;      // agents in the Confused state after the last move
-        public static bool   ForceSingleThread; // run the move job on the main thread (worst-case estimate)
+        public static bool   ForceSingleThread;
+        /// <summary>
+        /// Complete the move jobs inside OnUpdate so <see cref="MoveMs"/> includes them (spike readout and benchmark only).
+        /// Off in the game, where the jobs run on worker threads and nothing waits for them.
+        /// </summary>
+        public static bool   CompleteForTiming; // run the move job on the main thread (worst-case estimate)
     }
 }

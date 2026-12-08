@@ -88,6 +88,16 @@ If a feature needs a bonus to affect live production, either (a) bake it into `B
 - **Gating.** `ProductionSystem` multiplies progress by `PowerStatus.ThrottleRatio` (0 = stalled/disconnected, <1 = brownout) and won't auto-start at ratio 0. Buildings without `PowerStatus` run unthrottled.
 - **Nothing new is persisted** — power state recomputes from saved positions/levels on load. The legacy `CurrentEV` clamp is retained (kept for `PowerGridSystemTests`). No per-generator budgets, no power lines/routing, no recipe-dynamic draw (v1).
 
+## Scheduled job chains without a main-thread Complete (crew agents, C4a)
+
+`CrewMoveSystem` (`Assets/Scripts/Crew/`, non-Burst `ISystem` because it touches the managed `CrewFlowFieldCache`) is the pattern for a per-frame simulation that must not stall the main thread:
+- One chain per frame, nothing completed in `OnUpdate`: `cache.ScheduleRebuildStale(2, dep)` (at most `CrewFlowFieldCache.MaxRebuildsPerFrame` stale flow fields, `BuildFlowFieldJob` parallel) -> `CopyPositionsJob` (IJobEntity, `[EntityIndexInQuery]`, writes a position snapshot, no `ToComponentDataArray`) -> `BinAgentsJob` (counting sort by cell) -> `MoveAgentsJob` (parallel IJobEntity, reads the snapshot for separation) -> `Dispose(handle)` on the TempJob arrays. The final handle becomes `state.Dependency`.
+- **Readers of the agents** (renderer, `CrewAgentSync`) go through `EntityQuery` / `EntityManager`, which sync with the move job because it writes `CrewAgent`; none of them is per-frame work on the main thread except the renderer's one read.
+- **The cache's NativeArrays are not component data**, so ECS cannot order them: the system stores the final handle in `CrewFlowFieldCache.Pending`, and every main-thread write to the cache (`SetBlocked`, `GetOrAddDestination`, `ReleaseUnused`, `Dispose`) completes `Pending` first. Those are rare events (an obstacle change, a roster change), never per-frame.
+- `ScheduleRebuildStale` marks a slot built the moment it is scheduled; the job writes it before any job chained after it reads it. Agents walk on the old field until then (an unbuilt field reads Unreachable, so a new destination shows Confused for a frame or two; the renderer hides the "?" for the first 0.5 s).
+- The `CrewNav` singleton never changes after it is created (`ToNav(wholeCapacity: true)`): writing it from the main thread would sync the move jobs.
+- Only `CrewSpikeStats.CompleteForTiming` (the CrewSpike scene's readout) and `ForceSingleThread` complete inside the update.
+
 ## Testing ECS
 
 EditMode tests create a private `World` + system instance and tick it manually — copy `Assets/Scripts/Tests/ProductionSystemTests.cs` (creates entities, sets `BuildingData{ProductionSpeed}`, asserts `Progress` advanced by `dt × speed` at `:158`) or `PrestigeSystemTests.cs`.

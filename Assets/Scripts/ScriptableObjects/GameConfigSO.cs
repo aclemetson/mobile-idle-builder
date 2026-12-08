@@ -84,6 +84,10 @@ namespace MobileIdleBuilder
         public int   crewBedsPerQuarters = 20;
         [Tooltip("The most beds there can be: the crew limit.")]
         public int   crewCap = 100;
+        [Tooltip("Tiles per second a site worker walks on the map (C4a). Promotion does not change it.")]
+        public float crewWalkSpeed = 0.4f;
+        [Tooltip("Tiles per second a transporter walks hauling (C4b).")]
+        public float crewHaulSpeed = 0.2f;
         [Tooltip("The roles: salary per minute at level 1, and whether they can be hired yet (game_data crew_roles).")]
         public CrewRoleDef[] crewRoles = System.Array.Empty<CrewRoleDef>();
 

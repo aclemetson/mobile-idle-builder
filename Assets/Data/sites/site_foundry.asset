@@ -43,4 +43,6 @@ MonoBehaviour:
   - field: {fileID: 11400000, guid: a921d0c298f8c424db695fdf86c4c92c, type: 2}
     x: 12
     y: 8
+  hasCrewSpawn: 1
+  crewSpawn: {x: 10, y: 3}
   startingBuildings: []

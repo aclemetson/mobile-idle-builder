@@ -39,6 +39,10 @@ namespace MobileIdleBuilder
         [Tooltip("Base fields (the crew world's ore veins, C2d): always present at these cells, can't be removed or moved. FieldGenerator.EnsureBaseFields adds any that are missing on every grid load.")]
         public List<SiteBaseField> baseFields = new();
 
+        [Tooltip("Crew world (C4a): the cell workers appear at, and go home to when no crew quarters stand (a south-edge cell). Used when hasCrewSpawn.")]
+        public bool hasCrewSpawn;
+        public Vector2Int crewSpawn;
+
         [Tooltip("Buildings placed once per run the first time this site's grid loads (Chemistry's Calorimeter). The player may move or demolish them; prestige places them again.")]
         public List<SiteStartingBuilding> startingBuildings = new();
     }

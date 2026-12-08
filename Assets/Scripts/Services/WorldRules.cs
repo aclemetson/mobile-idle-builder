@@ -182,6 +182,7 @@ namespace MobileIdleBuilder
                 }
             }
             demons.Dispose();
+            if (changed) Crew.CrewNavHost.Resync(em);   // the Demon's footprint is an obstacle while it is on (C4a)
             if (changed && enabled && visualizer != null) visualizer.Refresh();
         }
     }
