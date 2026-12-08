@@ -30412,7 +30412,7 @@
         { "id": "chem_flow", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "chem_tut_flow"} }
       ],
       "chapters": [
-        { "id": "water_cycle", "first_step": "chem_cycle_grant" }
+        { "id": "water_cycle", "first_step": "chem_cycle_grant", "requires_building": "spring" }
       ]
     },
     {

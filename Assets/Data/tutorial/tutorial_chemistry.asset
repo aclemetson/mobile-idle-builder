@@ -828,3 +828,4 @@ MonoBehaviour:
   chapters:
   - id: water_cycle
     firstStepId: chem_cycle_grant
+    requiresBuildingId: 29
