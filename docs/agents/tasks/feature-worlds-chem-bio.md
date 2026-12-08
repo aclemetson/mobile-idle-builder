@@ -24,7 +24,7 @@ Target arc: *matter → chemistry → life → heavy/cosmic physics → megastru
 ## Load-bearing constraints (mirror the Site design — do not revisit)
 
 - Exactly ONE world's ONE site is live ECS. Every other site/world produces via the existing **idle-snapshot** mechanism (`OfflineCollectionService` / `GridSaveService.RebuildIdleSnapshot`). **No multi-world ECS.** If a requirement seems to need live inactive worlds, stop and ask.
-- **Shared across all worlds:** prestige currency (✦), crystals (◆), managers, prestige shop, achievements, the single run-wide entropy wallet, net worth (active world live + inactive via snapshots).
+- **Shared across all worlds:** prestige currency (✦), crystals (◆), prestige shop, achievements, the single run-wide entropy wallet, net worth (active world live + inactive via snapshots).
 - **Prestige** resets all worlds' grids + research (research already resets per run); **World *unlocks* survive prestige** exactly like Site unlocks (mirror `unlockedSites`). Research is re-climbed each run, cheaper via `memory_resonance` / per-node `prestigeMemoryDiscount`.
 
 ## Progression & walls (first-pass numbers — tune with the map before committing)
@@ -136,4 +136,4 @@ Coordinate with `elements-and-isotopes.md`: move heavy-element / transuranic / m
 
 ## Out of scope (phases 1–5)
 
-Heavy-element re-tiering (Phase 6); inter-world logistics/transfers; per-world prestige; world-specific managers; live simulation of inactive worlds; net-worth aggregation redesign; more than the fields/recipes listed in `chemistry-biology.md`.
+Heavy-element re-tiering (Phase 6); inter-world logistics/transfers; per-world prestige; live simulation of inactive worlds; net-worth aggregation redesign; more than the fields/recipes listed in `chemistry-biology.md`.

@@ -4,7 +4,7 @@ Externally-controlled toggles that change behavior **without an app-store rebuil
 environment (dev vs prod). Use these to ship a feature hidden, kill a misbehaving system, or stage a
 rollout. Backed by **Unity Remote Config** (UGS) — the same ecosystem as Auth/Cloud Save, so no new vendor.
 
-> Verified against: `feature/feature-flags`, 2026-06-21; production builds + Prod Publish Version (#416) 2026-12-01; PvE tournaments (TournamentService) 2026-11-23; game-data publisher (#210), maintenance schedule (#224) and single UGS session (#209) 2026-11-26; qa environment (f6) 2026-12-02.
+> Verified against: `feature/feature-flags`, 2026-06-21; production builds + Prod Publish Version (#416) 2026-12-01; PvE tournaments (TournamentService) 2026-11-23; game-data publisher (#210), maintenance schedule (#224) and single UGS session (#209) 2026-11-26; qa environment (f6) 2026-12-02. Managers removed (C1), 2026-12-08.
 
 ## How it works
 
@@ -160,7 +160,6 @@ Candidates surfaced by the codebase audit — add when the feature lands:
 
 - `events.enabled` / seasonal content — extends `DailyEventService`.
 - `megastructure.enabled`, `multisite.enabled`, `achievements.enabled` — kill-switches for shipped systems.
-- `managers.rarity.enabled` — gacha/rarity layer over `ManagerService`.
 - Tournament expansion behind sub-flags: friend leaderboards, spectating.
 - **Tuning** (use `GetFloat`/`GetInt`): `idle.collectionRate`, `idle.capSeconds`, `prestige.base`, IAP tier
   values — would read remote overrides against `GameConfigSO` / `PremiumShopCalculator` defaults.

@@ -3,7 +3,7 @@
 **Required reading:** `docs/agents/README.md`, `docs/agents/data-pipeline.md`,
 `docs/agents/tasks/crew-c1-managers-removal.md` (the impact map: "Order of changes" steps 5 (data), 6 and 8 are this
 task).
-**Status:** pending (after C1b is reviewed and committed). **Size:** M, mechanical. **Suggested model:** Haiku for
+**Status:** done 2026-12-08 on `feat/c1-managers-out` (uncommitted until reviewed). **Size:** M, mechanical. **Suggested model:** Haiku for
 the docs/text sweep, Sonnet if the Python CI checks need fixing.
 **Branch:** `feat/c1-managers-out`. No C# changes: C1b did those.
 
