@@ -212,7 +212,7 @@ namespace MobileIdleBuilder
         /// entry's count by its density multiplier and dropping fields scaled to zero. Fields
         /// with no override keep their default count. An override referencing a field NOT in the
         /// default set INTRODUCES it (see <see cref="IntroducedFields"/>) — used for fields that
-        /// should appear only on a specific site, e.g. the fissile (uranium/plutonium) fields.
+        /// should appear only on a specific site, e.g. the fissile (uranium) field.
         /// </summary>
         private IEnumerable<FieldEntry> EffectiveEntries(SiteSO site)
         {

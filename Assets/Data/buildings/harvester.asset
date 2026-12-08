@@ -63,6 +63,7 @@ MonoBehaviour:
   - Lepton
   - Neutron
   - Photon
+  - Uranium
   fieldLayout: []
   world: world_physics
   entropyCost: 100

@@ -234,9 +234,9 @@ namespace MobileIdleBuilder.PlayModeTests
         [Test]
         public void IntroducedFields_ZeroMultiplier_NotIntroduced()
         {
-            var plutonium = MakeField("plutonium_field");
+            var uranium = MakeField("uranium_field");
             var site = MakeSite("origin");
-            site.fieldOverrides.Add(new SiteFieldOverride { field = plutonium, densityMultiplier = 0.0f });
+            site.fieldOverrides.Add(new SiteFieldOverride { field = uranium, densityMultiplier = 0.0f });
 
             var result = new List<(FieldSO field, int count)>(
                 FieldGenerator.IntroducedFields(site, new HashSet<string>()));
