@@ -2,7 +2,9 @@
 
 **Required reading:** `docs/agents/README.md`, `docs/agents/architecture.md`, `docs/agents/feature-flags.md`,
 `docs/agents/chemistry-biology.md` (worlds), `docs/agents/testing.md`.
-**Status:** implemented in the working tree on `feat/c13-hide-crew-worlds` (2026-12-08), awaiting review and PR.
+**Status:** done on `feat/c13-hide-crew-worlds` (2026-12-08), PR into `integration/engineering`. Follow-up the same day
+(owner): the Editor always sees the crew worlds (`#if UNITY_EDITOR`); every Remote Config environment holds the flag
+`false`; the two Biology lines that named Metallurgy were reworded (EN + ES).
 **Size:** S. **Suggested model:** Sonnet (implement), Opus (review).
 
 ## Why
@@ -43,14 +45,14 @@ One remote flag, **`engineering.enabled`** (bool, **default `false`**). When it 
    - The Biology "Early Humans" research description ends "They carry the way to Metallurgy." Leave the data
      alone (it's right once the flag is on). Note it in the PR as a known leftover.
 7. **A save that is already in a hidden world** (internal testers, development environment only): no relocation.
-   The development environment will set the flag `true`. Log one Warning at load if the active world is hidden, so a
+   Log one Warning at load if the active world is hidden, so a
    misconfigured environment shows up.
 
 ## Not in scope
 
 - No save fields and no migration. The flag only hides; it changes no progress.
 - No change to `game_data.json`, the crew sim or the Engineering sandbox.
-- Remote Config dashboard keys: the owner creates them (development `true`, qa and production `false`). Say so in
+- Remote Config dashboard keys: the owner creates them (`false` everywhere; the Editor reads it as on). Say so in
   the PR body.
 
 ## Acceptance

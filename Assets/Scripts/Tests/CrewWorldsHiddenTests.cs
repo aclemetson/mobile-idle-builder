@@ -63,6 +63,14 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void Editor_SeesTheCrewWorlds_WithoutAnOverride()
+        {
+            FeatureFlags.EngineeringEnabledOverride = null;
+            Assert.IsTrue(FeatureFlags.EngineeringEnabled, "the Editor always shows the crew worlds");
+            Assert.IsFalse(WorldGate.IsHidden(WorldGate.Metallurgy));
+        }
+
+        [Test]
         public void FlagDefaultsOff_AndIsRegistered()
         {
             Assert.IsFalse(FeatureFlags.EngineeringEnabledDefault);

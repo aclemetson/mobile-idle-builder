@@ -174,8 +174,23 @@ namespace MobileIdleBuilder
         /// <summary>Test hook: forces <see cref="EngineeringEnabled"/> (null = read the flag).</summary>
         internal static bool? EngineeringEnabledOverride;
 
-        /// <summary>Metallurgy and Engineering are visible (see <see cref="WorldGate.IsHidden(string)"/>).</summary>
-        public static bool EngineeringEnabled => EngineeringEnabledOverride ?? GetBool(EngineeringEnabledKey, EngineeringEnabledDefault);
+        /// <summary>
+        /// Metallurgy and Engineering are visible (see <see cref="WorldGate.IsHidden(string)"/>). The Unity Editor
+        /// always sees them, as if the flag were on, so the crew world can be built while every environment keeps
+        /// it off for devices (owner, 2026-12-08). Tests pin it with <see cref="EngineeringEnabledOverride"/>.
+        /// </summary>
+        public static bool EngineeringEnabled
+        {
+            get
+            {
+                if (EngineeringEnabledOverride.HasValue) return EngineeringEnabledOverride.Value;
+#if UNITY_EDITOR
+                return true;
+#else
+                return GetBool(EngineeringEnabledKey, EngineeringEnabledDefault);
+#endif
+            }
+        }
         public static bool EconomyEnabled     => GetBool(EconomyEnabledKey,     EconomyEnabledDefault);
         public static bool AdsEnabled         => GetBool(AdsEnabledKey,         AdsEnabledDefault);
 
