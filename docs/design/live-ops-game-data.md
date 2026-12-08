@@ -24,7 +24,7 @@ currently change most numbers without a store release.
 | | Today |
 |---|---|
 | Fields that can be overridden | 27 in total: 17 `game_config` scalars, 2 item fields (`baseSellValue`, `isotopeSellMultiplier`) and 4 research fields (cost, prestige cost, duration, field cooldown multiplier) |
-| Not overridable at all | recipes (craft times, input and output quantities), buildings (prices, speed, power draw), fields, sites, managers, megastructure, daily rewards |
+| Not overridable at all | recipes (craft times, input and output quantities), buildings (prices, speed, power draw), fields, sites, megastructure, daily rewards |
 | Size | `game_data.json` is 1.10 MB (101 KB gzipped) and holds about 9,600 numbers: 4,556 in recipes, 2,202 in buildings, 1,582 in items, 730 in research |
 | Remote Config limit | 65,535 characters per string in the current Admin API docs (10,000 in older ones). A rebalance of the whole curve touches thousands of numbers, about 400 KB in the overrides format, so it doesn't fit |
 | Derived values | Many numbers are generated: research costs and values come from `rebalance_curve.py`, 245 stacked recipes from `stack_recipes.py`, wall gates and reprices from `wall_gates.py`. Overriding a base recipe by hand leaves every stacked recipe built from it unchanged |
@@ -134,7 +134,7 @@ consistent with the generators, never edited by hand.
 (`int`, `min`, `positive`; no value moves between 0 and non-zero). One change per line:
 `{"s":"recipes","id":"proton","p":"inputs[up_quark].quantity","v":3}`. `s` is the section, `id` the entry (none
 for `game_config` and `megastructure`) and `p` the path, where a list step names its entry by key (`inputs[<item>]`,
-`upgrade_levels[<level>]`, `stages[<id>]`, `star_costs[<position>]`; keys in `list_keys`). The header has `format`,
+`upgrade_levels[<level>]`, `stages[<id>]`; keys in `list_keys`). The header has `format`,
 `version`, `base` (data hash), `baseRef`, `baseCommit`, `sourceCommit` and `createdUtc`. How to make one:
 `live-ops/README.md`, "Data packs".
 

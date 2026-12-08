@@ -113,10 +113,6 @@
                     <MobileIdleBuilder.GlyphIcon icon="Upgrades" class="drawer-tile__icon" />
                     <ui:Label text="Upgrades" class="drawer-tile__caption" />
                 </ui:Button>
-                <ui:Button name="btn-managers" text="" class="drawer-nav-btn drawer-tile drawer-nav-btn--prestige">
-                    <MobileIdleBuilder.GlyphIcon icon="Managers" class="drawer-tile__icon" />
-                    <ui:Label text="Managers" class="drawer-tile__caption" />
-                </ui:Button>
                 <ui:Button name="btn-megastructure" text="" class="drawer-nav-btn drawer-tile drawer-nav-btn--prestige hidden">
                     <MobileIdleBuilder.GlyphIcon icon="Megastructure" class="drawer-tile__icon" />
                     <ui:Label text="Mega" class="drawer-tile__caption" />
@@ -268,20 +264,6 @@
                 <ui:Button name="btn-close-evolution" text="" class="close-btn glyph-host"><MobileIdleBuilder.GlyphIcon icon="Close" /></ui:Button>
             </ui:VisualElement>
             <ui:ScrollView name="evolution-list" class="recipe-list"
-                           vertical-scroller-visibility="Auto"
-                           horizontal-scroller-visibility="Hidden" />
-        </ui:VisualElement>
-
-        <!-- ═══ MANAGERS PANEL ═══ -->
-        <ui:VisualElement name="managers-panel" class="slide-panel hidden">
-            <ui:VisualElement name="panel-header" class="panel-header">
-                <ui:Label text="Managers" class="panel-title" />
-                <ui:Button name="btn-close-managers" text="" class="close-btn glyph-host"><MobileIdleBuilder.GlyphIcon icon="Close" /></ui:Button>
-            </ui:VisualElement>
-            <ui:VisualElement name="managers-balance" class="prestige-shop-balance">
-                <ui:Label name="managers-currency" text="✦ 0" class="prestige-shop-currency-label" />
-            </ui:VisualElement>
-            <ui:ScrollView name="managers-list" class="recipe-list"
                            vertical-scroller-visibility="Auto"
                            horizontal-scroller-visibility="Hidden" />
         </ui:VisualElement>

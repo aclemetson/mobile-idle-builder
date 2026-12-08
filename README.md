@@ -41,7 +41,7 @@ It's in closed testing on Google Play's internal track and TestFlight (release 0
 - **Real science as the tech tree**: 186 items and 199 recipes across 48 research nodes. Physics, Chemistry and Biology are separate worlds, each with its own maps.
 - **Idle and offline progress**: an idle snapshot of the factory's flow graph pays out while the app is closed, capped so players come back to collect.
 - **Prestige loop**: net-worth-based prestige currency, a 12-upgrade permanent shop, and a Dyson Sphere megastructure as the endgame project.
-- **Retention systems**: a 28-day login calendar, daily challenges, achievements in daily, weekly, monthly and progression categories, and building managers with star tiers.
+- **Retention systems**: a 28-day login calendar, daily challenges, and achievements in daily, weekly, monthly and progression categories.
 - **A minigame**: the Cyclotron Kick. Tap as a particle crosses the accelerator gap to build energy, which pays out as a timed entropy boost plus Insight for its upgrades.
 - **Live-ops ready**: cloud save across Android and iOS, Remote Config feature flags and kill-switches, a maintenance mode, a forced-update prompt, analytics, crash reporting, rewarded ads and IAP.
 - **84-step tutorial**: data-driven dialogue and research gates, designed to take a new player to their first Carbon atom in 45-60 minutes.

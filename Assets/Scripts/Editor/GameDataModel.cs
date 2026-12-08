@@ -23,7 +23,6 @@ namespace MobileIdleBuilder.Editor
         public List<FieldJson>           fields          = new();
         public List<SiteJson>            sites           = new();
         public List<WorldJson>           worlds          = new();
-        public List<ManagerJson>         managers        = new();
         public List<DialogueJson>        dialogues       = new();
         public List<DailyRewardJson>     daily_rewards   = new();
         public List<TutorialStepJson>    tutorial_steps  = new();
@@ -45,7 +44,6 @@ namespace MobileIdleBuilder.Editor
             fields          ??= new List<FieldJson>();
             sites           ??= new List<SiteJson>();
             worlds          ??= new List<WorldJson>();
-            managers        ??= new List<ManagerJson>();
             dialogues       ??= new List<DialogueJson>();
             daily_rewards   ??= new List<DailyRewardJson>();
             tutorial_steps  ??= new List<TutorialStepJson>();
@@ -498,20 +496,6 @@ namespace MobileIdleBuilder.Editor
             prereq_unlock_ids ??= new List<string>();
             site_ids          ??= new List<string>();
         }
-    }
-
-    [Serializable]
-    internal class ManagerJson
-    {
-        public string id                 = "";
-        public string display_name       = "";
-        public string description        = "";
-        public string bonus_type         = "";   // CraftSpeed | OutputQuantity | PowerDiscount
-        public float  bonus_value        = 1f;
-        public int    hire_cost_prestige = 0;
-        public string portrait_path      = "TODO";
-        public float[] star_bonus_values = null;  // effective bonus per star (index 0 == star 1 == bonus_value)
-        public int[]   star_costs        = null;  // ✦ cost to upgrade to each star (index 0 == 0)
     }
 
     [Serializable]

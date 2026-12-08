@@ -3,7 +3,7 @@ using Unity.Entities;
 namespace MobileIdleBuilder
 {
     /// <summary>
-    /// Global, game-wide production multipliers applied on top of per-building bonuses (managers etc.).
+    /// Global, game-wide production multipliers applied on top of per-building bonuses.
     /// Lives as a singleton on the player entity (next to <see cref="PlayerInventoryTag"/>).
     ///
     /// Currently fed only by the megastructure's completed-stage rewards: <see cref="MegastructureService"/>

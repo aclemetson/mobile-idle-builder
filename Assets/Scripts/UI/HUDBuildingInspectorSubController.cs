@@ -21,7 +21,7 @@ namespace MobileIdleBuilder
         private Button        _infoButton;
         private bool          _infoOpen;           // survives the 0.5 s rebuilds; closed on hide / new building
         private ScrollView    _inspectorRecipes;   // Set Recipe picker (scrolls)
-        private ScrollView    _inspectorUpgrades;  // power + speed/storage/input + manager (scrolls)
+        private ScrollView    _inspectorUpgrades;  // power + speed/storage/input (scrolls)
         private Label         _inspectorBuildingName;
         private Label         _inspectorSubtitle;  // what the recipe makes, under the title; hidden without a recipe
         private Toggle        _onToggle;           // On/off: an off building stops altogether (InputOff, #827)
@@ -276,7 +276,7 @@ namespace MobileIdleBuilder
 
             // Power sources (generators, relays) get a MINIMAL top-right card so the on-grid influence
             // ring stays visible: Output/Coverage + the coverage upgrade only. Grid-wide power totals live
-            // in the top-bar power readout; Active/Cell/Manager rows are omitted for power buildings.
+            // in the top-bar power readout; Active/Cell rows are omitted for power buildings.
             if (buildingSO != null && buildingSO.isPowerSource)
             {
                 SetPowerCardCompact(true);
@@ -519,72 +519,6 @@ namespace MobileIdleBuilder
                 if (!_em.HasComponent<AtpSource>(_inspectorEntity))   // an ATP harvester stores nothing
                     AddStorageUpgradeSection(_inspectorEntity, buildingSO, buildingData);
                 AddInputUpgradeSection(_inspectorEntity, buildingSO, buildingData);
-            }
-
-            if (buildingCellX >= 0 && buildingCellY >= 0)
-                AddManagerSection(buildingCellX, buildingCellY);
-        }
-
-        // ── Manager assignment UI ─────────────────────────────────────────────
-
-        private void AddManagerSection(int cellX, int cellY)
-        {
-            var svc = ManagerService.Instance;
-            if (svc == null || svc.ManagerCount == 0) return;
-
-            int siteIndex = SaveManager.Instance?.Current?.currentRun?.activeSiteIndex ?? 0;
-            int posKey    = ManagerService.EncodePos(cellX, cellY);
-
-            AddInspectorRow(_inspectorUpgrades, Loc.Ui("—— Manager ——"));
-
-            var current = svc.GetManagerAtBuilding(siteIndex, posKey);
-
-            // One same-shaped row per manager, in catalogue order, whether or not it is on THIS
-            // building: assigning/unassigning only flips the button text. Previously the assigned
-            // manager moved into a differently-sized row at the top and its Assign button vanished,
-            // reshuffling every row below the tap.
-            bool anyRow = false;
-            foreach (var mgr in svc.AllManagers)
-            {
-                if (mgr == null) continue;
-                bool isHere = current != null && mgr.id == current.id;
-                if (!isHere && !svc.IsHired(mgr.id)) continue;
-                anyRow = true;
-
-                var row = _ui.Take<VisualElement>(_inspectorUpgrades, "manager-row");
-                row.AddToClassList("upgrade-row");
-
-                int   stars    = svc.GetStars(mgr.id);
-                float effValue = svc.EffectiveBonusValue(mgr.id);
-                _ui.Label(row, "name", $"{mgr.DisplayName} {stars}★  ({ManagerBonusText(mgr.bonusType, effValue)})",
-                          "upgrade-row-name");
-
-                var btn = _ui.Take<Button>(row, "assign");
-                string assignText = isHere ? Loc.Ui("Unassign") : Loc.Ui("Assign");
-                if (btn.text != assignText) btn.text = assignText;
-                btn.AddToClassList("craft-btn");
-                var capturedId = mgr.id;
-                ListTapRouter.Register(_inspectorUpgrades, btn, () =>
-                {
-                    if (isHere) svc.Unassign(capturedId);
-                    else        svc.Assign(capturedId, siteIndex, posKey);
-                    RefreshInspectorContent();
-                });
-            }
-
-            if (!anyRow)
-                AddInspectorRow(_inspectorUpgrades, "  " + Loc.Ui("(hire a manager in the Managers panel)"));
-        }
-
-        /// <summary>Human-readable bonus text for a star-scaled effective value.</summary>
-        private static string ManagerBonusText(ManagerBonusType type, float value)
-        {
-            switch (type)
-            {
-                case ManagerBonusType.CraftSpeed:     return Loc.Ui("{0:0.##}x speed", value);
-                case ManagerBonusType.OutputQuantity: return Loc.Ui("{0:0.##}x output", value);
-                case ManagerBonusType.PowerDiscount:  return Loc.Ui("-{0:0}% power", (1f - value) * 100f);
-                default:                              return "";
             }
         }
 
@@ -865,10 +799,6 @@ namespace MobileIdleBuilder
                 pc.DrawEV = StackRules.DrawEV(so, nextLevel, CurrentRecipe(entity, so), StackRules.Read(_em, entity).level);
                 _em.SetComponentData(entity, pc);
             }
-
-            // The level-based speed write above wiped any assigned manager's CraftSpeed bonus;
-            // re-bake it relative to the new base so the bonus survives the upgrade.
-            ManagerService.Instance?.ReapplyAfterSpeedReset(entity);
 
             SaveManager.Instance?.SaveLocal();
             _hud?.ShowNotification("⚡", Loc.Ui("Speed upgraded to Lv {0}!", nextLevel));
@@ -1648,14 +1578,11 @@ namespace MobileIdleBuilder
             return null;
         }
 
-        // outMult / global speed exactly as ProductionSystem and CollectorSystem read them: the manager's
-        // AppliedOutputMult (when assigned) times the megastructure's GlobalProductionBonus times the
-        // prestige shop's PrestigeData multipliers.
+        // outMult / global speed exactly as ProductionSystem and CollectorSystem read them: the
+        // megastructure's GlobalProductionBonus times the prestige shop's PrestigeData multipliers.
         private void ReadOutputMult(Entity entity, out float outMult, out float globalSpeed)
         {
-            outMult = _em.HasComponent<ManagerAssignmentData>(entity)
-                ? _em.GetComponentData<ManagerAssignmentData>(entity).AppliedOutputMult
-                : 1f;
+            outMult = 1f;
             if (_em.HasComponent<LivingBuilding>(entity) && _em.GetComponentData<LivingBuilding>(entity).OutputMult > 0f)
                 outMult *= _em.GetComponentData<LivingBuilding>(entity).OutputMult;   // Biology: genes
             globalSpeed = 1f;

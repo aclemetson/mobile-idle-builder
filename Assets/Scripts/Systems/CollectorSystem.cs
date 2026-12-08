@@ -98,12 +98,8 @@ namespace MobileIdleBuilder
                 for (int i = 0; i < outputSlots.Length; i++)
                     total += outputSlots[i].Quantity;
 
-                // An OutputQuantity manager (if assigned) multiplies the per-interval deposit;
-                // AppliedOutputMult is 1 for every other case. Mirrors ProductionSystem.
-                float outMult = SystemAPI.HasComponent<ManagerAssignmentData>(entity)
-                    ? SystemAPI.GetComponent<ManagerAssignmentData>(entity).AppliedOutputMult
-                    : 1f;
-                outMult *= globalOutputMult; // global output bonuses compose on top of managers
+                // Global output bonuses multiply the per-interval deposit. Mirrors ProductionSystem.
+                float outMult = globalOutputMult;
 
                 if (total < invConfig.ValueRO.OutputCapacity)
                 {

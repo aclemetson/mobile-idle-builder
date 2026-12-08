@@ -4,7 +4,7 @@ Player-data collection for **economy balancing** — how currency rates scale, h
 run, when/how often players prestige, how big builds get, where progression stalls. Backed by **UGS
 Analytics** (`com.unity.services.analytics`), the same ecosystem as Auth / Cloud Save / Remote Config.
 
-> Verified against: `feature/player-telemetry-analytics`, 2026-06-23; beta events (#567) 2026-11-26; player consent + EndUserConsent (f2, #536) 2026-12-01.
+> Verified against: `feature/player-telemetry-analytics`, 2026-06-23; beta events (#567) 2026-11-26; player consent + EndUserConsent (f2, #536) 2026-12-01; `managers_refunded` (C1) 2026-12-08.
 
 ## How it works
 
@@ -88,6 +88,7 @@ stamp existed falls back to this session's run time until its next prestige.
 | `world_unlocked` | world_id (String), playtime_total_sec (Int, lifetime), run_count (Int), playtime_run_sec (Int) | `WorldService.UnlockWorld` (#767) |
 | `megastructure_stage` | stage (Int) | `MegastructureService.Deduct` on stage completion |
 | `broadcast_shown` | broadcast_id (String) | `HudChromeSubController.MaybeShowBroadcast` when a dev broadcast (#661) is queued for display (`broadcast.id` newer than `SaveData.lastSeenBroadcastId`) |
+| `managers_refunded` | refund_amount (Int) | `HudChromeSubController.MaybeShowManagerRefund`, when the player dismisses the one-time "Managers have retired" card (C1). Once per save: the amount is cleared on dismiss |
 | `game_update_notice` | data_version (Int) | `HUDController.MaybeShowGameUpdateNotice` when the update modal is shown (newer `gamedata.updatedUtc` than the saved marker) |
 | `player_snapshot` | networth (Float), base_currency (Int), entropy_per_sec (Float), prestige_currency (Int), paid_currency (Int), prestige_count (Int), building_count (Int), highest_tier (Int), megastructure_stage (Int), research_unlocked_count (Int), playtime_total_sec (Int), field_collections (Int), field_cooldown_sec (Float), power_nodes_total (Int), power_nodes_linked (Int), dev_console_used (Boolean) | snapshot loop (5 min of real time, `WaitForSecondsRealtime`, so dialogue pauses don't stall it) + each prestige |
 | `notification_permission` | source (String: `startup_prompt`, `startup_prompt_declined`, `startup_prompt_never`, `settings`; on-time reminders card: `exact_after_opt_in`, `exact_startup`, `exact_dev`, each with a `_declined` variant), granted (Boolean) | `NotificationService.RequestRoutine` after the OS answers; the opt-in card's "Not now" sends `startup_prompt_declined` / false (`startup_prompt_never` when "Don't ask again" is ticked). The on-time card sends `exact_*` / true when "Open settings" is tapped (the OS page's answer is not reported) |

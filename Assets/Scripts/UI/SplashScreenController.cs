@@ -50,6 +50,16 @@ namespace MobileIdleBuilder
 
         private IEnumerator Start()
         {
+            // Dev builds: a dev-console request ('crew test') boots this launch into a dev scene. Checked before the
+            // game loads anything, so no save or service singleton follows into it.
+            if (DevBootScene.TryConsume(out string devScene))
+            {
+                GameLogger.Info($"[Splash] Dev boot into '{devScene}'");
+                LogoPlaying = false;
+                UnityEngine.SceneManagement.SceneManager.LoadScene(devScene);
+                yield break;
+            }
+
             // Not shown again when maintenance sends a player back here.
             var overlay = GetComponent<UIDocument>().rootVisualElement.Q("splash-logo");
             bool portrait = Portrait;

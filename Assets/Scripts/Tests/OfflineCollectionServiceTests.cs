@@ -561,13 +561,13 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void Analyzer_ManagerOutputMultiplier_ScalesSourceCollectorRate()
+        public void Analyzer_OutputMultiplier_ScalesSourceCollectorRate()
         {
             var grid = MakeGridChain(new Vector2Int(5, 5),
                                      new[] { new Vector2Int(6,5), new Vector2Int(7,5), new Vector2Int(8,5) },
                                      sinkCell: null);
 
-            // base rate is 1f (getOutputRate => 1f); a 3x OutputQuantity manager on the source.
+            // base rate is 1f (getOutputRate => 1f); a 3x output multiplier on the source.
             var snap = IdleGraphAnalyzer.BuildSnapshot(
                 grid,
                 id => id == 1,
@@ -582,7 +582,7 @@ namespace MobileIdleBuilder.Tests
 
             Assert.AreEqual(1, snap.chains.Count);
             Assert.AreEqual(3f, snap.chains[0].itemsPerSecond, 1e-4f,
-                "OutputQuantity manager must scale the source collector's offline rate");
+                "The output multiplier must scale the source collector's offline rate");
         }
 
         [Test]
@@ -803,7 +803,7 @@ namespace MobileIdleBuilder.Tests
                 itemId => itemId == HydrogenItem ? hydrogenSell : 1f,
                 1f,                                              // global speed multiplier
                 DateTime.UtcNow.ToString("O"),
-                null,                                            // no manager multiplier
+                null,                                            // no output multiplier
                 (bid, _) => bid == 3
                     ? new IdleRecipeInfo
                     {

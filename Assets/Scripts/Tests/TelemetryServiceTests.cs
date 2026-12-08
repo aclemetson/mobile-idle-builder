@@ -595,6 +595,18 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void RecordManagersRefunded_EmitsTheAmount()
+        {
+            var sink = new RecordingSink();
+            _svc.StartForTesting(sink, phase: "p", playerId: "u");
+            _svc.RecordManagersRefunded(1395);
+
+            var p = sink.First("managers_refunded");
+            Assert.IsNotNull(p);
+            Assert.AreEqual(1395L, p["refund_amount"]);
+        }
+
+        [Test]
         public void BetaEvents_AreNotSent_BeforeCollectionStarts()
         {
             var sink = new RecordingSink();

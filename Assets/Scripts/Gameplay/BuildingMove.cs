@@ -7,10 +7,10 @@ namespace MobileIdleBuilder
 {
     /// <summary>
     /// Moves a placed building's entity to a new anchor, rotation and flip in place, so everything it holds
-    /// (input and output buffers, craft progress, recipe, upgrade levels, a manager's bonus, Filter rules)
+    /// (input and output buffers, craft progress, recipe, upgrade levels, Filter rules)
     /// stays with it. Only the grid-facing state is rewritten: position, transform, footprint, placed ports,
-    /// the legacy output direction, Filter rule facings and the splitter's turn. Grid occupancy, visuals and
-    /// manager keys are the caller's job (<see cref="BuildingPlacer.MoveBuilding"/>).
+    /// the legacy output direction, Filter rule facings and the splitter's turn. Grid occupancy and visuals
+    /// are the caller's job (<see cref="BuildingPlacer.MoveBuilding"/>).
     /// </summary>
     public static class BuildingMove
     {
