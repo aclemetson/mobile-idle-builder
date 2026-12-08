@@ -172,5 +172,222 @@ namespace MobileIdleBuilder.Tests
             Assert.That(s.Payroll, Is.GreaterThan(sal));
             Assert.That(s.WorkMult(w), Is.EqualTo(1f + s.T.promoEffect).Within(1e-4));
         }
+
+        // ── Engineering chain, supply truck and megastructure (C11b) ────────────────────────────────────────────
+        static readonly string[] EngRecipes =
+            { "circuit_board", "plasma_containment_ring", "orbital_frame", "quantum_processor", "antimatter_cell", "graviton_lens", "dyson_node" };
+
+        static EngSim EngineeringSim()
+        {
+            var s = NewSim();
+            foreach (var r in s.Data.research) s.Researched.Add(r.id);
+            s.Money = 1e9;
+            s.PaydayIn = 1e9f;                           // no payday in the way unless a test asks for one
+            return s;
+        }
+
+        static EngBuilding BuildNow(EngSim s, string kind)
+        {
+            var b = Anywhere(s, kind);
+            Assert.NotNull(b, kind);
+            b.BuildLeft = 0f;
+            return b;
+        }
+
+        /// <summary>An assembly line making <paramref name="item"/>, staffed by a forger, powered by a staffed generator, with inputs.</summary>
+        static EngBuilding PoweredLine(EngSim s, string item)
+        {
+            var gen = BuildNow(s, "generator");
+            gen.In["coal"] = 10;
+            Assert.NotNull(s.Hire(EngRole.Operator, gen));
+            var line = BuildNow(s, "assembly_line");
+            line.Recipe = s.Data.recipes.First(r => r.id == item);
+            foreach (var q in line.Recipe.inputs) line.In[q.item] = 40;
+            Assert.NotNull(s.Hire(EngRole.Forger, line));
+            return line;
+        }
+
+        [Test]
+        public void Data_HasTheEngineeringChainAndTheSphere()
+        {
+            var d = EngData.Load();
+            foreach (var id in EngRecipes)
+            {
+                var r = d.recipes.FirstOrDefault(x => x.id == id);
+                Assert.NotNull(r, id);
+                var b = d.Building(r.building);
+                Assert.NotNull(b, id + " building");
+                Assert.AreEqual("forger", r.role, id);
+            }
+            Assert.AreEqual(3, d.buildings.Count(b => b.id == "assembly_line" || b.id == "clean_room" || b.id == "antimatter_lab"));
+            Assert.AreEqual(3, d.Building("assembly_line").w); Assert.AreEqual(2, d.Building("assembly_line").h);
+            Assert.AreEqual(3, d.recipes.Select(r => r.power).Max(), "antimatter lab draw class");
+            var ids = d.research.Select(r => r.id).ToList();
+            Assert.That(ids.IndexOf("dyson_engineering"), Is.GreaterThan(ids.IndexOf("superconductors")));
+            Assert.AreEqual("dyson_engineering", ids.Last());
+            Assert.AreEqual(5, d.megastructure.stages.Length);
+            Assert.That(d.megastructure.stages.All(st => st.costs.Length > 0 && d.Item(st.costs[0].item) != null));
+            Assert.That(d.Price("ecosystem"), Is.GreaterThan(0f));
+            var site = d.Building("megasite");
+            Assert.AreEqual(4, site.w); Assert.AreEqual(4, site.h); Assert.AreEqual("dyson_engineering", site.unlock);
+            Assert.AreEqual("ecosystem", d.supply.item);
+            Assert.That(d.supply.supplyBatch, Is.GreaterThan(0f));
+            Assert.That(d.supply.supplyTrip, Is.GreaterThan(0f));
+            Assert.That(d.tune.drawEVAntimatter, Is.GreaterThan(0f));
+            Assert.That(d.tune.stageBuildWork, Is.GreaterThan(0f));
+            Assert.That(d.tune.outCap, Is.GreaterThan(0f));
+        }
+
+        [Test]
+        public void AssemblyLine_MakesCircuitBoard()
+        {
+            var s = EngineeringSim();
+            var line = PoweredLine(s, "circuit_board");
+            s.Advance(1200f);
+            Assert.That(EngSim.Get(line.Out, "circuit_board"), Is.GreaterThanOrEqualTo(1), line.Status);
+        }
+
+        [Test]
+        public void AntimatterLab_DrawsItsOwnPower()
+        {
+            var s = EngineeringSim();
+            var gen = BuildNow(s, "generator");
+            gen.In["coal"] = 10;
+            s.Hire(EngRole.Operator, gen);
+            var lab = BuildNow(s, "antimatter_lab");
+            foreach (var q in lab.Recipe.inputs) lab.In[q.item] = 5;
+            s.Hire(EngRole.Forger, lab);
+            s.Advance(120f);
+            Assert.That(s.PowerDemand, Is.EqualTo(s.T.drawEVAntimatter).Within(0.01f));
+        }
+
+        [Test]
+        public void SupplyTruck_ChargesOnArrivalAndLoadersUnloadIt()
+        {
+            var s = EngineeringSim();
+            s.Hire(EngRole.Loader);
+            double start = s.Money;
+            s.Advance(1f);
+            Assert.True(s.SupplyActive, "starts once dyson_node is unlocked");
+            Assert.AreEqual(start, s.Money, "nothing is charged on the road");
+            s.Advance(s.Data.supply.supplyTrip + 120f);
+            Assert.AreEqual(1, s.SupplyTrips);
+            Assert.That(start - s.Money, Is.GreaterThanOrEqualTo(s.SupplyCost - 0.01));
+            Assert.That(EngSim.Get(s.Dock.Out, "ecosystem"), Is.GreaterThanOrEqualTo((int)s.Data.supply.supplyBatch));
+        }
+
+        [Test]
+        public void SupplyTruck_WaitsWhenCashIsShort()
+        {
+            var s = EngineeringSim();
+            s.Hire(EngRole.Loader);
+            s.Money = 0;
+            s.Advance(s.Data.supply.supplyTrip + 30f);
+            Assert.AreEqual(0, s.SupplyTrips);
+            Assert.True(s.SupplyActive);
+            Assert.AreEqual(0, EngSim.Get(s.Dock.Out, "ecosystem"));
+            double payroll = s.Payroll;
+            s.Money = s.SupplyCost + payroll + 1;
+            s.Advance(1f);
+            Assert.AreEqual(1, s.SupplyTrips);
+            Assert.That(s.Money, Is.EqualTo(payroll + 1).Within(0.01), "charged the cost on arrival");
+        }
+
+        [Test]
+        public void Site_PartsHauledAndBuilt_CompleteStage1_AndRaiseOutput()
+        {
+            var s = EngineeringSim();
+            Assert.AreEqual(1f, s.SphereMult);
+            var site = BuildNow(s, "megasite");
+            Assert.AreSame(site, s.Site);
+            Assert.AreEqual("only one", s.CanPlace("megasite", 2, 2));
+            var line = BuildNow(s, "assembly_line");
+            int parts = s.CurrentStage.costs[0].qty;
+            line.Out[s.CurrentStage.costs[0].item] = parts;
+            s.Hire(EngRole.Transporter);
+            s.Hire(EngRole.Builder);
+            s.Advance(s.T.stageBuildWork * 0.5f);
+            Assert.AreEqual(0, s.Stage, "needs the full build work");
+            s.Advance(s.T.stageBuildWork * 0.5f + 900f);
+            Assert.AreEqual(1, s.Stage, string.Join("\n", s.Log));
+            Assert.AreEqual(0.1f, s.OutBonus, 1e-4f);
+            Assert.AreEqual(1.1f, s.SphereMult, 1e-4f);
+            Assert.AreEqual(0, EngSim.Get(site.In, s.Data.megastructure.stages[0].costs[0].item), "the parts were spent");
+        }
+
+        [Test]
+        public void Site_Stage5Completes_AndPrestigeIsOnlyStored()
+        {
+            var s = EngineeringSim();
+            var site = BuildNow(s, "megasite");
+            s.Stage = 4;
+            s.StageWork = s.T.stageBuildWork;
+            foreach (var q in s.CurrentStage.costs) site.In[q.item] = q.qty;
+            for (int i = 0; i < 4; i++) s.Hire(EngRole.Builder);
+            s.Advance(s.T.stageBuildWork / 4f + 300f);
+            Assert.AreEqual(5, s.Stage, string.Join("\n", s.Log));
+            Assert.False(s.SphereOn);
+            Assert.AreEqual(1f, s.PrestigeBonus, 1e-4f);
+            Assert.AreEqual(1f, s.SphereMult, 1e-4f, "stage 5 changes no crafting");
+        }
+
+        [Test]
+        public void OutCap_StopsABuildingOnlyWhileTheSphereGoesUp()
+        {
+            // before the sphere: the plain output cap
+            var s = EngineeringSim();
+            var line = PoweredLine(s, "orbital_frame");
+            Assert.AreEqual(EngSim.OutCap, s.OutLimit("orbital_frame"));
+            line.Out["orbital_frame"] = EngSim.OutCap - 1;
+            s.Advance(2400f);
+            Assert.AreEqual(EngSim.OutCap, EngSim.Get(line.Out, "orbital_frame"), "made one more");
+            s.Advance(2400f);
+            Assert.AreEqual(EngSim.OutCap, EngSim.Get(line.Out, "orbital_frame"), "stopped at the cap");
+
+            // the sphere is up: cap plus the parts still needed
+            var s2 = EngineeringSim();
+            BuildNow(s2, "megasite");
+            var line2 = PoweredLine(s2, "orbital_frame");
+            int limit = (int)s2.T.outCap + s2.SphereNeed("orbital_frame");
+            Assert.That(s2.SphereNeed("orbital_frame"), Is.GreaterThan(0));
+            Assert.AreEqual(limit, s2.OutLimit("orbital_frame"));
+            line2.Out["orbital_frame"] = limit - 1;
+            s2.Advance(2400f);
+            Assert.AreEqual(limit, EngSim.Get(line2.Out, "orbital_frame"), "made one more");
+            s2.Advance(2400f);
+            Assert.AreEqual(limit, EngSim.Get(line2.Out, "orbital_frame"), "stopped at the limit");
+        }
+
+        [Test]
+        public void SphereParts_AreNotSoldAtTheDock()
+        {
+            var s = EngineeringSim();
+            s.Dock.In["orbital_frame"] = 5;
+            s.PaydayIn = 0.05f;
+            s.Advance(0.5f);
+            Assert.AreEqual(0, EngSim.Get(s.Dock.In, "orbital_frame"), "sold before the sphere");
+
+            var s2 = EngineeringSim();
+            BuildNow(s2, "megasite");
+            s2.Dock.In["orbital_frame"] = 5;
+            s2.PaydayIn = 0.05f;
+            s2.Advance(0.5f);
+            Assert.AreEqual(5, EngSim.Get(s2.Dock.In, "orbital_frame"), "kept for the sphere");
+        }
+
+        [Test]
+        public void SkipToEngineering_GrantsResearchCashAndDockStock()
+        {
+            var s = NewSim();
+            double money = s.Money;
+            s.SkipToEngineering();
+            Assert.True(s.Researched.Contains("superconductors"));
+            Assert.False(s.Researched.Contains("metamaterials"));
+            Assert.That(s.Money, Is.GreaterThan(money + s.CostOf("assembly_line") + s.CostOf("clean_room") + s.CostOf("antimatter_lab") - 1));
+            Assert.AreEqual(20, EngSim.Get(s.Dock.Out, "semiconductor_wafer"));
+            Assert.AreEqual(20, EngSim.Get(s.Dock.Out, "steel"));
+            Assert.AreEqual(0, EngSim.Get(s.Dock.Out, "circuit_board"), "only inputs made earlier");
+            Assert.AreEqual(0, s.Workers.Count);
+        }
     }
 }
