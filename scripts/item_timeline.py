@@ -621,11 +621,11 @@ UPGRADES = [
     # Prestige currency is log10(net worth): a run earns ~90 at the first wall, ~250 at Iron, ~500 at the Dyson
     # Node. Each new level costs about half a prestige at the wall it is for, rising x1.4, so every repeat at a
     # wall buys about one level. "effect" names the per-world multiplier the game applies (2026-11-23).
-    {"id": "assembly_line", "name": "Assembly Line", "effect": "+10% craft speed / level", "levels": 5,
+    {"id": "assembly_line", "name": "Assembly Line", "effect": "+12.5% craft speed / level", "levels": 5,
      "costs": "15, 30, 60, 120, 240", "status": "keep", "world": "All", "walls": "Oxygen, Silicon"},
     {"id": "memory_resonance", "name": "Memory Resonance", "effect": "-5% research cost / level", "levels": 5,
      "costs": "10, 20, 40, 80, 160", "status": "keep", "world": "All", "walls": "Oxygen, Silicon"},
-    {"id": "quantum_yield", "name": "Quantum Yield", "effect": "+10% output / level", "levels": 10,
+    {"id": "quantum_yield", "name": "Quantum Yield", "effect": "+12.5% output / level", "levels": 10,
      "costs": "40, 80, 160, 320, 640, 960, 1500, 2200, 3300, 4900", "status": "extend (5 -> 10)",
      "world": "All", "walls": "Sodium, Copper"},
     {"id": "entropy_headstart", "name": "Entropy Headstart", "effect": "+250 starting entropy / level",
