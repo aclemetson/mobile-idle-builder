@@ -138,15 +138,18 @@ appears once, after a yes to personalised ads. Store answers: `docs/runbooks/sto
 ## Ad test mode (dev builds never show real ads by default)
 
 Real ads on a developer's own phone risk invalid-traffic flags on the LevelPlay account (especially
-taps). So dev builds use fake ads unless you deliberately turn them off.
+taps), and Unity's terms forbid live ads to beta testers ("Distributing live ads to beta testers is against
+the Unity Terms of Service", [Unity Ads FAQ](https://docs.unity.com/grow/en-us/ads/references/faq)). So dev and
+QA builds use fake ads unless you deliberately turn them off; the closed beta keeps `ads.test_mode = true` in `qa`
+(#840).
 
 - **Which builds:** `FeatureFlags.IsDevBuild` is true in the Editor and in builds compiled with
   `DEV_ENVIRONMENT` (the internal-track and TestFlight dev builds, which also point at the UGS
-  "development" environment). Production builds (`BuildAndroid` / `BuildIOS`, #416) compile it to false and
-  ignore `ads.test_mode`.
+  "development" environment). QA builds (`IsQaBuild`) honour the key too (`FeatureFlags.IsTestBuild`).
+  Production builds (`BuildAndroid` / `BuildIOS`, #416) compile both to false and ignore `ads.test_mode`.
 - **Flag:** `ads.test_mode` (bool). The code default is `true`, so a fresh install, or a launch where
   Remote Config hasn't loaded, uses test ads. Create the key as `true` in the **development**
-  environment only.
+  and **qa** environments (production ignores it).
 - **What the player sees:** the Free Rewards panel says "TEST ADS". Watching opens a "Test Ad" card:
   **Finish** = ad watched (reward granted, daily cap and cooldown counted), **Skip** / Android back =
   dismissed early (no reward). Everything after the ad runs the real `AdService` path.

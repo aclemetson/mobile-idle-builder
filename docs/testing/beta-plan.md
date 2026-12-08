@@ -72,11 +72,23 @@ Setup:
 - Set `analytics.phase = beta_closed` (in `qa`).
 - Money (#840, decided 2026-12-08): no purchases, test purchases included. QA builds start with IAP off and
   `iap.enabled = false` in `qa`; crystals earned in game still work. Rewarded ads show test ads
-  (`ads.test_mode = true` in `qa`): AdMob warns that live-ad clicks from testers can get the account suspended for
-  invalid traffic ([AdMob: test ads](https://support.google.com/admob/answer/9691433),
-  [AdMob blog](https://blog.google/products/admob/the-importance-of-test-ads-in-your-app/)), and no store rule
-  requires live ads in a closed test. IAP and live-ad fill stay Phase 0 (internal) checks; paying players are
-  first measured in Phase 2.
+  (`ads.test_mode = true` in `qa`). Sources (#840):
+  - **Unity LevelPlay / Unity Ads (our vendor) forbids live ads to beta testers:** "Distributing live ads to beta
+    testers is against the Unity Terms of Service"; clicks or installs from a game that isn't live trip the fraud
+    system, which flags the game and disables it ([Unity Ads FAQ](https://docs.unity.com/grow/en-us/ads/references/faq),
+    [Invalid Activity Policy](https://unity.com/legal/invalid-activity-policy)). AdMob says the same
+    ([AdMob: test ads](https://support.google.com/admob/answer/9691433),
+    [invalid activity](https://support.google.com/admob/answer/6213019)).
+  - **Google Play:** no rule for or against ads in a closed test; the normal ads policy applies and test ads meet it
+    ([closed testing](https://support.google.com/googleplay/android-developer/answer/14151465),
+    [Developer Program Policy](https://support.google.com/googleplay/android-developer/answer/16852659)).
+  - **Apple TestFlight:** no beta-specific ads rule; guideline 2.2 holds betas to the App Review Guidelines and
+    forbids compensating testers ([guidelines](https://developer.apple.com/app-store/review/guidelines/)).
+  - In test mode `AdService` uses `TestAdProvider` and never starts LevelPlay, so testers' devices make no
+    ad-network requests at all.
+  IAP and live-ad fill stay Phase 0 (internal) checks on LevelPlay test devices; paying players are first measured
+  in Phase 2. `qa` Remote Config set by the owner 2026-12-08; the QA-build device check (no purchase can start,
+  rewarded ads show the Test Ad card) is still to do.
 
 Rhythm:
 - One build a week at most, with what's-new notes (#502). Avoid more than one build per week: testers stop
