@@ -25255,7 +25255,7 @@
       "ports": [],
       "placement_rule": "MustBeOnField",
       "compatible_adjacent_categories": [],
-      "compatible_fields": ["Quark", "Lepton", "Neutron", "Photon"],
+      "compatible_fields": ["Quark", "Lepton", "Neutron", "Photon", "Uranium"],
       "entropy_cost": 100,
       "base_max_output_items": 20,
       "base_max_input_items_per_slot": 0,
@@ -27394,19 +27394,6 @@
       "purchase_group_size": 1
     },
     {
-      "id": "plutonium_field",
-      "display_name": "Plutonium Vein",
-      "field_type": "Plutonium",
-      "drops": [
-        { "item": "plutonium", "weight": 1.0 }
-      ],
-      "tap_cooldown_seconds": 4.0,
-      "field_color": "#C03221",
-      "field_icon_path": "TODO",
-      "codex_entry": "A bred-actinide deposit. Harvest plutonium \u2014 denser fission fuel, and the gateway to the transuranic ladder.",
-      "world": "world_physics"
-    },
-    {
       "id": "neutron_field",
       "display_name": "Neutron Flux",
       "field_type": "Neutron",
@@ -27808,10 +27795,9 @@
       "display_name": "Actinide Vein",
       "unlock_cost": 250000,
       "retired": true,
-      "_note_fissile": "uranium_field/plutonium_field are NOT in the default FieldGenerator list; their density_multiplier is read as an absolute field count for this site (see FieldGenerator.IntroducedFields).",
+      "_note_fissile": "uranium_field is NOT in the default FieldGenerator list; their density_multiplier is read as an absolute field count for this site (see FieldGenerator.IntroducedFields).",
       "field_overrides": [
         { "field": "uranium_field", "density_multiplier": 0.0 },
-        { "field": "plutonium_field", "density_multiplier": 0.0 },
         { "field": "quark_field", "density_multiplier": 0.5 },
         { "field": "electron_field", "density_multiplier": 0.5 },
         { "field": "neutron_field", "density_multiplier": 0.0 }
@@ -29333,7 +29319,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Matter heavier than iron cannot be cheaply fused into being — it must be mined. Fissile Extraction opens uranium and plutonium veins: the raw fuel for the other half of the nuclear ladder.",
+          "text": "Matter heavier than iron cannot be cheaply fused into being — it must be mined. The Uranium Vein opens a seam of uranium: the raw fuel for the other half of the nuclear ladder.",
           "portrait_path": "TODO",
           "pause_game": true,
           "highlight_target": "",

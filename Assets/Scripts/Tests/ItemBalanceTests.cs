@@ -76,7 +76,7 @@ namespace MobileIdleBuilder.Tests
         [Test] public void T2_Platinum_SellValue()    => AssertSell("platinum",   12000f);
         [Test] public void T2_Gold_SellValue()        => AssertSell("gold",       9330f);
         [Test] public void T2_Uranium_SellValue()     => AssertSell("uranium",    2310f);          // cheap fission floor
-        [Test] public void T2_Plutonium_SellValue()   => AssertSell("plutonium",  2400000f);          // harvested on the Actinide Vein: cheap
+        [Test] public void T2_Plutonium_SellValue()   => AssertSell("plutonium",  2400000f);          // bred in the Fission Reactor (the Plutonium Vein is retired)
         [Test] public void T2_Americium_SellValue()   => AssertSell("americium",  1390000f);   // first post-iron synthetic
         [Test] public void T2_Oganesson_SellValue()   => AssertSell("oganesson",  181000000f); // global max
 
