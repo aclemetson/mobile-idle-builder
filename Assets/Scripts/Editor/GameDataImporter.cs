@@ -335,6 +335,8 @@ namespace MobileIdleBuilder.Editor
             so.crewBaseBeds                       = data.crew_base_beds;
             so.crewBedsPerQuarters                = data.crew_beds_per_quarters;
             so.crewCap                            = data.crew_cap;
+            so.crewWalkSpeed                      = data.crew_walk_speed;
+            so.crewHaulSpeed                      = data.crew_haul_speed;
             so.crewRoles                          = (roles ?? new List<CrewRoleJson>())
                 .Select(r => new CrewRoleDef { id = r.id, salary = r.salary, hireable = r.hireable }).ToArray();
             so.buildingPurchaseMultiplierT1       = data.building_purchase_multiplier_t1;
@@ -777,6 +779,9 @@ namespace MobileIdleBuilder.Editor
                         x     = bf.x,
                         y     = bf.y
                     });
+
+            so.hasCrewSpawn = data.crew_spawn != null && data.crew_spawn.x >= 0 && data.crew_spawn.y >= 0;
+            so.crewSpawn    = so.hasCrewSpawn ? new Vector2Int(data.crew_spawn.x, data.crew_spawn.y) : Vector2Int.zero;
 
             so.startingBuildings.Clear();
             if (data.starting_buildings != null)

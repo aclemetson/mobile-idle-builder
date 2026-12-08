@@ -212,7 +212,7 @@ The crew world (Engineering) runs on money ($), not entropy; the other worlds ar
 
 ## Crew payroll (C2c, 2026-12-08)
 
-Workers staff the crew world's buildings from day one; they do not walk yet (agents arrive in C4), so payroll and strikes matter immediately. Numbers are the sim's defaults, all in `game_config` as `crew_*` keys and the top-level `crew_roles` list in `game_data.json`; the rules are `CrewRules`.
+Workers staff the crew world's buildings from day one. Since C4a each worker is a figure on the map that walks from home to its post and **counts only once it stands there** (below); payroll and strikes matter immediately. Numbers are the sim's defaults, all in `game_config` as `crew_*` keys and the top-level `crew_roles` list in `game_data.json`; the rules are `CrewRules`.
 
 | Rule | Value |
 |---|---|
@@ -226,6 +226,7 @@ Workers staff the crew world's buildings from day one; they do not walk yet (age
 | Promotion | level 1-5 (`crew_max_level`). Fee = 10 paydays of the new salary (`crew_promo_paydays`), paid at once; the money left must still cover the next payday at the raised salary. Each level adds +100% work (`crew_promo_effect`): a level-L worker gives L units |
 | Staffing | each crew building has 2 job slots (`crew_slots_per_building`). Its work multiplier (`CrewStaff.WorkMult`) = the sum of units of its non-striking workers of its role; 0 = it does not run, 1 = today's speed. A worker whose role no longer matches (recipe changed) counts 0 until reassigned or retrained |
 | Building role | `RecipeSO.crewRole` (`crew_role` on each crew recipe): harvester recipes = miner; Roaster, Blast Furnace and Electrolysis Cell = smelter; Rolling Mill, Alloy Forge, Fab and Component Fabricator = forger |
+| Walking (C4a) | site workers walk **0.4 tiles/s** (`crew_walk_speed`; promotion does not change it); transporters will haul at **0.2 tiles/s** (`crew_haul_speed`, used from C4b). A worker counts only while its agent stands at its own building's work spot: walking, Confused (no path) and striking workers count 0. A building walled off from its workers does not run. Idle workers go to the nearest crew quarters, else the spawn cell `crew_spawn` (10, 3 on `site_foundry`). Crossing the 14x14 start area takes about 35 s |
 | Retraining | free at any time (no fee in C2), keeps the level, drops the post; only into a hireable role |
 | Fire | any time, frees the bed, no refund |
 | Prestige | workers, posts, the payday timer and strikes live in `currentRun` and reset |

@@ -44,6 +44,8 @@ MonoBehaviour:
   crewBaseBeds: 10
   crewBedsPerQuarters: 20
   crewCap: 100
+  crewWalkSpeed: 0.4
+  crewHaulSpeed: 0.2
   crewRoles:
   - id: miner
     salary: 15

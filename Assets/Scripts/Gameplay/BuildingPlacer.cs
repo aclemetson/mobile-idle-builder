@@ -72,6 +72,8 @@ namespace MobileIdleBuilder
                 return false;
             }
 
+            Crew.CrewNavHost.SetFootprint(gridX, gridY, fw, fh, true);   // workers walk around it (C4a)
+
             bool hasPorts = building?.ports != null && building.ports.Length > 0;
 
             var archetype = _em.CreateArchetype(
@@ -313,6 +315,8 @@ namespace MobileIdleBuilder
             }
 
             BuildingMove.Apply(_em, e, building, gridX, gridY, rotation, flipped, outputDirection);
+            Crew.CrewNavHost.SetFootprint(old.x, old.y, ow, oh, false);   // workers walk around it (C4a): free the old cells first
+            Crew.CrewNavHost.SetFootprint(gridX, gridY, fp.x, fp.y, true);
             GameLogger.Develop($"[BuildingPlacer] Moved '{building?.displayName ?? "Building"}' ({old.x},{old.y}) -> ({gridX},{gridY}) rotation={rotation} flipped={flipped}");
             return true;
         }

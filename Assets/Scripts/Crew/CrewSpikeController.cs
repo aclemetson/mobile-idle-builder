@@ -61,6 +61,7 @@ namespace MobileIdleBuilder.Crew
         void Awake()
         {
             Instance = this;
+            CrewSpikeStats.CompleteForTiming = true;   // the readout and benchmark time the jobs, so the update completes them
             _workers = new Mesh[CrewMeshes.DetailLevels];
             for (int d = 0; d < _workers.Length; d++) _workers[d] = CrewMeshes.Worker(d);
             _glyph  = CrewMeshes.QuestionMark();
@@ -105,7 +106,7 @@ namespace MobileIdleBuilder.Crew
 
         void OnDestroy()
         {
-            if (Instance == this) Instance = null;
+            if (Instance == this) { Instance = null; CrewSpikeStats.CompleteForTiming = false; }
             if (_world != null && _world.IsCreated)
             {
                 _em.DestroyEntity(_agentQuery);
@@ -289,6 +290,9 @@ namespace MobileIdleBuilder.Crew
             var camRot = cam != null ? cam.transform.rotation : Quaternion.identity;
 
             using var agents = _agentQuery.ToComponentDataArray<CrewAgent>(Allocator.TempJob);
+            int confusedNow = 0;
+            for (int i = 0; i < agents.Length; i++) if (agents[i].State == CrewAgentState.Confused) confusedNow++;
+            CrewSpikeStats.Confused = confusedNow;
             EnsureMatrixCapacity(agents.Length);
             var glyphCount = new NativeArray<int>(1, Allocator.TempJob);
             var roleCounts = new NativeArray<int>(Roles, Allocator.TempJob);

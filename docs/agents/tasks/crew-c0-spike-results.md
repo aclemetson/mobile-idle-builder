@@ -78,22 +78,24 @@ Reading the table:
 
 ## Recommended approach for C4
 
-1. **Keep flow fields per destination** (`CrewFlowFieldCache`): one per building port / dock bay / storage pile, built
+*C4a status (2026-12-08): items 1-4 and 6 are done (`CrewNavHost`, `CrewMoveSystem`, `CrewAgentSync`; see `architecture.md` "Crew on the map"); 5 (rendering) is done with `RenderMeshInstanced`, the uniforms stay C8; 7 is untouched (22x22 maps).*
+
+1. **Keep flow fields per destination** (done C4a: slots are freed when unused) (`CrewFlowFieldCache`): one per building port / dock bay / storage pile, built
    on demand, cached, dropped when the building goes. Memory is 4 bytes x cells per field (60x60 = 14 KB; 40 fields =
    576 KB).
-2. **Spread rebuilds over frames.** On an obstacle change, mark fields stale and rebuild at most N per frame (N = 2 on
+2. **Spread rebuilds over frames** (done C4a: 2 per frame, scheduled). On an obstacle change, mark fields stale and rebuild at most N per frame (N = 2 on
    a phone), nearest/most-used first, and schedule them as jobs that complete before the move system instead of
    `Complete()` on the main thread. Agents keep walking on the old field meanwhile (it is only wrong near the new
    obstacle; `Move` already refuses to enter a blocked cell). Smarter later only if needed: rebuild only fields whose
    region the change touches.
-3. **Placing or removing a building = an obstacle change**: placement, demolish and grid load call
+3. **Placing or removing a building = an obstacle change** (done C4a): placement, demolish and grid load call
    `SetBlocked` for the footprint, which bumps the cache's version.
-4. **Move system:** keep the Burst bin + parallel IJobEntity; schedule it without completing in OnUpdate in the real
+4. **Move system** (done C4a): keep the Burst bin + parallel IJobEntity; schedule it without completing in OnUpdate in the real
    system (the spike completes to time it). Remove the per-frame `ToComponentDataArray` by binning in a job.
 5. **Rendering:** `Graphics.RenderMeshInstanced` is enough at 200-400 (render prep 0.1 ms). C8's vertex-animated
    uniforms fit this: one draw per role x uniform x animation, or a per-instance property (needs the
    `UNITY_INSTANCING_BUFFER` path in the shader). BatchRendererGroup only if the device test shows CPU draw cost.
-6. **Confused state:** as built (no neighbour with a path -> Confused, "?" marker, job back to the board after a timeout).
+6. **Confused state** (done C4a, site workers stay Confused until a path opens): as built (no neighbour with a path -> Confused, "?" marker, job back to the board after a timeout).
 7. **Grid size:** design Metallurgy maps at **up to 60x60** (today's maps are 22x22, so there is a lot of room).
 
 ## Risks

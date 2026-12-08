@@ -136,6 +136,8 @@ namespace MobileIdleBuilder.Editor
         public int    crew_base_beds                     = 10;
         public int    crew_beds_per_quarters             = 20;
         public int    crew_cap                           = 100;
+        public float  crew_walk_speed                    = 0.4f;      // tiles/s a site worker walks (C4a)
+        public float  crew_haul_speed                    = 0.2f;      // tiles/s a transporter walks (C4b)
         public float  building_purchase_multiplier_t1       = 1.5f;
         public float  building_purchase_multiplier_t2       = 1.4f;
         public float  building_purchase_multiplier_t3_plus  = 1.3f;
@@ -483,6 +485,7 @@ namespace MobileIdleBuilder.Editor
         public List<SiteFieldOverrideJson>   field_overrides = new();
         public List<SiteStartingBuildingJson> starting_buildings = new();   // placed once per run on first load
         public List<SiteBaseFieldJson>        base_fields        = new();   // base ore veins (C2d), always present
+        public SiteCellJson                   crew_spawn         = new SiteCellJson { x = -1, y = -1 };   // C4a: -1 = none
 
         public void Initialize()
         {
@@ -490,6 +493,13 @@ namespace MobileIdleBuilder.Editor
             starting_buildings ??= new List<SiteStartingBuildingJson>();
             base_fields        ??= new List<SiteBaseFieldJson>();
         }
+    }
+
+    [Serializable]
+    internal class SiteCellJson
+    {
+        public int x = -1;
+        public int y = -1;
     }
 
     [Serializable]

@@ -359,6 +359,7 @@ namespace MobileIdleBuilder
             CrewService.Instance?.OnBuildingRemoved(fx, fy);   // its crew workers lose their post (C2c)
             _em.DestroyEntity(e);
             GridOccupancy.Instance.ReleaseRect(fx, fy, fw, fh);
+            Crew.CrewNavHost.SetFootprint(fx, fy, fw, fh, false);   // workers may walk there now (C4a)
             buildingVisualizer?.RemoveBuilding(fx, fy);
             // A belt tail that fed this building now feeds something else or nothing: redraw it (#223).
             conveyorVisualizer?.RefreshAll();

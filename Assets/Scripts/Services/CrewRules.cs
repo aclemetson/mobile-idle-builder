@@ -32,6 +32,8 @@ namespace MobileIdleBuilder
         public int   BaseBeds         = 10;
         public int   BedsPerQuarters  = 20;
         public int   Cap              = 100;
+        public float WalkSpeed        = 0.4f;   // tiles/s a site worker walks (C4a)
+        public float HaulSpeed        = 0.2f;   // tiles/s a transporter walks (C4b)
         public CrewRoleDef[] Roles    = DefaultRoles();
 
         public static CrewConfig Default => new CrewConfig();
@@ -61,6 +63,8 @@ namespace MobileIdleBuilder
             if (so.crewBaseBeds > 0)          c.BaseBeds         = so.crewBaseBeds;
             if (so.crewBedsPerQuarters > 0)   c.BedsPerQuarters  = so.crewBedsPerQuarters;
             if (so.crewCap > 0)               c.Cap              = so.crewCap;
+            if (so.crewWalkSpeed > 0f)        c.WalkSpeed        = so.crewWalkSpeed;
+            if (so.crewHaulSpeed > 0f)        c.HaulSpeed        = so.crewHaulSpeed;
             if (so.crewRoles != null && so.crewRoles.Length > 0) c.Roles = so.crewRoles;
             return c;
         }
@@ -234,6 +238,20 @@ namespace MobileIdleBuilder
             float sum = 0f;
             foreach (var w in workersOnBuilding)
                 if (!w.striking && w.role == role) sum += Units(c, w.level);
+            return sum;
+        }
+
+        /// <summary>
+        /// C4a: as <see cref="WorkUnits(CrewConfig, IEnumerable{CrewWorkerSaveData}, string)"/>, but a worker counts only
+        /// when it is standing at its post: its id is in <paramref name="arrivedIds"/> (<see cref="CrewSpots.IsAtPost"/>).
+        /// Walking and Confused workers are not in it, so they count 0; striking and wrong-role workers still count 0.
+        /// </summary>
+        public static float WorkUnits(CrewConfig c, IEnumerable<CrewWorkerSaveData> workersOnBuilding, string role, ICollection<int> arrivedIds)
+        {
+            if (string.IsNullOrEmpty(role) || workersOnBuilding == null || arrivedIds == null) return 0f;
+            float sum = 0f;
+            foreach (var w in workersOnBuilding)
+                if (!w.striking && w.role == role && arrivedIds.Contains(w.id)) sum += Units(c, w.level);
             return sum;
         }
 

@@ -105,6 +105,7 @@ namespace MobileIdleBuilder
             convEntities.Dispose();
 
             FindAnyObjectByType<FieldGenerator>()?.ClearAllFields();
+            Crew.CrewNavHost.Resync(_em);   // the map has no buildings (but a kept Demon) now (C4a)
         }
 
         /// <summary>
@@ -488,6 +489,7 @@ namespace MobileIdleBuilder
             {
                 PlaceStartingBuildings(save, grid);
                 EnsureBaseFields(save);
+                Crew.CrewNavHost.Resync(_em);   // C4a: the loaded map's obstacles
                 return;
             }
 
@@ -646,6 +648,7 @@ namespace MobileIdleBuilder
                 int primed = WorldPrimer.PrimeBuildings(_em, WorldPrimer.ByCell(_activeCraftRates), full);
                 GameLogger.Debug($"[Prime] {primed} building(s) started mid-craft.");
             }
+            Crew.CrewNavHost.Resync(_em);   // C4a: the loaded map's obstacles
         }
 
         // Steady-state crafts a second of each fed building on the active site, from the last snapshot (WorldPrimer).
