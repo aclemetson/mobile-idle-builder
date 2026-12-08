@@ -115,6 +115,8 @@ namespace MobileIdleBuilder.Tests
         [Test]
         public void EverySnapshot_CanBuyItsPlanInTheShop()
         {
+            FeatureFlags.EngineeringEnabledOverride = true;   // the plan buys the crew-world tracks (c13)
+            try {
             foreach (var snap in PrestigeSnapshotData.Snapshots.Skip(1))
             {
                 var save   = Build(snap.PrestigesDone, false);
@@ -124,6 +126,7 @@ namespace MobileIdleBuilder.Tests
                                   $"snapshot {snap.PrestigesDone}: {id} is locked (tier {save.prestigeShopTier} open)");
                 Assert.LessOrEqual(BlockStartPresets.CurrencySpent(levels), save.prestigeCurrency, $"snapshot {snap.PrestigesDone}");
             }
+            } finally { FeatureFlags.EngineeringEnabledOverride = null; }
         }
 
         [Test]

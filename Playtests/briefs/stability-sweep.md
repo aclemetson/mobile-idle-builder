@@ -27,19 +27,18 @@ error log or softlock is a finding. Take a `playtest_screenshot` of every new pa
 8. **Power.** Place a generator and a relay; check coverage rings, the power label, and the `⚡` overlay
    toggle; leave one consumer unpowered and confirm it shows.
 9. **Building inspector.** Upgrade speed, storage and input; change recipe; empty buffers.
-10. **Managers.** Hire, assign, unassign, upgrade a star.
-11. **Shop.** `iap grant 2`; buy a speed boost, a time warp and an entropy pack; check the balances.
-12. **Daily and achievements.** Claim the login reward; complete and claim an achievement.
-13. **Codex and settings.** Open the codex; toggle every setting and confirm it persists after reload.
-14. **Offline return.** `away` 7200; the welcome-back modal shows plausible earnings.
-15. **Save round trip.** `save_fixture stability-mid`, keep playing, `load_fixture stability-mid`;
+10. **Shop.** `iap grant 2`; buy a speed boost, a time warp and an entropy pack; check the balances.
+11. **Daily and achievements.** Claim the login reward; complete and claim an achievement.
+12. **Codex and settings.** Open the codex; toggle every setting and confirm it persists after reload.
+13. **Offline return.** `away` 7200; the welcome-back modal shows plausible earnings.
+14. **Save round trip.** `save_fixture stability-mid`, keep playing, `load_fixture stability-mid`;
     buildings, conveyors, research and currency match.
-16. **Sites and worlds.** Unlock and travel to a second site, then a second world; travel back; the
+15. **Sites and worlds.** Unlock and travel to a second site, then a second world; travel back; the
     grid restores each time.
-17. **Prestige.** `add currency` to the wall, prestige through the UI, buy a prestige-shop upgrade, and
+16. **Prestige.** `add currency` to the wall, prestige through the UI, buy a prestige-shop upgrade, and
     confirm what should survive (recipe knowledge, unlocked sites) survives.
-18. **Megastructure and PVP.** Open each panel and do one action if reachable.
-19. **Stress.** `spawn all buildings`, time_scale 20 for 60 s, no errors or frame stalls.
+17. **Megastructure and PVP.** Open each panel and do one action if reachable.
+18. **Stress.** `spawn all buildings`, time_scale 20 for 60 s, no errors or frame stalls.
 
 **Report.** `reports/<date>-stability-sweep.md`: the checklist as a table (item, result, notes,
 screenshot), then findings in the README format. Don't delete `fixtures/stability-mid.json`.

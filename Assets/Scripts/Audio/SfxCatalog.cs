@@ -18,7 +18,7 @@ namespace MobileIdleBuilder
         ResearchStart, ResearchDone, Discover, TutorialStep, FirstCarbon, CyclotronKick, Expand, DysonSegment,
         WorldUnlock, WorldSwitch,
         // Meta
-        TournamentEnter, TournamentResult, Manager,
+        TournamentEnter, TournamentResult, Manager /* unused since C1 */,
     }
 
     /// <summary>Looping beds under the music (<see cref="SfxAmbience"/>).</summary>

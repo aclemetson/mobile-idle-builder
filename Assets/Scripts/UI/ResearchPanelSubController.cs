@@ -118,7 +118,7 @@ namespace MobileIdleBuilder
         internal static bool Shows(ResearchSO r, string worldTab, ResearchTrack trackTab, bool worldHasImprovements,
                                    string tutorialTarget)
         {
-            if (r == null) return false;
+            if (r == null || WorldGate.ResearchHidden(r)) return false;   // crew-world research (c13)
             if (r.id == tutorialTarget) return true;
             if (TabOf(r) != worldTab) return false;
             return !worldHasImprovements || r.track == trackTab;
@@ -212,7 +212,7 @@ namespace MobileIdleBuilder
                 for (int i = 0; i < worlds.Count; i++)
                 {
                     var w = worlds[i];
-                    if (w == null || !ws.IsUnlocked(i)) continue;
+                    if (w == null || !ws.IsUnlocked(i) || WorldGate.IsHidden(w.id)) continue;
                     shown++;
                     string id = w.id;
                     var tab = new Button(() =>
@@ -334,7 +334,7 @@ namespace MobileIdleBuilder
             // The tutorial never asks for an improvement, so it keeps one plain list without the track tabs.
             string tutorialTarget = tutorialActive ? TutorialTargetId() : null;
             var improvements = _service.AllResearch
-                .Where(r => r != null && TabOf(r) == _worldTab && r.track == ResearchTrack.Improvement).ToList();
+                .Where(r => r != null && !WorldGate.ResearchHidden(r) && TabOf(r) == _worldTab && r.track == ResearchTrack.Improvement).ToList();
             bool trackTabs = improvements.Count > 0 && !tutorialActive;
             if (!trackTabs) _trackTab = ResearchTrack.Main;
             RefreshTrackTabs(trackTabs, improvements.Count(r => !_service.IsUnlocked(r.id) && _service.CanPurchase(r)));

@@ -29,7 +29,6 @@ namespace MobileIdleBuilder
         private HUDBuildingInspectorSubController   _inspector;
         private HUDBannerController                 _banner;
         private PrestigeShopSubController           _prestigeShop;
-        private ManagersSubController               _managers;
         private EvolutionSubController              _evolution;
         private StatsSubController                  _stats;
         private EntropySurgeOfferController         _surgeOffer;
@@ -64,7 +63,7 @@ namespace MobileIdleBuilder
         private VisualElement _recipePanel, _buildingsPanel, _codexPanel,
                               _researchPanel, _upgradesPanel, _prestigePanel,
                               _achievementsPanel, _tournamentPanel,
-                              _shopPanel, _settingsPanel, _rewardsPanel, _worldsPanel, _managersPanel, _megastructurePanel, _statsPanel, _evolutionPanel;
+                              _shopPanel, _settingsPanel, _rewardsPanel, _worldsPanel, _megastructurePanel, _statsPanel, _evolutionPanel;
         private VisualElement[] _allPanels;
 
         // ---- Panel content ----
@@ -122,7 +121,6 @@ namespace MobileIdleBuilder
             if (_inspector != null) _inspector.Hidden += () => BuildingInspectorHidden?.Invoke();
             _banner      = GetComponent<HUDBannerController>();
             _prestigeShop = GetComponent<PrestigeShopSubController>();
-            _managers     = GetComponent<ManagersSubController>();
             _evolution    = GetComponent<EvolutionSubController>() ?? gameObject.AddComponent<EvolutionSubController>();
             _megastructure = GetComponent<MegastructureSubController>();
             _daily        = GetComponent<DailyEventsSubController>();
@@ -200,7 +198,6 @@ namespace MobileIdleBuilder
             _inspector?.Init(root, placementController, this);
             _banner?.Init(root);
             _prestigeShop?.Init(root, this);
-            _managers?.Init(root, this);
             _evolution?.Init(root, this);
             _stats?.Init(root, this);
             _megastructure?.Init(root, this);
@@ -353,7 +350,6 @@ namespace MobileIdleBuilder
             _codexPanel        = root.Q("codex-panel");
             _researchPanel     = root.Q("research-panel");
             _upgradesPanel     = root.Q("upgrades-panel");
-            _managersPanel     = root.Q("managers-panel");
             _evolutionPanel    = root.Q("evolution-panel");
             _statsPanel        = root.Q("stats-panel");
             _megastructurePanel = root.Q("megastructure-panel");
@@ -368,7 +364,7 @@ namespace MobileIdleBuilder
             _allPanels = new[]
             {
                 _recipePanel, _buildingsPanel, _codexPanel,
-                _researchPanel, _upgradesPanel, _managersPanel, _statsPanel, _megastructurePanel, _rewardsPanel, _achievementsPanel, _tournamentPanel, _prestigePanel,
+                _researchPanel, _upgradesPanel, _statsPanel, _megastructurePanel, _rewardsPanel, _achievementsPanel, _tournamentPanel, _prestigePanel,
                 _shopPanel, _settingsPanel, _worldsPanel, _evolutionPanel
             };
 
@@ -410,7 +406,6 @@ namespace MobileIdleBuilder
             root.Q<Button>("btn-codex").clicked        += () => TryOpenPanel(OpenCodexPanel);
             root.Q<Button>("btn-research").clicked     += OpenResearchPanel;
             root.Q<Button>("btn-upgrades").clicked     += () => TryOpenPanel(OpenUpgradesPanel);
-            root.Q<Button>("btn-managers")?.RegisterCallback<ClickEvent>(_ => TryOpenPanel(OpenManagersPanel));
             root.Q<Button>("btn-evolution")?.RegisterCallback<ClickEvent>(_ => TryOpenPanel(OpenEvolutionPanel));
             root.Q<Button>("btn-stats")?.RegisterCallback<ClickEvent>(_ => TryOpenPanel(OpenStatsPanel));
             root.Q<Button>("btn-megastructure")?.RegisterCallback<ClickEvent>(_ => TryOpenPanel(OpenMegastructurePanel));
@@ -434,7 +429,6 @@ namespace MobileIdleBuilder
             root.Q<Button>("btn-close-codex").clicked        += () => SetElementVisible(_codexPanel,        false);
             root.Q<Button>("btn-close-research").clicked     += () => SetElementVisible(_researchPanel,     false);
             root.Q<Button>("btn-close-upgrades").clicked     += () => SetElementVisible(_upgradesPanel,     false);
-            root.Q<Button>("btn-close-managers")?.RegisterCallback<ClickEvent>(_ => SetElementVisible(_managersPanel, false));
             root.Q<Button>("btn-close-evolution")?.RegisterCallback<ClickEvent>(_ => SetElementVisible(_evolutionPanel, false));
             root.Q<Button>("btn-close-stats")?.RegisterCallback<ClickEvent>(_ => SetElementVisible(_statsPanel, false));
             root.Q<Button>("btn-close-megastructure")?.RegisterCallback<ClickEvent>(_ => SetElementVisible(_megastructurePanel, false));
@@ -512,13 +506,6 @@ namespace MobileIdleBuilder
             CloseAllPanels();
             _prestigeShop?.Refresh();
             SetElementVisible(_upgradesPanel, true);
-        }
-
-        private void OpenManagersPanel()
-        {
-            CloseAllPanels();
-            _managers?.Refresh();
-            SetElementVisible(_managersPanel, true);
         }
 
         private void OpenEvolutionPanel()

@@ -2,7 +2,7 @@
 
 **Scope:** How game content is authored, imported, and consumed. Read before adding/changing items, recipes, buildings, research, tiers, fields, dialogue, or any new content type.
 
-> Verified against: `0af6ae2`, 2026-11-07 (recipes read from the importer output, #336 phase B). If code contradicts this doc, trust the code and update this doc.
+> Verified against: `0af6ae2`, 2026-11-07 (recipes read from the importer output, #336 phase B). If code contradicts this doc, trust the code and update this doc. Managers removed (C1), 2026-12-08.
 > Next free ids (2026-12-07): `building_id` 37, `item_id` 241, `recipe_id` 664. Never reuse 27/28. Grep the max in `game_data.json` before adding; these notes go stale.
 > Power Relay added (`building_id 13`) 2026-07-03.
 > `worlds` section + `WorldSO`/`WorldDatabaseSO` added 2026-07-06 (Chem/Bio Phase 1); `_meta.version` bumped to 0.3.9.
@@ -20,7 +20,7 @@
 ## Single source of truth
 
 `Assets/Data/game_data.json` (~5,400 lines). Top-level keys:
-`_meta`, `game_config`, `tiers`, `research_blocks`, `research`, `items`, `recipes`, `buildings`, `fields`, `sites`, `worlds`, `managers`, `dialogues`, `daily_rewards`, `tutorial_steps`, `world_tutorials`, `megastructure`, `world_tasks`, `more_world_tasks`, `cycles` (the model is `GameDataJson`, `GameDataModel.cs:14-34`).
+`_meta`, `game_config`, `tiers`, `research_blocks`, `research`, `items`, `recipes`, `buildings`, `fields`, `sites`, `worlds`, `dialogues`, `daily_rewards`, `tutorial_steps`, `world_tutorials`, `megastructure`, `world_tasks`, `more_world_tasks`, `cycles` (the model is `GameDataJson`, `GameDataModel.cs:14-34`).
 - **Research blocks** (`research_blocks`, 2026-11-02): game phases with `id`, `name`, `order`, `target_hours`, `anchor`. Every `research[]` node names its `block`. Imported into `ResearchDatabaseSO.blocks` (with each block's first-arrival state for the dev console's `block load`) and `ResearchSO.block` / `treeX` / `treeY` (the in-game research tree). They also drive `scripts/rebalance_curve.py`, `scripts/progression_curve.py` and the research tree editor. `research[].cost_base_currency` is a `long`. **Research effects (#339):** `research[].effects` is a list of `{ "type", "value" }` (`ResearchEffectJson` -> `ResearchSO.effects` of `ResearchEffect`, type = `ResearchEffectType` name; an unknown type logs an error and is skipped). Values of one type add up across unlocked research; wired types: `ConveyorSpeed`, `StreamStack`, `AtpCapacity` and `AtpSpeed` (the `ResearchEffects` singleton, see `ecs-patterns.md`), `ItemValue` (`ItemStars.SetResearchValueBonus`), `BuildArea` (`BuildAreaRules`), `OverpassSpan` (`ConveyorPlacementController`) and `CapacityLevel` (`HUDBuildingInspectorSubController`), all read through `ResearchService.GetEffectTotal`. `FusionStack`, `SpallationStack` and `DecayStack` exist in the enum and effect text but nothing reads them through `GetEffectTotal` yet. `field_cooldown_mult` remains the separate scalar modifier.
 
 Separate file: `Assets/Data/achievements.json` → imported by `Assets/Scripts/Editor/AchievementImporter.cs`.
@@ -55,7 +55,7 @@ Separate file: `Assets/Data/achievements.json` → imported by `Assets/Scripts/E
 
 `Assets/Scripts/Editor/GameDataImporter.cs` — Editor menu **MobileIdleBuilder → Import Game Data**. Also auto-runs after script compilation when `game_data.json` is newer than `Assets/Data/tutorial/tutorial_flow.asset` (`AutoImportIfMissing()`, `GameDataImporter.cs:55`).
 
-Generation order is a strict dependency chain (documented in the file header): GameConfig → Tiers pass 1 → Research pass 1 → Items → Recipes → Buildings → wire RecipeSO.validBuildings → Research pass 2 → Fields → Sites → Dialogue → Tiers pass 2 → Tutorial flow → ResearchDatabase → Cycles → SiteDatabase → Worlds (+ world tutorials) → WorldDatabase → RecipeDatabase → BuildingDatabase → Managers → DialogueDatabase → DailyContent → Megastructure → WorldTasks (`GameDataImporter.cs:149-291`).
+Generation order is a strict dependency chain (documented in the file header): GameConfig → Tiers pass 1 → Research pass 1 → Items → Recipes → Buildings → wire RecipeSO.validBuildings → Research pass 2 → Fields → Sites → Dialogue → Tiers pass 2 → Tutorial flow → ResearchDatabase → Cycles → SiteDatabase → Worlds (+ world tutorials) → WorldDatabase → RecipeDatabase → BuildingDatabase → DialogueDatabase → DailyContent → Megastructure → WorldTasks (`GameDataImporter.cs:149-291`).
 
 JSON is parsed with `JsonUtility` into `GameDataJson` (`Assets/Scripts/Editor/GameDataModel.cs`) — **so new JSON fields require matching C# fields in GameDataModel.cs or they are silently ignored.**
 

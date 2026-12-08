@@ -206,13 +206,9 @@ namespace MobileIdleBuilder
                                 SlotBufferUtils.RemoveFromInventory(ref inventory, inputs[i].ItemID, inputs[i].Quantity);
                         }
 
-                    // Deposit outputs to local output buffer. An OutputQuantity manager (if assigned)
-                    // multiplies the deposited amount; AppliedOutputMult is 1 for every other case.
-                    float outMult = SystemAPI.HasComponent<ManagerAssignmentData>(entity)
-                        ? SystemAPI.GetComponent<ManagerAssignmentData>(entity).AppliedOutputMult
-                        : 1f;
+                    // Deposit outputs to local output buffer, scaled by the global output bonuses.
+                    float outMult = globalOutputMult;
                     outMult *= geneOutput;
-                    outMult *= globalOutputMult; // global output bonuses compose on top of managers
                     // Whole crafts' worth to deposit; the leftover fraction carries to the next craft so a
                     // 1.1x bonus on a 1-item recipe pays out instead of flooring to nothing.
                     float carry = process.ValueRO.OutputCarry;

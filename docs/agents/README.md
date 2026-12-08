@@ -2,7 +2,7 @@
 
 Layered, token-efficient context for AI coding sessions on this repo. Read this file + `architecture.md` first (always), then ONLY the deep-dive docs the routing table names for your task. Do not re-explore the codebase for facts these docs already state. CLAUDE.md (auto-loaded) holds the workflow rules and recurring pitfalls — it is not duplicated here.
 
-> Verified against: `release/0.6`, 2026-12-07 (routing paths and task index).
+> Verified against: `release/0.6`, 2026-12-08 (routing paths and task index; managers retired in C1).
 
 ## Routing table
 
@@ -60,8 +60,8 @@ Kept as a record of how each feature was specified. They describe the code at th
 | Task | Status | Size |
 |---|---|---|
 | `tasks/archive/feature-daily-events.md` — login rewards + daily challenges | done (PRs #54-56) | S |
-| `tasks/archive/feature-managers.md` — hireable building managers | done (PR #63) | M |
-| `tasks/archive/feature-manager-upgrades.md` — manager star tiers (✦) | done (PR #65) | M |
+| `tasks/archive/feature-managers.md` — hireable building managers | done (PR #63); removed in C1 (2026-12) | M |
+| `tasks/archive/feature-manager-upgrades.md` — manager star tiers (✦) | done (PR #65); removed in C1 (2026-12) | M |
 | `tasks/archive/feature-megastructure.md` — Dyson Sphere endgame project | done (branch `feature/megastructure`) | M |
 | `tasks/archive/feature-power-draw.md` — proximity eV power grid (makes PowerDiscount live) | done (feature/power-draw) | M–L |
 | `tasks/archive/feature-multi-grids.md` — multiple build sites | done (PRs #58-61) | XL (4 phased PRs) |

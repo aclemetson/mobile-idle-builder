@@ -32,32 +32,48 @@ namespace MobileIdleBuilder
                 if (!_loaded) { _data = Resources.Load<WorldTaskSO>("WorldTasks"); _loaded = true; }
                 return _data;
             }
-            internal set { _data = value; _loaded = true; _all = null; } // tests
+            internal set { _data = value; _loaded = true; _raw = null; } // tests
         }
 
-        static WorldTaskSO[] _all;
+        static WorldTaskSO[] _raw;       // every set loaded, hidden or not
+        static WorldTaskSO[] _filtered;  // _raw without hidden worlds' sets; rebuilt only when _raw changes
+        static WorldTaskSO[] _filteredFrom;
 
         /// <summary>
-        /// Every world's delivery tasks: the Chemistry gate (<see cref="Data"/>) first, then the others
+        /// Every visible world's delivery tasks: the Chemistry gate (<see cref="Data"/>) first, then the others
         /// (Resources/WorldTaskSets, game_data.json <c>more_world_tasks</c>; Metallurgy and Engineering, 2026-11-23).
+        /// Sets of a hidden world (<see cref="WorldGate.IsHidden(string)"/>) are left out. Cached: no allocation on
+        /// repeat reads; the filtered copy is rebuilt only when the loaded sets change.
         /// </summary>
         public static WorldTaskSO[] All
         {
             get
             {
-                if (_all != null) return _all;
-                var list = new List<WorldTaskSO>();
-                if (Data != null) list.Add(Data);
-                foreach (var t in Resources.LoadAll<WorldTaskSO>("WorldTaskSets"))
-                    if (t != null && !list.Contains(t)) list.Add(t);
-                return _all = list.ToArray();
+                if (_raw == null)
+                {
+                    var list = new List<WorldTaskSO>();
+                    if (Data != null) list.Add(Data);
+                    foreach (var t in Resources.LoadAll<WorldTaskSO>("WorldTaskSets"))
+                        if (t != null && !list.Contains(t)) list.Add(t);
+                    _raw = list.ToArray();
+                }
+                if (FeatureFlags.EngineeringEnabled) return _raw;
+                if (_filtered == null || !ReferenceEquals(_filteredFrom, _raw))
+                {
+                    var keep = new List<WorldTaskSO>(_raw.Length);
+                    foreach (var t in _raw) if (t == null || !WorldGate.IsHidden(t.worldId, false)) keep.Add(t);
+                    _filtered = keep.ToArray();
+                    _filteredFrom = _raw;
+                }
+                return _filtered;
             }
-            internal set => _all = value; // tests
+            internal set { _raw = value; _filtered = null; _filteredFrom = null; } // tests
         }
 
         /// <summary>The tasks that unlock <paramref name="worldId"/>, or null.</summary>
         public static WorldTaskSO For(string worldId)
         {
+            if (WorldGate.IsHidden(worldId)) return null;
             foreach (var t in All) if (t != null && t.worldId == worldId) return t;
             return null;
         }

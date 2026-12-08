@@ -389,6 +389,18 @@ namespace MobileIdleBuilder
             Emit("game_update_notice", p);
         }
 
+        /// <summary>
+        /// Managers retired (C1): the player saw the one-time refund notice. <paramref name="refund"/> is the ✦
+        /// given back (hires + stars).
+        /// </summary>
+        public void RecordManagersRefunded(long refund)
+        {
+            if (!ShouldRecord) return;
+            var p = NewParams();
+            p["refund_amount"] = refund;
+            Emit("managers_refunded", p);
+        }
+
         /// <summary>A dev broadcast (#661) was shown; id is the broadcast.id timestamp.</summary>
         public void RecordBroadcastShown(string id)
         {

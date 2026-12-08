@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ResearchSO
   id: bio_early_humans
   displayName: Early Humans
-  description: Mammals in a living world become early humans. They carry the way
-    to Metallurgy.
+  description: 'Mammals in a living world become early humans: the first to make
+    tools.'
   icon: {fileID: 0}
   branch: 5
   prerequisites:
