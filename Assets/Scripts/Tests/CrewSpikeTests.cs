@@ -260,5 +260,70 @@ namespace MobileIdleBuilder.Tests
             try { Assert.Less(CrewMeshes.TriangleCount(m), 600); Assert.Greater(CrewMeshes.TriangleCount(m), 50); }
             finally { Object.DestroyImmediate(m); }
         }
+
+        [TestCase(0, 50, 600)]
+        [TestCase(1, 350, 700)]      // concept A, ~520
+        [TestCase(2, 1800, 2600)]    // concept A+, ~2.2k
+        public void WorkerDetailLevels_HitTheirTriangleBudgets_AtTheSameSize(int detail, int min, int max)
+        {
+            var m = CrewMeshes.Worker(detail);
+            try
+            {
+                int tris = CrewMeshes.TriangleCount(m);
+                Assert.That(tris, Is.InRange(min, max), $"detail {detail}: {tris} tris");
+                Assert.That(m.bounds.min.y, Is.EqualTo(0f).Within(0.02f), "stands on y = 0");
+                Assert.That(m.bounds.size.y, Is.InRange(0.7f, 0.95f), "about 0.8 cells tall");
+                foreach (var n in m.normals) Assert.IsFalse(float.IsNaN(n.x) || float.IsNaN(n.y) || float.IsNaN(n.z));
+            }
+            finally { Object.DestroyImmediate(m); }
+        }
+
+        // ------------------------------------------------------------------ device test
+
+        [Test]
+        public void DeviceTest_PassStageIsAPlus200On60()
+        {
+            var s = CrewSpikeController.DeviceStages[CrewSpikeController.PassStage];
+            Assert.AreEqual(2, s.Detail);
+            Assert.AreEqual(200, s.Agents);
+            Assert.AreEqual(60, s.Grid);
+        }
+
+        [Test]
+        public void DeviceTest_Summarise_PercentilesAndSlowFrames()
+        {
+            var frames = new List<float>();
+            for (int i = 1; i <= 100; i++) frames.Add(i);    // 1..100 ms
+            var st = CrewSpikeController.Summarise(frames);
+            Assert.AreEqual(50.5f, st.Avg, 1e-4f);
+            Assert.AreEqual(95f, st.P95);    // nearest rank: the 95th of 100
+            Assert.AreEqual(99f, st.P99);
+            Assert.AreEqual(100f, st.Max);
+            Assert.AreEqual(67f, st.SlowPct, 1e-4f);         // 34..100 ms are over 33.3
+            Assert.AreEqual(0, CrewSpikeController.Summarise(new List<float>()).N);
+        }
+
+        [Test]
+        public void DevBootScene_RequestIsConsumedOnce()
+        {
+            string saved = PlayerPrefs.GetString(DevBootScene.PrefKey, null);
+            try
+            {
+                DevBootScene.Request("CrewSpike");
+                Assert.IsTrue(DevBootScene.TryConsume(out string scene));
+                Assert.AreEqual("CrewSpike", scene);
+                Assert.IsTrue(DevBootScene.BootedByRequest);
+                Assert.IsFalse(DevBootScene.TryConsume(out _), "one-shot: the next launch is the normal game");
+                DevBootScene.Request("CrewSpike");
+                DevBootScene.Cancel();
+                Assert.IsFalse(DevBootScene.TryConsume(out _));
+            }
+            finally
+            {
+                DevBootScene.ResetStatics();
+                if (string.IsNullOrEmpty(saved)) PlayerPrefs.DeleteKey(DevBootScene.PrefKey);
+                else PlayerPrefs.SetString(DevBootScene.PrefKey, saved);
+            }
+        }
     }
 }

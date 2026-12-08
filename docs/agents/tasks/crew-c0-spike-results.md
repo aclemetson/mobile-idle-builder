@@ -106,19 +106,38 @@ Reading the table:
 - **Thermal throttling** on long sessions can double the phone factor; the steady cost (~2.4 ms) has the margin.
 - **Editor numbers** include Burst safety checks (slower than a build) but not IL2CPP/ARM differences.
 
-## Owner checklist: build the scene to a phone
+## Owner checklist: the phone test
 
-1. Open `Assets/Scenes/Dev/CrewSpike.unity` (the main game scenes are not needed for this test).
-2. File > Build Profiles: make a **development** Android build with **only CrewSpike** in the scene list (temporarily
-   untick SplashScene/LoadingScreen/GameScene, or use a separate build profile; do not commit the scene-list change).
-   Keep IL2CPP / ARM64 as the project has them.
-3. Install on the slowest phone you have (a low-end Android is the target), plug in, and launch.
-4. On the phone: tap **Grid 40**, **Agents 200**, wait 10 s, note FPS and frame ms from the readout. Repeat for
-   Agents 400, then Grid 60 with 200 and 400.
-5. Tap **Add obstacle** a few times on Grid 60 and watch for a visible hitch; note "last rebuild" ms.
-6. Tap **Benchmark** (about 70 s, the screen jumps between grids) and photograph the table it prints; send it.
-7. Optional: attach the Unity Profiler (development build, Autoconnect Profiler) to see GPU time and whether
-   frames are CPU or GPU bound.
-8. Restore the build scene list before the next real build.
+The test runs itself. `CrewSpike` is in the build's scene list, and a dev-console command boots the next launch
+straight into it, before the game loads anything (no save is read or written there).
 
-**Pass:** 30 fps or better at Grid 60 / 200 agents with no hitch worse than one frame on Add obstacle.
+1. Make a normal **development** Android build (all scenes, as usual) and install it on the slowest phone you have.
+2. In the game, open the dev console (shake) and type **`crew test`**. The game saves and the app closes.
+3. **Reopen the app.** It skips the logo and the game and goes straight into the crew test, which runs on its own
+   (about 3 minutes; the top line shows the stage). Leave the phone alone and plugged in.
+4. When it says **DEVICE TEST DONE**, tap **Copy results** and paste them to Claude (Discord or chat). The report is
+   also saved on the phone (path at the bottom) and written to logcat as `[CrewDeviceTest]` lines.
+5. Tap **Close app**. The next launch is the normal game. (`crew test cancel` undoes step 2 if you change your mind.)
+
+What it runs (uncapped frame rate, vsync off; workers drawn in 7 role colours, one draw each):
+
+| # | Stage |
+|---|---|
+| 1 | A+ (2,220 tris), 200 workers, 40x40, game zoom (12 tiles across) |
+| 2 | A+, 200 workers, 40x40, whole map |
+| 3 | **A+, 200 workers, 60x60, whole map (the pass/fail stage)** |
+| 4 | A+, 400 workers, 60x60 |
+| 5 | A (524 tris), 200 workers, 60x60 |
+| 6 | stand-in (172 tris), 200 workers, 60x60 |
+| 7 | Obstacle hitch: 8 obstacles added 1 s apart on stage 3's setup (every path field rebuilds that frame) |
+| 8 | 60 s soak on stage 3's setup: first 10 s vs last 10 s (thermal throttling) |
+
+Each stage: 3 s warm-up, 8 s sample; fps, frame avg/p95/p99/max, % of frames over 33 ms, GPU and CPU main-thread
+frame time (FrameTimingManager; `enableFrameTimingStats` is on in Player Settings), crew move and render-prep ms.
+
+**Pass:** stage 3 at 30 fps or better with p95 under 33.3 ms, the worst obstacle hitch at most one dropped frame
+(66.7 ms), and still 30 fps after the soak. Stages 4-6 show where the cost is if it fails (workers, mesh detail or
+the rest of the frame).
+
+The manual buttons (agents, grid, worker detail, Add obstacle, Benchmark) still work when the scene is opened in the
+Editor.
