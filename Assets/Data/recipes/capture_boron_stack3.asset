@@ -38,6 +38,7 @@ MonoBehaviour:
   evolveGenerations: 0
   stackOf: capture_boron
   minStack: 3
+  crewRole: 
   powerCostIsDynamic: 0
   fixedPowerCostEV: 25
   validBuildings:

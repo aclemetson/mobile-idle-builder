@@ -171,6 +171,17 @@ namespace MobileIdleBuilder
         public bool  notDelivered;
     }
 
+    /// <summary>One hired worker (C2c). Ids only grow within a run; the newest worker has the highest id.</summary>
+    [Serializable]
+    public class CrewWorkerSaveData
+    {
+        public int    id;
+        public string role = "";        // CrewRules role id: miner, smelter, forger, ...
+        public int    level = 1;        // 1..crew_max_level (promotion)
+        public int    postPosKey = -1;  // building anchor x * 10000 + y (as BuildingSaveData); -1 = no post
+        public bool   striking;         // unpaid at the last payday: works nothing until paid
+    }
+
     [Serializable]
     public class CurrentRunData
     {
@@ -182,6 +193,11 @@ namespace MobileIdleBuilder
         public double lifetimeMoney;
         public double moneySpent;
         public bool   crewSeeded;
+        // The crew (C2c, CrewService / CrewRules): hired workers, the next worker id, and seconds of factory time since the
+        // last payday. Run-scoped (a prestige replaces CurrentRunData, so the crew starts empty); an older save loads empty.
+        public List<CrewWorkerSaveData> crew = new();
+        public int    crewNextId;
+        public float  paydayTimer;
         public long  totalEntropyDiscounted;   // list price minus price paid; net worth counts purchases at list price
         public double baseNetWorth;
         public int    freeResearchUsed;            // research this run that skipped its timer (Free Research, #491)

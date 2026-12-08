@@ -221,6 +221,9 @@ namespace MobileIdleBuilder
         /// <summary>True while a building is selected in the inspector.</summary>
         public bool IsOpen => _inspectorEntity != Entity.Null;
 
+        /// <summary>The building the inspector shows (Entity.Null when closed); the dev console's "crew assign" posts a worker on it.</summary>
+        public Entity InspectedEntity => _inspectorEntity;
+
         /// <summary>Fires when an open inspector closes, however that happened (X button, back, building gone).</summary>
         public event System.Action Hidden;
 

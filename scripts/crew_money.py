@@ -39,7 +39,8 @@ CONFIG = {
 
 # The sim's $ table (crew_sim.py BUILD_COST): harvester, alloy forge (placeholder for the Materials Forge until C3
 # splits it) and assembly line (the Component Fabricator).
-BUILDING_COSTS = {"metal_harvester": 300, "materials_forge": 4000, "component_fabricator": 30000}
+# crew_quarters ($1,500, C2c) is the sim's quarters price; it has no recipe, so it is not in CREW_BUILDINGS.
+BUILDING_COSTS = {"metal_harvester": 300, "materials_forge": 4000, "component_fabricator": 30000, "crew_quarters": 1500}
 
 # Research the crew world starts with in the sim (its first ores are mineable from the start; the first paid research
 # is Base Metals at $58,300, earned from the $2,000 seed in the sim's ~41 min opening). $0 here = free in the game.

@@ -31,6 +31,15 @@
     "crew_depth_bonus": 0.3,
     "crew_seed_grant": 2000,
     "crew_prestige_conv": 3000,
+    "crew_payday_seconds": 60,
+    "crew_salary_growth": 1.25,
+    "crew_promo_paydays": 10,
+    "crew_promo_effect": 1.0,
+    "crew_max_level": 5,
+    "crew_slots_per_building": 2,
+    "crew_base_beds": 10,
+    "crew_beds_per_quarters": 20,
+    "crew_cap": 100,
     "_comment_purchase_scaling": "Each successive placement of the same building type costs more. Formula: base_cost × multiplier^(n-1) where n = number of buildings of that type already placed.",
     "building_purchase_multiplier_t1": 1.5,
     "building_purchase_multiplier_t2": 1.4,
@@ -11213,7 +11222,8 @@
       "unlocks_research": null,
       "is_simplified": true,
       "simplification_note": "roasted ore",
-      "planned": true
+      "planned": true,
+      "crew_role": "smelter"
     },
     {
       "_comment": "--- TIER 4: MATERIALS FORGE RECIPES (recipe_ids 37–43) ---",
@@ -11241,7 +11251,8 @@
       "unlocks_research": null,
       "is_simplified": true,
       "simplification_note": "iron + carbon",
-      "planned": true
+      "planned": true,
+      "crew_role": "forger"
     },
     {
       "id": "carbon_fiber",
@@ -11267,7 +11278,8 @@
       "unlocks_research": null,
       "is_simplified": true,
       "simplification_note": "graphite fibre",
-      "planned": true
+      "planned": true,
+      "crew_role": "forger"
     },
     {
       "id": "titanium_alloy",
@@ -11294,7 +11306,8 @@
       "unlocks_research": null,
       "is_simplified": true,
       "simplification_note": "Kroll process",
-      "planned": true
+      "planned": true,
+      "crew_role": "forger"
     },
     {
       "id": "semiconductor_wafer",
@@ -11320,7 +11333,8 @@
       "unlocks_research": null,
       "is_simplified": true,
       "simplification_note": "silica + hydrogen gas",
-      "planned": true
+      "planned": true,
+      "crew_role": "forger"
     },
     {
       "id": "aerogel",
@@ -11346,7 +11360,8 @@
       "unlocks_research": null,
       "is_simplified": true,
       "simplification_note": "silica gel, dried",
-      "planned": true
+      "planned": true,
+      "crew_role": "forger"
     },
     {
       "id": "superconductor",
@@ -11373,7 +11388,8 @@
       "unlocks_research": null,
       "is_simplified": true,
       "simplification_note": "alloy + cooling",
-      "planned": true
+      "planned": true,
+      "crew_role": "forger"
     },
     {
       "id": "metamaterial",
@@ -11400,7 +11416,8 @@
       "unlocks_research": null,
       "is_simplified": true,
       "simplification_note": "Metallurgy capstone",
-      "planned": true
+      "planned": true,
+      "crew_role": "forger"
     },
 
     {
@@ -11429,7 +11446,8 @@
       "unlocks_research": null,
       "is_simplified": true,
       "simplification_note": "circuit + superconductor",
-      "planned": true
+      "planned": true,
+      "crew_role": "forger"
     },
     {
       "id": "plasma_containment_ring",
@@ -11456,7 +11474,8 @@
       "unlocks_research": null,
       "is_simplified": true,
       "simplification_note": "superconducting magnet",
-      "planned": true
+      "planned": true,
+      "crew_role": "forger"
     },
     {
       "id": "antimatter_cell",
@@ -11483,7 +11502,8 @@
       "unlocks_research": null,
       "is_simplified": true,
       "simplification_note": "containment + deep physics",
-      "planned": true
+      "planned": true,
+      "crew_role": "forger"
     },
     {
       "id": "dyson_node",
@@ -11512,7 +11532,8 @@
       "unlocks_research": null,
       "is_simplified": true,
       "simplification_note": "every world's capstone",
-      "planned": true
+      "planned": true,
+      "crew_role": "forger"
     },
     {
       "id": "orbital_frame",
@@ -11540,7 +11561,8 @@
       "unlocks_research": null,
       "is_simplified": true,
       "simplification_note": "titanium + carbon fiber",
-      "planned": true
+      "planned": true,
+      "crew_role": "forger"
     },
     {
       "id": "graviton_lens",
@@ -11567,7 +11589,8 @@
       "unlocks_research": null,
       "is_simplified": true,
       "simplification_note": "metamaterial + processor",
-      "planned": true
+      "planned": true,
+      "crew_role": "forger"
     },
     {
       "id": "americium",
@@ -16082,7 +16105,8 @@
       "is_simplified": false,
       "simplification_note": "",
       "planned": true,
-      "collector_seconds": 60.0
+      "collector_seconds": 60.0,
+      "crew_role": "miner"
     },
     {
       "id": "collect_silica",
@@ -16107,7 +16131,8 @@
       "is_simplified": false,
       "simplification_note": "",
       "planned": true,
-      "collector_seconds": 45.0
+      "collector_seconds": 45.0,
+      "crew_role": "miner"
     },
     {
       "id": "collect_coal",
@@ -16132,7 +16157,8 @@
       "is_simplified": false,
       "simplification_note": "",
       "planned": true,
-      "collector_seconds": 60.0
+      "collector_seconds": 60.0,
+      "crew_role": "miner"
     },
     {
       "id": "collect_bauxite",
@@ -16157,7 +16183,8 @@
       "is_simplified": false,
       "simplification_note": "",
       "planned": true,
-      "collector_seconds": 75.0
+      "collector_seconds": 75.0,
+      "crew_role": "miner"
     },
     {
       "id": "collect_chalcopyrite",
@@ -16182,7 +16209,8 @@
       "is_simplified": false,
       "simplification_note": "",
       "planned": true,
-      "collector_seconds": 90.0
+      "collector_seconds": 90.0,
+      "crew_role": "miner"
     },
     {
       "id": "collect_rutile",
@@ -16207,7 +16235,8 @@
       "is_simplified": false,
       "simplification_note": "",
       "planned": true,
-      "collector_seconds": 120.0
+      "collector_seconds": 120.0,
+      "crew_role": "miner"
     },
     {
       "id": "aluminium_ingot",
@@ -16233,7 +16262,8 @@
       "unlocks_research": null,
       "is_simplified": true,
       "simplification_note": "electrolysis of bauxite",
-      "planned": true
+      "planned": true,
+      "crew_role": "smelter"
     },
     {
       "id": "copper_wire",
@@ -16259,7 +16289,8 @@
       "unlocks_research": null,
       "is_simplified": true,
       "simplification_note": "smelted chalcopyrite",
-      "planned": true
+      "planned": true,
+      "crew_role": "forger"
     },
     {
       "id": "collect_dipeptide",
@@ -16387,7 +16418,8 @@
       "unlocks_research": null,
       "is_simplified": true,
       "simplification_note": "wafer + copper wire",
-      "planned": true
+      "planned": true,
+      "crew_role": "forger"
     },
     {
       "id": "sulfuric_acid",
@@ -26515,6 +26547,51 @@
       "money_cost": 30000
     },
     {
+      "id": "crew_quarters",
+      "display_name": "Crew Quarters",
+      "description": "Beds for the crew. Each set of quarters sleeps 20 workers, up to 100 in all.",
+      "icon_path": "TODO",
+      "prefab_path": "TODO",
+      "building_id": 37,
+      "tier": 1,
+      "category": "Core",
+      "is_obsoleteable": false,
+      "obsolete_condition": "",
+      "requires_power": false,
+      "is_power_source": false,
+      "base_power_cost_ev": 0.0,
+      "power_cost_is_dynamic": false,
+      "base_output_ev": 0.0,
+      "influence_radius_tiles": 0.0,
+      "link_radius_tiles": 0.0,
+      "base_output_rate": 0.0,
+      "supported_recipes": [],
+      "input_slot_count": 0,
+      "input_slot_labels": [],
+      "is_entropy_sink": false,
+      "footprint": [2, 2],
+      "ports": [],
+      "placement_rule": "Anywhere",
+      "compatible_adjacent_categories": [],
+      "compatible_fields": [],
+      "entropy_cost": 0,
+      "base_max_output_items": 0,
+      "base_max_input_items_per_slot": 0,
+      "upgrade_levels": [],
+      "storage_upgrade_levels": [],
+      "input_upgrade_levels": [],
+      "has_special_upgrade": false,
+      "special_upgrade_id": "",
+      "required_research": "",
+      "available_from_start": true,
+      "tutorial_note": "C2c: beds for the crew (game_config crew_base_beds, crew_beds_per_quarters, crew_cap).",
+      "collects_decay_particles": false,
+      "decay_collection_rate": 0.0,
+      "codex_entry": "Bunks, a kitchen and a noticeboard. A crew works better when it sleeps.",
+      "world": "world_engineering",
+      "money_cost": 1500
+    },
+    {
       "id": "fusion_reactor",
       "display_name": "Fusion Reactor",
       "description": "Fuses two light nuclei into a heavier element \u2014 the fast lane up the fusion ladder. Unlocked by Stellar Fusion research.",
@@ -30430,6 +30507,15 @@
       }
     ]
   },
+  "crew_roles": [
+    { "id": "miner", "salary": 15, "hireable": true },
+    { "id": "smelter", "salary": 25, "hireable": true },
+    { "id": "forger", "salary": 30, "hireable": true },
+    { "id": "operator", "salary": 15, "hireable": false },
+    { "id": "transporter", "salary": 10, "hireable": false },
+    { "id": "loader", "salary": 10, "hireable": false },
+    { "id": "builder", "salary": 12, "hireable": false }
+  ],
   "cycles": [
     {
       "id": "water_cycle",

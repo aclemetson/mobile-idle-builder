@@ -38,6 +38,7 @@ MonoBehaviour:
   evolveGenerations: 0
   stackOf: spall_ruthenium
   minStack: 3
+  crewRole: 
   powerCostIsDynamic: 0
   fixedPowerCostEV: 150
   validBuildings:

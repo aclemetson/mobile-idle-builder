@@ -42,6 +42,7 @@ MonoBehaviour:
   evolveGenerations: 0
   stackOf: iron_convergence
   minStack: 2
+  crewRole: 
   powerCostIsDynamic: 0
   fixedPowerCostEV: 200
   validBuildings:

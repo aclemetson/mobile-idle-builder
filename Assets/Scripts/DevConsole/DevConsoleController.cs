@@ -435,6 +435,9 @@ namespace MobileIdleBuilder.Dev
             _registry.Register("help", "List all commands",
                 _ => _registry.GetHelpText());
 
+            // ── crew world workers and payroll (C2c) ─────────────────────────
+            CrewDevCommands.Register(_registry);
+
             // ── local notifications (docs/runbooks/notifications-device-testing.md) ──
             _registry.Register("notif status", "Notification flag / toggle / OS permission / active state",
                 _ => NotificationService.Instance?.DevStatus() ?? "Error: NotificationService not running.");

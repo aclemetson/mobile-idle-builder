@@ -143,7 +143,7 @@ namespace MobileIdleBuilder.Editor
             EnsureDirectory(ResourcesDir);
 
             // ── Step 1: GameConfigSO ─────────────────────────────────────────
-            GenerateGameConfig(data.game_config);
+            GenerateGameConfig(data.game_config, data.crew_roles);
 
             // ── Step 2: TierSO (pass 1 — scalars) ───────────────────────────
             var tierLookup = new Dictionary<string, TierSO>();
@@ -302,7 +302,7 @@ namespace MobileIdleBuilder.Editor
 
         // ── Generators ────────────────────────────────────────────────────────
 
-        private static void GenerateGameConfig(GameConfigJson data)
+        private static void GenerateGameConfig(GameConfigJson data, List<CrewRoleJson> roles = null)
         {
             if (data == null) return;
             string path = $"{SettingsDir}/game_config.asset";
@@ -324,6 +324,17 @@ namespace MobileIdleBuilder.Editor
             so.crewDepthBonus                     = data.crew_depth_bonus;
             so.crewSeedGrant                      = data.crew_seed_grant;
             so.crewPrestigeConv                   = data.crew_prestige_conv;
+            so.crewPaydaySeconds                  = data.crew_payday_seconds;
+            so.crewSalaryGrowth                   = data.crew_salary_growth;
+            so.crewPromoPaydays                   = data.crew_promo_paydays;
+            so.crewPromoEffect                    = data.crew_promo_effect;
+            so.crewMaxLevel                       = data.crew_max_level;
+            so.crewSlotsPerBuilding               = data.crew_slots_per_building;
+            so.crewBaseBeds                       = data.crew_base_beds;
+            so.crewBedsPerQuarters                = data.crew_beds_per_quarters;
+            so.crewCap                            = data.crew_cap;
+            so.crewRoles                          = (roles ?? new List<CrewRoleJson>())
+                .Select(r => new CrewRoleDef { id = r.id, salary = r.salary, hireable = r.hireable }).ToArray();
             so.buildingPurchaseMultiplierT1       = data.building_purchase_multiplier_t1;
             so.buildingPurchaseMultiplierT2       = data.building_purchase_multiplier_t2;
             so.buildingPurchaseMultiplierT3Plus   = data.building_purchase_multiplier_t3_plus;
@@ -508,6 +519,7 @@ namespace MobileIdleBuilder.Editor
             so.id               = data.id;
             so.displayName      = data.display_name;
             so.methodLabel      = data.method_label ?? "";
+            so.crewRole         = data.crew_role ?? "";
             so.recipeId         = data.recipe_id;
             so.tier             = data.tier;
             so.outputQuantity   = data.output_quantity;
