@@ -818,6 +818,16 @@
     padding: var(--spacing-sm);
 }
 
+/* Holds the recipe and upgrade scrolls. In portrait it is a plain column taking the leftover height, so the
+   two scrolls split it exactly as they did as direct children of the panel; landscape turns it into a row. */
+.inspector-lists {
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-height: 0;
+}
+
 .inspector-scroll--recipes {
     flex-grow: 3;
     flex-shrink: 1;
@@ -2635,6 +2645,61 @@
     max-width: 380px;
     margin-top: 0;
     margin-left: var(--spacing-sm);
+}
+
+/* Floating right-edge buttons. 15% / 25% of a short landscape screen put the Surge icon (and the dev clock)
+   on the right end of the placement and belt bars, where Cancel / Done sit, and the compass on the side
+   sheets' tabs. Below the bars instead; while a side sheet is open the compass moves onto the map beside it
+   (DrawerSubController.RefreshPanelDocking). */
+.hud--landscape .surge-offer-btn,
+.hud--landscape .dev-time-btn {
+    top: 116px;
+}
+
+.hud--landscape .compass-btn {
+    top: 188px;
+}
+
+/* Building inspector: a gutter on the right for the compass, and the recipe list beside the upgrades so the
+   list gets the card's full height (stacked, the Storage's Loop box was 98px and hid "Use Water Cycle"). */
+.hud--landscape #building-inspector-panel {
+    right: 88px;
+    bottom: var(--spacing-sm); /* the belt button sits in the gutter, so the card can reach the bottom */
+    padding-top: var(--spacing-sm);
+    padding-bottom: var(--spacing-sm);
+}
+
+/* The power card is content-sized from the top (components.uss .output-selector--power): no bottom anchor. */
+.hud--landscape #building-inspector-panel.output-selector--power {
+    bottom: auto;
+}
+
+.hud--landscape #building-inspector-panel > .panel-header {
+    padding-top: var(--spacing-xs);
+    padding-bottom: var(--spacing-xs);
+}
+
+.hud--landscape .inspector-lists {
+    flex-direction: row;
+}
+
+.hud--landscape .inspector-lists > .inspector-scroll {
+    min-width: 0;
+}
+
+.hud--landscape .inspector-lists > .inspector-scroll--upgrades {
+    border-top-width: 0;
+    border-left-width: 1px;
+    border-left-color: var(--color-border);
+}
+
+.hud--landscape .output-selector--power .inspector-lists {
+    flex-direction: column;
+}
+
+.hud--landscape .output-selector--power .inspector-lists > .inspector-scroll--upgrades {
+    border-top-width: 1px;
+    border-left-width: 0;
 }
 
 /* Tutorial highlight on a Builder card and its Place button. Compound selectors: the plain
