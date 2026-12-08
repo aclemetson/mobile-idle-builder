@@ -2987,3 +2987,97 @@
     flex-shrink: 0;
     min-height: 44px;
 }
+
+/* ---- Hauling priority and the Jobs view (crew world, C4c) ---- */
+
+/* Crew panel tabs: two buttons side by side. */
+.crew-tabs {
+    flex-direction: row;
+    flex-shrink: 0;
+    padding: 0 var(--spacing-sm);
+}
+
+.crew-tab {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-height: 44px;
+    margin-right: var(--spacing-xs);
+}
+
+.crew-tab--on {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+/* Jobs rows: text wraps, the item icon sits at the start of the row. */
+.crew-job-row {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.crew-job-icon {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    margin-right: var(--spacing-xs);
+}
+
+.crew-job-text {
+    flex-shrink: 1;
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 120px;
+    white-space: normal;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+}
+
+.crew-job-badge {
+    flex-shrink: 0;
+    padding: 0 var(--spacing-xs);
+    margin-left: var(--spacing-xs);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    border-width: 1px;
+    border-color: var(--color-text-secondary);
+    border-radius: var(--border-radius);
+}
+
+.crew-job-badge--high {
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+.crew-job-badge--off {
+    color: var(--color-danger);
+    border-color: var(--color-danger);
+}
+
+.crew-job-warn {
+    color: var(--color-danger);
+}
+
+/* Inspector hauling priority: a segmented High / Normal / Off toggle that never clips (buttons share the row). */
+.crew-priority {
+    flex-direction: row;
+    min-height: 44px;
+}
+
+.crew-priority__btn {
+    flex-grow: 1;
+    flex-basis: 0;
+    flex-shrink: 1;
+    min-height: 44px;
+}
+
+.crew-priority__btn--on {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.crew-priority-note {
+    min-height: 20px;
+    white-space: normal;
+    color: var(--color-danger);
+}

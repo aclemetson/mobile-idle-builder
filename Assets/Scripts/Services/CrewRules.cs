@@ -120,6 +120,19 @@ namespace MobileIdleBuilder
             return def.salary * Math.Pow(c.SalaryGrowth, Math.Max(1, level) - 1);
         }
 
+        /// <summary>
+        /// A building moved from <paramref name="oldKey"/> to <paramref name="newKey"/>: its workers' posts follow it, so a
+        /// moved building keeps its crew (posts are keyed by the anchor cell). Returns how many posts moved.
+        /// </summary>
+        public static int MovePosts(IList<CrewWorkerSaveData> roster, int oldKey, int newKey)
+        {
+            if (roster == null || oldKey == newKey || oldKey < 0) return 0;
+            int moved = 0;
+            for (int i = 0; i < roster.Count; i++)
+                if (roster[i] != null && roster[i].postPosKey == oldKey) { roster[i].postPosKey = newKey; moved++; }
+            return moved;
+        }
+
         /// <summary>True when anyone on the roster has <paramref name="role"/> (the crew tutorial's "crew_transporter_hired").</summary>
         public static bool HasRole(IReadOnlyList<CrewWorkerSaveData> roster, string role)
         {

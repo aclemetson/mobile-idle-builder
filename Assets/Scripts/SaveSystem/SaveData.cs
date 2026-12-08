@@ -190,6 +190,14 @@ namespace MobileIdleBuilder
         public int    haulCarried;
     }
 
+    /// <summary>A crew building's hauling priority that is not Normal (C4c; <see cref="CrewPriorities"/>). Keyed by the building's anchor key.</summary>
+    [Serializable]
+    public class CrewPriorityEntry
+    {
+        public int posKey;
+        public int priority;   // CrewPriority: 1 = High, 2 = Off (Normal is never stored)
+    }
+
     [Serializable]
     public class CurrentRunData
     {
@@ -206,6 +214,8 @@ namespace MobileIdleBuilder
         public List<CrewWorkerSaveData> crew = new();
         public int    crewNextId;
         public float  paydayTimer;
+        // Hauling priorities of the crew buildings (C4c): only High and Off are stored. Run-scoped; absent in older saves = all Normal.
+        public List<CrewPriorityEntry> crewPriorities = new();
         public long  totalEntropyDiscounted;   // list price minus price paid; net worth counts purchases at list price
         public double baseNetWorth;
         public int    freeResearchUsed;            // research this run that skipped its timer (Free Research, #491)

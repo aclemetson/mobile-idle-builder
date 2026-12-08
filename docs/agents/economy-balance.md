@@ -255,6 +255,16 @@ In the crew world **transporters carry every item; there are no belts.** A harve
 | No path | Confused for 4 s: the job goes back to the board; the load goes to the destination if reachable, else back to the source |
 | Belts | none: the build menu hides the belt tool, placement refuses ("Workers carry everything here"), and saves drop the Foundry's belts once (reset version 2, no refund) |
 
+**Hauling priority (C4c, 2026-12-08).** Every crew building has a priority: **High**, **Normal** (default) or **Off**; the Demon is always Normal and can't be changed (neither can the quarters). Set in the inspector's Crew section; saved run-scoped in `currentRun.crewPriorities` (only non-Normal entries; a move carries it, a demolish or a prestige drops it).
+
+| Priority | Effect |
+|---|---|
+| High | inside one job class the board plans High buildings' needs and surplus before Normal ones. Classes keep their order (inputs before any surplus); distance still picks the nearest source and transporter |
+| Normal | the board's order, as in C4b |
+| Off | transporters ignore the building: it posts no needs, is never a source for a need and never a surplus origin. Hauls already under way still finish. It keeps running on what it holds |
+
+The Crew panel's **Jobs** tab (`CrewJobView`, refreshed once a second) lists the summary ("N transporters: X busy, Y idle. Z jobs waiting.", plus "Hire more transporters to keep up." when jobs wait and nobody is idle), the open needs in board order (building, priority badge, item, wanted, on the way; 20 rows then "+N more") and the hauls under way.
+
 Worked example: a Metal Harvester on hematite with 1 miner (1 hematite a minute), a Roaster making iron oxide (2 hematite in, 15-item output) with 1 smelter, a Demon, and two transporters T1 and T2 at the spawn cell. The Roaster's need is `max(5, 2 x 2) - 0 = 5` hematite. When the harvester's first hematite is free the board sends the nearest transporter (T1) for it (qty = min(8, 5, 1) = 1); the next one, a minute later, goes with T2 (the first is still on the road, and its reservation counts, so the need is 4 then 3). Once 5 are booked or delivered the Roaster is stocked and the transporters go home. The Roaster crafts iron oxide into its output; when 7 sit there (min(8, 15 / 2)) a transporter carries them to the Demon for 7 x $209.30. T1 carries the first hematite and T2 the second; neither can carry more than 8 at level 1, and a transporter whose job is under way is never given a second one.
 
 ## Base ore veins and net income (C2d, 2026-12-08)

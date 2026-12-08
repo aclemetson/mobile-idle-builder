@@ -561,6 +561,8 @@ namespace MobileIdleBuilder
             AddInspectorRow(_inspectorRecipes, CrewText.NeededRole(role));
             AddInspectorRow(_inspectorRecipes, Loc.Ui("Work: {0}", CrewText.WorkText(CrewRules.WorkUnits(cfg, onBuilding, role), role, strikers)));
 
+            AddPriorityToggle(crew, posKey);
+
             for (int i = 0; i < cfg.SlotsPerBuilding; i++)
             {
                 var worker = i < onBuilding.Count ? onBuilding[i] : null;
@@ -617,6 +619,36 @@ namespace MobileIdleBuilder
                 if (r != CrewResult.Ok) InventoryPopupController.NotifyWarning(CrewText.Reason(r));
                 RefreshInspectorContent();
             });
+        }
+
+        /// <summary>
+        /// The hauling priority (C4c): a 3-way segmented toggle, High / Normal / Off, and a note when Off. Both rows are always
+        /// present (the note keeps its height), so the section does not bounce when the setting changes.
+        /// </summary>
+        private void AddPriorityToggle(CrewService crew, int posKey)
+        {
+            var current = crew.GetPriority(posKey);
+            AddInspectorRow(_inspectorRecipes, Loc.Ui("Hauling priority:"));
+            var seg = _ui.Take<VisualElement>(_inspectorRecipes, "crew-priority");
+            seg.AddToClassList("crew-priority");
+            foreach (var p in new[] { CrewPriority.High, CrewPriority.Normal, CrewPriority.Off })
+            {
+                var btn = _ui.Take<Button>(seg, "crew-priority-" + p.ToString().ToLowerInvariant());
+                string text = CrewPriorities.Label(p);
+                if (btn.text != text) btn.text = text;
+                btn.AddToClassList("craft-btn");
+                btn.AddToClassList("crew-priority__btn");
+                btn.EnableInClassList("crew-priority__btn--on", p == current);
+                var pick = p;
+                ListTapRouter.Register(_inspectorRecipes, btn, () =>
+                {
+                    CrewService.Instance?.SetPriority(posKey, pick);
+                    SaveManager.Instance?.SaveLocal();
+                    RefreshInspectorContent();
+                });
+            }
+            _ui.Label(_inspectorRecipes, "crew-priority-note",
+                      current == CrewPriority.Off ? Loc.Ui("Transporters ignore this building.") : "", "crew-priority-note");
         }
 
         // ── Power UI ──────────────────────────────────────────────────────────

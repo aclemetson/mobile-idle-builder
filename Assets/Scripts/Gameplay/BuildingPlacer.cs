@@ -317,6 +317,7 @@ namespace MobileIdleBuilder
             BuildingMove.Apply(_em, e, building, gridX, gridY, rotation, flipped, outputDirection);
             Crew.CrewNavHost.SetFootprint(old.x, old.y, ow, oh, false);   // workers walk around it (C4a): free the old cells first
             Crew.CrewNavHost.SetFootprint(gridX, gridY, fp.x, fp.y, true);
+            CrewService.Instance?.OnBuildingMoved(old.x, old.y, gridX, gridY);   // its hauling priority follows it (C4c)
             GameLogger.Develop($"[BuildingPlacer] Moved '{building?.displayName ?? "Building"}' ({old.x},{old.y}) -> ({gridX},{gridY}) rotation={rotation} flipped={flipped}");
             return true;
         }

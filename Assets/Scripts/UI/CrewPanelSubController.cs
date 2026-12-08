@@ -19,7 +19,10 @@ namespace MobileIdleBuilder
         HUDController _hud;
         VisualElement _panel;
         Button        _tile;
-        ScrollView    _list;
+        ScrollView    _list, _jobsList;
+        Button        _tabCrew, _tabJobs;
+        bool          _showJobs;
+        float         _nextJobs;
         Label         _money, _payroll, _net, _beds, _banner;
         PaydayWheel   _wheel;
         float         _nextPoll;
@@ -40,7 +43,14 @@ namespace MobileIdleBuilder
             _beds    = root.Q<Label>("crew-beds");
             _banner  = root.Q<Label>("crew-strike-banner");
             _wheel   = root.Q<PaydayWheel>("payday-wheel");
+            _jobsList = root.Q<ScrollView>("crew-jobs-list");
+            _tabCrew  = root.Q<Button>("crew-tab-crew");
+            _tabJobs  = root.Q<Button>("crew-tab-jobs");
             _shown   = null;
+            _showJobs = false;
+            if (_tabCrew != null) { _tabCrew.text = Loc.Ui("Crew"); _tabCrew.clicked += () => ShowJobs(false); }
+            if (_tabJobs != null) { _tabJobs.text = Loc.Ui("Jobs"); _tabJobs.clicked += () => ShowJobs(true); }
+            ApplyTab();
             if (_panel == null || _tile == null || _list == null || _wheel == null)
                 GameLogger.Warning("[CrewPanel] crew-panel, btn-crew, crew-list or payday-wheel missing from GameHUD.uxml.");
         }
@@ -88,6 +98,7 @@ namespace MobileIdleBuilder
             if (!live || _panel == null || _panel.ClassListContains("hidden")) return;
 
             RefreshHeader();
+            if (_showJobs && Time.unscaledTime >= _nextJobs) RefreshJobs();
             string key = Key();
             if ((_dirty || key != _shown) && !ListTapRouter.GestureInProgress) Refresh();
         }
@@ -97,6 +108,81 @@ namespace MobileIdleBuilder
         {
             _retrainOpen.Clear();
             Refresh();
+            if (_showJobs) RefreshJobs();
+        }
+
+        // ── Jobs (C4c) ───────────────────────────────────────────────────────
+
+        void ShowJobs(bool on)
+        {
+            _showJobs = on;
+            ApplyTab();
+            if (on) RefreshJobs();
+        }
+
+        void ApplyTab()
+        {
+            _list?.EnableInClassList("hidden", _showJobs);
+            _jobsList?.EnableInClassList("hidden", !_showJobs);
+            _tabCrew?.EnableInClassList("crew-tab--on", !_showJobs);
+            _tabJobs?.EnableInClassList("crew-tab--on", _showJobs);
+        }
+
+        /// <summary>Rebuilds the Jobs view (once a second while open): summary, waiting needs, hauls under way.</summary>
+        void RefreshJobs()
+        {
+            _nextJobs = Time.unscaledTime + 1f;
+            if (_jobsList == null || _svc == null || !_svc.IsLive) return;
+            var m = _svc.BuildJobView();
+            var offset = _jobsList.scrollOffset;
+            _jobsList.Clear();
+            if (m == null) { _jobsList.Add(Hint(Loc.Ui("No transporters at work yet."))); return; }
+
+            var summary = Hint(m.Summary);
+            summary.RemoveFromClassList("crew-hint");
+            summary.AddToClassList("crew-job-text");
+            _jobsList.Add(summary);
+            if (m.HireMore)
+            {
+                var warn = Hint(m.HireMoreText);
+                warn.AddToClassList("crew-job-warn");
+                _jobsList.Add(warn);
+            }
+
+            _jobsList.Add(Title(Loc.Ui("Waiting ({0})", m.JobsWaiting)));
+            if (m.Waiting.Count == 0) _jobsList.Add(Hint(Loc.Ui("Nothing is waiting.")));
+            foreach (var r in m.Waiting)
+            {
+                var row = JobRow(r.Item);
+                string name = r.BuildingName;
+                row.Add(Text(Loc.Ui("{0}: {1}", name, r.Text), "crew-job-text"));
+                var badge = Text(CrewPriorities.Label(r.Priority), "crew-job-badge");
+                if (r.Priority == CrewPriority.High) badge.AddToClassList("crew-job-badge--high");
+                if (r.Priority == CrewPriority.Off) badge.AddToClassList("crew-job-badge--off");
+                row.Add(badge);
+                _jobsList.Add(row);
+            }
+            if (m.WaitingMore > 0) _jobsList.Add(Hint(m.MoreText));
+
+            _jobsList.Add(Title(Loc.Ui("Moving ({0})", m.Moving.Count)));
+            if (m.Moving.Count == 0) _jobsList.Add(Hint(Loc.Ui("No hauls under way.")));
+            foreach (var r in m.Moving)
+            {
+                var row = JobRow(r.Item);
+                row.Add(Text(Loc.Ui("#{0}: {1} x{2}, {3}, {4}", r.Number, r.ItemName, r.Qty, r.RouteText, r.PhaseText), "crew-job-text"));
+                _jobsList.Add(row);
+            }
+            _jobsList.scrollOffset = offset;
+        }
+
+        static VisualElement JobRow(int ecsItem)
+        {
+            var row = new VisualElement();
+            row.AddToClassList("upgrade-row");
+            row.AddToClassList("crew-job-row");
+            var icon = ecsItem >= 0 ? HudText.MakeItemIcon(ItemDatabase.Instance?.Get(ecsItem)?.icon, "crew-job-icon") : null;
+            if (icon != null) row.Add(icon);
+            return row;
         }
 
         void RefreshHeader()
