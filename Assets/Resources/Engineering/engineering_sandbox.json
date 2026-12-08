@@ -1,0 +1,681 @@
+{
+ "source": "scripts/crew_sim/export_sandbox.py (crew_sim.py defaults)",
+ "items": [
+  {
+   "id": "hematite",
+   "name": "Hematite",
+   "depth": 0,
+   "price": 34.8
+  },
+  {
+   "id": "coal",
+   "name": "Coal",
+   "depth": 0,
+   "price": 42.5
+  },
+  {
+   "id": "silica",
+   "name": "Silica",
+   "depth": 0,
+   "price": 30.0
+  },
+  {
+   "id": "bauxite",
+   "name": "Bauxite",
+   "depth": 0,
+   "price": 56.9
+  },
+  {
+   "id": "chalcopyrite",
+   "name": "Chalcopyrite",
+   "depth": 0,
+   "price": 73.6
+  },
+  {
+   "id": "rutile",
+   "name": "Rutile",
+   "depth": 0,
+   "price": 107.0
+  },
+  {
+   "id": "iron_oxide",
+   "name": "Iron Oxide",
+   "depth": 1,
+   "price": 209.3
+  },
+  {
+   "id": "pig_iron",
+   "name": "Pig Iron",
+   "depth": 2,
+   "price": 1154.5235
+  },
+  {
+   "id": "steel",
+   "name": "Steel",
+   "depth": 3,
+   "price": 1821.313
+  },
+  {
+   "id": "alumina",
+   "name": "Alumina",
+   "depth": 1,
+   "price": 192.322
+  },
+  {
+   "id": "aluminium_ingot",
+   "name": "Aluminium Ingot",
+   "depth": 2,
+   "price": 638.82
+  },
+  {
+   "id": "copper",
+   "name": "Copper",
+   "depth": 1,
+   "price": 248.768
+  },
+  {
+   "id": "copper_wire",
+   "name": "Copper Wire",
+   "depth": 2,
+   "price": 743.6
+  },
+  {
+   "id": "titanium_alloy",
+   "name": "Titanium Alloy",
+   "depth": 3,
+   "price": 3888.69
+  },
+  {
+   "id": "carbon_fiber",
+   "name": "Carbon Fiber",
+   "depth": 1,
+   "price": 1820.0
+  },
+  {
+   "id": "silicon",
+   "name": "Silicon",
+   "depth": 1,
+   "price": 274.625
+  },
+  {
+   "id": "semiconductor_wafer",
+   "name": "Semiconductor Wafer",
+   "depth": 2,
+   "price": 3430.7
+  },
+  {
+   "id": "aerogel",
+   "name": "Aerogel",
+   "depth": 1,
+   "price": 3133.0
+  },
+  {
+   "id": "superconductor",
+   "name": "Superconductor",
+   "depth": 4,
+   "price": 16593.941
+  },
+  {
+   "id": "metamaterial",
+   "name": "Metamaterial",
+   "depth": 5,
+   "price": 99877.817
+  }
+ ],
+ "recipes": [
+  {
+   "id": "mine_hematite",
+   "output": "hematite",
+   "inputs": [],
+   "craft": 60.0,
+   "role": "miner",
+   "building": "harvester",
+   "unlock": "start",
+   "power": 0
+  },
+  {
+   "id": "mine_coal",
+   "output": "coal",
+   "inputs": [],
+   "craft": 60.0,
+   "role": "miner",
+   "building": "harvester",
+   "unlock": "start",
+   "power": 0
+  },
+  {
+   "id": "mine_silica",
+   "output": "silica",
+   "inputs": [],
+   "craft": 45.0,
+   "role": "miner",
+   "building": "harvester",
+   "unlock": "start",
+   "power": 0
+  },
+  {
+   "id": "mine_bauxite",
+   "output": "bauxite",
+   "inputs": [],
+   "craft": 75.0,
+   "role": "miner",
+   "building": "harvester",
+   "unlock": "base_metals",
+   "power": 0
+  },
+  {
+   "id": "mine_chalcopyrite",
+   "output": "chalcopyrite",
+   "inputs": [],
+   "craft": 90.0,
+   "role": "miner",
+   "building": "harvester",
+   "unlock": "base_metals",
+   "power": 0
+  },
+  {
+   "id": "mine_rutile",
+   "output": "rutile",
+   "inputs": [],
+   "craft": 120.0,
+   "role": "miner",
+   "building": "harvester",
+   "unlock": "base_metals",
+   "power": 0
+  },
+  {
+   "id": "iron_oxide",
+   "output": "iron_oxide",
+   "inputs": [
+    {
+     "item": "hematite",
+     "qty": 2
+    }
+   ],
+   "craft": 90.0,
+   "role": "smelter",
+   "building": "roaster",
+   "unlock": "roasting",
+   "power": 1
+  },
+  {
+   "id": "pig_iron",
+   "output": "pig_iron",
+   "inputs": [
+    {
+     "item": "iron_oxide",
+     "qty": 3
+    },
+    {
+     "item": "coal",
+     "qty": 1
+    }
+   ],
+   "craft": 150,
+   "role": "smelter",
+   "building": "blast_furnace",
+   "unlock": "steelmaking",
+   "power": 1
+  },
+  {
+   "id": "steel",
+   "output": "steel",
+   "inputs": [
+    {
+     "item": "pig_iron",
+     "qty": 1
+    }
+   ],
+   "craft": 150,
+   "role": "forger",
+   "building": "steel_mill",
+   "unlock": "steelmaking",
+   "power": 1
+  },
+  {
+   "id": "alumina",
+   "output": "alumina",
+   "inputs": [
+    {
+     "item": "bauxite",
+     "qty": 2
+    }
+   ],
+   "craft": 120,
+   "role": "smelter",
+   "building": "refinery",
+   "unlock": "electrolysis",
+   "power": 1
+  },
+  {
+   "id": "aluminium_ingot",
+   "output": "aluminium_ingot",
+   "inputs": [
+    {
+     "item": "alumina",
+     "qty": 1
+    }
+   ],
+   "craft": 120,
+   "role": "smelter",
+   "building": "electrolysis_cell",
+   "unlock": "electrolysis",
+   "power": 2
+  },
+  {
+   "id": "copper",
+   "output": "copper",
+   "inputs": [
+    {
+     "item": "chalcopyrite",
+     "qty": 2
+    }
+   ],
+   "craft": 120,
+   "role": "smelter",
+   "building": "copper_smelter",
+   "unlock": "electrolysis",
+   "power": 1
+  },
+  {
+   "id": "copper_wire",
+   "output": "copper_wire",
+   "inputs": [
+    {
+     "item": "copper",
+     "qty": 1
+    }
+   ],
+   "craft": 120,
+   "role": "forger",
+   "building": "wire_mill",
+   "unlock": "electrolysis",
+   "power": 1
+  },
+  {
+   "id": "titanium_alloy",
+   "output": "titanium_alloy",
+   "inputs": [
+    {
+     "item": "rutile",
+     "qty": 2
+    },
+    {
+     "item": "aluminium_ingot",
+     "qty": 1
+    }
+   ],
+   "craft": 480.0,
+   "role": "forger",
+   "building": "alloy_forge",
+   "unlock": "light_alloys",
+   "power": 1
+  },
+  {
+   "id": "carbon_fiber",
+   "output": "carbon_fiber",
+   "inputs": [
+    {
+     "item": "coal",
+     "qty": 4
+    }
+   ],
+   "craft": 400.0,
+   "role": "forger",
+   "building": "alloy_forge",
+   "unlock": "light_alloys",
+   "power": 1
+  },
+  {
+   "id": "silicon",
+   "output": "silicon",
+   "inputs": [
+    {
+     "item": "silica",
+     "qty": 4
+    },
+    {
+     "item": "coal",
+     "qty": 1
+    }
+   ],
+   "craft": 300,
+   "role": "smelter",
+   "building": "silicon_furnace",
+   "unlock": "semiconductors",
+   "power": 1
+  },
+  {
+   "id": "semiconductor_wafer",
+   "output": "semiconductor_wafer",
+   "inputs": [
+    {
+     "item": "silicon",
+     "qty": 1
+    }
+   ],
+   "craft": 300,
+   "role": "forger",
+   "building": "fab",
+   "unlock": "semiconductors",
+   "power": 1
+  },
+  {
+   "id": "aerogel",
+   "output": "aerogel",
+   "inputs": [
+    {
+     "item": "silica",
+     "qty": 3
+    }
+   ],
+   "craft": 700.0,
+   "role": "forger",
+   "building": "fab",
+   "unlock": "semiconductors",
+   "power": 1
+  },
+  {
+   "id": "superconductor",
+   "output": "superconductor",
+   "inputs": [
+    {
+     "item": "copper_wire",
+     "qty": 2
+    },
+    {
+     "item": "titanium_alloy",
+     "qty": 1
+    }
+   ],
+   "craft": 900.0,
+   "role": "forger",
+   "building": "alloy_forge",
+   "unlock": "superconductors",
+   "power": 1
+  },
+  {
+   "id": "metamaterial",
+   "output": "metamaterial",
+   "inputs": [
+    {
+     "item": "superconductor",
+     "qty": 2
+    },
+    {
+     "item": "semiconductor_wafer",
+     "qty": 2
+    }
+   ],
+   "craft": 1200.0,
+   "role": "forger",
+   "building": "alloy_forge",
+   "unlock": "metamaterials",
+   "power": 1
+  }
+ ],
+ "research": [
+  {
+   "id": "base_metals",
+   "name": "Base Metal Ores",
+   "cost": 58300.0,
+   "timer": 2400.0,
+   "goods": "hematite",
+   "goodsQty": 168
+  },
+  {
+   "id": "roasting",
+   "name": "Roasting",
+   "cost": 58300.0,
+   "timer": 2400.0,
+   "goods": "chalcopyrite",
+   "goodsQty": 80
+  },
+  {
+   "id": "steelmaking",
+   "name": "Steelmaking",
+   "cost": 61700.0,
+   "timer": 2400.0,
+   "goods": "iron_oxide",
+   "goodsQty": 39
+  },
+  {
+   "id": "electrolysis",
+   "name": "Electrolysis",
+   "cost": 61700.0,
+   "timer": 2400.0,
+   "goods": "steel",
+   "goodsQty": 8
+  },
+  {
+   "id": "light_alloys",
+   "name": "Light Alloys",
+   "cost": 104000.0,
+   "timer": 2400.0,
+   "goods": "aluminium_ingot",
+   "goodsQty": 28
+  },
+  {
+   "id": "semiconductors",
+   "name": "Semiconductors",
+   "cost": 260000.0,
+   "timer": 2400.0,
+   "goods": "titanium_alloy",
+   "goodsQty": 15
+  },
+  {
+   "id": "superconductors",
+   "name": "Superconductors",
+   "cost": 281000.0,
+   "timer": 2400.0,
+   "goods": "semiconductor_wafer",
+   "goodsQty": 14
+  },
+  {
+   "id": "metamaterials",
+   "name": "Metamaterials",
+   "cost": 366000.0,
+   "timer": 2400.0,
+   "goods": "superconductor",
+   "goodsQty": 7
+  }
+ ],
+ "buildings": [
+  {
+   "id": "harvester",
+   "name": "Harvester",
+   "cost": 300.0,
+   "w": 1,
+   "h": 1,
+   "color": "#c9a227",
+   "unlock": "start"
+  },
+  {
+   "id": "roaster",
+   "name": "Roaster",
+   "cost": 1500.0,
+   "w": 2,
+   "h": 2,
+   "color": "#b5651d",
+   "unlock": "roasting"
+  },
+  {
+   "id": "blast_furnace",
+   "name": "Blast Furnace",
+   "cost": 3000.0,
+   "w": 2,
+   "h": 2,
+   "color": "#8b2e16",
+   "unlock": "steelmaking"
+  },
+  {
+   "id": "steel_mill",
+   "name": "Steel Mill",
+   "cost": 4000.0,
+   "w": 2,
+   "h": 2,
+   "color": "#6d7b8d",
+   "unlock": "steelmaking"
+  },
+  {
+   "id": "refinery",
+   "name": "Refinery",
+   "cost": 4000.0,
+   "w": 2,
+   "h": 2,
+   "color": "#c0c0c0",
+   "unlock": "electrolysis"
+  },
+  {
+   "id": "electrolysis_cell",
+   "name": "Electrolysis Cell",
+   "cost": 6000.0,
+   "w": 2,
+   "h": 2,
+   "color": "#4f8fd6",
+   "unlock": "electrolysis"
+  },
+  {
+   "id": "copper_smelter",
+   "name": "Copper Smelter",
+   "cost": 4000.0,
+   "w": 2,
+   "h": 2,
+   "color": "#c46a2d",
+   "unlock": "electrolysis"
+  },
+  {
+   "id": "wire_mill",
+   "name": "Wire Mill",
+   "cost": 6000.0,
+   "w": 2,
+   "h": 2,
+   "color": "#d08c47",
+   "unlock": "electrolysis"
+  },
+  {
+   "id": "alloy_forge",
+   "name": "Alloy Forge",
+   "cost": 15000.0,
+   "w": 2,
+   "h": 2,
+   "color": "#7a5fa8",
+   "unlock": "light_alloys"
+  },
+  {
+   "id": "silicon_furnace",
+   "name": "Silicon Furnace",
+   "cost": 10000.0,
+   "w": 2,
+   "h": 2,
+   "color": "#5a6e7f",
+   "unlock": "semiconductors"
+  },
+  {
+   "id": "fab",
+   "name": "Fab",
+   "cost": 20000.0,
+   "w": 3,
+   "h": 2,
+   "color": "#2fa58c",
+   "unlock": "semiconductors"
+  },
+  {
+   "id": "generator",
+   "name": "Generator",
+   "cost": 2500.0,
+   "w": 2,
+   "h": 2,
+   "color": "#3a3a3a",
+   "unlock": "start"
+  },
+  {
+   "id": "dock",
+   "name": "Dock",
+   "cost": 0.0,
+   "w": 3,
+   "h": 2,
+   "color": "#2e6b3a",
+   "unlock": "start"
+  },
+  {
+   "id": "lab",
+   "name": "Lab",
+   "cost": 0.0,
+   "w": 2,
+   "h": 2,
+   "color": "#e0e0f0",
+   "unlock": "start"
+  },
+  {
+   "id": "quarters",
+   "name": "Quarters",
+   "cost": 1500.0,
+   "w": 2,
+   "h": 2,
+   "color": "#9c7a54",
+   "unlock": "start"
+  }
+ ],
+ "roles": [
+  {
+   "id": "miner",
+   "salary": 15
+  },
+  {
+   "id": "smelter",
+   "salary": 25
+  },
+  {
+   "id": "forger",
+   "salary": 30
+  },
+  {
+   "id": "operator",
+   "salary": 15
+  },
+  {
+   "id": "transporter",
+   "salary": 10
+  },
+  {
+   "id": "loader",
+   "salary": 10
+  },
+  {
+   "id": "builder",
+   "salary": 12
+  }
+ ],
+ "tune": {
+  "seedGrant": 2000,
+  "payday": 60,
+  "salaryGrowth": 1.25,
+  "promoCost": 10,
+  "promoEffect": 1.0,
+  "maxLevel": 5,
+  "crewCap": 100,
+  "workRate": 2.0,
+  "orderPremium": 0.1,
+  "orderSize": 20,
+  "orderSpan": 2,
+  "truckTurnaround": 60,
+  "loadRate": 0.5,
+  "loadersPerBay": 2,
+  "tSpeed": 0.2,
+  "tCapacity": 8,
+  "bufferUnits": 5,
+  "buildWork": 30,
+  "evPerOperator": 200,
+  "drawEV": 100,
+  "drawEVElectro": 300,
+  "coalUse": 0.3,
+  "plantSlots": 3,
+  "slotsPerBuilding": 2,
+  "buildingGrowth": 1.3,
+  "veinPrice": 0.8,
+  "hireMargin": 0.1,
+  "goodsStartAt": 0.2,
+  "bedsPerQuarters": 20
+ }
+}

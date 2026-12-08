@@ -153,6 +153,17 @@ namespace MobileIdleBuilder.Dev
                 InputSystem.DisableDevice(Accelerometer.current);
         }
 
+        /// <summary>'crew test': give the reply a moment on screen, then close (the Editor just stops Play).</summary>
+        private System.Collections.IEnumerator QuitForDevBoot()
+        {
+            yield return new WaitForSecondsRealtime(1.5f);
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             GameLogger.Info($"[DevConsole] OnSceneLoaded — scene='{scene.name}'  _isVisible={_isVisible}");
@@ -1474,6 +1485,37 @@ namespace MobileIdleBuilder.Dev
                 {
                     SceneLoader.GoTo(SceneManager.GetActiveScene().name);
                     return "Reloading...";
+                });
+
+            // ── crew device test (docs/agents/tasks/crew-c0-spike-results.md) ──
+            // Saves, then closes the app; the next launch boots straight into the CrewSpike scene and runs the
+            // automatic test (no game, no save loaded). The launch after that is the normal game.
+            _registry.Register("crew test", "Save, close the app; reopen it to run the crew device test (~3 min)",
+                _ =>
+                {
+                    SaveManager.Instance?.SaveLocal();
+                    DevBootScene.Request("CrewSpike");
+                    _inputField?.Blur();
+                    StartCoroutine(QuitForDevBoot());
+                    return "Saved. Closing the app: reopen it to start the crew device test.";
+                });
+
+            // Engineering sandbox (Assets/Scenes/Dev/EngineeringSandbox.unity): the crew economy on its own, no save.
+            _registry.Register("engineering", "Save, close the app; reopen it to play the Engineering crew sandbox",
+                _ =>
+                {
+                    SaveManager.Instance?.SaveLocal();
+                    DevBootScene.Request("EngineeringSandbox");
+                    _inputField?.Blur();
+                    StartCoroutine(QuitForDevBoot());
+                    return "Saved. Closing the app: reopen it to play the Engineering sandbox ('crew test cancel' undoes).";
+                });
+
+            _registry.Register("crew test cancel", "Cancel a pending 'crew test' boot",
+                _ =>
+                {
+                    DevBootScene.Cancel();
+                    return "Next launch is the normal game.";
                 });
 
             // ── snapshots (named dev save-states) ─────────────────────────────
