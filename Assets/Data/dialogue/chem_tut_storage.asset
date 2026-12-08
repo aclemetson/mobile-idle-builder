@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: 'A Storage sits right on a stream. Place one on the glowing stream tile:
-      it takes the tile''s place and turns to face the flow.'
+    text: 'A Cycle Filter sits right on a stream. Place one on the glowing stream
+      tile: it takes the tile''s place and turns to face the flow.'
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

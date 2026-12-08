@@ -1229,7 +1229,7 @@ namespace MobileIdleBuilder
                 AddInspectorRow(_inspectorRecipes, Loc.Ui("Nothing kept: everything goes on by Overflow. Set counts below."));
             if (status.OverList != 0)
                 AddInspectorRow(_inspectorRecipes, Loc.Ui("The loop holds more than its setting: something on the loop adds material. " +
-                                                   "Put sources on the stream above the Storage instead."));
+                                                   "Put sources on the stream above the Cycle Filter instead."));
 
             if (_em.HasBuffer<StorageLoopCount>(entity))
             {
@@ -1254,17 +1254,17 @@ namespace MobileIdleBuilder
             }
             AddInspectorRow(_inspectorRecipes, Loc.Ui("—— Keep in the loop ——"));
             if (keys.Count == 0)
-                AddInspectorRow(_inspectorRecipes, Loc.Ui("Run the stream into the Storage. Each element that arrives gets a row here."));
+                AddInspectorRow(_inspectorRecipes, Loc.Ui("Run the stream into the Cycle Filter. Each element that arrives gets a row here."));
             foreach (int key in keys)
                 AddStorageRow(entity, targets, key);
         }
 
         internal static string StorageBreakText(StorageRules.Break broken) => broken switch
         {
-            StorageRules.Break.NoChannel     => Loc.Ui("No loop yet: draw a channel from the Storage's side output."),
-            StorageRules.Break.EndsElsewhere => Loc.Ui("The loop ends somewhere else: bring its channel back onto the stream above the Storage."),
+            StorageRules.Break.NoChannel     => Loc.Ui("No loop yet: draw a channel from the Cycle Filter's side output."),
+            StorageRules.Break.EndsElsewhere => Loc.Ui("The loop ends somewhere else: bring its channel back onto the stream above the Cycle Filter."),
             StorageRules.Break.SplitsOff     => Loc.Ui("The loop splits off: a split on the loop's channel sends material away."),
-            _                                => Loc.Ui("The loop does not come back: join its channel onto the stream above the Storage."),
+            _                                => Loc.Ui("The loop does not come back: join its channel onto the stream above the Cycle Filter."),
         };
 
         /// <summary>
@@ -1348,7 +1348,7 @@ namespace MobileIdleBuilder
                     var live = StorageSystem.ReadTargets(_em, entity);
                     if (!StorageRules.SetCount(live, itemId, StorageRules.CountOf(live, itemId) + captured))
                     {
-                        InventoryPopupController.NotifyWarning(Loc.Ui("A Storage keeps up to {0} elements or items.", StorageRules.MaxTargets));
+                        InventoryPopupController.NotifyWarning(Loc.Ui("A Cycle Filter keeps up to {0} elements or items.", StorageRules.MaxTargets));
                         return;
                     }
                     StorageSystem.WriteTargets(_em.GetBuffer<StorageTarget>(entity), live);

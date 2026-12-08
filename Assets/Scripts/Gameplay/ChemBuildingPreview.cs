@@ -36,7 +36,7 @@ namespace MobileIdleBuilder
             (BuildingStructureKind.SaltCubes, "Compound\nSynthesizer", 0f, 6f, "sulfuric_acid"),
             (BuildingStructureKind.Honeycomb, "Catalytic\nReactor", 5f, 6f, "methanol"),
             (BuildingStructureKind.CarbonRing, "Organic\nSynthesizer", 0f, 4f, "glycine"),
-            (BuildingStructureKind.Storage, "Storage", 5f, 4f, ""),
+            (BuildingStructureKind.Storage, "Cycle\nFilter", 5f, 4f, ""),
             (BuildingStructureKind.Calorimeter, "Calorimeter", 2.5f, 4.5f, ""),
         };
 
