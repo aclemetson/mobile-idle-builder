@@ -34,6 +34,8 @@ namespace MobileIdleBuilder
         public int   Cap              = 100;
         public float WalkSpeed        = 0.4f;   // tiles/s a site worker walks (C4a)
         public float HaulSpeed        = 0.2f;   // tiles/s a transporter walks (C4b)
+        public int   CartCapacity     = 8;      // items a level-1 transporter carries (C4b)
+        public int   BufferUnits      = 5;      // stock kept at a consumer before selling the rest (C4b)
         public CrewRoleDef[] Roles    = DefaultRoles();
 
         public static CrewConfig Default => new CrewConfig();
@@ -44,7 +46,7 @@ namespace MobileIdleBuilder
             new CrewRoleDef { id = CrewRules.Smelter,     salary = 25f, hireable = true },
             new CrewRoleDef { id = CrewRules.Forger,      salary = 30f, hireable = true },
             new CrewRoleDef { id = CrewRules.Operator,    salary = 15f },
-            new CrewRoleDef { id = CrewRules.Transporter, salary = 10f },
+            new CrewRoleDef { id = CrewRules.Transporter, salary = 10f, hireable = true },
             new CrewRoleDef { id = CrewRules.Loader,      salary = 10f },
             new CrewRoleDef { id = CrewRules.Builder,     salary = 12f },
         };
@@ -65,6 +67,8 @@ namespace MobileIdleBuilder
             if (so.crewCap > 0)               c.Cap              = so.crewCap;
             if (so.crewWalkSpeed > 0f)        c.WalkSpeed        = so.crewWalkSpeed;
             if (so.crewHaulSpeed > 0f)        c.HaulSpeed        = so.crewHaulSpeed;
+            if (so.crewCartCapacity > 0)      c.CartCapacity     = so.crewCartCapacity;
+            if (so.crewBufferUnits > 0)       c.BufferUnits      = so.crewBufferUnits;
             if (so.crewRoles != null && so.crewRoles.Length > 0) c.Roles = so.crewRoles;
             return c;
         }
@@ -114,6 +118,15 @@ namespace MobileIdleBuilder
         {
             if (!c.TryRole(role, out var def)) return 0d;
             return def.salary * Math.Pow(c.SalaryGrowth, Math.Max(1, level) - 1);
+        }
+
+        /// <summary>True when anyone on the roster has <paramref name="role"/> (the crew tutorial's "crew_transporter_hired").</summary>
+        public static bool HasRole(IReadOnlyList<CrewWorkerSaveData> roster, string role)
+        {
+            if (roster == null) return false;
+            for (int i = 0; i < roster.Count; i++)
+                if (roster[i] != null && roster[i].role == role) return true;
+            return false;
         }
 
         /// <summary>The whole crew's pay for one payday, strikers included.</summary>

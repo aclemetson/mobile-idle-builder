@@ -181,6 +181,8 @@ namespace MobileIdleBuilder
         {
             refusal = null;
             if (!_queryReady || path == null || path.Count == 0) return false;
+            // C4b: no belts in the crew world; transporters carry everything.
+            if (CrewBeltRules.Refused) { refusal = CrewBeltRules.Message; return false; }
 
             int count = path.Count;
 

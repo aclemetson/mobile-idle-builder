@@ -16,13 +16,18 @@ namespace MobileIdleBuilder
     /// <para><b>What it keeps:</b> a player who finished Biology's "Path to Metallurgy" keeps the world open, now as
     /// Engineering (it is the same path, renamed). The old "Path to Engineering" (delivered in Metallurgy) is gone.</para>
     ///
+    /// <para><b>Version 2 (C4b, 2026-12-08):</b> the crew world has no belts, transporters carry every item. A save at version 1
+    /// (or a fresh version 0 one, whose Foundry grid the version 1 reset just emptied) has every belt on the Foundry grid
+    /// removed once, with no refund (belts cost nothing there to refund), together with the dead-end marks and splits that
+    /// belong to them.</para>
+    ///
     /// <para><b>Indices:</b> the world list lost <c>world_metallurgy</c> (index 3), so Engineering moved from 4 to 3,
     /// and the site list lost its last entry, <c>site_assembly</c> (index 7). A player standing in either crew world is
     /// moved to Physics (world 0, site 0). Grid and snapshot lists are cut to the site count.</para>
     /// </summary>
     public static class CrewWorldReset
     {
-        public const int Version = 1;
+        public const int Version = 2;
         public const string OldMetallurgy = "world_metallurgy";
         public const string OldAssemblySite = "site_assembly";
         const int OldCrewWorldIndexFirst = 3;   // world_metallurgy was 3, world_engineering 4
@@ -36,8 +41,29 @@ namespace MobileIdleBuilder
         public static bool Migrate(SaveData save, ICollection<string> crewResearch, int foundryIndex, int siteCount)
         {
             if (save == null || save.crewWorldVersion >= Version) return false;
+            bool touched = false;
+            if (save.crewWorldVersion < 1) touched |= FoldIntoEngineering(save, crewResearch, foundryIndex, siteCount);
+            if (save.crewWorldVersion < 2) touched |= RemoveFoundryBelts(save, foundryIndex);
             save.crewWorldVersion = Version;
+            return touched;
+        }
 
+        /// <summary>Version 2: removes every belt (and its dead-end marks and splits) from the Foundry grid. Returns true when anything went.</summary>
+        public static bool RemoveFoundryBelts(SaveData save, int foundryIndex)
+        {
+            var grids = save?.currentRun?.grids;
+            if (grids == null || foundryIndex < 0 || foundryIndex >= grids.Count || grids[foundryIndex] == null) return false;
+            var g = grids[foundryIndex];
+            bool had = (g.conveyors?.Count ?? 0) > 0 || (g.blockedOutputs?.Length ?? 0) > 0 || (g.splits?.Length ?? 0) > 0;
+            g.conveyors?.Clear();
+            g.blockedOutputs = null;
+            g.splits = null;
+            if (had) GameLogger.Info("[CrewWorldReset] the crew world has no belts: the Foundry's belts were removed.");
+            return had;
+        }
+
+        static bool FoldIntoEngineering(SaveData save, ICollection<string> crewResearch, int foundryIndex, int siteCount)
+        {
             bool hadOld = save.unlockedWorlds != null && save.unlockedWorlds.Remove(OldMetallurgy);
             bool hadEng = save.unlockedWorlds != null && save.unlockedWorlds.Remove(WorldGate.Engineering);
             bool touched = hadOld || hadEng;

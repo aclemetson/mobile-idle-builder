@@ -54,6 +54,9 @@ namespace MobileIdleBuilder
 
         // C4a: workers on the map.
         CrewAgentSync _sync;
+        CrewHauler    _hauler;     // C4b: transporters carry every item; ticks a few times a second on the main thread
+        float         _haulIn;
+        const float   HaulInterval = 0.25f;
         readonly HashSet<int> _arrived = new HashSet<int>();
         int  _rosterStamp, _syncedVersion = -1;
         bool _entering;           // the next agent sync is the first in this world: posted workers spawn at their post
@@ -158,6 +161,7 @@ namespace MobileIdleBuilder
         public CrewResult Fire(int id)
         {
             if (!IsLive) return CrewResult.NotLive;
+            AbandonHaul(id);   // a transporter fired mid-job puts its load back first
             var r = CrewRules.Fire(Run, id);
             if (r == CrewResult.Ok) Changed();
             return r;
@@ -205,6 +209,7 @@ namespace MobileIdleBuilder
         public CrewResult Retrain(int id, string role)
         {
             if (!IsLive) return CrewResult.NotLive;
+            if (role != CrewRules.Transporter) AbandonHaul(id);   // out of the transporters: gives its job back
             var r = CrewRules.Retrain(Config, Run, id, role);
             if (r == CrewResult.Ok) Changed();
             return r;
@@ -341,7 +346,7 @@ namespace MobileIdleBuilder
             if (bridge == null || !bridge.SaveApplied) return;   // money isn't loaded yet: a payday now would strike everyone
 
             EnsureNav();
-            if (CrewNavHost.IsActive) { PollBuildArea(); SyncAgents(false); }
+            if (CrewNavHost.IsActive) { PollBuildArea(); SyncAgents(false); TickHauling(); }
 
             float clock = _clockQuery.IsEmpty ? 1f : FactoryClock.Sanitize(_clockQuery.GetSingleton<FactoryClock>().Rate);
             double money = MoneyWallet.Balance(_moneyQuery);
@@ -396,6 +401,8 @@ namespace MobileIdleBuilder
             if (!CrewNavHost.Create(em, grid.Width, grid.Height, applies, rings)) return;
             CrewNavHost.Resync(em);
             _sync = new CrewAgentSync(em);
+            _hauler = new CrewHauler(em, _sync);
+            _haulIn = 0f;
             _entering = true;
             _syncedVersion = -1;
             if (GetComponent<CrewAgentRenderer>() == null) gameObject.AddComponent<CrewAgentRenderer>();
@@ -410,6 +417,7 @@ namespace MobileIdleBuilder
                 if (!worldGone) _sync.DestroyAll();
                 _sync = null;
             }
+            _hauler = null;
             if (CrewNavHost.IsActive) CrewNavHost.Destroy();
             _syncedVersion = -1;
             _rosterStamp = 0;
@@ -460,7 +468,8 @@ namespace MobileIdleBuilder
                 foreach (var e in entities)
                 {
                     var so = BuildingOf(em.GetComponentData<BuildingData>(e).BuildingType);
-                    if (!IsCrewBuilding(so)) continue;
+                    // The Demon is not a crew building (nobody is posted on it) but it has a work spot: transporters sell surplus there.
+                    if (!IsCrewBuilding(so) && !(so != null && em.HasComponent<EntropySinkTag>(e))) continue;
                     var cell = em.GetComponentData<GridPosition>(e).Cell;
                     int w = 1, h = 1;
                     if (em.HasComponent<BuildingFootprint>(e))
@@ -480,6 +489,59 @@ namespace MobileIdleBuilder
             _entering = false;
             _rosterStamp = stamp;
             _syncedVersion = CrewNavHost.ObstacleVersion;   // the sync itself never changes obstacles
+        }
+
+        // ── Transporters (C4b) ───────────────────────────────────────────────
+
+        void TickHauling()
+        {
+            if (_hauler == null || !CrewNavHost.IsActive) return;
+            _haulIn -= Time.deltaTime;
+            if (_haulIn > 0f) return;
+            _haulIn = HaulInterval;
+            var run = Run;
+            if (run == null || run.crew == null || run.crew.Count == 0) return;
+            _hauler.Tick(run.crew, Config, CrewNavHost.Cache, BuildHaulBuildings());
+        }
+
+        void AbandonHaul(int id)
+        {
+            if (_hauler == null || !CrewNavHost.IsActive) return;
+            var w = CrewRules.Find(Run?.crew, id);
+            if (w != null) _hauler.Abandon(w, CrewNavHost.Cache, BuildHaulBuildings());
+        }
+
+        /// <summary>
+        /// The buildings transporters carry between: every crew-world building with an output or a recipe input, and the Demon.
+        /// Each is a snapshot of its buffers plus its work spot; "running" means a worker of the building's role is posted on it.
+        /// </summary>
+        List<CrewHaulBuilding> BuildHaulBuildings()
+        {
+            var list = new List<CrewHaulBuilding>();
+            if (!EnsureWorld() || _sync == null) return list;
+            var em = _world.EntityManager;
+            var run = Run;
+            using var entities = _buildingQuery.ToEntityArray(Allocator.Temp);
+            foreach (var e in entities)
+            {
+                var so = BuildingOf(em.GetComponentData<BuildingData>(e).BuildingType);
+                bool demon = so != null && em.HasComponent<EntropySinkTag>(e);
+                if (!demon && (!IsCrewBuilding(so) || so.id == QuartersId)) continue;
+                var cell = em.GetComponentData<GridPosition>(e).Cell;
+                int key = CrewRules.PosKey(cell.x, cell.y);
+                bool hasRecipe = em.HasComponent<RecipeProcessData>(e) && em.GetComponentData<RecipeProcessData>(e).RecipeID >= 0;
+                var hb = CrewHaulBuilding.Read(em, e, key, hasRecipe && !demon);
+                int spot = _sync.SpotCell(key);
+                hb.Board.HasSpot = spot >= 0;
+                if (spot >= 0 && CrewNavHost.IsActive) { hb.Board.SpotX = spot % CrewNavHost.Width; hb.Board.SpotY = spot / CrewNavHost.Width; }
+                hb.Board.IsDemon = demon;
+                string role = demon ? null : RoleOf(em, e);
+                if (role != null && run?.crew != null)
+                    foreach (var w in run.crew)
+                        if (w.postPosKey == key && w.role == role) { hb.Board.Running = true; break; }
+                list.Add(hb);
+            }
+            return list;
         }
 
         protected override void OnDestroy()

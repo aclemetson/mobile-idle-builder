@@ -191,17 +191,18 @@ MonoBehaviour:
     rewardEntropy: 0
     rewardItems: []
   - id: met_to_demon
-    hintText: Belt the Harvester's output to Maxwell's Demon.
+    hintText: Tap the Harvester to hire a miner, then hire a transporter in the Crew
+      panel to carry the ore to Maxwell's Demon.
     advanceCondition:
-      type: 8
+      type: 3
       anyOf: 0
       items: []
-      uiEventId: 
+      uiEventId: crew_transporter_hired
       researchId: 
-      minCount: 1
-      buildingType: 7
-      buildingIsEntropySink: 1
-      fromBuildingType: 16
+      minCount: 0
+      buildingType: -1
+      buildingIsEntropySink: 0
+      fromBuildingType: -1
       minLevel: 0
       fieldId: 
       recipeId: -1
@@ -217,7 +218,7 @@ MonoBehaviour:
       highlightMode: 0
       blockCollection: 0
       collectionFilter: None
-      pulseButtonId: btn-place-conveyor
+      pulseButtonId: btn-crew
       demonHighlightItemIds: 
       buildingInteractionGate: 0
       lockedMessages: []

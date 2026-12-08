@@ -46,6 +46,8 @@ MonoBehaviour:
   crewCap: 100
   crewWalkSpeed: 0.4
   crewHaulSpeed: 0.2
+  crewCartCapacity: 8
+  crewBufferUnits: 5
   crewRoles:
   - id: miner
     salary: 15
@@ -61,7 +63,7 @@ MonoBehaviour:
     hireable: 0
   - id: transporter
     salary: 10
-    hireable: 0
+    hireable: 1
   - id: loader
     salary: 10
     hireable: 0

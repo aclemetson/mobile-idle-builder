@@ -110,7 +110,7 @@ namespace MobileIdleBuilder.Tests
             Assert.IsFalse(CrewWorldReset.Migrate(s, CrewResearch, Foundry, Sites));
             CollectionAssert.AreEqual(new[] { "world_chemistry" }, s.unlockedWorlds);
             Assert.AreEqual(2, s.currentRun.grids.Count);
-            Assert.AreEqual(1, s.crewWorldVersion, "marked done even with nothing to do");
+            Assert.AreEqual(CrewWorldReset.Version, s.crewWorldVersion, "marked done even with nothing to do");
         }
 
         [Test]
@@ -121,7 +121,7 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(0, s.crewWorldVersion);
             CrewWorldReset.Migrate(s, CrewResearch, Foundry, Sites);
             var back = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(s));
-            Assert.AreEqual(1, back.crewWorldVersion);
+            Assert.AreEqual(CrewWorldReset.Version, back.crewWorldVersion);
             CollectionAssert.DoesNotContain(back.unlockedWorlds, "world_metallurgy");
         }
     }

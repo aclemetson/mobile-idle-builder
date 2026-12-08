@@ -43,6 +43,8 @@
     "crew_cap": 100,
     "crew_walk_speed": 0.4,
     "crew_haul_speed": 0.2,
+    "crew_cart_capacity": 8,
+    "crew_buffer_units": 5,
     "crew_vein_price": 0.8,
     "_comment_purchase_scaling": "Each successive placement of the same building type costs more. Formula: base_cost × multiplier^(n-1) where n = number of buildings of that type already placed.",
     "building_purchase_multiplier_t1": 1.5,
@@ -30922,7 +30924,7 @@
         { "id": "met_research", "hint": "Open Research and study the Metal Foundry.", "advance_condition": {"type": "ResearchUnlocked", "research_id": "ore_prospecting"}, "on_enter": {"pulse_button_id": "btn-research"} },
         { "id": "met_place_ore", "hint": "Place a Hematite Seam from the Build menu.", "advance_condition": {"type": "FieldPurchasedMin", "field_id": "hematite_field", "min_count": 1}, "on_enter": {"dialogue_id": "met_tut_ore", "pulse_button_id": "btn-place-hematite_field"} },
         { "id": "met_place_harvester", "hint": "Place a Metal Harvester on the Hematite Seam.", "advance_condition": {"type": "BuildingMin", "building_id": "metal_harvester", "min_count": 1}, "on_enter": {"dialogue_id": "met_tut_harvester", "pulse_button_id": "btn-place-metal_harvester", "highlight_target": "hematite_field", "highlight_mode": "Full"} },
-        { "id": "met_to_demon", "hint": "Belt the Harvester's output to Maxwell's Demon.", "advance_condition": {"type": "ConveyorLinked", "from_building_id": "metal_harvester", "building_id": "maxwells_demon", "min_count": 1}, "on_enter": {"pulse_button_id": "btn-place-conveyor"} },
+        { "id": "met_to_demon", "hint": "Tap the Harvester to hire a miner, then hire a transporter in the Crew panel to carry the ore to Maxwell's Demon.", "advance_condition": {"type": "UiEvent", "ui_event_id": "crew_transporter_hired"}, "on_enter": {"pulse_button_id": "btn-crew"} },
         { "id": "met_next", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "met_tut_next"} }
       ]
     }
@@ -31076,7 +31078,7 @@
     { "id": "smelter", "salary": 25, "hireable": true },
     { "id": "forger", "salary": 30, "hireable": true },
     { "id": "operator", "salary": 15, "hireable": false },
-    { "id": "transporter", "salary": 10, "hireable": false },
+    { "id": "transporter", "salary": 10, "hireable": true },
     { "id": "loader", "salary": 10, "hireable": false },
     { "id": "builder", "salary": 12, "hireable": false }
   ],
