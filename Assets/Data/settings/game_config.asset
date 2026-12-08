@@ -33,6 +33,37 @@ MonoBehaviour:
   crewDepthBonus: 0.3
   crewSeedGrant: 2000
   crewPrestigeConv: 3000
+  crewPaydaySeconds: 60
+  crewSalaryGrowth: 1.25
+  crewPromoPaydays: 10
+  crewPromoEffect: 1
+  crewMaxLevel: 5
+  crewSlotsPerBuilding: 2
+  crewBaseBeds: 10
+  crewBedsPerQuarters: 20
+  crewCap: 100
+  crewRoles:
+  - id: miner
+    salary: 15
+    hireable: 1
+  - id: smelter
+    salary: 25
+    hireable: 1
+  - id: forger
+    salary: 30
+    hireable: 1
+  - id: operator
+    salary: 15
+    hireable: 0
+  - id: transporter
+    salary: 10
+    hireable: 0
+  - id: loader
+    salary: 10
+    hireable: 0
+  - id: builder
+    salary: 12
+    hireable: 0
   buildingPurchaseMultiplierT1: 1.5
   buildingPurchaseMultiplierT2: 1.4
   buildingPurchaseMultiplierT3Plus: 1.3

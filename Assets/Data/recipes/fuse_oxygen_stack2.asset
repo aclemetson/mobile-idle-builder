@@ -36,6 +36,7 @@ MonoBehaviour:
   evolveGenerations: 0
   stackOf: fuse_oxygen
   minStack: 2
+  crewRole: 
   powerCostIsDynamic: 0
   fixedPowerCostEV: 40
   validBuildings:

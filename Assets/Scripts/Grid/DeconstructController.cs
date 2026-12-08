@@ -242,6 +242,15 @@ namespace MobileIdleBuilder
             var so = FindBuildingSO(bd.BuildingType);
             string name = so != null && !string.IsNullOrEmpty(so.DisplayName) ? so.DisplayName : Loc.Ui("this building");
 
+            // Crew quarters hold the beds: it can't go while the crew would be left without a bed (C2c).
+            if (so != null && so.id == CrewService.QuartersId && CrewService.Instance != null && !CrewService.Instance.CanRemoveQuarters())
+            {
+                InventoryPopupController.NotifyWarning(
+                    Loc.Ui("{0} can't be removed: the crew would be left without beds. Fire workers first.", name));
+                ClearHover();
+                return;
+            }
+
             if (DemolishRefund.IsProtected(_em.HasComponent<DemonTag>(e), _sinkQuery.CalculateEntityCount()))
             {
                 InventoryPopupController.NotifyWarning(
@@ -347,6 +356,7 @@ namespace MobileIdleBuilder
             if (!_ecsReady || !_em.Exists(e)) return false; // gone while the prompt was open
             var (fx, fy, fw, fh) = Footprint(e);
 
+            CrewService.Instance?.OnBuildingRemoved(fx, fy);   // its crew workers lose their post (C2c)
             _em.DestroyEntity(e);
             GridOccupancy.Instance.ReleaseRect(fx, fy, fw, fh);
             buildingVisualizer?.RemoveBuilding(fx, fy);

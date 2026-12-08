@@ -210,6 +210,31 @@ The crew world (Engineering) runs on money ($), not entropy; the other worlds ar
 | Net worth | `+ Lifetime x 3,000` e per $ (held and spent not added again) |
 | Idle / offline | the crew world's idle snapshot pays nothing (neither entropy nor money); money offline is C9 |
 
+## Crew payroll (C2c, 2026-12-08)
+
+Workers staff the crew world's buildings from day one; they do not walk yet (agents arrive in C4), so payroll and strikes matter immediately. Numbers are the sim's defaults, all in `game_config` as `crew_*` keys and the top-level `crew_roles` list in `game_data.json`; the rules are `CrewRules`.
+
+| Rule | Value |
+|---|---|
+| Roles | miner, smelter, forger, operator, transporter, loader, builder. **Only miner, smelter and forger can be hired in C2**; the rest stay in the data and `CanHire` refuses them (`NotHireable`) until C4-C6 give them a post |
+| Salary per minute, level 1 | miner $15, smelter $25, forger $30, operator $15, transporter $10, loader $10, builder $12. Each promotion level multiplies it by 1.25 (`crew_salary_growth`) |
+| Payday | every 60 s of factory time (`crew_payday_seconds`, `FactoryClock`). Pay = the sum of salaries of the whole crew, strikers included |
+| Strike | money short of the payroll: the **newest** workers strike one by one until the rest can be paid, and the rest are paid exactly; strikers get nothing and work nothing. Worked out from the whole crew each payday, so strikers return (oldest first) as soon as the money covers them. Nobody quits |
+| Hire | needs a free bed and money >= payroll + the new salary (the next payday must be covered) |
+| Beds | 10 free (`crew_base_beds`) + 20 per crew quarters (`crew_beds_per_quarters`), capped at 100 (`crew_cap`) |
+| Crew quarters | `crew_quarters`: 2x2, $1,500, no recipe, no power, available from the start, plain box look. Demolishing it is refused while the beds would drop below the crew size |
+| Promotion | level 1-5 (`crew_max_level`). Fee = 10 paydays of the new salary (`crew_promo_paydays`), paid at once; the money left must still cover the next payday at the raised salary. Each level adds +100% work (`crew_promo_effect`): a level-L worker gives L units |
+| Staffing | each crew building has 2 job slots (`crew_slots_per_building`). Its work multiplier (`CrewStaff.WorkMult`) = the sum of units of its non-striking workers of its role; 0 = it does not run, 1 = today's speed. A worker whose role no longer matches (recipe changed) counts 0 until reassigned or retrained |
+| Building role | `RecipeSO.crewRole` (`crew_role` on each crew recipe): harvester recipes = miner; Materials Forge = smelter on `iron_oxide` and `aluminium_ingot`, forger otherwise; Component Fabricator = forger |
+| Retraining | free at any time (no fee in C2), keeps the level, drops the post; only into a hireable role |
+| Fire | any time, frees the bed, no refund |
+| Prestige | workers, posts, the payday timer and strikes live in `currentRun` and reset |
+| Offline / other worlds | no payday and no production while the crew world is not live (C9 adds the snapshot) |
+
+Worked example: hire 2 miners and 1 smelter from the $2,000 seed. Payroll = 15 + 15 + 25 = $55 a payday, so a payday leaves $1,945. If money is $40 at payday, the smelter (newest) strikes and the miners are paid $30, leaving $10. At $20 the smelter and the second miner strike and $15 is paid; at $10 all three strike and nothing is paid.
+
+**C2 choices, owner can change:** (1) hiring uses a cash rule (money >= payroll + the new salary) instead of the spec's net-income gate, which deadlocks the first hire (no income without a worker); (2) 10 free beds per run, so the first workers need no quarters.
+
 Opening (settled 2026-12-08, Opus review): Ore Prospecting is free, so the run opens mining the starting ores, selling them at the Demon from the $2,000 seed, and the first paid research is Base Metals at $58,300. This is the sim's opening (about 41 min to cash and goods for Base Metals); C10 re-tunes it.
 
 ## Managers (retired in C1, 2026-12)

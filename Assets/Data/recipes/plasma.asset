@@ -36,6 +36,7 @@ MonoBehaviour:
   evolveGenerations: 0
   stackOf: 
   minStack: 1
+  crewRole: 
   powerCostIsDynamic: 0
   fixedPowerCostEV: 20
   validBuildings:

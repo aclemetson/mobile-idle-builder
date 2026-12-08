@@ -38,6 +38,7 @@ MonoBehaviour:
   evolveGenerations: 0
   stackOf: fuse_magnesium
   minStack: 2
+  crewRole: 
   powerCostIsDynamic: 0
   fixedPowerCostEV: 60
   validBuildings:

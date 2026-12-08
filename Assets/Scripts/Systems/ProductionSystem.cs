@@ -161,9 +161,18 @@ namespace MobileIdleBuilder
                     continue;
                 }
 
+                // ---- Crew staffing (C2c): only crew-world buildings carry CrewStaff. No worker of the right role
+                // (WorkMult 0) = the building does not run; otherwise its speed is scaled by the workers' work units.
+                float crewMult = 1f;
+                if (SystemAPI.HasComponent<CrewStaff>(entity))
+                {
+                    crewMult = SystemAPI.GetComponent<CrewStaff>(entity).WorkMult;
+                    if (crewMult <= 0f) continue;
+                }
+
                 // ---- Progress (scaled by available power; 0 stalls, <1 is a brownout) ----
                 float recipeMult = hasRecipeSpeed ? RecipeSpeedBonus.Lookup(recipeSpeed, process.ValueRO.RecipeID) : 1f;
-                process.ValueRW.Progress += deltaTime * building.ValueRO.ProductionSpeed * powerRatio * globalSpeedMult * recipeMult;
+                process.ValueRW.Progress += deltaTime * building.ValueRO.ProductionSpeed * powerRatio * globalSpeedMult * recipeMult * crewMult;
 
                 if (process.ValueRO.Progress < process.ValueRO.CraftTime) continue;
 

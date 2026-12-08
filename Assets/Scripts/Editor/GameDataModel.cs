@@ -11,6 +11,14 @@ namespace MobileIdleBuilder.Editor
     // ─────────────────────────────────────────────────────────────────────────
 
     [Serializable]
+    internal class CrewRoleJson
+    {
+        public string id       = "";
+        public float  salary   = 0f;
+        public bool   hireable = false;
+    }
+
+    [Serializable]
     internal class GameDataJson
     {
         public GameConfigJson            game_config     = new();
@@ -31,6 +39,7 @@ namespace MobileIdleBuilder.Editor
         public WorldTasksJson            world_tasks     = new();
         public List<WorldTasksJson>      more_world_tasks = new();  // the other worlds' delivery tasks (2026-11-23)
         public List<CycleJson>           cycles          = new();   // closed reaction cycles (feature-chem-cycles.md)
+        public List<CrewRoleJson>        crew_roles      = new();   // crew roles: salary and whether hireable (C2c)
 
         /// <summary>Ensures no list field is null after deserialization.</summary>
         public void Initialize()
@@ -115,6 +124,16 @@ namespace MobileIdleBuilder.Editor
         public float  crew_depth_bonus                   = 0.3f;      // +30% per chain step
         public int    crew_seed_grant                    = 2000;      // $ once per run
         public float  crew_prestige_conv                 = 3000f;     // e of net worth per $ of lifetime money
+        // Crew payroll (C2c): paydays, salaries growth, promotion, beds. The roles are the top-level crew_roles list.
+        public float  crew_payday_seconds                = 60f;
+        public float  crew_salary_growth                 = 1.25f;
+        public float  crew_promo_paydays                 = 10f;
+        public float  crew_promo_effect                  = 1f;
+        public int    crew_max_level                     = 5;
+        public int    crew_slots_per_building            = 2;
+        public int    crew_base_beds                     = 10;
+        public int    crew_beds_per_quarters             = 20;
+        public int    crew_cap                           = 100;
         public float  building_purchase_multiplier_t1       = 1.5f;
         public float  building_purchase_multiplier_t2       = 1.4f;
         public float  building_purchase_multiplier_t3_plus  = 1.3f;
@@ -281,6 +300,7 @@ namespace MobileIdleBuilder.Editor
         public bool                       is_simplified       = false;
         public string                     simplification_note = "";
         public float                      heat                = 0f;   // entropy per craft wherever it runs (cycle steps)
+        public string                     crew_role           = "";   // crew world (C2c): the role that runs it (miner, smelter, forger)
         public float                      loop_entropy        = 0f;   // entropy per craft on a complete cycle loop, instead of heat
 
         public void Initialize()

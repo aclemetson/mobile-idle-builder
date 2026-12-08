@@ -2,6 +2,15 @@ using UnityEngine;
 
 namespace MobileIdleBuilder
 {
+    /// <summary>One crew role as data (game_data.json crew_roles): salary per minute at level 1, and whether it can be hired.</summary>
+    [System.Serializable]
+    public struct CrewRoleDef
+    {
+        public string id;
+        public float  salary;
+        public bool   hireable;
+    }
+
     [CreateAssetMenu(fileName = "game_config", menuName = "MobileIdleBuilder/Config/GameConfig")]
     public class GameConfigSO : ScriptableObject
     {
@@ -52,6 +61,27 @@ namespace MobileIdleBuilder
         public int crewSeedGrant = 2000;
         [Tooltip("Net worth (entropy) per $ of lifetime money.")]
         public float crewPrestigeConv = 3000f;
+
+        [Header("Crew payroll (C2c)")]
+        [Tooltip("Seconds of factory time between paydays.")]
+        public float crewPaydaySeconds = 60f;
+        [Tooltip("Each promotion level multiplies the salary by this.")]
+        public float crewSalaryGrowth = 1.25f;
+        [Tooltip("A promotion costs this many paydays of the new salary.")]
+        public float crewPromoPaydays = 10f;
+        [Tooltip("Work a promotion level adds (1 = +100%): a level-L worker gives 1 + effect x (L - 1) units.")]
+        public float crewPromoEffect = 1f;
+        public int   crewMaxLevel = 5;
+        [Tooltip("Job slots on each crew building.")]
+        public int   crewSlotsPerBuilding = 2;
+        [Tooltip("Free beds every run has.")]
+        public int   crewBaseBeds = 10;
+        [Tooltip("Beds each crew quarters adds.")]
+        public int   crewBedsPerQuarters = 20;
+        [Tooltip("The most beds there can be: the crew limit.")]
+        public int   crewCap = 100;
+        [Tooltip("The roles: salary per minute at level 1, and whether they can be hired yet (game_data crew_roles).")]
+        public CrewRoleDef[] crewRoles = System.Array.Empty<CrewRoleDef>();
 
         [Header("Building Purchase Scaling")]
         [Tooltip("Each additional placement of the same Tier 1 building costs base × multiplier^(n-1)")]

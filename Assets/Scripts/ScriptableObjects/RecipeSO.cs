@@ -59,6 +59,10 @@ namespace MobileIdleBuilder
         public string stackOf;
         public int    minStack = 1;
 
+        [Header("Crew")]
+        [Tooltip("Crew world (C2c): the role that runs this recipe (miner, smelter, forger). Empty = not a crew recipe.")]
+        public string crewRole;
+
         [Header("Power")]
         public bool powerCostIsDynamic;         // true = calculated from atomic mass
         public float fixedPowerCostEV;
