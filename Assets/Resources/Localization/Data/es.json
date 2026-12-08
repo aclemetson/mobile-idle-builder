@@ -299,7 +299,6 @@
     {"key": "field.electron_field.name", "text": "Campo de leptones", "src": "Lepton Field"},
     {"key": "field.photon_field.name", "text": "Campo de fotones", "src": "Photon Field"},
     {"key": "field.uranium_field.name", "text": "Filón de uranio", "src": "Uranium Vein"},
-    {"key": "field.plutonium_field.name", "text": "Filón de plutonio", "src": "Plutonium Vein"},
     {"key": "field.hydrogen_gas_field.name", "text": "Filtración de hidrógeno", "src": "Hydrogen Seep"},
     {"key": "field.oxygen_gas_field.name", "text": "Respiradero de oxígeno", "src": "Oxygen Vent"},
     {"key": "field.graphite_field.name", "text": "Yacimiento de grafito", "src": "Graphite Deposit"},
