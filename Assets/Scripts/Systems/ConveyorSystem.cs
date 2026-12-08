@@ -618,6 +618,7 @@ namespace MobileIdleBuilder
                 Entity chosen = Entity.Null;
                 int    chosenDir = -1;
                 bool   buildingTurn = false;
+                bool   isStreamTarget = _streams.HasComponent(target);
                 // A Storage loop's join: the loop goes first whenever it has an item ready (#830), so the loop
                 // never queues behind the stream it rejoins. The stream takes every gap the loop leaves.
                 if (LoopJoins.TryGetValue(target, out Entity loopFeeder) && LoopReady(loopFeeder, target, out int loopDir))
@@ -635,8 +636,10 @@ namespace MobileIdleBuilder
                     else if (!_map.SegmentAt.TryGetValue(nc, out inSeg))
                     {
                         // A building whose output faces this merge cell is one more source taking turns (#206):
-                        // on its turn no belt hands over, and pass 4 pulls from it.
-                        if (!tSeg.IsChainHead && tSeg.NextSegment != Entity.Null && _map.BuildingAt.TryGetValue(nc, out var feeder)
+                        // on its turn no belt hands over, and pass 4 pulls from it. Never on a stream: pass 4 skips
+                        // streams (banks drop from the side, StreamSideDrop), so the turn would never pass on and a
+                        // bank holding a part-filled stack would block the stream above it for good.
+                        if (!isStreamTarget && !tSeg.IsChainHead && tSeg.NextSegment != Entity.Null && _map.BuildingAt.TryGetValue(nc, out var feeder)
                             && HasMatchingPort(feeder, nc, OppositeDir(dir), PortType.Output)
                             && NextFeedItem(feeder, OppositeDir(dir)) >= 0)
                         {
