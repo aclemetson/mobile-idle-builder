@@ -17,6 +17,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Dev/CrewSpike.unity
     guid: ed67fc10d359d45499a2228799a207c6
+  - enabled: 1
+    path: Assets/Scenes/Dev/EngineeringSandbox.unity
+    guid: 48c307b89912ec24ba1b91d40ac2c045
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

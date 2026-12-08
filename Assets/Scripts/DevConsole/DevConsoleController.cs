@@ -1500,6 +1500,17 @@ namespace MobileIdleBuilder.Dev
                     return "Saved. Closing the app: reopen it to start the crew device test.";
                 });
 
+            // Engineering sandbox (Assets/Scenes/Dev/EngineeringSandbox.unity): the crew economy on its own, no save.
+            _registry.Register("engineering", "Save, close the app; reopen it to play the Engineering crew sandbox",
+                _ =>
+                {
+                    SaveManager.Instance?.SaveLocal();
+                    DevBootScene.Request("EngineeringSandbox");
+                    _inputField?.Blur();
+                    StartCoroutine(QuitForDevBoot());
+                    return "Saved. Closing the app: reopen it to play the Engineering sandbox ('crew test cancel' undoes).";
+                });
+
             _registry.Register("crew test cancel", "Cancel a pending 'crew test' boot",
                 _ =>
                 {
