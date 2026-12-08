@@ -590,6 +590,9 @@ namespace MobileIdleBuilder
             SetElementVisible(_worldsPanel, true);
         }
 
+        /// <summary>Closes the Worlds panel (after a successful travel, so the new world and any tutorial dialogue show).</summary>
+        internal void CloseWorldsPanel() => SetElementVisible(_worldsPanel, false);
+
         private void OpenRewardsPanel()
         {
             CloseAllPanels();
