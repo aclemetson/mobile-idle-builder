@@ -93,7 +93,11 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>True when <paramref name="def"/> is listed in the shop at all (tier 0 stays hidden).</summary>
-        public static bool Listed(UpgradeDef def) => def != null && def.tier > 0;
+        public static bool Listed(UpgradeDef def) => Listed(def, FeatureFlags.EngineeringEnabled);
+
+        /// <summary>Pure rule behind <see cref="Listed(UpgradeDef)"/>: also unlisted when its world track is hidden (c13).</summary>
+        public static bool Listed(UpgradeDef def, bool crewEnabled) =>
+            def != null && def.tier > 0 && !WorldGate.IsHidden(def.world, crewEnabled);
 
         /// <summary>True when <paramref name="def"/>'s tier is open at <paramref name="tier"/>.</summary>
         public static bool IsOpen(UpgradeDef def, int tier) => Listed(def) && def.tier <= tier;

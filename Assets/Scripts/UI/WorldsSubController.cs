@@ -168,7 +168,7 @@ namespace MobileIdleBuilder
             for (int i = 0; i < svc.AllWorlds.Count; i++)
             {
                 var world = svc.AllWorlds[i];
-                if (world == null) continue;
+                if (world == null || WorldGate.IsHidden(world.id)) continue;   // crew worlds: no card, teaser or "Opens with" (c13)
 
                 bool isActive   = i == activeIndex;
                 bool isUnlocked = svc.IsUnlocked(i);

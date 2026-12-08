@@ -36,6 +36,7 @@ namespace MobileIdleBuilder.Tests
         [SetUp]
         public void SetUp()
         {
+            FeatureFlags.EngineeringEnabledOverride = true;   // these tests use the crew worlds' task sets (c13)
             _savedData = WorldTasks.Data;
             _savedAll  = WorldTasks.All;
             _carbon  = Item("carbon", 9001);
@@ -51,6 +52,7 @@ namespace MobileIdleBuilder.Tests
         {
             WorldTasks.Data = _savedData;
             WorldTasks.All  = _savedAll;
+            FeatureFlags.EngineeringEnabledOverride = null;
             foreach (var o in new Object[] { _chem, _metal, _carbon, _protein }) Object.DestroyImmediate(o);
         }
 
