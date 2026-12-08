@@ -1835,7 +1835,7 @@
     {"key": "ui.ascend_unlock_every_research_first", "text": "Ascender (investiga todo antes)", "src": "Ascend (unlock every research first)"},
     {"key": "ui.tap_again_ascend_for_0_n0_material", "text": "Toca otra vez: Ascender por {0:N0} de material", "src": "Tap again: Ascend for {0:N0} material"},
     {"key": "ui.ascend_0_n0_material", "text": "Ascender (+{0:N0} de material)", "src": "Ascend (+{0:N0} material)"},
-    {"key": "ui.ascending_resets_everything_but_the_pres", "text": "Ascender reinicia todo menos la tienda de prestigio, los gestores y la megaestructura: los mundos se bloquean otra vez y gastas la moneda de prestigio que tengas.", "src": "Ascending resets everything but the prestige shop, managers and the megastructure: the worlds lock again and the prestige currency you hold is spent."},
+    {"key": "ui.ascending_resets_everything_but_the_pres", "text": "Ascender reinicia todo menos la tienda de prestigio y la megaestructura: los mundos se bloquean otra vez y gastas la moneda de prestigio que tengas.", "src": "Ascending resets everything but the prestige shop and the megastructure: the worlds lock again and the prestige currency you hold is spent."},
     {"key": "ui.reward_0", "text": "Premio: {0}", "src": "Reward: {0}"},
     {"key": "ui.0_1_2_have_3", "text": "{0}  {1} / {2}  (tienes {3})", "src": "{0}  {1} / {2}  (have {3})"},
     {"key": "ui.contribute_1", "text": "Aportar 1", "src": "Contribute 1"},

@@ -219,13 +219,15 @@ MonoBehaviour:
   floatDistance: 1.4
   holdFraction: 0.35
   stackOffset: 0.4
-  textColor: {r: 1, g: 1, b: 1, a: 1}
   warningColor: {r: 1, g: 0.65, b: 0.1, a: 1}
   fontSize: 8
   spawnHeight: 2
   atSpawnHeight: 0.8
   outlineWidth: 0.25
   outlineColor: {r: 0.04, g: 0.05, b: 0.1, a: 1}
+  glowAlpha: 0.6
+  glowDilate: 0.45
+  glowSoftness: 0.7
   popScale: 1.3
   popFraction: 0.12
 --- !u!1 &190675426
@@ -278,7 +280,6 @@ GameObject:
   - component: {fileID: 262970770}
   - component: {fileID: 262970771}
   - component: {fileID: 262970772}
-  - component: {fileID: 262970773}
   - component: {fileID: 262970774}
   m_Layer: 0
   m_Name: Services
@@ -427,18 +428,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f9add0c41a8668e4aa020d3fd89f6ca3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.SiteService
---- !u!114 &262970773
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 262970759}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 52d91607817693441bcb72fe21b58039, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ManagerService
 --- !u!114 &262970774
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -613,6 +602,7 @@ MonoBehaviour:
   rotateSpeedTwist: 1
   rotateSpeedMouse: 0.2
   panInertiaDamping: 6
+  resetDuration: 0.35
   gridRenderer: {fileID: 1750057541}
 --- !u!1 &410087039
 GameObject:
@@ -1058,7 +1048,6 @@ GameObject:
   - component: {fileID: 4000000009}
   - component: {fileID: 4000000008}
   - component: {fileID: 4000000010}
-  - component: {fileID: 4000000012}
   - component: {fileID: 4000000013}
   - component: {fileID: 4000000014}
   m_Layer: 0
@@ -1937,18 +1926,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7d819a9abad6f764dbb253ef1a2f49a3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DailyEventsSubController
---- !u!114 &4000000012
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1347028480}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cdd7e8d34bd78394eaad08628150e252, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ManagersSubController
 --- !u!114 &4000000013
 MonoBehaviour:
   m_ObjectHideFlags: 0

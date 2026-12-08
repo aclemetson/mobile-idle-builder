@@ -16,7 +16,7 @@ namespace MobileIdleBuilder
     ///      node's PowerNodeData.IsGridLinked (in a live grid).
     ///   4. For each consumer (PowerConsumer + PowerStatus): connected if its footprint is within the
     ///      influence radius of a node in a live grid (two grids: the one with more supply). Working consumers
-    ///      (<see cref="WorkDemand"/>, #828) add DrawEV x AppliedPowerMult (manager PowerDiscount) to that grid.
+    ///      (<see cref="WorkDemand"/>, #828) add DrawEV to that grid.
     ///   5. Each grid's ratio = draw &lt;= supply ? 1 : supply/draw; a consumer gets its grid's ratio, 0 unconnected.
     ///   6. Writes the PowerGridState singleton for the HUD (totals, worst ratio, grids short of power).
     ///
@@ -191,10 +191,7 @@ namespace MobileIdleBuilder
                     connectedCount++;
                     gridOf[entity] = grid;
                     if (!work.Wants(entity)) continue;
-                    float powerMult = SystemAPI.HasComponent<ManagerAssignmentData>(entity)
-                        ? SystemAPI.GetComponent<ManagerAssignmentData>(entity).AppliedPowerMult
-                        : 1f;
-                    float d = consumer.ValueRO.DrawEV * powerMult;
+                    float d = consumer.ValueRO.DrawEV;
                     gridDraw[grid] += d;
                     draw += d;
                 }

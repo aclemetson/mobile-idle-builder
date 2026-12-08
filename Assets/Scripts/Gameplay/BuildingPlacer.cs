@@ -277,7 +277,7 @@ namespace MobileIdleBuilder
 
         /// <summary>
         /// Moves the placed building <paramref name="e"/> to (gridX, gridY) with a new rotation and flip,
-        /// keeping its entity (and so its items, progress, recipe, upgrades and manager). Swaps its grid
+        /// keeping its entity (and so its items, progress, recipe, upgrades). Swaps its grid
         /// occupancy from the old footprint to the new one; returns false, changing nothing, if the new
         /// footprint is taken by anything else. The caller redraws the building and belts.
         /// </summary>

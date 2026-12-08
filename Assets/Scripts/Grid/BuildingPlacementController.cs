@@ -591,9 +591,6 @@ namespace MobileIdleBuilder
                 return;
             }
 
-            ManagerService.Instance?.MoveBuilding(ManagerService.EncodePos(_editOrigin.x, _editOrigin.y),
-                                                  ManagerService.EncodePos(x, y));
-
             // The old visual goes and Refresh builds the building at its new cell.
             buildingVisualizer?.RemoveBuilding(_editOrigin.x, _editOrigin.y);
             _editEntity = Entity.Null;

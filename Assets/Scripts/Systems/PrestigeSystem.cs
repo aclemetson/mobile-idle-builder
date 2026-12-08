@@ -112,8 +112,6 @@ namespace MobileIdleBuilder
                 SystemAPI.SetSingleton(ts);
             }
 
-            ManagerService.Instance?.ResetAssignments();
-
             var save = SaveManager.Instance?.Current;
             if (save != null)
             {

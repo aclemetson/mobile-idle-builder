@@ -127,23 +127,5 @@ namespace MobileIdleBuilder.Tests
             long refund = ManagerRetirement.Migrate(save).Refunded;
             Assert.AreEqual(heldBefore + refund, save.prestigeCurrency - save.prestigeCurrencySpent);
         }
-
-        /// <summary>
-        /// The hard-coded table matches the manager data it replaces. Delete this test in C1b together with
-        /// ManagerSO / ManagerDatabase (the table is then the only copy).
-        /// </summary>
-        [Test]
-        public void CostTable_MatchesTheManagerData()
-        {
-            var db = Resources.Load<ManagerDatabaseSO>("ManagerDatabase");
-            if (db == null || db.allManagers == null) Assert.Ignore("ManagerDatabase is gone (C1b): the table is the only copy.");
-            Assert.AreEqual(db.allManagers.Length, ManagerRetirement.Costs.Count);
-            foreach (var m in db.allManagers)
-            {
-                Assert.IsTrue(ManagerRetirement.Costs.TryGetValue(m.id, out var c), m.id);
-                Assert.AreEqual(m.hireCostPrestige, c.hire, m.id);
-                CollectionAssert.AreEqual(m.starCosts, c.starCosts, m.id);
-            }
-        }
     }
 }
