@@ -22,11 +22,14 @@ namespace MobileIdleBuilder
         const float DialogueDockMinHeight = 200f, DialogueDockMinWidth = 240f;
         const float PillDockMinHeight     = 52f,  PillDockMinWidth     = 120f;
         const float TopBarHeight          = 60f;  // --top-bar-height in tokens.uss
+        // The compass (.compass-btn, 48px) and the gap it keeps from a side sheet's left edge.
+        const float CompassSize = 48f, CompassGap = 12f;
 
         readonly DrawerTapGuard _tapGuard = new DrawerTapGuard(DrawerSlideMs / 1000.0);
         VisualElement _drawer, _backdrop;
-        VisualElement _hudFrame, _dialogueBox, _hintRestore;
+        VisualElement _hudFrame, _dialogueBox, _hintRestore, _compass;
         PanelDock _pillDock = PanelDock.None, _dialogueDock = PanelDock.None;
+        float _compassRight = float.NaN;
 
         public bool IsOpen { get; private set; }
 
@@ -43,6 +46,7 @@ namespace MobileIdleBuilder
             _hudFrame    = root.Q("root") ?? root;
             _dialogueBox = root.Q("dialogue-box");
             _hintRestore = root.Q("tutorial-hint-restore");
+            _compass     = root.Q("btn-compass");
 
             // A pan that starts on the handle also ends as a click; ignore clicks where the pointer moved.
             var handle = root.Q<Button>("btn-drawer-handle");
@@ -113,6 +117,30 @@ namespace MobileIdleBuilder
                 dlg.Fill(_dialogueBox, frame);
                 _dialogueBox?.EnableInClassList("dialogue-box--docked", dlg.Where != PanelDock.Side.None);
             }
+
+            // A landscape side sheet covers the right edge where the compass sits (it was on the Research panel's
+            // Biology tab and the Builder's Special tab): move it onto the map just left of the sheet. Portrait
+            // bottom sheets start below it, so it stays put there.
+            float compassRight = sized ? CompassRightBeside(frame, rect) : float.NaN;
+            if (_compass != null && !SameInset(compassRight, _compassRight))
+            {
+                _compassRight = compassRight;
+                if (float.IsNaN(compassRight)) _compass.style.right = StyleKeyword.Null;
+                else _compass.style.right = compassRight;
+            }
         }
+
+        /// <summary>
+        /// The compass's right inset beside an open side sheet (<paramref name="panel"/> docks on the left of the
+        /// map), or NaN to leave it at its USS place: no panel, a bottom sheet, or no room beside the sheet.
+        /// </summary>
+        internal static float CompassRightBeside(Vector2 frame, Rect panel)
+        {
+            var dock = PanelDock.For(frame, panel, TopBarHeight, CompassSize, CompassSize + CompassGap);
+            if (dock.Where != PanelDock.Side.Left) return float.NaN;
+            return frame.x - panel.xMin + CompassGap;
+        }
+
+        static bool SameInset(float a, float b) => float.IsNaN(a) ? float.IsNaN(b) : !float.IsNaN(b) && Mathf.Abs(a - b) < 0.5f;
     }
 }

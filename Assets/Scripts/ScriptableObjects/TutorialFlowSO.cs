@@ -151,6 +151,12 @@ namespace MobileIdleBuilder
     {
         public string id;
         public string firstStepId;
+        /// <summary>
+        /// A building the chapter's steps work on (BuildingSO.buildingId; -1 = none). A catch-up only replays the
+        /// chapter when the saved site has one: the Water Cycle chapter on an empty post-prestige site asked for a
+        /// Storage on a stream that was not there.
+        /// </summary>
+        public int requiresBuildingId = -1;
     }
 
     [Serializable]

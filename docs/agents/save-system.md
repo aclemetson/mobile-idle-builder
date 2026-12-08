@@ -93,7 +93,7 @@ One save per UGS player. A device only shares a save with another device when bo
 
 ## World tutorial chapters
 
-- `WorldTutorialSaveData.chapters` lists the chapter ids (`TutorialFlowSO.chapters`, from `world_tutorials[].chapters`) the player has reached; null in older saves. `TutorialFlows.Store` adds a chapter once the step index reaches its first step (or the flow is done); `TutorialFlows.Load` sends a player whose progress is past a chapter's first step without it recorded back to that step (`CatchUpStep`). Add a chapter whenever new steps go into a world tutorial that players may already have passed.
+- `WorldTutorialSaveData.chapters` lists the chapter ids (`TutorialFlowSO.chapters`, from `world_tutorials[].chapters`) the player has reached; null in older saves. `TutorialFlows.Store` adds a chapter once the step index reaches its first step (or the flow is done); `TutorialFlows.Load` sends a player whose progress is past a chapter's first step without it recorded back to that step (`CatchUpStep`). A chapter with `requires_building` (`TutorialChapter.requiresBuildingId`) only catches up when the saved active site has that building (`TutorialFlows.ActiveGridHas`): the Water Cycle chapter needs a `spring`, because an empty post-prestige Chemistry site has no stream for its Storage step. Add a chapter whenever new steps go into a world tutorial that players may already have passed.
 
 ## Storage loops (chem cycles)
 

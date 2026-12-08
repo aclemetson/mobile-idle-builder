@@ -33,6 +33,24 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(1170 - panel.xMin + PanelDock.Gap, dock.RightInset(Landscape), 0.01f);
         }
 
+        // ── The compass beside a side sheet (2026-12-08: it sat on the Research and Builder tabs in landscape) ──
+
+        [Test]
+        public void Compass_MovesLeftOfALandscapeSideSheet()
+        {
+            var panel = new Rect(1170 * 0.4f, 60, 1170 * 0.6f, 460);
+            float right = DrawerSubController.CompassRightBeside(Landscape, panel);
+            Assert.AreEqual(1170 - panel.xMin + 12f, right, 0.01f);
+            Assert.LessOrEqual(1170 - right, panel.xMin, "the compass's right edge is clear of the panel");
+        }
+
+        [Test]
+        public void Compass_StaysPut_ForAPortraitBottomSheet()
+        {
+            var panel = new Rect(0, 1120 * 0.35f, 540, 1120 * 0.65f);
+            Assert.IsNaN(DrawerSubController.CompassRightBeside(Portrait, panel));
+        }
+
         [Test]
         public void NoRoom_KeepsTheNormalPlace()
         {

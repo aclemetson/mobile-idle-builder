@@ -49,7 +49,7 @@ namespace MobileIdleBuilder
                 ts.IsActive         = !done && count > 0;
                 ts.CurrentStepIndex = done ? count : IndexOf(flow, slot?.currentStepId);
                 // A chapter added after this player passed that point (or finished): go back and run it.
-                int catchUp = CatchUpStep(flow, slot, ts.CurrentStepIndex);
+                int catchUp = CatchUpStep(flow, slot, ts.CurrentStepIndex, id => ActiveGridHas(save, id));
                 if (catchUp >= 0)
                 {
                     ts.IsActive         = true;
@@ -95,9 +95,12 @@ namespace MobileIdleBuilder
         /// <summary>
         /// The first step of the earliest chapter this player skipped: their progress (<paramref name="savedIndex"/>,
         /// the flow's length when done) is past its first step and the slot has not recorded it. -1 = none.
-        /// A player with no slot yet starts from the beginning and meets every chapter in order.
+        /// A player with no slot yet starts from the beginning and meets every chapter in order. A chapter that needs a
+        /// building (<see cref="TutorialChapter.requiresBuildingId"/>) is skipped while <paramref name="hasBuilding"/>
+        /// says the site has none: its steps would point at things that are not there.
         /// </summary>
-        public static int CatchUpStep(TutorialFlowSO flow, WorldTutorialSaveData slot, int savedIndex)
+        public static int CatchUpStep(TutorialFlowSO flow, WorldTutorialSaveData slot, int savedIndex,
+                                      System.Func<int, bool> hasBuilding = null)
         {
             if (flow?.chapters == null || slot == null) return -1;
             foreach (var ch in flow.chapters)
@@ -105,9 +108,24 @@ namespace MobileIdleBuilder
                 int first = ExactIndexOf(flow, ch?.firstStepId);
                 if (first < 0) continue;
                 if (slot.chapters != null && slot.chapters.Contains(ch.id)) continue;
+                if (ch.requiresBuildingId >= 0 && hasBuilding != null && !hasBuilding(ch.requiresBuildingId)) continue;
                 if (savedIndex > first) return first;
             }
             return -1;
+        }
+
+        /// <summary>True when the save's active site has a building of <paramref name="buildingId"/>. Reads only.</summary>
+        internal static bool ActiveGridHas(SaveData save, int buildingId)
+        {
+            var run = save?.currentRun;
+            if (run == null) return false;
+            var grid = run.grids != null && run.activeSiteIndex >= 0 && run.activeSiteIndex < run.grids.Count
+                ? run.grids[run.activeSiteIndex]
+                : run.grid;
+            if (grid?.buildings == null) return false;
+            foreach (var b in grid.buildings)
+                if (b != null && b.buildingId == buildingId) return true;
+            return false;
         }
 
         static int ExactIndexOf(TutorialFlowSO flow, string stepId)
