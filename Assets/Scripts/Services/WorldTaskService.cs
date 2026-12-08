@@ -103,7 +103,7 @@ namespace MobileIdleBuilder
             if (buffer.Length == 0) return;
 
             // Every unfinished task set delivered in this world counts what reaches its Demon (Physics feeds the
-            // Chemistry gate, Biology feeds Metallurgy's, Metallurgy feeds Engineering's).
+            // Chemistry gate, Biology feeds Engineering's).
             string here = WorldGate.ActiveWorldId();
             foreach (var tasks in WorldTasks.All)
             {

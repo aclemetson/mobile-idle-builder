@@ -6,7 +6,7 @@ using UnityEngine;
 namespace MobileIdleBuilder.Tests
 {
     /// <summary>
-    /// c13: Metallurgy and Engineering (the crew worlds) are hidden unless <c>engineering.enabled</c> is on.
+    /// c13: Engineering (the one crew world since C2a) is hidden unless <c>engineering.enabled</c> is on.
     /// The pure rules are tested with the flag passed in; WorldTasks reads it through the test override.
     /// </summary>
     [TestFixture]
@@ -41,9 +41,7 @@ namespace MobileIdleBuilder.Tests
             return t;
         }
 
-        [TestCase(WorldGate.Metallurgy,  false, true)]
         [TestCase(WorldGate.Engineering, false, true)]
-        [TestCase(WorldGate.Metallurgy,  true,  false)]
         [TestCase(WorldGate.Engineering, true,  false)]
         [TestCase(WorldGate.Physics,     false, false)]
         [TestCase(WorldGate.Chemistry,   false, false)]
@@ -53,21 +51,30 @@ namespace MobileIdleBuilder.Tests
         public void IsHidden_TruthTable(string world, bool crewEnabled, bool hidden) =>
             Assert.AreEqual(hidden, WorldGate.IsHidden(world, crewEnabled));
 
+        [TestCase(WorldGate.Engineering, true)]
+        [TestCase(WorldGate.Physics,     false)]
+        [TestCase(WorldGate.Chemistry,   false)]
+        [TestCase(WorldGate.Biology,     false)]
+        [TestCase("",                    false)]
+        [TestCase(null,                  false)]
+        public void IsCrewWorld_OnlyEngineering(string world, bool crew) =>
+            Assert.AreEqual(crew, WorldGate.IsCrewWorld(world));
+
         [Test]
         public void IsHidden_ReadsTheFlag()
         {
             FeatureFlags.EngineeringEnabledOverride = false;
-            Assert.IsTrue(WorldGate.IsHidden(WorldGate.Metallurgy));
+            Assert.IsTrue(WorldGate.IsHidden(WorldGate.Engineering));
             FeatureFlags.EngineeringEnabledOverride = true;
-            Assert.IsFalse(WorldGate.IsHidden(WorldGate.Metallurgy));
+            Assert.IsFalse(WorldGate.IsHidden(WorldGate.Engineering));
         }
 
         [Test]
         public void Editor_SeesTheCrewWorlds_WithoutAnOverride()
         {
             FeatureFlags.EngineeringEnabledOverride = null;
-            Assert.IsTrue(FeatureFlags.EngineeringEnabled, "the Editor always shows the crew worlds");
-            Assert.IsFalse(WorldGate.IsHidden(WorldGate.Metallurgy));
+            Assert.IsTrue(FeatureFlags.EngineeringEnabled, "the Editor always shows the crew world");
+            Assert.IsFalse(WorldGate.IsHidden(WorldGate.Engineering));
         }
 
         [Test]
@@ -81,25 +88,23 @@ namespace MobileIdleBuilder.Tests
         public void WorldTasksAll_DropsHiddenWorlds_WhenOff_AndKeepsThemWhenOn()
         {
             var chem = Tasks(WorldGate.Chemistry, WorldGate.Physics);
-            var metal = Tasks(WorldGate.Metallurgy, WorldGate.Biology);
-            var eng = Tasks(WorldGate.Engineering, WorldGate.Metallurgy);
-            WorldTasks.All = new[] { chem, metal, eng };
+            var eng = Tasks(WorldGate.Engineering, WorldGate.Biology);
+            WorldTasks.All = new[] { chem, eng };
 
             FeatureFlags.EngineeringEnabledOverride = false;
             CollectionAssert.AreEqual(new[] { chem }, WorldTasks.All);
-            Assert.IsNull(WorldTasks.For(WorldGate.Metallurgy));
             Assert.IsNull(WorldTasks.For(WorldGate.Engineering));
             Assert.AreSame(chem, WorldTasks.For(WorldGate.Chemistry));
 
             FeatureFlags.EngineeringEnabledOverride = true;
-            CollectionAssert.AreEqual(new[] { chem, metal, eng }, WorldTasks.All);
-            Assert.AreSame(metal, WorldTasks.For(WorldGate.Metallurgy));
+            CollectionAssert.AreEqual(new[] { chem, eng }, WorldTasks.All);
+            Assert.AreSame(eng, WorldTasks.For(WorldGate.Engineering));
         }
 
         [Test]
         public void WorldTasksAll_IsTheSameArrayOnRepeatReads()
         {
-            WorldTasks.All = new[] { Tasks(WorldGate.Chemistry, WorldGate.Physics), Tasks(WorldGate.Metallurgy, WorldGate.Biology) };
+            WorldTasks.All = new[] { Tasks(WorldGate.Chemistry, WorldGate.Physics), Tasks(WorldGate.Engineering, WorldGate.Biology) };
             FeatureFlags.EngineeringEnabledOverride = false;
             var first = WorldTasks.All;
             Assert.AreSame(first, WorldTasks.All, "filtered copy is cached");
@@ -114,48 +119,48 @@ namespace MobileIdleBuilder.Tests
         public void Focus_NeverReturnsAHiddenWorldsTasks()
         {
             var chem = Tasks(WorldGate.Chemistry, WorldGate.Physics);
-            var metal = Tasks(WorldGate.Metallurgy, WorldGate.Biology);
+            var eng = Tasks(WorldGate.Engineering, WorldGate.Biology);
             WorldTasks.Data = chem;
-            WorldTasks.All = new[] { chem, metal };
+            WorldTasks.All = new[] { chem, eng };
             FeatureFlags.EngineeringEnabledOverride = false;
-            Assert.AreSame(chem, WorldTasks.Focus(new SaveData(), WorldGate.Biology), "no Path to Metallurgy strip in Biology");
+            Assert.AreSame(chem, WorldTasks.Focus(new SaveData(), WorldGate.Biology), "no Path to Engineering strip in Biology");
             FeatureFlags.EngineeringEnabledOverride = true;
-            Assert.AreSame(metal, WorldTasks.Focus(new SaveData(), WorldGate.Biology));
+            Assert.AreSame(eng, WorldTasks.Focus(new SaveData(), WorldGate.Biology));
         }
 
         [Test]
         public void IsUnlockedAndPrereqsMet_AreUnchanged()
         {
-            var metal = ScriptableObject.CreateInstance<WorldSO>(); _made.Add(metal);
-            metal.id = WorldGate.Metallurgy;
-            var worlds = new[] { ScriptableObject.CreateInstance<WorldSO>(), metal };
+            var crewWorld = ScriptableObject.CreateInstance<WorldSO>(); _made.Add(crewWorld);
+            crewWorld.id = WorldGate.Engineering;
+            var worlds = new[] { ScriptableObject.CreateInstance<WorldSO>(), crewWorld };
             _made.Add(worlds[0]);
             worlds[0].id = WorldGate.Physics;
-            var save = new SaveData { unlockedWorlds = new List<string> { WorldGate.Metallurgy } };
+            var save = new SaveData { unlockedWorlds = new List<string> { WorldGate.Engineering } };
 
             foreach (bool crew in new[] { false, true })
             {
                 FeatureFlags.EngineeringEnabledOverride = crew;
                 Assert.IsTrue(WorldService.IsUnlocked(save, worlds, 0));
                 Assert.IsTrue(WorldService.IsUnlocked(save, worlds, 1), "the pure rule ignores hiding");
-                Assert.IsTrue(WorldService.PrereqsMet(save, metal), "no gate, no prereqs: unchanged");
+                Assert.IsTrue(WorldService.PrereqsMet(save, crewWorld), "no gate, no prereqs: unchanged");
             }
         }
 
         [Test]
         public void ResearchHidden_ByTabOrRequiredWorld()
         {
-            var inMetal = ScriptableObject.CreateInstance<ResearchSO>(); _made.Add(inMetal);
-            inMetal.id = "a"; inMetal.world = WorldGate.Metallurgy; inMetal.requiredWorld = WorldGate.Metallurgy;
+            var inCrew = ScriptableObject.CreateInstance<ResearchSO>(); _made.Add(inCrew);
+            inCrew.id = "a"; inCrew.world = WorldGate.Engineering; inCrew.requiredWorld = WorldGate.Engineering;
             var needsEng = ScriptableObject.CreateInstance<ResearchSO>(); _made.Add(needsEng);
             needsEng.id = "b"; needsEng.requiredWorld = WorldGate.Engineering;
             var physics = ScriptableObject.CreateInstance<ResearchSO>(); _made.Add(physics);
             physics.id = "c";
 
-            Assert.IsTrue(WorldGate.ResearchHidden(inMetal, false));
+            Assert.IsTrue(WorldGate.ResearchHidden(inCrew, false));
             Assert.IsTrue(WorldGate.ResearchHidden(needsEng, false));
             Assert.IsFalse(WorldGate.ResearchHidden(physics, false));
-            Assert.IsFalse(WorldGate.ResearchHidden(inMetal, true));
+            Assert.IsFalse(WorldGate.ResearchHidden(inCrew, true));
             Assert.IsFalse(WorldGate.ResearchHidden(null, false));
         }
 
@@ -163,11 +168,11 @@ namespace MobileIdleBuilder.Tests
         public void ResearchPanel_DoesNotShowHiddenResearch()
         {
             var r = ScriptableObject.CreateInstance<ResearchSO>(); _made.Add(r);
-            r.id = "forge"; r.world = WorldGate.Metallurgy; r.requiredWorld = WorldGate.Metallurgy;
+            r.id = "forge"; r.world = WorldGate.Engineering; r.requiredWorld = WorldGate.Engineering;
             FeatureFlags.EngineeringEnabledOverride = false;
-            Assert.IsFalse(ResearchPanelSubController.Shows(r, WorldGate.Metallurgy, ResearchTrack.Main, false, null));
+            Assert.IsFalse(ResearchPanelSubController.Shows(r, WorldGate.Engineering, ResearchTrack.Main, false, null));
             FeatureFlags.EngineeringEnabledOverride = true;
-            Assert.IsTrue(ResearchPanelSubController.Shows(r, WorldGate.Metallurgy, ResearchTrack.Main, false, null));
+            Assert.IsTrue(ResearchPanelSubController.Shows(r, WorldGate.Engineering, ResearchTrack.Main, false, null));
         }
 
         [Test]

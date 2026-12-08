@@ -41,7 +41,7 @@ namespace MobileIdleBuilder
 
         /// <summary>
         /// Every visible world's delivery tasks: the Chemistry gate (<see cref="Data"/>) first, then the others
-        /// (Resources/WorldTaskSets, game_data.json <c>more_world_tasks</c>; Metallurgy and Engineering, 2026-11-23).
+        /// (Resources/WorldTaskSets, game_data.json <c>more_world_tasks</c>; Engineering, 2026-11-23).
         /// Sets of a hidden world (<see cref="WorldGate.IsHidden(string)"/>) are left out. Cached: no allocation on
         /// repeat reads; the filtered copy is rebuilt only when the loaded sets change.
         /// </summary>

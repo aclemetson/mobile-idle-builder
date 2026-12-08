@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 981af5c3da3ff194dbbacff74738f3b0, type: 3}
   m_Name: tutorial_metallurgy
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.TutorialFlowSO
-  worldId: world_metallurgy
-  completionMessage: Metallurgy tutorial complete. The foundry is yours.
+  worldId: world_engineering
+  completionMessage: Engineering tutorial complete. The foundry is yours.
   steps:
   - id: met_welcome
     hintText: 

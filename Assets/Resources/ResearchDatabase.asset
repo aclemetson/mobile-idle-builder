@@ -145,10 +145,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: f55427010a2639d4e8ca8eb5c3a65887, type: 2}
   - {fileID: 11400000, guid: b6513f89a9b9be94982c83a77d8734b0, type: 2}
   - {fileID: 11400000, guid: bcc7cac21aeab4b448ae827bd52b4d7b, type: 2}
-  - {fileID: 11400000, guid: bcf43ffc2bce7634daa526b4f2b42eda, type: 2}
-  - {fileID: 11400000, guid: 6684c65e19e879d40be52733653bea08, type: 2}
-  - {fileID: 11400000, guid: 01832f518a5546e4abdc41c28c6db91a, type: 2}
-  - {fileID: 11400000, guid: bce1a345893b53f4289feb844fc4f024, type: 2}
   - {fileID: 11400000, guid: f5335620435223a4aae20c85e099108d, type: 2}
   - {fileID: 11400000, guid: 9235142f0156ecd4a88286ae51a5045b, type: 2}
   - {fileID: 11400000, guid: c65d3a574369e884a8f90fd2de52886e, type: 2}
@@ -677,7 +673,7 @@ MonoBehaviour:
     targetHours: 10
     anchor: 0
     description: Circuit boards, quantum processors and plasma containment, from
-      Metallurgy's materials.
+      the ore-to-metamaterial chain.
     startPrestigeCount: 25
     startPrestigeCurrencyEarned: 11000
     startEntropy: 523000000

@@ -19,7 +19,7 @@ MonoBehaviour:
   branch: 5
   prerequisites:
   - {fileID: 11400000, guid: 5581ddecfcedf6b41bb0ef954cadf54f, type: 2}
-  depthInTree: 8
+  depthInTree: 5
   block: bio_cells
   treeX: -1
   treeY: -1

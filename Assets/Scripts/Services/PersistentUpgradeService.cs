@@ -216,10 +216,10 @@ namespace MobileIdleBuilder
                        4200, 5500, 7200, 9400, 12000 }, null, WorldGate.Biology, tier: 4),
             new UpgradeDef(
                 "furnace_heat", "Furnace Heat",
-                "Metallurgy buildings smelt 15% faster per level.",
+                "Engineering buildings work 15% faster per level.",
                 UpgradeEffectType.WorldCraftSpeed, 0.15f, 15,
                 new[]{ 220, 310, 440, 610, 850, 1200, 1700, 2400, 3100, 4000,
-                       5200, 6800, 8800, 11000, 14000 }, null, WorldGate.Metallurgy, tier: 5),
+                       5200, 6800, 8800, 11000, 14000 }, null, WorldGate.Engineering, tier: 5),
             new UpgradeDef(
                 "precision", "Precision",
                 "Engineering buildings produce +10% more output per level.",

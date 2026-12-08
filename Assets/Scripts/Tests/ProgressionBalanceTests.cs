@@ -101,7 +101,7 @@ namespace MobileIdleBuilder.Tests
         public void EarningRate_ClimbsAfterTheTutorial_NoRecipeOutEarnsItsUnlock()
         {
             // A raw collect recipe earns about the wage of its research, so a mine cannot out-earn the chain it opens
-            // (#332). Since 2026-11-23 metals are mined as ores in Metallurgy (scripts/economy_plan.py prices them).
+            // (#332). Since 2026-11-23 metals are mined as ores in Engineering (scripts/economy_plan.py prices them).
             var byId = _gd.recipes.ToDictionary(r => r.id);
             Assert.IsFalse(byId.ContainsKey("collect_iron"), "Chemistry no longer mines Physics metals");
             foreach (var id in new[] { "collect_hematite", "collect_chalcopyrite", "collect_bauxite" })

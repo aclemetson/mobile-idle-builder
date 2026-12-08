@@ -23,8 +23,8 @@ MonoBehaviour:
   block: metallurgy_advanced
   treeX: -1
   treeY: -1
-  requiredWorld: world_metallurgy
-  world: world_metallurgy
+  requiredWorld: world_engineering
+  world: world_engineering
   track: 0
   requiredUpgrades:
   - upgradeId: furnace_heat
@@ -44,6 +44,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 2a9cbaca2f12ce249acb2300ace3a5e3, type: 2}
   unlocksBuildings: []
   unlocksGridExpansion: 0
-  unlocksResearch: []
+  unlocksResearch:
+  - {fileID: 11400000, guid: 407758744366c814d991e87b6a1dd0c1, type: 2}
   resetsOnPrestige: 1
   codexEntry: Metamaterials

@@ -84,8 +84,8 @@ namespace MobileIdleBuilder.Tests
                 foreach (var d in field.drops) Assert.IsNotNull(d.item, $"{ef} has an unresolved drop");
             }
             Assert.IsFalse(byField.ContainsKey("element_field_light"), "the atom seam is retired");
-            Assert.IsFalse(byField.ContainsKey("element_field_metal"), "metals are mined in Metallurgy now");
-            Assert.IsFalse(byField.ContainsKey("element_field_mineral"), "silica is quartz sand in Metallurgy now");
+            Assert.IsFalse(byField.ContainsKey("element_field_metal"), "metals are mined in Engineering now");
+            Assert.IsFalse(byField.ContainsKey("element_field_mineral"), "silica is quartz sand in Engineering now");
         }
 
         [Test]
@@ -198,12 +198,12 @@ namespace MobileIdleBuilder.Tests
 
             BuildingSO Find(string id) => System.Array.Find(bdb.allBuildings, b => b != null && b.id == id);
 
-            // 2026-11-23 phase 3: the Metal Harvester mines ores in Metallurgy.
+            // 2026-11-23 phase 3: the Metal Harvester mines ores in Engineering.
             var metal = Find("metal_harvester");
             Assert.IsNotNull(metal, "metal_harvester missing");
             CollectionAssert.Contains(metal.compatibleFields, "Ore", "metal_harvester places on Ore fields");
             Assert.AreEqual("ore_prospecting", metal.requiredResearch?.id, "metal_harvester gated by Ore Prospecting");
-            Assert.AreEqual(WorldGate.Metallurgy, metal.world);
+            Assert.AreEqual(WorldGate.Engineering, metal.world);
 
             Assert.AreEqual("carbonyl_chemistry", Find("catalytic_reactor")?.requiredResearch?.id, "the Catalytic Reactor opens with formaldehyde");
             Assert.AreEqual("hydrocarbons", Find("organic_synthesizer")?.requiredResearch?.id, "the Organic Synthesizer opens with ethylene");

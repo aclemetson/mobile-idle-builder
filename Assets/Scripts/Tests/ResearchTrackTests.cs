@@ -27,7 +27,6 @@ namespace MobileIdleBuilder.Tests
             // P6 (2026-12-02): one Grid Expansion line per world.
             ["expansion_chemistry"]   = Enumerable.Range(1, 4).Select(n => "grid_expansion_chemistry_" + n).ToArray(),
             ["expansion_biology"]     = Enumerable.Range(1, 4).Select(n => "grid_expansion_biology_" + n).ToArray(),
-            ["expansion_metallurgy"]  = Enumerable.Range(1, 4).Select(n => "grid_expansion_metallurgy_" + n).ToArray(),
             ["expansion_engineering"] = Enumerable.Range(1, 4).Select(n => "grid_expansion_engineering_" + n).ToArray(),
             ["atp_reserves"]          = Enumerable.Range(1, 5).Select(n => "atp_reserves_" + n).ToArray(),
             ["fusion_stacking"]       = Enumerable.Range(1, 4).Select(n => "fusion_stacking_" + n).ToArray(),   // lattice L3
@@ -75,7 +74,7 @@ namespace MobileIdleBuilder.Tests
         {
             var tagged = _research.Where(r => r.track == ResearchTrack.Improvement).Select(r => r.id).OrderBy(x => x);
             CollectionAssert.AreEqual(Improvements.OrderBy(x => x), tagged);
-            Assert.AreEqual(68, tagged.Count(), "35 + 4 world Grid Expansion lines of 4 (P6) + 5 ATP Reserves + 3 stacking lines of 4");
+            Assert.AreEqual(64, tagged.Count(), "35 + 3 world Grid Expansion lines of 4 (P6; Engineering is the one crew world since C2a) + 5 ATP Reserves + 3 stacking lines of 4");
         }
 
         [Test]

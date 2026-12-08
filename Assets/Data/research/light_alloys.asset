@@ -23,8 +23,8 @@ MonoBehaviour:
   block: metallurgy_alloys
   treeX: -1
   treeY: -1
-  requiredWorld: world_metallurgy
-  world: world_metallurgy
+  requiredWorld: world_engineering
+  world: world_engineering
   track: 0
   requiredUpgrades:
   - upgradeId: furnace_heat

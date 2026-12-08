@@ -104,6 +104,9 @@ namespace MobileIdleBuilder
         // (which refunds them and clears them); remove them after global launch (2027-05-27).
         // managerRefundPending: ✦ refunded and not yet announced (the one-time notice clears it).
         public long managerRefundPending;
+        /// <summary>C2a crew-world reset applied (<see cref="CrewWorldReset.Version"/>): Metallurgy folded into Engineering,
+        /// testers' progress in either world reset once. 0 = not yet.</summary>
+        public int crewWorldVersion;
         // Megastructure (Dyson Sphere endgame project) — a meta-progression layer ABOVE prestige.
         // Late-game components take days to craft, so completed stages AND partial contributions both
         // survive prestige (these fields live here, not in currentRun, and PrestigeSystem never clears them).
@@ -116,7 +119,7 @@ namespace MobileIdleBuilder
         public List<string> worldTaskProgressKeys     = new(); // item ids (string numeric), toward the current stage
         public List<int>    worldTaskProgressValues   = new(); // delivered counts, parallel to worldTaskProgressKeys
         public int          worldTaskVersion          = 0;     // 0 = not yet migrated (start stage from prestigeCount)
-        // Delivery tasks of the other worlds (Metallurgy, Engineering: 2026-11-23), one entry per world. The Chemistry
+        // Delivery tasks of the other worlds (Engineering: 2026-11-23), one entry per world. The Chemistry
         // gate keeps the fields above. Survive prestige the same way.
         public List<WorldTaskProgressData> worldTaskSets = new();
         // Research deliveries (Physics lattice L5, ResearchDeliveries): items delivered to the Demon toward a research's

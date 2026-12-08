@@ -145,8 +145,6 @@ MonoBehaviour:
     dialogue: {fileID: 11400000, guid: f9604ebf0d69d2a49908e094f4073f82, type: 2}
   - id: intro_world_biology
     dialogue: {fileID: 11400000, guid: de01fe572e8254a48a1dff034e904cde, type: 2}
-  - id: intro_world_metallurgy
-    dialogue: {fileID: 11400000, guid: 0b7a869a29d5f0b4fa53dd87ed907f11, type: 2}
   - id: bio_tut_welcome
     dialogue: {fileID: 11400000, guid: 47ea028c41c964340902e2be1badd977, type: 2}
   - id: bio_tut_synth
@@ -171,12 +169,6 @@ MonoBehaviour:
     dialogue: {fileID: 11400000, guid: ac67672704dc98a4ead7b1d32fafe92a, type: 2}
   - id: intro_world_engineering
     dialogue: {fileID: 11400000, guid: f486581510f0abe478b7f3298ad5b80a, type: 2}
-  - id: eng_tut_welcome
-    dialogue: {fileID: 11400000, guid: d33bb6b3289875c41807095fe47fadf1, type: 2}
-  - id: eng_tut_fabricator
-    dialogue: {fileID: 11400000, guid: 86493563551b44b4daea4687f61c0d26, type: 2}
-  - id: eng_tut_next
-    dialogue: {fileID: 11400000, guid: b1c58bf371111d543b0decaa3ab59804, type: 2}
   - id: upgrade_complete_context
     dialogue: {fileID: 11400000, guid: 2c2556e84dcc14546a4eba82264a32cc, type: 2}
   - id: post_tutorial_intro
