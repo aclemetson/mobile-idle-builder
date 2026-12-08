@@ -20,6 +20,23 @@ namespace MobileIdleBuilder
         public const string Metallurgy = "world_metallurgy";
         public const string Engineering = "world_engineering";
 
+        /// <summary>
+        /// True when <paramref name="worldId"/> is a crew world (Metallurgy, Engineering) and the
+        /// <c>engineering.enabled</c> flag is off: the world is hidden from the player entirely (task c13).
+        /// </summary>
+        public static bool IsHidden(string worldId) => IsHidden(worldId, FeatureFlags.EngineeringEnabled);
+
+        /// <summary>Pure rule behind <see cref="IsHidden(string)"/>.</summary>
+        public static bool IsHidden(string worldId, bool crewEnabled) =>
+            !crewEnabled && (worldId == Metallurgy || worldId == Engineering);
+
+        /// <summary>True when <paramref name="research"/> belongs to (tab) or needs (requiredWorld) a hidden world.</summary>
+        public static bool ResearchHidden(ResearchSO research) => ResearchHidden(research, FeatureFlags.EngineeringEnabled);
+
+        /// <summary>Pure rule behind <see cref="ResearchHidden(ResearchSO)"/>.</summary>
+        public static bool ResearchHidden(ResearchSO research, bool crewEnabled) =>
+            research != null && (IsHidden(research.world, crewEnabled) || IsHidden(research.requiredWorld, crewEnabled));
+
         /// <summary>True if content that needs <paramref name="worldId"/> is open on this save.</summary>
         public static bool IsOpen(string worldId, IReadOnlyCollection<string> unlockedWorlds)
         {

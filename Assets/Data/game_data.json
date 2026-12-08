@@ -2672,7 +2672,7 @@
     {
       "id": "bio_early_humans",
       "display_name": "Early Humans",
-      "description": "Mammals in a living world become early humans. They carry the way to Metallurgy.",
+      "description": "Mammals in a living world become early humans: the first to make tools.",
       "branch": "Biology",
       "prerequisites": ["ecosystems"],
       "depth_in_tree": 18,
@@ -28902,7 +28902,7 @@
       "lines": [
         { "speaker_name": "The Architect", "text": "Your first glycoprotein: two things you grew, joined into something new. Cells are built this way, one combination at a time.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" },
         { "speaker_name": "The Architect", "text": "Research opens the next pools. Everything you make takes ATP, so add or upgrade harvesters on ATP Springs when buildings have to wait. The lightning button at the top shows who feeds whom.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" },
-        { "speaker_name": "The Architect", "text": "Sell what you make, and the bar at the top counts the way to Metallurgy.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+        { "speaker_name": "The Architect", "text": "Sell what you make: every sale pays for the next research.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
       ]
     },
     {

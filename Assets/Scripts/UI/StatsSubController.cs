@@ -135,7 +135,7 @@ namespace MobileIdleBuilder
             active = ws != null ? ws.ActiveIndex : 0;
             if (ws?.AllWorlds == null) return list;
             for (int i = 0; i < ws.AllWorlds.Count; i++)
-                if (ws.AllWorlds[i] != null && ws.IsUnlocked(i)) list.Add(i);
+                if (ws.AllWorlds[i] != null && ws.IsUnlocked(i) && !WorldGate.IsHidden(ws.AllWorlds[i].id)) list.Add(i);
             return list;
         }
 

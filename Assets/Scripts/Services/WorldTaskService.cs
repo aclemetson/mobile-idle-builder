@@ -56,6 +56,11 @@ namespace MobileIdleBuilder
                 WorldTasks.Migrate(save, Data, SaveManager.Instance.IsNewGame);
                 _migrated = true;
                 _dirty = true;
+
+                string active = WorldGate.ActiveWorldId();
+                if (WorldGate.IsHidden(active))
+                    GameLogger.Warning($"[WorldGate] The save is in '{active}', which is hidden (engineering.enabled is off). " +
+                                       "Set the flag true in this environment's Remote Config.");
             }
 
             DrainDeliveries(save);
