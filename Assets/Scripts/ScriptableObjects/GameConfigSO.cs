@@ -43,6 +43,16 @@ namespace MobileIdleBuilder
         [Tooltip("Items one belt tile holds (1-4). Belt throughput = belt speed (tiles/s) x this.")]
         [Range(1, 4)] public int beltItemsPerTile = 2;
 
+        [Header("Crew world money (C2b)")]
+        [Tooltip("Entropy per $: money_value = base value / this x (1 + depthBonus)^depth; research money cost = entropy cost / this.")]
+        public float crewMoneyScale = 100000f;
+        [Tooltip("Item worth gained per crew chain step.")]
+        public float crewDepthBonus = 0.3f;
+        [Tooltip("$ given once per run the first time the crew world is live.")]
+        public int crewSeedGrant = 2000;
+        [Tooltip("Net worth (entropy) per $ of lifetime money.")]
+        public float crewPrestigeConv = 3000f;
+
         [Header("Building Purchase Scaling")]
         [Tooltip("Each additional placement of the same Tier 1 building costs base × multiplier^(n-1)")]
         public float buildingPurchaseMultiplierT1 = 1.5f;

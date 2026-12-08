@@ -59,6 +59,7 @@ namespace MobileIdleBuilder
 
         private EntityManager _em;
         private EntityQuery _progressQuery;
+        private EntityQuery _moneyQuery;   // crew world money (C2b)
 
         protected override void Awake()
         {
@@ -78,6 +79,7 @@ namespace MobileIdleBuilder
             {
                 _em = world.EntityManager;
                 _progressQuery = _em.CreateEntityQuery(ComponentType.ReadWrite<PlayerProgressData>());
+                _moneyQuery    = MoneyWallet.CreateQuery(_em);
                 _effectsQuery  = _em.CreateEntityQuery(ComponentType.ReadWrite<ResearchEffects>());
                 _effectsReady  = true;
             }
@@ -329,6 +331,9 @@ namespace MobileIdleBuilder
             // player already stuck on it gets it for what they hold (TutorialResearchPolicy).
             if (!TutorialResearchPolicy.CanBuy(research.id, IsUnlocked)) return false;
 
+            // The crew world's research is bought with money (C2b): same prerequisites, other wallet.
+            if (PaysMoney(research)) return MoneyBalance >= EffectiveMoneyCost(research);
+
             long currentEntropy = GetCurrentEntropy();
             long cost           = EffectiveCost(research);
             return currentEntropy >= cost || TutorialResearchPolicy.IsRescue(research.id, currentEntropy, cost);
@@ -344,6 +349,44 @@ namespace MobileIdleBuilder
             float global  = PersistentUpgradeService.Instance?.GetEffect(UpgradeEffectType.GlobalResearchDiscount) ?? 0f;
             return ResearchCost.Effective(research.costBaseCurrency, global);
         }
+
+        /// <summary>True for research of the crew world (its tab or its required world): bought with money, always.</summary>
+        public static bool IsCrewResearch(ResearchSO research) =>
+            research != null && (WorldGate.IsCrewWorld(research.world) || WorldGate.IsCrewWorld(research.requiredWorld));
+
+        /// <summary>
+        /// True when buying <paramref name="research"/> costs money: crew research only, wherever it is bought. The
+        /// currency follows the research's world, not the live one: other worlds' research stays on entropy even while
+        /// the crew world is live (pricing it at cost / crew_money_scale made it nearly free).
+        /// </summary>
+        public bool PaysMoney(ResearchSO research) => IsCrewResearch(research);
+
+        /// <summary>True while the crew world is the live world.</summary>
+        public bool CrewLive => _effectsReady && MoneyWallet.IsLive(_moneyQuery);
+
+        /// <summary>$ held (0 before ECS is up).</summary>
+        public double MoneyBalance => _effectsReady ? MoneyWallet.Balance(_moneyQuery) : 0d;
+
+        /// <summary>
+        /// The research's price in $: its <c>moneyCost</c> (cost / crew_money_scale, scripts/crew_money.py), less the
+        /// Memory Resonance discount as for entropy.
+        /// </summary>
+        public long EffectiveMoneyCost(ResearchSO research)
+        {
+            if (research == null) return 0;
+            float global = PersistentUpgradeService.Instance?.GetEffect(UpgradeEffectType.GlobalResearchDiscount) ?? 0f;
+            // moneyCost is the price as given (scripts/crew_money.py); 0 = free (Ore Prospecting: the sim starts with it).
+            return ResearchCost.Effective(System.Math.Max(0L, research.moneyCost), global);
+        }
+
+        /// <summary>The price to show on a card or tree node: "$12k" for money, "◈ 12k" for entropy.</summary>
+        public string CostText(ResearchSO research) =>
+            PaysMoney(research) ? MoneyFormat.Format(EffectiveMoneyCost(research))
+                                : "◈ " + HudText.ShortNumber(EffectiveCost(research));
+
+        /// <summary>True when the player holds the price in the currency <see cref="PaysMoney"/> picks (greyed-button check).</summary>
+        public bool CanAffordCost(ResearchSO research) =>
+            PaysMoney(research) ? MoneyBalance >= EffectiveMoneyCost(research) : GetCurrentEntropy() >= EffectiveCost(research);
 
         /// <summary>Research Overdrive's largest timer cut: 15 levels of 5% (#641; was -50% at 10 levels).</summary>
         public const float MaxTimerCut = 0.75f;
@@ -377,11 +420,20 @@ namespace MobileIdleBuilder
             if (research == null || LabsFull || !CanPurchase(research)) return;
 
             // Check-and-spend in one step; CanPurchase already confirmed the balance.
-            long cost = EffectiveCost(research);
-            if (TutorialResearchPolicy.IsRescue(research.id, GetCurrentEntropy(), cost))
-                cost = EntropyWallet.SpendUpTo(_progressQuery, cost, research.costBaseCurrency);
-            else if (!EntropyWallet.TrySpend(_progressQuery, cost, research.costBaseCurrency)) return;
-            AchievementService.Instance?.NotifyEntropySpent(cost);
+            if (PaysMoney(research))
+            {
+                // Crew world: money through the one spend helper (C2b). No entropy achievement tick for dollars.
+                if (!MoneyWallet.Spend(_progressQuery, _moneyQuery, EffectiveCost(research), research.costBaseCurrency,
+                                       EffectiveMoneyCost(research), forceMoney: true)) return;
+            }
+            else
+            {
+                long cost = EffectiveCost(research);
+                if (TutorialResearchPolicy.IsRescue(research.id, GetCurrentEntropy(), cost))
+                    cost = EntropyWallet.SpendUpTo(_progressQuery, cost, research.costBaseCurrency);
+                else if (!EntropyWallet.TrySpend(_progressQuery, cost, research.costBaseCurrency)) return;
+                AchievementService.Instance?.NotifyEntropySpent(cost);
+            }
 
             int effective = EffectiveDurationSeconds(research);
             if (effective <= 0)

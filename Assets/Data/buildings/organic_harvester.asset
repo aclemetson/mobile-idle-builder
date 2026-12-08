@@ -62,6 +62,7 @@ MonoBehaviour:
   fieldLayout: []
   world: world_biology
   entropyCost: 500000
+  moneyCost: 0
   baseMaxOutputItems: 20
   baseMaxInputItemsPerSlot: 0
   upgradeLevels:

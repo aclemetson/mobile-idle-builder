@@ -36,5 +36,6 @@ MonoBehaviour:
     makes it the backbone of life. Also exists as graphite, diamond, and graphene.
   codexUnlocked: 0
   baseSellValue: 400
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

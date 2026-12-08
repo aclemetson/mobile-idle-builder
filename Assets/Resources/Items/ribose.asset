@@ -35,5 +35,6 @@ MonoBehaviour:
   codexEntry: The five-carbon sugar in RNA and ATP.
   codexUnlocked: 0
   baseSellValue: 31500
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

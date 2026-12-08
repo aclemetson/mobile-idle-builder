@@ -68,6 +68,7 @@ MonoBehaviour:
   fieldLayout: []
   world: world_chemistry
   entropyCost: 50000
+  moneyCost: 0
   baseMaxOutputItems: 20
   baseMaxInputItemsPerSlot: 30
   upgradeLevels:

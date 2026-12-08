@@ -29,6 +29,10 @@ MonoBehaviour:
   idleAbsoluteMaxSeconds: 43200
   idleBaseCollectionRate: 0.2
   beltItemsPerTile: 2
+  crewMoneyScale: 100000
+  crewDepthBonus: 0.3
+  crewSeedGrant: 2000
+  crewPrestigeConv: 3000
   buildingPurchaseMultiplierT1: 1.5
   buildingPurchaseMultiplierT2: 1.4
   buildingPurchaseMultiplierT3Plus: 1.3

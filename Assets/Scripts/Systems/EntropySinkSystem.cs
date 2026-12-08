@@ -22,6 +22,10 @@ namespace MobileIdleBuilder
             state.RequireForUpdate<EntropySinkTag>();
             state.RequireForUpdate<PlayerProgressData>();
 
+            // The crew world's money (C2b); created here so it exists before the first sale, read through TryGetSingleton.
+            using (var q = state.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<CrewMoney>()))
+                if (q.IsEmpty) state.EntityManager.CreateEntity(typeof(CrewMoney));
+
             // What the Demon consumed, for the world delivery tasks (WorldTaskService drains it each frame).
             var log = state.EntityManager.CreateEntity(typeof(DemonDeliveryLog));
             state.EntityManager.AddBuffer<DemonDelivery>(log);
@@ -39,6 +43,8 @@ namespace MobileIdleBuilder
         {
             SystemAPI.TryGetSingleton<ItemValueTable>(out var prices);   // default (not created) = 1 per item
             double exact = 0;
+            double exactMoney = 0;   // $ for the same items while the crew world is live (C2b)
+            bool crewLive = SystemAPI.TryGetSingleton<CrewMoney>(out var crew) && crew.Live != 0;
             // Cyclotron Kick boost (1 when none is running).
             float boost = SystemAPI.TryGetSingleton<EntropyIncomeBoost>(out var eb) && eb.Mult > 0f ? eb.Mult : 1f;
             // Speed burst: items arrive faster, so "unboosted" income (Entropy Surge pricing) takes the clock back out.
@@ -66,6 +72,7 @@ namespace MobileIdleBuilder
                     float sellValue = prices.Demon(itemID);   // base (1 when none) x tournament stars
 
                     exact += (double)sellValue * quantity * boost;
+                    exactMoney += (double)prices.Money(itemID) * quantity;   // stars and Appraisal ride the table; no Cyclotron boost
                     burned += quantity;
                     if (logging) deliveries.Add(new DemonDelivery { ItemID = itemID, Quantity = quantity });
                 }
@@ -75,6 +82,17 @@ namespace MobileIdleBuilder
                 // Placed sinks count what they burn so their structure can react (CalorimeterStructure).
                 if (burned > 0 && SystemAPI.HasComponent<SinkActivity>(entity))
                     SystemAPI.GetComponentRW<SinkActivity>(entity).ValueRW.Burned += burned;
+            }
+
+            // The crew world's Demon sells for money, not entropy. Delivery logging above is unchanged, so the world tasks still count.
+            if (crewLive)
+            {
+                if (exactMoney <= 0d) return;
+                var cm = SystemAPI.GetSingleton<CrewMoney>();
+                cm.Money    += exactMoney;     // = MoneyWallet.Earn, inlined for Burst
+                cm.Lifetime += exactMoney;
+                SystemAPI.SetSingleton(cm);
+                return;
             }
 
             if (exact <= 0) return;

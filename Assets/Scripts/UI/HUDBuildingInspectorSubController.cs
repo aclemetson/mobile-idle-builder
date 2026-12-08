@@ -35,6 +35,7 @@ namespace MobileIdleBuilder
 
         private EntityManager              _em;
         private EntityQuery                _playerQuery;
+        private EntityQuery                _moneyQuery;   // crew world money (C2b)
         private EntityQuery                _inventoryQuery;
         private bool                       _ecsReady;
         private BuildingPlacementController _placement;
@@ -181,6 +182,7 @@ namespace MobileIdleBuilder
         {
             _em             = em;
             _playerQuery    = em.CreateEntityQuery(ComponentType.ReadWrite<PlayerProgressData>());
+            _moneyQuery     = MoneyWallet.CreateQuery(em);
             _inventoryQuery = em.CreateEntityQuery(
                 ComponentType.ReadOnly<PlayerInventoryTag>(),
                 ComponentType.ReadWrite<InventorySlot>());
@@ -698,12 +700,12 @@ namespace MobileIdleBuilder
             _ui.Label(row, "desc", locked ? $"{nextDesc} · {lockedText}" : canUpgrade ? nextDesc : Loc.Ui("Maximum level reached"),
                       "upgrade-row-desc");
 
-            bool canAfford = canUpgrade && GetBaseCurrency() >= nextCost;
+            bool canAfford = canUpgrade && GetBaseCurrency() >= CostIn(nextCost);
 
             var footer = _ui.Take<VisualElement>(row, "footer");
             footer.AddToClassList("upgrade-row-footer");
 
-            var costLabel = _ui.Label(footer, "cost", canUpgrade ? $"{NumberFormat.Compact(nextCost)} e" : "—", "upgrade-row-cost");
+            var costLabel = _ui.Label(footer, "cost", canUpgrade ? CostText(nextCost) : "—", "upgrade-row-cost");
             if (canUpgrade && !canAfford) costLabel.AddToClassList("upgrade-row-cost--unaffordable");
 
             var btn = _ui.Take<Button>(footer, "buy");
@@ -1467,7 +1469,7 @@ namespace MobileIdleBuilder
 
             long fee     = NucleonHarvesterMerge.Fee(nucleon, so, CostReduction());
             long listFee = NucleonHarvesterMerge.Fee(nucleon, so, 0f);
-            bool canAfford = GetBaseCurrency() >= fee;
+            bool canAfford = GetBaseCurrency() >= CostIn(fee);
 
             var row = _ui.Take<VisualElement>(_inspectorUpgrades, "merge-row");
             row.AddToClassList("upgrade-row");
@@ -1477,7 +1479,7 @@ namespace MobileIdleBuilder
 
             var footer = _ui.Take<VisualElement>(row, "footer");
             footer.AddToClassList("upgrade-row-footer");
-            var costLabel = _ui.Label(footer, "cost", $"{NumberFormat.Compact(fee)} e", "upgrade-row-cost");
+            var costLabel = _ui.Label(footer, "cost", CostText(fee), "upgrade-row-cost");
             if (!canAfford) costLabel.AddToClassList("upgrade-row-cost--unaffordable");
             var btn = _ui.Take<Button>(footer, "merge");
             if (btn.text != Loc.Ui("Merge")) btn.text = Loc.Ui("Merge");
@@ -1668,9 +1670,21 @@ namespace MobileIdleBuilder
 
         // ── Helpers ───────────────────────────────────────────────────────────
 
-        private long GetBaseCurrency() => _ecsReady ? EntropyWallet.Balance(_playerQuery) : 0L;
+        // Every price in the inspector is an entropy price; while the crew world is live it is charged and shown in $
+        // (cost / crew_money_scale) through MoneyWallet, which picks the currency.
+        private bool CrewLive => _ecsReady && MoneyWallet.IsLive(_moneyQuery);
 
-        private bool TryDeductCurrency(long cost, long listPrice = 0) => EntropyWallet.TrySpend(_playerQuery, cost, listPrice);
+        /// <summary>What the player holds in the currency the live world charges: whole $ in the crew world, else entropy.</summary>
+        private long GetBaseCurrency() =>
+            !_ecsReady ? 0L : CrewLive ? (long)System.Math.Floor(MoneyWallet.Balance(_moneyQuery)) : EntropyWallet.Balance(_playerQuery);
+
+        /// <summary>An entropy price in the live world's currency (what to compare with <see cref="GetBaseCurrency"/>).</summary>
+        private long CostIn(long entropyCost) => CrewLive ? MoneyWallet.UpgradeMoney(entropyCost) : entropyCost;
+
+        private string CostText(long entropyCost) =>
+            CrewLive ? MoneyFormat.Format(MoneyWallet.UpgradeMoney(entropyCost)) : $"{NumberFormat.Compact(entropyCost)} e";
+
+        private bool TryDeductCurrency(long cost, long listPrice = 0) => MoneyWallet.Spend(_playerQuery, _moneyQuery, cost, listPrice);
 
         private BuildingSO GetBuildingSO(Entity entity)
         {

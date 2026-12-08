@@ -119,6 +119,7 @@ namespace MobileIdleBuilder
 
         [Header("Economy")]
         public int entropyCost;             // entropy spent to place this building
+        public int moneyCost;               // $ to place it in the crew world (scripts/crew_money.py); 0 = not sold for money
 
         [Header("Buffers")]
         public int baseMaxOutputItems;      // max items in output buffer before production stalls (0 = no limit)

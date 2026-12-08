@@ -37,5 +37,6 @@ MonoBehaviour:
     of neutron star collisions.
   codexUnlocked: 0
   baseSellValue: 9330
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

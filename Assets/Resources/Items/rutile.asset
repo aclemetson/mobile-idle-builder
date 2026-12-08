@@ -35,5 +35,6 @@ MonoBehaviour:
   codexEntry: 'Titanium dioxide: strong, light titanium is locked inside.'
   codexUnlocked: 0
   baseSellValue: 10700000
+  moneyValue: 107
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

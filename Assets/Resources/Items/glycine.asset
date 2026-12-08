@@ -35,5 +35,6 @@ MonoBehaviour:
   codexEntry: The simplest amino acid.
   codexUnlocked: 0
   baseSellValue: 27100
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

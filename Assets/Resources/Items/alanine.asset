@@ -35,5 +35,6 @@ MonoBehaviour:
   codexEntry: A small amino acid, built from formaldehyde and ammonia.
   codexUnlocked: 0
   baseSellValue: 27100
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

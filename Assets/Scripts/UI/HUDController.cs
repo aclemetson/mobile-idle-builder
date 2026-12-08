@@ -54,6 +54,7 @@ namespace MobileIdleBuilder
         private EntityManager _em;
         private EntityQuery   _progressQuery;
         private EntityQuery   _prestigeQuery;
+        private EntityQuery   _moneyQuery;     // crew world money (C2b)
         private EntityQuery   _powerQuery;
         private EntityQuery   _inventoryQuery;
         private EntityQuery   _tutorialQuery;
@@ -281,6 +282,7 @@ namespace MobileIdleBuilder
             _em             = world.EntityManager;
             _progressQuery  = _em.CreateEntityQuery(ComponentType.ReadWrite<PlayerProgressData>());
             _prestigeQuery  = _em.CreateEntityQuery(ComponentType.ReadOnly<PrestigeData>());
+            _moneyQuery     = MoneyWallet.CreateQuery(_em);
             _powerQuery     = _em.CreateEntityQuery(ComponentType.ReadOnly<PowerGridState>());
             _inventoryQuery = _em.CreateEntityQuery(
                 ComponentType.ReadOnly<PlayerInventoryTag>(),
@@ -289,7 +291,7 @@ namespace MobileIdleBuilder
             _tutorialQuery  = _em.CreateEntityQuery(ComponentType.ReadOnly<TutorialStateData>());
             _ecsReady = true;
 
-            _statusBar?.SetECSContext(_em, _inventoryQuery, _progressQuery, _powerQuery);
+            _statusBar?.SetECSContext(_em, _inventoryQuery, _progressQuery, _powerQuery, _moneyQuery);
             _inspector?.SetECSContext(_em);
             _prestigeShop?.SetECSContext(_em);
             _worlds?.SetECSContext(_em);
@@ -646,7 +648,10 @@ namespace MobileIdleBuilder
 
         private void OnBuildingPlaced(BuildingPlacementController.BuildingEntry entry)
         {
-            int rawCost = entry.building?.entropyCost ?? 0;
+            // Crew world: the building costs money (its moneyCost, else the entropy price converted), C2b.
+            bool crew = _ecsReady && MoneyWallet.IsLive(_moneyQuery);
+            long entropyRaw = entry.building?.entropyCost ?? 0;
+            int rawCost = crew ? (int)System.Math.Min(int.MaxValue, MoneyWallet.PlacementMoney(entry.building)) : (int)entropyRaw;
             if (rawCost <= 0 || !_ecsReady || _progressQuery.IsEmpty) return;
 
             float reduction = !_prestigeQuery.IsEmpty
@@ -657,8 +662,9 @@ namespace MobileIdleBuilder
             if (FreeHarvesters.TryUse(entry.building)) cost = 0;
 
             // The building is already placed when this event fires, so charge what the player has
-            // rather than refusing (refusing would make it free). See EntropyWallet.SpendUpTo.
-            EntropyWallet.SpendUpTo(_progressQuery, cost, rawCost);
+            // rather than refusing (refusing would make it free). See EntropyWallet.SpendUpTo; the currency is
+            // picked by MoneyWallet.ChargeUpTo.
+            MoneyWallet.ChargeUpTo(_progressQuery, _moneyQuery, cost, rawCost, moneyCost: crew ? cost : -1d);
         }
 
         // ============================================================

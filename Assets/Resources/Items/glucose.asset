@@ -36,5 +36,6 @@ MonoBehaviour:
     toward biology.
   codexUnlocked: 0
   baseSellValue: 23500
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

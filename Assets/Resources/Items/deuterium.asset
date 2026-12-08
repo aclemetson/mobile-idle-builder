@@ -36,5 +36,6 @@ MonoBehaviour:
     in heavy water. An essential fuel for nuclear fusion reactions alongside tritium.
   codexUnlocked: 0
   baseSellValue: 10
+  moneyValue: 0
   isotopeSellMultiplier: 0.8
   escapesAsEntropy: 0

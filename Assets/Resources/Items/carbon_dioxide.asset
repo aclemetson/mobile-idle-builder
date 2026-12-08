@@ -36,5 +36,6 @@ MonoBehaviour:
     feedstock of photosynthesis.
   codexUnlocked: 0
   baseSellValue: 1180
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

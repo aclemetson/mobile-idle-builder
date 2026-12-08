@@ -35,5 +35,6 @@ MonoBehaviour:
   codexEntry: The most common copper ore.
   codexUnlocked: 0
   baseSellValue: 7360000
+  moneyValue: 73.6
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

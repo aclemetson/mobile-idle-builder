@@ -35,5 +35,6 @@ MonoBehaviour:
   codexEntry: An amino acid with an alcohol group.
   codexUnlocked: 0
   baseSellValue: 49000
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

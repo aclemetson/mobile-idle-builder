@@ -36,5 +36,6 @@ MonoBehaviour:
     nucleus forced together in the accelerator: vanishingly unstable, immensely valued.'
   codexUnlocked: 0
   baseSellValue: 98000000
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

@@ -37,5 +37,6 @@ MonoBehaviour:
     it requires exquisite precision."
   codexUnlocked: 0
   baseSellValue: 2400000
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

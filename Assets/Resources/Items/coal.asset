@@ -35,5 +35,6 @@ MonoBehaviour:
   codexEntry: Nearly pure carbon. Steel needs it; so does carbon fibre.
   codexUnlocked: 0
   baseSellValue: 4250000
+  moneyValue: 42.5
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

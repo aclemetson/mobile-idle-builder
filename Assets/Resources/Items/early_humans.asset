@@ -36,5 +36,6 @@ MonoBehaviour:
     to ask what everything is made of.
   codexUnlocked: 0
   baseSellValue: 1.45e+9
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

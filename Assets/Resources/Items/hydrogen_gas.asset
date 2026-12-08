@@ -36,5 +36,6 @@ MonoBehaviour:
     gas there is. Chemistry's first feedstock."
   codexUnlocked: 0
   baseSellValue: 130
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

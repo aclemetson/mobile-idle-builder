@@ -2,7 +2,7 @@
 
 **Scope:** Currencies, formulas, progression gates, and where authoritative numbers live. Use these numbers; do NOT derive your own. For specific item / recipe / building / cost values not listed, look up `Assets/Data/game_data.json` — the single source of truth that the editor importer turns into ScriptableObjects. Never duplicate that dataset here. (`docs/gameplay_loop_data.js` / `docs/gameplay-loop.html` are a human-only visual reference and may lag behind `game_data.json` — do not treat them as authoritative.)
 
-> Verified against: `b3defb5`, 2026-06-28; prestige multipliers live + research discounts + Entropy Surge 2026-11-11; net worth at list price + stored items 2026-11-19; speed burst as factory clock + one boost at a time 2026-11-19 (surge exempt 2026-11-24); item stars 2026-11-23; research tracks + timers 2026-12-01; prestige plan to ATP 2026-12-02. If code contradicts this doc, trust the code and update this doc. Managers removed (C1), 2026-12-08.
+> Verified against: `b3defb5`, 2026-06-28; prestige multipliers live + research discounts + Entropy Surge 2026-11-11; net worth at list price + stored items 2026-11-19; speed burst as factory clock + one boost at a time 2026-11-19 (surge exempt 2026-11-24); item stars 2026-11-23; research tracks + timers 2026-12-01; prestige plan to ATP 2026-12-02. If code contradicts this doc, trust the code and update this doc. Managers removed (C1), 2026-12-08; crew world money (C2b) 2026-12-08.
 
 > Item pacing across worlds (as built and the proposed restructure, with calendar days): `docs/item-timeline.html` / `scripts/item_timeline.py` (see `chemistry-biology.md`).
 
@@ -193,6 +193,24 @@ Content marked `"planned": true` in `game_data.json` (items, recipes, research, 
 - **Smoothing:** costs along the planned chain are pooled (pool adjacent violators) so a node never costs less than its prerequisite; a wall becomes a stretch of dear research.
 - `progression_curve.py --report` has no prestige-upgrade model, so planned blocks read about 1.15^walls slower than their `target_hours`; that is expected.
 - **World tracks** in the prestige shop: `UpgradeEffectType.WorldCraftSpeed` / `WorldOutput` with `UpgradeDef.world` (Physics: Fission Yield +15% output, Neutron Economy +10% speed). `WorldRules` writes them onto the `ActiveWorldRules` singleton (`SpeedMult`, `OutputMult`) on every world load and after a purchase; `ProductionSystem`, `CollectorSystem`, the idle snapshot and the inspector apply them. Quantum Yield has 20 levels (top level 48,000✦).
+
+## Crew world money (C2b, 2026-12-08)
+
+The crew world (Engineering) runs on money ($), not entropy; the other worlds are unchanged. Numbers come from the C11a crew simulator's defaults. `scripts/crew_money.py` (`--apply` / `--check`, in the Balance Checks CI job) derives every value below into `game_data.json`; constants live in `game_config` (`crew_money_scale`, `crew_depth_bonus`, `crew_seed_grant`, `crew_prestige_conv`).
+
+| Rule | Value |
+|---|---|
+| Wallet | `CrewMoney` (`Money`, `Lifetime`, `Spent`), run-scoped (a prestige resets it, `currentRun` fields) |
+| Seed grant | $2,000 once per run, the first time the crew world is live; goes to `Money` only, not `Lifetime` |
+| Item money value | `money_value = value_e / 100,000 x 1.3^depth`; depth 0 for an item no crew recipe with inputs makes (ores, silica, coal, ecosystem), else 1 + the deepest input. Hematite $34.80 (depth 0), iron oxide $209.30 (1), steel $1,401.01 (2), dyson node $4.56M (6) |
+| Earning | the crew Demon sells for `money_value` x stars x Appraisal into `Money` and `Lifetime`; delivery logging unchanged (world tasks still count) |
+| Research | `money_cost = cost_e / 100,000` for every crew research (tab or required world), e.g. Base Metals $58,300; **Ore Prospecting is $0** (the sim starts with it done). The currency follows the research's world: other worlds' research stays entropy even while the crew world is live. Memory Resonance applies as for entropy |
+| Buildings | `money_cost` from the sim's table: Metal Harvester $300, Materials Forge $4,000 (placeholder until C3 splits it), Component Fabricator $30,000. Prestige `CostReduction` applies; demolish refunds money. There is no per-copy price growth in code (the `building_purchase_multiplier_*` config is unused) |
+| Other spends | field purchases, building upgrades and the Nucleon merge fee made while the crew world is live are charged as `cost_e / 100,000` $ (at least $1); world and site unlocks stay entropy |
+| Net worth | `+ Lifetime x 3,000` e per $ (held and spent not added again) |
+| Idle / offline | the crew world's idle snapshot pays nothing (neither entropy nor money); money offline is C9 |
+
+Opening (settled 2026-12-08, Opus review): Ore Prospecting is free, so the run opens mining the starting ores, selling them at the Demon from the $2,000 seed, and the first paid research is Base Metals at $58,300. This is the sim's opening (about 41 min to cash and goods for Base Metals); C10 re-tunes it.
 
 ## Managers (retired in C1, 2026-12)
 

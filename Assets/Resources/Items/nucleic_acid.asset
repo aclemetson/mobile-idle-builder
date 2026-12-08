@@ -36,5 +36,6 @@ MonoBehaviour:
     storing and transcribing the instructions of life."
   codexUnlocked: 0
   baseSellValue: 678000
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

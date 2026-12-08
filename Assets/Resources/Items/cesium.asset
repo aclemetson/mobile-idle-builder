@@ -36,5 +36,6 @@ MonoBehaviour:
     on the long descent from the heavy actinides back toward iron.
   codexUnlocked: 0
   baseSellValue: 6230
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

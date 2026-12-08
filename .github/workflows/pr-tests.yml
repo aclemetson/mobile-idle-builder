@@ -104,6 +104,9 @@ jobs:
       - name: Walls carry their shop gates and gap prices
         run: python scripts/wall_gates.py --check
 
+      - name: Crew world money prices match game data (C2b)
+        run: python scripts/crew_money.py --check
+
       - name: Redeem code script rules (#569)
         run: python -m unittest scripts/test_redeem_codes.py
 

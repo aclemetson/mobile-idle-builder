@@ -38,5 +38,6 @@ MonoBehaviour:
     or remove seven for Lead-201 (decays into Thallium).'
   codexUnlocked: 0
   baseSellValue: 3610
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

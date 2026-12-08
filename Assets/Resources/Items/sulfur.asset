@@ -36,5 +36,6 @@ MonoBehaviour:
     climbing the ladder toward iron, the most stable nucleus.
   codexUnlocked: 0
   baseSellValue: 1910
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

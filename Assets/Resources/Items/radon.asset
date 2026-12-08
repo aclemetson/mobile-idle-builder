@@ -38,5 +38,6 @@ MonoBehaviour:
     or remove eleven for Radon-211 (decays into Astatine).'
   codexUnlocked: 0
   baseSellValue: 3070
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

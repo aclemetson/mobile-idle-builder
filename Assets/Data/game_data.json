@@ -27,6 +27,10 @@
     "starting_entropy": 250,
     "_comment_belt_items_per_tile": "Items one belt tile holds (1-4). Belt throughput = belt speed (tiles/s, 1 base, raised by ConveyorSpeed research) x this.",
     "belt_items_per_tile": 2,
+    "crew_money_scale": 100000,
+    "crew_depth_bonus": 0.3,
+    "crew_seed_grant": 2000,
+    "crew_prestige_conv": 3000,
     "_comment_purchase_scaling": "Each successive placement of the same building type costs more. Formula: base_cost × multiplier^(n-1) where n = number of buildings of that type already placed.",
     "building_purchase_multiplier_t1": 1.5,
     "building_purchase_multiplier_t2": 1.4,
@@ -2712,7 +2716,8 @@
       "block": "metallurgy_ores",
       "world": "world_engineering",
       "planned": true,
-      "required_world": "world_engineering"
+      "required_world": "world_engineering",
+      "money_cost": 0
     },
     {
       "id": "base_metals",
@@ -2735,7 +2740,8 @@
       "block": "metallurgy_ores",
       "world": "world_engineering",
       "planned": true,
-      "required_world": "world_engineering"
+      "required_world": "world_engineering",
+      "money_cost": 58300
     },
     {
       "id": "roasting",
@@ -2758,7 +2764,8 @@
       "block": "metallurgy_ores",
       "world": "world_engineering",
       "planned": true,
-      "required_world": "world_engineering"
+      "required_world": "world_engineering",
+      "money_cost": 58300
     },
     {
       "id": "steelmaking",
@@ -2781,7 +2788,8 @@
       "block": "metallurgy_alloys",
       "world": "world_engineering",
       "planned": true,
-      "required_world": "world_engineering"
+      "required_world": "world_engineering",
+      "money_cost": 61700
     },
     {
       "id": "electrolysis",
@@ -2804,7 +2812,8 @@
       "block": "metallurgy_alloys",
       "world": "world_engineering",
       "planned": true,
-      "required_world": "world_engineering"
+      "required_world": "world_engineering",
+      "money_cost": 61700
     },
     {
       "id": "light_alloys",
@@ -2830,7 +2839,8 @@
       "required_world": "world_engineering",
       "required_upgrades": [
         { "upgrade": "furnace_heat", "level": 2 }
-      ]
+      ],
+      "money_cost": 104000
     },
     {
       "id": "semiconductors",
@@ -2853,7 +2863,8 @@
       "block": "metallurgy_advanced",
       "world": "world_engineering",
       "planned": true,
-      "required_world": "world_engineering"
+      "required_world": "world_engineering",
+      "money_cost": 260000
     },
     {
       "id": "superconductors",
@@ -2876,7 +2887,8 @@
       "block": "metallurgy_advanced",
       "world": "world_engineering",
       "planned": true,
-      "required_world": "world_engineering"
+      "required_world": "world_engineering",
+      "money_cost": 281000
     },
     {
       "id": "metamaterials",
@@ -2903,7 +2915,8 @@
       "required_upgrades": [
         { "upgrade": "furnace_heat", "level": 4 },
         { "upgrade": "precision", "level": 1 }
-      ]
+      ],
+      "money_cost": 366000
     },
     {
       "id": "circuitry",
@@ -2926,7 +2939,8 @@
       "block": "engineering_components",
       "required_world": "world_engineering",
       "world": "world_engineering",
-      "planned": true
+      "planned": true,
+      "money_cost": 973000
     },
     {
       "id": "containment",
@@ -2949,7 +2963,8 @@
       "block": "engineering_components",
       "required_world": "world_engineering",
       "world": "world_engineering",
-      "planned": true
+      "planned": true,
+      "money_cost": 973000
     },
     {
       "id": "structures",
@@ -2972,7 +2987,8 @@
       "block": "engineering_systems",
       "required_world": "world_engineering",
       "world": "world_engineering",
-      "planned": true
+      "planned": true,
+      "money_cost": 1330000
     },
     {
       "id": "antimatter",
@@ -2995,7 +3011,8 @@
       "block": "engineering_systems",
       "required_world": "world_engineering",
       "world": "world_engineering",
-      "planned": true
+      "planned": true,
+      "money_cost": 1370000
     },
     {
       "id": "gravitics",
@@ -3021,7 +3038,8 @@
       "planned": true,
       "required_upgrades": [
         { "upgrade": "precision", "level": 3 }
-      ]
+      ],
+      "money_cost": 1830000
     },
     {
       "id": "dyson_engineering",
@@ -3047,7 +3065,8 @@
       "planned": true,
       "required_upgrades": [
         { "upgrade": "precision", "level": 5 }
-      ]
+      ],
+      "money_cost": 4180000
     },
     {
       "id": "transportation_1",
@@ -4073,7 +4092,8 @@
       "world": "world_engineering",
       "track": "improvement",
       "advances_curve": false,
-      "planned": true
+      "planned": true,
+      "money_cost": 60000
     },
     {
       "id": "grid_expansion_engineering_2",
@@ -4100,7 +4120,8 @@
       "world": "world_engineering",
       "track": "improvement",
       "advances_curve": false,
-      "planned": true
+      "planned": true,
+      "money_cost": 120000
     },
     {
       "id": "grid_expansion_engineering_3",
@@ -4127,7 +4148,8 @@
       "world": "world_engineering",
       "track": "improvement",
       "advances_curve": false,
-      "planned": true
+      "planned": true,
+      "money_cost": 240000
     },
     {
       "id": "grid_expansion_engineering_4",
@@ -4154,7 +4176,8 @@
       "world": "world_engineering",
       "track": "improvement",
       "advances_curve": false,
-      "planned": true
+      "planned": true,
+      "money_cost": 480000
     },
     {
       "id": "atp_reserves_1",
@@ -5652,7 +5675,8 @@
       "base_sell_value": 3000000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
-      "planned": true
+      "planned": true,
+      "money_value": 30.0
     },
     {
       "id": "iron_oxide",
@@ -5678,7 +5702,8 @@
       "base_sell_value": 16100000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
-      "planned": true
+      "planned": true,
+      "money_value": 209.3
     },
     {
       "_comment": "--- TIER 4: MATERIALS (items 39–45) ---",
@@ -5705,7 +5730,8 @@
       "base_sell_value": 82900000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
-      "planned": true
+      "planned": true,
+      "money_value": 1401.01
     },
     {
       "id": "carbon_fiber",
@@ -5731,7 +5757,8 @@
       "base_sell_value": 140000000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
-      "planned": true
+      "planned": true,
+      "money_value": 1820.0
     },
     {
       "id": "titanium_alloy",
@@ -5757,7 +5784,8 @@
       "base_sell_value": 177000000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
-      "planned": true
+      "planned": true,
+      "money_value": 2991.3
     },
     {
       "id": "semiconductor_wafer",
@@ -5783,7 +5811,8 @@
       "base_sell_value": 203000000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
-      "planned": true
+      "planned": true,
+      "money_value": 2639.0
     },
     {
       "id": "aerogel",
@@ -5809,7 +5838,8 @@
       "base_sell_value": 241000000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
-      "planned": true
+      "planned": true,
+      "money_value": 3133.0
     },
     {
       "id": "superconductor",
@@ -5835,7 +5865,8 @@
       "base_sell_value": 581000000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
-      "planned": true
+      "planned": true,
+      "money_value": 12764.57
     },
     {
       "id": "metamaterial",
@@ -5861,7 +5892,8 @@
       "base_sell_value": 2690000000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
-      "planned": true
+      "planned": true,
+      "money_value": 76829.09
     },
 
     {
@@ -5889,7 +5921,8 @@
       "base_sell_value": 8190000000.0,
       "isotope_sell_multiplier": 1.0,
       "planned": true,
-      "world": "world_engineering"
+      "world": "world_engineering",
+      "money_value": 233914.59
     },
     {
       "id": "plasma_containment_ring",
@@ -5915,7 +5948,8 @@
       "base_sell_value": 5970000000.0,
       "isotope_sell_multiplier": 1.0,
       "planned": true,
-      "world": "world_engineering"
+      "world": "world_engineering",
+      "money_value": 170509.17
     },
     {
       "id": "antimatter_cell",
@@ -5941,7 +5975,8 @@
       "base_sell_value": 13700000000.0,
       "isotope_sell_multiplier": 1.0,
       "planned": true,
-      "world": "world_engineering"
+      "world": "world_engineering",
+      "money_value": 508671.41
     },
     {
       "id": "dyson_node",
@@ -5967,7 +6002,8 @@
       "base_sell_value": 94400000000.0,
       "isotope_sell_multiplier": 1.0,
       "planned": true,
-      "world": "world_engineering"
+      "world": "world_engineering",
+      "money_value": 4556507.696
     },
     {
       "id": "orbital_frame",
@@ -5993,7 +6029,8 @@
       "base_sell_value": 7870000000.0,
       "isotope_sell_multiplier": 1.0,
       "planned": true,
-      "world": "world_engineering"
+      "world": "world_engineering",
+      "money_value": 172903.9
     },
     {
       "id": "graviton_lens",
@@ -6019,7 +6056,8 @@
       "base_sell_value": 33600000000.0,
       "isotope_sell_multiplier": 1.0,
       "planned": true,
-      "world": "world_engineering"
+      "world": "world_engineering",
+      "money_value": 1247544.48
     },
     {
       "id": "fluorine",
@@ -9209,7 +9247,8 @@
       "base_sell_value": 1030000000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_biology",
-      "planned": true
+      "planned": true,
+      "money_value": 10300.0
     },
     {
       "id": "early_humans",
@@ -10325,7 +10364,8 @@
       "base_sell_value": 3480000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
-      "planned": true
+      "planned": true,
+      "money_value": 34.8
     },
     {
       "id": "coal",
@@ -10351,7 +10391,8 @@
       "base_sell_value": 4250000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
-      "planned": true
+      "planned": true,
+      "money_value": 42.5
     },
     {
       "id": "bauxite",
@@ -10377,7 +10418,8 @@
       "base_sell_value": 5690000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
-      "planned": true
+      "planned": true,
+      "money_value": 56.9
     },
     {
       "id": "chalcopyrite",
@@ -10403,7 +10445,8 @@
       "base_sell_value": 7360000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
-      "planned": true
+      "planned": true,
+      "money_value": 73.6
     },
     {
       "id": "rutile",
@@ -10429,7 +10472,8 @@
       "base_sell_value": 10700000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
-      "planned": true
+      "planned": true,
+      "money_value": 107.0
     },
     {
       "id": "aluminium_ingot",
@@ -10455,7 +10499,8 @@
       "base_sell_value": 37800000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
-      "planned": true
+      "planned": true,
+      "money_value": 491.4
     },
     {
       "id": "copper_wire",
@@ -10481,7 +10526,8 @@
       "base_sell_value": 44000000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
-      "planned": true
+      "planned": true,
+      "money_value": 572.0
     },
     {
       "id": "circuit_board",
@@ -10507,7 +10553,8 @@
       "base_sell_value": 2240000000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
-      "planned": true
+      "planned": true,
+      "money_value": 37856.0
     }
   ],
 
@@ -26404,7 +26451,8 @@
       "decay_collection_rate": 0.0,
       "codex_entry": "Operates at extreme temperatures and pressures to force molecular precursors into stable alloy lattices. Slower than the Molecular Synthesizer by design — materials science demands patience.",
       "world": "world_engineering",
-      "flow_draw": 4.0
+      "flow_draw": 4.0,
+      "money_cost": 4000
     },
     {
       "id": "component_fabricator",
@@ -26463,7 +26511,8 @@
       "collects_decay_particles": false,
       "decay_collection_rate": 0.0,
       "codex_entry": "The pinnacle of in-Foundry manufacturing. Operates at near-quantum precision, assembling materials into components that will eventually orbit a star. Each cycle takes minutes. Each output lasts millennia.",
-      "world": "world_engineering"
+      "world": "world_engineering",
+      "money_cost": 30000
     },
     {
       "id": "fusion_reactor",
@@ -26786,7 +26835,8 @@
       "decay_collection_rate": 0.0,
       "codex_entry": "A heavier cousin of the Element Harvester, geared for metal lodes. Extracts iron, copper, aluminum, or nickel to feed reactors and catalysts.",
       "world": "world_engineering",
-      "flow_draw": 1.0
+      "flow_draw": 1.0,
+      "money_cost": 300
     },
     {
       "id": "catalytic_reactor",

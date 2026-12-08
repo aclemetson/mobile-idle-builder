@@ -31,6 +31,7 @@ MonoBehaviour:
     level: 2
   costBaseCurrency: 10400000000
   costPrestigeCurrency: 0
+  moneyCost: 104000
   durationSeconds: 2400
   fieldCooldownMult: 1
   effects: []

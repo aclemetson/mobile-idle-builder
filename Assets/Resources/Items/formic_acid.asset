@@ -35,5 +35,6 @@ MonoBehaviour:
   codexEntry: 'HCOOH: the acid in ant stings, made from carbon monoxide and water.'
   codexUnlocked: 0
   baseSellValue: 2500
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

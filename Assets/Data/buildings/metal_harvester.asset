@@ -63,6 +63,7 @@ MonoBehaviour:
   fieldLayout: []
   world: world_engineering
   entropyCost: 20000
+  moneyCost: 300
   baseMaxOutputItems: 20
   baseMaxInputItemsPerSlot: 0
   upgradeLevels:

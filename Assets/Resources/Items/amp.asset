@@ -35,5 +35,6 @@ MonoBehaviour:
   codexEntry: 'Adenosine monophosphate: adenine, ribose and one phosphate, a nucleotide.'
   codexUnlocked: 0
   baseSellValue: 166000
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

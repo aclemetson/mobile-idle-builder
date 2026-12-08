@@ -37,5 +37,6 @@ MonoBehaviour:
     integrity against the star's gravity gradient.
   codexUnlocked: 0
   baseSellValue: 3.36e+10
+  moneyValue: 1247544.5
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

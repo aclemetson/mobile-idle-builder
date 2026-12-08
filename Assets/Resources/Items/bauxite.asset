@@ -35,5 +35,6 @@ MonoBehaviour:
   codexEntry: The ore of aluminium, a metal too reactive to find free.
   codexUnlocked: 0
   baseSellValue: 5690000
+  moneyValue: 56.9
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

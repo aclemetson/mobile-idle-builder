@@ -80,6 +80,13 @@ namespace MobileIdleBuilder
             SystemAPI.SetSingleton(prestige);
             SystemAPI.SetSingleton(progress);
 
+            // The crew world's money is run-scoped too: held, lifetime, spent and the seed flag all reset (C2b).
+            if (SystemAPI.TryGetSingletonEntity<CrewMoney>(out var crewEntity))
+            {
+                var crew = SystemAPI.GetComponent<CrewMoney>(crewEntity);
+                SystemAPI.SetComponent(crewEntity, new CrewMoney { NetWorthPerDollar = crew.NetWorthPerDollar });
+            }
+
             // --- Clear player inventory (before the structural changes below invalidate the buffer) ---
             var inventory = SystemAPI.GetSingletonBuffer<InventorySlot>();
             inventory.Clear();

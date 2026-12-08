@@ -37,5 +37,6 @@ MonoBehaviour:
     racing vehicles, and megastructures."
   codexUnlocked: 0
   baseSellValue: 140000000
+  moneyValue: 1820
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

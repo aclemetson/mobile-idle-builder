@@ -36,5 +36,6 @@ MonoBehaviour:
     and potassium inside.
   codexUnlocked: 0
   baseSellValue: 3940
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

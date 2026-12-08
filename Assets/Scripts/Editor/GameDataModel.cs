@@ -110,6 +110,11 @@ namespace MobileIdleBuilder.Editor
         public string api_base_url                       = "TODO";
         public long   starting_entropy                   = 0;
         public int    belt_items_per_tile                = 2;
+        // Crew world money ($), C2b (scripts/crew_money.py writes the derived values).
+        public float  crew_money_scale                   = 100000f;   // e per $
+        public float  crew_depth_bonus                   = 0.3f;      // +30% per chain step
+        public int    crew_seed_grant                    = 2000;      // $ once per run
+        public float  crew_prestige_conv                 = 3000f;     // e of net worth per $ of lifetime money
         public float  building_purchase_multiplier_t1       = 1.5f;
         public float  building_purchase_multiplier_t2       = 1.4f;
         public float  building_purchase_multiplier_t3_plus  = 1.3f;
@@ -172,6 +177,7 @@ namespace MobileIdleBuilder.Editor
         public string[] prerequisites          = Array.Empty<string>();
         public int      depth_in_tree          = 0;
         public long     cost_base_currency     = 100;   // long: derived late-game research costs pass 2^31 (scripts/rebalance_curve.py)
+        public long     money_cost             = 0;     // $ in the crew world (scripts/crew_money.py)
         public int      cost_prestige_currency = 0;
         public int      duration_seconds       = 0;
         public float    field_cooldown_mult    = 1f;
@@ -230,6 +236,7 @@ namespace MobileIdleBuilder.Editor
         public int    particle_uses        = 0;
         public string codex_entry          = "";
         public float  base_sell_value      = 1f;
+        public float  money_value          = 0f;   // $ in the crew world (scripts/crew_money.py); 0 = not sold there
         public float  isotope_sell_multiplier = 1f;
         public bool   escapes_as_entropy   = false;
     }
@@ -381,6 +388,7 @@ namespace MobileIdleBuilder.Editor
         public string                 stack_effect               = null;   // ResearchEffectType that raises the stack
         public List<StackEfficiencyLevelJson> stack_efficiency_levels = null;
         public int                    entropy_cost               = 0;
+        public int                    money_cost                 = 0;      // $ in the crew world (scripts/crew_money.py)
         public int                    base_max_output_items      = 0;
         public int                    base_max_input_items_per_slot = 0;
         public List<UpgradeLevelJson> upgrade_levels             = new();
