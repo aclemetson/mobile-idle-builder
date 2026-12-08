@@ -164,7 +164,14 @@ namespace MobileIdleBuilder
         {
             if (_list == null) return;
             float width = _list.contentViewport.resolvedStyle.width;
-            if (float.IsNaN(width) || width <= 0f) return;   // not laid out yet: the geometry event follows
+            if (float.IsNaN(width) || width <= 0f)
+            {
+                // Not laid out yet (BuildList runs before Open shows the panel): the geometry event follows. Forget
+                // the last width, or that event brings back the same width, is skipped, and the new cards keep their
+                // stylesheet width, which wraps every row to two.
+                _gridWidth = float.NaN;
+                return;
+            }
             if (!force && Mathf.Approximately(width, _gridWidth)) return;
             _gridWidth = width;
             var layout = BuilderGrid.For(width, RecipeMenu.CardWidth);
