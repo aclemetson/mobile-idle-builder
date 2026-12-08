@@ -47,7 +47,7 @@ namespace MobileIdleBuilder.Editor
         private static readonly string[] PlacementRuleOptions =
             { "Anywhere", "MustBeOnField", "AdjacentToBuilding" };
         private static readonly string[] FieldTypeOptions =
-            { "None", "Quark", "Lepton", "Uranium", "Plutonium", "Element", "ElementMetal" };
+            { "None", "Quark", "Lepton", "Neutron", "Photon", "Uranium", "Element", "Organic", "Ore" };
         private static readonly string[] DecayTypeOptions =
             { "None", "Alpha", "Beta", "BetaPlus" };
         private static readonly string[] EnvironmentOptions =

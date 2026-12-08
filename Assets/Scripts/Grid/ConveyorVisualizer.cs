@@ -355,8 +355,8 @@ namespace MobileIdleBuilder
                     sphere.transform.localPosition = pos;
 
                     // A stream stack (Chemistry) glows in its stack colour and draws a little bigger (x1.32 at five).
-                    if (!_baseScale.TryGetValue(sphere, out var baseScale))
-                        _baseScale[sphere] = baseScale = sphere.transform.localScale;
+                    // Recorded when the visual was made (RememberBaseScale), never read back from a scale an animation set.
+                    var baseScale = BaseScaleOf(sphere);
                     sphere.transform.localScale = baseScale * StreamStackRules.VisualScale(item.Quantity);
                     BeltItemVisuals.SetStackAura(sphere, item.Quantity, baseScale.x);
 
@@ -573,6 +573,17 @@ namespace MobileIdleBuilder
                 var label = ItemLabels.AttachBelt(visual, so.symbol);
                 if (label != null) _labels[visual] = label;
             }
+            return RememberBaseScale(visual);
+        }
+
+        /// <summary>
+        /// Records <paramref name="visual"/>'s belt size the moment it is made. It must come before anything changes the
+        /// scale: an item dropped by a building is zeroed at once to grow out of it (<see cref="ItemIntakeAnimator.LaunchOut"/>),
+        /// and a size read after that was 0, so the visual stayed invisible on the belt and every time the pool reused it.
+        /// </summary>
+        internal GameObject RememberBaseScale(GameObject visual)
+        {
+            if (visual != null && !_baseScale.ContainsKey(visual)) _baseScale[visual] = visual.transform.localScale;
             return visual;
         }
 

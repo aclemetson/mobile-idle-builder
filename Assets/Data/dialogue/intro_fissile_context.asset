@@ -15,8 +15,8 @@ MonoBehaviour:
   lines:
   - speakerName: The Architect
     text: "Matter heavier than iron cannot be cheaply fused into being \u2014 it
-      must be mined. Fissile Extraction opens uranium and plutonium veins: the raw
-      fuel for the other half of the nuclear ladder."
+      must be mined. The Uranium Vein opens a seam of uranium: the raw fuel for the
+      other half of the nuclear ladder."
     portrait: {fileID: 0}
     pauseGame: 1
     highlightTarget: 
