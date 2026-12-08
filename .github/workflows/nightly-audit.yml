@@ -14,11 +14,17 @@ name: Nightly Audit
 # branch (the most up-to-date code) or, when none exists (a release was just merged into develop), develop.
 # AUDIT_REF pins a branch instead. The tools come from this workflow's own commit, so they need not exist there.
 #
-# Kill switch: repository variable AUDIT_ENABLED=false stops the scheduled runs (manual runs still work):
+# Timer: GitHub's own schedule is best effort and often fires hours late or not at all (2026-12-07 ran 13 h late,
+# 2026-12-08 never ran), so the Discord Cloudflare Worker (scripts/discord/broadcast-worker) dispatches this at
+# 08:17 UTC with scheduled=true. The cron below is only the backup; a timer run is skipped when one already ran
+# that UTC day, so the two never audit twice.
+#
+# Kill switch: repository variable AUDIT_ENABLED=false stops the timer runs (manual runs still work):
 #   gh variable set AUDIT_ENABLED --body false      (back on: --body true, or delete the variable)
+run-name: ${{ (github.event_name == 'schedule' || inputs.scheduled) && 'Nightly Audit (timer)' || 'Nightly Audit' }}
 on:
   schedule:
-    - cron: '0 8 * * *'   # 08:00 UTC = 02:00 US Central, when nobody is using the runner
+    - cron: '17 11 * * *'   # backup for the Worker's 08:17 UTC dispatch; 11:17 UTC = 05:17 US Central
   workflow_dispatch:
     inputs:
       focus:
@@ -44,6 +50,10 @@ on:
         description: Update the focus's issue (off = report only in the run summary, for model comparisons)
         type: boolean
         default: true
+      scheduled:
+        description: Timer run (set by the Worker) - kill switch, skip-if-unchanged and once-per-day apply
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -58,13 +68,14 @@ env:
 jobs:
   plan:
     name: Pick tonight's focus
-    # Kill switch: AUDIT_ENABLED=false skips scheduled runs; a manual run always goes ahead.
-    if: github.event_name != 'schedule' || vars.AUDIT_ENABLED != 'false'
+    # Kill switch: AUDIT_ENABLED=false skips timer runs; a manual run always goes ahead.
+    if: (github.event_name != 'schedule' && !inputs.scheduled) || vars.AUDIT_ENABLED != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 2
     permissions:
       contents: read
       issues: read
+      actions: read
     outputs:
       focus: ${{ steps.pick.outputs.focus }}
       ref: ${{ steps.pick.outputs.ref }}
@@ -78,12 +89,14 @@ jobs:
     steps:
       # Model and effort per focus (the table below). Precedence: the run's inputs, then the AUDIT_MODEL /
       # AUDIT_EFFORT variables, then the table. A scheduled run is skipped when the audited commit is the one this focus last reported on (the issue
-      # carries it), so a quiet week costs nothing; security has no issue and always runs.
+      # carries it), so a quiet week costs nothing; security has no issue and always runs. A timer run (cron or the
+      # Worker's scheduled=true dispatch) is also skipped when another timer run already started this UTC day.
       - id: pick
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          EVENT: ${{ github.event_name }}
+          EVENT: ${{ (github.event_name == 'schedule' || inputs.scheduled) && 'schedule' || github.event_name }}
+          RUN_ID: ${{ github.run_id }}
           INPUT_FOCUS: ${{ inputs.focus }}
           INPUT_REF: ${{ inputs.ref }}
           INPUT_MODEL: ${{ inputs.model }}
@@ -125,8 +138,16 @@ jobs:
           effort="${INPUT_EFFORT:-${VAR_EFFORT:-$effort}}"
           publish="${INPUT_PUBLISH:-true}"
 
-          skip=false
-          if [ "$EVENT" = schedule ] && [ "$focus" != security ]; then
+          skip=false; why=
+          if [ "$EVENT" = schedule ]; then
+            # Once per UTC day: any other timer run today that was not cancelled counts (concurrency queues the
+            # second one behind the first, so it sees it here).
+            since=$(date -u +%Y-%m-%dT00:00:00Z)
+            earlier=$(gh api "repos/$GH_REPO/actions/workflows/nightly-audit.yml/runs?created=%3E%3D$since&per_page=100" \
+                        --jq "[.workflow_runs[] | select(.id != $RUN_ID and .display_title == \"Nightly Audit (timer)\" and .conclusion != \"cancelled\")] | length")
+            if [ "${earlier:-0}" -gt 0 ]; then skip=true; why="a timer run already started today (UTC)."; fi
+          fi
+          if [ "$skip" = false ] && [ "$EVENT" = schedule ] && [ "$focus" != security ]; then
             # Issue titles: keep in step with TITLES in tools/nightly-audit/publish_report.py.
             case "$focus" in
               performance) title="Performance" ;;        cleanliness) title="Code cleanliness" ;;
@@ -136,7 +157,7 @@ jobs:
             last=$(gh issue list --state open --label nightly-audit --limit 50 --json title,body \
                      --jq ".[] | select(.title == \"Nightly audit: $title\") | .body" \
                    | grep -o 'audited-sha: [0-9a-f]*' | head -1 | cut -d' ' -f2 || true)
-            [ -n "$last" ] && [ "$last" = "$sha" ] && skip=true
+            if [ -n "$last" ] && [ "$last" = "$sha" ]; then skip=true; why="\`$ref\` has not moved since the last $focus report."; fi
           fi
 
           unity=false
@@ -150,7 +171,7 @@ jobs:
             echo "Focus: $focus | branch: \`$ref\` ($ref_kind) at \`${sha:0:9}\` | model: $model (${effort:-default} effort)"
             echo "| Project Auditor: $unity | publish: $publish"
             if [ "$skip" = true ]; then
-              echo; echo "Skipped: \`$ref\` has not moved since the last $focus report."
+              echo; echo "Skipped: $why"
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 

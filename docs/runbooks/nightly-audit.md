@@ -1,7 +1,16 @@
 # Nightly audit (Claude Code)
 
-`.github/workflows/nightly-audit.yml` has Claude Code read the code every night at 08:00 UTC, one focus per weekday.
+`.github/workflows/nightly-audit.yml` has Claude Code read the code every night at 08:17 UTC, one focus per weekday.
 It reports and never changes code. Tools and prompts live in `tools/nightly-audit/`.
+
+**What starts it.** GitHub's own `schedule` trigger is best effort: under load it fires hours late or not at all
+(2026-12-07's run started 13 hours late, 2026-12-08's never started, and the 20-minute Discord Forum Sync ran only
+2 or 3 times a day). So the Discord Cloudflare Worker (`scripts/discord/broadcast-worker`, cron trigger `17 8 * * *`)
+dispatches the workflow with `scheduled=true`. The workflow's own cron (`17 11 * * *`) is only the backup. Both are
+**timer runs** (titled "Nightly Audit (timer)"): the kill switch and the skip-if-unchanged rule apply to them, and a
+timer run is skipped when another one already started that UTC day, so the backup never audits twice. A manual run
+without `scheduled` always goes ahead. The Worker's dispatches use its `GITHUB_TOKEN` (fine-grained PAT, Actions:
+write); if that token expires, the backup cron still runs, just unreliably.
 
 | UTC day | Focus | Tool input | Report goes to |
 |---|---|---|---|
@@ -21,7 +30,8 @@ cannot judge.
 
 1. `plan` picks the focus (or the `focus` input of a manual run), the branch (`ref` input, else the `AUDIT_REF`
    variable, else the newest `release/*`, else `develop`), the model and effort, and whether to skip an unchanged
-   branch. It does not run at all on a schedule while `AUDIT_ENABLED` is `false`.
+   branch. It does not run at all on a timer run while `AUDIT_ENABLED` is `false`, and a timer run is skipped when
+   another timer run already started that UTC day.
 2. Tuesday and Wednesday: `auditor` runs on `server-windows`. It checks the branch out, adds
    `com.unity.project-auditor` 1.0.2 (it ships with the 6000.3 editor) and `tools/nightly-audit/unity/` to that
    checkout for the run only, runs Unity in batchmode for Android, and uploads `project-auditor.json` (3-day
@@ -83,7 +93,7 @@ created in the same workspace, `gh secret set ANTHROPIC_API_KEY`).
 
 | Variable | Default | Use |
 |---|---|---|
-| `AUDIT_ENABLED` | unset (on) | **kill switch**: `gh variable set AUDIT_ENABLED --body false` stops the scheduled runs; `--body true` (or `gh variable delete AUDIT_ENABLED`) turns them back on. Manual runs still work while it is off |
+| `AUDIT_ENABLED` | unset (on) | **kill switch**: `gh variable set AUDIT_ENABLED --body false` stops the timer runs (Worker and backup cron); `--body true` (or `gh variable delete AUDIT_ENABLED`) turns them back on. Manual runs still work while it is off |
 | `AUDIT_MODEL` | per focus (below) | one model for every focus, overriding the table |
 | `AUDIT_EFFORT` | per focus (below) | one effort level (`low` to `xhigh`) for every focus |
 | `AUDIT_MAX_TURNS` | `80` | lower to cap a run's length |
@@ -103,13 +113,14 @@ security, which is not printed anywhere public.
 
 **Which branch.** Work lands in a `release/*` branch before `develop`, so the audit reads the newest `release/*`
 (version order) while one is open, and `develop` right after a release is merged and none is. The report's header
-says which, with the commit. A scheduled run is **skipped** when that commit is the one its focus last reported on
+says which, with the commit. A timer run is **skipped** when that commit is the one its focus last reported on
 (the issue body carries it in an `audited-sha` comment), so a quiet week uses nothing; security always runs. Nothing
 needs to be pushed nightly for the audit to be useful.
 
 ### 3. First runs
 
-Scheduled runs start once the workflow is on `main`. Then try one cheap focus by hand and read the issue:
+Timer runs start once the workflow is on `main` and the Worker is deployed with its cron trigger
+(`npx wrangler deploy` in `scripts/discord/broadcast-worker`). Then try one cheap focus by hand and read the issue:
 ```
 gh workflow run nightly-audit.yml -f focus=docs-drift
 ```
