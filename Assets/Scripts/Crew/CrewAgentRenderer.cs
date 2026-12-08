@@ -45,6 +45,9 @@ namespace MobileIdleBuilder.Crew
         readonly List<Matrix4x4>[] _roleMatrices = new List<Matrix4x4>[RoleColors.Length];
         readonly List<Matrix4x4> _glyphMatrices = new List<Matrix4x4>();
         readonly List<Matrix4x4> _signMatrices = new List<Matrix4x4>();
+        // C4b: a carrying transporter shows its load as a small box tinted by the item (one draw per item).
+        readonly Dictionary<int, List<Matrix4x4>> _loadMatrices = new Dictionary<int, List<Matrix4x4>>();
+        readonly Dictionary<int, MaterialPropertyBlock> _loadBlocks = new Dictionary<int, MaterialPropertyBlock>();
 
         /// <summary>Workers drawn last frame (readout and tests).</summary>
         public int LastDrawn { get; private set; }
@@ -97,18 +100,21 @@ namespace MobileIdleBuilder.Crew
             if (world != _world)
             {
                 _world = world;
-                _query = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<CrewAgent>(), ComponentType.ReadOnly<CrewWorkerRef>());
+                _query = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<CrewAgent>(), ComponentType.ReadOnly<CrewWorkerRef>(),
+                                                               ComponentType.ReadOnly<CrewHaul>());
             }
             if (_query.IsEmpty) return;
 
             using var agents = _query.ToComponentDataArray<CrewAgent>(Allocator.Temp);
             using var refs   = _query.ToComponentDataArray<CrewWorkerRef>(Allocator.Temp);
+            using var hauls  = _query.ToComponentDataArray<CrewHaul>(Allocator.Temp);
 
             float cs = _grid.CellSize;
             var camRot = cam.transform.rotation;
             foreach (var l in _roleMatrices) l.Clear();
             _glyphMatrices.Clear();
             _signMatrices.Clear();
+            foreach (var l in _loadMatrices.Values) l.Clear();
             float time = Time.time;
             for (int i = 0; i < agents.Length; i++)
             {
@@ -118,6 +124,13 @@ namespace MobileIdleBuilder.Crew
                 if (fwd.sqrMagnitude < 1e-6f) fwd = Vector3.back;
                 int role = Mathf.Min(refs[i].Role, RoleColors.Length - 1);
                 _roleMatrices[role].Add(Matrix4x4.TRS(pos, Quaternion.LookRotation(fwd, Vector3.up), Vector3.one * cs));
+
+                if (hauls[i].Phase == CrewHaulPhase.ToDest && hauls[i].Carried > 0)
+                {
+                    if (!_loadMatrices.TryGetValue(hauls[i].Item, out var load)) _loadMatrices[hauls[i].Item] = load = new List<Matrix4x4>();
+                    var carry = pos + fwd.normalized * (0.22f * cs) + new Vector3(0f, 0.42f * cs, 0f);
+                    load.Add(Matrix4x4.TRS(carry, Quaternion.LookRotation(fwd, Vector3.up), new Vector3(0.26f, 0.2f, 0.26f) * cs));
+                }
 
                 var above = pos + new Vector3(0f, 1.05f * cs + 0.05f * cs * Mathf.Sin(time * 4f + i), 0f);
                 if (refs[i].Striking != 0)
@@ -129,6 +142,18 @@ namespace MobileIdleBuilder.Crew
             var bounds = new Bounds(new Vector3((_grid.Width - 1) * cs * 0.5f, 0.5f * cs, (_grid.Height - 1) * cs * 0.5f),
                                     new Vector3(_grid.Width * cs + 2f, 4f * cs, _grid.Height * cs + 2f));
             for (int r = 0; r < RoleColors.Length; r++) Draw(cam, _worker, _roleMatrices[r], _roleBlocks[r], bounds);
+            foreach (var kv in _loadMatrices)
+            {
+                if (kv.Value.Count == 0) continue;
+                if (!_loadBlocks.TryGetValue(kv.Key, out var block))
+                {
+                    block = new MaterialPropertyBlock();
+                    block.SetColor("_BaseColor", ItemColors.For(kv.Key));
+                    block.SetFloat("_Ambient", 0.8f);
+                    _loadBlocks[kv.Key] = block;
+                }
+                Draw(cam, _sign, kv.Value, block, bounds);
+            }
             Draw(cam, _glyph, _glyphMatrices, _glyphBlock, bounds);
             Draw(cam, _sign, _signMatrices, _signBlock, bounds);
             LastDrawn = agents.Length;

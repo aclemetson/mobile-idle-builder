@@ -36,12 +36,16 @@ namespace MobileIdleBuilder
         readonly EntityArchetype _archetype;
         readonly Dictionary<int, Entity> _byId = new Dictionary<int, Entity>();
         readonly Dictionary<int, int> _spotByPos = new Dictionary<int, int>();   // building anchor key -> work spot cell (-1 = none)
+        readonly List<CrewBox> _quarters = new List<CrewBox>();                  // the crew quarters as of the last sync (homes)
+        Vector2Int _spawn;
+        bool _hasSpawn;
+        CrewFlowFieldCache _cache;
 
         public CrewAgentSync(EntityManager em)
         {
             _em = em;
             _query = em.CreateEntityQuery(ComponentType.ReadOnly<CrewAgent>(), ComponentType.ReadOnly<CrewWorkerRef>());
-            _archetype = em.CreateArchetype(typeof(CrewAgent), typeof(CrewWorkerRef));
+            _archetype = em.CreateArchetype(typeof(CrewAgent), typeof(CrewWorkerRef), typeof(CrewHaul));
         }
 
         public int Count => _byId.Count;
@@ -50,6 +54,21 @@ namespace MobileIdleBuilder
 
         /// <summary>The work spot cell (y * width + x) of the building anchored at <paramref name="posKey"/>, -1 when it has none.</summary>
         public int SpotCell(int posKey) => _spotByPos.TryGetValue(posKey, out int c) ? c : -1;
+
+        /// <summary>
+        /// Where an idle worker standing at <paramref name="from"/> goes home to, as of the last sync (<see cref="CrewSpots.Home"/>):
+        /// the cell index (y * width + x), false when there is nowhere.
+        /// </summary>
+        public bool TryHome(Vector2Int from, out int cell)
+        {
+            cell = -1;
+            if (_cache == null) return false;
+            int w = _cache.Width, h = _cache.Height;
+            bool Walk(int x, int y) => x >= 0 && y >= 0 && x < w && y < h && !_cache.IsBlocked(x, y);
+            if (!CrewSpots.Home(_quarters, from, Walk, _spawn, _hasSpawn, out var home)) return false;
+            cell = home.y * w + home.x;
+            return true;
+        }
 
         public void DestroyAll()
         {
@@ -67,7 +86,11 @@ namespace MobileIdleBuilder
             int w = cache.Width, h = cache.Height;
             bool Walk(int x, int y) => x >= 0 && y >= 0 && x < w && y < h && !cache.IsBlocked(x, y);
 
-            var quarters = new List<CrewBox>();
+            _cache = cache;
+            _spawn = spawn;
+            _hasSpawn = hasSpawn;
+            var quarters = _quarters;
+            quarters.Clear();
             _spotByPos.Clear();
             if (buildings != null)
                 foreach (var b in buildings)
@@ -101,6 +124,8 @@ namespace MobileIdleBuilder
                         : (hasSpawn ? spawn : new Vector2Int(w / 2, 1));
 
                     // Where it should be: the work spot of its post, else home.
+                    bool transporter = wk.role == CrewRules.Transporter;
+                    float speed = transporter ? cfg.HaulSpeed : cfg.WalkSpeed;
                     bool posted = wk.postPosKey != CrewRules.NoPost && _spotByPos.ContainsKey(wk.postPosKey);
                     int  want = -1;
                     Vector2Int homeCell = default;
@@ -119,25 +144,33 @@ namespace MobileIdleBuilder
                         entity = _em.CreateEntity(_archetype);
                         _byId[wk.id] = entity;
                         // Entering the world: stand at the post. A later hire starts at home and walks.
-                        int startCell = entering && want >= 0 ? want : (hasHome ? homeCell.y * w + homeCell.x : want);
+                        // C4b: a transporter that was carrying when saved resumes to its destination from home; one that had not
+                        // picked up yet drops its job (the board re-plans).
+                        var haul = default(CrewHaul);
+                        if (transporter) haul = RestoreHaul(wk, ref want);
+                        bool resumed = haul.Phase != CrewHaulPhase.None;
+                        int startCell = entering && want >= 0 && !resumed ? want : (hasHome ? homeCell.y * w + homeCell.x : want);
                         float2 pos = startCell >= 0
                             ? new float2(startCell % w + 0.5f, startCell / w + 0.5f)
                             : new float2(math.max(0, spawn.x) + 0.5f, math.max(0, spawn.y) + 0.5f);
                         int slot = want >= 0 ? cache.GetOrAddDestination(want % w, want / w) : -1;
                         agent = new CrewAgent
                         {
-                            Position = pos, Cell = -1, Target = slot, Speed = cfg.WalkSpeed,
+                            Position = pos, Cell = -1, Target = slot, Speed = speed,
                             State = startCell == want && slot >= 0 ? CrewAgentState.Arrived : CrewAgentState.Walking,
                             Heading = new float2(0f, -1f), Seed = (uint)(wk.id * 2654435761u) | 1u, Hold = 1,
                         };
                         _em.SetComponentData(entity, agent);
                         _em.SetComponentData(entity, wref);
+                        _em.SetComponentData(entity, haul);
                         if (slot >= 0) usedSlots.Add(slot);
                         changes++;
                         continue;
                     }
 
                     int have = agent.Target >= 0 && agent.Target < cache.DestCount ? cache.DestCells[agent.Target] : -1;
+                    // C4b: a transporter on a job takes its destination from the job, not from home (CrewHauler moves it).
+                    if (transporter && _em.GetComponentData<CrewHaul>(entity).Phase != CrewHaulPhase.None) want = have;
                     bool dirty = false;
                     if (have != want || agent.Target < 0 && want >= 0)
                     {
@@ -147,7 +180,7 @@ namespace MobileIdleBuilder
                         dirty = true;
                         changes++;
                     }
-                    if (agent.Speed != cfg.WalkSpeed) { agent.Speed = cfg.WalkSpeed; dirty = true; }
+                    if (agent.Speed != speed) { agent.Speed = speed; dirty = true; }
                     if (agent.Hold != 1) { agent.Hold = 1; dirty = true; }
                     if (dirty) _em.SetComponentData(entity, agent);
                     var oldRef = _em.GetComponentData<CrewWorkerRef>(entity);
@@ -158,6 +191,24 @@ namespace MobileIdleBuilder
 
             cache.ReleaseUnused(usedSlots);
             return changes;
+        }
+
+        // A saved haul for a new agent: only a loaded cart resumes (its destination becomes the walk target); an unfinished
+        // pickup is dropped. Clears the save fields of a job that does not resume.
+        CrewHaul RestoreHaul(CrewWorkerSaveData wk, ref int want)
+        {
+            var haul = default(CrewHaul);
+            int item = wk.haulPhase == CrewHaulPhase.ToDest && wk.haulCarried > 0 ? CrewItems.EcsId(wk.haulItem) : -1;
+            if (item >= 0)
+            {
+                haul = new CrewHaul { Phase = CrewHaulPhase.ToDest, Source = wk.haulSource, Dest = wk.haulDest, Item = item, Qty = wk.haulQty, Carried = wk.haulCarried };
+                if (_spotByPos.TryGetValue(wk.haulDest, out int spot) && spot >= 0) want = spot;
+            }
+            else
+            {
+                wk.haulPhase = 0; wk.haulSource = 0; wk.haulDest = 0; wk.haulItem = ""; wk.haulQty = 0; wk.haulCarried = 0;
+            }
+            return haul;
         }
 
         /// <summary>

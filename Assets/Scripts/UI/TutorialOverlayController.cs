@@ -222,6 +222,15 @@ namespace MobileIdleBuilder
                     return; // advanced — OnStepChanged already ran
             }
 
+            // Crew world (C4b): no belts there, so the "carry the ore" step advances once a transporter is hired.
+            if (CrewService.Instance != null && CrewRules.HasRole(CrewService.Instance.Roster, "transporter"))
+            {
+                int before = state.CurrentStepIndex;
+                TryAdvanceOnUiEvent("crew_transporter_hired");
+                if (_tutorialQuery.GetSingleton<TutorialStateData>().CurrentStepIndex != before)
+                    return; // advanced: OnStepChanged already ran
+            }
+
             bool stepChanged = state.CurrentStepIndex != _lastStepIndex;
             if (stepChanged)
             {

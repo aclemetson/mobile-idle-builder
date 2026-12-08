@@ -45,6 +45,29 @@ namespace MobileIdleBuilder.Crew
         public byte Striking;
     }
 
+    /// <summary>Where a transporter is in its job (<see cref="CrewHaul.Phase"/>).</summary>
+    public static class CrewHaulPhase
+    {
+        public const byte None = 0;       // idle: takes a job from the board
+        public const byte ToSource = 1;   // walking to the source's work spot to pick up
+        public const byte ToDest = 2;     // carrying the load to the destination's work spot
+    }
+
+    /// <summary>
+    /// C4b: a transporter's job (docs/agents/tasks/crew-c4b-transporters.md). Lives on every agent, but only transporters
+    /// ever leave <see cref="CrewHaulPhase.None"/>. Source and Dest are building anchor keys (x * 10000 + y), so a demolished
+    /// or moved building is simply not found. Item is the ECS item id; Qty is what the job was planned for, Carried what the
+    /// cart holds once it is picked up. Only the main thread writes it (<see cref="CrewHauler"/>).
+    /// </summary>
+    public struct CrewHaul : IComponentData
+    {
+        public byte Phase;
+        public int  Source, Dest;
+        public int  Item;
+        public int  Qty;
+        public int  Carried;
+    }
+
     /// <summary>
     /// Singleton: read-only views of the flow-field cache's arrays (owned and disposed by
     /// <see cref="CrewFlowFieldCache"/>). Fields holds DestCount fields of Width*Height costs each.

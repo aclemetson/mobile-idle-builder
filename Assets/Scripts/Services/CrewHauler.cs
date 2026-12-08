@@ -1,0 +1,385 @@
+using System;
+using System.Collections.Generic;
+using MobileIdleBuilder.Crew;
+using Unity.Collections;
+using Unity.Entities;
+using Unity.Mathematics;
+using UnityEngine;
+
+namespace MobileIdleBuilder
+{
+    /// <summary>The ECS item id and the string id (what the save keeps) of every item, loaded once from Resources/Items.</summary>
+    public static class CrewItems
+    {
+        static Dictionary<string, int> _byName;
+        static Dictionary<int, string> _byEcs;
+
+        static void Load()
+        {
+            if (_byName != null) return;
+            _byName = new Dictionary<string, int>();
+            _byEcs = new Dictionary<int, string>();
+            foreach (var it in Resources.LoadAll<ItemSO>("Items"))
+            {
+                if (it == null || string.IsNullOrEmpty(it.id)) continue;
+                _byName[it.id] = it.itemId;
+                _byEcs[it.itemId] = it.id;
+            }
+        }
+
+        /// <summary>The ECS item id of a string id, -1 when unknown.</summary>
+        public static int EcsId(string id)
+        {
+            Load();
+            return !string.IsNullOrEmpty(id) && _byName.TryGetValue(id, out int v) ? v : -1;
+        }
+
+        /// <summary>The string id of an ECS item id, "" when unknown.</summary>
+        public static string Name(int ecsId)
+        {
+            Load();
+            return _byEcs.TryGetValue(ecsId, out var s) ? s : "";
+        }
+
+        /// <summary>Forgets the cache (tests that change the items).</summary>
+        public static void Reset() { _byName = null; _byEcs = null; }
+    }
+
+    /// <summary>A crew-world building for the hauler: the ECS entity (pickup and drop go through its buffers) and the board's snapshot of it.</summary>
+    public sealed class CrewHaulBuilding
+    {
+        public Entity Entity;
+        public CrewBoardBuilding Board;
+
+        /// <summary>
+        /// Reads a building's buffers into a snapshot: the output buffer (<see cref="BuildingOutputSlot"/>), the recipe's
+        /// inputs with what is held (input buffer plus the creation buffer), and the output capacity. The caller sets
+        /// the work spot, <c>Running</c> and <c>IsDemon</c>.
+        /// </summary>
+        public static CrewHaulBuilding Read(EntityManager em, Entity e, int key, bool hasRecipe)
+        {
+            var b = new CrewBoardBuilding { Key = key, HasSpot = false };
+            if (em.HasComponent<BuildingInventoryConfig>(e)) b.OutputCapacity = em.GetComponentData<BuildingInventoryConfig>(e).OutputCapacity;
+            if (em.HasBuffer<BuildingOutputSlot>(e))
+            {
+                var outs = em.GetBuffer<BuildingOutputSlot>(e, true);
+                for (int i = 0; i < outs.Length; i++)
+                    if (outs[i].Quantity > 0) b.Out[outs[i].ItemID] = (b.Out.TryGetValue(outs[i].ItemID, out int q) ? q : 0) + outs[i].Quantity;
+            }
+            if (hasRecipe && em.HasBuffer<RecipeInputSlot>(e))
+            {
+                var recipe = em.GetBuffer<RecipeInputSlot>(e, true);
+                bool hasIn = em.HasBuffer<BuildingInputSlot>(e), hasStage = em.HasBuffer<CraftStagingSlot>(e);
+                for (int i = 0; i < recipe.Length; i++)
+                {
+                    if (recipe[i].Quantity <= 0) continue;
+                    int have = 0;
+                    if (hasIn)    have += SlotBufferUtils.CountInInputBuffer(em.GetBuffer<BuildingInputSlot>(e, true), recipe[i].ItemID);
+                    if (hasStage) have += CraftStagingCount(em.GetBuffer<CraftStagingSlot>(e, true), recipe[i].ItemID);
+                    b.Inputs.Add(new CrewBoardInput { Item = recipe[i].ItemID, RecipeQty = recipe[i].Quantity, Have = have });
+                }
+            }
+            return new CrewHaulBuilding { Entity = e, Board = b };
+        }
+
+        static int CraftStagingCount(DynamicBuffer<CraftStagingSlot> buf, int item)
+        {
+            for (int i = 0; i < buf.Length; i++) if (buf[i].ItemID == item) return buf[i].Quantity;
+            return 0;
+        }
+    }
+
+    /// <summary>
+    /// The crew world's transporters at work (C4b; docs/agents/tasks/crew-c4b-transporters.md). Runs a few times a second on the
+    /// <b>main thread</b>, driven by <see cref="CrewService"/>: it never writes a buffer from a job (the move jobs only
+    /// touch <see cref="CrewAgent"/>), and the ECS reads and writes here go through the <c>EntityManager</c>, which completes
+    /// the scheduled move jobs first (and <see cref="CrewFlowFieldCache.Pending"/> is completed explicitly before the agents
+    /// are touched). Each tick:
+    /// <list type="number">
+    /// <item><b>Active hauls.</b> A transporter standing Arrived at its stop does the work: at the source it takes the reserved
+    /// items out of the output buffer (<see cref="BuildingOutputSlot"/>) and heads for the destination; at the destination it
+    /// drops them into the input buffer (<see cref="BuildingInputSlot"/>), or into the Demon's input buffer, which
+    /// <c>EntropySinkSystem</c> turns into money. A transporter Confused for <see cref="ConfusedRetry"/> seconds gives the job
+    /// back (see <see cref="AbandonJob"/>). A stop that vanished (demolished, no work spot) does the same at once.</item>
+    /// <item><b>Reservations</b> are not stored: they are summed from the hauls every tick, so they can never leak and are
+    /// rebuilt on load for free.</item>
+    /// <item><b>The board</b> (<see cref="CrewJobBoard"/>) hands the idle transporters (not Confused) their next jobs.</item>
+    /// <item>The haul is mirrored into the roster's save data.</item>
+    /// </list>
+    /// </summary>
+    public sealed class CrewHauler
+    {
+        /// <summary>Seconds Confused before a transporter gives its job back (EngSim's ConfusedRetry).</summary>
+        public const float ConfusedRetry = 4f;
+
+        readonly EntityManager _em;
+        readonly CrewAgentSync _sync;
+        CrewConfig _cfg = CrewConfig.Default;
+
+        /// <summary>Hauls started by the last tick (readout and tests).</summary>
+        public int LastStarted { get; private set; }
+
+        public CrewHauler(EntityManager em, CrewAgentSync sync)
+        {
+            _em = em;
+            _sync = sync;
+        }
+
+        struct Active { public int Id; public Entity Agent; public CrewAgent A; public CrewHaul H; public CrewWorkerSaveData W; }
+
+        /// <summary>Runs one tick. Returns how many jobs the board started.</summary>
+        public int Tick(IReadOnlyList<CrewWorkerSaveData> roster, CrewConfig cfg, CrewFlowFieldCache cache, IReadOnlyList<CrewHaulBuilding> buildings)
+        {
+            LastStarted = 0;
+            if (roster == null || cache == null) return 0;
+            _cfg = cfg ?? CrewConfig.Default;
+            cache.Pending.Complete();   // the move jobs write the agents: finish them before the main thread reads or writes one
+
+            var byKey = new Dictionary<int, CrewHaulBuilding>();
+            foreach (var b in buildings) byKey[b.Board.Key] = b;
+            var label = Components(cache);
+            int width = cache.Width;
+
+            // 1. Work the active hauls, collect the idle transporters.
+            var idle = new List<CrewBoardWorker>();
+            var agentOf = new Dictionary<int, Entity>();
+            foreach (var w in roster)
+            {
+                if (!_sync.TryGetAgent(w.id, out var entity)) continue;
+                var a = _em.GetComponentData<CrewAgent>(entity);
+                var h = _em.GetComponentData<CrewHaul>(entity);
+                if (w.role != CrewRules.Transporter)
+                {
+                    if (h.Phase != CrewHaulPhase.None) AbandonJob(entity, ref a, ref h, byKey, label, cache);   // retrained mid-job
+                    Mirror(w, h);
+                    continue;
+                }
+                agentOf[w.id] = entity;
+                if (h.Phase != CrewHaulPhase.None) Work(entity, ref a, ref h, byKey, label, cache);
+                Mirror(w, h);
+                if (h.Phase == CrewHaulPhase.None && a.State != CrewAgentState.Confused)
+                {
+                    int cx = Mathf.FloorToInt(a.Position.x), cy = Mathf.FloorToInt(a.Position.y);
+                    idle.Add(new CrewBoardWorker { Id = w.id, X = cx, Y = cy, Level = w.level });
+                }
+            }
+
+            // 2. Reservations, from the hauls as they stand now.
+            foreach (var b in buildings) { b.Board.Outgoing.Clear(); b.Board.Incoming.Clear(); }
+            foreach (var w in roster)
+            {
+                if (!agentOf.TryGetValue(w.id, out var entity)) continue;
+                var h = _em.GetComponentData<CrewHaul>(entity);
+                if (h.Phase == CrewHaulPhase.None) continue;
+                if (h.Phase == CrewHaulPhase.ToSource && byKey.TryGetValue(h.Source, out var src)) Bump(src.Board.Outgoing, h.Item, h.Qty);
+                if (byKey.TryGetValue(h.Dest, out var dst)) Bump(dst.Board.Incoming, h.Item, h.Phase == CrewHaulPhase.ToDest ? h.Carried : h.Qty);
+            }
+
+            // 3. The board gives the idle ones their jobs.
+            var boards = new List<CrewBoardBuilding>(buildings.Count);
+            foreach (var b in buildings) boards.Add(b.Board);
+            var plans = CrewJobBoard.Plan(boards, idle, cfg, (ax, ay, bx, by) => Distance(label, cache, ax, ay, bx, by));
+            foreach (var p in plans)
+            {
+                if (!agentOf.TryGetValue(p.WorkerId, out var entity) || !byKey.TryGetValue(p.Source, out var src)) continue;
+                var h = new CrewHaul { Phase = CrewHaulPhase.ToSource, Source = p.Source, Dest = p.Dest, Item = p.Item, Qty = p.Qty };
+                var a = _em.GetComponentData<CrewAgent>(entity);
+                int spot = _sync.SpotCell(p.Source);
+                if (spot < 0) continue;
+                GoTo(ref a, spot, cache, cfg);
+                _em.SetComponentData(entity, a);
+                _em.SetComponentData(entity, h);
+                foreach (var w in roster) if (w.id == p.WorkerId) Mirror(w, h);
+                LastStarted++;
+            }
+            return LastStarted;
+        }
+
+        /// <summary>
+        /// Gives a worker's job back now (fired or retrained mid-job, or any other reason the agent must be clear): the load is
+        /// handled as in <see cref="AbandonJob"/>. Does nothing for a worker without an agent or a job.
+        /// </summary>
+        public void Abandon(CrewWorkerSaveData w, CrewFlowFieldCache cache, IReadOnlyList<CrewHaulBuilding> buildings)
+        {
+            if (w == null || cache == null || !_sync.TryGetAgent(w.id, out var entity)) return;
+            cache.Pending.Complete();
+            var a = _em.GetComponentData<CrewAgent>(entity);
+            var h = _em.GetComponentData<CrewHaul>(entity);
+            if (h.Phase == CrewHaulPhase.None) return;
+            var byKey = new Dictionary<int, CrewHaulBuilding>();
+            foreach (var b in buildings) byKey[b.Board.Key] = b;
+            AbandonJob(entity, ref a, ref h, byKey, Components(cache), cache);
+            Mirror(w, h);
+        }
+
+        // ── One active haul ──────────────────────────────────────────────────
+
+        void Work(Entity entity, ref CrewAgent a, ref CrewHaul h, Dictionary<int, CrewHaulBuilding> byKey, int[] label, CrewFlowFieldCache cache)
+        {
+            int stopKey = h.Phase == CrewHaulPhase.ToSource ? h.Source : h.Dest;
+            int spot = _sync.SpotCell(stopKey);
+            if (!byKey.TryGetValue(stopKey, out var stop) || spot < 0)
+            {
+                AbandonJob(entity, ref a, ref h, byKey, label, cache);   // the stop is gone or boxed in
+                return;
+            }
+            int dest = a.Target >= 0 && a.Target < cache.DestCount ? cache.DestCells[a.Target] : -1;
+            if (dest != spot)
+            {
+                // The stop's work spot moved (a building went up beside it): walk to the new one.
+                GoTo(ref a, spot, cache, _cfg);
+                _em.SetComponentData(entity, a);
+                return;
+            }
+
+            if (a.State == CrewAgentState.Confused && a.Timer >= ConfusedRetry)
+            {
+                AbandonJob(entity, ref a, ref h, byKey, label, cache);
+                return;
+            }
+            if (a.State != CrewAgentState.Arrived) return;
+
+            if (h.Phase == CrewHaulPhase.ToSource)
+            {
+                int have = stop.Board.Out.TryGetValue(h.Item, out int q0) ? q0 : 0;
+                int q = Math.Min(h.Qty, have);
+                if (q > 0)
+                {
+                    var outs = _em.GetBuffer<BuildingOutputSlot>(stop.Entity);
+                    q = Math.Min(q, SlotBufferUtils.CountInOutputBuffer(outs, h.Item));   // the buffer is the truth
+                    if (q > 0) SlotBufferUtils.RemoveFromOutputBuffer(outs, h.Item, q);
+                }
+                if (q <= 0) { Finish(entity, ref a, ref h, cache); return; }   // somebody took it: the job is void
+                stop.Board.Out[h.Item] = Math.Max(0, have - q);
+                h.Carried = q;
+                h.Phase = CrewHaulPhase.ToDest;
+                int toSpot = _sync.SpotCell(h.Dest);
+                if (!byKey.ContainsKey(h.Dest) || toSpot < 0)
+                {
+                    AbandonJob(entity, ref a, ref h, byKey, label, cache);
+                    return;
+                }
+                GoTo(ref a, toSpot, cache, _cfg);
+                _em.SetComponentData(entity, a);
+                _em.SetComponentData(entity, h);
+            }
+            else
+            {
+                Deliver(stop, h.Item, h.Carried);
+                Finish(entity, ref a, ref h, cache);
+            }
+        }
+
+        // Puts items into a building: the Demon's or a consumer's input buffer.
+        void Deliver(CrewHaulBuilding b, int item, int qty)
+        {
+            if (qty <= 0) return;
+            SlotBufferUtils.AddToInputBuffer(_em.GetBuffer<BuildingInputSlot>(b.Entity), item, qty);
+            foreach (var inp in b.Board.Inputs) if (inp.Item == item) inp.Have += qty;
+        }
+
+        // Job done: clear it and send the transporter home.
+        void Finish(Entity entity, ref CrewAgent a, ref CrewHaul h, CrewFlowFieldCache cache)
+        {
+            h = default;
+            _em.SetComponentData(entity, h);
+            GoHome(ref a, cache);
+            _em.SetComponentData(entity, a);
+        }
+
+        /// <summary>
+        /// The job goes back to the board. A cart that was already loaded is emptied at the destination if the transporter can
+        /// still walk there, else back into the source's output buffer; if neither building is left the load is lost.
+        /// </summary>
+        void AbandonJob(Entity entity, ref CrewAgent a, ref CrewHaul h, Dictionary<int, CrewHaulBuilding> byKey, int[] label, CrewFlowFieldCache cache)
+        {
+            if (h.Phase == CrewHaulPhase.ToDest && h.Carried > 0)
+            {
+                int cx = Mathf.FloorToInt(a.Position.x), cy = Mathf.FloorToInt(a.Position.y);
+                int destSpot = _sync.SpotCell(h.Dest);
+                bool destReachable = byKey.TryGetValue(h.Dest, out var dst) && destSpot >= 0
+                                     && Distance(label, cache, cx, cy, destSpot % cache.Width, destSpot / cache.Width) != CrewJobBoard.Unreachable;
+                if (destReachable) Deliver(dst, h.Item, h.Carried);
+                else if (byKey.TryGetValue(h.Source, out var src) && _em.HasBuffer<BuildingOutputSlot>(src.Entity))
+                {
+                    SlotBufferUtils.AddToOutputBuffer(_em.GetBuffer<BuildingOutputSlot>(src.Entity), h.Item, h.Carried);
+                    src.Board.Out[h.Item] = (src.Board.Out.TryGetValue(h.Item, out int q) ? q : 0) + h.Carried;
+                }
+                else GameLogger.Warning($"[Crew] a transporter's load of {h.Carried} x item {h.Item} was lost: its source and destination are gone.");
+            }
+            Finish(entity, ref a, ref h, cache);
+        }
+
+        // ── Helpers ──────────────────────────────────────────────────────────
+
+        static void Bump(Dictionary<int, int> d, int item, int qty) => d[item] = (d.TryGetValue(item, out int v) ? v : 0) + qty;
+
+        // Points the agent at a cell and starts it walking (the destination slot is shared by everyone heading there).
+        static void GoTo(ref CrewAgent a, int cell, CrewFlowFieldCache cache, CrewConfig cfg)
+        {
+            a.Target = cache.GetOrAddDestination(cell % cache.Width, cell / cache.Width);
+            a.State = CrewAgentState.Walking;
+            a.Timer = 0f;
+            a.Speed = cfg.HaulSpeed;
+        }
+
+        void GoHome(ref CrewAgent a, CrewFlowFieldCache cache)
+        {
+            var from = new Vector2Int(Mathf.FloorToInt(a.Position.x), Mathf.FloorToInt(a.Position.y));
+            if (!_sync.TryHome(from, out int home)) return;
+            a.Target = cache.GetOrAddDestination(home % cache.Width, home / cache.Width);
+            a.State = CrewAgentState.Walking;
+            a.Timer = 0f;
+        }
+
+        // The save mirror of a transporter's job.
+        static void Mirror(CrewWorkerSaveData w, CrewHaul h)
+        {
+            w.haulPhase   = h.Phase;
+            w.haulSource  = h.Phase == CrewHaulPhase.None ? 0 : h.Source;
+            w.haulDest    = h.Phase == CrewHaulPhase.None ? 0 : h.Dest;
+            w.haulItem    = h.Phase == CrewHaulPhase.None ? "" : CrewItems.Name(h.Item);
+            w.haulQty     = h.Phase == CrewHaulPhase.None ? 0 : h.Qty;
+            w.haulCarried = h.Phase == CrewHaulPhase.None ? 0 : h.Carried;
+        }
+
+        // ── Reachability ─────────────────────────────────────────────────────
+
+        /// <summary>
+        /// Labels the walkable cells by connected region (4-neighbour; with the no-corner-cutting rule that is exactly the set of
+        /// cells a worker can walk between). -1 = blocked. Two cells are reachable from each other when their labels match.
+        /// </summary>
+        public static int[] Components(CrewFlowFieldCache cache)
+        {
+            int w = cache.Width, h = cache.Height;
+            var label = new int[w * h];
+            for (int i = 0; i < label.Length; i++) label[i] = cache.Blocked[i] != 0 ? -1 : 0;
+            int next = 0;
+            var stack = new Stack<int>();
+            for (int i = 0; i < label.Length; i++)
+            {
+                if (label[i] != 0) continue;
+                next++;
+                label[i] = next;
+                stack.Push(i);
+                while (stack.Count > 0)
+                {
+                    int c = stack.Pop(), x = c % w, y = c / w;
+                    if (x > 0     && label[c - 1] == 0) { label[c - 1] = next; stack.Push(c - 1); }
+                    if (x < w - 1 && label[c + 1] == 0) { label[c + 1] = next; stack.Push(c + 1); }
+                    if (y > 0     && label[c - w] == 0) { label[c - w] = next; stack.Push(c - w); }
+                    if (y < h - 1 && label[c + w] == 0) { label[c + w] = next; stack.Push(c + w); }
+                }
+            }
+            return label;
+        }
+
+        /// <summary>Manhattan distance when the cells are connected, else <see cref="CrewJobBoard.Unreachable"/>.</summary>
+        public static int Distance(int[] label, CrewFlowFieldCache cache, int ax, int ay, int bx, int by)
+        {
+            if (!cache.InBounds(ax, ay) || !cache.InBounds(bx, by)) return CrewJobBoard.Unreachable;
+            int la = label[ay * cache.Width + ax], lb = label[by * cache.Width + bx];
+            return la > 0 && la == lb ? CrewJobBoard.Manhattan(ax, ay, bx, by) : CrewJobBoard.Unreachable;
+        }
+    }
+}

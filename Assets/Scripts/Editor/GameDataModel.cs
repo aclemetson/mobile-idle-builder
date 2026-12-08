@@ -138,6 +138,8 @@ namespace MobileIdleBuilder.Editor
         public int    crew_cap                           = 100;
         public float  crew_walk_speed                    = 0.4f;      // tiles/s a site worker walks (C4a)
         public float  crew_haul_speed                    = 0.2f;      // tiles/s a transporter walks (C4b)
+        public int    crew_cart_capacity                 = 8;         // items a level-1 transporter carries per trip (C4b)
+        public int    crew_buffer_units                  = 5;         // stock the job board keeps at a consumer before the rest is sold (C4b)
         public float  building_purchase_multiplier_t1       = 1.5f;
         public float  building_purchase_multiplier_t2       = 1.4f;
         public float  building_purchase_multiplier_t3_plus  = 1.3f;

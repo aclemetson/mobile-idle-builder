@@ -226,7 +226,7 @@ Workers staff the crew world's buildings from day one. Since C4a each worker is 
 | Promotion | level 1-5 (`crew_max_level`). Fee = 10 paydays of the new salary (`crew_promo_paydays`), paid at once; the money left must still cover the next payday at the raised salary. Each level adds +100% work (`crew_promo_effect`): a level-L worker gives L units |
 | Staffing | each crew building has 2 job slots (`crew_slots_per_building`). Its work multiplier (`CrewStaff.WorkMult`) = the sum of units of its non-striking workers of its role; 0 = it does not run, 1 = today's speed. A worker whose role no longer matches (recipe changed) counts 0 until reassigned or retrained |
 | Building role | `RecipeSO.crewRole` (`crew_role` on each crew recipe): harvester recipes = miner; Roaster, Blast Furnace and Electrolysis Cell = smelter; Rolling Mill, Alloy Forge, Fab and Component Fabricator = forger |
-| Walking (C4a) | site workers walk **0.4 tiles/s** (`crew_walk_speed`; promotion does not change it); transporters will haul at **0.2 tiles/s** (`crew_haul_speed`, used from C4b). A worker counts only while its agent stands at its own building's work spot: walking, Confused (no path) and striking workers count 0. A building walled off from its workers does not run. Idle workers go to the nearest crew quarters, else the spawn cell `crew_spawn` (10, 3 on `site_foundry`). Crossing the 14x14 start area takes about 35 s |
+| Walking (C4a) | site workers walk **0.4 tiles/s** (`crew_walk_speed`; promotion does not change it); transporters haul at **0.2 tiles/s** (`crew_haul_speed`, C4b; promotion does not change it). A worker counts only while its agent stands at its own building's work spot: walking, Confused (no path) and striking workers count 0. A building walled off from its workers does not run. Idle workers go to the nearest crew quarters, else the spawn cell `crew_spawn` (10, 3 on `site_foundry`). Crossing the 14x14 start area takes about 35 s |
 | Retraining | free at any time (no fee in C2), keeps the level, drops the post; only into a hireable role |
 | Fire | any time, frees the bed, no refund |
 | Prestige | workers, posts, the payday timer and strikes live in `currentRun` and reset |
@@ -237,6 +237,25 @@ Worked example: hire 2 miners and 1 smelter from the $2,000 seed. Payroll = 15 +
 **C2 choices, owner can change:** (1) hiring uses a cash rule (money >= payroll + the new salary) instead of the spec's net-income gate, which deadlocks the first hire (no income without a worker); (2) 10 free beds per run, so the first workers need no quarters.
 
 Opening (settled 2026-12-08, Opus review): Ore Prospecting is free, so the run opens mining the starting ores, selling them at the Demon from the $2,000 seed, and the first paid research is Base Metals at $58,300. This is the sim's opening (about 41 min to cash and goods for Base Metals); C10 re-tunes it.
+
+## Crew logistics (C4b, 2026-12-08)
+
+In the crew world **transporters carry every item; there are no belts.** A harvester's ore waits in its output until a transporter walks over, loads its hand cart and wheels it to the building that needs it; whatever nobody needs goes to Maxwell's Demon, which sells it for $. Numbers are the crew sim's (`EngSim.JobBoard`, `crew_sim.py`); rules in `CrewJobBoard` / `CrewHauler`; constants in `game_config`.
+
+| Rule | Value |
+|---|---|
+| Role | `transporter` is hireable ($10/min at L1, same salary table). It has no post: it lives at home (nearest crew quarters, else the spawn cell) and takes jobs |
+| Speed | `crew_haul_speed` **0.2 tiles/s**; promotion does not change it |
+| Cart | `crew_cart_capacity` **8** at L1; capacity = round(8 x the worker's level units), so L2 16, L3 24, L5 40 |
+| Needs | for each building with at least one worker of its role posted, and each recipe input: `max(crew_buffer_units, 2 x recipe qty) - held - already incoming`, `crew_buffer_units` = **5** (the sim's `bufferUnits`). Harvesters have no needs. Held counts the input buffer and the creation buffer |
+| Order | inputs (`PrioInput` 3) first, then surplus (`PrioSurplus` 5). Lab goods, site parts and truck orders come with C5 |
+| Matching | per need: the nearest source with free stock (output minus outgoing reservations), then the nearest idle transporter to that source; qty = min(cart, need left, free stock). The board dispatches as soon as 1 item is free, as the sim does, so a slow harvester gets one-item trips until a stock builds |
+| Surplus | an output nobody asked for, once free >= min(cart, half the output capacity), is hauled to the nearest Demon and sold |
+| Trip | walk to the source's work spot, pick up, walk to the destination's work spot, drop (input buffer, or the Demon's intake). Reservations are derived from the hauls each tick |
+| No path | Confused for 4 s: the job goes back to the board; the load goes to the destination if reachable, else back to the source |
+| Belts | none: the build menu hides the belt tool, placement refuses ("Workers carry everything here"), and saves drop the Foundry's belts once (reset version 2, no refund) |
+
+Worked example: a Metal Harvester on hematite with 1 miner (1 hematite a minute), a Roaster making iron oxide (2 hematite in, 15-item output) with 1 smelter, a Demon, and two transporters T1 and T2 at the spawn cell. The Roaster's need is `max(5, 2 x 2) - 0 = 5` hematite. When the harvester's first hematite is free the board sends the nearest transporter (T1) for it (qty = min(8, 5, 1) = 1); the next one, a minute later, goes with T2 (the first is still on the road, and its reservation counts, so the need is 4 then 3). Once 5 are booked or delivered the Roaster is stocked and the transporters go home. The Roaster crafts iron oxide into its output; when 7 sit there (min(8, 15 / 2)) a transporter carries them to the Demon for 7 x $209.30. T1 carries the first hematite and T2 the second; neither can carry more than 8 at level 1, and a transporter whose job is under way is never given a second one.
 
 ## Base ore veins and net income (C2d, 2026-12-08)
 

@@ -88,6 +88,10 @@ namespace MobileIdleBuilder
         public float crewWalkSpeed = 0.4f;
         [Tooltip("Tiles per second a transporter walks hauling (C4b).")]
         public float crewHaulSpeed = 0.2f;
+        [Tooltip("Items a level-1 transporter carries per trip; level L carries round(this x L) (C4b).")]
+        public int crewCartCapacity = 8;
+        [Tooltip("Stock the job board keeps at a crew consumer per input (at least twice the recipe quantity); the rest of a building's output is sold (C4b).")]
+        public int crewBufferUnits = 5;
         [Tooltip("The roles: salary per minute at level 1, and whether they can be hired yet (game_data crew_roles).")]
         public CrewRoleDef[] crewRoles = System.Array.Empty<CrewRoleDef>();
 

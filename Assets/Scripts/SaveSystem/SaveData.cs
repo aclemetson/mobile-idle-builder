@@ -180,6 +180,14 @@ namespace MobileIdleBuilder
         public int    level = 1;        // 1..crew_max_level (promotion)
         public int    postPosKey = -1;  // building anchor x * 10000 + y (as BuildingSaveData); -1 = no post
         public bool   striking;         // unpaid at the last payday: works nothing until paid
+        // A transporter's job (C4b, CrewHauler mirrors it here every tick). Phase 0 = none, 1 = walking to the source,
+        // 2 = carrying. Source and destination are building anchor keys (x * 10000 + y); the item is its string id.
+        public int    haulPhase;
+        public int    haulSource;
+        public int    haulDest;
+        public string haulItem = "";
+        public int    haulQty;
+        public int    haulCarried;
     }
 
     [Serializable]
