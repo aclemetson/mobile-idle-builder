@@ -100,6 +100,10 @@ namespace MobileIdleBuilder
         public List<string> hiredManagers                           = new(); // ManagerSO.id list
         public List<ManagerAssignmentEntry> managerAssignments      = new(); // manager -> building binding
         public List<ManagerStarEntry> managerStars                  = new(); // per-manager star tier (missing -> 1)
+        // C1 (2026-12): managers are retired. The three lists above are legacy: read once by ManagerRetirement
+        // (which refunds them and clears them); remove them after global launch (2027-05-27).
+        // managerRefundPending: ✦ refunded and not yet announced (the one-time notice clears it).
+        public long managerRefundPending;
         // Megastructure (Dyson Sphere endgame project) — a meta-progression layer ABOVE prestige.
         // Late-game components take days to craft, so completed stages AND partial contributions both
         // survive prestige (these fields live here, not in currentRun, and PrestigeSystem never clears them).

@@ -226,6 +226,11 @@ namespace MobileIdleBuilder
                 GameLogger.Info($"[ECSLoadBridge] Quantum Domains retired: refunded {domainsRefund:N0} entropy.");
             }
 
+            // Managers retired (C1): refund every ✦ spent on them by lowering prestigeCurrencySpent, before it is
+            // copied into ECS below. The notice is shown by HudChromeSubController.
+            if (ManagerRetirement.Migrate(save).Hires > 0)
+                ManagerService.Instance?.LoadFromSave();   // drop a roster it may have cached from the old save
+
             // Restore purchased permanent upgrades first — effects depend on this. The multipliers are then
             // recomputed from the levels (the source of truth) rather than trusted from the save: older
             // builds composed the premium speed boost into the saved speed multiplier and could persist it

@@ -1746,6 +1746,8 @@
     {"key": "ui.output_emptied_to_inventory", "text": "Salida vaciada al inventario", "src": "Output emptied to inventory"},
     {"key": "ui.on", "text": "Activo", "src": "On"},
     {"key": "ui.item_0", "text": "Objeto {0}", "src": "Item {0}"},
+    {"key": "ui.managers_have_retired", "text": "Los gestores se han retirado", "src": "Managers have retired"},
+    {"key": "ui.managers_are_gone_from_every_world_all_0", "text": "Los gestores ya no están en ningún mundo. Los {0} ✦ que gastaste en ellos vuelven para que los gastes en la tienda de prestigio.", "src": "Managers are gone from every world. All {0} ✦ you spent on them is back to spend in the prestige shop."},
     {"key": "ui.0_one_boost_at_a_time", "text": "{0}. Solo un potenciador a la vez.", "src": "{0}. One boost at a time."},
     {"key": "ui.instantly_collect_offline_production_at_", "text": "Consigue al instante la producción en ausencia a tu ritmo actual", "src": "Instantly collect offline production at your current rate"},
     {"key": "ui.active_0_remaining", "text": "ACTIVO: quedan {0}", "src": "ACTIVE: {0} remaining"},
