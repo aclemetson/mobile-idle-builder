@@ -27,6 +27,7 @@
     "starting_entropy": 250,
     "_comment_belt_items_per_tile": "Items one belt tile holds (1-4). Belt throughput = belt speed (tiles/s, 1 base, raised by ConveyorSpeed research) x this.",
     "belt_items_per_tile": 2,
+    "crew_vein_cooldown": 30,
     "crew_money_scale": 100000,
     "crew_depth_bonus": 0.3,
     "crew_seed_grant": 2000,
@@ -40,6 +41,7 @@
     "crew_base_beds": 10,
     "crew_beds_per_quarters": 20,
     "crew_cap": 100,
+    "crew_vein_price": 0.8,
     "_comment_purchase_scaling": "Each successive placement of the same building type costs more. Formula: base_cost × multiplier^(n-1) where n = number of buildings of that type already placed.",
     "building_purchase_multiplier_t1": 1.5,
     "building_purchase_multiplier_t2": 1.4,
@@ -27873,6 +27875,12 @@
         { "field": "bauxite_field", "density_multiplier": 0.0 },
         { "field": "chalcopyrite_field", "density_multiplier": 0.0 },
         { "field": "rutile_field", "density_multiplier": 0.0 }
+      ],
+      "_note_base_fields": "C2d: the base ore veins. Always present from the start of a run, inside the Grid Expansion level 0 area (x/y 3-16), no harvester on them, tappable for cash (crew_vein_price x money_value), never removable.",
+      "base_fields": [
+        { "field": "hematite_field", "x": 6, "y": 8 },
+        { "field": "coal_field", "x": 9, "y": 8 },
+        { "field": "quartz_sand_field", "x": 12, "y": 8 }
       ]
     }
   ],

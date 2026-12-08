@@ -423,6 +423,16 @@ namespace MobileIdleBuilder
             GameLogger.Info($"[GridSave] Placed {site.startingBuildings.Count} starting building(s) on '{site.id}'.");
         }
 
+        /// <summary>Adds the active site's base ore veins (SiteSO.baseFields, C2d) that the grid lacks (a save from before they existed, a first visit) and marks the ones present.</summary>
+        private void EnsureBaseFields(SaveData save)
+        {
+            if (save == null || !_ecsReady) return;
+            var sites = Resources.Load<SiteDatabaseSO>("SiteDatabase")?.allSites;
+            int idx   = save.currentRun?.activeSiteIndex ?? 0;
+            var site  = sites != null && idx >= 0 && idx < sites.Length ? sites[idx] : null;
+            FindAnyObjectByType<FieldGenerator>()?.EnsureBaseFields(site);
+        }
+
         /// <param name="prime">Make the site look like it kept running (belts, building inputs, part-done crafts) even
         /// with <paramref name="forceApply"/>: a world switch. The tutorial-skip path leaves it off and starts empty.</param>
         public void LoadGrid(bool forceApply = false, bool prime = false)
@@ -465,6 +475,7 @@ namespace MobileIdleBuilder
             if (!hasBuildings && !hasConveyors && !hasFields)
             {
                 PlaceStartingBuildings(save, grid);
+                EnsureBaseFields(save);
                 return;
             }
 
@@ -601,6 +612,7 @@ namespace MobileIdleBuilder
             var fieldGenerator = FindAnyObjectByType<FieldGenerator>();
             if (fieldGenerator != null && grid.fields?.Count > 0)
                 fieldGenerator.SpawnFromSave(grid.fields);
+            EnsureBaseFields(save);
 
             // --- Prime belts (continuous-motion illusion) ---
             // Re-seed restored chains with in-transit items so belts look like they never stopped

@@ -1,0 +1,281 @@
+using System.Collections.Generic;
+using System.Text;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace MobileIdleBuilder
+{
+    /// <summary>
+    /// The Crew panel (crew-panel, C2d): the crew world's money, payroll, net income and beds, a strike banner, a Hire
+    /// button per hireable role and the roster (promote, retrain, fire, go to the post). Also owns the Crew drawer tile
+    /// (shown only while the crew world is live) and the payday wheel. Rules and words: <see cref="CrewRules"/>,
+    /// <see cref="CrewText"/>; state: <see cref="CrewService"/>. Layout is built in code, like the other panels.
+    /// </summary>
+    [RequireComponent(typeof(HUDController))]
+    public class CrewPanelSubController : MonoBehaviour
+    {
+        const float PollSeconds = 0.25f;
+
+        HUDController _hud;
+        VisualElement _panel;
+        Button        _tile;
+        ScrollView    _list;
+        Label         _money, _payroll, _net, _beds, _banner;
+        PaydayWheel   _wheel;
+        float         _nextPoll;
+        string        _shown;
+        bool          _dirty;
+        CrewService   _svc;
+        readonly HashSet<int> _retrainOpen = new();
+
+        public void Init(VisualElement root, HUDController hud)
+        {
+            _hud     = hud;
+            _panel   = root.Q("crew-panel");
+            _tile    = root.Q<Button>("btn-crew");
+            _list    = root.Q<ScrollView>("crew-list");
+            _money   = root.Q<Label>("crew-money");
+            _payroll = root.Q<Label>("crew-payroll");
+            _net     = root.Q<Label>("crew-net");
+            _beds    = root.Q<Label>("crew-beds");
+            _banner  = root.Q<Label>("crew-strike-banner");
+            _wheel   = root.Q<PaydayWheel>("payday-wheel");
+            _shown   = null;
+            if (_panel == null || _tile == null || _list == null || _wheel == null)
+                GameLogger.Warning("[CrewPanel] crew-panel, btn-crew, crew-list or payday-wheel missing from GameHUD.uxml.");
+        }
+
+        void OnDisable() => Detach();
+
+        void Attach(CrewService svc)
+        {
+            Detach();
+            _svc = svc;
+            if (_svc == null) return;
+            _svc.OnRosterChanged += MarkDirty;
+            _svc.OnPayday += OnPayday;
+        }
+
+        void Detach()
+        {
+            if (_svc == null) return;
+            _svc.OnRosterChanged -= MarkDirty;
+            _svc.OnPayday -= OnPayday;
+            _svc = null;
+        }
+
+        void MarkDirty() => _dirty = true;
+
+        void OnPayday(PaydayResult r)
+        {
+            if (r.Strikers != null && r.Strikers.Count > 0) _wheel?.Flash();
+        }
+
+        void Update()
+        {
+            if (_tile == null) return;
+            _wheel?.Tick(Time.unscaledDeltaTime);
+            if (CrewService.Instance != _svc) Attach(CrewService.Instance);
+            if (_svc != null && _wheel != null && !_wheel.ClassListContains("hidden")) _wheel.SetTime(_svc.SecondsToPayday, _svc.Config.PaydaySeconds);
+            if (Time.unscaledTime < _nextPoll) return;
+            _nextPoll = Time.unscaledTime + PollSeconds;
+
+            bool loaded = ECSLoadBridge.Instance != null && ECSLoadBridge.Instance.IsLoaded;
+            bool live   = loaded && _svc != null && _svc.IsLive;
+            _tile.EnableInClassList("hidden", !CrewText.TileVisible(live, loaded));
+            if (_wheel != null)
+                _wheel.EnableInClassList("hidden", !CrewText.WheelVisible(live, live ? _svc.Payroll : 0d) || _hud.MenuOpen);
+            if (!live || _panel == null || _panel.ClassListContains("hidden")) return;
+
+            RefreshHeader();
+            string key = Key();
+            if ((_dirty || key != _shown) && !ListTapRouter.GestureInProgress) Refresh();
+        }
+
+        /// <summary>Opens fresh: closes every retrain picker and rebuilds.</summary>
+        public void Open()
+        {
+            _retrainOpen.Clear();
+            Refresh();
+        }
+
+        void RefreshHeader()
+        {
+            if (_svc == null) return;
+            var cfg = _svc.Config;
+            SetText(_money,   MoneyFormat.Format(_svc.Money));
+            SetText(_payroll, Loc.Ui("{0} every {1}s", MoneyFormat.Format(_svc.Payroll), Mathf.RoundToInt(cfg.PaydaySeconds)));
+            SetText(_net,     CrewText.NetText(_svc.NetIncomePerMinute, _svc.HasNetIncome));
+            SetText(_beds,    CrewText.BedsText(_svc.Roster.Count, _svc.Beds));
+            if (_net != null) _net.style.color = _svc.HasNetIncome && _svc.NetIncomePerMinute < 0d
+                ? new StyleColor(new Color(1f, 0.09f, 0.27f)) : new StyleColor(StyleKeyword.Null);
+            int strikers = _svc.StrikerCount;
+            if (_banner != null)
+            {
+                _banner.EnableInClassList("hidden", strikers == 0);
+                SetText(_banner, CrewText.StrikeBanner(strikers));
+            }
+        }
+
+        static void SetText(Label l, string text)
+        {
+            if (l != null && l.text != text) l.text = text;
+        }
+
+        /// <summary>Everything that changes the list's layout or a button's state.</summary>
+        string Key()
+        {
+            var sb = new StringBuilder();
+            if (_svc == null) return "";
+            sb.Append(_svc.Beds).Append('|');
+            foreach (var def in _svc.Config.Roles)
+                if (def.hireable) sb.Append((int)_svc.CanHire(def.id)).Append(',');
+            sb.Append('|');
+            foreach (var w in _svc.Roster)
+                sb.Append(w.id).Append(w.role).Append(w.level).Append(w.postPosKey).Append(w.striking ? 'S' : 's')
+                  .Append((int)_svc.CanPromote(w.id)).Append(_retrainOpen.Contains(w.id) ? 'R' : 'r').Append(';');
+            return sb.ToString();
+        }
+
+        public void Refresh()
+        {
+            _dirty = false;
+            if (_list == null || _svc == null || !_svc.IsLive) return;
+            _shown = Key();
+            _list.Clear();
+            var cfg = _svc.Config;
+
+            _list.Add(Title(Loc.Ui("Hire")));
+            foreach (var def in cfg.Roles)
+            {
+                if (!def.hireable) continue;
+                BuildRoleRow(def, cfg);
+            }
+            _list.Add(Hint(Loc.Ui("Tip: open a building and tap Hire there to hire and post a worker in one go.")));
+
+            _list.Add(Title(Loc.Ui("Workers ({0})", _svc.Roster.Count)));
+            if (_svc.Roster.Count == 0) _list.Add(Hint(Loc.Ui("Nobody hired yet.")));
+            foreach (var w in new List<CrewWorkerSaveData>(_svc.Roster))
+                BuildWorkerRow(w, cfg);
+        }
+
+        void BuildRoleRow(CrewRoleDef def, CrewConfig cfg)
+        {
+            int hired = 0;
+            foreach (var w in _svc.Roster) if (w.role == def.id) hired++;
+            var row = Row();
+            var head = new VisualElement();
+            head.AddToClassList("crew-row-head");
+            head.Add(Text(CrewText.RoleName(def.id), "upgrade-row-name"));
+            head.Add(Text(Loc.Ui("{0}/min at L1, {1} hired", MoneyFormat.Format(CrewRules.Salary(cfg, def.id, 1)), hired), "upgrade-row-desc"));
+            row.Add(head);
+
+            var why = _svc.CanHire(def.id);
+            var buttons = new VisualElement();
+            buttons.AddToClassList("crew-row-buttons");
+            var hire = new Button { text = Loc.Ui("Hire") };
+            hire.AddToClassList("craft-btn");
+            hire.SetEnabled(why == CrewResult.Ok);
+            string role = def.id;
+            ListTapRouter.Register(_list, hire, () => Act(_svc.Hire(role, out _)));
+            buttons.Add(hire);
+            row.Add(buttons);
+            if (why != CrewResult.Ok) row.Add(Hint(CrewText.Reason(why)));
+            _list.Add(row);
+        }
+
+        void BuildWorkerRow(CrewWorkerSaveData w, CrewConfig cfg)
+        {
+            var row = Row();
+            row.EnableInClassList("crew-worker--strike", w.striking);
+            var head = new VisualElement();
+            head.AddToClassList("crew-row-head");
+            head.Add(Text(CrewText.RoleName(w.role) + " " + CrewText.LevelText(w.level), "upgrade-row-name"));
+            head.Add(Text(w.striking ? Loc.Ui("On strike") : MoneyFormat.Format(CrewRules.Salary(cfg, w.role, w.level)) + Loc.Ui("/min"),
+                          "upgrade-row-desc"));
+            row.Add(head);
+
+            // Where it stands. Tapping it selects (and pans to) the building.
+            var post = new Button { text = CrewText.PostText(w.postPosKey >= 0 ? _svc.BuildingNameAt(w.postPosKey) : null, w.postPosKey) };
+            post.AddToClassList("craft-btn");
+            post.SetEnabled(w.postPosKey >= 0);
+            int posKey = w.postPosKey;
+            ListTapRouter.Register(_list, post, () => _hud?.FocusCrewBuilding(posKey));
+            row.Add(post);
+
+            int id = w.id;
+            var buttons = new VisualElement();
+            buttons.AddToClassList("crew-row-buttons");
+
+            var promoteWhy = _svc.CanPromote(id);
+            string fee = promoteWhy == CrewResult.MaxLevel ? Loc.Ui("Top level")
+                : Loc.Ui("Promote {0}", MoneyFormat.Format(CrewRules.PromotionFee(cfg, w.role, w.level)));
+            var promote = new Button { text = fee };
+            promote.AddToClassList("craft-btn");
+            promote.SetEnabled(promoteWhy == CrewResult.Ok);
+            ListTapRouter.Register(_list, promote, () => Act(_svc.Promote(id)));
+            buttons.Add(promote);
+
+            var retrain = new Button { text = Loc.Ui("Retrain") };
+            retrain.AddToClassList("craft-btn");
+            ListTapRouter.Register(_list, retrain, () =>
+            {
+                if (!_retrainOpen.Remove(id)) _retrainOpen.Add(id);
+                Refresh();
+            });
+            buttons.Add(retrain);
+
+            var fire = new Button { text = Loc.Ui("Fire") };
+            fire.AddToClassList("craft-btn");
+            ListTapRouter.Register(_list, fire, () =>
+                ConfirmPrompt.Show(Loc.Ui("Fire this worker?"),
+                    Loc.Ui("{0} {1} leaves the crew and frees a bed. There is no refund.", CrewText.RoleName(w.role), CrewText.LevelText(w.level)),
+                    Loc.Ui("Fire"), () => Act(_svc.Fire(id))));
+            buttons.Add(fire);
+            row.Add(buttons);
+            if (promoteWhy != CrewResult.Ok && promoteWhy != CrewResult.MaxLevel) row.Add(Hint(CrewText.Reason(promoteWhy)));
+
+            if (_retrainOpen.Contains(id))
+            {
+                row.Add(Hint(Loc.Ui("Retrain to another role: free, keeps the level, drops the post.")));
+                var picker = new VisualElement();
+                picker.AddToClassList("crew-role-picker");
+                foreach (var def in cfg.Roles)
+                {
+                    if (!def.hireable || def.id == w.role) continue;
+                    string to = def.id;
+                    var b = new Button { text = CrewText.RoleName(to) };
+                    b.AddToClassList("craft-btn");
+                    ListTapRouter.Register(_list, b, () => { _retrainOpen.Remove(id); Act(_svc.Retrain(id, to)); });
+                    picker.Add(b);
+                }
+                row.Add(picker);
+            }
+            _list.Add(row);
+        }
+
+        void Act(CrewResult r)
+        {
+            if (r != CrewResult.Ok) InventoryPopupController.NotifyWarning(CrewText.Reason(r));
+            else SaveManager.Instance?.SaveLocal();
+            Refresh();
+        }
+
+        static VisualElement Row()
+        {
+            var row = new VisualElement();
+            row.AddToClassList("upgrade-row");
+            return row;
+        }
+
+        static Label Text(string text, string style)
+        {
+            var l = new Label(text);
+            l.AddToClassList(style);
+            return l;
+        }
+
+        static Label Title(string text) => Text(text, "crew-section-title");
+        static Label Hint(string text)  => Text(text, "crew-hint");
+    }
+}

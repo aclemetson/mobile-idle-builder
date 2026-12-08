@@ -124,6 +124,8 @@ namespace MobileIdleBuilder.Editor
         public float  crew_depth_bonus                   = 0.3f;      // +30% per chain step
         public int    crew_seed_grant                    = 2000;      // $ once per run
         public float  crew_prestige_conv                 = 3000f;     // e of net worth per $ of lifetime money
+        public float  crew_vein_price                    = 0.8f;      // base vein tap: share of money_value (C2d)
+        public float  crew_vein_cooldown                 = 30f;       // s between taps of one base vein in the crew world (C2d)
         // Crew payroll (C2c): paydays, salaries growth, promotion, beds. The roles are the top-level crew_roles list.
         public float  crew_payday_seconds                = 60f;
         public float  crew_salary_growth                 = 1.25f;
@@ -480,12 +482,22 @@ namespace MobileIdleBuilder.Editor
         public bool                          retired         = false;   // SiteSO.retired
         public List<SiteFieldOverrideJson>   field_overrides = new();
         public List<SiteStartingBuildingJson> starting_buildings = new();   // placed once per run on first load
+        public List<SiteBaseFieldJson>        base_fields        = new();   // base ore veins (C2d), always present
 
         public void Initialize()
         {
             field_overrides    ??= new List<SiteFieldOverrideJson>();
             starting_buildings ??= new List<SiteStartingBuildingJson>();
+            base_fields        ??= new List<SiteBaseFieldJson>();
         }
+    }
+
+    [Serializable]
+    internal class SiteBaseFieldJson
+    {
+        public string field = "";   // FieldSO id
+        public int    x;
+        public int    y;
     }
 
     [Serializable]

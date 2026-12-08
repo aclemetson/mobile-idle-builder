@@ -33,4 +33,14 @@ MonoBehaviour:
     densityMultiplier: 0
   - field: {fileID: 11400000, guid: 29c59e17040c6ac44a423d0dccf6daf5, type: 2}
     densityMultiplier: 0
+  baseFields:
+  - field: {fileID: 11400000, guid: 7ecbcc1b18fc593479b92cf7ce8b6b26, type: 2}
+    x: 6
+    y: 8
+  - field: {fileID: 11400000, guid: 3e8ee90d944f38e49b091330300ffead, type: 2}
+    x: 9
+    y: 8
+  - field: {fileID: 11400000, guid: a921d0c298f8c424db695fdf86c4c92c, type: 2}
+    x: 12
+    y: 8
   startingBuildings: []

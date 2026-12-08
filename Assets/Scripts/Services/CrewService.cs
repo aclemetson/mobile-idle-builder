@@ -37,6 +37,13 @@ namespace MobileIdleBuilder
         /// <summary>Fired after the roster changes (hire, fire, promote, post, strike, payday).</summary>
         public event Action OnRosterChanged;
 
+        /// <summary>Fired at each payday the timer settles (not a forced one), with what it did. The payday wheel flashes on a short one.</summary>
+        public event Action<PaydayResult> OnPayday;
+
+        /// <summary>Money earned per payday window against the payroll paid (C2d); in memory, run-scoped.</summary>
+        public CrewLedger Ledger { get; } = new CrewLedger();
+        CurrentRunData _ledgerRun;
+
         World        _world;
         EntityQuery  _moneyQuery, _clockQuery, _buildingQuery, _staffQuery;
         float        _refreshIn;
@@ -60,6 +67,23 @@ namespace MobileIdleBuilder
 
         public int Beds => CrewRules.Beds(Config, QuartersCount());
 
+        /// <summary>Net income per minute: (earned - payroll) averaged over the last 5 paydays. See <see cref="HasNetIncome"/>.</summary>
+        public double NetIncomePerMinute => Ledger.NetPerMinute(Config.PaydaySeconds);
+
+        /// <summary>False until the first payday has been recorded.</summary>
+        public bool HasNetIncome => Ledger.Paydays > 0;
+
+        /// <summary>How many workers are on strike now.</summary>
+        public int StrikerCount
+        {
+            get
+            {
+                int n = 0;
+                foreach (var w in Roster) if (w.striking) n++;
+                return n;
+            }
+        }
+
         /// <summary>The money held (0 when the crew world is not live).</summary>
         public double Money => EnsureWorld() && MoneyWallet.IsLive(_moneyQuery) ? MoneyWallet.Balance(_moneyQuery) : 0d;
 
@@ -74,6 +98,47 @@ namespace MobileIdleBuilder
             var r = CrewRules.Hire(Config, Run, QuartersCount(), MoneyWallet.Balance(_moneyQuery), role, out worker);
             if (r == CrewResult.Ok) Changed();
             return r;
+        }
+
+        /// <summary>
+        /// Hire into a slot (C2d): hires a worker of <paramref name="role"/> and posts it on the building anchored at
+        /// <paramref name="posKey"/> in one step (<see cref="CrewRules.HireInto"/>). Refused with nothing changed when the
+        /// building needs another role, its slots are full or the hire is refused.
+        /// </summary>
+        public CrewResult HireInto(string role, int posKey, out CrewWorkerSaveData worker)
+        {
+            worker = null;
+            if (!IsLive) return CrewResult.NotLive;
+            if (!TryFindBuilding(posKey / 10000, posKey % 10000, out var found) || found.PosKey != posKey) return CrewResult.NoBuilding;
+            var r = CrewRules.HireInto(Config, Run, QuartersCount(), MoneyWallet.Balance(_moneyQuery), role, posKey, found.Role, out worker);
+            if (r == CrewResult.Ok) Changed();
+            return r;
+        }
+
+        /// <summary>The reason a plain hire of <paramref name="role"/> would be refused now (Ok = it would work).</summary>
+        public CrewResult CanHire(string role) =>
+            !IsLive ? CrewResult.NotLive : CrewRules.CanHire(Config, Roster, QuartersCount(), MoneyWallet.Balance(_moneyQuery), role);
+
+        /// <summary>The reason a promotion would be refused now (Ok = it would work).</summary>
+        public CrewResult CanPromote(int id) =>
+            !IsLive ? CrewResult.NotLive : CrewRules.CanPromote(Config, Roster, id, MoneyWallet.Balance(_moneyQuery));
+
+        /// <summary>The reason a hire into this building's slot would be refused now (Ok = it would work), for the greyed button.</summary>
+        public CrewResult CanHireInto(string role, int posKey)
+        {
+            if (!IsLive) return CrewResult.NotLive;
+            if (!TryFindBuilding(posKey / 10000, posKey % 10000, out var found) || found.PosKey != posKey) return CrewResult.NoBuilding;
+            if (string.IsNullOrEmpty(found.Role) || role != found.Role) return CrewResult.WrongRole;
+            if (CrewRules.SlotsUsed(Roster, posKey) >= Config.SlotsPerBuilding) return CrewResult.SlotsFull;
+            return CrewRules.CanHire(Config, Roster, QuartersCount(), MoneyWallet.Balance(_moneyQuery), role);
+        }
+
+        /// <summary>The display name of the crew building anchored at <paramref name="posKey"/>, or null when there is none.</summary>
+        public string BuildingNameAt(int posKey)
+        {
+            if (!TryFindBuilding(posKey / 10000, posKey % 10000, out var found)) return null;
+            var so = BuildingOf(_world.EntityManager.GetComponentData<BuildingData>(found.Entity).BuildingType);
+            return so != null ? so.DisplayName : null;
         }
 
         public CrewResult Fire(int id)
@@ -251,6 +316,8 @@ namespace MobileIdleBuilder
             bool live = run != null && MoneyWallet.IsLive(_moneyQuery);
             if (!live)
             {
+                Ledger.Reset();
+                _ledgerRun = null;
                 // Outside the crew world no building may carry a staffing multiplier.
                 if (!_staffQuery.IsEmpty) _world.EntityManager.RemoveComponent<CrewStaff>(_staffQuery);
                 return;
@@ -261,12 +328,17 @@ namespace MobileIdleBuilder
             float clock = _clockQuery.IsEmpty ? 1f : FactoryClock.Sanitize(_clockQuery.GetSingleton<FactoryClock>().Rate);
             double money = MoneyWallet.Balance(_moneyQuery);
             double before = money;
+            if (!ReferenceEquals(_ledgerRun, run)) { Ledger.Reset(); _ledgerRun = run; }
+            Ledger.Observe(_moneyQuery.GetSingleton<CrewMoney>().Lifetime);
             int paydays = CrewRules.Tick(Config, run, Time.deltaTime * clock, ref money, out var last);
             if (paydays > 0)
             {
                 Charge(before - money);
                 LogPayday(last);
+                // One window per payday; a catch-up of several (a long frame) puts what was earned in the first.
+                for (int i = 0; i < paydays; i++) Ledger.ClosePayday(last.Paid);
                 Changed();
+                OnPayday?.Invoke(last);
             }
 
             _refreshIn -= Time.unscaledDeltaTime;

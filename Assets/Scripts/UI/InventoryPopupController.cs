@@ -119,6 +119,14 @@ namespace MobileIdleBuilder
                 worldPos + Vector3.up * Instance.atSpawnHeight));
         }
 
+        /// <summary>Shows a ready-made line ("+$27.84", a base vein sale) just above <paramref name="worldPos"/>, tinted like <see cref="NotifyAt"/>.</summary>
+        public static void NotifyTextAt(string text, Vector3 worldPos, Color tint)
+        {
+            if (Instance == null || string.IsNullOrEmpty(text)) return;
+            Instance.StartCoroutine(Instance.ShowPopup(text, ReadableTint(tint),
+                worldPos + Vector3.up * Instance.atSpawnHeight));
+        }
+
         /// <summary>Lightens a colour towards white so text in that hue reads on dark tiles. Pure (unit-tested).</summary>
         internal static Color ReadableTint(Color c)
         {

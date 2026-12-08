@@ -39,6 +39,7 @@ MonoBehaviour:
     densityMultiplier: 0
   - field: {fileID: 11400000, guid: 7a45487fdf799ab47a0ba4a6eb0988b4, type: 2}
     densityMultiplier: 0
+  baseFields: []
   startingBuildings:
   - buildingId: calorimeter
     x: 12

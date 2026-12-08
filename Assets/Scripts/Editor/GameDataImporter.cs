@@ -324,6 +324,8 @@ namespace MobileIdleBuilder.Editor
             so.crewDepthBonus                     = data.crew_depth_bonus;
             so.crewSeedGrant                      = data.crew_seed_grant;
             so.crewPrestigeConv                   = data.crew_prestige_conv;
+            so.crewVeinPrice                      = data.crew_vein_price;
+            so.crewVeinCooldown                   = data.crew_vein_cooldown;
             so.crewPaydaySeconds                  = data.crew_payday_seconds;
             so.crewSalaryGrowth                   = data.crew_salary_growth;
             so.crewPromoPaydays                   = data.crew_promo_paydays;
@@ -764,6 +766,16 @@ namespace MobileIdleBuilder.Editor
                     {
                         field             = ResolveRef(ov.field, fieldLookup, $"SiteSO '{data.id}' field_override '{ov.field}'"),
                         densityMultiplier = ov.density_multiplier
+                    });
+
+            so.baseFields.Clear();
+            if (data.base_fields != null)
+                foreach (var bf in data.base_fields)
+                    so.baseFields.Add(new SiteBaseField
+                    {
+                        field = ResolveRef(bf.field, fieldLookup, $"SiteSO '{data.id}' base_field '{bf.field}'"),
+                        x     = bf.x,
+                        y     = bf.y
                     });
 
             so.startingBuildings.Clear();

@@ -51,6 +51,9 @@
             <ui:Label name="task-status-label" text="" class="research-status-label task-status-label" />
         </ui:VisualElement>
 
+        <!-- ═══ PAYDAY WHEEL (crew world, C2d): counts down to payday; flashes red on a short one ═══ -->
+        <MobileIdleBuilder.PaydayWheel name="payday-wheel" class="payday-wheel hidden" picking-mode="Ignore" />
+
         <!-- ═══ GRID AREA ═══ -->
         <ui:VisualElement name="grid-area" class="grid-area" picking-mode="Ignore" />
 
@@ -104,6 +107,10 @@
                 <ui:Button name="btn-evolution" text="" class="drawer-nav-btn drawer-tile hidden">
                     <MobileIdleBuilder.GlyphIcon icon="Evolution" class="drawer-tile__icon" />
                     <ui:Label text="Evolution" class="drawer-tile__caption" />
+                </ui:Button>
+                <ui:Button name="btn-crew" text="" class="drawer-nav-btn drawer-tile hidden">
+                    <MobileIdleBuilder.GlyphIcon icon="Managers" class="drawer-tile__icon" />
+                    <ui:Label text="Crew" class="drawer-tile__caption" />
                 </ui:Button>
                 <ui:Button name="btn-cyclotron" text="" class="drawer-nav-btn drawer-tile hidden">
                     <MobileIdleBuilder.GlyphIcon icon="Cyclotron" class="drawer-tile__icon" />
@@ -255,6 +262,36 @@
                 </ui:VisualElement>
                 <ui:Label name="stats-footnote" text="" class="upgrade-row-desc" />
             </ui:ScrollView>
+        </ui:VisualElement>
+
+        <!-- ═══ CREW PANEL (the crew world, C2d; CrewPanelSubController) ═══ -->
+        <ui:VisualElement name="crew-panel" class="slide-panel hidden">
+            <ui:VisualElement name="panel-header" class="panel-header">
+                <ui:Label text="Crew" class="panel-title" />
+                <ui:Button name="btn-close-crew" text="" class="close-btn glyph-host"><MobileIdleBuilder.GlyphIcon icon="Close" /></ui:Button>
+            </ui:VisualElement>
+            <ui:VisualElement name="crew-header" class="crew-header">
+                <ui:VisualElement class="crew-stat">
+                    <ui:Label text="Money" class="crew-stat__caption" />
+                    <ui:Label name="crew-money" text="" class="crew-stat__value" />
+                </ui:VisualElement>
+                <ui:VisualElement class="crew-stat">
+                    <ui:Label text="Payroll" class="crew-stat__caption" />
+                    <ui:Label name="crew-payroll" text="" class="crew-stat__value" />
+                </ui:VisualElement>
+                <ui:VisualElement class="crew-stat">
+                    <ui:Label text="Net income" class="crew-stat__caption" />
+                    <ui:Label name="crew-net" text="" class="crew-stat__value" />
+                </ui:VisualElement>
+                <ui:VisualElement class="crew-stat">
+                    <ui:Label text="Beds" class="crew-stat__caption" />
+                    <ui:Label name="crew-beds" text="" class="crew-stat__value" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:Label name="crew-strike-banner" text="" class="crew-strike-banner hidden" />
+            <ui:ScrollView name="crew-list" class="recipe-list"
+                           vertical-scroller-visibility="Auto"
+                           horizontal-scroller-visibility="Hidden" />
         </ui:VisualElement>
 
         <!-- ═══ EVOLUTION PANEL (Biology) ═══ -->
