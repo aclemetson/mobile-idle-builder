@@ -43,6 +43,10 @@ namespace MobileIdleBuilder.Engineering
             { "carbon_fiber", new Color(0.2f, 0.2f, 0.25f) }, { "silicon", new Color(0.45f, 0.5f, 0.6f) },
             { "semiconductor_wafer", new Color(0.3f, 0.75f, 0.85f) }, { "aerogel", new Color(0.7f, 0.85f, 0.95f) },
             { "superconductor", new Color(0.4f, 0.9f, 0.6f) }, { "metamaterial", new Color(0.8f, 0.4f, 0.95f) },
+            { "circuit_board", new Color(0.15f, 0.55f, 0.3f) }, { "plasma_containment_ring", new Color(0.95f, 0.5f, 0.8f) },
+            { "orbital_frame", new Color(0.6f, 0.6f, 0.65f) }, { "quantum_processor", new Color(0.3f, 0.3f, 0.85f) },
+            { "antimatter_cell", new Color(0.7f, 0.2f, 0.9f) }, { "graviton_lens", new Color(0.5f, 0.95f, 0.95f) },
+            { "dyson_node", new Color(1f, 0.85f, 0.25f) }, { "ecosystem", new Color(0.3f, 0.8f, 0.35f) },
         };
 
         // camera and input
@@ -348,6 +352,7 @@ namespace MobileIdleBuilder.Engineering
             GUILayout.Label($"Crew {s.Workers.Count}/{s.Beds}\nlast payday +${s.IncomeLastPayday:0}", _small, GUILayout.Width(150));
             GUILayout.Label($"Power {s.PowerSupply:0}/{s.PowerDemand:0} eV\nearned ${Money(s.Lifetime)}", _small, GUILayout.Width(150));
             GUILayout.Label($"{EngSim.FormatTime(s.Time)}", _small, GUILayout.Width(60));
+            if (s.Site != null) GUILayout.Label($"Sphere {s.Stage}/{s.StageCount}", _bold, GUILayout.Width(110));
             if (narrow) { GUILayout.EndHorizontal(); GUILayout.BeginHorizontal(); }
             GUILayout.FlexibleSpace();
             if (GUILayout.Button("Fit", GUILayout.Width(44), GUILayout.Height(40))) FitCamera();
@@ -438,6 +443,7 @@ namespace MobileIdleBuilder.Engineering
             foreach (var d in s.Data.buildings)
             {
                 if (d.id == "dock" || d.id == "lab") continue;
+                if (d.id == "megasite" && s.Site != null) continue;       // one site: hidden once placed
                 bool open = s.IsUnlocked(d.unlock);
                 GUI.enabled = open;
                 string label = open ? $"{d.name}  ${s.CostOf(d.id):0}  ({d.w}x{d.h})" : $"{d.name}  (research {ResearchName(d.unlock)})";
@@ -509,6 +515,15 @@ namespace MobileIdleBuilder.Engineering
             GUILayout.EndHorizontal();
             bool quick = GUILayout.Toggle(s.ResearchTimerScale < 1f, " Quick timers (x0.1, sandbox only)");
             s.ResearchTimerScale = quick ? 0.1f : 1f;
+            if (Debug.isDebugBuild)
+            {
+                GUILayout.Space(6);
+                if (GUILayout.Button("Skip to Engineering (dev)", GUILayout.Height(30)))
+                {
+                    s.SkipToEngineering();
+                    Toast("Research done up to superconductors; cash and dock stock granted");
+                }
+            }
             GUILayout.Space(6);
             foreach (var x in s.Data.research)
             {
@@ -528,6 +543,15 @@ namespace MobileIdleBuilder.Engineering
                 else GUILayout.Label($"Bay {t.Bay + 1}: {t.Loaded}/{t.Qty} {s.Data.Item(t.Item).name}, pays ${s.OrderPay(t):0}  (dock has {EngSim.Get(s.Dock.In, t.Item)})", _small);
             }
             GUILayout.Label("Dock stock: " + Stock(s.Dock.In), _small);
+            if (s.Data.supply != null && !string.IsNullOrEmpty(s.Data.supply.item))
+            {
+                string name = s.Data.Item(s.Data.supply.item).name;
+                string line = s.SupplyActive
+                    ? (s.SupplyIn > 0f ? $"on the road, arrives in {s.SupplyIn:0}s" : $"arrived: waiting for ${s.SupplyCost + s.Payroll:0} cash")
+                    : s.SupplyWaiting > 0 ? $"{s.SupplyWaiting} waiting to be unloaded" : "idle (starts once Dyson nodes are researched)";
+                GUILayout.Label($"Supply truck ({name}, {s.Data.supply.supplyBatch:0} for ${s.SupplyCost:0}): {line}. Dock stock: {EngSim.Get(s.Dock.Out, s.Data.supply.item)}. Trips: {s.SupplyTrips}", _small);
+            }
+            if (s.Dock.Out.Count > 0) GUILayout.Label("Dock reserve (haulers take it to buildings): " + Stock(s.Dock.Out), _small);
         }
 
         string Stock(Dictionary<string, int> d)
@@ -536,6 +560,28 @@ namespace MobileIdleBuilder.Engineering
             var parts = new List<string>();
             foreach (var kv in d) parts.Add($"{kv.Value} {Sim.Data.Item(kv.Key)?.name ?? kv.Key}");
             return string.Join(", ", parts);
+        }
+
+        void SiteInfo()
+        {
+            var s = Sim;
+            var m = s.Data.megastructure;
+            if (s.Stage >= s.StageCount)
+            {
+                GUILayout.Label($"{m.name} complete.", _small);
+            }
+            else
+            {
+                var st = s.CurrentStage;
+                GUILayout.Label($"Stage {s.Stage + 1}/{s.StageCount}: {st.name}  (reward {st.reward} +{st.value:0.##})", _small);
+                var parts = new List<string>();
+                foreach (var q in st.costs) parts.Add($"{System.Math.Min(EngSim.Get(s.Site.In, q.item), q.qty)}/{q.qty} {s.Data.Item(q.item).name}");
+                GUILayout.Label("Parts on site: " + string.Join(", ", parts), _small);
+                float tw = Mathf.Max(1f, s.T.stageBuildWork);
+                GUILayout.Label(s.StageReady() ? $"Building: {(1f - s.StageWork / tw):P0} (builders work on it when none are constructing)" : "Building starts when every part is on site", _small);
+                GUILayout.HorizontalSlider(1f - s.StageWork / tw, 0f, 1f);
+            }
+            GUILayout.Label($"Rewards so far: output +{s.OutBonus:0.##}, speed +{s.SpeedBonus:0.##}, prestige gain +{s.PrestigeBonus:0.##} (stored: no prestige here)", _small);
         }
 
         void Inspector(float vw, float y)
@@ -558,6 +604,7 @@ namespace MobileIdleBuilder.Engineering
                 GUILayout.HorizontalSlider(b.Progress, 0f, 1f);
                 if (s.RecipesFor(b).Count > 1 && GUILayout.Button("Change recipe")) s.CycleRecipe(b);
             }
+            if (b == s.Site && b.Built) SiteInfo();
             if (b.Kind == "quarters") GUILayout.Label($"{s.T.bedsPerQuarters:0} beds", _small);
             if (b == s.Lab)
             {
@@ -581,7 +628,7 @@ namespace MobileIdleBuilder.Engineering
                 if (GUILayout.Button(pc, GUILayout.Height(32)) && s.PromoteLowest(b, role.Value) == null) Toast("Can't promote");
                 GUILayout.EndHorizontal();
             }
-            if (b != s.Dock && b != s.Lab && GUILayout.Button("Demolish (50% back)")) { s.Demolish(b); _selected = null; }
+            if (b != s.Dock && b != s.Lab && b != s.Site && GUILayout.Button("Demolish (50% back)")) { s.Demolish(b); _selected = null; }
             GUILayout.EndArea();
         }
     }

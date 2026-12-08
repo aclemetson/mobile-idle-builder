@@ -17,6 +17,8 @@ namespace MobileIdleBuilder.Engineering
         public EngBuildingDef[] buildings;
         public EngRoleDef[] roles;
         public EngTune tune;
+        public EngMegastructure megastructure;
+        public EngSupply supply;
 
         [NonSerialized] Dictionary<string, EngItem> _items;
         [NonSerialized] Dictionary<string, EngBuildingDef> _buildings;
@@ -60,7 +62,7 @@ namespace MobileIdleBuilder.Engineering
         public string id, output, role, building, unlock;
         public EngQty[] inputs;
         public float craft;
-        public int power;           // 0 none, 1 furnace draw, 2 electrolysis draw
+        public int power;           // 0 none, 1 furnace draw, 2 electrolysis draw, 3 antimatter lab draw
         public bool IsMine => inputs == null || inputs.Length == 0;
     }
 
@@ -84,12 +86,25 @@ namespace MobileIdleBuilder.Engineering
     [Serializable] public sealed class EngRoleDef { public string id; public float salary; }
 
     [Serializable]
+    public sealed class EngStage
+    {
+        public string id, name, reward;          // reward: OutputMultiplier, SpeedMultiplier or PrestigeGainMultiplier
+        public EngQty[] costs;
+        public float value;
+    }
+
+    [Serializable] public sealed class EngMegastructure { public string id, name; public EngStage[] stages; }
+
+    /// <summary>The supply truck: it brings <c>item</c> (from another world's stock) at supplyPrice x its price.</summary>
+    [Serializable] public sealed class EngSupply { public string item; public float supplyPrice, supplyBatch, supplyTrip; }
+
+    [Serializable]
     public sealed class EngTune
     {
         public float seedGrant, payday, salaryGrowth, promoCost, promoEffect, crewCap, workRate, orderPremium,
             orderSize, orderSpan, truckTurnaround, loadRate, loadersPerBay, tSpeed, tCapacity, bufferUnits, buildWork,
             evPerOperator, drawEV, drawEVElectro, coalUse, plantSlots, slotsPerBuilding, buildingGrowth, veinPrice,
-            hireMargin, bedsPerQuarters, goodsStartAt;
+            hireMargin, bedsPerQuarters, goodsStartAt, drawEVAntimatter, stageBuildWork, outCap;
         public int maxLevel;
     }
 }

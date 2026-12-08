@@ -120,6 +120,54 @@
    "name": "Metamaterial",
    "depth": 5,
    "price": 99877.817
+  },
+  {
+   "id": "circuit_board",
+   "name": "Circuit Board",
+   "depth": 3,
+   "price": 49212.8
+  },
+  {
+   "id": "plasma_containment_ring",
+   "name": "Plasma Containment Ring",
+   "depth": 5,
+   "price": 221661.921
+  },
+  {
+   "id": "orbital_frame",
+   "name": "Orbital Frame",
+   "depth": 4,
+   "price": 224775.07
+  },
+  {
+   "id": "quantum_processor",
+   "name": "Quantum Processor",
+   "depth": 5,
+   "price": 304088.967
+  },
+  {
+   "id": "antimatter_cell",
+   "name": "Antimatter Cell",
+   "depth": 6,
+   "price": 661272.833
+  },
+  {
+   "id": "graviton_lens",
+   "name": "Graviton Lens",
+   "depth": 6,
+   "price": 1621807.824
+  },
+  {
+   "id": "dyson_node",
+   "name": "Dyson Node",
+   "depth": 7,
+   "price": 5923460.0048
+  },
+  {
+   "id": "ecosystem",
+   "name": "Ecosystem",
+   "depth": 0,
+   "price": 10300.0
   }
  ],
  "recipes": [
@@ -412,6 +460,151 @@
    "building": "alloy_forge",
    "unlock": "metamaterials",
    "power": 1
+  },
+  {
+   "id": "circuit_board",
+   "output": "circuit_board",
+   "inputs": [
+    {
+     "item": "semiconductor_wafer",
+     "qty": 1
+    },
+    {
+     "item": "copper_wire",
+     "qty": 2
+    }
+   ],
+   "craft": 1800.0,
+   "role": "forger",
+   "building": "assembly_line",
+   "unlock": "circuitry",
+   "power": 1
+  },
+  {
+   "id": "plasma_containment_ring",
+   "output": "plasma_containment_ring",
+   "inputs": [
+    {
+     "item": "superconductor",
+     "qty": 2
+    },
+    {
+     "item": "titanium_alloy",
+     "qty": 2
+    }
+   ],
+   "craft": 2400.0,
+   "role": "forger",
+   "building": "assembly_line",
+   "unlock": "containment",
+   "power": 1
+  },
+  {
+   "id": "orbital_frame",
+   "output": "orbital_frame",
+   "inputs": [
+    {
+     "item": "titanium_alloy",
+     "qty": 3
+    },
+    {
+     "item": "carbon_fiber",
+     "qty": 2
+    },
+    {
+     "item": "steel",
+     "qty": 2
+    }
+   ],
+   "craft": 3600.0,
+   "role": "forger",
+   "building": "assembly_line",
+   "unlock": "structures",
+   "power": 1
+  },
+  {
+   "id": "quantum_processor",
+   "output": "quantum_processor",
+   "inputs": [
+    {
+     "item": "circuit_board",
+     "qty": 2
+    },
+    {
+     "item": "superconductor",
+     "qty": 1
+    }
+   ],
+   "craft": 2400.0,
+   "role": "forger",
+   "building": "clean_room",
+   "unlock": "circuitry",
+   "power": 1
+  },
+  {
+   "id": "antimatter_cell",
+   "output": "antimatter_cell",
+   "inputs": [
+    {
+     "item": "plasma_containment_ring",
+     "qty": 1
+    },
+    {
+     "item": "aerogel",
+     "qty": 2
+    }
+   ],
+   "craft": 3600.0,
+   "role": "forger",
+   "building": "antimatter_lab",
+   "unlock": "antimatter",
+   "power": 3
+  },
+  {
+   "id": "graviton_lens",
+   "output": "graviton_lens",
+   "inputs": [
+    {
+     "item": "metamaterial",
+     "qty": 2
+    },
+    {
+     "item": "quantum_processor",
+     "qty": 1
+    }
+   ],
+   "craft": 5400.0,
+   "role": "forger",
+   "building": "clean_room",
+   "unlock": "gravitics",
+   "power": 1
+  },
+  {
+   "id": "dyson_node",
+   "output": "dyson_node",
+   "inputs": [
+    {
+     "item": "graviton_lens",
+     "qty": 1
+    },
+    {
+     "item": "orbital_frame",
+     "qty": 1
+    },
+    {
+     "item": "antimatter_cell",
+     "qty": 1
+    },
+    {
+     "item": "ecosystem",
+     "qty": 1
+    }
+   ],
+   "craft": 7200.0,
+   "role": "forger",
+   "building": "assembly_line",
+   "unlock": "dyson_engineering",
+   "power": 1
   }
  ],
  "research": [
@@ -478,6 +671,54 @@
    "timer": 2400.0,
    "goods": "superconductor",
    "goodsQty": 7
+  },
+  {
+   "id": "circuitry",
+   "name": "Circuitry",
+   "cost": 973000.0,
+   "timer": 3600.0,
+   "goods": "metamaterial",
+   "goodsQty": 4
+  },
+  {
+   "id": "containment",
+   "name": "Plasma Containment",
+   "cost": 973000.0,
+   "timer": 3600.0,
+   "goods": "quantum_processor",
+   "goodsQty": 2
+  },
+  {
+   "id": "structures",
+   "name": "Orbital Structures",
+   "cost": 1330000.0,
+   "timer": 3600.0,
+   "goods": "plasma_containment_ring",
+   "goodsQty": 3
+  },
+  {
+   "id": "antimatter",
+   "name": "Antimatter",
+   "cost": 1370000.0,
+   "timer": 3600.0,
+   "goods": "orbital_frame",
+   "goodsQty": 2
+  },
+  {
+   "id": "gravitics",
+   "name": "Gravitics",
+   "cost": 1830000.0,
+   "timer": 3600.0,
+   "goods": "antimatter_cell",
+   "goodsQty": 2
+  },
+  {
+   "id": "dyson_engineering",
+   "name": "Dyson Engineering",
+   "cost": 4180000.0,
+   "timer": 3600.0,
+   "goods": "graviton_lens",
+   "goodsQty": 2
   }
  ],
  "buildings": [
@@ -581,6 +822,33 @@
    "unlock": "semiconductors"
   },
   {
+   "id": "assembly_line",
+   "name": "Assembly Line",
+   "cost": 30000.0,
+   "w": 3,
+   "h": 2,
+   "color": "#e08a2e",
+   "unlock": "circuitry"
+  },
+  {
+   "id": "clean_room",
+   "name": "Clean Room",
+   "cost": 50000.0,
+   "w": 2,
+   "h": 2,
+   "color": "#8fd3e8",
+   "unlock": "circuitry"
+  },
+  {
+   "id": "antimatter_lab",
+   "name": "Antimatter Lab",
+   "cost": 80000.0,
+   "w": 2,
+   "h": 2,
+   "color": "#b04fd0",
+   "unlock": "antimatter"
+  },
+  {
    "id": "generator",
    "name": "Generator",
    "cost": 2500.0,
@@ -615,6 +883,15 @@
    "h": 2,
    "color": "#9c7a54",
    "unlock": "start"
+  },
+  {
+   "id": "megasite",
+   "name": "Megasite",
+   "cost": 0.0,
+   "w": 4,
+   "h": 4,
+   "color": "#d9c36a",
+   "unlock": "dyson_engineering"
   }
  ],
  "roles": [
@@ -676,6 +953,105 @@
   "veinPrice": 0.8,
   "hireMargin": 0.1,
   "goodsStartAt": 0.2,
+  "drawEVAntimatter": 500,
+  "stageBuildWork": 1800,
+  "outCap": 20,
   "bedsPerQuarters": 20
+ },
+ "megastructure": {
+  "id": "dyson_sphere",
+  "name": "Dyson Sphere",
+  "stages": [
+   {
+    "id": "ms_stage_1",
+    "name": "Scaffold Ring",
+    "costs": [
+     {
+      "item": "dyson_node",
+      "qty": 10
+     }
+    ],
+    "reward": "OutputMultiplier",
+    "value": 0.1
+   },
+   {
+    "id": "ms_stage_2",
+    "name": "Support Lattice",
+    "costs": [
+     {
+      "item": "dyson_node",
+      "qty": 25
+     },
+     {
+      "item": "orbital_frame",
+      "qty": 5
+     }
+    ],
+    "reward": "SpeedMultiplier",
+    "value": 0.1
+   },
+   {
+    "id": "ms_stage_3",
+    "name": "Inner Shell",
+    "costs": [
+     {
+      "item": "dyson_node",
+      "qty": 50
+     },
+     {
+      "item": "orbital_frame",
+      "qty": 20
+     },
+     {
+      "item": "graviton_lens",
+      "qty": 2
+     }
+    ],
+    "reward": "OutputMultiplier",
+    "value": 0.25
+   },
+   {
+    "id": "ms_stage_4",
+    "name": "Stabilizer Array",
+    "costs": [
+     {
+      "item": "orbital_frame",
+      "qty": 40
+     },
+     {
+      "item": "graviton_lens",
+      "qty": 10
+     }
+    ],
+    "reward": "SpeedMultiplier",
+    "value": 0.25
+   },
+   {
+    "id": "ms_stage_5",
+    "name": "Stellar Engine",
+    "costs": [
+     {
+      "item": "dyson_node",
+      "qty": 100
+     },
+     {
+      "item": "orbital_frame",
+      "qty": 80
+     },
+     {
+      "item": "graviton_lens",
+      "qty": 30
+     }
+    ],
+    "reward": "PrestigeGainMultiplier",
+    "value": 1.0
+   }
+  ]
+ },
+ "supply": {
+  "item": "ecosystem",
+  "supplyPrice": 1.0,
+  "supplyBatch": 10,
+  "supplyTrip": 300
  }
 }
