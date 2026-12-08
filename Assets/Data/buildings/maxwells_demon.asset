@@ -93,6 +93,7 @@ MonoBehaviour:
   fieldLayout: []
   world: 
   entropyCost: 0
+  moneyCost: 0
   baseMaxOutputItems: 0
   baseMaxInputItemsPerSlot: 0
   upgradeLevels:

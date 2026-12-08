@@ -35,5 +35,6 @@ MonoBehaviour:
   codexEntry: Iron ore. Roasted, then reduced with carbon into steel.
   codexUnlocked: 0
   baseSellValue: 3480000
+  moneyValue: 34.8
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

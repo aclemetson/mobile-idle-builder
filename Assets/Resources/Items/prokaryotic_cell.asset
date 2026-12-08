@@ -36,5 +36,6 @@ MonoBehaviour:
     DNA. Bacteria like this had the Earth to themselves for over a billion years.'
   codexUnlocked: 0
   baseSellValue: 6390000
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

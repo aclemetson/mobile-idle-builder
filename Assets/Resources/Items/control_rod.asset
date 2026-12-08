@@ -36,5 +36,6 @@ MonoBehaviour:
     in and out of a reactor core to keep the chain reaction steady.
   codexUnlocked: 0
   baseSellValue: 39100
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

@@ -156,6 +156,17 @@ namespace MobileIdleBuilder
         /// </summary>
         private void RefundUnplaceable(SaveData save, BuildingSO building, Vector2Int anchor)
         {
+            // Crew world: the building was bought with money, so the refund is money (C2b).
+            if (_ecsReady && MoneyWallet.IsLive(_em))
+            {
+                long dollars = MoneyWallet.PlacementMoney(building);
+                GameLogger.Warning($"[GridSaveService] {building.id} at ({anchor.x},{anchor.y}) no longer fits; removed and refunded ${dollars}.");
+                if (save?.currentRun != null) save.currentRun.money += dollars;
+                using var mq = MoneyWallet.CreateQuery(_em);
+                MoneyWallet.Refund(mq, dollars);
+                return;
+            }
+
             long refund = building.entropyCost;
             GameLogger.Warning($"[GridSaveService] {building.id} at ({anchor.x},{anchor.y}) no longer fits " +
                                $"its {building.footprint.x}x{building.footprint.y} footprint; removed and refunded {refund}e.");
@@ -741,6 +752,10 @@ namespace MobileIdleBuilder
                                                          IDictionary<BuildingSaveData, float> craftRates = null)
         {
             string worldId = world?.id;
+
+            // The crew world earns money, not entropy, and money offline is C9: its idle snapshot pays nothing, neither
+            // entropy nor money (C2b). An empty snapshot, so OfflineCollectionService adds nothing for it.
+            if (WorldGate.IsCrewWorld(worldId)) return new IdleCollectionSnapshot();
 
             // Build lookup: buildingId → BuildingSO and defaultRecipe
             var buildingLookup = new Dictionary<int, BuildingPlacementController.BuildingEntry>();

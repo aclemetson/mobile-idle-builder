@@ -66,6 +66,7 @@ MonoBehaviour:
   - Quark,Quark
   world: world_physics
   entropyCost: 2000
+  moneyCost: 0
   baseMaxOutputItems: 20
   baseMaxInputItemsPerSlot: 0
   upgradeLevels:

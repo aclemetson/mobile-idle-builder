@@ -37,5 +37,6 @@ MonoBehaviour:
     targets to make exactly this.
   codexUnlocked: 0
   baseSellValue: 251
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

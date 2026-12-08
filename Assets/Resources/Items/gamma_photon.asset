@@ -37,5 +37,6 @@ MonoBehaviour:
     a gamma ray (E = mc\xB2)."
   codexUnlocked: 0
   baseSellValue: 5
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 1

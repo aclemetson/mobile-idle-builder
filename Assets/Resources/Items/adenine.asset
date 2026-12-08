@@ -35,5 +35,6 @@ MonoBehaviour:
   codexEntry: 'A nucleobase made from five HCN: the A in DNA and the A in ATP.'
   codexUnlocked: 0
   baseSellValue: 44600
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

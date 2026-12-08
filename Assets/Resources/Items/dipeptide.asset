@@ -35,5 +35,6 @@ MonoBehaviour:
   codexEntry: 'Two amino acids joined by a peptide bond: the start of every protein.'
   codexUnlocked: 0
   baseSellValue: 135000
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

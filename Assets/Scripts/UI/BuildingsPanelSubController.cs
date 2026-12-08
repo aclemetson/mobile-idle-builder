@@ -19,7 +19,7 @@ namespace MobileIdleBuilder
 
         HUDController _hud;
         EntityManager _em;
-        EntityQuery   _progressQuery, _prestigeQuery;
+        EntityQuery   _progressQuery, _prestigeQuery, _moneyQuery;
         bool          _ecsReady;
 
         VisualElement _panel;
@@ -49,11 +49,18 @@ namespace MobileIdleBuilder
             _em            = em;
             _progressQuery = em.CreateEntityQuery(ComponentType.ReadOnly<PlayerProgressData>());
             _prestigeQuery = em.CreateEntityQuery(ComponentType.ReadOnly<PrestigeData>());
+            _moneyQuery    = MoneyWallet.CreateQuery(em);
             _ecsReady      = true;
         }
 
         long CurrentEntropy => _ecsReady && !_progressQuery.IsEmpty
             ? _em.GetComponentData<PlayerProgressData>(_progressQuery.GetSingletonEntity()).BaseCurrency : 0;
+
+        /// <summary>True while the crew world is live: every price here is in $ (C2b).</summary>
+        bool CrewLive => _ecsReady && MoneyWallet.IsLive(_moneyQuery);
+
+        /// <summary>What the player can spend here: whole $ in the crew world, else entropy. Prices and the affordability checks all read this.</summary>
+        long CurrentFunds => CrewLive ? (long)System.Math.Floor(MoneyWallet.Balance(_moneyQuery)) : CurrentEntropy;
 
         /// <summary>Shows the menu. The caller closes other panels first.</summary>
         public void Open()
@@ -77,7 +84,7 @@ namespace MobileIdleBuilder
         public void Tick()
         {
             if (!IsOpen || !_ecsReady || _progressQuery.IsEmpty || _affordRows.Count == 0) return;
-            long entropy = CurrentEntropy;
+            long entropy = CurrentFunds;
             if (entropy == _lastAffordEntropy) return;
             _lastAffordEntropy = entropy;
 
@@ -140,7 +147,8 @@ namespace MobileIdleBuilder
                 _list.Add(page);
             }
 
-            long currentEntropy = CurrentEntropy;
+            long currentEntropy = CurrentFunds;
+            bool crew = CrewLive;
             var placement = _hud != null ? _hud.PlacementController : null;
             var research  = _hud != null ? _hud.Research : null;
 
@@ -175,10 +183,10 @@ namespace MobileIdleBuilder
                     if (IsObsolete(bso, research))
                         detail = Loc.Ui("Obsolete. {0}\n\n{1}", bso.ObsoleteCondition, detail);
 
-                    int rawCost    = entry.building?.entropyCost ?? 0;
+                    long rawCost   = crew ? MoneyWallet.PlacementMoney(bso) : (entry.building?.entropyCost ?? 0);
                     long cost      = FreeHarvesters.PriceNow(bso, EntropyWallet.ReducedCost(rawCost, reduction));
                     bool canAfford = currentEntropy >= cost;
-                    var costLabel  = MakeCostLabel(cost, canAfford);
+                    var costLabel  = MakeCostLabel(cost, canAfford, crew);
 
                     var placeBtn = new Button { text = Loc.Ui("Place") };
                     if (bso != null) placeBtn.name = TutorialPulseResolver.PlaceButtonName(bso.id);
@@ -234,9 +242,11 @@ namespace MobileIdleBuilder
                 if (!WorldGate.FieldInWorld(field, activeWorldId)) continue;
                 if (!FieldPurchaseService.IsAvailable(field)) continue;
 
+                bool crew      = CrewLive;
                 long cost      = FieldPurchaseService.NextPrice(field);
+                if (crew) cost = MoneyWallet.UpgradeMoney(cost);   // fields cost money in the crew world, cost_e / scale
                 bool canAfford = currentEntropy >= cost;
-                var costLabel  = MakeCostLabel(cost, canAfford);
+                var costLabel  = MakeCostLabel(cost, canAfford, crew);
 
                 var placeBtn = new Button { text = Loc.Ui("Place"), name = TutorialPulseResolver.PlaceButtonName(field.id) };
                 placeBtn.SetEnabled(canAfford);
@@ -276,9 +286,9 @@ namespace MobileIdleBuilder
             && research != null && research.IsUnlocked(bso.obsoletedByResearch);
 
         // Zero-cost buildings (conveyors, Maxwell's Demon) say "Free" rather than leaving the cost blank (#197).
-        static Label MakeCostLabel(long cost, bool canAfford)
+        static Label MakeCostLabel(long cost, bool canAfford, bool money = false)
         {
-            var costLabel = new Label(HudText.FormatBuildCost(cost));
+            var costLabel = new Label(money && cost > 0 ? MoneyFormat.Format(cost) : HudText.FormatBuildCost(cost));
             costLabel.AddToClassList("building-card-cost");
             costLabel.AddToClassList(canAfford ? "building-card-recipe--affordable" : "building-card-recipe--unaffordable");
             return costLabel;

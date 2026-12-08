@@ -35,5 +35,6 @@ MonoBehaviour:
   codexEntry: 'Glycerol with a phosphate: the head of a membrane lipid.'
   codexUnlocked: 0
   baseSellValue: 24900
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

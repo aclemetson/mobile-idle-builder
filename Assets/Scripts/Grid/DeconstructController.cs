@@ -268,17 +268,22 @@ namespace MobileIdleBuilder
                 return;
             }
 
-            long  spent  = DemolishRefund.EntropySpent(so, bd.UpgradeLevel, bd.StorageUpgradeLevel,
-                                                       bd.InputUpgradeLevel, CostReduction())
-                           + StackRules.StackSpent(so, 1, stackLevel, CostReduction());
+            // Crew world: the building was bought with money, and demolishing refunds money (C2b).
+            bool crew = MoneyWallet.IsLive(_em);
+            long  spent  = crew
+                ? DemolishRefund.MoneySpent(so, bd.UpgradeLevel, bd.StorageUpgradeLevel, bd.InputUpgradeLevel, CostReduction())
+                : DemolishRefund.EntropySpent(so, bd.UpgradeLevel, bd.StorageUpgradeLevel,
+                                              bd.InputUpgradeLevel, CostReduction())
+                  + StackRules.StackSpent(so, 1, stackLevel, CostReduction());
             long  refund = DemolishRefund.Amount(spent, frac);
 
             string message = refund > 0
-                ? Loc.Ui("You get back {0:N0} entropy ({1}% of the {2:N0} spent on it).", refund, Mathf.RoundToInt(frac * 100f), spent)
+                ? (crew ? Loc.Ui("You get back {0} ({1}% of the {2} spent on it).", MoneyFormat.Format(refund), Mathf.RoundToInt(frac * 100f), MoneyFormat.Format(spent))
+                        : Loc.Ui("You get back {0:N0} entropy ({1}% of the {2:N0} spent on it).", refund, Mathf.RoundToInt(frac * 100f), spent))
                 : Loc.Ui("Nothing was spent on it, so there is nothing to refund.");
-            long  discount = DemolishRefund.PlacementDiscount(so, CostReduction());
+            long  discount = crew ? 0L : DemolishRefund.PlacementDiscount(so, CostReduction());
             ConfirmPrompt.Show(Loc.Ui("Remove {0}?", name), message, Loc.Ui("Remove"),
-                () => { if (RemoveBuilding(e, spent, refund, discount)) onRemoved?.Invoke(); }, ClearHover);
+                () => { if (RemoveBuilding(e, spent, refund, discount, crew)) onRemoved?.Invoke(); }, ClearHover);
         }
 
         /// <summary>
@@ -337,7 +342,7 @@ namespace MobileIdleBuilder
                                                           _em.GetBuffer<RecipeOutputSlot>(e), ref inv);
         }
 
-        private bool RemoveBuilding(Entity e, long spent, long refund, long discount)
+        private bool RemoveBuilding(Entity e, long spent, long refund, long discount, bool crewMoney = false)
         {
             if (!_ecsReady || !_em.Exists(e)) return false; // gone while the prompt was open
             var (fx, fy, fw, fh) = Footprint(e);
@@ -347,8 +352,16 @@ namespace MobileIdleBuilder
             buildingVisualizer?.RemoveBuilding(fx, fy);
             // A belt tail that fed this building now feeds something else or nothing: redraw it (#223).
             conveyorVisualizer?.RefreshAll();
-            ApplyRefund(spent, refund, discount);
-            if (refund > 0) InventoryPopupController.NotifyEntropy(refund);
+            if (crewMoney)
+            {
+                using var money = MoneyWallet.CreateQuery(_em);
+                MoneyWallet.Refund(money, refund, spent);   // money back, whole price off Spent, Lifetime untouched
+            }
+            else
+            {
+                ApplyRefund(spent, refund, discount);
+                if (refund > 0) InventoryPopupController.NotifyEntropy(refund);
+            }
             Sfx.Play(SfxId.Remove);
             ClearHover();
             SaveManager.Instance?.SaveLocal();

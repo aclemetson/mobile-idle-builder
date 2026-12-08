@@ -35,5 +35,6 @@ MonoBehaviour:
   codexEntry: 'H3PO4: phosphate, the link in DNA''s backbone and ATP''s tail.'
   codexUnlocked: 0
   baseSellValue: 5730
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

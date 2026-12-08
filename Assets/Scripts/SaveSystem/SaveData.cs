@@ -176,6 +176,12 @@ namespace MobileIdleBuilder
     {
         public long  baseCurrency;
         public long  totalEntropySpent;
+        // Crew world money (C2b, MoneyWallet): $ held, $ earned this run (the prestige input), $ spent, and whether this
+        // run's $2,000 seed grant was given. Run-scoped (a prestige replaces CurrentRunData); absent in older saves = 0.
+        public double money;
+        public double lifetimeMoney;
+        public double moneySpent;
+        public bool   crewSeeded;
         public long  totalEntropyDiscounted;   // list price minus price paid; net worth counts purchases at list price
         public double baseNetWorth;
         public int    freeResearchUsed;            // research this run that skipped its timer (Free Research, #491)

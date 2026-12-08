@@ -37,5 +37,6 @@ MonoBehaviour:
     Built to last a million years.
   codexUnlocked: 0
   baseSellValue: 9.44e+10
+  moneyValue: 4556507.5
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

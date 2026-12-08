@@ -35,5 +35,6 @@ MonoBehaviour:
   codexEntry: Potassium chloride from evaporated seas.
   codexUnlocked: 0
   baseSellValue: 4010
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

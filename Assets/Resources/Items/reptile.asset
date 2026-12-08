@@ -36,5 +36,6 @@ MonoBehaviour:
     the water for good.'
   codexUnlocked: 0
   baseSellValue: 246000000
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

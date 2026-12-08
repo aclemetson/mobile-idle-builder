@@ -36,5 +36,6 @@ MonoBehaviour:
     leaf, a liver. The machinery of a body."
   codexUnlocked: 0
   baseSellValue: 80900000
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

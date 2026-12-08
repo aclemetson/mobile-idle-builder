@@ -37,5 +37,6 @@ MonoBehaviour:
     straight out of the reactor, carrying energy with them.
   codexUnlocked: 0
   baseSellValue: 3
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 1

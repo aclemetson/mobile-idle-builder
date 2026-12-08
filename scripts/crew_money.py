@@ -1,0 +1,176 @@
+"""Money ($) prices for the crew world (Engineering), C2b.
+
+Source: the C11a crew simulator's defaults (docs/crew-plan branch, scripts/crew_sim/crew_sim.py): seed grant $2,000,
+net worth 3,000 e per $, harvester $300, assembly line $30,000. The money scale (100,000 e per $) and the depth
+bonus (+30% per chain step) come from the owner decisions in tasks/feature-metallurgy-workers.md ("Research goods").
+
+What it writes into Assets/Data/game_data.json (all derived, so never edit them by hand):
+
+    game_config.crew_money_scale / crew_depth_bonus / crew_seed_grant / crew_prestige_conv   the four constants
+    items[].money_value      for every item a crew recipe makes or takes:
+                             base_sell_value / crew_money_scale x (1 + crew_depth_bonus) ^ depth
+                             depth = 0 for an item no crew recipe with inputs makes (ores, silica, coal, ecosystem),
+                             else 1 + the deepest input
+    research[].money_cost    for every research of the crew world (tab or required world): cost_base_currency / scale
+                             (FREE_RESEARCH below: $0)
+    buildings[].money_cost   the crew buildings, from BUILDING_COSTS below (the sim's $ table)
+
+    python scripts/crew_money.py           # print the plan
+    python scripts/crew_money.py --apply   # write it into game_data.json
+    python scripts/crew_money.py --check   # print what drifts, exit 1 if game_data.json differs
+"""
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from gamedata_edit import GameData  # noqa: E402
+
+CREW_WORLD = "world_engineering"
+CREW_BUILDINGS = {"metal_harvester", "materials_forge", "component_fabricator"}
+
+# The four constants (game_config keys) and their defaults.
+CONFIG = {
+    "crew_money_scale": 100_000,     # e per $
+    "crew_depth_bonus": 0.3,         # +30% per chain step
+    "crew_seed_grant": 2000,         # $ once per run
+    "crew_prestige_conv": 3000,      # e of net worth per $ of lifetime money
+}
+
+# The sim's $ table (crew_sim.py BUILD_COST): harvester, alloy forge (placeholder for the Materials Forge until C3
+# splits it) and assembly line (the Component Fabricator).
+BUILDING_COSTS = {"metal_harvester": 300, "materials_forge": 4000, "component_fabricator": 30000}
+
+# Research the crew world starts with in the sim (its first ores are mineable from the start; the first paid research
+# is Base Metals at $58,300, earned from the $2,000 seed in the sim's ~41 min opening). $0 here = free in the game.
+FREE_RESEARCH = ("ore_prospecting",)
+
+
+def crew_recipes(d):
+    return [r for r in d["recipes"] if CREW_BUILDINGS.intersection(r.get("valid_buildings") or [])]
+
+
+def depths(d):
+    """item id -> chain depth in the crew world."""
+    made = {}
+    for r in crew_recipes(d):
+        if r.get("inputs"):
+            made.setdefault(r["output_item"], r)
+    cache = {}
+
+    def depth(item, seen=()):
+        if item in cache:
+            return cache[item]
+        r = made.get(item)
+        if r is None or item in seen:
+            return 0
+        cache[item] = 1 + max(depth(i["item"], seen + (item,)) for i in r["inputs"])
+        return cache[item]
+
+    out = {}
+    for r in crew_recipes(d):
+        for i in [r["output_item"]] + [x["item"] for x in r.get("inputs", [])]:
+            out[i] = depth(i)
+    return out
+
+
+def money_value(base, scale, bonus, depth):
+    return round(base / scale * (1 + bonus) ** depth, 4)
+
+
+def money_cost(cost_e, scale):
+    return int(round(cost_e / scale))
+
+
+def plan(d):
+    cfg = {k: d["game_config"].get(k, v) for k, v in CONFIG.items()}
+    items = {x["id"]: x for x in d["items"]}
+    values = {i: money_value(items[i]["base_sell_value"], cfg["crew_money_scale"], cfg["crew_depth_bonus"], dep)
+              for i, dep in depths(d).items()}
+    research = {r["id"]: money_cost(r["cost_base_currency"], cfg["crew_money_scale"]) for r in d["research"]
+                if CREW_WORLD in (r.get("world"), r.get("required_world"))}
+    for rid in FREE_RESEARCH:
+        if rid in research:
+            research[rid] = 0
+    return cfg, values, research, dict(BUILDING_COSTS)
+
+
+def drift(d):
+    cfg, values, research, buildings = plan(d)
+    out = [f"game_config.{k}" for k, v in CONFIG.items() if d["game_config"].get(k) != v]
+    items = {x["id"]: x for x in d["items"]}
+    for i, v in values.items():
+        if items[i].get("money_value") != v:
+            out.append(f"item {i}: money_value {items[i].get('money_value')} != {v}")
+    for x in d["items"]:
+        if "money_value" in x and x["id"] not in values:
+            out.append(f"item {x['id']}: money_value on an item no crew recipe uses")
+    for r in d["research"]:
+        want = research.get(r["id"])
+        if r.get("money_cost") != want:
+            out.append(f"research {r['id']}: money_cost {r.get('money_cost')} != {want}")
+    for b in d["buildings"]:
+        want = buildings.get(b["id"])
+        if b.get("money_cost") != want:
+            out.append(f"building {b['id']}: money_cost {b.get('money_cost')} != {want}")
+    return out
+
+
+def apply(g, d):
+    cfg, values, research, buildings = plan(d)
+    # game_config: insert the keys after belt_items_per_tile, or replace them where they exist.
+    for k, v in CONFIG.items():
+        if f'"{k}":' in g.text:
+            g.text = _set_config(g.text, k, v)
+    missing = [k for k in CONFIG if f'"{k}":' not in g.text]
+    if missing:
+        anchor = '    "belt_items_per_tile": '
+        a = g.text.index(anchor)
+        eol = g.text.index("\n", a)
+        lines = "".join(f',\n    "{k}": {json.dumps(CONFIG[k])}' for k in missing)
+        if g.text[eol - 1] == ",":      # the anchor line ends with a comma: keep it last-comma style
+            lines = "".join(f'\n    "{k}": {json.dumps(CONFIG[k])},' for k in missing)
+            g.text = g.text[:eol] + lines + g.text[eol:]
+        else:
+            g.text = g.text[:eol] + lines + g.text[eol:]
+    for i, v in values.items():
+        g.update("items", i, money_value=v)
+    for rid, c in research.items():
+        g.update("research", rid, money_cost=c)
+    for bid, c in buildings.items():
+        g.update("buildings", bid, money_cost=c)
+    g.save()
+
+
+def _set_config(text, key, value):
+    tag = f'    "{key}": '
+    a = text.index(tag) + len(tag)
+    b = text.index("\n", a)
+    trail = "," if text[a:b].rstrip().endswith(",") else ""
+    return text[:a] + json.dumps(value) + trail + text[b:]
+
+
+def main():
+    g = GameData()
+    d = json.loads(g.text)
+    if "--check" in sys.argv:
+        diffs = drift(d)
+        for x in diffs:
+            print("differs:", x)
+        sys.exit(1 if diffs else 0)
+    cfg, values, research, buildings = plan(d)
+    print("config:", cfg)
+    deps = depths(d)
+    for i, v in values.items():
+        print(f"  item {i:26} depth {deps[i]}  ${v:,.2f}")
+    for r, c in research.items():
+        print(f"  research {r:32} ${c:,}")
+    for b, c in buildings.items():
+        print(f"  building {b:24} ${c:,}")
+    if "--apply" in sys.argv:
+        apply(g, d)
+        print("written")
+
+
+if __name__ == "__main__":
+    main()

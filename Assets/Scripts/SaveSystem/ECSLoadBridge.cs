@@ -31,6 +31,7 @@ namespace MobileIdleBuilder
 
         EntityManager _em;
         EntityQuery   _progressQuery;
+        EntityQuery   _moneyQuery;     // crew world money (C2b), created on demand
         EntityQuery   _prestigeQuery;
         EntityQuery   _inventoryQuery;
         EntityQuery   _tutorialQuery;
@@ -87,6 +88,7 @@ namespace MobileIdleBuilder
 
             _em = world.EntityManager;
             _progressQuery  = _em.CreateEntityQuery(ComponentType.ReadWrite<PlayerProgressData>());
+            _moneyQuery     = MoneyWallet.CreateQuery(_em);
             _prestigeQuery  = _em.CreateEntityQuery(ComponentType.ReadWrite<PrestigeData>());
             _inventoryQuery = _em.CreateEntityQuery(
                 ComponentType.ReadOnly<PlayerInventoryTag>(),
@@ -331,6 +333,12 @@ namespace MobileIdleBuilder
             progress.BaseNetWorth           = save.currentRun.baseNetWorth;
             _progressQuery.SetSingleton(progress);
 
+            // Crew world money (C2b): Live is set by WorldRules.Apply, which runs after this in GridSaveService.LoadGrid.
+            EnsureMoneyQuery();
+            var money = _moneyQuery.GetSingleton<CrewMoney>();
+            MoneyWallet.ApplySave(save.currentRun, ref money);
+            _moneyQuery.SetSingleton(money);
+
             // Inventory
             var invEntity = _inventoryQuery.GetSingletonEntity();
             var buffer    = _em.GetBuffer<InventorySlot>(invEntity, isReadOnly: false);
@@ -357,6 +365,12 @@ namespace MobileIdleBuilder
                 _progressQuery.SetSingleton(progress);
                 GameLogger.Info($"[ECSLoadBridge] Sold retired items from the inventory for {retiredEntropy} entropy.");
             }
+        }
+
+        // The money query is made with the others in InitializeAsync; this covers a bridge wired by hand (tests).
+        void EnsureMoneyQuery()
+        {
+            if (_moneyQuery == default) _moneyQuery = MoneyWallet.CreateQuery(_em);
         }
 
         // ── Save path ─────────────────────────────────────────────────────
@@ -387,6 +401,8 @@ namespace MobileIdleBuilder
                 save.currentRun.baseNetWorth           = pp.BaseNetWorth;
                 save.lastKnownNetWorth            = pp.NetWorth;
             }
+            EnsureMoneyQuery();
+            if (!_moneyQuery.IsEmpty) MoneyWallet.WriteSave(_moneyQuery.GetSingleton<CrewMoney>(), save.currentRun);
 
             // Prestige
             if (!_prestigeQuery.IsEmpty)

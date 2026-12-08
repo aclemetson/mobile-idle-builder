@@ -36,5 +36,6 @@ MonoBehaviour:
     proteins do nearly all the work of a living cell."
   codexUnlocked: 0
   baseSellValue: 477000
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

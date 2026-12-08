@@ -36,5 +36,6 @@ MonoBehaviour:
     energy of ATP.'
   codexUnlocked: 0
   baseSellValue: 2340
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

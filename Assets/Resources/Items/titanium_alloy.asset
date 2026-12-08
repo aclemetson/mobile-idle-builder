@@ -37,5 +37,6 @@ MonoBehaviour:
     enough for implants."
   codexUnlocked: 0
   baseSellValue: 177000000
+  moneyValue: 2991.3
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

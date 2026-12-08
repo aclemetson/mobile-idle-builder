@@ -283,6 +283,8 @@ namespace MobileIdleBuilder
 
             // labBusy is part of the key, not just entropy: when a research finishes the lab frees
             // up and every other Start button becomes live again at unchanged entropy.
+            // Money rides the same key (a crew-world research is paid in $, C2b): held dollars fold into the compared value.
+            entropy += (long)_service.MoneyBalance * 1_000_003L;
             if (entropy == _lastAffordEntropy && labBusy == _lastAffordLabBusy) return;
             _lastAffordEntropy = entropy;
             _lastAffordLabBusy = labBusy;
@@ -294,7 +296,7 @@ namespace MobileIdleBuilder
                 btn.SetEnabled(!labBusy && _service.CanPurchase(research));
                 btn.text = StartText(labBusy, research);
                 // Research cost has only an --unaffordable class; there is no --affordable pair.
-                costLabel?.EnableInClassList("research-card-cost--unaffordable", entropy < _service.EffectiveCost(research));
+                costLabel?.EnableInClassList("research-card-cost--unaffordable", !_service.CanAffordCost(research));
             }
         }
 
@@ -404,8 +406,9 @@ namespace MobileIdleBuilder
             {
                 ResearchTreeView.NodeState.Done      => Loc.Ui("Researched"),
                 ResearchTreeView.NodeState.Active    => Loc.Ui("In progress · {0}", HudText.FormatResearchTimer(_service.RemainingSeconds(r.id))),
-                ResearchTreeView.NodeState.Available => $"◈ {HudText.ShortNumber(_service.EffectiveCost(r))}" + (currentEntropy >= _service.EffectiveCost(r) ? "  " + Loc.Ui("Ready") : ""),
-                _ => WorldLockText(r) ?? Loc.Ui("Locked · ◈ {0}", HudText.ShortNumber(_service.EffectiveCost(r))),
+                ResearchTreeView.NodeState.Available => _service.CostText(r) + (_service.CanAffordCost(r) ? "  " + Loc.Ui("Ready") : ""),
+                _ => WorldLockText(r) ?? (_service.PaysMoney(r) ? Loc.Ui("Locked · {0}", _service.CostText(r))
+                                                                  : Loc.Ui("Locked · ◈ {0}", HudText.ShortNumber(_service.EffectiveCost(r)))),
             };
 
             // Every open, tab switch and switch to the tree centres on and selects the research the player is
@@ -510,9 +513,9 @@ namespace MobileIdleBuilder
                 info.AddToClassList("research-card-info");
 
                 long cost       = _service.EffectiveCost(research);
-                var costLabel   = new Label(CostText(cost, research.costBaseCurrency));
+                var costLabel   = new Label(_service.PaysMoney(research) ? _service.CostText(research) : CostText(cost, research.costBaseCurrency));
                 costLabel.AddToClassList("research-card-cost");
-                if (currentEntropy < cost) costLabel.AddToClassList("research-card-cost--unaffordable");
+                if (!_service.CanAffordCost(research)) costLabel.AddToClassList("research-card-cost--unaffordable");
                 info.Add(costLabel);
 
                 var timeLabel = new Label(HudText.ResearchTimeText(_service.EffectiveDurationSeconds(research),

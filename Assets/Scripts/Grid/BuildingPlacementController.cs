@@ -982,8 +982,9 @@ namespace MobileIdleBuilder
                 long nextCost = NextCost(_pending.building, out long balance);
                 again = KeepsBuilding(tutorial, balance, nextCost);
                 if (!again && !tutorial && _pending.building != null)
-                    InventoryPopupController.NotifyWarning(
-                        Loc.Ui("Not enough entropy for another {0}.", _pending.building.DisplayName));
+                    InventoryPopupController.NotifyWarning(CrewLiveNow()
+                        ? Loc.Ui("Not enough money for another {0}.", _pending.building.DisplayName)
+                        : Loc.Ui("Not enough entropy for another {0}.", _pending.building.DisplayName));
             }
 
             HideRadiusPreview();
@@ -1023,9 +1024,22 @@ namespace MobileIdleBuilder
             using var progress = em.CreateEntityQuery(typeof(PlayerProgressData));
             using var prestige = em.CreateEntityQuery(typeof(PrestigeData));
             if (progress.CalculateEntityCount() != 1) return long.MaxValue;
-            balance = progress.GetSingleton<PlayerProgressData>().BaseCurrency;
             float reduction = prestige.CalculateEntityCount() == 1 ? prestige.GetSingleton<PrestigeData>().CostReduction : 0f;
+            if (CrewLiveNow())
+            {
+                // Crew world: the next one costs money (C2b).
+                using var money = em.CreateEntityQuery(typeof(CrewMoney));
+                balance = (long)System.Math.Floor(MoneyWallet.Balance(money));
+                return FreeHarvesters.PriceNow(b, EntropyWallet.ReducedCost(MoneyWallet.PlacementMoney(b), reduction));
+            }
+            balance = progress.GetSingleton<PlayerProgressData>().BaseCurrency;
             return FreeHarvesters.PriceNow(b, EntropyWallet.ReducedCost(b.entropyCost, reduction));
+        }
+
+        private static bool CrewLiveNow()
+        {
+            var world = World.DefaultGameObjectInjectionWorld;
+            return world != null && world.IsCreated && MoneyWallet.IsLive(world.EntityManager);
         }
 
         private void ConfirmFieldPurchase(int x, int y)
@@ -1033,7 +1047,7 @@ namespace MobileIdleBuilder
             _fieldGenerator ??= FindAnyObjectByType<FieldGenerator>();
             var cells = FootprintCells(x, y);
             if (!FieldPurchaseService.TryPurchase(_pendingField, _fieldGenerator, cells))
-                InventoryPopupController.NotifyWarning(Loc.Ui("Not enough entropy"));
+                InventoryPopupController.NotifyWarning(CrewLiveNow() ? Loc.Ui("Not enough money") : Loc.Ui("Not enough entropy"));
 
             _pendingField = null;
             IsPlacing     = false;

@@ -37,5 +37,6 @@ MonoBehaviour:
     ore in simpler mining games."
   codexUnlocked: 0
   baseSellValue: 46300
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

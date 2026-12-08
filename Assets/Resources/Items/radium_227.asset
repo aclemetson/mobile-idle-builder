@@ -36,5 +36,6 @@ MonoBehaviour:
     (beta decay), making Actinium-227.
   codexUnlocked: 0
   baseSellValue: 3020
+  moneyValue: 0
   isotopeSellMultiplier: 1.155
   escapesAsEntropy: 0

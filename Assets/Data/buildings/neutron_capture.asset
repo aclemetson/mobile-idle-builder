@@ -297,6 +297,7 @@ MonoBehaviour:
   fieldLayout: []
   world: world_physics
   entropyCost: 20000
+  moneyCost: 0
   baseMaxOutputItems: 30
   baseMaxInputItemsPerSlot: 30
   upgradeLevels:

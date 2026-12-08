@@ -31,11 +31,15 @@ namespace MobileIdleBuilder
         private EntityQuery   _inventoryQuery;
         private EntityQuery   _progressQuery;
         private EntityQuery   _powerQuery;
+        private EntityQuery   _moneyQuery;     // crew world money (C2b); default = none
+        private bool          _hasMoneyQuery;
         private bool          _ecsReady;
 
         // Dirty-flag state
         private int   _lastInventoryHash      = int.MinValue;
         private long  _lastBaseCurrency       = long.MinValue;
+        private long  _lastMoney              = long.MinValue;   // whole $ last drawn while the crew world is live
+        private bool  _lastCrewLive;
         private float _lastPowerDraw          = -1f;
         private float _lastPowerSupply        = -1f;
         private int   _lastDisconnected       = -1;
@@ -65,8 +69,10 @@ namespace MobileIdleBuilder
         }
 
         public void SetECSContext(EntityManager em, EntityQuery inventoryQuery,
-                                  EntityQuery progressQuery, EntityQuery powerQuery)
+                                  EntityQuery progressQuery, EntityQuery powerQuery, EntityQuery moneyQuery = default)
         {
+            _moneyQuery     = moneyQuery;
+            _hasMoneyQuery  = moneyQuery != default;
             _em             = em;
             _inventoryQuery = inventoryQuery;
             _progressQuery  = progressQuery;
@@ -147,6 +153,20 @@ namespace MobileIdleBuilder
         private void RefreshEntropyLabel()
         {
             if (_entropyLabel == null) return;
+
+            // The crew world runs on money: the top readout shows $ with the usual short number (C2b).
+            bool crew = _hasMoneyQuery && MoneyWallet.IsLive(_moneyQuery);
+            if (crew)
+            {
+                long whole = (long)System.Math.Floor(MoneyWallet.Balance(_moneyQuery));
+                if (_lastCrewLive && whole == _lastMoney) return;
+                _lastCrewLive = true;
+                _lastMoney    = whole;
+                _entropyLabel.text = MoneyFormat.Format(whole);
+                return;
+            }
+            if (_lastCrewLive) { _lastCrewLive = false; _lastBaseCurrency = long.MinValue; }   // back to entropy: redraw it
+
             var progress = _em.GetComponentData<PlayerProgressData>(_progressQuery.GetSingletonEntity());
             if (progress.BaseCurrency == _lastBaseCurrency) return;
             _lastBaseCurrency      = progress.BaseCurrency;

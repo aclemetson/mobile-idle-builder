@@ -36,5 +36,6 @@ MonoBehaviour:
     animals with a front end and a back end.
   codexUnlocked: 0
   baseSellValue: 180000000
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

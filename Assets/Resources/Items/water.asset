@@ -37,5 +37,6 @@ MonoBehaviour:
     feedstock."
   codexUnlocked: 0
   baseSellValue: 445
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

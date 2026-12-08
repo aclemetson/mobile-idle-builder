@@ -35,5 +35,6 @@ MonoBehaviour:
   codexEntry: 'A nucleobase: the C in the genetic code.'
   codexUnlocked: 0
   baseSellValue: 40300
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

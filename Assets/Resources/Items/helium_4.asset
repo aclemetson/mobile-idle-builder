@@ -37,5 +37,6 @@ MonoBehaviour:
     is identical to an alpha particle."
   codexUnlocked: 0
   baseSellValue: 40
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

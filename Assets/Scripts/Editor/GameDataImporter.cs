@@ -320,6 +320,10 @@ namespace MobileIdleBuilder.Editor
             so.betaParticleEVValue                = data.beta_particle_ev_value;
             so.startingEntropy                    = data.starting_entropy;
             so.beltItemsPerTile                   = BeltSettings.Clamp(data.belt_items_per_tile);
+            so.crewMoneyScale                     = data.crew_money_scale;
+            so.crewDepthBonus                     = data.crew_depth_bonus;
+            so.crewSeedGrant                      = data.crew_seed_grant;
+            so.crewPrestigeConv                   = data.crew_prestige_conv;
             so.buildingPurchaseMultiplierT1       = data.building_purchase_multiplier_t1;
             so.buildingPurchaseMultiplierT2       = data.building_purchase_multiplier_t2;
             so.buildingPurchaseMultiplierT3Plus   = data.building_purchase_multiplier_t3_plus;
@@ -413,6 +417,7 @@ namespace MobileIdleBuilder.Editor
             so.description          = data.description;
             so.depthInTree          = data.depth_in_tree;
             so.costBaseCurrency     = data.cost_base_currency;
+            so.moneyCost            = data.money_cost;
             so.costPrestigeCurrency = data.cost_prestige_currency;
             so.durationSeconds      = data.duration_seconds;
             so.fieldCooldownMult    = data.field_cooldown_mult;
@@ -471,6 +476,7 @@ namespace MobileIdleBuilder.Editor
             so.particleUses        = (ParticleUse)data.particle_uses;
             so.codexEntry          = data.codex_entry;
             so.baseSellValue       = data.base_sell_value;
+            so.moneyValue          = data.money_value;
             so.isotopeSellMultiplier = data.isotope_sell_multiplier;
             so.escapesAsEntropy    = data.escapes_as_entropy;
 
@@ -575,6 +581,7 @@ namespace MobileIdleBuilder.Editor
             so.recipeModeLabels    = data.recipe_mode_labels;
             so.recipeModePrefixes  = data.recipe_mode_prefixes;
             so.entropyCost                = data.entropy_cost;
+            so.moneyCost                  = data.money_cost;
             so.baseMaxOutputItems         = data.base_max_output_items;
             so.baseMaxInputItemsPerSlot   = data.base_max_input_items_per_slot;
             so.availableFromStart         = data.available_from_start;

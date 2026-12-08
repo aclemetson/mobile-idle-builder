@@ -35,5 +35,6 @@ MonoBehaviour:
   codexEntry: 'CH3OH: wood alcohol, made from syngas.'
   codexUnlocked: 0
   baseSellValue: 2270
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

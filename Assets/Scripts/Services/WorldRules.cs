@@ -46,6 +46,7 @@ namespace MobileIdleBuilder
             bool wasLiving = IsLivingWorld(em);
             SetRules(em, streamTransport, livingWorld);
             SetDemonEnabled(em, !streamTransport, visualizer);
+            SetCrewLive(em, WorldGate.IsCrewWorld(worldId));
             // The Demon is one fixture across worlds and its visual is built once: a living world draws it as a
             // Phagocyte, the others as the Demon, so redraw it when that changes.
             if (wasLiving != livingWorld && !streamTransport) RedrawDemons(em, visualizer);
@@ -64,6 +65,22 @@ namespace MobileIdleBuilder
             }
             demons.Dispose();
             visualizer.Refresh();
+        }
+
+        /// <summary>
+        /// Marks the crew world live or not on the <see cref="CrewMoney"/> singleton (so every spend and sale picks
+        /// money) and, the first time it goes live in a run, gives the seed grant (once per run, not counted in
+        /// lifetime money). Runs on scene load and every world switch (C2b).
+        /// </summary>
+        public static void SetCrewLive(EntityManager em, bool live)
+        {
+            MoneyWallet.EnsureSingleton(em);
+            using var q = em.CreateEntityQuery(ComponentType.ReadWrite<CrewMoney>());
+            var m = q.GetSingleton<CrewMoney>();
+            m.Live = (byte)(live ? 1 : 0);
+            m.NetWorthPerDollar = MoneyWallet.PrestigeConv;
+            MoneyWallet.TrySeed(ref m, MoneyWallet.SeedGrant);
+            q.SetSingleton(m);
         }
 
         /// <summary>Creates the <see cref="ActiveWorldRules"/> singleton on first use and sets it.</summary>

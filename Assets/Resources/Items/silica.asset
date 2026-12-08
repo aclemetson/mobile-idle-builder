@@ -36,5 +36,6 @@ MonoBehaviour:
     Ultrapure silica is the substrate from which semiconductor wafers are grown."
   codexUnlocked: 0
   baseSellValue: 3000000
+  moneyValue: 30
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

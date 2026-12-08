@@ -47,6 +47,7 @@ namespace MobileIdleBuilder
 
         [Header("Economy")]
         public float baseSellValue;
+        public float moneyValue;            // $ when the crew world's Demon sells it (scripts/crew_money.py); 0 = not priced
         public float isotopeSellMultiplier;
 
         /// <summary>

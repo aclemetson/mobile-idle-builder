@@ -37,5 +37,6 @@ MonoBehaviour:
     been detected.
   codexUnlocked: 0
   baseSellValue: 2.5
+  moneyValue: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0
