@@ -2,7 +2,7 @@
 
 Layered, token-efficient context for AI coding sessions on this repo. Read this file + `architecture.md` first (always), then ONLY the deep-dive docs the routing table names for your task. Do not re-explore the codebase for facts these docs already state. CLAUDE.md (auto-loaded) holds the workflow rules and recurring pitfalls — it is not duplicated here.
 
-> Verified against: `release/0.6`, 2026-12-08 (routing paths and task index; managers retired in C1; crew trucks C5a).
+> Verified against: `release/0.6`, 2026-12-08 (routing paths and task index; managers retired in C1; crew trucks C5a); crew world row and `crew-world.md` added 2026-12-09 (C10d, `integration/engineering` at `ecbe986d`).
 
 ## Routing table
 
@@ -12,6 +12,7 @@ Layered, token-efficient context for AI coding sessions on this repo. Read this 
 | items / recipes / buildings / research / new content type / game_data.json | `data-pipeline.md` |
 | elements / isotopes / particles / fusion / fission / fissile fields / periodic table | `elements-and-isotopes.md` |
 | worlds / tracks / chemistry / biology / organic compounds / a second or third map | `chemistry-biology.md` |
+| crew world / Engineering (workers, payroll, trucks, power, wear, heat, the Dyson Sphere, crew tutorial and hints, crew dev commands) | `crew-world.md` first, then `economy-balance.md` ("Crew ..." sections), `save-system.md` (crew fields) and `../testing/engineering-playtest.html` (the checklist). The `tasks/crew-c*.md` briefs are history: where they disagree with the code or `crew-world.md`, the code wins |
 | save fields, persistence, cloud, offline earnings, timed effects | `save-system.md` |
 | OS notifications (local reminders), notification permission, Android channels, iOS badge | `notifications.md` |
 | HUD, panels, UXML/USS, sub-controllers | `ui-toolkit.md` |

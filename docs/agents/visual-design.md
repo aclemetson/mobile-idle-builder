@@ -487,7 +487,7 @@ door fixtures and a flare on the production tick (DROP in `RecipeProcessData.Pro
 - **Alloy Forge — "crucible"** (`MaterialsForgeStructure`, structure kind `MaterialsForge`, 1×1; the old Materials Forge, which C3 split into six buildings, and the Alloy Forge is its successor; the Roaster, Blast Furnace, Rolling Mill, Electrolysis Cell and Fab use the placeholder cube until their looks arrive): a rounded steel furnace block
   (`RoundedBoxMeshBuilder`) with an orange heat crown and a shimmering molten pool on top; on each forge a
   white-hot ingot rises from the pool and cools to steel, with a body flare.
-- **Component Fabricator — "precision core"** (`ComponentFabricatorStructure`, 1×1, endgame): a sleek
+- **Component Fabricator — "precision core"** (`ComponentFabricatorStructure`, 1×1; the building was retired in C11c and split into the Assembly Line, Clean Room and Antimatter Lab, which use placeholder looks, so this look is currently unused): a sleek
   tall violet rounded body crowned by a slowly rotating halo ring (`TorusMeshBuilder`); a charging glow
   builds with progress, then a crystalline component assembles at the apex and rises with the strongest
   flare of the chain.
