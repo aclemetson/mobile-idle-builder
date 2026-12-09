@@ -71,16 +71,17 @@ const PR=n=>`<a href="https://github.com/aclemetson/mobile-idle-builder/pull/${n
 const PHASES=[
  {id:"start",name:"Start",what:"Getting in",prs:[],checks:[
   {id:"fresh",name:"A fresh Engineering world",cmds:["visit world world_engineering"],see:"The Foundry opens with three ore veins (hematite, coal, quartz sand), the truck dock, the research lab and the coal plant already standing, and the crew tutorial starts. Nothing should be missing or overlapping."},
-  {id:"perf",name:"A full crew on a phone",cmds:["crew test"],see:"On the phone: 'crew test' saves and closes the app. Reopen it and the device test runs 100 walking workers for about 3 minutes and reports the frame rate. Note the device and the number."}]},
+  {id:"perf",name:"A full crew on a phone",cmds:["crew test"],see:"On the phone: 'crew test' saves and closes the app. Reopen it and the device test runs 100 walking workers for about 3 minutes and reports the frame rate. Note the device and the number."},
+  {id:"opening-pace",name:"Opening pace: first Roaster in about 20 min",cmds:["visit world world_engineering"],see:"Enter Engineering fresh and follow the tutorial without detours. Time it from the welcome to the finished Roaster. Expect about 15-20 minutes (about 16 min by the model with the work rate of 2): Ore Prospecting 90 s, Base Metals ($500, 8 hematite, 150 s), a Chalcopyrite seam ($2,920) with a harvester on it, Roasting ($1,000, 3 chalcopyrite, 150 s), then the Roaster ($1,500) and a builder. Note where you waited and any step that stalled for money. Steelmaking and Electrolysis then each take 105 min (they were 40): the saved time is added back there on purpose, so a crew run is about as long as before."}]},
  {id:"c2",name:"C2",what:"Money and the crew",prs:[858,859,861,862],checks:[
   {id:"veins",name:"Tapping the ore veins",cmds:[],see:"Tap a vein: one ore sells for cash at 80% of its value and that vein waits 30 s. Three veins give about six taps a minute. This is the way out when the factory stalls."},
-  {id:"hud-money",name:"Money and payday on screen",cmds:["crew list"],see:"The HUD shows money in place of entropy, and the payday wheel turns every 60 s. Research costs dollars (Base Metals $58,300 plus 168 hematite; Ore Prospecting is free)."},
+  {id:"hud-money",name:"Money and payday on screen",cmds:["crew list"],see:"The HUD shows money in place of entropy, and the payday wheel turns every 60 s. Research costs dollars (Base Metals $500 plus 8 hematite, Roasting $1,000 plus 3 chalcopyrite, later research at its full price; Ore Prospecting is free)."},
   {id:"hire",name:"Hiring",cmds:["crew hire miner"],see:"The Crew panel hires a worker when there is a free bed (10 to start) and cash for the next payday, and says why when it can't."},
   {id:"strike",name:"Missing a payday",cmds:["crew payday"],see:"With too little cash, the newest workers strike and their buildings stop. Earning the money back ends the strike."},
   {id:"quarters",name:"Crew quarters",cmds:[],see:"Quarters cost $1,500 and add 20 beds once built (a builder puts them up after the tutorial), up to 100 beds in all. Demolishing one is refused while it would leave fewer beds than workers."},
   {id:"promote",name:"Promotion",cmds:[],see:"Promoting costs 10 paydays of the new salary. The worker works faster, and its row shows the new level."},
   {id:"net-income",name:"Net income readout",cmds:["crew payday"],see:"The Crew panel shows a dash for net income until the first payday, then money earned minus payroll per minute, averaged over the last 5 paydays; it turns red when negative. A strike banner shows how many workers are on strike."},
-  {id:"seed-refund",name:"Start money and refunds",cmds:[],see:"A new run starts with $2,000. Buildings, research and field purchases are paid in dollars. Demolishing a building gives its money back."}]},
+  {id:"seed-refund",name:"Start money and refunds",cmds:[],see:"A new run starts with $5,000. Buildings, research and field purchases are paid in dollars. Demolishing a building gives its money back."}]},
  {id:"c3",name:"C3",what:"Buildings and the chain",prs:[867],checks:[
   {id:"build-menu",name:"The build menu",cmds:[],see:"Metal Harvester, Roaster, Blast Furnace, Rolling Mill, Electrolysis Cell, Alloy Forge and Fab as research unlocks them, then Assembly Line, Clean Room and Antimatter Lab (C11); plus crew quarters, storage piles, power poles and extra coal plants. The Component Fabricator no longer exists. The looks are placeholders."},
   {id:"chain",name:"Ore to steel",cmds:[],see:"Hematite to iron oxide (Roaster), iron oxide and coal to pig iron (Blast Furnace), pig iron to steel (Rolling Mill). Each step should be clear from the recipe picker."},
@@ -100,8 +101,8 @@ const PHASES=[
   {id:"piles",name:"Storage piles",cmds:[],see:"A pile costs $500 and holds 100 items. Surplus goes to the nearest pile, and piles feed orders and buildings. Its inspector lists what it holds."},
   {id:"spot",name:"Selling the rest on payday",cmds:[],see:"With no pile room, surplus goes to the dock and sells at 80% on payday. Is that clear when it happens?"},
   {id:"dock-fixed",name:"Fixed buildings",cmds:[],see:"The dock, lab and first coal plant refuse to move or be demolished, with a message."},
-  {id:"lab",name:"Research goods at the lab",cmds:[],see:"Base Metals needs 168 hematite hauled to the lab first. The research card says 'Deliver to the lab: Hematite 40/168' and counts up."},
-  {id:"lab-mode",name:"Lab mode",cmds:[],see:"The lab's Auto, Now and Hold. Auto starts once you hold 20% of the price plus two paydays. Check the Spanish 'Ya' and 'Retener'."}]},
+  {id:"lab",name:"Research goods at the lab",cmds:[],see:"Base Metals needs 8 hematite hauled to the lab first. The research card says 'Deliver to the lab: Hematite 3/8' and counts up. The lab hint says goods come from your buildings' outputs and piles (not the dock)."},
+  {id:"lab-mode",name:"Lab mode",cmds:[],see:"The lab's Auto, Now and Hold. Auto starts once you hold 20% of the price plus two paydays (for the cheap first two research that is a few hundred dollars). Check the Spanish 'Ya' and 'Retener'."}]},
  {id:"c6",name:"C6",what:"Power, builders, wear",prs:[873,874,877],checks:[
   {id:"plant",name:"The coal plant",cmds:["crew hire operator"],see:"Operators make 200 eV each, only while the plant has coal. Transporters keep it at 10 coal. Its inspector shows operators, eV and coal."},
   {id:"poles",name:"Power poles",cmds:[],see:"Poles cost $300 and carry power over the Physics coverage rules. A building out of reach says 'no power'."},
@@ -111,7 +112,7 @@ const PHASES=[
   {id:"maintain",name:"Build or Maintain",cmds:[],see:"Switch a builder to Maintain in the Crew panel: it walks to the worst building and repairs it. A builder on Build repairs when nothing is being built."},
   {id:"site-rules",name:"What a site does not do",cmds:["crew hire builder"],see:"While a building is still a scaffold: crew quarters give no beds, a dock site opens no bays, a plant or pole supplies and relays no power, nothing is hauled to or from it and nobody can be posted on it. Moving it keeps the work left; demolishing refunds."},
   {id:"second-plant",name:"More coal plants",cmds:["crew money 100000"],see:"A second coal plant costs $5,000 and has 3 operator slots; the first one is free and cannot be moved or demolished. Plants on one network share the load and run down their coal together."},
-  {id:"pm",name:"Preventive Maintenance",cmds:[],see:"Three Improvement research cut wear by 20, 40 and 60%. Their prices are placeholders."}]},
+  {id:"pm",name:"Preventive Maintenance",cmds:[],see:"Three Improvement research cut wear by 20, 40 and 60%. They cost $5,000, $8,000 and $20,000."}]},
  {id:"c9",name:"C9",what:"Offline",prs:[879],checks:[
   {id:"away",name:"Coming back",cmds:["away 3600"],see:"The return popup says '+$12,345 while you were away'. Does the amount feel fair for the factory you left?"},
   {id:"warp",name:"Time Warp and Double Offline",cmds:[],see:"In Engineering they pay money."},

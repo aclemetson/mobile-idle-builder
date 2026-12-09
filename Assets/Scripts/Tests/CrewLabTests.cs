@@ -47,11 +47,12 @@ namespace MobileIdleBuilder.Tests
                 var r = byId[kv.Key];
                 Assert.AreEqual(1, r.deliveries.Length, $"{kv.Key}: one goods line");
                 Assert.AreEqual(kv.Value, r.deliveries[0].item.id, $"{kv.Key}: the sim's goods");
+                Assert.Greater(r.deliveries[0].quantity, 0);
+                if (kv.Key == "base_metals" || kv.Key == "roasting") continue;   // the opening's own goods (C10b, CrewOpeningTests)
                 double exact = cfg.crewGoodsShare * r.moneyCost / (r.deliveries[0].item.baseSellValue / cfg.crewMoneyScale);
                 Assert.AreEqual(Math.Ceiling(exact - 1e-6), r.deliveries[0].quantity, $"{kv.Key}: ceil(share x cost / (base value / scale)) = ceil({exact})");
-                Assert.Greater(r.deliveries[0].quantity, 0);
             }
-            Assert.AreEqual(168, byId["base_metals"].deliveries[0].quantity, "Hematite 168 for Base Metals");
+            Assert.AreEqual(8, byId["base_metals"].deliveries[0].quantity, "C10b: Hematite 8 for Base Metals (the opening)");
         }
 
         [Test]

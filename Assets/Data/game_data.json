@@ -27,6 +27,7 @@
     "starting_entropy": 250,
     "_comment_belt_items_per_tile": "Items one belt tile holds (1-4). Belt throughput = belt speed (tiles/s, 1 base, raised by ConveyorSpeed research) x this.",
     "belt_items_per_tile": 2,
+    "crew_work_rate": 2.0,
     "crew_stage_build_work": 1800,
     "crew_out_cap": 20,
     "crew_supply_trip": 300,
@@ -55,7 +56,7 @@
     "crew_vein_cooldown": 30,
     "crew_money_scale": 100000,
     "crew_depth_bonus": 0.3,
-    "crew_seed_grant": 2000,
+    "crew_seed_grant": 5000,
     "crew_prestige_conv": 3000,
     "crew_payday_seconds": 60,
     "crew_salary_growth": 1.25,
@@ -2745,7 +2746,7 @@
       "depth_in_tree": 3,
       "cost_base_currency": 5830000000,
       "cost_prestige_currency": 0,
-      "duration_seconds": 2400,
+      "duration_seconds": 90,
       "unlocks_items": ["hematite", "coal", "silica"],
       "unlocks_recipes": ["collect_hematite", "collect_coal", "collect_silica"],
       "unlocks_buildings": ["metal_harvester"],
@@ -2769,7 +2770,7 @@
       "depth_in_tree": 4,
       "cost_base_currency": 5830000000,
       "cost_prestige_currency": 0,
-      "duration_seconds": 2400,
+      "duration_seconds": 150,
       "unlocks_items": ["bauxite", "chalcopyrite", "rutile"],
       "unlocks_recipes": ["collect_bauxite", "collect_chalcopyrite", "collect_rutile"],
       "unlocks_buildings": [],
@@ -2782,16 +2783,16 @@
       "world": "world_engineering",
       "planned": true,
       "required_world": "world_engineering",
-      "money_cost": 58300,
+      "money_cost": 500,
       "deliveries": [
-        { "item": "hematite", "quantity": 168 }
+        { "item": "hematite", "quantity": 8 }
       ]
     },
     {
       "id": "preventive_maintenance_1",
       "display_name": "Preventive Maintenance I",
       "branch": "Materials",
-      "cost_base_currency": 2915000000,
+      "cost_base_currency": 500000000,
       "duration_seconds": 900,
       "description": "Buildings in the crew world wear 20% slower (all steps together, not compounded): less upkeep for your builders on Maintain.",
       "effects": [
@@ -2813,7 +2814,7 @@
       "track": "improvement",
       "advances_curve": false,
       "planned": true,
-      "money_cost": 29150
+      "money_cost": 5000
     },
     {
       "id": "roasting",
@@ -2824,7 +2825,7 @@
       "depth_in_tree": 5,
       "cost_base_currency": 5830000000,
       "cost_prestige_currency": 0,
-      "duration_seconds": 2400,
+      "duration_seconds": 150,
       "unlocks_items": ["iron_oxide"],
       "unlocks_recipes": ["iron_oxide"],
       "unlocks_buildings": ["roaster"],
@@ -2837,9 +2838,9 @@
       "world": "world_engineering",
       "planned": true,
       "required_world": "world_engineering",
-      "money_cost": 58300,
+      "money_cost": 1000,
       "deliveries": [
-        { "item": "chalcopyrite", "quantity": 80 }
+        { "item": "chalcopyrite", "quantity": 3 }
       ]
     },
     {
@@ -2851,7 +2852,7 @@
       "depth_in_tree": 6,
       "cost_base_currency": 6170000000,
       "cost_prestige_currency": 0,
-      "duration_seconds": 2400,
+      "duration_seconds": 6300,
       "unlocks_items": ["pig_iron", "steel"],
       "unlocks_recipes": ["pig_iron", "steel"],
       "unlocks_buildings": ["blast_furnace", "rolling_mill"],
@@ -2878,7 +2879,7 @@
       "depth_in_tree": 7,
       "cost_base_currency": 6170000000,
       "cost_prestige_currency": 0,
-      "duration_seconds": 2400,
+      "duration_seconds": 6300,
       "unlocks_items": ["alumina", "copper_cathode", "aluminium_ingot", "copper_wire"],
       "unlocks_recipes": ["alumina", "copper_cathode", "aluminium_ingot", "copper_wire"],
       "unlocks_buildings": ["electrolysis_cell"],
@@ -2900,7 +2901,7 @@
       "id": "preventive_maintenance_2",
       "display_name": "Preventive Maintenance II",
       "branch": "Materials",
-      "cost_base_currency": 3085000000,
+      "cost_base_currency": 800000000,
       "duration_seconds": 1170,
       "description": "Buildings in the crew world wear 40% slower (all steps together, not compounded): less upkeep for your builders on Maintain.",
       "effects": [
@@ -2922,7 +2923,7 @@
       "track": "improvement",
       "advances_curve": false,
       "planned": true,
-      "money_cost": 30850
+      "money_cost": 8000
     },
     {
       "id": "light_alloys",
@@ -2985,7 +2986,7 @@
       "id": "preventive_maintenance_3",
       "display_name": "Preventive Maintenance III",
       "branch": "Materials",
-      "cost_base_currency": 13000000000,
+      "cost_base_currency": 2000000000,
       "duration_seconds": 1521,
       "description": "Buildings in the crew world wear 60% slower (all steps together, not compounded): less upkeep for your builders on Maintain.",
       "effects": [
@@ -3007,7 +3008,7 @@
       "track": "improvement",
       "advances_curve": false,
       "planned": true,
-      "money_cost": 130000
+      "money_cost": 20000
     },
     {
       "id": "superconductors",
@@ -29050,7 +29051,7 @@
       "unlock_cost": 0,
       "_note_crew_spawn": "C4a: where workers appear and go home when no crew quarters stand: a cell on the south edge of the starting area (x/y 3-16).",
       "crew_spawn": {"x": 10, "y": 3},
-      "_note_metal": "The Engineering world's one site (Item Timeline phase 3, 2026-11-23; folded into Engineering 2026-12-08). Ore fields are listed at density 0 and bought after their research; the Demon is back.",
+      "_note_metal": "The Engineering world's one site (Item Timeline phase 3, 2026-11-23; folded into Engineering 2026-12-08). Ore fields are listed at density 0 and bought after their research; there is no Maxwell's Demon here, transporters carry everything to the truck dock.",
       "field_overrides": [
         { "field": "quark_field", "density_multiplier": 0.0 },
         { "field": "electron_field", "density_multiplier": 0.0 },
@@ -30125,7 +30126,7 @@
     {
       "id": "crew_hint_lab",
       "lines": [
-        { "speaker_name": "The Architect", "text": "The lab needs goods for a research. Transporters bring them from the dock; the lab's panel sets when they start.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+        { "speaker_name": "The Architect", "text": "The lab needs goods for a research. Transporters bring them from your buildings' outputs and storage piles; the lab's panel sets when they start.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
       ]
     },
     {

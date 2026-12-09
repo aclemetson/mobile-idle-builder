@@ -138,6 +138,7 @@ namespace MobileIdleBuilder.Editor
         public int    crew_cap                           = 100;
         public float  crew_walk_speed                    = 0.4f;      // tiles/s a site worker walks (C4a)
         public float  crew_haul_speed                    = 0.2f;      // tiles/s a transporter walks (C4b)
+        public float  crew_work_rate                     = 2f;        // site work per work unit on recipes and harvests (C10b, the sim's workRate)
         public float  crew_walk_bonus_per_level          = 0.25f;     // walk speed a promoted transporter gains per level above 1 (C10a)
         public int    crew_cart_capacity                 = 8;         // items a level-1 transporter carries per trip (C4b)
         public int    crew_buffer_units                  = 5;         // stock the job board keeps at a consumer before the rest is sold (C4b)

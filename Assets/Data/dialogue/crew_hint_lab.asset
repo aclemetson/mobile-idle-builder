@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: The lab needs goods for a research. Transporters bring them from the dock;
-      the lab's panel sets when they start.
+    text: The lab needs goods for a research. Transporters bring them from your buildings'
+      outputs and storage piles; the lab's panel sets when they start.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

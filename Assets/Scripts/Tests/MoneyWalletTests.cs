@@ -452,7 +452,7 @@ namespace MobileIdleBuilder.Tests
             Assert.IsNotNull(cfg, "game config asset");
             Assert.AreEqual(100_000f, cfg.crewMoneyScale);
             Assert.AreEqual(0.3f, cfg.crewDepthBonus, 1e-6);
-            Assert.AreEqual(2000, cfg.crewSeedGrant);
+            Assert.AreEqual(5000, cfg.crewSeedGrant);   // C10b: the opening table
             Assert.AreEqual(3000f, cfg.crewPrestigeConv);
 
             var hematite = Resources.Load<ItemSO>("Items/hematite");
@@ -472,8 +472,10 @@ namespace MobileIdleBuilder.Tests
             // The sim starts with Ore Prospecting done: free here, and Base Metals is the first paid research.
             Assert.AreEqual(0L, research.Single(r => r.id == "ore_prospecting").moneyCost);
             var first = research.Single(r => r.id == "base_metals");
-            Assert.AreEqual(first.costBaseCurrency / 100_000L, first.moneyCost);
-            Assert.AreEqual(58_300L, first.moneyCost);
+            Assert.AreEqual(5_830_000_000L, first.costBaseCurrency, "the list price (net worth, prestige) is unchanged");
+            Assert.AreEqual(500L, first.moneyCost, "C10b: the opening's own price (CrewOpeningTests)");
+            var steel = research.Single(r => r.id == "steelmaking");
+            Assert.AreEqual(steel.costBaseCurrency / 100_000L, steel.moneyCost, "later research: cost / scale");
             foreach (var r in research.Where(ResearchService.IsCrewResearch))
                 if (r.id != "ore_prospecting") Assert.Greater(r.moneyCost, 0, r.id);
             Assert.AreEqual(0L, research.Single(r => r.id == "automation_i").moneyCost, "other worlds' research has none");

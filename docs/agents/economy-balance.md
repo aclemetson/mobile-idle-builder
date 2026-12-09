@@ -201,14 +201,14 @@ The crew world (Engineering) runs on money ($), not entropy; the other worlds ar
 | Rule | Value |
 |---|---|
 | Wallet | `CrewMoney` (`Money`, `Lifetime`, `Spent`), run-scoped (a prestige resets it, `currentRun` fields) |
-| Seed grant | $2,000 once per run, the first time the crew world is live; goes to `Money` only, not `Lifetime` |
+| Seed grant | $5,000 once per run (C10b opening; was $2,000), the first time the crew world is live; goes to `Money` only, not `Lifetime` |
 | Item money value | `money_value = value_e / 100,000 x 1.3^depth`; depth 0 for an item no crew recipe with inputs makes (ores, silica, coal, ecosystem), else 1 + the deepest input. Hematite $34.80 (depth 0), iron oxide $209.30 (1), pig iron $1,154.52 (2), steel $1,821.31 (3), dyson node $5.92M (7) |
 | Earning | truck orders and the dock's payday spot sale (C5a), and base-vein taps, pay `money_value` into `Money` and `Lifetime`. The Demon is off in the crew world |
-| Research | `money_cost = cost_e / 100,000` for every crew research (tab or required world), e.g. Base Metals $58,300; **Ore Prospecting is $0** (the sim starts with it done). The currency follows the research's world: other worlds' research stays entropy even while the crew world is live. Memory Resonance applies as for entropy |
+| Research | `money_cost = cost_e / 100,000` for every crew research (tab or required world), except the opening: **Ore Prospecting is $0**, Base Metals $500 and Roasting $1,000 (C10b `OPENING` table in `crew_money.py`; their `cost_base_currency` still reads $58,300 / $58,300 for net worth, prestige and the Preventive Maintenance prices). The currency follows the research's world: other worlds' research stays entropy even while the crew world is live. Memory Resonance applies as for entropy |
 | Buildings | `money_cost` from the sim's table: Metal Harvester $300, Roaster $1,500, Blast Furnace $3,000, Rolling Mill $4,000, Electrolysis Cell $6,000, Alloy Forge $15,000, Fab $20,000 (the six that replaced the Materials Forge in C3), Assembly Line $30,000, Clean Room $50,000, Antimatter Lab $80,000 (C11c split the Component Fabricator). Prestige `CostReduction` applies; demolish refunds money. There is no per-copy price growth in code (the `building_purchase_multiplier_*` config is unused) |
 | Other spends | field purchases, building upgrades and the Nucleon merge fee made while the crew world is live are charged as `cost_e / 100,000` $ (at least $1); world and site unlocks stay entropy |
 | Net worth | `+ Lifetime x 3,000` e per $ (held and spent not added again) |
-| Idle / offline | the crew world's idle snapshot is money a second net of payroll (C9, "Crew offline" below); it never pays entropy |
+| Idle / offline | the crew world's idle snapshot is money a second net of payroll (C9, "Crew offline" below); it never pays entropy. Lifetime money grows by the gross rate (C10b) |
 
 ## Crew payroll (C2c, 2026-12-08)
 
@@ -224,6 +224,7 @@ Workers staff the crew world's buildings from day one. Since C4a each worker is 
 | Beds | 10 free (`crew_base_beds`) + 20 per crew quarters (`crew_beds_per_quarters`), capped at 100 (`crew_cap`) |
 | Crew quarters | `crew_quarters`: 2x2, $1,500, no recipe, no power, available from the start, plain box look. Demolishing it is refused while the beds would drop below the crew size |
 | Promotion | level 1-5 (`crew_max_level`). Fee = 10 paydays of the new salary (`crew_promo_paydays`), paid at once; the money left must still cover the next payday at the raised salary. Each level adds +100% work (`crew_promo_effect`): a level-L worker gives L units |
+| Work rate (C10b) | `crew_work_rate` **2.0**: each work unit crafts and harvests twice as fast as one craft time (the sim's `workRate`). Only recipes and harvests; builders, hauling, loading, operators and the stage work are not scaled. Offline uses it too |
 | Staffing | each crew building has 2 job slots (`crew_slots_per_building`). Its work multiplier (`CrewStaff.WorkMult`) = the sum of units of its non-striking workers of its role; 0 = it does not run, 1 = today's speed. A worker whose role no longer matches (recipe changed) counts 0 until reassigned or retrained |
 | Building role | `RecipeSO.crewRole` (`crew_role` on each crew recipe): harvester recipes = miner; Roaster, Blast Furnace and Electrolysis Cell = smelter; Rolling Mill, Alloy Forge, Fab, Assembly Line, Clean Room and Antimatter Lab = forger; the dock (loader) and coal plant (operator) carry their own `crew_role` |
 | Walking (C4a) | site workers walk **0.4 tiles/s** (`crew_walk_speed`; promotion does not change it); transporters haul at **0.2 tiles/s** at level 1 (`crew_haul_speed`, C4b) and walk x (1 + 0.25 per level above 1) when promoted. A worker counts only while its agent stands at its own building's work spot: walking, Confused (no path) and striking workers count 0. A building walled off from its workers does not run. Idle workers go to the nearest crew quarters, else the spawn cell `crew_spawn` (10, 3 on `site_foundry`). Crossing the 14x14 start area takes about 35 s |
@@ -232,11 +233,11 @@ Workers staff the crew world's buildings from day one. Since C4a each worker is 
 | Prestige | workers, posts, the payday timer and strikes live in `currentRun` and reset |
 | Offline / other worlds | no payday and no live production while the crew world is not live; the snapshot pays its money instead, net of this payroll (C9, "Crew offline") |
 
-Worked example: hire 2 miners and 1 smelter from the $2,000 seed. Payroll = 15 + 15 + 25 = $55 a payday, so a payday leaves $1,945. If money is $40 at payday, the smelter (newest) strikes and the miners are paid $30, leaving $10. At $20 the smelter and the second miner strike and $15 is paid; at $10 all three strike and nothing is paid.
+Worked example: hire 2 miners and 1 smelter from the seed (now $5,000). Payroll = 15 + 15 + 25 = $55 a payday, so a payday leaves $1,945. If money is $40 at payday, the smelter (newest) strikes and the miners are paid $30, leaving $10. At $20 the smelter and the second miner strike and $15 is paid; at $10 all three strike and nothing is paid.
 
 **C2 choices, owner can change:** (1) hiring uses a cash rule (money >= payroll + the new salary) instead of the spec's net-income gate, which deadlocks the first hire (no income without a worker); (2) 10 free beds per run, so the first workers need no quarters.
 
-Opening (settled 2026-12-08, Opus review): Ore Prospecting is free, so the run opens mining the starting ores, selling them to trucks, at the dock's spot sale and by tapping veins, from the $2,000 seed, and the first paid research is Base Metals at $58,300. This is the sim's opening (about 41 min to cash and goods for Base Metals); C10 re-tunes it.
+Opening (settled 2026-12-08, Opus review): Ore Prospecting is free, so the run opens mining the starting ores, selling them to trucks, at the dock's spot sale and by tapping veins, from the $2,000 seed, and the first paid research is Base Metals. C10b re-tuned it (2026-12-09): the first Roaster comes about 20 minutes in (seed $5,000, Ore Prospecting 90 s, Base Metals $500 + 8 hematite + 150 s, Roasting $1,000 + 3 chalcopyrite + 150 s). Before, the timers alone were 3 x 40 min and the money $116,600. The saved time goes back on the Steelmaking and Electrolysis timers (2,400 s -> 6,300 s each, money and goods unchanged; owner 2026-12-09), so a crew run stays within 2% of its pre-C10b length (sim, work rate 2: 3.93 / 5.98 / 10.09 / 11.00 / 11.88 h for runs 31 / 32 / 36 / 38 / 42, against 3.95 / 5.86 / 10.16 / 11.04 / 11.91 h before). See `crew-world.md` "The opening".
 
 ## Crew logistics (C4b, 2026-12-08)
 
@@ -370,8 +371,8 @@ Pay order: goods first, then the player buys the research (money), then the time
 
 | Research | Money cost | Goods | Quantity |
 |---|---|---|---|
-| Base Metal Ores (`base_metals`) | $58,300 | Hematite (`hematite`) | 168 |
-| Roasting (`roasting`) | $58,300 | Chalcopyrite (`chalcopyrite`) | 80 |
+| Base Metal Ores (`base_metals`) | $500 (opening; list $58,300) | Hematite (`hematite`) | 8 (formula: 168) |
+| Roasting (`roasting`) | $1,000 (opening; list $58,300) | Chalcopyrite (`chalcopyrite`) | 3 (formula: 80) |
 | Steelmaking (`steelmaking`) | $61,700 | Iron Oxide (`iron_oxide`) | 39 |
 | Electrolysis (`electrolysis`) | $61,700 | Steel (`steel`) | 8 |
 | Light Alloys (`light_alloys`) | $104,000 | Aluminium Ingot (`aluminium_ingot`) | 28 |
@@ -385,7 +386,7 @@ Pay order: goods first, then the player buys the research (money), then the time
 | Gravitics (`gravitics`) | $1,830,000 | Antimatter Cell (`antimatter_cell`) | 2 |
 | Dyson Engineering (`dyson_engineering`) | $4,180,000 | Graviton Lens (`graviton_lens`) | 2 |
 
-Worked example: Base Metals costs $58,300. Hematite's base value is 3,480,000 e = $34.80 at `crew_money_scale` 100,000, so 10% of $58,300 = $5,830 buys ceil(5,830 / 34.8) = 168 hematite. On Auto the lab starts asking once money reaches 0.2 x $58,300 + 2 x payroll = $11,660 + 2 x payroll.
+Worked example (the formula; Base Metals and Roasting use the C10b opening values instead): a research costing $58,300. Hematite's base value is 3,480,000 e = $34.80 at `crew_money_scale` 100,000, so 10% of $58,300 = $5,830 buys ceil(5,830 / 34.8) = 168 hematite. On Auto the lab starts asking once money reaches 0.2 x $58,300 + 2 x payroll = $11,660 + 2 x payroll.
 
 ## Crew power (C6a, 2026-12-08)
 
@@ -443,13 +444,13 @@ Built crew buildings deteriorate, and builders on **Maintain** keep them up. Thi
 | Look | a bar under the craft bar of every building below 90% (none at 90 or above): pale 50-90%, amber below 50%, a full red bar when broken |
 | Inspector | "Condition: 72%", or "broken" with a hint to put a builder on Maintain; the builders' Build / Maintain buttons |
 
-Research (the crew world's Improvement tab, `scripts/crew_money.py` `MAINTENANCE`, no goods, reset on prestige like all crew research): each step costs 0.5 x its gate research's money cost and its effect `CrewWearReduction` 0.2 adds up (not compounded).
+Research (the crew world's Improvement tab, `scripts/crew_money.py` `MAINTENANCE`, no goods, reset on prestige like all crew research): each step costs $5,000 / $8,000 / $20,000 (owner 2026-12-09; `MAINTENANCE_PRICES`, was half the gate's price) and its effect `CrewWearReduction` 0.2 adds up (not compounded).
 
 | Research | Prerequisites | Money cost | Effect |
 |---|---|---|---|
-| Preventive Maintenance I (`preventive_maintenance_1`) | Base Metals | $29,150 | wear -20% (12 %/h) |
-| Preventive Maintenance II (`preventive_maintenance_2`) | Electrolysis, I | $30,850 | wear -40% (9 %/h) |
-| Preventive Maintenance III (`preventive_maintenance_3`) | Semiconductors, II | $130,000 | wear -60% (6 %/h) |
+| Preventive Maintenance I (`preventive_maintenance_1`) | Base Metals | $5,000 | wear -20% (12 %/h) |
+| Preventive Maintenance II (`preventive_maintenance_2`) | Electrolysis, I | $8,000 | wear -40% (9 %/h) |
+| Preventive Maintenance III (`preventive_maintenance_3`) | Semiconductors, II | $20,000 | wear -60% (6 %/h) |
 
 **Sizing:** one level-1 builder on Maintain repairs 2 %/min = **120 %/h**, which holds about **8 buildings** at 15 %/h (20 with III at 6 %/h). A level-3 builder is x3.
 
@@ -501,7 +502,7 @@ Worked example (the C5a one): a hematite harvester (1 miner), a Roaster (iron ox
 
 **Parity:** `CrewOfflineTests` runs the example tick by tick for 30 minutes with the real `CrewTrucks.Step` (trucks, bays, loading, turnaround): after a 5-minute warm-up it loads 20 oxide in 30 minutes, gross $2.558/s, net $1.058/s, the snapshot's figures (0% off, test limit 20%). From an empty factory the first 30 minutes make only 18 oxide (180 s to the first one: hematite for 90 s, then the craft), so $2.302/s gross, 10% under, because the snapshot is a steady-state rate. Transporters are free in that run; the analyzer's transport limit is tested separately.
 
-**Choices beyond the brief:** the order pool counts every made order item, so an order item with no surplus (all consumed) still takes its share of trucks, which is conservative; a staffed coal harvester stands in for the plant's coal stock; the money is net, so `lifetimeMoney` (the prestige input) grows by net, not gross, offline.
+**Choices beyond the brief:** the order pool counts every made order item, so an order item with no surplus (all consumed) still takes its share of trucks, which is conservative; a staffed coal harvester stands in for the plant's coal stock; the money is paid net, but since C10b `lifetimeMoney` (the prestige input) grows by the gross rate offline (`crewGrossPerSecond`), as online.
 
 ## Crew assembly and supply (C11c, 2026-12-08)
 
