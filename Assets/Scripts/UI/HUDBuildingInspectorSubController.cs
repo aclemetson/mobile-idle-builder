@@ -549,9 +549,17 @@ namespace MobileIdleBuilder
                 AddInspectorRow(_inspectorRecipes, Loc.Ui("Beds: {0} here, {1} in all, {2} in use.", cfg.BedsPerQuarters, crew.Beds, crew.Roster.Count));
                 return;
             }
+            if (so.id == CrewService.PileId)
+            {
+                AddPileRows(crew, cfg, found.PosKey);
+                return;
+            }
             if (!_em.HasComponent<RecipeProcessData>(_inspectorEntity) && !_em.HasComponent<CollectorData>(_inspectorEntity)) return;
 
             int posKey = found.PosKey;
+            bool isDock = so.id == CrewService.DockId;
+            int slots = crew.SlotsFor(posKey);   // the dock has 2 per bay, the rest crew_slots_per_building
+            if (isDock) AddDockRows(crew, cfg, posKey);
             string role = found.Role;
             var onBuilding = new List<CrewWorkerSaveData>();
             bool strikers = false;
@@ -561,9 +569,9 @@ namespace MobileIdleBuilder
             AddInspectorRow(_inspectorRecipes, CrewText.NeededRole(role));
             AddInspectorRow(_inspectorRecipes, Loc.Ui("Work: {0}", CrewText.WorkText(CrewRules.WorkUnits(cfg, onBuilding, role), role, strikers)));
 
-            AddPriorityToggle(crew, posKey);
+            if (!isDock) AddPriorityToggle(crew, posKey);   // the dock is always Normal
 
-            for (int i = 0; i < cfg.SlotsPerBuilding; i++)
+            for (int i = 0; i < slots; i++)
             {
                 var worker = i < onBuilding.Count ? onBuilding[i] : null;
                 var row = _ui.Take<VisualElement>(_inspectorRecipes, "crew-slot-" + i);
@@ -608,7 +616,7 @@ namespace MobileIdleBuilder
             string assignText = Loc.Ui("Assign idle worker ({0})", idle.Count);
             if (assign.text != assignText) assign.text = assignText;
             assign.AddToClassList("craft-btn");
-            assign.SetEnabled(idle.Count > 0 && onBuilding.Count < cfg.SlotsPerBuilding);
+            assign.SetEnabled(idle.Count > 0 && onBuilding.Count < slots);
             ListTapRouter.Register(_inspectorRecipes, assign, () =>
             {
                 var c = CrewService.Instance;
@@ -619,6 +627,62 @@ namespace MobileIdleBuilder
                 if (r != CrewResult.Ok) InventoryPopupController.NotifyWarning(CrewText.Reason(r));
                 RefreshInspectorContent();
             });
+        }
+
+        /// <summary>
+        /// The truck dock (C5a): one row per bay (the item icon and name, loaded/qty and the pay, or "away 0:42"), then the loaders'
+        /// load rate or "No loaders". Rows have no fixed height, so a long item name wraps instead of clipping.
+        /// </summary>
+        private void AddDockRows(CrewService crew, CrewConfig cfg, int posKey)
+        {
+            int bays = crew.Bays;
+            for (int i = 0; i < Mathf.Max(1, bays); i++)
+            {
+                var t = crew.TruckAt(i);
+                bool waiting = t != null && t.away <= 0f && !string.IsNullOrEmpty(t.item);
+                var row = _ui.Take<VisualElement>(_inspectorRecipes, "crew-bay-" + i);
+                row.AddToClassList("upgrade-row");
+                row.AddToClassList("crew-job-row");
+                var icon = _ui.Take<VisualElement>(row, "icon");
+                icon.AddToClassList("crew-job-icon");
+                var sprite = waiting ? ItemDatabase.Instance?.Get(CrewItems.EcsId(t.item))?.icon : null;
+                icon.style.backgroundImage = sprite != null ? new StyleBackground(sprite) : new StyleBackground(StyleKeyword.None);
+                icon.style.display = sprite != null ? DisplayStyle.Flex : DisplayStyle.None;
+                string name = waiting ? (ItemDatabase.Instance?.Get(CrewItems.EcsId(t.item))?.DisplayName ?? t.item) : "";
+                double pay = waiting ? CrewTrucks.OrderPay(cfg, t.qty, CrewItems.MoneyValue(t.item), CrewItems.Depth(t.item)) : 0d;
+                _ui.Label(row, "text", CrewText.BayText(i, t, name, pay), "crew-job-text");
+            }
+            int loaders = CrewTrucks.LoadersAt(crew.Roster, posKey);
+            AddInspectorRow(_inspectorRecipes, CrewText.LoadRateText(crew.LoadRate, loaders));
+        }
+
+        /// <summary>A storage pile (C5a): what it holds against its capacity, one row per item, and the hauling priority.</summary>
+        private void AddPileRows(CrewService crew, CrewConfig cfg, int posKey)
+        {
+            var stock = new SortedDictionary<int, int>();
+            if (_em.HasBuffer<BuildingOutputSlot>(_inspectorEntity))
+            {
+                var outs = _em.GetBuffer<BuildingOutputSlot>(_inspectorEntity, true);
+                for (int i = 0; i < outs.Length; i++)
+                    if (outs[i].Quantity > 0) stock[outs[i].ItemID] = (stock.TryGetValue(outs[i].ItemID, out int q) ? q : 0) + outs[i].Quantity;
+            }
+            int held = 0;
+            foreach (var kv in stock) held += kv.Value;
+            AddInspectorRow(_inspectorRecipes, CrewText.PileText(held, cfg.PileCapacity));
+            AddInspectorRow(_inspectorRecipes, Loc.Ui("Transporters stack surplus here and take from it for building needs and truck orders."));
+            foreach (var kv in stock)
+            {
+                var row = _ui.Take<VisualElement>(_inspectorRecipes, "crew-pile-" + kv.Key);
+                row.AddToClassList("upgrade-row");
+                row.AddToClassList("crew-job-row");
+                var sprite = ItemDatabase.Instance?.Get(kv.Key)?.icon;
+                var icon = _ui.Take<VisualElement>(row, "icon");
+                icon.AddToClassList("crew-job-icon");
+                icon.style.backgroundImage = sprite != null ? new StyleBackground(sprite) : new StyleBackground(StyleKeyword.None);
+                icon.style.display = sprite != null ? DisplayStyle.Flex : DisplayStyle.None;
+                _ui.Label(row, "text", Loc.Ui("{0} x{1}", ItemDatabase.Instance?.Get(kv.Key)?.DisplayName ?? CrewItems.Name(kv.Key), kv.Value), "crew-job-text");
+            }
+            AddPriorityToggle(crew, posKey);
         }
 
         /// <summary>

@@ -39,6 +39,9 @@ namespace MobileIdleBuilder
         [Tooltip("Base fields (the crew world's ore veins, C2d): always present at these cells, can't be removed or moved. FieldGenerator.EnsureBaseFields adds any that are missing on every grid load.")]
         public List<SiteBaseField> baseFields = new();
 
+        [Tooltip("Base buildings (C5a, the truck dock): added on every grid load when missing, free, never moved or demolished.")]
+        public List<SiteBaseBuilding> baseBuildings = new();
+
         [Tooltip("Crew world (C4a): the cell workers appear at, and go home to when no crew quarters stand (a south-edge cell). Used when hasCrewSpawn.")]
         public bool hasCrewSpawn;
         public Vector2Int crewSpawn;
@@ -54,6 +57,15 @@ namespace MobileIdleBuilder
         public FieldSO field;
         public int     x;
         public int     y;
+    }
+
+    /// <summary>A base building a site always has (C5a): the truck dock at a fixed cell.</summary>
+    [System.Serializable]
+    public class SiteBaseBuilding
+    {
+        public string buildingId;
+        public int    x;
+        public int    y;
     }
 
     /// <summary>A building a site starts with each run (by BuildingSO id).</summary>

@@ -36,6 +36,14 @@ namespace MobileIdleBuilder
         public float HaulSpeed        = 0.2f;   // tiles/s a transporter walks (C4b)
         public int   CartCapacity     = 8;      // items a level-1 transporter carries (C4b)
         public int   BufferUnits      = 5;      // stock kept at a consumer before selling the rest (C4b)
+        public float TruckTurnaround  = 60f;    // s a truck is away before it comes back with a new order (C5a)
+        public int   OrderSize        = 20;     // items in one truck order
+        public int   OrderSpan        = 2;      // orders ask for products within this many chain steps of the newest
+        public float LoadRate         = 0.5f;   // items/s a level-1 loader loads
+        public float OrderPremium     = 0.1f;   // order pay = qty x money_value x (1 + this x chain depth)
+        public int   LoadersPerBay    = 2;      // bays = min(4, 1 + loaders / this)
+        public int   PileCapacity     = 100;    // items a storage pile holds, in any mix
+        public float VeinPrice        = 0.8f;   // share of money_value the dock's spot sale pays (crew_vein_price)
         public CrewRoleDef[] Roles    = DefaultRoles();
 
         public static CrewConfig Default => new CrewConfig();
@@ -47,7 +55,7 @@ namespace MobileIdleBuilder
             new CrewRoleDef { id = CrewRules.Forger,      salary = 30f, hireable = true },
             new CrewRoleDef { id = CrewRules.Operator,    salary = 15f },
             new CrewRoleDef { id = CrewRules.Transporter, salary = 10f, hireable = true },
-            new CrewRoleDef { id = CrewRules.Loader,      salary = 10f },
+            new CrewRoleDef { id = CrewRules.Loader,      salary = 10f, hireable = true },
             new CrewRoleDef { id = CrewRules.Builder,     salary = 12f },
         };
 
@@ -69,6 +77,14 @@ namespace MobileIdleBuilder
             if (so.crewHaulSpeed > 0f)        c.HaulSpeed        = so.crewHaulSpeed;
             if (so.crewCartCapacity > 0)      c.CartCapacity     = so.crewCartCapacity;
             if (so.crewBufferUnits > 0)       c.BufferUnits      = so.crewBufferUnits;
+            if (so.crewTruckTurnaround > 0f)  c.TruckTurnaround  = so.crewTruckTurnaround;
+            if (so.crewOrderSize > 0)         c.OrderSize        = so.crewOrderSize;
+            if (so.crewOrderSpan > 0)         c.OrderSpan        = so.crewOrderSpan;
+            if (so.crewLoadRate > 0f)         c.LoadRate         = so.crewLoadRate;
+            if (so.crewOrderPremium > 0f)     c.OrderPremium     = so.crewOrderPremium;
+            if (so.crewLoadersPerBay > 0)     c.LoadersPerBay    = so.crewLoadersPerBay;
+            if (so.crewPileCapacity > 0)      c.PileCapacity     = so.crewPileCapacity;
+            if (so.crewVeinPrice > 0f)        c.VeinPrice        = so.crewVeinPrice;
             if (so.crewRoles != null && so.crewRoles.Length > 0) c.Roles = so.crewRoles;
             return c;
         }
@@ -327,11 +343,11 @@ namespace MobileIdleBuilder
         /// (<paramref name="buildingRole"/> null = no jobs), its slots are full, or the hire itself is refused.
         /// </summary>
         public static CrewResult HireInto(CrewConfig c, CurrentRunData run, int quarters, double money, string role,
-                                          int posKey, string buildingRole, out CrewWorkerSaveData worker)
+                                          int posKey, string buildingRole, out CrewWorkerSaveData worker, int slots = -1)
         {
             worker = null;
             if (string.IsNullOrEmpty(buildingRole) || role != buildingRole) return CrewResult.WrongRole;
-            if (SlotsUsed(run.crew, posKey) >= c.SlotsPerBuilding) return CrewResult.SlotsFull;
+            if (SlotsUsed(run.crew, posKey) >= (slots >= 0 ? slots : c.SlotsPerBuilding)) return CrewResult.SlotsFull;
             var r = Hire(c, run, quarters, money, role, out worker);
             if (r != CrewResult.Ok) return r;
             worker.postPosKey = posKey;
@@ -351,14 +367,14 @@ namespace MobileIdleBuilder
         /// Posts a worker on a building. <paramref name="buildingRole"/> is the role the building needs now (null = it has no
         /// jobs); the worker must have it, and the building's slots must not be full of others.
         /// </summary>
-        public static CrewResult Assign(CrewConfig c, CurrentRunData run, int id, int posKey, string buildingRole)
+        public static CrewResult Assign(CrewConfig c, CurrentRunData run, int id, int posKey, string buildingRole, int slots = -1)
         {
             var w = Find(run.crew, id);
             if (w == null) return CrewResult.NotFound;
             if (string.IsNullOrEmpty(buildingRole) || w.role != buildingRole) return CrewResult.WrongRole;
             int others = 0;
             foreach (var o in run.crew) if (o.postPosKey == posKey && o.id != id) others++;
-            if (others >= c.SlotsPerBuilding) return CrewResult.SlotsFull;
+            if (others >= (slots >= 0 ? slots : c.SlotsPerBuilding)) return CrewResult.SlotsFull;
             w.postPosKey = posKey;
             return CrewResult.Ok;
         }

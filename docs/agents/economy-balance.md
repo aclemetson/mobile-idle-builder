@@ -267,6 +267,26 @@ The Crew panel's **Jobs** tab (`CrewJobView`, refreshed once a second) lists the
 
 Worked example: a Metal Harvester on hematite with 1 miner (1 hematite a minute), a Roaster making iron oxide (2 hematite in, 15-item output) with 1 smelter, a Demon, and two transporters T1 and T2 at the spawn cell. The Roaster's need is `max(5, 2 x 2) - 0 = 5` hematite. When the harvester's first hematite is free the board sends the nearest transporter (T1) for it (qty = min(8, 5, 1) = 1); the next one, a minute later, goes with T2 (the first is still on the road, and its reservation counts, so the need is 4 then 3). Once 5 are booked or delivered the Roaster is stocked and the transporters go home. The Roaster crafts iron oxide into its output; when 7 sit there (min(8, 15 / 2)) a transporter carries them to the Demon for 7 x $209.30. T1 carries the first hematite and T2 the second; neither can carry more than 8 at level 1, and a transporter whose job is under way is never given a second one.
 
+## Crew trucks (C5a, 2026-12-08)
+
+The truck dock turns finished goods into money. Constants are `game_config` keys (`crew_*`), the item numbers `money_value` and `crew_depth` on items (`scripts/crew_money.py` derives both and `--check` guards them).
+
+| Rule | Value |
+|---|---|
+| Dock | `truck_dock`, free, 3x2, base building on `site_foundry` at (14, 3); cannot be moved or demolished; site role loader, 2 slots per bay |
+| Bays | `min(4, 1 + loaders / crew_loaders_per_bay)`, per-bay slots 2 (so 2 loaders = 2 bays) |
+| Truck cycle | away `crew_truck_turnaround` 60 s, then arrives with one order: `crew_order_size` 20 of one item (first truck on a new bay after 10 s; no order possible = retry in 5 s) |
+| Item picked | among unlocked crew products within `crew_order_span` 2 depths of the newest, prefer those being made (a crew building runs a recipe for them), else any order item; seeded saved RNG; sphere parts held (see below) are never ordered |
+| Loading | one truck at a time, `crew_load_rate` 0.5 items/s x loader level, summed over the loaders at the dock that have arrived and are not on strike |
+| Pay | `qty x money_value x (1 + crew_order_premium x crew_depth)`, premium 0.1 per depth |
+| Hauling | the dock's order need (qty left to load - dock stock - on the way) is hauled at `PrioOrder` 4, between inputs (3) and surplus (5) |
+| Surplus | goes to the nearest storage pile with room, else the dock; sphere parts are never sent as surplus |
+| Spot sale | on each payday, dock stock no waiting truck wants (and the sphere does not hold) sells at `crew_vein_price` 0.8 x `money_value` |
+| Storage pile | `storage_pile`, $500, 1x1, `crew_pile_capacity` 100 items of any mix; a source and a destination for transporters |
+| Held for the sphere | the current megastructure stage's material needs are held in the dock, piles and outputs: not ordered, sold or hauled as surplus |
+
+Worked example: one Roaster making iron oxide (`money_value` 209.3, depth 1, 2 hematite -> 1 in 90 s), 2 loaders (level 1) on the dock, 3 transporters and a pile. Two loaders open 2 bays and load 1 item/s, so one 20-item truck loads in 20 s. Trucks order iron oxide x20 (the only product being made; hematite is within span but not made), and each pays 20 x 209.3 x 1.1 = $4,604.60. The Roaster is the limit: 20 oxide take 30 minutes at one worker, so trucks wait at the dock. Transporters bring the oxide to the dock first (order need), then surplus beyond the order goes to the pile. Unwanted hematite piles up at the pile, not at the dock. On payday any oxide at the dock that no waiting truck wants spot-sells at 0.8 x 209.3 = $167.44 each. The spot sale is a floor: a delivered order pays 1.1 x list, so the truck always beats spot.
+
 ## Base ore veins and net income (C2d, 2026-12-08)
 
 The way out of a cash crunch, and the readout that says whether the crew pays for itself.

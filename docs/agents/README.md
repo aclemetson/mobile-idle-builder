@@ -2,7 +2,7 @@
 
 Layered, token-efficient context for AI coding sessions on this repo. Read this file + `architecture.md` first (always), then ONLY the deep-dive docs the routing table names for your task. Do not re-explore the codebase for facts these docs already state. CLAUDE.md (auto-loaded) holds the workflow rules and recurring pitfalls — it is not duplicated here.
 
-> Verified against: `release/0.6`, 2026-12-08 (routing paths and task index; managers retired in C1).
+> Verified against: `release/0.6`, 2026-12-08 (routing paths and task index; managers retired in C1; crew trucks C5a).
 
 ## Routing table
 

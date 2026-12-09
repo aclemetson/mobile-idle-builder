@@ -27,6 +27,13 @@
     "starting_entropy": 250,
     "_comment_belt_items_per_tile": "Items one belt tile holds (1-4). Belt throughput = belt speed (tiles/s, 1 base, raised by ConveyorSpeed research) x this.",
     "belt_items_per_tile": 2,
+    "crew_truck_turnaround": 60,
+    "crew_order_size": 20,
+    "crew_order_span": 2,
+    "crew_load_rate": 0.5,
+    "crew_order_premium": 0.1,
+    "crew_loaders_per_bay": 2,
+    "crew_pile_capacity": 100,
     "crew_vein_cooldown": 30,
     "crew_money_scale": 100000,
     "crew_depth_bonus": 0.3,
@@ -5691,7 +5698,8 @@
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
       "planned": true,
-      "money_value": 30.0
+      "money_value": 30.0,
+      "crew_depth": 0
     },
     {
       "id": "iron_oxide",
@@ -5718,7 +5726,8 @@
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
       "planned": true,
-      "money_value": 209.3
+      "money_value": 209.3,
+      "crew_depth": 1
     },
     {
       "_comment": "--- TIER 4: MATERIALS (items 39–45) ---",
@@ -5746,7 +5755,8 @@
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
       "planned": true,
-      "money_value": 1821.313
+      "money_value": 1821.313,
+      "crew_depth": 3
     },
     {
       "id": "carbon_fiber",
@@ -5773,7 +5783,8 @@
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
       "planned": true,
-      "money_value": 1820.0
+      "money_value": 1820.0,
+      "crew_depth": 1
     },
     {
       "id": "titanium_alloy",
@@ -5800,7 +5811,8 @@
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
       "planned": true,
-      "money_value": 3888.69
+      "money_value": 3888.69,
+      "crew_depth": 3
     },
     {
       "id": "semiconductor_wafer",
@@ -5827,7 +5839,8 @@
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
       "planned": true,
-      "money_value": 3430.7
+      "money_value": 3430.7,
+      "crew_depth": 2
     },
     {
       "id": "aerogel",
@@ -5854,7 +5867,8 @@
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
       "planned": true,
-      "money_value": 3133.0
+      "money_value": 3133.0,
+      "crew_depth": 1
     },
     {
       "id": "superconductor",
@@ -5881,7 +5895,8 @@
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
       "planned": true,
-      "money_value": 16593.941
+      "money_value": 16593.941,
+      "crew_depth": 4
     },
     {
       "id": "metamaterial",
@@ -5908,7 +5923,8 @@
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
       "planned": true,
-      "money_value": 99877.817
+      "money_value": 99877.817,
+      "crew_depth": 5
     },
 
     {
@@ -5937,7 +5953,8 @@
       "isotope_sell_multiplier": 1.0,
       "planned": true,
       "world": "world_engineering",
-      "money_value": 304088.967
+      "money_value": 304088.967,
+      "crew_depth": 5
     },
     {
       "id": "plasma_containment_ring",
@@ -5964,7 +5981,8 @@
       "isotope_sell_multiplier": 1.0,
       "planned": true,
       "world": "world_engineering",
-      "money_value": 221661.921
+      "money_value": 221661.921,
+      "crew_depth": 5
     },
     {
       "id": "antimatter_cell",
@@ -5991,7 +6009,8 @@
       "isotope_sell_multiplier": 1.0,
       "planned": true,
       "world": "world_engineering",
-      "money_value": 661272.833
+      "money_value": 661272.833,
+      "crew_depth": 6
     },
     {
       "id": "dyson_node",
@@ -6018,7 +6037,8 @@
       "isotope_sell_multiplier": 1.0,
       "planned": true,
       "world": "world_engineering",
-      "money_value": 5923460.0048
+      "money_value": 5923460.0048,
+      "crew_depth": 7
     },
     {
       "id": "orbital_frame",
@@ -6045,7 +6065,8 @@
       "isotope_sell_multiplier": 1.0,
       "planned": true,
       "world": "world_engineering",
-      "money_value": 224775.07
+      "money_value": 224775.07,
+      "crew_depth": 4
     },
     {
       "id": "graviton_lens",
@@ -6072,7 +6093,8 @@
       "isotope_sell_multiplier": 1.0,
       "planned": true,
       "world": "world_engineering",
-      "money_value": 1621807.824
+      "money_value": 1621807.824,
+      "crew_depth": 6
     },
     {
       "id": "fluorine",
@@ -9263,7 +9285,8 @@
       "isotope_sell_multiplier": 1.0,
       "world": "world_biology",
       "planned": true,
-      "money_value": 10300.0
+      "money_value": 10300.0,
+      "crew_depth": 0
     },
     {
       "id": "early_humans",
@@ -10380,7 +10403,8 @@
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
       "planned": true,
-      "money_value": 34.8
+      "money_value": 34.8,
+      "crew_depth": 0
     },
     {
       "id": "coal",
@@ -10407,7 +10431,8 @@
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
       "planned": true,
-      "money_value": 42.5
+      "money_value": 42.5,
+      "crew_depth": 0
     },
     {
       "id": "bauxite",
@@ -10434,7 +10459,8 @@
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
       "planned": true,
-      "money_value": 56.9
+      "money_value": 56.9,
+      "crew_depth": 0
     },
     {
       "id": "chalcopyrite",
@@ -10461,7 +10487,8 @@
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
       "planned": true,
-      "money_value": 73.6
+      "money_value": 73.6,
+      "crew_depth": 0
     },
     {
       "id": "rutile",
@@ -10488,7 +10515,8 @@
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
       "planned": true,
-      "money_value": 107.0
+      "money_value": 107.0,
+      "crew_depth": 0
     },
     {
       "id": "aluminium_ingot",
@@ -10515,7 +10543,8 @@
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
       "planned": true,
-      "money_value": 638.82
+      "money_value": 638.82,
+      "crew_depth": 2
     },
     {
       "id": "copper_wire",
@@ -10542,7 +10571,8 @@
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
       "planned": true,
-      "money_value": 743.6
+      "money_value": 743.6,
+      "crew_depth": 2
     },
     {
       "id": "pig_iron",
@@ -10569,7 +10599,8 @@
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
       "planned": true,
-      "money_value": 1154.5235
+      "money_value": 1154.5235,
+      "crew_depth": 2
     },
     {
       "id": "alumina",
@@ -10596,7 +10627,8 @@
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
       "planned": true,
-      "money_value": 192.322
+      "money_value": 192.322,
+      "crew_depth": 1
     },
     {
       "id": "copper_cathode",
@@ -10623,7 +10655,8 @@
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
       "planned": true,
-      "money_value": 248.768
+      "money_value": 248.768,
+      "crew_depth": 1
     },
     {
       "id": "metallurgical_silicon",
@@ -10650,7 +10683,8 @@
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
       "planned": true,
-      "money_value": 274.625
+      "money_value": 274.625,
+      "crew_depth": 1
     },
     {
       "id": "circuit_board",
@@ -10677,7 +10711,8 @@
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
       "planned": true,
-      "money_value": 49212.8
+      "money_value": 49212.8,
+      "crew_depth": 3
     }
   ],
 
@@ -27150,6 +27185,98 @@
       "money_cost": 1500
     },
     {
+      "id": "truck_dock",
+      "display_name": "Truck Dock",
+      "description": "Where trucks pick up orders. Loaders load the goods that transporters bring, and each full truck pays above list price. Comes with the site.",
+      "icon_path": "TODO",
+      "prefab_path": "TODO",
+      "building_id": 44,
+      "tier": 1,
+      "category": "Core",
+      "is_obsoleteable": false,
+      "obsolete_condition": "",
+      "requires_power": false,
+      "is_power_source": false,
+      "base_power_cost_ev": 0.0,
+      "power_cost_is_dynamic": false,
+      "base_output_ev": 0.0,
+      "influence_radius_tiles": 0.0,
+      "link_radius_tiles": 0.0,
+      "base_output_rate": 0.0,
+      "supported_recipes": [],
+      "input_slot_count": 0,
+      "input_slot_labels": [],
+      "is_entropy_sink": false,
+      "footprint": [3, 2],
+      "ports": [],
+      "placement_rule": "Anywhere",
+      "compatible_adjacent_categories": [],
+      "compatible_fields": [],
+      "entropy_cost": 0,
+      "base_max_output_items": 0,
+      "base_max_input_items_per_slot": 0,
+      "upgrade_levels": [],
+      "storage_upgrade_levels": [],
+      "input_upgrade_levels": [],
+      "has_special_upgrade": false,
+      "special_upgrade_id": "",
+      "required_research": "",
+      "available_from_start": true,
+      "tutorial_note": "C5a: a free base building at a fixed cell (site_foundry.base_buildings). Loaders (2 slots per bay, 1 bay per 2 loaders up to 4) load orders; goods nobody orders are sold on paydays.",
+      "collects_decay_particles": false,
+      "decay_collection_rate": 0.0,
+      "codex_entry": "A gravel yard, a weighbridge and a hut with a kettle. Everything the company makes leaves from here.",
+      "world": "world_engineering",
+      "money_cost": 0,
+      "crew_role": "loader",
+      "base_only": true
+    },
+    {
+      "id": "storage_pile",
+      "display_name": "Storage Pile",
+      "description": "A heap of crates that holds 100 items in any mix. Transporters stack surplus here and take from it for building needs and truck orders.",
+      "icon_path": "TODO",
+      "prefab_path": "TODO",
+      "building_id": 45,
+      "tier": 1,
+      "category": "Core",
+      "is_obsoleteable": false,
+      "obsolete_condition": "",
+      "requires_power": false,
+      "is_power_source": false,
+      "base_power_cost_ev": 0.0,
+      "power_cost_is_dynamic": false,
+      "base_output_ev": 0.0,
+      "influence_radius_tiles": 0.0,
+      "link_radius_tiles": 0.0,
+      "base_output_rate": 0.0,
+      "supported_recipes": [],
+      "input_slot_count": 0,
+      "input_slot_labels": [],
+      "is_entropy_sink": false,
+      "footprint": [1, 1],
+      "ports": [],
+      "placement_rule": "Anywhere",
+      "compatible_adjacent_categories": [],
+      "compatible_fields": [],
+      "entropy_cost": 0,
+      "base_max_output_items": 100,
+      "base_max_input_items_per_slot": 0,
+      "upgrade_levels": [],
+      "storage_upgrade_levels": [],
+      "input_upgrade_levels": [],
+      "has_special_upgrade": false,
+      "special_upgrade_id": "",
+      "required_research": "",
+      "available_from_start": true,
+      "tutorial_note": "C5a: surplus goes to the nearest pile with room, and a pile is a source for needs and orders.",
+      "collects_decay_particles": false,
+      "decay_collection_rate": 0.0,
+      "codex_entry": "Crates, tarpaulins and a chalk tally on the wall.",
+      "world": "world_engineering",
+      "money_cost": 500
+    },
+    {
       "id": "fusion_reactor",
       "display_name": "Fusion Reactor",
       "description": "Fuses two light nuclei into a heavier element \u2014 the fast lane up the fusion ladder. Unlocked by Stellar Fusion research.",
@@ -28439,6 +28566,10 @@
         { "field": "hematite_field", "x": 6, "y": 8 },
         { "field": "coal_field", "x": 9, "y": 8 },
         { "field": "quartz_sand_field", "x": 12, "y": 8 }
+      ],
+      "_note_base_buildings": "C5a: buildings a run always has, at a fixed cell, added on grid load when missing, never moved or demolished. The truck dock sits on the south-east edge of the starting area (x/y 3-16), clear of the base veins (6,8) (9,8) (12,8) and the spawn (10,3). Its footprint is 3x2 (cells x14-16, y3-4).",
+      "base_buildings": [
+        { "building": "truck_dock", "x": 14, "y": 3 }
       ]
     }
   ],
@@ -30924,7 +31055,7 @@
         { "id": "met_research", "hint": "Open Research and study the Metal Foundry.", "advance_condition": {"type": "ResearchUnlocked", "research_id": "ore_prospecting"}, "on_enter": {"pulse_button_id": "btn-research"} },
         { "id": "met_place_ore", "hint": "Place a Hematite Seam from the Build menu.", "advance_condition": {"type": "FieldPurchasedMin", "field_id": "hematite_field", "min_count": 1}, "on_enter": {"dialogue_id": "met_tut_ore", "pulse_button_id": "btn-place-hematite_field"} },
         { "id": "met_place_harvester", "hint": "Place a Metal Harvester on the Hematite Seam.", "advance_condition": {"type": "BuildingMin", "building_id": "metal_harvester", "min_count": 1}, "on_enter": {"dialogue_id": "met_tut_harvester", "pulse_button_id": "btn-place-metal_harvester", "highlight_target": "hematite_field", "highlight_mode": "Full"} },
-        { "id": "met_to_demon", "hint": "Tap the Harvester to hire a miner, then hire a transporter in the Crew panel to carry the ore to Maxwell's Demon.", "advance_condition": {"type": "UiEvent", "ui_event_id": "crew_transporter_hired"}, "on_enter": {"pulse_button_id": "btn-crew"} },
+        { "id": "met_to_demon", "hint": "Tap the Harvester to hire a miner, then hire a transporter in the Crew panel to carry the ore to the truck dock.", "advance_condition": {"type": "UiEvent", "ui_event_id": "crew_transporter_hired"}, "on_enter": {"pulse_button_id": "btn-crew"} },
         { "id": "met_next", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "met_tut_next"} }
       ]
     }
@@ -31079,7 +31210,7 @@
     { "id": "forger", "salary": 30, "hireable": true },
     { "id": "operator", "salary": 15, "hireable": false },
     { "id": "transporter", "salary": 10, "hireable": true },
-    { "id": "loader", "salary": 10, "hireable": false },
+    { "id": "loader", "salary": 10, "hireable": true },
     { "id": "builder", "salary": 12, "hireable": false }
   ],
   "cycles": [

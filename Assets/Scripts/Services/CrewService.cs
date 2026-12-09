@@ -29,6 +29,8 @@ namespace MobileIdleBuilder
         protected override bool PersistAcrossScenes => true;
 
         public const string QuartersId = "crew_quarters";
+        public const string DockId = "truck_dock";      // C5a: the base building trucks load at
+        public const string PileId = "storage_pile";    // C5a: holds 100 items in any mix
         const float RefreshInterval = 0.25f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -57,6 +59,9 @@ namespace MobileIdleBuilder
         CrewHauler    _hauler;     // C4b: transporters carry every item; ticks a few times a second on the main thread
         float         _haulIn;
         const float   HaulInterval = 0.25f;
+        float         _truckAcc;                 // C5a: factory seconds not yet given to the trucks (they tick a few times a second)
+        const float   TruckInterval = 0.25f;
+        CrewRng       _rng;                      // C5a: the order RNG, loaded from and saved to currentRun.crewTruckRng around each step
         readonly HashSet<int> _arrived = new HashSet<int>();
         int  _rosterStamp, _syncedVersion = -1;
         bool _entering;           // the next agent sync is the first in this world: posted workers spawn at their post
@@ -127,7 +132,7 @@ namespace MobileIdleBuilder
             worker = null;
             if (!IsLive) return CrewResult.NotLive;
             if (!TryFindBuilding(posKey / 10000, posKey % 10000, out var found) || found.PosKey != posKey) return CrewResult.NoBuilding;
-            var r = CrewRules.HireInto(Config, Run, QuartersCount(), MoneyWallet.Balance(_moneyQuery), role, posKey, found.Role, out worker);
+            var r = CrewRules.HireInto(Config, Run, QuartersCount(), MoneyWallet.Balance(_moneyQuery), role, posKey, found.Role, out worker, SlotsFor(posKey));
             if (r == CrewResult.Ok) Changed();
             return r;
         }
@@ -146,8 +151,25 @@ namespace MobileIdleBuilder
             if (!IsLive) return CrewResult.NotLive;
             if (!TryFindBuilding(posKey / 10000, posKey % 10000, out var found) || found.PosKey != posKey) return CrewResult.NoBuilding;
             if (string.IsNullOrEmpty(found.Role) || role != found.Role) return CrewResult.WrongRole;
-            if (CrewRules.SlotsUsed(Roster, posKey) >= Config.SlotsPerBuilding) return CrewResult.SlotsFull;
+            if (CrewRules.SlotsUsed(Roster, posKey) >= SlotsFor(posKey)) return CrewResult.SlotsFull;
             return CrewRules.CanHire(Config, Roster, QuartersCount(), MoneyWallet.Balance(_moneyQuery), role);
+        }
+
+        /// <summary>
+        /// Job slots of the crew building anchored at <paramref name="posKey"/>: <c>crew_slots_per_building</c>, except the truck dock
+        /// (C5a), which has 2 per bay (<see cref="CrewTrucks.LoaderSlots"/>), so it opens more slots as loaders open more bays.
+        /// </summary>
+        public int SlotsFor(int posKey)
+        {
+            var cfg = Config;
+            return BuildingIdAt(posKey) == DockId ? CrewTrucks.LoaderSlots(cfg, CrewTrucks.LoadersAt(Roster, posKey)) : cfg.SlotsPerBuilding;
+        }
+
+        /// <summary>The id (<c>BuildingSO.id</c>) of the building anchored at <paramref name="posKey"/>, or null when there is none.</summary>
+        public string BuildingIdAt(int posKey)
+        {
+            if (!TryFindBuilding(posKey / 10000, posKey % 10000, out var found) || found.PosKey != posKey) return null;
+            return BuildingOf(_world.EntityManager.GetComponentData<BuildingData>(found.Entity).BuildingType)?.id;
         }
 
         /// <summary>The display name of the crew building anchored at <paramref name="posKey"/>, or null when there is none.</summary>
@@ -193,7 +215,7 @@ namespace MobileIdleBuilder
         {
             if (!IsLive) return CrewResult.NotLive;
             if (!TryFindBuilding(posKey / 10000, posKey % 10000, out var found) || found.PosKey != posKey) return CrewResult.NoBuilding;
-            var r = CrewRules.Assign(Config, Run, id, posKey, found.Role);
+            var r = CrewRules.Assign(Config, Run, id, posKey, found.Role, SlotsFor(posKey));
             if (r == CrewResult.Ok) Changed();
             return r;
         }
@@ -272,10 +294,12 @@ namespace MobileIdleBuilder
             var run = Run;
             if (run == null || !IsLive) return false;
             if (!TryFindBuilding(posKey / 10000, posKey % 10000, out var found) || found.PosKey != posKey) return false;
-            if (IsQuarters(found)) return false;
+            if (IsQuarters(found) || IdOf(found) == DockId) return false;   // the dock, like the Demon before it, is always Normal
             if (CrewPriorities.Set(run, posKey, p)) Changed(refresh: false);
             return true;
         }
+
+        string IdOf(FoundBuilding found) => BuildingOf(_world.EntityManager.GetComponentData<BuildingData>(found.Entity).BuildingType)?.id;
 
         bool IsQuarters(FoundBuilding found)
         {
@@ -341,6 +365,8 @@ namespace MobileIdleBuilder
         /// <summary>The role the building needs now: its recipe's crew role (harvester recipes are miners', the forge's by recipe).</summary>
         string RoleOf(EntityManager em, Entity e)
         {
+            var own = BuildingOf(em.GetComponentData<BuildingData>(e).BuildingType);
+            if (own != null && !string.IsNullOrEmpty(own.crewRole)) return own.crewRole;   // C5a: the dock has no recipe; its site role is loader
             if (!em.HasComponent<RecipeProcessData>(e)) return null;
             int id = em.GetComponentData<RecipeProcessData>(e).RecipeID;
             if (id < 0) return null;
@@ -392,6 +418,7 @@ namespace MobileIdleBuilder
             if (CrewNavHost.IsActive) { PollBuildArea(); SyncAgents(false); TickHauling(); }
 
             float clock = _clockQuery.IsEmpty ? 1f : FactoryClock.Sanitize(_clockQuery.GetSingleton<FactoryClock>().Rate);
+            TickTrucks(Time.deltaTime * clock, run);
             double money = MoneyWallet.Balance(_moneyQuery);
             double before = money;
             if (!ReferenceEquals(_ledgerRun, run)) { Ledger.Reset(); _ledgerRun = run; }
@@ -544,7 +571,204 @@ namespace MobileIdleBuilder
             _haulIn = HaulInterval;
             var run = Run;
             if (run == null || run.crew == null || run.crew.Count == 0) return;
-            _hauler.Tick(run.crew, Config, CrewNavHost.Cache, BuildHaulBuildings());
+            _hauler.Tick(run.crew, Config, CrewNavHost.Cache, BuildHaulBuildings(), id => SphereHold(CrewItems.Name(id)));
+        }
+
+        // ── Trucks, orders and the spot sale (C5a) ───────────────────────────
+
+        /// <summary>The dock's stock: its input buffer (what transporters drop and the loaders load from), by item string id.</summary>
+        sealed class DockStock : ICrewStock
+        {
+            readonly EntityManager _em;
+            readonly Entity _dock;
+            public DockStock(EntityManager em, Entity dock) { _em = em; _dock = dock; }
+
+            public int Count(string item)
+            {
+                int id = CrewItems.EcsId(item);
+                return id < 0 || !_em.HasBuffer<BuildingInputSlot>(_dock) ? 0 : SlotBufferUtils.CountInInputBuffer(_em.GetBuffer<BuildingInputSlot>(_dock, true), id);
+            }
+
+            public void Take(string item, int qty)
+            {
+                int id = CrewItems.EcsId(item);
+                if (id >= 0 && qty > 0 && _em.HasBuffer<BuildingInputSlot>(_dock)) SlotBufferUtils.RemoveFromInputBuffer(_em.GetBuffer<BuildingInputSlot>(_dock), id, qty);
+            }
+
+            public List<string> Items()
+            {
+                var list = new List<string>();
+                if (!_em.HasBuffer<BuildingInputSlot>(_dock)) return list;
+                var buf = _em.GetBuffer<BuildingInputSlot>(_dock, true);
+                for (int i = 0; i < buf.Length; i++)
+                {
+                    string n = buf[i].Quantity > 0 ? CrewItems.Name(buf[i].ItemID) : "";
+                    if (n.Length > 0 && !list.Contains(n)) list.Add(n);
+                }
+                return list;
+            }
+        }
+
+        /// <summary>Finds the truck dock entity and its anchor key (false before the grid has one).</summary>
+        bool FindDock(out Entity dock, out int dockKey)
+        {
+            dock = Entity.Null; dockKey = CrewRules.NoPost;
+            if (!EnsureWorld()) return false;
+            var em = _world.EntityManager;
+            using var entities = _buildingQuery.ToEntityArray(Allocator.Temp);
+            foreach (var e in entities)
+            {
+                var so = BuildingOf(em.GetComponentData<BuildingData>(e).BuildingType);
+                if (so == null || so.id != DockId) continue;
+                var cell = em.GetComponentData<GridPosition>(e).Cell;
+                dock = e; dockKey = CrewRules.PosKey(cell.x, cell.y);
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>Items of the Dyson Sphere's current stage that are still to be made: held back from orders, loading and the spot sale.</summary>
+        public int SphereHold(string item)
+        {
+            var mega = MegastructureService.Instance;
+            if (mega == null || !mega.IsUnlocked() || mega.IsComplete) return 0;
+            int id = CrewItems.EcsId(item);
+            return id < 0 ? 0 : mega.GetRemaining(mega.CurrentStage, id);
+        }
+
+        /// <summary>The crew products the player has unlocked (a crew recipe whose research is done), with their chain depth.</summary>
+        List<CrewProduct> UnlockedProducts()
+        {
+            var list = new List<CrewProduct>();
+            _recipesById ??= BuildRecipes();
+            foreach (var r in _recipesById.Values)
+            {
+                if (r == null || r.outputItem == null || r.validBuildings == null || !RecipeAvailability.IsAvailable(r)) continue;
+                bool crew = false;
+                foreach (var b in r.validBuildings) if (b != null && b.world == WorldGate.Engineering && !b.baseOnly) { crew = true; break; }
+                if (crew) list.Add(new CrewProduct { Item = r.outputItem.id, Depth = r.outputItem.crewDepth });
+            }
+            return list;
+        }
+
+        /// <summary>The order items the company makes now: the recipe outputs of the placed crew buildings.</summary>
+        HashSet<string> ItemsBeingMade()
+        {
+            var set = new HashSet<string>();
+            if (!EnsureWorld()) return set;
+            var em = _world.EntityManager;
+            _recipesById ??= BuildRecipes();
+            using var entities = _buildingQuery.ToEntityArray(Allocator.Temp);
+            foreach (var e in entities)
+            {
+                if (!em.HasComponent<RecipeProcessData>(e)) continue;
+                var so = BuildingOf(em.GetComponentData<BuildingData>(e).BuildingType);
+                if (!IsCrewBuilding(so)) continue;
+                int id = em.GetComponentData<RecipeProcessData>(e).RecipeID;
+                if (id >= 0 && _recipesById.TryGetValue(id, out var r) && r.outputItem != null) set.Add(r.outputItem.id);
+            }
+            return set;
+        }
+
+        /// <summary>The bays the dock has now (1 + loaders / crew_loaders_per_bay, at most 4).</summary>
+        public int Bays => FindDock(out _, out int key) ? CrewTrucks.Bays(Config, CrewTrucks.LoadersAt(Roster, key)) : 0;
+
+        /// <summary>The saved truck of a bay (null when that bay has none yet).</summary>
+        public CrewTruckSaveData TruckAt(int bay)
+        {
+            var list = Run?.crewTrucks;
+            if (list != null) foreach (var t in list) if (t != null && t.bay == bay) return t;
+            return null;
+        }
+
+        /// <summary>Items per second the dock's loaders load now (arrived, not on strike), for the inspector.</summary>
+        public float LoadRate
+        {
+            get
+            {
+                if (!FindDock(out _, out int key)) return 0f;
+                return CrewTrucks.LoadPerSecond(Config, Roster, key, WorkersOnMap ? _arrived : null);
+            }
+        }
+
+        /// <summary>
+        /// Moves the trucks on by <paramref name="dt"/> factory seconds, a few times a second: sells the dock's unwanted stock first when
+        /// a payday is due (so the money can meet the payroll, as in EngSim), then lets the arrived loaders load, pays the trucks that
+        /// fill, and brings back the ones whose turnaround is up. Saves its state in the run.
+        /// </summary>
+        void TickTrucks(float dt, CurrentRunData run)
+        {
+            _truckAcc += Mathf.Max(0f, dt);
+            if (_truckAcc < TruckInterval) return;
+            float step = _truckAcc;
+            _truckAcc = 0f;
+            if (run == null || !FindDock(out var dock, out int dockKey)) return;
+
+            var cfg = Config;
+            run.crewTrucks ??= new List<CrewTruckSaveData>();
+            int bays = CrewTrucks.Bays(cfg, CrewTrucks.LoadersAt(run.crew, dockKey));
+            var stock = new DockStock(_world.EntityManager, dock);
+
+            // A payday falls due within this step: goods no waiting truck wants are sold before the crew is paid.
+            if (run.crew != null && run.crew.Count > 0 && run.paydayTimer + step >= cfg.PaydaySeconds)
+            {
+                double sale = SpotSaleNow(cfg, run, stock, bays);
+                if (sale > 0d) GameLogger.Info($"[Crew] spot sale at the dock: ${sale:0.##}.");
+            }
+
+            float load = CrewTrucks.LoadPerSecond(cfg, run.crew, dockKey, WorkersOnMap ? _arrived : null);
+            _rng = new CrewRng(run.crewTruckRng);
+            List<string> orderItems = null;
+            HashSet<string> making = null;
+            var r = CrewTrucks.Step(cfg, run.crewTrucks, bays, step, load, stock, SphereHold,
+                () =>
+                {
+                    orderItems ??= CrewTrucks.OrderItems(cfg, UnlockedProducts());
+                    making ??= ItemsBeingMade();
+                    return CrewTrucks.PickItem(orderItems, making, SphereHold, ref _rng);
+                },
+                (item, qty) => CrewTrucks.OrderPay(cfg, qty, CrewItems.MoneyValue(item), CrewItems.Depth(item)));
+            run.crewTruckRng = _rng.State;
+            if (r.Earned > 0d)
+            {
+                MoneyWallet.Earn(_moneyQuery, r.Earned);
+                GameLogger.Info($"[Crew] {r.Paid} truck(s) paid ${r.Earned:0.##}.");
+            }
+            if (r.Paid > 0 || r.NewOrders > 0) OnRosterChanged?.Invoke();   // panels showing the dock refresh
+        }
+
+        // Sells the dock stock that no waiting truck wants (and the sphere does not hold) at crew_vein_price x money_value.
+        double SpotSaleNow(CrewConfig cfg, CurrentRunData run, DockStock stock, int bays)
+        {
+            var wanted = CrewTrucks.Wanted(run.crewTrucks, bays).Keys;
+            double total = CrewTrucks.SpotSale(cfg, stock, stock.Items(), new HashSet<string>(wanted), SphereHold, CrewItems.MoneyValue, out _);
+            if (total > 0d) MoneyWallet.Earn(_moneyQuery, total);
+            return total;
+        }
+
+        /// <summary>A truck parked at the dock for the renderer: its bay, the item it is loading and the dock's footprint.</summary>
+        public struct ParkedTruck
+        {
+            public int Bay, Item;           // Item = ECS item id
+            public int DockX, DockY, DockW, DockH;
+        }
+
+        /// <summary>Fills <paramref name="into"/> with the trucks waiting at the dock (away trucks are not drawn).</summary>
+        public void GetParkedTrucks(List<ParkedTruck> into)
+        {
+            into.Clear();
+            var run = Run;
+            if (run?.crewTrucks == null || run.crewTrucks.Count == 0 || !FindDock(out var dock, out int key)) return;
+            var em = _world.EntityManager;
+            var cell = em.GetComponentData<GridPosition>(dock).Cell;
+            int w = 3, h = 2;
+            if (em.HasComponent<BuildingFootprint>(dock)) { var fp = em.GetComponentData<BuildingFootprint>(dock); w = fp.Width; h = fp.Height; }
+            int bays = CrewTrucks.Bays(Config, CrewTrucks.LoadersAt(run.crew, key));
+            foreach (var t in run.crewTrucks)
+            {
+                if (t == null || t.bay >= bays || t.away > 0f || string.IsNullOrEmpty(t.item)) continue;
+                into.Add(new ParkedTruck { Bay = t.bay, Item = CrewItems.EcsId(t.item), DockX = cell.x, DockY = cell.y, DockW = w, DockH = h });
+            }
         }
 
         void AbandonHaul(int id)
@@ -578,6 +802,20 @@ namespace MobileIdleBuilder
                 hb.Board.HasSpot = spot >= 0;
                 if (spot >= 0 && CrewNavHost.IsActive) { hb.Board.SpotX = spot % CrewNavHost.Width; hb.Board.SpotY = spot / CrewNavHost.Width; }
                 hb.Board.IsDemon = demon;
+                hb.Board.IsDock = so != null && so.id == DockId;
+                hb.Board.IsPile = so != null && so.id == PileId;
+                if (hb.Board.IsPile) hb.Board.PileCapacity = Config.PileCapacity;
+                if (hb.Board.IsDock)
+                {
+                    // The dock wants what the waiting trucks order (hauled at the board's order priority) and holds the goods for the loaders.
+                    CrewHaulBuilding.ReadDockStock(em, e, hb.Board);
+                    int bays = CrewTrucks.Bays(Config, CrewTrucks.LoadersAt(run?.crew, key));
+                    foreach (var kv in CrewTrucks.Wanted(run?.crewTrucks, bays))
+                    {
+                        int ecs = CrewItems.EcsId(kv.Key);
+                        if (ecs >= 0) hb.Board.Orders[ecs] = kv.Value;
+                    }
+                }
                 hb.Board.Priority = demon ? CrewPriority.Normal : CrewPriorities.Get(run, key);
                 if (names != null) names[key] = so != null ? so.DisplayName : "";
                 string role = demon ? null : RoleOf(em, e);

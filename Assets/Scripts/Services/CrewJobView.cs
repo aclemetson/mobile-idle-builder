@@ -29,7 +29,10 @@ namespace MobileIdleBuilder
             public string BuildingName, ItemName;
             public CrewPriority Priority;
             public int Wanted, OnTheWay;
+            /// <summary>C5a: a waiting truck's order at the dock (shown with a truck badge instead of a priority).</summary>
+            public bool IsOrder;
             public string Text => Loc.Ui("{0}: wants {1}, {2} on the way", ItemName, Wanted, OnTheWay);
+            public string TruckBadge => Loc.Ui("Truck");
         }
 
         public sealed class MovingRow
@@ -93,7 +96,7 @@ namespace MobileIdleBuilder
                 m.Waiting.Add(new WaitingRow
                 {
                     Building = n.Dest.Key, BuildingName = buildingName(n.Dest.Key), Priority = n.Dest.EffectivePriority,
-                    Item = n.Item, ItemName = itemName(n.Item), Wanted = n.Wanted, OnTheWay = n.OnTheWay,
+                    Item = n.Item, ItemName = itemName(n.Item), Wanted = n.Wanted, OnTheWay = n.OnTheWay, IsOrder = n.IsOrder,
                 });
             }
 

@@ -13,18 +13,35 @@ namespace MobileIdleBuilder
     {
         static Dictionary<string, int> _byName;
         static Dictionary<int, string> _byEcs;
+        static Dictionary<string, ItemSO> _so;
 
         static void Load()
         {
             if (_byName != null) return;
             _byName = new Dictionary<string, int>();
             _byEcs = new Dictionary<int, string>();
+            _so = new Dictionary<string, ItemSO>();
             foreach (var it in Resources.LoadAll<ItemSO>("Items"))
             {
                 if (it == null || string.IsNullOrEmpty(it.id)) continue;
                 _byName[it.id] = it.itemId;
                 _byEcs[it.itemId] = it.id;
+                _so[it.id] = it;
             }
+        }
+
+        /// <summary>An item's crew-world worth in $ (<c>money_value</c>), 0 when unknown.</summary>
+        public static double MoneyValue(string id)
+        {
+            Load();
+            return !string.IsNullOrEmpty(id) && _so.TryGetValue(id, out var it) ? it.moneyValue : 0d;
+        }
+
+        /// <summary>An item's chain depth in the crew world (<c>crew_depth</c>), 0 when unknown.</summary>
+        public static int Depth(string id)
+        {
+            Load();
+            return !string.IsNullOrEmpty(id) && _so.TryGetValue(id, out var it) ? it.crewDepth : 0;
         }
 
         /// <summary>The ECS item id of a string id, -1 when unknown.</summary>
@@ -42,7 +59,7 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>Forgets the cache (tests that change the items).</summary>
-        public static void Reset() { _byName = null; _byEcs = null; }
+        public static void Reset() { _byName = null; _byEcs = null; _so = null; }
     }
 
     /// <summary>A crew-world building for the hauler: the ECS entity (pickup and drop go through its buffers) and the board's snapshot of it.</summary>
@@ -82,6 +99,19 @@ namespace MobileIdleBuilder
             return new CrewHaulBuilding { Entity = e, Board = b };
         }
 
+        /// <summary>
+        /// C5a: the truck dock's stock (its input buffer, the same intake the Demon had) into <see cref="CrewBoardBuilding.DockStock"/>.
+        /// A storage pile's stock is its output buffer, which <see cref="Read"/> already reads.
+        /// </summary>
+        public static void ReadDockStock(EntityManager em, Entity e, CrewBoardBuilding board)
+        {
+            board.DockStock.Clear();
+            if (!em.HasBuffer<BuildingInputSlot>(e)) return;
+            var ins = em.GetBuffer<BuildingInputSlot>(e, true);
+            for (int i = 0; i < ins.Length; i++)
+                if (ins[i].Quantity > 0) board.DockStock[ins[i].ItemID] = (board.DockStock.TryGetValue(ins[i].ItemID, out int q) ? q : 0) + ins[i].Quantity;
+        }
+
         static int CraftStagingCount(DynamicBuffer<CraftStagingSlot> buf, int item)
         {
             for (int i = 0; i < buf.Length; i++) if (buf[i].ItemID == item) return buf[i].Quantity;
@@ -98,8 +128,8 @@ namespace MobileIdleBuilder
     /// <list type="number">
     /// <item><b>Active hauls.</b> A transporter standing Arrived at its stop does the work: at the source it takes the reserved
     /// items out of the output buffer (<see cref="BuildingOutputSlot"/>) and heads for the destination; at the destination it
-    /// drops them into the input buffer (<see cref="BuildingInputSlot"/>), or into the Demon's input buffer, which
-    /// <c>EntropySinkSystem</c> turns into money. A transporter Confused for <see cref="ConfusedRetry"/> seconds gives the job
+    /// drops them into the input buffer (<see cref="BuildingInputSlot"/>): a consumer's, or the truck dock's (C5a: the loaders
+    /// load the trucks from it; the Demon is off in the crew world), or into a storage pile's output buffer. A transporter Confused for <see cref="ConfusedRetry"/> seconds gives the job
     /// back (see <see cref="AbandonJob"/>). A stop that vanished (demolished, no work spot) does the same at once.</item>
     /// <item><b>Reservations</b> are not stored: they are summed from the hauls every tick, so they can never leak and are
     /// rebuilt on load for free.</item>
@@ -127,8 +157,9 @@ namespace MobileIdleBuilder
 
         struct Active { public int Id; public Entity Agent; public CrewAgent A; public CrewHaul H; public CrewWorkerSaveData W; }
 
-        /// <summary>Runs one tick. Returns how many jobs the board started.</summary>
-        public int Tick(IReadOnlyList<CrewWorkerSaveData> roster, CrewConfig cfg, CrewFlowFieldCache cache, IReadOnlyList<CrewHaulBuilding> buildings)
+        /// <summary>Runs one tick. Returns how many jobs the board started. <paramref name="hold"/> gives the sphere parts held back from surplus (C5a).</summary>
+        public int Tick(IReadOnlyList<CrewWorkerSaveData> roster, CrewConfig cfg, CrewFlowFieldCache cache, IReadOnlyList<CrewHaulBuilding> buildings,
+                        Func<int, int> hold = null)
         {
             LastStarted = 0;
             if (roster == null || cache == null) return 0;
@@ -178,7 +209,7 @@ namespace MobileIdleBuilder
             // 3. The board gives the idle ones their jobs.
             var boards = new List<CrewBoardBuilding>(buildings.Count);
             foreach (var b in buildings) boards.Add(b.Board);
-            var plans = CrewJobBoard.Plan(boards, idle, cfg, (ax, ay, bx, by) => Distance(label, cache, ax, ay, bx, by));
+            var plans = CrewJobBoard.Plan(boards, idle, cfg, (ax, ay, bx, by) => Distance(label, cache, ax, ay, bx, by), hold);
             foreach (var p in plans)
             {
                 if (!agentOf.TryGetValue(p.WorkerId, out var entity) || !byKey.TryGetValue(p.Source, out var src)) continue;
@@ -270,11 +301,19 @@ namespace MobileIdleBuilder
             }
         }
 
-        // Puts items into a building: the Demon's or a consumer's input buffer.
+        // Puts items into a building: a storage pile's output buffer (its stock, which is a source again), the dock's intake, or a
+        // consumer's input buffer (and the Demon's, where one still stands).
         void Deliver(CrewHaulBuilding b, int item, int qty)
         {
             if (qty <= 0) return;
+            if (b.Board.IsPile)
+            {
+                SlotBufferUtils.AddToOutputBuffer(_em.GetBuffer<BuildingOutputSlot>(b.Entity), item, qty);
+                b.Board.Out[item] = (b.Board.Out.TryGetValue(item, out int have) ? have : 0) + qty;
+                return;
+            }
             SlotBufferUtils.AddToInputBuffer(_em.GetBuffer<BuildingInputSlot>(b.Entity), item, qty);
+            if (b.Board.IsDock) b.Board.DockStock[item] = (b.Board.DockStock.TryGetValue(item, out int d) ? d : 0) + qty;
             foreach (var inp in b.Board.Inputs) if (inp.Item == item) inp.Have += qty;
         }
 

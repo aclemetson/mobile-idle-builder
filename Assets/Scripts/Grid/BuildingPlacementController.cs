@@ -366,6 +366,13 @@ namespace MobileIdleBuilder
             var building = FindBuilding(em.GetComponentData<BuildingData>(entity).BuildingType);
             if (building == null) return false;
 
+            // A base building (the truck dock, C5a) stays at its fixed cell.
+            if (!BaseBuildingRules.CanMove(building))
+            {
+                InventoryPopupController.NotifyWarning(BaseBuildingRules.RefusalText());
+                return false;
+            }
+
             if (IsPlacing) CancelPlacement();
 
             var cell = em.GetComponentData<GridPosition>(entity).Cell;

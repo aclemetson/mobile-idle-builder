@@ -7,6 +7,7 @@ bonus (+30% per chain step) come from the owner decisions in tasks/feature-metal
 What it writes into Assets/Data/game_data.json (all derived, so never edit them by hand):
 
     game_config.crew_money_scale / crew_depth_bonus / crew_seed_grant / crew_prestige_conv   the five constants
+    items[].crew_depth       the same chain depth as an integer (C5a: the truck order premium reads it)
     items[].money_value      for every item a crew recipe makes or takes:
                              base_sell_value / crew_money_scale x (1 + crew_depth_bonus) ^ depth
                              depth = 0 for an item no crew recipe with inputs makes (ores, silica, coal, ecosystem),
@@ -38,6 +39,14 @@ CONFIG = {
     "crew_prestige_conv": 3000,      # e of net worth per $ of lifetime money
     "crew_vein_price": 0.8,          # a base vein tap sells one ore at this share of its money_value (C2d)
     "crew_vein_cooldown": 30,        # s between taps of one base vein in the crew world: 3 veins = 6 taps a minute (the sandbox)
+    # C5a: truck dock, orders and storage piles (the crew sim's defaults; docs/agents/economy-balance.md "Crew trucks").
+    "crew_truck_turnaround": 60,     # s a truck is away before it comes back with a new order
+    "crew_order_size": 20,           # items in one order
+    "crew_order_span": 2,            # orders ask for products within this many chain steps of the newest unlocked one
+    "crew_load_rate": 0.5,           # items/s one level-1 loader loads (times the level multiplier)
+    "crew_order_premium": 0.1,       # order pay: qty x money_value x (1 + this x chain depth)
+    "crew_loaders_per_bay": 2,       # bays = min(4, 1 + loaders / this)
+    "crew_pile_capacity": 100,       # items a storage pile holds, in any mix
 }
 
 # The sim's $ table (crew_sim.py BUILD_COST): harvester, the six metalworking buildings C3 split the Materials Forge
@@ -45,7 +54,8 @@ CONFIG = {
 # crew_quarters ($1,500, C2c) is the sim's quarters price; it has no recipe, so it is not in CREW_BUILDINGS.
 BUILDING_COSTS = {"metal_harvester": 300, "roaster": 1500, "blast_furnace": 3000, "rolling_mill": 4000,
                   "electrolysis_cell": 6000, "alloy_forge": 15000, "fab": 20000,
-                  "component_fabricator": 30000, "crew_quarters": 1500}
+                  "component_fabricator": 30000, "crew_quarters": 1500,
+                  "truck_dock": 0, "storage_pile": 500}   # C5a: the dock is a free base building; a pile is $500
 
 # Research the crew world starts with in the sim (its first ores are mineable from the start; the first paid research
 # is Base Metals at $58,300, earned from the $2,000 seed in the sim's ~41 min opening). $0 here = free in the game.
@@ -105,12 +115,17 @@ def drift(d):
     cfg, values, research, buildings = plan(d)
     out = [f"game_config.{k}" for k, v in CONFIG.items() if d["game_config"].get(k) != v]
     items = {x["id"]: x for x in d["items"]}
+    deps = depths(d)
     for i, v in values.items():
         if items[i].get("money_value") != v:
             out.append(f"item {i}: money_value {items[i].get('money_value')} != {v}")
+        if items[i].get("crew_depth") != deps[i]:
+            out.append(f"item {i}: crew_depth {items[i].get('crew_depth')} != {deps[i]}")
     for x in d["items"]:
         if "money_value" in x and x["id"] not in values:
             out.append(f"item {x['id']}: money_value on an item no crew recipe uses")
+        if "crew_depth" in x and x["id"] not in values:
+            out.append(f"item {x['id']}: crew_depth on an item no crew recipe uses")
     for r in d["research"]:
         want = research.get(r["id"])
         if r.get("money_cost") != want:
@@ -139,8 +154,9 @@ def apply(g, d):
             g.text = g.text[:eol] + lines + g.text[eol:]
         else:
             g.text = g.text[:eol] + lines + g.text[eol:]
+    deps = depths(d)
     for i, v in values.items():
-        g.update("items", i, money_value=v)
+        g.update("items", i, money_value=v, crew_depth=deps[i])
     for rid, c in research.items():
         g.update("research", rid, money_cost=c)
     for bid, c in buildings.items():

@@ -47,7 +47,8 @@ namespace MobileIdleBuilder
 
         [Header("Economy")]
         public float baseSellValue;
-        public float moneyValue;            // $ when the crew world's Demon sells it (scripts/crew_money.py); 0 = not priced
+        public float moneyValue;            // $ when the crew world's trucks and dock pay for it (scripts/crew_money.py); 0 = not priced
+        public int   crewDepth;             // chain depth in the crew world (scripts/crew_money.py): the truck order premium reads it
         public float isotopeSellMultiplier;
 
         /// <summary>

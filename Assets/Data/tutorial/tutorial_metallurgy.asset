@@ -192,7 +192,7 @@ MonoBehaviour:
     rewardItems: []
   - id: met_to_demon
     hintText: Tap the Harvester to hire a miner, then hire a transporter in the Crew
-      panel to carry the ore to Maxwell's Demon.
+      panel to carry the ore to the truck dock.
     advanceCondition:
       type: 3
       anyOf: 0

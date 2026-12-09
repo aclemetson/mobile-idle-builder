@@ -38,5 +38,6 @@ MonoBehaviour:
   codexUnlocked: 0
   baseSellValue: 3.36e+10
   moneyValue: 1621807.9
+  crewDepth: 6
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0
