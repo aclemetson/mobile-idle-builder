@@ -229,6 +229,27 @@ namespace MobileIdleBuilder
             AdRewardCalculator.CalcEntropyReward(
                 ECSLoadBridge.Instance?.LiveNetWorth ?? SaveManager.Instance?.Current?.lastKnownNetWorth ?? 0f);
 
+        /// <summary>
+        /// C9: in the crew world entropy buys nothing, so the Entropy Surge and the entropy ad pay money there: the entropy figure at
+        /// <c>crew_prestige_conv</c> (3,000 e per $), the rate net worth counts lifetime money at, so 10% of net worth is 10% of lifetime money.
+        /// </summary>
+        public bool SurgePaysMoney => WorldGate.IsCrewWorld(WorldGate.ActiveWorldId());
+
+        /// <summary>The amount the surge's entropy roll would pay now, in the live world's currency (money in the crew world).</summary>
+        public long PreviewSurgeAmount() => SurgePaysMoney ? CrewSurgeMoney(PreviewEntropyReward()) : PreviewEntropyReward();
+
+        /// <summary>The $ an entropy reward of <paramref name="entropy"/> is worth in the crew world, at least $1.</summary>
+        internal static long CrewSurgeMoney(long entropy) =>
+            Math.Max(1L, (long)Math.Ceiling(Math.Max(0L, entropy) / (double)MoneyWallet.PrestigeConv));
+
+        /// <summary>Pays crew money into the live wallet, or into the save while ECS is not up (C9).</summary>
+        static void PayMoney(SaveData save, double amount)
+        {
+            var bridge = ECSLoadBridge.Instance;
+            if (bridge != null && bridge.IsLoaded) bridge.AddMoney(amount);
+            else OfflineCollectionService.AddMoney(save, amount);
+        }
+
         // ── Show / grant ──────────────────────────────────────────────────────
 
         /// <summary>
@@ -341,6 +362,13 @@ namespace MobileIdleBuilder
                 case AdRewardKind.Entropy:
                 {
                     long amount = PreviewEntropyReward();
+                    if (SurgePaysMoney)
+                    {
+                        long dollars = CrewSurgeMoney(amount);
+                        PayMoney(save, dollars);
+                        message = Loc.Ui("+${0:N0}", dollars);
+                        return true;
+                    }
                     save.currentRun.baseCurrency += amount;
                     ApplyEntropyToECS(amount);
                     message = Loc.Ui("+{0:N0} entropy", amount);
@@ -352,6 +380,13 @@ namespace MobileIdleBuilder
                     {
                         CrystalWallet.Credit(save, CrystalSource.AdSurge, "", def.CrystalAmount);
                         message = Loc.Ui("+{0} crystals", def.CrystalAmount);
+                        return true;
+                    }
+                    if (SurgePaysMoney)
+                    {
+                        long dollars = CrewSurgeMoney(quotedEntropy);
+                        PayMoney(save, dollars);
+                        message = Loc.Ui("+${0:N0}", dollars);
                         return true;
                     }
                     save.currentRun.baseCurrency += quotedEntropy;
@@ -439,6 +474,7 @@ namespace MobileIdleBuilder
             if (bridge != null && bridge.IsLoaded)
             {
                 ApplyEntropyToECS(result.EntropyEarned);
+                bridge.AddMoney(result.MoneyEarned);   // crew world (C9)
                 bridge.AddInventoryItems(result.ItemsEarned);
                 return OfflineCollectionService.CreditDemonDeliveries(save, result, source);
             }

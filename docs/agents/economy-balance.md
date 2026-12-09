@@ -208,7 +208,7 @@ The crew world (Engineering) runs on money ($), not entropy; the other worlds ar
 | Buildings | `money_cost` from the sim's table: Metal Harvester $300, Roaster $1,500, Blast Furnace $3,000, Rolling Mill $4,000, Electrolysis Cell $6,000, Alloy Forge $15,000, Fab $20,000 (the six that replaced the Materials Forge in C3), Component Fabricator $30,000. Prestige `CostReduction` applies; demolish refunds money. There is no per-copy price growth in code (the `building_purchase_multiplier_*` config is unused) |
 | Other spends | field purchases, building upgrades and the Nucleon merge fee made while the crew world is live are charged as `cost_e / 100,000` $ (at least $1); world and site unlocks stay entropy |
 | Net worth | `+ Lifetime x 3,000` e per $ (held and spent not added again) |
-| Idle / offline | the crew world's idle snapshot pays nothing (neither entropy nor money); money offline is C9 |
+| Idle / offline | the crew world's idle snapshot is money a second net of payroll (C9, "Crew offline" below); it never pays entropy |
 
 ## Crew payroll (C2c, 2026-12-08)
 
@@ -230,7 +230,7 @@ Workers staff the crew world's buildings from day one. Since C4a each worker is 
 | Retraining | free at any time (no fee in C2), keeps the level, drops the post; only into a hireable role |
 | Fire | any time, frees the bed, no refund |
 | Prestige | workers, posts, the payday timer and strikes live in `currentRun` and reset |
-| Offline / other worlds | no payday and no production while the crew world is not live (C9 adds the snapshot) |
+| Offline / other worlds | no payday and no live production while the crew world is not live; the snapshot pays its money instead, net of this payroll (C9, "Crew offline") |
 
 Worked example: hire 2 miners and 1 smelter from the $2,000 seed. Payroll = 15 + 15 + 25 = $55 a payday, so a payday leaves $1,945. If money is $40 at payday, the smelter (newest) strikes and the miners are paid $30, leaving $10. At $20 the smelter and the second miner strike and $15 is paid; at $10 all three strike and nothing is paid.
 
@@ -435,7 +435,7 @@ Built crew buildings deteriorate, and builders on **Maintain** keep them up. Thi
 | Rule | Value |
 |---|---|
 | Wears | the harvesters (`metal_harvester`), the production buildings (`roaster`, `blast_furnace`, `rolling_mill`, `electrolysis_cell`, `alloy_forge`, `fab`, `component_fabricator`), the coal plants and the dock (`truck_dock`). Not veins (they are fields), `power_pole`, `storage_pile`, `crew_quarters`, `crew_lab`, or a site. Only once built |
-| Condition | 100% new, 0% broken. Drops `crew_wear_rate` **15** %/h x (1 - the research's reduction) while the crew world is live (offline is C9) |
+| Condition | 100% new, 0% broken. Drops `crew_wear_rate` **15** %/h x (1 - the research's reduction) while the crew world is live (offline: "Crew offline", never below 50%) |
 | Effect | 50% or more: full speed. Below 50%: x condition / 50. At 0: broken, stops. A factor beside staffing and power in `ProductionSystem` and `CollectorSystem`; a plant's supply and the dock's load rate are multiplied by it; a broken building draws no power |
 | Builder mode | **Build** (default) or **Maintain**, per worker (Crew panel and the inspector's builder rows) |
 | Build | the nearest site (C6b); with no site open it also maintains, so a small crew is never stuck. (EngSim's builders only build; this is the brief's choice, so a one-builder crew has lasting work) |
@@ -456,3 +456,31 @@ Research (the crew world's Improvement tab, `scripts/crew_money.py` `MAINTENANCE
 Worked example, 10 wearing buildings and 1 level-1 builder on Maintain (no walking time):
 - Without research the buildings wear 10 x 15 = 150 points an hour and the builder repairs 120, so the crew loses 30 points an hour net. Repairing the lowest first keeps all ten near 90% at first, then they fall together: the first one breaks at about **30 hours**.
 - With Preventive Maintenance II they wear 10 x 9 = 90 an hour against 120 repaired: net +30, and the ten sit at about **90%** for ever; nothing breaks. (Even I alone, 10 x 12 = 120, holds them.) Walking between buildings costs real repair time, so a real crew needs more than the sum above.
+
+## Crew offline (C9, 2026-12-08)
+
+The crew world earns money while the app is closed and while the player is in another world. `CrewIdleAnalyzer` (pure) turns the saved grid and roster into **dollars a second, net of payroll**, once per save like the other worlds' snapshots (`IdleCollectionSnapshot.moneyPerSecond`); the spec is `tasks/crew-c9-offline.md`. No data or config changed: every number is an existing `crew_*` key.
+
+| Rule | Value |
+|---|---|
+| Production | each built (not a site), staffed, switched-on building crafts at its recipe rate x its level x the work units of its posted, non-striking workers (all counted at their posts) x the speed factor of its condition x its power network's ratio, then x prestige/megastructure/world speed. A harvester is limited by its miners. Consumers split what is made in proportion and run at their scarcest input's share, so the chain is input-limited like the other analyzers |
+| Power | `CrewPower.Solve` on the saved plants and poles: a plant makes `crew_ev_per_operator` x its operators' units x its condition factor, and **only while a staffed coal harvester exists** (coal in a plant's buffer is not saved); a building draws if it crafts. Ratio = min(1, supply / demand), 0 off every network. Two passes (draw from the first pass's flows) |
+| Transport | carried items a second (every flow to a consumer and every surplus to the dock) are at most `sum of carts` x `crew_haul_speed` / (2 x the mean trip). Cart = round(`crew_cart_capacity` x level units) per non-striking transporter. Trip = flow-weighted Manhattan distance, centre to centre, producer to consumer or to the dock, at least 1 tile. Short: every flow is scaled down by the same share. **No transporters = nothing moves = $0** |
+| Trucks | the dock (built) with its loaders: load rate = loaders' units x `crew_load_rate` x the dock's condition factor; bays = `min(4, 1 + loaders / 2)`; order demand = bays x `crew_order_size` / (`crew_truck_turnaround` + `crew_order_size` / load rate) items a second, split evenly over the order items the company makes (a built producer; within `crew_order_span` of the newest unlocked product; sphere parts held excluded). Each item ships `min(its surplus, its share)` at `qty x money_value x (1 + 0.1 x depth)` |
+| Surplus | everything the trucks do not take (and any item nobody orders) sells at the spot rate, `crew_vein_price` 0.8 x `money_value`, no premium. Items the Dyson Sphere still needs are never shipped or sold |
+| Payroll | net = gross - (sum of all salaries, strikers included) / `crew_payday_seconds`. **net <= 0: the factory is striking: it earns 0 and owes nothing** (no debt or strike is started by being away; the live payday rules are unchanged) |
+| Wear | each wearing building loses max(0, 15 x (1 - research reduction) - its share of the builders' repair) points an hour offline; the share = all maintaining builders' repair (120 an hour per level-1 builder on Maintain, or on Build while no site is open) / the number of wearing buildings. It **never falls below 50% condition** (still full speed) and a building already below 50% stays as it is. Applied on return, to the capped time the payout uses |
+| Not offline | research goods are not hauled (research timers do run); no payday, no strikes, no walking, no coal burn, no maintenance walking time |
+| Payout | by `IdleCollectionResult.MoneyEarned` through `MoneyWallet.Earn` (held and lifetime): the offline return at the idle collection rate (and the cap, and speed-boost weighting), Time Warp (shop and ad) and Double Offline at the full rate, other-world income once a second at the full rate, the Entropy Surge and entropy ad as `entropy / 3,000` $ while the crew world is live. Ad-Free's +20% is **not** applied to money. The daily login reward stays entropy |
+
+Worked example (the C5a one): a hematite harvester (1 miner), a Roaster (iron oxide, 2 hematite -> 1 in 90 s, 1 smelter), the dock with 2 loaders and 3 transporters, only iron oxide ordered.
+- Oxide = 1/90 a second = 0.0111. Order price = 209.30 x 1.1 = $230.23, so gross = **$2.558 a second** ($153.5 a minute).
+- Payroll = 15 + 25 + 2 x 10 + 3 x 10 = $90 a payday = $1.50 a second. Net = **$1.058 a second**.
+- Trucks: 2 loaders load 1 item/s and open 2 bays, so orders could take 2 x 20 / (60 + 20) = 0.5 items/s: far above 0.0111, so the Roaster is the limit. Transport: 3 carts of 8 x 0.2 / (2 x about 7 tiles) = 0.34 items/s against 0.033 carried: no limit.
+- Away 8 hours at the 50% idle rate: 8 x 3,600 x 0.5 x 1.058 = **+$15,237**. A Time Warp of 2 hours at the full rate: $7,617.
+- Wear: ten wearing buildings and no builder lose 15 points an hour: after 8 hours 100% -> 50%; 20 hours away it is still 50%.
+
+**Parity:** `CrewOfflineTests` runs the example tick by tick for 30 minutes with the real `CrewTrucks.Step` (trucks, bays, loading, turnaround): after a 5-minute warm-up it loads 20 oxide in 30 minutes, gross $2.558/s, net $1.058/s, the snapshot's figures (0% off, test limit 20%). From an empty factory the first 30 minutes make only 18 oxide (180 s to the first one: hematite for 90 s, then the craft), so $2.302/s gross, 10% under, because the snapshot is a steady-state rate. Transporters are free in that run; the analyzer's transport limit is tested separately.
+
+**Choices beyond the brief:** the order pool counts every made order item, so an order item with no surplus (all consumed) still takes its share of trucks, which is conservative; a staffed coal harvester stands in for the plant's coal stock; the money is net, so `lifetimeMoney` (the prestige input) grows by net, not gross, offline.
+
