@@ -176,6 +176,19 @@ namespace MobileIdleBuilder
 
         public static string HireBuilder => Loc.Ui("Hire a builder");
 
+        // ── Wear and maintenance (C6c) ───────────────────────────────────────
+
+        /// <summary>The condition line: "Condition: 72%", or that the building is broken and how to fix it.</summary>
+        public static string ConditionText(float condition) =>
+            CrewWear.IsBroken(condition) ? Loc.Ui("Condition: broken. Put a builder on Maintain to repair it.")
+                                         : Loc.Ui("Condition: {0}%", CrewWear.Percent(condition));
+
+        /// <summary>A builder's mode as a button label: what it does now.</summary>
+        public static string BuilderMode(int mode) => mode == CrewWear.ModeMaintain ? Loc.Ui("Maintain") : Loc.Ui("Build");
+
+        /// <summary>What the two modes mean, under the toggle.</summary>
+        public static string BuilderModeHint => Loc.Ui("Build: put up new sites, and keep buildings up when there are none. Maintain: always keep buildings up.");
+
         /// <summary>One slot line: "Miner L2" with its work, or "empty".</summary>
         public static string SlotText(CrewWorkerSaveData w) =>
             w == null ? Loc.Ui("empty")

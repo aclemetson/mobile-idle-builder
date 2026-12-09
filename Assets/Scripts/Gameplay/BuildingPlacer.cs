@@ -52,7 +52,7 @@ namespace MobileIdleBuilder
                                   int speedLevel = 1, int storageLevel = 1, int inputLevel = 1,
                                   int[] portFilters = null, int stackSize = 1, int[] storageTargets = null,
                                   bool keepOutput = false, bool inputOff = false,
-                                  int stackHeight = 1, int stackLevel = 1, float buildWork = 0f)
+                                  int stackHeight = 1, int stackLevel = 1, float buildWork = 0f, float crewWear = 0f)
         {
             int fw = 1, fh = 1;
             var baseFootprint = new UnityEngine.Vector2Int(1, 1);
@@ -256,6 +256,10 @@ namespace MobileIdleBuilder
             // world, base buildings, a load of an old save or a built one) places it built.
             if (CrewBuild.IsSite(buildWork))
                 _em.AddComponentData(entity, new UnderConstruction { WorkLeft = buildWork, Total = CrewBuild.TotalFor(CrewConfig.Current, buildWork) });
+
+            // Crew world (C6c): a worn building is placed at the condition it was saved with. A new or as-new one gets its CrewCondition from CrewService.
+            if (crewWear > 0f && !CrewBuild.IsSite(buildWork))
+                _em.AddComponentData(entity, new CrewCondition { Value = Mathf.Clamp(CrewWear.Full - crewWear, 0f, CrewWear.Full) });
 
             if (hasPorts)
             {

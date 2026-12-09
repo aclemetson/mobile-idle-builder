@@ -86,6 +86,13 @@ namespace MobileIdleBuilder
                     crewMult = SystemAPI.GetComponent<CrewStaff>(entity).WorkMult;
                     if (crewMult <= 0f) continue;
                 }
+                // Crew wear (C6c): below 50% condition the harvester slows (condition / 50), and at 0 it is broken and harvests nothing.
+                if (SystemAPI.HasComponent<CrewCondition>(entity))
+                {
+                    float wear = CrewWear.Factor(SystemAPI.GetComponent<CrewCondition>(entity).Value);
+                    if (wear <= 0f) continue;
+                    crewMult *= wear;
+                }
                 // Crew power (C6a): a harvester draws none today (class 0, ratio 1), but a recipe that does is held to its network's ratio.
                 if (SystemAPI.HasComponent<CrewPowered>(entity))
                 {

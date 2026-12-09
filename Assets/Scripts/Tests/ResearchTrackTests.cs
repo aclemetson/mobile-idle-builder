@@ -32,6 +32,7 @@ namespace MobileIdleBuilder.Tests
             ["fusion_stacking"]       = Enumerable.Range(1, 4).Select(n => "fusion_stacking_" + n).ToArray(),   // lattice L3
             ["spallation_stacking"]   = Enumerable.Range(1, 4).Select(n => "spallation_stacking_" + n).ToArray(), // lattice L4
             ["decay_stacking"]        = Enumerable.Range(1, 4).Select(n => "decay_stacking_" + n).ToArray(),
+            ["preventive_maintenance"] = Enumerable.Range(1, 3).Select(n => "preventive_maintenance_" + n).ToArray(),   // crew wear (C6c)
         };
 
         static IEnumerable<string> Improvements => Lines.Values.SelectMany(x => x).Append("gas_compression");
@@ -74,7 +75,7 @@ namespace MobileIdleBuilder.Tests
         {
             var tagged = _research.Where(r => r.track == ResearchTrack.Improvement).Select(r => r.id).OrderBy(x => x);
             CollectionAssert.AreEqual(Improvements.OrderBy(x => x), tagged);
-            Assert.AreEqual(64, tagged.Count(), "35 + 3 world Grid Expansion lines of 4 (P6; Engineering is the one crew world since C2a) + 5 ATP Reserves + 3 stacking lines of 4");
+            Assert.AreEqual(67, tagged.Count(), "35 + 3 world Grid Expansion lines of 4 (P6; Engineering is the one crew world since C2a) + 5 ATP Reserves + 3 stacking lines of 4 + 3 Preventive Maintenance (C6c)");
         }
 
         [Test]

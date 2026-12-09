@@ -132,6 +132,10 @@ namespace MobileIdleBuilder
         public int crewPlantCost = 5000;
         [Tooltip("Builder-seconds a new crew building takes to put up (C6b); builders at its entrance remove dt x level multiplier each.")]
         public float crewBuildWork = 30f;
+        [Tooltip("Condition points (of 100) a built crew building loses an hour (C6c); research Preventive Maintenance cuts it.")]
+        public float crewWearRate = 15f;
+        [Tooltip("Condition points a level-1 builder on Maintain repairs a minute at the building's entrance (C6c), times its level multiplier.")]
+        public float crewMaintainRate = 2f;
         [Tooltip("The roles: salary per minute at level 1, and whether they can be hired yet (game_data crew_roles).")]
         public CrewRoleDef[] crewRoles = System.Array.Empty<CrewRoleDef>();
 

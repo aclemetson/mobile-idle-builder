@@ -427,3 +427,32 @@ In the crew world a building the player places is a **construction site** until 
 Worked example, a Roaster (30 builder-seconds): one level-1 builder removes 1 a second, so **30 s**. Three level-1 builders remove 3 a second, so **10 s**. One level-3 builder is also 10 s. With no builder hired the site never finishes and the inspector says "Hire a builder".
 
 Tutorial: no sites while the tutorial is active (placement is instant), so a new player is never stalled waiting for a builder they have not learned to hire.
+
+## Crew wear (C6c, 2026-12-08)
+
+Built crew buildings deteriorate, and builders on **Maintain** keep them up. This gives builders lasting work after construction and makes the crew's size matter. Constants are in `game_config` (`scripts/crew_money.py` `CONFIG`, from the crew sim's `wearRate` and `maintainRate`), the pure rules are `CrewWear`, the spec is `tasks/crew-c6c-wear-maintenance.md`.
+
+| Rule | Value |
+|---|---|
+| Wears | the harvesters (`metal_harvester`), the production buildings (`roaster`, `blast_furnace`, `rolling_mill`, `electrolysis_cell`, `alloy_forge`, `fab`, `component_fabricator`), the coal plants and the dock (`truck_dock`). Not veins (they are fields), `power_pole`, `storage_pile`, `crew_quarters`, `crew_lab`, or a site. Only once built |
+| Condition | 100% new, 0% broken. Drops `crew_wear_rate` **15** %/h x (1 - the research's reduction) while the crew world is live (offline is C9) |
+| Effect | 50% or more: full speed. Below 50%: x condition / 50. At 0: broken, stops. A factor beside staffing and power in `ProductionSystem` and `CollectorSystem`; a plant's supply and the dock's load rate are multiplied by it; a broken building draws no power |
+| Builder mode | **Build** (default) or **Maintain**, per worker (Crew panel and the inspector's builder rows) |
+| Build | the nearest site (C6b); with no site open it also maintains, so a small crew is never stuck. (EngSim's builders only build; this is the brief's choice, so a one-builder crew has lasting work) |
+| Maintain | walks to the **lowest-condition** wearing building below 90% (ties to the nearest) and repairs `crew_maintain_rate` **2** %/min x level multiplier while at its entrance and not on strike, up to 100%; then picks again. Two builders don't share a building while another is below 90%, but with every worn one taken a second helps the worst. A Maintain builder ignores sites |
+| Look | a bar under the craft bar of every building below 90% (none at 90 or above): pale 50-90%, amber below 50%, a full red bar when broken |
+| Inspector | "Condition: 72%", or "broken" with a hint to put a builder on Maintain; the builders' Build / Maintain buttons |
+
+Research (the crew world's Improvement tab, `scripts/crew_money.py` `MAINTENANCE`, no goods, reset on prestige like all crew research): each step costs 0.5 x its gate research's money cost and its effect `CrewWearReduction` 0.2 adds up (not compounded).
+
+| Research | Prerequisites | Money cost | Effect |
+|---|---|---|---|
+| Preventive Maintenance I (`preventive_maintenance_1`) | Base Metals | $29,150 | wear -20% (12 %/h) |
+| Preventive Maintenance II (`preventive_maintenance_2`) | Electrolysis, I | $30,850 | wear -40% (9 %/h) |
+| Preventive Maintenance III (`preventive_maintenance_3`) | Semiconductors, II | $130,000 | wear -60% (6 %/h) |
+
+**Sizing:** one level-1 builder on Maintain repairs 2 %/min = **120 %/h**, which holds about **8 buildings** at 15 %/h (20 with III at 6 %/h). A level-3 builder is x3.
+
+Worked example, 10 wearing buildings and 1 level-1 builder on Maintain (no walking time):
+- Without research the buildings wear 10 x 15 = 150 points an hour and the builder repairs 120, so the crew loses 30 points an hour net. Repairing the lowest first keeps all ten near 90% at first, then they fall together: the first one breaks at about **30 hours**.
+- With Preventive Maintenance II they wear 10 x 9 = 90 an hour against 120 repaired: net +30, and the ten sit at about **90%** for ever; nothing breaks. (Even I alone, 10 x 12 = 120, holds them.) Walking between buildings costs real repair time, so a real crew needs more than the sum above.

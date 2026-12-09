@@ -38,6 +38,8 @@ namespace MobileIdleBuilder
         public double LabMoney, LabPayroll;   // IsLab: the money held and the payroll, for the Auto rule
         public readonly List<CrewLabWant> LabWants = new List<CrewLabWant>();   // IsLab: what the available research still lacks
         public bool UnderConstruction;        // C6b: a construction site: nothing is hauled to or from it, it has no needs (see CrewJobBoard.Built)
+        public bool  Wears;                   // C6c: a built building that wears (CrewWear.Wears): a builder on Maintain may repair it
+        public float Condition = 100f;       // Wears: its condition, 0-100 (CrewCondition; 100 until it has one)
         public float BuildLeft;               // UnderConstruction: builder-seconds still to do (the builders' target list)
         public bool Running;                  // at least one worker of the building's role is posted on it
         public int  OutputCapacity;

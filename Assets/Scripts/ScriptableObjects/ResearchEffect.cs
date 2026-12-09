@@ -31,6 +31,8 @@ namespace MobileIdleBuilder
         SpallationStack,
         /// <summary>Physics lattice L4: decay stacks (cap 6).</summary>
         DecayStack,
+        /// <summary>Crew world (C6c): wear reduction, a fraction of the wear rate (Preventive Maintenance I-III: 0.2 each, so 20/40/60%, not compounded).</summary>
+        CrewWearReduction,
     }
 
     /// <summary>One effect of a research node. Values of the same type add up across unlocked research.</summary>
@@ -68,6 +70,8 @@ namespace MobileIdleBuilder
                 case ResearchEffectType.SpallationStack:
                 case ResearchEffectType.DecayStack:
                     return Loc.Ui("Stacks +{0} layer higher", (int)effect.value);
+                case ResearchEffectType.CrewWearReduction:
+                    return Loc.Ui("Buildings wear {0}% slower", Percent(effect.value));
                 default:
                     return effect.type + " " + effect.value.ToString(CultureInfo.InvariantCulture);
             }
