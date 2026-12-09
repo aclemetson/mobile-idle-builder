@@ -44,6 +44,44 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void SideBoxes_OneItemPerSide_EmptyBoxesShareTheRest()
+        {
+            var rules = new List<(int facing, int itemId)>();
+            PortFilterRules.FillEmptySides(rules, new[] { North, East, South });
+            Assert.AreEqual((1 << North) | (1 << East) | (1 << South), PortFilterRules.Sides(rules, Helium),
+                            "a new building: every side takes anything");
+
+            PortFilterRules.SetSide(rules, East, Helium);
+            Assert.AreEqual(1 << East, PortFilterRules.Sides(rules, Helium));
+            Assert.AreEqual((1 << North) | (1 << South), PortFilterRules.Sides(rules, Carbon), "the rest share the empty boxes");
+            Assert.AreEqual(Helium, PortFilterRules.BoxItem(rules, East, out int more));
+            Assert.AreEqual(0, more);
+            Assert.AreEqual(PortFilterRules.Everything, PortFilterRules.BoxItem(rules, North, out _));
+
+            PortFilterRules.SetSide(rules, East, Deuterium);
+            Assert.AreEqual((1 << North) | (1 << South), PortFilterRules.Sides(rules, Helium), "replaced, not added");
+
+            PortFilterRules.SetSide(rules, North, Carbon);
+            PortFilterRules.SetSide(rules, South, Carbon);
+            Assert.AreEqual(0, PortFilterRules.Sides(rules, Helium), "every side names something else: it waits");
+
+            PortFilterRules.SetSide(rules, South, PortFilterRules.Everything);
+            Assert.AreEqual(1 << South, PortFilterRules.Sides(rules, Helium), "emptied again");
+        }
+
+        [Test]
+        public void FillEmptySides_KeepsOlderRules_GivesUnnamedSidesAnEmptyBox()
+        {
+            // An older save: two items named East, everything else North, South never set.
+            var rules = new List<(int facing, int itemId)> { (East, Helium), (East, Carbon), (North, PortFilterRules.Everything) };
+            PortFilterRules.FillEmptySides(rules, new[] { North, East, South });
+            Assert.AreEqual(1 << East, PortFilterRules.Sides(rules, Carbon), "both older items still go East");
+            Assert.AreEqual((1 << North) | (1 << South), PortFilterRules.Sides(rules, Deuterium));
+            Assert.AreEqual(Helium, PortFilterRules.BoxItem(rules, East, out int more));
+            Assert.AreEqual(1, more, "the box shows +1 more");
+        }
+
+        [Test]
         public void FlattenAndParse_RoundTrip()
         {
             var rules = new List<(int, int)> { (East, Helium), (North, PortFilterRules.Everything) };

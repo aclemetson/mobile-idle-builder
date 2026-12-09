@@ -231,6 +231,7 @@ namespace MobileIdleBuilder
             grid.blockedOutputs = null;
             grid.atp = AtpFloating;
             grid.splits         = null;
+            grid.splitFilters   = null;
 
             // --- Buildings ---
             // The entropy sink IS persisted (its entry mirrors the live baked entity, and the idle
@@ -314,6 +315,7 @@ namespace MobileIdleBuilder
                 {
                     X = kv.Value.Cell.x, Y = kv.Value.Cell.y, Mask = split.Mask,
                     W0 = split.W0, W1 = split.W1, W2 = split.W2, W3 = split.W3,
+                    F0 = split.F0, F1 = split.F1, F2 = split.F2, F3 = split.F3,
                 });
                 for (int d = 0; d < 4; d++)
                 {
@@ -324,7 +326,8 @@ namespace MobileIdleBuilder
                         chainStarts.Add(branch);
                 }
             }
-            grid.splits = BeltSplitRules.Flatten(splitList);
+            grid.splits       = BeltSplitRules.Flatten(splitList);
+            grid.splitFilters = BeltSplitRules.FlattenFilters(splitList);
 
             foreach (var start in chainStarts)
             {
@@ -443,7 +446,7 @@ namespace MobileIdleBuilder
             if (living)
             {
                 grid.conveyors?.Clear();
-                grid.splits = grid.blockedOutputs = null;
+                grid.splits = grid.blockedOutputs = grid.splitFilters = null;
             }
 
             bool hasBuildings = grid.buildings?.Count > 0;
@@ -587,7 +590,7 @@ namespace MobileIdleBuilder
 
                 // Belt splits last: every branch belt exists now, so the split links into all of them.
                 if (grid.splits != null && grid.splits.Length >= BeltSplitRules.Stride)
-                    conveyorPlacer.ApplySplits(BeltSplitRules.Parse(grid.splits));
+                    conveyorPlacer.ApplySplits(BeltSplitRules.Parse(grid.splits, grid.splitFilters));
             }
 
             // --- Restore fields ---
