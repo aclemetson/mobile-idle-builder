@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
@@ -330,21 +331,19 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>
-        /// Filter (#321) or a building with assignable outputs (#322): its routing rules (saved ones, or
-        /// "everything goes straight through" for a new one). Straight through = the output facing the same
-        /// way items enter.
+        /// Filter (#321) or a building with assignable outputs (#322): its routing rules, one box per output side
+        /// (2026-12-08). Saved rules are kept; any output side without one gets an empty box (everything else),
+        /// so a new building sends anything out of every side that has a belt.
         /// </summary>
         private void AddFilterComponents(Entity entity, int[] portFilters, bool isFilter)
         {
             var rules = PortFilterRules.Parse(portFilters);
-            if (rules.Count == 0)
-            {
-                var ports = _em.GetBuffer<PlacedPortData>(entity, isReadOnly: true);
-                int inFacing = -1;
-                for (int i = 0; i < ports.Length && inFacing < 0; i++)
-                    if (ports[i].PortType == (int)PortType.Input) inFacing = ports[i].Facing;
-                if (inFacing >= 0) rules = PortFilterRules.Default(inFacing);
-            }
+            var ports = _em.GetBuffer<PlacedPortData>(entity, isReadOnly: true);
+            var outFacings = new List<int>(4);
+            for (int i = 0; i < ports.Length; i++)
+                if (ports[i].PortType == (int)PortType.Output && !outFacings.Contains(ports[i].Facing))
+                    outFacings.Add(ports[i].Facing);
+            PortFilterRules.FillEmptySides(rules, outFacings);
 
             // A Filter also moves items through itself and lists what it has seen; a building with assignable
             // outputs (the Decay Chamber, #322) only uses the per-side rules for its own products.

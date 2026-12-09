@@ -621,7 +621,7 @@ namespace MobileIdleBuilder
             {
                 bool on = BeltSplitRules.Has(valid, d);
                 split.SetWeight(d, on ? BeltSplitRules.ClampWeight(weights != null && d < weights.Count ? weights[d] : 1) : 0);
-                if (!on) split.SetCredit(d, 0);
+                if (!on) { split.SetCredit(d, 0); split.SetFilter(d, 0); }
             }
             if (_em.HasComponent<BeltSplit>(e)) _em.SetComponentData(e, split);
             else                                _em.AddComponentData(e, split);
@@ -634,6 +634,35 @@ namespace MobileIdleBuilder
             }
             ClearPlannedExits(e);
             RebuildTopology();
+            conveyorVisualizer?.RefreshAll();
+            return true;
+        }
+
+        /// <summary>The item filter on each side of the split at <paramref name="cell"/> (N, E, S, W; 0 = anything).</summary>
+        public int[] SplitFilters(Vector2Int cell)
+        {
+            var f = new int[4];
+            var e = SegmentAt(cell);
+            if (e == Entity.Null || !_em.HasComponent<BeltSplit>(e)) return f;
+            var split = _em.GetComponentData<BeltSplit>(e);
+            for (int d = 0; d < 4; d++) f[d] = BeltSplitRules.Has(split.Mask, d) ? split.Filter(d) : 0;
+            return f;
+        }
+
+        /// <summary>
+        /// Belt Filters: sends only <paramref name="itemId"/> out of side <paramref name="dir"/> of the split at
+        /// <paramref name="cell"/> (0 = anything). False when there is no split there or the side isn't one of its
+        /// outputs. Items already heading somewhere re-pick their exit under the new filters.
+        /// </summary>
+        public bool SetSplitFilter(Vector2Int cell, int dir, int itemId)
+        {
+            var e = SegmentAt(cell);
+            if (e == Entity.Null || !_em.HasComponent<BeltSplit>(e)) return false;
+            var split = _em.GetComponentData<BeltSplit>(e);
+            if (!BeltSplitRules.Has(split.Mask, dir)) return false;
+            split.SetFilter(dir, itemId);
+            _em.SetComponentData(e, split);
+            ClearPlannedExits(e);
             conveyorVisualizer?.RefreshAll();
             return true;
         }
@@ -664,7 +693,11 @@ namespace MobileIdleBuilder
                 if (!byCell.TryGetValue(s.Cell, out var sd) || BeltSplitRules.Count(sd.Mask) < BeltSplitRules.MinOutputs) continue;
                 var split = new BeltSplit { Mask = (byte)sd.Mask };
                 for (int d = 0; d < 4; d++)
-                    split.SetWeight(d, BeltSplitRules.Has(sd.Mask, d) ? BeltSplitRules.ClampWeight(sd.Weight(d)) : 0);
+                {
+                    bool on = BeltSplitRules.Has(sd.Mask, d);
+                    split.SetWeight(d, on ? BeltSplitRules.ClampWeight(sd.Weight(d)) : 0);
+                    split.SetFilter(d, on ? sd.Filter(d) : 0);
+                }
                 if (_em.HasComponent<BeltSplit>(entities[i])) _em.SetComponentData(entities[i], split);
                 else                                          _em.AddComponentData(entities[i], split);
                 if (!BeltSplitRules.Has(sd.Mask, s.ExitDir))
@@ -693,6 +726,7 @@ namespace MobileIdleBuilder
                 {
                     X = s.Cell.x, Y = s.Cell.y, Mask = split.Mask,
                     W0 = split.W0, W1 = split.W1, W2 = split.W2, W3 = split.W3,
+                    F0 = split.F0, F1 = split.F1, F2 = split.F2, F3 = split.F3,
                 });
             }
             entities.Dispose();

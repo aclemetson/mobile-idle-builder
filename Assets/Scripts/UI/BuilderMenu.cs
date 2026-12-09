@@ -19,13 +19,14 @@ namespace MobileIdleBuilder
         public const string PageClass = MenuTabs.PageClass;
         const string Prefix = "builder";
 
-        public static readonly string[] Tabs = { "harvest", "production", "logistics", "power", "special" };
+        // No Logistics tab since 2026-12-08: belt splits sort items (Belt Filters), so the Filter building is gone and
+        // the Cycle Filter (Storage) moved to Special.
+        public static readonly string[] Tabs = { "harvest", "production", "power", "special" };
 
         public static string TabLabel(string tab) => tab switch
         {
             "harvest"    => Loc.Ui("Harvest"),
             "production" => Loc.Ui("Production"),
-            "logistics"  => Loc.Ui("Logistics"),
             "power"      => Loc.Ui("Power"),
             "special"    => Loc.Ui("Special"),
             _            => tab,
@@ -35,15 +36,14 @@ namespace MobileIdleBuilder
         public static string TabButtonName(string tab) => MenuTabs.TabButtonName(Prefix, tab);
 
         /// <summary>
-        /// Which tab a building goes under: sinks are Special; splitters, filters and belts Logistics; generators
-        /// and relays Power; anything placed on a field or drawing from a source (harvesters, the Spring) Harvest;
-        /// everything else (the crafters) Production.
+        /// Which tab a building goes under: sinks and the Cycle Filter (Storage) are Special; generators and relays
+        /// Power; anything placed on a field or drawing from a source (harvesters, the Spring) Harvest; everything
+        /// else (the crafters) Production.
         /// </summary>
         public static string TabOf(BuildingSO b)
         {
-            if (b == null) return "logistics";
-            if (b.isEntropySink) return "special";
-            if (b.isItemFilter || b.isStorage) return "logistics";
+            if (b == null) return "production";
+            if (b.isEntropySink || b.isStorage || b.isItemFilter) return "special";
             if (b.isPowerSource || b.structureKind == BuildingStructureKind.PowerRelay) return "power";
             if (b.isSpring || b.structureKind == BuildingStructureKind.NucleonHarvester
                 || (b.compatibleFields != null && b.compatibleFields.Length > 0)) return "harvest";

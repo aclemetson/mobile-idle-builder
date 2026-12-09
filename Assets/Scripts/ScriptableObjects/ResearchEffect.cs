@@ -31,6 +31,20 @@ namespace MobileIdleBuilder
         SpallationStack,
         /// <summary>Physics lattice L4: decay stacks (cap 6).</summary>
         DecayStack,
+        /// <summary>Belt Filters (2026-12-08): the side boxes on a belt split can name an item. Any value above 0 unlocks.</summary>
+        BeltFilters,
+    }
+
+    /// <summary>Whether Belt Filters is researched (the side boxes on the belt split card work).</summary>
+    public static class BeltFilterGate
+    {
+        /// <summary>True once the Belt Filters research is done (this run).</summary>
+        public static bool Unlocked =>
+            ResearchService.Instance != null && ResearchService.Instance.GetEffectTotal(ResearchEffectType.BeltFilters) > 0f;
+
+        /// <summary>Tapping a box before the research.</summary>
+        public static string LockedMessage =>
+            Loc.Ui("Research Belt Filters (Improvements, after Neon Burning) to choose which item goes each way.");
     }
 
     /// <summary>One effect of a research node. Values of the same type add up across unlocked research.</summary>
@@ -68,6 +82,8 @@ namespace MobileIdleBuilder
                 case ResearchEffectType.SpallationStack:
                 case ResearchEffectType.DecayStack:
                     return Loc.Ui("Stacks +{0} layer higher", (int)effect.value);
+                case ResearchEffectType.BeltFilters:
+                    return Loc.Ui("Belt splits sort items");
                 default:
                     return effect.type + " " + effect.value.ToString(CultureInfo.InvariantCulture);
             }

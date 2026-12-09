@@ -1625,6 +1625,95 @@
     font-size: var(--font-size-sm);
 }
 
+/* Side box (Belt Filters, 2026-12-08): the item a side lets through; dashed-looking empty box = anything. Used on
+   the belt split card and the inspector of buildings with several outputs. SideItemPicker opens on tap. */
+.side-box {
+    min-width: 0;
+    width: 44px;
+    height: 44px;
+    margin: 0 4px;
+    padding: 2px;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 229, 255, 0.04);
+    border-color: var(--color-border);
+    border-width: 2px;
+    border-radius: var(--border-radius);
+    -unity-background-scale-mode: scale-to-fit;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+}
+
+.side-box--set {
+    background-color: rgba(0, 229, 255, 0.18);
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    -unity-font-style: bold;
+}
+
+.side-box--locked {
+    opacity: 0.45;
+}
+
+.side-box-row {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: var(--spacing-xs);
+}
+
+.side-box-row__name {
+    flex-grow: 1;
+    color: var(--color-text-primary);
+}
+
+.side-picker-card {
+    max-width: 480px;
+    max-height: 80%;
+}
+
+.side-picker-list {
+    flex-shrink: 1;
+    padding: 0 var(--spacing-md);
+}
+
+.side-picker-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.side-picker-item {
+    width: 30%;
+    min-width: 0;
+    height: 64px;
+    margin: 4px;
+    padding: 2px;
+    align-items: center;
+    justify-content: center;
+}
+
+.side-picker-item--on {
+    border-color: var(--color-primary);
+    background-color: rgba(0, 229, 255, 0.28);
+}
+
+.side-picker-item__icon {
+    width: 28px;
+    height: 28px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.side-picker-item__name {
+    font-size: var(--font-size-sm);
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+.side-picker-heading {
+    margin: var(--spacing-xs) 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+}
+
 /* Recipe cards (#812): three a row, scrolling down, like the Builder. RecipesPanelSubController lays the grid out
    with BuilderGrid (card width, gaps, side padding). Every card in a row is as tall as the tallest, so the craft
    buttons line up. On Elements the cards sit in the sub-pages; the Elements page just stacks them, full width. */
