@@ -49,6 +49,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems: []
   - id: bio_research
     hintText: Open Research and study the Biology Lab.
@@ -84,6 +85,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems: []
   - id: bio_grant
     hintText: 
@@ -119,6 +121,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 2500000
+    crewSites: 0
     rewardItems: []
   - id: bio_place_sugar
     hintText: Place a Sugar Pool on the glowing tile.
@@ -154,6 +157,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems: []
   - id: bio_harvest_sugar
     hintText: Place an Organic Harvester on the Sugar Pool.
@@ -189,6 +193,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems: []
   - id: bio_place_atp
     hintText: Place an ATP Spring on the glowing tile.
@@ -224,6 +229,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems: []
   - id: bio_harvest_atp
     hintText: Place an Organic Harvester on the ATP Spring.
@@ -259,6 +265,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems: []
   - id: bio_place_synth
     hintText: Place a Biosynthesizer on the glowing tile.
@@ -294,6 +301,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems:
     - itemId: 150
       quantity: 3
@@ -333,6 +341,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 2900000
+    crewSites: 0
     rewardItems: []
   - id: bio_research_proteins
     hintText: Open Research and study Proteins.
@@ -368,6 +377,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems: []
   - id: bio_place_peptides
     hintText: Place a Peptide Pool on the glowing tile.
@@ -403,6 +413,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems: []
   - id: bio_harvest_peptides
     hintText: Place an Organic Harvester on the Peptide Pool.
@@ -438,6 +449,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems: []
   - id: bio_place_synth_2
     hintText: Place a second Biosynthesizer on the glowing tile.
@@ -473,6 +485,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems: []
   - id: bio_set_protein
     hintText: Tap the new Biosynthesizer and set it to Protein.
@@ -508,6 +521,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems:
     - itemId: 219
       quantity: 3
@@ -547,6 +561,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 6000000
+    crewSites: 0
     rewardItems: []
   - id: bio_research_glycoproteins
     hintText: Open Research and study Glycoproteins.
@@ -582,6 +597,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems: []
   - id: bio_place_assembler
     hintText: Place a Cell Assembler on the glowing tile, between the Biosynthesizers.
@@ -617,6 +633,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems:
     - itemId: 219
       quantity: 3
@@ -657,6 +674,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems: []
   - id: bio_next
     hintText: 
@@ -692,5 +710,6 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems: []
   chapters: []

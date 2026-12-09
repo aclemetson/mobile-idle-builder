@@ -799,22 +799,16 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void CrewTutorial_NeedsNoBelt_ItAdvancesWhenATransporterIsHired()
+        public void CrewTutorial_NeedsNoBelt()
         {
             var flow = UnityEngine.Resources.Load<WorldDatabaseSO>("WorldDatabase").allWorlds
                                   .Single(w => w != null && w.id == WorldGate.Engineering).tutorialFlow;
             Assert.AreEqual("tutorial_metallurgy", flow.name);
             Assert.IsFalse(flow.steps.Any(s => s.advanceCondition != null && s.advanceCondition.type == ConditionType.ConveyorLinked),
                            "belts are refused in the crew world, so no step may wait for one");
-            var step = flow.steps.Single(s => s.id == "met_to_demon");
+            var step = flow.steps.Single(s => s.id == "met_hire_transporter");
             Assert.AreEqual(ConditionType.UiEvent, step.advanceCondition.type);
             Assert.AreEqual("crew_transporter_hired", step.advanceCondition.uiEventId);
-
-            var roster = new List<CrewWorkerSaveData> { new CrewWorkerSaveData { id = 1, role = "miner", level = 1 } };
-            Assert.IsFalse(CrewRules.HasRole(roster, "transporter"));
-            roster.Add(new CrewWorkerSaveData { id = 2, role = "transporter", level = 1 });
-            Assert.IsTrue(CrewRules.HasRole(roster, "transporter"));
-            Assert.IsFalse(CrewRules.HasRole(null, "transporter"));
         }
     }
 }

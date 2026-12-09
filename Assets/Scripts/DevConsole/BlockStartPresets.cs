@@ -233,6 +233,7 @@ namespace MobileIdleBuilder.Dev
             save.researchDeliveryKeys?.Clear();
             save.researchDeliveryValues?.Clear();
             save.researchIntrosSeen?.Clear();
+            save.crewHintsSeen?.Clear();
             save.researchIntroVersion = ResearchIntros.Version;
             MarkResearchedEarlier(save, save.unlockedResearch);
             WorldTasks.Migrate(save, tasks, isNewGame: false);

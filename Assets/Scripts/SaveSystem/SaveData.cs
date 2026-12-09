@@ -130,6 +130,8 @@ namespace MobileIdleBuilder
         // each plays once per save. researchIntroVersion 0 = not yet migrated (research done before it existed).
         public List<string> researchIntrosSeen        = new();
         public int          researchIntroVersion      = 0;
+        // Crew-world first-time hints already shown (C10a, CrewHints): hint dialogue ids. Survive prestige, so each shows once per save.
+        public List<string> crewHintsSeen             = new();
         // Ascension (2026-11-23, AscensionRules): survive prestige and Ascension.
         public int          ascensionCount            = 0;
         public long         megastructureMaterial     = 0;

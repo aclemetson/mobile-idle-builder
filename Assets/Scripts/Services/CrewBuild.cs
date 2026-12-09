@@ -26,6 +26,9 @@ namespace MobileIdleBuilder
         public static float WorkForPlacement(CrewConfig cfg, bool crewWorldLive, bool crewBuilding, bool baseBuilding, bool tutorialActive) =>
             crewWorldLive && crewBuilding && !baseBuilding && !tutorialActive ? Math.Max(0f, cfg.BuildWork) : 0f;
 
+        /// <summary>True when a tutorial step lets the player's placements be construction sites (its <c>crew_sites</c> flag, C10a). No step = no.</summary>
+        public static bool SitesAllowed(TutorialStepDef step) => step != null && step.crewSites;
+
         /// <summary>The role a building needs now: none (null) while it is a site, else its own. A site is staffed by nobody, so it works at 0.</summary>
         public static string Role(string role, bool underConstruction) => underConstruction ? null : role;
 

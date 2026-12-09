@@ -26,8 +26,11 @@ namespace MobileIdleBuilder
         /// </summary>
         public static bool Accepts(bool hotInput, bool itemHot, float heat) => !(hotInput && itemHot) || heat > 0f;
 
-        /// <summary>Tiles a second a transporter of <paramref name="level"/> walks: <c>crew_haul_speed</c> x its level units (a promotion speeds the walk).</summary>
-        public static float WalkSpeed(CrewConfig c, int level) => (c ?? CrewConfig.Default).HaulSpeed * CrewRules.Units(c ?? CrewConfig.Default, level);
+        /// <summary>The walk-speed multiplier of a transporter of <paramref name="level"/>: 1 + <c>crew_walk_bonus_per_level</c> per level above 1 (L1 1.0x, L2 1.25x, L3 1.5x).</summary>
+        public static float WalkFactor(CrewConfig c, int level) => 1f + Math.Max(0f, (c ?? CrewConfig.Default).WalkBonusPerLevel) * Math.Max(0, level - 1);
+
+        /// <summary>Tiles a second a transporter of <paramref name="level"/> walks: <c>crew_haul_speed</c> x <see cref="WalkFactor"/> (a promotion speeds the walk a little; the cart grows with the level units).</summary>
+        public static float WalkSpeed(CrewConfig c, int level) => (c ?? CrewConfig.Default).HaulSpeed * WalkFactor(c, level);
 
         /// <summary>Seconds a transporter of <paramref name="level"/> needs to walk <paramref name="tiles"/> tiles (infinite when it cannot move).</summary>
         public static float WalkSeconds(CrewConfig c, int level, float tiles)

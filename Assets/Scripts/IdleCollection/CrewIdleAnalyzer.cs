@@ -314,7 +314,7 @@ namespace MobileIdleBuilder
         // ── Heat (C7) ────────────────────────────────────────────────────────
 
         /// <summary>
-        /// The tiles a hot load can be carried at the transporters' average level (<c>crew_haul_speed</c> x the level units x <c>crew_heat_seconds</c>;
+        /// The tiles a hot load can be carried at the transporters' average level (<c>crew_haul_speed</c> x the walk factor of that level x <c>crew_heat_seconds</c>;
         /// level 1 when nobody is hired). Manhattan centre to centre, as the transport rule measures a trip.
         /// </summary>
         public static float HotRange(CrewConfig cfg, IReadOnlyList<CrewWorkerSaveData> roster)

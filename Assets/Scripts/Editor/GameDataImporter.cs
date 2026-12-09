@@ -337,6 +337,7 @@ namespace MobileIdleBuilder.Editor
             so.crewCap                            = data.crew_cap;
             so.crewWalkSpeed                      = data.crew_walk_speed;
             so.crewHaulSpeed                      = data.crew_haul_speed;
+            so.crewWalkBonusPerLevel              = data.crew_walk_bonus_per_level;
             so.crewCartCapacity                   = data.crew_cart_capacity;
             so.crewBufferUnits                    = data.crew_buffer_units;
             so.crewTruckTurnaround                = data.crew_truck_turnaround;
@@ -1041,6 +1042,7 @@ namespace MobileIdleBuilder.Editor
                     hintText  = s.hint,
                     isSubstep = s.is_substep,
                     rewardEntropy = s.reward_entropy,
+                    crewSites     = s.crew_sites,
                     rewardItems   = (s.reward_items ?? new()).ConvertAll(r => new ItemCountReq { itemId = r.item_id, quantity = r.quantity }),
                 };
 

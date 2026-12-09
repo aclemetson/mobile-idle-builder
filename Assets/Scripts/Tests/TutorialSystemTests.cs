@@ -330,6 +330,34 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(0, GetStepIndex(), "UiEvent steps must not advance from the ECS system");
         }
 
+        // ── BuildingBuilt (crew world, C10a) ──────────────────────────────────
+
+        private static TutorialStepDef BuildingBuiltStep(string id, int buildingType)
+            => new TutorialStepDef
+            {
+                id = id,
+                advanceCondition = new TutorialConditionDef
+                    { type = ConditionType.BuildingBuilt, minCount = 1, buildingType = buildingType },
+                onEnter = new TutorialOnEnter()
+            };
+
+        [Test]
+        public void BuildingBuilt_AConstructionSite_DoesNotAdvance_UntilItIsFinished()
+        {
+            MakeFlow(BuildingBuiltStep("build_roaster", buildingType: 9), PrestigeAvailableStep("next"));
+            SetStepIndex(0);
+            var site = CreateBuilding(9);
+            _em.AddComponentData(site, new UnderConstruction { WorkLeft = 10f, Total = 30f });
+            CreateBuilding(8);   // another type, finished
+
+            _world.Update();
+            Assert.AreEqual(0, GetStepIndex(), "a placed-but-unbuilt Roaster (and a finished other building) is not it");
+
+            _em.RemoveComponent<UnderConstruction>(site);
+            _world.Update();
+            Assert.AreEqual(1, GetStepIndex(), "the finished Roaster advances the step");
+        }
+
         // ── BuildingMin ───────────────────────────────────────────────────────
 
         [Test]

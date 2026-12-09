@@ -34,6 +34,7 @@ namespace MobileIdleBuilder
         public int   Cap              = 100;
         public float WalkSpeed        = 0.4f;   // tiles/s a site worker walks (C4a)
         public float HaulSpeed        = 0.2f;   // tiles/s a transporter walks (C4b)
+        public float WalkBonusPerLevel = 0.25f; // walk speed a promoted transporter gains per level above 1 (C10a)
         public int   CartCapacity     = 8;      // items a level-1 transporter carries (C4b)
         public int   BufferUnits      = 5;      // stock kept at a consumer before selling the rest (C4b)
         public float TruckTurnaround  = 60f;    // s a truck is away before it comes back with a new order (C5a)
@@ -92,6 +93,7 @@ namespace MobileIdleBuilder
             if (so.crewCap > 0)               c.Cap              = so.crewCap;
             if (so.crewWalkSpeed > 0f)        c.WalkSpeed        = so.crewWalkSpeed;
             if (so.crewHaulSpeed > 0f)        c.HaulSpeed        = so.crewHaulSpeed;
+            if (so.crewWalkBonusPerLevel >= 0f) c.WalkBonusPerLevel = so.crewWalkBonusPerLevel;
             if (so.crewCartCapacity > 0)      c.CartCapacity     = so.crewCartCapacity;
             if (so.crewBufferUnits > 0)       c.BufferUnits      = so.crewBufferUnits;
             if (so.crewTruckTurnaround > 0f)  c.TruckTurnaround  = so.crewTruckTurnaround;
