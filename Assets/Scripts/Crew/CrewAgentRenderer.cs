@@ -206,9 +206,9 @@ namespace MobileIdleBuilder.Crew
             {
                 float x0 = (s.X - 0.5f) * cs + post * cs * 0.5f, x1 = (s.X + s.W - 0.5f) * cs - post * cs * 0.5f;
                 float z0 = (s.Y - 0.5f) * cs + post * cs * 0.5f, z1 = (s.Y + s.H - 0.5f) * cs - post * cs * 0.5f;
-                foreach (float px in new[] { x0, x1 })
-                    foreach (float pz in new[] { z0, z1 })
-                        _scaffold.Add(Matrix4x4.TRS(new Vector3(px, height * 0.5f * cs, pz), Quaternion.identity, new Vector3(post, height, post) * cs));
+                for (int ix = 0; ix < 2; ix++)   // no new[] here: it ran every frame per site (C10c)
+                    for (int iz = 0; iz < 2; iz++)
+                        _scaffold.Add(Matrix4x4.TRS(new Vector3(ix == 0 ? x0 : x1, height * 0.5f * cs, iz == 0 ? z0 : z1), Quaternion.identity, new Vector3(post, height, post) * cs));
                 float top = height * cs, w = x1 - x0, d = z1 - z0, mx = (x0 + x1) * 0.5f, mz = (z0 + z1) * 0.5f;
                 _scaffold.Add(Matrix4x4.TRS(new Vector3(mx, top, z0), Quaternion.identity, new Vector3(w, post * cs, post * cs)));
                 _scaffold.Add(Matrix4x4.TRS(new Vector3(mx, top, z1), Quaternion.identity, new Vector3(w, post * cs, post * cs)));

@@ -4,7 +4,7 @@
 (its "where to look" table), `tasks/crew-c0-spike-results.md` (the spike's numbers, the phone estimate and the
 device checklist), `testing.md`.
 
-**Size:** M. **Suggested model:** Sonnet (audit + implement), Opus (review).
+**Status:** done 2026-12-09 (phase 1 audit + phase 2 fixes, benchmarks, `crew perf`). **Size:** M. **Suggested model:** Sonnet (audit + implement), Opus (review).
 **Branch:** `feat/c10c-crew-perf` from `origin/integration/engineering`, cut **after C10b merges** (the owner said go
 2026-12-09). The PR targets `integration/engineering`.
 

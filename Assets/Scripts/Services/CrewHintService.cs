@@ -32,6 +32,7 @@ namespace MobileIdleBuilder
             var save = SaveManager.Instance?.Current;
             var bridge = ECSLoadBridge.Instance;
             if (crew == null || save == null || bridge == null || !bridge.IsLoaded || !bridge.SaveApplied) return;
+            if (CrewHints.AllSeen(save)) return;   // C10c: nothing left to show, so no scans of the live world every second
             bool live = crew.IsLive;
             if (!live || TutorialRunning()) return;
 

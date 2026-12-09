@@ -12,16 +12,21 @@ namespace MobileIdleBuilder
     public static class CrewTutorial
     {
         public const string FirstSale = "crew_first_sale";
+        static readonly Dictionary<string, string> _roleOf = new Dictionary<string, string>();
         const string HiredPrefix = "crew_", HiredSuffix = "_hired";
 
         /// <summary>The role of a <c>crew_&lt;role&gt;_hired</c> event id; false for any other id.</summary>
         public static bool TryRoleOf(string eventId, out string role)
         {
             role = null;
-            if (string.IsNullOrEmpty(eventId) || !eventId.StartsWith(HiredPrefix) || !eventId.EndsWith(HiredSuffix)
-                || eventId.Length <= HiredPrefix.Length + HiredSuffix.Length) return false;
-            role = eventId.Substring(HiredPrefix.Length, eventId.Length - HiredPrefix.Length - HiredSuffix.Length);
-            return true;
+            if (string.IsNullOrEmpty(eventId)) return false;
+            // C10c: the overlay asks every frame while a crew step waits: cached per id, ordinal compares (no Substring, no culture lookup).
+            if (_roleOf.TryGetValue(eventId, out role)) return role != null;
+            if (!eventId.StartsWith(HiredPrefix, System.StringComparison.Ordinal) || !eventId.EndsWith(HiredSuffix, System.StringComparison.Ordinal)
+                || eventId.Length <= HiredPrefix.Length + HiredSuffix.Length) role = null;
+            else role = eventId.Substring(HiredPrefix.Length, eventId.Length - HiredPrefix.Length - HiredSuffix.Length);
+            _roleOf[eventId] = role;
+            return role != null;
         }
 
         /// <summary>True for an event this class evaluates (and the overlay therefore fires).</summary>
@@ -69,6 +74,13 @@ namespace MobileIdleBuilder
             Megastructure => s.DysonResearched,
             _ => false
         };
+
+        /// <summary>True when every hint is already in the save (the service then stops reading the live world for them).</summary>
+        public static bool AllSeen(SaveData save)
+        {
+            foreach (var id in All) if (!WasSeen(save, id)) return false;
+            return true;
+        }
 
         public static bool WasSeen(SaveData save, string id) => save?.crewHintsSeen != null && save.crewHintsSeen.Contains(id);
 

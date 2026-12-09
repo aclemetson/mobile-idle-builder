@@ -44,6 +44,8 @@ namespace MobileIdleBuilder.Dev
                 _ => SupplyNow());
             registry.Register("crew stage now", "Crew world: put the current Dyson Sphere stage's missing parts on the megastructure site and finish its work (the stage completes)",
                 _ => StageNow());
+            registry.Register("crew perf <n>", "Crew world: hire up to n workers of mixed roles at no cost and show the performance readout (frame ms avg/p95, crew ms, GC, flow-field rebuilds); 'crew perf off' hides it",
+                a => Perf(a[0]));
             registry.Register("crew ecosystems <n>", "Crew world: add Ecosystems to your inventory (Biology's stock) for the supply truck",
                 a => Ecosystems(a[0]));
         }
@@ -126,6 +128,18 @@ namespace MobileIdleBuilder.Dev
             var s = Svc();
             if (s == null) return "Error: CrewService is not running.";
             return s.DevFinishStage() ? "The current Dyson Sphere stage is up." : "Refused: the crew world is not live, no built megastructure site stands, or there is no stage to build (research Dyson Engineering, place the site and let the builders finish it).";
+        }
+
+        static string Perf(string text)
+        {
+            var s = Svc();
+            if (s == null) return "Error: CrewService is not running.";
+            if (text == "off") { CrewPerfOverlay.Hide(); return "Performance readout hidden."; }
+            if (!int.TryParse(text, out int n) || n <= 0) return "Error: <n> must be a whole number above 0 (or 'off').";
+            int size = s.DevPerfHire(n);
+            if (size < 0) return $"Refused: {CrewResult.NotLive}.";
+            CrewPerfOverlay.Show();
+            return $"{size} workers on the roster. The readout is on screen ('crew perf off' hides it). Add money with 'crew money' so payday does not strike them.";
         }
 
         static string Ecosystems(string text)

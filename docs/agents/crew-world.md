@@ -162,6 +162,7 @@ Editor and development builds (`CrewDevCommands`, `DevConsoleController`). `crew
 | `crew supply now` | bring the Ecosystem supply truck in |
 | `crew ecosystems <n>` | add Ecosystems to the player inventory (Biology's stock) |
 | `crew stage now` | put the current stage's missing parts on the site and finish its work |
+| `crew perf <n>` / `crew perf off` | grow the roster to n workers (mixed roles, no cost, no bed check, at most the crew cap) and show the performance readout over the live world (frame ms avg and p95 over 5 s, crew systems ms, GC KB/s, flow-field rebuilds/s); add money with `crew money` so payday does not strike them |
 | `crew test` / `crew test cancel` | boot the CrewSpike device test (100 walking workers, ~3 min) on the next launch / undo |
 | `engineering` | boot the Engineering sandbox scene (`EngineeringSandbox`, `EngSim`) on the next launch |
 | `visit world world_engineering` / `visit return` | enter the world fresh (unlocked, buildings cleared, tutorial from the start) / come back |
@@ -280,6 +281,36 @@ Chalcopyrite has no vein at the start: Base Metals unlocks a Chalcopyrite Vein s
 - **Lab goods timing**: the lab only wants a research's goods once its prerequisites are owned, so goods are never early; they hold each research up by 25-200 s (average about 70 s, about 16 min of an 11 h run, 2%). Recommendation: keep `crew_goods_start_at` 0.2; optionally let the lab ask for the next research's goods while its prerequisite is still running, which hides the wait.
 - **Entropy Surge** keeps 10% of net worth as money (at least $1): about $50 at 5 min, about $110 at 20 min, about $2,700 at 60 min.
 - **First sale**: a vein tap still counts (`CrewTutorial.IsMet`); nothing to change.
+
+## Performance (C10c, 2026-12-09)
+
+Measured in the Editor (Mono, safety checks on, so a phone's IL2CPP build differs; C0's guess is 5-8x slower per core on a low-end phone). Benchmarks: `CrewPerfTests` (category `Perf`; CI cannot exclude a category, so the class stays under about 2 s). They log `[Perf]` lines. Synthetic world: 100 workers (35 transporters, 5 builders, the rest posted), 40 buildings, 3 piles, the dock.
+
+| What | How often | Cost now (dev PC, Editor) | Grows with |
+|---|---|---|---|
+| Move system (Burst, parallel) | every frame | about 0.1 ms at 100 crew (C0: 0.2 ms at 200) | agents, cells (the bin job) |
+| Instanced worker drawing | every frame | about 0.1 ms, 10-25 draws | agents |
+| `CrewService.Update` bookkeeping (roster stamp, power coal, wear/truck accumulators) | every frame | under 0.05 ms | roster |
+| Hauler tick: snapshot of the buildings + `CrewHauler.Tick` + job board | 4 Hz | busy crew 1.7-1.9 ms (half of it the snapshot, 0.9 ms); all 30+ transporters idle 2.7-3.1 ms (was 3.4); job board `Plan` alone 0.6-0.7 ms (was 0.9) | buildings x needs, idle transporters, ECS reads |
+| `RefreshStaff` + power solve | 4 Hz and on roster change | power solve 0.05 ms; staffing was O(buildings x workers), now one pass over the roster | buildings, workers |
+| `TickWear`, `TickTrucks` | 2 Hz / 4 Hz | a building scan each | buildings |
+| Flow-field rebuild after one obstacle change (all fields stale) | on place / move / demolish / Grid Expansion | 22x22: 41 fields 3-5 ms in one thread (0.08-0.13 ms a field); 60x60: 29-34 ms (0.7-0.8 ms a field). The game rebuilds 2 a frame on Burst worker threads, so a phone sees about 20 frames of 1-2 fields | destinations x cells |
+| Crew panel (open only) | poll 4 Hz, rebuild on a roster change | rebuilds every worker row (hundreds of elements) | workers |
+| Jobs tab (open only) | 1 Hz | rebuilds the whole list | transporters |
+| Hint service | 1 Hz | one building scan until all five hints are seen, then nothing | buildings |
+
+**What C10c changed (no rule changes):** the hauler and its builder pass reuse their scratch collections instead of allocating about 20 per tick; the region labels are cached per `ObstacleVersion` (a whole-grid flood fill every tick before, 15 KB at 60x60); the job board's surplus order is a partition, not an `IndexOf` sort; the renderer no longer allocates 3 arrays per construction site per frame; `TickPowerPlants` no longer allocates a list per frame; staffing indexes the roster by post once; the Crew panel's `Key()` is O(workers) instead of O(workers^2) (`CrewRules.CanPromote` overload with the payroll passed in); truck and supply events fire `OnDockChanged` instead of `OnRosterChanged`, so the worker list stops rebuilding up to 4 times a second while the supply truck unloads; the crew tutorial's role parser is cached; hints stop scanning once all are seen.
+
+**Budget:** crew managed work under 1 ms a frame averaged, and the 4 Hz hauler tick under about 3 ms on the phone's target (30 fps = 33 ms; the tick lands in one frame out of 8). The owner's phone run (`crew perf 100`, the `perf-device` check) fills in the real numbers.
+
+**Recommendations left for later (bigger than a cheap fix):**
+- Pool the board snapshot: `CrewHaulBuilding.Read` allocates a `CrewBoardBuilding` with 8 collections per building per tick; reuse them per entity and update in place (or write only changes). It is half the hauler tick.
+- Move the hauler's needs and matching to Burst jobs, or run the board only when something changed (an output buffer, a worker going idle) instead of every 0.25 s.
+- Flow fields: invalidate only the fields a change can touch (region-limited), and cap the `SetBlocked` `Pending.Complete()` stalls to one per change, not one per cell.
+- Crew panel and Jobs tab: update rows in place instead of `Clear()` and rebuild; cap the Moving list.
+- `ResearchService.GetEffectTotal` (via `WearReduction`, 2 Hz) allocates a list and scans all research; cache by research revision.
+- `SaveManager.SaveLocal()` runs on the main thread after every finished construction site: time it with a large save.
+- The GC numbers in `CrewPerfTests` are Mono heap deltas and noisy (0.4-9 KB for the same tick); read the times, and use the `crew perf` GC figure on a device build.
 
 ## Placeholders still open
 

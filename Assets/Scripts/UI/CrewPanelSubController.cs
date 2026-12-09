@@ -30,6 +30,7 @@ namespace MobileIdleBuilder
         bool          _dirty;
         CrewService   _svc;
         readonly HashSet<int> _retrainOpen = new();
+        readonly StringBuilder _keyBuilder = new StringBuilder();
 
         public void Init(VisualElement root, HUDController hud)
         {
@@ -215,15 +216,17 @@ namespace MobileIdleBuilder
         /// <summary>Everything that changes the list's layout or a button's state.</summary>
         string Key()
         {
-            var sb = new StringBuilder();
             if (_svc == null) return "";
+            var sb = _keyBuilder; sb.Clear();
+            double money = _svc.Money, payroll = _svc.Payroll;   // once, not per worker (C10c)
+            var cfg = _svc.Config;
             sb.Append(_svc.Beds).Append('|');
             foreach (var def in _svc.Config.Roles)
                 if (def.hireable) sb.Append((int)_svc.CanHire(def.id)).Append(',');
             sb.Append('|');
             foreach (var w in _svc.Roster)
                 sb.Append(w.id).Append(w.role).Append(w.level).Append(w.postPosKey).Append(w.striking ? 'S' : 's')
-                  .Append(w.buildMode).Append((int)_svc.CanPromote(w.id)).Append(_retrainOpen.Contains(w.id) ? 'R' : 'r').Append(';');
+                  .Append(w.buildMode).Append((int)CrewRules.CanPromote(cfg, w, payroll, money)).Append(_retrainOpen.Contains(w.id) ? 'R' : 'r').Append(';');
             return sb.ToString();
         }
 
