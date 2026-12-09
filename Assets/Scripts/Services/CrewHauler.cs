@@ -146,6 +146,12 @@ namespace MobileIdleBuilder
         readonly CrewAgentSync _sync;
         CrewConfig _cfg = CrewConfig.Default;
 
+        /// <summary>
+        /// C5b: what a drop at the lab does: (ECS item id, quantity) to the research deliveries, returning how many counted.
+        /// <see cref="CrewService"/> sets it; a drop with none set is not kept.
+        /// </summary>
+        public Func<int, int, long> LabDrop;
+
         /// <summary>Hauls started by the last tick (readout and tests).</summary>
         public int LastStarted { get; private set; }
 
@@ -306,6 +312,14 @@ namespace MobileIdleBuilder
         void Deliver(CrewHaulBuilding b, int item, int qty)
         {
             if (qty <= 0) return;
+            if (b.Board.IsLab)
+            {
+                // The lab keeps nothing: the goods go into the research's delivery progress, as a Demon batch does for a pack. What the
+                // research no longer needs (it started meanwhile) is not kept, as for a pack.
+                long counted = LabDrop != null ? LabDrop(item, qty) : 0;
+                if (counted < qty) GameLogger.Info($"[Crew] the lab took {counted} of {qty} x item {item}: the rest is not needed.");
+                return;
+            }
             if (b.Board.IsPile)
             {
                 SlotBufferUtils.AddToOutputBuffer(_em.GetBuffer<BuildingOutputSlot>(b.Entity), item, qty);

@@ -6,7 +6,7 @@ namespace MobileIdleBuilder
 {
     /// <summary>
     /// Base buildings (C5a): buildings a site always has at a fixed cell (<see cref="SiteSO.baseBuildings"/>, game_data
-    /// <c>base_buildings</c>), today the crew world's truck dock. They are free, are not in the build menu
+    /// <c>base_buildings</c>), today the crew world's truck dock and research lab. They are free, are not in the build menu
     /// (<see cref="BuildingSO.baseOnly"/>), are added on every grid load when missing, and can't be moved or demolished. Pure rules, so the
     /// tests need no scene; <see cref="GridSaveService"/> places them and the deconstruct and move controllers refuse them.
     /// </summary>
@@ -47,6 +47,8 @@ namespace MobileIdleBuilder
         public static bool CanMove(BuildingSO building) => building == null || !building.baseOnly;
 
         /// <summary>The refusal shown when the player tries to move or demolish a base building.</summary>
-        public static string RefusalText() => Loc.Ui("The truck dock can't be moved or removed.");
+        public static string RefusalText(BuildingSO building = null) =>
+            building != null && building.id == CrewService.LabId ? Loc.Ui("The research lab can't be moved or removed.")
+                                                                 : Loc.Ui("The truck dock can't be moved or removed.");
     }
 }

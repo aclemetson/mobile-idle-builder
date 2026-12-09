@@ -369,7 +369,7 @@ namespace MobileIdleBuilder
             // A base building (the truck dock, C5a) stays at its fixed cell.
             if (!BaseBuildingRules.CanMove(building))
             {
-                InventoryPopupController.NotifyWarning(BaseBuildingRules.RefusalText());
+                InventoryPopupController.NotifyWarning(BaseBuildingRules.RefusalText(building));
                 return false;
             }
 

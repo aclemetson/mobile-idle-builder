@@ -108,6 +108,12 @@ namespace MobileIdleBuilder
         public int crewLoadersPerBay = 2;
         [Tooltip("Items a storage pile holds, in any mix.")]
         public int crewPileCapacity = 100;
+
+        [Header("Crew research goods (C5b)")]
+        [Tooltip("A crew research's goods are worth this share of its money cost (at the item's base value, no depth bonus).")]
+        public float crewGoodsShare = 0.1f;
+        [Tooltip("Lab mode Auto hauls a research's goods once money >= this x its money cost + 2 paydays.")]
+        public float crewGoodsStartAt = 0.2f;
         [Tooltip("The roles: salary per minute at level 1, and whether they can be hired yet (game_data crew_roles).")]
         public CrewRoleDef[] crewRoles = System.Array.Empty<CrewRoleDef>();
 

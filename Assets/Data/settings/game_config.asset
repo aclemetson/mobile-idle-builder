@@ -55,6 +55,8 @@ MonoBehaviour:
   crewOrderPremium: 0.1
   crewLoadersPerBay: 2
   crewPileCapacity: 100
+  crewGoodsShare: 0.1
+  crewGoodsStartAt: 0.2
   crewRoles:
   - id: miner
     salary: 15

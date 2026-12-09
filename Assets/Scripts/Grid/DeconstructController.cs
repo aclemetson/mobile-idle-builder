@@ -245,7 +245,7 @@ namespace MobileIdleBuilder
             // A base building (the truck dock, C5a) is never demolished.
             if (!BaseBuildingRules.CanRemove(so))
             {
-                InventoryPopupController.NotifyWarning(BaseBuildingRules.RefusalText());
+                InventoryPopupController.NotifyWarning(BaseBuildingRules.RefusalText(so));
                 ClearHover();
                 return;
             }

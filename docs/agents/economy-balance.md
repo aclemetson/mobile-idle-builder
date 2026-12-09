@@ -350,3 +350,39 @@ Findings from the full earning re-evaluation. These are the things most likely t
 **Value readouts and Statistics.** Item price is fixed (`ItemValue.PricePerItem` = `SurplusSale.DemonPrice`); output bonuses (megastructure `OutputMult`) raise quantity, not price, so the readouts scale "per craft" and "per second" but not "worth each". The Statistics panel's **stored in buildings** row is `PlayerProgressData.StoredItemValue` (items in building inputs, craft staging and outputs at the Demon price): a number that keeps climbing points at a bottleneck downstream. Its **automation income** is entropy per second actually earned by automation (Demon sink, belt surplus sales, escaping byproducts) averaged over the last 60 s; "if you go idle" is that rate x `GetEffectiveCollectionRate` (base 20%, + `idle_collection_rate`) x the ad boost (1.5x). `quantum_yield` (`PrestigeData.OutputMultiplier`) is folded into the idle snapshot alongside `prestigeSpeedMultiplier`.
 
 **One crew world (C2a, 2026-12-08):** Metallurgy and Engineering are one world, Engineering. The shop tracks `furnace_heat` (+15% craft speed) and `precision` (+10% output) both belong to it and stack, so a late Engineering building gets both; the model (`prestige_plan.py` world code 4) multiplies them. Their numbers are not rebalanced: **C10 settles them** (and the money economy of C2). The prestige plan's run table is unchanged by the merge (same 42 runs, 91.5 days with ads).
+
+## Crew research goods (C5b, 2026-12-08)
+
+A crew research needs goods hauled to the lab as well as its money. The goods are the newest product the research before it unlocked, so every research proves the last chain works. They are the research's existing `deliveries` field (the Physics pack system: same `ResearchDeliveries` progress, same `DeliveriesMet` gate in `CanPurchase`); `scripts/crew_money.py` writes them and `--check` guards them.
+
+| Rule | Value |
+|---|---|
+| Quantity | `ceil(crew_goods_share 0.1 x money_cost / (item base_sell_value / crew_money_scale))`: the item's base value, no depth bonus (the sim's `goods_qty`) |
+| Lab | `crew_lab`, free, 2x2, base building on `site_foundry` at (14, 6) (cells x14-15, y6-7; the dock is x14-16, y3-4); no workers, no recipe, cannot be moved or demolished |
+| Wanted | the goods of every crew research that is available (prerequisites owned, not owned, not running) and not fully delivered |
+| Auto (default) | haul once money >= `crew_goods_start_at` 0.2 x the research's money cost + 2 x payroll (EngSim `DeliverGoods`) |
+| Now / Hold | Now always hauls, Hold never does; run-scoped, saved in `currentRun.crewLabMode` |
+| Priority | lab needs are `PrioLab` 0, before building inputs (3), truck orders (4) and surplus (5); sources are building outputs and piles; sphere holds do not apply |
+| Surplus | goods a research no longer needs when the transporter arrives are not kept (the pack code ignores extras too) |
+| Prestige | the research is run-scoped, so its delivery progress is cleared on prestige (`ResearchDeliveries.ResetCrew`, crew research only); Physics packs keep theirs |
+
+Pay order: goods first, then the player buys the research (money), then the timer runs. The sim starts the timer when both are in; the game keeps the delivery progress as a gate (nothing is spent from it) and charges the money when the player buys, so the time is the same. This differs from the Physics packs only in where the goods go (the lab, not the Demon).
+
+| Research | Money cost | Goods | Quantity |
+|---|---|---|---|
+| Base Metal Ores (`base_metals`) | $58,300 | Hematite (`hematite`) | 168 |
+| Roasting (`roasting`) | $58,300 | Chalcopyrite (`chalcopyrite`) | 80 |
+| Steelmaking (`steelmaking`) | $61,700 | Iron Oxide (`iron_oxide`) | 39 |
+| Electrolysis (`electrolysis`) | $61,700 | Steel (`steel`) | 8 |
+| Light Alloys (`light_alloys`) | $104,000 | Aluminium Ingot (`aluminium_ingot`) | 28 |
+| Semiconductors (`semiconductors`) | $260,000 | Titanium Alloy (`titanium_alloy`) | 15 |
+| Superconductors (`superconductors`) | $281,000 | Semiconductor Wafer (`semiconductor_wafer`) | 14 |
+| Metamaterials (`metamaterials`) | $366,000 | Superconductor (`superconductor`) | 7 |
+| Circuitry (`circuitry`) | $973,000 | Metamaterial (`metamaterial`) | 4 |
+| Plasma Containment (`containment`) | $973,000 | Quantum Processor (`quantum_processor`) | 2 |
+| Orbital Structures (`structures`) | $1,330,000 | Plasma Containment Ring (`plasma_containment_ring`) | 3 |
+| Antimatter (`antimatter`) | $1,370,000 | Orbital Frame (`orbital_frame`) | 2 |
+| Gravitics (`gravitics`) | $1,830,000 | Antimatter Cell (`antimatter_cell`) | 2 |
+| Dyson Engineering (`dyson_engineering`) | $4,180,000 | Graviton Lens (`graviton_lens`) | 2 |
+
+Worked example: Base Metals costs $58,300. Hematite's base value is 3,480,000 e = $34.80 at `crew_money_scale` 100,000, so 10% of $58,300 = $5,830 buys ceil(5,830 / 34.8) = 168 hematite. On Auto the lab starts asking once money reaches 0.2 x $58,300 + 2 x payroll = $11,660 + 2 x payroll.

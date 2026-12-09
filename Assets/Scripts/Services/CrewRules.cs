@@ -43,6 +43,7 @@ namespace MobileIdleBuilder
         public float OrderPremium     = 0.1f;   // order pay = qty x money_value x (1 + this x chain depth)
         public int   LoadersPerBay    = 2;      // bays = min(4, 1 + loaders / this)
         public int   PileCapacity     = 100;    // items a storage pile holds, in any mix
+        public float GoodsStartAt     = 0.2f;   // Auto lab mode: haul a research's goods once money >= this x its money cost + 2 paydays (C5b)
         public float VeinPrice        = 0.8f;   // share of money_value the dock's spot sale pays (crew_vein_price)
         public CrewRoleDef[] Roles    = DefaultRoles();
 
@@ -84,6 +85,7 @@ namespace MobileIdleBuilder
             if (so.crewOrderPremium > 0f)     c.OrderPremium     = so.crewOrderPremium;
             if (so.crewLoadersPerBay > 0)     c.LoadersPerBay    = so.crewLoadersPerBay;
             if (so.crewPileCapacity > 0)      c.PileCapacity     = so.crewPileCapacity;
+            if (so.crewGoodsStartAt > 0f)     c.GoodsStartAt     = so.crewGoodsStartAt;
             if (so.crewVeinPrice > 0f)        c.VeinPrice        = so.crewVeinPrice;
             if (so.crewRoles != null && so.crewRoles.Length > 0) c.Roles = so.crewRoles;
             return c;
