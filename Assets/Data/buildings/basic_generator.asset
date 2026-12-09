@@ -57,6 +57,8 @@ MonoBehaviour:
   world: world_physics
   entropyCost: 150
   moneyCost: 0
+  crewRole: 
+  baseOnly: 0
   baseMaxOutputItems: 0
   baseMaxInputItemsPerSlot: 0
   upgradeLevels:

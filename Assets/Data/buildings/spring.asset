@@ -61,6 +61,8 @@ MonoBehaviour:
   world: world_chemistry
   entropyCost: 2000
   moneyCost: 0
+  crewRole: 
+  baseOnly: 0
   baseMaxOutputItems: 0
   baseMaxInputItemsPerSlot: 0
   upgradeLevels: []

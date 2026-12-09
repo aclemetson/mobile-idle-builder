@@ -49,6 +49,13 @@ namespace MobileIdleBuilder.Crew
         readonly Dictionary<int, List<Matrix4x4>> _loadMatrices = new Dictionary<int, List<Matrix4x4>>();
         readonly Dictionary<int, MaterialPropertyBlock> _loadBlocks = new Dictionary<int, MaterialPropertyBlock>();
 
+        // C5a: a parked truck is a simple box per occupied dock bay, tinted by the item it is loading (the real art comes later).
+        readonly List<CrewService.ParkedTruck> _parked = new List<CrewService.ParkedTruck>();
+        readonly Dictionary<int, List<Matrix4x4>> _truckMatrices = new Dictionary<int, List<Matrix4x4>>();
+
+        /// <summary>Trucks drawn last frame (readout and tests).</summary>
+        public int LastTrucksDrawn { get; private set; }
+
         /// <summary>Workers drawn last frame (readout and tests).</summary>
         public int LastDrawn { get; private set; }
 
@@ -103,6 +110,7 @@ namespace MobileIdleBuilder.Crew
                 _query = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<CrewAgent>(), ComponentType.ReadOnly<CrewWorkerRef>(),
                                                                ComponentType.ReadOnly<CrewHaul>());
             }
+            DrawTrucks(cam);
             if (_query.IsEmpty) return;
 
             using var agents = _query.ToComponentDataArray<CrewAgent>(Allocator.Temp);
@@ -157,6 +165,42 @@ namespace MobileIdleBuilder.Crew
             Draw(cam, _glyph, _glyphMatrices, _glyphBlock, bounds);
             Draw(cam, _sign, _signMatrices, _signBlock, bounds);
             LastDrawn = agents.Length;
+        }
+
+        // One box per waiting truck, inside the dock's footprint: bays are laid out two across and two deep. Away trucks are not drawn.
+        void DrawTrucks(Camera cam)
+        {
+            LastTrucksDrawn = 0;
+            var svc = CrewService.Instance;
+            if (svc == null) return;
+            svc.GetParkedTrucks(_parked);
+            foreach (var l in _truckMatrices.Values) l.Clear();
+            if (_parked.Count == 0) return;
+
+            float cs = _grid.CellSize;
+            foreach (var t in _parked)
+            {
+                float px = t.DockX + t.DockW * (0.25f + 0.5f * (t.Bay % 2));
+                float py = t.DockY + t.DockH * (0.25f + 0.5f * ((t.Bay / 2) % 2));
+                var pos = new Vector3((px - 0.5f) * cs, 0.22f * cs, (py - 0.5f) * cs);
+                if (!_truckMatrices.TryGetValue(t.Item, out var list)) _truckMatrices[t.Item] = list = new List<Matrix4x4>();
+                list.Add(Matrix4x4.TRS(pos, Quaternion.identity, new Vector3(t.DockW * 0.38f, 0.44f, t.DockH * 0.38f) * cs));
+                LastTrucksDrawn++;
+            }
+            var bounds = new Bounds(new Vector3((_grid.Width - 1) * cs * 0.5f, 0.5f * cs, (_grid.Height - 1) * cs * 0.5f),
+                                    new Vector3(_grid.Width * cs + 2f, 4f * cs, _grid.Height * cs + 2f));
+            foreach (var kv in _truckMatrices)
+            {
+                if (kv.Value.Count == 0) continue;
+                if (!_loadBlocks.TryGetValue(kv.Key, out var block))
+                {
+                    block = new MaterialPropertyBlock();
+                    block.SetColor("_BaseColor", kv.Key >= 0 ? ItemColors.For(kv.Key) : new Color(0.6f, 0.6f, 0.6f));
+                    block.SetFloat("_Ambient", 0.8f);
+                    _loadBlocks[kv.Key] = block;
+                }
+                Draw(cam, _sign, kv.Value, block, bounds);
+            }
         }
 
         void Draw(Camera cam, Mesh mesh, List<Matrix4x4> matrices, MaterialPropertyBlock block, Bounds bounds)

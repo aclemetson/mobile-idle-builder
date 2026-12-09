@@ -92,6 +92,22 @@ namespace MobileIdleBuilder
         public int crewCartCapacity = 8;
         [Tooltip("Stock the job board keeps at a crew consumer per input (at least twice the recipe quantity); the rest of a building's output is sold (C4b).")]
         public int crewBufferUnits = 5;
+
+        [Header("Crew trucks (C5a)")]
+        [Tooltip("Seconds a truck is away before it comes back with a new order.")]
+        public float crewTruckTurnaround = 60f;
+        [Tooltip("Items in one truck order.")]
+        public int crewOrderSize = 20;
+        [Tooltip("A truck orders products within this many chain steps of the newest unlocked one.")]
+        public int crewOrderSpan = 2;
+        [Tooltip("Items per second a level-1 loader loads.")]
+        public float crewLoadRate = 0.5f;
+        [Tooltip("An order pays qty x money_value x (1 + this x chain depth).")]
+        public float crewOrderPremium = 0.1f;
+        [Tooltip("Truck bays = min(4, 1 + loaders / this).")]
+        public int crewLoadersPerBay = 2;
+        [Tooltip("Items a storage pile holds, in any mix.")]
+        public int crewPileCapacity = 100;
         [Tooltip("The roles: salary per minute at level 1, and whether they can be hired yet (game_data crew_roles).")]
         public CrewRoleDef[] crewRoles = System.Array.Empty<CrewRoleDef>();
 

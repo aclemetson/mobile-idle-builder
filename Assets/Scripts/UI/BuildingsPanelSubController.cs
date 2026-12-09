@@ -173,6 +173,9 @@ namespace MobileIdleBuilder
                     var bso = entry.building;
                     if (bso != null && !WorldGate.BuildingInWorld(bso, activeWorldId)) continue;
 
+                    // The truck dock comes with the site: it is never built from the menu (C5a).
+                    if (bso != null && bso.baseOnly) continue;
+
                     // Skip buildings whose required research has not been purchased yet
                     if (bso != null && !BuildingUnlocks.IsUnlocked(bso, research))
                         continue;

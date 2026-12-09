@@ -242,6 +242,14 @@ namespace MobileIdleBuilder
             var so = FindBuildingSO(bd.BuildingType);
             string name = so != null && !string.IsNullOrEmpty(so.DisplayName) ? so.DisplayName : Loc.Ui("this building");
 
+            // A base building (the truck dock, C5a) is never demolished.
+            if (!BaseBuildingRules.CanRemove(so))
+            {
+                InventoryPopupController.NotifyWarning(BaseBuildingRules.RefusalText());
+                ClearHover();
+                return;
+            }
+
             // Crew quarters hold the beds: it can't go while the crew would be left without a bed (C2c).
             if (so != null && so.id == CrewService.QuartersId && CrewService.Instance != null && !CrewService.Instance.CanRemoveQuarters())
             {

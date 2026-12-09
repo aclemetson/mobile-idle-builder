@@ -198,6 +198,21 @@ namespace MobileIdleBuilder
         public int priority;   // CrewPriority: 1 = High, 2 = Off (Normal is never stored)
     }
 
+    /// <summary>
+    /// One truck bay's state (C5a, <see cref="CrewTrucks"/>): the seconds until the truck is back (0 = waiting at the dock), its
+    /// order (item string id, quantity, loaded so far) and the load accumulator. Run-scoped, in <c>currentRun.crewTrucks</c>.
+    /// </summary>
+    [Serializable]
+    public class CrewTruckSaveData
+    {
+        public int    bay;
+        public float  away;
+        public string item = "";
+        public int    qty;
+        public int    loaded;
+        public float  loadAcc;
+    }
+
     [Serializable]
     public class CurrentRunData
     {
@@ -216,6 +231,9 @@ namespace MobileIdleBuilder
         public float  paydayTimer;
         // Hauling priorities of the crew buildings (C4c): only High and Off are stored. Run-scoped; absent in older saves = all Normal.
         public List<CrewPriorityEntry> crewPriorities = new();
+        // Truck orders at the crew world's dock (C5a): one entry per bay, and the seeded order RNG's state (0 = not started).
+        public List<CrewTruckSaveData> crewTrucks = new();
+        public uint crewTruckRng;
         public long  totalEntropyDiscounted;   // list price minus price paid; net worth counts purchases at list price
         public double baseNetWorth;
         public int    freeResearchUsed;            // research this run that skipped its timer (Free Research, #491)

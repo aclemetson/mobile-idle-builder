@@ -20,6 +20,7 @@ MonoBehaviour:
   - field: {fileID: 11400000, guid: 80a28b674b14e9c479c94446fc664307, type: 2}
     densityMultiplier: 0
   baseFields: []
+  baseBuildings: []
   hasCrewSpawn: 0
   crewSpawn: {x: 0, y: 0}
   startingBuildings: []

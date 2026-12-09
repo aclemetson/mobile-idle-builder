@@ -3054,6 +3054,11 @@
     border-color: var(--color-danger);
 }
 
+.crew-job-badge--truck {
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
 .crew-job-warn {
     color: var(--color-danger);
 }

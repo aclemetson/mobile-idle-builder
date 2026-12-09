@@ -48,6 +48,13 @@ MonoBehaviour:
   crewHaulSpeed: 0.2
   crewCartCapacity: 8
   crewBufferUnits: 5
+  crewTruckTurnaround: 60
+  crewOrderSize: 20
+  crewOrderSpan: 2
+  crewLoadRate: 0.5
+  crewOrderPremium: 0.1
+  crewLoadersPerBay: 2
+  crewPileCapacity: 100
   crewRoles:
   - id: miner
     salary: 15
@@ -66,7 +73,7 @@ MonoBehaviour:
     hireable: 1
   - id: loader
     salary: 10
-    hireable: 0
+    hireable: 1
   - id: builder
     salary: 12
     hireable: 0

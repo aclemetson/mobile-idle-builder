@@ -73,11 +73,11 @@ namespace MobileIdleBuilder.Tests
         // ── Hiring ───────────────────────────────────────────────────────────
 
         [Test]
-        public void CanHire_OnlyMinerSmelterForgerTransporter()
+        public void CanHire_OnlyMinerSmelterForgerTransporterLoader()
         {
-            foreach (var role in new[] { "miner", "smelter", "forger", "transporter" })
+            foreach (var role in new[] { "miner", "smelter", "forger", "transporter", "loader" })
                 Assert.AreEqual(CrewResult.Ok, CrewRules.CanHire(C, Roster(), 0, 2000, role), role);
-            foreach (var role in new[] { "operator", "loader", "builder" })
+            foreach (var role in new[] { "operator", "builder" })
                 Assert.AreEqual(CrewResult.NotHireable, CrewRules.CanHire(C, Roster(), 0, 2000, role), role);
             Assert.AreEqual(CrewResult.UnknownRole, CrewRules.CanHire(C, Roster(), 0, 2000, "wizard"));
         }
@@ -447,12 +447,12 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void Config_FourHireableRoles_AndTheBriefsNumbers()
+        public void Config_FiveHireableRoles_AndTheBriefsNumbers()
         {
             var so = FindConfig();
             var cfg = CrewConfig.From(so);
             Assert.AreEqual(7, cfg.Roles.Length);
-            CollectionAssert.AreEquivalent(new[] { "miner", "smelter", "forger", "transporter" }, cfg.Roles.Where(r => r.hireable).Select(r => r.id).ToArray());
+            CollectionAssert.AreEquivalent(new[] { "miner", "smelter", "forger", "transporter", "loader" }, cfg.Roles.Where(r => r.hireable).Select(r => r.id).ToArray());
             var d = CrewConfig.Default;
             Assert.AreEqual(d.PaydaySeconds, cfg.PaydaySeconds);
             Assert.AreEqual(d.SalaryGrowth, cfg.SalaryGrowth);

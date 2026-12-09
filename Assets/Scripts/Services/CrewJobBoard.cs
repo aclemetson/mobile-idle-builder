@@ -26,15 +26,20 @@ namespace MobileIdleBuilder
         public int  Key;                      // anchor key (x * 10000 + y)
         public int  SpotX, SpotY;             // the work spot cell
         public bool HasSpot = true;           // false: every neighbour is blocked, nothing can be hauled to or from it
-        public bool IsDemon;                  // Maxwell's Demon: the surplus sink, never a source or a consumer
+        public bool IsDemon;                  // Maxwell's Demon: a legacy surplus sink (off in the crew world since C5a), never a source or a consumer
+        public bool IsDock;                   // C5a: the truck dock: wants what the waiting trucks order, takes surplus when no pile has room
+        public bool IsPile;                   // C5a: a storage pile: holds any mix up to PileCapacity, a source for needs and orders, a surplus destination
+        public int  PileCapacity;             // IsPile: items it holds in all (output stock plus incoming reservations count against it)
         public bool Running;                  // at least one worker of the building's role is posted on it
         public int  OutputCapacity;
         public CrewPriority Priority;         // C4c; the Demon is always Normal whatever this says (see EffectivePriority)
-        public CrewPriority EffectivePriority => IsDemon ? CrewPriority.Normal : Priority;
+        public CrewPriority EffectivePriority => IsDemon || IsDock ? CrewPriority.Normal : Priority;   // the Demon and the dock are always Normal
         public readonly List<CrewBoardInput> Inputs = new List<CrewBoardInput>();
         public readonly Dictionary<int, int> Out      = new Dictionary<int, int>();   // item -> quantity in the output buffer
         public readonly Dictionary<int, int> Outgoing = new Dictionary<int, int>();   // reserved to leave (not picked up yet)
         public readonly Dictionary<int, int> Incoming = new Dictionary<int, int>();   // reserved to arrive
+        public readonly Dictionary<int, int> DockStock = new Dictionary<int, int>();  // IsDock: goods at the dock (the loaders load from it)
+        public readonly Dictionary<int, int> Orders    = new Dictionary<int, int>();  // IsDock: item -> what the waiting trucks still want loaded
     }
 
     /// <summary>An idle transporter: where it stands (cell) and its level (the cart).</summary>
@@ -73,7 +78,7 @@ namespace MobileIdleBuilder
     /// </summary>
     public static class CrewJobBoard
     {
-        public const int PrioInput = 3, PrioSurplus = 5;   // EngSim's priority numbers (lab, site, coal and orders come with C5)
+        public const int PrioInput = 3, PrioOrder = 4, PrioSurplus = 5;   // EngSim's priority numbers (lab, site and coal come with C5b)
         public const int Unreachable = int.MaxValue;
 
         /// <summary>Items a worker of <paramref name="level"/> carries per trip.</summary>
@@ -92,6 +97,7 @@ namespace MobileIdleBuilder
             public int Item;
             public int Wanted;      // still to be booked (after the incoming reservations)
             public int OnTheWay;    // reserved to arrive
+            public bool IsOrder;    // C5a: a waiting truck's order at the dock (the Jobs view's truck badge)
         }
 
         // Priority rank: High before Normal (Off buildings are filtered out before ranking).
@@ -111,6 +117,19 @@ namespace MobileIdleBuilder
                     if (qty > 0) needs.Add(new Need { To = b, Item = inp.Item, Qty = qty, Priority = PrioInput, Order = order++ });
                 }
             }
+            // The dock wants what the waiting trucks order (EngSim: PrioOrder): quantity left - at the dock - already on its way.
+            foreach (var b in buildings)
+            {
+                if (!b.IsDock || !b.HasSpot) continue;
+                var items = new List<int>(b.Orders.Keys);
+                items.Sort();
+                foreach (int item in items)
+                {
+                    int have = b.DockStock.TryGetValue(item, out int h) ? h : 0;
+                    int qty = b.Orders[item] - have - Get(incoming, b.Key, item);
+                    if (qty > 0) needs.Add(new Need { To = b, Item = item, Qty = qty, Priority = PrioOrder, Order = order++ });
+                }
+            }
             needs.Sort((x, y) =>
             {
                 if (x.Priority != y.Priority) return x.Priority.CompareTo(y.Priority);
@@ -128,7 +147,7 @@ namespace MobileIdleBuilder
             var incoming = new Dictionary<long, int>();
             foreach (var b in buildings) foreach (var kv in b.Incoming) Add(incoming, b.Key, kv.Key, kv.Value);
             foreach (var n in BuildNeeds(buildings, cfg, incoming))
-                list.Add(new OpenNeed { Dest = n.To, Item = n.Item, Wanted = n.Qty, OnTheWay = Get(incoming, n.To.Key, n.Item) });
+                list.Add(new OpenNeed { Dest = n.To, Item = n.Item, Wanted = n.Qty, OnTheWay = Get(incoming, n.To.Key, n.Item), IsOrder = n.Priority == PrioOrder });
             return list;
         }
 
@@ -146,7 +165,7 @@ namespace MobileIdleBuilder
         /// (<see cref="Unreachable"/> when there is no path). The buildings' reservations are read, not changed.
         /// </summary>
         public static List<CrewHaulPlan> Plan(IReadOnlyList<CrewBoardBuilding> buildings, IReadOnlyList<CrewBoardWorker> idle,
-                                              CrewConfig cfg, Func<int, int, int, int, int> dist = null)
+                                              CrewConfig cfg, Func<int, int, int, int, int> dist = null, Func<int, int> hold = null)
         {
             dist ??= Manhattan;
             var plans = new List<CrewHaulPlan>();
@@ -187,35 +206,80 @@ namespace MobileIdleBuilder
                 }
             }
 
-            // 3. Surplus: output nobody asked for goes to the Demon to be sold.
+            // 3. Surplus: output nobody asked for goes to the nearest storage pile with room, else to the dock (its spot sale buys it
+            //    on payday). The Demon is a legacy last resort (off in the crew world). Sphere parts are never sent: they stay for the player.
+            var pileIn = new Dictionary<int, int>();   // items already on their way to each pile
+            foreach (var b in buildings)
+                if (b.IsPile) { int sum = 0; foreach (var kv in b.Incoming) sum += kv.Value; pileIn[b.Key] = sum; }
             var origins = new List<CrewBoardBuilding>(buildings);
             origins.Sort((x, y) => Rank(x) != Rank(y) ? Rank(x).CompareTo(Rank(y)) : IndexOf(buildings, x).CompareTo(IndexOf(buildings, y)));   // High first, stable
             foreach (var b in origins)
             {
                 if (pool.Count == 0) break;
-                if (b.IsDemon || !b.HasSpot || b.Out.Count == 0 || b.EffectivePriority == CrewPriority.Off) continue;
+                if (b.IsDemon || b.IsDock || b.IsPile || !b.HasSpot || b.Out.Count == 0 || b.EffectivePriority == CrewPriority.Off) continue;
                 var items = new List<int>(b.Out.Keys);
                 items.Sort();
                 foreach (int item in items)
                 {
                     if (pool.Count == 0) break;
+                    if (hold != null && hold(item) > 0) continue;   // sphere parts stay in the output
                     int free = Free(b, outgoing, item);
                     if (free <= 0) continue;
                     int threshold = Math.Max(1, Math.Min(Capacity(cfg, pool[0].Level), b.OutputCapacity / 2));
                     if (free < threshold) continue;
-                    var demon = NearestDemon(buildings, b, dist);
-                    if (demon == null) continue;
+                    var sink = NearestPileWithRoom(buildings, b, pileIn, dist) ?? NearestDock(buildings, b, dist) ?? NearestDemon(buildings, b, dist);
+                    if (sink == null) continue;
                     int wi = NearestWorker(pool, b, dist);
                     if (wi < 0) continue;
                     var w = pool[wi];
                     int q = Math.Min(Capacity(cfg, w.Level), free);
-                    plans.Add(new CrewHaulPlan { WorkerId = w.Id, Source = b.Key, Dest = demon.Key, Item = item, Qty = q, Priority = PrioSurplus });
+                    if (sink.IsPile) q = Math.Min(q, PileRoom(sink, pileIn));
+                    if (q <= 0) continue;
+                    plans.Add(new CrewHaulPlan { WorkerId = w.Id, Source = b.Key, Dest = sink.Key, Item = item, Qty = q, Priority = PrioSurplus });
                     Add(outgoing, b.Key, item, q);
-                    Add(incoming, demon.Key, item, q);
+                    Add(incoming, sink.Key, item, q);
+                    if (sink.IsPile) pileIn[sink.Key] = (pileIn.TryGetValue(sink.Key, out int pi) ? pi : 0) + q;
                     pool.RemoveAt(wi);
                 }
             }
             return plans;
+        }
+
+        // Room left in a pile: its capacity less what it holds and what is already on its way.
+        static int PileRoom(CrewBoardBuilding pile, Dictionary<int, int> pileIn)
+        {
+            int held = 0;
+            foreach (var kv in pile.Out) held += kv.Value;
+            return Math.Max(0, pile.PileCapacity - held - (pileIn.TryGetValue(pile.Key, out int v) ? v : 0));
+        }
+
+        static CrewBoardBuilding NearestPileWithRoom(IReadOnlyList<CrewBoardBuilding> buildings, CrewBoardBuilding from, Dictionary<int, int> pileIn,
+                                                     Func<int, int, int, int, int> dist)
+        {
+            CrewBoardBuilding best = null;
+            int bd = int.MaxValue;
+            foreach (var b in buildings)
+            {
+                if (!b.IsPile || !b.HasSpot || b.EffectivePriority == CrewPriority.Off || PileRoom(b, pileIn) <= 0) continue;
+                int d = dist(from.SpotX, from.SpotY, b.SpotX, b.SpotY);
+                if (d == Unreachable) continue;
+                if (d < bd) { bd = d; best = b; }
+            }
+            return best;
+        }
+
+        static CrewBoardBuilding NearestDock(IReadOnlyList<CrewBoardBuilding> buildings, CrewBoardBuilding from, Func<int, int, int, int, int> dist)
+        {
+            CrewBoardBuilding best = null;
+            int bd = int.MaxValue;
+            foreach (var b in buildings)
+            {
+                if (!b.IsDock || !b.HasSpot) continue;
+                int d = dist(from.SpotX, from.SpotY, b.SpotX, b.SpotY);
+                if (d == Unreachable) continue;
+                if (d < bd) { bd = d; best = b; }
+            }
+            return best;
         }
 
         static int IndexOf(IReadOnlyList<CrewBoardBuilding> list, CrewBoardBuilding b)
@@ -234,7 +298,7 @@ namespace MobileIdleBuilder
             int bd = int.MaxValue;
             foreach (var b in buildings)
             {
-                if (b == to || b.IsDemon || !b.HasSpot || b.EffectivePriority == CrewPriority.Off) continue;
+                if (b == to || b.IsDemon || b.IsDock || !b.HasSpot || b.EffectivePriority == CrewPriority.Off) continue;
                 if (Free(b, outgoing, item) <= 0) continue;
                 int d = dist(b.SpotX, b.SpotY, to.SpotX, to.SpotY);
                 if (d == Unreachable) continue;

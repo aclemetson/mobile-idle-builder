@@ -97,6 +97,33 @@ namespace MobileIdleBuilder
             return Loc.Ui("stopped: no {0}", RoleName(role).ToLowerInvariant());
         }
 
+        // ── Truck dock and storage pile (C5a) ───────────────────────────────
+
+        /// <summary>A count-down as minutes and seconds: 42 s is "0:42", 75 s is "1:15".</summary>
+        public static string Clock(float seconds)
+        {
+            int s = seconds <= 0f ? 0 : (int)System.Math.Ceiling(seconds);
+            return (s / 60).ToString(CultureInfo.InvariantCulture) + ":" + (s % 60).ToString("00", CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>
+        /// One dock bay's line: "Bay 1: Iron Oxide 12/20, pays $5,000" for a truck at the dock, "Bay 2: away 0:42" while it is on the
+        /// road, or "Bay 3: no truck yet" for a bay that has just opened.
+        /// </summary>
+        public static string BayText(int bay, CrewTruckSaveData t, string itemName, double pay)
+        {
+            if (t == null) return Loc.Ui("Bay {0}: no truck yet", bay + 1);
+            if (t.away > 0f || string.IsNullOrEmpty(t.item)) return Loc.Ui("Bay {0}: away {1}", bay + 1, Clock(t.away));
+            return Loc.Ui("Bay {0}: {1} {2}/{3}, pays {4}", bay + 1, itemName, t.loaded, t.qty, MoneyFormat.Format(pay));
+        }
+
+        /// <summary>The loaders' load rate line, or "No loaders" when there is none.</summary>
+        public static string LoadRateText(float rate, int loaders) =>
+            loaders <= 0 ? Loc.Ui("No loaders: hire one to load the trucks.") : Loc.Ui("Loaders load {0} items/s.", rate.ToString("0.0", CultureInfo.InvariantCulture));
+
+        /// <summary>A storage pile's fill line.</summary>
+        public static string PileText(int held, int capacity) => Loc.Ui("Holds {0} / {1} items.", held, capacity);
+
         /// <summary>One slot line: "Miner L2" with its work, or "empty".</summary>
         public static string SlotText(CrewWorkerSaveData w) =>
             w == null ? Loc.Ui("empty")

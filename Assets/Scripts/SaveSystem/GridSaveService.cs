@@ -444,6 +444,55 @@ namespace MobileIdleBuilder
             int idx   = save.currentRun?.activeSiteIndex ?? 0;
             var site  = sites != null && idx >= 0 && idx < sites.Length ? sites[idx] : null;
             FindAnyObjectByType<FieldGenerator>()?.EnsureBaseFields(site);
+            EnsureBaseBuildings(site);
+        }
+
+        /// <summary>
+        /// Adds the active site's base buildings (SiteSO.baseBuildings, C5a: the truck dock) that are missing: free, at their fixed
+        /// cell, on every grid load, so an old save gets its dock. One that stands anywhere already is left alone (it can't be moved).
+        /// </summary>
+        private void EnsureBaseBuildings(SiteSO site)
+        {
+            if (site?.baseBuildings == null || site.baseBuildings.Count == 0 || !_ecsReady) return;
+            var placer = FindAnyObjectByType<BuildingPlacer>();
+            var entries = placementController?.availableBuildings;
+            if (placer == null || entries == null) return;
+
+            var placedTypes = new HashSet<int>();
+            using (var q = _em.CreateEntityQuery(ComponentType.ReadOnly<BuildingData>()))
+            using (var all = q.ToComponentDataArray<BuildingData>(Unity.Collections.Allocator.Temp))
+                foreach (var b in all) placedTypes.Add(b.BuildingType);
+
+            BuildingSO Find(string id)
+            {
+                foreach (var e in entries) if (e.building != null && e.building.id == id) return e.building;
+                return null;
+            }
+
+            var missing = BaseBuildingRules.Missing(site.baseBuildings,
+                id => { var so = Find(id); return so != null && placedTypes.Contains(so.buildingId); },
+                bb =>
+                {
+                    var so = Find(bb.buildingId);
+                    if (so == null) return false;
+                    var fp = so.footprint;
+                    for (int dx = 0; dx < Mathf.Max(1, fp.x); dx++)
+                        for (int dy = 0; dy < Mathf.Max(1, fp.y); dy++)
+                            if (GridOccupancy.Instance != null && GridOccupancy.Instance.IsOccupied(bb.x + dx, bb.y + dy)) return false;
+                    return true;
+                });
+            int added = 0;
+            foreach (var m in missing)
+            {
+                var so = Find(m.BuildingId);
+                if (so != null && placer.PlaceBuilding(m.Cell.x, m.Cell.y, so, null)) added++;
+                else GameLogger.Warning($"[GridSave] Could not place base building '{m.BuildingId}' at ({m.Cell.x},{m.Cell.y}).");
+            }
+            if (added > 0)
+            {
+                FindAnyObjectByType<BuildingVisualizer>()?.Refresh();
+                GameLogger.Info($"[GridSave] Added {added} base building(s) on '{site.id}'.");
+            }
         }
 
         /// <param name="prime">Make the site look like it kept running (belts, building inputs, part-done crafts) even

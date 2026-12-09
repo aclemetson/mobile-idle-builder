@@ -339,6 +339,13 @@ namespace MobileIdleBuilder.Editor
             so.crewHaulSpeed                      = data.crew_haul_speed;
             so.crewCartCapacity                   = data.crew_cart_capacity;
             so.crewBufferUnits                    = data.crew_buffer_units;
+            so.crewTruckTurnaround                = data.crew_truck_turnaround;
+            so.crewOrderSize                      = data.crew_order_size;
+            so.crewOrderSpan                      = data.crew_order_span;
+            so.crewLoadRate                       = data.crew_load_rate;
+            so.crewOrderPremium                   = data.crew_order_premium;
+            so.crewLoadersPerBay                  = data.crew_loaders_per_bay;
+            so.crewPileCapacity                   = data.crew_pile_capacity;
             so.crewRoles                          = (roles ?? new List<CrewRoleJson>())
                 .Select(r => new CrewRoleDef { id = r.id, salary = r.salary, hireable = r.hireable }).ToArray();
             so.buildingPurchaseMultiplierT1       = data.building_purchase_multiplier_t1;
@@ -494,6 +501,7 @@ namespace MobileIdleBuilder.Editor
             so.codexEntry          = data.codex_entry;
             so.baseSellValue       = data.base_sell_value;
             so.moneyValue          = data.money_value;
+            so.crewDepth           = data.crew_depth;
             so.isotopeSellMultiplier = data.isotope_sell_multiplier;
             so.escapesAsEntropy    = data.escapes_as_entropy;
 
@@ -600,6 +608,8 @@ namespace MobileIdleBuilder.Editor
             so.recipeModePrefixes  = data.recipe_mode_prefixes;
             so.entropyCost                = data.entropy_cost;
             so.moneyCost                  = data.money_cost;
+            so.crewRole                   = data.crew_role ?? "";
+            so.baseOnly                   = data.base_only;
             so.baseMaxOutputItems         = data.base_max_output_items;
             so.baseMaxInputItemsPerSlot   = data.base_max_input_items_per_slot;
             so.availableFromStart         = data.available_from_start;
@@ -781,6 +791,12 @@ namespace MobileIdleBuilder.Editor
                         x     = bf.x,
                         y     = bf.y
                     });
+
+            so.baseBuildings.Clear();
+            if (data.base_buildings != null)
+                foreach (var bb in data.base_buildings)
+                    if (!string.IsNullOrEmpty(bb.building))
+                        so.baseBuildings.Add(new SiteBaseBuilding { buildingId = bb.building, x = bb.x, y = bb.y });
 
             so.hasCrewSpawn = data.crew_spawn != null && data.crew_spawn.x >= 0 && data.crew_spawn.y >= 0;
             so.crewSpawn    = so.hasCrewSpawn ? new Vector2Int(data.crew_spawn.x, data.crew_spawn.y) : Vector2Int.zero;

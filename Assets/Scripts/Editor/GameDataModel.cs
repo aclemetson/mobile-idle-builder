@@ -140,6 +140,14 @@ namespace MobileIdleBuilder.Editor
         public float  crew_haul_speed                    = 0.2f;      // tiles/s a transporter walks (C4b)
         public int    crew_cart_capacity                 = 8;         // items a level-1 transporter carries per trip (C4b)
         public int    crew_buffer_units                  = 5;         // stock the job board keeps at a consumer before the rest is sold (C4b)
+        // Trucks, orders and storage piles (C5a)
+        public float  crew_truck_turnaround              = 60f;       // s a truck is away before it returns with a new order
+        public int    crew_order_size                    = 20;        // items in one order
+        public int    crew_order_span                    = 2;         // orders ask for products within this many chain steps of the newest
+        public float  crew_load_rate                     = 0.5f;      // items/s a level-1 loader loads
+        public float  crew_order_premium                 = 0.1f;      // order pay: qty x money_value x (1 + this x chain depth)
+        public int    crew_loaders_per_bay               = 2;         // bays = min(4, 1 + loaders / this)
+        public int    crew_pile_capacity                 = 100;       // items a storage pile holds
         public float  building_purchase_multiplier_t1       = 1.5f;
         public float  building_purchase_multiplier_t2       = 1.4f;
         public float  building_purchase_multiplier_t3_plus  = 1.3f;
@@ -262,6 +270,7 @@ namespace MobileIdleBuilder.Editor
         public string codex_entry          = "";
         public float  base_sell_value      = 1f;
         public float  money_value          = 0f;   // $ in the crew world (scripts/crew_money.py); 0 = not sold there
+        public int    crew_depth           = 0;    // chain depth in the crew world (scripts/crew_money.py); the truck order premium reads it
         public float  isotope_sell_multiplier = 1f;
         public bool   escapes_as_entropy   = false;
     }
@@ -415,6 +424,8 @@ namespace MobileIdleBuilder.Editor
         public List<StackEfficiencyLevelJson> stack_efficiency_levels = null;
         public int                    entropy_cost               = 0;
         public int                    money_cost                 = 0;      // $ in the crew world (scripts/crew_money.py)
+        public string                 crew_role                  = "";     // C5a: the role that staffs it when it has no recipe (the truck dock: loader)
+        public bool                   base_only                  = false;  // C5a: a base building: placed from site data, not in the build menu, never moved or demolished
         public int                    base_max_output_items      = 0;
         public int                    base_max_input_items_per_slot = 0;
         public List<UpgradeLevelJson> upgrade_levels             = new();
@@ -487,6 +498,7 @@ namespace MobileIdleBuilder.Editor
         public List<SiteFieldOverrideJson>   field_overrides = new();
         public List<SiteStartingBuildingJson> starting_buildings = new();   // placed once per run on first load
         public List<SiteBaseFieldJson>        base_fields        = new();   // base ore veins (C2d), always present
+        public List<SiteBaseBuildingJson>     base_buildings     = new();   // base buildings (C5a): the truck dock, added when missing
         public SiteCellJson                   crew_spawn         = new SiteCellJson { x = -1, y = -1 };   // C4a: -1 = none
 
         public void Initialize()
@@ -494,6 +506,7 @@ namespace MobileIdleBuilder.Editor
             field_overrides    ??= new List<SiteFieldOverrideJson>();
             starting_buildings ??= new List<SiteStartingBuildingJson>();
             base_fields        ??= new List<SiteBaseFieldJson>();
+            base_buildings     ??= new List<SiteBaseBuildingJson>();
         }
     }
 
@@ -502,6 +515,14 @@ namespace MobileIdleBuilder.Editor
     {
         public int x = -1;
         public int y = -1;
+    }
+
+    [Serializable]
+    internal class SiteBaseBuildingJson
+    {
+        public string building = "";   // BuildingSO id
+        public int    x;
+        public int    y;
     }
 
     [Serializable]
