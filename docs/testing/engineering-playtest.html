@@ -104,14 +104,14 @@ const PHASES=[
   {id:"poles",name:"Power poles",cmds:[],see:"Poles cost $300 and carry power over the Physics coverage rules. A building out of reach says 'no power'."},
   {id:"low-power",name:"Running short of power",cmds:[],see:"When the furnaces draw more than the plant makes, they all slow by the same share. The inspector shows 'Power: 64%'."},
   {id:"sites",name:"Construction sites",cmds:["crew hire builder","skip tutorial"],see:"After the tutorial, a new building is a scaffold with an orange bar until builders finish it (30 s for one builder). During the tutorial it is built at once."},
-  {id:"wear",name:"Wear",cmds:["crew wear 40"],see:"Worn buildings show a bar: amber below 50%, where they slow; red at 0%, broken. crew wear comes with C7."},
+  {id:"wear",name:"Wear",cmds:["crew wear 40"],see:"Worn buildings show a bar: amber below 50%, where they slow; red at 0%, broken."},
   {id:"maintain",name:"Build or Maintain",cmds:[],see:"Switch a builder to Maintain in the Crew panel: it walks to the worst building and repairs it. A builder on Build repairs when nothing is being built."},
   {id:"pm",name:"Preventive Maintenance",cmds:[],see:"Three Improvement research cut wear by 20, 40 and 60%. Their prices are placeholders."}]},
  {id:"c9",name:"C9",what:"Offline",prs:[879],checks:[
   {id:"away",name:"Coming back",cmds:["away 3600"],see:"The return popup says '+$12,345 while you were away'. Does the amount feel fair for the factory you left?"},
   {id:"warp",name:"Time Warp and Double Offline",cmds:[],see:"In Engineering they pay money."},
   {id:"away-wear",name:"Wear while away",cmds:["away 36000"],see:"Buildings wear while you're away but never below 50%."}]},
- {id:"c7",name:"C7",what:"Heat",prs:[],checks:[
+ {id:"c7",name:"C7",what:"Heat",prs:[881],checks:[
   {id:"heat",name:"Hot metal",cmds:[],see:"The Rolling Mill needs pig iron and copper cathode hot from the Blast Furnace. A load glows orange and fades over 120 s; one that arrives cold is refused and goes to a pile. Its inspector shows 'Needs hot: Pig Iron' and 'Loads refused cold'."},
   {id:"heat-far",name:"Too far to arrive hot",cmds:["crew list"],see:"A level-1 transporter carries a hot load about 24 tiles, level 3 about 72. Put a mill more than 24 tiles from its furnace: the Jobs view says 'too far to arrive hot'. Promote the transporter (crew list shows its id, then crew promote with that id, or use the Crew panel) and watch it walk faster and deliver hot."},
   {id:"dev-cmds",name:"Playtest commands",cmds:["crew money 100000","crew build done","crew trucks now"],see:"Money, finishing sites and calling the trucks in, to skip waiting while you test."}]},
