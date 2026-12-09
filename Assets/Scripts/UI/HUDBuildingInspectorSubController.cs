@@ -559,12 +559,19 @@ namespace MobileIdleBuilder
                 AddLabRows(crew, cfg);
                 return;
             }
-            if (!_em.HasComponent<RecipeProcessData>(_inspectorEntity) && !_em.HasComponent<CollectorData>(_inspectorEntity)) return;
+            bool isPlant = so.id == CrewService.PlantId;
+            if (so.id == CrewService.PoleId)
+            {
+                AddInspectorRow(_inspectorRecipes, Loc.Ui("Carries power from the plants to the buildings around it."));
+                return;
+            }
+            if (!isPlant && !_em.HasComponent<RecipeProcessData>(_inspectorEntity) && !_em.HasComponent<CollectorData>(_inspectorEntity)) return;
 
             int posKey = found.PosKey;
             bool isDock = so.id == CrewService.DockId;
             int slots = crew.SlotsFor(posKey);   // the dock has 2 per bay, the rest crew_slots_per_building
             if (isDock) AddDockRows(crew, cfg, posKey);
+            if (isPlant) AddPlantRows(crew, posKey);
             string role = found.Role;
             var onBuilding = new List<CrewWorkerSaveData>();
             bool strikers = false;
@@ -572,7 +579,13 @@ namespace MobileIdleBuilder
                 if (w.postPosKey == posKey) { onBuilding.Add(w); strikers |= w.striking; }
 
             AddInspectorRow(_inspectorRecipes, CrewText.NeededRole(role));
-            AddInspectorRow(_inspectorRecipes, Loc.Ui("Work: {0}", CrewText.WorkText(CrewRules.WorkUnits(cfg, onBuilding, role), role, strikers)));
+            if (!isPlant)
+            {
+                AddInspectorRow(_inspectorRecipes, Loc.Ui("Work: {0}", CrewText.WorkText(CrewRules.WorkUnits(cfg, onBuilding, role), role, strikers)));
+                // C6a: a building that needs power says what it draws and what its network gives it ("power 64%" or "no power").
+                if (crew.TryGetBuildingPower(posKey, out var bp))
+                    AddInspectorRow(_inspectorRecipes, CrewText.BuildingPowerText(bp.Class, bp.OnNetwork, bp.Ratio, bp.Draw));
+            }
 
             if (!isDock) AddPriorityToggle(crew, posKey);   // the dock is always Normal
 
@@ -659,6 +672,19 @@ namespace MobileIdleBuilder
             }
             int loaders = CrewTrucks.LoadersAt(crew.Roster, posKey);
             AddInspectorRow(_inspectorRecipes, CrewText.LoadRateText(crew.LoadRate, loaders));
+        }
+
+        /// <summary>
+        /// A coal power plant (C6a): why it makes nothing or the eV it makes, its operators, the coal it holds and its network's supply
+        /// against the draw. Four fixed rows (wrapping text, no fixed heights), so the section never changes height between refreshes.
+        /// </summary>
+        private void AddPlantRows(CrewService crew, int posKey)
+        {
+            crew.TryGetPlantPower(posKey, out var p);
+            AddInspectorRow(_inspectorRecipes, Loc.Ui("Power: {0}", CrewText.PlantStatus(p.OperatorUnits, p.Coal, p.Supply)));
+            AddInspectorRow(_inspectorRecipes, CrewText.PlantOperators(p.Posted, crew.Config.PlantSlots, p.OperatorUnits));
+            AddInspectorRow(_inspectorRecipes, CrewText.PlantCoalText(p.Coal));
+            AddInspectorRow(_inspectorRecipes, CrewText.NetworkText(p.NetworkSupply, p.NetworkDemand));
         }
 
         /// <summary>
@@ -784,6 +810,9 @@ namespace MobileIdleBuilder
             if (so.isPowerSource)
             {
                 float outputEV  = BuildingSO.PowerOutputForLevel(so, level);
+                // A crew plant makes what its operators and coal give it now (C6a), not the data's static 0.
+                if (so.id == CrewService.PlantId && CrewService.Instance != null && CrewService.Instance.TryGetPlantPower(CrewRules.PosKey(cellX, cellY), out var plant))
+                    outputEV = plant.Supply;
                 float radius    = BuildingSO.InfluenceRadiusForLevel(so, level);
                 float linkRange = BuildingSO.LinkRadiusForLevel(so, level);
                 AddInspectorRow(_inspectorStatic, Loc.Ui("—— Power ——"));

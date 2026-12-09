@@ -41,6 +41,7 @@ MonoBehaviour:
   stackOf: fuse_chromium
   minStack: 3
   crewRole: 
+  crewPower: 0
   powerCostIsDynamic: 0
   fixedPowerCostEV: 130
   validBuildings:

@@ -151,6 +151,14 @@ namespace MobileIdleBuilder.Editor
         // Research goods at the lab (C5b)
         public float  crew_goods_share                   = 0.1f;      // a research's goods are worth this share of its money cost (at base value)
         public float  crew_goods_start_at                = 0.2f;      // Auto lab mode: haul once money >= this x the research's money cost + 2 paydays
+        // Crew power (C6a)
+        public float  crew_ev_per_operator               = 200f;      // eV a level-1 operator makes at a plant that holds coal
+        public float  crew_draw_ev                       = 100f;      // eV a working power-class-1 crew building draws
+        public float  crew_draw_ev_electro               = 300f;      // class 2 (electrolysis)
+        public float  crew_draw_ev_antimatter            = 500f;      // class 3 (antimatter cell)
+        public float  crew_coal_use                      = 0.3f;      // coal burned per 100 eV used, per minute
+        public int    crew_plant_slots                   = 3;         // operator slots of a coal power plant
+        public int    crew_plant_cost                    = 5000;      // $ for a plant past the free first one
         public float  building_purchase_multiplier_t1       = 1.5f;
         public float  building_purchase_multiplier_t2       = 1.4f;
         public float  building_purchase_multiplier_t3_plus  = 1.3f;
@@ -319,6 +327,7 @@ namespace MobileIdleBuilder.Editor
         public string                     simplification_note = "";
         public float                      heat                = 0f;   // entropy per craft wherever it runs (cycle steps)
         public string                     crew_role           = "";   // crew world (C2c): the role that runs it (miner, smelter, forger)
+        public int                        crew_power          = 0;    // crew world (C6a): power class 0 none, 1 draw, 2 electro, 3 antimatter (scripts/crew_money.py)
         public float                      loop_entropy        = 0f;   // entropy per craft on a complete cycle loop, instead of heat
 
         public void Initialize()

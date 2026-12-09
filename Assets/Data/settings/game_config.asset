@@ -57,6 +57,13 @@ MonoBehaviour:
   crewPileCapacity: 100
   crewGoodsShare: 0.1
   crewGoodsStartAt: 0.2
+  crewEvPerOperator: 200
+  crewDrawEv: 100
+  crewDrawEvElectro: 300
+  crewDrawEvAntimatter: 500
+  crewCoalUse: 0.3
+  crewPlantSlots: 3
+  crewPlantCost: 5000
   crewRoles:
   - id: miner
     salary: 15
@@ -69,7 +76,7 @@ MonoBehaviour:
     hireable: 1
   - id: operator
     salary: 15
-    hireable: 0
+    hireable: 1
   - id: transporter
     salary: 10
     hireable: 1

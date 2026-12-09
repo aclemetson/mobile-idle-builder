@@ -502,9 +502,9 @@ namespace MobileIdleBuilder.Tests
             var wanted = Foundry().baseBuildings;
             Assert.IsTrue(wanted.Any(b => b.buildingId == "truck_dock"));
             var missing = BaseBuildingRules.Missing(wanted, id => id == "truck_dock", bb => true);
-            Assert.AreEqual(1, missing.Count, "the dock stands, the lab is missing");
-            Assert.AreEqual("crew_lab", missing[0].BuildingId);
-            Assert.AreEqual(new Vector2Int(14, 6), missing[0].Cell);
+            Assert.AreEqual(2, missing.Count, "the dock stands, the lab and (C6a) the power plant are missing");
+            var lab = missing.Single(m => m.BuildingId == "crew_lab");
+            Assert.AreEqual(new Vector2Int(14, 6), lab.Cell);
             Assert.IsEmpty(BaseBuildingRules.Missing(wanted, id => true, bb => true), "a second load adds nothing");
         }
     }

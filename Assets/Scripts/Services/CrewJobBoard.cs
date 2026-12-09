@@ -30,6 +30,9 @@ namespace MobileIdleBuilder
         public bool IsDock;                   // C5a: the truck dock: wants what the waiting trucks order, takes surplus when no pile has room
         public bool IsPile;                   // C5a: a storage pile: holds any mix up to PileCapacity, a source for needs and orders, a surplus destination
         public int  PileCapacity;             // IsPile: items it holds in all (output stock plus incoming reservations count against it)
+        public bool IsPlant;                  // C6a: a coal power plant: a staffed one wants coal (PlantCoalItem) up to CrewPower.CoalStock, between the lab and the inputs
+        public int  PlantCoalItem;            // IsPlant: the ECS id of coal
+        public int  PlantCoal;                // IsPlant: coal held in its input buffer
         public bool IsLab;                    // C5b: the research lab: wants the goods of the available crew research (see LabWants), never a source
         public CrewLabMode LabMode;           // IsLab: Auto, Now or Hold
         public double LabMoney, LabPayroll;   // IsLab: the money held and the payroll, for the Auto rule
@@ -82,7 +85,7 @@ namespace MobileIdleBuilder
     /// </summary>
     public static class CrewJobBoard
     {
-        public const int PrioLab = 0, PrioInput = 3, PrioOrder = 4, PrioSurplus = 5;   // EngSim's priority numbers (site and coal are not in the crew world)
+        public const int PrioLab = 0, PrioCoal = 2, PrioInput = 3, PrioOrder = 4, PrioSurplus = 5;   // EngSim's priority numbers (the build site is not in the crew world until C6b)
         public const int Unreachable = int.MaxValue;
 
         /// <summary>Items a worker of <paramref name="level"/> carries per trip.</summary>
@@ -103,6 +106,7 @@ namespace MobileIdleBuilder
             public int OnTheWay;    // reserved to arrive
             public bool IsOrder;    // C5a: a waiting truck's order at the dock (the Jobs view's truck badge)
         public bool IsLab;      // C5b: research goods wanted at the lab (the Jobs view's lab badge)
+            public bool IsCoal;     // C6a: coal wanted at a power plant (the Jobs view's coal badge)
         }
 
         // Priority rank: High before Normal (Off buildings are filtered out before ranking).
@@ -125,9 +129,16 @@ namespace MobileIdleBuilder
                     if (qty > 0) needs.Add(new Need { To = b, Item = w.Item, Qty = qty, Priority = PrioLab, Order = order++ });
                 }
             }
+            // A staffed power plant keeps CrewPower.CoalStock coal (EngSim: PrioCoal), after the lab goods and before the building inputs.
             foreach (var b in buildings)
             {
-                if (b.IsDemon || b.IsLab || !b.Running || !b.HasSpot || b.EffectivePriority == CrewPriority.Off) continue;
+                if (!b.IsPlant || !b.Running || !b.HasSpot || b.EffectivePriority == CrewPriority.Off) continue;
+                int qty = CrewPower.CoalNeed(b.PlantCoal) - Get(incoming, b.Key, b.PlantCoalItem);
+                if (qty > 0) needs.Add(new Need { To = b, Item = b.PlantCoalItem, Qty = qty, Priority = PrioCoal, Order = order++ });
+            }
+            foreach (var b in buildings)
+            {
+                if (b.IsDemon || b.IsLab || b.IsPlant || !b.Running || !b.HasSpot || b.EffectivePriority == CrewPriority.Off) continue;
                 foreach (var inp in b.Inputs)
                 {
                     int qty = Math.Max(cfg.BufferUnits, inp.RecipeQty * 2) - inp.Have - Get(incoming, b.Key, inp.Item);
@@ -164,7 +175,7 @@ namespace MobileIdleBuilder
             var incoming = new Dictionary<long, int>();
             foreach (var b in buildings) foreach (var kv in b.Incoming) Add(incoming, b.Key, kv.Key, kv.Value);
             foreach (var n in BuildNeeds(buildings, cfg, incoming))
-                list.Add(new OpenNeed { Dest = n.To, Item = n.Item, Wanted = n.Qty, OnTheWay = Get(incoming, n.To.Key, n.Item), IsOrder = n.Priority == PrioOrder, IsLab = n.Priority == PrioLab });
+                list.Add(new OpenNeed { Dest = n.To, Item = n.Item, Wanted = n.Qty, OnTheWay = Get(incoming, n.To.Key, n.Item), IsOrder = n.Priority == PrioOrder, IsLab = n.Priority == PrioLab, IsCoal = n.Priority == PrioCoal });
             return list;
         }
 

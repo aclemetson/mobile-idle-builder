@@ -46,9 +46,39 @@ namespace MobileIdleBuilder
         /// <summary>A base building stays at its fixed cell.</summary>
         public static bool CanMove(BuildingSO building) => building == null || !building.baseOnly;
 
+        /// <summary>
+        /// C6a: true when the building anchored at (<paramref name="x"/>, <paramref name="y"/>) is the one the site gives for free: a
+        /// <paramref name="wanted"/> entry of the same building at that very cell. A coal power plant is buildable too, so only the plant
+        /// standing on the base cell is the base one; extras can be moved and demolished.
+        /// </summary>
+        public static bool IsBaseInstance(BuildingSO building, int x, int y, IReadOnlyList<SiteBaseBuilding> wanted)
+        {
+            if (building == null || wanted == null) return false;
+            foreach (var w in wanted)
+                if (w != null && w.buildingId == building.id && w.x == x && w.y == y) return true;
+            return false;
+        }
+
+        /// <summary>Demolishing: refused for a base-only building and for the base instance of a buildable one (the first power plant).</summary>
+        public static bool CanRemoveAt(BuildingSO building, int x, int y, IReadOnlyList<SiteBaseBuilding> wanted) =>
+            CanRemove(building) && !IsBaseInstance(building, x, y, wanted);
+
+        /// <summary>Moving: refused for a base-only building and for the base instance of a buildable one (the first power plant).</summary>
+        public static bool CanMoveAt(BuildingSO building, int x, int y, IReadOnlyList<SiteBaseBuilding> wanted) =>
+            CanMove(building) && !IsBaseInstance(building, x, y, wanted);
+
+        /// <summary>The active site's base buildings (empty when there is none).</summary>
+        public static IReadOnlyList<SiteBaseBuilding> ActiveSiteBase()
+        {
+            var svc = SiteService.Instance;
+            var site = svc != null ? svc.GetSite(svc.ActiveIndex) : null;
+            return site?.baseBuildings;
+        }
+
         /// <summary>The refusal shown when the player tries to move or demolish a base building.</summary>
         public static string RefusalText(BuildingSO building = null) =>
             building != null && building.id == CrewService.LabId ? Loc.Ui("The research lab can't be moved or removed.")
-                                                                 : Loc.Ui("The truck dock can't be moved or removed.");
+          : building != null && building.id == CrewService.PlantId ? Loc.Ui("The first coal power plant can't be moved or removed.")
+                                                                   : Loc.Ui("The truck dock can't be moved or removed.");
     }
 }

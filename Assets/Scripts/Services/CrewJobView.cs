@@ -33,9 +33,12 @@ namespace MobileIdleBuilder
             public bool IsOrder;
             /// <summary>C5b: research goods wanted at the lab (shown with a lab badge).</summary>
             public bool IsLab;
+            /// <summary>C6a: coal wanted at a power plant (shown with a coal badge).</summary>
+            public bool IsCoal;
             public string Text => Loc.Ui("{0}: wants {1}, {2} on the way", ItemName, Wanted, OnTheWay);
             public string TruckBadge => Loc.Ui("Truck");
             public string LabBadge => Loc.Ui("Lab");
+            public string CoalBadge => Loc.Ui("Coal");
         }
 
         public sealed class MovingRow
@@ -99,7 +102,7 @@ namespace MobileIdleBuilder
                 m.Waiting.Add(new WaitingRow
                 {
                     Building = n.Dest.Key, BuildingName = buildingName(n.Dest.Key), Priority = n.Dest.EffectivePriority,
-                    Item = n.Item, ItemName = itemName(n.Item), Wanted = n.Wanted, OnTheWay = n.OnTheWay, IsOrder = n.IsOrder, IsLab = n.IsLab,
+                    Item = n.Item, ItemName = itemName(n.Item), Wanted = n.Wanted, OnTheWay = n.OnTheWay, IsOrder = n.IsOrder, IsLab = n.IsLab, IsCoal = n.IsCoal,
                 });
             }
 

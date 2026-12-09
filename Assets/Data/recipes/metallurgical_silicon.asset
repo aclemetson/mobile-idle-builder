@@ -37,6 +37,7 @@ MonoBehaviour:
   stackOf: 
   minStack: 1
   crewRole: smelter
+  crewPower: 1
   powerCostIsDynamic: 0
   fixedPowerCostEV: 0
   validBuildings:

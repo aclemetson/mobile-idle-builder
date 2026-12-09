@@ -50,6 +50,9 @@ MonoBehaviour:
   - buildingId: crew_lab
     x: 14
     y: 6
+  - buildingId: coal_power_plant
+    x: 9
+    y: 5
   hasCrewSpawn: 1
   crewSpawn: {x: 10, y: 3}
   startingBuildings: []

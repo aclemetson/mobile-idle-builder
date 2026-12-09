@@ -39,6 +39,7 @@ MonoBehaviour:
   stackOf: capture_fluorine
   minStack: 3
   crewRole: 
+  crewPower: 0
   powerCostIsDynamic: 0
   fixedPowerCostEV: 45
   validBuildings:

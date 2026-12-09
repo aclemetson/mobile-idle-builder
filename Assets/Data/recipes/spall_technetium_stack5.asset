@@ -39,6 +39,7 @@ MonoBehaviour:
   stackOf: spall_technetium
   minStack: 5
   crewRole: 
+  crewPower: 0
   powerCostIsDynamic: 0
   fixedPowerCostEV: 150
   validBuildings:

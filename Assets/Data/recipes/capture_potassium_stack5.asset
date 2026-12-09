@@ -41,6 +41,7 @@ MonoBehaviour:
   stackOf: capture_potassium
   minStack: 5
   crewRole: 
+  crewPower: 0
   powerCostIsDynamic: 0
   fixedPowerCostEV: 95
   validBuildings:

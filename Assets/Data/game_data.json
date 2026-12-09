@@ -27,6 +27,13 @@
     "starting_entropy": 250,
     "_comment_belt_items_per_tile": "Items one belt tile holds (1-4). Belt throughput = belt speed (tiles/s, 1 base, raised by ConveyorSpeed research) x this.",
     "belt_items_per_tile": 2,
+    "crew_ev_per_operator": 200,
+    "crew_draw_ev": 100,
+    "crew_draw_ev_electro": 300,
+    "crew_draw_ev_antimatter": 500,
+    "crew_coal_use": 0.3,
+    "crew_plant_slots": 3,
+    "crew_plant_cost": 5000,
     "crew_goods_share": 0.1,
     "crew_goods_start_at": 0.2,
     "crew_truck_turnaround": 60,
@@ -11416,7 +11423,8 @@
       "is_simplified": true,
       "simplification_note": "roasted ore",
       "planned": true,
-      "crew_role": "smelter"
+      "crew_role": "smelter",
+      "crew_power": 1
     },
     {
       "_comment": "--- TIER 4: MATERIALS FORGE RECIPES (recipe_ids 37–43) ---",
@@ -11444,7 +11452,8 @@
       "is_simplified": true,
       "simplification_note": "rolled pig iron",
       "planned": true,
-      "crew_role": "forger"
+      "crew_role": "forger",
+      "crew_power": 1
     },
     {
       "id": "carbon_fiber",
@@ -11471,7 +11480,8 @@
       "is_simplified": true,
       "simplification_note": "graphite fibre",
       "planned": true,
-      "crew_role": "forger"
+      "crew_role": "forger",
+      "crew_power": 1
     },
     {
       "id": "titanium_alloy",
@@ -11499,7 +11509,8 @@
       "is_simplified": true,
       "simplification_note": "Kroll process",
       "planned": true,
-      "crew_role": "forger"
+      "crew_role": "forger",
+      "crew_power": 1
     },
     {
       "id": "semiconductor_wafer",
@@ -11526,7 +11537,8 @@
       "is_simplified": true,
       "simplification_note": "silica + hydrogen gas",
       "planned": true,
-      "crew_role": "forger"
+      "crew_role": "forger",
+      "crew_power": 1
     },
     {
       "id": "aerogel",
@@ -11553,7 +11565,8 @@
       "is_simplified": true,
       "simplification_note": "silica gel, dried",
       "planned": true,
-      "crew_role": "forger"
+      "crew_role": "forger",
+      "crew_power": 1
     },
     {
       "id": "superconductor",
@@ -11581,7 +11594,8 @@
       "is_simplified": true,
       "simplification_note": "alloy + cooling",
       "planned": true,
-      "crew_role": "forger"
+      "crew_role": "forger",
+      "crew_power": 1
     },
     {
       "id": "metamaterial",
@@ -11609,7 +11623,8 @@
       "is_simplified": true,
       "simplification_note": "Metallurgy capstone",
       "planned": true,
-      "crew_role": "forger"
+      "crew_role": "forger",
+      "crew_power": 1
     },
 
     {
@@ -11639,7 +11654,8 @@
       "is_simplified": true,
       "simplification_note": "circuit + superconductor",
       "planned": true,
-      "crew_role": "forger"
+      "crew_role": "forger",
+      "crew_power": 1
     },
     {
       "id": "plasma_containment_ring",
@@ -11667,7 +11683,8 @@
       "is_simplified": true,
       "simplification_note": "superconducting magnet",
       "planned": true,
-      "crew_role": "forger"
+      "crew_role": "forger",
+      "crew_power": 1
     },
     {
       "id": "antimatter_cell",
@@ -11695,7 +11712,8 @@
       "is_simplified": true,
       "simplification_note": "containment + deep physics",
       "planned": true,
-      "crew_role": "forger"
+      "crew_role": "forger",
+      "crew_power": 3
     },
     {
       "id": "dyson_node",
@@ -11725,7 +11743,8 @@
       "is_simplified": true,
       "simplification_note": "every world's capstone",
       "planned": true,
-      "crew_role": "forger"
+      "crew_role": "forger",
+      "crew_power": 1
     },
     {
       "id": "orbital_frame",
@@ -11754,7 +11773,8 @@
       "is_simplified": true,
       "simplification_note": "titanium + carbon fiber",
       "planned": true,
-      "crew_role": "forger"
+      "crew_role": "forger",
+      "crew_power": 1
     },
     {
       "id": "graviton_lens",
@@ -11782,7 +11802,8 @@
       "is_simplified": true,
       "simplification_note": "metamaterial + processor",
       "planned": true,
-      "crew_role": "forger"
+      "crew_role": "forger",
+      "crew_power": 1
     },
     {
       "id": "americium",
@@ -16298,7 +16319,8 @@
       "simplification_note": "",
       "planned": true,
       "collector_seconds": 60.0,
-      "crew_role": "miner"
+      "crew_role": "miner",
+      "crew_power": 0
     },
     {
       "id": "collect_silica",
@@ -16324,7 +16346,8 @@
       "simplification_note": "",
       "planned": true,
       "collector_seconds": 45.0,
-      "crew_role": "miner"
+      "crew_role": "miner",
+      "crew_power": 0
     },
     {
       "id": "collect_coal",
@@ -16350,7 +16373,8 @@
       "simplification_note": "",
       "planned": true,
       "collector_seconds": 60.0,
-      "crew_role": "miner"
+      "crew_role": "miner",
+      "crew_power": 0
     },
     {
       "id": "collect_bauxite",
@@ -16376,7 +16400,8 @@
       "simplification_note": "",
       "planned": true,
       "collector_seconds": 75.0,
-      "crew_role": "miner"
+      "crew_role": "miner",
+      "crew_power": 0
     },
     {
       "id": "collect_chalcopyrite",
@@ -16402,7 +16427,8 @@
       "simplification_note": "",
       "planned": true,
       "collector_seconds": 90.0,
-      "crew_role": "miner"
+      "crew_role": "miner",
+      "crew_power": 0
     },
     {
       "id": "collect_rutile",
@@ -16428,7 +16454,8 @@
       "simplification_note": "",
       "planned": true,
       "collector_seconds": 120.0,
-      "crew_role": "miner"
+      "crew_role": "miner",
+      "crew_power": 0
     },
     {
       "id": "aluminium_ingot",
@@ -16455,7 +16482,8 @@
       "is_simplified": true,
       "simplification_note": "electrolysis of bauxite",
       "planned": true,
-      "crew_role": "smelter"
+      "crew_role": "smelter",
+      "crew_power": 2
     },
     {
       "id": "copper_wire",
@@ -16482,7 +16510,8 @@
       "is_simplified": true,
       "simplification_note": "drawn copper",
       "planned": true,
-      "crew_role": "forger"
+      "crew_role": "forger",
+      "crew_power": 1
     },
     {
       "id": "pig_iron",
@@ -16510,7 +16539,8 @@
       "is_simplified": true,
       "simplification_note": "iron oxide + coal",
       "planned": true,
-      "crew_role": "smelter"
+      "crew_role": "smelter",
+      "crew_power": 1
     },
     {
       "id": "alumina",
@@ -16537,7 +16567,8 @@
       "is_simplified": true,
       "simplification_note": "roasted bauxite",
       "planned": true,
-      "crew_role": "smelter"
+      "crew_role": "smelter",
+      "crew_power": 1
     },
     {
       "id": "copper_cathode",
@@ -16564,7 +16595,8 @@
       "is_simplified": true,
       "simplification_note": "smelted chalcopyrite",
       "planned": true,
-      "crew_role": "smelter"
+      "crew_role": "smelter",
+      "crew_power": 1
     },
     {
       "id": "metallurgical_silicon",
@@ -16592,7 +16624,8 @@
       "is_simplified": true,
       "simplification_note": "silica + coal",
       "planned": true,
-      "crew_role": "smelter"
+      "crew_role": "smelter",
+      "crew_power": 1
     },
     {
       "id": "collect_dipeptide",
@@ -16721,7 +16754,8 @@
       "is_simplified": true,
       "simplification_note": "wafer + copper wire",
       "planned": true,
-      "crew_role": "forger"
+      "crew_role": "forger",
+      "crew_power": 1
     },
     {
       "id": "sulfuric_acid",
@@ -27367,6 +27401,97 @@
       "base_only": true
     },
     {
+      "id": "coal_power_plant",
+      "display_name": "Coal Power Plant",
+      "description": "Burns coal to make power while operators staff it. Transporters keep it fed. Poles carry the power to the buildings that need it. The first plant comes with the site.",
+      "icon_path": "TODO",
+      "prefab_path": "TODO",
+      "building_id": 47,
+      "tier": 1,
+      "category": "Core",
+      "is_obsoleteable": false,
+      "obsolete_condition": "",
+      "requires_power": false,
+      "is_power_source": true,
+      "base_power_cost_ev": 0.0,
+      "power_cost_is_dynamic": false,
+      "base_output_ev": 0.0,
+      "influence_radius_tiles": 5.0,
+      "link_radius_tiles": 6.0,
+      "base_output_rate": 0.0,
+      "supported_recipes": [],
+      "input_slot_count": 0,
+      "input_slot_labels": [],
+      "is_entropy_sink": false,
+      "footprint": [2, 2],
+      "ports": [],
+      "placement_rule": "Anywhere",
+      "compatible_adjacent_categories": [],
+      "compatible_fields": [],
+      "entropy_cost": 0,
+      "base_max_output_items": 0,
+      "base_max_input_items_per_slot": 0,
+      "upgrade_levels": [],
+      "storage_upgrade_levels": [],
+      "input_upgrade_levels": [],
+      "has_special_upgrade": false,
+      "special_upgrade_id": "",
+      "required_research": "",
+      "available_from_start": true,
+      "tutorial_note": "C6a: crew power. Supply = crew_ev_per_operator x its arrived operators, only while it holds coal; the crew path (CrewPower) reads the network, not base_output_ev. The first plant is a free base building at site_foundry base_buildings; more cost money_cost.",
+      "collects_decay_particles": false,
+      "decay_collection_rate": 0.0,
+      "codex_entry": "A boiler, a coal heap and a very long chimney. It only hums while someone is shovelling.",
+      "world": "world_engineering",
+      "money_cost": 5000,
+      "crew_role": "operator"
+    },
+    {
+      "id": "power_pole",
+      "display_name": "Power Pole",
+      "description": "Carries power from a plant across the site. Buildings inside a pole or plant on the network get power.",
+      "icon_path": "TODO",
+      "prefab_path": "TODO",
+      "building_id": 48,
+      "tier": 1,
+      "category": "Core",
+      "is_obsoleteable": false,
+      "obsolete_condition": "",
+      "requires_power": false,
+      "is_power_source": true,
+      "base_power_cost_ev": 0.0,
+      "power_cost_is_dynamic": false,
+      "base_output_ev": 0.0,
+      "influence_radius_tiles": 5.0,
+      "link_radius_tiles": 6.0,
+      "base_output_rate": 0.0,
+      "supported_recipes": [],
+      "input_slot_count": 0,
+      "input_slot_labels": [],
+      "is_entropy_sink": false,
+      "footprint": [1, 1],
+      "ports": [],
+      "placement_rule": "Anywhere",
+      "compatible_adjacent_categories": [],
+      "compatible_fields": [],
+      "entropy_cost": 0,
+      "base_max_output_items": 0,
+      "base_max_input_items_per_slot": 0,
+      "upgrade_levels": [],
+      "storage_upgrade_levels": [],
+      "input_upgrade_levels": [],
+      "has_special_upgrade": false,
+      "special_upgrade_id": "",
+      "required_research": "",
+      "available_from_start": true,
+      "tutorial_note": "C6a: a power relay for the crew world: makes no eV itself, links to plants and other poles and covers buildings in its radius.",
+      "collects_decay_particles": false,
+      "decay_collection_rate": 0.0,
+      "codex_entry": "A leaning pole with a bundle of wire and a lot of optimism.",
+      "world": "world_engineering",
+      "money_cost": 300
+    },
+    {
       "id": "fusion_reactor",
       "display_name": "Fusion Reactor",
       "description": "Fuses two light nuclei into a heavier element \u2014 the fast lane up the fusion ladder. Unlocked by Stellar Fusion research.",
@@ -28657,10 +28782,11 @@
         { "field": "coal_field", "x": 9, "y": 8 },
         { "field": "quartz_sand_field", "x": 12, "y": 8 }
       ],
-      "_note_base_buildings": "C5a: buildings a run always has, at a fixed cell, added on grid load when missing, never moved or demolished. The truck dock sits on the south-east edge of the starting area (x/y 3-16), clear of the base veins (6,8) (9,8) (12,8) and the spawn (10,3). Its footprint is 3x2 (cells x14-16, y3-4). C5b adds the research lab, 2x2 at (14,6): cells x14-15, y6-7, a row above the dock and clear of the veins (y8) and the spawn.",
+      "_note_base_buildings": "C5a: buildings a run always has, at a fixed cell, added on grid load when missing, never moved or demolished. The truck dock sits on the south-east edge of the starting area (x/y 3-16), clear of the base veins (6,8) (9,8) (12,8) and the spawn (10,3). Its footprint is 3x2 (cells x14-16, y3-4). C5b adds the research lab, 2x2 at (14,6): cells x14-15, y6-7, a row above the dock and clear of the veins (y8) and the spawn. C6a adds the first coal power plant, 2x2 at (9,5): cells x9-10, y5-6, north of the spawn (10,3) and its row, south of the veins (y8), clear of the dock and the lab. More plants cost crew_plant_cost.",
       "base_buildings": [
         { "building": "truck_dock", "x": 14, "y": 3 },
-        { "building": "crew_lab", "x": 14, "y": 6 }
+        { "building": "crew_lab", "x": 14, "y": 6 },
+        { "building": "coal_power_plant", "x": 9, "y": 5 }
       ]
     }
   ],
@@ -31299,7 +31425,7 @@
     { "id": "miner", "salary": 15, "hireable": true },
     { "id": "smelter", "salary": 25, "hireable": true },
     { "id": "forger", "salary": 30, "hireable": true },
-    { "id": "operator", "salary": 15, "hireable": false },
+    { "id": "operator", "salary": 15, "hireable": true },
     { "id": "transporter", "salary": 10, "hireable": true },
     { "id": "loader", "salary": 10, "hireable": true },
     { "id": "builder", "salary": 12, "hireable": false }

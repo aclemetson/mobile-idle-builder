@@ -105,6 +105,10 @@ namespace MobileIdleBuilder
                 // draw the building got from the stream beside it, upstream first.
                 if (SystemAPI.HasComponent<StreamStatus>(entity))
                     powerRatio *= SystemAPI.GetComponent<StreamStatus>(entity).Ratio;
+                // Crew world (C6a): the share of full speed its power network gives it (CrewService writes it from CrewPower).
+                // 1 for a building that needs no power; 0 when it needs power and has no network, so it neither starts nor runs.
+                if (SystemAPI.HasComponent<CrewPowered>(entity))
+                    powerRatio *= SystemAPI.GetComponent<CrewPowered>(entity).Ratio;
 
                 // ---- Input availability check (drives InputsSatisfied flag for UI) ----
                 // Optional buffer (probed, not queried): entities built without it keep the old path.

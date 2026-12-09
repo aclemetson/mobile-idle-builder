@@ -39,6 +39,7 @@ MonoBehaviour:
   stackOf: capture_nitrogen
   minStack: 2
   crewRole: 
+  crewPower: 0
   powerCostIsDynamic: 0
   fixedPowerCostEV: 35
   validBuildings:

@@ -41,6 +41,7 @@ MonoBehaviour:
   stackOf: 
   minStack: 1
   crewRole: forger
+  crewPower: 1
   powerCostIsDynamic: 0
   fixedPowerCostEV: 0
   validBuildings:

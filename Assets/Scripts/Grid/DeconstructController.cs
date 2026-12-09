@@ -243,7 +243,8 @@ namespace MobileIdleBuilder
             string name = so != null && !string.IsNullOrEmpty(so.DisplayName) ? so.DisplayName : Loc.Ui("this building");
 
             // A base building (the truck dock, C5a) is never demolished.
-            if (!BaseBuildingRules.CanRemove(so))
+            var removeCell = _em.HasComponent<GridPosition>(e) ? _em.GetComponentData<GridPosition>(e).Cell : new Unity.Mathematics.int2(-1, -1);
+            if (!BaseBuildingRules.CanRemoveAt(so, removeCell.x, removeCell.y, BaseBuildingRules.ActiveSiteBase()))
             {
                 InventoryPopupController.NotifyWarning(BaseBuildingRules.RefusalText(so));
                 ClearHover();

@@ -46,7 +46,7 @@ namespace MobileIdleBuilder
             CrewResult.CantCoverPayday => Loc.Ui("Can't cover the next payday."),
             CrewResult.NotEnoughMoney  => Loc.Ui("Not enough money."),
             CrewResult.MaxLevel        => Loc.Ui("Already at the top level."),
-            CrewResult.SlotsFull       => Loc.Ui("Both slots are taken."),
+            CrewResult.SlotsFull       => Loc.Ui("Every slot is taken."),
             CrewResult.WrongRole       => Loc.Ui("This building needs another role."),
             CrewResult.NoBuilding      => Loc.Ui("Nothing to staff here."),
             _                          => "",
@@ -123,6 +123,37 @@ namespace MobileIdleBuilder
 
         /// <summary>A storage pile's fill line.</summary>
         public static string PileText(int held, int capacity) => Loc.Ui("Holds {0} / {1} items.", held, capacity);
+
+        // ── Power (C6a) ──────────────────────────────────────────────────────
+
+        /// <summary>A plant's headline: why it makes nothing ("no operators" first, then "no coal"), else the eV it makes.</summary>
+        public static string PlantStatus(float operatorUnits, int coal, float supply) =>
+            operatorUnits <= 0f ? Loc.Ui("no operators")
+          : coal <= 0 ? Loc.Ui("no coal")
+          : Loc.Ui("{0} eV", supply.ToString("0", CultureInfo.InvariantCulture));
+
+        /// <summary>The plant's operator line: how many are posted (of the slots) and the work units standing at their post.</summary>
+        public static string PlantOperators(int posted, int slots, float units) =>
+            Loc.Ui("Operators: {0} of {1} posted, x{2} at work.", posted, slots, units.ToString("0.0", CultureInfo.InvariantCulture));
+
+        /// <summary>The coal a plant holds, with what it wants kept in stock.</summary>
+        public static string PlantCoalText(int coal) => Loc.Ui("Coal: {0} held (kept at {1}).", coal, CrewPower.CoalStock);
+
+        /// <summary>The network a plant is on: what it makes against what the working buildings draw.</summary>
+        public static string NetworkText(float supply, float demand) =>
+            Loc.Ui("Network: {0} eV made, {1} eV drawn.", supply.ToString("0", CultureInfo.InvariantCulture), demand.ToString("0", CultureInfo.InvariantCulture));
+
+        /// <summary>
+        /// A crew building's power line: "no power" when it needs power and sits on no network (or one with no supply), else its network's
+        /// ratio ("power 64%") and its draw. Empty for a building that needs none.
+        /// </summary>
+        public static string BuildingPowerText(int powerClass, bool onNetwork, float ratio, float draw)
+        {
+            if (powerClass <= 0) return "";
+            string drawText = Loc.Ui("draws {0} eV", draw.ToString("0", CultureInfo.InvariantCulture));
+            if (!onNetwork || ratio <= 0f) return Loc.Ui("Power: no power ({0})", drawText);
+            return Loc.Ui("Power: {0}% ({1})", (ratio * 100f).ToString("0", CultureInfo.InvariantCulture), drawText);
+        }
 
         /// <summary>One slot line: "Miner L2" with its work, or "empty".</summary>
         public static string SlotText(CrewWorkerSaveData w) =>

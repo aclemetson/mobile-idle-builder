@@ -62,6 +62,8 @@ namespace MobileIdleBuilder
         [Header("Crew")]
         [Tooltip("Crew world (C2c): the role that runs this recipe (miner, smelter, forger). Empty = not a crew recipe.")]
         public string crewRole;
+        [Tooltip("Crew world (C6a): power class 0 none, 1 = crew_draw_ev, 2 = crew_draw_ev_electro, 3 = crew_draw_ev_antimatter (scripts/crew_money.py).")]
+        public int crewPower;
 
         [Header("Power")]
         public bool powerCostIsDynamic;         // true = calculated from atomic mass

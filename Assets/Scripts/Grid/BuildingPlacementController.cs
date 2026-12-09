@@ -367,7 +367,8 @@ namespace MobileIdleBuilder
             if (building == null) return false;
 
             // A base building (the truck dock, C5a) stays at its fixed cell.
-            if (!BaseBuildingRules.CanMove(building))
+            var editCell = em.GetComponentData<GridPosition>(entity).Cell;
+            if (!BaseBuildingRules.CanMoveAt(building, editCell.x, editCell.y, BaseBuildingRules.ActiveSiteBase()))
             {
                 InventoryPopupController.NotifyWarning(BaseBuildingRules.RefusalText(building));
                 return false;

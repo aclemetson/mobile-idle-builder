@@ -37,6 +37,7 @@ MonoBehaviour:
   stackOf: decay_radon
   minStack: 2
   crewRole: 
+  crewPower: 0
   powerCostIsDynamic: 0
   fixedPowerCostEV: 30
   validBuildings:

@@ -32,6 +32,8 @@ namespace MobileIdleBuilder
         public const string DockId = "truck_dock";      // C5a: the base building trucks load at
         public const string PileId = "storage_pile";    // C5a: holds 100 items in any mix
         public const string LabId = "crew_lab";         // C5b: the base building research goods are hauled to
+        public const string PlantId = "coal_power_plant";   // C6a: burns coal while operators staff it
+        public const string PoleId = "power_pole";          // C6a: the crew world's power relay
         const float RefreshInterval = 0.25f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -52,7 +54,7 @@ namespace MobileIdleBuilder
         CurrentRunData _ledgerRun;
 
         World        _world;
-        EntityQuery  _moneyQuery, _clockQuery, _buildingQuery, _staffQuery;
+        EntityQuery  _moneyQuery, _clockQuery, _buildingQuery, _staffQuery, _poweredQuery;
         float        _refreshIn;
 
         // C4a: workers on the map.
@@ -163,7 +165,10 @@ namespace MobileIdleBuilder
         public int SlotsFor(int posKey)
         {
             var cfg = Config;
-            return BuildingIdAt(posKey) == DockId ? CrewTrucks.LoaderSlots(cfg, CrewTrucks.LoadersAt(Roster, posKey)) : cfg.SlotsPerBuilding;
+            string id = BuildingIdAt(posKey);
+            return id == DockId ? CrewTrucks.LoaderSlots(cfg, CrewTrucks.LoadersAt(Roster, posKey))
+                 : id == PlantId ? cfg.PlantSlots      // C6a: a power plant has crew_plant_slots operator slots
+                 : cfg.SlotsPerBuilding;
         }
 
         /// <summary>The id (<c>BuildingSO.id</c>) of the building anchored at <paramref name="posKey"/>, or null when there is none.</summary>
@@ -410,6 +415,8 @@ namespace MobileIdleBuilder
                 DestroyNav();
                 // Outside the crew world no building may carry a staffing multiplier.
                 if (!_staffQuery.IsEmpty) _world.EntityManager.RemoveComponent<CrewStaff>(_staffQuery);
+                if (!_poweredQuery.IsEmpty) _world.EntityManager.RemoveComponent<CrewPowered>(_poweredQuery);
+                _solution = null;
                 return;
             }
             var bridge = ECSLoadBridge.Instance;
@@ -420,6 +427,7 @@ namespace MobileIdleBuilder
 
             float clock = _clockQuery.IsEmpty ? 1f : FactoryClock.Sanitize(_clockQuery.GetSingleton<FactoryClock>().Rate);
             TickTrucks(Time.deltaTime * clock, run);
+            TickPowerPlants(Time.deltaTime * clock);
             double money = MoneyWallet.Balance(_moneyQuery);
             double before = money;
             if (!ReferenceEquals(_ledgerRun, run)) { Ledger.Reset(); _ledgerRun = run; }
@@ -858,6 +866,13 @@ namespace MobileIdleBuilder
                     hb.Board.LabPayroll = CrewRules.Payroll(Config, run?.crew);
                     hb.Board.LabWants.AddRange(LabWants());
                 }
+                if (so != null && so.id == PlantId)
+                {
+                    // C6a: a staffed plant wants coal up to CrewPower.CoalStock; what it holds is its input buffer.
+                    hb.Board.IsPlant = true;
+                    hb.Board.PlantCoalItem = CrewItems.EcsId("coal");
+                    hb.Board.PlantCoal = CoalHeld(em, e, hb.Board.PlantCoalItem);
+                }
                 if (hb.Board.IsPile) hb.Board.PileCapacity = Config.PileCapacity;
                 if (hb.Board.IsDock)
                 {
@@ -945,6 +960,7 @@ namespace MobileIdleBuilder
             var em = _world.EntityManager;
             using var entities = _buildingQuery.ToEntityArray(Allocator.Temp);
             var onBuilding = new List<CrewWorkerSaveData>();
+            var powerUsers = new List<PowerUser>();
             HashSet<int> arrived = null;
             if (_sync != null && CrewNavHost.IsActive)
             {
@@ -969,6 +985,196 @@ namespace MobileIdleBuilder
                         em.SetComponentData(e, new CrewStaff { WorkMult = mult });
                 }
                 else em.AddComponentData(e, new CrewStaff { WorkMult = mult });
+                CollectPowerUser(em, e, key, mult, powerUsers);
+            }
+            RefreshPower(em, entities, run, cfg, arrived, powerUsers);
+        }
+
+        // ── Power (C6a) ──────────────────────────────────────────────────────
+
+        /// <summary>A crew building of power class 1-3 or 0 as the power step sees it (the entity to write, its footprint, its draw).</summary>
+        struct PowerUser
+        {
+            public Entity Entity;
+            public int    Key, Class;
+            public CrewPowerUser Rules;
+        }
+
+        /// <summary>What the inspector shows for a crew building that needs power (from the last refresh).</summary>
+        public struct BuildingPower
+        {
+            public int   Class;         // 0 = needs none
+            public float Draw;          // eV it draws while working
+            public bool  Working;
+            public bool  OnNetwork;
+            public float Ratio;         // its network's ratio (0 with no network)
+            public float Supply, Demand;
+        }
+
+        /// <summary>What the inspector shows for a coal power plant (from the last refresh).</summary>
+        public struct PlantPower
+        {
+            public int   Posted;          // operators posted on it
+            public int   Slots;
+            public float OperatorUnits;   // work units of the ones standing at their post and not on strike
+            public int   Coal;            // coal held
+            public float Supply;          // eV it makes now
+            public float NetworkSupply, NetworkDemand;
+        }
+
+        CrewPowerSolution _solution;
+        readonly Dictionary<int, BuildingPower> _buildingPower = new Dictionary<int, BuildingPower>();
+        readonly Dictionary<int, PlantPower> _plantPower = new Dictionary<int, PlantPower>();
+        readonly Dictionary<int, Entity> _plantEntities = new Dictionary<int, Entity>();
+        readonly Dictionary<int, float> _coalCarry = new Dictionary<int, float>();   // per network (its first plant's key): coal owed, under 1
+
+        /// <summary>The power of the crew building anchored at <paramref name="posKey"/>, from the last refresh (false: it needs none or is not known).</summary>
+        public bool TryGetBuildingPower(int posKey, out BuildingPower power) => _buildingPower.TryGetValue(posKey, out power) && power.Class > 0;
+
+        /// <summary>The state of the plant anchored at <paramref name="posKey"/>, from the last refresh.</summary>
+        public bool TryGetPlantPower(int posKey, out PlantPower power) => _plantPower.TryGetValue(posKey, out power);
+
+        static int CoalHeld(EntityManager em, Entity e, int coalId) =>
+            coalId < 0 || !em.HasBuffer<BuildingInputSlot>(e) ? 0 : SlotBufferUtils.CountInInputBuffer(em.GetBuffer<BuildingInputSlot>(e, true), coalId);
+
+        // A crew building that runs a recipe or harvests: its power class, draw, footprint, and whether it is working now.
+        void CollectPowerUser(EntityManager em, Entity e, int key, float staffMult, List<PowerUser> into)
+        {
+            int cls = 0;
+            bool collector = em.HasComponent<CollectorData>(e);
+            RecipeProcessData rp = default;
+            bool hasRecipe = em.HasComponent<RecipeProcessData>(e);
+            if (hasRecipe)
+            {
+                rp = em.GetComponentData<RecipeProcessData>(e);
+                if (rp.RecipeID >= 0)
+                {
+                    _recipesById ??= BuildRecipes();
+                    if (_recipesById.TryGetValue(rp.RecipeID, out var r)) cls = r.crewPower;
+                }
+            }
+            var cell = em.GetComponentData<GridPosition>(e).Cell;
+            int w = 1, h = 1;
+            if (em.HasComponent<BuildingFootprint>(e)) { var fp = em.GetComponentData<BuildingFootprint>(e); w = fp.Width; h = fp.Height; }
+            int total = 0;
+            if (em.HasBuffer<BuildingOutputSlot>(e))
+            {
+                var outs = em.GetBuffer<BuildingOutputSlot>(e, true);
+                for (int i = 0; i < outs.Length; i++) total += outs[i].Quantity;
+            }
+            int cap = em.HasComponent<BuildingInventoryConfig>(e) ? em.GetComponentData<BuildingInventoryConfig>(e).OutputCapacity : int.MaxValue;
+            bool active = !em.HasComponent<BuildingData>(e) || em.GetComponentData<BuildingData>(e).IsActive;
+            bool crafter = !collector && hasRecipe && rp.RecipeID >= 0;
+            // Only a working building draws (the same rule as Physics, WorkDemand), and one nobody staffs is not working.
+            bool working = staffMult > 0f && WorkDemand.Wants(em.HasComponent<InputOff>(e), active, collector, crafter, rp.IsCrafting, rp.InputsSatisfied, total, cap);
+            into.Add(new PowerUser
+            {
+                Entity = e, Key = key, Class = cls,
+                Rules = new CrewPowerUser { Key = key, MinX = cell.x, MinY = cell.y, MaxX = cell.x + w - 1, MaxY = cell.y + h - 1, Draw = CrewPower.Draw(Config, cls), Working = working },
+            });
+        }
+
+        /// <summary>
+        /// Finds the plants and poles, sums each plant's supply, solves the networks (<see cref="CrewPower.Solve"/>) and writes every
+        /// crew building's <see cref="CrewPowered"/> ratio. Also keeps the plants' <see cref="PowerNodeData"/> in step so the proximity
+        /// grid's overlay shows them live. Runs with the staffing refresh, a few times a second.
+        /// </summary>
+        void RefreshPower(EntityManager em, NativeArray<Entity> entities, CurrentRunData run, CrewConfig cfg, HashSet<int> arrived, List<PowerUser> users)
+        {
+            var nodes = new List<CrewPowerNode>();
+            _plantPower.Clear();
+            _plantEntities.Clear();
+            int coalId = CrewItems.EcsId("coal");
+            var onBuilding = new List<CrewWorkerSaveData>();
+            foreach (var e in entities)
+            {
+                var so = BuildingOf(em.GetComponentData<BuildingData>(e).BuildingType);
+                if (so == null || (so.id != PlantId && so.id != PoleId)) continue;
+                var cell = em.GetComponentData<GridPosition>(e).Cell;
+                int key = CrewRules.PosKey(cell.x, cell.y);
+                int w = 1, h = 1;
+                if (em.HasComponent<BuildingFootprint>(e)) { var fp = em.GetComponentData<BuildingFootprint>(e); w = fp.Width; h = fp.Height; }
+                var node = new CrewPowerNode
+                {
+                    Key = key, MinX = cell.x, MinY = cell.y, MaxX = cell.x + w - 1, MaxY = cell.y + h - 1,
+                    Influence = BuildingSO.InfluenceRadiusForLevel(so, 1), Link = BuildingSO.LinkRadiusForLevel(so, 1),
+                    IsPlant = so.id == PlantId,
+                };
+                if (node.IsPlant)
+                {
+                    onBuilding.Clear();
+                    int posted = 0;
+                    foreach (var wk in run.crew) if (wk.postPosKey == key) { onBuilding.Add(wk); if (wk.role == CrewRules.Operator) posted++; }
+                    float units = arrived != null ? CrewRules.WorkUnits(cfg, onBuilding, CrewRules.Operator, arrived) : CrewRules.WorkUnits(cfg, onBuilding, CrewRules.Operator);
+                    int coal = CoalHeld(em, e, coalId);
+                    node.Supply = CrewPower.PlantSupply(cfg, units, coal);
+                    _plantPower[key] = new PlantPower { Posted = posted, Slots = cfg.PlantSlots, OperatorUnits = units, Coal = coal, Supply = node.Supply };
+                    _plantEntities[key] = e;
+                    // The proximity grid's own node mirrors the plant: live (a generator) while it makes power, so the overlay and
+                    // PowerGridSystem's links agree with this solution. Crew buildings carry no PowerConsumer, so nothing else reads it.
+                    if (em.HasComponent<PowerNodeData>(e))
+                    {
+                        var pn = em.GetComponentData<PowerNodeData>(e);
+                        if (!Mathf.Approximately(pn.MaxEV, node.Supply)) { pn.MaxEV = node.Supply; pn.CurrentEV = node.Supply; em.SetComponentData(e, pn); }
+                    }
+                }
+                nodes.Add(node);
+            }
+
+            var rules = new List<CrewPowerUser>(users.Count);
+            foreach (var u in users) if (u.Class > 0) rules.Add(u.Rules);
+            _solution = CrewPower.Solve(nodes, rules);
+
+            _buildingPower.Clear();
+            foreach (var u in users)
+            {
+                var net = u.Class > 0 ? _solution.NetworkFor(u.Key) : null;
+                float ratio = CrewPower.BuildingRatio(u.Class, net);
+                _buildingPower[u.Key] = new BuildingPower
+                {
+                    Class = u.Class, Draw = u.Rules.Draw, Working = u.Rules.Working, OnNetwork = net != null, Ratio = net != null ? ratio : 0f,
+                    Supply = net?.Supply ?? 0f, Demand = net?.Demand ?? 0f,
+                };
+                if (em.HasComponent<CrewPowered>(u.Entity))
+                {
+                    if (!Mathf.Approximately(em.GetComponentData<CrewPowered>(u.Entity).Ratio, ratio)) em.SetComponentData(u.Entity, new CrewPowered { Ratio = ratio });
+                }
+                else em.AddComponentData(u.Entity, new CrewPowered { Ratio = ratio });
+            }
+            foreach (var net in _solution.Networks)
+                foreach (int pk in net.PlantKeys)
+                    if (_plantPower.TryGetValue(pk, out var pp)) { pp.NetworkSupply = net.Supply; pp.NetworkDemand = net.Demand; _plantPower[pk] = pp; }
+        }
+
+        /// <summary>
+        /// Burns the coal for the power used (<see cref="CrewPower.CoalPerSecond"/>) from the plants of each network that hold coal, one unit at a
+        /// time from the plant holding the most, on the main thread (as the hauler's drops). Fractions carry over between ticks.
+        /// </summary>
+        void TickPowerPlants(float dt)
+        {
+            if (_solution == null || dt <= 0f || !EnsureWorld()) return;
+            var em = _world.EntityManager;
+            int coalId = CrewItems.EcsId("coal");
+            if (coalId < 0) return;
+            var cfg = Config;
+            var held = new List<int>();
+            foreach (var net in _solution.Networks)
+            {
+                if (net.PlantKeys.Count == 0) continue;
+                int netKey = net.PlantKeys[0];
+                float carry = (_coalCarry.TryGetValue(netKey, out var c) ? c : 0f) + CrewPower.CoalPerSecond(cfg, net.Supply, net.Demand) * dt;
+                while (carry >= 1f)
+                {
+                    held.Clear();
+                    foreach (int pk in net.PlantKeys)
+                        held.Add(_plantEntities.TryGetValue(pk, out var pe) && em.Exists(pe) ? CoalHeld(em, pe, coalId) : 0);
+                    int pick = CrewPower.PickPlant(held);
+                    if (pick < 0) { carry = 0f; break; }
+                    var plant = _plantEntities[net.PlantKeys[pick]];
+                    SlotBufferUtils.RemoveFromInputBuffer(em.GetBuffer<BuildingInputSlot>(plant), coalId, 1);
+                    carry -= 1f;
+                }
+                _coalCarry[netKey] = carry;
             }
         }
 
@@ -984,6 +1190,7 @@ namespace MobileIdleBuilder
             _clockQuery    = em.CreateEntityQuery(ComponentType.ReadOnly<FactoryClock>());
             _buildingQuery = em.CreateEntityQuery(ComponentType.ReadOnly<BuildingData>(), ComponentType.ReadOnly<GridPosition>());
             _staffQuery    = em.CreateEntityQuery(ComponentType.ReadOnly<CrewStaff>());
+            _poweredQuery  = em.CreateEntityQuery(ComponentType.ReadOnly<CrewPowered>());
             return true;
         }
     }
