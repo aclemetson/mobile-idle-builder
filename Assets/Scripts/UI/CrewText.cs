@@ -199,6 +199,23 @@ namespace MobileIdleBuilder
 
         public static string HireBuilder => Loc.Ui("Hire a builder");
 
+        // ── The Dyson Sphere (C11d) ──────────────────────────────────────────
+
+        /// <summary>One part of the current stage: "Dyson Node: 4 / 10 on site".</summary>
+        public static string MegaPartText(string name, int held, int need) => Loc.Ui("{0}: {1} / {2} on site", name, held, need);
+
+        /// <summary>The stage's headline: "Scaffold Ring (stage 1 of 5)".</summary>
+        public static string MegaStageText(string stage, int index, int count) => Loc.Ui("{0} (stage {1} of {2})", stage, index + 1, count);
+
+        /// <summary>The stage's build progress once every part is on site.</summary>
+        public static string MegaWorkText(int percent) => Loc.Ui("Stage work: {0}%", percent);
+
+        public static string MegaWaitingForParts => Loc.Ui("Waiting for every part to reach the site.");
+        public static string MegaNeedsSite => Loc.Ui("Build the megastructure site to start the Dyson Sphere.");
+
+        /// <summary>The panel's line in the crew world, where the Contribute buttons are gone.</summary>
+        public static string MegaHauled => Loc.Ui("Your crew hauls the parts to the megastructure site.");
+
         // ── Wear and maintenance (C6c) ───────────────────────────────────────
 
         /// <summary>The condition line: "Condition: 72%", or that the building is broken and how to fix it.</summary>

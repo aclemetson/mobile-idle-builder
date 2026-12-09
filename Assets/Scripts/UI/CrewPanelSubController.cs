@@ -156,9 +156,10 @@ namespace MobileIdleBuilder
                 var row = JobRow(r.Item);
                 string name = r.BuildingName;
                 row.Add(Text(Loc.Ui("{0}: {1}", name, r.Text), "crew-job-text"));
-                var badge = Text(r.IsOrder ? r.TruckBadge : r.IsLab ? r.LabBadge : r.IsCoal ? r.CoalBadge : CrewPriorities.Label(r.Priority), "crew-job-badge");
+                var badge = Text(r.IsOrder ? r.TruckBadge : r.IsLab ? r.LabBadge : r.IsSite ? r.SiteBadge : r.IsCoal ? r.CoalBadge : CrewPriorities.Label(r.Priority), "crew-job-badge");
                 if (r.IsOrder) badge.AddToClassList("crew-job-badge--truck");   // C5a: a truck's order at the dock
                 else if (r.IsLab) badge.AddToClassList("crew-job-badge--lab");   // C5b: research goods wanted at the lab
+                else if (r.IsSite) badge.AddToClassList("crew-job-badge--lab");   // C11d: a Dyson Sphere part wanted at the megastructure site (the lab's look)
                 else if (r.IsCoal) badge.AddToClassList("crew-job-badge--coal");   // C6a: coal wanted at a power plant
                 else if (r.Priority == CrewPriority.High) badge.AddToClassList("crew-job-badge--high");
                 else if (r.Priority == CrewPriority.Off) badge.AddToClassList("crew-job-badge--off");

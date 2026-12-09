@@ -58,6 +58,8 @@ namespace MobileIdleBuilder
         public float SupplyTrip       = 300f;   // s between Ecosystem supply trucks (C11c)
         public int   SupplyBatch      = 10;     // Ecosystems one supply truck brings at most (C11c)
         public float SupplyPrice      = 1f;     // x the Ecosystem's money_value per Ecosystem (C11c)
+        public float StageBuildWork   = 1800f;  // builder-seconds a Dyson Sphere stage takes to put up once its parts are on site (C11d)
+        public int   OutCap           = 20;     // output stock a sphere-part maker stops at, plus the parts still needed (C11d)
         public float VeinPrice        = 0.8f;  // share of money_value the dock's spot sale pays (crew_vein_price)
         public CrewRoleDef[] Roles    = DefaultRoles();
 
@@ -115,6 +117,8 @@ namespace MobileIdleBuilder
             if (so.crewSupplyTrip > 0f)       c.SupplyTrip       = so.crewSupplyTrip;
             if (so.crewSupplyBatch > 0)       c.SupplyBatch      = so.crewSupplyBatch;
             if (so.crewSupplyPrice > 0f)      c.SupplyPrice      = so.crewSupplyPrice;
+            if (so.crewStageBuildWork > 0f)   c.StageBuildWork   = so.crewStageBuildWork;
+            if (so.crewOutCap > 0)            c.OutCap           = so.crewOutCap;
             if (so.crewRoles != null && so.crewRoles.Length > 0) c.Roles = so.crewRoles;
             return c;
         }

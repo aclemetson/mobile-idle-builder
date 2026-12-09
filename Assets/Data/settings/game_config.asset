@@ -71,6 +71,8 @@ MonoBehaviour:
   crewSupplyTrip: 300
   crewSupplyBatch: 10
   crewSupplyPrice: 1
+  crewStageBuildWork: 1800
+  crewOutCap: 20
   crewRoles:
   - id: miner
     salary: 15

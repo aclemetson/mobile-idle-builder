@@ -23,6 +23,7 @@ What it writes into Assets/Data/game_data.json (all derived, so never edit them 
     items[].crew_hot / recipes[].crew_hot_input   (C7) the hot items (pig iron, copper cathode) and the Rolling Mill recipes that need them hot
     buildings[].money_cost   the crew buildings, from BUILDING_COSTS below (the sim's $ table)
     game_config.crew_supply_* (C11c) the Ecosystem supply truck's trip time, batch and price
+    game_config.crew_stage_build_work / crew_out_cap (C11d) the Dyson Sphere stage work and the sphere-part output limit
 
     python scripts/crew_money.py           # print the plan
     python scripts/crew_money.py --apply   # write it into game_data.json
@@ -78,6 +79,9 @@ CONFIG = {
     "crew_supply_trip": 300,         # s between supply trucks
     "crew_supply_batch": 10,         # Ecosystems one truck brings (at most; it takes what Biology has in stock)
     "crew_supply_price": 1.0,        # x the Ecosystem's money_value, charged per Ecosystem on arrival
+    # C11d: the Dyson Sphere is built by the crew (the sim's stageBuildWork, outCap; docs/agents/economy-balance.md "Crew megastructure").
+    "crew_stage_build_work": 1800,   # builder-seconds a stage takes to put up once all its parts are at the megastructure site
+    "crew_out_cap": 20,              # output stock a sphere-part maker stops at, plus the parts still needed
 }
 
 # The sim's $ table (crew_sim.py BUILDINGS): harvester, the six metalworking buildings C3 split the Materials Forge
@@ -89,7 +93,8 @@ BUILDING_COSTS = {"metal_harvester": 300, "roaster": 1500, "blast_furnace": 3000
                   "truck_dock": 0, "storage_pile": 500,   # C5a: the dock is a free base building; a pile is $500
                   "crew_lab": 0,                          # C5b: the lab is a free base building too
                   "coal_power_plant": CONFIG["crew_plant_cost"],   # C6a: the first plant is free (a base building), more cost this
-                  "power_pole": 300}                      # C6a: placeholder price
+                  "power_pole": 300,                      # C6a: placeholder price
+                  "megastructure_site": 0}                # C11d: free, one per world, once Dyson Engineering is researched
 
 # Research the crew world starts with in the sim (its first ores are mineable from the start; the first paid research
 # is Base Metals at $58,300, earned from the $2,000 seed in the sim's ~41 min opening). $0 here = free in the game.

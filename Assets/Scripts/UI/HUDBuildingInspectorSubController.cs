@@ -571,6 +571,11 @@ namespace MobileIdleBuilder
                 AddLabRows(crew, cfg);
                 return;
             }
+            if (so.id == CrewService.SiteId)
+            {
+                AddMegasiteRows(crew);
+                return;
+            }
             bool isPlant = so.id == CrewService.PlantId;
             if (so.id == CrewService.PoleId)
             {
@@ -784,6 +789,21 @@ namespace MobileIdleBuilder
         /// line saying what the mode does. The goods rows are the only part that changes length; they sit last-but-one and wrap, with no
         /// fixed height, so nothing clips.
         /// </summary>
+        // C11d: the megastructure site: the current stage, the parts on site against what it needs, the stage's progress and the builders on it.
+        private void AddMegasiteRows(CrewService crew)
+        {
+            if (!crew.TryGetMegasite(out var m))
+            {
+                AddInspectorRow(_inspectorRecipes, Loc.Ui("The Dyson Sphere is complete."));
+                return;
+            }
+            AddInspectorRow(_inspectorRecipes, CrewText.MegaStageText(m.StageName, m.StageIndex, m.StageCount));
+            for (int i = 0; i < m.Parts.Count; i++)
+                AddInspectorRow(_inspectorRecipes, CrewText.MegaPartText(m.Parts[i].Name, m.Parts[i].Held, m.Parts[i].Need));
+            AddInspectorRow(_inspectorRecipes, m.Ready ? CrewText.MegaWorkText(m.Percent) : CrewText.MegaWaitingForParts);
+            if (m.Ready) AddInspectorRow(_inspectorRecipes, CrewText.SiteBuilders(m.Builders, m.Heading, m.Working, m.Rate, m.SecondsLeft));
+        }
+
         private void AddLabRows(CrewService crew, CrewConfig cfg)
         {
             var save = SaveManager.Instance?.Current;

@@ -144,6 +144,10 @@ namespace MobileIdleBuilder
         public int crewSupplyBatch = 10;
         [Tooltip("Price of one supplied Ecosystem as a multiple of its money value, charged on arrival (C11c).")]
         public float crewSupplyPrice = 1f;
+        [Tooltip("Builder-seconds a Dyson Sphere stage takes to put up once every part is at the megastructure site (C11d).")]
+        public float crewStageBuildWork = 1800f;
+        [Tooltip("Output stock a building making a sphere part stops at, plus the parts still needed (C11d).")]
+        public int crewOutCap = 20;
         [Tooltip("The roles: salary per minute at level 1, and whether they can be hired yet (game_data crew_roles).")]
         public CrewRoleDef[] crewRoles = System.Array.Empty<CrewRoleDef>();
 

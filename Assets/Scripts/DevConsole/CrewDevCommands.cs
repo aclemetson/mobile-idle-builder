@@ -42,6 +42,8 @@ namespace MobileIdleBuilder.Dev
                 _ => TrucksNow());
             registry.Register("crew supply now", "Crew world: bring the Ecosystem supply truck in now (it takes what Biology has in stock)",
                 _ => SupplyNow());
+            registry.Register("crew stage now", "Crew world: put the current Dyson Sphere stage's missing parts on the megastructure site and finish its work (the stage completes)",
+                _ => StageNow());
             registry.Register("crew ecosystems <n>", "Crew world: add Ecosystems to your inventory (Biology's stock) for the supply truck",
                 a => Ecosystems(a[0]));
         }
@@ -117,6 +119,13 @@ namespace MobileIdleBuilder.Dev
             var s = Svc();
             if (s == null) return "Error: CrewService is not running.";
             return s.DevBringSupplyIn() ? "The supply truck arrives within a moment." : "Refused: the crew world is not live, or no supply truck is on the road (it is sent once the Dyson Node recipe is unlocked and the dock runs low).";
+        }
+
+        static string StageNow()
+        {
+            var s = Svc();
+            if (s == null) return "Error: CrewService is not running.";
+            return s.DevFinishStage() ? "The current Dyson Sphere stage is up." : "Refused: the crew world is not live, no built megastructure site stands, or there is no stage to build (research Dyson Engineering, place the site and let the builders finish it).";
         }
 
         static string Ecosystems(string text)

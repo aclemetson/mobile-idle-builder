@@ -332,6 +332,13 @@ namespace MobileIdleBuilder
 
         public void BeginPlacement(BuildingEntry entry)
         {
+            // C11d: one megastructure site per world (a site still being built counts).
+            if (entry.building != null && CrewService.Instance != null
+                && CrewMegasite.BlocksSecond(entry.building.onePerWorld, CrewService.Instance.PlacedCount(entry.building.id)))
+            {
+                InventoryPopupController.NotifyWarning(Loc.Ui("{0}: only one fits in this world.", entry.building.DisplayName));
+                return;
+            }
             if (IsEditing) CancelPlacement();
             BeginPlacementCore(entry, null);
         }

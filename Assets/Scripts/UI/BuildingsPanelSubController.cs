@@ -193,7 +193,10 @@ namespace MobileIdleBuilder
 
                     var placeBtn = new Button { text = Loc.Ui("Place") };
                     if (bso != null) placeBtn.name = TutorialPulseResolver.PlaceButtonName(bso.id);
-                    placeBtn.SetEnabled(canAfford);
+                    // C11d: only one megastructure site per world.
+                    bool second = bso != null && CrewService.Instance != null && CrewMegasite.BlocksSecond(bso.onePerWorld, CrewService.Instance.PlacedCount(bso.id));
+                    placeBtn.SetEnabled(canAfford && !second);
+                    if (second) detail = string.IsNullOrEmpty(detail) ? Loc.Ui("Only one fits in this world.") : Loc.Ui("Only one fits in this world.") + "\n\n" + detail;
                     if (cost > 0) _affordRows.Add((placeBtn, costLabel, cost));
 
                     var captured = entry;

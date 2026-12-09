@@ -249,6 +249,8 @@ namespace MobileIdleBuilder
         public uint crewTruckRng;
         // The Ecosystem supply truck (C11c, CrewSupply): on the road or not, its timer, Ecosystems waiting to be unloaded. Run-scoped; absent in older saves = idle.
         public CrewSupplySaveData crewSupply = new();
+        // The crew world's Dyson Sphere site (C11d, CrewMegasite): the parts hauled to it and the builder-seconds left on the stage. Run-scoped; absent in older saves = empty, a full stage.
+        public CrewMegasiteSaveData crewMegasite = new();
         // The crew lab's mode (C5b, CrewLabMode): 0 = Auto, 1 = Now, 2 = Hold. Run-scoped; absent in older saves = Auto.
         public int  crewLabMode;
         public long  totalEntropyDiscounted;   // list price minus price paid; net worth counts purchases at list price

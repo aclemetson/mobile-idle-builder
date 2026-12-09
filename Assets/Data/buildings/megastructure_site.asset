@@ -1,0 +1,84 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04844973bb4ba9148b9400a4801a7cf7, type: 3}
+  m_Name: megastructure_site
+  m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.BuildingSO
+  id: megastructure_site
+  displayName: Megastructure Site
+  description: Where the Dyson Sphere goes up. Transporters haul each stage's parts
+    here, then builders put the stage up. Free, and only one fits. Once a stage is
+    up it can't be moved or removed.
+  icon: {fileID: 0}
+  prefab: {fileID: 0}
+  buildingId: 52
+  tier: 5
+  category: 0
+  isObsoleteable: 0
+  obsoleteCondition: 
+  obsoletedByResearch: 
+  requiresPower: 0
+  isPowerSource: 0
+  basePowerCostEV: 0
+  powerCostIsDynamic: 0
+  baseOutputEV: 0
+  influenceRadiusTiles: 0
+  linkRadiusTiles: 0
+  reachTiles: 0
+  atpPerCraft: 0
+  isSpring: 0
+  streamFlow: 0
+  flowDraw: 0
+  isPlacedSink: 0
+  baseOutputRate: 0
+  supportedRecipes: []
+  inputSlotCount: 0
+  inputSlotLabels: []
+  isEntropySink: 0
+  isItemFilter: 0
+  isStorage: 0
+  assignableOutputs: 0
+  recipeModeLabels: []
+  recipeModePrefixes: []
+  footprint: {x: 4, y: 4}
+  structureKind: 0
+  ports: []
+  placementRule: 0
+  compatibleAdjacentCategories: 
+  compatibleFields: []
+  fieldLayout: []
+  world: world_engineering
+  entropyCost: 0
+  moneyCost: 0
+  crewRole: 
+  baseOnly: 0
+  onePerWorld: 1
+  baseMaxOutputItems: 0
+  baseMaxInputItemsPerSlot: 0
+  upgradeLevels: []
+  storageUpgradeLevels: []
+  inputUpgradeLevels: []
+  stackCap: 0
+  stackEffect: 0
+  stackEfficiencyLevels: []
+  hasSpecialUpgrade: 0
+  specialUpgrade: {fileID: 0}
+  requiredResearch: {fileID: 11400000, guid: 45cac0aa7a4f2384cb0c8c625e23e162, type: 2}
+  availableFromStart: 0
+  tutorialNote: 'C11d: the crew builds the Dyson Sphere. Transporters haul the current
+    stage''s parts here (PrioSite); with every part on site, builders put the stage
+    up (crew_stage_build_work), then MegastructureService grants it. One per world;
+    locked once a stage is up.'
+  collectsDecayParticles: 0
+  decayCollectionRate: 0
+  codexEntry: A graded pad the size of a car park, a surveyor's flag and a very large
+    hole in the budget. Everything the crew has ever made ends up in the sky from
+    here.

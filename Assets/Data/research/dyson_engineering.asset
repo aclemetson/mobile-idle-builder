@@ -43,7 +43,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 24bcd30ef7b5e7b44a0d68fb21137ee2, type: 2}
   unlocksRecipes:
   - {fileID: 11400000, guid: bb179f5212dd1cc4da28657a681470bc, type: 2}
-  unlocksBuildings: []
+  unlocksBuildings:
+  - {fileID: 11400000, guid: 9e3da0a12250ef24e9647ba1033c8262, type: 2}
   unlocksGridExpansion: 0
   unlocksResearch: []
   resetsOnPrestige: 1
