@@ -47,6 +47,9 @@ MonoBehaviour:
   - buildingId: truck_dock
     x: 14
     y: 3
+  - buildingId: crew_lab
+    x: 14
+    y: 6
   hasCrewSpawn: 1
   crewSpawn: {x: 10, y: 3}
   startingBuildings: []

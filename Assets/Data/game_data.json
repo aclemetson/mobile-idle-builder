@@ -27,6 +27,8 @@
     "starting_entropy": 250,
     "_comment_belt_items_per_tile": "Items one belt tile holds (1-4). Belt throughput = belt speed (tiles/s, 1 base, raised by ConveyorSpeed research) x this.",
     "belt_items_per_tile": 2,
+    "crew_goods_share": 0.1,
+    "crew_goods_start_at": 0.2,
     "crew_truck_turnaround": 60,
     "crew_order_size": 20,
     "crew_order_span": 2,
@@ -2763,7 +2765,10 @@
       "world": "world_engineering",
       "planned": true,
       "required_world": "world_engineering",
-      "money_cost": 58300
+      "money_cost": 58300,
+      "deliveries": [
+        { "item": "hematite", "quantity": 168 }
+      ]
     },
     {
       "id": "roasting",
@@ -2787,7 +2792,10 @@
       "world": "world_engineering",
       "planned": true,
       "required_world": "world_engineering",
-      "money_cost": 58300
+      "money_cost": 58300,
+      "deliveries": [
+        { "item": "chalcopyrite", "quantity": 80 }
+      ]
     },
     {
       "id": "steelmaking",
@@ -2811,7 +2819,10 @@
       "world": "world_engineering",
       "planned": true,
       "required_world": "world_engineering",
-      "money_cost": 61700
+      "money_cost": 61700,
+      "deliveries": [
+        { "item": "iron_oxide", "quantity": 39 }
+      ]
     },
     {
       "id": "electrolysis",
@@ -2835,7 +2846,10 @@
       "world": "world_engineering",
       "planned": true,
       "required_world": "world_engineering",
-      "money_cost": 61700
+      "money_cost": 61700,
+      "deliveries": [
+        { "item": "steel", "quantity": 8 }
+      ]
     },
     {
       "id": "light_alloys",
@@ -2862,7 +2876,10 @@
       "required_upgrades": [
         { "upgrade": "furnace_heat", "level": 2 }
       ],
-      "money_cost": 104000
+      "money_cost": 104000,
+      "deliveries": [
+        { "item": "aluminium_ingot", "quantity": 28 }
+      ]
     },
     {
       "id": "semiconductors",
@@ -2886,7 +2903,10 @@
       "world": "world_engineering",
       "planned": true,
       "required_world": "world_engineering",
-      "money_cost": 260000
+      "money_cost": 260000,
+      "deliveries": [
+        { "item": "titanium_alloy", "quantity": 15 }
+      ]
     },
     {
       "id": "superconductors",
@@ -2910,7 +2930,10 @@
       "world": "world_engineering",
       "planned": true,
       "required_world": "world_engineering",
-      "money_cost": 281000
+      "money_cost": 281000,
+      "deliveries": [
+        { "item": "semiconductor_wafer", "quantity": 14 }
+      ]
     },
     {
       "id": "metamaterials",
@@ -2938,7 +2961,10 @@
         { "upgrade": "furnace_heat", "level": 4 },
         { "upgrade": "precision", "level": 1 }
       ],
-      "money_cost": 366000
+      "money_cost": 366000,
+      "deliveries": [
+        { "item": "superconductor", "quantity": 7 }
+      ]
     },
     {
       "id": "circuitry",
@@ -2962,7 +2988,10 @@
       "required_world": "world_engineering",
       "world": "world_engineering",
       "planned": true,
-      "money_cost": 973000
+      "money_cost": 973000,
+      "deliveries": [
+        { "item": "metamaterial", "quantity": 4 }
+      ]
     },
     {
       "id": "containment",
@@ -2986,7 +3015,10 @@
       "required_world": "world_engineering",
       "world": "world_engineering",
       "planned": true,
-      "money_cost": 973000
+      "money_cost": 973000,
+      "deliveries": [
+        { "item": "quantum_processor", "quantity": 2 }
+      ]
     },
     {
       "id": "structures",
@@ -3010,7 +3042,10 @@
       "required_world": "world_engineering",
       "world": "world_engineering",
       "planned": true,
-      "money_cost": 1330000
+      "money_cost": 1330000,
+      "deliveries": [
+        { "item": "plasma_containment_ring", "quantity": 3 }
+      ]
     },
     {
       "id": "antimatter",
@@ -3034,7 +3069,10 @@
       "required_world": "world_engineering",
       "world": "world_engineering",
       "planned": true,
-      "money_cost": 1370000
+      "money_cost": 1370000,
+      "deliveries": [
+        { "item": "orbital_frame", "quantity": 2 }
+      ]
     },
     {
       "id": "gravitics",
@@ -3061,7 +3099,10 @@
       "required_upgrades": [
         { "upgrade": "precision", "level": 3 }
       ],
-      "money_cost": 1830000
+      "money_cost": 1830000,
+      "deliveries": [
+        { "item": "antimatter_cell", "quantity": 2 }
+      ]
     },
     {
       "id": "dyson_engineering",
@@ -3088,7 +3129,10 @@
       "required_upgrades": [
         { "upgrade": "precision", "level": 5 }
       ],
-      "money_cost": 4180000
+      "money_cost": 4180000,
+      "deliveries": [
+        { "item": "graviton_lens", "quantity": 2 }
+      ]
     },
     {
       "id": "transportation_1",
@@ -27277,6 +27321,52 @@
       "money_cost": 500
     },
     {
+      "id": "crew_lab",
+      "display_name": "Research Lab",
+      "description": "Where the company studies. Transporters bring the goods each research asks for here; set Auto, Now or Hold to say when they start. Comes with the site.",
+      "icon_path": "TODO",
+      "prefab_path": "TODO",
+      "building_id": 46,
+      "tier": 1,
+      "category": "Core",
+      "is_obsoleteable": false,
+      "obsolete_condition": "",
+      "requires_power": false,
+      "is_power_source": false,
+      "base_power_cost_ev": 0.0,
+      "power_cost_is_dynamic": false,
+      "base_output_ev": 0.0,
+      "influence_radius_tiles": 0.0,
+      "link_radius_tiles": 0.0,
+      "base_output_rate": 0.0,
+      "supported_recipes": [],
+      "input_slot_count": 0,
+      "input_slot_labels": [],
+      "is_entropy_sink": false,
+      "footprint": [2, 2],
+      "ports": [],
+      "placement_rule": "Anywhere",
+      "compatible_adjacent_categories": [],
+      "compatible_fields": [],
+      "entropy_cost": 0,
+      "base_max_output_items": 0,
+      "base_max_input_items_per_slot": 0,
+      "upgrade_levels": [],
+      "storage_upgrade_levels": [],
+      "input_upgrade_levels": [],
+      "has_special_upgrade": false,
+      "special_upgrade_id": "",
+      "required_research": "",
+      "available_from_start": true,
+      "tutorial_note": "C5b: a free base building at a fixed cell (site_foundry.base_buildings). No workers, no recipe. Transporter drops add to the research's delivery progress (ResearchDeliveries), like a Demon batch does for a Physics pack.",
+      "collects_decay_particles": false,
+      "decay_collection_rate": 0.0,
+      "codex_entry": "A drawing board, a kettle and a wall of samples. Nothing gets studied until the right goods are on the table.",
+      "world": "world_engineering",
+      "money_cost": 0,
+      "base_only": true
+    },
+    {
       "id": "fusion_reactor",
       "display_name": "Fusion Reactor",
       "description": "Fuses two light nuclei into a heavier element \u2014 the fast lane up the fusion ladder. Unlocked by Stellar Fusion research.",
@@ -28549,7 +28639,7 @@
       "display_name": "Foundry",
       "unlock_cost": 0,
       "_note_crew_spawn": "C4a: where workers appear and go home when no crew quarters stand: a cell on the south edge of the starting area (x/y 3-16).",
-      "crew_spawn": { "x": 10, "y": 3 },
+      "crew_spawn": {"x": 10, "y": 3},
       "_note_metal": "The Engineering world's one site (Item Timeline phase 3, 2026-11-23; folded into Engineering 2026-12-08). Ore fields are listed at density 0 and bought after their research; the Demon is back.",
       "field_overrides": [
         { "field": "quark_field", "density_multiplier": 0.0 },
@@ -28567,9 +28657,10 @@
         { "field": "coal_field", "x": 9, "y": 8 },
         { "field": "quartz_sand_field", "x": 12, "y": 8 }
       ],
-      "_note_base_buildings": "C5a: buildings a run always has, at a fixed cell, added on grid load when missing, never moved or demolished. The truck dock sits on the south-east edge of the starting area (x/y 3-16), clear of the base veins (6,8) (9,8) (12,8) and the spawn (10,3). Its footprint is 3x2 (cells x14-16, y3-4).",
+      "_note_base_buildings": "C5a: buildings a run always has, at a fixed cell, added on grid load when missing, never moved or demolished. The truck dock sits on the south-east edge of the starting area (x/y 3-16), clear of the base veins (6,8) (9,8) (12,8) and the spawn (10,3). Its footprint is 3x2 (cells x14-16, y3-4). C5b adds the research lab, 2x2 at (14,6): cells x14-15, y6-7, a row above the dock and clear of the veins (y8) and the spawn.",
       "base_buildings": [
-        { "building": "truck_dock", "x": 14, "y": 3 }
+        { "building": "truck_dock", "x": 14, "y": 3 },
+        { "building": "crew_lab", "x": 14, "y": 6 }
       ]
     }
   ],

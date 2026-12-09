@@ -148,6 +148,9 @@ namespace MobileIdleBuilder.Editor
         public float  crew_order_premium                 = 0.1f;      // order pay: qty x money_value x (1 + this x chain depth)
         public int    crew_loaders_per_bay               = 2;         // bays = min(4, 1 + loaders / this)
         public int    crew_pile_capacity                 = 100;       // items a storage pile holds
+        // Research goods at the lab (C5b)
+        public float  crew_goods_share                   = 0.1f;      // a research's goods are worth this share of its money cost (at base value)
+        public float  crew_goods_start_at                = 0.2f;      // Auto lab mode: haul once money >= this x the research's money cost + 2 paydays
         public float  building_purchase_multiplier_t1       = 1.5f;
         public float  building_purchase_multiplier_t2       = 1.4f;
         public float  building_purchase_multiplier_t3_plus  = 1.3f;

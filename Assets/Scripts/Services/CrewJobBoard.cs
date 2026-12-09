@@ -30,10 +30,14 @@ namespace MobileIdleBuilder
         public bool IsDock;                   // C5a: the truck dock: wants what the waiting trucks order, takes surplus when no pile has room
         public bool IsPile;                   // C5a: a storage pile: holds any mix up to PileCapacity, a source for needs and orders, a surplus destination
         public int  PileCapacity;             // IsPile: items it holds in all (output stock plus incoming reservations count against it)
+        public bool IsLab;                    // C5b: the research lab: wants the goods of the available crew research (see LabWants), never a source
+        public CrewLabMode LabMode;           // IsLab: Auto, Now or Hold
+        public double LabMoney, LabPayroll;   // IsLab: the money held and the payroll, for the Auto rule
+        public readonly List<CrewLabWant> LabWants = new List<CrewLabWant>();   // IsLab: what the available research still lacks
         public bool Running;                  // at least one worker of the building's role is posted on it
         public int  OutputCapacity;
         public CrewPriority Priority;         // C4c; the Demon is always Normal whatever this says (see EffectivePriority)
-        public CrewPriority EffectivePriority => IsDemon || IsDock ? CrewPriority.Normal : Priority;   // the Demon and the dock are always Normal
+        public CrewPriority EffectivePriority => IsDemon || IsDock || IsLab ? CrewPriority.Normal : Priority;   // the Demon, the dock and the lab are always Normal
         public readonly List<CrewBoardInput> Inputs = new List<CrewBoardInput>();
         public readonly Dictionary<int, int> Out      = new Dictionary<int, int>();   // item -> quantity in the output buffer
         public readonly Dictionary<int, int> Outgoing = new Dictionary<int, int>();   // reserved to leave (not picked up yet)
@@ -78,7 +82,7 @@ namespace MobileIdleBuilder
     /// </summary>
     public static class CrewJobBoard
     {
-        public const int PrioInput = 3, PrioOrder = 4, PrioSurplus = 5;   // EngSim's priority numbers (lab, site and coal come with C5b)
+        public const int PrioLab = 0, PrioInput = 3, PrioOrder = 4, PrioSurplus = 5;   // EngSim's priority numbers (site and coal are not in the crew world)
         public const int Unreachable = int.MaxValue;
 
         /// <summary>Items a worker of <paramref name="level"/> carries per trip.</summary>
@@ -98,6 +102,7 @@ namespace MobileIdleBuilder
             public int Wanted;      // still to be booked (after the incoming reservations)
             public int OnTheWay;    // reserved to arrive
             public bool IsOrder;    // C5a: a waiting truck's order at the dock (the Jobs view's truck badge)
+        public bool IsLab;      // C5b: research goods wanted at the lab (the Jobs view's lab badge)
         }
 
         // Priority rank: High before Normal (Off buildings are filtered out before ranking).
@@ -108,9 +113,21 @@ namespace MobileIdleBuilder
         {
             var needs = new List<Need>();
             int order = 0;
+            // The lab wants the goods of the available research first (EngSim: PrioLab), when its mode allows it. It has no workers,
+            // so it needs no one posted on it.
             foreach (var b in buildings)
             {
-                if (b.IsDemon || !b.Running || !b.HasSpot || b.EffectivePriority == CrewPriority.Off) continue;
+                if (!b.IsLab || !b.HasSpot) continue;
+                foreach (var w in b.LabWants)
+                {
+                    if (!CrewLab.Allows(b.LabMode, b.LabMoney, w.MoneyCost, b.LabPayroll, cfg.GoodsStartAt)) continue;
+                    int qty = w.Remaining - Get(incoming, b.Key, w.Item);
+                    if (qty > 0) needs.Add(new Need { To = b, Item = w.Item, Qty = qty, Priority = PrioLab, Order = order++ });
+                }
+            }
+            foreach (var b in buildings)
+            {
+                if (b.IsDemon || b.IsLab || !b.Running || !b.HasSpot || b.EffectivePriority == CrewPriority.Off) continue;
                 foreach (var inp in b.Inputs)
                 {
                     int qty = Math.Max(cfg.BufferUnits, inp.RecipeQty * 2) - inp.Have - Get(incoming, b.Key, inp.Item);
@@ -147,7 +164,7 @@ namespace MobileIdleBuilder
             var incoming = new Dictionary<long, int>();
             foreach (var b in buildings) foreach (var kv in b.Incoming) Add(incoming, b.Key, kv.Key, kv.Value);
             foreach (var n in BuildNeeds(buildings, cfg, incoming))
-                list.Add(new OpenNeed { Dest = n.To, Item = n.Item, Wanted = n.Qty, OnTheWay = Get(incoming, n.To.Key, n.Item), IsOrder = n.Priority == PrioOrder });
+                list.Add(new OpenNeed { Dest = n.To, Item = n.Item, Wanted = n.Qty, OnTheWay = Get(incoming, n.To.Key, n.Item), IsOrder = n.Priority == PrioOrder, IsLab = n.Priority == PrioLab });
             return list;
         }
 
@@ -216,7 +233,7 @@ namespace MobileIdleBuilder
             foreach (var b in origins)
             {
                 if (pool.Count == 0) break;
-                if (b.IsDemon || b.IsDock || b.IsPile || !b.HasSpot || b.Out.Count == 0 || b.EffectivePriority == CrewPriority.Off) continue;
+                if (b.IsDemon || b.IsDock || b.IsPile || b.IsLab || !b.HasSpot || b.Out.Count == 0 || b.EffectivePriority == CrewPriority.Off) continue;
                 var items = new List<int>(b.Out.Keys);
                 items.Sort();
                 foreach (int item in items)
@@ -298,7 +315,7 @@ namespace MobileIdleBuilder
             int bd = int.MaxValue;
             foreach (var b in buildings)
             {
-                if (b == to || b.IsDemon || b.IsDock || !b.HasSpot || b.EffectivePriority == CrewPriority.Off) continue;
+                if (b == to || b.IsDemon || b.IsDock || b.IsLab || !b.HasSpot || b.EffectivePriority == CrewPriority.Off) continue;
                 if (Free(b, outgoing, item) <= 0) continue;
                 int d = dist(b.SpotX, b.SpotY, to.SpotX, to.SpotY);
                 if (d == Unreachable) continue;

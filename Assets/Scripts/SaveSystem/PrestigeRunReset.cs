@@ -29,6 +29,7 @@ namespace MobileIdleBuilder
             if (save == null) return;
 
             save.currentRun = new CurrentRunData { baseCurrency = startingEntropy, playtimeStartSec = save.playtimeSec };
+            ResearchDeliveries.ResetCrew(save);   // the crew research starts over, so the goods hauled toward it do too (C5b)
             ResetSitesForPrestige(save);
 
             save.lastKnownNetWorth          = 0f;

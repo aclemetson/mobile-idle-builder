@@ -14,6 +14,8 @@ What it writes into Assets/Data/game_data.json (all derived, so never edit them 
                              else 1 + the deepest input
     research[].money_cost    for every research of the crew world (tab or required world): cost_base_currency / scale
                              (FREE_RESEARCH below: $0)
+    research[].deliveries    (C5b) the goods hauled to the lab: RESEARCH_GOODS item, qty = ceil(crew_goods_share x money_cost /
+                             (item base_sell_value / crew_money_scale)); none for Ore Prospecting and the grid expansions
     buildings[].money_cost   the crew buildings, from BUILDING_COSTS below (the sim's $ table)
 
     python scripts/crew_money.py           # print the plan
@@ -21,6 +23,7 @@ What it writes into Assets/Data/game_data.json (all derived, so never edit them 
     python scripts/crew_money.py --check   # print what drifts, exit 1 if game_data.json differs
 """
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -47,6 +50,9 @@ CONFIG = {
     "crew_order_premium": 0.1,       # order pay: qty x money_value x (1 + this x chain depth)
     "crew_loaders_per_bay": 2,       # bays = min(4, 1 + loaders / this)
     "crew_pile_capacity": 100,       # items a storage pile holds, in any mix
+    # C5b: research goods hauled to the lab (the crew sim's goodsShare / goodsStartAt).
+    "crew_goods_share": 0.1,         # a research's goods are worth this share of its money cost (at base value, no depth bonus)
+    "crew_goods_start_at": 0.2,      # Auto: haul a research's goods once money >= this x its money cost + 2 paydays
 }
 
 # The sim's $ table (crew_sim.py BUILD_COST): harvester, the six metalworking buildings C3 split the Materials Forge
@@ -55,11 +61,21 @@ CONFIG = {
 BUILDING_COSTS = {"metal_harvester": 300, "roaster": 1500, "blast_furnace": 3000, "rolling_mill": 4000,
                   "electrolysis_cell": 6000, "alloy_forge": 15000, "fab": 20000,
                   "component_fabricator": 30000, "crew_quarters": 1500,
-                  "truck_dock": 0, "storage_pile": 500}   # C5a: the dock is a free base building; a pile is $500
+                  "truck_dock": 0, "storage_pile": 500,   # C5a: the dock is a free base building; a pile is $500
+                  "crew_lab": 0}                          # C5b: the lab is a free base building too
 
 # Research the crew world starts with in the sim (its first ores are mineable from the start; the first paid research
 # is Base Metals at $58,300, earned from the $2,000 seed in the sim's ~41 min opening). $0 here = free in the game.
 FREE_RESEARCH = ("ore_prospecting",)
+
+# C5b: the goods each crew research needs delivered to the lab before it starts: the newest product the research before it
+# unlocked (the crew sim's RESEARCH_GOODS). Ore Prospecting and the grid expansions have none.
+RESEARCH_GOODS = {"base_metals": "hematite", "roasting": "chalcopyrite", "steelmaking": "iron_oxide",
+                  "electrolysis": "steel", "light_alloys": "aluminium_ingot", "semiconductors": "titanium_alloy",
+                  "superconductors": "semiconductor_wafer", "metamaterials": "superconductor",
+                  "circuitry": "metamaterial", "containment": "quantum_processor",
+                  "structures": "plasma_containment_ring", "antimatter": "orbital_frame",
+                  "gravitics": "antimatter_cell", "dyson_engineering": "graviton_lens"}
 
 
 def crew_recipes(d):
@@ -98,6 +114,11 @@ def money_cost(cost_e, scale):
     return int(round(cost_e / scale))
 
 
+def goods_qty(share, cost, base_sell_value, scale):
+    """The sim's goods_qty: ceil(share x money cost / (item base value / scale)). Base value, no depth bonus."""
+    return int(math.ceil(round(share * cost / (base_sell_value / scale), 9)))
+
+
 def plan(d):
     cfg = {k: d["game_config"].get(k, v) for k, v in CONFIG.items()}
     items = {x["id"]: x for x in d["items"]}
@@ -109,6 +130,21 @@ def plan(d):
         if rid in research:
             research[rid] = 0
     return cfg, values, research, dict(BUILDING_COSTS)
+
+
+def deliveries(d):
+    """research id -> [{item, quantity}] for the crew research that needs goods at the lab."""
+    cfg = {k: d["game_config"].get(k, v) for k, v in CONFIG.items()}
+    items = {x["id"]: x for x in d["items"]}
+    out = {}
+    for r in d["research"]:
+        item = RESEARCH_GOODS.get(r["id"])
+        if item is None:
+            continue
+        cost = money_cost(r["cost_base_currency"], cfg["crew_money_scale"])
+        out[r["id"]] = [{"item": item, "quantity": goods_qty(cfg["crew_goods_share"], cost, items[item]["base_sell_value"],
+                                                            cfg["crew_money_scale"])}]
+    return out
 
 
 def drift(d):
@@ -134,6 +170,12 @@ def drift(d):
         want = buildings.get(b["id"])
         if b.get("money_cost") != want:
             out.append(f"building {b['id']}: money_cost {b.get('money_cost')} != {want}")
+    goods = deliveries(d)
+    for r in d["research"]:
+        crew = CREW_WORLD in (r.get("world"), r.get("required_world"))
+        want = goods.get(r["id"])
+        if crew and r.get("deliveries") != want:
+            out.append(f"research {r['id']}: deliveries {r.get('deliveries')} != {want}")
     return out
 
 
@@ -161,6 +203,19 @@ def apply(g, d):
         g.update("research", rid, money_cost=c)
     for bid, c in buildings.items():
         g.update("buildings", bid, money_cost=c)
+    goods = deliveries(d)
+    for r in d["research"]:
+        if CREW_WORLD not in (r.get("world"), r.get("required_world")):
+            continue
+        want = goods.get(r["id"])
+        if r.get("deliveries") == want:
+            continue
+        o = g.get("research", r["id"])
+        if want is None:
+            o.pop("deliveries", None)
+        else:
+            o["deliveries"] = want
+        g.put("research", o)
     g.save()
 
 
@@ -189,6 +244,8 @@ def main():
         print(f"  research {r:32} ${c:,}")
     for b, c in buildings.items():
         print(f"  building {b:24} ${c:,}")
+    for r, ds in deliveries(d).items():
+        print(f"  goods    {r:32} {ds[0]['quantity']:>5} x {ds[0]['item']}")
     if "--apply" in sys.argv:
         apply(g, d)
         print("written")

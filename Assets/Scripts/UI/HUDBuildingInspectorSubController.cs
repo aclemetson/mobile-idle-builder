@@ -554,6 +554,11 @@ namespace MobileIdleBuilder
                 AddPileRows(crew, cfg, found.PosKey);
                 return;
             }
+            if (so.id == CrewService.LabId)
+            {
+                AddLabRows(crew, cfg);
+                return;
+            }
             if (!_em.HasComponent<RecipeProcessData>(_inspectorEntity) && !_em.HasComponent<CollectorData>(_inspectorEntity)) return;
 
             int posKey = found.PosKey;
@@ -654,6 +659,57 @@ namespace MobileIdleBuilder
             }
             int loaders = CrewTrucks.LoadersAt(crew.Roster, posKey);
             AddInspectorRow(_inspectorRecipes, CrewText.LoadRateText(crew.LoadRate, loaders));
+        }
+
+        /// <summary>
+        /// The research lab (C5b): the goods the available research wants, with their progress, then the Auto / Now / Hold toggle and a
+        /// line saying what the mode does. The goods rows are the only part that changes length; they sit last-but-one and wrap, with no
+        /// fixed height, so nothing clips.
+        /// </summary>
+        private void AddLabRows(CrewService crew, CrewConfig cfg)
+        {
+            var save = SaveManager.Instance?.Current;
+            var research = crew.LabResearch();
+            AddInspectorRow(_inspectorRecipes, research.Count > 0 ? Loc.Ui("Wanted at the lab:") : Loc.Ui("No research is waiting for goods."));
+            foreach (var r in research)
+            {
+                foreach (var d in r.deliveries)
+                {
+                    if (d.item == null) continue;
+                    var row = _ui.Take<VisualElement>(_inspectorRecipes, "crew-lab-" + r.id + "-" + d.item.itemId);
+                    row.AddToClassList("upgrade-row");
+                    row.AddToClassList("crew-job-row");
+                    var icon = _ui.Take<VisualElement>(row, "icon");
+                    icon.AddToClassList("crew-job-icon");
+                    var sprite = d.item.icon;
+                    icon.style.backgroundImage = sprite != null ? new StyleBackground(sprite) : new StyleBackground(StyleKeyword.None);
+                    icon.style.display = sprite != null ? DisplayStyle.Flex : DisplayStyle.None;
+                    int req = ResearchDeliveries.Required(r, d.item.itemId);
+                    _ui.Label(row, "text", Loc.Ui("{0}: {1}", r.DisplayName,
+                              CrewLab.ProgressText(d.item.DisplayName, ResearchDeliveries.Delivered(save, r, d.item.itemId), req)), "crew-job-text");
+                }
+            }
+
+            var current = crew.LabMode;
+            AddInspectorRow(_inspectorRecipes, Loc.Ui("Bring goods:"));
+            var seg = _ui.Take<VisualElement>(_inspectorRecipes, "crew-lab-mode");
+            seg.AddToClassList("crew-priority");
+            foreach (var m in new[] { CrewLabMode.Auto, CrewLabMode.Now, CrewLabMode.Hold })
+            {
+                var btn = _ui.Take<Button>(seg, "crew-lab-mode-" + m.ToString().ToLowerInvariant());
+                string text = CrewLab.ModeName(m);
+                if (btn.text != text) btn.text = text;
+                btn.AddToClassList("craft-btn");
+                btn.AddToClassList("crew-priority__btn");
+                btn.EnableInClassList("crew-priority__btn--on", m == current);
+                var pick = m;
+                ListTapRouter.Register(_inspectorRecipes, btn, () =>
+                {
+                    CrewService.Instance?.SetLabModeAndSave(pick);
+                    RefreshInspectorContent();
+                });
+            }
+            _ui.Label(_inspectorRecipes, "crew-lab-mode-note", CrewLab.ModeNote(current, cfg.GoodsStartAt), "crew-priority-note");
         }
 
         /// <summary>A storage pile (C5a): what it holds against its capacity, one row per item, and the hauling priority.</summary>

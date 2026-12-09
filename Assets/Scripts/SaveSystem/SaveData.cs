@@ -234,6 +234,8 @@ namespace MobileIdleBuilder
         // Truck orders at the crew world's dock (C5a): one entry per bay, and the seeded order RNG's state (0 = not started).
         public List<CrewTruckSaveData> crewTrucks = new();
         public uint crewTruckRng;
+        // The crew lab's mode (C5b, CrewLabMode): 0 = Auto, 1 = Now, 2 = Hold. Run-scoped; absent in older saves = Auto.
+        public int  crewLabMode;
         public long  totalEntropyDiscounted;   // list price minus price paid; net worth counts purchases at list price
         public double baseNetWorth;
         public int    freeResearchUsed;            // research this run that skipped its timer (Free Research, #491)

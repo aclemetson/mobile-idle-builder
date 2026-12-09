@@ -31,6 +31,7 @@ namespace MobileIdleBuilder
         public const string QuartersId = "crew_quarters";
         public const string DockId = "truck_dock";      // C5a: the base building trucks load at
         public const string PileId = "storage_pile";    // C5a: holds 100 items in any mix
+        public const string LabId = "crew_lab";         // C5b: the base building research goods are hauled to
         const float RefreshInterval = 0.25f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -294,7 +295,7 @@ namespace MobileIdleBuilder
             var run = Run;
             if (run == null || !IsLive) return false;
             if (!TryFindBuilding(posKey / 10000, posKey % 10000, out var found) || found.PosKey != posKey) return false;
-            if (IsQuarters(found) || IdOf(found) == DockId) return false;   // the dock, like the Demon before it, is always Normal
+            if (IsQuarters(found) || IdOf(found) == DockId || IdOf(found) == LabId) return false;   // the dock and the lab, like the Demon before it, are always Normal
             if (CrewPriorities.Set(run, posKey, p)) Changed(refresh: false);
             return true;
         }
@@ -471,7 +472,7 @@ namespace MobileIdleBuilder
             if (!CrewNavHost.Create(em, grid.Width, grid.Height, applies, rings)) return;
             CrewNavHost.Resync(em);
             _sync = new CrewAgentSync(em);
-            _hauler = new CrewHauler(em, _sync);
+            _hauler = new CrewHauler(em, _sync) { LabDrop = DropAtLab };
             _haulIn = 0f;
             _entering = true;
             _syncedVersion = -1;
@@ -771,6 +772,51 @@ namespace MobileIdleBuilder
             }
         }
 
+        // ── The lab: research goods (C5b) ────────────────────────────────────
+
+        /// <summary>The lab's mode: when transporters bring research goods (saved in the run; Auto by default).</summary>
+        public CrewLabMode LabMode
+        {
+            get => CrewLab.ModeFrom(Run?.crewLabMode ?? 0);
+            set
+            {
+                var run = Run;
+                if (run == null || run.crewLabMode == (int)value) return;
+                run.crewLabMode = (int)value;
+                OnRosterChanged?.Invoke();
+            }
+        }
+
+        /// <summary>Sets the lab mode and saves (the inspector's toggle).</summary>
+        public void SetLabModeAndSave(CrewLabMode mode)
+        {
+            LabMode = mode;
+            SaveManager.Instance?.SaveLocal();
+        }
+
+        static bool ResearchUnlocked(string id) => ResearchService.Instance != null ? ResearchService.Instance.IsUnlocked(id)
+                                                   : ResearchDeliveries.ResearchedIn(SaveManager.Instance?.Current)(id);
+
+        static bool ResearchRunning(string id) => ResearchService.Instance != null && ResearchService.Instance.IsActive(id);
+
+        /// <summary>The available crew research whose goods are not all at the lab, in data order (the inspector lists their progress).</summary>
+        public List<ResearchSO> LabResearch() =>
+            CrewLab.Wanted(ResearchDeliveries.All, SaveManager.Instance?.Current, ResearchUnlocked, ResearchRunning);
+
+        /// <summary>What the lab still lacks of those research' goods (the board's lab needs, before the mode gate).</summary>
+        List<CrewLabWant> LabWants() =>
+            CrewLab.Wants(LabResearch(), SaveManager.Instance?.Current,
+                          r => ResearchService.Instance != null ? ResearchService.Instance.EffectiveMoneyCost(r) : r.moneyCost);
+
+        /// <summary>A transporter's drop at the lab: counts toward the available research that needs the item. Returns how many counted.</summary>
+        long DropAtLab(int itemId, int qty)
+        {
+            var save = SaveManager.Instance?.Current;
+            long counted = CrewLab.Drop(save, ResearchDeliveries.All, ResearchUnlocked, ResearchRunning, itemId, qty);
+            if (counted > 0) GameLogger.Info($"[Crew] {counted} x {CrewItems.Name(itemId)} delivered to the lab.");
+            return counted;
+        }
+
         void AbandonHaul(int id)
         {
             if (_hauler == null || !CrewNavHost.IsActive) return;
@@ -804,6 +850,14 @@ namespace MobileIdleBuilder
                 hb.Board.IsDemon = demon;
                 hb.Board.IsDock = so != null && so.id == DockId;
                 hb.Board.IsPile = so != null && so.id == PileId;
+                hb.Board.IsLab = so != null && so.id == LabId;
+                if (hb.Board.IsLab)
+                {
+                    hb.Board.LabMode = LabMode;
+                    hb.Board.LabMoney = MoneyWallet.Balance(_moneyQuery);
+                    hb.Board.LabPayroll = CrewRules.Payroll(Config, run?.crew);
+                    hb.Board.LabWants.AddRange(LabWants());
+                }
                 if (hb.Board.IsPile) hb.Board.PileCapacity = Config.PileCapacity;
                 if (hb.Board.IsDock)
                 {
