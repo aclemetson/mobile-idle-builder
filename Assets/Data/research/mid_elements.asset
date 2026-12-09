@@ -50,6 +50,7 @@ MonoBehaviour:
   unlocksGridExpansion: 0
   unlocksResearch:
   - {fileID: 11400000, guid: aa95324a2c40e2643bd3f4ce1fcd024a, type: 2}
+  - {fileID: 11400000, guid: cbeeacc62d6427c40ab947f821ccb5c7, type: 2}
   resetsOnPrestige: 1
   codexEntry: Nitrogen dominates Earth's atmosphere and every protein chain. Aluminum
     is the most abundant metal in the crust. Nickel stabilises steel and powers rechargeable

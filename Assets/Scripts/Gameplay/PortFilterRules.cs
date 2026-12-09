@@ -47,6 +47,78 @@ namespace MobileIdleBuilder
             return fallback;
         }
 
+        /// <summary>
+        /// Every side <paramref name="itemId"/> may leave by, as a facing bitmask (2026-12-08, side boxes): the sides
+        /// naming it, else the "everything else" sides (an empty box). Several sides may share an item or
+        /// everything else; the belts on them take turns. 0 = no side takes it and it waits.
+        /// </summary>
+        public static int Sides(IReadOnlyList<(int facing, int itemId)> rules, int itemId)
+        {
+            if (rules == null) return 0;
+            int named = 0, open = 0;
+            foreach (var (facing, id) in rules)
+            {
+                if (facing < 0 || facing > 3) continue;
+                if (id == Everything)                         open  |= 1 << facing;
+                else if (id == itemId && itemId != Everything) named |= 1 << facing;
+            }
+            return named != 0 ? named : open;
+        }
+
+        /// <summary>The same, read straight from a placed building (Burst).</summary>
+        public static int Sides(DynamicBuffer<OutputPortFilter> rules, int itemId)
+        {
+            int named = 0, open = 0;
+            for (int i = 0; i < rules.Length; i++)
+            {
+                int facing = rules[i].Facing;
+                if (facing < 0 || facing > 3) continue;
+                if (rules[i].ItemID == Everything)                         open  |= 1 << facing;
+                else if (rules[i].ItemID == itemId && itemId != Everything) named |= 1 << facing;
+            }
+            return named != 0 ? named : open;
+        }
+
+        /// <summary>
+        /// The side box (one item per side): side <paramref name="facing"/> now takes only <paramref name="itemId"/>,
+        /// or everything else when it is <see cref="Everything"/> (an empty box). Other sides keep their items.
+        /// </summary>
+        public static void SetSide(List<(int facing, int itemId)> rules, int facing, int itemId)
+        {
+            rules.RemoveAll(r => r.facing == facing);
+            rules.Add((facing, itemId));
+        }
+
+        /// <summary>
+        /// What side <paramref name="facing"/>'s box shows: its first named item, else <see cref="Everything"/>
+        /// (empty). <paramref name="more"/> counts further items an older save named on the same side.
+        /// </summary>
+        public static int BoxItem(IReadOnlyList<(int facing, int itemId)> rules, int facing, out int more)
+        {
+            int first = Everything; more = 0;
+            if (rules == null) return first;
+            foreach (var (f, id) in rules)
+            {
+                if (f != facing || id == Everything) continue;
+                if (first == Everything) first = id; else more++;
+            }
+            return first;
+        }
+
+        /// <summary>
+        /// Gives every output side without a rule an empty box (everything else), so a side's box always means
+        /// what it shows. Older saves left unnamed sides taking nothing; placement and load call this.
+        /// </summary>
+        public static void FillEmptySides(List<(int facing, int itemId)> rules, IEnumerable<int> outputFacings)
+        {
+            foreach (int f in outputFacings)
+            {
+                bool any = false;
+                foreach (var r in rules) if (r.facing == f) { any = true; break; }
+                if (!any) rules.Add((f, Everything));
+            }
+        }
+
         /// <summary>The rules a freshly placed Filter starts with: everything goes straight through.</summary>
         public static List<(int facing, int itemId)> Default(int straightThroughFacing) =>
             new() { (straightThroughFacing, Everything) };

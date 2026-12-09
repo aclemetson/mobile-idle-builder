@@ -14,7 +14,8 @@ namespace MobileIdleBuilder
     /// hydrogen and five oxygen atoms, in water, gas or a building), the item itself for anything without a formula.
     /// <list type="bullet">
     /// <item>An arriving item joins the loop (Loop out) when the loop is still short of every key it carries
-    /// (<see cref="Joins"/>). A loop exactly on its setting is short of whatever just came back, so it goes round again.</item>
+    /// (<see cref="Joins"/>). A loop exactly on its setting is short of whatever just came back, so it goes round again.
+    /// While the loop's buildings make a complete cycle, only that cycle's items may join (<see cref="CycleAdmits"/>).</item>
     /// <item>Everything else leaves by Overflow.</item>
     /// </list>
     /// </summary>
@@ -163,6 +164,14 @@ namespace MobileIdleBuilder
             }
             return true;
         }
+
+        /// <summary>
+        /// Whether a loop running a cycle lets <paramref name="itemId"/> in: only the cycle's own items
+        /// (<see cref="Cycles.ItemsOf"/>), so graphite or oxygen from upstream fields can't fill the carbon and
+        /// oxygen a Lime Cycle keeps for limestone. A loop with no complete cycle (null) goes by elements alone.
+        /// </summary>
+        public static bool CycleAdmits(HashSet<int> cycleItems, int itemId) =>
+            cycleItems == null || cycleItems.Contains(itemId);
 
         /// <summary>How far over its setting a loop fed only by <see cref="Joins"/> can be: per key, the most of it
         /// any one item carries, less one. Over that, something on the loop adds material.</summary>

@@ -3,6 +3,7 @@ using NUnit.Framework;
 using Unity.Core;
 using Unity.Entities;
 using Unity.Mathematics;
+using UnityEngine;
 
 namespace MobileIdleBuilder.Tests
 {
@@ -528,6 +529,77 @@ namespace MobileIdleBuilder.Tests
                 Assert.AreEqual(0, OnLoop(above));
             }
             finally { Cycles.SetForTesting(null); }
+        }
+
+        static RecipeSO Recipe(int recipeId, ItemSO input, ItemSO output)
+        {
+            var r = ScriptableObject.CreateInstance<RecipeSO>();
+            r.recipeId   = recipeId;
+            r.inputs     = new[] { new RecipeIngredient { item = input, quantity = 1 } };
+            r.outputItem = output;
+            return r;
+        }
+
+        static ItemSO Item(int itemId)
+        {
+            var i = ScriptableObject.CreateInstance<ItemSO>();
+            i.itemId = itemId;
+            return i;
+        }
+
+        [Test]
+        public void Cycle_ALoopRunningACycle_TakesOnlyThatCyclesItems()
+        {
+            // The list names A and B, but the cycle on the loop only makes and uses A: a stray B (graphite from a field
+            // upstream, say) must not take B's place in the loop.
+            var a = Item(ItemA);
+            Cycles.SetForTesting(new[]
+            {
+                new CycleDef { id = "w", steps = new[] { new CycleStep { recipeId = 901 }, new CycleStep { recipeId = 902 } } },
+            }, new[] { Recipe(901, a, a), Recipe(902, a, a) });
+            try
+            {
+                var storage = CreateStorage((ItemA, 2), (ItemB, 2));
+                var l = Build(stream: true);
+                Bank(new int2(0, -2), South, 901);
+                Bank(new int2(-1, -2), South, 902);
+                Tick(2);
+                Assert.AreEqual(1, Status(storage).Cycle, "the loop runs the cycle");
+
+                var input = _em.GetBuffer<BuildingInputSlot>(storage);
+                SlotBufferUtils.AddToInputBuffer(input, ItemB, 2);
+                SlotBufferUtils.AddToInputBuffer(input, ItemA, 2);
+                Tick(40);
+
+                int b = 0, aOn = 0;
+                foreach (var s in l.Loop)
+                    foreach (var it in _em.GetBuffer<ConveyorItem>(s))
+                    {
+                        if (it.ItemID == ItemB) b++;
+                        if (it.ItemID == ItemA) aOn++;
+                    }
+                b   += SlotBufferUtils.CountInOutputBuffer(_em.GetBuffer<BuildingOutputSlot>(storage), ItemB);
+                aOn += SlotBufferUtils.CountInOutputBuffer(_em.GetBuffer<BuildingOutputSlot>(storage), ItemA)
+                     + SlotBufferUtils.CountInInputBuffer(_em.GetBuffer<BuildingInputSlot>(storage), ItemA);
+                Assert.AreEqual(0, b, "B is not the cycle's: it leaves by Overflow");
+                Assert.AreEqual(2, aOn, "A, the cycle's own, still joins");
+            }
+            finally { Cycles.SetForTesting(null); }
+        }
+
+        [Test]
+        public void Cycle_ItemsOf_ListsEveryStepsInputsOutputsAndByproducts_AndNullForNoCycle()
+        {
+            Cycles.SetForTesting(null);
+            int methane = Cycles.IndexOf("methane_cycle");
+            Assert.GreaterOrEqual(methane, 0, "the Methane Cycle exists");
+            var items = Cycles.ItemsOf(methane);
+            int Id(string id) => Resources.Load<ItemSO>("Items/" + id).itemId;
+            foreach (var id in new[] { "methane", "oxygen_gas", "carbon_dioxide", "water", "hydrogen_gas" })
+                Assert.IsTrue(items.Contains(Id(id)), id);
+            Assert.IsFalse(items.Contains(Id("graphite")), "graphite carries carbon but is not the cycle's");
+            Assert.IsNull(Cycles.ItemsOf(-1));
+            Assert.IsTrue(StorageRules.CycleAdmits(null, Id("graphite")), "no cycle on the loop: elements decide");
         }
 
         // ── Live: water through a Storage (StreamFlowSystem) ─────────────────

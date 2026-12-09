@@ -275,6 +275,8 @@ namespace MobileIdleBuilder
         public int   atp;                        // living worlds: ATP floating on the map (AtpPool)
         public int[] splits;                     // belt splits, flattened [x, y, mask, w0, w1, w2, w3, ...]
                                                  // (BeltSplitRules.Stride per split); null = none
+        public int[] splitFilters;               // Belt Filters: flattened [x, y, f0, f1, f2, f3, ...] for splits whose
+                                                 // sides name an item (0 = anything); null = none (older saves)
     }
 
     [Serializable]
