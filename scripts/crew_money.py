@@ -20,6 +20,7 @@ What it writes into Assets/Data/game_data.json (all derived, so never edit them 
                              1 = crew_draw_ev, 2 = crew_draw_ev_electro, 3 = crew_draw_ev_antimatter
     research[] (C6c)         the three Preventive Maintenance improvements (MAINTENANCE below): wear -20% / -40% / -60%, each priced at
                              0.5 x the money cost of the research it follows (Base Metals, Electrolysis, Semiconductors), no goods
+    items[].crew_hot / recipes[].crew_hot_input   (C7) the hot items (pig iron, copper cathode) and the Rolling Mill recipes that need them hot
     buildings[].money_cost   the crew buildings, from BUILDING_COSTS below (the sim's $ table)
 
     python scripts/crew_money.py           # print the plan
@@ -70,6 +71,8 @@ CONFIG = {
     # C6c: wear and maintenance (the sim's wearRate, maintainRate).
     "crew_wear_rate": 15,            # condition % a built crew building loses an hour (x (1 - the research's reduction))
     "crew_maintain_rate": 2,         # condition % a level-1 builder on Maintain repairs a minute (times its level multiplier)
+    # C7: heat (first guesses, C10 settles them).
+    "crew_heat_seconds": 120,        # s of heat a hot load picked up at a furnace starts with; counts down while carried
 }
 
 # The sim's $ table (crew_sim.py BUILD_COST): harvester, the six metalworking buildings C3 split the Materials Forge
@@ -116,6 +119,11 @@ MAINTENANCE = [("preventive_maintenance_1", "Preventive Maintenance I", "base_me
                ("preventive_maintenance_3", "Preventive Maintenance III", "semiconductors", "preventive_maintenance_2")]
 MAINTENANCE_VALUE = 0.2
 MAINTENANCE_TIMERS = (900, 1170, 1521)   # 15 min x 1.3 per level, as research_tracks.py's improvement lines
+
+
+# C7: heat. Items the Blast Furnace makes leave it hot; the Rolling Mill's two recipes only work them while they are hot.
+CREW_HOT_ITEMS = ("pig_iron", "copper_cathode")
+CREW_HOT_INPUT_RECIPES = ("steel", "copper_wire")
 
 
 def maintenance_nodes(d):
@@ -257,6 +265,12 @@ def drift(d):
         want = dict(node, money_cost=money_cost(node["cost_base_currency"], cfg["crew_money_scale"]))
         if have.get(rid) != want:
             out.append(f"research {rid}: differs from the Preventive Maintenance plan")
+    for x in d["items"]:
+        if bool(x.get("crew_hot")) != (x["id"] in CREW_HOT_ITEMS):
+            out.append(f"item {x['id']}: crew_hot {x.get('crew_hot')} != {x['id'] in CREW_HOT_ITEMS}")
+    for r in d["recipes"]:
+        if bool(r.get("crew_hot_input")) != (r["id"] in CREW_HOT_INPUT_RECIPES):
+            out.append(f"recipe {r['id']}: crew_hot_input {r.get('crew_hot_input')} != {r['id'] in CREW_HOT_INPUT_RECIPES}")
     goods = deliveries(d)
     for r in d["research"]:
         crew = CREW_WORLD in (r.get("world"), r.get("required_world"))
@@ -292,6 +306,10 @@ def apply(g, d):
         g.update("buildings", bid, money_cost=c)
     for r in crew_recipes(d):
         g.update("recipes", r["id"], crew_power=crew_power(r))
+    for i in CREW_HOT_ITEMS:
+        g.update("items", i, crew_hot=True)
+    for rid in CREW_HOT_INPUT_RECIPES:
+        g.update("recipes", rid, crew_hot_input=True)
     # C6c: Preventive Maintenance goes in next to its gate research (written first, so the money pass below prices it).
     for rid, node in maintenance_nodes(d).items():
         if g.has("research", rid):
@@ -348,6 +366,7 @@ def main():
         print(f"  building {b:24} ${c:,}")
     for r in crew_recipes(d):
         print(f"  power    {r['id']:32} class {crew_power(r)}")
+    print(f"  hot items {CREW_HOT_ITEMS}, hot-input recipes {CREW_HOT_INPUT_RECIPES}")
     for r, ds in deliveries(d).items():
         print(f"  goods    {r:32} {ds[0]['quantity']:>5} x {ds[0]['item']}")
     if "--apply" in sys.argv:

@@ -245,7 +245,7 @@ In the crew world **transporters carry every item; there are no belts.** A harve
 | Rule | Value |
 |---|---|
 | Role | `transporter` is hireable ($10/min at L1, same salary table). It has no post: it lives at home (nearest crew quarters, else the spawn cell) and takes jobs |
-| Speed | `crew_haul_speed` **0.2 tiles/s**; promotion does not change it |
+| Speed | `crew_haul_speed` **0.2 tiles/s** at level 1; since C7 a promoted transporter walks `crew_haul_speed` x its level units (see "Crew heat") |
 | Cart | `crew_cart_capacity` **8** at L1; capacity = round(8 x the worker's level units), so L2 16, L3 24, L5 40 |
 | Needs | for each building with at least one worker of its role posted, and each recipe input: `max(crew_buffer_units, 2 x recipe qty) - held - already incoming`, `crew_buffer_units` = **5** (the sim's `bufferUnits`). Harvesters have no needs. Held counts the input buffer and the creation buffer |
 | Order | inputs (`PrioInput` 3) first, then surplus (`PrioSurplus` 5). Lab goods, site parts and truck orders come with C5 |
@@ -456,6 +456,25 @@ Research (the crew world's Improvement tab, `scripts/crew_money.py` `MAINTENANCE
 Worked example, 10 wearing buildings and 1 level-1 builder on Maintain (no walking time):
 - Without research the buildings wear 10 x 15 = 150 points an hour and the builder repairs 120, so the crew loses 30 points an hour net. Repairing the lowest first keeps all ten near 90% at first, then they fall together: the first one breaks at about **30 hours**.
 - With Preventive Maintenance II they wear 10 x 9 = 90 an hour against 120 repaired: net +30, and the ten sit at about **90%** for ever; nothing breaks. (Even I alone, 10 x 12 = 120, holds them.) Walking between buildings costs real repair time, so a real crew needs more than the sum above.
+
+## Crew heat (C7, 2026-12-08)
+
+Metal leaves the Blast Furnace hot and the Rolling Mill only works it while it is hot, so slow transporters and long walks cost output. Rules in `CrewHeat` (pure, `CrewHeatTests`), the board and `CrewHauler`; constant `crew_heat_seconds` in `game_config`; flags written by `scripts/crew_money.py`. **First guesses, C10 settles them** (the crew sim does not model heat).
+
+| Rule | Value |
+|---|---|
+| Hot items | `pig_iron`, `copper_cathode` (`items[].crew_hot`). The Rolling Mill's recipes `steel` and `copper_wire` need them hot (`recipes[].crew_hot_input`) |
+| Where heat lives | **only on a transporter's load** (`CrewHaul.Heat`, saved as `haulHeat`). A hot item picked up at a **furnace** (a building that makes a hot item) starts with `crew_heat_seconds` **120 s**, counting down in real seconds while it is carried. Pile and dock stock is cold. Items in the furnace's output and the mill's input stay hot, so nothing tracks them |
+| Arriving cold | a hot-input building **refuses** a hot item whose heat ran out (it counts the loads refused cold, this session). The transporter takes the load on as surplus (the nearest pile with room for all of it, else the dock, the C5a rule); the need stays open. Cold pig iron and copper cathode still sell and fill orders. Any other building takes any load |
+| Board | a hot-input need takes sources **only from furnaces**, nearest first. If the source is farther than a level-1 transporter can carry hot (`crew_haul_speed` x 120 = 24 tiles, Manhattan, work spot to work spot) the job is still posted, but flagged "too far to arrive hot" in the Jobs view |
+| Speed | a transporter's walk is `crew_haul_speed` x its level units (**new in C7**: before it was flat, promotion only grew the cart), so a promoted transporter keeps more of the 120 s |
+| Offline (C9) | a hot-input building makes nothing when no working furnace of that item is within `crew_haul_speed` x the transporters' average level units x 120 tiles (centre to centre); the snapshot's limit reads "heat". The analyzer's transport formula still uses the flat `crew_haul_speed` (conservative) |
+| Look | a hot load's box glows orange (5 steps) and fades to the item's tint as the heat falls; a hot-input building's inspector shows "Needs hot: Pig Iron" and "Loads refused cold: n" |
+
+Worked example (tiles a transporter can carry a hot load in 120 s, Manhattan, work spot to work spot):
+- Level 1: 0.2 tiles/s x 1 x 120 s = **24 tiles**. A mill 20 tiles from its furnace is fed (100 s walk, 20 s of heat left on arrival); one 30 tiles away is posted "too far", and its loads go cold on arrival, are refused, and go to a pile.
+- Level 3: 0.2 x 3 = 0.6 tiles/s, so 0.6 x 120 = **72 tiles**. A level-3 crew feeds the 30-tile mill (50 s walk, 70 s left) and anything out to 72 tiles.
+- Level 5: 0.2 x 5 x 120 = 120 tiles. Layout and promotion are the answers to the heat; there is no other fix.
 
 ## Crew offline (C9, 2026-12-08)
 

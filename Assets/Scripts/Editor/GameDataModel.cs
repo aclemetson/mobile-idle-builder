@@ -162,6 +162,7 @@ namespace MobileIdleBuilder.Editor
         public float  crew_build_work                    = 30f;       // builder-seconds a new crew building takes to put up (C6b)
         public float  crew_wear_rate                     = 15f;       // condition % a built crew building loses an hour (C6c)
         public float  crew_maintain_rate                 = 2f;        // condition % a level-1 builder on Maintain repairs a minute (C6c)
+        public float  crew_heat_seconds                  = 120f;      // seconds of heat a hot load picked up at a furnace starts with (C7)
         public float  building_purchase_multiplier_t1       = 1.5f;
         public float  building_purchase_multiplier_t2       = 1.4f;
         public float  building_purchase_multiplier_t3_plus  = 1.3f;
@@ -285,6 +286,7 @@ namespace MobileIdleBuilder.Editor
         public float  base_sell_value      = 1f;
         public float  money_value          = 0f;   // $ in the crew world (scripts/crew_money.py); 0 = not sold there
         public int    crew_depth           = 0;    // chain depth in the crew world (scripts/crew_money.py); the truck order premium reads it
+        public bool   crew_hot             = false; // crew world (C7): leaves the Blast Furnace hot (scripts/crew_money.py)
         public float  isotope_sell_multiplier = 1f;
         public bool   escapes_as_entropy   = false;
     }
@@ -331,7 +333,8 @@ namespace MobileIdleBuilder.Editor
         public float                      heat                = 0f;   // entropy per craft wherever it runs (cycle steps)
         public string                     crew_role           = "";   // crew world (C2c): the role that runs it (miner, smelter, forger)
         public int                        crew_power          = 0;    // crew world (C6a): power class 0 none, 1 draw, 2 electro, 3 antimatter (scripts/crew_money.py)
-        public float                      loop_entropy        = 0f;   // entropy per craft on a complete cycle loop, instead of heat
+        public bool                       crew_hot_input      = false; // crew world (C7): the building only takes this recipe's inputs hot (scripts/crew_money.py)
+        public float                      loop_entropy       = 0f;   // entropy per craft on a complete cycle loop, instead of heat
 
         public void Initialize()
         {

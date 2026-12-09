@@ -27,6 +27,7 @@
     "starting_entropy": 250,
     "_comment_belt_items_per_tile": "Items one belt tile holds (1-4). Belt throughput = belt speed (tiles/s, 1 base, raised by ConveyorSpeed research) x this.",
     "belt_items_per_tile": 2,
+    "crew_heat_seconds": 120,
     "crew_wear_rate": 15,
     "crew_maintain_rate": 2,
     "crew_build_work": 30,
@@ -10738,7 +10739,8 @@
       "world": "world_engineering",
       "planned": true,
       "money_value": 1154.5235,
-      "crew_depth": 2
+      "crew_depth": 2,
+      "crew_hot": true
     },
     {
       "id": "alumina",
@@ -10794,7 +10796,8 @@
       "world": "world_engineering",
       "planned": true,
       "money_value": 248.768,
-      "crew_depth": 1
+      "crew_depth": 1,
+      "crew_hot": true
     },
     {
       "id": "metallurgical_silicon",
@@ -11540,7 +11543,8 @@
       "simplification_note": "rolled pig iron",
       "planned": true,
       "crew_role": "forger",
-      "crew_power": 1
+      "crew_power": 1,
+      "crew_hot_input": true
     },
     {
       "id": "carbon_fiber",
@@ -16598,7 +16602,8 @@
       "simplification_note": "drawn copper",
       "planned": true,
       "crew_role": "forger",
-      "crew_power": 1
+      "crew_power": 1,
+      "crew_hot_input": true
     },
     {
       "id": "pig_iron",

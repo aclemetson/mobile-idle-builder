@@ -64,6 +64,8 @@ namespace MobileIdleBuilder
         public string crewRole;
         [Tooltip("Crew world (C6a): power class 0 none, 1 = crew_draw_ev, 2 = crew_draw_ev_electro, 3 = crew_draw_ev_antimatter (scripts/crew_money.py).")]
         public int crewPower;
+        [Tooltip("Crew world (C7): the building only takes this recipe's hot items hot (a load whose heat ran out is refused; scripts/crew_money.py).")]
+        public bool crewHotInput;
 
         [Header("Power")]
         public bool powerCostIsDynamic;         // true = calculated from atomic mass

@@ -194,6 +194,7 @@ namespace MobileIdleBuilder
         public string haulItem = "";
         public int    haulQty;
         public int    haulCarried;
+        public float  haulHeat;         // C7: seconds of heat the carried load has left (0 = cold; old saves are cold)
         // A builder's target (C6b, CrewHauler mirrors it here every tick): the anchor key (x * 10000 + y) of the construction site it walks to or
         // works on, 0 = none (a site at the cell (0, 0) cannot exist: the build area starts further in).
         public int    buildSite;

@@ -128,7 +128,7 @@ namespace MobileIdleBuilder
                     // C6b: a builder with a site walks to (or works at) that site's entrance instead of going home. A site that is gone is dropped.
                     if (wk.role == CrewRules.Builder && wk.buildSite != 0 && !_spotByPos.ContainsKey(wk.buildSite)) wk.buildSite = 0;
                     bool onSite = wk.role == CrewRules.Builder && wk.buildSite != 0 && _spotByPos[wk.buildSite] >= 0;
-                    float speed = transporter ? cfg.HaulSpeed : cfg.WalkSpeed;
+                    float speed = transporter ? CrewHeat.WalkSpeed(cfg, wk.level) : cfg.WalkSpeed;   // C7: a promoted transporter walks faster
                     bool posted = wk.postPosKey != CrewRules.NoPost && _spotByPos.ContainsKey(wk.postPosKey);
                     int  want = -1;
                     Vector2Int homeCell = default;
@@ -206,12 +206,12 @@ namespace MobileIdleBuilder
             int item = wk.haulPhase == CrewHaulPhase.ToDest && wk.haulCarried > 0 ? CrewItems.EcsId(wk.haulItem) : -1;
             if (item >= 0)
             {
-                haul = new CrewHaul { Phase = CrewHaulPhase.ToDest, Source = wk.haulSource, Dest = wk.haulDest, Item = item, Qty = wk.haulQty, Carried = wk.haulCarried };
+                haul = new CrewHaul { Phase = CrewHaulPhase.ToDest, Source = wk.haulSource, Dest = wk.haulDest, Item = item, Qty = wk.haulQty, Carried = wk.haulCarried, Heat = Mathf.Max(0f, wk.haulHeat) };
                 if (_spotByPos.TryGetValue(wk.haulDest, out int spot) && spot >= 0) want = spot;
             }
             else
             {
-                wk.haulPhase = 0; wk.haulSource = 0; wk.haulDest = 0; wk.haulItem = ""; wk.haulQty = 0; wk.haulCarried = 0;
+                wk.haulPhase = 0; wk.haulSource = 0; wk.haulDest = 0; wk.haulItem = ""; wk.haulQty = 0; wk.haulCarried = 0; wk.haulHeat = 0f;
             }
             return haul;
         }

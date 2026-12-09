@@ -585,6 +585,11 @@ namespace MobileIdleBuilder
             if (isDock) AddDockRows(crew, cfg, posKey);
             if (isPlant) AddPlantRows(crew, posKey);
             AddConditionRows(crew, posKey);   // C6c: how worn it is, and the builders' Build / Maintain toggle
+            if (crew.TryGetHotNeed(posKey, out string hotItems, out int refusedCold))   // C7: the Rolling Mill only works hot metal
+            {
+                AddInspectorRow(_inspectorRecipes, CrewText.NeedsHotText(hotItems));
+                AddInspectorRow(_inspectorRecipes, CrewText.RefusedColdText(refusedCold));
+            }
             string role = found.Role;
             var onBuilding = new List<CrewWorkerSaveData>();
             bool strikers = false;

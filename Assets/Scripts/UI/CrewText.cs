@@ -183,6 +183,14 @@ namespace MobileIdleBuilder
             CrewWear.IsBroken(condition) ? Loc.Ui("Condition: broken. Put a builder on Maintain to repair it.")
                                          : Loc.Ui("Condition: {0}%", CrewWear.Percent(condition));
 
+        // ── Heat (C7) ────────────────────────────────────────────────────────
+
+        /// <summary>The hot-input line of a building's inspector: "Needs hot: Pig Iron".</summary>
+        public static string NeedsHotText(string items) => Loc.Ui("Needs hot: {0}", items);
+
+        /// <summary>How many loads the building refused because they went cold on the way.</summary>
+        public static string RefusedColdText(int refused) => Loc.Ui("Loads refused cold: {0}", refused);
+
         /// <summary>A builder's mode as a button label: what it does now.</summary>
         public static string BuilderMode(int mode) => mode == CrewWear.ModeMaintain ? Loc.Ui("Maintain") : Loc.Ui("Build");
 

@@ -67,6 +67,7 @@ MonoBehaviour:
   crewBuildWork: 30
   crewWearRate: 15
   crewMaintainRate: 2
+  crewHeatSeconds: 120
   crewRoles:
   - id: miner
     salary: 15

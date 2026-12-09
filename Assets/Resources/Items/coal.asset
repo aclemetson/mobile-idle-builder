@@ -37,5 +37,6 @@ MonoBehaviour:
   baseSellValue: 4250000
   moneyValue: 42.5
   crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

@@ -31,6 +31,15 @@ namespace MobileIdleBuilder.Dev
                 _ => List());
             registry.Register("crew payday", "Crew world: settle a payday now (strikes included)",
                 _ => Payday());
+            // C7: playtest helpers for the crew checklist.
+            registry.Register("crew money <amount>", "Crew world: add money ($, held and lifetime)",
+                a => Money(a[0]));
+            registry.Register("crew wear <percent>", "Crew world: set the condition (0-100) of every building that wears, to test wear and maintenance",
+                a => Wear(a[0]));
+            registry.Register("crew build done", "Crew world: finish every construction site now",
+                _ => BuildDone());
+            registry.Register("crew trucks now", "Crew world: bring every away truck in now (they arrive with an order)",
+                _ => TrucksNow());
         }
 
         static CrewService Svc() => CrewService.Instance;
@@ -60,6 +69,43 @@ namespace MobileIdleBuilder.Dev
             if (!em.Exists(e) || !em.HasComponent<GridPosition>(e)) return "Error: the inspected building is gone.";
             var cell = em.GetComponentData<GridPosition>(e).Cell;
             return Show(s.Assign(id, CrewRules.PosKey(cell.x, cell.y)), $"Posted #{id} on the building at ({cell.x},{cell.y}).");
+        }
+
+        static string Money(string text)
+        {
+            var s = Svc();
+            if (s == null) return "Error: CrewService is not running.";
+            if (!double.TryParse(text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double amount) || !(amount > 0d))
+                return "Error: <amount> must be a number above 0.";
+            if (!s.IsLive) return $"Refused: {CrewResult.NotLive}.";
+            var r = s.DevAddMoney(amount);
+            return r == CrewResult.Ok ? $"Added ${amount:0.##}; money now ${s.Money:0.##}." : $"Refused: {r}.";
+        }
+
+        static string Wear(string text)
+        {
+            var s = Svc();
+            if (s == null) return "Error: CrewService is not running.";
+            if (!float.TryParse(text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float pct) || pct < 0f || pct > 100f)
+                return "Error: <percent> must be a number from 0 to 100.";
+            int n = s.DevSetWear(pct);
+            return n < 0 ? $"Refused: {CrewResult.NotLive}." : $"Set the condition of {n} building(s) to {pct:0.#}%.";
+        }
+
+        static string BuildDone()
+        {
+            var s = Svc();
+            if (s == null) return "Error: CrewService is not running.";
+            int n = s.DevFinishSites();
+            return n < 0 ? $"Refused: {CrewResult.NotLive}." : $"Finished {n} construction site(s).";
+        }
+
+        static string TrucksNow()
+        {
+            var s = Svc();
+            if (s == null) return "Error: CrewService is not running.";
+            int n = s.DevBringTrucksIn();
+            return n < 0 ? $"Refused: {CrewResult.NotLive}." : $"Brought in {n} away truck(s); they arrive with an order within a moment.";
         }
 
         static string Payday()

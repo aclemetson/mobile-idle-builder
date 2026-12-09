@@ -62,6 +62,7 @@ namespace MobileIdleBuilder
         CrewHauler    _hauler;     // C4b: transporters carry every item; ticks a few times a second on the main thread
         float         _haulIn;
         const float   HaulInterval = 0.25f;
+        float         _heatAcc;                  // C7: real seconds not yet given to the carried loads' heat (they cool with the walk, a few times a second)
         float         _buildAcc;                 // C6b: factory seconds not yet given to the builders (they work a few times a second, with the hauler)
         float         _wearAcc;                  // C6c: factory seconds of wear not yet applied (the buildings wear a couple of times a second)
         const float   WearInterval = 0.5f;
@@ -509,7 +510,7 @@ namespace MobileIdleBuilder
 
             EnsureNav();
             float clock = _clockQuery.IsEmpty ? 1f : FactoryClock.Sanitize(_clockQuery.GetSingleton<FactoryClock>().Rate);
-            if (CrewNavHost.IsActive) { PollBuildArea(); SyncAgents(false); _buildAcc += Time.deltaTime * clock; TickHauling(); }
+            if (CrewNavHost.IsActive) { PollBuildArea(); SyncAgents(false); _buildAcc += Time.deltaTime * clock; _heatAcc += Time.deltaTime; TickHauling(); }
 
             TickTrucks(Time.deltaTime * clock, run);
             TickPowerPlants(Time.deltaTime * clock);
@@ -667,9 +668,11 @@ namespace MobileIdleBuilder
             _haulIn = HaulInterval;
             float buildDt = _buildAcc;   // C6b: the factory seconds since the last tick are the builders' work time
             _buildAcc = 0f;
+            float heatDt = _heatAcc;     // C7: the real seconds since the last tick are what the carried loads cooled by (agents walk in real time)
+            _heatAcc = 0f;
             var run = Run;
             if (run == null || run.crew == null || run.crew.Count == 0) return;
-            _hauler.Tick(run.crew, Config, CrewNavHost.Cache, BuildHaulBuildings(), id => SphereHold(CrewItems.Name(id)), buildDt);
+            _hauler.Tick(run.crew, Config, CrewNavHost.Cache, BuildHaulBuildings(), id => SphereHold(CrewItems.Name(id)), buildDt, heatDt);
             if (_hauler.LastBuilt > 0)
             {
                 RefreshStaff();            // the new building is staffable and powered from now on
@@ -940,6 +943,16 @@ namespace MobileIdleBuilder
                 int key = CrewRules.PosKey(cell.x, cell.y);
                 bool hasRecipe = em.HasComponent<RecipeProcessData>(e) && em.GetComponentData<RecipeProcessData>(e).RecipeID >= 0;
                 var hb = CrewHaulBuilding.Read(em, e, key, hasRecipe && !demon);
+                if (hasRecipe && !demon && IsCrewBuilding(so))
+                {
+                    // C7: a furnace makes hot items; a hot-input building takes the hot ones only while they are hot.
+                    _recipesById ??= BuildRecipes();
+                    if (_recipesById.TryGetValue(em.GetComponentData<RecipeProcessData>(e).RecipeID, out var rec))
+                    {
+                        if (rec.crewHotInput) foreach (var inp in hb.Board.Inputs) if (CrewItems.IsHotEcs(inp.Item)) inp.Hot = true;
+                        if (rec.outputItem != null && rec.outputItem.crewHot) hb.Board.IsFurnace = true;
+                    }
+                }
                 int spot = _sync.SpotCell(key);
                 hb.Board.HasSpot = spot >= 0;
                 if (spot >= 0 && CrewNavHost.IsActive) { hb.Board.SpotX = spot % CrewNavHost.Width; hb.Board.SpotY = spot / CrewNavHost.Width; }
@@ -1168,6 +1181,104 @@ namespace MobileIdleBuilder
             if (!CrewWear.Wears(so?.id)) return false;
             if (em.HasComponent<CrewCondition>(found.Entity)) condition = em.GetComponentData<CrewCondition>(found.Entity).Value;
             return true;
+        }
+
+        /// <summary>
+        /// C7: the hot items the crew building anchored at <paramref name="posKey"/> needs hot ("Pig Iron") and how many loads it refused because
+        /// they went cold (this session). False when its recipe takes nothing hot.
+        /// </summary>
+        public bool TryGetHotNeed(int posKey, out string items, out int refused)
+        {
+            items = ""; refused = 0;
+            if (!EnsureWorld() || !TryFindBuilding(posKey / 10000, posKey % 10000, out var found) || found.PosKey != posKey) return false;
+            var em = _world.EntityManager;
+            if (em.HasComponent<UnderConstruction>(found.Entity) || !em.HasComponent<RecipeProcessData>(found.Entity)) return false;
+            int rid = em.GetComponentData<RecipeProcessData>(found.Entity).RecipeID;
+            _recipesById ??= BuildRecipes();
+            if (rid < 0 || !_recipesById.TryGetValue(rid, out var rec) || !rec.crewHotInput || rec.inputs == null) return false;
+            var names = new List<string>();
+            foreach (var ing in rec.inputs) if (ing.item != null && ing.item.crewHot) names.Add(ing.item.DisplayName);
+            if (names.Count == 0) return false;
+            items = string.Join(", ", names);
+            refused = _hauler != null ? _hauler.RefusedCold(posKey) : 0;
+            return true;
+        }
+
+        // ── Dev commands (the playtest checklist) ────────────────────────────
+
+        /// <summary>Dev: adds <paramref name="amount"/> $ (held and lifetime, as any earning). Refused outside the crew world or for a non-positive amount.</summary>
+        public CrewResult DevAddMoney(double amount)
+        {
+            if (!IsLive || !(amount > 0d)) return CrewResult.NotLive;
+            return MoneyWallet.Earn(_moneyQuery, amount) ? CrewResult.Ok : CrewResult.NotLive;
+        }
+
+        /// <summary>Dev: sets the condition (0-100) of every built crew building that wears. Returns how many changed; -1 outside the crew world.</summary>
+        public int DevSetWear(float condition)
+        {
+            if (!IsLive) return -1;
+            condition = Mathf.Clamp(condition, 0f, CrewWear.Full);
+            var em = _world.EntityManager;
+            var wearing = new List<Entity>();
+            using var entities = _buildingQuery.ToEntityArray(Allocator.Temp);
+            foreach (var e in entities)
+            {
+                if (em.HasComponent<UnderConstruction>(e)) continue;
+                var so = BuildingOf(em.GetComponentData<BuildingData>(e).BuildingType);
+                if (IsCrewBuilding(so) && CrewWear.Wears(so.id)) wearing.Add(e);
+            }
+            return ApplyCondition(em, wearing, condition);
+        }
+
+        /// <summary>Gives each entity <see cref="CrewCondition"/> = <paramref name="condition"/> (adds the component where it has none). Returns how many.</summary>
+        internal static int ApplyCondition(EntityManager em, IEnumerable<Entity> entities, float condition)
+        {
+            int n = 0;
+            foreach (var e in entities)
+            {
+                if (!em.Exists(e)) continue;
+                if (em.HasComponent<CrewCondition>(e)) em.SetComponentData(e, new CrewCondition { Value = condition });
+                else em.AddComponentData(e, new CrewCondition { Value = condition });
+                n++;
+            }
+            return n;
+        }
+
+        /// <summary>Takes <see cref="UnderConstruction"/> off each site entity, as the builders do on the last unit of work. Returns how many.</summary>
+        internal static int CompleteSites(EntityManager em, IEnumerable<Entity> sites)
+        {
+            int n = 0;
+            foreach (var e in sites)
+            {
+                if (!em.Exists(e) || !em.HasComponent<UnderConstruction>(e)) continue;
+                em.RemoveComponent<UnderConstruction>(e);
+                n++;
+            }
+            return n;
+        }
+
+        /// <summary>Dev: finishes every construction site now. Returns how many; -1 outside the crew world.</summary>
+        public int DevFinishSites()
+        {
+            if (!IsLive) return -1;
+            using var entities = _siteQuery.ToEntityArray(Allocator.Temp);
+            int n = CompleteSites(_world.EntityManager, entities.ToArray());
+            if (n > 0)
+            {
+                RefreshStaff();
+                OnRosterChanged?.Invoke();
+                SaveManager.Instance?.SaveLocal();
+            }
+            return n;
+        }
+
+        /// <summary>Dev: brings every away truck in now (it arrives with an order at the next truck step). Returns how many; -1 outside the crew world.</summary>
+        public int DevBringTrucksIn()
+        {
+            if (!IsLive) return -1;
+            int n = CrewTrucks.BringIn(Run?.crewTrucks, Bays);
+            if (n > 0) _truckAcc = TruckInterval;   // the next frame steps the trucks, so they arrive at once
+            return n;
         }
 
         /// <summary>Sets a builder's mode (<see cref="CrewWear.ModeBuild"/> or <see cref="CrewWear.ModeMaintain"/>); it picks a fresh target. False when there is no such builder.</summary>

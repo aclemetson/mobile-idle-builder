@@ -54,7 +54,8 @@ namespace MobileIdleBuilder
         public float BuildWork        = 30f;    // builder-seconds a new crew building takes to put up (C6b)
         public float WearRate         = 15f;    // condition points a built crew building loses an hour (C6c)
         public float MaintainRate     = 2f;     // condition points a level-1 builder on Maintain repairs a minute (C6c)
-        public float VeinPrice        = 0.8f;   // share of money_value the dock's spot sale pays (crew_vein_price)
+        public float HeatSeconds      = 120f;   // seconds of heat a hot load picked up at a furnace starts with (C7)
+        public float VeinPrice        = 0.8f;  // share of money_value the dock's spot sale pays (crew_vein_price)
         public CrewRoleDef[] Roles    = DefaultRoles();
 
         public static CrewConfig Default => new CrewConfig();
@@ -107,6 +108,7 @@ namespace MobileIdleBuilder
             if (so.crewBuildWork > 0f)        c.BuildWork        = so.crewBuildWork;
             if (so.crewWearRate > 0f)         c.WearRate         = so.crewWearRate;
             if (so.crewMaintainRate > 0f)     c.MaintainRate     = so.crewMaintainRate;
+            if (so.crewHeatSeconds > 0f)      c.HeatSeconds      = so.crewHeatSeconds;
             if (so.crewRoles != null && so.crewRoles.Length > 0) c.Roles = so.crewRoles;
             return c;
         }
