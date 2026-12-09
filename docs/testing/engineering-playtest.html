@@ -70,28 +70,31 @@ const PR=n=>`<a href="https://github.com/aclemetson/mobile-idle-builder/pull/${n
 // Phases and checks. Each check is saved as checks/<id>; keep an id once it has notes.
 const PHASES=[
  {id:"start",name:"Start",what:"Getting in",prs:[],checks:[
-  {id:"fresh",name:"A fresh Engineering world",cmds:["visit world world_engineering"],see:"The Foundry opens with three ore veins, the truck dock, the research lab and the coal plant already standing, and the crew tutorial starts. Nothing should be missing or overlapping."},
-  {id:"perf",name:"A full crew on a phone",cmds:["crew test"],see:"On the phone: the device test runs 100 walking workers for about 3 minutes and reports the frame rate. Note the device and the number."}]},
- {id:"c2",name:"C2",what:"Money and the crew",prs:[859,861,862],checks:[
-  {id:"veins",name:"Tapping the ore veins",cmds:[],see:"Tap a vein: raw ore sells for cash and that vein waits 30 s. Three veins give about six taps a minute. This is the way out when the factory stalls."},
-  {id:"hud-money",name:"Money and payday on screen",cmds:["crew list"],see:"The HUD shows money in place of entropy, and the payday wheel turns every 60 s. Research costs dollars (Base Metals $58,300; Ore Prospecting is free)."},
+  {id:"fresh",name:"A fresh Engineering world",cmds:["visit world world_engineering"],see:"The Foundry opens with three ore veins (hematite, coal, quartz sand), the truck dock, the research lab and the coal plant already standing, and the crew tutorial starts. Nothing should be missing or overlapping."},
+  {id:"perf",name:"A full crew on a phone",cmds:["crew test"],see:"On the phone: 'crew test' saves and closes the app. Reopen it and the device test runs 100 walking workers for about 3 minutes and reports the frame rate. Note the device and the number."}]},
+ {id:"c2",name:"C2",what:"Money and the crew",prs:[858,859,861,862],checks:[
+  {id:"veins",name:"Tapping the ore veins",cmds:[],see:"Tap a vein: one ore sells for cash at 80% of its value and that vein waits 30 s. Three veins give about six taps a minute. This is the way out when the factory stalls."},
+  {id:"hud-money",name:"Money and payday on screen",cmds:["crew list"],see:"The HUD shows money in place of entropy, and the payday wheel turns every 60 s. Research costs dollars (Base Metals $58,300 plus 168 hematite; Ore Prospecting is free)."},
   {id:"hire",name:"Hiring",cmds:["crew hire miner"],see:"The Crew panel hires a worker when there is a free bed (10 to start) and cash for the next payday, and says why when it can't."},
   {id:"strike",name:"Missing a payday",cmds:["crew payday"],see:"With too little cash, the newest workers strike and their buildings stop. Earning the money back ends the strike."},
-  {id:"quarters",name:"Crew quarters",cmds:[],see:"Quarters cost $1,500 and add 20 beds, up to 100 beds in all."},
-  {id:"promote",name:"Promotion",cmds:[],see:"Promoting costs 10 paydays of the new salary. The worker works faster, and its row shows the new level."}]},
+  {id:"quarters",name:"Crew quarters",cmds:[],see:"Quarters cost $1,500 and add 20 beds once built (a builder puts them up after the tutorial), up to 100 beds in all. Demolishing one is refused while it would leave fewer beds than workers."},
+  {id:"promote",name:"Promotion",cmds:[],see:"Promoting costs 10 paydays of the new salary. The worker works faster, and its row shows the new level."},
+  {id:"net-income",name:"Net income readout",cmds:["crew payday"],see:"The Crew panel shows a dash for net income until the first payday, then money earned minus payroll per minute, averaged over the last 5 paydays; it turns red when negative. A strike banner shows how many workers are on strike."},
+  {id:"seed-refund",name:"Start money and refunds",cmds:[],see:"A new run starts with $2,000. Buildings, research and field purchases are paid in dollars. Demolishing a building gives its money back."}]},
  {id:"c3",name:"C3",what:"Buildings and the chain",prs:[867],checks:[
-  {id:"build-menu",name:"The build menu",cmds:[],see:"Harvester, Roaster, Blast Furnace, Rolling Mill, Electrolysis Cell, Alloy Forge and Component Fabricator, plus quarters, piles and poles. The looks are placeholders."},
+  {id:"build-menu",name:"The build menu",cmds:[],see:"Metal Harvester, Roaster, Blast Furnace, Rolling Mill, Electrolysis Cell, Alloy Forge and Fab as research unlocks them, then Assembly Line, Clean Room and Antimatter Lab (C11); plus crew quarters, storage piles, power poles and extra coal plants. The Component Fabricator no longer exists. The looks are placeholders."},
   {id:"chain",name:"Ore to steel",cmds:[],see:"Hematite to iron oxide (Roaster), iron oxide and coal to pig iron (Blast Furnace), pig iron to steel (Rolling Mill). Each step should be clear from the recipe picker."},
   {id:"spanish",name:"Spanish names",cmds:[],see:"Switch to Spanish and read: Arrabio, Tostador, Alto horno, Laminador, Apagado. Do they read naturally?"}]},
  {id:"c4",name:"C4",what:"Workers and hauling",prs:[868,869,870],checks:[
   {id:"walk",name:"Workers walk to their posts",cmds:[],see:"A new worker walks from the spawn to its building, and the building only runs once it arrives. A building walled off by others leaves its worker confused."},
   {id:"move",name:"Moving a staffed building",cmds:[],see:"Move a building with workers: they keep their posts and walk to the new spot."},
   {id:"transport",name:"Transporters instead of belts",cmds:["crew hire transporter"],see:"Belts are refused in Engineering. Transporters carry ore from the harvester to the Roaster, and outputs to whoever needs them."},
-  {id:"tut-transport",name:"Tutorial: the transporter step",cmds:[],see:"The tutorial asks you to hire a transporter, and moves on when you do."},
-  {id:"priority",name:"Hauling priority",cmds:[],see:"A building's inspector sets High, Normal or Off. Off gets no hauls; High is served first."},
-  {id:"jobs",name:"The Jobs view",cmds:[],see:"The Crew panel's Jobs tab says how many transporters are busy and free and how many jobs wait, with badges for trucks, the lab and coal."}]},
+  {id:"tut-transport",name:"Tutorial: the transporter step",cmds:[],see:"Tutorial step 5 of 9 asks you to hire a transporter, and moves on when you do (or at once if one is already hired)."},
+  {id:"priority",name:"Hauling priority",cmds:[],see:"A building's inspector sets High, Normal or Off. Off gets no hauls; High is served first. The dock, lab, crew quarters and megastructure site have no setting."},
+  {id:"jobs",name:"The Jobs view",cmds:[],see:"The Crew panel's Jobs tab says how many transporters are busy and free and how many jobs wait, with badges for trucks, the lab, coal and the Sphere."},
+  {id:"cart-level",name:"Promoted transporters carry more",cmds:["crew hire transporter","crew list"],see:"A level-1 transporter carries 8 items a trip, level 2 carries 16, level 3 carries 24. The Jobs view lists the haul quantity."}]},
  {id:"c5",name:"C5",what:"Trucks and research goods",prs:[871,872],checks:[
-  {id:"demon-off",name:"No Demon here",cmds:[],see:"Maxwell's Demon is absent in Engineering. Money comes from trucks."},
+  {id:"demon-off",name:"No Demon here",cmds:[],see:"Maxwell's Demon is absent in Engineering. Money comes from trucks, the dock's payday spot sale and vein taps."},
   {id:"trucks",name:"Trucks and loaders",cmds:["crew hire loader"],see:"Trucks arrive every 60 s and order 20 of one of your newest products. Loaders fill one truck at a time; it pays when full. The dock's inspector shows each bay, or 'away 0:42'."},
   {id:"bays",name:"More bays",cmds:[],see:"Every 2 loaders open another bay, up to 4 trucks at once."},
   {id:"piles",name:"Storage piles",cmds:[],see:"A pile costs $500 and holds 100 items. Surplus goes to the nearest pile, and piles feed orders and buildings. Its inspector lists what it holds."},
@@ -103,23 +106,26 @@ const PHASES=[
   {id:"plant",name:"The coal plant",cmds:["crew hire operator"],see:"Operators make 200 eV each, only while the plant has coal. Transporters keep it at 10 coal. Its inspector shows operators, eV and coal."},
   {id:"poles",name:"Power poles",cmds:[],see:"Poles cost $300 and carry power over the Physics coverage rules. A building out of reach says 'no power'."},
   {id:"low-power",name:"Running short of power",cmds:[],see:"When the furnaces draw more than the plant makes, they all slow by the same share. The inspector shows 'Power: 64%'."},
-  {id:"sites",name:"Construction sites",cmds:["crew hire builder","skip tutorial"],see:"After the tutorial, a new building is a scaffold with an orange bar until builders finish it (30 s for one builder). During the tutorial it is built at once."},
+  {id:"sites",name:"Construction sites",cmds:["crew hire builder","skip tutorial"],see:"Once the tutorial reaches its Roaster step (or is skipped), a new building is a scaffold with an orange bar until builders finish it (30 s for one builder). Before that step, during the tutorial, buildings are built at once."},
   {id:"wear",name:"Wear",cmds:["crew wear 40"],see:"Worn buildings show a bar: amber below 50%, where they slow; red at 0%, broken."},
   {id:"maintain",name:"Build or Maintain",cmds:[],see:"Switch a builder to Maintain in the Crew panel: it walks to the worst building and repairs it. A builder on Build repairs when nothing is being built."},
+  {id:"site-rules",name:"What a site does not do",cmds:["crew hire builder"],see:"While a building is still a scaffold: crew quarters give no beds, a dock site opens no bays, a plant or pole supplies and relays no power, nothing is hauled to or from it and nobody can be posted on it. Moving it keeps the work left; demolishing refunds."},
+  {id:"second-plant",name:"More coal plants",cmds:["crew money 100000"],see:"A second coal plant costs $5,000 and has 3 operator slots; the first one is free and cannot be moved or demolished. Plants on one network share the load and run down their coal together."},
   {id:"pm",name:"Preventive Maintenance",cmds:[],see:"Three Improvement research cut wear by 20, 40 and 60%. Their prices are placeholders."}]},
  {id:"c9",name:"C9",what:"Offline",prs:[879],checks:[
   {id:"away",name:"Coming back",cmds:["away 3600"],see:"The return popup says '+$12,345 while you were away'. Does the amount feel fair for the factory you left?"},
   {id:"warp",name:"Time Warp and Double Offline",cmds:[],see:"In Engineering they pay money."},
+  {id:"away-strike",name:"A factory that costs more than it earns",cmds:["away 3600"],see:"If payroll is more than the factory earns, being away pays $0 and owes nothing: no debt and no strike starts while you are gone."},
   {id:"away-wear",name:"Wear while away",cmds:["away 36000"],see:"Buildings wear while you're away but never below 50%."}]},
  {id:"c7",name:"C7",what:"Heat",prs:[881],checks:[
   {id:"heat",name:"Hot metal",cmds:[],see:"The Rolling Mill needs pig iron and copper cathode hot from the Blast Furnace. A load glows orange and fades over 120 s; one that arrives cold is refused and goes to a pile. Its inspector shows 'Needs hot: Pig Iron' and 'Loads refused cold'."},
   {id:"heat-far",name:"Too far to arrive hot",cmds:["crew list"],see:"A level-1 transporter carries a hot load about 24 tiles, level 3 about 36 (promotion adds 25% walking speed per level since C10a). Put a mill more than 24 tiles from its furnace: the Jobs view says 'too far to arrive hot'. Promote the transporter (crew list shows its id, then crew promote with that id, or use the Crew panel) and watch it walk faster and deliver hot."},
   {id:"dev-cmds",name:"Playtest commands",cmds:["crew money 100000","crew build done","crew trucks now"],see:"Money, finishing sites and calling the trucks in, to skip waiting while you test."}]},
- {id:"c11",name:"C11",what:"Assembly and the Ecosystem supply",prs:[],checks:[
+ {id:"c11",name:"C11",what:"Assembly and the Ecosystem supply",prs:[884,886],checks:[
   {id:"split",name:"Three assembly buildings",cmds:["crew money 200000"],see:"The build menu lists Assembly Line ($30,000), Clean Room ($50,000) and Antimatter Lab ($80,000) after Circuitry and Antimatter research, and the Component Fabricator is gone. The Line makes circuit boards, rings, orbital frames and Dyson Nodes; the Clean Room makes quantum processors and graviton lenses; the Lab makes antimatter cells (draws 500 eV)."},
   {id:"old-save",name:"An old save with a Fabricator",cmds:[],see:"Load a save that had a Component Fabricator. It becomes an Assembly Line in the same cell, or if it did not fit, its $30,000 comes back as money. The game says which was done."},
   {id:"supply-truck",name:"The supply truck",cmds:["crew ecosystems 30","crew supply now"],see:"Once Dyson Node is unlocked, a truck brings 10 Ecosystems every 300 s while the dock holds 5 or fewer, and charges 10 x the Ecosystem's value on arrival. The dock inspector has a supply row: 'away 4:12', 'Unloading', or the reason it waits."},
-  {id:"supply-wait",name:"No stock, no money",cmds:["crew money 0"],see:"With no Ecosystems in Biology the dock says 'No Ecosystems in stock: make them in Biology'. With too little money (price plus payroll) it says it is waiting for money, and charges nothing until it arrives."},
+  {id:"supply-wait",name:"No stock, no money",cmds:[],see:"Spend your money down (build or promote) with the supply truck due. With no Ecosystems in Biology the dock says 'No Ecosystems in stock: make them in Biology'. With too little money (price plus payroll) it says it is waiting for money, and charges nothing until it arrives."},
   {id:"supply-haul",name:"Ecosystems to the Dyson Node",cmds:["crew hire loader","crew hire transporter"],see:"Loaders unload the truck into the dock; transporters carry them to the Assembly Line making Dyson Nodes. They are never a truck order and never sold on payday."},
   {id:"supply-away",name:"Dyson Nodes while away",cmds:["away 3600"],see:"Away pay includes Dyson Nodes only as fast as the supply (10 per 300 s) and the Biology stock allow, minus what the Ecosystems cost."},
   {id:"es-names",name:"Spanish",cmds:[],see:"Línea de montaje, Sala limpia, Laboratorio de antimateria, and the supply row texts read naturally."},
@@ -136,7 +142,7 @@ const PHASES=[
   {id:"tut-roaster",name:"Roaster finished",cmds:["crew money 200000"],see:"The Roaster step ends only once the builder finishes it, not when placed. Roasting needs Base Metals first (money plus hematite deliveries), which is a long wait from the starting money: note how long it felt."},
   {id:"tut-es",name:"Spanish",cmds:[],see:"Switch to Spanish: every tutorial line and hint reads naturally, using the existing crew terms."},
   {id:"hints",name:"First-time hints",cmds:["crew wear 50"],see:"After the tutorial, one Architect line shows the first time: a building short of power, a building worn below the repair line, the lab asking for goods, the Rolling Mill placed or a cold load refused, and Dyson Engineering researched. Each shows once per save, never during the tutorial."},
-  {id:"walk",name:"Transporter walk speed",cmds:["crew list"],see:"A promoted transporter walks 1.25x at level 2 and 1.5x at level 3 (was 2x and 3x)."}]},
+  {id:"walk-speed",name:"Transporter walk speed",cmds:["crew list"],see:"A promoted transporter walks 1.25x at level 2 and 1.5x at level 3 (was 2x and 3x)."}]},
  {id:"feel",name:"Feel",what:"The whole hour",prs:[],checks:[
   {id:"first-hour",name:"The first hour",cmds:[],see:"Play without commands. Is it clear what to do next? When did you run short of money, beds, transporters or power, and did that feel like a good puzzle or a chore?"},
   {id:"crowd",name:"Reading a busy factory",cmds:[],see:"With 30 or more workers: can you tell who is doing what, and spot a stalled building?"}]},

@@ -1,0 +1,297 @@
+# Crew world (Engineering)
+
+One page for anyone working on the crew world: where everything is, what the rules are, and what is still a placeholder. The code is the truth; the old task briefs (`tasks/crew-c*.md`) are history and drift. Numbers here come from `game_data.json` (`game_config.crew_*`, `crew_roles`, buildings, recipes) and the code named in each row.
+
+> Verified against: `integration/engineering` at `ecbe986d` (C10a merged, #887), 2026-12-09. The constants table is generated from `Assets/Data/game_data.json` (see its section).
+
+The crew world is `world_engineering`, one site (`site_foundry`), from ore to the Dyson Sphere. Metallurgy no longer exists as a world (C2a). It runs on **money ($), not entropy**, with **workers instead of belts** and **no Maxwell's Demon** (`WorldRules.DemonOn` is false for it). `WorldGate.IsCrewWorld(id)` is the branch test; `engineering.enabled` (feature flag, off on devices until launch, always on in the Editor) hides the world.
+
+## The loop
+
+| Part | Rule | Code |
+|---|---|---|
+| Money | `MoneyWallet` over the `CrewMoney` singleton: `Money`, `Lifetime` (the prestige input), `Spent`. Run-scoped. $2,000 seed grant once per run (Money only). Never hand-roll `Money -=` | `Services/MoneyWallet.cs`, `Components/CrewMoney.cs` |
+| Income | Truck orders (premium), the dock's payday spot sale, base-vein taps (80% of `money_value`, 30 s cooldown per vein), and offline pay. Net income per minute (earned minus payroll, last 5 paydays) is shown in the Crew panel | `CrewTrucks`, `ManualFieldCollector.SellOre`, `CrewLedger` |
+| Payday | Every `crew_payday_seconds` of factory time. Pay = salaries of the whole crew, strikers included. Short of money: the **newest** workers (highest id) strike one by one until the rest are paid exactly; strikers work nothing; they return (oldest first) as soon as money covers them. The timer holds at 0 with an empty crew. On a payday the dock's spot sale runs first | `CrewRules.Payday/Tick`, `CrewService.Update/TickTrucks` |
+| Roles | miner (harvesters), smelter (Roaster, Blast Furnace, Electrolysis Cell), forger (Rolling Mill, Alloy Forge, Fab, Assembly Line, Clean Room, Antimatter Lab), operator (coal plant), transporter (no post), loader (dock), builder (no post). All seven are hireable. A building's role is its recipe's `crew_role`, or the building's own `crew_role` (dock: loader, plant: operator). A new building under construction has none | `CrewRules.*`, `CrewService.RoleOf` |
+| Salary / min at L1 | miner 15, smelter 25, forger 30, operator 15, transporter 10, loader 10, builder 12 (`crew_roles`). x `crew_salary_growth` per level | `CrewRules.Salary` |
+| Hire gate | A free bed, and money >= payroll + the new salary (the next payday must be covered). Refusals are `CrewResult` values with words in `CrewText.Reason` | `CrewRules.CanHire` |
+| Beds | `crew_base_beds` + `crew_beds_per_quarters` per **built** quarters (a site gives none), capped at `crew_cap`. Demolishing quarters is refused while it would leave fewer beds than workers | `CrewRules.Beds`, `CrewService.CanRemoveQuarters` |
+| Levels / promotion | Level 1 to `crew_max_level`. Fee = `crew_promo_paydays` x the new salary, paid at once; the money left must still cover the next payday at the raised salary. A level-L worker gives `1 + crew_promo_effect x (L-1)` work units (so L). Retrain (free, keeps level, drops post and builder target) and fire (frees the bed, no refund) any time | `CrewRules.Promotion*`, `Retrain`, `Fire` |
+| Posts | A post is the building's anchor key `x * 10000 + y`. Two job slots per building; the dock has 2 per bay (up to 8); a coal plant `crew_plant_slots`. A building's work multiplier (`CrewStaff.WorkMult`) = sum of units of its non-striking workers with the right role who **stand at their post** (work spot, see Map). 0 = the building does not run. Moving a building moves its posts; demolishing drops them | `CrewRules.WorkUnits`, `CrewService.RefreshStaff` |
+| Prestige | The roster, posts, money, trucks, supply truck, lab mode, priorities and site stock all live in `currentRun` and reset. Research, tutorial, hints seen, and the Dyson Sphere stages survive | `PrestigeRunReset` |
+
+## The map
+
+| Part | Rule | Code |
+|---|---|---|
+| Site | `site_foundry` (`crew_spawn` (10, 3)). The build area starts at x/y 3-16 and grows with Grid Expansion research (`grid_expansion_engineering_1..4`). Workers walk; a cell is blocked under a building or outside the area. No belts: the belt tool is hidden and placement refuses ("Workers carry everything here") | `CrewBeltRules`, `CrewNavHost` |
+| Base veins | Hematite (6, 8), coal (9, 8), quartz sand (12, 8): always present, never moved or removed, tap for cash. A Metal Harvester may still stand on one | `site_foundry.base_fields`, `FieldGenerator.EnsureBaseFields`, `BaseFieldRules` |
+| Base buildings | Truck dock (14, 3) 3x2, research lab (14, 6) 2x2, first coal plant (9, 5) 2x2. Added on grid load when missing; the dock and lab (and the first plant, on its base cell) can't be moved or demolished; they are never construction sites | `site_foundry.base_buildings`, `BaseBuildingRules`, `GridSaveService.EnsureBaseBuildings` |
+| Work spot | The first walkable cell touching the footprint: south (left to right), east, north, west, then corners. No spot = the worker is Confused ("?") and counts 0 | `CrewSpots.WorkSpot` |
+| Home | Idle workers wait at the nearest built crew quarters' work spot, else the spawn cell | `CrewSpots.Home` |
+| Piles | `storage_pile` $500, 1x1, `crew_pile_capacity` items of any mix | |
+| Poles | `power_pole` $300, 1x1, relays power, makes none | |
+| Megastructure site | `megastructure_site`, 4x4, $0, one per world, appears after `dyson_engineering`; locked (no move, no demolish) once a stage is up. Wants the current stage's parts | `CrewMegasite`, `BuildingSO.onePerWorld` |
+| Build menu | Metal Harvester $300 (needs `ore_prospecting`), Roaster $1,500, Blast Furnace $3,000, Rolling Mill $4,000, Electrolysis Cell $6,000, Alloy Forge $15,000, Fab $20,000, Assembly Line $30,000, Clean Room $50,000, Antimatter Lab $80,000, Crew Quarters $1,500 (2x2), Storage Pile $500, Power Pole $300, Coal Power Plant $5,000 (more than the free one), Megastructure Site. The Component Fabricator no longer exists | `game_data.json` `buildings` |
+
+## Jobs
+
+Transporters carry every item between buildings. `CrewJobBoard` (pure, snapshot-based, mirrors `EngSim.JobBoard`) plans; `CrewHauler` (main thread, every 0.25 s from `CrewService.TickHauling`) runs the hauls, the builders and the drops.
+
+**Job board priority order (`CrewJobBoard.Prio*`, lowest first):**
+
+| # | Prio | Need |
+|---|---|---|
+| 0 | `PrioLab` | Research goods the lab still lacks, when its mode allows (Auto/Now/Hold) |
+| 1 | `PrioSite` | The current Dyson Sphere stage's parts at the megastructure site |
+| 2 | `PrioCoal` | Coal for a staffed coal plant, kept at `CrewPower.CoalStock` (10) |
+| 3 | `PrioInput` | Recipe inputs of running buildings: `max(crew_buffer_units, 2 x recipe qty) - held - incoming` |
+| 4 | `PrioOrder` | What the waiting trucks order, at the dock |
+| 5 | `PrioSurplus` | Output nobody asked for, once free stock >= min(cart, half the output capacity): to the nearest pile with room, else the dock, else (legacy) a Demon. Sphere parts held for the sphere are never sent |
+
+Inside a class, buildings set to **High** go first. **Off** buildings post no needs and are never a source or surplus origin (hauls under way finish). The dock, lab, site, quarters and the Demon are always Normal (`CrewService.SetPriority` refuses them). Per need: the nearest source with free stock, then the nearest idle transporter; qty = min(cart, need, free stock). A construction site is invisible to the board.
+
+| Role | Job |
+|---|---|
+| Miner, smelter, forger | Stand at the post; the building runs at x work units x power ratio x condition factor |
+| Transporter | No post. Walks (`crew_haul_speed` x `1 + crew_walk_bonus_per_level x (level-1)`) to the source's work spot, picks up, walks to the destination, drops. Cart = `round(crew_cart_capacity x units(level))`. Confused 4 s (no path) = the job goes back to the board, the load goes to the destination if reachable, else back to the source. Fire and retrain call `Abandon` first |
+| Loader | Posts on the dock. Loads waiting trucks, and unloads the supply truck first, at `crew_load_rate` x units |
+| Operator | Posts on a coal plant: eV = `crew_ev_per_operator` x units, only with coal |
+| Builder | No post. Order: construction sites (nearest first), then the Dyson Sphere stage (Build-mode builders only, once the site is built and holds every part), then maintenance. A **Maintain** builder (per-worker toggle, saved as `buildMode`) skips sites and the stage and repairs the lowest-condition building below 90%. A Build builder maintains too when nothing is open |
+
+**Hauling and heat.** Metal leaves a furnace (a building whose output item has `crew_hot`: pig iron, copper cathode) hot. Heat lives only on the transporter's load: a hot item picked up at a **furnace** starts with `crew_heat_seconds`, counts down in real seconds while carried; pile and dock stock is cold. A hot-input recipe (`crew_hot_input`: the Rolling Mill's steel and copper wire) takes a hot item only while it still has heat; a cold load is refused, counted, and goes to the nearest pile with room for all of it, else the dock. A hot need takes furnace sources only. A level-1 transporter can carry hot `crew_haul_speed x crew_heat_seconds` = 24 tiles (L3: 36); a farther need is posted but flagged "too far to arrive hot" in the Jobs view. Loads glow orange, fading with the heat. Code: `CrewHeat`, `CrewJobBoard.RefusedSink`, `CrewHauler.RefuseCold`.
+
+## Trucks and the dock
+
+| Part | Rule | Code |
+|---|---|---|
+| Bays | `min(4, 1 + loaders / crew_loaders_per_bay)`, loaders counted at the dock's post, 2 slots per bay | `CrewTrucks.Bays/LoaderSlots` |
+| Truck | A new bay's first truck arrives after 10 s. A truck is away `crew_truck_turnaround` after it pays; it comes back with one order: `crew_order_size` of one item. No order possible: it retries after 10 s. No deadline: it waits until full | `CrewTrucks.Step` |
+| Order item | Products unlocked (a crew recipe available) within `crew_order_span` chain steps of the newest, preferring ones a built building is making; seeded saved RNG (`crewTruckRng`). Never Ecosystems, never a held sphere part | `CrewTrucks.OrderItems/PickItem` |
+| Loading | One truck at a time, `crew_load_rate` x summed loader units (arrived, not striking) x the dock's condition factor, from the dock's input buffer | `CrewTrucks.LoadPerSecond` |
+| Pay | `qty x money_value x (1 + crew_order_premium x crew_depth)` when full | `CrewTrucks.OrderPay` |
+| Spot sale | On a payday, before pay: dock stock no waiting truck wants (and the sphere does not hold) sells at `crew_vein_price` x `money_value`. Ecosystems are never sold | `CrewTrucks.SpotSale` |
+| Supply truck | Once a recipe taking Ecosystems (the Dyson Node's) is available, a truck is sent when the dock holds (plus waiting) at most half a batch. It arrives after `crew_supply_trip` with min(`crew_supply_batch`, Biology's Ecosystem stock in the player inventory), charged on arrival at count x `crew_supply_price` x money_value. It waits with no stock, or while money < cost + payroll. Loaders unload it into the dock's **output** buffer (trucks get no loading meanwhile); transporters carry it to the Assembly Line. The inspector shows the phase | `CrewSupply`, `CrewService.TickTrucks/TryGetSupply` |
+
+## Power, construction, wear and maintenance
+
+| Part | Rule | Code |
+|---|---|---|
+| Power | A plant makes `crew_ev_per_operator` x its arrived operators' units, only while it holds coal, x its condition factor. A building draws only while working: class 0 none (harvesters), 1 `crew_draw_ev`, 2 `crew_draw_ev_electro` (aluminium ingot), 3 `crew_draw_ev_antimatter` (antimatter cell) (`recipes[].crew_power`). Networks use the proximity grid's rules (nodes link within the larger link radius, a node covers a footprint inside its influence radius; a network needs a plant). Ratio = min(1, supply / demand), per network; a building on no network does not run. Coal burned = min(supply, demand) / 100 x `crew_coal_use` per minute, from the plant holding most | `CrewPower`, `CrewService.RefreshPower/TickPowerPlants` |
+| Construction | A player-placed crew building is a **site** (`UnderConstruction`, `crew_build_work` builder-seconds; money paid on placement). A site has no staff, power, haul needs, beds or bays. Each arrived, non-striking builder removes dt x units. Base buildings are never sites. **Placements are instant while the crew tutorial runs, until the step flagged `crew_sites`** (`met_build_roaster` on); then they follow the normal rule | `CrewBuild`, `CrewService.BuildWorkFor/TutorialActive` |
+| Wear | A built building that wears (harvesters, production buildings, plants, the dock; not poles, piles, quarters, the lab, the site) loses `crew_wear_rate` points an hour x (1 - research reduction). >= 50%: full speed; below, x condition / 50; at 0 broken (stops, draws nothing). A plant's eV and the dock's load rate take the factor too. A bar shows below 90% (amber below 50%, red at 0) | `CrewWear`, `CrewCondition` |
+| Maintenance | A Maintain builder repairs `crew_maintain_rate` points a minute x units at the building's entrance, up to 100 | `CrewWear.PickTarget`, `CrewHauler.TickBuilders` |
+| Preventive Maintenance I-III | Improvement research, effect `CrewWearReduction` 0.2 each (not compounded), no goods | `research` |
+
+## Research
+
+Crew research costs **money plus goods**. Money (`money_cost`) is charged when bought. Goods are the research's `deliveries`, hauled to the lab by transporters from building outputs and piles (not from the dock), counted through `ResearchDeliveries` (the same progress as Physics packs). The lab wants the goods of every available crew research (prerequisites met, not owned, not running) whose goods are not all in. Lab mode (saved `currentRun.crewLabMode`, per run): **Auto** (default) hauls once money >= `crew_goods_start_at` x the research's money cost + 2 paydays of payroll; **Now** always; **Hold** never. Surplus goods are not kept; delivery progress resets on prestige (`ResearchDeliveries.ResetCrew`). `ore_prospecting` (shown as Metal Foundry) is free; Base Metals $58,300 + 168 hematite; Roasting $58,300 + 80 chalcopyrite. Full price list: `economy-balance.md` "Crew research goods". Code: `CrewLab`, `CrewService.LabWants/DropAtLab`.
+
+## The Dyson Sphere
+
+Built by the crew, not contributed (other worlds still contribute). Stage parts are hauled to the megastructure site (`PrioSite`) and held in `currentRun.crewMegasite`, not a building buffer. With the site built and every part of the current stage on it, Build-mode builders at its entrance remove dt x units of `crew_stage_build_work`. At 0 the parts are spent and `MegastructureService.CompleteStageFromCrew` grants the stage through the contribution path (reward, `GlobalProductionBonus`, save, panel); the next stage starts at a full stage. A part any remaining stage needs (less what the site holds) is never ordered, loaded, spot-sold or sent as surplus (`CrewMegasite.Hold`, `CrewService.SphereHold`), and its maker stops at `crew_out_cap` + the parts still needed (`ApplySphereLimit`). Stages never complete offline. Parts: `megastructure` stage data (stage 1: 10 Dyson Nodes).
+
+## Offline
+
+`CrewIdleAnalyzer` (pure; `CrewIdleBuilder` reads the saved grid) writes `moneyPerSecond` (net of payroll), `crewWearLossPerHour` and `crewWearKeys` into the site's `IdleCollectionSnapshot`.
+
+| Pays | Does not |
+|---|---|
+| Steady-state money a second: built, staffed buildings x units x condition x power ratio, input-limited chain; transport limit (carts x haul speed / 2 x mean trip); truck limit (loaders, bays, order demand), the rest at the spot rate; the supply truck's Ecosystems (limited by Biology's stock) with their price off the net | Research goods hauling, Dyson Sphere stages, construction, payday and strikes (net <= 0 = earns 0 and owes nothing), walking, coal burn, vein taps |
+| Paid through `MoneyWallet.Earn` by the offline return, Time Warp (shop and ad), Double Offline and other-world income; the Entropy Surge and entropy ad pay `entropy / crew_prestige_conv` $. Ad-Free's +20% does not apply to money | A hot-input building with no furnace in hot range makes nothing (limit "heat") |
+| Wear: each wearing building loses wear less its share of the builders' repair, **never below 50%** | |
+
+Code: `OfflineCollectionService`, `OtherWorldsEarner`, `ECSLoadBridge.AddMoney`, `AdService`, `CrewService.ApplyOfflineWear`. Rules and a worked example: `economy-balance.md` "Crew offline".
+
+## The tutorial and first-time hints
+
+World tutorial `tutorial_metallurgy` (world `world_engineering`, steps `met_*`, dialogues `met_tut_*`), nine steps:
+
+| # | Step | Advances when |
+|---|---|---|
+| 1 | `met_welcome` | dialogue done (three lines) |
+| 2 | `met_research_prospecting` | `ore_prospecting` researched |
+| 3 | `met_place_harvester` | a Metal Harvester is placed (instantly built) |
+| 4 | `met_hire_miner` | UiEvent `crew_miner_hired` |
+| 5 | `met_hire_transporter` | UiEvent `crew_transporter_hired` |
+| 6 | `met_first_sale` | UiEvent `crew_first_sale` (the run has earned any money: a truck, the spot sale **or a vein tap**) |
+| 7 | `met_research_roasting` | `roasting` researched (Base Metals first) |
+| 8 | `met_build_roaster` | `BuildingBuilt` roaster (finished, not placed); step flag **`crew_sites: true`** |
+| 9 | `met_next` | dialogue done; also `crew_sites: true` |
+
+- `crew_<role>_hired` is any role (`CrewTutorial.TryRoleOf`, `CrewRules.HasRole`); `TutorialOverlayController` polls `CrewTutorial.IsMet` every frame, so a step already true advances at once.
+- `crew_sites` is a `TutorialStepDef` field (data: `crew_sites` on the step). `CrewService.TutorialActive()` reads the current step's flag: placements are instant before the flagged step and normal construction from it.
+- `ConditionType.BuildingBuilt` (`TutorialSystem`) counts finished buildings only (not `UnderConstruction`).
+- An old save on a removed step id (`met_grant`, `met_place_ore`, `met_research`, `met_to_demon`, ...) restarts the crew tutorial from step 1 (`TutorialFlows.Load`); steps that are already true then advance at once. A finished tutorial stays done.
+
+First-time hints (`CrewHints`, `CrewHintService` polls once a second): one Architect line, non-pausing, once per save (`SaveData.crewHintsSeen`, survives prestige), never during a tutorial or outside the live crew world; the dialogues are ordinary `dialogues` entries (`crew_hint_*`). Order when several are due: power (a power-class building's network ratio < 1), wear (a built building below 90%), lab (the lab asks for goods), heat (the Rolling Mill is placed, or a hot-input building refused a cold load), megastructure (`dyson_engineering` researched).
+
+## Saves
+
+| Field | Meaning |
+|---|---|
+| `currentRun.money / lifetimeMoney / moneySpent / crewSeeded` | the wallet |
+| `currentRun.crew` (`CrewWorkerSaveData`) / `crewNextId` / `paydayTimer` | id, role, level, `postPosKey`, `striking`, the transporter's haul mirror (`haul*`, `haulHeat`), the builder's `buildSite` and `buildMode` |
+| `currentRun.crewPriorities`, `crewTrucks`, `crewTruckRng`, `crewSupply`, `crewMegasite`, `crewLabMode` | priorities (High/Off only), one truck per bay, the order RNG, the supply truck, site parts and stage work, lab mode |
+| `BuildingSaveData.buildWork`, `crewWear` | site work left; condition points lost |
+| `IdleCollectionSnapshot.moneyPerSecond / crewWearLossPerHour / crewWearKeys` | the offline snapshot |
+| `SaveData.crewHintsSeen` | hint ids shown (survives prestige) |
+| `SaveData.crewWorldVersion` | `CrewWorldReset.Version` = 2 |
+
+**Migrations (all on load, in `ECSLoadBridge.ApplyLoadedSave`):** `CrewWorldReset` version 1 (C2a) folded Metallurgy into Engineering and reset testers' crew progress once (crew research, grid, tutorial, megastructure stage); version 2 (C4b) removed every belt from the Foundry grid, no refund. `CrewAssemblyMigration` (C11c) turns a saved Component Fabricator (building id 10, never reuse it) into an Assembly Line at the same cell when it fits, else removes it and refunds $30,000 to `run.money`. Old tutorial step ids restart the crew tutorial (above). Older saves lack the later fields and read as: no haul, built, new, Auto lab mode, all Normal.
+
+## Dev commands
+
+Editor and development builds (`CrewDevCommands`, `DevConsoleController`). `crew <...>` acts on the live crew world and refuses with a `CrewResult` otherwise.
+
+| Command | Does |
+|---|---|
+| `crew hire <role>` | hire a worker (any of the seven roles) |
+| `crew fire <id>` | dismiss a worker |
+| `crew promote <id>` | promote one level for the fee |
+| `crew assign <id>` / `crew assign <id> <x> <y>` | post a worker on the inspected building / the building at that cell |
+| `crew unassign <id>` | take a worker off its post |
+| `crew retrain <id> <role>` | retrain (free, keeps level, drops post) |
+| `crew list` | roster, payroll, beds, money, time to payday |
+| `crew payday` | settle a payday now (strikes included) |
+| `crew money <amount>` | add money (held and lifetime); the amount must be above 0 |
+| `crew wear <percent>` | set the condition (0-100) of every wearing building |
+| `crew build done` | finish every construction site now |
+| `crew trucks now` | bring every away truck in (arrives with an order) |
+| `crew supply now` | bring the Ecosystem supply truck in |
+| `crew ecosystems <n>` | add Ecosystems to the player inventory (Biology's stock) |
+| `crew stage now` | put the current stage's missing parts on the site and finish its work |
+| `crew test` / `crew test cancel` | boot the CrewSpike device test (100 walking workers, ~3 min) on the next launch / undo |
+| `engineering` | boot the Engineering sandbox scene (`EngineeringSandbox`, `EngSim`) on the next launch |
+| `visit world world_engineering` / `visit return` | enter the world fresh (unlocked, buildings cleared, tutorial from the start) / come back |
+| `skip tutorial` | finish the live tutorial (the crew one when you are in the crew world) |
+| `away <seconds>` | simulate the app closed (60 s or more) |
+
+## Constants
+
+Every `game_config` key that starts `crew_`, with the value in `Assets/Data/game_data.json`. **Generated from `game_data.json`** (read the `game_config` object and print the `crew_*` keys). Economy keys (`crew_money_scale`, `crew_depth_bonus`, `crew_seed_grant`, `crew_prestige_conv`, `crew_goods_share`) are written by `scripts/crew_money.py` (`--apply`/`--check`), never by hand. Defaults in `CrewConfig` (`Services/CrewRules.cs`) apply where an imported asset has a key unset. Salaries are the top-level `crew_roles` list.
+
+**Money**
+
+| Key | Value | What it does |
+|---|---|---|
+| `crew_money_scale` | 100000 | e of base value per $ (item/research/building money values derive from it) |
+| `crew_depth_bonus` | 0.3 | item money value grows x(1 + this) per chain step: value x 1.3^depth |
+| `crew_seed_grant` | 2000 | $ given once per run, to Money only (not Lifetime) |
+| `crew_prestige_conv` | 3000 | e of net worth per $ of lifetime money |
+| `crew_vein_price` | 0.8 | a base-vein tap and the dock spot sale pay this share of money_value |
+| `crew_vein_cooldown` | 30 | s between taps of a base vein sold for cash (research and the shop do not shorten it) |
+
+**Payroll and beds**
+
+| Key | Value | What it does |
+|---|---|---|
+| `crew_payday_seconds` | 60 | s of factory time between paydays |
+| `crew_salary_growth` | 1.25 | salary x this per level above 1 |
+| `crew_promo_paydays` | 10 | promotion fee = this many paydays of the new salary |
+| `crew_promo_effect` | 1.0 | work units added per level: a level-L worker gives 1 + this x (L-1) |
+| `crew_max_level` | 5 | top worker level |
+| `crew_slots_per_building` | 2 | job slots per building (the dock has 2 per bay, a coal plant has crew_plant_slots) |
+| `crew_base_beds` | 10 | free beds before any crew quarters |
+| `crew_beds_per_quarters` | 20 | beds per built crew quarters |
+| `crew_cap` | 100 | most beds (and workers) in all |
+
+**Walking and hauling**
+
+| Key | Value | What it does |
+|---|---|---|
+| `crew_walk_speed` | 0.4 | tiles/s a site worker walks (promotion does not change it) |
+| `crew_haul_speed` | 0.2 | tiles/s a level-1 transporter walks |
+| `crew_walk_bonus_per_level` | 0.25 | transporter walk speed +this share per level above 1 (L2 1.25x, L3 1.5x) |
+| `crew_cart_capacity` | 8 | items a level-1 transporter carries (cart = round(this x level units)) |
+| `crew_buffer_units` | 5 | stock the job board keeps at a consumer: max(this, 2 x recipe qty) |
+
+**Trucks and the dock**
+
+| Key | Value | What it does |
+|---|---|---|
+| `crew_truck_turnaround` | 60 | s a truck is away after it pays, before the next order |
+| `crew_order_size` | 20 | items in one truck order |
+| `crew_order_span` | 2 | orders ask for products within this many chain steps of the newest unlocked one |
+| `crew_load_rate` | 0.5 | items/s a level-1 loader loads (loaders also unload the supply truck at this rate) |
+| `crew_order_premium` | 0.1 | order pay = qty x money_value x (1 + this x chain depth) |
+| `crew_loaders_per_bay` | 2 | bays = min(4, 1 + loaders / this) |
+| `crew_pile_capacity` | 100 | items a storage pile holds, any mix |
+
+**Research goods**
+
+| Key | Value | What it does |
+|---|---|---|
+| `crew_goods_share` | 0.1 | research goods are worth this share of its money cost (used by crew_money.py to size the deliveries, not read at runtime) |
+| `crew_goods_start_at` | 0.2 | Auto lab mode: haul goods once money >= this x the research money cost + 2 paydays |
+
+**Power**
+
+| Key | Value | What it does |
+|---|---|---|
+| `crew_ev_per_operator` | 200 | eV a level-1 operator makes at a plant holding coal |
+| `crew_draw_ev` | 100 | eV a working power-class-1 building draws |
+| `crew_draw_ev_electro` | 300 | class 2 (electrolysis) draw |
+| `crew_draw_ev_antimatter` | 500 | class 3 (antimatter cell) draw |
+| `crew_coal_use` | 0.3 | coal burned per 100 eV used, per minute |
+| `crew_plant_slots` | 3 | operator slots of a coal plant |
+| `crew_plant_cost` | 5000 | $ for a coal plant past the free first one |
+
+**Construction, wear, heat**
+
+| Key | Value | What it does |
+|---|---|---|
+| `crew_build_work` | 30 | builder-seconds a new crew building takes to put up |
+| `crew_wear_rate` | 15 | condition points a built wearing building loses an hour (before research) |
+| `crew_maintain_rate` | 2 | condition points a level-1 builder repairs a minute |
+| `crew_heat_seconds` | 120 | s of heat a hot load picked up at a furnace starts with |
+
+**Supply and the Dyson Sphere**
+
+| Key | Value | What it does |
+|---|---|---|
+| `crew_supply_trip` | 300 | s between Ecosystem supply trucks |
+| `crew_supply_batch` | 10 | most Ecosystems one supply truck brings |
+| `crew_supply_price` | 1.0 | x the Ecosystem money_value per Ecosystem, charged on arrival |
+| `crew_stage_build_work` | 1800 | builder-seconds a Dyson Sphere stage takes once its parts are on site |
+| `crew_out_cap` | 20 | output stock a sphere-part maker stops at, plus the parts still needed |
+
+## Placeholders waiting for C10b
+
+First guesses that the owner's playtest notes will settle. Do not treat them as final.
+
+| Placeholder | Today |
+|---|---|
+| Preventive Maintenance prices | $29,150 / $30,850 / $130,000 (half of the gate research's money cost, `scripts/crew_money.py` `MAINTENANCE`) |
+| Entropy Surge rate | In the crew world the surge and the entropy ad pay `entropy / crew_prestige_conv` $ (at least $1): `AdService.CrewSurgeMoney` |
+| Offline lifetime money | Offline pay is net of payroll, so `lifetimeMoney` (the prestige input) grows by net, not gross, while away |
+| The heat numbers | `crew_heat_seconds` 120, `crew_walk_bonus_per_level` 0.25, `crew_haul_speed` 0.2 |
+| Lab goods timing | Auto starts at 20% of the research price plus 2 paydays (`crew_goods_start_at`); goods are 10% of the price (`crew_goods_share`) |
+| Base Metals and Roasting vs the $2,000 start | Each costs $58,300 plus goods; the tutorial asks for Roasting and then a Roaster, a long wait from the seed grant and vein taps |
+| A vein tap counts as the first sale | `crew_first_sale` is true once `Lifetime` > 0, so a base-vein tap ends the "first sale" step (`CrewTutorial.IsMet`) |
+
+## Files: where to look
+
+| Topic | Files (`Assets/Scripts/...`) | Tests |
+|---|---|---|
+| Rules, payroll, hiring, `CrewConfig`, `CrewResult` | `Services/CrewRules.cs`, `Services/CrewService.cs`, `Services/CrewLedger.cs`, `Services/CrewPriorities.cs` | `CrewPayrollTests`, `CrewPriorityTests` |
+| Money | `Services/MoneyWallet.cs`, `Components/CrewMoney.cs`, `Gameplay/BaseFieldRules.cs`, `Gameplay/ManualFieldCollector.cs` | |
+| Workers on the map | `Crew/*` (`CrewNavHost`, `CrewFlowFields`, `CrewMoveSystem`, `CrewAgentRenderer`, `CrewComponents`), `Services/CrewAgentSync.cs`, `Services/CrewSpots.cs` | `CrewAgentTests`, `CrewSpikeTests` |
+| Job board, hauling, builders | `Services/CrewJobBoard.cs`, `Services/CrewHauler.cs`, `Services/CrewJobView.cs`, `Services/CrewBeltRules.cs` | `CrewHaulTests` |
+| Trucks, dock, supply | `Services/CrewTrucks.cs`, `Services/CrewSupply.cs`, `Gameplay/BaseBuildingRules.cs` | `CrewTruckTests`, `CrewAssemblyTests` |
+| Research goods, lab | `Services/CrewLab.cs`, `Services/ResearchDeliveries.cs` | `CrewLabTests` |
+| Power | `Services/CrewPower.cs`, `Components/CrewPowered.cs`, `Systems/ProductionSystem.cs`, `Systems/CollectorSystem.cs` | `CrewPowerTests` |
+| Construction | `Services/CrewBuild.cs`, `Components/UnderConstruction.cs`, `CrewHauler.TickBuilders` | `CrewConstructionTests` |
+| Wear and maintenance | `Services/CrewWear.cs`, `Components/CrewCondition.cs` | `CrewWearTests` |
+| Heat | `Services/CrewHeat.cs` | `CrewHeatTests` |
+| Dyson Sphere | `Services/CrewMegasite.cs`, `Services/MegastructureService.cs`, `UI/MegastructureSubController.cs` | `CrewMegasiteTests` |
+| Offline | `IdleCollection/CrewIdleAnalyzer.cs`, `IdleCollection/CrewIdleBuilder.cs`, `IdleCollection/OfflineCollectionService.cs`, `IdleCollection/OtherWorldsEarner.cs` | `CrewOfflineTests` |
+| Tutorial and hints | `Services/CrewTutorial.cs` (`CrewTutorial` and `CrewHints`), `Services/CrewHintService.cs`, `Services/TutorialFlows.cs`, `UI/TutorialOverlayController.cs`, `Systems/TutorialSystem.cs`; data `world_tutorials` and `dialogues` in `Assets/Data/game_data.json` | `CrewTutorialTests` |
+| Saves and migrations | `SaveSystem/SaveData.cs`, `SaveSystem/CrewWorldReset.cs`, `SaveSystem/CrewAssemblyMigration.cs`, `SaveSystem/ECSLoadBridge.cs` | `CrewWorldResetTests` |
+| UI | `UI/CrewPanelSubController.cs`, `UI/CrewText.cs`, `UI/HUDBuildingInspectorSubController.cs` (Crew section), `Assets/UI/GameHUD.uxml` | `CrewPanelTests` |
+| Dev commands | `DevConsole/CrewDevCommands.cs`, `DevConsole/DevConsoleController.cs` (`crew test`, `engineering`, `visit`, `away`) | |
+| Hidden by flag, world content, buildings | `Services/WorldGate.cs`, `Services/WorldRules.cs`, `RemoteConfig/FeatureFlags.cs` (`engineering.enabled`) | `CrewWorldsHiddenTests`, `CrewWorldContentTests`, `CrewBuildingsTests` |
+| The sim the rules mirror | `Engineering/EngSim.cs`, `Engineering/EngineeringSandboxController.cs`, scenes `Assets/Scenes/Dev/EngineeringSandbox.unity` and `CrewSpike.unity` | |
+| Numbers and prices | `scripts/crew_money.py`, `Assets/Data/game_data.json`, `economy-balance.md` ("Crew ..." sections) | |
+| Playtest checklist | `docs/testing/engineering-playtest.html` (the `PHASES` array; ids are keys of the owner's saved notes: add, never rename) | |

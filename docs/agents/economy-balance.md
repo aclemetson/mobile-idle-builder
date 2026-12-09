@@ -2,7 +2,7 @@
 
 **Scope:** Currencies, formulas, progression gates, and where authoritative numbers live. Use these numbers; do NOT derive your own. For specific item / recipe / building / cost values not listed, look up `Assets/Data/game_data.json` — the single source of truth that the editor importer turns into ScriptableObjects. Never duplicate that dataset here. (`docs/gameplay_loop_data.js` / `docs/gameplay-loop.html` are a human-only visual reference and may lag behind `game_data.json` — do not treat them as authoritative.)
 
-> Verified against: `b3defb5`, 2026-06-28; prestige multipliers live + research discounts + Entropy Surge 2026-11-11; net worth at list price + stored items 2026-11-19; speed burst as factory clock + one boost at a time 2026-11-19 (surge exempt 2026-11-24); item stars 2026-11-23; research tracks + timers 2026-12-01; prestige plan to ATP 2026-12-02. If code contradicts this doc, trust the code and update this doc. Managers removed (C1), 2026-12-08; crew world money (C2b) 2026-12-08.
+> Verified against: `b3defb5`, 2026-06-28; prestige multipliers live + research discounts + Entropy Surge 2026-11-11; net worth at list price + stored items 2026-11-19; speed burst as factory clock + one boost at a time 2026-11-19 (surge exempt 2026-11-24); item stars 2026-11-23; research tracks + timers 2026-12-01; prestige plan to ATP 2026-12-02. If code contradicts this doc, trust the code and update this doc. Managers removed (C1), 2026-12-08; crew world money (C2b) 2026-12-08; crew sections reconciled with the code 2026-12-09 (C10d; one-page reference `crew-world.md`).
 
 > Item pacing across worlds (as built and the proposed restructure, with calendar days): `docs/item-timeline.html` / `scripts/item_timeline.py` (see `chemistry-biology.md`).
 
@@ -203,7 +203,7 @@ The crew world (Engineering) runs on money ($), not entropy; the other worlds ar
 | Wallet | `CrewMoney` (`Money`, `Lifetime`, `Spent`), run-scoped (a prestige resets it, `currentRun` fields) |
 | Seed grant | $2,000 once per run, the first time the crew world is live; goes to `Money` only, not `Lifetime` |
 | Item money value | `money_value = value_e / 100,000 x 1.3^depth`; depth 0 for an item no crew recipe with inputs makes (ores, silica, coal, ecosystem), else 1 + the deepest input. Hematite $34.80 (depth 0), iron oxide $209.30 (1), pig iron $1,154.52 (2), steel $1,821.31 (3), dyson node $5.92M (7) |
-| Earning | the crew Demon sells for `money_value` x stars x Appraisal into `Money` and `Lifetime`; delivery logging unchanged (world tasks still count) |
+| Earning | truck orders and the dock's payday spot sale (C5a), and base-vein taps, pay `money_value` into `Money` and `Lifetime`. The Demon is off in the crew world |
 | Research | `money_cost = cost_e / 100,000` for every crew research (tab or required world), e.g. Base Metals $58,300; **Ore Prospecting is $0** (the sim starts with it done). The currency follows the research's world: other worlds' research stays entropy even while the crew world is live. Memory Resonance applies as for entropy |
 | Buildings | `money_cost` from the sim's table: Metal Harvester $300, Roaster $1,500, Blast Furnace $3,000, Rolling Mill $4,000, Electrolysis Cell $6,000, Alloy Forge $15,000, Fab $20,000 (the six that replaced the Materials Forge in C3), Assembly Line $30,000, Clean Room $50,000, Antimatter Lab $80,000 (C11c split the Component Fabricator). Prestige `CostReduction` applies; demolish refunds money. There is no per-copy price growth in code (the `building_purchase_multiplier_*` config is unused) |
 | Other spends | field purchases, building upgrades and the Nucleon merge fee made while the crew world is live are charged as `cost_e / 100,000` $ (at least $1); world and site unlocks stay entropy |
@@ -216,7 +216,7 @@ Workers staff the crew world's buildings from day one. Since C4a each worker is 
 
 | Rule | Value |
 |---|---|
-| Roles | miner, smelter, forger, operator, transporter, loader, builder. **Only miner, smelter and forger can be hired in C2**; the rest stay in the data and `CanHire` refuses them (`NotHireable`) until C4-C6 give them a post |
+| Roles | miner, smelter, forger, operator, transporter, loader, builder. All seven are hireable (since C6b) |
 | Salary per minute, level 1 | miner $15, smelter $25, forger $30, operator $15, transporter $10, loader $10, builder $12. Each promotion level multiplies it by 1.25 (`crew_salary_growth`) |
 | Payday | every 60 s of factory time (`crew_payday_seconds`, `FactoryClock`). Pay = the sum of salaries of the whole crew, strikers included |
 | Strike | money short of the payroll: the **newest** workers strike one by one until the rest can be paid, and the rest are paid exactly; strikers get nothing and work nothing. Worked out from the whole crew each payday, so strikers return (oldest first) as soon as the money covers them. Nobody quits |
@@ -225,8 +225,8 @@ Workers staff the crew world's buildings from day one. Since C4a each worker is 
 | Crew quarters | `crew_quarters`: 2x2, $1,500, no recipe, no power, available from the start, plain box look. Demolishing it is refused while the beds would drop below the crew size |
 | Promotion | level 1-5 (`crew_max_level`). Fee = 10 paydays of the new salary (`crew_promo_paydays`), paid at once; the money left must still cover the next payday at the raised salary. Each level adds +100% work (`crew_promo_effect`): a level-L worker gives L units |
 | Staffing | each crew building has 2 job slots (`crew_slots_per_building`). Its work multiplier (`CrewStaff.WorkMult`) = the sum of units of its non-striking workers of its role; 0 = it does not run, 1 = today's speed. A worker whose role no longer matches (recipe changed) counts 0 until reassigned or retrained |
-| Building role | `RecipeSO.crewRole` (`crew_role` on each crew recipe): harvester recipes = miner; Roaster, Blast Furnace and Electrolysis Cell = smelter; Rolling Mill, Alloy Forge, Fab and Component Fabricator = forger |
-| Walking (C4a) | site workers walk **0.4 tiles/s** (`crew_walk_speed`; promotion does not change it); transporters haul at **0.2 tiles/s** (`crew_haul_speed`, C4b; promotion does not change it). A worker counts only while its agent stands at its own building's work spot: walking, Confused (no path) and striking workers count 0. A building walled off from its workers does not run. Idle workers go to the nearest crew quarters, else the spawn cell `crew_spawn` (10, 3 on `site_foundry`). Crossing the 14x14 start area takes about 35 s |
+| Building role | `RecipeSO.crewRole` (`crew_role` on each crew recipe): harvester recipes = miner; Roaster, Blast Furnace and Electrolysis Cell = smelter; Rolling Mill, Alloy Forge, Fab, Assembly Line, Clean Room and Antimatter Lab = forger; the dock (loader) and coal plant (operator) carry their own `crew_role` |
+| Walking (C4a) | site workers walk **0.4 tiles/s** (`crew_walk_speed`; promotion does not change it); transporters haul at **0.2 tiles/s** at level 1 (`crew_haul_speed`, C4b) and walk x (1 + 0.25 per level above 1) when promoted. A worker counts only while its agent stands at its own building's work spot: walking, Confused (no path) and striking workers count 0. A building walled off from its workers does not run. Idle workers go to the nearest crew quarters, else the spawn cell `crew_spawn` (10, 3 on `site_foundry`). Crossing the 14x14 start area takes about 35 s |
 | Retraining | free at any time (no fee in C2), keeps the level, drops the post; only into a hireable role |
 | Fire | any time, frees the bed, no refund |
 | Prestige | workers, posts, the payday timer and strikes live in `currentRun` and reset |
@@ -236,11 +236,11 @@ Worked example: hire 2 miners and 1 smelter from the $2,000 seed. Payroll = 15 +
 
 **C2 choices, owner can change:** (1) hiring uses a cash rule (money >= payroll + the new salary) instead of the spec's net-income gate, which deadlocks the first hire (no income without a worker); (2) 10 free beds per run, so the first workers need no quarters.
 
-Opening (settled 2026-12-08, Opus review): Ore Prospecting is free, so the run opens mining the starting ores, selling them at the Demon from the $2,000 seed, and the first paid research is Base Metals at $58,300. This is the sim's opening (about 41 min to cash and goods for Base Metals); C10 re-tunes it.
+Opening (settled 2026-12-08, Opus review): Ore Prospecting is free, so the run opens mining the starting ores, selling them to trucks, at the dock's spot sale and by tapping veins, from the $2,000 seed, and the first paid research is Base Metals at $58,300. This is the sim's opening (about 41 min to cash and goods for Base Metals); C10 re-tunes it.
 
 ## Crew logistics (C4b, 2026-12-08)
 
-In the crew world **transporters carry every item; there are no belts.** A harvester's ore waits in its output until a transporter walks over, loads its hand cart and wheels it to the building that needs it; whatever nobody needs goes to Maxwell's Demon, which sells it for $. Numbers are the crew sim's (`EngSim.JobBoard`, `crew_sim.py`); rules in `CrewJobBoard` / `CrewHauler`; constants in `game_config`.
+In the crew world **transporters carry every item; there are no belts.** A harvester's ore waits in its output until a transporter walks over, loads its hand cart and wheels it to the building that needs it; whatever nobody needs goes to a storage pile, else the dock (spot sale on payday). Numbers are the crew sim's (`EngSim.JobBoard`, `crew_sim.py`); rules in `CrewJobBoard` / `CrewHauler`; constants in `game_config`.
 
 | Rule | Value |
 |---|---|
@@ -248,14 +248,14 @@ In the crew world **transporters carry every item; there are no belts.** A harve
 | Speed | `crew_haul_speed` **0.2 tiles/s** at level 1; since C7 a promoted transporter walks faster: `crew_haul_speed` x (1 + `crew_walk_bonus_per_level` 0.25 per level above 1), so L2 1.25x, L3 1.5x (C10a; see "Crew heat") |
 | Cart | `crew_cart_capacity` **8** at L1; capacity = round(8 x the worker's level units), so L2 16, L3 24, L5 40 |
 | Needs | for each building with at least one worker of its role posted, and each recipe input: `max(crew_buffer_units, 2 x recipe qty) - held - already incoming`, `crew_buffer_units` = **5** (the sim's `bufferUnits`). Harvesters have no needs. Held counts the input buffer and the creation buffer |
-| Order | inputs (`PrioInput` 3) first, then surplus (`PrioSurplus` 5). Lab goods, site parts and truck orders come with C5 |
+| Order | lab goods (`PrioLab` 0), sphere parts (`PrioSite` 1), coal (`PrioCoal` 2), inputs (`PrioInput` 3), truck orders (`PrioOrder` 4), then surplus (`PrioSurplus` 5) |
 | Matching | per need: the nearest source with free stock (output minus outgoing reservations), then the nearest idle transporter to that source; qty = min(cart, need left, free stock). The board dispatches as soon as 1 item is free, as the sim does, so a slow harvester gets one-item trips until a stock builds |
-| Surplus | an output nobody asked for, once free >= min(cart, half the output capacity), is hauled to the nearest Demon and sold |
+| Surplus | an output nobody asked for, once free >= min(cart, half the output capacity), is hauled to the nearest pile with room, else the dock (sold on payday) |
 | Trip | walk to the source's work spot, pick up, walk to the destination's work spot, drop (input buffer, or the Demon's intake). Reservations are derived from the hauls each tick |
 | No path | Confused for 4 s: the job goes back to the board; the load goes to the destination if reachable, else back to the source |
 | Belts | none: the build menu hides the belt tool, placement refuses ("Workers carry everything here"), and saves drop the Foundry's belts once (reset version 2, no refund) |
 
-**Hauling priority (C4c, 2026-12-08).** Every crew building has a priority: **High**, **Normal** (default) or **Off**; the Demon is always Normal and can't be changed (neither can the quarters). Set in the inspector's Crew section; saved run-scoped in `currentRun.crewPriorities` (only non-Normal entries; a move carries it, a demolish or a prestige drops it).
+**Hauling priority (C4c, 2026-12-08).** Every crew building has a priority: **High**, **Normal** (default) or **Off**; the quarters, dock, lab and megastructure site are always Normal and can't be changed. Set in the inspector's Crew section; saved run-scoped in `currentRun.crewPriorities` (only non-Normal entries; a move carries it, a demolish or a prestige drops it).
 
 | Priority | Effect |
 |---|---|
@@ -275,7 +275,7 @@ The truck dock turns finished goods into money. Constants are `game_config` keys
 |---|---|
 | Dock | `truck_dock`, free, 3x2, base building on `site_foundry` at (14, 3); cannot be moved or demolished; site role loader, 2 slots per bay |
 | Bays | `min(4, 1 + loaders / crew_loaders_per_bay)`, per-bay slots 2 (so 2 loaders = 2 bays) |
-| Truck cycle | away `crew_truck_turnaround` 60 s, then arrives with one order: `crew_order_size` 20 of one item (first truck on a new bay after 10 s; no order possible = retry in 5 s) |
+| Truck cycle | away `crew_truck_turnaround` 60 s, then arrives with one order: `crew_order_size` 20 of one item (first truck on a new bay after 10 s; no order possible = retry in 10 s) |
 | Item picked | among unlocked crew products within `crew_order_span` 2 depths of the newest, prefer those being made (a crew building runs a recipe for them), else any order item; seeded saved RNG; sphere parts held (see below) are never ordered |
 | Loading | one truck at a time, `crew_load_rate` 0.5 items/s x loader level, summed over the loaders at the dock that have arrived and are not on strike |
 | Pay | `qty x money_value x (1 + crew_order_premium x crew_depth)`, premium 0.1 per depth |
@@ -294,7 +294,7 @@ The way out of a cash crunch, and the readout that says whether the crew pays fo
 | Rule | Value |
 |---|---|
 | Base veins | `site_foundry.base_fields` in `game_data.json`: **hematite (6, 8), coal (9, 8), quartz sand (12, 8)**, inside the Grid Expansion level 0 area (x/y 3-16), always present from the start of a run. No harvester on them up front; a Metal Harvester can still go on one. They can't be moved or removed (`BaseFieldRules`) |
-| Tap | the ordinary field tap (its cooldown, research and prestige reductions included) sells one ore at once for `crew_vein_price` (0.8) x its `money_value` into `Money` and `Lifetime`, with a "+$27.84" float: hematite $27.84, coal $34.00, silica $24.00. Other crew-world fields collect the item as before. Item stars and Appraisal are not applied |
+| Tap | the ordinary field tap sells one ore at once for `crew_vein_price` (0.8) x its `money_value` (vein cooldown below) into `Money` and `Lifetime`, with a "+$27.84" float: hematite $27.84, coal $34.00, silica $24.00. Other crew-world fields collect the item as before. Item stars and Appraisal are not applied |
 | Rate | a base vein tapped for cash in the crew world waits `crew_vein_cooldown` **30 s** (not its field's 3 s, and tap-speed research doesn't shorten it), so the three veins give **6 taps a minute**, the sandbox rate: about $170 a minute, enough to cover a short payday (a 3-worker crew costs $55) but not an income that skips the crew (Opus review: at 3 s it was about $1,700 a minute, Base Metals in 35 min of tapping) |
 | Net income | `CrewLedger` (in memory, run-scoped, resets on load): money earned in each payday window (the rise in `CrewMoney.Lifetime`; the seed grant and refunds don't count) minus the payroll paid at its end, **averaged over the last 5 paydays, shown per minute** in the Crew panel. A dash until the first payday |
 
@@ -421,12 +421,12 @@ In the crew world a building the player places is a **construction site** until 
 | Rate | each arrived, non-striking builder removes `dt x WorkMult` (a level-L builder is L units); several add up |
 | Nearest | Manhattan distance from the builder to the site's work spot; unreachable sites are skipped |
 | Site | no staffing, production, power supply or draw, no haul source or sink, no beds (quarters), no truck bays (dock) |
-| Exempt | base buildings (vein, dock, lab, first plant), old-save buildings, and anything placed while the world tutorial runs |
+| Exempt | base buildings (dock, lab, first plant), old-save buildings, and anything placed while the world tutorial runs **before the step flagged `crew_sites`** (the Roaster step, C10a) |
 | Move | keeps the remaining work. Demolish: refunds as a building does |
 
 Worked example, a Roaster (30 builder-seconds): one level-1 builder removes 1 a second, so **30 s**. Three level-1 builders remove 3 a second, so **10 s**. One level-3 builder is also 10 s. With no builder hired the site never finishes and the inspector says "Hire a builder".
 
-Tutorial: no sites while the tutorial is active (placement is instant), so a new player is never stalled waiting for a builder they have not learned to hire.
+Tutorial (C10a): placement is instant until the step flagged `crew_sites` (`met_build_roaster`); from it, buildings are sites and the step waits for a finished Roaster (`BuildingBuilt`).
 
 ## Crew wear (C6c, 2026-12-08)
 
