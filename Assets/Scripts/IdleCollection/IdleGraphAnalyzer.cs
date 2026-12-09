@@ -114,6 +114,7 @@ namespace MobileIdleBuilder
 
             // Belt Splitter buildings became belt splits (2026-11-24); an old grid is converted first.
             SplitterMigration.Convert(grid);
+            FilterMigration.Convert(grid);   // the Filter building became a filtered belt split (2026-12-08)
             var buildings = grid.buildings ?? new List<BuildingSaveData>();
             var conveyors = grid.conveyors ?? new List<ConveyorSaveData>();
 

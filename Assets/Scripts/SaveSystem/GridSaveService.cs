@@ -441,6 +441,11 @@ namespace MobileIdleBuilder
             if (convertedSplitters > 0)
                 GameLogger.Info($"[GridSaveService] Converted {convertedSplitters} Belt Splitter building(s) into belt splits.");
 
+            // The Filter building was removed (2026-12-08): each saved Filter becomes a belt split with item boxes.
+            int convertedFilters = FilterMigration.Convert(grid);
+            if (convertedFilters > 0)
+                GameLogger.Info($"[GridSaveService] Converted {convertedFilters} Filter building(s) into filtered belt splits.");
+
             // Living worlds have no belts: a Biology site saved before that keeps its buildings and loses its belts.
             bool living = WorldRules.LivingWorld(save);
             if (living)

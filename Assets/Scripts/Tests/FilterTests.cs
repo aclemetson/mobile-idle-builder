@@ -249,22 +249,66 @@ namespace MobileIdleBuilder.Tests
             Assert.IsEmpty(snap.chains, "the item waits on its belt, as it does live");
         }
 
-        // ── Data ─────────────────────────────────────────────────────────────
+        // ── Removed building (2026-12-08): saved Filters become filtered belt splits ──
 
-        [Serializable] class GdPort     { public string port_type; public string local_facing; }
-        [Serializable] class GdBuilding { public string id; public bool is_item_filter; public bool requires_power; public string required_research; public List<GdPort> ports; }
+        [Serializable] class GdBuilding { public string id; public int building_id; }
         [Serializable] class GameData   { public List<GdBuilding> buildings; }
 
         [Test]
-        public void Data_FilterHasOneInputAndThreeOutputs()
+        public void Data_TheFilterBuildingIsGone_AndItsIdIsNotReused()
         {
             var gd = JsonUtility.FromJson<GameData>(File.ReadAllText("Assets/Data/game_data.json"));
-            var f  = gd.buildings.Single(b => b.id == "filter");
-            Assert.IsTrue(f.is_item_filter);
-            Assert.IsFalse(f.requires_power);
-            Assert.AreEqual(1, f.ports.Count(p => p.port_type == "Input"));
-            Assert.AreEqual(3, f.ports.Count(p => p.port_type == "Output"));
-            Assert.AreEqual("automation_i", f.required_research);
+            Assert.IsFalse(gd.buildings.Any(b => b.id == "filter"));
+            Assert.IsFalse(gd.buildings.Any(b => b.building_id == FilterMigration.FilterId),
+                "a new building with the old id would be converted on every load");
+        }
+
+        [Test]
+        public void Migration_ASavedFilter_BecomesASplitWithTheSameSidesAndBoxes()
+        {
+            // Unrotated: outputs North, East, South. Helium East, Carbon and Deuterium North (older save: two on a
+            // side, the first is kept), everything else South.
+            var grid = new GridSaveData
+            {
+                buildings = new List<BuildingSaveData>
+                {
+                    new BuildingSaveData
+                    {
+                        buildingId = FilterMigration.FilterId, position = new[] { 4, 2 },
+                        portFilters = new[] { East, Helium, North, Carbon, North, Deuterium, South, PortFilterRules.Everything },
+                    },
+                    new BuildingSaveData { buildingId = 1, position = new[] { 0, 0 } },
+                },
+            };
+
+            Assert.AreEqual(1, FilterMigration.Convert(grid));
+            Assert.AreEqual(1, grid.buildings.Count, "only the Filter is replaced");
+            CollectionAssert.AreEqual(new[] { 4, 2 }, grid.conveyors.Single().cells, "a one-tile belt in its place");
+
+            var split = BeltSplitRules.Parse(grid.splits, grid.splitFilters).Single();
+            Assert.AreEqual((1 << North) | (1 << East) | (1 << South), split.Mask);
+            Assert.AreEqual(Helium, split.F1);
+            Assert.AreEqual(Carbon, split.F0);
+            Assert.AreEqual(0, split.F2, "everything else = Any");
+            Assert.AreEqual(0, FilterMigration.Convert(grid), "idempotent");
+        }
+
+        [Test]
+        public void Migration_ARotatedFilter_KeepsItsWorldSides()
+        {
+            // Rotated once (90 degrees clockwise): outputs East, South, West.
+            var grid = new GridSaveData
+            {
+                buildings = new List<BuildingSaveData>
+                {
+                    new BuildingSaveData { buildingId = FilterMigration.FilterId, position = new[] { 1, 1 }, rotation = 1,
+                                           portFilters = new[] { 3, Helium } },
+                },
+            };
+            FilterMigration.Convert(grid);
+            var split = BeltSplitRules.Parse(grid.splits, grid.splitFilters).Single();
+            Assert.AreEqual(SplitterMigration.OutputMask(SplitterMigration.ThreeWayId, 1, false), split.Mask);
+            Assert.AreEqual(Helium, split.Filter(3), "the West box keeps Helium");
         }
     }
 }
