@@ -355,6 +355,14 @@ namespace MobileIdleBuilder
             nameLabel.AddToClassList("recipe-card__name");
             card.Add(nameLabel);
 
+            // The item's own formula (C₂H₄ under Ethylene). Cards without one keep the line (a no-break space) so
+            // every card in a row lines up.
+            string formula = outputItem == null ? ""
+                : RecipeMenu.FormulaText(outputItem.symbol, outputItem.category, outputItem.DisplayName);
+            var formulaLabel = new Label(string.IsNullOrEmpty(formula) ? " " : formula);
+            formulaLabel.AddToClassList("recipe-card__formula");
+            card.Add(formulaLabel);
+
             var inputs = HudText.BuildIngredientsUI(recipe, inventoryCounts);
             inputs.AddToClassList("recipe-card__inputs");
             card.Add(inputs);

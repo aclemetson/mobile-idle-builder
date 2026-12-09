@@ -32,6 +32,31 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void ChemFormula_MultipliesGroups_RejectsBrokenOnes()
+        {
+            var slaked = ChemFormula.Atoms("Ca(OH)₂");
+            Assert.AreEqual(1, slaked["Ca"]);
+            Assert.AreEqual(2, slaked["O"]);
+            Assert.AreEqual(2, slaked["H"]);
+
+            var bone = ChemFormula.Atoms("Ca₃(PO₄)₂");
+            Assert.AreEqual(3, bone["Ca"]);
+            Assert.AreEqual(2, bone["P"]);
+            Assert.AreEqual(8, bone["O"]);
+
+            var nested = ChemFormula.Atoms("K4[Fe(CN)6]");
+            Assert.AreEqual(4, nested["K"]);
+            Assert.AreEqual(1, nested["Fe"]);
+            Assert.AreEqual(6, nested["C"]);
+            Assert.AreEqual(6, nested["N"]);
+
+            Assert.IsNull(ChemFormula.Atoms("Ca(OH"), "unclosed group");
+            Assert.IsNull(ChemFormula.Atoms("CaOH)2"), "stray close");
+            Assert.IsNull(ChemFormula.Atoms("Ca()2"), "empty group");
+            Assert.IsNull(ChemFormula.Atoms("e⁻"), "a charge mark is not a formula");
+        }
+
+        [Test]
         public void Keys_MoleculesCountByAtoms_PhysicsItemsCountAsThemselves()
         {
             var methane = StorageRules.KeysFor(34, "CH₄", ItemCategory.Molecule);

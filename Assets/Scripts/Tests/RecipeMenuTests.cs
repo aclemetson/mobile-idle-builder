@@ -131,5 +131,19 @@ namespace MobileIdleBuilder.Tests
             Assert.IsTrue(RecipeMenu.DropUpOpensUp(100, 60, 120), "fits neither: more room above");
             Assert.IsFalse(RecipeMenu.DropUpOpensUp(-30, 90, 120), "toggle scrolled above the top: down");
         }
+
+        [Test]
+        public void FormulaText_ShowsRealFormulasOnly()
+        {
+            Assert.AreEqual("C₂H₄", RecipeMenu.FormulaText("C₂H₄", ItemCategory.Molecule, "Ethylene"));
+            Assert.AreEqual("Ca(OH)₂", RecipeMenu.FormulaText("Ca(OH)₂", ItemCategory.Molecule, "Slaked Lime"));
+            Assert.AreEqual("CaCO₃", RecipeMenu.FormulaText("CaCO₃", ItemCategory.RawResource, "Limestone"));
+            Assert.AreEqual("Fe", RecipeMenu.FormulaText("Fe", ItemCategory.Element, "Iron"));
+            Assert.AreEqual("", RecipeMenu.FormulaText("u", ItemCategory.RawResource, "Up Quark"), "a particle tag");
+            Assert.AreEqual("", RecipeMenu.FormulaText("DNA", ItemCategory.Biomolecule, "Nucleic Acid"), "a short tag");
+            Assert.AreEqual("", RecipeMenu.FormulaText("Fe·C", ItemCategory.Alloy, "Steel"));
+            Assert.AreEqual("", RecipeMenu.FormulaText("TODO", ItemCategory.Molecule, "New"));
+            Assert.AreEqual("", RecipeMenu.FormulaText("", ItemCategory.Molecule, "Empty"));
+        }
     }
 }

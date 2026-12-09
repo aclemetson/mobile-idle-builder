@@ -1789,6 +1789,14 @@
     margin-bottom: 2px;
 }
 
+/* The item's own formula under its name (RecipesPanelSubController.BuildCard, RecipeMenu.FormulaText). */
+.recipe-card__formula {
+    -unity-text-align: middle-center;
+    color: var(--color-text-secondary);
+    margin-top: -2px;
+    margin-bottom: 4px;
+}
+
 .recipe-card__inputs {
     justify-content: center;
 }
@@ -1846,6 +1854,7 @@
 
 .recipe-card--locked > .recipe-card__icon,
 .recipe-card--locked > .recipe-card__name,
+.recipe-card--locked > .recipe-card__formula,
 .recipe-card--locked > .recipe-card__inputs,
 .recipe-card--locked > .recipe-card__meta {
     opacity: 0.5;
