@@ -5,7 +5,7 @@ namespace MobileIdleBuilder
 {
     /// <summary>
     /// Moves items through Filter buildings (#321): from the input buffer to the output buffer, but only items
-    /// some output side takes (<see cref="PortFilterRules.Route"/>). An item no side takes stays in the input,
+    /// some output side takes (<see cref="PortFilterRules.Sides"/>). An item no side takes stays in the input,
     /// so its belt backs up instead of losing it. Output space is per item type, so one side whose belt is
     /// blocked can't starve the others. <see cref="ConveyorSystem"/> then hands each side only its own items.
     /// </summary>
@@ -32,7 +32,7 @@ namespace MobileIdleBuilder
                 {
                     var slot = input[i];
                     RememberSeen(seen, slot.ItemID);
-                    if (PortFilterRules.Route(rules, slot.ItemID) == PortFilterRules.NoRoute) continue;
+                    if (PortFilterRules.Sides(rules, slot.ItemID) == 0) continue;
 
                     int room = cap - CountIn(output, slot.ItemID);
                     int move = System.Math.Min(room, slot.Quantity);
