@@ -1028,7 +1028,7 @@
       "effects": [],
       "advances_curve": false,
       "planned": true,
-      "description": "Close your first loop: burn hydrogen into water, split the water back with the Electrolyzer, and let a Storage keep the loop full. A closed cycle pays every turn with nothing used up."
+      "description": "Close your first loop: burn hydrogen into water, split the water back with the Electrolyzer, and let a Cycle Filter keep the loop full. A closed cycle pays every turn with nothing used up."
     },
     {
       "id": "carbon_cycle",
@@ -25452,7 +25452,7 @@
     },
     {
       "id": "storage",
-      "display_name": "Storage",
+      "display_name": "Cycle Filter",
       "description": "Place it on a stream. It keeps a set number of each element going round a loop: the channel from its side output, past your buildings and back onto the stream above it. What the loop does not need carries straight on.",
       "icon_path": "TODO",
       "prefab_path": "TODO",
@@ -28824,14 +28824,14 @@
     {
       "id": "chem_tut_storage",
       "lines": [
-        { "speaker_name": "The Architect", "text": "A Storage sits right on a stream. Place one on the glowing stream tile: it takes the tile's place and turns to face the flow.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" },
+        { "speaker_name": "The Architect", "text": "A Cycle Filter sits right on a stream. Place one on the glowing stream tile: it takes the tile's place and turns to face the flow.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" },
         { "speaker_name": "The Architect", "text": "What the loop does not need carries straight on, to the Calorimeter. Its side output starts the loop. Flip it to put that output on the other side.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
       ]
     },
     {
       "id": "chem_tut_loop",
       "lines": [
-        { "speaker_name": "The Architect", "text": "Now the loop. Draw a channel from the tile beside the Storage's side output back onto the stream above it. The loop shares the stream's water and brings everything back through the Storage.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+        { "speaker_name": "The Architect", "text": "Now the loop. Draw a channel from the tile beside the Cycle Filter's side output back onto the stream above it. The loop shares the stream's water and brings everything back through the Cycle Filter.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
       ]
     },
     {
@@ -28850,7 +28850,7 @@
       "id": "chem_tut_cycle_done",
       "lines": [
         { "speaker_name": "The Architect", "text": "The cycle is running. The Synthesizer and the Electrolyzer now pay loop entropy every craft.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" },
-        { "speaker_name": "The Architect", "text": "The Storage counts atoms, not items. Hydrogen and oxygen are kept in any form: gas, water or stored inside a facility, and sends the rest straight on. Raise its counts to keep more going round, but too much will overload the stream.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+        { "speaker_name": "The Architect", "text": "The Cycle Filter counts atoms, not items. Hydrogen and oxygen are kept in any form: gas, water or stored inside a facility, and sends the rest straight on. Raise its counts to keep more going round, but too much will overload the stream.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
       ]
     },
     {
@@ -30388,12 +30388,12 @@
         { "id": "chem_cycle_grant", "hint": "", "advance_condition": {"type": "Auto"}, "on_enter": {}, "reward_entropy": 320000 },
         { "id": "chem_cycle_intro", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "chem_tut_cycle"} },
         { "id": "chem_research_cycle", "hint": "Open Research and study the Water Cycle (it needs the Chemistry Lab).", "advance_condition": {"type": "ResearchUnlocked", "research_id": "water_cycle"}, "on_enter": {"pulse_button_id": "btn-research"} },
-        { "id": "chem_place_storage", "hint": "Place a Storage on the glowing stream tile.", "advance_condition": {"type": "BuildingMin", "building_id": "storage", "min_count": 1}, "on_enter": {"dialogue_id": "chem_tut_storage", "pulse_button_id": "btn-place-storage", "highlight_target": "cells:10,10", "highlight_mode": "Full"} },
-        { "id": "chem_draw_loop", "hint": "Draw a channel from the tile below the Storage back onto the glowing stream tile.", "advance_condition": {"type": "StorageLoopClosed"}, "on_enter": {"dialogue_id": "chem_tut_loop", "pulse_button_id": "btn-place-conveyor", "highlight_target": "cells:10,9>7,10", "highlight_mode": "Full"} },
+        { "id": "chem_place_storage", "hint": "Place a Cycle Filter on the glowing stream tile.", "advance_condition": {"type": "BuildingMin", "building_id": "storage", "min_count": 1}, "on_enter": {"dialogue_id": "chem_tut_storage", "pulse_button_id": "btn-place-storage", "highlight_target": "cells:10,10", "highlight_mode": "Full"} },
+        { "id": "chem_draw_loop", "hint": "Draw a channel from the tile below the Cycle Filter back onto the glowing stream tile.", "advance_condition": {"type": "StorageLoopClosed"}, "on_enter": {"dialogue_id": "chem_tut_loop", "pulse_button_id": "btn-place-conveyor", "highlight_target": "cells:10,9>7,10", "highlight_mode": "Full"} },
         { "id": "chem_loop_synth", "hint": "Press and hold the Molecular Synthesizer, then move it to the glowing tile below the loop.", "advance_condition": {"type": "BuildingRecipeSet", "building_id": "molecular_synthesizer", "recipe_id": 31, "min_count": 1, "cell": "9,8"}, "on_enter": {"dialogue_id": "chem_tut_loop_synth", "highlight_target": "cells:9,8", "highlight_mode": "Full"} },
         { "id": "chem_place_electrolyzer", "hint": "Place an Electrolyzer on the glowing tile below the loop.", "advance_condition": {"type": "BuildingRecipeSet", "building_id": "electrolyzer", "recipe_id": 398}, "on_enter": {"dialogue_id": "chem_tut_electrolyzer", "pulse_button_id": "btn-place-electrolyzer", "highlight_target": "cells:8,8", "highlight_mode": "Full"} },
-        { "id": "chem_storage_target", "hint": "Tap the Storage and press Use Water Cycle.", "advance_condition": {"type": "StorageTargetSet"}, "on_enter": {"highlight_target": "storage", "highlight_mode": "VisualOnly"} },
-        { "id": "chem_cycle_running", "hint": "Watch the Storage fill the loop from the stream.", "advance_condition": {"type": "CycleRunning", "cycle_id": "water_cycle"}, "on_enter": {} },
+        { "id": "chem_storage_target", "hint": "Tap the Cycle Filter and press Use Water Cycle.", "advance_condition": {"type": "StorageTargetSet"}, "on_enter": {"highlight_target": "storage", "highlight_mode": "VisualOnly"} },
+        { "id": "chem_cycle_running", "hint": "Watch the Cycle Filter fill the loop from the stream.", "advance_condition": {"type": "CycleRunning", "cycle_id": "water_cycle"}, "on_enter": {} },
         { "id": "chem_cycle_done", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "chem_tut_cycle_done"} },
         { "id": "chem_flow", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "chem_tut_flow"} }
       ],

@@ -385,7 +385,9 @@ namespace MobileIdleBuilder
             {
                 ClearPending();
                 _hud?.ShowNotification("◈", Loc.Ui("Traveled to {0}.", WorldName(svc, index)));
-                Refresh();
+                // Close the panel: the player lands on the new world, and a world tutorial's dialogue isn't
+                // left under an open Worlds list.
+                _hud?.CloseWorldsPanel();
             }
         }
 

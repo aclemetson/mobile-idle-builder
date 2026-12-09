@@ -352,6 +352,48 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void AdjacentStackedBanks_NeverBlockTheStreamAboveThem()
+        {
+            // Owner report 2026-12-08: Extractors side by side on a stream, all on stacks of 5; items from upstream
+            // stopped behind the Extractors further down. A bank holding a part-filled stack was given a merge turn
+            // on the tile it faces (#206) that pass 4 never takes on a stream, so nothing crossed into that tile.
+            Research(5);
+            Spring();
+            var segs = Stream(10);
+            var banks = new Entity[5];
+            for (int i = 0; i < banks.Length; i++) banks[i] = Bank(2 + i, stack: 5);
+
+            var dropped = new int[banks.Length];
+            var stallRun = new int[segs.Length];
+            var worstStall = new int[segs.Length];
+            var lastFront = new float[segs.Length];
+            for (int t = 0; t < 3000; t++)   // 60 s at 50 fps; each bank makes 1 unit a second
+            {
+                if (t % 50 == 0)
+                    for (int i = 0; i < banks.Length; i++)
+                        SlotBufferUtils.AddToOutputBuffer(_em.GetBuffer<BuildingOutputSlot>(banks[i]), 11 + i, 1);
+                var before = new int[banks.Length];
+                for (int i = 0; i < banks.Length; i++)
+                    before[i] = SlotBufferUtils.CountInOutputBuffer(_em.GetBuffer<BuildingOutputSlot>(banks[i]), 11 + i);
+                Tick();
+                for (int i = 0; i < banks.Length; i++)
+                    dropped[i] += before[i] - SlotBufferUtils.CountInOutputBuffer(_em.GetBuffer<BuildingOutputSlot>(banks[i]), 11 + i);
+                for (int s = 0; s < segs.Length; s++)
+                {
+                    var items = _em.GetBuffer<ConveyorItem>(segs[s]);
+                    float front = items.Length > 0 ? items[0].Progress : -1f;
+                    if (items.Length > 0 && UnityEngine.Mathf.Abs(front - lastFront[s]) < 1e-5f) stallRun[s]++; else stallRun[s] = 0;
+                    worstStall[s] = UnityEngine.Mathf.Max(worstStall[s], stallRun[s]);
+                    lastFront[s] = front;
+                }
+            }
+            for (int s = 0; s < segs.Length; s++)
+                Assert.Less(worstStall[s], 5, $"tile {s}: its front item stopped (worst stall per tile: {string.Join(", ", worstStall)})");
+            for (int i = 0; i < banks.Length; i++)
+                Assert.GreaterOrEqual(dropped[i], 55, $"bank {i} drops its stacks as they fill (dropped: {string.Join(", ", dropped)})");
+        }
+
+        [Test]
         public void Mouth_DeliversTheWholeStackToTheCalorimeter()
         {
             Research(5);

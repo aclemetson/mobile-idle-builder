@@ -21,9 +21,10 @@ MonoBehaviour:
     highlightTarget: 
     action: 
   - speakerName: The Architect
-    text: 'The Storage counts atoms, not items. Hydrogen and oxygen are kept in any
-      form: gas, water or stored inside a facility, and sends the rest straight on.
-      Raise its counts to keep more going round, but too much will overload the stream.'
+    text: 'The Cycle Filter counts atoms, not items. Hydrogen and oxygen are kept
+      in any form: gas, water or stored inside a facility, and sends the rest straight
+      on. Raise its counts to keep more going round, but too much will overload the
+      stream.'
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 
