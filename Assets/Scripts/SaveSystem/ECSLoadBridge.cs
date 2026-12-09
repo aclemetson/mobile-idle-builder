@@ -468,6 +468,17 @@ namespace MobileIdleBuilder
             _progressQuery.SetSingleton(pp);
         }
 
+        /// <summary>
+        /// Adds crew-world money to the live wallet (held and lifetime, <see cref="MoneyWallet.Earn(EntityQuery, double)"/>): every offline,
+        /// Time Warp and other-world payout of the crew world's money (C9). Works whichever world is live; the singleton always exists.
+        /// </summary>
+        public void AddMoney(double amount)
+        {
+            if (!IsLoaded || !(amount > 0d)) return;
+            EnsureMoneyQuery();
+            MoneyWallet.Earn(_moneyQuery, amount);
+        }
+
         /// <summary>Live net worth from the ECS singleton; null before the world is loaded.</summary>
         public double? LiveNetWorth =>
             IsLoaded && !_progressQuery.IsEmpty ? _progressQuery.GetSingleton<PlayerProgressData>().NetWorth : null;

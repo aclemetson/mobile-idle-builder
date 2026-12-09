@@ -830,10 +830,6 @@ namespace MobileIdleBuilder
         {
             string worldId = world?.id;
 
-            // The crew world earns money, not entropy, and money offline is C9: its idle snapshot pays nothing, neither
-            // entropy nor money (C2b). An empty snapshot, so OfflineCollectionService adds nothing for it.
-            if (WorldGate.IsCrewWorld(worldId)) return new IdleCollectionSnapshot();
-
             // Build lookup: buildingId → BuildingSO and defaultRecipe
             var buildingLookup = new Dictionary<int, BuildingPlacementController.BuildingEntry>();
             foreach (var entry in placementController.availableBuildings)
@@ -924,6 +920,13 @@ namespace MobileIdleBuilder
             // Collectors read their level through CollectorIdleRate instead.
             float getCraftSpeed(BuildingSaveData bsd) => CraftIdleSpeed(
                 buildingLookup.TryGetValue(bsd.buildingId, out var ce) ? ce.building : null, bsd);
+
+            // The crew world earns money, not entropy (C9): transporters and trucks, no belts. Its snapshot carries money a second
+            // net of payroll and the offline wear, and no chains (CrewIdleAnalyzer).
+            if (WorldGate.IsCrewWorld(worldId))
+                return CrewIdleBuilder.Build(save, grid,
+                    id => buildingLookup.TryGetValue(id, out var ce) ? (ce.building, ce.defaultRecipe) : (null, null),
+                    speedMult, megaOutputMult, DateTime.UtcNow.ToString("O"));
 
             // Stream worlds (Chemistry) produce along ordered streams, not producer-to-consumer belts.
             if (world?.streamTransport == true)

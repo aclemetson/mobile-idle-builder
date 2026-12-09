@@ -743,16 +743,8 @@ namespace MobileIdleBuilder
         /// <summary>The crew products the player has unlocked (a crew recipe whose research is done), with their chain depth.</summary>
         List<CrewProduct> UnlockedProducts()
         {
-            var list = new List<CrewProduct>();
             _recipesById ??= BuildRecipes();
-            foreach (var r in _recipesById.Values)
-            {
-                if (r == null || r.outputItem == null || r.validBuildings == null || !RecipeAvailability.IsAvailable(r)) continue;
-                bool crew = false;
-                foreach (var b in r.validBuildings) if (b != null && b.world == WorldGate.Engineering && !b.baseOnly) { crew = true; break; }
-                if (crew) list.Add(new CrewProduct { Item = r.outputItem.id, Depth = r.outputItem.crewDepth });
-            }
-            return list;
+            return CrewIdleBuilder.UnlockedProducts(_recipesById.Values);   // C9: the offline snapshot orders the same products
         }
 
         /// <summary>The order items the company makes now: the recipe outputs of the placed crew buildings.</summary>
@@ -1134,6 +1126,35 @@ namespace MobileIdleBuilder
                 float worn = CrewWear.Worn(cfg, now, reduction, step);
                 if (!Mathf.Approximately(worn, now)) em.SetComponentData(e, new CrewCondition { Value = worn });
             }
+        }
+
+        /// <summary>
+        /// C9: wears the LIVE crew buildings by the offline wear a return from the background worked out for the active site (the saved grid
+        /// was worn too, but a live world flushes over it). Never below 50%. Returns how many buildings changed.
+        /// </summary>
+        public int ApplyOfflineWear(IReadOnlyList<CrewWearApplied> applied, int activeSite)
+        {
+            if (applied == null || applied.Count == 0 || !EnsureWorld()) return 0;
+            var em = _world.EntityManager;
+            int changed = 0;
+            foreach (var a in applied)
+            {
+                if (a == null || a.Site != activeSite || a.Keys == null) continue;
+                var keys = new HashSet<int>(a.Keys);
+                using var entities = _buildingQuery.ToEntityArray(Allocator.Temp);
+                foreach (var e in entities)
+                {
+                    if (!em.HasComponent<CrewCondition>(e) || em.HasComponent<UnderConstruction>(e)) continue;
+                    var cell = em.GetComponentData<GridPosition>(e).Cell;
+                    if (!keys.Contains(CrewRules.PosKey(cell.x, cell.y))) continue;
+                    float now = em.GetComponentData<CrewCondition>(e).Value;
+                    float worn = CrewIdleWear.Floor(now, a.LossPerHour, a.Hours);
+                    if (Mathf.Approximately(worn, now)) continue;
+                    em.SetComponentData(e, new CrewCondition { Value = worn });
+                    changed++;
+                }
+            }
+            return changed;
         }
 
         /// <summary>The condition (0-100) of the crew building anchored at <paramref name="posKey"/>; false when it does not wear (or is a site).</summary>

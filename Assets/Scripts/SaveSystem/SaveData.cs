@@ -157,6 +157,12 @@ namespace MobileIdleBuilder
         public List<IdleChainEntry> chains      = new();
         public List<IdleChainEntry> lifeForms   = new();   // Biology: life forms made per second, eaten or not (Evolution)
         public string snapshotTimestampUtc;
+        // The crew world (C9, CrewIdleAnalyzer): money a second, net of payroll (0 = none or striking; absent in older
+        // saves = 0 and pays nothing), the condition points each wearing building loses an hour offline (net of the
+        // builders' maintain capacity) and the anchor keys of those buildings. Chains stay empty there.
+        public double     moneyPerSecond;
+        public float      crewWearLossPerHour;
+        public List<int>  crewWearKeys = new();
     }
 
     [Serializable]

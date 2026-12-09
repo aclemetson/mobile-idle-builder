@@ -65,6 +65,8 @@ namespace MobileIdleBuilder
                 }
 
             result.EntropyEarned = Take(Key(site, Entropy, 0), entropy * entropyMultiplier);
+            // The crew world's money (C9): a rate already net of payroll, paid smoothly (dollars are not whole items).
+            if (snap.moneyPerSecond > 0d) result.MoneyEarned = snap.moneyPerSecond * seconds;
             return result;
         }
 

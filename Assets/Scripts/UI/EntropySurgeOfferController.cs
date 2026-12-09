@@ -126,8 +126,8 @@ namespace MobileIdleBuilder
 
             // Recalculated on every open: net worth moves, so a card reopened after the X shows today's figure.
             if (_message != null)
-                _message.text = MessageText(ads.PreviewEntropyReward(), AdRewardCalculator.Def(Placement), ads.SkipsAds,
-                                            AdRewardCalculator.SurgeCrystalChance(SaveManager.Instance?.Current));
+                _message.text = MessageText(ads.PreviewSurgeAmount(), AdRewardCalculator.Def(Placement), ads.SkipsAds,
+                                            AdRewardCalculator.SurgeCrystalChance(SaveManager.Instance?.Current), ads.SurgePaysMoney);
             var watch = _card.Q<Button>("surge-offer__watch");
             if (watch != null) watch.text = ads.SkipsAds ? Loc.Ui("Claim") : Loc.Ui("▶ Watch ad");
 
@@ -138,9 +138,13 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>"Watch a short ad for +60,000 ◈ entropy (80%) or 10 ◆ crystals (20%)?" ("Claim ..." when ad-free).</summary>
-        internal static string MessageText(long entropy, AdPlacementDef def, bool adFree = false, float crystalChance = -1f)
+        internal static string MessageText(long entropy, AdPlacementDef def, bool adFree = false, float crystalChance = -1f, bool money = false)
         {
             int crystalPct = UnityEngine.Mathf.RoundToInt((crystalChance >= 0f ? crystalChance : def.CrystalChance) * 100f);
+            if (money)   // the crew world pays dollars, not entropy (C9)
+                return adFree
+                    ? Loc.Ui("Claim +${0:N0} ({1}%) or {2} ◆ crystals ({3}%)?", entropy, 100 - crystalPct, def.CrystalAmount, crystalPct)
+                    : Loc.Ui("Watch a short ad for +${0:N0} ({1}%) or {2} ◆ crystals ({3}%)?", entropy, 100 - crystalPct, def.CrystalAmount, crystalPct);
             return adFree
                 ? Loc.Ui("Claim +{0:N0} ◈ entropy ({1}%) or {2} ◆ crystals ({3}%)?", entropy, 100 - crystalPct, def.CrystalAmount, crystalPct)
                 : Loc.Ui("Watch a short ad for +{0:N0} ◈ entropy ({1}%) or {2} ◆ crystals ({3}%)?", entropy, 100 - crystalPct, def.CrystalAmount, crystalPct);
@@ -154,7 +158,7 @@ namespace MobileIdleBuilder
             ads.Show(Placement, result =>
             {
                 if (result.Granted)
-                    _hud?.ShowNotification("◈", Loc.Ui("Entropy Surge: {0}", result.Message));
+                    _hud?.ShowNotification(ads.SurgePaysMoney ? "$" : "◈", Loc.Ui("Entropy Surge: {0}", result.Message));
                 else if (!string.IsNullOrEmpty(result.Message))
                     _hud?.ShowNotification("▶", result.Message);
                 _nextRefresh = 0f;   // re-evaluate the icon now
