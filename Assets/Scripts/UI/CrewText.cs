@@ -121,6 +121,29 @@ namespace MobileIdleBuilder
         public static string LoadRateText(float rate, int loaders) =>
             loaders <= 0 ? Loc.Ui("No loaders: hire one to load the trucks.") : Loc.Ui("Loaders load {0} items/s.", rate.ToString("0.0", CultureInfo.InvariantCulture));
 
+        /// <summary>
+        /// The Ecosystem supply truck's line on the dock (C11c): "Supply truck: 2:14 away, 10 Ecosystems for $103,000", "Unloading 4",
+        /// "No Ecosystems in stock: make them in Biology", or why it waits. Empty when no recipe takes Ecosystems yet.
+        /// </summary>
+        public static string SupplyText(CrewSupplyPhase phase, float timer, int count, double cost, int atDock)
+        {
+            switch (phase)
+            {
+                case CrewSupplyPhase.OnTheRoad:
+                    return Loc.Ui("Supply truck: {0} away, {1} Ecosystems for {2}", Clock(timer), count, MoneyFormat.Format(cost));
+                case CrewSupplyPhase.Unloading:
+                    return Loc.Ui("Unloading {0}", count);
+                case CrewSupplyPhase.NoStock:
+                    return Loc.Ui("No Ecosystems in stock: make them in Biology");
+                case CrewSupplyPhase.WaitingMoney:
+                    return Loc.Ui("Supply truck: waiting for {0} (and the payroll)", MoneyFormat.Format(cost));
+                case CrewSupplyPhase.Idle:
+                    return Loc.Ui("Supply truck: {0} Ecosystems at the dock, none needed yet", atDock);
+                default:
+                    return "";
+            }
+        }
+
         /// <summary>A storage pile's fill line.</summary>
         public static string PileText(int held, int capacity) => Loc.Ui("Holds {0} / {1} items.", held, capacity);
 

@@ -758,6 +758,12 @@ namespace MobileIdleBuilder
             }
             int loaders = CrewTrucks.LoadersAt(crew.Roster, posKey);
             AddInspectorRow(_inspectorRecipes, CrewText.LoadRateText(crew.LoadRate, loaders));
+            // C11c: the Ecosystem supply truck (the Dyson Node's Ecosystem comes from Biology's stock).
+            if (crew.TryGetSupply(out var supply))
+            {
+                string line = CrewText.SupplyText(supply.Phase, supply.Timer, supply.Count, supply.Cost, supply.AtDock);
+                if (line.Length > 0) AddInspectorRow(_inspectorRecipes, line);
+            }
         }
 
         /// <summary>

@@ -55,6 +55,9 @@ namespace MobileIdleBuilder
         public float WearRate         = 15f;    // condition points a built crew building loses an hour (C6c)
         public float MaintainRate     = 2f;     // condition points a level-1 builder on Maintain repairs a minute (C6c)
         public float HeatSeconds      = 120f;   // seconds of heat a hot load picked up at a furnace starts with (C7)
+        public float SupplyTrip       = 300f;   // s between Ecosystem supply trucks (C11c)
+        public int   SupplyBatch      = 10;     // Ecosystems one supply truck brings at most (C11c)
+        public float SupplyPrice      = 1f;     // x the Ecosystem's money_value per Ecosystem (C11c)
         public float VeinPrice        = 0.8f;  // share of money_value the dock's spot sale pays (crew_vein_price)
         public CrewRoleDef[] Roles    = DefaultRoles();
 
@@ -109,6 +112,9 @@ namespace MobileIdleBuilder
             if (so.crewWearRate > 0f)         c.WearRate         = so.crewWearRate;
             if (so.crewMaintainRate > 0f)     c.MaintainRate     = so.crewMaintainRate;
             if (so.crewHeatSeconds > 0f)      c.HeatSeconds      = so.crewHeatSeconds;
+            if (so.crewSupplyTrip > 0f)       c.SupplyTrip       = so.crewSupplyTrip;
+            if (so.crewSupplyBatch > 0)       c.SupplyBatch      = so.crewSupplyBatch;
+            if (so.crewSupplyPrice > 0f)      c.SupplyPrice      = so.crewSupplyPrice;
             if (so.crewRoles != null && so.crewRoles.Length > 0) c.Roles = so.crewRoles;
             return c;
         }

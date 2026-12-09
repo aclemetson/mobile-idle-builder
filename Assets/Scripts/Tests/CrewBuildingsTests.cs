@@ -19,7 +19,7 @@ namespace MobileIdleBuilder.Tests
 
         static readonly string[] Six = { "roaster", "blast_furnace", "rolling_mill", "electrolysis_cell", "alloy_forge", "fab" };
         static readonly string[] CrewBuildings = { "metal_harvester", "roaster", "blast_furnace", "rolling_mill", "electrolysis_cell",
-                                                   "alloy_forge", "fab", "component_fabricator" };
+                                                   "alloy_forge", "fab", "assembly_line", "clean_room", "antimatter_lab" };
 
         [OneTimeSetUp]
         public void Load()

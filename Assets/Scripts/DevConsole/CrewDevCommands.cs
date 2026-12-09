@@ -40,6 +40,10 @@ namespace MobileIdleBuilder.Dev
                 _ => BuildDone());
             registry.Register("crew trucks now", "Crew world: bring every away truck in now (they arrive with an order)",
                 _ => TrucksNow());
+            registry.Register("crew supply now", "Crew world: bring the Ecosystem supply truck in now (it takes what Biology has in stock)",
+                _ => SupplyNow());
+            registry.Register("crew ecosystems <n>", "Crew world: add Ecosystems to your inventory (Biology's stock) for the supply truck",
+                a => Ecosystems(a[0]));
         }
 
         static CrewService Svc() => CrewService.Instance;
@@ -106,6 +110,22 @@ namespace MobileIdleBuilder.Dev
             if (s == null) return "Error: CrewService is not running.";
             int n = s.DevBringTrucksIn();
             return n < 0 ? $"Refused: {CrewResult.NotLive}." : $"Brought in {n} away truck(s); they arrive with an order within a moment.";
+        }
+
+        static string SupplyNow()
+        {
+            var s = Svc();
+            if (s == null) return "Error: CrewService is not running.";
+            return s.DevBringSupplyIn() ? "The supply truck arrives within a moment." : "Refused: the crew world is not live, or no supply truck is on the road (it is sent once the Dyson Node recipe is unlocked and the dock runs low).";
+        }
+
+        static string Ecosystems(string text)
+        {
+            var s = Svc();
+            if (s == null) return "Error: CrewService is not running.";
+            if (!int.TryParse(text, out int n) || n <= 0) return "Error: <n> must be a whole number above 0.";
+            int now = s.DevAddEcosystems(n);
+            return now < 0 ? $"Refused: {CrewResult.NotLive}." : $"Added {n} Ecosystem(s); you hold {now}.";
         }
 
         static string Payday()

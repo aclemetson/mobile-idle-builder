@@ -49,7 +49,7 @@ namespace MobileIdleBuilder
         public CrewPriority Priority;         // C4c; the Demon is always Normal whatever this says (see EffectivePriority)
         public CrewPriority EffectivePriority => IsDemon || IsDock || IsLab ? CrewPriority.Normal : Priority;   // the Demon, the dock and the lab are always Normal
         public readonly List<CrewBoardInput> Inputs = new List<CrewBoardInput>();
-        public readonly Dictionary<int, int> Out      = new Dictionary<int, int>();   // item -> quantity in the output buffer
+        public readonly Dictionary<int, int> Out      = new Dictionary<int, int>();   // item -> quantity in the output buffer (the dock's: unloaded supply items, C11c)
         public readonly Dictionary<int, int> Outgoing = new Dictionary<int, int>();   // reserved to leave (not picked up yet)
         public readonly Dictionary<int, int> Incoming = new Dictionary<int, int>();   // reserved to arrive
         public readonly Dictionary<int, int> DockStock = new Dictionary<int, int>();  // IsDock: goods at the dock (the loaders load from it)
@@ -401,7 +401,9 @@ namespace MobileIdleBuilder
             int bd = int.MaxValue;
             foreach (var b in buildings)
             {
-                if (b == to || b.IsDemon || b.IsDock || b.IsLab || !b.HasSpot || b.EffectivePriority == CrewPriority.Off) continue;
+                // C11c: the dock is a source only for what sits in its output buffer: the supply truck's Ecosystems (the loaders unload them there).
+                // Its input buffer, the trucks' stock, is not in Out, so it is never taken from.
+                if (b == to || b.IsDemon || b.IsLab || !b.HasSpot || b.EffectivePriority == CrewPriority.Off) continue;
                 if (hot && !b.IsFurnace) continue;   // C7: a hot input is only taken from a furnace (a pile's or the dock's stock is cold)
                 if (Free(b, outgoing, item) <= 0) continue;
                 int d = dist(b.SpotX, b.SpotY, to.SpotX, to.SpotY);

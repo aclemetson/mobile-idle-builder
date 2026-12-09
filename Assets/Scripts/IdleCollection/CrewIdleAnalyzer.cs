@@ -45,6 +45,7 @@ namespace MobileIdleBuilder
         public Func<string, double> MoneyValue = _ => 0d;
         public Func<string, int>    Depth      = _ => 0;
         public Func<string, int>    Hold       = _ => 0;     // Dyson Sphere parts still needed: never ordered or sold
+        public double SupplyStock;                           // C11c: Ecosystems in the player's Biology stock when the save was written (the supply truck buys from it)
     }
 
     /// <summary>One item's flow to the dock: how many a second and what it pays a second.</summary>
@@ -71,6 +72,8 @@ namespace MobileIdleBuilder
         public float  LoadRate;             // items a second the dock's loaders load
         public int    Bays;
         public double OrderDemand;          // items a second the trucks ask for in all
+        public double SupplyPerSecond;      // C11c: Ecosystems a second the supply truck brings and the Dyson Node line uses
+        public double SupplySpendPerSecond; // C11c: what they cost a second (taken off the net)
         public readonly List<CrewShipment> Shipments = new List<CrewShipment>();
         public float  WearLossPerHour;      // points a wearing building loses an hour offline
         public readonly List<int> WearKeys = new List<int>();
@@ -132,6 +135,16 @@ namespace MobileIdleBuilder
                 units[i] = onBuilding.TryGetValue(b.Key, out var list) ? CrewRules.WorkUnits(cfg, list, b.Role) : 0f;
             }
 
+            // C11c: the supply truck. It brings Ecosystems at batch / trip a second at most, no more than Biology's stock lasts over the longest
+            // time away (CrewSupply.OfflineHorizonSeconds, the idle cap), and no more than the dock's loaders can unload. Conservative on purpose.
+            CrewIdleBuilding dock = null;
+            foreach (var b in bs) if (b.IsDock && !b.UnderConstruction) { dock = b; break; }
+            double loadAll = dock != null ? CrewTrucks.LoadPerSecond(cfg, roster, dock.Key, null, dock.Condition) : 0d;
+            double supplyRate = 0d;
+            if (dock != null && inp.SupplyStock > 0d)
+                supplyRate = Math.Min(Math.Min(CrewSupply.PerSecond(cfg), inp.SupplyStock / CrewSupply.OfflineHorizonSeconds), loadAll);
+            var supplied = supplyRate > Eps ? new Dictionary<string, double> { [CrewSupply.Item] = supplyRate } : null;
+
             // Full-rate capacity (no power limit yet): crafts a second of each producer.
             var cap = new double[n];
             for (int i = 0; i < n; i++) cap[i] = Capacity(bs[i], units[i], inp.GlobalSpeed, 1f);
@@ -141,7 +154,7 @@ namespace MobileIdleBuilder
             for (int i = 0; i < n; i++)
                 if (hotBlocked[i]) { cap[i] = 0d; res.HotBlocked++; }
             if (res.HotBlocked > 0) res.Limit = "heat";
-            var crafts = Flow(bs, cap, inp.OutputMult);
+            var crafts = Flow(bs, cap, inp.OutputMult, supplied);
 
             // Power: a network's ratio from what its plants make and what the working buildings draw. Working = it crafts in the first pass.
             bool anyPower = false;
@@ -150,7 +163,7 @@ namespace MobileIdleBuilder
             {
                 var ratio = PowerRatios(cfg, bs, units, crafts, roster, onBuilding);
                 for (int i = 0; i < n; i++) cap[i] = hotBlocked[i] ? 0d : Capacity(bs[i], units[i], inp.GlobalSpeed, ratio[i]);
-                crafts = Flow(bs, cap, inp.OutputMult);
+                crafts = Flow(bs, cap, inp.OutputMult, supplied);
             }
 
             // Production, consumption and surplus per item.
@@ -163,8 +176,6 @@ namespace MobileIdleBuilder
                 if (!string.IsNullOrEmpty(b.OutputItem)) Add(produced, b.OutputItem, crafts[i] * b.OutputQty * inp.OutputMult);
                 for (int k = 0; k < b.InputItems.Length; k++) Add(consumed, b.InputItems[k], crafts[i] * b.InputQty[k]);
             }
-            CrewIdleBuilding dock = null;
-            foreach (var b in bs) if (b.IsDock && !b.UnderConstruction) { dock = b; break; }
             var surplus = new Dictionary<string, double>();
             foreach (var kv in produced)
             {
@@ -172,6 +183,13 @@ namespace MobileIdleBuilder
                 double s = Math.Max(0d, kv.Value - c);
                 if (s > Eps && (inp.Hold == null || inp.Hold(kv.Key) <= 0)) surplus[kv.Key] = s;
             }
+
+            // C11c: what the Dyson Node line really takes of the supply (never more than the truck brings): paid for, unloaded by the loaders,
+            // and carried from the dock to the building that uses it.
+            double supplyUsed = 0d;
+            if (supplied != null && consumed.TryGetValue(CrewSupply.Item, out double eco)) supplyUsed = Math.Min(supplyRate, eco);
+            res.SupplyPerSecond = supplyUsed;
+            res.SupplySpendPerSecond = supplyUsed * cfg.SupplyPrice * (inp.MoneyValue != null ? inp.MoneyValue(CrewSupply.Item) : 0d);
 
             // Transport: every carried item (to a consumer or to the dock) takes a round trip.
             double carry = 0d, tripSum = 0d;
@@ -188,6 +206,11 @@ namespace MobileIdleBuilder
                     carry += s;
                     tripSum += s * MeanTrip(bs, crafts, kv.Key, false, dock);
                 }
+            }
+            if (supplyUsed > Eps && dock != null)
+            {
+                carry += supplyUsed;
+                tripSum += supplyUsed * MeanTripFromDock(bs, crafts, CrewSupply.Item, dock);
             }
             double sumCart = 0d;
             foreach (var w in roster)
@@ -212,7 +235,7 @@ namespace MobileIdleBuilder
             double load = 0d, orderDemand = 0d; int bays = 0;
             if (dock != null)
             {
-                load = CrewTrucks.LoadPerSecond(cfg, roster, dock.Key, null, dock.Condition);
+                load = Math.Max(0d, loadAll - supplyUsed);   // C11c: the loaders spend part of their time unloading the supply
                 bays = CrewTrucks.Bays(cfg, CrewTrucks.LoadersAt(roster, dock.Key));
                 if (load > Eps) orderDemand = bays * cfg.OrderSize / (cfg.TruckTurnaround + cfg.OrderSize / load);
             }
@@ -272,7 +295,12 @@ namespace MobileIdleBuilder
             res.SpotPerSecond  = spotPay;
             res.GrossPerSecond = orderPay + spotPay;
 
-            double net = res.GrossPerSecond - res.PayrollPerSecond;
+            // C11c: the Dyson Node line is held back by the supply when the truck's whole rate is used and its building still has capacity left.
+            if (res.Limit == "none" && supplyUsed > Eps && supplyUsed >= supplyRate - Eps)
+                for (int i = 0; i < n; i++)
+                    if (Array.IndexOf(bs[i].InputItems, CrewSupply.Item) >= 0 && crafts[i] < cap[i] - 1e-9) { res.Limit = "supply"; break; }
+
+            double net = res.GrossPerSecond - res.PayrollPerSecond - res.SupplySpendPerSecond;
             if (net <= 0d)
             {
                 res.Striking = res.PayrollPerSecond > 0d;
@@ -339,7 +367,7 @@ namespace MobileIdleBuilder
         /// (consumers of one item split what is made in proportion to their wants). Collectors run at their capacity. Solved by iteration
         /// from collectors up; chains are acyclic so it settles within the chain depth.
         /// </summary>
-        static double[] Flow(List<CrewIdleBuilding> bs, double[] cap, float outputMult)
+        static double[] Flow(List<CrewIdleBuilding> bs, double[] cap, float outputMult, Dictionary<string, double> supplied = null)
         {
             int n = bs.Count;
             var crafts = new double[n];
@@ -354,6 +382,7 @@ namespace MobileIdleBuilder
                 var made = new Dictionary<string, double>();
                 for (int i = 0; i < n; i++)
                     if (crafts[i] > 0d && !string.IsNullOrEmpty(bs[i].OutputItem)) Add(made, bs[i].OutputItem, crafts[i] * bs[i].OutputQty * outputMult);
+                if (supplied != null) foreach (var kv in supplied) Add(made, kv.Key, kv.Value);   // C11c: the supply truck's items
                 bool changed = false;
                 for (int i = 0; i < n; i++)
                 {
@@ -453,6 +482,24 @@ namespace MobileIdleBuilder
                         double cw = crafts[c] * cb.InputQty[k];
                         sum += pw * cw * Dist(pb, cb); weight += pw * cw;
                     }
+                }
+            }
+            return weight > Eps ? sum / weight : 0d;
+        }
+
+        /// <summary>C11c: the mean trip in tiles of a supplied item from the dock to the buildings that run on it, weighted by what they take.</summary>
+        static double MeanTripFromDock(List<CrewIdleBuilding> bs, double[] crafts, string item, CrewIdleBuilding dock)
+        {
+            double sum = 0d, weight = 0d;
+            for (int c = 0; c < bs.Count; c++)
+            {
+                if (crafts[c] <= 0d) continue;
+                var cb = bs[c];
+                for (int k = 0; k < cb.InputItems.Length; k++)
+                {
+                    if (cb.InputItems[k] != item) continue;
+                    double cw = crafts[c] * cb.InputQty[k];
+                    sum += cw * Dist(dock, cb); weight += cw;
                 }
             }
             return weight > Eps ? sum / weight : 0d;

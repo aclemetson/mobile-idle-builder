@@ -247,6 +247,28 @@ namespace MobileIdleBuilder
                 CrewWorldReset.Migrate(save, crewResearch, foundry, sites?.Length ?? 0);
             }
 
+            // C11c: the Component Fabricator split into the Assembly Line, Clean Room and Antimatter Lab. A saved Fabricator becomes an Assembly Line
+            // at its cell, or is removed and refunded when that does not fit. Runs before the grid is rebuilt, which would skip the unknown id.
+            {
+                var all = Resources.Load<BuildingDatabaseSO>("BuildingDatabase")?.allBuildings;
+                BuildingSO line = null;
+                var footprints = new Dictionary<int, Vector2Int>();
+                if (all != null)
+                    foreach (var b in all)
+                    {
+                        if (b == null) continue;
+                        footprints[b.buildingId] = b.footprint;
+                        if (b.id == "assembly_line") line = b;
+                    }
+                if (line != null)
+                {
+                    var recipeIds = new HashSet<int>();
+                    if (line.supportedRecipes != null) foreach (var r in line.supportedRecipes) if (r != null) recipeIds.Add(r.recipeId);
+                    CrewAssemblyMigration.Migrate(save, line.buildingId, line.footprint,
+                                                  id => footprints.TryGetValue(id, out var fp) ? fp : Vector2Int.one, recipeIds);
+                }
+            }
+
             // Restore purchased permanent upgrades first — effects depend on this. The multipliers are then
             // recomputed from the levels (the source of truth) rather than trusted from the save: older
             // builds composed the premium speed boost into the saved speed multiplier and could persist it
