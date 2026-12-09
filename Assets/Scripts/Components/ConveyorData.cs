@@ -104,12 +104,26 @@ namespace MobileIdleBuilder
     /// <see cref="ConveyorSegmentData.ExitDir"/> stays one of the outputs (the primary), so straight-chain logic
     /// still works; the other outputs are extra. Weights 1..5 per side (default 1 = even). Credits are runtime-only
     /// smooth-weighted-round-robin state (<see cref="BeltSplitRules.Pick"/>), not saved.
+    /// Filters (Belt Filters research, 2026-12-08): one item per side, 0 = anything. An item named on a side leaves
+    /// only by the sides naming it; any other item only by the sides left at anything (<see cref="BeltSplitRules.Sides"/>).
     /// </summary>
     public struct BeltSplit : IComponentData
     {
         public byte Mask;               // bit d set = an output toward OutputDirection d
         public byte W0, W1, W2, W3;     // weight per direction (N, E, S, W); 0 where not an output
         public int  C0, C1, C2, C3;     // weighted-turn credits per direction
+        public int  F0, F1, F2, F3;     // item filter per direction (ItemID), 0 = anything
+
+        public int Filter(int dir) => dir switch { 0 => F0, 1 => F1, 2 => F2, 3 => F3, _ => 0 };
+
+        public void SetFilter(int dir, int itemId)
+        {
+            int f = itemId > 0 ? itemId : 0;
+            switch (dir) { case 0: F0 = f; break; case 1: F1 = f; break; case 2: F2 = f; break; case 3: F3 = f; break; }
+        }
+
+        /// <summary>True when any output side names an item.</summary>
+        public bool HasFilters => F0 != 0 || F1 != 0 || F2 != 0 || F3 != 0;
 
         public int Weight(int dir) => dir switch { 0 => W0, 1 => W1, 2 => W2, 3 => W3, _ => 0 };
 
