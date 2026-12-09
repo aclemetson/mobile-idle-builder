@@ -42,6 +42,7 @@ MonoBehaviour:
   supportedRecipes:
   - {fileID: 11400000, guid: e5103935d4a18f042b82bc4216350e34, type: 2}
   - {fileID: 11400000, guid: 8ae80aad4d24b0044bb3cb08c89d9fc2, type: 2}
+  - {fileID: 11400000, guid: 401a5e48b08d5f94b8da85189ac1d6d2, type: 2}
   inputSlotCount: 1
   inputSlotLabels:
   - Stream

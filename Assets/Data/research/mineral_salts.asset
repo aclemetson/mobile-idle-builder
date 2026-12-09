@@ -46,5 +46,6 @@ MonoBehaviour:
   unlocksGridExpansion: 0
   unlocksResearch:
   - {fileID: 11400000, guid: bae6289ff3f6496428e5ae371786f222, type: 2}
+  - {fileID: 11400000, guid: bb4d32e9f0bb6c840863168889b474fa, type: 2}
   resetsOnPrestige: 1
   codexEntry: Calcium carbonate. Shells, bones and the calcium signals in every cell.

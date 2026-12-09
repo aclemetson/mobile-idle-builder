@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56e70ad6e391dc549863f3024a35ad89, type: 3}
+  m_Name: lime_cycle
+  m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ResearchSO
+  id: lime_cycle
+  displayName: Lime Cycle
+  description: Burn limestone to quicklime in the Combustor, slake it with water,
+    and let the slaked lime take the carbon dioxide back into limestone. A closed
+    loop, and your first strong base.
+  icon: {fileID: 0}
+  branch: 0
+  prerequisites:
+  - {fileID: 11400000, guid: d238da5e193f37444ba3e7afdba207e2, type: 2}
+  depthInTree: 14
+  block: chem_building_blocks
+  treeX: -1
+  treeY: -1
+  requiredWorld: world_chemistry
+  world: world_chemistry
+  track: 0
+  requiredUpgrades: []
+  costBaseCurrency: 4480000
+  costPrestigeCurrency: 0
+  durationSeconds: 600
+  fieldCooldownMult: 1
+  effects: []
+  deliveries: []
+  introDialogueId: chem_lime_cycle
+  unlocksItems:
+  - {fileID: 11400000, guid: 8ada446c130371946a701ed42f6d9131, type: 2}
+  - {fileID: 11400000, guid: fc219d836c8f917468a7da2df8cff998, type: 2}
+  unlocksRecipes:
+  - {fileID: 11400000, guid: 1f12087a881db20439a331d188dd01b0, type: 2}
+  - {fileID: 11400000, guid: ac56e1a4edfbd1c449f16e67d3feabb7, type: 2}
+  - {fileID: 11400000, guid: 401a5e48b08d5f94b8da85189ac1d6d2, type: 2}
+  unlocksBuildings:
+  - {fileID: 11400000, guid: fe6a6996d215d7c45bf082c189008b50, type: 2}
+  - {fileID: 11400000, guid: 00413afaa6c9be14c95e8406664f7d81, type: 2}
+  unlocksGridExpansion: 0
+  unlocksResearch:
+  - {fileID: 11400000, guid: f385e681d7f07e04fa8373309d84f85f, type: 2}
+  resetsOnPrestige: 1
+  codexEntry: 'Lime mortar sets the same way: slaked lime slowly takes carbon dioxide
+    from the air and turns back into stone.'
