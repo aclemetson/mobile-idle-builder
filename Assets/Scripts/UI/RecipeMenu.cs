@@ -73,6 +73,28 @@ namespace MobileIdleBuilder
         public static bool ShowCard(bool anyMethodUnlocked, bool hideLocked) => anyMethodUnlocked || !hideLocked;
 
         /// <summary>
+        /// The formula shown under a card's name ("C₂H₄" for Ethylene), or "" when the item has none. Chemistry
+        /// items show their symbol only when it reads as a formula; elements and isotopes show their symbol. Other
+        /// symbols are short tags ("Prot", "DNA", "CR", "Fe·C"), not formulas, so they are left out.
+        /// </summary>
+        public static string FormulaText(string symbol, ItemCategory category, string displayName)
+        {
+            if (string.IsNullOrWhiteSpace(symbol) || symbol == "TODO" || symbol == displayName) return "";
+            switch (category)
+            {
+                case ItemCategory.Element:
+                case ItemCategory.Isotope:
+                    return symbol;
+                case ItemCategory.RawResource:
+                case ItemCategory.Molecule:
+                case ItemCategory.OrganicCompound:
+                    return ChemFormula.Atoms(symbol) != null ? symbol : "";
+                default:
+                    return "";
+            }
+        }
+
+        /// <summary>
         /// How a method reads in the drop-up and on the card: "Made in a Fusion Reactor · Fast", the method label,
         /// or "Craft from the menu".
         /// </summary>

@@ -45,6 +45,11 @@ INTROS = {
 }
 
 AFTER = "intro_cyclotron"   # new dialogues go after this one, in INTROS order
+OURS = {did for did, _ in INTROS.values()}   # other scripts link their own intros (chemistry_salts.py); leave those
+
+
+def stale(r):
+    return r.get("intro_dialogue") in OURS and r["id"] not in INTROS
 
 
 def dialogue(did, lines):
@@ -63,8 +68,7 @@ def main():
     research = {r["id"]: r for r in d["research"]}
     diffs = [f"dialogue {did}" for did, _ in INTROS.values() if did not in have]
     diffs += [f"research {rid}" for rid, (did, _) in INTROS.items() if research[rid].get("intro_dialogue") != did]
-    diffs += [f"research {r['id']} (stale)" for r in d["research"]
-              if r.get("intro_dialogue") and r["id"] not in INTROS]
+    diffs += [f"research {r['id']} (stale)" for r in d["research"] if stale(r)]
     for x in diffs:
         print("differs:", x)
     if "--check" in sys.argv:
@@ -78,7 +82,7 @@ def main():
         if research[rid].get("intro_dialogue") != did:
             g.update("research", rid, intro_dialogue=did)
     for r in d["research"]:
-        if r.get("intro_dialogue") and r["id"] not in INTROS:
+        if stale(r):
             g.update("research", r["id"], intro_dialogue="")
     g.save()
     print(f"{len(diffs)} written")

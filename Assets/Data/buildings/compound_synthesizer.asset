@@ -41,6 +41,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b1062b840ab69a048912213d30b2f14d, type: 2}
   - {fileID: 11400000, guid: 881f1447bac3d084e9b4c6b0d5350cb3, type: 2}
   - {fileID: 11400000, guid: 68e2ac9bc7adf9c41898ac0eaea123e0, type: 2}
+  - {fileID: 11400000, guid: fda12442c98b77442badf29f2165945d, type: 2}
+  - {fileID: 11400000, guid: 12ed82da15fc1cf4d95012c2309d91be, type: 2}
+  - {fileID: 11400000, guid: ddede738d945d464da86f6f85e5ad5cc, type: 2}
+  - {fileID: 11400000, guid: ee0ac29c3b76f674585b6011c3dcf15c, type: 2}
+  - {fileID: 11400000, guid: c5b005e5c57eb824cb75f0b9032d1bf0, type: 2}
+  - {fileID: 11400000, guid: 91e98e821ba598f4d92dc4b9184447f6, type: 2}
   inputSlotCount: 1
   inputSlotLabels:
   - Stream
