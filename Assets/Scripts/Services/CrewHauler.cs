@@ -262,13 +262,19 @@ namespace MobileIdleBuilder
             return LastStarted;
         }
 
-        // ── Builders (C6b) ───────────────────────────────────────────────────
+        // ── Builders (C6b, C6c) ──────────────────────────────────────────────
 
         /// <summary>
-        /// One tick of the builders: each walks to the nearest construction site it can reach (<see cref="CrewBuild.Nearest"/>), and while
-        /// it stands at the site's entrance and is not on strike it removes dt x its level multiplier from the site's work. Several builders
-        /// add up. A site that reaches 0 is built (its <see cref="UnderConstruction"/> goes), its builders pick the next site or walk home.
-        /// With no site left they go home. The target is mirrored to <see cref="CrewWorkerSaveData.buildSite"/> (saved).
+        /// One tick of the builders. A builder's work is a construction site (<see cref="CrewBuild"/>) or keeping a building up
+        /// (<see cref="CrewWear"/>), and its target is the building's anchor key, mirrored to <see cref="CrewWorkerSaveData.buildSite"/> (saved):
+        /// <list type="bullet">
+        /// <item><b>Build</b> (default): walks to the nearest site it can reach and, while it stands at the entrance and is not on strike, removes
+        /// dt x its level multiplier from the site's work (several add up). With no site open it maintains, so a small crew is never stuck.</item>
+        /// <item><b>Maintain</b>: walks to the lowest-condition wearing building below 90% (ties go to the nearest; two builders don't share one
+        /// while another is below 90%) and repairs it at <c>crew_maintain_rate</c> x its level multiplier, up to 100, then picks again.</item>
+        /// </list>
+        /// A site that reaches 0 is built (its <see cref="UnderConstruction"/> goes). With nothing to do a builder goes home. The new condition is
+        /// written to the building's <see cref="CrewCondition"/>.
         /// </summary>
         void TickBuilders(List<KeyValuePair<CrewWorkerSaveData, Entity>> builders, IReadOnlyList<CrewHaulBuilding> buildings, int[] label,
                           CrewFlowFieldCache cache, CrewConfig cfg, float dt)
@@ -277,25 +283,49 @@ namespace MobileIdleBuilder
             var sites = new List<CrewSite>();
             var entityOf = new Dictionary<int, Entity>();
             var left = new Dictionary<int, float>();
+            var wearing = new List<CrewWearTarget>();
+            var wearEntity = new Dictionary<int, Entity>();
+            var cond = new Dictionary<int, float>();
             foreach (var b in buildings)
             {
-                if (!b.Board.UnderConstruction || !_em.Exists(b.Entity) || !_em.HasComponent<UnderConstruction>(b.Entity)) continue;
-                int spot = _sync.SpotCell(b.Board.Key);
-                if (spot < 0) continue;   // boxed in: nobody can reach it
-                float wl = _em.GetComponentData<UnderConstruction>(b.Entity).WorkLeft;
-                sites.Add(new CrewSite { Key = b.Board.Key, SpotX = spot % cache.Width, SpotY = spot / cache.Width, WorkLeft = wl });
-                entityOf[b.Board.Key] = b.Entity;
-                left[b.Board.Key] = wl;
+                if (!_em.Exists(b.Entity)) continue;
+                if (b.Board.UnderConstruction)
+                {
+                    if (!_em.HasComponent<UnderConstruction>(b.Entity)) continue;
+                    int spot = _sync.SpotCell(b.Board.Key);
+                    if (spot < 0) continue;   // boxed in: nobody can reach it
+                    float wl = _em.GetComponentData<UnderConstruction>(b.Entity).WorkLeft;
+                    sites.Add(new CrewSite { Key = b.Board.Key, SpotX = spot % cache.Width, SpotY = spot / cache.Width, WorkLeft = wl });
+                    entityOf[b.Board.Key] = b.Entity;
+                    left[b.Board.Key] = wl;
+                }
+                else if (b.Board.Wears)
+                {
+                    int spot = _sync.SpotCell(b.Board.Key);
+                    if (spot < 0) continue;
+                    float c = _em.HasComponent<CrewCondition>(b.Entity) ? _em.GetComponentData<CrewCondition>(b.Entity).Value : b.Board.Condition;
+                    wearing.Add(new CrewWearTarget { Key = b.Board.Key, SpotX = spot % cache.Width, SpotY = spot / cache.Width, Condition = c });
+                    wearEntity[b.Board.Key] = b.Entity;
+                    cond[b.Board.Key] = c;
+                }
             }
+            bool anySite = false;
+            foreach (var kv in left) if (kv.Value > 0f) { anySite = true; break; }
 
             var needTarget = new List<KeyValuePair<CrewWorkerSaveData, Entity>>();
+            var takenWear = new HashSet<int>();   // the buildings a builder is repairing now
             foreach (var kv in builders)
             {
                 var w = kv.Key; var entity = kv.Value;
                 var a = _em.GetComponentData<CrewAgent>(entity);
                 int site = w.buildSite;
-                if (site != 0 && !(left.TryGetValue(site, out float sl) && sl > 0f)) { needTarget.Add(kv); continue; }   // built, demolished or boxed in
                 if (site == 0) { needTarget.Add(kv); continue; }
+                // Is the target still good for this builder? A site with work left (Build only); or a worn building the builder's mode keeps up.
+                bool isSite = left.TryGetValue(site, out float sl) && sl > 0f;
+                bool isWear = !isSite && cond.TryGetValue(site, out float cv) && cv < CrewWear.Full;
+                bool valid = isSite ? w.buildMode != CrewWear.ModeMaintain
+                           : isWear && CrewWear.Maintains(w.buildMode, anySite);
+                if (!valid) { needTarget.Add(kv); continue; }   // built, demolished, boxed in, repaired or no longer this builder's job
 
                 int spotCell = _sync.SpotCell(site);
                 int dest = a.Target >= 0 && a.Target < cache.DestCount ? cache.DestCells[a.Target] : -1;
@@ -312,12 +342,20 @@ namespace MobileIdleBuilder
                     continue;
                 }
                 bool atSite = dest == spotCell && a.State == CrewAgentState.Arrived;
-                var sw = _siteWork.TryGetValue(site, out var cur) ? cur : default;
-                sw.Heading++;
-                if (atSite && !w.striking) { sw.Working++; sw.Rate += CrewRules.Units(cfg, w.level); }
-                _siteWork[site] = sw;
-                float done = CrewBuild.WorkDone(cfg, w.level, dt, atSite, w.striking);
-                if (done > 0f) left[site] = CrewBuild.Apply(left[site], done);
+                if (isSite)
+                {
+                    var sw = _siteWork.TryGetValue(site, out var cur) ? cur : default;
+                    sw.Heading++;
+                    if (atSite && !w.striking) { sw.Working++; sw.Rate += CrewRules.Units(cfg, w.level); }
+                    _siteWork[site] = sw;
+                    float done = CrewBuild.WorkDone(cfg, w.level, dt, atSite, w.striking);
+                    if (done > 0f) left[site] = CrewBuild.Apply(left[site], done);
+                }
+                else
+                {
+                    takenWear.Add(site);
+                    cond[site] = CrewWear.Repaired(cfg, cond[site], w.level, dt, atSite, w.striking);
+                }
             }
 
             // Sites that reached 0 are built now: the component goes and the building runs as any other.
@@ -337,31 +375,54 @@ namespace MobileIdleBuilder
                     if (!Mathf.Approximately(uc.WorkLeft, kv.Value)) { uc.WorkLeft = kv.Value; _em.SetComponentData(e, uc); }
                 }
             }
+            // Repairs go to the buildings (a building without the component yet is as new, so there is nothing to repair).
+            foreach (var t in wearing)
+            {
+                float now = cond[t.Key];
+                if (Mathf.Approximately(now, t.Condition) || !_em.HasComponent<CrewCondition>(wearEntity[t.Key])) continue;
+                _em.SetComponentData(wearEntity[t.Key], new CrewCondition { Value = now });
+            }
 
-            // Builders with no (valid) site take the nearest one now, or go home when there is none.
+            // Builders with no (valid) target take one now: a site, or a building to keep up; or go home when there is none.
             var open = new List<CrewSite>(sites.Count);
             foreach (var s in sites) if (!CrewBuild.IsDone(left[s.Key])) open.Add(new CrewSite { Key = s.Key, SpotX = s.SpotX, SpotY = s.SpotY, WorkLeft = left[s.Key] });
+            var worn = new List<CrewWearTarget>(wearing.Count);
+            foreach (var t in wearing) worn.Add(new CrewWearTarget { Key = t.Key, SpotX = t.SpotX, SpotY = t.SpotY, Condition = cond[t.Key] });
             foreach (var kv in needTarget)
             {
                 var w = kv.Key; var entity = kv.Value;
                 var a = _em.GetComponentData<CrewAgent>(entity);
                 bool had = w.buildSite != 0;
                 int cx = Mathf.FloorToInt(a.Position.x), cy = Mathf.FloorToInt(a.Position.y);
-                int idx = CrewBuild.Nearest(open, cx, cy, (ax, ay, bx, by) => Distance(label, cache, ax, ay, bx, by));
-                if (idx >= 0)
+                Func<int, int, int, int, int> dist = (ax, ay, bx, by) => Distance(label, cache, ax, ay, bx, by);
+                int pickKey = 0, pickX = 0, pickY = 0;
+                bool isSite = false;
+                if (!CrewWear.Maintains(w.buildMode, open.Count > 0))
                 {
-                    var s = open[idx];
-                    w.buildSite = s.Key;
-                    GoTo(ref a, s.SpotY * cache.Width + s.SpotX, cache, _cfg);
+                    int idx = CrewBuild.Nearest(open, cx, cy, dist);
+                    if (idx >= 0) { pickKey = open[idx].Key; pickX = open[idx].SpotX; pickY = open[idx].SpotY; isSite = true; }
+                }
+                else
+                {
+                    int idx = CrewWear.PickTarget(worn, cx, cy, takenWear, dist);
+                    if (idx >= 0) { pickKey = worn[idx].Key; pickX = worn[idx].SpotX; pickY = worn[idx].SpotY; takenWear.Add(pickKey); }
+                }
+                if (pickKey != 0)
+                {
+                    w.buildSite = pickKey;
+                    GoTo(ref a, pickY * cache.Width + pickX, cache, _cfg);
                     _em.SetComponentData(entity, a);
-                    var sw = _siteWork.TryGetValue(s.Key, out var cur) ? cur : default;
-                    sw.Heading++;
-                    _siteWork[s.Key] = sw;
+                    if (isSite)
+                    {
+                        var sw = _siteWork.TryGetValue(pickKey, out var cur) ? cur : default;
+                        sw.Heading++;
+                        _siteWork[pickKey] = sw;
+                    }
                 }
                 else
                 {
                     w.buildSite = 0;
-                    if (had) { GoHome(ref a, cache); _em.SetComponentData(entity, a); }   // nothing left to build: back to the quarters
+                    if (had) { GoHome(ref a, cache); _em.SetComponentData(entity, a); }   // nothing left to do: back to the quarters
                 }
             }
         }

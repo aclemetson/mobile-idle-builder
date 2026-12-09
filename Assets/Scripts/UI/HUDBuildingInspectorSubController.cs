@@ -584,6 +584,7 @@ namespace MobileIdleBuilder
             int slots = crew.SlotsFor(posKey);   // the dock has 2 per bay, the rest crew_slots_per_building
             if (isDock) AddDockRows(crew, cfg, posKey);
             if (isPlant) AddPlantRows(crew, posKey);
+            AddConditionRows(crew, posKey);   // C6c: how worn it is, and the builders' Build / Maintain toggle
             string role = found.Role;
             var onBuilding = new List<CrewWorkerSaveData>();
             bool strikers = false;
@@ -660,6 +661,44 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>
+        /// A building that wears (C6c): "Condition: 72%" (or "broken", with a hint to put a builder on Maintain) and, with builders hired, their
+        /// Build / Maintain toggles. Nothing for a building that does not wear. Wrapping rows with no fixed heights.
+        /// </summary>
+        private void AddConditionRows(CrewService crew, int posKey)
+        {
+            if (!crew.TryGetCondition(posKey, out float condition)) return;
+            AddInspectorRow(_inspectorRecipes, CrewText.ConditionText(condition));
+            AddBuilderModeRows(crew);
+        }
+
+        /// <summary>One row per hired builder: its level and a button that flips it between Build and Maintain (saved with the worker).</summary>
+        private void AddBuilderModeRows(CrewService crew)
+        {
+            int n = 0;
+            var builders = new List<CrewWorkerSaveData>();
+            foreach (var w in crew.Roster) if (w.role == CrewRules.Builder) builders.Add(w);
+            builders.Sort((a, b) => a.id.CompareTo(b.id));
+            foreach (var w in builders)
+            {
+                var row = _ui.Take<VisualElement>(_inspectorRecipes, "crew-builder-" + n++);
+                row.AddToClassList("crew-slot");
+                _ui.Label(row, "name", CrewText.RoleName(w.role) + " " + CrewText.LevelText(w.level), "recipe-inputs");
+                var mode = _ui.Take<Button>(row, "mode");
+                string text = Loc.Ui("Mode: {0}", CrewText.BuilderMode(w.buildMode));
+                if (mode.text != text) mode.text = text;
+                mode.AddToClassList("craft-btn");
+                int id = w.id;
+                int next = w.buildMode == CrewWear.ModeMaintain ? CrewWear.ModeBuild : CrewWear.ModeMaintain;
+                ListTapRouter.Register(_inspectorRecipes, mode, () =>
+                {
+                    if (CrewService.Instance != null && CrewService.Instance.SetBuilderMode(id, next)) SaveManager.Instance?.SaveLocal();
+                    RefreshInspectorContent();
+                });
+            }
+            if (builders.Count > 0) AddInspectorRow(_inspectorRecipes, CrewText.BuilderModeHint);
+        }
+
+        /// <summary>
         /// A construction site (C6b): "Under construction: 63%", the builders working it and, with no builder hired, a Hire a builder button.
         /// Wrapping rows with no fixed heights, so nothing clips.
         /// </summary>
@@ -668,6 +707,7 @@ namespace MobileIdleBuilder
             AddInspectorRow(_inspectorRecipes, Loc.Ui("—— Construction ——"));
             AddInspectorRow(_inspectorRecipes, CrewText.SiteProgress(site.Percent));
             AddInspectorRow(_inspectorRecipes, CrewText.SiteBuilders(site.Builders, site.Heading, site.Working, site.Rate, site.SecondsLeft));
+            AddBuilderModeRows(crew);
             if (site.Builders > 0) return;
 
             var why = crew.CanHire(CrewRules.Builder);

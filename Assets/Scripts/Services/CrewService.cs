@@ -63,6 +63,8 @@ namespace MobileIdleBuilder
         float         _haulIn;
         const float   HaulInterval = 0.25f;
         float         _buildAcc;                 // C6b: factory seconds not yet given to the builders (they work a few times a second, with the hauler)
+        float         _wearAcc;                  // C6c: factory seconds of wear not yet applied (the buildings wear a couple of times a second)
+        const float   WearInterval = 0.5f;
         float         _truckAcc;                 // C5a: factory seconds not yet given to the trucks (they tick a few times a second)
         const float   TruckInterval = 0.25f;
         CrewRng       _rng;                      // C5a: the order RNG, loaded from and saved to currentRun.crewTruckRng around each step
@@ -511,6 +513,7 @@ namespace MobileIdleBuilder
 
             TickTrucks(Time.deltaTime * clock, run);
             TickPowerPlants(Time.deltaTime * clock);
+            TickWear(Time.deltaTime * clock);
             double money = MoneyWallet.Balance(_moneyQuery);
             double before = money;
             if (!ReferenceEquals(_ledgerRun, run)) { Ledger.Reset(); _ledgerRun = run; }
@@ -787,8 +790,8 @@ namespace MobileIdleBuilder
         {
             get
             {
-                if (!FindDock(out _, out int key)) return 0f;
-                return CrewTrucks.LoadPerSecond(Config, Roster, key, WorkersOnMap ? _arrived : null);
+                if (!FindDock(out var dockEntity, out int key)) return 0f;
+                return CrewTrucks.LoadPerSecond(Config, Roster, key, WorkersOnMap ? _arrived : null, ConditionOf(_world.EntityManager, dockEntity));
             }
         }
 
@@ -817,7 +820,7 @@ namespace MobileIdleBuilder
                 if (sale > 0d) GameLogger.Info($"[Crew] spot sale at the dock: ${sale:0.##}.");
             }
 
-            float load = CrewTrucks.LoadPerSecond(cfg, run.crew, dockKey, WorkersOnMap ? _arrived : null);
+            float load = CrewTrucks.LoadPerSecond(cfg, run.crew, dockKey, WorkersOnMap ? _arrived : null, ConditionOf(_world.EntityManager, dock));   // C6c: a worn dock loads slower
             _rng = new CrewRng(run.crewTruckRng);
             List<string> orderItems = null;
             HashSet<string> making = null;
@@ -959,6 +962,8 @@ namespace MobileIdleBuilder
                     list.Add(hb);
                     continue;
                 }
+                hb.Board.Wears = IsCrewBuilding(so) && CrewWear.Wears(so.id);   // C6c: a builder on Maintain may repair it
+                hb.Board.Condition = em.HasComponent<CrewCondition>(e) ? em.GetComponentData<CrewCondition>(e).Value : CrewWear.Full;
                 hb.Board.IsDock = so != null && so.id == DockId;
                 hb.Board.IsPile = so != null && so.id == PileId;
                 hb.Board.IsLab = so != null && so.id == LabId;
@@ -1094,6 +1099,70 @@ namespace MobileIdleBuilder
             RefreshPower(em, entities, run, cfg, arrived, powerUsers);
         }
 
+        // ── Wear and maintenance (C6c) ───────────────────────────────────────
+
+        /// <summary>The wear reduction research gives now, 0..1 (Preventive Maintenance I-III: 0.2 each).</summary>
+        public float WearReduction =>
+            CrewWear.Reduction(ResearchService.Instance != null ? ResearchService.Instance.GetEffectTotal(ResearchEffectType.CrewWearReduction) : 0f);
+
+        /// <summary>A building's condition, 0-100: 100 for one that has none (every other world, a site, a pole, a building not yet given one).</summary>
+        public static float ConditionOf(EntityManager em, Entity e) =>
+            e != Entity.Null && em.Exists(e) && em.HasComponent<CrewCondition>(e) ? em.GetComponentData<CrewCondition>(e).Value : CrewWear.Full;
+
+        /// <summary>
+        /// Wears every built crew building that wears (<see cref="CrewWear.Wears"/>) by the factory time since the last step, a couple of times a
+        /// second on the main thread, and gives a building that has just been built (or loaded from a save without wear) its
+        /// <see cref="CrewCondition"/> at 100. Only runs while the crew world is live (offline is C9).
+        /// </summary>
+        void TickWear(float dt)
+        {
+            _wearAcc += Mathf.Max(0f, dt);
+            if (_wearAcc < WearInterval || !EnsureWorld()) return;
+            float step = _wearAcc;
+            _wearAcc = 0f;
+            var em = _world.EntityManager;
+            var cfg = Config;
+            float reduction = WearReduction;
+            using var entities = _buildingQuery.ToEntityArray(Allocator.Temp);
+            foreach (var e in entities)
+            {
+                if (em.HasComponent<UnderConstruction>(e)) continue;
+                var so = BuildingOf(em.GetComponentData<BuildingData>(e).BuildingType);
+                if (!IsCrewBuilding(so) || !CrewWear.Wears(so.id)) continue;
+                if (!em.HasComponent<CrewCondition>(e)) { em.AddComponentData(e, new CrewCondition { Value = CrewWear.Full }); continue; }
+                float now = em.GetComponentData<CrewCondition>(e).Value;
+                float worn = CrewWear.Worn(cfg, now, reduction, step);
+                if (!Mathf.Approximately(worn, now)) em.SetComponentData(e, new CrewCondition { Value = worn });
+            }
+        }
+
+        /// <summary>The condition (0-100) of the crew building anchored at <paramref name="posKey"/>; false when it does not wear (or is a site).</summary>
+        public bool TryGetCondition(int posKey, out float condition)
+        {
+            condition = CrewWear.Full;
+            if (!TryFindBuilding(posKey / 10000, posKey % 10000, out var found) || found.PosKey != posKey) return false;
+            var em = _world.EntityManager;
+            if (em.HasComponent<UnderConstruction>(found.Entity)) return false;
+            var so = BuildingOf(em.GetComponentData<BuildingData>(found.Entity).BuildingType);
+            if (!CrewWear.Wears(so?.id)) return false;
+            if (em.HasComponent<CrewCondition>(found.Entity)) condition = em.GetComponentData<CrewCondition>(found.Entity).Value;
+            return true;
+        }
+
+        /// <summary>Sets a builder's mode (<see cref="CrewWear.ModeBuild"/> or <see cref="CrewWear.ModeMaintain"/>); it picks a fresh target. False when there is no such builder.</summary>
+        public bool SetBuilderMode(int id, int mode)
+        {
+            if (!IsLive) return false;
+            var w = CrewRules.Find(Run?.crew, id);
+            if (w == null || w.role != CrewRules.Builder) return false;
+            mode = mode == CrewWear.ModeMaintain ? CrewWear.ModeMaintain : CrewWear.ModeBuild;
+            if (w.buildMode == mode) return true;
+            w.buildMode = mode;
+            w.buildSite = 0;
+            OnRosterChanged?.Invoke();
+            return true;
+        }
+
         // ── Power (C6a) ──────────────────────────────────────────────────────
 
         /// <summary>A crew building of power class 1-3 or 0 as the power step sees it (the entity to write, its footprint, its draw).</summary>
@@ -1170,7 +1239,7 @@ namespace MobileIdleBuilder
             bool active = !em.HasComponent<BuildingData>(e) || em.GetComponentData<BuildingData>(e).IsActive;
             bool crafter = !collector && hasRecipe && rp.RecipeID >= 0;
             // Only a working building draws (the same rule as Physics, WorkDemand), and one nobody staffs is not working.
-            bool working = staffMult > 0f && WorkDemand.Wants(em.HasComponent<InputOff>(e), active, collector, crafter, rp.IsCrafting, rp.InputsSatisfied, total, cap);
+            bool working = staffMult > 0f && !CrewWear.IsBroken(ConditionOf(em, e)) && WorkDemand.Wants(em.HasComponent<InputOff>(e), active, collector, crafter, rp.IsCrafting, rp.InputsSatisfied, total, cap);
             into.Add(new PowerUser
             {
                 Entity = e, Key = key, Class = cls,
@@ -1212,7 +1281,7 @@ namespace MobileIdleBuilder
                     foreach (var wk in run.crew) if (wk.postPosKey == key) { onBuilding.Add(wk); if (wk.role == CrewRules.Operator) posted++; }
                     float units = arrived != null ? CrewRules.WorkUnits(cfg, onBuilding, CrewRules.Operator, arrived) : CrewRules.WorkUnits(cfg, onBuilding, CrewRules.Operator);
                     int coal = CoalHeld(em, e, coalId);
-                    node.Supply = CrewPower.PlantSupply(cfg, units, coal);
+                    node.Supply = CrewPower.PlantSupply(cfg, units, coal, ConditionOf(em, e));   // C6c: a worn plant makes less, a broken one nothing
                     _plantPower[key] = new PlantPower { Posted = posted, Slots = cfg.PlantSlots, OperatorUnits = units, Coal = coal, Supply = node.Supply };
                     _plantEntities[key] = e;
                     // The proximity grid's own node mirrors the plant: live (a generator) while it makes power, so the overlay and

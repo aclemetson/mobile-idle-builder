@@ -176,6 +176,13 @@ namespace MobileIdleBuilder
                     crewMult = SystemAPI.GetComponent<CrewStaff>(entity).WorkMult;
                     if (crewMult <= 0f) continue;
                 }
+                // Crew wear (C6c): below 50% condition the building slows (condition / 50), and at 0 it is broken and does not run.
+                if (SystemAPI.HasComponent<CrewCondition>(entity))
+                {
+                    float wear = CrewWear.Factor(SystemAPI.GetComponent<CrewCondition>(entity).Value);
+                    if (wear <= 0f) continue;
+                    crewMult *= wear;
+                }
 
                 // ---- Progress (scaled by available power; 0 stalls, <1 is a brownout) ----
                 float recipeMult = hasRecipeSpeed ? RecipeSpeedBonus.Lookup(recipeSpeed, process.ValueRO.RecipeID) : 1f;

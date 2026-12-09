@@ -65,6 +65,8 @@ MonoBehaviour:
   crewPlantSlots: 3
   crewPlantCost: 5000
   crewBuildWork: 30
+  crewWearRate: 15
+  crewMaintainRate: 2
   crewRoles:
   - id: miner
     salary: 15

@@ -73,9 +73,10 @@ namespace MobileIdleBuilder
         /// <summary>
         /// eV a plant makes: <c>crew_ev_per_operator</c> x <paramref name="operatorUnits"/> (the work units of its arrived, non-striking
         /// operators, <see cref="CrewRules.WorkUnits(CrewConfig, IEnumerable{CrewWorkerSaveData}, string, ICollection{int})"/>), and 0 with no coal.
+        /// C6c: times <see cref="CrewWear.Factor"/> of the plant's <paramref name="condition"/> (a worn plant makes less, a broken one nothing).
         /// </summary>
-        public static float PlantSupply(CrewConfig c, float operatorUnits, int coalHeld) =>
-            coalHeld > 0 && operatorUnits > 0f ? c.EvPerOperator * operatorUnits : 0f;
+        public static float PlantSupply(CrewConfig c, float operatorUnits, int coalHeld, float condition = CrewWear.Full) =>
+            coalHeld > 0 && operatorUnits > 0f ? c.EvPerOperator * operatorUnits * CrewWear.Factor(condition) : 0f;
 
         /// <summary>A network's speed: 1 with no demand, else <c>min(1, supply / demand)</c>.</summary>
         public static float Ratio(float supply, float demand) =>

@@ -18,6 +18,8 @@ What it writes into Assets/Data/game_data.json (all derived, so never edit them 
                              (item base_sell_value / crew_money_scale)); none for Ore Prospecting and the grid expansions
     recipes[].crew_power     (C6a) the power class of every crew recipe, from CREW_POWER below (the sim's CHAIN): 0 none,
                              1 = crew_draw_ev, 2 = crew_draw_ev_electro, 3 = crew_draw_ev_antimatter
+    research[] (C6c)         the three Preventive Maintenance improvements (MAINTENANCE below): wear -20% / -40% / -60%, each priced at
+                             0.5 x the money cost of the research it follows (Base Metals, Electrolysis, Semiconductors), no goods
     buildings[].money_cost   the crew buildings, from BUILDING_COSTS below (the sim's $ table)
 
     python scripts/crew_money.py           # print the plan
@@ -65,6 +67,9 @@ CONFIG = {
     "crew_plant_cost": 5000,         # $ for a plant past the free first one
     # C6b: construction sites (the sim's buildWork).
     "crew_build_work": 30,           # builder-seconds a new crew building takes to put up (times the builders' level multipliers)
+    # C6c: wear and maintenance (the sim's wearRate, maintainRate).
+    "crew_wear_rate": 15,            # condition % a built crew building loses an hour (x (1 - the research's reduction))
+    "crew_maintain_rate": 2,         # condition % a level-1 builder on Maintain repairs a minute (times its level multiplier)
 }
 
 # The sim's $ table (crew_sim.py BUILD_COST): harvester, the six metalworking buildings C3 split the Materials Forge
@@ -100,6 +105,46 @@ CREW_POWER = {"iron_oxide": 1, "alumina": 1, "pig_iron": 1, "copper_cathode": 1,
               "metamaterial": 1, "semiconductor_wafer": 1, "aerogel": 1, "circuit_board": 1,
               "plasma_containment_ring": 1, "orbital_frame": 1, "quantum_processor": 1, "antimatter_cell": 3,
               "graviton_lens": 1, "dyson_node": 1}
+
+
+# C6c: Preventive Maintenance I-III, a 3-step Improvement line for the crew world. Step n follows step n-1 and its gate research; it costs
+# MAINTENANCE_PRICE x the gate's money cost (money, no goods) and cuts wear by n x 0.2 (values add up, not compounded). Like every crew
+# research it resets with the run. The research tree places each next to its gate (same block, Materials branch).
+MAINTENANCE_PRICE = 0.5
+MAINTENANCE = [("preventive_maintenance_1", "Preventive Maintenance I", "base_metals", None),
+               ("preventive_maintenance_2", "Preventive Maintenance II", "electrolysis", "preventive_maintenance_1"),
+               ("preventive_maintenance_3", "Preventive Maintenance III", "semiconductors", "preventive_maintenance_2")]
+MAINTENANCE_VALUE = 0.2
+MAINTENANCE_TIMERS = (900, 1170, 1521)   # 15 min x 1.3 per level, as research_tracks.py's improvement lines
+
+
+def maintenance_nodes(d):
+    """research id -> the full node each Preventive Maintenance step should be."""
+    by_id = {r["id"]: r for r in d["research"]}
+    scale = d["game_config"].get("crew_money_scale", CONFIG["crew_money_scale"])
+    template = by_id["grid_expansion_engineering_1"]
+    out = {}
+    for n, (rid, name, gate, prev) in enumerate(MAINTENANCE, start=1):
+        g = by_id[gate]
+        gate_money = money_cost(g["cost_base_currency"], scale)
+        node = {k: v for k, v in template.items() if k not in ("money_cost", "deliveries")}
+        node.update({
+            "id": rid,
+            "display_name": name,
+            "branch": g.get("branch"),
+            "cost_base_currency": int(round(MAINTENANCE_PRICE * gate_money)) * scale,
+            "duration_seconds": MAINTENANCE_TIMERS[n - 1],
+            "description": f"Buildings in the crew world wear {20 * n}% slower (all steps together, not compounded): "
+                           "less upkeep for your builders on Maintain.",
+            "effects": [{"type": "CrewWearReduction", "value": MAINTENANCE_VALUE}],
+            "prerequisites": [gate] + ([prev] if prev else []),
+            "depth_in_tree": (g.get("depth_in_tree") or 0) + 1,
+            "block": g.get("block"),
+            "world": CREW_WORLD,
+            "track": "improvement",
+        })
+        out[rid] = node
+    return out
 
 
 def crew_power(r):
@@ -207,6 +252,11 @@ def drift(d):
     for r in d["recipes"]:
         if "crew_power" in r and r["id"] not in {x["id"] for x in crew_recipes(d)}:
             out.append(f"recipe {r['id']}: crew_power on a recipe no crew building runs")
+    have = {r["id"]: r for r in d["research"]}
+    for rid, node in maintenance_nodes(d).items():
+        want = dict(node, money_cost=money_cost(node["cost_base_currency"], cfg["crew_money_scale"]))
+        if have.get(rid) != want:
+            out.append(f"research {rid}: differs from the Preventive Maintenance plan")
     goods = deliveries(d)
     for r in d["research"]:
         crew = CREW_WORLD in (r.get("world"), r.get("required_world"))
@@ -242,6 +292,17 @@ def apply(g, d):
         g.update("buildings", bid, money_cost=c)
     for r in crew_recipes(d):
         g.update("recipes", r["id"], crew_power=crew_power(r))
+    # C6c: Preventive Maintenance goes in next to its gate research (written first, so the money pass below prices it).
+    for rid, node in maintenance_nodes(d).items():
+        if g.has("research", rid):
+            g.put("research", node)
+        else:
+            gate = next(m[2] for m in MAINTENANCE if m[0] == rid)
+            g.insert_after("research", gate, node)
+    d2 = json.loads(g.text)
+    for r in d2["research"]:
+        if r["id"] in {m[0] for m in MAINTENANCE}:
+            g.update("research", r["id"], money_cost=money_cost(r["cost_base_currency"], cfg["crew_money_scale"]))
     goods = deliveries(d)
     for r in d["research"]:
         if CREW_WORLD not in (r.get("world"), r.get("required_world")):
@@ -281,6 +342,8 @@ def main():
         print(f"  item {i:26} depth {deps[i]}  ${v:,.2f}")
     for r, c in research.items():
         print(f"  research {r:32} ${c:,}")
+    for rid, node in maintenance_nodes(d).items():
+        print(f"  research {rid:32} ${money_cost(node['cost_base_currency'], cfg['crew_money_scale']):,}  after {node['prerequisites']}")
     for b, c in buildings.items():
         print(f"  building {b:24} ${c:,}")
     for r in crew_recipes(d):

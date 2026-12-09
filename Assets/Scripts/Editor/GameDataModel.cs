@@ -160,6 +160,8 @@ namespace MobileIdleBuilder.Editor
         public int    crew_plant_slots                   = 3;         // operator slots of a coal power plant
         public int    crew_plant_cost                    = 5000;      // $ for a plant past the free first one
         public float  crew_build_work                    = 30f;       // builder-seconds a new crew building takes to put up (C6b)
+        public float  crew_wear_rate                     = 15f;       // condition % a built crew building loses an hour (C6c)
+        public float  crew_maintain_rate                 = 2f;        // condition % a level-1 builder on Maintain repairs a minute (C6c)
         public float  building_purchase_multiplier_t1       = 1.5f;
         public float  building_purchase_multiplier_t2       = 1.4f;
         public float  building_purchase_multiplier_t3_plus  = 1.3f;

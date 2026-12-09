@@ -96,14 +96,15 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>Items per second the loaders load: each arrived, non-striking loader of the dock gives <c>crew_load_rate x units(level)</c>.</summary>
-        public static float LoadPerSecond(CrewConfig c, IReadOnlyList<CrewWorkerSaveData> roster, int dockKey, ICollection<int> arrived)
+        public static float LoadPerSecond(CrewConfig c, IReadOnlyList<CrewWorkerSaveData> roster, int dockKey, ICollection<int> arrived,
+                                          float condition = CrewWear.Full)
         {
             float load = 0f;
             if (roster == null) return 0f;
             foreach (var w in roster)
                 if (w != null && w.role == CrewRules.Loader && w.postPosKey == dockKey && !w.striking && (arrived == null || arrived.Contains(w.id)))
                     load += c.LoadRate * CrewRules.Units(c, w.level);
-            return load;
+            return load * CrewWear.Factor(condition);   // C6c: a worn dock loads slower, a broken one not at all
         }
 
         // ── Orders ───────────────────────────────────────────────────────────

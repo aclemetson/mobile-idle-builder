@@ -222,7 +222,7 @@ namespace MobileIdleBuilder
             sb.Append('|');
             foreach (var w in _svc.Roster)
                 sb.Append(w.id).Append(w.role).Append(w.level).Append(w.postPosKey).Append(w.striking ? 'S' : 's')
-                  .Append((int)_svc.CanPromote(w.id)).Append(_retrainOpen.Contains(w.id) ? 'R' : 'r').Append(';');
+                  .Append(w.buildMode).Append((int)_svc.CanPromote(w.id)).Append(_retrainOpen.Contains(w.id) ? 'R' : 'r').Append(';');
             return sb.ToString();
         }
 
@@ -322,6 +322,20 @@ namespace MobileIdleBuilder
                     Loc.Ui("Fire"), () => Act(_svc.Fire(id))));
             buttons.Add(fire);
             row.Add(buttons);
+            if (w.role == CrewRules.Builder)
+            {
+                // C6c: Build (the sites first) or Maintain (keep buildings up), saved per builder.
+                var mode = new Button { text = Loc.Ui("Mode: {0}", CrewText.BuilderMode(w.buildMode)) };
+                mode.AddToClassList("craft-btn");
+                int next = w.buildMode == CrewWear.ModeMaintain ? CrewWear.ModeBuild : CrewWear.ModeMaintain;
+                ListTapRouter.Register(_list, mode, () =>
+                {
+                    if (_svc.SetBuilderMode(id, next)) SaveManager.Instance?.SaveLocal();
+                    Refresh();
+                });
+                row.Add(mode);
+                row.Add(Hint(CrewText.BuilderModeHint));
+            }
             if (promoteWhy != CrewResult.Ok && promoteWhy != CrewResult.MaxLevel) row.Add(Hint(CrewText.Reason(promoteWhy)));
 
             if (_retrainOpen.Contains(id))

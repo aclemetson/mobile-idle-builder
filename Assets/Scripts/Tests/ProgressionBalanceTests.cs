@@ -56,7 +56,9 @@ namespace MobileIdleBuilder.Tests
         {
             // The tutorial's first nodes are cheap on purpose: Hydrogen Synthesis, Automation I and Proteins are taught early.
             var tutorialDiscounts = new HashSet<string> { "hydrogen_synthesis", "automation_i", "bio_proteins" };
-            foreach (var r in _gd.research.Where(r => !tutorialDiscounts.Contains(r.id)))
+            // Preventive Maintenance (C6c) is priced at half its gate research by the owner's brief (scripts/crew_money.py MAINTENANCE): an
+            // optional crew improvement that is cheap beside the gate it follows.
+            foreach (var r in _gd.research.Where(r => !tutorialDiscounts.Contains(r.id) && !r.id.StartsWith("preventive_maintenance_")))
                 foreach (var p in r.prerequisites ?? new List<string>())
                     if (_research.TryGetValue(p, out var pre))
                         Assert.GreaterOrEqual(r.cost_base_currency, pre.cost_base_currency,

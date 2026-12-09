@@ -312,6 +312,7 @@ namespace MobileIdleBuilder
 
                 bsd.inputOff = _em.HasComponent<InputOff>(e);
                 bsd.buildWork = _em.HasComponent<UnderConstruction>(e) ? _em.GetComponentData<UnderConstruction>(e).WorkLeft : 0f;
+                bsd.crewWear  = _em.HasComponent<CrewCondition>(e) ? Mathf.Clamp(CrewWear.Full - _em.GetComponentData<CrewCondition>(e).Value, 0f, CrewWear.Full) : 0f;
 
                 grid.buildings.Add(bsd);
             }
@@ -634,7 +635,8 @@ namespace MobileIdleBuilder
                         inputOff:     bsd.inputOff,
                         stackHeight:  Mathf.Max(1, bsd.stackHeight),
                         stackLevel:   Mathf.Max(1, bsd.stackLevel),
-                        buildWork:    Mathf.Max(0f, bsd.buildWork));
+                        buildWork:    Mathf.Max(0f, bsd.buildWork),
+                        crewWear:     Mathf.Clamp(bsd.crewWear, 0f, CrewWear.Full));
                 }
             }
 

@@ -52,6 +52,8 @@ namespace MobileIdleBuilder
         public int   PlantSlots       = 3;      // operator slots of a coal power plant
         public int   PlantCost        = 5000;   // $ for a plant past the free first one
         public float BuildWork        = 30f;    // builder-seconds a new crew building takes to put up (C6b)
+        public float WearRate         = 15f;    // condition points a built crew building loses an hour (C6c)
+        public float MaintainRate     = 2f;     // condition points a level-1 builder on Maintain repairs a minute (C6c)
         public float VeinPrice        = 0.8f;   // share of money_value the dock's spot sale pays (crew_vein_price)
         public CrewRoleDef[] Roles    = DefaultRoles();
 
@@ -103,6 +105,8 @@ namespace MobileIdleBuilder
             if (so.crewPlantSlots > 0)        c.PlantSlots       = so.crewPlantSlots;
             if (so.crewPlantCost > 0)         c.PlantCost        = so.crewPlantCost;
             if (so.crewBuildWork > 0f)        c.BuildWork        = so.crewBuildWork;
+            if (so.crewWearRate > 0f)         c.WearRate         = so.crewWearRate;
+            if (so.crewMaintainRate > 0f)     c.MaintainRate     = so.crewMaintainRate;
             if (so.crewRoles != null && so.crewRoles.Length > 0) c.Roles = so.crewRoles;
             return c;
         }

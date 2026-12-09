@@ -191,6 +191,9 @@ namespace MobileIdleBuilder
         // A builder's target (C6b, CrewHauler mirrors it here every tick): the anchor key (x * 10000 + y) of the construction site it walks to or
         // works on, 0 = none (a site at the cell (0, 0) cannot exist: the build area starts further in).
         public int    buildSite;
+        // A builder's mode (C6c): 0 = Build (the sites first; with none open it keeps buildings up too), 1 = Maintain (always keeps buildings up). While
+        // it maintains, buildSite holds the anchor key of the wearing building it repairs (the same walk-to-the-entrance rule as a site).
+        public int    buildMode;
     }
 
     /// <summary>A crew building's hauling priority that is not Normal (C4c; <see cref="CrewPriorities"/>). Keyed by the building's anchor key.</summary>
@@ -394,6 +397,7 @@ namespace MobileIdleBuilder
         public int[] storageTargets;  // Storage loop list [itemId, count, …] (StorageRules); null = none
         public bool  inputOff;        // switched off in the inspector: the building stops (InputOff, #827)
         public float buildWork;       // crew world (C6b): builder-seconds left before it is built (UnderConstruction); 0 = built (every older save)
+        public float crewWear;        // crew world (C6c): condition points lost (100 - CrewCondition.Value); 0 = as new (every older save)
     }
 
     [Serializable]
