@@ -2346,6 +2346,15 @@
     overflow: visible;
 }
 
+/* The power card's name stays on one line ("Basic Generator" broke after "Basic"): the card grows to fit it
+   (components.uss .output-selector--power, 264-360px), and only a name past that ends in "…". Three classes,
+   so it wins over the wrap rule above. */
+.output-selector--power .inspector-title-block > .panel-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 .inspector-subtitle {
     color: var(--color-text-secondary);
     font-size: var(--font-size-md);
@@ -2386,8 +2395,11 @@
     display: none;
 }
 
-.output-selector--power > .panel-header {
-    padding-right: 60px;
+/* Room for the power card's smaller corner close button (32px at --spacing-sm) only: the On toggle and (i) are
+   hidden there. Needs the id: `#building-inspector-panel > .panel-header` reserves 112px for those buttons and
+   beat every class rule, which left "Basic Generator" ~116px and broke it onto two lines. */
+#building-inspector-panel.output-selector--power > .panel-header {
+    padding-right: 48px;
 }
 
 /* Floats over the recipe/upgrade lists, right under the header, so opening it moves nothing.
