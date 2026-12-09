@@ -159,6 +159,7 @@ namespace MobileIdleBuilder.Editor
         public float  crew_coal_use                      = 0.3f;      // coal burned per 100 eV used, per minute
         public int    crew_plant_slots                   = 3;         // operator slots of a coal power plant
         public int    crew_plant_cost                    = 5000;      // $ for a plant past the free first one
+        public float  crew_build_work                    = 30f;       // builder-seconds a new crew building takes to put up (C6b)
         public float  building_purchase_multiplier_t1       = 1.5f;
         public float  building_purchase_multiplier_t2       = 1.4f;
         public float  building_purchase_multiplier_t3_plus  = 1.3f;

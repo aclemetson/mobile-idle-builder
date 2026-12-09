@@ -94,6 +94,9 @@ namespace MobileIdleBuilder
                     continue;
                 }
 
+                // Crew world (C6b): a construction site does nothing until builders have put it up.
+                if (SystemAPI.HasComponent<UnderConstruction>(entity)) { process.ValueRW.IsCrafting = false; continue; }
+
                 // ---- Power availability (proximity grid) ----
                 // Power consumers carry PowerStatus, written by PowerGridSystem earlier this frame.
                 // ThrottleRatio is 0 when disconnected (no generator in range), <1 during a brownout,

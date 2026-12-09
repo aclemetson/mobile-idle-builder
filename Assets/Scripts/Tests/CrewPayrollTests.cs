@@ -73,12 +73,10 @@ namespace MobileIdleBuilder.Tests
         // ── Hiring ───────────────────────────────────────────────────────────
 
         [Test]
-        public void CanHire_EveryRoleButTheBuilder()
+        public void CanHire_EveryRole_TheBuilderToo_FromC6b()
         {
-            foreach (var role in new[] { "miner", "smelter", "forger", "operator", "transporter", "loader" })
+            foreach (var role in new[] { "miner", "smelter", "forger", "operator", "transporter", "loader", "builder" })
                 Assert.AreEqual(CrewResult.Ok, CrewRules.CanHire(C, Roster(), 0, 2000, role), role);
-            foreach (var role in new[] { "builder" })
-                Assert.AreEqual(CrewResult.NotHireable, CrewRules.CanHire(C, Roster(), 0, 2000, role), role);
             Assert.AreEqual(CrewResult.UnknownRole, CrewRules.CanHire(C, Roster(), 0, 2000, "wizard"));
         }
 
@@ -110,11 +108,12 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(-1, a.postPosKey);
             Assert.AreEqual(1, a.level);
             Assert.AreEqual(2, run.crew.Count);
-            Assert.AreEqual(CrewResult.NotHireable, CrewRules.Hire(C, run, 0, 2000, "builder", out var none));
-            Assert.IsNull(none);
+            Assert.AreEqual(CrewResult.Ok, CrewRules.Hire(C, run, 0, 2000, "builder", out var bld), "C6b: builders are hireable");
+            Assert.AreEqual(3, bld.id);
+            CrewRules.Fire(run, 3);
             CrewRules.Fire(run, 1);
             CrewRules.Hire(C, run, 0, 2000, "miner", out var c);
-            Assert.AreEqual(3, c.id, "ids are never reused, so newest = highest");
+            Assert.AreEqual(4, c.id, "ids are never reused, so newest = highest");
         }
 
         // ── Promotion ────────────────────────────────────────────────────────
@@ -286,7 +285,9 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual("forger", w.role);
             Assert.AreEqual(3, w.level);
             Assert.AreEqual(-1, w.postPosKey);
-            Assert.AreEqual(CrewResult.NotHireable, CrewRules.Retrain(C, run, w.id, "builder"));
+            Assert.AreEqual(CrewResult.Ok, CrewRules.Retrain(C, run, w.id, "builder"), "C6b: a builder is a role like any other");
+            Assert.AreEqual(-1, w.postPosKey);
+            Assert.AreEqual(CrewResult.Ok, CrewRules.Retrain(C, run, w.id, "forger"));
             Assert.AreEqual(CrewResult.UnknownRole, CrewRules.Retrain(C, run, w.id, "wizard"));
         }
 
@@ -447,12 +448,12 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void Config_SixHireableRoles_AndTheBriefsNumbers()
+        public void Config_SevenHireableRoles_AndTheBriefsNumbers()
         {
             var so = FindConfig();
             var cfg = CrewConfig.From(so);
             Assert.AreEqual(7, cfg.Roles.Length);
-            CollectionAssert.AreEquivalent(new[] { "miner", "smelter", "forger", "operator", "transporter", "loader" }, cfg.Roles.Where(r => r.hireable).Select(r => r.id).ToArray());
+            CollectionAssert.AreEquivalent(new[] { "miner", "smelter", "forger", "operator", "transporter", "loader", "builder" }, cfg.Roles.Where(r => r.hireable).Select(r => r.id).ToArray());
             var d = CrewConfig.Default;
             Assert.AreEqual(d.PaydaySeconds, cfg.PaydaySeconds);
             Assert.AreEqual(d.SalaryGrowth, cfg.SalaryGrowth);

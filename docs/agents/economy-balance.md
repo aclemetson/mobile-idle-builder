@@ -409,3 +409,21 @@ Worked example: one plant, two level-1 operators at their posts, coal on hand, a
 - Take the coal away and supply is 0, ratio 0: both stop with "no power" until a transporter brings more. An operator on strike or still walking gives 0.
 
 What the sim does differently: it has one shared pool; the game has one pool per network, so a building outside every plant's and pole's reach does not run at all even when another network has spare power.
+
+## Crew construction (C6b, 2026-12-08)
+
+In the crew world a building the player places is a **construction site** until builders finish it. Money is paid on placement as before. Other worlds place instantly.
+
+| Rule | Value |
+|---|---|
+| Work | `crew_build_work` 30 builder-seconds per site (every crew building the same) |
+| Builder | `builder` hireable, $12 at level 1 (the C2c table). Not a post role: idle builders walk to the nearest site |
+| Rate | each arrived, non-striking builder removes `dt x WorkMult` (a level-L builder is L units); several add up |
+| Nearest | Manhattan distance from the builder to the site's work spot; unreachable sites are skipped |
+| Site | no staffing, production, power supply or draw, no haul source or sink, no beds (quarters), no truck bays (dock) |
+| Exempt | base buildings (vein, dock, lab, first plant), old-save buildings, and anything placed while the world tutorial runs |
+| Move | keeps the remaining work. Demolish: refunds as a building does |
+
+Worked example, a Roaster (30 builder-seconds): one level-1 builder removes 1 a second, so **30 s**. Three level-1 builders remove 3 a second, so **10 s**. One level-3 builder is also 10 s. With no builder hired the site never finishes and the inspector says "Hire a builder".
+
+Tutorial: no sites while the tutorial is active (placement is instant), so a new player is never stalled waiting for a builder they have not learned to hire.

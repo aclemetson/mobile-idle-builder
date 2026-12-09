@@ -37,6 +37,8 @@ namespace MobileIdleBuilder
         public CrewLabMode LabMode;           // IsLab: Auto, Now or Hold
         public double LabMoney, LabPayroll;   // IsLab: the money held and the payroll, for the Auto rule
         public readonly List<CrewLabWant> LabWants = new List<CrewLabWant>();   // IsLab: what the available research still lacks
+        public bool UnderConstruction;        // C6b: a construction site: nothing is hauled to or from it, it has no needs (see CrewJobBoard.Built)
+        public float BuildLeft;               // UnderConstruction: builder-seconds still to do (the builders' target list)
         public bool Running;                  // at least one worker of the building's role is posted on it
         public int  OutputCapacity;
         public CrewPriority Priority;         // C4c; the Demon is always Normal whatever this says (see EffectivePriority)
@@ -85,7 +87,7 @@ namespace MobileIdleBuilder
     /// </summary>
     public static class CrewJobBoard
     {
-        public const int PrioLab = 0, PrioCoal = 2, PrioInput = 3, PrioOrder = 4, PrioSurplus = 5;   // EngSim's priority numbers (the build site is not in the crew world until C6b)
+        public const int PrioLab = 0, PrioCoal = 2, PrioInput = 3, PrioOrder = 4, PrioSurplus = 5;   // EngSim's priority numbers (the build site is the builders' job, see CrewBuild)
         public const int Unreachable = int.MaxValue;
 
         /// <summary>Items a worker of <paramref name="level"/> carries per trip.</summary>
@@ -113,8 +115,21 @@ namespace MobileIdleBuilder
         static int Rank(CrewBoardBuilding b) => b.EffectivePriority == CrewPriority.High ? 0 : 1;
 
         // The needs of every running consumer that is not Off, sorted by (class, priority High first, the board's order).
+        // C6b: a construction site does nothing, so the board does not see it at all: no needs, never a source, a sink or a pile.
+        static IReadOnlyList<CrewBoardBuilding> Built(IReadOnlyList<CrewBoardBuilding> buildings)
+        {
+            if (buildings == null) return buildings;
+            bool any = false;
+            for (int i = 0; i < buildings.Count && !any; i++) any = buildings[i].UnderConstruction;
+            if (!any) return buildings;
+            var built = new List<CrewBoardBuilding>(buildings.Count);
+            foreach (var b in buildings) if (!b.UnderConstruction) built.Add(b);
+            return built;
+        }
+
         static List<Need> BuildNeeds(IReadOnlyList<CrewBoardBuilding> buildings, CrewConfig cfg, Dictionary<long, int> incoming)
         {
+            buildings = Built(buildings);
             var needs = new List<Need>();
             int order = 0;
             // The lab wants the goods of the available research first (EngSim: PrioLab), when its mode allows it. It has no workers,
@@ -172,6 +187,7 @@ namespace MobileIdleBuilder
         {
             var list = new List<OpenNeed>();
             if (buildings == null) return list;
+            buildings = Built(buildings);
             var incoming = new Dictionary<long, int>();
             foreach (var b in buildings) foreach (var kv in b.Incoming) Add(incoming, b.Key, kv.Key, kv.Value);
             foreach (var n in BuildNeeds(buildings, cfg, incoming))
@@ -198,6 +214,7 @@ namespace MobileIdleBuilder
             dist ??= Manhattan;
             var plans = new List<CrewHaulPlan>();
             if (buildings == null || idle == null || idle.Count == 0) return plans;
+            buildings = Built(buildings);   // C6b: construction sites are not part of the economy yet
 
             var outgoing = new Dictionary<long, int>();
             var incoming = new Dictionary<long, int>();

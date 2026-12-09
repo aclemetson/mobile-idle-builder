@@ -130,6 +130,8 @@ namespace MobileIdleBuilder
         public int crewPlantSlots = 3;
         [Tooltip("Money for a coal power plant past the free first one.")]
         public int crewPlantCost = 5000;
+        [Tooltip("Builder-seconds a new crew building takes to put up (C6b); builders at its entrance remove dt x level multiplier each.")]
+        public float crewBuildWork = 30f;
         [Tooltip("The roles: salary per minute at level 1, and whether they can be hired yet (game_data crew_roles).")]
         public CrewRoleDef[] crewRoles = System.Array.Empty<CrewRoleDef>();
 

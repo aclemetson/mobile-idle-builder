@@ -64,6 +64,7 @@ MonoBehaviour:
   crewCoalUse: 0.3
   crewPlantSlots: 3
   crewPlantCost: 5000
+  crewBuildWork: 30
   crewRoles:
   - id: miner
     salary: 15
@@ -85,7 +86,7 @@ MonoBehaviour:
     hireable: 1
   - id: builder
     salary: 12
-    hireable: 0
+    hireable: 1
   buildingPurchaseMultiplierT1: 1.5
   buildingPurchaseMultiplierT2: 1.4
   buildingPurchaseMultiplierT3Plus: 1.3

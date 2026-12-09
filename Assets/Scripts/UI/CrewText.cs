@@ -155,6 +155,27 @@ namespace MobileIdleBuilder
             return Loc.Ui("Power: {0}% ({1})", (ratio * 100f).ToString("0", CultureInfo.InvariantCulture), drawText);
         }
 
+        // ── Construction (C6b) ───────────────────────────────────────────────
+
+        /// <summary>A site's headline: "Under construction: 63%".</summary>
+        public static string SiteProgress(int percent) => Loc.Ui("Under construction: {0}%", percent);
+
+        /// <summary>
+        /// The builders at a site: "No builders yet" with none hired, "Builders: 2 working (x3.0), 1 on the way, about 0:40 left", or that they
+        /// are all on the way or idle. <paramref name="hired"/> is every builder on the roster, the rest are what the last tick saw at this site.
+        /// </summary>
+        public static string SiteBuilders(int hired, int heading, int working, float rate, float secondsLeft)
+        {
+            if (hired <= 0) return Loc.Ui("No builders yet: hire one to put this up.");
+            if (heading <= 0) return Loc.Ui("{0} builders hired, none on this site yet.", hired);
+            if (working <= 0) return Loc.Ui("Builders: {0} on the way.", heading);
+            string time = float.IsInfinity(secondsLeft) ? "" : Loc.Ui(", about {0} left", Clock(secondsLeft));
+            string onTheWay = heading > working ? Loc.Ui(", {0} on the way", heading - working) : "";
+            return Loc.Ui("Builders: {0} working (x{1}){2}{3}", working, rate.ToString("0.0", CultureInfo.InvariantCulture), onTheWay, time);
+        }
+
+        public static string HireBuilder => Loc.Ui("Hire a builder");
+
         /// <summary>One slot line: "Miner L2" with its work, or "empty".</summary>
         public static string SlotText(CrewWorkerSaveData w) =>
             w == null ? Loc.Ui("empty")

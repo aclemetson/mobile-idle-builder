@@ -54,7 +54,7 @@ namespace MobileIdleBuilder
         CurrentRunData _ledgerRun;
 
         World        _world;
-        EntityQuery  _moneyQuery, _clockQuery, _buildingQuery, _staffQuery, _poweredQuery;
+        EntityQuery  _moneyQuery, _clockQuery, _buildingQuery, _staffQuery, _poweredQuery, _siteQuery;
         float        _refreshIn;
 
         // C4a: workers on the map.
@@ -62,6 +62,7 @@ namespace MobileIdleBuilder
         CrewHauler    _hauler;     // C4b: transporters carry every item; ticks a few times a second on the main thread
         float         _haulIn;
         const float   HaulInterval = 0.25f;
+        float         _buildAcc;                 // C6b: factory seconds not yet given to the builders (they work a few times a second, with the hauler)
         float         _truckAcc;                 // C5a: factory seconds not yet given to the trucks (they tick a few times a second)
         const float   TruckInterval = 0.25f;
         CrewRng       _rng;                      // C5a: the order RNG, loaded from and saved to currentRun.crewTruckRng around each step
@@ -317,6 +318,87 @@ namespace MobileIdleBuilder
         public bool CanRemoveQuarters() =>
             CrewRules.CanRemoveQuarters(Config, QuartersCount(), Roster.Count);
 
+        // ── Construction (C6b) ───────────────────────────────────────────────
+
+        /// <summary>
+        /// The work a building the player places now starts with (<see cref="CrewBuild.WorkForPlacement"/>): <c>crew_build_work</c> in the live
+        /// crew world, 0 anywhere else, for a base building, and while the world's tutorial runs (see the task file: no site could stall it).
+        /// </summary>
+        public static float BuildWorkFor(BuildingSO so, int x, int y)
+        {
+            var svc = Instance;
+            if (svc == null || so == null) return 0f;
+            bool isBase = so.baseOnly || BaseBuildingRules.IsBaseInstance(so, x, y, BaseBuildingRules.ActiveSiteBase());
+            return CrewBuild.WorkForPlacement(svc.Config, svc.IsLive, IsCrewBuilding(so), isBase, svc.TutorialActive());
+        }
+
+        /// <summary>True while the crew world's own tutorial is running (placements stay instant then).</summary>
+        public bool TutorialActive()
+        {
+            if (!EnsureWorld()) return false;
+            using var q = _world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<TutorialStateData>());
+            return q.CalculateEntityCount() == 1 && q.GetSingleton<TutorialStateData>().IsActive;
+        }
+
+        /// <summary>True when <paramref name="e"/> is a construction site.</summary>
+        public bool IsUnderConstruction(Entity e) => EnsureWorld() && _world.EntityManager.Exists(e) && _world.EntityManager.HasComponent<UnderConstruction>(e);
+
+        /// <summary>What the inspector shows for a construction site (from the live entity and the builders' last tick).</summary>
+        public struct SiteInfo
+        {
+            public float WorkLeft, Total;
+            public int   Percent;
+            public int   Heading, Working;   // builders walking there or working / standing at it and not on strike
+            public float Rate;               // work a second they remove together
+            public float SecondsLeft;        // at that rate (infinity with nobody working)
+            public int   Builders;           // builders hired in all
+        }
+
+        /// <summary>The site anchored at <paramref name="posKey"/>; false when it is not a site.</summary>
+        public bool TryGetSite(int posKey, out SiteInfo info)
+        {
+            info = default;
+            if (!TryFindBuilding(posKey / 10000, posKey % 10000, out var found) || found.PosKey != posKey) return false;
+            var em = _world.EntityManager;
+            if (!em.HasComponent<UnderConstruction>(found.Entity)) return false;
+            var uc = em.GetComponentData<UnderConstruction>(found.Entity);
+            var work = _hauler != null ? _hauler.WorkAt(posKey) : default;
+            int builders = 0;
+            foreach (var w in Roster) if (w.role == CrewRules.Builder) builders++;
+            info = new SiteInfo
+            {
+                WorkLeft = uc.WorkLeft, Total = uc.Total, Percent = CrewBuild.Percent(uc.WorkLeft, uc.Total),
+                Heading = work.Heading, Working = work.Working, Rate = work.Rate,
+                SecondsLeft = CrewBuild.SecondsLeft(uc.WorkLeft, work.Rate), Builders = builders,
+            };
+            return true;
+        }
+
+        /// <summary>A construction site for the renderer: its footprint and how far along it is.</summary>
+        public struct SiteView
+        {
+            public int   X, Y, W, H;
+            public float Fraction;
+        }
+
+        /// <summary>Fills <paramref name="into"/> with the construction sites (the scaffold the renderer draws).</summary>
+        public void GetSites(List<SiteView> into)
+        {
+            into.Clear();
+            if (!EnsureWorld() || !CrewNavHost.IsActive) return;
+            var em = _world.EntityManager;
+            if (_siteQuery.IsEmpty) return;
+            using var entities = _siteQuery.ToEntityArray(Allocator.Temp);
+            foreach (var e in entities)
+            {
+                var cell = em.GetComponentData<GridPosition>(e).Cell;
+                int w = 1, h = 1;
+                if (em.HasComponent<BuildingFootprint>(e)) { var fp = em.GetComponentData<BuildingFootprint>(e); w = fp.Width; h = fp.Height; }
+                var uc = em.GetComponentData<UnderConstruction>(e);
+                into.Add(new SiteView { X = cell.x, Y = cell.y, W = w, H = h, Fraction = CrewBuild.Fraction(uc.WorkLeft, uc.Total) });
+            }
+        }
+
         // ── Buildings ────────────────────────────────────────────────────────
 
         public struct FoundBuilding
@@ -361,7 +443,7 @@ namespace MobileIdleBuilder
             foreach (var e in entities)
             {
                 var so = BuildingOf(em.GetComponentData<BuildingData>(e).BuildingType);
-                if (so != null && so.id == QuartersId) n++;
+                if (so != null && so.id == QuartersId && !em.HasComponent<UnderConstruction>(e)) n++;   // C6b: a site gives no beds
             }
             return n;
         }
@@ -371,6 +453,7 @@ namespace MobileIdleBuilder
         /// <summary>The role the building needs now: its recipe's crew role (harvester recipes are miners', the forge's by recipe).</summary>
         string RoleOf(EntityManager em, Entity e)
         {
+            if (em.HasComponent<UnderConstruction>(e)) return CrewBuild.Role(null, true);   // C6b: a site has no jobs until it is built
             var own = BuildingOf(em.GetComponentData<BuildingData>(e).BuildingType);
             if (own != null && !string.IsNullOrEmpty(own.crewRole)) return own.crewRole;   // C5a: the dock has no recipe; its site role is loader
             if (!em.HasComponent<RecipeProcessData>(e)) return null;
@@ -423,9 +506,9 @@ namespace MobileIdleBuilder
             if (bridge == null || !bridge.SaveApplied) return;   // money isn't loaded yet: a payday now would strike everyone
 
             EnsureNav();
-            if (CrewNavHost.IsActive) { PollBuildArea(); SyncAgents(false); TickHauling(); }
-
             float clock = _clockQuery.IsEmpty ? 1f : FactoryClock.Sanitize(_clockQuery.GetSingleton<FactoryClock>().Rate);
+            if (CrewNavHost.IsActive) { PollBuildArea(); SyncAgents(false); _buildAcc += Time.deltaTime * clock; TickHauling(); }
+
             TickTrucks(Time.deltaTime * clock, run);
             TickPowerPlants(Time.deltaTime * clock);
             double money = MoneyWallet.Balance(_moneyQuery);
@@ -558,7 +641,8 @@ namespace MobileIdleBuilder
                     }
                     infos.Add(new CrewBuildingInfo
                     {
-                        PosKey = CrewRules.PosKey(cell.x, cell.y), Box = new CrewBox(cell.x, cell.y, w, h), IsQuarters = so.id == QuartersId,
+                        PosKey = CrewRules.PosKey(cell.x, cell.y), Box = new CrewBox(cell.x, cell.y, w, h),
+                        IsQuarters = so.id == QuartersId && !em.HasComponent<UnderConstruction>(e),   // C6b: workers don't go home to a site
                     });
                 }
 
@@ -578,9 +662,17 @@ namespace MobileIdleBuilder
             _haulIn -= Time.deltaTime;
             if (_haulIn > 0f) return;
             _haulIn = HaulInterval;
+            float buildDt = _buildAcc;   // C6b: the factory seconds since the last tick are the builders' work time
+            _buildAcc = 0f;
             var run = Run;
             if (run == null || run.crew == null || run.crew.Count == 0) return;
-            _hauler.Tick(run.crew, Config, CrewNavHost.Cache, BuildHaulBuildings(), id => SphereHold(CrewItems.Name(id)));
+            _hauler.Tick(run.crew, Config, CrewNavHost.Cache, BuildHaulBuildings(), id => SphereHold(CrewItems.Name(id)), buildDt);
+            if (_hauler.LastBuilt > 0)
+            {
+                RefreshStaff();            // the new building is staffable and powered from now on
+                OnRosterChanged?.Invoke(); // panels and the inspector refresh
+                SaveManager.Instance?.SaveLocal();
+            }
         }
 
         // ── Trucks, orders and the spot sale (C5a) ───────────────────────────
@@ -628,7 +720,7 @@ namespace MobileIdleBuilder
             foreach (var e in entities)
             {
                 var so = BuildingOf(em.GetComponentData<BuildingData>(e).BuildingType);
-                if (so == null || so.id != DockId) continue;
+                if (so == null || so.id != DockId || em.HasComponent<UnderConstruction>(e)) continue;   // C6b: an unbuilt dock has no bays
                 var cell = em.GetComponentData<GridPosition>(e).Cell;
                 dock = e; dockKey = CrewRules.PosKey(cell.x, cell.y);
                 return true;
@@ -847,7 +939,8 @@ namespace MobileIdleBuilder
             {
                 var so = BuildingOf(em.GetComponentData<BuildingData>(e).BuildingType);
                 bool demon = so != null && em.HasComponent<EntropySinkTag>(e);
-                if (!demon && (!IsCrewBuilding(so) || so.id == QuartersId)) continue;
+                bool site = em.HasComponent<UnderConstruction>(e);
+                if (!demon && (!IsCrewBuilding(so) || (so.id == QuartersId && !site))) continue;   // a quarters site is still a site the builders walk to
                 var cell = em.GetComponentData<GridPosition>(e).Cell;
                 int key = CrewRules.PosKey(cell.x, cell.y);
                 bool hasRecipe = em.HasComponent<RecipeProcessData>(e) && em.GetComponentData<RecipeProcessData>(e).RecipeID >= 0;
@@ -856,6 +949,16 @@ namespace MobileIdleBuilder
                 hb.Board.HasSpot = spot >= 0;
                 if (spot >= 0 && CrewNavHost.IsActive) { hb.Board.SpotX = spot % CrewNavHost.Width; hb.Board.SpotY = spot / CrewNavHost.Width; }
                 hb.Board.IsDemon = demon;
+                if (site)
+                {
+                    // C6b: the board never sees a site (no needs, no stock); the builders do (see CrewHauler.TickBuilders).
+                    hb.Board.UnderConstruction = true;
+                    hb.Board.BuildLeft = em.GetComponentData<UnderConstruction>(e).WorkLeft;
+                    hb.Board.Priority = CrewPriority.Normal;
+                    if (names != null) names[key] = so != null ? so.DisplayName : "";
+                    list.Add(hb);
+                    continue;
+                }
                 hb.Board.IsDock = so != null && so.id == DockId;
                 hb.Board.IsPile = so != null && so.id == PileId;
                 hb.Board.IsLab = so != null && so.id == LabId;
@@ -985,6 +1088,7 @@ namespace MobileIdleBuilder
                         em.SetComponentData(e, new CrewStaff { WorkMult = mult });
                 }
                 else em.AddComponentData(e, new CrewStaff { WorkMult = mult });
+                if (em.HasComponent<UnderConstruction>(e)) continue;   // C6b: a site draws no power and is on no network
                 CollectPowerUser(em, e, key, mult, powerUsers);
             }
             RefreshPower(em, entities, run, cfg, arrived, powerUsers);
@@ -1090,6 +1194,7 @@ namespace MobileIdleBuilder
             {
                 var so = BuildingOf(em.GetComponentData<BuildingData>(e).BuildingType);
                 if (so == null || (so.id != PlantId && so.id != PoleId)) continue;
+                if (em.HasComponent<UnderConstruction>(e)) continue;   // C6b: a site supplies nothing and relays nothing
                 var cell = em.GetComponentData<GridPosition>(e).Cell;
                 int key = CrewRules.PosKey(cell.x, cell.y);
                 int w = 1, h = 1;
@@ -1191,6 +1296,7 @@ namespace MobileIdleBuilder
             _buildingQuery = em.CreateEntityQuery(ComponentType.ReadOnly<BuildingData>(), ComponentType.ReadOnly<GridPosition>());
             _staffQuery    = em.CreateEntityQuery(ComponentType.ReadOnly<CrewStaff>());
             _poweredQuery  = em.CreateEntityQuery(ComponentType.ReadOnly<CrewPowered>());
+            _siteQuery     = em.CreateEntityQuery(ComponentType.ReadOnly<UnderConstruction>(), ComponentType.ReadOnly<GridPosition>());
             return true;
         }
     }

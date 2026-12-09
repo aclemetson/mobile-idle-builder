@@ -10,7 +10,7 @@ namespace MobileIdleBuilder
         NotLive,          // the crew world is not the live world
         NotFound,         // no such worker
         UnknownRole,
-        NotHireable,      // a role with no post yet (builder, until C6b)
+        NotHireable,      // a role the game does not let you hire (none today: every crew role is hireable since C6b)
         NoBed,            // the crew fills every bed: build crew quarters
         CantCoverPayday,  // money would not cover the next payday
         NotEnoughMoney,   // can't pay the promotion fee
@@ -51,6 +51,7 @@ namespace MobileIdleBuilder
         public float CoalUse          = 0.3f;   // coal burned per 100 eV used, per minute
         public int   PlantSlots       = 3;      // operator slots of a coal power plant
         public int   PlantCost        = 5000;   // $ for a plant past the free first one
+        public float BuildWork        = 30f;    // builder-seconds a new crew building takes to put up (C6b)
         public float VeinPrice        = 0.8f;   // share of money_value the dock's spot sale pays (crew_vein_price)
         public CrewRoleDef[] Roles    = DefaultRoles();
 
@@ -64,7 +65,7 @@ namespace MobileIdleBuilder
             new CrewRoleDef { id = CrewRules.Operator,    salary = 15f, hireable = true },
             new CrewRoleDef { id = CrewRules.Transporter, salary = 10f, hireable = true },
             new CrewRoleDef { id = CrewRules.Loader,      salary = 10f, hireable = true },
-            new CrewRoleDef { id = CrewRules.Builder,     salary = 12f },
+            new CrewRoleDef { id = CrewRules.Builder,     salary = 12f, hireable = true },
         };
 
         /// <summary>The imported config asset, or <see cref="Default"/> where a field is unset (tests, old assets).</summary>
@@ -101,6 +102,7 @@ namespace MobileIdleBuilder
             if (so.crewCoalUse > 0f)          c.CoalUse          = so.crewCoalUse;
             if (so.crewPlantSlots > 0)        c.PlantSlots       = so.crewPlantSlots;
             if (so.crewPlantCost > 0)         c.PlantCost        = so.crewPlantCost;
+            if (so.crewBuildWork > 0f)        c.BuildWork        = so.crewBuildWork;
             if (so.crewRoles != null && so.crewRoles.Length > 0) c.Roles = so.crewRoles;
             return c;
         }
@@ -412,6 +414,7 @@ namespace MobileIdleBuilder
             if (!def.hireable) return CrewResult.NotHireable;
             w.role = role;
             w.postPosKey = NoPost;
+            w.buildSite = 0;   // a builder retrained into another role gives its site back
             return CrewResult.Ok;
         }
 

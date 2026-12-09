@@ -311,6 +311,7 @@ namespace MobileIdleBuilder
                     bsd.storageTargets = StorageRules.Flatten(StorageSystem.ReadTargets(_em, e));
 
                 bsd.inputOff = _em.HasComponent<InputOff>(e);
+                bsd.buildWork = _em.HasComponent<UnderConstruction>(e) ? _em.GetComponentData<UnderConstruction>(e).WorkLeft : 0f;
 
                 grid.buildings.Add(bsd);
             }
@@ -632,7 +633,8 @@ namespace MobileIdleBuilder
                         keepOutput:   bsd.keepOutput,
                         inputOff:     bsd.inputOff,
                         stackHeight:  Mathf.Max(1, bsd.stackHeight),
-                        stackLevel:   Mathf.Max(1, bsd.stackLevel));
+                        stackLevel:   Mathf.Max(1, bsd.stackLevel),
+                        buildWork:    Mathf.Max(0f, bsd.buildWork));
                 }
             }
 

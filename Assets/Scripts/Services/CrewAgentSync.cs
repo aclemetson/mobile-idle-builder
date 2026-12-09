@@ -125,12 +125,16 @@ namespace MobileIdleBuilder
 
                     // Where it should be: the work spot of its post, else home.
                     bool transporter = wk.role == CrewRules.Transporter;
+                    // C6b: a builder with a site walks to (or works at) that site's entrance instead of going home. A site that is gone is dropped.
+                    if (wk.role == CrewRules.Builder && wk.buildSite != 0 && !_spotByPos.ContainsKey(wk.buildSite)) wk.buildSite = 0;
+                    bool onSite = wk.role == CrewRules.Builder && wk.buildSite != 0 && _spotByPos[wk.buildSite] >= 0;
                     float speed = transporter ? cfg.HaulSpeed : cfg.WalkSpeed;
                     bool posted = wk.postPosKey != CrewRules.NoPost && _spotByPos.ContainsKey(wk.postPosKey);
                     int  want = -1;
                     Vector2Int homeCell = default;
                     bool hasHome = CrewSpots.Home(quarters, from, Walk, spawn, hasSpawn, out homeCell);
                     if (posted) want = _spotByPos[wk.postPosKey];
+                    else if (onSite) want = _spotByPos[wk.buildSite];
                     else if (hasHome) want = homeCell.y * w + homeCell.x;
 
                     var wref = new CrewWorkerRef
@@ -148,7 +152,7 @@ namespace MobileIdleBuilder
                         // picked up yet drops its job (the board re-plans).
                         var haul = default(CrewHaul);
                         if (transporter) haul = RestoreHaul(wk, ref want);
-                        bool resumed = haul.Phase != CrewHaulPhase.None;
+                        bool resumed = haul.Phase != CrewHaulPhase.None || onSite;   // a builder resumes its site from home, like a loaded cart
                         int startCell = entering && want >= 0 && !resumed ? want : (hasHome ? homeCell.y * w + homeCell.x : want);
                         float2 pos = startCell >= 0
                             ? new float2(startCell % w + 0.5f, startCell / w + 0.5f)
@@ -171,6 +175,7 @@ namespace MobileIdleBuilder
                     int have = agent.Target >= 0 && agent.Target < cache.DestCount ? cache.DestCells[agent.Target] : -1;
                     // C4b: a transporter on a job takes its destination from the job, not from home (CrewHauler moves it).
                     if (transporter && _em.GetComponentData<CrewHaul>(entity).Phase != CrewHaulPhase.None) want = have;
+                    if (onSite && have >= 0) want = have;   // C6b: CrewHauler moves a builder between sites
                     bool dirty = false;
                     if (have != want || agent.Target < 0 && want >= 0)
                     {

@@ -53,6 +53,14 @@ namespace MobileIdleBuilder.Crew
         readonly List<CrewService.ParkedTruck> _parked = new List<CrewService.ParkedTruck>();
         readonly Dictionary<int, List<Matrix4x4>> _truckMatrices = new Dictionary<int, List<Matrix4x4>>();
 
+        // C6b: a construction site is wrapped in a scaffold: four posts and a frame round its footprint, in sand (the real art comes later).
+        readonly List<CrewService.SiteView> _sites = new List<CrewService.SiteView>();
+        readonly List<Matrix4x4> _scaffold = new List<Matrix4x4>();
+        MaterialPropertyBlock _scaffoldBlock;
+
+        /// <summary>Construction sites drawn last frame (readout and tests).</summary>
+        public int LastSitesDrawn { get; private set; }
+
         /// <summary>Trucks drawn last frame (readout and tests).</summary>
         public int LastTrucksDrawn { get; private set; }
 
@@ -111,6 +119,7 @@ namespace MobileIdleBuilder.Crew
                                                                ComponentType.ReadOnly<CrewHaul>());
             }
             DrawTrucks(cam);
+            DrawSites(cam);
             if (_query.IsEmpty) return;
 
             using var agents = _query.ToComponentDataArray<CrewAgent>(Allocator.Temp);
@@ -165,6 +174,43 @@ namespace MobileIdleBuilder.Crew
             Draw(cam, _glyph, _glyphMatrices, _glyphBlock, bounds);
             Draw(cam, _sign, _signMatrices, _signBlock, bounds);
             LastDrawn = agents.Length;
+        }
+
+        // Posts at the four corners and a frame along the top of every construction site's footprint. The building under it still draws.
+        void DrawSites(Camera cam)
+        {
+            LastSitesDrawn = 0;
+            _scaffold.Clear();
+            var svc = CrewService.Instance;
+            if (svc == null) return;
+            svc.GetSites(_sites);
+            if (_sites.Count == 0) return;
+
+            float cs = _grid.CellSize;
+            const float post = 0.07f, height = 1.35f;
+            foreach (var s in _sites)
+            {
+                float x0 = (s.X - 0.5f) * cs + post * cs * 0.5f, x1 = (s.X + s.W - 0.5f) * cs - post * cs * 0.5f;
+                float z0 = (s.Y - 0.5f) * cs + post * cs * 0.5f, z1 = (s.Y + s.H - 0.5f) * cs - post * cs * 0.5f;
+                foreach (float px in new[] { x0, x1 })
+                    foreach (float pz in new[] { z0, z1 })
+                        _scaffold.Add(Matrix4x4.TRS(new Vector3(px, height * 0.5f * cs, pz), Quaternion.identity, new Vector3(post, height, post) * cs));
+                float top = height * cs, w = x1 - x0, d = z1 - z0, mx = (x0 + x1) * 0.5f, mz = (z0 + z1) * 0.5f;
+                _scaffold.Add(Matrix4x4.TRS(new Vector3(mx, top, z0), Quaternion.identity, new Vector3(w, post * cs, post * cs)));
+                _scaffold.Add(Matrix4x4.TRS(new Vector3(mx, top, z1), Quaternion.identity, new Vector3(w, post * cs, post * cs)));
+                _scaffold.Add(Matrix4x4.TRS(new Vector3(x0, top, mz), Quaternion.identity, new Vector3(post * cs, post * cs, d)));
+                _scaffold.Add(Matrix4x4.TRS(new Vector3(x1, top, mz), Quaternion.identity, new Vector3(post * cs, post * cs, d)));
+                LastSitesDrawn++;
+            }
+            if (_scaffoldBlock == null)
+            {
+                _scaffoldBlock = new MaterialPropertyBlock();
+                _scaffoldBlock.SetColor("_BaseColor", new Color(0.86f, 0.70f, 0.38f));
+                _scaffoldBlock.SetFloat("_Ambient", 0.9f);
+            }
+            var bounds = new Bounds(new Vector3((_grid.Width - 1) * cs * 0.5f, 0.5f * cs, (_grid.Height - 1) * cs * 0.5f),
+                                    new Vector3(_grid.Width * cs + 2f, 4f * cs, _grid.Height * cs + 2f));
+            Draw(cam, _sign, _scaffold, _scaffoldBlock, bounds);
         }
 
         // One box per waiting truck, inside the dock's footprint: bays are laid out two across and two deep. Away trucks are not drawn.

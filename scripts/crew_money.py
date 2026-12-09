@@ -63,6 +63,8 @@ CONFIG = {
     "crew_coal_use": 0.3,            # coal burned per 100 eV used, per minute
     "crew_plant_slots": 3,           # operator slots of a coal power plant
     "crew_plant_cost": 5000,         # $ for a plant past the free first one
+    # C6b: construction sites (the sim's buildWork).
+    "crew_build_work": 30,           # builder-seconds a new crew building takes to put up (times the builders' level multipliers)
 }
 
 # The sim's $ table (crew_sim.py BUILD_COST): harvester, the six metalworking buildings C3 split the Materials Forge
