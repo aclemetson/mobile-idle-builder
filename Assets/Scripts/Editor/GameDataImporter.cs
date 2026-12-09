@@ -338,6 +338,7 @@ namespace MobileIdleBuilder.Editor
             so.crewWalkSpeed                      = data.crew_walk_speed;
             so.crewHaulSpeed                      = data.crew_haul_speed;
             so.crewWalkBonusPerLevel              = data.crew_walk_bonus_per_level;
+            so.crewWorkRate                       = data.crew_work_rate;
             so.crewCartCapacity                   = data.crew_cart_capacity;
             so.crewBufferUnits                    = data.crew_buffer_units;
             so.crewTruckTurnaround                = data.crew_truck_turnaround;

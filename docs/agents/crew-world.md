@@ -2,7 +2,7 @@
 
 One page for anyone working on the crew world: where everything is, what the rules are, and what is still a placeholder. The code is the truth; the old task briefs (`tasks/crew-c*.md`) are history and drift. Numbers here come from `game_data.json` (`game_config.crew_*`, `crew_roles`, buildings, recipes) and the code named in each row.
 
-> Verified against: `integration/engineering` at `ecbe986d` (C10a merged, #887), 2026-12-09. The constants table is generated from `Assets/Data/game_data.json` (see its section).
+> Verified against: `integration/engineering` at `71b7d8b3` plus C10b (opening, offline lifetime), 2026-12-09. The constants table is generated from `Assets/Data/game_data.json` (see its section).
 
 The crew world is `world_engineering`, one site (`site_foundry`), from ore to the Dyson Sphere. Metallurgy no longer exists as a world (C2a). It runs on **money ($), not entropy**, with **workers instead of belts** and **no Maxwell's Demon** (`WorldRules.DemonOn` is false for it). `WorldGate.IsCrewWorld(id)` is the branch test; `engineering.enabled` (feature flag, off on devices until launch, always on in the Editor) hides the world.
 
@@ -86,7 +86,7 @@ Inside a class, buildings set to **High** go first. **Off** buildings post no ne
 
 ## Research
 
-Crew research costs **money plus goods**. Money (`money_cost`) is charged when bought. Goods are the research's `deliveries`, hauled to the lab by transporters from building outputs and piles (not from the dock), counted through `ResearchDeliveries` (the same progress as Physics packs). The lab wants the goods of every available crew research (prerequisites met, not owned, not running) whose goods are not all in. Lab mode (saved `currentRun.crewLabMode`, per run): **Auto** (default) hauls once money >= `crew_goods_start_at` x the research's money cost + 2 paydays of payroll; **Now** always; **Hold** never. Surplus goods are not kept; delivery progress resets on prestige (`ResearchDeliveries.ResetCrew`). `ore_prospecting` (shown as Metal Foundry) is free; Base Metals $58,300 + 168 hematite; Roasting $58,300 + 80 chalcopyrite. Full price list: `economy-balance.md` "Crew research goods". Code: `CrewLab`, `CrewService.LabWants/DropAtLab`.
+Crew research costs **money plus goods**. Money (`money_cost`) is charged when bought. Goods are the research's `deliveries`, hauled to the lab by transporters from building outputs and piles (not from the dock), counted through `ResearchDeliveries` (the same progress as Physics packs). The lab wants the goods of every available crew research (prerequisites met, not owned, not running) whose goods are not all in. Lab mode (saved `currentRun.crewLabMode`, per run): **Auto** (default) hauls once money >= `crew_goods_start_at` x the research's money cost + 2 paydays of payroll; **Now** always; **Hold** never. Surplus goods are not kept; delivery progress resets on prestige (`ResearchDeliveries.ResetCrew`). `ore_prospecting` (shown as Metal Foundry) is free (90 s timer); Base Metals $500 + 8 hematite (150 s); Roasting $1,000 + 3 chalcopyrite (150 s). These three are the opening table (`OPENING` in `scripts/crew_money.py`, C10b); every later research keeps its list price, goods and 40-minute timer. Full price list: `economy-balance.md` "Crew research goods". Code: `CrewLab`, `CrewService.LabWants/DropAtLab`.
 
 ## The Dyson Sphere
 
@@ -94,7 +94,7 @@ Built by the crew, not contributed (other worlds still contribute). Stage parts 
 
 ## Offline
 
-`CrewIdleAnalyzer` (pure; `CrewIdleBuilder` reads the saved grid) writes `moneyPerSecond` (net of payroll), `crewWearLossPerHour` and `crewWearKeys` into the site's `IdleCollectionSnapshot`.
+`CrewIdleAnalyzer` (pure; `CrewIdleBuilder` reads the saved grid) writes `moneyPerSecond` (net of payroll), `crewGrossPerSecond` (before wages, C10b), `crewWearLossPerHour` and `crewWearKeys` into the site's `IdleCollectionSnapshot`. Money is paid net; **lifetime money (the prestige input) grows by the gross** (`IdleCollectionResult.LifetimeExtra`, `MoneyWallet.CreditLifetime`), as it does online. A striking crew earns and owes nothing, so lifetime grows by 0 too.
 
 | Pays | Does not |
 |---|---|
@@ -178,7 +178,7 @@ Every `game_config` key that starts `crew_`, with the value in `Assets/Data/game
 |---|---|---|
 | `crew_money_scale` | 100000 | e of base value per $ (item/research/building money values derive from it) |
 | `crew_depth_bonus` | 0.3 | item money value grows x(1 + this) per chain step: value x 1.3^depth |
-| `crew_seed_grant` | 2000 | $ given once per run, to Money only (not Lifetime) |
+| `crew_seed_grant` | 5000 | $ given once per run, to Money only (not Lifetime); the opening table's value (was 2000), enough for the Chalcopyrite seam |
 | `crew_prestige_conv` | 3000 | e of net worth per $ of lifetime money |
 | `crew_vein_price` | 0.8 | a base-vein tap and the dock spot sale pay this share of money_value |
 | `crew_vein_cooldown` | 30 | s between taps of a base vein sold for cash (research and the shop do not shorten it) |
@@ -201,6 +201,7 @@ Every `game_config` key that starts `crew_`, with the value in `Assets/Data/game
 
 | Key | Value | What it does |
 |---|---|---|
+| `crew_work_rate` | 2.0 | work per work unit on recipes and harvests (the sim's `workRate`; C10b) |
 | `crew_walk_speed` | 0.4 | tiles/s a site worker walks (promotion does not change it) |
 | `crew_haul_speed` | 0.2 | tiles/s a level-1 transporter walks |
 | `crew_walk_bonus_per_level` | 0.25 | transporter walk speed +this share per level above 1 (L2 1.25x, L3 1.5x) |
@@ -257,19 +258,40 @@ Every `game_config` key that starts `crew_`, with the value in `Assets/Data/game
 | `crew_stage_build_work` | 1800 | builder-seconds a Dyson Sphere stage takes once its parts are on site |
 | `crew_out_cap` | 20 | output stock a sphere-part maker stops at, plus the parts still needed |
 
-## Placeholders waiting for C10b
+## The opening (C10b, 2026-12-09)
+
+Owner decision: a new player finishes the first Roaster about **20 minutes** after entering Engineering. `OPENING` in `scripts/crew_money.py` is the one table that differs from the formulas; `CrewOpeningTests` pins it.
+
+| Step | Before | Now |
+|---|---|---|
+| Seed grant | $2,000 | $5,000 |
+| Ore Prospecting timer | 40 min | 90 s |
+| Base Metals | $58,300, 168 hematite, 40 min | $500, 8 hematite, 150 s |
+| Roasting | $58,300, 80 chalcopyrite, 40 min | $1,000, 3 chalcopyrite, 150 s |
+| Steelmaking timer | 40 min | 105 min (money and goods unchanged) |
+| Electrolysis timer | 40 min | 105 min (money and goods unchanged) |
+
+Chalcopyrite has no vein at the start: Base Metals unlocks a Chalcopyrite Vein seam (`fields`, $2,920 for the first, x2 each), the player places it and puts a Metal Harvester on it (90 s a chalcopyrite at one work unit). That seam is why the seed grant is $5,000. `crew_work_rate` 2.0 (owner 2026-12-09, the crew simulator's `workRate`) makes each work unit craft and harvest twice as fast; it scales only recipe and harvest progress (`CrewService` writes `CrewStaff.WorkMult = units x work rate`, read by `ProductionSystem` and `CollectorSystem`; `CrewIdleAnalyzer` uses it offline). Builders, hauling, loading, operators and the stage work are not scaled, as in the sim. Measured with the hand model: the first Roaster takes about 16-17 min with the work rate (13-14 min in the first real run, which has the shop's x1.82, -25% costs and -10% timers); timers alone are 6.5 min. Research timers run one at a time (one lab), so the old opening was 2 h of timers before any money mattered. The fast opening is kept, and the time it saves is added back right after the tutorial (owner 2026-12-09): Steelmaking and Electrolysis take 6,300 s each instead of 2,400 s, so every crew run is about as long as it was before C10b (simulator, work rate 2, within 2%: runs 31 / 32 / 36 / 38 / 42 = 3.93 / 5.98 / 10.09 / 11.00 / 11.88 h against 3.95 / 5.86 / 10.16 / 11.04 / 11.91 h). Every other research keeps its price and timer (`cost_base_currency` is untouched, so net worth, prestige and the Preventive Maintenance prices do not move).
+
+## C10b measurements and recommendations (owner picks)
+
+- **Preventive Maintenance** (was $29,150 / $30,850 / $130,000; now $5,000 / $8,000 / $20,000, owner 2026-12-09): in the simulator, cutting wear to 12 / 9 / 6 points an hour changes the run by under 0.1 h; the saving is builders (5 on Maintain -> 4 -> 3 -> 2, $12 a minute each = $720 an hour), so payback is about 40 h, 43 h and 180 h. None repays inside one 11 h run, and research resets with the run. The owner chose $5,000 / $8,000 / $20,000 (`MAINTENANCE_PRICES` in `crew_money.py`); paybacks at those prices are about 7 h, 11 h and 28 h.
+- **Heat**: a level-1 transporter carries a hot load `0.2 x 120` = 24 tiles, L2 30, L3 36, L5 48. The start area is 14 x 14 (corner to corner about 26), so a furnace next to the mill (under 10 tiles, 50 s) needs no promotion. Recommendation: keep 120 s and +25%.
+- **Lab goods timing**: the lab only wants a research's goods once its prerequisites are owned, so goods are never early; they hold each research up by 25-200 s (average about 70 s, about 16 min of an 11 h run, 2%). Recommendation: keep `crew_goods_start_at` 0.2; optionally let the lab ask for the next research's goods while its prerequisite is still running, which hides the wait.
+- **Entropy Surge** keeps 10% of net worth as money (at least $1): about $50 at 5 min, about $110 at 20 min, about $2,700 at 60 min.
+- **First sale**: a vein tap still counts (`CrewTutorial.IsMet`); nothing to change.
+
+## Placeholders still open
 
 First guesses that the owner's playtest notes will settle. Do not treat them as final.
 
 | Placeholder | Today |
 |---|---|
-| Preventive Maintenance prices | $29,150 / $30,850 / $130,000 (half of the gate research's money cost, `scripts/crew_money.py` `MAINTENANCE`) |
-| Entropy Surge rate | In the crew world the surge and the entropy ad pay `entropy / crew_prestige_conv` $ (at least $1): `AdService.CrewSurgeMoney` |
-| Offline lifetime money | Offline pay is net of payroll, so `lifetimeMoney` (the prestige input) grows by net, not gross, while away |
+| Preventive Maintenance prices | $5,000 / $8,000 / $20,000 (owner 2026-12-09, `MAINTENANCE_PRICES`) |
+| Entropy Surge rate | Kept (owner, 2026-12-09): the surge and the entropy ad pay `entropy / crew_prestige_conv` $ (at least $1): `AdService.CrewSurgeMoney` |
 | The heat numbers | `crew_heat_seconds` 120, `crew_walk_bonus_per_level` 0.25, `crew_haul_speed` 0.2 |
 | Lab goods timing | Auto starts at 20% of the research price plus 2 paydays (`crew_goods_start_at`); goods are 10% of the price (`crew_goods_share`) |
-| Base Metals and Roasting vs the $2,000 start | Each costs $58,300 plus goods; the tutorial asks for Roasting and then a Roaster, a long wait from the seed grant and vein taps |
-| A vein tap counts as the first sale | `crew_first_sale` is true once `Lifetime` > 0, so a base-vein tap ends the "first sale" step (`CrewTutorial.IsMet`) |
+| A vein tap counts as the first sale | Kept (owner, 2026-12-09): `crew_first_sale` is true once `Lifetime` > 0, so a base-vein tap ends the "first sale" step (`CrewTutorial.IsMet`) |
 
 ## Files: where to look
 

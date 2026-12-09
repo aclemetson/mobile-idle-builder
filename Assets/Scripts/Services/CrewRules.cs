@@ -10,7 +10,6 @@ namespace MobileIdleBuilder
         NotLive,          // the crew world is not the live world
         NotFound,         // no such worker
         UnknownRole,
-        NotHireable,      // a role the game does not let you hire (none today: every crew role is hireable since C6b)
         NoBed,            // the crew fills every bed: build crew quarters
         CantCoverPayday,  // money would not cover the next payday
         NotEnoughMoney,   // can't pay the promotion fee
@@ -35,6 +34,7 @@ namespace MobileIdleBuilder
         public float WalkSpeed        = 0.4f;   // tiles/s a site worker walks (C4a)
         public float HaulSpeed        = 0.2f;   // tiles/s a transporter walks (C4b)
         public float WalkBonusPerLevel = 0.25f; // walk speed a promoted transporter gains per level above 1 (C10a)
+        public float WorkRate         = 2f;     // C10b: site work per work unit on a recipe or a harvest (the crew sim's workRate); builders, hauling, loading and power are not scaled
         public int   CartCapacity     = 8;      // items a level-1 transporter carries (C4b)
         public int   BufferUnits      = 5;      // stock kept at a consumer before selling the rest (C4b)
         public float TruckTurnaround  = 60f;    // s a truck is away before it comes back with a new order (C5a)
@@ -94,6 +94,7 @@ namespace MobileIdleBuilder
             if (so.crewWalkSpeed > 0f)        c.WalkSpeed        = so.crewWalkSpeed;
             if (so.crewHaulSpeed > 0f)        c.HaulSpeed        = so.crewHaulSpeed;
             if (so.crewWalkBonusPerLevel >= 0f) c.WalkBonusPerLevel = so.crewWalkBonusPerLevel;
+            if (so.crewWorkRate > 0f)         c.WorkRate         = so.crewWorkRate;
             if (so.crewCartCapacity > 0)      c.CartCapacity     = so.crewCartCapacity;
             if (so.crewBufferUnits > 0)       c.BufferUnits      = so.crewBufferUnits;
             if (so.crewTruckTurnaround > 0f)  c.TruckTurnaround  = so.crewTruckTurnaround;
@@ -214,13 +215,12 @@ namespace MobileIdleBuilder
         // ── Hiring and promotion ─────────────────────────────────────────────
 
         /// <summary>
-        /// Can a worker of <paramref name="role"/> be hired? Only hireable roles; needs a free bed; and the money held must
+        /// Can a worker of <paramref name="role"/> be hired? Every crew role is (C6b); needs a free bed; and the money held must
         /// cover the payroll plus the new salary (the next payday has to be paid).
         /// </summary>
         public static CrewResult CanHire(CrewConfig c, IReadOnlyList<CrewWorkerSaveData> roster, int quarters, double money, string role)
         {
-            if (!c.TryRole(role, out var def)) return CrewResult.UnknownRole;
-            if (!def.hireable) return CrewResult.NotHireable;
+            if (!c.TryRole(role, out _)) return CrewResult.UnknownRole;
             if ((roster?.Count ?? 0) >= Beds(c, quarters)) return CrewResult.NoBed;
             if (money < Payroll(c, roster) + Salary(c, role, 1)) return CrewResult.CantCoverPayday;
             return CrewResult.Ok;
@@ -423,13 +423,12 @@ namespace MobileIdleBuilder
             return CrewResult.Ok;
         }
 
-        /// <summary>Retrains a worker to another hireable role, free, keeping its level and dropping its post.</summary>
+        /// <summary>Retrains a worker to another role, free, keeping its level and dropping its post.</summary>
         public static CrewResult Retrain(CrewConfig c, CurrentRunData run, int id, string role)
         {
             var w = Find(run.crew, id);
             if (w == null) return CrewResult.NotFound;
-            if (!c.TryRole(role, out var def)) return CrewResult.UnknownRole;
-            if (!def.hireable) return CrewResult.NotHireable;
+            if (!c.TryRole(role, out _)) return CrewResult.UnknownRole;
             w.role = role;
             w.postPosKey = NoPost;
             w.buildSite = 0;   // a builder retrained into another role gives its site back

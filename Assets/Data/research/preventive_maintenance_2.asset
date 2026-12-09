@@ -29,9 +29,9 @@ MonoBehaviour:
   world: world_engineering
   track: 1
   requiredUpgrades: []
-  costBaseCurrency: 3085000000
+  costBaseCurrency: 800000000
   costPrestigeCurrency: 0
-  moneyCost: 30850
+  moneyCost: 8000
   durationSeconds: 1170
   fieldCooldownMult: 1
   effects:

@@ -41,7 +41,6 @@ namespace MobileIdleBuilder
             CrewResult.NotLive         => Loc.Ui("The crew world is not running."),
             CrewResult.NotFound        => Loc.Ui("No such worker."),
             CrewResult.UnknownRole     => Loc.Ui("Unknown role."),
-            CrewResult.NotHireable     => Loc.Ui("No post for this role yet."),
             CrewResult.NoBed           => Loc.Ui("No free bed: build crew quarters."),
             CrewResult.CantCoverPayday => Loc.Ui("Can't cover the next payday."),
             CrewResult.NotEnoughMoney  => Loc.Ui("Not enough money."),

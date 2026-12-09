@@ -216,7 +216,11 @@ namespace MobileIdleBuilder
             {
                 // Crew world money (C9): net of payroll already, so no further cut but the collection rate.
                 if (snap != null && snap.moneyPerSecond > 0d)
+                {
                     result.MoneyEarned += snap.moneyPerSecond * cappedSeconds * rate;
+                    // C10b: lifetime money counts the gross, as online does (an older snapshot has none: the net).
+                    result.MoneyGross  += System.Math.Max(snap.crewGrossPerSecond, snap.moneyPerSecond) * cappedSeconds * rate;
+                }
                 if (snap?.lifeForms != null)
                     foreach (var form in snap.lifeForms)
                     {
@@ -256,7 +260,7 @@ namespace MobileIdleBuilder
         {
             if (save?.currentRun == null || result == null) return 0;
             save.currentRun.baseCurrency += result.EntropyEarned;
-            AddMoney(save, result.MoneyEarned);
+            AddMoney(save, result.MoneyEarned, result.LifetimeExtra);
             long counted = CreditDemonDeliveries(save, result);
             foreach (var kvp in result.ItemsEarned)
                 MergeInventory(save.currentRun, kvp.Key, kvp.Value);
@@ -267,11 +271,11 @@ namespace MobileIdleBuilder
         /// Adds crew-world money to the SAVE the way <see cref="MoneyWallet.Earn(ref CrewMoney, double)"/> does to the wallet: held and lifetime
         /// (the prestige input). Only for a save whose ECS is not live; a live ECS takes <see cref="ECSLoadBridge.AddMoney"/> instead (C9).
         /// </summary>
-        public static void AddMoney(SaveData save, double amount)
+        public static void AddMoney(SaveData save, double amount, double lifetimeExtra = 0d)
         {
             if (save?.currentRun == null || !(amount > 0d)) return;
             save.currentRun.money         += amount;
-            save.currentRun.lifetimeMoney += amount;
+            save.currentRun.lifetimeMoney += amount + (lifetimeExtra > 0d ? lifetimeExtra : 0d);   // C10b: the gross counts toward lifetime
         }
 
         /// <summary>

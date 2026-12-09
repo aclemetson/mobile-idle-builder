@@ -13,7 +13,7 @@ namespace MobileIdleBuilder
     {
         public const float DefaultMoneyScale = 100_000f;   // game_config crew_money_scale (e per $)
         public const float DefaultPrestigeConv = 3000f;    // game_config crew_prestige_conv (e per $ of lifetime money)
-        public const int   DefaultSeedGrant = 2000;        // game_config crew_seed_grant ($)
+        public const int   DefaultSeedGrant = 5000;        // game_config crew_seed_grant ($)
 
         // ── Config ───────────────────────────────────────────────────────────
 
@@ -105,6 +105,19 @@ namespace MobileIdleBuilder
         {
             m.Money += amount;
             m.Lifetime += amount;
+        }
+
+        /// <summary>
+        /// C10b: adds to <c>Lifetime</c> only. The wages the crew was owed while the app was closed: Lifetime (the prestige input)
+        /// counts what was earned, as online does, while <c>Money</c> got the net.
+        /// </summary>
+        public static bool CreditLifetime(EntityQuery moneyQuery, double amount)
+        {
+            if (moneyQuery.IsEmpty || !(amount > 0d)) return false;
+            var m = moneyQuery.GetSingleton<CrewMoney>();
+            m.Lifetime += amount;
+            moneyQuery.SetSingleton(m);
+            return true;
         }
 
         /// <summary>

@@ -82,6 +82,7 @@ namespace MobileIdleBuilder
         public IdleCollectionSnapshot ToSnapshot(string timestampUtc) => new IdleCollectionSnapshot
         {
             moneyPerSecond      = MoneyPerSecond,
+            crewGrossPerSecond  = MoneyPerSecond > 0d ? GrossPerSecond : 0d,   // a striking crew earns and owes nothing
             crewWearLossPerHour = WearLossPerHour,
             crewWearKeys        = new List<int>(WearKeys),
             snapshotTimestampUtc = timestampUtc,
@@ -147,7 +148,7 @@ namespace MobileIdleBuilder
 
             // Full-rate capacity (no power limit yet): crafts a second of each producer.
             var cap = new double[n];
-            for (int i = 0; i < n; i++) cap[i] = Capacity(bs[i], units[i], inp.GlobalSpeed, 1f);
+            for (int i = 0; i < n; i++) cap[i] = Capacity(bs[i], units[i] * cfg.WorkRate, inp.GlobalSpeed, 1f);   // C10b: crew_work_rate, as live
 
             // Heat (C7): a hot-input building gets nothing from a furnace farther than a load can be walked hot at the transporters' average level.
             var hotBlocked = HotBlocked(cfg, roster, bs, cap);
@@ -162,7 +163,7 @@ namespace MobileIdleBuilder
             if (anyPower)
             {
                 var ratio = PowerRatios(cfg, bs, units, crafts, roster, onBuilding);
-                for (int i = 0; i < n; i++) cap[i] = hotBlocked[i] ? 0d : Capacity(bs[i], units[i], inp.GlobalSpeed, ratio[i]);
+                for (int i = 0; i < n; i++) cap[i] = hotBlocked[i] ? 0d : Capacity(bs[i], units[i] * cfg.WorkRate, inp.GlobalSpeed, ratio[i]);
                 crafts = Flow(bs, cap, inp.OutputMult, supplied);
             }
 

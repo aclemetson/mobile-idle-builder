@@ -474,7 +474,7 @@ namespace MobileIdleBuilder
             if (bridge != null && bridge.IsLoaded)
             {
                 ApplyEntropyToECS(result.EntropyEarned);
-                bridge.AddMoney(result.MoneyEarned);   // crew world (C9)
+                bridge.AddMoney(result.MoneyEarned, result.LifetimeExtra);   // crew world (C9); lifetime counts gross (C10b)
                 bridge.AddInventoryItems(result.ItemsEarned);
                 return OfflineCollectionService.CreditDemonDeliveries(save, result, source);
             }

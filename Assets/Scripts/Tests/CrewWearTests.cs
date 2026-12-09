@@ -770,16 +770,16 @@ namespace MobileIdleBuilder.Tests
         [Test]
         public void Data_PreventiveMaintenance_CostsPrerequisitesAndEffectsMatchCrewMoney()
         {
-            // scripts/crew_money.py MAINTENANCE: step n follows step n-1 and its gate research, costs 0.5 x the gate's money cost, no goods,
+            // scripts/crew_money.py MAINTENANCE: step n follows step n-1 and its gate research, costs $5,000 / $8,000 / $20,000 (owner 2026-12-09), no goods,
             // and cuts wear by 0.2 (summing to 0.2 / 0.4 / 0.6).
             var gates = new[] { "base_metals", "electrolysis", "semiconductors" };
-            var want = new[] { 29150L, 30850L, 130000L };
+            var want = new[] { 5000L, 8000L, 20000L };   // C10b: the owner's prices (2026-12-09)
             for (int i = 0; i < 3; i++)
             {
                 var r = Research("preventive_maintenance_" + (i + 1));
                 var gate = Research(gates[i]);
                 Assert.AreEqual(want[i], r.moneyCost, r.id + " money");
-                Assert.AreEqual((long)(gate.moneyCost * 0.5), r.moneyCost, r.id + " is half its gate's cost");
+                Assert.Less(r.moneyCost, gate.costBaseCurrency / 100000L, r.id + " costs less than its gate");
                 Assert.AreEqual(r.moneyCost * 100000L, r.costBaseCurrency, r.id + " cost_base_currency = money x crew_money_scale");
                 Assert.AreEqual(ResearchTrack.Improvement, r.track, r.id);
                 Assert.AreEqual("world_engineering", r.world, r.id);

@@ -45,7 +45,7 @@ CREW_BUILDINGS = {"metal_harvester", "roaster", "blast_furnace", "rolling_mill",
 CONFIG = {
     "crew_money_scale": 100_000,     # e per $
     "crew_depth_bonus": 0.3,         # +30% per chain step
-    "crew_seed_grant": 2000,         # $ once per run
+    "crew_seed_grant": 5000,         # $ once per run (OPENING below: was 2000 before C10b)
     "crew_prestige_conv": 3000,      # e of net worth per $ of lifetime money
     "crew_vein_price": 0.8,          # a base vein tap sells one ore at this share of its money_value (C2d)
     "crew_vein_cooldown": 30,        # s between taps of one base vein in the crew world: 3 veins = 6 taps a minute (the sandbox)
@@ -74,6 +74,7 @@ CONFIG = {
     "crew_wear_rate": 15,            # condition % a built crew building loses an hour (x (1 - the research's reduction))
     "crew_maintain_rate": 2,         # condition % a level-1 builder on Maintain repairs a minute (times its level multiplier)
     # C7: heat (first guesses, C10 settles them).
+    "crew_work_rate": 2.0,           # C10b (owner 2026-12-09): site work per work unit on recipes and harvests = the sim's workRate; builders, hauling, loading, power not scaled
     "crew_heat_seconds": 120,        # s of heat a hot load picked up at a furnace starts with; counts down while carried
     # C11c: the Ecosystem supply truck (the crew sim's supplyTrip, supplyBatch, supplyPrice; docs/agents/economy-balance.md "Crew assembly and supply").
     "crew_supply_trip": 300,         # s between supply trucks
@@ -95,6 +96,30 @@ BUILDING_COSTS = {"metal_harvester": 300, "roaster": 1500, "blast_furnace": 3000
                   "coal_power_plant": CONFIG["crew_plant_cost"],   # C6a: the first plant is free (a base building), more cost this
                   "power_pole": 300,                      # C6a: placeholder price
                   "megastructure_site": 0}                # C11d: free, one per world, once Dyson Engineering is researched
+
+# C10b, owner decision 2026-12-09: a new player finishes the first Roaster about 20 minutes after entering Engineering.
+# Before, the opening was timer-bound at 3 x 40 min (Ore Prospecting, Base Metals, Roasting) before a dollar was counted, and Base
+# Metals and Roasting each cost $58,300 plus 168 hematite / 80 chalcopyrite from a $2,000 start. This table is the ONE place the
+# opening differs from the formulas: money and goods below replace the derived values, timers replace `duration_seconds`.
+# Owner decision 2026-12-09: keep that fast opening (about 15 minutes to the first Roaster) and ADD THE SAVED TIME BACK right after
+# the tutorial on the Steelmaking and Electrolysis timers (2400 s -> 6300 s each, split equally: both sit on the critical path of
+# every target, and the same extra on each keeps the sum right for every run). Their money and goods are unchanged. The crew sim
+# gives every crew run within about 2% of what it was before C10b (docs/agents/economy-balance.md "Opening").
+# Every other research keeps its price, goods and timer, and `cost_base_currency` (net worth, prestige, the Preventive
+# Maintenance prices) is untouched. Chalcopyrite has no vein at the start: after
+# Base Metals the player buys a Chalcopyrite Vein seam ($2,920, `fields` purchase cost) and puts a Metal Harvester on it, which is
+# why Roasting's goods are only 3 and the seed grant covers that seam (docs/agents/crew-world.md "The opening").
+# CrewOpeningTests (C#) pins these numbers to game_data.json.
+OPENING = {
+    "seed_grant": 5000,
+    "research": {
+        "ore_prospecting": {"duration_seconds": 90},
+        "base_metals": {"money_cost": 500, "goods": 8, "duration_seconds": 150},
+        "roasting": {"money_cost": 1000, "goods": 3, "duration_seconds": 150},
+        "steelmaking": {"duration_seconds": 6300},
+        "electrolysis": {"duration_seconds": 6300},
+    },
+}
 
 # Research the crew world starts with in the sim (its first ores are mineable from the start; the first paid research
 # is Base Metals at $58,300, earned from the $2,000 seed in the sim's ~41 min opening). $0 here = free in the game.
@@ -123,7 +148,10 @@ CREW_POWER = {"iron_oxide": 1, "alumina": 1, "pig_iron": 1, "copper_cathode": 1,
 # C6c: Preventive Maintenance I-III, a 3-step Improvement line for the crew world. Step n follows step n-1 and its gate research; it costs
 # MAINTENANCE_PRICE x the gate's money cost (money, no goods) and cuts wear by n x 0.2 (values add up, not compounded). Like every crew
 # research it resets with the run. The research tree places each next to its gate (same block, Materials branch).
-MAINTENANCE_PRICE = 0.5
+MAINTENANCE_PRICE = 0.5   # superseded by MAINTENANCE_PRICES below; kept as the old rule's value
+# C10b, owner decision 2026-12-09: Preventive Maintenance costs $5,000 / $8,000 / $20,000. The old half-of-the-gate prices ($29,150 /
+# $30,850 / $130,000) never paid back inside a run (the only saving is Maintain builders' wages).
+MAINTENANCE_PRICES = (5000, 8000, 20000)
 MAINTENANCE = [("preventive_maintenance_1", "Preventive Maintenance I", "base_metals", None),
                ("preventive_maintenance_2", "Preventive Maintenance II", "electrolysis", "preventive_maintenance_1"),
                ("preventive_maintenance_3", "Preventive Maintenance III", "semiconductors", "preventive_maintenance_2")]
@@ -150,7 +178,7 @@ def maintenance_nodes(d):
             "id": rid,
             "display_name": name,
             "branch": g.get("branch"),
-            "cost_base_currency": int(round(MAINTENANCE_PRICE * gate_money)) * scale,
+            "cost_base_currency": MAINTENANCE_PRICES[n - 1] * scale,
             "duration_seconds": MAINTENANCE_TIMERS[n - 1],
             "description": f"Buildings in the crew world wear {20 * n}% slower (all steps together, not compounded): "
                            "less upkeep for your builders on Maintain.",
@@ -222,6 +250,9 @@ def plan(d):
     for rid in FREE_RESEARCH:
         if rid in research:
             research[rid] = 0
+    for rid, o in OPENING["research"].items():      # C10b: the opening's own prices
+        if "money_cost" in o:
+            research[rid] = o["money_cost"]
     return cfg, values, research, dict(BUILDING_COSTS)
 
 
@@ -235,8 +266,9 @@ def deliveries(d):
         if item is None:
             continue
         cost = money_cost(r["cost_base_currency"], cfg["crew_money_scale"])
-        out[r["id"]] = [{"item": item, "quantity": goods_qty(cfg["crew_goods_share"], cost, items[item]["base_sell_value"],
-                                                            cfg["crew_money_scale"])}]
+        qty = goods_qty(cfg["crew_goods_share"], cost, items[item]["base_sell_value"], cfg["crew_money_scale"])
+        qty = OPENING["research"].get(r["id"], {}).get("goods", qty)     # C10b: the opening's own goods
+        out[r["id"]] = [{"item": item, "quantity": qty}]
     return out
 
 
@@ -271,6 +303,9 @@ def drift(d):
         if "crew_power" in r and r["id"] not in {x["id"] for x in crew_recipes(d)}:
             out.append(f"recipe {r['id']}: crew_power on a recipe no crew building runs")
     have = {r["id"]: r for r in d["research"]}
+    for rid, o in OPENING["research"].items():
+        if "duration_seconds" in o and have[rid].get("duration_seconds") != o["duration_seconds"]:
+            out.append(f"research {rid}: duration_seconds {have[rid].get('duration_seconds')} != {o['duration_seconds']} (OPENING)")
     for rid, node in maintenance_nodes(d).items():
         want = dict(node, money_cost=money_cost(node["cost_base_currency"], cfg["crew_money_scale"]))
         if have.get(rid) != want:
@@ -327,6 +362,9 @@ def apply(g, d):
         else:
             gate = next(m[2] for m in MAINTENANCE if m[0] == rid)
             g.insert_after("research", gate, node)
+    for rid, o in OPENING["research"].items():      # C10b: the opening's timers
+        if "duration_seconds" in o:
+            g.update("research", rid, duration_seconds=o["duration_seconds"])
     d2 = json.loads(g.text)
     for r in d2["research"]:
         if r["id"] in {m[0] for m in MAINTENANCE}:
@@ -379,6 +417,7 @@ def main():
     print(f"  hot items {CREW_HOT_ITEMS}, hot-input recipes {CREW_HOT_INPUT_RECIPES}")
     for r, ds in deliveries(d).items():
         print(f"  goods    {r:32} {ds[0]['quantity']:>5} x {ds[0]['item']}")
+    print("  OPENING (C10b):", OPENING)
     if "--apply" in sys.argv:
         apply(g, d)
         print("written")

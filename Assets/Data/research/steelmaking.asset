@@ -30,7 +30,7 @@ MonoBehaviour:
   costBaseCurrency: 6170000000
   costPrestigeCurrency: 0
   moneyCost: 61700
-  durationSeconds: 2400
+  durationSeconds: 6300
   fieldCooldownMult: 1
   effects: []
   deliveries:

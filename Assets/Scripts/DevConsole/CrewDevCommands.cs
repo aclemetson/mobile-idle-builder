@@ -9,7 +9,7 @@ namespace MobileIdleBuilder.Dev
     {
         public static void Register(DevCommandRegistry registry)
         {
-            registry.Register("crew hire <role>", "Crew world: hire a worker (miner, smelter or forger)",
+            registry.Register("crew hire <role>", "Crew world: hire a worker (miner, smelter, forger, operator, transporter, loader or builder)",
                 a => Hire(a[0]));
             registry.Register("crew fire <id>", "Crew world: dismiss a worker (frees the bed, no refund)",
                 a => WithId(a[0], id => Show(Svc()?.Fire(id) ?? CrewResult.NotLive, $"Fired #{id}.")));

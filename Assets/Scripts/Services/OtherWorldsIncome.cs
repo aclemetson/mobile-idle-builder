@@ -82,6 +82,7 @@ namespace MobileIdleBuilder
 
             long entropy = 0;
             double money = 0d;
+            double lifetimeExtra = 0d;
             Dictionary<int, int> items = null;
             for (int site = 0; site < snaps.Count; site++)
             {
@@ -89,6 +90,7 @@ namespace MobileIdleBuilder
                 var r = _earner.Tick(snaps[site], site, seconds, mult);
                 entropy += r.EntropyEarned;
                 money   += r.MoneyEarned;
+                lifetimeExtra += r.LifetimeExtra;   // C10b: lifetime money counts the gross
 
                 foreach (var kv in r.ItemsEarned)
                 {
@@ -121,7 +123,7 @@ namespace MobileIdleBuilder
             }
             if (money > 0d)
             {
-                bridge.AddMoney(money);   // crew world (C9): the crew factory keeps earning while you are in another world
+                bridge.AddMoney(money, lifetimeExtra);   // crew world (C9): the crew factory keeps earning while you are in another world
                 MoneyPaid += money;
             }
             if (items != null) bridge.AddInventoryItems(items);

@@ -12,7 +12,7 @@ namespace MobileIdleBuilder.Tests
     [TestFixture]
     public class CrewOfflineTests
     {
-        static readonly CrewConfig Cfg = CrewConfig.Default;
+        static readonly CrewConfig Cfg = new CrewConfig { WorkRate = 1f };   // the rules below are pinned at one work unit; the work rate has its own test
 
         // ── The C5a worked example: one Roaster, 2 loaders, 3 transporters ───
 
@@ -150,7 +150,7 @@ namespace MobileIdleBuilder.Tests
             rich.MoneyValue = item => 1000d * (item == "iron_oxide" ? OxideValue : HematiteValue);   // pay swamps the payroll: no strike
             var full = CrewIdleAnalyzer.Analyze(rich);
 
-            var cfg = CrewConfig.Default;
+            var cfg = new CrewConfig { WorkRate = 1f };
             cfg.CartCapacity = 1;       // a cart holds 1
             cfg.HaulSpeed = 0.02f;      // and they walk slowly
             var slowInput = Example(cfg);
@@ -166,7 +166,7 @@ namespace MobileIdleBuilder.Tests
         [Test]
         public void TheTransportLimit_IsCartsXSpeedOverTwiceTheTrip()
         {
-            var cfg = CrewConfig.Default;
+            var cfg = new CrewConfig { WorkRate = 1f };
             cfg.CartCapacity = 1;
             cfg.HaulSpeed = 0.02f;
             var inp = Example(cfg);
@@ -206,7 +206,7 @@ namespace MobileIdleBuilder.Tests
                 return inp;
             }
 
-            var cfgSlow = CrewConfig.Default;
+            var cfgSlow = new CrewConfig { WorkRate = 1f };
             cfgSlow.LoadRate = 0.05f;   // each loader loads 1 item per 20 s: a 20-item truck takes 400 s to load
             cfgSlow.CartCapacity = 1000;
             var slow = CrewIdleAnalyzer.Analyze(Rich(cfgSlow, 1));
@@ -215,7 +215,7 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(expectedOrders, slow.OrderDemand, 1e-9);
             Assert.AreEqual(expectedOrders, slow.Shipments.Find(x => !x.Spot && x.Item == "iron_oxide").PerSecond, 1e-9);
 
-            var cfgFast = CrewConfig.Default;
+            var cfgFast = new CrewConfig { WorkRate = 1f };
             cfgFast.CartCapacity = 1000;
             var fast = CrewIdleAnalyzer.Analyze(Rich(cfgFast, 2));
             Assert.Greater(fast.OrderDemand, slow.OrderDemand * 5d, "faster loaders and a second bay ship much more");
@@ -224,7 +224,7 @@ namespace MobileIdleBuilder.Tests
         [Test]
         public void TheOrderDemand_CapsShipments_AndTheRestSellsAtTheSpotRate()
         {
-            var cfg = CrewConfig.Default;
+            var cfg = new CrewConfig { WorkRate = 1f };
             cfg.CartCapacity = 1000;
             var inp = Example(cfg);
             inp.Buildings[0] = Harvester(3, 8, "iron_oxide", 5f);
@@ -472,6 +472,63 @@ namespace MobileIdleBuilder.Tests
             Assert.IsTrue(result.HasAnyOutput);
         }
 
+        // ── C10b: lifetime money counts the gross ────────────────────────────
+
+        [Test]
+        public void TheOfflineReturn_PaysTheNetIntoMoney_AndTheGrossIntoLifetime()
+        {
+            var snap = CrewSnapshot(2d);           // net $2 a second
+            snap.crewGrossPerSecond = 5d;          // before wages: $5 a second
+            var save = CrewSave(snap, 3600f);
+            save.currentRun.money = 100d;
+            save.currentRun.lifetimeMoney = 500d;
+            var result = OfflineCollectionService.CalculateAndApply(save, _cfg, null);
+
+            Assert.AreEqual(2d * 3600d * 0.5d, result.MoneyEarned, 5d, "net of wages, at the 50% idle rate");
+            Assert.AreEqual(5d * 3600d * 0.5d, result.MoneyGross, 5d, "gross at the same rate");
+            Assert.AreEqual(100d + result.MoneyEarned, save.currentRun.money, 1e-6, "money is paid net");
+            Assert.AreEqual(500d + result.MoneyGross, save.currentRun.lifetimeMoney, 1e-6, "lifetime (the prestige input) is paid gross");
+        }
+
+        [Test]
+        public void AnOlderSnapshot_WithoutAGross_GrowsLifetimeByTheNet()
+        {
+            var save = CrewSave(CrewSnapshot(2d), 3600f);   // crewGrossPerSecond 0, as in a save from before C10b
+            var result = OfflineCollectionService.CalculateAndApply(save, _cfg, null);
+            Assert.AreEqual(result.MoneyEarned, result.MoneyGross, 1e-9);
+            Assert.AreEqual(0d, result.LifetimeExtra, 1e-9);
+            Assert.AreEqual(save.currentRun.money, save.currentRun.lifetimeMoney, 1e-9);
+        }
+
+        [Test]
+        public void TimeWarp_AndTheWorldsEarner_AlsoCountTheGrossTowardLifetime()
+        {
+            var snap = CrewSnapshot(3d);
+            snap.crewGrossPerSecond = 4d;
+            var save = CrewSave(snap, 10f);
+            var warp = OfflineCollectionService.ComputeForDuration(save, _cfg, null, 1800f);
+            Assert.AreEqual(3d * 1800d, warp.MoneyEarned, 1e-6);
+            Assert.AreEqual(1d * 1800d, warp.LifetimeExtra, 1e-6);
+            OfflineCollectionService.ApplyResultToSave(save, warp);
+            Assert.AreEqual(5400d, save.currentRun.money, 1e-6);
+            Assert.AreEqual(7200d, save.currentRun.lifetimeMoney, 1e-6);
+
+            var r = new OtherWorldsEarner().Tick(snap, 1, 10d);
+            Assert.AreEqual(30d, r.MoneyEarned, 1e-9);
+            Assert.AreEqual(10d, r.LifetimeExtra, 1e-9);
+        }
+
+        [Test]
+        public void TheOfflineRate_FollowsTheWorkRate_LikeTheLiveProduction()
+        {
+            var slow = new CrewConfig { WorkRate = 1f };
+            var fast = new CrewConfig { WorkRate = 2f };
+            var a = CrewIdleAnalyzer.Analyze(Example(slow));
+            var b = CrewIdleAnalyzer.Analyze(Example(fast));
+            Assert.Greater(b.GrossPerSecond, a.GrossPerSecond, "twice the work units per worker earns more");
+            Assert.LessOrEqual(b.GrossPerSecond, a.GrossPerSecond * 2d + 1e-9, "but never more than double");
+        }
+
         [Test]
         public void TheOfflineReturn_RespectsTheIdleCap()
         {
@@ -628,6 +685,8 @@ namespace MobileIdleBuilder.Tests
             var s = CrewIdleAnalyzer.Analyze(Example());
             var snap = s.ToSnapshot("2026-12-08T00:00:00Z");
             Assert.AreEqual(s.MoneyPerSecond, snap.moneyPerSecond, 1e-12);
+            Assert.AreEqual(s.GrossPerSecond, snap.crewGrossPerSecond, 1e-12, "C10b: the gross rides in the snapshot for lifetime money");
+            Assert.Greater(snap.crewGrossPerSecond, snap.moneyPerSecond, "wages sit between the gross and the net");
             Assert.IsEmpty(snap.chains, "the crew world has no chains");
         }
 

@@ -16,7 +16,7 @@ namespace MobileIdleBuilder.Tests
     [TestFixture]
     public class CrewAssemblyTests
     {
-        static readonly CrewConfig Cfg = CrewConfig.Default;
+        static readonly CrewConfig Cfg = new CrewConfig { WorkRate = 1f };   // rates pinned at one work unit (crew_work_rate has its own test)
         const double EcoValue = 10300d;   // the Ecosystem's money_value (1,030,000,000 e / 100,000)
 
         BuildingSO[] _buildings;

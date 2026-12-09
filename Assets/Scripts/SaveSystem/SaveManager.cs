@@ -282,7 +282,7 @@ namespace MobileIdleBuilder
             // path, which copies save -> ECS afterwards), so the payout must be written through too,
             // or the next FlushToSave overwrites the save with the stale ECS total and it is lost.
             ECSLoadBridge.Instance.AddEntropy(result.EntropyEarned);
-            ECSLoadBridge.Instance.AddMoney(result.MoneyEarned);   // crew world (C9)
+            ECSLoadBridge.Instance.AddMoney(result.MoneyEarned, result.LifetimeExtra);   // crew world (C9); lifetime counts gross (C10b)
             ECSLoadBridge.Instance.AddInventoryItems(result.ItemsEarned);
             // The crew buildings that wore while away: the saved grid has it; the live ones (crew world live) take it here.
             CrewService.Instance?.ApplyOfflineWear(result.CrewWearOffline, _current?.currentRun?.activeSiteIndex ?? 0);

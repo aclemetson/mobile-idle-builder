@@ -24,10 +24,14 @@ namespace MobileIdleBuilder
         public Dictionary<int, int> ItemsEarned = new();
         public long  EntropyEarned;
         public double MoneyEarned;                              // crew world $, net of payroll (C9); paid through MoneyWallet.Earn
+        public double MoneyGross;                               // C10b: the same money before wages (orders + spot); lifetime money counts this
         public Dictionary<int, long> LifeFormsMade  = new(); // Biology: generations gained (Evolution)
         public Dictionary<int, long> DemonDelivered = new(); // items the Demon consumed (world delivery tasks)
         // Offline wear applied to crew buildings on return (C9): the resume path writes it to the live buildings too.
         public List<CrewWearApplied> CrewWearOffline = new();
+
+        /// <summary>C10b: what lifetime money gains beyond the net paid into the wallet (the wages the crew was owed while away).</summary>
+        public double LifetimeExtra => MoneyGross > MoneyEarned ? MoneyGross - MoneyEarned : 0d;
 
         public bool HasAnyOutput =>
             EntropyEarned > 0 || MoneyEarned >= 1d || (ItemsEarned != null && ItemsEarned.Count > 0);

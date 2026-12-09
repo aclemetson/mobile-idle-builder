@@ -31,7 +31,7 @@ MonoBehaviour:
   beltItemsPerTile: 2
   crewMoneyScale: 100000
   crewDepthBonus: 0.3
-  crewSeedGrant: 2000
+  crewSeedGrant: 5000
   crewPrestigeConv: 3000
   crewVeinPrice: 0.8
   crewVeinCooldown: 30
@@ -47,6 +47,7 @@ MonoBehaviour:
   crewWalkSpeed: 0.4
   crewHaulSpeed: 0.2
   crewWalkBonusPerLevel: 0.25
+  crewWorkRate: 2
   crewCartCapacity: 8
   crewBufferUnits: 5
   crewTruckTurnaround: 60

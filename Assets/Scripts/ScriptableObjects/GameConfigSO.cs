@@ -90,6 +90,7 @@ namespace MobileIdleBuilder
         public float crewHaulSpeed = 0.2f;
         [Tooltip("Walk speed a promoted transporter gains per level above 1, as a share of crew_haul_speed (0.25: L2 1.25x, L3 1.5x) (C10a).")]
         public float crewWalkBonusPerLevel = 0.25f;
+        public float crewWorkRate = 2f;   // C10b: crafting/harvest speed per crew work unit (the crew sim's workRate)
         [Tooltip("Items a level-1 transporter carries per trip; level L carries round(this x L) (C4b).")]
         public int crewCartCapacity = 8;
         [Tooltip("Stock the job board keeps at a crew consumer per input (at least twice the recipe quantity); the rest of a building's output is sold (C4b).")]

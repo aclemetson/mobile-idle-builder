@@ -29,13 +29,13 @@ MonoBehaviour:
   requiredUpgrades: []
   costBaseCurrency: 5830000000
   costPrestigeCurrency: 0
-  moneyCost: 58300
-  durationSeconds: 2400
+  moneyCost: 1000
+  durationSeconds: 150
   fieldCooldownMult: 1
   effects: []
   deliveries:
   - item: {fileID: 11400000, guid: ecfdff4d481641549b76b7a93a753176, type: 2}
-    quantity: 80
+    quantity: 3
   introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: ef6e4abec0fbe844292c2d7f1b3f91bc, type: 2}

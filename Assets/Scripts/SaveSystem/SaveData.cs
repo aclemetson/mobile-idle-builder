@@ -163,6 +163,9 @@ namespace MobileIdleBuilder
         // saves = 0 and pays nothing), the condition points each wearing building loses an hour offline (net of the
         // builders' maintain capacity) and the anchor keys of those buildings. Chains stay empty there.
         public double     moneyPerSecond;
+        // C10b: what the crew earns a second before wages and the supply truck (orders + spot). The money paid offline is net
+        // (moneyPerSecond); lifetime money (the prestige input) grows by this gross rate, as it does online. 0 in older saves = use the net.
+        public double     crewGrossPerSecond;
         public float      crewWearLossPerHour;
         public List<int>  crewWearKeys = new();
     }

@@ -1469,12 +1469,14 @@ namespace MobileIdleBuilder
                 // C4a: with the map up, only workers standing at their post count; without it the C2c rule (all posted) holds.
                 float mult = arrived != null ? CrewRules.WorkUnits(cfg, onBuilding, role, arrived) : CrewRules.WorkUnits(cfg, onBuilding, role);
                 ApplySphereLimit(em, e, so, cfg);
+                // C10b: crew_work_rate scales what the production systems read; power draw and the rest keep the plain units.
+                float speed = mult * cfg.WorkRate;
                 if (em.HasComponent<CrewStaff>(e))
                 {
-                    if (!Mathf.Approximately(em.GetComponentData<CrewStaff>(e).WorkMult, mult))
-                        em.SetComponentData(e, new CrewStaff { WorkMult = mult });
+                    if (!Mathf.Approximately(em.GetComponentData<CrewStaff>(e).WorkMult, speed))
+                        em.SetComponentData(e, new CrewStaff { WorkMult = speed });
                 }
-                else em.AddComponentData(e, new CrewStaff { WorkMult = mult });
+                else em.AddComponentData(e, new CrewStaff { WorkMult = speed });
                 if (em.HasComponent<UnderConstruction>(e)) continue;   // C6b: a site draws no power and is on no network
                 CollectPowerUser(em, e, key, mult, powerUsers);
             }
