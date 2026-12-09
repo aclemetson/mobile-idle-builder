@@ -114,6 +114,22 @@ namespace MobileIdleBuilder
         public float crewGoodsShare = 0.1f;
         [Tooltip("Lab mode Auto hauls a research's goods once money >= this x its money cost + 2 paydays.")]
         public float crewGoodsStartAt = 0.2f;
+
+        [Header("Crew power (C6a)")]
+        [Tooltip("eV a level-1 operator makes at a coal power plant that holds coal.")]
+        public float crewEvPerOperator = 200f;
+        [Tooltip("eV a working crew building of power class 1 draws.")]
+        public float crewDrawEv = 100f;
+        [Tooltip("Power class 2 (the electrolysis cell).")]
+        public float crewDrawEvElectro = 300f;
+        [Tooltip("Power class 3 (the antimatter cell recipe).")]
+        public float crewDrawEvAntimatter = 500f;
+        [Tooltip("Coal burned per 100 eV used, per minute.")]
+        public float crewCoalUse = 0.3f;
+        [Tooltip("Operator slots of a coal power plant.")]
+        public int crewPlantSlots = 3;
+        [Tooltip("Money for a coal power plant past the free first one.")]
+        public int crewPlantCost = 5000;
         [Tooltip("The roles: salary per minute at level 1, and whether they can be hired yet (game_data crew_roles).")]
         public CrewRoleDef[] crewRoles = System.Array.Empty<CrewRoleDef>();
 

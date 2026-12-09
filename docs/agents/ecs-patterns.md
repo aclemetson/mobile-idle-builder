@@ -112,3 +112,10 @@ EditMode tests create a private `World` + system instance and tick it manually â
 - **No `Fields` reads.** The hauler never reads the flow-field arrays (the rebuild job writes them). Reachability comes from `cache.Blocked` (written only on the main thread, under `Pending.Complete()` in `SetBlocked`) via `CrewHauler.Components`, and destinations through `GetOrAddDestination` (which completes `Pending` when it takes a new slot).
 - **`EntropySinkSystem`** (a Burst `ISystem` on the main thread) is the only thing that empties the Demon's `BuildingInputSlot`; the hauler adds to it from the main thread between frames, so there is no overlap.
 - The renderer reads `CrewHaul` through its query (`ToComponentDataArray`); nothing writes it from a job, so that read never syncs with the move job beyond the `CrewAgent` read it already makes.
+
+## A crew-world ratio beside CrewStaff (crew power, C6a)
+
+Crew buildings carry two optional components written from the main thread (`CrewService.RefreshStaff` / `RefreshPower`, every 0.25 s) and read in `ProductionSystem` and `CollectorSystem`: `CrewStaff.WorkMult` (who works there) and `CrewPowered.Ratio` (how much power its network gives it). Both are absent outside the crew world (`CrewService.Update` removes them when another world goes live), and an entity without them runs as before, so no other world changes.
+- `CrewPowered.Ratio` is multiplied into `powerRatio` in `ProductionSystem` (so the "start only when `powerRatio > 0`" gate also holds an unpowered building back) and into the crew multiplier in `CollectorSystem`.
+- The power networks are solved in managed code (`CrewPower.Solve`), not in `PowerGridSystem`'s Burst pass, because supply depends on the roster and the plants' coal: a crew plant's `PowerNodeData.MaxEV` is written from the main thread to mirror it for the overlay.
+- Coal is burned with `EntityManager.GetBuffer<BuildingInputSlot>` on the main thread, as the hauler does for drops. Never touch it from a job; completing the C4a move job's dependency is the `EntityManager`'s job here.

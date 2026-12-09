@@ -39,6 +39,7 @@ MonoBehaviour:
   stackOf: capture_beryllium
   minStack: 3
   crewRole: 
+  crewPower: 0
   powerCostIsDynamic: 0
   fixedPowerCostEV: 20
   validBuildings:

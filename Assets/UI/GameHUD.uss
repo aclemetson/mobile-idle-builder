@@ -3064,6 +3064,11 @@
     border-color: var(--color-primary);
 }
 
+.crew-job-badge--coal {
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
 .crew-job-warn {
     color: var(--color-danger);
 }

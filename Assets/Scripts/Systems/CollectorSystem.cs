@@ -84,6 +84,13 @@ namespace MobileIdleBuilder
                     crewMult = SystemAPI.GetComponent<CrewStaff>(entity).WorkMult;
                     if (crewMult <= 0f) continue;
                 }
+                // Crew power (C6a): a harvester draws none today (class 0, ratio 1), but a recipe that does is held to its network's ratio.
+                if (SystemAPI.HasComponent<CrewPowered>(entity))
+                {
+                    float crewPower = SystemAPI.GetComponent<CrewPowered>(entity).Ratio;
+                    if (crewPower <= 0f) continue;
+                    crewMult *= crewPower;
+                }
 
                 // Stream worlds: an Extractor runs at the share of flow it got from its stream (StreamFlowSystem).
                 float streamRatio = SystemAPI.HasComponent<StreamStatus>(entity)

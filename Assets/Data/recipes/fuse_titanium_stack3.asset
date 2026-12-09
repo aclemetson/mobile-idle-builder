@@ -43,6 +43,7 @@ MonoBehaviour:
   stackOf: fuse_titanium
   minStack: 3
   crewRole: 
+  crewPower: 0
   powerCostIsDynamic: 0
   fixedPowerCostEV: 120
   validBuildings:

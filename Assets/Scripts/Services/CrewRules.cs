@@ -10,7 +10,7 @@ namespace MobileIdleBuilder
         NotLive,          // the crew world is not the live world
         NotFound,         // no such worker
         UnknownRole,
-        NotHireable,      // a role with no post until C4-C6 (operator, transporter, loader, builder)
+        NotHireable,      // a role with no post yet (builder, until C6b)
         NoBed,            // the crew fills every bed: build crew quarters
         CantCoverPayday,  // money would not cover the next payday
         NotEnoughMoney,   // can't pay the promotion fee
@@ -44,6 +44,13 @@ namespace MobileIdleBuilder
         public int   LoadersPerBay    = 2;      // bays = min(4, 1 + loaders / this)
         public int   PileCapacity     = 100;    // items a storage pile holds, in any mix
         public float GoodsStartAt     = 0.2f;   // Auto lab mode: haul a research's goods once money >= this x its money cost + 2 paydays (C5b)
+        public float EvPerOperator    = 200f;   // eV a level-1 operator makes at a plant that holds coal (C6a)
+        public float DrawEv           = 100f;   // power class 1 draw
+        public float DrawEvElectro    = 300f;   // class 2 (electrolysis)
+        public float DrawEvAntimatter = 500f;   // class 3 (antimatter cell)
+        public float CoalUse          = 0.3f;   // coal burned per 100 eV used, per minute
+        public int   PlantSlots       = 3;      // operator slots of a coal power plant
+        public int   PlantCost        = 5000;   // $ for a plant past the free first one
         public float VeinPrice        = 0.8f;   // share of money_value the dock's spot sale pays (crew_vein_price)
         public CrewRoleDef[] Roles    = DefaultRoles();
 
@@ -54,7 +61,7 @@ namespace MobileIdleBuilder
             new CrewRoleDef { id = CrewRules.Miner,       salary = 15f, hireable = true },
             new CrewRoleDef { id = CrewRules.Smelter,     salary = 25f, hireable = true },
             new CrewRoleDef { id = CrewRules.Forger,      salary = 30f, hireable = true },
-            new CrewRoleDef { id = CrewRules.Operator,    salary = 15f },
+            new CrewRoleDef { id = CrewRules.Operator,    salary = 15f, hireable = true },
             new CrewRoleDef { id = CrewRules.Transporter, salary = 10f, hireable = true },
             new CrewRoleDef { id = CrewRules.Loader,      salary = 10f, hireable = true },
             new CrewRoleDef { id = CrewRules.Builder,     salary = 12f },
@@ -87,6 +94,13 @@ namespace MobileIdleBuilder
             if (so.crewPileCapacity > 0)      c.PileCapacity     = so.crewPileCapacity;
             if (so.crewGoodsStartAt > 0f)     c.GoodsStartAt     = so.crewGoodsStartAt;
             if (so.crewVeinPrice > 0f)        c.VeinPrice        = so.crewVeinPrice;
+            if (so.crewEvPerOperator > 0f)    c.EvPerOperator    = so.crewEvPerOperator;
+            if (so.crewDrawEv > 0f)           c.DrawEv           = so.crewDrawEv;
+            if (so.crewDrawEvElectro > 0f)    c.DrawEvElectro    = so.crewDrawEvElectro;
+            if (so.crewDrawEvAntimatter > 0f) c.DrawEvAntimatter = so.crewDrawEvAntimatter;
+            if (so.crewCoalUse > 0f)          c.CoalUse          = so.crewCoalUse;
+            if (so.crewPlantSlots > 0)        c.PlantSlots       = so.crewPlantSlots;
+            if (so.crewPlantCost > 0)         c.PlantCost        = so.crewPlantCost;
             if (so.crewRoles != null && so.crewRoles.Length > 0) c.Roles = so.crewRoles;
             return c;
         }

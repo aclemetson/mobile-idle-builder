@@ -39,6 +39,7 @@ MonoBehaviour:
   stackOf: capture_sodium
   minStack: 4
   crewRole: 
+  crewPower: 0
   powerCostIsDynamic: 0
   fixedPowerCostEV: 55
   validBuildings:

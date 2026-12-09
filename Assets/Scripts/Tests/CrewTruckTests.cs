@@ -336,7 +336,7 @@ namespace MobileIdleBuilder.Tests
         public void TheDock_IsAFreeBaseBuilding_AtAFixedCell_ThatCantBeMovedOrRemoved()
         {
             var site = Foundry();
-            Assert.AreEqual(2, site.baseBuildings.Count, "the dock and (C5b) the research lab");
+            Assert.AreEqual(3, site.baseBuildings.Count, "the dock, (C5b) the research lab and (C6a) the first power plant");
             var bb = site.baseBuildings.Single(b => b.buildingId == "truck_dock");
             Assert.AreEqual("truck_dock", bb.buildingId);
             Assert.AreEqual(new Vector2Int(14, 3), new Vector2Int(bb.x, bb.y), "the dock's cell");

@@ -73,11 +73,11 @@ namespace MobileIdleBuilder.Tests
         // ── Hiring ───────────────────────────────────────────────────────────
 
         [Test]
-        public void CanHire_OnlyMinerSmelterForgerTransporterLoader()
+        public void CanHire_EveryRoleButTheBuilder()
         {
-            foreach (var role in new[] { "miner", "smelter", "forger", "transporter", "loader" })
+            foreach (var role in new[] { "miner", "smelter", "forger", "operator", "transporter", "loader" })
                 Assert.AreEqual(CrewResult.Ok, CrewRules.CanHire(C, Roster(), 0, 2000, role), role);
-            foreach (var role in new[] { "operator", "builder" })
+            foreach (var role in new[] { "builder" })
                 Assert.AreEqual(CrewResult.NotHireable, CrewRules.CanHire(C, Roster(), 0, 2000, role), role);
             Assert.AreEqual(CrewResult.UnknownRole, CrewRules.CanHire(C, Roster(), 0, 2000, "wizard"));
         }
@@ -286,7 +286,7 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual("forger", w.role);
             Assert.AreEqual(3, w.level);
             Assert.AreEqual(-1, w.postPosKey);
-            Assert.AreEqual(CrewResult.NotHireable, CrewRules.Retrain(C, run, w.id, "operator"));
+            Assert.AreEqual(CrewResult.NotHireable, CrewRules.Retrain(C, run, w.id, "builder"));
             Assert.AreEqual(CrewResult.UnknownRole, CrewRules.Retrain(C, run, w.id, "wizard"));
         }
 
@@ -447,12 +447,12 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void Config_FiveHireableRoles_AndTheBriefsNumbers()
+        public void Config_SixHireableRoles_AndTheBriefsNumbers()
         {
             var so = FindConfig();
             var cfg = CrewConfig.From(so);
             Assert.AreEqual(7, cfg.Roles.Length);
-            CollectionAssert.AreEquivalent(new[] { "miner", "smelter", "forger", "transporter", "loader" }, cfg.Roles.Where(r => r.hireable).Select(r => r.id).ToArray());
+            CollectionAssert.AreEquivalent(new[] { "miner", "smelter", "forger", "operator", "transporter", "loader" }, cfg.Roles.Where(r => r.hireable).Select(r => r.id).ToArray());
             var d = CrewConfig.Default;
             Assert.AreEqual(d.PaydaySeconds, cfg.PaydaySeconds);
             Assert.AreEqual(d.SalaryGrowth, cfg.SalaryGrowth);

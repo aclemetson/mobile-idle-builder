@@ -16,6 +16,8 @@ What it writes into Assets/Data/game_data.json (all derived, so never edit them 
                              (FREE_RESEARCH below: $0)
     research[].deliveries    (C5b) the goods hauled to the lab: RESEARCH_GOODS item, qty = ceil(crew_goods_share x money_cost /
                              (item base_sell_value / crew_money_scale)); none for Ore Prospecting and the grid expansions
+    recipes[].crew_power     (C6a) the power class of every crew recipe, from CREW_POWER below (the sim's CHAIN): 0 none,
+                             1 = crew_draw_ev, 2 = crew_draw_ev_electro, 3 = crew_draw_ev_antimatter
     buildings[].money_cost   the crew buildings, from BUILDING_COSTS below (the sim's $ table)
 
     python scripts/crew_money.py           # print the plan
@@ -53,6 +55,14 @@ CONFIG = {
     # C5b: research goods hauled to the lab (the crew sim's goodsShare / goodsStartAt).
     "crew_goods_share": 0.1,         # a research's goods are worth this share of its money cost (at base value, no depth bonus)
     "crew_goods_start_at": 0.2,      # Auto: haul a research's goods once money >= this x its money cost + 2 paydays
+    # C6a: crew power (the sim's evPerOperator, drawEV, drawEVElectro, drawEVAntimatter, coalUse, plantSlots, plantCost).
+    "crew_ev_per_operator": 200,     # eV a level-1 operator makes at a plant that holds coal
+    "crew_draw_ev": 100,             # eV a working power-class-1 building draws (furnaces, mills, forges, fabs)
+    "crew_draw_ev_electro": 300,     # class 2: the electrolysis cell
+    "crew_draw_ev_antimatter": 500,  # class 3: the antimatter cell recipe
+    "crew_coal_use": 0.3,            # coal burned per 100 eV used, per minute
+    "crew_plant_slots": 3,           # operator slots of a coal power plant
+    "crew_plant_cost": 5000,         # $ for a plant past the free first one
 }
 
 # The sim's $ table (crew_sim.py BUILD_COST): harvester, the six metalworking buildings C3 split the Materials Forge
@@ -62,7 +72,9 @@ BUILDING_COSTS = {"metal_harvester": 300, "roaster": 1500, "blast_furnace": 3000
                   "electrolysis_cell": 6000, "alloy_forge": 15000, "fab": 20000,
                   "component_fabricator": 30000, "crew_quarters": 1500,
                   "truck_dock": 0, "storage_pile": 500,   # C5a: the dock is a free base building; a pile is $500
-                  "crew_lab": 0}                          # C5b: the lab is a free base building too
+                  "crew_lab": 0,                          # C5b: the lab is a free base building too
+                  "coal_power_plant": CONFIG["crew_plant_cost"],   # C6a: the first plant is free (a base building), more cost this
+                  "power_pole": 300}                      # C6a: placeholder price
 
 # Research the crew world starts with in the sim (its first ores are mineable from the start; the first paid research
 # is Base Metals at $58,300, earned from the $2,000 seed in the sim's ~41 min opening). $0 here = free in the game.
@@ -76,6 +88,22 @@ RESEARCH_GOODS = {"base_metals": "hematite", "roasting": "chalcopyrite", "steelm
                   "circuitry": "metamaterial", "containment": "quantum_processor",
                   "structures": "plasma_containment_ring", "antimatter": "orbital_frame",
                   "gravitics": "antimatter_cell", "dyson_engineering": "graviton_lens"}
+
+
+# C6a: the power class of every crew recipe, the crew sim's CHAIN "powered" column (docs/crew-plan crew_sim.py): 0 none (every
+# harvester recipe), 1 = crew_draw_ev, 2 = crew_draw_ev_electro (electrolysis), 3 = crew_draw_ev_antimatter. The sim names two of the
+# game's recipes differently (copper = copper_cathode, silicon = metallurgical_silicon): the game ids are used here.
+CREW_POWER = {"iron_oxide": 1, "alumina": 1, "pig_iron": 1, "copper_cathode": 1, "metallurgical_silicon": 1, "steel": 1,
+              "copper_wire": 1, "aluminium_ingot": 2, "titanium_alloy": 1, "carbon_fiber": 1, "superconductor": 1,
+              "metamaterial": 1, "semiconductor_wafer": 1, "aerogel": 1, "circuit_board": 1,
+              "plasma_containment_ring": 1, "orbital_frame": 1, "quantum_processor": 1, "antimatter_cell": 3,
+              "graviton_lens": 1, "dyson_node": 1}
+
+
+def crew_power(r):
+    """The power class of a crew recipe: harvester recipes (collect_*) are 0, the rest come from CREW_POWER (KeyError = a new
+    recipe nobody classified)."""
+    return 0 if r["id"].startswith("collect_") else CREW_POWER[r["id"]]
 
 
 def crew_recipes(d):
@@ -170,6 +198,13 @@ def drift(d):
         want = buildings.get(b["id"])
         if b.get("money_cost") != want:
             out.append(f"building {b['id']}: money_cost {b.get('money_cost')} != {want}")
+    for r in crew_recipes(d):
+        want = crew_power(r)
+        if r.get("crew_power") != want:
+            out.append(f"recipe {r['id']}: crew_power {r.get('crew_power')} != {want}")
+    for r in d["recipes"]:
+        if "crew_power" in r and r["id"] not in {x["id"] for x in crew_recipes(d)}:
+            out.append(f"recipe {r['id']}: crew_power on a recipe no crew building runs")
     goods = deliveries(d)
     for r in d["research"]:
         crew = CREW_WORLD in (r.get("world"), r.get("required_world"))
@@ -203,6 +238,8 @@ def apply(g, d):
         g.update("research", rid, money_cost=c)
     for bid, c in buildings.items():
         g.update("buildings", bid, money_cost=c)
+    for r in crew_recipes(d):
+        g.update("recipes", r["id"], crew_power=crew_power(r))
     goods = deliveries(d)
     for r in d["research"]:
         if CREW_WORLD not in (r.get("world"), r.get("required_world")):
@@ -244,6 +281,8 @@ def main():
         print(f"  research {r:32} ${c:,}")
     for b, c in buildings.items():
         print(f"  building {b:24} ${c:,}")
+    for r in crew_recipes(d):
+        print(f"  power    {r['id']:32} class {crew_power(r)}")
     for r, ds in deliveries(d).items():
         print(f"  goods    {r:32} {ds[0]['quantity']:>5} x {ds[0]['item']}")
     if "--apply" in sys.argv:

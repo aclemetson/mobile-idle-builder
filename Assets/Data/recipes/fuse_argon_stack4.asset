@@ -39,6 +39,7 @@ MonoBehaviour:
   stackOf: fuse_argon
   minStack: 4
   crewRole: 
+  crewPower: 0
   powerCostIsDynamic: 0
   fixedPowerCostEV: 100
   validBuildings:

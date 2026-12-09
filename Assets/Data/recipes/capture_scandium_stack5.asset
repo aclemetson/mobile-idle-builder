@@ -41,6 +41,7 @@ MonoBehaviour:
   stackOf: capture_scandium
   minStack: 5
   crewRole: 
+  crewPower: 0
   powerCostIsDynamic: 0
   fixedPowerCostEV: 105
   validBuildings:

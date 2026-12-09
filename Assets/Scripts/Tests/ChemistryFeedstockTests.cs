@@ -102,8 +102,11 @@ namespace MobileIdleBuilder.Tests
             foreach (var b in _buildings.Where(x => x.isItemFilter || x.IsFixedSink))
                 Assert.IsTrue(string.IsNullOrEmpty(b.world), $"{b.id} is shared by every world");
             // Chemistry runs on streams, not eV: power is Physics-only.
-            foreach (var b in _buildings.Where(x => x.isPowerSource || x.id == "power_relay"))
+            // The crew world has its own power (C6a): its plant and pole are Engineering-only and the crew path reads them.
+            foreach (var b in _buildings.Where(x => (x.isPowerSource || x.id == "power_relay") && x.id != CrewService.PlantId && x.id != CrewService.PoleId))
                 Assert.AreEqual(WorldGate.Physics, b.world, $"{b.id} is built in Physics only");
+            foreach (var id in new[] { CrewService.PlantId, CrewService.PoleId })
+                Assert.AreEqual(WorldGate.Engineering, _buildings.Single(x => x.id == id).world, $"{id} is built in the crew world only");
         }
 
         [Test]
