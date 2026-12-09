@@ -304,8 +304,9 @@ namespace MobileIdleBuilder
             var pileIn = new Dictionary<int, int>();   // items already on their way to each pile
             foreach (var b in buildings)
                 if (b.IsPile) { int sum = 0; foreach (var kv in b.Incoming) sum += kv.Value; pileIn[b.Key] = sum; }
-            var origins = new List<CrewBoardBuilding>(buildings);
-            origins.Sort((x, y) => Rank(x) != Rank(y) ? Rank(x).CompareTo(Rank(y)) : IndexOf(buildings, x).CompareTo(IndexOf(buildings, y)));   // High first, stable
+            var origins = new List<CrewBoardBuilding>(buildings.Count);   // High first, then the board's order (a stable partition, no sort)
+            foreach (var b in buildings) if (Rank(b) == 0) origins.Add(b);
+            foreach (var b in buildings) if (Rank(b) != 0) origins.Add(b);
             foreach (var b in origins)
             {
                 if (pool.Count == 0) break;

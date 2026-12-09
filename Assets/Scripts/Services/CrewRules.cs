@@ -235,11 +235,18 @@ namespace MobileIdleBuilder
         {
             var w = Find(roster, id);
             if (w == null) return CrewResult.NotFound;
+            return CanPromote(c, w, Payroll(c, roster), money);
+        }
+
+        /// <summary>C10c: <see cref="CanPromote(CrewConfig, IReadOnlyList{CrewWorkerSaveData}, int, double)"/> with the worker and the payroll already known (the panel asks for every worker every poll: O(n), not O(n^2)).</summary>
+        public static CrewResult CanPromote(CrewConfig c, CrewWorkerSaveData w, double payroll, double money)
+        {
+            if (w == null) return CrewResult.NotFound;
             if (w.level >= c.MaxLevel) return CrewResult.MaxLevel;
             double fee = PromotionFee(c, w.role, w.level);
             if (money < fee) return CrewResult.NotEnoughMoney;
             double raise = Salary(c, w.role, w.level + 1) - Salary(c, w.role, w.level);
-            if (money - fee < Payroll(c, roster) + raise) return CrewResult.CantCoverPayday;
+            if (money - fee < payroll + raise) return CrewResult.CantCoverPayday;
             return CrewResult.Ok;
         }
 

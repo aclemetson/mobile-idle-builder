@@ -223,6 +223,32 @@ namespace MobileIdleBuilder
             _sync = sync;
         }
 
+        // C10c: scratch collections, cleared and refilled each tick instead of allocated (the tick runs 4 times a second).
+        readonly Dictionary<int, CrewHaulBuilding> _byKey = new Dictionary<int, CrewHaulBuilding>();
+        readonly List<CrewBoardWorker> _idle = new List<CrewBoardWorker>();
+        readonly Dictionary<int, Entity> _agentOf = new Dictionary<int, Entity>();
+        readonly List<KeyValuePair<CrewWorkerSaveData, Entity>> _builders = new List<KeyValuePair<CrewWorkerSaveData, Entity>>();
+        readonly List<CrewBoardBuilding> _boards = new List<CrewBoardBuilding>();
+        readonly List<CrewSite> _sites = new List<CrewSite>(), _open = new List<CrewSite>();
+        readonly Dictionary<int, Entity> _entityOf = new Dictionary<int, Entity>(), _wearEntity = new Dictionary<int, Entity>();
+        readonly Dictionary<int, float> _left = new Dictionary<int, float>(), _cond = new Dictionary<int, float>();
+        readonly List<CrewWearTarget> _wearing = new List<CrewWearTarget>(), _worn = new List<CrewWearTarget>();
+        readonly List<KeyValuePair<CrewWorkerSaveData, Entity>> _needTarget = new List<KeyValuePair<CrewWorkerSaveData, Entity>>();
+        readonly HashSet<int> _takenWear = new HashSet<int>();
+        int[] _labels; CrewFlowFieldCache _labelsFor; int _labelsVersion = -1;
+
+        // The connected-region labels only change with the obstacles: cached per ObstacleVersion (a flood fill of the whole grid every tick before C10c).
+        int[] Labels(CrewFlowFieldCache cache)
+        {
+            if (_labels == null || !ReferenceEquals(_labelsFor, cache) || _labelsVersion != cache.ObstacleVersion)
+            {
+                _labels = Components(cache);
+                _labelsFor = cache;
+                _labelsVersion = cache.ObstacleVersion;
+            }
+            return _labels;
+        }
+
         struct Active { public int Id; public Entity Agent; public CrewAgent A; public CrewHaul H; public CrewWorkerSaveData W; }
 
         /// <summary>Runs one tick. Returns how many jobs the board started. <paramref name="hold"/> gives the sphere parts held back from surplus (C5a).</summary>
@@ -236,15 +262,16 @@ namespace MobileIdleBuilder
             _cfg = cfg ?? CrewConfig.Default;
             cache.Pending.Complete();   // the move jobs write the agents: finish them before the main thread reads or writes one
 
-            var byKey = new Dictionary<int, CrewHaulBuilding>();
+            var byKey = _byKey;
+            byKey.Clear();
             foreach (var b in buildings) byKey[b.Board.Key] = b;
-            var label = Components(cache);
+            var label = Labels(cache);
             int width = cache.Width;
 
             // 1. Work the active hauls, collect the idle transporters.
-            var idle = new List<CrewBoardWorker>();
-            var agentOf = new Dictionary<int, Entity>();
-            var builders = new List<KeyValuePair<CrewWorkerSaveData, Entity>>();
+            var idle = _idle; idle.Clear();
+            var agentOf = _agentOf; agentOf.Clear();
+            var builders = _builders; builders.Clear();
             foreach (var w in roster)
             {
                 if (!_sync.TryGetAgent(w.id, out var entity)) continue;
@@ -290,7 +317,7 @@ namespace MobileIdleBuilder
             }
 
             // 3. The board gives the idle ones their jobs.
-            var boards = new List<CrewBoardBuilding>(buildings.Count);
+            var boards = _boards; boards.Clear();
             foreach (var b in buildings) boards.Add(b.Board);
             var plans = CrewJobBoard.Plan(boards, idle, cfg, (ax, ay, bx, by) => Distance(label, cache, ax, ay, bx, by), hold);
             foreach (var p in plans)
@@ -329,12 +356,12 @@ namespace MobileIdleBuilder
                           CrewFlowFieldCache cache, CrewConfig cfg, float dt, CrewStageJob stage)
         {
             _siteWork.Clear();
-            var sites = new List<CrewSite>();
-            var entityOf = new Dictionary<int, Entity>();
-            var left = new Dictionary<int, float>();
-            var wearing = new List<CrewWearTarget>();
-            var wearEntity = new Dictionary<int, Entity>();
-            var cond = new Dictionary<int, float>();
+            var sites = _sites; sites.Clear();
+            var entityOf = _entityOf; entityOf.Clear();
+            var left = _left; left.Clear();
+            var wearing = _wearing; wearing.Clear();
+            var wearEntity = _wearEntity; wearEntity.Clear();
+            var cond = _cond; cond.Clear();
             foreach (var b in buildings)
             {
                 if (!_em.Exists(b.Entity)) continue;
@@ -366,8 +393,8 @@ namespace MobileIdleBuilder
             bool stageOpen = stageSpot >= 0;
             if (stage != null) { stage.Heading = 0; stage.Working = 0; stage.Rate = 0f; }
 
-            var needTarget = new List<KeyValuePair<CrewWorkerSaveData, Entity>>();
-            var takenWear = new HashSet<int>();   // the buildings a builder is repairing now
+            var needTarget = _needTarget; needTarget.Clear();
+            var takenWear = _takenWear; takenWear.Clear();   // the buildings a builder is repairing now
             foreach (var kv in builders)
             {
                 var w = kv.Key; var entity = kv.Value;
@@ -421,7 +448,7 @@ namespace MobileIdleBuilder
             }
 
             // Sites that reached 0 are built now: the component goes and the building runs as any other.
-            foreach (var kv in new List<KeyValuePair<int, float>>(left))
+            foreach (var kv in left)   // the loop only touches entities, never `left`
             {
                 int key = kv.Key;
                 var e = entityOf[key];
@@ -446,17 +473,17 @@ namespace MobileIdleBuilder
             }
 
             // Builders with no (valid) target take one now: a site, or a building to keep up; or go home when there is none.
-            var open = new List<CrewSite>(sites.Count);
+            var open = _open; open.Clear();
             foreach (var s in sites) if (!CrewBuild.IsDone(left[s.Key])) open.Add(new CrewSite { Key = s.Key, SpotX = s.SpotX, SpotY = s.SpotY, WorkLeft = left[s.Key] });
-            var worn = new List<CrewWearTarget>(wearing.Count);
+            var worn = _worn; worn.Clear();
             foreach (var t in wearing) worn.Add(new CrewWearTarget { Key = t.Key, SpotX = t.SpotX, SpotY = t.SpotY, Condition = cond[t.Key] });
+            Func<int, int, int, int, int> dist = (ax, ay, bx, by) => Distance(label, cache, ax, ay, bx, by);
             foreach (var kv in needTarget)
             {
                 var w = kv.Key; var entity = kv.Value;
                 var a = _em.GetComponentData<CrewAgent>(entity);
                 bool had = w.buildSite != 0;
                 int cx = Mathf.FloorToInt(a.Position.x), cy = Mathf.FloorToInt(a.Position.y);
-                Func<int, int, int, int, int> dist = (ax, ay, bx, by) => Distance(label, cache, ax, ay, bx, by);
                 int pickKey = 0, pickX = 0, pickY = 0;
                 bool isSite = false, isStage = false;
                 if (!CrewWear.Maintains(w.buildMode, open.Count > 0 || stageOpen))
@@ -507,7 +534,7 @@ namespace MobileIdleBuilder
             if (h.Phase == CrewHaulPhase.None) return;
             var byKey = new Dictionary<int, CrewHaulBuilding>();
             foreach (var b in buildings) byKey[b.Board.Key] = b;
-            AbandonJob(entity, ref a, ref h, byKey, Components(cache), cache);
+            AbandonJob(entity, ref a, ref h, byKey, Labels(cache), cache);
             Mirror(w, h);
         }
 

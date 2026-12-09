@@ -47,6 +47,12 @@ namespace MobileIdleBuilder
         /// <summary>Fired after the roster changes (hire, fire, promote, post, strike, payday).</summary>
         public event Action OnRosterChanged;
 
+        /// <summary>
+        /// C10c: fired when the dock's trucks or the supply truck change (an order, a payment, an unload step). Not a roster change: the Crew panel's
+        /// worker list does not show them, so it no longer rebuilds on them (it did, up to 4 times a second while the supply truck unloaded).
+        /// </summary>
+        public event Action OnDockChanged;
+
         /// <summary>Fired at each payday the timer settles (not a forced one), with what it did. The payday wheel flashes on a short one.</summary>
         public event Action<PaydayResult> OnPayday;
 
@@ -519,6 +525,14 @@ namespace MobileIdleBuilder
 
         void Update()
         {
+            long t0 = CrewPerfStats.Now();
+            CrewPerfStats.HaulMs = 0;
+            UpdateCrew();
+            CrewPerfStats.ServiceMs = CrewPerfStats.Since(t0);
+        }
+
+        void UpdateCrew()
+        {
             if (Instance != this || !EnsureWorld()) return;
             var run = Run;
             bool live = run != null && MoneyWallet.IsLive(_moneyQuery);
@@ -700,9 +714,11 @@ namespace MobileIdleBuilder
             _heatAcc = 0f;
             var run = Run;
             if (run == null || run.crew == null || run.crew.Count == 0) return;
+            long haulT0 = CrewPerfStats.Now();
             var stage = PrepareStage(run);
             _hauler.Tick(run.crew, Config, CrewNavHost.Cache, BuildHaulBuildings(), id => SphereHold(CrewItems.Name(id)), buildDt, heatDt, stage);
             if (stage != null) SettleStage(run, stage);
+            CrewPerfStats.HaulMs = CrewPerfStats.Since(haulT0);
             if (_hauler.LastBuilt > 0)
             {
                 RefreshStaff();            // the new building is staffable and powered from now on
@@ -1049,9 +1065,9 @@ namespace MobileIdleBuilder
             if (supply.Arrived > 0)
             {
                 GameLogger.Info($"[Crew] supply truck: {supply.Arrived} x {CrewSupply.Item} for ${supply.Cost:0.##} from Biology's stock.");
-                OnRosterChanged?.Invoke();
+                OnDockChanged?.Invoke();
             }
-            else if (supply.Unloaded > 0) OnRosterChanged?.Invoke();
+            else if (supply.Unloaded > 0) OnDockChanged?.Invoke();
 
             _rng = new CrewRng(run.crewTruckRng);
             List<string> orderItems = null;
@@ -1070,7 +1086,7 @@ namespace MobileIdleBuilder
                 MoneyWallet.Earn(_moneyQuery, r.Earned);
                 GameLogger.Info($"[Crew] {r.Paid} truck(s) paid ${r.Earned:0.##}.");
             }
-            if (r.Paid > 0 || r.NewOrders > 0) OnRosterChanged?.Invoke();   // panels showing the dock refresh
+            if (r.Paid > 0 || r.NewOrders > 0) OnDockChanged?.Invoke();   // the dock inspector refreshes on its own timer
         }
 
         // ── The Ecosystem supply truck (C11c) ────────────────────────────────
@@ -1440,6 +1456,22 @@ namespace MobileIdleBuilder
         /// Writes <see cref="CrewStaff"/> on every crew-world building that runs a recipe or harvests: the sum of the work
         /// units of its non-striking workers of the role it needs (0 = it does not run).
         /// </summary>
+        readonly Dictionary<int, List<CrewWorkerSaveData>> _postIndex = new Dictionary<int, List<CrewWorkerSaveData>>();
+        readonly List<CrewWorkerSaveData> _noWorkers = new List<CrewWorkerSaveData>();
+        readonly List<PowerUser> _powerUsersScratch = new List<PowerUser>();
+
+        // Fills _postIndex: post key -> the workers posted there (the lists are reused between refreshes).
+        void IndexPosts(List<CrewWorkerSaveData> crew)
+        {
+            foreach (var l in _postIndex.Values) l.Clear();
+            foreach (var w in crew)
+            {
+                if (w.postPosKey == CrewRules.NoPost) continue;
+                if (!_postIndex.TryGetValue(w.postPosKey, out var list)) _postIndex[w.postPosKey] = list = new List<CrewWorkerSaveData>();
+                list.Add(w);
+            }
+        }
+
         public void RefreshStaff()
         {
             _refreshIn = RefreshInterval;
@@ -1448,8 +1480,8 @@ namespace MobileIdleBuilder
             var cfg = Config;
             var em = _world.EntityManager;
             using var entities = _buildingQuery.ToEntityArray(Allocator.Temp);
-            var onBuilding = new List<CrewWorkerSaveData>();
-            var powerUsers = new List<PowerUser>();
+            var powerUsers = _powerUsersScratch; powerUsers.Clear();
+            IndexPosts(run.crew);   // C10c: workers by post once, not a roster scan per building
             HashSet<int> arrived = null;
             if (_sync != null && CrewNavHost.IsActive)
             {
@@ -1463,8 +1495,7 @@ namespace MobileIdleBuilder
                 if (!IsCrewBuilding(so)) continue;
                 var cell = em.GetComponentData<GridPosition>(e).Cell;
                 int key = CrewRules.PosKey(cell.x, cell.y);
-                onBuilding.Clear();
-                foreach (var w in run.crew) if (w.postPosKey == key) onBuilding.Add(w);
+                var onBuilding = _postIndex.TryGetValue(key, out var posted) ? posted : _noWorkers;
                 string role = RoleOf(em, e);
                 // C4a: with the map up, only workers standing at their post count; without it the C2c rule (all posted) holds.
                 float mult = arrived != null ? CrewRules.WorkUnits(cfg, onBuilding, role, arrived) : CrewRules.WorkUnits(cfg, onBuilding, role);
@@ -1605,6 +1636,27 @@ namespace MobileIdleBuilder
         }
 
         // ── Dev commands (the playtest checklist) ────────────────────────────
+
+        /// <summary>
+        /// Dev (<c>crew perf &lt;n&gt;</c>): grows the roster to <paramref name="n"/> workers (at most the crew cap) of the hireable roles in turn, with
+        /// no post, no bed check and no cost, so the owner can put a full crew on a phone. Returns the roster size; -1 outside the crew world.
+        /// Payday still charges payroll: add money with <c>crew money</c> to keep them from striking.
+        /// </summary>
+        public int DevPerfHire(int n)
+        {
+            var run = Run;
+            if (!IsLive || run == null) return -1;
+            var cfg = Config;
+            var roles = new List<string>();
+            foreach (var def in cfg.Roles) if (def.hireable) roles.Add(def.id);
+            if (roles.Count == 0) return run.crew.Count;
+            if (run.crewNextId < 1) run.crewNextId = 1;
+            int target = Mathf.Min(Mathf.Max(0, n), cfg.Cap);
+            while (run.crew.Count < target)
+                run.crew.Add(new CrewWorkerSaveData { id = run.crewNextId++, role = roles[run.crew.Count % roles.Count], level = 1, postPosKey = CrewRules.NoPost });
+            Changed();
+            return run.crew.Count;
+        }
 
         /// <summary>Dev: adds <paramref name="amount"/> $ (held and lifetime, as any earning). Refused outside the crew world or for a non-positive amount.</summary>
         public CrewResult DevAddMoney(double amount)
@@ -1856,6 +1908,8 @@ namespace MobileIdleBuilder
         /// Burns the coal for the power used (<see cref="CrewPower.CoalPerSecond"/>) from the plants of each network that hold coal, one unit at a
         /// time from the plant holding the most, on the main thread (as the hauler's drops). Fractions carry over between ticks.
         /// </summary>
+        readonly List<int> _heldScratch = new List<int>();   // C10c: was a new List every frame
+
         void TickPowerPlants(float dt)
         {
             if (_solution == null || dt <= 0f || !EnsureWorld()) return;
@@ -1863,7 +1917,7 @@ namespace MobileIdleBuilder
             int coalId = CrewItems.EcsId("coal");
             if (coalId < 0) return;
             var cfg = Config;
-            var held = new List<int>();
+            var held = _heldScratch;
             foreach (var net in _solution.Networks)
             {
                 if (net.PlantKeys.Count == 0) continue;
