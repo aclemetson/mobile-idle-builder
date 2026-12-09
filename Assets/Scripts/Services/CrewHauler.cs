@@ -79,6 +79,21 @@ namespace MobileIdleBuilder
         public static void Reset() { _byName = null; _byEcs = null; _so = null; _hot = null; }
     }
 
+    /// <summary>
+    /// C11d: the Dyson Sphere stage as the builders see it. <see cref="CrewService"/> fills it before each tick (<see cref="Open"/> = the site is
+    /// built and holds every part of the current stage; <see cref="WorkLeft"/> = the saved stage work) and reads it back after: the builders
+    /// remove work from it, and at 0 the service completes the stage. <see cref="Key"/> is the site's anchor key.
+    /// </summary>
+    public sealed class CrewStageJob
+    {
+        public bool  Open;
+        public int   Key;
+        public float WorkLeft;
+        public int   Heading, Working;   // builders walking there or working (standing at the entrance, not on strike), as of the last tick
+        public float Rate;               // work a second they remove together
+        public bool  Done => Open && WorkLeft <= 0f;
+    }
+
     /// <summary>A crew-world building for the hauler: the ECS entity (pickup and drop go through its buffers) and the board's snapshot of it.</summary>
     public sealed class CrewHaulBuilding
     {
@@ -174,6 +189,12 @@ namespace MobileIdleBuilder
         /// </summary>
         public Func<int, int, long> LabDrop;
 
+        /// <summary>
+        /// C11d: what a drop at the megastructure site does: (ECS item id, quantity) added to the parts held there (the save keeps them: a
+        /// building buffer is not saved). <see cref="CrewService"/> sets it; a drop with none set is not kept.
+        /// </summary>
+        public Func<int, int, int> SiteDrop;
+
         /// <summary>Hauls started by the last tick (readout and tests).</summary>
         public int LastStarted { get; private set; }
 
@@ -203,7 +224,7 @@ namespace MobileIdleBuilder
 
         /// <summary>Runs one tick. Returns how many jobs the board started. <paramref name="hold"/> gives the sphere parts held back from surplus (C5a).</summary>
         public int Tick(IReadOnlyList<CrewWorkerSaveData> roster, CrewConfig cfg, CrewFlowFieldCache cache, IReadOnlyList<CrewHaulBuilding> buildings,
-                        Func<int, int> hold = null, float buildDt = 0f, float heatDt = 0f)
+                        Func<int, int> hold = null, float buildDt = 0f, float heatDt = 0f, CrewStageJob stage = null)
         {
             LastStarted = 0;
             _heatDt = Math.Max(0f, heatDt);
@@ -252,7 +273,7 @@ namespace MobileIdleBuilder
             }
 
             // 1b. Builders (C6b): pick the nearest site, walk there, work it.
-            TickBuilders(builders, buildings, label, cache, cfg, buildDt);
+            TickBuilders(builders, buildings, label, cache, cfg, buildDt, stage);
 
             // 2. Reservations, from the hauls as they stand now.
             foreach (var b in buildings) { b.Board.Outgoing.Clear(); b.Board.Incoming.Clear(); }
@@ -302,7 +323,7 @@ namespace MobileIdleBuilder
         /// written to the building's <see cref="CrewCondition"/>.
         /// </summary>
         void TickBuilders(List<KeyValuePair<CrewWorkerSaveData, Entity>> builders, IReadOnlyList<CrewHaulBuilding> buildings, int[] label,
-                          CrewFlowFieldCache cache, CrewConfig cfg, float dt)
+                          CrewFlowFieldCache cache, CrewConfig cfg, float dt, CrewStageJob stage)
         {
             _siteWork.Clear();
             var sites = new List<CrewSite>();
@@ -336,6 +357,11 @@ namespace MobileIdleBuilder
             }
             bool anySite = false;
             foreach (var kv in left) if (kv.Value > 0f) { anySite = true; break; }
+            // C11d: the Dyson Sphere stage is work for the Build builders too, after the construction sites and before keeping buildings up
+            // (EngSim BuilderJob: AnyUnbuilt, then StageReady; the sim has no Maintain mode, so its builders all build the stage).
+            int stageSpot = stage != null && stage.Open && stage.WorkLeft > 0f ? _sync.SpotCell(stage.Key) : -1;
+            bool stageOpen = stageSpot >= 0;
+            if (stage != null) { stage.Heading = 0; stage.Working = 0; stage.Rate = 0f; }
 
             var needTarget = new List<KeyValuePair<CrewWorkerSaveData, Entity>>();
             var takenWear = new HashSet<int>();   // the buildings a builder is repairing now
@@ -347,9 +373,11 @@ namespace MobileIdleBuilder
                 if (site == 0) { needTarget.Add(kv); continue; }
                 // Is the target still good for this builder? A site with work left (Build only); or a worn building the builder's mode keeps up.
                 bool isSite = left.TryGetValue(site, out float sl) && sl > 0f;
-                bool isWear = !isSite && cond.TryGetValue(site, out float cv) && cv < CrewWear.Full;
+                bool isStage = !isSite && stageOpen && site == stage.Key;
+                bool isWear = !isSite && !isStage && cond.TryGetValue(site, out float cv) && cv < CrewWear.Full;
                 bool valid = isSite ? w.buildMode != CrewWear.ModeMaintain
-                           : isWear && CrewWear.Maintains(w.buildMode, anySite);
+                           : isStage ? w.buildMode != CrewWear.ModeMaintain && !anySite   // the sites come first
+                           : isWear && CrewWear.Maintains(w.buildMode, anySite || stageOpen);
                 if (!valid) { needTarget.Add(kv); continue; }   // built, demolished, boxed in, repaired or no longer this builder's job
 
                 int spotCell = _sync.SpotCell(site);
@@ -375,6 +403,12 @@ namespace MobileIdleBuilder
                     _siteWork[site] = sw;
                     float done = CrewBuild.WorkDone(cfg, w.level, dt, atSite, w.striking);
                     if (done > 0f) left[site] = CrewBuild.Apply(left[site], done);
+                }
+                else if (isStage)
+                {
+                    stage.Heading++;
+                    if (atSite && !w.striking) { stage.Working++; stage.Rate += CrewRules.Units(cfg, w.level); }
+                    stage.WorkLeft = CrewBuild.Apply(stage.WorkLeft, CrewBuild.WorkDone(cfg, w.level, dt, atSite, w.striking));
                 }
                 else
                 {
@@ -421,11 +455,15 @@ namespace MobileIdleBuilder
                 int cx = Mathf.FloorToInt(a.Position.x), cy = Mathf.FloorToInt(a.Position.y);
                 Func<int, int, int, int, int> dist = (ax, ay, bx, by) => Distance(label, cache, ax, ay, bx, by);
                 int pickKey = 0, pickX = 0, pickY = 0;
-                bool isSite = false;
-                if (!CrewWear.Maintains(w.buildMode, open.Count > 0))
+                bool isSite = false, isStage = false;
+                if (!CrewWear.Maintains(w.buildMode, open.Count > 0 || stageOpen))
                 {
                     int idx = CrewBuild.Nearest(open, cx, cy, dist);
                     if (idx >= 0) { pickKey = open[idx].Key; pickX = open[idx].SpotX; pickY = open[idx].SpotY; isSite = true; }
+                    else if (stageOpen && dist(cx, cy, stageSpot % cache.Width, stageSpot / cache.Width) != CrewJobBoard.Unreachable)
+                    {
+                        pickKey = stage.Key; pickX = stageSpot % cache.Width; pickY = stageSpot / cache.Width; isStage = true;
+                    }
                 }
                 else
                 {
@@ -443,6 +481,7 @@ namespace MobileIdleBuilder
                         sw.Heading++;
                         _siteWork[pickKey] = sw;
                     }
+                    if (isStage) stage.Heading++;
                 }
                 else
                 {
@@ -580,6 +619,13 @@ namespace MobileIdleBuilder
                 // research no longer needs (it started meanwhile) is not kept, as for a pack.
                 long counted = LabDrop != null ? LabDrop(item, qty) : 0;
                 if (counted < qty) GameLogger.Info($"[Crew] the lab took {counted} of {qty} x item {item}: the rest is not needed.");
+                return;
+            }
+            if (b.Board.IsSite)
+            {
+                // The megastructure site holds the stage's parts in the save, not in a buffer (see CrewMegasiteSaveData).
+                if (SiteDrop != null) SiteDrop(item, qty);
+                else GameLogger.Warning($"[Crew] {qty} x item {item} was delivered to the megastructure site with nothing to keep it.");
                 return;
             }
             if (b.Board.IsPile)

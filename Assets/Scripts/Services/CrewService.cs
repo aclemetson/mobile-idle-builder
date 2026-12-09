@@ -34,6 +34,7 @@ namespace MobileIdleBuilder
         public const string LabId = "crew_lab";         // C5b: the base building research goods are hauled to
         public const string PlantId = "coal_power_plant";   // C6a: burns coal while operators staff it
         public const string PoleId = "power_pole";          // C6a: the crew world's power relay
+        public const string SiteId = CrewMegasite.SiteId;   // C11d: the megastructure site the Dyson Sphere's parts are hauled to
         const float RefreshInterval = 0.25f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -304,7 +305,7 @@ namespace MobileIdleBuilder
             var run = Run;
             if (run == null || !IsLive) return false;
             if (!TryFindBuilding(posKey / 10000, posKey % 10000, out var found) || found.PosKey != posKey) return false;
-            if (IsQuarters(found) || IdOf(found) == DockId || IdOf(found) == LabId) return false;   // the dock and the lab, like the Demon before it, are always Normal
+            if (IsQuarters(found) || IdOf(found) == DockId || IdOf(found) == LabId || IdOf(found) == SiteId) return false;   // the dock and the lab, like the Demon before it, are always Normal
             if (CrewPriorities.Set(run, posKey, p)) Changed(refresh: false);
             return true;
         }
@@ -567,7 +568,7 @@ namespace MobileIdleBuilder
             if (!CrewNavHost.Create(em, grid.Width, grid.Height, applies, rings)) return;
             CrewNavHost.Resync(em);
             _sync = new CrewAgentSync(em);
-            _hauler = new CrewHauler(em, _sync) { LabDrop = DropAtLab };
+            _hauler = new CrewHauler(em, _sync) { LabDrop = DropAtLab, SiteDrop = DropAtSite };
             _haulIn = 0f;
             _entering = true;
             _syncedVersion = -1;
@@ -672,7 +673,9 @@ namespace MobileIdleBuilder
             _heatAcc = 0f;
             var run = Run;
             if (run == null || run.crew == null || run.crew.Count == 0) return;
-            _hauler.Tick(run.crew, Config, CrewNavHost.Cache, BuildHaulBuildings(), id => SphereHold(CrewItems.Name(id)), buildDt, heatDt);
+            var stage = PrepareStage(run);
+            _hauler.Tick(run.crew, Config, CrewNavHost.Cache, BuildHaulBuildings(), id => SphereHold(CrewItems.Name(id)), buildDt, heatDt, stage);
+            if (stage != null) SettleStage(run, stage);
             if (_hauler.LastBuilt > 0)
             {
                 RefreshStaff();            // the new building is staffable and powered from now on
@@ -734,13 +737,208 @@ namespace MobileIdleBuilder
             return false;
         }
 
-        /// <summary>Items of the Dyson Sphere's current stage that are still to be made: held back from orders, loading and the spot sale.</summary>
+        /// <summary>
+        /// Parts of the Dyson Sphere still to be made: every remaining stage's cost of the item, less what the megastructure site holds. They are
+        /// never ordered, loaded or spot-sold (C5a); since C11d transporters haul the current stage's to the site (<see cref="CrewMegasite.Hold"/>).
+        /// </summary>
         public int SphereHold(string item)
         {
             var mega = MegastructureService.Instance;
             if (mega == null || !mega.IsUnlocked() || mega.IsComplete) return 0;
-            int id = CrewItems.EcsId(item);
-            return id < 0 ? 0 : mega.GetRemaining(mega.CurrentStage, id);
+            return CrewMegasite.Hold(StageBills(mega), mega.CompletedStages, CrewMegasite.Held(Run?.crewMegasite, item), item);
+        }
+
+        // ── The Dyson Sphere site (C11d) ─────────────────────────────────────
+
+        MegastructureSO _billFor;
+        List<IReadOnlyList<CrewPart>> _bills;
+
+        /// <summary>Every stage's bill of parts (item string id, quantity), cached per megastructure asset.</summary>
+        IReadOnlyList<IReadOnlyList<CrewPart>> StageBills(MegastructureService mega)
+        {
+            if (_bills != null && ReferenceEquals(_billFor, mega.Data)) return _bills;
+            _billFor = mega.Data;
+            _bills = new List<IReadOnlyList<CrewPart>>();
+            if (mega.Data?.stages != null)
+                foreach (var st in mega.Data.stages)
+                {
+                    var list = new List<CrewPart>();
+                    if (st?.costItems != null)
+                        for (int i = 0; i < st.costItems.Length; i++)
+                            if (st.costItems[i] != null) list.Add(new CrewPart { Item = st.costItems[i].id, Qty = i < st.costQuantities.Length ? st.costQuantities[i] : 0 });
+                    _bills.Add(list);
+                }
+            return _bills;
+        }
+
+        /// <summary>The current stage's bill, or null when the sphere is not going up (locked or complete).</summary>
+        IReadOnlyList<CrewPart> CurrentBill(MegastructureService mega)
+        {
+            if (mega == null || !mega.IsUnlocked() || mega.IsComplete) return null;
+            var bills = StageBills(mega);
+            int s = mega.CompletedStages;
+            return s >= 0 && s < bills.Count ? bills[s] : null;
+        }
+
+        /// <summary>Parts of <paramref name="item"/> on site (the save).</summary>
+        public int SiteHeld(string item) => CrewMegasite.Held(Run?.crewMegasite, item);
+
+        /// <summary>What a drop at the megastructure site does: the parts are added to the site's stock (the save keeps them).</summary>
+        int DropAtSite(int ecsItem, int qty)
+        {
+            var run = Run;
+            string item = CrewItems.Name(ecsItem);
+            if (run == null || item.Length == 0 || qty <= 0) return 0;
+            run.crewMegasite ??= new CrewMegasiteSaveData();
+            CrewMegasite.Add(run.crewMegasite, item, qty);
+            return qty;
+        }
+
+        /// <summary>The built megastructure site (false before one is placed, or while it is still a construction site).</summary>
+        bool FindMegasite(out Entity site, out int key)
+        {
+            site = Entity.Null; key = CrewRules.NoPost;
+            if (!EnsureWorld()) return false;
+            var em = _world.EntityManager;
+            using var entities = _buildingQuery.ToEntityArray(Allocator.Temp);
+            foreach (var e in entities)
+            {
+                var so = BuildingOf(em.GetComponentData<BuildingData>(e).BuildingType);
+                if (so == null || so.id != SiteId || em.HasComponent<UnderConstruction>(e)) continue;
+                var cell = em.GetComponentData<GridPosition>(e).Cell;
+                site = e; key = CrewRules.PosKey(cell.x, cell.y);
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>How many buildings of this id stand in the crew world (a site still being built counts): the one-per-world rule reads it.</summary>
+        public int PlacedCount(string buildingId)
+        {
+            if (!EnsureWorld() || string.IsNullOrEmpty(buildingId)) return 0;
+            var em = _world.EntityManager;
+            int n = 0;
+            using var entities = _buildingQuery.ToEntityArray(Allocator.Temp);
+            foreach (var e in entities)
+            {
+                var so = BuildingOf(em.GetComponentData<BuildingData>(e).BuildingType);
+                if (so != null && so.id == buildingId) n++;
+            }
+            return n;
+        }
+
+        readonly CrewStageJob _stage = new CrewStageJob();
+
+        /// <summary>Fills the stage job for the builders: open when the site is built and holds every part of the current stage. Null when there is nothing to build.</summary>
+        CrewStageJob PrepareStage(CurrentRunData run)
+        {
+            var mega = MegastructureService.Instance;
+            var bill = CurrentBill(mega);
+            if (bill == null || !FindMegasite(out _, out int key)) return null;
+            run.crewMegasite ??= new CrewMegasiteSaveData();
+            var cfg = Config;
+            _stage.Key = key;
+            _stage.Open = CrewMegasite.Ready(bill, SiteHeld, true);
+            _stage.WorkLeft = CrewMegasite.WorkLeft(cfg, run.crewMegasite, mega.CompletedStages);
+            return _stage;
+        }
+
+        /// <summary>Keeps the stage's work in the save and, when the builders finished it, completes the stage.</summary>
+        void SettleStage(CurrentRunData run, CrewStageJob stage)
+        {
+            if (!stage.Open) return;
+            var mega = MegastructureService.Instance;
+            if (stage.Done) { CompleteStage(run, mega); return; }
+            CrewMegasite.SetWork(run.crewMegasite, mega.CompletedStages, stage.WorkLeft);
+        }
+
+        /// <summary>
+        /// The builders finished the stage: its parts are spent at the site and <see cref="MegastructureService.CompleteStageFromCrew"/> grants it
+        /// through the same path an inventory contribution takes (reward, save, achievements, telemetry, panel). The next stage starts at a full
+        /// <c>crew_stage_build_work</c>; the builders go back to the sites and the upkeep.
+        /// </summary>
+        void CompleteStage(CurrentRunData run, MegastructureService mega)
+        {
+            var bill = CurrentBill(mega);
+            if (bill == null) return;
+            int done = mega.CompletedStages;
+            CrewMegasite.Complete(run.crewMegasite, bill, done + 1);
+            if (!mega.CompleteStageFromCrew()) return;
+            GameLogger.Info($"[Crew] the Dyson Sphere's stage {done + 1} is up.");
+            OnRosterChanged?.Invoke();
+        }
+
+        /// <summary>What the megastructure site and the panel show: the current stage's parts on site, the work left and the builders on it.</summary>
+        public struct MegasiteInfo
+        {
+            public bool   Active;        // the sphere is going up (researched, not complete)
+            public bool   SiteBuilt;     // a built site stands
+            public bool   Ready;         // every part is on site
+            public string StageName;
+            public int    StageIndex, StageCount;
+            public List<MegaPart> Parts;
+            public float  WorkLeft, Total;
+            public int    Percent;
+            public int    Heading, Working, Builders;
+            public float  Rate, SecondsLeft;
+        }
+
+        public struct MegaPart { public string Name; public int Held, Need; }
+
+        /// <summary>The current stage as the site and the panel show it. False when the sphere is not going up.</summary>
+        public bool TryGetMegasite(out MegasiteInfo info)
+        {
+            info = default;
+            var mega = MegastructureService.Instance;
+            var bill = CurrentBill(mega);
+            if (bill == null || mega.CurrentStage == null) return false;
+            var cfg = Config;
+            var run = Run;
+            info.Active = true;
+            info.SiteBuilt = EnsureWorld() && FindMegasite(out _, out int key0);
+            info.StageName = mega.CurrentStage.DisplayName;
+            info.StageIndex = mega.CompletedStages;
+            info.StageCount = mega.Data.stages.Length;
+            info.Parts = new List<MegaPart>();
+            bool all = bill.Count > 0;
+            for (int i = 0; i < bill.Count; i++)
+            {
+                int held = Mathf.Min(SiteHeld(bill[i].Item), bill[i].Qty);
+                var item = mega.CurrentStage.costItems[i];
+                info.Parts.Add(new MegaPart { Name = item != null ? item.DisplayName : bill[i].Item, Held = held, Need = bill[i].Qty });
+                if (held < bill[i].Qty) all = false;
+            }
+            info.Ready = all && info.SiteBuilt;
+            info.WorkLeft = CrewMegasite.WorkLeft(cfg, run?.crewMegasite, mega.CompletedStages);
+            info.Total = Mathf.Max(cfg.StageBuildWork, info.WorkLeft);
+            info.Percent = CrewMegasite.Percent(cfg, info.WorkLeft);
+            if (run != null) foreach (var w in run.crew) if (w.role == CrewRules.Builder) info.Builders++;
+            if (info.Ready && _hauler != null && FindMegasite(out _, out int key))
+            {
+                var sw = _hauler.WorkAt(key);
+                info.Heading = _stage.Key == key ? _stage.Heading : sw.Heading;
+                info.Working = _stage.Key == key ? _stage.Working : sw.Working;
+                info.Rate = _stage.Key == key ? _stage.Rate : sw.Rate;
+            }
+            info.SecondsLeft = info.Ready ? CrewBuild.SecondsLeft(info.WorkLeft, info.Rate) : float.PositiveInfinity;
+            return true;
+        }
+
+        /// <summary>Dev (<c>crew stage now</c>): puts the current stage's missing parts on site and finishes its work. False when there is no built site or no stage.</summary>
+        public bool DevFinishStage()
+        {
+            var run = Run;
+            var mega = MegastructureService.Instance;
+            var bill = CurrentBill(mega);
+            if (!IsLive || run == null || bill == null || !FindMegasite(out _, out _)) return false;
+            run.crewMegasite ??= new CrewMegasiteSaveData();
+            foreach (var p in bill)
+            {
+                int missing = p.Qty - SiteHeld(p.Item);
+                if (missing > 0) CrewMegasite.Add(run.crewMegasite, p.Item, missing);
+            }
+            CompleteStage(run, mega);
+            return true;
         }
 
         /// <summary>The crew products the player has unlocked (a crew recipe whose research is done), with their chain depth.</summary>
@@ -1111,6 +1309,18 @@ namespace MobileIdleBuilder
                 hb.Board.IsDock = so != null && so.id == DockId;
                 hb.Board.IsPile = so != null && so.id == PileId;
                 hb.Board.IsLab = so != null && so.id == LabId;
+                if (so != null && so.id == SiteId)
+                {
+                    // C11d: the megastructure site wants the current stage's parts, less what it holds (the board takes off what is on the way).
+                    hb.Board.IsSite = true;
+                    var bill = CurrentBill(MegastructureService.Instance);
+                    if (bill != null)
+                        foreach (var p in CrewMegasite.Remaining(bill, SiteHeld))
+                        {
+                            int ecs = CrewItems.EcsId(p.Item);
+                            if (ecs >= 0) hb.Board.SiteWants.Add(new CrewLabWant { Item = ecs, Remaining = p.Qty });
+                        }
+                }
                 if (hb.Board.IsLab)
                 {
                     hb.Board.LabMode = LabMode;
@@ -1231,6 +1441,7 @@ namespace MobileIdleBuilder
                 string role = RoleOf(em, e);
                 // C4a: with the map up, only workers standing at their post count; without it the C2c rule (all posted) holds.
                 float mult = arrived != null ? CrewRules.WorkUnits(cfg, onBuilding, role, arrived) : CrewRules.WorkUnits(cfg, onBuilding, role);
+                ApplySphereLimit(em, e, so, cfg);
                 if (em.HasComponent<CrewStaff>(e))
                 {
                     if (!Mathf.Approximately(em.GetComponentData<CrewStaff>(e).WorkMult, mult))
@@ -1241,6 +1452,27 @@ namespace MobileIdleBuilder
                 CollectPowerUser(em, e, key, mult, powerUsers);
             }
             RefreshPower(em, entities, run, cfg, arrived, powerUsers);
+        }
+
+        /// <summary>
+        /// C11d: a building making a sphere part stops at <c>crew_out_cap</c> plus the parts still needed (<see cref="CrewMegasite.OutputLimit"/>),
+        /// so the crew can build up stock for the later stages while the sphere goes up. The limit is written into its output capacity; once nothing
+        /// is needed any more a raised capacity goes back to the building's own.
+        /// </summary>
+        void ApplySphereLimit(EntityManager em, Entity e, BuildingSO so, CrewConfig cfg)
+        {
+            if (!em.HasComponent<BuildingInventoryConfig>(e) || !em.HasComponent<RecipeProcessData>(e)) return;
+            int rid = em.GetComponentData<RecipeProcessData>(e).RecipeID;
+            if (rid < 0) return;
+            _recipesById ??= BuildRecipes();
+            if (!_recipesById.TryGetValue(rid, out var r) || r.outputItem == null) return;
+            int hold = SphereHold(r.outputItem.id);
+            int normal = BuildingSO.OutputCapacityForLevel(so, Mathf.Max(1, em.GetComponentData<BuildingData>(e).StorageUpgradeLevel));
+            var c = em.GetComponentData<BuildingInventoryConfig>(e);
+            int want = hold > 0 ? CrewMegasite.OutputLimit(cfg, hold, normal) : (c.OutputCapacity > normal ? normal : c.OutputCapacity);
+            if (want == c.OutputCapacity) return;
+            c.OutputCapacity = want;
+            em.SetComponentData(e, c);
         }
 
         // ── Wear and maintenance (C6c) ───────────────────────────────────────

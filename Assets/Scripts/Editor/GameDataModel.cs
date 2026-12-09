@@ -166,6 +166,8 @@ namespace MobileIdleBuilder.Editor
         public float  crew_supply_trip                   = 300f;      // seconds between Ecosystem supply trucks (C11c)
         public int    crew_supply_batch                  = 10;        // Ecosystems one supply truck brings at most (C11c)
         public float  crew_supply_price                  = 1f;        // x the Ecosystem's money_value per Ecosystem, charged on arrival (C11c)
+        public float  crew_stage_build_work              = 1800f;     // builder-seconds a Dyson Sphere stage takes once its parts are on site (C11d)
+        public int    crew_out_cap                       = 20;        // output stock a sphere-part maker stops at, plus the parts still needed (C11d)
         public float  building_purchase_multiplier_t1       = 1.5f;
         public float  building_purchase_multiplier_t2       = 1.4f;
         public float  building_purchase_multiplier_t3_plus  = 1.3f;
@@ -446,6 +448,7 @@ namespace MobileIdleBuilder.Editor
         public int                    entropy_cost               = 0;
         public int                    money_cost                 = 0;      // $ in the crew world (scripts/crew_money.py)
         public string                 crew_role                  = "";     // C5a: the role that staffs it when it has no recipe (the truck dock: loader)
+        public bool                   one_per_world              = false;  // C11d: only one may stand in its world (the megastructure site)
         public bool                   base_only                  = false;  // C5a: a base building: placed from site data, not in the build menu, never moved or demolished
         public int                    base_max_output_items      = 0;
         public int                    base_max_input_items_per_slot = 0;

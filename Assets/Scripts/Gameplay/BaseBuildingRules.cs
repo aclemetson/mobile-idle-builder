@@ -61,11 +61,15 @@ namespace MobileIdleBuilder
 
         /// <summary>Demolishing: refused for a base-only building and for the base instance of a buildable one (the first power plant).</summary>
         public static bool CanRemoveAt(BuildingSO building, int x, int y, IReadOnlyList<SiteBaseBuilding> wanted) =>
-            CanRemove(building) && !IsBaseInstance(building, x, y, wanted);
+            CanRemove(building) && !IsBaseInstance(building, x, y, wanted) && !StageLocked(building);
 
         /// <summary>Moving: refused for a base-only building and for the base instance of a buildable one (the first power plant).</summary>
         public static bool CanMoveAt(BuildingSO building, int x, int y, IReadOnlyList<SiteBaseBuilding> wanted) =>
-            CanMove(building) && !IsBaseInstance(building, x, y, wanted);
+            CanMove(building) && !IsBaseInstance(building, x, y, wanted) && !StageLocked(building);
+
+        /// <summary>C11d: the megastructure site can't be moved or demolished once a stage of the Dyson Sphere is up (<see cref="CrewMegasite.Locked"/>).</summary>
+        public static bool StageLocked(BuildingSO building) =>
+            building != null && CrewMegasite.Locked(building.id, MegastructureService.Instance != null ? MegastructureService.Instance.CompletedStages : 0);
 
         /// <summary>The active site's base buildings (empty when there is none).</summary>
         public static IReadOnlyList<SiteBaseBuilding> ActiveSiteBase()
@@ -77,7 +81,8 @@ namespace MobileIdleBuilder
 
         /// <summary>The refusal shown when the player tries to move or demolish a base building.</summary>
         public static string RefusalText(BuildingSO building = null) =>
-            building != null && building.id == CrewService.LabId ? Loc.Ui("The research lab can't be moved or removed.")
+            building != null && building.id == CrewMegasite.SiteId ? Loc.Ui("The megastructure site can't be moved or removed once a stage is up.")
+          : building != null && building.id == CrewService.LabId ? Loc.Ui("The research lab can't be moved or removed.")
           : building != null && building.id == CrewService.PlantId ? Loc.Ui("The first coal power plant can't be moved or removed.")
                                                                    : Loc.Ui("The truck dock can't be moved or removed.");
     }

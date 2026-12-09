@@ -123,6 +123,8 @@ namespace MobileIdleBuilder
         public string crewRole = "";        // C5a: the crew role that staffs it when it has no recipe (the truck dock: loader)
         [Tooltip("C5a: a base building (the truck dock): placed from the site's baseBuildings, left out of the build menu, never moved or demolished.")]
         public bool baseOnly;
+        [Tooltip("C11d: only one may stand in its world (the Dyson Sphere's megastructure site).")]
+        public bool onePerWorld;
 
         [Header("Buffers")]
         public int baseMaxOutputItems;      // max items in output buffer before production stalls (0 = no limit)

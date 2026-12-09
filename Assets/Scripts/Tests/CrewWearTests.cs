@@ -131,12 +131,12 @@ namespace MobileIdleBuilder.Tests
         [Test]
         public void Wears_EveryCrewBuildingInTheDatabaseIsSortedOneWayOrTheOther()
         {
-            // A crew building is exempt only when it has no crew role and no power class: the four ids, and nothing else.
+            // A crew building is exempt only when it has no crew role and no power class: the five ids, and nothing else.
             var crew = Resources.Load<BuildingDatabaseSO>("BuildingDatabase").allBuildings
                 .Where(b => b != null && b.world == WorldGate.Engineering).ToList();
-            Assert.AreEqual(16, crew.Count, "the crew world's 16 buildings (a new one needs a decision here)");
+            Assert.AreEqual(17, crew.Count, "the crew world's 17 buildings (a new one needs a decision here)");
             Assert.AreEqual(12, crew.Count(b => CrewWear.Wears(b.id)), "C11c: the Assembly Line, Clean Room and Antimatter Lab wear");
-            CollectionAssert.AreEquivalent(new[] { "power_pole", "storage_pile", "crew_quarters", "crew_lab" }, crew.Where(b => !CrewWear.Wears(b.id)).Select(b => b.id));
+            CollectionAssert.AreEquivalent(new[] { "power_pole", "storage_pile", "crew_quarters", "crew_lab", "megastructure_site" }, crew.Where(b => !CrewWear.Wears(b.id)).Select(b => b.id));
         }
 
         [Test]

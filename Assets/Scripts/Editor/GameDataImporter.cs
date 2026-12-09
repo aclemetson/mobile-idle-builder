@@ -362,6 +362,8 @@ namespace MobileIdleBuilder.Editor
             so.crewSupplyTrip                     = data.crew_supply_trip;
             so.crewSupplyBatch                    = data.crew_supply_batch;
             so.crewSupplyPrice                    = data.crew_supply_price;
+            so.crewStageBuildWork                 = data.crew_stage_build_work;
+            so.crewOutCap                         = data.crew_out_cap;
             so.crewRoles                          = (roles ?? new List<CrewRoleJson>())
                 .Select(r => new CrewRoleDef { id = r.id, salary = r.salary, hireable = r.hireable }).ToArray();
             so.buildingPurchaseMultiplierT1       = data.building_purchase_multiplier_t1;
@@ -629,6 +631,7 @@ namespace MobileIdleBuilder.Editor
             so.moneyCost                  = data.money_cost;
             so.crewRole                   = data.crew_role ?? "";
             so.baseOnly                   = data.base_only;
+            so.onePerWorld                = data.one_per_world;
             so.baseMaxOutputItems         = data.base_max_output_items;
             so.baseMaxInputItemsPerSlot   = data.base_max_input_items_per_slot;
             so.availableFromStart         = data.available_from_start;

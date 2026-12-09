@@ -38,7 +38,7 @@ namespace MobileIdleBuilder
         /// </summary>
         public static bool Wears(string buildingId) =>
             !string.IsNullOrEmpty(buildingId) && buildingId != CrewService.QuartersId && buildingId != CrewService.PoleId
-            && buildingId != CrewService.PileId && buildingId != CrewService.LabId;   // no crew role and no power class: they relay, store, house or take goods
+            && buildingId != CrewService.PileId && buildingId != CrewService.LabId && buildingId != CrewService.SiteId;   // no crew role and no power class: they relay, store, house or take goods
 
         /// <summary>The wear reduction a research total gives, kept to 0..1 (three steps of 0.2 add to 0.6, not compounded).</summary>
         public static float Reduction(float researchTotal) => Math.Min(1f, Math.Max(0f, researchTotal));

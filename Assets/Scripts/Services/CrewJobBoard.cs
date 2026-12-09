@@ -39,6 +39,8 @@ namespace MobileIdleBuilder
         public CrewLabMode LabMode;           // IsLab: Auto, Now or Hold
         public double LabMoney, LabPayroll;   // IsLab: the money held and the payroll, for the Auto rule
         public readonly List<CrewLabWant> LabWants = new List<CrewLabWant>();   // IsLab: what the available research still lacks
+        public bool IsSite;                   // C11d: the Dyson Sphere's megastructure site: wants the current stage's parts (SiteWants) at PrioSite, never a source
+        public readonly List<CrewLabWant> SiteWants = new List<CrewLabWant>();   // IsSite: what the current stage still lacks at the site (Item = ECS id, Remaining = quantity less what the site holds)
         public bool UnderConstruction;        // C6b: a construction site: nothing is hauled to or from it, it has no needs (see CrewJobBoard.Built)
         public bool  Wears;                   // C6c: a built building that wears (CrewWear.Wears): a builder on Maintain may repair it
         public float Condition = 100f;       // Wears: its condition, 0-100 (CrewCondition; 100 until it has one)
@@ -47,7 +49,7 @@ namespace MobileIdleBuilder
         public bool Running;                  // at least one worker of the building's role is posted on it
         public int  OutputCapacity;
         public CrewPriority Priority;         // C4c; the Demon is always Normal whatever this says (see EffectivePriority)
-        public CrewPriority EffectivePriority => IsDemon || IsDock || IsLab ? CrewPriority.Normal : Priority;   // the Demon, the dock and the lab are always Normal
+        public CrewPriority EffectivePriority => IsDemon || IsDock || IsLab || IsSite ? CrewPriority.Normal : Priority;   // the Demon, the dock and the lab are always Normal
         public readonly List<CrewBoardInput> Inputs = new List<CrewBoardInput>();
         public readonly Dictionary<int, int> Out      = new Dictionary<int, int>();   // item -> quantity in the output buffer (the dock's: unloaded supply items, C11c)
         public readonly Dictionary<int, int> Outgoing = new Dictionary<int, int>();   // reserved to leave (not picked up yet)
@@ -100,7 +102,7 @@ namespace MobileIdleBuilder
     /// </summary>
     public static class CrewJobBoard
     {
-        public const int PrioLab = 0, PrioCoal = 2, PrioInput = 3, PrioOrder = 4, PrioSurplus = 5;   // EngSim's priority numbers (the build site is the builders' job, see CrewBuild)
+        public const int PrioLab = 0, PrioSite = 1, PrioCoal = 2, PrioInput = 3, PrioOrder = 4, PrioSurplus = 5;   // EngSim's priority numbers (the build site is the builders' job, see CrewBuild)
         public const int Unreachable = int.MaxValue;
 
         /// <summary>Items a worker of <paramref name="level"/> carries per trip.</summary>
@@ -121,6 +123,7 @@ namespace MobileIdleBuilder
             public int OnTheWay;    // reserved to arrive
             public bool IsOrder;    // C5a: a waiting truck's order at the dock (the Jobs view's truck badge)
         public bool IsLab;      // C5b: research goods wanted at the lab (the Jobs view's lab badge)
+            public bool IsSite;     // C11d: a Dyson Sphere part wanted at the megastructure site (the Jobs view's Sphere badge)
             public bool IsCoal;     // C6a: coal wanted at a power plant (the Jobs view's coal badge)
             public bool IsHot;      // C7: the building needs the item hot (only furnaces supply it)
             public bool TooFar;     // C7: IsHot and no furnace is within a level-1 transporter's hot range
@@ -159,6 +162,17 @@ namespace MobileIdleBuilder
                     if (qty > 0) needs.Add(new Need { To = b, Item = w.Item, Qty = qty, Priority = PrioLab, Order = order++ });
                 }
             }
+            // C11d: the megastructure site wants the current stage's parts right after the lab goods (EngSim: PrioSite), before coal and inputs.
+            // It has no workers: the builders put the stage up once everything is there.
+            foreach (var b in buildings)
+            {
+                if (!b.IsSite || !b.HasSpot) continue;
+                foreach (var w in b.SiteWants)
+                {
+                    int qty = w.Remaining - Get(incoming, b.Key, w.Item);
+                    if (qty > 0) needs.Add(new Need { To = b, Item = w.Item, Qty = qty, Priority = PrioSite, Order = order++ });
+                }
+            }
             // A staffed power plant keeps CrewPower.CoalStock coal (EngSim: PrioCoal), after the lab goods and before the building inputs.
             foreach (var b in buildings)
             {
@@ -168,7 +182,7 @@ namespace MobileIdleBuilder
             }
             foreach (var b in buildings)
             {
-                if (b.IsDemon || b.IsLab || b.IsPlant || !b.Running || !b.HasSpot || b.EffectivePriority == CrewPriority.Off) continue;
+                if (b.IsDemon || b.IsLab || b.IsSite || b.IsPlant || !b.Running || !b.HasSpot || b.EffectivePriority == CrewPriority.Off) continue;
                 foreach (var inp in b.Inputs)
                 {
                     int qty = Math.Max(cfg.BufferUnits, inp.RecipeQty * 2) - inp.Have - Get(incoming, b.Key, inp.Item);
@@ -209,7 +223,7 @@ namespace MobileIdleBuilder
             foreach (var n in BuildNeeds(buildings, cfg, incoming))
                 list.Add(new OpenNeed
                 {
-                    Dest = n.To, Item = n.Item, Wanted = n.Qty, OnTheWay = Get(incoming, n.To.Key, n.Item), IsOrder = n.Priority == PrioOrder, IsLab = n.Priority == PrioLab, IsCoal = n.Priority == PrioCoal,
+                    Dest = n.To, Item = n.Item, Wanted = n.Qty, OnTheWay = Get(incoming, n.To.Key, n.Item), IsOrder = n.Priority == PrioOrder, IsLab = n.Priority == PrioLab, IsSite = n.Priority == PrioSite, IsCoal = n.Priority == PrioCoal,
                     IsHot = n.Hot, TooFar = n.Hot && !FurnaceInRange(buildings, n.To, cfg, dist),
                 });
             return list;
@@ -295,7 +309,7 @@ namespace MobileIdleBuilder
             foreach (var b in origins)
             {
                 if (pool.Count == 0) break;
-                if (b.IsDemon || b.IsDock || b.IsPile || b.IsLab || !b.HasSpot || b.Out.Count == 0 || b.EffectivePriority == CrewPriority.Off) continue;
+                if (b.IsDemon || b.IsDock || b.IsPile || b.IsLab || b.IsSite || !b.HasSpot || b.Out.Count == 0 || b.EffectivePriority == CrewPriority.Off) continue;
                 var items = new List<int>(b.Out.Keys);
                 items.Sort();
                 foreach (int item in items)
@@ -403,7 +417,7 @@ namespace MobileIdleBuilder
             {
                 // C11c: the dock is a source only for what sits in its output buffer: the supply truck's Ecosystems (the loaders unload them there).
                 // Its input buffer, the trucks' stock, is not in Out, so it is never taken from.
-                if (b == to || b.IsDemon || b.IsLab || !b.HasSpot || b.EffectivePriority == CrewPriority.Off) continue;
+                if (b == to || b.IsDemon || b.IsLab || b.IsSite || !b.HasSpot || b.EffectivePriority == CrewPriority.Off) continue;
                 if (hot && !b.IsFurnace) continue;   // C7: a hot input is only taken from a furnace (a pile's or the dock's stock is cold)
                 if (Free(b, outgoing, item) <= 0) continue;
                 int d = dist(b.SpotX, b.SpotY, to.SpotX, to.SpotY);

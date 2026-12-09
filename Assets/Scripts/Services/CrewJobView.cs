@@ -33,6 +33,8 @@ namespace MobileIdleBuilder
             public bool IsOrder;
             /// <summary>C5b: research goods wanted at the lab (shown with a lab badge).</summary>
             public bool IsLab;
+            /// <summary>C11d: a Dyson Sphere part wanted at the megastructure site (shown with a Sphere badge).</summary>
+            public bool IsSite;
             /// <summary>C6a: coal wanted at a power plant (shown with a coal badge).</summary>
             public bool IsCoal;
             /// <summary>C7: the building needs the item hot and no furnace is near enough for a level-1 transporter to arrive hot.</summary>
@@ -43,6 +45,7 @@ namespace MobileIdleBuilder
             public string TruckBadge => Loc.Ui("Truck");
             public string LabBadge => Loc.Ui("Lab");
             public string CoalBadge => Loc.Ui("Coal");
+            public string SiteBadge => Loc.Ui("Sphere");
         }
 
         public sealed class MovingRow
@@ -106,7 +109,7 @@ namespace MobileIdleBuilder
                 m.Waiting.Add(new WaitingRow
                 {
                     Building = n.Dest.Key, BuildingName = buildingName(n.Dest.Key), Priority = n.Dest.EffectivePriority,
-                    Item = n.Item, ItemName = itemName(n.Item), Wanted = n.Wanted, OnTheWay = n.OnTheWay, IsOrder = n.IsOrder, IsLab = n.IsLab, IsCoal = n.IsCoal, TooFar = n.TooFar,
+                    Item = n.Item, ItemName = itemName(n.Item), Wanted = n.Wanted, OnTheWay = n.OnTheWay, IsOrder = n.IsOrder, IsLab = n.IsLab, IsSite = n.IsSite, IsCoal = n.IsCoal, TooFar = n.TooFar,
                 });
             }
 

@@ -165,6 +165,15 @@ namespace MobileIdleBuilder
             reward.AddToClassList("upgrade-row-desc");
             container.Add(reward);
 
+            // C11d: in the crew world nothing is contributed from an inventory: the crew hauls the parts to the megastructure site and builds the stage.
+            var crew = CrewService.Instance;
+            if (crew != null && crew.IsLive)
+            {
+                BuildCrewStage(container, crew);
+                _list.Add(container);
+                return;
+            }
+
             int items = stage.costItems?.Length ?? 0;
             for (int i = 0; i < items; i++)
             {
@@ -218,6 +227,62 @@ namespace MobileIdleBuilder
             }
 
             _list.Add(container);
+        }
+
+        // The crew world's stage: each part on site against what it needs, the stage's build progress and the hauling line.
+        private void BuildCrewStage(VisualElement container, CrewService crew)
+        {
+            var hint = new Label(CrewText.MegaHauled);
+            hint.AddToClassList("upgrade-row-desc");
+            hint.style.whiteSpace = WhiteSpace.Normal;
+            container.Add(hint);
+
+            if (!crew.TryGetMegasite(out var m)) return;
+            foreach (var part in m.Parts)
+            {
+                var itemRow = new VisualElement();
+                itemRow.AddToClassList("megastructure-item-row");
+                var nameLabel = new Label(CrewText.MegaPartText(part.Name, part.Held, part.Need));
+                nameLabel.AddToClassList("upgrade-row-desc");
+                itemRow.Add(nameLabel);
+                itemRow.Add(ProgressBar(part.Need > 0 ? Mathf.Clamp01((float)part.Held / part.Need) : 1f));
+                container.Add(itemRow);
+            }
+
+            var work = new VisualElement();
+            work.AddToClassList("megastructure-item-row");
+            string line = !m.SiteBuilt ? CrewText.MegaNeedsSite : m.Ready ? CrewText.MegaWorkText(m.Percent) : CrewText.MegaWaitingForParts;
+            var workLabel = new Label(line);
+            workLabel.AddToClassList("upgrade-row-desc");
+            workLabel.style.whiteSpace = WhiteSpace.Normal;
+            work.Add(workLabel);
+            if (m.Ready) work.Add(ProgressBar(CrewMegasite.Fraction(crew.Config, m.WorkLeft)));
+            container.Add(work);
+        }
+
+        private static VisualElement ProgressBar(float ratio)
+        {
+            var bar = new VisualElement();
+            bar.AddToClassList("ach-progress-bar");
+            var fill = new VisualElement();
+            fill.AddToClassList("ach-progress-fill");
+            fill.style.width = new StyleLength(new Length(Mathf.Clamp01(ratio) * 100f, LengthUnit.Percent));
+            bar.Add(fill);
+            return bar;
+        }
+
+        // The crew's hauling and building change the panel without MegastructureService firing: refresh it now and then while it is open.
+        float _nextLive;
+
+        void Update()
+        {
+            if (_panel == null || _list == null || Time.unscaledTime < _nextLive) return;
+            _nextLive = Time.unscaledTime + 1.5f;
+            var crew = CrewService.Instance;
+            if (crew == null || !crew.IsLive || _panel.resolvedStyle.display == DisplayStyle.None || !_panel.visible) return;
+            var offset = _list.scrollOffset;
+            Refresh();
+            _list.scrollOffset = offset;
         }
 
         private void Contribute(int itemId, int qty)
