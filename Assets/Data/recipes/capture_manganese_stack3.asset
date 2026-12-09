@@ -44,6 +44,7 @@ MonoBehaviour:
   minStack: 3
   crewRole: 
   crewPower: 0
+  crewHotInput: 0
   powerCostIsDynamic: 0
   fixedPowerCostEV: 125
   validBuildings:

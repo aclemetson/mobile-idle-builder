@@ -21,6 +21,8 @@ namespace MobileIdleBuilder
         public int    OutputQty = 1;
         public string[] InputItems = Array.Empty<string>();
         public int[]    InputQty   = Array.Empty<int>();
+        public bool[]   InputHot   = Array.Empty<bool>();    // C7: input k is taken hot (a hot-input recipe and a crew_hot item); empty = none
+        public bool     OutputHot;                           // C7: it makes a hot item (a furnace)
         public float  CraftsPerSecond;                       // crafts a second at full speed with one unit of staff (collectors: items a second)
         public int    PowerClass;                            // recipe crew_power: 0 none, 1-3
         public float  Condition = CrewWear.Full;             // 0-100
@@ -63,7 +65,8 @@ namespace MobileIdleBuilder
         public double OrderPerSecond;       // $/s from truck orders
         public double SpotPerSecond;        // $/s from surplus sold at the spot rate
         public bool   Striking;             // net <= 0: earns nothing and owes nothing
-        public string Limit = "none";       // none, transport, loading, orders, strike
+        public string Limit = "none";       // none, transport, loading, orders, strike, heat
+        public int    HotBlocked;           // C7: buildings that get nothing because no furnace is within the hot range
         public float  TransportScale = 1f;  // 1 = transporters keep up, below 1 every flow is scaled down by it
         public float  LoadRate;             // items a second the dock's loaders load
         public int    Bays;
@@ -132,6 +135,12 @@ namespace MobileIdleBuilder
             // Full-rate capacity (no power limit yet): crafts a second of each producer.
             var cap = new double[n];
             for (int i = 0; i < n; i++) cap[i] = Capacity(bs[i], units[i], inp.GlobalSpeed, 1f);
+
+            // Heat (C7): a hot-input building gets nothing from a furnace farther than a load can be walked hot at the transporters' average level.
+            var hotBlocked = HotBlocked(cfg, roster, bs, cap);
+            for (int i = 0; i < n; i++)
+                if (hotBlocked[i]) { cap[i] = 0d; res.HotBlocked++; }
+            if (res.HotBlocked > 0) res.Limit = "heat";
             var crafts = Flow(bs, cap, inp.OutputMult);
 
             // Power: a network's ratio from what its plants make and what the working buildings draw. Working = it crafts in the first pass.
@@ -140,7 +149,7 @@ namespace MobileIdleBuilder
             if (anyPower)
             {
                 var ratio = PowerRatios(cfg, bs, units, crafts, roster, onBuilding);
-                for (int i = 0; i < n; i++) cap[i] = Capacity(bs[i], units[i], inp.GlobalSpeed, ratio[i]);
+                for (int i = 0; i < n; i++) cap[i] = hotBlocked[i] ? 0d : Capacity(bs[i], units[i], inp.GlobalSpeed, ratio[i]);
                 crafts = Flow(bs, cap, inp.OutputMult);
             }
 
@@ -272,6 +281,47 @@ namespace MobileIdleBuilder
             }
             else res.MoneyPerSecond = net;
             return res;
+        }
+
+        // ── Heat (C7) ────────────────────────────────────────────────────────
+
+        /// <summary>
+        /// The tiles a hot load can be carried at the transporters' average level (<c>crew_haul_speed</c> x the level units x <c>crew_heat_seconds</c>;
+        /// level 1 when nobody is hired). Manhattan centre to centre, as the transport rule measures a trip.
+        /// </summary>
+        public static float HotRange(CrewConfig cfg, IReadOnlyList<CrewWorkerSaveData> roster)
+        {
+            double sum = 0d; int count = 0;
+            if (roster != null)
+                foreach (var w in roster)
+                    if (w != null && w.role == CrewRules.Transporter && !w.striking) { sum += w.level; count++; }
+            int level = count > 0 ? (int)Math.Round(sum / count, MidpointRounding.AwayFromZero) : 1;
+            return CrewHeat.HotRange(cfg, Math.Max(1, level));
+        }
+
+        // A building with a hot input is blocked when, for one of them, no working furnace of that item is within the hot range.
+        static bool[] HotBlocked(CrewConfig cfg, IReadOnlyList<CrewWorkerSaveData> roster, List<CrewIdleBuilding> bs, double[] cap)
+        {
+            var blocked = new bool[bs.Count];
+            float range = HotRange(cfg, roster);
+            for (int i = 0; i < bs.Count; i++)
+            {
+                var b = bs[i];
+                if (cap[i] <= 0d || b.InputHot == null) continue;
+                for (int k = 0; k < b.InputItems.Length && k < b.InputHot.Length && !blocked[i]; k++)
+                {
+                    if (!b.InputHot[k]) continue;
+                    bool near = false;
+                    for (int p = 0; p < bs.Count && !near; p++)
+                    {
+                        var pb = bs[p];
+                        if (p == i || !pb.OutputHot || pb.OutputItem != b.InputItems[k] || cap[p] <= 0d) continue;
+                        near = Dist(pb, b) < range;
+                    }
+                    blocked[i] = !near;
+                }
+            }
+            return blocked;
         }
 
         // ── Capacity and chain ───────────────────────────────────────────────

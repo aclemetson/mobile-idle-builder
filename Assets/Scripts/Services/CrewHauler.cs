@@ -14,6 +14,7 @@ namespace MobileIdleBuilder
         static Dictionary<string, int> _byName;
         static Dictionary<int, string> _byEcs;
         static Dictionary<string, ItemSO> _so;
+        static HashSet<int> _hot;
 
         static void Load()
         {
@@ -21,13 +22,29 @@ namespace MobileIdleBuilder
             _byName = new Dictionary<string, int>();
             _byEcs = new Dictionary<int, string>();
             _so = new Dictionary<string, ItemSO>();
+            _hot = new HashSet<int>();
             foreach (var it in Resources.LoadAll<ItemSO>("Items"))
             {
                 if (it == null || string.IsNullOrEmpty(it.id)) continue;
                 _byName[it.id] = it.itemId;
                 _byEcs[it.itemId] = it.id;
                 _so[it.id] = it;
+                if (it.crewHot) _hot.Add(it.itemId);
             }
+        }
+
+        /// <summary>C7: true when the item leaves a furnace hot (<c>crew_hot</c>), by ECS item id.</summary>
+        public static bool IsHotEcs(int ecsId)
+        {
+            Load();
+            return _hot.Contains(ecsId);
+        }
+
+        /// <summary>C7: true when the item leaves a furnace hot (<c>crew_hot</c>), by string id.</summary>
+        public static bool IsHot(string id)
+        {
+            Load();
+            return !string.IsNullOrEmpty(id) && _so.TryGetValue(id, out var it) && it.crewHot;
         }
 
         /// <summary>An item's crew-world worth in $ (<c>money_value</c>), 0 when unknown.</summary>
@@ -59,7 +76,7 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>Forgets the cache (tests that change the items).</summary>
-        public static void Reset() { _byName = null; _byEcs = null; _so = null; }
+        public static void Reset() { _byName = null; _byEcs = null; _so = null; _hot = null; }
     }
 
     /// <summary>A crew-world building for the hauler: the ECS entity (pickup and drop go through its buffers) and the board's snapshot of it.</summary>
@@ -145,6 +162,11 @@ namespace MobileIdleBuilder
         readonly EntityManager _em;
         readonly CrewAgentSync _sync;
         CrewConfig _cfg = CrewConfig.Default;
+        float _heatDt;                                                                       // C7: real seconds the carried loads cool by this tick
+        readonly Dictionary<int, int> _refusedCold = new Dictionary<int, int>();             // C7: loads each hot-input building refused cold (this session)
+
+        /// <summary>C7: how many loads the hot-input building anchored at <paramref name="key"/> refused because they had gone cold (this session).</summary>
+        public int RefusedCold(int key) => _refusedCold.TryGetValue(key, out int n) ? n : 0;
 
         /// <summary>
         /// C5b: what a drop at the lab does: (ECS item id, quantity) to the research deliveries, returning how many counted.
@@ -181,9 +203,10 @@ namespace MobileIdleBuilder
 
         /// <summary>Runs one tick. Returns how many jobs the board started. <paramref name="hold"/> gives the sphere parts held back from surplus (C5a).</summary>
         public int Tick(IReadOnlyList<CrewWorkerSaveData> roster, CrewConfig cfg, CrewFlowFieldCache cache, IReadOnlyList<CrewHaulBuilding> buildings,
-                        Func<int, int> hold = null, float buildDt = 0f)
+                        Func<int, int> hold = null, float buildDt = 0f, float heatDt = 0f)
         {
             LastStarted = 0;
+            _heatDt = Math.Max(0f, heatDt);
             LastBuilt = 0;
             if (roster == null || cache == null) return 0;
             _cfg = cfg ?? CrewConfig.Default;
@@ -219,7 +242,7 @@ namespace MobileIdleBuilder
                     continue;
                 }
                 agentOf[w.id] = entity;
-                if (h.Phase != CrewHaulPhase.None) Work(entity, ref a, ref h, byKey, label, cache);
+                if (h.Phase != CrewHaulPhase.None) Work(entity, ref a, ref h, byKey, label, cache, w.level);
                 Mirror(w, h);
                 if (h.Phase == CrewHaulPhase.None && a.State != CrewAgentState.Confused)
                 {
@@ -253,7 +276,9 @@ namespace MobileIdleBuilder
                 var a = _em.GetComponentData<CrewAgent>(entity);
                 int spot = _sync.SpotCell(p.Source);
                 if (spot < 0) continue;
-                GoTo(ref a, spot, cache, cfg);
+                int level = 1;
+                foreach (var w in roster) if (w.id == p.WorkerId) { level = w.level; break; }
+                GoTo(ref a, spot, cache, cfg, CrewHeat.WalkSpeed(cfg, level));
                 _em.SetComponentData(entity, a);
                 _em.SetComponentData(entity, h);
                 foreach (var w in roster) if (w.id == p.WorkerId) Mirror(w, h);
@@ -446,8 +471,13 @@ namespace MobileIdleBuilder
 
         // ── One active haul ──────────────────────────────────────────────────
 
-        void Work(Entity entity, ref CrewAgent a, ref CrewHaul h, Dictionary<int, CrewHaulBuilding> byKey, int[] label, CrewFlowFieldCache cache)
+        void Work(Entity entity, ref CrewAgent a, ref CrewHaul h, Dictionary<int, CrewHaulBuilding> byKey, int[] label, CrewFlowFieldCache cache, int level)
         {
+            if (h.Phase == CrewHaulPhase.ToDest && h.Heat > 0f && _heatDt > 0f)
+            {
+                h.Heat = CrewHeat.Cool(h.Heat, _heatDt);   // C7: the load cools while it is carried
+                _em.SetComponentData(entity, h);
+            }
             int stopKey = h.Phase == CrewHaulPhase.ToSource ? h.Source : h.Dest;
             int spot = _sync.SpotCell(stopKey);
             if (!byKey.TryGetValue(stopKey, out var stop) || spot < 0)
@@ -459,7 +489,7 @@ namespace MobileIdleBuilder
             if (dest != spot)
             {
                 // The stop's work spot moved (a building went up beside it): walk to the new one.
-                GoTo(ref a, spot, cache, _cfg);
+                GoTo(ref a, spot, cache, _cfg, CrewHeat.WalkSpeed(_cfg, level));
                 _em.SetComponentData(entity, a);
                 return;
             }
@@ -484,6 +514,7 @@ namespace MobileIdleBuilder
                 if (q <= 0) { Finish(entity, ref a, ref h, cache); return; }   // somebody took it: the job is void
                 stop.Board.Out[h.Item] = Math.Max(0, have - q);
                 h.Carried = q;
+                h.Heat = CrewHeat.StartHeat(_cfg, CrewItems.IsHotEcs(h.Item), stop.Board.IsFurnace);   // C7: hot metal leaves a furnace with its heat
                 h.Phase = CrewHaulPhase.ToDest;
                 int toSpot = _sync.SpotCell(h.Dest);
                 if (!byKey.ContainsKey(h.Dest) || toSpot < 0)
@@ -491,15 +522,51 @@ namespace MobileIdleBuilder
                     AbandonJob(entity, ref a, ref h, byKey, label, cache);
                     return;
                 }
-                GoTo(ref a, toSpot, cache, _cfg);
+                GoTo(ref a, toSpot, cache, _cfg, CrewHeat.WalkSpeed(_cfg, level));
                 _em.SetComponentData(entity, a);
                 _em.SetComponentData(entity, h);
             }
             else
             {
+                if (!CrewHeat.Accepts(stop.Board.NeedsHot(h.Item), CrewItems.IsHotEcs(h.Item), h.Heat))
+                {
+                    RefuseCold(entity, ref a, ref h, stop, byKey, label, cache, level);   // C7: it went cold on the way
+                    return;
+                }
                 Deliver(stop, h.Item, h.Carried);
                 Finish(entity, ref a, ref h, cache);
             }
+        }
+
+        // C7: a hot-input building refuses a load that went cold. The transporter takes it on as surplus (the nearest pile with room, else the
+        // dock, the C5a rule) and the need stays open (the reservation follows the haul's destination). With nowhere to put it the load goes back
+        // into the source's output.
+        void RefuseCold(Entity entity, ref CrewAgent a, ref CrewHaul h, CrewHaulBuilding mill, Dictionary<int, CrewHaulBuilding> byKey, int[] label, CrewFlowFieldCache cache, int level)
+        {
+            _refusedCold[mill.Board.Key] = RefusedCold(mill.Board.Key) + 1;
+            int cx = Mathf.FloorToInt(a.Position.x), cy = Mathf.FloorToInt(a.Position.y);
+            var boards = new List<CrewBoardBuilding>(byKey.Count);
+            foreach (var b in byKey.Values) boards.Add(b.Board);
+            var from = new CrewBoardBuilding { SpotX = cx, SpotY = cy };
+            var sink = CrewJobBoard.RefusedSink(boards, from, h.Carried, (ax, ay, bx, by) => Distance(label, cache, ax, ay, bx, by));
+            int sinkSpot = sink != null ? _sync.SpotCell(sink.Key) : -1;
+            if (sink != null && sinkSpot >= 0 && byKey.TryGetValue(sink.Key, out var sinkBuilding) && sinkBuilding != mill)
+            {
+                GameLogger.Info($"[Crew] {h.Carried} x {CrewItems.Name(h.Item)} went cold on the way to ({mill.Board.Key / 10000}, {mill.Board.Key % 10000}): refused, taken to surplus.");
+                h.Dest = sink.Key;
+                h.Heat = 0f;
+                GoTo(ref a, sinkSpot, cache, _cfg, CrewHeat.WalkSpeed(_cfg, level));
+                _em.SetComponentData(entity, a);
+                _em.SetComponentData(entity, h);
+                return;
+            }
+            if (byKey.TryGetValue(h.Source, out var src) && _em.HasBuffer<BuildingOutputSlot>(src.Entity))
+            {
+                SlotBufferUtils.AddToOutputBuffer(_em.GetBuffer<BuildingOutputSlot>(src.Entity), h.Item, h.Carried);
+                src.Board.Out[h.Item] = (src.Board.Out.TryGetValue(h.Item, out int q) ? q : 0) + h.Carried;
+            }
+            else GameLogger.Warning($"[Crew] a cold load of {h.Carried} x item {h.Item} was lost: nothing could take it.");
+            Finish(entity, ref a, ref h, cache);
         }
 
         // Puts items into a building: a storage pile's output buffer (its stock, which is a source again), the dock's intake, or a
@@ -546,7 +613,8 @@ namespace MobileIdleBuilder
                 int cx = Mathf.FloorToInt(a.Position.x), cy = Mathf.FloorToInt(a.Position.y);
                 int destSpot = _sync.SpotCell(h.Dest);
                 bool destReachable = byKey.TryGetValue(h.Dest, out var dst) && destSpot >= 0
-                                     && Distance(label, cache, cx, cy, destSpot % cache.Width, destSpot / cache.Width) != CrewJobBoard.Unreachable;
+                                     && Distance(label, cache, cx, cy, destSpot % cache.Width, destSpot / cache.Width) != CrewJobBoard.Unreachable
+                                     && CrewHeat.Accepts(dst.Board.NeedsHot(h.Item), CrewItems.IsHotEcs(h.Item), h.Heat);   // C7: a cold load is not left at a hot-input building
                 if (destReachable) Deliver(dst, h.Item, h.Carried);
                 else if (byKey.TryGetValue(h.Source, out var src) && _em.HasBuffer<BuildingOutputSlot>(src.Entity))
                 {
@@ -563,12 +631,12 @@ namespace MobileIdleBuilder
         static void Bump(Dictionary<int, int> d, int item, int qty) => d[item] = (d.TryGetValue(item, out int v) ? v : 0) + qty;
 
         // Points the agent at a cell and starts it walking (the destination slot is shared by everyone heading there).
-        static void GoTo(ref CrewAgent a, int cell, CrewFlowFieldCache cache, CrewConfig cfg)
+        static void GoTo(ref CrewAgent a, int cell, CrewFlowFieldCache cache, CrewConfig cfg, float speed = -1f)
         {
             a.Target = cache.GetOrAddDestination(cell % cache.Width, cell / cache.Width);
             a.State = CrewAgentState.Walking;
             a.Timer = 0f;
-            a.Speed = cfg.HaulSpeed;
+            a.Speed = speed >= 0f ? speed : cfg.HaulSpeed;
         }
 
         void GoHome(ref CrewAgent a, CrewFlowFieldCache cache)
@@ -589,6 +657,7 @@ namespace MobileIdleBuilder
             w.haulItem    = h.Phase == CrewHaulPhase.None ? "" : CrewItems.Name(h.Item);
             w.haulQty     = h.Phase == CrewHaulPhase.None ? 0 : h.Qty;
             w.haulCarried = h.Phase == CrewHaulPhase.None ? 0 : h.Carried;
+            w.haulHeat    = h.Phase == CrewHaulPhase.ToDest ? h.Heat : 0f;
         }
 
         // ── Reachability ─────────────────────────────────────────────────────

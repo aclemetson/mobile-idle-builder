@@ -216,6 +216,19 @@ namespace MobileIdleBuilder
             return result;
         }
 
+        /// <summary>
+        /// Dev: brings every away truck of the active bays in now (its away time drops to a hair, so the next <see cref="Step"/> has it arrive with
+        /// an order). Returns how many.
+        /// </summary>
+        public static int BringIn(IList<CrewTruckSaveData> trucks, int bays)
+        {
+            int n = 0;
+            if (trucks == null) return 0;
+            foreach (var t in trucks)
+                if (t != null && t.bay < bays && t.away > 0f) { t.away = 0.001f; n++; }
+            return n;
+        }
+
         static void Arrive(CrewTruckSaveData t, CrewConfig c, Func<string> newOrder, ref CrewTruckStep result)
         {
             string item = newOrder?.Invoke();

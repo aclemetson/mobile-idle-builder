@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Engineering Playtest</title>
+<meta name="claude:search" content="A playtest checklist for the Engineering crew world of an idle factory game. Each card names a feature, the dev console commands to set it up, what to look for, and a place to mark it working or broken and write notes. Grouped by build phase along a production line across the top, with progress filling in as checks are ticked.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+/* VOICE a working test sheet, the same family as the prestige plan
+   IDEA a foundry shift board: each phase is a station on the line, checks are its jobs
+   PICTURE the line across the top, stations filling as their checks pass
+   COLOUR white or near-black, Engineering violet, amber for issues
+   TYPE Figtree   LAYOUT title, line, phases of cards; cards stack on narrow screens */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#f1f3f6);--soft:light-dark(#555d68,#a9b2bf);--line:light-dark(#d5d9df,#333b47);--field:light-dark(#f4f5f7,#1a2029);--focus:light-dark(#0a5cff,#7aa8ff);--w:#8a4fd0;--ok:light-dark(#0b7a43,#5fd39a);--bad:light-dark(#b35a00,#ffb15c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:28px max(2.5vw,16px) 60px}
+h1{font-size:clamp(32px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px}
+h2{font-size:26px;line-height:1.1;margin:44px 0 4px;scroll-margin-top:12px}
+p{margin:0 0 10px;max-width:72ch}
+code{font:600 14px/1.4 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+small{font-size:14px;color:var(--soft)}
+#status{color:var(--soft);min-height:1.5em}
+#status.err{color:var(--bad);font-weight:600}
+.line{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));margin:24px 0 28px;padding:0;list-style:none}
+.line a{display:block;position:relative;height:96px;color:inherit;text-decoration:none;font-size:13px;text-align:center}
+.line a::before{content:"";position:absolute;left:0;right:0;top:12px;height:8px;background:var(--w)}
+.line i{position:absolute;left:calc(50% - 16px);top:0;width:32px;height:32px;border-radius:50%;border:6px solid var(--w);background:var(--bg)}
+.line .part i{background:linear-gradient(90deg,var(--w) 50%,var(--bg) 50%)}
+.line .full i{background:var(--w)}
+.line .issue i{border-color:var(--bad)}
+.line b{display:block;padding-top:40px;font-size:15px}
+.line span{display:block;color:var(--soft);line-height:1.2;padding:0 4px}
+.how{margin:0 0 16px;padding-left:22px;max-width:75ch}
+.phase small.pr a{color:inherit}
+ul.checks{list-style:none;margin:12px 0 0;padding:0}
+ul.checks>li{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px 24px;padding:14px 12px;border-left:8px solid var(--w);border-bottom:1px solid var(--line)}
+ul.checks>li.ok{background:var(--field)}
+ul.checks>li.bad{border-left-color:var(--bad)}
+label.tick{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:800;font-size:19px;line-height:1.15}
+.tag{font-size:13px;font-weight:600;color:var(--soft);border:1px solid var(--line);border-radius:4px;padding:0 6px;margin-left:6px;white-space:nowrap}
+.cmds{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+button{font:inherit;color:inherit;background:var(--field);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:6px 10px;cursor:pointer;text-align:left}
+button:hover{border-color:var(--ink)}
+button small{display:block}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.state{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.state label{display:flex;align-items:center;gap:6px;min-height:40px;padding:4px 10px;border:1px solid var(--line);border-radius:6px;font-size:15px;cursor:pointer}
+.state input{width:18px;height:18px;accent-color:var(--w)}
+.state label:has(input[value=ok]:checked){border-color:var(--ok);color:var(--ok);font-weight:700}
+.state label:has(input[value=bad]:checked){border-color:var(--bad);color:var(--bad);font-weight:700}
+textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--soft);border-radius:6px;padding:8px;min-height:88px;resize:vertical;display:block}
+#extra{margin-top:36px;max-width:760px}
+#extra label{font-size:14px;color:var(--soft)}
+@media(max-width:760px){ul.checks>li{grid-template-columns:1fr}.line span{display:none}.line a{height:62px}}
+</style></head><body><main>
+<h1>Engineering playtest</h1>
+<p id="status" role="status">Loading your notes…</p>
+<ol class="line" id="line" aria-label="Phases"></ol>
+<ol class="how">
+<li>Start with the first card: <code>visit world world_engineering</code> gives you a fresh Engineering world and <code>visit return</code> brings your own game back afterwards.</li>
+<li>Mark each check <b>Works</b> or <b>Issue</b> and say what you saw. Claude reads these notes and fixes the issues on <code>integration/engineering</code>.</li>
+<li>Numbers are first guesses from the crew sim. Say when something feels too slow, too fast or pointless; balance is the last phase.</li>
+</ol>
+<div id="phases"></div>
+<div id="extra"><label>Anything else<textarea id="notes-general" data-id="general" data-f="notes"></textarea></label></div>
+</main>
+<script>{
+const PR=n=>`<a href="https://github.com/aclemetson/mobile-idle-builder/pull/${n}">#${n}</a>`;
+// Phases and checks. Each check is saved as checks/<id>; keep an id once it has notes.
+const PHASES=[
+ {id:"start",name:"Start",what:"Getting in",prs:[],checks:[
+  {id:"fresh",name:"A fresh Engineering world",cmds:["visit world world_engineering"],see:"The Foundry opens with three ore veins, the truck dock, the research lab and the coal plant already standing, and the crew tutorial starts. Nothing should be missing or overlapping."},
+  {id:"perf",name:"A full crew on a phone",cmds:["crew test"],see:"On the phone: the device test runs 100 walking workers for about 3 minutes and reports the frame rate. Note the device and the number."}]},
+ {id:"c2",name:"C2",what:"Money and the crew",prs:[859,861,862],checks:[
+  {id:"veins",name:"Tapping the ore veins",cmds:[],see:"Tap a vein: raw ore sells for cash and that vein waits 30 s. Three veins give about six taps a minute. This is the way out when the factory stalls."},
+  {id:"hud-money",name:"Money and payday on screen",cmds:["crew list"],see:"The HUD shows money in place of entropy, and the payday wheel turns every 60 s. Research costs dollars (Base Metals $58,300; Ore Prospecting is free)."},
+  {id:"hire",name:"Hiring",cmds:["crew hire miner"],see:"The Crew panel hires a worker when there is a free bed (10 to start) and cash for the next payday, and says why when it can't."},
+  {id:"strike",name:"Missing a payday",cmds:["crew payday"],see:"With too little cash, the newest workers strike and their buildings stop. Earning the money back ends the strike."},
+  {id:"quarters",name:"Crew quarters",cmds:[],see:"Quarters cost $1,500 and add 20 beds, up to 100 beds in all."},
+  {id:"promote",name:"Promotion",cmds:[],see:"Promoting costs 10 paydays of the new salary. The worker works faster, and its row shows the new level."}]},
+ {id:"c3",name:"C3",what:"Buildings and the chain",prs:[867],checks:[
+  {id:"build-menu",name:"The build menu",cmds:[],see:"Harvester, Roaster, Blast Furnace, Rolling Mill, Electrolysis Cell, Alloy Forge and Component Fabricator, plus quarters, piles and poles. The looks are placeholders."},
+  {id:"chain",name:"Ore to steel",cmds:[],see:"Hematite to iron oxide (Roaster), iron oxide and coal to pig iron (Blast Furnace), pig iron to steel (Rolling Mill). Each step should be clear from the recipe picker."},
+  {id:"spanish",name:"Spanish names",cmds:[],see:"Switch to Spanish and read: Arrabio, Tostador, Alto horno, Laminador, Apagado. Do they read naturally?"}]},
+ {id:"c4",name:"C4",what:"Workers and hauling",prs:[868,869,870],checks:[
+  {id:"walk",name:"Workers walk to their posts",cmds:[],see:"A new worker walks from the spawn to its building, and the building only runs once it arrives. A building walled off by others leaves its worker confused."},
+  {id:"move",name:"Moving a staffed building",cmds:[],see:"Move a building with workers: they keep their posts and walk to the new spot."},
+  {id:"transport",name:"Transporters instead of belts",cmds:["crew hire transporter"],see:"Belts are refused in Engineering. Transporters carry ore from the harvester to the Roaster, and outputs to whoever needs them."},
+  {id:"tut-transport",name:"Tutorial: the transporter step",cmds:[],see:"The tutorial asks you to hire a transporter, and moves on when you do."},
+  {id:"priority",name:"Hauling priority",cmds:[],see:"A building's inspector sets High, Normal or Off. Off gets no hauls; High is served first."},
+  {id:"jobs",name:"The Jobs view",cmds:[],see:"The Crew panel's Jobs tab says how many transporters are busy and free and how many jobs wait, with badges for trucks, the lab and coal."}]},
+ {id:"c5",name:"C5",what:"Trucks and research goods",prs:[871,872],checks:[
+  {id:"demon-off",name:"No Demon here",cmds:[],see:"Maxwell's Demon is absent in Engineering. Money comes from trucks."},
+  {id:"trucks",name:"Trucks and loaders",cmds:["crew hire loader"],see:"Trucks arrive every 60 s and order 20 of one of your newest products. Loaders fill one truck at a time; it pays when full. The dock's inspector shows each bay, or 'away 0:42'."},
+  {id:"bays",name:"More bays",cmds:[],see:"Every 2 loaders open another bay, up to 4 trucks at once."},
+  {id:"piles",name:"Storage piles",cmds:[],see:"A pile costs $500 and holds 100 items. Surplus goes to the nearest pile, and piles feed orders and buildings. Its inspector lists what it holds."},
+  {id:"spot",name:"Selling the rest on payday",cmds:[],see:"With no pile room, surplus goes to the dock and sells at 80% on payday. Is that clear when it happens?"},
+  {id:"dock-fixed",name:"Fixed buildings",cmds:[],see:"The dock, lab and first coal plant refuse to move or be demolished, with a message."},
+  {id:"lab",name:"Research goods at the lab",cmds:[],see:"Base Metals needs 168 hematite hauled to the lab first. The research card says 'Deliver to the lab: Hematite 40/168' and counts up."},
+  {id:"lab-mode",name:"Lab mode",cmds:[],see:"The lab's Auto, Now and Hold. Auto starts once you hold 20% of the price plus two paydays. Check the Spanish 'Ya' and 'Retener'."}]},
+ {id:"c6",name:"C6",what:"Power, builders, wear",prs:[873,874,877],checks:[
+  {id:"plant",name:"The coal plant",cmds:["crew hire operator"],see:"Operators make 200 eV each, only while the plant has coal. Transporters keep it at 10 coal. Its inspector shows operators, eV and coal."},
+  {id:"poles",name:"Power poles",cmds:[],see:"Poles cost $300 and carry power over the Physics coverage rules. A building out of reach says 'no power'."},
+  {id:"low-power",name:"Running short of power",cmds:[],see:"When the furnaces draw more than the plant makes, they all slow by the same share. The inspector shows 'Power: 64%'."},
+  {id:"sites",name:"Construction sites",cmds:["crew hire builder","skip tutorial"],see:"After the tutorial, a new building is a scaffold with an orange bar until builders finish it (30 s for one builder). During the tutorial it is built at once."},
+  {id:"wear",name:"Wear",cmds:["crew wear 40"],see:"Worn buildings show a bar: amber below 50%, where they slow; red at 0%, broken. crew wear comes with C7."},
+  {id:"maintain",name:"Build or Maintain",cmds:[],see:"Switch a builder to Maintain in the Crew panel: it walks to the worst building and repairs it. A builder on Build repairs when nothing is being built."},
+  {id:"pm",name:"Preventive Maintenance",cmds:[],see:"Three Improvement research cut wear by 20, 40 and 60%. Their prices are placeholders."}]},
+ {id:"c9",name:"C9",what:"Offline",prs:[879],checks:[
+  {id:"away",name:"Coming back",cmds:["away 3600"],see:"The return popup says '+$12,345 while you were away'. Does the amount feel fair for the factory you left?"},
+  {id:"warp",name:"Time Warp and Double Offline",cmds:[],see:"In Engineering they pay money."},
+  {id:"away-wear",name:"Wear while away",cmds:["away 36000"],see:"Buildings wear while you're away but never below 50%."}]},
+ {id:"c7",name:"C7",what:"Heat",prs:[],checks:[
+  {id:"heat",name:"Hot metal",cmds:[],see:"The Rolling Mill needs pig iron and copper cathode hot from the Blast Furnace. A load glows orange and fades over 120 s; one that arrives cold is refused and goes to a pile. Its inspector shows 'Needs hot: Pig Iron' and 'Loads refused cold'."},
+  {id:"heat-far",name:"Too far to arrive hot",cmds:["crew list"],see:"A level-1 transporter carries a hot load about 24 tiles, level 3 about 72. Put a mill more than 24 tiles from its furnace: the Jobs view says 'too far to arrive hot'. Promote the transporter (crew list shows its id, then crew promote with that id, or use the Crew panel) and watch it walk faster and deliver hot."},
+  {id:"dev-cmds",name:"Playtest commands",cmds:["crew money 100000","crew build done","crew trucks now"],see:"Money, finishing sites and calling the trucks in, to skip waiting while you test."}]},
+ {id:"feel",name:"Feel",what:"The whole hour",prs:[],checks:[
+  {id:"first-hour",name:"The first hour",cmds:[],see:"Play without commands. Is it clear what to do next? When did you run short of money, beds, transporters or power, and did that feel like a good puzzle or a chore?"},
+  {id:"crowd",name:"Reading a busy factory",cmds:[],see:"With 30 or more workers: can you tell who is doing what, and spot a stalled building?"}]},
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const $=id=>document.getElementById(id);
+$("line").innerHTML=PHASES.map(p=>`<li id="stop-${p.id}"><a href="#${p.id}"><i></i><b>${esc(p.name)}</b><span>${esc(p.what)}</span></a></li>`).join("");
+$("phases").innerHTML=PHASES.map(p=>`<section class="phase"><h2 id="${p.id}">${esc(p.name==="Start"||p.name==="Feel"?p.what:p.name+": "+p.what)}</h2>${p.prs.length?`<small class="pr">Pull requests ${p.prs.map(PR).join(", ")}</small>`:""}
+<ul class="checks">${p.checks.map(c=>`<li id="card-${c.id}" data-phase="${p.id}"><div><label class="tick">${esc(c.name)}</label><p>${esc(c.see)}</p>${c.cmds.length?`<div class="cmds">${c.cmds.map(x=>`<button type="button" data-copy="${esc(x)}"><code>${esc(x)}</code><small>Copy</small></button>`).join("")}</div>`:""}</div>
+<div><div class="state" role="radiogroup" aria-label="${esc(c.name)} result">${[["","Not tested"],["ok","Works"],["bad","Issue"]].map(([v,t])=>`<label><input type="radio" name="s-${c.id}" value="${v}" data-id="${c.id}" data-f="status"${v===""?" checked":""}>${t}</label>`).join("")}</div><textarea aria-label="${esc(c.name)} notes" data-id="${c.id}" data-f="notes" placeholder="What you saw"></textarea></div></li>`).join("")}</ul></section>`).join("");
+
+const fields=[...document.querySelectorAll("[data-f]")], ids=[...new Set(fields.map(f=>f.dataset.id))];
+const phaseOf=Object.fromEntries(PHASES.flatMap(p=>p.checks.map(c=>[c.id,p.id])));
+const timers={}, busy={}, dirty=new Set();
+let db=null, loaded=false;
+const say=(t,err)=>{$("status").textContent=t;$("status").className=err?"err":""};
+const statusOf=id=>(fields.find(f=>f.dataset.id===id&&f.dataset.f==="status"&&f.checked)||{}).value||"";
+const progress=()=>{
+ let ok=0,bad=0,all=0;
+ for(const p of PHASES){
+  let pok=0,pbad=0;
+  for(const c of p.checks){const s=statusOf(c.id);all++;if(s==="ok"){ok++;pok++}if(s==="bad"){bad++;pbad++}
+   const li=$("card-"+c.id);li.classList.toggle("ok",s==="ok");li.classList.toggle("bad",s==="bad")}
+  const st=$("stop-"+p.id);st.classList.toggle("full",pok===p.checks.length);st.classList.toggle("part",pok>0&&pok<p.checks.length);st.classList.toggle("issue",pbad>0);
+ }
+ return `${ok} of ${all} checks work, ${bad} with issues.`;
+};
+const lock=on=>fields.forEach(f=>f.disabled=on);
+async function save(id){
+ clearTimeout(timers[id]);
+ if(!db||!dirty.has(id)||busy[id])return;
+ busy[id]=true;dirty.delete(id);
+ const doc={phase:phaseOf[id]||"",status:statusOf(id),savedAt:new Date().toISOString()};
+ const t=fields.find(f=>f.dataset.id===id&&f.dataset.f==="notes");doc.notes=t?t.value:"";
+ let ok=true;
+ try{await db.doc("checks/"+id).set(doc);if(!dirty.size)say(progress()+" Saved.")}
+ catch(e){ok=false;dirty.add(id);say("Not saved. Your text is still here; edit it again to retry.",true)}
+ busy[id]=false;
+ if(ok&&dirty.has(id))save(id);
+}
+document.addEventListener("input",e=>{
+ const id=e.target.dataset?.id;if(!id)return;
+ dirty.add(id);say(progress()+" Saving…");clearTimeout(timers[id]);
+ timers[id]=setTimeout(()=>save(id),e.target.type==="radio"?0:900);
+});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)[...dirty].forEach(save)});
+document.addEventListener("click",async e=>{
+ const b=e.target.closest("[data-copy]");if(!b)return;
+ const s=b.querySelector("small");
+ try{await navigator.clipboard.writeText(b.dataset.copy);s.textContent="Copied"}catch(_){s.textContent="Select the text to copy it"}
+ setTimeout(()=>s.textContent="Copy",1800);
+});
+lock(true);progress();
+(async()=>{
+ try{db=window.claude?.use?await window.claude.use("db"):null}catch(e){db=null}
+ if(!db){say("Notes can't be saved here. Open this page on claude.ai while signed in.",true);return}
+ const slow=setTimeout(()=>say("Still loading your notes…",true),10000);
+ db.collection("checks").onSnapshot(q=>{
+  if(!loaded&&q.metadata.fromCache)return;
+  clearTimeout(slow);
+  for(const d of q.docs){
+   if(dirty.has(d.id)||busy[d.id]||!ids.includes(d.id))continue;
+   const v=d.data();
+   for(const f of fields){
+    if(f.dataset.id!==d.id)continue;
+    if(f.type==="radio")f.checked=(v.status||"")===f.value;
+    else if(f!==document.activeElement)f.value=String(v.notes??"");
+   }
+  }
+  const p=progress();
+  if(!loaded){loaded=true;lock(false);say(p)}
+ },()=>{clearTimeout(slow);lock(true);say("Notes stopped syncing. Reload the page to keep editing.",true)});
+})();
+}</script></body></html>

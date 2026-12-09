@@ -358,6 +358,7 @@ namespace MobileIdleBuilder.Editor
             so.crewBuildWork                      = data.crew_build_work;
             so.crewWearRate                       = data.crew_wear_rate;
             so.crewMaintainRate                   = data.crew_maintain_rate;
+            so.crewHeatSeconds                    = data.crew_heat_seconds;
             so.crewRoles                          = (roles ?? new List<CrewRoleJson>())
                 .Select(r => new CrewRoleDef { id = r.id, salary = r.salary, hireable = r.hireable }).ToArray();
             so.buildingPurchaseMultiplierT1       = data.building_purchase_multiplier_t1;
@@ -514,6 +515,7 @@ namespace MobileIdleBuilder.Editor
             so.baseSellValue       = data.base_sell_value;
             so.moneyValue          = data.money_value;
             so.crewDepth           = data.crew_depth;
+            so.crewHot             = data.crew_hot;
             so.isotopeSellMultiplier = data.isotope_sell_multiplier;
             so.escapesAsEntropy    = data.escapes_as_entropy;
 
@@ -547,6 +549,7 @@ namespace MobileIdleBuilder.Editor
             so.methodLabel      = data.method_label ?? "";
             so.crewRole         = data.crew_role ?? "";
             so.crewPower        = data.crew_power;
+            so.crewHotInput     = data.crew_hot_input;
             so.recipeId         = data.recipe_id;
             so.tier             = data.tier;
             so.outputQuantity   = data.output_quantity;

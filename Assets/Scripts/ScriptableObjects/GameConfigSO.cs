@@ -136,6 +136,8 @@ namespace MobileIdleBuilder
         public float crewWearRate = 15f;
         [Tooltip("Condition points a level-1 builder on Maintain repairs a minute at the building's entrance (C6c), times its level multiplier.")]
         public float crewMaintainRate = 2f;
+        [Tooltip("Seconds of heat a hot load picked up at a furnace starts with (C7); it counts down while carried.")]
+        public float crewHeatSeconds = 120f;
         [Tooltip("The roles: salary per minute at level 1, and whether they can be hired yet (game_data crew_roles).")]
         public CrewRoleDef[] crewRoles = System.Array.Empty<CrewRoleDef>();
 

@@ -46,8 +46,12 @@ namespace MobileIdleBuilder.Crew
         readonly List<Matrix4x4> _glyphMatrices = new List<Matrix4x4>();
         readonly List<Matrix4x4> _signMatrices = new List<Matrix4x4>();
         // C4b: a carrying transporter shows its load as a small box tinted by the item (one draw per item).
-        readonly Dictionary<int, List<Matrix4x4>> _loadMatrices = new Dictionary<int, List<Matrix4x4>>();
+        // C7: a hot load glows orange and fades to the item's tint as its heat runs out, so loads are drawn per (item, glow step).
+        readonly Dictionary<long, List<Matrix4x4>> _loadMatrices = new Dictionary<long, List<Matrix4x4>>();
+        readonly Dictionary<long, MaterialPropertyBlock> _glowBlocks = new Dictionary<long, MaterialPropertyBlock>();
         readonly Dictionary<int, MaterialPropertyBlock> _loadBlocks = new Dictionary<int, MaterialPropertyBlock>();
+        static readonly Color HotGlow = new Color(1f, 0.42f, 0.06f);
+        float _heatSeconds = 120f;
 
         // C5a: a parked truck is a simple box per occupied dock bay, tinted by the item it is loading (the real art comes later).
         readonly List<CrewService.ParkedTruck> _parked = new List<CrewService.ParkedTruck>();
@@ -127,6 +131,8 @@ namespace MobileIdleBuilder.Crew
             using var hauls  = _query.ToComponentDataArray<CrewHaul>(Allocator.Temp);
 
             float cs = _grid.CellSize;
+            var crew = CrewService.Instance;
+            if (crew != null) _heatSeconds = crew.Config.HeatSeconds;
             var camRot = cam.transform.rotation;
             foreach (var l in _roleMatrices) l.Clear();
             _glyphMatrices.Clear();
@@ -144,7 +150,8 @@ namespace MobileIdleBuilder.Crew
 
                 if (hauls[i].Phase == CrewHaulPhase.ToDest && hauls[i].Carried > 0)
                 {
-                    if (!_loadMatrices.TryGetValue(hauls[i].Item, out var load)) _loadMatrices[hauls[i].Item] = load = new List<Matrix4x4>();
+                    long loadKey = LoadKey(hauls[i].Item, CrewHeat.Glow(hauls[i].Heat, _heatSeconds));
+                    if (!_loadMatrices.TryGetValue(loadKey, out var load)) _loadMatrices[loadKey] = load = new List<Matrix4x4>();
                     var carry = pos + fwd.normalized * (0.22f * cs) + new Vector3(0f, 0.42f * cs, 0f);
                     load.Add(Matrix4x4.TRS(carry, Quaternion.LookRotation(fwd, Vector3.up), new Vector3(0.26f, 0.2f, 0.26f) * cs));
                 }
@@ -162,12 +169,13 @@ namespace MobileIdleBuilder.Crew
             foreach (var kv in _loadMatrices)
             {
                 if (kv.Value.Count == 0) continue;
-                if (!_loadBlocks.TryGetValue(kv.Key, out var block))
+                if (!_glowBlocks.TryGetValue(kv.Key, out var block))
                 {
+                    int item = (int)(kv.Key >> 8), glow = (int)(kv.Key & 0xFF);
                     block = new MaterialPropertyBlock();
-                    block.SetColor("_BaseColor", ItemColors.For(kv.Key));
-                    block.SetFloat("_Ambient", 0.8f);
-                    _loadBlocks[kv.Key] = block;
+                    block.SetColor("_BaseColor", GlowColor(ItemColors.For(item), glow));
+                    block.SetFloat("_Ambient", glow > 0 ? 1f : 0.8f);
+                    _glowBlocks[kv.Key] = block;
                 }
                 Draw(cam, _sign, kv.Value, block, bounds);
             }
@@ -175,6 +183,12 @@ namespace MobileIdleBuilder.Crew
             Draw(cam, _sign, _signMatrices, _signBlock, bounds);
             LastDrawn = agents.Length;
         }
+
+        static long LoadKey(int item, int glow) => ((long)item << 8) | (uint)glow;
+
+        /// <summary>The load box's colour: the item's tint, or orange blended toward it as the heat falls (glow step 0 = cold = the tint).</summary>
+        public static Color GlowColor(Color tint, int glow) =>
+            glow <= 0 ? tint : Color.Lerp(tint, HotGlow, glow / (float)CrewHeat.GlowSteps);
 
         // Posts at the four corners and a frame along the top of every construction site's footprint. The building under it still draws.
         void DrawSites(Camera cam)

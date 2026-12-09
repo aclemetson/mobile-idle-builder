@@ -18,6 +18,8 @@ namespace MobileIdleBuilder
         public int RecipeQty;
         /// <summary>Held at the building: the input buffer plus what the creation buffer already took from it.</summary>
         public int Have;
+        /// <summary>C7: the recipe takes this item hot (a hot-input building and a <c>crew_hot</c> item): only furnaces supply it, and a cold load is refused.</summary>
+        public bool Hot;
     }
 
     /// <summary>A crew building as the job board sees it: a work spot, what it holds and what is already reserved.</summary>
@@ -41,6 +43,7 @@ namespace MobileIdleBuilder
         public bool  Wears;                   // C6c: a built building that wears (CrewWear.Wears): a builder on Maintain may repair it
         public float Condition = 100f;       // Wears: its condition, 0-100 (CrewCondition; 100 until it has one)
         public float BuildLeft;               // UnderConstruction: builder-seconds still to do (the builders' target list)
+        public bool IsFurnace;                // C7: makes a hot item (the Blast Furnace): a hot load picked up here starts with heat, and it is the only source of hot inputs
         public bool Running;                  // at least one worker of the building's role is posted on it
         public int  OutputCapacity;
         public CrewPriority Priority;         // C4c; the Demon is always Normal whatever this says (see EffectivePriority)
@@ -50,6 +53,12 @@ namespace MobileIdleBuilder
         public readonly Dictionary<int, int> Outgoing = new Dictionary<int, int>();   // reserved to leave (not picked up yet)
         public readonly Dictionary<int, int> Incoming = new Dictionary<int, int>();   // reserved to arrive
         public readonly Dictionary<int, int> DockStock = new Dictionary<int, int>();  // IsDock: goods at the dock (the loaders load from it)
+        /// <summary>C7: true when this building's recipe takes <paramref name="item"/> hot.</summary>
+        public bool NeedsHot(int item)
+        {
+            foreach (var inp in Inputs) if (inp.Item == item && inp.Hot) return true;
+            return false;
+        }
         public readonly Dictionary<int, int> Orders    = new Dictionary<int, int>();  // IsDock: item -> what the waiting trucks still want loaded
     }
 
@@ -69,6 +78,8 @@ namespace MobileIdleBuilder
         public int Item;
         public int Qty;
         public int Priority;
+        /// <summary>C7: a hot-input need whose source is farther than a level-1 transporter can walk loaded in <c>crew_heat_seconds</c> (the load will arrive cold; the job is posted anyway).</summary>
+        public bool TooFar;
     }
 
     /// <summary>
@@ -99,7 +110,7 @@ namespace MobileIdleBuilder
         /// <summary>Manhattan distance between two cells.</summary>
         public static int Manhattan(int ax, int ay, int bx, int by) => Math.Abs(ax - bx) + Math.Abs(ay - by);
 
-        struct Need { public CrewBoardBuilding To; public int Item, Qty, Priority, Order; }
+        struct Need { public CrewBoardBuilding To; public int Item, Qty, Priority, Order; public bool Hot; }
 
         /// <summary>An open need as the Jobs view lists it: what <see cref="Dest"/> still wants of <see cref="Item"/> and what is already on its way.</summary>
         public struct OpenNeed
@@ -111,6 +122,8 @@ namespace MobileIdleBuilder
             public bool IsOrder;    // C5a: a waiting truck's order at the dock (the Jobs view's truck badge)
         public bool IsLab;      // C5b: research goods wanted at the lab (the Jobs view's lab badge)
             public bool IsCoal;     // C6a: coal wanted at a power plant (the Jobs view's coal badge)
+            public bool IsHot;      // C7: the building needs the item hot (only furnaces supply it)
+            public bool TooFar;     // C7: IsHot and no furnace is within a level-1 transporter's hot range
         }
 
         // Priority rank: High before Normal (Off buildings are filtered out before ranking).
@@ -159,7 +172,7 @@ namespace MobileIdleBuilder
                 foreach (var inp in b.Inputs)
                 {
                     int qty = Math.Max(cfg.BufferUnits, inp.RecipeQty * 2) - inp.Have - Get(incoming, b.Key, inp.Item);
-                    if (qty > 0) needs.Add(new Need { To = b, Item = inp.Item, Qty = qty, Priority = PrioInput, Order = order++ });
+                    if (qty > 0) needs.Add(new Need { To = b, Item = inp.Item, Qty = qty, Priority = PrioInput, Order = order++, Hot = inp.Hot });
                 }
             }
             // The dock wants what the waiting trucks order (EngSim: PrioOrder): quantity left - at the dock - already on its way.
@@ -185,16 +198,34 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>The open needs in board order (input class, High first), for the Jobs view. Reads the buildings' reservations; changes nothing.</summary>
-        public static List<OpenNeed> OpenNeeds(IReadOnlyList<CrewBoardBuilding> buildings, CrewConfig cfg)
+        public static List<OpenNeed> OpenNeeds(IReadOnlyList<CrewBoardBuilding> buildings, CrewConfig cfg, Func<int, int, int, int, int> dist = null)
         {
+            dist ??= Manhattan;
             var list = new List<OpenNeed>();
             if (buildings == null) return list;
             buildings = Built(buildings);
             var incoming = new Dictionary<long, int>();
             foreach (var b in buildings) foreach (var kv in b.Incoming) Add(incoming, b.Key, kv.Key, kv.Value);
             foreach (var n in BuildNeeds(buildings, cfg, incoming))
-                list.Add(new OpenNeed { Dest = n.To, Item = n.Item, Wanted = n.Qty, OnTheWay = Get(incoming, n.To.Key, n.Item), IsOrder = n.Priority == PrioOrder, IsLab = n.Priority == PrioLab, IsCoal = n.Priority == PrioCoal });
+                list.Add(new OpenNeed
+                {
+                    Dest = n.To, Item = n.Item, Wanted = n.Qty, OnTheWay = Get(incoming, n.To.Key, n.Item), IsOrder = n.Priority == PrioOrder, IsLab = n.Priority == PrioLab, IsCoal = n.Priority == PrioCoal,
+                    IsHot = n.Hot, TooFar = n.Hot && !FurnaceInRange(buildings, n.To, cfg, dist),
+                });
             return list;
+        }
+
+        // C7: is a built furnace within a level-1 transporter's hot range of the building (any stock; the Jobs view's "too far" flag)?
+        static bool FurnaceInRange(IReadOnlyList<CrewBoardBuilding> buildings, CrewBoardBuilding to, CrewConfig cfg, Func<int, int, int, int, int> dist)
+        {
+            float range = CrewHeat.HotRange(cfg, 1);
+            foreach (var b in buildings)
+            {
+                if (!b.IsFurnace || !b.HasSpot || b.EffectivePriority == CrewPriority.Off) continue;
+                int d = dist(b.SpotX, b.SpotY, to.SpotX, to.SpotY);
+                if (d != Unreachable && d < range) return true;
+            }
+            return false;
         }
 
         static long K(int key, int item) => ((long)key << 32) | (uint)item;
@@ -237,7 +268,7 @@ namespace MobileIdleBuilder
                 int left = n.Qty;
                 while (left > 0 && pool.Count > 0)
                 {
-                    var src = NearestSource(buildings, outgoing, n.Item, n.To, dist);
+                    var src = NearestSource(buildings, outgoing, n.Item, n.To, dist, n.Hot);
                     if (src == null) break;
                     int wi = NearestWorker(pool, src, dist);
                     if (wi < 0) break;
@@ -245,7 +276,8 @@ namespace MobileIdleBuilder
                     int free = Free(src, outgoing, n.Item);
                     int q = Math.Min(Math.Min(Capacity(cfg, w.Level), left), free);
                     if (q <= 0) break;
-                    plans.Add(new CrewHaulPlan { WorkerId = w.Id, Source = src.Key, Dest = n.To.Key, Item = n.Item, Qty = q, Priority = n.Priority });
+                    bool tooFar = n.Hot && !CrewHeat.ArrivesHot(cfg, 1, dist(src.SpotX, src.SpotY, n.To.SpotX, n.To.SpotY));
+                    plans.Add(new CrewHaulPlan { WorkerId = w.Id, Source = src.Key, Dest = n.To.Key, Item = n.Item, Qty = q, Priority = n.Priority, TooFar = tooFar });
                     Add(outgoing, src.Key, n.Item, q);
                     Add(incoming, n.To.Key, n.Item, q);
                     pool.RemoveAt(wi);
@@ -290,6 +322,30 @@ namespace MobileIdleBuilder
                 }
             }
             return plans;
+        }
+
+        /// <summary>
+        /// C7: where a load goes that a hot-input building refused cold, taken on as surplus: the nearest storage pile with room for all of it,
+        /// else the dock, else the Demon (the C5a rule). <paramref name="from"/> only needs its work spot (the transporter's cell). Null when
+        /// nothing can take it.
+        /// </summary>
+        public static CrewBoardBuilding RefusedSink(IReadOnlyList<CrewBoardBuilding> buildings, CrewBoardBuilding from, int qty, Func<int, int, int, int, int> dist = null)
+        {
+            dist ??= Manhattan;
+            buildings = Built(buildings);
+            var pileIn = new Dictionary<int, int>();
+            foreach (var b in buildings)
+                if (b.IsPile) { int sum = 0; foreach (var kv in b.Incoming) sum += kv.Value; pileIn[b.Key] = sum; }
+            CrewBoardBuilding best = null;
+            int bd = int.MaxValue;
+            foreach (var b in buildings)
+            {
+                if (!b.IsPile || !b.HasSpot || b.EffectivePriority == CrewPriority.Off || PileRoom(b, pileIn) < qty) continue;
+                int d = dist(from.SpotX, from.SpotY, b.SpotX, b.SpotY);
+                if (d == Unreachable) continue;
+                if (d < bd) { bd = d; best = b; }
+            }
+            return best ?? NearestDock(buildings, from, dist) ?? NearestDemon(buildings, from, dist);
         }
 
         // Room left in a pile: its capacity less what it holds and what is already on its way.
@@ -339,13 +395,14 @@ namespace MobileIdleBuilder
             (b.Out.TryGetValue(item, out int have) ? have : 0) - Get(outgoing, b.Key, item);
 
         static CrewBoardBuilding NearestSource(IReadOnlyList<CrewBoardBuilding> buildings, Dictionary<long, int> outgoing, int item,
-                                               CrewBoardBuilding to, Func<int, int, int, int, int> dist)
+                                               CrewBoardBuilding to, Func<int, int, int, int, int> dist, bool hot = false)
         {
             CrewBoardBuilding best = null;
             int bd = int.MaxValue;
             foreach (var b in buildings)
             {
                 if (b == to || b.IsDemon || b.IsDock || b.IsLab || !b.HasSpot || b.EffectivePriority == CrewPriority.Off) continue;
+                if (hot && !b.IsFurnace) continue;   // C7: a hot input is only taken from a furnace (a pile's or the dock's stock is cold)
                 if (Free(b, outgoing, item) <= 0) continue;
                 int d = dist(b.SpotX, b.SpotY, to.SpotX, to.SpotY);
                 if (d == Unreachable) continue;

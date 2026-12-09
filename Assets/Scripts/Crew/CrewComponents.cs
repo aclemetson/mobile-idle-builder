@@ -66,6 +66,8 @@ namespace MobileIdleBuilder.Crew
         public int  Item;
         public int  Qty;
         public int  Carried;
+        /// <summary>C7: seconds of heat the carried load has left (a hot item picked up at a furnace starts with <c>crew_heat_seconds</c>); 0 = cold.</summary>
+        public float Heat;
     }
 
     /// <summary>

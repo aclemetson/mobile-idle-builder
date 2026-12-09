@@ -94,14 +94,18 @@ namespace MobileIdleBuilder
             var ingredients = recipe.inputs ?? Array.Empty<RecipeIngredient>();
             var items = new List<string>();
             var qtys = new List<int>();
+            var hot = new List<bool>();
             foreach (var ing in ingredients)
             {
                 if (ing.item == null || ing.quantity <= 0) continue;
                 items.Add(ing.item.id);
                 qtys.Add(ing.quantity);
+                hot.Add(recipe.crewHotInput && ing.item.crewHot);   // C7
             }
             b.InputItems = items.ToArray();
             b.InputQty = qtys.ToArray();
+            b.InputHot = hot.ToArray();
+            b.OutputHot = recipe.outputItem.crewHot;
             float craftTime = recipe.baseCraftTime > 0f ? recipe.baseCraftTime : 1f;
             b.CraftsPerSecond = GridSaveService.CraftIdleSpeed(so, bsd) * RecipeSpeedTable.For(recipe) / craftTime;
             return b;
