@@ -138,6 +138,12 @@ namespace MobileIdleBuilder
         public float crewMaintainRate = 2f;
         [Tooltip("Seconds of heat a hot load picked up at a furnace starts with (C7); it counts down while carried.")]
         public float crewHeatSeconds = 120f;
+        [Tooltip("Seconds between Ecosystem supply trucks (C11c): the Dyson Node's Ecosystem comes from Biology's stock.")]
+        public float crewSupplyTrip = 300f;
+        [Tooltip("Ecosystems one supply truck brings at most (C11c); it takes what Biology has in stock.")]
+        public int crewSupplyBatch = 10;
+        [Tooltip("Price of one supplied Ecosystem as a multiple of its money value, charged on arrival (C11c).")]
+        public float crewSupplyPrice = 1f;
         [Tooltip("The roles: salary per minute at level 1, and whether they can be hired yet (game_data crew_roles).")]
         public CrewRoleDef[] crewRoles = System.Array.Empty<CrewRoleDef>();
 

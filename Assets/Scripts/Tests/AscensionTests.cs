@@ -83,10 +83,10 @@ namespace MobileIdleBuilder.Tests
             var world = Resources.Load<WorldDatabaseSO>("WorldDatabase").allWorlds.Single(w => w != null && w.id == WorldGate.Engineering);
             Assert.IsTrue(world.unlockByTasks);
             Assert.IsNotNull(world.tutorialFlow);
-            var fab = Resources.Load<BuildingDatabaseSO>("BuildingDatabase").allBuildings.Single(b => b != null && b.id == "component_fabricator");
-            Assert.AreEqual(WorldGate.Engineering, fab.world);
-            Assert.IsFalse(fab.requiresPower);
-            CollectionAssert.Contains(fab.supportedRecipes.Select(r => r.outputItem.id).ToList(), "dyson_node");
+            var line = Resources.Load<BuildingDatabaseSO>("BuildingDatabase").allBuildings.Single(b => b != null && b.id == "assembly_line");
+            Assert.AreEqual(WorldGate.Engineering, line.world);
+            Assert.IsFalse(line.requiresPower);
+            CollectionAssert.Contains(line.supportedRecipes.Select(r => r.outputItem.id).ToList(), "dyson_node");
             var mega = Resources.Load<MegastructureSO>("Megastructure");
             Assert.AreEqual("dyson_engineering", mega?.requiredResearch, "the Dyson Sphere opens with Dyson Engineering");
         }

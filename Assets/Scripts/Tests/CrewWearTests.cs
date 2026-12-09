@@ -115,7 +115,7 @@ namespace MobileIdleBuilder.Tests
         public void Wears_HarvestersProductionBuildingsThePlantAndTheDock()
         {
             foreach (var id in new[] { "metal_harvester", "roaster", "blast_furnace", "rolling_mill", "electrolysis_cell", "alloy_forge", "fab",
-                                       "component_fabricator", "coal_power_plant", "truck_dock" })
+                                       "assembly_line", "clean_room", "antimatter_lab", "coal_power_plant", "truck_dock" })
                 Assert.IsTrue(CrewWear.Wears(id), id + " wears");
         }
 
@@ -134,8 +134,8 @@ namespace MobileIdleBuilder.Tests
             // A crew building is exempt only when it has no crew role and no power class: the four ids, and nothing else.
             var crew = Resources.Load<BuildingDatabaseSO>("BuildingDatabase").allBuildings
                 .Where(b => b != null && b.world == WorldGate.Engineering).ToList();
-            Assert.AreEqual(14, crew.Count, "the crew world's 14 buildings (a new one needs a decision here)");
-            Assert.AreEqual(10, crew.Count(b => CrewWear.Wears(b.id)));
+            Assert.AreEqual(16, crew.Count, "the crew world's 16 buildings (a new one needs a decision here)");
+            Assert.AreEqual(12, crew.Count(b => CrewWear.Wears(b.id)), "C11c: the Assembly Line, Clean Room and Antimatter Lab wear");
             CollectionAssert.AreEquivalent(new[] { "power_pole", "storage_pile", "crew_quarters", "crew_lab" }, crew.Where(b => !CrewWear.Wears(b.id)).Select(b => b.id));
         }
 

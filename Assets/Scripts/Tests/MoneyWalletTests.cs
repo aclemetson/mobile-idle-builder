@@ -486,7 +486,9 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(6000, buildings.Single(b => b.id == "electrolysis_cell").moneyCost);
             Assert.AreEqual(15000, buildings.Single(b => b.id == "alloy_forge").moneyCost);
             Assert.AreEqual(20000, buildings.Single(b => b.id == "fab").moneyCost);
-            Assert.AreEqual(30000, buildings.Single(b => b.id == "component_fabricator").moneyCost);
+            Assert.AreEqual(30000, buildings.Single(b => b.id == "assembly_line").moneyCost);
+            Assert.AreEqual(50000, buildings.Single(b => b.id == "clean_room").moneyCost);
+            Assert.AreEqual(80000, buildings.Single(b => b.id == "antimatter_lab").moneyCost);
         }
 
         [Test]

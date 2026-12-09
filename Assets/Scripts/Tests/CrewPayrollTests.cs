@@ -391,7 +391,7 @@ namespace MobileIdleBuilder.Tests
             _buildings = Resources.Load<BuildingDatabaseSO>("BuildingDatabase").allBuildings.Where(b => b != null).ToArray();
         }
 
-        static readonly string[] CrewBuildings = { "metal_harvester", "roaster", "blast_furnace", "rolling_mill", "electrolysis_cell", "alloy_forge", "fab", "component_fabricator" };
+        static readonly string[] CrewBuildings = { "metal_harvester", "roaster", "blast_furnace", "rolling_mill", "electrolysis_cell", "alloy_forge", "fab", "assembly_line", "clean_room", "antimatter_lab" };
 
         IEnumerable<RecipeSO> CrewRecipes() =>
             _recipes.Where(r => r.validBuildings != null && r.validBuildings.Any(b => b != null && CrewBuildings.Contains(b.id)));
@@ -411,7 +411,7 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void BuildingRole_HarvesterMines_RoasterFurnaceAndCellSmelt_MillForgeFabAndFabricatorForge()
+        public void BuildingRole_HarvesterMines_RoasterFurnaceAndCellSmelt_MillForgeFabAndTheAssemblyBuildingsForge()
         {
             foreach (var r in CrewRecipes().Where(r => r.validBuildings.Any(b => b.id == "metal_harvester")))
                 Assert.AreEqual("miner", r.crewRole, r.id);
@@ -421,7 +421,7 @@ namespace MobileIdleBuilder.Tests
             foreach (var b in new[] { "roaster", "blast_furnace", "electrolysis_cell" })
                 foreach (var r in CrewRecipes().Where(r => r.validBuildings.Any(v => v.id == b)))
                     Assert.AreEqual("smelter", r.crewRole, $"{b}: {r.id}");
-            foreach (var b in new[] { "rolling_mill", "alloy_forge", "fab", "component_fabricator" })
+            foreach (var b in new[] { "rolling_mill", "alloy_forge", "fab", "assembly_line", "clean_room", "antimatter_lab" })
                 foreach (var r in CrewRecipes().Where(r => r.validBuildings.Any(v => v.id == b)))
                     Assert.AreEqual("forger", r.crewRole, $"{b}: {r.id}");
         }

@@ -22,6 +22,7 @@ What it writes into Assets/Data/game_data.json (all derived, so never edit them 
                              0.5 x the money cost of the research it follows (Base Metals, Electrolysis, Semiconductors), no goods
     items[].crew_hot / recipes[].crew_hot_input   (C7) the hot items (pig iron, copper cathode) and the Rolling Mill recipes that need them hot
     buildings[].money_cost   the crew buildings, from BUILDING_COSTS below (the sim's $ table)
+    game_config.crew_supply_* (C11c) the Ecosystem supply truck's trip time, batch and price
 
     python scripts/crew_money.py           # print the plan
     python scripts/crew_money.py --apply   # write it into game_data.json
@@ -37,7 +38,7 @@ from gamedata_edit import GameData  # noqa: E402
 
 CREW_WORLD = "world_engineering"
 CREW_BUILDINGS = {"metal_harvester", "roaster", "blast_furnace", "rolling_mill", "electrolysis_cell", "alloy_forge", "fab",
-                  "component_fabricator"}
+                  "assembly_line", "clean_room", "antimatter_lab"}
 
 # The four constants (game_config keys) and their defaults.
 CONFIG = {
@@ -73,14 +74,18 @@ CONFIG = {
     "crew_maintain_rate": 2,         # condition % a level-1 builder on Maintain repairs a minute (times its level multiplier)
     # C7: heat (first guesses, C10 settles them).
     "crew_heat_seconds": 120,        # s of heat a hot load picked up at a furnace starts with; counts down while carried
+    # C11c: the Ecosystem supply truck (the crew sim's supplyTrip, supplyBatch, supplyPrice; docs/agents/economy-balance.md "Crew assembly and supply").
+    "crew_supply_trip": 300,         # s between supply trucks
+    "crew_supply_batch": 10,         # Ecosystems one truck brings (at most; it takes what Biology has in stock)
+    "crew_supply_price": 1.0,        # x the Ecosystem's money_value, charged per Ecosystem on arrival
 }
 
-# The sim's $ table (crew_sim.py BUILD_COST): harvester, the six metalworking buildings C3 split the Materials Forge
-# into, and assembly line (the Component Fabricator).
+# The sim's $ table (crew_sim.py BUILDINGS): harvester, the six metalworking buildings C3 split the Materials Forge
+# into, and (C11c) the three assembly buildings the Component Fabricator split into.
 # crew_quarters ($1,500, C2c) is the sim's quarters price; it has no recipe, so it is not in CREW_BUILDINGS.
 BUILDING_COSTS = {"metal_harvester": 300, "roaster": 1500, "blast_furnace": 3000, "rolling_mill": 4000,
                   "electrolysis_cell": 6000, "alloy_forge": 15000, "fab": 20000,
-                  "component_fabricator": 30000, "crew_quarters": 1500,
+                  "assembly_line": 30000, "clean_room": 50000, "antimatter_lab": 80000, "crew_quarters": 1500,
                   "truck_dock": 0, "storage_pile": 500,   # C5a: the dock is a free base building; a pile is $500
                   "crew_lab": 0,                          # C5b: the lab is a free base building too
                   "coal_power_plant": CONFIG["crew_plant_cost"],   # C6a: the first plant is free (a base building), more cost this

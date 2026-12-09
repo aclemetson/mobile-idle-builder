@@ -37,6 +37,7 @@ namespace MobileIdleBuilder
                 Hold        = item => CrewService.Instance != null ? CrewService.Instance.SphereHold(item) : 0,
             };
             input.OrderItems = CrewTrucks.OrderItems(cfg, UnlockedProducts(RecipesFromDatabase()));
+            input.SupplyStock = SupplyStockIn(save);
             if (grid?.buildings == null || lookup == null) return input;
 
             foreach (var bsd in grid.buildings)
@@ -47,6 +48,17 @@ namespace MobileIdleBuilder
                 input.Buildings.Add(Read(bsd, so, defaultRecipe));
             }
             return input;
+        }
+
+        /// <summary>C11c: the Ecosystems in the player's Biology stock as the save holds them (the supply truck buys from it).</summary>
+        public static double SupplyStockIn(SaveData save)
+        {
+            var run = save?.currentRun;
+            if (run?.inventoryKeys == null || run.inventoryValues == null) return 0d;
+            string key = CrewItems.EcsId(CrewSupply.Item).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            for (int i = 0; i < run.inventoryKeys.Count && i < run.inventoryValues.Count; i++)
+                if (run.inventoryKeys[i] == key) return Math.Max(0, run.inventoryValues[i]);
+            return 0d;
         }
 
         /// <summary>One saved building as the analyzer sees it.</summary>

@@ -99,7 +99,7 @@ namespace MobileIdleBuilder.Tests
                 Assert.AreEqual(WorldGate.Engineering, b.world, b.id);
                 Assert.IsFalse(b.requiresPower, $"{b.id}: generators are Physics-only");
             }
-            Assert.AreEqual(WorldGate.Engineering, _buildings.Single(b => b.id == "component_fabricator").world);
+            Assert.AreEqual(WorldGate.Engineering, _buildings.Single(b => b.id == "assembly_line").world);
             CollectionAssert.Contains(harvester.compatibleFields, "Ore");
             var made = _buildings.Where(x => CrewBuildingIds.Contains(x.id))
                 .SelectMany(x => x.supportedRecipes).Select(r => r.outputItem.id).ToList();

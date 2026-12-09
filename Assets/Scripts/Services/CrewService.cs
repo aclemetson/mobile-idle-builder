@@ -54,7 +54,7 @@ namespace MobileIdleBuilder
         CurrentRunData _ledgerRun;
 
         World        _world;
-        EntityQuery  _moneyQuery, _clockQuery, _buildingQuery, _staffQuery, _poweredQuery, _siteQuery;
+        EntityQuery  _moneyQuery, _clockQuery, _buildingQuery, _staffQuery, _poweredQuery, _siteQuery, _inventoryQuery;
         float        _refreshIn;
 
         // C4a: workers on the map.
@@ -816,6 +816,18 @@ namespace MobileIdleBuilder
             }
 
             float load = CrewTrucks.LoadPerSecond(cfg, run.crew, dockKey, WorkersOnMap ? _arrived : null, ConditionOf(_world.EntityManager, dock));   // C6c: a worn dock loads slower
+
+            // C11c: the Ecosystem supply truck. The loaders unload what it brought first, so the order trucks get what is left of the loading.
+            run.crewSupply ??= new CrewSupplySaveData();
+            var supply = CrewSupply.Step(cfg, run.crewSupply, step, load, SupplyNeeded(), CrewItems.MoneyValue(CrewSupply.Item), new SupplyHost(this, dock, cfg));
+            load = supply.LoadLeft;
+            if (supply.Arrived > 0)
+            {
+                GameLogger.Info($"[Crew] supply truck: {supply.Arrived} x {CrewSupply.Item} for ${supply.Cost:0.##} from Biology's stock.");
+                OnRosterChanged?.Invoke();
+            }
+            else if (supply.Unloaded > 0) OnRosterChanged?.Invoke();
+
             _rng = new CrewRng(run.crewTruckRng);
             List<string> orderItems = null;
             HashSet<string> making = null;
@@ -834,6 +846,133 @@ namespace MobileIdleBuilder
                 GameLogger.Info($"[Crew] {r.Paid} truck(s) paid ${r.Earned:0.##}.");
             }
             if (r.Paid > 0 || r.NewOrders > 0) OnRosterChanged?.Invoke();   // panels showing the dock refresh
+        }
+
+        // ── The Ecosystem supply truck (C11c) ────────────────────────────────
+
+        /// <summary>
+        /// The supply truck's view of the game: money and payroll, the player's inventory (Biology's Ecosystems are held in the shared player
+        /// inventory, the <c>InventorySlot</c> buffer on the <c>PlayerInventoryTag</c> entity) and the dock's <b>output</b> buffer, where the
+        /// loaders put what they unload. (The dock's input buffer is the trucks' stock, which the spot sale reads; the output buffer is not, so
+        /// the Ecosystems are never ordered or sold, and transporters take them from it like from a storage pile.)
+        /// </summary>
+        sealed class SupplyHost : ICrewSupplyHost
+        {
+            readonly CrewService _s;
+            readonly Entity _dock;
+            readonly CrewConfig _cfg;
+            public SupplyHost(CrewService s, Entity dock, CrewConfig cfg) { _s = s; _dock = dock; _cfg = cfg; }
+
+            public double Money => MoneyWallet.Balance(_s._moneyQuery);
+            public double Payroll => CrewRules.Payroll(_cfg, _s.Roster);
+            public bool TrySpend(double amount) => MoneyWallet.TrySpend(_s._moneyQuery, amount);
+
+            public int InStock(string item) => _s.InventoryCount(CrewItems.EcsId(item));
+
+            public void TakeFromStock(string item, int qty) => _s.InventoryTake(CrewItems.EcsId(item), qty);
+
+            public int AtDock(string item) => _s.DockSupplyCount(_dock, CrewItems.EcsId(item));
+
+            public void AddToDock(string item, int qty)
+            {
+                int id = CrewItems.EcsId(item);
+                var em = _s._world.EntityManager;
+                if (id >= 0 && qty > 0 && em.HasBuffer<BuildingOutputSlot>(_dock)) SlotBufferUtils.AddToOutputBuffer(em.GetBuffer<BuildingOutputSlot>(_dock), id, qty);
+            }
+        }
+
+        /// <summary>The player's stock of an item (ECS id): the shared inventory Biology's output lands in. 0 when the item is unknown or the world is not up.</summary>
+        int InventoryCount(int ecsId)
+        {
+            if (ecsId < 0 || !EnsureWorld() || _inventoryQuery.IsEmptyIgnoreFilter) return 0;
+            return SlotBufferUtils.CountInInventory(_world.EntityManager.GetBuffer<InventorySlot>(_inventoryQuery.GetSingletonEntity(), true), ecsId);
+        }
+
+        void InventoryTake(int ecsId, int qty)
+        {
+            if (ecsId < 0 || qty <= 0 || !EnsureWorld() || _inventoryQuery.IsEmptyIgnoreFilter) return;
+            var buf = _world.EntityManager.GetBuffer<InventorySlot>(_inventoryQuery.GetSingletonEntity(), false);
+            SlotBufferUtils.RemoveFromInventory(ref buf, ecsId, qty);
+        }
+
+        int DockSupplyCount(Entity dock, int ecsId)
+        {
+            if (ecsId < 0 || !EnsureWorld() || !_world.EntityManager.HasBuffer<BuildingOutputSlot>(dock)) return 0;
+            return SlotBufferUtils.CountInOutputBuffer(_world.EntityManager.GetBuffer<BuildingOutputSlot>(dock, true), ecsId);
+        }
+
+        float _supplyCheckedAt = -100f;
+        bool  _supplyNeeded;
+
+        /// <summary>True once a recipe of the crew world that takes the supply item is unlocked (the Dyson Node's). Checked every couple of seconds.</summary>
+        bool SupplyNeeded()
+        {
+            if (Time.unscaledTime - _supplyCheckedAt < 2f) return _supplyNeeded;
+            _supplyCheckedAt = Time.unscaledTime;
+            _recipesById ??= BuildRecipes();
+            bool needed = false;
+            foreach (var r in _recipesById.Values)
+            {
+                if (r == null || r.inputs == null || r.validBuildings == null) continue;
+                bool takes = false;
+                foreach (var i in r.inputs) if (i.item != null && CrewSupply.IsSupplyItem(i.item.id)) { takes = true; break; }
+                if (!takes) continue;
+                bool crew = false;
+                foreach (var b in r.validBuildings) if (b != null && b.world == WorldGate.Engineering && !b.baseOnly) { crew = true; break; }
+                if (crew && RecipeAvailability.IsAvailable(r)) { needed = true; break; }
+            }
+            _supplyNeeded = needed;
+            return needed;
+        }
+
+        /// <summary>What the dock inspector shows about the supply truck (null outside the crew world).</summary>
+        public struct SupplyInfo
+        {
+            public CrewSupplyPhase Phase;
+            public float Timer;          // OnTheRoad: seconds until it arrives
+            public int   Count;          // OnTheRoad: what it would bring now; Unloading: what is left to unload
+            public double Cost;          // what Count costs
+            public int   AtDock;         // Ecosystems at the dock for the transporters
+            public int   InStock;        // Ecosystems in Biology's stock
+        }
+
+        public bool TryGetSupply(out SupplyInfo info)
+        {
+            info = default;
+            var run = Run;
+            if (run == null || !IsLive || !FindDock(out var dock, out _)) return false;
+            var cfg = Config;
+            var s = run.crewSupply ?? new CrewSupplySaveData();
+            var host = new SupplyHost(this, dock, cfg);
+            double value = CrewItems.MoneyValue(CrewSupply.Item);
+            info.Phase   = CrewSupply.Phase(cfg, s, SupplyNeeded(), value, host);
+            info.Timer   = s.timer;
+            info.AtDock  = host.AtDock(CrewSupply.Item);
+            info.InStock = host.InStock(CrewSupply.Item);
+            info.Count   = info.Phase == CrewSupplyPhase.Unloading ? s.waiting : Mathf.Min(cfg.SupplyBatch, info.InStock);
+            info.Cost    = CrewSupply.Cost(cfg, info.Phase == CrewSupplyPhase.OnTheRoad && info.Count <= 0 ? cfg.SupplyBatch : info.Count, value);
+            return true;
+        }
+
+        /// <summary>Dev: brings the supply truck in now (it takes its Ecosystems at the next truck step). False outside the crew world or with no truck on the road.</summary>
+        public bool DevBringSupplyIn()
+        {
+            var s = Run?.crewSupply;
+            if (!IsLive || s == null || !s.active) return false;
+            s.timer = 0.001f;
+            _truckAcc = TruckInterval;
+            return true;
+        }
+
+        /// <summary>Dev: adds Ecosystems to the player's inventory (Biology's stock), so the supply truck has something to buy. Returns the new count, -1 when not live.</summary>
+        public int DevAddEcosystems(int qty)
+        {
+            if (!IsLive || _inventoryQuery.IsEmptyIgnoreFilter) return -1;
+            int id = CrewItems.EcsId(CrewSupply.Item);
+            if (id < 0) return -1;
+            var buf = _world.EntityManager.GetBuffer<InventorySlot>(_inventoryQuery.GetSingletonEntity(), false);
+            SlotBufferUtils.AddToInventory(ref buf, id, qty);
+            return InventoryCount(id);
         }
 
         // Sells the dock stock that no waiting truck wants (and the sphere does not hold) at crew_vein_price x money_value.
@@ -1498,6 +1637,7 @@ namespace MobileIdleBuilder
             _staffQuery    = em.CreateEntityQuery(ComponentType.ReadOnly<CrewStaff>());
             _poweredQuery  = em.CreateEntityQuery(ComponentType.ReadOnly<CrewPowered>());
             _siteQuery     = em.CreateEntityQuery(ComponentType.ReadOnly<UnderConstruction>(), ComponentType.ReadOnly<GridPosition>());
+            _inventoryQuery = em.CreateEntityQuery(ComponentType.ReadOnly<PlayerInventoryTag>(), ComponentType.ReadWrite<InventorySlot>());
             return true;
         }
     }

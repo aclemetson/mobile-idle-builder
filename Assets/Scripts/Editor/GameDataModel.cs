@@ -163,6 +163,9 @@ namespace MobileIdleBuilder.Editor
         public float  crew_wear_rate                     = 15f;       // condition % a built crew building loses an hour (C6c)
         public float  crew_maintain_rate                 = 2f;        // condition % a level-1 builder on Maintain repairs a minute (C6c)
         public float  crew_heat_seconds                  = 120f;      // seconds of heat a hot load picked up at a furnace starts with (C7)
+        public float  crew_supply_trip                   = 300f;      // seconds between Ecosystem supply trucks (C11c)
+        public int    crew_supply_batch                  = 10;        // Ecosystems one supply truck brings at most (C11c)
+        public float  crew_supply_price                  = 1f;        // x the Ecosystem's money_value per Ecosystem, charged on arrival (C11c)
         public float  building_purchase_multiplier_t1       = 1.5f;
         public float  building_purchase_multiplier_t2       = 1.4f;
         public float  building_purchase_multiplier_t3_plus  = 1.3f;

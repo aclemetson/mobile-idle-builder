@@ -121,7 +121,7 @@ namespace MobileIdleBuilder
             var list = new List<CrewProduct>(unlocked);
             foreach (var p in list) deepest = Math.Max(deepest, p.Depth);
             foreach (var p in list)
-                if (!string.IsNullOrEmpty(p.Item) && p.Depth >= deepest - c.OrderSpan) set.Add(p.Item);
+                if (!string.IsNullOrEmpty(p.Item) && !CrewSupply.IsSupplyItem(p.Item) && p.Depth >= deepest - c.OrderSpan) set.Add(p.Item);   // C11c: Ecosystems are supplied, never ordered
             return new List<string>(set);
         }
 
@@ -134,10 +134,10 @@ namespace MobileIdleBuilder
             var pool = new List<string>();
             if (orderItems != null)
                 foreach (var k in orderItems)
-                    if (making != null && making.Contains(k) && (hold == null || hold(k) <= 0)) pool.Add(k);
+                    if (!CrewSupply.IsSupplyItem(k) && making != null && making.Contains(k) && (hold == null || hold(k) <= 0)) pool.Add(k);
             if (pool.Count == 0 && orderItems != null)
                 foreach (var k in orderItems)
-                    if (hold == null || hold(k) <= 0) pool.Add(k);
+                    if (!CrewSupply.IsSupplyItem(k) && (hold == null || hold(k) <= 0)) pool.Add(k);
             if (pool.Count == 0) return null;
             pool.Sort(StringComparer.Ordinal);
             return pool[rng.Next(pool.Count)];
@@ -253,6 +253,7 @@ namespace MobileIdleBuilder
             foreach (var k in new List<string>(stockItems))
             {
                 if (wanted != null && wanted.Contains(k)) continue;
+                if (CrewSupply.IsSupplyItem(k)) continue;   // C11c: supplied Ecosystems are for the Dyson Node, never sold
                 int n = dock.Count(k) - (hold != null ? Math.Max(0, hold(k)) : 0);
                 if (n <= 0) continue;
                 total += n * (moneyValue != null ? moneyValue(k) : 0d) * c.VeinPrice;

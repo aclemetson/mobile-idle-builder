@@ -205,7 +205,7 @@ The crew world (Engineering) runs on money ($), not entropy; the other worlds ar
 | Item money value | `money_value = value_e / 100,000 x 1.3^depth`; depth 0 for an item no crew recipe with inputs makes (ores, silica, coal, ecosystem), else 1 + the deepest input. Hematite $34.80 (depth 0), iron oxide $209.30 (1), pig iron $1,154.52 (2), steel $1,821.31 (3), dyson node $5.92M (7) |
 | Earning | the crew Demon sells for `money_value` x stars x Appraisal into `Money` and `Lifetime`; delivery logging unchanged (world tasks still count) |
 | Research | `money_cost = cost_e / 100,000` for every crew research (tab or required world), e.g. Base Metals $58,300; **Ore Prospecting is $0** (the sim starts with it done). The currency follows the research's world: other worlds' research stays entropy even while the crew world is live. Memory Resonance applies as for entropy |
-| Buildings | `money_cost` from the sim's table: Metal Harvester $300, Roaster $1,500, Blast Furnace $3,000, Rolling Mill $4,000, Electrolysis Cell $6,000, Alloy Forge $15,000, Fab $20,000 (the six that replaced the Materials Forge in C3), Component Fabricator $30,000. Prestige `CostReduction` applies; demolish refunds money. There is no per-copy price growth in code (the `building_purchase_multiplier_*` config is unused) |
+| Buildings | `money_cost` from the sim's table: Metal Harvester $300, Roaster $1,500, Blast Furnace $3,000, Rolling Mill $4,000, Electrolysis Cell $6,000, Alloy Forge $15,000, Fab $20,000 (the six that replaced the Materials Forge in C3), Assembly Line $30,000, Clean Room $50,000, Antimatter Lab $80,000 (C11c split the Component Fabricator). Prestige `CostReduction` applies; demolish refunds money. There is no per-copy price growth in code (the `building_purchase_multiplier_*` config is unused) |
 | Other spends | field purchases, building upgrades and the Nucleon merge fee made while the crew world is live are charged as `cost_e / 100,000` $ (at least $1); world and site unlocks stay entropy |
 | Net worth | `+ Lifetime x 3,000` e per $ (held and spent not added again) |
 | Idle / offline | the crew world's idle snapshot is money a second net of payroll (C9, "Crew offline" below); it never pays entropy |
@@ -434,7 +434,7 @@ Built crew buildings deteriorate, and builders on **Maintain** keep them up. Thi
 
 | Rule | Value |
 |---|---|
-| Wears | the harvesters (`metal_harvester`), the production buildings (`roaster`, `blast_furnace`, `rolling_mill`, `electrolysis_cell`, `alloy_forge`, `fab`, `component_fabricator`), the coal plants and the dock (`truck_dock`). Not veins (they are fields), `power_pole`, `storage_pile`, `crew_quarters`, `crew_lab`, or a site. Only once built |
+| Wears | the harvesters (`metal_harvester`), the production buildings (`roaster`, `blast_furnace`, `rolling_mill`, `electrolysis_cell`, `alloy_forge`, `fab`, `assembly_line`, `clean_room`, `antimatter_lab`), the coal plants and the dock (`truck_dock`). Not veins (they are fields), `power_pole`, `storage_pile`, `crew_quarters`, `crew_lab`, or a site. Only once built |
 | Condition | 100% new, 0% broken. Drops `crew_wear_rate` **15** %/h x (1 - the research's reduction) while the crew world is live (offline: "Crew offline", never below 50%) |
 | Effect | 50% or more: full speed. Below 50%: x condition / 50. At 0: broken, stops. A factor beside staffing and power in `ProductionSystem` and `CollectorSystem`; a plant's supply and the dock's load rate are multiplied by it; a broken building draws no power |
 | Builder mode | **Build** (default) or **Maintain**, per worker (Crew panel and the inspector's builder rows) |
@@ -503,3 +503,13 @@ Worked example (the C5a one): a hematite harvester (1 miner), a Roaster (iron ox
 
 **Choices beyond the brief:** the order pool counts every made order item, so an order item with no surplus (all consumed) still takes its share of trucks, which is conservative; a staffed coal harvester stands in for the plant's coal stock; the money is net, so `lifetimeMoney` (the prestige input) grows by net, not gross, offline.
 
+## Crew assembly and supply (C11c, 2026-12-08)
+
+| Part | Rule |
+|---|---|
+| Buildings | The Component Fabricator split: `assembly_line` $30,000 (circuit board, plasma containment ring, orbital frame, dyson node), `clean_room` $50,000 (quantum processor, graviton lens), `antimatter_lab` $80,000 (antimatter cell, power class 3 = 500 eV; the rest class 1). Forger role, placeholder looks, building ids 49-51; all wear. Circuitry unlocks the first two, Antimatter the lab |
+| Old saves | `CrewAssemblyMigration`: a placed Fabricator (id 10) becomes an Assembly Line at the same cell and rotation when it fits (its recipe is kept only if the line makes it), else it is removed and $30,000 is added to `run.money`. Workers lose the post; the game logs which |
+| Supply truck | `CrewSupply`, config `crew_supply_trip` 300 s, `crew_supply_batch` 10, `crew_supply_price` 1.0. Active once the dyson_node recipe is available; sent while dock Ecosystems + waiting <= batch/2; arrives after the trip with min(batch, Biology stock); charged on arrival at count x price x the Ecosystem's money_value (about $10,300 each); waits with no stock, and while money < cost + payroll |
+| Where Ecosystems live | Biology's Ecosystems are in the player inventory (global). The truck takes them with `RemoveFromInventory`. Loaders unload them (their loading rate) into the dock's OUTPUT buffer, so spot sales and truck orders (which read the input stock) never touch them; the job board treats a dock's Out as a source and transporters haul them to an Assembly Line making dyson nodes. Ecosystems are never an order item |
+| Offline | Supply rate = min(batch/trip = 0.0333/s, Biology stock at save / 43,200 s, the loaders' unload rate); the Dyson Node line is capped by it, the Ecosystems' price comes off the net, and the unloading and hauling take loader and transporter time. Limit label `supply` |
+| Worked example | One Assembly Line on dyson nodes needs 1 Ecosystem a node, about $10,300 a node; at the truck's 0.0333 Ecosystems/s it can make at most 1 node per 30 s (2 a minute) while stock lasts, spending about $343 a second on supply |
