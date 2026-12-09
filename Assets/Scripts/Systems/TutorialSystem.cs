@@ -229,6 +229,16 @@ namespace MobileIdleBuilder
                     }
                     return buildingCount >= c.minCount;
 
+                case ConditionType.BuildingBuilt:
+                {
+                    // Crew world (C10a): a construction site is a BuildingData too, so BuildingMin would pass on a placed
+                    // but unbuilt Roaster. Count only the finished ones.
+                    int built = 0;
+                    foreach (var bd in SystemAPI.Query<RefRO<BuildingData>>().WithNone<UnderConstruction>())
+                        if (c.buildingType < 0 || bd.ValueRO.BuildingType == c.buildingType) built++;
+                    return built >= System.Math.Max(1, c.minCount);
+                }
+
                 case ConditionType.PrestigeRunMin:
                     return SystemAPI.GetSingleton<PrestigeData>().RunCount >= c.minCount;
 

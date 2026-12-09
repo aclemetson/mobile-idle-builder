@@ -49,6 +49,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems: []
   - id: chem_grant
     hintText: 
@@ -84,6 +85,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 700000
+    crewSites: 0
     rewardItems: []
   - id: chem_research_lab
     hintText: Open Research and study the Chemistry Lab.
@@ -119,6 +121,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems: []
   - id: chem_place_spring
     hintText: Place a Spring on the glowing tile.
@@ -154,6 +157,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems: []
   - id: chem_draw_channel
     hintText: 'Place a Channel: tap the glowing tile under the Spring, then the one
@@ -190,6 +194,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems: []
   - id: chem_place_h2_field
     hintText: Place a Hydrogen Seep on the glowing tile below the stream.
@@ -225,6 +230,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems: []
   - id: chem_place_o2_field
     hintText: Place an Oxygen Vent on the glowing tile next to the Hydrogen Seep.
@@ -260,6 +266,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems: []
   - id: chem_place_extractors
     hintText: Place an Extractor on each vent with its arrow pointing up at the stream.
@@ -295,6 +302,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems: []
   - id: chem_place_synth
     hintText: Place a Molecular Synthesizer on the glowing tile below the stream.
@@ -330,6 +338,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems: []
   - id: chem_set_water
     hintText: 'Tap the Synthesizer and set it to Water: 2 H2 + O2 -> 2 H2O.'
@@ -365,6 +374,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems: []
   - id: chem_first_water
     hintText: Watch the stream carry hydrogen and oxygen to the Synthesizer.
@@ -402,6 +412,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems: []
   - id: chem_calorimeter
     hintText: 
@@ -437,6 +448,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems: []
   - id: chem_cycle_grant
     hintText: 
@@ -472,6 +484,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 320000
+    crewSites: 0
     rewardItems: []
   - id: chem_cycle_intro
     hintText: 
@@ -507,6 +520,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems: []
   - id: chem_research_cycle
     hintText: Open Research and study the Water Cycle (it needs the Chemistry Lab).
@@ -542,6 +556,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems: []
   - id: chem_place_storage
     hintText: Place a Storage on the glowing stream tile.
@@ -577,6 +592,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems: []
   - id: chem_draw_loop
     hintText: Draw a channel from the tile below the Storage back onto the glowing
@@ -613,6 +629,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems: []
   - id: chem_loop_synth
     hintText: Press and hold the Molecular Synthesizer, then move it to the glowing
@@ -649,6 +666,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems: []
   - id: chem_place_electrolyzer
     hintText: Place an Electrolyzer on the glowing tile below the loop.
@@ -684,6 +702,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems: []
   - id: chem_storage_target
     hintText: Tap the Storage and press Use Water Cycle.
@@ -719,6 +738,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems: []
   - id: chem_cycle_running
     hintText: Watch the Storage fill the loop from the stream.
@@ -754,6 +774,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems: []
   - id: chem_cycle_done
     hintText: 
@@ -789,6 +810,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems: []
   - id: chem_flow
     hintText: 
@@ -824,6 +846,7 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems: []
   chapters:
   - id: water_cycle

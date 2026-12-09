@@ -62,12 +62,15 @@ namespace MobileIdleBuilder.Tests
         public void AFasterTransporter_CarriesHotLoadsFarther()
         {
             Assert.AreEqual(0.2f, CrewHeat.WalkSpeed(Cfg, 1), 1e-6);
-            Assert.AreEqual(0.6f, CrewHeat.WalkSpeed(Cfg, 3), 1e-6, "a level-3 transporter walks at 3 x the haul speed");
+            Assert.AreEqual(0.25f, CrewHeat.WalkSpeed(Cfg, 2), 1e-6, "level 2 walks 1.25x");
+            Assert.AreEqual(0.3f, CrewHeat.WalkSpeed(Cfg, 3), 1e-6, "level 3 walks 1.5x the haul speed");
+            Assert.AreEqual(1.25f, CrewHeat.WalkFactor(Cfg, 2), 1e-6);
             Assert.AreEqual(24f, CrewHeat.HotRange(Cfg, 1), 1e-4, "level 1: 0.2 tiles/s x 120 s");
-            Assert.AreEqual(72f, CrewHeat.HotRange(Cfg, 3), 1e-4, "level 3: 0.6 tiles/s x 120 s");
+            Assert.AreEqual(36f, CrewHeat.HotRange(Cfg, 3), 1e-4, "level 3: 0.3 tiles/s x 120 s");
             Assert.IsTrue(CrewHeat.ArrivesHot(Cfg, 1, 20f));
             Assert.IsFalse(CrewHeat.ArrivesHot(Cfg, 1, 24f), "the heat is gone on arrival");
-            Assert.IsTrue(CrewHeat.ArrivesHot(Cfg, 3, 60f));
+            Assert.IsTrue(CrewHeat.ArrivesHot(Cfg, 3, 30f));
+            Assert.IsFalse(CrewHeat.ArrivesHot(Cfg, 3, 40f));
             Assert.AreEqual(100f, CrewHeat.WalkSeconds(Cfg, 1, 20f), 1e-4);
         }
 
@@ -440,9 +443,9 @@ namespace MobileIdleBuilder.Tests
             rig.Mill(10, 10, hotInput: true);
             rig.Hire(1, level: 3);
             rig.Sync_(entering: true);
-            Assert.AreEqual(0.6f, rig.Agent(1).Speed, 1e-6, "level 3: 3 x 0.2 tiles/s");
+            Assert.AreEqual(0.3f, rig.Agent(1).Speed, 1e-6, "level 3: 1.5 x 0.2 tiles/s");
             rig.Tick();
-            Assert.AreEqual(0.6f, rig.Agent(1).Speed, 1e-6, "a started job keeps it");
+            Assert.AreEqual(0.3f, rig.Agent(1).Speed, 1e-6, "a started job keeps it");
         }
 
         // ── Saves ────────────────────────────────────────────────────────────
@@ -531,15 +534,15 @@ namespace MobileIdleBuilder.Tests
         [Test]
         public void Offline_AMillTooFarFromItsFurnace_MakesNothing()
         {
-            var inp = Plant(millX: 60);   // 57 + 3 tiles from the furnace: past the 24 a level-1 crew can carry hot
+            var inp = Plant(millX: 30);   // 27 + 3 tiles from the furnace: past the 24 a level-1 crew can carry hot
             var s = CrewIdleAnalyzer.Analyze(inp);
             Assert.AreEqual(1, s.HotBlocked);
             Assert.AreEqual("heat", s.Limit);
             Assert.IsNull(s.Shipments.Find(x => x.Item == "steel"), "no steel in the snapshot");
             Assert.AreEqual(0d, s.OrderPerSecond, 1e-12);
 
-            // The transporters' average level sets the range: level-3 carriers (72 tiles) can reach it.
-            var promoted = CrewIdleAnalyzer.Analyze(Plant(millX: 60, transporterLevel: 3));
+            // The transporters' average level sets the range: level-3 carriers (36 tiles) can reach it.
+            var promoted = CrewIdleAnalyzer.Analyze(Plant(millX: 30, transporterLevel: 3));
             Assert.AreEqual(0, promoted.HotBlocked);
             Assert.IsNotNull(promoted.Shipments.Find(x => x.Item == "steel"));
         }

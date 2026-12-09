@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c8d1a109e3f4550607082930a1a2b3c4, type: 3}
-  m_Name: met_tut_harvester
+  m_Name: crew_hint_megastructure
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: A Metal Harvester on the seam digs the ore out. Point its output at the
-      Demon.
+    text: 'Dyson Engineering is done: the Megastructure Site is in the build menu.
+      Builders raise the sphere stage by stage from the parts your crew makes.'
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

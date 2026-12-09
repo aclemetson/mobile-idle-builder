@@ -116,6 +116,9 @@ namespace MobileIdleBuilder
 
         public bool IsLive => EnsureWorld() && MoneyWallet.IsLive(_moneyQuery) && Run != null;
 
+        /// <summary>The money earned this run (0 when the crew world is not live): above 0 once anything has sold (the tutorial's first sale).</summary>
+        public double LifetimeMoney => EnsureWorld() && MoneyWallet.IsLive(_moneyQuery) ? _moneyQuery.GetSingleton<CrewMoney>().Lifetime : 0d;
+
         // ── Actions ──────────────────────────────────────────────────────────
 
         /// <summary>True while the crew world's map navigation is up (workers are agents; a worker counts only at its post).</summary>
@@ -341,7 +344,31 @@ namespace MobileIdleBuilder
         {
             if (!EnsureWorld()) return false;
             using var q = _world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<TutorialStateData>());
-            return q.CalculateEntityCount() == 1 && q.GetSingleton<TutorialStateData>().IsActive;
+            if (q.CalculateEntityCount() != 1) return false;
+            var ts = q.GetSingleton<TutorialStateData>();
+            if (!ts.IsActive) return false;
+            // C10a: the gate is in the tutorial's data. A step flagged crew_sites (the Roaster step on) puts placements through the
+            // normal construction rule, so the tutorial can ask for a finished building; every step before it keeps them instant.
+            var steps = TutorialFlowSO.Current?.steps;
+            return !CrewBuild.SitesAllowed(steps != null && ts.CurrentStepIndex >= 0 && ts.CurrentStepIndex < steps.Length ? steps[ts.CurrentStepIndex] : null);
+        }
+
+        /// <summary>The live crew world's state for the first-time hints (<see cref="CrewHints"/>).</summary>
+        public CrewHints.Signals HintSignals()
+        {
+            var s = default(CrewHints.Signals);
+            if (!IsLive) return s;
+            foreach (var p in _buildingPower.Values)
+                if (p.Class > 0 && p.Ratio < 1f) { s.PowerShort = true; break; }
+            var em = _world.EntityManager;
+            using (var entities = _buildingQuery.ToEntityArray(Allocator.Temp))
+                foreach (var e in entities)
+                    if (!em.HasComponent<UnderConstruction>(e) && em.HasComponent<CrewCondition>(e)
+                        && em.GetComponentData<CrewCondition>(e).Value < CrewWear.MaintainBelow) { s.WornBuilding = true; break; }
+            s.LabAsksGoods = LabWants().Count > 0;
+            s.HeatTrouble = (_hauler != null && _hauler.AnyRefusedCold) || PlacedCount("rolling_mill") > 0;
+            s.DysonResearched = ResearchUnlocked("dyson_engineering");
+            return s;
         }
 
         /// <summary>True when <paramref name="e"/> is a construction site.</summary>

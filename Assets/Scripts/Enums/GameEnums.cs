@@ -272,7 +272,8 @@ namespace MobileIdleBuilder
         StorageTargetSet,   // A Storage has at least one count on its setting (chem cycles)
         CycleRunning,       // A Storage's closed loop completes cycleId (chem cycles)
         StorageLoopClosed,  // A Storage's Loop out channel comes back to the stream that feeds it (chem cycles)
-        PowerSatisfied      // Generators make at least the grid's draw and no powered building is out of range
+        PowerSatisfied,     // Generators make at least the grid's draw and no powered building is out of range
+        BuildingBuilt       // At least minCount buildings of the target type are finished (not under construction): the crew world's Roaster step
     }
 
     /// <summary>How TutorialOverlayController highlights a world target when a step activates.</summary>

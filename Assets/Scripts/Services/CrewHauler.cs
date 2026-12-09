@@ -180,6 +180,9 @@ namespace MobileIdleBuilder
         float _heatDt;                                                                       // C7: real seconds the carried loads cool by this tick
         readonly Dictionary<int, int> _refusedCold = new Dictionary<int, int>();             // C7: loads each hot-input building refused cold (this session)
 
+        /// <summary>C10a: true once any hot-input building has refused a load that went cold (this session).</summary>
+        public bool AnyRefusedCold => _refusedCold.Count > 0;
+
         /// <summary>C7: how many loads the hot-input building anchored at <paramref name="key"/> refused because they had gone cold (this session).</summary>
         public int RefusedCold(int key) => _refusedCold.TryGetValue(key, out int n) ? n : 0;
 

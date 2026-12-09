@@ -68,6 +68,7 @@
     "crew_cap": 100,
     "crew_walk_speed": 0.4,
     "crew_haul_speed": 0.2,
+    "crew_walk_bonus_per_level": 0.25,
     "crew_cart_capacity": 8,
     "crew_buffer_units": 5,
     "crew_vein_price": 0.8,
@@ -30098,26 +30099,45 @@
     {
       "id": "met_tut_welcome",
       "lines": [
-        { "speaker_name": "The Architect", "text": "Welcome to the foundry. Here ores are mined, not made, and Maxwell's Demon is back to turn what you smelt into entropy.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" },
-        { "speaker_name": "The Architect", "text": "I have set aside enough entropy to open your first seam. Study Ore Prospecting first.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
-      ]
-    },
-    {
-      "id": "met_tut_ore",
-      "lines": [
-        { "speaker_name": "The Architect", "text": "Hematite, red iron ore. Place a seam anywhere on the map.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
-      ]
-    },
-    {
-      "id": "met_tut_harvester",
-      "lines": [
-        { "speaker_name": "The Architect", "text": "A Metal Harvester on the seam digs the ore out. Point its output at the Demon.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+        { "speaker_name": "The Architect", "text": "Welcome to the foundry. Here you run a crew, and you pay them from what you sell.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" },
+        { "speaker_name": "The Architect", "text": "You start with a little money. Maxwell's Demon has no work in this world: money is what counts.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" },
+        { "speaker_name": "The Architect", "text": "Hire a miner and a transporter, sell what reaches the dock, and put up your first Roaster.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
       ]
     },
     {
       "id": "met_tut_next",
       "lines": [
-        { "speaker_name": "The Architect", "text": "Ore reaches the Demon. Next, Roasting opens the Roaster: two hematite make iron oxide. Steelmaking then turns it into pig iron in the Blast Furnace, and steel in the Rolling Mill.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+        { "speaker_name": "The Architect", "text": "Well done. The Roaster makes iron oxide; pig iron, steel and one day a Dyson Sphere come after it. New things get a short note the first time you meet them.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+      ]
+    },
+    {
+      "id": "crew_hint_power",
+      "lines": [
+        { "speaker_name": "The Architect", "text": "A building is short of power, so it runs slower. Power plants make it from coal, with an operator at their post: staff the plant and keep it stocked with coal.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+      ]
+    },
+    {
+      "id": "crew_hint_wear",
+      "lines": [
+        { "speaker_name": "The Architect", "text": "Buildings wear as they work, and a worn one slows down. A builder set to Maintain repairs them, so keep one on that setting.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+      ]
+    },
+    {
+      "id": "crew_hint_lab",
+      "lines": [
+        { "speaker_name": "The Architect", "text": "The lab needs goods for a research. Transporters bring them from the dock; the lab's panel sets when they start.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+      ]
+    },
+    {
+      "id": "crew_hint_heat",
+      "lines": [
+        { "speaker_name": "The Architect", "text": "Hot metal cools while it is carried, and the Rolling Mill only takes it hot. Keep the Blast Furnace close to the mill, or promote your transporters so they walk faster.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+      ]
+    },
+    {
+      "id": "crew_hint_megastructure",
+      "lines": [
+        { "speaker_name": "The Architect", "text": "Dyson Engineering is done: the Megastructure Site is in the build menu. Builders raise the sphere stage by stage from the parts your crew makes.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
       ]
     },
     {
@@ -31552,12 +31572,14 @@
       "completion_message": "Engineering tutorial complete. The foundry is yours.",
       "steps": [
         { "id": "met_welcome", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "met_tut_welcome"} },
-        { "id": "met_grant", "hint": "", "advance_condition": {"type": "Auto"}, "on_enter": {}, "reward_entropy": 13000000000 },
-        { "id": "met_research", "hint": "Open Research and study the Metal Foundry.", "advance_condition": {"type": "ResearchUnlocked", "research_id": "ore_prospecting"}, "on_enter": {"pulse_button_id": "btn-research"} },
-        { "id": "met_place_ore", "hint": "Place a Hematite Seam from the Build menu.", "advance_condition": {"type": "FieldPurchasedMin", "field_id": "hematite_field", "min_count": 1}, "on_enter": {"dialogue_id": "met_tut_ore", "pulse_button_id": "btn-place-hematite_field"} },
-        { "id": "met_place_harvester", "hint": "Place a Metal Harvester on the Hematite Seam.", "advance_condition": {"type": "BuildingMin", "building_id": "metal_harvester", "min_count": 1}, "on_enter": {"dialogue_id": "met_tut_harvester", "pulse_button_id": "btn-place-metal_harvester", "highlight_target": "hematite_field", "highlight_mode": "Full"} },
-        { "id": "met_to_demon", "hint": "Tap the Harvester to hire a miner, then hire a transporter in the Crew panel to carry the ore to the truck dock.", "advance_condition": {"type": "UiEvent", "ui_event_id": "crew_transporter_hired"}, "on_enter": {"pulse_button_id": "btn-crew"} },
-        { "id": "met_next", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "met_tut_next"} }
+        { "id": "met_research_prospecting", "hint": "Open Research and study the Metal Foundry.", "advance_condition": {"type": "ResearchUnlocked", "research_id": "ore_prospecting"}, "on_enter": {"pulse_button_id": "btn-research"} },
+        { "id": "met_place_harvester", "hint": "Place a Metal Harvester on the hematite vein.", "advance_condition": {"type": "BuildingMin", "building_id": "metal_harvester", "min_count": 1}, "on_enter": {"pulse_button_id": "btn-place-metal_harvester", "highlight_target": "hematite_field", "highlight_mode": "Full"} },
+        { "id": "met_hire_miner", "hint": "Open the Crew panel and hire a Miner to work the Harvester.", "advance_condition": {"type": "UiEvent", "ui_event_id": "crew_miner_hired"}, "on_enter": {"pulse_button_id": "btn-crew"} },
+        { "id": "met_hire_transporter", "hint": "Ore only sits where it was dug. Hire a Transporter in the Crew panel to carry it to the truck dock.", "advance_condition": {"type": "UiEvent", "ui_event_id": "crew_transporter_hired"}, "on_enter": {"pulse_button_id": "btn-crew"} },
+        { "id": "met_first_sale", "hint": "Trucks buy what reaches the dock, and payday sells the rest. Watch your money.", "advance_condition": {"type": "UiEvent", "ui_event_id": "crew_first_sale"}, "on_enter": {} },
+        { "id": "met_research_roasting", "hint": "Open Research and study Roasting. Base Metals comes first.", "advance_condition": {"type": "ResearchUnlocked", "research_id": "roasting"}, "on_enter": {"pulse_button_id": "btn-research"} },
+        { "id": "met_build_roaster", "hint": "Place a Roaster from the Build menu. A builder puts it up: hire one in the Crew panel if you have none.", "advance_condition": {"type": "BuildingBuilt", "building_id": "roaster", "min_count": 1}, "on_enter": {"pulse_button_id": "btn-place-roaster"}, "crew_sites": true },
+        { "id": "met_next", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "met_tut_next"}, "crew_sites": true }
       ]
     }
   ],

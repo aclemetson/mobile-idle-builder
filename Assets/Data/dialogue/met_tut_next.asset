@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: 'Ore reaches the Demon. Next, Roasting opens the Roaster: two hematite
-      make iron oxide. Steelmaking then turns it into pig iron in the Blast Furnace,
-      and steel in the Rolling Mill.'
+    text: Well done. The Roaster makes iron oxide; pig iron, steel and one day a
+      Dyson Sphere come after it. New things get a short note the first time you
+      meet them.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

@@ -138,6 +138,7 @@ namespace MobileIdleBuilder.Editor
         public int    crew_cap                           = 100;
         public float  crew_walk_speed                    = 0.4f;      // tiles/s a site worker walks (C4a)
         public float  crew_haul_speed                    = 0.2f;      // tiles/s a transporter walks (C4b)
+        public float  crew_walk_bonus_per_level          = 0.25f;     // walk speed a promoted transporter gains per level above 1 (C10a)
         public int    crew_cart_capacity                 = 8;         // items a level-1 transporter carries per trip (C4b)
         public int    crew_buffer_units                  = 5;         // stock the job board keeps at a consumer before the rest is sold (C4b)
         // Trucks, orders and storage piles (C5a)
@@ -714,6 +715,8 @@ namespace MobileIdleBuilder.Editor
         public bool                   is_substep           = false;
         /// <summary>Entropy granted once when this step advances. 0 = none.</summary>
         public long                   reward_entropy       = 0;
+        /// <summary>Crew world: placements made while this step runs are construction sites (builders put them up). Default: instant.</summary>
+        public bool                   crew_sites           = false;
         public List<ItemCountReqJson> reward_items         = new();   // living worlds: stocked in the harvester that makes them
 
         public void Initialize()
