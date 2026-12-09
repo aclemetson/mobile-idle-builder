@@ -68,12 +68,13 @@ namespace MobileIdleBuilder
         static readonly Color BackColor = new(0.05f, 0.07f, 0.1f, 1f);
         static readonly Color FillColor = new(0.30f, 0.80f, 1.00f, 1f);   // crest blue, as the inspector bar
         static readonly Color EvolveColor = new(1.00f, 0.78f, 0.25f, 1f);  // gold: waiting to evolve, as the inspector
+        static readonly Color BuildColor  = new(0.95f, 0.55f, 0.15f, 1f);  // construction orange: a crew-world site going up (C6b)
 
         GridRenderer _grid;
         Mesh _quad;
-        Material _back, _fill, _evolve;
-        RenderParams _backParams, _fillParams, _evolveParams;
-        readonly List<Matrix4x4> _backs = new(), _fills = new(), _evolves = new();
+        Material _back, _fill, _evolve, _build;
+        RenderParams _backParams, _fillParams, _evolveParams, _buildParams;
+        readonly List<Matrix4x4> _backs = new(), _fills = new(), _evolves = new(), _builds = new();
         readonly Dictionary<int, BuildingSO> _buildings = new();   // by building id, for the evolve bar
         EntityQuery _query;
         World _world;   // the world _query belongs to
@@ -90,6 +91,8 @@ namespace MobileIdleBuilder
             _fillParams = new RenderParams(_fill) { shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false };
             _evolve = MakeMaterial(EvolveColor);
             _evolveParams = new RenderParams(_evolve) { shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false };
+            _build = MakeMaterial(BuildColor);
+            _buildParams = new RenderParams(_build) { shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false };
         }
 
         void OnDestroy()
@@ -98,6 +101,7 @@ namespace MobileIdleBuilder
             if (_back != null) Destroy(_back);
             if (_fill != null) Destroy(_fill);
             if (_evolve != null) Destroy(_evolve);
+            if (_build != null) Destroy(_build);
             if (_world != null && _world.IsCreated) _query.Dispose();
         }
 
@@ -107,7 +111,7 @@ namespace MobileIdleBuilder
             var cam = Camera.main;
             if (cam == null || !TryQuery(out var em)) return;
 
-            _backs.Clear(); _fills.Clear(); _evolves.Clear();
+            _backs.Clear(); _fills.Clear(); _evolves.Clear(); _builds.Clear();
             float cs = _grid.CellSize;
             var gridT = _grid.transform;
             var rot   = cam.transform.rotation;
@@ -119,9 +123,17 @@ namespace MobileIdleBuilder
                 bool hasCol = em.HasComponent<CollectorData>(e);
                 bool hasRec = em.HasComponent<RecipeProcessData>(e);
                 var fills = _fills;
-                if (!ProgressBarRules.TryFraction(hasCol, hasCol ? em.GetComponentData<CollectorData>(e) : default,
+                float f;
+                if (em.HasComponent<UnderConstruction>(e))
+                {
+                    // Crew world (C6b): a site shows how much of it is up, in construction orange, instead of any craft bar.
+                    var uc = em.GetComponentData<UnderConstruction>(e);
+                    f = CrewBuild.Fraction(uc.WorkLeft, uc.Total);
+                    fills = _builds;
+                }
+                else if (!ProgressBarRules.TryFraction(hasCol, hasCol ? em.GetComponentData<CollectorData>(e) : default,
                                                   hasRec, hasRec ? em.GetComponentData<RecipeProcessData>(e) : default,
-                                                  out float f))
+                                                  out f))
                 {
                     if (hasCol || !hasRec || !em.HasComponent<LivingBuilding>(e) || !TryEvolveFraction(em, e, out f)) continue;
                     fills = _evolves;
@@ -153,6 +165,7 @@ namespace MobileIdleBuilder
             Draw(_backParams, _backs);
             Draw(_fillParams, _fills);
             Draw(_evolveParams, _evolves);
+            Draw(_buildParams, _builds);
         }
 
         /// <summary>A living building with no recipe whose next life form is researched but not evolved: its progress.</summary>

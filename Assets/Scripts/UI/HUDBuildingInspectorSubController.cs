@@ -279,6 +279,18 @@ namespace MobileIdleBuilder
             var buildingSO = GetBuildingSO(_inspectorEntity);
             UpdateHeader(_inspectorEntity);
 
+            // A crew-world construction site (C6b) shows only its progress and the builders; nothing else about it works yet.
+            if (buildingCellX >= 0 && CrewService.Instance != null && CrewService.Instance.IsLive
+                && CrewService.Instance.TryGetSite(CrewRules.PosKey(buildingCellX, buildingCellY), out var site))
+            {
+                SetPowerCardCompact(false);
+                ApplyInfoVisibility();
+                if (buildingCellX >= 0)
+                    AddInspectorRow(_inspectorInfo, Loc.Ui("Cell: ({0}, {1})", buildingCellX, buildingCellY));
+                AddSiteRows(CrewService.Instance, site);
+                return;
+            }
+
             // Power sources (generators, relays) get a MINIMAL top-right card so the on-grid influence
             // ring stays visible: Output/Coverage + the coverage upgrade only. Grid-wide power totals live
             // in the top-bar power readout; Active/Cell rows are omitted for power buildings.
@@ -645,6 +657,35 @@ namespace MobileIdleBuilder
                 if (r != CrewResult.Ok) InventoryPopupController.NotifyWarning(CrewText.Reason(r));
                 RefreshInspectorContent();
             });
+        }
+
+        /// <summary>
+        /// A construction site (C6b): "Under construction: 63%", the builders working it and, with no builder hired, a Hire a builder button.
+        /// Wrapping rows with no fixed heights, so nothing clips.
+        /// </summary>
+        private void AddSiteRows(CrewService crew, CrewService.SiteInfo site)
+        {
+            AddInspectorRow(_inspectorRecipes, Loc.Ui("—— Construction ——"));
+            AddInspectorRow(_inspectorRecipes, CrewText.SiteProgress(site.Percent));
+            AddInspectorRow(_inspectorRecipes, CrewText.SiteBuilders(site.Builders, site.Heading, site.Working, site.Rate, site.SecondsLeft));
+            if (site.Builders > 0) return;
+
+            var why = crew.CanHire(CrewRules.Builder);
+            var hire = _ui.Take<Button>(_inspectorRecipes, "crew-hire-builder");
+            string hireText = CrewText.HireBuilder;
+            if (hire.text != hireText) hire.text = hireText;
+            hire.AddToClassList("craft-btn");
+            hire.SetEnabled(why == CrewResult.Ok);
+            ListTapRouter.Register(_inspectorRecipes, hire, () =>
+            {
+                var c = CrewService.Instance;
+                if (c == null) return;
+                var r = c.Hire(CrewRules.Builder, out _);
+                if (r != CrewResult.Ok) InventoryPopupController.NotifyWarning(CrewText.Reason(r));
+                else SaveManager.Instance?.SaveLocal();
+                RefreshInspectorContent();
+            });
+            if (why != CrewResult.Ok) AddInspectorRow(_inspectorRecipes, CrewText.Reason(why));
         }
 
         /// <summary>

@@ -76,6 +76,8 @@ namespace MobileIdleBuilder
                 if (recipeOutputSlots.Length == 0) continue;
                 // Switched off in the inspector: harvests nothing, and its timer holds until it is back on (#827).
                 if (SystemAPI.HasComponent<InputOff>(entity)) continue;
+                // Crew world (C6b): a construction site harvests nothing until builders have put it up.
+                if (SystemAPI.HasComponent<UnderConstruction>(entity)) continue;
                 // Crew world (C2c): only crew buildings carry CrewStaff. Nobody of the right role on it (WorkMult 0) = it
                 // harvests nothing and its timer holds; otherwise the workers' work units scale the speed.
                 float crewMult = 1f;

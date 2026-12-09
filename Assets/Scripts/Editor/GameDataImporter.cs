@@ -355,6 +355,7 @@ namespace MobileIdleBuilder.Editor
             so.crewCoalUse                        = data.crew_coal_use;
             so.crewPlantSlots                     = data.crew_plant_slots;
             so.crewPlantCost                      = data.crew_plant_cost;
+            so.crewBuildWork                      = data.crew_build_work;
             so.crewRoles                          = (roles ?? new List<CrewRoleJson>())
                 .Select(r => new CrewRoleDef { id = r.id, salary = r.salary, hireable = r.hireable }).ToArray();
             so.buildingPurchaseMultiplierT1       = data.building_purchase_multiplier_t1;

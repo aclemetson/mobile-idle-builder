@@ -11,6 +11,7 @@ namespace MobileIdleBuilder
         public float Influence, Link;              // coverage radius and node-to-node link radius (tiles)
         public bool  IsPlant;
         public float Supply;                       // IsPlant: eV it makes now (<see cref="CrewPower.PlantSupply"/>)
+        public bool  UnderConstruction;            // C6b: a site supplies nothing and relays nothing: <see cref="CrewPower.Solve"/> leaves it out
     }
 
     /// <summary>A crew building that needs power: its footprint, its draw, and whether it is working now (only a working building draws).</summary>
@@ -20,6 +21,7 @@ namespace MobileIdleBuilder
         public int   MinX, MinY, MaxX, MaxY;
         public float Draw;                         // eV when working (<see cref="CrewPower.Draw"/>)
         public bool  Working;
+        public bool  UnderConstruction;            // C6b: a site draws nothing and sits on no network
     }
 
     /// <summary>One power network: the plants and poles that link up, with what the plants make and what the working buildings on it draw.</summary>
@@ -119,6 +121,9 @@ namespace MobileIdleBuilder
         public static CrewPowerSolution Solve(IReadOnlyList<CrewPowerNode> nodes, IReadOnlyList<CrewPowerUser> users)
         {
             var sol = new CrewPowerSolution();
+            // C6b: construction sites are not part of the grid: no supply, no relay, no draw.
+            if (nodes != null) { var built = new List<CrewPowerNode>(nodes.Count); foreach (var nd0 in nodes) if (!nd0.UnderConstruction) built.Add(nd0); nodes = built; }
+            if (users != null) { var built = new List<CrewPowerUser>(users.Count); foreach (var u0 in users) if (!u0.UnderConstruction) built.Add(u0); users = built; }
             int n = nodes?.Count ?? 0;
             if (n == 0) return sol;
 

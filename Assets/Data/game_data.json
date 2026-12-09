@@ -27,6 +27,7 @@
     "starting_entropy": 250,
     "_comment_belt_items_per_tile": "Items one belt tile holds (1-4). Belt throughput = belt speed (tiles/s, 1 base, raised by ConveyorSpeed research) x this.",
     "belt_items_per_tile": 2,
+    "crew_build_work": 30,
     "crew_ev_per_operator": 200,
     "crew_draw_ev": 100,
     "crew_draw_ev_electro": 300,
@@ -31428,7 +31429,7 @@
     { "id": "operator", "salary": 15, "hireable": true },
     { "id": "transporter", "salary": 10, "hireable": true },
     { "id": "loader", "salary": 10, "hireable": true },
-    { "id": "builder", "salary": 12, "hireable": false }
+    { "id": "builder", "salary": 12, "hireable": true }
   ],
   "cycles": [
     {

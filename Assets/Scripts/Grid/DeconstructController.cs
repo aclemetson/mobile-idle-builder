@@ -252,7 +252,7 @@ namespace MobileIdleBuilder
             }
 
             // Crew quarters hold the beds: it can't go while the crew would be left without a bed (C2c).
-            if (so != null && so.id == CrewService.QuartersId && CrewService.Instance != null && !CrewService.Instance.CanRemoveQuarters())
+            if (so != null && so.id == CrewService.QuartersId && CrewService.Instance != null && !CrewService.Instance.IsUnderConstruction(e) && !CrewService.Instance.CanRemoveQuarters())   // a site has given no beds yet
             {
                 InventoryPopupController.NotifyWarning(
                     Loc.Ui("{0} can't be removed: the crew would be left without beds. Fire workers first.", name));

@@ -155,6 +155,22 @@ namespace MobileIdleBuilder
         /// <summary>Hauls started by the last tick (readout and tests).</summary>
         public int LastStarted { get; private set; }
 
+        /// <summary>Construction sites finished by the last tick (C6b; <see cref="CrewService"/> refreshes staffing and the panels when it is above 0).</summary>
+        public int LastBuilt { get; private set; }
+
+        /// <summary>What the builders did at one site in the last tick (the inspector's "builders working").</summary>
+        public struct SiteWork
+        {
+            public int   Heading;   // builders walking there or working
+            public int   Working;   // standing at the entrance and not on strike
+            public float Rate;      // work a second they remove together (sum of their level multipliers)
+        }
+
+        readonly Dictionary<int, SiteWork> _siteWork = new Dictionary<int, SiteWork>();
+
+        /// <summary>The builders' state at the construction site anchored at <paramref name="key"/> as of the last tick.</summary>
+        public SiteWork WorkAt(int key) => _siteWork.TryGetValue(key, out var w) ? w : default;
+
         public CrewHauler(EntityManager em, CrewAgentSync sync)
         {
             _em = em;
@@ -165,9 +181,10 @@ namespace MobileIdleBuilder
 
         /// <summary>Runs one tick. Returns how many jobs the board started. <paramref name="hold"/> gives the sphere parts held back from surplus (C5a).</summary>
         public int Tick(IReadOnlyList<CrewWorkerSaveData> roster, CrewConfig cfg, CrewFlowFieldCache cache, IReadOnlyList<CrewHaulBuilding> buildings,
-                        Func<int, int> hold = null)
+                        Func<int, int> hold = null, float buildDt = 0f)
         {
             LastStarted = 0;
+            LastBuilt = 0;
             if (roster == null || cache == null) return 0;
             _cfg = cfg ?? CrewConfig.Default;
             cache.Pending.Complete();   // the move jobs write the agents: finish them before the main thread reads or writes one
@@ -180,11 +197,21 @@ namespace MobileIdleBuilder
             // 1. Work the active hauls, collect the idle transporters.
             var idle = new List<CrewBoardWorker>();
             var agentOf = new Dictionary<int, Entity>();
+            var builders = new List<KeyValuePair<CrewWorkerSaveData, Entity>>();
             foreach (var w in roster)
             {
                 if (!_sync.TryGetAgent(w.id, out var entity)) continue;
                 var a = _em.GetComponentData<CrewAgent>(entity);
                 var h = _em.GetComponentData<CrewHaul>(entity);
+                if (w.role == CrewRules.Builder)
+                {
+                    // C6b: a builder is a non-post role like the transporter, but it works construction sites, not hauls.
+                    if (h.Phase != CrewHaulPhase.None) AbandonJob(entity, ref a, ref h, byKey, label, cache);
+                    Mirror(w, h);
+                    builders.Add(new KeyValuePair<CrewWorkerSaveData, Entity>(w, entity));
+                    continue;
+                }
+                if (w.buildSite != 0) w.buildSite = 0;   // retrained out of the builders: the site goes back to the others
                 if (w.role != CrewRules.Transporter)
                 {
                     if (h.Phase != CrewHaulPhase.None) AbandonJob(entity, ref a, ref h, byKey, label, cache);   // retrained mid-job
@@ -200,6 +227,9 @@ namespace MobileIdleBuilder
                     idle.Add(new CrewBoardWorker { Id = w.id, X = cx, Y = cy, Level = w.level });
                 }
             }
+
+            // 1b. Builders (C6b): pick the nearest site, walk there, work it.
+            TickBuilders(builders, buildings, label, cache, cfg, buildDt);
 
             // 2. Reservations, from the hauls as they stand now.
             foreach (var b in buildings) { b.Board.Outgoing.Clear(); b.Board.Incoming.Clear(); }
@@ -230,6 +260,110 @@ namespace MobileIdleBuilder
                 LastStarted++;
             }
             return LastStarted;
+        }
+
+        // ── Builders (C6b) ───────────────────────────────────────────────────
+
+        /// <summary>
+        /// One tick of the builders: each walks to the nearest construction site it can reach (<see cref="CrewBuild.Nearest"/>), and while
+        /// it stands at the site's entrance and is not on strike it removes dt x its level multiplier from the site's work. Several builders
+        /// add up. A site that reaches 0 is built (its <see cref="UnderConstruction"/> goes), its builders pick the next site or walk home.
+        /// With no site left they go home. The target is mirrored to <see cref="CrewWorkerSaveData.buildSite"/> (saved).
+        /// </summary>
+        void TickBuilders(List<KeyValuePair<CrewWorkerSaveData, Entity>> builders, IReadOnlyList<CrewHaulBuilding> buildings, int[] label,
+                          CrewFlowFieldCache cache, CrewConfig cfg, float dt)
+        {
+            _siteWork.Clear();
+            var sites = new List<CrewSite>();
+            var entityOf = new Dictionary<int, Entity>();
+            var left = new Dictionary<int, float>();
+            foreach (var b in buildings)
+            {
+                if (!b.Board.UnderConstruction || !_em.Exists(b.Entity) || !_em.HasComponent<UnderConstruction>(b.Entity)) continue;
+                int spot = _sync.SpotCell(b.Board.Key);
+                if (spot < 0) continue;   // boxed in: nobody can reach it
+                float wl = _em.GetComponentData<UnderConstruction>(b.Entity).WorkLeft;
+                sites.Add(new CrewSite { Key = b.Board.Key, SpotX = spot % cache.Width, SpotY = spot / cache.Width, WorkLeft = wl });
+                entityOf[b.Board.Key] = b.Entity;
+                left[b.Board.Key] = wl;
+            }
+
+            var needTarget = new List<KeyValuePair<CrewWorkerSaveData, Entity>>();
+            foreach (var kv in builders)
+            {
+                var w = kv.Key; var entity = kv.Value;
+                var a = _em.GetComponentData<CrewAgent>(entity);
+                int site = w.buildSite;
+                if (site != 0 && !(left.TryGetValue(site, out float sl) && sl > 0f)) { needTarget.Add(kv); continue; }   // built, demolished or boxed in
+                if (site == 0) { needTarget.Add(kv); continue; }
+
+                int spotCell = _sync.SpotCell(site);
+                int dest = a.Target >= 0 && a.Target < cache.DestCount ? cache.DestCells[a.Target] : -1;
+                if (dest != spotCell)
+                {
+                    GoTo(ref a, spotCell, cache, _cfg);   // the entrance moved (a building went up beside it): walk to the new one
+                    _em.SetComponentData(entity, a);
+                }
+                else if (a.State == CrewAgentState.Confused && a.Timer >= ConfusedRetry)
+                {
+                    w.buildSite = 0;
+                    GoHome(ref a, cache);
+                    _em.SetComponentData(entity, a);
+                    continue;
+                }
+                bool atSite = dest == spotCell && a.State == CrewAgentState.Arrived;
+                var sw = _siteWork.TryGetValue(site, out var cur) ? cur : default;
+                sw.Heading++;
+                if (atSite && !w.striking) { sw.Working++; sw.Rate += CrewRules.Units(cfg, w.level); }
+                _siteWork[site] = sw;
+                float done = CrewBuild.WorkDone(cfg, w.level, dt, atSite, w.striking);
+                if (done > 0f) left[site] = CrewBuild.Apply(left[site], done);
+            }
+
+            // Sites that reached 0 are built now: the component goes and the building runs as any other.
+            foreach (var kv in new List<KeyValuePair<int, float>>(left))
+            {
+                int key = kv.Key;
+                var e = entityOf[key];
+                if (CrewBuild.IsDone(kv.Value))
+                {
+                    _em.RemoveComponent<UnderConstruction>(e);
+                    LastBuilt++;
+                    GameLogger.Info($"[Crew] the building at ({key / 10000}, {key % 10000}) is built.");
+                }
+                else
+                {
+                    var uc = _em.GetComponentData<UnderConstruction>(e);
+                    if (!Mathf.Approximately(uc.WorkLeft, kv.Value)) { uc.WorkLeft = kv.Value; _em.SetComponentData(e, uc); }
+                }
+            }
+
+            // Builders with no (valid) site take the nearest one now, or go home when there is none.
+            var open = new List<CrewSite>(sites.Count);
+            foreach (var s in sites) if (!CrewBuild.IsDone(left[s.Key])) open.Add(new CrewSite { Key = s.Key, SpotX = s.SpotX, SpotY = s.SpotY, WorkLeft = left[s.Key] });
+            foreach (var kv in needTarget)
+            {
+                var w = kv.Key; var entity = kv.Value;
+                var a = _em.GetComponentData<CrewAgent>(entity);
+                bool had = w.buildSite != 0;
+                int cx = Mathf.FloorToInt(a.Position.x), cy = Mathf.FloorToInt(a.Position.y);
+                int idx = CrewBuild.Nearest(open, cx, cy, (ax, ay, bx, by) => Distance(label, cache, ax, ay, bx, by));
+                if (idx >= 0)
+                {
+                    var s = open[idx];
+                    w.buildSite = s.Key;
+                    GoTo(ref a, s.SpotY * cache.Width + s.SpotX, cache, _cfg);
+                    _em.SetComponentData(entity, a);
+                    var sw = _siteWork.TryGetValue(s.Key, out var cur) ? cur : default;
+                    sw.Heading++;
+                    _siteWork[s.Key] = sw;
+                }
+                else
+                {
+                    w.buildSite = 0;
+                    if (had) { GoHome(ref a, cache); _em.SetComponentData(entity, a); }   // nothing left to build: back to the quarters
+                }
+            }
         }
 
         /// <summary>

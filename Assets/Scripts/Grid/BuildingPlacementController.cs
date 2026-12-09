@@ -974,7 +974,8 @@ namespace MobileIdleBuilder
 
             bool placed = stacking
                 ? AddStackLayer(stackOn)
-                : buildingPlacer.PlaceBuilding(x, y, _pending.building, recipe, legacyDir, _rotation, _flipped);
+                : buildingPlacer.PlaceBuilding(x, y, _pending.building, recipe, legacyDir, _rotation, _flipped,
+                                               buildWork: CrewService.BuildWorkFor(_pending.building, x, y));   // C6b: a crew building starts as a site
 
             if (placed && unpowered)
                 InventoryPopupController.NotifyWarning(Loc.Ui("Unpowered: place it in generator range"));
