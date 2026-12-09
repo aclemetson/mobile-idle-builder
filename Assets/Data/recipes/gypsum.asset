@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad0a1c9f670886948bbbd2f31ea5750e, type: 3}
+  m_Name: gypsum
+  m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.RecipeSO
+  id: gypsum
+  displayName: Gypsum
+  methodLabel: 
+  recipeId: 669
+  tier: 3
+  category: 5
+  inputs:
+  - item: {fileID: 11400000, guid: fc219d836c8f917468a7da2df8cff998, type: 2}
+    quantity: 1
+  - item: {fileID: 11400000, guid: 8d0524d5fdb0aa741b4852d2fc7f4067, type: 2}
+    quantity: 1
+  neutronAdjustment: []
+  outputItem: {fileID: 11400000, guid: 88281a57788e94241bbb8d3a3650a8b0, type: 2}
+  outputQuantity: 1
+  byproducts:
+  - item: {fileID: 11400000, guid: 6da36f93584ed4c40b3f73317bb4394a, type: 2}
+    quantity: 2
+  baseCraftTime: 60
+  manualCraftTime: 0
+  collectorSeconds: 0
+  atpPerMinute: 0
+  openingChain: 0
+  evolvesFrom: 
+  evolveGenerations: 0
+  stackOf: 
+  minStack: 1
+  powerCostIsDynamic: 0
+  fixedPowerCostEV: 200
+  validBuildings:
+  - {fileID: 11400000, guid: ae2dcdde1f53e9044aaf9008d581a3bc, type: 2}
+  canCraftManually: 0
+  knownFromStart: 0
+  requiredResearch: {fileID: 11400000, guid: f385e681d7f07e04fa8373309d84f85f, type: 2}
+  unlocksResearch: {fileID: 0}
+  isSimplified: 0
+  simplificationNote: Ca(OH)2 + H2SO4 -> CaSO4 + 2 H2O
+  heat: 0
+  loopEntropy: 0

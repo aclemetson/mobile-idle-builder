@@ -244,7 +244,7 @@ namespace MobileIdleBuilder.Tests
                 Assert.AreEqual(BeltItemVisuals.Facing.Camera, BeltItemVisuals.FacingOf(so), so.id);
                 AssertEnergyMoleculeFits(so);
             }
-            Assert.AreEqual(38, count, "37 molecules + glucose (2026-11-23: life chemistry added 27; 6 industrial products, the generic precursors and UF6 retired)");
+            Assert.AreEqual(47, count, "46 molecules + glucose (2026-11-23: life chemistry added 27; 6 industrial products, the generic precursors and UF6 retired; 2026-12-08: 9 lime and salts)");
         }
 
         [Test]

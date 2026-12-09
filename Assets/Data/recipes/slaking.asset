@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad0a1c9f670886948bbbd2f31ea5750e, type: 3}
+  m_Name: slaking
+  m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.RecipeSO
+  id: slaking
+  displayName: Slaked Lime
+  methodLabel: 
+  recipeId: 665
+  tier: 3
+  category: 5
+  inputs:
+  - item: {fileID: 11400000, guid: 8ada446c130371946a701ed42f6d9131, type: 2}
+    quantity: 1
+  - item: {fileID: 11400000, guid: 6da36f93584ed4c40b3f73317bb4394a, type: 2}
+    quantity: 1
+  neutronAdjustment: []
+  outputItem: {fileID: 11400000, guid: fc219d836c8f917468a7da2df8cff998, type: 2}
+  outputQuantity: 1
+  byproducts: []
+  baseCraftTime: 20
+  manualCraftTime: 0
+  collectorSeconds: 0
+  atpPerMinute: 0
+  openingChain: 0
+  evolvesFrom: 
+  evolveGenerations: 0
+  stackOf: 
+  minStack: 1
+  powerCostIsDynamic: 0
+  fixedPowerCostEV: 200
+  validBuildings:
+  - {fileID: 11400000, guid: da621cf564a4fb64487c1ca532c862d6, type: 2}
+  canCraftManually: 0
+  knownFromStart: 0
+  requiredResearch: {fileID: 11400000, guid: bb4d32e9f0bb6c840863168889b474fa, type: 2}
+  unlocksResearch: {fileID: 0}
+  isSimplified: 0
+  simplificationNote: CaO + H2O -> Ca(OH)2
+  heat: 0
+  loopEntropy: 6130

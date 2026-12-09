@@ -1,6 +1,6 @@
 # Feature: Lime Cycle + Acids and Bases (uses for the mined salts)
 
-**Status:** spec written 2026-12-08 (owner approved the full scope: Lime Cycle, acid-base recipes, Path to Biology hook). Not started. Schedule row `c11` in `docs/launch-schedule.html`.
+**Status:** built 2026-12-08 on `feat/chem-lime-cycle` (stacked on #875): `scripts/chemistry_salts.py` writes everything below; Spanish, belt visuals and tests (`ChemistrySaltsTests`) done. Not yet played in the Editor or on device; prestige plan measured (+1%, see "Path to Biology hook"). Owner approved the full scope 2026-12-08. Schedule row `c11` in `docs/launch-schedule.html`.
 **Size:** M (2 PRs: data + parser, then hook/pacing/text/visuals; or one PR if it stays small).
 **Required reading:** `architecture.md`, `chemistry-biology.md` (Life chemistry, Streams, Storage loops, Cycles), `tasks/feature-chem-cycles.md` (Pricing model), `data-pipeline.md`, `economy-balance.md`, `testing.md`. For belt looks and icons: `visual-design.md` (ionic minerals). Do not re-explore the stream or cycle code; those docs describe it.
 
@@ -67,13 +67,15 @@ Both nodes are side nodes off `mineral_salts`, so the main path to ATP stays the
 
 Both get `required_world: world_chemistry`, Chemistry branch, the `chem_sulfur_phosphorus` block (or the block `mineral_salts` is in), and a short unlock dialogue (EN + ES): the first says lime is the first strong base; the second says an acid and a base make a salt and water.
 
-## Pricing
+## Pricing (as built)
 
-Use the cycle pricing in `scripts/chemistry_cycles.py` (`heat`, `loop_entropy` = cycle wage x craft x 1.5) for the three cycle steps, and add the new items and recipes as rows in `docs/balance/item-timeline-plan.json` so `economy_plan.py` prices the acid-base products. Required order, checked by tests: sink limestone < calcination + sink < one Lime Cycle trip; each acid-base product is worth more than its inputs. Keep `economy_plan.py --check` green (CI Balance Checks).
+`chemistry_salts.py` prices with the Item Timeline plan's formula at limestone's day (wage ~204/s from `economy_plan.build`), but does **not** add plan rows: a new row in phase c5 moves every later c5 row's day and reprices the game, which `economy_plan.py --check` (CI) would flag. A new product = (inputs - byproducts + wage x craft) / output quantity; salt cake's HCl and sodium sulfate share its value per unit. Cycle steps: `loop_entropy` = wage x craft x 1.5, `heat` = whatever the step's value gain leaves short of one wage (carbonation 16.4k, the others 0). A trip round the Lime Cycle pays 24.5k over 80 building-seconds (1.5 wage). Research: `lime_cycle` 4.48M (1.1x `mineral_salts`), `acids_and_bases` 4.73M, both `advances_curve: false`. Values: quicklime 9.04k, slaked lime 13.6k, HCl and sodium sulfate 8.32k, saltpeter 11.5k, sal ammoniac 19.1k, calcium chloride 28.3k, gypsum 29.8k, bone mineral 68k.
 
 ## Path to Biology hook
 
 Add `bone_mineral` x30 to stage `bio_task_3` "Building Blocks" (in `more_world_tasks`, delivered at Chemistry's Calorimeter). New description: "An amino acid, a sugar, a base and bone mineral: the first letters of life's alphabet, and its frame." Stage 3 rather than 2: stage 2 (Acids and Oils) can be finished before `mineral_salts`, while stage 3 already needs `amino_acids`, which comes after it. 30 bone mineral = 90 slaked lime + 60 phosphoric acid.
+
+**Measured 2026-12-08** (`prestige_plan.py --report`, before/after): +0.1-0.2 active h per Chemistry run from run 17; ATP on day 17.3 (was 17.1); the whole plan 343.3 active h / 54.2 days with ads (was 340.0 / 53.7, +1%); every gate still OK. Quantity kept at 30.
 
 This puts `lime_cycle` + `acids_and_bases` on the path to Biology. Rerun `scripts/prestige_plan.py` and check how much later Biology opens. If it's more than a few percent, lower the quantity or the two nodes' prices before changing anything else, and report the before/after days to the owner.
 

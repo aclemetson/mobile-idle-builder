@@ -38,13 +38,14 @@ MonoBehaviour:
     dialogueId: 
   - id: bio_task_3
     displayName: Building Blocks
-    description: 'An amino acid, a sugar and a base: the first letters of life''s
-      alphabet.'
+    description: 'An amino acid, a sugar, a base and bone mineral: the first letters
+      of life''s alphabet, and its frame.'
     items:
     - {fileID: 11400000, guid: d5116251558ce72429a913896cb1e11d, type: 2}
     - {fileID: 11400000, guid: 56d7d1047f99e5a439dfaf7f3de183d6, type: 2}
     - {fileID: 11400000, guid: 8fd308bd9d2473f4cb71191a828fcfec, type: 2}
-    quantities: 280000003c0000001e000000
+    - {fileID: 11400000, guid: ecf0c357ba0e59e44ae004f2fe697511, type: 2}
+    quantities: 280000003c0000001e0000001e000000
     dialogueId: 
   - id: bio_task_4
     displayName: Molecules of Life
