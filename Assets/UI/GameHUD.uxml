@@ -974,6 +974,22 @@
             </ui:VisualElement>
         </ui:VisualElement>
 
+        <!-- ═══ CREW ASSIGN PICKER (an empty crew slot's Assign; CrewAssignPicker.cs) ═══ -->
+        <ui:VisualElement name="crew-picker" class="idle-return-modal blocks-world-input hidden"
+                          style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 102;">
+            <ui:VisualElement name="crew-picker__backdrop" class="idle-return-backdrop" />
+            <ui:VisualElement class="idle-return-card crew-picker__card">
+                <ui:VisualElement class="panel-header">
+                    <ui:Label name="crew-picker__title" text="Assign" class="panel-title" />
+                </ui:VisualElement>
+                <ui:Label name="crew-picker__empty" text="" class="crew-hint crew-picker__empty hidden" />
+                <ui:ScrollView name="crew-picker__list" class="crew-picker__list" />
+                <ui:VisualElement class="confirm-prompt__buttons">
+                    <ui:Button name="crew-picker__cancel" text="Cancel" class="craft-btn confirm-prompt__btn" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
         <!-- ═══ PLAYER NAME (PlayerNamePromptController.cs) ═══
              Public name for tournament leaderboards (PvE phase 1). Shown once after the tutorial, and from
              Settings > Account. Saved to UGS player names; checked against game_config.name_filter_patterns. -->

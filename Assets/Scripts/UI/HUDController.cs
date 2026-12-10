@@ -387,6 +387,7 @@ namespace MobileIdleBuilder
             _prestigeUi?.Initialize(root, this);   // summary, preview, Confirm
             _modeBars?.Initialize(root);   // placement / conveyor / deconstruct bars, confirm popup, output selector
             ConfirmPrompt.Init(root); // remove confirmations for buildings and belts
+            CrewAssignPicker.Init(root); // a crew slot's Assign: pick the worker
             SaveConflictPrompt.Init(root); // "Two saves found": this device vs the cloud save
             AccountSuspensionNotice.Attach(); // one-time "Account suspended" card (banned in Unity Cloud)
             CrystalWallet.Notice -= OnCrystalNotice; // economy.enabled: "Connect to spend crystals", refusals
@@ -735,7 +736,7 @@ namespace MobileIdleBuilder
                 DialoguePlaying  = _dialogue != null && _dialogue.IsPlaying,
                 TestAdOpen       = _testAd != null && _testAd.IsOpen,
                 // The name card is a centred question card like ConfirmPrompt, so it shares that layer.
-                ConfirmOpen      = ConfirmPrompt.IsOpen || PlayerNamePromptController.IsOpen,
+                ConfirmOpen      = ConfirmPrompt.IsOpen || PlayerNamePromptController.IsOpen || CrewAssignPicker.IsOpen,
                 // The Cyclotron card is a centred modal like the Surge offer, so it shares that layer.
                 SurgeOfferOpen   = (_surgeOffer != null && _surgeOffer.IsOpen) || (_cyclotron != null && _cyclotron.IsOpen),
                 IdleReturnOpen   = _idleReturn != null && _idleReturn.IsOpen,
@@ -750,6 +751,7 @@ namespace MobileIdleBuilder
                 case BackNavigation.Layer.TestAd:        _testAd.Skip();                 break;
                 case BackNavigation.Layer.ConfirmPrompt:
                     if (ConfirmPrompt.IsOpen) ConfirmPrompt.CancelFromBack();
+                    else if (CrewAssignPicker.IsOpen) CrewAssignPicker.Close();
                     else _namePrompt?.CancelFromBack();
                     break;
                 case BackNavigation.Layer.SurgeOffer:
@@ -862,7 +864,7 @@ namespace MobileIdleBuilder
             menuOpen |= openPanel != null;
             MenuOpen = menuOpen || (_inspector != null && _inspector.IsOpen) || (_cyclotron != null && _cyclotron.IsOpen);
             PlayMenuSound(openPanel);
-            _drawer?.RefreshPanelDocking(DrawerIsOpen ? null : openPanel);
+            _drawer?.RefreshPanelDocking(DrawerIsOpen ? null : openPanel ?? _inspector?.OpenPanel);   // the building card too
             if (_banner == null) return;
             _banner.SetMenuOpen(menuOpen);
             _banner.RefreshNotificationClearance();

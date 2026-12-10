@@ -3657,3 +3657,77 @@
     border-bottom-left-radius: 0;
     border-left-width: 0;
 }
+
+/* The building card fills the screen under the top bar too (owner 2026-12-10: "extend that to all menus"). The power
+   card keeps its small top-right card, so the ring on the map stays in view. */
+#building-inspector-panel,
+.hud--landscape #building-inspector-panel {
+    top: var(--top-bar-height);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: auto;
+    max-height: none;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-left-width: 0;
+    border-right-width: 0;
+}
+
+#building-inspector-panel.output-selector--power,
+.hud--landscape #building-inspector-panel.output-selector--power {
+    left: auto;
+    right: var(--spacing-lg);
+    bottom: auto;
+    max-height: 70%;
+    border-radius: 12px;
+    border-left-width: 1px;
+    border-right-width: 1px;
+}
+
+/* An empty crew slot's Assign picker (CrewAssignPicker): a short list of workers, each with what it does now. */
+.crew-picker__card {
+    width: 88%;
+    max-width: 420px;
+    max-height: 75%;
+}
+
+.crew-picker__list {
+    flex-shrink: 1;
+    margin: var(--spacing-xs) var(--spacing-sm) var(--spacing-sm) var(--spacing-sm);
+}
+
+.crew-picker__empty {
+    margin: var(--spacing-sm) var(--spacing-md);
+}
+
+.crew-picker__row {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 48px;
+    margin: 0 0 var(--spacing-xs) 0;
+    padding: 0 var(--spacing-md);
+    background-color: var(--color-bg-raised);
+    border-width: 1px;
+    border-color: var(--color-border);
+    border-radius: var(--border-radius);
+}
+
+.crew-picker__name {
+    color: var(--color-text-primary);
+    -unity-font-style: bold;
+}
+
+.crew-picker__status {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    -unity-text-align: middle-right;
+    flex-shrink: 1;
+}
+
+.crew-picker__status--idle {
+    color: var(--color-primary);
+}

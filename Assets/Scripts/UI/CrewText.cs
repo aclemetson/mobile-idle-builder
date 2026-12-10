@@ -70,6 +70,14 @@ namespace MobileIdleBuilder
 
         public static string LevelText(int level) => "L" + level.ToString(CultureInfo.InvariantCulture);
 
+        /// <summary>What a worker does now, for the slot's Assign picker: "Idle", or the building it is posted to.</summary>
+        public static string WorkStatus(string buildingName, int posKey, bool striking)
+        {
+            string s = posKey < 0 ? Loc.Ui("Idle")
+                     : string.IsNullOrEmpty(buildingName) ? Loc.Ui("Posted elsewhere") : buildingName;
+            return striking ? Loc.Ui("{0} (on strike)", s) : s;
+        }
+
         /// <summary>Where a worker stands: the building and its cell, or "unassigned".</summary>
         public static string PostText(string buildingName, int posKey)
         {

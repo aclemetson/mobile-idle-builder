@@ -225,6 +225,9 @@ namespace MobileIdleBuilder
         /// <summary>True while a building is selected in the inspector.</summary>
         public bool IsOpen => _inspectorEntity != Entity.Null;
 
+        /// <summary>The card's panel while it is open (the HUD keeps the tutorial dialogue off it), else null.</summary>
+        public VisualElement OpenPanel => IsOpen && _buildingInspectorPanel != null && !_buildingInspectorPanel.ClassListContains("hidden") ? _buildingInspectorPanel : null;
+
         /// <summary>The building the inspector shows (Entity.Null when closed); the dev console's "crew assign" posts a worker on it.</summary>
         public Entity InspectedEntity => _inspectorEntity;
 
@@ -582,9 +585,9 @@ namespace MobileIdleBuilder
         // ── Crew UI (crew world, C2d) ─────────────────────────────────────────
 
         /// <summary>
-        /// Crew-world buildings: the role this building needs now, its job slots (worker and level, or "empty", each with
-        /// Unassign), the work multiplier ("x2.0" or why it is stopped), Hire into this slot (hire + post in one tap) and
-        /// Assign idle worker. Crew quarters show their beds. Every row is always present, so the section never changes
+        /// Crew-world buildings: the role this building needs now, its job slots (worker and level with Unassign, or
+        /// "empty" with Assign, which opens <see cref="CrewAssignPicker"/>), the work multiplier ("x2.0" or why it is
+        /// stopped) and Hire into this slot (hire + post in one tap). Crew quarters show their beds. Every row is always present, so the section never changes
         /// height between refreshes (no layout bounce). Rules: <see cref="CrewRules"/>; words: <see cref="CrewText"/>.
         /// </summary>
         /// <summary>
@@ -658,22 +661,30 @@ namespace MobileIdleBuilder
 
             if (!isDock) AddPriorityToggle(crew, posKey);   // the dock is always Normal
 
+            // A filled slot says Unassign (clears it); an empty one says Assign, which opens a picker of every worker of
+            // the role with what it does now, so one can be moved here from another post (owner 2026-12-10).
+            int candidates = role == null ? 0 : CrewAssignPicker.Candidates(crew.Roster, role, posKey).Count;
+            string slotRole = role;
             for (int i = 0; i < slots; i++)
             {
                 var worker = i < onBuilding.Count ? onBuilding[i] : null;
                 var row = _ui.Take<VisualElement>(_inspectorCrew, "crew-slot-" + i);
                 row.AddToClassList("crew-slot");
                 _ui.Label(row, "name", Loc.Ui("Slot {0}: {1}", i + 1, CrewText.SlotText(worker)), "recipe-inputs");
-                var un = _ui.Take<Button>(row, "unassign");
-                if (un.text != Loc.Ui("Unassign")) un.text = Loc.Ui("Unassign");
-                un.AddToClassList("craft-btn");
-                un.SetEnabled(worker != null);
+                var btn = _ui.Take<Button>(row, "unassign");
+                string text = worker != null ? Loc.Ui("Unassign") : Loc.Ui("Assign");
+                if (btn.text != text) btn.text = text;
+                btn.AddToClassList("craft-btn");
+                btn.SetEnabled(worker != null || candidates > 0);
                 int id = worker != null ? worker.id : -1;
-                ListTapRouter.Register(_inspectorCrew, un, () =>
-                {
-                    CrewService.Instance?.Unassign(id);
-                    RefreshInspectorContent();
-                });
+                if (worker != null)
+                    ListTapRouter.Register(_inspectorCrew, btn, () =>
+                    {
+                        if (CrewService.Instance?.Unassign(id) == CrewResult.Ok) SaveManager.Instance?.SaveLocal();
+                        RefreshInspectorContent();
+                    });
+                else
+                    ListTapRouter.Register(_inspectorCrew, btn, () => CrewAssignPicker.Show(slotRole, posKey, RefreshInspectorContent));
             }
 
             // Hire into this slot: the main way to hire.
@@ -696,24 +707,6 @@ namespace MobileIdleBuilder
             AddInspectorRow(_inspectorCrew, why == CrewResult.Ok
                 ? Loc.Ui("Hires one and posts it here.")
                 : (role == null ? CrewText.Reason(CrewResult.WrongRole) : CrewText.Reason(why)));
-
-            // Assign idle worker: the oldest unassigned worker of the right role.
-            var idle = role == null ? new List<CrewWorkerSaveData>() : CrewRules.IdleOfRole(crew.Roster, role);
-            var assign = _ui.Take<Button>(_inspectorCrew, "crew-assign");
-            string assignText = Loc.Ui("Assign idle worker ({0})", idle.Count);
-            if (assign.text != assignText) assign.text = assignText;
-            assign.AddToClassList("craft-btn");
-            assign.SetEnabled(idle.Count > 0 && onBuilding.Count < slots);
-            ListTapRouter.Register(_inspectorCrew, assign, () =>
-            {
-                var c = CrewService.Instance;
-                if (c == null || hireRole == null) return;
-                var list = CrewRules.IdleOfRole(c.Roster, hireRole);
-                if (list.Count == 0) return;
-                var r = c.Assign(list[0].id, posKey);
-                if (r != CrewResult.Ok) InventoryPopupController.NotifyWarning(CrewText.Reason(r));
-                RefreshInspectorContent();
-            });
         }
 
         /// <summary>
