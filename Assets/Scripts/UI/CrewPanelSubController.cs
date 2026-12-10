@@ -221,7 +221,8 @@ namespace MobileIdleBuilder
             SetText(_money,   MoneyFormat.Format(_svc.Money));
             SetText(_payroll, Loc.Ui("{0} every {1}s", MoneyFormat.Format(_svc.Payroll), Mathf.RoundToInt(cfg.PaydaySeconds)));
             SetText(_net,     CrewText.NetText(_svc.NetIncomePerMinute, _svc.HasNetIncome));
-            SetText(_beds,    CrewText.BedsText(_svc.Roster.Count, _svc.Beds));
+            SetText(_beds,    CrewText.BedsText(_svc.Roster.Count, _svc.Beds));   // workers / the bed limit
+            _beds?.EnableInClassList("crew-stat__value--full", _svc.Roster.Count >= _svc.Beds);   // no bed left: build Crew Quarters
             if (_net != null) _net.style.color = _svc.HasNetIncome && _svc.NetIncomePerMinute < 0d
                 ? new StyleColor(new Color(1f, 0.09f, 0.27f)) : new StyleColor(StyleKeyword.Null);
             int strikers = _svc.StrikerCount;
@@ -253,6 +254,13 @@ namespace MobileIdleBuilder
                   .Append(w.buildMode).Append((int)CrewRules.CanPromote(cfg, w, payroll, money)).Append(_retrainOpen.Contains(w.id) ? 'R' : 'r')
                   .Append(w.routeFrom).Append('>').Append(w.routeTo).Append(';');
             sb.Append(_routeOpen).Append(_routePickUp ? 'P' : 'D').Append((int)_view);
+            if (_view == CrewView.Routes)
+            {
+                // The status lines: what each carries, or why it waits (owner 2026-12-10).
+                foreach (var w in _svc.Roster)
+                    if (w.role == CrewRules.Transporter) sb.Append(w.haulPhase).Append(w.haulItem).Append(w.haulDest).Append(',');
+                foreach (var kv in _svc.RouteWaits()) sb.Append(kv.Key).Append((int)kv.Value.why).Append(kv.Value.about).Append(kv.Value.item).Append(';');
+            }
             return sb.ToString();
         }
 
@@ -298,6 +306,7 @@ namespace MobileIdleBuilder
             var transporters = new List<CrewWorkerSaveData>();
             foreach (var w in _svc.Roster) if (w.role == CrewRules.Transporter) transporters.Add(w);
             transporters.Sort((a, b) => a.id.CompareTo(b.id));
+            var waits = _svc.RouteWaits();
             foreach (var w in transporters)
             {
                 var row = Row();
@@ -307,6 +316,12 @@ namespace MobileIdleBuilder
                 head.Add(Text(CrewText.WorkerName(_svc.Roster, w), "upgrade-row-name"));   // "Transporter #2 L1", as everywhere
                 if (w.striking) head.Add(Text(Loc.Ui("On strike"), "upgrade-row-desc"));
                 row.Add(head);
+                waits.TryGetValue(w.id, out var wait);
+                var status = Text(CrewText.RouteStatus(w, wait.why, wait.about, wait.item, RouteEndName,
+                                                       id => id >= 0 ? (ItemDatabase.Instance?.Get(id)?.DisplayName ?? "") : "?"),
+                                  "crew-route-status");
+                status.EnableInClassList("crew-route-status--waiting", w.haulPhase == 0);
+                row.Add(status);
                 BuildRoute(row, w);
                 _routesList.Add(row);
             }

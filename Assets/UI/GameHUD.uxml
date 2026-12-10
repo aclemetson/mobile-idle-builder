@@ -284,7 +284,7 @@
                     <ui:Label name="crew-net" text="" class="crew-stat__value" />
                 </ui:VisualElement>
                 <ui:VisualElement class="crew-stat">
-                    <ui:Label text="Beds" class="crew-stat__caption" />
+                    <ui:Label name="crew-beds-caption" text="Workers / beds" class="crew-stat__caption" />
                     <ui:Label name="crew-beds" text="" class="crew-stat__value" />
                 </ui:VisualElement>
             </ui:VisualElement>

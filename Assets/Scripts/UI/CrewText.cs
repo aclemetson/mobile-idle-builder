@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 
@@ -70,6 +71,31 @@ namespace MobileIdleBuilder
         }
 
         public static string LevelText(int level) => "L" + level.ToString(CultureInfo.InvariantCulture);
+
+        /// <summary>
+        /// A transporter's line on the Routes tab: what it carries now, or why its route has nothing for it. <paramref name="name"/> names a
+        /// building key, <paramref name="item"/> an ECS item id.
+        /// </summary>
+        public static string RouteStatus(CrewWorkerSaveData w, CrewJobBoard.RouteWait why, int about, int item,
+                                         Func<int, string> name, Func<int, string> itemName)
+        {
+            if (w == null) return "";
+            if (w.haulPhase != 0)
+                return w.haulPhase == 2 ? Loc.Ui("Carrying {0} to {1}.", itemName(CrewItems.EcsId(w.haulItem)), name(w.haulDest))
+                                        : Loc.Ui("Going to {0} for {1}.", name(w.haulSource), itemName(CrewItems.EcsId(w.haulItem)));
+            if (!CrewRoutes.HasRoute(w)) return Loc.Ui("Waiting for work.");
+            switch (why)
+            {
+                case CrewJobBoard.RouteWait.EndGone:         return Loc.Ui("Waiting: a building on its route is gone.");
+                case CrewJobBoard.RouteWait.EndOff:          return Loc.Ui("Waiting: {0} is set to Off.", name(about));
+                case CrewJobBoard.RouteWait.NothingToPickUp: return Loc.Ui("Waiting: nothing to pick up at {0}.", name(about));
+                case CrewJobBoard.RouteWait.NoNeedAtTo:      return Loc.Ui("Waiting: {0} needs nothing right now.", name(about));
+                case CrewJobBoard.RouteWait.LabOnAuto:       return Loc.Ui("Waiting: the lab wants {0} but is on Auto until you have the money. Set it to Now to send it.", itemName(item));
+                case CrewJobBoard.RouteWait.LabOnHold:       return Loc.Ui("Waiting: the lab is on Hold.");
+                case CrewJobBoard.RouteWait.NeedsOtherItems: return Loc.Ui("Waiting: {0} needs {1}, which its pick-up building does not have.", name(about), itemName(item));
+                default:                                     return Loc.Ui("Waiting for work on its route.");
+            }
+        }
 
         /// <summary>What a worker does now, for the slot's Assign picker: "Idle", or the building it is posted to.</summary>
         public static string WorkStatus(string buildingName, int posKey, bool striking)

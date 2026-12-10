@@ -149,6 +149,59 @@ namespace MobileIdleBuilder.Tests
             Assert.IsEmpty(plans, "a pile's stock goes on to the dock, never to another pile");
         }
 
+        // ── Why a routed transporter waits (owner 2026-12-10, the Routes tab) ──
+
+        static CrewJobBoard.RouteWait Why(CrewBoardWorker w, CrewBoardBuilding[] b, out int about, out int item) =>
+            CrewJobBoard.WhyWaiting(w, b, Cfg, out about, out item);
+
+        [Test]
+        public void Waits_WhenItsDestinationNeedsNothing()
+        {
+            var h = Source(1, 0, 0, Ore, 20);
+            var roaster = Consumer(2, 5, 0, Ore, 2);
+            roaster.Inputs[0] = new CrewBoardInput { Item = Ore, RecipeQty = 2, Have = 50 };   // full
+            Assert.AreEqual(CrewJobBoard.RouteWait.NoNeedAtTo, Why(Worker(7, 0, 0, 1, 2), new[] { h, roaster }, out int about, out _));
+            Assert.AreEqual(2, about);
+        }
+
+        [Test]
+        public void Waits_WhenThePickUpIsEmpty_OrHasTheWrongItem()
+        {
+            var empty = Source(1, 0, 0, Ore, 0);
+            var roaster = Consumer(2, 5, 0, Ore, 2);
+            Assert.AreEqual(CrewJobBoard.RouteWait.NothingToPickUp, Why(Worker(7, 0, 0, 1, 2), new[] { empty, roaster }, out int about, out _));
+            Assert.AreEqual(1, about);
+            var oxide = Source(3, 0, 2, Oxide, 20);
+            Assert.AreEqual(CrewJobBoard.RouteWait.NeedsOtherItems, Why(Worker(7, 0, 0, 3, 2), new[] { oxide, roaster }, out about, out int item));
+            Assert.AreEqual(2, about);
+            Assert.AreEqual(Ore, item);
+        }
+
+        [Test]
+        public void Waits_ForTheLab_OnAuto_WithoutTheMoney()
+        {
+            var roaster = Source(1, 0, 0, Oxide, 20);
+            var lab = Bld(2, 5, 0);
+            lab.IsLab = true; lab.LabMode = CrewLabMode.Auto; lab.LabMoney = 5987; lab.LabPayroll = 137.75;
+            lab.LabWants.Add(new CrewLabWant { Item = Oxide, Remaining = 39, MoneyCost = 46275 });
+            Assert.AreEqual(CrewJobBoard.RouteWait.LabOnAuto, Why(Worker(7, 0, 0, 1, 2), new[] { roaster, lab }, out _, out int item));
+            Assert.AreEqual(Oxide, item);
+            lab.LabMode = CrewLabMode.Now;
+            Assert.AreEqual(CrewJobBoard.RouteWait.None, Why(Worker(7, 0, 0, 1, 2), new[] { roaster, lab }, out _, out _), "on Now it carries");
+        }
+
+        [Test]
+        public void ARouteWithWork_OrNoRoute_IsNotWaiting()
+        {
+            var h = Source(1, 0, 0, Ore, 20);
+            var roaster = Consumer(2, 5, 0, Ore, 2);
+            Assert.AreEqual(CrewJobBoard.RouteWait.None, Why(Worker(7, 0, 0, 1, 2), new[] { h, roaster }, out _, out _));
+            Assert.AreEqual(CrewJobBoard.RouteWait.None, Why(Worker(7, 0, 0), new[] { h, roaster }, out _, out _));
+            Assert.AreEqual(CrewJobBoard.RouteWait.EndGone, Why(Worker(7, 0, 0, 99, 0), new[] { h, roaster }, out _, out _));
+            h.Priority = CrewPriority.Off;
+            Assert.AreEqual(CrewJobBoard.RouteWait.EndOff, Why(Worker(7, 0, 0, 1, 2), new[] { h, roaster }, out _, out _));
+        }
+
         // ── Names ──────────────────────────────────────────────────────────
 
         [Test]

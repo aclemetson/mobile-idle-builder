@@ -3779,3 +3779,20 @@
     color: var(--color-background);
     -unity-font-style: bold;
 }
+
+/* A transporter's line on the Routes tab: what it carries, or why it waits (amber). */
+.crew-route-status {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    white-space: normal;
+    margin-top: 2px;
+}
+
+.crew-route-status--waiting {
+    color: rgb(255, 193, 7);
+}
+
+/* The Workers / beds figure when every bed is taken. */
+.crew-stat__value--full {
+    color: rgb(255, 193, 7);
+}

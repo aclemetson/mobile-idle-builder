@@ -115,6 +115,64 @@ namespace MobileIdleBuilder
 
         struct Need { public CrewBoardBuilding To; public int Item, Qty, Priority, Order; public bool Hot; }
 
+        /// <summary>Why a routed transporter has no job (owner 2026-12-10: the Routes tab says so under each one).</summary>
+        public enum RouteWait { None, EndGone, EndOff, NothingToPickUp, NoNeedAtTo, LabOnAuto, LabOnHold, NeedsOtherItems }
+
+        /// <summary>
+        /// Why the routed transporter <paramref name="w"/> would get nothing on its route now, with the building it is about
+        /// (<paramref name="about"/>, a key) and the item (<paramref name="item"/>, -1 when none). <see cref="RouteWait.None"/> when its
+        /// route has work, or it has no route. Mirrors <see cref="TryRoute"/>, ignoring what other transporters have booked.
+        /// </summary>
+        public static RouteWait WhyWaiting(CrewBoardWorker w, IReadOnlyList<CrewBoardBuilding> buildings, CrewConfig cfg, out int about, out int item)
+        {
+            about = 0; item = -1;
+            if (w.From == 0 && w.To == 0) return RouteWait.None;
+            CrewBoardBuilding from = null, to = null;
+            if (w.From != 0)
+            {
+                about = w.From;
+                if ((from = ByKey(buildings, w.From)) == null || !from.HasSpot) return RouteWait.EndGone;
+                if (from.EffectivePriority == CrewPriority.Off) return RouteWait.EndOff;
+            }
+            if (w.To != 0)
+            {
+                about = w.To;
+                if ((to = ByKey(buildings, w.To)) == null || !to.HasSpot) return RouteWait.EndGone;
+                if (to.EffectivePriority == CrewPriority.Off) return RouteWait.EndOff;
+            }
+
+            // A lab that wants goods its mode is holding back.
+            if (to != null && to.IsLab)
+            {
+                foreach (var lw in to.LabWants)
+                {
+                    if (lw.Remaining <= 0 || CrewLab.Allows(to.LabMode, to.LabMoney, lw.MoneyCost, to.LabPayroll, cfg.GoodsStartAt)) continue;
+                    about = to.Key; item = lw.Item;
+                    return to.LabMode == CrewLabMode.Hold ? RouteWait.LabOnHold : RouteWait.LabOnAuto;
+                }
+            }
+
+            var needs = BuildNeeds(buildings, cfg, new Dictionary<long, int>());
+            var wanted = new List<int>();
+            foreach (var n in needs) if (to == null || n.To == to) if (!wanted.Contains(n.Item)) wanted.Add(n.Item);
+            bool sink = to == null || to.IsPile || to.IsDock;   // surplus may go there
+            if (!sink && wanted.Count == 0) { about = to.Key; return RouteWait.NoNeedAtTo; }
+
+            if (from != null)
+            {
+                bool any = false;
+                foreach (var kv in from.Out) if (kv.Value > 0) { any = true; break; }
+                if (!any) { about = from.Key; return RouteWait.NothingToPickUp; }
+                if (!sink)
+                {
+                    foreach (int it in wanted) if (from.Out.TryGetValue(it, out int q) && q > 0) return RouteWait.None;
+                    about = to.Key; item = wanted[0];
+                    return RouteWait.NeedsOtherItems;
+                }
+            }
+            return RouteWait.None;
+        }
+
         /// <summary>An open need as the Jobs view lists it: what <see cref="Dest"/> still wants of <see cref="Item"/> and what is already on its way.</summary>
         public struct OpenNeed
         {

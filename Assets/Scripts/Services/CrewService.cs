@@ -1505,6 +1505,30 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>
+        /// Why each routed transporter without a job is waiting (the Routes tab), by worker id. Built once from the buildings' buffers.
+        /// </summary>
+        public Dictionary<int, (CrewJobBoard.RouteWait why, int about, int item)> RouteWaits()
+        {
+            var result = new Dictionary<int, (CrewJobBoard.RouteWait, int, int)>();
+            var run = Run;
+            if (run == null || !IsLive || _sync == null) return result;
+            List<CrewBoardBuilding> boards = null;
+            foreach (var w in run.crew)
+            {
+                if (w.role != CrewRules.Transporter || w.haulPhase != CrewHaulPhase.None || !CrewRoutes.HasRoute(w)) continue;
+                if (boards == null)
+                {
+                    boards = new List<CrewBoardBuilding>();
+                    foreach (var b in BuildHaulBuildings()) boards.Add(b.Board);
+                }
+                var bw = new CrewBoardWorker { Id = w.id, Level = w.level, From = w.routeFrom, To = w.routeTo };
+                var why = CrewJobBoard.WhyWaiting(bw, boards, Config, out int about, out int item);
+                result[w.id] = (why, about, item);
+            }
+            return result;
+        }
+
+        /// <summary>
         /// The Jobs section's view (C4c): the open needs and the transporters' hauls, read from the buildings' buffers and the
         /// roster's haul mirror (the reservations are rebuilt from the hauls, as the hauler does each tick). Null when not live.
         /// </summary>
