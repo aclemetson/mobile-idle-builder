@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Crew Quarters
   description: Beds for the crew. Each set of quarters sleeps 20 workers, up to 100
     in all.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 1c5ef1676596e0d46ae480cd89667800, type: 3}
   prefab: {fileID: 0}
   buildingId: 37
   tier: 1

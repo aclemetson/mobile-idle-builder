@@ -15,7 +15,7 @@ MonoBehaviour:
   id: blast_furnace
   displayName: Blast Furnace
   description: Smelts oxides and ores into pig iron, copper and silicon metal.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 884e9ec29fd0bb64ba0c8d58c0e24796, type: 3}
   prefab: {fileID: 0}
   buildingId: 39
   tier: 4

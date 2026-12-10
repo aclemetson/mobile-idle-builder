@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Storage Pile
   description: A heap of crates that holds 100 items in any mix. Transporters stack
     surplus here and take from it for building needs and truck orders.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 5324a1e54345b5247baf132b52e54aa0, type: 3}
   prefab: {fileID: 0}
   buildingId: 45
   tier: 1

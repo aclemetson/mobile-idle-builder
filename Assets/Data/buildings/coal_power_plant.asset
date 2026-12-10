@@ -17,7 +17,7 @@ MonoBehaviour:
   description: Burns coal to make power while operators staff it. Transporters keep
     it fed. Poles carry the power to the buildings that need it. The first plant
     comes with the site.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 15992648715dde440bc1b07a1eccb375, type: 3}
   prefab: {fileID: 0}
   buildingId: 47
   tier: 1

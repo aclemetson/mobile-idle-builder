@@ -162,6 +162,14 @@ namespace MobileIdleBuilder.Editor
                 host.AddComponent<BioOrganismStructure>().Initialize(Entity.Null, kind, FieldColor(b));
                 return host;
             }
+            if (CrewBuildingStructure.Handles(kind))
+            {
+                // The crew world's Forge glow buildings (2026-12-10): the baked body the game draws, working and lit.
+                var crew = host.AddComponent<CrewBuildingStructure>();
+                if (!crew.Initialize(Entity.Null, kind)) { UnityEngine.Object.DestroyImmediate(host); return null; }
+                crew.Preview(0.5f, true);
+                return host;
+            }
             if (b.isEntropySink)
             {
                 host.transform.localScale = new Vector3(fw - 0.2f, fw - 0.2f, fh - 0.2f);

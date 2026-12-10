@@ -15,7 +15,7 @@ MonoBehaviour:
   id: antimatter_lab
   displayName: Antimatter Lab
   description: Fills containment rings with antimatter. Draws a great deal of power.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: b0bd9109ca600c24bb7682763463df29, type: 3}
   prefab: {fileID: 0}
   buildingId: 51
   tier: 5

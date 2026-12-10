@@ -17,7 +17,7 @@ MonoBehaviour:
   description: Where the Dyson Sphere goes up. Transporters haul each stage's parts
     here, then builders put the stage up. Free, and only one fits. Once a stage is
     up it can't be moved or removed.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: ffb8d758890c33a4da77626ea52c25b0, type: 3}
   prefab: {fileID: 0}
   buildingId: 52
   tier: 5

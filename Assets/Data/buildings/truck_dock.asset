@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Truck Dock
   description: Where trucks pick up orders. Loaders load the goods that transporters
     bring, and each full truck pays above list price. Comes with the site.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: ad542a6cf61a5e04aa51b61e16cf0679, type: 3}
   prefab: {fileID: 0}
   buildingId: 44
   tier: 1

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: rolling_mill
   displayName: Rolling Mill
   description: Rolls pig iron into steel and draws copper into wire.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 2bea50f83c6f9174ea32d330a0b4c918, type: 3}
   prefab: {fileID: 0}
   buildingId: 40
   tier: 4

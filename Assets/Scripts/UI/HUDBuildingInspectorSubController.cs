@@ -302,7 +302,7 @@ namespace MobileIdleBuilder
             // Power sources (generators, relays) get a MINIMAL top-right card so the on-grid influence
             // ring stays visible: Output/Coverage + the coverage upgrade only. Grid-wide power totals live
             // in the top-bar power readout; Active/Cell rows are omitted for power buildings.
-            if (buildingSO != null && buildingSO.isPowerSource)
+            if (UsesPowerCard(buildingSO))
             {
                 SetPowerCardCompact(true);
                 ApplyInfoVisibility();   // power cards have no (i)
@@ -558,6 +558,13 @@ namespace MobileIdleBuilder
         /// Assign idle worker. Crew quarters show their beds. Every row is always present, so the section never changes
         /// height between refreshes (no layout bounce). Rules: <see cref="CrewRules"/>; words: <see cref="CrewText"/>.
         /// </summary>
+        /// <summary>
+        /// Power sources get the compact power card, except the crew world's (owner 2026-12-10): its coal plant is staffed by
+        /// operators and its pole says what it does, so they take the full inspector with the crew section.
+        /// </summary>
+        internal static bool UsesPowerCard(BuildingSO so) =>
+            so != null && so.isPowerSource && so.world != WorldGate.Engineering;
+
         private void AddCrewSection(BuildingSO so, int cellX, int cellY)
         {
             var crew = CrewService.Instance;

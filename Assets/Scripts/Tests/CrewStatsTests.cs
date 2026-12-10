@@ -17,6 +17,26 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void TheCoalPlant_TakesTheFullInspector_SoOperatorsCanBePosted()
+        {
+            var plant = UnityEngine.ScriptableObject.CreateInstance<BuildingSO>();
+            plant.isPowerSource = true; plant.world = WorldGate.Engineering;
+            var generator = UnityEngine.ScriptableObject.CreateInstance<BuildingSO>();
+            generator.isPowerSource = true; generator.world = "world_physics";
+            try
+            {
+                Assert.IsFalse(HUDBuildingInspectorSubController.UsesPowerCard(plant), "the crew section (slots, hire, assign) must show");
+                Assert.IsTrue(HUDBuildingInspectorSubController.UsesPowerCard(generator), "other worlds keep the compact card");
+                Assert.IsFalse(HUDBuildingInspectorSubController.UsesPowerCard(null));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(plant);
+                UnityEngine.Object.DestroyImmediate(generator);
+            }
+        }
+
+        [Test]
         public void TheCrewWorldsLayoutRate_IsItsSavedMoneyPerSecond_NotEntropy()
         {
             var save = new SaveData();

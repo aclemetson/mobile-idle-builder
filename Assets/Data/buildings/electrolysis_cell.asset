@@ -15,7 +15,7 @@ MonoBehaviour:
   id: electrolysis_cell
   displayName: Electrolysis Cell
   description: Splits alumina with a heavy current to win aluminium.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 898bb16d801e6414eae24746d95dbb02, type: 3}
   prefab: {fileID: 0}
   buildingId: 41
   tier: 4

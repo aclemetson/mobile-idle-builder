@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Power Pole
   description: Carries power from a plant across the site. Buildings inside a pole
     or plant on the network get power.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: db2eb8da63f96004a971c174d5f454e8, type: 3}
   prefab: {fileID: 0}
   buildingId: 48
   tier: 1

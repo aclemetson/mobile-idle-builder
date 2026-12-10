@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Clean Room
   description: Builds quantum processors and graviton lenses in air cleaner than
     an operating theatre.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 5c9f602ff11095e4587c1d895c9dc118, type: 3}
   prefab: {fileID: 0}
   buildingId: 50
   tier: 5
