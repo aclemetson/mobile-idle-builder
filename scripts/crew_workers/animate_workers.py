@@ -222,6 +222,18 @@ pose_miner = _work([
     (_12(10), dict(ra=(80, 12, 18), la=(70, -13, 20), wrist=-6, lean=15, hip=(0, 0, -0.035), nod=-2, fx=0), "io"),
 ], lambda S: stand_feet(S, 0.025, (-0.04, 0.05)), fx_sparks)
 
+# 2026-12-09 (owner): a miner works the Metal Harvester's screw drill, not a rock face, so in game it shovels the ore
+# chunks the auger brings up: dig in low, lift, turn and toss them onto the pile, turn back. Baked with prop "shovel".
+pose_drill = _work([
+    (_12(0), dict(ra=(48, 12, 8), la=(62, -12, 26), wrist=-26, lean=28, hip=(0, 0, -0.06), twist=8), "io"),
+    (_12(2), dict(ra=(56, 12, 6), la=(70, -12, 22), wrist=-32, lean=33, hip=(0, 0, -0.068), squash=0.95, twist=10), "in"),   # dig in
+    (_12(3), dict(ra=(58, 12, 7), la=(72, -12, 22), wrist=-30, lean=32, squash=0.97), "out"),
+    (_12(6), dict(ra=(88, 12, 20), la=(70, -10, 30), wrist=-6, lean=12, hip=(0, 0, -0.028), squash=1.02, twist=0, nod=4), "out"),  # lift
+    (_12(8), dict(ra=(104, 14, 26), la=(62, -8, 34), wrist=22, lean=6, twist=-38, squash=1.03, nod=6), "out"),     # toss
+    (_12(9), dict(ra=(98, 14, 24), wrist=26, lean=8, twist=-40), "io"),
+    (_12(11), dict(ra=(62, 12, 12), la=(64, -12, 28), wrist=-14, lean=22, hip=(0, 0, -0.05), twist=-6), "io"),
+], lambda S: stand_feet(S, 0.03, (-0.03, 0.05)))
+
 pose_forger = _work([
     (_10(0), dict(ra=(100, 12, 25), la=(55, -6, 40), wrist=0, lean=10, hip=(0, 0, -0.018)), "io"),
     (_10(3), dict(ra=(150, 12, 32), wrist=25, lean=2, squash=1.03, hip=(0, 0, -0.006), nod=4), "out"),
@@ -280,6 +292,7 @@ LOOPS = {
     "carry":    (lambda t, S: pose_walk(t, S, True), 12, 12 / CARRY["period"], "transporter", "ingots, heavier"),
     "carry_crate": (lambda t, S: pose_walk(t, S, True), 12, 12 / CARRY["period"], "loader", "crate"),
     "miner":    (pose_miner, 12, 12, "miner", "pickaxe: wind-up hold, strike, sparks"),
+    "drill":    (pose_drill, 12, 9, "miner", "shovel the drill's ore chunks: dig, lift, toss, back"),
     "forger":   (pose_forger, 10, 15, "forger", "hammer on the anvil"),
     "smelter":  (pose_smelter, 12, 8, "smelter", "dip, turn, pour"),
     "builder":  (pose_builder, 12, 16, "builder", "crouched double tap"),

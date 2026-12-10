@@ -117,6 +117,31 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void AWorkerAtItsPost_FacesTheBuilding()
+        {
+            // a 1x1 building at (5, 5): spots south, east, north and west of it face back at it
+            var box = new CrewBox(5, 5, 1, 1);
+            Assert.AreEqual(new Unity.Mathematics.float2(0, 1), CrewAgentSync.FaceFrom(new Vector2Int(5, 4), box));
+            Assert.AreEqual(new Unity.Mathematics.float2(-1, 0), CrewAgentSync.FaceFrom(new Vector2Int(6, 5), box));
+            Assert.AreEqual(new Unity.Mathematics.float2(0, -1), CrewAgentSync.FaceFrom(new Vector2Int(5, 6), box));
+            Assert.AreEqual(new Unity.Mathematics.float2(1, 0), CrewAgentSync.FaceFrom(new Vector2Int(4, 5), box));
+            // a 2x2 at (5, 5) from its first south spot (5, 4): towards the footprint's centre (6, 6)
+            var f = CrewAgentSync.FaceFrom(new Vector2Int(5, 4), new CrewBox(5, 5, 2, 2));
+            Assert.Greater(f.y, 0.9f);
+            Assert.Greater(f.x, 0.2f);
+        }
+
+        [Test]
+        public void TheMiner_ShovelsAtTheDrill_NotThePickaxe()
+        {
+            // owner 2026-12-09: a miner tends the screw drill; its work loop is the shovel loop (bake_workers.py WORK/PROP)
+            var work = Crew.CrewBodies.Frames(0, Crew.CrewBodies.Loop.Work);
+            Assert.IsNotNull(work);
+            Assert.AreEqual(12, work.Length);
+            Assert.AreEqual(0.75f, Crew.CrewBodies.WorkLoopsPerSecond(0), 1e-6f, "12 frames at 9 fps");
+        }
+
+        [Test]
         public void ParkedTrucks_StandInTheDocksFrontHalf_InFourSlots_MiddleFirst()
         {
             Assert.IsNotNull(MetalBodies.Get("crew_truck"), "the dock concept's flatbed");

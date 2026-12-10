@@ -166,7 +166,9 @@ namespace MobileIdleBuilder.Crew
             {
                 var a = agents[i];
                 var pos = new Vector3((a.Position.x - 0.5f) * cs, 0.02f * cs, (a.Position.y - 0.5f) * cs);
-                var fwd = new Vector3(a.Heading.x, 0f, a.Heading.y);
+                // At its post a worker faces the building it works (CrewAgent.Face); otherwise the way it last walked.
+                bool facePost = a.State == CrewAgentState.Arrived && (a.Face.x != 0f || a.Face.y != 0f);
+                var fwd = facePost ? new Vector3(a.Face.x, 0f, a.Face.y) : new Vector3(a.Heading.x, 0f, a.Heading.y);
                 if (fwd.sqrMagnitude < 1e-6f) fwd = Vector3.back;
                 int role = Mathf.Min(refs[i].Role, RoleColors.Length - 1);
                 bool carrying = hauls[i].Phase == CrewHaulPhase.ToDest && hauls[i].Carried > 0;

@@ -7,7 +7,7 @@ namespace MobileIdleBuilder.Crew
     /// The crew workers as baked flipbooks (owner pick 2026-12-07: concept A+, the smooth chunky toy; baked by
     /// scripts/crew_workers/bake_workers.py into Resources/CrewBodies.bytes, the <see cref="MetalBodies"/> format).
     /// Per role, in <see cref="CrewSpots.RoleIds"/> order: a <see cref="Loop.Walk"/>, the role's <see cref="Loop.Work"/> at its
-    /// post (a transporter's is its idle), <see cref="Loop.Confused"/> (it carries its own "?"), and for transporters
+    /// post (a transporter's is its idle; a miner's shovels the ore its screw drill brings up, owner 2026-12-09), <see cref="Loop.Confused"/> (it carries its own "?"), and for transporters
     /// <see cref="Loop.Carry"/>. Each frame is a mesh <c>worker_&lt;role&gt;_&lt;loop&gt;_&lt;i&gt;</c>, in cells, feet at y = 0,
     /// facing +Z, with base and emission colours per vertex. Loaded once and shared.
     /// </summary>
@@ -22,7 +22,7 @@ namespace MobileIdleBuilder.Crew
         /// <summary>Playback rate in loops a second at the bake's own pace (animate_workers.py LOOPS: frames / fps).</summary>
         static readonly Dictionary<string, float> WorkRate = new()
         {
-            { "miner", 1f }, { "smelter", 8f / 12f }, { "forger", 1.5f }, { "operator", 10f / 12f },
+            { "miner", 0.75f }, { "smelter", 8f / 12f }, { "forger", 1.5f }, { "operator", 10f / 12f },
             { "transporter", 5f / 12f }, { "loader", 8f / 12f }, { "builder", 16f / 12f },
         };
 

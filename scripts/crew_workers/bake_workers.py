@@ -7,7 +7,7 @@ Run inside Blender (MCP execute_blender_code):
 
 Flipbooks, no armature (animate_workers.py): every loop is N frozen meshes; the game picks frame
 floor(phase * N). Per role (level-2 outfit, the role colour on hat and top): `walk`, the role's `work` loop at its
-post (a transporter's is `idle`), `confused`; transporters also `carry`. Mesh names: `worker_<role>_<loop>_<i>`.
+post (a transporter's is `idle`, a miner's is `drill`: it shovels the ore the drill brings up), `confused`; transporters also `carry`. Mesh names: `worker_<role>_<loop>_<i>`.
 Work loops keep their native frame count (their keys sit on exact frames: strikes, sparks); walk and confused are
 resampled to fewer frames (the poses are functions of the phase).
 
@@ -32,9 +32,11 @@ HEIGHT = 0.45                 # cells: a worker beside a one-cell building (the 
 LEVEL = 2                     # role colour on the body (promotion uniforms: later)
 # CrewSpots.RoleIds order (the game's role index)
 ROLES = ["miner", "smelter", "forger", "operator", "transporter", "loader", "builder"]
-WORK = {"miner": "miner", "smelter": "smelter", "forger": "forger", "operator": "operator",
+WORK = {"miner": "drill", "smelter": "smelter", "forger": "forger", "operator": "operator",
         "transporter": "idle", "loader": "loader", "builder": "builder"}
 FRAMES = {"walk": 8, "carry": 8, "confused": 6}   # resampled loops; the rest keep LOOPS' N
+# In game a miner tends the screw drill (owner 2026-12-09): it carries and works with a shovel, not the concept's pickaxe.
+PROP = {"miner": "shovel"}
 
 
 def frames_of(loop):
@@ -100,6 +102,8 @@ def bake():
     blobs, report, total_v = [], [], 0
     for ri, role in enumerate(ROLES):
         o = G["outfit"](role, LEVEL, skin=ri)
+        if role in PROP:
+            o["prop"] = PROP[role]
         loops = {"walk": "walk", "work": WORK[role], "confused": "confused"}
         if role == "transporter":
             loops["carry"] = "carry"

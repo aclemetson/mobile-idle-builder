@@ -35,6 +35,7 @@ namespace MobileIdleBuilder
         readonly EntityQuery _query;
         readonly EntityArchetype _archetype;
         readonly Dictionary<int, Entity> _byId = new Dictionary<int, Entity>();
+        readonly Dictionary<int, float2> _faceByPos = new Dictionary<int, float2>();   // building anchor key -> facing from its work spot
         readonly Dictionary<int, int> _spotByPos = new Dictionary<int, int>();   // building anchor key -> work spot cell (-1 = none)
         readonly List<CrewBox> _quarters = new List<CrewBox>();                  // the crew quarters as of the last sync (homes)
         Vector2Int _spawn;
@@ -92,11 +93,14 @@ namespace MobileIdleBuilder
             var quarters = _quarters;
             quarters.Clear();
             _spotByPos.Clear();
+            _faceByPos.Clear();
             if (buildings != null)
                 foreach (var b in buildings)
                 {
                     if (b.IsQuarters) quarters.Add(b.Box);
-                    _spotByPos[b.PosKey] = CrewSpots.WorkSpot(b.Box, Walk, out var spot) ? spot.y * w + spot.x : -1;
+                    bool hasSpot = CrewSpots.WorkSpot(b.Box, Walk, out var spot);
+                    _spotByPos[b.PosKey] = hasSpot ? spot.y * w + spot.x : -1;
+                    _faceByPos[b.PosKey] = hasSpot ? FaceFrom(spot, b.Box) : float2.zero;
                 }
 
             int changes = 0;
@@ -136,6 +140,8 @@ namespace MobileIdleBuilder
                     if (posted) want = _spotByPos[wk.postPosKey];
                     else if (onSite) want = _spotByPos[wk.buildSite];
                     else if (hasHome) want = homeCell.y * w + homeCell.x;
+                    // Standing at the post (or a site) it faces the building it works.
+                    var face = posted ? _faceByPos[wk.postPosKey] : onSite ? _faceByPos[wk.buildSite] : float2.zero;
 
                     var wref = new CrewWorkerRef
                     {
@@ -162,7 +168,7 @@ namespace MobileIdleBuilder
                         {
                             Position = pos, Cell = -1, Target = slot, Speed = speed,
                             State = startCell == want && slot >= 0 ? CrewAgentState.Arrived : CrewAgentState.Walking,
-                            Heading = new float2(0f, -1f), Seed = (uint)(wk.id * 2654435761u) | 1u, Hold = 1,
+                            Heading = new float2(0f, -1f), Seed = (uint)(wk.id * 2654435761u) | 1u, Hold = 1, Face = face,
                         };
                         _em.SetComponentData(entity, agent);
                         _em.SetComponentData(entity, wref);
@@ -187,6 +193,7 @@ namespace MobileIdleBuilder
                     }
                     if (agent.Speed != speed) { agent.Speed = speed; dirty = true; }
                     if (agent.Hold != 1) { agent.Hold = 1; dirty = true; }
+                    if (!agent.Face.Equals(face)) { agent.Face = face; dirty = true; }
                     if (dirty) _em.SetComponentData(entity, agent);
                     var oldRef = _em.GetComponentData<CrewWorkerRef>(entity);
                     if (oldRef.Role != wref.Role || oldRef.Level != wref.Level || oldRef.Striking != wref.Striking || oldRef.Id != wref.Id)
@@ -196,6 +203,13 @@ namespace MobileIdleBuilder
 
             cache.ReleaseUnused(usedSlots);
             return changes;
+        }
+
+        /// <summary>The way from a work spot's centre to the building's centre (cells; zero if they coincide).</summary>
+        public static float2 FaceFrom(Vector2Int spot, CrewBox box)
+        {
+            var d = new float2(box.X + box.W * 0.5f - (spot.x + 0.5f), box.Y + box.H * 0.5f - (spot.y + 0.5f));
+            return math.lengthsq(d) > 1e-6f ? math.normalize(d) : float2.zero;
         }
 
         // A saved haul for a new agent: only a loaded cart resumes (its destination becomes the walk target); an unfinished
