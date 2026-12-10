@@ -158,6 +158,28 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void NoItemColour_IsMissingShaderMagenta()
+        {
+            // 2026-12-09: hematite's golden-ratio hue (296 degrees) drew its carried box magenta, read as a missing texture
+            for (int id = 0; id < 2000; id++)
+            {
+                float deg = ItemColors.Hue(id) * 360f;
+                Assert.IsFalse(deg >= 275f && deg < 335f, $"item {id}: hue {deg:0}");
+            }
+            Assert.AreEqual((223 * 0.618034f % 1f + 85f / 360f) % 1f, ItemColors.Hue(223), 1e-5f, "hematite turns into the reds");
+        }
+
+        [TestCase("hematite")]
+        [TestCase("aluminium_ingot")]
+        [TestCase("iron_oxide")]
+        public void TheMagentaHuedCrewItems_HaveABakedModel_ToCarry(string id)
+        {
+            // carried loads draw the item's own model where it has one (CrewAgentRenderer.LoadModel)
+            Assert.IsTrue(MetalItemVisuals.Has(id), id);
+            Assert.IsNotNull(MetalBodies.Get("item_" + id), id);
+        }
+
+        [Test]
         public void AKindWithNoMesh_KeepsThePlaceholder()
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);

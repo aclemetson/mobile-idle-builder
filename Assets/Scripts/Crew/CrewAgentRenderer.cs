@@ -43,7 +43,13 @@ namespace MobileIdleBuilder.Crew
         Material _material;
         // 2026-12-09: the baked A+ workers (CrewBodies, owner pick 2026-12-07) and the dock concept's truck (MetalBodies
         // crew_truck). Null = not baked: the code-built stand-in and the item-tinted truck boxes.
-        Material _figureMat, _truckMat;
+        Material _figureMat, _truckMat, _loadMat;
+        // A carried load is the item's own baked model where it has one (MetalBodies item_<id>), else a box in its colour.
+        readonly Dictionary<int, Mesh> _loadMesh = new Dictionary<int, Mesh>();
+        readonly Dictionary<Mesh, float> _loadScale = new Dictionary<Mesh, float>();
+        readonly List<(Mesh mesh, Matrix4x4 trs, int glow)> _models = new List<(Mesh, Matrix4x4, int)>();
+        readonly Dictionary<int, MaterialPropertyBlock> _heatBlocks = new Dictionary<int, MaterialPropertyBlock>();
+        const float LoadSize = 0.17f;        // cells across, the longest side of a carried model
         Mesh _truck;
         bool _figures;
         readonly Dictionary<Mesh, List<Matrix4x4>> _figureMatrices = new Dictionary<Mesh, List<Matrix4x4>>();
@@ -88,6 +94,7 @@ namespace MobileIdleBuilder.Crew
             if (_material != null) Destroy(_material);
             if (_figureMat != null) Destroy(_figureMat);
             if (_truckMat != null) Destroy(_truckMat);
+            if (_loadMat != null) Destroy(_loadMat);
         }
 
         bool EnsureResources()
@@ -124,6 +131,7 @@ namespace MobileIdleBuilder.Crew
             }
             _truck = MetalBodies.Get("crew_truck");
             if (_truck != null) _truckMat = MetalLook.NewMaterial("CrewTruck", Color.white);
+            _loadMat = MetalLook.NewMaterial("CrewLoads", Color.white);
             return true;
         }
 
@@ -158,6 +166,7 @@ namespace MobileIdleBuilder.Crew
             var camRot = cam.transform.rotation;
             foreach (var l in _roleMatrices) l.Clear();
             foreach (var l in _figureMatrices.Values) l.Clear();
+            _models.Clear();
             _glyphMatrices.Clear();
             _signMatrices.Clear();
             foreach (var l in _loadMatrices.Values) l.Clear();
@@ -178,7 +187,15 @@ namespace MobileIdleBuilder.Crew
                 if (!drawn) _roleMatrices[role].Add(trs);
                 float h = drawn ? FigureHeight : 0.8f;   // the figure's height in cells (the stand-in is 0.8)
 
-                if (carrying)
+                var model = carrying ? LoadModel(hauls[i].Item) : null;
+                if (model != null)
+                {
+                    var carry = pos + fwd.normalized * (0.27f * h * cs) + new Vector3(0f, 0.6f * h * cs, 0f);
+                    var look = carry - cam.transform.position;   // baked in the mockup camera's frame: face the camera, like the belts
+                    _models.Add((model, Matrix4x4.TRS(carry, Quaternion.LookRotation(look, Vector3.up), Vector3.one * (_loadScale[model] * cs)),
+                                 CrewHeat.Glow(hauls[i].Heat, _heatSeconds)));
+                }
+                else if (carrying)
                 {
                     long loadKey = LoadKey(hauls[i].Item, CrewHeat.Glow(hauls[i].Heat, _heatSeconds));
                     if (!_loadMatrices.TryGetValue(loadKey, out var load)) _loadMatrices[loadKey] = load = new List<Matrix4x4>();
@@ -211,12 +228,51 @@ namespace MobileIdleBuilder.Crew
                 }
                 Draw(cam, _sign, kv.Value, block, bounds);
             }
+            DrawModels(cam);
             Draw(cam, _glyph, _glyphMatrices, _glyphBlock, bounds);
             Draw(cam, _sign, _signMatrices, _signBlock, bounds);
             LastDrawn = agents.Length;
         }
 
         static long LoadKey(int item, int glow) => ((long)item << 8) | (uint)glow;
+
+        /// <summary>The item's baked model (hematite as its ore rock, steel as its beam...), null when it has none.</summary>
+        Mesh LoadModel(int item)
+        {
+            if (_loadMat == null) return null;
+            if (_loadMesh.TryGetValue(item, out var m)) return m;
+            string name = CrewItems.Name(item);
+            m = string.IsNullOrEmpty(name) || !MetalItemVisuals.Has(name) ? null : MetalBodies.Get("item_" + name);
+            if (m != null)
+            {
+                var s = m.bounds.size;
+                _loadScale[m] = LoadSize / Mathf.Max(0.01f, Mathf.Max(s.x, Mathf.Max(s.y, s.z)));
+            }
+            _loadMesh[item] = m;
+            return m;
+        }
+
+        // One draw per carried model (a hundred transporters at most); a hot load glows by its heat (the shader's _Heat).
+        void DrawModels(Camera cam)
+        {
+            if (_models.Count == 0) return;
+            var rp = new RenderParams(_loadMat)
+            {
+                camera = cam, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false,
+                worldBounds = new Bounds(Vector3.zero, Vector3.one * 1e5f),
+            };
+            foreach (var (mesh, trs, glow) in _models)
+            {
+                if (!_heatBlocks.TryGetValue(glow, out var block))
+                {
+                    block = new MaterialPropertyBlock();
+                    block.SetFloat("_Heat", glow / (float)CrewHeat.GlowSteps);
+                    _heatBlocks[glow] = block;
+                }
+                rp.matProps = block;
+                Graphics.RenderMesh(rp, mesh, 0, trs);
+            }
+        }
 
         /// <summary>
         /// Queues the worker's baked figure: confused (its own "?"), walking (carrying, for a loaded transporter), at work at
