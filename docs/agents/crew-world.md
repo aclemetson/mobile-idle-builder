@@ -103,7 +103,7 @@ Built by the crew, not contributed (other worlds still contribute). Stage parts 
 | Pays | Does not |
 |---|---|
 | Steady-state money a second: built, staffed buildings x units x condition x power ratio, input-limited chain; transport limit (carts x haul speed / 2 x mean trip); truck limit (loaders, bays, order demand), the rest at the spot rate; the supply truck's Ecosystems (limited by Biology's stock) with their price off the net | Research goods hauling, Dyson Sphere stages, construction, payday and strikes (net <= 0 = earns 0 and owes nothing), walking, coal burn, vein taps |
-| Paid through `MoneyWallet.Earn` by the offline return, Time Warp (shop and ad), Double Offline and other-world income; the Entropy Surge and entropy ad pay `entropy / crew_prestige_conv` $. Ad-Free's +20% does not apply to money | A hot-input building with no furnace in hot range makes nothing (limit "heat") |
+| Paid through `MoneyWallet.Earn` by the offline return, Time Warp (shop and ad), Double Offline and other-world income; the Entropy Surge and entropy ad pay 10% of the crew world's lifetime money this run in $ (owner 2026-12-10). Ad-Free's +20% does not apply to money | A hot-input building with no furnace in hot range makes nothing (limit "heat") |
 | Wear: each wearing building loses wear less its share of the builders' repair, **never below 50%** | |
 
 Code: `OfflineCollectionService`, `OtherWorldsEarner`, `ECSLoadBridge.AddMoney`, `AdService`, `CrewService.ApplyOfflineWear`. Rules and a worked example: `economy-balance.md` "Crew offline".
@@ -284,7 +284,7 @@ Chalcopyrite has no vein at the start: Base Metals unlocks a Chalcopyrite Vein s
 - **Preventive Maintenance** (was $29,150 / $30,850 / $130,000; now $5,000 / $8,000 / $20,000, owner 2026-12-09): in the simulator, cutting wear to 12 / 9 / 6 points an hour changes the run by under 0.1 h; the saving is builders (5 on Maintain -> 4 -> 3 -> 2, $12 a minute each = $720 an hour), so payback is about 40 h, 43 h and 180 h. None repays inside one 11 h run, and research resets with the run. The owner chose $5,000 / $8,000 / $20,000 (`MAINTENANCE_PRICES` in `crew_money.py`); paybacks at those prices are about 7 h, 11 h and 28 h.
 - **Heat**: a level-1 transporter carries a hot load `0.2 x 120` = 24 tiles, L2 30, L3 36, L5 48. The start area is 14 x 14 (corner to corner about 26), so a furnace next to the mill (under 10 tiles, 50 s) needs no promotion. Recommendation: keep 120 s and +25%.
 - **Lab goods timing**: the lab only wants a research's goods once its prerequisites are owned, so goods are never early; they hold each research up by 25-200 s (average about 70 s, about 16 min of an 11 h run, 2%). Recommendation: keep `crew_goods_start_at` 0.2; optionally let the lab ask for the next research's goods while its prerequisite is still running, which hides the wait.
-- **Entropy Surge** keeps 10% of net worth as money (at least $1): about $50 at 5 min, about $110 at 20 min, about $2,700 at 60 min.
+- **Entropy Surge** pays 10% of the crew world's lifetime money this run (at least $1). Owner 2026-12-10: it was 10% of the whole net worth (every world) at 3,000 e per $, which paid $10M against a far smaller crew world.
 - **First sale**: a vein tap still counts (`CrewTutorial.IsMet`); nothing to change.
 
 ## Performance (C10c, 2026-12-09)
@@ -324,7 +324,7 @@ First guesses that the owner's playtest notes will settle. Do not treat them as 
 | Placeholder | Today |
 |---|---|
 | Preventive Maintenance prices | $5,000 / $8,000 / $20,000 (owner 2026-12-09, `MAINTENANCE_PRICES`) |
-| Entropy Surge rate | Kept (owner, 2026-12-09): the surge and the entropy ad pay `entropy / crew_prestige_conv` $ (at least $1): `AdService.CrewSurgeMoney` |
+| Entropy Surge rate | Changed (owner, 2026-12-10): the surge and the entropy ad pay 10% of `CrewMoney.Lifetime` (at least $1), priced before the ad: `AdService.CrewSurgeMoney`. The Statistics panel's Engineering tab is in $ (lifetime money, goods held, net income, idle) |
 | The heat numbers | `crew_heat_seconds` 40, `crew_walk_bonus_per_level` 0.25, `crew_haul_speed` 0.6 |
 | Lab goods timing | Auto starts at 20% of the research price plus 2 paydays (`crew_goods_start_at`); goods are 10% of the price (`crew_goods_share`) |
 | A vein tap counts as the first sale | Kept (owner, 2026-12-09): `crew_first_sale` is true once `Lifetime` > 0, so a base-vein tap ends the "first sale" step (`CrewTutorial.IsMet`) |

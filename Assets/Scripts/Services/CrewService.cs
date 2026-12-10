@@ -1428,6 +1428,26 @@ namespace MobileIdleBuilder
             return list;
         }
 
+        /// <summary>
+        /// What the goods held in crew buildings are worth in $ (the Statistics panel's stored row, owner 2026-12-10): outputs, inputs
+        /// (input and creation buffers) and the dock's stock, each at its <c>money_value</c>. 0 when not live.
+        /// </summary>
+        public double StoredMoneyValue()
+        {
+            if (!IsLive) return 0d;
+            double total = 0d;
+            foreach (var hb in BuildHaulBuildings())
+            {
+                var b = hb.Board;
+                foreach (var kv in b.Out) total += kv.Value * ItemMoney(kv.Key);
+                foreach (var inp in b.Inputs) total += inp.Have * ItemMoney(inp.Item);
+                foreach (var kv in b.DockStock) total += kv.Value * ItemMoney(kv.Key);
+            }
+            return total;
+        }
+
+        static double ItemMoney(int ecsId) => ItemDatabase.GetStatic(ecsId)?.moneyValue ?? 0d;
+
         // ── Transporter routes (owner 2026-12-09) ───────────────────────────
 
         /// <summary>A building a transporter's route can name: its anchor key, numbered name, building type and footprint anchor.</summary>
