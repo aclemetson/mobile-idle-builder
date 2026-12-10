@@ -108,7 +108,13 @@ namespace MobileIdleBuilder
                 BuilderMenu.ShowTab(_tabs, _pages, tab);
                 _list.scrollOffset = Vector2.zero;
             });
-            _panel.Insert(_panel.IndexOf(_list), _tabs);
+            // The tabs and the cards share a body (menu rethink 2026-12-10): a column in portrait (tabs on top), a row in
+            // landscape (tabs down a rail on the left; GameHUD.uss .menu-body).
+            var body = new VisualElement { name = "buildings-body" };
+            body.AddToClassList("menu-body");
+            _panel.Insert(_panel.IndexOf(_list), body);
+            body.Add(_tabs);
+            body.Add(_list);
             // Tiles wrap onto new rows and the menu scrolls down, never sideways (#719, replaces #487's row).
             _list.mode = ScrollViewMode.Vertical;
             _list.horizontalScrollerVisibility = ScrollerVisibility.Hidden;

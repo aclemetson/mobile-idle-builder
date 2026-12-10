@@ -289,15 +289,20 @@
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:Label name="crew-strike-banner" text="" class="crew-strike-banner hidden" />
-            <!-- C4c: two views of the panel; the tab texts are set in code (Loc.Ui) -->
+            <!-- C4c: views of the panel; the tab texts are set in code (Loc.Ui). Routes (menu rethink 2026-12-10): the
+                 transporters' From / To, moved out of the worker rows. -->
             <ui:VisualElement name="crew-tabs" class="crew-tabs">
-                <ui:Button name="crew-tab-crew" text="" class="craft-btn crew-tab crew-tab--on" />
-                <ui:Button name="crew-tab-jobs" text="" class="craft-btn crew-tab" />
+                <ui:Button name="crew-tab-crew" text="" class="crew-tab crew-tab--on" />
+                <ui:Button name="crew-tab-jobs" text="" class="crew-tab" />
+                <ui:Button name="crew-tab-routes" text="" class="crew-tab" />
             </ui:VisualElement>
             <ui:ScrollView name="crew-list" class="recipe-list"
                            vertical-scroller-visibility="Auto"
                            horizontal-scroller-visibility="Hidden" />
             <ui:ScrollView name="crew-jobs-list" class="recipe-list hidden"
+                           vertical-scroller-visibility="Auto"
+                           horizontal-scroller-visibility="Hidden" />
+            <ui:ScrollView name="crew-routes-list" class="recipe-list hidden"
                            vertical-scroller-visibility="Auto"
                            horizontal-scroller-visibility="Hidden" />
         </ui:VisualElement>
@@ -460,7 +465,16 @@
                 <ui:Label text="Settings" class="panel-title" />
                 <ui:Button name="btn-close-settings" text="" class="close-btn glyph-host"><MobileIdleBuilder.GlyphIcon icon="Close" /></ui:Button>
             </ui:VisualElement>
-            <ui:ScrollView class="recipe-list"
+            <!-- Tabs (menu rethink 2026-12-10): one long list split four ways. Buttons and pages follow MenuTabs naming
+                 (settings-tab-{tab} / settings-page-{tab}) so TutorialPulseResolver can lead to a control on a hidden page;
+                 HUDSettingsSubController sets the labels and switches pages. Controls keep their names. -->
+            <ui:VisualElement name="settings-tabs" class="research-tabs menu-tabs">
+                <ui:Button name="settings-tab-general" text="General" class="research-tab research-tab--selected" />
+                <ui:Button name="settings-tab-audio" text="Audio" class="research-tab" />
+                <ui:Button name="settings-tab-accessibility" text="Accessibility" class="research-tab" />
+                <ui:Button name="settings-tab-account" text="Account" class="research-tab" />
+            </ui:VisualElement>
+            <ui:ScrollView name="settings-page-general" class="recipe-list tab-page"
                            vertical-scroller-visibility="Auto"
                            horizontal-scroller-visibility="Hidden">
                 <ui:Label name="settings-language-title" text="LANGUAGE" class="drawer-section-title" />
@@ -468,19 +482,6 @@
                     <ui:VisualElement name="settings-language-btns" class="settings-quality-btns" />
                 </ui:VisualElement>
                 <ui:Label name="settings-language-note" text="" class="settings-account" />
-                <ui:Label text="AUDIO" class="drawer-section-title" />
-                <ui:VisualElement class="settings-row">
-                    <ui:Label text="Master" class="settings-label" />
-                    <ui:Slider name="slider-master-volume" fill="true" low-value="0" high-value="1" value="1" class="settings-slider" />
-                </ui:VisualElement>
-                <ui:VisualElement class="settings-row">
-                    <ui:Label text="SFX" class="settings-label" />
-                    <ui:Slider name="slider-sfx-volume" fill="true" low-value="0" high-value="1" value="1" class="settings-slider" />
-                </ui:VisualElement>
-                <ui:VisualElement class="settings-row">
-                    <ui:Label text="Music" class="settings-label" />
-                    <ui:Slider name="slider-music-volume" fill="true" low-value="0" high-value="1" value="1" class="settings-slider" />
-                </ui:VisualElement>
                 <ui:Label text="GRAPHICS" class="drawer-section-title" />
                 <ui:VisualElement class="settings-row">
                     <ui:Label text="Quality" class="settings-label" />
@@ -508,7 +509,28 @@
                     <ui:Label text="Invert Tilt" class="settings-label" />
                     <ui:Toggle name="toggle-invert-tilt" value="false" class="settings-toggle" />
                 </ui:VisualElement>
-                <ui:Label text="ACCESSIBILITY" class="drawer-section-title" />
+                <ui:Label text="ABOUT" class="drawer-section-title" />
+                <ui:Label name="settings-version" text="" class="settings-version" />
+            </ui:ScrollView>
+            <ui:ScrollView name="settings-page-audio" class="recipe-list tab-page hidden"
+                           vertical-scroller-visibility="Auto"
+                           horizontal-scroller-visibility="Hidden">
+                <ui:VisualElement class="settings-row">
+                    <ui:Label text="Master" class="settings-label" />
+                    <ui:Slider name="slider-master-volume" fill="true" low-value="0" high-value="1" value="1" class="settings-slider" />
+                </ui:VisualElement>
+                <ui:VisualElement class="settings-row">
+                    <ui:Label text="SFX" class="settings-label" />
+                    <ui:Slider name="slider-sfx-volume" fill="true" low-value="0" high-value="1" value="1" class="settings-slider" />
+                </ui:VisualElement>
+                <ui:VisualElement class="settings-row">
+                    <ui:Label text="Music" class="settings-label" />
+                    <ui:Slider name="slider-music-volume" fill="true" low-value="0" high-value="1" value="1" class="settings-slider" />
+                </ui:VisualElement>
+            </ui:ScrollView>
+            <ui:ScrollView name="settings-page-accessibility" class="recipe-list tab-page hidden"
+                           vertical-scroller-visibility="Auto"
+                           horizontal-scroller-visibility="Hidden">
                 <ui:VisualElement class="settings-row">
                     <ui:Label text="Text Size" class="settings-label" />
                     <ui:VisualElement name="settings-text-size-btns" class="settings-quality-btns">
@@ -537,6 +559,10 @@
                     <ui:Toggle name="toggle-color-blind" value="false" class="settings-toggle" />
                 </ui:VisualElement>
                 <ui:Label text="Shows each item&apos;s symbol on belts and fields, and uses item colours that stay distinct with any colour blindness." class="settings-account" />
+            </ui:ScrollView>
+            <ui:ScrollView name="settings-page-account" class="recipe-list tab-page hidden"
+                           vertical-scroller-visibility="Auto"
+                           horizontal-scroller-visibility="Hidden">
                 <ui:Label text="ACCOUNT" class="drawer-section-title" />
                 <ui:Label name="settings-account" text="" class="settings-account" />
                 <ui:Button name="btn-player-name" text="Choose a player name" class="drawer-nav-btn" />
@@ -564,8 +590,6 @@
                 <ui:Button name="btn-send-feedback"  text="Send Feedback"  class="drawer-nav-btn" />
                 <ui:Button name="btn-discord"        text="Join our Discord" class="drawer-nav-btn hidden" />
                 <ui:Button name="btn-privacy-policy" text="Privacy Policy" class="drawer-nav-btn" />
-                <ui:Label text="ABOUT" class="drawer-section-title" />
-                <ui:Label name="settings-version" text="" class="settings-version" />
             </ui:ScrollView>
         </ui:VisualElement>
 

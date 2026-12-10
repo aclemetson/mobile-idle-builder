@@ -325,9 +325,10 @@ namespace MobileIdleBuilder.Tests
             var uxml = UnityEditor.AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/GameHUD.uxml");
             Assert.IsNotNull(uxml);
             var root = uxml.Instantiate();
-            foreach (var name in new[] { "crew-tabs", "crew-tab-crew", "crew-tab-jobs", "crew-jobs-list" })
+            foreach (var name in new[] { "crew-tabs", "crew-tab-crew", "crew-tab-jobs", "crew-tab-routes", "crew-jobs-list", "crew-routes-list" })
                 Assert.IsNotNull(root.Q(name), name + " is in GameHUD.uxml");
             Assert.IsTrue(root.Q("crew-jobs-list").ClassListContains("hidden"), "the Jobs view starts hidden");
+            Assert.IsTrue(root.Q("crew-routes-list").ClassListContains("hidden"), "the Routes view starts hidden");
             Assert.IsFalse(root.Q("crew-list").ClassListContains("hidden"));
         }
     }

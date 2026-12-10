@@ -3456,3 +3456,130 @@
     white-space: normal;
     color: var(--color-danger);
 }
+
+/* ================================================================
+   Menu shell (menu rethink 2026-12-10, launch row p14; canvas HhAX44sTRv8vx6nHVTPmT8)
+   Every menu's tabs look like the building card's: a strip with a cyan underline, 44px targets, one accent colour.
+   The bars keep their own classes (research-tabs / menu-tabs, crew-tabs, achievements-tabs, shop-tabs) and their
+   own selected class; the child selectors here outrank each menu's older single-class rules.
+   ================================================================ */
+.research-tabs,
+.crew-tabs,
+.achievements-tabs,
+.shop-tabs {
+    flex-direction: row;
+    flex-shrink: 0;
+    padding: 0 var(--spacing-sm);
+    margin: 0 0 var(--spacing-xs) 0;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--color-border);
+}
+
+.research-tabs > .research-tab,
+.crew-tabs > .crew-tab,
+.achievements-tabs > .achievements-tab,
+.shop-tabs > .shop-tab {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 var(--spacing-xs);
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-bottom-width: 3px;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+.research-tabs > .research-tab--selected,
+.crew-tabs > .crew-tab--on,
+.achievements-tabs > .achievements-tab--active,
+.shop-tabs > .shop-tab--active {
+    background-color: rgba(0, 0, 0, 0);
+    border-bottom-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+/* Tabs + content in one body (the Builder): a column in portrait, a row in landscape with the tabs as a rail. */
+.menu-body {
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-height: 0;
+}
+
+.hud--landscape .menu-body {
+    flex-direction: row;
+}
+
+.hud--landscape .menu-body > .research-tabs {
+    flex-direction: column;
+    width: 104px;
+    padding: var(--spacing-xs) 0 0 0;
+    margin: 0;
+    border-bottom-width: 0;
+    border-right-width: 1px;
+    border-right-color: var(--color-border);
+}
+
+.hud--landscape .menu-body > .research-tabs > .research-tab {
+    flex-grow: 0;
+    flex-basis: auto;
+    min-height: 56px;
+    border-bottom-width: 0;
+    border-left-width: 3px;
+}
+
+.hud--landscape .menu-body > .research-tabs > .research-tab--selected {
+    border-left-color: var(--color-primary);
+    background-color: var(--color-surface-raised);
+}
+
+.hud--landscape .menu-body > .recipe-list {
+    min-width: 0;
+}
+
+/* Statistics: the figures as tiles, two to a row, instead of a list of rows. */
+#stats-list .unity-scroll-view__content-container {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+#stats-list .unity-scroll-view__content-container > * {
+    width: 100%;
+}
+
+#stats-list .unity-scroll-view__content-container > .upgrade-row {
+    width: 48.5%;
+    margin: 0 1.5% var(--spacing-sm) 0;
+    padding: var(--spacing-sm);
+    border-radius: 12px;
+}
+
+#stats-list .upgrade-row-header {
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+#stats-list .upgrade-row-name {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    white-space: normal;
+}
+
+#stats-list .stats-value {
+    font-size: var(--font-size-lg);
+    white-space: normal;
+}
+
+#stats-list .upgrade-row-desc {
+    font-size: var(--font-size-sm);
+    white-space: normal;
+}

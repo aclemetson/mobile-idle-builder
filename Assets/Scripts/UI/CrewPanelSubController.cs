@@ -19,9 +19,10 @@ namespace MobileIdleBuilder
         HUDController _hud;
         VisualElement _panel;
         Button        _tile;
-        ScrollView    _list, _jobsList;
-        Button        _tabCrew, _tabJobs;
-        bool          _showJobs;
+        ScrollView    _list, _jobsList, _routesList;
+        Button        _tabCrew, _tabJobs, _tabRoutes;
+        CrewView      _view;
+        bool          _showJobs => _view == CrewView.Jobs;
         float         _nextJobs;
         Label         _money, _payroll, _net, _beds, _banner;
         PaydayWheel   _wheel;
@@ -49,10 +50,13 @@ namespace MobileIdleBuilder
             _jobsList = root.Q<ScrollView>("crew-jobs-list");
             _tabCrew  = root.Q<Button>("crew-tab-crew");
             _tabJobs  = root.Q<Button>("crew-tab-jobs");
+            _tabRoutes  = root.Q<Button>("crew-tab-routes");
+            _routesList = root.Q<ScrollView>("crew-routes-list");
             _shown   = null;
-            _showJobs = false;
-            if (_tabCrew != null) { _tabCrew.text = Loc.Ui("Crew"); _tabCrew.clicked += () => ShowJobs(false); }
-            if (_tabJobs != null) { _tabJobs.text = Loc.Ui("Jobs"); _tabJobs.clicked += () => ShowJobs(true); }
+            _view    = CrewView.Crew;
+            if (_tabCrew != null) { _tabCrew.text = Loc.Ui("Crew"); _tabCrew.clicked += () => Show(CrewView.Crew); }
+            if (_tabJobs != null) { _tabJobs.text = Loc.Ui("Jobs"); _tabJobs.clicked += () => Show(CrewView.Jobs); }
+            if (_tabRoutes != null) { _tabRoutes.text = Loc.Ui("Routes"); _tabRoutes.clicked += () => Show(CrewView.Routes); }
             ApplyTab();
             if (_panel == null || _tile == null || _list == null || _wheel == null)
                 GameLogger.Warning("[CrewPanel] crew-panel, btn-crew, crew-list or payday-wheel missing from GameHUD.uxml.");
@@ -117,19 +121,25 @@ namespace MobileIdleBuilder
 
         // ── Jobs (C4c) ───────────────────────────────────────────────────────
 
-        void ShowJobs(bool on)
+        /// <summary>The panel's views: the roster, the haul board, and the transporters' routes.</summary>
+        internal enum CrewView { Crew, Jobs, Routes }
+
+        void Show(CrewView view)
         {
-            _showJobs = on;
+            _view = view;
             ApplyTab();
-            if (on) RefreshJobs();
+            if (view == CrewView.Jobs) RefreshJobs();
+            else Refresh();
         }
 
         void ApplyTab()
         {
-            _list?.EnableInClassList("hidden", _showJobs);
-            _jobsList?.EnableInClassList("hidden", !_showJobs);
-            _tabCrew?.EnableInClassList("crew-tab--on", !_showJobs);
-            _tabJobs?.EnableInClassList("crew-tab--on", _showJobs);
+            _list?.EnableInClassList("hidden", _view != CrewView.Crew);
+            _jobsList?.EnableInClassList("hidden", _view != CrewView.Jobs);
+            _routesList?.EnableInClassList("hidden", _view != CrewView.Routes);
+            _tabCrew?.EnableInClassList("crew-tab--on", _view == CrewView.Crew);
+            _tabJobs?.EnableInClassList("crew-tab--on", _view == CrewView.Jobs);
+            _tabRoutes?.EnableInClassList("crew-tab--on", _view == CrewView.Routes);
         }
 
         /// <summary>Rebuilds the Jobs view (once a second while open): summary, waiting needs, hauls under way.</summary>
@@ -255,6 +265,39 @@ namespace MobileIdleBuilder
             if (_svc.Roster.Count == 0) _list.Add(Hint(Loc.Ui("Nobody hired yet.")));
             foreach (var w in new List<CrewWorkerSaveData>(_svc.Roster))
                 BuildWorkerRow(w, cfg);
+            RefreshRoutes();
+        }
+
+        /// <summary>
+        /// The Routes view (menu rethink 2026-12-10): one row per transporter with its From and To. Moved out of the worker
+        /// rows, where the open picker pushed every row below it down the list.
+        /// </summary>
+        void RefreshRoutes()
+        {
+            if (_routesList == null) return;
+            var offset = _routesList.scrollOffset;
+            _routesList.Clear();
+            _routesList.Add(Hint(Loc.Ui("Each transporter picks up and delivers on its route first, then helps wherever it is needed.")));
+            // Numbered in id order, as the Jobs view numbers them (CrewService.BuildJobView), so #2 is the same worker in both.
+            var transporters = new List<CrewWorkerSaveData>();
+            foreach (var w in _svc.Roster) if (w.role == CrewRules.Transporter) transporters.Add(w);
+            transporters.Sort((a, b) => a.id.CompareTo(b.id));
+            int n = 0;
+            foreach (var w in transporters)
+            {
+                n++;
+                var row = Row();
+                row.EnableInClassList("crew-worker--strike", w.striking);
+                var head = new VisualElement();
+                head.AddToClassList("crew-row-head");
+                head.Add(Text(Loc.Ui("Transporter #{0}", n) + " " + CrewText.LevelText(w.level), "upgrade-row-name"));
+                if (w.striking) head.Add(Text(Loc.Ui("On strike"), "upgrade-row-desc"));
+                row.Add(head);
+                BuildRoute(row, w);
+                _routesList.Add(row);
+            }
+            if (n == 0) _routesList.Add(Hint(Loc.Ui("No transporters hired yet. Hire one on the Crew tab.")));
+            _routesList.scrollOffset = offset;
         }
 
         void BuildRoleRow(CrewRoleDef def, CrewConfig cfg)
@@ -345,7 +388,6 @@ namespace MobileIdleBuilder
                 row.Add(mode);
                 row.Add(Hint(CrewText.BuilderModeHint));
             }
-            if (w.role == CrewRules.Transporter) BuildRoute(row, w);
             if (promoteWhy != CrewResult.Ok && promoteWhy != CrewResult.MaxLevel) row.Add(Hint(CrewText.Reason(promoteWhy)));
 
             if (_retrainOpen.Contains(id))
@@ -397,7 +439,7 @@ namespace MobileIdleBuilder
             var b = new Button { text = text };
             b.AddToClassList("craft-btn");
             b.EnableInClassList("crew-route--on", _routeOpen == id && _routePickUp == pickUp);
-            ListTapRouter.Register(_list, b, () =>
+            ListTapRouter.Register(_routesList, b, () =>
             {
                 bool same = _routeOpen == id && _routePickUp == pickUp;
                 _routeOpen = same ? -1 : id;
@@ -416,7 +458,7 @@ namespace MobileIdleBuilder
             if (img != null) tile.Add(img);
             tile.Add(Text(name, "crew-route-name"));
             bool pickUp = _routePickUp;
-            ListTapRouter.Register(_list, tile, () =>
+            ListTapRouter.Register(_routesList, tile, () =>
             {
                 var w = CrewRules.Find(_svc.Roster, id);
                 if (w != null && _svc.SetRoute(id, pickUp ? key : w.routeFrom, pickUp ? w.routeTo : key)) SaveManager.Instance?.SaveLocal();
