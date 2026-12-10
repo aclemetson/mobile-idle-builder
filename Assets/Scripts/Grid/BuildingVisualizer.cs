@@ -442,6 +442,9 @@ namespace MobileIdleBuilder
 
             // Pass 3: ground arrows and holes from the placed ports
             if (!_portQueryReady || _portQuery.IsEmpty) return;
+            // The crew world has no belts: workers carry everything, so a building's ports mean nothing to the player
+            // and it draws no arrows or holes (owner 2026-12-09).
+            if (!PortArrowRules.DrawsPorts(WorldRules.CurrentWorldId)) return;
 
             var entities = _portQuery.ToEntityArray(Allocator.Temp);
             float cs2        = gridRenderer.CellSize;

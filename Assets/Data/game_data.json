@@ -2840,7 +2840,7 @@
       "required_world": "world_engineering",
       "money_cost": 1000,
       "deliveries": [
-        { "item": "chalcopyrite", "quantity": 3 }
+        { "item": "coal", "quantity": 5 }
       ]
     },
     {
@@ -31586,7 +31586,7 @@
         { "id": "met_hire_miner", "hint": "Open the Crew panel and hire a Miner to work the Harvester.", "advance_condition": {"type": "UiEvent", "ui_event_id": "crew_miner_hired"}, "on_enter": {"pulse_button_id": "btn-crew"} },
         { "id": "met_hire_transporter", "hint": "Ore only sits where it was dug. Hire a Transporter in the Crew panel to carry it to the truck dock.", "advance_condition": {"type": "UiEvent", "ui_event_id": "crew_transporter_hired"}, "on_enter": {"pulse_button_id": "btn-crew"} },
         { "id": "met_first_sale", "hint": "Trucks buy what reaches the dock, and payday sells the rest. Watch your money.", "advance_condition": {"type": "UiEvent", "ui_event_id": "crew_first_sale"}, "on_enter": {} },
-        { "id": "met_research_roasting", "hint": "Open Research and study Roasting. Base Metals comes first.", "advance_condition": {"type": "ResearchUnlocked", "research_id": "roasting"}, "on_enter": {"pulse_button_id": "btn-research"} },
+        { "id": "met_research_roasting", "hint": "Open Research and study Base Metals, then Roasting. Roasting needs coal at the lab: put a Metal Harvester on the coal vein and hire a Miner for it.", "advance_condition": {"type": "ResearchUnlocked", "research_id": "roasting"}, "on_enter": {"pulse_button_id": "btn-research"} },
         { "id": "met_build_roaster", "hint": "Place a Roaster from the Build menu. A builder puts it up: hire one in the Crew panel if you have none.", "advance_condition": {"type": "BuildingBuilt", "building_id": "roaster", "min_count": 1}, "on_enter": {"pulse_button_id": "btn-place-roaster"}, "crew_sites": true },
         { "id": "met_next", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "met_tut_next"}, "crew_sites": true }
       ]

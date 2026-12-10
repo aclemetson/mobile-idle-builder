@@ -331,7 +331,8 @@ namespace MobileIdleBuilder
                 _craftProgressFill = AddProgressBar(_inspectorStatic, CollectorFraction(col));
                 AddInspectorRow(_inspectorInfo, Loc.Ui("—— Collector ——"));
                 AddInspectorRow(_inspectorInfo, Loc.Ui("Output rate: {0:F1} /s", col.OutputRate));
-                if (_em.HasBuffer<RecipeOutputSlot>(_inspectorEntity))
+                // The crew world earns from trucks, not from what a building makes: no value rows there (owner 2026-12-09).
+                if (ShowsValueRows(CrewLive) && _em.HasBuffer<RecipeOutputSlot>(_inspectorEntity))
                 {
                     var outBuf = _em.GetBuffer<RecipeOutputSlot>(_inspectorEntity, isReadOnly: true);
                     if (outBuf.Length > 0)
@@ -421,7 +422,8 @@ namespace MobileIdleBuilder
                         AddInspectorRow(_inspectorInfo, $"  {ItemName(buf[i].ItemID)}  ×  {buf[i].Quantity}");
 
                     // Three fixed rows for a crafter with a recipe (stable across rebuilds).
-                    if (!isCollector && hasBuildingData && _em.HasComponent<RecipeProcessData>(_inspectorEntity))
+                    if (!isCollector && hasBuildingData && _em.HasComponent<RecipeProcessData>(_inspectorEntity)
+                        && ShowsValueRows(CrewLive))
                     {
                         var outs = new List<(int itemId, int quantity)>(buf.Length);
                         for (int i = 0; i < buf.Length; i++) outs.Add((buf[i].ItemID, buf[i].Quantity));
@@ -438,7 +440,7 @@ namespace MobileIdleBuilder
             if (_em.HasComponent<RecipeProcessData>(_inspectorEntity))
             {
                 float bonus = _em.GetComponentData<RecipeProcessData>(_inspectorEntity).ByproductEntropy;
-                if (bonus > 0f) AddInspectorRow(_inspectorInfo, "  " + HudText.EscapeBonusText(bonus));
+                if (bonus > 0f && ShowsValueRows(CrewLive)) AddInspectorRow(_inspectorInfo, "  " + HudText.EscapeBonusText(bonus));
             }
 
             // buildingSO fetched above (before the power-source early-out).
@@ -2046,6 +2048,13 @@ namespace MobileIdleBuilder
                 : Loc.Ui("≈ {0} /s at current speed", NumberFormat.Entropy(perSecond));
             return new[] { HudText.WorthEachText(price, stars), craft, rate };
         }
+
+        /// <summary>
+        /// Whether the inspector shows what a building's output is worth (entropy a second, per craft, surplus sales).
+        /// Not in the crew world: money comes from trucks and the dock, not from a building, so its rows are the item
+        /// rates only (owner 2026-12-09). Pure (unit-tested).
+        /// </summary>
+        internal static bool ShowsValueRows(bool crewLive) => !crewLive;
 
         /// <summary>The collector's value row, e.g. "≈ ◈ 2.5 /s".</summary>
         internal static string CollectorValueLine(double perSecond) =>

@@ -131,14 +131,22 @@ namespace MobileIdleBuilder
                 return false;
             }
 
-            // Cooldown gate — ignore taps while the field is recharging.
+            // A base ore vein in the crew world: the tap puts one ore in the inventory (sold from the drawer, owner
+            // 2026-12-09; it used to pay cash at once) and the vein rests crew_vein_cooldown.
+            bool crewVein = BaseFieldRules.IsCrewVein(MoneyWallet.IsLive(_em), FieldGenerator.IsBaseField(instance.Cell));
+
+            // Cooldown gate — ignore taps while the field is recharging. A crew vein still says what it is.
             var cooldown = instance.Cooldown;
             if (cooldown != null && cooldown.IsOnCooldown)
+            {
+                if (crewVein)
+                    InventoryPopupController.NotifyTextAt(
+                        BaseFieldRules.RestingText(VeinName(field), (cooldown.EndUtc - GameClock.UtcNow).TotalSeconds),
+                        instance.transform.position, field.fieldColor);
                 return false;
+            }
 
-            // A base ore vein in the crew world sells its ore for cash at once (C2d); every other field collects the item.
-            bool sold = BaseFieldRules.PaysCash(MoneyWallet.IsLive(_em), FieldGenerator.IsBaseField(instance.Cell));
-            if (sold ? !SellOne(field, instance.transform.position) : !CollectOne(field, instance.transform.position))
+            if (!CollectOne(field, instance.transform.position))
                 return false;
 
             // Tap juice: bounce the wire-mesh and birth a particle burst from the tile.
@@ -146,7 +154,7 @@ namespace MobileIdleBuilder
             instance.GetComponent<OreSeam>()?.TriggerBounce();
             instance.GetComponent<FieldEffect>()?.Burst(TapBurstCount);
 
-            cooldown?.StartCooldown(BaseFieldRules.TapCooldown(sold, EffectiveCooldownFor(field.tapCooldownSeconds), BaseFieldRules.VeinCooldown));
+            cooldown?.StartCooldown(BaseFieldRules.TapCooldown(crewVein, EffectiveCooldownFor(field.tapCooldownSeconds), BaseFieldRules.VeinCooldown));
             return true;
         }
 
@@ -166,25 +174,13 @@ namespace MobileIdleBuilder
             return true;
         }
 
-        /// <summary>A base vein tap: one ore sold at once for <c>crew_vein_price</c> of its money value (C2d), with a "+$27.84" float.</summary>
-        private bool SellOne(FieldSO field, Vector3 popupPosition)
+        /// <summary>The vein's ore by name ("Hematite"), else the field's own name.</summary>
+        private static string VeinName(FieldSO field)
         {
-            var item = PickWeightedItem(field);
-            if (item == null) return false;
-            using var money = MoneyWallet.CreateQuery(_em);
-            double paid = SellOre(money, item, BaseFieldRules.VeinPrice);
-            if (paid <= 0d) return false;
-            InventoryPopupController.NotifyTextAt("+" + MoneyFormat.Cents(paid), popupPosition, field.fieldColor);
-            TelemetryService.Instance?.NotifyFieldCollected();
-            return true;
+            if (field.drops != null && field.drops.Count == 1 && field.drops[0].item != null) return field.drops[0].item.DisplayName;
+            return field.DisplayName;
         }
 
-        /// <summary>Pays one ore into Money and Lifetime at <paramref name="veinPrice"/> x its money value. Returns the $ paid (0 = no money value).</summary>
-        internal static double SellOre(EntityQuery moneyQuery, ItemSO item, float veinPrice)
-        {
-            double pay = BaseFieldRules.TapPayout(item != null ? item.moneyValue : 0d, veinPrice);
-            return pay > 0d && MoneyWallet.Earn(moneyQuery, pay) ? pay : 0d;
-        }
 
         // ----------------------------------------------------------------
         // Cooldown math

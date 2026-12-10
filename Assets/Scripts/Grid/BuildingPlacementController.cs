@@ -657,7 +657,7 @@ namespace MobileIdleBuilder
             if (moveFieldCells == null && !IsEditing) ApplySpotOrientation(null);
 
             // Create legacy ghost arrow for field collectors that have no port layout
-            if (!HasPortLayout && TurnsItsOutput(entry.building))
+            if (!HasPortLayout && TurnsItsOutput(entry.building) && PortArrowRules.DrawsPorts(WorldRules.CurrentWorldId))
             {
                 _ghostArrowGO = new GameObject("GhostArrow");
                 _ghostArrowGO.transform.SetParent(gridRenderer.transform, worldPositionStays: false);
@@ -1089,6 +1089,7 @@ namespace MobileIdleBuilder
             DestroyGhostPortArrows();
 
             if (_pending.building?.ports == null) return;
+            if (!PortArrowRules.DrawsPorts(WorldRules.CurrentWorldId)) return;   // crew world: no belts, no arrows
 
             var baseFp = GetBaseFootprint();
             float cs   = gridRenderer.CellSize;

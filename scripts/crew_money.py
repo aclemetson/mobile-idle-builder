@@ -115,7 +115,7 @@ OPENING = {
     "research": {
         "ore_prospecting": {"duration_seconds": 90},
         "base_metals": {"money_cost": 500, "goods": 8, "duration_seconds": 150},
-        "roasting": {"money_cost": 1000, "goods": 3, "duration_seconds": 150},
+        "roasting": {"money_cost": 1000, "goods": 5, "duration_seconds": 150},   # 5 coal (~$212, as 3 chalcopyrite was)
         "steelmaking": {"duration_seconds": 6300},
         "electrolysis": {"duration_seconds": 6300},
     },
@@ -127,7 +127,9 @@ FREE_RESEARCH = ("ore_prospecting",)
 
 # C5b: the goods each crew research needs delivered to the lab before it starts: the newest product the research before it
 # unlocked (the crew sim's RESEARCH_GOODS). Ore Prospecting and the grid expansions have none.
-RESEARCH_GOODS = {"base_metals": "hematite", "roasting": "chalcopyrite", "steelmaking": "iron_oxide",
+# Owner 2026-12-09: the tutorial's research goods come from the base veins a new run already has (hematite, coal, quartz
+# sand), so Roasting asks for coal (a roaster's fuel) instead of chalcopyrite, which no starting vein gives.
+RESEARCH_GOODS = {"base_metals": "hematite", "roasting": "coal", "steelmaking": "iron_oxide",
                   "electrolysis": "steel", "light_alloys": "aluminium_ingot", "semiconductors": "titanium_alloy",
                   "superconductors": "semiconductor_wafer", "metamaterials": "superconductor",
                   "circuitry": "metamaterial", "containment": "quantum_processor",

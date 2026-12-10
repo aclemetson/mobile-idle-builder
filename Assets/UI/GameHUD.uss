@@ -380,6 +380,27 @@
     font-size: var(--font-size-sm);
 }
 
+.drawer-inventory-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.drawer-inventory-row > .drawer-inventory-item {
+    flex-grow: 1;
+}
+
+/* Crew world: sell all of one item from the inventory (owner 2026-12-09). */
+.drawer-sell-btn {
+    margin: 2px var(--spacing-sm) 2px 0;
+    padding: 2px var(--spacing-sm);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+    background-color: rgb(46, 125, 50);
+    border-width: 0;
+    border-radius: 6px;
+}
+
 .drawer-divider {
     height: 1px;
     background-color: var(--color-border);

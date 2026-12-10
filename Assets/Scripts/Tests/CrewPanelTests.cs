@@ -300,7 +300,7 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void ACashTap_WaitsTheVeinCooldown_SixTapsAMinuteAcrossThreeVeins()
+        public void ACrewVeinTap_WaitsTheVeinCooldown_SixTapsAMinuteAcrossThreeVeins()
         {
             var cfg = UnityEditor.AssetDatabase.LoadAssetAtPath<GameConfigSO>("Assets/Data/settings/game_config.asset");
             Assert.AreEqual(30f, cfg.crewVeinCooldown, 1e-6, "crew_vein_cooldown");
@@ -309,48 +309,96 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(30f, BaseFieldRules.TapCooldown(true, 2.4f, 0f), 1e-6, "unset config falls back to 30 s");
         }
 
+        static (World world, EntityQuery inventory, EntityQuery money) SaleWorld(string name, bool live, int hematiteId, int held)
+        {
+            var world = new World(name);
+            var em = world.EntityManager;
+            var inv = em.CreateEntity();
+            var buf = em.AddBuffer<InventorySlot>(inv);
+            buf.Add(new InventorySlot { ItemID = 999, Quantity = 4 });
+            if (held > 0) buf.Add(new InventorySlot { ItemID = hematiteId, Quantity = held });
+            var invQuery = em.CreateEntityQuery(ComponentType.ReadWrite<InventorySlot>());
+            var money = MoneyWallet.CreateQuery(em);
+            money.SetSingleton(new CrewMoney { Money = 10d, Lifetime = 100d, Live = (byte)(live ? 1 : 0) });
+            return (world, invQuery, money);
+        }
+
         [Test]
-        public void ATap_PaysEightyPercentOfMoneyValue_IntoMoneyAndLifetime()
+        public void SellingTappedOre_FromTheInventory_PaysEightyPercentEach_IntoMoneyAndLifetime()
         {
             var cfg = UnityEditor.AssetDatabase.LoadAssetAtPath<GameConfigSO>("Assets/Data/settings/game_config.asset");
             Assert.AreEqual(0.8f, cfg.crewVeinPrice, 1e-6, "crew_vein_price");
-
             var hematite = Resources.Load<ItemSO>("Items/hematite");
             Assert.AreEqual(34.8f, hematite.moneyValue, 0.01f);
-            using var world = new World("BaseVeinTap");
-            var em = world.EntityManager;
-            using var money = MoneyWallet.CreateQuery(em);
-            money.SetSingleton(new CrewMoney { Money = 10d, Lifetime = 100d, Live = 1 });
 
-            double paid = ManualFieldCollector.SellOre(money, hematite, cfg.crewVeinPrice);
-            Assert.AreEqual(27.84d, paid, 0.005d, "80% of $34.80");
-            var m = money.GetSingleton<CrewMoney>();
-            Assert.AreEqual(10d + paid, m.Money, 1e-6);
-            Assert.AreEqual(100d + paid, m.Lifetime, 1e-6, "a sale is earned money");
-            Assert.AreEqual(0d, m.Spent);
-            Assert.AreEqual("$27.84", MoneyFormat.Cents(paid));
-        }
-
-        [Test]
-        public void ATap_OnAnUnpricedOre_PaysNothing()
-        {
-            var item = ScriptableObject.CreateInstance<ItemSO>();
-            try
+            var (world, inv, money) = SaleWorld("InventorySale", true, hematite.itemId, 3);
+            using (world)
             {
-                using var world = new World("BaseVeinTapUnpriced");
-                using var money = MoneyWallet.CreateQuery(world.EntityManager);
-                Assert.AreEqual(0d, ManualFieldCollector.SellOre(money, item, 0.8f));
-                Assert.AreEqual(0d, money.GetSingleton<CrewMoney>().Money);
+                var em = world.EntityManager;
+                double paid = CrewInventorySale.SellAll(em, inv, money, hematite.itemId, hematite.moneyValue, cfg.crewVeinPrice);
+                Assert.AreEqual(3 * 27.84d, paid, 0.01d, "3 x 80% of $34.80");
+                var m = money.GetSingleton<CrewMoney>();
+                Assert.AreEqual(10d + paid, m.Money, 1e-6);
+                Assert.AreEqual(100d + paid, m.Lifetime, 1e-6, "a sale is earned money (the tutorial's first sale)");
+                var buf = em.GetBuffer<InventorySlot>(inv.GetSingletonEntity());
+                Assert.AreEqual(0, CrewInventorySale.Held(buf, hematite.itemId), "all of it is sold");
+                Assert.AreEqual(4, CrewInventorySale.Held(buf, 999), "other items stay");
             }
-            finally { Object.DestroyImmediate(item); }
         }
 
         [Test]
-        public void OnlyABaseVein_InTheCrewWorld_SellsForCash()
+        public void SellingFromTheInventory_SellsNothing_UnpricedOrOutsideTheCrewWorld()
         {
-            Assert.IsTrue(BaseFieldRules.PaysCash(true, true));
-            Assert.IsFalse(BaseFieldRules.PaysCash(true, false), "other crew fields keep their behaviour");
-            Assert.IsFalse(BaseFieldRules.PaysCash(false, true), "outside the crew world a tap collects the item");
+            var hematite = Resources.Load<ItemSO>("Items/hematite");
+            var (world, inv, money) = SaleWorld("InventorySaleRefused", false, hematite.itemId, 2);
+            using (world)
+            {
+                var em = world.EntityManager;
+                Assert.AreEqual(0d, CrewInventorySale.SellAll(em, inv, money, hematite.itemId, hematite.moneyValue, 0.8f), "not live");
+                money.SetSingleton(new CrewMoney { Money = 10d, Lifetime = 100d, Live = 1 });
+                Assert.AreEqual(0d, CrewInventorySale.SellAll(em, inv, money, hematite.itemId, 0d, 0.8f), "no money value");
+                Assert.AreEqual(0d, CrewInventorySale.SellAll(em, inv, money, 12345, 10d, 0.8f), "none held");
+                Assert.AreEqual(2, CrewInventorySale.Held(em.GetBuffer<InventorySlot>(inv.GetSingletonEntity()), hematite.itemId));
+                Assert.AreEqual(10d, money.GetSingleton<CrewMoney>().Money);
+            }
+        }
+
+        [Test]
+        public void OnlyABaseVein_InTheCrewWorld_IsACrewVein_AndSaysWhatItIsWhileResting()
+        {
+            Assert.IsTrue(BaseFieldRules.IsCrewVein(true, true));
+            Assert.IsFalse(BaseFieldRules.IsCrewVein(true, false), "other crew fields keep their behaviour");
+            Assert.IsFalse(BaseFieldRules.IsCrewVein(false, true), "outside the crew world a tap is an ordinary tap");
+            Assert.AreEqual("Hematite: ready in 22 s", BaseFieldRules.RestingText("Hematite", 21.2));
+            Assert.AreEqual("Coal: ready in 1 s", BaseFieldRules.RestingText("Coal", 0.01));
+        }
+
+        [Test]
+        public void TheCrewWorld_DrawsNoPortArrows_AndNoValueRows()
+        {
+            Assert.IsFalse(PortArrowRules.DrawsPorts(WorldGate.Engineering), "no belts, no outputs to point at");
+            Assert.IsTrue(PortArrowRules.DrawsPorts(WorldGate.Biology));
+            Assert.IsTrue(PortArrowRules.DrawsPorts(null), "before the first grid load = Physics");
+            Assert.IsFalse(HUDBuildingInspectorSubController.ShowsValueRows(true), "money comes from trucks, not buildings");
+            Assert.IsTrue(HUDBuildingInspectorSubController.ShowsValueRows(false));
+        }
+
+        [Test]
+        public void Roasting_AsksForCoal_FromABaseVein_NotAnOreNoVeinGives()
+        {
+            var site = UnityEditor.AssetDatabase.LoadAssetAtPath<SiteSO>("Assets/Data/sites/site_foundry.asset");
+            var roasting = UnityEditor.AssetDatabase.LoadAssetAtPath<ResearchSO>("Assets/Data/research/roasting.asset");
+            var baseMetals = UnityEditor.AssetDatabase.LoadAssetAtPath<ResearchSO>("Assets/Data/research/base_metals.asset");
+            Assert.AreEqual(1, roasting.deliveries.Length);
+            Assert.AreEqual("coal", roasting.deliveries[0].item.name);
+            Assert.AreEqual(5, roasting.deliveries[0].quantity);
+            // Every tutorial research's goods come from a vein the run starts with.
+            var veinOres = new System.Collections.Generic.HashSet<string>();
+            foreach (var f in site.baseFields)
+                foreach (var d in f.field.drops) veinOres.Add(d.item.name);
+            foreach (var r in new[] { baseMetals, roasting })
+                foreach (var d in r.deliveries)
+                    Assert.IsTrue(veinOres.Contains(d.item.name), r.id + " asks for " + d.item.name + ", which no base vein gives");
         }
 
         [Test]

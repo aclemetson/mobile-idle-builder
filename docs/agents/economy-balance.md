@@ -237,7 +237,7 @@ Worked example: hire 2 miners and 1 smelter from the seed (now $5,000). Payroll 
 
 **C2 choices, owner can change:** (1) hiring uses a cash rule (money >= payroll + the new salary) instead of the spec's net-income gate, which deadlocks the first hire (no income without a worker); (2) 10 free beds per run, so the first workers need no quarters.
 
-Opening (settled 2026-12-08, Opus review): Ore Prospecting is free, so the run opens mining the starting ores, selling them to trucks, at the dock's spot sale and by tapping veins, from the $2,000 seed, and the first paid research is Base Metals. C10b re-tuned it (2026-12-09): the first Roaster comes about 20 minutes in (seed $5,000, Ore Prospecting 90 s, Base Metals $500 + 8 hematite + 150 s, Roasting $1,000 + 3 chalcopyrite + 150 s). Before, the timers alone were 3 x 40 min and the money $116,600. The saved time goes back on the Steelmaking and Electrolysis timers (2,400 s -> 6,300 s each, money and goods unchanged; owner 2026-12-09), so a crew run stays within 2% of its pre-C10b length (sim, work rate 2: 3.93 / 5.98 / 10.09 / 11.00 / 11.88 h for runs 31 / 32 / 36 / 38 / 42, against 3.95 / 5.86 / 10.16 / 11.04 / 11.91 h before). See `crew-world.md` "The opening".
+Opening (settled 2026-12-08, Opus review): Ore Prospecting is free, so the run opens mining the starting ores, selling them to trucks, at the dock's spot sale and by tapping veins, from the $2,000 seed, and the first paid research is Base Metals. C10b re-tuned it (2026-12-09): the first Roaster comes about 20 minutes in (seed $5,000, Ore Prospecting 90 s, Base Metals $500 + 8 hematite + 150 s, Roasting $1,000 + 5 coal + 150 s; 3 chalcopyrite until the owner moved the tutorial's goods to the base veins, 2026-12-09). Before, the timers alone were 3 x 40 min and the money $116,600. The saved time goes back on the Steelmaking and Electrolysis timers (2,400 s -> 6,300 s each, money and goods unchanged; owner 2026-12-09), so a crew run stays within 2% of its pre-C10b length (sim, work rate 2: 3.93 / 5.98 / 10.09 / 11.00 / 11.88 h for runs 31 / 32 / 36 / 38 / 42, against 3.95 / 5.86 / 10.16 / 11.04 / 11.91 h before). See `crew-world.md` "The opening".
 
 ## Crew logistics (C4b, 2026-12-08)
 
@@ -372,7 +372,7 @@ Pay order: goods first, then the player buys the research (money), then the time
 | Research | Money cost | Goods | Quantity |
 |---|---|---|---|
 | Base Metal Ores (`base_metals`) | $500 (opening; list $58,300) | Hematite (`hematite`) | 8 (formula: 168) |
-| Roasting (`roasting`) | $1,000 (opening; list $58,300) | Chalcopyrite (`chalcopyrite`) | 3 (formula: 80) |
+| Roasting (`roasting`) | $1,000 (opening; list $58,300) | Coal (`coal`), from the base vein | 5 (opening) |
 | Steelmaking (`steelmaking`) | $61,700 | Iron Oxide (`iron_oxide`) | 39 |
 | Electrolysis (`electrolysis`) | $61,700 | Steel (`steel`) | 8 |
 | Light Alloys (`light_alloys`) | $104,000 | Aluminium Ingot (`aluminium_ingot`) | 28 |
