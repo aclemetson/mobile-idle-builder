@@ -26918,7 +26918,7 @@
       "decay_collection_rate": 0.0,
       "codex_entry": "Hot air through crushed ore turns hydroxides and sulphides into oxides: iron oxide for the furnace, alumina for the cell.",
       "world": "world_engineering",
-      "flow_draw": 4.0,
+      "flow_draw": 0.0,
       "money_cost": 1500
     },
     {
@@ -26985,7 +26985,7 @@
       "decay_collection_rate": 0.0,
       "codex_entry": "Coke burns in a blast of air and strips the oxygen from the ore. What runs out the bottom is metal.",
       "world": "world_engineering",
-      "flow_draw": 4.0,
+      "flow_draw": 0.0,
       "money_cost": 3000
     },
     {
@@ -27052,7 +27052,7 @@
       "decay_collection_rate": 0.0,
       "codex_entry": "Heavy rollers squeeze hot metal thinner and tougher, pass after pass, until it is the shape the job needs.",
       "world": "world_engineering",
-      "flow_draw": 4.0,
+      "flow_draw": 0.0,
       "money_cost": 4000
     },
     {
@@ -27119,7 +27119,7 @@
       "decay_collection_rate": 0.0,
       "codex_entry": "Alumina dissolved in molten cryolite, with a current of tens of thousands of amps. Aluminium collects at the bottom.",
       "world": "world_engineering",
-      "flow_draw": 4.0,
+      "flow_draw": 0.0,
       "money_cost": 6000
     },
     {
@@ -27186,7 +27186,7 @@
       "decay_collection_rate": 0.0,
       "codex_entry": "Operates at extreme temperatures and pressures to force metals and fibres into stable alloy lattices. Slow by design: materials science demands patience.",
       "world": "world_engineering",
-      "flow_draw": 4.0,
+      "flow_draw": 0.0,
       "money_cost": 15000
     },
     {
@@ -27253,7 +27253,7 @@
       "decay_collection_rate": 0.0,
       "codex_entry": "A clean room around a furnace. Silicon is melted, pulled into a crystal and sliced thinner than paper.",
       "world": "world_engineering",
-      "flow_draw": 4.0,
+      "flow_draw": 0.0,
       "money_cost": 20000
     },
     {
@@ -27320,7 +27320,7 @@
       "decay_collection_rate": 0.0,
       "codex_entry": "Long benches, jigs and an overhead crane. Everything the crew has made ends up on this line sooner or later, and every Dyson Node leaves it.",
       "world": "world_engineering",
-      "flow_draw": 4.0,
+      "flow_draw": 0.0,
       "money_cost": 30000
     },
     {
@@ -27387,7 +27387,7 @@
       "decay_collection_rate": 0.0,
       "codex_entry": "Nobody wears their own clothes in here. One speck of dust and a processor is scrap.",
       "world": "world_engineering",
-      "flow_draw": 4.0,
+      "flow_draw": 0.0,
       "money_cost": 50000
     },
     {
@@ -27454,7 +27454,7 @@
       "decay_collection_rate": 0.0,
       "codex_entry": "A bunker with a very long extension lead. The crew works fast and does not linger.",
       "world": "world_engineering",
-      "flow_draw": 4.0,
+      "flow_draw": 0.0,
       "money_cost": 80000
     },
     {
@@ -28098,7 +28098,7 @@
       "decay_collection_rate": 0.0,
       "codex_entry": "A heavier cousin of the Element Harvester, geared for metal lodes. Extracts iron, copper, aluminum, or nickel to feed reactors and catalysts.",
       "world": "world_engineering",
-      "flow_draw": 1.0,
+      "flow_draw": 0.0,
       "money_cost": 300
     },
     {

@@ -62,12 +62,24 @@ namespace MobileIdleBuilder.Tests
                 var b = B(id);
                 Assert.AreEqual(0.5f, b.baseOutputRate, id);
                 Assert.AreEqual(50000, b.entropyCost, id);
-                Assert.AreEqual(4f, b.flowDraw, id);
+                Assert.AreEqual(0f, b.flowDraw, $"{id}: the Foundry has no streams, so a flow draw would leave it dry (ratio 0) and stopped");
                 Assert.AreEqual(1, b.inputSlotCount, id);
                 Assert.AreEqual(3, b.upgradeLevels.Length, id);
                 Assert.Greater(b.buildingId, 37, $"{id}: appended after the highest id");
                 Assert.AreEqual(1, _buildings.Count(x => x.buildingId == b.buildingId), $"{id}: building id is unique");
             }
+        }
+
+        /// <summary>
+        /// 2026-12-09: the Metal Harvester (and every crew building) kept a Chemistry-era flow_draw, so BuildingPlacer gave it a
+        /// StreamStatus that stays at ratio 0 in the Foundry (no streams) and CollectorSystem never advanced it: a staffed
+        /// harvester harvested nothing. No Engineering building may draw flow.
+        /// </summary>
+        [Test]
+        public void NoEngineeringBuilding_DrawsStreamFlow()
+        {
+            foreach (var b in _buildings.Where(x => x.world == WorldGate.Engineering))
+                Assert.AreEqual(0f, b.flowDraw, $"{b.id}: the Foundry has no streams");
         }
 
         [Test]

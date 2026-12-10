@@ -35,7 +35,7 @@ MonoBehaviour:
   atpPerCraft: 0
   isSpring: 0
   streamFlow: 0
-  flowDraw: 4
+  flowDraw: 0
   isPlacedSink: 0
   baseOutputRate: 0.5
   supportedRecipes:
