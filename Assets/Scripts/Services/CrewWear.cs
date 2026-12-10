@@ -18,8 +18,9 @@ namespace MobileIdleBuilder
     /// <list type="bullet">
     /// <item><b>Wear.</b> A built building that <see cref="Wears"/> loses <c>crew_wear_rate</c> % an hour x (1 - the research's wear reduction).</item>
     /// <item><b>Effect.</b> 50% or more: full speed. Below 50%: speed x condition / 50. At 0 it is broken and stops (<see cref="Factor"/>).</item>
-    /// <item><b>Maintain.</b> A builder on Maintain walks to the lowest-condition wearing building below 90% (ties go to the nearest) and repairs
-    /// <c>crew_maintain_rate</c> % a minute x its level multiplier while it stands there, up to 100. A Build builder does the same when no site is open.</item>
+    /// <item><b>Maintain.</b> A builder on Maintain walks to the lowest-condition wearing building that has any wear (ties go to the nearest) and
+    /// repairs <c>crew_maintain_rate</c> % a minute x its level multiplier while it stands there, up to 100; then on to the next lowest (owner
+    /// 2026-12-10: one stood at a building it had finished). A Build builder with no site open does the same for buildings below 90%.</item>
     /// </list>
     /// </summary>
     public static class CrewWear
@@ -73,29 +74,37 @@ namespace MobileIdleBuilder
         /// <summary>The percentage the inspector shows, 0 to 100 (rounded down so "100%" means as new; a part-worn building never reads 100).</summary>
         public static int Percent(float condition) => (int)Math.Floor(Clamp(condition) + 1e-4f);
 
+        /// <summary>
+        /// The condition below which a builder in <paramref name="mode"/> will pick a building: any wear for a Maintain builder (it keeps going
+        /// from one building to the next lowest), below 90% for a Build builder keeping buildings up while no site is open.
+        /// </summary>
+        public static float PickBelow(int mode) => mode == ModeMaintain ? Full : MaintainBelow;
+
         /// <summary>Does a builder in <paramref name="mode"/> keep buildings up now: a Maintain builder always does, a Build builder only when no site is open.</summary>
         public static bool Maintains(int mode, bool anySiteOpen) => mode == ModeMaintain || !anySiteOpen;
 
         /// <summary>
-        /// The building a builder at (<paramref name="fromX"/>, <paramref name="fromY"/>) walks to: the lowest condition below 90% (ties go to the
-        /// nearest by <paramref name="dist"/>, default Manhattan; an unreachable one is skipped). A building in <paramref name="taken"/> (another
-        /// builder is on it) is passed over while any other is below 90%; with none left a second builder may share it. -1 = none.
+        /// The building a builder at (<paramref name="fromX"/>, <paramref name="fromY"/>) walks to: the lowest condition below
+        /// <paramref name="below"/> (default 90%; <see cref="PickBelow"/> per mode). Ties go to the nearest by <paramref name="dist"/>, default
+        /// Manhattan; an unreachable one is skipped. A building in <paramref name="taken"/> (another builder is on it) is passed over while any
+        /// other qualifies; with none left a second builder may share it. -1 = none.
         /// </summary>
-        public static int PickTarget(IReadOnlyList<CrewWearTarget> targets, int fromX, int fromY, ICollection<int> taken, Func<int, int, int, int, int> dist = null)
+        public static int PickTarget(IReadOnlyList<CrewWearTarget> targets, int fromX, int fromY, ICollection<int> taken, Func<int, int, int, int, int> dist = null,
+                                     float below = MaintainBelow)
         {
             dist ??= CrewJobBoard.Manhattan;
             if (targets == null) return -1;
-            int best = Pick(targets, fromX, fromY, taken, dist);
-            return best >= 0 || taken == null || taken.Count == 0 ? best : Pick(targets, fromX, fromY, null, dist);
+            int best = Pick(targets, fromX, fromY, taken, dist, below);
+            return best >= 0 || taken == null || taken.Count == 0 ? best : Pick(targets, fromX, fromY, null, dist, below);
         }
 
-        static int Pick(IReadOnlyList<CrewWearTarget> targets, int fromX, int fromY, ICollection<int> taken, Func<int, int, int, int, int> dist)
+        static int Pick(IReadOnlyList<CrewWearTarget> targets, int fromX, int fromY, ICollection<int> taken, Func<int, int, int, int, int> dist, float below)
         {
             int best = -1, bd = int.MaxValue;
             for (int i = 0; i < targets.Count; i++)
             {
                 var t = targets[i];
-                if (t.Condition >= MaintainBelow) continue;
+                if (t.Condition >= below || t.Condition >= Full - 1e-3f) continue;   // as new: nothing to repair
                 if (taken != null && taken.Contains(t.Key)) continue;
                 int d = dist(fromX, fromY, t.SpotX, t.SpotY);
                 if (d == CrewJobBoard.Unreachable) continue;

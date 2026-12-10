@@ -497,7 +497,7 @@ namespace MobileIdleBuilder
                 }
                 else
                 {
-                    int idx = CrewWear.PickTarget(worn, cx, cy, takenWear, dist);
+                    int idx = CrewWear.PickTarget(worn, cx, cy, takenWear, dist, CrewWear.PickBelow(w.buildMode));   // Maintain: any wear, the lowest first
                     if (idx >= 0) { pickKey = worn[idx].Key; pickX = worn[idx].SpotX; pickY = worn[idx].SpotY; takenWear.Add(pickKey); }
                 }
                 if (pickKey != 0)
