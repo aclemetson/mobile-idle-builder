@@ -172,6 +172,8 @@ namespace MobileIdleBuilder.Tests
         [TestCase("hematite")]
         [TestCase("aluminium_ingot")]
         [TestCase("iron_oxide")]
+        [TestCase("pig_iron")]
+        [TestCase("alumina")]
         public void TheMagentaHuedCrewItems_HaveABakedModel_ToCarry(string id)
         {
             // carried loads draw the item's own model where it has one (CrewAgentRenderer.LoadModel)

@@ -4,6 +4,7 @@ actinium
 adenine
 aerogel
 alanine
+alumina
 aluminium_ingot
 aluminum
 americium
@@ -139,6 +140,7 @@ palmitic_acid
 phospholipid
 phosphoric_acid
 phosphorus
+pig_iron
 platinum
 plutonium
 polonium

@@ -302,7 +302,8 @@ the bake reverses triangle winding because the Blender-to-Unity axis swap mirror
   glowing cracks (joined across cells, world space) and a hashed `seam_rock_0..2`, hidden while a building stands on
   the cell. A tap flares it (`TriggerBounce`, from `ManualFieldCollector`).
 - Showroom: `Assets/Scenes/Dev/MetallurgyPreview.unity` (`MetallurgyPreviewDriver`): Play shows the forge crafting, the
-  drill, all six seams, steel cooling along a belt and all 16 items.
+  drill, all six seams, steel cooling along a belt and all 18 items (the 16 Metallurgy items plus the crew world's pig
+  iron and alumina, added 2026-12-09 so transporters carry a real model; pig iron is heat-masked like steel).
 - Tests: `MetallurgyLookTests`.
 
 ### Field wire-mesh (tappable resource fields)

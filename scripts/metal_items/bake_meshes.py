@@ -42,7 +42,7 @@ ITEM_SCALE = 0.27        # mockup items fit a radius of ~0.75; on the belt that 
 BUILD_SCALE = 0.25       # a mockup tile is 4 x 4, a game cell is 1
 SEAM_COLOUR = (1.0, 1.0, 1.0)   # tinted parts are baked white; the game multiplies in the field's colour
 
-HOT = ("MAT_Steel", "MAT_Alu", "MAT_Copper", "MAT_Titanium", "MAT_FeO_Pellet", "MAT_MouldIngot")
+HOT = ("MAT_Steel", "MAT_Alu", "MAT_Copper", "MAT_Titanium", "MAT_FeO_Pellet", "MAT_MouldIngot", "MAT_PigIron")
 PARTS = [("MAT_Pool", 1), ("MAT_CruMelt", 1), ("MAT_HoleGlow", 6), ("MAT_ChunkCr", 2), ("MAT_SeamCr", 2),
          ("MAT_Ember", 3), ("MAT_Spark", 3), ("MAT_Pour", 3), ("MAT_DoorGlow", 3), ("MAT_FlueGlow", 3),
          ("MAT_MetaCore", 3), ("MAT_Field", 4), ("MAT_Magnet", 4), ("MAT_ChalcoCr", 3),

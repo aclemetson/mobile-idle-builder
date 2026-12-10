@@ -16,6 +16,7 @@ namespace MobileIdleBuilder.Tests
         {
             "hematite", "coal", "silica", "bauxite", "chalcopyrite", "rutile", "iron_oxide", "steel", "aluminium_ingot",
             "copper_wire", "carbon_fiber", "titanium_alloy", "semiconductor_wafer", "aerogel", "superconductor", "metamaterial",
+            "pig_iron", "alumina",   // crew-world intermediates, owner ask 2026-12-09 (carried by transporters)
         };
 
         [Test]

@@ -858,11 +858,41 @@ def metamaterial(loc, h=0.0):
     mesh("SM_MetaCore", sphere(0.15, 32, 16), glow("MAT_MetaCore", (0.25, 0.95, 1.0), 9), sharp=None).parent = root
 
 
+def pig_iron(loc, h=0.0):
+    """Pig iron (owner ask 2026-12-09): two sand-cast pigs, rough dark grey iron with a rusty bloom. Each pig is a row of
+    rounded lumps joined low down (the notches where it is broken up); one lies across the other. Leaves the Blast Furnace
+    hot (heat-masked)."""
+    m = rock_mat("MAT_PigIron", (0.17, 0.175, 0.185), (0.31, 0.3, 0.3), (0.75, 0.95), metal=0.5, scale=16)
+    m = hot(m, h)
+    for dx, dy, dz, yaw in ((0.0, 0.08, -0.34, 0.12), (0.02, -0.06, -0.13, -0.5)):
+        base = bevel(mesh("SM_PigWeb", box(1.0, 0.24, 0.08), m, (loc[0] + dx, loc[1] + dy, loc[2] + dz - 0.06), (0, 0, yaw), sharp=30), 0.02, 2)
+        for n in range(4):                      # the lumps
+            lump = bevel(mesh("SM_PigLump", box(0.22, 0.28, 0.2, 0.82), m, sharp=30), 0.022, 1)
+            lump.parent = base
+            lump.location = (-0.375 + n * 0.25, 0, 0.1)
+
+
+def alumina(loc, h=0.0):
+    """Alumina (owner ask 2026-12-09): a heap of fine white aluminium oxide powder, a few glinting granules on top."""
+    bm = lathe([(0.62, 0), (0.56, 0.05), (0.38, 0.2), (0.16, 0.34), (0.0, 0.38)], 48)
+    for v in bm.verts:
+        v.co.z += 0.03 * noise.noise(v.co * 5)
+    mesh("SM_Alumina", bm, rock_mat("MAT_Al2O3", (0.86, 0.86, 0.84), (0.95, 0.95, 0.93), (0.85, 0.98), scale=12),
+         (loc[0], loc[1], loc[2] - 0.42), sharp=None)
+    gm = P("MAT_Al2O3Grain", (0.97, 0.97, 1.0), 0.0, 0.08, coat=1.0)
+    for i in range(7):
+        a = i / 7 * math.tau + 0.3
+        r = 0.12 + 0.2 * ((i * 37) % 10) / 10
+        mesh("SM_Grain", sphere(0.035, 8, 4), gm,
+             (loc[0] + r * math.cos(a), loc[1] + r * math.sin(a), loc[2] - 0.42 + 0.36 - 0.5 * r), sharp=None)
+
+
 ITEMS = [("Hematite", hematite), ("Coal", coal), ("Silica", silica), ("Bauxite", bauxite),
          ("Chalcopyrite", chalcopyrite), ("Rutile", rutile), ("Iron Oxide", iron_oxide), ("Steel", steel),
          ("Aluminium Ingot", aluminium_ingot), ("Copper Wire", copper_wire), ("Carbon Fiber", carbon_fiber),
          ("Titanium Alloy", titanium_alloy), ("Semiconductor Wafer", semiconductor_wafer), ("Aerogel", aerogel),
-         ("Superconductor", superconductor), ("Metamaterial", metamaterial)]
+         ("Superconductor", superconductor), ("Metamaterial", metamaterial),
+         ("Pig Iron", pig_iron), ("Alumina", alumina)]   # crew-world intermediates (owner ask 2026-12-09)
 
 
 def floor(size=80, z=-0.85):
