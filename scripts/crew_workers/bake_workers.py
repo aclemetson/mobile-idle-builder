@@ -37,6 +37,20 @@ WORK = {"miner": "drill", "smelter": "smelter", "forger": "forger", "operator": 
 FRAMES = {"walk": 8, "carry": 8, "confused": 6}   # resampled loops; the rest keep LOOPS' N
 # In game a miner tends the screw drill (owner 2026-12-09): it carries and works with a shovel, not the concept's pickaxe.
 PROP = {"miner": "shovel"}
+# Loops baked with empty hands: the game draws the carried item's own model in them (CrewAgentRenderer.LoadModel, owner
+# 2026-12-09), so the concept's ingot stack would show under it like a tray.
+NO_PROP = {("transporter", "carry")}
+
+_concept_prop = G["_prop"]
+
+
+def _prop(B, o, *rest):
+    if o.get("prop") is None:
+        return
+    _concept_prop(B, o, *rest)
+
+
+G["_prop"] = _prop   # build_worker looks it up by name
 
 
 def frames_of(loop):
@@ -108,13 +122,14 @@ def bake():
         if role == "transporter":
             loops["carry"] = "carry"
         for key, loop in loops.items():
+            ok = dict(o, prop=None) if (role, key) in NO_PROP else o
             fn = G["LOOPS"][loop][0]
             S = G["STYLES"][STYLE]
             n = frames_of(loop)
             for i in range(n):
                 P = fn(i / n, S)
                 P["style"] = STYLE
-                B, info = G["build_worker"](STYLE, o, P)
+                B, info = G["build_worker"](STYLE, ok, P)
                 B.finish()
                 me = G["bm_to_mesh"](f"bake_{role}_{key}_{i}", B, S["flat"], S.get("sharp", 40))
                 verts, tris = extract(me)
