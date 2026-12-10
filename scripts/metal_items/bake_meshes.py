@@ -1,5 +1,5 @@
 """Bakes the approved Metallurgy "Forge glow" models (owner pick 2026-12-07: the 16 items, Forge A, Harvester A and
-the seam rocks) into Assets/Resources/MetalBodies.bytes, which the game loads (MetalBodies.cs) and draws with the
+the seam rocks; owner picks 2026-12-09: the crew world's 15 buildings, `crew_<key>_<piece>`) into Assets/Resources/MetalBodies.bytes, which the game loads (MetalBodies.cs) and draws with the
 MetalForge shader.
 
 Run inside Blender 5.x (MCP execute_blender_code), Cycles is used for the colour bakes:
@@ -46,7 +46,13 @@ HOT = ("MAT_Steel", "MAT_Alu", "MAT_Copper", "MAT_Titanium", "MAT_FeO_Pellet", "
 PARTS = [("MAT_Pool", 1), ("MAT_CruMelt", 1), ("MAT_HoleGlow", 6), ("MAT_ChunkCr", 2), ("MAT_SeamCr", 2),
          ("MAT_Ember", 3), ("MAT_Spark", 3), ("MAT_Pour", 3), ("MAT_DoorGlow", 3), ("MAT_FlueGlow", 3),
          ("MAT_MetaCore", 3), ("MAT_Field", 4), ("MAT_Magnet", 4), ("MAT_ChalcoCr", 3),
-         ("MAT_Titanium", 7), ("MAT_Wafer", 7), ("MAT_Chalco", 7), ("MAT_Meta", 7)]
+         ("MAT_Titanium", 7), ("MAT_Wafer", 7), ("MAT_Chalco", 7), ("MAT_Meta", 7),
+         # crew buildings (mockup_crew_buildings.py): melts crust and breathe, fire and arcs flicker
+         ("MAT_Throat", 1), ("MAT_Runner", 1), ("MAT_LadleMelt", 1), ("MAT_BogieLoad", 1), ("MAT_Billet", 1),
+         ("MAT_Firebox", 1), ("MAT_Assay", 1), ("MAT_Coals", 1), ("MAT_NodeSeam", 1), ("MAT_PartBand", 1),
+         ("MAT_Tuyere", 3), ("MAT_Tap", 3), ("MAT_HearthDoor", 3), ("MAT_Stream", 3), ("MAT_Rod", 3), ("MAT_HoodSlot", 3),
+         ("MAT_TubeCore", 3), ("MAT_ChimGlow", 3), ("MAT_Rivet", 3), ("MAT_Torch", 3), ("MAT_Bunch", 3), ("MAT_Star", 3),
+         ("MAT_PlantArc", 3), ("MAT_PoleArc", 3)]
 
 
 def part_of(name):
@@ -268,6 +274,46 @@ def bake_seam_rocks():
 
 PIVOTS = {}
 
+# ---------------------------------------------------------------- crew buildings (owner picks 2026-12-09)
+C = {"__file__": os.path.join(HERE, "mockup_crew_buildings.py"), "__name__": "crew_mockup", "RUN": []}
+exec(compile(open(C["__file__"], encoding="utf-8").read(), C["__file__"], "exec"), C)
+
+# mesh key -> the mockup function that builds it (the B options; Forge B is the Blast Furnace). Keys match
+# CrewBuildingStructure.Key in the game.
+CREW = [("roaster", "roaster_hearth"), ("blast", "forge_blast"), ("rodmill", "mill_rod"), ("cell", "cell_hooded"),
+        ("diffusion", "fab_furnace"), ("gantry", "assembly_gantry"), ("dome", "clean_dome"), ("ring", "anti_ring"),
+        ("dock", "truck_dock"), ("plant", "coal_plant"), ("lab", "research_lab"), ("quarters", "crew_quarters"),
+        ("pile", "storage_pile"), ("pole", "power_pole"), ("site", "mega_site")]
+
+
+def see_through(o):
+    """Glass, quartz and haze: vertex colours cannot show through them, so they are left out (the glow inside shows)."""
+    for m in getattr(o.data, "materials", []) or []:
+        p = principled(m)
+        if p is None:
+            continue
+        if "Transmission Weight" in p.inputs and p.inputs["Transmission Weight"].default_value > 0.5:
+            return True
+        if "Alpha" in p.inputs and p.inputs["Alpha"].default_value < 0.99:
+            return True
+    return False
+
+
+def bake_crew():
+    for key, fn in CREW:
+        C["reset"]()
+        C["piece"]("body")
+        C[fn]((0, 0, 0))
+        for o in [o for o in bpy.context.scene.objects if o.type in ("MESH", "CURVE", "META") and see_through(o)]:
+            bpy.data.objects.remove(o, do_unlink=True)
+        pieces = sorted({o.get("piece") for o in objects_of() if o.get("piece") not in (None, "tile", "concept")})
+        moving = C["MOVING"].get(key, {})
+        for pc in pieces:
+            pivot = Vector(moving.get(pc, (0, 0, 0)))
+            name = f"crew_{key}_{pc}"
+            add(name, join(objects_of(pc), "bake_" + name), pivot, BUILD_SCALE)
+            PIVOTS[name] = pivot
+
 
 def write():
     out = bytearray(struct.pack("<i", len(MESHES)))
@@ -284,4 +330,5 @@ bake_items()
 bake_forge()
 bake_drill()
 bake_seam_rocks()
+bake_crew()
 write()

@@ -94,7 +94,24 @@ namespace MobileIdleBuilder
         // visualizer picks it for the Demon in Biology. Appended: serialized ints stay put.
         Phagocyte,          // a giant clear cell that engulfs the spare items
         // Metallurgy "Forge glow" (2026-12-07). Appended: serialized ints stay put.
-        ScrewDrill          // Metal Harvester: a lattice derrick driving an auger into a glowing seam (MetalDrillStructure)
+        ScrewDrill,         // Metal Harvester: a lattice derrick driving an auger into a glowing seam (MetalDrillStructure)
+        // Crew world (Engineering) buildings in the Forge glow look (owner picks 2026-12-09, CrewBuildingStructure).
+        // Appended: serialized ints stay put.
+        HearthRoaster,      // Roaster: a brick multiple-hearth tower, glowing doors, a turning rabble shaft
+        BlastFurnace,       // Blast Furnace: Forge B, a banded brick furnace with tuyeres and a torpedo ladle
+        RodMill,            // Rolling Mill: a rod stand throwing glowing loops onto a cooling conveyor
+        HoodedCell,         // Electrolysis Cell: a ribbed cell under a hood, copper bus, a crucible of aluminium
+        DiffusionFurnace,   // Fab: a bank of glowing furnace tubes and wafer boats
+        Gantry,             // Assembly Line: a yellow gantry sliding a riveted frame over the work bed
+        PressureDome,       // Clean Room: a ribbed dome with a band of cool light and a roof fan
+        StorageRing,        // Antimatter Lab: a ring of magnets, a violet bunch circling into a trap
+        TruckDock,          // Truck Dock: a brick shed with roll-up doors and a flatbed backed up
+        CoalPlant,          // Coal Power Plant: boiler house, banded chimney, coal heap, turbine
+        CrewLab,            // Research Lab: a brick hall under a glazed sawtooth roof
+        CrewQuarters,       // Crew Quarters: two corrugated huts with lit windows
+        StoragePile,        // Storage Pile: a fenced bay of ingots, a crate and ore
+        PowerPole,          // Power Pole: a lattice mast with insulators and a work lamp
+        MegaSite            // Megastructure Site: a Dyson Sphere stage going up round a captive star
     }
 
     /// <summary>

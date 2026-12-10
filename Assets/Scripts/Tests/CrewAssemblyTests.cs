@@ -34,16 +34,16 @@ namespace MobileIdleBuilder.Tests
 
         // ── Data ─────────────────────────────────────────────────────────────
 
-        [TestCase("assembly_line",  30000, "circuitry",  new[] { "circuit_board", "plasma_containment_ring", "orbital_frame", "dyson_node" })]
-        [TestCase("clean_room",     50000, "circuitry",  new[] { "quantum_processor", "graviton_lens" })]
-        [TestCase("antimatter_lab", 80000, "antimatter", new[] { "antimatter_cell" })]
-        public void TheThreeBuildings_HavePriceWorldResearchRecipesAndAPlaceholderLook(string id, int price, string research, string[] recipes)
+        [TestCase("assembly_line",  30000, "circuitry",  "Gantry",       new[] { "circuit_board", "plasma_containment_ring", "orbital_frame", "dyson_node" })]
+        [TestCase("clean_room",     50000, "circuitry",  "PressureDome", new[] { "quantum_processor", "graviton_lens" })]
+        [TestCase("antimatter_lab", 80000, "antimatter", "StorageRing",  new[] { "antimatter_cell" })]
+        public void TheThreeBuildings_HavePriceWorldResearchRecipesAndTheirLook(string id, int price, string research, string kind, string[] recipes)
         {
             var b = B(id);
             Assert.AreEqual(price, b.moneyCost, id);
             Assert.AreEqual(WorldGate.Engineering, b.world, id);
             Assert.AreEqual(research, b.requiredResearch.id, id);
-            Assert.AreEqual("None", b.structureKind.ToString(), $"{id}: a placeholder look");
+            Assert.AreEqual(kind, b.structureKind.ToString(), $"{id}: its Forge glow look (owner pick 2026-12-09)");
             Assert.AreEqual(new Vector2Int(1, 1), b.footprint, id);
             Assert.IsFalse(b.requiresPower, id);
             CollectionAssert.AreEquivalent(recipes, b.supportedRecipes.Select(r => r.id).ToArray(), id);

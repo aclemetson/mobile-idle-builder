@@ -34,12 +34,12 @@ namespace MobileIdleBuilder.Tests
         IEnumerable<RecipeSO> CrewRecipes() =>
             _recipes.Where(r => r.validBuildings != null && r.validBuildings.Any(b => b != null && CrewBuildings.Contains(b.id)));
 
-        [TestCase("roaster",           1500,  "roasting",       "None",           new[] { "iron_oxide", "alumina" })]
-        [TestCase("blast_furnace",     3000,  "steelmaking",    "None",           new[] { "pig_iron", "copper_cathode", "metallurgical_silicon" })]
-        [TestCase("rolling_mill",      4000,  "steelmaking",    "None",           new[] { "steel", "copper_wire" })]
-        [TestCase("electrolysis_cell", 6000,  "electrolysis",   "None",           new[] { "aluminium_ingot" })]
+        [TestCase("roaster",           1500,  "roasting",       "HearthRoaster",         new[] { "iron_oxide", "alumina" })]
+        [TestCase("blast_furnace",     3000,  "steelmaking",    "BlastFurnace",   new[] { "pig_iron", "copper_cathode", "metallurgical_silicon" })]
+        [TestCase("rolling_mill",      4000,  "steelmaking",    "RodMill",        new[] { "steel", "copper_wire" })]
+        [TestCase("electrolysis_cell", 6000,  "electrolysis",   "HoodedCell",         new[] { "aluminium_ingot" })]
         [TestCase("alloy_forge",       15000, "light_alloys",   "MaterialsForge", new[] { "titanium_alloy", "carbon_fiber", "superconductor", "metamaterial" })]
-        [TestCase("fab",               20000, "semiconductors", "None",           new[] { "semiconductor_wafer", "aerogel" })]
+        [TestCase("fab",               20000, "semiconductors", "DiffusionFurnace",         new[] { "semiconductor_wafer", "aerogel" })]
         public void TheSixBuildings_HavePriceWorldResearchKindAndRecipes(string id, int price, string research, string kind, string[] recipes)
         {
             var b = B(id);

@@ -244,6 +244,7 @@ namespace MobileIdleBuilder
                     bool  isOrganism   = BioOrganismStructure.Handles(styleKind);      // Biology's living buildings
                     bool  isEnergy     = EnergyConstructStructure.Handles(styleKind);   // Physics energy constructs
                     bool  isDrill      = styleKind == BuildingStructureKind.ScrewDrill; // Metallurgy's Metal Harvester
+                    bool  isCrewLook   = CrewBuildingStructure.Handles(styleKind);      // the crew world's Forge glow buildings
                     Color fieldColor   = DefaultCubeColor;
                     if (isCollector)
                     {
@@ -255,6 +256,10 @@ namespace MobileIdleBuilder
                         // The footprint outline takes the tints; the Harvester glows in its field's colour.
                         baseColor = isCollector ? fieldColor : EnergyConstructStructure.SigilColor(styleKind);
                         if (isCollector && FieldGenerator.GetFieldAt(x, y) == null) fieldPending = true;
+                    }
+                    else if (isCrewLook)
+                    {
+                        baseColor = Color.white; // colours are baked; the tint multiplies them
                     }
                     else if (isCrystal || isOrganism || isDrill)
                     {
@@ -339,6 +344,21 @@ namespace MobileIdleBuilder
                         cube.AddComponent<MetalDrillStructure>().Initialize(ent, FieldGenerator.GetFieldAt(x, y));
                         if (fieldPending) _pendingFieldColor[cell] = Time.time;
                     }
+                    else if (isCrewLook)
+                    {
+                        // Crew world buildings: baked models in cells, centred on the footprint; a site rises as it is built.
+                        cube.transform.localPosition = new Vector3(
+                            (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
+                        cube.transform.localScale = Vector3.one * cs;
+                        if (cube.AddComponent<CrewBuildingStructure>().Initialize(ent, styleKind))
+                            cube.name = $"{styleKind}_{x}_{y}";
+                        else
+                        {
+                            // No mesh: back to the placeholder cube.
+                            cube.transform.localPosition = new Vector3((x + (fw - 1) * 0.5f) * cs, 0.5f, (y + (fh - 1) * 0.5f) * cs);
+                            cube.transform.localScale = new Vector3(cs * fw - gap, 1f, cs * fh - gap);
+                        }
+                    }
                     else if (isEnergy)
                     {
                         // Physics buildings as energy constructs: uniform cell scale, the host is the footprint outline.
@@ -386,7 +406,7 @@ namespace MobileIdleBuilder
                     // Bespoke producer structures (data-driven via BuildingVisualStyle). Each sits on the
                     // grid plane at uniform cell scale; their input/output holes are drawn in Pass 3 from
                     // PlacedPortData.
-                    if (isEnergy || isCrystal || isOrganism || isDrill)
+                    if (isEnergy || isCrystal || isOrganism || isDrill || isCrewLook)
                     {
                         // built above
                     }
@@ -454,7 +474,8 @@ namespace MobileIdleBuilder
                                           && !BioOrganismStructure.Handles((BuildingStructureKind)styleId)
                                           // Metallurgy's baked models have no flat faces for doors either.
                                           && styleId != (int)BuildingStructureKind.MaterialsForge
-                                          && styleId != (int)BuildingStructureKind.ScrewDrill;
+                                          && styleId != (int)BuildingStructureKind.ScrewDrill
+                                          && !CrewBuildingStructure.Handles((BuildingStructureKind)styleId);
 
                 for (int p = 0; p < ports.Length; p++)
                 {

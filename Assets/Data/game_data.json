@@ -26879,7 +26879,7 @@
       "input_slot_labels": ["Stream"],
       "is_entropy_sink": false,
       "footprint": [1, 1],
-      "structure_kind": "None",
+      "structure_kind": "HearthRoaster",
       "ports": [
         { "port_type": "Input", "local_cell": [0, 0], "local_facing": "South" },
         { "port_type": "Output", "local_cell": [0, 0], "local_facing": "North" }
@@ -26946,7 +26946,7 @@
       "input_slot_labels": ["Stream"],
       "is_entropy_sink": false,
       "footprint": [1, 1],
-      "structure_kind": "None",
+      "structure_kind": "BlastFurnace",
       "ports": [
         { "port_type": "Input", "local_cell": [0, 0], "local_facing": "South" },
         { "port_type": "Output", "local_cell": [0, 0], "local_facing": "North" }
@@ -27013,7 +27013,7 @@
       "input_slot_labels": ["Stream"],
       "is_entropy_sink": false,
       "footprint": [1, 1],
-      "structure_kind": "None",
+      "structure_kind": "RodMill",
       "ports": [
         { "port_type": "Input", "local_cell": [0, 0], "local_facing": "South" },
         { "port_type": "Output", "local_cell": [0, 0], "local_facing": "North" }
@@ -27080,7 +27080,7 @@
       "input_slot_labels": ["Stream"],
       "is_entropy_sink": false,
       "footprint": [1, 1],
-      "structure_kind": "None",
+      "structure_kind": "HoodedCell",
       "ports": [
         { "port_type": "Input", "local_cell": [0, 0], "local_facing": "South" },
         { "port_type": "Output", "local_cell": [0, 0], "local_facing": "North" }
@@ -27214,7 +27214,7 @@
       "input_slot_labels": ["Stream"],
       "is_entropy_sink": false,
       "footprint": [1, 1],
-      "structure_kind": "None",
+      "structure_kind": "DiffusionFurnace",
       "ports": [
         { "port_type": "Input", "local_cell": [0, 0], "local_facing": "South" },
         { "port_type": "Output", "local_cell": [0, 0], "local_facing": "North" }
@@ -27281,7 +27281,7 @@
       "input_slot_labels": ["Stream"],
       "is_entropy_sink": false,
       "footprint": [1, 1],
-      "structure_kind": "None",
+      "structure_kind": "Gantry",
       "ports": [
         { "port_type": "Input", "local_cell": [0, 0], "local_facing": "South" },
         { "port_type": "Output", "local_cell": [0, 0], "local_facing": "North" }
@@ -27348,7 +27348,7 @@
       "input_slot_labels": ["Stream"],
       "is_entropy_sink": false,
       "footprint": [1, 1],
-      "structure_kind": "None",
+      "structure_kind": "PressureDome",
       "ports": [
         { "port_type": "Input", "local_cell": [0, 0], "local_facing": "South" },
         { "port_type": "Output", "local_cell": [0, 0], "local_facing": "North" }
@@ -27415,7 +27415,7 @@
       "input_slot_labels": ["Stream"],
       "is_entropy_sink": false,
       "footprint": [1, 1],
-      "structure_kind": "None",
+      "structure_kind": "StorageRing",
       "ports": [
         { "port_type": "Input", "local_cell": [0, 0], "local_facing": "South" },
         { "port_type": "Output", "local_cell": [0, 0], "local_facing": "North" }
@@ -27499,6 +27499,7 @@
       "collects_decay_particles": false,
       "decay_collection_rate": 0.0,
       "codex_entry": "A graded pad the size of a car park, a surveyor's flag and a very large hole in the budget. Everything the crew has ever made ends up in the sky from here.",
+      "structure_kind": "MegaSite",
       "world": "world_engineering",
       "money_cost": 0,
       "one_per_world": true
@@ -27545,6 +27546,7 @@
       "collects_decay_particles": false,
       "decay_collection_rate": 0.0,
       "codex_entry": "Bunks, a kitchen and a noticeboard. A crew works better when it sleeps.",
+      "structure_kind": "CrewQuarters",
       "world": "world_engineering",
       "money_cost": 1500
     },
@@ -27590,6 +27592,7 @@
       "collects_decay_particles": false,
       "decay_collection_rate": 0.0,
       "codex_entry": "A gravel yard, a weighbridge and a hut with a kettle. Everything the company makes leaves from here.",
+      "structure_kind": "TruckDock",
       "world": "world_engineering",
       "money_cost": 0,
       "crew_role": "loader",
@@ -27637,6 +27640,7 @@
       "collects_decay_particles": false,
       "decay_collection_rate": 0.0,
       "codex_entry": "Crates, tarpaulins and a chalk tally on the wall.",
+      "structure_kind": "StoragePile",
       "world": "world_engineering",
       "money_cost": 500
     },
@@ -27682,6 +27686,7 @@
       "collects_decay_particles": false,
       "decay_collection_rate": 0.0,
       "codex_entry": "A drawing board, a kettle and a wall of samples. Nothing gets studied until the right goods are on the table.",
+      "structure_kind": "CrewLab",
       "world": "world_engineering",
       "money_cost": 0,
       "base_only": true
@@ -27728,6 +27733,7 @@
       "collects_decay_particles": false,
       "decay_collection_rate": 0.0,
       "codex_entry": "A boiler, a coal heap and a very long chimney. It only hums while someone is shovelling.",
+      "structure_kind": "CoalPlant",
       "world": "world_engineering",
       "money_cost": 5000,
       "crew_role": "operator"
@@ -27774,6 +27780,7 @@
       "collects_decay_particles": false,
       "decay_collection_rate": 0.0,
       "codex_entry": "A leaning pole with a bundle of wire and a lot of optimism.",
+      "structure_kind": "PowerPole",
       "world": "world_engineering",
       "money_cost": 300
     },

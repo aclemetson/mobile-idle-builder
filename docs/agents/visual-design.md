@@ -520,12 +520,22 @@ door fixtures and a flare on the production tick (DROP in `RecipeProcessData.Pro
   power/hover tints.
 - **Alloy Forge — "crucible pour"** (`MaterialsForgeStructure`, structure kind `MaterialsForge`, 1×1, since 2026-12-07;
   the old Materials Forge, which C3 split into six buildings, and the Alloy Forge is its successor): a baked octagonal
-  furnace whose crucible tips and pours into three moulds; see "Metallurgy: Forge glow" above. The Roaster, Blast
-  Furnace, Rolling Mill, Electrolysis Cell, Fab, Assembly Line, Clean Room and Antimatter Lab use the placeholder cube
-  until their looks are designed and approved.
+  furnace whose crucible tips and pours into three moulds; see "Metallurgy: Forge glow" above.
+- **The crew world's other 15 buildings — Forge glow** (`CrewBuildingStructure`, kinds `HearthRoaster`..`MegaSite`,
+  owner picks 2026-12-09: option B for every production building, Forge B for the Blast Furnace, one design per base
+  building; concepts in `scripts/metal_items/mockup_crew_buildings.py`, baked by `bake_meshes.py` as
+  `crew_<key>_body` plus at most one moving piece, `_spin` or `_slide`). Roaster = brick hearth tower with a turning
+  rabble shaft; Blast Furnace = banded brick furnace, tuyeres, torpedo ladle; Rolling Mill = rod stand throwing glowing
+  loops; Electrolysis Cell = hooded cell, copper bus; Fab = diffusion furnace tubes; Assembly Line = yellow gantry
+  sliding a riveted frame; Clean Room = ribbed pressure dome, roof fan; Antimatter Lab = magnet ring, a violet bunch
+  circling; plus Truck Dock (no baked truck: `CrewAgentRenderer` draws the real ones), Coal Power Plant, Research Lab,
+  Crew Quarters, Storage Pile, Power Pole and Megastructure Site. Production buildings follow their craft (glow 1
+  working, 0.4 stopped, a flare per craft); a construction site rises out of the ground as it is built. Glass and haze
+  are left out of the bake (vertex colours cannot show through them). No Engineering building uses the placeholder cube
+  (`CrewLookTests`).
 - **Metal Harvester — "screw drill"** (`MetalDrillStructure`, kind `ScrewDrill`, since 2026-12-07): see "Metallurgy:
   Forge glow" above. (The Organic Harvester keeps the field-collector cone.)
-- **Component Fabricator — "precision core"** (`ComponentFabricatorStructure`, 1×1; the building was retired in C11c and split into the Assembly Line, Clean Room and Antimatter Lab, which use placeholder looks, so this look is currently unused): a sleek
+- **Component Fabricator — "precision core"** (`ComponentFabricatorStructure`, 1×1; the building was retired in C11c and split into the Assembly Line, Clean Room and Antimatter Lab, which have their own Forge glow looks, so this look is currently unused): a sleek
   tall violet rounded body crowned by a slowly rotating halo ring (`TorusMeshBuilder`); a charging glow
   builds with progress, then a crystalline component assembles at the apex and rises with the strongest
   flare of the chain.

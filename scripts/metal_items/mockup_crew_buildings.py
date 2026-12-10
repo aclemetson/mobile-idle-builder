@@ -29,9 +29,24 @@ VIOLET = (0.75, 0.35, 1.0)     # antimatter
 ARC = (0.55, 0.75, 1.0)        # electric
 
 
+
+def piece(name):
+    """Objects made after this belong to `name` (bake_meshes.py splits a building into its moving pieces)."""
+    _g["PIECE"] = name
+
+
+# Where each moving piece turns or slides from, for a building built at the origin (bake_meshes.py reads it).
+MOVING = {
+    "roaster": {"spin": (-0.2, 0.3, 0.0)},        # the rabble shaft and its gear
+    "dome": {"spin": (-0.1, 0.25, 0.0)},          # the roof fan
+    "ring": {"spin": (0.0, 0.15, 0.0)},           # the violet bunch round the ring
+    "gantry": {"slide": (-0.3, 0.2, 0.0)},        # trolley, hoist and the frame it carries
+}
+
 # ================================================================ shared pieces
 def pad(loc, w=1, h=1, seam=None, concrete=False):
-    """Ground for a w x h footprint (cells of 4 units), centred on loc."""
+    """Ground for a w x h footprint (cells of 4 units), centred on loc. Also starts the building's body piece."""
+    piece("body")
     if concrete:
         m = rock_mat("MAT_Concrete", (0.3, 0.28, 0.26), (0.38, 0.35, 0.32), (0.75, 0.95), scale=5)
     elif seam:
@@ -43,7 +58,7 @@ def pad(loc, w=1, h=1, seam=None, concrete=False):
     for v in bm.verts:
         if v.co.z > 0 and not concrete:
             v.co.z += 0.05 * noise.noise(v.co * 1.4 + Vector(loc))
-    bevel(mesh("SM_Pad", bm, m, (loc[0], loc[1], -0.125), sharp=50), 0.04, 2)
+    bevel(mesh("SM_Pad", bm, m, (loc[0], loc[1], -0.125), sharp=50), 0.04, 2)["piece"] = "tile"
 
 
 def wall_brick(name, scale=7.0, a=(0.3, 0.12, 0.07), b=(0.22, 0.08, 0.05)):
@@ -68,11 +83,11 @@ def wall_brick(name, scale=7.0, a=(0.3, 0.12, 0.07), b=(0.22, 0.08, 0.05)):
 def mats():
     return {
         "iron": rock_mat("MAT_CastIron", IRON, (0.18, 0.16, 0.15), (0.35, 0.65), metal=0.8, scale=3),
-        "steel": P("MAT_Steel", (0.22, 0.21, 0.2), 0.9, 0.35),
+        "steel": P("MAT_CrewSteel", (0.22, 0.21, 0.2), 0.9, 0.35),
         "bright": P("MAT_Bright", (0.62, 0.62, 0.64), 1.0, 0.22),
         "bolt": P("MAT_Bolt", (0.35, 0.33, 0.3), 1.0, 0.35),
         "paint": P("MAT_Paint", PAINT, 0.3, 0.38, coat=0.4),
-        "copper": P("MAT_Copper", COPPER, 1.0, 0.28),
+        "copper": P("MAT_CuBus", COPPER, 1.0, 0.28),
         "rubber": P("MAT_Rubber", (0.035, 0.035, 0.035), 0, 0.7),
         "glass": P("MAT_Glass", (0.85, 0.92, 1.0), 0, 0.04, trans=1.0),
         "brick": brick("MAT_Brick", scale=7),
@@ -168,11 +183,16 @@ def roaster_hearth(loc):
             rot = Vector((math.cos(ang), math.sin(ang), 0)).to_track_quat("Z", "Y").to_euler()
             mesh("SM_DoorFrame", box(0.34, 0.26, 0.08), M["iron"], p, rot, sharp=30)
             mesh("SM_Door", box(0.24, 0.16, 0.04), dg, p + Vector((math.cos(ang), math.sin(ang), 0)) * 0.03, rot)
-    # rabble shaft drive on top
+    # rabble shaft drive on top (the shaft, its gear and cap turn)
+    bevel(mesh("SM_Drive", box(0.55, 0.4, 0.35), M["paint"], (c.x + 0.55, c.y, 2.9), sharp=30), 0.04, 2)
+    piece("spin")
     mesh("SM_Shaft", cyl(0.12, 0.12, 0.7, 24), M["steel"], (c.x, c.y, 3.05))
     mesh("SM_Gear", torus(0.32, 0.07, 32, 8), M["paint"], (c.x, c.y, 2.95), sharp=None)
-    bevel(mesh("SM_Drive", box(0.55, 0.4, 0.35), M["paint"], (c.x + 0.55, c.y, 2.9), sharp=30), 0.04, 2)
+    for k in range(4):
+        mesh("SM_Tooth", box(0.12, 0.08, 0.1), M["paint"], (c.x + 0.4 * math.cos(k * math.pi / 2), c.y + 0.4 * math.sin(k * math.pi / 2), 2.95),
+             (0, 0, k * math.pi / 2), sharp=30)
     mesh("SM_ShaftTop", cyl(0.2, 0.2, 0.08, 24), M["bolt"], (c.x, c.y, 3.42))
+    piece("body")
     # feed chute and gas offtake
     tube("SM_Offtake", [(c.x - 0.5, c.y + 0.3, 2.7), (c.x - 0.7, c.y + 0.4, 3.2), (c.x - 1.3, c.y + 0.6, 3.25),
                         (c.x - 1.6, c.y + 0.7, 2.6), (c.x - 1.6, c.y + 0.7, 0.4)], 0.14, M["iron"], 6)
@@ -437,6 +457,7 @@ def assembly_gantry(loc):
             bevel(mesh("SM_Leg", box(0.18, 0.18, 2.6), M["paint"], (x + sx, y + sy, 1.3), sharp=30), 0.02, 2)
         bevel(mesh("SM_Rail", box(0.22, 2.6, 0.22), M["paint"], (x + sx, y, 2.65), sharp=30), 0.02, 2)
     bevel(mesh("SM_Bridge", box(3.4, 0.3, 0.3), M["paint"], (x, y + 0.2, 2.9), sharp=30), 0.03, 2)
+    piece("slide")
     bevel(mesh("SM_Trolley", box(0.5, 0.5, 0.3), M["steel"], (x - 0.3, y + 0.2, 2.65), sharp=30), 0.03, 2)
     for s in (-0.1, 0.1):
         mesh("SM_Cable", cyl(0.012, 0.012, 1.1, 6), M["steel"], (x - 0.3 + s, y + 0.2, 1.95))
@@ -450,6 +471,7 @@ def assembly_gantry(loc):
     rg = glow("MAT_Rivet", heat_rgb(0.85), 8)
     for k in range(5):
         mesh("SM_Rivet", sphere(0.035, 10, 5), rg, fr + Vector((-0.7 + k * 0.35, -0.2, 0.05)), sharp=None)
+    piece("body")
     # work bed with the half-built assembly
     bevel(mesh("SM_Bed", box(2.4, 1.6, 0.4), M["iron"], (x, y - 0.1, 0.2), sharp=30), 0.04, 2)
     for k in range(4):
@@ -509,7 +531,11 @@ def clean_dome(loc):
         tube("SM_Rib", pts, 0.035, M["steel"], 3)
     mesh("SM_LightBand", torus(1.47, 0.06, 64, 8), glow("MAT_Band", (0.75, 0.88, 1.0), 6), (c.x, c.y, 0.95), sharp=None)
     mesh("SM_Cap", cyl(0.3, 0.3, 0.2, 32), M["steel"], (c.x, c.y, 2.0))
+    piece("spin")
     mesh("SM_CapFan", cyl(0.24, 0.24, 0.03, 32), P("MAT_Grille", (0.08, 0.08, 0.08), 0.8, 0.4), (c.x, c.y, 2.11))
+    for k in range(3):
+        mesh("SM_Blade", box(0.42, 0.07, 0.02), M["paint"], (c.x, c.y, 2.13), (0, 0, k * math.pi / 3), sharp=30)
+    piece("body")
     # sealed door, filter stacks
     bevel(mesh("SM_Vestibule", box(0.8, 0.8, 1.1), pm, (c.x, c.y - 1.55, 0.55), sharp=30), 0.1, 3)
     mesh("SM_VDoor", box(0.45, 0.04, 0.8), M["steel"], (c.x, c.y - 1.96, 0.45), sharp=30)
@@ -567,10 +593,12 @@ def anti_ring(loc):
         mesh("SM_MagCoil", box(0.34, 0.2, 0.12), M["copper"], p + Vector((0, 0, 0.2)), rot, sharp=30)
         mesh("SM_Stand", cyl(0.06, 0.08, 0.55, 12), M["steel"], (p.x, p.y, 0.27))
     vg = glow("MAT_Bunch", VIOLET, 12)
+    piece("spin")
     for k in range(12):                                       # a bunch running round, fading behind
         a = -0.4 + k * 0.12
         mesh("SM_Bunch", sphere(0.12 - k * 0.006, 12, 6), glow(f"MAT_Bunch{k}", VIOLET, 20 - k * 1.5),
              (c.x + R_ * math.cos(a), c.y + R_ * math.sin(a), 0.75), sharp=None)
+    piece("body")
     # central trap vessel
     mesh("SM_Vessel", sphere(0.45, 32, 16), M["bright"], (c.x, c.y, 0.9), sharp=None)
     mesh("SM_VesselPort", cyl(0.14, 0.14, 0.04, 24), vg, (c.x, c.y - 0.45, 0.95), (math.pi / 2, 0, 0))
@@ -606,7 +634,8 @@ def truck_dock(loc):
         mesh("SM_Lamp", sphere(0.08, 12, 6), glow(f"MAT_DockLamp{k}", (1.0, 0.75, 0.4), 8), (dx, back - 0.95, 2.25), sharp=None)
     for k in range(7):                                        # yellow bollards along the apron
         mesh("SM_Bollard", cyl(0.1, 0.1, 0.7, 16), M["paint"], (x - 5.2 + k * 1.75, y - 3.6, 0.35))
-    # a flatbed truck backed up to the middle door
+    # a flatbed truck backed up to the middle door (concept only: the game draws the real trucks at the bays)
+    piece("concept")
     tx, ty = x, y - 1.0
     bevel(mesh("SM_Bed", box(1.6, 3.2, 0.25), M["steel"], (tx, ty + 0.2, 0.75), sharp=30), 0.03, 2)
     bevel(mesh("SM_Cab", box(1.7, 1.2, 1.2, 0.85), M["paint"], (tx, ty - 1.95, 1.05), sharp=30), 0.12, 3)
@@ -621,6 +650,7 @@ def truck_dock(loc):
     for k in range(3):
         bevel(mesh("SM_Ingot", box(0.5, 0.22, 0.12, 0.85), P("MAT_IngotS", (0.5, 0.52, 0.56), 0.9, 0.3),
                    (tx + 0.4, ty - 0.4, 0.93 + k * 0.12), sharp=30), 0.01, 1)
+    piece("body")
     # pallets on the platform
     for k in range(4):
         dx = x - 4.8 + k * 3.0 + (1.5 if k > 1 else 0)

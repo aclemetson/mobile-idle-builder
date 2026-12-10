@@ -48,7 +48,7 @@ MonoBehaviour:
   recipeModeLabels: []
   recipeModePrefixes: []
   footprint: {x: 1, y: 1}
-  structureKind: 0
+  structureKind: 48
   ports: []
   placementRule: 0
   compatibleAdjacentCategories: 
