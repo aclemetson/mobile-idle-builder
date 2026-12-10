@@ -15,13 +15,18 @@ namespace MobileIdleBuilder
     {
 
         private VisualElement _buildingInspectorPanel;
-        private VisualElement _inspectorStatic;    // pinned above the scrolls: progress bar + one line of buffer chips
-        private VisualElement _inspectorInfo;      // details behind the (i) button (Active, Cell, Produces, power...)
-        private VisualElement _inspectorInfoCard;  // the floating card holding _inspectorInfo
-        private Button        _infoButton;
-        private bool          _infoOpen;           // survives the 0.5 s rebuilds; closed on hide / new building
-        private ScrollView    _inspectorRecipes;   // Set Recipe picker (scrolls)
-        private ScrollView    _inspectorUpgrades;  // power + speed/storage/input (scrolls)
+        // The card's tabs (owner 2026-12-10, InspectorTabs): one pane each, only the picked one shown. Each pane is its own
+        // ScrollView because ListTapRouter must listen on the scroll itself (a touch scroll stops the event below it).
+        private ScrollView    _inspectorStatic;    // Status: progress, buffers, power, feeding, stream stack, evolving
+        private ScrollView    _inspectorRecipes;   // Recipe: the recipe picker (and a harvester's field recipes)
+        private ScrollView    _inspectorLoop;      // Loop / Filter: a Storage's cycles, a filter's outputs
+        private ScrollView    _inspectorUpgrades;  // Upgrades: speed / storage / input, stacks, merges, managers
+        private ScrollView    _inspectorInfo;      // Info: description, Active, Cell, Produces, values
+        private VisualElement _inspectorTabBar;
+        private readonly InspectorTabs.Memory _tabMemory = new();
+        private string        _tabBuildingId;      // the building type the bar was drawn for
+        private bool          _tabStorage;         // its Loop tab reads "Loop" (a Storage) rather than "Filter"
+        private string        _tabBarKey;          // the visible tabs + selection last drawn
         private Label         _inspectorBuildingName;
         private Label         _inspectorSubtitle;  // what the recipe makes, under the title; hidden without a recipe
         private Toggle        _onToggle;           // On/off: an off building stops altogether (InputOff, #827)
@@ -30,8 +35,6 @@ namespace MobileIdleBuilder
         private float  _inspectorRefreshTimer;
         // Live craft-progress bar fill (recreated each rebuild; updated per-frame in Tick).
         private VisualElement _craftProgressFill;
-        // Tallest height the static block has reached for the current entity (see OnStaticGeometryChanged).
-        private float _staticReservedHeight;
 
         private EntityManager              _em;
         private EntityQuery                _playerQuery;
@@ -157,25 +160,18 @@ namespace MobileIdleBuilder
         public void Init(VisualElement root, BuildingPlacementController placement, HUDController hud)
         {
             _buildingInspectorPanel = root.Q("building-inspector-panel");
-            _inspectorStatic        = root.Q("inspector-static");
+            _inspectorStatic        = root.Q<ScrollView>("inspector-static");
             _inspectorRecipes       = root.Q<ScrollView>("inspector-recipes");
+            _inspectorLoop          = root.Q<ScrollView>("inspector-loop");
             _inspectorUpgrades      = root.Q<ScrollView>("inspector-upgrades");
+            _inspectorInfo          = root.Q<ScrollView>("inspector-info");
+            _inspectorTabBar        = root.Q("inspector-tabs");
             _inspectorBuildingName  = root.Q<Label>("inspector-building-name");
             _inspectorSubtitle      = root.Q<Label>("inspector-building-subtitle");
             _onToggle               = root.Q<Toggle>("toggle-inspector-on");
             _onToggle?.RegisterValueChangedCallback(evt => SetInputOn(_inspectorEntity, evt.newValue));
-            _inspectorInfo        = root.Q("inspector-info");
-            _inspectorInfoCard      = root.Q("inspector-info-card");
-            _infoButton             = root.Q<Button>("btn-inspector-info");
-            if (_infoButton != null) _infoButton.clicked += ToggleInfo;
-            // Tapping the card itself closes it too.
-            _inspectorInfoCard?.RegisterCallback<PointerDownEvent>(_ => SetInfoOpen(false));
-            // The card sits just under the header, whose height depends on the device's scale and font.
-            var header = _buildingInspectorPanel?.Q(className: "panel-header");
-            header?.RegisterCallback<GeometryChangedEvent>(evt => PositionInfoCard(evt.newRect));
             _placement              = placement;
             _hud                   = hud;
-            _inspectorStatic?.RegisterCallback<GeometryChangedEvent>(OnStaticGeometryChanged);
         }
 
         public void SetECSContext(EntityManager em)
@@ -217,12 +213,10 @@ namespace MobileIdleBuilder
         {
             GameLogger.Develop($"[InspectorUI] ShowBuildingInspector: '{buildingName}' ecsReady={_ecsReady} panel={((_buildingInspectorPanel == null) ? "NULL" : "ok")}");
             if (!_ecsReady) return;
-            if (entity != _inspectorEntity) { ResetStaticReservedHeight(); _infoOpen = false; }
             _inspectorEntity = entity;
             if (_inspectorBuildingName != null) _inspectorBuildingName.text = CrewTitle(entity) ?? buildingName;
             RefreshInspectorContent();
             HUDController.SetElementVisible(_buildingInspectorPanel, true);
-            ApplyInfoVisibility();
             GameLogger.Develop($"[InspectorUI] Panel shown — entity={entity}");
         }
 
@@ -240,11 +234,8 @@ namespace MobileIdleBuilder
             bool wasOpen = IsOpen;
             HUDController.SetElementVisible(_buildingInspectorPanel, false);
             _inspectorEntity = Entity.Null;
-            ResetStaticReservedHeight();
             ClearSelectedPowerVisual();
             SetPowerCardCompact(false);
-            _infoOpen = false;
-            ApplyInfoVisibility();
             if (wasOpen) Hidden?.Invoke();
         }
 
@@ -256,15 +247,17 @@ namespace MobileIdleBuilder
 
         private void RefreshInspectorContent()
         {
-            if (_inspectorStatic == null || _inspectorRecipes == null || _inspectorUpgrades == null || !_ecsReady) return;
+            if (_inspectorStatic == null || _inspectorRecipes == null || _inspectorUpgrades == null
+                || _inspectorLoop == null || _inspectorInfo == null || !_ecsReady) return;
             if (_inspectorEntity == Entity.Null) return;
             if (!_em.Exists(_inspectorEntity)) { HideBuildingInspector(); return; }
 
             // The build below asks _ui for each element; End drops whatever it no longer asked for.
-            _ui.Begin(_inspectorStatic, _inspectorInfo, _inspectorRecipes, _inspectorUpgrades);
+            _ui.Begin(_inspectorStatic, _inspectorInfo, _inspectorRecipes, _inspectorLoop, _inspectorUpgrades);
             _craftProgressFill = null; // re-taken below if this building crafts
             try { BuildInspectorContent(); }
             finally { _ui.End(); }
+            RefreshTabs();
         }
 
         private void BuildInspectorContent()
@@ -286,13 +279,16 @@ namespace MobileIdleBuilder
 
             var buildingSO = GetBuildingSO(_inspectorEntity);
             UpdateHeader(_inspectorEntity);
+            _tabBuildingId = buildingSO != null ? buildingSO.id : null;
+            _tabStorage    = buildingSO != null && buildingSO.isStorage;
+            if (buildingSO != null && !string.IsNullOrEmpty(buildingSO.Description))
+                _ui.Label(_inspectorInfo, "description", buildingSO.Description, "inspector-description");
 
             // A crew-world construction site (C6b) shows only its progress and the builders; nothing else about it works yet.
             if (buildingCellX >= 0 && CrewService.Instance != null && CrewService.Instance.IsLive
                 && CrewService.Instance.TryGetSite(CrewRules.PosKey(buildingCellX, buildingCellY), out var site))
             {
                 SetPowerCardCompact(false);
-                ApplyInfoVisibility();
                 if (buildingCellX >= 0)
                     AddInspectorRow(_inspectorInfo, Loc.Ui("Cell: ({0}, {1})", buildingCellX, buildingCellY));
                 AddSiteRows(CrewService.Instance, site);
@@ -305,13 +301,11 @@ namespace MobileIdleBuilder
             if (UsesPowerCard(buildingSO))
             {
                 SetPowerCardCompact(true);
-                ApplyInfoVisibility();   // power cards have no (i)
                 AddPowerSection(buildingSO, buildingData, buildingCellX, buildingCellY);
                 AddSpeedUpgradeSection(_inspectorEntity, buildingSO, buildingData);
                 return;
             }
             SetPowerCardCompact(false);
-            ApplyInfoVisibility();
 
             if (hasBuildingData)
                 AddInspectorRow(_inspectorInfo, buildingData.IsActive ? Loc.Ui("Active: Yes") : Loc.Ui("Active: No"));
@@ -965,14 +959,14 @@ namespace MobileIdleBuilder
                 float draw = _em.HasComponent<PowerConsumer>(_inspectorEntity)
                     ? _em.GetComponentData<PowerConsumer>(_inspectorEntity).DrawEV
                     : 0f;
-                AddInspectorRow(_inspectorInfo, Loc.Ui("—— Power ——"));
-                AddInspectorRow(_inspectorInfo, Loc.Ui("Draw: {0:0.#} eV", draw));
+                AddInspectorRow(_inspectorStatic, Loc.Ui("—— Power ——"));
+                AddInspectorRow(_inspectorStatic, Loc.Ui("Draw: {0:0.#} eV", draw));
                 string statusText = status.IsConnected == 0
                     ? Loc.Ui("UNPOWERED (no generator in range)")
                     : (status.ThrottleRatio < 0.999f
                         ? Loc.Ui("Brownout — {0:0}% power", status.ThrottleRatio * 100f)
                         : Loc.Ui("Powered"));
-                AddInspectorRow(_inspectorInfo, Loc.Ui("Status: {0}", statusText));
+                AddInspectorRow(_inspectorStatic, Loc.Ui("Status: {0}", statusText));
                 // A power problem stops the building, so it stays in view instead of hiding behind (i).
                 if (statusText != Loc.Ui("Powered")) AddInspectorRow(_inspectorStatic, $"⚡ {statusText}");
             }
@@ -980,17 +974,17 @@ namespace MobileIdleBuilder
             // Streams (Chemistry): a Spring's flow, or the share a bank building gets from its stream.
             if (so.isSpring)
             {
-                AddInspectorRow(_inspectorInfo, Loc.Ui("—— Stream ——"));
-                AddInspectorRow(_inspectorInfo, Loc.Ui("Flow: {0:0.#} L/s, shared by the buildings downstream, nearest first", so.streamFlow * WorldRules.SpringFlowMultiplier(WorldRules.CurrentWorldId)));
+                AddInspectorRow(_inspectorStatic, Loc.Ui("—— Stream ——"));
+                AddInspectorRow(_inspectorStatic, Loc.Ui("Flow: {0:0.#} L/s, shared by the buildings downstream, nearest first", so.streamFlow * WorldRules.SpringFlowMultiplier(WorldRules.CurrentWorldId)));
             }
             else if (_em.HasComponent<StreamStatus>(_inspectorEntity))
             {
                 var st   = _em.GetComponentData<StreamStatus>(_inspectorEntity);
                 string s = StreamStatusText(st);
-                AddInspectorRow(_inspectorInfo, Loc.Ui("—— Stream ——"));
-                AddInspectorRow(_inspectorInfo, Loc.Ui("Draw: {0:0.#} L/s", so.flowDraw));
-                AddInspectorRow(_inspectorInfo, Loc.Ui("Status: {0}", s));
-                if (st.OnStream != 0) AddInspectorRow(_inspectorInfo, StreamTotalsText(st));
+                AddInspectorRow(_inspectorStatic, Loc.Ui("—— Stream ——"));
+                AddInspectorRow(_inspectorStatic, Loc.Ui("Draw: {0:0.#} L/s", so.flowDraw));
+                AddInspectorRow(_inspectorStatic, Loc.Ui("Status: {0}", s));
+                if (st.OnStream != 0) AddInspectorRow(_inspectorStatic, StreamTotalsText(st));
                 if (st.OnStream == 0 || st.Ratio < 0.999f) AddInspectorRow(_inspectorStatic, $"💧 {s}");
             }
         }
@@ -1536,9 +1530,9 @@ namespace MobileIdleBuilder
                     if (!items.Contains(products[i].ItemID)) items.Add(products[i].ItemID);
             }
 
-            AddInspectorRow(_inspectorRecipes, isFilter ? Loc.Ui("—— Sorting ——") : Loc.Ui("—— Output sides ——"));
+            AddInspectorRow(_inspectorLoop, isFilter ? Loc.Ui("—— Sorting ——") : Loc.Ui("—— Output sides ——"));
             if (items.Count == 0)
-                AddInspectorRow(_inspectorRecipes, Loc.Ui("Belt a mixed line in. Each item that arrives gets a row here."));
+                AddInspectorRow(_inspectorLoop, Loc.Ui("Belt a mixed line in. Each item that arrives gets a row here."));
             foreach (var itemId in items)
                 AddFilterRow(entity, rules, sides, itemId, ItemName(itemId));
             AddFilterRow(entity, rules, sides, PortFilterRules.Everything, Loc.Ui("Everything else"));
@@ -1556,16 +1550,16 @@ namespace MobileIdleBuilder
             if (!_em.HasBuffer<StorageTarget>(entity)) return;
             var targets = StorageSystem.ReadTargets(_em, entity);
 
-            AddInspectorRow(_inspectorRecipes, Loc.Ui("—— Loop ——"));
+            AddInspectorRow(_inspectorLoop, Loc.Ui("—— Loop ——"));
             var status = _em.HasComponent<StorageStatus>(entity) ? _em.GetComponentData<StorageStatus>(entity) : default;
             if (status.Closed != 0)
-                AddInspectorRow(_inspectorRecipes, Loc.Ui("Closed loop past {0|# building|# buildings}.", status.Buildings));
+                AddInspectorRow(_inspectorLoop, Loc.Ui("Closed loop past {0|# building|# buildings}.", status.Buildings));
             else
-                AddInspectorRow(_inspectorRecipes, StorageBreakText((StorageRules.Break)status.Broken));
+                AddInspectorRow(_inspectorLoop, StorageBreakText((StorageRules.Break)status.Broken));
             if (targets.Count == 0)
-                AddInspectorRow(_inspectorRecipes, Loc.Ui("Nothing kept: everything goes on by Overflow. Set counts below."));
+                AddInspectorRow(_inspectorLoop, Loc.Ui("Nothing kept: everything goes on by Overflow. Set counts below."));
             if (status.OverList != 0)
-                AddInspectorRow(_inspectorRecipes, Loc.Ui("The loop holds more than its setting: something on the loop adds material. " +
+                AddInspectorRow(_inspectorLoop, Loc.Ui("The loop holds more than its setting: something on the loop adds material. " +
                                                    "Put sources on the stream above the Storage instead."));
 
             if (_em.HasBuffer<StorageLoopCount>(entity))
@@ -1574,9 +1568,9 @@ namespace MobileIdleBuilder
                 var parts  = new List<string>();
                 for (int i = 0; i < counts.Length; i++)
                     parts.Add($"{StorageRules.KeyName(counts[i].Key)} {counts[i].Have}/{counts[i].Want}");
-                if (parts.Count > 0) AddInspectorRow(_inspectorRecipes, Loc.Ui("In the loop: {0}", string.Join(" · ", parts)));
+                if (parts.Count > 0) AddInspectorRow(_inspectorLoop, Loc.Ui("In the loop: {0}", string.Join(" · ", parts)));
             }
-            if (status.Overflowed > 0) AddInspectorRow(_inspectorRecipes, Loc.Ui("Sent to Overflow: {0}", status.Overflowed));
+            if (status.Overflowed > 0) AddInspectorRow(_inspectorLoop, Loc.Ui("Sent to Overflow: {0}", status.Overflowed));
             AddStorageCycleRows(entity, status);
 
             // One row per key set, then the atoms (or items) of everything that has arrived.
@@ -1589,9 +1583,9 @@ namespace MobileIdleBuilder
                     foreach (var (key, _) in StorageRules.KeysOfItem(seen[i].ItemID))
                         if (!keys.Contains(key)) keys.Add(key);
             }
-            AddInspectorRow(_inspectorRecipes, Loc.Ui("—— Keep in the loop ——"));
+            AddInspectorRow(_inspectorLoop, Loc.Ui("—— Keep in the loop ——"));
             if (keys.Count == 0)
-                AddInspectorRow(_inspectorRecipes, Loc.Ui("Run the stream into the Storage. Each element that arrives gets a row here."));
+                AddInspectorRow(_inspectorLoop, Loc.Ui("Run the stream into the Storage. Each element that arrives gets a row here."));
             foreach (int key in keys)
                 AddStorageRow(entity, targets, key);
         }
@@ -1612,7 +1606,7 @@ namespace MobileIdleBuilder
         {
             var complete = Cycles.At(status.Cycle - 1);
             if (complete != null)
-                AddInspectorRow(_inspectorRecipes, status.Closed == 0
+                AddInspectorRow(_inspectorLoop, status.Closed == 0
                     ? Loc.Ui("{0}: every step is here, but the loop is not closed.", complete.DisplayName)
                     : status.OverList != 0 || !_em.HasBuffer<StorageTarget>(entity) || _em.GetBuffer<StorageTarget>(entity, isReadOnly: true).Length == 0
                         ? Loc.Ui("{0}: every step is here. Keep it on its list to earn loop entropy.", complete.DisplayName)
@@ -1628,7 +1622,7 @@ namespace MobileIdleBuilder
                 foreach (var s in near.steps)
                     if (!onLoop.Contains(s.recipeId))
                         missing.Add(string.IsNullOrEmpty(s.building) ? s.DisplayName : $"{s.DisplayName} ({s.BuildingName})");
-                AddInspectorRow(_inspectorRecipes, Loc.Ui("{0}: missing {1}.", near.DisplayName, string.Join(", ", missing)));
+                AddInspectorRow(_inspectorLoop, Loc.Ui("{0}: missing {1}.", near.DisplayName, string.Join(", ", missing)));
             }
 
             var research = ResearchService.Instance;
@@ -1637,11 +1631,11 @@ namespace MobileIdleBuilder
                 if (c?.loopTarget == null || c.loopTarget.Length == 0) continue;
                 if (!string.IsNullOrEmpty(c.research) && (research == null || !research.IsUnlocked(c.research))) continue;
                 var captured = c;
-                var btn = _ui.Take<Button>(_inspectorRecipes, "use-cycle");
+                var btn = _ui.Take<Button>(_inspectorLoop, "use-cycle");
                 string text = Loc.Ui("Use {0}", c.DisplayName);
                 if (btn.text != text) btn.text = text;
                 btn.AddToClassList("craft-btn");
-                ListTapRouter.Register(_inspectorRecipes, btn, () =>
+                ListTapRouter.Register(_inspectorLoop, btn, () =>
                 {
                     if (!_ecsReady || !_em.Exists(entity) || !_em.HasBuffer<StorageTarget>(entity)) return;
                     // The cycle's loop target is items; WriteTargets turns them into atoms.
@@ -1666,7 +1660,7 @@ namespace MobileIdleBuilder
         private void AddStorageRow(Entity entity, List<(int key, int count)> targets, int itemId)
         {
             int count = StorageRules.CountOf(targets, itemId);
-            var row = _ui.Take<VisualElement>(_inspectorRecipes, "storage-row");
+            var row = _ui.Take<VisualElement>(_inspectorLoop, "storage-row");
             row.AddToClassList("filter-row");
             ItemIcon(row, itemId >= 0 ? ItemDatabase.Instance?.Get(itemId)?.icon : null);
             _ui.Label(row, "name", StorageRules.KeyName(itemId), "filter-row__name");
@@ -1679,7 +1673,7 @@ namespace MobileIdleBuilder
                 btn.AddToClassList("filter-side-btn");
                 btn.EnableInClassList("filter-side-btn--on", delta == 0 && count > 0);
                 if (delta == 0) continue;
-                ListTapRouter.Register(_inspectorRecipes, btn, () =>
+                ListTapRouter.Register(_inspectorLoop, btn, () =>
                 {
                     if (!_ecsReady || !_em.Exists(entity) || !_em.HasBuffer<StorageTarget>(entity)) return;
                     var live = StorageSystem.ReadTargets(_em, entity);
@@ -1721,7 +1715,7 @@ namespace MobileIdleBuilder
 
             if (_em.HasComponent<AtpSource>(entity))
             {
-                AddInspectorRow(_inspectorRecipes, Loc.Ui("Makes {0:0.#} ATP a minute", _em.GetComponentData<AtpSource>(entity).PerMinute));
+                AddInspectorRow(_inspectorStatic, Loc.Ui("Makes {0:0.#} ATP a minute", _em.GetComponentData<AtpSource>(entity).PerMinute));
                 return;   // no items to sell or keep
             }
             // Nothing in reach makes an ingredient: say so, or the building just sits there (feeding has no belts to see).
@@ -1729,17 +1723,17 @@ namespace MobileIdleBuilder
                 foreach (int item in FeedLines.Unfed(_em, entity))
                 {
                     var so = ItemDatabase.GetStatic(item);
-                    var warn = _ui.Label(_inspectorRecipes, "row", Loc.Ui("Nothing within {0:0} tiles makes {1}. Move it closer to one that does.",
+                    var warn = _ui.Label(_inspectorStatic, "row", Loc.Ui("Nothing within {0:0} tiles makes {1}. Move it closer to one that does.",
                         living.Reach, so != null ? so.DisplayName : item.ToString()), "recipe-inputs");
                     warn.style.whiteSpace = WhiteSpace.Normal;   // a sentence: wrap instead of running off the panel
                 }
 
             if (living.AtpPerCraft > 0)
-                AddInspectorRow(_inspectorRecipes, living.Wants != 0
+                AddInspectorRow(_inspectorStatic, living.Wants != 0
                     ? Loc.Ui("Waiting for ATP ({0} / {1})", living.Atp, living.AtpPerCraft)
                     : Loc.Ui("Each craft uses {0:0.#} ATP", living.AtpPerCraft * (1f - living.AtpSaving)));
 
-            var row = _ui.Take<VisualElement>(_inspectorRecipes, "spare-row");
+            var row = _ui.Take<VisualElement>(_inspectorStatic, "spare-row");
             row.AddToClassList("filter-row");
             _ui.Label(row, "name", Loc.Ui("Spare items"), "filter-row__name");
             foreach (bool keep in new[] { false, true })
@@ -1750,7 +1744,7 @@ namespace MobileIdleBuilder
                 btn.AddToClassList("filter-side-btn");
                 btn.AddToClassList("recipe-mode-btn");
                 btn.EnableInClassList("filter-side-btn--on", keep == (living.Keep != 0));
-                ListTapRouter.Register(_inspectorRecipes, btn, () =>
+                ListTapRouter.Register(_inspectorStatic, btn, () =>
                 {
                     if (!_ecsReady || !_em.Exists(entity) || !_em.HasComponent<LivingBuilding>(entity)) return;
                     var now = _em.GetComponentData<LivingBuilding>(entity);
@@ -1777,8 +1771,8 @@ namespace MobileIdleBuilder
             if (max <= 1) return;
             int current = StreamStackRules.Effective(_em.GetComponentData<StreamStack>(entity).Size, max);
 
-            AddInspectorRow(_inspectorRecipes, Loc.Ui("—— Stream stacks ——"));
-            var row = _ui.Take<VisualElement>(_inspectorRecipes, "stack-row");
+            AddInspectorRow(_inspectorStatic, Loc.Ui("—— Stream stacks ——"));
+            var row = _ui.Take<VisualElement>(_inspectorStatic, "stack-row");
             row.AddToClassList("filter-row");
             _ui.Label(row, "name", Loc.Ui("Items per stack"), "filter-row__name");
             for (int size = 1; size <= max; size++)
@@ -1790,7 +1784,7 @@ namespace MobileIdleBuilder
                 btn.AddToClassList("filter-side-btn");
                 btn.EnableInClassList("filter-side-btn--on", size == current);
                 StyleStackButton(btn, size, size == current);
-                ListTapRouter.Register(_inspectorRecipes, btn, () =>
+                ListTapRouter.Register(_inspectorStatic, btn, () =>
                 {
                     if (!_ecsReady || !_em.Exists(entity) || !_em.HasComponent<StreamStack>(entity)) return;
                     _em.SetComponentData(entity, new StreamStack { Size = (byte)StreamStackRules.Clamp(captured) });
@@ -1799,7 +1793,7 @@ namespace MobileIdleBuilder
                 });
             }
             if (current > 1)
-                AddInspectorRow(_inspectorRecipes, Loc.Ui("Drops {0} at a time; buildings downstream take what they have room for.", current));
+                AddInspectorRow(_inspectorStatic, Loc.Ui("Drops {0} at a time; buildings downstream take what they have room for.", current));
         }
 
         /// <summary>
@@ -2215,28 +2209,6 @@ namespace MobileIdleBuilder
             return ids;
         }
 
-        // ── Reserved height for the static block ─────────────────────────────
-
-        /// <summary>
-        /// Backstop for anything whose row count still varies (wrapping status text, a sink's input
-        /// list): the static block never shrinks below the tallest height it has reached for the
-        /// building currently inspected, so the scrolls beneath it don't jump back up.
-        /// </summary>
-        private void OnStaticGeometryChanged(GeometryChangedEvent evt)
-        {
-            if (_inspectorEntity == Entity.Null) return;
-            float h = evt.newRect.height;
-            if (h <= _staticReservedHeight + 0.5f) return;
-            _staticReservedHeight = h;
-            _inspectorStatic.style.minHeight = h;
-        }
-
-        private void ResetStaticReservedHeight()
-        {
-            _staticReservedHeight = 0f;
-            if (_inspectorStatic != null) _inspectorStatic.style.minHeight = StyleKeyword.Null;
-        }
-
         // ── Craft progress bar ────────────────────────────────────────────────
 
         private static float CraftFraction(RecipeProcessData rp)
@@ -2267,11 +2239,11 @@ namespace MobileIdleBuilder
             var save = SaveManager.Instance != null ? SaveManager.Instance.Current : null;
             int need = Evolution.Needed(save, form);
             int made = Mathf.Min(need, Evolution.Generations(save, form.Parent));
-            AddInspectorRow(_inspectorRecipes, Loc.Ui("Waiting to evolve: {0}", form.Recipe.DisplayName));
-            AddProgressBar(_inspectorRecipes, need <= 0 ? 1f : (float)made / need, EvolveColor);
+            AddInspectorRow(_inspectorStatic, Loc.Ui("Waiting to evolve: {0}", form.Recipe.DisplayName));
+            AddProgressBar(_inspectorStatic, need <= 0 ? 1f : (float)made / need, EvolveColor);
             var maker = form.Parent.Recipe.validBuildings != null && form.Parent.Recipe.validBuildings.Length > 0
                 ? form.Parent.Recipe.validBuildings[0] : null;
-            AddInspectorRow(_inspectorRecipes, maker != null
+            AddInspectorRow(_inspectorStatic, maker != null
                 ? Loc.Ui("{0} made: {1} / {2} ({3})", form.Parent.Recipe.DisplayName, made, need, maker.DisplayName)
                 : Loc.Ui("{0} made: {1} / {2}", form.Parent.Recipe.DisplayName, made, need));
         }
@@ -2374,33 +2346,61 @@ namespace MobileIdleBuilder
             return chip;
         }
 
-        // ── (i) details card ──────────────────────────────────────────────────
+        // ── Tabs (owner 2026-12-10, InspectorTabs) ─────────────────────────────
 
-        private void ToggleInfo() => SetInfoOpen(!_infoOpen);
-
-        /// <summary>Puts the details card's top edge just below the header (its bottom, in panel space).</summary>
-        private void PositionInfoCard(Rect header)
+        /// <summary>
+        /// Shows the tabs whose panes the build filled, picks the remembered one for this building type (else the first),
+        /// and shows only its pane. The bar is rebuilt only when the tabs or the pick change, so a tab tapped mid-refresh
+        /// is never replaced under the finger.
+        /// </summary>
+        private void RefreshTabs()
         {
-            if (_inspectorInfoCard == null || header.height <= 0f) return;
-            _inspectorInfoCard.style.top = header.yMax + 4f;
+            var visible = InspectorTabs.Visible(HasContent(_inspectorStatic), HasContent(_inspectorRecipes),
+                                                HasContent(_inspectorLoop), HasContent(_inspectorUpgrades), HasContent(_inspectorInfo));
+            var shown = InspectorTabs.Resolve(_tabMemory.Get(_tabBuildingId), visible);
+
+            SetPaneShown(_inspectorStatic,   shown == InspectorTabs.Tab.Status);
+            SetPaneShown(_inspectorRecipes,  shown == InspectorTabs.Tab.Recipe);
+            SetPaneShown(_inspectorLoop,     shown == InspectorTabs.Tab.Loop);
+            SetPaneShown(_inspectorUpgrades, shown == InspectorTabs.Tab.Upgrades);
+            SetPaneShown(_inspectorInfo,     shown == InspectorTabs.Tab.Info);
+
+            if (_inspectorTabBar == null) return;
+            // One tab needs no bar (a filter with nothing set, a bare pole).
+            _inspectorTabBar.style.display = visible.Count > 1 ? DisplayStyle.Flex : DisplayStyle.None;
+            string key = string.Join(",", visible) + "|" + shown + "|" + _tabStorage + "|" + Loc.Ui("Status");
+            if (key == _tabBarKey) return;
+            _tabBarKey = key;
+            _inspectorTabBar.Clear();
+            foreach (var tab in visible)
+            {
+                var captured = tab;
+                var btn = new Button(() => PickTab(captured)) { name = "inspector-tab-" + tab.ToString().ToLowerInvariant() };
+                btn.AddToClassList("inspector-tab");
+                btn.EnableInClassList("inspector-tab--selected", tab == shown);
+                var icon = new GlyphIcon(InspectorTabs.Icon(tab));
+                icon.AddToClassList("inspector-tab__icon");
+                btn.Add(icon);
+                var label = new Label(InspectorTabs.Label(tab, _tabStorage)) { pickingMode = PickingMode.Ignore };
+                label.AddToClassList("inspector-tab__label");
+                btn.Add(label);
+                _inspectorTabBar.Add(btn);
+            }
         }
 
-        private void SetInfoOpen(bool open)
+        private void PickTab(InspectorTabs.Tab tab)
         {
-            _infoOpen = open;
-            ApplyInfoVisibility();
+            _tabMemory.Set(_tabBuildingId, tab);
+            RefreshTabs();
         }
 
-        /// <summary>Shows the details card when it is open, a building is selected and it isn't a power card.</summary>
-        private void ApplyInfoVisibility()
+        private static bool HasContent(ScrollView pane) => pane != null && pane.contentContainer.childCount > 0;
+
+        private static void SetPaneShown(VisualElement pane, bool shown)
         {
-            bool powerCard = _buildingInspectorPanel != null && _buildingInspectorPanel.ClassListContains(PowerCardClass);
-            bool show = _infoOpen && IsOpen && !powerCard;
-            HUDController.SetElementVisible(_inspectorInfoCard, show);
-            if (_infoButton == null) return;
-            if (show) _infoButton.AddToClassList("inspector-info-btn--active");
-            else      _infoButton.RemoveFromClassList("inspector-info-btn--active");
+            if (pane != null) pane.style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
         }
+
 
         /// <summary>Moves the building's output buffer into the player inventory. True when anything moved.</summary>
         private bool EmptyOutputToInventory(Entity building)

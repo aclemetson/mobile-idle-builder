@@ -813,35 +813,27 @@
     padding-bottom: 56px;
 }
 
-/* The building inspector is the primary building UI and needs room for a long
-   recipe list plus upgrades, so anchor it top-and-bottom into a tall panel
-   (overriding the short bottom-anchored popup sizing it inherits from
-   .output-selector). Without this the static block + upgrades eat the capped
-   height and the recipe scroll collapses to nothing. */
+/* The building card (owner 2026-12-10, menu rethink): in portrait a bottom sheet half the screen tall, with the
+   map above it; the tabs split what used to be one long scroll, so each tab fits without scrolling. Landscape
+   turns it into a right-hand side sheet (below). The power card overrides this (components.uss). */
 #building-inspector-panel {
+    top: auto;
+    height: 52%;
+    max-height: none;
+    padding: var(--spacing-sm) var(--spacing-sm) 0 var(--spacing-sm);
+}
+
+/* A power source keeps its small top-right card sized to its content, so the ring on the map stays in view. Needs the id
+   to beat the sheet rule above (components.uss .output-selector--power has the rest). */
+#building-inspector-panel.output-selector--power {
     top: var(--top-bar-height);
-    max-height: 100%;
-}
-
-/* Building inspector, three stacked regions:
-   - static status pinned on top (never scrolls),
-   - the recipe picker and the upgrades below it are two independent scrolls that
-     SHARE the leftover height. Both use flex-basis:0 so neither is collapsed by
-     its own content (the recipe list has 100+ elements; upgrades may grow), and
-     the flex-grow weights just bias how the leftover space is split. */
-.inspector-scroll {
+    height: auto;
+    max-height: 70%;
     padding: var(--spacing-sm);
 }
 
-.inspector-static {
-    flex-grow: 0;
-    flex-shrink: 0;
-    padding: var(--spacing-sm);
-}
-
-/* Holds the recipe and upgrade scrolls. In portrait it is a plain column taking the leftover height, so the
-   two scrolls split it exactly as they did as direct children of the panel; landscape turns it into a row. */
-.inspector-lists {
+/* Tabs + panes: a column in portrait (strip on top), a row in landscape (rail on the left). */
+.inspector-body {
     flex-direction: column;
     flex-grow: 1;
     flex-shrink: 1;
@@ -849,22 +841,81 @@
     min-height: 0;
 }
 
-.inspector-scroll--recipes {
-    flex-grow: 3;
-    flex-shrink: 1;
-    flex-basis: 0;
-    min-height: 0;
-    border-top-width: 1px;
-    border-top-color: var(--color-border);
+.inspector-tabs {
+    flex-direction: row;
+    flex-shrink: 0;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--color-border);
 }
 
-.inspector-scroll--upgrades {
-    flex-grow: 2;
+.inspector-tab {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+    height: 52px;
+    margin: 0;
+    padding: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-bottom-width: 3px;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: 0;
+    color: var(--color-text-secondary);
+}
+
+.inspector-tab--selected {
+    border-bottom-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.inspector-tab__icon {
+    width: 20px;
+    height: 20px;
+}
+
+.inspector-tab__label {
+    font-size: var(--font-size-sm);
+    -unity-font-style: bold;
+    color: var(--color-text-secondary);
+    margin: 2px 0 0 0;
+    padding: 0;
+}
+
+.inspector-tab--selected > .inspector-tab__label {
+    color: var(--color-primary);
+}
+
+.inspector-panes {
+    flex-grow: 1;
     flex-shrink: 1;
     flex-basis: 0;
     min-height: 0;
-    border-top-width: 1px;
-    border-top-color: var(--color-border);
+    min-width: 0;
+}
+
+/* One pane shows at a time (the controller hides the rest); it takes the whole height and scrolls only if a tab
+   ever outgrows it. */
+.inspector-scroll {
+    padding: var(--spacing-sm);
+}
+
+.inspector-pane {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-height: 0;
+}
+
+/* The building's description, first on the Info tab. */
+.inspector-description {
+    white-space: normal;
+    color: var(--color-text-primary);
+    font-size: var(--font-size-md);
+    margin: 0 0 var(--spacing-sm) 0;
+    padding: 0;
 }
 
 .recipe-row {
@@ -2328,29 +2379,12 @@
     -unity-font-style: bold;
 }
 
-/* ---- Building inspector: (i) details card and compact buffer line ---- */
+/* ---- Building inspector: header and compact buffer line ---- */
 
-/* (i) sits just left of the close button; the header reserves room for both. */
+/* The close button floats in the corner; the header reserves room for it. */
 #building-inspector-panel > .panel-header {
-    padding-right: 112px;
+    padding-right: 64px;
 }
-
-.inspector-info-btn {
-    position: absolute;
-    top: var(--spacing-sm);
-    right: 64px;
-    width: 44px;
-    height: 44px;
-    border-radius: 22px;
-    background-color: rgba(255, 255, 255, 0.06);
-    border-color: var(--color-border);
-    border-width: 1px;
-    color: var(--color-text-secondary);
-    padding: 0;
-    margin: 0;
-}
-
-.inspector-info-btn > .glyph-icon { width: 18px; height: 18px; }
 
 /* Title with the recipe's product under it ("subtitle"; hidden when no recipe is set). */
 .inspector-title-block {
@@ -2374,7 +2408,7 @@
     white-space: normal;
 }
 
-/* On/off checkbox left of the (i): an off building takes no input (InputOff). */
+/* On/off checkbox left of the close button: an off building takes no input (InputOff). */
 .inspector-on-toggle {
     flex-shrink: 0;
     margin: 0 var(--spacing-sm) 0 var(--spacing-sm);
@@ -2397,32 +2431,11 @@
     display: none;
 }
 
-.inspector-info-btn--active {
-    border-color: var(--color-primary);
-    color: var(--color-primary);
-}
-
-/* Power sources keep their small top-right card with its few rows in view: no (i) there. */
-.output-selector--power .inspector-info-btn {
-    display: none;
-}
-
-.output-selector--power > .panel-header {
-    padding-right: 60px;
-}
-
-/* Floats over the recipe/upgrade lists, right under the header, so opening it moves nothing.
-   `top` is overwritten in code with the header's measured bottom (PositionInfoCard). */
-.inspector-info-card {
-    position: absolute;
-    top: 110px;
-    right: var(--spacing-sm);
-    left: 20%;
-    padding: var(--spacing-sm) var(--spacing-md);
-    background-color: var(--color-surface-raised);
-    border-width: 1px;
-    border-color: var(--color-primary);
-    border-radius: var(--border-radius);
+/* Room for the power card's smaller corner close button (32px at --spacing-sm) only: the On toggle is
+   hidden there. Needs the id: `#building-inspector-panel > .panel-header` reserves 112px for those buttons and
+   beat every class rule, which left "Basic Generator" ~116px and broke it onto two lines. */
+#building-inspector-panel.output-selector--power > .panel-header {
+    padding-right: 48px;
 }
 
 /* One line: IN [chips] [empty]   OUT [chips] [empty]; wraps only for many-input recipes. */
@@ -2503,7 +2516,7 @@
     opacity: 0.4;
 }
 
-/* Detail rows reuse .recipe-inputs (secondary text); on the raised card that read too dim. */
+/* Detail rows on the Info tab reuse .recipe-inputs (secondary text), which read too dim there. */
 .inspector-info .recipe-inputs {
     color: var(--color-text-primary);
 }
@@ -2681,17 +2694,21 @@
     top: 188px;
 }
 
-/* Building inspector: a gutter on the right for the compass, and the recipe list beside the upgrades so the
-   list gets the card's full height (stacked, the Storage's Loop box was 98px and hid "Use Water Cycle"). */
+/* Building card: a right-hand side sheet under the top bar (like the slide panels) with the map in view on the left,
+   a gutter on the right for the compass, and the tabs as a rail down its left edge. */
 .hud--landscape #building-inspector-panel {
+    left: 40%;
     right: 88px;
+    top: var(--top-bar-height);
     bottom: var(--spacing-sm); /* the belt button sits in the gutter, so the card can reach the bottom */
-    padding-top: var(--spacing-sm);
+    height: auto;
+    padding-top: var(--spacing-xs);
     padding-bottom: var(--spacing-sm);
 }
 
 /* The power card is content-sized from the top (components.uss .output-selector--power): no bottom anchor. */
 .hud--landscape #building-inspector-panel.output-selector--power {
+    left: auto;
     bottom: auto;
 }
 
@@ -2700,27 +2717,56 @@
     padding-bottom: var(--spacing-xs);
 }
 
-.hud--landscape .inspector-lists {
+.hud--landscape .inspector-body {
     flex-direction: row;
 }
 
-.hud--landscape .inspector-lists > .inspector-scroll {
-    min-width: 0;
+.hud--landscape .inspector-tabs {
+    flex-direction: column;
+    width: 76px;
+    border-bottom-width: 0;
+    border-right-width: 1px;
+    border-right-color: var(--color-border);
+    padding-top: var(--spacing-xs);
 }
 
-.hud--landscape .inspector-lists > .inspector-scroll--upgrades {
-    border-top-width: 0;
-    border-left-width: 1px;
-    border-left-color: var(--color-border);
+.hud--landscape .inspector-tab {
+    flex-grow: 0;
+    flex-basis: auto;
+    height: 64px;
+    border-bottom-width: 0;
+    border-left-width: 3px;
 }
 
-.hud--landscape .output-selector--power .inspector-lists {
+.hud--landscape .inspector-tab--selected {
+    border-left-color: var(--color-primary);
+    background-color: var(--color-surface-raised);
+}
+
+/* The narrow power card keeps its strip on top in landscape too: a rail would eat a third of it. */
+.hud--landscape .output-selector--power .inspector-body {
     flex-direction: column;
 }
 
-.hud--landscape .output-selector--power .inspector-lists > .inspector-scroll--upgrades {
-    border-top-width: 1px;
+.hud--landscape .output-selector--power .inspector-tabs {
+    flex-direction: row;
+    width: auto;
+    border-right-width: 0;
+    border-bottom-width: 1px;
+    padding-top: 0;
+}
+
+.hud--landscape .output-selector--power .inspector-tab {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 52px;
     border-left-width: 0;
+    border-bottom-width: 3px;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.hud--landscape .output-selector--power .inspector-tab--selected {
+    border-bottom-color: var(--color-primary);
 }
 
 /* Tutorial highlight on a Builder card and its Place button. Compound selectors: the plain
