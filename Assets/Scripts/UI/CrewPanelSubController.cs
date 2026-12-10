@@ -20,7 +20,7 @@ namespace MobileIdleBuilder
         VisualElement _panel;
         Button        _tile;
         ScrollView    _list, _jobsList, _routesList;
-        Button        _tabCrew, _tabJobs, _tabRoutes;
+        Button        _tabHire, _tabCrew, _tabJobs, _tabRoutes;
         CrewView      _view;
         bool          _showJobs => _view == CrewView.Jobs;
         float         _nextJobs;
@@ -48,12 +48,14 @@ namespace MobileIdleBuilder
             _banner  = root.Q<Label>("crew-strike-banner");
             _wheel   = root.Q<PaydayWheel>("payday-wheel");
             _jobsList = root.Q<ScrollView>("crew-jobs-list");
+            _tabHire  = root.Q<Button>("crew-tab-hire");
             _tabCrew  = root.Q<Button>("crew-tab-crew");
             _tabJobs  = root.Q<Button>("crew-tab-jobs");
             _tabRoutes  = root.Q<Button>("crew-tab-routes");
             _routesList = root.Q<ScrollView>("crew-routes-list");
             _shown   = null;
-            _view    = CrewView.Crew;
+            _view    = CrewView.Hiring;
+            if (_tabHire != null) { _tabHire.text = Loc.Ui("Hiring"); _tabHire.clicked += () => Show(CrewView.Hiring); }
             if (_tabCrew != null) { _tabCrew.text = Loc.Ui("Crew"); _tabCrew.clicked += () => Show(CrewView.Crew); }
             if (_tabJobs != null) { _tabJobs.text = Loc.Ui("Jobs"); _tabJobs.clicked += () => Show(CrewView.Jobs); }
             if (_tabRoutes != null) { _tabRoutes.text = Loc.Ui("Routes"); _tabRoutes.clicked += () => Show(CrewView.Routes); }
@@ -121,22 +123,31 @@ namespace MobileIdleBuilder
 
         // ── Jobs (C4c) ───────────────────────────────────────────────────────
 
-        /// <summary>The panel's views: the roster, the haul board, and the transporters' routes.</summary>
-        internal enum CrewView { Crew, Jobs, Routes }
+        /// <summary>
+        /// The panel's views: hiring, the current crew (builders' modes and every worker), the haul board, and the
+        /// transporters' routes. Hiring and Crew share <c>crew-list</c> (owner 2026-12-10 split them).
+        /// </summary>
+        internal enum CrewView { Hiring, Crew, Jobs, Routes }
+
+        /// <summary>True for the views drawn in the shared roster list.</summary>
+        internal static bool InRosterList(CrewView v) => v == CrewView.Hiring || v == CrewView.Crew;
 
         void Show(CrewView view)
         {
+            bool switched = view != _view;
             _view = view;
             ApplyTab();
             if (view == CrewView.Jobs) RefreshJobs();
             else Refresh();
+            if (switched && InRosterList(view) && _list != null) _list.scrollOffset = Vector2.zero;   // a new tab starts at the top
         }
 
         void ApplyTab()
         {
-            _list?.EnableInClassList("hidden", _view != CrewView.Crew);
+            _list?.EnableInClassList("hidden", !InRosterList(_view));
             _jobsList?.EnableInClassList("hidden", _view != CrewView.Jobs);
             _routesList?.EnableInClassList("hidden", _view != CrewView.Routes);
+            _tabHire?.EnableInClassList("crew-tab--on", _view == CrewView.Hiring);
             _tabCrew?.EnableInClassList("crew-tab--on", _view == CrewView.Crew);
             _tabJobs?.EnableInClassList("crew-tab--on", _view == CrewView.Jobs);
             _tabRoutes?.EnableInClassList("crew-tab--on", _view == CrewView.Routes);
@@ -241,7 +252,7 @@ namespace MobileIdleBuilder
                 sb.Append(w.id).Append(w.role).Append(w.level).Append(w.postPosKey).Append(w.striking ? 'S' : 's')
                   .Append(w.buildMode).Append((int)CrewRules.CanPromote(cfg, w, payroll, money)).Append(_retrainOpen.Contains(w.id) ? 'R' : 'r')
                   .Append(w.routeFrom).Append('>').Append(w.routeTo).Append(';');
-            sb.Append(_routeOpen).Append(_routePickUp ? 'P' : 'D');
+            sb.Append(_routeOpen).Append(_routePickUp ? 'P' : 'D').Append((int)_view);
             return sb.ToString();
         }
 
@@ -253,20 +264,23 @@ namespace MobileIdleBuilder
             _list.Clear();
             var cfg = _svc.Config;
 
-            _list.Add(Title(Loc.Ui("Hire")));
-            foreach (var def in cfg.Roles)
+            if (_view == CrewView.Hiring)
             {
-                if (!def.hireable) continue;
-                BuildRoleRow(def, cfg);
+                foreach (var def in cfg.Roles)
+                {
+                    if (!def.hireable) continue;
+                    BuildRoleRow(def, cfg);
+                }
+                _list.Add(Hint(Loc.Ui("Tip: open a building and tap Hire there to hire and post a worker in one go.")));
             }
-            _list.Add(Hint(Loc.Ui("Tip: open a building and tap Hire there to hire and post a worker in one go.")));
-
-            BuildBuildersArea();
-
-            _list.Add(Title(Loc.Ui("Workers ({0})", _svc.Roster.Count)));
-            if (_svc.Roster.Count == 0) _list.Add(Hint(Loc.Ui("Nobody hired yet.")));
-            foreach (var w in new List<CrewWorkerSaveData>(_svc.Roster))
-                BuildWorkerRow(w, cfg);
+            else
+            {
+                BuildBuildersArea();
+                _list.Add(Title(Loc.Ui("Workers ({0})", _svc.Roster.Count)));
+                if (_svc.Roster.Count == 0) _list.Add(Hint(Loc.Ui("Nobody hired yet. Hire on the Hiring tab.")));
+                foreach (var w in new List<CrewWorkerSaveData>(_svc.Roster))
+                    BuildWorkerRow(w, cfg);
+            }
             RefreshRoutes();
         }
 
@@ -296,7 +310,7 @@ namespace MobileIdleBuilder
                 BuildRoute(row, w);
                 _routesList.Add(row);
             }
-            if (transporters.Count == 0) _routesList.Add(Hint(Loc.Ui("No transporters hired yet. Hire one on the Crew tab.")));
+            if (transporters.Count == 0) _routesList.Add(Hint(Loc.Ui("No transporters hired yet. Hire one on the Hiring tab.")));
             _routesList.scrollOffset = offset;
         }
 

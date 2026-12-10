@@ -292,7 +292,8 @@
             <!-- C4c: views of the panel; the tab texts are set in code (Loc.Ui). Routes (menu rethink 2026-12-10): the
                  transporters' From / To, moved out of the worker rows. -->
             <ui:VisualElement name="crew-tabs" class="crew-tabs">
-                <ui:Button name="crew-tab-crew" text="" class="crew-tab crew-tab--on" />
+                <ui:Button name="crew-tab-hire" text="" class="crew-tab crew-tab--on" />
+                <ui:Button name="crew-tab-crew" text="" class="crew-tab" />
                 <ui:Button name="crew-tab-jobs" text="" class="crew-tab" />
                 <ui:Button name="crew-tab-routes" text="" class="crew-tab" />
             </ui:VisualElement>
