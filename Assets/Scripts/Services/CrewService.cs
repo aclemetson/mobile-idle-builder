@@ -1484,7 +1484,10 @@ namespace MobileIdleBuilder
         {
             var w = CrewRules.Find(Run?.crew, workerId);
             if (w == null || w.role != CrewRules.Transporter || !IsLive) return false;
-            if (CrewRoutes.Set(w, from, to)) Changed(refresh: false);
+            if (!CrewRoutes.Set(w, from, to)) return true;
+            // Now, not after the current trip: a job off the new route goes back to the board (a carried load as AbandonJob does).
+            if (w.haulPhase != 0 && !CrewRoutes.Fits(from, to, w.haulSource, w.haulDest)) AbandonHaul(w.id);
+            Changed(refresh: false);
             return true;
         }
 

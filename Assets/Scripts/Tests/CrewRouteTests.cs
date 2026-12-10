@@ -6,7 +6,7 @@ using UnityEngine;
 namespace MobileIdleBuilder.Tests
 {
     /// <summary>
-    /// Owner 2026-12-09: transporter routes (a building to pick up from first, one to deliver to first, then the ordinary board) and
+    /// Owner 2026-12-09: transporter routes (a building to pick up from, one to deliver to; strict since 2026-12-10: nothing else) and
     /// crew building names ("Roaster 2", numbered in creation order, never reused; creation order is the board's tie-break).
     /// </summary>
     [TestFixture]
@@ -78,14 +78,42 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void ARouteWithNothingOnIt_FallsBackToTheOrdinaryBoard()
+        public void ARouteWithNothingOnIt_Waits_AndLeavesTheOtherJobToAnUnroutedTransporter()
         {
             var empty = Source(1, 0, 0, Ore, 0);
             var other = Source(2, 3, 0, Oxide, 20);
             var forge = Consumer(4, 6, 0, Oxide, 2);
-            var plans = CrewJobBoard.Plan(new[] { empty, other, forge }, new[] { Worker(7, 0, 0, from: 1) }, Cfg);
-            Assert.AreEqual(1, plans.Count, "nothing to pick up at its building: it helps elsewhere");
-            Assert.AreEqual(2, plans[0].Source);
+            Assert.IsEmpty(CrewJobBoard.Plan(new[] { empty, other, forge }, new[] { Worker(7, 0, 0, from: 1) }, Cfg),
+                "nothing to pick up at its building: it waits (owner 2026-12-10)");
+            var plans = CrewJobBoard.Plan(new[] { empty, other, forge }, new[] { Worker(7, 0, 0, from: 1), Worker(8, 0, 0) }, Cfg);
+            Assert.AreEqual(1, plans.Count);
+            Assert.AreEqual(8, plans[0].WorkerId, "the unrouted one takes it");
+        }
+
+        [Test]
+        public void ARoutedTransporter_NeverCarriesOffItsRoute()
+        {
+            // Owner 2026-12-10: Harvester 1 -> Roaster 1 was carrying to the dock, Harvester 2 -> Dock from Harvester 1.
+            var h1 = Source(1, 0, 0, Ore, 40);
+            var h2 = Source(2, 0, 4, Ore, 40);
+            var roaster = Consumer(3, 5, 0, Oxide, 2);   // wants something the harvesters do not make
+            var dock = Dock(4, 10, 0);
+            var plans = CrewJobBoard.Plan(new[] { h1, h2, roaster, dock },
+                new[] { Worker(7, 0, 0, from: 1, to: 3), Worker(8, 0, 0, from: 2, to: 4) }, Cfg);
+            Assert.AreEqual(1, plans.Count, "the Roaster route has nothing on it");
+            Assert.AreEqual(8, plans[0].WorkerId);
+            Assert.AreEqual(2, plans[0].Source, "from its own harvester");
+            Assert.AreEqual(4, plans[0].Dest);
+        }
+
+        [Test]
+        public void AJobFitsARoute_OnlyWhenBothEndsMatch()
+        {
+            Assert.IsTrue(CrewRoutes.Fits(0, 0, 5, 9), "no route: anything");
+            Assert.IsTrue(CrewRoutes.Fits(5, 0, 5, 9));
+            Assert.IsFalse(CrewRoutes.Fits(5, 0, 6, 9), "from another building");
+            Assert.IsTrue(CrewRoutes.Fits(0, 9, 6, 9));
+            Assert.IsFalse(CrewRoutes.Fits(5, 9, 5, 8), "to another building");
         }
 
         [Test]
@@ -103,8 +131,8 @@ namespace MobileIdleBuilder.Tests
         {
             var src = Source(1, 0, 0, Ore, 40);
             var roaster = Consumer(2, 2, 0, Ore, 2);
-            var plans = CrewJobBoard.Plan(new[] { src, roaster }, new[] { Worker(7, 0, 0, from: 99) }, Cfg);
-            Assert.AreEqual(1, plans.Count, "its building is gone: the ordinary board");
+            Assert.IsEmpty(CrewJobBoard.Plan(new[] { src, roaster }, new[] { Worker(7, 0, 0, from: 99) }, Cfg),
+                "its building is gone: it waits (demolishing clears the route, CrewRoutes.Drop)");
             src.Priority = CrewPriority.Off;
             Assert.IsEmpty(CrewJobBoard.Plan(new[] { src, roaster }, new[] { Worker(7, 0, 0, from: 1) }, Cfg), "an Off building is never a source");
         }

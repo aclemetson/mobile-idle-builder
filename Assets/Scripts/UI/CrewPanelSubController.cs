@@ -293,7 +293,7 @@ namespace MobileIdleBuilder
             if (_routesList == null) return;
             var offset = _routesList.scrollOffset;
             _routesList.Clear();
-            _routesList.Add(Hint(Loc.Ui("Each transporter picks up and delivers on its route first, then helps wherever it is needed.")));
+            _routesList.Add(Hint(Loc.Ui("A transporter with a route works only that route and waits when it has nothing to carry. Leave both ends on Any to help wherever it is needed.")));
             // Numbered in id order, as the Jobs view numbers them (CrewService.BuildJobView), so #2 is the same worker in both.
             var transporters = new List<CrewWorkerSaveData>();
             foreach (var w in _svc.Roster) if (w.role == CrewRules.Transporter) transporters.Add(w);
@@ -460,8 +460,8 @@ namespace MobileIdleBuilder
             if (_routeOpen != id) return;
 
             row.Add(Hint(_routePickUp
-                ? Loc.Ui("Picks up here first, then helps wherever it is needed.")
-                : Loc.Ui("Delivers here first, then helps wherever it is needed.")));
+                ? Loc.Ui("Picks up only here.")
+                : Loc.Ui("Delivers only here.")));
             var grid = new VisualElement();
             grid.AddToClassList("crew-route-grid");
             int current = _routePickUp ? w.routeFrom : w.routeTo;

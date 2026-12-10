@@ -282,12 +282,16 @@ namespace MobileIdleBuilder
             foreach (var b in buildings)
                 if (b.IsPile) { int sum = 0; foreach (var kv in b.Incoming) sum += kv.Value; pileIn[b.Key] = sum; }
 
-            // 1b. Routed transporters (owner 2026-12-09) take a job on their route first; with nothing there they stay in the pool.
+            // 1b. Routed transporters (owner 2026-12-09) work only their route (owner 2026-12-10: they kept taking other jobs, so a
+            //     route did not hold). With nothing on it they wait; they never join the pool.
             for (int pi = 0; pi < pool.Count;)
             {
                 var w = pool[pi];
-                if ((w.From != 0 || w.To != 0) && TryRoute(w, buildings, needs, remaining, outgoing, incoming, pileIn, cfg, dist, hold, plans))
+                if (w.From != 0 || w.To != 0)
+                {
+                    TryRoute(w, buildings, needs, remaining, outgoing, incoming, pileIn, cfg, dist, hold, plans);
                     pool.RemoveAt(pi);
+                }
                 else pi++;
             }
 
@@ -356,7 +360,7 @@ namespace MobileIdleBuilder
         /// One routed transporter's job (owner 2026-12-09, <see cref="CrewRoutes"/>): the first open need (board order) at its To (any
         /// building when unset) that its From can fill (the nearest source when unset); else its From's surplus to its To when that is a pile
         /// or the dock, or to the nearest pile with room, then the dock, when To is unset. A route end that is gone, Off or unreachable
-        /// gives nothing. False = nothing on the route: the transporter works the ordinary board.
+        /// gives nothing. False = nothing on the route: the transporter waits (routes are strict, owner 2026-12-10).
         /// </summary>
         static bool TryRoute(CrewBoardWorker w, IReadOnlyList<CrewBoardBuilding> buildings, List<Need> needs, int[] remaining,
                              Dictionary<long, int> outgoing, Dictionary<long, int> incoming, Dictionary<int, int> pileIn, CrewConfig cfg,

@@ -73,7 +73,7 @@ namespace MobileIdleBuilder
     /// A transporter's route (owner 2026-12-09): the building it picks up from first (<see cref="CrewWorkerSaveData.routeFrom"/>) and the
     /// one it delivers to first (<see cref="CrewWorkerSaveData.routeTo"/>), 0 = any. Either, both or neither may be set: "Metal Harvester 1
     /// to Roaster 1" and "Metal Harvester 1 to the Truck Dock" can be two different transporters. The job board gives a routed
-    /// transporter a job on its route first (<see cref="CrewJobBoard.Plan"/>); with nothing there it works the ordinary board. Keys follow a
+    /// transporter jobs only on its route (<see cref="CrewJobBoard.Plan"/>); with nothing there it waits (owner 2026-12-10). Keys follow a
     /// moved building and clear when it is demolished. Pure.
     /// </summary>
     public static class CrewRoutes
@@ -81,6 +81,13 @@ namespace MobileIdleBuilder
         public const int Any = 0;
 
         public static bool HasRoute(CrewWorkerSaveData w) => w != null && (w.routeFrom != Any || w.routeTo != Any);
+
+        /// <summary>
+        /// True when a job from <paramref name="source"/> to <paramref name="dest"/> is on the route (an end set to Any takes any building).
+        /// A route change drops the job it no longer fits (owner 2026-12-10: the change takes effect now, not after the current trip).
+        /// </summary>
+        public static bool Fits(int routeFrom, int routeTo, int source, int dest) =>
+            (routeFrom == Any || routeFrom == source) && (routeTo == Any || routeTo == dest);
 
         /// <summary>Sets a transporter's route. Returns true when it changed.</summary>
         public static bool Set(CrewWorkerSaveData w, int from, int to)
