@@ -439,6 +439,7 @@ namespace MobileIdleBuilder
             w.role = role;
             w.postPosKey = NoPost;
             w.buildSite = 0;   // a builder retrained into another role gives its site back
+            w.routeFrom = w.routeTo = 0;   // a route is a transporter's (owner 2026-12-09)
             return CrewResult.Ok;
         }
 

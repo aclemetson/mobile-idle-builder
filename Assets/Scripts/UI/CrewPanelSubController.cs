@@ -30,6 +30,8 @@ namespace MobileIdleBuilder
         bool          _dirty;
         CrewService   _svc;
         readonly HashSet<int> _retrainOpen = new();
+        int  _routeOpen = -1;        // the transporter whose route picker is open (-1 = none)
+        bool _routePickUp;           // true = picking where it picks up, false = where it delivers
         readonly StringBuilder _keyBuilder = new StringBuilder();
 
         public void Init(VisualElement root, HUDController hud)
@@ -108,6 +110,7 @@ namespace MobileIdleBuilder
         public void Open()
         {
             _retrainOpen.Clear();
+            _routeOpen = -1;
             Refresh();
             if (_showJobs) RefreshJobs();
         }
@@ -226,7 +229,9 @@ namespace MobileIdleBuilder
             sb.Append('|');
             foreach (var w in _svc.Roster)
                 sb.Append(w.id).Append(w.role).Append(w.level).Append(w.postPosKey).Append(w.striking ? 'S' : 's')
-                  .Append(w.buildMode).Append((int)CrewRules.CanPromote(cfg, w, payroll, money)).Append(_retrainOpen.Contains(w.id) ? 'R' : 'r').Append(';');
+                  .Append(w.buildMode).Append((int)CrewRules.CanPromote(cfg, w, payroll, money)).Append(_retrainOpen.Contains(w.id) ? 'R' : 'r')
+                  .Append(w.routeFrom).Append('>').Append(w.routeTo).Append(';');
+            sb.Append(_routeOpen).Append(_routePickUp ? 'P' : 'D');
             return sb.ToString();
         }
 
@@ -340,6 +345,7 @@ namespace MobileIdleBuilder
                 row.Add(mode);
                 row.Add(Hint(CrewText.BuilderModeHint));
             }
+            if (w.role == CrewRules.Transporter) BuildRoute(row, w);
             if (promoteWhy != CrewResult.Ok && promoteWhy != CrewResult.MaxLevel) row.Add(Hint(CrewText.Reason(promoteWhy)));
 
             if (_retrainOpen.Contains(id))
@@ -360,6 +366,68 @@ namespace MobileIdleBuilder
             }
             _list.Add(row);
         }
+
+        // ── Transporter routes (owner 2026-12-09) ───────────────────────────
+
+        /// <summary>A transporter's From and To buttons; the open one shows a grid of buildings to pick from, "Any" first.</summary>
+        void BuildRoute(VisualElement row, CrewWorkerSaveData w)
+        {
+            int id = w.id;
+            var ends = new VisualElement();
+            ends.AddToClassList("crew-row-buttons");
+            ends.Add(RouteButton(id, true, Loc.Ui("From: {0}", RouteEndName(w.routeFrom))));
+            ends.Add(RouteButton(id, false, Loc.Ui("To: {0}", RouteEndName(w.routeTo))));
+            row.Add(ends);
+            if (_routeOpen != id) return;
+
+            row.Add(Hint(_routePickUp
+                ? Loc.Ui("Picks up here first, then helps wherever it is needed.")
+                : Loc.Ui("Delivers here first, then helps wherever it is needed.")));
+            var grid = new VisualElement();
+            grid.AddToClassList("crew-route-grid");
+            int current = _routePickUp ? w.routeFrom : w.routeTo;
+            grid.Add(RouteTile(id, CrewRoutes.Any, Loc.Ui("Any"), null, current == CrewRoutes.Any));
+            foreach (var c in _svc.RouteChoices(_routePickUp))
+                grid.Add(RouteTile(id, c.Key, c.Name, c.Building != null ? c.Building.icon : null, current == c.Key));
+            row.Add(grid);
+        }
+
+        Button RouteButton(int id, bool pickUp, string text)
+        {
+            var b = new Button { text = text };
+            b.AddToClassList("craft-btn");
+            b.EnableInClassList("crew-route--on", _routeOpen == id && _routePickUp == pickUp);
+            ListTapRouter.Register(_list, b, () =>
+            {
+                bool same = _routeOpen == id && _routePickUp == pickUp;
+                _routeOpen = same ? -1 : id;
+                _routePickUp = pickUp;
+                Refresh();
+            });
+            return b;
+        }
+
+        Button RouteTile(int id, int key, string name, Sprite icon, bool on)
+        {
+            var tile = new Button { text = "" };
+            tile.AddToClassList("crew-route-tile");
+            tile.EnableInClassList("crew-route--on", on);
+            var img = icon != null ? HudText.MakeItemIcon(icon, "crew-route-icon") : null;
+            if (img != null) tile.Add(img);
+            tile.Add(Text(name, "crew-route-name"));
+            bool pickUp = _routePickUp;
+            ListTapRouter.Register(_list, tile, () =>
+            {
+                var w = CrewRules.Find(_svc.Roster, id);
+                if (w != null && _svc.SetRoute(id, pickUp ? key : w.routeFrom, pickUp ? w.routeTo : key)) SaveManager.Instance?.SaveLocal();
+                _routeOpen = -1;
+                Refresh();
+            });
+            return tile;
+        }
+
+        string RouteEndName(int key) =>
+            key == CrewRoutes.Any ? Loc.Ui("Any") : _svc.NumberedNameAt(key) ?? Loc.Ui("Any");
 
         void Act(CrewResult r)
         {

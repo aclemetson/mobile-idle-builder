@@ -298,7 +298,7 @@ namespace MobileIdleBuilder
                 if (h.Phase == CrewHaulPhase.None && a.State != CrewAgentState.Confused)
                 {
                     int cx = Mathf.FloorToInt(a.Position.x), cy = Mathf.FloorToInt(a.Position.y);
-                    idle.Add(new CrewBoardWorker { Id = w.id, X = cx, Y = cy, Level = w.level });
+                    idle.Add(new CrewBoardWorker { Id = w.id, X = cx, Y = cy, Level = w.level, From = w.routeFrom, To = w.routeTo });
                 }
             }
 

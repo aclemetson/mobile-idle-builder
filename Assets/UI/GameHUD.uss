@@ -2962,6 +2962,42 @@
     margin-right: var(--spacing-xs);
 }
 
+/* A transporter's route picker (owner 2026-12-09): a grid of building tiles, icon over the numbered name. */
+.crew-route-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: var(--spacing-xs);
+}
+
+.crew-route-tile {
+    width: 96px;
+    min-height: 72px;
+    margin: 0 var(--spacing-xs) var(--spacing-xs) 0;
+    padding: var(--spacing-xs);
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(255, 255, 255, 0.06);
+    border-width: 2px;
+    border-color: rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+}
+
+.crew-route-icon {
+    width: 36px;
+    height: 36px;
+}
+
+.crew-route-name {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+.crew-route--on {
+    border-color: rgb(255, 193, 7);
+}
+
 /* Payday wheel: a small ring on the left edge under the drawer handle; the countdown seconds sit in its middle. */
 .payday-wheel {
     position: absolute;

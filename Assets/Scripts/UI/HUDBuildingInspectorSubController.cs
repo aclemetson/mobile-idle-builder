@@ -205,13 +205,21 @@ namespace MobileIdleBuilder
             RefreshInspectorContent();
         }
 
+        /// <summary>A crew building's numbered name ("Roaster 2", owner 2026-12-09), or null outside the crew world.</summary>
+        private string CrewTitle(Entity entity)
+        {
+            if (!CrewLive || CrewService.Instance == null || !_em.HasComponent<GridPosition>(entity)) return null;
+            var cell = _em.GetComponentData<GridPosition>(entity).Cell;
+            return CrewService.Instance.NumberedNameAt(CrewRules.PosKey(cell.x, cell.y));
+        }
+
         public void ShowBuildingInspector(Entity entity, string buildingName)
         {
             GameLogger.Develop($"[InspectorUI] ShowBuildingInspector: '{buildingName}' ecsReady={_ecsReady} panel={((_buildingInspectorPanel == null) ? "NULL" : "ok")}");
             if (!_ecsReady) return;
             if (entity != _inspectorEntity) { ResetStaticReservedHeight(); _infoOpen = false; }
             _inspectorEntity = entity;
-            if (_inspectorBuildingName != null) _inspectorBuildingName.text = buildingName;
+            if (_inspectorBuildingName != null) _inspectorBuildingName.text = CrewTitle(entity) ?? buildingName;
             RefreshInspectorContent();
             HUDController.SetElementVisible(_buildingInspectorPanel, true);
             ApplyInfoVisibility();

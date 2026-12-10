@@ -50,6 +50,10 @@ Transporters carry every item between buildings. `CrewJobBoard` (pure, snapshot-
 | 4 | `PrioOrder` | What the waiting trucks order, at the dock |
 | 5 | `PrioSurplus` | Output nobody asked for, once free stock >= min(cart, half the output capacity): to the nearest pile with room, else the dock, else (legacy) a Demon. Sphere parts held for the sphere are never sent |
 
+**Transporter routes (owner 2026-12-09).** Each transporter can have a **From** building (where it picks up first) and a **To** building (where it delivers first), either, both or neither (`routeFrom` / `routeTo` on the worker, anchor keys, 0 = any). Set in the Crew tab: the transporter's From / To buttons open a grid of buildings (icon + numbered name, "Any" first; `CrewService.RouteChoices`). Before the ordinary matching, each idle routed transporter takes one job on its route (`CrewJobBoard.TryRoute`): the first open need (board order) at its To that its From (else the nearest source) can fill; else its From's surplus to its To when that is a pile or the dock (or to the nearest pile, then the dock, when To is unset; a pile's stock goes only to the dock). Nothing on the route, or a route end gone, Off or unreachable: it works the ordinary board. Routes follow a moved building, clear when it is demolished (`CrewRoutes.Move/Drop`) and on retrain.
+
+**Names and creation order.** Every crew building but poles and quarters gets a number within its type in creation order, never reused in a run ("Roaster 2"; `CrewNames`, `currentRun.crewNames` / `crewNameCounters` / `crewNameSeq`, keyed by anchor key, moved and dropped like priorities). The number lies on the ground in front of the building (`CrewBuildingLabels`; the dock, lab and site have none); the full name is the inspector title, the Jobs tab's and the route picker's. The board lists buildings in creation order (`BuildHaulBuildings` sorts by `seq`), so equal jobs serve older buildings first.
+
 Inside a class, buildings set to **High** go first. **Off** buildings post no needs and are never a source or surplus origin (hauls under way finish). The dock, lab, site, quarters and the Demon are always Normal (`CrewService.SetPriority` refuses them). Per need: the nearest source with free stock, then the nearest idle transporter; qty = min(cart, need, free stock). A construction site is invisible to the board.
 
 | Role | Job |
@@ -134,6 +138,7 @@ First-time hints (`CrewHints`, `CrewHintService` polls once a second): one Archi
 | `currentRun.money / lifetimeMoney / moneySpent / crewSeeded` | the wallet |
 | `currentRun.crew` (`CrewWorkerSaveData`) / `crewNextId` / `paydayTimer` | id, role, level, `postPosKey`, `striking`, the transporter's haul mirror (`haul*`, `haulHeat`), the builder's `buildSite` and `buildMode` |
 | `currentRun.crewPriorities`, `crewTrucks`, `crewTruckRng`, `crewSupply`, `crewMegasite`, `crewLabMode` | priorities (High/Off only), one truck per bay, the order RNG, the supply truck, site parts and stage work, lab mode |
+| `currentRun.crewNames / crewNameCounters / crewNameSeq`; worker `routeFrom / routeTo` | building numbers and creation order; a transporter's route (0 = any) |
 | `BuildingSaveData.buildWork`, `crewWear` | site work left; condition points lost |
 | `IdleCollectionSnapshot.moneyPerSecond / crewWearLossPerHour / crewWearKeys` | the offline snapshot |
 | `SaveData.crewHintsSeen` | hint ids shown (survives prestige) |

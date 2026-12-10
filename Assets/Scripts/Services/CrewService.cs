@@ -197,8 +197,19 @@ namespace MobileIdleBuilder
         {
             if (!TryFindBuilding(posKey / 10000, posKey % 10000, out var found)) return null;
             var so = BuildingOf(_world.EntityManager.GetComponentData<BuildingData>(found.Entity).BuildingType);
-            return so != null ? so.DisplayName : null;
+            return so != null ? NameOf(so, found.PosKey) : null;
         }
+
+        /// <summary>"Roaster 2": the building's display name with its number (<see cref="CrewNames"/>), numbering it if it has none yet.</summary>
+        string NameOf(BuildingSO so, int posKey)
+        {
+            if (so == null) return "";
+            var e = CrewNames.Ensure(Run, posKey, so.id);
+            return CrewNames.Display(so.DisplayName, so.id, e?.number ?? 0);
+        }
+
+        /// <summary>The numbered name of the building anchored at <paramref name="posKey"/> ("Roaster 2"), or null when there is none.</summary>
+        public string NumberedNameAt(int posKey) => BuildingNameAt(posKey);
 
         public CrewResult Fire(int id)
         {
@@ -282,6 +293,8 @@ namespace MobileIdleBuilder
             int key = CrewRules.PosKey(anchorX, anchorY);
             bool dropped = CrewRules.DropPosts(run, key) > 0;
             dropped |= CrewPriorities.Remove(run, key);   // C4c: its hauling priority goes with it
+            dropped |= CrewRoutes.Drop(run.crew, key) > 0;   // routes through it go back to any
+            CrewNames.Remove(run, key);                       // its number is not given out again
             if (dropped) Changed(refresh: false);
         }
 
@@ -295,6 +308,8 @@ namespace MobileIdleBuilder
             if (run == null) return;
             int oldKey = CrewRules.PosKey(oldX, oldY), newKey = CrewRules.PosKey(newX, newY);
             bool prio = CrewPriorities.Move(run, oldKey, newKey);
+            CrewNames.Move(run, oldKey, newKey);                      // its name follows it
+            prio |= CrewRoutes.Move(run.crew, oldKey, newKey) > 0;   // and so do the transporters' routes through it
             int posts = CrewRules.MovePosts(run.crew, oldKey, newKey);   // the crew follows the building (Opus review)
             if (posts > 0) Changed();
             else if (prio) Changed(refresh: false);
@@ -614,6 +629,7 @@ namespace MobileIdleBuilder
             _entering = true;
             _syncedVersion = -1;
             if (GetComponent<CrewAgentRenderer>() == null) gameObject.AddComponent<CrewAgentRenderer>();
+            if (GetComponent<CrewBuildingLabels>() == null) gameObject.AddComponent<CrewBuildingLabels>();   // name plates (owner 2026-12-09)
             GameLogger.Info($"[Crew] map navigation up: {grid.Width}x{grid.Height}.");
         }
 
@@ -1343,7 +1359,8 @@ namespace MobileIdleBuilder
                     hb.Board.UnderConstruction = true;
                     hb.Board.BuildLeft = em.GetComponentData<UnderConstruction>(e).WorkLeft;
                     hb.Board.Priority = CrewPriority.Normal;
-                    if (names != null) names[key] = so != null ? so.DisplayName : "";
+                    if (names != null) names[key] = NameOf(so, key);
+                    else CrewNames.Ensure(run, key, so?.id);   // numbered when placed, so a site keeps its name once built
                     list.Add(hb);
                     continue;
                 }
@@ -1391,14 +1408,76 @@ namespace MobileIdleBuilder
                     }
                 }
                 hb.Board.Priority = demon ? CrewPriority.Normal : CrewPriorities.Get(run, key);
-                if (names != null) names[key] = so != null ? so.DisplayName : "";
+                if (names != null) names[key] = demon ? (so != null ? so.DisplayName : "") : NameOf(so, key);
                 string role = demon ? null : RoleOf(em, e);
                 if (role != null && run?.crew != null)
                     foreach (var w in run.crew)
                         if (w.postPosKey == key && w.role == role) { hb.Board.Running = true; break; }
+                if (!demon) CrewNames.Ensure(run, key, so?.id);
                 list.Add(hb);
             }
+            // Owner 2026-12-09: the board's order is creation order, so equal jobs serve older buildings first (a stable sort).
+            var ordered = new List<KeyValuePair<int, CrewHaulBuilding>>(list.Count);
+            for (int i = 0; i < list.Count; i++) ordered.Add(new KeyValuePair<int, CrewHaulBuilding>(i, list[i]));
+            ordered.Sort((a, b) =>
+            {
+                int c = CrewNames.Seq(run, a.Value.Board.Key).CompareTo(CrewNames.Seq(run, b.Value.Board.Key));
+                return c != 0 ? c : a.Key.CompareTo(b.Key);
+            });
+            for (int i = 0; i < list.Count; i++) list[i] = ordered[i].Value;
             return list;
+        }
+
+        // ── Transporter routes (owner 2026-12-09) ───────────────────────────
+
+        /// <summary>A building a transporter's route can name: its anchor key, numbered name, building type and footprint anchor.</summary>
+        public struct RouteChoice
+        {
+            public int Key;
+            public string Name;
+            public BuildingSO Building;
+        }
+
+        /// <summary>
+        /// The buildings a transporter can pick up from (<paramref name="pickUp"/>) or deliver to, in creation order. Construction sites,
+        /// poles and quarters are not listed.
+        /// </summary>
+        public List<RouteChoice> RouteChoices(bool pickUp)
+        {
+            var list = new List<RouteChoice>();
+            if (!IsLive) return list;
+            var em = _world.EntityManager;
+            foreach (var hb in BuildHaulBuildings())
+            {
+                var b = hb.Board;
+                if (pickUp ? !CrewRoutes.CanPickUpFrom(b) : !CrewRoutes.CanDeliverTo(b)) continue;
+                var so = BuildingOf(em.GetComponentData<BuildingData>(hb.Entity).BuildingType);
+                if (so == null || !CrewNames.Named(so.id)) continue;
+                list.Add(new RouteChoice { Key = b.Key, Name = NameOf(so, b.Key), Building = so });
+            }
+            return list;
+        }
+
+        /// <summary>Sets a transporter's route (0 = any). Refused for anyone who is not a transporter.</summary>
+        public bool SetRoute(int workerId, int from, int to)
+        {
+            var w = CrewRules.Find(Run?.crew, workerId);
+            if (w == null || w.role != CrewRules.Transporter || !IsLive) return false;
+            if (CrewRoutes.Set(w, from, to)) Changed(refresh: false);
+            return true;
+        }
+
+        /// <summary>Each numbered crew building's anchor key and its number (the map's name plates). Single buildings are not listed.</summary>
+        public void LabelledBuildings(List<KeyValuePair<int, string>> into)
+        {
+            into.Clear();
+            var run = Run;
+            if (run?.crewNames == null || !IsLive) return;
+            foreach (var e in run.crewNames)
+            {
+                if (e == null || !CrewNames.ShowsNumber(e.building)) continue;
+                into.Add(new KeyValuePair<int, string>(e.posKey, e.number.ToString()));
+            }
         }
 
         /// <summary>
