@@ -228,6 +228,10 @@ namespace MobileIdleBuilder
         // ── Wear and maintenance (C6c) ───────────────────────────────────────
 
         /// <summary>The condition line: "Condition: 72%", or that the building is broken and how to fix it.</summary>
+        /// <summary>The header's short condition: "Condition 72%" or "Broken".</summary>
+        public static string ConditionFact(float condition) =>
+            CrewWear.IsBroken(condition) ? Loc.Ui("Broken") : Loc.Ui("Condition {0}%", CrewWear.Percent(condition));
+
         public static string ConditionText(float condition) =>
             CrewWear.IsBroken(condition) ? Loc.Ui("Condition: broken. Put a builder on Maintain to repair it.")
                                          : Loc.Ui("Condition: {0}%", CrewWear.Percent(condition));

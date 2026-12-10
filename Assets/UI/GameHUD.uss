@@ -3731,3 +3731,43 @@
 .crew-picker__status--idle {
     color: var(--color-primary);
 }
+
+/* The card header's second line: what it makes, then the crew facts (condition, role needed, work) on the same line,
+   wrapping under it on a narrow phone. */
+.inspector-subline {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+}
+
+.inspector-subline > .inspector-subtitle {
+    margin-right: var(--spacing-lg);
+}
+
+.inspector-facts {
+    color: var(--color-text-primary);
+}
+
+/* The Crew tab's Builders area: each builder with a Build | Maintain switch. */
+.crew-builder-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.crew-mode-switch {
+    flex-direction: row;
+}
+
+.crew-mode-switch > Button {
+    min-height: 40px;
+    min-width: 96px;
+    margin: 0 0 0 var(--spacing-xs);
+}
+
+.crew-mode-switch > Button.crew-mode--on {
+    background-color: var(--color-primary);
+    color: var(--color-background);
+    -unity-font-style: bold;
+}

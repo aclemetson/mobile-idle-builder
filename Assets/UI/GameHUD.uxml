@@ -669,7 +669,10 @@
             <ui:VisualElement class="panel-header">
                 <ui:VisualElement class="inspector-title-block">
                     <ui:Label name="inspector-building-name" text="Building" class="panel-title" />
-                    <ui:Label name="inspector-building-subtitle" text="" class="inspector-subtitle hidden" />
+                    <ui:VisualElement class="inspector-subline">
+                        <ui:Label name="inspector-building-subtitle" text="" class="inspector-subtitle hidden" />
+                        <ui:Label name="inspector-building-facts" text="" class="inspector-subtitle inspector-facts hidden" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:Toggle name="toggle-inspector-on" label="On" value="true" class="inspector-on-toggle confirm-prompt__checkbox" />
                 <ui:Button name="btn-close-inspector" text="" class="close-btn glyph-host"><MobileIdleBuilder.GlyphIcon icon="Close" /></ui:Button>

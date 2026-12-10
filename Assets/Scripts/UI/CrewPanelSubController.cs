@@ -261,6 +261,8 @@ namespace MobileIdleBuilder
             }
             _list.Add(Hint(Loc.Ui("Tip: open a building and tap Hire there to hire and post a worker in one go.")));
 
+            BuildBuildersArea();
+
             _list.Add(Title(Loc.Ui("Workers ({0})", _svc.Roster.Count)));
             if (_svc.Roster.Count == 0) _list.Add(Hint(Loc.Ui("Nobody hired yet.")));
             foreach (var w in new List<CrewWorkerSaveData>(_svc.Roster))
@@ -324,6 +326,42 @@ namespace MobileIdleBuilder
             _list.Add(row);
         }
 
+        /// <summary>
+        /// The Builders area (owner 2026-12-10: the one place builders are set, no longer on every building card): each
+        /// builder with a Build | Maintain switch (C6c, saved per builder), and what the two mean.
+        /// </summary>
+        void BuildBuildersArea()
+        {
+            var builders = new List<CrewWorkerSaveData>();
+            foreach (var w in _svc.Roster) if (w.role == CrewRules.Builder) builders.Add(w);
+            if (builders.Count == 0) return;
+            _list.Add(Title(Loc.Ui("Builders ({0})", builders.Count)));
+            foreach (var w in builders)
+            {
+                var row = Row();
+                row.AddToClassList("crew-builder-row");
+                row.Add(Text(CrewText.WorkerName(_svc.Roster, w), "upgrade-row-name"));
+                var sw = new VisualElement();
+                sw.AddToClassList("crew-mode-switch");
+                foreach (int mode in new[] { CrewWear.ModeBuild, CrewWear.ModeMaintain })
+                {
+                    var b = new Button { text = CrewText.BuilderMode(mode) };
+                    b.AddToClassList("craft-btn");
+                    b.EnableInClassList("crew-mode--on", w.buildMode == mode);
+                    int id = w.id, m = mode;
+                    ListTapRouter.Register(_list, b, () =>
+                    {
+                        if (_svc.SetBuilderMode(id, m)) SaveManager.Instance?.SaveLocal();
+                        Refresh();
+                    });
+                    sw.Add(b);
+                }
+                row.Add(sw);
+                _list.Add(row);
+            }
+            _list.Add(Hint(CrewText.BuilderModeHint));
+        }
+
         void BuildWorkerRow(CrewWorkerSaveData w, CrewConfig cfg)
         {
             var row = Row();
@@ -373,20 +411,6 @@ namespace MobileIdleBuilder
                     Loc.Ui("Fire"), () => Act(_svc.Fire(id))));
             buttons.Add(fire);
             row.Add(buttons);
-            if (w.role == CrewRules.Builder)
-            {
-                // C6c: Build (the sites first) or Maintain (keep buildings up), saved per builder.
-                var mode = new Button { text = Loc.Ui("Mode: {0}", CrewText.BuilderMode(w.buildMode)) };
-                mode.AddToClassList("craft-btn");
-                int next = w.buildMode == CrewWear.ModeMaintain ? CrewWear.ModeBuild : CrewWear.ModeMaintain;
-                ListTapRouter.Register(_list, mode, () =>
-                {
-                    if (_svc.SetBuilderMode(id, next)) SaveManager.Instance?.SaveLocal();
-                    Refresh();
-                });
-                row.Add(mode);
-                row.Add(Hint(CrewText.BuilderModeHint));
-            }
             if (promoteWhy != CrewResult.Ok && promoteWhy != CrewResult.MaxLevel) row.Add(Hint(CrewText.Reason(promoteWhy)));
 
             if (_retrainOpen.Contains(id))

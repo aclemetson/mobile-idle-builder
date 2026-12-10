@@ -442,7 +442,7 @@ Built crew buildings deteriorate, and builders on **Maintain** keep them up. Thi
 | Build | the nearest site (C6b); with no site open it also maintains, so a small crew is never stuck. (EngSim's builders only build; this is the brief's choice, so a one-builder crew has lasting work) |
 | Maintain | walks to the **lowest-condition** wearing building below 90% (ties to the nearest) and repairs `crew_maintain_rate` **2** %/min x level multiplier while at its entrance and not on strike, up to 100%; then picks again. Two builders don't share a building while another is below 90%, but with every worn one taken a second helps the worst. A Maintain builder ignores sites |
 | Look | a bar under the craft bar of every building below 90% (none at 90 or above): pale 50-90%, amber below 50%, a full red bar when broken |
-| Inspector | "Condition: 72%", or "broken" with a hint to put a builder on Maintain; the builders' Build / Maintain buttons |
+| Inspector | "Condition 72%" (or "Broken") in the card header beside the subtitle; a broken building also shows the repair hint in its Crew tab. Build / Maintain is set only in the Crew panel's Builders area (owner 2026-12-10) |
 
 Research (the crew world's Improvement tab, `scripts/crew_money.py` `MAINTENANCE`, no goods, reset on prestige like all crew research): each step costs $5,000 / $8,000 / $20,000 (owner 2026-12-09; `MAINTENANCE_PRICES`, was half the gate's price) and its effect `CrewWearReduction` 0.2 adds up (not compounded).
 

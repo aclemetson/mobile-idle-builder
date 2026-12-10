@@ -29,6 +29,8 @@ namespace MobileIdleBuilder
         private bool          _tabStorage;         // its Loop tab reads "Loop" (a Storage) rather than "Filter"
         private string        _tabBarKey;          // the visible tabs + selection last drawn
         private Label         _inspectorBuildingName;
+        private Label         _inspectorFacts;     // crew-world facts beside the subtitle: "Condition 99% · Needs: Miner · Work: x1.0"
+        private readonly List<string> _facts = new();   // filled while the content builds, shown after it
         private Label         _inspectorSubtitle;  // what the recipe makes, under the title; hidden without a recipe
         private Toggle        _onToggle;           // On/off: an off building stops altogether (InputOff, #827)
 
@@ -170,6 +172,7 @@ namespace MobileIdleBuilder
             _inspectorTabBar        = root.Q("inspector-tabs");
             _inspectorBuildingName  = root.Q<Label>("inspector-building-name");
             _inspectorSubtitle      = root.Q<Label>("inspector-building-subtitle");
+            _inspectorFacts         = root.Q<Label>("inspector-building-facts");
             _onToggle               = root.Q<Toggle>("toggle-inspector-on");
             _onToggle?.RegisterValueChangedCallback(evt => SetInputOn(_inspectorEntity, evt.newValue));
             _placement              = placement;
@@ -260,8 +263,10 @@ namespace MobileIdleBuilder
             // The build below asks _ui for each element; End drops whatever it no longer asked for.
             _ui.Begin(_inspectorStatic, _inspectorInfo, _inspectorRecipes, _inspectorLoop, _inspectorCrew, _inspectorUpgrades);
             _craftProgressFill = null; // re-taken below if this building crafts
+            _facts.Clear();
             try { BuildInspectorContent(); }
             finally { _ui.End(); }
+            ShowFacts();
             RefreshTabs();
         }
 
@@ -604,7 +609,6 @@ namespace MobileIdleBuilder
             if (!crew.TryFindBuilding(cellX, cellY, out var found)) return;
             var cfg = crew.Config;
 
-            AddInspectorRow(_inspectorCrew, Loc.Ui("—— Crew ——"));
             if (so.id == CrewService.QuartersId)
             {
                 AddInspectorRow(_inspectorCrew, Loc.Ui("Beds: {0} here, {1} in all, {2} in use.", cfg.BedsPerQuarters, crew.Beds, crew.Roster.Count));
@@ -636,9 +640,12 @@ namespace MobileIdleBuilder
             int posKey = found.PosKey;
             bool isDock = so.id == CrewService.DockId;
             int slots = crew.SlotsFor(posKey);   // the dock has 2 per bay, the rest crew_slots_per_building
+            if (crew.TryGetCondition(posKey, out float condition)) _facts.Add(CrewText.ConditionFact(condition));   // C6c, in the header
+            if (!isDock) AddPriorityToggle(crew, posKey);   // first in the scroll; the dock is always Normal
             if (isDock) AddDockRows(crew, cfg, posKey);
             if (isPlant) AddPlantRows(crew, posKey);
-            AddConditionRows(crew, posKey);   // C6c: how worn it is, and the builders' Build / Maintain toggle
+            if (crew.TryGetCondition(posKey, out float worn) && CrewWear.IsBroken(worn))
+                AddInspectorRow(_inspectorCrew, CrewText.ConditionText(worn));   // broken: the repair hint stays in view
             if (crew.TryGetHotNeed(posKey, out string hotItems, out int refusedCold))   // C7: the Rolling Mill only works hot metal
             {
                 AddInspectorRow(_inspectorCrew, CrewText.NeedsHotText(hotItems));
@@ -650,16 +657,15 @@ namespace MobileIdleBuilder
             foreach (var w in crew.Roster)
                 if (w.postPosKey == posKey) { onBuilding.Add(w); strikers |= w.striking; }
 
-            AddInspectorRow(_inspectorCrew, CrewText.NeededRole(role));
+            _facts.Add(CrewText.NeededRole(role));
             if (!isPlant)
             {
-                AddInspectorRow(_inspectorCrew, Loc.Ui("Work: {0}", CrewText.WorkText(CrewRules.WorkUnits(cfg, onBuilding, role), role, strikers)));
+                _facts.Add(Loc.Ui("Work: {0}", CrewText.WorkText(CrewRules.WorkUnits(cfg, onBuilding, role), role, strikers)));
                 // C6a: a building that needs power says what it draws and what its network gives it ("power 64%" or "no power").
                 if (crew.TryGetBuildingPower(posKey, out var bp))
                     AddInspectorRow(_inspectorCrew, CrewText.BuildingPowerText(bp.Class, bp.OnNetwork, bp.Ratio, bp.Draw));
             }
 
-            if (!isDock) AddPriorityToggle(crew, posKey);   // the dock is always Normal
 
             // A filled slot says Unassign (clears it); an empty one says Assign, which opens a picker of every worker of
             // the role with what it does now, so one can be moved here from another post (owner 2026-12-10).
@@ -709,43 +715,7 @@ namespace MobileIdleBuilder
                 : (role == null ? CrewText.Reason(CrewResult.WrongRole) : CrewText.Reason(why)));
         }
 
-        /// <summary>
-        /// A building that wears (C6c): "Condition: 72%" (or "broken", with a hint to put a builder on Maintain) and, with builders hired, their
-        /// Build / Maintain toggles. Nothing for a building that does not wear. Wrapping rows with no fixed heights.
-        /// </summary>
-        private void AddConditionRows(CrewService crew, int posKey)
-        {
-            if (!crew.TryGetCondition(posKey, out float condition)) return;
-            AddInspectorRow(_inspectorCrew, CrewText.ConditionText(condition));
-            AddBuilderModeRows(crew);
-        }
 
-        /// <summary>One row per hired builder: its level and a button that flips it between Build and Maintain (saved with the worker).</summary>
-        private void AddBuilderModeRows(CrewService crew)
-        {
-            int n = 0;
-            var builders = new List<CrewWorkerSaveData>();
-            foreach (var w in crew.Roster) if (w.role == CrewRules.Builder) builders.Add(w);
-            builders.Sort((a, b) => a.id.CompareTo(b.id));
-            foreach (var w in builders)
-            {
-                var row = _ui.Take<VisualElement>(_inspectorCrew, "crew-builder-" + n++);
-                row.AddToClassList("crew-slot");
-                _ui.Label(row, "name", CrewText.RoleName(w.role) + " " + CrewText.LevelText(w.level), "recipe-inputs");
-                var mode = _ui.Take<Button>(row, "mode");
-                string text = Loc.Ui("Mode: {0}", CrewText.BuilderMode(w.buildMode));
-                if (mode.text != text) mode.text = text;
-                mode.AddToClassList("craft-btn");
-                int id = w.id;
-                int next = w.buildMode == CrewWear.ModeMaintain ? CrewWear.ModeBuild : CrewWear.ModeMaintain;
-                ListTapRouter.Register(_inspectorCrew, mode, () =>
-                {
-                    if (CrewService.Instance != null && CrewService.Instance.SetBuilderMode(id, next)) SaveManager.Instance?.SaveLocal();
-                    RefreshInspectorContent();
-                });
-            }
-            if (builders.Count > 0) AddInspectorRow(_inspectorCrew, CrewText.BuilderModeHint);
-        }
 
         /// <summary>
         /// A construction site (C6b): "Under construction: 63%", the builders working it and, with no builder hired, a Hire a builder button.
@@ -756,8 +726,7 @@ namespace MobileIdleBuilder
             AddInspectorRow(_inspectorCrew, Loc.Ui("—— Construction ——"));
             AddInspectorRow(_inspectorCrew, CrewText.SiteProgress(site.Percent));
             AddInspectorRow(_inspectorCrew, CrewText.SiteBuilders(site.Builders, site.Heading, site.Working, site.Rate, site.SecondsLeft));
-            AddBuilderModeRows(crew);
-            if (site.Builders > 0) return;
+            if (site.Builders > 0) return;   // Build / Maintain is set in the Crew panel's Builders area
 
             var why = crew.CanHire(CrewRules.Builder);
             var hire = _ui.Take<Button>(_inspectorCrew, "crew-hire-builder");
@@ -2632,6 +2601,20 @@ namespace MobileIdleBuilder
         /// <summary>True when the building takes input at all, so switching it off means something.</summary>
         internal static bool CanSwitchOff(EntityManager em, Entity entity) =>
             em.HasBuffer<BuildingInputSlot>(entity) && !em.HasComponent<EntropySinkTag>(entity);
+
+        /// <summary>
+        /// The header's facts line, beside the subtitle (owner 2026-12-10: the header has room, so the Crew tab's scroll
+        /// starts at Hauling priority). Joined with a middle dot; hidden when there are none.
+        /// </summary>
+        private void ShowFacts()
+        {
+            if (_inspectorFacts == null) return;
+            string text = FactsText(_facts);
+            if (_inspectorFacts.text != text) _inspectorFacts.text = text;
+            _inspectorFacts.EnableInClassList("hidden", text.Length == 0);
+        }
+
+        internal static string FactsText(IList<string> facts) => facts == null ? "" : string.Join("  ·  ", facts);
 
         private void UpdateHeader(Entity entity)
         {
