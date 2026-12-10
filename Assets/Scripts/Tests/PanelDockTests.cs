@@ -79,6 +79,26 @@ namespace MobileIdleBuilder.Tests
         public void ResearchTree_ClampAxis(float offset, float content, float view, float expected)
             => Assert.AreEqual(expected, ResearchTreeView.ClampAxis(offset, content, view, 8f), 0.01f);
 
+        // ── Full-screen menus (owner 2026-12-10) ──
+
+        [Test]
+        public void AFullScreenMenu_HasNoMapToDockOn()
+        {
+            var panel = new Rect(0, 60, 540, 1060);
+            Assert.AreEqual(PanelDock.Side.None, PanelDock.For(Portrait, panel, 60, 200, 240).Where);
+            var side = new Rect(0, 60, 1170, 460);
+            Assert.AreEqual(PanelDock.Side.None, PanelDock.For(Landscape, side, 60, 200, 240).Where);
+        }
+
+        [Test]
+        public void TheMenu_StopsAboveTheTutorialDialogue()
+        {
+            // The dialogue's top at y=780 of 1120: the menu's bottom inset leaves a gap above it.
+            float inset = DrawerSubController.LiftAbove(1120f, 780f);
+            Assert.AreEqual(1120f - 780f + PanelDock.Gap, inset, 0.01f);
+            Assert.LessOrEqual(1120f - inset, 780f - PanelDock.Gap + 0.01f, "the menu's bottom edge is above the dialogue");
+        }
+
         [Test]
         public void Landscape_IsWiderThanTall()
         {

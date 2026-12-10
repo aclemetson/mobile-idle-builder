@@ -29,6 +29,7 @@ namespace MobileIdleBuilder
         VisualElement _drawer, _backdrop;
         VisualElement _hudFrame, _dialogueBox, _hintRestore, _compass;
         PanelDock _pillDock = PanelDock.None, _dialogueDock = PanelDock.None;
+        VisualElement _liftedPanel;   // a full-screen menu raised to stop above the tutorial dialogue
         float _compassRight = float.NaN;
 
         public bool IsOpen { get; private set; }
@@ -118,6 +119,23 @@ namespace MobileIdleBuilder
                 _dialogueBox?.EnableInClassList("dialogue-box--docked", dlg.Where != PanelDock.Side.None);
             }
 
+            // Menus fill the screen under the top bar (owner 2026-12-10), so there is no map beside them to dock the
+            // tutorial dialogue on. While it shows, the open menu stops just above it instead, so the dialogue never
+            // covers the buttons it asks for (the 2026-11-19 problem PanelDock solved for the old sheets).
+            float lift = sized && dlg.Where == PanelDock.Side.None ? PanelLiftForDialogue(frame) : float.NaN;
+            if (_liftedPanel != null && (_liftedPanel != openPanel || float.IsNaN(lift)))
+            {
+                _liftedPanel.style.bottom = StyleKeyword.Null;
+                _liftedPanel = null;
+            }
+            if (!float.IsNaN(lift) && openPanel != null)
+            {
+                var cur = openPanel.style.bottom;
+                if (cur.keyword != StyleKeyword.Undefined || Mathf.Abs(cur.value.value - lift) > 0.5f)
+                    openPanel.style.bottom = lift;
+                _liftedPanel = openPanel;
+            }
+
             // A landscape side sheet covers the right edge where the compass sits (it was on the Research panel's
             // Biology tab and the Builder's Special tab): move it onto the map just left of the sheet. Portrait
             // bottom sheets start below it, so it stays put there.
@@ -139,6 +157,25 @@ namespace MobileIdleBuilder
             var dock = PanelDock.For(frame, panel, TopBarHeight, CompassSize, CompassSize + CompassGap);
             if (dock.Where != PanelDock.Side.Left) return float.NaN;
             return frame.x - panel.xMin + CompassGap;
+        }
+
+        /// <summary>The bottom inset that keeps an open menu clear of the tutorial dialogue, or NaN when it is not showing.</summary>
+        float PanelLiftForDialogue(Vector2 frame)
+        {
+            if (_dialogueBox == null || _hudFrame == null || !IsShown(_dialogueBox)) return float.NaN;
+            float top = _dialogueBox.worldBound.yMin - _hudFrame.worldBound.yMin;
+            if (float.IsNaN(top) || top <= 0f || top >= frame.y) return float.NaN;
+            return LiftAbove(frame.y, top);
+        }
+
+        /// <summary>A menu's bottom inset to end <see cref="PanelDock.Gap"/> above a piece whose top is at <paramref name="pieceTop"/>.</summary>
+        internal static float LiftAbove(float frameHeight, float pieceTop) => frameHeight - pieceTop + PanelDock.Gap;
+
+        static bool IsShown(VisualElement e)
+        {
+            for (var p = e; p != null; p = p.parent)
+                if (p.resolvedStyle.display == DisplayStyle.None || p.ClassListContains("hidden")) return false;
+            return e.layout.height > 0f;
         }
 
         static bool SameInset(float a, float b) => float.IsNaN(a) ? float.IsNaN(b) : !float.IsNaN(b) && Mathf.Abs(a - b) < 0.5f;

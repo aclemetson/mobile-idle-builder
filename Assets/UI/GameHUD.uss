@@ -3640,3 +3640,20 @@
 .crew-role-row > .crew-hint {
     width: 100%;
 }
+
+/* ---- Shell: menus fill the screen under the top bar (owner 2026-12-10), in both orientations. The old 65% bottom
+   sheet and 60% side sheet left the list a sliver. While the tutorial dialogue shows, DrawerSubController raises the
+   open menu's bottom to stop above it. Ids beat the older per-panel rules (#research-panel's 24% left). */
+.slide-panel,
+.hud--landscape .slide-panel,
+.hud--landscape #research-panel {
+    top: var(--top-bar-height);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: auto;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    border-bottom-left-radius: 0;
+    border-left-width: 0;
+}
