@@ -75,7 +75,7 @@ CONFIG = {
     "crew_maintain_rate": 2,         # condition % a level-1 builder on Maintain repairs a minute (times its level multiplier)
     # C7: heat (first guesses, C10 settles them).
     "crew_work_rate": 2.0,           # C10b (owner 2026-12-09): site work per work unit on recipes and harvests = the sim's workRate; builders, hauling, loading, power not scaled
-    "crew_heat_seconds": 120,        # s of heat a hot load picked up at a furnace starts with; counts down while carried
+    "crew_heat_seconds": 40,         # (owner 2026-12-09: 120 -> 40 with haul 0.2 -> 0.6, same 24-tile hot range) s of heat a hot load picked up at a furnace starts with; counts down while carried
     # C11c: the Ecosystem supply truck (the crew sim's supplyTrip, supplyBatch, supplyPrice; docs/agents/economy-balance.md "Crew assembly and supply").
     "crew_supply_trip": 300,         # s between supply trucks
     "crew_supply_batch": 10,         # Ecosystems one truck brings (at most; it takes what Biology has in stock)

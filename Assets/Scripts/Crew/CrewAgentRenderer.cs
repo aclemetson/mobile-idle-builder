@@ -7,9 +7,10 @@ using UnityEngine.Rendering;
 namespace MobileIdleBuilder.Crew
 {
     /// <summary>
-    /// Draws the crew world's workers (C4a): <c>Graphics.RenderMeshInstanced</c> with the spike's A+ worker mesh, one draw per
-    /// role with a MaterialPropertyBlock colour (the real uniforms are C8), and a marker over the head: the spike's "?" when
-    /// Confused, a small red sign when on strike. Agent positions are in cell units (cell x spans [x, x+1)); the grid puts
+    /// Draws the crew world's workers (C4a): <c>Graphics.RenderMeshInstanced</c> of the baked A+ figures (<see cref="CrewBodies"/>,
+    /// 2026-12-09: one draw per flipbook frame in use; walking, carrying, at work or confused, the confused loop has its own "?"),
+    /// else the spike's code-built stand-in in a role colour; a small red sign over the head when on strike. Parked trucks are
+    /// the dock concept's flatbed (<c>crew_truck</c>), else item-tinted boxes. Agent positions are in cell units (cell x spans [x, x+1)); the grid puts
     /// cell x's centre at <c>x * cellSize</c>, so a position maps to <c>(p - 0.5) * cellSize</c>.
     /// <para>
     /// Draws only while <see cref="CrewNavHost"/> is active (the crew world is live) and the gameplay camera
@@ -40,6 +41,14 @@ namespace MobileIdleBuilder.Crew
         EntityQuery _query;
         Mesh _worker, _glyph, _sign;
         Material _material;
+        // 2026-12-09: the baked A+ workers (CrewBodies, owner pick 2026-12-07) and the dock concept's truck (MetalBodies
+        // crew_truck). Null = not baked: the code-built stand-in and the item-tinted truck boxes.
+        Material _figureMat, _truckMat;
+        Mesh _truck;
+        bool _figures;
+        readonly Dictionary<Mesh, List<Matrix4x4>> _figureMatrices = new Dictionary<Mesh, List<Matrix4x4>>();
+        const float FigureHeight  = 0.45f;   // cells (bake_workers.py HEIGHT)
+        const float MaxWalkCycles = 2.6f;    // walk cycles a second at most; faster walking slides the feet rather than blur the legs
         MaterialPropertyBlock[] _roleBlocks;
         MaterialPropertyBlock _glyphBlock, _signBlock;
         readonly List<Matrix4x4>[] _roleMatrices = new List<Matrix4x4>[RoleColors.Length];
@@ -77,6 +86,8 @@ namespace MobileIdleBuilder.Crew
             if (_glyph != null) Destroy(_glyph);
             if (_sign != null) Destroy(_sign);
             if (_material != null) Destroy(_material);
+            if (_figureMat != null) Destroy(_figureMat);
+            if (_truckMat != null) Destroy(_truckMat);
         }
 
         bool EnsureResources()
@@ -102,6 +113,17 @@ namespace MobileIdleBuilder.Crew
             _signBlock = new MaterialPropertyBlock();
             _signBlock.SetColor("_BaseColor", new Color(0.9f, 0.1f, 0.1f));
             _signBlock.SetFloat("_Ambient", 1f);
+
+            _figures = CrewBodies.Available;
+            if (_figures)
+            {
+                _figureMat = new Material(shader) { enableInstancing = true, name = "CrewFigures" };
+                _figureMat.SetColor("_BaseColor", Color.white);
+                _figureMat.SetFloat("_Ambient", 0.55f);
+                _figureMat.SetFloat("_VertexColor", 1f);
+            }
+            _truck = MetalBodies.Get("crew_truck");
+            if (_truck != null) _truckMat = MetalLook.NewMaterial("CrewTruck", Color.white);
             return true;
         }
 
@@ -135,6 +157,7 @@ namespace MobileIdleBuilder.Crew
             if (crew != null) _heatSeconds = crew.Config.HeatSeconds;
             var camRot = cam.transform.rotation;
             foreach (var l in _roleMatrices) l.Clear();
+            foreach (var l in _figureMatrices.Values) l.Clear();
             _glyphMatrices.Clear();
             _signMatrices.Clear();
             foreach (var l in _loadMatrices.Values) l.Clear();
@@ -146,26 +169,33 @@ namespace MobileIdleBuilder.Crew
                 var fwd = new Vector3(a.Heading.x, 0f, a.Heading.y);
                 if (fwd.sqrMagnitude < 1e-6f) fwd = Vector3.back;
                 int role = Mathf.Min(refs[i].Role, RoleColors.Length - 1);
-                _roleMatrices[role].Add(Matrix4x4.TRS(pos, Quaternion.LookRotation(fwd, Vector3.up), Vector3.one * cs));
+                bool carrying = hauls[i].Phase == CrewHaulPhase.ToDest && hauls[i].Carried > 0;
+                bool confused = a.State == CrewAgentState.Confused && a.Timer >= ConfusedAfter;
+                var trs = Matrix4x4.TRS(pos, Quaternion.LookRotation(fwd, Vector3.up), Vector3.one * cs);
+                bool drawn = _figures && AddFigure(role, a, carrying, confused, refs[i].Striking != 0, i, time, trs);
+                if (!drawn) _roleMatrices[role].Add(trs);
+                float h = drawn ? FigureHeight : 0.8f;   // the figure's height in cells (the stand-in is 0.8)
 
-                if (hauls[i].Phase == CrewHaulPhase.ToDest && hauls[i].Carried > 0)
+                if (carrying)
                 {
                     long loadKey = LoadKey(hauls[i].Item, CrewHeat.Glow(hauls[i].Heat, _heatSeconds));
                     if (!_loadMatrices.TryGetValue(loadKey, out var load)) _loadMatrices[loadKey] = load = new List<Matrix4x4>();
-                    var carry = pos + fwd.normalized * (0.22f * cs) + new Vector3(0f, 0.42f * cs, 0f);
-                    load.Add(Matrix4x4.TRS(carry, Quaternion.LookRotation(fwd, Vector3.up), new Vector3(0.26f, 0.2f, 0.26f) * cs));
+                    // the figure holds its load at the chest: a small box there shows the item and its heat
+                    var carry = pos + fwd.normalized * (0.27f * h * cs) + new Vector3(0f, 0.55f * h * cs, 0f);
+                    load.Add(Matrix4x4.TRS(carry, Quaternion.LookRotation(fwd, Vector3.up), new Vector3(0.3f, 0.22f, 0.3f) * (h * cs)));
                 }
 
-                var above = pos + new Vector3(0f, 1.05f * cs + 0.05f * cs * Mathf.Sin(time * 4f + i), 0f);
+                var above = pos + new Vector3(0f, (h + 0.25f) * cs + 0.05f * cs * Mathf.Sin(time * 4f + i), 0f);
                 if (refs[i].Striking != 0)
                     _signMatrices.Add(Matrix4x4.TRS(above, camRot, new Vector3(0.26f, 0.34f, 0.04f) * cs));
-                else if (a.State == CrewAgentState.Confused && a.Timer >= ConfusedAfter)
-                    _glyphMatrices.Add(Matrix4x4.TRS(above, camRot, Vector3.one * cs));
+                else if (confused && !drawn)
+                    _glyphMatrices.Add(Matrix4x4.TRS(above, camRot, Vector3.one * cs));   // a figure's confused loop has its own "?"
             }
 
             var bounds = new Bounds(new Vector3((_grid.Width - 1) * cs * 0.5f, 0.5f * cs, (_grid.Height - 1) * cs * 0.5f),
                                     new Vector3(_grid.Width * cs + 2f, 4f * cs, _grid.Height * cs + 2f));
             for (int r = 0; r < RoleColors.Length; r++) Draw(cam, _worker, _roleMatrices[r], _roleBlocks[r], bounds);
+            foreach (var kv in _figureMatrices) Draw(cam, kv.Key, kv.Value, null, bounds, _figureMat);
             foreach (var kv in _loadMatrices)
             {
                 if (kv.Value.Count == 0) continue;
@@ -185,6 +215,34 @@ namespace MobileIdleBuilder.Crew
         }
 
         static long LoadKey(int item, int glow) => ((long)item << 8) | (uint)glow;
+
+        /// <summary>
+        /// Queues the worker's baked figure: confused (its own "?"), walking (carrying, for a loaded transporter), at work at
+        /// its post (a transporter stands idle), or standing still while on strike. False when the role has no frames.
+        /// </summary>
+        bool AddFigure(int role, in CrewAgent a, bool carrying, bool confused, bool striking, int i, float time, Matrix4x4 trs)
+        {
+            CrewBodies.Loop loop;
+            float rate;
+            if (confused) { loop = CrewBodies.Loop.Confused; rate = 0.8f; }
+            else if (striking) { loop = CrewBodies.Loop.Walk; rate = 0f; }
+            else if (a.State == CrewAgentState.Walking)
+            {
+                loop = carrying && CrewBodies.Frames(role, CrewBodies.Loop.Carry) != null ? CrewBodies.Loop.Carry : CrewBodies.Loop.Walk;
+                rate = Mathf.Clamp(a.Speed / CrewBodies.CellsPerWalkCycle, 0.8f, MaxWalkCycles);
+            }
+            else { loop = CrewBodies.Loop.Work; rate = CrewBodies.WorkLoopsPerSecond(role); }
+
+            var frames = CrewBodies.Frames(role, loop);
+            if (frames == null || frames.Length == 0) return false;
+            float phase = time * rate + i * 0.37f;   // workers out of step with each other
+            int f = Mathf.FloorToInt((phase - Mathf.Floor(phase)) * frames.Length) % frames.Length;
+            var mesh = frames[f];
+            if (mesh == null) return false;
+            if (!_figureMatrices.TryGetValue(mesh, out var list)) _figureMatrices[mesh] = list = new List<Matrix4x4>();
+            list.Add(trs);
+            return true;
+        }
 
         /// <summary>The load box's colour: the item's tint, or orange blended toward it as the heat falls (glow step 0 = cold = the tint).</summary>
         public static Color GlowColor(Color tint, int glow) =>
@@ -238,6 +296,20 @@ namespace MobileIdleBuilder.Crew
             if (_parked.Count == 0) return;
 
             float cs = _grid.CellSize;
+            if (_truck != null && _truckMat != null)
+            {
+                // The dock concept's flatbed, backed up to the dock: bays fill from the middle outwards along the front.
+                var rp = new RenderParams(_truckMat) { camera = cam, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false };
+                foreach (var t in _parked)
+                {
+                    rp.worldBounds = new Bounds(Vector3.zero, Vector3.one * 1e5f);
+                    var local = TruckSpot(t);
+                    var world = _grid.transform.TransformPoint(new Vector3(local.x * cs, 0f, local.y * cs));
+                    Graphics.RenderMesh(rp, _truck, 0, Matrix4x4.TRS(world, _grid.transform.rotation, Vector3.one * (TruckScale * cs)));
+                    LastTrucksDrawn++;
+                }
+                return;
+            }
             foreach (var t in _parked)
             {
                 float px = t.DockX + t.DockW * (0.25f + 0.5f * (t.Bay % 2));
@@ -263,10 +335,23 @@ namespace MobileIdleBuilder.Crew
             }
         }
 
-        void Draw(Camera cam, Mesh mesh, List<Matrix4x4> matrices, MaterialPropertyBlock block, Bounds bounds)
+        static readonly float[] BaySlot = { 1, 2, 0, 3 };   // middle outwards across four slots
+        const float TruckScale = 0.85f;                     // the concept's flatbed, a touch smaller so it stops at the bumpers
+
+        /// <summary>Where a parked truck stands, in cells (the dock's footprint centre is its anchor + (w-1, h-1)/2): one of four
+        /// slots across the dock's front, its bed in the front half, tail at the bumpers (the truck mesh's pivot is its bed).</summary>
+        public static Vector2 TruckSpot(CrewService.ParkedTruck t)
+        {
+            float cx = t.DockX + (t.DockW - 1) * 0.5f, cy = t.DockY + (t.DockH - 1) * 0.5f;
+            float pitch = t.DockW / 4f;
+            float slot = BaySlot[Mathf.Clamp(t.Bay, 0, 3)];
+            return new Vector2(cx + (slot - 1.5f) * pitch, cy - t.DockH * 0.2f);
+        }
+
+        void Draw(Camera cam, Mesh mesh, List<Matrix4x4> matrices, MaterialPropertyBlock block, Bounds bounds, Material material = null)
         {
             if (matrices.Count == 0) return;
-            var rp = new RenderParams(_material)
+            var rp = new RenderParams(material != null ? material : _material)
             {
                 camera = cam, matProps = block, worldBounds = bounds,
                 shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false,

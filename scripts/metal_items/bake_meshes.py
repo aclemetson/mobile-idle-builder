@@ -313,6 +313,9 @@ def bake_crew():
             name = f"crew_{key}_{pc}"
             add(name, join(objects_of(pc), "bake_" + name), pivot, BUILD_SCALE)
             PIVOTS[name] = pivot
+        if key == "dock":
+            # the concept's flatbed: the game parks one at each occupied bay (CrewAgentRenderer), centred on its bed
+            add("crew_truck", join(objects_of("concept"), "bake_crew_truck"), Vector((0, -1.0, 0)), BUILD_SCALE)
 
 
 def write():

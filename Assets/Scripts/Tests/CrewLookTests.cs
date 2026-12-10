@@ -90,6 +90,48 @@ namespace MobileIdleBuilder.Tests
             finally { Object.DestroyImmediate(go); }
         }
 
+        // ── Workers (A+, owner pick 2026-12-07) and trucks ─────────────────────
+
+        [Test]
+        public void EveryRole_HasItsBakedWorker_WalkWorkAndConfused_WithinTheBudget()
+        {
+            Assert.IsTrue(Crew.CrewBodies.Available, "Resources/CrewBodies.bytes (scripts/crew_workers/bake_workers.py)");
+            Assert.AreEqual(CrewSpots.RoleIds.Length, Crew.CrewBodies.Roles.Length);
+            for (int r = 0; r < Crew.CrewBodies.Roles.Length; r++)
+            {
+                StringAssert.AreEqualIgnoringCase(CrewSpots.RoleIds[r], Crew.CrewBodies.Roles[r], "the bake's role order is the game's");
+                foreach (var loop in new[] { Crew.CrewBodies.Loop.Walk, Crew.CrewBodies.Loop.Work, Crew.CrewBodies.Loop.Confused })
+                {
+                    var frames = Crew.CrewBodies.Frames(r, loop);
+                    Assert.IsNotNull(frames, $"{Crew.CrewBodies.Roles[r]} {loop}");
+                    Assert.GreaterOrEqual(frames.Length, 6, $"{Crew.CrewBodies.Roles[r]} {loop}");
+                    var m = frames[0];
+                    Assert.LessOrEqual(m.triangles.Length / 3, 2600, "A+ is about 2.1-2.3k triangles");
+                    Assert.That(m.bounds.size.y, Is.InRange(0.4f, loop == Crew.CrewBodies.Loop.Confused ? 0.75f : 0.6f), "about half a cell tall (the \"?\" floats above a confused one)");
+                    Assert.That(m.bounds.min.y, Is.InRange(-0.06f, 0.02f), "feet on the ground (soles and tools dip a touch below it on contact)");
+                }
+            }
+            int transporter = System.Array.IndexOf(Crew.CrewBodies.Roles, "transporter");
+            Assert.IsNotNull(Crew.CrewBodies.Frames(transporter, Crew.CrewBodies.Loop.Carry), "a loaded transporter carries");
+            Assert.IsNull(Crew.CrewBodies.Frames(0, Crew.CrewBodies.Loop.Carry), "only transporters carry");
+        }
+
+        [Test]
+        public void ParkedTrucks_StandInTheDocksFrontHalf_InFourSlots_MiddleFirst()
+        {
+            Assert.IsNotNull(MetalBodies.Get("crew_truck"), "the dock concept's flatbed");
+            var spots = new Vector2[4];
+            for (int bay = 0; bay < 4; bay++)
+            {
+                var t = new CrewService.ParkedTruck { Bay = bay, DockX = 10, DockY = 5, DockW = 3, DockH = 2 };
+                spots[bay] = Crew.CrewAgentRenderer.TruckSpot(t);
+                Assert.That(spots[bay].x, Is.InRange(10f - 0.5f + 0.25f, 12f + 0.5f - 0.25f), "inside the dock's width (cells 10-12, a cell's centre at its index)");
+                Assert.Less(spots[bay].y, 5.5f, "the front half (the shed is at the back)");
+            }
+            Assert.Less(Mathf.Abs(spots[0].x - 11f), 0.5f, "the first truck takes a middle slot");
+            Assert.AreEqual(4, spots.Select(s => s.x).Distinct().Count(), "no two bays share a slot");
+        }
+
         [Test]
         public void AKindWithNoMesh_KeepsThePlaceholder()
         {

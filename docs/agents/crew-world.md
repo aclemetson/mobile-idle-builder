@@ -60,7 +60,7 @@ Inside a class, buildings set to **High** go first. **Off** buildings post no ne
 | Operator | Posts on a coal plant: eV = `crew_ev_per_operator` x units, only with coal |
 | Builder | No post. Order: construction sites (nearest first), then the Dyson Sphere stage (Build-mode builders only, once the site is built and holds every part), then maintenance. A **Maintain** builder (per-worker toggle, saved as `buildMode`) skips sites and the stage and repairs the lowest-condition building below 90%. A Build builder maintains too when nothing is open |
 
-**Hauling and heat.** Metal leaves a furnace (a building whose output item has `crew_hot`: pig iron, copper cathode) hot. Heat lives only on the transporter's load: a hot item picked up at a **furnace** starts with `crew_heat_seconds`, counts down in real seconds while carried; pile and dock stock is cold. A hot-input recipe (`crew_hot_input`: the Rolling Mill's steel and copper wire) takes a hot item only while it still has heat; a cold load is refused, counted, and goes to the nearest pile with room for all of it, else the dock. A hot need takes furnace sources only. A level-1 transporter can carry hot `crew_haul_speed x crew_heat_seconds` = 24 tiles (L3: 36); a farther need is posted but flagged "too far to arrive hot" in the Jobs view. Loads glow orange, fading with the heat. Code: `CrewHeat`, `CrewJobBoard.RefusedSink`, `CrewHauler.RefuseCold`.
+**Hauling and heat.** Metal leaves a furnace (a building whose output item has `crew_hot`: pig iron, copper cathode) hot. Heat lives only on the transporter's load: a hot item picked up at a **furnace** starts with `crew_heat_seconds`, counts down in real seconds while carried; pile and dock stock is cold. A hot-input recipe (`crew_hot_input`: the Rolling Mill's steel and copper wire) takes a hot item only while it still has heat; a cold load is refused, counted, and goes to the nearest pile with room for all of it, else the dock. A hot need takes furnace sources only. A level-1 transporter can carry hot `crew_haul_speed x crew_heat_seconds` = 0.6 x 40 = 24 tiles (L3: 36); a farther need is posted but flagged "too far to arrive hot" in the Jobs view. Loads glow orange, fading with the heat. Code: `CrewHeat`, `CrewJobBoard.RefusedSink`, `CrewHauler.RefuseCold`.
 
 ## Trucks and the dock
 
@@ -203,10 +203,10 @@ Every `game_config` key that starts `crew_`, with the value in `Assets/Data/game
 | Key | Value | What it does |
 |---|---|---|
 | `crew_work_rate` | 2.0 | work per work unit on recipes and harvests (the sim's `workRate`; C10b) |
-| `crew_walk_speed` | 0.4 | tiles/s a site worker walks (promotion does not change it) |
-| `crew_haul_speed` | 0.2 | tiles/s a level-1 transporter walks |
+| `crew_walk_speed` | 1.0 | tiles/s a site worker walks (promotion does not change it) |
+| `crew_haul_speed` | 0.6 | tiles/s a level-1 transporter walks (owner 2026-12-09: walkers 0.4 -> 1.0, transporters 0.2 -> 0.6, cart 8 -> 3, heat 120 -> 40 s, so hauling and the hot range stay about the same) |
 | `crew_walk_bonus_per_level` | 0.25 | transporter walk speed +this share per level above 1 (L2 1.25x, L3 1.5x) |
-| `crew_cart_capacity` | 8 | items a level-1 transporter carries (cart = round(this x level units)) |
+| `crew_cart_capacity` | 3 | items a level-1 transporter carries (cart = round(this x level units)) |
 | `crew_buffer_units` | 5 | stock the job board keeps at a consumer: max(this, 2 x recipe qty) |
 
 **Trucks and the dock**
@@ -247,7 +247,7 @@ Every `game_config` key that starts `crew_`, with the value in `Assets/Data/game
 | `crew_build_work` | 30 | builder-seconds a new crew building takes to put up |
 | `crew_wear_rate` | 15 | condition points a built wearing building loses an hour (before research) |
 | `crew_maintain_rate` | 2 | condition points a level-1 builder repairs a minute |
-| `crew_heat_seconds` | 120 | s of heat a hot load picked up at a furnace starts with |
+| `crew_heat_seconds` | 40 | s of heat a hot load picked up at a furnace starts with |
 
 **Supply and the Dyson Sphere**
 
@@ -320,7 +320,7 @@ First guesses that the owner's playtest notes will settle. Do not treat them as 
 |---|---|
 | Preventive Maintenance prices | $5,000 / $8,000 / $20,000 (owner 2026-12-09, `MAINTENANCE_PRICES`) |
 | Entropy Surge rate | Kept (owner, 2026-12-09): the surge and the entropy ad pay `entropy / crew_prestige_conv` $ (at least $1): `AdService.CrewSurgeMoney` |
-| The heat numbers | `crew_heat_seconds` 120, `crew_walk_bonus_per_level` 0.25, `crew_haul_speed` 0.2 |
+| The heat numbers | `crew_heat_seconds` 40, `crew_walk_bonus_per_level` 0.25, `crew_haul_speed` 0.6 |
 | Lab goods timing | Auto starts at 20% of the research price plus 2 paydays (`crew_goods_start_at`); goods are 10% of the price (`crew_goods_share`) |
 | A vein tap counts as the first sale | Kept (owner, 2026-12-09): `crew_first_sale` is true once `Lifetime` > 0, so a base-vein tap ends the "first sale" step (`CrewTutorial.IsMet`) |
 
@@ -331,6 +331,7 @@ First guesses that the owner's playtest notes will settle. Do not treat them as 
 | Rules, payroll, hiring, `CrewConfig`, `CrewResult` | `Services/CrewRules.cs`, `Services/CrewService.cs`, `Services/CrewLedger.cs`, `Services/CrewPriorities.cs` | `CrewPayrollTests`, `CrewPriorityTests` |
 | Money | `Services/MoneyWallet.cs`, `Components/CrewMoney.cs`, `Gameplay/BaseFieldRules.cs`, `Gameplay/ManualFieldCollector.cs` | |
 | Workers on the map | `Crew/*` (`CrewNavHost`, `CrewFlowFields`, `CrewMoveSystem`, `CrewAgentRenderer`, `CrewComponents`), `Services/CrewAgentSync.cs`, `Services/CrewSpots.cs` | `CrewAgentTests`, `CrewSpikeTests` |
+| How workers and trucks look | `Crew/CrewBodies.cs` (the A+ figures, owner pick 2026-12-07, baked by `scripts/crew_workers/bake_workers.py` into `Resources/CrewBodies.bytes`: per role walk / work / confused flipbooks, transporters also carry; level-2 outfit for every level, promotion uniforms not drawn yet), `Crew/CrewAgentRenderer.cs` (picks loop and frame from the agent's state; the walk speeds up with the walk speed, at most 2.6 cycles a second; parked trucks are the dock concept's flatbed, `MetalBodies` `crew_truck`, in four slots across the dock's front, `TruckSpot`). The shader is `CrewInstanced` with `_VertexColor` 1 | `CrewLookTests` |
 | Job board, hauling, builders | `Services/CrewJobBoard.cs`, `Services/CrewHauler.cs`, `Services/CrewJobView.cs`, `Services/CrewBeltRules.cs` | `CrewHaulTests` |
 | Trucks, dock, supply | `Services/CrewTrucks.cs`, `Services/CrewSupply.cs`, `Gameplay/BaseBuildingRules.cs` | `CrewTruckTests`, `CrewAssemblyTests` |
 | Research goods, lab | `Services/CrewLab.cs`, `Services/ResearchDeliveries.cs` | `CrewLabTests` |

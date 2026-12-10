@@ -53,13 +53,23 @@ namespace MobileIdleBuilder
             s_Meshes = new Dictionary<string, Mesh>();
             s_Pivots = new Dictionary<string, Vector3>();
             s_Hot    = new HashSet<string>();
-            var asset = Resources.Load<TextAsset>("MetalBodies");
-            if (asset == null) { GameLogger.Warning("[MetalBodies] Resources/MetalBodies.bytes not found."); return; }
+            ReadFile("MetalBodies", s_Meshes, s_Pivots, s_Hot);
+        }
+
+        /// <summary>
+        /// Reads a baked mesh file in this format (Resources/<paramref name="resource"/>.bytes) into the dictionaries.
+        /// Also used for the crew workers (<see cref="CrewBodies"/>). <paramref name="readable"/> false frees the CPU copy.
+        /// </summary>
+        internal static void ReadFile(string resource, Dictionary<string, Mesh> meshes, Dictionary<string, Vector3> pivots,
+                                      HashSet<string> hotOut, bool readable = true)
+        {
+            var asset = Resources.Load<TextAsset>(resource);
+            if (asset == null) { GameLogger.Warning($"[MetalBodies] Resources/{resource}.bytes not found."); return; }
             using var r = new BinaryReader(new MemoryStream(asset.bytes));
             for (int left = r.ReadInt32(); left > 0; left--)
             {
                 string name = Encoding.ASCII.GetString(r.ReadBytes(r.ReadByte()));
-                s_Pivots[name] = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+                pivots[name] = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
                 int count = r.ReadInt32(), indices = r.ReadInt32();
                 bool big = r.ReadByte() != 0;
                 var pos  = new Vector3[count];
@@ -91,10 +101,11 @@ namespace MobileIdleBuilder
                 var b = mesh.bounds;
                 b.Expand(0.05f);   // the shader floats the superconductor's magnet
                 mesh.bounds = b;
-                mesh.UploadMeshData(markNoLongerReadable: false);
-                s_Meshes[name] = mesh;
-                if (hot) s_Hot.Add(name);
+                mesh.UploadMeshData(markNoLongerReadable: !readable);
+                meshes[name] = mesh;
+                if (hot) hotOut.Add(name);
             }
+            Resources.UnloadAsset(asset);
         }
     }
 }
