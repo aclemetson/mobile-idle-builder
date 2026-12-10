@@ -670,7 +670,7 @@ namespace MobileIdleBuilder
                 var worker = i < onBuilding.Count ? onBuilding[i] : null;
                 var row = _ui.Take<VisualElement>(_inspectorCrew, "crew-slot-" + i);
                 row.AddToClassList("crew-slot");
-                _ui.Label(row, "name", Loc.Ui("Slot {0}: {1}", i + 1, CrewText.SlotText(worker)), "recipe-inputs");
+                _ui.Label(row, "name", Loc.Ui("Slot {0}: {1}", i + 1, CrewText.SlotText(worker, crew.Roster)), "recipe-inputs");
                 var btn = _ui.Take<Button>(row, "unassign");
                 string text = worker != null ? Loc.Ui("Unassign") : Loc.Ui("Assign");
                 if (btn.text != text) btn.text = text;

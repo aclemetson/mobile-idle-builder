@@ -73,7 +73,7 @@ namespace MobileIdleBuilder
             {
                 var row = new Button();
                 row.AddToClassList("crew-picker__row");
-                var name = new Label(CrewText.RoleName(w.role) + " " + CrewText.LevelText(w.level));
+                var name = new Label(CrewText.WorkerName(crew.Roster, w));
                 name.AddToClassList("crew-picker__name");
                 string where = w.postPosKey >= 0 ? crew.NumberedNameAt(w.postPosKey) : null;
                 var status = new Label(CrewText.WorkStatus(where, w.postPosKey, w.striking));

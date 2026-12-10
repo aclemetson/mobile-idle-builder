@@ -282,21 +282,19 @@ namespace MobileIdleBuilder
             var transporters = new List<CrewWorkerSaveData>();
             foreach (var w in _svc.Roster) if (w.role == CrewRules.Transporter) transporters.Add(w);
             transporters.Sort((a, b) => a.id.CompareTo(b.id));
-            int n = 0;
             foreach (var w in transporters)
             {
-                n++;
                 var row = Row();
                 row.EnableInClassList("crew-worker--strike", w.striking);
                 var head = new VisualElement();
                 head.AddToClassList("crew-row-head");
-                head.Add(Text(Loc.Ui("Transporter #{0}", n) + " " + CrewText.LevelText(w.level), "upgrade-row-name"));
+                head.Add(Text(CrewText.WorkerName(_svc.Roster, w), "upgrade-row-name"));   // "Transporter #2 L1", as everywhere
                 if (w.striking) head.Add(Text(Loc.Ui("On strike"), "upgrade-row-desc"));
                 row.Add(head);
                 BuildRoute(row, w);
                 _routesList.Add(row);
             }
-            if (n == 0) _routesList.Add(Hint(Loc.Ui("No transporters hired yet. Hire one on the Crew tab.")));
+            if (transporters.Count == 0) _routesList.Add(Hint(Loc.Ui("No transporters hired yet. Hire one on the Crew tab.")));
             _routesList.scrollOffset = offset;
         }
 
@@ -332,7 +330,7 @@ namespace MobileIdleBuilder
             row.EnableInClassList("crew-worker--strike", w.striking);
             var head = new VisualElement();
             head.AddToClassList("crew-row-head");
-            head.Add(Text(CrewText.RoleName(w.role) + " " + CrewText.LevelText(w.level), "upgrade-row-name"));
+            head.Add(Text(CrewText.WorkerName(_svc.Roster, w), "upgrade-row-name"));
             head.Add(Text(w.striking ? Loc.Ui("On strike") : MoneyFormat.Format(CrewRules.Salary(cfg, w.role, w.level)) + Loc.Ui("/min"),
                           "upgrade-row-desc"));
             row.Add(head);

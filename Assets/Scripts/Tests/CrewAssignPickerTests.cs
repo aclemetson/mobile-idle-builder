@@ -48,6 +48,16 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void TwoWorkersOfARole_HaveDifferentNumbers()
+        {
+            var roster = new List<CrewWorkerSaveData> { W(1, "miner", -1), W(2, "smelter", -1), W(4, "miner", There) };
+            Assert.AreEqual("Miner #1 L1", CrewText.WorkerName(roster, roster[0]));
+            Assert.AreEqual("Miner #2 L1", CrewText.WorkerName(roster, roster[2]));
+            Assert.AreEqual(1, CrewText.NumberInRole(roster, roster[1]), "numbered within its own role");
+            Assert.AreEqual("Miner #2 L1", CrewText.SlotText(roster[2], roster));
+        }
+
+        [Test]
         public void TheHud_HasThePicker()
         {
             var tree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/GameHUD.uxml");

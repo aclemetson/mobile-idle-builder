@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Globalization;
 
 namespace MobileIdleBuilder
@@ -245,10 +246,29 @@ namespace MobileIdleBuilder
         /// <summary>What the two modes mean, under the toggle.</summary>
         public static string BuilderModeHint => Loc.Ui("Build: put up new sites, and keep buildings up when there are none. Maintain: always keep buildings up.");
 
-        /// <summary>One slot line: "Miner L2" with its work, or "empty".</summary>
-        public static string SlotText(CrewWorkerSaveData w) =>
-            w == null ? Loc.Ui("empty")
-                      : w.striking ? Loc.Ui("{0} {1} (on strike)", RoleName(w.role), LevelText(w.level))
-                                   : Loc.Ui("{0} {1}", RoleName(w.role), LevelText(w.level));
+        /// <summary>One slot line: "Miner #2 L2" (just "Miner L2" without the roster), or "empty".</summary>
+        public static string SlotText(CrewWorkerSaveData w, IReadOnlyList<CrewWorkerSaveData> roster = null)
+        {
+            if (w == null) return Loc.Ui("empty");
+            string name = roster != null ? WorkerName(roster, w) : Loc.Ui("{0} {1}", RoleName(w.role), LevelText(w.level));
+            return w.striking ? Loc.Ui("{0} (on strike)", name) : name;
+        }
+
+        /// <summary>
+        /// A worker's number within its role, 1-based in hire order (ids rise with each hire), so two miners read
+        /// "Miner #1" and "Miner #2" (owner 2026-12-10: two "Miner L1" rows looked the same). Renumbers after a firing.
+        /// </summary>
+        public static int NumberInRole(IReadOnlyList<CrewWorkerSaveData> roster, CrewWorkerSaveData w)
+        {
+            if (roster == null || w == null) return 0;
+            int n = 0;
+            foreach (var o in roster)
+                if (o != null && o.role == w.role && o.id <= w.id) n++;
+            return n;
+        }
+
+        /// <summary>"Miner #2 L1": the role, its number within the role, and its level.</summary>
+        public static string WorkerName(IReadOnlyList<CrewWorkerSaveData> roster, CrewWorkerSaveData w) =>
+            Loc.Ui("{0} #{1}", RoleName(w.role), NumberInRole(roster, w)) + " " + LevelText(w.level);
     }
 }
