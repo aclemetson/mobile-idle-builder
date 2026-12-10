@@ -465,9 +465,15 @@ namespace MobileIdleBuilder
             var grid = new VisualElement();
             grid.AddToClassList("crew-route-grid");
             int current = _routePickUp ? w.routeFrom : w.routeTo;
-            grid.Add(RouteTile(id, CrewRoutes.Any, Loc.Ui("Any"), null, current == CrewRoutes.Any));
+            grid.Add(RouteTile(id, CrewRoutes.Any, Loc.Ui("Any"), null, current == CrewRoutes.Any, null));
+            var world = Unity.Entities.World.DefaultGameObjectInjectionWorld;
             foreach (var c in _svc.RouteChoices(_routePickUp))
-                grid.Add(RouteTile(id, c.Key, c.Name, c.Building != null ? c.Building.icon : null, current == c.Key));
+            {
+                // Under the name, what it harvests or makes ("Coal", "Pig Iron"), so two harvesters tell apart (owner 2026-12-10).
+                string item = world != null && world.IsCreated
+                    ? string.Join(", ", HUDBuildingInspectorSubController.OutputNames(world.EntityManager, c.Entity)) : null;
+                grid.Add(RouteTile(id, c.Key, c.Name, c.Building != null ? c.Building.icon : null, current == c.Key, item));
+            }
             row.Add(grid);
         }
 
@@ -486,7 +492,7 @@ namespace MobileIdleBuilder
             return b;
         }
 
-        Button RouteTile(int id, int key, string name, Sprite icon, bool on)
+        Button RouteTile(int id, int key, string name, Sprite icon, bool on, string item)
         {
             var tile = new Button { text = "" };
             tile.AddToClassList("crew-route-tile");
@@ -494,6 +500,7 @@ namespace MobileIdleBuilder
             var img = icon != null ? HudText.MakeItemIcon(icon, "crew-route-icon") : null;
             if (img != null) tile.Add(img);
             tile.Add(Text(name, "crew-route-name"));
+            if (!string.IsNullOrEmpty(item)) tile.Add(Text(item, "crew-route-item"));
             bool pickUp = _routePickUp;
             ListTapRouter.Register(_routesList, tile, () =>
             {

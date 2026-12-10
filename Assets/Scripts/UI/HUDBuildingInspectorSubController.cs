@@ -2526,20 +2526,33 @@ namespace MobileIdleBuilder
         /// "Carbon → 3He"), so a building with a fixed recipe shows it too. Empty when no recipe is set or the
         /// building makes nothing. In Chemistry it is the reaction in formulas instead (<see cref="ChemSubtitle"/>).
         /// </summary>
+        /// <summary>
+        /// What a building puts out, each item once: the harvested item for a harvester, the recipe's products for a crafter.
+        /// Empty with no output (or a crafter with no recipe yet).
+        /// </summary>
+        internal static List<string> OutputNames(EntityManager em, Entity entity)
+        {
+            var names = new List<string>();
+            if (entity == Entity.Null || !em.Exists(entity) || !em.HasBuffer<RecipeOutputSlot>(entity)) return names;
+            if (em.HasComponent<RecipeProcessData>(entity) && em.GetComponentData<RecipeProcessData>(entity).RecipeID < 0
+                && !em.HasComponent<CollectorData>(entity))
+                return names;
+            var outs = em.GetBuffer<RecipeOutputSlot>(entity, isReadOnly: true);
+            for (int i = 0; i < outs.Length; i++)
+            {
+                string name = ItemName(outs[i].ItemID);
+                if (!string.IsNullOrEmpty(name) && !names.Contains(name)) names.Add(name);
+            }
+            return names;
+        }
+
         internal static string ProductsSubtitle(EntityManager em, Entity entity, bool chemistry = false)
         {
             if (chemistry) return ChemSubtitle(em, entity);
             if (em.HasComponent<RecipeProcessData>(entity) && em.GetComponentData<RecipeProcessData>(entity).RecipeID < 0
                 && !em.HasComponent<CollectorData>(entity))
                 return "";
-            if (!em.HasBuffer<RecipeOutputSlot>(entity)) return "";
-            var outs  = em.GetBuffer<RecipeOutputSlot>(entity, isReadOnly: true);
-            var names = new List<string>(outs.Length);
-            for (int i = 0; i < outs.Length; i++)
-            {
-                string name = ItemName(outs[i].ItemID);
-                if (!names.Contains(name)) names.Add(name);
-            }
+            var names = OutputNames(em, entity);
             if (names.Count == 0) return "";
 
             // Then what it takes, in the picker's short form: "Worm → 2Org".

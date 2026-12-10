@@ -1456,6 +1456,7 @@ namespace MobileIdleBuilder
             public int Key;
             public string Name;
             public BuildingSO Building;
+            public Entity Entity;   // for what it harvests or makes (the route tile's subtitle)
         }
 
         /// <summary>
@@ -1473,7 +1474,7 @@ namespace MobileIdleBuilder
                 if (pickUp ? !CrewRoutes.CanPickUpFrom(b) : !CrewRoutes.CanDeliverTo(b)) continue;
                 var so = BuildingOf(em.GetComponentData<BuildingData>(hb.Entity).BuildingType);
                 if (so == null || !CrewNames.Named(so.id)) continue;
-                list.Add(new RouteChoice { Key = b.Key, Name = NameOf(so, b.Key), Building = so });
+                list.Add(new RouteChoice { Key = b.Key, Name = NameOf(so, b.Key), Building = so, Entity = hb.Entity });
             }
             return list;
         }

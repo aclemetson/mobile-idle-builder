@@ -3273,8 +3273,8 @@
 }
 
 .crew-route-tile {
-    width: 96px;
-    min-height: 72px;
+    width: 156px;   /* "Metal Harvester 12" on one line (owner 2026-12-10: names wrapped at 96px) */
+    min-height: 84px;
     margin: 0 var(--spacing-xs) var(--spacing-xs) 0;
     padding: var(--spacing-xs);
     align-items: center;
@@ -3295,6 +3295,14 @@
     color: var(--color-text-primary);
     white-space: normal;
     -unity-text-align: middle-center;
+}
+
+.crew-route-item {
+    font-size: var(--font-size-sm);
+    color: var(--color-primary);
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin-top: 2px;
 }
 
 .crew-route--on {
