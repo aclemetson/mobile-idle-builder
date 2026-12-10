@@ -659,13 +659,16 @@
                     <ui:ScrollView name="inspector-static" class="inspector-scroll inspector-pane inspector-static"
                                    vertical-scroller-visibility="Auto"
                                    horizontal-scroller-visibility="Hidden" />
-                    <ui:ScrollView name="inspector-recipes" class="inspector-scroll inspector-pane inspector-scroll--recipes"
+                    <ui:ScrollView name="inspector-recipes" class="inspector-scroll inspector-pane inspector-grid inspector-scroll--recipes"
                                    vertical-scroller-visibility="Auto"
                                    horizontal-scroller-visibility="Hidden" />
-                    <ui:ScrollView name="inspector-loop" class="inspector-scroll inspector-pane inspector-scroll--loop"
+                    <ui:ScrollView name="inspector-loop" class="inspector-scroll inspector-pane inspector-grid inspector-scroll--loop"
                                    vertical-scroller-visibility="Auto"
                                    horizontal-scroller-visibility="Hidden" />
-                    <ui:ScrollView name="inspector-upgrades" class="inspector-scroll inspector-pane inspector-scroll--upgrades"
+                    <ui:ScrollView name="inspector-crew" class="inspector-scroll inspector-pane inspector-scroll--crew"
+                                   vertical-scroller-visibility="Auto"
+                                   horizontal-scroller-visibility="Hidden" />
+                    <ui:ScrollView name="inspector-upgrades" class="inspector-scroll inspector-pane inspector-grid inspector-scroll--upgrades"
                                    vertical-scroller-visibility="Auto"
                                    horizontal-scroller-visibility="Hidden" />
                     <ui:ScrollView name="inspector-info" class="inspector-scroll inspector-pane inspector-info"

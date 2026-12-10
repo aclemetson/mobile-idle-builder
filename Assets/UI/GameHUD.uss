@@ -909,6 +909,257 @@
     min-height: 0;
 }
 
+/* ---- Building card content (mockup styling, 2026-12-10) ---- */
+
+/* Status: "Making Proton" over the progress bar. */
+.inspector-doing {
+    font-size: var(--font-size-md);
+    -unity-font-style: bold;
+    color: var(--color-text-primary);
+    margin: 0 0 2px 0;
+    padding: 0;
+    white-space: normal;
+}
+
+/* In -> Out: two raised boxes with an arrow between. */
+.inspector-io {
+    flex-direction: row;
+    align-items: stretch;
+    margin-top: var(--spacing-sm);
+}
+
+.inspector-io__box {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background-color: var(--color-surface-raised);
+}
+
+.inspector-io__arrow {
+    -unity-text-align: middle-center;
+    font-size: var(--font-size-lg);
+    color: var(--color-primary);
+    margin: 0 6px;
+    padding: 0;
+}
+
+.inspector-io__title {
+    font-size: var(--font-size-sm);
+    letter-spacing: 1px;
+    color: var(--color-text-secondary);
+    margin: 0 0 4px 0;
+    padding: 0;
+}
+
+.inspector-io__row {
+    flex-direction: row;
+    align-items: center;
+    min-height: 26px;
+}
+
+.inspector-io__row--empty {
+    opacity: 0.45;
+}
+
+.inspector-io__name {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+    margin: 0 0 0 4px;
+    padding: 0;
+}
+
+.inspector-io__count {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    margin: 0 0 0 4px;
+    padding: 0;
+}
+
+/* Tiles: Status shows up to three in a row; Info's facts wrap two to a row. */
+.inspector-tiles {
+    flex-direction: row;
+    margin-top: var(--spacing-sm);
+}
+
+.inspector-facts {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-bottom: var(--spacing-xs);
+}
+
+.inspector-tile-base {
+    padding: 6px 10px;
+    border-radius: 10px;
+    background-color: var(--color-surface-raised);
+}
+
+.inspector-tile {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+    margin-right: 6px;
+}
+
+.inspector-fact {
+    width: 48%;
+    margin: 0 2% 6px 0;
+}
+
+.inspector-tile__label {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    margin: 0;
+    padding: 0;
+}
+
+.inspector-tile__value {
+    font-size: var(--font-size-md);
+    -unity-font-style: bold;
+    color: var(--color-text-primary);
+    margin: 0;
+    padding: 0;
+    white-space: normal;
+}
+
+/* Recipe, Loop and Upgrades lay their cards out three to a row; anything else in the pane (hints, headers,
+   status lines, manager rows) keeps the full width. */
+.inspector-grid .unity-scroll-view__content-container {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: stretch;
+}
+
+.inspector-grid .unity-scroll-view__content-container > * {
+    width: 100%;
+}
+
+.inspector-grid .unity-scroll-view__content-container > .inspector-card {
+    width: 32%;
+    margin: 0 1.3% 8px 0;
+}
+
+.inspector-hint {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    white-space: normal;
+    margin: 0 0 var(--spacing-xs) 0;
+    padding: 0;
+}
+
+/* Recipe card: icon on top, name, inputs (or the Chemistry equation). The set recipe is outlined. */
+.inspector-recipe-card {
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 96px;
+    padding: 8px 4px;
+    border-radius: 12px;
+    background-color: var(--color-surface-raised);
+    border-color: var(--color-border);
+    white-space: normal;
+}
+
+.inspector-recipe-card--set {
+    border-color: var(--color-primary);
+    border-width: 2px;
+    background-color: rgba(0, 229, 255, 0.12);
+}
+
+.inspector-recipe-card > .inspector-recipe-card__icon {
+    width: 36px;
+    height: 36px;
+    margin: 0 0 4px 0;
+}
+
+.inspector-recipe-card__name {
+    font-size: var(--font-size-md);
+    -unity-font-style: bold;
+    color: var(--color-text-primary);
+    -unity-text-align: middle-center;
+    white-space: normal;
+    margin: 0;
+    padding: 0;
+}
+
+.inspector-recipe-card__sub {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    -unity-text-align: middle-center;
+    white-space: normal;
+    margin: 2px 0 0 0;
+    padding: 0;
+}
+
+/* Loop cycle buttons: same card shape, text only. */
+.inspector-scroll--loop .craft-btn.inspector-card {
+    min-height: 64px;
+    white-space: normal;
+    border-radius: 12px;
+}
+
+/* Upgrade card: name, level, effect, then the price as the buy button. Scoped: .upgrade-row is shared with
+   other panels. */
+.inspector-upgrade-card {
+    flex-direction: column;
+    padding: 10px;
+    border-radius: 12px;
+    background-color: var(--color-surface-raised);
+    border-width: 1px;
+    border-color: var(--color-border);
+}
+
+.inspector-upgrade-card > .upgrade-row-header {
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.inspector-upgrade-card .upgrade-row-name {
+    font-size: var(--font-size-md);
+    -unity-font-style: bold;
+    white-space: normal;
+}
+
+.inspector-upgrade-card > .upgrade-row-desc {
+    flex-grow: 1;
+    white-space: normal;
+    min-height: 36px;
+}
+
+.inspector-upgrade-card > .upgrade-row-footer {
+    justify-content: center;
+}
+
+.inspector-upgrade-card .upgrade-row-footer > .craft-btn {
+    flex-grow: 1;
+    height: 40px;
+    margin: 0;
+    -unity-font-style: bold;
+    background-color: var(--color-primary);
+    color: var(--color-background);
+}
+
+.inspector-upgrade-card .upgrade-row-footer > .craft-btn:disabled {
+    background-color: rgba(84, 110, 122, 0.10);
+    color: var(--color-text-secondary);
+}
+
+.inspector-upgrade-card .upgrade-row-footer > .inspector-upgrade-card__buy--short:disabled {
+    color: var(--color-danger);
+}
+
+/* The narrow power card keeps its cards one to a row. */
+.output-selector--power .inspector-grid .unity-scroll-view__content-container > .inspector-card {
+    width: 100%;
+    margin-right: 0;
+}
+
 /* The building's description, first on the Info tab. */
 .inspector-description {
     white-space: normal;
@@ -2497,23 +2748,29 @@
     padding: 0;
 }
 
-.inspector-empty-btn {
-    width: 32px;
-    height: 32px;
-    margin: 0;
-    padding: 0;
-    border-radius: 6px;
-    background-color: rgba(255, 255, 255, 0.06);
-    border-width: 1px;
-    border-color: var(--color-border);
-    color: var(--color-primary);
+/* "Empty input" / "Empty output" at the foot of Status (mockup): two equal text buttons, 44px tall. */
+.inspector-empties {
+    flex-direction: row;
+    margin-top: var(--spacing-sm);
 }
 
-.inspector-empty-btn > .glyph-icon { width: 18px; height: 18px; }
+.inspector-empty-btn {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 44px;
+    margin: 0 4px 0 0;
+    padding: 0;
+    border-radius: 10px;
+    background-color: var(--color-surface-raised);
+    border-width: 1px;
+    border-color: var(--color-border);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-sm);
+}
 
 .inspector-empty-btn:disabled {
     color: var(--color-text-secondary);
-    opacity: 0.4;
+    opacity: 0.45;
 }
 
 /* Detail rows on the Info tab reuse .recipe-inputs (secondary text), which read too dim there. */

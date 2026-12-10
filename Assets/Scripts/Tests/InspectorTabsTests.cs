@@ -11,21 +11,29 @@ namespace MobileIdleBuilder.Tests
         public void OnlyTabsWithContentShow_InTheFixedOrder()
         {
             CollectionAssert.AreEqual(new[] { Tab.Status, Tab.Recipe, Tab.Upgrades, Tab.Info },
-                InspectorTabs.Visible(status: true, recipe: true, loop: false, upgrades: true, info: true));
+                InspectorTabs.Visible(status: true, recipe: true, loop: false, crew: false, upgrades: true, info: true));
             CollectionAssert.AreEqual(new[] { Tab.Status, Tab.Loop, Tab.Info },
-                InspectorTabs.Visible(status: true, recipe: false, loop: true, upgrades: false, info: true), "a Storage");
+                InspectorTabs.Visible(status: true, recipe: false, loop: true, crew: false, upgrades: false, info: true), "a Storage");
+        }
+
+        [Test]
+        public void ACrewWorldBuilding_HasItsCrewTabBeforeUpgrades()
+        {
+            CollectionAssert.AreEqual(new[] { Tab.Status, Tab.Recipe, Tab.Crew, Tab.Upgrades, Tab.Info },
+                InspectorTabs.Visible(status: true, recipe: true, loop: false, crew: true, upgrades: true, info: true));
+            Assert.AreEqual("Crew", InspectorTabs.Label(Tab.Crew, storage: false));
         }
 
         [Test]
         public void AnEmptyCard_StillHasItsStatusTab()
         {
-            CollectionAssert.AreEqual(new[] { Tab.Status }, InspectorTabs.Visible(false, false, false, false, false));
+            CollectionAssert.AreEqual(new[] { Tab.Status }, InspectorTabs.Visible(false, false, false, false, false, false));
         }
 
         [Test]
         public void AHiddenTab_FallsBackToTheFirstShown()
         {
-            var storage = InspectorTabs.Visible(true, false, true, false, true);
+            var storage = InspectorTabs.Visible(true, false, true, false, false, true);
             Assert.AreEqual(Tab.Loop, InspectorTabs.Resolve(Tab.Loop, storage));
             Assert.AreEqual(Tab.Status, InspectorTabs.Resolve(Tab.Recipe, storage), "a Storage has no Recipe tab");
             Assert.AreEqual(Tab.Upgrades, InspectorTabs.Resolve(Tab.Status, new[] { Tab.Upgrades, Tab.Info }));

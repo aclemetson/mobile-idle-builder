@@ -20,6 +20,7 @@ namespace MobileIdleBuilder
         private ScrollView    _inspectorStatic;    // Status: progress, buffers, power, feeding, stream stack, evolving
         private ScrollView    _inspectorRecipes;   // Recipe: the recipe picker (and a harvester's field recipes)
         private ScrollView    _inspectorLoop;      // Loop / Filter: a Storage's cycles, a filter's outputs
+        private ScrollView    _inspectorCrew;      // Crew: the crew world's jobs, slots, sites, docks, plants, hauling
         private ScrollView    _inspectorUpgrades;  // Upgrades: speed / storage / input, stacks, merges, managers
         private ScrollView    _inspectorInfo;      // Info: description, Active, Cell, Produces, values
         private VisualElement _inspectorTabBar;
@@ -163,6 +164,7 @@ namespace MobileIdleBuilder
             _inspectorStatic        = root.Q<ScrollView>("inspector-static");
             _inspectorRecipes       = root.Q<ScrollView>("inspector-recipes");
             _inspectorLoop          = root.Q<ScrollView>("inspector-loop");
+            _inspectorCrew          = root.Q<ScrollView>("inspector-crew");
             _inspectorUpgrades      = root.Q<ScrollView>("inspector-upgrades");
             _inspectorInfo          = root.Q<ScrollView>("inspector-info");
             _inspectorTabBar        = root.Q("inspector-tabs");
@@ -248,12 +250,12 @@ namespace MobileIdleBuilder
         private void RefreshInspectorContent()
         {
             if (_inspectorStatic == null || _inspectorRecipes == null || _inspectorUpgrades == null
-                || _inspectorLoop == null || _inspectorInfo == null || !_ecsReady) return;
+                || _inspectorLoop == null || _inspectorCrew == null || _inspectorInfo == null || !_ecsReady) return;
             if (_inspectorEntity == Entity.Null) return;
             if (!_em.Exists(_inspectorEntity)) { HideBuildingInspector(); return; }
 
             // The build below asks _ui for each element; End drops whatever it no longer asked for.
-            _ui.Begin(_inspectorStatic, _inspectorInfo, _inspectorRecipes, _inspectorLoop, _inspectorUpgrades);
+            _ui.Begin(_inspectorStatic, _inspectorInfo, _inspectorRecipes, _inspectorLoop, _inspectorCrew, _inspectorUpgrades);
             _craftProgressFill = null; // re-taken below if this building crafts
             try { BuildInspectorContent(); }
             finally { _ui.End(); }
@@ -307,10 +309,17 @@ namespace MobileIdleBuilder
             }
             SetPowerCardCompact(false);
 
-            if (hasBuildingData)
-                AddInspectorRow(_inspectorInfo, buildingData.IsActive ? Loc.Ui("Active: Yes") : Loc.Ui("Active: No"));
+            // Info: the building's facts as tiles (mockup), then its value lines.
+            var facts = _ui.Take<VisualElement>(_inspectorInfo, "facts");
+            facts.AddToClassList("inspector-facts");
             if (buildingCellX >= 0)
-                AddInspectorRow(_inspectorInfo, Loc.Ui("Cell: ({0}, {1})", buildingCellX, buildingCellY));
+                AddTile(facts, "cell", Loc.Ui("Position"), $"{buildingCellX}, {buildingCellY}", "inspector-fact");
+            // Status: up to three tiles under the In -> Out boxes (filled below the buffers).
+            var tiles = new List<(string key, string label, string value)>(3);
+            if (hasBuildingData && _em.HasComponent<RecipeProcessData>(_inspectorEntity))
+                tiles.Add(("state", Loc.Ui("State"),
+                           _em.HasComponent<InputOff>(_inspectorEntity) ? Loc.Ui("Off")
+                           : buildingData.IsActive ? Loc.Ui("Running") : Loc.Ui("Idle")));
 
             // Crafter creation timer: live progress toward the next output cycle. Harvesters run on
             // their collector timer instead (RecipeProcessData never advances for them), so their bar
@@ -321,7 +330,12 @@ namespace MobileIdleBuilder
                 var rp = _em.GetComponentData<RecipeProcessData>(_inspectorEntity);
                 if (rp.CraftTime > 0f && rp.RecipeID >= 0)   // no recipe yet: nothing is crafting
                 {
+                    if (FirstOutputName() is { } made) AddDoingLine(Loc.Ui("Making {0}", made));
                     _craftProgressFill = AddCraftProgressBar(_inspectorStatic, rp);
+                    tiles.Add(("time", Loc.Ui("Craft time"), Loc.Ui("{0:0.#}s", rp.CraftTime)));
+                    if (_em.HasComponent<PowerStatus>(_inspectorEntity))
+                        tiles.Add(("power", Loc.Ui("Power"),
+                                   Loc.Ui("{0}%", Mathf.RoundToInt(_em.GetComponentData<PowerStatus>(_inspectorEntity).ThrottleRatio * 100f))));
                 }
             }
 
@@ -330,9 +344,10 @@ namespace MobileIdleBuilder
                 var col    = _em.GetComponentData<CollectorData>(_inspectorEntity);
                 float rate = col.OutputRate > 0f ? col.OutputRate : 1f;
                 float next = Mathf.Max(0f, (1f / rate) - col.Timer);
+                if (FirstOutputName() is { } got) AddDoingLine(Loc.Ui("Collecting {0}", got));
                 _craftProgressFill = AddProgressBar(_inspectorStatic, CollectorFraction(col));
-                AddInspectorRow(_inspectorInfo, Loc.Ui("—— Collector ——"));
-                AddInspectorRow(_inspectorInfo, Loc.Ui("Output rate: {0:F1} /s", col.OutputRate));
+                tiles.Add(("rate", Loc.Ui("Rate"), Loc.Ui("{0:F1} /s", col.OutputRate)));
+                tiles.Add(("next", Loc.Ui("Next item"), Loc.Ui("{0:F1}s", next)));
                 // The crew world earns from trucks, not from what a building makes: no value rows there (owner 2026-12-09).
                 if (ShowsValueRows(CrewLive) && _em.HasBuffer<RecipeOutputSlot>(_inspectorEntity))
                 {
@@ -348,7 +363,6 @@ namespace MobileIdleBuilder
                                                          cOutMult, cSpeed)));
                     }
                 }
-                AddInspectorRow(_inspectorInfo, Loc.Ui("Next item in: {0:F2}s", next));
             }
 
             // Buffers: one line of item chips, IN then OUT, each with a small "empty to inventory" button.
@@ -387,31 +401,53 @@ namespace MobileIdleBuilder
             }
             bool showOut = _em.HasBuffer<BuildingOutputSlot>(_inspectorEntity) && !_em.HasComponent<AtpSource>(_inspectorEntity);
 
+            // In -> Out (mockup): a raised box per side, one row per item the recipe expects (x0 when absent, so the
+            // layout holds still), an arrow between; then the tiles, then the two Empty buttons, always present and
+            // disabled when there is nothing to empty.
+            bool inHas = false, outHas = false;
             if (showIn || showOut)
             {
-                var bufferLine = _ui.Take<VisualElement>(_inspectorStatic, "buffer-line");
-                bufferLine.AddToClassList("inspector-buffers");
+                var io = _ui.Take<VisualElement>(_inspectorStatic, "io");
+                io.AddToClassList("inspector-io");
 
                 if (showIn)
                 {
                     var buf      = _em.GetBuffer<BuildingInputSlot>(_inspectorEntity, isReadOnly: true);
                     var contents = new List<(int itemId, int quantity)>(buf.Length);
                     for (int i = 0; i < buf.Length; i++) contents.Add((buf[i].ItemID, buf[i].Quantity));
-                    var captured = _inspectorEntity;
-                    MakeBufferGroup(bufferLine, "in", Loc.Ui("IN"), StableBufferRows(expectedIn, contents), contents.Count > 0,
-                        () => { if (EmptyInputToInventory(captured)) _hud?.ShowNotification("📥", EmptiedMessage(input: true)); });
+                    inHas = contents.Count > 0;
+                    MakeIoBox(io, "in", Loc.Ui("IN"), StableBufferRows(expectedIn, contents));
                 }
-
+                if (showIn && showOut)
+                    _ui.Label(io, "arrow", "→", "inspector-io__arrow").pickingMode = PickingMode.Ignore;
                 if (showOut)
                 {
                     var buf      = _em.GetBuffer<BuildingOutputSlot>(_inspectorEntity, isReadOnly: true);
                     var contents = new List<(int itemId, int quantity)>(buf.Length);
                     for (int i = 0; i < buf.Length; i++) contents.Add((buf[i].ItemID, buf[i].Quantity));
-                    var captured = _inspectorEntity;
-                    MakeBufferGroup(bufferLine, "out", Loc.Ui("OUT"), StableBufferRows(RecipeOutputIds(_inspectorEntity), contents),
-                        contents.Count > 0,
-                        () => { if (EmptyOutputToInventory(captured)) _hud?.ShowNotification("📦", EmptiedMessage(input: false)); });
+                    outHas = contents.Count > 0;
+                    MakeIoBox(io, "out", Loc.Ui("OUT"), StableBufferRows(RecipeOutputIds(_inspectorEntity), contents));
                 }
+            }
+
+            if (tiles.Count > 0)
+            {
+                var row = _ui.Take<VisualElement>(_inspectorStatic, "tiles");
+                row.AddToClassList("inspector-tiles");
+                foreach (var (key, label, value) in tiles) AddTile(row, key, label, value, "inspector-tile");
+            }
+
+            if (showIn || showOut)
+            {
+                var empties = _ui.Take<VisualElement>(_inspectorStatic, "empties");
+                empties.AddToClassList("inspector-empties");
+                var captured = _inspectorEntity;
+                if (showIn)
+                    MakeEmptyButton(empties, "empty-in", Loc.Ui("Empty input"), inHas,
+                        () => { if (EmptyInputToInventory(captured)) _hud?.ShowNotification("📥", EmptiedMessage(input: true)); });
+                if (showOut)
+                    MakeEmptyButton(empties, "empty-out", Loc.Ui("Empty output"), outHas,
+                        () => { if (EmptyOutputToInventory(captured)) _hud?.ShowNotification("📦", EmptiedMessage(input: false)); });
             }
 
             if (_em.HasBuffer<RecipeOutputSlot>(_inspectorEntity))
@@ -419,9 +455,8 @@ namespace MobileIdleBuilder
                 var buf = _em.GetBuffer<RecipeOutputSlot>(_inspectorEntity, isReadOnly: true);
                 if (buf.Length > 0)
                 {
-                    AddInspectorRow(_inspectorInfo, Loc.Ui("—— Produces ——"));
                     for (int i = 0; i < buf.Length; i++)
-                        AddInspectorRow(_inspectorInfo, $"  {ItemName(buf[i].ItemID)}  ×  {buf[i].Quantity}");
+                        AddTile(facts, "makes", Loc.Ui("Makes"), $"{ItemName(buf[i].ItemID)} ×{buf[i].Quantity}", "inspector-fact");
 
                     // Three fixed rows for a crafter with a recipe (stable across rebuilds).
                     if (!isCollector && hasBuildingData && _em.HasComponent<RecipeProcessData>(_inspectorEntity)
@@ -512,7 +547,7 @@ namespace MobileIdleBuilder
 
                     if (available.Count > 1)
                     {
-                        AddInspectorRow(_inspectorRecipes, Loc.Ui("—— Set Recipe ——"));
+                        _ui.Label(_inspectorRecipes, "hint", Loc.Ui("Pick what it makes."), "inspector-hint");
                         foreach (var r in available)
                         {
                             var captured = r;
@@ -566,10 +601,10 @@ namespace MobileIdleBuilder
             if (!crew.TryFindBuilding(cellX, cellY, out var found)) return;
             var cfg = crew.Config;
 
-            AddInspectorRow(_inspectorRecipes, Loc.Ui("—— Crew ——"));
+            AddInspectorRow(_inspectorCrew, Loc.Ui("—— Crew ——"));
             if (so.id == CrewService.QuartersId)
             {
-                AddInspectorRow(_inspectorRecipes, Loc.Ui("Beds: {0} here, {1} in all, {2} in use.", cfg.BedsPerQuarters, crew.Beds, crew.Roster.Count));
+                AddInspectorRow(_inspectorCrew, Loc.Ui("Beds: {0} here, {1} in all, {2} in use.", cfg.BedsPerQuarters, crew.Beds, crew.Roster.Count));
                 return;
             }
             if (so.id == CrewService.PileId)
@@ -590,7 +625,7 @@ namespace MobileIdleBuilder
             bool isPlant = so.id == CrewService.PlantId;
             if (so.id == CrewService.PoleId)
             {
-                AddInspectorRow(_inspectorRecipes, Loc.Ui("Carries power from the plants to the buildings around it."));
+                AddInspectorRow(_inspectorCrew, Loc.Ui("Carries power from the plants to the buildings around it."));
                 return;
             }
             if (!isPlant && !_em.HasComponent<RecipeProcessData>(_inspectorEntity) && !_em.HasComponent<CollectorData>(_inspectorEntity)) return;
@@ -603,8 +638,8 @@ namespace MobileIdleBuilder
             AddConditionRows(crew, posKey);   // C6c: how worn it is, and the builders' Build / Maintain toggle
             if (crew.TryGetHotNeed(posKey, out string hotItems, out int refusedCold))   // C7: the Rolling Mill only works hot metal
             {
-                AddInspectorRow(_inspectorRecipes, CrewText.NeedsHotText(hotItems));
-                AddInspectorRow(_inspectorRecipes, CrewText.RefusedColdText(refusedCold));
+                AddInspectorRow(_inspectorCrew, CrewText.NeedsHotText(hotItems));
+                AddInspectorRow(_inspectorCrew, CrewText.RefusedColdText(refusedCold));
             }
             string role = found.Role;
             var onBuilding = new List<CrewWorkerSaveData>();
@@ -612,13 +647,13 @@ namespace MobileIdleBuilder
             foreach (var w in crew.Roster)
                 if (w.postPosKey == posKey) { onBuilding.Add(w); strikers |= w.striking; }
 
-            AddInspectorRow(_inspectorRecipes, CrewText.NeededRole(role));
+            AddInspectorRow(_inspectorCrew, CrewText.NeededRole(role));
             if (!isPlant)
             {
-                AddInspectorRow(_inspectorRecipes, Loc.Ui("Work: {0}", CrewText.WorkText(CrewRules.WorkUnits(cfg, onBuilding, role), role, strikers)));
+                AddInspectorRow(_inspectorCrew, Loc.Ui("Work: {0}", CrewText.WorkText(CrewRules.WorkUnits(cfg, onBuilding, role), role, strikers)));
                 // C6a: a building that needs power says what it draws and what its network gives it ("power 64%" or "no power").
                 if (crew.TryGetBuildingPower(posKey, out var bp))
-                    AddInspectorRow(_inspectorRecipes, CrewText.BuildingPowerText(bp.Class, bp.OnNetwork, bp.Ratio, bp.Draw));
+                    AddInspectorRow(_inspectorCrew, CrewText.BuildingPowerText(bp.Class, bp.OnNetwork, bp.Ratio, bp.Draw));
             }
 
             if (!isDock) AddPriorityToggle(crew, posKey);   // the dock is always Normal
@@ -626,7 +661,7 @@ namespace MobileIdleBuilder
             for (int i = 0; i < slots; i++)
             {
                 var worker = i < onBuilding.Count ? onBuilding[i] : null;
-                var row = _ui.Take<VisualElement>(_inspectorRecipes, "crew-slot-" + i);
+                var row = _ui.Take<VisualElement>(_inspectorCrew, "crew-slot-" + i);
                 row.AddToClassList("crew-slot");
                 _ui.Label(row, "name", Loc.Ui("Slot {0}: {1}", i + 1, CrewText.SlotText(worker)), "recipe-inputs");
                 var un = _ui.Take<Button>(row, "unassign");
@@ -634,7 +669,7 @@ namespace MobileIdleBuilder
                 un.AddToClassList("craft-btn");
                 un.SetEnabled(worker != null);
                 int id = worker != null ? worker.id : -1;
-                ListTapRouter.Register(_inspectorRecipes, un, () =>
+                ListTapRouter.Register(_inspectorCrew, un, () =>
                 {
                     CrewService.Instance?.Unassign(id);
                     RefreshInspectorContent();
@@ -643,13 +678,13 @@ namespace MobileIdleBuilder
 
             // Hire into this slot: the main way to hire.
             var why = role == null ? CrewResult.WrongRole : crew.CanHireInto(role, posKey);
-            var hire = _ui.Take<Button>(_inspectorRecipes, "crew-hire");
+            var hire = _ui.Take<Button>(_inspectorCrew, "crew-hire");
             string hireText = role == null ? Loc.Ui("Hire into this slot") : Loc.Ui("Hire {0} into this slot", CrewText.RoleName(role).ToLowerInvariant());
             if (hire.text != hireText) hire.text = hireText;
             hire.AddToClassList("craft-btn");
             hire.SetEnabled(why == CrewResult.Ok);
             string hireRole = role;
-            ListTapRouter.Register(_inspectorRecipes, hire, () =>
+            ListTapRouter.Register(_inspectorCrew, hire, () =>
             {
                 var c = CrewService.Instance;
                 if (c == null || hireRole == null) return;
@@ -658,18 +693,18 @@ namespace MobileIdleBuilder
                 else SaveManager.Instance?.SaveLocal();
                 RefreshInspectorContent();
             });
-            AddInspectorRow(_inspectorRecipes, why == CrewResult.Ok
+            AddInspectorRow(_inspectorCrew, why == CrewResult.Ok
                 ? Loc.Ui("Hires one and posts it here.")
                 : (role == null ? CrewText.Reason(CrewResult.WrongRole) : CrewText.Reason(why)));
 
             // Assign idle worker: the oldest unassigned worker of the right role.
             var idle = role == null ? new List<CrewWorkerSaveData>() : CrewRules.IdleOfRole(crew.Roster, role);
-            var assign = _ui.Take<Button>(_inspectorRecipes, "crew-assign");
+            var assign = _ui.Take<Button>(_inspectorCrew, "crew-assign");
             string assignText = Loc.Ui("Assign idle worker ({0})", idle.Count);
             if (assign.text != assignText) assign.text = assignText;
             assign.AddToClassList("craft-btn");
             assign.SetEnabled(idle.Count > 0 && onBuilding.Count < slots);
-            ListTapRouter.Register(_inspectorRecipes, assign, () =>
+            ListTapRouter.Register(_inspectorCrew, assign, () =>
             {
                 var c = CrewService.Instance;
                 if (c == null || hireRole == null) return;
@@ -688,7 +723,7 @@ namespace MobileIdleBuilder
         private void AddConditionRows(CrewService crew, int posKey)
         {
             if (!crew.TryGetCondition(posKey, out float condition)) return;
-            AddInspectorRow(_inspectorRecipes, CrewText.ConditionText(condition));
+            AddInspectorRow(_inspectorCrew, CrewText.ConditionText(condition));
             AddBuilderModeRows(crew);
         }
 
@@ -701,7 +736,7 @@ namespace MobileIdleBuilder
             builders.Sort((a, b) => a.id.CompareTo(b.id));
             foreach (var w in builders)
             {
-                var row = _ui.Take<VisualElement>(_inspectorRecipes, "crew-builder-" + n++);
+                var row = _ui.Take<VisualElement>(_inspectorCrew, "crew-builder-" + n++);
                 row.AddToClassList("crew-slot");
                 _ui.Label(row, "name", CrewText.RoleName(w.role) + " " + CrewText.LevelText(w.level), "recipe-inputs");
                 var mode = _ui.Take<Button>(row, "mode");
@@ -710,13 +745,13 @@ namespace MobileIdleBuilder
                 mode.AddToClassList("craft-btn");
                 int id = w.id;
                 int next = w.buildMode == CrewWear.ModeMaintain ? CrewWear.ModeBuild : CrewWear.ModeMaintain;
-                ListTapRouter.Register(_inspectorRecipes, mode, () =>
+                ListTapRouter.Register(_inspectorCrew, mode, () =>
                 {
                     if (CrewService.Instance != null && CrewService.Instance.SetBuilderMode(id, next)) SaveManager.Instance?.SaveLocal();
                     RefreshInspectorContent();
                 });
             }
-            if (builders.Count > 0) AddInspectorRow(_inspectorRecipes, CrewText.BuilderModeHint);
+            if (builders.Count > 0) AddInspectorRow(_inspectorCrew, CrewText.BuilderModeHint);
         }
 
         /// <summary>
@@ -725,19 +760,19 @@ namespace MobileIdleBuilder
         /// </summary>
         private void AddSiteRows(CrewService crew, CrewService.SiteInfo site)
         {
-            AddInspectorRow(_inspectorRecipes, Loc.Ui("—— Construction ——"));
-            AddInspectorRow(_inspectorRecipes, CrewText.SiteProgress(site.Percent));
-            AddInspectorRow(_inspectorRecipes, CrewText.SiteBuilders(site.Builders, site.Heading, site.Working, site.Rate, site.SecondsLeft));
+            AddInspectorRow(_inspectorCrew, Loc.Ui("—— Construction ——"));
+            AddInspectorRow(_inspectorCrew, CrewText.SiteProgress(site.Percent));
+            AddInspectorRow(_inspectorCrew, CrewText.SiteBuilders(site.Builders, site.Heading, site.Working, site.Rate, site.SecondsLeft));
             AddBuilderModeRows(crew);
             if (site.Builders > 0) return;
 
             var why = crew.CanHire(CrewRules.Builder);
-            var hire = _ui.Take<Button>(_inspectorRecipes, "crew-hire-builder");
+            var hire = _ui.Take<Button>(_inspectorCrew, "crew-hire-builder");
             string hireText = CrewText.HireBuilder;
             if (hire.text != hireText) hire.text = hireText;
             hire.AddToClassList("craft-btn");
             hire.SetEnabled(why == CrewResult.Ok);
-            ListTapRouter.Register(_inspectorRecipes, hire, () =>
+            ListTapRouter.Register(_inspectorCrew, hire, () =>
             {
                 var c = CrewService.Instance;
                 if (c == null) return;
@@ -746,7 +781,7 @@ namespace MobileIdleBuilder
                 else SaveManager.Instance?.SaveLocal();
                 RefreshInspectorContent();
             });
-            if (why != CrewResult.Ok) AddInspectorRow(_inspectorRecipes, CrewText.Reason(why));
+            if (why != CrewResult.Ok) AddInspectorRow(_inspectorCrew, CrewText.Reason(why));
         }
 
         /// <summary>
@@ -760,7 +795,7 @@ namespace MobileIdleBuilder
             {
                 var t = crew.TruckAt(i);
                 bool waiting = t != null && t.away <= 0f && !string.IsNullOrEmpty(t.item);
-                var row = _ui.Take<VisualElement>(_inspectorRecipes, "crew-bay-" + i);
+                var row = _ui.Take<VisualElement>(_inspectorCrew, "crew-bay-" + i);
                 row.AddToClassList("upgrade-row");
                 row.AddToClassList("crew-job-row");
                 var icon = _ui.Take<VisualElement>(row, "icon");
@@ -773,12 +808,12 @@ namespace MobileIdleBuilder
                 _ui.Label(row, "text", CrewText.BayText(i, t, name, pay), "crew-job-text");
             }
             int loaders = CrewTrucks.LoadersAt(crew.Roster, posKey);
-            AddInspectorRow(_inspectorRecipes, CrewText.LoadRateText(crew.LoadRate, loaders));
+            AddInspectorRow(_inspectorCrew, CrewText.LoadRateText(crew.LoadRate, loaders));
             // C11c: the Ecosystem supply truck (the Dyson Node's Ecosystem comes from Biology's stock).
             if (crew.TryGetSupply(out var supply))
             {
                 string line = CrewText.SupplyText(supply.Phase, supply.Timer, supply.Count, supply.Cost, supply.AtDock);
-                if (line.Length > 0) AddInspectorRow(_inspectorRecipes, line);
+                if (line.Length > 0) AddInspectorRow(_inspectorCrew, line);
             }
         }
 
@@ -789,10 +824,10 @@ namespace MobileIdleBuilder
         private void AddPlantRows(CrewService crew, int posKey)
         {
             crew.TryGetPlantPower(posKey, out var p);
-            AddInspectorRow(_inspectorRecipes, Loc.Ui("Power: {0}", CrewText.PlantStatus(p.OperatorUnits, p.Coal, p.Supply)));
-            AddInspectorRow(_inspectorRecipes, CrewText.PlantOperators(p.Posted, crew.Config.PlantSlots, p.OperatorUnits));
-            AddInspectorRow(_inspectorRecipes, CrewText.PlantCoalText(p.Coal));
-            AddInspectorRow(_inspectorRecipes, CrewText.NetworkText(p.NetworkSupply, p.NetworkDemand));
+            AddInspectorRow(_inspectorCrew, Loc.Ui("Power: {0}", CrewText.PlantStatus(p.OperatorUnits, p.Coal, p.Supply)));
+            AddInspectorRow(_inspectorCrew, CrewText.PlantOperators(p.Posted, crew.Config.PlantSlots, p.OperatorUnits));
+            AddInspectorRow(_inspectorCrew, CrewText.PlantCoalText(p.Coal));
+            AddInspectorRow(_inspectorCrew, CrewText.NetworkText(p.NetworkSupply, p.NetworkDemand));
         }
 
         /// <summary>
@@ -805,27 +840,27 @@ namespace MobileIdleBuilder
         {
             if (!crew.TryGetMegasite(out var m))
             {
-                AddInspectorRow(_inspectorRecipes, Loc.Ui("The Dyson Sphere is complete."));
+                AddInspectorRow(_inspectorCrew, Loc.Ui("The Dyson Sphere is complete."));
                 return;
             }
-            AddInspectorRow(_inspectorRecipes, CrewText.MegaStageText(m.StageName, m.StageIndex, m.StageCount));
+            AddInspectorRow(_inspectorCrew, CrewText.MegaStageText(m.StageName, m.StageIndex, m.StageCount));
             for (int i = 0; i < m.Parts.Count; i++)
-                AddInspectorRow(_inspectorRecipes, CrewText.MegaPartText(m.Parts[i].Name, m.Parts[i].Held, m.Parts[i].Need));
-            AddInspectorRow(_inspectorRecipes, m.Ready ? CrewText.MegaWorkText(m.Percent) : CrewText.MegaWaitingForParts);
-            if (m.Ready) AddInspectorRow(_inspectorRecipes, CrewText.SiteBuilders(m.Builders, m.Heading, m.Working, m.Rate, m.SecondsLeft));
+                AddInspectorRow(_inspectorCrew, CrewText.MegaPartText(m.Parts[i].Name, m.Parts[i].Held, m.Parts[i].Need));
+            AddInspectorRow(_inspectorCrew, m.Ready ? CrewText.MegaWorkText(m.Percent) : CrewText.MegaWaitingForParts);
+            if (m.Ready) AddInspectorRow(_inspectorCrew, CrewText.SiteBuilders(m.Builders, m.Heading, m.Working, m.Rate, m.SecondsLeft));
         }
 
         private void AddLabRows(CrewService crew, CrewConfig cfg)
         {
             var save = SaveManager.Instance?.Current;
             var research = crew.LabResearch();
-            AddInspectorRow(_inspectorRecipes, research.Count > 0 ? Loc.Ui("Wanted at the lab:") : Loc.Ui("No research is waiting for goods."));
+            AddInspectorRow(_inspectorCrew, research.Count > 0 ? Loc.Ui("Wanted at the lab:") : Loc.Ui("No research is waiting for goods."));
             foreach (var r in research)
             {
                 foreach (var d in r.deliveries)
                 {
                     if (d.item == null) continue;
-                    var row = _ui.Take<VisualElement>(_inspectorRecipes, "crew-lab-" + r.id + "-" + d.item.itemId);
+                    var row = _ui.Take<VisualElement>(_inspectorCrew, "crew-lab-" + r.id + "-" + d.item.itemId);
                     row.AddToClassList("upgrade-row");
                     row.AddToClassList("crew-job-row");
                     var icon = _ui.Take<VisualElement>(row, "icon");
@@ -840,8 +875,8 @@ namespace MobileIdleBuilder
             }
 
             var current = crew.LabMode;
-            AddInspectorRow(_inspectorRecipes, Loc.Ui("Bring goods:"));
-            var seg = _ui.Take<VisualElement>(_inspectorRecipes, "crew-lab-mode");
+            AddInspectorRow(_inspectorCrew, Loc.Ui("Bring goods:"));
+            var seg = _ui.Take<VisualElement>(_inspectorCrew, "crew-lab-mode");
             seg.AddToClassList("crew-priority");
             foreach (var m in new[] { CrewLabMode.Auto, CrewLabMode.Now, CrewLabMode.Hold })
             {
@@ -852,13 +887,13 @@ namespace MobileIdleBuilder
                 btn.AddToClassList("crew-priority__btn");
                 btn.EnableInClassList("crew-priority__btn--on", m == current);
                 var pick = m;
-                ListTapRouter.Register(_inspectorRecipes, btn, () =>
+                ListTapRouter.Register(_inspectorCrew, btn, () =>
                 {
                     CrewService.Instance?.SetLabModeAndSave(pick);
                     RefreshInspectorContent();
                 });
             }
-            _ui.Label(_inspectorRecipes, "crew-lab-mode-note", CrewLab.ModeNote(current, cfg.GoodsStartAt), "crew-priority-note");
+            _ui.Label(_inspectorCrew, "crew-lab-mode-note", CrewLab.ModeNote(current, cfg.GoodsStartAt), "crew-priority-note");
         }
 
         /// <summary>A storage pile (C5a): what it holds against its capacity, one row per item, and the hauling priority.</summary>
@@ -873,11 +908,11 @@ namespace MobileIdleBuilder
             }
             int held = 0;
             foreach (var kv in stock) held += kv.Value;
-            AddInspectorRow(_inspectorRecipes, CrewText.PileText(held, cfg.PileCapacity));
-            AddInspectorRow(_inspectorRecipes, Loc.Ui("Transporters stack surplus here and take from it for building needs and truck orders."));
+            AddInspectorRow(_inspectorCrew, CrewText.PileText(held, cfg.PileCapacity));
+            AddInspectorRow(_inspectorCrew, Loc.Ui("Transporters stack surplus here and take from it for building needs and truck orders."));
             foreach (var kv in stock)
             {
-                var row = _ui.Take<VisualElement>(_inspectorRecipes, "crew-pile-" + kv.Key);
+                var row = _ui.Take<VisualElement>(_inspectorCrew, "crew-pile-" + kv.Key);
                 row.AddToClassList("upgrade-row");
                 row.AddToClassList("crew-job-row");
                 var sprite = ItemDatabase.Instance?.Get(kv.Key)?.icon;
@@ -897,8 +932,8 @@ namespace MobileIdleBuilder
         private void AddPriorityToggle(CrewService crew, int posKey)
         {
             var current = crew.GetPriority(posKey);
-            AddInspectorRow(_inspectorRecipes, Loc.Ui("Hauling priority:"));
-            var seg = _ui.Take<VisualElement>(_inspectorRecipes, "crew-priority");
+            AddInspectorRow(_inspectorCrew, Loc.Ui("Hauling priority:"));
+            var seg = _ui.Take<VisualElement>(_inspectorCrew, "crew-priority");
             seg.AddToClassList("crew-priority");
             foreach (var p in new[] { CrewPriority.High, CrewPriority.Normal, CrewPriority.Off })
             {
@@ -909,14 +944,14 @@ namespace MobileIdleBuilder
                 btn.AddToClassList("crew-priority__btn");
                 btn.EnableInClassList("crew-priority__btn--on", p == current);
                 var pick = p;
-                ListTapRouter.Register(_inspectorRecipes, btn, () =>
+                ListTapRouter.Register(_inspectorCrew, btn, () =>
                 {
                     CrewService.Instance?.SetPriority(posKey, pick);
                     SaveManager.Instance?.SaveLocal();
                     RefreshInspectorContent();
                 });
             }
-            _ui.Label(_inspectorRecipes, "crew-priority-note",
+            _ui.Label(_inspectorCrew, "crew-priority-note",
                       current == CrewPriority.Off ? Loc.Ui("Transporters ignore this building.") : "", "crew-priority-note");
         }
 
@@ -1088,12 +1123,14 @@ namespace MobileIdleBuilder
 
             var row = _ui.Take<VisualElement>(_inspectorUpgrades, "upgrade-row");
             row.AddToClassList("upgrade-row");
+            row.AddToClassList("inspector-card");
+            row.AddToClassList("inspector-upgrade-card");
             if (isMaxed) row.AddToClassList("upgrade-row--maxed");
 
             var header = _ui.Take<VisualElement>(row, "header");
             header.AddToClassList("upgrade-row-header");
             _ui.Label(header, "name", title, "upgrade-row-name");
-            _ui.Label(header, "level", isMaxed ? Loc.Ui("Lv {0} / {1}  MAX", currentLevel, maxLevel) : Loc.Ui("Lv {0} / {1}", currentLevel, maxLevel),
+            _ui.Label(header, "level", isMaxed ? Loc.Ui("Level {0} · MAX", currentLevel) : Loc.Ui("Level {0} → {1}", currentLevel, currentLevel + 1),
                       "upgrade-row-level");
 
             _ui.Label(row, "desc", locked ? $"{nextDesc} · {lockedText}" : canUpgrade ? nextDesc : Loc.Ui("Maximum level reached"),
@@ -1104,13 +1141,12 @@ namespace MobileIdleBuilder
             var footer = _ui.Take<VisualElement>(row, "footer");
             footer.AddToClassList("upgrade-row-footer");
 
-            var costLabel = _ui.Label(footer, "cost", canUpgrade ? CostText(nextCost) : "—", "upgrade-row-cost");
-            if (canUpgrade && !canAfford) costLabel.AddToClassList("upgrade-row-cost--unaffordable");
-
             var btn = _ui.Take<Button>(footer, "buy");
-            string btnText = canUpgrade ? Loc.Ui("Upgrade") : locked ? Loc.Ui("Locked") : Loc.Ui("Maxed");
+            // The button is the price (mockup); red when it can't be afforded yet.
+            string btnText = canUpgrade ? CostText(nextCost) : locked ? Loc.Ui("Locked") : Loc.Ui("Maxed");
             if (btn.text != btnText) btn.text = btnText;
             btn.AddToClassList("craft-btn");
+            btn.EnableInClassList("inspector-upgrade-card__buy--short", canUpgrade && !canAfford);
             btn.SetEnabled(canAfford);
             // Routed from the scroll: on touch the ScrollView swallows a Button's own Clickable, and the
             // 0.5s rebuild would drop a press held across it. See ListTapRouter.
@@ -1390,6 +1426,10 @@ namespace MobileIdleBuilder
         /// line is always the whole reaction in formulas ("CO₂ + 2NH₃ → CH₄N₂O + H₂O"), so the player sees what each
         /// recipe makes.
         /// </summary>
+        /// <summary>
+        /// A recipe card (mockup): the product's icon on top, its name, then the inputs (or, in Chemistry, the
+        /// equation; a method line when several recipes make the same thing). The set recipe is outlined.
+        /// </summary>
         private Button MakeRecipeButton(VisualElement parent, RecipeSO r, bool withMethodLine)
         {
             string name   = r.outputItem?.DisplayName ?? r.DisplayName ?? r.name;
@@ -1397,25 +1437,20 @@ namespace MobileIdleBuilder
             string second = InChemistry()  ? RecipeText.ChemEquation(r)
                           : withMethodLine ? RecipeText.MethodLine(r)
                           : RecipeText.InputsFormula(r);
-            bool twoLines = !string.IsNullOrEmpty(second);
-            var btn = _ui.Take<Button>(parent, twoLines ? "recipe-2line" : "recipe");
+            var btn = _ui.Take<Button>(parent, "recipe-card");
             btn.AddToClassList("craft-btn");
+            btn.AddToClassList("inspector-card");
+            btn.AddToClassList("inspector-recipe-card");
+            bool set = _em.HasComponent<RecipeProcessData>(_inspectorEntity)
+                       && _em.GetComponentData<RecipeProcessData>(_inspectorEntity).RecipeID == r.recipeId;
+            btn.EnableInClassList("inspector-recipe-card--set", set);
+            if (btn.text != "") btn.text = "";
             _ui.Own(btn);   // drops an icon left from a recipe that had one
-            ItemIcon(btn, r.outputItem?.icon);
-
-            if (!twoLines)
-            {
-                if (btn.text != name) btn.text = name;
-                return btn;
-            }
-
-            // Two lines: the button's own text can't hold a second label, so lay out icon + a text column.
-            btn.AddToClassList("craft-btn--with-method");
-            var column = _ui.Take<VisualElement>(btn, "column");
-            column.pickingMode = PickingMode.Ignore;
-            column.AddToClassList("recipe-text-column");
-            _ui.Label(column, "name", name).pickingMode = PickingMode.Ignore;
-            _ui.Label(column, "method", second, "recipe-method-line").pickingMode = PickingMode.Ignore;
+            ItemIcon(btn, r.outputItem?.icon)?.AddToClassList("inspector-recipe-card__icon");
+            var nameLabel = _ui.Label(btn, "name", name, "inspector-recipe-card__name");
+            nameLabel.pickingMode = PickingMode.Ignore;
+            if (!string.IsNullOrEmpty(second))
+                _ui.Label(btn, "method", second, "inspector-recipe-card__sub").pickingMode = PickingMode.Ignore;
             return btn;
         }
 
@@ -1635,6 +1670,7 @@ namespace MobileIdleBuilder
                 string text = Loc.Ui("Use {0}", c.DisplayName);
                 if (btn.text != text) btn.text = text;
                 btn.AddToClassList("craft-btn");
+                btn.AddToClassList("inspector-card");
                 ListTapRouter.Register(_inspectorLoop, btn, () =>
                 {
                     if (!_ecsReady || !_em.Exists(entity) || !_em.HasBuffer<StorageTarget>(entity)) return;
@@ -1822,7 +1858,7 @@ namespace MobileIdleBuilder
             foreach (var (facing, id) in rules)
                 if (id == itemId) current = facing;
 
-            var row = _ui.Take<VisualElement>(_inspectorRecipes, "filter-row");
+            var row = _ui.Take<VisualElement>(_inspectorLoop, "filter-row");
             row.AddToClassList("filter-row");
             if (itemId >= 0) ItemIcon(row, ItemDatabase.Instance?.Get(itemId)?.icon);
             _ui.Label(row, "name", label, "filter-row__name");
@@ -1839,7 +1875,7 @@ namespace MobileIdleBuilder
                 if (btn.text != sideText) btn.text = sideText;
                 btn.AddToClassList("filter-side-btn");
                 btn.EnableInClassList("filter-side-btn--on", side == current);
-                ListTapRouter.Register(_inspectorRecipes, btn, () =>
+                ListTapRouter.Register(_inspectorLoop, btn, () =>
                 {
                     if (!_ecsReady || !_em.Exists(entity) || !_em.HasBuffer<OutputPortFilter>(entity)) return;
                     var live = FilterSystem.ReadRules(_em.GetBuffer<OutputPortFilter>(entity, isReadOnly: true));
@@ -2296,25 +2332,59 @@ namespace MobileIdleBuilder
         /// the buffer into the player inventory. The button is disabled (not removed) when there is
         /// nothing to empty, so the line keeps its shape between rebuilds.
         /// </summary>
-        private void MakeBufferGroup(VisualElement parent, string key, string label, List<(int itemId, int quantity)> rows,
-                                     bool hasContents, System.Action onEmpty)
+        /// <summary>"Making Proton" above the progress bar (Status, mockup).</summary>
+        private void AddDoingLine(string text) => _ui.Label(_inspectorStatic, "doing", text, "inspector-doing");
+
+        private string FirstOutputName()
         {
-            var group = _ui.Take<VisualElement>(parent, key);
-            group.AddToClassList("inspector-buffer-group");
+            var ids = RecipeOutputIds(_inspectorEntity);
+            return ids != null && ids.Count > 0 ? ItemName(ids[0]) : null;
+        }
 
-            _ui.Label(group, "title", label, "inspector-buffer-label");
+        /// <summary>A small raised tile: a muted label over a bold value (Status tiles, Info facts).</summary>
+        private void AddTile(VisualElement parent, string key, string label, string value, string cls)
+        {
+            var tile = _ui.Take<VisualElement>(parent, key);
+            tile.AddToClassList("inspector-tile-base");
+            tile.AddToClassList(cls);
+            _ui.Label(tile, "k", label, "inspector-tile__label");
+            _ui.Label(tile, "v", value, "inspector-tile__value");
+        }
 
+        /// <summary>One side of In -> Out: its title, then a row per item (icon, name, count).</summary>
+        private void MakeIoBox(VisualElement parent, string key, string label, List<(int itemId, int quantity)> rows)
+        {
+            var box = _ui.Take<VisualElement>(parent, key);
+            box.AddToClassList("inspector-io__box");
+            _ui.Label(box, "title", label, "inspector-io__title");
             foreach (var (itemId, quantity) in rows)
-                MakeItemChip(group, itemId, quantity);
+            {
+                var row = _ui.Take<VisualElement>(box, "row");
+                row.pickingMode = PickingMode.Ignore;
+                row.AddToClassList("inspector-io__row");
+                row.EnableInClassList("inspector-io__row--empty", quantity <= 0);
+                _ui.Own(row);
+                var icon = ItemDatabase.Instance?.Get(itemId)?.icon;
+                if (icon != null)
+                {
+                    var img = _ui.Take<VisualElement>(row, "icon");
+                    img.pickingMode = PickingMode.Ignore;
+                    img.AddToClassList("inspector-chip__icon");
+                    img.style.backgroundImage = new StyleBackground(icon);
+                }
+                _ui.Label(row, "name", ItemName(itemId), "inspector-io__name").pickingMode = PickingMode.Ignore;
+                _ui.Label(row, "count", $"×{quantity}", "inspector-io__count").pickingMode = PickingMode.Ignore;
+            }
+        }
 
-            var btn = _ui.Take<Button>(group, "empty");
+        /// <summary>"Empty input" / "Empty output": always present, disabled when there is nothing to empty.</summary>
+        private void MakeEmptyButton(VisualElement parent, string key, string text, bool enabled, System.Action onEmpty)
+        {
+            var btn = _ui.Take<Button>(parent, key);
             btn.AddToClassList("inspector-empty-btn");
-            GlyphIcon.SetOn(btn, GlyphIcon.Kind.Empty);
-            // Disabled rather than omitted so the layout doesn't change as the buffer fills/drains;
-            // ListTapRouter swallows taps on a disabled button.
-            btn.SetEnabled(hasContents);
-            // _inspectorStatic is not a ScrollView, but the router is still required: the
-            // button's own Clickable consumes the pointer-down regardless of any ScrollView.
+            if (btn.text != text) btn.text = text;
+            btn.SetEnabled(enabled);
+            // Routed from the pane (a ScrollView): on touch it swallows a Button's own Clickable. See ListTapRouter.
             ListTapRouter.Register(_inspectorStatic, btn, onEmpty);
         }
 
@@ -2356,12 +2426,14 @@ namespace MobileIdleBuilder
         private void RefreshTabs()
         {
             var visible = InspectorTabs.Visible(HasContent(_inspectorStatic), HasContent(_inspectorRecipes),
-                                                HasContent(_inspectorLoop), HasContent(_inspectorUpgrades), HasContent(_inspectorInfo));
+                                                HasContent(_inspectorLoop), HasContent(_inspectorCrew), HasContent(_inspectorUpgrades),
+                                                HasContent(_inspectorInfo));
             var shown = InspectorTabs.Resolve(_tabMemory.Get(_tabBuildingId), visible);
 
             SetPaneShown(_inspectorStatic,   shown == InspectorTabs.Tab.Status);
             SetPaneShown(_inspectorRecipes,  shown == InspectorTabs.Tab.Recipe);
             SetPaneShown(_inspectorLoop,     shown == InspectorTabs.Tab.Loop);
+            SetPaneShown(_inspectorCrew,     shown == InspectorTabs.Tab.Crew);
             SetPaneShown(_inspectorUpgrades, shown == InspectorTabs.Tab.Upgrades);
             SetPaneShown(_inspectorInfo,     shown == InspectorTabs.Tab.Info);
 
