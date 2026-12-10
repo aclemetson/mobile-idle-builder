@@ -305,6 +305,7 @@ namespace MobileIdleBuilder
             int hired = 0;
             foreach (var w in _svc.Roster) if (w.role == def.id) hired++;
             var row = Row();
+            row.AddToClassList("crew-role-row");   // one line: name and pay, Hire at the end
             var head = new VisualElement();
             head.AddToClassList("crew-row-head");
             head.Add(Text(CrewText.RoleName(def.id), "upgrade-row-name"));

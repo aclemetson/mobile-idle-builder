@@ -3583,3 +3583,60 @@
     font-size: var(--font-size-sm);
     white-space: normal;
 }
+
+/* ---- Shell: give the content the height (owner 2026-12-10: "the view window for our scroll is very small compared
+   to the header"). A slimmer title row everywhere, slimmer still in landscape, with the close button inside it. */
+.slide-panel > .panel-header {
+    min-height: 56px;
+    padding: var(--spacing-xs) 60px var(--spacing-xs) var(--spacing-md);
+    margin-top: 0;
+}
+
+.slide-panel > .panel-header > .close-btn {
+    top: 6px;
+}
+
+.hud--landscape .slide-panel > .panel-header {
+    min-height: 52px;
+}
+
+.hud--landscape .slide-panel > .panel-header > .close-btn {
+    top: 4px;
+}
+
+/* Crew panel: the four figures on one line (two lines only on a narrow phone), caption over value. */
+.crew-header > .crew-stat {
+    flex-basis: 22%;
+    padding: 0 var(--spacing-xs);
+}
+
+/* A Hire row is one line: the role and its pay, then the Hire button; a reason why not wraps under it. */
+.crew-role-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    padding-top: var(--spacing-xs);
+    padding-bottom: var(--spacing-xs);
+}
+
+.crew-role-row > .crew-row-head {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.crew-role-row > .crew-row-buttons {
+    margin-top: 0;
+}
+
+.crew-role-row > .crew-row-buttons > Button {
+    margin-bottom: 0;
+    margin-right: 0;
+}
+
+.crew-role-row > .crew-hint {
+    width: 100%;
+}

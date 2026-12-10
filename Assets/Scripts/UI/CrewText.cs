@@ -57,7 +57,8 @@ namespace MobileIdleBuilder
             strikers == 1 ? Loc.Ui("1 worker on strike until payday is covered.")
                           : Loc.Ui("{0} workers on strike until payday is covered.", strikers);
 
-        public static string BedsText(int used, int total) => Loc.Ui("Beds {0} / {1}", used, total);
+        // Under its "Beds" caption in the panel header, so only the numbers (it read "Beds / Beds 0 / 10").
+        public static string BedsText(int used, int total) => Loc.Ui("{0} / {1}", used, total);
 
         /// <summary>Net income per minute with its sign ("+$12/min", "-$8/min"), or a dash before the first payday.</summary>
         public static string NetText(double perMinute, bool hasData)
