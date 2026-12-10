@@ -143,6 +143,7 @@ namespace MobileIdleBuilder
 
             // Tap juice: bounce the wire-mesh and birth a particle burst from the tile.
             instance.GetComponent<FieldWireMesh>()?.TriggerBounce();
+            instance.GetComponent<OreSeam>()?.TriggerBounce();
             instance.GetComponent<FieldEffect>()?.Burst(TapBurstCount);
 
             cooldown?.StartCooldown(BaseFieldRules.TapCooldown(sold, EffectiveCooldownFor(field.tapCooldownSeconds), BaseFieldRules.VeinCooldown));

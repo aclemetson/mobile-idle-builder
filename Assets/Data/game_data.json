@@ -28097,6 +28097,7 @@
       "collects_decay_particles": false,
       "decay_collection_rate": 0.0,
       "codex_entry": "A heavier cousin of the Element Harvester, geared for metal lodes. Extracts iron, copper, aluminum, or nickel to feed reactors and catalysts.",
+      "structure_kind": "ScrewDrill",
       "world": "world_engineering",
       "flow_draw": 0.0,
       "money_cost": 300

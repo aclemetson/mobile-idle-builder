@@ -86,6 +86,24 @@ namespace MobileIdleBuilder.Editor
             return ids;
         }
 
+        /// <summary>Metallurgy's 16 items (MetalItemVisuals) that are real items.</summary>
+        public static List<string> MetalIds()
+        {
+            var ids = new List<string>();
+            foreach (var id in MetalItemVisuals.Ids)
+                if (Resources.Load<ItemSO>($"Items/{id}") != null) ids.Add(id);
+            ids.Sort(System.StringComparer.Ordinal);
+            return ids;
+        }
+
+        [MenuItem("MobileIdleBuilder/Generate Metallurgy Item Icons")]
+        public static void GenerateMetalItems()
+        {
+            var ids = MetalIds();
+            Generate(ids, "Metallurgy item");
+            ProtectFromTiles(ids);
+        }
+
         [MenuItem("MobileIdleBuilder/Generate Biology Item Icons")]
         public static void GenerateBioItems()
         {
@@ -141,7 +159,8 @@ namespace MobileIdleBuilder.Editor
                 bool along = BeltItemVisuals.FacingOf(probe) == BeltItemVisuals.Facing.AlongBelt;
                 Object.DestroyImmediate(probe);
                 if (along) visual.transform.rotation = Quaternion.LookRotation(Vector3.right, Vector3.up);
-                bool solid = BioItemVisuals.Has(id);
+                bool metal = MetalItemVisuals.Has(id);
+                bool solid = BioItemVisuals.Has(id) || metal;
                 if (solid) BioItemVisuals.HoldStill(visual);
                 foreach (var t in root.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = Layer;
 
@@ -157,7 +176,7 @@ namespace MobileIdleBuilder.Editor
                 cam.transform.rotation = solid && along ? Quaternion.Euler(BioAnimalPitch, 0f, 0f) : Quaternion.identity;
                 cam.transform.position = cam.transform.rotation * new Vector3(0f, 0f, -3f);
                 cam.aspect = 1f;
-                if (solid) FitSolid(cam, visual);
+                if (solid) FitSolid(cam, visual, metal ? 0.05f : 0.2f);
 
                 int px = Size * Supersample;
                 rt = new RenderTexture(px, px, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
@@ -191,7 +210,7 @@ namespace MobileIdleBuilder.Editor
         /// shot and small ones fill it. BioBodies grows each mesh's bounds by 0.2 for the shader's motion, so that is taken
         /// back off first.
         /// </summary>
-        private static void FitSolid(Camera cam, GameObject visual)
+        private static void FitSolid(Camera cam, GameObject visual, float grown)
         {
             var view = cam.transform.worldToLocalMatrix;
             Vector2 lo = new(float.MaxValue, float.MaxValue), hi = new(float.MinValue, float.MinValue);
@@ -199,7 +218,7 @@ namespace MobileIdleBuilder.Editor
             {
                 if (f.sharedMesh == null || f.name == "Glow") continue;
                 var b = f.sharedMesh.bounds;
-                b.Expand(-0.2f);
+                b.Expand(-grown);   // undo the growth the mesh loader added for shader motion
                 for (int k = 0; k < 8; k++)
                 {
                     var corner = b.center + Vector3.Scale(b.extents, new Vector3((k & 1) == 0 ? -1 : 1, (k & 2) == 0 ? -1 : 1, (k & 4) == 0 ? -1 : 1));
