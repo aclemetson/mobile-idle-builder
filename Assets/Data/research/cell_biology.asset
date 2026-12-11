@@ -28,7 +28,7 @@ MonoBehaviour:
   track: 0
   requiredUpgrades:
   - upgradeId: growth_media
-    level: 2
+    level: 3
   costBaseCurrency: 195000000
   costPrestigeCurrency: 0
   moneyCost: 0
