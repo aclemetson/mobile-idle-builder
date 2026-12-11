@@ -467,7 +467,7 @@
       "description": "Refining molecules into alloys, composites, and advanced materials with engineered properties.",
       "tier_color": "#96CEB4",
       "tier_icon_path": "TODO",
-      "unlock_research": ["materials_science"],
+      "unlock_research": [],
       "starter_items": []
     },
     {
@@ -477,7 +477,7 @@
       "description": "Fabricating high-precision components for megastructures. The frontier of material science.",
       "tier_color": "#FFEAA7",
       "tier_icon_path": "TODO",
-      "unlock_research": ["component_engineering"],
+      "unlock_research": [],
       "starter_items": []
     }
   ],

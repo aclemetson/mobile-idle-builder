@@ -387,7 +387,7 @@ namespace MobileIdleBuilder.Tests
             using var rig = new Rig();
             var sim = rig.World.CreateSystemManaged<SimulationSystemGroup>();
             sim.AddSystemToUpdateList(rig.World.CreateSystem<EntropySinkSystem>());
-            sim.SortSystems();
+            TestSystemOrder.Apply(sim, typeof(EntropySinkSystem));
             var p = rig.Em.CreateEntity();
             rig.Em.AddComponent<PlayerInventoryTag>(p);
             rig.Em.AddComponentData(p, new PlayerProgressData());

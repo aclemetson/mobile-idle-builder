@@ -74,7 +74,7 @@ namespace MobileIdleBuilder
             if (body == null || _mat == null)
             {
                 GameLogger.Warning($"[CrewBuildingStructure] '{key}' mesh or the MetalForge shader missing; keeps the placeholder.");
-                if (_mat != null) Destroy(_mat);
+                if (_mat != null) { if (Application.isPlaying) Destroy(_mat); else DestroyImmediate(_mat); }   // edit mode (tests) refuses Destroy
                 _mat = null;
                 return false;
             }
@@ -161,7 +161,7 @@ namespace MobileIdleBuilder
 
         void OnDestroy()
         {
-            if (_mat != null) Destroy(_mat);
+            if (_mat != null) { if (Application.isPlaying) Destroy(_mat); else DestroyImmediate(_mat); }   // edit mode (tests) refuses Destroy
         }
     }
 }

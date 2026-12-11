@@ -27,7 +27,7 @@ namespace MobileIdleBuilder.Tests
 
             var simGroup = _world.CreateSystemManaged<SimulationSystemGroup>();
             simGroup.AddSystemToUpdateList(_world.CreateSystem<EntropySinkSystem>());
-            simGroup.SortSystems();
+            TestSystemOrder.Apply(simGroup, typeof(EntropySinkSystem));
 
             // Player entity — holds PlayerProgressData singleton
             _playerEntity = _em.CreateEntity();

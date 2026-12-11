@@ -18,7 +18,7 @@ namespace MobileIdleBuilder.Tests
 
             var simGroup = _world.CreateSystemManaged<SimulationSystemGroup>();
             simGroup.AddSystemToUpdateList(_world.CreateSystem<PowerGridSystem>());
-            simGroup.SortSystems();
+            TestSystemOrder.Apply(simGroup, typeof(PowerGridSystem));
         }
 
         [TearDown]

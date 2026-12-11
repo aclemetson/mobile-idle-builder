@@ -44,9 +44,13 @@ namespace MobileIdleBuilder
             public bool   IsGenerator; // MaxEV > 0
         }
 
+        // Created once and refreshed each update: creating it in OnUpdate costs time every frame (Entities warns).
+        private ComponentLookup<PowerNodeData> _nodeLookup;
+
         // Not Burst-compiled: creates the grid-state singleton entity (a structural change).
         public void OnCreate(ref SystemState state)
         {
+            _nodeLookup = state.GetComponentLookup<PowerNodeData>(false);
             // The grid state singleton always exists so OnUpdate runs even with no power buildings
             // (e.g. to mark a consumer disconnected after its only generator is removed).
             state.EntityManager.CreateEntity(typeof(PowerGridState));
@@ -134,7 +138,8 @@ namespace MobileIdleBuilder
             var   gens        = new NativeList<GenBox>(8, Allocator.Temp);
             float supply      = 0f;
             int   linkedNodes = 0;
-            var   nodeLookup  = SystemAPI.GetComponentLookup<PowerNodeData>(false);
+            _nodeLookup.Update(ref state);
+            var   nodeLookup  = _nodeLookup;
 
             for (int i = 0; i < nodeCount; i++)
             {
