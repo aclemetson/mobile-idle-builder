@@ -25,6 +25,9 @@ namespace MobileIdleBuilder.Crew
         public CrewAgentState State;
         public float  Timer;    // seconds in the current state
         public float2 Heading;  // last walking direction (for facing)
+        /// <summary>2026-12-09: the way to face while standing at the post (towards the building it works, set by
+        /// <c>CrewAgentSync</c>); zero = keep <see cref="Heading"/>. Drawing only.</summary>
+        public float2 Face;
         public uint   Seed;     // Unity.Mathematics.Random state (next destination picks)
         /// <summary>
         /// C4a: 1 = a site worker with a fixed post. It stays Arrived at its destination (no ping-pong to another

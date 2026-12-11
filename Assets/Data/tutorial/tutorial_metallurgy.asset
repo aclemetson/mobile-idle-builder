@@ -234,7 +234,9 @@ MonoBehaviour:
     crewSites: 0
     rewardItems: []
   - id: met_research_roasting
-    hintText: Open Research and study Roasting. Base Metals comes first.
+    hintText: 'Open Research and study Base Metals, then Roasting. Roasting needs
+      coal at the lab: put a Metal Harvester on the coal vein and hire a Miner for
+      it.'
     advanceCondition:
       type: 4
       anyOf: 0

@@ -34,12 +34,12 @@ namespace MobileIdleBuilder.Tests
         IEnumerable<RecipeSO> CrewRecipes() =>
             _recipes.Where(r => r.validBuildings != null && r.validBuildings.Any(b => b != null && CrewBuildings.Contains(b.id)));
 
-        [TestCase("roaster",           1500,  "roasting",       "None",           new[] { "iron_oxide", "alumina" })]
-        [TestCase("blast_furnace",     3000,  "steelmaking",    "None",           new[] { "pig_iron", "copper_cathode", "metallurgical_silicon" })]
-        [TestCase("rolling_mill",      4000,  "steelmaking",    "None",           new[] { "steel", "copper_wire" })]
-        [TestCase("electrolysis_cell", 6000,  "electrolysis",   "None",           new[] { "aluminium_ingot" })]
+        [TestCase("roaster",           1500,  "roasting",       "HearthRoaster",         new[] { "iron_oxide", "alumina" })]
+        [TestCase("blast_furnace",     3000,  "steelmaking",    "BlastFurnace",   new[] { "pig_iron", "copper_cathode", "metallurgical_silicon" })]
+        [TestCase("rolling_mill",      4000,  "steelmaking",    "RodMill",        new[] { "steel", "copper_wire" })]
+        [TestCase("electrolysis_cell", 6000,  "electrolysis",   "HoodedCell",         new[] { "aluminium_ingot" })]
         [TestCase("alloy_forge",       15000, "light_alloys",   "MaterialsForge", new[] { "titanium_alloy", "carbon_fiber", "superconductor", "metamaterial" })]
-        [TestCase("fab",               20000, "semiconductors", "None",           new[] { "semiconductor_wafer", "aerogel" })]
+        [TestCase("fab",               20000, "semiconductors", "DiffusionFurnace",         new[] { "semiconductor_wafer", "aerogel" })]
         public void TheSixBuildings_HavePriceWorldResearchKindAndRecipes(string id, int price, string research, string kind, string[] recipes)
         {
             var b = B(id);
@@ -62,12 +62,24 @@ namespace MobileIdleBuilder.Tests
                 var b = B(id);
                 Assert.AreEqual(0.5f, b.baseOutputRate, id);
                 Assert.AreEqual(50000, b.entropyCost, id);
-                Assert.AreEqual(4f, b.flowDraw, id);
+                Assert.AreEqual(0f, b.flowDraw, $"{id}: the Foundry has no streams, so a flow draw would leave it dry (ratio 0) and stopped");
                 Assert.AreEqual(1, b.inputSlotCount, id);
                 Assert.AreEqual(3, b.upgradeLevels.Length, id);
                 Assert.Greater(b.buildingId, 37, $"{id}: appended after the highest id");
                 Assert.AreEqual(1, _buildings.Count(x => x.buildingId == b.buildingId), $"{id}: building id is unique");
             }
+        }
+
+        /// <summary>
+        /// 2026-12-09: the Metal Harvester (and every crew building) kept a Chemistry-era flow_draw, so BuildingPlacer gave it a
+        /// StreamStatus that stays at ratio 0 in the Foundry (no streams) and CollectorSystem never advanced it: a staffed
+        /// harvester harvested nothing. No Engineering building may draw flow.
+        /// </summary>
+        [Test]
+        public void NoEngineeringBuilding_DrawsStreamFlow()
+        {
+            foreach (var b in _buildings.Where(x => x.world == WorldGate.Engineering))
+                Assert.AreEqual(0f, b.flowDraw, $"{b.id}: the Foundry has no streams");
         }
 
         [Test]

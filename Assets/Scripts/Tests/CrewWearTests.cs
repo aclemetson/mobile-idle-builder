@@ -197,6 +197,17 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void Pick_AMaintainBuilder_MovesOnToTheNextLowest_AboveNinety()
+        {
+            // Owner 2026-12-10: a Maintain builder stood at the building it had brought to 100% while others were worn above 90%.
+            var list = new[] { T(1, 5, 5, 100f), T(2, 6, 5, 97f), T(3, 7, 5, 93f) };
+            float maintain = CrewWear.PickBelow(CrewWear.ModeMaintain);
+            Assert.AreEqual(2, CrewWear.PickTarget(list, 5, 5, null, null, maintain), "93% is the lowest");
+            Assert.AreEqual(-1, CrewWear.PickTarget(new[] { T(1, 5, 5, 100f) }, 5, 5, null, null, maintain), "as new: nothing to do");
+            Assert.AreEqual(-1, CrewWear.PickTarget(list, 5, 5, null, null, CrewWear.PickBelow(CrewWear.ModeBuild)), "a Build builder still waits for 90%");
+        }
+
+        [Test]
         public void Pick_TiesGoToTheNearest_ThenTheEarlier()
         {
             var list = new[] { T(1, 15, 5, 70f), T(2, 6, 5, 70f), T(3, 5, 7, 70f), T(4, 5, 7, 70f) };
@@ -580,12 +591,26 @@ namespace MobileIdleBuilder.Tests
         public void Maintain_AFreshBuildingIsNotATarget_SoTheBuilderGoesHome()
         {
             using var rig = new Rig();
-            rig.Place(10, 7, 95f);
+            rig.Place(10, 7, 100f);
             var w = rig.Hire(1);
             rig.Sync_(entering: true);
             rig.Tick();
-            Assert.AreEqual(0, w.buildSite, "nothing is below 90");
+            Assert.AreEqual(0, w.buildSite, "every building is as new");
             Assert.AreEqual(CrewAgentState.Arrived, rig.Agent(1).State);
+        }
+
+        [Test]
+        public void Maintain_ABuildingWornAboveNinety_IsStillATarget_ButNotForABuildBuilder()
+        {
+            // Owner 2026-12-10: a Maintain builder keeps going to the next lowest, however little it is worn.
+            using var rig = new Rig();
+            var b = rig.Place(10, 7, 95f);
+            var maintain = rig.Hire(1);
+            var build = rig.Hire(2, CrewWear.ModeBuild);
+            rig.Sync_(entering: true);
+            rig.Tick();
+            Assert.AreEqual(b.Key, maintain.buildSite, "the Maintain builder takes the 95% building");
+            Assert.AreEqual(0, build.buildSite, "a Build builder with no site only keeps up buildings below 90%");
         }
 
         [Test]

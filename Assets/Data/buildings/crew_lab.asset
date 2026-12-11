@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Research Lab
   description: Where the company studies. Transporters bring the goods each research
     asks for here; set Auto, Now or Hold to say when they start. Comes with the site.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: a247872949976f24aad15d12852de7ff, type: 3}
   prefab: {fileID: 0}
   buildingId: 46
   tier: 1
@@ -48,7 +48,7 @@ MonoBehaviour:
   recipeModeLabels: []
   recipeModePrefixes: []
   footprint: {x: 2, y: 2}
-  structureKind: 0
+  structureKind: 46
   ports: []
   placementRule: 0
   compatibleAdjacentCategories: 

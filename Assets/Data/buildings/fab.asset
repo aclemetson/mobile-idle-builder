@@ -15,7 +15,7 @@ MonoBehaviour:
   id: fab
   displayName: Fab
   description: Grows silicon into wafers and dries gels into aerogel.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: aa1bc781456ade945b2f8c3cf1ecd125, type: 3}
   prefab: {fileID: 0}
   buildingId: 43
   tier: 4
@@ -34,7 +34,7 @@ MonoBehaviour:
   atpPerCraft: 0
   isSpring: 0
   streamFlow: 0
-  flowDraw: 4
+  flowDraw: 0
   isPlacedSink: 0
   baseOutputRate: 0.5
   supportedRecipes:
@@ -50,7 +50,7 @@ MonoBehaviour:
   recipeModeLabels: []
   recipeModePrefixes: []
   footprint: {x: 1, y: 1}
-  structureKind: 0
+  structureKind: 40
   ports:
   - portType: 0
     localCell: {x: 0, y: 0}

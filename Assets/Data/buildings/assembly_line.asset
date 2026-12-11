@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Assembly Line
   description: 'Joins finished parts into bigger ones: circuit boards, containment
     rings, orbital frames and, last of all, Dyson Nodes.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 7105853a8e72694439c97d9139d927ea, type: 3}
   prefab: {fileID: 0}
   buildingId: 49
   tier: 5
@@ -35,7 +35,7 @@ MonoBehaviour:
   atpPerCraft: 0
   isSpring: 0
   streamFlow: 0
-  flowDraw: 4
+  flowDraw: 0
   isPlacedSink: 0
   baseOutputRate: 0.5
   supportedRecipes:
@@ -53,7 +53,7 @@ MonoBehaviour:
   recipeModeLabels: []
   recipeModePrefixes: []
   footprint: {x: 1, y: 1}
-  structureKind: 0
+  structureKind: 41
   ports:
   - portType: 0
     localCell: {x: 0, y: 0}

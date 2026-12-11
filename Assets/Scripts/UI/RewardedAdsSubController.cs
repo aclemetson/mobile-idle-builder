@@ -138,7 +138,7 @@ namespace MobileIdleBuilder
                            100 - Mathf.RoundToInt(AdRewardCalculator.SurgeCrystalChance(SaveManager.Instance?.Current) * 100f), def.CrystalAmount,
                            Mathf.RoundToInt(AdRewardCalculator.SurgeCrystalChance(SaveManager.Instance?.Current) * 100f)),
                 AdRewardKind.Entropy when ads != null && ads.SurgePaysMoney =>
-                    Loc.Ui("+${0} ({1:0}% of net worth)", NumberFormat.Compact(ads.PreviewSurgeAmount()), def.NetWorthFraction * 100f),
+                    Loc.Ui("+${0} ({1:0}% of this run's earnings)", NumberFormat.Compact(ads.PreviewSurgeAmount()), def.NetWorthFraction * 100f),
                 AdRewardKind.SurgeRoll when ads != null =>
                     SurgeRowText(ads.PreviewEntropyReward(), def.CrystalAmount,
                                  AdRewardCalculator.SurgeCrystalChance(SaveManager.Instance?.Current)),

@@ -237,7 +237,7 @@ Worked example: hire 2 miners and 1 smelter from the seed (now $5,000). Payroll 
 
 **C2 choices, owner can change:** (1) hiring uses a cash rule (money >= payroll + the new salary) instead of the spec's net-income gate, which deadlocks the first hire (no income without a worker); (2) 10 free beds per run, so the first workers need no quarters.
 
-Opening (settled 2026-12-08, Opus review): Ore Prospecting is free, so the run opens mining the starting ores, selling them to trucks, at the dock's spot sale and by tapping veins, from the $2,000 seed, and the first paid research is Base Metals. C10b re-tuned it (2026-12-09): the first Roaster comes about 20 minutes in (seed $5,000, Ore Prospecting 90 s, Base Metals $500 + 8 hematite + 150 s, Roasting $1,000 + 3 chalcopyrite + 150 s). Before, the timers alone were 3 x 40 min and the money $116,600. The saved time goes back on the Steelmaking and Electrolysis timers (2,400 s -> 6,300 s each, money and goods unchanged; owner 2026-12-09), so a crew run stays within 2% of its pre-C10b length (sim, work rate 2: 3.93 / 5.98 / 10.09 / 11.00 / 11.88 h for runs 31 / 32 / 36 / 38 / 42, against 3.95 / 5.86 / 10.16 / 11.04 / 11.91 h before). See `crew-world.md` "The opening".
+Opening (settled 2026-12-08, Opus review): Ore Prospecting is free, so the run opens mining the starting ores, selling them to trucks, at the dock's spot sale and by tapping veins, from the $2,000 seed, and the first paid research is Base Metals. C10b re-tuned it (2026-12-09): the first Roaster comes about 20 minutes in (seed $5,000, Ore Prospecting 90 s, Base Metals $500 + 8 hematite + 150 s, Roasting $1,000 + 5 coal + 150 s; 3 chalcopyrite until the owner moved the tutorial's goods to the base veins, 2026-12-09). Before, the timers alone were 3 x 40 min and the money $116,600. The saved time goes back on the Steelmaking and Electrolysis timers (2,400 s -> 6,300 s each, money and goods unchanged; owner 2026-12-09), so a crew run stays within 2% of its pre-C10b length (sim, work rate 2: 3.93 / 5.98 / 10.09 / 11.00 / 11.88 h for runs 31 / 32 / 36 / 38 / 42, against 3.95 / 5.86 / 10.16 / 11.04 / 11.91 h before). See `crew-world.md` "The opening".
 
 ## Crew logistics (C4b, 2026-12-08)
 
@@ -247,7 +247,7 @@ In the crew world **transporters carry every item; there are no belts.** A harve
 |---|---|
 | Role | `transporter` is hireable ($10/min at L1, same salary table). It has no post: it lives at home (nearest crew quarters, else the spawn cell) and takes jobs |
 | Speed | `crew_haul_speed` **0.2 tiles/s** at level 1; since C7 a promoted transporter walks faster: `crew_haul_speed` x (1 + `crew_walk_bonus_per_level` 0.25 per level above 1), so L2 1.25x, L3 1.5x (C10a; see "Crew heat") |
-| Cart | `crew_cart_capacity` **8** at L1; capacity = round(8 x the worker's level units), so L2 16, L3 24, L5 40 |
+| Cart | `crew_cart_capacity` **3** at L1; capacity = round(3 x the worker's level units), so L2 6, L3 9, L5 15. Transporters walk `crew_haul_speed` **0.6** tiles/s, site workers `crew_walk_speed` 1.0 (owner 2026-12-09: walkers 0.4 -> 1.0, transporters 0.2 -> 0.6, cart 8 -> 3, heat 120 -> 40 s, so hauling and the hot range stay about the same) |
 | Needs | for each building with at least one worker of its role posted, and each recipe input: `max(crew_buffer_units, 2 x recipe qty) - held - already incoming`, `crew_buffer_units` = **5** (the sim's `bufferUnits`). Harvesters have no needs. Held counts the input buffer and the creation buffer |
 | Order | lab goods (`PrioLab` 0), sphere parts (`PrioSite` 1), coal (`PrioCoal` 2), inputs (`PrioInput` 3), truck orders (`PrioOrder` 4), then surplus (`PrioSurplus` 5) |
 | Matching | per need: the nearest source with free stock (output minus outgoing reservations), then the nearest idle transporter to that source; qty = min(cart, need left, free stock). The board dispatches as soon as 1 item is free, as the sim does, so a slow harvester gets one-item trips until a stock builds |
@@ -372,7 +372,7 @@ Pay order: goods first, then the player buys the research (money), then the time
 | Research | Money cost | Goods | Quantity |
 |---|---|---|---|
 | Base Metal Ores (`base_metals`) | $500 (opening; list $58,300) | Hematite (`hematite`) | 8 (formula: 168) |
-| Roasting (`roasting`) | $1,000 (opening; list $58,300) | Chalcopyrite (`chalcopyrite`) | 3 (formula: 80) |
+| Roasting (`roasting`) | $1,000 (opening; list $58,300) | Coal (`coal`), from the base vein | 5 (opening) |
 | Steelmaking (`steelmaking`) | $61,700 | Iron Oxide (`iron_oxide`) | 39 |
 | Electrolysis (`electrolysis`) | $61,700 | Steel (`steel`) | 8 |
 | Light Alloys (`light_alloys`) | $104,000 | Aluminium Ingot (`aluminium_ingot`) | 28 |
@@ -390,15 +390,17 @@ Worked example (the formula; Base Metals and Roasting use the C10b opening value
 
 ## Crew power (C6a, 2026-12-08)
 
+The game shows these numbers in **kW** in the crew world (owner 2026-12-10); the `crew_*_ev*` keys keep their names, 1 eV of the data = 1 kW on screen.
+
 In the crew world power is people and coal: a coal power plant makes eV only while operators stand at it and it holds coal, transporters keep it fed, poles carry the power, and every furnace, mill, forge and fab slows or stops without it. Constants are in `game_config` (`scripts/crew_money.py` `CONFIG`, from the crew sim), the pure rules are `CrewPower`, the spec is `tasks/crew-c6a-power.md`.
 
 | Rule | Value |
 |---|---|
 | Plant | `coal_power_plant`, 2x2, site role operator, `crew_plant_slots` 3. The first is a free base building on `site_foundry` at (9, 5) (cells x9-10, y5-6: north of the spawn (10,3), south of the veins at y8, clear of the dock x14-16 y3-4 and the lab x14-15 y6-7); it cannot be moved or demolished. More cost `crew_plant_cost` $5,000 and can be moved or demolished like any building |
 | Supply | `crew_ev_per_operator` 200 eV x the work units of its arrived, non-striking operators (a level-L operator is L units), and 0 while it holds no coal |
-| Draw | only while the building is **working** (staffed, inputs ready or crafting, output has room: Physics' `WorkDemand` rule). Class 0 none (every harvester), 1 = `crew_draw_ev` 100, 2 = `crew_draw_ev_electro` 300 (aluminium ingot), 3 = `crew_draw_ev_antimatter` 500 (antimatter cell). The class is `recipes[].crew_power`, written by `crew_money.py` from the sim's chain |
+| Draw | only while the building is **working** (staffed, inputs ready or crafting, output has room: Physics' `WorkDemand` rule). Production: 1 = `crew_draw_ev` 100, 2 = `crew_draw_ev_electro` 300 (aluminium ingot), 3 = `crew_draw_ev_antimatter` 500 (antimatter cell); the class is `recipes[].crew_power`, written by `crew_money.py` from the sim's chain. Since 2026-12-10 (owner) every building that works pulls a little: harvesters 25 while mining, the dock 50 while loading a parked truck, the lab 50 while a crew research runs, the quarters 10 always. Upgrades: draw x `1 + crew_draw_level_share 0.5 x (output rate - 1)`, so power grows half as fast as output (Roaster L4 x4 speed draws 250, Metal Harvester L4 x8 draws 112.5) |
 | Network | the proximity grid's rules: nodes (plants, `power_pole`) link within the larger of their link radii (6), a node covers a building within its influence radius (5). A network needs a plant. A building covered by two networks joins the one with more supply |
-| Ratio | per network `min(1, supply / demand)`. A building's speed is x ratio (`work x ratio`). A power-class building on no network, or on one with 0 supply, does not run ("no power") |
+| Ratio | per network `min(1, supply / demand)`. A building's speed is x ratio (`work x ratio`). A production building on no network, or on one with 0 supply, does not run ("no power"); a harvester or the dock works by hand at `crew_hand_ratio` 0.5 at worst (the coal loop can always restart), the lab and quarters only draw. Offline: harvesters, quarters and the dock count toward demand (the lab is idle), the dock's offline loading is not slowed by power |
 | Coal | `min(supply, demand) / 100 x crew_coal_use 0.3` coal per minute, taken one unit at a time from the network's plant holding the most. Transporters keep each staffed plant at 10 coal (`PrioCoal` 2: after lab goods, before building inputs); coal comes from harvesters and storage piles |
 | Pole | `power_pole`, 1x1, $300 (placeholder), crew world only, radii like `power_relay` (influence 5, link 6), makes no eV |
 | Hire | `operator` $15 at level 1 (the C2c table), now hireable |
@@ -440,9 +442,9 @@ Built crew buildings deteriorate, and builders on **Maintain** keep them up. Thi
 | Effect | 50% or more: full speed. Below 50%: x condition / 50. At 0: broken, stops. A factor beside staffing and power in `ProductionSystem` and `CollectorSystem`; a plant's supply and the dock's load rate are multiplied by it; a broken building draws no power |
 | Builder mode | **Build** (default) or **Maintain**, per worker (Crew panel and the inspector's builder rows) |
 | Build | the nearest site (C6b); with no site open it also maintains, so a small crew is never stuck. (EngSim's builders only build; this is the brief's choice, so a one-builder crew has lasting work) |
-| Maintain | walks to the **lowest-condition** wearing building below 90% (ties to the nearest) and repairs `crew_maintain_rate` **2** %/min x level multiplier while at its entrance and not on strike, up to 100%; then picks again. Two builders don't share a building while another is below 90%, but with every worn one taken a second helps the worst. A Maintain builder ignores sites |
+| Maintain | walks to the **lowest-condition** wearing building with any wear (a Maintain builder; a Build builder with no site open only below 90%; `CrewWear.PickBelow`) (ties to the nearest) and repairs `crew_maintain_rate` **2** %/min x level multiplier while at its entrance and not on strike, up to 100%; then picks again. Two builders don't share a building while another qualifies, but with every worn one taken a second helps the worst. A Maintain builder ignores sites |
 | Look | a bar under the craft bar of every building below 90% (none at 90 or above): pale 50-90%, amber below 50%, a full red bar when broken |
-| Inspector | "Condition: 72%", or "broken" with a hint to put a builder on Maintain; the builders' Build / Maintain buttons |
+| Inspector | "Condition 72%" (or "Broken") in the card header beside the subtitle; a broken building also shows the repair hint in its Crew tab. Build / Maintain is set only in the Crew panel's Builders area (owner 2026-12-10) |
 
 Research (the crew world's Improvement tab, `scripts/crew_money.py` `MAINTENANCE`, no goods, reset on prestige like all crew research): each step costs $5,000 / $8,000 / $20,000 (owner 2026-12-09; `MAINTENANCE_PRICES`, was half the gate's price) and its effect `CrewWearReduction` 0.2 adds up (not compounded).
 
@@ -465,7 +467,7 @@ Metal leaves the Blast Furnace hot and the Rolling Mill only works it while it i
 | Rule | Value |
 |---|---|
 | Hot items | `pig_iron`, `copper_cathode` (`items[].crew_hot`). The Rolling Mill's recipes `steel` and `copper_wire` need them hot (`recipes[].crew_hot_input`) |
-| Where heat lives | **only on a transporter's load** (`CrewHaul.Heat`, saved as `haulHeat`). A hot item picked up at a **furnace** (a building that makes a hot item) starts with `crew_heat_seconds` **120 s**, counting down in real seconds while it is carried. Pile and dock stock is cold. Items in the furnace's output and the mill's input stay hot, so nothing tracks them |
+| Where heat lives | **only on a transporter's load** (`CrewHaul.Heat`, saved as `haulHeat`). A hot item picked up at a **furnace** (a building that makes a hot item) starts with `crew_heat_seconds` **40 s** (24 tiles at 0.6 tiles/s), counting down in real seconds while it is carried. Pile and dock stock is cold. Items in the furnace's output and the mill's input stay hot, so nothing tracks them |
 | Arriving cold | a hot-input building **refuses** a hot item whose heat ran out (it counts the loads refused cold, this session). The transporter takes the load on as surplus (the nearest pile with room for all of it, else the dock, the C5a rule); the need stays open. Cold pig iron and copper cathode still sell and fill orders. Any other building takes any load |
 | Board | a hot-input need takes sources **only from furnaces**, nearest first. If the source is farther than a level-1 transporter can carry hot (`crew_haul_speed` x 120 = 24 tiles, Manhattan, work spot to work spot) the job is still posted, but flagged "too far to arrive hot" in the Jobs view |
 | Speed | a transporter's walk is `crew_haul_speed` x (1 + `crew_walk_bonus_per_level` x (level - 1)) (**C7**: before it was flat; C10a cut the bonus from x level to +25% per level: L2 1.25x, L3 1.5x), so a promoted transporter keeps more of the 120 s |
@@ -491,7 +493,7 @@ The crew world earns money while the app is closed and while the player is in an
 | Payroll | net = gross - (sum of all salaries, strikers included) / `crew_payday_seconds`. **net <= 0: the factory is striking: it earns 0 and owes nothing** (no debt or strike is started by being away; the live payday rules are unchanged) |
 | Wear | each wearing building loses max(0, 15 x (1 - research reduction) - its share of the builders' repair) points an hour offline; the share = all maintaining builders' repair (120 an hour per level-1 builder on Maintain, or on Build while no site is open) / the number of wearing buildings. It **never falls below 50% condition** (still full speed) and a building already below 50% stays as it is. Applied on return, to the capped time the payout uses |
 | Not offline | research goods are not hauled (research timers do run); no payday, no strikes, no walking, no coal burn, no maintenance walking time |
-| Payout | by `IdleCollectionResult.MoneyEarned` through `MoneyWallet.Earn` (held and lifetime): the offline return at the idle collection rate (and the cap, and speed-boost weighting), Time Warp (shop and ad) and Double Offline at the full rate, other-world income once a second at the full rate, the Entropy Surge and entropy ad as `entropy / 3,000` $ while the crew world is live. Ad-Free's +20% is **not** applied to money. The daily login reward stays entropy |
+| Payout | by `IdleCollectionResult.MoneyEarned` through `MoneyWallet.Earn` (held and lifetime): the offline return at the idle collection rate (and the cap, and speed-boost weighting), Time Warp (shop and ad) and Double Offline at the full rate, other-world income once a second at the full rate, the Entropy Surge and entropy ad as 10% of the crew world's lifetime money this run while it is live (owner 2026-12-10). Ad-Free's +20% is **not** applied to money. The daily login reward stays entropy |
 
 Worked example (the C5a one): a hematite harvester (1 miner), a Roaster (iron oxide, 2 hematite -> 1 in 90 s, 1 smelter), the dock with 2 loaders and 3 transporters, only iron oxide ordered.
 - Oxide = 1/90 a second = 0.0111. Order price = 209.30 x 1.1 = $230.23, so gross = **$2.558 a second** ($153.5 a minute).

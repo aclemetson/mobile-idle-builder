@@ -209,7 +209,7 @@ namespace MobileIdleBuilder.Tests
             var a = new CrewAgent { Position = new float2(3.5f, 3.5f), Speed = 2f, Seed = 9 };
             for (int i = 0; i < 200; i++)
             {
-                CrewSteering.Step(ref a, nav, 0.05f, new float2(0f, -1f)); // separation pushes into the wall
+                CrewSteering.Step(ref a, nav, 0.05f, new float2(0f, -1f)); // an outside push into the wall
                 int cell = CrewSteering.CellOf(a.Position, c.Width, c.Height);
                 Assert.AreEqual(0, c.Blocked[cell], $"step {i} at {a.Position}");
             }

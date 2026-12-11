@@ -6,7 +6,7 @@ namespace MobileIdleBuilder
 {
     /// <summary>
     /// Base fields (C2d): the crew world's ore veins that every run has from the start (<see cref="SiteSO.baseFields"/>,
-    /// game_data <c>base_fields</c>). They carry no harvester up front, can be tapped for cash when money runs short, and
+    /// game_data <c>base_fields</c>). They carry no harvester up front, can be tapped for ore to sell when money runs short, and
     /// can't be removed or moved. Pure rules, so the tests need no scene; FieldGenerator and ManualFieldCollector apply them.
     /// </summary>
     public static class BaseFieldRules
@@ -45,10 +45,17 @@ namespace MobileIdleBuilder
         /// <summary>Base fields stay where they are, so the load helper's fixed cells always match.</summary>
         public static bool CanMove(bool isBaseField) => !isBaseField;
 
-        /// <summary>A tap sells for cash only on a base vein, and only in the crew world; everything else collects the item.</summary>
-        public static bool PaysCash(bool crewLive, bool isBaseVein) => crewLive && isBaseVein;
+        /// <summary>
+        /// A crew vein: a base vein in the live crew world. Its tap puts one ore in the inventory and rests
+        /// <c>crew_vein_cooldown</c>; the player sells it from the drawer (owner 2026-12-09; it used to pay cash at once).
+        /// </summary>
+        public static bool IsCrewVein(bool crewLive, bool isBaseVein) => crewLive && isBaseVein;
 
-        /// <summary>The $ one tap pays: <c>crew_vein_price</c> (0.8) of the ore's money value. 0 for an unpriced ore.</summary>
+        /// <summary>What a resting crew vein says when tapped: "Hematite: ready in 22 s".</summary>
+        public static string RestingText(string oreName, double secondsLeft) =>
+            Loc.Ui("{0}: ready in {1} s", oreName, System.Math.Max(1, (int)System.Math.Ceiling(secondsLeft)));
+
+        /// <summary>The $ one ore sells for from the inventory: <c>crew_vein_price</c> (0.8) of its money value. 0 for an unpriced ore.</summary>
         public static double TapPayout(double moneyValue, float veinPrice) =>
             moneyValue > 0d && veinPrice > 0f ? moneyValue * veinPrice : 0d;
 
@@ -65,12 +72,12 @@ namespace MobileIdleBuilder
         public const float DefaultVeinPrice = 0.8f;
 
         /// <summary>
-        /// The cooldown after a tap: a base vein selling for cash uses <c>crew_vein_cooldown</c> (30 s, so the three veins
-        /// give 6 taps a minute, about $170, enough to cover a short payday but never an income); every other tap keeps
-        /// its own field cooldown. Tap-speed research and the shop do not shorten the vein's.
+        /// The cooldown after a tap: a crew vein uses <c>crew_vein_cooldown</c> (30 s, so the three veins give 6 ore a
+        /// minute, about $170 sold, enough to cover a short payday but never an income); every other tap keeps its own
+        /// field cooldown. Tap-speed research and the shop do not shorten the vein's.
         /// </summary>
-        public static float TapCooldown(bool paysCash, float fieldCooldown, float veinCooldown) =>
-            paysCash ? (veinCooldown > 0f ? veinCooldown : DefaultVeinCooldown) : fieldCooldown;
+        public static float TapCooldown(bool crewVein, float fieldCooldown, float veinCooldown) =>
+            crewVein ? (veinCooldown > 0f ? veinCooldown : DefaultVeinCooldown) : fieldCooldown;
 
         /// <summary>The configured vein cooldown (game config), else 30 s.</summary>
         public static float VeinCooldown => GameBootstrap.Instance?.gameConfig?.crewVeinCooldown ?? DefaultVeinCooldown;

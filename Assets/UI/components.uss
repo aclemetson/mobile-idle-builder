@@ -437,34 +437,20 @@
     padding: var(--spacing-sm);
 }
 
-/* Power buildings have no recipes — drop the empty recipe scroll (and its stray divider). */
-.output-selector--power .inspector-scroll--recipes {
-    display: none;
-}
-
-/* Reclaim horizontal room: the stats block and the upgrade scroll add their own side padding on top
-   of the panel padding, which in a narrow card clipped the upgrade name / cost / button. Zero their
-   sides so only the panel padding (and the upgrade row's own inset) insets the content. */
-.output-selector--power .inspector-static {
+/* Reclaim horizontal room in the narrow card: the panes add their own side padding on top of the panel's. */
+.output-selector--power .inspector-pane {
     padding-left: 0;
     padding-right: 0;
 }
 
-/* Size the upgrade block to its single row instead of collapsing to just the scrollbar arrows
-   (flex-basis:0 only distributes height inside a top-and-bottom anchored panel; this card is
-   content-sized). */
-.output-selector--power .inspector-lists {
+/* The card is content-sized (no bottom anchor), so the body and the shown pane size to their content instead of
+   sharing a height (flex-basis:0 only distributes height inside a top-and-bottom anchored panel). */
+.output-selector--power .inspector-body,
+.output-selector--power .inspector-panes,
+.output-selector--power .inspector-pane {
     flex-grow: 0;
     flex-shrink: 0;
     flex-basis: auto;
-}
-
-.output-selector--power .inspector-scroll--upgrades {
-    flex-grow: 0;
-    flex-shrink: 0;
-    flex-basis: auto;
-    padding-left: 0;
-    padding-right: 0;
 }
 
 /* Trim the upgrade row's own side padding and let its title shrink so nothing clips at card width. */

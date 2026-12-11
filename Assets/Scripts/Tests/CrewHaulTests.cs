@@ -785,10 +785,10 @@ namespace MobileIdleBuilder.Tests
         public void Data_TransporterIsHireable_AndTheCartAndBufferAreInTheConfig()
         {
             var cfg = UnityEditor.AssetDatabase.LoadAssetAtPath<GameConfigSO>("Assets/Data/settings/game_config.asset");
-            Assert.AreEqual(8, cfg.crewCartCapacity, "crew_cart_capacity");
+            Assert.AreEqual(3, cfg.crewCartCapacity, "crew_cart_capacity (owner 2026-12-09: 8 -> 3 with haul speed 0.2 -> 0.6)");
             Assert.AreEqual(5, cfg.crewBufferUnits, "crew_buffer_units");
             var c = CrewConfig.From(cfg);
-            Assert.AreEqual(8, c.CartCapacity);
+            Assert.AreEqual(3, c.CartCapacity);
             Assert.AreEqual(5, c.BufferUnits);
             Assert.IsTrue(c.TryRole("transporter", out var t));
             Assert.IsTrue(t.hireable, "transporter is hireable");

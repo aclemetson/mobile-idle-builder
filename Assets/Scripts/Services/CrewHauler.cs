@@ -298,7 +298,7 @@ namespace MobileIdleBuilder
                 if (h.Phase == CrewHaulPhase.None && a.State != CrewAgentState.Confused)
                 {
                     int cx = Mathf.FloorToInt(a.Position.x), cy = Mathf.FloorToInt(a.Position.y);
-                    idle.Add(new CrewBoardWorker { Id = w.id, X = cx, Y = cy, Level = w.level });
+                    idle.Add(new CrewBoardWorker { Id = w.id, X = cx, Y = cy, Level = w.level, From = w.routeFrom, To = w.routeTo });
                 }
             }
 
@@ -497,7 +497,7 @@ namespace MobileIdleBuilder
                 }
                 else
                 {
-                    int idx = CrewWear.PickTarget(worn, cx, cy, takenWear, dist);
+                    int idx = CrewWear.PickTarget(worn, cx, cy, takenWear, dist, CrewWear.PickBelow(w.buildMode));   // Maintain: any wear, the lowest first
                     if (idx >= 0) { pickKey = worn[idx].Key; pickX = worn[idx].SpotX; pickY = worn[idx].SpotY; takenWear.Add(pickKey); }
                 }
                 if (pickKey != 0)

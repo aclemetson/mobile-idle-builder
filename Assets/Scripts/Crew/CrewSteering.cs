@@ -1,19 +1,17 @@
-using Unity.Collections;
 using Unity.Mathematics;
 
 namespace MobileIdleBuilder.Crew
 {
     /// <summary>
-    /// Per-agent walking rules (Burst-safe, pure): follow the flow field of the agent's destination,
-    /// keep apart from neighbours, never enter a blocked cell. Used by <see cref="CrewMoveSystem"/>
+    /// Per-agent walking rules (Burst-safe, pure): follow the flow field of the agent's destination and
+    /// never enter a blocked cell. Workers pass through each other (owner 2026-12-10: the old separation
+    /// push knocked them off their paths), so there is no neighbour rule. Used by <see cref="CrewMoveSystem"/>
     /// and by the EditMode tests directly.
     /// </summary>
     public static class CrewSteering
     {
         public const float ArrivePause       = 0.6f;  // seconds standing at a destination
         public const float ConfusedRepick    = 4f;    // seconds confused before trying another destination
-        public const float SeparationRadius  = 0.35f; // cells
-        public const float SeparationWeight  = 1.2f;  // cells/s of push at full overlap
 
         public static int CellOf(float2 p, int w, int h)
         {
@@ -33,10 +31,10 @@ namespace MobileIdleBuilder.Crew
         }
 
         /// <summary>
-        /// Advances one agent by dt. <paramref name="separation"/> is the push from neighbours
-        /// (<see cref="Separation"/>; zero in tests).
+        /// Advances one agent by dt. <paramref name="push"/> is an outside push in cells/s on top of the walk
+        /// (zero in the game: workers pass through each other; the wall test pushes with it).
         /// </summary>
-        public static void Step(ref CrewAgent a, in CrewNav nav, float dt, float2 separation)
+        public static void Step(ref CrewAgent a, in CrewNav nav, float dt, float2 push)
         {
             int w = nav.Width, h = nav.Height;
             var rng = Random.CreateFromIndex(a.Seed);
@@ -54,7 +52,7 @@ namespace MobileIdleBuilder.Crew
             }
             int dest = nav.DestCells[a.Target];
             int offset = a.Target * w * h;
-            float2 vel = separation * SeparationWeight;
+            float2 vel = push;
 
             if (a.State == CrewAgentState.Arrived)
             {
@@ -112,37 +110,6 @@ namespace MobileIdleBuilder.Crew
         {
             int c = CellOf(p, nav.Width, nav.Height);
             return c >= 0 && (fromBlocked || nav.Blocked[c] == 0);
-        }
-
-        /// <summary>
-        /// Push away from agents closer than <see cref="SeparationRadius"/>, using the agents binned by
-        /// cell (counting sort: agents of cell c are sorted[cellStart[c] .. cellStart[c+1])); positions is the
-        /// snapshot of every agent's position in query order.
-        /// </summary>
-        public static float2 Separation(int self, float2 p, NativeArray<float2> positions,
-                                        NativeArray<int> cellStart, NativeArray<int> sorted, int w, int h)
-        {
-            int cx = (int)math.floor(p.x), cy = (int)math.floor(p.y);
-            float2 push = float2.zero;
-            const float r = SeparationRadius;
-            for (int y = math.max(0, cy - 1); y <= math.min(h - 1, cy + 1); y++)
-            for (int x = math.max(0, cx - 1); x <= math.min(w - 1, cx + 1); x++)
-            {
-                int c = y * w + x;
-                for (int k = cellStart[c]; k < cellStart[c + 1]; k++)
-                {
-                    int j = sorted[k];
-                    if (j == self) continue;
-                    float2 d = p - positions[j];
-                    float dsq = math.lengthsq(d);
-                    if (dsq >= r * r) continue;
-                    float dist = math.sqrt(dsq);
-                    // Exactly on top of each other: split by index so the pair moves apart.
-                    float2 dir = dist > 1e-4f ? d / dist : new float2(self < j ? 1f : -1f, 0f);
-                    push += dir * ((r - dist) / r);
-                }
-            }
-            return push;
         }
     }
 }

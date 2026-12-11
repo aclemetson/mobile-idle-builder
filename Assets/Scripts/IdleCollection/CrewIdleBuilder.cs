@@ -82,6 +82,11 @@ namespace MobileIdleBuilder
                 Role    = !string.IsNullOrEmpty(so.crewRole) ? so.crewRole : null,
             };
             if (b.IsPlant) b.Role = CrewRules.Operator;
+            // Owner 2026-12-10: every building that works draws a little; an upgraded one draws more.
+            b.DrawSpeed = BuildingSO.ProductionSpeedForLevel(so, Mathf.Max(1, bsd.level));
+            if (b.IsDock) b.PowerClass = CrewPower.Dock;
+            else if (so.id == CrewService.LabId) b.PowerClass = CrewPower.Lab;
+            else if (so.id == CrewService.QuartersId) b.PowerClass = CrewPower.Quarters;
             if (b.IsPlant || b.IsPole)
             {
                 b.Influence = BuildingSO.InfluenceRadiusForLevel(so, 1);
@@ -96,6 +101,7 @@ namespace MobileIdleBuilder
             if (so.placementRule == PlacementRule.MustBeOnField)
             {
                 b.IsCollector = true;
+                b.PowerClass = CrewPower.Harvester;
                 b.OutputQty = 1;
                 b.CraftsPerSecond = GridSaveService.CollectorIdleRate(so, bsd);
                 return b;

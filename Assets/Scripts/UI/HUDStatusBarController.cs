@@ -26,6 +26,7 @@ namespace MobileIdleBuilder
         private Label         _craftStatusLabel;
 
         private readonly Dictionary<int, Label> _inventoryLabels = new();
+        private readonly Dictionary<int, Button> _sellButtons = new();   // crew world only: sell all of one item
 
         private EntityManager _em;
         private EntityQuery   _inventoryQuery;
@@ -108,8 +109,11 @@ namespace MobileIdleBuilder
             // Items made only in another world are not listed here (WorldGate.ItemInWorld).
             string worldId = WorldGate.ActiveWorldId();
 
+            // The crew world sells from here (owner 2026-12-09): each row gets a Sell button.
+            bool crew = _hasMoneyQuery && MoneyWallet.IsLive(_moneyQuery);
+
             // Cheap hash over non-zero slots — skip DOM writes if nothing changed
-            int hash = worldId?.GetHashCode() ?? 0;
+            int hash = (worldId?.GetHashCode() ?? 0) * 31 + (crew ? 1 : 0);
             for (int i = 0; i < buffer.Length; i++)
                 if (buffer[i].Quantity > 0)
                     hash = hash * 397 ^ (buffer[i].ItemID * 1000 + buffer[i].Quantity);
@@ -133,21 +137,48 @@ namespace MobileIdleBuilder
 
                 if (!_inventoryLabels.TryGetValue(slot.ItemID, out var lbl))
                 {
+                    var row = new VisualElement();
+                    row.AddToClassList("drawer-inventory-row");
                     lbl = new Label();
                     lbl.AddToClassList("drawer-inventory-item");
-                    _drawerInventory.Add(lbl);
+                    row.Add(lbl);
+                    int id = slot.ItemID;
+                    var sell = new Button(() => SellAll(id));
+                    sell.AddToClassList("drawer-sell-btn");
+                    row.Add(sell);
+                    _drawerInventory.Add(row);
                     _inventoryLabels[slot.ItemID] = lbl;
+                    _sellButtons[slot.ItemID] = sell;
                 }
 
                 lbl.text = label;
-                lbl.style.display = DisplayStyle.Flex;
+                lbl.parent.style.display = DisplayStyle.Flex;
+
+                double worth = crew && item != null
+                    ? CrewInventorySale.Value(slot.Quantity, item.moneyValue, BaseFieldRules.VeinPrice) : 0d;
+                var btn = _sellButtons[slot.ItemID];
+                btn.text = worth > 0d ? Loc.Ui("Sell {0}", MoneyFormat.Cents(worth)) : "";
+                btn.style.display = worth > 0d ? DisplayStyle.Flex : DisplayStyle.None;
             }
 
             foreach (var (itemId, lbl) in _inventoryLabels)
             {
                 if (!seen.Contains(itemId))
-                    lbl.style.display = DisplayStyle.None;
+                    lbl.parent.style.display = DisplayStyle.None;
             }
+        }
+
+        /// <summary>The drawer's Sell button: every one of <paramref name="itemId"/> held, at the crew vein price.</summary>
+        private void SellAll(int itemId)
+        {
+            if (!_ecsReady || !_hasMoneyQuery) return;
+            var item = ItemDatabase.GetStatic(itemId);
+            if (item == null) return;
+            double paid = CrewInventorySale.SellAll(_em, _inventoryQuery, _moneyQuery, itemId, item.moneyValue,
+                                                    BaseFieldRules.VeinPrice);
+            if (paid <= 0d) return;
+            GetComponent<HUDController>()?.ShowNotification("$", Loc.Ui("Sold {0} for {1}", item.DisplayName, MoneyFormat.Cents(paid)));
+            _lastInventoryHash = int.MinValue;   // redraw now
         }
 
         private void RefreshEntropyLabel()
@@ -187,6 +218,14 @@ namespace MobileIdleBuilder
             // Living worlds (Biology): the ATP floating on the map and who waits for some.
             if (WorldRules.IsLivingWorld(_em)) { RefreshAtpLabel(); return; }
 
+            // The crew world: its buildings draw through the coal plants' own networks, not the eV grid (owner 2026-12-10).
+            var crew = CrewService.Instance;
+            if (crew != null && WorldGate.ActiveWorldId() == WorldGate.Engineering && crew.IsLive && crew.TryGetPowerTotals(out var totals))
+            {
+                RefreshCrewPowerLabel(totals);
+                return;
+            }
+
             // PowerGridState is the singleton written each frame by PowerGridSystem: global eV draw
             // (connected consumers) vs supply (all generators), plus the unpowered consumer count.
             var state = _powerQuery.GetSingleton<PowerGridState>();
@@ -212,6 +251,30 @@ namespace MobileIdleBuilder
             _powerLabel.EnableInClassList("power-brownout", warn);
             HUDController.SetElementVisible(_powerStatus, ShowsPowerStrip(state.Supply, state.DisconnectedCount));
         }
+
+        private void RefreshCrewPowerLabel(CrewService.PowerTotals t)
+        {
+            // Shares the power cache fields: only one strip shows at a time.
+            if (Mathf.Approximately(t.Demand, _lastPowerDraw) && Mathf.Approximately(t.Supply, _lastPowerSupply) &&
+                t.Unpowered == _lastDisconnected && t.ShortNetworks == _lastShortGrids) return;
+            _lastPowerDraw    = t.Demand;
+            _lastPowerSupply  = t.Supply;
+            _lastDisconnected = t.Unpowered;
+            _lastShortGrids   = t.ShortNetworks;
+            _powerLabel.text = CrewPowerText(t);
+            _powerLabel.EnableInClassList("power-brownout", CrewPowerWarns(t));
+            HUDController.SetElementVisible(_powerStatus, ShowsPowerStrip(t.Supply, t.Unpowered));
+        }
+
+        /// <summary>"⚡ 120 / 200 kW", with the unpowered count, and a warning when any network draws more than it makes.</summary>
+        internal static string CrewPowerText(CrewService.PowerTotals t)
+        {
+            string text = CrewText.PowerStrip(t.Demand, t.Supply);
+            if (t.Unpowered > 0) text += Loc.Ui("  ({0} unpowered)", t.Unpowered);
+            return CrewPowerWarns(t) ? "⚠ " + text : text;
+        }
+
+        internal static bool CrewPowerWarns(CrewService.PowerTotals t) => t.ShortNetworks > 0 || t.Unpowered > 0;
 
         private void RefreshAtpLabel()
         {

@@ -14,6 +14,13 @@ namespace MobileIdleBuilder
     {
         private VisualElement _panel;
 
+        // Tabs (menu rethink 2026-12-10): General / Audio / Accessibility / Account, MenuTabs naming.
+        internal const string TabPrefix = "settings";
+        internal static readonly string[] Tabs = { "general", "audio", "accessibility", "account" };
+        private VisualElement _tabBar;
+        private readonly System.Collections.Generic.Dictionary<string, VisualElement> _pages = new();
+        private string _tab = "general";
+
         private Slider _sliderMaster;
         private Slider _sliderSFX;
         private Slider _sliderMusic;
@@ -117,6 +124,7 @@ namespace MobileIdleBuilder
             if (_btnDeleteAccount    != null) _btnDeleteAccount.clicked        -= OnDeleteAccount;
             if (_btnRedeem           != null) _btnRedeem.clicked               -= OnRedeem;
             PlayerNameService.OnNameChanged -= OnNameChanged;
+            Loc.Changed -= LabelTabs;
         }
 
         private void OnDisable() => Cleanup();
@@ -129,6 +137,7 @@ namespace MobileIdleBuilder
             RefreshAccount();
             // Remote Config may have published the invite since the last open.
             _btnDiscord?.EnableInClassList("hidden", !IsDiscordInvite(FeatureFlags.DiscordUrl));
+            ShowTab(_tab);   // the tab last used this session
             HUDController.SetElementVisible(_panel, true);
         }
 
@@ -183,6 +192,45 @@ namespace MobileIdleBuilder
             _redeemResult         = root.Q<Label>("redeem-result");
 
             if (_versionLabel != null) _versionLabel.text = VersionLabel.Format();
+
+            _tabBar = root.Q("settings-tabs");
+            _pages.Clear();
+            foreach (var t in Tabs)
+            {
+                var page = root.Q(MenuTabs.PageName(TabPrefix, t));
+                if (page != null) _pages[t] = page;
+                var btn = root.Q<Button>(MenuTabs.TabButtonName(TabPrefix, t));
+                if (btn == null) continue;
+                string tab = t;
+                btn.clicked += () => ShowTab(tab);
+            }
+            LabelTabs();
+            Loc.Changed -= LabelTabs;
+            Loc.Changed += LabelTabs;   // a language picked on the General tab relabels the bar at once
+        }
+
+        internal static string TabLabel(string tab) => tab switch
+        {
+            "audio"         => Loc.Ui("Audio"),
+            "accessibility" => Loc.Ui("Accessibility"),
+            "account"       => Loc.Ui("Account"),
+            _               => Loc.Ui("General"),
+        };
+
+        private void LabelTabs()
+        {
+            if (_tabBar == null) return;
+            foreach (var t in Tabs)
+            {
+                var btn = _tabBar.Q<Button>(MenuTabs.TabButtonName(TabPrefix, t));
+                if (btn != null) btn.text = TabLabel(t);
+            }
+        }
+
+        private void ShowTab(string tab)
+        {
+            _tab = tab;
+            if (_tabBar != null && _pages.Count > 0) MenuTabs.ShowTab(TabPrefix, _tabBar, _pages, tab);
         }
 
         private void BindControls()

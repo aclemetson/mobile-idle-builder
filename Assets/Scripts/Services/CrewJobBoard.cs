@@ -70,6 +70,7 @@ namespace MobileIdleBuilder
         public int Id;
         public int X, Y;
         public int Level;
+        public int From, To;   // its route (CrewRoutes): anchor keys it picks up from and delivers to first; 0 = any
     }
 
     /// <summary>One job the board hands out: worker <see cref="WorkerId"/> carries <see cref="Qty"/> of <see cref="Item"/> from <see cref="Source"/> to <see cref="Dest"/>.</summary>
@@ -113,6 +114,64 @@ namespace MobileIdleBuilder
         public static int Manhattan(int ax, int ay, int bx, int by) => Math.Abs(ax - bx) + Math.Abs(ay - by);
 
         struct Need { public CrewBoardBuilding To; public int Item, Qty, Priority, Order; public bool Hot; }
+
+        /// <summary>Why a routed transporter has no job (owner 2026-12-10: the Routes tab says so under each one).</summary>
+        public enum RouteWait { None, EndGone, EndOff, NothingToPickUp, NoNeedAtTo, LabOnAuto, LabOnHold, NeedsOtherItems }
+
+        /// <summary>
+        /// Why the routed transporter <paramref name="w"/> would get nothing on its route now, with the building it is about
+        /// (<paramref name="about"/>, a key) and the item (<paramref name="item"/>, -1 when none). <see cref="RouteWait.None"/> when its
+        /// route has work, or it has no route. Mirrors <see cref="TryRoute"/>, ignoring what other transporters have booked.
+        /// </summary>
+        public static RouteWait WhyWaiting(CrewBoardWorker w, IReadOnlyList<CrewBoardBuilding> buildings, CrewConfig cfg, out int about, out int item)
+        {
+            about = 0; item = -1;
+            if (w.From == 0 && w.To == 0) return RouteWait.None;
+            CrewBoardBuilding from = null, to = null;
+            if (w.From != 0)
+            {
+                about = w.From;
+                if ((from = ByKey(buildings, w.From)) == null || !from.HasSpot) return RouteWait.EndGone;
+                if (from.EffectivePriority == CrewPriority.Off) return RouteWait.EndOff;
+            }
+            if (w.To != 0)
+            {
+                about = w.To;
+                if ((to = ByKey(buildings, w.To)) == null || !to.HasSpot) return RouteWait.EndGone;
+                if (to.EffectivePriority == CrewPriority.Off) return RouteWait.EndOff;
+            }
+
+            // A lab that wants goods its mode is holding back.
+            if (to != null && to.IsLab)
+            {
+                foreach (var lw in to.LabWants)
+                {
+                    if (lw.Remaining <= 0 || CrewLab.Allows(to.LabMode, to.LabMoney, lw.MoneyCost, to.LabPayroll, cfg.GoodsStartAt)) continue;
+                    about = to.Key; item = lw.Item;
+                    return to.LabMode == CrewLabMode.Hold ? RouteWait.LabOnHold : RouteWait.LabOnAuto;
+                }
+            }
+
+            var needs = BuildNeeds(buildings, cfg, new Dictionary<long, int>());
+            var wanted = new List<int>();
+            foreach (var n in needs) if (to == null || n.To == to) if (!wanted.Contains(n.Item)) wanted.Add(n.Item);
+            bool sink = to == null || to.IsPile || to.IsDock;   // surplus may go there
+            if (!sink && wanted.Count == 0) { about = to.Key; return RouteWait.NoNeedAtTo; }
+
+            if (from != null)
+            {
+                bool any = false;
+                foreach (var kv in from.Out) if (kv.Value > 0) { any = true; break; }
+                if (!any) { about = from.Key; return RouteWait.NothingToPickUp; }
+                if (!sink)
+                {
+                    foreach (int it in wanted) if (from.Out.TryGetValue(it, out int q) && q > 0) return RouteWait.None;
+                    about = to.Key; item = wanted[0];
+                    return RouteWait.NeedsOtherItems;
+                }
+            }
+            return RouteWait.None;
+        }
 
         /// <summary>An open need as the Jobs view lists it: what <see cref="Dest"/> still wants of <see cref="Item"/> and what is already on its way.</summary>
         public struct OpenNeed
@@ -273,13 +332,32 @@ namespace MobileIdleBuilder
 
             // 1. Needs: the inputs of every running consumer.
             var needs = BuildNeeds(buildings, cfg, incoming);
+            var remaining = new int[needs.Count];
+            for (int i = 0; i < needs.Count; i++) remaining[i] = needs[i].Qty;
 
             var pool = new List<CrewBoardWorker>(idle);
+            var pileIn = new Dictionary<int, int>();   // items already on their way to each pile
+            foreach (var b in buildings)
+                if (b.IsPile) { int sum = 0; foreach (var kv in b.Incoming) sum += kv.Value; pileIn[b.Key] = sum; }
+
+            // 1b. Routed transporters (owner 2026-12-09) work only their route (owner 2026-12-10: they kept taking other jobs, so a
+            //     route did not hold). With nothing on it they wait; they never join the pool.
+            for (int pi = 0; pi < pool.Count;)
+            {
+                var w = pool[pi];
+                if (w.From != 0 || w.To != 0)
+                {
+                    TryRoute(w, buildings, needs, remaining, outgoing, incoming, pileIn, cfg, dist, hold, plans);
+                    pool.RemoveAt(pi);
+                }
+                else pi++;
+            }
 
             // 2. Match each need with the nearest source, then the nearest transporter to it.
-            foreach (var n in needs)
+            for (int ni = 0; ni < needs.Count; ni++)
             {
-                int left = n.Qty;
+                var n = needs[ni];
+                int left = remaining[ni];
                 while (left > 0 && pool.Count > 0)
                 {
                     var src = NearestSource(buildings, outgoing, n.Item, n.To, dist, n.Hot);
@@ -301,9 +379,6 @@ namespace MobileIdleBuilder
 
             // 3. Surplus: output nobody asked for goes to the nearest storage pile with room, else to the dock (its spot sale buys it
             //    on payday). The Demon is a legacy last resort (off in the crew world). Sphere parts are never sent: they stay for the player.
-            var pileIn = new Dictionary<int, int>();   // items already on their way to each pile
-            foreach (var b in buildings)
-                if (b.IsPile) { int sum = 0; foreach (var kv in b.Incoming) sum += kv.Value; pileIn[b.Key] = sum; }
             var origins = new List<CrewBoardBuilding>(buildings.Count);   // High first, then the board's order (a stable partition, no sort)
             foreach (var b in buildings) if (Rank(b) == 0) origins.Add(b);
             foreach (var b in buildings) if (Rank(b) != 0) origins.Add(b);
@@ -337,6 +412,85 @@ namespace MobileIdleBuilder
                 }
             }
             return plans;
+        }
+
+        /// <summary>
+        /// One routed transporter's job (owner 2026-12-09, <see cref="CrewRoutes"/>): the first open need (board order) at its To (any
+        /// building when unset) that its From can fill (the nearest source when unset); else its From's surplus to its To when that is a pile
+        /// or the dock, or to the nearest pile with room, then the dock, when To is unset. A route end that is gone, Off or unreachable
+        /// gives nothing. False = nothing on the route: the transporter waits (routes are strict, owner 2026-12-10).
+        /// </summary>
+        static bool TryRoute(CrewBoardWorker w, IReadOnlyList<CrewBoardBuilding> buildings, List<Need> needs, int[] remaining,
+                             Dictionary<long, int> outgoing, Dictionary<long, int> incoming, Dictionary<int, int> pileIn, CrewConfig cfg,
+                             Func<int, int, int, int, int> dist, Func<int, int> hold, List<CrewHaulPlan> plans)
+        {
+            CrewBoardBuilding from = null, to = null;
+            if (w.From != 0 && ((from = ByKey(buildings, w.From)) == null || !from.HasSpot || from.EffectivePriority == CrewPriority.Off)) return false;
+            if (w.To != 0 && ((to = ByKey(buildings, w.To)) == null || !to.HasSpot || to.EffectivePriority == CrewPriority.Off)) return false;
+            int cap = Capacity(cfg, w.Level);
+
+            for (int ni = 0; ni < needs.Count; ni++)
+            {
+                var n = needs[ni];
+                if (remaining[ni] <= 0 || (to != null && n.To != to)) continue;
+                CrewBoardBuilding src;
+                if (from != null)
+                {
+                    if (from == n.To || Free(from, outgoing, n.Item) <= 0 || (n.Hot && !from.IsFurnace)) continue;
+                    if (dist(from.SpotX, from.SpotY, n.To.SpotX, n.To.SpotY) == Unreachable) continue;
+                    src = from;
+                }
+                else if ((src = NearestSource(buildings, outgoing, n.Item, n.To, dist, n.Hot)) == null) continue;
+                if (dist(w.X, w.Y, src.SpotX, src.SpotY) == Unreachable) continue;
+                int q = Math.Min(Math.Min(cap, remaining[ni]), Free(src, outgoing, n.Item));
+                if (q <= 0) continue;
+                bool tooFar = n.Hot && !CrewHeat.ArrivesHot(cfg, 1, dist(src.SpotX, src.SpotY, n.To.SpotX, n.To.SpotY));
+                plans.Add(new CrewHaulPlan { WorkerId = w.Id, Source = src.Key, Dest = n.To.Key, Item = n.Item, Qty = q, Priority = n.Priority, TooFar = tooFar });
+                Add(outgoing, src.Key, n.Item, q);
+                Add(incoming, n.To.Key, n.Item, q);
+                remaining[ni] -= q;
+                return true;
+            }
+
+            // Surplus along the route: only into a pile or the dock.
+            if (to != null && !to.IsPile && !to.IsDock) return false;
+            var origins = new List<CrewBoardBuilding>();
+            if (from != null) origins.Add(from);
+            else foreach (var b in buildings) if (Rank(b) == 0) origins.Add(b);
+            if (from == null) foreach (var b in buildings) if (Rank(b) != 0) origins.Add(b);
+            foreach (var b in origins)
+            {
+                if (b.IsDemon || b.IsLab || b.IsSite || b.IsDock || !b.HasSpot || b.Out.Count == 0 || b.EffectivePriority == CrewPriority.Off) continue;
+                if (b.IsPile && from == null) continue;   // a pile's stock moves only on a route that names it
+                if (dist(w.X, w.Y, b.SpotX, b.SpotY) == Unreachable) continue;
+                // A pile's stock never goes on to another pile by itself (they would trade it back and forth): to the dock.
+                var sink = to ?? (b.IsPile ? null : NearestPileWithRoom(buildings, b, pileIn, dist)) ?? NearestDock(buildings, b, dist);
+                if (sink == null || sink == b || dist(b.SpotX, b.SpotY, sink.SpotX, sink.SpotY) == Unreachable) continue;
+                var items = new List<int>(b.Out.Keys);
+                items.Sort();
+                foreach (int item in items)
+                {
+                    if (hold != null && hold(item) > 0) continue;   // sphere parts stay in the output
+                    int free = Free(b, outgoing, item);
+                    int threshold = b.IsPile ? 1 : Math.Max(1, Math.Min(cap, b.OutputCapacity / 2));
+                    if (free < threshold) continue;
+                    int q = Math.Min(cap, free);
+                    if (sink.IsPile) q = Math.Min(q, PileRoom(sink, pileIn));
+                    if (q <= 0) continue;
+                    plans.Add(new CrewHaulPlan { WorkerId = w.Id, Source = b.Key, Dest = sink.Key, Item = item, Qty = q, Priority = PrioSurplus });
+                    Add(outgoing, b.Key, item, q);
+                    Add(incoming, sink.Key, item, q);
+                    if (sink.IsPile) pileIn[sink.Key] = (pileIn.TryGetValue(sink.Key, out int pv) ? pv : 0) + q;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        static CrewBoardBuilding ByKey(IReadOnlyList<CrewBoardBuilding> buildings, int key)
+        {
+            foreach (var b in buildings) if (b.Key == key) return b;
+            return null;
         }
 
         /// <summary>

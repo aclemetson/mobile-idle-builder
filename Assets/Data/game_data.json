@@ -27,13 +27,19 @@
     "starting_entropy": 250,
     "_comment_belt_items_per_tile": "Items one belt tile holds (1-4). Belt throughput = belt speed (tiles/s, 1 base, raised by ConveyorSpeed research) x this.",
     "belt_items_per_tile": 2,
+    "crew_draw_ev_harvester": 25,
+    "crew_draw_ev_dock": 50,
+    "crew_draw_ev_lab": 50,
+    "crew_draw_ev_quarters": 10,
+    "crew_draw_level_share": 0.5,
+    "crew_hand_ratio": 0.5,
     "crew_work_rate": 2.0,
     "crew_stage_build_work": 1800,
     "crew_out_cap": 20,
     "crew_supply_trip": 300,
     "crew_supply_batch": 10,
     "crew_supply_price": 1.0,
-    "crew_heat_seconds": 120,
+    "crew_heat_seconds": 40,
     "crew_wear_rate": 15,
     "crew_maintain_rate": 2,
     "crew_build_work": 30,
@@ -67,10 +73,10 @@
     "crew_base_beds": 10,
     "crew_beds_per_quarters": 20,
     "crew_cap": 100,
-    "crew_walk_speed": 0.4,
-    "crew_haul_speed": 0.2,
+    "crew_walk_speed": 1.0,
+    "crew_haul_speed": 0.6,
     "crew_walk_bonus_per_level": 0.25,
-    "crew_cart_capacity": 8,
+    "crew_cart_capacity": 3,
     "crew_buffer_units": 5,
     "crew_vein_price": 0.8,
     "_comment_purchase_scaling": "Each successive placement of the same building type costs more. Formula: base_cost × multiplier^(n-1) where n = number of buildings of that type already placed.",
@@ -2840,7 +2846,7 @@
       "required_world": "world_engineering",
       "money_cost": 1000,
       "deliveries": [
-        { "item": "chalcopyrite", "quantity": 3 }
+        { "item": "coal", "quantity": 5 }
       ]
     },
     {
@@ -26879,7 +26885,7 @@
       "input_slot_labels": ["Stream"],
       "is_entropy_sink": false,
       "footprint": [1, 1],
-      "structure_kind": "None",
+      "structure_kind": "HearthRoaster",
       "ports": [
         { "port_type": "Input", "local_cell": [0, 0], "local_facing": "South" },
         { "port_type": "Output", "local_cell": [0, 0], "local_facing": "North" }
@@ -26918,7 +26924,7 @@
       "decay_collection_rate": 0.0,
       "codex_entry": "Hot air through crushed ore turns hydroxides and sulphides into oxides: iron oxide for the furnace, alumina for the cell.",
       "world": "world_engineering",
-      "flow_draw": 4.0,
+      "flow_draw": 0.0,
       "money_cost": 1500
     },
     {
@@ -26946,7 +26952,7 @@
       "input_slot_labels": ["Stream"],
       "is_entropy_sink": false,
       "footprint": [1, 1],
-      "structure_kind": "None",
+      "structure_kind": "BlastFurnace",
       "ports": [
         { "port_type": "Input", "local_cell": [0, 0], "local_facing": "South" },
         { "port_type": "Output", "local_cell": [0, 0], "local_facing": "North" }
@@ -26985,7 +26991,7 @@
       "decay_collection_rate": 0.0,
       "codex_entry": "Coke burns in a blast of air and strips the oxygen from the ore. What runs out the bottom is metal.",
       "world": "world_engineering",
-      "flow_draw": 4.0,
+      "flow_draw": 0.0,
       "money_cost": 3000
     },
     {
@@ -27013,7 +27019,7 @@
       "input_slot_labels": ["Stream"],
       "is_entropy_sink": false,
       "footprint": [1, 1],
-      "structure_kind": "None",
+      "structure_kind": "RodMill",
       "ports": [
         { "port_type": "Input", "local_cell": [0, 0], "local_facing": "South" },
         { "port_type": "Output", "local_cell": [0, 0], "local_facing": "North" }
@@ -27052,7 +27058,7 @@
       "decay_collection_rate": 0.0,
       "codex_entry": "Heavy rollers squeeze hot metal thinner and tougher, pass after pass, until it is the shape the job needs.",
       "world": "world_engineering",
-      "flow_draw": 4.0,
+      "flow_draw": 0.0,
       "money_cost": 4000
     },
     {
@@ -27080,7 +27086,7 @@
       "input_slot_labels": ["Stream"],
       "is_entropy_sink": false,
       "footprint": [1, 1],
-      "structure_kind": "None",
+      "structure_kind": "HoodedCell",
       "ports": [
         { "port_type": "Input", "local_cell": [0, 0], "local_facing": "South" },
         { "port_type": "Output", "local_cell": [0, 0], "local_facing": "North" }
@@ -27119,7 +27125,7 @@
       "decay_collection_rate": 0.0,
       "codex_entry": "Alumina dissolved in molten cryolite, with a current of tens of thousands of amps. Aluminium collects at the bottom.",
       "world": "world_engineering",
-      "flow_draw": 4.0,
+      "flow_draw": 0.0,
       "money_cost": 6000
     },
     {
@@ -27186,7 +27192,7 @@
       "decay_collection_rate": 0.0,
       "codex_entry": "Operates at extreme temperatures and pressures to force metals and fibres into stable alloy lattices. Slow by design: materials science demands patience.",
       "world": "world_engineering",
-      "flow_draw": 4.0,
+      "flow_draw": 0.0,
       "money_cost": 15000
     },
     {
@@ -27214,7 +27220,7 @@
       "input_slot_labels": ["Stream"],
       "is_entropy_sink": false,
       "footprint": [1, 1],
-      "structure_kind": "None",
+      "structure_kind": "DiffusionFurnace",
       "ports": [
         { "port_type": "Input", "local_cell": [0, 0], "local_facing": "South" },
         { "port_type": "Output", "local_cell": [0, 0], "local_facing": "North" }
@@ -27253,7 +27259,7 @@
       "decay_collection_rate": 0.0,
       "codex_entry": "A clean room around a furnace. Silicon is melted, pulled into a crystal and sliced thinner than paper.",
       "world": "world_engineering",
-      "flow_draw": 4.0,
+      "flow_draw": 0.0,
       "money_cost": 20000
     },
     {
@@ -27281,7 +27287,7 @@
       "input_slot_labels": ["Stream"],
       "is_entropy_sink": false,
       "footprint": [1, 1],
-      "structure_kind": "None",
+      "structure_kind": "Gantry",
       "ports": [
         { "port_type": "Input", "local_cell": [0, 0], "local_facing": "South" },
         { "port_type": "Output", "local_cell": [0, 0], "local_facing": "North" }
@@ -27320,7 +27326,7 @@
       "decay_collection_rate": 0.0,
       "codex_entry": "Long benches, jigs and an overhead crane. Everything the crew has made ends up on this line sooner or later, and every Dyson Node leaves it.",
       "world": "world_engineering",
-      "flow_draw": 4.0,
+      "flow_draw": 0.0,
       "money_cost": 30000
     },
     {
@@ -27348,7 +27354,7 @@
       "input_slot_labels": ["Stream"],
       "is_entropy_sink": false,
       "footprint": [1, 1],
-      "structure_kind": "None",
+      "structure_kind": "PressureDome",
       "ports": [
         { "port_type": "Input", "local_cell": [0, 0], "local_facing": "South" },
         { "port_type": "Output", "local_cell": [0, 0], "local_facing": "North" }
@@ -27387,7 +27393,7 @@
       "decay_collection_rate": 0.0,
       "codex_entry": "Nobody wears their own clothes in here. One speck of dust and a processor is scrap.",
       "world": "world_engineering",
-      "flow_draw": 4.0,
+      "flow_draw": 0.0,
       "money_cost": 50000
     },
     {
@@ -27415,7 +27421,7 @@
       "input_slot_labels": ["Stream"],
       "is_entropy_sink": false,
       "footprint": [1, 1],
-      "structure_kind": "None",
+      "structure_kind": "StorageRing",
       "ports": [
         { "port_type": "Input", "local_cell": [0, 0], "local_facing": "South" },
         { "port_type": "Output", "local_cell": [0, 0], "local_facing": "North" }
@@ -27454,7 +27460,7 @@
       "decay_collection_rate": 0.0,
       "codex_entry": "A bunker with a very long extension lead. The crew works fast and does not linger.",
       "world": "world_engineering",
-      "flow_draw": 4.0,
+      "flow_draw": 0.0,
       "money_cost": 80000
     },
     {
@@ -27499,6 +27505,7 @@
       "collects_decay_particles": false,
       "decay_collection_rate": 0.0,
       "codex_entry": "A graded pad the size of a car park, a surveyor's flag and a very large hole in the budget. Everything the crew has ever made ends up in the sky from here.",
+      "structure_kind": "MegaSite",
       "world": "world_engineering",
       "money_cost": 0,
       "one_per_world": true
@@ -27545,6 +27552,7 @@
       "collects_decay_particles": false,
       "decay_collection_rate": 0.0,
       "codex_entry": "Bunks, a kitchen and a noticeboard. A crew works better when it sleeps.",
+      "structure_kind": "CrewQuarters",
       "world": "world_engineering",
       "money_cost": 1500
     },
@@ -27590,6 +27598,7 @@
       "collects_decay_particles": false,
       "decay_collection_rate": 0.0,
       "codex_entry": "A gravel yard, a weighbridge and a hut with a kettle. Everything the company makes leaves from here.",
+      "structure_kind": "TruckDock",
       "world": "world_engineering",
       "money_cost": 0,
       "crew_role": "loader",
@@ -27637,6 +27646,7 @@
       "collects_decay_particles": false,
       "decay_collection_rate": 0.0,
       "codex_entry": "Crates, tarpaulins and a chalk tally on the wall.",
+      "structure_kind": "StoragePile",
       "world": "world_engineering",
       "money_cost": 500
     },
@@ -27682,6 +27692,7 @@
       "collects_decay_particles": false,
       "decay_collection_rate": 0.0,
       "codex_entry": "A drawing board, a kettle and a wall of samples. Nothing gets studied until the right goods are on the table.",
+      "structure_kind": "CrewLab",
       "world": "world_engineering",
       "money_cost": 0,
       "base_only": true
@@ -27728,6 +27739,7 @@
       "collects_decay_particles": false,
       "decay_collection_rate": 0.0,
       "codex_entry": "A boiler, a coal heap and a very long chimney. It only hums while someone is shovelling.",
+      "structure_kind": "CoalPlant",
       "world": "world_engineering",
       "money_cost": 5000,
       "crew_role": "operator"
@@ -27774,6 +27786,7 @@
       "collects_decay_particles": false,
       "decay_collection_rate": 0.0,
       "codex_entry": "A leaning pole with a bundle of wire and a lot of optimism.",
+      "structure_kind": "PowerPole",
       "world": "world_engineering",
       "money_cost": 300
     },
@@ -28097,8 +28110,9 @@
       "collects_decay_particles": false,
       "decay_collection_rate": 0.0,
       "codex_entry": "A heavier cousin of the Element Harvester, geared for metal lodes. Extracts iron, copper, aluminum, or nickel to feed reactors and catalysts.",
+      "structure_kind": "ScrewDrill",
       "world": "world_engineering",
-      "flow_draw": 1.0,
+      "flow_draw": 0.0,
       "money_cost": 300
     },
     {
@@ -29118,7 +29132,7 @@
       "prereq_unlock_ids": [],
       "unlock_by_tasks": true,
       "site_ids": ["site_foundry"],
-      "theme": {"background_color": "#0d0f1a", "tile_color": "#1f2440", "field_tint": "#c8d2ff"}
+      "theme": {"background_color": "#7fa8d8", "tile_color": "#2a160e70", "field_tint": "#c8d2ff", "backdrop": "quarry"}
     }
   ],
 
@@ -31578,7 +31592,7 @@
         { "id": "met_hire_miner", "hint": "Open the Crew panel and hire a Miner to work the Harvester.", "advance_condition": {"type": "UiEvent", "ui_event_id": "crew_miner_hired"}, "on_enter": {"pulse_button_id": "btn-crew"} },
         { "id": "met_hire_transporter", "hint": "Ore only sits where it was dug. Hire a Transporter in the Crew panel to carry it to the truck dock.", "advance_condition": {"type": "UiEvent", "ui_event_id": "crew_transporter_hired"}, "on_enter": {"pulse_button_id": "btn-crew"} },
         { "id": "met_first_sale", "hint": "Trucks buy what reaches the dock, and payday sells the rest. Watch your money.", "advance_condition": {"type": "UiEvent", "ui_event_id": "crew_first_sale"}, "on_enter": {} },
-        { "id": "met_research_roasting", "hint": "Open Research and study Roasting. Base Metals comes first.", "advance_condition": {"type": "ResearchUnlocked", "research_id": "roasting"}, "on_enter": {"pulse_button_id": "btn-research"} },
+        { "id": "met_research_roasting", "hint": "Open Research and study Base Metals, then Roasting. Roasting needs coal at the lab: put a Metal Harvester on the coal vein and hire a Miner for it.", "advance_condition": {"type": "ResearchUnlocked", "research_id": "roasting"}, "on_enter": {"pulse_button_id": "btn-research"} },
         { "id": "met_build_roaster", "hint": "Place a Roaster from the Build menu. A builder puts it up: hire one in the Crew panel if you have none.", "advance_condition": {"type": "BuildingBuilt", "building_id": "roaster", "min_count": 1}, "on_enter": {"pulse_button_id": "btn-place-roaster"}, "crew_sites": true },
         { "id": "met_next", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "met_tut_next"}, "crew_sites": true }
       ]

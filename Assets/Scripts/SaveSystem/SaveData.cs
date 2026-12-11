@@ -206,6 +206,28 @@ namespace MobileIdleBuilder
         // A builder's mode (C6c): 0 = Build (the sites first; with none open it keeps buildings up too), 1 = Maintain (always keeps buildings up). While
         // it maintains, buildSite holds the anchor key of the wearing building it repairs (the same walk-to-the-entrance rule as a site).
         public int    buildMode;
+        // A transporter's route (owner 2026-12-09, CrewRoutes): the anchor keys of the building it picks up from first and the one it
+        // delivers to first; 0 = any. With nothing on its route it works the ordinary job board. Old saves = no route.
+        public int    routeFrom;
+        public int    routeTo;
+    }
+
+    /// <summary>A crew building's name (owner 2026-12-09, <see cref="CrewNames"/>): its number within its type and its creation order.</summary>
+    [Serializable]
+    public class CrewNameEntry
+    {
+        public int    posKey;     // anchor key x * 10000 + y
+        public string building;   // BuildingSO id
+        public int    number;     // 1, 2, ... within the type
+        public int    seq;        // creation order across every crew building of the run
+    }
+
+    /// <summary>The next number a crew building type gives (<see cref="CrewNames"/>).</summary>
+    [Serializable]
+    public class CrewNameCounter
+    {
+        public string building;
+        public int    next;
     }
 
     /// <summary>A crew building's hauling priority that is not Normal (C4c; <see cref="CrewPriorities"/>). Keyed by the building's anchor key.</summary>
@@ -229,6 +251,12 @@ namespace MobileIdleBuilder
         public int    qty;
         public int    loaded;
         public float  loadAcc;
+        /// <summary>The order it drives in with, picked as it leaves the tunnel (<see cref="CrewTrucks.ArriveDrive"/> s out); empty until then.</summary>
+        public string next = "";
+        /// <summary>The whole time away set when it left (the drive-out and drive-in are drawn from it); 0 in older saves.</summary>
+        public float  trip;
+        /// <summary>Seconds a full truck waits at its bay for the road out to clear; below 0 when it never stood at the dock.</summary>
+        public float  leave = -1f;
     }
 
     [Serializable]
@@ -258,6 +286,12 @@ namespace MobileIdleBuilder
         public CrewMegasiteSaveData crewMegasite = new();
         // The crew lab's mode (C5b, CrewLabMode): 0 = Auto, 1 = Now, 2 = Hold. Run-scoped; absent in older saves = Auto.
         public int  crewLabMode;
+        // Crew building names (owner 2026-12-09, CrewNames): each crew building's number within its type ("Roaster 2") and its place in
+        // creation order, keyed by anchor key; and the next number per type (numbers are never reused in a run). Run-scoped; absent in older
+        // saves = numbered on the next load, in board order.
+        public List<CrewNameEntry> crewNames = new();
+        public List<CrewNameCounter> crewNameCounters = new();
+        public int  crewNameSeq;
         public long  totalEntropyDiscounted;   // list price minus price paid; net worth counts purchases at list price
         public double baseNetWorth;
         public int    freeResearchUsed;            // research this run that skipped its timer (Free Research, #491)

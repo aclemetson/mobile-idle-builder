@@ -538,7 +538,7 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual("dyson_engineering", b.requiredResearch.id);
             Assert.IsFalse(b.availableFromStart);
             Assert.IsFalse(b.baseOnly, "built by the player, by builders, like any building");
-            Assert.AreEqual("None", b.structureKind.ToString(), "a placeholder look");
+            Assert.AreEqual("MegaSite", b.structureKind.ToString(), "the Forge glow site (owner pick 2026-12-09)");
             Assert.IsFalse(b.requiresPower);
             Assert.IsEmpty(b.supportedRecipes);
             Assert.AreEqual(1, Resources.Load<BuildingDatabaseSO>("BuildingDatabase").allBuildings.Count(x => x != null && x.buildingId == b.buildingId), "a unique building id");

@@ -44,11 +44,11 @@ MonoBehaviour:
   crewBaseBeds: 10
   crewBedsPerQuarters: 20
   crewCap: 100
-  crewWalkSpeed: 0.4
-  crewHaulSpeed: 0.2
+  crewWalkSpeed: 1
+  crewHaulSpeed: 0.6
   crewWalkBonusPerLevel: 0.25
   crewWorkRate: 2
-  crewCartCapacity: 8
+  crewCartCapacity: 3
   crewBufferUnits: 5
   crewTruckTurnaround: 60
   crewOrderSize: 20
@@ -63,13 +63,19 @@ MonoBehaviour:
   crewDrawEv: 100
   crewDrawEvElectro: 300
   crewDrawEvAntimatter: 500
+  crewDrawEvHarvester: 25
+  crewDrawEvDock: 50
+  crewDrawEvLab: 50
+  crewDrawEvQuarters: 10
+  crewDrawLevelShare: 0.5
+  crewHandRatio: 0.5
   crewCoalUse: 0.3
   crewPlantSlots: 3
   crewPlantCost: 5000
   crewBuildWork: 30
   crewWearRate: 15
   crewMaintainRate: 2
-  crewHeatSeconds: 120
+  crewHeatSeconds: 40
   crewSupplyTrip: 300
   crewSupplyBatch: 10
   crewSupplyPrice: 1

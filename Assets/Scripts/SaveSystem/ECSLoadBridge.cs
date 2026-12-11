@@ -506,6 +506,17 @@ namespace MobileIdleBuilder
         public double? LiveNetWorth =>
             IsLoaded && !_progressQuery.IsEmpty ? _progressQuery.GetSingleton<PlayerProgressData>().NetWorth : null;
 
+        /// <summary>The crew world's lifetime money this run (the money net worth counts); null before the world is loaded.</summary>
+        public double? LiveLifetimeMoney
+        {
+            get
+            {
+                if (!IsLoaded) return null;
+                EnsureMoneyQuery();
+                return _moneyQuery.IsEmpty ? (double?)null : _moneyQuery.GetSingleton<CrewMoney>().Lifetime;
+            }
+        }
+
         /// <summary>Value of the items waiting inside buildings (inputs, staging, outputs); null before the world is loaded.</summary>
         public double? LiveStoredItemValue =>
             IsLoaded && !_progressQuery.IsEmpty ? _progressQuery.GetSingleton<PlayerProgressData>().StoredItemValue : null;

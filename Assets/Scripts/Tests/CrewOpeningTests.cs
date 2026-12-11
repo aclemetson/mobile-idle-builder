@@ -51,8 +51,8 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(1000L, ro.moneyCost);
             Assert.AreEqual(150, ro.durationSeconds);
             Assert.AreEqual(1, ro.deliveries.Length);
-            Assert.AreEqual("chalcopyrite", ro.deliveries[0].item.id);
-            Assert.AreEqual(3, ro.deliveries[0].quantity, "chalcopyrite for Roasting");
+            Assert.AreEqual("coal", ro.deliveries[0].item.id, "from the coal vein the run starts with (owner 2026-12-09)");
+            Assert.AreEqual(5, ro.deliveries[0].quantity, "coal for Roasting");
         }
 
         [Test]
@@ -74,7 +74,8 @@ namespace MobileIdleBuilder.Tests
         [Test]
         public void ChalcopyriteHasNoVeinAtTheStart_TheFirstSeamCosts2920()
         {
-            // The opening's Roasting goods come from a bought seam: Base Metals unlocks it, and the seed grant has to cover it.
+            // Base Metals unlocks the chalcopyrite seam for sale. Roasting no longer needs it (its goods are coal from a base vein,
+            // owner 2026-12-09), so it is the first copper step after the tutorial.
             var f = UnityEditor.AssetDatabase.LoadAssetAtPath<FieldSO>("Assets/Data/fields/chalcopyrite_field.asset");
             Assert.IsNotNull(f);
             Assert.AreEqual("base_metals", f.purchaseResearchId);

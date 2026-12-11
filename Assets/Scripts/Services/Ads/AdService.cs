@@ -230,17 +230,30 @@ namespace MobileIdleBuilder
                 ECSLoadBridge.Instance?.LiveNetWorth ?? SaveManager.Instance?.Current?.lastKnownNetWorth ?? 0f);
 
         /// <summary>
-        /// C9: in the crew world entropy buys nothing, so the Entropy Surge and the entropy ad pay money there: the entropy figure at
-        /// <c>crew_prestige_conv</c> (3,000 e per $), the rate net worth counts lifetime money at, so 10% of net worth is 10% of lifetime money.
+        /// C9: in the crew world entropy buys nothing, so the Entropy Surge and the entropy ad pay money there. Owner 2026-12-10: the share
+        /// is of the crew world's own worth, its lifetime money this run, not of the whole net worth (every world's entropy converted at
+        /// <c>crew_prestige_conv</c> paid $10M against a far smaller crew world).
         /// </summary>
         public bool SurgePaysMoney => WorldGate.IsCrewWorld(WorldGate.ActiveWorldId());
 
         /// <summary>The amount the surge's entropy roll would pay now, in the live world's currency (money in the crew world).</summary>
-        public long PreviewSurgeAmount() => SurgePaysMoney ? CrewSurgeMoney(PreviewEntropyReward()) : PreviewEntropyReward();
+        public long PreviewSurgeAmount() => SurgePaysMoney ? CrewSurgeMoney(LifetimeMoney()) : PreviewEntropyReward();
 
-        /// <summary>The $ an entropy reward of <paramref name="entropy"/> is worth in the crew world, at least $1.</summary>
-        internal static long CrewSurgeMoney(long entropy) =>
-            Math.Max(1L, (long)Math.Ceiling(Math.Max(0L, entropy) / (double)MoneyWallet.PrestigeConv));
+        /// <summary>
+        /// The $ the surge pays in the crew world: the surge's net-worth share (10%) of <paramref name="lifetimeMoney"/>, the money the
+        /// crew world has earned this run, rounded up, at least $1.
+        /// </summary>
+        internal static long CrewSurgeMoney(double lifetimeMoney)
+        {
+            // The fraction is a float (0.1f = 0.100000001): round it so 10% of $100,000 is $10,000, not $10,001 after the ceiling.
+            double fraction = Math.Round((double)AdRewardCalculator.Def(AdPlacement.EntropySurge).NetWorthFraction, 6);
+            double share = Math.Max(0d, lifetimeMoney) * fraction;
+            return double.IsNaN(share) ? 1L : Math.Max(1L, (long)Math.Ceiling(Math.Min(share, long.MaxValue / 2d)));
+        }
+
+        /// <summary>The crew world's lifetime money this run: live from ECS, else from the save.</summary>
+        static double LifetimeMoney() =>
+            ECSLoadBridge.Instance?.LiveLifetimeMoney ?? SaveManager.Instance?.Current?.currentRun?.lifetimeMoney ?? 0d;
 
         /// <summary>Pays crew money into the live wallet, or into the save while ECS is not up (C9).</summary>
         static void PayMoney(SaveData save, double amount)
@@ -314,8 +327,8 @@ namespace MobileIdleBuilder
                 return;
             }
 
-            // The surge's entropy is priced now, before the ad, so the player gets the amount the card showed.
-            long quoted = AdRewardCalculator.Def(p).Kind == AdRewardKind.SurgeRoll ? PreviewEntropyReward() : 0;
+            // The surge is priced now, before the ad, so the player gets the amount the card showed (in $ in the crew world).
+            long quoted = AdRewardCalculator.Def(p).Kind == AdRewardKind.SurgeRoll ? PreviewSurgeAmount() : 0;
 
             void OnAdFinished(bool earned)
             {
@@ -361,14 +374,14 @@ namespace MobileIdleBuilder
             {
                 case AdRewardKind.Entropy:
                 {
-                    long amount = PreviewEntropyReward();
                     if (SurgePaysMoney)
                     {
-                        long dollars = CrewSurgeMoney(amount);
+                        long dollars = PreviewSurgeAmount();
                         PayMoney(save, dollars);
                         message = Loc.Ui("+${0:N0}", dollars);
                         return true;
                     }
+                    long amount = PreviewEntropyReward();
                     save.currentRun.baseCurrency += amount;
                     ApplyEntropyToECS(amount);
                     message = Loc.Ui("+{0:N0} entropy", amount);
@@ -384,7 +397,7 @@ namespace MobileIdleBuilder
                     }
                     if (SurgePaysMoney)
                     {
-                        long dollars = CrewSurgeMoney(quotedEntropy);
+                        long dollars = quotedEntropy;   // already in $: PreviewSurgeAmount priced it in the crew world
                         PayMoney(save, dollars);
                         message = Loc.Ui("+${0:N0}", dollars);
                         return true;

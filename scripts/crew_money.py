@@ -65,6 +65,13 @@ CONFIG = {
     "crew_draw_ev": 100,             # eV a working power-class-1 building draws (furnaces, mills, forges, fabs)
     "crew_draw_ev_electro": 300,     # class 2: the electrolysis cell
     "crew_draw_ev_antimatter": 500,  # class 3: the antimatter cell recipe
+    # Owner 2026-12-10: every building that works pulls a little; upgrades draw more; harvesters and the dock work by hand without power.
+    "crew_draw_ev_harvester": 25,    # a harvester while it mines
+    "crew_draw_ev_dock": 50,         # the truck dock while a truck is parked and loaders are posted
+    "crew_draw_ev_lab": 50,          # the research lab while a crew research runs
+    "crew_draw_ev_quarters": 10,     # crew quarters, always (lights)
+    "crew_draw_level_share": 0.5,    # an upgraded building draws 1 + this x (its upgrade's output rate - 1)
+    "crew_hand_ratio": 0.5,          # a harvester or the dock with no power works by hand at this speed
     "crew_coal_use": 0.3,            # coal burned per 100 eV used, per minute
     "crew_plant_slots": 3,           # operator slots of a coal power plant
     "crew_plant_cost": 5000,         # $ for a plant past the free first one
@@ -75,7 +82,7 @@ CONFIG = {
     "crew_maintain_rate": 2,         # condition % a level-1 builder on Maintain repairs a minute (times its level multiplier)
     # C7: heat (first guesses, C10 settles them).
     "crew_work_rate": 2.0,           # C10b (owner 2026-12-09): site work per work unit on recipes and harvests = the sim's workRate; builders, hauling, loading, power not scaled
-    "crew_heat_seconds": 120,        # s of heat a hot load picked up at a furnace starts with; counts down while carried
+    "crew_heat_seconds": 40,         # (owner 2026-12-09: 120 -> 40 with haul 0.2 -> 0.6, same 24-tile hot range) s of heat a hot load picked up at a furnace starts with; counts down while carried
     # C11c: the Ecosystem supply truck (the crew sim's supplyTrip, supplyBatch, supplyPrice; docs/agents/economy-balance.md "Crew assembly and supply").
     "crew_supply_trip": 300,         # s between supply trucks
     "crew_supply_batch": 10,         # Ecosystems one truck brings (at most; it takes what Biology has in stock)
@@ -115,7 +122,7 @@ OPENING = {
     "research": {
         "ore_prospecting": {"duration_seconds": 90},
         "base_metals": {"money_cost": 500, "goods": 8, "duration_seconds": 150},
-        "roasting": {"money_cost": 1000, "goods": 3, "duration_seconds": 150},
+        "roasting": {"money_cost": 1000, "goods": 5, "duration_seconds": 150},   # 5 coal (~$212, as 3 chalcopyrite was)
         "steelmaking": {"duration_seconds": 6300},
         "electrolysis": {"duration_seconds": 6300},
     },
@@ -127,7 +134,9 @@ FREE_RESEARCH = ("ore_prospecting",)
 
 # C5b: the goods each crew research needs delivered to the lab before it starts: the newest product the research before it
 # unlocked (the crew sim's RESEARCH_GOODS). Ore Prospecting and the grid expansions have none.
-RESEARCH_GOODS = {"base_metals": "hematite", "roasting": "chalcopyrite", "steelmaking": "iron_oxide",
+# Owner 2026-12-09: the tutorial's research goods come from the base veins a new run already has (hematite, coal, quartz
+# sand), so Roasting asks for coal (a roaster's fuel) instead of chalcopyrite, which no starting vein gives.
+RESEARCH_GOODS = {"base_metals": "hematite", "roasting": "coal", "steelmaking": "iron_oxide",
                   "electrolysis": "steel", "light_alloys": "aluminium_ingot", "semiconductors": "titanium_alloy",
                   "superconductors": "semiconductor_wafer", "metamaterials": "superconductor",
                   "circuitry": "metamaterial", "containment": "quantum_processor",

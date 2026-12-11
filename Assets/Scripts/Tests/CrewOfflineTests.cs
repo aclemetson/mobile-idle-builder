@@ -623,11 +623,12 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void TheSurgeInTheCrewWorld_IsItsEntropyAtThePrestigeConversion()
+        public void TheSurgeInTheCrewWorld_IsTenPercentOfItsOwnLifetimeMoney()
         {
-            Assert.AreEqual(10L, MobileIdleBuilder.AdService.CrewSurgeMoney(30000L), "30,000 e at 3,000 e per $");
-            Assert.AreEqual(1L, MobileIdleBuilder.AdService.CrewSurgeMoney(0L), "never less than $1");
-            Assert.AreEqual(2L, MobileIdleBuilder.AdService.CrewSurgeMoney(3001L), "rounded up");
+            // Owner 2026-12-10: 10% of the crew world's own lifetime money, not of every world's net worth.
+            Assert.AreEqual(10_000L, MobileIdleBuilder.AdService.CrewSurgeMoney(100_000d), "10% of $100,000 earned this run");
+            Assert.AreEqual(1L, MobileIdleBuilder.AdService.CrewSurgeMoney(0d), "never less than $1");
+            Assert.AreEqual(2L, MobileIdleBuilder.AdService.CrewSurgeMoney(11d), "rounded up");
         }
 
         [Test]

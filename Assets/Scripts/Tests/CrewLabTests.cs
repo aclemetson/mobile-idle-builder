@@ -19,7 +19,7 @@ namespace MobileIdleBuilder.Tests
         // The sim's RESEARCH_GOODS (scripts/crew_money.py), spelled out here so a data edit has to agree with it.
         static readonly Dictionary<string, string> SimGoods = new Dictionary<string, string>
         {
-            { "base_metals", "hematite" }, { "roasting", "chalcopyrite" }, { "steelmaking", "iron_oxide" }, { "electrolysis", "steel" },
+            { "base_metals", "hematite" }, { "roasting", "coal" }, { "steelmaking", "iron_oxide" }, { "electrolysis", "steel" },
             { "light_alloys", "aluminium_ingot" }, { "semiconductors", "titanium_alloy" }, { "superconductors", "semiconductor_wafer" },
             { "metamaterials", "superconductor" }, { "circuitry", "metamaterial" }, { "containment", "quantum_processor" },
             { "structures", "plasma_containment_ring" }, { "antimatter", "orbital_frame" }, { "gravitics", "antimatter_cell" },

@@ -608,10 +608,10 @@ namespace MobileIdleBuilder.Tests
         public void Data_WalkSpeeds_AndTheFoundrySpawn()
         {
             var cfg = UnityEditor.AssetDatabase.LoadAssetAtPath<GameConfigSO>("Assets/Data/settings/game_config.asset");
-            Assert.AreEqual(0.4f, cfg.crewWalkSpeed, 1e-6, "crew_walk_speed");
-            Assert.AreEqual(0.2f, cfg.crewHaulSpeed, 1e-6, "crew_haul_speed");
-            Assert.AreEqual(0.4f, CrewConfig.From(cfg).WalkSpeed, 1e-6);
-            Assert.AreEqual(0.2f, CrewConfig.From(cfg).HaulSpeed, 1e-6);
+            Assert.AreEqual(1.0f, cfg.crewWalkSpeed, 1e-6, "crew_walk_speed (owner 2026-12-09: faster crew, balance kept)");
+            Assert.AreEqual(0.6f, cfg.crewHaulSpeed, 1e-6, "crew_haul_speed (owner 2026-12-09: faster crew, balance kept)");
+            Assert.AreEqual(1.0f, CrewConfig.From(cfg).WalkSpeed, 1e-6);
+            Assert.AreEqual(0.6f, CrewConfig.From(cfg).HaulSpeed, 1e-6);
 
             var sites = Resources.Load<SiteDatabaseSO>("SiteDatabase").allSites;
             var foundry = sites.Single(s => s != null && s.id == "site_foundry");

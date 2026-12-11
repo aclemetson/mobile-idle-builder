@@ -24,6 +24,8 @@ namespace MobileIdleBuilder
     /// the gases are two Physics atoms bonded</item>
     /// <item>Biology's products, Protein to Early Humans (<see cref="BioItemVisuals"/>): small soft living things
     /// drawn with the buildings' SoftBody shader; the animals swim head first</item>
+    /// <item>Metallurgy's 16 items (<see cref="MetalItemVisuals"/>, 2026-12-07): ores and metal samples in the
+    /// "Forge glow" look; products glow white-hot beside a forge and cool along the belt</item>
     /// </list>
     ///
     /// All motion is in the shaders, keyed off each item's world position, so a visual has no
@@ -131,7 +133,8 @@ namespace MobileIdleBuilder
 
         /// <summary>True when <paramref name="item"/> gets a 3D belt visual (a registered particle, an atom or a molecule).</summary>
         public static bool Has(ItemSO item) =>
-            item != null && (Has(item.id) || IsAtom(item) || IsMolecule(item) || IsFeedstock(item) || BioItemVisuals.Has(item.id));
+            item != null && (Has(item.id) || IsAtom(item) || IsMolecule(item) || IsFeedstock(item) || BioItemVisuals.Has(item.id)
+                             || MetalItemVisuals.Has(item.id));
 
         /// <summary>How the visual for <paramref name="item"/> should be turned each frame.</summary>
         public static Facing FacingOf(ItemSO item)
@@ -139,6 +142,7 @@ namespace MobileIdleBuilder
             if (item == null) return Facing.Camera;
             if (Has(item.id)) return s_Facing.TryGetValue(item.id, out var f) ? f : Facing.Camera;
             if (BioItemVisuals.Has(item.id)) return BioItemVisuals.FacingOf(item.id);
+            if (MetalItemVisuals.Has(item.id)) return Facing.Camera;   // baked in the mockup camera's frame
             return Facing.Camera;   // atoms, molecules (their shell rings are built facing the viewer) and icon tiles
         }
 
@@ -166,6 +170,8 @@ namespace MobileIdleBuilder
             if (item == null) return null;
             if (Has(item.id)) return TryCreate(item.id, parent);
             if (BioItemVisuals.Has(item.id)) return BioItemVisuals.TryCreate(item.id, parent);
+            // Metallurgy's look wins over the molecule look silica and iron oxide had (2026-12-07).
+            if (MetalItemVisuals.Has(item.id)) return MetalItemVisuals.TryCreate(item.id, parent);
             bool feedstock = IsFeedstock(item);
             bool atom = !feedstock && IsAtom(item), molecule = !feedstock && !atom && IsMolecule(item);
             if (!feedstock && !atom && !molecule) return null;

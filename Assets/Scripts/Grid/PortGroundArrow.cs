@@ -21,6 +21,12 @@ namespace MobileIdleBuilder
             if (!hasBelt) return true;
             return isOutput ? !beltIsChainHead && beltIsTail : !beltIsTail;
         }
+
+        /// <summary>
+        /// Whether a world draws port arrows at all. False in the crew world (owner 2026-12-09): there are no belts
+        /// there, workers carry everything, so a building has no outputs to point at.
+        /// </summary>
+        public static bool DrawsPorts(string worldId) => !WorldGate.IsCrewWorld(worldId);
     }
 
     /// <summary>

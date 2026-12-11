@@ -325,10 +325,25 @@ namespace MobileIdleBuilder.Tests
             var uxml = UnityEditor.AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/GameHUD.uxml");
             Assert.IsNotNull(uxml);
             var root = uxml.Instantiate();
-            foreach (var name in new[] { "crew-tabs", "crew-tab-crew", "crew-tab-jobs", "crew-jobs-list" })
+            foreach (var name in new[] { "crew-tabs", "crew-tab-hire", "crew-tab-crew", "crew-tab-jobs", "crew-tab-routes", "crew-jobs-list", "crew-routes-list" })
                 Assert.IsNotNull(root.Q(name), name + " is in GameHUD.uxml");
             Assert.IsTrue(root.Q("crew-jobs-list").ClassListContains("hidden"), "the Jobs view starts hidden");
+            Assert.IsTrue(root.Q("crew-routes-list").ClassListContains("hidden"), "the Routes view starts hidden");
             Assert.IsFalse(root.Q("crew-list").ClassListContains("hidden"));
+        }
+
+        [Test]
+        public void HiringAndCrew_ShareTheRosterList_AndHiringIsFirst()
+        {
+            Assert.IsTrue(CrewPanelSubController.InRosterList(CrewPanelSubController.CrewView.Hiring));
+            Assert.IsTrue(CrewPanelSubController.InRosterList(CrewPanelSubController.CrewView.Crew));
+            Assert.IsFalse(CrewPanelSubController.InRosterList(CrewPanelSubController.CrewView.Jobs));
+            Assert.IsFalse(CrewPanelSubController.InRosterList(CrewPanelSubController.CrewView.Routes));
+            var root = UnityEditor.AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/GameHUD.uxml").Instantiate();
+            var tabs = root.Q("crew-tabs");
+            Assert.AreEqual("crew-tab-hire", tabs[0].name, "Hiring is the first tab");
+            Assert.IsTrue(tabs[0].ClassListContains("crew-tab--on"));
+            Assert.IsFalse(root.Q("crew-tab-crew").ClassListContains("crew-tab--on"));
         }
     }
 }

@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Globalization;
 
 namespace MobileIdleBuilder
@@ -31,6 +33,10 @@ namespace MobileIdleBuilder
             CrewRules.Miner   => Loc.Ui("Miners"),
             CrewRules.Smelter => Loc.Ui("Smelters"),
             CrewRules.Forger  => Loc.Ui("Forgers"),
+            CrewRules.Operator    => Loc.Ui("Operators"),
+            CrewRules.Transporter => Loc.Ui("Transporters"),
+            CrewRules.Loader      => Loc.Ui("Loaders"),
+            CrewRules.Builder     => Loc.Ui("Builders"),
             _                 => RoleName(role),
         };
 
@@ -57,7 +63,8 @@ namespace MobileIdleBuilder
             strikers == 1 ? Loc.Ui("1 worker on strike until payday is covered.")
                           : Loc.Ui("{0} workers on strike until payday is covered.", strikers);
 
-        public static string BedsText(int used, int total) => Loc.Ui("Beds {0} / {1}", used, total);
+        // Under its "Beds" caption in the panel header, so only the numbers (it read "Beds / Beds 0 / 10").
+        public static string BedsText(int used, int total) => Loc.Ui("{0} / {1}", used, total);
 
         /// <summary>Net income per minute with its sign ("+$12/min", "-$8/min"), or a dash before the first payday.</summary>
         public static string NetText(double perMinute, bool hasData)
@@ -68,6 +75,39 @@ namespace MobileIdleBuilder
         }
 
         public static string LevelText(int level) => "L" + level.ToString(CultureInfo.InvariantCulture);
+
+        /// <summary>
+        /// A transporter's line on the Routes tab: what it carries now, or why its route has nothing for it. <paramref name="name"/> names a
+        /// building key, <paramref name="item"/> an ECS item id.
+        /// </summary>
+        public static string RouteStatus(CrewWorkerSaveData w, CrewJobBoard.RouteWait why, int about, int item,
+                                         Func<int, string> name, Func<int, string> itemName)
+        {
+            if (w == null) return "";
+            if (w.haulPhase != 0)
+                return w.haulPhase == 2 ? Loc.Ui("Carrying {0} to {1}.", itemName(CrewItems.EcsId(w.haulItem)), name(w.haulDest))
+                                        : Loc.Ui("Going to {0} for {1}.", name(w.haulSource), itemName(CrewItems.EcsId(w.haulItem)));
+            if (!CrewRoutes.HasRoute(w)) return Loc.Ui("Waiting for work.");
+            switch (why)
+            {
+                case CrewJobBoard.RouteWait.EndGone:         return Loc.Ui("Waiting: a building on its route is gone.");
+                case CrewJobBoard.RouteWait.EndOff:          return Loc.Ui("Waiting: {0} is set to Off.", name(about));
+                case CrewJobBoard.RouteWait.NothingToPickUp: return Loc.Ui("Waiting: nothing to pick up at {0}.", name(about));
+                case CrewJobBoard.RouteWait.NoNeedAtTo:      return Loc.Ui("Waiting: {0} needs nothing right now.", name(about));
+                case CrewJobBoard.RouteWait.LabOnAuto:       return Loc.Ui("Waiting: the lab wants {0} but is on Auto until you have the money. Set it to Now to send it.", itemName(item));
+                case CrewJobBoard.RouteWait.LabOnHold:       return Loc.Ui("Waiting: the lab is on Hold.");
+                case CrewJobBoard.RouteWait.NeedsOtherItems: return Loc.Ui("Waiting: {0} needs {1}, which its pick-up building does not have.", name(about), itemName(item));
+                default:                                     return Loc.Ui("Waiting for work on its route.");
+            }
+        }
+
+        /// <summary>What a worker does now, for the slot's Assign picker: "Idle", or the building it is posted to.</summary>
+        public static string WorkStatus(string buildingName, int posKey, bool striking)
+        {
+            string s = posKey < 0 ? Loc.Ui("Idle")
+                     : string.IsNullOrEmpty(buildingName) ? Loc.Ui("Posted elsewhere") : buildingName;
+            return striking ? Loc.Ui("{0} (on strike)", s) : s;
+        }
 
         /// <summary>Where a worker stands: the building and its cell, or "unassigned".</summary>
         public static string PostText(string buildingName, int posKey)
@@ -147,12 +187,21 @@ namespace MobileIdleBuilder
         public static string PileText(int held, int capacity) => Loc.Ui("Holds {0} / {1} items.", held, capacity);
 
         // ── Power (C6a) ──────────────────────────────────────────────────────
+        // The crew world shows power in kW (owner 2026-12-10: it is power, not energy); the data keys keep their eV names.
 
-        /// <summary>A plant's headline: why it makes nothing ("no operators" first, then "no coal"), else the eV it makes.</summary>
+        /// <summary>"⚡ 120 / 200 kW": what the crew world's networks draw against what their plants make (the HUD strip).</summary>
+        public static string PowerStrip(float drawn, float made) =>
+            made > 0f ? Loc.Ui("⚡ {0} / {1} kW", drawn.ToString("0", CultureInfo.InvariantCulture), made.ToString("0", CultureInfo.InvariantCulture))
+                      : Loc.Ui("⚡ No power");
+
+        /// <summary>"Output: 400 kW", a crew plant's output row.</summary>
+        public static string PlantOutput(float kw) => Loc.Ui("Output: {0} kW", kw.ToString("0", CultureInfo.InvariantCulture));
+
+        /// <summary>A plant's headline: why it makes nothing ("no operators" first, then "no coal"), else the kW it makes.</summary>
         public static string PlantStatus(float operatorUnits, int coal, float supply) =>
             operatorUnits <= 0f ? Loc.Ui("no operators")
           : coal <= 0 ? Loc.Ui("no coal")
-          : Loc.Ui("{0} eV", supply.ToString("0", CultureInfo.InvariantCulture));
+          : Loc.Ui("{0} kW", supply.ToString("0", CultureInfo.InvariantCulture));
 
         /// <summary>The plant's operator line: how many are posted (of the slots) and the work units standing at their post.</summary>
         public static string PlantOperators(int posted, int slots, float units) =>
@@ -163,17 +212,24 @@ namespace MobileIdleBuilder
 
         /// <summary>The network a plant is on: what it makes against what the working buildings draw.</summary>
         public static string NetworkText(float supply, float demand) =>
-            Loc.Ui("Network: {0} eV made, {1} eV drawn.", supply.ToString("0", CultureInfo.InvariantCulture), demand.ToString("0", CultureInfo.InvariantCulture));
+            Loc.Ui("Network: {0} kW made, {1} kW drawn.", supply.ToString("0", CultureInfo.InvariantCulture), demand.ToString("0", CultureInfo.InvariantCulture));
 
         /// <summary>
         /// A crew building's power line: "no power" when it needs power and sits on no network (or one with no supply), else its network's
         /// ratio ("power 64%") and its draw. Empty for a building that needs none.
         /// </summary>
-        public static string BuildingPowerText(int powerClass, bool onNetwork, float ratio, float draw)
+        public static string BuildingPowerText(int powerClass, bool onNetwork, float ratio, float draw, float hand = 0f)
         {
             if (powerClass <= 0) return "";
-            string drawText = Loc.Ui("draws {0} eV", draw.ToString("0", CultureInfo.InvariantCulture));
+            string drawText = Loc.Ui("draws {0} kW", draw.ToString("0", CultureInfo.InvariantCulture));
+            bool byHand = CrewPower.WorksByHand(powerClass) && hand > 0f;
+            // Owner 2026-12-10: a harvester or the dock short of power works by hand; say how fast instead of "no power".
+            if ((!onNetwork || ratio <= 0f) && byHand)
+                return Loc.Ui("Power: none, by hand at {0}% ({1})", (hand * 100f).ToString("0", CultureInfo.InvariantCulture), drawText);
             if (!onNetwork || ratio <= 0f) return Loc.Ui("Power: no power ({0})", drawText);
+            if (byHand && ratio < hand)
+                return Loc.Ui("Power: {0}%, by hand at {1}% ({2})", (ratio * 100f).ToString("0", CultureInfo.InvariantCulture),
+                              (hand * 100f).ToString("0", CultureInfo.InvariantCulture), drawText);
             return Loc.Ui("Power: {0}% ({1})", (ratio * 100f).ToString("0", CultureInfo.InvariantCulture), drawText);
         }
 
@@ -218,6 +274,10 @@ namespace MobileIdleBuilder
         // ── Wear and maintenance (C6c) ───────────────────────────────────────
 
         /// <summary>The condition line: "Condition: 72%", or that the building is broken and how to fix it.</summary>
+        /// <summary>The header's short condition: "Condition 72%" or "Broken".</summary>
+        public static string ConditionFact(float condition) =>
+            CrewWear.IsBroken(condition) ? Loc.Ui("Broken") : Loc.Ui("Condition {0}%", CrewWear.Percent(condition));
+
         public static string ConditionText(float condition) =>
             CrewWear.IsBroken(condition) ? Loc.Ui("Condition: broken. Put a builder on Maintain to repair it.")
                                          : Loc.Ui("Condition: {0}%", CrewWear.Percent(condition));
@@ -236,10 +296,29 @@ namespace MobileIdleBuilder
         /// <summary>What the two modes mean, under the toggle.</summary>
         public static string BuilderModeHint => Loc.Ui("Build: put up new sites, and keep buildings up when there are none. Maintain: always keep buildings up.");
 
-        /// <summary>One slot line: "Miner L2" with its work, or "empty".</summary>
-        public static string SlotText(CrewWorkerSaveData w) =>
-            w == null ? Loc.Ui("empty")
-                      : w.striking ? Loc.Ui("{0} {1} (on strike)", RoleName(w.role), LevelText(w.level))
-                                   : Loc.Ui("{0} {1}", RoleName(w.role), LevelText(w.level));
+        /// <summary>One slot line: "Miner #2 L2" (just "Miner L2" without the roster), or "empty".</summary>
+        public static string SlotText(CrewWorkerSaveData w, IReadOnlyList<CrewWorkerSaveData> roster = null)
+        {
+            if (w == null) return Loc.Ui("empty");
+            string name = roster != null ? WorkerName(roster, w) : Loc.Ui("{0} {1}", RoleName(w.role), LevelText(w.level));
+            return w.striking ? Loc.Ui("{0} (on strike)", name) : name;
+        }
+
+        /// <summary>
+        /// A worker's number within its role, 1-based in hire order (ids rise with each hire), so two miners read
+        /// "Miner #1" and "Miner #2" (owner 2026-12-10: two "Miner L1" rows looked the same). Renumbers after a firing.
+        /// </summary>
+        public static int NumberInRole(IReadOnlyList<CrewWorkerSaveData> roster, CrewWorkerSaveData w)
+        {
+            if (roster == null || w == null) return 0;
+            int n = 0;
+            foreach (var o in roster)
+                if (o != null && o.role == w.role && o.id <= w.id) n++;
+            return n;
+        }
+
+        /// <summary>"Miner #2 L1": the role, its number within the role, and its level.</summary>
+        public static string WorkerName(IReadOnlyList<CrewWorkerSaveData> roster, CrewWorkerSaveData w) =>
+            Loc.Ui("{0} #{1}", RoleName(w.role), NumberInRole(roster, w)) + " " + LevelText(w.level);
     }
 }

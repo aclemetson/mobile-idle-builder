@@ -589,12 +589,13 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void Data_TheHeatSecondsConstant_Is120()
+        public void Data_TheHeatSecondsConstant_Is40_SoTheHotRangeStays24Tiles()
         {
             var so = UnityEditor.AssetDatabase.LoadAssetAtPath<GameConfigSO>("Assets/Data/settings/game_config.asset");
             Assert.IsNotNull(so);
-            Assert.AreEqual(120f, so.crewHeatSeconds);
-            Assert.AreEqual(120f, CrewConfig.From(so).HeatSeconds);
+            Assert.AreEqual(40f, so.crewHeatSeconds, "owner 2026-12-09: faster crew, balance kept: 0.6 tiles/s x 40 s = the same 24-tile hot range");
+            Assert.AreEqual(40f, CrewConfig.From(so).HeatSeconds);
+            Assert.AreEqual(24f, so.crewHaulSpeed * so.crewHeatSeconds, 1e-3, "a level-1 transporter still carries hot metal 24 tiles");
         }
 
         // ── Dev commands ─────────────────────────────────────────────────────

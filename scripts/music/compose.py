@@ -728,8 +728,202 @@ def chemistry_storm(rng: np.random.Generator) -> dict:
                 rt60=5.0, reverb_length=7.0, tail=12.0, master_lowpass=11000)
 
 
+# ---- engineering (quarry): the ENGINEERING world theme - the crew world, a quarry where hired
+#      workers mine ore, smelt metal and build up to a Dyson Sphere. Dark, echoing and deep
+#      underground but warm: G Aeolian, 70 bpm, soft wave pads over a cavernous drone, a gentle
+#      syncopated pluck pulse, a lonely singing (vowel-formant) lead with long echoes, a vibraphone-
+#      like metal mallet, distant pick / hammer clinks, and a cave bed (rumble, far machinery chug,
+#      water drips). The bridge lifts to the relative major side (Eb - F - Bb) and a bright #11.
+#      All material is original. 44 bars (~151 s): Intro(4) A(8) A'(8, melody) B(8, lift)
+#      Interlude(4) A''(8) Outro(4) -> wraps to Intro. Also exported as layer stems.
+
+EN_A = [(43, [50, 53, 57, 58, 62]),   # Gm9
+        (39, [51, 55, 58, 62, 65]),   # Ebmaj9
+        (36, [51, 55, 58, 62, 65]),   # Cm11 (9)
+        (38, [55, 57, 60, 65]),       # Dm7(11) - the Aeolian minor v, no leading tone yet
+        (46, [50, 53, 57, 60]),       # Bbmaj9
+        (41, [57, 60, 65, 67]),       # F6/9
+        (39, [55, 58, 62, 65]),       # Ebmaj9
+        (38, [55, 57, 60, 63])]       # D7sus4(b9) -> home
+EN_B = [(39, [55, 58, 62, 65]),       # Ebmaj9
+        (41, [57, 60, 62, 67]),       # F6/9
+        (46, [57, 60, 62, 65]),       # Bbmaj9
+        (43, [53, 57, 58, 62]),       # Gm9
+        (36, [51, 55, 58, 62]),       # Cm9
+        (41, [55, 58, 60, 63]),       # F7sus4(9)
+        (39, [55, 57, 58, 62]),       # Ebmaj9#11 - the lift
+        (38, [55, 57, 60, 63])]       # D7sus4(b9)
+EN_INTRO = [EN_A[0], EN_A[1], EN_A[0], EN_A[7]]
+EN_INTERLUDE = [EN_A[4], EN_A[5], EN_A[6], EN_A[7]]
+EN_OUTRO = [EN_A[0], EN_A[1], EN_B[4], EN_A[7]]
+
+EN_MEL_A = [(-1, 3.5, 69, 0.5),                                                     # pickup
+            (0, 0, 74, 1.5), (0, 1.5, 77, 0.5), (0, 2, 79, 2),                       # D . F G -
+            (1, 0, 79, 0.75), (1, 0.75, 77, 0.25), (1, 1, 75, 2), (1, 3.5, 74, 0.5),
+            (2, 0, 72, 2.5), (2, 2.5, 70, 0.5), (2, 3, 72, T3), (2, 3 + T3, 74, T3), (2, 3 + 2 * T3, 75, T3),
+            (3, 0, 77, 3), (3, 3.5, 74, 0.5),                                          # long, breathe, pickup
+            (4, 0, 81, 1.5), (4, 1.5, 79, 0.5), (4, 2, 77, 1.5), (4, 3.5, 79, 0.5),
+            (5, 0, 81, 0.5), (5, 0.5, 84, 2), (5, 2.5, 81, 0.25), (5, 2.75, 79, 0.25), (5, 3, 77, 1),
+            (6, 0, 79, 2 * T3), (6, 2 * T3, 77, 2 * T3), (6, 4 * T3, 75, 2 * T3), (6, 2, 74, 1.5), (6, 3.5, 75, 0.5),
+            (7, 0, 74, 3)]                                                             # hangs on the dominant
+# Return: same opening, climbs to the high D in bar 5, and settles on G at the end.
+EN_MEL_A3 = (EN_MEL_A[:15]
+             + [(4, 0, 82, 1.5), (4, 1.5, 81, 0.5), (4, 2, 86, 2),
+                (5, 0, 84, 0.75), (5, 0.75, 82, 0.25), (5, 1, 81, 1.5), (5, 2.5, 77, 0.5), (5, 3, 79, 1)]
+             + EN_MEL_A[24:29]
+             + [(7, 0, 74, 1.5), (7, 1.5, 72, 0.25), (7, 1.75, 70, 0.25), (7, 2, 67, 2)])
+EN_MEL_B = [(0, 0, 79, 1.5), (0, 1.5, 82, 0.5), (0, 2, 86, 2),                     # lift to the maj7
+            (1, 0.5, 84, 0.5), (1, 1, 81, 0.5), (1, 1.5, 79, 2.5),
+            (2, 0, 77, 1), (2, 1, 81, 0.5), (2, 1.5, 82, 2.5),
+            (3, 0, 81, 0.75), (3, 0.75, 79, 0.25), (3, 1, 74, 3),
+            (4, 0, 75, 1.5), (4, 1.5, 79, 0.5), (4, 2, 84, 2),
+            (5, 0, 82, 2 * T3), (5, 2 * T3, 84, 2 * T3), (5, 4 * T3, 82, 2 * T3), (5, 2, 79, 1.5), (5, 3.5, 77, 0.5),
+            (6, 0, 81, 2.5), (6, 2.5, 79, 0.5), (6, 3, 81, 0.5), (6, 3.5, 82, 0.5),  # the bright #11
+            (7, 0, 81, 3)]
+EN_MALLET_INTRO = [(0, 0.5, 74, 1), (0, 1.5, 77, 0.5), (0, 2, 79, 2),
+                   (1, 0, 77, 0.75), (1, 0.75, 75, 0.25), (1, 1, 74, 3),
+                   (2, 0.5, 70, 0.5), (2, 1, 72, 0.5), (2, 1.5, 74, 2.5),
+                   (3, 0, 72, 1.5), (3, 1.5, 69, 2.5)]
+EN_MALLET_OUTRO = [(0, 0, 79, 2), (0, 2, 77, 0.5), (0, 2.5, 74, 1.5),
+                   (1, 0.5, 75, 3.5),
+                   (2, 0, 74, 1.5), (2, 1.5, 72, 0.5), (2, 2, 70, 2),
+                   (3, 0, 69, 4)]
+EN_LINES = {"a2": ("Lead", EN_MEL_A, 72), "b": ("Lead", EN_MEL_B, 70), "a3": ("Lead", EN_MEL_A3, 72),
+            "intro": ("Mallet", EN_MALLET_INTRO, 60), "outro": ("Mallet", EN_MALLET_OUTRO, 56)}
+# Gentle pulse: a syncopated pluck figure (offset, length, chord-pool index) - never even quarters.
+EN_PULSE = [[(0, 0.5, 0), (0.75, 0.25, 2), (1.5, 0.5, 1), (2.5, 0.5, 0), (3, 0.25, 2), (3.5, 0.5, 3)],
+            [(0, 0.75, 0), (0.75, 0.5, 1), (1.5, 0.5, 2), (2.5, 0.25, 1), (2.75, 0.5, 3), (3.5, 0.5, 2)]]
+EN_BASS = [[(0, 2.5, 0), (2.5, 0.5, 7), (3, 1.0, 0)],
+           [(0, 3.5, 0), (3.5, 0.5, -5)],
+           [(0, 1.5, 0), (2, 0.5, 12), (2.5, 1.5, 7)]]
+# Distant pick / hammer strikes: (offset) cells; some strikes drop out at random.
+EN_CLINK_CELLS = [[0, 1.5], [0.5, 2, 2.75], [0, 0.75, 2.5], [1, 3.5]]
+ENGINEERING_STEMS = {"pads": ["WavePad", "Shimmer", "Drone"], "mallet": ["Mallet"], "pulse": ["Pulse"],
+                     "bass": ["Bass"], "melody": ["Lead"], "perc": ["Drums", "Clink"], "cave": ["Cave"]}
+
+
+def cave_texture(loop_len: int, rng) -> np.ndarray:
+    """Underground bed: deep rumble that swells, a far-off machinery chug, faint room tone and
+    water drips. Built circularly (FFT filters wrap, LFOs make whole cycles over the loop, drips
+    wrap around the end), so it loops without a seam."""
+    n = loop_len
+    secs = n / SR
+    i = np.arange(n)
+    swell = 1 + 0.35 * np.sin(2 * np.pi * 3 * i / n)
+    rumble = np.stack([_band(rng.standard_normal(n), 25, 110) for _ in range(2)], axis=1)
+    rumble = rumble / np.abs(rumble).max() * 0.09 * swell[:, None]
+    room = np.stack([_band(rng.standard_normal(n), 150, 900) for _ in range(2)], axis=1)
+    room = room / np.abs(room).max() * 0.012
+    chug_f = max(1, round(1.4 * secs)) / secs           # slow, irregular-feeling mechanical chug
+    chug = 0.5 + 0.5 * np.sin(2 * np.pi * chug_f * i / SR)
+    chug = chug ** 6 * (0.6 + 0.4 * np.sin(2 * np.pi * max(1, round(0.07 * secs)) / secs * i / SR))
+    machine = _band(rng.standard_normal(n), 180, 600)
+    machine = machine / np.abs(machine).max() * 0.03 * chug
+    drips = np.zeros((n, 2))
+    ln = int(0.15 * SR)
+    t = np.arange(ln) / SR
+    for _ in range(int(secs / 2.2)):
+        f0 = rng.uniform(900, 2200)
+        freq = f0 * (1 + 0.8 * (1 - np.exp(-t / 0.012)))  # the rising "plip" of a water drop
+        drop = np.sin(2 * np.pi * np.cumsum(freq) / SR) * np.exp(-t / 0.03) * np.minimum(1, t / 0.001)
+        idx = (int(rng.integers(0, n)) + np.arange(ln)) % n
+        pan, amp = rng.uniform(0.1, 0.9), rng.uniform(0.02, 0.06)
+        drips[idx, 0] += drop * amp * np.sqrt(1 - pan)
+        drips[idx, 1] += drop * amp * np.sqrt(pan)
+    return rumble + room + np.stack([machine * 0.8, machine], axis=1) + drips
+
+
+def engineering_quarry(rng: np.random.Generator) -> dict:
+    bpm = 70
+    spb = 60 / bpm
+    sections = [("intro", EN_INTRO, {"pad", "drone", "clink"}),
+                ("a", EN_A, {"pad", "drone", "bass", "pulse", "clink", "mtones"}),
+                ("a2", EN_A, {"pad", "bass", "pulse", "drums", "clink"}),
+                ("b", EN_B, {"pad", "shimmer", "bass", "pulse", "drums"}),
+                ("interlude", EN_INTERLUDE, {"pad", "drone", "mcells", "clink"}),
+                ("a3", EN_A, {"pad", "shimmer", "bass", "pulse", "drums", "clink", "mtones"}),
+                ("outro", EN_OUTRO, {"pad", "drone"})]
+    notes: list[Note] = []
+    bar_no = 0
+    for name, chords, parts in sections:
+        sec_start = bar_no
+        if "drone" in parts:                       # cavernous tonic + fifth under the whole section
+            span = len(chords) * 4
+            notes += [Note("Drone", 31, bar_no * 4, span, 70), Note("Drone", 38, bar_no * 4, span, 54)]
+        for i, (root, voicing) in enumerate(chords):
+            b0 = bar_no * 4
+            last_of_sec = i == len(chords) - 1
+            if "pad" in parts:
+                vel = 46 if name in ("intro", "outro", "interlude") else 54
+                notes += [Note("WavePad", p, b0, 4, vel) for p in voicing]
+            if "shimmer" in parts:
+                notes += [Note("Shimmer", p + 24, b0, 4, 28) for p in sorted(voicing)[-2:]]
+            if "bass" in parts:
+                pattern = EN_BASS[int(rng.integers(len(EN_BASS)))]
+                if name == "b":
+                    pattern = [(0, 3.0, 0), (3, 1.0, 7)]
+                if last_of_sec:
+                    pattern = [(0, 4.0, 0)]
+                for off, ln, iv in pattern:
+                    notes.append(Note("Bass", root + iv, b0 + off, ln, int(rng.integers(70, 82))))
+            if "pulse" in parts:
+                pool = sorted(voicing)
+                soft = 8 if name == "a" else 0
+                for off, ln, k in EN_PULSE[i % 2]:
+                    notes.append(Note("Pulse", pool[k % len(pool)], b0 + off, ln,
+                                      46 - soft + (10 if off == 0 else 0) + int(rng.integers(-4, 5))))
+            if "drums" in parts:                   # distant hammer: soft thump + a dull tick
+                notes.append(Note("Drums", KICK, b0, 0.5, 58))
+                if not last_of_sec and rng.random() < 0.7:
+                    notes.append(Note("Drums", KICK, b0 + 2.5, 0.5, 40))
+                notes.append(Note("Drums", RIM, b0 + 2, 0.25, 30 + int(rng.integers(-3, 4))))
+                if rng.random() < 0.3:
+                    notes.append(Note("Drums", RIM, b0 + 3.75, 0.25, 18))
+            if "clink" in parts:
+                for off in EN_CLINK_CELLS[int(rng.integers(len(EN_CLINK_CELLS)))]:
+                    if rng.random() < 0.6:
+                        notes.append(Note("Clink", int(rng.choice([86, 88, 91, 93])), b0 + off, 0.25,
+                                          int(rng.integers(30, 52))))
+            if "mtones" in parts and rng.random() < 0.6:   # sparse chord tones on the mallet
+                top = sorted(v + 12 for v in voicing)
+                notes.append(Note("Mallet", top[-1], b0 + 0.5, 1.5, int(rng.integers(36, 46))))
+                notes.append(Note("Mallet", top[len(top) // 2], b0 + 2.5, 1.5, int(rng.integers(30, 40))))
+            if "mcells" in parts:
+                pool = _updown(sorted({root + 24} | {v + 12 for v in voicing}))
+                start = int(rng.integers(len(pool)))
+                for s, (off, ln) in enumerate(TL_HARP_CELLS[int(rng.integers(len(TL_HARP_CELLS)))]):
+                    notes.append(Note("Mallet", pool[(start + s) % len(pool)], b0 + off, ln,
+                                      int(rng.integers(40, 50)) + (8 if off == 0 else 0)))
+            bar_no += 1
+        if name in EN_LINES:
+            track, line, base_vel = EN_LINES[name]
+            notes += _line_notes(rng, track, line, sec_start, base_vel, grace=name == "a3")
+
+    loop_len = int(bar_no * 4 * spb * SR)
+    bus_fx = {"WavePad": lambda b: chorus(lowpass(b, 1800), loop_len, depth=0.0035, mix=0.6),
+              "Shimmer": lambda b: chorus(lowpass(b, 5000), loop_len, rate=0.15, depth=0.004, mix=0.7),
+              "Drone": lambda b: lowpass(b, 400),
+              "Pulse": lambda b: pingpong(1.8 * lowpass(b, 1800), 0.75 * spb, fb=0.45, mix=0.35, taps=5),
+              "Lead": lambda b: pingpong(chorus(b, loop_len, rate=0.3, depth=0.0015, mix=0.3),
+                                         0.75 * spb, fb=0.5, mix=0.38, taps=6),
+              "Mallet": lambda b: pingpong(b, 1.5 * spb, fb=0.45, mix=0.35, taps=4),
+              "Clink": lambda b: pingpong(1.6 * lowpass(b, 3500), 1.0 * spb, fb=0.5, mix=0.45, taps=5),
+              "Drums": lambda b: lowpass(b, 2500),
+              "Bass": lambda b: lowpass(b, 700)}
+    return dict(name="engineering_quarry_loop", bpm=bpm, length_beats=bar_no * 4, notes=notes, loop=True,
+                tracks=["WavePad", "Shimmer", "Drone", "Pulse", "Mallet", "Bass", "Lead", "Drums", "Clink"],
+                textures={"Cave": cave_texture},
+                instruments=ENGINEERING_INSTRUMENTS, bus_fx=bus_fx, stems=ENGINEERING_STEMS,
+                random_pan=("Clink",),
+                reverb_send={"WavePad": 0.7, "Shimmer": 1.0, "Drone": 0.2, "Pulse": 0.5, "Mallet": 0.7,
+                             "Bass": 0.06, "Lead": 0.65, "Drums": 0.35, "Clink": 1.0, "Cave": 0.4},
+                pan={"Bass": 0.5, "Lead": 0.5, "Drums": 0.5, "Drone": 0.5},
+                rt60=8.0, reverb_length=10.0, tail=15.0, master_lowpass=9000)
+
+
 PIECES = {"quantum_field": quantum_field, "discovery": discovery, "lofi_lab": lofi_lab,
-          "biology": tidal_lab, "physics": physics_drift, "chemistry": chemistry_storm}
+          "biology": tidal_lab, "physics": physics_drift, "chemistry": chemistry_storm,
+          "engineering": engineering_quarry}
 
 
 # =========================================================================== instruments
@@ -996,6 +1190,76 @@ def dream_lead(pitch, dur, vel, rng):
     return out * env * (vel / 127) * 0.07
 
 
+def cave_lead(pitch, dur, vel, rng):
+    """Lonely singing lead: harmonics shaped by vowel formants (between 'oo' and 'ah'), a slow
+    attack, a touch of breath and a wide, late vibrato."""
+    f, rel = mtof(pitch), 0.9
+    n = int((dur + rel) * SR)
+    t = np.arange(n) / SR
+    vib = 1 + 0.006 * np.sin(2 * np.pi * 5.0 * t + rng.random() * 6.283) * np.clip((t - 0.25) / 0.5, 0, 1)
+    phase = 2 * np.pi * np.cumsum(f * vib) / SR
+    out, total = np.zeros(n), 0.0
+    for k in range(1, 13):
+        fk = f * k
+        if fk > 5000:
+            break
+        a = (np.exp(-((fk - 450) / 250) ** 2) + 0.6 * np.exp(-((fk - 950) / 300) ** 2)
+             + 0.15 * np.exp(-((fk - 2600) / 500) ** 2) + 0.05) / k ** 0.5
+        out += a * np.sin(k * phase)
+        total += a
+    out /= total
+    breath = _band(rng.standard_normal(n), f * 2, f * 8)
+    out += 0.05 * breath / (np.abs(breath).max() + 1e-9)
+    env = _attack(n, 0.1) * _hold_release(n, dur, rel)
+    return out * env * (vel / 127) * 0.16
+
+
+def metal_mallet(pitch, dur, vel, rng):
+    """Vibraphone-like metal bar: tuned modes (1 : 4 : 10) with a slow motor tremolo."""
+    f = mtof(pitch)
+    n = int(4.5 * SR)
+    t = np.arange(n) / SR
+    out = np.zeros(n)
+    for ratio, amp, tau in ((1.0, 1.0, 2.6), (4.0, 0.3, 0.6), (10.0, 0.08, 0.15)):
+        if f * ratio > 12000:
+            break
+        out += amp * np.sin(2 * np.pi * f * ratio * t + rng.random() * 6.283) * np.exp(-t / tau)
+    out *= 1 + 0.2 * np.sin(2 * np.pi * 4.5 * t + rng.random() * 6.283)
+    return out * _attack(n, 0.002) * (vel / 127) * 0.1
+
+
+def anvil_clink(pitch, dur, vel, rng):
+    """Distant pick / hammer on rock and metal: short inharmonic ring plus a click."""
+    f = mtof(pitch)
+    n = int(1.2 * SR)
+    t = np.arange(n) / SR
+    out = np.zeros(n)
+    for ratio, amp, tau in ((1.0, 1.0, 0.3), (2.32, 0.6, 0.2), (4.25, 0.35, 0.1), (6.63, 0.2, 0.05)):
+        r = ratio * rng.uniform(0.99, 1.01)
+        if f * r > 14000:
+            break
+        out += amp * np.sin(2 * np.pi * f * r * t + rng.random() * 6.283) * np.exp(-t / tau)
+    click = _band(rng.standard_normal(n), 1500, 6000) * np.exp(-t / 0.004)
+    out += 0.8 * click / (np.abs(click).max() + 1e-9)
+    return out * _attack(n, 0.0005) * (vel / 127) * 0.06
+
+
+def cave_drone(pitch, dur, vel, rng):
+    """Low cavernous drone: slowly beating detuned partials that swell in and out."""
+    f, rel = mtof(pitch), 4.0
+    n = int((dur + rel) * SR)
+    t = np.arange(n) / SR
+    out = np.zeros(n)
+    for k, amp in ((1, 1.0), (2, 0.45), (3, 0.2), (4, 0.08)):
+        for cents in (-4, 4):
+            out += amp * np.sin(2 * np.pi * f * k * 2 ** (cents / 1200) * t + rng.random() * 6.283)
+    out *= 1 + 0.25 * np.sin(2 * np.pi * 0.09 * t + rng.random() * 6.283)
+    return out * _attack(n, 3.0) * _hold_release(n, dur, rel) * (vel / 127) * 0.05
+
+
+ENGINEERING_INSTRUMENTS = {"WavePad": wave_pad, "Shimmer": wave_pad, "Drone": cave_drone, "Pulse": arp_synth,
+                           "Mallet": metal_mallet, "Bass": lofi_bass, "Lead": cave_lead, "Drums": drums,
+                           "Clink": anvil_clink}
 INSTRUMENTS = {"Pad": pad, "Bass": sub_bass, "Pings": ping}
 CHEMISTRY_INSTRUMENTS = {"WavePad": wave_pad, "Arp": arp_synth, "Mallet": crystal_mallet, "Bass": lofi_bass,
                          "Lead": dream_lead, "Drums": drums}
@@ -1110,7 +1374,7 @@ def render(piece: dict, rng) -> np.ndarray:
         start = max(0, int(start_s * SR))
         end = min(total, start + len(audio))
         audio = audio[: end - start]
-        if note.track == "Pings":
+        if note.track == "Pings" or note.track in piece.get("random_pan", ()):
             pan = rng.uniform(0.15, 0.85)
         elif note.track == "Drums":
             pan = 0.62 if note.pitch in (HAT, OPEN_HAT) else 0.5
