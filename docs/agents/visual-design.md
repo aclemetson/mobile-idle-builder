@@ -149,8 +149,14 @@ vacuum foam; warm white contrasts with every world's dark, cool tiles (`#1e2233`
     The shader fades a secondary arm out wherever the main belt covers it (`|dot(pos.xz, uv2)| < 1`), matching
     the main belt's soft edge, so a junction shows ONE lattice. Without a straight main arm it falls back to
     fading along the arm (`uv.y`).
-  - Items follow the same centreline: `ConveyorVisualizer` places them with `CenterlinePoint` (inset 5% at
-    each edge), so they ride round the arc instead of cutting the corner.
+  - Items follow the same centreline: `ConveyorVisualizer` places them with `CenterlinePoint`, edge to edge
+    (`BeltDrawT` = progress, no inset), so they ride round the arc instead of cutting the corner and leave one tile
+    exactly where they enter the next (2026-12-11: a 5% inset each side skipped a tenth of a tile at every edge).
+  - A visual stays on its item for the whole trip: `ConveyorSystem` logs every belt-to-belt hand-off
+    (`BeltTick.Transfer`: from, to, index on the new tile) into `BeltTransferLog`, and
+    `ConveyorVisualizer.ProcessTransfers` (after the intakes, before the outflows, the tick's own order) moves the
+    leader's visual to its new tile (`TakeFront`) and the slots behind up one. Before, visuals stayed with slots, so at
+    every tile edge items swapped visuals and anything a visual animates by itself snapped.
 - `Assets/Shaders/ConveyorField.shader` — URP Unlit translucent (`Transparent+50`, above the transparent grid
   tiles). Cross lines and lengthwise lines (`_Lanes`); a main packet per cell plus a smaller one at 2×. Every
   `uv.y` pattern is a whole number of cycles per cell, so cells, bends and merges meet seamlessly. Soft
