@@ -77,6 +77,24 @@ namespace MobileIdleBuilder
         /// <summary>A truck that finds nothing to order tries again after this many seconds (EngSim's 10).</summary>
         public const float RetryAfter = 10f;
 
+        // ── The road (2026-12-10, owner: trucks drive out over a bridge into a tunnel and back) ─────────────────────
+        /// <summary>Seconds the drive in takes, from the tunnel to the bay: the truck's order is picked as it starts.</summary>
+        public const float ArriveDrive = 10f;
+        /// <summary>Seconds the drive out takes, from the bay into the tunnel.</summary>
+        public const float LeaveDrive  = 7f;
+        /// <summary>Least seconds between two trucks reaching the dock, so their turns on the pad never meet.</summary>
+        public const float ArrivalGap  = 6f;
+        /// <summary>Least seconds between two trucks pulling out: full trucks queue at their bays.</summary>
+        public const float LeaveGap    = 2.5f;
+        /// <summary>A driving-in truck turns on the pad from this many seconds before it arrives ...</summary>
+        public const float PadInFrom   = 7.5f;
+        /// <summary>... until this many (then it backs up its lane).</summary>
+        public const float PadInTo     = 2.6f;
+        /// <summary>A leaving truck crosses the pad from this many seconds after it pulls out ...</summary>
+        public const float PadOutFrom  = 3.2f;
+        /// <summary>... until this many.</summary>
+        public const float PadOutTo    = 4.8f;
+
         // ── Bays and slots ───────────────────────────────────────────────────
 
         /// <summary>Bays for <paramref name="loaders"/> loaders posted at the dock: <c>min(4, 1 + loaders / crew_loaders_per_bay)</c>.</summary>
@@ -179,7 +197,12 @@ namespace MobileIdleBuilder
             {
                 bool has = false;
                 foreach (var t in trucks) if (t != null && t.bay == b) { has = true; break; }
-                if (!has) trucks.Add(new CrewTruckSaveData { bay = b, away = FirstArrival });
+                if (!has)
+                {
+                    var nt = new CrewTruckSaveData { bay = b };
+                    nt.away = nt.trip = Staggered(trucks, nt, bays, FirstArrival);
+                    trucks.Add(nt);
+                }
             }
             trucks.Sort((x, y) => x.bay.CompareTo(y.bay));
 
@@ -188,7 +211,11 @@ namespace MobileIdleBuilder
                 if (t == null || t.bay >= bays) continue;
                 if (t.away > 0f)
                 {
+                    float before = t.away;
                     t.away -= dt;
+                    // leaving the tunnel: the order is known now, so the truck can be drawn driving in with it
+                    if (before > ArriveDrive && t.away <= ArriveDrive && string.IsNullOrEmpty(t.next))
+                        t.next = newOrder?.Invoke() ?? "";
                     if (t.away <= 0f) { t.away = 0f; Arrive(t, c, newOrder, ref result); }
                     continue;
                 }
@@ -209,8 +236,9 @@ namespace MobileIdleBuilder
                 {
                     result.Earned += pay != null ? pay(t.item, t.qty) : 0d;
                     result.Paid++;
-                    t.away = c.TruckTurnaround;
-                    t.item = ""; t.qty = 0; t.loaded = 0; t.loadAcc = 0f;
+                    t.leave = LeaveDelay(trucks, t, bays);
+                    t.away = t.trip = Staggered(trucks, t, bays, c.TruckTurnaround);
+                    t.item = ""; t.qty = 0; t.loaded = 0; t.loadAcc = 0f; t.next = "";
                 }
             }
             return result;
@@ -231,10 +259,67 @@ namespace MobileIdleBuilder
 
         static void Arrive(CrewTruckSaveData t, CrewConfig c, Func<string> newOrder, ref CrewTruckStep result)
         {
-            string item = newOrder?.Invoke();
-            if (string.IsNullOrEmpty(item)) { t.away = RetryAfter; t.item = ""; t.qty = 0; t.loaded = 0; t.loadAcc = 0f; return; }
+            string item = !string.IsNullOrEmpty(t.next) ? t.next : newOrder?.Invoke();
+            t.next = "";
+            if (string.IsNullOrEmpty(item))
+            {
+                t.away = t.trip = RetryAfter; t.leave = -1f;
+                t.item = ""; t.qty = 0; t.loaded = 0; t.loadAcc = 0f;
+                return;
+            }
             t.item = item; t.qty = c.OrderSize; t.loaded = 0; t.loadAcc = 0f;
             result.NewOrders++;
+        }
+
+        // ── Spacing on the road ──────────────────────────────────────────────
+
+        /// <summary>
+        /// The time away to give <paramref name="self"/> so it reaches the dock at least <see cref="ArrivalGap"/> s apart from
+        /// every other truck on the road: <paramref name="want"/>, pushed later past any truck arriving too close to it.
+        /// </summary>
+        public static float Staggered(IReadOnlyList<CrewTruckSaveData> trucks, CrewTruckSaveData self, int bays, float want)
+        {
+            float a = want;
+            if (trucks == null) return a;
+            for (int pass = 0; pass < 2 * MaxBays; pass++)
+            {
+                bool moved = false;
+                foreach (var o in trucks)
+                {
+                    if (o == null || o == self || o.bay >= bays || o.away <= 0f) continue;
+                    if (Math.Abs(o.away - a) < ArrivalGap - 1e-4f) { a = o.away + ArrivalGap; moved = true; }
+                }
+                if (!moved) break;
+            }
+            return a;
+        }
+
+        /// <summary>
+        /// Seconds a truck that has just filled waits at its bay before it pulls out: at least <see cref="LeaveGap"/> after the
+        /// truck ahead of it pulled out (a queue when several fill together), and never on the pad while a truck driving in
+        /// turns there.
+        /// </summary>
+        public static float LeaveDelay(IReadOnlyList<CrewTruckSaveData> trucks, CrewTruckSaveData self, int bays)
+        {
+            float d = 0f;
+            if (trucks == null) return d;
+            for (int pass = 0; pass < 4 * MaxBays; pass++)
+            {
+                bool moved = false;
+                foreach (var o in trucks)
+                {
+                    if (o == null || o == self || o.bay >= bays || o.away <= 0f) continue;
+                    if (o.trip > 0f && o.leave >= 0f)
+                    {
+                        float start = o.away - (o.trip - o.leave);         // when it pulls (or pulled) out, from now
+                        if (d > start - LeaveGap + 1e-4f && d < start + LeaveGap - 1e-4f) { d = start + LeaveGap; moved = true; }
+                    }
+                    float inFrom = o.away - PadInFrom, inTo = o.away - PadInTo;   // its turn on the pad, from now
+                    if (d + PadOutFrom < inTo && d + PadOutTo > inFrom) { d = inTo - PadOutFrom + 1e-3f; moved = true; }
+                }
+                if (!moved) break;
+            }
+            return Math.Max(0f, d);
         }
 
         // ── Spot sale ────────────────────────────────────────────────────────

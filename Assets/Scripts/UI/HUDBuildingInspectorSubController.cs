@@ -663,7 +663,8 @@ namespace MobileIdleBuilder
                 _facts.Add(Loc.Ui("Work: {0}", CrewText.WorkText(CrewRules.WorkUnits(cfg, onBuilding, role), role, strikers)));
                 // C6a: a building that needs power says what it draws and what its network gives it ("power 64%" or "no power").
                 if (crew.TryGetBuildingPower(posKey, out var bp))
-                    AddInspectorRow(_inspectorCrew, CrewText.BuildingPowerText(bp.Class, bp.OnNetwork, bp.Ratio, bp.Draw));
+                    AddInspectorRow(_inspectorCrew, CrewText.BuildingPowerText(bp.Class, bp.OnNetwork,
+                        bp.OnNetwork ? CrewPower.Ratio(bp.Supply, bp.Demand) : 0f, bp.Draw, cfg.HandRatio));   // the network's share; by hand below it
             }
 
 
@@ -936,7 +937,8 @@ namespace MobileIdleBuilder
                 float radius    = BuildingSO.InfluenceRadiusForLevel(so, level);
                 float linkRange = BuildingSO.LinkRadiusForLevel(so, level);
                 AddInspectorRow(_inspectorStatic, Loc.Ui("—— Power ——"));
-                AddInspectorRow(_inspectorStatic, Loc.Ui("Output: {0:0.#} eV", outputEV));
+                AddInspectorRow(_inspectorStatic, so.id == CrewService.PlantId ? CrewText.PlantOutput(outputEV)   // the crew world reads kW
+                                                                                : Loc.Ui("Output: {0:0.#} eV", outputEV));
                 AddInspectorRow(_inspectorStatic, Loc.Ui("Coverage: {0:0.#} tiles", radius));
                 AddInspectorRow(_inspectorStatic, Loc.Ui("Link range: {0:0.#} tiles", linkRange));
 

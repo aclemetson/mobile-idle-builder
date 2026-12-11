@@ -632,8 +632,8 @@ def truck_dock(loc):
         for s in (-1, 1):
             bevel(mesh("SM_Bumper", box(0.22, 0.18, 0.4), M["rubber"], (dx + s * 1.0, back - 2.3, 0.45), sharp=30), 0.03, 2)
         mesh("SM_Lamp", sphere(0.08, 12, 6), glow(f"MAT_DockLamp{k}", (1.0, 0.75, 0.4), 8), (dx, back - 0.95, 2.25), sharp=None)
-    for k in range(7):                                        # yellow bollards along the apron
-        mesh("SM_Bollard", cyl(0.1, 0.1, 0.7, 16), M["paint"], (x - 5.2 + k * 1.75, y - 3.6, 0.35))
+    for bx in (-5.7, 5.7):                                    # yellow bollards at the apron's ends: the trucks drive straight out between them
+        mesh("SM_Bollard", cyl(0.1, 0.1, 0.7, 16), M["paint"], (x + bx, y - 3.6, 0.35))
     # a flatbed truck backed up to the middle door (concept only: the game draws the real trucks at the bays)
     piece("concept")
     tx, ty = x, y - 1.0

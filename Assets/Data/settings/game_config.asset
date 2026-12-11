@@ -63,6 +63,12 @@ MonoBehaviour:
   crewDrawEv: 100
   crewDrawEvElectro: 300
   crewDrawEvAntimatter: 500
+  crewDrawEvHarvester: 25
+  crewDrawEvDock: 50
+  crewDrawEvLab: 50
+  crewDrawEvQuarters: 10
+  crewDrawLevelShare: 0.5
+  crewHandRatio: 0.5
   crewCoalUse: 0.3
   crewPlantSlots: 3
   crewPlantCost: 5000

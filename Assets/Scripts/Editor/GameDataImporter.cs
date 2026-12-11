@@ -354,6 +354,12 @@ namespace MobileIdleBuilder.Editor
             so.crewDrawEv                         = data.crew_draw_ev;
             so.crewDrawEvElectro                  = data.crew_draw_ev_electro;
             so.crewDrawEvAntimatter               = data.crew_draw_ev_antimatter;
+            so.crewDrawEvHarvester                = data.crew_draw_ev_harvester;
+            so.crewDrawEvDock                     = data.crew_draw_ev_dock;
+            so.crewDrawEvLab                      = data.crew_draw_ev_lab;
+            so.crewDrawEvQuarters                 = data.crew_draw_ev_quarters;
+            so.crewDrawLevelShare                 = data.crew_draw_level_share;
+            so.crewHandRatio                      = data.crew_hand_ratio;
             so.crewCoalUse                        = data.crew_coal_use;
             so.crewPlantSlots                     = data.crew_plant_slots;
             so.crewPlantCost                      = data.crew_plant_cost;

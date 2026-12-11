@@ -49,6 +49,12 @@ namespace MobileIdleBuilder
         public float DrawEv           = 100f;   // power class 1 draw
         public float DrawEvElectro    = 300f;   // class 2 (electrolysis)
         public float DrawEvAntimatter = 500f;   // class 3 (antimatter cell)
+        public float DrawEvHarvester  = 25f;    // a harvester while it mines (owner 2026-12-10)
+        public float DrawEvDock       = 50f;    // the truck dock while a truck is parked and loaders are posted
+        public float DrawEvLab        = 50f;    // the research lab while a crew research runs
+        public float DrawEvQuarters   = 10f;    // crew quarters, always (lights)
+        public float DrawLevelShare   = 0.5f;   // an upgraded building draws 1 + this x (its upgrade speed - 1)
+        public float HandRatio        = 0.5f;   // a harvester or the dock with no power works by hand at this speed
         public float CoalUse          = 0.3f;   // coal burned per 100 eV used, per minute
         public int   PlantSlots       = 3;      // operator slots of a coal power plant
         public int   PlantCost        = 5000;   // $ for a plant past the free first one
@@ -110,6 +116,12 @@ namespace MobileIdleBuilder
             if (so.crewDrawEv > 0f)           c.DrawEv           = so.crewDrawEv;
             if (so.crewDrawEvElectro > 0f)    c.DrawEvElectro    = so.crewDrawEvElectro;
             if (so.crewDrawEvAntimatter > 0f) c.DrawEvAntimatter = so.crewDrawEvAntimatter;
+            if (so.crewDrawEvHarvester > 0f)  c.DrawEvHarvester  = so.crewDrawEvHarvester;
+            if (so.crewDrawEvDock > 0f)       c.DrawEvDock       = so.crewDrawEvDock;
+            if (so.crewDrawEvLab > 0f)        c.DrawEvLab        = so.crewDrawEvLab;
+            if (so.crewDrawEvQuarters > 0f)   c.DrawEvQuarters   = so.crewDrawEvQuarters;
+            if (so.crewDrawLevelShare > 0f)   c.DrawLevelShare   = so.crewDrawLevelShare;
+            if (so.crewHandRatio > 0f)        c.HandRatio        = so.crewHandRatio;
             if (so.crewCoalUse > 0f)          c.CoalUse          = so.crewCoalUse;
             if (so.crewPlantSlots > 0)        c.PlantSlots       = so.crewPlantSlots;
             if (so.crewPlantCost > 0)         c.PlantCost        = so.crewPlantCost;

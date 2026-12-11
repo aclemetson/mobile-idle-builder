@@ -65,6 +65,13 @@ CONFIG = {
     "crew_draw_ev": 100,             # eV a working power-class-1 building draws (furnaces, mills, forges, fabs)
     "crew_draw_ev_electro": 300,     # class 2: the electrolysis cell
     "crew_draw_ev_antimatter": 500,  # class 3: the antimatter cell recipe
+    # Owner 2026-12-10: every building that works pulls a little; upgrades draw more; harvesters and the dock work by hand without power.
+    "crew_draw_ev_harvester": 25,    # a harvester while it mines
+    "crew_draw_ev_dock": 50,         # the truck dock while a truck is parked and loaders are posted
+    "crew_draw_ev_lab": 50,          # the research lab while a crew research runs
+    "crew_draw_ev_quarters": 10,     # crew quarters, always (lights)
+    "crew_draw_level_share": 0.5,    # an upgraded building draws 1 + this x (its upgrade's output rate - 1)
+    "crew_hand_ratio": 0.5,          # a harvester or the dock with no power works by hand at this speed
     "crew_coal_use": 0.3,            # coal burned per 100 eV used, per minute
     "crew_plant_slots": 3,           # operator slots of a coal power plant
     "crew_plant_cost": 5000,         # $ for a plant past the free first one

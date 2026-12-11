@@ -127,6 +127,18 @@ namespace MobileIdleBuilder
         public float crewDrawEvElectro = 300f;
         [Tooltip("Power class 3 (the antimatter cell recipe).")]
         public float crewDrawEvAntimatter = 500f;
+        [Tooltip("A harvester's draw while it mines (owner 2026-12-10: every building pulls a little).")]
+        public float crewDrawEvHarvester = 25f;
+        [Tooltip("The truck dock's draw while a truck is parked and loaders are posted.")]
+        public float crewDrawEvDock = 50f;
+        [Tooltip("The research lab's draw while a crew research runs.")]
+        public float crewDrawEvLab = 50f;
+        [Tooltip("Crew quarters' draw, always (lights).")]
+        public float crewDrawEvQuarters = 10f;
+        [Tooltip("An upgraded building draws 1 + this x (its upgrade's output rate - 1).")]
+        public float crewDrawLevelShare = 0.5f;
+        [Tooltip("A harvester or the dock with no power works by hand at this speed.")]
+        public float crewHandRatio = 0.5f;
         [Tooltip("Coal burned per 100 eV used, per minute.")]
         public float crewCoalUse = 0.3f;
         [Tooltip("Operator slots of a coal power plant.")]

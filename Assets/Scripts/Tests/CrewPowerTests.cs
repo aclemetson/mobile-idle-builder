@@ -504,16 +504,16 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual("no operators", CrewText.PlantStatus(0f, 5, 0f));
             Assert.AreEqual("no operators", CrewText.PlantStatus(0f, 0, 0f), "no operators comes first");
             Assert.AreEqual("no coal", CrewText.PlantStatus(2f, 0, 0f));
-            Assert.AreEqual("400 eV", CrewText.PlantStatus(2f, 3, 400f));
+            Assert.AreEqual("400 kW", CrewText.PlantStatus(2f, 3, 400f));
         }
 
         [Test]
         public void Text_ABuildingSaysItsPowerOrNoPower()
         {
             Assert.AreEqual("", CrewText.BuildingPowerText(0, true, 1f, 0f), "a building that needs none says nothing");
-            Assert.AreEqual("Power: 64% (draws 100 eV)", CrewText.BuildingPowerText(1, true, 0.64f, 100f));
-            Assert.AreEqual("Power: no power (draws 300 eV)", CrewText.BuildingPowerText(2, false, 0f, 300f));
-            Assert.AreEqual("Power: no power (draws 100 eV)", CrewText.BuildingPowerText(1, true, 0f, 100f), "a network with no supply");
+            Assert.AreEqual("Power: 64% (draws 100 kW)", CrewText.BuildingPowerText(1, true, 0.64f, 100f));
+            Assert.AreEqual("Power: no power (draws 300 kW)", CrewText.BuildingPowerText(2, false, 0f, 300f));
+            Assert.AreEqual("Power: no power (draws 100 kW)", CrewText.BuildingPowerText(1, true, 0f, 100f), "a network with no supply");
         }
     }
 }

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -30,6 +31,7 @@ namespace MobileIdleBuilder
         VisualElement _hudFrame, _dialogueBox, _hintRestore, _compass;
         PanelDock _pillDock = PanelDock.None, _dialogueDock = PanelDock.None;
         VisualElement _liftedPanel;   // a full-screen menu raised to stop above the tutorial dialogue
+        List<VisualElement> _modals = new List<VisualElement>();   // popups (Cyclotron, idle return...) that hide the compass
         float _compassRight = float.NaN;
 
         public bool IsOpen { get; private set; }
@@ -48,6 +50,7 @@ namespace MobileIdleBuilder
             _dialogueBox = root.Q("dialogue-box");
             _hintRestore = root.Q("tutorial-hint-restore");
             _compass     = root.Q("btn-compass");
+            _modals      = root.Query(className: "idle-return-modal").ToList();
 
             // A pan that starts on the handle also ends as a click; ignore clicks where the pointer moved.
             var handle = root.Q<Button>("btn-drawer-handle");
@@ -137,8 +140,9 @@ namespace MobileIdleBuilder
             }
 
             // A landscape side sheet covers the right edge where the compass sits (it was on the Research panel's
-            // Biology tab and the Builder's Special tab): move it onto the map just left of the sheet. Portrait
-            // bottom sheets start below it, so it stays put there.
+            // Biology tab and the Builder's Special tab): move it onto the map just left of the sheet. In portrait the
+            // menus and the building card fill the screen under the top bar, so there is no map beside them: the compass
+            // sat on their tabs (2026-12-10). It hides while such a panel covers it and comes back when the panel closes.
             float compassRight = sized ? CompassRightBeside(frame, rect) : float.NaN;
             if (_compass != null && !SameInset(compassRight, _compassRight))
             {
@@ -146,12 +150,34 @@ namespace MobileIdleBuilder
                 if (float.IsNaN(compassRight)) _compass.style.right = StyleKeyword.Null;
                 else _compass.style.right = compassRight;
             }
+            if (_compass != null)
+            {
+                var hud = _hudFrame.worldBound;
+                var c   = _compass.worldBound;
+                var compassRect = new Rect(c.x - hud.x, c.y - hud.y, c.width, c.height);
+                bool covered = (sized && float.IsNaN(compassRight) && CompassCovered(rect, compassRect)) || AnyModalOpen();
+                var want = covered ? Visibility.Hidden : Visibility.Visible;
+                if (_compass.resolvedStyle.visibility != want) _compass.style.visibility = covered ? Visibility.Hidden : StyleKeyword.Null;
+            }
+        }
+
+        /// <summary>True when an open panel (frame coordinates) lies over the compass, so the compass would sit on its content.</summary>
+        internal static bool CompassCovered(Rect panel, Rect compass) =>
+            panel.width > 0f && panel.height > 0f && compass.width > 0f && compass.height > 0f && panel.Overlaps(compass);
+
+        /// <summary>A popup is open: the compass peeked out beside the Cyclotron card (2026-12-10), so it hides too.</summary>
+        bool AnyModalOpen()
+        {
+            foreach (var m in _modals)
+                if (m != null && !m.ClassListContains("hidden") && m.resolvedStyle.display != DisplayStyle.None) return true;
+            return false;
         }
 
         /// <summary>
         /// The compass's right inset beside an open side sheet (<paramref name="panel"/> docks on the left of the
         /// map), or NaN to leave it at its USS place: no panel, a bottom sheet, or no room beside the sheet.
         /// </summary>
+
         internal static float CompassRightBeside(Vector2 frame, Rect panel)
         {
             var dock = PanelDock.For(frame, panel, TopBarHeight, CompassSize, CompassSize + CompassGap);

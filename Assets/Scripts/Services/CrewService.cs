@@ -630,6 +630,7 @@ namespace MobileIdleBuilder
             _syncedVersion = -1;
             if (GetComponent<CrewAgentRenderer>() == null) gameObject.AddComponent<CrewAgentRenderer>();
             if (GetComponent<CrewBuildingLabels>() == null) gameObject.AddComponent<CrewBuildingLabels>();   // name plates (owner 2026-12-09)
+            if (GetComponent<CrewPowerLines>() == null) gameObject.AddComponent<CrewPowerLines>();           // poles and wires (owner 2026-12-10)
             GameLogger.Info($"[Crew] map navigation up: {grid.Width}x{grid.Height}.");
         }
 
@@ -1043,7 +1044,8 @@ namespace MobileIdleBuilder
             get
             {
                 if (!FindDock(out var dockEntity, out int key)) return 0f;
-                return CrewTrucks.LoadPerSecond(Config, Roster, key, WorkersOnMap ? _arrived : null, ConditionOf(_world.EntityManager, dockEntity));
+                return CrewTrucks.LoadPerSecond(Config, Roster, key, WorkersOnMap ? _arrived : null, ConditionOf(_world.EntityManager, dockEntity))
+                       * DockPowerRatio(key);
             }
         }
 
@@ -1072,7 +1074,8 @@ namespace MobileIdleBuilder
                 if (sale > 0d) GameLogger.Info($"[Crew] spot sale at the dock: ${sale:0.##}.");
             }
 
-            float load = CrewTrucks.LoadPerSecond(cfg, run.crew, dockKey, WorkersOnMap ? _arrived : null, ConditionOf(_world.EntityManager, dock));   // C6c: a worn dock loads slower
+            float load = CrewTrucks.LoadPerSecond(cfg, run.crew, dockKey, WorkersOnMap ? _arrived : null, ConditionOf(_world.EntityManager, dock))   // C6c: a worn dock loads slower
+                         * DockPowerRatio(dockKey);   // owner 2026-12-10: and one short of power loads slower, by hand at worst
 
             // C11c: the Ecosystem supply truck. The loaders unload what it brought first, so the order trucks get what is left of the loading.
             run.crewSupply ??= new CrewSupplySaveData();
@@ -1246,6 +1249,77 @@ namespace MobileIdleBuilder
         {
             public int Bay, Item;           // Item = ECS item id
             public int DockX, DockY, DockW, DockH;
+        }
+
+        /// <summary>Where a truck is on its trip, for drawing it (<see cref="GetTruckViews"/>).</summary>
+        public enum TruckPhase { Parked, Leaving, Arriving }
+
+        /// <summary>A truck to draw: parked at its bay, or <see cref="Seconds"/> into its drive out or in.</summary>
+        public struct TruckView
+        {
+            public int Bay;
+            public TruckPhase Phase;
+            public float Seconds;
+            public int DockX, DockY, DockW, DockH;
+        }
+
+        /// <summary>
+        /// Fills <paramref name="into"/> with every truck to draw: waiting or loading at its bay, full and queued to pull out,
+        /// driving out to the tunnel (<see cref="CrewTrucks.LeaveDrive"/> s), or driving in with its order
+        /// (<see cref="CrewTrucks.ArriveDrive"/> s). Times run on between the trucks' 4 Hz steps, so the drive is smooth.
+        /// </summary>
+        public void GetTruckViews(List<TruckView> into)
+        {
+            into.Clear();
+            var run = Run;
+            if (run?.crewTrucks == null || run.crewTrucks.Count == 0 || !FindDock(out var dock, out int key)) return;
+            var em = _world.EntityManager;
+            var cell = em.GetComponentData<GridPosition>(dock).Cell;
+            int w = 3, h = 2;
+            if (em.HasComponent<BuildingFootprint>(dock)) { var fp = em.GetComponentData<BuildingFootprint>(dock); w = fp.Width; h = fp.Height; }
+            int bays = CrewTrucks.Bays(Config, CrewTrucks.LoadersAt(run.crew, key));
+            float lag = Mathf.Clamp(_truckAcc, 0f, TruckInterval);
+            foreach (var t in run.crewTrucks)
+            {
+                if (t == null || t.bay >= bays) continue;
+                var v = new TruckView { Bay = t.bay, DockX = cell.x, DockY = cell.y, DockW = w, DockH = h };
+                if (t.away <= 0f)
+                {
+                    if (string.IsNullOrEmpty(t.item)) continue;
+                    v.Phase = TruckPhase.Parked;
+                    into.Add(v);
+                    continue;
+                }
+                float away = Mathf.Max(0f, t.away - lag);
+                float drive = t.trip > 0f ? Mathf.Min(CrewTrucks.ArriveDrive, t.trip) : CrewTrucks.ArriveDrive;
+                if (away <= drive && !string.IsNullOrEmpty(t.next))
+                {
+                    v.Phase = TruckPhase.Arriving;
+                    v.Seconds = CrewTrucks.ArriveDrive * (1f - away / Mathf.Max(0.01f, drive));
+                    into.Add(v);
+                    continue;
+                }
+                if (t.trip <= 0f || t.leave < 0f) continue;
+                float gone = t.trip - away;                       // seconds since it filled
+                if (gone < t.leave) { v.Phase = TruckPhase.Parked; into.Add(v); continue; }
+                if (gone - t.leave >= CrewTrucks.LeaveDrive || away <= drive) continue;
+                v.Phase = TruckPhase.Leaving;
+                v.Seconds = gone - t.leave;
+                into.Add(v);
+            }
+        }
+
+        /// <summary>The dock's anchor cell and footprint, for the road and its trucks. False outside the crew world.</summary>
+        public bool TryGetDockRect(out RectInt rect)
+        {
+            rect = default;
+            if (!FindDock(out var dock, out _)) return false;
+            var em = _world.EntityManager;
+            var cell = em.GetComponentData<GridPosition>(dock).Cell;
+            int w = 3, h = 2;
+            if (em.HasComponent<BuildingFootprint>(dock)) { var fp = em.GetComponentData<BuildingFootprint>(dock); w = fp.Width; h = fp.Height; }
+            rect = new RectInt(cell.x, cell.y, w, h);
+            return true;
         }
 
         /// <summary>Fills <paramref name="into"/> with the trucks waiting at the dock (away trucks are not drawn).</summary>
@@ -1617,7 +1691,11 @@ namespace MobileIdleBuilder
             }
             foreach (var e in entities)
             {
-                if (!em.HasComponent<RecipeProcessData>(e) && !em.HasComponent<CollectorData>(e)) continue;
+                if (!em.HasComponent<RecipeProcessData>(e) && !em.HasComponent<CollectorData>(e))
+                {
+                    CollectBaseUser(em, e, run, cfg, powerUsers);   // owner 2026-12-10: the dock, the lab and the quarters draw too
+                    continue;
+                }
                 var so = BuildingOf(em.GetComponentData<BuildingData>(e).BuildingType);
                 if (!IsCrewBuilding(so)) continue;
                 var cell = em.GetComponentData<GridPosition>(e).Cell;
@@ -1636,7 +1714,7 @@ namespace MobileIdleBuilder
                 }
                 else em.AddComponentData(e, new CrewStaff { WorkMult = speed });
                 if (em.HasComponent<UnderConstruction>(e)) continue;   // C6b: a site draws no power and is on no network
-                CollectPowerUser(em, e, key, mult, powerUsers);
+                CollectPowerUser(em, e, so, key, mult, powerUsers);
             }
             RefreshPower(em, entities, run, cfg, arrived, powerUsers);
         }
@@ -1891,7 +1969,7 @@ namespace MobileIdleBuilder
             public float Draw;          // eV it draws while working
             public bool  Working;
             public bool  OnNetwork;
-            public float Ratio;         // its network's ratio (0 with no network)
+            public float Ratio;         // the speed power gives it (CrewPower.BuildingRatio: 0 with no network, at least crew_hand_ratio by hand)
             public float Supply, Demand;
         }
 
@@ -1912,6 +1990,88 @@ namespace MobileIdleBuilder
         readonly Dictionary<int, Entity> _plantEntities = new Dictionary<int, Entity>();
         readonly Dictionary<int, float> _coalCarry = new Dictionary<int, float>();   // per network (its first plant's key): coal owed, under 1
 
+        List<CrewPowerNode> _powerNodes;
+        List<CrewPowerUser> _powerRules;
+
+        /// <summary>A pole the map draws (owner 2026-12-10, concept B): the plant's main H-frame, a Power Pole (its own building), or the service
+        /// pole at the back corner of a building that draws power, lit while its network makes power.</summary>
+        public struct PowerPoleView
+        {
+            public const byte Main = 0, Relay = 1, Service = 2;
+            public int  Key, MinX, MinY, MaxX, MaxY;
+            public byte Kind;
+            public bool Lit;
+        }
+
+        /// <summary>A wire between two poles; <see cref="Live"/> while its network makes power and (to a building) the building is drawing.</summary>
+        public struct PowerWireView
+        {
+            public int  From, To;
+            public bool Live;
+        }
+
+        /// <summary>The poles and wires of the last power solve (<see cref="CrewPower.Wires"/>), for the map.</summary>
+        public void GetPowerLines(List<PowerPoleView> poles, List<PowerWireView> wires)
+        {
+            poles.Clear();
+            wires.Clear();
+            if (_solution == null || _powerNodes == null || _powerRules == null) return;
+            foreach (var nd in _powerNodes)
+            {
+                if (nd.UnderConstruction) continue;
+                int ni = -1;
+                for (int i = 0; i < _solution.Networks.Count && ni < 0; i++) if (_solution.Networks[i].NodeKeys.Contains(nd.Key)) ni = i;
+                poles.Add(new PowerPoleView
+                {
+                    Key = nd.Key, MinX = nd.MinX, MinY = nd.MinY, MaxX = nd.MaxX, MaxY = nd.MaxY,
+                    Kind = nd.IsPlant ? PowerPoleView.Main : PowerPoleView.Relay, Lit = ni >= 0 && _solution.Networks[ni].Supply > 0f,
+                });
+            }
+            var working = new HashSet<int>();
+            foreach (var u in _powerRules)
+            {
+                if (u.UnderConstruction) continue;
+                if (u.Working) working.Add(u.Key);
+                var net = _solution.NetworkFor(u.Key);
+                poles.Add(new PowerPoleView
+                {
+                    Key = u.Key, MinX = u.MinX, MinY = u.MinY, MaxX = u.MaxX, MaxY = u.MaxY,
+                    Kind = PowerPoleView.Service, Lit = net != null && net.Supply > 0f,
+                });
+            }
+            foreach (var w in CrewPower.Wires(_powerNodes, _powerRules, _solution))
+            {
+                bool on = _solution.Networks[w.Network].Supply > 0f && (!w.ToUser || working.Contains(w.To));
+                wires.Add(new PowerWireView { From = w.From, To = w.To, Live = on });
+            }
+        }
+
+        /// <summary>The crew world's power at a glance (the HUD strip): eV made and drawn over every network, buildings that need power with no
+        /// network, and networks drawing more than they make.</summary>
+        public struct PowerTotals
+        {
+            public float Supply, Demand;
+            public int   Unpowered, ShortNetworks;
+        }
+
+        /// <summary>
+        /// Sums the last power solve (owner 2026-12-10: the strip showed the plants' supply but 0 used, because crew buildings draw through
+        /// this network, not the eV grid's PowerConsumer). False before the first solve.
+        /// </summary>
+        public bool TryGetPowerTotals(out PowerTotals totals)
+        {
+            totals = default;
+            if (_solution == null) return false;
+            foreach (var net in _solution.Networks)
+            {
+                totals.Supply += net.Supply;
+                totals.Demand += net.Demand;
+                if (net.Demand > net.Supply + 0.001f) totals.ShortNetworks++;
+            }
+            foreach (var bp in _buildingPower.Values) if (bp.Class > 0 && !bp.OnNetwork) totals.Unpowered++;
+            return true;
+        }
+
         /// <summary>The power of the crew building anchored at <paramref name="posKey"/>, from the last refresh (false: it needs none or is not known).</summary>
         public bool TryGetBuildingPower(int posKey, out BuildingPower power) => _buildingPower.TryGetValue(posKey, out power) && power.Class > 0;
 
@@ -1922,7 +2082,7 @@ namespace MobileIdleBuilder
             coalId < 0 || !em.HasBuffer<BuildingInputSlot>(e) ? 0 : SlotBufferUtils.CountInInputBuffer(em.GetBuffer<BuildingInputSlot>(e, true), coalId);
 
         // A crew building that runs a recipe or harvests: its power class, draw, footprint, and whether it is working now.
-        void CollectPowerUser(EntityManager em, Entity e, int key, float staffMult, List<PowerUser> into)
+        void CollectPowerUser(EntityManager em, Entity e, BuildingSO so, int key, float staffMult, List<PowerUser> into)
         {
             int cls = 0;
             bool collector = em.HasComponent<CollectorData>(e);
@@ -1937,6 +2097,9 @@ namespace MobileIdleBuilder
                     if (_recipesById.TryGetValue(rp.RecipeID, out var r)) cls = r.crewPower;
                 }
             }
+            if (collector && cls <= 0) cls = CrewPower.Harvester;   // owner 2026-12-10: a harvester pulls a little too
+            // An upgraded building draws more: half as fast as its output grows at the default crew_draw_level_share.
+            float speed = BuildingSO.ProductionSpeedForLevel(so, Mathf.Max(1, em.GetComponentData<BuildingData>(e).UpgradeLevel));
             var cell = em.GetComponentData<GridPosition>(e).Cell;
             int w = 1, h = 1;
             if (em.HasComponent<BuildingFootprint>(e)) { var fp = em.GetComponentData<BuildingFootprint>(e); w = fp.Width; h = fp.Height; }
@@ -1954,9 +2117,56 @@ namespace MobileIdleBuilder
             into.Add(new PowerUser
             {
                 Entity = e, Key = key, Class = cls,
-                Rules = new CrewPowerUser { Key = key, MinX = cell.x, MinY = cell.y, MaxX = cell.x + w - 1, MaxY = cell.y + h - 1, Draw = CrewPower.Draw(Config, cls), Working = working },
+                Rules = new CrewPowerUser { Key = key, MinX = cell.x, MinY = cell.y, MaxX = cell.x + w - 1, MaxY = cell.y + h - 1, Draw = CrewPower.Draw(Config, cls, speed), Working = working },
             });
         }
+
+        /// <summary>
+        /// The base buildings that draw (owner 2026-12-10): the dock while a truck is parked and loaders are posted, the lab while a crew
+        /// research runs, the quarters always. A site or a broken building draws nothing.
+        /// </summary>
+        void CollectBaseUser(EntityManager em, Entity e, CurrentRunData run, CrewConfig cfg, List<PowerUser> into)
+        {
+            if (!em.HasComponent<BuildingData>(e) || !em.HasComponent<GridPosition>(e) || em.HasComponent<UnderConstruction>(e)) return;
+            var so = BuildingOf(em.GetComponentData<BuildingData>(e).BuildingType);
+            if (so == null) return;
+            int cls = so.id == DockId ? CrewPower.Dock : so.id == LabId ? CrewPower.Lab : so.id == QuartersId ? CrewPower.Quarters : 0;
+            if (cls == 0) return;
+            var cell = em.GetComponentData<GridPosition>(e).Cell;
+            int key = CrewRules.PosKey(cell.x, cell.y);
+            int w = 1, h = 1;
+            if (em.HasComponent<BuildingFootprint>(e)) { var fp = em.GetComponentData<BuildingFootprint>(e); w = fp.Width; h = fp.Height; }
+            bool working = cls == CrewPower.Quarters || (cls == CrewPower.Dock ? DockLoading(cfg, run, key) : LabResearching());
+            if (CrewWear.IsBroken(ConditionOf(em, e))) working = false;
+            into.Add(new PowerUser
+            {
+                Entity = e, Key = key, Class = cls,
+                Rules = new CrewPowerUser { Key = key, MinX = cell.x, MinY = cell.y, MaxX = cell.x + w - 1, MaxY = cell.y + h - 1, Draw = CrewPower.Draw(cfg, cls), Working = working },
+            });
+        }
+
+        /// <summary>True while a truck is parked at one of the dock's bays and a loader is posted there.</summary>
+        internal static bool DockLoading(CrewConfig cfg, CurrentRunData run, int dockKey)
+        {
+            if (run?.crewTrucks == null || run.crew == null) return false;
+            int loaders = CrewTrucks.LoadersAt(run.crew, dockKey);
+            if (loaders <= 0) return false;
+            int bays = CrewTrucks.Bays(cfg, loaders);
+            foreach (var t in run.crewTrucks)
+                if (t != null && t.bay < bays && t.away <= 0f && !string.IsNullOrEmpty(t.item)) return true;
+            return false;
+        }
+
+        static bool LabResearching()
+        {
+            var all = ResearchDeliveries.All;
+            if (all == null) return false;
+            foreach (var r in all) if (r != null && ResearchRunning(r.id)) return true;
+            return false;
+        }
+
+        /// <summary>The dock's speed from power: its network's ratio, never below crew_hand_ratio (loaders load by hand); 1 before the first solve.</summary>
+        float DockPowerRatio(int dockKey) => _buildingPower.TryGetValue(dockKey, out var bp) && bp.Class > 0 ? bp.Ratio : 1f;
 
         /// <summary>
         /// Finds the plants and poles, sums each plant's supply, solves the networks (<see cref="CrewPower.Solve"/>) and writes every
@@ -2009,12 +2219,14 @@ namespace MobileIdleBuilder
             var rules = new List<CrewPowerUser>(users.Count);
             foreach (var u in users) if (u.Class > 0) rules.Add(u.Rules);
             _solution = CrewPower.Solve(nodes, rules);
+            _powerNodes = nodes;
+            _powerRules = rules;
 
             _buildingPower.Clear();
             foreach (var u in users)
             {
                 var net = u.Class > 0 ? _solution.NetworkFor(u.Key) : null;
-                float ratio = CrewPower.BuildingRatio(u.Class, net);
+                float ratio = CrewPower.BuildingRatio(u.Class, net, cfg.HandRatio);
                 _buildingPower[u.Key] = new BuildingPower
                 {
                     Class = u.Class, Draw = u.Rules.Draw, Working = u.Rules.Working, OnNetwork = net != null, Ratio = net != null ? ratio : 0f,

@@ -71,6 +71,13 @@ namespace MobileIdleBuilder.Crew
         // C5a: a parked truck is a simple box per occupied dock bay, tinted by the item it is loading (the real art comes later).
         readonly List<CrewService.ParkedTruck> _parked = new List<CrewService.ParkedTruck>();
         readonly Dictionary<int, List<Matrix4x4>> _truckMatrices = new Dictionary<int, List<Matrix4x4>>();
+        // 2026-12-10: trucks drive out over a bridge into a tunnel and back (CrewTruckRoute); the road is one mesh.
+        readonly List<CrewService.TruckView> _views = new List<CrewService.TruckView>();
+        CrewTruckRoute _route;
+        Mesh _road;
+        Material _roadMat;
+        readonly MaterialPropertyBlock[] _truckBlocks = new MaterialPropertyBlock[2 * CrewTrucks.MaxBays];
+        static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");   // MetalForge multiplies its light by this
 
         // C6b: a construction site is wrapped in a scaffold: four posts and a frame round its footprint, in sand (the real art comes later).
         readonly List<CrewService.SiteView> _sites = new List<CrewService.SiteView>();
@@ -94,6 +101,8 @@ namespace MobileIdleBuilder.Crew
             if (_material != null) Destroy(_material);
             if (_figureMat != null) Destroy(_figureMat);
             if (_truckMat != null) Destroy(_truckMat);
+            if (_road != null) Destroy(_road);
+            if (_roadMat != null) Destroy(_roadMat);
             if (_loadMat != null) Destroy(_loadMat);
         }
 
@@ -131,6 +140,10 @@ namespace MobileIdleBuilder.Crew
             }
             _truck = MetalBodies.Get("crew_truck");
             if (_truck != null) _truckMat = MetalLook.NewMaterial("CrewTruck", Color.white);
+            _roadMat = MetalLook.NewMaterial("CrewRoad", Color.white);
+            // MetalForge's sheen lights every surface a little, so dark asphalt needs the whole material turned down
+            if (_roadMat != null) _roadMat.SetColor(BaseColorId, new Color(0.6f, 0.6f, 0.6f, 1f));
+            for (int i = 0; i < _truckBlocks.Length; i++) _truckBlocks[i] = new MaterialPropertyBlock();
             _loadMat = MetalLook.NewMaterial("CrewLoads", Color.white);
             return true;
         }
@@ -171,6 +184,7 @@ namespace MobileIdleBuilder.Crew
             _signMatrices.Clear();
             foreach (var l in _loadMatrices.Values) l.Clear();
             float time = Time.time;
+            StandingSlots(agents, refs);
             for (int i = 0; i < agents.Length; i++)
             {
                 var a = agents[i];
@@ -179,6 +193,9 @@ namespace MobileIdleBuilder.Crew
                 bool facePost = a.State == CrewAgentState.Arrived && (a.Face.x != 0f || a.Face.y != 0f);
                 var fwd = facePost ? new Vector3(a.Face.x, 0f, a.Face.y) : new Vector3(a.Heading.x, 0f, a.Heading.y);
                 if (fwd.sqrMagnitude < 1e-6f) fwd = Vector3.back;
+                // Workers pass through each other (owner 2026-12-10), so the ones standing in one cell are fanned out side by side.
+                float side = _standOffset[i];
+                if (side != 0f) pos += Vector3.Cross(Vector3.up, fwd.normalized) * (side * cs);
                 int role = Mathf.Min(refs[i].Role, RoleColors.Length - 1);
                 bool carrying = hauls[i].Phase == CrewHaulPhase.ToDest && hauls[i].Carried > 0;
                 bool confused = a.State == CrewAgentState.Confused && a.Timer >= ConfusedAfter;
@@ -343,17 +360,90 @@ namespace MobileIdleBuilder.Crew
             Draw(cam, _sign, _scaffold, _scaffoldBlock, bounds);
         }
 
-        // One box per waiting truck, inside the dock's footprint: bays are laid out two across and two deep. Away trucks are not drawn.
+        /// <summary>Gap in cells between workers standing side by side in one cell.</summary>
+        public const float StandGap = 0.24f;
+
+        readonly List<float> _standOffset = new();
+        readonly Dictionary<int, List<int>> _standing = new();
+
+        /// <summary>
+        /// The sideways offset (cells) of the k-th of n workers standing in one cell: centred on the cell, <see cref="StandGap"/> apart, at
+        /// most 0.4 either way (a crowd squeezes closer).
+        /// </summary>
+        public static float StandOffset(int k, int n)
+        {
+            if (n <= 1) return 0f;
+            float gap = Mathf.Min(StandGap, 0.8f / (n - 1));
+            return (k - (n - 1) * 0.5f) * gap;
+        }
+
+        // Arrived workers grouped by cell, in worker id order, so each keeps its place in the line from frame to frame.
+        void StandingSlots(NativeArray<CrewAgent> agents, NativeArray<CrewWorkerRef> refs)
+        {
+            _standOffset.Clear();
+            foreach (var l in _standing.Values) l.Clear();
+            for (int i = 0; i < agents.Length; i++)
+            {
+                _standOffset.Add(0f);
+                if (agents[i].State != CrewAgentState.Arrived || agents[i].Cell < 0) continue;
+                if (!_standing.TryGetValue(agents[i].Cell, out var list)) _standing[agents[i].Cell] = list = new List<int>();
+                list.Add(i);
+            }
+            foreach (var list in _standing.Values)
+            {
+                if (list.Count < 2) continue;
+                list.Sort((x, y) => refs[x].Id.CompareTo(refs[y].Id));
+                for (int k = 0; k < list.Count; k++) _standOffset[list[k]] = StandOffset(k, list.Count);
+            }
+        }
+
+        // The road out (bridge and tunnel) and every truck on it: parked, queued full at its bay, driving out or driving in.
         void DrawTrucks(Camera cam)
         {
             LastTrucksDrawn = 0;
             var svc = CrewService.Instance;
             if (svc == null) return;
+            float cs = _grid.CellSize;
+            if (_truck != null && _truckMat != null && _roadMat != null && svc.TryGetDockRect(out var dock))
+            {
+                if (_route == null || !_route.Matches(dock, cs))
+                {
+                    _route = new CrewTruckRoute(dock.x, dock.y, dock.width, dock.height, cs);
+                    if (_road != null) Destroy(_road);
+                    _road = CrewRoadMesh.Build(_route);
+                }
+                var toWorld = _grid.transform.localToWorldMatrix;
+                var roadRp = new RenderParams(_roadMat) { camera = cam, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false,
+                                                          worldBounds = new Bounds(Vector3.zero, Vector3.one * 1e5f) };
+                Graphics.RenderMesh(roadRp, _road, 0, toWorld);
+
+                svc.GetTruckViews(_views);
+                var rp = new RenderParams(_truckMat) { camera = cam, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false,
+                                                       worldBounds = new Bounds(Vector3.zero, Vector3.one * 1e5f) };
+                foreach (var v in _views)
+                {
+                    if (LastTrucksDrawn >= _truckBlocks.Length) break;
+                    var pose = v.Phase == CrewService.TruckPhase.Leaving  ? _route.Leaving(v.Bay, v.Seconds)
+                             : v.Phase == CrewService.TruckPhase.Arriving ? _route.Arriving(v.Bay, v.Seconds)
+                             : _route.Parked(v.Bay);
+                    if (!pose.Visible) continue;
+                    // the mesh's cab is at -z: it looks back along the heading, tilted with the bridge's slope
+                    var back = new Vector3(-pose.Heading.x, 0f, -pose.Heading.y);
+                    var rot = Quaternion.LookRotation(back, Vector3.up) * Quaternion.Euler(pose.Tilt * Mathf.Rad2Deg, 0f, 0f);
+                    var trs = toWorld * Matrix4x4.TRS(pose.Position, rot, Vector3.one * (TruckScale * cs));
+                    float light = Mathf.Lerp(1f, 0.04f, pose.Dark);
+                    var block = _truckBlocks[LastTrucksDrawn];   // one block per truck: the draws are queued, not drawn now
+                    block.SetColor(BaseColorId, new Color(light, light, light, 1f));
+                    rp.matProps = block;
+                    Graphics.RenderMesh(rp, _truck, 0, trs);
+                    LastTrucksDrawn++;
+                }
+                return;
+            }
+
             svc.GetParkedTrucks(_parked);
             foreach (var l in _truckMatrices.Values) l.Clear();
             if (_parked.Count == 0) return;
-
-            float cs = _grid.CellSize;
             if (_truck != null && _truckMat != null)
             {
                 // The dock concept's flatbed, backed up to the dock: bays fill from the middle outwards along the front.

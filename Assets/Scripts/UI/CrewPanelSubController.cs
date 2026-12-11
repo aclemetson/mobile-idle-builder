@@ -10,6 +10,9 @@ namespace MobileIdleBuilder
     /// button per hireable role and the roster (promote, retrain, fire, go to the post). Also owns the Crew drawer tile
     /// (shown only while the crew world is live) and the payday wheel. Rules and words: <see cref="CrewRules"/>,
     /// <see cref="CrewText"/>; state: <see cref="CrewService"/>. Layout is built in code, like the other panels.
+    /// Owner 2026-12-10: the four views sit in a rail on the left (crew-body, a menu-body like the Builder's), each view has
+    /// sub-tabs to sort its rows by job (<see cref="CrewMenu"/>), and every view shows cards, three a row (BuilderGrid): roles,
+    /// workers, jobs and transporters. A retrain or route picker opens full width at the top of its list.
     /// </summary>
     [RequireComponent(typeof(HUDController))]
     public class CrewPanelSubController : MonoBehaviour
@@ -34,6 +37,11 @@ namespace MobileIdleBuilder
         int  _routeOpen = -1;        // the transporter whose route picker is open (-1 = none)
         bool _routePickUp;           // true = picking where it picks up, false = where it delivers
         readonly StringBuilder _keyBuilder = new StringBuilder();
+        VisualElement _subTabs;                                            // the sub-tab row over the lists
+        readonly Dictionary<CrewView, string> _sub = new();               // each view's chosen sub-tab
+        readonly Dictionary<ScrollView, List<VisualElement>> _grids = new();   // each list's card pages, laid out three a row
+
+        string Sub => _sub.TryGetValue(_view, out var t) ? t : CrewMenu.All;
 
         public void Init(VisualElement root, HUDController hud)
         {
@@ -53,6 +61,21 @@ namespace MobileIdleBuilder
             _tabJobs  = root.Q<Button>("crew-tab-jobs");
             _tabRoutes  = root.Q<Button>("crew-tab-routes");
             _routesList = root.Q<ScrollView>("crew-routes-list");
+            var main = root.Q("crew-main");
+            if (main != null && _list != null)
+            {
+                _subTabs = new VisualElement { name = "crew-subtabs" };
+                _subTabs.AddToClassList("research-tabs");
+                _subTabs.AddToClassList("crew-subtabs");
+                main.Insert(main.IndexOf(_list), _subTabs);
+            }
+            foreach (var l in new[] { _list, _jobsList, _routesList })
+            {
+                if (l == null) continue;
+                var list = l;
+                list.AddToClassList("recipe-cards");   // cards in a row share the tallest one's height
+                list.contentViewport.RegisterCallback<GeometryChangedEvent>(_ => LayOutGrids(list));
+            }
             _shown   = null;
             _view    = CrewView.Hiring;
             if (_tabHire != null) { _tabHire.text = Loc.Ui("Hiring"); _tabHire.clicked += () => Show(CrewView.Hiring); }
@@ -107,7 +130,7 @@ namespace MobileIdleBuilder
             if (!live || _panel == null || _panel.ClassListContains("hidden")) return;
 
             RefreshHeader();
-            if (_showJobs && Time.unscaledTime >= _nextJobs) RefreshJobs();
+            if (_showJobs && Time.unscaledTime >= _nextJobs) { RefreshJobs(); BuildSubTabs(); }
             string key = Key();
             if ((_dirty || key != _shown) && !ListTapRouter.GestureInProgress) Refresh();
         }
@@ -137,7 +160,7 @@ namespace MobileIdleBuilder
             bool switched = view != _view;
             _view = view;
             ApplyTab();
-            if (view == CrewView.Jobs) RefreshJobs();
+            if (view == CrewView.Jobs) { RefreshJobs(); BuildSubTabs(); }
             else Refresh();
             if (switched && InRosterList(view) && _list != null) _list.scrollOffset = Vector2.zero;   // a new tab starts at the top
         }
@@ -160,6 +183,7 @@ namespace MobileIdleBuilder
             if (_jobsList == null || _svc == null || !_svc.IsLive) return;
             var m = _svc.BuildJobView();
             var offset = _jobsList.scrollOffset;
+            string sub = _sub.TryGetValue(CrewView.Jobs, out var js) ? js : CrewMenu.All;
             _jobsList.Clear();
             if (m == null) { _jobsList.Add(Hint(Loc.Ui("No transporters at work yet."))); return; }
 
@@ -174,44 +198,57 @@ namespace MobileIdleBuilder
                 _jobsList.Add(warn);
             }
 
-            _jobsList.Add(Title(Loc.Ui("Waiting ({0})", m.JobsWaiting)));
-            if (m.Waiting.Count == 0) _jobsList.Add(Hint(Loc.Ui("Nothing is waiting.")));
-            foreach (var r in m.Waiting)
+            bool waiting = CrewMenu.ShowsWaiting(sub), moving = CrewMenu.ShowsMoving(sub);
+            ClearGrids(_jobsList);
+            if (waiting)
             {
-                var row = JobRow(r.Item);
-                string name = r.BuildingName;
-                row.Add(Text(Loc.Ui("{0}: {1}", name, r.Text), "crew-job-text"));
-                var badge = Text(r.IsOrder ? r.TruckBadge : r.IsLab ? r.LabBadge : r.IsSite ? r.SiteBadge : r.IsCoal ? r.CoalBadge : CrewPriorities.Label(r.Priority), "crew-job-badge");
-                if (r.IsOrder) badge.AddToClassList("crew-job-badge--truck");   // C5a: a truck's order at the dock
-                else if (r.IsLab) badge.AddToClassList("crew-job-badge--lab");   // C5b: research goods wanted at the lab
-                else if (r.IsSite) badge.AddToClassList("crew-job-badge--lab");   // C11d: a Dyson Sphere part wanted at the megastructure site (the lab's look)
-                else if (r.IsCoal) badge.AddToClassList("crew-job-badge--coal");   // C6a: coal wanted at a power plant
-                else if (r.Priority == CrewPriority.High) badge.AddToClassList("crew-job-badge--high");
-                else if (r.Priority == CrewPriority.Off) badge.AddToClassList("crew-job-badge--off");
-                row.Add(badge);
-                _jobsList.Add(row);
+                _jobsList.Add(Title(Loc.Ui("Waiting ({0})", m.JobsWaiting)));
+                if (m.Waiting.Count == 0) _jobsList.Add(Hint(Loc.Ui("Nothing is waiting.")));
+                var page = Grid(_jobsList);
+                foreach (var r in m.Waiting)
+                {
+                    var card = JobCard(r.Item, r.BuildingName);
+                    card.Add(Lines(CardText(r.Text, "crew-card-text"), 3));
+                    var badge = Text(r.IsOrder ? r.TruckBadge : r.IsLab ? r.LabBadge : r.IsSite ? r.SiteBadge : r.IsCoal ? r.CoalBadge : CrewPriorities.Label(r.Priority), "crew-job-badge");
+                    badge.AddToClassList("crew-card-badge");
+                    if (r.IsOrder) badge.AddToClassList("crew-job-badge--truck");   // C5a: a truck's order at the dock
+                    else if (r.IsLab) badge.AddToClassList("crew-job-badge--lab");   // C5b: research goods wanted at the lab
+                    else if (r.IsSite) badge.AddToClassList("crew-job-badge--lab");   // C11d: a Dyson Sphere part wanted at the megastructure site (the lab's look)
+                    else if (r.IsCoal) badge.AddToClassList("crew-job-badge--coal");   // C6a: coal wanted at a power plant
+                    else if (r.Priority == CrewPriority.High) badge.AddToClassList("crew-job-badge--high");
+                    else if (r.Priority == CrewPriority.Off) badge.AddToClassList("crew-job-badge--off");
+                    card.Add(Spacer());
+                    card.Add(badge);
+                    page.Add(card);
+                }
+                if (m.WaitingMore > 0) _jobsList.Add(Hint(m.MoreText));
             }
-            if (m.WaitingMore > 0) _jobsList.Add(Hint(m.MoreText));
 
-            _jobsList.Add(Title(Loc.Ui("Moving ({0})", m.Moving.Count)));
-            if (m.Moving.Count == 0) _jobsList.Add(Hint(Loc.Ui("No hauls under way.")));
-            foreach (var r in m.Moving)
+            if (moving)
             {
-                var row = JobRow(r.Item);
-                row.Add(Text(Loc.Ui("#{0}: {1} x{2}, {3}, {4}", r.Number, r.ItemName, r.Qty, r.RouteText, r.PhaseText), "crew-job-text"));
-                _jobsList.Add(row);
+                _jobsList.Add(Title(Loc.Ui("Moving ({0})", m.Moving.Count)));
+                if (m.Moving.Count == 0) _jobsList.Add(Hint(Loc.Ui("No hauls under way.")));
+                var page = Grid(_jobsList);
+                foreach (var r in m.Moving)
+                {
+                    var card = JobCard(r.Item, Loc.Ui("#{0}: {1} x{2}", r.Number, r.ItemName, r.Qty));
+                    card.Add(Lines(CardText(r.RouteText, "crew-card-text"), 3));
+                    card.Add(Spacer());
+                    card.Add(Lines(CardText(r.PhaseText, "recipe-card__meta"), 1));
+                    page.Add(card);
+                }
             }
+            LayOutGrids(_jobsList);
             _jobsList.scrollOffset = offset;
         }
 
-        static VisualElement JobRow(int ecsItem)
+        static VisualElement JobCard(int ecsItem, string title)
         {
-            var row = new VisualElement();
-            row.AddToClassList("upgrade-row");
-            row.AddToClassList("crew-job-row");
-            var icon = ecsItem >= 0 ? HudText.MakeItemIcon(ItemDatabase.Instance?.Get(ecsItem)?.icon, "crew-job-icon") : null;
-            if (icon != null) row.Add(icon);
-            return row;
+            var card = Card();
+            var icon = ecsItem >= 0 ? HudText.MakeItemIcon(ItemDatabase.Instance?.Get(ecsItem)?.icon, "crew-card-icon") : null;
+            if (icon != null) card.Add(icon);
+            card.Add(Lines(CardName(title), 2));
+            return card;
         }
 
         void RefreshHeader()
@@ -253,7 +290,7 @@ namespace MobileIdleBuilder
                 sb.Append(w.id).Append(w.role).Append(w.level).Append(w.postPosKey).Append(w.striking ? 'S' : 's')
                   .Append(w.buildMode).Append((int)CrewRules.CanPromote(cfg, w, payroll, money)).Append(_retrainOpen.Contains(w.id) ? 'R' : 'r')
                   .Append(w.routeFrom).Append('>').Append(w.routeTo).Append(';');
-            sb.Append(_routeOpen).Append(_routePickUp ? 'P' : 'D').Append((int)_view);
+            sb.Append(_routeOpen).Append(_routePickUp ? 'P' : 'D').Append((int)_view).Append(Sub);
             if (_view == CrewView.Routes)
             {
                 // The status lines: what each carries, or why it waits (owner 2026-12-10).
@@ -270,114 +307,289 @@ namespace MobileIdleBuilder
             if (_list == null || _svc == null || !_svc.IsLive) return;
             _shown = Key();
             _list.Clear();
+            ClearGrids(_list);
             var cfg = _svc.Config;
+            BuildSubTabs();
+            string sub = Sub;
 
             if (_view == CrewView.Hiring)
             {
+                // One card per role, three a row like the recipe cards (owner 2026-12-10).
+                var page = Grid(_list);
                 foreach (var def in cfg.Roles)
                 {
-                    if (!def.hireable) continue;
-                    BuildRoleRow(def, cfg);
+                    if (!def.hireable || !CrewMenu.ShowsRole(sub, def.id)) continue;
+                    page.Add(BuildRoleCard(def, cfg));
                 }
-                _list.Add(Hint(Loc.Ui("Tip: open a building and tap Hire there to hire and post a worker in one go.")));
+                var tip = Hint(Loc.Ui("Tip: open a building and tap Hire there to hire and post a worker in one go."));
+                tip.AddToClassList("crew-hire-tip");
+                _list.Add(tip);
             }
             else
             {
-                BuildBuildersArea();
-                _list.Add(Title(Loc.Ui("Workers ({0})", _svc.Roster.Count)));
+                var shown = new List<CrewWorkerSaveData>();
+                foreach (var w in _svc.Roster) if (CrewMenu.ShowsRole(sub, w.role)) shown.Add(w);
+                BuildRetrainPicker(cfg);
+                _list.Add(Title(Loc.Ui("Workers ({0})", shown.Count)));
                 if (_svc.Roster.Count == 0) _list.Add(Hint(Loc.Ui("Nobody hired yet. Hire on the Hiring tab.")));
-                foreach (var w in new List<CrewWorkerSaveData>(_svc.Roster))
-                    BuildWorkerRow(w, cfg);
+                bool anyBuilder = false;
+                foreach (var w in shown) anyBuilder |= w.role == CrewRules.Builder;
+                if (anyBuilder) _list.Add(Hint(CrewText.BuilderModeHint));   // what Build and Maintain mean, over the cards that switch them
+                var page = Grid(_list);
+                foreach (var w in shown) page.Add(BuildWorkerCard(w, cfg));
             }
+            LayOutGrids(_list);
             RefreshRoutes();
         }
 
+        /// <summary>The sub-tabs of the current view: by job on Hiring and Crew, Waiting / Moving on Jobs, On a route / Free on Routes.</summary>
+        void BuildSubTabs()
+        {
+            if (_subTabs == null || _svc == null) return;
+            IList<string> tabs;
+            if (_view == CrewView.Jobs) tabs = CrewMenu.JobTabs;
+            else if (_view == CrewView.Routes) tabs = CrewMenu.RouteTabs;
+            else
+            {
+                var hireable = new List<string>();
+                foreach (var def in _svc.Config.Roles) if (def.hireable) hireable.Add(def.id);
+                HashSet<string> held = null;
+                if (_view == CrewView.Crew)
+                {
+                    held = new HashSet<string>();
+                    foreach (var w in _svc.Roster) held.Add(w.role);
+                }
+                tabs = CrewMenu.RoleTabs(hireable, held);
+            }
+            string pick = CrewMenu.Pick(Sub, tabs);
+            _sub[_view] = pick;
+
+            string sig = (int)_view + ":" + string.Join(",", tabs) + ":" + pick;
+            if (_subTabs.userData as string == sig) return;
+            _subTabs.userData = sig;
+            _subTabs.Clear();
+            foreach (var t in tabs)
+            {
+                string tab = t;
+                var b = new Button(() => PickSub(tab)) { text = CrewMenu.TabLabel(tab), name = "crew-sub-" + tab };
+                b.AddToClassList("research-tab");
+                b.EnableInClassList("research-tab--selected", tab == pick);
+                _subTabs.Add(b);
+            }
+        }
+
+        void PickSub(string tab)
+        {
+            if (Sub == tab) return;
+            _sub[_view] = tab;
+            _retrainOpen.Clear();
+            _routeOpen = -1;
+            if (_view == CrewView.Jobs) { BuildSubTabs(); RefreshJobs(); }
+            else Refresh();
+            var list = _view == CrewView.Jobs ? _jobsList : _view == CrewView.Routes ? _routesList : _list;
+            if (list != null) list.scrollOffset = Vector2.zero;
+        }
+
+        // ── Card grids (owner 2026-12-10) ───────────────────────────────────
+
+        /// <summary>A new page of cards at the end of <paramref name="list"/>, laid out three a row by <see cref="LayOutGrids"/>.</summary>
+        VisualElement Grid(ScrollView list)
+        {
+            var page = new VisualElement();
+            page.AddToClassList("builder-page");
+            page.AddToClassList("crew-cards");
+            list.Add(page);
+            if (!_grids.TryGetValue(list, out var pages)) _grids[list] = pages = new List<VisualElement>();
+            pages.Add(page);
+            return page;
+        }
+
+        void ClearGrids(ScrollView list)
+        {
+            if (list != null && _grids.TryGetValue(list, out var pages)) pages.Clear();
+        }
+
+        // Card widths for the list's width; runs after each rebuild and whenever the width changes (the scroller appearing, a rotation).
+        void LayOutGrids(ScrollView list)
+        {
+            if (list == null || !_grids.TryGetValue(list, out var pages) || pages.Count == 0) return;
+            float width = list.contentViewport.resolvedStyle.width;
+            if (float.IsNaN(width) || width <= 0f) return;   // not laid out yet: the geometry event follows
+            var layout = BuilderGrid.For(width, RecipeMenu.CardWidth);
+            foreach (var page in pages) BuilderGrid.Apply(page, layout);
+        }
+
+        static VisualElement Card()
+        {
+            var card = new VisualElement();
+            card.AddToClassList("recipe-card");
+            card.AddToClassList("crew-card");
+            return card;
+        }
+
+        static Label CardName(string text)
+        {
+            var l = Text(text, "recipe-name");
+            l.AddToClassList("recipe-card__name");
+            return l;
+        }
+
+        static VisualElement Spacer()
+        {
+            var spacer = new VisualElement();
+            spacer.AddToClassList("recipe-card__spacer");
+            return spacer;
+        }
+
+        // Fixed text heights (owner 2026-12-10): a card's text changes while the panel is open (a status, a route end, a fee),
+        // and a line more or less moved every card in its row. Each changing text keeps room for a set number of lines at
+        // its own font size (the Text size setting scales it), and longer text ends in "...".
+        const float LineHeight = 1.32f;   // a line's height per pixel of font size
+        static readonly Dictionary<string, float> _fontSizes = new();   // measured font size per text style, so a rebuilt card is right from its first frame
+
+        static T Lines<T>(T el, int lines) where T : VisualElement
+        {
+            if (el == null) return el;
+            string key = string.Join(".", el.GetClasses()) + "/" + lines;
+            el.AddToClassList("crew-fixed-lines");
+            if (_fontSizes.TryGetValue(key, out var known)) SetLines(el, lines, known);
+            el.RegisterCallback<GeometryChangedEvent>(_ =>
+            {
+                float size = el.resolvedStyle.fontSize;
+                if (size <= 0f) return;
+                _fontSizes[key] = size;
+                SetLines(el, lines, size);
+            });
+            return el;
+        }
+
+        static void SetLines(VisualElement el, int lines, float fontSize)
+        {
+            var r = el.resolvedStyle;
+            float pad = Pos(r.paddingTop) + Pos(r.paddingBottom) + Pos(r.borderTopWidth) + Pos(r.borderBottomWidth);
+            float height = Mathf.Ceil(lines * fontSize * LineHeight + pad);
+            if (el.style.height.keyword == StyleKeyword.Undefined && Mathf.Approximately(el.style.height.value.value, height)) return;
+            el.style.height    = height;
+            el.style.minHeight = height;
+            el.style.maxHeight = height;
+        }
+
+        static float Pos(float v) => float.IsNaN(v) || v < 0f ? 0f : v;
+
+        static Button CardButton(string text)
+        {
+            var b = new Button { text = text };
+            b.AddToClassList("craft-btn");
+            b.AddToClassList("crew-card-btn");
+            return b;
+        }
+
         /// <summary>
-        /// The Routes view (menu rethink 2026-12-10): one row per transporter with its From and To. Moved out of the worker
-        /// rows, where the open picker pushed every row below it down the list.
+        /// The Routes view (menu rethink 2026-12-10): one card per transporter with its status and its From and To. An open
+        /// picker shows full width above the cards (owner 2026-12-10: cards, three a row).
         /// </summary>
         void RefreshRoutes()
         {
             if (_routesList == null) return;
             var offset = _routesList.scrollOffset;
             _routesList.Clear();
+            ClearGrids(_routesList);
             _routesList.Add(Hint(Loc.Ui("A transporter with a route works only that route and waits when it has nothing to carry. Leave both ends on Any to help wherever it is needed.")));
             // Numbered in id order, as the Jobs view numbers them (CrewService.BuildJobView), so #2 is the same worker in both.
             var transporters = new List<CrewWorkerSaveData>();
             foreach (var w in _svc.Roster) if (w.role == CrewRules.Transporter) transporters.Add(w);
             transporters.Sort((a, b) => a.id.CompareTo(b.id));
+            var open = _routeOpen >= 0 ? CrewRules.Find(_svc.Roster, _routeOpen) : null;
+            if (open != null) BuildRoutePicker(open);
             var waits = _svc.RouteWaits();
+            string sub = _sub.TryGetValue(CrewView.Routes, out var rs) ? rs : CrewMenu.All;
+            var page = Grid(_routesList);
             foreach (var w in transporters)
             {
-                var row = Row();
-                row.EnableInClassList("crew-worker--strike", w.striking);
-                var head = new VisualElement();
-                head.AddToClassList("crew-row-head");
-                head.Add(Text(CrewText.WorkerName(_svc.Roster, w), "upgrade-row-name"));   // "Transporter #2 L1", as everywhere
-                if (w.striking) head.Add(Text(Loc.Ui("On strike"), "upgrade-row-desc"));
-                row.Add(head);
+                if (!CrewMenu.ShowsRoute(sub, w.routeFrom != CrewRoutes.Any || w.routeTo != CrewRoutes.Any)) continue;
+                var card = Card();
+                card.EnableInClassList("crew-worker--strike", w.striking);
+                card.Add(Lines(CardName(CrewText.WorkerName(_svc.Roster, w)), 2));   // "Transporter #2 L1", as everywhere
+                card.Add(Lines(CardText(w.striking ? Loc.Ui("On strike") : "", "recipe-lock-hint"), 1));   // its line is kept, so a strike moves nothing
                 waits.TryGetValue(w.id, out var wait);
-                var status = Text(CrewText.RouteStatus(w, wait.why, wait.about, wait.item, RouteEndName,
-                                                       id => id >= 0 ? (ItemDatabase.Instance?.Get(id)?.DisplayName ?? "") : "?"),
-                                  "crew-route-status");
+                var status = CardText(CrewText.RouteStatus(w, wait.why, wait.about, wait.item, RouteEndName,
+                                                           id => id >= 0 ? (ItemDatabase.Instance?.Get(id)?.DisplayName ?? "") : "?"),
+                                      "crew-route-status");
                 status.EnableInClassList("crew-route-status--waiting", w.haulPhase == 0);
-                row.Add(status);
-                BuildRoute(row, w);
-                _routesList.Add(row);
+                card.Add(Lines(status, 3));   // the status changes every few seconds: a fixed three lines
+                card.Add(Spacer());
+                card.Add(Lines(RouteButton(w.id, true, Loc.Ui("From: {0}", RouteEndName(w.routeFrom))), 2));
+                card.Add(Lines(RouteButton(w.id, false, Loc.Ui("To: {0}", RouteEndName(w.routeTo))), 2));
+                page.Add(card);
             }
             if (transporters.Count == 0) _routesList.Add(Hint(Loc.Ui("No transporters hired yet. Hire one on the Hiring tab.")));
-            _routesList.scrollOffset = offset;
+            else if (page.childCount == 0) _routesList.Add(Hint(sub == CrewMenu.Routed ? Loc.Ui("No transporter has a route yet.") : Loc.Ui("Every transporter has a route.")));
+            LayOutGrids(_routesList);
+            _routesList.scrollOffset = open != null ? Vector2.zero : offset;   // an open picker is at the top
         }
 
-        void BuildRoleRow(CrewRoleDef def, CrewConfig cfg)
+        /// <summary>A Hiring card: the role, what it does, its pay and how many are hired, and Hire at the bottom.</summary>
+        VisualElement BuildRoleCard(CrewRoleDef def, CrewConfig cfg)
         {
             int hired = 0;
             foreach (var w in _svc.Roster) if (w.role == def.id) hired++;
-            var row = Row();
-            row.AddToClassList("crew-role-row");   // one line: name and pay, Hire at the end
-            var head = new VisualElement();
-            head.AddToClassList("crew-row-head");
-            head.Add(Text(CrewText.RoleName(def.id), "upgrade-row-name"));
-            head.Add(Text(Loc.Ui("{0}/min at L1, {1} hired", MoneyFormat.Format(CrewRules.Salary(cfg, def.id, 1)), hired), "upgrade-row-desc"));
-            row.Add(head);
+            var card = Card();
+            card.name = "crew-hire-" + def.id;
+            card.Add(Lines(CardName(CrewText.RoleName(def.id)), 1));
+            card.Add(Lines(CardText(CrewMenu.RoleBlurb(def.id), "recipe-card__method"), 3));
+            card.Add(CardText(Loc.Ui("{0}/min at L1", MoneyFormat.Format(CrewRules.Salary(cfg, def.id, 1))), "recipe-card__meta"));
+            card.Add(CardText(Loc.Ui("{0} hired", hired), "recipe-card__meta"));
 
             var why = _svc.CanHire(def.id);
-            var buttons = new VisualElement();
-            buttons.AddToClassList("crew-row-buttons");
-            var hire = new Button { text = Loc.Ui("Hire") };
-            hire.AddToClassList("craft-btn");
+            card.Add(Lines(CardText(why != CrewResult.Ok ? CrewText.Reason(why) : "", "recipe-lock-hint"), 2));   // kept when empty
+            card.Add(Spacer());
+            var hire = CardButton(Loc.Ui("Hire"));
             hire.SetEnabled(why == CrewResult.Ok);
             string role = def.id;
             ListTapRouter.Register(_list, hire, () => Act(_svc.Hire(role, out _)));
-            buttons.Add(hire);
-            row.Add(buttons);
-            if (why != CrewResult.Ok) row.Add(Hint(CrewText.Reason(why)));
-            _list.Add(row);
+            card.Add(hire);
+            return card;
+        }
+
+        static Label CardText(string text, string style)
+        {
+            var l = Text(text, "recipe-card__hint");
+            l.AddToClassList(style);
+            return l;
         }
 
         /// <summary>
-        /// The Builders area (owner 2026-12-10: the one place builders are set, no longer on every building card): each
-        /// builder with a Build | Maintain switch (C6c, saved per builder), and what the two mean.
+        /// A worker card (owner 2026-12-10): name and level, pay or strike, its post (tap to go there), a builder's Build | Maintain
+        /// switch (C6c, saved per builder), then Promote and Retrain / Fire.
         /// </summary>
-        void BuildBuildersArea()
+        VisualElement BuildWorkerCard(CrewWorkerSaveData w, CrewConfig cfg)
         {
-            var builders = new List<CrewWorkerSaveData>();
-            foreach (var w in _svc.Roster) if (w.role == CrewRules.Builder) builders.Add(w);
-            if (builders.Count == 0) return;
-            _list.Add(Title(Loc.Ui("Builders ({0})", builders.Count)));
-            foreach (var w in builders)
+            var card = Card();
+            card.EnableInClassList("crew-worker--strike", w.striking);
+            card.Add(Lines(CardName(CrewText.WorkerName(_svc.Roster, w)), 2));
+            card.Add(Lines(CardText(w.striking ? Loc.Ui("On strike") : MoneyFormat.Format(CrewRules.Salary(cfg, w.role, w.level)) + Loc.Ui("/min"),
+                              w.striking ? "recipe-lock-hint" : "recipe-card__meta"), 1));
+
+            // Where it stands. Tapping it selects (and pans to) the building.
+            var post = CardButton(CrewText.PostText(w.postPosKey >= 0 ? _svc.BuildingNameAt(w.postPosKey) : null, w.postPosKey));
+            post.AddToClassList("crew-card-post");
+            post.SetEnabled(w.postPosKey >= 0);
+            int posKey = w.postPosKey;
+            ListTapRouter.Register(_list, post, () => _hud?.FocusCrewBuilding(posKey));
+            card.Add(Lines(post, 2));
+
+            int id = w.id;
+            if (w.role == CrewRules.Builder)
             {
-                var row = Row();
-                row.AddToClassList("crew-builder-row");
-                row.Add(Text(CrewText.WorkerName(_svc.Roster, w), "upgrade-row-name"));
                 var sw = new VisualElement();
                 sw.AddToClassList("crew-mode-switch");
+                sw.AddToClassList("crew-card-pair");
                 foreach (int mode in new[] { CrewWear.ModeBuild, CrewWear.ModeMaintain })
                 {
                     var b = new Button { text = CrewText.BuilderMode(mode) };
                     b.AddToClassList("craft-btn");
                     b.EnableInClassList("crew-mode--on", w.buildMode == mode);
-                    int id = w.id, m = mode;
+                    int m = mode;
                     ListTapRouter.Register(_list, b, () =>
                     {
                         if (_svc.SetBuilderMode(id, m)) SaveManager.Instance?.SaveLocal();
@@ -385,96 +597,81 @@ namespace MobileIdleBuilder
                     });
                     sw.Add(b);
                 }
-                row.Add(sw);
-                _list.Add(row);
+                card.Add(sw);
             }
-            _list.Add(Hint(CrewText.BuilderModeHint));
-        }
-
-        void BuildWorkerRow(CrewWorkerSaveData w, CrewConfig cfg)
-        {
-            var row = Row();
-            row.EnableInClassList("crew-worker--strike", w.striking);
-            var head = new VisualElement();
-            head.AddToClassList("crew-row-head");
-            head.Add(Text(CrewText.WorkerName(_svc.Roster, w), "upgrade-row-name"));
-            head.Add(Text(w.striking ? Loc.Ui("On strike") : MoneyFormat.Format(CrewRules.Salary(cfg, w.role, w.level)) + Loc.Ui("/min"),
-                          "upgrade-row-desc"));
-            row.Add(head);
-
-            // Where it stands. Tapping it selects (and pans to) the building.
-            var post = new Button { text = CrewText.PostText(w.postPosKey >= 0 ? _svc.BuildingNameAt(w.postPosKey) : null, w.postPosKey) };
-            post.AddToClassList("craft-btn");
-            post.SetEnabled(w.postPosKey >= 0);
-            int posKey = w.postPosKey;
-            ListTapRouter.Register(_list, post, () => _hud?.FocusCrewBuilding(posKey));
-            row.Add(post);
-
-            int id = w.id;
-            var buttons = new VisualElement();
-            buttons.AddToClassList("crew-row-buttons");
 
             var promoteWhy = _svc.CanPromote(id);
+            bool promoteHint = promoteWhy != CrewResult.Ok && promoteWhy != CrewResult.MaxLevel;
+            card.Add(Lines(CardText(promoteHint ? CrewText.Reason(promoteWhy) : "", "recipe-lock-hint"), 2));   // kept when empty
+            card.Add(Spacer());
             string fee = promoteWhy == CrewResult.MaxLevel ? Loc.Ui("Top level")
                 : Loc.Ui("Promote {0}", MoneyFormat.Format(CrewRules.PromotionFee(cfg, w.role, w.level)));
-            var promote = new Button { text = fee };
-            promote.AddToClassList("craft-btn");
+            var promote = CardButton(fee);
             promote.SetEnabled(promoteWhy == CrewResult.Ok);
             ListTapRouter.Register(_list, promote, () => Act(_svc.Promote(id)));
-            buttons.Add(promote);
+            card.Add(Lines(promote, 2));
 
+            var pair = new VisualElement();
+            pair.AddToClassList("crew-card-pair");
             var retrain = new Button { text = Loc.Ui("Retrain") };
             retrain.AddToClassList("craft-btn");
+            retrain.EnableInClassList("crew-route--on", _retrainOpen.Contains(id));
             ListTapRouter.Register(_list, retrain, () =>
             {
-                if (!_retrainOpen.Remove(id)) _retrainOpen.Add(id);
+                bool wasOpen = _retrainOpen.Contains(id);
+                _retrainOpen.Clear();   // one picker at a time, at the top of the list
+                if (!wasOpen) _retrainOpen.Add(id);
                 Refresh();
+                if (!wasOpen) _list.scrollOffset = Vector2.zero;
             });
-            buttons.Add(retrain);
-
+            pair.Add(retrain);
             var fire = new Button { text = Loc.Ui("Fire") };
             fire.AddToClassList("craft-btn");
             ListTapRouter.Register(_list, fire, () =>
                 ConfirmPrompt.Show(Loc.Ui("Fire this worker?"),
                     Loc.Ui("{0} {1} leaves the crew and frees a bed. There is no refund.", CrewText.RoleName(w.role), CrewText.LevelText(w.level)),
                     Loc.Ui("Fire"), () => Act(_svc.Fire(id))));
-            buttons.Add(fire);
-            row.Add(buttons);
-            if (promoteWhy != CrewResult.Ok && promoteWhy != CrewResult.MaxLevel) row.Add(Hint(CrewText.Reason(promoteWhy)));
+            pair.Add(fire);
+            card.Add(pair);
+            return card;
+        }
 
-            if (_retrainOpen.Contains(id))
+        /// <summary>The open retrain picker, full width at the top of the Crew list: who, what it means, and the other roles.</summary>
+        void BuildRetrainPicker(CrewConfig cfg)
+        {
+            CrewWorkerSaveData w = null;
+            foreach (int id in _retrainOpen) { w = CrewRules.Find(_svc.Roster, id); break; }
+            if (w == null) { _retrainOpen.Clear(); return; }
+            var box = new VisualElement();
+            box.AddToClassList("crew-picker");
+            box.Add(Text(CrewText.WorkerName(_svc.Roster, w), "upgrade-row-name"));
+            box.Add(Hint(Loc.Ui("Retrain to another role: free, keeps the level, drops the post.")));
+            var picker = new VisualElement();
+            picker.AddToClassList("crew-role-picker");
+            int wid = w.id;
+            foreach (var def in cfg.Roles)
             {
-                row.Add(Hint(Loc.Ui("Retrain to another role: free, keeps the level, drops the post.")));
-                var picker = new VisualElement();
-                picker.AddToClassList("crew-role-picker");
-                foreach (var def in cfg.Roles)
-                {
-                    if (!def.hireable || def.id == w.role) continue;
-                    string to = def.id;
-                    var b = new Button { text = CrewText.RoleName(to) };
-                    b.AddToClassList("craft-btn");
-                    ListTapRouter.Register(_list, b, () => { _retrainOpen.Remove(id); Act(_svc.Retrain(id, to)); });
-                    picker.Add(b);
-                }
-                row.Add(picker);
+                if (!def.hireable || def.id == w.role) continue;
+                string to = def.id;
+                var b = new Button { text = CrewText.RoleName(to) };
+                b.AddToClassList("craft-btn");
+                ListTapRouter.Register(_list, b, () => { _retrainOpen.Remove(wid); Act(_svc.Retrain(wid, to)); });
+                picker.Add(b);
             }
-            _list.Add(row);
+            box.Add(picker);
+            _list.Add(box);
         }
 
         // ── Transporter routes (owner 2026-12-09) ───────────────────────────
 
-        /// <summary>A transporter's From and To buttons; the open one shows a grid of buildings to pick from, "Any" first.</summary>
-        void BuildRoute(VisualElement row, CrewWorkerSaveData w)
+        /// <summary>The open route picker, full width at the top of the Routes list: whose end it sets, then the buildings, "Any" first.</summary>
+        void BuildRoutePicker(CrewWorkerSaveData w)
         {
             int id = w.id;
-            var ends = new VisualElement();
-            ends.AddToClassList("crew-row-buttons");
-            ends.Add(RouteButton(id, true, Loc.Ui("From: {0}", RouteEndName(w.routeFrom))));
-            ends.Add(RouteButton(id, false, Loc.Ui("To: {0}", RouteEndName(w.routeTo))));
-            row.Add(ends);
-            if (_routeOpen != id) return;
-
-            row.Add(Hint(_routePickUp
+            var box = new VisualElement();
+            box.AddToClassList("crew-picker");
+            box.Add(Text(CrewText.WorkerName(_svc.Roster, w), "upgrade-row-name"));
+            box.Add(Hint(_routePickUp
                 ? Loc.Ui("Picks up only here.")
                 : Loc.Ui("Delivers only here.")));
             var grid = new VisualElement();
@@ -489,13 +686,13 @@ namespace MobileIdleBuilder
                     ? string.Join(", ", HUDBuildingInspectorSubController.OutputNames(world.EntityManager, c.Entity)) : null;
                 grid.Add(RouteTile(id, c.Key, c.Name, c.Building != null ? c.Building.icon : null, current == c.Key, item));
             }
-            row.Add(grid);
+            box.Add(grid);
+            _routesList.Add(box);
         }
 
         Button RouteButton(int id, bool pickUp, string text)
         {
-            var b = new Button { text = text };
-            b.AddToClassList("craft-btn");
+            var b = CardButton(text);
             b.EnableInClassList("crew-route--on", _routeOpen == id && _routePickUp == pickUp);
             ListTapRouter.Register(_routesList, b, () =>
             {
@@ -535,13 +732,6 @@ namespace MobileIdleBuilder
             if (r != CrewResult.Ok) InventoryPopupController.NotifyWarning(CrewText.Reason(r));
             else SaveManager.Instance?.SaveLocal();
             Refresh();
-        }
-
-        static VisualElement Row()
-        {
-            var row = new VisualElement();
-            row.AddToClassList("upgrade-row");
-            return row;
         }
 
         static Label Text(string text, string style)

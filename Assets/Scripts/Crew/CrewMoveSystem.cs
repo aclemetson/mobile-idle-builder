@@ -24,10 +24,8 @@ namespace MobileIdleBuilder.Crew
     /// <list type="number">
     /// <item><see cref="CrewNavLink"/> cache: up to <see cref="CrewFlowFieldCache.MaxRebuildsPerFrame"/> stale flow fields
     /// are rebuilt (Burst, parallel). Agents keep walking on the old field until their new one is written.</item>
-    /// <item><see cref="CopyPositionsJob"/> (parallel) writes the agents' positions into a snapshot array.</item>
-    /// <item><see cref="BinAgentsJob"/> counting-sorts the agents by cell.</item>
-    /// <item><see cref="MoveAgentsJob"/> (parallel IJobEntity) steps every agent with separation.</item>
-    /// <item>The temp arrays are disposed by dependency.</item>
+    /// <item><see cref="MoveAgentsJob"/> (parallel IJobEntity) steps every agent. Workers pass through each other
+    /// (owner 2026-12-10): the old separation pass (a position snapshot, a sort by cell and a push) knocked them off their paths.</item>
     /// </list>
     /// The final handle is the system's <c>Dependency</c> (the move job writes <see cref="CrewAgent"/>, so anything that reads
     /// the agents through the EntityManager syncs with it automatically) and the cache's <c>Pending</c> (so an obstacle change
@@ -53,7 +51,6 @@ namespace MobileIdleBuilder.Crew
             float dt = SystemAPI.Time.DeltaTime;
             if (dt > 0.1f) dt = 0.1f; // a long frame must not tunnel agents through walls
 
-            int count = _agents.CalculateEntityCount();
             var h = state.Dependency;
 
             // 1. Rebuild a couple of stale fields (nothing when the cache is clean, or in the spike scene).
@@ -61,31 +58,19 @@ namespace MobileIdleBuilder.Crew
             if (cache != null && cache.Blocked == nav.Blocked)
                 h = cache.ScheduleRebuildStale(CrewFlowFieldCache.MaxRebuildsPerFrame, h, out _);
 
-            // 2-4. Snapshot positions, bin by cell, step.
-            var positions = new NativeArray<float2>(count, Allocator.TempJob, NativeArrayOptions.UninitializedMemory);
-            var cellStart = new NativeArray<int>(nav.Cells + 1, Allocator.TempJob);
-            var sorted    = new NativeArray<int>(count, Allocator.TempJob, NativeArrayOptions.UninitializedMemory);
-
-            var copy = new CopyPositionsJob { Positions = positions };
-            var bin  = new BinAgentsJob { Width = nav.Width, Height = nav.Height, Positions = positions, CellStart = cellStart, Sorted = sorted };
-            var move = new MoveAgentsJob { Dt = dt, Nav = nav, Positions = positions, CellStart = cellStart, Sorted = sorted };
+            // 2. Step every agent.
+            var move = new MoveAgentsJob { Dt = dt, Nav = nav };
 
             if (CrewSpikeStats.ForceSingleThread)
             {
                 h.Complete();
-                copy.Run(_agents);
-                bin.Run();
                 move.Run(_agents);
-                positions.Dispose(); cellStart.Dispose(); sorted.Dispose();
                 state.Dependency = default;
                 if (cache != null) cache.Pending = default;
             }
             else
             {
-                h = copy.ScheduleParallel(_agents, h);
-                h = bin.Schedule(h);
                 h = move.ScheduleParallel(_agents, h);
-                h = JobHandle.CombineDependencies(positions.Dispose(h), cellStart.Dispose(h), sorted.Dispose(h));
                 if (CrewSpikeStats.CompleteForTiming) { h.Complete(); h = default; }
                 state.Dependency = h;
                 if (cache != null && cache.Blocked == nav.Blocked) cache.Pending = h;
@@ -95,58 +80,12 @@ namespace MobileIdleBuilder.Crew
         }
     }
 
-    /// <summary>Copies the agents' positions into a snapshot indexed by query order (the separation reads neighbours from it).</summary>
-    [BurstCompile(CompileSynchronously = true)]
-    public partial struct CopyPositionsJob : IJobEntity
-    {
-        [NativeDisableParallelForRestriction] public NativeArray<float2> Positions;
-
-        void Execute([EntityIndexInQuery] int index, in CrewAgent agent) => Positions[index] = agent.Position;
-    }
-
-    /// <summary>Counting sort of agents by cell: agents of cell c are Sorted[CellStart[c] .. CellStart[c+1]).</summary>
-    [BurstCompile(CompileSynchronously = true)]
-    public struct BinAgentsJob : IJob
-    {
-        public int Width, Height;
-        [ReadOnly] public NativeArray<float2> Positions;
-        public NativeArray<int> CellStart; // cells + 1, zeroed
-        public NativeArray<int> Sorted;
-
-        public void Execute()
-        {
-            int cells = Width * Height;
-            for (int i = 0; i < Positions.Length; i++)
-            {
-                int c = CrewSteering.CellOf(Positions[i], Width, Height);
-                if (c >= 0) CellStart[c + 1]++;
-            }
-            for (int c = 0; c < cells; c++) CellStart[c + 1] += CellStart[c];
-            var fill = new NativeArray<int>(cells, Allocator.Temp);
-            for (int i = 0; i < Positions.Length; i++)
-            {
-                int c = CrewSteering.CellOf(Positions[i], Width, Height);
-                if (c < 0) continue;
-                Sorted[CellStart[c] + fill[c]] = i;
-                fill[c]++;
-            }
-            fill.Dispose();
-        }
-    }
-
     [BurstCompile(CompileSynchronously = true)]
     public partial struct MoveAgentsJob : IJobEntity
     {
         public float Dt;
         public CrewNav Nav; // arrays are [ReadOnly] in the struct
-        [ReadOnly] public NativeArray<float2> Positions; // snapshot in query order
-        [ReadOnly] public NativeArray<int> CellStart;
-        [ReadOnly] public NativeArray<int> Sorted;
 
-        void Execute([EntityIndexInQuery] int index, ref CrewAgent agent)
-        {
-            var sep = CrewSteering.Separation(index, agent.Position, Positions, CellStart, Sorted, Nav.Width, Nav.Height);
-            CrewSteering.Step(ref agent, Nav, Dt, sep);
-        }
+        void Execute(ref CrewAgent agent) => CrewSteering.Step(ref agent, Nav, Dt, float2.zero);
     }
 }

@@ -251,6 +251,12 @@ namespace MobileIdleBuilder
         public int    qty;
         public int    loaded;
         public float  loadAcc;
+        /// <summary>The order it drives in with, picked as it leaves the tunnel (<see cref="CrewTrucks.ArriveDrive"/> s out); empty until then.</summary>
+        public string next = "";
+        /// <summary>The whole time away set when it left (the drive-out and drive-in are drawn from it); 0 in older saves.</summary>
+        public float  trip;
+        /// <summary>Seconds a full truck waits at its bay for the road out to clear; below 0 when it never stood at the dock.</summary>
+        public float  leave = -1f;
     }
 
     [Serializable]

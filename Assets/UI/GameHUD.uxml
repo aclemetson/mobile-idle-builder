@@ -222,7 +222,7 @@
                 <ui:Label text="Statistics" class="panel-title" />
                 <ui:Button name="btn-close-stats" text="" class="close-btn glyph-host"><MobileIdleBuilder.GlyphIcon icon="Close" /></ui:Button>
             </ui:VisualElement>
-            <ui:ScrollView name="stats-list" class="recipe-list"
+            <ui:ScrollView name="stats-list" class="recipe-list" mode="Vertical"
                            vertical-scroller-visibility="Auto"
                            horizontal-scroller-visibility="Hidden">
                 <ui:VisualElement class="upgrade-row">
@@ -290,22 +290,27 @@
             </ui:VisualElement>
             <ui:Label name="crew-strike-banner" text="" class="crew-strike-banner hidden" />
             <!-- C4c: views of the panel; the tab texts are set in code (Loc.Ui). Routes (menu rethink 2026-12-10): the
-                 transporters' From / To, moved out of the worker rows. -->
-            <ui:VisualElement name="crew-tabs" class="crew-tabs">
-                <ui:Button name="crew-tab-hire" text="" class="crew-tab crew-tab--on" />
-                <ui:Button name="crew-tab-crew" text="" class="crew-tab" />
-                <ui:Button name="crew-tab-jobs" text="" class="crew-tab" />
-                <ui:Button name="crew-tab-routes" text="" class="crew-tab" />
+                 transporters' From / To, moved out of the worker rows. The views sit in a menu-body like the Builder's
+                 (owner 2026-12-10): a rail on the left in landscape; crew-main holds the sub-tabs (built in code) and the lists. -->
+            <ui:VisualElement name="crew-body" class="menu-body">
+                <ui:VisualElement name="crew-tabs" class="crew-tabs">
+                    <ui:Button name="crew-tab-hire" text="" class="crew-tab crew-tab--on" />
+                    <ui:Button name="crew-tab-crew" text="" class="crew-tab" />
+                    <ui:Button name="crew-tab-jobs" text="" class="crew-tab" />
+                    <ui:Button name="crew-tab-routes" text="" class="crew-tab" />
+                </ui:VisualElement>
+                <ui:VisualElement name="crew-main" class="menu-body__main">
+                    <ui:ScrollView name="crew-list" class="recipe-list"
+                                   vertical-scroller-visibility="Auto"
+                                   horizontal-scroller-visibility="Hidden" />
+                    <ui:ScrollView name="crew-jobs-list" class="recipe-list hidden"
+                                   vertical-scroller-visibility="Auto"
+                                   horizontal-scroller-visibility="Hidden" />
+                    <ui:ScrollView name="crew-routes-list" class="recipe-list hidden"
+                                   vertical-scroller-visibility="Auto"
+                                   horizontal-scroller-visibility="Hidden" />
+                </ui:VisualElement>
             </ui:VisualElement>
-            <ui:ScrollView name="crew-list" class="recipe-list"
-                           vertical-scroller-visibility="Auto"
-                           horizontal-scroller-visibility="Hidden" />
-            <ui:ScrollView name="crew-jobs-list" class="recipe-list hidden"
-                           vertical-scroller-visibility="Auto"
-                           horizontal-scroller-visibility="Hidden" />
-            <ui:ScrollView name="crew-routes-list" class="recipe-list hidden"
-                           vertical-scroller-visibility="Auto"
-                           horizontal-scroller-visibility="Hidden" />
         </ui:VisualElement>
 
         <!-- ═══ EVOLUTION PANEL (Biology) ═══ -->
@@ -668,14 +673,18 @@
         <!-- ═══ BUILDING INSPECTOR (tap a placed building to open) ═══ -->
         <ui:VisualElement name="building-inspector-panel" class="output-selector hidden">
             <ui:VisualElement class="panel-header">
+                <!-- The On switch shares the name's line (2026-12-10), so the line under it (product, then condition / role /
+                     work) gets the card's full width instead of wrapping beside the switch. -->
                 <ui:VisualElement class="inspector-title-block">
-                    <ui:Label name="inspector-building-name" text="Building" class="panel-title" />
+                    <ui:VisualElement class="inspector-title-row">
+                        <ui:Label name="inspector-building-name" text="Building" class="panel-title" />
+                        <ui:Toggle name="toggle-inspector-on" label="On" value="true" class="inspector-on-toggle confirm-prompt__checkbox" />
+                    </ui:VisualElement>
                     <ui:VisualElement class="inspector-subline">
                         <ui:Label name="inspector-building-subtitle" text="" class="inspector-subtitle hidden" />
                         <ui:Label name="inspector-building-facts" text="" class="inspector-subtitle inspector-facts hidden" />
                     </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:Toggle name="toggle-inspector-on" label="On" value="true" class="inspector-on-toggle confirm-prompt__checkbox" />
                 <ui:Button name="btn-close-inspector" text="" class="close-btn glyph-host"><MobileIdleBuilder.GlyphIcon icon="Close" /></ui:Button>
             </ui:VisualElement>
             <!-- The card's tabs (owner 2026-12-10, InspectorTabs): a strip across the top in portrait, a rail down the left in

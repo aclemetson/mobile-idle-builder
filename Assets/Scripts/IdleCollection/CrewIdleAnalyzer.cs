@@ -24,7 +24,8 @@ namespace MobileIdleBuilder
         public bool[]   InputHot   = Array.Empty<bool>();    // C7: input k is taken hot (a hot-input recipe and a crew_hot item); empty = none
         public bool     OutputHot;                           // C7: it makes a hot item (a furnace)
         public float  CraftsPerSecond;                       // crafts a second at full speed with one unit of staff (collectors: items a second)
-        public int    PowerClass;                            // recipe crew_power: 0 none, 1-3
+        public int    PowerClass;                            // recipe crew_power 0 none, 1-3; or CrewPower.Harvester / Dock / Lab / Quarters
+        public float  DrawSpeed = 1f;                        // its upgrade's output rate: an upgraded building draws more (CrewPower.Draw)
         public float  Condition = CrewWear.Full;             // 0-100
         public float  Influence, Link;                       // power node radii (plants and poles)
 
@@ -442,14 +443,28 @@ namespace MobileIdleBuilder
                 users.Add(new CrewPowerUser
                 {
                     Key = b.Key, MinX = b.MinX, MinY = b.MinY, MaxX = b.MaxX, MaxY = b.MaxY,
-                    Draw = CrewPower.Draw(cfg, b.PowerClass), Working = crafts[i] > 0d && !CrewWear.IsBroken(b.Condition),
+                    Draw = CrewPower.Draw(cfg, b.PowerClass, b.DrawSpeed), Working = Works(b, crafts[i]),
                 });
                 userIndex.Add(i);
             }
             var sol = CrewPower.Solve(nodes, users);
             for (int u = 0; u < users.Count; u++)
-                ratio[userIndex[u]] = CrewPower.BuildingRatio(bs[userIndex[u]].PowerClass, sol.NetworkFor(users[u].Key));
+                ratio[userIndex[u]] = CrewPower.BuildingRatio(bs[userIndex[u]].PowerClass, sol.NetworkFor(users[u].Key), cfg.HandRatio);
             return ratio;
+        }
+
+        // Offline the lab is idle (research does not run while away) and the dock's loading is left at full speed (conservative on its draw:
+        // it draws while it ships anything); the quarters' lights are always on.
+        static bool Works(CrewIdleBuilding b, double crafts)
+        {
+            if (CrewWear.IsBroken(b.Condition)) return false;
+            switch (b.PowerClass)
+            {
+                case CrewPower.Quarters: return true;
+                case CrewPower.Lab:      return false;
+                case CrewPower.Dock:     return true;
+                default:                 return crafts > 0d;
+            }
         }
 
         static bool Makes(List<CrewIdleBuilding> bs, string item)

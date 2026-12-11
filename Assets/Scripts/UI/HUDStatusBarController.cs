@@ -218,6 +218,14 @@ namespace MobileIdleBuilder
             // Living worlds (Biology): the ATP floating on the map and who waits for some.
             if (WorldRules.IsLivingWorld(_em)) { RefreshAtpLabel(); return; }
 
+            // The crew world: its buildings draw through the coal plants' own networks, not the eV grid (owner 2026-12-10).
+            var crew = CrewService.Instance;
+            if (crew != null && WorldGate.ActiveWorldId() == WorldGate.Engineering && crew.IsLive && crew.TryGetPowerTotals(out var totals))
+            {
+                RefreshCrewPowerLabel(totals);
+                return;
+            }
+
             // PowerGridState is the singleton written each frame by PowerGridSystem: global eV draw
             // (connected consumers) vs supply (all generators), plus the unpowered consumer count.
             var state = _powerQuery.GetSingleton<PowerGridState>();
@@ -243,6 +251,30 @@ namespace MobileIdleBuilder
             _powerLabel.EnableInClassList("power-brownout", warn);
             HUDController.SetElementVisible(_powerStatus, ShowsPowerStrip(state.Supply, state.DisconnectedCount));
         }
+
+        private void RefreshCrewPowerLabel(CrewService.PowerTotals t)
+        {
+            // Shares the power cache fields: only one strip shows at a time.
+            if (Mathf.Approximately(t.Demand, _lastPowerDraw) && Mathf.Approximately(t.Supply, _lastPowerSupply) &&
+                t.Unpowered == _lastDisconnected && t.ShortNetworks == _lastShortGrids) return;
+            _lastPowerDraw    = t.Demand;
+            _lastPowerSupply  = t.Supply;
+            _lastDisconnected = t.Unpowered;
+            _lastShortGrids   = t.ShortNetworks;
+            _powerLabel.text = CrewPowerText(t);
+            _powerLabel.EnableInClassList("power-brownout", CrewPowerWarns(t));
+            HUDController.SetElementVisible(_powerStatus, ShowsPowerStrip(t.Supply, t.Unpowered));
+        }
+
+        /// <summary>"⚡ 120 / 200 kW", with the unpowered count, and a warning when any network draws more than it makes.</summary>
+        internal static string CrewPowerText(CrewService.PowerTotals t)
+        {
+            string text = CrewText.PowerStrip(t.Demand, t.Supply);
+            if (t.Unpowered > 0) text += Loc.Ui("  ({0} unpowered)", t.Unpowered);
+            return CrewPowerWarns(t) ? "⚠ " + text : text;
+        }
+
+        internal static bool CrewPowerWarns(CrewService.PowerTotals t) => t.ShortNetworks > 0 || t.Unpowered > 0;
 
         private void RefreshAtpLabel()
         {

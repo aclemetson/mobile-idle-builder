@@ -399,6 +399,7 @@ the camera to the theme's solid `background_color`; a known id shows an animated
 | `space` | Physics | `SpaceSky` | stars, nebulae, galaxies, lensing black hole, shooting stars |
 | `chemistry` | Chemistry | `ChemSky` | primordial-Earth storm (chosen 2026-11-29): amber-lit cloud sea on a plane far below (the usual downward camera sees it through the 70% tiles), in-cloud lightning (hashed cells, 4-14 s periods, double flicker), magma glow through rare gaps, amber haze above the horizon |
 | `biology` | Biology | `BioSky` | deep water: light shafts, caustic threads on the floor, rising bubbles (wired 2026-12-04) |
+| `quarry` | Engineering | `QuarrySky` | red iron-ore pit floor (gravel, pebbles, truck ruts) under the see-through tiles, a turquoise water ring, then drawn hills and mountains under a blue sky (owner pick 2026-12-10; see below) |
 
 To add a sky: write the shader (view direction only, `_SkyTime` for motion), add it to `Skies` and to Always Included
 Shaders (`SpaceBackdropTests.EverySky_ShaderExistsAndIsAlwaysIncluded` checks), and set the world's `backdrop`. One
@@ -417,8 +418,17 @@ runtime material per id is cached; only the space sky gets meteors.
 - **Clock + shooting stars:** `SpaceBackdrop.Update` writes `_SkyTime` and every 2.5-7 s (12% chance of a quick
   follow-up) spawns a meteor in one of two slots (`_Meteor0/1` = start dir + t0, `_Meteor0V/1V` = arc + duration),
   aimed inside the camera's current view by the pure `MakeMeteor` (unit-tested in `SpaceBackdropTests`).
+- **Quarry sky (Engineering) is not at infinity:** it traces rays from `_WorldSpaceCameraPos` against the grid's
+  bounds, which `GridRenderer.ApplyWorldTheme` publishes through `SpaceBackdrop.SetPit` (globals `_PitCenter` /
+  `_PitHalf`, the floor reaching `PitMargin` past the grid). The land is four drawn "curtains" on rounded-rectangle
+  rings at 7 / 26 / 90 / 200 units past the floor edge (rust hills, tan hills, snowy blue-violet mountains, pale far
+  range): flat fills, hard lit/shadow faces on the mountains, smooth slope shading on the hills, an ink ridge line
+  of constant screen width, mist at each foot. Ridge heights use whole-number waves around the ring so they wrap.
+  Owner history: three 3D pit concepts (limestone / granite dusk / red iron) on 2026-12-10; the red iron floor was
+  kept and the 3D terraced walls replaced by the drawn landscape. Engineering tiles are `#2a160e70` (44%) so the
+  floor reads through.
 - **See-through ground:** tiles use the transparent `TileMaterial`, so a theme's `tile_color` alpha (`#RRGGBBAA`)
-  lets the sky show through. Physics uses `#1e2233b3`, Chemistry `#123039b3` and Biology `#17301cb3` (70%); field tiles lerp toward an opaque colour, so they
+  lets the sky show through. Physics uses `#1e2233b3`, Chemistry `#123039b3` and Biology `#17301cb3` (70%), Engineering `#2a160e70` (44%); field tiles lerp toward an opaque colour, so they
   stay a little more solid.
 - **Preview:** the dev showroom (`ChemBuildingPreview`, press **4** during Play) shows the Chemistry sky behind every
   energy molecule. Without Play mode: render a temp camera with `cullingMask = 0` and the material as
@@ -534,6 +544,15 @@ door fixtures and a flare on the production tick (DROP in `RecipeProcessData.Pro
   working, 0.4 stopped, a flare per craft); a construction site rises out of the ground as it is built. Glass and haze
   are left out of the bake (vertex colours cannot show through them). No Engineering building uses the placeholder cube
   (`CrewLookTests`).
+- **Crew power lines — "service pole"** (`Crew/CrewPowerLines.cs`, owner pick 2026-12-10, concept B of
+  `scripts/metal_items/mockup_power_lines.py`; A was a roof mast): code-built, drawn instanced with `CrewInstanced`. The
+  Coal Power Plant carries a main H-frame (two iron poles, yellow double crossarm, three transformer drums with arc-blue
+  tips while it makes power) at its front-right corner, 1.5 cells tall; every building that draws power has a 0.9-cell
+  iron service pole with a yellow arm, green insulators and a meter box at its back-right corner, the meter lamp warm
+  while its network makes power, dark otherwise. Sagging wires (pooled `LineRenderer`s, Sprites/Default) run from the
+  nearest covering node to each building and node to node back to the plant; live wires carry arc-blue beads toward the
+  building. A building out of range keeps its pole and gets no wire. The Power Pole building keeps its baked look and
+  takes wires at its crossarm.
 - **Metal Harvester — "screw drill"** (`MetalDrillStructure`, kind `ScrewDrill`, since 2026-12-07): see "Metallurgy:
   Forge glow" above. (The Organic Harvester keeps the field-collector cone.)
 - **Component Fabricator — "precision core"** (`ComponentFabricatorStructure`, 1×1; the building was retired in C11c and split into the Assembly Line, Clean Room and Antimatter Lab, which have their own Forge glow looks, so this look is currently unused): a sleek

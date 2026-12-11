@@ -33,6 +33,10 @@ namespace MobileIdleBuilder
             CrewRules.Miner   => Loc.Ui("Miners"),
             CrewRules.Smelter => Loc.Ui("Smelters"),
             CrewRules.Forger  => Loc.Ui("Forgers"),
+            CrewRules.Operator    => Loc.Ui("Operators"),
+            CrewRules.Transporter => Loc.Ui("Transporters"),
+            CrewRules.Loader      => Loc.Ui("Loaders"),
+            CrewRules.Builder     => Loc.Ui("Builders"),
             _                 => RoleName(role),
         };
 
@@ -183,12 +187,21 @@ namespace MobileIdleBuilder
         public static string PileText(int held, int capacity) => Loc.Ui("Holds {0} / {1} items.", held, capacity);
 
         // ── Power (C6a) ──────────────────────────────────────────────────────
+        // The crew world shows power in kW (owner 2026-12-10: it is power, not energy); the data keys keep their eV names.
 
-        /// <summary>A plant's headline: why it makes nothing ("no operators" first, then "no coal"), else the eV it makes.</summary>
+        /// <summary>"⚡ 120 / 200 kW": what the crew world's networks draw against what their plants make (the HUD strip).</summary>
+        public static string PowerStrip(float drawn, float made) =>
+            made > 0f ? Loc.Ui("⚡ {0} / {1} kW", drawn.ToString("0", CultureInfo.InvariantCulture), made.ToString("0", CultureInfo.InvariantCulture))
+                      : Loc.Ui("⚡ No power");
+
+        /// <summary>"Output: 400 kW", a crew plant's output row.</summary>
+        public static string PlantOutput(float kw) => Loc.Ui("Output: {0} kW", kw.ToString("0", CultureInfo.InvariantCulture));
+
+        /// <summary>A plant's headline: why it makes nothing ("no operators" first, then "no coal"), else the kW it makes.</summary>
         public static string PlantStatus(float operatorUnits, int coal, float supply) =>
             operatorUnits <= 0f ? Loc.Ui("no operators")
           : coal <= 0 ? Loc.Ui("no coal")
-          : Loc.Ui("{0} eV", supply.ToString("0", CultureInfo.InvariantCulture));
+          : Loc.Ui("{0} kW", supply.ToString("0", CultureInfo.InvariantCulture));
 
         /// <summary>The plant's operator line: how many are posted (of the slots) and the work units standing at their post.</summary>
         public static string PlantOperators(int posted, int slots, float units) =>
@@ -199,17 +212,24 @@ namespace MobileIdleBuilder
 
         /// <summary>The network a plant is on: what it makes against what the working buildings draw.</summary>
         public static string NetworkText(float supply, float demand) =>
-            Loc.Ui("Network: {0} eV made, {1} eV drawn.", supply.ToString("0", CultureInfo.InvariantCulture), demand.ToString("0", CultureInfo.InvariantCulture));
+            Loc.Ui("Network: {0} kW made, {1} kW drawn.", supply.ToString("0", CultureInfo.InvariantCulture), demand.ToString("0", CultureInfo.InvariantCulture));
 
         /// <summary>
         /// A crew building's power line: "no power" when it needs power and sits on no network (or one with no supply), else its network's
         /// ratio ("power 64%") and its draw. Empty for a building that needs none.
         /// </summary>
-        public static string BuildingPowerText(int powerClass, bool onNetwork, float ratio, float draw)
+        public static string BuildingPowerText(int powerClass, bool onNetwork, float ratio, float draw, float hand = 0f)
         {
             if (powerClass <= 0) return "";
-            string drawText = Loc.Ui("draws {0} eV", draw.ToString("0", CultureInfo.InvariantCulture));
+            string drawText = Loc.Ui("draws {0} kW", draw.ToString("0", CultureInfo.InvariantCulture));
+            bool byHand = CrewPower.WorksByHand(powerClass) && hand > 0f;
+            // Owner 2026-12-10: a harvester or the dock short of power works by hand; say how fast instead of "no power".
+            if ((!onNetwork || ratio <= 0f) && byHand)
+                return Loc.Ui("Power: none, by hand at {0}% ({1})", (hand * 100f).ToString("0", CultureInfo.InvariantCulture), drawText);
             if (!onNetwork || ratio <= 0f) return Loc.Ui("Power: no power ({0})", drawText);
+            if (byHand && ratio < hand)
+                return Loc.Ui("Power: {0}%, by hand at {1}% ({2})", (ratio * 100f).ToString("0", CultureInfo.InvariantCulture),
+                              (hand * 100f).ToString("0", CultureInfo.InvariantCulture), drawText);
             return Loc.Ui("Power: {0}% ({1})", (ratio * 100f).ToString("0", CultureInfo.InvariantCulture), drawText);
         }
 

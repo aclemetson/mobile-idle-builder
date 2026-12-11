@@ -390,15 +390,17 @@ Worked example (the formula; Base Metals and Roasting use the C10b opening value
 
 ## Crew power (C6a, 2026-12-08)
 
+The game shows these numbers in **kW** in the crew world (owner 2026-12-10); the `crew_*_ev*` keys keep their names, 1 eV of the data = 1 kW on screen.
+
 In the crew world power is people and coal: a coal power plant makes eV only while operators stand at it and it holds coal, transporters keep it fed, poles carry the power, and every furnace, mill, forge and fab slows or stops without it. Constants are in `game_config` (`scripts/crew_money.py` `CONFIG`, from the crew sim), the pure rules are `CrewPower`, the spec is `tasks/crew-c6a-power.md`.
 
 | Rule | Value |
 |---|---|
 | Plant | `coal_power_plant`, 2x2, site role operator, `crew_plant_slots` 3. The first is a free base building on `site_foundry` at (9, 5) (cells x9-10, y5-6: north of the spawn (10,3), south of the veins at y8, clear of the dock x14-16 y3-4 and the lab x14-15 y6-7); it cannot be moved or demolished. More cost `crew_plant_cost` $5,000 and can be moved or demolished like any building |
 | Supply | `crew_ev_per_operator` 200 eV x the work units of its arrived, non-striking operators (a level-L operator is L units), and 0 while it holds no coal |
-| Draw | only while the building is **working** (staffed, inputs ready or crafting, output has room: Physics' `WorkDemand` rule). Class 0 none (every harvester), 1 = `crew_draw_ev` 100, 2 = `crew_draw_ev_electro` 300 (aluminium ingot), 3 = `crew_draw_ev_antimatter` 500 (antimatter cell). The class is `recipes[].crew_power`, written by `crew_money.py` from the sim's chain |
+| Draw | only while the building is **working** (staffed, inputs ready or crafting, output has room: Physics' `WorkDemand` rule). Production: 1 = `crew_draw_ev` 100, 2 = `crew_draw_ev_electro` 300 (aluminium ingot), 3 = `crew_draw_ev_antimatter` 500 (antimatter cell); the class is `recipes[].crew_power`, written by `crew_money.py` from the sim's chain. Since 2026-12-10 (owner) every building that works pulls a little: harvesters 25 while mining, the dock 50 while loading a parked truck, the lab 50 while a crew research runs, the quarters 10 always. Upgrades: draw x `1 + crew_draw_level_share 0.5 x (output rate - 1)`, so power grows half as fast as output (Roaster L4 x4 speed draws 250, Metal Harvester L4 x8 draws 112.5) |
 | Network | the proximity grid's rules: nodes (plants, `power_pole`) link within the larger of their link radii (6), a node covers a building within its influence radius (5). A network needs a plant. A building covered by two networks joins the one with more supply |
-| Ratio | per network `min(1, supply / demand)`. A building's speed is x ratio (`work x ratio`). A power-class building on no network, or on one with 0 supply, does not run ("no power") |
+| Ratio | per network `min(1, supply / demand)`. A building's speed is x ratio (`work x ratio`). A production building on no network, or on one with 0 supply, does not run ("no power"); a harvester or the dock works by hand at `crew_hand_ratio` 0.5 at worst (the coal loop can always restart), the lab and quarters only draw. Offline: harvesters, quarters and the dock count toward demand (the lab is idle), the dock's offline loading is not slowed by power |
 | Coal | `min(supply, demand) / 100 x crew_coal_use 0.3` coal per minute, taken one unit at a time from the network's plant holding the most. Transporters keep each staffed plant at 10 coal (`PrioCoal` 2: after lab goods, before building inputs); coal comes from harvesters and storage piles |
 | Pole | `power_pole`, 1x1, $300 (placeholder), crew world only, radii like `power_relay` (influence 5, link 6), makes no eV |
 | Hire | `operator` $15 at level 1 (the C2c table), now hireable |

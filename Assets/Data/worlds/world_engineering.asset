@@ -23,7 +23,7 @@ MonoBehaviour:
   siteIds:
   - site_foundry
   theme:
-    backgroundColor: {r: 0.050980393, g: 0.05882353, b: 0.101960786, a: 1}
-    tileColor: {r: 0.12156863, g: 0.14117648, b: 0.2509804, a: 1}
+    backgroundColor: {r: 0.49803922, g: 0.65882355, b: 0.84705883, a: 1}
+    tileColor: {r: 0.16470589, g: 0.08627451, b: 0.05490196, a: 0.4392157}
     fieldTint: {r: 0.78431374, g: 0.8235294, b: 1, a: 1}
-    backdrop: 
+    backdrop: quarry

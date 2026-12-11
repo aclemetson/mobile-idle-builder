@@ -51,6 +51,24 @@ namespace MobileIdleBuilder.Tests
             Assert.IsNaN(DrawerSubController.CompassRightBeside(Portrait, panel));
         }
 
+        // 2026-12-10: portrait menus and the building card fill the screen under the top bar, and the compass sat on their tabs.
+        [Test]
+        public void Compass_Hides_UnderAFullScreenPortraitPanel()
+        {
+            var panel   = new Rect(0, 60, 540, 1060);
+            var compass = new Rect(540 - 16 - 48, 1120 * 0.25f, 48, 48);
+            Assert.IsNaN(DrawerSubController.CompassRightBeside(Portrait, panel), "no map beside it to move onto");
+            Assert.IsTrue(DrawerSubController.CompassCovered(panel, compass));
+        }
+
+        [Test]
+        public void Compass_Shows_WhenThePanelIsClearOfIt()
+        {
+            var compass = new Rect(540 - 16 - 48, 1120 * 0.25f, 48, 48);
+            Assert.IsFalse(DrawerSubController.CompassCovered(new Rect(0, 1120 * 0.5f, 540, 560), compass), "a low bottom sheet");
+            Assert.IsFalse(DrawerSubController.CompassCovered(Rect.zero, compass), "no panel");
+        }
+
         [Test]
         public void NoRoom_KeepsTheNormalPlace()
         {

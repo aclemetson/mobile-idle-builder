@@ -158,6 +158,12 @@ namespace MobileIdleBuilder.Editor
         public float  crew_draw_ev                       = 100f;      // eV a working power-class-1 crew building draws
         public float  crew_draw_ev_electro               = 300f;      // class 2 (electrolysis)
         public float  crew_draw_ev_antimatter            = 500f;      // class 3 (antimatter cell)
+        public float  crew_draw_ev_harvester             = 25f;       // a harvester while it mines (owner 2026-12-10)
+        public float  crew_draw_ev_dock                  = 50f;       // the truck dock while loading
+        public float  crew_draw_ev_lab                   = 50f;       // the lab while a crew research runs
+        public float  crew_draw_ev_quarters              = 10f;       // crew quarters, always
+        public float  crew_draw_level_share              = 0.5f;      // upgraded draw = 1 + this x (speed - 1)
+        public float  crew_hand_ratio                    = 0.5f;      // a harvester or the dock with no power works at this speed
         public float  crew_coal_use                      = 0.3f;      // coal burned per 100 eV used, per minute
         public int    crew_plant_slots                   = 3;         // operator slots of a coal power plant
         public int    crew_plant_cost                    = 5000;      // $ for a plant past the free first one

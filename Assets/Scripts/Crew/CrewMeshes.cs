@@ -146,7 +146,7 @@ namespace MobileIdleBuilder.Crew
 
         public static int TriangleCount(Mesh m) => (int)(m.GetIndexCount(0) / 3);
 
-        sealed class Builder
+        internal sealed class Builder
         {
             readonly List<Vector3> _v = new List<Vector3>();
             readonly List<Vector3> _n = new List<Vector3>();

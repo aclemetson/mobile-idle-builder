@@ -27,6 +27,12 @@
     "starting_entropy": 250,
     "_comment_belt_items_per_tile": "Items one belt tile holds (1-4). Belt throughput = belt speed (tiles/s, 1 base, raised by ConveyorSpeed research) x this.",
     "belt_items_per_tile": 2,
+    "crew_draw_ev_harvester": 25,
+    "crew_draw_ev_dock": 50,
+    "crew_draw_ev_lab": 50,
+    "crew_draw_ev_quarters": 10,
+    "crew_draw_level_share": 0.5,
+    "crew_hand_ratio": 0.5,
     "crew_work_rate": 2.0,
     "crew_stage_build_work": 1800,
     "crew_out_cap": 20,
@@ -29126,7 +29132,7 @@
       "prereq_unlock_ids": [],
       "unlock_by_tasks": true,
       "site_ids": ["site_foundry"],
-      "theme": {"background_color": "#0d0f1a", "tile_color": "#1f2440", "field_tint": "#c8d2ff"}
+      "theme": {"background_color": "#7fa8d8", "tile_color": "#2a160e70", "field_tint": "#c8d2ff", "backdrop": "quarry"}
     }
   ],
 
