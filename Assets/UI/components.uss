@@ -430,7 +430,10 @@
     right: var(--spacing-lg);
     top: var(--top-bar-height);
     bottom: auto;
-    width: 264px;
+    /* Grows with its one-line title (GameHUD.uss): "Repetidor de energía" at the largest text size needs ~300px. */
+    width: auto;
+    min-width: 264px;
+    max-width: 360px;
     height: auto;
     max-height: 70%;
     /* Tighter panel padding than the wide crafter panel so the narrow card has usable content width. */
@@ -463,8 +466,8 @@
     flex-shrink: 1;
 }
 
-/* Tighter header padding in the narrow card; the right pad reserves the corner ✕ zone so the full
-   title ("Basic Generator") fits without ellipsizing. */
+/* Tighter header padding in the narrow card; the right pad reserves the corner ✕ zone. The title stays on
+   one line and the card widens for it (GameHUD.uss, after the inspector's wrap rule, which would win here). */
 .output-selector--power .panel-header {
     padding: var(--spacing-sm);
     padding-right: 48px;

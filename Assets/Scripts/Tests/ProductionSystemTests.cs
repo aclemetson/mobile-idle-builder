@@ -461,6 +461,32 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void OnACycleLoop_OutputBonusesPayEntropy_ButMakeNoExtraItems()
+        {
+            // A closed loop must not gain atoms: 2x makes one craft's items and pays twice the loop entropy.
+            var progress = AddProgress(0);
+            AddPrestige(speed: 1f, output: 2f);
+            var p = _em.GetComponentData<RecipeProcessData>(_buildingEntity);
+            p.LoopEntropy = 40f;
+            p.OnLoop      = 1;
+            _em.SetComponentData(_buildingEntity, p);
+            AddToGlobalInventory(InputItemId, InputQty);
+
+            Tick(deltaTime: CraftTime);
+
+            Assert.AreEqual(1, OutputCount(), "one craft's items on the loop");
+            Assert.AreEqual(80, _em.GetComponentData<PlayerProgressData>(progress).BaseCurrency, "the bonus still pays");
+        }
+
+        [Test]
+        public void OutputCarry_OnLoop_IsOneCraft_OrNoneAtZero()
+        {
+            Assert.AreEqual(1, OutputCarry.OnLoop(1.5f));
+            Assert.AreEqual(1, OutputCarry.OnLoop(3f));
+            Assert.AreEqual(0, OutputCarry.OnLoop(0f));
+        }
+
+        [Test]
         public void NoPrestigeSingleton_BehavesAsBefore()
         {
             AddToGlobalInventory(InputItemId, InputQty);

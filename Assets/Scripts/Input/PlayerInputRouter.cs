@@ -148,7 +148,7 @@ namespace MobileIdleBuilder
         {
             CancelHold();
             _holdConsumed = false;
-            if (_pressWasOnUI || AnyModeActive() || BeltSplitCard.IsOpen) return;
+            if (_pressWasOnUI || AnyModeActive() || BeltSplitCard.IsOpen || SideItemPicker.IsOpen) return;
             if (buildingInspector != null && placementController != null
                 && buildingInspector.TryGetEditableBuildingAt(_pressStart, out var entity))
             {

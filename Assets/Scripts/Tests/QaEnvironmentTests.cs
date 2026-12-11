@@ -57,6 +57,14 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void Iap_OffByDefaultInQaBuilds_OnElsewhere()
+        {
+            Assert.AreEqual(!FeatureFlags.IsQaBuild, FeatureFlags.IapEnabledDefault,
+                            "closed-beta testers can't start a purchase, even without a Remote Config fetch (#840)");
+            Assert.IsTrue(FeatureFlags.IapEnabledDefault, "the Editor and dev builds keep IAP for internal testing");
+        }
+
+        [Test]
         public void TestAds_AllowedInTestBuilds_NeverInProduction()
         {
             Assert.IsTrue(FeatureFlags.ResolveAdsTestMode(true, true));

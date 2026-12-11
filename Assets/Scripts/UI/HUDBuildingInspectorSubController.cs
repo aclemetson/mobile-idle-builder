@@ -1497,9 +1497,10 @@ namespace MobileIdleBuilder
         private static readonly string[] SideArrows = { "\u2191", "\u2192", "\u2193", "\u2190" }; // N E S W
 
         /// <summary>
-        /// One row per item that has reached the Filter (or that a rule names), plus "Everything else". Each row
-        /// has a button per output side; the lit one is where that item goes now. An item row's "Else" sends it
-        /// with everything else; the "Everything else" row's "Wait" holds unassigned items back.
+        /// One row per output side with a box (2026-12-08, the belt split card's side boxes): the item that side
+        /// sends, or Any (everything no other side names). Tapping the box opens <see cref="SideItemPicker"/>,
+        /// suggesting the building's products (or what reached the Filter). Sides may share an item or Any; their
+        /// belts take turns.
         /// </summary>
         private void AddFilterSection(Entity entity)
         {
@@ -1518,8 +1519,6 @@ namespace MobileIdleBuilder
                 var seen = _em.GetBuffer<FilterSeenItem>(entity, isReadOnly: true);
                 for (int i = 0; i < seen.Length; i++) if (!items.Contains(seen[i].ItemID)) items.Add(seen[i].ItemID);
             }
-            foreach (var (_, id) in rules)
-                if (id != PortFilterRules.Everything && !items.Contains(id)) items.Add(id);
             // A building with assignable outputs (#322) sorts its own products.
             bool isFilter = _em.HasComponent<ItemFilterTag>(entity);
             if (!isFilter && _em.HasBuffer<RecipeOutputSlot>(entity))
@@ -1530,11 +1529,53 @@ namespace MobileIdleBuilder
             }
 
             AddInspectorRow(_inspectorLoop, isFilter ? Loc.Ui("—— Sorting ——") : Loc.Ui("—— Output sides ——"));
-            if (items.Count == 0)
-                AddInspectorRow(_inspectorLoop, Loc.Ui("Belt a mixed line in. Each item that arrives gets a row here."));
-            foreach (var itemId in items)
-                AddFilterRow(entity, rules, sides, itemId, ItemName(itemId));
-            AddFilterRow(entity, rules, sides, PortFilterRules.Everything, Loc.Ui("Everything else"));
+            AddInspectorRow(_inspectorLoop, Loc.Ui("Tap a side's box to send only one item that way. Sides on Any take everything else."));
+            var named = new int[4];
+            foreach (int side in sides)
+            {
+                int item = PortFilterRules.BoxItem(rules, side, out int more);
+                if (item != PortFilterRules.Everything && side >= 0 && side < 4) named[side] = item;
+                AddSideBoxRow(entity, side, item, more, items);
+            }
+            int outMask = 0;
+            foreach (int side in sides) if (side >= 0 && side < 4) outMask |= 1 << side;
+            if (SideBoxText.NoEmptyBox(outMask, named))
+                AddInspectorRow(_inspectorLoop, SideBoxText.AllNamedWarning);
+        }
+
+        private void AddSideBoxRow(Entity entity, int side, int item, int more, List<int> suggested)
+        {
+            var row = _ui.Take<VisualElement>(_inspectorLoop, "side-box-row");
+            row.AddToClassList("side-box-row");
+            string sideName = BeltSplitCard.SideNames[side & 3];
+            string text = SideArrows[side & 3] + " " + sideName + ": "
+                        + (item == PortFilterRules.Everything ? Loc.Ui("Anything") : ItemName(item))
+                        + (more > 0 ? Loc.Ui(" (+{0} more)", more) : "");
+            _ui.Label(row, "name", text, "side-box-row__name");
+
+            var box = _ui.Take<Button>(row, "box");
+            box.AddToClassList("side-box");
+            bool set = item != PortFilterRules.Everything;
+            box.EnableInClassList("side-box--set", set);
+            var icon = set ? ItemDatabase.Instance?.Get(item)?.icon : null;
+            box.style.backgroundImage = icon != null ? new StyleBackground(icon) : new StyleBackground(StyleKeyword.None);
+            string label = icon != null ? "" : SideBoxText.BoxLabel(set ? item : 0);
+            if (box.text != label) box.text = label;
+            ListTapRouter.Register(_inspectorLoop, box, () =>
+            {
+                if (!_ecsReady || !_em.Exists(entity) || !_em.HasBuffer<OutputPortFilter>(entity)) return;
+                var onMap = SideItemPicker.ItemsOnMap(_em);
+                SideItemPicker.Show(SideItemPicker.HudRoot(), SideBoxText.PickerTitle(sideName), suggested, onMap,
+                                    set ? item : 0, picked =>
+                {
+                    if (!_ecsReady || !_em.Exists(entity) || !_em.HasBuffer<OutputPortFilter>(entity)) return;
+                    var live = FilterSystem.ReadRules(_em.GetBuffer<OutputPortFilter>(entity, isReadOnly: true));
+                    PortFilterRules.SetSide(live, side, picked > 0 ? picked : PortFilterRules.Everything);
+                    FilterSystem.WriteRules(_em.GetBuffer<OutputPortFilter>(entity), live);
+                    SaveManager.Instance?.SaveLocal();
+                    RefreshInspectorContent();
+                });
+            });
         }
 
         // ── Storage (chem cycles, docs/agents/tasks/feature-chem-cycles.md) ────
@@ -1559,7 +1600,7 @@ namespace MobileIdleBuilder
                 AddInspectorRow(_inspectorLoop, Loc.Ui("Nothing kept: everything goes on by Overflow. Set counts below."));
             if (status.OverList != 0)
                 AddInspectorRow(_inspectorLoop, Loc.Ui("The loop holds more than its setting: something on the loop adds material. " +
-                                                   "Put sources on the stream above the Storage instead."));
+                                                   "Put sources on the stream above the Cycle Filter instead."));
 
             if (_em.HasBuffer<StorageLoopCount>(entity))
             {
@@ -1584,17 +1625,17 @@ namespace MobileIdleBuilder
             }
             AddInspectorRow(_inspectorLoop, Loc.Ui("—— Keep in the loop ——"));
             if (keys.Count == 0)
-                AddInspectorRow(_inspectorLoop, Loc.Ui("Run the stream into the Storage. Each element that arrives gets a row here."));
+                AddInspectorRow(_inspectorLoop, Loc.Ui("Run the stream into the Cycle Filter. Each element that arrives gets a row here."));
             foreach (int key in keys)
                 AddStorageRow(entity, targets, key);
         }
 
         internal static string StorageBreakText(StorageRules.Break broken) => broken switch
         {
-            StorageRules.Break.NoChannel     => Loc.Ui("No loop yet: draw a channel from the Storage's side output."),
-            StorageRules.Break.EndsElsewhere => Loc.Ui("The loop ends somewhere else: bring its channel back onto the stream above the Storage."),
+            StorageRules.Break.NoChannel     => Loc.Ui("No loop yet: draw a channel from the Cycle Filter's side output."),
+            StorageRules.Break.EndsElsewhere => Loc.Ui("The loop ends somewhere else: bring its channel back onto the stream above the Cycle Filter."),
             StorageRules.Break.SplitsOff     => Loc.Ui("The loop splits off: a split on the loop's channel sends material away."),
-            _                                => Loc.Ui("The loop does not come back: join its channel onto the stream above the Storage."),
+            _                                => Loc.Ui("The loop does not come back: join its channel onto the stream above the Cycle Filter."),
         };
 
         /// <summary>
@@ -1679,7 +1720,7 @@ namespace MobileIdleBuilder
                     var live = StorageSystem.ReadTargets(_em, entity);
                     if (!StorageRules.SetCount(live, itemId, StorageRules.CountOf(live, itemId) + captured))
                     {
-                        InventoryPopupController.NotifyWarning(Loc.Ui("A Storage keeps up to {0} elements or items.", StorageRules.MaxTargets));
+                        InventoryPopupController.NotifyWarning(Loc.Ui("A Cycle Filter keeps up to {0} elements or items.", StorageRules.MaxTargets));
                         return;
                     }
                     StorageSystem.WriteTargets(_em.GetBuffer<StorageTarget>(entity), live);
@@ -1812,43 +1853,6 @@ namespace MobileIdleBuilder
             btn.style.borderTopColor = btn.style.borderBottomColor = btn.style.borderLeftColor = btn.style.borderRightColor = c;
             btn.style.borderTopWidth = btn.style.borderBottomWidth = btn.style.borderLeftWidth = btn.style.borderRightWidth = 2f;
             btn.style.backgroundColor = chosen ? new StyleColor(new Color(c.r, c.g, c.b, 0.55f)) : new StyleColor(StyleKeyword.Null);
-        }
-
-        private void AddFilterRow(Entity entity, List<(int facing, int itemId)> rules, List<int> sides,
-                                  int itemId, string label)
-        {
-            // The side this row's rule names (for an item with no rule of its own, it rides "Everything else").
-            int current = PortFilterRules.NoRoute;
-            foreach (var (facing, id) in rules)
-                if (id == itemId) current = facing;
-
-            var row = _ui.Take<VisualElement>(_inspectorLoop, "filter-row");
-            row.AddToClassList("filter-row");
-            if (itemId >= 0) ItemIcon(row, ItemDatabase.Instance?.Get(itemId)?.icon);
-            _ui.Label(row, "name", label, "filter-row__name");
-
-            var choices = new List<int>(sides) { PortFilterRules.NoRoute };
-            foreach (int side in choices)
-            {
-                int captured = side;
-                // No rule of its own: an item goes wherever "Everything else" goes ("Else"); for the
-                // "Everything else" row itself, no side means unassigned items wait.
-                string noSide = itemId == PortFilterRules.Everything ? Loc.Ui("Wait") : Loc.Ui("Else");
-                var btn = _ui.Take<Button>(row, "side");
-                string sideText = side == PortFilterRules.NoRoute ? noSide : SideArrows[side & 3];
-                if (btn.text != sideText) btn.text = sideText;
-                btn.AddToClassList("filter-side-btn");
-                btn.EnableInClassList("filter-side-btn--on", side == current);
-                ListTapRouter.Register(_inspectorLoop, btn, () =>
-                {
-                    if (!_ecsReady || !_em.Exists(entity) || !_em.HasBuffer<OutputPortFilter>(entity)) return;
-                    var live = FilterSystem.ReadRules(_em.GetBuffer<OutputPortFilter>(entity, isReadOnly: true));
-                    PortFilterRules.Assign(live, itemId, captured);
-                    FilterSystem.WriteRules(_em.GetBuffer<OutputPortFilter>(entity), live);
-                    SaveManager.Instance?.SaveLocal();
-                    RefreshInspectorContent();
-                });
-            }
         }
 
         // ── Nucleon Harvester merge (#313) ────────────────────────────────────

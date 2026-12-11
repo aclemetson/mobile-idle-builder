@@ -109,7 +109,7 @@ LINES.append(dict(key="decay_stacking", name="Decay Stacking", levels=4, first=2
                                   f"{n + 1} decays happen inside, in 80% of their time.") if n == 1
                   else f"Decay Chamber stacks up to {n + 1} high.",
                   block="actinide_descent", branch="Nuclear"))
-SINGLE_IMPROVEMENTS = {"gas_compression"}   # Chemistry; one node, the 15 min floor
+SINGLE_IMPROVEMENTS = {"gas_compression", "belt_filters"}   # one node each, the 15 min floor
 
 
 def timer(level):

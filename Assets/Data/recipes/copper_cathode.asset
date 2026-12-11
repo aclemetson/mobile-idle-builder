@@ -15,7 +15,7 @@ MonoBehaviour:
   id: copper_cathode
   displayName: Copper
   methodLabel: 
-  recipeId: 666
+  recipeId: 675
   tier: 4
   category: 6
   inputs:

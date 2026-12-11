@@ -15,8 +15,8 @@ MonoBehaviour:
   id: water_cycle
   displayName: Water Cycle
   description: 'Close your first loop: burn hydrogen into water, split the water
-    back with the Electrolyzer, and let a Storage keep the loop full. A closed cycle
-    pays every turn with nothing used up.'
+    back with the Electrolyzer, and let a Cycle Filter keep the loop full. A closed
+    cycle pays every turn with nothing used up.'
   icon: {fileID: 0}
   branch: 0
   prerequisites:

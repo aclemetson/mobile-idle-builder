@@ -12,7 +12,7 @@ a date. The dates in the timeline are targets.
 | Phase | Track (Android / iOS) | Testers | Length | Main question | UGS environment |
 |---|---|---|---|---|---|
 | 0. Internal | Play **internal** / TestFlight **internal** | 1-10 (owner, friends) | until exit | Does it run, save and pay correctly on real devices? | development |
-| 1. Closed beta | Play **closed** / TestFlight **external** (invite) | 20-50 | 3-4 weeks (at least 14 days, see below) | Do new players understand it and come back? | development |
+| 1. Closed beta | Play **closed** / TestFlight **external** (invite) | 20-50 | 3-4 weeks (at least 14 days, see below) | Do new players understand it and come back? | **qa** (QA builds, `docs/runbooks/qa-environment.md`) |
 | 2. Open beta | Play **open testing** / TestFlight **public link** | 200-1,000 | 4-6 weeks | Does the economy and the weekly league hold up with many players? | **production** |
 | 3. Soft launch | Play + App Store **production**, 1-3 countries | organic + small paid test | 4-8 weeks | Are retention and revenue good enough to launch worldwide? | production |
 
@@ -69,7 +69,26 @@ Setup:
 - Play Console > Testing > **Closed testing**: tester list (email list or Google Group), opt-in link.
 - TestFlight > **External testing** group (the first build needs Beta App Review, usually about a day).
 - Discord `#beta-testers` channel with a role (#533), or an email list until Discord exists.
-- Set `analytics.phase = beta_closed`.
+- Set `analytics.phase = beta_closed` (in `qa`).
+- Money (#840, decided 2026-12-08): no purchases, test purchases included. QA builds start with IAP off and
+  `iap.enabled = false` in `qa`; crystals earned in game still work. Rewarded ads show test ads
+  (`ads.test_mode = true` in `qa`). Sources (#840):
+  - **Unity LevelPlay / Unity Ads (our vendor) forbids live ads to beta testers:** "Distributing live ads to beta
+    testers is against the Unity Terms of Service"; clicks or installs from a game that isn't live trip the fraud
+    system, which flags the game and disables it ([Unity Ads FAQ](https://docs.unity.com/grow/en-us/ads/references/faq),
+    [Invalid Activity Policy](https://unity.com/legal/invalid-activity-policy)). AdMob says the same
+    ([AdMob: test ads](https://support.google.com/admob/answer/9691433),
+    [invalid activity](https://support.google.com/admob/answer/6213019)).
+  - **Google Play:** no rule for or against ads in a closed test; the normal ads policy applies and test ads meet it
+    ([closed testing](https://support.google.com/googleplay/android-developer/answer/14151465),
+    [Developer Program Policy](https://support.google.com/googleplay/android-developer/answer/16852659)).
+  - **Apple TestFlight:** no beta-specific ads rule; guideline 2.2 holds betas to the App Review Guidelines and
+    forbids compensating testers ([guidelines](https://developer.apple.com/app-store/review/guidelines/)).
+  - In test mode `AdService` uses `TestAdProvider` and never starts LevelPlay, so testers' devices make no
+    ad-network requests at all.
+  IAP and live-ad fill stay Phase 0 (internal) checks on LevelPlay test devices; paying players are first measured
+  in Phase 2. `qa` Remote Config set by the owner 2026-12-08; the QA-build device check (no purchase can start,
+  rewarded ads show the Test Ad card) is still to do.
 
 Rhythm:
 - One build a week at most, with what's-new notes (#502). Avoid more than one build per week: testers stop
