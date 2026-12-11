@@ -31,7 +31,8 @@ namespace MobileIdleBuilder
         Alloy,
         Component,
         Fusion,
-        Fission
+        Fission,
+        Particle      // collected light/force carriers (Gamma Photons); appended, so saved values keep their meaning
     }
 
     public enum BuildingCategory
