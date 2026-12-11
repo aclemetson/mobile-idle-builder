@@ -28,7 +28,7 @@ namespace MobileIdleBuilder.Tests
 
             var simGroup = _world.CreateSystemManaged<SimulationSystemGroup>();
             simGroup.AddSystemToUpdateList(_world.CreateSystem<CollectorSystem>());
-            simGroup.SortSystems();
+            TestSystemOrder.Apply(simGroup, typeof(CollectorSystem));
 
             _buildingEntity = _em.CreateEntity();
             _em.AddComponentData(_buildingEntity, new CollectorData { OutputRate = 1f, Timer = 0f });

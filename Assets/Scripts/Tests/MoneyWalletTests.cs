@@ -197,7 +197,7 @@ namespace MobileIdleBuilder.Tests
                 var em = world.EntityManager;
                 var sim = world.CreateSystemManaged<Unity.Entities.SimulationSystemGroup>();
                 sim.AddSystemToUpdateList(world.CreateSystem<NetWorthSystem>());
-                sim.SortSystems();
+                TestSystemOrder.Apply(sim, typeof(NetWorthSystem));
                 var p = em.CreateEntity();
                 em.AddComponent<PlayerInventoryTag>(p);
                 em.AddBuffer<InventorySlot>(p);
@@ -268,7 +268,7 @@ namespace MobileIdleBuilder.Tests
                 var em = world.EntityManager;
                 var sim = world.CreateSystemManaged<SimulationSystemGroup>();
                 sim.AddSystemToUpdateList(world.CreateSystem<PrestigeSystem>());
-                sim.SortSystems();
+                TestSystemOrder.Apply(sim, typeof(PrestigeSystem));
                 var p = em.CreateEntity();
                 em.AddComponent<PlayerInventoryTag>(p);
                 em.AddComponentData(p, new PlayerProgressData { NetWorth = 50_000, PrestigeRequested = true });
@@ -339,7 +339,7 @@ namespace MobileIdleBuilder.Tests
                 var em = world.EntityManager;
                 var sim = world.CreateSystemManaged<SimulationSystemGroup>();
                 sim.AddSystemToUpdateList(world.CreateSystem<EntropySinkSystem>());
-                sim.SortSystems();
+                TestSystemOrder.Apply(sim, typeof(EntropySinkSystem));
                 var p = em.CreateEntity();
                 em.AddComponent<PlayerInventoryTag>(p);
                 em.AddComponentData(p, new PlayerProgressData { BaseCurrency = 10 });
@@ -377,7 +377,7 @@ namespace MobileIdleBuilder.Tests
                 var em = world.EntityManager;
                 var sim = world.CreateSystemManaged<SimulationSystemGroup>();
                 sim.AddSystemToUpdateList(world.CreateSystem<EntropySinkSystem>());
-                sim.SortSystems();
+                TestSystemOrder.Apply(sim, typeof(EntropySinkSystem));
                 var p = em.CreateEntity();
                 em.AddComponent<PlayerInventoryTag>(p);
                 em.AddComponentData(p, new PlayerProgressData());
@@ -412,7 +412,7 @@ namespace MobileIdleBuilder.Tests
                 var em = world.EntityManager;
                 var sim = world.CreateSystemManaged<SimulationSystemGroup>();
                 sim.AddSystemToUpdateList(world.CreateSystem<EntropySinkSystem>());
-                sim.SortSystems();
+                TestSystemOrder.Apply(sim, typeof(EntropySinkSystem));
                 var p = em.CreateEntity();
                 em.AddComponent<PlayerInventoryTag>(p);
                 em.AddComponentData(p, new PlayerProgressData());
