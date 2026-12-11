@@ -54,6 +54,13 @@ namespace MobileIdleBuilder.Tests
             return so;
         }
 
+        private static BuildingSO PlainMast()
+        {
+            var so = PlainBuilding();
+            so.footprint = new Vector2Int(1, 2); // the Power Relay's shape (#909)
+            return so;
+        }
+
         private static FieldSO FieldForSale(int groupSize)
         {
             var so = ScriptableObject.CreateInstance<FieldSO>();
@@ -157,6 +164,28 @@ namespace MobileIdleBuilder.Tests
 
             _ctl.Rotate();
             Assert.AreEqual(0, _ctl.CurrentRotation, "Rotating a non-rotatable building must leave rotation at 0");
+        }
+
+        // ── Plain non-square building (Power Relay, #909): turns, never flips ──
+
+        [Test]
+        public void BeginPlacement_PlainNonSquareBuilding_IsRotatableNotFlippable()
+        {
+            _ctl.BeginPlacement(new BuildingPlacementController.BuildingEntry { building = PlainMast() });
+
+            Assert.IsTrue(_ctl.CanRotate, "A port-less 1x2 building must offer rotation (its footprint turns)");
+            Assert.IsFalse(_ctl.CanFlip,  "A building with no ports must not be flippable");
+        }
+
+        [Test]
+        public void Rotate_PlainNonSquareBuilding_TogglesBetweenTwoOrientations()
+        {
+            _ctl.BeginPlacement(new BuildingPlacementController.BuildingEntry { building = PlainMast() });
+
+            _ctl.Rotate();
+            Assert.AreEqual(1, _ctl.CurrentRotation, "First turn lays the mast on its side");
+            _ctl.Rotate();
+            Assert.AreEqual(0, _ctl.CurrentRotation, "Second turn stands it back up (only two distinct footprints)");
         }
 
         // ── Build mode stays on between placements ───────────────────────────
