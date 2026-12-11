@@ -1326,7 +1326,7 @@
       "world": "world_chemistry",
       "planned": true,
       "required_upgrades": [
-        { "upgrade": "spring_pressure", "level": 2 }
+        { "upgrade": "spring_pressure", "level": 1 }
       ]
     },
     {
@@ -1421,7 +1421,7 @@
       "world": "world_chemistry",
       "planned": true,
       "required_upgrades": [
-        { "upgrade": "catalysis", "level": 2 }
+        { "upgrade": "catalysis", "level": 1 }
       ]
     },
     {
@@ -1523,7 +1523,7 @@
       "branch": "Chemistry",
       "prerequisites": ["nucleobases"],
       "depth_in_tree": 17,
-      "cost_base_currency": 35600000,
+      "cost_base_currency": 23300000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1500,
       "unlocks_items": ["palmitic_acid"],
@@ -1539,8 +1539,8 @@
       "world": "world_chemistry",
       "planned": true,
       "required_upgrades": [
-        { "upgrade": "catalysis", "level": 3 },
-        { "upgrade": "spring_pressure", "level": 3 }
+        { "upgrade": "catalysis", "level": 2 },
+        { "upgrade": "spring_pressure", "level": 2 }
       ]
     },
     {
@@ -1619,7 +1619,7 @@
       "branch": "Biology",
       "prerequisites": ["membranes"],
       "depth_in_tree": 21,
-      "cost_base_currency": 74500000,
+      "cost_base_currency": 53100000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1800,
       "unlocks_items": ["atp"],
@@ -1635,7 +1635,7 @@
       "world": "world_chemistry",
       "planned": true,
       "required_upgrades": [
-        { "upgrade": "catalysis", "level": 5 }
+        { "upgrade": "catalysis", "level": 3 }
       ]
     },
     {
@@ -1824,7 +1824,7 @@
       "branch": "Engineering",
       "prerequisites": ["cno_cycle"],
       "depth_in_tree": 6,
-      "cost_base_currency": 370000,
+      "cost_base_currency": 324000,
       "cost_prestige_currency": 0,
       "duration_seconds": 300,
       "unlocks_items": [],
@@ -1870,7 +1870,7 @@
       "branch": "Astrophysics",
       "prerequisites": ["cno_cycle"],
       "depth_in_tree": 6,
-      "cost_base_currency": 1010000,
+      "cost_base_currency": 331000,
       "cost_prestige_currency": 0,
       "duration_seconds": 300,
       "unlocks_items": ["fluorine", "neon", "sodium"],
@@ -1897,7 +1897,7 @@
       "branch": "Astrophysics",
       "prerequisites": ["fusion_ii"],
       "depth_in_tree": 7,
-      "cost_base_currency": 1480000,
+      "cost_base_currency": 386000,
       "cost_prestige_currency": 0,
       "duration_seconds": 300,
       "unlocks_items": ["magnesium", "aluminum", "silicon", "plasma"],
@@ -1947,7 +1947,7 @@
       "branch": "Astrophysics",
       "prerequisites": ["mid_elements"],
       "depth_in_tree": 8,
-      "cost_base_currency": 1480000,
+      "cost_base_currency": 1210000,
       "cost_prestige_currency": 0,
       "duration_seconds": 600,
       "unlocks_items": ["phosphorus", "sulfur", "chlorine", "argon"],
@@ -2048,7 +2048,7 @@
       "branch": "Nuclear",
       "prerequisites": ["isotope_chemistry"],
       "depth_in_tree": 12,
-      "cost_base_currency": 2920000,
+      "cost_base_currency": 2180000,
       "cost_prestige_currency": 0,
       "duration_seconds": 900,
       "unlocks_items": ["radon_223", "francium", "radon_211", "astatine", "lead_209", "bismuth", "lead_201", "thallium"],
@@ -2255,7 +2255,7 @@
       "branch": "Nuclear",
       "prerequisites": ["spallation_8"],
       "depth_in_tree": 21,
-      "cost_base_currency": 16800000,
+      "cost_base_currency": 9300000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1200,
       "unlocks_items": ["zirconium", "yttrium", "strontium", "rubidium"],
@@ -2278,7 +2278,7 @@
       "branch": "Nuclear",
       "prerequisites": ["spallation_9"],
       "depth_in_tree": 22,
-      "cost_base_currency": 17700000,
+      "cost_base_currency": 9350000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1200,
       "unlocks_items": ["bromine", "selenium", "arsenic", "germanium", "gallium"],
@@ -2301,7 +2301,7 @@
       "branch": "Nuclear",
       "prerequisites": ["spallation_10"],
       "depth_in_tree": 23,
-      "cost_base_currency": 25500000,
+      "cost_base_currency": 16500000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1200,
       "unlocks_items": ["zinc", "copper", "nickel", "cobalt"],
@@ -2380,7 +2380,7 @@
       "branch": "Astrophysics",
       "prerequisites": ["silicon_burning"],
       "depth_in_tree": 26,
-      "cost_base_currency": 70800000,
+      "cost_base_currency": 56200000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1800,
       "unlocks_items": ["iron"],
@@ -2530,7 +2530,7 @@
       "branch": "Biology",
       "prerequisites": [],
       "depth_in_tree": 3,
-      "cost_base_currency": 137000000,
+      "cost_base_currency": 95400000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1800,
       "unlocks_items": ["carbohydrate"],
@@ -2658,7 +2658,7 @@
       "planned": true,
       "_comment": "--- BIOLOGY B2-B4 (Chem/Bio Biology track). Chained after biology_lab; culminates in whole ecosystems, the Biology endgame. Costs are FIRST-PASS (Phase 6 re-tier). ---",
       "required_upgrades": [
-        { "upgrade": "growth_media", "level": 2 }
+        { "upgrade": "growth_media", "level": 3 }
       ]
     },
     {
@@ -2796,8 +2796,8 @@
       "world": "world_biology",
       "planned": true,
       "required_upgrades": [
-        { "upgrade": "growth_media", "level": 4 },
-        { "upgrade": "entropy_echo", "level": 2 }
+        { "upgrade": "growth_media", "level": 6 },
+        { "upgrade": "entropy_echo", "level": 3 }
       ]
     },
     {
@@ -3033,7 +3033,7 @@
       "planned": true,
       "required_world": "world_engineering",
       "required_upgrades": [
-        { "upgrade": "furnace_heat", "level": 2 }
+        { "upgrade": "furnace_heat", "level": 3 }
       ],
       "money_cost": 104000,
       "deliveries": [
@@ -3145,8 +3145,8 @@
       "planned": true,
       "required_world": "world_engineering",
       "required_upgrades": [
-        { "upgrade": "furnace_heat", "level": 4 },
-        { "upgrade": "precision", "level": 1 }
+        { "upgrade": "furnace_heat", "level": 6 },
+        { "upgrade": "precision", "level": 2 }
       ],
       "money_cost": 366000,
       "deliveries": [
@@ -3284,7 +3284,7 @@
       "world": "world_engineering",
       "planned": true,
       "required_upgrades": [
-        { "upgrade": "precision", "level": 3 }
+        { "upgrade": "precision", "level": 5 }
       ],
       "money_cost": 1830000,
       "deliveries": [
@@ -3314,7 +3314,7 @@
       "world": "world_engineering",
       "planned": true,
       "required_upgrades": [
-        { "upgrade": "precision", "level": 5 }
+        { "upgrade": "precision", "level": 7 }
       ],
       "money_cost": 4180000,
       "deliveries": [
