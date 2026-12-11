@@ -6,7 +6,7 @@ namespace MobileIdleBuilder
     /// <summary>
     /// Ascension (Item Timeline phase 4, 2026-11-23): once every research in the game is unlocked in one run, the
     /// player can Ascend. It is a prestige that also locks the other worlds again, starts their delivery stages over
-    /// and spends the prestige currency held, keeping the prestige shop's upgrades, managers, the megastructure and
+    /// and spends the prestige currency held, keeping the prestige shop's upgrades, the megastructure and
     /// its material. Each Ascension pays megastructure material (more each time); material buys Megastructure
     /// Expansion levels, each +10% output for good, at a cost that grows faster than the payout, so the loop runs for
     /// years (docs/item-timeline.html, "Ascension and the megastructure").

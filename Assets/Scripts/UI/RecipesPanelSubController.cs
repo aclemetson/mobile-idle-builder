@@ -14,6 +14,8 @@ namespace MobileIdleBuilder
     /// OnRecipePanelOpened for the tutorial) and the shared recipe text helpers (BuildIngredientsUI,
     /// WorthEachText, EscapeBonusText, ResearchLockText). Services are read live from the HUD (a scene reload
     /// leaves the serialized copies as doomed duplicates). Sibling MonoBehaviour on the HUD GameObject.
+    /// The tabs sit with the cards in a <c>menu-body</c> like the Builder's (a rail on the left in landscape, owner 2026-12-10). In the
+    /// Engineering world the panel follows <see cref="CrewRecipeMenu"/>: chain tabs, $ worth, mined ores, no craft buttons or queue.
     /// </summary>
     [RequireComponent(typeof(HUDController))]
     public class RecipesPanelSubController : MonoBehaviour
@@ -30,6 +32,18 @@ namespace MobileIdleBuilder
         VisualElement _tabs;
         readonly Dictionary<string, VisualElement> _pages = new();
         string _tab;
+        bool   _crew;   // the Engineering world is live: CrewRecipeMenu's tabs and cards
+        static readonly string[] AllTabs = Concat(RecipeMenu.Tabs, CrewRecipeMenu.Tabs);
+
+        static string[] Concat(string[] a, string[] b)
+        {
+            var all = new string[a.Length + b.Length];
+            a.CopyTo(all, 0);
+            b.CopyTo(all, a.Length);
+            return all;
+        }
+
+        static string AnyTabLabel(string tab) => Array.IndexOf(CrewRecipeMenu.Tabs, tab) >= 0 ? CrewRecipeMenu.TabLabel(tab) : RecipeMenu.TabLabel(tab);
         // The Elements tab's sub-tabs (RecipeMenu.ElementGroups): a second bar under the main one, shown on Elements.
         VisualElement _filterRow, _elementTabs;
         readonly Dictionary<string, VisualElement> _elementPages = new();
@@ -70,7 +84,7 @@ namespace MobileIdleBuilder
             if (craft == null) return;
             _queueSource = craft;
             _queueView   = new CraftQueueView(craft);
-            _list?.parent?.Add(_queueView.Root);
+            (_panel ?? _list?.parent)?.Add(_queueView.Root);   // floats over the panel's bottom, outside the tabs' body
             _queueView.Root.RegisterCallback<GeometryChangedEvent>(_ => UpdateListClearance());
             craft.QueueChanged += OnQueueChanged;
         }
@@ -106,7 +120,8 @@ namespace MobileIdleBuilder
         {
             if (_tabs != null || _panel == null || _list == null) return;
             _tab  = PlayerPrefs.GetString(TabPref, null);
-            _tabs = MenuTabs.MakeTabBar(RecipeMenu.Prefix, RecipeMenu.Tabs, RecipeMenu.TabLabel, tab =>
+            // Both worlds' tabs in one bar: a tab with no cards hides, so each world shows only its own.
+            _tabs = MenuTabs.MakeTabBar(RecipeMenu.Prefix, AllTabs, AnyTabLabel, tab =>
             {
                 _tab        = tab;
                 _openDropUp = null;
@@ -114,7 +129,15 @@ namespace MobileIdleBuilder
                 ShowTabs();
                 _list.scrollOffset = Vector2.zero;
             });
-            _panel.Insert(_panel.IndexOf(_list), _tabs);
+            // The tabs and the cards share a body like the Builder's (owner 2026-12-10): tabs on top in portrait, a rail on the left in
+            // landscape (GameHUD.uss .menu-body). The filter row and the list stack in the body's main column.
+            var body = new VisualElement { name = "recipes-body" };
+            body.AddToClassList("menu-body");
+            var main = new VisualElement { name = "recipes-main" };
+            main.AddToClassList("menu-body__main");
+            _panel.Insert(_panel.IndexOf(_list), body);
+            body.Add(_tabs);
+            body.Add(main);
 
             // Second row: the Elements sub-tabs (only on Elements) and the "Hide locked" switch (every tab).
             _elementTab  = PlayerPrefs.GetString(ElementTabPref, null);
@@ -148,7 +171,8 @@ namespace MobileIdleBuilder
             _filterRow.AddToClassList("recipes-filter-row");
             _filterRow.Add(_elementTabs);
             _filterRow.Add(_hideLocked);
-            _panel.Insert(_panel.IndexOf(_list), _filterRow);
+            main.Add(_filterRow);
+            main.Add(_list);
             // Three cards a row, scrolling down like the Builder (#812). Re-laid out whenever the viewport changes
             // size, including when the vertical scroller appears and takes its strip (#775).
             _list.mode = ScrollViewMode.Vertical;
@@ -188,6 +212,8 @@ namespace MobileIdleBuilder
             _list.Clear();
             _pages.Clear();
             _elementPages.Clear();
+            _crew = WorldGate.ActiveWorldId() == WorldGate.Engineering;
+            ShowQueue();
 
             var inventoryCounts = Craft?.GetInventoryCounts() ?? new Dictionary<int, int>();
 
@@ -199,7 +225,7 @@ namespace MobileIdleBuilder
                 return;
             }
 
-            foreach (var tab in RecipeMenu.Tabs)
+            foreach (var tab in AllTabs)
             {
                 var page = MenuTabs.MakePage(RecipeMenu.Prefix, tab, "builder-page");
                 _pages[tab] = page;
@@ -241,7 +267,9 @@ namespace MobileIdleBuilder
                 if (!RecipeMenu.ShowCard(anyUnlocked, hideLocked)) continue;
 
                 var outputItem = ItemDatabase.Instance?.Get(group.outputId);
-                string tab = RecipeMenu.TabOf(outputItem != null ? outputItem.category : (ItemCategory?)null);
+                string tab = _crew
+                    ? CrewRecipeMenu.TabOf(CrewItems.Depth(group.outputId), outputItem != null ? outputItem.category : (ItemCategory?)null)
+                    : RecipeMenu.TabOf(outputItem != null ? outputItem.category : (ItemCategory?)null);
                 var card = BuildCard(group, chosen, outputItem, inventoryCounts, out var waysToggle);
                 var page = tab == "elements" ? _elementPages[RecipeMenu.ElementGroupOf(outputItem.atomicNumber)] : _pages[tab];
                 page.Add(card);
@@ -249,6 +277,7 @@ namespace MobileIdleBuilder
                     dropUp = (card, waysToggle, BuildMethodDropUp(group, chosen));
             }
             if (dropUp.menu != null) AddDropUp(dropUp.card, dropUp.toggle, dropUp.menu);
+            if (_crew) AddOreCards(hideLocked);
 
             // An Elements page counts as filled when any of its sub-pages has a card.
             foreach (var kv in _elementPages)
@@ -259,7 +288,7 @@ namespace MobileIdleBuilder
 
             var withCards = new HashSet<string>();
             foreach (var kv in _pages) if (kv.Value.childCount > 0) withCards.Add(kv.Key);
-            _tab = MenuTabs.PickTab(_tab, withCards, RecipeMenu.Tabs);
+            _tab = MenuTabs.PickTab(_tab, withCards, _crew ? CrewRecipeMenu.Tabs : RecipeMenu.Tabs);
             ShowTabs();
             LayOutGrid(force: true);
         }
@@ -332,12 +361,12 @@ namespace MobileIdleBuilder
             waysToggle = null;
             var craftService = Craft;
             bool isLocked = IsLocked(recipe);
-            int  max      = isLocked ? 0 : (craftService?.MaxCraftable(recipe) ?? 0);
+            int  max      = isLocked || _crew ? 0 : (craftService?.MaxCraftable(recipe) ?? 0);
 
             var card = new VisualElement();
             card.AddToClassList("recipe-card");
             if (isLocked) card.AddToClassList("recipe-card--locked");   // fades the content, not the drop-up
-            else if (max < 1) card.AddToClassList("recipe-card--unavailable");
+            else if (max < 1 && !_crew) card.AddToClassList("recipe-card--unavailable");
 
             var pic = new VisualElement();
             pic.AddToClassList("recipe-card__icon");
@@ -363,7 +392,8 @@ namespace MobileIdleBuilder
             formulaLabel.AddToClassList("recipe-card__formula");
             card.Add(formulaLabel);
 
-            var inputs = HudText.BuildIngredientsUI(recipe, inventoryCounts);
+            // The crew world makes nothing from the inventory: its inputs are just what the building takes, no "have / need" counts.
+            var inputs = HudText.BuildIngredientsUI(recipe, _crew ? null : inventoryCounts);
             inputs.AddToClassList("recipe-card__inputs");
             card.Add(inputs);
 
@@ -376,11 +406,14 @@ namespace MobileIdleBuilder
             if (isLocked)
                 card.Add(CardHint(HudText.ResearchLockText(ResearchNameFor(recipe.requires_research)), "recipe-lock-hint"));
             else if (!hasBuilding)
-                card.Add(CardHint(Loc.Ui("Place {0} to craft this", RecipeGrouping.WithArticle(missingBuilding)), "recipe-lock-hint"));
+                card.Add(CardHint(_crew ? CrewRecipeMenu.PlaceToMake(missingBuilding)
+                                        : Loc.Ui("Place {0} to craft this", RecipeGrouping.WithArticle(missingBuilding)), "recipe-lock-hint"));
 
-            string meta = $"{ManualCraftService.UnitSeconds(recipe, speed):0.#}s";
+            // The crew world's buildings run at their crew's pace, so the card gives the recipe's own time and the worth in $.
+            string meta = _crew ? $"{recipe.base_craft_time:0.#}s" : $"{ManualCraftService.UnitSeconds(recipe, speed):0.#}s";
             if (outputItem != null)
-                meta += " · " + HudText.WorthEachText(ItemValue.PricePerItem(outputItem), ItemStars.Count(outputItem.itemId));
+                meta += " · " + (_crew ? CrewRecipeMenu.WorthText(CrewItems.MoneyValue(outputItem.id))
+                                       : HudText.WorthEachText(ItemValue.PricePerItem(outputItem), ItemStars.Count(outputItem.itemId)));
             card.Add(CardHint(meta, "recipe-card__meta"));
 
             float bonus = recipe.EscapeEntropyPerCraft(ItemDatabase.Instance);
@@ -411,10 +444,86 @@ namespace MobileIdleBuilder
                 waysToggle = toggle;
             }
 
+            if (_crew) return card;   // nothing is crafted from the inventory in the crew world
             var craft = BuildCraftButtons(recipe, isLocked, hasBuilding, max);
             craft.AddToClassList("recipe-card__craft");
             card.Add(craft);
             return card;
+        }
+
+        // The crew world's mined ores (owner 2026-12-10): the recipe list leaves out recipes with no inputs, so they come from their harvest
+        // recipes. A base vein's ore always shows (it can be tapped); any other once its harvest research is done.
+        void AddOreCards(bool hideLocked)
+        {
+            var db = Resources.Load<RecipeDatabaseSO>("RecipeDatabase");
+            if (db?.allRecipes == null) return;
+            var baseVeins = BaseVeinItems();
+            var page = _pages[CrewRecipeMenu.Ores];
+            var seen = new HashSet<string>();
+            foreach (var so in db.allRecipes)
+            {
+                if (so == null || so.outputItem == null || (so.inputs != null && so.inputs.Length > 0)) continue;
+                string harvester = null;
+                if (so.validBuildings != null)
+                    foreach (var b in so.validBuildings)
+                        if (b != null && b.world == WorldGate.Engineering) { harvester = b.id; break; }
+                if (harvester == null || !seen.Add(so.outputItem.id)) continue;
+                bool researched = so.requiredResearch == null || (Research != null && Research.IsUnlocked(so.requiredResearch.id));
+                bool vein = baseVeins.Contains(so.outputItem.id);
+                if (!CrewRecipeMenu.OreShows(researched, vein))
+                {
+                    if (hideLocked) continue;
+                }
+                page.Add(BuildOreCard(so, harvester, researched, vein));
+            }
+        }
+
+        static HashSet<string> BaseVeinItems()
+        {
+            var set = new HashSet<string>();
+            var sites = Resources.Load<SiteDatabaseSO>("SiteDatabase")?.allSites;
+            int idx = SaveManager.Instance?.Current?.currentRun?.activeSiteIndex ?? 0;
+            var site = sites != null && idx >= 0 && idx < sites.Length ? sites[idx] : null;
+            if (site?.baseFields == null) return set;
+            foreach (var bf in site.baseFields)
+                if (bf?.field?.drops != null)
+                    foreach (var d in bf.field.drops)
+                        if (d?.item != null) set.Add(d.item.id);
+            return set;
+        }
+
+        VisualElement BuildOreCard(RecipeSO so, string harvesterId, bool researched, bool vein)
+        {
+            var item = so.outputItem;
+            bool locked = !researched && !vein;
+            var card = new VisualElement();
+            card.AddToClassList("recipe-card");
+            if (locked) card.AddToClassList("recipe-card--locked");
+            var pic = new VisualElement();
+            pic.AddToClassList("recipe-card__icon");
+            if (item.icon != null) pic.style.backgroundImage = new StyleBackground(item.icon);
+            card.Add(pic);
+            var name = new Label(item.DisplayName);
+            name.AddToClassList("recipe-name");
+            name.AddToClassList("recipe-card__name");
+            card.Add(name);
+            if (locked) card.Add(CardHint(HudText.ResearchLockText(ResearchNameFor(so.requiredResearch.id)), "recipe-lock-hint"));
+            float seconds = so.collectorSeconds > 0f ? so.collectorSeconds : so.baseCraftTime;
+            card.Add(CardHint($"{seconds:0.#}s · " + CrewRecipeMenu.WorthText(CrewItems.MoneyValue(item.id)), "recipe-card__meta"));
+            var spacer = new VisualElement();
+            spacer.AddToClassList("recipe-card__spacer");
+            card.Add(spacer);
+            card.Add(CardHint(CrewRecipeMenu.MinedText(researched, BuildingNameFor(harvesterId)), "recipe-card__method"));
+            return card;
+        }
+
+        // The craft-queue strip only belongs to worlds that craft from the inventory.
+        void ShowQueue()
+        {
+            var strip = _queueView?.Root;
+            if (strip == null) return;
+            strip.style.display = _crew ? DisplayStyle.None : new StyleEnum<DisplayStyle>(StyleKeyword.Null);
+            UpdateListClearance();
         }
 
         // The drop-up floats over the whole list, added last to the list's content: inside its card, the next card
@@ -556,7 +665,7 @@ namespace MobileIdleBuilder
         void OnQueueChanged()
         {
             _queueView?.Rebuild();
-            UpdateListClearance();
+            ShowQueue();
             if (IsOpen && !ListTapRouter.GestureInProgress) RebuildKeepingScroll();
         }
 
@@ -566,7 +675,7 @@ namespace MobileIdleBuilder
         {
             var strip = _queueView?.Root;
             if (_list == null) return;
-            bool shown = strip != null && !strip.ClassListContains("hidden") && !float.IsNaN(strip.layout.height);
+            bool shown = strip != null && !_crew && !strip.ClassListContains("hidden") && !float.IsNaN(strip.layout.height);
             _list.style.marginBottom = shown ? new StyleLength(strip.layout.height) : new StyleLength(StyleKeyword.Null);
         }
     }

@@ -28,7 +28,7 @@ MonoBehaviour:
   halfLifeNote: 
   isFissile: 0
   isHarvested: 0
-  world: world_metallurgy
+  world: world_engineering
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
@@ -37,5 +37,8 @@ MonoBehaviour:
     from pure iron and oxygen."
   codexUnlocked: 0
   baseSellValue: 16100000
+  moneyValue: 209.3
+  crewDepth: 1
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

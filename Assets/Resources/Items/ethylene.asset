@@ -35,5 +35,8 @@ MonoBehaviour:
   codexEntry: 'C2H4: the simplest alkene, a plant hormone and the start of plastics.'
   codexUnlocked: 0
   baseSellValue: 5190
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

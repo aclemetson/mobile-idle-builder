@@ -131,19 +131,30 @@ namespace MobileIdleBuilder
                 return false;
             }
 
-            // Cooldown gate — ignore taps while the field is recharging.
+            // A base ore vein in the crew world: the tap puts one ore in the inventory (sold from the drawer, owner
+            // 2026-12-09; it used to pay cash at once) and the vein rests crew_vein_cooldown.
+            bool crewVein = BaseFieldRules.IsCrewVein(MoneyWallet.IsLive(_em), FieldGenerator.IsBaseField(instance.Cell));
+
+            // Cooldown gate — ignore taps while the field is recharging. A crew vein still says what it is.
             var cooldown = instance.Cooldown;
             if (cooldown != null && cooldown.IsOnCooldown)
+            {
+                if (crewVein)
+                    InventoryPopupController.NotifyTextAt(
+                        BaseFieldRules.RestingText(VeinName(field), (cooldown.EndUtc - GameClock.UtcNow).TotalSeconds),
+                        instance.transform.position, field.fieldColor);
                 return false;
+            }
 
             if (!CollectOne(field, instance.transform.position))
                 return false;
 
             // Tap juice: bounce the wire-mesh and birth a particle burst from the tile.
             instance.GetComponent<FieldWireMesh>()?.TriggerBounce();
+            instance.GetComponent<OreSeam>()?.TriggerBounce();
             instance.GetComponent<FieldEffect>()?.Burst(TapBurstCount);
 
-            cooldown?.StartCooldown(EffectiveCooldownFor(field.tapCooldownSeconds));
+            cooldown?.StartCooldown(BaseFieldRules.TapCooldown(crewVein, EffectiveCooldownFor(field.tapCooldownSeconds), BaseFieldRules.VeinCooldown));
             return true;
         }
 
@@ -162,6 +173,14 @@ namespace MobileIdleBuilder
             TelemetryService.Instance?.NotifyFieldCollected();
             return true;
         }
+
+        /// <summary>The vein's ore by name ("Hematite"), else the field's own name.</summary>
+        private static string VeinName(FieldSO field)
+        {
+            if (field.drops != null && field.drops.Count == 1 && field.drops[0].item != null) return field.drops[0].item.DisplayName;
+            return field.DisplayName;
+        }
+
 
         // ----------------------------------------------------------------
         // Cooldown math

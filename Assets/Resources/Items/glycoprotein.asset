@@ -36,5 +36,8 @@ MonoBehaviour:
     and other cells recognise them by touch.
   codexUnlocked: 0
   baseSellValue: 722000
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

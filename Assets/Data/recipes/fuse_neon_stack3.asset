@@ -36,6 +36,9 @@ MonoBehaviour:
   evolveGenerations: 0
   stackOf: fuse_neon
   minStack: 3
+  crewRole: 
+  crewPower: 0
+  crewHotInput: 0
   powerCostIsDynamic: 0
   fixedPowerCostEV: 50
   validBuildings:

@@ -1,5 +1,7 @@
 # Feature: Managers (Idle Space Miner-style crew)
 
+> **Removed in C1 (2026-12).** Managers were retired in the C1 PR (`tasks/crew-c1-managers-removal.md`): code, data and UI are gone, and every ✦ spent on them was refunded once on load. This file is kept as a record of how they were specified and no longer matches the code.
+
 **Status:** done (PR #63, feature/managers -> release/0.3). Caveats: PowerDiscount is now LIVE via the proximity power grid (`feature-power-draw.md`) — `PowerGridSystem` reads `AppliedPowerMult` to reduce a consumer's eV draw; OutputQuantity wired into CollectorSystem too so idle==live; CraftSpeed affects crafters only (collectors ignore ProductionSpeed). Manual editor step: add ManagersSubController to the HUD GameObject in GameScene.
 **Required reading:** `docs/agents/architecture.md`, `docs/agents/ecs-patterns.md` (especially the multiplier gap map), `docs/agents/save-system.md`, `docs/agents/ui-toolkit.md`, `docs/agents/data-pipeline.md`
 **Scope estimate:** ~7 files created, ~8 modified, 3 test files.

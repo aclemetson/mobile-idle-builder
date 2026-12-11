@@ -19,15 +19,13 @@ MonoBehaviour:
   tier: 4
   category: 6
   inputs:
-  - item: {fileID: 11400000, guid: ef6e4abec0fbe844292c2d7f1b3f91bc, type: 2}
-    quantity: 3
-  - item: {fileID: 11400000, guid: 1b45a35c21bca3f47b2dfeeb8003d314, type: 2}
+  - item: {fileID: 11400000, guid: ddd0a46c269c7834f950dc069619f6b2, type: 2}
     quantity: 1
   neutronAdjustment: []
   outputItem: {fileID: 11400000, guid: fb74179fba2d23d419bd0a385c9cbee7, type: 2}
   outputQuantity: 1
   byproducts: []
-  baseCraftTime: 300
+  baseCraftTime: 150
   manualCraftTime: 0
   collectorSeconds: 0
   atpPerMinute: 0
@@ -36,15 +34,18 @@ MonoBehaviour:
   evolveGenerations: 0
   stackOf: 
   minStack: 1
+  crewRole: forger
+  crewPower: 1
+  crewHotInput: 1
   powerCostIsDynamic: 0
   fixedPowerCostEV: 0
   validBuildings:
-  - {fileID: 11400000, guid: d204cf5b07a4a09479660d498daf5e79, type: 2}
+  - {fileID: 11400000, guid: c8d4e177d7a1118449cefb7b6975d179, type: 2}
   canCraftManually: 0
   knownFromStart: 0
   requiredResearch: {fileID: 11400000, guid: 6eeac5569bd9dd04f86b51a6807ba544, type: 2}
   unlocksResearch: {fileID: 0}
   isSimplified: 1
-  simplificationNote: iron + carbon
+  simplificationNote: rolled pig iron
   heat: 0
   loopEntropy: 0

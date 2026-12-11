@@ -23,16 +23,19 @@ MonoBehaviour:
   block: metallurgy_advanced
   treeX: -1
   treeY: -1
-  requiredWorld: world_metallurgy
-  world: world_metallurgy
+  requiredWorld: world_engineering
+  world: world_engineering
   track: 0
   requiredUpgrades: []
   costBaseCurrency: 28100000000
   costPrestigeCurrency: 0
+  moneyCost: 281000
   durationSeconds: 2400
   fieldCooldownMult: 1
   effects: []
-  deliveries: []
+  deliveries:
+  - item: {fileID: 11400000, guid: e1f450e49f29d4345adf780f9cd764d9, type: 2}
+    quantity: 14
   introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: 4961c6c0e8079244ebf14e548d2f054f, type: 2}

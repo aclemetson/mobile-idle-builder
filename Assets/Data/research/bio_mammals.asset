@@ -29,6 +29,7 @@ MonoBehaviour:
   requiredUpgrades: []
   costBaseCurrency: 360000000
   costPrestigeCurrency: 0
+  moneyCost: 0
   durationSeconds: 1800
   fieldCooldownMult: 1
   effects: []

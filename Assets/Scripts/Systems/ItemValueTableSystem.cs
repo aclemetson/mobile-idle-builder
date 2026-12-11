@@ -10,6 +10,8 @@ namespace MobileIdleBuilder
         public BlobArray<float> Starred;
         /// <summary>What the Demon pays for one: <c>baseSellValue</c> (1 when it has none) x stars (SurplusSale.DemonPrice).</summary>
         public BlobArray<float> Demon;
+        /// <summary>What the crew world's Demon pays in $ for one: <c>moneyValue</c> x stars (0 when the item has no money value).</summary>
+        public BlobArray<float> Money;
     }
 
     /// <summary>
@@ -35,6 +37,14 @@ namespace MobileIdleBuilder
             if (!Blob.IsCreated || itemId < 0) return 1f;
             ref var a = ref Blob.Value.Demon;
             return itemId < a.Length ? a[itemId] : 1f;
+        }
+
+        /// <summary>$ the crew world's Demon pays for one item (0 when unpriced or without the table).</summary>
+        public float Money(int itemId)
+        {
+            if (!Blob.IsCreated || itemId < 0) return 0f;
+            ref var a = ref Blob.Value.Money;
+            return itemId < a.Length ? a[itemId] : 0f;
         }
     }
 
@@ -85,13 +95,15 @@ namespace MobileIdleBuilder
             ref var root = ref builder.ConstructRoot<ItemValueBlob>();
             var starred = builder.Allocate(ref root.Starred, n);
             var demon   = builder.Allocate(ref root.Demon, n);
-            for (int i = 0; i < n; i++) { starred[i] = 0f; demon[i] = 1f; }
+            var money   = builder.Allocate(ref root.Money, n);
+            for (int i = 0; i < n; i++) { starred[i] = 0f; demon[i] = 1f; money[i] = 0f; }
             if (items != null)
                 foreach (var it in items)
                 {
                     if (it == null || it.itemId < 0) continue;
                     starred[it.itemId] = ItemStars.StarredBase(it);
                     demon[it.itemId]   = SurplusSale.DemonPrice(it.itemId);
+                    money[it.itemId]   = it.moneyValue > 0f ? it.moneyValue * ItemStars.Multiplier(it.itemId) : 0f;
                 }
             var blob = builder.CreateBlobAssetReference<ItemValueBlob>(Allocator.Persistent);
             builder.Dispose();

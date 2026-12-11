@@ -288,7 +288,7 @@ def proposal(gd, built):
     order = {iid: (k, n[0]) for k, n in enumerate(BIO_NODES + METAL_NODES) for iid in n[3]}
     later = sorted(BIOLOGY + METALLURGY_ITEMS, key=lambda x: order[x[0]][0] if x[0] in order else 0) + ENGINEERING
     for iid, name, ph_, st, how in later:
-        world = {"b": "world_biology", "m": "world_metallurgy", "e": "world_engineering"}[ph_[0]]
+        world = {"b": "world_biology", "m": "world_engineering", "e": "world_engineering"}[ph_[0]]
         it = items.get(iid)
         add(iid, it["display_name"] if it else name, world, ph_, st, how=how,
             **({"node": order[iid][1]} if iid in order else {}))
@@ -575,16 +575,16 @@ PHASES = [
     _ph("b2", "world_biology", "B2 Cells", 35.0, 42.0, 1, 4.0, 1.15, 1.7),
     _ph("b3", "world_biology", "B3 Multicellular", 42.0, 50.0, 0, 0, 1.2, 1.8),
     _ph("b4", "world_biology", "B4 Ecosystems", 50.0, 58.0, 0, 0, 1.25, 2.0),
-    _ph("m1", "world_metallurgy", "M1 Ores", 58.0, 62.0, 2, 2.0, 1.1, 1.4),
-    _ph("m2", "world_metallurgy", "M2 Smelting & Alloys", 62.0, 70.0, 1, 4.0, 1.15, 1.7),
-    _ph("m3", "world_metallurgy", "M3 Advanced Materials", 70.0, 78.0, 0, 0, 1.25, 2.0),
+    _ph("m1", "world_engineering", "M1 Ores", 58.0, 62.0, 2, 2.0, 1.1, 1.4),
+    _ph("m2", "world_engineering", "M2 Smelting & Alloys", 62.0, 70.0, 1, 4.0, 1.15, 1.7),
+    _ph("m3", "world_engineering", "M3 Advanced Materials", 70.0, 78.0, 0, 0, 1.25, 2.0),
     _ph("e1", "world_engineering", "E1 Components", 78.0, 83.0, 0, 0, 1.2, 1.6),
     _ph("e2", "world_engineering", "E2 Systems", 83.0, 88.0, 0, 0, 1.25, 1.8),
     _ph("e3", "world_engineering", "E3 Dyson Node and first Ascension", 88.0, 91.0, 0, 0, 1.0, 1.5),
 ]
 WORLDS = [
     {"id": "world_physics", "name": "Physics"}, {"id": "world_chemistry", "name": "Chemistry"},
-    {"id": "world_biology", "name": "Biology"}, {"id": "world_metallurgy", "name": "Metallurgy"},
+    {"id": "world_biology", "name": "Biology"},
     {"id": "world_engineering", "name": "Engineering"},
 ]
 
@@ -621,11 +621,11 @@ UPGRADES = [
     # Prestige currency is log10(net worth): a run earns ~90 at the first wall, ~250 at Iron, ~500 at the Dyson
     # Node. Each new level costs about half a prestige at the wall it is for, rising x1.4, so every repeat at a
     # wall buys about one level. "effect" names the per-world multiplier the game applies (2026-11-23).
-    {"id": "assembly_line", "name": "Assembly Line", "effect": "+10% craft speed / level", "levels": 5,
+    {"id": "assembly_line", "name": "Assembly Line", "effect": "+12.5% craft speed / level", "levels": 5,
      "costs": "15, 30, 60, 120, 240", "status": "keep", "world": "All", "walls": "Oxygen, Silicon"},
     {"id": "memory_resonance", "name": "Memory Resonance", "effect": "-5% research cost / level", "levels": 5,
      "costs": "10, 20, 40, 80, 160", "status": "keep", "world": "All", "walls": "Oxygen, Silicon"},
-    {"id": "quantum_yield", "name": "Quantum Yield", "effect": "+10% output / level", "levels": 10,
+    {"id": "quantum_yield", "name": "Quantum Yield", "effect": "+12.5% output / level", "levels": 10,
      "costs": "40, 80, 160, 320, 640, 960, 1500, 2200, 3300, 4900", "status": "extend (5 -> 10)",
      "world": "All", "walls": "Sodium, Copper"},
     {"id": "entropy_headstart", "name": "Entropy Headstart", "effect": "+250 starting entropy / level",
@@ -646,8 +646,8 @@ UPGRADES = [
     {"id": "growth_media", "name": "Growth Media", "effect": "+15% Biology output / level", "levels": 8,
      "costs": "180, 250, 350, 480, 680, 940, 1400, 1900", "status": "new", "world": "Biology",
      "walls": "Prokaryotic Cell, Ecosystem"},
-    {"id": "furnace_heat", "name": "Furnace Heat", "effect": "+15% Metallurgy craft speed / level", "levels": 8,
-     "costs": "220, 310, 440, 610, 850, 1200, 1700, 2400", "status": "new", "world": "Metallurgy",
+    {"id": "furnace_heat", "name": "Furnace Heat", "effect": "+15% Engineering craft speed / level", "levels": 8,
+     "costs": "220, 310, 440, 610, 850, 1200, 1700, 2400", "status": "new", "world": "Engineering",
      "walls": "Titanium Alloy, Metamaterial"},
     {"id": "precision", "name": "Precision", "effect": "+10% Engineering output / level", "levels": 8,
      "costs": "240, 330, 460, 650, 900, 1300, 1800, 2500", "status": "new", "world": "Engineering",

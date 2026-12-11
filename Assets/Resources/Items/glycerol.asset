@@ -35,5 +35,8 @@ MonoBehaviour:
   codexEntry: 'C3H8O3: the three-carbon spine of every fat.'
   codexUnlocked: 0
   baseSellValue: 7350
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

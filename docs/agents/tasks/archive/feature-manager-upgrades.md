@@ -1,5 +1,7 @@
 # Feature: Manager Upgrades (star tiers)
 
+> **Removed in C1 (2026-12).** Managers were retired in the C1 PR (`tasks/crew-c1-managers-removal.md`): code, data and UI are gone, and every ✦ spent on them was refunded once on load. This file is kept as a record of how they were specified and no longer matches the code.
+
 **Status:** done (PR #65, feature/manager-upgrades -> release/0.3). JSON data tables chosen for scaling: each
 ManagerSO carries `starBonusValues[]` + `starCosts[]` (max 5 stars; additive increments; cost =
 hireCost x nextStar). All effective-value reads route through `ManagerService.EffectiveBonusValue(id)`.

@@ -35,5 +35,8 @@ MonoBehaviour:
   codexEntry: 'The amino acid with sulfur: its bridges hold proteins in shape.'
   codexUnlocked: 0
   baseSellValue: 77700
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

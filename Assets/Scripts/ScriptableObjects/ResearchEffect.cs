@@ -33,6 +33,8 @@ namespace MobileIdleBuilder
         DecayStack,
         /// <summary>Belt Filters (2026-12-08): the side boxes on a belt split can name an item. Any value above 0 unlocks.</summary>
         BeltFilters,
+        /// <summary>Crew world (C6c): wear reduction, a fraction of the wear rate (Preventive Maintenance I-III: 0.2 each, so 20/40/60%, not compounded).</summary>
+        CrewWearReduction,
     }
 
     /// <summary>Whether Belt Filters is researched (the side boxes on the belt split card work).</summary>
@@ -84,6 +86,8 @@ namespace MobileIdleBuilder
                     return Loc.Ui("Stacks +{0} layer higher", (int)effect.value);
                 case ResearchEffectType.BeltFilters:
                     return Loc.Ui("Belt splits sort items");
+                case ResearchEffectType.CrewWearReduction:
+                    return Loc.Ui("Buildings wear {0}% slower", Percent(effect.value));
                 default:
                     return effect.type + " " + effect.value.ToString(CultureInfo.InvariantCulture);
             }

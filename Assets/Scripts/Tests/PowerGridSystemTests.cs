@@ -18,7 +18,7 @@ namespace MobileIdleBuilder.Tests
 
             var simGroup = _world.CreateSystemManaged<SimulationSystemGroup>();
             simGroup.AddSystemToUpdateList(_world.CreateSystem<PowerGridSystem>());
-            simGroup.SortSystems();
+            TestSystemOrder.Apply(simGroup, typeof(PowerGridSystem));
         }
 
         [TearDown]
@@ -315,23 +315,6 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(1, Status(b).IsConnected);
             Assert.AreEqual(expected, Status(a).ThrottleRatio, 0.001f, "brownout throttle = supply/draw");
             Assert.AreEqual(expected, Status(b).ThrottleRatio, 0.001f, "all connected consumers share the throttle");
-        }
-
-        [Test]
-        public void PowerDiscount_ReducesDrawAndEasesBrownout()
-        {
-            MakeGenerator(0, 0, outputEV: 30f, radius: 5f);
-            var consumer = MakeConsumer(1, 0, drawEV: 40f); // 40 > 30 would brownout...
-            // ...but a PowerDiscount manager keeps only 50% of the draw -> effective 20 <= 30.
-            _em.AddComponentData(consumer, new ManagerAssignmentData
-            {
-                AppliedOutputMult = 1f, AppliedPowerMult = 0.5f
-            });
-
-            Tick();
-
-            Assert.AreEqual(1f, Status(consumer).ThrottleRatio, 0.001f, "discounted draw fits supply -> full speed");
-            Assert.AreEqual(20f, GridState().Draw, 0.001f, "draw must reflect the manager PowerDiscount");
         }
 
         // ── Power Relay (spreader: adds no eV, extends coverage) ───────────────

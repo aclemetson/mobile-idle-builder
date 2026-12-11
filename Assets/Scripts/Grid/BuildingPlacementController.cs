@@ -332,6 +332,13 @@ namespace MobileIdleBuilder
 
         public void BeginPlacement(BuildingEntry entry)
         {
+            // C11d: one megastructure site per world (a site still being built counts).
+            if (entry.building != null && CrewService.Instance != null
+                && CrewMegasite.BlocksSecond(entry.building.onePerWorld, CrewService.Instance.PlacedCount(entry.building.id)))
+            {
+                InventoryPopupController.NotifyWarning(Loc.Ui("{0}: only one fits in this world.", entry.building.DisplayName));
+                return;
+            }
             if (IsEditing) CancelPlacement();
             BeginPlacementCore(entry, null);
         }
@@ -365,6 +372,14 @@ namespace MobileIdleBuilder
 
             var building = FindBuilding(em.GetComponentData<BuildingData>(entity).BuildingType);
             if (building == null) return false;
+
+            // A base building (the truck dock, C5a) stays at its fixed cell.
+            var editCell = em.GetComponentData<GridPosition>(entity).Cell;
+            if (!BaseBuildingRules.CanMoveAt(building, editCell.x, editCell.y, BaseBuildingRules.ActiveSiteBase()))
+            {
+                InventoryPopupController.NotifyWarning(BaseBuildingRules.RefusalText(building));
+                return false;
+            }
 
             if (IsPlacing) CancelPlacement();
 
@@ -425,6 +440,13 @@ namespace MobileIdleBuilder
             var field = FieldGenerator.GetFieldAt(cell.x, cell.y);
             if (field == null) return false;
 
+            // A base ore vein (C2d) stays at its fixed cell.
+            if (!BaseFieldRules.CanMove(FieldGenerator.IsBaseField(cell)))
+            {
+                InventoryPopupController.NotifyWarning(BaseFieldRules.RefusalText());
+                return false;
+            }
+
             if (SaveManager.Instance?.Current?.tutorial?.isActive ?? false)
             {
                 InventoryPopupController.NotifyWarning(FieldMoveTutorialMessage);
@@ -478,7 +500,8 @@ namespace MobileIdleBuilder
         {
             if (b == null || b.placementRule != PlacementRule.MustBeOnField) return null;
             var cells = FootprintCellsOf(origin, size);
-            return cells.TrueForAll(c => FieldGenerator.GetFieldAt(c.x, c.y) != null) ? cells : null;
+            // A base ore vein can't be carried along, so a harvester on one moves on its own.
+            return cells.TrueForAll(c => FieldGenerator.GetFieldAt(c.x, c.y) != null && !FieldGenerator.IsBaseField(c)) ? cells : null;
         }
 
         /// <summary>Every cell of a <paramref name="size"/> footprint anchored at <paramref name="origin"/>, x then y.</summary>
@@ -591,9 +614,6 @@ namespace MobileIdleBuilder
                 return;
             }
 
-            ManagerService.Instance?.MoveBuilding(ManagerService.EncodePos(_editOrigin.x, _editOrigin.y),
-                                                  ManagerService.EncodePos(x, y));
-
             // The old visual goes and Refresh builds the building at its new cell.
             buildingVisualizer?.RemoveBuilding(_editOrigin.x, _editOrigin.y);
             _editEntity = Entity.Null;
@@ -637,7 +657,7 @@ namespace MobileIdleBuilder
             if (moveFieldCells == null && !IsEditing) ApplySpotOrientation(null);
 
             // Create legacy ghost arrow for field collectors that have no port layout
-            if (!HasPortLayout && TurnsItsOutput(entry.building))
+            if (!HasPortLayout && TurnsItsOutput(entry.building) && PortArrowRules.DrawsPorts(WorldRules.CurrentWorldId))
             {
                 _ghostArrowGO = new GameObject("GhostArrow");
                 _ghostArrowGO.transform.SetParent(gridRenderer.transform, worldPositionStays: false);
@@ -961,7 +981,8 @@ namespace MobileIdleBuilder
 
             bool placed = stacking
                 ? AddStackLayer(stackOn)
-                : buildingPlacer.PlaceBuilding(x, y, _pending.building, recipe, legacyDir, _rotation, _flipped);
+                : buildingPlacer.PlaceBuilding(x, y, _pending.building, recipe, legacyDir, _rotation, _flipped,
+                                               buildWork: CrewService.BuildWorkFor(_pending.building, x, y));   // C6b: a crew building starts as a site
 
             if (placed && unpowered)
                 InventoryPopupController.NotifyWarning(Loc.Ui("Unpowered: place it in generator range"));
@@ -985,8 +1006,9 @@ namespace MobileIdleBuilder
                 long nextCost = NextCost(_pending.building, out long balance);
                 again = KeepsBuilding(tutorial, balance, nextCost);
                 if (!again && !tutorial && _pending.building != null)
-                    InventoryPopupController.NotifyWarning(
-                        Loc.Ui("Not enough entropy for another {0}.", _pending.building.DisplayName));
+                    InventoryPopupController.NotifyWarning(CrewLiveNow()
+                        ? Loc.Ui("Not enough money for another {0}.", _pending.building.DisplayName)
+                        : Loc.Ui("Not enough entropy for another {0}.", _pending.building.DisplayName));
             }
 
             HideRadiusPreview();
@@ -1026,9 +1048,22 @@ namespace MobileIdleBuilder
             using var progress = em.CreateEntityQuery(typeof(PlayerProgressData));
             using var prestige = em.CreateEntityQuery(typeof(PrestigeData));
             if (progress.CalculateEntityCount() != 1) return long.MaxValue;
-            balance = progress.GetSingleton<PlayerProgressData>().BaseCurrency;
             float reduction = prestige.CalculateEntityCount() == 1 ? prestige.GetSingleton<PrestigeData>().CostReduction : 0f;
+            if (CrewLiveNow())
+            {
+                // Crew world: the next one costs money (C2b).
+                using var money = em.CreateEntityQuery(typeof(CrewMoney));
+                balance = (long)System.Math.Floor(MoneyWallet.Balance(money));
+                return FreeHarvesters.PriceNow(b, EntropyWallet.ReducedCost(MoneyWallet.PlacementMoney(b), reduction));
+            }
+            balance = progress.GetSingleton<PlayerProgressData>().BaseCurrency;
             return FreeHarvesters.PriceNow(b, EntropyWallet.ReducedCost(b.entropyCost, reduction));
+        }
+
+        private static bool CrewLiveNow()
+        {
+            var world = World.DefaultGameObjectInjectionWorld;
+            return world != null && world.IsCreated && MoneyWallet.IsLive(world.EntityManager);
         }
 
         private void ConfirmFieldPurchase(int x, int y)
@@ -1036,7 +1071,7 @@ namespace MobileIdleBuilder
             _fieldGenerator ??= FindAnyObjectByType<FieldGenerator>();
             var cells = FootprintCells(x, y);
             if (!FieldPurchaseService.TryPurchase(_pendingField, _fieldGenerator, cells))
-                InventoryPopupController.NotifyWarning(Loc.Ui("Not enough entropy"));
+                InventoryPopupController.NotifyWarning(CrewLiveNow() ? Loc.Ui("Not enough money") : Loc.Ui("Not enough entropy"));
 
             _pendingField = null;
             IsPlacing     = false;
@@ -1054,6 +1089,7 @@ namespace MobileIdleBuilder
             DestroyGhostPortArrows();
 
             if (_pending.building?.ports == null) return;
+            if (!PortArrowRules.DrawsPorts(WorldRules.CurrentWorldId)) return;   // crew world: no belts, no arrows
 
             var baseFp = GetBaseFootprint();
             float cs   = gridRenderer.CellSize;

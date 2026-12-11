@@ -16,19 +16,20 @@ MonoBehaviour:
   displayName: Grid Expansion III
   description: Build on a 20x20 area of this world's map (one more tile on each side).
   icon: {fileID: 0}
-  branch: 3
+  branch: 2
   prerequisites:
   - {fileID: 11400000, guid: 9235142f0156ecd4a88286ae51a5045b, type: 2}
   depthInTree: 6
-  block: engineering_components
+  block: metallurgy_ores
   treeX: -1
   treeY: -1
   requiredWorld: 
   world: world_engineering
   track: 1
   requiredUpgrades: []
-  costBaseCurrency: 400000000000
+  costBaseCurrency: 24000000000
   costPrestigeCurrency: 0
+  moneyCost: 240000
   durationSeconds: 1521
   fieldCooldownMult: 1
   effects:

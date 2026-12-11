@@ -26,6 +26,11 @@ CODE_TRIGGERS = {
     "intro_cyclotron": "First time the Cyclotron Kick opens (CyclotronController)",
     "pve_intro": "First tournament visit, full intro (TournamentIntroController)",
     "pve_intro_weekly": "Tournament intro for the weekly league (TournamentIntroController)",
+    "crew_hint_power": "Engineering: first time a building runs short of power, once per save, never during the tutorial (CrewHintService)",
+    "crew_hint_wear": "Engineering: first time a building drops below the repair line, once per save (CrewHintService)",
+    "crew_hint_lab": "Engineering: first time the lab asks for research goods, once per save (CrewHintService)",
+    "crew_hint_heat": "Engineering: first time the Rolling Mill is built or a load goes cold before it, once per save (CrewHintService)",
+    "crew_hint_megastructure": "Engineering: once Dyson Engineering is researched and the site is in the build menu, once per save (CrewHintService)",
 }
 
 

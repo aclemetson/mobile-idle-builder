@@ -7,7 +7,7 @@ namespace MobileIdleBuilder.Tests
     /// <summary>
     /// P6 (2026-12-02, owner): every field mine runs at its worth (scripts/mine_pacing.py): a collector takes the
     /// recipe's craft time per item, so it earns value / craft entropy a second as the Item Timeline model prices it,
-    /// and the Metallurgy / Engineering delivery stages are sized to that pace. Also: fields outside the build area
+    /// and the Engineering delivery stages are sized to that pace. Also: fields outside the build area
     /// are hidden (FieldGenerator.ShowOnly) until Grid Expansion opens them.
     /// </summary>
     [TestFixture]
@@ -27,7 +27,7 @@ namespace MobileIdleBuilder.Tests
                 mines++;
                 Assert.AreEqual(r.baseCraftTime, BuildingSO.CollectorSeconds(r), 1e-4f, $"{r.id} mines at its craft time");
             }
-            Assert.GreaterOrEqual(mines, 25, "Physics, Chemistry, Biology and Metallurgy mines");
+            Assert.GreaterOrEqual(mines, 25, "Physics, Chemistry, Biology and Engineering (ore) mines");
         }
 
         static RecipeSO[] LoadAllRecipes()
@@ -85,7 +85,6 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(55, Qty("metal_task_1", "protein"));
             Assert.AreEqual(10, Qty("metal_task_2", "prokaryotic_cell"));
             Assert.AreEqual(1, Qty("metal_task_4", "early_humans"), "the Biology capstone");
-            Assert.AreEqual(130, Qty("eng_task_1", "steel"));
         }
 
         [System.Serializable] class StagesRoot { public WorldTasks[] more_world_tasks; }

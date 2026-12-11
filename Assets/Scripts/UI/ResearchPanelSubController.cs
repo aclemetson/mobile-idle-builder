@@ -118,7 +118,7 @@ namespace MobileIdleBuilder
         internal static bool Shows(ResearchSO r, string worldTab, ResearchTrack trackTab, bool worldHasImprovements,
                                    string tutorialTarget)
         {
-            if (r == null) return false;
+            if (r == null || WorldGate.ResearchHidden(r)) return false;   // crew-world research (c13)
             if (r.id == tutorialTarget) return true;
             if (TabOf(r) != worldTab) return false;
             return !worldHasImprovements || r.track == trackTab;
@@ -212,7 +212,7 @@ namespace MobileIdleBuilder
                 for (int i = 0; i < worlds.Count; i++)
                 {
                     var w = worlds[i];
-                    if (w == null || !ws.IsUnlocked(i)) continue;
+                    if (w == null || !ws.IsUnlocked(i) || WorldGate.IsHidden(w.id)) continue;
                     shown++;
                     string id = w.id;
                     var tab = new Button(() =>
@@ -283,6 +283,8 @@ namespace MobileIdleBuilder
 
             // labBusy is part of the key, not just entropy: when a research finishes the lab frees
             // up and every other Start button becomes live again at unchanged entropy.
+            // Money rides the same key (a crew-world research is paid in $, C2b): held dollars fold into the compared value.
+            entropy += (long)_service.MoneyBalance * 1_000_003L;
             if (entropy == _lastAffordEntropy && labBusy == _lastAffordLabBusy) return;
             _lastAffordEntropy = entropy;
             _lastAffordLabBusy = labBusy;
@@ -294,7 +296,7 @@ namespace MobileIdleBuilder
                 btn.SetEnabled(!labBusy && _service.CanPurchase(research));
                 btn.text = StartText(labBusy, research);
                 // Research cost has only an --unaffordable class; there is no --affordable pair.
-                costLabel?.EnableInClassList("research-card-cost--unaffordable", entropy < _service.EffectiveCost(research));
+                costLabel?.EnableInClassList("research-card-cost--unaffordable", !_service.CanAffordCost(research));
             }
         }
 
@@ -334,7 +336,7 @@ namespace MobileIdleBuilder
             // The tutorial never asks for an improvement, so it keeps one plain list without the track tabs.
             string tutorialTarget = tutorialActive ? TutorialTargetId() : null;
             var improvements = _service.AllResearch
-                .Where(r => r != null && TabOf(r) == _worldTab && r.track == ResearchTrack.Improvement).ToList();
+                .Where(r => r != null && !WorldGate.ResearchHidden(r) && TabOf(r) == _worldTab && r.track == ResearchTrack.Improvement).ToList();
             bool trackTabs = improvements.Count > 0 && !tutorialActive;
             if (!trackTabs) _trackTab = ResearchTrack.Main;
             RefreshTrackTabs(trackTabs, improvements.Count(r => !_service.IsUnlocked(r.id) && _service.CanPurchase(r)));
@@ -404,8 +406,9 @@ namespace MobileIdleBuilder
             {
                 ResearchTreeView.NodeState.Done      => Loc.Ui("Researched"),
                 ResearchTreeView.NodeState.Active    => Loc.Ui("In progress · {0}", HudText.FormatResearchTimer(_service.RemainingSeconds(r.id))),
-                ResearchTreeView.NodeState.Available => $"◈ {HudText.ShortNumber(_service.EffectiveCost(r))}" + (currentEntropy >= _service.EffectiveCost(r) ? "  " + Loc.Ui("Ready") : ""),
-                _ => WorldLockText(r) ?? Loc.Ui("Locked · ◈ {0}", HudText.ShortNumber(_service.EffectiveCost(r))),
+                ResearchTreeView.NodeState.Available => _service.CostText(r) + (_service.CanAffordCost(r) ? "  " + Loc.Ui("Ready") : ""),
+                _ => WorldLockText(r) ?? (_service.PaysMoney(r) ? Loc.Ui("Locked · {0}", _service.CostText(r))
+                                                                  : Loc.Ui("Locked · ◈ {0}", HudText.ShortNumber(_service.EffectiveCost(r)))),
             };
 
             // Every open, tab switch and switch to the tree centres on and selects the research the player is
@@ -510,9 +513,9 @@ namespace MobileIdleBuilder
                 info.AddToClassList("research-card-info");
 
                 long cost       = _service.EffectiveCost(research);
-                var costLabel   = new Label(CostText(cost, research.costBaseCurrency));
+                var costLabel   = new Label(_service.PaysMoney(research) ? _service.CostText(research) : CostText(cost, research.costBaseCurrency));
                 costLabel.AddToClassList("research-card-cost");
-                if (currentEntropy < cost) costLabel.AddToClassList("research-card-cost--unaffordable");
+                if (!_service.CanAffordCost(research)) costLabel.AddToClassList("research-card-cost--unaffordable");
                 info.Add(costLabel);
 
                 var timeLabel = new Label(HudText.ResearchTimeText(_service.EffectiveDurationSeconds(research),

@@ -35,5 +35,8 @@ MonoBehaviour:
   codexEntry: Calcium carbonate. Shells, bones and the calcium signals in every cell.
   codexUnlocked: 0
   baseSellValue: 4090
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

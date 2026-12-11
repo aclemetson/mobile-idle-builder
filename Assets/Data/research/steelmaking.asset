@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ResearchSO
   id: steelmaking
   displayName: Steelmaking
-  description: 'Steelmaking: Steel.'
+  description: 'Steelmaking: Pig Iron, Steel.'
   icon: {fileID: 0}
   branch: 2
   prerequisites:
@@ -23,22 +23,29 @@ MonoBehaviour:
   block: metallurgy_alloys
   treeX: -1
   treeY: -1
-  requiredWorld: world_metallurgy
-  world: world_metallurgy
+  requiredWorld: world_engineering
+  world: world_engineering
   track: 0
   requiredUpgrades: []
   costBaseCurrency: 6170000000
   costPrestigeCurrency: 0
-  durationSeconds: 2400
+  moneyCost: 61700
+  durationSeconds: 6300
   fieldCooldownMult: 1
   effects: []
-  deliveries: []
+  deliveries:
+  - item: {fileID: 11400000, guid: ef6e4abec0fbe844292c2d7f1b3f91bc, type: 2}
+    quantity: 39
   introDialogueId: 
   unlocksItems:
+  - {fileID: 11400000, guid: ddd0a46c269c7834f950dc069619f6b2, type: 2}
   - {fileID: 11400000, guid: fb74179fba2d23d419bd0a385c9cbee7, type: 2}
   unlocksRecipes:
+  - {fileID: 11400000, guid: 2b658925458540e4985e2eea21788210, type: 2}
   - {fileID: 11400000, guid: 10c02035ae7c1ec4398fa9d4d0d19537, type: 2}
-  unlocksBuildings: []
+  unlocksBuildings:
+  - {fileID: 11400000, guid: c130f40f9171e3441ab5bf3ef6da4a48, type: 2}
+  - {fileID: 11400000, guid: c8d4e177d7a1118449cefb7b6975d179, type: 2}
   unlocksGridExpansion: 0
   unlocksResearch:
   - {fileID: 11400000, guid: cb2a1a0069313204aa80255a12b3e9ac, type: 2}

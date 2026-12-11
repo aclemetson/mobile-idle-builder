@@ -81,7 +81,7 @@ code { font-family: var(--f-mono); font-size: .92em; }
   <header>
     <div class="eyebrow">Quantum Foundry · economy · every world</div>
     <h1>Prestige Pacing</h1>
-    <p>Forty-two runs from the tutorial to Dyson Engineering, the Megastructure's research: Physics walls Oxygen to Silicon, the upgrade-gated Chemistry walls to ATP (each needs prestige shop levels before its research opens), then the upgrade-gated Biology, Metallurgy and Engineering walls. Deep Physics, an optional branch, is left out. Each run says where it prestiges and which ✦ upgrades the player owns at its start; everything else is calculated. Hours are active play with every building running; days add offline earnings between sessions. Yellow fields are editable and recalculate instantly.</p>
+    <p>Forty-two runs from the tutorial to Dyson Engineering, the Megastructure's research: Physics walls Oxygen to Silicon, the upgrade-gated Chemistry walls to ATP (each needs prestige shop levels before its research opens), then the upgrade-gated Biology and Engineering walls. Deep Physics, an optional branch, is left out. Each run says where it prestiges and which ✦ upgrades the player owns at its start; everything else is calculated. Hours are active play with every building running; days add offline earnings between sessions. Yellow fields are editable and recalculate instantly.</p>
   </header>
 
   <section class="stats" id="stats"></section>
@@ -168,11 +168,11 @@ function compute() {
     // World tracks: Physics nodes (r.world 1) take Fission Yield x Neutron Economy, Chemistry nodes (2) take
     // Spring Pressure (x SpringEff) x Catalysis.
     const wf = [1, (1 + 0.15 * fy) * (1 + 0.1 * ne), (1 + I.SpringEff * 0.2 * sp) * (1 + 0.15 * cat),
-                1 + 0.15 * gm, 1 + 0.15 * fh, 1 + 0.1 * pr];   // Biology, Metallurgy, Engineering tracks
+                1 + 0.15 * gm, (1 + 0.15 * fh) * (1 + 0.1 * pr), 1];   // Biology, Engineering (Furnace Heat x Precision), unused
     const k = RIDX[p.target] || 1;
     let spend = 0;
     UP.forEach((u, j) => { const prev = i ? S.plan[i - 1].levels[j] : 0; const top = CUM[j].length - 1; spend += CUM[j][Math.min(top, clampLv(lv[j]))] - CUM[j][Math.min(top, clampLv(prev))]; });
-    const N = p.mgr * (I.LiveBonuses ? (1 + 0.1 * al) * (1 + 0.1 * qy) : 1);
+    const N = p.mgr * (I.LiveBonuses ? (1 + 0.125 * al) * (1 + 0.125 * qy) : 1);
     const O = 1 - (I.Wired ? 0.05 * mr : 0);
     const roF = 1 - 0.05 * ro;
     let P = 0, Q = 0, gap = 0, gapNode = "", wait = 0, timer = 0, nw = 0, gated = false, locked = false;
@@ -229,7 +229,7 @@ function buildPlan() {
     <th class="grp sep" colspan="6">Time</th><th class="grp sep" colspan="4">Prestige</th><th class="grp sep" colspan="3">Days</th></tr><tr>
     <th>Run</th><th>Prestige after research</th>`;
   UP.forEach((u, j) => h += `<th class="num${j ? "" : " sep"}" title="${u.label}">${u.short}</th>`);
-  h += `<th class="num" title="Live income multiplier from managers on the 5 buildings. One 2x manager on one of 5 = 1.2x.">Mgr ×</th>
+  h += `<th class="num" title="Extra income multiplier. 1.0 everywhere: managers were retired in C1. A spare lever for what-if runs.">Extra ×</th>
     <th class="num sep" title="Active-play hours to earn every research up to the target">Active h</th>
     <th class="num" title="Same run in the pre-fix build: no research discounts, Assembly/Quantum idle-only">Pre-fix h</th>
     <th class="num">Longest gap (min)</th><th>Gap</th><th class="num">Avg min / unlock</th><th class="num" title="Waiting on a research timer with nothing left to earn">Timer wait h</th>
@@ -238,7 +238,7 @@ function buildPlan() {
   S.plan.forEach((p, i) => {
     h += `<tr><td class="num">${i + 1}</td><td><select id="t${i}" data-i="${i}" aria-label="Run ${i + 1} prestige target">${opts}</select></td>`;
     UP.forEach((u, j) => h += `<td class="num${j ? "" : " sep"}"><input type="number" id="l${i}_${j}" data-i="${i}" data-j="${j}" min="0" max="${u.costs.length}" step="1" aria-label="Run ${i + 1} ${u.label}"></td>`);
-    h += `<td class="num"><input type="number" id="m${i}" data-i="${i}" min="1" step="0.1" aria-label="Run ${i + 1} manager multiplier"></td>`;
+    h += `<td class="num"><input type="number" id="m${i}" data-i="${i}" min="1" step="0.1" aria-label="Run ${i + 1} extra income multiplier"></td>`;
     h += `<td class="num sep" id="c${i}P"></td><td class="num" id="c${i}Q"></td><td class="num" id="c${i}G"></td><td id="c${i}T"></td><td class="num" id="c${i}A"></td><td class="num" id="c${i}W"></td>
       <td class="num sep" id="c${i}N"></td><td class="num" id="c${i}X"></td><td class="num" id="c${i}M"></td><td class="num" id="c${i}B"></td>
       <td class="num sep" id="c${i}D"></td><td class="num" id="c${i}E"></td><td class="num" id="c${i}F"></td></tr>`;

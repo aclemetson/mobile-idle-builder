@@ -29,8 +29,8 @@ namespace MobileIdleBuilder
         private HUDBuildingInspectorSubController   _inspector;
         private HUDBannerController                 _banner;
         private PrestigeShopSubController           _prestigeShop;
-        private ManagersSubController               _managers;
         private EvolutionSubController              _evolution;
+        private CrewPanelSubController              _crew;
         private StatsSubController                  _stats;
         private EntropySurgeOfferController         _surgeOffer;
         private PlayerNamePromptController          _namePrompt;
@@ -55,6 +55,7 @@ namespace MobileIdleBuilder
         private EntityManager _em;
         private EntityQuery   _progressQuery;
         private EntityQuery   _prestigeQuery;
+        private EntityQuery   _moneyQuery;     // crew world money (C2b)
         private EntityQuery   _powerQuery;
         private EntityQuery   _inventoryQuery;
         private EntityQuery   _tutorialQuery;
@@ -64,7 +65,7 @@ namespace MobileIdleBuilder
         private VisualElement _recipePanel, _buildingsPanel, _codexPanel,
                               _researchPanel, _upgradesPanel, _prestigePanel,
                               _achievementsPanel, _tournamentPanel,
-                              _shopPanel, _settingsPanel, _rewardsPanel, _worldsPanel, _managersPanel, _megastructurePanel, _statsPanel, _evolutionPanel;
+                              _shopPanel, _settingsPanel, _rewardsPanel, _worldsPanel, _megastructurePanel, _statsPanel, _evolutionPanel, _crewPanel;
         private VisualElement[] _allPanels;
 
         // ---- Panel content ----
@@ -122,8 +123,8 @@ namespace MobileIdleBuilder
             if (_inspector != null) _inspector.Hidden += () => BuildingInspectorHidden?.Invoke();
             _banner      = GetComponent<HUDBannerController>();
             _prestigeShop = GetComponent<PrestigeShopSubController>();
-            _managers     = GetComponent<ManagersSubController>();
             _evolution    = GetComponent<EvolutionSubController>() ?? gameObject.AddComponent<EvolutionSubController>();
+            _crew         = GetComponent<CrewPanelSubController>() ?? gameObject.AddComponent<CrewPanelSubController>();
             _megastructure = GetComponent<MegastructureSubController>();
             _daily        = GetComponent<DailyEventsSubController>();
             // Added in code (not the scene) so the Free Rewards panel works without manual wiring.
@@ -200,8 +201,8 @@ namespace MobileIdleBuilder
             _inspector?.Init(root, placementController, this);
             _banner?.Init(root);
             _prestigeShop?.Init(root, this);
-            _managers?.Init(root, this);
             _evolution?.Init(root, this);
+            _crew?.Init(root, this);
             _stats?.Init(root, this);
             _megastructure?.Init(root, this);
             _daily?.Init(root, this);
@@ -284,6 +285,7 @@ namespace MobileIdleBuilder
             _em             = world.EntityManager;
             _progressQuery  = _em.CreateEntityQuery(ComponentType.ReadWrite<PlayerProgressData>());
             _prestigeQuery  = _em.CreateEntityQuery(ComponentType.ReadOnly<PrestigeData>());
+            _moneyQuery     = MoneyWallet.CreateQuery(_em);
             _powerQuery     = _em.CreateEntityQuery(ComponentType.ReadOnly<PowerGridState>());
             _inventoryQuery = _em.CreateEntityQuery(
                 ComponentType.ReadOnly<PlayerInventoryTag>(),
@@ -292,7 +294,7 @@ namespace MobileIdleBuilder
             _tutorialQuery  = _em.CreateEntityQuery(ComponentType.ReadOnly<TutorialStateData>());
             _ecsReady = true;
 
-            _statusBar?.SetECSContext(_em, _inventoryQuery, _progressQuery, _powerQuery);
+            _statusBar?.SetECSContext(_em, _inventoryQuery, _progressQuery, _powerQuery, _moneyQuery);
             _inspector?.SetECSContext(_em);
             _prestigeShop?.SetECSContext(_em);
             _worlds?.SetECSContext(_em);
@@ -353,8 +355,8 @@ namespace MobileIdleBuilder
             _codexPanel        = root.Q("codex-panel");
             _researchPanel     = root.Q("research-panel");
             _upgradesPanel     = root.Q("upgrades-panel");
-            _managersPanel     = root.Q("managers-panel");
             _evolutionPanel    = root.Q("evolution-panel");
+            _crewPanel         = root.Q("crew-panel");
             _statsPanel        = root.Q("stats-panel");
             _megastructurePanel = root.Q("megastructure-panel");
             _rewardsPanel      = root.Q("rewards-panel");
@@ -368,8 +370,8 @@ namespace MobileIdleBuilder
             _allPanels = new[]
             {
                 _recipePanel, _buildingsPanel, _codexPanel,
-                _researchPanel, _upgradesPanel, _managersPanel, _statsPanel, _megastructurePanel, _rewardsPanel, _achievementsPanel, _tournamentPanel, _prestigePanel,
-                _shopPanel, _settingsPanel, _worldsPanel, _evolutionPanel
+                _researchPanel, _upgradesPanel, _statsPanel, _megastructurePanel, _rewardsPanel, _achievementsPanel, _tournamentPanel, _prestigePanel,
+                _shopPanel, _settingsPanel, _worldsPanel, _evolutionPanel, _crewPanel
             };
 
             // Panel content
@@ -385,6 +387,7 @@ namespace MobileIdleBuilder
             _prestigeUi?.Initialize(root, this);   // summary, preview, Confirm
             _modeBars?.Initialize(root);   // placement / conveyor / deconstruct bars, confirm popup, output selector
             ConfirmPrompt.Init(root); // remove confirmations for buildings and belts
+            CrewAssignPicker.Init(root); // a crew slot's Assign: pick the worker
             SaveConflictPrompt.Init(root); // "Two saves found": this device vs the cloud save
             AccountSuspensionNotice.Attach(); // one-time "Account suspended" card (banned in Unity Cloud)
             CrystalWallet.Notice -= OnCrystalNotice; // economy.enabled: "Connect to spend crystals", refusals
@@ -410,8 +413,8 @@ namespace MobileIdleBuilder
             root.Q<Button>("btn-codex").clicked        += () => TryOpenPanel(OpenCodexPanel);
             root.Q<Button>("btn-research").clicked     += OpenResearchPanel;
             root.Q<Button>("btn-upgrades").clicked     += () => TryOpenPanel(OpenUpgradesPanel);
-            root.Q<Button>("btn-managers")?.RegisterCallback<ClickEvent>(_ => TryOpenPanel(OpenManagersPanel));
             root.Q<Button>("btn-evolution")?.RegisterCallback<ClickEvent>(_ => TryOpenPanel(OpenEvolutionPanel));
+            root.Q<Button>("btn-crew")?.RegisterCallback<ClickEvent>(_ => TryOpenPanel(OpenCrewPanel));
             root.Q<Button>("btn-stats")?.RegisterCallback<ClickEvent>(_ => TryOpenPanel(OpenStatsPanel));
             root.Q<Button>("btn-megastructure")?.RegisterCallback<ClickEvent>(_ => TryOpenPanel(OpenMegastructurePanel));
             // Free Rewards (rewarded ads) — nav button hidden by ApplyFeatureFlagGates when ads.enabled is off.
@@ -434,8 +437,8 @@ namespace MobileIdleBuilder
             root.Q<Button>("btn-close-codex").clicked        += () => SetElementVisible(_codexPanel,        false);
             root.Q<Button>("btn-close-research").clicked     += () => SetElementVisible(_researchPanel,     false);
             root.Q<Button>("btn-close-upgrades").clicked     += () => SetElementVisible(_upgradesPanel,     false);
-            root.Q<Button>("btn-close-managers")?.RegisterCallback<ClickEvent>(_ => SetElementVisible(_managersPanel, false));
             root.Q<Button>("btn-close-evolution")?.RegisterCallback<ClickEvent>(_ => SetElementVisible(_evolutionPanel, false));
+            root.Q<Button>("btn-close-crew")?.RegisterCallback<ClickEvent>(_ => SetElementVisible(_crewPanel, false));
             root.Q<Button>("btn-close-stats")?.RegisterCallback<ClickEvent>(_ => SetElementVisible(_statsPanel, false));
             root.Q<Button>("btn-close-megastructure")?.RegisterCallback<ClickEvent>(_ => SetElementVisible(_megastructurePanel, false));
             var btnCloseRewards = root.Q<Button>("btn-close-rewards");
@@ -514,18 +517,33 @@ namespace MobileIdleBuilder
             SetElementVisible(_upgradesPanel, true);
         }
 
-        private void OpenManagersPanel()
-        {
-            CloseAllPanels();
-            _managers?.Refresh();
-            SetElementVisible(_managersPanel, true);
-        }
-
         private void OpenEvolutionPanel()
         {
             CloseAllPanels();
             _evolution?.Refresh();
             SetElementVisible(_evolutionPanel, true);
+        }
+
+        private void OpenCrewPanel()
+        {
+            CloseAllPanels();
+            _crew?.Open();
+            SetElementVisible(_crewPanel, true);
+        }
+
+        /// <summary>
+        /// Crew panel, tapping a posted worker (C2d): closes the menus, pans the camera to the crew building anchored at
+        /// <paramref name="posKey"/> (x * 10000 + y) and opens its inspector.
+        /// </summary>
+        public void FocusCrewBuilding(int posKey)
+        {
+            var crew = CrewService.Instance;
+            if (crew == null || !crew.TryFindBuilding(posKey / 10000, posKey % 10000, out var found)) return;
+            CloseAllPanels();
+            var grid = FindAnyObjectByType<GridRenderer>();
+            float cs = grid != null ? grid.CellSize : 1f;
+            FindAnyObjectByType<CameraController>()?.PanTo(new Vector3((posKey / 10000) * cs, 0f, (posKey % 10000) * cs));
+            ShowBuildingInspector(found.Entity, crew.BuildingNameAt(posKey) ?? Loc.Ui("Building"));
         }
 
         private void OpenStatsPanel()
@@ -662,7 +680,10 @@ namespace MobileIdleBuilder
 
         private void OnBuildingPlaced(BuildingPlacementController.BuildingEntry entry)
         {
-            int rawCost = entry.building?.entropyCost ?? 0;
+            // Crew world: the building costs money (its moneyCost, else the entropy price converted), C2b.
+            bool crew = _ecsReady && MoneyWallet.IsLive(_moneyQuery);
+            long entropyRaw = entry.building?.entropyCost ?? 0;
+            int rawCost = crew ? (int)System.Math.Min(int.MaxValue, MoneyWallet.PlacementMoney(entry.building)) : (int)entropyRaw;
             if (rawCost <= 0 || !_ecsReady || _progressQuery.IsEmpty) return;
 
             float reduction = !_prestigeQuery.IsEmpty
@@ -673,8 +694,9 @@ namespace MobileIdleBuilder
             if (FreeHarvesters.TryUse(entry.building)) cost = 0;
 
             // The building is already placed when this event fires, so charge what the player has
-            // rather than refusing (refusing would make it free). See EntropyWallet.SpendUpTo.
-            EntropyWallet.SpendUpTo(_progressQuery, cost, rawCost);
+            // rather than refusing (refusing would make it free). See EntropyWallet.SpendUpTo; the currency is
+            // picked by MoneyWallet.ChargeUpTo.
+            MoneyWallet.ChargeUpTo(_progressQuery, _moneyQuery, cost, rawCost, moneyCost: crew ? cost : -1d);
         }
 
         // ============================================================
@@ -717,7 +739,7 @@ namespace MobileIdleBuilder
                 DialoguePlaying  = _dialogue != null && _dialogue.IsPlaying,
                 TestAdOpen       = _testAd != null && _testAd.IsOpen,
                 // The name card is a centred question card like ConfirmPrompt, so it shares that layer.
-                ConfirmOpen      = ConfirmPrompt.IsOpen || PlayerNamePromptController.IsOpen,
+                ConfirmOpen      = ConfirmPrompt.IsOpen || PlayerNamePromptController.IsOpen || CrewAssignPicker.IsOpen,
                 // The Cyclotron card is a centred modal like the Surge offer, so it shares that layer.
                 SurgeOfferOpen   = (_surgeOffer != null && _surgeOffer.IsOpen) || (_cyclotron != null && _cyclotron.IsOpen),
                 IdleReturnOpen   = _idleReturn != null && _idleReturn.IsOpen,
@@ -732,6 +754,7 @@ namespace MobileIdleBuilder
                 case BackNavigation.Layer.TestAd:        _testAd.Skip();                 break;
                 case BackNavigation.Layer.ConfirmPrompt:
                     if (ConfirmPrompt.IsOpen) ConfirmPrompt.CancelFromBack();
+                    else if (CrewAssignPicker.IsOpen) CrewAssignPicker.Close();
                     else _namePrompt?.CancelFromBack();
                     break;
                 case BackNavigation.Layer.SurgeOffer:
@@ -844,7 +867,7 @@ namespace MobileIdleBuilder
             menuOpen |= openPanel != null;
             MenuOpen = menuOpen || (_inspector != null && _inspector.IsOpen) || (_cyclotron != null && _cyclotron.IsOpen);
             PlayMenuSound(openPanel);
-            _drawer?.RefreshPanelDocking(DrawerIsOpen ? null : openPanel);
+            _drawer?.RefreshPanelDocking(DrawerIsOpen ? null : openPanel ?? _inspector?.OpenPanel);   // the building card too
             if (_banner == null) return;
             _banner.SetMenuOpen(menuOpen);
             _banner.RefreshNotificationClearance();

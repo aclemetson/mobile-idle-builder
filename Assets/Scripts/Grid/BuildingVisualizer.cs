@@ -75,7 +75,6 @@ namespace MobileIdleBuilder
         private static readonly Color InRangePreviewColor = new Color(0.35f, 1f, 0.75f);  // bright teal-green — inside a generator's radius during placement
         private static readonly Color EntropySinkFoam    = EntropySinkStructure.Ice; // Maxwell's Demon footprint outline (cool)
         private static readonly Color MoleculeTeal        = new Color(0.2f, 0.8f, 0.8f);   // Molecular Synthesizer base
-        private static readonly Color ForgeSteel          = new Color(0.45f, 0.45f, 0.48f);// Materials Forge furnace base
         private static readonly Color FabricatorViolet     = new Color(0.6f, 0.4f, 0.95f);  // Component Fabricator base
         private const float LowHoleScale = 0.55f; // holes on a low plinth, which has little face to fill
         /// <summary>
@@ -86,7 +85,8 @@ namespace MobileIdleBuilder
             isSink ? EntropySinkFoam : EnergyConstructStructure.Handles(kind) ? EnergyConstructStructure.SigilColor(kind) : kind switch
             {
                 BuildingStructureKind.MolecularSynthesizer   => MoleculeTeal,
-                BuildingStructureKind.MaterialsForge         => ForgeSteel,
+                BuildingStructureKind.MaterialsForge         => Color.white,   // baked colours; the tint multiplies
+                BuildingStructureKind.ScrewDrill             => Color.white,
                 BuildingStructureKind.ComponentFabricator    => FabricatorViolet,
                 _ when CrystalStructure.Handles(kind)        => CrystalStructure.BodyColor,
                 _ when BioOrganismStructure.Handles(kind)    => BioOrganismStructure.BodyColor,
@@ -243,6 +243,8 @@ namespace MobileIdleBuilder
                     bool  isCrystal    = CrystalStructure.Handles(styleKind);          // Chemistry's growing crystals
                     bool  isOrganism   = BioOrganismStructure.Handles(styleKind);      // Biology's living buildings
                     bool  isEnergy     = EnergyConstructStructure.Handles(styleKind);   // Physics energy constructs
+                    bool  isDrill      = styleKind == BuildingStructureKind.ScrewDrill; // Metallurgy's Metal Harvester
+                    bool  isCrewLook   = CrewBuildingStructure.Handles(styleKind);      // the crew world's Forge glow buildings
                     Color fieldColor   = DefaultCubeColor;
                     if (isCollector)
                     {
@@ -255,7 +257,11 @@ namespace MobileIdleBuilder
                         baseColor = isCollector ? fieldColor : EnergyConstructStructure.SigilColor(styleKind);
                         if (isCollector && FieldGenerator.GetFieldAt(x, y) == null) fieldPending = true;
                     }
-                    else if (isCrystal || isOrganism)
+                    else if (isCrewLook)
+                    {
+                        baseColor = Color.white; // colours are baked; the tint multiplies them
+                    }
+                    else if (isCrystal || isOrganism || isDrill)
                     {
                         baseColor = BaseColorFor(styleKind, isSink: false); // stone and tissue have their own colours
                         if (isCollector && FieldGenerator.GetFieldAt(x, y) == null) fieldPending = true;
@@ -280,7 +286,7 @@ namespace MobileIdleBuilder
                     }
                     else if (styleKind == BuildingStructureKind.MaterialsForge)
                     {
-                        baseColor = ForgeSteel; // steel furnace base
+                        baseColor = Color.white; // the forge's colours are baked; the tint multiplies them
                     }
                     else if (styleKind == BuildingStructureKind.ComponentFabricator)
                     {
@@ -327,6 +333,31 @@ namespace MobileIdleBuilder
                         cube.transform.localScale = Vector3.one * cs;
                         cube.AddComponent<BioOrganismStructure>().Initialize(ent, styleKind, fieldColor);
                         if (fieldPending) _pendingFieldColor[cell] = Time.time;
+                    }
+                    else if (isDrill)
+                    {
+                        // Metallurgy's screw drill on its ore seam: uniform cell scale, the hole glows in the ore's colour.
+                        cube.name = $"{styleKind}_{x}_{y}";
+                        cube.transform.localPosition = new Vector3(
+                            (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
+                        cube.transform.localScale = Vector3.one * cs;
+                        cube.AddComponent<MetalDrillStructure>().Initialize(ent, FieldGenerator.GetFieldAt(x, y));
+                        if (fieldPending) _pendingFieldColor[cell] = Time.time;
+                    }
+                    else if (isCrewLook)
+                    {
+                        // Crew world buildings: baked models in cells, centred on the footprint; a site rises as it is built.
+                        cube.transform.localPosition = new Vector3(
+                            (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
+                        cube.transform.localScale = Vector3.one * cs;
+                        if (cube.AddComponent<CrewBuildingStructure>().Initialize(ent, styleKind))
+                            cube.name = $"{styleKind}_{x}_{y}";
+                        else
+                        {
+                            // No mesh: back to the placeholder cube.
+                            cube.transform.localPosition = new Vector3((x + (fw - 1) * 0.5f) * cs, 0.5f, (y + (fh - 1) * 0.5f) * cs);
+                            cube.transform.localScale = new Vector3(cs * fw - gap, 1f, cs * fh - gap);
+                        }
                     }
                     else if (isEnergy)
                     {
@@ -375,7 +406,7 @@ namespace MobileIdleBuilder
                     // Bespoke producer structures (data-driven via BuildingVisualStyle). Each sits on the
                     // grid plane at uniform cell scale; their input/output holes are drawn in Pass 3 from
                     // PlacedPortData.
-                    if (isEnergy || isCrystal || isOrganism)
+                    if (isEnergy || isCrystal || isOrganism || isDrill || isCrewLook)
                     {
                         // built above
                     }
@@ -411,6 +442,9 @@ namespace MobileIdleBuilder
 
             // Pass 3: ground arrows and holes from the placed ports
             if (!_portQueryReady || _portQuery.IsEmpty) return;
+            // The crew world has no belts: workers carry everything, so a building's ports mean nothing to the player
+            // and it draws no arrows or holes (owner 2026-12-09).
+            if (!PortArrowRules.DrawsPorts(WorldRules.CurrentWorldId)) return;
 
             var entities = _portQuery.ToEntityArray(Allocator.Temp);
             float cs2        = gridRenderer.CellSize;
@@ -440,7 +474,11 @@ namespace MobileIdleBuilder
                 // Energy constructs, crystals and organisms have no solid faces to cut doors into: they get ground arrows.
                 bool drawHoles = hasStyle && !EnergyConstructStructure.Handles((BuildingStructureKind)styleId)
                                           && !CrystalStructure.Handles((BuildingStructureKind)styleId)
-                                          && !BioOrganismStructure.Handles((BuildingStructureKind)styleId);
+                                          && !BioOrganismStructure.Handles((BuildingStructureKind)styleId)
+                                          // Metallurgy's baked models have no flat faces for doors either.
+                                          && styleId != (int)BuildingStructureKind.MaterialsForge
+                                          && styleId != (int)BuildingStructureKind.ScrewDrill
+                                          && !CrewBuildingStructure.Handles((BuildingStructureKind)styleId);
 
                 for (int p = 0; p < ports.Length; p++)
                 {
@@ -551,6 +589,13 @@ namespace MobileIdleBuilder
                     if (crystal != null)
                     {
                         crystal.SetFieldColor(field.fieldColor);   // the stone keeps its own colour; only its light takes the field's
+                        _resolvedFieldBuffer.Add(cell);
+                        continue;
+                    }
+                    var drill = crystalHost != null ? crystalHost.GetComponent<MetalDrillStructure>() : null;
+                    if (drill != null)
+                    {
+                        drill.SetField(field);
                         _resolvedFieldBuffer.Add(cell);
                         continue;
                     }

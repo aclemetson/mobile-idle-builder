@@ -62,6 +62,10 @@ MonoBehaviour:
   fieldLayout: []
   world: world_biology
   entropyCost: 500000
+  moneyCost: 0
+  crewRole: 
+  baseOnly: 0
+  onePerWorld: 0
   baseMaxOutputItems: 20
   baseMaxInputItemsPerSlot: 0
   upgradeLevels:

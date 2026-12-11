@@ -74,7 +74,7 @@ namespace MobileIdleBuilder
                 bool any = false;
                 foreach (var def in PersistentUpgradeService.All)
                 {
-                    if (def.tier != tier) continue;
+                    if (def.tier != tier || !ShopTiers.Listed(def)) continue;
                     if (!any) { _list.Add(TierHeader(tier, tierOpen)); any = true; }
                     _list.Add(BuildRow(svc, def, heldPC, tierOpen));
                 }

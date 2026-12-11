@@ -134,7 +134,7 @@ namespace MobileIdleBuilder.Tests
             var em  = world.EntityManager;
             var sim = world.CreateSystemManaged<SimulationSystemGroup>();
             sim.AddSystemToUpdateList(world.CreateSystem<ConveyorSystem>());
-            sim.SortSystems();
+            TestSystemOrder.Apply(sim, typeof(ConveyorSystem));
 
             const int East = 1, South = 2, Thorium = 90, Alpha = 18;
             var b = em.CreateEntity();

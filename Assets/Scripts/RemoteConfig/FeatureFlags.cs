@@ -25,6 +25,7 @@ namespace MobileIdleBuilder
     {
         // ── Keys ──────────────────────────────────────────────────────────────
         public const string PveEnabledKey         = "pve.enabled";
+        public const string EngineeringEnabledKey = "engineering.enabled";
         public const string IapEnabledKey         = "iap.enabled";
         public const string EconomyEnabledKey     = "economy.enabled";
         public const string AdsEnabledKey         = "ads.enabled";
@@ -72,6 +73,9 @@ namespace MobileIdleBuilder
         // Off in QA builds (closed beta, #840): testers can't start any purchase, test purchases included, even when
         // the qa Remote Config fetch fails. Dev builds (internal IAP testing) and production default on.
         public const bool IapEnabledDefault         = !IsQaBuild;
+        // Engineering (the one crew world, tasks c13 and C2a). Hidden until the crew world lands for the soft launch;
+        // the development environment sets it true. Default off so a fetch failure never shows an unfinished world.
+        public const bool EngineeringEnabledDefault = false;
         // Server-held Crystals (docs/agents/tasks/feature-economy-crystals.md). Off = the save holds the balance (shipped behaviour).
         public const bool EconomyEnabledDefault     = false;
         public const bool AdsEnabledDefault         = true;  // rewarded-ad placements + Free Rewards panel
@@ -123,6 +127,7 @@ namespace MobileIdleBuilder
         {
             new FlagDef(PveEnabledKey,         FlagType.Bool),
             new FlagDef(IapEnabledKey,         FlagType.Bool),
+            new FlagDef(EngineeringEnabledKey, FlagType.Bool),
             new FlagDef(EconomyEnabledKey,     FlagType.Bool),
             new FlagDef(AdsEnabledKey,         FlagType.Bool),
             new FlagDef(AdsTestModeKey,        FlagType.Bool),
@@ -167,6 +172,27 @@ namespace MobileIdleBuilder
         // ── Typed accessors ───────────────────────────────────────────────────
         public static bool PveEnabled         => GetBool(PveEnabledKey,         PveEnabledDefault);
         public static bool IapEnabled         => GetBool(IapEnabledKey,         IapEnabledDefault);
+
+        /// <summary>Test hook: forces <see cref="EngineeringEnabled"/> (null = read the flag).</summary>
+        internal static bool? EngineeringEnabledOverride;
+
+        /// <summary>
+        /// The Engineering crew world is visible (see <see cref="WorldGate.IsHidden(string)"/>). The Unity Editor
+        /// always sees them, as if the flag were on, so the crew world can be built while every environment keeps
+        /// it off for devices (owner, 2026-12-08). Tests pin it with <see cref="EngineeringEnabledOverride"/>.
+        /// </summary>
+        public static bool EngineeringEnabled
+        {
+            get
+            {
+                if (EngineeringEnabledOverride.HasValue) return EngineeringEnabledOverride.Value;
+#if UNITY_EDITOR
+                return true;
+#else
+                return GetBool(EngineeringEnabledKey, EngineeringEnabledDefault);
+#endif
+            }
+        }
         public static bool EconomyEnabled     => GetBool(EconomyEnabledKey,     EconomyEnabledDefault);
         public static bool AdsEnabled         => GetBool(AdsEnabledKey,         AdsEnabledDefault);
 

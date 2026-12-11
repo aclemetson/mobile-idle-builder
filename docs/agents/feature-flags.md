@@ -4,7 +4,7 @@ Externally-controlled toggles that change behavior **without an app-store rebuil
 environment (dev vs prod). Use these to ship a feature hidden, kill a misbehaving system, or stage a
 rollout. Backed by **Unity Remote Config** (UGS) — the same ecosystem as Auth/Cloud Save, so no new vendor.
 
-> Verified against: `feature/feature-flags`, 2026-06-21; production builds + Prod Publish Version (#416) 2026-12-01; PvE tournaments (TournamentService) 2026-11-23; game-data publisher (#210), maintenance schedule (#224) and single UGS session (#209) 2026-11-26; qa environment (f6) 2026-12-02.
+> Verified against: `feature/feature-flags`, 2026-06-21; production builds + Prod Publish Version (#416) 2026-12-01; PvE tournaments (TournamentService) 2026-11-23; game-data publisher (#210), maintenance schedule (#224) and single UGS session (#209) 2026-11-26; qa environment (f6) 2026-12-02.; crew-world flag (c13) 2026-12-08. Managers removed (C1), 2026-12-08.
 
 ## How it works
 
@@ -47,6 +47,7 @@ rollout. Backed by **Unity Remote Config** (UGS) — the same ecosystem as Auth/
 | `pve.enabled` | bool | `true` | Weekly PvE tournaments (kill-switch, 2026-11-23). Off: the Tournament drawer button stays and its panel shows Disabled, headlined "Coming Soon" (2026-11-26: production keeps it off until PvE launches); `TournamentService` sends no snapshots and the panel fetches no status. Replaced `pvp.enabled` (the dead PvP stub). |
 | `iap.enabled` | bool | `true` (`false` in QA builds, #840) | `IAPService.Start` skips store init (purchases impossible); premium shop hides the Crystals tab. Other shop tabs (spend owned crystals) stay. |
 | `economy.enabled` | bool | `false` | Server-held Crystals (`CrystalWallet`, `docs/agents/tasks/feature-economy-crystals.md`): on, the Cloud Save `crystal_ledger` holds the balance (Cloud Code writes it) and `SaveData.paidCurrency` is a display cache; the first call per player migrates the save balance once. Off = the save is the balance (shipped behaviour). Setup: `docs/runbooks/economy-setup.md` |
+| `engineering.enabled` | bool | `false` | Engineering (the one crew world since C2a, 2026-12-08: ore to the Dyson Sphere; `docs/agents/tasks/c13-hide-crew-worlds.md`). Off: `WorldGate.IsHidden` (via `WorldGate.IsCrewWorld`) hides the world: `WorldTasks.All`/`For` leave out its delivery set (no Biology "Path to Engineering" strip, no credit, no unlock), `WorldService.UnlockWorld`/`SwitchTo` refuse it, and the Worlds panel, Research tabs/list, Statistics tabs and prestige-shop tracks (`furnace_heat`, `precision`) skip it. No save change; a save already in a hidden world logs one Warning. **The Unity Editor always reads it as on** (`#if UNITY_EDITOR` in `FeatureFlags.EngineeringEnabled`), so the crew world can be built while devices stay off. Dashboard: `false` in every environment until the crew world ships (2026-12-08) |
 | `ads.enabled` | bool | `true` | `AdService.Start` skips ad-provider init; HUD hides `btn-rewards` (the tile also waits for the first prestige, `HUDController.RewardsVisible`, 2026-12-01: the tutorial run has no ads); the idle-return "Double" button is suppressed. The full reward/limit flow ships, but ads run on `MockAdProvider` until the LevelPlay SDK is wired (see `docs/runbooks/levelplay-ads-setup.md`). |
 | `ads.test_mode` | bool | `true` | **Dev and QA builds only** (`FeatureFlags.IsTestBuild`: Editor, `DEV_ENVIRONMENT` or `QA_ENVIRONMENT`; production builds ignore the key). On: `AdService.CreateProvider` picks `TestAdProvider`, so no ad network runs and Watch opens the "Test Ad" card (`TestAdOverlayController`, `test-ad-modal` in `GameHUD.uxml`): Finish grants the reward, Skip/back grants nothing. Read once at startup, so a change applies on the next launch. Set `true` in the development environment; never create it in production. |
 | `cloudsave.enabled` | bool | `true` | `SaveManager` skips cloud data sync (local-only). **UGS still initializes** so Remote Config can load — this gates save sync, not auth. |
@@ -160,7 +161,6 @@ Candidates surfaced by the codebase audit — add when the feature lands:
 
 - `events.enabled` / seasonal content — extends `DailyEventService`.
 - `megastructure.enabled`, `multisite.enabled`, `achievements.enabled` — kill-switches for shipped systems.
-- `managers.rarity.enabled` — gacha/rarity layer over `ManagerService`.
 - Tournament expansion behind sub-flags: friend leaderboards, spectating.
 - **Tuning** (use `GetFloat`/`GetInt`): `idle.collectionRate`, `idle.capSeconds`, `prestige.base`, IAP tier
   values — would read remote overrides against `GameConfigSO` / `PremiumShopCalculator` defaults.

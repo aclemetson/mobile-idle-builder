@@ -28,12 +28,15 @@ MonoBehaviour:
   halfLifeNote: 
   isFissile: 0
   isHarvested: 1
-  world: world_metallurgy
+  world: world_engineering
   fieldType: Ore
   isSecondaryParticle: 0
   particleUses: 0
   codexEntry: Iron ore. Roasted, then reduced with carbon into steel.
   codexUnlocked: 0
   baseSellValue: 3480000
+  moneyValue: 34.8
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

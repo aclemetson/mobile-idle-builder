@@ -19,13 +19,13 @@ MonoBehaviour:
   tier: 4
   category: 6
   inputs:
-  - item: {fileID: 11400000, guid: 6d1a01fd29cd2544086df1cd0c88ccda, type: 2}
-    quantity: 4
+  - item: {fileID: 11400000, guid: d6ce76d4b151ebb4380613cbbc11a559, type: 2}
+    quantity: 1
   neutronAdjustment: []
   outputItem: {fileID: 11400000, guid: e1f450e49f29d4345adf780f9cd764d9, type: 2}
   outputQuantity: 1
   byproducts: []
-  baseCraftTime: 600
+  baseCraftTime: 300
   manualCraftTime: 0
   collectorSeconds: 0
   atpPerMinute: 0
@@ -34,10 +34,13 @@ MonoBehaviour:
   evolveGenerations: 0
   stackOf: 
   minStack: 1
+  crewRole: forger
+  crewPower: 1
+  crewHotInput: 0
   powerCostIsDynamic: 0
   fixedPowerCostEV: 0
   validBuildings:
-  - {fileID: 11400000, guid: d204cf5b07a4a09479660d498daf5e79, type: 2}
+  - {fileID: 11400000, guid: 3d37cfea8bc37024187a6a3b7433a75e, type: 2}
   canCraftManually: 0
   knownFromStart: 0
   requiredResearch: {fileID: 11400000, guid: 2241ab6a31db69c4c8406bb90be00668, type: 2}

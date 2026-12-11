@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56e70ad6e391dc549863f3024a35ad89, type: 3}
+  m_Name: preventive_maintenance_3
+  m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ResearchSO
+  id: preventive_maintenance_3
+  displayName: Preventive Maintenance III
+  description: 'Buildings in the crew world wear 60% slower (all steps together,
+    not compounded): less upkeep for your builders on Maintain.'
+  icon: {fileID: 0}
+  branch: 2
+  prerequisites:
+  - {fileID: 11400000, guid: 2241ab6a31db69c4c8406bb90be00668, type: 2}
+  - {fileID: 11400000, guid: 583029f1f16325c40aceea7fb9d85961, type: 2}
+  depthInTree: 10
+  block: metallurgy_advanced
+  treeX: -1
+  treeY: -1
+  requiredWorld: 
+  world: world_engineering
+  track: 1
+  requiredUpgrades: []
+  costBaseCurrency: 2000000000
+  costPrestigeCurrency: 0
+  moneyCost: 20000
+  durationSeconds: 1521
+  fieldCooldownMult: 1
+  effects:
+  - type: 12
+    value: 0.2
+  deliveries: []
+  introDialogueId: 
+  unlocksItems: []
+  unlocksRecipes: []
+  unlocksBuildings: []
+  unlocksGridExpansion: 0
+  unlocksResearch: []
+  resetsOnPrestige: 1
+  codexEntry: 

@@ -41,7 +41,7 @@ namespace MobileIdleBuilder.Editor
         private static readonly string[] ItemCategoryOptions =
             { "RawResource", "Nucleon", "Element", "Isotope", "Molecule", "Alloy", "Component", "Particle", "Megastructure" };
         private static readonly string[] RecipeCategoryOptions =
-            { "Quark", "Lepton", "Nucleon", "Element", "Isotope", "Molecule", "Alloy", "Component", "Fusion", "Fission" };
+            { "Quark", "Lepton", "Nucleon", "Element", "Isotope", "Molecule", "Alloy", "Component", "Fusion", "Fission", "Particle" };
         private static readonly string[] BuildingCategoryOptions =
             { "Core", "Transient", "Power", "Megastructure" };
         private static readonly string[] PlacementRuleOptions =

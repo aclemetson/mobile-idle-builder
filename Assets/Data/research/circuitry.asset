@@ -17,8 +17,9 @@ MonoBehaviour:
   description: 'Circuitry: Circuit Board, Quantum Processor.'
   icon: {fileID: 0}
   branch: 3
-  prerequisites: []
-  depthInTree: 3
+  prerequisites:
+  - {fileID: 11400000, guid: 82a63f39ed765ee46b77823300765c11, type: 2}
+  depthInTree: 12
   block: engineering_components
   treeX: -1
   treeY: -1
@@ -28,10 +29,13 @@ MonoBehaviour:
   requiredUpgrades: []
   costBaseCurrency: 97300000000
   costPrestigeCurrency: 0
+  moneyCost: 973000
   durationSeconds: 3600
   fieldCooldownMult: 1
   effects: []
-  deliveries: []
+  deliveries:
+  - item: {fileID: 11400000, guid: baa79aaa0a014ce4189cb696387a0deb, type: 2}
+    quantity: 4
   introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: 831ecb6dd3715254da42c4a63fcfeab8, type: 2}
@@ -40,7 +44,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a6e88dee5de92e14a911e898de736c4e, type: 2}
   - {fileID: 11400000, guid: 8c972c0a88d236b4ea382476b5fddcda, type: 2}
   unlocksBuildings:
-  - {fileID: 11400000, guid: 843d72e51b7c3cd45b63328eecb849aa, type: 2}
+  - {fileID: 11400000, guid: ec5c986daf7a5b2499c827d11a5303be, type: 2}
+  - {fileID: 11400000, guid: 881ebf6d5b4bd21408eb5d008ebb4704, type: 2}
   unlocksGridExpansion: 0
   unlocksResearch:
   - {fileID: 11400000, guid: 9f39951201fa4d244bc4bb3e898c2a45, type: 2}

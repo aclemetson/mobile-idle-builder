@@ -127,6 +127,11 @@ namespace MobileIdleBuilder
             int index = IndexOf(worldId);
             var world = GetWorld(index);
             if (world == null || IsUnlocked(index)) return false;
+            if (WorldGate.IsHidden(world.id))
+            {
+                GameLogger.Info($"[WorldService] World '{world.id}' is hidden (engineering.enabled is off): not unlocking.");
+                return false;
+            }
 
             var save = SaveManager.Instance?.Current;
             if (save == null) return false;
@@ -176,6 +181,11 @@ namespace MobileIdleBuilder
             if (save == null) return false;
             var world = GetWorld(index);
             if (world == null || !IsUnlocked(index)) return false;
+            if (WorldGate.IsHidden(world.id))
+            {
+                GameLogger.Info($"[WorldService] World '{world.id}' is hidden (engineering.enabled is off): not switching.");
+                return false;
+            }
             if (index == save.currentRun.activeWorldIndex) return false;
 
             var siteSvc = SiteService.Instance;

@@ -16,19 +16,20 @@ MonoBehaviour:
   displayName: Grid Expansion IV
   description: Build on the whole 22x22 map of this world.
   icon: {fileID: 0}
-  branch: 3
+  branch: 2
   prerequisites:
   - {fileID: 11400000, guid: c65d3a574369e884a8f90fd2de52886e, type: 2}
   depthInTree: 7
-  block: engineering_components
+  block: metallurgy_ores
   treeX: -1
   treeY: -1
   requiredWorld: 
   world: world_engineering
   track: 1
   requiredUpgrades: []
-  costBaseCurrency: 800000000000
+  costBaseCurrency: 48000000000
   costPrestigeCurrency: 0
+  moneyCost: 480000
   durationSeconds: 1977
   fieldCooldownMult: 1
   effects:

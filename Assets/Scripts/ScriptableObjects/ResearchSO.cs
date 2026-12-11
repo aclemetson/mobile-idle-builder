@@ -49,6 +49,7 @@ namespace MobileIdleBuilder
         [Header("Cost")]
         public long costBaseCurrency;       // long: late research costs pass 2^31 under the derived economy
         public int costPrestigeCurrency;    // 0 for most research
+        public long moneyCost;              // $ in the crew world (cost / crew_money_scale, scripts/crew_money.py); 0 elsewhere
 
         [Header("Timer")]
         public int durationSeconds;         // research time in seconds; 0 = instant unlock

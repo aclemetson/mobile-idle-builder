@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: 'Ore reaches the Demon. Next, Roasting opens the Materials Forge: two hematite
-      make iron oxide, and iron oxide with coal makes steel.'
+    text: Well done. The Roaster makes iron oxide; pig iron, steel and one day a
+      Dyson Sphere come after it. New things get a short note the first time you
+      meet them.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

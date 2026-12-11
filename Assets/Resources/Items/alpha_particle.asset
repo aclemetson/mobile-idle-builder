@@ -37,5 +37,8 @@ MonoBehaviour:
     buildings and used as a secondary energy currency.'
   codexUnlocked: 0
   baseSellValue: 10
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

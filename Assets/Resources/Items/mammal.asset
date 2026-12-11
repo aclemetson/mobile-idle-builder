@@ -36,5 +36,8 @@ MonoBehaviour:
     than coming from the reptiles alive today; this climb keeps it to one line.
   codexUnlocked: 0
   baseSellValue: 276000000
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

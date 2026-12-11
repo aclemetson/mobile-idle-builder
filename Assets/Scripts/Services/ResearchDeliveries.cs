@@ -8,7 +8,8 @@ namespace MobileIdleBuilder
     /// Research deliveries (Physics lattice L5, owner 2026-12-05): some research also needs a pack of side elements
     /// delivered to Maxwell's Demon before it can start (<see cref="ResearchSO.deliveries"/>; scripts/physics_lattice_l5.py).
     /// Pure rules over <see cref="SaveData.researchDeliveryKeys"/> / <c>researchDeliveryValues</c>, which survive prestige
-    /// like the world delivery tasks, so a pack is delivered once per save (Ascension starts them over).
+    /// like the world delivery tasks, so a pack is delivered once per save (Ascension starts them over). The crew world's research
+    /// goods (C5b, hauled to the lab) are the exception: that research is run-scoped, so <see cref="ResetCrew"/> clears them on prestige.
     /// <list type="bullet">
     /// <item>An item counts toward the first research, in data order, that is not researched, still needs it and
     /// belongs to the world the Demon is in. Anything past the quantity is ignored (it still sold for entropy).</item>
@@ -87,7 +88,10 @@ namespace MobileIdleBuilder
             return need <= 0 ? 1f : (float)have / need;
         }
 
-        /// <summary>"Deliver to the Demon: Lithium 3/20, Boron 0/20" while a delivery is missing, else null.</summary>
+        /// <summary>
+        /// "Deliver to the Demon: Lithium 3/20, Boron 0/20" while a delivery is missing, else null. A crew research's goods go to the lab
+        /// instead (C5b): "Deliver to the lab: Hematite 40/168".
+        /// </summary>
         public static string LockText(SaveData save, ResearchSO r)
         {
             if (IsDone(save, r)) return null;
@@ -98,7 +102,8 @@ namespace MobileIdleBuilder
                 int req = Required(r, d.item.itemId);
                 parts.Add($"{d.item.DisplayName} {Math.Min(req, Delivered(save, r, d.item.itemId))}/{req}");
             }
-            return Loc.Ui("Deliver to the Demon: {0}", string.Join(", ", parts));
+            return ResearchService.IsCrewResearch(r) ? Loc.Ui("Deliver to the lab: {0}", string.Join(", ", parts))
+                                                     : Loc.Ui("Deliver to the Demon: {0}", string.Join(", ", parts));
         }
 
         static bool InWorld(ResearchSO r, string worldId)
@@ -149,6 +154,29 @@ namespace MobileIdleBuilder
         {
             var ids = save?.unlockedResearch;
             return id => ids != null && ids.Contains(id);
+        }
+
+        /// <summary>
+        /// A prestige starts the crew world's research over (it is run-scoped, like its money), so the goods hauled toward it start over
+        /// too (C5b). Only crew research is touched: the Physics packs keep their progress, as they always have. Returns how many entries went.
+        /// </summary>
+        public static int ResetCrew(SaveData save)
+        {
+            if (save?.researchDeliveryKeys == null || save.researchDeliveryKeys.Count == 0) return 0;
+            var crew = new HashSet<string>();
+            foreach (var r in All) if (r != null && ResearchService.IsCrewResearch(r)) crew.Add(r.id);
+            int removed = 0;
+            for (int i = save.researchDeliveryKeys.Count - 1; i >= 0; i--)
+            {
+                string key = save.researchDeliveryKeys[i] ?? "";
+                int bar = key.LastIndexOf('|');
+                if (bar < 0 || !crew.Contains(key.Substring(0, bar))) continue;
+                save.researchDeliveryKeys.RemoveAt(i);
+                if (save.researchDeliveryValues != null && i < save.researchDeliveryValues.Count) save.researchDeliveryValues.RemoveAt(i);
+                removed++;
+            }
+            if (removed > 0) Revision++;
+            return removed;
         }
 
         /// <summary>Dev / tests: marks <paramref name="r"/>'s pack delivered.</summary>

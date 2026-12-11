@@ -8,6 +8,10 @@ user saved on the Item Timeline page (read it with ArtifactData into that file f
 come from scripts/economy_plan.py, the same model the page shows. Everything this writes is marked
 "planned": true so scripts/rebalance_curve.py leaves it alone.
 
+HISTORY: this is a one-shot migration that ran in 2026-11-23 and must not be re-run. On 2026-12-08 (C2a) Metallurgy
+and Engineering became one world, Engineering; the ids below were renamed to match, so the later phases no longer
+reproduce game_data.json (site_assembly, tutorial_engineering and the old Path to Engineering were removed by hand).
+
 Phase 1 (Physics): fusion climbs to Manganese; Uranium is mined and walked down by decay and spallation to
 Iron, which joins Manganese and Cobalt; transuranics move to Deep Physics. See docs/agents/elements-and-isotopes.md.
 """
@@ -720,7 +724,7 @@ METAL_CODEX = {
     "copper_wire": "Drawn copper, the conductor of every circuit.",
 }
 METAL_TASKS = {
-    "world": "world_metallurgy", "deliver_in": "world_biology", "display_name": "Path to Metallurgy",
+    "world": "world_engineering", "deliver_in": "world_biology", "display_name": "Path to Metallurgy",
     "stages": [
         {"id": "metal_task_1", "display_name": "Building Blocks", "description": "Life is built from proteins, sugars and membranes. Send them to Maxwell's Demon.",
          "items": [{"item": "protein", "quantity": 200}, {"item": "carbohydrate", "quantity": 200}, {"item": "lipid_membrane", "quantity": 150}], "dialogue": ""},
@@ -732,7 +736,7 @@ METAL_TASKS = {
          "items": [{"item": "ecosystem", "quantity": 1}], "dialogue": ""},
     ]}
 MET_DIALOGUES = [
-    {"id": "intro_world_metallurgy", "lines": [
+    {"id": "intro_world_engineering", "lines": [
         {"speaker_name": "The Architect", "text": "Life is complete, and it needs tools. Deep in the crust the elements you forged lie as ores: iron in hematite, copper in chalcopyrite, aluminium in bauxite, titanium in rutile.", "portrait_path": "TODO", "pause_game": True, "highlight_target": "", "action": ""},
         {"speaker_name": "The Architect", "text": "Metallurgy is open. Travel there from the Worlds panel. Smelt ores into steel and alloys, and the alloys into the materials a megastructure needs.", "portrait_path": "TODO", "pause_game": False, "highlight_target": "", "action": ""}]},
     {"id": "met_tut_welcome", "lines": [
@@ -749,7 +753,7 @@ MET_DIALOGUES = [
 
 def phase3(gd_json, apply):
     plan = ep.build(ep.load())
-    rows = {r["id"]: r for r in plan["proposal"] if r["world"] in ("world_biology", "world_metallurgy") and r.get("d") is not None}
+    rows = {r["id"]: r for r in plan["proposal"] if r["world"] in ("world_biology", "world_engineering") and r.get("d") is not None}
     prices = {r["id"]: r for r in plan["proposal"] if r.get("value") is not None}
     items = {i["id"]: i for i in gd_json["items"]}
     recipes = {r["id"]: r for r in gd_json["recipes"]}
@@ -768,7 +772,7 @@ def phase3(gd_json, apply):
         world = r["world"]
         if iid in items:
             updates[iid] = {"base_sell_value": float(r["value"]), "planned": True, "world": world}
-            if world == "world_metallurgy" and iid == "silica":
+            if world == "world_engineering" and iid == "silica":
                 updates[iid].update({"is_harvested": True, "field_type": "Ore"})
             continue
         name, symbol, cat, raw = METAL_ITEMS[iid]
@@ -802,7 +806,7 @@ def phase3(gd_json, apply):
         else:
             rid = iid
             building = bio_building.get(iid) if r["world"] == "world_biology" else forge
-            body = {"display_name": r["name"], "tier": 4, "category": "Alloy" if r["world"] == "world_metallurgy" else "Molecule",
+            body = {"display_name": r["name"], "tier": 4, "category": "Alloy" if r["world"] == "world_engineering" else "Molecule",
                     "inputs": ins, "neutron_adjustment": [], "output_item": iid, "output_quantity": int(r.get("outQ") or 1),
                     "byproducts": [], "base_craft_time": float(r["craft"]), "manual_craft_time": 0.0,
                     "power_cost_is_dynamic": False, "fixed_power_cost_ev": 0.0, "valid_buildings": [building],
@@ -853,9 +857,9 @@ def phase3(gd_json, apply):
                  "resets_on_prestige": True, "codex_entry": base.get("codex_entry") or name,
                  "icon_path": base.get("icon_path") or "TODO",
                  "block": (BIO_PHASE_BLOCK if bio else METAL_PHASE_BLOCK)[ph],
-                 "world": "world_biology" if bio else "world_metallurgy", "planned": True}
+                 "world": "world_biology" if bio else "world_engineering", "planned": True}
             if not bio:
-                e["required_world"] = "world_metallurgy"
+                e["required_world"] = "world_engineering"
             elif base.get("required_world"):
                 e["required_world"] = base["required_world"]
             if node == "biology_lab":
@@ -929,10 +933,10 @@ def finish_phase3(plan, entries):
         if (r.get("unlocks_research") or []) != children[r["id"]]:
             gd.update("research", r["id"], unlocks_research=children[r["id"]])
     # buildings: Metallurgy's two move worlds; Biology and Metallurgy run without power (generators are Physics-only)
-    gd.update("buildings", "metal_harvester", world="world_metallurgy", compatible_fields=["Ore"],
+    gd.update("buildings", "metal_harvester", world="world_engineering", compatible_fields=["Ore"],
               required_research="ore_prospecting", requires_power=False,
               supported_recipes=[r["id"] for r in recipes if "metal_harvester" in (r.get("valid_buildings") or [])])
-    gd.update("buildings", "materials_forge", world="world_metallurgy", required_research="roasting", requires_power=False,
+    gd.update("buildings", "materials_forge", world="world_engineering", required_research="roasting", requires_power=False,
               supported_recipes=[r["id"] for r in recipes if "materials_forge" in (r.get("valid_buildings") or [])])
     for bid in ("organic_harvester", "biosynthesizer", "cell_assembler", "tissue_culture", "bioreactor"):
         gd.update("buildings", bid, requires_power=False,
@@ -958,7 +962,7 @@ def finish_phase3(plan, entries):
     for fid, (name, drop, colour, codex) in ORE_FIELDS.items():
         node = node_of_field[fid]
         base_cost = 1000 if node == "ore_prospecting" else int(ep.nice(costs[node] * 0.02))
-        f = {"id": fid, "display_name": name, "field_type": "Ore", "world": "world_metallurgy",
+        f = {"id": fid, "display_name": name, "field_type": "Ore", "world": "world_engineering",
              "drops": [{"item": drop, "weight": 1.0}], "tap_cooldown_seconds": 3.0, "field_color": colour,
              "field_icon_path": "TODO", "purchase_research": node, "purchase_cost_base": base_cost,
              "purchase_cost_multiplier": 2.0, "purchase_group_size": 1, "codex_entry": codex, "planned": True}
@@ -975,14 +979,14 @@ def finish_phase3(plan, entries):
         "field_overrides": [{"field": "quark_field", "density_multiplier": 0.0}, {"field": "electron_field", "density_multiplier": 0.0}]
                            + [{"field": f, "density_multiplier": 0.0} for f in ORE_FIELDS]})
     gd.insert_after("worlds", "world_biology", {
-        "id": "world_metallurgy", "display_name": "Metallurgy", "unlock_cost": 0,
+        "id": "world_engineering", "display_name": "Metallurgy", "unlock_cost": 0,
         "_note_gate": "Item Timeline phase 3 (2026-11-23): delivery stages made in Biology (more_world_tasks) unlock it.",
         "prereq_unlock_ids": [], "unlock_by_tasks": True, "site_ids": ["site_foundry"],
         "theme": {"background_color": "#170f0a", "tile_color": "#33231a", "field_tint": "#ffd2a8"}})
     # Metallurgy's tutorial and dialogues
     grant = int(ep.nice(costs["ore_prospecting"] + 1000 + 2 * float(gd.get("buildings", "metal_harvester").get("entropy_cost") or 0) + 50000))
     gd.insert_after("world_tutorials", "tutorial_chemistry", {
-        "id": "tutorial_metallurgy", "world": "world_metallurgy", "completion_message": "Metallurgy tutorial complete. The foundry is yours.",
+        "id": "tutorial_metallurgy", "world": "world_engineering", "completion_message": "Metallurgy tutorial complete. The foundry is yours.",
         "steps": [
             {"id": "met_welcome", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "met_tut_welcome"}},
             {"id": "met_grant", "hint": "", "advance_condition": {"type": "Auto"}, "on_enter": {}, "reward_entropy": grant},
@@ -1054,7 +1058,7 @@ P4_BLOCK_TEXT = {
 }
 REMOVED_RESEARCH_P4 = {"component_engineering": "circuitry", "megastructure_theory": "dyson_engineering"}
 ENG_TASKS = {
-    "world": "world_engineering", "deliver_in": "world_metallurgy", "display_name": "Path to Engineering",
+    "world": "world_engineering", "deliver_in": "world_engineering", "display_name": "Path to Engineering",
     "stages": [
         {"id": "eng_task_1", "display_name": "Structural Steel", "description": "Every machine starts as steel. Send it to Maxwell's Demon.",
          "items": [{"item": "steel", "quantity": 300}], "dialogue": ""},
@@ -1200,7 +1204,7 @@ def finish_phase4(plan, entries):
         "id": "site_assembly", "display_name": "Assembly Bay", "unlock_cost": 0,
         "_note_eng": "First Engineering-world site (Item Timeline phase 4, 2026-11-23). No fields: every part is built from other worlds' materials carried in the inventory.",
         "field_overrides": [{"field": "quark_field", "density_multiplier": 0.0}, {"field": "electron_field", "density_multiplier": 0.0}]})
-    gd.insert_after("worlds", "world_metallurgy", {
+    gd.insert_after("worlds", "world_engineering", {
         "id": "world_engineering", "display_name": "Engineering", "unlock_cost": 0,
         "_note_gate": "Item Timeline phase 4 (2026-11-23): delivery stages made in Metallurgy (more_world_tasks) unlock it.",
         "prereq_unlock_ids": [], "unlock_by_tasks": True, "site_ids": ["site_assembly"],

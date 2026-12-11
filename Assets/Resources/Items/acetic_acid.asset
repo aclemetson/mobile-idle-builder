@@ -35,5 +35,8 @@ MonoBehaviour:
   codexEntry: 'CH3COOH: vinegar, and the two-carbon unit cells build fats from.'
   codexUnlocked: 0
   baseSellValue: 6700
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

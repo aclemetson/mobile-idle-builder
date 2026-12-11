@@ -10,3 +10,4 @@
 - A new Biology tutorial walks you through your first Glycoprotein.
 - The game is now in Spanish. Pick it in Settings under Language.
 - Large factories with lots of belts run faster.
+- Managers have retired. Every ✦ you spent on them has been refunded.

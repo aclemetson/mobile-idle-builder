@@ -188,6 +188,7 @@ namespace MobileIdleBuilder
             if (bridge != null && bridge.IsLoaded)
             {
                 ApplyEntropyToECS(result.EntropyEarned);
+                bridge.AddMoney(result.MoneyEarned, result.LifetimeExtra);   // crew world (C9); lifetime counts gross (C10b)
                 bridge.AddInventoryItems(result.ItemsEarned);
                 LastTimeWarpTaskItems = OfflineCollectionService.CreditDemonDeliveries(save, result, "time warp (shop)");
             }

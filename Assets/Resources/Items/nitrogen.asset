@@ -36,5 +36,8 @@ MonoBehaviour:
     \u2014 the Haber process that synthesises ammonia from it feeds half of humanity."
   codexUnlocked: 0
   baseSellValue: 561
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

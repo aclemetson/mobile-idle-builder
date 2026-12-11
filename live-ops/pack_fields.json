@@ -12,9 +12,7 @@
     "upgrade_levels": "level",
     "input_upgrade_levels": "level",
     "storage_upgrade_levels": "level",
-    "stack_efficiency_levels": "level",
-    "star_bonus_values": "#",
-    "star_costs": "#"
+    "stack_efficiency_levels": "level"
   },
   "sections": {
     "game_config": {
@@ -108,14 +106,6 @@
     "worlds": {
       "paths": {
         "unlock_cost": { "int": true }
-      }
-    },
-    "managers": {
-      "paths": {
-        "bonus_value": { "positive": true },
-        "hire_cost_prestige": { "int": true, "positive": true },
-        "star_bonus_values[]": { "positive": true },
-        "star_costs[]": { "int": true }
       }
     },
     "megastructure": {

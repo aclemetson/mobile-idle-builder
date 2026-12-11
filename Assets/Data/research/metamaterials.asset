@@ -23,8 +23,8 @@ MonoBehaviour:
   block: metallurgy_advanced
   treeX: -1
   treeY: -1
-  requiredWorld: world_metallurgy
-  world: world_metallurgy
+  requiredWorld: world_engineering
+  world: world_engineering
   track: 0
   requiredUpgrades:
   - upgradeId: furnace_heat
@@ -33,10 +33,13 @@ MonoBehaviour:
     level: 1
   costBaseCurrency: 36600000000
   costPrestigeCurrency: 0
+  moneyCost: 366000
   durationSeconds: 2400
   fieldCooldownMult: 1
   effects: []
-  deliveries: []
+  deliveries:
+  - item: {fileID: 11400000, guid: 4961c6c0e8079244ebf14e548d2f054f, type: 2}
+    quantity: 7
   introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: baa79aaa0a014ce4189cb696387a0deb, type: 2}
@@ -44,6 +47,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 2a9cbaca2f12ce249acb2300ace3a5e3, type: 2}
   unlocksBuildings: []
   unlocksGridExpansion: 0
-  unlocksResearch: []
+  unlocksResearch:
+  - {fileID: 11400000, guid: 407758744366c814d991e87b6a1dd0c1, type: 2}
   resetsOnPrestige: 1
   codexEntry: Metamaterials

@@ -40,6 +40,9 @@ MonoBehaviour:
   evolveGenerations: 0
   stackOf: capture_aluminum
   minStack: 3
+  crewRole: 
+  crewPower: 0
+  crewHotInput: 0
   powerCostIsDynamic: 0
   fixedPowerCostEV: 65
   validBuildings:

@@ -35,5 +35,8 @@ MonoBehaviour:
   codexEntry: 'C2H2: a triple-bonded fuel that burns hot enough to weld.'
   codexUnlocked: 0
   baseSellValue: 5380
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

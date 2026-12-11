@@ -39,6 +39,26 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>
+        /// $ spent on a building in the crew world (C2b): its money placement price with the prestige cost reduction, plus
+        /// every upgrade bought, each converted from its entropy price (cost / crew_money_scale).
+        /// </summary>
+        public static long MoneySpent(BuildingSO so, int speedLevel, int storageLevel, int inputLevel, float costReduction)
+        {
+            if (so == null) return 0;
+            long spent = EntropyWallet.ReducedCost(MoneyWallet.PlacementMoney(so), costReduction);
+            if (so.upgradeLevels != null)
+                foreach (var u in so.upgradeLevels)
+                    if (u.level > 1 && u.level <= speedLevel) spent += MoneyWallet.UpgradeMoney(u.costBaseCurrency);
+            if (so.storageUpgradeLevels != null)
+                foreach (var u in so.storageUpgradeLevels)
+                    if (u.level > 1 && u.level <= storageLevel) spent += MoneyWallet.UpgradeMoney(u.costBaseCurrency);
+            if (so.inputUpgradeLevels != null)
+                foreach (var u in so.inputUpgradeLevels)
+                    if (u.level > 1 && u.level <= inputLevel) spent += MoneyWallet.UpgradeMoney(u.costBaseCurrency);
+            return spent;
+        }
+
+        /// <summary>
         /// What the prestige cost reduction took off this building's placement price: the part of its
         /// list-price value that <c>TotalEntropyDiscounted</c> holds and that removing it takes back out.
         /// </summary>

@@ -29,7 +29,7 @@ namespace MobileIdleBuilder.Tests
         [Test]
         public void BiologyWorld_UnlocksFromTasksDeliveredInChemistry()
         {
-            // 2026-12-07: like Chemistry (Physics stages) and Metallurgy (Biology stages), Biology opens from the
+            // 2026-12-07: like Chemistry (Physics stages) and Engineering (Biology stages), Biology opens from the
             // Path to Biology delivered to the Calorimeter in Chemistry.
             var wdb = Resources.Load<WorldDatabaseSO>("WorldDatabase");
             var bio = System.Array.Find(wdb.allWorlds, w => w != null && w.id == "world_biology");

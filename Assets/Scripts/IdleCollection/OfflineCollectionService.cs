@@ -44,7 +44,11 @@ namespace MobileIdleBuilder
 
             int chainCount = 0;
             foreach (var snap in snapshots)
+            {
                 chainCount += snap?.chains?.Count ?? 0;
+                // The crew world has no chains: its snapshot is money a second and the wear its buildings take (C9).
+                if (snap != null && (snap.moneyPerSecond > 0d || (snap.crewWearKeys != null && snap.crewWearKeys.Count > 0))) chainCount++;
+            }
             GameLogger.Debug($"[Idle] CalculateAndApply — sites={snapshots.Count} chains={chainCount} lastSaved={save.lastSaved} applied={save.idleCollectionApplied} fromTimestamp={fromTimestamp}");
 
             // No chains saved across any site — nothing to simulate
@@ -107,6 +111,8 @@ namespace MobileIdleBuilder
             result.MaxSeconds     = effectiveCap;
 
             ApplyResultToSave(save, result);
+            // Crew buildings wear while you are away, by the time the payout uses (the cap applies), never below 50% (C9).
+            ApplyCrewWear(save, snapshots, cappedSeconds / 3600f, result);
 
             // Stamp the departure timestamp so this exact session cannot be re-applied.
             // Uses effectiveTimestamp (not save.lastSaved) so both the cold-boot and
@@ -208,6 +214,13 @@ namespace MobileIdleBuilder
             var result = new IdleCollectionResult();
             foreach (var snap in snapshots)
             {
+                // Crew world money (C9): net of payroll already, so no further cut but the collection rate.
+                if (snap != null && snap.moneyPerSecond > 0d)
+                {
+                    result.MoneyEarned += snap.moneyPerSecond * cappedSeconds * rate;
+                    // C10b: lifetime money counts the gross, as online does (an older snapshot has none: the net).
+                    result.MoneyGross  += System.Math.Max(snap.crewGrossPerSecond, snap.moneyPerSecond) * cappedSeconds * rate;
+                }
                 if (snap?.lifeForms != null)
                     foreach (var form in snap.lifeForms)
                     {
@@ -247,10 +260,41 @@ namespace MobileIdleBuilder
         {
             if (save?.currentRun == null || result == null) return 0;
             save.currentRun.baseCurrency += result.EntropyEarned;
+            AddMoney(save, result.MoneyEarned, result.LifetimeExtra);
             long counted = CreditDemonDeliveries(save, result);
             foreach (var kvp in result.ItemsEarned)
                 MergeInventory(save.currentRun, kvp.Key, kvp.Value);
             return counted;
+        }
+
+        /// <summary>
+        /// Adds crew-world money to the SAVE the way <see cref="MoneyWallet.Earn(ref CrewMoney, double)"/> does to the wallet: held and lifetime
+        /// (the prestige input). Only for a save whose ECS is not live; a live ECS takes <see cref="ECSLoadBridge.AddMoney"/> instead (C9).
+        /// </summary>
+        public static void AddMoney(SaveData save, double amount, double lifetimeExtra = 0d)
+        {
+            if (save?.currentRun == null || !(amount > 0d)) return;
+            save.currentRun.money         += amount;
+            save.currentRun.lifetimeMoney += amount + (lifetimeExtra > 0d ? lifetimeExtra : 0d);   // C10b: the gross counts toward lifetime
+        }
+
+        /// <summary>
+        /// Wears the crew buildings of every site whose snapshot lists wearing buildings (C9): <paramref name="hours"/> of the snapshot's
+        /// loss rate, never past 50% condition. Writes the saved grid (cold boot); the result remembers what it did so a resume with
+        /// the crew world live can wear the live buildings too.
+        /// </summary>
+        public static void ApplyCrewWear(SaveData save, List<IdleCollectionSnapshot> snapshots, float hours, IdleCollectionResult result)
+        {
+            var grids = save?.currentRun?.grids;
+            if (grids == null || snapshots == null || hours <= 0f) return;
+            for (int i = 0; i < snapshots.Count && i < grids.Count; i++)
+            {
+                var snap = snapshots[i];
+                if (snap == null || snap.crewWearLossPerHour <= 0f || snap.crewWearKeys == null || snap.crewWearKeys.Count == 0) continue;
+                int changed = CrewIdleWear.Apply(grids[i]?.buildings, snap.crewWearKeys, snap.crewWearLossPerHour, hours);
+                result?.CrewWearOffline.Add(new CrewWearApplied { Site = i, Keys = new List<int>(snap.crewWearKeys), LossPerHour = snap.crewWearLossPerHour, Hours = hours });
+                if (changed > 0) GameLogger.Debug($"[Idle] Crew wear: {changed} building(s) on site {i} lost up to {snap.crewWearLossPerHour * hours:F1} points.");
+            }
         }
 
         /// <summary>

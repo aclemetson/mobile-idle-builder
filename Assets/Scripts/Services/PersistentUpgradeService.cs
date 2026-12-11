@@ -88,8 +88,8 @@ namespace MobileIdleBuilder
 
             new UpgradeDef(
                 "assembly_line", "Assembly Line",
-                "All buildings craft 10% faster per level.",
-                UpgradeEffectType.CraftSpeedMultiplier, 0.10f, 20,
+                "All buildings craft 12.5% faster per level.",
+                UpgradeEffectType.CraftSpeedMultiplier, 0.125f, 20,
                 new[]{ 15, 30, 60, 120, 240, 310, 400, 520, 680, 880,
                        1100, 1400, 1800, 2300, 3000, 3900, 5100, 6600, 8600, 11000 }),
 
@@ -109,8 +109,8 @@ namespace MobileIdleBuilder
             // 10 levels since the Item Timeline (2026-11-23): its walls (Sodium, Copper) expect the later ones.
             new UpgradeDef(
                 "quantum_yield", "Quantum Yield",
-                "All recipes produce +10% more output per level.",
-                UpgradeEffectType.OutputQuantityMultiplier, 0.10f, 20,
+                "All recipes produce +12.5% more output per level.",
+                UpgradeEffectType.OutputQuantityMultiplier, 0.125f, 20,
                 new[]{ 40, 80, 160, 320, 640, 960, 1500, 2200, 3300, 4900,
                        6100, 7600, 9500, 12000, 15000, 19000, 24000, 30000, 38000, 48000 },
                 new[]{ ("assembly_line", 1) }, tier: 2),
@@ -216,10 +216,10 @@ namespace MobileIdleBuilder
                        4200, 5500, 7200, 9400, 12000 }, null, WorldGate.Biology, tier: 4),
             new UpgradeDef(
                 "furnace_heat", "Furnace Heat",
-                "Metallurgy buildings smelt 15% faster per level.",
+                "Engineering buildings work 15% faster per level.",
                 UpgradeEffectType.WorldCraftSpeed, 0.15f, 15,
                 new[]{ 220, 310, 440, 610, 850, 1200, 1700, 2400, 3100, 4000,
-                       5200, 6800, 8800, 11000, 14000 }, null, WorldGate.Metallurgy, tier: 5),
+                       5200, 6800, 8800, 11000, 14000 }, null, WorldGate.Engineering, tier: 5),
             new UpgradeDef(
                 "precision", "Precision",
                 "Engineering buildings produce +10% more output per level.",

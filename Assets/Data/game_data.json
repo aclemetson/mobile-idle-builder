@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "version": "0.3.16",
+    "version": "0.3.18",
     "description": "Single source of truth for all game ScriptableObjects. Run MobileIdleBuilder > Import Game Data in the Unity Editor to generate or update all assets.",
     "conventions": {
       "cross_refs": "Use the string 'id' of the target object. Importer resolves to SO reference.",
@@ -27,6 +27,58 @@
     "starting_entropy": 250,
     "_comment_belt_items_per_tile": "Items one belt tile holds (1-4). Belt throughput = belt speed (tiles/s, 1 base, raised by ConveyorSpeed research) x this.",
     "belt_items_per_tile": 2,
+    "crew_draw_ev_harvester": 25,
+    "crew_draw_ev_dock": 50,
+    "crew_draw_ev_lab": 50,
+    "crew_draw_ev_quarters": 10,
+    "crew_draw_level_share": 0.5,
+    "crew_hand_ratio": 0.5,
+    "crew_work_rate": 2.0,
+    "crew_stage_build_work": 1800,
+    "crew_out_cap": 20,
+    "crew_supply_trip": 300,
+    "crew_supply_batch": 10,
+    "crew_supply_price": 1.0,
+    "crew_heat_seconds": 40,
+    "crew_wear_rate": 15,
+    "crew_maintain_rate": 2,
+    "crew_build_work": 30,
+    "crew_ev_per_operator": 200,
+    "crew_draw_ev": 100,
+    "crew_draw_ev_electro": 300,
+    "crew_draw_ev_antimatter": 500,
+    "crew_coal_use": 0.3,
+    "crew_plant_slots": 3,
+    "crew_plant_cost": 5000,
+    "crew_goods_share": 0.1,
+    "crew_goods_start_at": 0.2,
+    "crew_truck_turnaround": 60,
+    "crew_order_size": 20,
+    "crew_order_span": 2,
+    "crew_load_rate": 0.5,
+    "crew_order_premium": 0.1,
+    "crew_loaders_per_bay": 2,
+    "crew_pile_capacity": 100,
+    "crew_vein_cooldown": 30,
+    "crew_money_scale": 100000,
+    "crew_depth_bonus": 0.3,
+    "crew_seed_grant": 5000,
+    "crew_prestige_conv": 3000,
+    "crew_payday_seconds": 60,
+    "crew_salary_growth": 1.25,
+    "crew_promo_paydays": 10,
+    "crew_promo_effect": 1.0,
+    "crew_max_level": 5,
+    "crew_slots_per_building": 2,
+    "crew_base_beds": 10,
+    "crew_beds_per_quarters": 20,
+    "crew_cap": 100,
+    "crew_walk_speed": 1.0,
+    "crew_haul_speed": 0.6,
+    "crew_walk_bonus_per_level": 0.25,
+    "crew_cart_capacity": 3,
+    "crew_buffer_units": 5,
+    "crew_vein_price": 0.8,
     "_comment_purchase_scaling": "Each successive placement of the same building type costs more. Formula: base_cost × multiplier^(n-1) where n = number of buildings of that type already placed.",
     "building_purchase_multiplier_t1": 1.5,
     "building_purchase_multiplier_t2": 1.4,
@@ -415,7 +467,7 @@
       "description": "Refining molecules into alloys, composites, and advanced materials with engineered properties.",
       "tier_color": "#96CEB4",
       "tier_icon_path": "TODO",
-      "unlock_research": ["materials_science"],
+      "unlock_research": [],
       "starter_items": []
     },
     {
@@ -425,7 +477,7 @@
       "description": "Fabricating high-precision components for megastructures. The frontier of material science.",
       "tier_color": "#FFEAA7",
       "tier_icon_path": "TODO",
-      "unlock_research": ["component_engineering"],
+      "unlock_research": [],
       "starter_items": []
     }
   ],
@@ -746,7 +798,7 @@
       "target_hours": 10.0,
       "anchor": false,
       "planned": true,
-      "description": "Circuit boards, quantum processors and plasma containment, from Metallurgy's materials.",
+      "description": "Circuit boards, quantum processors and plasma containment, from the ore-to-metamaterial chain.",
       "start_prestige_count": 25,
       "start_prestige_currency_earned": 11000,
       "start_permanent_upgrades": ["assembly_line:5", "memory_resonance:5", "entropy_headstart:5", "quantum_yield:5", "idle_time_cap:5", "research_overdrive:4", "idle_collection_rate:5", "efficient_layouts:4", "surplus_resale:4", "expanded_vault:5", "field_cooldown:5", "salvage_protocols:4", "turnkey_builder:3", "entropy_echo:2"],
@@ -2751,7 +2803,7 @@
     {
       "id": "bio_early_humans",
       "display_name": "Early Humans",
-      "description": "Mammals in a living world become early humans. They carry the way to Metallurgy.",
+      "description": "Mammals in a living world become early humans: the first to make tools.",
       "branch": "Biology",
       "prerequisites": ["ecosystems"],
       "depth_in_tree": 18,
@@ -2773,13 +2825,13 @@
     {
       "id": "ore_prospecting",
       "display_name": "Metal Foundry",
-      "description": "Fire up the Metallurgy world: mine hematite (iron ore), coal and silica with the Metal Harvester.",
+      "description": "Open the ore fields: mine hematite (iron ore), coal and silica with the Metal Harvester.",
       "branch": "Materials",
       "prerequisites": [],
       "depth_in_tree": 3,
       "cost_base_currency": 5830000000,
       "cost_prestige_currency": 0,
-      "duration_seconds": 2400,
+      "duration_seconds": 90,
       "unlocks_items": ["hematite", "coal", "silica"],
       "unlocks_recipes": ["collect_hematite", "collect_coal", "collect_silica"],
       "unlocks_buildings": ["metal_harvester"],
@@ -2789,9 +2841,10 @@
       "codex_entry": "Biology learned to use tools; metallurgy makes them. It starts with ore dug from the ground and the fire to work it.",
       "icon_path": "TODO",
       "block": "metallurgy_ores",
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "planned": true,
-      "required_world": "world_metallurgy"
+      "required_world": "world_engineering",
+      "money_cost": 0
     },
     {
       "id": "base_metals",
@@ -2802,7 +2855,7 @@
       "depth_in_tree": 4,
       "cost_base_currency": 5830000000,
       "cost_prestige_currency": 0,
-      "duration_seconds": 2400,
+      "duration_seconds": 150,
       "unlocks_items": ["bauxite", "chalcopyrite", "rutile"],
       "unlocks_recipes": ["collect_bauxite", "collect_chalcopyrite", "collect_rutile"],
       "unlocks_buildings": [],
@@ -2812,9 +2865,41 @@
       "codex_entry": "Base Metal Ores",
       "icon_path": "TODO",
       "block": "metallurgy_ores",
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "planned": true,
-      "required_world": "world_metallurgy"
+      "required_world": "world_engineering",
+      "money_cost": 500,
+      "deliveries": [
+        { "item": "hematite", "quantity": 8 }
+      ]
+    },
+    {
+      "id": "preventive_maintenance_1",
+      "display_name": "Preventive Maintenance I",
+      "branch": "Materials",
+      "cost_base_currency": 500000000,
+      "duration_seconds": 900,
+      "description": "Buildings in the crew world wear 20% slower (all steps together, not compounded): less upkeep for your builders on Maintain.",
+      "effects": [
+        { "type": "CrewWearReduction", "value": 0.2 }
+      ],
+      "prerequisites": ["base_metals"],
+      "depth_in_tree": 5,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "metallurgy_ores",
+      "world": "world_engineering",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true,
+      "money_cost": 5000
     },
     {
       "id": "roasting",
@@ -2825,65 +2910,105 @@
       "depth_in_tree": 5,
       "cost_base_currency": 5830000000,
       "cost_prestige_currency": 0,
-      "duration_seconds": 2400,
+      "duration_seconds": 150,
       "unlocks_items": ["iron_oxide"],
       "unlocks_recipes": ["iron_oxide"],
-      "unlocks_buildings": ["materials_forge"],
+      "unlocks_buildings": ["roaster"],
       "unlocks_grid_expansion": false,
       "unlocks_research": ["steelmaking"],
       "resets_on_prestige": true,
       "codex_entry": "Roasting",
       "icon_path": "TODO",
       "block": "metallurgy_ores",
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "planned": true,
-      "required_world": "world_metallurgy"
+      "required_world": "world_engineering",
+      "money_cost": 1000,
+      "deliveries": [
+        { "item": "coal", "quantity": 5 }
+      ]
     },
     {
       "id": "steelmaking",
       "display_name": "Steelmaking",
-      "description": "Steelmaking: Steel.",
+      "description": "Steelmaking: Pig Iron, Steel.",
       "branch": "Materials",
       "prerequisites": ["roasting"],
       "depth_in_tree": 6,
       "cost_base_currency": 6170000000,
       "cost_prestige_currency": 0,
-      "duration_seconds": 2400,
-      "unlocks_items": ["steel"],
-      "unlocks_recipes": ["steel"],
-      "unlocks_buildings": [],
+      "duration_seconds": 6300,
+      "unlocks_items": ["pig_iron", "steel"],
+      "unlocks_recipes": ["pig_iron", "steel"],
+      "unlocks_buildings": ["blast_furnace", "rolling_mill"],
       "unlocks_grid_expansion": false,
       "unlocks_research": ["electrolysis"],
       "resets_on_prestige": true,
       "codex_entry": "Steelmaking",
       "icon_path": "TODO",
       "block": "metallurgy_alloys",
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "planned": true,
-      "required_world": "world_metallurgy"
+      "required_world": "world_engineering",
+      "money_cost": 61700,
+      "deliveries": [
+        { "item": "iron_oxide", "quantity": 39 }
+      ]
     },
     {
       "id": "electrolysis",
       "display_name": "Electrolysis",
-      "description": "Electrolysis: Aluminium Ingot, Copper Wire.",
+      "description": "Electrolysis: Alumina, Copper, Aluminium Ingot, Copper Wire.",
       "branch": "Materials",
       "prerequisites": ["steelmaking"],
       "depth_in_tree": 7,
       "cost_base_currency": 6170000000,
       "cost_prestige_currency": 0,
-      "duration_seconds": 2400,
-      "unlocks_items": ["aluminium_ingot", "copper_wire"],
-      "unlocks_recipes": ["aluminium_ingot", "copper_wire"],
-      "unlocks_buildings": [],
+      "duration_seconds": 6300,
+      "unlocks_items": ["alumina", "copper_cathode", "aluminium_ingot", "copper_wire"],
+      "unlocks_recipes": ["alumina", "copper_cathode", "aluminium_ingot", "copper_wire"],
+      "unlocks_buildings": ["electrolysis_cell"],
       "unlocks_grid_expansion": false,
       "unlocks_research": ["light_alloys"],
       "resets_on_prestige": true,
       "codex_entry": "Electrolysis",
       "icon_path": "TODO",
       "block": "metallurgy_alloys",
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "planned": true,
-      "required_world": "world_metallurgy"
+      "required_world": "world_engineering",
+      "money_cost": 61700,
+      "deliveries": [
+        { "item": "steel", "quantity": 8 }
+      ]
+    },
+    {
+      "id": "preventive_maintenance_2",
+      "display_name": "Preventive Maintenance II",
+      "branch": "Materials",
+      "cost_base_currency": 800000000,
+      "duration_seconds": 1170,
+      "description": "Buildings in the crew world wear 40% slower (all steps together, not compounded): less upkeep for your builders on Maintain.",
+      "effects": [
+        { "type": "CrewWearReduction", "value": 0.2 }
+      ],
+      "prerequisites": ["electrolysis", "preventive_maintenance_1"],
+      "depth_in_tree": 8,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "metallurgy_alloys",
+      "world": "world_engineering",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true,
+      "money_cost": 8000
     },
     {
       "id": "light_alloys",
@@ -2897,42 +3022,78 @@
       "duration_seconds": 2400,
       "unlocks_items": ["titanium_alloy", "carbon_fiber"],
       "unlocks_recipes": ["titanium_alloy", "carbon_fiber"],
-      "unlocks_buildings": [],
+      "unlocks_buildings": ["alloy_forge"],
       "unlocks_grid_expansion": false,
       "unlocks_research": ["semiconductors"],
       "resets_on_prestige": true,
       "codex_entry": "Light Alloys",
       "icon_path": "TODO",
       "block": "metallurgy_alloys",
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "planned": true,
-      "required_world": "world_metallurgy",
+      "required_world": "world_engineering",
       "required_upgrades": [
         { "upgrade": "furnace_heat", "level": 2 }
+      ],
+      "money_cost": 104000,
+      "deliveries": [
+        { "item": "aluminium_ingot", "quantity": 28 }
       ]
     },
     {
       "id": "semiconductors",
       "display_name": "Semiconductors",
-      "description": "Semiconductors: Semiconductor Wafer, Aerogel.",
+      "description": "Semiconductors: Silicon Metal, Semiconductor Wafer, Aerogel.",
       "branch": "Materials",
       "prerequisites": ["light_alloys"],
       "depth_in_tree": 9,
       "cost_base_currency": 26000000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 2400,
-      "unlocks_items": ["semiconductor_wafer", "aerogel"],
-      "unlocks_recipes": ["semiconductor_wafer", "aerogel"],
-      "unlocks_buildings": [],
+      "unlocks_items": ["metallurgical_silicon", "semiconductor_wafer", "aerogel"],
+      "unlocks_recipes": ["metallurgical_silicon", "semiconductor_wafer", "aerogel"],
+      "unlocks_buildings": ["fab"],
       "unlocks_grid_expansion": false,
       "unlocks_research": ["superconductors"],
       "resets_on_prestige": true,
       "codex_entry": "Semiconductors",
       "icon_path": "TODO",
       "block": "metallurgy_advanced",
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "planned": true,
-      "required_world": "world_metallurgy"
+      "required_world": "world_engineering",
+      "money_cost": 260000,
+      "deliveries": [
+        { "item": "titanium_alloy", "quantity": 15 }
+      ]
+    },
+    {
+      "id": "preventive_maintenance_3",
+      "display_name": "Preventive Maintenance III",
+      "branch": "Materials",
+      "cost_base_currency": 2000000000,
+      "duration_seconds": 1521,
+      "description": "Buildings in the crew world wear 60% slower (all steps together, not compounded): less upkeep for your builders on Maintain.",
+      "effects": [
+        { "type": "CrewWearReduction", "value": 0.2 }
+      ],
+      "prerequisites": ["semiconductors", "preventive_maintenance_2"],
+      "depth_in_tree": 10,
+      "cost_prestige_currency": 0,
+      "unlocks_items": [],
+      "unlocks_recipes": [],
+      "unlocks_buildings": [],
+      "unlocks_grid_expansion": false,
+      "unlocks_research": [],
+      "resets_on_prestige": true,
+      "codex_entry": "",
+      "icon_path": "TODO",
+      "block": "metallurgy_advanced",
+      "world": "world_engineering",
+      "track": "improvement",
+      "advances_curve": false,
+      "planned": true,
+      "money_cost": 20000
     },
     {
       "id": "superconductors",
@@ -2953,9 +3114,13 @@
       "codex_entry": "Superconductors",
       "icon_path": "TODO",
       "block": "metallurgy_advanced",
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "planned": true,
-      "required_world": "world_metallurgy"
+      "required_world": "world_engineering",
+      "money_cost": 281000,
+      "deliveries": [
+        { "item": "semiconductor_wafer", "quantity": 14 }
+      ]
     },
     {
       "id": "metamaterials",
@@ -2971,17 +3136,21 @@
       "unlocks_recipes": ["metamaterial"],
       "unlocks_buildings": [],
       "unlocks_grid_expansion": false,
-      "unlocks_research": [],
+      "unlocks_research": ["circuitry"],
       "resets_on_prestige": true,
       "codex_entry": "Metamaterials",
       "icon_path": "TODO",
       "block": "metallurgy_advanced",
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "planned": true,
-      "required_world": "world_metallurgy",
+      "required_world": "world_engineering",
       "required_upgrades": [
         { "upgrade": "furnace_heat", "level": 4 },
         { "upgrade": "precision", "level": 1 }
+      ],
+      "money_cost": 366000,
+      "deliveries": [
+        { "item": "superconductor", "quantity": 7 }
       ]
     },
     {
@@ -2989,14 +3158,14 @@
       "display_name": "Circuitry",
       "description": "Circuitry: Circuit Board, Quantum Processor.",
       "branch": "Engineering",
-      "prerequisites": [],
-      "depth_in_tree": 3,
+      "prerequisites": ["metamaterials"],
+      "depth_in_tree": 12,
       "cost_base_currency": 97300000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 3600,
       "unlocks_items": ["circuit_board", "quantum_processor"],
       "unlocks_recipes": ["circuit_board", "quantum_processor"],
-      "unlocks_buildings": ["component_fabricator"],
+      "unlocks_buildings": ["assembly_line", "clean_room"],
       "unlocks_grid_expansion": false,
       "unlocks_research": ["containment"],
       "resets_on_prestige": true,
@@ -3005,7 +3174,11 @@
       "block": "engineering_components",
       "required_world": "world_engineering",
       "world": "world_engineering",
-      "planned": true
+      "planned": true,
+      "money_cost": 973000,
+      "deliveries": [
+        { "item": "metamaterial", "quantity": 4 }
+      ]
     },
     {
       "id": "containment",
@@ -3028,7 +3201,11 @@
       "block": "engineering_components",
       "required_world": "world_engineering",
       "world": "world_engineering",
-      "planned": true
+      "planned": true,
+      "money_cost": 973000,
+      "deliveries": [
+        { "item": "quantum_processor", "quantity": 2 }
+      ]
     },
     {
       "id": "structures",
@@ -3051,7 +3228,11 @@
       "block": "engineering_systems",
       "required_world": "world_engineering",
       "world": "world_engineering",
-      "planned": true
+      "planned": true,
+      "money_cost": 1330000,
+      "deliveries": [
+        { "item": "plasma_containment_ring", "quantity": 3 }
+      ]
     },
     {
       "id": "antimatter",
@@ -3065,7 +3246,7 @@
       "duration_seconds": 3600,
       "unlocks_items": ["antimatter_cell"],
       "unlocks_recipes": ["antimatter_cell"],
-      "unlocks_buildings": [],
+      "unlocks_buildings": ["antimatter_lab"],
       "unlocks_grid_expansion": false,
       "unlocks_research": ["gravitics"],
       "resets_on_prestige": true,
@@ -3074,7 +3255,11 @@
       "block": "engineering_systems",
       "required_world": "world_engineering",
       "world": "world_engineering",
-      "planned": true
+      "planned": true,
+      "money_cost": 1370000,
+      "deliveries": [
+        { "item": "orbital_frame", "quantity": 2 }
+      ]
     },
     {
       "id": "gravitics",
@@ -3100,6 +3285,10 @@
       "planned": true,
       "required_upgrades": [
         { "upgrade": "precision", "level": 3 }
+      ],
+      "money_cost": 1830000,
+      "deliveries": [
+        { "item": "antimatter_cell", "quantity": 2 }
       ]
     },
     {
@@ -3114,7 +3303,7 @@
       "duration_seconds": 3600,
       "unlocks_items": ["dyson_node"],
       "unlocks_recipes": ["dyson_node"],
-      "unlocks_buildings": [],
+      "unlocks_buildings": ["megastructure_site"],
       "unlocks_grid_expansion": false,
       "unlocks_research": [],
       "resets_on_prestige": true,
@@ -3126,6 +3315,10 @@
       "planned": true,
       "required_upgrades": [
         { "upgrade": "precision", "level": 5 }
+      ],
+      "money_cost": 4180000,
+      "deliveries": [
+        { "item": "graviton_lens", "quantity": 2 }
       ]
     },
     {
@@ -4030,7 +4223,7 @@
         { "type": "BuildArea", "value": 1 }
       ],
       "prerequisites": ["biology_lab"],
-      "depth_in_tree": 7,
+      "depth_in_tree": 4,
       "cost_prestige_currency": 0,
       "unlocks_items": [],
       "unlocks_recipes": [],
@@ -4057,7 +4250,7 @@
         { "type": "BuildArea", "value": 1 }
       ],
       "prerequisites": ["grid_expansion_biology_1"],
-      "depth_in_tree": 8,
+      "depth_in_tree": 5,
       "cost_prestige_currency": 0,
       "unlocks_items": [],
       "unlocks_recipes": [],
@@ -4084,7 +4277,7 @@
         { "type": "BuildArea", "value": 1 }
       ],
       "prerequisites": ["grid_expansion_biology_2"],
-      "depth_in_tree": 9,
+      "depth_in_tree": 6,
       "cost_prestige_currency": 0,
       "unlocks_items": [],
       "unlocks_recipes": [],
@@ -4111,7 +4304,7 @@
         { "type": "BuildArea", "value": 1 }
       ],
       "prerequisites": ["grid_expansion_biology_3"],
-      "depth_in_tree": 10,
+      "depth_in_tree": 7,
       "cost_prestige_currency": 0,
       "unlocks_items": [],
       "unlocks_recipes": [],
@@ -4128,7 +4321,7 @@
       "planned": true
     },
     {
-      "id": "grid_expansion_metallurgy_1",
+      "id": "grid_expansion_engineering_1",
       "display_name": "Grid Expansion I",
       "branch": "Materials",
       "cost_base_currency": 6000000000,
@@ -4149,124 +4342,17 @@
       "codex_entry": "",
       "icon_path": "TODO",
       "block": "metallurgy_ores",
-      "world": "world_metallurgy",
-      "track": "improvement",
-      "advances_curve": false,
-      "planned": true
-    },
-    {
-      "id": "grid_expansion_metallurgy_2",
-      "display_name": "Grid Expansion II",
-      "branch": "Materials",
-      "cost_base_currency": 12000000000,
-      "duration_seconds": 1170,
-      "description": "Build on a 18x18 area of this world's map (one more tile on each side).",
-      "effects": [
-        { "type": "BuildArea", "value": 1 }
-      ],
-      "prerequisites": ["grid_expansion_metallurgy_1"],
-      "depth_in_tree": 5,
-      "cost_prestige_currency": 0,
-      "unlocks_items": [],
-      "unlocks_recipes": [],
-      "unlocks_buildings": [],
-      "unlocks_grid_expansion": false,
-      "unlocks_research": [],
-      "resets_on_prestige": true,
-      "codex_entry": "",
-      "icon_path": "TODO",
-      "block": "metallurgy_ores",
-      "world": "world_metallurgy",
-      "track": "improvement",
-      "advances_curve": false,
-      "planned": true
-    },
-    {
-      "id": "grid_expansion_metallurgy_3",
-      "display_name": "Grid Expansion III",
-      "branch": "Materials",
-      "cost_base_currency": 24000000000,
-      "duration_seconds": 1521,
-      "description": "Build on a 20x20 area of this world's map (one more tile on each side).",
-      "effects": [
-        { "type": "BuildArea", "value": 1 }
-      ],
-      "prerequisites": ["grid_expansion_metallurgy_2"],
-      "depth_in_tree": 6,
-      "cost_prestige_currency": 0,
-      "unlocks_items": [],
-      "unlocks_recipes": [],
-      "unlocks_buildings": [],
-      "unlocks_grid_expansion": false,
-      "unlocks_research": [],
-      "resets_on_prestige": true,
-      "codex_entry": "",
-      "icon_path": "TODO",
-      "block": "metallurgy_ores",
-      "world": "world_metallurgy",
-      "track": "improvement",
-      "advances_curve": false,
-      "planned": true
-    },
-    {
-      "id": "grid_expansion_metallurgy_4",
-      "display_name": "Grid Expansion IV",
-      "branch": "Materials",
-      "cost_base_currency": 48000000000,
-      "duration_seconds": 1977,
-      "description": "Build on the whole 22x22 map of this world.",
-      "effects": [
-        { "type": "BuildArea", "value": 1 }
-      ],
-      "prerequisites": ["grid_expansion_metallurgy_3"],
-      "depth_in_tree": 7,
-      "cost_prestige_currency": 0,
-      "unlocks_items": [],
-      "unlocks_recipes": [],
-      "unlocks_buildings": [],
-      "unlocks_grid_expansion": false,
-      "unlocks_research": [],
-      "resets_on_prestige": true,
-      "codex_entry": "",
-      "icon_path": "TODO",
-      "block": "metallurgy_ores",
-      "world": "world_metallurgy",
-      "track": "improvement",
-      "advances_curve": false,
-      "planned": true
-    },
-    {
-      "id": "grid_expansion_engineering_1",
-      "display_name": "Grid Expansion I",
-      "branch": "Engineering",
-      "cost_base_currency": 100000000000,
-      "duration_seconds": 900,
-      "description": "Build on a 16x16 area of this world's map (one more tile on each side).",
-      "effects": [
-        { "type": "BuildArea", "value": 1 }
-      ],
-      "prerequisites": ["circuitry"],
-      "depth_in_tree": 4,
-      "cost_prestige_currency": 0,
-      "unlocks_items": [],
-      "unlocks_recipes": [],
-      "unlocks_buildings": [],
-      "unlocks_grid_expansion": false,
-      "unlocks_research": [],
-      "resets_on_prestige": true,
-      "codex_entry": "",
-      "icon_path": "TODO",
-      "block": "engineering_components",
       "world": "world_engineering",
       "track": "improvement",
       "advances_curve": false,
-      "planned": true
+      "planned": true,
+      "money_cost": 60000
     },
     {
       "id": "grid_expansion_engineering_2",
       "display_name": "Grid Expansion II",
-      "branch": "Engineering",
-      "cost_base_currency": 200000000000,
+      "branch": "Materials",
+      "cost_base_currency": 12000000000,
       "duration_seconds": 1170,
       "description": "Build on a 18x18 area of this world's map (one more tile on each side).",
       "effects": [
@@ -4283,17 +4369,18 @@
       "resets_on_prestige": true,
       "codex_entry": "",
       "icon_path": "TODO",
-      "block": "engineering_components",
+      "block": "metallurgy_ores",
       "world": "world_engineering",
       "track": "improvement",
       "advances_curve": false,
-      "planned": true
+      "planned": true,
+      "money_cost": 120000
     },
     {
       "id": "grid_expansion_engineering_3",
       "display_name": "Grid Expansion III",
-      "branch": "Engineering",
-      "cost_base_currency": 400000000000,
+      "branch": "Materials",
+      "cost_base_currency": 24000000000,
       "duration_seconds": 1521,
       "description": "Build on a 20x20 area of this world's map (one more tile on each side).",
       "effects": [
@@ -4310,17 +4397,18 @@
       "resets_on_prestige": true,
       "codex_entry": "",
       "icon_path": "TODO",
-      "block": "engineering_components",
+      "block": "metallurgy_ores",
       "world": "world_engineering",
       "track": "improvement",
       "advances_curve": false,
-      "planned": true
+      "planned": true,
+      "money_cost": 240000
     },
     {
       "id": "grid_expansion_engineering_4",
       "display_name": "Grid Expansion IV",
-      "branch": "Engineering",
-      "cost_base_currency": 800000000000,
+      "branch": "Materials",
+      "cost_base_currency": 48000000000,
       "duration_seconds": 1977,
       "description": "Build on the whole 22x22 map of this world.",
       "effects": [
@@ -4337,11 +4425,12 @@
       "resets_on_prestige": true,
       "codex_entry": "",
       "icon_path": "TODO",
-      "block": "engineering_components",
+      "block": "metallurgy_ores",
       "world": "world_engineering",
       "track": "improvement",
       "advances_curve": false,
-      "planned": true
+      "planned": true,
+      "money_cost": 480000
     },
     {
       "id": "atp_reserves_1",
@@ -4354,7 +4443,7 @@
         { "type": "AtpCapacity", "value": 5 }
       ],
       "prerequisites": ["biology_lab"],
-      "depth_in_tree": 7,
+      "depth_in_tree": 4,
       "cost_prestige_currency": 0,
       "unlocks_items": [],
       "unlocks_recipes": [],
@@ -4381,7 +4470,7 @@
         { "type": "AtpCapacity", "value": 5 }
       ],
       "prerequisites": ["atp_reserves_1"],
-      "depth_in_tree": 8,
+      "depth_in_tree": 5,
       "cost_prestige_currency": 0,
       "unlocks_items": [],
       "unlocks_recipes": [],
@@ -4408,7 +4497,7 @@
         { "type": "AtpCapacity", "value": 5 }
       ],
       "prerequisites": ["atp_reserves_2"],
-      "depth_in_tree": 9,
+      "depth_in_tree": 6,
       "cost_prestige_currency": 0,
       "unlocks_items": [],
       "unlocks_recipes": [],
@@ -4435,7 +4524,7 @@
         { "type": "AtpCapacity", "value": 5 }
       ],
       "prerequisites": ["atp_reserves_3"],
-      "depth_in_tree": 10,
+      "depth_in_tree": 7,
       "cost_prestige_currency": 0,
       "unlocks_items": [],
       "unlocks_recipes": [],
@@ -4462,7 +4551,7 @@
         { "type": "AtpCapacity", "value": 5 }
       ],
       "prerequisites": ["atp_reserves_4"],
-      "depth_in_tree": 11,
+      "depth_in_tree": 8,
       "cost_prestige_currency": 0,
       "unlocks_items": [],
       "unlocks_recipes": [],
@@ -5838,8 +5927,10 @@
       "codex_entry": "Silicon dioxide — the primary component of sand, glass, and quartz. Ultrapure silica is the substrate from which semiconductor wafers are grown.",
       "base_sell_value": 3000000.0,
       "isotope_sell_multiplier": 1.0,
-      "world": "world_metallurgy",
-      "planned": true
+      "world": "world_engineering",
+      "planned": true,
+      "money_value": 30.0,
+      "crew_depth": 0
     },
     {
       "id": "iron_oxide",
@@ -5864,8 +5955,10 @@
       "codex_entry": "Iron oxide — rust — is the thermite reaction's fuel and the precursor ore for steel production. In the Foundry we synthesise it directly from pure iron and oxygen.",
       "base_sell_value": 16100000.0,
       "isotope_sell_multiplier": 1.0,
-      "world": "world_metallurgy",
-      "planned": true
+      "world": "world_engineering",
+      "planned": true,
+      "money_value": 209.3,
+      "crew_depth": 1
     },
     {
       "_comment": "--- TIER 4: MATERIALS (items 39–45) ---",
@@ -5891,8 +5984,10 @@
       "codex_entry": "Iron alloyed with controlled carbon content. The structural material of the industrial age — bridges, skyscrapers, ships. Synthesised here by reducing iron oxide with methane.",
       "base_sell_value": 82900000.0,
       "isotope_sell_multiplier": 1.0,
-      "world": "world_metallurgy",
-      "planned": true
+      "world": "world_engineering",
+      "planned": true,
+      "money_value": 1821.313,
+      "crew_depth": 3
     },
     {
       "id": "carbon_fiber",
@@ -5917,8 +6012,10 @@
       "codex_entry": "Crystalline carbon arranged in long chains — five times stronger than steel at one quarter the weight. The structural material of spacecraft, racing vehicles, and megastructures.",
       "base_sell_value": 140000000.0,
       "isotope_sell_multiplier": 1.0,
-      "world": "world_metallurgy",
-      "planned": true
+      "world": "world_engineering",
+      "planned": true,
+      "money_value": 1820.0,
+      "crew_depth": 1
     },
     {
       "id": "titanium_alloy",
@@ -5943,8 +6040,10 @@
       "codex_entry": "Titanium alloyed with aluminium and vanadium — the aerospace standard. Survives re-entry temperatures, resists saltwater corrosion, and biocompatible enough for implants.",
       "base_sell_value": 177000000.0,
       "isotope_sell_multiplier": 1.0,
-      "world": "world_metallurgy",
-      "planned": true
+      "world": "world_engineering",
+      "planned": true,
+      "money_value": 3888.69,
+      "crew_depth": 3
     },
     {
       "id": "semiconductor_wafer",
@@ -5969,8 +6068,10 @@
       "codex_entry": "Ultrapure crystalline silicon sliced to sub-millimetre thickness. The substrate on which every integrated circuit is etched. Grown from molten silica in hydrogen atmosphere.",
       "base_sell_value": 203000000.0,
       "isotope_sell_multiplier": 1.0,
-      "world": "world_metallurgy",
-      "planned": true
+      "world": "world_engineering",
+      "planned": true,
+      "money_value": 3430.7,
+      "crew_depth": 2
     },
     {
       "id": "aerogel",
@@ -5995,8 +6096,10 @@
       "codex_entry": "The lightest solid material ever synthesised — 99.8% air by volume. An extraordinary thermal insulator. Used in Mars rover heat shields and as structural fill in megastructures.",
       "base_sell_value": 241000000.0,
       "isotope_sell_multiplier": 1.0,
-      "world": "world_metallurgy",
-      "planned": true
+      "world": "world_engineering",
+      "planned": true,
+      "money_value": 3133.0,
+      "crew_depth": 1
     },
     {
       "id": "superconductor",
@@ -6021,8 +6124,10 @@
       "codex_entry": "A material with zero electrical resistance below its critical temperature. Enables MRI machines, maglev trains, and the magnetic confinement coils of fusion reactors.",
       "base_sell_value": 581000000.0,
       "isotope_sell_multiplier": 1.0,
-      "world": "world_metallurgy",
-      "planned": true
+      "world": "world_engineering",
+      "planned": true,
+      "money_value": 16593.941,
+      "crew_depth": 4
     },
     {
       "id": "metamaterial",
@@ -6047,8 +6152,10 @@
       "codex_entry": "Engineered at the nanoscale to have properties impossible in natural materials — negative refractive index, electromagnetic cloaking, and exotic gravitational interactions.",
       "base_sell_value": 2690000000.0,
       "isotope_sell_multiplier": 1.0,
-      "world": "world_metallurgy",
-      "planned": true
+      "world": "world_engineering",
+      "planned": true,
+      "money_value": 99877.817,
+      "crew_depth": 5
     },
 
     {
@@ -6076,7 +6183,9 @@
       "base_sell_value": 8190000000.0,
       "isotope_sell_multiplier": 1.0,
       "planned": true,
-      "world": "world_engineering"
+      "world": "world_engineering",
+      "money_value": 304088.967,
+      "crew_depth": 5
     },
     {
       "id": "plasma_containment_ring",
@@ -6102,7 +6211,9 @@
       "base_sell_value": 5970000000.0,
       "isotope_sell_multiplier": 1.0,
       "planned": true,
-      "world": "world_engineering"
+      "world": "world_engineering",
+      "money_value": 221661.921,
+      "crew_depth": 5
     },
     {
       "id": "antimatter_cell",
@@ -6128,7 +6239,9 @@
       "base_sell_value": 13700000000.0,
       "isotope_sell_multiplier": 1.0,
       "planned": true,
-      "world": "world_engineering"
+      "world": "world_engineering",
+      "money_value": 661272.833,
+      "crew_depth": 6
     },
     {
       "id": "dyson_node",
@@ -6154,7 +6267,9 @@
       "base_sell_value": 94400000000.0,
       "isotope_sell_multiplier": 1.0,
       "planned": true,
-      "world": "world_engineering"
+      "world": "world_engineering",
+      "money_value": 5923460.0048,
+      "crew_depth": 7
     },
     {
       "id": "orbital_frame",
@@ -6180,7 +6295,9 @@
       "base_sell_value": 7870000000.0,
       "isotope_sell_multiplier": 1.0,
       "planned": true,
-      "world": "world_engineering"
+      "world": "world_engineering",
+      "money_value": 224775.07,
+      "crew_depth": 4
     },
     {
       "id": "graviton_lens",
@@ -6206,7 +6323,9 @@
       "base_sell_value": 33600000000.0,
       "isotope_sell_multiplier": 1.0,
       "planned": true,
-      "world": "world_engineering"
+      "world": "world_engineering",
+      "money_value": 1621807.824,
+      "crew_depth": 6
     },
     {
       "id": "fluorine",
@@ -9396,7 +9515,9 @@
       "base_sell_value": 1030000000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_biology",
-      "planned": true
+      "planned": true,
+      "money_value": 10300.0,
+      "crew_depth": 0
     },
     {
       "id": "early_humans",
@@ -10745,8 +10866,10 @@
       "codex_entry": "Iron ore. Roasted, then reduced with carbon into steel.",
       "base_sell_value": 3480000.0,
       "isotope_sell_multiplier": 1.0,
-      "world": "world_metallurgy",
-      "planned": true
+      "world": "world_engineering",
+      "planned": true,
+      "money_value": 34.8,
+      "crew_depth": 0
     },
     {
       "id": "coal",
@@ -10771,8 +10894,10 @@
       "codex_entry": "Nearly pure carbon. Steel needs it; so does carbon fibre.",
       "base_sell_value": 4250000.0,
       "isotope_sell_multiplier": 1.0,
-      "world": "world_metallurgy",
-      "planned": true
+      "world": "world_engineering",
+      "planned": true,
+      "money_value": 42.5,
+      "crew_depth": 0
     },
     {
       "id": "bauxite",
@@ -10797,8 +10922,10 @@
       "codex_entry": "The ore of aluminium, a metal too reactive to find free.",
       "base_sell_value": 5690000.0,
       "isotope_sell_multiplier": 1.0,
-      "world": "world_metallurgy",
-      "planned": true
+      "world": "world_engineering",
+      "planned": true,
+      "money_value": 56.9,
+      "crew_depth": 0
     },
     {
       "id": "chalcopyrite",
@@ -10823,8 +10950,10 @@
       "codex_entry": "The most common copper ore.",
       "base_sell_value": 7360000.0,
       "isotope_sell_multiplier": 1.0,
-      "world": "world_metallurgy",
-      "planned": true
+      "world": "world_engineering",
+      "planned": true,
+      "money_value": 73.6,
+      "crew_depth": 0
     },
     {
       "id": "rutile",
@@ -10849,8 +10978,10 @@
       "codex_entry": "Titanium dioxide: strong, light titanium is locked inside.",
       "base_sell_value": 10700000.0,
       "isotope_sell_multiplier": 1.0,
-      "world": "world_metallurgy",
-      "planned": true
+      "world": "world_engineering",
+      "planned": true,
+      "money_value": 107.0,
+      "crew_depth": 0
     },
     {
       "id": "aluminium_ingot",
@@ -10875,8 +11006,10 @@
       "codex_entry": "Aluminium won by electrolysis: light, and it never rusts through.",
       "base_sell_value": 37800000.0,
       "isotope_sell_multiplier": 1.0,
-      "world": "world_metallurgy",
-      "planned": true
+      "world": "world_engineering",
+      "planned": true,
+      "money_value": 638.82,
+      "crew_depth": 2
     },
     {
       "id": "copper_wire",
@@ -10901,8 +11034,124 @@
       "codex_entry": "Drawn copper, the conductor of every circuit.",
       "base_sell_value": 44000000.0,
       "isotope_sell_multiplier": 1.0,
-      "world": "world_metallurgy",
-      "planned": true
+      "world": "world_engineering",
+      "planned": true,
+      "money_value": 743.6,
+      "crew_depth": 2
+    },
+    {
+      "id": "pig_iron",
+      "display_name": "Pig Iron",
+      "symbol": "Fe",
+      "icon_path": "TODO",
+      "item_id": 250,
+      "tier": 4,
+      "tier_ref": "tier_4",
+      "category": "Alloy",
+      "atomic_number": 0,
+      "atomic_mass": 0,
+      "charge": "0",
+      "is_radioactive": false,
+      "decay_type": "None",
+      "half_life_note": "",
+      "is_fissile": false,
+      "is_harvested": false,
+      "field_type": "None",
+      "is_secondary_particle": false,
+      "particle_uses": 0,
+      "codex_entry": "Iron straight from the furnace: full of carbon, brittle, and the start of every steel.",
+      "base_sell_value": 68315000.0,
+      "isotope_sell_multiplier": 1.0,
+      "world": "world_engineering",
+      "planned": true,
+      "money_value": 1154.5235,
+      "crew_depth": 2,
+      "crew_hot": true
+    },
+    {
+      "id": "alumina",
+      "display_name": "Alumina",
+      "symbol": "Al\u2082O\u2083",
+      "icon_path": "TODO",
+      "item_id": 251,
+      "tier": 4,
+      "tier_ref": "tier_4",
+      "category": "Alloy",
+      "atomic_number": 0,
+      "atomic_mass": 0,
+      "charge": "0",
+      "is_radioactive": false,
+      "decay_type": "None",
+      "half_life_note": "",
+      "is_fissile": false,
+      "is_harvested": false,
+      "field_type": "None",
+      "is_secondary_particle": false,
+      "particle_uses": 0,
+      "codex_entry": "Aluminium oxide, a white powder roasted out of bauxite. The cell turns it into metal.",
+      "base_sell_value": 14794000.0,
+      "isotope_sell_multiplier": 1.0,
+      "world": "world_engineering",
+      "planned": true,
+      "money_value": 192.322,
+      "crew_depth": 1
+    },
+    {
+      "id": "copper_cathode",
+      "display_name": "Copper",
+      "symbol": "Cu",
+      "icon_path": "TODO",
+      "item_id": 252,
+      "tier": 4,
+      "tier_ref": "tier_4",
+      "category": "Alloy",
+      "atomic_number": 0,
+      "atomic_mass": 0,
+      "charge": "0",
+      "is_radioactive": false,
+      "decay_type": "None",
+      "half_life_note": "",
+      "is_fissile": false,
+      "is_harvested": false,
+      "field_type": "None",
+      "is_secondary_particle": false,
+      "particle_uses": 0,
+      "codex_entry": "Copper smelted from chalcopyrite and cast as a plate, ready to be drawn into wire.",
+      "base_sell_value": 19136000.0,
+      "isotope_sell_multiplier": 1.0,
+      "world": "world_engineering",
+      "planned": true,
+      "money_value": 248.768,
+      "crew_depth": 1,
+      "crew_hot": true
+    },
+    {
+      "id": "metallurgical_silicon",
+      "display_name": "Silicon Metal",
+      "symbol": "Si",
+      "icon_path": "TODO",
+      "item_id": 253,
+      "tier": 4,
+      "tier_ref": "tier_4",
+      "category": "Alloy",
+      "atomic_number": 0,
+      "atomic_mass": 0,
+      "charge": "0",
+      "is_radioactive": false,
+      "decay_type": "None",
+      "half_life_note": "",
+      "is_fissile": false,
+      "is_harvested": false,
+      "field_type": "None",
+      "is_secondary_particle": false,
+      "particle_uses": 0,
+      "codex_entry": "Silica reduced with coal: grey, hard, and the raw stock wafers are grown from.",
+      "base_sell_value": 21125000.0,
+      "isotope_sell_multiplier": 1.0,
+      "world": "world_engineering",
+      "planned": true,
+      "money_value": 274.625,
+      "crew_depth": 1
     },
     {
       "id": "circuit_board",
@@ -10928,7 +11177,9 @@
       "base_sell_value": 2240000000.0,
       "isotope_sell_multiplier": 1.0,
       "world": "world_engineering",
-      "planned": true
+      "planned": true,
+      "money_value": 49212.8,
+      "crew_depth": 3
     }
   ],
 
@@ -11670,14 +11921,16 @@
       "manual_craft_time": 0.0,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 0.0,
-      "valid_buildings": ["materials_forge"],
+      "valid_buildings": ["roaster"],
       "can_craft_manually": false,
       "known_from_start": false,
       "required_research": "roasting",
       "unlocks_research": null,
       "is_simplified": true,
       "simplification_note": "roasted ore",
-      "planned": true
+      "planned": true,
+      "crew_role": "smelter",
+      "crew_power": 1
     },
     {
       "_comment": "--- TIER 4: MATERIALS FORGE RECIPES (recipe_ids 37–43) ---",
@@ -11687,25 +11940,27 @@
       "tier": 4,
       "category": "Alloy",
       "inputs": [
-        { "item": "iron_oxide", "quantity": 3 },
-        { "item": "coal", "quantity": 1 }
+        { "item": "pig_iron", "quantity": 1 }
       ],
       "neutron_adjustment": [],
       "output_item": "steel",
       "output_quantity": 1,
       "byproducts": [],
-      "base_craft_time": 300.0,
+      "base_craft_time": 150.0,
       "manual_craft_time": 0.0,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 0.0,
-      "valid_buildings": ["materials_forge"],
+      "valid_buildings": ["rolling_mill"],
       "can_craft_manually": false,
       "known_from_start": false,
       "required_research": "steelmaking",
       "unlocks_research": null,
       "is_simplified": true,
-      "simplification_note": "iron + carbon",
-      "planned": true
+      "simplification_note": "rolled pig iron",
+      "planned": true,
+      "crew_role": "forger",
+      "crew_power": 1,
+      "crew_hot_input": true
     },
     {
       "id": "carbon_fiber",
@@ -11724,14 +11979,16 @@
       "manual_craft_time": 0.0,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 0.0,
-      "valid_buildings": ["materials_forge"],
+      "valid_buildings": ["alloy_forge"],
       "can_craft_manually": false,
       "known_from_start": false,
       "required_research": "light_alloys",
       "unlocks_research": null,
       "is_simplified": true,
       "simplification_note": "graphite fibre",
-      "planned": true
+      "planned": true,
+      "crew_role": "forger",
+      "crew_power": 1
     },
     {
       "id": "titanium_alloy",
@@ -11751,14 +12008,16 @@
       "manual_craft_time": 0.0,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 0.0,
-      "valid_buildings": ["materials_forge"],
+      "valid_buildings": ["alloy_forge"],
       "can_craft_manually": false,
       "known_from_start": false,
       "required_research": "light_alloys",
       "unlocks_research": null,
       "is_simplified": true,
       "simplification_note": "Kroll process",
-      "planned": true
+      "planned": true,
+      "crew_role": "forger",
+      "crew_power": 1
     },
     {
       "id": "semiconductor_wafer",
@@ -11767,24 +12026,26 @@
       "tier": 4,
       "category": "Alloy",
       "inputs": [
-        { "item": "silica", "quantity": 4 }
+        { "item": "metallurgical_silicon", "quantity": 1 }
       ],
       "neutron_adjustment": [],
       "output_item": "semiconductor_wafer",
       "output_quantity": 1,
       "byproducts": [],
-      "base_craft_time": 600.0,
+      "base_craft_time": 300.0,
       "manual_craft_time": 0.0,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 0.0,
-      "valid_buildings": ["materials_forge"],
+      "valid_buildings": ["fab"],
       "can_craft_manually": false,
       "known_from_start": false,
       "required_research": "semiconductors",
       "unlocks_research": null,
       "is_simplified": true,
       "simplification_note": "silica + hydrogen gas",
-      "planned": true
+      "planned": true,
+      "crew_role": "forger",
+      "crew_power": 1
     },
     {
       "id": "aerogel",
@@ -11803,14 +12064,16 @@
       "manual_craft_time": 0.0,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 0.0,
-      "valid_buildings": ["materials_forge"],
+      "valid_buildings": ["fab"],
       "can_craft_manually": false,
       "known_from_start": false,
       "required_research": "semiconductors",
       "unlocks_research": null,
       "is_simplified": true,
       "simplification_note": "silica gel, dried",
-      "planned": true
+      "planned": true,
+      "crew_role": "forger",
+      "crew_power": 1
     },
     {
       "id": "superconductor",
@@ -11830,14 +12093,16 @@
       "manual_craft_time": 0.0,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 0.0,
-      "valid_buildings": ["materials_forge"],
+      "valid_buildings": ["alloy_forge"],
       "can_craft_manually": false,
       "known_from_start": false,
       "required_research": "superconductors",
       "unlocks_research": null,
       "is_simplified": true,
       "simplification_note": "alloy + cooling",
-      "planned": true
+      "planned": true,
+      "crew_role": "forger",
+      "crew_power": 1
     },
     {
       "id": "metamaterial",
@@ -11857,14 +12122,16 @@
       "manual_craft_time": 0.0,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 0.0,
-      "valid_buildings": ["materials_forge"],
+      "valid_buildings": ["alloy_forge"],
       "can_craft_manually": false,
       "known_from_start": false,
       "required_research": "metamaterials",
       "unlocks_research": null,
       "is_simplified": true,
       "simplification_note": "Metallurgy capstone",
-      "planned": true
+      "planned": true,
+      "crew_role": "forger",
+      "crew_power": 1
     },
 
     {
@@ -11886,14 +12153,16 @@
       "manual_craft_time": 0.0,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 0.0,
-      "valid_buildings": ["component_fabricator"],
+      "valid_buildings": ["clean_room"],
       "can_craft_manually": false,
       "known_from_start": false,
       "required_research": "circuitry",
       "unlocks_research": null,
       "is_simplified": true,
       "simplification_note": "circuit + superconductor",
-      "planned": true
+      "planned": true,
+      "crew_role": "forger",
+      "crew_power": 1
     },
     {
       "id": "plasma_containment_ring",
@@ -11913,14 +12182,16 @@
       "manual_craft_time": 0.0,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 0.0,
-      "valid_buildings": ["component_fabricator"],
+      "valid_buildings": ["assembly_line"],
       "can_craft_manually": false,
       "known_from_start": false,
       "required_research": "containment",
       "unlocks_research": null,
       "is_simplified": true,
       "simplification_note": "superconducting magnet",
-      "planned": true
+      "planned": true,
+      "crew_role": "forger",
+      "crew_power": 1
     },
     {
       "id": "antimatter_cell",
@@ -11940,14 +12211,16 @@
       "manual_craft_time": 0.0,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 0.0,
-      "valid_buildings": ["component_fabricator"],
+      "valid_buildings": ["antimatter_lab"],
       "can_craft_manually": false,
       "known_from_start": false,
       "required_research": "antimatter",
       "unlocks_research": null,
       "is_simplified": true,
       "simplification_note": "containment + deep physics",
-      "planned": true
+      "planned": true,
+      "crew_role": "forger",
+      "crew_power": 3
     },
     {
       "id": "dyson_node",
@@ -11969,14 +12242,16 @@
       "manual_craft_time": 0.0,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 0.0,
-      "valid_buildings": ["component_fabricator"],
+      "valid_buildings": ["assembly_line"],
       "can_craft_manually": false,
       "known_from_start": false,
       "required_research": "dyson_engineering",
       "unlocks_research": null,
       "is_simplified": true,
       "simplification_note": "every world's capstone",
-      "planned": true
+      "planned": true,
+      "crew_role": "forger",
+      "crew_power": 1
     },
     {
       "id": "orbital_frame",
@@ -11997,14 +12272,16 @@
       "manual_craft_time": 0.0,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 0.0,
-      "valid_buildings": ["component_fabricator"],
+      "valid_buildings": ["assembly_line"],
       "can_craft_manually": false,
       "known_from_start": false,
       "required_research": "structures",
       "unlocks_research": null,
       "is_simplified": true,
       "simplification_note": "titanium + carbon fiber",
-      "planned": true
+      "planned": true,
+      "crew_role": "forger",
+      "crew_power": 1
     },
     {
       "id": "graviton_lens",
@@ -12024,14 +12301,16 @@
       "manual_craft_time": 0.0,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 0.0,
-      "valid_buildings": ["component_fabricator"],
+      "valid_buildings": ["clean_room"],
       "can_craft_manually": false,
       "known_from_start": false,
       "required_research": "gravitics",
       "unlocks_research": null,
       "is_simplified": true,
       "simplification_note": "metamaterial + processor",
-      "planned": true
+      "planned": true,
+      "crew_role": "forger",
+      "crew_power": 1
     },
     {
       "id": "americium",
@@ -16546,7 +16825,9 @@
       "is_simplified": false,
       "simplification_note": "",
       "planned": true,
-      "collector_seconds": 60.0
+      "collector_seconds": 60.0,
+      "crew_role": "miner",
+      "crew_power": 0
     },
     {
       "id": "collect_silica",
@@ -16571,7 +16852,9 @@
       "is_simplified": false,
       "simplification_note": "",
       "planned": true,
-      "collector_seconds": 45.0
+      "collector_seconds": 45.0,
+      "crew_role": "miner",
+      "crew_power": 0
     },
     {
       "id": "collect_coal",
@@ -16596,7 +16879,9 @@
       "is_simplified": false,
       "simplification_note": "",
       "planned": true,
-      "collector_seconds": 60.0
+      "collector_seconds": 60.0,
+      "crew_role": "miner",
+      "crew_power": 0
     },
     {
       "id": "collect_bauxite",
@@ -16621,7 +16906,9 @@
       "is_simplified": false,
       "simplification_note": "",
       "planned": true,
-      "collector_seconds": 75.0
+      "collector_seconds": 75.0,
+      "crew_role": "miner",
+      "crew_power": 0
     },
     {
       "id": "collect_chalcopyrite",
@@ -16646,7 +16933,9 @@
       "is_simplified": false,
       "simplification_note": "",
       "planned": true,
-      "collector_seconds": 90.0
+      "collector_seconds": 90.0,
+      "crew_role": "miner",
+      "crew_power": 0
     },
     {
       "id": "collect_rutile",
@@ -16671,7 +16960,9 @@
       "is_simplified": false,
       "simplification_note": "",
       "planned": true,
-      "collector_seconds": 120.0
+      "collector_seconds": 120.0,
+      "crew_role": "miner",
+      "crew_power": 0
     },
     {
       "id": "aluminium_ingot",
@@ -16680,24 +16971,26 @@
       "tier": 4,
       "category": "Alloy",
       "inputs": [
-        { "item": "bauxite", "quantity": 2 }
+        { "item": "alumina", "quantity": 1 }
       ],
       "neutron_adjustment": [],
       "output_item": "aluminium_ingot",
       "output_quantity": 1,
       "byproducts": [],
-      "base_craft_time": 240.0,
+      "base_craft_time": 120.0,
       "manual_craft_time": 0.0,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 0.0,
-      "valid_buildings": ["materials_forge"],
+      "valid_buildings": ["electrolysis_cell"],
       "can_craft_manually": false,
       "known_from_start": false,
       "required_research": "electrolysis",
       "unlocks_research": null,
       "is_simplified": true,
       "simplification_note": "electrolysis of bauxite",
-      "planned": true
+      "planned": true,
+      "crew_role": "smelter",
+      "crew_power": 2
     },
     {
       "id": "copper_wire",
@@ -16706,24 +16999,141 @@
       "tier": 4,
       "category": "Alloy",
       "inputs": [
-        { "item": "chalcopyrite", "quantity": 2 }
+        { "item": "copper_cathode", "quantity": 1 }
       ],
       "neutron_adjustment": [],
       "output_item": "copper_wire",
       "output_quantity": 1,
       "byproducts": [],
-      "base_craft_time": 240.0,
+      "base_craft_time": 120.0,
       "manual_craft_time": 0.0,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 0.0,
-      "valid_buildings": ["materials_forge"],
+      "valid_buildings": ["rolling_mill"],
+      "can_craft_manually": false,
+      "known_from_start": false,
+      "required_research": "electrolysis",
+      "unlocks_research": null,
+      "is_simplified": true,
+      "simplification_note": "drawn copper",
+      "planned": true,
+      "crew_role": "forger",
+      "crew_power": 1,
+      "crew_hot_input": true
+    },
+    {
+      "id": "pig_iron",
+      "recipe_id": 673,
+      "display_name": "Pig Iron",
+      "tier": 4,
+      "category": "Alloy",
+      "inputs": [
+        { "item": "iron_oxide", "quantity": 3 },
+        { "item": "coal", "quantity": 1 }
+      ],
+      "neutron_adjustment": [],
+      "output_item": "pig_iron",
+      "output_quantity": 1,
+      "byproducts": [],
+      "base_craft_time": 150.0,
+      "manual_craft_time": 0.0,
+      "power_cost_is_dynamic": false,
+      "fixed_power_cost_ev": 0.0,
+      "valid_buildings": ["blast_furnace"],
+      "can_craft_manually": false,
+      "known_from_start": false,
+      "required_research": "steelmaking",
+      "unlocks_research": null,
+      "is_simplified": true,
+      "simplification_note": "iron oxide + coal",
+      "planned": true,
+      "crew_role": "smelter",
+      "crew_power": 1
+    },
+    {
+      "id": "alumina",
+      "recipe_id": 674,
+      "display_name": "Alumina",
+      "tier": 4,
+      "category": "Alloy",
+      "inputs": [
+        { "item": "bauxite", "quantity": 2 }
+      ],
+      "neutron_adjustment": [],
+      "output_item": "alumina",
+      "output_quantity": 1,
+      "byproducts": [],
+      "base_craft_time": 120.0,
+      "manual_craft_time": 0.0,
+      "power_cost_is_dynamic": false,
+      "fixed_power_cost_ev": 0.0,
+      "valid_buildings": ["roaster"],
+      "can_craft_manually": false,
+      "known_from_start": false,
+      "required_research": "electrolysis",
+      "unlocks_research": null,
+      "is_simplified": true,
+      "simplification_note": "roasted bauxite",
+      "planned": true,
+      "crew_role": "smelter",
+      "crew_power": 1
+    },
+    {
+      "id": "copper_cathode",
+      "recipe_id": 675,
+      "display_name": "Copper",
+      "tier": 4,
+      "category": "Alloy",
+      "inputs": [
+        { "item": "chalcopyrite", "quantity": 2 }
+      ],
+      "neutron_adjustment": [],
+      "output_item": "copper_cathode",
+      "output_quantity": 1,
+      "byproducts": [],
+      "base_craft_time": 120.0,
+      "manual_craft_time": 0.0,
+      "power_cost_is_dynamic": false,
+      "fixed_power_cost_ev": 0.0,
+      "valid_buildings": ["blast_furnace"],
       "can_craft_manually": false,
       "known_from_start": false,
       "required_research": "electrolysis",
       "unlocks_research": null,
       "is_simplified": true,
       "simplification_note": "smelted chalcopyrite",
-      "planned": true
+      "planned": true,
+      "crew_role": "smelter",
+      "crew_power": 1
+    },
+    {
+      "id": "metallurgical_silicon",
+      "recipe_id": 676,
+      "display_name": "Silicon Metal",
+      "tier": 4,
+      "category": "Alloy",
+      "inputs": [
+        { "item": "silica", "quantity": 4 },
+        { "item": "coal", "quantity": 1 }
+      ],
+      "neutron_adjustment": [],
+      "output_item": "metallurgical_silicon",
+      "output_quantity": 1,
+      "byproducts": [],
+      "base_craft_time": 300.0,
+      "manual_craft_time": 0.0,
+      "power_cost_is_dynamic": false,
+      "fixed_power_cost_ev": 0.0,
+      "valid_buildings": ["blast_furnace"],
+      "can_craft_manually": false,
+      "known_from_start": false,
+      "required_research": "semiconductors",
+      "unlocks_research": null,
+      "is_simplified": true,
+      "simplification_note": "silica + coal",
+      "planned": true,
+      "crew_role": "smelter",
+      "crew_power": 1
     },
     {
       "id": "collect_dipeptide",
@@ -16844,14 +17254,16 @@
       "manual_craft_time": 0.0,
       "power_cost_is_dynamic": false,
       "fixed_power_cost_ev": 0.0,
-      "valid_buildings": ["component_fabricator"],
+      "valid_buildings": ["assembly_line"],
       "can_craft_manually": false,
       "known_from_start": false,
       "required_research": "circuitry",
       "unlocks_research": null,
       "is_simplified": true,
       "simplification_note": "wafer + copper wire",
-      "planned": true
+      "planned": true,
+      "crew_role": "forger",
+      "crew_power": 1
     },
     {
       "id": "sulfuric_acid",
@@ -26970,12 +27382,12 @@
       "flow_draw": 2.0
     },
     {
-      "id": "materials_forge",
-      "display_name": "Materials Forge",
-      "description": "Synthesises alloys and advanced materials from molecular precursors.",
+      "id": "roaster",
+      "display_name": "Roaster",
+      "description": "Roasts ore in hot air, driving off water and sulphur to leave an oxide.",
       "icon_path": "TODO",
       "prefab_path": "TODO",
-      "building_id": 9,
+      "building_id": 38,
       "tier": 4,
       "category": "Transient",
       "is_obsoleteable": false,
@@ -26989,12 +27401,12 @@
       "influence_radius_tiles": 0.0,
       "link_radius_tiles": 0.0,
       "base_output_rate": 0.5,
-      "supported_recipes": ["iron_oxide", "steel", "carbon_fiber", "titanium_alloy", "semiconductor_wafer", "aerogel", "superconductor", "metamaterial", "aluminium_ingot", "copper_wire"],
+      "supported_recipes": ["iron_oxide", "alumina"],
       "input_slot_count": 1,
       "input_slot_labels": ["Stream"],
       "is_entropy_sink": false,
       "footprint": [1, 1],
-      "structure_kind": "MaterialsForge",
+      "structure_kind": "HearthRoaster",
       "ports": [
         { "port_type": "Input", "local_cell": [0, 0], "local_facing": "South" },
         { "port_type": "Output", "local_cell": [0, 0], "local_facing": "North" }
@@ -27031,58 +27443,400 @@
       "tutorial_note": "",
       "collects_decay_particles": false,
       "decay_collection_rate": 0.0,
-      "codex_entry": "Operates at extreme temperatures and pressures to force molecular precursors into stable alloy lattices. Slower than the Molecular Synthesizer by design — materials science demands patience.",
-      "world": "world_metallurgy",
-      "flow_draw": 4.0
+      "codex_entry": "Hot air through crushed ore turns hydroxides and sulphides into oxides: iron oxide for the furnace, alumina for the cell.",
+      "world": "world_engineering",
+      "flow_draw": 0.0,
+      "money_cost": 1500
     },
     {
-      "id": "component_fabricator",
-      "display_name": "Component Fabricator",
-      "description": "Assembles advanced materials into high-precision megastructure components.",
+      "id": "blast_furnace",
+      "display_name": "Blast Furnace",
+      "description": "Smelts oxides and ores into pig iron, copper and silicon metal.",
       "icon_path": "TODO",
       "prefab_path": "TODO",
-      "building_id": 10,
+      "building_id": 39,
+      "tier": 4,
+      "category": "Transient",
+      "is_obsoleteable": false,
+      "obsolete_condition": "",
+      "requires_power": false,
+      "is_power_source": false,
+      "base_power_cost_ev": 0.0,
+      "power_cost_is_dynamic": false,
+      "_note_power": "v1 power-draw: static per-level eV draw (per-recipe draw deferred).",
+      "base_output_ev": 0.0,
+      "influence_radius_tiles": 0.0,
+      "link_radius_tiles": 0.0,
+      "base_output_rate": 0.5,
+      "supported_recipes": ["pig_iron", "copper_cathode", "metallurgical_silicon"],
+      "input_slot_count": 1,
+      "input_slot_labels": ["Stream"],
+      "is_entropy_sink": false,
+      "footprint": [1, 1],
+      "structure_kind": "BlastFurnace",
+      "ports": [
+        { "port_type": "Input", "local_cell": [0, 0], "local_facing": "South" },
+        { "port_type": "Output", "local_cell": [0, 0], "local_facing": "North" }
+      ],
+      "placement_rule": "Anywhere",
+      "compatible_adjacent_categories": [],
+      "compatible_fields": [],
+      "entropy_cost": 50000,
+      "base_max_output_items": 15,
+      "base_max_input_items_per_slot": 30,
+      "upgrade_levels": [
+        { "level": 2, "output_rate": 1.0, "power_cost_ev": 0.0, "output_ev": 0.0, "influence_radius_tiles": 0.0, "cost_base_currency": 1000000, "cost_prestige_currency": 0 },
+        { "level": 3, "output_rate": 2.0, "power_cost_ev": 0.0, "output_ev": 0.0, "influence_radius_tiles": 0.0, "cost_base_currency": 5000000, "cost_prestige_currency": 0 },
+        { "level": 4, "output_rate": 4.0, "power_cost_ev": 0.0, "output_ev": 0.0, "influence_radius_tiles": 0.0, "cost_base_currency": 25000000, "cost_prestige_currency": 0 }
+      ],
+      "storage_upgrade_levels": [
+        { "level": 2, "max_output_items": 100, "cost_base_currency": 700000, "cost_prestige_currency": 0 },
+        { "level": 3, "max_output_items": 500, "cost_base_currency": 3500000, "cost_prestige_currency": 0 },
+        { "level": 4, "max_output_items": 2500, "cost_base_currency": 17500000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 12500, "cost_base_currency": 70000000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 62500, "cost_base_currency": 280000000, "cost_prestige_currency": 0 }
+      ],
+      "input_upgrade_levels": [
+        { "level": 2, "max_input_items": 120, "cost_base_currency": 700000, "cost_prestige_currency": 0 },
+        { "level": 3, "max_input_items": 400, "cost_base_currency": 3500000, "cost_prestige_currency": 0 },
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 17500000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 70000000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 280000000, "cost_prestige_currency": 0 }
+      ],
+      "has_special_upgrade": false,
+      "special_upgrade_id": null,
+      "required_research": "steelmaking",
+      "available_from_start": false,
+      "tutorial_note": "",
+      "collects_decay_particles": false,
+      "decay_collection_rate": 0.0,
+      "codex_entry": "Coke burns in a blast of air and strips the oxygen from the ore. What runs out the bottom is metal.",
+      "world": "world_engineering",
+      "flow_draw": 0.0,
+      "money_cost": 3000
+    },
+    {
+      "id": "rolling_mill",
+      "display_name": "Rolling Mill",
+      "description": "Rolls pig iron into steel and draws copper into wire.",
+      "icon_path": "TODO",
+      "prefab_path": "TODO",
+      "building_id": 40,
+      "tier": 4,
+      "category": "Transient",
+      "is_obsoleteable": false,
+      "obsolete_condition": "",
+      "requires_power": false,
+      "is_power_source": false,
+      "base_power_cost_ev": 0.0,
+      "power_cost_is_dynamic": false,
+      "_note_power": "v1 power-draw: static per-level eV draw (per-recipe draw deferred).",
+      "base_output_ev": 0.0,
+      "influence_radius_tiles": 0.0,
+      "link_radius_tiles": 0.0,
+      "base_output_rate": 0.5,
+      "supported_recipes": ["steel", "copper_wire"],
+      "input_slot_count": 1,
+      "input_slot_labels": ["Stream"],
+      "is_entropy_sink": false,
+      "footprint": [1, 1],
+      "structure_kind": "RodMill",
+      "ports": [
+        { "port_type": "Input", "local_cell": [0, 0], "local_facing": "South" },
+        { "port_type": "Output", "local_cell": [0, 0], "local_facing": "North" }
+      ],
+      "placement_rule": "Anywhere",
+      "compatible_adjacent_categories": [],
+      "compatible_fields": [],
+      "entropy_cost": 50000,
+      "base_max_output_items": 15,
+      "base_max_input_items_per_slot": 30,
+      "upgrade_levels": [
+        { "level": 2, "output_rate": 1.0, "power_cost_ev": 0.0, "output_ev": 0.0, "influence_radius_tiles": 0.0, "cost_base_currency": 1000000, "cost_prestige_currency": 0 },
+        { "level": 3, "output_rate": 2.0, "power_cost_ev": 0.0, "output_ev": 0.0, "influence_radius_tiles": 0.0, "cost_base_currency": 5000000, "cost_prestige_currency": 0 },
+        { "level": 4, "output_rate": 4.0, "power_cost_ev": 0.0, "output_ev": 0.0, "influence_radius_tiles": 0.0, "cost_base_currency": 25000000, "cost_prestige_currency": 0 }
+      ],
+      "storage_upgrade_levels": [
+        { "level": 2, "max_output_items": 100, "cost_base_currency": 700000, "cost_prestige_currency": 0 },
+        { "level": 3, "max_output_items": 500, "cost_base_currency": 3500000, "cost_prestige_currency": 0 },
+        { "level": 4, "max_output_items": 2500, "cost_base_currency": 17500000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 12500, "cost_base_currency": 70000000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 62500, "cost_base_currency": 280000000, "cost_prestige_currency": 0 }
+      ],
+      "input_upgrade_levels": [
+        { "level": 2, "max_input_items": 120, "cost_base_currency": 700000, "cost_prestige_currency": 0 },
+        { "level": 3, "max_input_items": 400, "cost_base_currency": 3500000, "cost_prestige_currency": 0 },
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 17500000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 70000000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 280000000, "cost_prestige_currency": 0 }
+      ],
+      "has_special_upgrade": false,
+      "special_upgrade_id": null,
+      "required_research": "steelmaking",
+      "available_from_start": false,
+      "tutorial_note": "",
+      "collects_decay_particles": false,
+      "decay_collection_rate": 0.0,
+      "codex_entry": "Heavy rollers squeeze hot metal thinner and tougher, pass after pass, until it is the shape the job needs.",
+      "world": "world_engineering",
+      "flow_draw": 0.0,
+      "money_cost": 4000
+    },
+    {
+      "id": "electrolysis_cell",
+      "display_name": "Electrolysis Cell",
+      "description": "Splits alumina with a heavy current to win aluminium.",
+      "icon_path": "TODO",
+      "prefab_path": "TODO",
+      "building_id": 41,
+      "tier": 4,
+      "category": "Transient",
+      "is_obsoleteable": false,
+      "obsolete_condition": "",
+      "requires_power": false,
+      "is_power_source": false,
+      "base_power_cost_ev": 0.0,
+      "power_cost_is_dynamic": false,
+      "_note_power": "v1 power-draw: static per-level eV draw (per-recipe draw deferred).",
+      "base_output_ev": 0.0,
+      "influence_radius_tiles": 0.0,
+      "link_radius_tiles": 0.0,
+      "base_output_rate": 0.5,
+      "supported_recipes": ["aluminium_ingot"],
+      "input_slot_count": 1,
+      "input_slot_labels": ["Stream"],
+      "is_entropy_sink": false,
+      "footprint": [1, 1],
+      "structure_kind": "HoodedCell",
+      "ports": [
+        { "port_type": "Input", "local_cell": [0, 0], "local_facing": "South" },
+        { "port_type": "Output", "local_cell": [0, 0], "local_facing": "North" }
+      ],
+      "placement_rule": "Anywhere",
+      "compatible_adjacent_categories": [],
+      "compatible_fields": [],
+      "entropy_cost": 50000,
+      "base_max_output_items": 15,
+      "base_max_input_items_per_slot": 30,
+      "upgrade_levels": [
+        { "level": 2, "output_rate": 1.0, "power_cost_ev": 0.0, "output_ev": 0.0, "influence_radius_tiles": 0.0, "cost_base_currency": 1000000, "cost_prestige_currency": 0 },
+        { "level": 3, "output_rate": 2.0, "power_cost_ev": 0.0, "output_ev": 0.0, "influence_radius_tiles": 0.0, "cost_base_currency": 5000000, "cost_prestige_currency": 0 },
+        { "level": 4, "output_rate": 4.0, "power_cost_ev": 0.0, "output_ev": 0.0, "influence_radius_tiles": 0.0, "cost_base_currency": 25000000, "cost_prestige_currency": 0 }
+      ],
+      "storage_upgrade_levels": [
+        { "level": 2, "max_output_items": 100, "cost_base_currency": 700000, "cost_prestige_currency": 0 },
+        { "level": 3, "max_output_items": 500, "cost_base_currency": 3500000, "cost_prestige_currency": 0 },
+        { "level": 4, "max_output_items": 2500, "cost_base_currency": 17500000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 12500, "cost_base_currency": 70000000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 62500, "cost_base_currency": 280000000, "cost_prestige_currency": 0 }
+      ],
+      "input_upgrade_levels": [
+        { "level": 2, "max_input_items": 120, "cost_base_currency": 700000, "cost_prestige_currency": 0 },
+        { "level": 3, "max_input_items": 400, "cost_base_currency": 3500000, "cost_prestige_currency": 0 },
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 17500000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 70000000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 280000000, "cost_prestige_currency": 0 }
+      ],
+      "has_special_upgrade": false,
+      "special_upgrade_id": null,
+      "required_research": "electrolysis",
+      "available_from_start": false,
+      "tutorial_note": "",
+      "collects_decay_particles": false,
+      "decay_collection_rate": 0.0,
+      "codex_entry": "Alumina dissolved in molten cryolite, with a current of tens of thousands of amps. Aluminium collects at the bottom.",
+      "world": "world_engineering",
+      "flow_draw": 0.0,
+      "money_cost": 6000
+    },
+    {
+      "id": "alloy_forge",
+      "display_name": "Alloy Forge",
+      "description": "Alloys metals and fibres into light, strong, exotic materials.",
+      "icon_path": "TODO",
+      "prefab_path": "TODO",
+      "building_id": 42,
+      "tier": 4,
+      "category": "Transient",
+      "is_obsoleteable": false,
+      "obsolete_condition": "",
+      "requires_power": false,
+      "is_power_source": false,
+      "base_power_cost_ev": 0.0,
+      "power_cost_is_dynamic": false,
+      "_note_power": "v1 power-draw: static per-level eV draw (per-recipe draw deferred).",
+      "base_output_ev": 0.0,
+      "influence_radius_tiles": 0.0,
+      "link_radius_tiles": 0.0,
+      "base_output_rate": 0.5,
+      "supported_recipes": ["titanium_alloy", "carbon_fiber", "superconductor", "metamaterial"],
+      "input_slot_count": 1,
+      "input_slot_labels": ["Stream"],
+      "is_entropy_sink": false,
+      "footprint": [1, 1],
+      "structure_kind": "MaterialsForge",
+      "ports": [
+        { "port_type": "Input", "local_cell": [0, 0], "local_facing": "South" },
+        { "port_type": "Output", "local_cell": [0, 0], "local_facing": "North" }
+      ],
+      "placement_rule": "Anywhere",
+      "compatible_adjacent_categories": [],
+      "compatible_fields": [],
+      "entropy_cost": 50000,
+      "base_max_output_items": 15,
+      "base_max_input_items_per_slot": 30,
+      "upgrade_levels": [
+        { "level": 2, "output_rate": 1.0, "power_cost_ev": 0.0, "output_ev": 0.0, "influence_radius_tiles": 0.0, "cost_base_currency": 1000000, "cost_prestige_currency": 0 },
+        { "level": 3, "output_rate": 2.0, "power_cost_ev": 0.0, "output_ev": 0.0, "influence_radius_tiles": 0.0, "cost_base_currency": 5000000, "cost_prestige_currency": 0 },
+        { "level": 4, "output_rate": 4.0, "power_cost_ev": 0.0, "output_ev": 0.0, "influence_radius_tiles": 0.0, "cost_base_currency": 25000000, "cost_prestige_currency": 0 }
+      ],
+      "storage_upgrade_levels": [
+        { "level": 2, "max_output_items": 100, "cost_base_currency": 700000, "cost_prestige_currency": 0 },
+        { "level": 3, "max_output_items": 500, "cost_base_currency": 3500000, "cost_prestige_currency": 0 },
+        { "level": 4, "max_output_items": 2500, "cost_base_currency": 17500000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 12500, "cost_base_currency": 70000000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 62500, "cost_base_currency": 280000000, "cost_prestige_currency": 0 }
+      ],
+      "input_upgrade_levels": [
+        { "level": 2, "max_input_items": 120, "cost_base_currency": 700000, "cost_prestige_currency": 0 },
+        { "level": 3, "max_input_items": 400, "cost_base_currency": 3500000, "cost_prestige_currency": 0 },
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 17500000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 70000000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 280000000, "cost_prestige_currency": 0 }
+      ],
+      "has_special_upgrade": false,
+      "special_upgrade_id": null,
+      "required_research": "light_alloys",
+      "available_from_start": false,
+      "tutorial_note": "",
+      "collects_decay_particles": false,
+      "decay_collection_rate": 0.0,
+      "codex_entry": "Operates at extreme temperatures and pressures to force metals and fibres into stable alloy lattices. Slow by design: materials science demands patience.",
+      "world": "world_engineering",
+      "flow_draw": 0.0,
+      "money_cost": 15000
+    },
+    {
+      "id": "fab",
+      "display_name": "Fab",
+      "description": "Grows silicon into wafers and dries gels into aerogel.",
+      "icon_path": "TODO",
+      "prefab_path": "TODO",
+      "building_id": 43,
+      "tier": 4,
+      "category": "Transient",
+      "is_obsoleteable": false,
+      "obsolete_condition": "",
+      "requires_power": false,
+      "is_power_source": false,
+      "base_power_cost_ev": 0.0,
+      "power_cost_is_dynamic": false,
+      "_note_power": "v1 power-draw: static per-level eV draw (per-recipe draw deferred).",
+      "base_output_ev": 0.0,
+      "influence_radius_tiles": 0.0,
+      "link_radius_tiles": 0.0,
+      "base_output_rate": 0.5,
+      "supported_recipes": ["semiconductor_wafer", "aerogel"],
+      "input_slot_count": 1,
+      "input_slot_labels": ["Stream"],
+      "is_entropy_sink": false,
+      "footprint": [1, 1],
+      "structure_kind": "DiffusionFurnace",
+      "ports": [
+        { "port_type": "Input", "local_cell": [0, 0], "local_facing": "South" },
+        { "port_type": "Output", "local_cell": [0, 0], "local_facing": "North" }
+      ],
+      "placement_rule": "Anywhere",
+      "compatible_adjacent_categories": [],
+      "compatible_fields": [],
+      "entropy_cost": 50000,
+      "base_max_output_items": 15,
+      "base_max_input_items_per_slot": 30,
+      "upgrade_levels": [
+        { "level": 2, "output_rate": 1.0, "power_cost_ev": 0.0, "output_ev": 0.0, "influence_radius_tiles": 0.0, "cost_base_currency": 1000000, "cost_prestige_currency": 0 },
+        { "level": 3, "output_rate": 2.0, "power_cost_ev": 0.0, "output_ev": 0.0, "influence_radius_tiles": 0.0, "cost_base_currency": 5000000, "cost_prestige_currency": 0 },
+        { "level": 4, "output_rate": 4.0, "power_cost_ev": 0.0, "output_ev": 0.0, "influence_radius_tiles": 0.0, "cost_base_currency": 25000000, "cost_prestige_currency": 0 }
+      ],
+      "storage_upgrade_levels": [
+        { "level": 2, "max_output_items": 100, "cost_base_currency": 700000, "cost_prestige_currency": 0 },
+        { "level": 3, "max_output_items": 500, "cost_base_currency": 3500000, "cost_prestige_currency": 0 },
+        { "level": 4, "max_output_items": 2500, "cost_base_currency": 17500000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 12500, "cost_base_currency": 70000000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 62500, "cost_base_currency": 280000000, "cost_prestige_currency": 0 }
+      ],
+      "input_upgrade_levels": [
+        { "level": 2, "max_input_items": 120, "cost_base_currency": 700000, "cost_prestige_currency": 0 },
+        { "level": 3, "max_input_items": 400, "cost_base_currency": 3500000, "cost_prestige_currency": 0 },
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 17500000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 70000000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 280000000, "cost_prestige_currency": 0 }
+      ],
+      "has_special_upgrade": false,
+      "special_upgrade_id": null,
+      "required_research": "semiconductors",
+      "available_from_start": false,
+      "tutorial_note": "",
+      "collects_decay_particles": false,
+      "decay_collection_rate": 0.0,
+      "codex_entry": "A clean room around a furnace. Silicon is melted, pulled into a crystal and sliced thinner than paper.",
+      "world": "world_engineering",
+      "flow_draw": 0.0,
+      "money_cost": 20000
+    },
+    {
+      "id": "assembly_line",
+      "display_name": "Assembly Line",
+      "description": "Joins finished parts into bigger ones: circuit boards, containment rings, orbital frames and, last of all, Dyson Nodes.",
+      "icon_path": "TODO",
+      "prefab_path": "TODO",
+      "building_id": 49,
       "tier": 5,
       "category": "Transient",
       "is_obsoleteable": false,
       "obsolete_condition": "",
       "requires_power": false,
       "is_power_source": false,
-      "base_power_cost_ev": 200.0,
+      "base_power_cost_ev": 0.0,
       "power_cost_is_dynamic": false,
       "_note_power": "v1 power-draw: static per-level eV draw (per-recipe draw deferred).",
       "base_output_ev": 0.0,
       "influence_radius_tiles": 0.0,
       "link_radius_tiles": 0.0,
-      "base_output_rate": 0.25,
-      "supported_recipes": ["quantum_processor", "plasma_containment_ring", "antimatter_cell", "dyson_node", "orbital_frame", "graviton_lens", "circuit_board"],
-      "input_slot_count": 2,
-      "input_slot_labels": ["Primary Material", "Secondary Material"],
+      "base_output_rate": 0.5,
+      "supported_recipes": ["circuit_board", "plasma_containment_ring", "orbital_frame", "dyson_node"],
+      "input_slot_count": 1,
+      "input_slot_labels": ["Stream"],
       "is_entropy_sink": false,
       "footprint": [1, 1],
-      "structure_kind": "ComponentFabricator",
+      "structure_kind": "Gantry",
       "ports": [
-        { "port_type": "Input", "local_cell": [0, 0], "local_facing": "West" },
-        { "port_type": "Input", "local_cell": [0, 0], "local_facing": "East" },
-        { "port_type": "Output", "local_cell": [0, 0], "local_facing": "South" }
+        { "port_type": "Input", "local_cell": [0, 0], "local_facing": "South" },
+        { "port_type": "Output", "local_cell": [0, 0], "local_facing": "North" }
       ],
       "placement_rule": "Anywhere",
       "compatible_adjacent_categories": [],
       "compatible_fields": [],
-      "entropy_cost": 5000000,
-      "base_max_output_items": 10,
+      "entropy_cost": 50000,
+      "base_max_output_items": 15,
       "base_max_input_items_per_slot": 30,
       "upgrade_levels": [
-        { "level": 2, "output_rate": 0.5, "power_cost_ev": 300.0, "output_ev": 0.0, "influence_radius_tiles": 0.0, "cost_base_currency": 100000000, "cost_prestige_currency": 0 },
-        { "level": 3, "output_rate": 1.0, "power_cost_ev": 450.0, "output_ev": 0.0, "influence_radius_tiles": 0.0, "cost_base_currency": 1000000000, "cost_prestige_currency": 0 }
+        { "level": 2, "output_rate": 1.0, "power_cost_ev": 0.0, "output_ev": 0.0, "influence_radius_tiles": 0.0, "cost_base_currency": 1000000, "cost_prestige_currency": 0 },
+        { "level": 3, "output_rate": 2.0, "power_cost_ev": 0.0, "output_ev": 0.0, "influence_radius_tiles": 0.0, "cost_base_currency": 5000000, "cost_prestige_currency": 0 },
+        { "level": 4, "output_rate": 4.0, "power_cost_ev": 0.0, "output_ev": 0.0, "influence_radius_tiles": 0.0, "cost_base_currency": 25000000, "cost_prestige_currency": 0 }
       ],
       "storage_upgrade_levels": [
-        { "level": 2, "max_output_items": 75, "cost_base_currency": 70000000, "cost_prestige_currency": 0 },
-        { "level": 3, "max_output_items": 375, "cost_base_currency": 700000000, "cost_prestige_currency": 0 }
+        { "level": 2, "max_output_items": 100, "cost_base_currency": 700000, "cost_prestige_currency": 0 },
+        { "level": 3, "max_output_items": 500, "cost_base_currency": 3500000, "cost_prestige_currency": 0 },
+        { "level": 4, "max_output_items": 2500, "cost_base_currency": 17500000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 12500, "cost_base_currency": 70000000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 62500, "cost_base_currency": 280000000, "cost_prestige_currency": 0 }
       ],
       "input_upgrade_levels": [
-        { "level": 2, "max_input_items": 120, "cost_base_currency": 70000000, "cost_prestige_currency": 0 },
-        { "level": 3, "max_input_items": 400, "cost_base_currency": 700000000, "cost_prestige_currency": 0 }
+        { "level": 2, "max_input_items": 120, "cost_base_currency": 700000, "cost_prestige_currency": 0 },
+        { "level": 3, "max_input_items": 400, "cost_base_currency": 3500000, "cost_prestige_currency": 0 },
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 17500000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 70000000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 280000000, "cost_prestige_currency": 0 }
       ],
       "has_special_upgrade": false,
       "special_upgrade_id": null,
@@ -27091,8 +27845,471 @@
       "tutorial_note": "",
       "collects_decay_particles": false,
       "decay_collection_rate": 0.0,
-      "codex_entry": "The pinnacle of in-Foundry manufacturing. Operates at near-quantum precision, assembling materials into components that will eventually orbit a star. Each cycle takes minutes. Each output lasts millennia.",
-      "world": "world_engineering"
+      "codex_entry": "Long benches, jigs and an overhead crane. Everything the crew has made ends up on this line sooner or later, and every Dyson Node leaves it.",
+      "world": "world_engineering",
+      "flow_draw": 0.0,
+      "money_cost": 30000
+    },
+    {
+      "id": "clean_room",
+      "display_name": "Clean Room",
+      "description": "Builds quantum processors and graviton lenses in air cleaner than an operating theatre.",
+      "icon_path": "TODO",
+      "prefab_path": "TODO",
+      "building_id": 50,
+      "tier": 5,
+      "category": "Transient",
+      "is_obsoleteable": false,
+      "obsolete_condition": "",
+      "requires_power": false,
+      "is_power_source": false,
+      "base_power_cost_ev": 0.0,
+      "power_cost_is_dynamic": false,
+      "_note_power": "v1 power-draw: static per-level eV draw (per-recipe draw deferred).",
+      "base_output_ev": 0.0,
+      "influence_radius_tiles": 0.0,
+      "link_radius_tiles": 0.0,
+      "base_output_rate": 0.5,
+      "supported_recipes": ["quantum_processor", "graviton_lens"],
+      "input_slot_count": 1,
+      "input_slot_labels": ["Stream"],
+      "is_entropy_sink": false,
+      "footprint": [1, 1],
+      "structure_kind": "PressureDome",
+      "ports": [
+        { "port_type": "Input", "local_cell": [0, 0], "local_facing": "South" },
+        { "port_type": "Output", "local_cell": [0, 0], "local_facing": "North" }
+      ],
+      "placement_rule": "Anywhere",
+      "compatible_adjacent_categories": [],
+      "compatible_fields": [],
+      "entropy_cost": 50000,
+      "base_max_output_items": 15,
+      "base_max_input_items_per_slot": 30,
+      "upgrade_levels": [
+        { "level": 2, "output_rate": 1.0, "power_cost_ev": 0.0, "output_ev": 0.0, "influence_radius_tiles": 0.0, "cost_base_currency": 1000000, "cost_prestige_currency": 0 },
+        { "level": 3, "output_rate": 2.0, "power_cost_ev": 0.0, "output_ev": 0.0, "influence_radius_tiles": 0.0, "cost_base_currency": 5000000, "cost_prestige_currency": 0 },
+        { "level": 4, "output_rate": 4.0, "power_cost_ev": 0.0, "output_ev": 0.0, "influence_radius_tiles": 0.0, "cost_base_currency": 25000000, "cost_prestige_currency": 0 }
+      ],
+      "storage_upgrade_levels": [
+        { "level": 2, "max_output_items": 100, "cost_base_currency": 700000, "cost_prestige_currency": 0 },
+        { "level": 3, "max_output_items": 500, "cost_base_currency": 3500000, "cost_prestige_currency": 0 },
+        { "level": 4, "max_output_items": 2500, "cost_base_currency": 17500000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 12500, "cost_base_currency": 70000000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 62500, "cost_base_currency": 280000000, "cost_prestige_currency": 0 }
+      ],
+      "input_upgrade_levels": [
+        { "level": 2, "max_input_items": 120, "cost_base_currency": 700000, "cost_prestige_currency": 0 },
+        { "level": 3, "max_input_items": 400, "cost_base_currency": 3500000, "cost_prestige_currency": 0 },
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 17500000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 70000000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 280000000, "cost_prestige_currency": 0 }
+      ],
+      "has_special_upgrade": false,
+      "special_upgrade_id": null,
+      "required_research": "circuitry",
+      "available_from_start": false,
+      "tutorial_note": "",
+      "collects_decay_particles": false,
+      "decay_collection_rate": 0.0,
+      "codex_entry": "Nobody wears their own clothes in here. One speck of dust and a processor is scrap.",
+      "world": "world_engineering",
+      "flow_draw": 0.0,
+      "money_cost": 50000
+    },
+    {
+      "id": "antimatter_lab",
+      "display_name": "Antimatter Lab",
+      "description": "Fills containment rings with antimatter. Draws a great deal of power.",
+      "icon_path": "TODO",
+      "prefab_path": "TODO",
+      "building_id": 51,
+      "tier": 5,
+      "category": "Transient",
+      "is_obsoleteable": false,
+      "obsolete_condition": "",
+      "requires_power": false,
+      "is_power_source": false,
+      "base_power_cost_ev": 0.0,
+      "power_cost_is_dynamic": false,
+      "_note_power": "v1 power-draw: static per-level eV draw (per-recipe draw deferred).",
+      "base_output_ev": 0.0,
+      "influence_radius_tiles": 0.0,
+      "link_radius_tiles": 0.0,
+      "base_output_rate": 0.5,
+      "supported_recipes": ["antimatter_cell"],
+      "input_slot_count": 1,
+      "input_slot_labels": ["Stream"],
+      "is_entropy_sink": false,
+      "footprint": [1, 1],
+      "structure_kind": "StorageRing",
+      "ports": [
+        { "port_type": "Input", "local_cell": [0, 0], "local_facing": "South" },
+        { "port_type": "Output", "local_cell": [0, 0], "local_facing": "North" }
+      ],
+      "placement_rule": "Anywhere",
+      "compatible_adjacent_categories": [],
+      "compatible_fields": [],
+      "entropy_cost": 50000,
+      "base_max_output_items": 15,
+      "base_max_input_items_per_slot": 30,
+      "upgrade_levels": [
+        { "level": 2, "output_rate": 1.0, "power_cost_ev": 0.0, "output_ev": 0.0, "influence_radius_tiles": 0.0, "cost_base_currency": 1000000, "cost_prestige_currency": 0 },
+        { "level": 3, "output_rate": 2.0, "power_cost_ev": 0.0, "output_ev": 0.0, "influence_radius_tiles": 0.0, "cost_base_currency": 5000000, "cost_prestige_currency": 0 },
+        { "level": 4, "output_rate": 4.0, "power_cost_ev": 0.0, "output_ev": 0.0, "influence_radius_tiles": 0.0, "cost_base_currency": 25000000, "cost_prestige_currency": 0 }
+      ],
+      "storage_upgrade_levels": [
+        { "level": 2, "max_output_items": 100, "cost_base_currency": 700000, "cost_prestige_currency": 0 },
+        { "level": 3, "max_output_items": 500, "cost_base_currency": 3500000, "cost_prestige_currency": 0 },
+        { "level": 4, "max_output_items": 2500, "cost_base_currency": 17500000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_output_items": 12500, "cost_base_currency": 70000000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_output_items": 62500, "cost_base_currency": 280000000, "cost_prestige_currency": 0 }
+      ],
+      "input_upgrade_levels": [
+        { "level": 2, "max_input_items": 120, "cost_base_currency": 700000, "cost_prestige_currency": 0 },
+        { "level": 3, "max_input_items": 400, "cost_base_currency": 3500000, "cost_prestige_currency": 0 },
+        { "level": 4, "max_input_items": 1500, "cost_base_currency": 17500000, "cost_prestige_currency": 0 },
+        { "level": 5, "max_input_items": 6000, "cost_base_currency": 70000000, "cost_prestige_currency": 0 },
+        { "level": 6, "max_input_items": 24000, "cost_base_currency": 280000000, "cost_prestige_currency": 0 }
+      ],
+      "has_special_upgrade": false,
+      "special_upgrade_id": null,
+      "required_research": "antimatter",
+      "available_from_start": false,
+      "tutorial_note": "",
+      "collects_decay_particles": false,
+      "decay_collection_rate": 0.0,
+      "codex_entry": "A bunker with a very long extension lead. The crew works fast and does not linger.",
+      "world": "world_engineering",
+      "flow_draw": 0.0,
+      "money_cost": 80000
+    },
+    {
+      "id": "megastructure_site",
+      "display_name": "Megastructure Site",
+      "description": "Where the Dyson Sphere goes up. Transporters haul each stage's parts here, then builders put the stage up. Free, and only one fits. Once a stage is up it can't be moved or removed.",
+      "icon_path": "TODO",
+      "prefab_path": "TODO",
+      "building_id": 52,
+      "tier": 5,
+      "category": "Core",
+      "is_obsoleteable": false,
+      "obsolete_condition": "",
+      "requires_power": false,
+      "is_power_source": false,
+      "base_power_cost_ev": 0.0,
+      "power_cost_is_dynamic": false,
+      "base_output_ev": 0.0,
+      "influence_radius_tiles": 0.0,
+      "link_radius_tiles": 0.0,
+      "base_output_rate": 0.0,
+      "supported_recipes": [],
+      "input_slot_count": 0,
+      "input_slot_labels": [],
+      "is_entropy_sink": false,
+      "footprint": [4, 4],
+      "ports": [],
+      "placement_rule": "Anywhere",
+      "compatible_adjacent_categories": [],
+      "compatible_fields": [],
+      "entropy_cost": 0,
+      "base_max_output_items": 0,
+      "base_max_input_items_per_slot": 0,
+      "upgrade_levels": [],
+      "storage_upgrade_levels": [],
+      "input_upgrade_levels": [],
+      "has_special_upgrade": false,
+      "special_upgrade_id": "",
+      "required_research": "dyson_engineering",
+      "available_from_start": false,
+      "tutorial_note": "C11d: the crew builds the Dyson Sphere. Transporters haul the current stage's parts here (PrioSite); with every part on site, builders put the stage up (crew_stage_build_work), then MegastructureService grants it. One per world; locked once a stage is up.",
+      "collects_decay_particles": false,
+      "decay_collection_rate": 0.0,
+      "codex_entry": "A graded pad the size of a car park, a surveyor's flag and a very large hole in the budget. Everything the crew has ever made ends up in the sky from here.",
+      "structure_kind": "MegaSite",
+      "world": "world_engineering",
+      "money_cost": 0,
+      "one_per_world": true
+    },
+    {
+      "id": "crew_quarters",
+      "display_name": "Crew Quarters",
+      "description": "Beds for the crew. Each set of quarters sleeps 20 workers, up to 100 in all.",
+      "icon_path": "TODO",
+      "prefab_path": "TODO",
+      "building_id": 37,
+      "tier": 1,
+      "category": "Core",
+      "is_obsoleteable": false,
+      "obsolete_condition": "",
+      "requires_power": false,
+      "is_power_source": false,
+      "base_power_cost_ev": 0.0,
+      "power_cost_is_dynamic": false,
+      "base_output_ev": 0.0,
+      "influence_radius_tiles": 0.0,
+      "link_radius_tiles": 0.0,
+      "base_output_rate": 0.0,
+      "supported_recipes": [],
+      "input_slot_count": 0,
+      "input_slot_labels": [],
+      "is_entropy_sink": false,
+      "footprint": [2, 2],
+      "ports": [],
+      "placement_rule": "Anywhere",
+      "compatible_adjacent_categories": [],
+      "compatible_fields": [],
+      "entropy_cost": 0,
+      "base_max_output_items": 0,
+      "base_max_input_items_per_slot": 0,
+      "upgrade_levels": [],
+      "storage_upgrade_levels": [],
+      "input_upgrade_levels": [],
+      "has_special_upgrade": false,
+      "special_upgrade_id": "",
+      "required_research": "",
+      "available_from_start": true,
+      "tutorial_note": "C2c: beds for the crew (game_config crew_base_beds, crew_beds_per_quarters, crew_cap).",
+      "collects_decay_particles": false,
+      "decay_collection_rate": 0.0,
+      "codex_entry": "Bunks, a kitchen and a noticeboard. A crew works better when it sleeps.",
+      "structure_kind": "CrewQuarters",
+      "world": "world_engineering",
+      "money_cost": 1500
+    },
+    {
+      "id": "truck_dock",
+      "display_name": "Truck Dock",
+      "description": "Where trucks pick up orders. Loaders load the goods that transporters bring, and each full truck pays above list price. Comes with the site.",
+      "icon_path": "TODO",
+      "prefab_path": "TODO",
+      "building_id": 44,
+      "tier": 1,
+      "category": "Core",
+      "is_obsoleteable": false,
+      "obsolete_condition": "",
+      "requires_power": false,
+      "is_power_source": false,
+      "base_power_cost_ev": 0.0,
+      "power_cost_is_dynamic": false,
+      "base_output_ev": 0.0,
+      "influence_radius_tiles": 0.0,
+      "link_radius_tiles": 0.0,
+      "base_output_rate": 0.0,
+      "supported_recipes": [],
+      "input_slot_count": 0,
+      "input_slot_labels": [],
+      "is_entropy_sink": false,
+      "footprint": [3, 2],
+      "ports": [],
+      "placement_rule": "Anywhere",
+      "compatible_adjacent_categories": [],
+      "compatible_fields": [],
+      "entropy_cost": 0,
+      "base_max_output_items": 0,
+      "base_max_input_items_per_slot": 0,
+      "upgrade_levels": [],
+      "storage_upgrade_levels": [],
+      "input_upgrade_levels": [],
+      "has_special_upgrade": false,
+      "special_upgrade_id": "",
+      "required_research": "",
+      "available_from_start": true,
+      "tutorial_note": "C5a: a free base building at a fixed cell (site_foundry.base_buildings). Loaders (2 slots per bay, 1 bay per 2 loaders up to 4) load orders; goods nobody orders are sold on paydays.",
+      "collects_decay_particles": false,
+      "decay_collection_rate": 0.0,
+      "codex_entry": "A gravel yard, a weighbridge and a hut with a kettle. Everything the company makes leaves from here.",
+      "structure_kind": "TruckDock",
+      "world": "world_engineering",
+      "money_cost": 0,
+      "crew_role": "loader",
+      "base_only": true
+    },
+    {
+      "id": "storage_pile",
+      "display_name": "Storage Pile",
+      "description": "A heap of crates that holds 100 items in any mix. Transporters stack surplus here and take from it for building needs and truck orders.",
+      "icon_path": "TODO",
+      "prefab_path": "TODO",
+      "building_id": 45,
+      "tier": 1,
+      "category": "Core",
+      "is_obsoleteable": false,
+      "obsolete_condition": "",
+      "requires_power": false,
+      "is_power_source": false,
+      "base_power_cost_ev": 0.0,
+      "power_cost_is_dynamic": false,
+      "base_output_ev": 0.0,
+      "influence_radius_tiles": 0.0,
+      "link_radius_tiles": 0.0,
+      "base_output_rate": 0.0,
+      "supported_recipes": [],
+      "input_slot_count": 0,
+      "input_slot_labels": [],
+      "is_entropy_sink": false,
+      "footprint": [1, 1],
+      "ports": [],
+      "placement_rule": "Anywhere",
+      "compatible_adjacent_categories": [],
+      "compatible_fields": [],
+      "entropy_cost": 0,
+      "base_max_output_items": 100,
+      "base_max_input_items_per_slot": 0,
+      "upgrade_levels": [],
+      "storage_upgrade_levels": [],
+      "input_upgrade_levels": [],
+      "has_special_upgrade": false,
+      "special_upgrade_id": "",
+      "required_research": "",
+      "available_from_start": true,
+      "tutorial_note": "C5a: surplus goes to the nearest pile with room, and a pile is a source for needs and orders.",
+      "collects_decay_particles": false,
+      "decay_collection_rate": 0.0,
+      "codex_entry": "Crates, tarpaulins and a chalk tally on the wall.",
+      "structure_kind": "StoragePile",
+      "world": "world_engineering",
+      "money_cost": 500
+    },
+    {
+      "id": "crew_lab",
+      "display_name": "Research Lab",
+      "description": "Where the company studies. Transporters bring the goods each research asks for here; set Auto, Now or Hold to say when they start. Comes with the site.",
+      "icon_path": "TODO",
+      "prefab_path": "TODO",
+      "building_id": 46,
+      "tier": 1,
+      "category": "Core",
+      "is_obsoleteable": false,
+      "obsolete_condition": "",
+      "requires_power": false,
+      "is_power_source": false,
+      "base_power_cost_ev": 0.0,
+      "power_cost_is_dynamic": false,
+      "base_output_ev": 0.0,
+      "influence_radius_tiles": 0.0,
+      "link_radius_tiles": 0.0,
+      "base_output_rate": 0.0,
+      "supported_recipes": [],
+      "input_slot_count": 0,
+      "input_slot_labels": [],
+      "is_entropy_sink": false,
+      "footprint": [2, 2],
+      "ports": [],
+      "placement_rule": "Anywhere",
+      "compatible_adjacent_categories": [],
+      "compatible_fields": [],
+      "entropy_cost": 0,
+      "base_max_output_items": 0,
+      "base_max_input_items_per_slot": 0,
+      "upgrade_levels": [],
+      "storage_upgrade_levels": [],
+      "input_upgrade_levels": [],
+      "has_special_upgrade": false,
+      "special_upgrade_id": "",
+      "required_research": "",
+      "available_from_start": true,
+      "tutorial_note": "C5b: a free base building at a fixed cell (site_foundry.base_buildings). No workers, no recipe. Transporter drops add to the research's delivery progress (ResearchDeliveries), like a Demon batch does for a Physics pack.",
+      "collects_decay_particles": false,
+      "decay_collection_rate": 0.0,
+      "codex_entry": "A drawing board, a kettle and a wall of samples. Nothing gets studied until the right goods are on the table.",
+      "structure_kind": "CrewLab",
+      "world": "world_engineering",
+      "money_cost": 0,
+      "base_only": true
+    },
+    {
+      "id": "coal_power_plant",
+      "display_name": "Coal Power Plant",
+      "description": "Burns coal to make power while operators staff it. Transporters keep it fed. Poles carry the power to the buildings that need it. The first plant comes with the site.",
+      "icon_path": "TODO",
+      "prefab_path": "TODO",
+      "building_id": 47,
+      "tier": 1,
+      "category": "Core",
+      "is_obsoleteable": false,
+      "obsolete_condition": "",
+      "requires_power": false,
+      "is_power_source": true,
+      "base_power_cost_ev": 0.0,
+      "power_cost_is_dynamic": false,
+      "base_output_ev": 0.0,
+      "influence_radius_tiles": 5.0,
+      "link_radius_tiles": 6.0,
+      "base_output_rate": 0.0,
+      "supported_recipes": [],
+      "input_slot_count": 0,
+      "input_slot_labels": [],
+      "is_entropy_sink": false,
+      "footprint": [2, 2],
+      "ports": [],
+      "placement_rule": "Anywhere",
+      "compatible_adjacent_categories": [],
+      "compatible_fields": [],
+      "entropy_cost": 0,
+      "base_max_output_items": 0,
+      "base_max_input_items_per_slot": 0,
+      "upgrade_levels": [],
+      "storage_upgrade_levels": [],
+      "input_upgrade_levels": [],
+      "has_special_upgrade": false,
+      "special_upgrade_id": "",
+      "required_research": "",
+      "available_from_start": true,
+      "tutorial_note": "C6a: crew power. Supply = crew_ev_per_operator x its arrived operators, only while it holds coal; the crew path (CrewPower) reads the network, not base_output_ev. The first plant is a free base building at site_foundry base_buildings; more cost money_cost.",
+      "collects_decay_particles": false,
+      "decay_collection_rate": 0.0,
+      "codex_entry": "A boiler, a coal heap and a very long chimney. It only hums while someone is shovelling.",
+      "structure_kind": "CoalPlant",
+      "world": "world_engineering",
+      "money_cost": 5000,
+      "crew_role": "operator"
+    },
+    {
+      "id": "power_pole",
+      "display_name": "Power Pole",
+      "description": "Carries power from a plant across the site. Buildings inside a pole or plant on the network get power.",
+      "icon_path": "TODO",
+      "prefab_path": "TODO",
+      "building_id": 48,
+      "tier": 1,
+      "category": "Core",
+      "is_obsoleteable": false,
+      "obsolete_condition": "",
+      "requires_power": false,
+      "is_power_source": true,
+      "base_power_cost_ev": 0.0,
+      "power_cost_is_dynamic": false,
+      "base_output_ev": 0.0,
+      "influence_radius_tiles": 5.0,
+      "link_radius_tiles": 6.0,
+      "base_output_rate": 0.0,
+      "supported_recipes": [],
+      "input_slot_count": 0,
+      "input_slot_labels": [],
+      "is_entropy_sink": false,
+      "footprint": [1, 1],
+      "ports": [],
+      "placement_rule": "Anywhere",
+      "compatible_adjacent_categories": [],
+      "compatible_fields": [],
+      "entropy_cost": 0,
+      "base_max_output_items": 0,
+      "base_max_input_items_per_slot": 0,
+      "upgrade_levels": [],
+      "storage_upgrade_levels": [],
+      "input_upgrade_levels": [],
+      "has_special_upgrade": false,
+      "special_upgrade_id": "",
+      "required_research": "",
+      "available_from_start": true,
+      "tutorial_note": "C6a: a power relay for the crew world: makes no eV itself, links to plants and other poles and covers buildings in its radius.",
+      "collects_decay_particles": false,
+      "decay_collection_rate": 0.0,
+      "codex_entry": "A leaning pole with a bundle of wire and a lot of optimism.",
+      "structure_kind": "PowerPole",
+      "world": "world_engineering",
+      "money_cost": 300
     },
     {
       "id": "fusion_reactor",
@@ -27414,8 +28631,10 @@
       "collects_decay_particles": false,
       "decay_collection_rate": 0.0,
       "codex_entry": "A heavier cousin of the Element Harvester, geared for metal lodes. Extracts iron, copper, aluminum, or nickel to feed reactors and catalysts.",
-      "world": "world_metallurgy",
-      "flow_draw": 1.0
+      "structure_kind": "ScrewDrill",
+      "world": "world_engineering",
+      "flow_draw": 0.0,
+      "money_cost": 300
     },
     {
       "id": "catalytic_reactor",
@@ -28175,7 +29394,7 @@
       "id": "hematite_field",
       "display_name": "Hematite Seam",
       "field_type": "Ore",
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "drops": [
         { "item": "hematite", "weight": 1.0 }
       ],
@@ -28193,7 +29412,7 @@
       "id": "coal_field",
       "display_name": "Coal Seam",
       "field_type": "Ore",
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "drops": [
         { "item": "coal", "weight": 1.0 }
       ],
@@ -28211,7 +29430,7 @@
       "id": "quartz_sand_field",
       "display_name": "Quartz Sand",
       "field_type": "Ore",
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "drops": [
         { "item": "silica", "weight": 1.0 }
       ],
@@ -28229,7 +29448,7 @@
       "id": "bauxite_field",
       "display_name": "Bauxite Bed",
       "field_type": "Ore",
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "drops": [
         { "item": "bauxite", "weight": 1.0 }
       ],
@@ -28247,7 +29466,7 @@
       "id": "chalcopyrite_field",
       "display_name": "Chalcopyrite Vein",
       "field_type": "Ore",
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "drops": [
         { "item": "chalcopyrite", "weight": 1.0 }
       ],
@@ -28265,7 +29484,7 @@
       "id": "rutile_field",
       "display_name": "Rutile Sands",
       "field_type": "Ore",
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "drops": [
         { "item": "rutile", "weight": 1.0 }
       ],
@@ -28365,7 +29584,9 @@
       "id": "site_foundry",
       "display_name": "Foundry",
       "unlock_cost": 0,
-      "_note_metal": "First Metallurgy-world site (Item Timeline phase 3, 2026-11-23). Ore fields are listed at density 0 and bought after their research; the Demon is back.",
+      "_note_crew_spawn": "C4a: where workers appear and go home when no crew quarters stand: a cell on the south edge of the starting area (x/y 3-16).",
+      "crew_spawn": {"x": 10, "y": 3},
+      "_note_metal": "The Engineering world's one site (Item Timeline phase 3, 2026-11-23; folded into Engineering 2026-12-08). Ore fields are listed at density 0 and bought after their research; there is no Maxwell's Demon here, transporters carry everything to the truck dock.",
       "field_overrides": [
         { "field": "quark_field", "density_multiplier": 0.0 },
         { "field": "electron_field", "density_multiplier": 0.0 },
@@ -28375,16 +29596,18 @@
         { "field": "bauxite_field", "density_multiplier": 0.0 },
         { "field": "chalcopyrite_field", "density_multiplier": 0.0 },
         { "field": "rutile_field", "density_multiplier": 0.0 }
-      ]
-    },
-    {
-      "id": "site_assembly",
-      "display_name": "Assembly Bay",
-      "unlock_cost": 0,
-      "_note_eng": "First Engineering-world site (Item Timeline phase 4, 2026-11-23). No fields: every part is built from other worlds' materials carried in the inventory.",
-      "field_overrides": [
-        { "field": "quark_field", "density_multiplier": 0.0 },
-        { "field": "electron_field", "density_multiplier": 0.0 }
+      ],
+      "_note_base_fields": "C2d: the base ore veins. Always present from the start of a run, inside the Grid Expansion level 0 area (x/y 3-16), no harvester on them, tappable for cash (crew_vein_price x money_value), never removable.",
+      "base_fields": [
+        { "field": "hematite_field", "x": 6, "y": 8 },
+        { "field": "coal_field", "x": 9, "y": 8 },
+        { "field": "quartz_sand_field", "x": 12, "y": 8 }
+      ],
+      "_note_base_buildings": "C5a: buildings a run always has, at a fixed cell, added on grid load when missing, never moved or demolished. The truck dock sits on the south-east edge of the starting area (x/y 3-16), clear of the base veins (6,8) (9,8) (12,8) and the spawn (10,3). Its footprint is 3x2 (cells x14-16, y3-4). C5b adds the research lab, 2x2 at (14,6): cells x14-15, y6-7, a row above the dock and clear of the veins (y8) and the spawn. C6a adds the first coal power plant, 2x2 at (9,5): cells x9-10, y5-6, north of the spawn (10,3) and its row, south of the veins (y8), clear of the dock and the lab. More plants cost crew_plant_cost.",
+      "base_buildings": [
+        { "building": "truck_dock", "x": 14, "y": 3 },
+        { "building": "crew_lab", "x": 14, "y": 6 },
+        { "building": "coal_power_plant", "x": 9, "y": 5 }
       ]
     }
   ],
@@ -28423,77 +29646,15 @@
       "theme": { "background_color": "#0a160d", "tile_color": "#17301cb3", "field_tint": "#cfeeb0", "backdrop": "biology" }
     },
     {
-      "id": "world_metallurgy",
-      "display_name": "Metallurgy",
-      "unlock_cost": 0,
-      "_note_gate": "Item Timeline phase 3 (2026-11-23): delivery stages made in Biology (more_world_tasks) unlock it.",
-      "prereq_unlock_ids": [],
-      "unlock_by_tasks": true,
-      "site_ids": ["site_foundry"],
-      "theme": {"background_color": "#170f0a", "tile_color": "#33231a", "field_tint": "#ffd2a8"}
-    },
-    {
       "id": "world_engineering",
       "display_name": "Engineering",
       "unlock_cost": 0,
-      "_note_gate": "Item Timeline phase 4 (2026-11-23): delivery stages made in Metallurgy (more_world_tasks) unlock it.",
+      "_note_gate": "2026-12-08 (C2a): one crew world, ore to the Dyson Sphere. Delivery stages made in Biology (more_world_tasks, Path to Engineering) unlock it.",
       "prereq_unlock_ids": [],
       "unlock_by_tasks": true,
-      "site_ids": ["site_assembly"],
-      "theme": {"background_color": "#0d0f1a", "tile_color": "#1f2440", "field_tint": "#c8d2ff"}
+      "site_ids": ["site_foundry"],
+      "theme": {"background_color": "#7fa8d8", "tile_color": "#2a160e70", "field_tint": "#c8d2ff", "backdrop": "quarry"}
     }
-  ],
-
-  "_managers_note": "Hireable building managers (Idle Planet Miner-style crew). Each grants ONE passive bonus to ONE assigned building. bonus_type: CraftSpeed (multiplies ProductionSpeed), OutputQuantity (multiplies recipe output, floor), PowerDiscount (reduces eV draw; bonus_value is the multiplier kept, e.g. 0.8 = -20%). hire_cost_prestige is in prestige currency. Hired managers + assignments survive prestige.",
-  "managers": [
-    { "id": "mgr_tinker", "display_name": "Tinker",
-      "description": "Assigned building crafts 25% faster.",
-      "bonus_type": "CraftSpeed", "bonus_value": 1.25,
-      "hire_cost_prestige": 10, "portrait_path": "TODO",
-      "star_bonus_values": [1.25, 1.45, 1.65, 1.85, 2.05],
-      "star_costs": [0, 20, 30, 40, 50] },
-    { "id": "mgr_stoker", "display_name": "Stoker",
-      "description": "Assigned building consumes 20% less power.",
-      "bonus_type": "PowerDiscount", "bonus_value": 0.8,
-      "hire_cost_prestige": 10, "portrait_path": "TODO",
-      "star_bonus_values": [0.8, 0.7, 0.6, 0.5, 0.4],
-      "star_costs": [0, 20, 30, 40, 50] },
-    { "id": "mgr_packrat", "display_name": "Packrat",
-      "description": "Assigned building produces 2x output.",
-      "bonus_type": "OutputQuantity", "bonus_value": 2.0,
-      "hire_cost_prestige": 25, "portrait_path": "TODO",
-      "star_bonus_values": [2.0, 3.0, 4.0, 5.0, 6.0],
-      "star_costs": [0, 50, 75, 100, 125] },
-    { "id": "mgr_overclocker", "display_name": "Overclocker",
-      "description": "Assigned building crafts 50% faster.",
-      "bonus_type": "CraftSpeed", "bonus_value": 1.5,
-      "hire_cost_prestige": 40, "portrait_path": "TODO",
-      "star_bonus_values": [1.5, 1.7, 1.9, 2.1, 2.3],
-      "star_costs": [0, 80, 120, 160, 200] },
-    { "id": "mgr_conductor", "display_name": "Conductor",
-      "description": "Assigned building consumes 40% less power.",
-      "bonus_type": "PowerDiscount", "bonus_value": 0.6,
-      "hire_cost_prestige": 60, "portrait_path": "TODO",
-      "star_bonus_values": [0.6, 0.5, 0.4, 0.3, 0.2],
-      "star_costs": [0, 120, 180, 240, 300] },
-    { "id": "mgr_duplicator", "display_name": "Duplicator",
-      "description": "Assigned building produces 3x output.",
-      "bonus_type": "OutputQuantity", "bonus_value": 3.0,
-      "hire_cost_prestige": 150, "portrait_path": "TODO",
-      "star_bonus_values": [3.0, 4.0, 5.0, 6.0, 7.0],
-      "star_costs": [0, 300, 450, 600, 750] },
-    { "id": "mgr_chronomancer", "display_name": "Chronomancer",
-      "description": "Assigned building crafts 2x faster.",
-      "bonus_type": "CraftSpeed", "bonus_value": 2.0,
-      "hire_cost_prestige": 300, "portrait_path": "TODO",
-      "star_bonus_values": [2.0, 2.2, 2.4, 2.6, 2.8],
-      "star_costs": [0, 600, 900, 1200, 1500] },
-    { "id": "mgr_demiurge", "display_name": "Demiurge",
-      "description": "Assigned building produces 4x output.",
-      "bonus_type": "OutputQuantity", "bonus_value": 4.0,
-      "hire_cost_prestige": 800, "portrait_path": "TODO",
-      "star_bonus_values": [4.0, 5.0, 6.0, 7.0, 8.0],
-      "star_costs": [0, 1600, 2400, 3200, 4000] }
   ],
 
   "dialogues": [
@@ -29441,13 +30602,6 @@
       ]
     },
     {
-      "id": "intro_world_metallurgy",
-      "lines": [
-        { "speaker_name": "The Architect", "text": "Life is complete, and it needs tools. Deep in the crust the elements you forged lie as ores: iron in hematite, copper in chalcopyrite, aluminium in bauxite, titanium in rutile.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" },
-        { "speaker_name": "The Architect", "text": "Metallurgy is open. Travel there from the Worlds panel. Smelt ores into steel and alloys, and the alloys into the materials a megastructure needs.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
-      ]
-    },
-    {
       "id": "bio_tut_welcome",
       "lines": [
         { "speaker_name": "The Architect", "text": "Welcome to the living world. It is empty for now, except for Maxwell's Demon.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" },
@@ -29489,58 +30643,58 @@
       "lines": [
         { "speaker_name": "The Architect", "text": "Your first glycoprotein: two things you grew, joined into something new. Cells are built this way, one combination at a time.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" },
         { "speaker_name": "The Architect", "text": "Research opens the next pools. Everything you make takes ATP, so add or upgrade harvesters on ATP Springs when buildings have to wait. The lightning button at the top shows who feeds whom.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" },
-        { "speaker_name": "The Architect", "text": "Sell what you make, and the bar at the top counts the way to Metallurgy.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+        { "speaker_name": "The Architect", "text": "Sell what you make: every sale pays for the next research.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
       ]
     },
     {
       "id": "met_tut_welcome",
       "lines": [
-        { "speaker_name": "The Architect", "text": "Welcome to the foundry. Here ores are mined, not made, and Maxwell's Demon is back to turn what you smelt into entropy.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" },
-        { "speaker_name": "The Architect", "text": "I have set aside enough entropy to open your first seam. Study Ore Prospecting first.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
-      ]
-    },
-    {
-      "id": "met_tut_ore",
-      "lines": [
-        { "speaker_name": "The Architect", "text": "Hematite, red iron ore. Place a seam anywhere on the map.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
-      ]
-    },
-    {
-      "id": "met_tut_harvester",
-      "lines": [
-        { "speaker_name": "The Architect", "text": "A Metal Harvester on the seam digs the ore out. Point its output at the Demon.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+        { "speaker_name": "The Architect", "text": "Welcome to the foundry. Here you run a crew, and you pay them from what you sell.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" },
+        { "speaker_name": "The Architect", "text": "You start with a little money. Maxwell's Demon has no work in this world: money is what counts.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" },
+        { "speaker_name": "The Architect", "text": "Hire a miner and a transporter, sell what reaches the dock, and put up your first Roaster.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
       ]
     },
     {
       "id": "met_tut_next",
       "lines": [
-        { "speaker_name": "The Architect", "text": "Ore reaches the Demon. Next, Roasting opens the Materials Forge: two hematite make iron oxide, and iron oxide with coal makes steel.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+        { "speaker_name": "The Architect", "text": "Well done. The Roaster makes iron oxide; pig iron, steel and one day a Dyson Sphere come after it. New things get a short note the first time you meet them.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+      ]
+    },
+    {
+      "id": "crew_hint_power",
+      "lines": [
+        { "speaker_name": "The Architect", "text": "A building is short of power, so it runs slower. Power plants make it from coal, with an operator at their post: staff the plant and keep it stocked with coal.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+      ]
+    },
+    {
+      "id": "crew_hint_wear",
+      "lines": [
+        { "speaker_name": "The Architect", "text": "Buildings wear as they work, and a worn one slows down. A builder set to Maintain repairs them, so keep one on that setting.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+      ]
+    },
+    {
+      "id": "crew_hint_lab",
+      "lines": [
+        { "speaker_name": "The Architect", "text": "The lab needs goods for a research. Transporters bring them from your buildings' outputs and storage piles; the lab's panel sets when they start.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+      ]
+    },
+    {
+      "id": "crew_hint_heat",
+      "lines": [
+        { "speaker_name": "The Architect", "text": "Hot metal cools while it is carried, and the Rolling Mill only takes it hot. Keep the Blast Furnace close to the mill, or promote your transporters so they walk faster.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+      ]
+    },
+    {
+      "id": "crew_hint_megastructure",
+      "lines": [
+        { "speaker_name": "The Architect", "text": "Dyson Engineering is done: the Megastructure Site is in the build menu. Builders raise the sphere stage by stage from the parts your crew makes.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
       ]
     },
     {
       "id": "intro_world_engineering",
       "lines": [
-        { "speaker_name": "The Architect", "text": "Physics, chemistry, life and metal: you have every material. Engineering puts them together into machines, and the machines into a megastructure around the star.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" },
-        { "speaker_name": "The Architect", "text": "Engineering is open. Its parts take materials from every world; carry them in your inventory and the Component Fabricator draws on it.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
-      ]
-    },
-    {
-      "id": "eng_tut_welcome",
-      "lines": [
-        { "speaker_name": "The Architect", "text": "The assembly bay. Nothing grows or is mined here: every part is built from what the other worlds make.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" },
-        { "speaker_name": "The Architect", "text": "I have set aside enough entropy for Circuitry. A circuit board is a wafer and copper wire from Metallurgy.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
-      ]
-    },
-    {
-      "id": "eng_tut_fabricator",
-      "lines": [
-        { "speaker_name": "The Architect", "text": "Place a Component Fabricator. It takes its parts from your inventory when nothing feeds it by belt.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
-      ]
-    },
-    {
-      "id": "eng_tut_next",
-      "lines": [
-        { "speaker_name": "The Architect", "text": "Each Engineering part is slow and precious. The last is the Dyson Node; finish every research in one run and you can Ascend from the Megastructure panel.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
+        { "speaker_name": "The Architect", "text": "Life is complete, and it needs tools. Deep in the crust the elements you forged lie as ores: iron in hematite, copper in chalcopyrite, aluminium in bauxite, titanium in rutile.", "portrait_path": "TODO", "pause_game": true, "highlight_target": "", "action": "" },
+        { "speaker_name": "The Architect", "text": "Engineering is open. Travel there from the Worlds panel. Smelt the ores into steel and alloys, build the alloys into machines, and the machines into a megastructure around the star.", "portrait_path": "TODO", "pause_game": false, "highlight_target": "", "action": "" }
       ]
     },
     {
@@ -30964,28 +32118,18 @@
     },
     {
       "id": "tutorial_metallurgy",
-      "world": "world_metallurgy",
-      "completion_message": "Metallurgy tutorial complete. The foundry is yours.",
+      "world": "world_engineering",
+      "completion_message": "Engineering tutorial complete. The foundry is yours.",
       "steps": [
         { "id": "met_welcome", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "met_tut_welcome"} },
-        { "id": "met_grant", "hint": "", "advance_condition": {"type": "Auto"}, "on_enter": {}, "reward_entropy": 13000000000 },
-        { "id": "met_research", "hint": "Open Research and study the Metal Foundry.", "advance_condition": {"type": "ResearchUnlocked", "research_id": "ore_prospecting"}, "on_enter": {"pulse_button_id": "btn-research"} },
-        { "id": "met_place_ore", "hint": "Place a Hematite Seam from the Build menu.", "advance_condition": {"type": "FieldPurchasedMin", "field_id": "hematite_field", "min_count": 1}, "on_enter": {"dialogue_id": "met_tut_ore", "pulse_button_id": "btn-place-hematite_field"} },
-        { "id": "met_place_harvester", "hint": "Place a Metal Harvester on the Hematite Seam.", "advance_condition": {"type": "BuildingMin", "building_id": "metal_harvester", "min_count": 1}, "on_enter": {"dialogue_id": "met_tut_harvester", "pulse_button_id": "btn-place-metal_harvester", "highlight_target": "hematite_field", "highlight_mode": "Full"} },
-        { "id": "met_to_demon", "hint": "Belt the Harvester's output to Maxwell's Demon.", "advance_condition": {"type": "ConveyorLinked", "from_building_id": "metal_harvester", "building_id": "maxwells_demon", "min_count": 1}, "on_enter": {"pulse_button_id": "btn-place-conveyor"} },
-        { "id": "met_next", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "met_tut_next"} }
-      ]
-    },
-    {
-      "id": "tutorial_engineering",
-      "world": "world_engineering",
-      "completion_message": "Engineering tutorial complete. Build the megastructure.",
-      "steps": [
-        { "id": "eng_welcome", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "eng_tut_welcome"} },
-        { "id": "eng_grant", "hint": "", "advance_condition": {"type": "Auto"}, "on_enter": {}, "reward_entropy": 638000000000 },
-        { "id": "eng_research", "hint": "Open Research and study Circuitry.", "advance_condition": {"type": "ResearchUnlocked", "research_id": "circuitry"}, "on_enter": {"pulse_button_id": "btn-research"} },
-        { "id": "eng_place_fabricator", "hint": "Place a Component Fabricator.", "advance_condition": {"type": "BuildingMin", "building_id": "component_fabricator", "min_count": 1}, "on_enter": {"dialogue_id": "eng_tut_fabricator", "pulse_button_id": "btn-place-component_fabricator"} },
-        { "id": "eng_next", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "eng_tut_next"} }
+        { "id": "met_research_prospecting", "hint": "Open Research and study the Metal Foundry.", "advance_condition": {"type": "ResearchUnlocked", "research_id": "ore_prospecting"}, "on_enter": {"pulse_button_id": "btn-research"} },
+        { "id": "met_place_harvester", "hint": "Place a Metal Harvester on the hematite vein.", "advance_condition": {"type": "BuildingMin", "building_id": "metal_harvester", "min_count": 1}, "on_enter": {"pulse_button_id": "btn-place-metal_harvester", "highlight_target": "hematite_field", "highlight_mode": "Full"} },
+        { "id": "met_hire_miner", "hint": "Open the Crew panel and hire a Miner to work the Harvester.", "advance_condition": {"type": "UiEvent", "ui_event_id": "crew_miner_hired"}, "on_enter": {"pulse_button_id": "btn-crew"} },
+        { "id": "met_hire_transporter", "hint": "Ore only sits where it was dug. Hire a Transporter in the Crew panel to carry it to the truck dock.", "advance_condition": {"type": "UiEvent", "ui_event_id": "crew_transporter_hired"}, "on_enter": {"pulse_button_id": "btn-crew"} },
+        { "id": "met_first_sale", "hint": "Trucks buy what reaches the dock, and payday sells the rest. Watch your money.", "advance_condition": {"type": "UiEvent", "ui_event_id": "crew_first_sale"}, "on_enter": {} },
+        { "id": "met_research_roasting", "hint": "Open Research and study Base Metals, then Roasting. Roasting needs coal at the lab: put a Metal Harvester on the coal vein and hire a Miner for it.", "advance_condition": {"type": "ResearchUnlocked", "research_id": "roasting"}, "on_enter": {"pulse_button_id": "btn-research"} },
+        { "id": "met_build_roaster", "hint": "Place a Roaster from the Build menu. A builder puts it up: hire one in the Crew panel if you have none.", "advance_condition": {"type": "BuildingBuilt", "building_id": "roaster", "min_count": 1}, "on_enter": {"pulse_button_id": "btn-place-roaster"}, "crew_sites": true },
+        { "id": "met_next", "hint": "", "advance_condition": {"type": "UiEvent", "ui_event_id": "dialogue_complete"}, "on_enter": {"dialogue_id": "met_tut_next"}, "crew_sites": true }
       ]
     }
   ],
@@ -31060,24 +32204,14 @@
       ]
     },
     {
-      "world": "world_metallurgy",
+      "world": "world_engineering",
       "deliver_in": "world_biology",
-      "display_name": "Path to Metallurgy",
+      "display_name": "Path to Engineering",
       "stages": [
         { "id": "metal_task_1", "display_name": "Building Blocks", "description": "Life is built from proteins, sugars and membranes. Send them to Maxwell's Demon.", "items": [{"item": "protein", "quantity": 55}, {"item": "carbohydrate", "quantity": 55}, {"item": "lipid_membrane", "quantity": 40}], "dialogue": "" },
         { "id": "metal_task_2", "display_name": "First Cells", "description": "A cell copies itself. Send the first ones.", "items": [{"item": "prokaryotic_cell", "quantity": 10}], "dialogue": "" },
         { "id": "metal_task_3", "display_name": "Bodies", "description": "Tissues and organs: life gets large.", "items": [{"item": "tissue", "quantity": 2}, {"item": "organ", "quantity": 1}], "dialogue": "" },
         { "id": "metal_task_4", "display_name": "Early Humans", "description": "Send the first people. They are ready to work with metal.", "items": [{"item": "early_humans", "quantity": 1}], "dialogue": "" }
-      ]
-    },
-    {
-      "world": "world_engineering",
-      "deliver_in": "world_metallurgy",
-      "display_name": "Path to Engineering",
-      "stages": [
-        { "id": "eng_task_1", "display_name": "Structural Steel", "description": "Every machine starts as steel. Send it to Maxwell's Demon.", "items": [{"item": "steel", "quantity": 130}], "dialogue": "" },
-        { "id": "eng_task_2", "display_name": "Light Alloys", "description": "Titanium and carbon fibre: strong and light.", "items": [{"item": "titanium_alloy", "quantity": 85}, {"item": "carbon_fiber", "quantity": 85}], "dialogue": "" },
-        { "id": "eng_task_3", "display_name": "Exotic Materials", "description": "Superconductors and metamaterial: the stuff of machines that bend physics.", "items": [{"item": "superconductor", "quantity": 30}, {"item": "metamaterial", "quantity": 5}], "dialogue": "" }
       ]
     }
   ],
@@ -31143,6 +32277,15 @@
       }
     ]
   },
+  "crew_roles": [
+    { "id": "miner", "salary": 15, "hireable": true },
+    { "id": "smelter", "salary": 25, "hireable": true },
+    { "id": "forger", "salary": 30, "hireable": true },
+    { "id": "operator", "salary": 15, "hireable": true },
+    { "id": "transporter", "salary": 10, "hireable": true },
+    { "id": "loader", "salary": 10, "hireable": true },
+    { "id": "builder", "salary": 12, "hireable": true }
+  ],
   "cycles": [
     {
       "id": "water_cycle",

@@ -6,7 +6,7 @@ shop adds a few percent. So each wall's research now needs the shop levels the I
 it (docs/balance/item-timeline-plan.json walls); the player prestiges at the wall until they can buy them
 (ResearchService.CanPurchase, WallGate). Shop levels survive prestige, so a gate stays open once passed.
 
-Gated: every wall from Hydrogen Cyanide to the Dyson Node (Titanium until 2026-12-05) (Physics past Silicon, Chemistry, then Biology, Metallurgy and
+Gated: every wall from Hydrogen Cyanide to the Dyson Node (Titanium until 2026-12-05) (Physics past Silicon, Chemistry, then Biology and
 Engineering since P6 F). Oxygen, Sodium and Silicon keep r1's tuned economic walls. The later worlds' levels
 come from the run simulation, not a hand playtest yet (the owner's later-stage test).
 

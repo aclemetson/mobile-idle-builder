@@ -86,16 +86,30 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual("Output emptied to inventory", HUDBuildingInspectorSubController.EmptiedMessage(input: false));
         }
 
-        [TestCase("btn-inspector-info")]
-        [TestCase("inspector-info-card")]
+        // The card's tabs and their panes (owner 2026-12-10); the (i) card they replace is gone.
+        [TestCase("inspector-tabs")]
+        [TestCase("inspector-static")]
+        [TestCase("inspector-recipes")]
+        [TestCase("inspector-loop")]
+        [TestCase("inspector-upgrades")]
         [TestCase("inspector-info")]
-        public void GameHudUxml_HasInspectorInfoElement(string name)
+        public void GameHudUxml_HasInspectorTabElement(string name)
         {
             var doc = System.Xml.Linq.XDocument.Load("Assets/UI/GameHUD.uxml");
             bool found = false;
             foreach (var e in doc.Descendants())
                 if ((string)e.Attribute("name") == name) { found = true; break; }
             Assert.IsTrue(found, $"{name} missing from GameHUD.uxml");
+        }
+
+        [TestCase("btn-inspector-info")]
+        [TestCase("inspector-info-card")]
+        [TestCase("inspector-lists")]
+        public void GameHudUxml_NoLongerHasTheOldInspectorLayout(string name)
+        {
+            var doc = System.Xml.Linq.XDocument.Load("Assets/UI/GameHUD.uxml");
+            foreach (var e in doc.Descendants())
+                Assert.AreNotEqual(name, (string)e.Attribute("name"), $"{name} should be gone: the tabs replace it");
         }
 
         [TestCase(GlyphIcon.Kind.Info)]

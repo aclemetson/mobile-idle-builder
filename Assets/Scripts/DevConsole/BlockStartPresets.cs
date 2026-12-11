@@ -13,7 +13,7 @@ namespace MobileIdleBuilder.Dev
     /// every research in earlier blocks unlocked, the block's expected prestige count and permanent-upgrade
     /// levels (with their multipliers), the worlds and sites that research opens, and the starting entropy.
     /// The run itself is reset the way a prestige resets it: an empty grid that the game rebuilds on load.
-    /// Persistent things that are not progression (achievements, crystals, managers, settings) are kept.
+    /// Persistent things that are not progression (achievements, crystals, settings) are kept.
     /// </summary>
     public static class BlockStartPresets
     {
@@ -233,10 +233,11 @@ namespace MobileIdleBuilder.Dev
             save.researchDeliveryKeys?.Clear();
             save.researchDeliveryValues?.Clear();
             save.researchIntrosSeen?.Clear();
+            save.crewHintsSeen?.Clear();
             save.researchIntroVersion = ResearchIntros.Version;
             MarkResearchedEarlier(save, save.unlockedResearch);
             WorldTasks.Migrate(save, tasks, isNewGame: false);
-            // The other worlds' delivery tasks (Metallurgy, Engineering): done if their world is open, else unstarted.
+            // The other worlds' delivery tasks (Engineering): done if their world is open, else unstarted.
             save.worldTaskSets?.Clear();
             foreach (var t in WorldTasks.All)
                 if (t != null && t != tasks && save.unlockedWorlds.Contains(t.worldId))

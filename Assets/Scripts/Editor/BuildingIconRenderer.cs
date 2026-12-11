@@ -162,6 +162,14 @@ namespace MobileIdleBuilder.Editor
                 host.AddComponent<BioOrganismStructure>().Initialize(Entity.Null, kind, FieldColor(b));
                 return host;
             }
+            if (CrewBuildingStructure.Handles(kind))
+            {
+                // The crew world's Forge glow buildings (2026-12-10): the baked body the game draws, working and lit.
+                var crew = host.AddComponent<CrewBuildingStructure>();
+                if (!crew.Initialize(Entity.Null, kind)) { UnityEngine.Object.DestroyImmediate(host); return null; }
+                crew.Preview(0.5f, true);
+                return host;
+            }
             if (b.isEntropySink)
             {
                 host.transform.localScale = new Vector3(fw - 0.2f, fw - 0.2f, fh - 0.2f);
@@ -174,6 +182,8 @@ namespace MobileIdleBuilder.Editor
                     host.AddComponent<MolecularSynthesizerStructure>().Initialize(Entity.Null); break;
                 case BuildingStructureKind.MaterialsForge:
                     host.AddComponent<MaterialsForgeStructure>().Initialize(Entity.Null); break;
+                case BuildingStructureKind.ScrewDrill:
+                    host.AddComponent<MetalDrillStructure>().Initialize(Entity.Null, FirstField(b)); break;
                 case BuildingStructureKind.ComponentFabricator:
                     host.AddComponent<ComponentFabricatorStructure>().Initialize(Entity.Null); break;
                 default:
@@ -182,6 +192,18 @@ namespace MobileIdleBuilder.Editor
                     return null;
             }
             return host;
+        }
+
+        // The first field the building can stand on (the Metal Harvester's seam colour).
+        static FieldSO FirstField(BuildingSO b)
+        {
+            if (b.compatibleFields != null && b.compatibleFields.Length > 0)
+                foreach (var guid in AssetDatabase.FindAssets("t:FieldSO"))
+                {
+                    var f = AssetDatabase.LoadAssetAtPath<FieldSO>(AssetDatabase.GUIDToAssetPath(guid));
+                    if (f != null && Array.IndexOf(b.compatibleFields, f.fieldType) >= 0) return f;
+                }
+            return null;
         }
 
         // A collector looks like the field it sits on: the colour of the first field type it accepts.

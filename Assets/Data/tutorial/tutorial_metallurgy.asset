@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 981af5c3da3ff194dbbacff74738f3b0, type: 3}
   m_Name: tutorial_metallurgy
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.TutorialFlowSO
-  worldId: world_metallurgy
-  completionMessage: Metallurgy tutorial complete. The foundry is yours.
+  worldId: world_engineering
+  completionMessage: Engineering tutorial complete. The foundry is yours.
   steps:
   - id: met_welcome
     hintText: 
@@ -49,43 +49,9 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems: []
-  - id: met_grant
-    hintText: 
-    advanceCondition:
-      type: 0
-      anyOf: 0
-      items: []
-      uiEventId: 
-      researchId: 
-      minCount: 0
-      buildingType: -1
-      buildingIsEntropySink: 0
-      fromBuildingType: -1
-      minLevel: 0
-      fieldId: 
-      recipeId: -1
-      requireCell: 0
-      cell: {x: 0, y: 0}
-      cycleId: 
-    skipCondition:
-      researchId: 
-      skipToId: 
-    onEnter:
-      dialogue: {fileID: 0}
-      highlightTarget: 
-      highlightMode: 0
-      blockCollection: 0
-      collectionFilter: None
-      pulseButtonId: 
-      demonHighlightItemIds: 
-      buildingInteractionGate: 0
-      lockedMessages: []
-    lockedResearchIds: []
-    isSubstep: 0
-    rewardEntropy: 13000000000
-    rewardItems: []
-  - id: met_research
+  - id: met_research_prospecting
     hintText: Open Research and study the Metal Foundry.
     advanceCondition:
       type: 4
@@ -119,44 +85,10 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
-    rewardItems: []
-  - id: met_place_ore
-    hintText: Place a Hematite Seam from the Build menu.
-    advanceCondition:
-      type: 10
-      anyOf: 0
-      items: []
-      uiEventId: 
-      researchId: 
-      minCount: 1
-      buildingType: -1
-      buildingIsEntropySink: 0
-      fromBuildingType: -1
-      minLevel: 0
-      fieldId: hematite_field
-      recipeId: -1
-      requireCell: 0
-      cell: {x: 0, y: 0}
-      cycleId: 
-    skipCondition:
-      researchId: 
-      skipToId: 
-    onEnter:
-      dialogue: {fileID: 11400000, guid: 9a29e402f7b01f646adfcd97465ab253, type: 2}
-      highlightTarget: 
-      highlightMode: 0
-      blockCollection: 0
-      collectionFilter: None
-      pulseButtonId: btn-place-hematite_field
-      demonHighlightItemIds: 
-      buildingInteractionGate: 0
-      lockedMessages: []
-    lockedResearchIds: []
-    isSubstep: 0
-    rewardEntropy: 0
+    crewSites: 0
     rewardItems: []
   - id: met_place_harvester
-    hintText: Place a Metal Harvester on the Hematite Seam.
+    hintText: Place a Metal Harvester on the hematite vein.
     advanceCondition:
       type: 5
       anyOf: 0
@@ -177,7 +109,7 @@ MonoBehaviour:
       researchId: 
       skipToId: 
     onEnter:
-      dialogue: {fileID: 11400000, guid: 8b78d7108e7c3ea428a0df61700a6adf, type: 2}
+      dialogue: {fileID: 0}
       highlightTarget: hematite_field
       highlightMode: 1
       blockCollection: 0
@@ -189,19 +121,20 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
     rewardItems: []
-  - id: met_to_demon
-    hintText: Belt the Harvester's output to Maxwell's Demon.
+  - id: met_hire_miner
+    hintText: Open the Crew panel and hire a Miner to work the Harvester.
     advanceCondition:
-      type: 8
+      type: 3
       anyOf: 0
       items: []
-      uiEventId: 
+      uiEventId: crew_miner_hired
       researchId: 
-      minCount: 1
-      buildingType: 7
-      buildingIsEntropySink: 1
-      fromBuildingType: 16
+      minCount: 0
+      buildingType: -1
+      buildingIsEntropySink: 0
+      fromBuildingType: -1
       minLevel: 0
       fieldId: 
       recipeId: -1
@@ -217,13 +150,163 @@ MonoBehaviour:
       highlightMode: 0
       blockCollection: 0
       collectionFilter: None
-      pulseButtonId: btn-place-conveyor
+      pulseButtonId: btn-crew
       demonHighlightItemIds: 
       buildingInteractionGate: 0
       lockedMessages: []
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 0
+    rewardItems: []
+  - id: met_hire_transporter
+    hintText: Ore only sits where it was dug. Hire a Transporter in the Crew panel
+      to carry it to the truck dock.
+    advanceCondition:
+      type: 3
+      anyOf: 0
+      items: []
+      uiEventId: crew_transporter_hired
+      researchId: 
+      minCount: 0
+      buildingType: -1
+      buildingIsEntropySink: 0
+      fromBuildingType: -1
+      minLevel: 0
+      fieldId: 
+      recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
+      cycleId: 
+    skipCondition:
+      researchId: 
+      skipToId: 
+    onEnter:
+      dialogue: {fileID: 0}
+      highlightTarget: 
+      highlightMode: 0
+      blockCollection: 0
+      collectionFilter: None
+      pulseButtonId: btn-crew
+      demonHighlightItemIds: 
+      buildingInteractionGate: 0
+      lockedMessages: []
+    lockedResearchIds: []
+    isSubstep: 0
+    rewardEntropy: 0
+    crewSites: 0
+    rewardItems: []
+  - id: met_first_sale
+    hintText: Trucks buy what reaches the dock, and payday sells the rest. Watch
+      your money.
+    advanceCondition:
+      type: 3
+      anyOf: 0
+      items: []
+      uiEventId: crew_first_sale
+      researchId: 
+      minCount: 0
+      buildingType: -1
+      buildingIsEntropySink: 0
+      fromBuildingType: -1
+      minLevel: 0
+      fieldId: 
+      recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
+      cycleId: 
+    skipCondition:
+      researchId: 
+      skipToId: 
+    onEnter:
+      dialogue: {fileID: 0}
+      highlightTarget: 
+      highlightMode: 0
+      blockCollection: 0
+      collectionFilter: None
+      pulseButtonId: 
+      demonHighlightItemIds: 
+      buildingInteractionGate: 0
+      lockedMessages: []
+    lockedResearchIds: []
+    isSubstep: 0
+    rewardEntropy: 0
+    crewSites: 0
+    rewardItems: []
+  - id: met_research_roasting
+    hintText: 'Open Research and study Base Metals, then Roasting. Roasting needs
+      coal at the lab: put a Metal Harvester on the coal vein and hire a Miner for
+      it.'
+    advanceCondition:
+      type: 4
+      anyOf: 0
+      items: []
+      uiEventId: 
+      researchId: roasting
+      minCount: 0
+      buildingType: -1
+      buildingIsEntropySink: 0
+      fromBuildingType: -1
+      minLevel: 0
+      fieldId: 
+      recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
+      cycleId: 
+    skipCondition:
+      researchId: 
+      skipToId: 
+    onEnter:
+      dialogue: {fileID: 0}
+      highlightTarget: 
+      highlightMode: 0
+      blockCollection: 0
+      collectionFilter: None
+      pulseButtonId: btn-research
+      demonHighlightItemIds: 
+      buildingInteractionGate: 0
+      lockedMessages: []
+    lockedResearchIds: []
+    isSubstep: 0
+    rewardEntropy: 0
+    crewSites: 0
+    rewardItems: []
+  - id: met_build_roaster
+    hintText: 'Place a Roaster from the Build menu. A builder puts it up: hire one
+      in the Crew panel if you have none.'
+    advanceCondition:
+      type: 17
+      anyOf: 0
+      items: []
+      uiEventId: 
+      researchId: 
+      minCount: 1
+      buildingType: 38
+      buildingIsEntropySink: 0
+      fromBuildingType: -1
+      minLevel: 0
+      fieldId: 
+      recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
+      cycleId: 
+    skipCondition:
+      researchId: 
+      skipToId: 
+    onEnter:
+      dialogue: {fileID: 0}
+      highlightTarget: 
+      highlightMode: 0
+      blockCollection: 0
+      collectionFilter: None
+      pulseButtonId: btn-place-roaster
+      demonHighlightItemIds: 
+      buildingInteractionGate: 0
+      lockedMessages: []
+    lockedResearchIds: []
+    isSubstep: 0
+    rewardEntropy: 0
+    crewSites: 1
     rewardItems: []
   - id: met_next
     hintText: 
@@ -259,5 +342,6 @@ MonoBehaviour:
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
+    crewSites: 1
     rewardItems: []
   chapters: []

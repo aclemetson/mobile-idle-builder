@@ -36,5 +36,8 @@ MonoBehaviour:
     with. The backbone of every organic molecule.'
   codexUnlocked: 0
   baseSellValue: 201
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

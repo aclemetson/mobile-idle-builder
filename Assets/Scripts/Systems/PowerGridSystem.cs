@@ -16,7 +16,7 @@ namespace MobileIdleBuilder
     ///      node's PowerNodeData.IsGridLinked (in a live grid).
     ///   4. For each consumer (PowerConsumer + PowerStatus): connected if its footprint is within the
     ///      influence radius of a node in a live grid (two grids: the one with more supply). Working consumers
-    ///      (<see cref="WorkDemand"/>, #828) add DrawEV x AppliedPowerMult (manager PowerDiscount) to that grid.
+    ///      (<see cref="WorkDemand"/>, #828) add DrawEV to that grid.
     ///   5. Each grid's ratio = draw &lt;= supply ? 1 : supply/draw; a consumer gets its grid's ratio, 0 unconnected.
     ///   6. Writes the PowerGridState singleton for the HUD (totals, worst ratio, grids short of power).
     ///
@@ -44,9 +44,13 @@ namespace MobileIdleBuilder
             public bool   IsGenerator; // MaxEV > 0
         }
 
+        // Created once and refreshed each update: creating it in OnUpdate costs time every frame (Entities warns).
+        private ComponentLookup<PowerNodeData> _nodeLookup;
+
         // Not Burst-compiled: creates the grid-state singleton entity (a structural change).
         public void OnCreate(ref SystemState state)
         {
+            _nodeLookup = state.GetComponentLookup<PowerNodeData>(false);
             // The grid state singleton always exists so OnUpdate runs even with no power buildings
             // (e.g. to mark a consumer disconnected after its only generator is removed).
             state.EntityManager.CreateEntity(typeof(PowerGridState));
@@ -134,7 +138,8 @@ namespace MobileIdleBuilder
             var   gens        = new NativeList<GenBox>(8, Allocator.Temp);
             float supply      = 0f;
             int   linkedNodes = 0;
-            var   nodeLookup  = SystemAPI.GetComponentLookup<PowerNodeData>(false);
+            _nodeLookup.Update(ref state);
+            var   nodeLookup  = _nodeLookup;
 
             for (int i = 0; i < nodeCount; i++)
             {
@@ -191,10 +196,7 @@ namespace MobileIdleBuilder
                     connectedCount++;
                     gridOf[entity] = grid;
                     if (!work.Wants(entity)) continue;
-                    float powerMult = SystemAPI.HasComponent<ManagerAssignmentData>(entity)
-                        ? SystemAPI.GetComponent<ManagerAssignmentData>(entity).AppliedPowerMult
-                        : 1f;
-                    float d = consumer.ValueRO.DrawEV * powerMult;
+                    float d = consumer.ValueRO.DrawEV;
                     gridDraw[grid] += d;
                     draw += d;
                 }

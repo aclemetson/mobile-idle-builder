@@ -28,7 +28,7 @@ namespace MobileIdleBuilder.Tests
 
             var simGroup = _world.CreateSystemManaged<SimulationSystemGroup>();
             simGroup.AddSystemToUpdateList(_world.CreateSystem<CollectorSystem>());
-            simGroup.SortSystems();
+            TestSystemOrder.Apply(simGroup, typeof(CollectorSystem));
 
             _buildingEntity = _em.CreateEntity();
             _em.AddComponentData(_buildingEntity, new CollectorData { OutputRate = 1f, Timer = 0f });
@@ -148,23 +148,6 @@ namespace MobileIdleBuilder.Tests
             Tick(deltaTime: 0.5f);
 
             Assert.AreEqual(0, OutputCount());
-        }
-
-        // ── Manager OutputQuantity bonus ──────────────────────────────────────
-
-        [Test]
-        public void WithOutputQuantityManager_DepositsMultipliedAmountPerInterval()
-        {
-            // 3x OutputQuantity manager baked onto the collector.
-            _em.AddComponentData(_buildingEntity, new ManagerAssignmentData
-            {
-                ManagerIndex = 0, PreBonusSpeed = 0f, AppliedOutputMult = 3f, AppliedPowerMult = 1f
-            });
-
-            Tick(deltaTime: 1f); // OutputRate=1 → one interval
-
-            Assert.AreEqual(3, OutputCount(),
-                "OutputQuantity 3x manager must deposit 3 items per collector interval");
         }
 
         // ── Power (Nucleon Harvester, Deuterium Extractor) ───────────────────

@@ -17,8 +17,31 @@ namespace MobileIdleBuilder
         public const string Physics   = "world_physics";
         public const string Chemistry = "world_chemistry";
         public const string Biology   = "world_biology";
-        public const string Metallurgy = "world_metallurgy";
         public const string Engineering = "world_engineering";
+
+        /// <summary>
+        /// True when <paramref name="worldId"/> is a crew world (Engineering: one world, ore to the Dyson Sphere,
+        /// since C2a 2026-12-08) and the <c>engineering.enabled</c> flag is off: the world is hidden from the
+        /// player entirely (task c13).
+        /// </summary>
+        public static bool IsHidden(string worldId) => IsHidden(worldId, FeatureFlags.EngineeringEnabled);
+
+        /// <summary>Pure rule behind <see cref="IsHidden(string)"/>.</summary>
+        public static bool IsHidden(string worldId, bool crewEnabled) =>
+            !crewEnabled && IsCrewWorld(worldId);
+
+        /// <summary>
+        /// True for a crew world, the one that runs on workers and money instead of belts and entropy. Branch on
+        /// this, not on a world id, wherever code treats the crew world differently (C2 builds on it).
+        /// </summary>
+        public static bool IsCrewWorld(string worldId) => worldId == Engineering;
+
+        /// <summary>True when <paramref name="research"/> belongs to (tab) or needs (requiredWorld) a hidden world.</summary>
+        public static bool ResearchHidden(ResearchSO research) => ResearchHidden(research, FeatureFlags.EngineeringEnabled);
+
+        /// <summary>Pure rule behind <see cref="ResearchHidden(ResearchSO)"/>.</summary>
+        public static bool ResearchHidden(ResearchSO research, bool crewEnabled) =>
+            research != null && (IsHidden(research.world, crewEnabled) || IsHidden(research.requiredWorld, crewEnabled));
 
         /// <summary>True if content that needs <paramref name="worldId"/> is open on this save.</summary>
         public static bool IsOpen(string worldId, IReadOnlyCollection<string> unlockedWorlds)

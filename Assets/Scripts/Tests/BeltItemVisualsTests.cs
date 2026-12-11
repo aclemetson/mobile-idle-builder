@@ -150,11 +150,12 @@ namespace MobileIdleBuilder.Tests
             {
                 if (so == null) continue;
                 // Chemistry's feedstocks (graphite, H2, O2, N2) are drawn from the Physics atoms since 2026-11-27, and
-                // Biology's products are soft living things since 2026-12-06 (BioItemVisualsTests).
+                // Biology's products are soft living things since 2026-12-06 (BioItemVisualsTests), and Metallurgy's 16
+                // items are baked models since 2026-12-07 (MetallurgyLookTests).
                 bool expected = BeltItemVisuals.Has(so.id) || BeltItemVisuals.IsAtom(so) || BeltItemVisuals.IsMolecule(so)
-                             || BeltItemVisuals.IsFeedstock(so) || BioItemVisuals.Has(so.id);
+                             || BeltItemVisuals.IsFeedstock(so) || BioItemVisuals.Has(so.id) || MetalItemVisuals.Has(so.id);
                 Assert.AreEqual(expected, BeltItemVisuals.Has(so), so.id);
-                if (so.category is ItemCategory.Alloy or ItemCategory.Component)
+                if (so.category is ItemCategory.Alloy or ItemCategory.Component && !MetalItemVisuals.Has(so.id))
                     Assert.IsNull(BeltItemVisuals.TryCreate(so, null), $"{so.id} should still be an icon tile");
             }
         }
@@ -238,13 +239,14 @@ namespace MobileIdleBuilder.Tests
             foreach (var so in Resources.LoadAll<ItemSO>("Items"))
             {
                 if (so == null || so.category is not (ItemCategory.Molecule or ItemCategory.OrganicCompound)) continue;
+                if (MetalItemVisuals.Has(so.id)) continue;   // silica and iron oxide: Metallurgy's baked look (2026-12-07)
                 // Organic-harvester recipes reuse the item, so only the item itself needs a structure.
                 count++;
                 Assert.IsTrue(BeltItemVisuals.IsMolecule(so), $"{so.id} has no structure in Resources/BeltMolecules.json");
                 Assert.AreEqual(BeltItemVisuals.Facing.Camera, BeltItemVisuals.FacingOf(so), so.id);
                 AssertEnergyMoleculeFits(so);
             }
-            Assert.AreEqual(47, count, "46 molecules + glucose (2026-11-23: life chemistry added 27; 6 industrial products, the generic precursors and UF6 retired; 2026-12-08: 9 lime and salts)");
+            Assert.AreEqual(45, count, "37 molecules + glucose (2026-11-23: life chemistry added 27; 6 industrial products, the generic precursors and UF6 retired), less silica and iron oxide (Metallurgy look, 2026-12-07), + 9 lime and salts (2026-12-08)");
         }
 
         [Test]

@@ -54,6 +54,19 @@ namespace MobileIdleBuilder
         {
             _instanceMap.Clear();
             _fieldMap.Clear();
+            _baseCells.Clear();
+        }
+
+        // Base ore veins (C2d): the cells of the active site's base_fields that hold their field. They can't be removed or moved.
+        private static readonly HashSet<Vector2Int> _baseCells = new();
+
+        /// <summary>True when the field at this cell is a base ore vein of the live site (never removable).</summary>
+        public static bool IsBaseField(Vector2Int cell) => _baseCells.Contains(cell);
+
+        internal static void SetBaseCellsForTests(IEnumerable<Vector2Int> cells)
+        {
+            _baseCells.Clear();
+            foreach (var c in cells) _baseCells.Add(c);
         }
 
         /// <summary>
@@ -89,7 +102,7 @@ namespace MobileIdleBuilder
             new( 0, -1),
         };
 
-        void OnDestroy() { _fieldMap.Clear(); _instanceMap.Clear(); } // clean up between Play sessions in the editor
+        void OnDestroy() { _fieldMap.Clear(); _instanceMap.Clear(); _baseCells.Clear(); } // clean up between Play sessions in the editor
 
         void OnEnable()  => SettingsService.AccessibilityChanged += OnAccessibilityChanged;
         void OnDisable() => SettingsService.AccessibilityChanged -= OnAccessibilityChanged;
@@ -132,6 +145,48 @@ namespace MobileIdleBuilder
             }
             _fieldMap.Clear();
             _instanceMap.Clear();
+            _baseCells.Clear();
+        }
+
+        /// <summary>
+        /// Adds the site's base ore veins (<see cref="SiteSO.baseFields"/>, C2d) that are missing and marks the ones
+        /// present, so a run always has them: first visit, every grid load, and a save made before they existed. Never
+        /// duplicates one, and skips a cell a building stands on. Returns how many were added. Call after the grid's own
+        /// fields are in place (LoadGrid after SpawnFromSave; GenerateForSite after the random fields).
+        /// </summary>
+        public int EnsureBaseFields(SiteSO site)
+        {
+            _baseCells.Clear();
+            if (site?.baseFields == null || site.baseFields.Count == 0 || gridRenderer == null) return 0;
+
+            var missing = BaseFieldRules.Missing(site.baseFields,
+                c => _fieldMap.ContainsKey(c),
+                c => GridOccupancy.Instance != null && GridOccupancy.Instance.IsOccupied(c.x, c.y));
+            foreach (var m in missing) OccupyAndSpawn(m.Cell.x, m.Cell.y, m.Field);
+
+            foreach (var w in site.baseFields)
+            {
+                if (w?.field == null) continue;
+                var cell = new Vector2Int(w.x, w.y);
+                if (_fieldMap.TryGetValue(cell, out var f) && f == w.field) _baseCells.Add(cell);
+            }
+            if (missing.Count > 0)
+                GameLogger.Info($"[FieldGenerator] Added {missing.Count} base ore vein(s) on '{site.id}'.");
+            return missing.Count;
+        }
+
+        /// <summary>
+        /// Removes the field at a cell (destroys it and clears its tile). Refused for a base ore vein. No game path
+        /// removes fields today; this is the one to use, so the rule holds.
+        /// </summary>
+        public bool TryRemoveField(Vector2Int cell)
+        {
+            if (!_fieldMap.ContainsKey(cell) || !BaseFieldRules.CanRemove(IsBaseField(cell))) return false;
+            if (_instanceMap.TryGetValue(cell, out var fi) && fi != null) Destroy(fi.gameObject);
+            gridRenderer?.ClearFieldTileColor(cell.x, cell.y);
+            _instanceMap.Remove(cell);
+            _fieldMap.Remove(cell);
+            return true;
         }
 
         IEnumerator Start()
@@ -205,6 +260,7 @@ namespace MobileIdleBuilder
             Shuffle(candidates);
 
             PlaceEntries(EffectiveEntries(site), candidates);
+            EnsureBaseFields(site);
         }
 
         /// <summary>
@@ -400,6 +456,7 @@ namespace MobileIdleBuilder
                 gridRenderer.SetFieldTileColor(c.x, c.y, fieldSO.fieldColor);
                 if (_instanceMap.TryGetValue(c, out var fi) && fi != null)
                 {
+                    fi.Cell = c;
                     fi.transform.position = new Vector3(c.x * cs, 0.5f, c.y * cs);
                     fi.gameObject.SetActive(gridRenderer.IsBuildable(c.x, c.y));
                 }
@@ -567,6 +624,7 @@ namespace MobileIdleBuilder
 
             var instance = go.AddComponent<FieldInstance>();
             instance.Initialize(fieldSO);
+            instance.Cell = key;
             _instanceMap[key] = instance;
 
             // Collider lets ManualFieldCollector confirm the player tapped this specific field.
@@ -581,7 +639,9 @@ namespace MobileIdleBuilder
 
             // Field overlay (wire mesh, or a FieldVisualStyle concept); pops on tap. The cell picks
             // the concept when the dev setting is Mixed, so neighbours show different ones.
-            go.AddComponent<FieldWireMesh>().Initialize(fieldSO.fieldColor, cs, x * 2 + y * 3);
+            // Metallurgy's ore fields are seams instead (OreSeam, 2026-12-07): rock with cracks glowing in the ore's colour.
+            if (OreSeam.Handles(fieldSO)) go.AddComponent<OreSeam>().Initialize(fieldSO, cs, x, y);
+            else go.AddComponent<FieldWireMesh>().Initialize(fieldSO.fieldColor, cs, x * 2 + y * 3);
 
             // Per-field tap cooldown + radial countdown wheel (built lazily on first cooldown).
             go.AddComponent<FieldCooldownIndicator>();

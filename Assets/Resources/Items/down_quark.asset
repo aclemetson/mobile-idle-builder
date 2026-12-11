@@ -36,5 +36,8 @@ MonoBehaviour:
     Two down quarks and one up quark bind together to form a neutron.
   codexUnlocked: 0
   baseSellValue: 2.5
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0
