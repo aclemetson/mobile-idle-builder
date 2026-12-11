@@ -70,7 +70,9 @@ namespace MobileIdleBuilder
         // ── Defaults ──────────────────────────────────────────────────────────
         // Chosen so a total fetch failure leaves the game in its current shipped behavior.
         public const bool PveEnabledDefault         = true;  // weekly PvE tournaments (kill-switch; backend: docs/runbooks/pve-backend-setup.md)
-        public const bool IapEnabledDefault         = true;
+        // Off in QA builds (closed beta, #840): testers can't start any purchase, test purchases included, even when
+        // the qa Remote Config fetch fails. Dev builds (internal IAP testing) and production default on.
+        public const bool IapEnabledDefault         = !IsQaBuild;
         // Engineering (the one crew world, tasks c13 and C2a). Hidden until the crew world lands for the soft launch;
         // the development environment sets it true. Default off so a fetch failure never shows an unfinished world.
         public const bool EngineeringEnabledDefault = false;

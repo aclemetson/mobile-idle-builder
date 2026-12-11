@@ -234,9 +234,16 @@ namespace MobileIdleBuilder
                     outMult *= geneOutput;
                     // Whole crafts' worth to deposit; the leftover fraction carries to the next craft so a
                     // 1.1x bonus on a 1-item recipe pays out instead of flooring to nothing.
-                    float carry = process.ValueRO.OutputCarry;
-                    int crafts  = OutputCarry.Take(outMult, ref carry);
-                    process.ValueRW.OutputCarry = carry;
+                    // A step on a complete cycle loop makes exactly one craft's items: extra items would add atoms
+                    // to a closed loop and push it over its list. Its bonus still pays, as loop entropy below.
+                    int crafts;
+                    if (process.ValueRO.OnLoop != 0) crafts = OutputCarry.OnLoop(outMult);
+                    else
+                    {
+                        float carry = process.ValueRO.OutputCarry;
+                        crafts = OutputCarry.Take(outMult, ref carry);
+                        process.ValueRW.OutputCarry = carry;
+                    }
                     // Optional buffer: only entities built with the current archetype carry it, and a
                     // missing one must never stop production — so probe rather than widen the query.
                     bool logCrafts = SystemAPI.HasBuffer<CraftedOutputEvent>(entity);

@@ -34,7 +34,7 @@ MonoBehaviour:
   durationSeconds: 900
   fieldCooldownMult: 1
   effects:
-  - type: 11
+  - type: 12
     value: 0.2
   deliveries: []
   introDialogueId: 

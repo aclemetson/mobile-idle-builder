@@ -21,5 +21,12 @@ namespace MobileIdleBuilder
             carry = total - whole;
             return whole;
         }
+
+        /// <summary>
+        /// Crafts' worth of items for a step on a complete chem cycle loop: exactly one (none at a multiplier at or
+        /// below 0). Bonus items would add atoms to a closed loop and push it over its list; the bonus is paid as
+        /// loop entropy instead. The carry is left alone.
+        /// </summary>
+        public static int OnLoop(float multiplier) => multiplier > 0f ? 1 : 0;
     }
 }

@@ -133,6 +133,10 @@ MonoBehaviour:
     dialogue: {fileID: 11400000, guid: 6525842b794c587458e5e4be8cf21cf8, type: 2}
   - id: chem_tut_cycle_done
     dialogue: {fileID: 11400000, guid: 0ad7b2740c1d8af4fb7271e2d3267790, type: 2}
+  - id: chem_lime_cycle
+    dialogue: {fileID: 11400000, guid: 12d2cae61a07ce343b2b631100b7c61c, type: 2}
+  - id: chem_acids_bases
+    dialogue: {fileID: 11400000, guid: 575e9ce4f297d4f46a6b7090ceeb8e02, type: 2}
   - id: chem_tut_calorimeter
     dialogue: {fileID: 11400000, guid: ff6fc5db69392d546b77b8ee1e3af969, type: 2}
   - id: chem_tut_bank

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: pig_iron
   displayName: Pig Iron
   methodLabel: 
-  recipeId: 664
+  recipeId: 673
   tier: 4
   category: 6
   inputs:

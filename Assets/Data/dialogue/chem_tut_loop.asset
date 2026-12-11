@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: Now the loop. Draw a channel from the tile beside the Storage's side output
-      back onto the stream above it. The loop shares the stream's water and brings
-      everything back through the Storage.
+    text: Now the loop. Draw a channel from the tile beside the Cycle Filter's side
+      output back onto the stream above it. The loop shares the stream's water and
+      brings everything back through the Cycle Filter.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

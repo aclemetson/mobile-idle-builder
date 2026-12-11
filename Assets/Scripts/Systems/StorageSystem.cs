@@ -89,15 +89,18 @@ namespace MobileIdleBuilder
             // and is sold at the surplus rate, like an open stream mouth. On belts it still waits.
             bool spills = SystemAPI.TryGetSingleton<ActiveWorldRules>(out var rules) && rules.StreamTransport != 0;
             List<(int item, int qty)> spilled = null;
+            // A loop running a complete cycle takes only that cycle's items (MarkCycle ran first this frame).
+            var cycleItems = Cycles.ItemsOf(EntityManager.GetComponentData<StorageStatus>(e).Cycle - 1);
 
             for (int i = input.Length - 1; i >= 0; i--)
             {
                 int item = input[i].ItemID, qty = input[i].Quantity, moved = 0;
                 FilterSystem.RememberSeen(seen, item);
                 var keys = StorageRules.KeysOfItem(item);
+                bool cycleItem = StorageRules.CycleAdmits(cycleItems, item);
                 for (int u = 0; u < qty; u++)
                 {
-                    if (StorageRules.Joins(budget, held, keys))
+                    if (cycleItem && StorageRules.Joins(budget, held, keys))
                     {
                         // The loop's own material never leaks: while Loop out is backed up it waits here.
                         if (SlotBufferUtils.TotalInOutputBuffer(loopOut) >= cap) break;

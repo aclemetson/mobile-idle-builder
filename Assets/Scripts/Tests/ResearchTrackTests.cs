@@ -35,7 +35,7 @@ namespace MobileIdleBuilder.Tests
             ["preventive_maintenance"] = Enumerable.Range(1, 3).Select(n => "preventive_maintenance_" + n).ToArray(),   // crew wear (C6c)
         };
 
-        static IEnumerable<string> Improvements => Lines.Values.SelectMany(x => x).Append("gas_compression");
+        static IEnumerable<string> Improvements => Lines.Values.SelectMany(x => x).Append("gas_compression").Append("belt_filters");
 
         ResearchSO[] _research;
 
@@ -75,7 +75,7 @@ namespace MobileIdleBuilder.Tests
         {
             var tagged = _research.Where(r => r.track == ResearchTrack.Improvement).Select(r => r.id).OrderBy(x => x);
             CollectionAssert.AreEqual(Improvements.OrderBy(x => x), tagged);
-            Assert.AreEqual(67, tagged.Count(), "35 + 3 world Grid Expansion lines of 4 (P6; Engineering is the one crew world since C2a) + 5 ATP Reserves + 3 stacking lines of 4 + 3 Preventive Maintenance (C6c)");
+            Assert.AreEqual(68, tagged.Count(), "35 + 3 world Grid Expansion lines of 4 (P6; Engineering is the one crew world since C2a) + 5 ATP Reserves + 3 stacking lines of 4 + 3 Preventive Maintenance (C6c) + Belt Filters");
         }
 
         [Test]
@@ -88,6 +88,7 @@ namespace MobileIdleBuilder.Tests
                     Assert.AreEqual(want, Get(line[n - 1]).durationSeconds, line[n - 1]);
                 }
             Assert.AreEqual(15 * 60, Get("gas_compression").durationSeconds);
+            Assert.AreEqual(15 * 60, Get("belt_filters").durationSeconds);
             Assert.AreEqual(9544, Get("transportation_10").durationSeconds, "level 10 is about 2.7 h");
         }
 

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: storage
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.BuildingSO
   id: storage
-  displayName: Storage
+  displayName: Cycle Filter
   description: 'Place it on a stream. It keeps a set number of each element going
     round a loop: the channel from its side output, past your buildings and back
     onto the stream above it. What the loop does not need carries straight on.'

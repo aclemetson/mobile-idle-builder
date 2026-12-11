@@ -618,6 +618,7 @@ namespace MobileIdleBuilder
                 Entity chosen = Entity.Null;
                 int    chosenDir = -1;
                 bool   buildingTurn = false;
+                bool   isStreamTarget = _streams.HasComponent(target);
                 // A Storage loop's join: the loop goes first whenever it has an item ready (#830), so the loop
                 // never queues behind the stream it rejoins. The stream takes every gap the loop leaves.
                 if (LoopJoins.TryGetValue(target, out Entity loopFeeder) && LoopReady(loopFeeder, target, out int loopDir))
@@ -635,8 +636,10 @@ namespace MobileIdleBuilder
                     else if (!_map.SegmentAt.TryGetValue(nc, out inSeg))
                     {
                         // A building whose output faces this merge cell is one more source taking turns (#206):
-                        // on its turn no belt hands over, and pass 4 pulls from it.
-                        if (!tSeg.IsChainHead && tSeg.NextSegment != Entity.Null && _map.BuildingAt.TryGetValue(nc, out var feeder)
+                        // on its turn no belt hands over, and pass 4 pulls from it. Never on a stream: pass 4 skips
+                        // streams (banks drop from the side, StreamSideDrop), so the turn would never pass on and a
+                        // bank holding a part-filled stack would block the stream above it for good.
+                        if (!isStreamTarget && !tSeg.IsChainHead && tSeg.NextSegment != Entity.Null && _map.BuildingAt.TryGetValue(nc, out var feeder)
                             && HasMatchingPort(feeder, nc, OppositeDir(dir), PortType.Output)
                             && NextFeedItem(feeder, OppositeDir(dir)) >= 0)
                         {
@@ -826,7 +829,8 @@ namespace MobileIdleBuilder
         // True when at least one of the split's output sides has a belt or a building input to hand to.
         private bool SplitHasOutput(Entity e, in ConveyorSegmentData seg) => OpenSplitSides(_splits[e], seg) != 0;
 
-        // Gives every item on a split without a planned exit one, by weighted turns among its open sides.
+        // Gives every item on a split without a planned exit one, by weighted turns among the open sides its
+        // filters allow (Belt Filters: BeltSplitRules.Sides). An item no open side takes keeps no plan and waits.
         private void PlanSplitExits()
         {
             for (int i = 0; i < _map.Segments.Length; i++)
@@ -838,10 +842,11 @@ namespace MobileIdleBuilder
                 bool changed = false;
                 for (int k = 0; k < buf.Length; k++)
                 {
-                    var it = buf[k];
-                    if (it.OutEdge != 0 && BeltSplitRules.Has(split.Mask, it.OutEdge - 1)) continue;
-                    int dir = BeltSplitRules.Pick(ref split, open);
-                    if (dir < 0) break;
+                    var it    = buf[k];
+                    int sides = BeltSplitRules.Sides(split, it.ItemID);
+                    if (it.OutEdge != 0 && BeltSplitRules.Has(sides, it.OutEdge - 1)) continue;
+                    int dir = BeltSplitRules.Pick(ref split, open & sides);
+                    if (dir < 0) continue;
                     it.OutEdge = ConveyorItem.EncodeEdge(dir);
                     buf[k]  = it;
                     changed = true;
@@ -855,10 +860,11 @@ namespace MobileIdleBuilder
         private float SplitFrontLimit(Entity e, in ConveyorSegmentData seg, int frontItem, int frontQty)
         {
             var split = _splits[e];
+            int sides = BeltSplitRules.Sides(split, frontItem);   // only the sides its filters let it take
             float best = float.NegativeInfinity;
             for (int d = 0; d < 4; d++)
             {
-                if (!BeltSplitRules.Has(split.Mask, d)) continue;
+                if (!BeltSplitRules.Has(sides, d)) continue;
                 float lim;
                 if (_map.SegmentAt.TryGetValue(AdjacentCell(seg.Cell, d), out Entity t)) lim = FrontLimitInto(e, t);
                 else if (SplitInputAt(seg, d, out Entity b) && DecideDeposit(e, b, frontItem, frontQty) == InputDecision.Accept)
@@ -880,9 +886,10 @@ namespace MobileIdleBuilder
         private int ChooseSplitExit(Entity e, in ConveyorSegmentData seg, in ConveyorItem front)
         {
             var split = _splits[e];
+            int sides = BeltSplitRules.Sides(split, front.ItemID);   // Belt Filters: a named item waits for its side
             int room  = 0;
             for (int d = 0; d < 4; d++)
-                if (BeltSplitRules.Has(split.Mask, d) && SplitSideHasRoom(e, seg, d, front)) room |= 1 << d;
+                if (BeltSplitRules.Has(sides, d) && SplitSideHasRoom(e, seg, d, front)) room |= 1 << d;
 
             int planned = front.OutEdge - 1;
             if (BeltSplitRules.Has(room, planned)) return planned;
@@ -1162,7 +1169,8 @@ namespace MobileIdleBuilder
             if (!_filters.TryGetBuffer(building, out var rules)) return outputBuf[0].ItemID;
 
             for (int k = 0; k < outputBuf.Length; k++)
-                if (outputBuf[k].Quantity > 0 && PortFilterRules.Route(rules, outputBuf[k].ItemID) == portFacing)
+                if (outputBuf[k].Quantity > 0 && portFacing >= 0 && portFacing < 4
+                    && (PortFilterRules.Sides(rules, outputBuf[k].ItemID) & (1 << portFacing)) != 0)
                     return outputBuf[k].ItemID;
             return -1;
         }

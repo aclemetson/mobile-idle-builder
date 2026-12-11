@@ -43,6 +43,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 2bb3b757ff5be6044b3a06cd9634c147, type: 2}
   - {fileID: 11400000, guid: a2df39fc9a6ade145820e0c24404098a, type: 2}
   - {fileID: 11400000, guid: 6b3aa5812f2f0c04ab6b049c68080eea, type: 2}
+  - {fileID: 11400000, guid: 1f12087a881db20439a331d188dd01b0, type: 2}
   inputSlotCount: 1
   inputSlotLabels:
   - Stream

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: metallurgical_silicon
   displayName: Silicon Metal
   methodLabel: 
-  recipeId: 667
+  recipeId: 676
   tier: 4
   category: 6
   inputs:

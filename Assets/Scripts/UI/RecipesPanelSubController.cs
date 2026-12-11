@@ -188,7 +188,14 @@ namespace MobileIdleBuilder
         {
             if (_list == null) return;
             float width = _list.contentViewport.resolvedStyle.width;
-            if (float.IsNaN(width) || width <= 0f) return;   // not laid out yet: the geometry event follows
+            if (float.IsNaN(width) || width <= 0f)
+            {
+                // Not laid out yet (BuildList runs before Open shows the panel): the geometry event follows. Forget
+                // the last width, or that event brings back the same width, is skipped, and the new cards keep their
+                // stylesheet width, which wraps every row to two.
+                _gridWidth = float.NaN;
+                return;
+            }
             if (!force && Mathf.Approximately(width, _gridWidth)) return;
             _gridWidth = width;
             var layout = BuilderGrid.For(width, RecipeMenu.CardWidth);
@@ -376,6 +383,14 @@ namespace MobileIdleBuilder
             nameLabel.AddToClassList("recipe-name");
             nameLabel.AddToClassList("recipe-card__name");
             card.Add(nameLabel);
+
+            // The item's own formula (C₂H₄ under Ethylene). Cards without one keep the line (a no-break space) so
+            // every card in a row lines up.
+            string formula = outputItem == null ? ""
+                : RecipeMenu.FormulaText(outputItem.symbol, outputItem.category, outputItem.DisplayName);
+            var formulaLabel = new Label(string.IsNullOrEmpty(formula) ? " " : formula);
+            formulaLabel.AddToClassList("recipe-card__formula");
+            card.Add(formulaLabel);
 
             // The crew world makes nothing from the inventory: its inputs are just what the building takes, no "have / need" counts.
             var inputs = HudText.BuildIngredientsUI(recipe, _crew ? null : inventoryCounts);

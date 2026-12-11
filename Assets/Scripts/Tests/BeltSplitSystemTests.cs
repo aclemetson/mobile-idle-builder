@@ -148,5 +148,82 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(6, ItemsOn(east), "the full branch never blocked the split");
             Assert.AreEqual(2, _em.GetBuffer<ConveyorItem>(northTile).Length, "nothing squeezed onto the full branch");
         }
+
+        // Feeds the items in order onto the split tile, one every half tile, then runs the belts.
+        void Run(Entity split, int[] items, int frames = 900)
+        {
+            const float dt = 0.05f;
+            int fed = 0;
+            double time = 0;
+            for (int frame = 0; frame < frames; frame++)
+            {
+                var buf = _em.GetBuffer<ConveyorItem>(split);
+                if (fed < items.Length && (buf.Length == 0 || buf[buf.Length - 1].Progress >= 0.5f))
+                    buf.Add(new ConveyorItem { ItemID = items[fed++], Progress = 0f });
+                time += dt;
+                _world.SetTime(new TimeData(time, dt));
+                _system.Update(_world.Unmanaged);
+            }
+        }
+
+        int CountOf(IEnumerable<Entity> segs, int itemId)
+        {
+            int n = 0;
+            foreach (var e in segs)
+            {
+                var buf = _em.GetBuffer<ConveyorItem>(e);
+                for (int i = 0; i < buf.Length; i++) if (buf[i].ItemID == itemId) n++;
+            }
+            return n;
+        }
+
+        [Test]
+        public void BeltFilter_NamedItemTakesOnlyItsSide_TheRestTakeTheEmptyBox()
+        {
+            // North names Neon (10); East is an empty box. A mixed line of Neon and Carbon (6).
+            var split = Belt(0, 0, E);
+            var east  = new List<Entity>();
+            var north = new List<Entity>();
+            for (int i = 1; i <= 8; i++) east.Add(Belt(i, 0, E));
+            for (int i = 1; i <= 8; i++) north.Add(Belt(0, i, N));
+            var bs = new BeltSplit { Mask = (1 << E) | (1 << N) };
+            bs.SetWeight(E, 1);
+            bs.SetWeight(N, 1);
+            bs.SetFilter(N, 10);
+            _em.AddComponentData(split, bs);
+            Relink();
+
+            Run(split, new[] { 10, 6, 6, 10, 6, 10, 6, 6 });
+
+            Assert.AreEqual(0, _em.GetBuffer<ConveyorItem>(split).Length, "the split emptied");
+            Assert.AreEqual(3, CountOf(north, 10), "every Neon went north");
+            Assert.AreEqual(0, CountOf(north, 6),  "no Carbon went north");
+            Assert.AreEqual(5, CountOf(east, 6),   "every Carbon went east");
+            Assert.AreEqual(0, CountOf(east, 10),  "no Neon went east");
+        }
+
+        [Test]
+        public void BeltFilter_ANamedItemWaitsForItsSide_ItNeverSpillsOntoTheEmptyBox()
+        {
+            // North names Neon but its only tile is full; East is open. The Neon waits at the split.
+            var split = Belt(0, 0, E);
+            var east  = new List<Entity>();
+            for (int i = 1; i <= 8; i++) east.Add(Belt(i, 0, E));
+            var northTile = Belt(0, 1, N);
+            var nb = _em.GetBuffer<ConveyorItem>(northTile);
+            nb.Add(new ConveyorItem { ItemID = 10, Progress = 0.9f });
+            nb.Add(new ConveyorItem { ItemID = 10, Progress = 0.4f });
+            var bs = new BeltSplit { Mask = (1 << E) | (1 << N) };
+            bs.SetWeight(E, 1);
+            bs.SetWeight(N, 1);
+            bs.SetFilter(N, 10);
+            _em.AddComponentData(split, bs);
+            Relink();
+
+            Run(split, new[] { 10 }, 300);
+
+            Assert.AreEqual(0, CountOf(east, 10), "the Neon did not leak east");
+            Assert.AreEqual(1, _em.GetBuffer<ConveyorItem>(split).Length, "it waits on the split");
+        }
     }
 }

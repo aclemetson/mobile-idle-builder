@@ -20,6 +20,14 @@ Same app id and bundle id for all three (the store code's last digit keeps them 
 it copies version, environment, player id and device to the clipboard and opens `links.bugReportUrl`.
 Test ads follow `ads.test_mode` in the qa environment (`FeatureFlags.IsTestBuild`); production ignores it.
 
+**Money in the closed beta (#840, decided 2026-12-08):** testers can't buy anything, test purchases included.
+QA builds start with IAP off (`FeatureFlags.IapEnabledDefault`), and `iap.enabled = false` in `qa` keeps it off, so
+the premium shop hides the Crystals packs, the Ad-Free card and Restore Purchases. Crystals earned in game still
+work. Rewarded ads show **test ads** (`ads.test_mode = true` in `qa`): Unity's terms forbid live ads to beta
+testers ([Unity Ads FAQ](https://docs.unity.com/grow/en-us/ads/references/faq); full sources in
+`docs/testing/beta-plan.md`). Live ad fill is checked by internal testers on LevelPlay test devices.
+Both keys were set in `qa` by the owner on 2026-12-08.
+
 ## How a QA release happens
 
 1. A `release/* -> develop` PR merges (PR Tests already passed).
@@ -42,8 +50,8 @@ Nothing below is in code. Until a step is done, the matching workflow step is sk
 ### Unity Gaming Services
 - [ ] Create the `qa` environment in the project.
 - [ ] Copy Remote Config from `development` into `qa` (feature flags, `ads.*`, `economy.*`, `analytics.*`,
-      maintenance, `links.*`). Set `links.bugReportUrl` to the testers' bug forum. Leave `ads.test_mode` as you want
-      testers to see ads.
+      maintenance, `links.*`). Set `links.bugReportUrl` to the testers' bug forum. Then set `iap.enabled = false`
+      and `ads.test_mode = true` in `qa` (closed beta: no purchases, test ads; #840).
 - [ ] Cloud Save, Leaderboards and the other products tournaments use: enable them in `qa`.
 - [ ] Deploy Cloud Code once by hand or let the first Release QA do it (needs the `ci-qa` key below); the crystal
       ledger / economy modules too if `economy.enabled` will be on.
@@ -55,13 +63,15 @@ Nothing below is in code. Until a step is done, the matching workflow step is sk
 ### Google Play
 - [ ] Play Console > Testing > Closed testing > **Create track** named `qa` (or set the repo variable `PLAY_QA_TRACK`).
 - [ ] Testers: a Google Group or email list on that track; share the opt-in link.
-- [ ] Add testers as **license testers** (IAP without charges).
+- [ ] Don't add closed-beta testers as license testers: they can't buy anything (#840). License testers are for
+      internal IAP testing only.
 - [ ] Closed testing needs the Data safety form, content rating and app access filled in (`docs/store/`).
 
 ### App Store Connect
 - [ ] TestFlight > **External testing** group (e.g. "QA"); public link or invites.
 - [ ] Beta App Review info: description, what to test, contact (first external build only).
-- [ ] Sandbox tester accounts for IAP (`app-store-iap-testing.md`).
+- [ ] No sandbox tester accounts for external testers: QA builds have IAP off (#840). Sandbox accounts stay for
+      internal testing (`app-store-iap-testing.md`).
 - [ ] Export compliance and the privacy answers (`store-privacy-declarations.md`); f5's privacy manifest ships in the build.
 
 ### GitHub

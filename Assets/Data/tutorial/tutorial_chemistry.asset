@@ -559,7 +559,7 @@ MonoBehaviour:
     crewSites: 0
     rewardItems: []
   - id: chem_place_storage
-    hintText: Place a Storage on the glowing stream tile.
+    hintText: Place a Cycle Filter on the glowing stream tile.
     advanceCondition:
       type: 5
       anyOf: 0
@@ -595,7 +595,7 @@ MonoBehaviour:
     crewSites: 0
     rewardItems: []
   - id: chem_draw_loop
-    hintText: Draw a channel from the tile below the Storage back onto the glowing
+    hintText: Draw a channel from the tile below the Cycle Filter back onto the glowing
       stream tile.
     advanceCondition:
       type: 15
@@ -705,7 +705,7 @@ MonoBehaviour:
     crewSites: 0
     rewardItems: []
   - id: chem_storage_target
-    hintText: Tap the Storage and press Use Water Cycle.
+    hintText: Tap the Cycle Filter and press Use Water Cycle.
     advanceCondition:
       type: 13
       anyOf: 0
@@ -741,7 +741,7 @@ MonoBehaviour:
     crewSites: 0
     rewardItems: []
   - id: chem_cycle_running
-    hintText: Watch the Storage fill the loop from the stream.
+    hintText: Watch the Cycle Filter fill the loop from the stream.
     advanceCondition:
       type: 14
       anyOf: 0

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: alumina
   displayName: Alumina
   methodLabel: 
-  recipeId: 665
+  recipeId: 674
   tier: 4
   category: 6
   inputs:
