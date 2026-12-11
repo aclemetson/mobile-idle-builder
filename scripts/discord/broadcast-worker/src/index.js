@@ -3,6 +3,8 @@
 // result to DISCORD_DEV_WEBHOOK. Setup: scripts/discord/broadcast-worker/README.md.
 // /code (staff) and /claim (members) work on redeem codes in Cloud Save directly (#569): the repo is public, so
 // codes never pass through workflow inputs or logs.
+// Cron triggers (wrangler.toml [triggers]) start the nightly audit and the forum sync, which GitHub's own schedule
+// drops (src/timers.js).
 //
 // Secrets (wrangler secret put): DISCORD_PUBLIC_KEY, GITHUB_TOKEN (fine-grained, Actions: write on this repo),
 //   UGS_PROJECT_ID, UGS_ENV_IDS (JSON env name -> id), UGS_REDEEM_KEY_ID, UGS_REDEEM_KEY_SECRET (ops-redeem-codes
@@ -16,6 +18,7 @@ import {
 import { handleClaim, handleCode } from './commands.js';
 import { channelRefusal } from './codes.js';
 import { CloudSave } from './ugs.js';
+import { dispatchesFor } from './timers.js';
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json' } });
@@ -132,5 +135,21 @@ export default {
       }
     })());
     return json({ type: ResponseType.DEFERRED_MESSAGE, data: { flags: EPHEMERAL } });
+  },
+
+  // Cron triggers: start the workflows GitHub's own schedule drops (src/timers.js).
+  async scheduled(controller, env, ctx) {
+    const jobs = dispatchesFor(controller.cron);
+    if (!jobs.length) console.error(`timer: nothing to dispatch for cron "${controller.cron}"`);
+    ctx.waitUntil(Promise.all(jobs.map(async ({ workflow, inputs, alert }) => {
+      let failure;
+      try {
+        failure = await dispatchWorkflow(env, workflow, inputs);
+      } catch (e) {
+        failure = `Dispatch error: ${e?.message || e}`;
+      }
+      console.log(failure ? `timer: ${workflow} failed: ${failure}` : `timer: dispatched ${workflow}`);
+      if (failure && alert) await postAudit(env, `Timer could not start ${workflow}. ${failure}`);
+    })));
   },
 };

@@ -49,6 +49,24 @@ Discord /broadcast -> Worker (signature + role) -> GitHub workflow_dispatch -> s
 6. **Result channel**: create a webhook in the dev channel and add it as the GitHub secret
    `DISCORD_DEV_WEBHOOK`.
 
+## Timers: nightly audit and forum sync
+
+GitHub's own `schedule` trigger is best effort and often fires hours late or not at all, so the Worker's cron
+triggers (`[triggers] crons` in `wrangler.toml`) start those workflows by `workflow_dispatch`, using the same
+`GITHUB_TOKEN` as /broadcast. `src/timers.js` maps each cron to its workflows:
+
+| Cron (UTC) | Workflow | Inputs |
+|---|---|---|
+| `17 8 * * *` | `nightly-audit.yml` | `scheduled=true` (a timer run: kill switch, skip-if-unchanged, once per day) |
+| `*/20 * * * *` | `discord-sync.yml` | none |
+
+Each workflow keeps its own cron as a backup. A failed nightly-audit dispatch posts to `DISCORD_STAFF_WEBHOOK` (when
+set), so an expired token is noticed. `npx wrangler deploy` registers the crons; the Cloudflare dashboard (Worker >
+Settings > Triggers) shows them and each run's outcome, and `npx wrangler tail` logs `timer:` lines. To try one
+without waiting: `npx wrangler dev --test-scheduled`, then open `/__scheduled?cron=17+8+*+*+*` (this really
+dispatches). The `scheduled` input must exist on `main` before the nightly timer can dispatch it (GitHub answers 422
+to an unknown input).
+
 ## Redeem codes: /code and /claim (#569)
 
 `/code` (staff) makes and manages redeem codes and claim campaigns; `/claim` (members) hands out a member's own code.
