@@ -1818,9 +1818,11 @@ namespace MobileIdleBuilder.Dev
                 int research = 0;
                 foreach (var r in db.allResearch) if (r != null && r.block == b.id) research++;
                 bool captured = File.Exists(Path.Combine(SnapshotDir, BlockStartPresets.CapturePrefix + b.id + ".json"));
-                int ups = b.startPermanentUpgrades?.Length ?? 0;
+                var plan = BlockStartPresets.PlanSnapshot(db, b);
+                int ups = plan?.PlanLevels.Length ?? b.startPermanentUpgrades?.Length ?? 0;
+                int prestiges = plan?.PrestigesDone ?? b.startPrestigeCount;
                 sb.AppendLine($"  [{n++}] {b.id,-20} {b.displayName,-20} {b.targetHours,5:0.#}h  {research,2} research  " +
-                              $"start: {b.startPrestigeCount} prestiges, {ups} upgrades, {b.startEntropy:N0}e" +
+                              $"start: {prestiges} prestiges, {ups} upgrades, {b.startEntropy:N0}e" +
                               $"  in {BlockStartPresets.BlockWorld(db, b, worldDb)?.displayName ?? "Physics"}" +
                               (captured ? "  [captured save point]" : ""));
             }

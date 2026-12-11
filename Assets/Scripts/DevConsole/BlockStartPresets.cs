@@ -10,8 +10,10 @@ namespace MobileIdleBuilder.Dev
     /// console's `block load` can drop a tester at the start of any game phase.
     ///
     /// The state comes from game_data.json research_blocks (start_* fields, filled by scripts/block_starts.py):
-    /// every research in earlier blocks unlocked, the block's expected prestige count and permanent-upgrade
-    /// levels (with their multipliers), the worlds and sites that research opens, and the starting entropy.
+    /// every research in earlier blocks unlocked, the worlds and sites that research opens, and the starting entropy.
+    /// The prestige count and permanent-upgrade levels (with their multipliers) come from the pacing model's
+    /// snapshot for the first run that reaches the block (<see cref="PlanSnapshot"/>), so they match
+    /// 'prestige snapshot' and the Prestige Test Plan's lists.
     /// The run itself is reset the way a prestige resets it: an empty grid that the game rebuilds on load.
     /// Persistent things that are not progression (achievements, crystals, settings) are kept.
     /// </summary>
@@ -67,6 +69,30 @@ namespace MobileIdleBuilder.Dev
         }
 
         /// <summary>
+        /// The pacing model's prestige snapshot for a first arrival at <paramref name="block"/>: the start of the first
+        /// run (scripts/prestige_plan.py) that researches any of the block's research. A block off the model's curve
+        /// takes the snapshot of the nearest earlier block on it. Null for blocks the first run already reaches
+        /// (a fresh game) or when nothing earlier is on the curve; the block's own start_* data is used then.
+        /// </summary>
+        public static PrestigeSnapshot PlanSnapshot(ResearchDatabaseSO db, ResearchBlock block)
+        {
+            if (db?.blocks == null || block == null) return null;
+            var all = PrestigeSnapshotData.Snapshots;
+            var curve = PrestigeSnapshotData.Curve;
+            foreach (var b in db.blocks.Where(b => b.order <= block.order).OrderByDescending(b => b.order))
+            {
+                var inBlock = new HashSet<string>(db.allResearch.Where(r => r != null && r.block == b.id).Select(r => r.id));
+                for (int n = 0; n < all.Length; n++)
+                {
+                    int end = n + 1 < all.Length ? all[n + 1].Reached : curve.Length;
+                    for (int i = all[n].Reached; i < end && i < curve.Length; i++)
+                        if (inBlock.Contains(curve[i])) return n == 0 ? null : all[n];
+                }
+            }
+            return null;
+        }
+
+        /// <summary>
         /// The save for the start of <paramref name="block"/>, built from <paramref name="current"/> (which is
         /// not modified). The first block (the tutorial) gives a fresh game that keeps only the player id.
         /// </summary>
@@ -104,10 +130,12 @@ namespace MobileIdleBuilder.Dev
             // Progression: everything before this block is researched.
             save.unlockedResearch = ResearchBefore(db, block);
 
-            // Meta: the prestiges and permanent upgrades a player typically has on first arrival.
-            var levels = ParseLevels(block.startPermanentUpgrades);
-            save.prestigeCount            = block.startPrestigeCount;
-            ApplyUpgrades(save, levels, block.startPrestigeCurrencyEarned);
+            // Meta: the prestiges and permanent upgrades a player has on first arrival, by the pacing model
+            // (the same levels 'prestige snapshot' buys for that run).
+            var snap   = PlanSnapshot(db, block);
+            var levels = snap != null ? ParseLevels(snap.PlanLevels) : ParseLevels(block.startPermanentUpgrades);
+            save.prestigeCount            = snap?.PrestigesDone ?? block.startPrestigeCount;
+            ApplyUpgrades(save, levels, snap?.Earned ?? block.startPrestigeCurrencyEarned);
 
             // Starting entropy: enough for the block's first research, plus Entropy Headstart, which the
             // prestige reset would have granted.

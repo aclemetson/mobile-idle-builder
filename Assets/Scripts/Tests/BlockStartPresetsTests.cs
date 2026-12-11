@@ -69,11 +69,14 @@ namespace MobileIdleBuilder.Tests
             Assert.IsFalse(save.unlockedResearch.Any(id => _db.allResearch.First(r => r.id == id).block == forge.id),
                 "nothing from the block itself is researched yet");
 
-            Assert.AreEqual(forge.startPrestigeCount, save.prestigeCount);
-            CollectionAssert.AreEquivalent(forge.startPermanentUpgrades, save.permanentUpgrades);
+            // Prestiges and upgrades: the pacing model's snapshot for the first run that reaches the block.
+            var plan = BlockStartPresets.PlanSnapshot(_db, forge);
+            Assert.IsNotNull(plan, "Stellar Forge is reached after a prestige in the pacing model");
+            Assert.AreEqual(plan.PrestigesDone, save.prestigeCount);
+            CollectionAssert.AreEquivalent(plan.PlanLevels, save.permanentUpgrades);
             // prestigeCurrency is lifetime earned (held = earned - spent), never negative held.
-            Assert.LessOrEqual(save.prestigeCurrencySpent, forge.startPrestigeCurrencyEarned);
-            Assert.AreEqual(forge.startPrestigeCurrencyEarned, save.prestigeCurrency);
+            Assert.LessOrEqual(save.prestigeCurrencySpent, plan.Earned);
+            Assert.AreEqual(plan.Earned, save.prestigeCurrency);
             Assert.GreaterOrEqual(save.prestigeCurrency - save.prestigeCurrencySpent, 0);
             Assert.Greater(save.prestigeSpeedMultiplier, 1f, "Assembly Line is part of the expected upgrades");
             Assert.GreaterOrEqual(save.currentRun.baseCurrency, forge.startEntropy);
@@ -96,6 +99,29 @@ namespace MobileIdleBuilder.Tests
 
             var forge = Build("stellar_forge");
             CollectionAssert.DoesNotContain(forge.unlockedWorlds, "world_chemistry");
+        }
+
+        [Test]
+        public void PlanSnapshot_IsTheFirstRunReachingTheBlock_AndGrowsBlockByBlock()
+        {
+            // 2026-12-11 owner: 'block fresh' owns what 'prestige snapshot' buys for that run (Prestige Test Plan lists).
+            int prev = 0;
+            foreach (var b in _db.blocks.OrderBy(b => b.order))
+            {
+                var snap = BlockStartPresets.PlanSnapshot(_db, b);
+                if (snap == null) { Assert.AreEqual(0, prev, $"{b.id}: no snapshot after a block that had one"); continue; }
+                Assert.GreaterOrEqual(snap.PrestigesDone, prev, $"{b.id}: a later block never starts earlier in the plan");
+                prev = snap.PrestigesDone;
+                var inBlock = _db.allResearch.Where(r => r.block == b.id).Select(r => r.id).ToHashSet();
+                var curve = PrestigeSnapshotData.Curve;
+                bool onCurve = curve.Any(inBlock.Contains);
+                if (onCurve)
+                    Assert.IsFalse(curve.Take(snap.Reached).Any(inBlock.Contains), $"{b.id}: earlier runs already reached it");
+            }
+            var bio = BlockStartPresets.PlanSnapshot(_db, BlockStartPresets.Find(_db, "bio_multicellular"));
+            var save = Build("bio_multicellular");
+            CollectionAssert.AreEquivalent(bio.PlanLevels, save.permanentUpgrades);
+            Assert.AreEqual(bio.PrestigesDone, save.prestigeCount);
         }
 
         [Test]
