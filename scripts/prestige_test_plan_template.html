@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prestige Test Plan</title>
+<meta name="claude:search" content="A manual test checklist for an idle game's prestige runs: one card per run that breaks a progression wall, with the dev console command, goal, expected play time and the prestige shop upgrades bought for that run. Feature checks for the Biology and Engineering worlds list the upgrades each one starts with. Testers tick runs off and write notes that are saved.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
 <style>
 /* VOICE a working test sheet
@@ -59,6 +60,7 @@ h2{font-size:28px;line-height:1.1;margin:44px 0 8px}
 :is(#checks,#eng-checks) li{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:8px 24px;padding:14px 12px;border-left:8px solid var(--w);border-bottom:1px solid var(--line)}
 :is(#checks,#eng-checks) li:has(input:checked){background:var(--field)}
 :is(#checks,#eng-checks) .cmds{display:flex;flex-wrap:wrap;gap:8px}
+.owned{margin-top:10px;max-width:420px}
 @media(max-width:980px){
  table,tbody{display:block}colgroup,thead{display:none}
  tr{display:grid;grid-template-columns:1fr 1fr;border-left:8px solid var(--w);border-bottom:1px solid var(--line);padding:10px 0}
@@ -81,10 +83,10 @@ h2{font-size:28px;line-height:1.1;margin:44px 0 8px}
 <table><colgroup><col class="a"><col class="b"><col class="c"><col class="d"><col></colgroup>
 <thead><tr><th>Wall to break</th><th>Goal for the run</th><th>Prestige currency and upgrades</th><th>Game time</th><th>Your results</th></tr></thead><tbody id="rows"></tbody></table>
 <h2>Biology: evolving</h2>
-<p>Separate from the runs above. Type the commands in order in the dev console. <code>visit return</code> brings your game back afterwards.</p>
+<p>Separate from the runs above. Type the commands in order in the dev console. <code>block fresh</code> starts you with the prestige shop upgrades the plan has bought by the first run that reaches that part of the game (the same as that run's <code>prestige snapshot</code>); each check lists them. <code>visit return</code> brings your game back afterwards.</p>
 <ul id="checks" class="Biology"></ul>
 <h2>Engineering: the crew world</h2>
-<p>On the phone, top to bottom. Each check starts from a prestige snapshot, then <code>world switch 3</code> takes you to Engineering. Snapshot 30 is the first run that opens Engineering, so it plays the tutorial; later snapshots skip it. <code>time 20</code> speeds things up and <code>visit return</code> brings your game back.</p>
+<p>On the phone, top to bottom. Each check starts from a prestige snapshot, then <code>world switch 3</code> takes you to Engineering. Snapshot 30 is the first run that opens Engineering, so it plays the tutorial; later snapshots skip it. Each snapshot buys the plan's upgrades for that run, listed on each check. <code>time 20</code> speeds things up and <code>visit return</code> brings your game back.</p>
 <ul id="eng-checks" class="Engineering"></ul>
 <div id="extra" class="in"><label class="wide">Anything else<textarea id="general-notes" data-id="general" data-f="notes"></textarea></label></div>
 </main>
@@ -118,7 +120,7 @@ const CHECKS=[
  {id:"lattice-stack-power",name:"Lattice: stack power",cmds:["unlock research fusion_stacking_2","unlock research fusion_stacking_3","unlock research fusion_stacking_4"],see:"A 5-high stack at 80% draws 4x a reactor's power and uses about 3x the energy per item of the same steps on five reactors (scripts/lattice_balance.py). At 50% it is about even. Does power become the limit before Stack Efficiency is bought, and is that fun or a chore?"},
  {id:"lattice-pack",name:"Lattice: research packs",cmds:["block fresh first_fusion"],see:"Research up to CNO Cycle. Stellar Forge should show 'Deliver to the Demon: Lithium 0/150, ...', count up as they sell, toast when done, and stay delivered after a prestige. Note how long the pack held you up (planned ~13 min with one reactor per element). research deliver fusion_ii skips it."},
  {id:"lattice-spall-decay",name:"Lattice: Spallation and Decay stacks",cmds:["block fresh chem_building_blocks","unlock research spallation_stacking_1","unlock research spallation_stacking_2","unlock research decay_stacking_1","unlock research decay_stacking_2"],see:"Stack Spallation Chambers and Decay Chambers 3 high. Spallation stacks take one heavy element and Neutron Flux and give the element several steps lighter plus protons; Decay stacks walk the uranium chain. Check the layered look on the 2x2 Decay Chamber."},
- {id:"evolve-feel",name:"Pace and choices",cmds:[],see:"Play it without the commands. Does each form take too long or too little to evolve, and do the mutations feel worth choosing between? The numbers are first guesses."},
+ {id:"evolve-feel",name:"Pace and choices",cmds:[],from:"block:bio_ecosystems",see:"Play it without the commands. Does each form take too long or too little to evolve, and do the mutations feel worth choosing between? The numbers are first guesses."},
 ];
 const ENG=[
  {id:"eng-opening",name:"First visit and the opening",cmds:["prestige snapshot 30","world switch 3"],see:"The Engineering tutorial plays, you get the $5,000 grant, and the quarry, hills and blue sky behind the grid look right with the Engineering music. Research Base Metals ($500), then Roasting ($1,000, needs coal). Note how long it takes to the first Roaster running (aim: about 20 min)."},
@@ -133,8 +135,13 @@ const ENG=[
  {id:"eng-sphere",name:"The Dyson Sphere",cmds:["prestige snapshot 41","world switch 3","crew money 5000000","unlock research dyson_engineering","crew stage now"],see:"Build the megastructure site. Transporters bring the current stage's parts to it, and trucks never order parts the sphere still needs. Run 'crew stage now' four more times: each stage shows on the sphere and gives its reward, and prestige after the last gives x2."},
  {id:"eng-feel",name:"Pace and phone feel",cmds:[],see:"Play a stretch without commands. Is the crew readable on a phone (who is doing what, why something waits), are taps on small buildings and workers reliable, and does the frame rate hold with a big crew ('crew perf 60' shows it)?"},
 ];
-$("eng-checks").innerHTML=ENG.map(c=>`<li><div><label class="tick"><input type="checkbox" id="done-check-${c.id}" data-id="check-${c.id}" data-f="done">${esc(c.name)}</label><p>${esc(c.see)}</p><div class="cmds">${c.cmds.map(x=>`<button type="button" data-copy="${esc(x)}"><code>${esc(x)}</code><small>Copy</small></button>`).join("")}</div></div><div class="in"><label class="wide">Notes<textarea id="notes-check-${c.id}" data-id="check-${c.id}" data-f="notes"></textarea></label></div></li>`).join("");
-$("checks").innerHTML=CHECKS.map(c=>`<li><div><label class="tick"><input type="checkbox" id="done-check-${c.id}" data-id="check-${c.id}" data-f="done">${esc(c.name)}</label><p>${esc(c.see)}</p><div class="cmds">${c.cmds.map(x=>`<button type="button" data-copy="${esc(x)}"><code>${esc(x)}</code><small>Copy</small></button>`).join("")}</div></div><div class="in"><label class="wide">Notes<textarea id="notes-check-${c.id}" data-id="check-${c.id}" data-f="notes"></textarea></label></div></li>`).join("");
+// What each check starts with: its 'block fresh' or 'prestige snapshot', else the check above's game.
+const startOf=(c,prev)=>{if(c.from)return DATA.starts[c.from];for(const x of c.cmds){let m=x.match(/^block fresh (\S+)/);if(m)return DATA.starts["block:"+m[1]];m=x.match(/^prestige snapshot (\d+)/);if(m)return DATA.starts["snap:"+m[1]]}return prev&&{...prev,carried:true}};
+const withStarts=list=>{let prev=null;return list.map(c=>(prev=startOf(c,prev),{...c,start:prev}))};
+const owned=s=>{if(!s)return "";const spent=s.buy.reduce((t,b)=>t+b.cost,0);
+ return `<div class="owned"><small>${s.carried?"Same game as the check above. ":""}${s.snapshot?`Starts after ${s.snapshot} prestiges with ${n(s.earned)} prestige currency earned. Already bought (the plan's levels for run ${s.snapshot+1}):`:"Starts as a first run: nothing bought from the prestige shop yet."}</small>${s.buy.length?`<ul class="buy">${s.buy.map(b=>`<li><span>${esc(b.name)} ${b.level}</span><span class="num">${n(b.cost)}</span></li>`).join("")}</ul><small>${n(s.earned-spent)} left over</small>`:""}</div>`};
+$("eng-checks").innerHTML=withStarts(ENG).map(c=>`<li><div><label class="tick"><input type="checkbox" id="done-check-${c.id}" data-id="check-${c.id}" data-f="done">${esc(c.name)}</label><p>${esc(c.see)}</p><div class="cmds">${c.cmds.map(x=>`<button type="button" data-copy="${esc(x)}"><code>${esc(x)}</code><small>Copy</small></button>`).join("")}</div>${owned(c.start)}</div><div class="in"><label class="wide">Notes<textarea id="notes-check-${c.id}" data-id="check-${c.id}" data-f="notes"></textarea></label></div></li>`).join("");
+$("checks").innerHTML=withStarts(CHECKS).map(c=>`<li><div><label class="tick"><input type="checkbox" id="done-check-${c.id}" data-id="check-${c.id}" data-f="done">${esc(c.name)}</label><p>${esc(c.see)}</p><div class="cmds">${c.cmds.map(x=>`<button type="button" data-copy="${esc(x)}"><code>${esc(x)}</code><small>Copy</small></button>`).join("")}</div>${owned(c.start)}</div><div class="in"><label class="wide">Notes<textarea id="notes-check-${c.id}" data-id="check-${c.id}" data-f="notes"></textarea></label></div></li>`).join("");
 
 const fields=[...document.querySelectorAll("[data-f]")], runOf=Object.fromEntries(DATA.runs.map(r=>[r.id,r.run]));
 const timers={}, busy={}, dirty=new Set();

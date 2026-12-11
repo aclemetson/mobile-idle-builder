@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crew Economy Simulator (Engineering)</title>
+<meta name="claude:search" content="An interactive economy simulator for the Engineering world (metalworking to the Dyson Sphere) run on hired workers, salaries, paydays, trucks and research bought with money. Sliders for salaries, promotions, trucks, transport, wear, power and research costs re-run the simulation live. Charts show money and net income over time, crew by role and time to prestige against the current belt-based pacing. A tycoon-style balance model and pacing calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a balance tool for the game's owner, dense and exact
+   IDEA a foundry shift board: the forge's ledger of money, crew and the prestige clock
+   PICTURE the live run drawn large: money and net income over the run, crew stacked by role under it
+   COLOUR forge charcoal band, molten orange for the live run, steel blue for income, grey dashes for the baseline
+   TYPE Saira Condensed for figures and titles, Inter for text
+   LAYOUT finding + figures across the top, charts left with controls right on a laptop; stacked on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141312);--ink:light-dark(#1a1816,#ecebe8);--soft:light-dark(#6b665f,#a29d95);--rule:light-dark(#e3e0db,#2d2b28);--panel:light-dark(#f7f6f4,#1c1b19);--forge:#1d1b19;--molten:#ff6b1a;--steel:light-dark(#2f6fb3,#6fa8e6);--base:light-dark(#9a958d,#77726b);--red:#d7261e;--ok:light-dark(#2e7d4f,#5fc48a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Saira Condensed","Arial Narrow",sans-serif;letter-spacing:-.01em;line-height:1.05}
+.top{background:var(--forge);color:#f3efe9;padding:22px max(4vw,16px) 18px}
+.top h1{margin:0;font-size:clamp(30px,4vw,44px);font-weight:700}
+.top h1 span{color:var(--molten)}
+.finding{margin:6px 0 14px;font-size:17px;color:#d9d3ca;max-width:70ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:10px 18px;border-top:1px solid #3a3632;padding-top:12px}
+.fig-n{font-family:"Saira Condensed",sans-serif;font-size:clamp(26px,3vw,34px);font-weight:700;white-space:nowrap}
+.fig-l{font-size:13px;color:#b8b1a6}
+.fig-d{font-size:13px;color:#ffb27f;white-space:nowrap}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0;align-items:start}
+.main{padding:18px max(3vw,16px);border-right:1px solid var(--rule)}
+.side{padding:14px 16px;position:sticky;top:0;max-height:100vh;overflow-y:auto;background:var(--panel)}
+h2{font-size:24px;margin:22px 0 4px;font-weight:700}
+h2:first-child{margin-top:4px}
+.sub{color:var(--soft);font-size:13px;margin:0 0 8px}
+.chart{position:relative;height:340px}
+.chart.sm{height:260px}
+.chart>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:12px Inter,sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin:6px 0 0;color:var(--soft)}
+.legend i{display:inline-block;width:14px;height:10px;margin-right:5px;vertical-align:-1px;border-radius:2px}
+.rows{display:grid;gap:6px;margin-top:8px}
+.row{display:grid;grid-template-columns:13em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px}
+.bar{height:18px;background:var(--rule);border-radius:3px;overflow:hidden}
+.bar b{display:block;height:100%}
+.row .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--rule);text-align:left}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.ctl-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+select,button{font:inherit;font-size:15px;min-height:40px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:6px;padding:6px 10px;cursor:pointer}
+button:hover,select:hover{border-color:var(--molten)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--molten);outline-offset:2px}
+details{border-top:1px solid var(--rule);padding:4px 0}
+summary{cursor:pointer;font-weight:600;padding:8px 0;font-size:14px}
+.sl{padding:5px 0 7px}
+.sl label{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.sl label b{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sl label b.chg{color:var(--molten)}
+.tag{font-size:11px;border:1px solid var(--rule);border-radius:3px;padding:0 4px;margin-left:4px;color:var(--soft);white-space:nowrap}
+.tag.a{border-color:var(--molten);color:var(--molten)}
+input[type=range]{width:100%;accent-color:var(--molten);height:26px;margin:0}
+.note{font-size:13px;color:var(--soft)}
+.warn{color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;border:1px solid var(--rule);border-radius:4px;padding:2px 8px;white-space:nowrap}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none;border-top:1px solid var(--rule)}.main{border-right:0}}
+@media(max-width:600px){.row{grid-template-columns:8.5em minmax(0,1fr) 4.8em;font-size:13px}.chart{height:280px}th,td{padding:5px 4px}table{font-size:13px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Crew Economy Simulator <span>(Engineering)</span></h1>
+  <p class="finding" id="finding">Running the model...</p>
+  <div class="figs" id="figs"></div>
+</header>
+<div class="wrap">
+  <main class="main">
+    <h2>Money over the run</h2>
+    <p class="sub">Cash in hand (top) and net income per payday (rolling truck revenue minus payroll, bottom). Dashed grey: the baseline run with default values. Vertical marks: research unlocks; red ticks: paydays with strikes.</p>
+    <div class="chart" id="c1"><svg></svg></div>
+    <div class="legend" id="lg1"></div>
+    <h2>Crew by role</h2>
+    <p class="sub">Workers hired, stacked by role. Dashed: baseline crew total. The crew limit (beds in crew quarters) caps it; the C0 spike budget is 200 walking agents on a low-end phone.</p>
+    <div class="chart sm" id="c2"><svg></svg></div>
+    <div class="legend" id="lg2"></div>
+    <h2>Time to prestige</h2>
+    <p class="sub" id="ptSub"></p>
+    <div class="rows" id="bars"></div>
+    <h2>Research unlocks</h2>
+    <p class="sub">Hours from entering the world (Metal Foundry done). Research costs money and goods delivered to the lab (the newest product of the step before); its timer starts once both are in. One lab, timers as in game_data.json less Research Overdrive.</p>
+    <div class="scroll"><table id="rt"></table></div>
+    <h2>Megastructure (Dyson Sphere)</h2>
+    <p class="sub" id="msSub"></p>
+    <div class="scroll"><table id="mt"></table></div>
+    <h2>Which assumptions matter</h2>
+    <p class="sub" id="sensSub"></p>
+    <div class="scroll"><table id="sens"></table></div>
+    <h2>Chain and invented values</h2>
+    <p class="sub">Item values are game_data.json base_sell_value / entropy per $, plus the per-step value bonus (default +30% per chain step, so refining pays more per worker than selling ore). New intermediates, and game items whose id collides with a cheaper item elsewhere (copper, silicon), are priced at the sum of their inputs x 1.3 (assumed). Building costs in $ are assumed (the entropy costs were never rescaled).</p>
+    <div class="scroll"><table id="chain"></table></div>
+    <p class="note" style="margin-top:14px">Model notes: 1 s steps; transport, loading and coal are pooled flows, not walked paths; heat (C7) and power-pole reach are not modelled; Metal Foundry (ore_prospecting) is the world's entry research, paid in entropy before the run starts. Engineering assemblies (Assembly Line, Clean Room, Antimatter Lab) are run by forgers; Precision speeds only those recipes; the ecosystem for a Dyson node arrives by supply truck from Biology's stock (unloaded by loaders); while the sphere goes up, buildings stop at an output cap and trucks take only the product the plan sells. Today's timing comes from scripts/prestige_plan.py (5 buildings on the best recipe, managers, every reached world earning). Policy (planner, the default): buy the next research when its goods are in and cash covers it plus a reserve; plan the whole crew up to the limit: the next research's goods chain first, the rest on the product that earns the most per worker over its whole chain (site, hauling, loading, power), builders for construction and upkeep; retrain surplus workers onto short posts, hire or promote (whichever costs less per unit of work), and only spend on what pays back before the next research could be afforded. Finished goods are hauled before inputs. With the planner off, the old greedy policy fixes the worst shortage and expands the most profitable product; it cannot plan a goods chain, so set goods to 0 with it.</p>
+  </main>
+  <aside class="side">
+    <div class="ctl-top">
+      <label for="tgt" class="note">Prestige after</label>
+      <select id="tgt"></select>
+      <button id="reset" type="button">Reset</button>
+      <button id="copy" type="button">Copy values</button>
+    </div>
+    <p class="note" id="copied" aria-live="polite">Values marked <span class="tag a">assumed</span> are invented for this model.</p>
+    <div id="sliders"></div>
+  </aside>
+</div>
+<script>
+/*ENGINE*/
+</script>
+<script>
+{
+const DOC = /*DATA*/null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const COLS = DOC.seriesCols, CI = Object.fromEntries(COLS.map((c, i) => [c, i]));
+const ROLES = CrewSim.ROLES;
+const RC = {miner:"#8a5a3c", smelter:"#ff6b1a", forger:"#c7361b", operator:"#e8b02a", transporter:"#2f6fb3", loader:"#6fa8e6", builder:"#5a8f5e"};
+const DEF = Object.fromEntries(DOC.params.map(p => [p.key, p.value]));
+const targets = Object.keys(DOC.today);
+let target = "electrolysis";
+let P = Object.assign({}, DEF, {workMult: DOC.today[target].workMult});
+try { const s = JSON.parse(localStorage.getItem("crewsim.v2") || "null"); if (s && s.P) { Object.assign(P, s.P); if (DOC.today[s.target]) target = s.target; } } catch (e) {}
+let R = null;
+
+const fmtH = h => { if (h == null) return "not reached"; const m = Math.round(h * 60); return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}m`; };
+const fmt$ = v => { const a = Math.abs(v); return (v < 0 ? "-$" : "$") + (a >= 1e6 ? (a / 1e6).toFixed(2) + "M" : a >= 1e4 ? Math.round(a / 1e3) + "k" : a >= 1000 ? (a / 1e3).toFixed(1) + "k" : Math.round(a)); };
+const fmtV = (p, v) => p.unit === "e/$" ? v.toExponential(1).replace("e+", "e") : (Math.abs(v) < 10 && v % 1 ? +v.toFixed(3) : Math.round(v * 100) / 100).toLocaleString();
+const TD = () => Object.assign({}, DOC.today[target], {target});
+const baseRes = () => DOC.results[target];
+
+$("tgt").innerHTML = targets.map(t => `<option value="${esc(t)}">${esc(t === DOC.megaTarget ? "megastructure: research to Dyson Engineering, then 5 stages" : t.replace("_", " "))} (plan run ${DOC.today[t].run})</option>`).join("");
+
+function buildSliders() {
+  const groups = [...new Set(DOC.params.map(p => p.group))];
+  $("sliders").innerHTML = groups.map((g, gi) => `<details ${gi < 3 ? "open" : ""}><summary>${esc(g)}</summary>` +
+    DOC.params.filter(p => p.group === g).map(p => `<div class="sl"><label for="s_${p.key}"><span>${esc(p.label)}<span class="tag ${p.source === "assumed" ? "a" : ""}">${esc(p.source)}</span></span><b id="v_${p.key}"></b></label>` +
+      `<input type="range" id="s_${p.key}" min="${p.min}" max="${p.max}" step="${p.step}" value="${P[p.key]}"></div>`).join("") + `</details>`).join("");
+  DOC.params.forEach(p => $("s_" + p.key).addEventListener("input", e => { P[p.key] = +e.target.value; schedule(); }));
+}
+function syncSliders() {
+  const d = Object.assign({}, DEF, {workMult: DOC.today[target].workMult});
+  DOC.params.forEach(p => {
+    $("s_" + p.key).value = P[p.key];
+    const b = $("v_" + p.key);
+    b.textContent = fmtV(p, P[p.key]) + " " + (p.unit === "flag" ? "" : p.unit);
+    b.className = Math.abs(P[p.key] - d[p.key]) > 1e-9 ? "chg" : "";
+  });
+  $("tgt").value = target;
+}
+let timer = 0;
+function schedule() { syncSliders(); clearTimeout(timer); timer = setTimeout(run, 150); }
+function run() {
+  R = CrewSim.simulate(P, DOC.data, TD(), true);
+  try { localStorage.setItem("crewsim.v2", JSON.stringify({P, target})); } catch (e) {}
+  render();
+}
+
+function render() {
+  const T = DOC.today[target], B0 = baseRes();
+  const ph = R.prestige_h, ratio = ph ? ph / T.todayWallH : null;
+  const isMega = target === DOC.megaTarget;
+  const stageTxt = isMega ? (R.mega_h ? ` The Dyson Sphere is finished at ${fmtH(R.mega_h)}, ${fmtH(R.mega_h - R.target_h)} after Dyson Engineering.` : ` The sphere is not finished within ${P.maxHours} h (${R.stage_h.filter(x => x != null).length} of ${R.stage_h.length} stages).`) : "";
+  $("finding").textContent = ph
+    ? stageTxt + ` Under these values the crew run reaches the ${target.replace("_", " ")} prestige in ${fmtH(ph)}, ${ratio.toFixed(2)}x today's ${fmtH(T.todayWallH)} with belts. ` +
+      (R.threshold_h < R.target_h - 0.05 ? `Money is not the limit: the net-worth threshold falls at ${fmtH(R.threshold_h)}, the research timers set the date.` : `Money sets the date: the research is done at ${fmtH(R.target_h)}, the net-worth threshold at ${fmtH(R.threshold_h)}.`)
+    : `The crew run does not reach the prestige point within ${P.maxHours} h: the economy stalls under these values.`;
+  const figs = [
+    ...(isMega ? [[fmtH(R.mega_h), "Dyson Sphere built", B0.mega_h ? `baseline ${fmtH(B0.mega_h)}` : ""]] : []),
+    [fmtH(ph), "time to prestige", ph && B0.prestige_h ? `baseline ${fmtH(B0.prestige_h)}` : ""],
+    [fmtH(T.todayWallH), "today, belts (with timers)", `${fmtH(T.todayActiveH)} active`],
+    [fmtH(R.threshold_h), `money threshold ${fmt$(R.threshold_money)}`, `baseline ${fmtH(B0.threshold_h)}`],
+    [String(R.crew_total), "crew at prestige", R.crew_total > 200 ? "over the 200 agent budget" : P.crewCap > 0 ? `limit ${P.crewCap}, baseline ${B0.crew_total}` : `baseline ${B0.crew_total}`],
+    [String(R.strike_paydays), "paydays with strikes", R.strikes.length ? `first at ${Math.round(R.strikes[0][0] / 60)} min` : "nobody struck"],
+    [R.stars_per_h.toFixed(1), "prestige currency / h", `today ${T.todayStarsPerH.toFixed(1)} / h`],
+  ];
+  $("figs").innerHTML = figs.map(f => `<div><div class="fig-n">${esc(f[0])}</div><div class="fig-l">${esc(f[1])}</div><div class="fig-d">${esc(f[2])}</div></div>`).join("");
+  drawC1(); drawC2(); bars(); resTable(); megaTable();
+}
+
+function megaTable() {
+  const M = DOC.data.megastructure, it = DOC.data.items, sh = R.stage_h || [];
+  const isMega = target === DOC.megaTarget;
+  $("msSub").textContent = isMega
+    ? `Stages as in game_data.json. Haulers bring each stage's parts to the site, then builders spend ${P.stageBuildWork} builder-seconds on it; rewards apply as each stage is built (output and speed fold into site work, prestige gain x2 at the Stellar Engine). Supply truck: ${P.supplyBatch} ecosystems per ${P.supplyTrip} s at ${P.supplyPrice}x their value; ${R.diag.supply_trips} trips, ${fmt$(R.diag.supply_spent)} spent. Hours from entering the world.`
+    : "Pick the megastructure target (Prestige after) to run the five stages after Dyson Engineering. Stage costs and rewards are from game_data.json.";
+  const rw = s => s.reward === "PrestigeGainMultiplier" ? `prestige gain +${s.value}` : `${s.reward.replace("Multiplier", "").toLowerCase()} +${s.value}`;
+  $("mt").innerHTML = `<thead><tr><th>Stage</th><th>Parts</th><th>Reward</th><th class="n">Built at</th><th class="n">Since the last</th></tr></thead><tbody>` +
+    M.stages.map((s, i) => { const prev = i ? sh[i - 1] : (R.research_h.dyson_engineering ?? null); const t = sh[i];
+      return `<tr><td>${i + 1}. ${esc(s.name)}</td><td>${esc(s.costs.map(c => c[1] + " " + it[c[0]].name).join(" + "))}</td><td>${esc(rw(s))}</td><td class="n">${t != null ? fmtH(t) : isMega ? "not reached" : "-"}</td><td class="n">${t != null && prev != null ? fmtH(t - prev) : "-"}</td></tr>`; }).join("") + "</tbody>";
+}
+
+function axisTicks(max, n) { const raw = max / n, m = Math.pow(10, Math.floor(Math.log10(raw || 1))); const st = [1, 2, 2.5, 5, 10].map(x => x * m).find(x => x >= raw) || m; const out = []; for (let v = 0; v <= max + 1e-9; v += st) out.push(v); return out; }
+function niceMax(v) { if (v <= 0) return 1; const m = Math.pow(10, Math.floor(Math.log10(v))); return [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].map(x => x * m).find(x => x >= v); }
+function path(pts) { return pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(""); }
+
+function drawC1() {
+  const box = $("c1"), s = box.querySelector("svg"), W = box.clientWidth, H = box.clientHeight;
+  if (!W) return;
+  const narrow = W < 520, ml = narrow ? 46 : 60, mr = 14, mt = 14, mb = 26, gap = 22;
+  const s1 = R.series, s0 = baseRes().series;
+  const tmax = niceMax(Math.max(s1.length ? s1[s1.length - 1][0] : 1, s0.length ? s0[s0.length - 1][0] : 1, DOC.today[target].todayWallH * 60) / 60) * 60;
+  const h1 = (H - mt - mb - gap) * 0.62, h2 = H - mt - mb - gap - h1, y2t = mt + h1 + gap;
+  const X = m => ml + (W - ml - mr) * m / tmax;
+  const mMax = niceMax(Math.max(1, ...s1.map(r => r[CI.money]), ...s0.map(r => r[CI.money])));
+  const nVals = s1.map(r => r[CI.net]).concat(s0.map(r => r[CI.net]));
+  const nMax = niceMax(Math.max(1, ...nVals)), nMin = Math.min(0, ...nVals) < 0 ? -niceMax(-Math.min(...nVals)) : 0;
+  const Y1 = v => mt + h1 - h1 * v / mMax, Y2 = v => y2t + h2 - h2 * (v - nMin) / (nMax - nMin);
+  let g = "";
+  axisTicks(mMax, narrow ? 3 : 4).forEach(v => { g += `<line x1="${ml}" x2="${W - mr}" y1="${Y1(v)}" y2="${Y1(v)}" stroke="var(--rule)"/><text x="${ml - 6}" y="${Y1(v) + 4}" text-anchor="end">${fmt$(v)}</text>`; });
+  [nMin, 0, nMax].filter((v, i, a) => a.indexOf(v) === i).forEach(v => { g += `<line x1="${ml}" x2="${W - mr}" y1="${Y2(v)}" y2="${Y2(v)}" stroke="var(--rule)" ${v === 0 ? 'stroke-width="1.5"' : ""}/><text x="${ml - 6}" y="${Y2(v) + 4}" text-anchor="end">${fmt$(v)}</text>`; });
+  const hstep = tmax / 60 > 8 ? 2 : 1;
+  for (let h = 0; h * 60 <= tmax + 1e-9; h += narrow ? hstep * 2 : hstep) g += `<text x="${X(h * 60)}" y="${H - 6}" text-anchor="middle">${h}h</text>`;
+  Object.entries(R.research_h).forEach(([k, h]) => { g += `<line x1="${X(h * 60)}" x2="${X(h * 60)}" y1="${mt}" y2="${H - mb}" stroke="var(--molten)" stroke-opacity=".35" stroke-dasharray="2 3"/>`; });
+  if (!narrow) Object.entries(R.research_h).forEach(([k, h], i) => { g += `<text x="${X(h * 60) + 3}" y="${mt + 10 + (i % 2) * 13}" font-size="11">${esc(k.replace("_", " "))}</text>`; });
+  const tw = DOC.today[target].todayWallH * 60;
+  g += `<line x1="${X(tw)}" x2="${X(tw)}" y1="${mt}" y2="${H - mb}" stroke="var(--ink)" stroke-width="1.5"/><text x="${X(tw) - 4}" y="${mt + h1 - 6}" text-anchor="end" style="fill:var(--ink)">today ${fmtH(tw / 60)}</text>`;
+  g += `<path d="${path(s0.map(r => [X(r[0]), Y1(r[CI.money])]))}" fill="none" stroke="var(--base)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  g += `<path d="${path(s0.map(r => [X(r[0]), Y2(r[CI.net])]))}" fill="none" stroke="var(--base)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  if (s1.length) {
+    const m = s1.map(r => [X(r[0]), Y1(r[CI.money])]);
+    g += `<path d="${path(m)}L${m[m.length - 1][0]} ${Y1(0)}L${m[0][0]} ${Y1(0)}Z" fill="var(--molten)" fill-opacity=".16"/><path d="${path(m)}" fill="none" stroke="var(--molten)" stroke-width="2.2"/>`;
+    g += `<path d="${path(s1.map(r => [X(r[0]), Y2(r[CI.net])]))}" fill="none" stroke="var(--steel)" stroke-width="2"/>`;
+  }
+  R.strikes.forEach(([t]) => { g += `<line x1="${X(t / 60)}" x2="${X(t / 60)}" y1="${Y2(nMin)}" y2="${Y2(nMin) - 10}" stroke="var(--red)" stroke-width="2"/>`; });
+  if (R.prestige_h) g += `<circle cx="${X(R.prestige_h * 60)}" cy="${Y1(s1.length ? s1[s1.length - 1][CI.money] : 0)}" r="4.5" fill="var(--molten)"/>`;
+  g += `<text x="${ml + 4}" y="${y2t - 6}">net income / payday</text>`;
+  s.innerHTML = g;
+  $("lg1").innerHTML = `<span><i style="background:var(--molten)"></i>money (this run)</span><span><i style="background:var(--steel)"></i>net income (this run)</span><span><i style="background:var(--base)"></i>baseline (defaults)</span><span><i style="background:var(--ink)"></i>today's prestige</span>`;
+}
+
+function drawC2() {
+  const box = $("c2"), s = box.querySelector("svg"), W = box.clientWidth, H = box.clientHeight;
+  if (!W) return;
+  const narrow = W < 520, ml = narrow ? 36 : 44, mr = 14, mt = 10, mb = 26;
+  const s1 = R.series, s0 = baseRes().series;
+  const tmax = niceMax(Math.max(s1.length ? s1[s1.length - 1][0] : 1, s0.length ? s0[s0.length - 1][0] : 1, DOC.today[target].todayWallH * 60) / 60) * 60;
+  const tot = r => ROLES.reduce((a, k) => a + r[CI[k]], 0);
+  const cMax = niceMax(Math.max(10, 200, ...s1.map(tot), ...s0.map(tot)));
+  const X = m => ml + (W - ml - mr) * m / tmax, Y = v => mt + (H - mt - mb) * (1 - v / cMax);
+  let g = "";
+  axisTicks(cMax, 4).forEach(v => { g += `<line x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${ml - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`; });
+  for (let h = 0; h * 60 <= tmax + 1e-9; h += narrow ? 2 : 1) g += `<text x="${X(h * 60)}" y="${H - 6}" text-anchor="middle">${h}h</text>`;
+  if (s1.length) {
+    let lower = s1.map(r => 0);
+    ROLES.forEach(k => {
+      const upper = s1.map((r, i) => lower[i] + r[CI[k]]);
+      const top = s1.map((r, i) => [X(r[0]), Y(upper[i])]), bot = s1.map((r, i) => [X(r[0]), Y(lower[i])]).reverse();
+      g += `<path d="${path(top)}L${bot.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L")}Z" fill="${RC[k]}" fill-opacity=".85"/>`;
+      lower = upper;
+    });
+  }
+  g += `<path d="${path(s0.map(r => [X(r[0]), Y(tot(r))]))}" fill="none" stroke="var(--base)" stroke-width="1.8" stroke-dasharray="5 4"/>`;
+  g += `<line x1="${ml}" x2="${W - mr}" y1="${Y(200)}" y2="${Y(200)}" stroke="var(--red)" stroke-dasharray="3 3"/><text x="${W - mr - 4}" y="${Y(200) - 5}" text-anchor="end" style="fill:var(--red)">200 agent budget</text>`;
+  s.innerHTML = g;
+  const last = s1.length ? s1[s1.length - 1] : null;
+  $("lg2").innerHTML = ROLES.map(k => `<span><i style="background:${RC[k]}"></i>${k} ${last ? last[CI[k]] : 0}</span>`).join("") + `<span><i style="background:var(--base)"></i>baseline total</span>`;
+}
+
+function bars() {
+  const T = DOC.today[target], B0 = baseRes();
+  const rows = [
+    ["Today: active play", T.todayActiveH, "var(--base)"],
+    ["Today: with timers", T.todayWallH, "var(--ink)"],
+    ["Crew: money threshold", R.threshold_h, "var(--steel)"],
+    ["Crew: target research", R.target_h, "var(--steel)"],
+    ["Crew: prestige", R.prestige_h, "var(--molten)"],
+    ...(target === DOC.megaTarget ? [["Crew: Dyson Sphere built", R.mega_h, "var(--molten)"]] : []),
+    ["Crew baseline: prestige", B0.prestige_h, "var(--base)"],
+  ];
+  const mx = Math.max(...rows.map(r => r[1] || P.maxHours));
+  $("bars").innerHTML = rows.map(r => `<div class="row"><span>${esc(r[0])}</span><span class="bar"><b style="width:${(100 * (r[1] || P.maxHours) / mx).toFixed(1)}%;background:${r[2]}"></b></span><span class="v">${esc(fmtH(r[1]))}</span></div>`).join("");
+  $("ptSub").textContent = `Prestige needs the target research done and lifetime money x ${P.prestigeConv.toExponential(0).replace("e+", "e")} e/$ at today's Metallurgy net worth (${T.thresholdNW.toExponential(2)} e, so ${fmt$(R.threshold_money)}). Run ${T.run} in the plan earns ${T.metStars} prestige currency from this world; this run earns ${R.met_stars} (the formula is 50 x log10(net worth / 5000), on top of the other worlds' ${T.nwOther.toExponential(2)} e).`;
+}
+
+function resTable() {
+  const T = DOC.today[target], B0 = baseRes();
+  const nodes = T.nodes, opT = DOC.data.entryResearch.timer / 3600 * T.timerMult;
+  let t = 0; const today = {};
+  nodes.forEach((n, i) => { t += i === 0 ? Math.max(0, n.earn_h - opT) : Math.max(n.earn_h, nodes[i - 1].timer_h); today[n.id] = t + n.timer_h; });
+  const cost = r => r.cost_e / P.moneyScale * P.researchCostScale * T.researchDiscount;
+  const it = DOC.data.items, gd = R.goods || {}, dh = R.delivered_h || {};
+  const goods = r => gd[r.id] ? `${gd[r.id][0]} ${it[gd[r.id][1]].name}` : "none";
+  $("rt").innerHTML = `<thead><tr><th>Research</th><th class="n">Cost</th><th>Goods</th><th class="n">Goods in</th><th class="n">This run</th><th class="n">Baseline</th><th class="n">Today</th></tr></thead><tbody>` +
+    DOC.data.research.filter(r => today[r.id] !== undefined).map(r => `<tr><td>${esc(r.name)}</td><td class="n">${fmt$(cost(r))}</td><td>${esc(goods(r))}</td><td class="n">${dh[r.id] !== undefined ? fmtH(dh[r.id]) : "-"}</td><td class="n">${fmtH(R.research_h[r.id])}</td><td class="n">${fmtH(B0.research_h[r.id])}</td><td class="n">${fmtH(today[r.id])}</td></tr>`).join("") + "</tbody>";
+}
+
+function staticTables() {
+  const S = DOC.sensitivity, lab = Object.fromEntries(DOC.params.map(p => [p.key, p.label]));
+  $("sensSub").textContent = `Each slider moved -25% and +25% from its default (prestige after ${S.target}, base ${fmtH(S.base_h)}; money threshold base ${fmtH(S.base_m_h)}). Computed by crew_sim.py; rerun it after changing the model.`;
+  $("sens").innerHTML = `<thead><tr><th>Slider</th><th class="n">-25%</th><th class="n">+25%</th><th class="n">Swing</th><th class="n">Money -25%</th><th class="n">+25%</th></tr></thead><tbody>` +
+    S.rows.slice(0, 12).map(r => `<tr><td>${esc(lab[r.key] || r.key)}</td><td class="n">${fmtH(r.lo)}</td><td class="n">${fmtH(r.hi)}</td><td class="n">${r.swing_h.toFixed(2)} h</td><td class="n">${fmtH(r.lo_m)}</td><td class="n">${fmtH(r.hi_m)}</td></tr>`).join("") + "</tbody>";
+  const it = DOC.data.items;
+  $("chain").innerHTML = `<thead><tr><th>Recipe</th><th>Inputs</th><th class="n">Craft</th><th>Worker</th><th>Building</th><th class="n">Value</th></tr></thead><tbody>` +
+    DOC.data.recipes.map(r => `<tr><td>${esc(it[r.out].name)}${it[r.out].assumed ? '<span class="tag a">assumed</span>' : ""}</td><td>${esc(r.ins.map(x => x[1] + " " + it[x[0]].name).join(" + ") || "ore vein")}</td><td class="n">${r.craft} s</td><td>${esc(r.role)}</td><td>${esc(r.bld.replace("_", " "))} ${fmt$(DOC.data.buildings[r.bld])}</td><td class="n">${fmt$(it[r.out].e / DEF.moneyScale * Math.pow(1 + DEF.depthBonus, it[r.out].depth))}</td></tr>`).join("") + "</tbody>";
+}
+
+$("tgt").addEventListener("change", e => { target = e.target.value; P.workMult = DOC.today[target].workMult; schedule(); });
+$("reset").addEventListener("click", () => { P = Object.assign({}, DEF, {workMult: DOC.today[target].workMult}); schedule(); });
+$("copy").addEventListener("click", async () => {
+  const changed = Object.fromEntries(Object.entries(P).filter(([k, v]) => Math.abs(v - (k === "workMult" ? DOC.today[target].workMult : DEF[k])) > 1e-9));
+  const txt = JSON.stringify({target, changed}, null, 1);
+  try { await navigator.clipboard.writeText(txt); $("copied").textContent = "Copied the changed values as JSON."; }
+  catch (e) { $("copied").textContent = txt; }
+});
+buildSliders(); staticTables(); syncSliders(); run();
+const ro = new ResizeObserver(() => { if (R) { drawC1(); drawC2(); } });
+ro.observe($("c1")); ro.observe($("c2"));
+}
+</script>
+</body>
+</html>

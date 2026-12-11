@@ -149,6 +149,8 @@ namespace MobileIdleBuilder
                 BeltIntakeLog.Record(_tick.Intakes[i]);
             for (int i = 0; i < _tick.Emissions.Length; i++)
                 BeltOutflowLog.Record(_tick.Emissions[i]);
+            for (int i = 0; i < _tick.Transfers.Length; i++)
+                BeltTransferLog.Record(_tick.Transfers[i]);
         }
 
         // Surplus sales: the item reached a full input the recipe uses (full-input autosell), or it was
@@ -333,6 +335,17 @@ namespace MobileIdleBuilder
             public int    Index, ItemID;
         }
 
+        /// <summary>
+        /// An item that moved from the front of one belt tile onto the rear of the next this frame (<see cref="BeltTransferLog"/>),
+        /// so the visual side keeps the item's own visual on it instead of swapping visuals between items at every tile edge.
+        /// <c>ToIndex</c> is its place in the next tile's buffer right after it was added; it always leaves the front (index 0).
+        /// </summary>
+        public struct Transfer
+        {
+            public Entity From, To;
+            public int    ToIndex, ItemID;
+        }
+
         private struct Handover { public Entity From, Building; public int ItemID, Dir, Quantity; }
         private struct Pull     { public Entity Segment, Building; public int ItemID, FromDir, BuildingDir; }
 
@@ -343,6 +356,7 @@ namespace MobileIdleBuilder
         public NativeList<Sale>     Sales;
         public NativeList<Intake>   Intakes;
         public NativeList<Emission> Emissions;
+        public NativeList<Transfer> Transfers;
 
         private BeltTopology _map;
 
@@ -378,7 +392,8 @@ namespace MobileIdleBuilder
             Sales            = new NativeList<Sale>(32, Allocator.Persistent);
             Intakes          = new NativeList<Intake>(32, Allocator.Persistent);
             Emissions        = new NativeList<Emission>(32, Allocator.Persistent);
-            LoopJoins        = new NativeHashMap<Entity, Entity>(8, Allocator.Persistent);
+            Transfers        = new NativeList<Transfer>(64, Allocator.Persistent);
+            LoopJoins       = new NativeHashMap<Entity, Entity>(8, Allocator.Persistent);
             _segments        = state.GetComponentLookup<ConveyorSegmentData>();
             _splits          = state.GetComponentLookup<BeltSplit>();
             _items           = state.GetBufferLookup<ConveyorItem>();
@@ -428,6 +443,7 @@ namespace MobileIdleBuilder
             Sales.Dispose();
             Intakes.Dispose();
             Emissions.Dispose();
+            Transfers.Dispose();
             LoopJoins.Dispose();
         }
 
@@ -437,6 +453,7 @@ namespace MobileIdleBuilder
             Sales.Clear();
             Intakes.Clear();
             Emissions.Clear();
+            Transfers.Clear();
 
             // Belt splits: every item that reached one is given its exit by weighted turns, among the sides that
             // have a belt or a building input facing the split, so it curves toward its branch as it crosses the tile.
@@ -692,6 +709,7 @@ namespace MobileIdleBuilder
                     Stack    = chosenItem.Stack                     // a stream stack stays whole
                 });
                 _items[chosen].RemoveAt(0);
+                LogTransfer(chosen, target, _items[target].Length - 1, chosenItem.ItemID);
 
                 // Animate the item from the edge it actually arrived through, and advance the cursor.
                 tSeg.EntryDir    = OppositeDir(chosenDir);   // travel direction in (a split's side, or the inbound's ExitDir)
@@ -1285,6 +1303,13 @@ namespace MobileIdleBuilder
             {
                 Segment = segment, Building = building, Cell = cell, Dir = dir, Index = index, ItemID = itemId,
             });
+        }
+
+        // For the visual hand-off only; capped like the intakes (a missed one costs a visual swap, never an item).
+        private void LogTransfer(Entity from, Entity to, int toIndex, int itemId)
+        {
+            if (Transfers.Length >= BeltTransferLog.MaxPerFrame) return;
+            Transfers.Add(new Transfer { From = from, To = to, ToIndex = toIndex, ItemID = itemId });
         }
 
         private static int2 AdjacentCell(int2 cell, int dir) => ConveyorTopology.Adjacent(cell, dir);

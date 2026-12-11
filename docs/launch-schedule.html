@@ -1,4 +1,8 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quantum Foundry Launch Schedule</title>
+<meta name="claude:search" content="A launch schedule for a mobile idle factory game, drawn as a swimlane Gantt chart with milestones, a critical path and a list of remaining work by stream. A second tab holds the growth plan: a Gantt of retention, monetization, audience, paid-ads and quality work tied to the same dates, with ticking checklists, go/no-go gates, deadlines and a reminders panel. Works like a project timeline or roadmap.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -142,12 +146,66 @@ p { margin: 0; max-width: 68ch; color: var(--muted); }
 .notes h4 { margin: 0; font: 600 0.85rem var(--font-display); }
 .notes p { font-size: 0.82rem; }
 @media (prefers-reduced-motion: no-preference) { .bar, .ms { transition: opacity .15s ease; } }
+
+/* tabs + growth plan */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.tabs a { font: 600 0.95rem var(--font-display); color: var(--muted); text-decoration: none; padding: 10px 16px; min-height: 44px; display: inline-flex; align-items: center; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.tabs a[aria-current="page"] { color: var(--fg); border-bottom-color: var(--accent); }
+.tabs a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.view { display: flex; flex-direction: column; gap: 28px; }
+.view[hidden] { display: none; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 1px; background: var(--faint); border: 1px solid var(--faint); border-radius: 10px; overflow: hidden; }
+.kpis div { background: var(--surface); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.kpis b { font: 700 1.25rem var(--font-display); color: var(--fg); white-space: nowrap; }
+.kpis span { font-size: 0.75rem; color: var(--muted); line-height: 1.3; }
+.kpis em { font-style: normal; font-family: var(--font-mono); font-size: 0.68rem; color: var(--muted); }
+.due { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 16px 24px; }
+.due section { background: var(--surface); border: 1px solid var(--faint); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.due h3 { margin: 0; font: 600 0.9rem var(--font-display); display: flex; justify-content: space-between; gap: 8px; }
+.due h3 .n { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); }
+.due h3.late { color: var(--today); }
+.due ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.due li { font-size: 0.8rem; line-height: 1.35; display: grid; grid-template-columns: 4.2em minmax(0, 1fr); gap: 8px; }
+.due li .dt { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); white-space: nowrap; padding-top: 1px; }
+.due li a { color: var(--fg); }
+.due .empty { font-size: 0.8rem; color: var(--muted); }
+.who { font: 500 0.66rem var(--font-mono); color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 6px; white-space: nowrap; }
+.ask { font: 600 0.66rem var(--font-mono); color: var(--today); border: 1px solid var(--today); border-radius: 999px; padding: 0 6px; white-space: nowrap; }
+.bar .pg { position: absolute; left: 0; top: 0; bottom: 0; background: color-mix(in srgb, var(--fg) 28%, transparent); border-radius: 4px 0 0 4px; pointer-events: none; }
+.lists { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 20px 28px; align-items: start; }
+.lists .grp > details { border-bottom: 1px solid var(--faint); }
+.lists summary { cursor: pointer; padding: 8px 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; font-size: 0.82rem; list-style: none; min-height: 44px; align-content: center; }
+.lists summary::-webkit-details-marker { display: none; }
+.lists summary .t { font-weight: 600; color: var(--fg); }
+.lists summary .t::before { content: "▸ "; color: var(--muted); }
+.lists details[open] summary .t::before { content: "▾ "; }
+.lists summary .meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted); }
+.lists summary .p { font: 600 0.72rem var(--font-mono); color: var(--muted); white-space: nowrap; }
+.lists details.complete summary .t { text-decoration: line-through; color: var(--muted); }
+.lists .why { font-size: 0.8rem; color: var(--muted); margin: 0 0 6px; }
+.lists .refs { font-size: 0.75rem; color: var(--muted); margin: 0 0 6px; }
+.lists label { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: start; font-size: 0.82rem; padding: 5px 0; cursor: pointer; }
+.lists input[type=checkbox] { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--accent); }
+.lists input:checked + span { color: var(--muted); text-decoration: line-through; }
+.lists input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lists .wk-note { font: 500 0.7rem var(--font-mono); color: var(--muted); margin: 2px 0 6px; }
+.save-state { font-size: 0.75rem; color: var(--muted); }
+.btn { font: 500 0.8rem var(--font-body); color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0 12px; min-height: 36px; cursor: pointer; }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.gates { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px 24px; }
+.gate { background: var(--surface); border: 1px solid var(--faint); border-top: 3px solid var(--accent); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+.gate h3 { margin: 0; font: 600 0.95rem var(--font-display); }
+.gate .when { font: 500 0.72rem var(--font-mono); color: var(--muted); }
+.gate p { font-size: 0.8rem; }
+.gate label { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; font-size: 0.8rem; padding: 3px 0; cursor: pointer; }
+.gate input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--accent); }
+.gate input:checked + span { color: var(--muted); }
 </style>
 
 <div class="wrap">
   <header class="mast">
     <div class="lede">
-      <span class="eyebrow">Release plan · updated 8 Dec 2026</span>
+      <span class="eyebrow">Release plan · updated 10 Dec 2026</span>
       <h1>Quantum Foundry launch schedule</h1>
       <p>Everything left before launch: production readiness, the gameplay rework, three thin worlds, live-ops and clans, audio, accessibility, localization and the beta phases. Android soft launch first, then worldwide on Android and iOS. Full-time solo development with parallel Claude sessions.</p>
     </div>
@@ -158,6 +216,9 @@ p { margin: 0; max-width: 68ch; color: var(--muted); }
     </div>
   </header>
 
+  <nav class="tabs" aria-label="Views"><a href="#schedule" id="tab-schedule">Schedule</a><a href="#growth" id="tab-growth">Growth plan</a></nav>
+
+  <div class="view" id="view-schedule">
   <nav class="ribbon" aria-label="Key milestones"><ol id="ribbon"></ol></nav>
 
   <section style="display:flex;flex-direction:column;gap:12px">
@@ -189,6 +250,59 @@ p { margin: 0; max-width: 68ch; color: var(--muted); }
       <div><h4>Holiday slowdown</h4><p>21 Dec to 1 Jan is planned at reduced capacity. Only small fixes and tuning run in that window.</p></div>
     </div>
   </section>
+  </div>
+
+  <div class="view" id="view-growth" hidden>
+    <section style="display:flex;flex-direction:column;gap:12px">
+      <h2>Growth plan: how we reach the High goals</h2>
+      <p>The forecast's High case needs top-10% retention, a hybrid-casual ARPDAU, a 30,000-install launch and 250 organic installs a day. This plan runs on the schedule's dates and turns each of those numbers into dated work, with checklists and go/no-go gates. Low is the floor: below it, stop and fix before the next phase. The numbers, sources and scenarios are in the forecast artifact (Quantum Foundry: budget, income forecast and KPIs).</p>
+      <div class="kpis" id="gkpis"></div>
+    </section>
+
+    <section style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between">
+        <h2>Reminders and deadlines</h2>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="save-state" id="gcopied" aria-live="polite"></span><button class="btn" id="gcopy">Copy the next 30 days as a list</button></div>
+      </div>
+      <div class="due" id="gdue"></div>
+    </section>
+
+    <section style="display:flex;flex-direction:column;gap:12px">
+      <div class="controls" id="gcontrols" role="group" aria-label="Filter growth streams"></div>
+      <div class="gantt-shell" id="gshell"><div class="gantt" id="ggantt"></div></div>
+      <div class="legend">
+        <span><i></i>Build work (Claude)</span>
+        <span><i class="h"></i>Human-bound (you, or you + Claude)</span>
+        <span><i class="d"></i>Gate or schedule milestone</span>
+        <span><i class="t"></i>Today</span>
+        <span>Dark fill = checklist progress</span>
+        <span><span class="ask">needs your OK</span> new work not on the schedule</span>
+      </div>
+    </section>
+
+    <section style="display:flex;flex-direction:column;gap:12px">
+      <h2>Go / no-go gates</h2>
+      <p>Each gate ticks off against the High target and says what to do below the Low floor. A gate passes when every box is ticked, or when a miss is written down with its fix and a new date.</p>
+      <div class="gates" id="ggates"></div>
+    </section>
+
+    <section style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between">
+        <h2>Checklists</h2><span class="save-state" id="gsave">Ticks are saved in this browser.</span>
+      </div>
+      <div class="lists" id="glists"></div>
+    </section>
+
+    <section style="display:flex;flex-direction:column;gap:16px">
+      <h2>How this plan runs</h2>
+      <div class="notes">
+        <div><h4>One review a week</h4><p>Every Monday: read the digest, tick the weekly list, move any slipped date here and in the schedule. One experiment or fix per week, written in the log.</p></div>
+        <div><h4>Gates decide, dates follow</h4><p>A gate below its Low floor stops the next phase until a fix is shipped and measured again. Between Low and High, go on and keep fixing.</p></div>
+        <div><h4>New features ask first</h4><p>Rows marked "needs your OK" are not on the schedule. The project rules make them post-launch until you approve them. After the content lock (26 Mar) only cloud-data tuning and fixes ship.</p></div>
+        <div><h4>Reminders</h4><p>A reminder shows three days before a row starts (or on the date it names), and a row is overdue once its end date passes with boxes still open. Copy the next 30 days into your calendar or notes with the button above.</p></div>
+      </div>
+    </section>
+  </div>
 </div>
 <div class="tip" id="tip" hidden></div>
 
@@ -258,7 +372,7 @@ const TASKS = [
   { id: "p4", s: "pol", n: "Translations ES / PT-BR / DE / FR + store listings", iss: "new", a: "2027-03-08", b: "2027-03-18", est: "1.5 wk", deps: ["f8"], note: "After the UI settles; ready for global launch." },
   { id: "p5", s: "pol", n: "Perf pass 2 on the release candidate", iss: "new", a: "2027-03-29", b: "2027-04-01", est: "0.5 wk", kind: "human" },
 
-  { id: "a1", s: "ops", n: "Beta sign-up list on the studio site (analytics phase A)", iss: "#863", a: "2026-12-14", b: "2026-12-18", est: "3 d", cp: true, note: "Added 2026-12-08 (owner approved the sign-ups and analytics plan). Play keeps pre-registration locked until production access, so the closed beta is recruited from our own list: a form on clemteksoftworks.com into D1, confirmation email via Resend, a privacy policy section. Live by Dec 18 for the recruiting week. Owner step: Resend account and DNS." },
+  { id: "a1", done: true, s: "ops", n: "Beta sign-up list on the studio site (analytics phase A)", iss: "#863", a: "2026-12-08", b: "2026-12-10", est: "3 d", cp: true, note: "Added 2026-12-08 (owner approved the sign-ups and analytics plan). Play keeps pre-registration locked until production access, so the closed beta is recruited from our own list: a form on clemteksoftworks.com into D1, confirmation email via Resend, a privacy policy section. Live by Dec 18 for the recruiting week. Owner step: Resend account and DNS. Done 2026-12-10 (planned Dec 14 to 18; built hidden Dec 8, public Dec 10 via clemteksoftworks-site PR #1): owner decisions 50 testers (30 Android, 20 iPhone) picked for a spread of phone models, a waitlist past 50 for the open beta, closed beta on the qa environment. Nothing downstream moves." },
   { id: "o1", s: "ops", n: "Phase 0 exit checklist + tester recruiting (20+)", iss: "beta-plan", a: "2027-01-04", b: "2027-01-15", est: "2 wk", kind: "human", deps: ["a1"], cp: true, note: "No P0 bugs, symbolicated crash, IAP and ads on both stores, telemetry live, survey ready." },
   { id: "o10", s: "ops", n: "Redeem codes + Discord /claim live in qa", iss: "#569", a: "2027-01-11", b: "2027-01-15", est: "0.5 d", kind: "human", deps: ["l2"], note: "Reminder (owner, 2026-12-06): codes and /claim stay in development for testing until here. Deploy the PvE module (RedeemCode with campaigns) to qa; give discord-codes-worker Cloud Save Editor in qa; add qa to the UGS_ENV_IDS Worker secret; CLAIM_ENVS = qa,production; npx wrangler deploy; open the closed-beta tester campaign (role Beta Tester). Runbook docs/runbooks/redeem-codes.md, Discord section." },
   { id: "m1", s: "ops", n: "Closed beta starts", a: "2027-01-18", kind: "ms", cp: true },
@@ -394,4 +508,424 @@ document.querySelector(".gantt-shell").addEventListener("scroll", () => tip.hidd
 
 ribbon(); controls(); gantt(); inventory();
 // open scrolled so today sits near the left edge of the timeline
+</script>
+<script>
+// Growth plan tab: the forecast's High goals as dated work, gates, checklists and reminders.
+// Dates follow the schedule's TASKS above; ref ids point at schedule rows. Ticks live in the artifact db
+// (collection "growth", one document per row or gate), or in this browser when db is not available.
+{
+const GSTREAMS = [
+  { id: "gm", name: "Measure and decide", c: "--s1" },
+  { id: "gr", name: "First session and return (D1 40%)", c: "--s2" },
+  { id: "gd", name: "Depth and live-ops (D7 12%, D30 4%)", c: "--s3" },
+  { id: "gp", name: "Monetization (net ARPDAU $0.15)", c: "--s4" },
+  { id: "ga", name: "Audience and installs (30k launch, 250 a day)", c: "--s5" },
+  { id: "gu", name: "Paid ads (CPI at most $1.50)", c: "--s6" },
+  { id: "gq", name: "Quality and rating (4.5+)", c: "--s7" },
+];
+// who: you | claude | both. kind: build | human | cont. weekly: ticks reset every Monday. ask: new work, not on the schedule.
+const GTASKS = [
+  { id: "g1", s: "gm", who: "claude", n: "KPI map: every High target has an event and a dashboard tile", a: "2026-12-14", b: "2026-12-18", ref: ["a2"],
+    why: "No target can be managed if it is not measured from the first closed-beta day.",
+    items: ["List the 14 forecast KPIs: D1/D7/D30, tutorial completion, daily payer %, net ARPDAU, ads per DAU, playtime, sessions, crash-free, ANR, rating, installs by source, pre-registrations",
+      "Check each against the events we already send (tutorial_step, ad_reward, iap_purchase, sessions, prestige_completed) and list the gaps",
+      "Add the missing events behind the analytics flag, in the a2 dashboard PR",
+      "Dashboard cohort view: D1/D7/D30 by install week and by install source",
+      "Each dashboard tile draws the Low and High lines from the forecast"] },
+  { id: "g2", s: "gm", who: "both", kind: "cont", weekly: true, n: "Monday KPI review (30 min, every week)", a: "2027-01-18", b: "2027-08-30", ref: ["a2", "l5"],
+    why: "The plan only works if numbers are read every week and turned into one decision.",
+    items: ["Read the Monday digest; note every KPI against its gate line",
+      "Pick at most one experiment or fix for the week and write it in the experiment log",
+      "Check the reminders panel on this tab; move any slipped date here and in the schedule",
+      "Post the human summary in #patch-notes"] },
+  { id: "g3", s: "gm", who: "claude", n: "Experiments on Remote Config (A/B on internal testers, then beta)", a: "2027-01-25", b: "2027-02-05", ref: ["l1"],
+    why: "High needs many small wins; each must be proven, not guessed.",
+    items: ["Experiment flag pattern: the variant comes from Remote Config and is logged on every event",
+      "First run on internal testers (the live-ops plan's A/B rule)",
+      "One test per surface at a time; at least 7 days and 200 players per arm before calling it",
+      "Experiment log in docs/analytics/: hypothesis, metric, result, decision"] },
+  { id: "g4", s: "gm", who: "both", kind: "cont", n: "Refresh the forecast with real numbers after each gate", a: "2027-02-13", b: "2027-06-28",
+    why: "The forecast is a model until real data replaces each assumption.",
+    items: ["13 Feb: closed-beta D1 and D7, tutorial completion, ads per DAU",
+      "27 Mar: open-beta D30, daily payer %, ARPPU, net ARPDAU",
+      "14 May: soft-launch CPI, paid vs organic retention, country ARPDAU",
+      "28 Jun: launch spike size and organic installs per day; reset the goals"] },
+
+  { id: "g10", s: "gr", who: "both", kind: "human", n: "First-session audit: a 'wow' factory moment inside 3 minutes", a: "2026-12-14", b: "2027-01-08", ref: ["r2", "p6"],
+    why: "D1 40% is decided in the first session: top idle games show the fantasy in minutes.",
+    items: ["Record 5 fresh installs by people who have never seen the game (screen + voice)",
+      "Mark the minute of the first belt, the first fusion and the first 'oh'; all inside 3 minutes",
+      "tutorial_step funnel on internal builds: no step loses more than 10%",
+      "Cut or merge any step that is reading rather than doing",
+      "Session one ends with a reason to come back (offline earnings preview, next unlock in sight)",
+      "Fixes merged before the performance pass starts (4 Jan)"] },
+  { id: "g11", s: "gr", who: "claude", n: "Return loop: idle-return screen and notification plan", a: "2027-01-04", b: "2027-01-15",
+    why: "Idle games win D1 and D7 with the return: earnings waiting, a nudge at the right time.",
+    items: ["Idle-return screen: earnings first, then Double (ad); check copy and timing",
+      "Notifications: first at about 20 h (the D1 window), storage-full and research-done triggers, at most 1 a day, quiet hours",
+      "Ask for notification permission after the tutorial ends, not at first launch",
+      "Daily events and the login streak visible from the HUD on return",
+      "Measure the share of D1 returns that came from a notification"] },
+  { id: "g12", s: "gr", who: "both", kind: "human", n: "Closed-beta first-session loop: weekly fix builds", a: "2027-01-18", b: "2027-02-12", ref: ["o2"],
+    why: "Four weekly builds are four chances to move D1 before production.",
+    items: ["Week 1: read the funnel and the survey; pick the top 3 drop points",
+      "Ship fixes in the weekly build (at most one build a week to testers)",
+      "Week 3: re-measure D1 on the newest cohort",
+      "Talk to 5 testers who stopped playing (Discord DM): why?"] },
+  { id: "g13", s: "gr", who: "claude", n: "Open-beta D1 tests (one first-session change at a time)", a: "2027-02-22", b: "2027-03-26", ref: ["o4", "m4"],
+    why: "Open beta has the player numbers for real A/B tests.",
+    items: ["Test tutorial pacing (first Carbon 45 vs 35 min)",
+      "Test the first reward size after the tutorial",
+      "Keep the winners before the content lock (26 Mar)"] },
+
+  { id: "g20", s: "gd", who: "claude", n: "Content runway check: a new goal every day through day 30", a: "2026-12-14", b: "2026-12-18", ref: ["r2", "r5"],
+    why: "D30 4% needs an engaged player to always have a next goal; walls with nothing to do lose them.",
+    items: ["prestige_plan.py: an engaged player has a new goal at least every day through day 30",
+      "List the walls and how long each lasts; none longer than 2 days without a side goal",
+      "Daily events and the weekly league give something in every session",
+      "Write the findings into docs/agents/economy-balance.md"] },
+  { id: "g21", s: "gd", who: "both", n: "Live-ops calendar: the first 12 weeks from open beta", a: "2027-02-15", b: "2027-03-05", ref: ["l4", "l3", "l1"],
+    why: "Weekly events are what bring a day-20 player back on day 21.",
+    items: ["One week-long event each week, rotating through the worlds",
+      "An event pass every 2 weeks; its price is tested in the payer experiments",
+      "Offers on weekends only, never more than one live",
+      "League seasons line up with the events",
+      "The 12-week calendar lives in Unity Cloud data (l1), written ahead from open beta"] },
+  { id: "g22", s: "gd", who: "both", kind: "human", n: "Social at open beta: full leagues, seeded clans", a: "2027-02-22", b: "2027-03-26", ref: ["l6", "o4"],
+    why: "Players in a group stay longer; the first clans need people in them on day one.",
+    items: ["Leagues fill within a day (beta plan target)",
+      "Seed starter clans with Discord regulars",
+      "Clan daily gifts visible on return",
+      "Compare D30 of clan members and non-members"] },
+  { id: "g23", s: "gd", who: "you", kind: "human", n: "Post-launch plan: an update every 2 weeks for 3 months", a: "2027-04-19", b: "2027-05-14",
+    why: "The launch spike decays in weeks; regular updates keep the organic baseline up.",
+    items: ["List 6 updates (events, one world feature, quality of life), each sized for 2 weeks",
+      "Before global launch only cloud data and fixes ship; features come after",
+      "Announce the roadmap at launch (Discord and the store's What's new)"] },
+
+  { id: "g30", s: "gp", who: "claude", n: "Rewarded-ad audit: 5 ads per DAU, each one wanted", a: "2027-01-04", b: "2027-01-15",
+    why: "High needs about $0.06 a DAU from ads: 5 rewarded views at a $12 eCPM.",
+    items: ["All 7 placements reachable in a normal session: Double Offline, Idle Rate 2 h / 4 h, Speed, Time Warp, Crystals, Entropy Surge",
+      "Each reward feels worth 30 seconds (compare with crystal-pack value)",
+      "Daily caps allow 5+ views for an engaged player",
+      "ad_reward per placement in the dashboard",
+      "No interstitial ads (protects the rating)"] },
+  { id: "g31", s: "gp", who: "you", kind: "human", ask: true, n: "Ad mediation: add bidding networks for a higher eCPM", a: "2027-02-01", b: "2027-02-19", ref: ["o3"],
+    why: "More bidders in LevelPlay raise rewarded eCPM; it adds SDK adapters, so it needs your OK.",
+    items: ["Turn on LevelPlay bidding with 3+ networks (for example Unity Ads, AdMob, AppLovin)",
+      "Update the privacy forms and SKAdNetwork ids for each network",
+      "Target net rewarded eCPM of $12+ in tier-1 countries",
+      "Check app size and start-up time after the adapters"] },
+  { id: "g32", s: "gp", who: "claude", n: "Offer ladder: starter pack, offers, event pass", a: "2027-02-08", b: "2027-03-05", ref: ["l3", "l4"],
+    why: "Daily payer 1.2% needs a cheap first purchase at a happy moment, then a reason to buy again.",
+    items: ["Starter pack: one-time, about 3x the value of the $4.99 pack, shown after the first prestige (built as an l3 offer)",
+      "Offer rules: 48 h, one at a time, never at a wall the player cannot pass yet",
+      "Event pass at $4.99 with a free track that is still worth playing",
+      "Regional prices from the Play and App Store price templates",
+      "Ad-free stays $9.99 until the payer experiments test it"] },
+  { id: "g33", s: "gp", who: "claude", n: "Payer experiments in open beta", a: "2027-02-22", b: "2027-03-26", ref: ["o4", "g3"],
+    why: "Prices are guesses until real players pay.",
+    items: ["Test the starter pack price ($1.99 vs $2.99)",
+      "Test the ad-free price ($6.99 vs $9.99)",
+      "Targets: daily payer 1.2%+, net ARPDAU $0.15+",
+      "Keep the winners before the content lock (26 Mar)"] },
+  { id: "g34", s: "gp", who: "both", kind: "cont", n: "Soft-launch monetization tuning (cloud data only)", a: "2027-04-05", b: "2027-05-14", ref: ["o6"],
+    why: "Content lock means tuning moves to numbers in the cloud, not builds.",
+    items: ["Weekly: payer %, ARPPU and ads per DAU by country",
+      "Tune offer timing and pack values through cloud data, no builds",
+      "Compare CA, AU and NZ with the forecast's High line"] },
+
+  { id: "g40", s: "ga", who: "both", kind: "cont", n: "Clips: 3 a week, one hook format tested each week", a: "2026-12-14", b: "2027-05-27", ref: ["k1"],
+    why: "Free reach is the only way to a 30,000-install launch on a small budget; the visuals are the ad.",
+    items: ["Keep a hook log: format, views at 48 h, follows gained",
+      "Each month, double down on the best hook",
+      "Every clip ends with the phase's ask: beta sign-up, then Discord, then pre-register",
+      "Goal: 1 clip in 10 above 10k views by week 8, and one above 100k by launch"] },
+  { id: "g41", s: "ga", who: "you", kind: "cont", n: "Discord: 250 members by open beta, 1,000 by launch", a: "2026-12-14", b: "2027-05-27", ref: ["k2"],
+    why: "A home crowd fills the first leagues and clans and carries word of mouth at launch.",
+    items: ["Weekly dev note with a sneak peek",
+      "Tester role and beta channel; reward codes for helpful reports",
+      "Community codes at 500 and 1,000 members",
+      "Track joins per clip and post source"] },
+  { id: "g42", s: "ga", who: "you", kind: "cont", n: "Reddit: r/incremental_games milestone posts", a: "2027-01-22", b: "2027-05-28", ref: ["k8"],
+    why: "r/incremental_games is the core audience and rewards devs who show up at milestones.",
+    items: ["Fri 22 Jan: Feedback Friday post for the closed beta",
+      "Fri 26 Feb: open beta post",
+      "Fri 28 May: launch post, plus r/AndroidGaming and r/iosgaming",
+      "Reply to every comment in the first 6 hours"] },
+  { id: "g43", s: "ga", who: "both", kind: "human", n: "Creators: list of 50, outreach in two waves", a: "2027-01-11", b: "2027-05-07", ref: ["k6"],
+    why: "One mid-size idle YouTuber can bring more installs than a month of clips.",
+    items: ["50 idle, factory and science creators, tiered by size (10k-100k subscribers first)",
+      "Early-access codes and the press kit link ready",
+      "Wave 1 at open beta (22 Feb), wave 2 before launch (3 May)",
+      "Track replies, videos and installs per creator (Play install referrer)"] },
+  { id: "g44", s: "ga", who: "both", kind: "cont", n: "Pre-registration drive: 24,000 by launch", a: "2027-02-09", b: "2027-05-27", ref: ["k9", "m2"],
+    why: "High's 30,000-install launch assumes 40% of it from pre-registrations at about 50% install rate.",
+    items: ["Pre-register links in every clip, post, the site and Discord",
+      "Launch-week reward code ready (redeem codes)",
+      "Weekly count in the Monday review; on track = 2,000+ a week from March",
+      "Community goals: an extra reward at 10k and 20k pre-registrations",
+      "Decide on the App Store pre-order (k10) when o7 starts"] },
+  { id: "g45", s: "ga", who: "both", n: "Store page: keywords, screenshots, icon test", a: "2027-02-08", b: "2027-03-26", ref: ["k3", "k5", "p4"],
+    why: "Every channel lands on the store page; 30% page-to-install makes every other push worth more.",
+    items: ["Keyword list (idle factory, factory builder, idle science, atoms, chemistry game, ...)",
+      "Title and short-description tests (Play store listing experiments)",
+      "Icon test: the RGB quark triplet vs a factory shot",
+      "Screenshots 1-3 carry the hook (belts, fusion, worlds); captions translated with p4",
+      "Goal: store page to install 30%+"] },
+  { id: "g46", s: "ga", who: "you", kind: "human", n: "Featuring nominations: Apple and Google Play", a: "2027-02-22", b: "2027-05-13", rem: "2027-02-19",
+    why: "Featuring is the biggest free install source; both stores want notice weeks to months ahead.",
+    items: ["App Store Connect > Featuring > Nominations: an App Launch nomination for 27 May, sent by 26 Feb (Apple suggests up to 3 months ahead, 2 weeks minimum)",
+      "Google Play: send the launch plans through the featuring form (games use it for launch plans)",
+      "Play promotional content: launch event sent by 13 May (14 days ahead when asking for featuring)",
+      "Nominate the first live event in open beta too",
+      "Featuring art ready: 16:9 key art without text"] },
+  { id: "g47", s: "ga", who: "both", kind: "human", n: "Press: pitch list and embargoed launch pitches", a: "2027-04-19", b: "2027-05-27", ref: ["k8"],
+    why: "Press coverage on launch day stacks on featuring and pre-registrations.",
+    items: ["40 mobile and indie press contacts",
+      "Pitch 2 weeks before launch, embargo 27 May",
+      "Codes for reviewers",
+      "One follow-up each, no more"] },
+  { id: "g48", s: "ga", who: "both", kind: "human", n: "Launch week: league event, codes, every channel", a: "2027-05-17", b: "2027-06-04", ref: ["k8", "m6"],
+    why: "Concentrate every source in one week so the stores see the spike.",
+    items: ["Launch league event live on 27 May",
+      "Pre-registration reward code goes out",
+      "Posts on every channel on 27 May (scheduled through Postiz)",
+      "Reply to every review for 2 weeks",
+      "Daily check of installs and crashes"] },
+
+  { id: "g50", s: "gu", who: "both", kind: "human", n: "Ad creative kit: 6 videos from the clips", a: "2027-03-08", b: "2027-03-26", ref: ["k7"],
+    why: "CPI is mostly the creative; reuse what already works organically.",
+    items: ["3 portrait 15 s and 3 portrait 30 s; the hook in the first 3 seconds",
+      "Reuse the best organic hooks from the clip log",
+      "End card with the store badge; only real gameplay",
+      "Kept outside the repo (media stays local)"] },
+  { id: "g51", s: "gu", who: "you", kind: "human", n: "Soft-launch ad test: $500, Android, Canada + Australia", a: "2027-04-12", b: "2027-05-07", ref: ["o6"],
+    why: "Measures the real CPI and paid-player quality before any money is scaled.",
+    items: ["Google App Campaigns, install goal, CA + AU, $25 a day cap",
+      "After 7 days: CPI, D1, D7 and ARPDAU of paid vs organic players",
+      "Stop rule: CPI above $3 after the first $150",
+      "Numbers go into the forecast refresh (14 May)"] },
+  { id: "g52", s: "gu", who: "you", kind: "cont", n: "Paid ads at launch, only if Gate 3 says scale", a: "2027-05-27", b: "2027-08-30",
+    why: "Spend grows only while a player is worth more than they cost.",
+    items: ["Start at the CPI the forecast says pays back; raise spend 20% a week while LTV x 1.2 covers CPI",
+      "Apple Search Ads on exact brand and genre keywords",
+      "Weekly cohort payback check in the Monday review",
+      "Cut a channel after 2 weeks below target"] },
+
+  { id: "g60", s: "gq", who: "claude", kind: "cont", n: "Vitals budget: crash under 0.5%, ANR under 0.25%", a: "2027-01-04", b: "2027-08-30", ref: ["p6", "p2", "p5"],
+    why: "Play shows a game less above 1.09% crashes or 0.47% ANRs; staying at half gives room.",
+    items: ["Fix the top crash cluster every week",
+      "A low-end Android phone in every test pass",
+      "Check vitals before each build goes to testers",
+      "Symbolicated crashes on both platforms"] },
+  { id: "g61", s: "gq", who: "claude", ask: true, n: "Rating prompt after a happy moment + review replies", a: "2027-02-08", b: "2027-02-19",
+    why: "Rating drives store conversion and featuring; it is a new small feature, so it needs your OK.",
+    items: ["Native review prompt (Play In-App Review, StoreKit) after a win: first prestige or a league promotion, never after a loss or at a wall",
+      "At most once every 60 days (the stores also limit it)",
+      "Reply to every review within 48 h; file bugs as issues",
+      "Goal: 4.5+ average"] },
+  { id: "g62", s: "gq", who: "both", kind: "cont", n: "Bug intake: triage in 24 h, P0 hotfix in 48 h", a: "2027-01-18", b: "2027-06-09", ref: ["o9"],
+    why: "Fast fixes in beta turn testers into the reviewers who rate 5 stars at launch.",
+    items: ["Settings > Report a bug and Discord reports triaged within 24 h",
+      "P0 hotfix within 48 h",
+      "A weekly 'what we fixed' post"] },
+];
+const GATES = [
+  { id: "G1", n: "Gate 1: closed beta exit", a: "2027-02-12", say: "Below a Low floor: fix it and re-measure before the open beta.",
+    items: ["D1 40%+ (Low floor 22%)", "D7 12%+ (Low floor 4%)", "Tutorial completion 80%+ (Low floor 60%)", "Crash-free users 99.8%+, ANR under 0.25%",
+      "3+ rewarded ads per DAU", "12+ testers opted in for 14 days (applied 2 Feb)", "Survey: no confusion theme above 25%"] },
+  { id: "G2", n: "Gate 2: open beta exit and content lock", a: "2027-03-26", say: "Below a Low floor: hold the soft launch until the fix is shipped and measured.",
+    items: ["D30 4%+ for two weekly cohorts in a row (Low floor 0.8%)", "Daily payer 1.2%+ (Low floor 0.1%)", "Net ARPDAU $0.15+ (Low floor $0.014)",
+      "Playtime per DAU 40 min+ (Low floor 12 min)", "Discord 1,000 members (by launch; 250 at open beta)", "Pre-registrations 8,000+ (on track for 24,000)",
+      "Store page to install 30%+", "Rating 4.5+ from open-beta reviews"] },
+  { id: "G3", n: "Gate 3: soft-launch call", a: "2027-05-14", say: "Retention under Low: delay the global launch. CPI test fails: launch organic only.",
+    items: ["Soft-launch D1/D7/D30 within 10% of the open-beta numbers", "Measured CPI at most $1.50 in Canada and Australia",
+      "LTV x (1 + uplift) at least 1.2 x CPI: scale paid ads; if not, organic only", "Crash under 0.5% and ANR under 0.25% on the production build",
+      "Pre-registrations 18,000+", "Decision written in the schedule's o6 note"] },
+  { id: "G4", n: "Gate 4: launch + 30 days", a: "2027-06-26", say: "Under the Low line: cut paid ads, put every hour into retention and the next update.",
+    items: ["June average DAU 3,800+ (High)", "June revenue after store fees $17k+", "Rating 4.5+ with 500+ ratings", "Featuring placements recorded with their install lift"] },
+  { id: "G5", n: "Gate 5: launch + 90 days", a: "2027-08-25", say: "Set the next 6 months from these numbers.",
+    items: ["Average DAU 2,000+ and steady", "Monthly net $5,000+ (the full-time goal) every month", "Next 6-month roadmap written from the data"] },
+];
+const GKPIS = [["40%", "D1 retention", "Low 22% · GameAnalytics top 10%"], ["12%", "D7 retention", "Low 4%"], ["4%", "D30 retention", "Low 0.8%"],
+  ["$0.15", "Net ARPDAU", "Low $0.014"], ["1.2%", "Daily payers", "Low 0.1%"], ["5", "Rewarded ads per DAU", "Low 1.5"],
+  ["30k", "Launch installs, first 3 weeks", "Low 2k"], ["250", "Organic installs a day", "Low 15"], ["≤ $1.50", "Paid CPI", "Low case $4"],
+  ["24k", "Pre-registrations by 27 May", "derived"], ["4.5+", "Store rating", "Play + App Store"], ["< 0.5%", "Crash rate", "Play line 1.09%"]];
+
+const G0 = new Date("2026-11-30T00:00:00Z"), G1 = new Date("2027-09-06T00:00:00Z"), GPX = 4;
+const gx = s => Math.round(((typeof s === "string" ? d(s) : s) - G0) / DAY) * GPX;
+const GW = Math.round((G1 - G0) / DAY) * GPX;
+const now = new Date(), TD = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+const iso = t => t.toISOString().slice(0, 10);
+const addD = (s, n) => iso(new Date(+d(s) + n * DAY));
+const monday = (() => { const w = (TD.getUTCDay() + 6) % 7; return iso(new Date(+TD - w * DAY)); })();
+const gById = Object.fromEntries([...GTASKS, ...GATES].map(t => [t.id, t]));
+const sById = id => byId[id] || gById[id];
+const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(36); };
+const ikey = (t, it) => hash(it) + (t.weekly ? "@" + monday : "");
+const WHO = { you: "You", claude: "Claude", both: "You + Claude" };
+
+let ticks = {}, mode = "local", ready = true, gHidden = new Set();
+try { ticks = JSON.parse(localStorage.getItem("qf-growth-ticks") || "{}"); } catch (e) {}
+try { gHidden = new Set(JSON.parse(localStorage.getItem("qf-growth-hidden") || "[]")); } catch (e) {}
+const isOn = (t, it) => !!(ticks[t.id] && ticks[t.id][ikey(t, it)]);
+const prog = t => { const n = t.items.filter(it => isOn(t, it)).length; return { n, m: t.items.length, all: n === t.items.length }; };
+
+// ---- views (hash routing) ----
+function route() {
+  const g = location.hash === "#growth";
+  document.getElementById("view-schedule").hidden = g; document.getElementById("view-growth").hidden = !g;
+  document.getElementById("tab-schedule").setAttribute("aria-current", g ? "false" : "page");
+  document.getElementById("tab-growth").setAttribute("aria-current", g ? "page" : "false");
+  if (g) { const sh = document.getElementById("gshell"); if (!sh.dataset.scrolled) { sh.scrollLeft = Math.max(0, gx(TD) - 120); sh.dataset.scrolled = 1; } }
+}
+addEventListener("hashchange", route);
+
+// ---- KPI strip ----
+document.getElementById("gkpis").innerHTML = GKPIS.map(k => `<div><b>${esc(k[0])}</b><span>${esc(k[1])}</span><em>${esc(k[2])}</em></div>`).join("");
+
+// ---- reminders ----
+function dueLists() {
+  const t0 = iso(TD), in7 = addD(t0, 7), in14 = addD(t0, 14);
+  const open = GTASKS.filter(t => !t.weekly && !prog(t).all);
+  const late = open.filter(t => t.b < t0).sort((p, q) => p.b < q.b ? -1 : 1);
+  const starting = GTASKS.filter(t => { const r = t.rem || addD(t.a, -3); return t.a >= t0 && r <= in7 && !prog(t).all; }).sort((p, q) => p.a < q.a ? -1 : 1);
+  const dueSoon = open.filter(t => t.b >= t0 && t.b <= in14).sort((p, q) => p.b < q.b ? -1 : 1);
+  const gates = GATES.filter(g => g.a >= t0 && g.a <= addD(t0, 28) && !prog(g).all);
+  const sched = TASKS.filter(t => !t.done && ((t.a >= t0 && t.a <= in7) || (t.kind !== "ms" && t.b >= t0 && t.b <= in7) || (t.kind === "ms" && t.a <= in14 && t.a >= t0)));
+  const weekly = GTASKS.filter(t => t.weekly && t.a <= t0 && t.b >= t0 && !prog(t).all);
+  return { late, starting, dueSoon, gates, sched, weekly };
+}
+const li = (dt, t, extra) => `<li><span class="dt">${fmt(dt)}</span><span><a href="#g-${t.id}" data-open="${t.id}">${esc(t.n)}</a>${extra || ""}</span></li>`;
+function renderDue() {
+  const L = dueLists(), box = (title, items, cls) => `<section><h3 class="${cls || ""}">${title}<span class="n">${items.length}</span></h3>${items.length ? `<ul>${items.join("")}</ul>` : `<p class="empty">Nothing here.</p>`}</section>`;
+  const pg = t => { const p = prog(t); return ` <span class="who">${p.n}/${p.m}</span>`; };
+  document.getElementById("gdue").innerHTML =
+    box("Overdue", L.late.map(t => li(t.b, t, pg(t))), "late") +
+    box("This week (weekly lists)", L.weekly.map(t => li(monday, t, pg(t)))) +
+    box("Starting soon", L.starting.map(t => li(t.a, t, ` <span class="who">${WHO[t.who]}</span>`))) +
+    box("Due in the next 14 days", L.dueSoon.map(t => li(t.b, t, pg(t)))) +
+    box("Gates in the next 4 weeks", L.gates.map(t => li(t.a, t, pg(t)))) +
+    box("From the schedule, next 7 days", L.sched.map(t => `<li><span class="dt">${fmt(t.a >= iso(TD) ? t.a : t.b)}</span><span><a href="#schedule">${esc(t.n)}</a>${t.cp ? ' <span class="who">critical</span>' : ""}</span></li>`));
+}
+document.getElementById("gcopy").addEventListener("click", async () => {
+  const t0 = iso(TD), end = addD(t0, 30), lines = [];
+  for (const t of GTASKS) { if (prog(t).all && !t.weekly) continue; const r = t.rem || addD(t.a, -3);
+    if (r >= t0 && r <= end) lines.push([r, `Reminder: ${t.n} starts ${fmt(t.a, true)} (${WHO[t.who]})`]);
+    if (t.a >= t0 && t.a <= end) lines.push([t.a, `Start: ${t.n}`]);
+    if (!t.weekly && t.b >= t0 && t.b <= end) lines.push([t.b, `Deadline: ${t.n}`]); }
+  for (const g of GATES) if (g.a >= t0 && g.a <= end) lines.push([g.a, `Gate: ${g.n}`]);
+  for (const t of TASKS) if (!t.done && t.a >= t0 && t.a <= end) lines.push([t.a, `Schedule: ${t.n}`]);
+  for (let w = d(monday); +w <= +d(end); w = new Date(+w + 7 * DAY)) if (iso(w) >= t0 && iso(w) >= "2027-01-18") lines.push([iso(w), "Monday KPI review (30 min)"]);
+  lines.sort((p, q) => p[0] < q[0] ? -1 : 1);
+  const text = lines.map(l => `${fmt(l[0], true)}  ${l[1]}`).join("\n") || "Nothing in the next 30 days.";
+  const out = document.getElementById("gcopied");
+  try { await navigator.clipboard.writeText(text); out.textContent = `Copied ${lines.length} lines.`; } catch (e) { out.textContent = "Copy was blocked by the browser."; }
+});
+
+// ---- gantt ----
+function gControls() {
+  const el = document.getElementById("gcontrols");
+  el.innerHTML = GSTREAMS.map(s => `<button class="chip" data-s="${s.id}" aria-pressed="${!gHidden.has(s.id)}" style="--c:var(${s.c})"><span class="sw"></span>${esc(s.name)}</button>`).join("");
+  el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const s = b.dataset.s;
+    gHidden.has(s) ? gHidden.delete(s) : gHidden.add(s); b.setAttribute("aria-pressed", !gHidden.has(s));
+    try { localStorage.setItem("qf-growth-hidden", JSON.stringify([...gHidden])); } catch (e) {} gGantt(); });
+}
+function gGantt() {
+  const g = document.getElementById("ggantt"); g.style.setProperty("--labw", LABW + "px"); g.style.width = (LABW + GW) + "px";
+  let scale = "", vlines = "";
+  for (let m = new Date(Date.UTC(2026, 11, 1)); m < G1; m = new Date(Date.UTC(m.getUTCFullYear(), m.getUTCMonth() + 1, 1)))
+    scale += `<span class="mon" style="left:${gx(m)}px">${m.toLocaleDateString("en-GB", { timeZone: "UTC", month: "short", ...(m.getUTCMonth() === 0 || +m === Date.UTC(2026, 11, 1) ? { year: "numeric" } : {}) })}</span>`;
+  for (let w = new Date(G0); w < G1; w = new Date(+w + 14 * DAY)) { scale += `<span class="wk" style="left:${gx(w)}px">${w.getUTCDate()}</span>`; vlines += `<span class="vline" style="left:${LABW + gx(w)}px"></span>`; }
+  const ms = (t, cls) => `<button class="ms ${t.big ? "big" : ""} ${cls}" data-g="${t.id}" aria-label="${esc(t.n)}, ${fmt(t.a, true)}" style="left:${gx(t.a) + GPX / 2}px"></button>`;
+  let rows = `<div class="row lane-head" style="--c:var(--accent)"><div class="lab"><span class="sw"></span>Schedule milestones and gates</div><div class="track" style="width:${GW}px"></div></div>`;
+  rows += `<div class="row"><div class="lab"><span class="txt">Schedule milestones</span></div><div class="track" style="width:${GW}px">${RIBBON.map(id => ms(byId[id], "")).join("")}</div></div>`;
+  rows += `<div class="row"><div class="lab"><span class="txt">Go / no-go gates</span></div><div class="track" style="width:${GW}px">${GATES.map(t => ms({ ...t, big: true }, "") + `<span class="ml" style="left:${gx(t.a) + 12}px">${esc(t.id)}</span>`).join("")}</div></div>`;
+  for (const s of GSTREAMS) {
+    if (gHidden.has(s.id)) continue;
+    rows += `<div class="row lane-head" style="--c:var(${s.c})"><div class="lab"><span class="sw"></span>${esc(s.name)}</div><div class="track" style="width:${GW}px"></div></div>`;
+    for (const t of GTASKS.filter(t => t.s === s.id)) {
+      const p = prog(t), done = p.all && !t.weekly, left = gx(t.a), w = gx(t.b) - left + GPX;
+      const bar = `<button class="bar ${t.kind === "human" ? "human" : ""} ${t.kind === "cont" ? "cont" : ""} ${done ? "done" : ""}" data-g="${t.id}" aria-label="${esc(t.n)}, ${fmt(t.a)} to ${fmt(t.b)}, ${p.n} of ${p.m} ticked" style="--c:var(${s.c});left:${left}px;width:${w}px">${t.weekly ? "" : `<span class="pg" style="width:${Math.round(100 * p.n / p.m)}%"></span>`}<span class="bl">${esc(WHO[t.who])}${t.ask ? " · needs your OK" : ""}</span></button>`;
+      rows += `<div class="row${done ? " done" : ""}"><div class="lab"><span class="txt">${esc(t.n)}</span></div><div class="track" style="width:${GW}px">${bar}</div></div>`;
+    }
+  }
+  const hol = `<span class="hol" style="left:${LABW + gx("2026-12-21")}px;width:${gx("2027-01-02") - gx("2026-12-21")}px"></span>`;
+  const lock = `<span class="lock" style="left:${LABW + gx("2027-03-27")}px"></span>`;
+  const today = `<span class="today" style="left:${LABW + gx(TD) + GPX / 2 - 1}px"></span><span class="todayt" style="left:${LABW + gx(TD) + 6}px">Today</span>`;
+  g.innerHTML = `<div class="ghead"><div class="corner"><span class="eyebrow">Growth work</span></div><div class="scale" style="width:${GW}px">${scale}</div></div>${rows}<div class="overlay" style="left:0;width:${LABW + GW}px">${vlines}${hol}${lock}${today}</div>`;
+}
+function gTip(el, cx, cy) {
+  const t = sById(el.dataset.g); if (!t) return;
+  const p = t.items ? prog(t) : null, refs = (t.ref || []).map(id => sById(id)).filter(Boolean);
+  const when = t.b ? `${fmt(t.a, true)} → ${fmt(t.b, true)}` : fmt(t.a, true);
+  tip.innerHTML = `<b>${esc(t.n)}</b><div class="m">${when}${t.who ? " · " + WHO[t.who] : ""}${p ? ` · ${p.n}/${p.m} ticked` : ""}${t.ask ? " · needs your OK" : ""}</div>`
+    + (t.why || t.say ? `<div class="note">${esc(t.why || t.say)}</div>` : "") + (t.note ? `<div class="note">${esc(t.note)}</div>` : "")
+    + (refs.length ? `<div class="note"><span class="m">Schedule:</span> ${refs.map(r => esc(r.n)).join("; ")}</div>` : "");
+  tip.hidden = false; const r = tip.getBoundingClientRect(); let lx = cx + 14, ly = cy + 14;
+  if (lx + r.width > innerWidth - 8) lx = Math.max(8, cx - r.width - 14); if (ly + r.height > innerHeight - 8) ly = Math.max(8, cy - r.height - 14);
+  tip.style.left = lx + "px"; tip.style.top = ly + "px";
+}
+const gg = document.getElementById("ggantt");
+gg.addEventListener("pointermove", e => { const el = e.target.closest("[data-g]"); el ? gTip(el, e.clientX, e.clientY) : (tip.hidden = true); });
+gg.addEventListener("pointerleave", () => tip.hidden = true);
+gg.addEventListener("click", e => { const el = e.target.closest("[data-g]"); if (!el) return; const t = gById[el.dataset.g]; if (t && t.items) openRow(t.id); });
+gg.addEventListener("focusin", e => { const el = e.target.closest("[data-g]"); if (el) { const r = el.getBoundingClientRect(); gTip(el, r.left, r.bottom); } });
+gg.addEventListener("focusout", () => tip.hidden = true);
+document.getElementById("gshell").addEventListener("scroll", () => tip.hidden = true);
+
+// ---- checklists + gates ----
+const box = (t, it) => `<label><input type="checkbox" data-t="${t.id}" data-k="${ikey(t, it)}" ${isOn(t, it) ? "checked" : ""} ${ready ? "" : "disabled"}><span>${esc(it)}</span></label>`;
+function renderLists() {
+  const open = new Set([...document.querySelectorAll("#glists details[open]")].map(x => x.dataset.id));
+  document.getElementById("glists").innerHTML = GSTREAMS.map(s => `<div class="grp" style="--c:var(${s.c})"><h3><span class="sw"></span>${esc(s.name)}</h3>${GTASKS.filter(t => t.s === s.id).map(t => {
+    const p = prog(t), refs = (t.ref || []).map(id => sById(id)).filter(Boolean);
+    return `<details id="g-${t.id}" data-id="${t.id}" class="${p.all && !t.weekly ? "complete" : ""}" ${open.has(t.id) ? "open" : ""}><summary><span class="t">${esc(t.n)}</span><span class="p">${p.n}/${p.m}</span><span class="meta"><span>${fmt(t.a)} – ${fmt(t.b)}</span><span class="who">${WHO[t.who]}</span>${t.ask ? '<span class="ask">needs your OK</span>' : ""}${t.weekly ? '<span class="who">weekly</span>' : ""}</span></summary>
+      <p class="why">${esc(t.why)}</p>${refs.length ? `<p class="refs">Schedule rows: ${refs.map(r => esc(r.n) + (r.a ? ` (${fmt(r.a)}${r.b ? " – " + fmt(r.b) : ""})` : "")).join("; ")}</p>` : ""}
+      ${t.weekly ? `<p class="wk-note">Week of ${fmt(monday, true)}: the boxes reset every Monday.</p>` : ""}${t.items.map(it => box(t, it)).join("")}</details>`; }).join("")}</div>`).join("");
+  document.getElementById("ggates").innerHTML = GATES.map(g => { const p = prog(g); return `<div class="gate" id="g-${g.id}"><h3>${esc(g.n)}</h3><span class="when">${fmt(g.a, true)} · ${p.n}/${p.m} met</span><p>${esc(g.say)}</p>${g.items.map(it => box(g, it)).join("")}</div>`; }).join("");
+}
+function openRow(id) { const el = document.getElementById("g-" + id); if (!el) return; if (el.tagName === "DETAILS") el.open = true; el.scrollIntoView({ block: "center" }); }
+document.getElementById("gdue").addEventListener("click", e => { const a = e.target.closest("[data-open]"); if (a) { e.preventDefault(); openRow(a.dataset.open); } });
+
+// ---- saving ----
+let db = null; const writing = {}, pending = {};
+async function writeDoc(id) {
+  if (writing[id]) { pending[id] = true; return; }
+  writing[id] = true;
+  try { await db.doc("growth/" + id).set({ t: { ...(ticks[id] || {}) } }); }
+  catch (e) { document.getElementById("gsave").textContent = e && e.code === "quota_exceeded" ? "Saving failed: the database is full." : "Saving failed; ticks are kept in this browser for now."; try { localStorage.setItem("qf-growth-ticks", JSON.stringify(ticks)); } catch (x) {} }
+  writing[id] = false;
+  if (pending[id]) { pending[id] = false; writeDoc(id); }
+}
+document.getElementById("view-growth").addEventListener("change", e => {
+  const c = e.target; if (!c.matches("input[type=checkbox][data-t]")) return;
+  const id = c.dataset.t; ticks[id] = { ...(ticks[id] || {}) };
+  if (c.checked) ticks[id][c.dataset.k] = true; else delete ticks[id][c.dataset.k];
+  if (mode === "db") writeDoc(id); else { try { localStorage.setItem("qf-growth-ticks", JSON.stringify(ticks)); } catch (x) {} }
+  renderDue(); gGantt();
+  const t = gById[id], p = prog(t), det = document.getElementById("g-" + id);
+  if (det && det.tagName === "DETAILS") { det.querySelector(".p").textContent = `${p.n}/${p.m}`; det.classList.toggle("complete", p.all && !t.weekly); }
+  else if (det) det.querySelector(".when").textContent = `${fmt(t.a, true)} · ${p.n}/${p.m} met`;
+});
+function all() { renderDue(); gGantt(); renderLists(); }
+(async () => {
+  if (!window.claude || typeof window.claude.use !== "function") return;
+  ready = false; renderLists();
+  const state = document.getElementById("gsave"); state.textContent = "Loading saved ticks…";
+  try { db = await window.claude.use("db"); } catch (e) { db = null; }
+  if (!db) { ready = true; state.textContent = "Ticks are saved in this browser."; renderLists(); return; }
+  const timer = setTimeout(() => { if (!ready) state.textContent = "Saved ticks can't be reached yet; boxes unlock when they load."; }, 10000);
+  db.collection("growth").onSnapshot(snap => {
+    const next = {}; for (const doc of snap.docs) { const t = doc.data() && doc.data().t; if (t && typeof t === "object") next[doc.id] = { ...t }; }
+    for (const id in writing) if (writing[id] || pending[id]) next[id] = ticks[id];
+    ticks = next;
+    if (!snap.metadata.fromCache) { clearTimeout(timer); if (!ready) { ready = true; mode = "db"; state.textContent = "Ticks are saved for everyone who opens this page; only you and editors can change them."; } }
+    all();
+  }, () => { clearTimeout(timer); ready = true; mode = "local"; state.textContent = "Shared ticks are unavailable; saving in this browser."; all(); });
+})();
+
+gControls(); all(); route();
+}
 </script>

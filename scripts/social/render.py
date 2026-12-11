@@ -21,12 +21,13 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 OUT = HERE / "out"
 LOCAL = HERE / "local"   # content: posts.json, assets/ (studio logo) -- never committed
-SIZES = {"feed": (1080, 1350), "story": (1080, 1920)}
+SIZES = {"feed": (1080, 1350), "story": (1080, 1920), "banner": (2560, 1440)}
 EDGE = os.environ.get("EDGE", r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
 
 # Title size per template and size: the one knob that most often needs a nudge, so posts can override it.
-TITLE_SIZE = {"screenshot": {"feed": 62, "story": 70}, "devlog": {"feed": 84, "story": 96}, "milestone": {"feed": 150, "story": 170}}
-GLYPH = {"feed": 380, "story": 460}
+TITLE_SIZE = {"screenshot": {"feed": 62, "story": 70}, "devlog": {"feed": 84, "story": 96}, "milestone": {"feed": 150, "story": 170},
+              "banner": {"banner": 120}}
+GLYPH = {"feed": 380, "story": 460, "banner": 360}
 
 
 def uri(path):
@@ -62,7 +63,7 @@ def build(post):
         "CSS": css, "LOOK": post["look"], "SIZE": size, "FOOT": foot(f),
         "TITLE_SIZE": str(f.get("title_size", TITLE_SIZE[t][size])), "GLYPH": str(GLYPH[size]),
         "EYEBROW": f.get("eyebrow", ""), "TITLE": f.get("title", ""), "SUB": f.get("sub", ""),
-        "KICKER": f.get("kicker", ""), "CTA": f.get("cta", ""), "FOCUS": f.get("focus", "50% 50%"),
+        "KICKER": f.get("kicker", ""), "LOGO": uri(LOCAL / "assets/clemtek-logo.png"), "CTA": f.get("cta", ""), "FOCUS": f.get("focus", "50% 50%"),
         "IMAGE": asset(f["image"]) if f.get("image") else "", "ITEMS": items_html(f.get("items", [])),
         # Vertical backdrop: the post's own image, or its first item's, unless it names one.
         "BACKDROP": asset(f.get("backdrop") or f.get("image") or (f.get("items") or [{}])[0].get("image") or "docs/store/icon-512.png"),
@@ -78,9 +79,13 @@ def render(post):
     page = OUT / f"{post['id']}.html"
     png = OUT / f"{post['id']}.png"
     page.write_text(build(post), encoding="utf-8")
+    # Headless Edge sometimes leaves an existing PNG in place without an error, so start from no file and check.
+    png.unlink(missing_ok=True)
     subprocess.run([EDGE, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--allow-file-access-from-files",
                     "--force-device-scale-factor=1", f"--window-size={w},{h}", f"--screenshot={png}", page.as_uri()],
                    check=True, capture_output=True, timeout=60)
+    if not png.exists():
+        raise SystemExit(f"Edge wrote no screenshot for {post['id']}; close any window showing it and run again.")
     return png
 
 
