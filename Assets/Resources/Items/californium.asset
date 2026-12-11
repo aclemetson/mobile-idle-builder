@@ -36,5 +36,8 @@ MonoBehaviour:
     beyond uranium; its value climbs past iron.
   codexUnlocked: 0
   baseSellValue: 1940000
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

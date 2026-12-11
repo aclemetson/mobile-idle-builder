@@ -13,7 +13,8 @@ namespace MobileIdleBuilder
     /// tags new belts as <see cref="StreamSegment"/>s, and Maxwell's Demon is disabled: it is a baked
     /// fixture present on every site, but Chemistry's sink is the placed Calorimeter. The Demon gets the
     /// <see cref="Disabled"/> tag (every system and query skips it), its cells are freed and its visual
-    /// removed. Leaving the stream world re-enables it.
+    /// removed. Leaving the stream world re-enables it. The crew world (Engineering) turns the Demon off the same way (C5a):
+    /// its money comes from the truck dock.
     /// </para>
     /// </summary>
     public static class WorldRules
@@ -45,11 +46,19 @@ namespace MobileIdleBuilder
             CurrentWorldId = worldId;
             bool wasLiving = IsLivingWorld(em);
             SetRules(em, streamTransport, livingWorld);
-            SetDemonEnabled(em, !streamTransport, visualizer);
+            bool crewWorld = WorldGate.IsCrewWorld(worldId);
+            SetDemonEnabled(em, DemonOn(streamTransport, crewWorld), visualizer);
+            SetCrewLive(em, crewWorld);
             // The Demon is one fixture across worlds and its visual is built once: a living world draws it as a
             // Phagocyte, the others as the Demon, so redraw it when that changes.
-            if (wasLiving != livingWorld && !streamTransport) RedrawDemons(em, visualizer);
+            if (wasLiving != livingWorld && DemonOn(streamTransport, crewWorld)) RedrawDemons(em, visualizer);
         }
+
+        /// <summary>
+        /// Whether Maxwell's Demon stands in a world: not in a stream world (Chemistry's sink is the Calorimeter) and not in the crew
+        /// world (C5a: money comes from truck orders and the dock's spot sale, and nothing is sold through the Demon there).
+        /// </summary>
+        public static bool DemonOn(bool streamTransport, bool crewWorld) => !streamTransport && !crewWorld;
 
         /// <summary>Drops every enabled Demon's visual so the visualizer rebuilds it for the live world's rules.</summary>
         static void RedrawDemons(EntityManager em, BuildingVisualizer visualizer)
@@ -64,6 +73,22 @@ namespace MobileIdleBuilder
             }
             demons.Dispose();
             visualizer.Refresh();
+        }
+
+        /// <summary>
+        /// Marks the crew world live or not on the <see cref="CrewMoney"/> singleton (so every spend and sale picks
+        /// money) and, the first time it goes live in a run, gives the seed grant (once per run, not counted in
+        /// lifetime money). Runs on scene load and every world switch (C2b).
+        /// </summary>
+        public static void SetCrewLive(EntityManager em, bool live)
+        {
+            MoneyWallet.EnsureSingleton(em);
+            using var q = em.CreateEntityQuery(ComponentType.ReadWrite<CrewMoney>());
+            var m = q.GetSingleton<CrewMoney>();
+            m.Live = (byte)(live ? 1 : 0);
+            m.NetWorthPerDollar = MoneyWallet.PrestigeConv;
+            MoneyWallet.TrySeed(ref m, MoneyWallet.SeedGrant);
+            q.SetSingleton(m);
         }
 
         /// <summary>Creates the <see cref="ActiveWorldRules"/> singleton on first use and sets it.</summary>
@@ -165,6 +190,7 @@ namespace MobileIdleBuilder
                 }
             }
             demons.Dispose();
+            if (changed) Crew.CrewNavHost.Resync(em);   // the Demon's footprint is an obstacle while it is on (C4a)
             if (changed && enabled && visualizer != null) visualizer.Refresh();
         }
     }

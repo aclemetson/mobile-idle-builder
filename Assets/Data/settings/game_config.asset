@@ -29,6 +29,80 @@ MonoBehaviour:
   idleAbsoluteMaxSeconds: 43200
   idleBaseCollectionRate: 0.2
   beltItemsPerTile: 2
+  crewMoneyScale: 100000
+  crewDepthBonus: 0.3
+  crewSeedGrant: 5000
+  crewPrestigeConv: 3000
+  crewVeinPrice: 0.8
+  crewVeinCooldown: 30
+  crewPaydaySeconds: 60
+  crewSalaryGrowth: 1.25
+  crewPromoPaydays: 10
+  crewPromoEffect: 1
+  crewMaxLevel: 5
+  crewSlotsPerBuilding: 2
+  crewBaseBeds: 10
+  crewBedsPerQuarters: 20
+  crewCap: 100
+  crewWalkSpeed: 1
+  crewHaulSpeed: 0.6
+  crewWalkBonusPerLevel: 0.25
+  crewWorkRate: 2
+  crewCartCapacity: 3
+  crewBufferUnits: 5
+  crewTruckTurnaround: 60
+  crewOrderSize: 20
+  crewOrderSpan: 2
+  crewLoadRate: 0.5
+  crewOrderPremium: 0.1
+  crewLoadersPerBay: 2
+  crewPileCapacity: 100
+  crewGoodsShare: 0.1
+  crewGoodsStartAt: 0.2
+  crewEvPerOperator: 200
+  crewDrawEv: 100
+  crewDrawEvElectro: 300
+  crewDrawEvAntimatter: 500
+  crewDrawEvHarvester: 25
+  crewDrawEvDock: 50
+  crewDrawEvLab: 50
+  crewDrawEvQuarters: 10
+  crewDrawLevelShare: 0.5
+  crewHandRatio: 0.5
+  crewCoalUse: 0.3
+  crewPlantSlots: 3
+  crewPlantCost: 5000
+  crewBuildWork: 30
+  crewWearRate: 15
+  crewMaintainRate: 2
+  crewHeatSeconds: 40
+  crewSupplyTrip: 300
+  crewSupplyBatch: 10
+  crewSupplyPrice: 1
+  crewStageBuildWork: 1800
+  crewOutCap: 20
+  crewRoles:
+  - id: miner
+    salary: 15
+    hireable: 1
+  - id: smelter
+    salary: 25
+    hireable: 1
+  - id: forger
+    salary: 30
+    hireable: 1
+  - id: operator
+    salary: 15
+    hireable: 1
+  - id: transporter
+    salary: 10
+    hireable: 1
+  - id: loader
+    salary: 10
+    hireable: 1
+  - id: builder
+    salary: 12
+    hireable: 1
   buildingPurchaseMultiplierT1: 1.5
   buildingPurchaseMultiplierT2: 1.4
   buildingPurchaseMultiplierT3Plus: 1.3

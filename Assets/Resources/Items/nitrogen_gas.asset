@@ -36,5 +36,8 @@ MonoBehaviour:
     in chemistry. Breaking it makes ammonia.
   codexUnlocked: 0
   baseSellValue: 208
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

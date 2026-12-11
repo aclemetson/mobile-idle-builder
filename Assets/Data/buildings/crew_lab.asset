@@ -1,0 +1,81 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04844973bb4ba9148b9400a4801a7cf7, type: 3}
+  m_Name: crew_lab
+  m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.BuildingSO
+  id: crew_lab
+  displayName: Research Lab
+  description: Where the company studies. Transporters bring the goods each research
+    asks for here; set Auto, Now or Hold to say when they start. Comes with the site.
+  icon: {fileID: 21300000, guid: a247872949976f24aad15d12852de7ff, type: 3}
+  prefab: {fileID: 0}
+  buildingId: 46
+  tier: 1
+  category: 0
+  isObsoleteable: 0
+  obsoleteCondition: 
+  obsoletedByResearch: 
+  requiresPower: 0
+  isPowerSource: 0
+  basePowerCostEV: 0
+  powerCostIsDynamic: 0
+  baseOutputEV: 0
+  influenceRadiusTiles: 0
+  linkRadiusTiles: 0
+  reachTiles: 0
+  atpPerCraft: 0
+  isSpring: 0
+  streamFlow: 0
+  flowDraw: 0
+  isPlacedSink: 0
+  baseOutputRate: 0
+  supportedRecipes: []
+  inputSlotCount: 0
+  inputSlotLabels: []
+  isEntropySink: 0
+  isItemFilter: 0
+  isStorage: 0
+  assignableOutputs: 0
+  recipeModeLabels: []
+  recipeModePrefixes: []
+  footprint: {x: 2, y: 2}
+  structureKind: 46
+  ports: []
+  placementRule: 0
+  compatibleAdjacentCategories: 
+  compatibleFields: []
+  fieldLayout: []
+  world: world_engineering
+  entropyCost: 0
+  moneyCost: 0
+  crewRole: 
+  baseOnly: 1
+  onePerWorld: 0
+  baseMaxOutputItems: 0
+  baseMaxInputItemsPerSlot: 0
+  upgradeLevels: []
+  storageUpgradeLevels: []
+  inputUpgradeLevels: []
+  stackCap: 0
+  stackEffect: 0
+  stackEfficiencyLevels: []
+  hasSpecialUpgrade: 0
+  specialUpgrade: {fileID: 0}
+  requiredResearch: {fileID: 0}
+  availableFromStart: 1
+  tutorialNote: 'C5b: a free base building at a fixed cell (site_foundry.base_buildings).
+    No workers, no recipe. Transporter drops add to the research''s delivery progress
+    (ResearchDeliveries), like a Demon batch does for a Physics pack.'
+  collectsDecayParticles: 0
+  decayCollectionRate: 0
+  codexEntry: A drawing board, a kettle and a wall of samples. Nothing gets studied
+    until the right goods are on the table.

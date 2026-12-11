@@ -76,6 +76,30 @@ namespace MobileIdleBuilder
                 if (recipeOutputSlots.Length == 0) continue;
                 // Switched off in the inspector: harvests nothing, and its timer holds until it is back on (#827).
                 if (SystemAPI.HasComponent<InputOff>(entity)) continue;
+                // Crew world (C6b): a construction site harvests nothing until builders have put it up.
+                if (SystemAPI.HasComponent<UnderConstruction>(entity)) continue;
+                // Crew world (C2c): only crew buildings carry CrewStaff. Nobody of the right role on it (WorkMult 0) = it
+                // harvests nothing and its timer holds; otherwise the workers' work units scale the speed.
+                float crewMult = 1f;
+                if (SystemAPI.HasComponent<CrewStaff>(entity))
+                {
+                    crewMult = SystemAPI.GetComponent<CrewStaff>(entity).WorkMult;
+                    if (crewMult <= 0f) continue;
+                }
+                // Crew wear (C6c): below 50% condition the harvester slows (condition / 50), and at 0 it is broken and harvests nothing.
+                if (SystemAPI.HasComponent<CrewCondition>(entity))
+                {
+                    float wear = CrewWear.Factor(SystemAPI.GetComponent<CrewCondition>(entity).Value);
+                    if (wear <= 0f) continue;
+                    crewMult *= wear;
+                }
+                // Crew power (C6a): a harvester draws none today (class 0, ratio 1), but a recipe that does is held to its network's ratio.
+                if (SystemAPI.HasComponent<CrewPowered>(entity))
+                {
+                    float crewPower = SystemAPI.GetComponent<CrewPowered>(entity).Ratio;
+                    if (crewPower <= 0f) continue;
+                    crewMult *= crewPower;
+                }
 
                 // Stream worlds: an Extractor runs at the share of flow it got from its stream (StreamFlowSystem).
                 float streamRatio = SystemAPI.HasComponent<StreamStatus>(entity)
@@ -87,7 +111,7 @@ namespace MobileIdleBuilder
                 float recipeMult = hasRecipeSpeed && SystemAPI.HasComponent<RecipeProcessData>(entity)
                     ? RecipeSpeedBonus.Lookup(recipeSpeed, SystemAPI.GetComponent<RecipeProcessData>(entity).RecipeID)
                     : 1f;
-                collector.ValueRW.Timer += deltaTime * globalSpeedMult * streamRatio * recipeMult;
+                collector.ValueRW.Timer += deltaTime * globalSpeedMult * streamRatio * recipeMult * crewMult;
 
                 float rate     = collector.ValueRO.OutputRate > 0f ? collector.ValueRO.OutputRate : 1f;
                 float interval = 1f / rate;
@@ -98,12 +122,8 @@ namespace MobileIdleBuilder
                 for (int i = 0; i < outputSlots.Length; i++)
                     total += outputSlots[i].Quantity;
 
-                // An OutputQuantity manager (if assigned) multiplies the per-interval deposit;
-                // AppliedOutputMult is 1 for every other case. Mirrors ProductionSystem.
-                float outMult = SystemAPI.HasComponent<ManagerAssignmentData>(entity)
-                    ? SystemAPI.GetComponent<ManagerAssignmentData>(entity).AppliedOutputMult
-                    : 1f;
-                outMult *= globalOutputMult; // global output bonuses compose on top of managers
+                // Global output bonuses multiply the per-interval deposit. Mirrors ProductionSystem.
+                float outMult = globalOutputMult;
 
                 if (total < invConfig.ValueRO.OutputCapacity)
                 {

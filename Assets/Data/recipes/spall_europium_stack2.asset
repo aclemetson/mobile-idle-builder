@@ -38,6 +38,9 @@ MonoBehaviour:
   evolveGenerations: 0
   stackOf: spall_europium
   minStack: 2
+  crewRole: 
+  crewPower: 0
+  crewHotInput: 0
   powerCostIsDynamic: 0
   fixedPowerCostEV: 150
   validBuildings:

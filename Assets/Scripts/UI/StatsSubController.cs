@@ -90,6 +90,11 @@ namespace MobileIdleBuilder
             // while the game is open (OtherWorldsIncome) and at the idle rate while it is closed.
             var worlds = UnlockedWorlds(out int activeWorld);
             RefreshWorldTabs(worlds);
+            if (_worldTab >= 0 && IsCrewWorld(_worldTab))
+            {
+                RefreshCrewTab(save, _worldTab == activeWorld, rate, adMult, cap);
+                return;
+            }
             bool allTab    = _worldTab < 0;
             bool inThisTab = allTab || _worldTab == activeWorld;
             double paid    = OtherWorldsPaidMultiplier(save);
@@ -110,6 +115,57 @@ namespace MobileIdleBuilder
             if (_capValue    != null) _capValue.text    = FormatCap(cap);
             if (_footnote    != null) _footnote.text    = Footnote;
         }
+
+        // ---- The crew world's tab, in $ (owner 2026-12-10) ----
+
+        private static bool IsCrewWorld(int world)
+        {
+            var w = WorldService.Instance?.GetWorld(world);
+            return w != null && WorldGate.IsCrewWorld(w.id);
+        }
+
+        /// <summary>
+        /// The crew world runs on money: its tab shows its lifetime money (what it adds to net worth), the goods held in its buildings, its
+        /// income net of wages (the Crew panel's figure while you are there, the layout's away) and what that pays while away, all in $.
+        /// </summary>
+        private void RefreshCrewTab(SaveData save, bool here, float rate, float adMult, float cap)
+        {
+            var crew = CrewService.Instance;
+            here &= crew != null && crew.IsLive;
+            double perSecond = here ? (crew.HasNetIncome ? crew.NetIncomePerMinute / 60d : 0d) : LayoutMoneyRate(save, _worldTab);
+            double lifetime  = ECSLoadBridge.Instance?.LiveLifetimeMoney ?? save?.currentRun?.lifetimeMoney ?? 0d;
+
+            if (_netWorthValue != null) _netWorthValue.text = MoneyFormat.Format(lifetime);
+            if (_storedValue != null) _storedValue.text = here ? MoneyFormat.Format(crew.StoredMoneyValue()) : NetWorthText(null);
+            if (_storedSub   != null) _storedSub.text   = here ? StoredSubtitle : AwayStoredSubtitle;
+            if (_incomeValue != null) _incomeValue.text = MoneyIncomeText(perSecond);
+            if (_incomeSub   != null) _incomeSub.text   = !here ? AwayIncomeSubtitle
+                                                        : crew.HasNetIncome ? CrewIncomeSubtitle : CrewIncomeWaitSubtitle;
+            if (_idleValue   != null) _idleValue.text   = MoneyIncomeText(System.Math.Max(0d, IdleProjection(perSecond, rate, adMult)));
+            if (_idleSub     != null) _idleSub.text     = IdleSubtitle(rate, adMult);
+            if (_capValue    != null) _capValue.text    = FormatCap(cap);
+            if (_footnote    != null) _footnote.text    = CrewFootnote;
+        }
+
+        private double LayoutMoneyRate(SaveData save, int world)
+        {
+            if (_worldDb == null) _worldDb = Resources.Load<WorldDatabaseSO>("WorldDatabase");
+            if (_siteDb  == null) _siteDb  = Resources.Load<SiteDatabaseSO>("SiteDatabase");
+            return WorldStats.LayoutMoneyRate(save, _worldDb, _siteDb, world);
+        }
+
+        /// <summary>"$2.40 /s", "$1.2K /s"; a crew paying more in wages than it earns shows "-$0.85 /s".</summary>
+        internal static string MoneyIncomeText(double perSecond)
+        {
+            if (double.IsNaN(perSecond)) perSecond = 0d;
+            double a = System.Math.Abs(perSecond);
+            return (perSecond < 0d ? "-" : "") + MoneyFormat.Cents(a) + " /s";
+        }
+
+        internal static string CrewIncomeSubtitle => Loc.Ui("Earned minus wages, over the last 5 paydays");
+        internal static string CrewIncomeWaitSubtitle => Loc.Ui("Measured from the first payday");
+        internal static string CrewFootnote =>
+            Loc.Ui("This world runs on money. Net worth here is what it has earned this run; it counts toward your total net worth.");
 
         /// <summary>Refresh once a second while the panel is open; pauses itself when it closes.</summary>
         public void StartTicker()
@@ -135,7 +191,7 @@ namespace MobileIdleBuilder
             active = ws != null ? ws.ActiveIndex : 0;
             if (ws?.AllWorlds == null) return list;
             for (int i = 0; i < ws.AllWorlds.Count; i++)
-                if (ws.AllWorlds[i] != null && ws.IsUnlocked(i)) list.Add(i);
+                if (ws.AllWorlds[i] != null && ws.IsUnlocked(i) && !WorldGate.IsHidden(ws.AllWorlds[i].id)) list.Add(i);
             return list;
         }
 

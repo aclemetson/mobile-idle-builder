@@ -19,7 +19,7 @@ MonoBehaviour:
   branch: 5
   prerequisites:
   - {fileID: 11400000, guid: 5581ddecfcedf6b41bb0ef954cadf54f, type: 2}
-  depthInTree: 8
+  depthInTree: 5
   block: bio_cells
   treeX: -1
   treeY: -1
@@ -29,6 +29,7 @@ MonoBehaviour:
   requiredUpgrades: []
   costBaseCurrency: 240000000
   costPrestigeCurrency: 0
+  moneyCost: 0
   durationSeconds: 1170
   fieldCooldownMult: 1
   effects:

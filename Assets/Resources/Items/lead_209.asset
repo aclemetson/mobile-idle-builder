@@ -36,5 +36,8 @@ MonoBehaviour:
     element with a near-stable isotope.
   codexUnlocked: 0
   baseSellValue: 3850
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1.139
   escapesAsEntropy: 0

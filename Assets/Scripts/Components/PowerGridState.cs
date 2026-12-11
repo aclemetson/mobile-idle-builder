@@ -11,7 +11,7 @@ namespace MobileIdleBuilder
     {
         /// <summary>Total eV produced by all generators (sum of PowerNodeData.MaxEV).</summary>
         public float Supply;
-        /// <summary>Total eV demanded by all connected consumers (after manager PowerDiscount).</summary>
+        /// <summary>Total eV demanded by all connected consumers.</summary>
         public float Draw;
         /// <summary>The lowest grid's Supply/Draw ratio (each grid throttles its own consumers, #831); 1 when every grid has enough.</summary>
         public float Ratio;

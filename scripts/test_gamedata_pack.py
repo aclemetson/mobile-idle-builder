@@ -25,7 +25,7 @@ BASE = {
     "buildings": [{"id": "harvester", "entropy_cost": 100, "base_output_ev": 0.0,
                    "upgrade_levels": [{"level": 2, "cost_base_currency": 500, "output_rate": 2.0},
                                       {"level": 3, "cost_base_currency": 2000, "output_rate": 4.0}]}],
-    "managers": [{"id": "mgr", "star_costs": [0, 20, 40]}],
+    "sites": [{"id": "site_a", "unlock_cost": 100}],
     "megastructure": {"id": "dyson", "stages": [{"id": "s1", "costs": [{"item": "node", "quantity": 10}],
                                                  "reward_value": 0.1}]},
     "dialogues": [{"id": "intro", "text": "Hello"}],
@@ -72,7 +72,7 @@ class DiffTests(unittest.TestCase):
             b=lambda d: d["recipes"][0]["inputs"][0].update(quantity=3),
             c=lambda d: d["buildings"][0]["upgrade_levels"][1].update(cost_base_currency=2500),
             e=lambda d: d["game_config"].update(prestige_base_value=6000),
-            f=lambda d: d["managers"][0]["star_costs"].__setitem__(2, 50),
+            f=lambda d: d["sites"][0].update(unlock_cost=150),
             g=lambda d: d["megastructure"]["stages"][0]["costs"][0].update(quantity=12),
         )
         changes, errors, _ = self.diff(new)
@@ -83,7 +83,7 @@ class DiffTests(unittest.TestCase):
             ("recipes", "proton", "inputs[up_quark].quantity"): 3,
             ("buildings", "harvester", "upgrade_levels[3].cost_base_currency"): 2500,
             ("game_config", None, "prestige_base_value"): 6000,
-            ("managers", "mgr", "star_costs[2]"): 50,
+            ("sites", "site_a", "unlock_cost"): 150,
             ("megastructure", None, "stages[s1].costs[node].quantity"): 12,
         })
 

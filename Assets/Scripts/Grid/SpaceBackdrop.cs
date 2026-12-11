@@ -6,7 +6,9 @@ namespace MobileIdleBuilder
     /// Animated procedural sky behind the map, chosen per world through <see cref="WorldTheme.backdrop"/>:
     /// <c>"space"</c> (Physics: stars, nebulae, galaxies, a lensing black hole, shooting stars, drawn by
     /// <c>MobileIdleBuilder/SpaceSky</c>), <c>"chemistry"</c> (a primordial-Earth storm over a cloud sea,
-    /// <c>MobileIdleBuilder/ChemSky</c>) or <c>"biology"</c> (deep water, <c>MobileIdleBuilder/BioSky</c>). See <see cref="Skies"/>.
+    /// <c>MobileIdleBuilder/ChemSky</c>), <c>"biology"</c> (deep water, <c>MobileIdleBuilder/BioSky</c>) or <c>"quarry"</c>
+    /// (Engineering: a red iron pit floor ringed by drawn hills and mountains, <c>MobileIdleBuilder/QuarrySky</c>, which
+    /// traces from the real camera against the grid bounds given to <see cref="SetPit"/>). See <see cref="Skies"/>.
     /// <para>
     /// <see cref="Apply"/> is called by <see cref="GridRenderer.ApplyWorldTheme"/>, which adds this component to
     /// the camera on first use, so nothing is wired in the scene. An empty or unknown backdrop value turns it
@@ -25,6 +27,8 @@ namespace MobileIdleBuilder
         public const string ChemistryShaderName = "MobileIdleBuilder/ChemSky";
         public const string BiologyBackdropId = "biology";
         public const string BiologyShaderName = "MobileIdleBuilder/BioSky";
+        public const string QuarryBackdropId = "quarry";
+        public const string QuarryShaderName = "MobileIdleBuilder/QuarrySky";
 
         /// <summary>
         /// Backdrop id to skybox shader. Every shader here must be in Always Included Shaders
@@ -36,6 +40,7 @@ namespace MobileIdleBuilder
                 { BackdropId,          ShaderName },
                 { ChemistryBackdropId, ChemistryShaderName },
                 { BiologyBackdropId,   BiologyShaderName },
+                { QuarryBackdropId,    QuarryShaderName },
             };
 
         static readonly int SkyTimeId = Shader.PropertyToID("_SkyTime");
@@ -81,6 +86,23 @@ namespace MobileIdleBuilder
             cam.clearFlags      = CameraClearFlags.SolidColor;
             cam.backgroundColor = theme.backgroundColor;
             return false;
+        }
+
+        static readonly int PitCenterId = Shader.PropertyToID("_PitCenter");
+        static readonly int PitHalfId   = Shader.PropertyToID("_PitHalf");
+
+        /// <summary>Extra floor around the grid before the quarry's first bench (world units).</summary>
+        public const float PitMargin = 3f;
+
+        /// <summary>
+        /// Tells the quarry sky where the map is: it traces a pit around these bounds from the real camera (the other
+        /// skies ignore them). <paramref name="center"/> and <paramref name="halfSize"/> are the grid's xz centre and
+        /// half extents in world units; the pit floor reaches <see cref="PitMargin"/> past them.
+        /// </summary>
+        public static void SetPit(Vector2 center, Vector2 halfSize)
+        {
+            Shader.SetGlobalVector(PitCenterId, new Vector4(center.x, center.y, 0f, 0f));
+            Shader.SetGlobalVector(PitHalfId,   new Vector4(halfSize.x + PitMargin, halfSize.y + PitMargin, 0f, 0f));
         }
 
         /// <summary>The theme's backdrop id when it names a known sky (trimmed, case-insensitive), else null.</summary>

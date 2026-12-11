@@ -172,7 +172,35 @@ namespace MobileIdleBuilder
             _contrib[itemId] = GetContributed(itemId) + qty;
 
             bool completed = TryCompleteStage(stage);
+            Settle(stage, completed);
+            return qty;
+        }
 
+        /// <summary>
+        /// C11d: completes the current stage from the crew world's parts (no inventory). The crew has hauled every part to the megastructure
+        /// site and its builders have put the stage up, so this fills the stage's bill and goes through the same
+        /// <see cref="TryCompleteStage"/> and <see cref="Settle"/> as an inventory contribution: the reward, the save, the achievements
+        /// (they read <c>megastructureStage</c> from the save), the event, the telemetry and the panel all behave as today. Used by the crew world only
+        /// (<see cref="CrewService"/> consumes the parts at the site itself). Returns false when there is no stage to complete.
+        /// </summary>
+        public bool CompleteStageFromCrew()
+        {
+            var stage = CurrentStage;
+            if (stage?.costItems == null) return false;
+            for (int i = 0; i < stage.costItems.Length; i++)
+            {
+                if (stage.costItems[i] == null) continue;
+                int need = (i < stage.costQuantities.Length) ? stage.costQuantities[i] : 0;
+                _contrib[stage.costItems[i].itemId] = Mathf.Max(GetContributed(stage.costItems[i].itemId), need);
+            }
+            bool completed = TryCompleteStage(stage);
+            Settle(stage, completed);
+            return completed;
+        }
+
+        // The tail every way of finishing a contribution shares: the save, the panel and, for a finished stage, the sound, the event and the telemetry.
+        private void Settle(MegastructureStage stage, bool completed)
+        {
             FlushToSave(SaveManager.Instance?.Current);
             SaveManager.Instance?.SaveLocal();
             OnChanged?.Invoke();
@@ -182,7 +210,6 @@ namespace MobileIdleBuilder
                 OnStageCompleted?.Invoke(stage);
                 TelemetryService.Instance?.RecordMegastructureStage(SaveManager.Instance?.Current?.megastructureStage ?? 0);
             }
-            return qty;
         }
 
         private bool TryCompleteStage(MegastructureStage stage)

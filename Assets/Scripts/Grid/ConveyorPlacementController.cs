@@ -161,6 +161,7 @@ namespace MobileIdleBuilder
         public void BeginConveyorMode()
         {
             if (IsPlacing) return;
+            if (CrewBeltRules.Refused) { Toast(CrewBeltRules.Message); return; }   // C4b: workers carry everything in the crew world
             ResetAll();
             _toastLimiter.Reset();
             IsPlacing = true;

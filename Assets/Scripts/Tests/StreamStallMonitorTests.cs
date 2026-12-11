@@ -69,7 +69,7 @@ namespace MobileIdleBuilder.Tests
             _em    = _world.EntityManager;
             var sim = _world.CreateSystemManaged<SimulationSystemGroup>();
             sim.AddSystemToUpdateList(_world.CreateSystemManaged<StreamStallMonitor>());
-            sim.SortSystems();
+            TestSystemOrder.Apply(sim, typeof(StreamStallMonitor));
         }
 
         [TearDown]

@@ -11,6 +11,14 @@ namespace MobileIdleBuilder.Editor
     // ─────────────────────────────────────────────────────────────────────────
 
     [Serializable]
+    internal class CrewRoleJson
+    {
+        public string id       = "";
+        public float  salary   = 0f;
+        public bool   hireable = false;
+    }
+
+    [Serializable]
     internal class GameDataJson
     {
         public GameConfigJson            game_config     = new();
@@ -23,7 +31,6 @@ namespace MobileIdleBuilder.Editor
         public List<FieldJson>           fields          = new();
         public List<SiteJson>            sites           = new();
         public List<WorldJson>           worlds          = new();
-        public List<ManagerJson>         managers        = new();
         public List<DialogueJson>        dialogues       = new();
         public List<DailyRewardJson>     daily_rewards   = new();
         public List<TutorialStepJson>    tutorial_steps  = new();
@@ -32,6 +39,7 @@ namespace MobileIdleBuilder.Editor
         public WorldTasksJson            world_tasks     = new();
         public List<WorldTasksJson>      more_world_tasks = new();  // the other worlds' delivery tasks (2026-11-23)
         public List<CycleJson>           cycles          = new();   // closed reaction cycles (feature-chem-cycles.md)
+        public List<CrewRoleJson>        crew_roles      = new();   // crew roles: salary and whether hireable (C2c)
 
         /// <summary>Ensures no list field is null after deserialization.</summary>
         public void Initialize()
@@ -45,7 +53,6 @@ namespace MobileIdleBuilder.Editor
             fields          ??= new List<FieldJson>();
             sites           ??= new List<SiteJson>();
             worlds          ??= new List<WorldJson>();
-            managers        ??= new List<ManagerJson>();
             dialogues       ??= new List<DialogueJson>();
             daily_rewards   ??= new List<DailyRewardJson>();
             tutorial_steps  ??= new List<TutorialStepJson>();
@@ -112,6 +119,63 @@ namespace MobileIdleBuilder.Editor
         public string api_base_url                       = "TODO";
         public long   starting_entropy                   = 0;
         public int    belt_items_per_tile                = 2;
+        // Crew world money ($), C2b (scripts/crew_money.py writes the derived values).
+        public float  crew_money_scale                   = 100000f;   // e per $
+        public float  crew_depth_bonus                   = 0.3f;      // +30% per chain step
+        public int    crew_seed_grant                    = 2000;      // $ once per run
+        public float  crew_prestige_conv                 = 3000f;     // e of net worth per $ of lifetime money
+        public float  crew_vein_price                    = 0.8f;      // base vein tap: share of money_value (C2d)
+        public float  crew_vein_cooldown                 = 30f;       // s between taps of one base vein in the crew world (C2d)
+        // Crew payroll (C2c): paydays, salaries growth, promotion, beds. The roles are the top-level crew_roles list.
+        public float  crew_payday_seconds                = 60f;
+        public float  crew_salary_growth                 = 1.25f;
+        public float  crew_promo_paydays                 = 10f;
+        public float  crew_promo_effect                  = 1f;
+        public int    crew_max_level                     = 5;
+        public int    crew_slots_per_building            = 2;
+        public int    crew_base_beds                     = 10;
+        public int    crew_beds_per_quarters             = 20;
+        public int    crew_cap                           = 100;
+        public float  crew_walk_speed                    = 0.4f;      // tiles/s a site worker walks (C4a)
+        public float  crew_haul_speed                    = 0.2f;      // tiles/s a transporter walks (C4b)
+        public float  crew_work_rate                     = 2f;        // site work per work unit on recipes and harvests (C10b, the sim's workRate)
+        public float  crew_walk_bonus_per_level          = 0.25f;     // walk speed a promoted transporter gains per level above 1 (C10a)
+        public int    crew_cart_capacity                 = 8;         // items a level-1 transporter carries per trip (C4b)
+        public int    crew_buffer_units                  = 5;         // stock the job board keeps at a consumer before the rest is sold (C4b)
+        // Trucks, orders and storage piles (C5a)
+        public float  crew_truck_turnaround              = 60f;       // s a truck is away before it returns with a new order
+        public int    crew_order_size                    = 20;        // items in one order
+        public int    crew_order_span                    = 2;         // orders ask for products within this many chain steps of the newest
+        public float  crew_load_rate                     = 0.5f;      // items/s a level-1 loader loads
+        public float  crew_order_premium                 = 0.1f;      // order pay: qty x money_value x (1 + this x chain depth)
+        public int    crew_loaders_per_bay               = 2;         // bays = min(4, 1 + loaders / this)
+        public int    crew_pile_capacity                 = 100;       // items a storage pile holds
+        // Research goods at the lab (C5b)
+        public float  crew_goods_share                   = 0.1f;      // a research's goods are worth this share of its money cost (at base value)
+        public float  crew_goods_start_at                = 0.2f;      // Auto lab mode: haul once money >= this x the research's money cost + 2 paydays
+        // Crew power (C6a)
+        public float  crew_ev_per_operator               = 200f;      // eV a level-1 operator makes at a plant that holds coal
+        public float  crew_draw_ev                       = 100f;      // eV a working power-class-1 crew building draws
+        public float  crew_draw_ev_electro               = 300f;      // class 2 (electrolysis)
+        public float  crew_draw_ev_antimatter            = 500f;      // class 3 (antimatter cell)
+        public float  crew_draw_ev_harvester             = 25f;       // a harvester while it mines (owner 2026-12-10)
+        public float  crew_draw_ev_dock                  = 50f;       // the truck dock while loading
+        public float  crew_draw_ev_lab                   = 50f;       // the lab while a crew research runs
+        public float  crew_draw_ev_quarters              = 10f;       // crew quarters, always
+        public float  crew_draw_level_share              = 0.5f;      // upgraded draw = 1 + this x (speed - 1)
+        public float  crew_hand_ratio                    = 0.5f;      // a harvester or the dock with no power works at this speed
+        public float  crew_coal_use                      = 0.3f;      // coal burned per 100 eV used, per minute
+        public int    crew_plant_slots                   = 3;         // operator slots of a coal power plant
+        public int    crew_plant_cost                    = 5000;      // $ for a plant past the free first one
+        public float  crew_build_work                    = 30f;       // builder-seconds a new crew building takes to put up (C6b)
+        public float  crew_wear_rate                     = 15f;       // condition % a built crew building loses an hour (C6c)
+        public float  crew_maintain_rate                 = 2f;        // condition % a level-1 builder on Maintain repairs a minute (C6c)
+        public float  crew_heat_seconds                  = 120f;      // seconds of heat a hot load picked up at a furnace starts with (C7)
+        public float  crew_supply_trip                   = 300f;      // seconds between Ecosystem supply trucks (C11c)
+        public int    crew_supply_batch                  = 10;        // Ecosystems one supply truck brings at most (C11c)
+        public float  crew_supply_price                  = 1f;        // x the Ecosystem's money_value per Ecosystem, charged on arrival (C11c)
+        public float  crew_stage_build_work              = 1800f;     // builder-seconds a Dyson Sphere stage takes once its parts are on site (C11d)
+        public int    crew_out_cap                       = 20;        // output stock a sphere-part maker stops at, plus the parts still needed (C11d)
         public float  building_purchase_multiplier_t1       = 1.5f;
         public float  building_purchase_multiplier_t2       = 1.4f;
         public float  building_purchase_multiplier_t3_plus  = 1.3f;
@@ -174,6 +238,7 @@ namespace MobileIdleBuilder.Editor
         public string[] prerequisites          = Array.Empty<string>();
         public int      depth_in_tree          = 0;
         public long     cost_base_currency     = 100;   // long: derived late-game research costs pass 2^31 (scripts/rebalance_curve.py)
+        public long     money_cost             = 0;     // $ in the crew world (scripts/crew_money.py)
         public int      cost_prestige_currency = 0;
         public int      duration_seconds       = 0;
         public float    field_cooldown_mult    = 1f;
@@ -232,6 +297,9 @@ namespace MobileIdleBuilder.Editor
         public int    particle_uses        = 0;
         public string codex_entry          = "";
         public float  base_sell_value      = 1f;
+        public float  money_value          = 0f;   // $ in the crew world (scripts/crew_money.py); 0 = not sold there
+        public int    crew_depth           = 0;    // chain depth in the crew world (scripts/crew_money.py); the truck order premium reads it
+        public bool   crew_hot             = false; // crew world (C7): leaves the Blast Furnace hot (scripts/crew_money.py)
         public float  isotope_sell_multiplier = 1f;
         public bool   escapes_as_entropy   = false;
     }
@@ -276,7 +344,10 @@ namespace MobileIdleBuilder.Editor
         public bool                       is_simplified       = false;
         public string                     simplification_note = "";
         public float                      heat                = 0f;   // entropy per craft wherever it runs (cycle steps)
-        public float                      loop_entropy        = 0f;   // entropy per craft on a complete cycle loop, instead of heat
+        public string                     crew_role           = "";   // crew world (C2c): the role that runs it (miner, smelter, forger)
+        public int                        crew_power          = 0;    // crew world (C6a): power class 0 none, 1 draw, 2 electro, 3 antimatter (scripts/crew_money.py)
+        public bool                       crew_hot_input      = false; // crew world (C7): the building only takes this recipe's inputs hot (scripts/crew_money.py)
+        public float                      loop_entropy       = 0f;   // entropy per craft on a complete cycle loop, instead of heat
 
         public void Initialize()
         {
@@ -383,6 +454,10 @@ namespace MobileIdleBuilder.Editor
         public string                 stack_effect               = null;   // ResearchEffectType that raises the stack
         public List<StackEfficiencyLevelJson> stack_efficiency_levels = null;
         public int                    entropy_cost               = 0;
+        public int                    money_cost                 = 0;      // $ in the crew world (scripts/crew_money.py)
+        public string                 crew_role                  = "";     // C5a: the role that staffs it when it has no recipe (the truck dock: loader)
+        public bool                   one_per_world              = false;  // C11d: only one may stand in its world (the megastructure site)
+        public bool                   base_only                  = false;  // C5a: a base building: placed from site data, not in the build menu, never moved or demolished
         public int                    base_max_output_items      = 0;
         public int                    base_max_input_items_per_slot = 0;
         public List<UpgradeLevelJson> upgrade_levels             = new();
@@ -454,12 +529,40 @@ namespace MobileIdleBuilder.Editor
         public bool                          retired         = false;   // SiteSO.retired
         public List<SiteFieldOverrideJson>   field_overrides = new();
         public List<SiteStartingBuildingJson> starting_buildings = new();   // placed once per run on first load
+        public List<SiteBaseFieldJson>        base_fields        = new();   // base ore veins (C2d), always present
+        public List<SiteBaseBuildingJson>     base_buildings     = new();   // base buildings (C5a): the truck dock, added when missing
+        public SiteCellJson                   crew_spawn         = new SiteCellJson { x = -1, y = -1 };   // C4a: -1 = none
 
         public void Initialize()
         {
             field_overrides    ??= new List<SiteFieldOverrideJson>();
             starting_buildings ??= new List<SiteStartingBuildingJson>();
+            base_fields        ??= new List<SiteBaseFieldJson>();
+            base_buildings     ??= new List<SiteBaseBuildingJson>();
         }
+    }
+
+    [Serializable]
+    internal class SiteCellJson
+    {
+        public int x = -1;
+        public int y = -1;
+    }
+
+    [Serializable]
+    internal class SiteBaseBuildingJson
+    {
+        public string building = "";   // BuildingSO id
+        public int    x;
+        public int    y;
+    }
+
+    [Serializable]
+    internal class SiteBaseFieldJson
+    {
+        public string field = "";   // FieldSO id
+        public int    x;
+        public int    y;
     }
 
     [Serializable]
@@ -498,20 +601,6 @@ namespace MobileIdleBuilder.Editor
             prereq_unlock_ids ??= new List<string>();
             site_ids          ??= new List<string>();
         }
-    }
-
-    [Serializable]
-    internal class ManagerJson
-    {
-        public string id                 = "";
-        public string display_name       = "";
-        public string description        = "";
-        public string bonus_type         = "";   // CraftSpeed | OutputQuantity | PowerDiscount
-        public float  bonus_value        = 1f;
-        public int    hire_cost_prestige = 0;
-        public string portrait_path      = "TODO";
-        public float[] star_bonus_values = null;  // effective bonus per star (index 0 == star 1 == bonus_value)
-        public int[]   star_costs        = null;  // ✦ cost to upgrade to each star (index 0 == 0)
     }
 
     [Serializable]
@@ -633,6 +722,8 @@ namespace MobileIdleBuilder.Editor
         public bool                   is_substep           = false;
         /// <summary>Entropy granted once when this step advances. 0 = none.</summary>
         public long                   reward_entropy       = 0;
+        /// <summary>Crew world: placements made while this step runs are construction sites (builders put them up). Default: instant.</summary>
+        public bool                   crew_sites           = false;
         public List<ItemCountReqJson> reward_items         = new();   // living worlds: stocked in the harvester that makes them
 
         public void Initialize()

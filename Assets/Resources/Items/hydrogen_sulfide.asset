@@ -35,5 +35,8 @@ MonoBehaviour:
   codexEntry: 'H2S: rotten-egg gas from the vents, the sulfur source for cysteine.'
   codexUnlocked: 0
   baseSellValue: 8310
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

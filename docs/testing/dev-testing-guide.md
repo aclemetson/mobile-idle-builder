@@ -108,7 +108,7 @@ every time the script runs (or `python scripts/prestige_plan.py --snapshots`).
   knowledge, sites and worlds match how far the earlier runs got; worlds the next run works in are open, delivery
   stages are done for open worlds. A world the earlier runs never worked in plays its tutorial on arrival.
 - `prestige snapshot 0` is a fresh game. Like `block load`, it saves the `visit return` point first (only the first
-  return point is kept) and keeps achievements, crystals, managers and settings.
+  return point is kept) and keeps achievements, crystals and settings.
 
 **Test plan:** `docs/testing/prestige-test-plan.html` lists the runs that break a wall, with the jump, upgrades, goal
 and time for each. `python scripts/prestige_test_plan.py` rebuilds it from the model. It's published as a Claude artifact

@@ -36,5 +36,8 @@ MonoBehaviour:
     Solvent, fuel, and a stepping stone to more complex organics."
   codexUnlocked: 0
   baseSellValue: 7810
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

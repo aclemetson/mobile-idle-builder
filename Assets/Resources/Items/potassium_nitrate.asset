@@ -35,5 +35,8 @@ MonoBehaviour:
   codexEntry: 'Potassium nitrate: a fertiliser, and the oxidiser in gunpowder.'
   codexUnlocked: 0
   baseSellValue: 11500
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

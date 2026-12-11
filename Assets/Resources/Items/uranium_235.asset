@@ -37,5 +37,8 @@ MonoBehaviour:
     byproducts.
   codexUnlocked: 0
   baseSellValue: 3420
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 2
   escapesAsEntropy: 0

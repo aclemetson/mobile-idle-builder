@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ResearchSO
   id: semiconductors
   displayName: Semiconductors
-  description: 'Semiconductors: Semiconductor Wafer, Aerogel.'
+  description: 'Semiconductors: Silicon Metal, Semiconductor Wafer, Aerogel.'
   icon: {fileID: 0}
   branch: 2
   prerequisites:
@@ -23,24 +23,30 @@ MonoBehaviour:
   block: metallurgy_advanced
   treeX: -1
   treeY: -1
-  requiredWorld: world_metallurgy
-  world: world_metallurgy
+  requiredWorld: world_engineering
+  world: world_engineering
   track: 0
   requiredUpgrades: []
   costBaseCurrency: 26000000000
   costPrestigeCurrency: 0
+  moneyCost: 260000
   durationSeconds: 2400
   fieldCooldownMult: 1
   effects: []
-  deliveries: []
+  deliveries:
+  - item: {fileID: 11400000, guid: 24398ca4d86eb704b8b607716a77000c, type: 2}
+    quantity: 15
   introDialogueId: 
   unlocksItems:
+  - {fileID: 11400000, guid: d6ce76d4b151ebb4380613cbbc11a559, type: 2}
   - {fileID: 11400000, guid: e1f450e49f29d4345adf780f9cd764d9, type: 2}
   - {fileID: 11400000, guid: 68bacbabcb8064e4ca18c105b0c9f292, type: 2}
   unlocksRecipes:
+  - {fileID: 11400000, guid: 215afc6a2e4be49498cf130ba1e57c5f, type: 2}
   - {fileID: 11400000, guid: f3d2af9a771e62d4e99c11cfa1eb8470, type: 2}
   - {fileID: 11400000, guid: 4928b1063bab4d343b8f81bcd14dd1f7, type: 2}
-  unlocksBuildings: []
+  unlocksBuildings:
+  - {fileID: 11400000, guid: 3d37cfea8bc37024187a6a3b7433a75e, type: 2}
   unlocksGridExpansion: 0
   unlocksResearch:
   - {fileID: 11400000, guid: 0350dd279371d6c42b78f4a0a4e9f284, type: 2}

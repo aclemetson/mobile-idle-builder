@@ -84,9 +84,7 @@ namespace MobileIdleBuilder
                 // Entropy row
                 if (_entropyLabel != null)
                 {
-                    _entropyLabel.text = result.EntropyEarned > 0
-                        ? Loc.Ui("◈ +{0} entropy", FormatLargeNumber(result.EntropyEarned))
-                        : "";
+                    _entropyLabel.text = EarningsText(result);
                     _entropyLabel.RemoveFromClassList("idle-return-nothing");
                     _entropyLabel.AddToClassList("idle-return-value");
                 }
@@ -94,6 +92,26 @@ namespace MobileIdleBuilder
 
             UpdateDoubleButton(result);
             _modal.RemoveFromClassList("hidden");
+        }
+
+        /// <summary>
+        /// The entropy line, and the crew world's money beside it ("+$12,345 while you were away", C9); either alone when only one was earned.
+        /// </summary>
+        internal static string EarningsText(IdleCollectionResult result)
+        {
+            var parts = new System.Collections.Generic.List<string>();
+            if (result.EntropyEarned > 0)
+                parts.Add(Loc.Ui("◈ +{0} entropy", FormatLargeNumber(result.EntropyEarned)));
+            if (result.MoneyEarned >= 1d)
+                parts.Add(Loc.Ui("+${0} while you were away", MoneyText(result.MoneyEarned)));
+            return string.Join("\n", parts);
+        }
+
+        /// <summary>Whole dollars with thousands separators ("12,345") up to a million, then the compact form ("1.23M").</summary>
+        internal static string MoneyText(double dollars)
+        {
+            long whole = (long)System.Math.Floor(System.Math.Max(0d, dollars));
+            return whole < 1_000_000L ? whole.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) : FormatLargeNumber(whole);
         }
 
         /// <summary>Shows the "double your offline earnings" ad button only when it can be watched and

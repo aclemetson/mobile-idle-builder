@@ -40,12 +40,12 @@ namespace MobileIdleBuilder.Tests
         {
             var save = new SaveData
             {
-                unlockedWorlds = new List<string> { WorldGate.Chemistry, WorldGate.Metallurgy },
+                unlockedWorlds = new List<string> { WorldGate.Chemistry, WorldGate.Engineering },
                 worldTaskStage = 5, prestigeCurrency = 900, prestigeCurrencySpent = 600,
                 permanentUpgrades = new List<string> { "assembly_line:3" }, megastructureStage = 2,
                 megastructureExpansion = 1, megastructureMaterial = 4,
             };
-            save.worldTaskSets.Add(new WorldTaskProgressData { worldId = WorldGate.Metallurgy, stage = 4 });
+            save.worldTaskSets.Add(new WorldTaskProgressData { worldId = WorldGate.Engineering, stage = 4 });
 
             long paid = AscensionRules.Apply(save);
 
@@ -75,18 +75,18 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void EngineeringWorld_UnlocksFromMetallurgyDeliveries_AndBuildsTheDysonNode()
+        public void EngineeringWorld_UnlocksFromBiologyDeliveries_AndBuildsTheDysonNode()
         {
             var tasks = Resources.LoadAll<WorldTaskSO>("WorldTaskSets").SingleOrDefault(t => t.worldId == WorldGate.Engineering);
             Assert.IsNotNull(tasks, "run Import Game Data");
-            Assert.AreEqual(WorldGate.Metallurgy, tasks.deliverIn);
+            Assert.AreEqual(WorldGate.Biology, tasks.deliverIn);
             var world = Resources.Load<WorldDatabaseSO>("WorldDatabase").allWorlds.Single(w => w != null && w.id == WorldGate.Engineering);
             Assert.IsTrue(world.unlockByTasks);
             Assert.IsNotNull(world.tutorialFlow);
-            var fab = Resources.Load<BuildingDatabaseSO>("BuildingDatabase").allBuildings.Single(b => b != null && b.id == "component_fabricator");
-            Assert.AreEqual(WorldGate.Engineering, fab.world);
-            Assert.IsFalse(fab.requiresPower);
-            CollectionAssert.Contains(fab.supportedRecipes.Select(r => r.outputItem.id).ToList(), "dyson_node");
+            var line = Resources.Load<BuildingDatabaseSO>("BuildingDatabase").allBuildings.Single(b => b != null && b.id == "assembly_line");
+            Assert.AreEqual(WorldGate.Engineering, line.world);
+            Assert.IsFalse(line.requiresPower);
+            CollectionAssert.Contains(line.supportedRecipes.Select(r => r.outputItem.id).ToList(), "dyson_node");
             var mega = Resources.Load<MegastructureSO>("Megastructure");
             Assert.AreEqual("dyson_engineering", mega?.requiredResearch, "the Dyson Sphere opens with Dyson Engineering");
         }

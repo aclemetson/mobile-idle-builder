@@ -36,5 +36,8 @@ MonoBehaviour:
     animal, plant and fungus is built from cells like this.
   codexUnlocked: 0
   baseSellValue: 14900000
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

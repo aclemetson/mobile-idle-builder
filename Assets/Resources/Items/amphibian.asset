@@ -36,5 +36,8 @@ MonoBehaviour:
     water to lay their eggs.
   codexUnlocked: 0
   baseSellValue: 221000000
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

@@ -36,5 +36,8 @@ MonoBehaviour:
     behind fertilizers, explosives, and etched metal.
   codexUnlocked: 0
   baseSellValue: 3550
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

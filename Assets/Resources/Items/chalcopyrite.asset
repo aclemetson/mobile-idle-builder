@@ -28,12 +28,15 @@ MonoBehaviour:
   halfLifeNote: 
   isFissile: 0
   isHarvested: 1
-  world: world_metallurgy
+  world: world_engineering
   fieldType: Ore
   isSecondaryParticle: 0
   particleUses: 0
   codexEntry: The most common copper ore.
   codexUnlocked: 0
   baseSellValue: 7360000
+  moneyValue: 73.6
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

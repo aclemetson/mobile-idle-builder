@@ -36,5 +36,8 @@ MonoBehaviour:
     essential for combustion and respiration. Makes up 21% of Earth's atmosphere.
   codexUnlocked: 0
   baseSellValue: 614
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

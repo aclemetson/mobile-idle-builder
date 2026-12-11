@@ -35,5 +35,8 @@ MonoBehaviour:
   codexEntry: 'A phosphate head and two fatty tails: it folds itself into membranes.'
   codexUnlocked: 0
   baseSellValue: 320000
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

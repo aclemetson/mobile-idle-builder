@@ -80,6 +80,10 @@ MonoBehaviour:
   fieldLayout: []
   world: world_physics
   entropyCost: 5000
+  moneyCost: 0
+  crewRole: 
+  baseOnly: 0
+  onePerWorld: 0
   baseMaxOutputItems: 30
   baseMaxInputItemsPerSlot: 30
   upgradeLevels:

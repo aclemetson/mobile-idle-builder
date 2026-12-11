@@ -51,6 +51,9 @@
             <ui:Label name="task-status-label" text="" class="research-status-label task-status-label" />
         </ui:VisualElement>
 
+        <!-- ═══ PAYDAY WHEEL (crew world, C2d): counts down to payday; flashes red on a short one ═══ -->
+        <MobileIdleBuilder.PaydayWheel name="payday-wheel" class="payday-wheel hidden" picking-mode="Ignore" />
+
         <!-- ═══ GRID AREA ═══ -->
         <ui:VisualElement name="grid-area" class="grid-area" picking-mode="Ignore" />
 
@@ -105,6 +108,10 @@
                     <MobileIdleBuilder.GlyphIcon icon="Evolution" class="drawer-tile__icon" />
                     <ui:Label text="Evolution" class="drawer-tile__caption" />
                 </ui:Button>
+                <ui:Button name="btn-crew" text="" class="drawer-nav-btn drawer-tile hidden">
+                    <MobileIdleBuilder.GlyphIcon icon="Managers" class="drawer-tile__icon" />
+                    <ui:Label text="Crew" class="drawer-tile__caption" />
+                </ui:Button>
                 <ui:Button name="btn-cyclotron" text="" class="drawer-nav-btn drawer-tile hidden">
                     <MobileIdleBuilder.GlyphIcon icon="Cyclotron" class="drawer-tile__icon" />
                     <ui:Label text="Cyclotron" class="drawer-tile__caption" />
@@ -112,10 +119,6 @@
                 <ui:Button name="btn-upgrades" text="" class="drawer-nav-btn drawer-tile drawer-nav-btn--prestige">
                     <MobileIdleBuilder.GlyphIcon icon="Upgrades" class="drawer-tile__icon" />
                     <ui:Label text="Upgrades" class="drawer-tile__caption" />
-                </ui:Button>
-                <ui:Button name="btn-managers" text="" class="drawer-nav-btn drawer-tile drawer-nav-btn--prestige">
-                    <MobileIdleBuilder.GlyphIcon icon="Managers" class="drawer-tile__icon" />
-                    <ui:Label text="Managers" class="drawer-tile__caption" />
                 </ui:Button>
                 <ui:Button name="btn-megastructure" text="" class="drawer-nav-btn drawer-tile drawer-nav-btn--prestige hidden">
                     <MobileIdleBuilder.GlyphIcon icon="Megastructure" class="drawer-tile__icon" />
@@ -219,7 +222,7 @@
                 <ui:Label text="Statistics" class="panel-title" />
                 <ui:Button name="btn-close-stats" text="" class="close-btn glyph-host"><MobileIdleBuilder.GlyphIcon icon="Close" /></ui:Button>
             </ui:VisualElement>
-            <ui:ScrollView name="stats-list" class="recipe-list"
+            <ui:ScrollView name="stats-list" class="recipe-list" mode="Vertical"
                            vertical-scroller-visibility="Auto"
                            horizontal-scroller-visibility="Hidden">
                 <ui:VisualElement class="upgrade-row">
@@ -261,6 +264,55 @@
             </ui:ScrollView>
         </ui:VisualElement>
 
+        <!-- ═══ CREW PANEL (the crew world, C2d; CrewPanelSubController) ═══ -->
+        <ui:VisualElement name="crew-panel" class="slide-panel hidden">
+            <ui:VisualElement name="panel-header" class="panel-header">
+                <ui:Label text="Crew" class="panel-title" />
+                <ui:Button name="btn-close-crew" text="" class="close-btn glyph-host"><MobileIdleBuilder.GlyphIcon icon="Close" /></ui:Button>
+            </ui:VisualElement>
+            <ui:VisualElement name="crew-header" class="crew-header">
+                <ui:VisualElement class="crew-stat">
+                    <ui:Label text="Money" class="crew-stat__caption" />
+                    <ui:Label name="crew-money" text="" class="crew-stat__value" />
+                </ui:VisualElement>
+                <ui:VisualElement class="crew-stat">
+                    <ui:Label text="Payroll" class="crew-stat__caption" />
+                    <ui:Label name="crew-payroll" text="" class="crew-stat__value" />
+                </ui:VisualElement>
+                <ui:VisualElement class="crew-stat">
+                    <ui:Label text="Net income" class="crew-stat__caption" />
+                    <ui:Label name="crew-net" text="" class="crew-stat__value" />
+                </ui:VisualElement>
+                <ui:VisualElement class="crew-stat">
+                    <ui:Label name="crew-beds-caption" text="Workers / beds" class="crew-stat__caption" />
+                    <ui:Label name="crew-beds" text="" class="crew-stat__value" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:Label name="crew-strike-banner" text="" class="crew-strike-banner hidden" />
+            <!-- C4c: views of the panel; the tab texts are set in code (Loc.Ui). Routes (menu rethink 2026-12-10): the
+                 transporters' From / To, moved out of the worker rows. The views sit in a menu-body like the Builder's
+                 (owner 2026-12-10): a rail on the left in landscape; crew-main holds the sub-tabs (built in code) and the lists. -->
+            <ui:VisualElement name="crew-body" class="menu-body">
+                <ui:VisualElement name="crew-tabs" class="crew-tabs">
+                    <ui:Button name="crew-tab-hire" text="" class="crew-tab crew-tab--on" />
+                    <ui:Button name="crew-tab-crew" text="" class="crew-tab" />
+                    <ui:Button name="crew-tab-jobs" text="" class="crew-tab" />
+                    <ui:Button name="crew-tab-routes" text="" class="crew-tab" />
+                </ui:VisualElement>
+                <ui:VisualElement name="crew-main" class="menu-body__main">
+                    <ui:ScrollView name="crew-list" class="recipe-list"
+                                   vertical-scroller-visibility="Auto"
+                                   horizontal-scroller-visibility="Hidden" />
+                    <ui:ScrollView name="crew-jobs-list" class="recipe-list hidden"
+                                   vertical-scroller-visibility="Auto"
+                                   horizontal-scroller-visibility="Hidden" />
+                    <ui:ScrollView name="crew-routes-list" class="recipe-list hidden"
+                                   vertical-scroller-visibility="Auto"
+                                   horizontal-scroller-visibility="Hidden" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
         <!-- ═══ EVOLUTION PANEL (Biology) ═══ -->
         <ui:VisualElement name="evolution-panel" class="slide-panel hidden">
             <ui:VisualElement name="panel-header" class="panel-header">
@@ -268,20 +320,6 @@
                 <ui:Button name="btn-close-evolution" text="" class="close-btn glyph-host"><MobileIdleBuilder.GlyphIcon icon="Close" /></ui:Button>
             </ui:VisualElement>
             <ui:ScrollView name="evolution-list" class="recipe-list"
-                           vertical-scroller-visibility="Auto"
-                           horizontal-scroller-visibility="Hidden" />
-        </ui:VisualElement>
-
-        <!-- ═══ MANAGERS PANEL ═══ -->
-        <ui:VisualElement name="managers-panel" class="slide-panel hidden">
-            <ui:VisualElement name="panel-header" class="panel-header">
-                <ui:Label text="Managers" class="panel-title" />
-                <ui:Button name="btn-close-managers" text="" class="close-btn glyph-host"><MobileIdleBuilder.GlyphIcon icon="Close" /></ui:Button>
-            </ui:VisualElement>
-            <ui:VisualElement name="managers-balance" class="prestige-shop-balance">
-                <ui:Label name="managers-currency" text="✦ 0" class="prestige-shop-currency-label" />
-            </ui:VisualElement>
-            <ui:ScrollView name="managers-list" class="recipe-list"
                            vertical-scroller-visibility="Auto"
                            horizontal-scroller-visibility="Hidden" />
         </ui:VisualElement>
@@ -433,7 +471,16 @@
                 <ui:Label text="Settings" class="panel-title" />
                 <ui:Button name="btn-close-settings" text="" class="close-btn glyph-host"><MobileIdleBuilder.GlyphIcon icon="Close" /></ui:Button>
             </ui:VisualElement>
-            <ui:ScrollView class="recipe-list"
+            <!-- Tabs (menu rethink 2026-12-10): one long list split four ways. Buttons and pages follow MenuTabs naming
+                 (settings-tab-{tab} / settings-page-{tab}) so TutorialPulseResolver can lead to a control on a hidden page;
+                 HUDSettingsSubController sets the labels and switches pages. Controls keep their names. -->
+            <ui:VisualElement name="settings-tabs" class="research-tabs menu-tabs">
+                <ui:Button name="settings-tab-general" text="General" class="research-tab research-tab--selected" />
+                <ui:Button name="settings-tab-audio" text="Audio" class="research-tab" />
+                <ui:Button name="settings-tab-accessibility" text="Accessibility" class="research-tab" />
+                <ui:Button name="settings-tab-account" text="Account" class="research-tab" />
+            </ui:VisualElement>
+            <ui:ScrollView name="settings-page-general" class="recipe-list tab-page"
                            vertical-scroller-visibility="Auto"
                            horizontal-scroller-visibility="Hidden">
                 <ui:Label name="settings-language-title" text="LANGUAGE" class="drawer-section-title" />
@@ -441,19 +488,6 @@
                     <ui:VisualElement name="settings-language-btns" class="settings-quality-btns" />
                 </ui:VisualElement>
                 <ui:Label name="settings-language-note" text="" class="settings-account" />
-                <ui:Label text="AUDIO" class="drawer-section-title" />
-                <ui:VisualElement class="settings-row">
-                    <ui:Label text="Master" class="settings-label" />
-                    <ui:Slider name="slider-master-volume" fill="true" low-value="0" high-value="1" value="1" class="settings-slider" />
-                </ui:VisualElement>
-                <ui:VisualElement class="settings-row">
-                    <ui:Label text="SFX" class="settings-label" />
-                    <ui:Slider name="slider-sfx-volume" fill="true" low-value="0" high-value="1" value="1" class="settings-slider" />
-                </ui:VisualElement>
-                <ui:VisualElement class="settings-row">
-                    <ui:Label text="Music" class="settings-label" />
-                    <ui:Slider name="slider-music-volume" fill="true" low-value="0" high-value="1" value="1" class="settings-slider" />
-                </ui:VisualElement>
                 <ui:Label text="GRAPHICS" class="drawer-section-title" />
                 <ui:VisualElement class="settings-row">
                     <ui:Label text="Quality" class="settings-label" />
@@ -481,7 +515,28 @@
                     <ui:Label text="Invert Tilt" class="settings-label" />
                     <ui:Toggle name="toggle-invert-tilt" value="false" class="settings-toggle" />
                 </ui:VisualElement>
-                <ui:Label text="ACCESSIBILITY" class="drawer-section-title" />
+                <ui:Label text="ABOUT" class="drawer-section-title" />
+                <ui:Label name="settings-version" text="" class="settings-version" />
+            </ui:ScrollView>
+            <ui:ScrollView name="settings-page-audio" class="recipe-list tab-page hidden"
+                           vertical-scroller-visibility="Auto"
+                           horizontal-scroller-visibility="Hidden">
+                <ui:VisualElement class="settings-row">
+                    <ui:Label text="Master" class="settings-label" />
+                    <ui:Slider name="slider-master-volume" fill="true" low-value="0" high-value="1" value="1" class="settings-slider" />
+                </ui:VisualElement>
+                <ui:VisualElement class="settings-row">
+                    <ui:Label text="SFX" class="settings-label" />
+                    <ui:Slider name="slider-sfx-volume" fill="true" low-value="0" high-value="1" value="1" class="settings-slider" />
+                </ui:VisualElement>
+                <ui:VisualElement class="settings-row">
+                    <ui:Label text="Music" class="settings-label" />
+                    <ui:Slider name="slider-music-volume" fill="true" low-value="0" high-value="1" value="1" class="settings-slider" />
+                </ui:VisualElement>
+            </ui:ScrollView>
+            <ui:ScrollView name="settings-page-accessibility" class="recipe-list tab-page hidden"
+                           vertical-scroller-visibility="Auto"
+                           horizontal-scroller-visibility="Hidden">
                 <ui:VisualElement class="settings-row">
                     <ui:Label text="Text Size" class="settings-label" />
                     <ui:VisualElement name="settings-text-size-btns" class="settings-quality-btns">
@@ -510,6 +565,10 @@
                     <ui:Toggle name="toggle-color-blind" value="false" class="settings-toggle" />
                 </ui:VisualElement>
                 <ui:Label text="Shows each item&apos;s symbol on belts and fields, and uses item colours that stay distinct with any colour blindness." class="settings-account" />
+            </ui:ScrollView>
+            <ui:ScrollView name="settings-page-account" class="recipe-list tab-page hidden"
+                           vertical-scroller-visibility="Auto"
+                           horizontal-scroller-visibility="Hidden">
                 <ui:Label text="ACCOUNT" class="drawer-section-title" />
                 <ui:Label name="settings-account" text="" class="settings-account" />
                 <ui:Button name="btn-player-name" text="Choose a player name" class="drawer-nav-btn" />
@@ -537,8 +596,6 @@
                 <ui:Button name="btn-send-feedback"  text="Send Feedback"  class="drawer-nav-btn" />
                 <ui:Button name="btn-discord"        text="Join our Discord" class="drawer-nav-btn hidden" />
                 <ui:Button name="btn-privacy-policy" text="Privacy Policy" class="drawer-nav-btn" />
-                <ui:Label text="ABOUT" class="drawer-section-title" />
-                <ui:Label name="settings-version" text="" class="settings-version" />
             </ui:ScrollView>
         </ui:VisualElement>
 
@@ -616,30 +673,45 @@
         <!-- ═══ BUILDING INSPECTOR (tap a placed building to open) ═══ -->
         <ui:VisualElement name="building-inspector-panel" class="output-selector hidden">
             <ui:VisualElement class="panel-header">
+                <!-- The On switch shares the name's line (2026-12-10), so the line under it (product, then condition / role /
+                     work) gets the card's full width instead of wrapping beside the switch. -->
                 <ui:VisualElement class="inspector-title-block">
-                    <ui:Label name="inspector-building-name" text="Building" class="panel-title" />
-                    <ui:Label name="inspector-building-subtitle" text="" class="inspector-subtitle hidden" />
+                    <ui:VisualElement class="inspector-title-row">
+                        <ui:Label name="inspector-building-name" text="Building" class="panel-title" />
+                        <ui:Toggle name="toggle-inspector-on" label="On" value="true" class="inspector-on-toggle confirm-prompt__checkbox" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="inspector-subline">
+                        <ui:Label name="inspector-building-subtitle" text="" class="inspector-subtitle hidden" />
+                        <ui:Label name="inspector-building-facts" text="" class="inspector-subtitle inspector-facts hidden" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:Toggle name="toggle-inspector-on" label="On" value="true" class="inspector-on-toggle confirm-prompt__checkbox" />
-                <ui:Button name="btn-inspector-info" text="" class="inspector-info-btn glyph-host"><MobileIdleBuilder.GlyphIcon icon="Info" /></ui:Button>
                 <ui:Button name="btn-close-inspector" text="" class="close-btn glyph-host"><MobileIdleBuilder.GlyphIcon icon="Close" /></ui:Button>
             </ui:VisualElement>
-            <ui:VisualElement name="inspector-static" class="inspector-static" />
-            <!-- The two lists stack in portrait and sit side by side in landscape (.inspector-lists, GameHUD.uss). -->
-            <ui:VisualElement name="inspector-lists" class="inspector-lists">
-                <ui:ScrollView name="inspector-recipes" class="inspector-scroll inspector-scroll--recipes"
-                               vertical-scroller-visibility="Auto"
-                               horizontal-scroller-visibility="Hidden" />
-                <ui:ScrollView name="inspector-upgrades" class="inspector-scroll inspector-scroll--upgrades"
-                               vertical-scroller-visibility="Auto"
-                               horizontal-scroller-visibility="Hidden" />
-            </ui:VisualElement>
-            <!-- Details behind the (i) button (HUDBuildingInspectorSubController): floats over the
-                 recipe/upgrade lists so opening it never moves them. Tap (i) or the card to close.
-                 Must stay the LAST child: UI Toolkit draws later siblings on top, so anywhere earlier
-                 the recipe buttons paint over it. Its top is set from the header's height in code. -->
-            <ui:VisualElement name="inspector-info-card" class="inspector-info-card hidden">
-                <ui:VisualElement name="inspector-info" class="inspector-info" />
+            <!-- The card's tabs (owner 2026-12-10, InspectorTabs): a strip across the top in portrait, a rail down the left in
+                 landscape (.inspector-body, GameHUD.uss). One pane per tab; HUDBuildingInspectorSubController shows the picked one
+                 and fills the bar. Each pane is a ScrollView so its buttons route through ListTapRouter. -->
+            <ui:VisualElement name="inspector-body" class="inspector-body">
+                <ui:VisualElement name="inspector-tabs" class="inspector-tabs" />
+                <ui:VisualElement name="inspector-panes" class="inspector-panes">
+                    <ui:ScrollView name="inspector-static" class="inspector-scroll inspector-pane inspector-static"
+                                   vertical-scroller-visibility="Auto"
+                                   horizontal-scroller-visibility="Hidden" />
+                    <ui:ScrollView name="inspector-recipes" class="inspector-scroll inspector-pane inspector-grid inspector-scroll--recipes"
+                                   vertical-scroller-visibility="Auto"
+                                   horizontal-scroller-visibility="Hidden" />
+                    <ui:ScrollView name="inspector-loop" class="inspector-scroll inspector-pane inspector-grid inspector-scroll--loop"
+                                   vertical-scroller-visibility="Auto"
+                                   horizontal-scroller-visibility="Hidden" />
+                    <ui:ScrollView name="inspector-crew" class="inspector-scroll inspector-pane inspector-scroll--crew"
+                                   vertical-scroller-visibility="Auto"
+                                   horizontal-scroller-visibility="Hidden" />
+                    <ui:ScrollView name="inspector-upgrades" class="inspector-scroll inspector-pane inspector-grid inspector-scroll--upgrades"
+                                   vertical-scroller-visibility="Auto"
+                                   horizontal-scroller-visibility="Hidden" />
+                    <ui:ScrollView name="inspector-info" class="inspector-scroll inspector-pane inspector-info"
+                                   vertical-scroller-visibility="Auto"
+                                   horizontal-scroller-visibility="Hidden" />
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
 
@@ -911,6 +983,22 @@
                     <ui:Button name="confirm-prompt__cancel" text="Cancel" class="craft-btn confirm-prompt__btn" />
                     <ui:Button name="confirm-prompt__alt" text="" class="craft-btn confirm-prompt__btn hidden" />
                     <ui:Button name="confirm-prompt__confirm" text="Remove" class="cancel-placement-btn confirm-prompt__btn" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- ═══ CREW ASSIGN PICKER (an empty crew slot's Assign; CrewAssignPicker.cs) ═══ -->
+        <ui:VisualElement name="crew-picker" class="idle-return-modal blocks-world-input hidden"
+                          style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 102;">
+            <ui:VisualElement name="crew-picker__backdrop" class="idle-return-backdrop" />
+            <ui:VisualElement class="idle-return-card crew-picker__card">
+                <ui:VisualElement class="panel-header">
+                    <ui:Label name="crew-picker__title" text="Assign" class="panel-title" />
+                </ui:VisualElement>
+                <ui:Label name="crew-picker__empty" text="" class="crew-hint crew-picker__empty hidden" />
+                <ui:ScrollView name="crew-picker__list" class="crew-picker__list" />
+                <ui:VisualElement class="confirm-prompt__buttons">
+                    <ui:Button name="crew-picker__cancel" text="Cancel" class="craft-btn confirm-prompt__btn" />
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>

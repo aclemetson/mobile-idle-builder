@@ -161,7 +161,7 @@ namespace MobileIdleBuilder.Tests
             var sim = _world.CreateSystemManaged<SimulationSystemGroup>();
             sim.AddSystemToUpdateList(_world.CreateSystemManaged<StorageSystem>());
             sim.AddSystemToUpdateList(_world.CreateSystem<ConveyorSystem>());
-            sim.SortSystems();
+            TestSystemOrder.Apply(sim, typeof(StorageSystem), typeof(ConveyorSystem));
         }
 
         [TearDown]

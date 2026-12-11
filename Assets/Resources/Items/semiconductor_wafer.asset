@@ -28,7 +28,7 @@ MonoBehaviour:
   halfLifeNote: 
   isFissile: 0
   isHarvested: 0
-  world: world_metallurgy
+  world: world_engineering
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
@@ -37,5 +37,8 @@ MonoBehaviour:
     in hydrogen atmosphere.
   codexUnlocked: 0
   baseSellValue: 203000000
+  moneyValue: 3430.7
+  crewDepth: 2
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

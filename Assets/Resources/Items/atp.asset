@@ -35,5 +35,8 @@ MonoBehaviour:
   codexEntry: 'Adenosine triphosphate: the energy currency of every living cell.'
   codexUnlocked: 0
   baseSellValue: 357000
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

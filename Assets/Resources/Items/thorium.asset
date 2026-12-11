@@ -38,5 +38,8 @@ MonoBehaviour:
     which decays into Protactinium.'
   codexUnlocked: 0
   baseSellValue: 2560
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

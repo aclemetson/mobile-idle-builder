@@ -163,6 +163,7 @@ namespace MobileIdleBuilder
             }
             if (dataChanged) TelemetryService.Instance?.RecordGameUpdateNotice(FeatureFlags.GameDataVersion);
             MaybeShowBroadcast(notice, save);
+            MaybeShowManagerRefund(notice, save);
 
             if (save == null || (whatsNew == WhatsNew.Decision.Hide && !dataChanged)) return;
             if (whatsNew != WhatsNew.Decision.Hide) save.lastSeenWhatsNewHash = WhatsNew.Hash(notes);
@@ -213,6 +214,30 @@ namespace MobileIdleBuilder
                             SaveManager.Instance.SaveLocal();
                         });
             TelemetryService.Instance?.RecordBroadcastShown(seenId);
+        }
+
+        bool _refundQueued;   // queued this session: not again while it waits for OK
+
+        /// <summary>
+        /// Managers retired (C1): one card telling the player how much ✦ came back. Cleared on OK, so closing the
+        /// app first shows it again next launch. The telemetry event is sent on OK too, so it counts each save once.
+        /// </summary>
+        void MaybeShowManagerRefund(GameUpdateNoticeSubController notice, SaveData save)
+        {
+            long refund = save?.managerRefundPending ?? 0;
+            if (notice == null || refund <= 0 || _refundQueued) return;
+            _refundQueued = true;
+            notice.Show(Loc.Ui("Managers have retired"),
+                        Loc.Ui("Managers are gone from every world. All {0} ✦ you spent on them is back to spend in the prestige shop.",
+                               refund.ToString("N0")),
+                        onDismiss: () =>
+                        {
+                            var current = SaveManager.Instance?.Current;
+                            if (current == null) return;
+                            TelemetryService.Instance?.RecordManagersRefunded(current.managerRefundPending);
+                            current.managerRefundPending = 0;
+                            SaveManager.Instance.SaveLocal();
+                        });
         }
     }
 }

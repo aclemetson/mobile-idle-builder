@@ -289,6 +289,9 @@ namespace MobileIdleBuilder.PlayModeTests
             };
 
             var simGroup = _testWorld.CreateSystemManaged<SimulationSystemGroup>();
+            // TutorialSystem orders itself after ProductionSystem; without it in the group Entities logs
+            // "Ignoring invalid [UpdateAfter]". It needs buildings to run, so it does nothing here.
+            simGroup.AddSystemToUpdateList(_testWorld.CreateSystem<ProductionSystem>());
             simGroup.AddSystemToUpdateList(_testWorld.CreateSystem<TutorialSystem>());
             simGroup.SortSystems();
 

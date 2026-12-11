@@ -105,6 +105,7 @@ namespace MobileIdleBuilder
             convEntities.Dispose();
 
             FindAnyObjectByType<FieldGenerator>()?.ClearAllFields();
+            Crew.CrewNavHost.Resync(_em);   // the map has no buildings (but a kept Demon) now (C4a)
         }
 
         /// <summary>
@@ -148,6 +149,18 @@ namespace MobileIdleBuilder
             building != null && !building.IsFixedSink;
 
         /// <summary>
+        /// The catalogue entry for a saved building id. An id the database no longer has (the Materials Forge, split into
+        /// six buildings in C3) is skipped with one warning: no entity, no occupancy, no exception.
+        /// </summary>
+        internal static bool TryFindEntry(Dictionary<int, BuildingPlacementController.BuildingEntry> lookup, int buildingId,
+                                          out BuildingPlacementController.BuildingEntry entry)
+        {
+            if (lookup.TryGetValue(buildingId, out entry)) return true;
+            GameLogger.Warning($"[GridSaveService] buildingId {buildingId} not in availableBuildings — skipped.");
+            return false;
+        }
+
+        /// <summary>
         /// A saved building that no longer fits anywhere near its old anchor (its footprint grew) is
         /// dropped and its placement cost returned, so the player loses nothing. Every LoadGrid caller
         /// runs after ECSLoadBridge.ApplyLoadedSave has copied the currency into ECS (SaveApplied is only
@@ -156,6 +169,17 @@ namespace MobileIdleBuilder
         /// </summary>
         private void RefundUnplaceable(SaveData save, BuildingSO building, Vector2Int anchor)
         {
+            // Crew world: the building was bought with money, so the refund is money (C2b).
+            if (_ecsReady && MoneyWallet.IsLive(_em))
+            {
+                long dollars = MoneyWallet.PlacementMoney(building);
+                GameLogger.Warning($"[GridSaveService] {building.id} at ({anchor.x},{anchor.y}) no longer fits; removed and refunded ${dollars}.");
+                if (save?.currentRun != null) save.currentRun.money += dollars;
+                using var mq = MoneyWallet.CreateQuery(_em);
+                MoneyWallet.Refund(mq, dollars);
+                return;
+            }
+
             long refund = building.entropyCost;
             GameLogger.Warning($"[GridSaveService] {building.id} at ({anchor.x},{anchor.y}) no longer fits " +
                                $"its {building.footprint.x}x{building.footprint.y} footprint; removed and refunded {refund}e.");
@@ -288,6 +312,8 @@ namespace MobileIdleBuilder
                     bsd.storageTargets = StorageRules.Flatten(StorageSystem.ReadTargets(_em, e));
 
                 bsd.inputOff = _em.HasComponent<InputOff>(e);
+                bsd.buildWork = _em.HasComponent<UnderConstruction>(e) ? _em.GetComponentData<UnderConstruction>(e).WorkLeft : 0f;
+                bsd.crewWear  = _em.HasComponent<CrewCondition>(e) ? Mathf.Clamp(CrewWear.Full - _em.GetComponentData<CrewCondition>(e).Value, 0f, CrewWear.Full) : 0f;
 
                 grid.buildings.Add(bsd);
             }
@@ -415,6 +441,65 @@ namespace MobileIdleBuilder
             GameLogger.Info($"[GridSave] Placed {site.startingBuildings.Count} starting building(s) on '{site.id}'.");
         }
 
+        /// <summary>Adds the active site's base ore veins (SiteSO.baseFields, C2d) that the grid lacks (a save from before they existed, a first visit) and marks the ones present.</summary>
+        private void EnsureBaseFields(SaveData save)
+        {
+            if (save == null || !_ecsReady) return;
+            var sites = Resources.Load<SiteDatabaseSO>("SiteDatabase")?.allSites;
+            int idx   = save.currentRun?.activeSiteIndex ?? 0;
+            var site  = sites != null && idx >= 0 && idx < sites.Length ? sites[idx] : null;
+            FindAnyObjectByType<FieldGenerator>()?.EnsureBaseFields(site);
+            EnsureBaseBuildings(site);
+        }
+
+        /// <summary>
+        /// Adds the active site's base buildings (SiteSO.baseBuildings, C5a: the truck dock) that are missing: free, at their fixed
+        /// cell, on every grid load, so an old save gets its dock. One that stands anywhere already is left alone (it can't be moved).
+        /// </summary>
+        private void EnsureBaseBuildings(SiteSO site)
+        {
+            if (site?.baseBuildings == null || site.baseBuildings.Count == 0 || !_ecsReady) return;
+            var placer = FindAnyObjectByType<BuildingPlacer>();
+            var entries = placementController?.availableBuildings;
+            if (placer == null || entries == null) return;
+
+            var placedTypes = new HashSet<int>();
+            using (var q = _em.CreateEntityQuery(ComponentType.ReadOnly<BuildingData>()))
+            using (var all = q.ToComponentDataArray<BuildingData>(Unity.Collections.Allocator.Temp))
+                foreach (var b in all) placedTypes.Add(b.BuildingType);
+
+            BuildingSO Find(string id)
+            {
+                foreach (var e in entries) if (e.building != null && e.building.id == id) return e.building;
+                return null;
+            }
+
+            var missing = BaseBuildingRules.Missing(site.baseBuildings,
+                id => { var so = Find(id); return so != null && placedTypes.Contains(so.buildingId); },
+                bb =>
+                {
+                    var so = Find(bb.buildingId);
+                    if (so == null) return false;
+                    var fp = so.footprint;
+                    for (int dx = 0; dx < Mathf.Max(1, fp.x); dx++)
+                        for (int dy = 0; dy < Mathf.Max(1, fp.y); dy++)
+                            if (GridOccupancy.Instance != null && GridOccupancy.Instance.IsOccupied(bb.x + dx, bb.y + dy)) return false;
+                    return true;
+                });
+            int added = 0;
+            foreach (var m in missing)
+            {
+                var so = Find(m.BuildingId);
+                if (so != null && placer.PlaceBuilding(m.Cell.x, m.Cell.y, so, null)) added++;
+                else GameLogger.Warning($"[GridSave] Could not place base building '{m.BuildingId}' at ({m.Cell.x},{m.Cell.y}).");
+            }
+            if (added > 0)
+            {
+                FindAnyObjectByType<BuildingVisualizer>()?.Refresh();
+                GameLogger.Info($"[GridSave] Added {added} base building(s) on '{site.id}'.");
+            }
+        }
+
         /// <param name="prime">Make the site look like it kept running (belts, building inputs, part-done crafts) even
         /// with <paramref name="forceApply"/>: a world switch. The tutorial-skip path leaves it off and starts empty.</param>
         public void LoadGrid(bool forceApply = false, bool prime = false)
@@ -462,6 +547,8 @@ namespace MobileIdleBuilder
             if (!hasBuildings && !hasConveyors && !hasFields)
             {
                 PlaceStartingBuildings(save, grid);
+                EnsureBaseFields(save);
+                Crew.CrewNavHost.Resync(_em);   // C4a: the loaded map's obstacles
                 return;
             }
 
@@ -506,11 +593,8 @@ namespace MobileIdleBuilder
 
                 foreach (var bsd in grid.buildings)
                 {
-                    if (!buildingLookup.TryGetValue(bsd.buildingId, out var entry))
-                    {
-                        GameLogger.Warning($"[GridSaveService] buildingId {bsd.buildingId} not in availableBuildings — skipped.");
+                    if (!TryFindEntry(buildingLookup, bsd.buildingId, out var entry))
                         continue;
-                    }
 
                     if (!IsRestorable(entry.building))
                     {
@@ -558,15 +642,13 @@ namespace MobileIdleBuilder
                         keepOutput:   bsd.keepOutput,
                         inputOff:     bsd.inputOff,
                         stackHeight:  Mathf.Max(1, bsd.stackHeight),
-                        stackLevel:   Mathf.Max(1, bsd.stackLevel));
+                        stackLevel:   Mathf.Max(1, bsd.stackLevel),
+                        buildWork:    Mathf.Max(0f, bsd.buildWork),
+                        crewWear:     Mathf.Clamp(bsd.crewWear, 0f, CrewWear.Full));
                 }
             }
 
             buildingVisualizer?.Refresh();
-
-            // Re-bake manager bonuses onto the freshly re-placed building entities (the entities are
-            // brand new, so any CraftSpeed bonus was lost; OutputQuantity/PowerDiscount components too).
-            ManagerService.Instance?.ReapplyAllAssignments();
 
             // --- Restore conveyors ---
             if (hasConveyors && conveyorPlacer != null)
@@ -602,6 +684,7 @@ namespace MobileIdleBuilder
             var fieldGenerator = FindAnyObjectByType<FieldGenerator>();
             if (fieldGenerator != null && grid.fields?.Count > 0)
                 fieldGenerator.SpawnFromSave(grid.fields);
+            EnsureBaseFields(save);
 
             // --- Prime belts (continuous-motion illusion) ---
             // Re-seed restored chains with in-transit items so belts look like they never stopped
@@ -626,6 +709,7 @@ namespace MobileIdleBuilder
                 int primed = WorldPrimer.PrimeBuildings(_em, WorldPrimer.ByCell(_activeCraftRates), full);
                 GameLogger.Debug($"[Prime] {primed} building(s) started mid-craft.");
             }
+            Crew.CrewNavHost.Resync(_em);   // C4a: the loaded map's obstacles
         }
 
         // Steady-state crafts a second of each fed building on the active site, from the last snapshot (WorldPrimer).
@@ -721,7 +805,7 @@ namespace MobileIdleBuilder
 
         /// <summary>
         /// Rebuilds every other site's snapshot from its saved grid with today's multipliers (prestige, shop,
-        /// research, stars, managers), so a world the player is not in earns at what its layout makes now, not at
+        /// research, stars), so a world the player is not in earns at what its layout makes now, not at
         /// what it made when they left it. Retired and never-built sites have empty grids and stay empty. Returns
         /// how many were rebuilt.
         /// </summary>
@@ -828,7 +912,7 @@ namespace MobileIdleBuilder
             // No speed-burst factor here: the snapshot is the unboosted rate and OfflineCollectionService
             // weights the time away by how much of it the burst actually covered.
             // Megastructure global bonuses fold into the idle calc: speed onto the rate multiplier,
-            // output onto each source's output multiplier (alongside the per-building manager bonus).
+            // output onto each source's output multiplier.
             float megaSpeedMult  = 1f + (MegastructureService.Instance?.GetSpeedBonus()  ?? 0f);
             float megaOutputMult = 1f + (MegastructureService.Instance?.GetOutputBonus() ?? 0f);
             // Quantum Yield (prestige output) composes the same way it does live in ProductionSystem.
@@ -838,22 +922,19 @@ namespace MobileIdleBuilder
             megaOutputMult *= worldOutput;
             float speedMult = (save.prestigeSpeedMultiplier > 0f ? save.prestigeSpeedMultiplier : 1f) * megaSpeedMult * worldSpeed;
 
-            int activeSite = siteIndex;
-            float getManagerOutputMultiplier(BuildingSaveData bsd)
-            {
-                if (bsd?.position == null || bsd.position.Length < 2) return megaOutputMult;
-                int posKey = ManagerService.EncodePos(bsd.position[0], bsd.position[1]);
-                return (ManagerService.Instance?.GetIdleOutputMultiplierAt(activeSite, posKey) ?? 1f) * megaOutputMult;
-            }
+            float getOutputMultiplier(BuildingSaveData bsd) => megaOutputMult;
 
-            // A crafting building's own speed, as live BuildingData.ProductionSpeed: its speed level x a Craft Speed
-            // manager. Collectors read their level through CollectorIdleRate instead.
+            // A crafting building's own speed, as live BuildingData.ProductionSpeed: its speed level.
+            // Collectors read their level through CollectorIdleRate instead.
             float getCraftSpeed(BuildingSaveData bsd) => CraftIdleSpeed(
-                buildingLookup.TryGetValue(bsd.buildingId, out var ce) ? ce.building : null, bsd,
-                bsd?.position != null && bsd.position.Length >= 2
-                    ? ManagerService.Instance?.GetIdleCraftSpeedMultiplierAt(
-                          activeSite, ManagerService.EncodePos(bsd.position[0], bsd.position[1])) ?? 1f
-                    : 1f);
+                buildingLookup.TryGetValue(bsd.buildingId, out var ce) ? ce.building : null, bsd);
+
+            // The crew world earns money, not entropy (C9): transporters and trucks, no belts. Its snapshot carries money a second
+            // net of payroll and the offline wear, and no chains (CrewIdleAnalyzer).
+            if (WorldGate.IsCrewWorld(worldId))
+                return CrewIdleBuilder.Build(save, grid,
+                    id => buildingLookup.TryGetValue(id, out var ce) ? (ce.building, ce.defaultRecipe) : (null, null),
+                    speedMult, megaOutputMult, DateTime.UtcNow.ToString("O"));
 
             // Stream worlds (Chemistry) produce along ordered streams, not producer-to-consumer belts.
             if (world?.streamTransport == true)
@@ -874,7 +955,7 @@ namespace MobileIdleBuilder
                     speedMult,
                     DateTime.UtcNow.ToString("O"),
                     SurplusSale.CurrentFraction(),
-                    getManagerOutputMultiplier,
+                    getOutputMultiplier,
                     id => buildingLookup.TryGetValue(id, out var st) && st.building.isStorage,
                     getCraftSpeed, craftRates: craftRates);
             }
@@ -890,7 +971,7 @@ namespace MobileIdleBuilder
                     bsd => buildingLookup.TryGetValue(bsd.buildingId, out var fc)
                         ? CollectorIdleRate(fc.building, bsd) : 0f,
                     getItemSellValue, getRecipeInfo, speedMult, DateTime.UtcNow.ToString("O"),
-                    bsd => getManagerOutputMultiplier(bsd) * Evolution.EffectsFor(bsd.recipeId).Output,
+                    bsd => getOutputMultiplier(bsd) * Evolution.EffectsFor(bsd.recipeId).Output,
                     bsd => buildingLookup.TryGetValue(bsd.buildingId, out var en)
                         ? AtpOf(en.building, bsd) : 0f,
                     Evolution.IsLifeForm,
@@ -907,7 +988,7 @@ namespace MobileIdleBuilder
                 getItemSellValue,
                 speedMult,
                 DateTime.UtcNow.ToString("O"),
-                getManagerOutputMultiplier,
+                getOutputMultiplier,
                 getRecipeInfo,
                 SurplusSale.CurrentFraction(),
                 id => buildingLookup.TryGetValue(id, out var fe) && fe.building.isItemFilter,
@@ -950,9 +1031,9 @@ namespace MobileIdleBuilder
         /// </summary>
         /// <summary>
         /// A crafting building's speed for the snapshot: <see cref="BuildingSO.ProductionSpeedForLevel"/> at its level
-        /// (what BuildingPlacer sets live) times a Craft Speed manager's value.
+        /// (what BuildingPlacer sets live), scaled by its stack efficiency.
         /// </summary>
-        internal static float CraftIdleSpeed(BuildingSO building, BuildingSaveData bsd, float managerSpeed)
+        internal static float CraftIdleSpeed(BuildingSO building, BuildingSaveData bsd)
         {
             float level = BuildingSO.ProductionSpeedForLevel(building, bsd?.level ?? 1);
             // A stacked recipe (Physics lattice) crafts in StackRules.CraftTime live, not the listed time.
@@ -963,7 +1044,7 @@ namespace MobileIdleBuilder
                 float live = StackRules.CraftTime(recipe, building, Mathf.Max(1, bsd.stackLevel));
                 if (live > 0f) stack = recipe.baseCraftTime / live;
             }
-            return level * stack * (managerSpeed > 0f ? managerSpeed : 1f);
+            return level * stack;
         }
 
         internal static float CollectorIdleRate(BuildingSO building, BuildingSaveData bsd)

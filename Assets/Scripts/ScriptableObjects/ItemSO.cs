@@ -47,6 +47,10 @@ namespace MobileIdleBuilder
 
         [Header("Economy")]
         public float baseSellValue;
+        public float moneyValue;            // $ when the crew world's trucks and dock pay for it (scripts/crew_money.py); 0 = not priced
+        public int   crewDepth;             // chain depth in the crew world (scripts/crew_money.py): the truck order premium reads it
+        [Tooltip("Crew world (C7): leaves the Blast Furnace hot; a load picked up at a furnace carries heat (scripts/crew_money.py).")]
+        public bool  crewHot;
         public float isotopeSellMultiplier;
 
         /// <summary>

@@ -37,5 +37,8 @@ MonoBehaviour:
     connections.
   codexUnlocked: 0
   baseSellValue: 35800
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

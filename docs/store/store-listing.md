@@ -46,7 +46,7 @@ DISCOVER THE PERIODIC TABLE
 IDLE AND OFFLINE PROGRESS
 - Your factory keeps producing while the app is closed
 - Come back to collect, upgrade and expand
-- Hire managers and upgrade them to boost your buildings
+- Upgrade your buildings to craft faster and hold more
 
 PRESTIGE AND THE ENDGAME
 - Reset a run for permanent upgrades that make every next run faster
@@ -174,7 +174,7 @@ GO FROM PARTICLES TO LIFE
 
 PROGRESS WHILE YOU ARE AWAY
 - Your factory keeps producing while the app is closed
-- Hire managers and upgrade them to boost your buildings
+- Upgrade your buildings to craft faster and hold more
 - Prestige for permanent upgrades that make every next run faster
 
 COMPETE IN TOURNAMENTS

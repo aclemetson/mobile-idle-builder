@@ -82,19 +82,23 @@ namespace MobileIdleBuilder
                 generator.PlaceField(c.x, c.y, f);
 
             RecordPurchase(save, f.id);
-            AchievementService.Instance?.NotifyEntropySpent(price);
+            var live = World.DefaultGameObjectInjectionWorld;
+            bool paidMoney = live != null && live.IsCreated && MoneyWallet.IsLive(live.EntityManager);
+            if (!paidMoney) AchievementService.Instance?.NotifyEntropySpent(price);
             SaveManager.Instance.SaveLocal();
-            GameLogger.Info($"[FieldPurchaseService] Bought {f.id} x{cells.Count} for {price}e.");
+            GameLogger.Info($"[FieldPurchaseService] Bought {f.id} x{cells.Count} for {(paidMoney ? MoneyWallet.UpgradeMoney(price) + "$" : price + "e")}.");
             OnFieldPurchased?.Invoke(f);
             return true;
         }
 
+        /// <summary>Charges the price through <see cref="MoneyWallet.Spend"/>, which picks money in the crew world and entropy elsewhere.</summary>
         private static bool TrySpendEntropy(long amount)
         {
             var world = World.DefaultGameObjectInjectionWorld;
             if (world == null || !world.IsCreated) return false;
             using var query = world.EntityManager.CreateEntityQuery(ComponentType.ReadWrite<PlayerProgressData>());
-            return EntropyWallet.TrySpend(query, amount);
+            using var money = MoneyWallet.CreateQuery(world.EntityManager);
+            return MoneyWallet.Spend(query, money, amount);
         }
     }
 }

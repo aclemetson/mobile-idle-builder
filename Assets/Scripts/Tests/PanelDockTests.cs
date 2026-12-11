@@ -51,6 +51,24 @@ namespace MobileIdleBuilder.Tests
             Assert.IsNaN(DrawerSubController.CompassRightBeside(Portrait, panel));
         }
 
+        // 2026-12-10: portrait menus and the building card fill the screen under the top bar, and the compass sat on their tabs.
+        [Test]
+        public void Compass_Hides_UnderAFullScreenPortraitPanel()
+        {
+            var panel   = new Rect(0, 60, 540, 1060);
+            var compass = new Rect(540 - 16 - 48, 1120 * 0.25f, 48, 48);
+            Assert.IsNaN(DrawerSubController.CompassRightBeside(Portrait, panel), "no map beside it to move onto");
+            Assert.IsTrue(DrawerSubController.CompassCovered(panel, compass));
+        }
+
+        [Test]
+        public void Compass_Shows_WhenThePanelIsClearOfIt()
+        {
+            var compass = new Rect(540 - 16 - 48, 1120 * 0.25f, 48, 48);
+            Assert.IsFalse(DrawerSubController.CompassCovered(new Rect(0, 1120 * 0.5f, 540, 560), compass), "a low bottom sheet");
+            Assert.IsFalse(DrawerSubController.CompassCovered(Rect.zero, compass), "no panel");
+        }
+
         [Test]
         public void NoRoom_KeepsTheNormalPlace()
         {
@@ -78,6 +96,26 @@ namespace MobileIdleBuilder.Tests
         [TestCase(-300f, 2000f, 600f, -300f)] // in range: unchanged
         public void ResearchTree_ClampAxis(float offset, float content, float view, float expected)
             => Assert.AreEqual(expected, ResearchTreeView.ClampAxis(offset, content, view, 8f), 0.01f);
+
+        // ── Full-screen menus (owner 2026-12-10) ──
+
+        [Test]
+        public void AFullScreenMenu_HasNoMapToDockOn()
+        {
+            var panel = new Rect(0, 60, 540, 1060);
+            Assert.AreEqual(PanelDock.Side.None, PanelDock.For(Portrait, panel, 60, 200, 240).Where);
+            var side = new Rect(0, 60, 1170, 460);
+            Assert.AreEqual(PanelDock.Side.None, PanelDock.For(Landscape, side, 60, 200, 240).Where);
+        }
+
+        [Test]
+        public void TheMenu_StopsAboveTheTutorialDialogue()
+        {
+            // The dialogue's top at y=780 of 1120: the menu's bottom inset leaves a gap above it.
+            float inset = DrawerSubController.LiftAbove(1120f, 780f);
+            Assert.AreEqual(1120f - 780f + PanelDock.Gap, inset, 0.01f);
+            Assert.LessOrEqual(1120f - inset, 780f - PanelDock.Gap + 0.01f, "the menu's bottom edge is above the dialogue");
+        }
 
         [Test]
         public void Landscape_IsWiderThanTall()

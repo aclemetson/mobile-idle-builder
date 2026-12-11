@@ -36,5 +36,8 @@ MonoBehaviour:
     francium found in nature.
   codexUnlocked: 0
   baseSellValue: 3290
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1.148
   escapesAsEntropy: 0

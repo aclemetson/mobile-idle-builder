@@ -42,6 +42,9 @@ MonoBehaviour:
   evolveGenerations: 0
   stackOf: capture_vanadium
   minStack: 2
+  crewRole: 
+  crewPower: 0
+  crewHotInput: 0
   powerCostIsDynamic: 0
   fixedPowerCostEV: 115
   validBuildings:

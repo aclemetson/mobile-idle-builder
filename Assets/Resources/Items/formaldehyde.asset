@@ -35,5 +35,8 @@ MonoBehaviour:
   codexEntry: 'CH2O: the simplest aldehyde. Five of them can join into a sugar.'
   codexUnlocked: 0
   baseSellValue: 2100
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

@@ -53,7 +53,7 @@ namespace MobileIdleBuilder
                                   int speedLevel = 1, int storageLevel = 1, int inputLevel = 1,
                                   int[] portFilters = null, int stackSize = 1, int[] storageTargets = null,
                                   bool keepOutput = false, bool inputOff = false,
-                                  int stackHeight = 1, int stackLevel = 1)
+                                  int stackHeight = 1, int stackLevel = 1, float buildWork = 0f, float crewWear = 0f)
         {
             int fw = 1, fh = 1;
             var baseFootprint = new UnityEngine.Vector2Int(1, 1);
@@ -72,6 +72,8 @@ namespace MobileIdleBuilder
                 GameLogger.Develop($"[BuildingPlacer] Cells ({gridX},{gridY}) + {fw}x{fh} footprint are occupied.");
                 return false;
             }
+
+            Crew.CrewNavHost.SetFootprint(gridX, gridY, fw, fh, true);   // workers walk around it (C4a)
 
             bool hasPorts = building?.ports != null && building.ports.Length > 0;
 
@@ -251,6 +253,15 @@ namespace MobileIdleBuilder
 
             if (inputOff) _em.AddComponentData(entity, new InputOff());
 
+            // Crew world (C6b): a building the player places stands as a construction site until builders have put it up. buildWork 0 (every other
+            // world, base buildings, a load of an old save or a built one) places it built.
+            if (CrewBuild.IsSite(buildWork))
+                _em.AddComponentData(entity, new UnderConstruction { WorkLeft = buildWork, Total = CrewBuild.TotalFor(CrewConfig.Current, buildWork) });
+
+            // Crew world (C6c): a worn building is placed at the condition it was saved with. A new or as-new one gets its CrewCondition from CrewService.
+            if (crewWear > 0f && !CrewBuild.IsSite(buildWork))
+                _em.AddComponentData(entity, new CrewCondition { Value = Mathf.Clamp(CrewWear.Full - crewWear, 0f, CrewWear.Full) });
+
             if (hasPorts)
             {
                 var portBuf = _em.GetBuffer<PlacedPortData>(entity);
@@ -278,7 +289,7 @@ namespace MobileIdleBuilder
 
         /// <summary>
         /// Moves the placed building <paramref name="e"/> to (gridX, gridY) with a new rotation and flip,
-        /// keeping its entity (and so its items, progress, recipe, upgrades and manager). Swaps its grid
+        /// keeping its entity (and so its items, progress, recipe, upgrades). Swaps its grid
         /// occupancy from the old footprint to the new one; returns false, changing nothing, if the new
         /// footprint is taken by anything else. The caller redraws the building and belts.
         /// </summary>
@@ -314,6 +325,9 @@ namespace MobileIdleBuilder
             }
 
             BuildingMove.Apply(_em, e, building, gridX, gridY, rotation, flipped, outputDirection);
+            Crew.CrewNavHost.SetFootprint(old.x, old.y, ow, oh, false);   // workers walk around it (C4a): free the old cells first
+            Crew.CrewNavHost.SetFootprint(gridX, gridY, fp.x, fp.y, true);
+            CrewService.Instance?.OnBuildingMoved(old.x, old.y, gridX, gridY);   // its hauling priority follows it (C4c)
             GameLogger.Develop($"[BuildingPlacer] Moved '{building?.displayName ?? "Building"}' ({old.x},{old.y}) -> ({gridX},{gridY}) rotation={rotation} flipped={flipped}");
             return true;
         }

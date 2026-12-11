@@ -30,7 +30,7 @@ namespace MobileIdleBuilder.Tests
             var sim = _world.CreateSystemManaged<SimulationSystemGroup>();
             sim.AddSystemToUpdateList(_world.CreateSystem<StreamFlowSystem>());
             sim.AddSystemToUpdateList(_world.CreateSystem<ConveyorSystem>());
-            sim.SortSystems();
+            TestSystemOrder.Apply(sim, typeof(StreamFlowSystem), typeof(ConveyorSystem));
             BeltIntakeLog.Clear();
         }
 

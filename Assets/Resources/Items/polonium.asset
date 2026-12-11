@@ -37,5 +37,8 @@ MonoBehaviour:
     decay turns it into Lead.'
   codexUnlocked: 0
   baseSellValue: 3330
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

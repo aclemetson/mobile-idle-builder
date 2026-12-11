@@ -94,6 +94,9 @@ namespace MobileIdleBuilder
                     continue;
                 }
 
+                // Crew world (C6b): a construction site does nothing until builders have put it up.
+                if (SystemAPI.HasComponent<UnderConstruction>(entity)) { process.ValueRW.IsCrafting = false; continue; }
+
                 // ---- Power availability (proximity grid) ----
                 // Power consumers carry PowerStatus, written by PowerGridSystem earlier this frame.
                 // ThrottleRatio is 0 when disconnected (no generator in range), <1 during a brownout,
@@ -105,6 +108,10 @@ namespace MobileIdleBuilder
                 // draw the building got from the stream beside it, upstream first.
                 if (SystemAPI.HasComponent<StreamStatus>(entity))
                     powerRatio *= SystemAPI.GetComponent<StreamStatus>(entity).Ratio;
+                // Crew world (C6a): the share of full speed its power network gives it (CrewService writes it from CrewPower).
+                // 1 for a building that needs no power; 0 when it needs power and has no network, so it neither starts nor runs.
+                if (SystemAPI.HasComponent<CrewPowered>(entity))
+                    powerRatio *= SystemAPI.GetComponent<CrewPowered>(entity).Ratio;
 
                 // ---- Input availability check (drives InputsSatisfied flag for UI) ----
                 // Optional buffer (probed, not queried): entities built without it keep the old path.
@@ -161,9 +168,25 @@ namespace MobileIdleBuilder
                     continue;
                 }
 
+                // ---- Crew staffing (C2c): only crew-world buildings carry CrewStaff. No worker of the right role
+                // (WorkMult 0) = the building does not run; otherwise its speed is scaled by the workers' work units.
+                float crewMult = 1f;
+                if (SystemAPI.HasComponent<CrewStaff>(entity))
+                {
+                    crewMult = SystemAPI.GetComponent<CrewStaff>(entity).WorkMult;
+                    if (crewMult <= 0f) continue;
+                }
+                // Crew wear (C6c): below 50% condition the building slows (condition / 50), and at 0 it is broken and does not run.
+                if (SystemAPI.HasComponent<CrewCondition>(entity))
+                {
+                    float wear = CrewWear.Factor(SystemAPI.GetComponent<CrewCondition>(entity).Value);
+                    if (wear <= 0f) continue;
+                    crewMult *= wear;
+                }
+
                 // ---- Progress (scaled by available power; 0 stalls, <1 is a brownout) ----
                 float recipeMult = hasRecipeSpeed ? RecipeSpeedBonus.Lookup(recipeSpeed, process.ValueRO.RecipeID) : 1f;
-                process.ValueRW.Progress += deltaTime * building.ValueRO.ProductionSpeed * powerRatio * globalSpeedMult * recipeMult;
+                process.ValueRW.Progress += deltaTime * building.ValueRO.ProductionSpeed * powerRatio * globalSpeedMult * recipeMult * crewMult;
 
                 if (process.ValueRO.Progress < process.ValueRO.CraftTime) continue;
 
@@ -206,13 +229,9 @@ namespace MobileIdleBuilder
                                 SlotBufferUtils.RemoveFromInventory(ref inventory, inputs[i].ItemID, inputs[i].Quantity);
                         }
 
-                    // Deposit outputs to local output buffer. An OutputQuantity manager (if assigned)
-                    // multiplies the deposited amount; AppliedOutputMult is 1 for every other case.
-                    float outMult = SystemAPI.HasComponent<ManagerAssignmentData>(entity)
-                        ? SystemAPI.GetComponent<ManagerAssignmentData>(entity).AppliedOutputMult
-                        : 1f;
+                    // Deposit outputs to local output buffer, scaled by the global output bonuses.
+                    float outMult = globalOutputMult;
                     outMult *= geneOutput;
-                    outMult *= globalOutputMult; // global output bonuses compose on top of managers
                     // Whole crafts' worth to deposit; the leftover fraction carries to the next craft so a
                     // 1.1x bonus on a 1-item recipe pays out instead of flooring to nothing.
                     // A step on a complete cycle loop makes exactly one craft's items: extra items would add atoms

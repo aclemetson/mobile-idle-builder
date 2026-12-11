@@ -35,7 +35,7 @@ namespace MobileIdleBuilder.Tests
 
             var simGroup = _world.CreateSystemManaged<SimulationSystemGroup>();
             simGroup.AddSystemToUpdateList(_world.CreateSystem<ConveyorSystem>());
-            simGroup.SortSystems();
+            TestSystemOrder.Apply(simGroup, typeof(ConveyorSystem));
         }
 
         [TearDown]

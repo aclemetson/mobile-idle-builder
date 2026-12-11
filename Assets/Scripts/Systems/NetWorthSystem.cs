@@ -15,6 +15,7 @@ namespace MobileIdleBuilder
     ///          + entropy held (BaseCurrency)
     ///          + entropy spent (TotalEntropySpent: buildings, upgrades, research, unlocks, at the price paid)
     ///          + discounts (TotalEntropyDiscounted: list price minus price paid, so purchases count at full value)
+    ///          + crew world lifetime money x crew_prestige_conv (C2b)
     ///          + BaseNetWorth (dev-skip floor).
     /// Maxwell's Demon is left out of the stored value: it sells its input the frame it arrives.
     /// Prices come from <see cref="ItemValueTable"/>, so the system is Burst-compiled (#284).
@@ -56,8 +57,10 @@ namespace MobileIdleBuilder
                 for (int i = 0; i < buf.Length; i++) stored += Stored(prices, buf[i].ItemID, buf[i].Quantity);
 
             var progress = SystemAPI.GetSingleton<PlayerProgressData>();
+            // Crew world: lifetime money x e per $ (C2b). Money held and spent are not added again.
+            double crew = SystemAPI.TryGetSingleton<CrewMoney>(out var cm) ? CrewValue(cm.Lifetime, cm.NetWorthPerDollar) : 0d;
             double desired = Compute(inventory, stored, progress.BaseCurrency, progress.TotalEntropySpent,
-                                     progress.TotalEntropyDiscounted, progress.BaseNetWorth);
+                                     progress.TotalEntropyDiscounted, progress.BaseNetWorth, crew);
             if (progress.NetWorth == desired && progress.StoredItemValue == stored) return;
             progress.NetWorth        = desired;
             progress.StoredItemValue = stored;
@@ -76,9 +79,17 @@ namespace MobileIdleBuilder
         /// discounts on what was bought + dev-skip floor.
         /// </summary>
         internal static double Compute(double inventoryValue, double storedItemValue, long baseCurrency,
-                                       long totalEntropySpent, long totalEntropyDiscounted, double baseNetWorth)
+                                       long totalEntropySpent, long totalEntropyDiscounted, double baseNetWorth,
+                                       double crewMoneyValue = 0d)
             => inventoryValue + storedItemValue
              + (double)baseCurrency + (double)totalEntropySpent + (double)totalEntropyDiscounted
-             + baseNetWorth;
+             + baseNetWorth + crewMoneyValue;
+
+        /// <summary>
+        /// What the crew world's lifetime money adds to net worth: <c>lifetime x perDollar</c> (0 perDollar = the 3,000
+        /// default, game_config crew_prestige_conv). Lifetime already counts the money held and spent.
+        /// </summary>
+        internal static double CrewValue(double lifetimeMoney, float perDollar) =>
+            lifetimeMoney <= 0d ? 0d : lifetimeMoney * (perDollar > 0f ? perDollar : 3000f);
     }
 }

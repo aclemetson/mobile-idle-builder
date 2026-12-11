@@ -28,7 +28,7 @@ MonoBehaviour:
   halfLifeNote: 
   isFissile: 0
   isHarvested: 0
-  world: world_metallurgy
+  world: world_engineering
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
@@ -37,5 +37,8 @@ MonoBehaviour:
     reducing iron oxide with methane."
   codexUnlocked: 0
   baseSellValue: 82900000
+  moneyValue: 1821.313
+  crewDepth: 3
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

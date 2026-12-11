@@ -222,6 +222,23 @@ namespace MobileIdleBuilder
                     return; // advanced — OnStepChanged already ran
             }
 
+            // Crew world (C4b, C10a): a step waits on a state of the crew, not a click: crew_<role>_hired (that role is on the
+            // roster) or crew_first_sale (the run has earned money). Polled every frame, so a step whose event is already
+            // true when it starts advances at once.
+            var crewFlow = TutorialFlowSO.Current;
+            if (CrewService.Instance != null && crewFlow?.steps != null && state.CurrentStepIndex < crewFlow.steps.Length)
+            {
+                var crewCond = crewFlow.steps[state.CurrentStepIndex].advanceCondition;
+                if (crewCond != null && crewCond.type == ConditionType.UiEvent && CrewTutorial.IsCrewEvent(crewCond.uiEventId)
+                    && CrewTutorial.IsMet(crewCond.uiEventId, CrewService.Instance.Roster, CrewService.Instance.LifetimeMoney))
+                {
+                    int before = state.CurrentStepIndex;
+                    TryAdvanceOnUiEvent(crewCond.uiEventId);
+                    if (_tutorialQuery.GetSingleton<TutorialStateData>().CurrentStepIndex != before)
+                        return; // advanced: OnStepChanged already ran
+                }
+            }
+
             bool stepChanged = state.CurrentStepIndex != _lastStepIndex;
             if (stepChanged)
             {

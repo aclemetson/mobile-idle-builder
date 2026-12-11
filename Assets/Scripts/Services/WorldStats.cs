@@ -45,6 +45,26 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>
+        /// The crew world's layout income, in $ a second (owner 2026-12-10): the sites' saved <c>moneyPerSecond</c> (net of wages, what the
+        /// time away pays). Entropy chains pay nothing there, so <see cref="LayoutRate(SaveData, WorldDatabaseSO, SiteDatabaseSO, int)"/> is 0 for it.
+        /// </summary>
+        public static double LayoutMoneyRate(SaveData save, WorldDatabaseSO worlds, SiteDatabaseSO sites, int worldIndex)
+        {
+            if (save == null) return 0d;
+            var snaps = save.siteSnapshots;
+            if (snaps == null || snaps.Count == 0)
+            {
+                int active = save.currentRun?.activeWorldIndex ?? 0;
+                return active == worldIndex ? (save.idleSnapshot?.moneyPerSecond ?? 0d) : 0d;
+            }
+            double rate = 0d;
+            for (int i = 0; i < snaps.Count; i++)
+                if (snaps[i] != null && WorldLayout.WorldIndexForSiteIndex(worlds, sites, i) == worldIndex)
+                    rate += snaps[i].moneyPerSecond;
+            return rate;
+        }
+
+        /// <summary>
         /// The income a world tab shows: the live rate (<paramref name="live"/>) for the world the player is in, its
         /// layout's rate for any other.
         /// </summary>

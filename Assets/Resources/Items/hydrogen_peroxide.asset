@@ -35,5 +35,8 @@ MonoBehaviour:
   codexEntry: 'H2O2: an oxidiser cells make and destroy every second.'
   codexUnlocked: 0
   baseSellValue: 1400
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

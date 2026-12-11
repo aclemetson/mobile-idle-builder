@@ -36,10 +36,13 @@ MonoBehaviour:
   evolveGenerations: 0
   stackOf: 
   minStack: 1
+  crewRole: forger
+  crewPower: 1
+  crewHotInput: 0
   powerCostIsDynamic: 0
   fixedPowerCostEV: 0
   validBuildings:
-  - {fileID: 11400000, guid: 843d72e51b7c3cd45b63328eecb849aa, type: 2}
+  - {fileID: 11400000, guid: 881ebf6d5b4bd21408eb5d008ebb4704, type: 2}
   canCraftManually: 0
   knownFromStart: 0
   requiredResearch: {fileID: 11400000, guid: 80bc36f1f3afb7249a3774024bc40584, type: 2}
