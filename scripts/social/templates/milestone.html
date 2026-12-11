@@ -9,6 +9,10 @@
 .milestone .sub { max-width: 820px; }
 .milestone .cta { margin-top: 40px; display: inline-block; padding: 20px 40px; border-radius: 999px; border: 2px solid var(--accent); color: var(--accent); font-size: 32px; font-weight: 600; letter-spacing: .02em; }
 .milestone .foot { align-self: stretch; }
+/* Story: base.css keeps the right 150px clear of the TikTok/Reels buttons. This card is centred, so match it on the
+   left too, or the text sits left of the true centre. The kicker shrinks a little to stay on one line. */
+.story .card.milestone { left: 150px; }
+.story .milestone .kicker { font-size: 34px; letter-spacing: .16em; }
 </style></head>
 <body class="{{LOOK}} {{SIZE}}">
 <div class="backdrop" style="background-image:url('{{BACKDROP}}')"></div>

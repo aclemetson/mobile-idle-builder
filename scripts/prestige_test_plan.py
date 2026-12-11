@@ -96,8 +96,41 @@ def rows():
     return out
 
 
+def starts():
+    """What the feature checks start with, keyed "snap:<n>" (`prestige snapshot <n>`) and "block:<id>" (`block fresh`).
+
+    Both own the plan's levels for run n+1, bought out of the currency runs 1..n earned. A block starts at the snapshot
+    of the first run that reaches any of its research (BlockStartPresets.PlanSnapshot mirrors this); one off the curve
+    takes the nearest earlier block's, and a block the first run reaches is a fresh game with nothing bought.
+    """
+    curve, cfg = plan.load_curve()
+    rows_ = plan.simulate(curve, plan.input_rows(cfg))
+    data = json.load(open(plan.ROOT + "/Assets/Data/game_data.json", encoding="utf-8"))
+    src = (ROOT / "Assets/Scripts/Services/PersistentUpgradeService.cs").read_text(encoding="utf-8")
+    upgrade = dict(re.findall(r'new UpgradeDef\(\s*"(\w+)",\s*"([^"]+)"', src))
+    ids = [row[0] for row in curve]
+    idx = {rid: k + 1 for k, rid in enumerate(ids)}
+    out, spans, earned, reached = {}, [], 0, 0
+    for n, (target, *lv) in enumerate(plan.PLAN):
+        buy = [{"name": upgrade[uid], "level": lvl, "cost": sum(costs[:lvl])}
+               for (uid, _, costs), lvl in zip(plan.UPGRADES, lv[:-1]) if lvl]
+        out[f"snap:{n}"] = {"snapshot": n, "earned": earned, "buy": buy}
+        nxt = max(reached, idx[target])
+        spans.append(set(ids[reached:nxt]))     # what run n+1 researches first
+        earned += rows_[n]["stars"]
+        reached = nxt
+    prev = None
+    for b in sorted(data["research_blocks"], key=lambda b: b["order"]):
+        mine = {r["id"] for r in data["research"] if r.get("block") == b["id"]}
+        n = next((n for n, span in enumerate(spans) if span & mine), None)
+        n = prev if n is None else n
+        prev = n
+        out[f"block:{b['id']}"] = out[f"snap:{n}"] if n else {"snapshot": 0, "earned": 0, "buy": []}
+    return out
+
+
 if __name__ == "__main__":
-    page = {"generated": datetime.date.today().isoformat(), "runs": rows()}
+    page = {"generated": datetime.date.today().isoformat(), "runs": rows(), "starts": starts()}
     text = json.dumps(page, ensure_ascii=False).replace("<", "\\u003c")
     OUT.write_text(TEMPLATE.read_text(encoding="utf-8").replace("/*DATA*/null", text), encoding="utf-8", newline="\n")
     for r in page["runs"]:
