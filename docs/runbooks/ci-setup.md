@@ -197,6 +197,26 @@ step failed on this runner (`gzip: command not found`), so every PR test run col
 Edit and play mode tests run directly on the self-hosted runner via `scripts/test-local.ps1`.
 No license secrets needed — Unity is already activated on the machine.
 
+### GitHub-hosted fallback (when server-windows is offline)
+
+A `Pick test runner` job (ubuntu-latest) runs first. If no self-hosted runner with the `unity`
+label is online, the `Edit Mode Tests` job runs on `ubuntu-latest` instead: game-ci
+`unity-test-runner` in Docker, edit and play mode, activated with the same `UNITY_LICENSE`,
+`UNITY_EMAIL` and `UNITY_PASSWORD` secrets as the iOS lane, Library in `actions/cache`. It is the
+same job either way, so the required `Edit Mode Tests` check keeps its name. A cold hosted run
+imports the whole project, so expect it to be slower than the warm self-hosted run.
+
+- **One-time setup:** add a repo secret `RUNNER_STATUS_TOKEN`, a fine-grained personal access
+  token for this repository only with **Administration: Read-only** (reading runner status
+  needs it; `GITHUB_TOKEN` cannot). Without it the picker warns and uses the self-hosted
+  runner, as before.
+- **A runner that is online but busy** still gets the job (it queues). The fallback is only for
+  a runner that GitHub reports offline.
+- **Try the fallback on purpose:** `gh workflow run "PR Tests" --ref <branch> -f runner=github-hosted`
+  (`self-hosted` forces the other way; `auto` is the default).
+- **Re-run a PR that was stuck while the runner was down:** cancel the queued run and push or
+  re-run; the new run picks again.
+
 ### Self-Hosted Runner Approval Gate
 
 Because the runner executes PR code on a physical machine, `pr-tests.yml` requires an
