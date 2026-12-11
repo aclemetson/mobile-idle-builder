@@ -188,13 +188,12 @@ namespace MobileIdleBuilder.Tests
             try
             {
                 var cube = go.GetComponent<MeshFilter>().sharedMesh;
-                UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
+                // No ignoreFailingMessages: it hid "Destroy may not be called from edit mode" from this path.
                 Assert.IsFalse(go.AddComponent<CrewBuildingStructure>().Initialize(Entity.Null, BuildingStructureKind.None));
                 Assert.AreEqual(cube, go.GetComponent<MeshFilter>().sharedMesh);
             }
             finally
             {
-                UnityEngine.TestTools.LogAssert.ignoreFailingMessages = false;
                 Object.DestroyImmediate(go);
             }
         }

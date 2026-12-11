@@ -91,7 +91,7 @@ namespace MobileIdleBuilder
 
         void OnDestroy()
         {
-            if (_mat != null) Destroy(_mat);
+            if (_mat != null) { if (Application.isPlaying) Destroy(_mat); else DestroyImmediate(_mat); }   // edit mode (tests) refuses Destroy
         }
     }
 }
