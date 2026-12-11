@@ -2,10 +2,17 @@ name: PR Tests
 
 # A manual run (Actions > PR Tests > Run workflow, or `gh workflow run "PR Tests" --ref <branch>`)
 # tests the chosen branch. Only users with write access can dispatch, so it skips the approval gate.
+# Its `runner` input forces a runner (github-hosted tests the fallback while server-windows is up).
 on:
   pull_request:
     branches: [develop, main, 'release/**', 'integration/**']
   workflow_dispatch:
+    inputs:
+      runner:
+        description: Where the Unity tests run
+        type: choice
+        options: [auto, self-hosted, github-hosted]
+        default: auto
 
 concurrency:
   group: pr-tests-${{ github.event.pull_request.number || github.ref }}
@@ -30,19 +37,66 @@ jobs:
     steps:
       - run: echo "Approved by required reviewer to run on the self-hosted runner."
 
+  # Picks where the Unity tests run. The self-hosted runner (server-windows) is the default: warm Library,
+  # zero cloud minutes. When no self-hosted Unity runner is online, the tests fall back to a GitHub-hosted
+  # Ubuntu runner (game-ci, the same license secrets as the iOS lane) instead of queueing until it is back.
+  # Reading runner status needs RUNNER_STATUS_TOKEN (fine-grained PAT, this repo, Administration: read-only);
+  # GITHUB_TOKEN cannot. Without it, or if the API call fails, the self-hosted runner is used as before.
+  pick-runner:
+    name: Pick test runner
+    runs-on: ubuntu-latest
+    outputs:
+      hosted: ${{ steps.pick.outputs.hosted }}
+    steps:
+      - id: pick
+        env:
+          GH_TOKEN: ${{ secrets.RUNNER_STATUS_TOKEN }}
+          CHOICE: ${{ inputs.runner || 'auto' }}
+          REPO: ${{ github.repository }}
+        run: |
+          hosted=false
+          if [ "$CHOICE" = "github-hosted" ]; then
+            hosted=true
+          elif [ "$CHOICE" = "auto" ]; then
+            if [ -z "$GH_TOKEN" ]; then
+              echo "::warning::RUNNER_STATUS_TOKEN is not set: cannot see whether server-windows is online, so using it."
+            elif online=$(gh api "repos/$REPO/actions/runners" --jq '[.runners[] | select(.status == "online") | select([.labels[].name] | index("unity"))] | length'); then
+              echo "Self-hosted Unity runners online: $online"
+              if [ "$online" = "0" ]; then
+                hosted=true
+                echo "::notice::No self-hosted Unity runner is online: running the tests on a GitHub-hosted runner."
+              fi
+            else
+              echo "::warning::Could not read runner status: using the self-hosted runner."
+            fi
+          fi
+          echo "hosted=$hosted" >> "$GITHUB_OUTPUT"
+
   test:
     name: Edit Mode Tests
-    needs: [approval-gate]
+    needs: [approval-gate, pick-runner]
     # Same-repo only: never run untrusted fork code on the self-hosted runner.
     # Run once the gate is approved (success) or skipped for an owner PR;
     # always() is required so a skipped `needs` job does not skip this job.
+    # One job on either runner, so the required check keeps its name ("Edit Mode Tests").
     if: >-
       always() &&
+      needs.pick-runner.result == 'success' &&
       (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository) &&
       (needs.approval-gate.result == 'success' || needs.approval-gate.result == 'skipped')
-    runs-on: [self-hosted, windows, unity]
+    runs-on: ${{ fromJSON(needs.pick-runner.outputs.hosted == 'true' && '"ubuntu-latest"' || '["self-hosted", "windows", "unity"]') }}
+    timeout-minutes: 120
 
     steps:
+      # GitHub-hosted only: hosted Ubuntu has ~14 GB free, too little for the Unity image, the LFS checkout and
+      # the Library (same cleanup as release-ios.yml).
+      - name: Free disk space
+        if: runner.os == 'Linux'
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo docker image prune --all --force || true
+          df -h /
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           lfs: true
@@ -52,22 +106,45 @@ jobs:
       # every run cold-imported (~16 min). Same stash mechanism as the release builds, under its
       # own name so the editor-target test Library never thrashes the Android build stashes.
       - name: Restore Library
+        if: runner.os == 'Windows'
         shell: powershell
         run: powershell -ExecutionPolicy Bypass -File .\scripts\ci-library-stash.ps1 -Action Restore -Name tests
 
       - name: Run edit mode tests
+        if: runner.os == 'Windows'
         shell: powershell
         run: powershell -ExecutionPolicy Bypass -File .\scripts\test-local.ps1
 
       - name: Run play mode tests
+        if: runner.os == 'Windows'
         shell: powershell
         run: powershell -ExecutionPolicy Bypass -File .\scripts\test-local.ps1 -TestPlatform playmode
 
       # always(): a failed or cancelled run still leaves a usable Library for the next one.
       - name: Save Library
-        if: always()
+        if: always() && runner.os == 'Windows'
         shell: powershell
         run: powershell -ExecutionPolicy Bypass -File .\scripts\ci-library-stash.ps1 -Action Save -Name tests
+
+      # GitHub-hosted fallback: cached Library, then edit and play mode tests through game-ci in Docker.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: runner.os == 'Linux'
+        with:
+          path: Library
+          key: Library-tests-linux-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: Library-tests-linux-
+
+      - name: Run edit and play mode tests (GitHub-hosted)
+        if: runner.os == 'Linux'
+        uses: game-ci/unity-test-runner@fa6ced25861c16ef56187828c43f76d00df43a23 # v4.3.2
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 6000.3.6f1
+          testMode: all
+          artifactsPath: TestResults
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
