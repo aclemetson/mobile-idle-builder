@@ -203,7 +203,17 @@ RESEARCH_ORDER = ["base_metals", "roasting", "steelmaking", "electrolysis", "lig
 # nodes are paid by world 5 (Precision track, +10% output per level) and its research timers are 3600 s, not 2400 s.
 # "megastructure" is not a plan row: it reuses dyson_engineering's run (index 41) and goes on to build the 5 stages,
 # which today's plan does not model (no today baseline for the stages; Ascension is not in the plan either).
-TARGETS = {"electrolysis": 30, "superconductors": 31, "antimatter": 35, "gravitics": 37, "dyson_engineering": 41}
+TARGET_IDS = ("electrolysis", "superconductors", "antimatter", "gravitics", "dyson_engineering")
+
+
+def plan_targets(plan):
+    """Each target's first run in prestige_plan.PLAN (0-based), for targets the plan prestiges after."""
+    out = {}
+    for t in TARGET_IDS:
+        i = next((i for i, row in enumerate(plan) if row[0] == t), None)
+        if i is not None:
+            out[t] = i
+    return out
 MEGA = "megastructure"
 NEW_ITEM_FACTOR = 1.3
 
@@ -275,15 +285,15 @@ def today_baseline():
     curve, cfg = pp.load_curve()
     inputs = pp.input_rows(cfg)
     I = {it[0]: it[2] for it in inputs if it[1] is not None}
-    rows = pp.simulate(curve, inputs)
+    rows = pp.simulate(curve, inputs, model_only=True)
     idx = {row[0]: k for k, row in enumerate(curve)}
     out = {}
-    for target, run_i in TARGETS.items():
+    for target, run_i in plan_targets(pp.PLAN).items():
         tgt, *lv = pp.PLAN[run_i]
         assert tgt == target, (tgt, target)
         mgr, lv = lv[-1], list(lv[:-1])
         mr, ro, al, qy, echo, head, cap, rate, ign, fy, ne, sp, cat, gm, fh, pr = lv
-        N = mgr * (1 + 0.1 * al) * (1 + 0.1 * qy)
+        N = mgr * (1 + pp.SHOP_STEP * al) * (1 + pp.SHOP_STEP * qy)
         O = 1 - 0.05 * mr
         ro_f = 1 - 0.05 * ro
         world_f = {1: (1 + 0.15 * fy) * (1 + 0.1 * ne), 2: (1 + I["SpringEff"] * 0.2 * sp) * (1 + 0.15 * cat),
@@ -313,7 +323,7 @@ def today_baseline():
         met_stars = run["stars"] - stars(nw_other)
         out[target] = {
             "run": run_i + 1, "levels": dict(zip([u for u, _, _ in pp.UPGRADES], lv)), "managerMult": mgr,
-            "workMult": round((1 + 0.1 * al) * (1 + 0.1 * qy) * (1 + 0.15 * fh), 4),
+            "workMult": round((1 + pp.SHOP_STEP * al) * (1 + pp.SHOP_STEP * qy) * (1 + 0.15 * fh), 4),
             # Precision (+10% Engineering output per level) speeds the Engineering assemblies only (recipe flag "eng")
             "engMult": round(1 + 0.1 * pr, 4),
             "researchDiscount": O, "timerMult": ro_f, "echo": echo, "fh": fh, "pr": pr,
@@ -325,7 +335,8 @@ def today_baseline():
             "pBase": I["PBase"], "pScale": I["PScale"], "pWall": I["PWall"],
         }
     # The megastructure run: dyson_engineering's plan run, then the 5 stages (no today baseline for the stages)
-    out[MEGA] = dict(out["dyson_engineering"])
+    if "dyson_engineering" in out:
+        out[MEGA] = dict(out["dyson_engineering"])
     return out
 
 

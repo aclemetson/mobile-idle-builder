@@ -28,9 +28,9 @@ MonoBehaviour:
   track: 0
   requiredUpgrades:
   - upgradeId: growth_media
-    level: 4
+    level: 6
   - upgradeId: entropy_echo
-    level: 2
+    level: 3
   costBaseCurrency: 400000000
   costPrestigeCurrency: 0
   moneyCost: 0

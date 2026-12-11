@@ -31,7 +31,7 @@ MonoBehaviour:
     level: 2
   - upgradeId: quantum_yield
     level: 3
-  costBaseCurrency: 25500000
+  costBaseCurrency: 16500000
   costPrestigeCurrency: 0
   moneyCost: 0
   durationSeconds: 1200
