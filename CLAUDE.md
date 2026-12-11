@@ -19,6 +19,7 @@ Project rules for AI coding agents (Claude Code loads this file automatically). 
 - All work merges into `develop` only via a release branch (e.g., `release/0.3`) through a PR — never commit directly to `develop` or `main`
 - After running tests and committing on a feature branch, open a PR targeting the correct release branch (confirm the target before creating)
 - CI runs PR Tests on every PR into develop, main, `release/**` and `integration/**` (see `docs/runbooks/ci-setup.md`); still run the test suite locally before every PR
+- The Unity splash screen never ships: `m_ShowUnitySplashScreen` and `m_ShowUnitySplashLogo` stay 0 in `ProjectSettings/ProjectSettings.asset` (`NoUnitySplashTests` fails CI otherwise, and the `NoUnitySplash` build hook turns it off). Before every merge, including integration -> release, check both are 0 on the source branch; never commit a ProjectSettings diff that turns them back on
 - For a PR into `develop`, review `docs/store/store-listing.md` (and the privacy declarations) against the release and fill in the template's "Store listing" section; for other targets delete that section
 
 ## Testing
