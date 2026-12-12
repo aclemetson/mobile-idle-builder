@@ -1083,7 +1083,7 @@ namespace MobileIdleBuilder
         /// and pull the rows below it up under the finger. <paramref name="nextDesc"/> null = no next level.
         /// </summary>
         private void AddUpgradeRow(string title, int currentLevel, int maxLevel, bool isMaxed,
-                                   string nextDesc, int nextCost, System.Action onBuy, string lockedText = null)
+                                   string nextDesc, long nextCost, System.Action onBuy, string lockedText = null)
         {
             // lockedText: the next level exists but research hasn't opened it yet ("Needs Surplus Containment III").
             bool locked     = !isMaxed && lockedText != null;
@@ -1170,7 +1170,7 @@ namespace MobileIdleBuilder
             var next = so.NextSpeedUpgrade(nextLevel - 1);
             if (!next.HasValue) return;
 
-            int cost = next.Value.costBaseCurrency;
+            long cost = next.Value.costBaseCurrency;
             if (!TryDeductCurrency(cost)) return;
 
             var bd = _em.GetComponentData<BuildingData>(entity);
@@ -1268,7 +1268,7 @@ namespace MobileIdleBuilder
             var next = so.NextStorageUpgrade(nextLevel - 1);
             if (!next.HasValue) return;
 
-            int cost = next.Value.costBaseCurrency;
+            long cost = next.Value.costBaseCurrency;
             if (!TryDeductCurrency(cost)) return;
 
             var bd = _em.GetComponentData<BuildingData>(entity);
@@ -1313,7 +1313,7 @@ namespace MobileIdleBuilder
             var next = so.NextInputUpgrade(nextLevel - 1);
             if (!next.HasValue) return;
 
-            int cost = next.Value.costBaseCurrency;
+            long cost = next.Value.costBaseCurrency;
             if (!TryDeductCurrency(cost)) return;
 
             var bd = _em.GetComponentData<BuildingData>(entity);

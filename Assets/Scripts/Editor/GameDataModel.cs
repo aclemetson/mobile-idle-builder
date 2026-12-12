@@ -367,7 +367,7 @@ namespace MobileIdleBuilder.Editor
         public float output_ev            = 0f;
         public float influence_radius_tiles = 0f;
         public float link_radius_tiles    = 0f;
-        public int   cost_base_currency   = 0;
+        public long  cost_base_currency   = 0;   // long: Biology/late upgrade costs pass 2^31 (Tissue Culture L4 = 3.2e9)
         public int   cost_prestige_currency = 0;
     }
 
@@ -376,7 +376,7 @@ namespace MobileIdleBuilder.Editor
     {
         public int level               = 2;
         public int max_output_items    = 0;
-        public int cost_base_currency  = 0;
+        public long cost_base_currency = 0;
         public int cost_prestige_currency = 0;
     }
 
@@ -385,7 +385,7 @@ namespace MobileIdleBuilder.Editor
     {
         public int level               = 2;
         public int max_input_items     = 0;
-        public int cost_base_currency  = 0;
+        public long cost_base_currency = 0;
         public int cost_prestige_currency = 0;
     }
 
@@ -394,7 +394,7 @@ namespace MobileIdleBuilder.Editor
     {
         public int   level              = 1;
         public float factor             = 0.8f;
-        public int   cost_base_currency = 0;
+        public long  cost_base_currency = 0;
     }
 
     [Serializable]
