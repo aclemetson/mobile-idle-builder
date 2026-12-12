@@ -177,6 +177,7 @@ namespace MobileIdleBuilder
 
             LocalizedLabels.Bind(root);   // before any sub-controller writes text
             UiSfx.Attach(root);           // tap / tab / toggle / slider sounds for every control
+            ScrollEnds.ClampAll(root);    // short lists can't be dragged past their content
 
             if (SceneLoader.IsTransitioning)
             {
