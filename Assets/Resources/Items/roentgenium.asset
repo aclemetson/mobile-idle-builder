@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'Roentgenium (Rg), element number 111 with mass number 282. A superheavy
-    nucleus forced together in the accelerator: vanishingly unstable, immensely valued.'
+  codexEntry: "Named after Wilhelm R\xF6ntgen, who discovered X-rays. Only a few
+    atoms have ever been made, and they last seconds; it has no use outside research."
   codexUnlocked: 0
   baseSellValue: 17900000
   moneyValue: 0

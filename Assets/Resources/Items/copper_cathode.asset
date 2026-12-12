@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Copper smelted from chalcopyrite and cast as a plate, ready to be drawn
-    into wire.
+  codexEntry: A plate of 99.99% pure copper made by electrolysis, the form copper
+    is traded in worldwide before it is drawn into wire.
   codexUnlocked: 0
   baseSellValue: 19136000
   moneyValue: 248.768

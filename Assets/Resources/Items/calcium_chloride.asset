@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: What limestone becomes in acid, with a fizz of carbon dioxide. It melts
-    ice on roads.
+  codexEntry: "CaCl\u2082, a salt that pulls water from the air. It melts ice on
+    roads, keeps dust down on dirt roads and keeps canned vegetables firm."
   codexUnlocked: 0
   baseSellValue: 28300
   moneyValue: 0

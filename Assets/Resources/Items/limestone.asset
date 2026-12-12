@@ -32,7 +32,9 @@ MonoBehaviour:
   fieldType: Element
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Calcium carbonate. Shells, bones and the calcium signals in every cell.
+  codexEntry: Calcium carbonate, rock built from ancient shells. Burned into cement
+    it makes the world's concrete; it also feeds blast furnaces and scrubs power
+    station exhaust.
   codexUnlocked: 0
   baseSellValue: 4090
   moneyValue: 0

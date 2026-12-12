@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'Silica reduced with coal: grey, hard, and the raw stock wafers are
-    grown from.'
+  codexEntry: Silicon metal made from quartz and coal in an arc furnace. It strengthens
+    aluminium alloys, makes silicones, and is purified for chips and solar panels.
   codexUnlocked: 0
   baseSellValue: 21125000
   moneyValue: 274.625

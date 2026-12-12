@@ -32,7 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'A silicon wafer etched and wired with copper: the first machine part.'
+  codexEntry: A board of copper tracks that connects electronic parts. Every phone,
+    computer, car and appliance has at least one.
   codexUnlocked: 0
   baseSellValue: 2.24e+9
   moneyValue: 49212.8

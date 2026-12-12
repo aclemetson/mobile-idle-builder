@@ -32,7 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Drawn copper, the conductor of every circuit.
+  codexEntry: Drawn copper, the best affordable conductor. It wires houses, motors,
+    transformers and every electric car.
   codexUnlocked: 0
   baseSellValue: 44000000
   moneyValue: 743.6

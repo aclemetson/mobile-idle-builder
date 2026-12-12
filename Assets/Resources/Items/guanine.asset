@@ -32,7 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'A nucleobase: the G in the genetic code.'
+  codexEntry: The G in DNA and RNA. Its crystals give fish scales their shimmer and
+    add a pearly shine to cosmetics.
   codexUnlocked: 0
   baseSellValue: 46100
   moneyValue: 0

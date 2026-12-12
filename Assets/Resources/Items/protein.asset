@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: "A folded chain of amino acids. Enzymes, motors, and scaffolds \u2014
-    proteins do nearly all the work of a living cell."
+  codexEntry: A folded chain of amino acids that does most of a cell's work. Insulin,
+    antibody drugs and the enzymes in washing powder are all proteins.
   codexUnlocked: 0
   baseSellValue: 477000
   moneyValue: 0

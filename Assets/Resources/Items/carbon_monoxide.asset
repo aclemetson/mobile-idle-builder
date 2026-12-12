@@ -32,8 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'CO: half-burnt carbon. With hydrogen it is syngas, the start of most
-    organic chemistry.'
+  codexEntry: CO, a toxic gas from incomplete burning; homes have CO alarms against
+    it. Mixed with hydrogen as syngas, it is made into methanol, acetic acid and
+    synthetic fuels.
   codexUnlocked: 0
   baseSellValue: 797
   moneyValue: 0

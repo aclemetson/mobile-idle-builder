@@ -32,7 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'Adenosine monophosphate: adenine, ribose and one phosphate, a nucleotide.'
+  codexEntry: Adenosine monophosphate, a single nucleotide. Strings of nucleotides
+    are made by machine for PCR tests, DNA sequencing and RNA medicines.
   codexUnlocked: 0
   baseSellValue: 166000
   moneyValue: 0

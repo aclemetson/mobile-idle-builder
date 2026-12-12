@@ -32,7 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'Calcium sulfate: plaster, chalk and the crystals of desert caves.'
+  codexEntry: Calcium sulfate. It makes plasterboard walls, plaster casts and blackboard
+    chalk, and controls how fast cement sets.
   codexUnlocked: 0
   baseSellValue: 29800
   moneyValue: 0

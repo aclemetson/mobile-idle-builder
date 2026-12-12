@@ -32,9 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: "A toroidal magnetic confinement structure that holds stellar plasma
-    at 150 million degrees \u2014 hotter than the sun's core. The heart of a fusion
-    power plant or a miniature star."
+  codexEntry: A ring of magnets that holds plasma hotter than the Sun's core away
+    from the walls. Tokamaks such as ITER use it to make fusion power.
   codexUnlocked: 0
   baseSellValue: 5.97e+9
   moneyValue: 221661.92

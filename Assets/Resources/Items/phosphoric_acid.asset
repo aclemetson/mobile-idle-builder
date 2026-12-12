@@ -32,7 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'H3PO4: phosphate, the link in DNA''s backbone and ATP''s tail.'
+  codexEntry: "H\u2083PO\u2084, mostly made into phosphate fertiliser. It gives colas
+    their tang, removes rust from steel and prepares teeth for dental fillings."
   codexUnlocked: 0
   baseSellValue: 5730
   moneyValue: 0

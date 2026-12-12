@@ -2,6 +2,8 @@
 
 **Required reading:** `docs/agents/README.md`, `architecture.md`, `elements-and-isotopes.md` ("The descent"), `economy-balance.md` ("Derived economy", improvement lines), `data-pipeline.md`. Design artifact (trees, planner, Iron map): https://claude.ai/artifact/Pk3Cs3efBxYMwetWX2mSjm (scenario D tab, "Building planner for D", "Iron with every upgrade, on the map").
 
+**Status:** L1-L6 landed on release/0.6 (e.g. `ResearchDeliveries` stage `physics_lattice_l5`, `PhysicsLatticeL2Tests`); owner play test of the whole lattice pending (launch schedule row c6).
+
 ## Why
 
 Playtests: Physics past Carbon is "a bunch of Fusion Reactors with Helium branching off". In `game_data.json` every rung after Carbon is `last rung + helium_4` or `last rung + hydrogen`, the descent is one 54-step spallation line (Hg to Co), Iron is the only recipe that joins two branches, and 17 items are sell-only. Scenario D (chosen by the owner 2026-12-05) makes the tree a lattice, makes side elements needed, and gives the player efficiency unlocks that fold long chains.

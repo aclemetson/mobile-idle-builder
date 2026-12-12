@@ -32,9 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: "A soft alkali metal and the lightest solid element. Critical in battery
-    technology \u2014 the backbone of rechargeable batteries used in every mobile
-    device."
+  codexEntry: The lightest metal. It is the heart of the lithium-ion batteries in
+    phones and electric cars, and lithium salts treat bipolar disorder.
   codexUnlocked: 0
   baseSellValue: 468
   moneyValue: 0

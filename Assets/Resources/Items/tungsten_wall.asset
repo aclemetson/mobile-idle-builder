@@ -32,9 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: A plasma-facing tile of Tungsten armoured with Molybdenum. Real fusion
-    reactors line their hottest walls with Tungsten, the metal with the highest melting
-    point.
+  codexEntry: Armour tiles of tungsten, the metal with the highest melting point.
+    Fusion machines such as ITER line their hottest walls with them, where the plasma
+    exhaust strikes.
   codexUnlocked: 0
   baseSellValue: 82900
   moneyValue: 0

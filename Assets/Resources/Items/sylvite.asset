@@ -32,7 +32,8 @@ MonoBehaviour:
   fieldType: Element
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Potassium chloride from evaporated seas.
+  codexEntry: Potassium chloride, mined as potash. Nearly all of it becomes fertiliser;
+    it also replaces table salt in low-sodium foods.
   codexUnlocked: 0
   baseSellValue: 4010
   moneyValue: 0

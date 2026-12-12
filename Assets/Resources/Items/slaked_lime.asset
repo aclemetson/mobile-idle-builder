@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Calcium hydroxide, the first strong base. Lime mortar sets as it takes
-    carbon dioxide back from the air.
+  codexEntry: 'Calcium hydroxide: quicklime plus water. It goes into mortar and plaster,
+    treats drinking water and sewage, and turns corn into masa for tortillas.'
   codexUnlocked: 0
   baseSellValue: 13600
   moneyValue: 0

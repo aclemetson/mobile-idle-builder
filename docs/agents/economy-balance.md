@@ -403,7 +403,7 @@ In the crew world power is people and coal: a coal power plant makes eV only whi
 | Network | the proximity grid's rules: nodes (plants, `power_pole`) link within the larger of their link radii (6), a node covers a building within its influence radius (5). A network needs a plant. A building covered by two networks joins the one with more supply |
 | Ratio | per network `min(1, supply / demand)`. A building's speed is x ratio (`work x ratio`). A production building on no network, or on one with 0 supply, does not run ("no power"); a harvester or the dock works by hand at `crew_hand_ratio` 0.5 at worst (the coal loop can always restart), the lab and quarters only draw. Offline: harvesters, quarters and the dock count toward demand (the lab is idle), the dock's offline loading is not slowed by power |
 | Coal | `min(supply, demand) / 100 x crew_coal_use 0.3` coal per minute, taken one unit at a time from the network's plant holding the most. Transporters keep each staffed plant at 10 coal (`PrioCoal` 2: after lab goods, before building inputs); coal comes from harvesters and storage piles |
-| Pole | `power_pole`, 1x1, $300 (placeholder), crew world only, radii like `power_relay` (influence 5, link 6), makes no eV |
+| Pole | `power_pole`, 1x1, $300 (placeholder), crew world only, influence 5, link 6 (the Physics `power_relay` started there too until #909 cut it to 3/5 at level 1 so its upgrades matter; the pole keeps 5/6 because it has no upgrades), makes no eV |
 | Hire | `operator` $15 at level 1 (the C2c table), now hireable |
 
 Worked example: one plant, two level-1 operators at their posts, coal on hand, a Roaster (iron oxide, class 1) and a Rolling Mill (steel, class 1), both working and on the plant's network.

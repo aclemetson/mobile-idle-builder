@@ -32,7 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'C2H4: the simplest alkene, a plant hormone and the start of plastics.'
+  codexEntry: "C\u2082H\u2084, the most produced organic chemical. It becomes polyethylene
+    for bags and bottles, and fruit sellers use the gas to ripen bananas."
   codexUnlocked: 0
   baseSellValue: 5190
   moneyValue: 0

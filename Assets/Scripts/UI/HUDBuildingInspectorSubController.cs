@@ -524,6 +524,9 @@ namespace MobileIdleBuilder
                     foreach (var r in buildingSO.supportedRecipes)
                         if (IsRecipeAvailable(r)) available.Add(r);
                     available = StackRules.PickerList(available, StackRules.Read(_em, _inspectorEntity).height);
+                    // #908: the header goes first, above the mode row, so the tab reads header -> modes -> cards.
+                    bool picker = available.Count > 1;
+                    if (picker) RecipeHeader(Loc.Ui("Pick what it makes."));
                     available = FilterByRecipeMode(_inspectorEntity, buildingSO, available);
 
                     // Exactly one usable recipe and none set yet: assign it instead of leaving the
@@ -553,13 +556,13 @@ namespace MobileIdleBuilder
                     var toEvolve = RecipeAvailability.NextToEvolve(buildingSO);
                     if (toEvolve != null) AddEvolveProgress(toEvolve);
 
-                    if (available.Count > 1)
+                    if (picker && available.Count > 0)
                     {
-                        _ui.Label(_inspectorRecipes, "hint", Loc.Ui("Pick what it makes."), "inspector-hint");
+                        var grid = RecipeGrid();
                         foreach (var r in available)
                         {
                             var captured = r;
-                            var btn = MakeRecipeButton(_inspectorRecipes, r, SharesOutput(available, r));
+                            var btn = MakeRecipeButton(grid, r, SharesOutput(available, r));
                             // Routed from the list: a Button's own Clickable consumes the
                             // pointer-down before any manipulator added later. See ListTapRouter.
                             ListTapRouter.Register(_inspectorRecipes, btn, () =>
@@ -568,6 +571,7 @@ namespace MobileIdleBuilder
                                 RefreshInspectorContent();
                             });
                         }
+                        PadRecipeGrid(grid, available.Count);
                     }
                 }
 
@@ -1357,18 +1361,51 @@ namespace MobileIdleBuilder
                 return;
             }
 
-            // Multiple relevant recipes: let the player choose what to collect.
-            AddInspectorRow(_inspectorRecipes, Loc.Ui("—— Set Collection Target ——"));
+            // Multiple relevant recipes: let the player choose what to collect (same header + grid as crafters, #908).
+            RecipeHeader(Loc.Ui("—— Set Collection Target ——"));
+            var grid  = RecipeGrid();
+            int cards = 0;
             foreach (var r in relevantRecipes)
             {
                 if (r == null) continue;
                 var captured = r;
-                var btn = MakeRecipeButton(_inspectorRecipes, r, SharesOutput(relevantRecipes, r));
+                var btn = MakeRecipeButton(grid, r, SharesOutput(relevantRecipes, r));
+                cards++;
                 ListTapRouter.Register(_inspectorRecipes, btn, () =>
                 {
                     SetBuildingRecipe(entity, captured);
                     RefreshInspectorContent();
                 });
+            }
+            PadRecipeGrid(grid, cards);
+        }
+
+        // ── Recipe tab layout (#908): a full-width header, then an even grid of cards ──────────────────
+
+        /// <summary>The Recipe tab's heading, full width on its own line above the mode row and the cards.</summary>
+        private void RecipeHeader(string text) =>
+            _ui.Label(_inspectorRecipes, "recipe-header", text, "inspector-recipes-header");
+
+        /// <summary>The container that holds only the recipe cards, so they line up in even columns.</summary>
+        private VisualElement RecipeGrid()
+        {
+            var grid = _ui.Take<VisualElement>(_inspectorRecipes, "recipe-grid");
+            grid.AddToClassList("recipe-grid");
+            return grid;
+        }
+
+        /// <summary>
+        /// Fills the last row with invisible cards so <c>space-between</c> keeps every column the same width and
+        /// position: a row of 1 or 2 cards then sits under the columns above instead of spreading out.
+        /// </summary>
+        private void PadRecipeGrid(VisualElement grid, int cards)
+        {
+            int fillers = RecipeGridLayout.Fillers(cards, RecipeGridLayout.Columns);
+            for (int i = 0; i < fillers; i++)
+            {
+                var f = _ui.Take<VisualElement>(grid, "filler");
+                f.AddToClassList("recipe-grid__filler");
+                f.pickingMode = PickingMode.Ignore;
             }
         }
 

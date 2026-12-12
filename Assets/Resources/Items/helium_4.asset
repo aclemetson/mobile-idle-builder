@@ -32,9 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: "The second lightest element, produced in stellar cores through hydrogen
-    fusion. A noble gas \u2014 chemically inert. Its nucleus (2 protons + 2 neutrons)
-    is identical to an alpha particle."
+  codexEntry: A light gas that never reacts. Liquid helium cools MRI magnets, and
+    the gas lifts balloons and airships and shields welds.
   codexUnlocked: 0
   baseSellValue: 40
   moneyValue: 0

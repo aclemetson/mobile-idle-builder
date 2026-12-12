@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Rubidium (Rb), element number 37 with mass number 85. A fission fragment
-    on the long descent from the heavy actinides back toward iron.
+  codexEntry: A soft, reactive metal. Rubidium atomic clocks keep time in GPS satellites
+    and phone networks.
   codexUnlocked: 0
   baseSellValue: 82300
   moneyValue: 0

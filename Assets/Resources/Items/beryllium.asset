@@ -32,9 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: "Harder than steel and lighter than aluminium. Beryllium is transparent
-    to X-rays and used in nuclear reactor reflectors. Toxic in dust form \u2014 handle
-    with care."
+  codexEntry: A light, stiff metal. The mirrors of the James Webb Space Telescope
+    are made of it, and copper-beryllium makes springs and spark-free tools.
   codexUnlocked: 0
   baseSellValue: 705
   moneyValue: 0

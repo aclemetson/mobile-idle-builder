@@ -32,9 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: "A baryon composed of two up quarks and one down quark, bound by the
-    strong nuclear force. The number of protons in a nucleus defines which element
-    it is \u2014 this number is the atomic number."
+  codexEntry: 'Two up quarks and a down quark: the nucleus of a hydrogen atom. Proton
+    beams treat tumours in proton therapy, and the Large Hadron Collider smashes
+    them together to find new particles.'
   codexUnlocked: 0
   baseSellValue: 7.5
   moneyValue: 0

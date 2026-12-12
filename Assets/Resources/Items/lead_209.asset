@@ -32,8 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Lead-208 plus one neutron. It beta-decays into Bismuth-209, the heaviest
-    element with a near-stable isotope.
+  codexEntry: Lead-208 after catching a neutron; it decays to bismuth-209 within
+    hours. Lead barely absorbs neutrons, which is why some new fast reactors use
+    molten lead as their coolant.
   codexUnlocked: 0
   baseSellValue: 3850
   moneyValue: 0

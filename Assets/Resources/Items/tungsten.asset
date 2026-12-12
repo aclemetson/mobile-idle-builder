@@ -32,9 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: "The highest melting point of any element \u2014 3,422\xB0C. Rocket
-    nozzles, light filaments, and plasma-facing components in fusion reactors all
-    rely on tungsten's thermal extremity."
+  codexEntry: The metal with the highest melting point. It made light bulb filaments,
+    and now makes drill bits, cutting tools and the targets of X-ray tubes.
   codexUnlocked: 0
   baseSellValue: 22700
   moneyValue: 0

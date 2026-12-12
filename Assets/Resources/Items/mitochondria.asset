@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Once a free-living bacterium, taken in by another cell and kept. It
-    still carries its own DNA, and it makes most of the ATP in your body.
+  codexEntry: The power stations of complex cells, once free-living bacteria. They
+    are passed down only by mothers, so their DNA lets scientists trace human ancestry.
   codexUnlocked: 0
   baseSellValue: 7060000
   moneyValue: 0

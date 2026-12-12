@@ -32,9 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: The premier catalytic metal. Platinum in catalytic converters eliminates
-    toxic exhaust. In fuel cells it enables hydrogen-oxygen reactions at room temperature.
-    Rarer than gold.
+  codexEntry: A precious metal that never tarnishes. It cleans car exhaust in catalytic
+    converters, makes jewellery, and is in cancer drugs such as cisplatin.
   codexUnlocked: 0
   baseSellValue: 12000
   moneyValue: 0

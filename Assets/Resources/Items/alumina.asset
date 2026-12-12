@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Aluminium oxide, a white powder roasted out of bauxite. The cell turns
-    it into metal.
+  codexEntry: Aluminium oxide, a white powder refined from bauxite. Most is smelted
+    into aluminium; it is also the grit in sandpaper and the insulator of spark plugs.
   codexUnlocked: 0
   baseSellValue: 14794000
   moneyValue: 192.322
