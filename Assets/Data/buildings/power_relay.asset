@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.BuildingSO
   id: power_relay
   displayName: Power Relay
-  description: Broadcasts the grid's shared power over a wide radius without generating
-    any eV of its own. Place relays to carry power from your generators to distant
-    buildings.
+  description: Carries the grid's shared power a few tiles past your generators without
+    generating any eV of its own. Chain relays to reach distant buildings; each upgrade
+    extends its reach.
   icon: {fileID: 21300000, guid: 610dab15a0bd48e41a842a765f57963a, type: 3}
   prefab: {fileID: 0}
   buildingId: 13
@@ -100,7 +100,7 @@ MonoBehaviour:
   tutorialNote: 
   collectsDecayParticles: 0
   decayCollectionRate: 0
-  codexEntry: "A resonant broadcast mast. The Relay generates no power of its own
-    \u2014 it re-radiates the grid's existing eV field across a far wider area than
-    a generator can reach, letting a single power source feed buildings spread across
-    the whole site."
+  codexEntry: 'A resonant broadcast mast. The Relay generates no power of its own:
+    it re-radiates the grid''s eV field a little past a generator''s reach, and every
+    upgrade carries it further. Chain relays to bring one power source to buildings
+    across the whole site.'
