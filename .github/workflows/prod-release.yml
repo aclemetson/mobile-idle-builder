@@ -213,9 +213,9 @@ jobs:
             echo "::warning::No debug symbols uploaded (missing or over 790 MB): ${f:-none}"
           fi
 
-      # Same notes as the internal lane: docs/whats-new.md + "Build <version> (<code>), commit <sha>".
+      # Player notes, never the tester notes (--store): docs/whats-new.md + "Build <version> (<code>), commit <sha>".
       - name: Write release notes
-        run: python3 scripts/whats_new.py --tester "$VERSION" "${{ needs.build.outputs.code }}" "$GITHUB_SHA" 500 whatsnew/whatsnew-en-US
+        run: python3 scripts/whats_new.py --store "$VERSION" "${{ needs.build.outputs.code }}" "$GITHUB_SHA" 500 whatsnew/whatsnew-en-US
 
       - name: Create and push git tag
         run: |

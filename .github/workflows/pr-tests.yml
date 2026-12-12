@@ -212,6 +212,15 @@ jobs:
       - name: Test the version-code rules
         run: python -m unittest scripts/test_check_version_code.py
 
+      # Warns, never fails: a hotfix may go out with the old tester notes.
+      - name: Tester notes reminder
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          python -m unittest scripts/test_tester_distribution.py
+          python scripts/ci/check_tester_notes.py "origin/$BASE_REF"
+
       - name: Install Google Play API client
         run: pip install --quiet google-api-python-client google-auth
 

@@ -6,10 +6,12 @@ The game shows the notes once on a build at least that version (Assets/Scripts/R
 
     python scripts/whats_new.py <version> <out.json>     # prints "skip" and writes nothing if there are no notes
     python scripts/whats_new.py --tester <version> <build> <sha> <limit> <out.txt>
+    python scripts/whats_new.py --store  <version> <build> <sha> <limit> <out.txt>
 
-The --tester form writes the store tester notes (#647): the same text plus a "Build <version> (<build>), commit
-<sha>" line, cut to fit <limit> characters (Play release notes 500, TestFlight What to Test 4000). It always
-writes a file, so a build with no player notes still names its commit.
+The --tester form writes the notes for a test build (#647): docs/what-to-test.md (the player notes when it is blank)
+plus a "Build <version> (<build>), commit <sha>" line, cut to fit <limit> characters (Play release notes 500,
+TestFlight What to Test 4000). It always writes a file, so a build with no notes still names its commit.
+The --store form does the same with the player notes, for production: players never see the tester text.
 
 docs/whats-new.md holds the player-facing notes for the next release. HTML comments are for maintainers and
 are stripped; everything else is shown as written (plain text, one point per line).
@@ -21,6 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 NOTES = ROOT / "docs" / "whats-new.md"
+TESTER_NOTES = ROOT / "docs" / "what-to-test.md"
 MAX_CHARS = 1200   # the card scrolls, but keep it a quick read
 
 
@@ -38,6 +41,15 @@ def notes_text(md: str) -> str:
         out.append(ln)
         blank = False
     return "\n".join(out).strip()
+
+
+def read_notes(path: Path) -> str:
+    return notes_text(path.read_text(encoding="utf-8")) if path.exists() else ""
+
+
+def notes_for(testers: bool) -> str:
+    """Testers get what-to-test.md, or the player notes when it is blank. Players only ever get whats-new.md."""
+    return (read_notes(TESTER_NOTES) if testers else "") or read_notes(NOTES)
 
 
 def tester_notes(notes: str, version: str, build: str, sha: str, limit: int) -> str:
@@ -60,7 +72,7 @@ def main_tester(argv):
     version, build, sha, limit, out = argv[2].strip(), argv[3].strip(), argv[4].strip(), int(argv[5]), Path(argv[6])
     if not re.fullmatch(r"\d+\.\d+\.\d+", version):
         sys.exit(f"bad version {version!r}")
-    text = notes_text(NOTES.read_text(encoding="utf-8")) if NOTES.exists() else ""
+    text = notes_for(testers=argv[1] == "--tester")
     out.parent.mkdir(parents=True, exist_ok=True)
     body = tester_notes(text, version, build, sha, limit)
     out.write_text(body, encoding="utf-8")
@@ -68,7 +80,7 @@ def main_tester(argv):
 
 
 def main(argv):
-    if len(argv) > 1 and argv[1] == "--tester":
+    if len(argv) > 1 and argv[1] in ("--tester", "--store"):
         main_tester(argv)
         return
     if len(argv) != 3:
@@ -76,7 +88,7 @@ def main(argv):
     version, out = argv[1].strip(), Path(argv[2])
     if not re.fullmatch(r"\d+\.\d+\.\d+", version):
         sys.exit(f"bad version {version!r}")
-    text = notes_text(NOTES.read_text(encoding="utf-8")) if NOTES.exists() else ""
+    text = notes_for(testers=False)
     if not text:
         print("skip")
         return

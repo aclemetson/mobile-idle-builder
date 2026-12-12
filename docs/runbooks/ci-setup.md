@@ -436,9 +436,12 @@ Every build that reaches a store goes to its testers with notes and gets a git t
 Beta testers get every build, not only promoted ones (decided 2026-11-29). iOS moved from develop to release merges
 on 2026-11-30 (macOS runners are free on this public repo).
 
-**Notes** come from `docs/whats-new.md` (the same text as the in-game what's-new card) plus a last line
-`Build <version> (<build number>), commit <sha>`; `scripts/whats_new.py --tester` writes them and cuts long notes
-on a whole line. A build with no player notes still gets the build line.
+**Notes** come from `docs/what-to-test.md` (what testers should try; the Discord beta post uses it too) plus a last
+line `Build <version> (<build number>), commit <sha>`; `scripts/whats_new.py --tester` writes them and cuts long notes
+on a whole line, so keep the file under 450 characters for Play. Blank tester notes fall back to `docs/whats-new.md`,
+the player text of the in-game what's-new card. Production uses `--store`, which only ever reads the player text.
+Both files are rewritten by hand in the PR into `release/**`. The "Tester notes reminder" step in PR Tests
+(`scripts/ci/check_tester_notes.py`) warns, without failing, when a PR changes the game but not the tester notes.
 
 **iOS distribution** runs in its own `distribute` job on ubuntu, after the macOS upload, so waiting out App
 Store processing (10-30 min, up to 60) is billed at 1x. `scripts/ios/testflight_distribute.py` uses the same App

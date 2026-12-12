@@ -128,6 +128,11 @@ class NotifyTests(unittest.TestCase):
         self.assertIn("0.6.250 QA build is ready", p["embeds"][0]["title"])
         self.assertIn("Report a bug", p["embeds"][0]["description"])
 
+    def test_test_builds_are_headed_what_to_test_and_releases_are_not(self):
+        for kind, expected in (("beta", True), ("qa", True), ("release", False)):
+            text = notify.release_payload("0.6.1", kind, "- Belts", None, None)["embeds"][0]["description"]
+            self.assertEqual(expected, text.startswith("**What to test**"), kind)
+
     def test_wipe_payload_shows_local_time_and_pings_only_the_role(self):
         p = notify.wipe_payload("2026-12-05 18:00", "@everyone hi", "123")
         self.assertIn("<t:1796493600:F>", p["embeds"][0]["description"])

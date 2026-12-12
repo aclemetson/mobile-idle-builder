@@ -5,8 +5,8 @@
     python scripts/discord/notify.py alert --webhook-env DISCORD_STAFF_WEBHOOK --text "Release Internal failed" \
         [--url https://github.com/.../actions/runs/1]
 
-release: posts "<version> is out" with the player-facing notes from docs/whats-new.md (the same text the
-         game's what's-new card shows; scripts/whats_new.py strips the maintainer comments).
+release: posts "<version> is out". Kind release carries the player notes from docs/whats-new.md (the text of the
+         game's what's-new card); kinds beta and qa carry the tester notes from docs/what-to-test.md.
 alert:   posts a one-line staff alert (CI failures).
 wipe:    announces (or cancels) a scheduled reset of test progress; Discord shows each reader their local time.
 
@@ -28,7 +28,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from whats_new import NOTES, notes_text  # noqa: E402
+from whats_new import notes_for  # noqa: E402
 
 WEBHOOK_RE = re.compile(r"^https://(?:canary\.|ptb\.)?discord(?:app)?\.com/api/webhooks/\d+/[\w-]+$")
 TEAL = 0x22D3EE
@@ -61,6 +61,8 @@ def role_from_env(name: str | None) -> str | None:
 def release_payload(version: str, kind: str, notes: str, role: str | None, url: str | None) -> dict:
     title = f"Quantum Foundry {version} " + {"beta": "beta build is ready", "qa": "QA build is ready"}.get(kind, "is out")
     body = notes or "Bug fixes and improvements."
+    if notes and kind != "release":
+        body = "**What to test**\n" + body
     body += "\n\n" + STORE_LINKS[kind]
     if kind == "beta":
         body += " Report problems in #beta-feedback."
@@ -146,7 +148,7 @@ def main(argv=None):
     if args.cmd == "release":
         if not re.fullmatch(r"\d+\.\d+\.\d+", args.version):
             sys.exit(f"bad version {args.version!r}")
-        notes = notes_text(NOTES.read_text(encoding="utf-8")) if NOTES.exists() else ""
+        notes = notes_for(testers=args.kind != "release")
         payload = release_payload(args.version, args.kind, notes, role_from_env(args.ping_role_env), args.url)
     elif args.cmd == "wipe":
         payload = wipe_payload((os.environ.get(args.at_env) or "").strip() or None,

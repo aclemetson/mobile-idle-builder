@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Version, e.g. 0.7.0 (notes come from docs/whats-new.md on the chosen branch)
+        description: Version, e.g. 0.7.0 (patch-notes posts docs/whats-new.md, beta posts docs/what-to-test.md, from the chosen branch)
         required: true
       channel:
         description: Where to post
