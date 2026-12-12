@@ -40,6 +40,7 @@ namespace MobileIdleBuilder
             _segmentQuery  = GetEntityQuery(typeof(ConveyorSegmentData), typeof(StreamSegment));
             _consumerQuery = GetEntityQuery(typeof(StreamConsumer), typeof(StreamStatus));
             _buildingQuery = GetEntityQuery(typeof(BuildingData), typeof(GridPosition));
+            _work          = WorkDemand.Create(ref CheckedStateRef);
             var e = EntityManager.CreateEntity(typeof(StreamGridState));
             EntityManager.SetName(e, "StreamGridState");
         }
@@ -60,7 +61,7 @@ namespace MobileIdleBuilder
 
             var buildingMap = BuildCellMap();
             // Only a working building draws (#828): off, idle and blocked banks leave their water to the rest.
-            _work = WorkDemand.Get(ref CheckedStateRef);
+            _work.Update(ref CheckedStateRef);
             // Spring Pressure (prestige shop, Chemistry track): every Spring pours this much more.
             float springMult = SystemAPI.TryGetSingleton<ActiveWorldRules>(out var wr) && wr.FlowMult > 0f ? wr.FlowMult : 1f;
 

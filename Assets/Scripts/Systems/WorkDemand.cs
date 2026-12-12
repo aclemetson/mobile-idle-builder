@@ -21,7 +21,8 @@ namespace MobileIdleBuilder
         [ReadOnly] public ComponentLookup<BuildingInventoryConfig> Configs;
         [ReadOnly] public BufferLookup<BuildingOutputSlot>         Outputs;
 
-        public static WorkDemand Get(ref SystemState state) => new WorkDemand
+        /// <summary>Call once, in OnCreate: building the lookups every update costs time each frame (Entities warns).</summary>
+        public static WorkDemand Create(ref SystemState state) => new WorkDemand
         {
             Off          = state.GetComponentLookup<InputOff>(true),
             Data         = state.GetComponentLookup<BuildingData>(true),
@@ -30,6 +31,17 @@ namespace MobileIdleBuilder
             Configs      = state.GetComponentLookup<BuildingInventoryConfig>(true),
             Outputs      = state.GetBufferLookup<BuildingOutputSlot>(true),
         };
+
+        /// <summary>Call each OnUpdate before <see cref="Wants(Entity)"/>.</summary>
+        public void Update(ref SystemState state)
+        {
+            Off.Update(ref state);
+            Data.Update(ref state);
+            Collectors.Update(ref state);
+            Recipes.Update(ref state);
+            Configs.Update(ref state);
+            Outputs.Update(ref state);
+        }
 
         /// <summary>True when <paramref name="e"/> is working now and takes its draw.</summary>
         public bool Wants(Entity e)

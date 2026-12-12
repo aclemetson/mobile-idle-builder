@@ -44,13 +44,15 @@ namespace MobileIdleBuilder
             public bool   IsGenerator; // MaxEV > 0
         }
 
-        // Created once and refreshed each update: creating it in OnUpdate costs time every frame (Entities warns).
+        // Created once and refreshed each update: creating them in OnUpdate costs time every frame (Entities warns).
         private ComponentLookup<PowerNodeData> _nodeLookup;
+        private WorkDemand                     _work;
 
         // Not Burst-compiled: creates the grid-state singleton entity (a structural change).
         public void OnCreate(ref SystemState state)
         {
             _nodeLookup = state.GetComponentLookup<PowerNodeData>(false);
+            _work       = WorkDemand.Create(ref state);
             // The grid state singleton always exists so OnUpdate runs even with no power buildings
             // (e.g. to mark a consumer disconnected after its only generator is removed).
             state.EntityManager.CreateEntity(typeof(PowerGridState));
@@ -171,7 +173,7 @@ namespace MobileIdleBuilder
             int   connectedCount = 0;
             int   disconnectedCount = 0;
             // Only a working building draws (#828): off, idle and blocked ones leave their power to the rest.
-            var work     = WorkDemand.Get(ref state);
+            _work.Update(ref state);
             var gridOf   = new NativeHashMap<Entity, int>(64, Allocator.Temp);
 
             foreach (var (consumer, status, pos, entity) in
@@ -195,7 +197,7 @@ namespace MobileIdleBuilder
                 {
                     connectedCount++;
                     gridOf[entity] = grid;
-                    if (!work.Wants(entity)) continue;
+                    if (!_work.Wants(entity)) continue;
                     float d = consumer.ValueRO.DrawEV;
                     gridDraw[grid] += d;
                     draw += d;
