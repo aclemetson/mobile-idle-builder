@@ -340,6 +340,18 @@ window EDM4U documents), after generation and before `pod install`.
 Podfile, so a dropped pod fails the quick Ubuntu job with the pod named instead of the
 half-hour macOS one.
 
+EDM4U is now Unity's `com.unity.external-dependency-manager` package (it replaced the bundled
+Google DLLs with LevelPlay 9.7.1). Keep **Swift Package Manager Integration** off in
+Project Settings > External Dependency Manager > iOS Resolver. The package turns it on by
+default, which leaves the two IronSource pods out of the Podfile (their XML also declares Swift
+packages) and fails `IOSPodfileVerifier`. Builds read the setting from
+`ProjectSettings/GvhProjectSettings.xml` (`Google.IOSResolver.SwiftPackageManagerEnabled`);
+`ExternalDependencyManagerResolverSettings.asset` is only the copy the settings window shows.
+`IosPodSettingsTests` checks both committed files.
+CocoaPods gets no new releases since December 2026, so a later LevelPlay SDK may exist only as a
+Swift package. Before moving to one, update EDM to 2.2.0 or newer (2.1.1 doesn't embed a Swift
+package's own dependencies in the app), and change the verifier and the test.
+
 ### Dev console
 
 The TestFlight lane builds with `BuildScript.BuildIOSDevelopment()`, which adds the
