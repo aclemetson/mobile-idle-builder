@@ -32,9 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: "Crystalline carbon arranged in long chains \u2014 five times stronger
-    than steel at one quarter the weight. The structural material of spacecraft,
-    racing vehicles, and megastructures."
+  codexEntry: Thin strands of carbon set in resin, stronger than steel at a fraction
+    of the weight. It builds airliners like the Boeing 787, racing cars, bicycles
+    and wind turbine blades.
   codexUnlocked: 0
   baseSellValue: 140000000
   moneyValue: 1820

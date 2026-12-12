@@ -32,8 +32,9 @@ MonoBehaviour:
   fieldType: Element
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Diatomic oxygen, the reactive fifth of the air. With hydrogen it burns
-    to water.
+  codexEntry: About a fifth of the air. Hospitals give it to patients, steelworks
+    blow it through molten iron, and rockets carry it as liquid oxygen to burn their
+    fuel.
   codexUnlocked: 0
   baseSellValue: 132
   moneyValue: 0

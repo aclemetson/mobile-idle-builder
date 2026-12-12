@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Neptunium (Np), element number 93 with mass number 237. Bred neutron-by-neutron
-    beyond uranium; its value climbs past iron.
+  codexEntry: The first element beyond uranium, made in reactors. Neptunium-237 is
+    turned into plutonium-238 to power spacecraft.
   codexUnlocked: 0
   baseSellValue: 1190000
   moneyValue: 0

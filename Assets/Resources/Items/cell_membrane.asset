@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: A closed lipid boundary studded with proteins. It defines the cell
-    and controls what crosses in and out.
+  codexEntry: The protein-studded lipid boundary of a cell. Most medicines work by
+    acting on receptors and channels in it.
   codexUnlocked: 0
   baseSellValue: 3100000
   moneyValue: 0

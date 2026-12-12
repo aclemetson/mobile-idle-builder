@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'The cell''s factory floor: a complex of nucleic acid and protein that
-    reads genetic code and builds new proteins.'
+  codexEntry: The machine that reads RNA and builds proteins. Antibiotics such as
+    streptomycin and tetracycline work by jamming bacterial ribosomes.
   codexUnlocked: 0
   baseSellValue: 1850000
   moneyValue: 0

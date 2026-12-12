@@ -32,7 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: An amino acid with an alcohol group.
+  codexEntry: An amino acid with an alcohol group. Your brain builds cell membranes
+    from it, and skin creams use it as a moisturiser.
   codexUnlocked: 0
   baseSellValue: 49000
   moneyValue: 0

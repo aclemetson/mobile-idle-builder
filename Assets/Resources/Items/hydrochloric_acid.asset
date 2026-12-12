@@ -32,7 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Hydrogen chloride. Your stomach makes it to digest food.
+  codexEntry: HCl, the acid in your stomach. Industry uses it to clean rust off steel,
+    make PVC and balance the water in swimming pools.
   codexUnlocked: 0
   baseSellValue: 8320
   moneyValue: 0

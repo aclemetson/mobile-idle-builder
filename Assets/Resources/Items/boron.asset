@@ -32,9 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: A metalloid bridging metals and nonmetals. Boron carbide is one of
-    the hardest materials known. Boron-10 absorbs neutrons, making it essential for
-    nuclear reactor control rods.
+  codexEntry: A hard metalloid. It makes heat-proof borosilicate glass for ovenware
+    and labs, strengthens fibreglass, and absorbs neutrons in reactor control rods.
   codexUnlocked: 0
   baseSellValue: 728
   moneyValue: 0

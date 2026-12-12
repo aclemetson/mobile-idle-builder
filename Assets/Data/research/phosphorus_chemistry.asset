@@ -28,7 +28,7 @@ MonoBehaviour:
   track: 0
   requiredUpgrades:
   - upgradeId: catalysis
-    level: 2
+    level: 1
   costBaseCurrency: 2730000
   costPrestigeCurrency: 0
   moneyCost: 0

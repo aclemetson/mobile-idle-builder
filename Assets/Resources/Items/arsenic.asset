@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Arsenic (As), element number 33 with mass number 75. A fission fragment
-    on the long descent from the heavy actinides back toward iron.
+  codexEntry: A notorious poison. It is used to make semiconductors such as gallium
+    arsenide, and arsenic trioxide treats a form of leukaemia.
   codexUnlocked: 0
   baseSellValue: 19700
   moneyValue: 0

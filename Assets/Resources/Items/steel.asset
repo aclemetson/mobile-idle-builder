@@ -32,9 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: "Iron alloyed with controlled carbon content. The structural material
-    of the industrial age \u2014 bridges, skyscrapers, ships. Synthesised here by
-    reducing iron oxide with methane."
+  codexEntry: 'Iron with a little carbon, far stronger than iron alone. The most
+    used metal on Earth: buildings, bridges, cars, ships, rails and tools.'
   codexUnlocked: 0
   baseSellValue: 82900000
   moneyValue: 1821.313

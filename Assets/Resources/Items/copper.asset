@@ -32,9 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: "The best electrical conductor among common metals. In our Quantum
-    Foundry, copper is synthesised atom by atom \u2014 ironic, given it is the cheapest
-    ore in simpler mining games."
+  codexEntry: A reddish metal and an excellent conductor. It wires houses and electronics,
+    plumbs water pipes, and alloys into bronze and brass.
   codexUnlocked: 0
   baseSellValue: 46300
   moneyValue: 0

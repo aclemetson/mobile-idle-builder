@@ -32,7 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'CH2O: the simplest aldehyde. Five of them can join into a sugar.'
+  codexEntry: "CH\u2082O, the simplest aldehyde. It preserves tissue samples and
+    makes the glues and resins in plywood and particle board."
   codexUnlocked: 0
   baseSellValue: 2100
   moneyValue: 0

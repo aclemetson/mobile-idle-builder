@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'Darmstadtium (Ds), element number 110 with mass number 281. A superheavy
-    nucleus forced together in the accelerator: vanishingly unstable, immensely valued.'
+  codexEntry: Named after Darmstadt in Germany. Only a few atoms have ever been made,
+    and they last seconds; it has no use outside research.
   codexUnlocked: 0
   baseSellValue: 14300000
   moneyValue: 0

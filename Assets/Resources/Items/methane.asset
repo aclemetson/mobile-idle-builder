@@ -32,9 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: The simplest hydrocarbon. Natural gas is mostly methane. SpaceX's Raptor
-    engine burns it with oxygen. A key carbon feedstock for synthesising carbon fibre
-    and polymers.
+  codexEntry: "CH\u2084, the main part of natural gas. It heats homes and generates
+    electricity, supplies the hydrogen for most of the world's ammonia, and fuels
+    new rocket engines with liquid oxygen."
   codexUnlocked: 0
   baseSellValue: 1320
   moneyValue: 0

@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'Calcium oxide: limestone burned in a kiln. It hisses and heats up
-    when it meets water.'
+  codexEntry: 'Calcium oxide: limestone baked in a kiln. It purifies iron in steelmaking,
+    softens water and treats acidic soil.'
   codexUnlocked: 0
   baseSellValue: 9040
   moneyValue: 0

@@ -28,10 +28,10 @@ MonoBehaviour:
   track: 0
   requiredUpgrades:
   - upgradeId: catalysis
-    level: 3
+    level: 2
   - upgradeId: spring_pressure
-    level: 3
-  costBaseCurrency: 35600000
+    level: 2
+  costBaseCurrency: 23300000
   costPrestigeCurrency: 0
   moneyCost: 0
   durationSeconds: 1500

@@ -32,9 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 1
   particleUses: 7
-  codexEntry: 'Emitted during alpha decay of heavy radioactive isotopes. Equivalent
-    to a helium-4 nucleus: 2 protons + 2 neutrons. Collected by Radioactive Containment
-    buildings and used as a secondary energy currency.'
+  codexEntry: Two protons and two neutrons, a helium nucleus thrown out of a heavy
+    atom. Alpha emitters run household smoke detectors (americium-241) and kill cancer
+    cells in targeted alpha therapy.
   codexUnlocked: 0
   baseSellValue: 10
   moneyValue: 0

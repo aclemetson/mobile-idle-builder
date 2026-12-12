@@ -32,10 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'Radium (Ra), element number 88 with mass number 226. A fission fragment
-    on the long descent from the heavy actinides back toward iron. Decays: alpha
-    decay turns it into Radon. Add a neutron to make Radium-227, which decays into
-    Actinium.'
+  codexEntry: A radioactive metal that once made watch dials glow. Today radium-223
+    treats prostate cancer that has spread to bone.
   codexUnlocked: 0
   baseSellValue: 2810
   moneyValue: 0

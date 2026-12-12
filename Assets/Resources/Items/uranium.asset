@@ -32,10 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: "The heaviest naturally occurring element. Radioactive \u2014 decays
-    slowly over billions of years. The primary fuel for nuclear fission reactors.
-    Requires advanced assembly techniques. Decays: alpha decay turns it into Thorium
-    (Decay Chamber)."
+  codexEntry: The heaviest element found in quantity in nature. It fuels nuclear
+    power plants, which make about a tenth of the world's electricity.
   codexUnlocked: 0
   baseSellValue: 2310
   moneyValue: 0

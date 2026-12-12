@@ -26,6 +26,16 @@ class TagNameTests(unittest.TestCase):
             tag_build.tag_name("ios", "0.6")
 
 
+class AppStoreTextTests(unittest.TestCase):
+    def test_game_glyphs_are_spelled_out(self):
+        self.assertEqual("Every prestige currency you spent is refunded, plus 5 crystals.",
+                         tf.app_store_text("Every ✦ you spent is refunded, plus 5 ◆."))
+
+    def test_other_symbols_are_dropped_but_text_and_punctuation_stay(self):
+        self.assertEqual("Belts glide  - 2x faster: (yes) é ñ \"ok\"",
+                         tf.app_store_text("Belts glide ★ - 2x faster: (yes) é ñ \"ok\""))
+
+
 class TesterNotesTests(unittest.TestCase):
     def test_no_notes_still_names_the_build(self):
         self.assertEqual("Build 0.6.202 (561), commit abcdef1.",

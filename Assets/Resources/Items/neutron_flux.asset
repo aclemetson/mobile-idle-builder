@@ -32,9 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: A beam of free neutrons, knocked out of Beryllium. One charge drives
-    four spallation or breeding steps. Real spallation sources fire protons at heavy
-    targets to make exactly this.
+  codexEntry: A stream of free neutrons. Research reactors and spallation sources
+    make them to test materials, produce medical isotopes and study the structure
+    of matter.
   codexUnlocked: 0
   baseSellValue: 251
   moneyValue: 0

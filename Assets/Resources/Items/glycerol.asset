@@ -32,7 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'C3H8O3: the three-carbon spine of every fat.'
+  codexEntry: "C\u2083H\u2088O\u2083, the backbone of every fat. A sweet, thick liquid
+    in soap, toothpaste and cough syrup; nitrated, it becomes nitroglycerin, both
+    an explosive and a heart medicine."
   codexUnlocked: 0
   baseSellValue: 7350
   moneyValue: 0

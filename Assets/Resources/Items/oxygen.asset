@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: The third most abundant element in the universe. Highly reactive and
-    essential for combustion and respiration. Makes up 21% of Earth's atmosphere.
+  codexEntry: The gas we breathe. Hospitals give it to patients, steelworks blow
+    it through molten iron, and rockets burn their fuel with liquid oxygen.
   codexUnlocked: 0
   baseSellValue: 614
   moneyValue: 0

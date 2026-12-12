@@ -102,9 +102,18 @@ namespace MobileIdleBuilder
         public bool HasPortLayout =>
             IsPlacing && _pending.building?.ports != null && _pending.building.ports.Length > 0;
 
-        /// <summary>True when the rotate button / R key should be shown (port layout, legacy field collector, or a field pair).</summary>
+        /// <summary>True when the rotate button / R key should be shown (port layout, legacy field collector, a field pair,
+        /// or a port-less building with a non-square footprint such as the 1x2 Power Relay, #909).</summary>
         public bool CanRotate =>
-            IsPlacing && (HasPortLayout || IsPlacingFieldGroup || TurnsItsOutput(_pending.building));
+            IsPlacing && (HasPortLayout || IsPlacingFieldGroup || TurnsItsOutput(_pending.building) || TurnsItsFootprint);
+
+        /// <summary>A port-less, non-square building (not a field harvester): a turn only swaps its footprint, so it has
+        /// two orientations, like a field pair. Flip stays off (nothing to mirror).</summary>
+        private bool TurnsItsFootprint =>
+            IsPlacing && _pendingField == null && !HasPortLayout && _pending.building != null
+            && !TurnsItsOutput(_pending.building) && IsNonSquare(_pending.building.footprint);
+
+        private static bool IsNonSquare(Vector2Int fp) => Mathf.Max(1, fp.x) != Mathf.Max(1, fp.y);
 
         /// <summary>A harvester without ports sends its items one way; in a living world (Biology) it has no direction.</summary>
         private static bool TurnsItsOutput(BuildingSO b) =>
@@ -146,9 +155,9 @@ namespace MobileIdleBuilder
         public void Rotate()
         {
             Sfx.Play(SfxId.Rotate);
-            if (IsPlacing && IsPlacingFieldGroup)
+            if (IsPlacing && (IsPlacingFieldGroup || TurnsItsFootprint))
             {
-                // A pair only has two distinct orientations: side by side, or one above the other.
+                // A pair (or a port-less 1x2 building) only has two distinct orientations: side by side, or one above the other.
                 _rotation = (_rotation + 1) % 2;
                 RefreshCandidateGhost();
             }

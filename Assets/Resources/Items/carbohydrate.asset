@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: A polymer of sugars. The cell's fuel store and structural fiber, from
-    starch to cellulose.
+  codexEntry: Sugars linked into chains, like starch and cellulose. Starch is our
+    main food energy; cellulose makes paper, cotton and wood.
   codexUnlocked: 0
   baseSellValue: 152000
   moneyValue: 0

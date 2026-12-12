@@ -68,6 +68,7 @@ namespace MobileIdleBuilder
             Detail = new ScrollView(ScrollViewMode.Vertical) { name = "research-tree-detail" };
             Detail.AddToClassList("rt-detail");
             Detail.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            ScrollEnds.Clamp(Detail);
             Add(Detail);
 
             RegisterPanZoom();

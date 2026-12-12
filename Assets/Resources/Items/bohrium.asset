@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'Bohrium (Bh), element number 107 with mass number 270. A superheavy
-    nucleus forced together in the accelerator: vanishingly unstable, immensely valued.'
+  codexEntry: Named after Niels Bohr. Only a few atoms have ever been made, and they
+    last minutes at most; it has no use outside research.
   codexUnlocked: 0
   baseSellValue: 7470000
   moneyValue: 0

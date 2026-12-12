@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'The first complete cell: a membrane around ribosomes and a loop of
-    DNA. Bacteria like this had the Earth to themselves for over a billion years.'
+  codexEntry: A single cell with no nucleus, like a bacterium. Bacteria make yoghurt
+    and cheese, clean sewage, and are engineered to produce insulin.
   codexUnlocked: 0
   baseSellValue: 6390000
   moneyValue: 0

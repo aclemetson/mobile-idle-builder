@@ -32,8 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Radium-226 plus one neutron. A neutron inside it turns into a proton
-    (beta decay), making Actinium-227.
+  codexEntry: Radium-226 after catching a neutron. It quickly decays to actinium-227,
+    which is how reactors make the parent of radium-223, a treatment for prostate
+    cancer in the bones.
   codexUnlocked: 0
   baseSellValue: 3020
   moneyValue: 0

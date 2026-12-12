@@ -32,7 +32,8 @@ DATA_DIR = os.path.join(ROOT, "local", "analytics")
 OUT = os.path.join(DATA_DIR, "pacing-report.html")
 TEMPLATE = os.path.join(ROOT, "scripts", "pacing_report_template.html")
 GAME_DATA = os.path.join(ROOT, "Assets", "Data", "game_data.json")
-PRESTIGE_PLAN = os.path.join(ROOT, "scripts", "prestige_plan.py")
+# The run plan prestige_plan.py loads (written by retier_sim.py --write-plan since P6 round 2).
+PRESTIGE_PLAN = os.path.join(ROOT, "scripts", "prestige_plan_runs.json")
 
 EVENTS = ("research_completed", "tier_reached", "wall_reached", "world_unlocked", "prestige_completed")
 
@@ -183,7 +184,12 @@ def build_players(events):
 
 
 def plan_targets(source):
-    """Target research per run of prestige_plan.py's PLAN (run 1 first), read without importing the script."""
+    """Target research per run of the plan (run 1 first), from prestige_plan_runs.json or, for older plans, from a
+    PLAN list in prestige_plan.py's source (read without importing the script)."""
+    try:
+        return [r["target"] for r in json.loads(source)["runs"]]
+    except (ValueError, KeyError, TypeError):
+        pass
     tree = ast.parse(source)
     for node in tree.body:
         if isinstance(node, ast.Assign) and any(getattr(t, "id", None) == "PLAN" for t in node.targets):

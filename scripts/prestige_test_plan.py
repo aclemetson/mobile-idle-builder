@@ -129,8 +129,36 @@ def starts():
     return out
 
 
+def snaps():
+    """Snapshot numbers the checks use, from the plan (they move when the plan does): each world's first run (the
+    snapshot before it, whose next run plays that world's tutorial), Engineering's second run, the first run that
+    researches past Superconductors (Engineering mid-game) and the run that researches Dyson Engineering."""
+    curve, cfg = plan.load_curve()
+    rows_ = plan.simulate(curve, plan.input_rows(cfg))
+    data = json.load(open(plan.ROOT + "/Assets/Data/game_data.json", encoding="utf-8"))
+    world = {r["id"]: r.get("world") or "world_physics" for r in data["research"]}
+    ids = [row[0] for row in curve]
+    idx = {rid: k + 1 for k, rid in enumerate(ids)}
+    out, reached = {"physics": 0}, 0
+    names = {"world_chemistry": "chemistry", "world_biology": "biology", "world_engineering": "engineering"}
+    for n, (target, *_) in enumerate(plan.PLAN):
+        nxt = max(reached, idx[target])
+        for rid in ids[reached:nxt]:
+            w = names.get(world.get(rid))
+            if w and w not in out:
+                out[w] = n
+        if "engMid" not in out and idx[target] > idx["superconductors"]:
+            out["engMid"] = n
+        if "engLast" not in out and target == "dyson_engineering":
+            out["engLast"] = n
+        reached = nxt
+    out["engNext"] = out["engineering"] + 1
+    out["hours"] = {k: round(rows_[out[k]]["active_h"], 1) for k in ("physics", "chemistry", "biology", "engineering")}
+    return out
+
+
 if __name__ == "__main__":
-    page = {"generated": datetime.date.today().isoformat(), "runs": rows(), "starts": starts()}
+    page = {"generated": datetime.date.today().isoformat(), "runs": rows(), "starts": starts(), "snaps": snaps()}
     text = json.dumps(page, ensure_ascii=False).replace("<", "\\u003c")
     OUT.write_text(TEMPLATE.read_text(encoding="utf-8").replace("/*DATA*/null", text), encoding="utf-8", newline="\n")
     for r in page["runs"]:

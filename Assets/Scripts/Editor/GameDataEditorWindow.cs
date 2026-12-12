@@ -633,7 +633,7 @@ namespace MobileIdleBuilder.Editor
                 ul.power_cost_ev        = FloatField("Power Cost (eV)",     ul.power_cost_ev);
                 ul.output_ev            = FloatField("Output EV",           ul.output_ev);
                 ul.influence_radius_tiles = FloatField("Influence Radius",  ul.influence_radius_tiles);
-                ul.cost_base_currency   = IntField("Cost (Base Currency)",  ul.cost_base_currency);
+                ul.cost_base_currency   = LongField("Cost (Base Currency)", ul.cost_base_currency);
                 ul.cost_prestige_currency = IntField("Cost (Prestige)",     ul.cost_prestige_currency);
                 EditorGUILayout.EndVertical();
                 GUILayout.Space(2);

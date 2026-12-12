@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Salt cake, left over when salt meets sulfuric acid. Glass and paper
-    are made with it.
+  codexEntry: "Na\u2082SO\u2084, known as salt cake. It fills powdered detergents
+    and is used to make paper pulp and glass."
   codexUnlocked: 0
   baseSellValue: 8320
   moneyValue: 0

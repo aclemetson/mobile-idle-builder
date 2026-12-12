@@ -87,6 +87,7 @@ namespace MobileIdleBuilder.Dev
 
             _consoleRoot = root.Q("dev-console-root");
             _logView     = root.Q<ScrollView>("dev-console-log");
+            ScrollEnds.Clamp(_logView);
             _inputField  = root.Q<TextField>("dev-console-input");
 
             // Stale label references belong to the old visual tree.

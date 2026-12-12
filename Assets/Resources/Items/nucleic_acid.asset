@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: "A chain of nucleotides \u2014 DNA and RNA. The molecule of heredity,
-    storing and transcribing the instructions of life."
+  codexEntry: DNA and RNA, the molecules that store and copy genetic instructions.
+    Genetic testing, forensics and CRISPR gene editing all work on them.
   codexUnlocked: 0
   baseSellValue: 678000
   moneyValue: 0

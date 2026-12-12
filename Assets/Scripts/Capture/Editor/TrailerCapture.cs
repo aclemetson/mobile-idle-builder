@@ -89,17 +89,31 @@ namespace MobileIdleBuilder.Capture.Editor
 
         internal static (TrailerCameraPath path, float duration, string error) Load(string shot)
         {
-            string file = Path.Combine(ProjectRoot, Timeline);
-            if (!File.Exists(file)) return (null, 0f, $"no timeline at {Timeline}");
-            var root = JObject.Parse(File.ReadAllText(file));
-            foreach (var seg in root["segments"] ?? new JArray())
+            // trailer.json first, then every other timeline in local/ (one per clip), so a clip's new shots live
+            // in its own file; the first segment with this shot and a capture block wins.
+            string main = Path.Combine(ProjectRoot, Timeline);
+            var files = new List<string>();
+            if (File.Exists(main)) files.Add(main);
+            string dir = Path.GetDirectoryName(main);
+            if (Directory.Exists(dir))
+                foreach (var f in Directory.GetFiles(dir, "*.json"))
+                    if (!string.Equals(Path.GetFullPath(f), Path.GetFullPath(main), StringComparison.OrdinalIgnoreCase)) files.Add(f);
+            if (files.Count == 0) return (null, 0f, $"no timeline in {Path.GetDirectoryName(Timeline)}");
+            bool seen = false;
+            foreach (var file in files)
             {
-                if ((string)seg["shot"] != shot) continue;
-                var cap = seg["capture"] as JObject;
-                if (cap == null) return (null, 0f, $"shot '{shot}' has no capture block");
-                return (Parse(cap), (float?)seg["dur"] ?? 4f, null);
+                JObject root;
+                try { root = JObject.Parse(File.ReadAllText(file)); } catch (Exception) { continue; }
+                if (!(root["segments"] is JArray segs)) continue;
+                foreach (var seg in segs)
+                {
+                    if ((string)seg["shot"] != shot) continue;
+                    seen = true;
+                    if (!(seg["capture"] is JObject cap) || cap["keys"] == null) continue;
+                    return (Parse(cap), (float?)seg["dur"] ?? 4f, null);
+                }
             }
-            return (null, 0f, $"no shot '{shot}' in the timeline");
+            return (null, 0f, seen ? $"shot '{shot}' has no capture block with keys" : $"no shot '{shot}' in any timeline");
         }
 
         /// <summary>Reads a <c>capture</c> block into a camera path (missing fields carry over from the previous key).</summary>

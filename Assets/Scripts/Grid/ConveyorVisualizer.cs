@@ -263,6 +263,7 @@ namespace MobileIdleBuilder
             UpdateBeltPhase();
             RedrawTailsIfDeliveryChanged();
             ProcessIntakes();
+            ProcessTransfers();   // the tick hands items on after it delivers and before it pulls: replay in that order
             ProcessOutflows();
             if (_itemQuery.IsEmpty)
             {
@@ -324,11 +325,13 @@ namespace MobileIdleBuilder
                         _itemSpriteIds[slot] = item.ItemID;
                     }
 
-                    // Follow the belt's own centreline (round the arc on a corner), inset 5% at each edge. On a
-                    // merge, each item rides the arm it came in on, so side items curve onto the belt.
+                    // Follow the belt's own centreline (round the arc on a corner) edge to edge. On a merge, each item
+                    // rides the arm it came in on, so side items curve onto the belt. No inset: the tick carries an
+                    // item's overshoot into the next tile, so drawing progress 1 at this edge and 0 at the next one's
+                    // keeps it moving smoothly; an inset (it was 5% each side) skipped a tenth of a tile at every edge.
                     int   entry   = item.EntryEdgeOr(inEdge);
                     int   exitDir = isSplit ? item.ExitEdgeOr(beltExit) : beltExit;   // a split's item heads for its branch
-                    float t       = Mathf.Lerp(0.05f, 0.95f, Mathf.Clamp01(item.Progress));
+                    float t       = BeltDrawT(item.Progress);
                     bool  onDeck  = false;
                     Vector3 local;
                     float   lift;
@@ -444,6 +447,50 @@ namespace MobileIdleBuilder
                 if (go != null) ReleaseIntakeVisual(it.ItemID, go);
             }
             _intakes.Clear();
+        }
+
+        /// <summary>Where along a tile's centreline (0 entry edge .. 1 exit edge) an item at <paramref name="progress"/> is drawn.</summary>
+        internal static float BeltDrawT(float progress) => Mathf.Clamp01(progress);
+
+        private readonly List<BeltTick.Transfer> _transfers = new();
+
+        // Runs after the intakes and before the outflows, as the tick does. Each transfer mirrors the tick's Add at the
+        // next tile's rear and RemoveAt(0) here: the item's own visual goes with it, and the visuals behind it move up a
+        // slot, so every visual stays on its item for the whole trip instead of being swapped at each tile edge.
+        private void ProcessTransfers()
+        {
+            if (BeltTransferLog.Count == 0) return;
+            BeltTransferLog.Drain(_transfers);
+            for (int i = 0; i < _transfers.Count; i++)
+            {
+                var tr = _transfers[i];
+                var (go, shownId) = TakeFront(_itemSpheres, _itemSpriteIds, tr.From);
+                if (go == null) continue;
+                // Not the item that moved (a missed log line): let the slot pass give it a fresh visual instead.
+                if (shownId != tr.ItemID || _itemSpheres.ContainsKey((tr.To, tr.ToIndex)))
+                {
+                    ReleaseItemVisual(shownId, go);
+                    continue;
+                }
+                _itemSpheres[(tr.To, tr.ToIndex)]   = go;
+                _itemSpriteIds[(tr.To, tr.ToIndex)] = shownId;
+            }
+            _transfers.Clear();
+        }
+
+        /// <summary>
+        /// Takes the front slot (index 0) of <paramref name="from"/> out of both maps and moves the slots behind it up one,
+        /// as the tick's RemoveAt(0) moved the items. Returns what was in that slot (null, -1 when nothing was shown),
+        /// for the caller to put on the item's new tile.
+        /// </summary>
+        internal static (T value, int id) TakeFront<T>(Dictionary<(Entity, int), T> visuals, Dictionary<(Entity, int), int> ids,
+                                                      Entity from) where T : class
+        {
+            visuals.Remove((from, 0), out var value);
+            int id = ids.Remove((from, 0), out int shown) ? shown : -1;
+            ShiftSlotsDown(visuals, from, 0);
+            ShiftSlotsDown(ids, from, 0);
+            return (value, id);
         }
 
         private readonly List<BeltTick.Emission> _outflows = new();

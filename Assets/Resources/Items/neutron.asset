@@ -32,9 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: A baryon composed of one up quark and two down quarks. Electrically
-    neutral. Adding or removing neutrons from a nucleus produces isotopes of the
-    same element.
+  codexEntry: One up quark and two down quarks, with no charge. Neutrons keep nuclear
+    reactors running, and neutron beams let scientists see inside engines and batteries
+    without opening them.
   codexUnlocked: 0
   baseSellValue: 7.5
   moneyValue: 0

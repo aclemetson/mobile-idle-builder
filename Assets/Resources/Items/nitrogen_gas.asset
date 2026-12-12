@@ -32,8 +32,9 @@ MonoBehaviour:
   fieldType: Element
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Four fifths of the air, held together by one of the strongest bonds
-    in chemistry. Breaking it makes ammonia.
+  codexEntry: Four fifths of the air, and very unreactive. Food packs are filled
+    with it to stay fresh, liquid nitrogen freezes samples, and the Haber process
+    turns it into fertiliser.
   codexUnlocked: 0
   baseSellValue: 208
   moneyValue: 0

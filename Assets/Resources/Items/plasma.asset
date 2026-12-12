@@ -32,9 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'Hydrogen heated by gamma light until its electrons fly off: a glowing
-    soup of bare protons and free electrons, no longer bound into atoms. Burning
-    shells of Carbon, Oxygen and Neon only light up inside it.'
+  codexEntry: 'Gas so hot its electrons have come free: the fourth state of matter.
+    Plasma lights neon signs, cuts steel in plasma torches, etches microchips and
+    will burn in fusion reactors.'
   codexUnlocked: 0
   baseSellValue: 145
   moneyValue: 0

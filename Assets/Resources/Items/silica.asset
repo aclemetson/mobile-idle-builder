@@ -32,8 +32,9 @@ MonoBehaviour:
   fieldType: Ore
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: "Silicon dioxide \u2014 the primary component of sand, glass, and quartz.
-    Ultrapure silica is the substrate from which semiconductor wafers are grown."
+  codexEntry: 'Silicon dioxide: sand and quartz. It is melted into glass, drawn into
+    the optical fibre that carries the internet, and quartz crystals keep time in
+    watches and computers.'
   codexUnlocked: 0
   baseSellValue: 3000000
   moneyValue: 30

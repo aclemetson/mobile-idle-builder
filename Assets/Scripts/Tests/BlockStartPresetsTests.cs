@@ -58,7 +58,8 @@ namespace MobileIdleBuilder.Tests
         [Test]
         public void LaterBlock_HasEverythingBeforeIt_ItsUpgrades_AndAnEmptyRun()
         {
-            var forge = BlockStartPresets.Find(_db, "stellar_forge");
+            // Chemistry is the first block a run reaches only after a prestige (P6 round 2: run 1 gets through Stellar Forge).
+            var forge = BlockStartPresets.Find(_db, "chemistry_entry");
             var current = new SaveData { playerId = "p1", paidCurrency = 42 };
             current.currentRun.baseCurrency = 999_999;
             current.currentRun.grid.buildings.Add(new BuildingSaveData());
@@ -71,7 +72,7 @@ namespace MobileIdleBuilder.Tests
 
             // Prestiges and upgrades: the pacing model's snapshot for the first run that reaches the block.
             var plan = BlockStartPresets.PlanSnapshot(_db, forge);
-            Assert.IsNotNull(plan, "Stellar Forge is reached after a prestige in the pacing model");
+            Assert.IsNotNull(plan, "Chemistry is reached after a prestige in the pacing model");
             Assert.AreEqual(plan.PrestigesDone, save.prestigeCount);
             CollectionAssert.AreEquivalent(plan.PlanLevels, save.permanentUpgrades);
             // prestigeCurrency is lifetime earned (held = earned - spent), never negative held.

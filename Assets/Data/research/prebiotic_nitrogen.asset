@@ -28,7 +28,7 @@ MonoBehaviour:
   track: 0
   requiredUpgrades:
   - upgradeId: spring_pressure
-    level: 2
+    level: 1
   costBaseCurrency: 1690000
   costPrestigeCurrency: 0
   moneyCost: 0

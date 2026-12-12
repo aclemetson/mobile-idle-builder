@@ -100,14 +100,6 @@ namespace MobileIdleBuilder.Tests
         {
             var bacterium = Form("prokaryotic_cell");
             var complex   = Form("eukaryotic_cell");
-            Make("prokaryotic_cell", 1000);
-            Make("eukaryotic_cell", 1000);
-            foreach (var form in new[] { bacterium, complex })
-                while (Evolution.Pending(_save, form) > 0)
-                {
-                    var options = Evolution.Options(_save, form);
-                    Assert.IsTrue(Evolution.Pick(_save, form, options.Contains(Gene.Twins) ? Gene.Twins : options[0]));
-                }
 
             int Own(LifeForm f, Gene g)
             {
@@ -115,9 +107,28 @@ namespace MobileIdleBuilder.Tests
                 foreach (var x in Evolution.Genes(_save, f)) if (x == g) n++;
                 return n;
             }
-            int bacteriumTwins = Own(bacterium, Gene.Twins);
-            int complexTwins   = Own(complex, Gene.Twins) - bacteriumTwins;
-            Assert.Greater(bacteriumTwins + complexTwins, 0, "the seed offered Twins at least once");
+
+            // A fixed seed, not the random one Options draws for a fresh save (that made this test flaky: some seeds
+            // never offer Twins). Walk seeds in order and keep the first where both forms take Twins, so the inherited
+            // case is really exercised; deterministic, and still finds one if the gene list or options change.
+            int bacteriumTwins = 0, complexTwins = 0;
+            for (int seed = 1; seed <= 500 && (bacteriumTwins == 0 || complexTwins == 0); seed++)
+            {
+                _save = new SaveData();
+                _save.currentRun.evolution.seed = seed;
+                Make("prokaryotic_cell", 1000);
+                Make("eukaryotic_cell", 1000);
+                foreach (var form in new[] { bacterium, complex })
+                    while (Evolution.Pending(_save, form) > 0)
+                    {
+                        var options = Evolution.Options(_save, form);
+                        Assert.IsTrue(Evolution.Pick(_save, form, options.Contains(Gene.Twins) ? Gene.Twins : options[0]));
+                    }
+                bacteriumTwins = Own(bacterium, Gene.Twins);
+                complexTwins   = Own(complex, Gene.Twins) - bacteriumTwins;
+            }
+            Assert.Greater(bacteriumTwins, 0, "a seed where the bacterium takes Twins (inherited by the complex cell)");
+            Assert.Greater(complexTwins, 0, "and the complex cell takes its own Twins");
             Assert.AreEqual(1f + Evolution.TwinsStep * complexTwins, Evolution.EffectsOf(_save, complex).Output, 1e-4f,
                 "inherited Twins don't count");
             Assert.AreEqual(Evolution.Effects(Evolution.Genes(_save, complex)).Speed, Evolution.EffectsOf(_save, complex).Speed,

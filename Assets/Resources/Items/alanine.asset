@@ -32,7 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: A small amino acid, built from formaldehyde and ammonia.
+  codexEntry: A small amino acid found in most proteins. Your muscles and liver trade
+    it to make glucose between meals.
   codexUnlocked: 0
   baseSellValue: 27100
   moneyValue: 0

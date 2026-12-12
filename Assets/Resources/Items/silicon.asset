@@ -32,8 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: A semiconductor at the heart of modern electronics. Silicon wafers
-    are the foundation of processors, solar cells, and transistors.
+  codexEntry: The metalloid at the heart of electronics. Nearly every computer chip
+    and solar panel is made of it, and silicones seal bathrooms and make medical
+    implants.
   codexUnlocked: 0
   baseSellValue: 1620
   moneyValue: 0

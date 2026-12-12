@@ -32,7 +32,9 @@ MonoBehaviour:
   fieldType: Ore
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Nearly pure carbon. Steel needs it; so does carbon fibre.
+  codexEntry: Rock that is mostly carbon, made from ancient plants. Coke made from
+    it reduces iron ore in blast furnaces, and coal still generates about a third
+    of the world's electricity.
   codexUnlocked: 0
   baseSellValue: 4250000
   moneyValue: 42.5

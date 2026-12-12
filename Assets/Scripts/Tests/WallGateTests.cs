@@ -97,21 +97,22 @@ namespace MobileIdleBuilder.Tests
                 .ToDictionary(r => r.id);
             var expected = new Dictionary<string, (string, int)[]>
             {
+                // P6 round 2 (2026-12-11, scripts/retier_sim.py): Chemistry levels x0.5, Biology x1.5, Engineering x1.4.
                 // Titanium (explosive_burning) is no longer gated: since the lattice it falls with Iron (owner 2026-12-05)
-                ["prebiotic_nitrogen"]   = new[] { ("spring_pressure", 2) },
+                ["prebiotic_nitrogen"]   = new[] { ("spring_pressure", 1) },
                 ["radioactive_isotopes"] = new[] { ("fission_yield", 2) },
-                ["phosphorus_chemistry"] = new[] { ("catalysis", 2) },
+                ["phosphorus_chemistry"] = new[] { ("catalysis", 1) },
                 ["spallation_11"]        = new[] { ("neutron_economy", 2), ("quantum_yield", 3) },
-                ["fatty_acids"]          = new[] { ("catalysis", 3), ("spring_pressure", 3) },
+                ["fatty_acids"]          = new[] { ("catalysis", 2), ("spring_pressure", 2) },
                 ["iron_convergence"]     = new[] { ("fission_yield", 3), ("neutron_economy", 3) },
-                ["energy_currency"]      = new[] { ("catalysis", 5) },
+                ["energy_currency"]      = new[] { ("catalysis", 3) },
                 // P6 F: the later worlds
-                ["cell_biology"]         = new[] { ("growth_media", 2) },
-                ["ecosystems"]           = new[] { ("growth_media", 4), ("entropy_echo", 2) },
-                ["light_alloys"]         = new[] { ("furnace_heat", 2) },
-                ["metamaterials"]        = new[] { ("furnace_heat", 4), ("precision", 1) },
-                ["gravitics"]            = new[] { ("precision", 3) },
-                ["dyson_engineering"]    = new[] { ("precision", 5) },
+                ["cell_biology"]         = new[] { ("growth_media", 3) },
+                ["ecosystems"]           = new[] { ("growth_media", 6), ("entropy_echo", 3) },
+                ["light_alloys"]         = new[] { ("furnace_heat", 3) },
+                ["metamaterials"]        = new[] { ("furnace_heat", 6), ("precision", 2) },
+                ["gravitics"]            = new[] { ("precision", 5) },
+                ["dyson_engineering"]    = new[] { ("precision", 7) },
             };
             foreach (var kv in expected)
                 CollectionAssert.AreEqual(kv.Value,

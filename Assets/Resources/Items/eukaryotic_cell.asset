@@ -32,8 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: A cell with a nucleus, powered by the mitochondria it took in. Every
-    animal, plant and fungus is built from cells like this.
+  codexEntry: A cell with a nucleus and mitochondria, the kind animals, plants and
+    fungi are made of. Yeast cells raise bread and brew beer; cultured human cells
+    make vaccines and antibodies.
   codexUnlocked: 0
   baseSellValue: 14900000
   moneyValue: 0

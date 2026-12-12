@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: A protein with sugar chains attached. Cells wear them on the outside,
-    and other cells recognise them by touch.
+  codexEntry: A protein with sugar chains attached. Blood groups A, B and O come
+    from them, and many vaccines target the glycoproteins on a virus.
   codexUnlocked: 0
   baseSellValue: 722000
   moneyValue: 0

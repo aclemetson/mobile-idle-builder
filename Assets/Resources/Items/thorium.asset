@@ -32,10 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'Thorium (Th), element number 90 with mass number 232. A fission fragment
-    on the long descent from the heavy actinides back toward iron. Decays: alpha
-    decay turns it into Radium. Add a neutron (Isotopic Manipulator) to make Thorium-233,
-    which decays into Protactinium.'
+  codexEntry: A slightly radioactive metal, more common than uranium. It can fuel
+    nuclear reactors and once made gas lantern mantles glow.
   codexUnlocked: 0
   baseSellValue: 2560
   moneyValue: 0

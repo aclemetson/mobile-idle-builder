@@ -32,8 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'CO(NH2)2: the first organic molecule made from inorganic ones (Wohler,
-    1828).'
+  codexEntry: "CO(NH\u2082)\u2082, the waste nitrogen in urine and the first organic
+    molecule made in a lab (W\xF6hler, 1828). Today it is the most used nitrogen
+    fertiliser and the AdBlue that cleans diesel exhaust."
   codexUnlocked: 0
   baseSellValue: 5900
   moneyValue: 0

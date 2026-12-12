@@ -32,7 +32,7 @@ MonoBehaviour:
     level: 3
   - upgradeId: neutron_economy
     level: 3
-  costBaseCurrency: 70800000
+  costBaseCurrency: 56200000
   costPrestigeCurrency: 0
   moneyCost: 0
   durationSeconds: 1800

@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Berkelium (Bk), element number 97 with mass number 247. Bred neutron-by-neutron
-    beyond uranium; its value climbs past iron.
+  codexEntry: A man-made element produced only in micrograms. It is the target for
+    making heavier elements; tennessine was first made from it.
   codexUnlocked: 0
   baseSellValue: 1720000
   moneyValue: 0

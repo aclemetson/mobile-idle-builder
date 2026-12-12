@@ -32,7 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'H2O2: an oxidiser cells make and destroy every second.'
+  codexEntry: "H\u2082O\u2082, an oxidiser that breaks down into water and oxygen.
+    It bleaches paper and hair, disinfects wounds and surfaces, and has powered rocket
+    engines."
   codexUnlocked: 0
   baseSellValue: 1400
   moneyValue: 0

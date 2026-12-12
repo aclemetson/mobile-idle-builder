@@ -32,7 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'Two amino acids joined by a peptide bond: the start of every protein.'
+  codexEntry: Two amino acids joined by a peptide bond, the first link of every protein.
+    The sweetener aspartame is a dipeptide.
   codexUnlocked: 0
   baseSellValue: 135000
   moneyValue: 0

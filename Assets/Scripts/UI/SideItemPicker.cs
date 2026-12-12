@@ -78,6 +78,7 @@ namespace MobileIdleBuilder
 
             var list = new ScrollView(ScrollViewMode.Vertical);
             list.AddToClassList("side-picker-list");
+            ScrollEnds.Clamp(list);
             card.Add(list);
 
             var anyGrid = Grid(list, null);

@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: A powerful oxidizing acid of nitrogen, oxygen, and hydrogen. The reagent
-    behind fertilizers, explosives, and etched metal.
+  codexEntry: "HNO\u2083, a strong oxidising acid. Most of it becomes ammonium nitrate
+    fertiliser; it also makes explosives and nylon and etches metals."
   codexUnlocked: 0
   baseSellValue: 3550
   moneyValue: 0

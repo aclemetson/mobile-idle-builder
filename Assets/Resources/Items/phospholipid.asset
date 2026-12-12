@@ -32,7 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'A phosphate head and two fatty tails: it folds itself into membranes.'
+  codexEntry: A phosphate head with two fatty tails that lines up into membranes.
+    Medicines are wrapped in phospholipid bubbles (liposomes), and lecithin in chocolate
+    is one.
   codexUnlocked: 0
   baseSellValue: 320000
   moneyValue: 0

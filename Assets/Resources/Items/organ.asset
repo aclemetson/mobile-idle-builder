@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: "Several tissues combined into a functional unit \u2014 a heart, a
-    leaf, a liver. The machinery of a body."
+  codexEntry: Several tissues forming one working part, like a heart or a liver.
+    Organ transplants save over a hundred thousand lives a year.
   codexUnlocked: 0
   baseSellValue: 80900000
   moneyValue: 0

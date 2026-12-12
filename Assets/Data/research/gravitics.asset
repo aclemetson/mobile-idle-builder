@@ -28,7 +28,7 @@ MonoBehaviour:
   track: 0
   requiredUpgrades:
   - upgradeId: precision
-    level: 3
+    level: 5
   costBaseCurrency: 183000000000
   costPrestigeCurrency: 0
   moneyCost: 1830000

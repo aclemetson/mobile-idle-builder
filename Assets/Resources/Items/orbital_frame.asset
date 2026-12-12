@@ -32,9 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: The load-bearing superstructure of a megastructure. Woven from titanium
-    alloy and carbon fibre into a tensegrity lattice strong enough to encircle a
-    star.
+  codexEntry: A large truss built in space. The International Space Station hangs
+    its solar arrays on one, and future space telescopes and solar power stations
+    would be assembled the same way.
   codexUnlocked: 0
   baseSellValue: 7.87e+9
   moneyValue: 224775.06

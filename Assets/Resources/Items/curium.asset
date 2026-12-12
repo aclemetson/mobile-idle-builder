@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Curium (Cm), element number 96 with mass number 247. Bred neutron-by-neutron
-    beyond uranium; its value climbs past iron.
+  codexEntry: A man-made radioactive metal. Mars rovers use curium-244 in their X-ray
+    spectrometers to read the chemistry of rocks.
   codexUnlocked: 0
   baseSellValue: 1560000
   moneyValue: 0

@@ -32,8 +32,9 @@ MonoBehaviour:
   fieldType: Element
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: "Hydrogen as it is found: paired into H\u2082 molecules, the lightest
-    gas there is. Chemistry's first feedstock."
+  codexEntry: "The lightest gas, H\u2082. Refineries use it to clean fuels, the Haber
+    process turns it into fertiliser, and fuel cells turn it back into electricity
+    with only water as exhaust."
   codexUnlocked: 0
   baseSellValue: 130
   moneyValue: 0

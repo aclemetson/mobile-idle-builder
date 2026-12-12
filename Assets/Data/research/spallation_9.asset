@@ -27,7 +27,7 @@ MonoBehaviour:
   world: world_physics
   track: 0
   requiredUpgrades: []
-  costBaseCurrency: 16800000
+  costBaseCurrency: 9300000
   costPrestigeCurrency: 0
   moneyCost: 0
   durationSeconds: 1200

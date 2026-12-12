@@ -28,9 +28,9 @@ MonoBehaviour:
   track: 0
   requiredUpgrades:
   - upgradeId: furnace_heat
-    level: 4
+    level: 6
   - upgradeId: precision
-    level: 1
+    level: 2
   costBaseCurrency: 36600000000
   costPrestigeCurrency: 0
   moneyCost: 366000

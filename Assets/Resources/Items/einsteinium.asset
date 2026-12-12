@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Einsteinium (Es), element number 99 with mass number 252. Bred neutron-by-neutron
-    beyond uranium; its value climbs past iron.
+  codexEntry: First found in the debris of the first hydrogen bomb. Only micrograms
+    have ever existed; it has no use outside research.
   codexUnlocked: 0
   baseSellValue: 2170000
   moneyValue: 0

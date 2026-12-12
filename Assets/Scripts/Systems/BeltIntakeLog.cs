@@ -65,4 +65,35 @@ namespace MobileIdleBuilder
 
         public static void Clear() => Pending.Clear();
     }
+
+    /// <summary>
+    /// Items that moved from one belt tile to the next this frame, written by <see cref="ConveyorSystem"/> and drained by
+    /// <see cref="ConveyorVisualizer"/>, which moves each item's own visual with it. Without it the visuals stay with
+    /// the slots, so at every tile edge the item behind inherits the leader's visual and the leader gets another from
+    /// the pool: anything a visual animates by itself (spin, trails) snapped as items flowed. Runtime and visual only.
+    /// </summary>
+    public static class BeltTransferLog
+    {
+        /// <summary>The most transfers kept per frame (the job logs no more than this either).</summary>
+        public const int MaxPerFrame = 512;
+
+        static readonly List<BeltTick.Transfer> Pending = new();
+
+        internal static int Count => Pending.Count;
+
+        internal static void Record(in BeltTick.Transfer transfer)
+        {
+            if (Pending.Count < MaxPerFrame) Pending.Add(transfer);
+        }
+
+        /// <summary>Moves everything logged into <paramref name="into"/> (cleared first) and empties the log.</summary>
+        internal static void Drain(List<BeltTick.Transfer> into)
+        {
+            into.Clear();
+            into.AddRange(Pending);
+            Pending.Clear();
+        }
+
+        public static void Clear() => Pending.Clear();
+    }
 }

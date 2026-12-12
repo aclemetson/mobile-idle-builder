@@ -32,9 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 1
   particleUses: 0
-  codexEntry: "A high-energy packet of light. When two nuclei fuse, the new nucleus
-    weighs slightly less than the pieces that made it; the missing mass leaves as
-    a gamma ray (E = mc\xB2)."
+  codexEntry: The highest-energy light. Gamma rays sterilise medical supplies and
+    food, image organs in PET and SPECT scans, and destroy tumours in Gamma Knife
+    surgery.
   codexUnlocked: 0
   baseSellValue: 5
   moneyValue: 0

@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'Meitnerium (Mt), element number 109 with mass number 278. A superheavy
-    nucleus forced together in the accelerator: vanishingly unstable, immensely valued.'
+  codexEntry: Named after Lise Meitner, who explained nuclear fission. Only a few
+    atoms have ever been made, and they last seconds; it has no use outside research.
   codexUnlocked: 0
   baseSellValue: 11500000
   moneyValue: 0

@@ -32,8 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Gallium (Ga), element number 31 with mass number 69. A fission fragment
-    on the long descent from the heavy actinides back toward iron.
+  codexEntry: A metal that melts in your hand. Gallium nitride lights blue and white
+    LEDs and fast phone chargers, and gallium arsenide makes chips for radios and
+    satellites.
   codexUnlocked: 0
   baseSellValue: 31900
   moneyValue: 0

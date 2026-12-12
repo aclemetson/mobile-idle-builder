@@ -32,9 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: A metamaterial array that bends spacetime curvature. Compensates for
-    tidal forces across the inner surface of a Dyson sphere, maintaining structural
-    integrity against the star's gravity gradient.
+  codexEntry: 'Gravitational lensing is real: a massive galaxy bends the light of
+    whatever lies behind it, and astronomers use it to see the most distant galaxies.
+    A device that bends gravity itself is still science fiction.'
   codexUnlocked: 0
   baseSellValue: 3.36e+10
   moneyValue: 1621807.9

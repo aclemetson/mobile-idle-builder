@@ -32,8 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'Flerovium (Fl), element number 114 with mass number 289. A superheavy
-    nucleus forced together in the accelerator: vanishingly unstable, immensely valued.'
+  codexEntry: Named after the Flerov lab in Dubna; it sits near the predicted 'island
+    of stability'. Only a few atoms have ever been made, and they last seconds; it
+    has no use outside research.
   codexUnlocked: 0
   baseSellValue: 39100000
   moneyValue: 0

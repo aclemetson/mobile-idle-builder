@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Niobium (Nb), element number 41 with mass number 93. A fission fragment
-    on the long descent from the heavy actinides back toward iron.
+  codexEntry: A soft metal. Niobium-titanium wire makes the superconducting magnets
+    in MRI scanners, and niobium strengthens steel for pipelines.
   codexUnlocked: 0
   baseSellValue: 62000
   moneyValue: 0

@@ -436,8 +436,9 @@ namespace MobileIdleBuilder.Tests
             Assert.IsTrue(Building("power_pole").isPowerSource);
             Assert.AreEqual(0f, Building("power_pole").baseOutputEV, "a relay makes no eV");
             var relay = Building("power_relay");
-            Assert.AreEqual(relay.influenceRadiusTiles, Building("power_pole").influenceRadiusTiles, "radii like the Physics relay");
-            Assert.AreEqual(relay.linkRadiusTiles, Building("power_pole").linkRadiusTiles);
+            // The pole kept the relay's old level-1 reach (5 / 6) when #909 shrank the Physics relay: it has no upgrades.
+            Assert.AreEqual(5f, Building("power_pole").influenceRadiusTiles, "the pole's influence radius");
+            Assert.AreEqual(6f, Building("power_pole").linkRadiusTiles, "the pole's link radius");
             Assert.AreEqual(WorldGate.Physics, relay.world, "the Physics relay is untouched");
         }
 

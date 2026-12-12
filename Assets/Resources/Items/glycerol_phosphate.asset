@@ -32,7 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'Glycerol with a phosphate: the head of a membrane lipid.'
+  codexEntry: Glycerol with a phosphate attached, the head of a membrane lipid. Hospitals
+    give it in drips to patients who need phosphate.
   codexUnlocked: 0
   baseSellValue: 24900
   moneyValue: 0

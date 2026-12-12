@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Lead with seven neutrons removed. It captures an electron and becomes
-    Thallium-201, used in heart scans.
+  codexEntry: A short-lived lead isotope that decays into thallium-201. Cyclotrons
+    make it to supply the thallium-201 used in heart stress scans.
   codexUnlocked: 0
   baseSellValue: 4110
   moneyValue: 0

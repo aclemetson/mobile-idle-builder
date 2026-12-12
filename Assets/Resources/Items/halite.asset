@@ -32,8 +32,9 @@ MonoBehaviour:
   fieldType: Element
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Rock salt, NaCl. Cells run on the difference between sodium outside
-    and potassium inside.
+  codexEntry: Rock salt, NaCl. It seasons and preserves food and de-ices roads, and
+    splitting it by electrolysis gives the chlorine and caustic soda behind plastics
+    and clean water.
   codexUnlocked: 0
   baseSellValue: 3940
   moneyValue: 0
