@@ -113,7 +113,7 @@ namespace MobileIdleBuilder.Tests
         {
             // No FeatureFlagService in an EditMode test → accessors must yield compile-time defaults.
             Assert.AreEqual(FeatureFlags.PveEnabledDefault,         FeatureFlags.PveEnabled);
-            Assert.AreEqual(FeatureFlags.IapEnabledDefault,         FeatureFlags.IapEnabled);
+            Assert.AreEqual(FeatureFlags.IapBudgetUsdDefault,       FeatureFlags.IapBudgetUsd);
             Assert.AreEqual(FeatureFlags.CloudSaveEnabledDefault,   FeatureFlags.CloudSaveEnabled);
             Assert.AreEqual(FeatureFlags.DailyEventsEnabledDefault, FeatureFlags.DailyEventsEnabled);
         }

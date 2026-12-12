@@ -65,18 +65,19 @@ namespace MobileIdleBuilder
             if (_initStarted) return;
             _initStarted = true;
 
-            _provider = CreateProvider(FeatureFlags.AdsTestMode);
+            _provider = CreateProvider(FeatureFlags.AdsMode);
             _ = InitProviderAsync();
         }
 
         /// <summary>
-        /// Picks the ad provider once, at startup. Test mode (<c>ads.test_mode</c>, dev builds only) never
-        /// touches an ad network. Otherwise a device build with the LevelPlay SDK shows real ads, and the
+        /// Picks the ad provider once, at startup, from <c>ads.mode</c>. Empty and simulated (dev and QA builds only)
+        /// never touch an ad network. Real: a device build with the LevelPlay SDK shows real ads, and the
         /// Editor/CI use the instant mock. Changing the flag takes effect on the next launch.
         /// </summary>
-        internal static IAdProvider CreateProvider(bool testMode)
+        internal static IAdProvider CreateProvider(AdsMode mode)
         {
-            if (testMode) return new TestAdProvider();
+            if (mode == AdsMode.Empty)     return new TestAdProvider();
+            if (mode == AdsMode.Simulated) return new SimulatedAdProvider(FeatureFlags.AdsSimulatedSeconds);
 #if LEVELPLAY_ADS && !UNITY_EDITOR
             return new LevelPlayAdProvider();
 #else
@@ -84,8 +85,11 @@ namespace MobileIdleBuilder
 #endif
         }
 
-        /// <summary>True when ads are fake test ads (no ad network). The UI labels them as test ads.</summary>
-        public bool IsTestMode => _provider is TestAdProvider;
+        /// <summary>True when no ad network is running (empty or simulated ads). The UI labels them as such.</summary>
+        public bool IsTestMode => _provider is TestAdProvider || IsSimulated;
+
+        /// <summary>True when ads are the simulated countdown.</summary>
+        public bool IsSimulated => _provider is SimulatedAdProvider;
 
         /// <summary>
         /// Asks for iOS App Tracking Transparency consent (no-op elsewhere). A seam so tests can see the order.
@@ -105,7 +109,7 @@ namespace MobileIdleBuilder
         /// <summary>
         /// Asks for tracking consent, then starts <paramref name="provider"/> and caches the first ad. Consent is
         /// asked here for every provider, not only inside LevelPlay's init: TestFlight builds run the development
-        /// environment with ads.test_mode on (TestAdProvider), so the prompt never appeared there and could not be
+        /// environment with empty ads (TestAdProvider), so the prompt never appeared there and could not be
         /// checked before release (#176). Asking first also keeps LevelPlay's rule (consent before SDK init); its
         /// own call then returns at once because the status is no longer undetermined.
         /// </summary>

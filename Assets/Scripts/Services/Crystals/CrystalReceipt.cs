@@ -22,8 +22,10 @@ namespace MobileIdleBuilder
             TransactionId = transactionId;
         }
 
-        /// <summary>Google Play or App Store with the parts its check needs. The Editor's fake store is not.</summary>
+        /// <summary>Google Play or App Store with the parts its check needs, or a simulated purchase (which the server
+        /// pays in test environments only). The Editor's fake store is not.</summary>
         public bool Redeemable =>
+            (Store == CrystalRules.SimulatedStoreName && !string.IsNullOrEmpty(TransactionId)) ||
             (Store == "GooglePlay" && !string.IsNullOrEmpty(PurchaseData) && !string.IsNullOrEmpty(Signature)) ||
             (Store == "AppleAppStore" && !string.IsNullOrEmpty(AppleReceipt) && !string.IsNullOrEmpty(TransactionId));
 

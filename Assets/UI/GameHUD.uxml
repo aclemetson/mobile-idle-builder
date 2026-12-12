@@ -923,7 +923,7 @@
         </ui:VisualElement>
 
         <!-- ═══ TEST AD (TestAdOverlayController.cs) ═══
-             Dev builds with ads.test_mode on show this card instead of a real ad. Finish = ad watched
+             ads.mode = empty (dev and QA builds) shows this card instead of a real ad. Finish = ad watched
              (reward granted), Skip / back = closed early (no reward). Sits above every other modal, like
              a full-screen ad would. -->
         <ui:VisualElement name="test-ad-modal" class="idle-return-modal blocks-world-input hidden"
@@ -937,6 +937,26 @@
                 <ui:VisualElement class="confirm-prompt__buttons">
                     <ui:Button name="test-ad__skip" text="Skip" class="craft-btn confirm-prompt__btn surge-offer__decline" />
                     <ui:Button name="test-ad__finish" text="Finish" class="craft-btn confirm-prompt__btn" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- ═══ SIMULATED AD (SimulatedAdOverlayController.cs) ═══
+             ads.mode = simulated (dev and QA builds): a countdown as long as a real ad. Closing early asks first
+             (simulated-ad__ask) and costs the reward. Opaque and full-screen, like a real ad. -->
+        <ui:VisualElement name="simulated-ad-modal" class="simulated-ad blocks-world-input hidden"
+                          style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 110;">
+            <ui:Label text="Simulated Ad" class="simulated-ad__title" />
+            <ui:Label name="simulated-ad__count" text="30" class="simulated-ad__count" />
+            <ui:VisualElement class="progress-bar__track simulated-ad__track">
+                <ui:VisualElement name="simulated-ad__fill" class="progress-bar__fill" />
+            </ui:VisualElement>
+            <ui:Label name="simulated-ad__message" text="" class="game-update-message simulated-ad__message" />
+            <ui:VisualElement class="simulated-ad__buttons">
+                <ui:Button name="simulated-ad__close" text="Close ad" class="craft-btn simulated-ad__btn" />
+                <ui:VisualElement name="simulated-ad__ask" class="simulated-ad__ask hidden">
+                    <ui:Button name="simulated-ad__leave" text="Close ad" class="craft-btn simulated-ad__btn surge-offer__decline" />
+                    <ui:Button name="simulated-ad__keep" text="Keep watching" class="craft-btn simulated-ad__btn" />
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>

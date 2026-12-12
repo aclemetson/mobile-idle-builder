@@ -18,15 +18,23 @@ or real players in `production`. The closed beta (2027-01-18) runs on it.
 Same app id and bundle id for all three (the store code's last digit keeps them apart). QA builds show a badge
 (bottom left, `v0.6.250 QA`), the version line in Settings says `QA`, and Settings > Support has **Report a bug**:
 it copies version, environment, player id and device to the clipboard and opens `links.bugReportUrl`.
-Test ads follow `ads.test_mode` in the qa environment (`FeatureFlags.IsTestBuild`); production ignores it.
+Ads and purchases follow `ads.mode` and `iap.mode` in the qa environment; production builds never simulate either.
 
-**Money in the closed beta (#840, decided 2026-12-08):** testers can't buy anything, test purchases included.
-QA builds start with IAP off (`FeatureFlags.IapEnabledDefault`), and `iap.enabled = false` in `qa` keeps it off, so
-the premium shop hides the Crystals packs, the Ad-Free card and Restore Purchases. Crystals earned in game still
-work. Rewarded ads show **test ads** (`ads.test_mode = true` in `qa`): Unity's terms forbid live ads to beta
-testers ([Unity Ads FAQ](https://docs.unity.com/grow/en-us/ads/references/faq); full sources in
-`docs/testing/beta-plan.md`). Live ad fill is checked by internal testers on LevelPlay test devices.
-Both keys were set in `qa` by the owner on 2026-12-08.
+**Money in the closed beta (decided 2026-12-12, replaces "no purchases" from #840):** nobody is charged, but testers
+meet the same choices as players.
+- **Ads** are simulated (`ads.mode = simulated`): a 30 s countdown (`ads.simulated_seconds`) that has to run out before
+  the reward. Unity's terms forbid live ads to beta testers
+  ([Unity Ads FAQ](https://docs.unity.com/grow/en-us/ads/references/faq); full sources in
+  `docs/testing/beta-plan.md`), so never set `ads.mode = real` in `qa` while testers are on it. Live ad fill is
+  checked by internal testers on LevelPlay test devices.
+- **Purchases** are simulated with a budget (`iap.mode = simulated_budget`): Crystals packs and Ad-Free can be bought
+  from a pretend $20 a month (`iap.simulated_budget_usd`, refills on the 1st, UTC). The store is never contacted and
+  Restore Purchases is hidden. `iap.mode = disabled` turns purchases off.
+- **Moving to production:** a QA save opened by a production build loses the simulated crystals and Ad-Free
+  (`SimulatedStore.StripForProduction`). Tell testers this before the beta ends.
+
+Both modes are the QA build's own defaults, so they hold even without the dashboard keys. The old `iap.enabled` and
+`ads.test_mode` keys only matter to builds from before 2026-12-12.
 
 ## How a QA release happens
 
@@ -50,8 +58,9 @@ Nothing below is in code. Until a step is done, the matching workflow step is sk
 ### Unity Gaming Services
 - [ ] Create the `qa` environment in the project.
 - [ ] Copy Remote Config from `development` into `qa` (feature flags, `ads.*`, `economy.*`, `analytics.*`,
-      maintenance, `links.*`). Set `links.bugReportUrl` to the testers' bug forum. Then set `iap.enabled = false`
-      and `ads.test_mode = true` in `qa` (closed beta: no purchases, test ads; #840).
+      maintenance, `links.*`). Set `links.bugReportUrl` to the testers' bug forum. Then set
+      `ads.mode = simulated`, `ads.simulated_seconds = 30`, `iap.mode = simulated_budget` and
+      `iap.simulated_budget_usd = 20` in `qa`.
 - [ ] Cloud Save, Leaderboards and the other products tournaments use: enable them in `qa`.
 - [ ] Deploy Cloud Code once by hand or let the first Release QA do it (needs the `ci-qa` key below); the crystal
       ledger / economy modules too if `economy.enabled` will be on.
@@ -63,14 +72,14 @@ Nothing below is in code. Until a step is done, the matching workflow step is sk
 ### Google Play
 - [ ] Play Console > Testing > Closed testing > **Create track** named `qa` (or set the repo variable `PLAY_QA_TRACK`).
 - [ ] Testers: a Google Group or email list on that track; share the opt-in link.
-- [ ] Don't add closed-beta testers as license testers: they can't buy anything (#840). License testers are for
+- [ ] Don't add closed-beta testers as license testers: their purchases are simulated in the game. License testers are for
       internal IAP testing only.
 - [ ] Closed testing needs the Data safety form, content rating and app access filled in (`docs/store/`).
 
 ### App Store Connect
 - [ ] TestFlight > **External testing** group (e.g. "QA"); public link or invites.
 - [ ] Beta App Review info: description, what to test, contact (first external build only).
-- [ ] No sandbox tester accounts for external testers: QA builds have IAP off (#840). Sandbox accounts stay for
+- [ ] No sandbox tester accounts for external testers: QA builds simulate purchases in the game. Sandbox accounts stay for
       internal testing (`app-store-iap-testing.md`).
 - [ ] Export compliance and the privacy answers (`store-privacy-declarations.md`); f5's privacy manifest ships in the build.
 

@@ -38,6 +38,7 @@ namespace MobileIdleBuilder
         private TournamentIntroController           _tournamentIntro;
         private MenuReminderController              _reminders;
         private TestAdOverlayController             _testAd;
+        private SimulatedAdOverlayController        _simulatedAd;
         private CyclotronController                 _cyclotron;
         private MegastructureSubController          _megastructure;
         private DailyEventsSubController            _daily;
@@ -159,6 +160,7 @@ namespace MobileIdleBuilder
             _surgeOffer   = GetComponent<EntropySurgeOfferController>() ?? gameObject.AddComponent<EntropySurgeOfferController>();
             _reminders    = GetComponent<MenuReminderController>() ?? gameObject.AddComponent<MenuReminderController>();
             _testAd       = GetComponent<TestAdOverlayController>() ?? gameObject.AddComponent<TestAdOverlayController>();
+            _simulatedAd  = GetComponent<SimulatedAdOverlayController>() ?? gameObject.AddComponent<SimulatedAdOverlayController>();
             _cyclotron    = GetComponent<CyclotronController>() ?? gameObject.AddComponent<CyclotronController>();
             _namePrompt   = GetComponent<PlayerNamePromptController>() ?? gameObject.AddComponent<PlayerNamePromptController>();
             _tournament   = GetComponent<TournamentPanelController>() ?? gameObject.AddComponent<TournamentPanelController>();
@@ -394,7 +396,8 @@ namespace MobileIdleBuilder
             CrystalWallet.Notice -= OnCrystalNotice; // economy.enabled: "Connect to spend crystals", refusals
             CrystalWallet.Notice += OnCrystalNotice;
             _surgeOffer?.Init(root, this); // Entropy Surge side icon + offer card
-            _testAd?.Init(root);            // ad test mode card (dev builds, ads.test_mode)
+            _testAd?.Init(root);            // ads.mode = empty card
+            _simulatedAd?.Init(root);       // ads.mode = simulated countdown
             _cyclotron?.Init(root, this);   // Cyclotron Kick minigame (drawer button from the 2nd prestige)
             _namePrompt?.Init(root, this);  // "Choose your name" card (PvE leaderboards): after the tutorial + Settings
             _tournament?.Init(root, this);  // Tournament panel (pve-panel): status, join, leaderboard, rewards
@@ -738,7 +741,7 @@ namespace MobileIdleBuilder
             {
                 ModeActiveOrJustEnded = _modeBars != null && _modeBars.ModeActiveOrJustEnded,
                 DialoguePlaying  = _dialogue != null && _dialogue.IsPlaying,
-                TestAdOpen       = _testAd != null && _testAd.IsOpen,
+                TestAdOpen       = (_testAd != null && _testAd.IsOpen) || (_simulatedAd != null && _simulatedAd.IsOpen),
                 // The name card is a centred question card like ConfirmPrompt, so it shares that layer.
                 ConfirmOpen      = ConfirmPrompt.IsOpen || PlayerNamePromptController.IsOpen || CrewAssignPicker.IsOpen,
                 // The Cyclotron card is a centred modal like the Surge offer, so it shares that layer.
@@ -752,7 +755,10 @@ namespace MobileIdleBuilder
 
             switch (BackNavigation.TopLayer(state))
             {
-                case BackNavigation.Layer.TestAd:        _testAd.Skip();                 break;
+                case BackNavigation.Layer.TestAd:
+                    if (_simulatedAd != null && _simulatedAd.IsOpen) _simulatedAd.RequestClose();
+                    else _testAd.Skip();
+                    break;
                 case BackNavigation.Layer.ConfirmPrompt:
                     if (ConfirmPrompt.IsOpen) ConfirmPrompt.CancelFromBack();
                     else if (CrewAssignPicker.IsOpen) CrewAssignPicker.Close();

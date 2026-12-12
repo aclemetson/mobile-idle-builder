@@ -13,11 +13,12 @@ functional gain. Do these steps when you are ready to ship ads.
 
 - `Assets/Scripts/Services/Ads/IAdProvider.cs` — the seam AdService talks to.
 - `MockAdProvider.cs` — default everywhere except a device build with `LEVELPLAY_ADS` defined.
-- `TestAdProvider.cs` — ad test mode (`ads.test_mode`, dev builds only): no ad network, a "Test Ad"
-  card instead, reward still granted. See "Ad test mode" below.
+- `TestAdProvider.cs` — `ads.mode = empty` (dev and QA builds only): no ad network, a "Test Ad"
+  card instead, reward still granted. `SimulatedAdProvider.cs` — `ads.mode = simulated`: a countdown as
+  long as a real ad. See "Ad modes" below.
 - `LevelPlayAdProvider.cs` — real SDK adapter, compiled only under `#if LEVELPLAY_ADS`.
-- `AdService.cs` — selects the provider once at startup (`CreateProvider`): `TestAdProvider` when
-  `FeatureFlags.AdsTestMode`, else `LevelPlayAdProvider` when `LEVELPLAY_ADS && !UNITY_EDITOR`, else Mock.
+- `AdService.cs` — selects the provider once at startup (`CreateProvider`) from
+  `FeatureFlags.AdsMode`: `TestAdProvider` (empty), `SimulatedAdProvider` (simulated), else `LevelPlayAdProvider` when `LEVELPLAY_ADS && !UNITY_EDITOR`, else Mock.
 - `AdRewardCalculator.cs` — placement table, reward math, daily-cap bookkeeping (pure, unit-tested).
 - Kill-switch: the `ads.enabled` Remote Config flag (`FeatureFlags.AdsEnabled`). Off ⇒ provider never
   initialises and the Free Rewards nav button is hidden.
@@ -92,7 +93,7 @@ Shipped in the repo:
   `Assets/Plugins/iOS/TrackingAuthorization.mm`. When the status is still undetermined it shows the system
   prompt and waits (up to 60 s) for the answer before `LevelPlay.Init`. `AdService.InitProviderAsync` asks
   before starting **any** provider, including the test-ad provider, so TestFlight builds (development
-  environment, `ads.test_mode` on) show the prompt too (#176, 2026-11-29). Before that the prompt only came
+  environment, empty ads) show the prompt too (#176, 2026-11-29). Before that the prompt only came
   from LevelPlay's init, so it never appeared on TestFlight and the app was missing from Settings > Privacy >
   Tracking. Declining or "Allow Apps to Request to Track" off still shows ads, just without the IDFA. Since f2
   the prompt is skipped entirely when the player declined personalised ads in our privacy card
@@ -135,27 +136,29 @@ appears once, after a yes to personalised ads. Store answers: `docs/runbooks/sto
   device: `adb logcat -s Unity | grep "\[Ads\]"` shows `LevelPlay initialised`, `Rewarded ad loaded`, or
   the load error and the next retry delay.
 
-## Ad test mode (dev builds never show real ads by default)
+## Ad modes (dev and QA builds never show real ads by default)
 
 Real ads on a developer's own phone risk invalid-traffic flags on the LevelPlay account (especially
 taps), and Unity's terms forbid live ads to beta testers ("Distributing live ads to beta testers is against
 the Unity Terms of Service", [Unity Ads FAQ](https://docs.unity.com/grow/en-us/ads/references/faq)). So dev and
-QA builds use fake ads unless you deliberately turn them off; the closed beta keeps `ads.test_mode = true` in `qa`
-(#840).
+QA builds use fake ads unless you deliberately change the mode; the closed beta keeps `ads.mode = simulated` in `qa`.
 
 - **Which builds:** `FeatureFlags.IsDevBuild` is true in the Editor and in builds compiled with
   `DEV_ENVIRONMENT` (the internal-track and TestFlight dev builds, which also point at the UGS
   "development" environment). QA builds (`IsQaBuild`) honour the key too (`FeatureFlags.IsTestBuild`).
-  Production builds (`BuildAndroid` / `BuildIOS`, #416) compile both to false and ignore `ads.test_mode`.
-- **Flag:** `ads.test_mode` (bool). The code default is `true`, so a fresh install, or a launch where
-  Remote Config hasn't loaded, uses test ads. Create the key as `true` in the **development**
-  and **qa** environments (production ignores it).
-- **What the player sees:** the Free Rewards panel says "TEST ADS". Watching opens a "Test Ad" card:
+  Production builds (`BuildAndroid` / `BuildIOS`, #416) compile both to false and always run real ads.
+- **Flag:** `ads.mode` (string): `empty`, `simulated` or `real`. The code default is `empty` in dev builds and
+  `simulated` in QA builds, so a fresh install, or a launch where Remote Config hasn't loaded, never shows real
+  ads. `ads.simulated_seconds` (default 30) is the countdown length.
+- **Empty ads:** the Free Rewards panel says "TEST ADS". Watching opens a "Test Ad" card:
   **Finish** = ad watched (reward granted, daily cap and cooldown counted), **Skip** / Android back =
   dismissed early (no reward). Everything after the ad runs the real `AdService` path.
+- **Simulated ads:** the panel says "SIMULATED ADS". Watching opens a full-screen countdown with game audio paused.
+  At 0 the reward is ready and **Close ad** collects it. Closing earlier (or Android back) asks first and costs the
+  reward; the countdown waits while it asks and while the app is in the background.
 - **Testing real LevelPlay ads:** first register the phone in the LevelPlay dashboard (**Settings →
   Test devices → Add test device**, using the advertising ID from Android **Settings → Security and
-  privacy → Ads**, then enable test ads for it). Then set `ads.test_mode` to `false` in the
+  privacy → Ads**, then enable test ads for it). Then set `ads.mode` to `real` in the
   development environment and relaunch the app twice (the first launch may still use the cached value).
   The Free Rewards panel then shows **Launch Ad Test Suite**, which is gated on `IsDevBuild`, not
   `Debug.isDebugBuild` (our internal builds are non-debuggable, so `isDebugBuild` is always false there).
