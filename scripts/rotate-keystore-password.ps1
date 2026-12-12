@@ -48,6 +48,34 @@ if (-not $JdkBin) {
 if (-not $JdkBin) { throw "No Unity OpenJDK found. Pass -JdkBin." }
 $keytool   = Join-Path $JdkBin "keytool.exe"
 $jarsigner = Join-Path $JdkBin "jarsigner.exe"
+$java      = Join-Path $JdkBin "java.exe"
+
+# keytool can't read a PKCS12 file whose key has a different password than the file (Unity makes those), so a few
+# lines of Java copy the key. Passwords come from the environment; nothing is printed.
+$copyKey = @'
+import java.io.*;
+import java.security.*;
+import java.security.cert.Certificate;
+
+public class CopyKey {
+    public static void main(String[] a) throws Exception {
+        char[] store = System.getenv("MIB_OLD_STORE").toCharArray();
+        char[] key = System.getenv("MIB_OLD_KEY").toCharArray();
+        char[] fresh = System.getenv("MIB_NEW").toCharArray();
+        KeyStore from = KeyStore.getInstance("PKCS12");
+        try (InputStream in = new FileInputStream(a[0])) { from.load(in, store); }
+        Key k;
+        try { k = from.getKey(a[2], key); }
+        catch (UnrecoverableKeyException e) { System.out.println("The KEY password is wrong."); System.exit(2); return; }
+        Certificate[] chain = from.getCertificateChain(a[2]);
+        if (k == null || chain == null) { System.out.println("No key found for that alias."); System.exit(3); }
+        KeyStore to = KeyStore.getInstance("PKCS12");
+        to.load(null, null);
+        to.setKeyEntry(a[2], k, fresh, chain);
+        try (OutputStream out = new FileOutputStream(a[1])) { to.store(out, fresh); }
+    }
+}
+'@
 
 if (-not $SkipGitHub) {
     $null = Get-Command gh -ErrorAction Stop
@@ -76,15 +104,15 @@ try {
     while ($new.Length -lt 32) { $rng.GetBytes($b); if ($b[0] -lt 224) { $null = $new.Append($chars[$b[0] % 56]) } }
     $env:MIB_NEW = $new.ToString()
 
-    # PKCS12 uses one password for the file and the key.
-    $null = Invoke-Tool $keytool @('-importkeystore', '-noprompt',
-        '-srckeystore', $Keystore, '-srcalias', $Alias, '-srcstorepass:env', 'MIB_OLD_STORE', '-srckeypass:env', 'MIB_OLD_KEY',
-        '-destkeystore', $newFile, '-deststoretype', 'PKCS12', '-deststorepass:env', 'MIB_NEW', '-destkeypass:env', 'MIB_NEW')
+    # One password for both from now on.
+    $null = New-Item -ItemType Directory $work
+    $source = Join-Path $work "CopyKey.java"
+    Set-Content -Path $source -Value $copyKey -Encoding ascii
+    $null = Invoke-Tool $java @($source, $Keystore, $newFile, $Alias)
 
     $after = Get-Fingerprint $newFile 'MIB_NEW'
     if ($before -ne $after) { throw "The new file holds a different certificate. Nothing was replaced." }
 
-    $null = New-Item -ItemType Directory $work
     Set-Content -Path (Join-Path $work "a.txt") -Value "test" -Encoding ascii
     Compress-Archive -Path (Join-Path $work "a.txt") -DestinationPath (Join-Path $work "test.zip")
     $null = Invoke-Tool $jarsigner @('-keystore', $newFile, '-storepass:env', 'MIB_NEW', '-keypass:env', 'MIB_NEW', (Join-Path $work "test.zip"), $Alias)

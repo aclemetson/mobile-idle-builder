@@ -66,6 +66,9 @@ functional gain. Do these steps when you are ready to ship ads.
 - The package's Gradle dependencies are injected by the External Dependency Manager; no manual edit of
   `Assets/Plugins/Android/mainTemplate.gradle` should be needed. If a network adapter needs an extra
   repo/dependency, add it there (next to the existing `play-services-auth` line).
+- The Google Sign-In support library (`google-signin-support`) comes only from `Assets/GeneratedLocalRepo`, through the
+  same resolver. Don't put a second copy in `Assets/Plugins/Android`: the Gradle build then fails with
+  "Duplicate class com.google.googlesignin".
 - Google Play: declare the advertising ID. `play-services-ads-identifier` (pulled in by
   `Assets/LevelPlay/Editor/IronSourceSDKDependencies.xml`) merges the
   `com.google.android.gms.permission.AD_ID` permission into the manifest, so LevelPlay's own
@@ -163,6 +166,8 @@ QA builds use fake ads unless you deliberately change the mode; the closed beta 
   The Free Rewards panel then shows **Launch Ad Test Suite**, which is gated on `IsDevBuild`, not
   `Debug.isDebugBuild` (our internal builds are non-debuggable, so `isDebugBuild` is always false there).
 - **Never tap real ads on your own device.**
+- **Sound under ads (iOS):** `LevelPlayAdProvider` calls `LevelPlay.SetPauseGame(true)` on iOS. Without it the game and
+  its music keep running under the ad. Check on an iPhone: silent during the ad, music back after closing it.
 
 ## Reward / cap reference
 
