@@ -298,34 +298,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/ci/tag_build.py android "${{ needs.build.outputs.version }}" "$BUILD_SHA"
 
-      # In-game update prompt: tell older internal builds that this version is out
-      # (Remote Config update.latest.android in the development environment, read by
-      # AppUpdateCheck on the splash). Skipped until the UGS secrets exist; a Remote
-      # Config failure never fails the release.
-      - name: Publish latest Android version for the update prompt
-        if: env.UGS_SERVICE_KEY_ID != ''
-        continue-on-error: true
-        shell: pwsh
-        run: ./scripts/set-remote-config.ps1 -EnvironmentId "$env:UGS_ENV_ID_DEVELOPMENT" -Key update.latest.android -Value "${{ needs.build.outputs.version }}"
-
-      # What's-new notice (#502): docs/whats-new.md -> whatsnew.notes + whatsnew.version in one write, so the
-      # game shows this release's notes once on this build or newer (WhatsNew.cs). Blank notes skip the write.
-      - name: Publish what's-new notes
-        if: env.UGS_SERVICE_KEY_ID != ''
-        continue-on-error: true
-        shell: pwsh
-        run: |
-          $out = Join-Path $env:RUNNER_TEMP 'whatsnew.json'
-          python3 scripts/whats_new.py "${{ needs.build.outputs.version }}" $out
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-          if (Test-Path $out) { ./scripts/set-remote-config.ps1 -EnvironmentId "$env:UGS_ENV_ID_DEVELOPMENT" -JsonFile $out }
-
-      # Beta announcement (#533): "<version> beta build is ready" + the what's-new notes in #beta-announcements,
-      # pinging the opt-in Beta News Ping role. Skipped while DISCORD_BETA_WEBHOOK is unset; never fails the release.
-      - name: Announce the beta build on Discord
-        if: env.DISCORD_BETA_WEBHOOK != ''
-        continue-on-error: true
-        run: python3 scripts/discord/notify.py release --kind beta --version "${{ needs.build.outputs.version }}" --webhook-env DISCORD_BETA_WEBHOOK --ping-role-env DISCORD_BETA_PING_ROLE_ID
 
   # -- Staff alert on Discord when any job above fails (#533). Skips while DISCORD_STAFF_WEBHOOK is unset. --
   discord-alert:
