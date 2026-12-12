@@ -30,7 +30,21 @@ if ($orphans) {
     Start-Sleep -Seconds 3
 }
 
+# Unity writes to the raw log. Only the cleaned copy gets the name the workflows upload, so a run that is
+# cancelled before the cleanup publishes nothing.
 $logFile = Join-Path $ProjectRoot "build-android.log"
+$rawLog  = Join-Path $ProjectRoot "build-android.raw.log"
+Remove-Item -Force $logFile, $rawLog -ErrorAction SilentlyContinue
+
+# The runner inherits the machine's own variables, some of them passwords of other programs. Unity prints its
+# whole environment when Gradle fails, so don't hand those over. The ANDROID_* ones are needed for signing.
+Get-ChildItem Env: | Where-Object {
+    $_.Name -match '(?i)pass(word|wd|phrase)?|token|secret|credential|webhook|api_?key|service_?key|private_?key' -and
+    $_.Name -notlike 'ANDROID_*' -and $_.Name -notlike 'UNITY_*'
+} | ForEach-Object {
+    Write-Host "[build] Not passing $($_.Name) to Unity."
+    Remove-Item "Env:$($_.Name)"
+}
 
 Write-Host "[build] Building Android App Bundle via $ExecuteMethod (timeout: $TimeoutMinutes min)..."
 
@@ -39,7 +53,7 @@ Write-Host "[build] Building Android App Bundle via $ExecuteMethod (timeout: $Ti
 # EditorApplication.Exit() itself, so no -quit is needed.
 $proc = Start-Process -FilePath $UnityPath `
     -WorkingDirectory $ProjectRoot `
-    -ArgumentList "-batchmode -nographics -projectPath `"$ProjectRoot`" -buildTarget Android -executeMethod $ExecuteMethod -logFile `"$logFile`"" `
+    -ArgumentList "-batchmode -nographics -projectPath `"$ProjectRoot`" -buildTarget Android -executeMethod $ExecuteMethod -logFile `"$rawLog`"" `
     -PassThru -NoNewWindow
 
 # Force the Process object to cache its OS handle while Unity is still alive. Without this,
@@ -53,6 +67,7 @@ $finished  = $proc.WaitForExit($timeoutMs)
 if (-not $finished) {
     Write-Host "[build] Unity timed out after $TimeoutMinutes minutes - killing process."
     $proc.Kill()
+    $null = $proc.WaitForExit(30000)
     $exitCode = -1
 } else {
     $exitCode = $proc.ExitCode
@@ -64,6 +79,16 @@ if (-not $finished) {
     }
 }
 Write-Host "[build] Unity exited with code $exitCode"
+
+# A cleanup failure must not turn a good build red, but it must never publish the raw log either.
+if (Test-Path $rawLog) {
+    try {
+        & (Join-Path $PSScriptRoot "ci\scrub-build-log.ps1") -RawLog $rawLog -OutLog $logFile
+    } catch {
+        Write-Host "::warning::Could not clean the build log, so it was not kept: $($_.Exception.Message)"
+        Remove-Item -Force $logFile, $rawLog -ErrorAction SilentlyContinue
+    }
+}
 
 if ($exitCode -ne 0 -and (Test-Path $logFile)) {
     Write-Host "[build] --- Last 50 lines of unity log ---"
