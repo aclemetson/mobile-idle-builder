@@ -6,8 +6,8 @@ using NUnit.Framework;
 namespace MobileIdleBuilder.Tests
 {
     /// <summary>
-    /// Ad test mode (<c>ads.test_mode</c>): dev builds can swap the real ad network for a test-ad card
-    /// that still grants the reward. Covers the flag rule, provider choice, and the card's callback.
+    /// Ad modes (<c>ads.mode</c>): dev and QA builds can swap the real ad network for an empty card or a simulated
+    /// countdown that still grants the reward. Covers the flag rule, provider choice, and the empty card's callback.
     /// </summary>
     [TestFixture]
     public class AdTestModeTests
@@ -18,33 +18,47 @@ namespace MobileIdleBuilder.Tests
         // ── Flag rule ──────────────────────────────────────────────────────────
 
         [Test]
-        public void TestMode_OnlyInDevBuilds()
-        {
-            Assert.IsTrue (FeatureFlags.ResolveAdsTestMode(devBuild: true,  flagValue: true));
-            Assert.IsFalse(FeatureFlags.ResolveAdsTestMode(devBuild: true,  flagValue: false));
-            Assert.IsFalse(FeatureFlags.ResolveAdsTestMode(devBuild: false, flagValue: true),
+        public void AdsMode_ProductionIsAlwaysReal(
+            [Values("empty", "simulated", "real", "", null, "junk")] string value) =>
+            Assert.AreEqual(AdsMode.Real, FeatureFlags.ResolveAdsMode(value, isDev: false, isQa: false),
                 "A production build must ignore the flag, so a dashboard mistake can't hand out free rewards");
-            Assert.IsFalse(FeatureFlags.ResolveAdsTestMode(devBuild: false, flagValue: false));
+
+        [TestCase("empty", AdsMode.Empty)]
+        [TestCase("simulated", AdsMode.Simulated)]
+        [TestCase(" Real ", AdsMode.Real)]
+        public void AdsMode_TestBuildsFollowTheFlag(string value, AdsMode expected)
+        {
+            Assert.AreEqual(expected, FeatureFlags.ResolveAdsMode(value, isDev: true,  isQa: false));
+            Assert.AreEqual(expected, FeatureFlags.ResolveAdsMode(value, isDev: false, isQa: true));
         }
 
         [Test]
-        public void TestMode_DefaultsOn_SoDevBuildsNeverShowRealAdsByAccident()
+        public void AdsMode_MissingOrUnknown_NeverShowsRealAdsInATestBuild([Values("", null, "junk")] string value)
         {
-            Assert.IsTrue(FeatureFlags.AdsTestModeDefault);
-            CollectionAssert.Contains(
-                System.Array.ConvertAll(FeatureFlags.All, f => f.Key), FeatureFlags.AdsTestModeKey,
-                "ads.test_mode must be fetched from Remote Config");
+            Assert.AreEqual(AdsMode.Empty,     FeatureFlags.ResolveAdsMode(value, isDev: true,  isQa: false));
+            Assert.AreEqual(AdsMode.Simulated, FeatureFlags.ResolveAdsMode(value, isDev: false, isQa: true));
+        }
+
+        [Test]
+        public void ModeKeys_AreFetchedFromRemoteConfig()
+        {
+            var keys = System.Array.ConvertAll(FeatureFlags.All, f => f.Key);
+            CollectionAssert.IsSubsetOf(new[] { "ads.mode", "ads.simulated_seconds", "iap.mode", "iap.simulated_budget_usd" }, keys);
         }
 
         // ── Provider choice ────────────────────────────────────────────────────
 
         [Test]
-        public void CreateProvider_TestMode_UsesTestProvider() =>
-            Assert.IsInstanceOf<TestAdProvider>(AdService.CreateProvider(testMode: true));
+        public void CreateProvider_Empty_UsesTestProvider() =>
+            Assert.IsInstanceOf<TestAdProvider>(AdService.CreateProvider(AdsMode.Empty));
 
         [Test]
-        public void CreateProvider_NotTestMode_InEditor_UsesMock() =>
-            Assert.IsInstanceOf<MockAdProvider>(AdService.CreateProvider(testMode: false));
+        public void CreateProvider_Simulated_UsesSimulatedProvider() =>
+            Assert.IsInstanceOf<SimulatedAdProvider>(AdService.CreateProvider(AdsMode.Simulated));
+
+        [Test]
+        public void CreateProvider_Real_InEditor_UsesMock() =>
+            Assert.IsInstanceOf<MockAdProvider>(AdService.CreateProvider(AdsMode.Real));
 
         // ── Test-ad card callback ──────────────────────────────────────────────
 
@@ -130,7 +144,7 @@ namespace MobileIdleBuilder.Tests
             public void LaunchTestSuite() { }
         }
 
-        // TestFlight runs ads.test_mode (TestAdProvider), whose init never asked, so the prompt never showed there.
+        // TestFlight runs empty ads (TestAdProvider), whose init never asked, so the prompt never showed there.
         [Test]
         public void Consent_IsAskedBeforeAnyProviderStarts_IncludingTestAds()
         {

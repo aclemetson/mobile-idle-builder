@@ -57,18 +57,30 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void Iap_OffByDefaultInQaBuilds_OnElsewhere()
+        public void Iap_QaDefaultsToABudget_AndTheStoreElsewhere([Values("", null, "junk")] string value)
         {
-            Assert.AreEqual(!FeatureFlags.IsQaBuild, FeatureFlags.IapEnabledDefault,
-                            "closed-beta testers can't start a purchase, even without a Remote Config fetch (#840)");
-            Assert.IsTrue(FeatureFlags.IapEnabledDefault, "the Editor and dev builds keep IAP for internal testing");
+            Assert.AreEqual(IapMode.SimulatedBudget, FeatureFlags.ResolveIapMode(value, isDev: false, isQa: true),
+                            "closed-beta testers never reach the store, even without a Remote Config fetch");
+            Assert.AreEqual(IapMode.Real, FeatureFlags.ResolveIapMode(value, isDev: true, isQa: false),
+                            "the Editor and dev builds keep the store flow for internal testing");
+            Assert.AreEqual(IapMode.Real, FeatureFlags.ResolveIapMode(value, isDev: false, isQa: false));
         }
 
-        [Test]
-        public void TestAds_AllowedInTestBuilds_NeverInProduction()
+        [TestCase("disabled", IapMode.Disabled)]
+        [TestCase("simulated", IapMode.Simulated)]
+        [TestCase("simulated_budget", IapMode.SimulatedBudget)]
+        [TestCase("real", IapMode.Real)]
+        public void Iap_TestBuildsFollowTheFlag(string value, IapMode expected)
         {
-            Assert.IsTrue(FeatureFlags.ResolveAdsTestMode(true, true));
-            Assert.IsFalse(FeatureFlags.ResolveAdsTestMode(false, true));
+            Assert.AreEqual(expected, FeatureFlags.ResolveIapMode(value, isDev: true,  isQa: false));
+            Assert.AreEqual(expected, FeatureFlags.ResolveIapMode(value, isDev: false, isQa: true));
         }
+
+        [TestCase("disabled", IapMode.Disabled)]
+        [TestCase("simulated", IapMode.Real)]
+        [TestCase("simulated_budget", IapMode.Real)]
+        [TestCase("real", IapMode.Real)]
+        public void Iap_ProductionNeverSimulates(string value, IapMode expected) =>
+            Assert.AreEqual(expected, FeatureFlags.ResolveIapMode(value, isDev: false, isQa: false));
     }
 }
