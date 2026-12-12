@@ -12,7 +12,7 @@ namespace MobileIdleBuilder
         public float outputEV;               // for generators
         public float influenceRadiusTiles;   // for generators
         public float linkRadiusTiles;        // for power sources: node-to-node connection range
-        public int costBaseCurrency;
+        public long costBaseCurrency;        // long: late upgrade costs pass 2^31
         public int costPrestigeCurrency;     // 0 if not required
     }
 
@@ -21,7 +21,7 @@ namespace MobileIdleBuilder
     {
         public int level;
         public int maxOutputItems;           // max items in output buffer at this upgrade level
-        public int costBaseCurrency;
+        public long costBaseCurrency;        // long: late upgrade costs pass 2^31
         public int costPrestigeCurrency;
     }
 
@@ -30,7 +30,7 @@ namespace MobileIdleBuilder
     {
         public int level;
         public float factor;                 // share of the layers' time and power a stack takes (0.8 at level 1)
-        public int costBaseCurrency;
+        public long costBaseCurrency;        // long: late upgrade costs pass 2^31
     }
 
     [Serializable]
@@ -38,7 +38,7 @@ namespace MobileIdleBuilder
     {
         public int level;
         public int maxInputItems;            // max total items in input buffer at this upgrade level
-        public int costBaseCurrency;
+        public long costBaseCurrency;        // long: late upgrade costs pass 2^31
         public int costPrestigeCurrency;
     }
 
