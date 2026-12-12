@@ -81,6 +81,8 @@ namespace MobileIdleBuilder
             IsNewGame = loaded == null;
             _current  = loaded ?? new SaveData { playerId = GeneratePlayerId(), createdUtc = TesterWipe.CreatedStamp() };
 
+            SimulatedStore.StripForProduction(_current, FeatureFlags.IsTestBuild);   // a beta tester's save in a production build
+
             if (IsNewGame)
                 GameLogger.Info("[Save] No save file found — starting fresh.");
             else if (_local.LastLoadSource != LocalSaveService.LoadSource.Main)
@@ -524,6 +526,7 @@ namespace MobileIdleBuilder
         /// <summary>A cloud save from before a wipe counts as none; the next push replaces it.</summary>
         static SaveData WithoutWiped(SaveData cloudSave)
         {
+            SimulatedStore.StripForProduction(cloudSave, FeatureFlags.IsTestBuild);
             if (!TesterWipe.IsDue(cloudSave)) return cloudSave;
             GameLogger.Info("[SaveManager] Ignoring a cloud save from before the tester wipe.");
             return null;

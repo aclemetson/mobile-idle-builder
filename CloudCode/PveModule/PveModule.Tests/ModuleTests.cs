@@ -102,6 +102,15 @@ public class ModuleTests
         Assert.Contains("\"balance\":3200", json);
     }
 
+    [Theory]
+    [InlineData("development", true)]
+    [InlineData("qa", true)]
+    [InlineData("production", false)]
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    public void Crystals_SimulatedPacksArePaidInTestEnvironmentsOnly(string env, bool allowed) =>
+        Assert.Equal(allowed, CrystalRules.AllowsSimulated(env));
+
     [Fact]
     public void Crystals_ServerPricesMatchTheShopTables()
     {

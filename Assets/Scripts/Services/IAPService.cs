@@ -56,11 +56,23 @@ namespace MobileIdleBuilder
 
         /// <summary>True when the store reports the ad-free purchase (#503) as owned on this account.</summary>
         public bool StoreOwnsAdFree =>
-            IsInitialized && OwnsProduct(_controller.GetPurchases(), AdFree.ProductId);
+            IsInitialized && _controller != null && OwnsProduct(_controller.GetPurchases(), AdFree.ProductId);
 
+        /// <summary>Purchases can start: the store answered, or they are simulated and need no store.</summary>
         public bool IsInitialized { get; private set; }
 
-        StoreController _controller;
+        IapMode? _mode;
+
+        /// <summary>How purchases run (<c>iap.mode</c>), read once per launch so it can't change under an open shop.</summary>
+        public IapMode Mode => _mode ??= FeatureFlags.IapMode;
+
+        /// <summary>Test seam: sets <see cref="Mode"/> without Remote Config.</summary>
+        internal void SetModeForTests(IapMode mode) => _mode = mode;
+
+        /// <summary>Purchases are pretend: no store, no charge (dev and QA builds only).</summary>
+        public bool IsSimulated => Mode == IapMode.Simulated || Mode == IapMode.SimulatedBudget;
+
+        StoreController _controller;   // null while purchases are disabled or simulated
 
         protected override void Awake()
         {
@@ -74,9 +86,15 @@ namespace MobileIdleBuilder
 
             // Remote kill-switch: skip store initialization so purchases are impossible without a rebuild.
             // BuyProduct already no-ops while IsInitialized is false.
-            if (!FeatureFlags.IapEnabled)
+            if (Mode == IapMode.Disabled)
             {
-                GameLogger.Info("[IAP] Disabled by feature flag — store not initialized.");
+                GameLogger.Info("[IAP] Disabled by iap.mode — store not initialized.");
+                yield break;
+            }
+            if (IsSimulated)
+            {
+                GameLogger.Info($"[IAP] Simulated purchases ({Mode}): the store is not used and nobody is charged.");
+                IsInitialized = true;
                 yield break;
             }
             _ = InitializePurchasingAsync();
@@ -134,6 +152,8 @@ namespace MobileIdleBuilder
                 GameLogger.Warning("[IAP] Store not initialized — cannot buy.");
                 return;
             }
+            if (IsSimulated) { BuySimulated(productId); return; }
+
             // Ad-free is bought once per store account (#503). Already owned here or on the store (bought on
             // another device, cloud save not synced yet): restore it instead of starting a second purchase.
             if (productId == AdFree.ProductId && !AdFree.CanBuy(SaveManager.Instance?.Current, StoreOwnsAdFree))
@@ -164,7 +184,7 @@ namespace MobileIdleBuilder
 #if UNITY_EDITOR
             return GetFallbackPrice(productId);
 #else
-            if (!IsInitialized) return GetFallbackPrice(productId);
+            if (!IsInitialized || _controller == null) return GetFallbackPrice(productId);
             var price = _controller.GetProductById(productId)?.metadata?.localizedPriceString;
             return string.IsNullOrEmpty(price) ? GetFallbackPrice(productId) : price;
 #endif
@@ -216,7 +236,7 @@ namespace MobileIdleBuilder
         /// <summary>iOS "Restore Purchases" (App Store requirement for non-consumables). Elsewhere re-reads the store.</summary>
         public void RestorePurchases(Action<bool> onDone = null)
         {
-            if (!IsInitialized) { onDone?.Invoke(false); return; }
+            if (!IsInitialized || _controller == null) { onDone?.Invoke(false); return; }
 #if UNITY_IOS
             _controller.RestoreTransactions((ok, error) =>
             {
@@ -279,6 +299,108 @@ namespace MobileIdleBuilder
             string id = ProductIds(order).FirstOrDefault() ?? "";
             GameLogger.Warning($"[IAP] Purchase failed: {id} — {order?.FailureReason} ({order?.Details})");
             OnPurchaseComplete?.Invoke(id, false);
+        }
+
+        // ── Simulated purchases (iap.mode = simulated / simulated_budget) ─────────
+
+        bool _simulating;   // a confirmed purchase is waiting for the server
+
+        /// <summary>
+        /// The time simulated purchases are stamped with: the server's when known, so moving the phone's date doesn't
+        /// refill the budget.
+        /// </summary>
+        static DateTime StoreNow => ServerClock.UtcNow ?? GameClock.UtcNow;
+
+        /// <summary>"Test budget: $10.01 of $20.00 left this month", or null without a budget.</summary>
+        public string BudgetText => Mode != IapMode.SimulatedBudget ? null
+            : Loc.Ui("Test budget: {0} of {1} left this month",
+                     SimulatedStore.Format(SimulatedStore.LeftThisMonth(SaveManager.Instance?.Current, FeatureFlags.IapBudgetUsd, StoreNow)),
+                     SimulatedStore.Format(FeatureFlags.IapBudgetUsd * 100));
+
+        void BuySimulated(string productId)
+        {
+            var save  = SaveManager.Instance?.Current;
+            int cents = SimulatedStore.PriceCents(productId);
+            if (save == null || cents <= 0 || _simulating) return;
+            if (productId == AdFree.ProductId && AdFree.Owned(save)) return;
+
+            string name = ProductName(productId);
+            int budget  = FeatureFlags.IapBudgetUsd;
+            int left    = SimulatedStore.LeftThisMonth(save, budget, StoreNow);
+            if (!SimulatedStore.CanAfford(save, Mode, cents, budget, StoreNow))
+            {
+                GameLogger.Info($"[IAP] Simulated {productId} refused: {cents} cents, {left} left this month.");
+                ConfirmPrompt.Show(Loc.Ui("Over your test budget"),
+                    Loc.Ui("{0} costs {1} and you have {2} left this month. Your budget resets on {3}.", name,
+                           SimulatedStore.Format(cents), SimulatedStore.Format(left),
+                           SimulatedStore.ResetsOn(StoreNow).ToString("M", Loc.Culture)),
+                    Loc.Ui("OK"), onConfirm: null, cancelLabel: Loc.Ui("Close"), destructive: false);
+                return;
+            }
+
+            string message = Loc.Ui("{0} for {1}. Simulated purchase: you will not be charged.", name, SimulatedStore.Format(cents));
+            if (Mode == IapMode.SimulatedBudget)
+                message += "\n" + Loc.Ui("Test budget left this month: {0}. After this: {1}.",
+                                         SimulatedStore.Format(left), SimulatedStore.Format(left - cents));
+            ConfirmPrompt.Show(Loc.Ui("Confirm purchase"), message, Loc.Ui("Buy"),
+                               () => _ = CompleteSimulated(productId, cents), destructive: false);
+        }
+
+        static string ProductName(string productId)
+        {
+            foreach (var t in PremiumShopCalculator.CrystalPackTiers)
+                if (t.ProductId == productId) return Loc.Data(t.Name);
+            return AdFree.ShopName;
+        }
+
+        /// <summary>Grants a confirmed simulated purchase the way a store purchase is granted, and records it against the budget.</summary>
+        async Task CompleteSimulated(string productId, int cents)
+        {
+            var save = SaveManager.Instance?.Current;
+            if (_simulating || save == null || !SimulatedStore.CanAfford(save, Mode, cents, FeatureFlags.IapBudgetUsd, StoreNow)) return;
+            _simulating = true;
+            try
+            {
+                CrystalAmounts.TryGetValue(productId, out long crystals);
+                if (productId == AdFree.ProductId)
+                {
+                    if (!AdFree.Grant(save)) return;
+                }
+                else if (CrystalWallet.Enabled)
+                {
+                    // The server holds the balance: it pays simulated packs in test environments (CrystalRules.AllowsSimulated).
+                    string receipt = $"{{\"Store\":\"{CrystalRules.SimulatedStoreName}\",\"TransactionID\":\"{Guid.NewGuid():N}\"}}";
+                    if (await CrystalWallet.RedeemAsync(productId, receipt, cents / 100m, "USD") != CrystalRedeemOutcome.Paid)
+                    {
+                        CrystalWallet.RaiseNotice(Loc.Ui("That purchase didn't go through. Try again."));
+                        OnPurchaseComplete?.Invoke(productId, false);
+                        return;
+                    }
+                    save = SaveManager.Instance?.Current ?? save;   // the cloud save may have replaced it meanwhile
+                    save.crystalsPurchased += crystals;
+                }
+                else
+                {
+                    if (PremiumShopService.Instance == null) return;   // never charge the budget for nothing
+                    PremiumShopService.Instance.AwardCrystals(crystals);
+                }
+
+                SimulatedStore.Record(save, productId, crystals, StoreNow);
+                SaveManager.Instance?.SaveLocal();
+                TelemetryService.Instance?.RecordIapPurchase(productId, cents / 100d, "USD");
+                GameLogger.Info($"[IAP] Simulated purchase: {productId} ({SimulatedStore.Format(cents)}).");
+                if (crystals > 0) Sfx.PlayInstead(SfxId.Purchase, SfxId.Crystals);
+                else              Sfx.Play(SfxId.Purchase);
+                OnPurchaseComplete?.Invoke(productId, true);
+            }
+            catch (Exception e)
+            {
+                GameLogger.Error($"[IAP] Simulated purchase {productId} failed: {e}");
+            }
+            finally
+            {
+                _simulating = false;
+            }
         }
 
         // ── Crystal packs, server-checked (economy.enabled) ──────────────────────

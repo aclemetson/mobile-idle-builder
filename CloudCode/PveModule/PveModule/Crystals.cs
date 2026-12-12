@@ -169,6 +169,12 @@ namespace MobileIdleBuilder.PveModule
                 orderKey = CrystalRules.OrderKey("as", transactionId);
                 status = "UNVERIFIED";
             }
+            else if (store == CrystalRules.SimulatedStoreName && CrystalRules.AllowsSimulated(ctx.EnvironmentName))
+            {
+                if (string.IsNullOrEmpty(transactionId)) return Done(ctx, new CrystalRedeemResponse { error = CrystalErrors.BadSku });
+                orderKey = CrystalRules.OrderKey("sim", transactionId);   // beta test purchase (iap.mode): nothing to verify
+                status = "SIMULATED";
+            }
             else
             {
                 return Done(ctx, new CrystalRedeemResponse { error = CrystalErrors.BadSku });

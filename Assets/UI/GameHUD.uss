@@ -2664,6 +2664,52 @@
     color: var(--color-text-secondary);
 }
 
+/* ---- Simulated ad (ads.mode = simulated) ---- */
+.simulated-ad {
+    background-color: rgb(8, 10, 18);
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-md);
+}
+
+.simulated-ad__title {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-lg);
+}
+
+.simulated-ad__count {
+    color: var(--color-primary);
+    font-size: 72px;
+    -unity-font-style: bold;
+}
+
+.simulated-ad__track {
+    width: 80%;
+    max-width: 380px;
+}
+
+/* Height reserved, so the buttons don't move when the text changes. */
+.simulated-ad__message {
+    max-width: 380px;
+    min-height: 96px;
+    margin-top: var(--spacing-md);
+}
+
+.simulated-ad__buttons {
+    min-height: 48px;
+    align-items: center;
+}
+
+.simulated-ad__ask {
+    flex-direction: row;
+}
+
+.simulated-ad__btn {
+    min-width: 140px;
+    min-height: 44px;
+    margin: 0 var(--spacing-xs);
+}
+
 /* ---- Research tree (#337) ---- */
 .research-tree {
     flex-grow: 1;

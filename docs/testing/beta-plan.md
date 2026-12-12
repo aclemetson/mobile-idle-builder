@@ -70,9 +70,10 @@ Setup:
 - TestFlight > **External testing** group (the first build needs Beta App Review, usually about a day).
 - Discord `#beta-testers` channel with a role (#533), or an email list until Discord exists.
 - Set `analytics.phase = beta_closed` (in `qa`).
-- Money (#840, decided 2026-12-08): no purchases, test purchases included. QA builds start with IAP off and
-  `iap.enabled = false` in `qa`; crystals earned in game still work. Rewarded ads show test ads
-  (`ads.test_mode = true` in `qa`). Sources (#840):
+- Money (decided 2026-12-12, replaces "no purchases" from #840): testers make real choices with pretend money.
+  Purchases come out of a $20 monthly test budget (`iap.mode = simulated_budget` in `qa`) and rewarded ads are a
+  30 s countdown (`ads.mode = simulated`). Nobody is charged and no ad network runs. Details:
+  `docs/runbooks/qa-environment.md`. Why not live ads (sources, #840):
   - **Unity LevelPlay / Unity Ads (our vendor) forbids live ads to beta testers:** "Distributing live ads to beta
     testers is against the Unity Terms of Service"; clicks or installs from a game that isn't live trip the fraud
     system, which flags the game and disables it ([Unity Ads FAQ](https://docs.unity.com/grow/en-us/ads/references/faq),
@@ -84,11 +85,11 @@ Setup:
     [Developer Program Policy](https://support.google.com/googleplay/android-developer/answer/16852659)).
   - **Apple TestFlight:** no beta-specific ads rule; guideline 2.2 holds betas to the App Review Guidelines and
     forbids compensating testers ([guidelines](https://developer.apple.com/app-store/review/guidelines/)).
-  - In test mode `AdService` uses `TestAdProvider` and never starts LevelPlay, so testers' devices make no
-    ad-network requests at all.
+  - With simulated ads `AdService` uses `SimulatedAdProvider` and never starts LevelPlay, so testers' devices make
+    no ad-network requests at all.
   IAP and live-ad fill stay Phase 0 (internal) checks on LevelPlay test devices; paying players are first measured
-  in Phase 2. `qa` Remote Config set by the owner 2026-12-08; the QA-build device check (no purchase can start,
-  rewarded ads show the Test Ad card) is still to do.
+  in Phase 2. Still to do: create the mode keys in `qa`, and the QA-build device check (the ad
+  countdown pays its reward, a purchase lowers the test budget, no store sheet ever appears).
 
 Rhythm:
 - One build a week at most, with what's-new notes (#502). Avoid more than one build per week: testers stop
