@@ -83,6 +83,9 @@ namespace MobileIdleBuilder
             Load();
         }
 
+        /// <summary>Re-reads the recipe assets after their numbers changed (a live-ops data pack, #765).</summary>
+        public void Reload() => Load();
+
         private void Load()
         {
             var db = Resources.Load<RecipeDatabaseSO>("RecipeDatabase");

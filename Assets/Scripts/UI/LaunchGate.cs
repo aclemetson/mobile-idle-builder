@@ -6,8 +6,8 @@ namespace MobileIdleBuilder
 {
     /// <summary>
     /// The checks between the splash and the game, shown on the title screen (LoadingScreen.uxml): maintenance
-    /// (<see cref="MaintenanceGate"/>), then the update prompt (<see cref="AppUpdateCheck"/>). Only a load that
-    /// comes from the splash runs them (<see cref="Pending"/>); prestige and other reloads do not.
+    /// (<see cref="MaintenanceGate"/>), then the update prompt (<see cref="AppUpdateCheck"/>), then the live-ops
+    /// balance data (<see cref="GameDataPackService"/>, #765). Only a load that comes from the splash runs them (<see cref="Pending"/>); prestige and other reloads do not.
     /// </summary>
     public static class LaunchGate
     {
@@ -23,6 +23,7 @@ namespace MobileIdleBuilder
         public static IEnumerator Run(VisualElement root)
         {
             Pending = false;
+            GameDataPackService.BeginLaunch();
 
             // Fail-open inside the gate keeps offline players from being locked out.
             while (true)
@@ -42,6 +43,9 @@ namespace MobileIdleBuilder
             if (kind != AppUpdateKind.None) yield return ShowUpdate(root, kind, current);
 
             ShowTitle(root, true);
+
+            // Nothing has loaded yet, so the whole game starts on the new numbers. Bounded: never blocks play.
+            yield return GameDataPackService.Run();
         }
 
         /// <summary>The panels need the plain background to stay readable, so the title and sky step aside.</summary>

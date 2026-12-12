@@ -42,7 +42,7 @@ _BOM = b"\xef\xbb\xbf"
 _INDEX = re.compile(r"\[[^\]]*\]")
 
 
-# ── Data hash (must match the game's GameConfigSO.dataHash, #765) ───────────────────────────────────────────
+# ── Data hash (must match the game's GameDataHash.cs, #765) ────────────────────────────────────────────────
 
 def data_hash(raw: bytes) -> str:
     """sha256 of game_data.json with a leading BOM removed and CRLF turned into LF, first 16 hex characters.
