@@ -363,7 +363,29 @@ namespace MobileIdleBuilder
 
             // Ad-free (#503): the reward without the ad. Cooldowns and caps still apply.
             if (skipAd) OnAdFinished(true);
-            else        _provider.ShowRewarded(OnAdFinished);
+            else        ShowMuted(_provider, OnAdFinished);
+        }
+
+        /// <summary>
+        /// Shows an ad with the game's own sound off, from the tap until the ad closes or fails. iOS draws the ad over
+        /// the game, and the SDK's pause stops the game loop but not the music.
+        /// </summary>
+        internal static void ShowMuted(IAdProvider provider, Action<bool> onClosed)
+        {
+            AudioListener.pause = true;
+            try
+            {
+                provider.ShowRewarded(earned =>
+                {
+                    AudioListener.pause = false;   // before the callback: the reward plays a sound
+                    onClosed(earned);
+                });
+            }
+            catch
+            {
+                AudioListener.pause = false;
+                throw;
+            }
         }
 
         /// <summary>

@@ -166,8 +166,9 @@ QA builds use fake ads unless you deliberately change the mode; the closed beta 
   The Free Rewards panel then shows **Launch Ad Test Suite**, which is gated on `IsDevBuild`, not
   `Debug.isDebugBuild` (our internal builds are non-debuggable, so `isDebugBuild` is always false there).
 - **Never tap real ads on your own device.**
-- **Sound under ads (iOS):** `LevelPlayAdProvider` calls `LevelPlay.SetPauseGame(true)` on iOS. Without it the game and
-  its music keep running under the ad. Check on an iPhone: silent during the ad, music back after closing it.
+- **Sound under ads:** `AdService.ShowMuted` turns the game's sound off from the tap until the ad closes or fails. On iOS
+  `LevelPlay.SetPauseGame(true)` also stops the game loop, but that alone left the music playing (0.6.441). Check on an
+  iPhone: no game music during the ad, and it comes back after closing it.
 
 ## Reward / cap reference
 
