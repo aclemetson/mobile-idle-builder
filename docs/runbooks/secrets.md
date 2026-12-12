@@ -121,7 +121,8 @@ machine and who can read secrets.
 | Third-party actions | all pinned to commit SHAs; Dependabot updates the pins monthly |
 | Script injection | no untrusted event text (issue/PR titles, bodies, branch names) in `run:` steps; `workflow_dispatch` inputs are typed or passed through `env:` |
 | Keystore on the runner | written to `secrets\user.keystore` for the build, removed in an `if: always()` step |
-| Build log artifact | scanned: no passwords or tokens. It does show the Windows user name and runner paths (low risk) |
+| Build log artifact | cleaned by `scripts/ci/scrub-build-log.ps1` before upload. Until 2026-12-12 a **failed** Gradle build put every environment variable in it, including the keystore passwords and unrelated passwords set on server-windows (GitHub masks step output, not artifacts). It still shows the Windows user name and runner paths (low risk) |
+| Runner environment | jobs inherit the machine's and the runner user's variables, so keep other programs' passwords out of Windows environment variables on server-windows. `build-android.ps1` doesn't pass secret-looking ones on to Unity |
 | Collaborators | owner only |
 | Branch protection | `main` and `develop`: PR + 1 review, no force push, no deletion (admin can bypass, needed as a solo owner) |
 | Open alerts | secret scanning: 1 (Firebase key, above). Dependabot: 0. Code scanning: 0 |
@@ -149,7 +150,7 @@ only ever holds the symbols key, and the Cloud Code key can't reach production.
 | Discord bot token and webhooks | only on suspected leak, or when someone with server admin leaves | procedure D |
 | APNs key, FCM sender key | only on suspected leak | re-upload in **each** UGS environment |
 | iOS CI signing certificate | yearly, before it expires (the date is in the portal) | procedure F |
-| Upload keystore | **never** routinely. Only on loss or leak, through Play Console support | procedure E |
+| Upload keystore | **never** routinely. Only on loss or leak, through Play Console support | procedure E1 (password) or E2 (file) |
 | Unity ID password | on suspected leak. Prefer replacing it with a dedicated CI Unity account | change, then `gh secret set UNITY_PASSWORD` |
 
 Log each rotation in the table at the bottom so the next one is easy to date.
@@ -234,7 +235,20 @@ By hand, if the script can't run:
 - Webhook: Server Settings > Integrations > Webhooks > delete the old one, create a new one in the same channel >
   `gh secret set DISCORD_<NAME>_WEBHOOK`. Check: run **Discord Announce** with a test version, or wait for the next alert.
 
-### E. Upload keystore (loss or leak only)
+### E1. Upload keystore password (only the password leaked)
+
+The key stays the same, so Google Play is not involved and no upload key reset is used. In a PowerShell window, from the
+repo root:
+```
+powershell -ExecutionPolicy Bypass -File scripts\rotate-keystore-password.ps1
+```
+It asks for the current passwords, puts a new one on the clipboard for the password manager, updates
+`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASS` and `ANDROID_KEY_PASS`, and keeps the old file as
+`*.old-password`. Delete that after the next Android build has uploaded, and replace any other copies of the keystore
+(`secrets/user.keystore`, the laptop). An old copy still opens with the old password, so this is not enough when the file
+itself leaked: use E2.
+
+### E2. Upload keystore (the file is lost or leaked)
 
 1. Generate a new upload key: `keytool -genkeypair -v -keystore new-upload.keystore -alias mobile-idle-builder -keyalg RSA -keysize 2048 -validity 10000`,
    then export its certificate: `keytool -export -rfc -keystore new-upload.keystore -alias mobile-idle-builder -file upload_certificate.pem`.
