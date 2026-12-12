@@ -32,9 +32,9 @@ MonoBehaviour:
   fieldType: Quark
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: "One of two quark flavours that compose protons and neutrons. Carries
-    a +2/3 electric charge. Quarks are permanently confined \u2014 they cannot exist
-    freely outside a hadron."
+  codexEntry: One of the two quarks inside every proton and neutron, with a charge
+    of +2/3. Quarks never appear alone; physicists study them by smashing protons
+    together in colliders like the LHC.
   codexUnlocked: 0
   baseSellValue: 2.5
   moneyValue: 0

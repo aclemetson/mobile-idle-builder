@@ -32,9 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 1
   particleUses: 3
-  codexEntry: Emitted during beta decay of unstable isotopes like Tritium and Carbon-14.
-    A high-energy electron. Collected by Radioactive Containment buildings and fed
-    back into the power grid.
+  codexEntry: A fast electron thrown out when a neutron turns into a proton. Beta
+    sources gauge the thickness of paper and foil in factories, and iodine-131 treats
+    thyroid cancer with them.
   codexUnlocked: 0
   baseSellValue: 2
   moneyValue: 0

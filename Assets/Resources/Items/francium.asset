@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Francium (Fr), element number 87 with mass number 223. A fission fragment
-    on the long descent from the heavy actinides back toward iron.
+  codexEntry: The most unstable natural element; it is only ever made a few thousand
+    atoms at a time. It has no use outside research into how atoms work.
   codexUnlocked: 0
   baseSellValue: 3510
   moneyValue: 0

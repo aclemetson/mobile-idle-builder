@@ -32,7 +32,8 @@ MonoBehaviour:
   fieldType: Ore
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: The ore of aluminium, a metal too reactive to find free.
+  codexEntry: The ore of aluminium, a red clay rich in aluminium hydroxide. Almost
+    all of it is refined into alumina and then aluminium.
   codexUnlocked: 0
   baseSellValue: 5690000
   moneyValue: 56.9

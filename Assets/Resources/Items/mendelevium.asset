@@ -32,8 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'Mendelevium (Md), element number 101 with mass number 258. A superheavy
-    nucleus forced together in the accelerator: vanishingly unstable, immensely valued.'
+  codexEntry: Named after Dmitri Mendeleev, creator of the periodic table. Only a
+    few atoms have ever been made, and they last hours at most; it has no use outside
+    research.
   codexUnlocked: 0
   baseSellValue: 2830000
   moneyValue: 0

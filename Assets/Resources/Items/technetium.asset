@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Technetium (Tc), element number 43 with mass number 98. A fission fragment
-    on the long descent from the heavy actinides back toward iron.
+  codexEntry: The lightest element with no stable isotope. Technetium-99m is the
+    most used medical isotope, in tens of millions of scans every year.
   codexUnlocked: 0
   baseSellValue: 52800
   moneyValue: 0

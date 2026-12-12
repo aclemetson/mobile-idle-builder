@@ -32,9 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: A material with zero electrical resistance below its critical temperature.
-    Enables MRI machines, maglev trains, and the magnetic confinement coils of fusion
-    reactors.
+  codexEntry: A material that carries current with zero resistance when cold. Superconducting
+    magnets run MRI scanners, particle accelerators and maglev trains, and hold the
+    plasma in fusion reactors.
   codexUnlocked: 0
   baseSellValue: 581000000
   moneyValue: 16593.941

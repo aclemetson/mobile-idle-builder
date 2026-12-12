@@ -32,8 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: A simple sugar and the universal cellular fuel. Chemistry's first step
-    toward biology.
+  codexEntry: "C\u2086H\u2081\u2082O\u2086, the sugar cells burn for energy. Doctors
+    give it by drip, people with diabetes measure it daily, and fermenting it raises
+    bread and turns grain into ethanol."
   codexUnlocked: 0
   baseSellValue: 23500
   moneyValue: 0

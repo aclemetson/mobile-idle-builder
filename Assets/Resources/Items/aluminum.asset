@@ -32,9 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: "The most abundant metal in Earth's crust, yet rare in pure form before
-    electrolysis was discovered. Lightweight and corrosion-resistant \u2014 the backbone
-    of aerospace and packaging."
+  codexEntry: The most common metal in Earth's crust. Light and rust-proof, it makes
+    drink cans, aircraft, foil and window frames.
   codexUnlocked: 0
   baseSellValue: 1620
   moneyValue: 0

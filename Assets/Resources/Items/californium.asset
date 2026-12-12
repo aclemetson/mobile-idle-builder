@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Californium (Cf), element number 98 with mass number 251. Bred neutron-by-neutron
-    beyond uranium; its value climbs past iron.
+  codexEntry: A man-made element that gives off neutrons. Californium-252 starts
+    up reactors and finds gold, oil and explosives in neutron scanners.
   codexUnlocked: 0
   baseSellValue: 1940000
   moneyValue: 0

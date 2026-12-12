@@ -32,9 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: "The Haber\u2013Bosch synthesis of ammonia is arguably the most important
-    industrial reaction in history \u2014 it enabled fertilisers that now feed half
-    the world's population."
+  codexEntry: "NH\u2083, made from nitrogen and hydrogen by the Haber-Bosch process.
+    Most of it becomes fertiliser that helps feed about half the world; it is also
+    a refrigerant and a household cleaner."
   codexUnlocked: 0
   baseSellValue: 1580
   moneyValue: 0

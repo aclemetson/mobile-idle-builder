@@ -32,7 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'CH3COOH: vinegar, and the two-carbon unit cells build fats from.'
+  codexEntry: "CH\u2083COOH, the acid in vinegar. Industry uses it to make PET bottles,
+    paints and glues; cells use it as the two-carbon unit they build fats from."
   codexUnlocked: 0
   baseSellValue: 6700
   moneyValue: 0

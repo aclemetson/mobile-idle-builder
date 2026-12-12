@@ -32,7 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'C2H2: a triple-bonded fuel that burns hot enough to weld.'
+  codexEntry: "C\u2082H\u2082, a gas whose flame with oxygen passes 3,000 \xB0C.
+    Welders and metal cutters use oxy-acetylene torches."
   codexUnlocked: 0
   baseSellValue: 5380
   moneyValue: 0

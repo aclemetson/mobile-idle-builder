@@ -32,7 +32,8 @@ MonoBehaviour:
   fieldType: Ore
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Iron ore. Roasted, then reduced with carbon into steel.
+  codexEntry: "Fe\u2082O\u2083, the most important iron ore. It is smelted into nearly
+    all the world's iron and steel and ground into red pigment."
   codexUnlocked: 0
   baseSellValue: 3480000
   moneyValue: 34.8

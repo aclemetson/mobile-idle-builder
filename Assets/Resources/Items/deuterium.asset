@@ -32,8 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: A stable isotope of hydrogen with one added neutron. Found naturally
-    in heavy water. An essential fuel for nuclear fusion reactions alongside tritium.
+  codexEntry: Hydrogen with an extra neutron, about one atom in 6,400 of natural
+    hydrogen. Heavy water slows neutrons in CANDU reactors, and deuterium is the
+    main fuel planned for fusion power plants.
   codexUnlocked: 0
   baseSellValue: 10
   moneyValue: 0

@@ -32,7 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'Potassium nitrate: a fertiliser, and the oxidiser in gunpowder.'
+  codexEntry: "Saltpeter, KNO\u2083. A fertiliser, a preservative for cured meats,
+    and the oxidiser in gunpowder and fireworks."
   codexUnlocked: 0
   baseSellValue: 11500
   moneyValue: 0

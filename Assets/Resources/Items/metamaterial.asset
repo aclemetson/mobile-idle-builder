@@ -32,9 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: "Engineered at the nanoscale to have properties impossible in natural
-    materials \u2014 negative refractive index, electromagnetic cloaking, and exotic
-    gravitational interactions."
+  codexEntry: A material whose structure, not its chemistry, gives it unusual properties
+    such as bending light backwards. Used in flat lenses, compact antennas and radar-absorbing
+    coatings.
   codexUnlocked: 0
   baseSellValue: 2.69e+9
   moneyValue: 99877.82

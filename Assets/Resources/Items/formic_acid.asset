@@ -32,7 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'HCOOH: the acid in ant stings, made from carbon monoxide and water.'
+  codexEntry: HCOOH, the acid in ant stings. Farmers preserve animal feed with it,
+    tanneries treat leather with it and beekeepers use it against mites.
   codexUnlocked: 0
   baseSellValue: 2500
   moneyValue: 0

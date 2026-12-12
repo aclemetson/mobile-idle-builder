@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: One carbon bonded to two oxygens. The exhaust of combustion and the
-    feedstock of photosynthesis.
+  codexEntry: "CO\u2082, the gas we breathe out. It fizzes soft drinks, puts out
+    fires, decaffeinates coffee, and as dry ice keeps vaccines and food cold."
   codexUnlocked: 0
   baseSellValue: 1180
   moneyValue: 0

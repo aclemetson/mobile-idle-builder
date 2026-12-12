@@ -32,8 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: A neutron-heavy radon that beta-decays into Francium-223, the only
-    francium found in nature.
+  codexEntry: A short-lived radon isotope on the actinium decay chain. Its family
+    includes radium-223, sold as Xofigo to treat prostate cancer that has spread
+    to bone.
   codexUnlocked: 0
   baseSellValue: 3290
   moneyValue: 0

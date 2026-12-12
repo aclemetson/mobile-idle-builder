@@ -32,9 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: The structural anchor point of a Dyson sphere. Each node bears the
-    gravitational tension of thousands of square kilometres of solar-collecting surface.
-    Built to last a million years.
+  codexEntry: A building block of a Dyson swarm, the cloud of solar collectors around
+    a star that Freeman Dyson proposed in 1960. Its real relatives are the solar
+    power satellites now being tested in orbit.
   codexUnlocked: 0
   baseSellValue: 9.44e+10
   moneyValue: 5923460

@@ -32,8 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Sodium (Na), element number 11 with mass number 23. Forged by fusion,
-    climbing the ladder toward iron, the most stable nucleus.
+  codexEntry: A soft metal that reacts violently with water. Bound to chlorine it
+    is table salt; sodium lamps light streets orange, and molten sodium cools some
+    fast reactors.
   codexUnlocked: 0
   baseSellValue: 1180
   moneyValue: 0

@@ -32,9 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: "The most common element on Earth by mass. The endpoint of stellar
-    fusion \u2014 stars cannot fuse elements heavier than iron without consuming
-    more energy than they produce."
+  codexEntry: The most used metal. With a little carbon it becomes steel, and in
+    our blood it carries oxygen inside haemoglobin.
   codexUnlocked: 0
   baseSellValue: 279000
   moneyValue: 0

@@ -32,9 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: The fissile isotope of uranium used in nuclear reactors and weapons.
-    Splitting U-235 releases enormous energy and produces alpha particles as decay
-    byproducts.
+  codexEntry: The uranium isotope that splits easily. Enriched to a few percent,
+    it fuels most of the world's nuclear power plants, which make about a tenth of
+    global electricity.
   codexUnlocked: 0
   baseSellValue: 3420
   moneyValue: 0
