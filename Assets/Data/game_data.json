@@ -966,7 +966,7 @@
     {
       "id": "power_distribution",
       "display_name": "Power Distribution",
-      "description": "Unlocks the Power Relay — a mast that broadcasts the grid's power over a wide radius without generating any eV, letting one generator feed distant buildings.",
+      "description": "Unlocks the Power Relay: a mast that carries the grid's power a few tiles further without generating any eV. Chain relays to let one generator feed distant buildings.",
       "branch": "Engineering",
       "prerequisites": ["atomic_assembly"],
       "depth_in_tree": 2,
@@ -979,7 +979,7 @@
       "unlocks_grid_expansion": false,
       "unlocks_research": [],
       "resets_on_prestige": true,
-      "codex_entry": "Power need not be generated where it is used. A resonant relay re-radiates the grid's existing eV field across a far wider area than any single generator can reach, decoupling where you make power from where you spend it.",
+      "codex_entry": "Power need not be generated where it is used. A chain of resonant relays carries the grid's eV field step by step, decoupling where you make power from where you spend it.",
       "icon_path": "TODO",
       "block": "ignition",
       "world": "world_physics"
@@ -26735,7 +26735,7 @@
     {
       "id": "power_relay",
       "display_name": "Power Relay",
-      "description": "Broadcasts the grid's shared power over a wide radius without generating any eV of its own. Place relays to carry power from your generators to distant buildings.",
+      "description": "Carries the grid's shared power a few tiles past your generators without generating any eV of its own. Chain relays to reach distant buildings; each upgrade extends its reach.",
       "icon_path": "TODO",
       "prefab_path": "TODO",
       "building_id": 13,
@@ -26748,8 +26748,8 @@
       "base_power_cost_ev": 0.0,
       "power_cost_is_dynamic": false,
       "base_output_ev": 0.0,
-      "influence_radius_tiles": 5.0,
-      "link_radius_tiles": 6.0,
+      "influence_radius_tiles": 3.0,
+      "link_radius_tiles": 5.0,
       "base_output_rate": 0.0,
       "_note_relay": "A power SPREADER, not a source: is_power_source=true so PowerGridSystem treats its InfluenceRadius as a coverage box, but base_output_ev=0 means it adds nothing to the shared eV supply. link_radius_tiles is the connection range: the relay only extends coverage while it chains (link by link, within max of the two nodes' link ranges) back to a real generator. A relay not linked to any generator provides NO coverage (IsGridLinked=false) and is skipped entirely by PowerGridSystem.",
       "supported_recipes": [],
@@ -26766,9 +26766,9 @@
       "base_max_output_items": 0,
       "base_max_input_items_per_slot": 0,
       "upgrade_levels": [
-        { "level": 2, "output_rate": 0.0, "power_cost_ev": 0.0, "output_ev": 0.0, "influence_radius_tiles": 6.0, "link_radius_tiles": 7.0, "cost_base_currency": 800, "cost_prestige_currency": 0 },
-        { "level": 3, "output_rate": 0.0, "power_cost_ev": 0.0, "output_ev": 0.0, "influence_radius_tiles": 7.0, "link_radius_tiles": 8.0, "cost_base_currency": 3200, "cost_prestige_currency": 0 },
-        { "level": 4, "output_rate": 0.0, "power_cost_ev": 0.0, "output_ev": 0.0, "influence_radius_tiles": 8.0, "link_radius_tiles": 9.0, "cost_base_currency": 12000, "cost_prestige_currency": 0 }
+        { "level": 2, "output_rate": 0.0, "power_cost_ev": 0.0, "output_ev": 0.0, "influence_radius_tiles": 4.0, "link_radius_tiles": 6.0, "cost_base_currency": 800, "cost_prestige_currency": 0 },
+        { "level": 3, "output_rate": 0.0, "power_cost_ev": 0.0, "output_ev": 0.0, "influence_radius_tiles": 5.0, "link_radius_tiles": 7.0, "cost_base_currency": 3200, "cost_prestige_currency": 0 },
+        { "level": 4, "output_rate": 0.0, "power_cost_ev": 0.0, "output_ev": 0.0, "influence_radius_tiles": 6.0, "link_radius_tiles": 8.0, "cost_base_currency": 12000, "cost_prestige_currency": 0 }
       ],
       "storage_upgrade_levels": [],
       "has_special_upgrade": false,
@@ -26778,7 +26778,7 @@
       "tutorial_note": "",
       "collects_decay_particles": false,
       "decay_collection_rate": 0.0,
-      "codex_entry": "A resonant broadcast mast. The Relay generates no power of its own — it re-radiates the grid's existing eV field across a far wider area than a generator can reach, letting a single power source feed buildings spread across the whole site.",
+      "codex_entry": "A resonant broadcast mast. The Relay generates no power of its own: it re-radiates the grid's eV field a little past a generator's reach, and every upgrade carries it further. Chain relays to bring one power source to buildings across the whole site.",
       "world": "world_physics"
     },
     {

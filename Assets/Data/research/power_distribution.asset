@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ResearchSO
   id: power_distribution
   displayName: Power Distribution
-  description: "Unlocks the Power Relay \u2014 a mast that broadcasts the grid's
-    power over a wide radius without generating any eV, letting one generator feed
-    distant buildings."
+  description: 'Unlocks the Power Relay: a mast that carries the grid''s power a
+    few tiles further without generating any eV. Chain relays to let one generator
+    feed distant buildings.'
   icon: {fileID: 0}
   branch: 3
   prerequisites:
@@ -44,6 +44,6 @@ MonoBehaviour:
   unlocksGridExpansion: 0
   unlocksResearch: []
   resetsOnPrestige: 1
-  codexEntry: Power need not be generated where it is used. A resonant relay re-radiates
-    the grid's existing eV field across a far wider area than any single generator
-    can reach, decoupling where you make power from where you spend it.
+  codexEntry: Power need not be generated where it is used. A chain of resonant relays
+    carries the grid's eV field step by step, decoupling where you make power from
+    where you spend it.
