@@ -24,21 +24,21 @@ namespace MobileIdleBuilder.Tests
         public void ResolveBool_ReturnsFallback_WhenKeyAbsent()
         {
             var values = new Dictionary<string, string>();
-            Assert.IsTrue(FeatureFlagResolver.ResolveBool(values, "iap.enabled", fallback: true));
+            Assert.IsTrue(FeatureFlagResolver.ResolveBool(values, "sample.enabled", fallback: true));
             Assert.IsFalse(FeatureFlagResolver.ResolveBool(values, "pvp.enabled", fallback: false));
         }
 
         [Test]
         public void ResolveBool_ReturnsFallback_WhenValueUnparseable()
         {
-            var values = new Dictionary<string, string> { { "iap.enabled", "not-a-bool" } };
-            Assert.IsTrue(FeatureFlagResolver.ResolveBool(values, "iap.enabled", fallback: true));
+            var values = new Dictionary<string, string> { { "sample.enabled", "not-a-bool" } };
+            Assert.IsTrue(FeatureFlagResolver.ResolveBool(values, "sample.enabled", fallback: true));
         }
 
         [Test]
         public void ResolveBool_ReturnsFallback_WhenDictionaryNull()
         {
-            Assert.IsTrue(FeatureFlagResolver.ResolveBool(null, "iap.enabled", fallback: true));
+            Assert.IsTrue(FeatureFlagResolver.ResolveBool(null, "sample.enabled", fallback: true));
         }
 
         // ── Typed parsing (invariant culture) ─────────────────────────────────
@@ -74,7 +74,7 @@ namespace MobileIdleBuilder.Tests
             var merged = new Dictionary<string, string>
             {
                 { "pvp.enabled", "True" },
-                { "iap.enabled", "True" },
+                { "sample.enabled", "True" },
             };
             // remote (this session): pvp turned off; cloudsave key newly present
             var remote = new Dictionary<string, string>
@@ -88,7 +88,7 @@ namespace MobileIdleBuilder.Tests
             // remote wins
             Assert.IsFalse(FeatureFlagResolver.ResolveBool(merged, "pvp.enabled", fallback: true));
             // cache-only key survives
-            Assert.IsTrue(FeatureFlagResolver.ResolveBool(merged, "iap.enabled", fallback: false));
+            Assert.IsTrue(FeatureFlagResolver.ResolveBool(merged, "sample.enabled", fallback: false));
             // remote-only key applied
             Assert.IsFalse(FeatureFlagResolver.ResolveBool(merged, "cloudsave.enabled", fallback: true));
             // key in neither falls to compile-time default
