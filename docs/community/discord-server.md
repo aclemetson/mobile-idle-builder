@@ -344,8 +344,8 @@ privately to a Moderator or in #bug-reports.
 
 The bot's replies (template reminder, "now tracked as", "fixed", "won't fix", closing note) are in
 `scripts/discord/forum_sync.py` (`needs_info_reply`, `tracked_reply`, `closed_reply`, `EXPIRED_REPLY`).
-Announcement embeds are in `scripts/discord/notify.py`; their notes text is `docs/whats-new.md`, the same text the
-game's what's-new card shows.
+Announcement embeds are in `scripts/discord/notify.py`; release posts use `docs/whats-new.md`,
+the text of the game's what's-new card, and test builds use `docs/what-to-test.md`.
 
 ## Automation
 
@@ -353,7 +353,7 @@ game's what's-new card shows.
 
 | Trigger | Workflow | Posts to | Content |
 |---|---|---|---|
-| a PR merges into `release/**` (internal build to Play) | `release-internal.yml`, last step of the upload job | `#beta-announcements` (webhook) | "Quantum Foundry X.Y.Z beta build is ready" + what's-new notes, pings **Beta News Ping** |
+| a PR merges into `release/**` (internal build to Play) | `release-internal.yml`, last step of the upload job | `#beta-announcements` (webhook) | "Quantum Foundry X.Y.Z beta build is ready" + the tester notes (`docs/what-to-test.md`), pings **Beta News Ping** |
 | any release workflow fails (internal, prod, iOS) | `discord-alert` job in each | `#ci-alerts` (webhook) | "<workflow> failed on <branch>" + run link |
 | by hand, after a production rollout | `discord-announce.yml` (Actions > Discord Announce > version, channel) | `#patch-notes` (or `#beta-announcements`) | "Quantum Foundry X.Y.Z is out" + what's-new notes, pings **Patch Notes Ping** |
 | every 20 minutes, and when a `from-discord` issue closes or reopens | `discord-sync.yml` | the forum posts | template checks, GitHub issues, status tags (rules in the script's docstring) |

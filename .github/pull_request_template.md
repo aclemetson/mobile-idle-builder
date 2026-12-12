@@ -13,6 +13,7 @@
 - [ ] `game_data.json` changes were re-imported and the generated assets are committed
 - [ ] Docs in `docs/agents/` updated for any system this changes
 - [ ] Scene and asset wiring is committed with the code
+- [ ] PR into `release/**`: `docs/what-to-test.md` says what testers should try in this build; `docs/whats-new.md` rewritten if players will notice the change
 
 ## Store listing (PRs into `develop` only)
 
