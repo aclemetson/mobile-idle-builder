@@ -104,10 +104,36 @@ namespace MobileIdleBuilder
         {
             TaskScheduler.UnobservedTaskException += (_, e) =>
             {
+#if UNITY_EDITOR
+                if (IsCancelledRead(e.Exception))
+                {
+                    e.SetObserved();
+                    return;
+                }
+#endif
                 GameLogger.Error($"[Telemetry] Unobserved background task exception (this is where a silent " +
                                  $"analytics upload failure would appear): {e.Exception}");
                 e.SetObserved();
             };
+        }
+#endif
+
+#if UNITY_EDITOR
+        const int ErrorOperationAborted = 995;   // Win32 ERROR_OPERATION_ABORTED
+
+        /// <summary>
+        /// True when every fault is a Windows read cancelled mid-flight. A domain reload does this to editor
+        /// tooling's open pipes, so entering Play Mode logged it as an error. An upload failure never looks
+        /// like this, and a mix with any other fault is still reported.
+        /// </summary>
+        internal static bool IsCancelledRead(AggregateException exception)
+        {
+            var faults = exception.Flatten().InnerExceptions;
+            if (faults.Count == 0) return false;
+            foreach (var fault in faults)
+                if (fault is not System.IO.IOException || (fault.HResult & 0xFFFF) != ErrorOperationAborted)
+                    return false;
+            return true;
         }
 #endif
 

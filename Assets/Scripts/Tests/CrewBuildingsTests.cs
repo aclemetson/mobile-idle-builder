@@ -202,6 +202,7 @@ namespace MobileIdleBuilder.Tests
 
             const int OldMaterialsForgeId = 9;
             Assert.IsFalse(lookup.ContainsKey(OldMaterialsForgeId));
+            using var _ = new LogLevelScope(LogLevel.Warning);
             LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex(@"buildingId 9 not in availableBuildings"));
             BuildingPlacementController.BuildingEntry entry = default;
             Assert.DoesNotThrow(() => Assert.IsFalse(GridSaveService.TryFindEntry(lookup, OldMaterialsForgeId, out entry)));

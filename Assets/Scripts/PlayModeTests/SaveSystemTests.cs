@@ -316,15 +316,15 @@ namespace MobileIdleBuilder.PlayModeTests
             File.WriteAllText(_savePath, "garbage");
             File.WriteAllText(_bakPath,  "also garbage");
 
-            bool prev = UnityEngine.TestTools.LogAssert.ignoreFailingMessages;
-            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;   // the "all unreadable" error log
+            LogLevel prev = GameLogger.MinLevel;
+            GameLogger.MinLevel = LogLevel.Off;   // the "all unreadable" error is expected; keep it out of the Console
             try
             {
                 var svc = new LocalSaveService();
                 Assert.IsNull(svc.Load(), "With no readable copy the game starts fresh");
                 Assert.AreEqual(LocalSaveService.LoadSource.None, svc.LastLoadSource);
             }
-            finally { UnityEngine.TestTools.LogAssert.ignoreFailingMessages = prev; }
+            finally { GameLogger.MinLevel = prev; }
         }
 
         [Test]
