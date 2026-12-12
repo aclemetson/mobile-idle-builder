@@ -32,8 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Boron soaks up neutrons; Silver alloys hold it in shape. Rods slide
-    in and out of a reactor core to keep the chain reaction steady.
+  codexEntry: 'Rods of neutron-absorbing boron or silver alloy that slide into a
+    reactor core. Pushing them in slows the chain reaction and dropping them all
+    stops it: the main control of every nuclear plant.'
   codexUnlocked: 0
   baseSellValue: 39100
   moneyValue: 0

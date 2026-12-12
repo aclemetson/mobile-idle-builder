@@ -32,8 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'The workhorse of industrial chemistry: a strong diprotic acid made
-    from sulfur, oxygen, and hydrogen.'
+  codexEntry: "H\u2082SO\u2084, the most produced chemical in the world. Most of
+    it makes phosphate fertiliser; it also fills car batteries and refines metals
+    and oil."
   codexUnlocked: 0
   baseSellValue: 4810
   moneyValue: 0

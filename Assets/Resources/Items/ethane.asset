@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: The simplest two-carbon hydrocarbon. A short link in the chain that
-    organic chemistry builds outward without end.
+  codexEntry: "C\u2082H\u2086, the second gas in natural gas. Crackers heat it to
+    make ethylene, the starting point for most plastics."
   codexUnlocked: 0
   baseSellValue: 6970
   moneyValue: 0

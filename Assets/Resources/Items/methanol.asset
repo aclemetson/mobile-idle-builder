@@ -32,7 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'CH3OH: wood alcohol, made from syngas.'
+  codexEntry: "CH\u2083OH, wood alcohol. A building block for plastics, paints and
+    formaldehyde, the antifreeze in windscreen washer fluid, and a fuel for racing
+    cars and some ships."
   codexUnlocked: 0
   baseSellValue: 2270
   moneyValue: 0

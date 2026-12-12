@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'Dubnium (Db), element number 105 with mass number 268. A superheavy
-    nucleus forced together in the accelerator: vanishingly unstable, immensely valued.'
+  codexEntry: Named after Dubna in Russia, where it was made. Only a few atoms have
+    ever been made, and they last hours at most; it has no use outside research.
   codexUnlocked: 0
   baseSellValue: 5250000
   moneyValue: 0

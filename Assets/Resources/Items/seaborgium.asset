@@ -32,8 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'Seaborgium (Sg), element number 106 with mass number 269. A superheavy
-    nucleus forced together in the accelerator: vanishingly unstable, immensely valued.'
+  codexEntry: Named after Glenn Seaborg, who discovered ten elements. Only a few
+    atoms have ever been made, and they last minutes at most; it has no use outside
+    research.
   codexUnlocked: 0
   baseSellValue: 6230000
   moneyValue: 0

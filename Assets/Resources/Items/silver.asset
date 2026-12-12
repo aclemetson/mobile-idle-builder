@@ -32,9 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: The highest electrical and thermal conductivity of any element. Used
-    in solar panel contacts, antibacterial coatings, and high-performance circuit
-    connections.
+  codexEntry: The best conductor of all metals. It makes jewellery and coins, solar
+    panel contacts and mirrors, and kills bacteria in wound dressings.
   codexUnlocked: 0
   baseSellValue: 35800
   moneyValue: 0

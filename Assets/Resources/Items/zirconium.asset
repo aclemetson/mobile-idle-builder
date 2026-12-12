@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Zirconium (Zr), element number 40 with mass number 90. A fission fragment
-    on the long descent from the heavy actinides back toward iron.
+  codexEntry: A metal that barely absorbs neutrons, so it clads the fuel rods of
+    nuclear reactors. Zirconia makes ceramic dental crowns and imitation diamonds.
   codexUnlocked: 0
   baseSellValue: 66900
   moneyValue: 0

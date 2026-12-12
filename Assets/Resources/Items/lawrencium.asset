@@ -32,8 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'Lawrencium (Lr), element number 103 with mass number 266. A superheavy
-    nucleus forced together in the accelerator: vanishingly unstable, immensely valued.'
+  codexEntry: Named after Ernest Lawrence, inventor of the cyclotron. Only a few
+    atoms have ever been made, and they last hours at most; it has no use outside
+    research.
   codexUnlocked: 0
   baseSellValue: 3840000
   moneyValue: 0

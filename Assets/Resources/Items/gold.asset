@@ -32,9 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Chemically inert, immune to corrosion, and malleable beyond any other
-    metal. Every connector in space hardware is gold-plated. Its rarity is a product
-    of neutron star collisions.
+  codexEntry: A soft precious metal that never corrodes. It is money and jewellery,
+    plates electronic connectors, and shields satellites and astronauts' visors from
+    the Sun.
   codexUnlocked: 0
   baseSellValue: 9330
   moneyValue: 0

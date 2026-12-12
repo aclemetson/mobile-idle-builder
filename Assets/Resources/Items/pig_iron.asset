@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'Iron straight from the furnace: full of carbon, brittle, and the start
-    of every steel.'
+  codexEntry: Iron straight from the blast furnace, full of carbon and brittle. Nearly
+    all of it is refined into steel; some is cast into pipes and engine blocks.
   codexUnlocked: 0
   baseSellValue: 68315000
   moneyValue: 1154.5236

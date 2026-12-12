@@ -32,7 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'Adenosine triphosphate: the energy currency of every living cell.'
+  codexEntry: Adenosine triphosphate, the energy currency of every cell. Hygiene
+    tests swab kitchens and hospitals for ATP to spot leftover food and bacteria.
   codexUnlocked: 0
   baseSellValue: 357000
   moneyValue: 0

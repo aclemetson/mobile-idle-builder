@@ -32,9 +32,9 @@ MonoBehaviour:
   fieldType: Lepton
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: A fundamental lepton with a -1 charge. Orbits the nucleus of atoms
-    and determines all chemical bonding behaviour. No internal structure has ever
-    been detected.
+  codexEntry: The light, negatively charged particle around every atom. Moving electrons
+    are electric current; electron beams make images in electron microscopes and
+    sterilise medical equipment.
   codexUnlocked: 0
   baseSellValue: 2.5
   moneyValue: 0

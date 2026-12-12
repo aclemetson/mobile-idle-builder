@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'Nobelium (No), element number 102 with mass number 259. A superheavy
-    nucleus forced together in the accelerator: vanishingly unstable, immensely valued.'
+  codexEntry: Named after Alfred Nobel. Only a few atoms have ever been made, and
+    they last minutes at most; it has no use outside research.
   codexUnlocked: 0
   baseSellValue: 3250000
   moneyValue: 0

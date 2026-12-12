@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Thorium-232 that has caught one neutron. It beta-decays within minutes
-    into Protactinium-233, the first step of the thorium fuel cycle that breeds Uranium-233.
+  codexEntry: Thorium-232 after catching a neutron. It decays within minutes toward
+    uranium-233, the fuel of the thorium reactors India and China are developing.
   codexUnlocked: 0
   baseSellValue: 2760
   moneyValue: 0

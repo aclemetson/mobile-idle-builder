@@ -32,9 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: "Two hydrogen, one oxygen \u2014 the universal solvent and prerequisite
-    for life as we know it. In the Foundry it is a chemical intermediate and coolant
-    feedstock."
+  codexEntry: Two hydrogens and an oxygen. Beyond drinking and farming, water cools
+    power plants, spins the turbines of hydroelectric dams and is the most used industrial
+    solvent.
   codexUnlocked: 0
   baseSellValue: 445
   moneyValue: 0

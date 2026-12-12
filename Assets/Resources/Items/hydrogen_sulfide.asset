@@ -32,7 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'H2S: rotten-egg gas from the vents, the sulfur source for cysteine.'
+  codexEntry: "H\u2082S, the rotten-egg gas of volcanoes and sewers. Refineries strip
+    it from natural gas and oil and recover its sulfur to make sulfuric acid."
   codexUnlocked: 0
   baseSellValue: 8310
   moneyValue: 0

@@ -32,7 +32,8 @@ MonoBehaviour:
   fieldType: Ore
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: The most common copper ore.
+  codexEntry: "CuFeS\u2082, the most common copper ore. It supplies most of the copper
+    in wires, motors and electronics."
   codexUnlocked: 0
   baseSellValue: 7360000
   moneyValue: 73.6

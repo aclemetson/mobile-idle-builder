@@ -32,9 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: "Does not occur naturally on Earth \u2014 only made in reactors and
-    particle accelerators. Pu-239 is the most energy-dense fissile fuel known. Assembling
-    it requires exquisite precision."
+  codexEntry: A radioactive metal made in reactors. Plutonium-239 is recycled as
+    MOX reactor fuel, and plutonium-238 powers the Voyager probes and Mars rovers.
   codexUnlocked: 0
   baseSellValue: 2400000
   moneyValue: 0

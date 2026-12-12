@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Hafnium (Hf), element number 72 with mass number 180. A fission fragment
-    on the long descent from the heavy actinides back toward iron.
+  codexEntry: A metal that absorbs neutrons, used in the control rods of submarine
+    reactors. Hafnium oxide insulates the transistors in modern computer chips.
   codexUnlocked: 0
   baseSellValue: 28200
   moneyValue: 0

@@ -32,8 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Fermium (Fm), element number 100 with mass number 257. Bred neutron-by-neutron
-    beyond uranium; its value climbs past iron.
+  codexEntry: Also first found in hydrogen bomb debris. It is made only a few atoms
+    at a time and has no use outside research.
   codexUnlocked: 0
   baseSellValue: 2490000
   moneyValue: 0

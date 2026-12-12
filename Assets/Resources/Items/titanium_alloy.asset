@@ -32,9 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: "Titanium alloyed with aluminium and vanadium \u2014 the aerospace
-    standard. Survives re-entry temperatures, resists saltwater corrosion, and biocompatible
-    enough for implants."
+  codexEntry: Titanium mixed with aluminium and vanadium (Ti-6Al-4V). Strong, light
+    and corrosion proof, it builds jet engines and airframes and replaces hips and
+    knees.
   codexUnlocked: 0
   baseSellValue: 177000000
   moneyValue: 3888.69

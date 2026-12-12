@@ -32,9 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 1
   particleUses: 0
-  codexEntry: A ghostly particle with almost no mass. Trillions pass through you
-    every second without touching a single atom. Fusion releases neutrinos that fly
-    straight out of the reactor, carrying energy with them.
+  codexEntry: An almost massless particle that barely touches matter; trillions pass
+    through you every second. Huge underground detectors catch a few to watch the
+    Sun's core and monitor nuclear reactors.
   codexUnlocked: 0
   baseSellValue: 3
   moneyValue: 0

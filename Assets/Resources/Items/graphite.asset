@@ -32,8 +32,9 @@ MonoBehaviour:
   fieldType: Element
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'Carbon as it is mined: sheets of hexagonal rings, soft enough to write
-    with. The backbone of every organic molecule.'
+  codexEntry: Carbon in flat sheets of hexagons that slide over each other. It is
+    the 'lead' in pencils, the anode in lithium-ion batteries and the electrodes
+    of electric steel furnaces.
   codexUnlocked: 0
   baseSellValue: 201
   moneyValue: 0

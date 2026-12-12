@@ -32,8 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Organs working together in one body. Simple worms were among the first
-    animals with a front end and a back end.
+  codexEntry: One of the first animals with a head end and a tail end. Earthworms
+    keep soil fertile, and the tiny worm C. elegans is a lab model for studying genes
+    and ageing.
   codexUnlocked: 0
   baseSellValue: 180000000
   moneyValue: 0

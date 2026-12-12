@@ -32,8 +32,9 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'Nihonium (Nh), element number 113 with mass number 286. A superheavy
-    nucleus forced together in the accelerator: vanishingly unstable, immensely valued.'
+  codexEntry: The first element discovered in Asia, named after Japan (Nihon). Only
+    a few atoms have ever been made, and they last seconds; it has no use outside
+    research.
   codexUnlocked: 0
   baseSellValue: 29600000
   moneyValue: 0

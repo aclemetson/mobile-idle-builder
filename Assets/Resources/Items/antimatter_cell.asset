@@ -32,9 +32,8 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: "A magnetic bottle storing antihydrogen \u2014 matter's mirror. When
-    antimatter meets matter, 100% of both masses convert to energy per E=mc\xB2.
-    The most energy-dense storage known."
+  codexEntry: A magnetic trap holding antimatter. CERN keeps antihydrogen in one
+    to study it; hospitals use antimatter every day, as the positrons in PET scans.
   codexUnlocked: 0
   baseSellValue: 1.37e+10
   moneyValue: 661272.8
