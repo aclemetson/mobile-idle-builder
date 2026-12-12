@@ -62,8 +62,8 @@ namespace MobileIdleBuilder
                 LevelPlay.SetMetaData("is_test_suite", "enable");
 
 #if UNITY_IOS
-            // An iOS ad is drawn over a game that keeps running, so its music played under the ad. This pauses the
-            // game while an ad shows and resumes it on close. Android does that by itself (and warns on this call).
+            // An iOS ad is drawn over a game that keeps running. This stops the game loop while an ad shows and resumes
+            // it on close; the music needs AdService.ShowMuted. Android pauses by itself (and warns on this call).
             LevelPlay.SetPauseGame(true);
 #endif
 

@@ -13,7 +13,11 @@ namespace MobileIdleBuilder.Tests
     public class AdTestModeTests
     {
         [TearDown]
-        public void TearDown() => TestAdProvider.Presenter = null;
+        public void TearDown()
+        {
+            TestAdProvider.Presenter = null;
+            UnityEngine.AudioListener.pause = false;
+        }
 
         // ── Flag rule ──────────────────────────────────────────────────────────
 
@@ -110,6 +114,33 @@ namespace MobileIdleBuilder.Tests
             Assert.IsTrue(p.IsRewardedReady);
             p.LoadRewarded();
             Assert.IsTrue(p.IsRewardedReady);
+        }
+
+        // ── Game sound under an ad ────────────────────────────────────────────
+
+        // iOS draws the ad over the game, and the music kept playing under it (0.6.441).
+        [Test]
+        public void GameSound_IsOffWhileTheAdShows_AndBackBeforeTheReward([Values] bool earned)
+        {
+            Action<bool> close = null;
+            TestAdProvider.Presenter = cb => close = cb;
+            bool? result = null, mutedAtReward = null;
+
+            AdService.ShowMuted(new TestAdProvider(), e => { result = e; mutedAtReward = UnityEngine.AudioListener.pause; });
+            Assert.IsTrue(UnityEngine.AudioListener.pause, "silent while the ad is open");
+
+            close(earned);
+            Assert.AreEqual(earned, result);
+            Assert.AreEqual(false, mutedAtReward, "the reward sound must be heard");
+            Assert.IsFalse(UnityEngine.AudioListener.pause);
+        }
+
+        [Test]
+        public void GameSound_ComesBack_WhenTheAdCannotBeShown()
+        {
+            TestAdProvider.Presenter = _ => throw new InvalidOperationException("sdk");
+            Assert.Throws<InvalidOperationException>(() => AdService.ShowMuted(new TestAdProvider(), _ => { }));
+            Assert.IsFalse(UnityEngine.AudioListener.pause);
         }
 
         // ── Android back ───────────────────────────────────────────────────────
