@@ -1,6 +1,7 @@
 namespace MobileIdleBuilder
 {
-    public enum LogLevel { Develop = 0, Debug = 1, Info = 2, Warning = 3, Error = 4 }
+    /// <summary>Off mutes everything; for tests that provoke an error on purpose.</summary>
+    public enum LogLevel { Develop = 0, Debug = 1, Info = 2, Warning = 3, Error = 4, Off = 5 }
 
     public static class GameLogger
     {

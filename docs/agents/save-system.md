@@ -11,6 +11,7 @@ One JSON-serialized class, written to `Application.persistentDataPath/save.json`
 | Field (selection) | Meaning |
 |---|---|
 | `createdUtc` | when this save began as a new game (`TesterWipe.CreatedStamp`); blank = older save. A dev build replaces a local save created before `wipe.atUtc` and ignores such a cloud save (`SaveManager.StartWipedSave`, `WithoutWiped`). Survives prestige |
+| `simulatedPurchases` | pretend purchases made in dev/QA builds (`iap.mode`, `SimulatedStore`): product, US cents, crystals, UTC time. Sums to the spend against the monthly test budget. All builds share one app id, so a tester can carry the save into a production build: `SaveManager` then calls `SimulatedStore.StripForProduction` on the local load and on every fetched cloud save, which removes the crystals (never below 0) and a simulated Ad-Free, then clears the list. Survives prestige |
 | `prestigeCount / prestigeCurrency / prestigeCurrencySpent` | prestige meta, survives prestige |
 | `prestigeSpeedMultiplier / prestigeOutputMultiplier / prestigeCostReduction` | written by `PersistentUpgradeService.cs:355-359` (`FlushEffectsToSave`) from purchased upgrades |
 | `permanentUpgrades` (List<string>) | purchased upgrade ids (`"id:level"` style — check `PersistentUpgradeService.LoadFromSave`) |

@@ -57,6 +57,20 @@ namespace MobileIdleBuilder.Tests
                 Events.Find(e => e.name == name).p;
         }
 
+        [Test]
+        public void IsCancelledRead_OnlyWhenEveryFaultIsAnAbortedRead()
+        {
+            var aborted = new System.IO.IOException("Win32 IO returned 995.", unchecked((int)0x80070000) | 995);
+            var denied  = new System.IO.IOException("Win32 IO returned 5.", unchecked((int)0x80070000) | 5);
+            var network = new System.Net.WebException("upload failed");
+
+            Assert.IsTrue(TelemetryService.IsCancelledRead(new System.AggregateException(aborted)));
+            Assert.IsFalse(TelemetryService.IsCancelledRead(new System.AggregateException(denied)));
+            Assert.IsFalse(TelemetryService.IsCancelledRead(new System.AggregateException(network)));
+            Assert.IsFalse(TelemetryService.IsCancelledRead(new System.AggregateException(aborted, network)),
+                "A real failure alongside a cancelled read must still be reported");
+        }
+
         // Unity's lifecycle callbacks are private by convention; drive them the way the engine would.
         static void InvokePrivate(object target, string method, params object[] args) =>
             target.GetType()

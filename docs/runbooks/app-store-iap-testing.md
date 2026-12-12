@@ -105,8 +105,9 @@ build from Xcode. Expect:
 
 - **Products not found**: Paid Applications agreement not active, a product ID typo, a product missing
   its localization or price (status stuck at **Missing Metadata**), or created less than an hour ago.
-- **Feature flag**: `iap.enabled` off in Remote Config skips store init entirely
-  (`[IAP] Disabled by feature flag`).
+- **Feature flag**: store testing needs `iap.mode = real` (the dev and production default). `disabled` skips store
+  init (`[IAP] Disabled by iap.mode`), and `simulated` / `simulated_budget` (the QA default) never contact the store
+  (`[IAP] Simulated purchases`).
 - **Environment**: TestFlight builds from release merges are dev builds (`DEV_ENVIRONMENT`), so purchases update
   the save in the UGS **development** environment. A production build (Release iOS, `variant=production`, #416)
   uses **production**.

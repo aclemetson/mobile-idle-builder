@@ -18,7 +18,7 @@ namespace MobileIdleBuilder
             YieldToMode,
             /// <summary>Dialogue is playing: swallow the press, never skip it.</summary>
             SwallowDialogue,
-            /// <summary>The ad test mode card: back skips it (no reward), like dismissing an ad early.</summary>
+            /// <summary>The empty or simulated ad card: back closes it like dismissing an ad early (the simulated one asks first).</summary>
             TestAd,
             ConfirmPrompt,
             /// <summary>The Entropy Surge offer card: back closes it like its X (the offer stays).</summary>

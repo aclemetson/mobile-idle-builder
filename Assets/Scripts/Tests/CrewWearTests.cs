@@ -313,14 +313,10 @@ namespace MobileIdleBuilder.Tests
 
             void Tick<T>(float dt) where T : unmanaged, ISystem
             {
-                if (_world.GetExistingSystem<T>() == SystemHandle.Null)
-                {
-                    var sim = _world.CreateSystemManaged<SimulationSystemGroup>();
-                    sim.AddSystemToUpdateList(_world.CreateSystem<T>());
-                    sim.SortSystems();
-                }
+                // Updated directly: in a group of one, its UpdateBefore/After targets are missing and Entities warns.
+                var system = _world.GetOrCreateSystem<T>();
                 _world.SetTime(new TimeData(0, dt));
-                _world.Update();
+                system.Update(_world.Unmanaged);
             }
 
             bool _hasPlayer;

@@ -12,6 +12,30 @@ namespace MobileIdleBuilder
         public FlagDef(string key, FlagType type) { Key = key; Type = type; }
     }
 
+    /// <summary>How rewarded ads run (<c>ads.mode</c>). Production builds are always <see cref="Real"/>.</summary>
+    public enum AdsMode
+    {
+        /// <summary>No ad: a card with Finish / Skip that closes at once (internal testing).</summary>
+        Empty,
+        /// <summary>No ad network: a countdown as long as a real ad (beta testers).</summary>
+        Simulated,
+        /// <summary>The ad network (LevelPlay); in the Editor the instant mock.</summary>
+        Real,
+    }
+
+    /// <summary>How real-money purchases run (<c>iap.mode</c>). Production builds are <see cref="Disabled"/> or <see cref="Real"/>.</summary>
+    public enum IapMode
+    {
+        /// <summary>No purchases: the shop hides the Crystals tab.</summary>
+        Disabled,
+        /// <summary>In-game pretend purchases, no limit.</summary>
+        Simulated,
+        /// <summary>In-game pretend purchases out of a monthly test budget (beta testers).</summary>
+        SimulatedBudget,
+        /// <summary>The store. Store test accounts (license testers, sandbox) are not charged.</summary>
+        Real,
+    }
+
     /// <summary>
     /// Single source of truth for every feature flag: keys, default values, and typed accessors.
     /// Accessors are null-safe — if <see cref="FeatureFlagService"/> is not yet in the scene or has
@@ -26,10 +50,12 @@ namespace MobileIdleBuilder
         // ── Keys ──────────────────────────────────────────────────────────────
         public const string PveEnabledKey         = "pve.enabled";
         public const string EngineeringEnabledKey = "engineering.enabled";
-        public const string IapEnabledKey         = "iap.enabled";
+        public const string IapModeKey            = "iap.mode";
+        public const string IapBudgetUsdKey       = "iap.simulated_budget_usd";
         public const string EconomyEnabledKey     = "economy.enabled";
         public const string AdsEnabledKey         = "ads.enabled";
-        public const string AdsTestModeKey        = "ads.test_mode";
+        public const string AdsModeKey            = "ads.mode";
+        public const string AdsSimulatedSecondsKey = "ads.simulated_seconds";
         public const string CloudSaveEnabledKey   = "cloudsave.enabled";
         public const string DailyEventsEnabledKey = "dailyevents.enabled";
         public const string NotificationsEnabledKey = "notifications.enabled";
@@ -70,19 +96,17 @@ namespace MobileIdleBuilder
         // ── Defaults ──────────────────────────────────────────────────────────
         // Chosen so a total fetch failure leaves the game in its current shipped behavior.
         public const bool PveEnabledDefault         = true;  // weekly PvE tournaments (kill-switch; backend: docs/runbooks/pve-backend-setup.md)
-        // Off in QA builds (closed beta, #840): testers can't start any purchase, test purchases included, even when
-        // the qa Remote Config fetch fails. Dev builds (internal IAP testing) and production default on.
-        public const bool IapEnabledDefault         = !IsQaBuild;
+        // ads.mode and iap.mode default per build (ResolveAdsMode / ResolveIapMode), so a QA build is right even when
+        // the qa Remote Config fetch fails. Blank = use that default.
+        public const string ModeDefault             = "";
+        public const int  IapBudgetUsdDefault       = 20;    // simulated_budget: US dollars per UTC calendar month
+        public const int  AdsSimulatedSecondsDefault = 30;   // a usual rewarded-ad length; clamped to 5-120
         // Engineering (the one crew world, tasks c13 and C2a). Hidden until the crew world lands for the soft launch;
         // the development environment sets it true. Default off so a fetch failure never shows an unfinished world.
         public const bool EngineeringEnabledDefault = false;
         // Server-held Crystals (docs/agents/tasks/feature-economy-crystals.md). Off = the save holds the balance (shipped behaviour).
         public const bool EconomyEnabledDefault     = false;
         public const bool AdsEnabledDefault         = true;  // rewarded-ad placements + Free Rewards panel
-        // Test ads: no ad network, a "test ad" card instead, reward still granted. Defaults ON so a dev
-        // build can never show a real ad unless the dashboard explicitly turns it off. Only read in dev
-        // builds (see AdsTestMode), so production ignores the key entirely.
-        public const bool AdsTestModeDefault        = true;
         public const bool CloudSaveEnabledDefault   = true;
         public const bool DailyEventsEnabledDefault = true;
         public const bool NotificationsEnabledDefault = true;  // local OS notifications (storage full, research done, ...)
@@ -126,11 +150,13 @@ namespace MobileIdleBuilder
         public static readonly FlagDef[] All =
         {
             new FlagDef(PveEnabledKey,         FlagType.Bool),
-            new FlagDef(IapEnabledKey,         FlagType.Bool),
+            new FlagDef(IapModeKey,            FlagType.String),
+            new FlagDef(IapBudgetUsdKey,       FlagType.Int),
             new FlagDef(EngineeringEnabledKey, FlagType.Bool),
             new FlagDef(EconomyEnabledKey,     FlagType.Bool),
             new FlagDef(AdsEnabledKey,         FlagType.Bool),
-            new FlagDef(AdsTestModeKey,        FlagType.Bool),
+            new FlagDef(AdsModeKey,            FlagType.String),
+            new FlagDef(AdsSimulatedSecondsKey, FlagType.Int),
             new FlagDef(CloudSaveEnabledKey,   FlagType.Bool),
             new FlagDef(DailyEventsEnabledKey, FlagType.Bool),
             new FlagDef(NotificationsEnabledKey, FlagType.Bool),
@@ -171,7 +197,32 @@ namespace MobileIdleBuilder
 
         // ── Typed accessors ───────────────────────────────────────────────────
         public static bool PveEnabled         => GetBool(PveEnabledKey,         PveEnabledDefault);
-        public static bool IapEnabled         => GetBool(IapEnabledKey,         IapEnabledDefault);
+
+        /// <summary>How purchases run. IAPService reads it once per launch; UI should ask <c>IAPService.Mode</c>.</summary>
+        public static IapMode IapMode => ResolveIapMode(GetString(IapModeKey, ModeDefault), IsDevBuild, IsQaBuild);
+
+        /// <summary>The monthly test budget in US dollars (<see cref="IapMode.SimulatedBudget"/>).</summary>
+        public static int IapBudgetUsd => System.Math.Max(0, GetInt(IapBudgetUsdKey, IapBudgetUsdDefault));
+
+        /// <summary>
+        /// Pure rule behind <see cref="IapMode"/>: a missing or unknown value is the build's default (QA: simulated with a
+        /// budget, else the store), and a production build never simulates, whatever the dashboard or a flag cache left
+        /// by a QA build on the same phone says.
+        /// </summary>
+        public static IapMode ResolveIapMode(string value, bool isDev, bool isQa)
+        {
+            IapMode mode;
+            switch ((value ?? "").Trim().ToLowerInvariant())
+            {
+                case "disabled":         mode = IapMode.Disabled;        break;
+                case "simulated":        mode = IapMode.Simulated;       break;
+                case "simulated_budget": mode = IapMode.SimulatedBudget; break;
+                case "real":             mode = IapMode.Real;            break;
+                default:                 mode = isQa ? IapMode.SimulatedBudget : IapMode.Real; break;
+            }
+            bool simulated = mode == IapMode.Simulated || mode == IapMode.SimulatedBudget;
+            return simulated && !isDev && !isQa ? IapMode.Real : mode;
+        }
 
         /// <summary>Test hook: forces <see cref="EngineeringEnabled"/> (null = read the flag).</summary>
         internal static bool? EngineeringEnabledOverride;
@@ -219,14 +270,31 @@ namespace MobileIdleBuilder
         /// <summary>A build installed from a testing track (dev or QA): test ads allowed, TestFlight update link.</summary>
         public static bool IsTestBuild => IsDevBuild || IsQaBuild;
 
-        /// <summary>
-        /// Test ads (<c>ads.test_mode</c>): AdService uses <see cref="TestAdProvider"/> instead of the real
-        /// ad network. Dev and QA builds only; always false in a production build, whatever the dashboard says.
-        /// </summary>
-        public static bool AdsTestMode => ResolveAdsTestMode(IsTestBuild, GetBool(AdsTestModeKey, AdsTestModeDefault));
+        /// <summary>How rewarded ads run. AdService reads it once per launch.</summary>
+        public static AdsMode AdsMode => ResolveAdsMode(GetString(AdsModeKey, ModeDefault), IsDevBuild, IsQaBuild);
 
-        /// <summary>Pure rule behind <see cref="AdsTestMode"/>, unit-tested.</summary>
-        public static bool ResolveAdsTestMode(bool devBuild, bool flagValue) => devBuild && flagValue;
+        /// <summary>Length of a simulated ad in seconds.</summary>
+        public static int AdsSimulatedSeconds =>
+            ClampAdSeconds(GetInt(AdsSimulatedSecondsKey, AdsSimulatedSecondsDefault));
+
+        internal static int ClampAdSeconds(int seconds) => System.Math.Min(120, System.Math.Max(5, seconds));
+
+        /// <summary>
+        /// Pure rule behind <see cref="AdsMode"/>: production builds always run real ads (so a dashboard mistake can't
+        /// hand out free rewards); a missing or unknown value is the build's default, never real ads (dev: the empty
+        /// card, QA: the countdown).
+        /// </summary>
+        public static AdsMode ResolveAdsMode(string value, bool isDev, bool isQa)
+        {
+            if (!isDev && !isQa) return AdsMode.Real;
+            switch ((value ?? "").Trim().ToLowerInvariant())
+            {
+                case "empty":     return AdsMode.Empty;
+                case "simulated": return AdsMode.Simulated;
+                case "real":      return AdsMode.Real;
+                default:          return isQa ? AdsMode.Simulated : AdsMode.Empty;
+            }
+        }
         public static bool CloudSaveEnabled   => !LocalOnlySaveInEditor && GetBool(CloudSaveEnabledKey, CloudSaveEnabledDefault);
 
         /// <summary>EditorPrefs key of the Editor's "local save only" switch (MobileIdleBuilder/Dev menu).</summary>

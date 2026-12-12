@@ -68,8 +68,10 @@ namespace MobileIdleBuilder
             if (_info != null)
             {
                 _info.text = (ads != null && FeatureFlags.AdsEnabled)
-                    ? (testMode
-                        ? Loc.Ui("TEST ADS: no real ads are shown (ads.test_mode). Limited per day.")
+                    ? (ads.IsSimulated
+                        ? Loc.Ui("SIMULATED ADS: a countdown stands in for each ad. Limited per day.")
+                        : testMode
+                        ? Loc.Ui("TEST ADS: no real ads are shown. Limited per day.")
                         : Loc.Ui("Watch a short ad for a bonus. Limited per day."))
                     : Loc.Ui("Free rewards are currently unavailable.");
                 string lockMsg = BoostLock.Message(SaveManager.Instance?.Current, GameClock.UtcNow);

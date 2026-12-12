@@ -47,6 +47,7 @@ namespace MobileIdleBuilder.Tests
         public void ResolveStepIndex_UnknownId_ReturnsZeroAndWarns()
         {
             MakeFlow("intro", "build");
+            using var _ = new LogLevelScope(LogLevel.Warning);
             LogAssert.Expect(LogType.Warning, new Regex("not found in flow"));
             Assert.AreEqual(0, ECSLoadBridge.ResolveStepIndex("does_not_exist"));
         }
@@ -103,6 +104,7 @@ namespace MobileIdleBuilder.Tests
         public void ResolveStepIndex_NullFlow_NonEmptyId_ReturnsZeroAndWarns()
         {
             TutorialFlowSO.ClearCurrentForTesting();
+            using var _ = new LogLevelScope(LogLevel.Warning);
             LogAssert.Expect(LogType.Warning, new Regex("TutorialFlowSO.Current is null"));
             Assert.AreEqual(0, ECSLoadBridge.ResolveStepIndex("build"));
         }
