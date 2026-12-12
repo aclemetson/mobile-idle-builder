@@ -32,6 +32,7 @@ Layered, token-efficient context for AI coding sessions on this repo. Read this 
 | PvE tournaments, leagues, player names, item stars, Cloud Code module | `tasks/feature-pve-tournaments.md` + `../runbooks/pve-backend-setup.md` |
 | player support in the Unity Cloud dashboard (ban, delete, logs), account deletion | `../runbooks/player-support.md` + `tasks/feature-account-deletion.md` |
 | redeem codes (Settings > Redeem Code, making codes, `RedeemCode` Cloud Code) | `tasks/feature-redeem-codes.md` + `../runbooks/redeem-codes.md` |
+| `tasks/feature-physics-lattice.md` — Physics lattice (scenario D): wider item tree, Deuterium Extractor, stacking, research deliveries | L1-L6 on release/0.6; owner play test pending | L (six steps) |
 | sign-in providers (Google, Sign in with Apple), account linking | `save-system.md` (Cross-device saves) + `tasks/feature-sign-in-with-apple.md` + `../runbooks/sign-in-with-apple-setup.md` |
 | player-facing text, translations, language picker | `tasks/feature-localization.md` |
 | any code change (before committing) | `testing.md` |
