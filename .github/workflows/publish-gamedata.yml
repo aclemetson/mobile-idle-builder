@@ -13,7 +13,15 @@ name: Publish Game Data
 # Live-ops data packs (#764, live-ops/packs/, docs/design/live-ops-game-data.md) are checked here too: every pack
 # against the game_data.json of the base commit it names (read through the GitHub API, so the job never fetches
 # the whole repo), and for each pack a PR adds or changes, the prestige plan before and after it in the summary.
-# Uploading packs to CCD is #766.
+#
+# Publishing a pack (#766): set "pack" to a file name in live-ops/packs/. The job uploads it to the environment's
+# gamedata CCD bucket (a new release; old packs stay, so never pass -x), downloads it back through the route the
+# game uses and checks the sha256, then writes gamedata.pack (this pack becomes the entry for its base; other
+# builds keep theirs; builds below every update.minimum.* are dropped) in the same PUT as the notice keys. With
+# announce, gamedata.noticePack holds the pack's sha256, so the update card waits until the pack is running.
+# Rolling back: set "rollback_to" to an earlier pack's file name instead. It is already in the bucket, so there is
+# no upload, only the check and the pointer. "upload_only" uploads and prints the pointer for a Game Override
+# (A/B with internal testers, live-ops/README.md) without changing Remote Config.
 on:
   pull_request:
     paths:
@@ -44,6 +52,18 @@ on:
         description: Type "production" to allow a production publish
         type: string
         default: ''
+      pack:
+        description: Data pack to publish, a file name in live-ops/packs/ (blank = none)
+        type: string
+        default: ''
+      rollback_to:
+        description: Point back at an earlier pack, a file name in live-ops/packs/ (no upload)
+        type: string
+        default: ''
+      upload_only:
+        description: Upload the pack and print the pointer for a Game Override (A/B); leave Remote Config alone
+        type: boolean
+        default: false
 
 concurrency:
   group: publish-gamedata-${{ github.event.pull_request.number || inputs.environment }}
@@ -144,6 +164,13 @@ jobs:
       UGS_SERVICE_SECRET: ${{ secrets.UGS_PROJECT_SERVICE_KEY_SECRET }}
       UGS_PROJECT_ID: ${{ secrets.UGS_PROJECT_ID }}
       ENV_ID: ${{ inputs.environment == 'production' && secrets.UGS_ENV_ID_PRODUCTION || inputs.environment == 'qa' && secrets.UGS_ENV_ID_QA || secrets.UGS_ENV_ID_DEVELOPMENT }}
+      ENV_NAME: ${{ inputs.environment }}
+      # The public gamedata bucket of each environment (docs/design/live-ops-game-data.md, phase 1).
+      BUCKET_ID: ${{ inputs.environment == 'production' && 'aaa88bce-5864-46d6-aa10-4ba3a65a1aad' || inputs.environment == 'qa' && 'ec04ad70-6277-49d6-90e3-dc78d5b9d3b0' || '5d1f9e36-1b25-482e-a4f3-aa922e99ffec' }}
+      IN_PACK: ${{ inputs.pack }}
+      IN_ROLLBACK: ${{ inputs.rollback_to }}
+      UPLOAD_ONLY: ${{ inputs.upload_only }}
+      DRY_RUN: ${{ inputs.dry_run }}
     steps:
       - name: Check the production confirmation
         if: inputs.environment == 'production' && inputs.confirm != 'production'
@@ -169,16 +196,98 @@ jobs:
           sparse-checkout-cone-mode: false
           persist-credentials: false
 
+      - name: Choose the pack
+        env:
+          CCD_KEY_ID: ${{ secrets.UGS_CCD_SERVICE_KEY_ID }}
+          CCD_SECRET: ${{ secrets.UGS_CCD_SERVICE_KEY_SECRET }}
+        run: |
+          if [ -n "$IN_PACK" ] && [ -n "$IN_ROLLBACK" ]; then
+            echo "::error::Set pack or rollback_to, not both."; exit 1
+          fi
+          name="${IN_PACK:-$IN_ROLLBACK}"
+          mode=none
+          [ -n "$IN_PACK" ] && mode=upload
+          [ -n "$IN_ROLLBACK" ] && mode=rollback
+          if [ "$UPLOAD_ONLY" = "true" ] && [ "$mode" != "upload" ]; then
+            echo "::error::upload_only needs a pack."; exit 1
+          fi
+          if [ -n "$name" ]; then
+            if ! [[ "$name" =~ ^gamedata-pack-[0-9a-f]{16}-[0-9]+\.json$ ]]; then
+              echo "::error::'$name' is not a pack file name (gamedata-pack-<base>-<n>.json)."; exit 1
+            fi
+            if [ ! -f "live-ops/packs/$name" ]; then
+              echo "::error::live-ops/packs/$name is not on this branch."; exit 1
+            fi
+            if [ "$mode" = "upload" ] && { [ -z "$CCD_KEY_ID" ] || [ -z "$CCD_SECRET" ]; }; then
+              echo "::error::Missing secret(s): UGS_CCD_SERVICE_KEY_ID / UGS_CCD_SERVICE_KEY_SECRET (docs/runbooks/secrets.md, ci-ccd)."; exit 1
+            fi
+          fi
+          echo "PACK_FILE=$name" >> "$GITHUB_ENV"
+          echo "PACK_MODE=$mode" >> "$GITHUB_ENV"
+          echo "Pack: ${name:-none} ($mode)"
+
+      - name: Upload the pack to CCD
+        if: env.PACK_MODE == 'upload' && inputs.dry_run != true
+        env:
+          UGS_CLI_SERVICE_KEY_ID: ${{ secrets.UGS_CCD_SERVICE_KEY_ID }}
+          UGS_CLI_SERVICE_SECRET_KEY: ${{ secrets.UGS_CCD_SERVICE_KEY_SECRET }}
+          UGS_CLI_PROJECT_ID: ${{ secrets.UGS_PROJECT_ID }}
+          UGS_CLI_ENVIRONMENT_NAME: ${{ inputs.environment }}
+          UGS_CLI_BUCKET_NAME: gamedata
+        run: |
+          mkdir -p "$RUNNER_TEMP/ccd"
+          cp "live-ops/packs/$PACK_FILE" "$RUNNER_TEMP/ccd/"
+          # No -x: that would delete the older packs a rollback points at.
+          npx -y ugs@2.1.0 ccd entries sync "$RUNNER_TEMP/ccd" -r -n "$PACK_FILE @ $GITHUB_SHA"
+
+      - name: Check the game can download it
+        if: env.PACK_MODE == 'rollback' || (env.PACK_MODE == 'upload' && inputs.dry_run != true)
+        run: |
+          url="https://$UGS_PROJECT_ID.client-api.unity3dusercontent.com/client_api/v1/environments/$ENV_NAME/buckets/$BUCKET_ID/release_by_badge/latest/entry_by_path/content/?path=$PACK_FILE"
+          want=$(sha256sum "live-ops/packs/$PACK_FILE" | cut -d' ' -f1)
+          for try in 1 2 3 4 5 6; do
+            got=$(curl -fsSL --compressed "$url" | sha256sum | cut -d' ' -f1) || got=""
+            [ "$got" = "$want" ] && { echo "Served by CCD with sha256 $want."; exit 0; }
+            echo "Try $try: got '${got:-nothing}', want $want"; sleep 5
+          done
+          echo "::error::$PACK_FILE is not served from the $ENV_NAME gamedata bucket with the right checksum; Remote Config was not changed."
+          exit 1
+
+      - name: Read the live Remote Config
+        if: env.PACK_MODE != 'none'
+        run: |
+          curl -fsS -u "$UGS_SERVICE_KEY_ID:$UGS_SERVICE_SECRET" \
+            "https://services.api.unity.com/remote-config/v1/projects/$UGS_PROJECT_ID/environments/$ENV_ID/configs" \
+            -o "$RUNNER_TEMP/configs.json"
+
       - name: Build the payload
         run: |
           flags=""
           [ "${{ inputs.announce }}" = "true" ] && flags="--announce"
+          if [ "$PACK_MODE" != "none" ]; then
+            flags="$flags --pack live-ops/packs/$PACK_FILE --current $RUNNER_TEMP/configs.json --bucket $BUCKET_ID"
+          fi
           python3 scripts/gamedata_publish.py build "$RUNNER_TEMP/gamedata.json" $flags
           cat "$RUNNER_TEMP/gamedata.json"
 
+      - name: Pointer for a Game Override
+        if: inputs.upload_only
+        run: |
+          {
+            if [ "$DRY_RUN" = "true" ]; then echo "Dry run: \`$PACK_FILE\` was not uploaded."
+            else echo "Uploaded \`$PACK_FILE\` to $ENV_NAME. Remote Config was not changed."; fi
+            echo
+            echo "For an A/B test, paste this as the \`gamedata.pack\` value of a Game Override (live-ops/README.md):"
+            echo '```json'
+            python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["gamedata.pack"])' "$RUNNER_TEMP/gamedata.json"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Write Remote Config
+        if: inputs.upload_only != true
         shell: pwsh
         run: |
           $dry = '${{ inputs.dry_run }}' -eq 'true'
           ./scripts/set-remote-config.ps1 -EnvironmentId $env:ENV_ID -JsonFile (Join-Path $env:RUNNER_TEMP 'gamedata.json') -DryRun:$dry
-          "Published live-ops/gamedata.json @ $env:GITHUB_SHA to ${{ inputs.environment }} (announce: ${{ inputs.announce }}, dry run: $dry)" >> $env:GITHUB_STEP_SUMMARY
+          $pack = if ($env:PACK_FILE) { ", pack: $env:PACK_FILE ($env:PACK_MODE)" } else { "" }
+          "Published live-ops/gamedata.json @ $env:GITHUB_SHA to ${{ inputs.environment }} (announce: ${{ inputs.announce }}, dry run: $dry$pack)" >> $env:GITHUB_STEP_SUMMARY

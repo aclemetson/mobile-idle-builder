@@ -38,8 +38,8 @@ Manual workflows only show up once the workflow file is on `main`.
 
 A data pack carries a re-tune too large for `gamedata.overrides`: any number listed in `pack_fields.json`, as
 changes against one release build's `game_data.json`. Plan and runtime: `docs/design/live-ops-game-data.md`.
-Packs are made and checked here. The game can read them (#765), but nothing uploads them yet (#766), so a pack in
-`packs/` does nothing until then.
+Packs are made and checked here, the game reads them (#765), and **Publish Game Data** uploads them and points the
+game at them (#766). A pack in `packs/` does nothing until it is published.
 
 1. Cut a branch from the release tag players run (for example `build/ios/0.6.312`), not from an integration
    branch: integration may hold new content, and a pack refuses anything but numbers.
@@ -56,6 +56,41 @@ Each pack is complete against its base, never on top of an older pack. Large cha
 printed as warnings. `build` refuses: ids added or removed, any change to text, references, flags or list
 order, fields outside `pack_fields.json` (including `game_config.pve`, daily rewards and
 `belt_items_per_tile`), values out of range, and values moved between 0 and non-zero.
+
+### Publishing a pack (#766)
+
+5. Merge the pack PR. Then Actions > **Publish Game Data** > Run workflow, on the branch that holds the pack, with
+   `pack` set to its file name (for example `gamedata-pack-ab12cd34ef567890-3.json`). Keep `announce` on and put
+   the card text in `gamedata.json` (`notice`, and raise `version`) in the same PR.
+6. The job uploads the pack to the environment's `gamedata` CCD bucket (a new release; older packs stay), downloads
+   it back through the route the game uses and checks the sha256, then writes Remote Config in one PUT:
+   `gamedata.pack` (this pack becomes the entry for its base, other builds keep theirs, builds below every
+   `update.minimum.*` are dropped), the notice keys and, with `announce`, `gamedata.noticePack` = the pack's sha256.
+   The update card then waits until that pack is the one running, and a build the pack isn't for never shows it.
+   The run log lists what changed in the pointer.
+7. Order: development, then qa, then production (`confirm` = `production`, and approval on the `production`
+   GitHub environment). `dry_run` shows the payload without uploading or writing.
+
+**Rolling back:** run the workflow with `rollback_to` set to an earlier pack's file name for the same base (it must
+still be in `packs/` on the branch you run from). There is no upload: the job checks the bucket still serves it,
+then points the base's entry at it. Players get it on their next launch. To take every pack off at once, set
+`gamedata.pack.enabled` to false in the dashboard; the pointer is left as it is.
+
+**A/B with internal testers** (owner decision 2026-12-06: development only): run the workflow on development with
+`pack` = the second pack and `upload_only` on. It uploads the pack and prints a pointer in the run summary without
+changing Remote Config. In the Unity Cloud Dashboard, development environment, Remote Config > Game Overrides,
+create an override for a share of players (or the tester audience) that sets `gamedata.pack` to that pointer.
+Analytics compare the groups by `data_pack`. When the test ends, delete the override (or publish the winner
+normally). A later publish rewrites only the base value, so the override keeps the B pointer until removed.
+
+**When a build ships with new data:** its data hash changes, so it starts with no pack, and the old build's entry
+stays for players who haven't updated. Fold `gamedata.overrides` into `game_data.json` in that release and empty
+`overrides` in `gamedata.json`: overrides have no base, so they would otherwise apply on top of the new data too.
+Entries for builds below every `update.minimum.*` drop out on the next publish; remove one by hand in the
+dashboard sooner if nobody runs that build (analytics `data_pack`).
+
+The upload uses the `ci-ccd` service account (`UGS_CCD_SERVICE_KEY_ID` / `UGS_CCD_SERVICE_KEY_SECRET`,
+docs/runbooks/secrets.md); the pointer goes through `ci-project`, like the rest of this workflow.
 
 Other commands: `validate [pack ...]`, `apply <pack> --base <ref> --out <file>` (base plus pack, for a hand
 check), `hash [file | --ref <ref>]`. `testdata/data_hash_cases.json` (from `hash-cases`) holds the hash

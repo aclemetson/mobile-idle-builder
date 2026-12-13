@@ -377,6 +377,21 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void Pointer_FromThePublishWorkflow_Parses()
+        {
+            // The shape scripts/gamedata_publish.py writes (#766): compact, with a "ref" the game ignores.
+            var p = GameDataPackPointer.Parse(
+                "{\"bucket\":\"b-1\",\"packs\":[{\"base\":\"aaaa000011112222\",\"version\":4," +
+                "\"path\":\"gamedata-pack-aaaa000011112222-4.json\",\"sha256\":\"abcd\",\"ref\":\"build/ios/0.7.12\"}]}");
+            Assert.AreEqual("b-1", p.bucket);
+            var e = p.For("aaaa000011112222");
+            Assert.IsNotNull(e);
+            Assert.AreEqual(4, e.version);
+            Assert.AreEqual("gamedata-pack-aaaa000011112222-4.json", e.path);
+            Assert.IsNull(p.For("ffff000011112222"));
+        }
+
+        [Test]
         public void Url_IsTheBuildsEnvironmentAndEscapesThePath()
         {
             string url = GameDataPackService.Url("5d1f", "a b/c.json");

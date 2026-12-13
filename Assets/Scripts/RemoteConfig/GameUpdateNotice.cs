@@ -28,6 +28,18 @@ namespace MobileIdleBuilder
             return remote > seen;
         }
 
+        /// <summary>
+        /// The notice is about a data pack (<c>gamedata.noticePack</c>, #766): true once that pack is the one running,
+        /// so the card never tells a player about numbers they are not playing yet. A blank notice pack (an overrides
+        /// change) is ready at once. A build the pack is not for never runs it, so it never shows that card.
+        /// </summary>
+        public static bool PackReady(string noticePackSha, string activePackSha)
+        {
+            if (string.IsNullOrWhiteSpace(noticePackSha)) return true;
+            return !string.IsNullOrEmpty(activePackSha) &&
+                   string.Equals(noticePackSha.Trim(), activePackSha, StringComparison.OrdinalIgnoreCase);
+        }
+
         static bool TryParseUtc(string iso, out DateTime utc)
         {
             utc = default;
