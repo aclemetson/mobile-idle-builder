@@ -234,11 +234,19 @@ jobs:
           UGS_CLI_PROJECT_ID: ${{ secrets.UGS_PROJECT_ID }}
           UGS_CLI_ENVIRONMENT_NAME: ${{ inputs.environment }}
           UGS_CLI_BUCKET_NAME: gamedata
+          UGS_CLI_VERSION: 2.1.0
+          GH_TOKEN: ${{ github.token }}
         run: |
+          # The release binary, fetched with the job's own token: the npm "ugs" installer asks GitHub anonymously
+          # and hits the shared rate limit on hosted runners (ugs-key-check.yml, Release Internal #83).
+          mkdir -p "$RUNNER_TEMP/ugs-bin"
+          gh release download "v${UGS_CLI_VERSION}" --repo Unity-Technologies/unity-gaming-services-cli \
+            --pattern ugs-linux-x64 --output "$RUNNER_TEMP/ugs-bin/ugs"
+          chmod +x "$RUNNER_TEMP/ugs-bin/ugs"
           mkdir -p "$RUNNER_TEMP/ccd"
           cp "live-ops/packs/$PACK_FILE" "$RUNNER_TEMP/ccd/"
           # No -x: that would delete the older packs a rollback points at.
-          npx -y ugs@2.1.0 ccd entries sync "$RUNNER_TEMP/ccd" -r -n "$PACK_FILE @ $GITHUB_SHA"
+          "$RUNNER_TEMP/ugs-bin/ugs" ccd entries sync "$RUNNER_TEMP/ccd" -r -n "$PACK_FILE @ $GITHUB_SHA"
 
       - name: Check the game can download it
         if: env.PACK_MODE == 'rollback' || (env.PACK_MODE == 'upload' && inputs.dry_run != true)
