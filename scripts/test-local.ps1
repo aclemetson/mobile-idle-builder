@@ -1,5 +1,5 @@
 param(
-    [string]$UnityPath = "C:\Program Files\Unity\Hub\Editor\6000.3.6f1\Editor\Unity.exe",
+    [string]$UnityPath = "C:\Program Files\Unity\Hub\Editor\6000.3.30f1\Editor\Unity.exe",
     [string]$TestPlatform = "editmode",
     [string]$ResultsPath = "",
     [int]$TimeoutMinutes = 30
