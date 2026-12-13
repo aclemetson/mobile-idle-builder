@@ -17,7 +17,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 ROOT = Path(__file__).resolve().parents[2]
 ICON = ROOT / "Assets/Art/Icons/quantum_foundry_icon_1024.png"
 BACKDROP = ROOT / "scripts/app_icon/renders/final/backdrop.png"   # the icon's backdrop with no subject
-DEFAULT_FONTS = Path(r"C:/Program Files/Unity/Hub/Editor/6000.3.6f1/Editor/Data/Resources/Fonts")
+DEFAULT_FONTS = Path(r"C:/Program Files/Unity/Hub/Editor/6000.3.30f1/Editor/Data/Resources/Fonts")
 DEFAULT_OUT = ROOT / "docs/store/feature-graphic.png"
 
 W, H = 1024, 500

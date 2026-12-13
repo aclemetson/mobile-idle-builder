@@ -144,14 +144,14 @@ scripts/              build, test, economy and asset-pipeline tooling
 
 ## Getting started
 
-**Requirements:** Unity **6000.3.6f1** with Android and/or iOS build support. Optionally, Python 3 with [uv](https://docs.astral.sh/uv/) for the tooling scripts.
+**Requirements:** Unity **6000.3.30f1** with Android and/or iOS build support. Optionally, Python 3 with [uv](https://docs.astral.sh/uv/) for the tooling scripts.
 
 ```powershell
 git clone https://github.com/aclemetson/mobile-idle-builder.git
 cd mobile-idle-builder
 ```
 
-1. Open the folder in Unity Hub with 6000.3.6f1. The first import takes several minutes.
+1. Open the folder in Unity Hub with 6000.3.30f1. The first import takes several minutes.
 2. Open `Assets/Scenes/SplashScene.unity` and press Play. Cloud save, Remote Config and analytics need a linked Unity Cloud project. Without one, the game uses its local save and the default value of every feature flag, and the Editor uses a mock ad provider.
 3. Run the tests from **Window > General > Test Runner**, or headless with the Editor closed:
 

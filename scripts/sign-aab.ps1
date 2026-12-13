@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory = $true)][string]$AabPath,
-    [string]$UnityPath = "C:\Program Files\Unity\Hub\Editor\6000.3.6f1\Editor\Unity.exe"
+    [string]$UnityPath = "C:\Program Files\Unity\Hub\Editor\6000.3.30f1\Editor\Unity.exe"
 )
 
 # Signs an Android App Bundle with jarsigner using the upload keystore.

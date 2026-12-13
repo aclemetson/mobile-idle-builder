@@ -164,13 +164,13 @@ The build and test jobs run on your local machine to avoid consuming GitHub Acti
    ```
 6. Set the `UNITY_PATH` environment variable on the runner machine if Unity is not installed at the default path:
    ```
-   C:\Program Files\Unity\Hub\Editor\6000.3.6f1\Editor\Unity.exe
+   C:\Program Files\Unity\Hub\Editor\6000.3.30f1\Editor\Unity.exe
    ```
    To set permanently: System → Advanced system settings → Environment Variables → add `UNITY_PATH`.
    Restart the runner service afterwards (services only read env vars at start).
    `build-android.ps1`, `sign-aab.ps1` and `test-local.ps1` all honour it.
 
-   Gotcha: newer Unity Hub versions install as `...\Editor\6000.3.6f1-x86_64\`. Either rename
+   Gotcha: newer Unity Hub versions install as `...\Editor\6000.3.30f1-x86_64\`. Either rename
    the folder to the plain version (then re-add it in Hub via **Locate**) or set `UNITY_PATH`.
    A build log whose "Register platform support module" lines list only `WindowsStandalone`
    means CI is running an editor without Android support ("build target was unsupported").
