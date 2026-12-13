@@ -189,6 +189,7 @@ namespace MobileIdleBuilder
             // which is diagnosable. Staying inert would reproduce the original silent-failure bug.
             _collecting   = true;
             _startDecided = true;
+            StartStudio();   // before the session and buffered events below, so our store gets them too
 
             _sessionStartTime = Time.realtimeSinceStartup;
             _runStartTime     = _sessionStartTime;
@@ -220,6 +221,7 @@ namespace MobileIdleBuilder
             if (_collecting && !PrivacyConsent.Analytics)
             {
                 _sink.StopCollection();
+                _studioSink?.StopCollection();
                 _collecting = false;          // Emit drops from here on
                 StopSnapshotLoop();
                 GameLogger.Info("[Telemetry] Collection stopped: analytics consent withdrawn.");
@@ -291,7 +293,7 @@ namespace MobileIdleBuilder
         // FlushIfPending makes the resulting double-fire on Android harmless.
         void OnApplicationFocus(bool hasFocus)
         {
-            if (!hasFocus) FlushIfPending("focus loss");
+            if (!hasFocus) { FlushIfPending("focus loss"); _studioSink?.Flush(); }
         }
 
         void OnApplicationPause(bool paused)
@@ -967,6 +969,7 @@ namespace MobileIdleBuilder
             };
 
             return $"{head}\n{_sink.Describe()}\n" +
+                   (_studioSink != null ? _studioSink.Describe() : $"Studio store: off (analytics.studio.enabled={FeatureFlags.AnalyticsStudioEnabled})") + "\n" +
                    $"collect endpoint: {reach}\n" +
                    $"this session: {_eventsSent} event(s) accepted, {_eventsFailed} refused, " +
                    $"{_pendingEvents} awaiting upload";

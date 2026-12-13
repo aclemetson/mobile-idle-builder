@@ -11,8 +11,9 @@ namespace MobileIdleBuilder
     /// Beta events that go to our own store only (live balance loop step 2, #567). Unity rejects an event or a field
     /// whose schema was not registered by hand, so nothing here reaches <see cref="UnityAnalyticsSink"/>:
     /// <see cref="TelemetryEvents.StudioOnly"/> names the events, and the extra <c>player_snapshot</c> fields travel as
-    /// "studio extras". The studio sink itself arrives with step 3 (#864); until then the events are visible in the dev
-    /// console's <c>analytics log</c>. Consent and the analytics.enabled flag gate them exactly like the older events.
+    /// "studio extras". Every event goes to <see cref="StudioSink"/> (step 3, #864) when analytics.studio.enabled is on, and
+    /// shows in the dev console's <c>analytics log</c>. Consent and the analytics.enabled flag gate them exactly like the
+    /// older events.
     /// </summary>
     public partial class TelemetryService
     {
@@ -22,8 +23,42 @@ namespace MobileIdleBuilder
         const float FpsWindowSeconds      = 5f;    // fps_low is the worst window, not the worst frame
         const float AffordPollSeconds     = 2f;
 
-        // Our own event store. Null until step 3.
+        // Our own event store (StudioSink). Null while analytics.studio.enabled is off.
         IAnalyticsSink _studioSink;
+
+        /// <summary>Starts our own store next to Unity's, when its switch is on. Same consent and flag gate (the caller).</summary>
+        void StartStudio()
+        {
+            if (_studioSink == null)
+            {
+                if (!FeatureFlags.AnalyticsStudioEnabled) return;
+                _studioSink = new StudioSink(new UnityWebStudioTransport(), FeatureFlags.AnalyticsStudioUrl, PlayerToken);
+            }
+            if (!_studioSink.StartCollection()) GameLogger.Warning("[Telemetry] Studio store has no address (analytics.studio.url).");
+        }
+
+        /// <summary>The signed-in player's UGS access token, or null. The studio store checks Unity's signature on it.</summary>
+        internal static string PlayerToken()
+        {
+            try
+            {
+                var auth = Unity.Services.Authentication.AuthenticationService.Instance;
+                return auth.IsSignedIn ? auth.AccessToken : null;
+            }
+            catch (Exception)
+            {
+                return null;   // services not initialized yet
+            }
+        }
+
+        /// <summary>
+        /// The local data is being wiped (account deleted, or a full reset): queued events belong to the old player and
+        /// must not go out under the next one.
+        /// </summary>
+        public void ForgetStudioQueue()
+        {
+            if (_studioSink is StudioSink studio) studio.Clear();
+        }
 
         // ── Session ───────────────────────────────────────────────────────────
 
@@ -135,6 +170,7 @@ namespace MobileIdleBuilder
             var bridge = ECSLoadBridge.Instance;
             bool loaded = bridge != null && bridge.SaveApplied;
             StudioFrame(Time.unscaledDeltaTime, loaded);
+            (_studioSink as StudioSink)?.Tick(Time.realtimeSinceStartup);
             if (loaded) TickPrestigeSnapshot(Time.realtimeSinceStartup);
 
             _affordTimer -= Time.unscaledDeltaTime;

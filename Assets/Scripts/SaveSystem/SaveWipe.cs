@@ -30,6 +30,7 @@ namespace MobileIdleBuilder
             RecipeKnowledgeService.FileName,   // recipes unlocked in past prestige runs
             SettingsService.FileName,          // audio / graphics / camera preferences
             FeatureFlagService.FileName,       // cached remote-config flags
+            StudioSink.FileName,               // analytics events not yet sent to the studio store
         };
 
         /// <summary>
@@ -85,6 +86,7 @@ namespace MobileIdleBuilder
                 deleted.Add(name);
             }
 
+            TelemetryService.Instance?.ForgetStudioQueue();
             ClearAllPrefs();
 
             // Re-set after the clear, or it would be wiped along with everything else.
