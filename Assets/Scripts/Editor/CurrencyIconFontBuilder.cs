@@ -13,10 +13,11 @@ namespace MobileIdleBuilder.Editor
     /// </summary>
     public static class CurrencyIconFontBuilder
     {
-        public const string Symbols         = "◈✦♦⚡";   // entropy, prestige, crystal, power
+        public const string Symbols         = "◈✦♦⚡";   // entropy, Higgs Bosons (prestige), crystal, power
         public const string FontPath        = "Assets/Fonts/CurrencyIcons.ttf";
         public const string FontAssetPath   = "Assets/Fonts/CurrencyIcons SDF.asset";
         public const string TextSettingsPath = "Assets/Data/settings/gamePanelTextSettings.asset";
+        public const string TmpFontAssetPath = "Assets/Resources/Fonts/CurrencyIcons TMP SDF.asset";
         const string PanelSettingsPath      = "Assets/Data/settings/gamePanelSettings.asset";
 
         [MenuItem("MobileIdleBuilder/Build Currency Icon Font")]
@@ -67,12 +68,31 @@ namespace MobileIdleBuilder.Editor
             EditorUtility.SetDirty(settings);
 
             var panel = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath);
-            panel.textSettings = settings;
-            panel.scale = 1f;   // UIScaler sets the real scale at runtime; don't save a leftover from a play session
+            panel.textSettings = settings;   // only the text settings: the saved scale (2) is intentional, leave it
             EditorUtility.SetDirty(panel);
+
+            RefreshTmpFallback();
 
             AssetDatabase.SaveAssets();
             Debug.Log($"[CurrencyIcons] Built {FontAssetPath} and wired it into {PanelSettingsPath}.");
+        }
+
+        /// <summary>
+        /// The world-space popups (Exo 2 Bold) fall back to a dynamic TMP copy of the same font. Its atlas keeps the
+        /// glyphs it already rendered, so a redrawn symbol only shows there once that data is cleared and re-added.
+        /// </summary>
+        static void RefreshTmpFallback()
+        {
+            var tmp = AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(TmpFontAssetPath);
+            if (tmp == null)
+            {
+                Debug.LogWarning($"[CurrencyIcons] {TmpFontAssetPath} not found; the popups keep their old glyphs.");
+                return;
+            }
+            tmp.ClearFontAssetData(true);
+            if (!tmp.TryAddCharacters(Symbols, out string missing))
+                Debug.LogError($"[CurrencyIcons] The TMP fallback is missing '{missing}'.");
+            EditorUtility.SetDirty(tmp);
         }
     }
 }

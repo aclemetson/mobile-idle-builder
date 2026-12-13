@@ -63,7 +63,7 @@ namespace MobileIdleBuilder
             if (_summary != null) _summary.text = Loc.Ui("Net worth: {0:N0}", progress.NetWorth) +
                 (TournamentService.Instance != null && TournamentService.Instance.PrestigeLeavesRun
                     ? "\n" + Loc.Ui("This ends your tournament run early.") : "");
-            if (_currency != null) _currency.text = Loc.Ui("You will receive: {0} ✦   (current: {1} ✦)", preview, held);
+            if (_currency != null) _currency.text = Loc.Ui("You will receive: {0} ✦ Higgs Bosons   (current: {1} ✦)", preview, held);
 
             HUDController.SetElementVisible(_panel, true);
             return true;

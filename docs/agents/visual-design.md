@@ -1,6 +1,6 @@
 # Visual Design — Structure Art Direction & Procedural Meshes
 
-> Verified against: `feature/field-wire-mesh`, 2026-06-25.
+> Verified against: `feature/field-wire-mesh`, 2026-06-25; currency icons (Higgs Bosons glyph) 2026-12-13 on `release/0.7`.
 > Port holes + Atom Generator structure + per-building drafts added 2026-06-27.
 > Element tile icons added 2026-07-02.
 > Power Relay "broadcast pylon" structure + placement radius ring/highlight added 2026-07-03.
@@ -121,7 +121,7 @@ renders wash the glow colours out). Store copies: `docs/store/` (see `docs/store
 
 ## Currency icons
 
-Entropy, prestige, crystals and power are single-colour glyphs in a small custom font, so they work inside any text string and take the label's colour. Entropy is Maxwell's Demon's chamber, prestige a star held by four arcs, crystals a cut gem, power a bolt in a ring.
+Entropy, Higgs Bosons (the prestige currency), crystals and power are single-colour glyphs in a small custom font, so they work inside any text string and take the label's colour. Entropy is Maxwell's Demon's chamber, Higgs Bosons the Higgs potential (the "Mexican hat") with the ball balanced on its hump, crystals a cut gem, power a bolt in a ring. Higgs Bosons keep the U+2726 (✦) code point the prestige star had, so strings and saves didn't change; the Prestige Shop's menu icon (`GlyphIcon.DrawUpgrades`) draws the same hat. A ball sitting in a trough merged with the rim below 24px, which is why it sits on the hump.
 
 To change a shape, edit `ICONS` in `scripts/currency_icons/build_font.py` (24x24 grid, y down; `solid()` / `hole()` set the winding), run it (needs `pip install fonttools`), then run **MobileIdleBuilder > Build Currency Icon Font**. That bakes a static SDF asset, `Assets/Fonts/CurrencyIcons SDF.asset`, and wires it into `gamePanelSettings`. A new symbol must be one the default font lacks (check `FontAsset.HasCharacter`), or it never reaches the fallback. Check the result at 13px in the running game.
 

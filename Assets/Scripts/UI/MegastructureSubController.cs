@@ -145,7 +145,7 @@ namespace MobileIdleBuilder
             container.Add(footer);
 
             var note = new Label(Loc.Ui("Ascending resets everything but the prestige shop and the megastructure: " +
-                                 "the worlds lock again and the prestige currency you hold is spent."));
+                                 "the worlds lock again and the Higgs Bosons you hold are spent."));
             note.AddToClassList("upgrade-row-desc");
             note.style.whiteSpace = WhiteSpace.Normal;
             container.Add(note);
@@ -304,7 +304,7 @@ namespace MobileIdleBuilder
             {
                 MegastructureRewardType.OutputMultiplier       => Loc.Ui("+{0}% global output", pct),
                 MegastructureRewardType.SpeedMultiplier        => Loc.Ui("+{0}% global craft speed", pct),
-                MegastructureRewardType.PrestigeGainMultiplier => Loc.Ui("+{0}% prestige currency gain", pct),
+                MegastructureRewardType.PrestigeGainMultiplier => Loc.Ui("+{0}% Higgs Boson gain", pct),
                 _ => ""
             };
         }

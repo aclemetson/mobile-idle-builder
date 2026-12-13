@@ -30,7 +30,8 @@ MonoBehaviour:
   - speakerName: The Architect
     text: As production scales, entropy accumulates. But there is a ceiling on each
       run. When your net worth approaches the prestige threshold, you will have extracted
-      most of this run's value, and it will be time to reset.
+      most of this run's value, and it will be time to reset. Each reset pays out
+      Higgs Bosons, which you keep and spend on permanent upgrades.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 
