@@ -48,11 +48,12 @@ Analytics** (`com.unity.services.analytics`), the same ecosystem as Auth / Cloud
 - `Assets/Scripts/Analytics/IAnalyticsSink.cs` — backend abstraction. Calls return `bool` (accepted or not) and
   `Describe()` reports backend state; implementations must not throw, but must not hide failure either.
 - `Assets/Scripts/Analytics/UnityAnalyticsSink.cs` — live UGS sink (`#if ANALYTICS`).
+- `Assets/Scripts/Analytics/StudioSink.cs` — our own event store (#864); see "Our own store" below.
 - `Assets/Scripts/Analytics/TelemetryService.cs` — singleton: `StartIfEnabled`, `Record*` (all funnelled through
   `Emit`, which counts accepted/refused), snapshot loop, lifecycle flush.
 - `Assets/Scripts/Analytics/TelemetryService.Studio.cs` — sessions, the studio events below, the extra snapshot fields, and
   `TelemetryEvents` (which events exist and which are studio only).
-- Flags: `analytics.enabled` / `analytics.phase` in `FeatureFlags.cs`.
+- Flags: `analytics.enabled` / `analytics.phase` / `analytics.studio.enabled` / `analytics.studio.url` in `FeatureFlags.cs`.
 - Taps: `SaveManager.InitialCloudReconcile` (start), `AchievementService.Notify{BuildingPlaced,
   ResearchCompleted,TierReached}`, `PrestigeSystem.OnUpdate` (rich pre-reset event), `MegastructureService.Deduct`;
   beta events (#567): `TutorialOverlayController`, `AdService`, `IAPService`, `TournamentService`, `HUDSettingsSubController`.
@@ -104,11 +105,37 @@ stamp existed falls back to this session's run time until its next prestige.
 | `feedback_opened` | source (String: `settings_email`, `settings_discord`, `settings_bug_report`) | `HUDSettingsSubController.OnSendFeedback` / `OnDiscord` / `OnReportBug` after the link opens |
 | `code_redeemed` | result (String: `Ok`, `AlreadyUsed`, `Expired`, `UsedUp`, `Invalid`, `SignInRequired`, `RateLimited`, `RewardClaimed`, `Network`), code_id (String, empty unless Ok/AlreadyUsed), reward_crystals (Int), cosmetics (String, comma-joined ids) | `RedeemCodeService.RedeemAsync` after every server answer (#569); a malformed code never leaves the device and is not sent |
 
+## Our own store (StudioSink, #864)
+
+Every event, Unity's and the studio-only ones, also goes to `POST https://clemteksoftworks.com/api/telemetry`
+(`src/telemetry.js` in the `clemteksoftworks-site` repo), which keeps it in Cloudflare D1 (`telemetry_batches`).
+
+- **Switches:** `analytics.enabled` + the player's consent (as for Unity) **and** `analytics.studio.enabled`
+  (default off, per environment). `TelemetryService.StartStudio` creates the sink when collection starts;
+  withdrawing consent throws away what was still queued and takes nothing new.
+- **Queue:** events wait in `telemetry_queue.jsonl` in the save folder (at most 3,000; oldest dropped first) and go
+  in batches of up to 200: every 5 minutes, at 100 queued, and when the app loses focus or pauses. A failed batch
+  is retried after 60 s, doubling to 30 min; it keeps its id (a hash of its event ids), so the site stores it once
+  even if the first try arrived. A 400/413 answer drops the batch rather than block the queue.
+- **Who sent it:** the player's UGS access token as `Authorization: Bearer`. The site checks Unity's signature
+  (keys at `player-auth.services.api.unity.com/.well-known/jwks.json`), this project (`aud upid:`), and takes the
+  player id (`sub`) and environment (`aud envName:`) from the token; the body never carries a player id.
+  No token yet (not signed in) = the batch waits.
+- **Batch header:** `batch`, `app` (app version), `platform` (android / ios / editor / other), `pack`
+  (`GameDataPackService.ActiveVersion`). Session id and phase are on each event.
+- **Site checks:** event names against an allow-list (a copy of `TelemetryEvents.All`;
+  `StudioSinkTests.TheSiteKnowsEveryEventTheGameSends` fails when they drift: update both), parameter names
+  `[a-z0-9_]`, strings cut at 200 chars, 256 KB and 500 events per batch, 30 batches a minute per player.
+- **Storage:** one row per batch, events gzip-compressed (`events` BLOB); 180 days, then the daily clean-up deletes it.
+- **Deleting:** in-game account deletion calls `DELETE /api/telemetry` (`StudioSink.DeleteRemoteAsync`, after
+  `DeleteMyData`), and `SaveWipe` deletes the local queue. A 404 counts as nothing stored.
+- `analytics status` adds a "Studio store:" line (queued, sent, failed tries, dropped, last answer).
+
 ## Studio events (our own store only)
 
 Unity rejects an event or a field whose schema wasn't registered by hand, so these go **only** to the studio sink,
-never to `UnityAnalyticsSink`. **The studio sink doesn't exist yet** (live balance loop step 3): until then they are
-visible only through `analytics log` in the dev console. Same flag and consent rules as everything else. The studio
+never to `UnityAnalyticsSink`. They also show in `analytics log` in the dev console. Same flag and consent rules as
+everything else. The studio
 copy of every event also carries `session_id`. To add one: a constant in `TelemetryEvents` + `StudioOnly`, a `Record*`
 method in `TelemetryService.Studio.cs`, a row here. A new field on an existing Unity event goes in `Emit`'s extras.
 

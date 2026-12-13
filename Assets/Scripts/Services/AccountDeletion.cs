@@ -33,6 +33,7 @@ namespace MobileIdleBuilder
     /// local data only once both succeeded, so a failure at any step leaves the player able to retry:
     ///  1. stop cloud pushes (and wait for one in flight), so nothing recreates the save after step 2;
     ///  2. Cloud Code DeleteMyData: off the PvE bracket, every Cloud Save key deleted (the game save included);
+    ///     then the studio analytics store's rows for this player (<see cref="StudioSink.DeleteRemoteAsync"/>);
     ///  3. delete the UGS account (and its Google link);
     ///  4. <see cref="ResetLocalGameAsync"/>: full local wipe, a brand-new guest player, reload as a new game.
     /// Spec: docs/agents/tasks/feature-account-deletion.md.
@@ -129,6 +130,15 @@ namespace MobileIdleBuilder
     {
         static ICloudSaveService Cloud => SaveManager.Instance?.Cloud;
 
+        readonly Func<Task<string>> _deleteAnalytics;
+
+        /// <param name="deleteAnalytics">Deletes the studio analytics store's rows; null = the real call. Tests pass a fake.</param>
+        public UgsAccountDeletionBackend(Func<Task<string>> deleteAnalytics = null)
+        {
+            _deleteAnalytics = deleteAnalytics ?? (() => StudioSink.DeleteRemoteAsync(
+                new UnityWebStudioTransport(), FeatureFlags.AnalyticsStudioUrl, TelemetryService.PlayerToken()));
+        }
+
         public bool IsOnline => Cloud != null && Cloud.IsAvailable && !string.IsNullOrEmpty(Cloud.AccountPlayerId);
 
         public Task SuspendCloudSaveAsync() =>
@@ -139,8 +149,10 @@ namespace MobileIdleBuilder
         public async Task<string> DeleteServerDataAsync()
         {
             var res = await PveApi.DeleteMyData();
-            if (res != null && res.deleted && string.IsNullOrEmpty(res.error)) return null;
-            return string.IsNullOrEmpty(res?.error) ? Loc.Ui("the server did not confirm") : res.error;
+            if (res == null || !res.deleted || !string.IsNullOrEmpty(res.error))
+                return string.IsNullOrEmpty(res?.error) ? Loc.Ui("the server did not confirm") : res.error;
+            // Our own analytics store too (#864). Asked even when collection is off now: it may have run before.
+            return await _deleteAnalytics();
         }
 
         public Task DeleteAccountAsync() => Cloud.DeleteAccountAsync();

@@ -67,6 +67,8 @@ namespace MobileIdleBuilder
         public const string MaintenancePollSecondsKey = "maintenance.pollSeconds";
         public const string AnalyticsEnabledKey    = "analytics.enabled";
         public const string AnalyticsPhaseKey      = "analytics.phase";
+        public const string AnalyticsStudioEnabledKey = "analytics.studio.enabled";   // our own event store (#864)
+        public const string AnalyticsStudioUrlKey     = "analytics.studio.url";
         public const string GameDataUpdatedUtcKey  = "gamedata.updatedUtc";
         public const string GameDataVersionKey     = "gamedata.version";
         public const string GameDataNoticeTitleKey = "gamedata.noticeTitle";
@@ -120,6 +122,8 @@ namespace MobileIdleBuilder
         public const int    MaintenancePollSecondsDefault = 300; // mid-session re-fetch interval, clamped by MaintenancePollSchedule
         public const bool   AnalyticsEnabledDefault  = false;     // opt-in: telemetry stays off until a collection phase is opened
         public const string AnalyticsPhaseDefault    = "default"; // label stamped on every event so phases are segmentable
+        public const bool   AnalyticsStudioEnabledDefault = false;   // on once the privacy policy covers it, per environment
+        public const string AnalyticsStudioUrlDefault     = "https://clemteksoftworks.com/api/telemetry";
         // Game-data update notice. updatedUtc drives the once-per-publish popup (blank => never show);
         // version is the human-facing label / low-cardinality telemetry dimension. Defaults keep a fresh
         // install (or any fetch failure) silent until the dashboard publishes a stamp.
@@ -174,6 +178,8 @@ namespace MobileIdleBuilder
             new FlagDef(MaintenancePollSecondsKey, FlagType.Int),
             new FlagDef(AnalyticsEnabledKey,   FlagType.Bool),
             new FlagDef(AnalyticsPhaseKey,     FlagType.String),
+            new FlagDef(AnalyticsStudioEnabledKey, FlagType.Bool),
+            new FlagDef(AnalyticsStudioUrlKey,     FlagType.String),
             new FlagDef(GameDataUpdatedUtcKey,    FlagType.String),
             new FlagDef(GameDataVersionKey,       FlagType.Int),
             new FlagDef(GameDataNoticeTitleKey,   FlagType.String),
@@ -329,6 +335,8 @@ namespace MobileIdleBuilder
         public static int    MaintenancePollSeconds => GetInt(MaintenancePollSecondsKey, MaintenancePollSecondsDefault);
         public static bool   AnalyticsEnabled => GetBool(AnalyticsEnabledKey, AnalyticsEnabledDefault);
         public static string AnalyticsPhase   => GetString(AnalyticsPhaseKey,  AnalyticsPhaseDefault);
+        public static bool   AnalyticsStudioEnabled => GetBool(AnalyticsStudioEnabledKey, AnalyticsStudioEnabledDefault);
+        public static string AnalyticsStudioUrl     => GetString(AnalyticsStudioUrlKey, AnalyticsStudioUrlDefault);
         public static string GameDataUpdatedUtc   => GetString(GameDataUpdatedUtcKey,   GameDataUpdatedUtcDefault);
         public static int    GameDataVersion      => GetInt(GameDataVersionKey,         GameDataVersionDefault);
         public static string GameDataNoticeTitle  => Loc.Data(GetString(GameDataNoticeTitleKey,  GameDataNoticeTitleDefault));
