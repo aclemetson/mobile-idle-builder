@@ -298,7 +298,7 @@ splitting the work, following GameCI's recommended iOS flow:
 1. **`build` (ubuntu-latest)** -- `game-ci/unity-builder` v6 (pinned by SHA) generates the Xcode project.
    Unity activation works here via the Docker image (Personal license). Output is uploaded
    as the `ios-xcode-project` artifact. The `unityci/editor` image series is pinned with
-   `containerRegistryImageVersion` (`4.0.0`, also in pr-tests.yml): the action's default `3` has no
+   `containerRegistryImageVersion` (`4`, also in pr-tests.yml; a whole number, since `4.0.0` becomes `ios-NaN`): the action's default `3` has no
    images for Unity 6000.3.30f1. After a Unity upgrade, check Docker Hub has
    `ubuntu-<version>-ios-<series>` before merging.
 2. **`release` (`xcode-27` runner, Xcode 27.1)** -- downloads the artifact, checks the generated Info.plist
