@@ -680,7 +680,7 @@ namespace MobileIdleBuilder.Dev
                     var data   = _em.GetComponentData<PrestigeData>(entity);
                     data.PrestigeCurrency += amount;
                     _em.SetComponentData(entity, data);
-                    return $"Added {amount} prestige currency. Total: {data.PrestigeCurrency}";
+                    return $"Added {amount} Higgs Bosons. Total: {data.PrestigeCurrency}";
                 });
 
             // ── inventory item ────────────────────────────────────────────────

@@ -318,19 +318,21 @@ namespace MobileIdleBuilder
             Circle(p, P(c, h, 0.75f, 0f), 0.17f * h, fill: true);
         }
 
-        // ✦ four-pointed star (the prestige currency's sign).
+        // ✦ Higgs Bosons (the prestige currency): the Mexican-hat potential with the ball on its hump, the same
+        // shape as the currency font's glyph (scripts/currency_icons/build_font.py).
         static void DrawUpgrades(Painter2D p, Vector2 c, float h)
         {
+            const int steps = 32;
             p.BeginPath();
-            for (int i = 0; i < 8; i++)
+            for (int i = 0; i <= steps; i++)
             {
-                float r = (i % 2 == 0 ? 0.9f : 0.24f) * h;
-                float a = (i * 45f - 90f) * Mathf.Deg2Rad;
-                var pt = c + r * new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                float u = -1.5f + 3f * i / steps;
+                float w = u * u - 1f;
+                var pt = P(c, h, 0.583f * u, 0.45f - 0.4167f * w * w);
                 if (i == 0) p.MoveTo(pt); else p.LineTo(pt);
             }
-            p.ClosePath();
-            p.Fill();
+            p.Stroke();
+            Circle(p, P(c, h, 0f, -0.4f), 0.2f * h, fill: true);
         }
 
         // Person: head and shoulders.

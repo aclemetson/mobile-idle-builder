@@ -30107,7 +30107,7 @@
         },
         {
           "speaker_name": "The Architect",
-          "text": "As production scales, entropy accumulates. But there is a ceiling on each run. When your net worth approaches the prestige threshold, you will have extracted most of this run's value, and it will be time to reset.",
+          "text": "As production scales, entropy accumulates. But there is a ceiling on each run. When your net worth approaches the prestige threshold, you will have extracted most of this run's value, and it will be time to reset. Each reset pays out Higgs Bosons, which you keep and spend on permanent upgrades.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -30128,7 +30128,7 @@
         },
         {
           "speaker_name": "The Architect",
-          "text": "The reset clears your inventory, buildings, and entropy. What you keep: prestige currency, to spend on permanent upgrades that speed up every run. Initiate it — you will return faster than you left.",
+          "text": "The reset clears your inventory, buildings, and entropy. What you keep: Higgs Bosons, to spend on permanent upgrades that speed up every run. Initiate it — you will return faster than you left.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -30149,7 +30149,7 @@
         },
         {
           "speaker_name": "The Architect",
-          "text": "You carry prestige currency now. Unlike entropy, it does not reset between runs. Spend it on permanent upgrades that will accelerate every future run.",
+          "text": "You carry Higgs Bosons now. Unlike entropy, they do not reset between runs. Spend them on permanent upgrades that will accelerate every future run.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",

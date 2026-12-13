@@ -556,7 +556,7 @@ namespace MobileIdleBuilder
         {
             var parts = new List<string>();
             if (a.paidCurrencyReward    > 0) parts.Add($"♦ {a.paidCurrencyReward}");
-            if (a.prestigeCurrencyReward > 0) parts.Add(Loc.Ui("⟳ {0} PC", a.prestigeCurrencyReward));
+            if (a.prestigeCurrencyReward > 0) parts.Add($"✦ {a.prestigeCurrencyReward}");
             return string.Join(", ", parts);
         }
 
