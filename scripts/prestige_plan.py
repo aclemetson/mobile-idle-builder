@@ -16,6 +16,7 @@ disk or publishes as a Claude artifact; edits there stay in the viewer's browser
 Re-run after a rebalance (research costs or rates changed). It overwrites the workbook, so copy
 any plan edits you want to keep into PLAN below first.
 """
+import argparse
 import datetime
 from pathlib import Path
 import json
@@ -1023,9 +1024,15 @@ def build():
 
 
 if __name__ == "__main__":
-    if "--report" in sys.argv:
+    cli = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    mode = cli.add_mutually_exclusive_group()
+    mode.add_argument("--report", action="store_true", help="print the plan; writes nothing")
+    mode.add_argument("--snapshots", action="store_true", help="write only the dev console's prestige snapshots")
+    cli.add_argument("--deep", action="store_true", help="keep the optional Deep Physics branch in")
+    args = cli.parse_args()
+    if args.report:
         report()
-    elif "--snapshots" in sys.argv:
+    elif args.snapshots:
         _curve, _cfg = load_curve()
         write_snapshots(_curve, input_rows(_cfg))
     else:

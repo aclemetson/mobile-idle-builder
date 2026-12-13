@@ -1,7 +1,8 @@
 # Live-ops game data in Unity Cloud (#530)
 
-Status: plan approved 2026-12-06 (owner decisions at the end). Schedule item l1 (planned 2027-01-25 to
-02-05; the plan was written early). Each phase below is its own issue.
+Status: plan approved 2026-12-06 (owner decisions at the end), widened 2026-12-12 to the whole loop: collect,
+review, approve, publish, tell players ("Owner decisions (2026-12-12)" at the end). Schedule item l1. Phases 1,
+2 and 5 are done, and phase 3 (the game side) is built.
 
 ## Why this matters
 
@@ -102,7 +103,7 @@ A pack is a set of changes against **one build's baseline**, never against anoth
 complete pack for that baseline (every number that differs from the build), so only the newest pack per
 baseline matters, and rolling back means pointing at an older one.
 
-- **Data hash:** when the importer runs, it stores `dataHash` in `GameConfigSO`: the sha256 of
+- **Data hash:** when the importer runs, it stores `dataHash` in `Resources/GameDataIndex.asset`: the sha256 of
   `game_data.json` (BOM removed, CRLF turned to LF, so a Windows checkout and the Linux iOS build host
   agree), first 16 hex characters. `gamedata_pack.py` computes the same hash from the release tag's file
   and writes it as the pack's `base`. A test checks that the C# and Python hashes match.
@@ -163,23 +164,32 @@ Done in the free tier with no payment card. The UGS CLI is the npm package `ugs`
 
 ## 3. Runtime
 
-1. **Boot (no network wait):** load the cached pack from `persistentDataPath/gamedata_pack.json` if its
-   sha256 matches the cached pointer entry and its `base` equals the build's `GameConfigSO.dataHash`. Apply it to the SOs in the same places
-   as today (`GameBootstrap`, `ItemDatabase`, `ResearchService`), plus the recipe and building/field
-   registries, **before** `ECSLoadBridge` and `LoadGrid`. Then apply `gamedata.overrides` on top.
-2. **After the flag fetch** (`SaveManager.ReconcileWithCloud`): pick the `gamedata.pack` entry for this
-   build's `dataHash`. If it names a different sha256 from the cached pack (or there's no entry: clear the cache),
-   download the file in the background, check its sha256, parse it, check ids and ranges, and only then
-   replace the cache. The new pack applies on the **next cold start**, the same model as today, so values
-   never change under a running factory or its offline-earnings snapshot.
-3. **Fallback:** any failure (network, hash, parse, a value out of range) keeps the previous cached pack,
-   or the shipped data if there's none. It never throws, and it logs `[GameDataPack]`.
-4. **Kill switch:** `gamedata.pack.enabled` (default true). Off means the shipped data only.
-5. **Telemetry:** stamp `data_pack` (the version) on every event, so the review can compare players by
-   pack, and so an A/B split through Game Overrides can be measured.
-6. **Offline earnings:** the idle snapshot is computed with the values the session ran on. A pack lands
-   only at a cold start, so the time a player was away is paid at the old rate, which is fair. Phase 3 adds
-   a test for it.
+`GameDataPackService.Run` does the whole job, twice per launch:
+
+1. **Loading screen (`LaunchGate`)**, after the maintenance and update checks and before GameScene loads. Nothing
+   has read a number yet, so the pack applies on **this** launch. The loading line says "Checking game data..." and
+   "Downloading game data...".
+2. **After sign-in (`SaveManager.ReconcileWithCloud`)**, right after the flag fetch. A returning player's pack is
+   already running, so this ends at once. A new install reads Remote Config for the first time here. The loading
+   screen is still up and `ECSLoadBridge` waits for it before the save is applied.
+
+Each run picks the `gamedata.pack` entry whose `base` is this build's data hash, then uses the saved copy if its
+sha256 matches, else downloads. A download is checked (size, sha256, format, base, every id, path and value) before
+it replaces the saved copy (`gamedata_pack.dat` in the save folder). One bad change refuses the whole pack.
+
+- **Applying** (`GameDataPackValues`): explicit setters for every path in `live-ops/pack_fields.json`, on the shared
+  assets, remembering the built-in numbers so a withdrawn pack comes off and a new one never stacks on the old.
+  `gamedata.overrides` still goes on top. In the Editor the built-in numbers come back when Play ends.
+- **Never blocks play:** a launch waits at most 10 s. After that, offline, or on any failure, the game starts on the
+  last good pack for this build, or the built-in numbers. A slow download carries on for the next launch.
+- **Never mid-run:** `LockForRun` is called as the save goes into ECS. From then on a pack only goes into the saved
+  copy. So time away is paid at the old rate (the idle snapshot holds the rates it was played on), and buildings
+  already placed take the new numbers as the grid loads, because saves hold no balance numbers.
+- **SubScene values:** the prestige wall and starting entropy are baked from the config, so `ApplyLoadedSave` writes
+  them again from the live config.
+- **Off switch:** `gamedata.pack.enabled` (default true). Off means the built-in numbers from the next launch.
+- **Telemetry (with #864):** stamp `data_pack` (the version) on every event, so the review can compare players by
+  pack, and so an A/B split through Game Overrides can be measured.
 
 ## 4. Automated review
 
@@ -203,7 +213,8 @@ every player on their next launch (#530 risk).
 
 - Reuse what exists: the publish workflow's `announce` input stamps `gamedata.updatedUtc`, and the update
   card shows `noticeTitle` / `noticeMessage` once. The notice has to go out in the same PUT as the pointer.
-  The pack lands on the next cold start and the card shows on that same launch, so they line up.
+  The pack and the card both land on the player's next launch, so they line up. (#766 makes the card wait until
+  that pack is really the one running.)
 - For a larger re-tune, also send a push campaign (UGS Push, live as of 2026-12-03) and a Discord post
   (the broadcast bot).
 - `game_update_notice` (`data_version`) already measures reach.
@@ -214,7 +225,7 @@ every player on their next launch (#530 risk).
 |---|---|---|---|
 | 1 (#763, **done** 2026-12-06) | **CCD spike**: a bucket in each environment (dev, qa, prod); upload and release from CI with a service account (UGS CLI, which the docs recommend); confirm the client route (badge route vs the newer environment route), cache headers, gzip, how fast "latest" updates, and whether billing needs a payment card | 0.5 d | Answers the unknowns below before any code |
 | 2 (#764, built 2026-12-06) | **Pack format and generator**: `scripts/gamedata_pack.py build/validate`, the `base` data hash, structural refusal, ranges, the plan sim in the PR, tests | 2 d | Replaces the overrides part of `gamedata_publish.py` |
-| 3 (#765) | **Runtime**: `dataHash` written by the importer, pick the pack for this build, download, cache, hash, apply; registries for recipes, buildings and fields; the `data_pack` dimension; tests that a pack reaches buildings already placed, stacked recipes, offline earnings and the input buffer size | 3 d | `GameDataOverrides` grows, or is joined by a `GameDataPack` |
+| 3 (#765, built 2026-12-12) | **Runtime**: section 3. The `data_pack` dimension moved to the telemetry work | 3 d | `GameDataPackService`, `GameDataPackValues`, `GameDataPackTests` |
 | 4 (#766) | **Publish workflow**: upload to CCD, then update this build's entry in the Remote Config pointer list (keep the other baselines, drop those below `update.minimum.*`) and the notice in one PUT; a `rollback_to` input; production approval | 1 d | Extends `publish-gamedata.yml` |
 | 5 (#767) | **Telemetry additions**: `wall_reached`, `world_unlocked`, run time on research and tier events | 0.5 d | Ship before the closed beta so the data exists |
 | 6 (#768) | **Weekly review job** with #529 | 2 d | Report and draft PR only |
@@ -235,6 +246,16 @@ balance is first tuned on real players.
 4. **A/B tests:** start with the internal tester group. That means Game Overrides in the `development`
    environment, which dev builds use. The qa and production environments stay on one pack until there's a
    reason to split them.
+
+## Owner decisions (2026-12-12)
+
+These replace "the next cold start" and "a draft PR" above.
+
+1. **A pack applies on the launch that finds it.** The check runs on the loading screen before the game loads.
+2. **Player data** goes to our own database (Cloudflare D1) as well as Unity Analytics.
+3. **Review page** on the studio admin site: suggestions with charts and reasons, a checkbox each.
+4. **Approve publishes to `qa`.** Production needs a second approval in GitHub.
+5. **Suggestions come from rules and the pacing simulation**, with no AI and no running cost.
 
 ## Sources
 

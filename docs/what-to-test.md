@@ -5,8 +5,7 @@
   under 450 characters: Google Play allows 500 with the build line, and the rest is cut. Never name features that are
   switched off on phones. Blank = the player notes (docs/whats-new.md) are sent instead. See scripts/whats_new.py.
 -->
-- Rewarded ads: watch one to the end. The reward should arrive and the game should carry on normally.
+- Loading screen: it now checks for new game data. The game should always start, even in airplane mode or on a slow connection.
+- Fresh install: delete the app, install it again and play the first few minutes. Tell us if loading gets stuck.
 - After updating, check that you are still signed in and your progress is there.
-- Belts: items should glide smoothly from tile to tile.
-- Menus: short lists should not pull past their end.
-- Codex: look through the new tabs and tell us about any entry that reads wrong.
+- Rewarded ads: watch one to the end. The reward should arrive and the game should carry on.

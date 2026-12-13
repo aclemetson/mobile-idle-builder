@@ -316,6 +316,10 @@ namespace MobileIdleBuilder
                 yield return new WaitUntil(() => flagTask.IsCompleted);
             }
 
+            // Live-ops balance data (#765). The launch checks already ran this for a returning player; a new install
+            // reads Remote Config for the first time here, with the loading screen still up (ECSLoadBridge waits).
+            yield return GameDataPackService.Run();
+
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             // Honor a pending wipe request from the editor tool (MobileIdleBuilder → Clear Save).
             // Skip the cloud fetch and delete the cloud key instead; _current is already a

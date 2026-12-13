@@ -76,6 +76,8 @@ rollout. Backed by **Unity Remote Config** (UGS) — the same ecosystem as Auth/
 | `broadcast.minVersion` | string | "" | Optional minimum app version; older builds skip the message. |
 | `wipe.atUtc` | string | "" | Scheduled reset of internal testers, ISO-8601 UTC (`TesterWipe`, written by `dev-wipe.yml`, development only). A dev build replaces any save created before it once it passes. Blank = none. Runbook: `docs/runbooks/dev-broadcast.md`. |
 | `gamedata.overrides` | string | `"{}"` | JSON blob of curated **scalar** overrides applied onto the baked SOs at boot (`GameDataOverrides`). Covers `config` (GameConfigSO), `items` (ItemSO sell values), `research` (ResearchSO costs/durations). Empty ⇒ baked baseline. Takes effect next cold start. See "Game-data overrides" below. |
+| `gamedata.pack` | string | `""` | Pointer to the live-ops data packs: the CCD bucket and one entry (`base`, `version`, `path`, `sha256`) per build data hash. See "Data packs" below. Blank ⇒ every build runs its own numbers. |
+| `gamedata.pack.enabled` | bool | `true` | Off switch for data packs: off ⇒ built-in numbers from the next launch, pointer untouched. |
 | `links.feedbackEmail` | string | `"support@clemteksoftworks.com"` | Recipient of Settings > Support > **Send Feedback** (`mailto:` prefilled with version, player id, device; built by `HUDSettingsSubController.BuildFeedbackMailto`). Read at tap time. |
 | `links.privacyPolicyUrl` | string | `"https://clemteksoftworks.com/privacy/"` | Opened by Settings > Support > **Privacy Policy**. Source is the `clemteksoftworks-site` repo (`privacy/index.html`, Cloudflare Pages); the old GitHub Pages `docs/privacy-policy.html` now redirects there. Read at tap time. |
 | `links.discordUrl` | string | `"https://discord.gg/aVt8Z9ntkC"` | Community invite (#533), the server's permanent invite. Settings > Support > **Join our Discord** shows only when this is an https `discord.gg/...` or `discord.com/invite/...` link (`HUDSettingsSubController.IsDiscordInvite`); blank or anything else hides it. Checked each time Settings opens. |
@@ -100,7 +102,18 @@ rollout. Backed by **Unity Remote Config** (UGS) — the same ecosystem as Auth/
 - **Applied at boot** in-place onto the shared loaded SOs by their owners (`GameBootstrap` → GameConfig, `ItemDatabase`, `ResearchService`), so every consumer sees the override with no per-consumer change.
 - **Timing:** fetched/cached via this same Feature Flag service (remote > cache > default), so a freshly-published blob takes effect on the **next cold start** — pair it with a `gamedata.updatedUtc` bump to notify players.
 - **Publishing (#210):** don't edit the keys by hand. `live-ops/gamedata.json` (version, notice text, overrides) is the source. The `publish-gamedata.yml` workflow validates it on PRs (`scripts/gamedata_publish.py`: fields from the `Set*Field` switches, ids from `game_data.json`, finite non-negative numbers; tests in `scripts/test_gamedata_publish.py`). On manual dispatch it writes all `gamedata.*` keys in one PUT: development by default, production only with `confirm=production`; `announce` stamps `gamedata.updatedUtc`. See `live-ops/README.md`. `set-remote-config.ps1` keeps a key's dashboard type, so `gamedata.version` stays an int.
-- **Not yet overridable:** buildings and fields (no central runtime registry — they're reached only via `BuildingPlacementController.availableBuildings` / `FieldGenerator`; a follow-up can extend `GameDataOverrides` once a registry exists).
+- **Anything else** (recipes, buildings, fields, worlds, the megastructure, or a re-tune of many numbers) goes in a data pack.
+
+## Data packs (#765)
+
+Large re-tunes ship as a pack: the `game_data.json` numbers that differ from one build's data. Full design: `docs/design/live-ops-game-data.md`, section 3.
+
+- **Code:** `GameDataPackService` (find, download, check, save, apply), `GameDataPackValues` (one explicit setter per path in `live-ops/pack_fields.json`), `GameDataHash`, and `Resources/GameDataIndex.asset` (this build's data hash, written by the importer).
+- **When:** on the loading screen (`LaunchGate`), before GameScene loads, so it applies on the same launch. A new install gets it after sign-in (`SaveManager.ReconcileWithCloud`). Never after the save is applied.
+- **Order:** built-in numbers, then the pack, then `gamedata.overrides`.
+- **Failure** (offline, slow, bad checksum, another build's pack, one bad value): the last good pack for this build, else the built-in numbers.
+- **A new tunable number** needs a path in `pack_fields.json` and a setter in `GameDataPackValues`; `GameDataPackTests` fails until both agree with the importer.
+- **Code that copies a balance number into a cache** must be refreshed in `GameDataPackService.AfterChange`, or a new install's first session keeps the old value.
 
 ## Maintenance mode
 

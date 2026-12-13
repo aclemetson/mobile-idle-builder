@@ -70,6 +70,8 @@ namespace MobileIdleBuilder.Editor
                 needsImport = true;
             if (AssetDatabase.LoadAssetAtPath<DialogueDatabaseSO>($"{ResourcesDir}/DialogueDatabase.asset") == null)
                 needsImport = true;
+            if (AssetDatabase.LoadAssetAtPath<GameDataIndexSO>($"{ResourcesDir}/{GameDataIndexSO.ResourcePath}.asset") == null)
+                needsImport = true;
 
             // Check if game_data.json is newer than the tutorial flow asset (proxy for last full import)
             if (!needsImport)
@@ -286,6 +288,9 @@ namespace MobileIdleBuilder.Editor
             foreach (var more in data.more_world_tasks)
                 GenerateWorldTasks(more, itemLookup, $"{ResourcesDir}/WorldTaskSets", $"WorldTasks_{more?.world}");
 
+            // ── Step 16: GameDataIndexSO (data hash + assets a live-ops pack needs, #765) ──
+            GenerateIndex(data.fields.Select(f => fieldLookup[f.id]).ToArray());
+
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
@@ -301,6 +306,15 @@ namespace MobileIdleBuilder.Editor
         }
 
         // ── Generators ────────────────────────────────────────────────────────
+
+        private static void GenerateIndex(FieldSO[] fields)
+        {
+            var so = LoadOrCreate<GameDataIndexSO>($"{ResourcesDir}/{GameDataIndexSO.ResourcePath}.asset");
+            so.dataHash = GameDataHash.OfGameData(File.ReadAllBytes(Path.GetFullPath(DataPath)));
+            so.config   = AssetDatabase.LoadAssetAtPath<GameConfigSO>($"{SettingsDir}/game_config.asset");
+            so.fields   = fields;
+            EditorUtility.SetDirty(so);
+        }
 
         private static void GenerateGameConfig(GameConfigJson data, List<CrewRoleJson> roles = null)
         {

@@ -150,6 +150,10 @@ namespace MobileIdleBuilder
             // (SaveManager.TakeCloudSave, live path).
             const float kCloudTimeout = 5f;
             float cloudElapsed = 0f;
+            // A balance data download (new installs, #765) doesn't use up the cloud save's time. It ends by itself
+            // after 10 s; the limit here only covers SaveManager going away mid-download.
+            const float kPackTimeout = 15f;
+            float packElapsed = 0f;
             var sm = SaveManager.Instance;
             // The first-launch sign-in window (SignInChooserPrompt) only ever opens on the loading screen, so it is
             // waited on the same way: a returning player who signs in gets their cloud save, not a reload into it.
@@ -158,7 +162,8 @@ namespace MobileIdleBuilder
                        SaveConflictPrompt.LoadingScreenReady || SaveConflictPrompt.IsShownOnLoadingScreen || SignInChooserPrompt.IsOpen,
                        cloudElapsed, kCloudTimeout))
             {
-                cloudElapsed += Time.unscaledDeltaTime;
+                if (GameDataPackService.IsRunning && packElapsed < kPackTimeout) packElapsed += Time.unscaledDeltaTime;
+                else cloudElapsed += Time.unscaledDeltaTime;
                 yield return null;
             }
             if (sm != null && sm.AwaitingSaveChoice)
@@ -166,6 +171,7 @@ namespace MobileIdleBuilder
             else if (sm != null && !sm.CloudReconcileDone)
                 GameLogger.Warning($"[ECSLoadBridge] Cloud reconcile not done after {cloudElapsed:F1}s — applying current save anyway.");
 
+            GameDataPackService.LockForRun();   // the balance numbers stay put from here to the next launch
             GameLogger.Info("[ECSLoadBridge] Applying save to ECS");
             try
             {
@@ -344,11 +350,21 @@ namespace MobileIdleBuilder
             if (idleResult != null)
                 _pendingIdleResult = idleResult;
 
+            // The SubScene baked these two from the config when the game was built; a data pack or override may have
+            // changed them since (#765).
+            var progress = _progressQuery.GetSingleton<PlayerProgressData>();
+            var config   = GameBootstrap.Instance != null ? GameBootstrap.Instance.gameConfig : null;
+            if (config != null)
+            {
+                progress.PrestigeWallValue = config.prestigeBaseValue * config.prestigeWallMultiplier;
+                if (SaveManager.Instance.IsNewGame) progress.BaseCurrency = config.startingEntropy;
+                _progressQuery.SetSingleton(progress);
+            }
+
             // On fresh install, skip currency + inventory so SubScene baked defaults stand
             if (SaveManager.Instance.IsNewGame) return;
 
             // Currency
-            var progress = _progressQuery.GetSingleton<PlayerProgressData>();
             progress.BaseCurrency      = save.currentRun.baseCurrency;
             progress.TotalEntropySpent      = save.currentRun.totalEntropySpent;
             progress.TotalEntropyDiscounted = BackfillDiscounted(save);
