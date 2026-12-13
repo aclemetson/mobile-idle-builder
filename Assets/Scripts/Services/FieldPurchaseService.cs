@@ -87,6 +87,7 @@ namespace MobileIdleBuilder
             if (!paidMoney) AchievementService.Instance?.NotifyEntropySpent(price);
             SaveManager.Instance.SaveLocal();
             GameLogger.Info($"[FieldPurchaseService] Bought {f.id} x{cells.Count} for {(paidMoney ? MoneyWallet.UpgradeMoney(price) + "$" : price + "e")}.");
+            TelemetryService.Instance?.RecordFieldBought(f.id, PurchasedCount(save, f.id), price);
             OnFieldPurchased?.Invoke(f);
             return true;
         }

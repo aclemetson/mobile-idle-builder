@@ -312,6 +312,36 @@ namespace MobileIdleBuilder
         /// </summary>
         public bool CanPurchase(ResearchSO research)
         {
+            if (!IsReachable(research)) return false;
+
+            // Tutorial: while collection is paused only the tutorial's next research can be bought, and a
+            // player already stuck on it gets it for what they hold (TutorialResearchPolicy).
+            if (!TutorialResearchPolicy.CanBuy(research.id, IsUnlocked)) return false;
+
+            // The crew world's research is bought with money (C2b): same prerequisites, other wallet.
+            if (PaysMoney(research)) return MoneyBalance >= EffectiveMoneyCost(research);
+
+            long currentEntropy = GetCurrentEntropy();
+            long cost           = EffectiveCost(research);
+            return currentEntropy >= cost || TutorialResearchPolicy.IsRescue(research.id, currentEntropy, cost);
+        }
+
+        /// <summary>The cheapest research that only its price still stands in front of, or null (telemetry: what the player saves for).</summary>
+        public ResearchSO NextGoal()
+        {
+            ResearchSO best = null;
+            if (_allResearch == null) return null;
+            foreach (var r in _allResearch)
+                if (r != null && !PaysMoney(r) && IsReachable(r) && (best == null || EffectiveCost(r) < EffectiveCost(best))) best = r;
+            return best;
+        }
+
+        /// <summary>How many labs are working.</summary>
+        public int ActiveCount => _active.Count;
+
+        /// <summary>Everything but the price: not done or running, and its world, shop levels, deliveries and prerequisites are met.</summary>
+        private bool IsReachable(ResearchSO research)
+        {
             if (research == null) return false;
             if (IsUnlocked(research.id) || IsActive(research.id)) return false;
             if (!WorldOpen(research)) return false;
@@ -326,17 +356,7 @@ namespace MobileIdleBuilder
                         return false;
                 }
             }
-
-            // Tutorial: while collection is paused only the tutorial's next research can be bought, and a
-            // player already stuck on it gets it for what they hold (TutorialResearchPolicy).
-            if (!TutorialResearchPolicy.CanBuy(research.id, IsUnlocked)) return false;
-
-            // The crew world's research is bought with money (C2b): same prerequisites, other wallet.
-            if (PaysMoney(research)) return MoneyBalance >= EffectiveMoneyCost(research);
-
-            long currentEntropy = GetCurrentEntropy();
-            long cost           = EffectiveCost(research);
-            return currentEntropy >= cost || TutorialResearchPolicy.IsRescue(research.id, currentEntropy, cost);
+            return true;
         }
 
         /// <summary>
@@ -419,8 +439,12 @@ namespace MobileIdleBuilder
         {
             if (research == null || LabsFull || !CanPurchase(research)) return;
 
+            bool paidMoney = PaysMoney(research);
+            long held = paidMoney ? (long)MoneyBalance : GetCurrentEntropy();
+            long paid = paidMoney ? EffectiveMoneyCost(research) : EffectiveCost(research);
+
             // Check-and-spend in one step; CanPurchase already confirmed the balance.
-            if (PaysMoney(research))
+            if (paidMoney)
             {
                 // Crew world: money through the one spend helper (C2b). No entropy achievement tick for dollars.
                 if (!MoneyWallet.Spend(_progressQuery, _moneyQuery, EffectiveCost(research), research.costBaseCurrency,
@@ -428,14 +452,14 @@ namespace MobileIdleBuilder
             }
             else
             {
-                long cost = EffectiveCost(research);
-                if (TutorialResearchPolicy.IsRescue(research.id, GetCurrentEntropy(), cost))
-                    cost = EntropyWallet.SpendUpTo(_progressQuery, cost, research.costBaseCurrency);
-                else if (!EntropyWallet.TrySpend(_progressQuery, cost, research.costBaseCurrency)) return;
-                AchievementService.Instance?.NotifyEntropySpent(cost);
+                if (TutorialResearchPolicy.IsRescue(research.id, held, paid))
+                    paid = EntropyWallet.SpendUpTo(_progressQuery, paid, research.costBaseCurrency);
+                else if (!EntropyWallet.TrySpend(_progressQuery, paid, research.costBaseCurrency)) return;
+                AchievementService.Instance?.NotifyEntropySpent(paid);
             }
 
             int effective = EffectiveDurationSeconds(research);
+            TelemetryService.Instance?.RecordResearchStarted(research.id, paid, held, effective, paidMoney);
             if (effective <= 0)
             {
                 CompleteResearch(research);
@@ -500,6 +524,7 @@ namespace MobileIdleBuilder
                     var s = SaveManager.Instance?.Current;
                     if (s == null) return false;
                     s.paidCurrency -= price;
+                    TelemetryService.Instance?.RecordCrystals(-price, "research_skip", research.id, s.paidCurrency);
                     GameLogger.Info($"[ResearchService] Skipped {research.displayName} for {price}◆ (server)");
                     CompleteResearch(research);
                     return true;
@@ -508,6 +533,7 @@ namespace MobileIdleBuilder
             }
 
             save.paidCurrency -= cost;
+            TelemetryService.Instance?.RecordCrystals(-cost, "research_skip", target.id, save.paidCurrency);
             GameLogger.Info($"[ResearchService] Skipped {target.displayName} for {cost}◆");
             CompleteResearch(target); // clears the timer and saves
             return true;

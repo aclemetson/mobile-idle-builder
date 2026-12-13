@@ -274,7 +274,7 @@ namespace MobileIdleBuilder
 
                 case IapPendingAction.GrantCrystalsLocally:
                     long amount = CrystalAmounts[id];
-                    PremiumShopService.Instance?.AwardCrystals(amount);
+                    PremiumShopService.Instance?.AwardCrystals(amount, id);
                     GameLogger.Info($"[IAP] Purchase complete: {id} → +{amount}◆");
                     Confirm(order);
                     Sfx.PlayInstead(SfxId.Purchase, SfxId.Crystals);
@@ -382,7 +382,7 @@ namespace MobileIdleBuilder
                 else
                 {
                     if (PremiumShopService.Instance == null) return;   // never charge the budget for nothing
-                    PremiumShopService.Instance.AwardCrystals(crystals);
+                    PremiumShopService.Instance.AwardCrystals(crystals, productId);
                 }
 
                 SimulatedStore.Record(save, productId, crystals, StoreNow);

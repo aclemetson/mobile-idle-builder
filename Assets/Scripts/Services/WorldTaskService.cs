@@ -158,6 +158,7 @@ namespace MobileIdleBuilder
         void StageFinished(WorldTaskStage stage)
         {
             GameLogger.Info($"[WorldTasks] Stage complete: {stage.displayName} ({CompletedStages}/{StageCount})");
+            TelemetryService.Instance?.RecordWorldTaskStage(stage.id, CompletedStages, StageCount);
             SaveManager.Instance?.SaveLocal();
             _dirty = true;
             OnStageCompleted?.Invoke(stage);

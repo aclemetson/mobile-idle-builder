@@ -155,6 +155,7 @@ namespace MobileIdleBuilder
             save.lastLoginRewardUtc = now.Date.ToString("o");
 
             SaveManager.Instance.SaveLocal();
+            TelemetryService.Instance?.RecordDailyClaimed(reward.day, reward.crystals, entropy, reward.prestigeCurrency);
             OnChanged?.Invoke();
             GameLogger.Info(
                 $"[DailyEvents] Login reward day {reward.day} claimed — " +

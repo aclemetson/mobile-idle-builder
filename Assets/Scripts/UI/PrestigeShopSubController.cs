@@ -208,6 +208,7 @@ namespace MobileIdleBuilder
             // Write updated PrestigeCurrencySpent to ECS BEFORE Refresh() so
             // GetHeldPC() reads the correct post-purchase balance.
             _em.SetComponentData(entity, prestige);
+            TelemetryService.Instance?.RecordShopUpgrade(def.id, svc.GetLevel(def.id), cost, held - cost);
 
             SaveManager.Instance?.SaveLocal();
             _hud?.ShowNotification("✦", Loc.Ui("{0} upgraded to Lv {1}!", def.DisplayName, svc.GetLevel(def.id)));

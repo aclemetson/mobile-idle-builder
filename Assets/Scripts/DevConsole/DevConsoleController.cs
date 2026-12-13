@@ -1365,6 +1365,21 @@ namespace MobileIdleBuilder.Dev
                     return t == null ? "Error: TelemetryService not found." : t.DevStatus();
                 });
 
+            _registry.Register("analytics log", "Show the 20 newest telemetry events with their values",
+                _ => TelemetryService.Instance == null ? "Error: TelemetryService not found." : TelemetryService.Instance.DevLog(20));
+
+            _registry.Register("analytics log <count>", "Show the newest <count> telemetry events with their values",
+                args => !int.TryParse(args[0], out int count) || count < 1 ? "Error: <count> must be a positive whole number."
+                    : TelemetryService.Instance == null ? "Error: TelemetryService not found."
+                    : TelemetryService.Instance.DevLog(count));
+
+            _registry.Register("analytics coverage", "Which telemetry events fired since launch, and which never did",
+                _ =>
+                {
+                    var t = TelemetryService.Instance;
+                    return t == null ? "Error: TelemetryService not found." : t.DevCoverage();
+                });
+
             _registry.Register("analytics fire", "Fire every telemetry event with sample data, flush, and report what the backend accepted",
                 _ =>
                 {
@@ -1686,7 +1701,7 @@ namespace MobileIdleBuilder.Dev
             if (shop == null) return "Error: PremiumShopService not ready.";
 
             var pack = tiers[tier - 1];
-            shop.AwardCrystals(pack.CrystalAmount);
+            shop.AwardCrystals(pack.CrystalAmount, "dev_console");
             double dollars = double.Parse(pack.DisplayPrice.TrimStart('$'), System.Globalization.CultureInfo.InvariantCulture);
             Playtest.PlaytestBenchmark.Active?.AddPurchase(dollars, pack.CrystalAmount, pack.Name);
             return $"Granted {pack.Name}: +{pack.CrystalAmount} crystals ({pack.DisplayPrice}).";

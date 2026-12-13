@@ -174,6 +174,7 @@ namespace MobileIdleBuilder
             long earned = (long)System.Math.Floor(_surplusCarry);
             if (earned <= 0 || !SystemAPI.TryGetSingletonRW<PlayerProgressData>(out var progress)) return;
             _surplusCarry -= earned;
+            SurplusSaleLog.TotalEarned += earned;
             progress.ValueRW.BaseCurrency += earned;
             if (SystemAPI.TryGetSingletonRW<AutomationIncome>(out var income))
             {

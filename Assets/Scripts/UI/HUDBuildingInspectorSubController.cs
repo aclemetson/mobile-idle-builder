@@ -535,7 +535,7 @@ namespace MobileIdleBuilder
                         && _em.HasComponent<RecipeProcessData>(_inspectorEntity)
                         && _em.GetComponentData<RecipeProcessData>(_inspectorEntity).RecipeID < 0)
                     {
-                        SetBuildingRecipe(_inspectorEntity, available[0]);
+                        SetBuildingRecipe(_inspectorEntity, available[0], auto: true);
                         // Re-render with the recipe applied; the RecipeID check keeps this from recursing.
                         // (A nested refresh: it begins and ends its own pass; the outer End then has nothing left.)
                         if (_em.GetComponentData<RecipeProcessData>(_inspectorEntity).RecipeID >= 0)
@@ -1178,6 +1178,7 @@ namespace MobileIdleBuilder
             bd.ProductionSpeed = BuildingSO.ProductionSpeedForLevel(so, nextLevel);
             _em.SetComponentData(entity, bd);
             Sfx.Play(SfxId.Upgrade);
+            TelemetryService.Instance?.RecordBuildingUpgraded(so.id, "speed", nextLevel, cost);
 
             // Field collectors run on CollectorData.OutputRate, not ProductionSpeed: without this a
             // Harvester's speed upgrade cost entropy and changed nothing.
@@ -1245,6 +1246,7 @@ namespace MobileIdleBuilder
             var st = _em.GetComponentData<BuildingStack>(entity);
             st.Level = nextLevel;
             _em.SetComponentData(entity, st);
+            TelemetryService.Instance?.RecordBuildingUpgraded(so.id, "stack", nextLevel, next.Value.costBaseCurrency);
 
             var recipe = CurrentRecipe(entity, so);
             if (recipe != null && _em.HasComponent<RecipeProcessData>(entity))
@@ -1275,6 +1277,7 @@ namespace MobileIdleBuilder
             bd.StorageUpgradeLevel = nextLevel;
             _em.SetComponentData(entity, bd);
             Sfx.Play(SfxId.Upgrade);
+            TelemetryService.Instance?.RecordBuildingUpgraded(so.id, "storage", nextLevel, cost);
 
             if (_em.HasComponent<BuildingInventoryConfig>(entity))
             {
@@ -1320,6 +1323,7 @@ namespace MobileIdleBuilder
             bd.InputUpgradeLevel = nextLevel;
             _em.SetComponentData(entity, bd);
             Sfx.Play(SfxId.Upgrade);
+            TelemetryService.Instance?.RecordBuildingUpgraded(so.id, "input", nextLevel, cost);
 
             if (_em.HasComponent<BuildingInventoryConfig>(entity))
             {
@@ -2167,19 +2171,23 @@ namespace MobileIdleBuilder
                 if (_em.HasComponent<CollectorData>(e)) continue;   // a harvester's recipe comes from its pool
                 var recipe = RecipeAvailability.SoleAvailable(GetBuildingSO(e));
                 if (recipe == null) continue;
-                SetBuildingRecipe(e, recipe);
+                SetBuildingRecipe(e, recipe, auto: true);
                 if (e == _inspectorEntity) RefreshInspectorContent();
             }
         }
 
-        private void SetBuildingRecipe(Entity entity, RecipeSO recipe)
+        private void SetBuildingRecipe(Entity entity, RecipeSO recipe, bool auto = false)
         {
             if (!_ecsReady || !_em.Exists(entity) || recipe == null) return;
+            bool changed = !_em.HasComponent<RecipeProcessData>(entity) ||
+                           _em.GetComponentData<RecipeProcessData>(entity).RecipeID != recipe.recipeId;
 
             // Process data (a stack's craft time), recipe slots, staged inputs back to the input, and the power draw
             // (Neutron Capture Slow/Fast follow their recipe; a stack draws its layers' power). Then the rule below sells
             // what the new recipe does not use and the new recipe re-gathers the rest.
-            StackRules.ApplyRecipe(_em, entity, FindBuildingSOForEntity(entity), recipe);
+            var so = FindBuildingSOForEntity(entity);
+            StackRules.ApplyRecipe(_em, entity, so, recipe);
+            if (changed) TelemetryService.Instance?.RecordRecipeSet(so != null ? so.id : "", recipe.id, auto);
             SellInputsTheRecipeDoesNotUse(entity);
             MoveOutputsTheRecipeDoesNotMake(entity);
 
