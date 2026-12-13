@@ -49,7 +49,10 @@ game at them (#766). A pack in `packs/` does nothing until it is published.
    `packs/gamedata-pack-<base>-<n>.json`. `<base>` is the release's data hash, which the game compares with its
    own, so a pack never reaches another build. Raise `<n>` for each new pack; a name is never reused (CCD keeps
    serving an overwritten file for up to 5 minutes).
-4. Open the PR. **Publish Game Data** validates every pack against its base and puts the prestige plan before
+4. Open the PR into the current integration (or release) branch, like any other change. The branch was cut from
+   the tag, which is already in that branch's history, so the PR carries only the pack and its `game_data.json`
+   edit: that merge is what puts the tuning into the next build. If the branch has changed the same numbers since,
+   the conflict shows here and gets settled here. **Publish Game Data** validates every pack against its base and puts the prestige plan before
    and after the pack in the run summary. Balance Checks run on the edited `game_data.json` as for any PR.
 
 Each pack is complete against its base, never on top of an older pack. Large changes (over 10x either way) are
@@ -83,11 +86,30 @@ create an override for a share of players (or the tester audience) that sets `ga
 Analytics compare the groups by `data_pack`. When the test ends, delete the override (or publish the winner
 normally). A later publish rewrites only the base value, so the override keeps the B pointer until removed.
 
-**When a build ships with new data:** its data hash changes, so it starts with no pack, and the old build's entry
-stays for players who haven't updated. Fold `gamedata.overrides` into `game_data.json` in that release and empty
-`overrides` in `gamedata.json`: overrides have no base, so they would otherwise apply on top of the new data too.
-Entries for builds below every `update.minimum.*` drop out on the next publish; remove one by hand in the
-dashboard sooner if nobody runs that build (analytics `data_pack`).
+### Keeping builds and packs in step
+
+A build with new data has a new data hash, so it starts with no pack: whatever a live pack tuned has to be in its
+`game_data.json` already, or players who update fall back to the old balance. Step 4 above puts it there, and
+**Game Data Drift** (`.github/workflows/gamedata-drift.yml`, `scripts/gamedata_drift.py`) makes sure, at each
+step of the chain:
+
+| Environment | Checked before the build (fails on lost tuning) | Old packs retired |
+|---|---|---|
+| development | Release Internal, and PRs into `integration/**` and `release/**` that touch the data | after the Play internal upload: every pack not made for this build's data |
+| qa | Release QA, and PRs into `develop` that touch the data | after the QA track upload, the same way |
+| production | Prod Release (waits for approval: production's environment ID lives in the `production` environment) | by Prod Publish Version when a new `update.minimum` is set: packs for builds below the lowest minimum. Players who haven't updated keep their tuning until they have to update |
+
+For every live pack, each number it changes is compared with the build's data: **carried** (the pack's value) is
+fine; **lost** (back to the value from before the pack) fails; a **third value** (re-tuned since) or a number
+whose entry is **gone** is a warning. A pack made for the build's own data (a code-only release) keeps applying
+and isn't checked. The pack file must be on the branch, with the sha256 the pointer names.
+
+- **A number that should go back:** add it to `drift_allow.json` with a reason, and remove the line once that
+  pack is retired.
+- **`gamedata.overrides`** apply to every build, the new one included, so the check warns while any are live.
+  Fold them into `game_data.json` in the release and empty `overrides` in `gamedata.json`.
+- Publishing also drops entries for builds below every `update.minimum.*`. Remove one by hand in the dashboard
+  sooner if nobody runs that build (analytics `data_pack`).
 
 The upload uses the `ci-ccd` service account (`UGS_CCD_SERVICE_KEY_ID` / `UGS_CCD_SERVICE_KEY_SECRET`,
 docs/runbooks/secrets.md); the pointer goes through `ci-project`, like the rest of this workflow.
