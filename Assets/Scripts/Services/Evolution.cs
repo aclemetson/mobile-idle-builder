@@ -62,6 +62,9 @@ namespace MobileIdleBuilder
         public static IReadOnlyList<LifeForm> Line =>
             _line ??= BuildLine(Resources.Load<RecipeDatabaseSO>("RecipeDatabase")?.allRecipes);
 
+        /// <summary>Forgets the line so the next read takes the recipes' current numbers (a live-ops data pack, #765).</summary>
+        internal static void ReloadLine() => _line = null;
+
         internal static List<LifeForm> BuildLine(RecipeSO[] recipes)
         {
             var forms = new Dictionary<string, LifeForm>();

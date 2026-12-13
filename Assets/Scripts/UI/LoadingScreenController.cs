@@ -16,6 +16,8 @@ namespace MobileIdleBuilder
 
         private LoadingBar _progressBar;
         private Label _percentLabel;
+        private Label _loadingLabel;
+        private GameDataPackStatus _shownStatus = GameDataPackStatus.Idle;
         private VisualElement _root;
         private float _displayed;   // what the bar shows, 0-1
 
@@ -34,6 +36,7 @@ namespace MobileIdleBuilder
                 LocalizedLabels.Bind(root);
                 _progressBar  = root?.Q<LoadingBar>("progress-bar");
                 _percentLabel = root?.Q<Label>("percent-label");
+                _loadingLabel = root?.Q<Label>("loading-label");
 
                 var versionLabel = root?.Q<Label>("loading-version");
                 if (versionLabel != null) versionLabel.text = VersionLabel.Format();
@@ -61,6 +64,20 @@ namespace MobileIdleBuilder
             }
 
             StartCoroutine(LoadAsync(SceneLoader.TargetScene));
+        }
+
+        // The balance data check runs in LaunchGate, or in SaveManager on a new install; either way it shows here.
+        private void Update()
+        {
+            var status = GameDataPackService.Status;
+            if (_loadingLabel == null || status == _shownStatus) return;
+            _shownStatus = status;
+            _loadingLabel.text = status switch
+            {
+                GameDataPackStatus.Checking    => Loc.Ui("Checking game data..."),
+                GameDataPackStatus.Downloading => Loc.Ui("Downloading game data..."),
+                _                              => Loc.Ui("Loading..."),
+            };
         }
 
         private static IEnumerator FadeIn(params VisualElement[] elements)

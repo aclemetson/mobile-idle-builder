@@ -38,8 +38,8 @@ Manual workflows only show up once the workflow file is on `main`.
 
 A data pack carries a re-tune too large for `gamedata.overrides`: any number listed in `pack_fields.json`, as
 changes against one release build's `game_data.json`. Plan and runtime: `docs/design/live-ops-game-data.md`.
-Packs are made and checked here. Uploading them to CCD (#766) and the game reading them (#765) come later, so a
-pack in `packs/` does nothing in the game yet.
+Packs are made and checked here. The game can read them (#765), but nothing uploads them yet (#766), so a pack in
+`packs/` does nothing until then.
 
 1. Cut a branch from the release tag players run (for example `build/ios/0.6.312`), not from an integration
    branch: integration may hold new content, and a pack refuses anything but numbers.

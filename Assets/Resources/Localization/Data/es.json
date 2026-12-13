@@ -2068,6 +2068,8 @@
     {"key": "ui.update_from_the_app_store", "text": "Actualiza desde la App Store.", "src": "Update from the App Store."},
     {"key": "ui.update_from_the_play_store", "text": "Actualiza desde Play Store.", "src": "Update from the Play Store."},
     {"key": "ui.installed_0_available_1", "text": "Instalada {0}  ·  Disponible {1}", "src": "Installed {0}  ·  Available {1}"},
+    {"key": "ui.checking_game_data", "text": "Comprobando los datos del juego...", "src": "Checking game data..."},
+    {"key": "ui.downloading_game_data", "text": "Descargando los datos del juego...", "src": "Downloading game data..."},
     {"key": "ui.unavailable", "text": "No disponible", "src": "Unavailable"},
     {"key": "ui.megastructure_data_not_available", "text": "Los datos de la megaestructura no están disponibles.", "src": "Megastructure data not available."},
     {"key": "ui.stage_0_1", "text": "Etapa {0} / {1}", "src": "Stage {0} / {1}"},
