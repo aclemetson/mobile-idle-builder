@@ -15,9 +15,20 @@ research ids from Assets/Data/game_data.json, so this check never drifts from wh
     python scripts/gamedata_publish.py validate [file]
     python scripts/gamedata_publish.py build <out.json> [file] [--announce]
 
+    python scripts/gamedata_publish.py build <out.json> [file] [--announce]
+        --pack <pack.json> --current <configs.json> --bucket <bucket id>
+
 build writes the key -> value map for scripts/set-remote-config.ps1 -JsonFile (one PUT for all keys).
 --announce also sets gamedata.updatedUtc to now, so every player sees the update notice once on next launch.
+
+With --pack (#766) the payload also carries gamedata.pack, the pointer the game reads (GameDataPackPointer): this
+pack becomes the entry for its base, other builds' entries stay, and entries for builds below every
+update.minimum.* are dropped. --current is the environment's Remote Config listing (GET .../configs), read for
+the pointer and the minimums. With --announce, gamedata.noticePack is the pack's sha256, so the update card waits
+until that pack is running; an announce without a pack blanks it. Rolling back is the same call with an older
+pack: it is already in the bucket, so the workflow skips the upload.
 """
+import hashlib
 import json
 import math
 import re
@@ -143,7 +154,77 @@ def overrides_blob(overrides: dict) -> str:
     return json.dumps(trimmed, separators=(",", ":"), ensure_ascii=False)
 
 
-def build_payload(doc: dict, announce: bool, now: datetime = None) -> dict:
+# ── Data pack pointer (#766) ────────────────────────────────────────────────────────────────────────────────
+
+MINIMUM_KEYS = ("update.minimum.android", "update.minimum.ios")
+_VERSION = re.compile(r"(\d+)\.(\d+)\.(\d+)")
+
+
+def version_of(text):
+    """(major, minor, patch) from the first X.Y.Z in text (a version or a tag like build/ios/0.6.312), else None."""
+    m = _VERSION.search(text or "")
+    return tuple(int(g) for g in m.groups()) if m else None
+
+
+def rc_values(listing: dict) -> dict:
+    """key -> value from a Remote Config GET .../environments/<env>/configs response (the settings config)."""
+    for config in listing.get("configs", []):
+        if config.get("type") == "settings":
+            return {e["key"]: e.get("value") for e in config.get("value") or [] if isinstance(e, dict) and "key" in e}
+    return {}
+
+
+def pack_sha256(raw: bytes) -> str:
+    """The checksum the game compares with the downloaded bytes (GameDataHash.Sha256)."""
+    return hashlib.sha256(raw).hexdigest()
+
+
+def merge_pointer(current, pack: dict, path: str, sha: str, bucket: str, minimums) -> tuple:
+    """Returns (pointer, notes). The pack becomes its base's only entry; other bases stay unless their build is
+    below every minimum. Raises ValueError when the pack itself is for a build below the minimums."""
+    notes = []
+    if isinstance(current, str):
+        try:
+            current = json.loads(current) if current.strip() else {}
+        except json.JSONDecodeError:
+            raise ValueError("the live gamedata.pack is not JSON; fix it by hand before publishing")
+    current = current if isinstance(current, dict) else {}
+    old = [e for e in current.get("packs") or [] if isinstance(e, dict)]
+    if current.get("bucket") and current["bucket"] != bucket:
+        notes.append(f"bucket changes from {current['bucket']} to {bucket}")
+
+    floors = [version_of(m) for m in minimums]
+    floor = min(floors) if floors and all(floors) else None    # a platform with no minimum keeps every build
+    ref = pack.get("baseRef") or ""
+    if floor and version_of(ref) and version_of(ref) < floor:
+        raise ValueError(f"{path} is for {ref}, below the minimum app version {'.'.join(map(str, floor))}")
+
+    entry = {"base": pack["base"], "version": pack["version"], "path": path, "sha256": sha, "ref": ref}
+    packs = []
+    for e in old:
+        if e.get("base") == pack["base"]:
+            if e.get("sha256") == sha:
+                notes.append(f"{path} is already live for base {pack['base']}")
+            elif isinstance(e.get("version"), int) and e["version"] > pack["version"]:
+                notes.append(f"base {pack['base']}: rolls back from pack {e['version']} to {pack['version']}")
+            else:
+                notes.append(f"base {pack['base']}: pack {e.get('version')} -> {pack['version']}")
+            continue
+        v = version_of(e.get("ref"))
+        if floor and v and v < floor:
+            notes.append(f"dropped base {e.get('base')} ({e.get('ref')}): below the minimum app version")
+            continue
+        if not v:
+            notes.append(f"kept base {e.get('base')}: no app version in its ref, so the minimums can't drop it")
+        packs.append(e)
+    if not any(e.get("base") == pack["base"] for e in old):
+        notes.append(f"base {pack['base']} ({ref or 'no ref'}): first pack, {pack['version']}")
+    packs.append(entry)
+    return {"bucket": bucket, "packs": packs}, notes
+
+
+def build_payload(doc: dict, announce: bool, now: datetime = None, pointer: dict = None,
+                  notice_pack: str = "") -> dict:
     payload = {
         "gamedata.version": doc["version"],
         "gamedata.noticeTitle": doc["notice"]["title"],
@@ -153,6 +234,9 @@ def build_payload(doc: dict, announce: bool, now: datetime = None) -> dict:
     if announce:
         now = now or datetime.now(timezone.utc)
         payload["gamedata.updatedUtc"] = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+        payload["gamedata.noticePack"] = notice_pack
+    if pointer is not None:
+        payload["gamedata.pack"] = json.dumps(pointer, separators=(",", ":"))
     return payload
 
 
@@ -166,11 +250,26 @@ def load_and_validate(path: Path):
     return doc, validate(doc, fields, ids)
 
 
+VALUE_OPTIONS = ("--pack", "--current", "--bucket")
+
+
 def main(argv):
-    args = [a for a in argv[1:] if not a.startswith("--")]
-    flags = {a for a in argv[1:] if a.startswith("--")}
+    args, flags, opts = [], set(), {}
+    rest = list(argv[1:])
+    while rest:
+        a = rest.pop(0)
+        if a in VALUE_OPTIONS:
+            if not rest:
+                sys.exit(f"{a} needs a value")
+            opts[a] = rest.pop(0)
+        elif a.startswith("--"):
+            flags.add(a)
+        else:
+            args.append(a)
     if not args or args[0] not in ("validate", "build") or flags - {"--announce"}:
         sys.exit(__doc__)
+    if opts and (args[0] != "build" or set(opts) != set(VALUE_OPTIONS)):
+        sys.exit("--pack, --current and --bucket go together, with build")
 
     if args[0] == "validate":
         path = Path(args[1]) if len(args) > 1 else DEFAULT_FILE
@@ -190,8 +289,23 @@ def main(argv):
 
     n = sum(len(doc["overrides"].get(s, [])) for s in SECTIONS)
     print(f"{path}: OK (version {doc['version']}, {n} override(s))")
+    pointer, notice_pack = None, ""
+    if opts:
+        pack_path = Path(opts["--pack"])
+        raw = pack_path.read_bytes()
+        pack = json.loads(raw.decode("utf-8"))
+        values = rc_values(json.loads(Path(opts["--current"]).read_text(encoding="utf-8")))
+        notice_pack = pack_sha256(raw)
+        try:
+            pointer, notes = merge_pointer(values.get("gamedata.pack"), pack, pack_path.name, notice_pack,
+                                           opts["--bucket"], [values.get(k) for k in MINIMUM_KEYS])
+        except ValueError as ex:
+            print(f"error: {ex}")
+            return 1
+        for n in notes:
+            print(f"pointer: {n}")
     if out:
-        payload = build_payload(doc, "--announce" in flags)
+        payload = build_payload(doc, "--announce" in flags, pointer=pointer, notice_pack=notice_pack)
         out.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"wrote {out}: {', '.join(payload)}")
     return 0

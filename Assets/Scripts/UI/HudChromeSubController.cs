@@ -148,7 +148,9 @@ namespace MobileIdleBuilder
             string notes = FeatureFlags.WhatsNewNotes, notesVersion = FeatureFlags.WhatsNewVersion;
             var whatsNew = WhatsNew.Decide(Application.version, notesVersion, notes, save?.lastSeenWhatsNewHash,
                                            newPlayer: !(save?.tutorial.hasCompletedFirstRun ?? false));
-            bool dataChanged = GameUpdateNotice.ShouldShow(FeatureFlags.GameDataUpdatedUtc, save?.lastSeenGameDataUtc);
+            // A pack notice waits until that pack is running (#766); unseen, it is asked again next launch.
+            bool dataChanged = GameUpdateNotice.ShouldShow(FeatureFlags.GameDataUpdatedUtc, save?.lastSeenGameDataUtc)
+                            && GameUpdateNotice.PackReady(FeatureFlags.GameDataNoticePack, GameDataPackService.ActiveSha);
 
             if (whatsNew == WhatsNew.Decision.Show)
             {
