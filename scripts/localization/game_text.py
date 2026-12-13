@@ -94,7 +94,6 @@ def strings(gd=None):
     section("research", gd["research"], name="display_name", desc="description")
     section("block", gd["research_blocks"], name="name")
     section("world", gd["worlds"], name="display_name")
-    section("manager", gd["managers"], name="display_name", desc="description")
     section("cycle", gd.get("cycles"), name="display_name")
     section("league", gd["game_config"]["pve"]["leagues"], name="name")
     section("megastructure", gd["megastructure"].get("stages"), name="display_name")

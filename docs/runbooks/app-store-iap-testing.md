@@ -50,7 +50,7 @@ For each row in the table:
    - `crystals_tier3`: "Founder Pack" / "7,500 crystals to spend on boosts and the shop."
    - `crystals_tier4`: "Quantum Pack" / "20,000 crystals to spend on boosts and the shop."
    - `ad_free`: "Ad-Free Forever" / "Every ad reward without the ad, plus +20% entropy income forever."
-7. **Review Information**: the screenshot of the shop showing the product, from `docs/store/iap-review/`
+7. **Review Information**: the screenshot of the shop showing the product, from `docs/store/iap-review/` (local only: media outside `Assets/` is not in the repo); re-capture it if missing
    (1290x2796, the 6.7" iPhone size; Editor captures of Shop > Buy):
    - `shop-ad-free.png`: Ad-Free Forever (top card) and the first three packs. Use it for `ad_free`,
      `crystals_tier1`, `crystals_tier2` and `crystals_tier3`.
@@ -105,8 +105,9 @@ build from Xcode. Expect:
 
 - **Products not found**: Paid Applications agreement not active, a product ID typo, a product missing
   its localization or price (status stuck at **Missing Metadata**), or created less than an hour ago.
-- **Feature flag**: `iap.enabled` off in Remote Config skips store init entirely
-  (`[IAP] Disabled by feature flag`).
+- **Feature flag**: store testing needs `iap.mode = real` (the dev and production default). `disabled` skips store
+  init (`[IAP] Disabled by iap.mode`), and `simulated` / `simulated_budget` (the QA default) never contact the store
+  (`[IAP] Simulated purchases`).
 - **Environment**: TestFlight builds from release merges are dev builds (`DEV_ENVIRONMENT`), so purchases update
   the save in the UGS **development** environment. A production build (Release iOS, `variant=production`, #416)
   uses **production**.

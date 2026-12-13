@@ -38,7 +38,9 @@ namespace MobileIdleBuilder
             string snapshotTimestamp,
             float surplusSaleFraction,
             Func<BuildingSaveData, float> getManagerOutputMultiplier = null,
-            Func<int, bool> isStorage = null)
+            Func<int, bool> isStorage = null,
+            Func<BuildingSaveData, float> getCraftSpeed = null,
+            IDictionary<BuildingSaveData, float> craftRates = null)
         {
             var snapshot = new IdleCollectionSnapshot { snapshotTimestampUtc = snapshotTimestamp };
             if (grid == null) return snapshot;
@@ -146,6 +148,7 @@ namespace MobileIdleBuilder
                 foreach (var b in bank)
                 {
                     if (isEntropySink(b.buildingId) || !seen.Add(b)) continue;
+                    if (b.inputOff) continue;   // switched off: makes nothing (#827) and takes no water (#828)
                     float share = source ? StreamRules.Take(ref flow, getFlowDraw(b.buildingId)) : 0f;
                     if (share <= 0f) continue;
 
@@ -157,7 +160,7 @@ namespace MobileIdleBuilder
                         continue;
                     }
 
-                    var r = getRecipeInfo(b.buildingId, b.recipeId);
+                    var r = IdleRecipeInfo.For(b, getRecipeInfo, getCraftSpeed);
                     if (!r.Valid || r.OutputItemId < 0) continue;
                     float crafts = r.CraftTimeSeconds > 0f ? eff * share / r.CraftTimeSeconds : 0f;
                     int nIn = r.InputItemIds?.Length ?? 0;
@@ -169,6 +172,11 @@ namespace MobileIdleBuilder
                         crafts = Mathf.Min(crafts, avail / q);
                     }
                     if (crafts <= 0f) continue;
+                    if (craftRates != null && nIn > 0)   // for WorldPrimer (a world comes back running)
+                    {
+                        craftRates.TryGetValue(b, out float had);
+                        craftRates[b] = had + crafts;
+                    }
                     for (int k = 0; k < nIn; k++)
                     {
                         int q = r.InputQuantities != null && k < r.InputQuantities.Length ? r.InputQuantities[k] : 1;
@@ -210,14 +218,14 @@ namespace MobileIdleBuilder
                         itemsPerSecond    = kv.Value,
                         endsAtEntropySink = true,
                         baseSellValue     = sink ? price : price * surplusSaleFraction,
-                        notDelivered      = true,   // never Maxwell's Demon: no world-task credit (WorldTasks)
+                        notDelivered      = !sink,  // the Calorimeter counts for the world tasks; an open mouth is a surplus sale
                     });
                 }
             }
 
             foreach (var loop in loops)
                 CycleLoop(loop, storageWater.TryGetValue(loop.FeedTail, out var water) ? water : 0f,
-                          isCollector, getRecipeInfo, getFlowDraw, eff, snapshot);
+                          isCollector, getRecipeInfo, getFlowDraw, eff, snapshot, getCraftSpeed, craftRates);
 
             GameLogger.Debug($"[StreamIdle] cells={order.Count} buildings={buildings.Count} chains={snapshot.chains.Count}");
             return snapshot;
@@ -291,7 +299,8 @@ namespace MobileIdleBuilder
         /// of one trip round.
         /// </summary>
         static void CycleLoop(Loop loop, float water, Func<int, bool> isCollector, Func<int, int, IdleRecipeInfo> getRecipeInfo,
-            Func<int, float> getFlowDraw, float eff, IdleCollectionSnapshot snapshot)
+            Func<int, float> getFlowDraw, float eff, IdleCollectionSnapshot snapshot,
+            Func<BuildingSaveData, float> getCraftSpeed = null, IDictionary<BuildingSaveData, float> craftRates = null)
         {
             float draw = 0f;
             foreach (var b in loop.Banks) draw += getFlowDraw(b.buildingId);
@@ -310,8 +319,8 @@ namespace MobileIdleBuilder
                 float crafts = 0f, loopEntropy = 0f;
                 foreach (var b in loop.Banks)
                 {
-                    if (b.recipeId != step.recipeId || isCollector(b.buildingId)) continue;
-                    var r = getRecipeInfo(b.buildingId, b.recipeId);
+                    if (b.recipeId != step.recipeId || isCollector(b.buildingId) || b.inputOff) continue;
+                    var r = IdleRecipeInfo.For(b, getRecipeInfo, getCraftSpeed);
                     if (!r.Valid || r.CraftTimeSeconds <= 0f) continue;
                     crafts += eff * share / r.CraftTimeSeconds;
                     loopEntropy = r.LoopEntropy;
@@ -320,6 +329,30 @@ namespace MobileIdleBuilder
                 payPerLoop    += loopEntropy * Mathf.Max(1, step.craftsPerLoop);
             }
             if (loopsPerSecond <= 0f || loopsPerSecond == float.MaxValue || payPerLoop <= 0f) return;
+
+            // Each bank's share of the loop's crafts, for WorldPrimer (a world comes back running): the slowest step sets
+            // the pace, and a step's crafts are shared over its banks by their own speed.
+            if (craftRates != null)
+                foreach (var step in def.steps)
+                {
+                    float total = 0f;
+                    var own = new List<(BuildingSaveData b, float c)>();
+                    foreach (var b in loop.Banks)
+                    {
+                        if (b.recipeId != step.recipeId || isCollector(b.buildingId) || b.inputOff) continue;
+                        var r = IdleRecipeInfo.For(b, getRecipeInfo, getCraftSpeed);
+                        if (!r.Valid || r.CraftTimeSeconds <= 0f || (r.InputItemIds?.Length ?? 0) == 0) continue;
+                        float c = eff * share / r.CraftTimeSeconds;
+                        own.Add((b, c));
+                        total += c;
+                    }
+                    float stepCrafts = loopsPerSecond * Mathf.Max(1, step.craftsPerLoop);
+                    foreach (var (b, c) in own)
+                    {
+                        craftRates.TryGetValue(b, out float had);
+                        craftRates[b] = had + (total > 0f ? stepCrafts * c / total : 0f);
+                    }
+                }
 
             snapshot.chains.Add(new IdleChainEntry
             {

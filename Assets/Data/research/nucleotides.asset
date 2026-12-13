@@ -29,9 +29,12 @@ MonoBehaviour:
   requiredUpgrades: []
   costBaseCurrency: 35600000
   costPrestigeCurrency: 0
+  moneyCost: 0
   durationSeconds: 1800
   fieldCooldownMult: 1
   effects: []
+  deliveries: []
+  introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: ed130169409bbd84b83d5f57dd3e4e24, type: 2}
   unlocksRecipes:

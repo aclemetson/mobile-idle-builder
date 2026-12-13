@@ -46,7 +46,7 @@ DISCOVER THE PERIODIC TABLE
 IDLE AND OFFLINE PROGRESS
 - Your factory keeps producing while the app is closed
 - Come back to collect, upgrade and expand
-- Hire managers and upgrade them to boost your buildings
+- Upgrade your buildings to craft faster and hold more
 
 PRESTIGE AND THE ENDGAME
 - Reset a run for permanent upgrades that make every next run faster
@@ -78,13 +78,26 @@ Check before each release: the tournament Strings shop line needs the build that
 ### Graphics
 | Asset | Spec | File |
 |---|---|---|
-| App icon | 512x512 PNG | `docs/store/icon-512.png` (from `Assets/Art/Icons/quantum_foundry_icon_1024.png`) |
-| Feature graphic | 1024x500 PNG, no alpha | `docs/store/feature-graphic.png` |
-| Phone screenshots | 2-8, 9:16, >= 1080 px short side | `docs/store/screenshots/` |
+| App icon | 512x512 PNG | press kit `https://clemteksoftworks.com/assets/games/quantum-foundry/icon-512.png` (made by `scripts/store/feature_graphic.py` from `Assets/Art/Icons/quantum_foundry_icon_1024.png`) |
+| Feature graphic | 1024x500 PNG, no alpha | press kit `https://clemteksoftworks.com/assets/games/quantum-foundry/feature-graphic.png` |
+| Phone screenshots | 2-8, 9:16, >= 1080 px short side | press kit `https://clemteksoftworks.com/assets/games/quantum-foundry/01-factory.png` .. `03-worlds.png` |
+
+Store and marketing images are not in this repo (owner rule 2026-12-06: media outside `Assets/` stays local).
+`scripts/store/` writes them to `docs/store/` on your machine (ignored by git); publish them to the studio site's
+press kit (`clemteksoftworks-site/assets/games/quantum-foundry/`), which is where the listing workflow fetches them.
 | Tablet screenshots | optional (7" and 10") | not yet |
 
-Regenerate the icon and feature graphic with `python scripts/store/feature_graphic.py` (Pillow; Inter font
-from the Unity Editor install).
+The app icon (2026-12-05) is three quarks in red, green and blue colour charge spiralling into a white,
+colour-neutral proton, drawn in the game's energy look. It is rendered in Blender by
+`scripts/app_icon/mockup_icons.py` (`export_final`), which writes the 1024 icon, the Android adaptive layers and
+the bare backdrop to `scripts/app_icon/renders/final/` (gitignored); `compose_sheet.py` checks it at 96/48/28 px
+and in circle and squircle masks. Copy the renders over the `Assets/Art/Icons/quantum_foundry_icon_*` files.
+
+Regenerate the 512 icon and feature graphic with
+`python scripts/store/feature_graphic.py --icon scripts/app_icon/renders/final/icon_1024.png` (Pillow; Inter
+font from the Unity Editor install). Then put them on the Play listing with the **Play Store Listing Graphics**
+workflow (`gh workflow run "Play Store Listing Graphics" -f dry_run=false`, after the change reaches main;
+needs the service account's "Manage store presence" permission). The App Store icon comes from the build.
 
 Screenshots so far (Editor, 1080x2340 captures cropped to 1080x1920 because Play rejects ratios over 2:1):
 `01-factory.png` (first_helium fixture, camera FOV 75), `02-research.png` (list view; the tree view is too
@@ -125,8 +138,8 @@ Ads are optional rewarded videos. In-app purchases are optional.
 To delete an account: Settings > Delete account.
 ```
 
-- Feedback email: the contact address in `docs/privacy-policy.html`
-- Privacy Policy URL: https://aclemetson.github.io/mobile-idle-builder/privacy-policy.html
+- Feedback email: support@clemteksoftworks.com
+- Privacy Policy URL: https://clemteksoftworks.com/privacy/
 - Sign-in required: no
 
 ### App Store listing
@@ -135,7 +148,7 @@ To delete an account: Settings > Delete account.
 - Subtitle (23/30): `Build atoms from quarks`
 - Keywords (99/100, no words already in the name or subtitle): `physics,science,particle,tycoon,incremental,automation,conveyor,chemistry,offline,element,simulator`
 - Primary category: Games (Simulation, Strategy)
-- Support URL and Privacy Policy URL: https://aclemetson.github.io/mobile-idle-builder/privacy-policy.html (it lists the contact email)
+- Support URL: https://clemteksoftworks.com/quantum-foundry/ (lists support@clemteksoftworks.com). Privacy Policy URL: https://clemteksoftworks.com/privacy/
 
 Promotional text (142/170):
 ```
@@ -161,7 +174,7 @@ GO FROM PARTICLES TO LIFE
 
 PROGRESS WHILE YOU ARE AWAY
 - Your factory keeps producing while the app is closed
-- Hire managers and upgrade them to boost your buildings
+- Upgrade your buildings to craft faster and hold more
 - Prestige for permanent upgrades that make every next run faster
 
 COMPETE IN TOURNAMENTS

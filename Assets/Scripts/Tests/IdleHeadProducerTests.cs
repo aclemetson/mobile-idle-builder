@@ -57,6 +57,18 @@ namespace MobileIdleBuilder.Tests
         public void WithoutPortData_AnAdjacentProducerStillFeeds() =>
             Assert.AreEqual(2f, Delivered(withPorts: false).Values.Sum(), 1e-4f);
 
+        [Test]
+        public void ASwitchedOffHarvester_DeliversNothingIdle()   // #827
+        {
+            var grid = Grid();
+            grid.buildings[1].inputOff = true;   // the electron harvester feeding the belt
+            var snap = IdleGraphAnalyzer.BuildSnapshot(grid,
+                id => id == Collector, id => id == Demon, _ => Vector2Int.one, (_, recipe) => recipe, _ => 2f, _ => 1f,
+                1f, "t", getOutputPorts: Ports);
+            float delivered = snap.chains.Where(c => c.endsAtEntropySink && !c.notDelivered).Sum(c => c.itemsPerSecond);
+            Assert.AreEqual(0f, delivered, 1e-4f, "an off harvester makes nothing while you're away");
+        }
+
         // ── GridSaveService.OutputPorts ───────────────────────────────────
 
         static BuildingSO Building(PlacementRule rule, params BuildingPort[] ports)

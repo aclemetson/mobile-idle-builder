@@ -5,7 +5,7 @@ using UnityEngine;
 namespace MobileIdleBuilder
 {
     /// <summary>
-    /// Samples <see cref="AutomationIncome"/> once per real second and exposes two rates:
+    /// Samples <see cref="AutomationIncome"/> once per second of play and exposes two rates:
     ///  - <see cref="PerSecond"/>: the live 60 s average of everything earned (Statistics panel).
     ///  - <see cref="RewardPerSecond"/>: a steadier rate the Entropy Surge pays from. It uses
     ///    <see cref="AutomationIncome.Unboosted"/> (no Cyclotron Kick boost), a longer
@@ -18,6 +18,8 @@ namespace MobileIdleBuilder
     /// a drop in the total (entity recreated), a gap between samples longer than <see cref="MaxGapSeconds"/>
     /// (app paused / backgrounded: real time passed but the simulation did not), and is held empty while a
     /// prestige reload is pending.
+    ///
+    /// Seconds are game seconds while the dev console's <c>time</c> speeds the game up, so the rates read the same at 20x.
     /// </summary>
     public class IncomeRateTracker : MonoBehaviour
     {
@@ -44,7 +46,8 @@ namespace MobileIdleBuilder
         private EntityQuery _prestigeQuery;
         private bool        _queryValid;
         private World       _world;
-        private float       _nextSample;
+        private double      _nextSample;
+        private double      _speedShift;   // game time gained over real time by the dev speed
         private int         _runCount = -1;
         private double      _lastTime = double.NegativeInfinity;
         private double      _lastTotal;
@@ -114,15 +117,23 @@ namespace MobileIdleBuilder
             if (time >= _settleUntil) _reward.Add(time, unboosted);
         }
 
+        /// <summary>
+        /// Game time gained over real time this frame. 0 at normal speed and while a dialogue pauses the game.
+        /// </summary>
+        internal static double SpeedShift(float timeScale, double gameDelta, double realDelta) =>
+            timeScale == 0f || timeScale == 1f ? 0d : gameDelta - realDelta;
+
         void Update()
         {
+            _speedShift += SpeedShift(Time.timeScale, Time.deltaTime, Time.unscaledDeltaTime);
+            double now = Time.unscaledTime + _speedShift;
             if (PrestigeRunReset.ReloadPending)
             {
-                Sample(Time.unscaledTime, 0d, 0d, _runCount, reloadPending: true);
+                Sample(now, 0d, 0d, _runCount, reloadPending: true);
                 return;
             }
-            if (Time.unscaledTime < _nextSample) return;
-            _nextSample = Time.unscaledTime + 1f;
+            if (now < _nextSample) return;
+            _nextSample = now + 1d;
 
             var world = World.DefaultGameObjectInjectionWorld;
             if (world == null || !world.IsCreated) { _queryValid = false; return; }
@@ -140,7 +151,7 @@ namespace MobileIdleBuilder
             int runCount = _prestigeQuery.CalculateEntityCount() == 1
                 ? _prestigeQuery.GetSingleton<PrestigeData>().RunCount
                 : _runCount;
-            Sample(Time.unscaledTime, income.Total, income.Unboosted, runCount, false);
+            Sample(now, income.Total, income.Unboosted, runCount, false);
         }
     }
 }

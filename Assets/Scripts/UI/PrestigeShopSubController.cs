@@ -74,7 +74,7 @@ namespace MobileIdleBuilder
                 bool any = false;
                 foreach (var def in PersistentUpgradeService.All)
                 {
-                    if (def.tier != tier) continue;
+                    if (def.tier != tier || !ShopTiers.Listed(def)) continue;
                     if (!any) { _list.Add(TierHeader(tier, tierOpen)); any = true; }
                     _list.Add(BuildRow(svc, def, heldPC, tierOpen));
                 }
@@ -192,6 +192,7 @@ namespace MobileIdleBuilder
             // Deduct currency and advance the upgrade level
             prestige.PrestigeCurrencySpent += cost;
             svc.AddLevel(def.id);
+            Sfx.Play(SfxId.BigPurchase);
 
             // Sync aggregated multipliers into ECS in one write
             var save = SaveManager.Instance?.Current;
@@ -207,6 +208,7 @@ namespace MobileIdleBuilder
             // Write updated PrestigeCurrencySpent to ECS BEFORE Refresh() so
             // GetHeldPC() reads the correct post-purchase balance.
             _em.SetComponentData(entity, prestige);
+            TelemetryService.Instance?.RecordShopUpgrade(def.id, svc.GetLevel(def.id), cost, held - cost);
 
             SaveManager.Instance?.SaveLocal();
             _hud?.ShowNotification("✦", Loc.Ui("{0} upgraded to Lv {1}!", def.DisplayName, svc.GetLevel(def.id)));

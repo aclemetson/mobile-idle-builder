@@ -16,6 +16,21 @@ namespace MobileIdleBuilder
         public int[] InputQuantities;
         public float ByproductEntropy;   // entropy paid per craft by escaping byproducts (neutrinos, gamma)
         public float LoopEntropy;        // chem cycles: entropy per craft on a complete cycle loop (StorageLoopIdle)
+
+        /// <summary>
+        /// The recipe info for building <paramref name="b"/>, its craft time divided by that building's own speed
+        /// (<paramref name="getCraftSpeed"/>: its speed level, as <c>BuildingData.ProductionSpeed</c>
+        /// is live). Without it an upgraded crafting building counted as level 1 offline and in the other worlds.
+        /// </summary>
+        public static IdleRecipeInfo For(BuildingSaveData b, Func<int, int, IdleRecipeInfo> getRecipeInfo,
+                                         Func<BuildingSaveData, float> getCraftSpeed)
+        {
+            var info = getRecipeInfo?.Invoke(b.buildingId, b.recipeId) ?? default;
+            if (!info.Valid || getCraftSpeed == null || info.CraftTimeSeconds <= 0f) return info;
+            float speed = getCraftSpeed(b);
+            if (speed > 0f) info.CraftTimeSeconds /= speed;
+            return info;
+        }
     }
 
     /// <summary>
@@ -69,7 +84,7 @@ namespace MobileIdleBuilder
                 if (to >= 0) all[to].Incoming.Add(self);
             }
             public int   OutputItemId = -1;
-            public float OutputRate;         // items/sec (speed + manager scaled; pre idle-collection-rate)
+            public float OutputRate;         // items/sec (speed scaled; pre idle-collection-rate)
             public float CraftsPerSec;       // synthesizers: steady-state crafts/sec (input-limited)
             public bool  Computed;
             public int   OutgoingCount => Outgoing.Count;
@@ -90,13 +105,16 @@ namespace MobileIdleBuilder
             float surplusSaleFraction = 0f,
             Func<int, bool> isFilter = null,
             Func<BuildingSaveData, float> getCollectorRate = null,
-            Func<BuildingSaveData, IEnumerable<(Vector2Int cell, int facing)>> getOutputPorts = null)
+            Func<BuildingSaveData, IEnumerable<(Vector2Int cell, int facing)>> getOutputPorts = null,
+            Func<BuildingSaveData, float> getCraftSpeed = null,
+            IDictionary<BuildingSaveData, float> craftRates = null)
         {
             var snapshot = new IdleCollectionSnapshot { snapshotTimestampUtc = snapshotTimestamp };
             if (grid == null) return snapshot;
 
             // Belt Splitter buildings became belt splits (2026-11-24); an old grid is converted first.
             SplitterMigration.Convert(grid);
+            FilterMigration.Convert(grid);   // the Filter building became a filtered belt split (2026-12-08)
             var buildings = grid.buildings ?? new List<BuildingSaveData>();
             var conveyors = grid.conveyors ?? new List<ConveyorSaveData>();
 
@@ -107,7 +125,7 @@ namespace MobileIdleBuilder
             for (int i = 0; i < n; i++)
             {
                 var bsd  = buildings[i];
-                var info = getRecipeInfo?.Invoke(bsd.buildingId, bsd.recipeId) ?? default;
+                var info = IdleRecipeInfo.For(bsd, getRecipeInfo, getCraftSpeed);
                 nodes[i] = new Node
                 {
                     Bsd         = bsd,
@@ -138,7 +156,7 @@ namespace MobileIdleBuilder
             // Belt splits: where each split sits, and every chain by its first cell (a split's branches are saved
             // as chains starting on the tile beside it).
             var splitMap    = new Dictionary<Vector2Int, BeltSplitData>();
-            foreach (var sd in BeltSplitRules.Parse(grid.splits)) splitMap[new Vector2Int(sd.X, sd.Y)] = sd;
+            foreach (var sd in BeltSplitRules.Parse(grid.splits, grid.splitFilters)) splitMap[new Vector2Int(sd.X, sd.Y)] = sd;
             var chainByHead = new Dictionary<Vector2Int, ConveyorSaveData>();
             foreach (var chain in conveyors)
                 if (chain?.cells != null && chain.cells.Length >= 2)
@@ -148,7 +166,9 @@ namespace MobileIdleBuilder
                 }
 
             // Where one chain's items end up: the building at its tail, shared out at every split on the way.
-            void Route(ConveyorSaveData chain, float weight, List<(int to, float w)> into, int depth, int from = 0)
+            // item: what the chain carries (its producer's product), so a split's filters (Belt Filters) send it
+            // only down the sides that take it; -1 = unknown, every side shares.
+            void Route(ConveyorSaveData chain, float weight, List<(int to, float w)> into, int depth, int from = 0, int item = -1)
             {
                 int len = chain.cells.Length / 2;
                 float w = weight;
@@ -156,6 +176,11 @@ namespace MobileIdleBuilder
                 {
                     var cell = new Vector2Int(chain.cells[c * 2], chain.cells[c * 2 + 1]);
                     if (!splitMap.TryGetValue(cell, out var sp)) continue;
+                    if (item > 0 && sp.HasFilters)
+                    {
+                        sp.Mask = BeltSplitRules.Sides(sp, item);
+                        if (sp.Mask == 0) return;   // no side takes it: it waits on the belt, nothing arrives
+                    }
                     int next = c < len - 1
                         ? DirBetween(cell, new Vector2Int(chain.cells[c * 2 + 2], chain.cells[c * 2 + 3])) : -1;
                     // A side leads on along the chain (next), into a branch chain, or straight into a building that
@@ -176,7 +201,7 @@ namespace MobileIdleBuilder
                         float share = w * BeltSplitRules.ClampWeight(sp.Weight(d)) / total;
                         if (d == next) trunk = share;
                         else if (depth < 16 && chainByHead.TryGetValue(Step(cell, d), out var branch))
-                            Route(branch, share, into, depth + 1);
+                            Route(branch, share, into, depth + 1, 0, item);
                         else if (SideConsumer(d) is { } consumerSide)
                             into.Add((indexOf[consumerSide], share));
                     }
@@ -221,10 +246,11 @@ namespace MobileIdleBuilder
                 int hx = chain.cells[0], hy = chain.cells[1];
                 if (FedBySplit(new Vector2Int(hx, hy))) continue;   // a split's branch: reached through the split
 
-                routed.Clear();
-                Route(chain, 1f, routed, 0);
-
                 var producer = HeadProducer(new Vector2Int(hx, hy));
+                routed.Clear();
+                Route(chain, 1f, routed, 0, 0,
+                      producer != null ? StaticOutputItem(nodes[indexOf[producer]], getOutputItemId) : -1);
+
                 if (producer == null)
                 {
                     // A belt leaving a Filter: remember which side it starts from and where it ends.
@@ -267,7 +293,7 @@ namespace MobileIdleBuilder
                             int from = indexOf[b];
                             if (!fedCells.Add((from, cell))) continue;
                             routed.Clear();
-                            Route(chain, 1f, routed, 0, c);
+                            Route(chain, 1f, routed, 0, c, StaticOutputItem(nodes[from], getOutputItemId));
                             foreach (var (to, w) in routed)
                                 if (to != from) nodes[from].AddEdge(to, w, nodes, from);
                         }
@@ -315,7 +341,8 @@ namespace MobileIdleBuilder
                     // Per building when the caller can (speed level), else the type's base rate.
                     float baseRate = getCollectorRate != null ? getCollectorRate(node.Bsd)
                                                               : getOutputRate(node.Bsd.buildingId);
-                    float rate = baseRate * eff * Mgr(node);
+                    // Switched off in the inspector: it harvests nothing (#827).
+                    float rate = node.Bsd.inputOff ? 0f : baseRate * eff * Mgr(node);
                     node.OutputItemId = itemId;
                     node.OutputRate   = (itemId >= 0 && rate > 0f) ? rate : 0f;
                     node.Computed     = true;
@@ -423,6 +450,11 @@ namespace MobileIdleBuilder
                 });
             }
 
+            // Each fed crafting building's steady-state crafts a second, for WorldPrimer (a world comes back running).
+            if (craftRates != null)
+                foreach (var node in nodes)
+                    if (node.Recipe.Valid && !node.IsSink && node.CraftsPerSec > 0f) craftRates[node.Bsd] = node.CraftsPerSec;
+
             GameLogger.Debug($"[IdleGraph] buildings={n} conveyors={conveyors.Count} chains={snapshot.chains.Count}");
             return snapshot;
         }
@@ -437,7 +469,9 @@ namespace MobileIdleBuilder
         /// <summary>
         /// Every place <paramref name="item"/> ends up after entering Filter or Splitter <paramref name="router"/>,
         /// one entry per belt it is shared over (consumer node, or -1 for inventory). Nothing is added where it
-        /// waits. A Filter picks one side by its rules (with no rules, an old save, its first belt); a Splitter uses all of its belts.
+        /// waits. A Filter's side boxes pick the sides (<see cref="PortFilterRules.Sides"/>; a side with a belt but no
+        /// rule, from an older save, counts as an empty box); several sides share the item evenly, as their belts
+        /// take turns live. With no rules at all (an old save) its first belt takes everything.
         /// </summary>
         private static void ThroughRouters(int router, int item, Node[] nodes,
                                            List<(int filter, int side, int to, float weight)> exits,
@@ -446,14 +480,31 @@ namespace MobileIdleBuilder
             if (depth >= 8) return; // a loop of Filters
 
             var rules = PortFilterRules.Parse(nodes[router].Bsd.portFilters);
-            int side  = rules.Count == 0 ? FirstExitSide(router, exits) : PortFilterRules.Route(rules, item);
-            if (side == PortFilterRules.NoRoute) return;
-            // The belt on that side may split on its way: each of its ends takes its share.
+            int exitSides = 0;
+            foreach (var e in exits) if (e.filter == router && e.side >= 0 && e.side < 4) exitSides |= 1 << e.side;
+            int mask;
+            if (rules.Count == 0)
+            {
+                int first = FirstExitSide(router, exits);
+                mask = first == PortFilterRules.NoRoute ? 0 : 1 << first;
+            }
+            else
+            {
+                var open = new List<int>(4);
+                for (int d = 0; d < 4; d++) if ((exitSides & (1 << d)) != 0) open.Add(d);
+                PortFilterRules.FillEmptySides(rules, open);
+                mask = PortFilterRules.Sides(rules, item) & exitSides;
+            }
+            int sideCount = 0;
+            for (int d = 0; d < 4; d++) if ((mask & (1 << d)) != 0) sideCount++;
+            if (sideCount == 0) return;
+            float perSide = share / sideCount;
+            // The belt on each side may split on its way: each of its ends takes its share.
             foreach (var e in exits)
             {
-                if (e.filter != router || e.side != side) continue;
-                if (e.to >= 0 && nodes[e.to].IsRouter) ThroughRouters(e.to, item, nodes, exits, targets, share * e.weight, depth + 1);
-                else targets.Add((e.to, share * e.weight));
+                if (e.filter != router || e.side < 0 || e.side > 3 || (mask & (1 << e.side)) == 0) continue;
+                if (e.to >= 0 && nodes[e.to].IsRouter) ThroughRouters(e.to, item, nodes, exits, targets, perSide * e.weight, depth + 1);
+                else targets.Add((e.to, perSide * e.weight));
             }
         }
 
@@ -520,7 +571,8 @@ namespace MobileIdleBuilder
             var r = node.Recipe;
             if (!r.Valid || r.OutputItemId < 0) { node.OutputItemId = -1; node.OutputRate = 0f; return; }
 
-            float craftsPerSec = r.CraftTimeSeconds > 0f ? eff / r.CraftTimeSeconds : 0f;
+            // Switched off in the inspector: it crafts nothing (#827).
+            float craftsPerSec = r.CraftTimeSeconds > 0f && !node.Bsd.inputOff ? eff / r.CraftTimeSeconds : 0f;
 
             int inputs = r.InputItemIds?.Length ?? 0;
             for (int k = 0; k < inputs; k++)

@@ -2,14 +2,34 @@ name = "dev-broadcast"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
 
+# Timers: each cron here starts the workflows listed for it in src/timers.js (keep the two in step; a test checks).
+# GitHub's own schedule trigger fires hours late or not at all, so these are the real nightly/20-minute triggers.
+[triggers]
+crons = ["17 8 * * *", "*/20 * * * *"]
+
 [vars]
 GITHUB_REPO = "aclemetson/mobile-idle-builder"
 WORKFLOW_FILE = "dev-broadcast.yml"
 WIPE_WORKFLOW_FILE = "dev-wipe.yml"
 WORKFLOW_REF = "main"
-# Comma-separated Discord role ids allowed to run /broadcast (e.g. the Dev role).
+# Comma-separated Discord role ids allowed to run /broadcast and /wipe (the Developer role). Also the only
+# roles that may run /code against production.
 ALLOWED_ROLE_IDS = "1575351492183982201"
+
+# Redeem codes (/code for staff, /claim for members; docs/runbooks/redeem-codes.md).
+# Roles that may run /code against development and qa (e.g. Moderator). The Developer role always can.
+CODE_STAFF_ROLE_IDS = "1575351492183982201"
+# Channels each command works in (comma-separated; blank = any). /code: the staff channel; /claim: #rewards.
+CODE_CHANNEL_IDS = "1579178188335226911"
+CLAIM_CHANNEL_IDS = "1579180633320718527"
+# Environments /claim looks in for open campaigns (comma-separated): add qa while a closed beta runs.
+CLAIM_ENVS = "production"
 
 # Secrets (never in this file):
 #   npx wrangler secret put DISCORD_PUBLIC_KEY
 #   npx wrangler secret put GITHUB_TOKEN
+#   npx wrangler secret put UGS_PROJECT_ID           (ids kept out of this public repo, like the GitHub secrets)
+#   npx wrangler secret put UGS_ENV_IDS              ({"development":"<id>","qa":"<id>","production":"<id>"})
+#   npx wrangler secret put UGS_REDEEM_KEY_ID        (discord-codes-worker service account, Cloud Save Editor)
+#   npx wrangler secret put UGS_REDEEM_KEY_SECRET
+#   npx wrangler secret put DISCORD_STAFF_WEBHOOK    (optional: audit lines for /code changes)

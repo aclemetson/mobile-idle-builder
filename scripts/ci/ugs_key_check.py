@@ -8,7 +8,9 @@ Accounts (env vars, empty = skipped):
   ci-project      UGS_PROJECT_SERVICE_KEY_ID / UGS_PROJECT_SERVICE_KEY_SECRET   Remote Config Admin (project)
   ci-development  UGS_DEV_SERVICE_KEY_ID / UGS_DEV_SERVICE_KEY_SECRET           Cloud Code Editor (development env)
   ci-symbols      UGS_SYMBOLS_SERVICE_KEY_ID / UGS_SYMBOLS_SERVICE_KEY_SECRET   Observability Symbols Uploader (project)
-Also: UGS_PROJECT_ID, UGS_ENV_ID_DEVELOPMENT, UGS_ENV_ID_PRODUCTION (production checks skip without it).
+  ci-qa           UGS_QA_SERVICE_KEY_ID / UGS_QA_SERVICE_KEY_SECRET             Cloud Code Editor (qa env)
+Also: UGS_PROJECT_ID, UGS_ENV_ID_DEVELOPMENT, UGS_ENV_ID_PRODUCTION (production checks skip without it),
+UGS_ENV_ID_QA (the ci-qa checks skip without it).
 
 --write also PUTs the development Remote Config settings back unchanged, to prove the write permission.
 """
@@ -80,7 +82,7 @@ def check(label, method, url, header, expect, body=None):
 def main():
     write = "--write" in sys.argv
     project = env("UGS_PROJECT_ID")
-    dev, prod = env("UGS_ENV_ID_DEVELOPMENT"), env("UGS_ENV_ID_PRODUCTION")
+    dev, prod, qa = env("UGS_ENV_ID_DEVELOPMENT"), env("UGS_ENV_ID_PRODUCTION"), env("UGS_ENV_ID_QA")
     if not project or not dev:
         print("::error::UGS_PROJECT_ID and UGS_ENV_ID_DEVELOPMENT are required.")
         return 1
@@ -91,10 +93,38 @@ def main():
     cc = lambda e: f"{API}/cloud-code/v1/projects/{project}/environments/{e}/modules"
     symbols = f"{DIAG}/{project}/symbols/token"
 
-    keys = {"PROJECT": auth("PROJECT"), "DEV": auth("DEV"), "SYMBOLS": auth("SYMBOLS")}
+    keys = {"PROJECT": auth("PROJECT"), "DEV": auth("DEV"), "SYMBOLS": auth("SYMBOLS"), "QA": auth("QA")}
     for name, header in keys.items():
         if header is None:
             print(f"::warning::UGS_{name}_SERVICE_KEY_ID / _SECRET not set: its checks are skipped.")
+
+    # Each UGS_ENV_ID_* secret must name the environment it claims to. The project-scoped key reads every
+    # environment, so a swapped id passes its checks and only shows up as an env-scoped key's 403.
+    # Prints environment names only, never ids.
+    # Not every role may list environments (Remote Config Admin can't), so try each key until one can.
+    print("\n== environment ids")
+    names, statuses = None, []
+    for key in ("QA", "DEV", "PROJECT", "SYMBOLS"):
+        if not keys[key]:
+            continue
+        status, data = call("GET", f"{API}/unity/v1/projects/{project}/environments", keys[key])
+        statuses.append(f"{key} {status}")
+        if status == 200:
+            names = {e.get("id"): e.get("name") for e in (data or {}).get("results", [])}
+            break
+    if names is None:
+        print(f"::warning::No key could list environments ({', '.join(statuses)}): environment ids not checked.")
+    else:
+        for secret, want, value in (("UGS_ENV_ID_DEVELOPMENT", "development", dev),
+                                    ("UGS_ENV_ID_PRODUCTION", "production", prod),
+                                    ("UGS_ENV_ID_QA", "qa", qa)):
+            if not value:
+                continue
+            got = names.get(value)
+            ok = got == want
+            results.append(ok)
+            print(f"[{'PASS' if ok else 'FAIL'}] {secret} is environment '{got or 'not in this project'}' "
+                  f"(expected '{want}')")
 
     if keys["PROJECT"]:
         h = keys["PROJECT"]
@@ -102,6 +132,9 @@ def main():
         configs = check("read development Remote Config", "GET", rc(dev), h, ALLOWED)
         if prod:
             check("read production Remote Config", "GET", rc(prod), h, ALLOWED)
+        if qa:
+            # Release QA publishes the qa update prompt with this key; also proves UGS_ENV_ID_QA is a real id.
+            check("read qa Remote Config", "GET", rc(qa), h, ALLOWED)
         check("Cloud Code in development (should not have it)", "GET", cc(dev), h, DENIED)
         if write:
             settings = [c for c in (configs or {}).get("configs", []) if c.get("type") == "settings"]
@@ -129,6 +162,20 @@ def main():
         check("get a symbol upload token", "GET", symbols, h, ALLOWED)
         check("read development Remote Config (must be denied)", "GET", rc(dev), h, DENIED)
         check("list Cloud Code modules in development (must be denied)", "GET", cc(dev), h, DENIED)
+
+    if keys["QA"] and not qa:
+        print("::warning::UGS_ENV_ID_QA not set: the ci-qa checks are skipped.")
+    elif keys["QA"]:
+        h = keys["QA"]
+        print("\n== ci-qa (Cloud Code Editor, qa environment)")
+        check("list Cloud Code modules in qa", "GET", cc(qa), h, ALLOWED)
+        # Remote Config in qa is written with ci-project, so this key has no Remote Config role.
+        check("read qa Remote Config (should not have it)", "GET", rc(qa), h, DENIED)
+        check("list Cloud Code modules in development (must be denied)", "GET", cc(dev), h, DENIED)
+        check("read development Remote Config (must be denied)", "GET", rc(dev), h, DENIED)
+        if prod:
+            check("list Cloud Code modules in production (must be denied)", "GET", cc(prod), h, DENIED)
+            check("read production Remote Config (must be denied)", "GET", rc(prod), h, DENIED)
 
     if not results:
         print("::error::No key was available, so nothing was checked.")

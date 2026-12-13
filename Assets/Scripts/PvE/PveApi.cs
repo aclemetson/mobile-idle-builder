@@ -56,6 +56,11 @@ namespace MobileIdleBuilder
         public static Task<PveClaimResponse> Claim(string week) =>
             Send<PveClaimResponse>("Claim", new Dictionary<string, object> { { "week", week }, { "economy", CrystalWallet.Enabled } });
 
+        /// <summary>Redeem codes (#569): the server checks the code and records it once per account. economy: the server
+        /// pays the crystals into the crystal_ledger (CrystalWallet.Enabled).</summary>
+        public static Task<RedeemCodeResponse> RedeemCode(string code) =>
+            Send<RedeemCodeResponse>("RedeemCode", new Dictionary<string, object> { { "code", code }, { "economy", CrystalWallet.Enabled } });
+
         /// <summary>Account deletion step 1: the server removes the caller from their bracket and deletes all their Cloud Save data.</summary>
         public static Task<PveDeleteResponse> DeleteMyData() =>
             Send<PveDeleteResponse>("DeleteMyData", new Dictionary<string, object>());

@@ -432,6 +432,7 @@ namespace MobileIdleBuilder
             if (this == null) return;
             Rebuild();
             if (!outcome.applied) return;
+            Sfx.PlayInstead(SfxId.TournamentResult, SfxId.Crystals);
             string text = TournamentPanelText.RevealText(outcome.reward, outcome.starsLanded,
                 id => ItemDatabase.GetStatic(id)?.DisplayName ?? id,
                 id => ItemStars.Count(SaveManager.Instance?.Current, id),
@@ -476,6 +477,7 @@ namespace MobileIdleBuilder
                 return;
             }
             _pendingPrestigeHandled = true;
+            Sfx.Play(SfxId.TournamentEnter);
             _hud?.RequestTournamentPrestige();
             _hud?.ShowNotification("🏆", Loc.Ui("Tournament started! You have 24 hours."));
         }

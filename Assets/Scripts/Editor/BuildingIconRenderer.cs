@@ -25,11 +25,8 @@ namespace MobileIdleBuilder.Editor
         public const string OutDir = GameDataImporter.BuildingIconsDir;
 
         /// <summary>True when the building has a model worth rendering (not the placeholder cube).</summary>
-        /// The Molecular Synthesizer's form is shared by eight Chemistry/Biology buildings and is a plain sphere when
-        /// still, so those show their product too.
         public static bool HasModel(BuildingSO b) =>
-            b != null && b.structureKind != BuildingStructureKind.MolecularSynthesizer
-            && (b.structureKind != BuildingStructureKind.None || b.isEntropySink || IsCollector(b));
+            b != null && (b.structureKind != BuildingStructureKind.None || b.isEntropySink || IsCollector(b));
 
         // Field harvesters: placed on fields, drawn as the collector spindle in the field's colour.
         static bool IsCollector(BuildingSO b) =>
@@ -102,7 +99,8 @@ namespace MobileIdleBuilder.Editor
                 preview.AddSingleGO(root);
                 var bounds = Bounds(root);
                 // Glow meshes pad their bounds for billboarding; frame those buildings by footprint instead.
-                if (root.GetComponent<EnergyConstructStructure>() != null || root.GetComponent<CrystalStructure>() != null)
+                if (root.GetComponent<EnergyConstructStructure>() != null || root.GetComponent<CrystalStructure>() != null
+                    || root.GetComponent<BioOrganismStructure>() != null)
                     bounds = new Bounds(root.transform.position + Vector3.up * 0.45f,
                                         new Vector3(Mathf.Max(1, b.footprint.x), 0.9f, Mathf.Max(1, b.footprint.y)));
                 // The game's view: looking down at ~50 degrees, turned 35 degrees.
@@ -159,6 +157,19 @@ namespace MobileIdleBuilder.Editor
                 host.AddComponent<CrystalStructure>().Initialize(Entity.Null, kind, FieldColor(b));
                 return host;
             }
+            if (BioOrganismStructure.Handles(kind))
+            {
+                host.AddComponent<BioOrganismStructure>().Initialize(Entity.Null, kind, FieldColor(b));
+                return host;
+            }
+            if (CrewBuildingStructure.Handles(kind))
+            {
+                // The crew world's Forge glow buildings (2026-12-10): the baked body the game draws, working and lit.
+                var crew = host.AddComponent<CrewBuildingStructure>();
+                if (!crew.Initialize(Entity.Null, kind)) { UnityEngine.Object.DestroyImmediate(host); return null; }
+                crew.Preview(0.5f, true);
+                return host;
+            }
             if (b.isEntropySink)
             {
                 host.transform.localScale = new Vector3(fw - 0.2f, fw - 0.2f, fh - 0.2f);
@@ -171,6 +182,8 @@ namespace MobileIdleBuilder.Editor
                     host.AddComponent<MolecularSynthesizerStructure>().Initialize(Entity.Null); break;
                 case BuildingStructureKind.MaterialsForge:
                     host.AddComponent<MaterialsForgeStructure>().Initialize(Entity.Null); break;
+                case BuildingStructureKind.ScrewDrill:
+                    host.AddComponent<MetalDrillStructure>().Initialize(Entity.Null, FirstField(b)); break;
                 case BuildingStructureKind.ComponentFabricator:
                     host.AddComponent<ComponentFabricatorStructure>().Initialize(Entity.Null); break;
                 default:
@@ -179,6 +192,18 @@ namespace MobileIdleBuilder.Editor
                     return null;
             }
             return host;
+        }
+
+        // The first field the building can stand on (the Metal Harvester's seam colour).
+        static FieldSO FirstField(BuildingSO b)
+        {
+            if (b.compatibleFields != null && b.compatibleFields.Length > 0)
+                foreach (var guid in AssetDatabase.FindAssets("t:FieldSO"))
+                {
+                    var f = AssetDatabase.LoadAssetAtPath<FieldSO>(AssetDatabase.GUIDToAssetPath(guid));
+                    if (f != null && Array.IndexOf(b.compatibleFields, f.fieldType) >= 0) return f;
+                }
+            return null;
         }
 
         // A collector looks like the field it sits on: the colour of the first field type it accepts.

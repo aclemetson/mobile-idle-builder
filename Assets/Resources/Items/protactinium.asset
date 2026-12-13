@@ -32,9 +32,12 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Protactinium (Pa), element number 91 with mass number 231. A fission
-    fragment on the long descent from the heavy actinides back toward iron.
+  codexEntry: A rare radioactive metal with no uses outside research. Geologists
+    use it to date ocean sediments.
   codexUnlocked: 0
-  baseSellValue: 4060
+  baseSellValue: 2960
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

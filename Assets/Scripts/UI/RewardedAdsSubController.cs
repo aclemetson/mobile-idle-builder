@@ -68,8 +68,10 @@ namespace MobileIdleBuilder
             if (_info != null)
             {
                 _info.text = (ads != null && FeatureFlags.AdsEnabled)
-                    ? (testMode
-                        ? Loc.Ui("TEST ADS: no real ads are shown (ads.test_mode). Limited per day.")
+                    ? (ads.IsSimulated
+                        ? Loc.Ui("SIMULATED ADS: a countdown stands in for each ad. Limited per day.")
+                        : testMode
+                        ? Loc.Ui("TEST ADS: no real ads are shown. Limited per day.")
                         : Loc.Ui("Watch a short ad for a bonus. Limited per day."))
                     : Loc.Ui("Free rewards are currently unavailable.");
                 string lockMsg = BoostLock.Message(SaveManager.Instance?.Current, GameClock.UtcNow);
@@ -133,6 +135,12 @@ namespace MobileIdleBuilder
 
             string reward = def.Kind switch
             {
+                AdRewardKind.SurgeRoll when ads != null && ads.SurgePaysMoney =>   // the crew world pays dollars (C9)
+                    Loc.Ui("+${0} ({1}%) or {2} crystals ({3}%)", NumberFormat.Compact(ads.PreviewSurgeAmount()),
+                           100 - Mathf.RoundToInt(AdRewardCalculator.SurgeCrystalChance(SaveManager.Instance?.Current) * 100f), def.CrystalAmount,
+                           Mathf.RoundToInt(AdRewardCalculator.SurgeCrystalChance(SaveManager.Instance?.Current) * 100f)),
+                AdRewardKind.Entropy when ads != null && ads.SurgePaysMoney =>
+                    Loc.Ui("+${0} ({1:0}% of this run's earnings)", NumberFormat.Compact(ads.PreviewSurgeAmount()), def.NetWorthFraction * 100f),
                 AdRewardKind.SurgeRoll when ads != null =>
                     SurgeRowText(ads.PreviewEntropyReward(), def.CrystalAmount,
                                  AdRewardCalculator.SurgeCrystalChance(SaveManager.Instance?.Current)),

@@ -78,6 +78,31 @@ namespace MobileIdleBuilder
             return lines;
         }
 
+        /// <summary>
+        /// The items <paramref name="e"/>'s recipe needs that no building within its reach makes, so the inspector can say
+        /// why a building sits idle (a Bioreactor placed too far from the Tissue Culture making Organs).
+        /// </summary>
+        public static List<int> Unfed(EntityManager em, Entity e)
+        {
+            var missing = new List<int>();
+            foreach (var i in em.GetBuffer<RecipeInputSlot>(e, true))
+                if (!missing.Contains(i.ItemID)) missing.Add(i.ItemID);
+            if (missing.Count == 0) return missing;
+            var area  = AreaOf(em, e);
+            float reach = em.GetComponentData<LivingBuilding>(e).Reach;
+            using var query = em.CreateEntityQuery(ComponentType.ReadOnly<LivingBuilding>(), ComponentType.ReadOnly<GridPosition>(),
+                ComponentType.ReadOnly<RecipeOutputSlot>());
+            using var others = query.ToEntityArray(Allocator.Temp);
+            foreach (var o in others)
+            {
+                if (o == e) continue;
+                var theirs = em.GetBuffer<RecipeOutputSlot>(o, true);
+                if (theirs.Length > 0 && missing.Contains(theirs[0].ItemID) && Reaches(area, reach, AreaOf(em, o)))
+                    missing.Remove(theirs[0].ItemID);
+            }
+            return missing;
+        }
+
         static bool Reaches(RectInt eater, float reach, RectInt food) => reach > 0f && PowerCoverageMath.FootprintWithinRadius(
             eater.xMin, eater.yMin, eater.xMax - 1, eater.yMax - 1, food.xMin, food.yMin, food.xMax - 1, food.yMax - 1, reach);
 

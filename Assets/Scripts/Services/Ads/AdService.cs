@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 
 namespace MobileIdleBuilder
@@ -47,12 +48,14 @@ namespace MobileIdleBuilder
 
         // ── Lifecycle ─────────────────────────────────────────────────────────
 
-        void Start()
+        IEnumerator Start()
         {
+            while (SplashScreenController.LogoPlaying) yield return null;   // SDK init makes the logo video stutter
+
             if (!FeatureFlags.AdsEnabled)
             {
                 GameLogger.Info("[Ads] Disabled by feature flag — provider not initialised.");
-                return;
+                yield break;
             }
             EnsureProvider();
         }
@@ -62,18 +65,19 @@ namespace MobileIdleBuilder
             if (_initStarted) return;
             _initStarted = true;
 
-            _provider = CreateProvider(FeatureFlags.AdsTestMode);
+            _provider = CreateProvider(FeatureFlags.AdsMode);
             _ = InitProviderAsync();
         }
 
         /// <summary>
-        /// Picks the ad provider once, at startup. Test mode (<c>ads.test_mode</c>, dev builds only) never
-        /// touches an ad network. Otherwise a device build with the LevelPlay SDK shows real ads, and the
+        /// Picks the ad provider once, at startup, from <c>ads.mode</c>. Empty and simulated (dev and QA builds only)
+        /// never touch an ad network. Real: a device build with the LevelPlay SDK shows real ads, and the
         /// Editor/CI use the instant mock. Changing the flag takes effect on the next launch.
         /// </summary>
-        internal static IAdProvider CreateProvider(bool testMode)
+        internal static IAdProvider CreateProvider(AdsMode mode)
         {
-            if (testMode) return new TestAdProvider();
+            if (mode == AdsMode.Empty)     return new TestAdProvider();
+            if (mode == AdsMode.Simulated) return new SimulatedAdProvider(FeatureFlags.AdsSimulatedSeconds);
 #if LEVELPLAY_ADS && !UNITY_EDITOR
             return new LevelPlayAdProvider();
 #else
@@ -81,8 +85,11 @@ namespace MobileIdleBuilder
 #endif
         }
 
-        /// <summary>True when ads are fake test ads (no ad network). The UI labels them as test ads.</summary>
-        public bool IsTestMode => _provider is TestAdProvider;
+        /// <summary>True when no ad network is running (empty or simulated ads). The UI labels them as such.</summary>
+        public bool IsTestMode => _provider is TestAdProvider || IsSimulated;
+
+        /// <summary>True when ads are the simulated countdown.</summary>
+        public bool IsSimulated => _provider is SimulatedAdProvider;
 
         /// <summary>
         /// Asks for iOS App Tracking Transparency consent (no-op elsewhere). A seam so tests can see the order.
@@ -102,7 +109,7 @@ namespace MobileIdleBuilder
         /// <summary>
         /// Asks for tracking consent, then starts <paramref name="provider"/> and caches the first ad. Consent is
         /// asked here for every provider, not only inside LevelPlay's init: TestFlight builds run the development
-        /// environment with ads.test_mode on (TestAdProvider), so the prompt never appeared there and could not be
+        /// environment with empty ads (TestAdProvider), so the prompt never appeared there and could not be
         /// checked before release (#176). Asking first also keeps LevelPlay's rule (consent before SDK init); its
         /// own call then returns at once because the status is no longer undetermined.
         /// </summary>
@@ -226,6 +233,40 @@ namespace MobileIdleBuilder
             AdRewardCalculator.CalcEntropyReward(
                 ECSLoadBridge.Instance?.LiveNetWorth ?? SaveManager.Instance?.Current?.lastKnownNetWorth ?? 0f);
 
+        /// <summary>
+        /// C9: in the crew world entropy buys nothing, so the Entropy Surge and the entropy ad pay money there. Owner 2026-12-10: the share
+        /// is of the crew world's own worth, its lifetime money this run, not of the whole net worth (every world's entropy converted at
+        /// <c>crew_prestige_conv</c> paid $10M against a far smaller crew world).
+        /// </summary>
+        public bool SurgePaysMoney => WorldGate.IsCrewWorld(WorldGate.ActiveWorldId());
+
+        /// <summary>The amount the surge's entropy roll would pay now, in the live world's currency (money in the crew world).</summary>
+        public long PreviewSurgeAmount() => SurgePaysMoney ? CrewSurgeMoney(LifetimeMoney()) : PreviewEntropyReward();
+
+        /// <summary>
+        /// The $ the surge pays in the crew world: the surge's net-worth share (10%) of <paramref name="lifetimeMoney"/>, the money the
+        /// crew world has earned this run, rounded up, at least $1.
+        /// </summary>
+        internal static long CrewSurgeMoney(double lifetimeMoney)
+        {
+            // The fraction is a float (0.1f = 0.100000001): round it so 10% of $100,000 is $10,000, not $10,001 after the ceiling.
+            double fraction = Math.Round((double)AdRewardCalculator.Def(AdPlacement.EntropySurge).NetWorthFraction, 6);
+            double share = Math.Max(0d, lifetimeMoney) * fraction;
+            return double.IsNaN(share) ? 1L : Math.Max(1L, (long)Math.Ceiling(Math.Min(share, long.MaxValue / 2d)));
+        }
+
+        /// <summary>The crew world's lifetime money this run: live from ECS, else from the save.</summary>
+        static double LifetimeMoney() =>
+            ECSLoadBridge.Instance?.LiveLifetimeMoney ?? SaveManager.Instance?.Current?.currentRun?.lifetimeMoney ?? 0d;
+
+        /// <summary>Pays crew money into the live wallet, or into the save while ECS is not up (C9).</summary>
+        static void PayMoney(SaveData save, double amount)
+        {
+            var bridge = ECSLoadBridge.Instance;
+            if (bridge != null && bridge.IsLoaded) bridge.AddMoney(amount);
+            else OfflineCollectionService.AddMoney(save, amount);
+        }
+
         // ── Show / grant ──────────────────────────────────────────────────────
 
         /// <summary>
@@ -290,8 +331,8 @@ namespace MobileIdleBuilder
                 return;
             }
 
-            // The surge's entropy is priced now, before the ad, so the player gets the amount the card showed.
-            long quoted = AdRewardCalculator.Def(p).Kind == AdRewardKind.SurgeRoll ? PreviewEntropyReward() : 0;
+            // The surge is priced now, before the ad, so the player gets the amount the card showed (in $ in the crew world).
+            long quoted = AdRewardCalculator.Def(p).Kind == AdRewardKind.SurgeRoll ? PreviewSurgeAmount() : 0;
 
             void OnAdFinished(bool earned)
             {
@@ -316,12 +357,35 @@ namespace MobileIdleBuilder
                 AdRewardCalculator.IncrementWatch(save, p);
                 AdRewardCalculator.RecordWatch(save, p, GameClock.UtcNow);
                 SaveManager.Instance.SaveLocal();
+                Sfx.Play(SfxId.AdBoostOn);   // every ad reward is a power-up; its end sounds via SfxWatchers
                 Finish(onDone, new AdShowResult { Outcome = AdShowOutcome.Granted, Placement = p, Message = message });
             }
 
             // Ad-free (#503): the reward without the ad. Cooldowns and caps still apply.
             if (skipAd) OnAdFinished(true);
-            else        _provider.ShowRewarded(OnAdFinished);
+            else        ShowMuted(_provider, OnAdFinished);
+        }
+
+        /// <summary>
+        /// Shows an ad with the game's own sound off, from the tap until the ad closes or fails. iOS draws the ad over
+        /// the game, and the SDK's pause stops the game loop but not the music.
+        /// </summary>
+        internal static void ShowMuted(IAdProvider provider, Action<bool> onClosed)
+        {
+            AudioListener.pause = true;
+            try
+            {
+                provider.ShowRewarded(earned =>
+                {
+                    AudioListener.pause = false;   // before the callback: the reward plays a sound
+                    onClosed(earned);
+                });
+            }
+            catch
+            {
+                AudioListener.pause = false;
+                throw;
+            }
         }
 
         /// <summary>
@@ -336,6 +400,13 @@ namespace MobileIdleBuilder
             {
                 case AdRewardKind.Entropy:
                 {
+                    if (SurgePaysMoney)
+                    {
+                        long dollars = PreviewSurgeAmount();
+                        PayMoney(save, dollars);
+                        message = Loc.Ui("+${0:N0}", dollars);
+                        return true;
+                    }
                     long amount = PreviewEntropyReward();
                     save.currentRun.baseCurrency += amount;
                     ApplyEntropyToECS(amount);
@@ -348,6 +419,13 @@ namespace MobileIdleBuilder
                     {
                         CrystalWallet.Credit(save, CrystalSource.AdSurge, "", def.CrystalAmount);
                         message = Loc.Ui("+{0} crystals", def.CrystalAmount);
+                        return true;
+                    }
+                    if (SurgePaysMoney)
+                    {
+                        long dollars = quotedEntropy;   // already in $: PreviewSurgeAmount priced it in the crew world
+                        PayMoney(save, dollars);
+                        message = Loc.Ui("+${0:N0}", dollars);
                         return true;
                     }
                     save.currentRun.baseCurrency += quotedEntropy;
@@ -435,6 +513,7 @@ namespace MobileIdleBuilder
             if (bridge != null && bridge.IsLoaded)
             {
                 ApplyEntropyToECS(result.EntropyEarned);
+                bridge.AddMoney(result.MoneyEarned, result.LifetimeExtra);   // crew world (C9); lifetime counts gross (C10b)
                 bridge.AddInventoryItems(result.ItemsEarned);
                 return OfflineCollectionService.CreditDemonDeliveries(save, result, source);
             }

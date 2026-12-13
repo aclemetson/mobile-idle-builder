@@ -57,6 +57,20 @@ namespace MobileIdleBuilder.Tests
                 Events.Find(e => e.name == name).p;
         }
 
+        [Test]
+        public void IsCancelledRead_OnlyWhenEveryFaultIsAnAbortedRead()
+        {
+            var aborted = new System.IO.IOException("Win32 IO returned 995.", unchecked((int)0x80070000) | 995);
+            var denied  = new System.IO.IOException("Win32 IO returned 5.", unchecked((int)0x80070000) | 5);
+            var network = new System.Net.WebException("upload failed");
+
+            Assert.IsTrue(TelemetryService.IsCancelledRead(new System.AggregateException(aborted)));
+            Assert.IsFalse(TelemetryService.IsCancelledRead(new System.AggregateException(denied)));
+            Assert.IsFalse(TelemetryService.IsCancelledRead(new System.AggregateException(network)));
+            Assert.IsFalse(TelemetryService.IsCancelledRead(new System.AggregateException(aborted, network)),
+                "A real failure alongside a cancelled read must still be reported");
+        }
+
         // Unity's lifecycle callbacks are private by convention; drive them the way the engine would.
         static void InvokePrivate(object target, string method, params object[] args) =>
             target.GetType()
@@ -262,6 +276,59 @@ namespace MobileIdleBuilder.Tests
             Assert.IsNotNull(p);
             Assert.AreEqual(7, p["tier"]);
             Assert.AreEqual("p", p["collection_phase"]);
+        }
+
+        [Test]
+        public void ResearchAndTier_CarryTheRunClock()
+        {
+            var sink = new RecordingSink();
+            _svc.StartForTesting(sink, phase: "p", playerId: "u");
+            _svc.RecordResearch("recombination_i");
+            _svc.RecordTier(2);
+
+            foreach (var name in new[] { "research_completed", "tier_reached" })
+            {
+                var p = sink.First(name);
+                Assert.AreEqual(1L, p["run_count"], $"{name}: first run, no save");
+                Assert.IsInstanceOf<long>(p["playtime_run_sec"], name);
+            }
+        }
+
+        [Test]
+        public void RecordWallReached_And_WorldUnlocked_EmitTheirEvents()
+        {
+            var sink = new RecordingSink();
+            _svc.StartForTesting(sink, phase: "p", playerId: "u");
+            _svc.RecordWallReached("hydrogen_cyanide");
+            _svc.RecordWorldUnlocked("world_chemistry");
+
+            var wall = sink.First("wall_reached");
+            Assert.AreEqual("hydrogen_cyanide", wall["research_id"]);
+            Assert.IsInstanceOf<double>(wall["networth"]);
+            Assert.AreEqual(1L, wall["run_count"]);
+            Assert.IsTrue(wall.ContainsKey("playtime_run_sec"));
+            Assert.AreEqual("u", wall["player_id"]);
+
+            var world = sink.First("world_unlocked");
+            Assert.AreEqual("world_chemistry", world["world_id"]);
+            Assert.IsInstanceOf<long>(world["playtime_total_sec"]);
+            Assert.AreEqual(1L, world["run_count"]);
+        }
+
+        [Test]
+        public void RunPlaytime_CountsFromThePrestigeStamp_AcrossSessions()
+        {
+            var save = new SaveData { playtimeSec = 500 };
+            Assert.AreEqual(500L, RunPlaytime.Seconds(save, 7), "first run: the whole lifetime");
+
+            save.prestigeCount = 2;
+            Assert.AreEqual(7L, RunPlaytime.Seconds(save, 7), "a run from before the stamp: this session");
+
+            PrestigeRunReset.ResetRun(save, 0);
+            Assert.AreEqual(500L, save.currentRun.playtimeStartSec);
+            save.playtimeSec = 1250;
+            Assert.AreEqual(750L, RunPlaytime.Seconds(save, 7));
+            Assert.AreEqual(3L, RunPlaytime.Seconds(null, 3));
         }
 
         [Test]
@@ -539,6 +606,18 @@ namespace MobileIdleBuilder.Tests
             var p = sink.First("feedback_opened");
             Assert.IsNotNull(p);
             Assert.AreEqual("settings_discord", p["source"]);
+        }
+
+        [Test]
+        public void RecordManagersRefunded_EmitsTheAmount()
+        {
+            var sink = new RecordingSink();
+            _svc.StartForTesting(sink, phase: "p", playerId: "u");
+            _svc.RecordManagersRefunded(1395);
+
+            var p = sink.First("managers_refunded");
+            Assert.IsNotNull(p);
+            Assert.AreEqual(1395L, p["refund_amount"]);
         }
 
         [Test]

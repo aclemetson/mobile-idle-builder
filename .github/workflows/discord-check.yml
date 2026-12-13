@@ -1,7 +1,7 @@
 name: Discord Check
 
 # Validates the live Discord server and the repo's Discord secrets/variables (#533):
-#   1. scripts/discord unit tests
+#   1. scripts/discord unit tests, and the Worker's node tests (/broadcast, /wipe, /code, /claim)
 #   2. validate_server.py: settings, roles, channels, forums, bot overrides, webhook targets (read-only)
 #   3. forum_sync.py dry run: the bot can read the forums and would do the right thing
 # Add the label `discord-post-test` to the PR to also post one test message per webhook.
@@ -54,13 +54,20 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # The Worker's /code tests compare against the game's redeem rules and cosmetic catalogue.
           sparse-checkout: |
             scripts
             docs
+            Assets/Scripts/Services
+            Assets/Scripts/PvE
           persist-credentials: false
 
       - name: Unit tests
         run: python3 -m unittest scripts/discord/test_discord.py
+
+      - name: Worker tests
+        working-directory: scripts/discord/broadcast-worker
+        run: node --test test/*.mjs
 
       - name: Validate the server
         run: |

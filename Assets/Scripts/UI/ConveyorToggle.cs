@@ -33,7 +33,7 @@ namespace MobileIdleBuilder
         /// <summary>
         /// Belts are open to the player. Only the main (Physics) tutorial hides the button, until its first belt
         /// step, so a new player is not shown a tool before it is explained. World tutorials (Chemistry,
-        /// Metallurgy) come after it, so the button stays.
+        /// Engineering) come after it, so the button stays.
         /// </summary>
         public static bool BeltsUnlocked(bool tutorialActive, bool mainFlow, int stepIndex, int firstBeltStep) =>
             !tutorialActive || !mainFlow || firstBeltStep < 0 || stepIndex >= firstBeltStep;

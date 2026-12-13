@@ -36,7 +36,7 @@ namespace MobileIdleBuilder
             (BuildingStructureKind.SaltCubes, "Compound\nSynthesizer", 0f, 6f, "sulfuric_acid"),
             (BuildingStructureKind.Honeycomb, "Catalytic\nReactor", 5f, 6f, "methanol"),
             (BuildingStructureKind.CarbonRing, "Organic\nSynthesizer", 0f, 4f, "glycine"),
-            (BuildingStructureKind.Storage, "Storage", 5f, 4f, ""),
+            (BuildingStructureKind.Storage, "Cycle\nFilter", 5f, 4f, ""),
             (BuildingStructureKind.Calorimeter, "Calorimeter", 2.5f, 4.5f, ""),
         };
 
@@ -45,6 +45,7 @@ namespace MobileIdleBuilder
         {
             (BuildingStructureKind.Harvester, "Harvester", 1, 1),
             (BuildingStructureKind.NucleonHarvester, "Nucleon\nHarvester", 2, 1),
+            (BuildingStructureKind.DeuteriumExtractor, "Deuterium\nExtractor", 2, 3),
             (BuildingStructureKind.StrongForceCombiner, "Strong Force\nCombiner", 2, 1),
             (BuildingStructureKind.BasicGenerator, "Basic\nGenerator", 1, 1),
             (BuildingStructureKind.PowerRelay, "Power Relay", 1, 2),
@@ -77,7 +78,8 @@ namespace MobileIdleBuilder
             var demon = _room.Host("Maxwell's Demon", DemonCentre, BuildingVisualizer.BaseColorFor(BuildingStructureKind.None, true), 3f);
             demon.transform.localScale = Vector3.one * 2.95f;   // 3x3 with the game's gap
             _demon = demon.AddComponent<EntropySinkStructure>();
-            _demon.Initialize(Entity.Null);
+            var belts = FindAnyObjectByType<ConveyorVisualizer>();
+            _demon.Initialize(Entity.Null, belts != null ? belts.GetFlowMaterial() : null, previewFeeds: true);
         }
 
         // ── Scene pieces ──────────────────────────────────────────────────────

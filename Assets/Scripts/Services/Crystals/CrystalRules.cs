@@ -22,6 +22,16 @@ namespace MobileIdleBuilder
         /// <summary>Private custom item with one key per redeemed store order, project-wide (<see cref="OrderKey"/>).</summary>
         public const string OrdersId = "crystal_orders";
 
+        /// <summary>The receipt store name of a simulated pack purchase (iap.mode, dev and QA builds).</summary>
+        public const string SimulatedStoreName = "Simulated";
+
+        /// <summary>
+        /// Whether the server pays simulated packs in this UGS environment. A list of test environments, not "anything
+        /// but production": a simulated purchase has no receipt to check, so an unknown environment must refuse it.
+        /// </summary>
+        public static bool AllowsSimulated(string environmentName) =>
+            environmentName == "development" || environmentName == "qa";
+
         /// <summary>Spends <paramref name="price"/> from the ledger balance; false (nothing changed) when it's short.</summary>
         public static bool TrySpend(CrystalLedger ledger, long price)
         {

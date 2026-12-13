@@ -28,14 +28,17 @@ MonoBehaviour:
   track: 0
   requiredUpgrades:
   - upgradeId: growth_media
-    level: 4
+    level: 6
   - upgradeId: entropy_echo
-    level: 2
+    level: 3
   costBaseCurrency: 400000000
   costPrestigeCurrency: 0
+  moneyCost: 0
   durationSeconds: 1800
   fieldCooldownMult: 1
   effects: []
+  deliveries: []
+  introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: 88e0fca711b528940814ceaa6e48087a, type: 2}
   unlocksRecipes:

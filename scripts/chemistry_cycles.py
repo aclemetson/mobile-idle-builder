@@ -295,6 +295,9 @@ for rid, pay in loop_pay.items():
 
 cycles_json = [{k: v for k, v in c.items() if k != "follows"} for c in CYCLES]
 if '\n  "cycles": [' in g.text:
+    # Keep cycles other scripts own (the Lime Cycle, scripts/chemistry_salts.py), after these.
+    ours = {c["id"] for c in CYCLES}
+    cycles_json += [c for c in json.loads(g.text)["cycles"] if c["id"] not in ours]
     s, e = g._section("cycles")
     g.text = g.text[:s] + "[\n" + ",\n".join(fmt_obj(c) for c in cycles_json) + "\n  ]" + g.text[e + 1:]
 else:

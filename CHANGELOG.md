@@ -72,6 +72,7 @@ Building and belt editing that works with fingers, a startup that keeps your acc
 - **iOS**: app privacy manifest, and the build fails if the ad-privacy entries are missing (#701).
 - **QA lane**: a QA build variant and workflow, off until its setup is done (#703). QA and production builds compile again (#708).
 - **Tester tools**: Discord `/wipe` resets internal testers' progress at a set time (#708); game speed and prestige snapshots in the dev console (#699). `time button on` adds a clock button that switches 20x speed on and off. A prestige test plan page lists every run that breaks a wall.
+- **App icon**: a new icon in the game's energy look, three quarks in red, green and blue colour charge fusing into a proton, with Android adaptive layers; new store icon and feature graphic, and a workflow that uploads them to the Google Play listing.
 
 ### Chemistry (December 2026)
 - **Crystal buildings**: all 12 Chemistry buildings are growing crystals that form what they make, with new Builder icons (#727).

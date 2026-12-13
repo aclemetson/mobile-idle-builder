@@ -1,6 +1,6 @@
 # Feature: In-app account deletion
 
-**Status:** built on `feat/account-deletion` (2026-11-27); on-device check pending.
+**Status:** on develop (#731); device check pending.
 **Size:** M (one PR: client button + one Cloud Code endpoint + docs).
 **Required reading:** `architecture.md`, `save-system.md`, `ui-toolkit.md`. Support runbook:
 `docs/runbooks/player-support.md`.

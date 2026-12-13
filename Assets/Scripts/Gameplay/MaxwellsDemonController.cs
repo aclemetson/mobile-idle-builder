@@ -711,7 +711,7 @@ namespace MobileIdleBuilder
             progress.BaseCurrency += earned;
             _progressQuery.SetSingleton(progress);
 
-            InventoryPopupController.Notify("entropy", (int)earned);
+            InventoryPopupController.NotifyEntropy(earned);
             OnItemsDeposited?.Invoke();
             RefreshInventory();
         }
@@ -753,7 +753,7 @@ namespace MobileIdleBuilder
             progress.BaseCurrency += totalEarned;
             _progressQuery.SetSingleton(progress);
 
-            InventoryPopupController.Notify("entropy", (int)totalEarned);
+            InventoryPopupController.NotifyEntropy(totalEarned);
             OnItemsDeposited?.Invoke();
             RefreshInventory();
         }

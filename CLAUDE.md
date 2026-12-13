@@ -19,12 +19,20 @@ Project rules for AI coding agents (Claude Code loads this file automatically). 
 - All work merges into `develop` only via a release branch (e.g., `release/0.3`) through a PR — never commit directly to `develop` or `main`
 - After running tests and committing on a feature branch, open a PR targeting the correct release branch (confirm the target before creating)
 - CI runs PR Tests on every PR into develop, main, `release/**` and `integration/**` (see `docs/runbooks/ci-setup.md`); still run the test suite locally before every PR
+- The Unity splash screen never ships: `m_ShowUnitySplashScreen` and `m_ShowUnitySplashLogo` stay 0 in `ProjectSettings/ProjectSettings.asset` (`NoUnitySplashTests` fails CI otherwise, and the `NoUnitySplash` build hook turns it off). Before every merge, including integration -> release, check both are 0 on the source branch; never commit a ProjectSettings diff that turns them back on
+- For a PR into `release/**` that changes the game, rewrite `docs/what-to-test.md` (what testers should try; sent to TestFlight, Play testing and Discord) and, if players will notice, `docs/whats-new.md` (the in-game card). Leave out features that are switched off on phones
 - For a PR into `develop`, review `docs/store/store-listing.md` (and the privacy declarations) against the release and fill in the template's "Store listing" section; for other targets delete that section
 
 ## Testing
-- Always run the full Unity test suite (`scripts/test-local.ps1`) before committing
+- Always run the full Unity test suite before committing: `scripts/test-local.ps1 -TestPlatform editmode` and `scripts/test-local.ps1 -TestPlatform playmode`
 - Fix any tests that break as a result of your changes, including previously-passing regression tests
-- Use the `commit-unity` skill for the full test → commit → push → PR workflow
+- Use the `commit-unity` skill, if installed (it lives outside this repo), for the full test → commit → push → PR workflow
+
+## Media Stays Local
+- Only what the game ships lives in the repo, under `Assets/` (and `Packages/`). Concept renders, store/social images, video, audio, Blender files, spreadsheets and other media made anywhere else stay on the machine that made them (proprietary work in progress, and repo size)
+- `.gitignore` ignores media extensions outside `Assets/`, and every `renders/`, `out/` and `local/` folder; `scripts/ci/check_media.py` fails the PR if one is tracked anyway. Never `git add -f` media
+- Content tools commit their code and templates only; their content (post text, video scripts, footage) goes in the tool's `local/` folder
+- Docs link published copies (the studio press kit on clemteksoftworks.com) instead of repo files
 
 ## Unity Project Conventions
 - Always verify MonoBehaviour subclasses call `base.Awake()` when overriding Awake (recurring source of bugs)

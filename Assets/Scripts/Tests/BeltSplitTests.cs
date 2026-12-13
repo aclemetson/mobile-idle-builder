@@ -226,6 +226,48 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(3f, snap.chains.Single().itemsPerSecond, 1e-4f, "the whole flow, as before");
         }
 
+        // ── Belt Filters (2026-12-08) ────────────────────────────────────────
+
+        [Test]
+        public void Sides_NamedItemTakesItsSides_OthersTakeTheEmptyBoxes_AllNamedWaits()
+        {
+            const int Neon = 10, Carbon = 6, Oxygen = 8;
+            int mask = (1 << N) | (1 << E) | (1 << S);
+            // North = Neon, East = Neon, South = anything.
+            Assert.AreEqual((1 << N) | (1 << E), BeltSplitRules.Sides(mask, Neon, Neon, 0, 0, Neon), "both Neon sides share it");
+            Assert.AreEqual(1 << S, BeltSplitRules.Sides(mask, Neon, Neon, 0, 0, Carbon), "the rest take the empty box");
+            Assert.AreEqual(0, BeltSplitRules.Sides(mask, Neon, Oxygen, Oxygen, 0, Carbon), "every side names something else: it waits");
+            Assert.AreEqual(mask, BeltSplitRules.Sides(mask, 0, 0, 0, 0, Carbon), "no filters: every side");
+            Assert.AreEqual(1 << N, BeltSplitRules.Sides(1 << N, 0, 0, 0, Carbon, Carbon), "a filter off the outputs is ignored");
+        }
+
+        [Test]
+        public void Filters_SaveAndLoad_OnlySplitsThatHaveThem()
+        {
+            var list = new List<BeltSplitData>
+            {
+                new BeltSplitData { X = 3, Y = 4, Mask = 0b0101, W0 = 1, W2 = 1, F0 = 10 },
+                new BeltSplitData { X = 5, Y = 1, Mask = 0b0011, W0 = 1, W1 = 1 },
+            };
+            var flat    = BeltSplitRules.Flatten(list);
+            var filters = BeltSplitRules.FlattenFilters(list);
+            Assert.AreEqual(BeltSplitRules.FilterStride, filters.Length, "only the split with a filter is written");
+            var back = BeltSplitRules.Parse(flat, filters);
+            Assert.AreEqual(10, back[0].F0);
+            Assert.IsFalse(back[1].HasFilters);
+            Assert.IsFalse(BeltSplitRules.Parse(flat, null)[0].HasFilters, "older saves: no filters");
+            Assert.IsNull(BeltSplitRules.FlattenFilters(new List<BeltSplitData> { list[1] }));
+        }
+
+        [Test]
+        public void SideBoxText_NoEmptyBox_OnlyWhenEveryOutputNamesAnItem()
+        {
+            int mask = (1 << N) | (1 << E);
+            Assert.IsTrue(SideBoxText.NoEmptyBox(mask, new[] { 10, 6, 0, 0 }));
+            Assert.IsFalse(SideBoxText.NoEmptyBox(mask, new[] { 10, 0, 0, 0 }));
+            Assert.IsFalse(SideBoxText.NoEmptyBox(0, new[] { 10, 6, 0, 0 }), "no outputs");
+        }
+
         // ── The card ──────────────────────────────────────────────────────────
 
         [Test]

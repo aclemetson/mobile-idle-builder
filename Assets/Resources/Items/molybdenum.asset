@@ -32,9 +32,12 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Molybdenum (Mo), element number 42 with mass number 98. A fission fragment
-    on the long descent from the heavy actinides back toward iron.
+  codexEntry: A metal with a very high melting point. It hardens steel for tools
+    and armour, and molybdenum-99 supplies the technetium used in hospitals.
   codexUnlocked: 0
-  baseSellValue: 174000
+  baseSellValue: 57300
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

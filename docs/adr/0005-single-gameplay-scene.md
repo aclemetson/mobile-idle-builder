@@ -8,7 +8,7 @@ The original flow had a MainMenu scene with Play, Shop, Settings, Achievements a
 
 ## Decision
 
-- Boot is `SplashScene` (auth, cloud-save reconciliation, maintenance and update checks), then a `LoadingScreen` overlay, then `GameScene`, where the player stays.
+- Boot is `SplashScene` (company logo), then the `LoadingScreen` title screen (maintenance and update checks, loading), then `GameScene`, where the player stays.
 - Every menu (shop, settings, research, prestige, achievements, worlds, statistics) is a panel in one UI Toolkit document, `Assets/UI/GameHUD.uxml`. It's driven by `HUDController` and per-panel sub-controllers on the same GameObject.
 - Switching sites or worlds swaps grid state inside the scene instead of loading a new one. Prestige is the one deliberate exception: it reloads `GameScene` so the run restarts from a clean state.
 

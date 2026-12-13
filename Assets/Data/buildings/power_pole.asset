@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04844973bb4ba9148b9400a4801a7cf7, type: 3}
+  m_Name: power_pole
+  m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.BuildingSO
+  id: power_pole
+  displayName: Power Pole
+  description: Carries power from a plant across the site. Buildings inside a pole
+    or plant on the network get power.
+  icon: {fileID: 21300000, guid: db2eb8da63f96004a971c174d5f454e8, type: 3}
+  prefab: {fileID: 0}
+  buildingId: 48
+  tier: 1
+  category: 0
+  isObsoleteable: 0
+  obsoleteCondition: 
+  obsoletedByResearch: 
+  requiresPower: 0
+  isPowerSource: 1
+  basePowerCostEV: 0
+  powerCostIsDynamic: 0
+  baseOutputEV: 0
+  influenceRadiusTiles: 5
+  linkRadiusTiles: 6
+  reachTiles: 0
+  atpPerCraft: 0
+  isSpring: 0
+  streamFlow: 0
+  flowDraw: 0
+  isPlacedSink: 0
+  baseOutputRate: 0
+  supportedRecipes: []
+  inputSlotCount: 0
+  inputSlotLabels: []
+  isEntropySink: 0
+  isItemFilter: 0
+  isStorage: 0
+  assignableOutputs: 0
+  recipeModeLabels: []
+  recipeModePrefixes: []
+  footprint: {x: 1, y: 1}
+  structureKind: 49
+  ports: []
+  placementRule: 0
+  compatibleAdjacentCategories: 
+  compatibleFields: []
+  fieldLayout: []
+  world: world_engineering
+  entropyCost: 0
+  moneyCost: 300
+  crewRole: 
+  baseOnly: 0
+  onePerWorld: 0
+  baseMaxOutputItems: 0
+  baseMaxInputItemsPerSlot: 0
+  upgradeLevels: []
+  storageUpgradeLevels: []
+  inputUpgradeLevels: []
+  stackCap: 0
+  stackEffect: 0
+  stackEfficiencyLevels: []
+  hasSpecialUpgrade: 0
+  specialUpgrade: {fileID: 0}
+  requiredResearch: {fileID: 0}
+  availableFromStart: 1
+  tutorialNote: 'C6a: a power relay for the crew world: makes no eV itself, links
+    to plants and other poles and covers buildings in its radius.'
+  collectsDecayParticles: 0
+  decayCollectionRate: 0
+  codexEntry: A leaning pole with a bundle of wire and a lot of optimism.

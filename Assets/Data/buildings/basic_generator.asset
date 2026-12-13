@@ -53,8 +53,13 @@ MonoBehaviour:
   placementRule: 0
   compatibleAdjacentCategories: 
   compatibleFields: []
+  fieldLayout: []
   world: world_physics
   entropyCost: 150
+  moneyCost: 0
+  crewRole: 
+  baseOnly: 0
+  onePerWorld: 0
   baseMaxOutputItems: 0
   baseMaxInputItemsPerSlot: 0
   upgradeLevels:
@@ -62,28 +67,31 @@ MonoBehaviour:
     outputRate: 0
     powerCostEV: 0
     outputEV: 100
-    influenceRadiusTiles: 3
-    linkRadiusTiles: 5
+    influenceRadiusTiles: 0
+    linkRadiusTiles: 0
     costBaseCurrency: 400
     costPrestigeCurrency: 0
   - level: 3
     outputRate: 0
     powerCostEV: 0
     outputEV: 200
-    influenceRadiusTiles: 4
-    linkRadiusTiles: 6
+    influenceRadiusTiles: 0
+    linkRadiusTiles: 0
     costBaseCurrency: 1600
     costPrestigeCurrency: 0
   - level: 4
     outputRate: 0
     powerCostEV: 0
     outputEV: 400
-    influenceRadiusTiles: 5
-    linkRadiusTiles: 7
+    influenceRadiusTiles: 0
+    linkRadiusTiles: 0
     costBaseCurrency: 6000
     costPrestigeCurrency: 0
   storageUpgradeLevels: []
   inputUpgradeLevels: []
+  stackCap: 0
+  stackEffect: 0
+  stackEfficiencyLevels: []
   hasSpecialUpgrade: 0
   specialUpgrade: {fileID: 0}
   requiredResearch: {fileID: 0}

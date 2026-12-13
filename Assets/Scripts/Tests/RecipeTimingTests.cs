@@ -101,9 +101,9 @@ namespace MobileIdleBuilder.Tests
         // ── Tier 4 — Materials craft times ───────────────────────────────────
 
         [Test]
-        public void Steel_CraftTime_Is300s()
+        public void Steel_CraftTime_Is150s()
         {
-            Assert.AreEqual(300f, RequireRecipe("steel").base_craft_time, 0.001f);
+            Assert.AreEqual(150f, RequireRecipe("steel").base_craft_time, 0.001f);
         }
 
         // ── Tier 5 — Component craft times ───────────────────────────────────

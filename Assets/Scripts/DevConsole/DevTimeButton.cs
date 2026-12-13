@@ -8,7 +8,8 @@ namespace MobileIdleBuilder.Dev
     /// The dev console's <c>time button on</c>: a round clock button left of the Entropy Surge icon that switches
     /// the game between 20x and normal speed. Green while the game is sped up (also by a typed <c>time x</c>),
     /// blue otherwise. Lives on the persistent dev console object and puts the button back after every HUD reload
-    /// (prestige). The choice to show it is kept across app restarts; the speed is not.
+    /// (prestige). The choice to show it is kept across app restarts; the speed is not. Hidden while a menu or the
+    /// building inspector is open (<see cref="HUDController.MenuOpen"/>), as the Surge icon is.
     /// </summary>
     public sealed class DevTimeButton : MonoBehaviour
     {
@@ -18,9 +19,10 @@ namespace MobileIdleBuilder.Dev
         const string PrefKey       = "dev_time_button";
         const float  RetrySeconds  = 0.5f;
 
-        Button    _button;
-        GlyphIcon _icon;
-        float     _nextTry;
+        Button        _button;
+        GlyphIcon     _icon;
+        HUDController _hud;
+        float         _nextTry;
 
         public static bool Shown
         {
@@ -50,11 +52,15 @@ namespace MobileIdleBuilder.Dev
             {
                 if (Time.unscaledTime < _nextTry) return;
                 _nextTry = Time.unscaledTime + RetrySeconds;
-                var hud = FindAnyObjectByType<HUDController>();
-                var doc = hud != null ? hud.GetComponent<UIDocument>() : null;
+                _hud = FindAnyObjectByType<HUDController>();
+                var doc = _hud != null ? _hud.GetComponent<UIDocument>() : null;
                 Remove();
                 if (!Attach(doc != null ? doc.rootVisualElement : null)) return;
             }
+
+            // Like the Surge icon beside it: hidden while a menu or the building inspector is open, whose header
+            // it covered at 15% down the right edge. It comes straight back when the menu closes.
+            HUDController.SetElementVisible(_button, _hud == null || !_hud.MenuOpen);
 
             bool on = DevTimeScale.Requested > 1f;
             if (_button.ClassListContains(OnClass) == on) return;

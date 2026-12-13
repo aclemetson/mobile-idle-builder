@@ -54,6 +54,13 @@ namespace MobileIdleBuilder.Tests
             return so;
         }
 
+        private static BuildingSO PlainMast()
+        {
+            var so = PlainBuilding();
+            so.footprint = new Vector2Int(1, 2); // the Power Relay's shape (#909)
+            return so;
+        }
+
         private static FieldSO FieldForSale(int groupSize)
         {
             var so = ScriptableObject.CreateInstance<FieldSO>();
@@ -157,6 +164,58 @@ namespace MobileIdleBuilder.Tests
 
             _ctl.Rotate();
             Assert.AreEqual(0, _ctl.CurrentRotation, "Rotating a non-rotatable building must leave rotation at 0");
+        }
+
+        // ── Plain non-square building (Power Relay, #909): turns, never flips ──
+
+        [Test]
+        public void BeginPlacement_PlainNonSquareBuilding_IsRotatableNotFlippable()
+        {
+            _ctl.BeginPlacement(new BuildingPlacementController.BuildingEntry { building = PlainMast() });
+
+            Assert.IsTrue(_ctl.CanRotate, "A port-less 1x2 building must offer rotation (its footprint turns)");
+            Assert.IsFalse(_ctl.CanFlip,  "A building with no ports must not be flippable");
+        }
+
+        [Test]
+        public void Rotate_PlainNonSquareBuilding_TogglesBetweenTwoOrientations()
+        {
+            _ctl.BeginPlacement(new BuildingPlacementController.BuildingEntry { building = PlainMast() });
+
+            _ctl.Rotate();
+            Assert.AreEqual(1, _ctl.CurrentRotation, "First turn lays the mast on its side");
+            _ctl.Rotate();
+            Assert.AreEqual(0, _ctl.CurrentRotation, "Second turn stands it back up (only two distinct footprints)");
+        }
+
+        // ── Build mode stays on between placements ───────────────────────────
+
+        [Test]
+        public void KeepsBuilding_WhileTheNextOneIsAffordable()
+        {
+            Assert.IsTrue(BuildingPlacementController.KeepsBuilding(false, 100, 100));
+            Assert.IsTrue(BuildingPlacementController.KeepsBuilding(false, 0, 0), "a free harvester");
+            Assert.IsFalse(BuildingPlacementController.KeepsBuilding(false, 99, 100), "can't pay for another");
+            Assert.IsFalse(BuildingPlacementController.KeepsBuilding(true, 1000, 100), "the tutorial places one at a time");
+        }
+
+        // ── Moving a harvester with its field ────────────────────────────────
+
+        [Test]
+        public void FootprintCellsOf_ListsXThenY_SoCarriedFieldsKeepTheirOrder()
+        {
+            CollectionAssert.AreEqual(new[] { new Vector2Int(2, 5), new Vector2Int(3, 5) },
+                BuildingPlacementController.FootprintCellsOf(new Vector2Int(2, 5), new Vector2Int(2, 1)), "a Nucleon Harvester side by side");
+            CollectionAssert.AreEqual(new[] { new Vector2Int(2, 5), new Vector2Int(2, 6) },
+                BuildingPlacementController.FootprintCellsOf(new Vector2Int(2, 5), new Vector2Int(1, 2)), "turned upright");
+        }
+
+        [Test]
+        public void CanCarryFields_IsFalseWithoutAPlacedBuilding()
+        {
+            Assert.IsFalse(_ctl.CanCarryFields(Unity.Entities.Entity.Null, out var name));
+            Assert.IsNull(name);
+            Assert.IsFalse(_ctl.IsCarryingFields);
         }
 
         // ── Not placing: CanRotate guards against null pending ────────────────

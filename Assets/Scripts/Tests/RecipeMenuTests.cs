@@ -49,6 +49,29 @@ namespace MobileIdleBuilder.Tests
             CollectionAssert.Contains(RecipeMenu.Tabs, RecipeMenu.TabOf(null));
         }
 
+        [TestCase(1, "light")]     [TestCase(10, "light")]       // H .. Ne
+        [TestCase(11, "stellar")]  [TestCase(26, "stellar")]     // Na .. Fe
+        [TestCase(27, "spallation")] [TestCase(80, "spallation")] // Co .. Hg
+        [TestCase(81, "heavy")]    [TestCase(94, "heavy")]       // Tl .. Pu
+        [TestCase(95, "synthetic")] [TestCase(118, "synthetic")] // Am .. Og
+        public void Elements_SplitByHowTheyAreMade(int z, string group) =>
+            Assert.AreEqual(group, RecipeMenu.ElementGroupOf(z));
+
+        [Test]
+        public void EveryElementGroup_IsASubTab()
+        {
+            for (int z = 1; z <= 118; z++)
+                CollectionAssert.Contains(RecipeMenu.ElementGroups, RecipeMenu.ElementGroupOf(z), z.ToString());
+        }
+
+        [Test]
+        public void HideLocked_DropsOnlyCardsWithNoUnlockedMethod()
+        {
+            Assert.IsTrue(RecipeMenu.ShowCard(anyMethodUnlocked: true, hideLocked: true));
+            Assert.IsFalse(RecipeMenu.ShowCard(anyMethodUnlocked: false, hideLocked: true), "known from an earlier run, locked now");
+            Assert.IsTrue(RecipeMenu.ShowCard(anyMethodUnlocked: false, hideLocked: false), "switch off: locked cards show");
+        }
+
         [Test]
         public void MethodTitle_SaysWhereAndHow()
         {
@@ -97,6 +120,30 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(MenuTabs.TabButtonName(RecipeMenu.Prefix, "isotopes"),
                 TutorialPulseResolver.Resolve(root, "btn-target")?.name);
             Assert.AreEqual("elements", MenuTabs.PickTab("life", new HashSet<string> { "elements", "isotopes" }, RecipeMenu.Tabs));
+        }
+
+        [Test]
+        public void DropUp_OpensUpWhenItFits_ElseDown_ElseTowardTheRoomierSide()
+        {
+            Assert.IsTrue(RecipeMenu.DropUpOpensUp(spaceAbove: 200, spaceBelow: 50, menuHeight: 120), "fits above");
+            Assert.IsTrue(RecipeMenu.DropUpOpensUp(200, 400, 120), "fits both: up, as before");
+            Assert.IsFalse(RecipeMenu.DropUpOpensUp(40, 300, 120), "top row: no room above, opens down");
+            Assert.IsTrue(RecipeMenu.DropUpOpensUp(100, 60, 120), "fits neither: more room above");
+            Assert.IsFalse(RecipeMenu.DropUpOpensUp(-30, 90, 120), "toggle scrolled above the top: down");
+        }
+
+        [Test]
+        public void FormulaText_ShowsRealFormulasOnly()
+        {
+            Assert.AreEqual("C₂H₄", RecipeMenu.FormulaText("C₂H₄", ItemCategory.Molecule, "Ethylene"));
+            Assert.AreEqual("Ca(OH)₂", RecipeMenu.FormulaText("Ca(OH)₂", ItemCategory.Molecule, "Slaked Lime"));
+            Assert.AreEqual("CaCO₃", RecipeMenu.FormulaText("CaCO₃", ItemCategory.RawResource, "Limestone"));
+            Assert.AreEqual("Fe", RecipeMenu.FormulaText("Fe", ItemCategory.Element, "Iron"));
+            Assert.AreEqual("", RecipeMenu.FormulaText("u", ItemCategory.RawResource, "Up Quark"), "a particle tag");
+            Assert.AreEqual("", RecipeMenu.FormulaText("DNA", ItemCategory.Biomolecule, "Nucleic Acid"), "a short tag");
+            Assert.AreEqual("", RecipeMenu.FormulaText("Fe·C", ItemCategory.Alloy, "Steel"));
+            Assert.AreEqual("", RecipeMenu.FormulaText("TODO", ItemCategory.Molecule, "New"));
+            Assert.AreEqual("", RecipeMenu.FormulaText("", ItemCategory.Molecule, "Empty"));
         }
     }
 }

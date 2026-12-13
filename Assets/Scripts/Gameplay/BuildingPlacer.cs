@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
@@ -51,7 +52,8 @@ namespace MobileIdleBuilder
                                   int? outputDirection = null, int rotation = 0, bool flipped = false,
                                   int speedLevel = 1, int storageLevel = 1, int inputLevel = 1,
                                   int[] portFilters = null, int stackSize = 1, int[] storageTargets = null,
-                                  bool keepOutput = false)
+                                  bool keepOutput = false, bool inputOff = false,
+                                  int stackHeight = 1, int stackLevel = 1, float buildWork = 0f, float crewWear = 0f)
         {
             int fw = 1, fh = 1;
             var baseFootprint = new UnityEngine.Vector2Int(1, 1);
@@ -70,6 +72,8 @@ namespace MobileIdleBuilder
                 GameLogger.Develop($"[BuildingPlacer] Cells ({gridX},{gridY}) + {fw}x{fh} footprint are occupied.");
                 return false;
             }
+
+            Crew.CrewNavHost.SetFootprint(gridX, gridY, fw, fh, true);   // workers walk around it (C4a)
 
             bool hasPorts = building?.ports != null && building.ports.Length > 0;
 
@@ -111,7 +115,14 @@ namespace MobileIdleBuilder
             });
 
             int   recipeId  = recipe != null ? recipe.recipeId      : -1;
-            float craftTime = recipe != null ? recipe.baseCraftTime : 1f;
+            // A stackable building (Physics lattice L3) keeps its layers and efficiency level on one entity.
+            if (StackRules.IsStackable(building))
+                _em.AddComponentData(entity, new BuildingStack
+                {
+                    Height = Mathf.Clamp(stackHeight, 1, building.stackCap),
+                    Level  = Mathf.Clamp(stackLevel, 1, StackRules.MaxEfficiencyLevel(building))
+                });
+            float craftTime = recipe != null ? StackRules.CraftTime(recipe, building, stackLevel) : 1f;
 
             _em.SetComponentData(entity, new RecipeProcessData
             {
@@ -214,7 +225,7 @@ namespace MobileIdleBuilder
             {
                 _em.AddComponentData(entity, new PowerConsumer
                 {
-                    DrawEV = BuildingSO.PowerDrawFor(building, speedLevel, recipe)
+                    DrawEV = StackRules.DrawEV(building, speedLevel, recipe, stackLevel)
                 });
                 _em.AddComponentData(entity, new PowerStatus { IsConnected = 0, ThrottleRatio = 0f });
             }
@@ -227,8 +238,10 @@ namespace MobileIdleBuilder
             {
                 _em.AddComponentData(entity, new StreamConsumer { Draw = building.flowDraw });
                 _em.AddComponentData(entity, new StreamStatus { OnStream = 0, Ratio = 0f });
-                // Its products ride the stream in stacks of this many (1-5) once stacking is researched.
-                _em.AddComponentData(entity, new StreamStack { Size = (byte)StreamStackRules.Clamp(stackSize) });
+                // A harvester's products ride the stream in stacks of this many (1-5) once stacking is researched (#829).
+                // Crafters drop one at a time, so they get no setting (an older save's crafter setting is dropped).
+                if (StreamStackRules.HasStackSetting(building))
+                    _em.AddComponentData(entity, new StreamStack { Size = (byte)StreamStackRules.Clamp(stackSize) });
             }
 
             // Living worlds: no belts, so everything feeds by reach (FeedingSystem).
@@ -237,6 +250,17 @@ namespace MobileIdleBuilder
                 {
                     Reach = building.reachTiles, BaseReach = building.reachTiles, Keep = (byte)(keepOutput ? 1 : 0), AtpPerCraft = building.atpPerCraft
                 });
+
+            if (inputOff) _em.AddComponentData(entity, new InputOff());
+
+            // Crew world (C6b): a building the player places stands as a construction site until builders have put it up. buildWork 0 (every other
+            // world, base buildings, a load of an old save or a built one) places it built.
+            if (CrewBuild.IsSite(buildWork))
+                _em.AddComponentData(entity, new UnderConstruction { WorkLeft = buildWork, Total = CrewBuild.TotalFor(CrewConfig.Current, buildWork) });
+
+            // Crew world (C6c): a worn building is placed at the condition it was saved with. A new or as-new one gets its CrewCondition from CrewService.
+            if (crewWear > 0f && !CrewBuild.IsSite(buildWork))
+                _em.AddComponentData(entity, new CrewCondition { Value = Mathf.Clamp(CrewWear.Full - crewWear, 0f, CrewWear.Full) });
 
             if (hasPorts)
             {
@@ -265,7 +289,7 @@ namespace MobileIdleBuilder
 
         /// <summary>
         /// Moves the placed building <paramref name="e"/> to (gridX, gridY) with a new rotation and flip,
-        /// keeping its entity (and so its items, progress, recipe, upgrades and manager). Swaps its grid
+        /// keeping its entity (and so its items, progress, recipe, upgrades). Swaps its grid
         /// occupancy from the old footprint to the new one; returns false, changing nothing, if the new
         /// footprint is taken by anything else. The caller redraws the building and belts.
         /// </summary>
@@ -301,6 +325,9 @@ namespace MobileIdleBuilder
             }
 
             BuildingMove.Apply(_em, e, building, gridX, gridY, rotation, flipped, outputDirection);
+            Crew.CrewNavHost.SetFootprint(old.x, old.y, ow, oh, false);   // workers walk around it (C4a): free the old cells first
+            Crew.CrewNavHost.SetFootprint(gridX, gridY, fp.x, fp.y, true);
+            CrewService.Instance?.OnBuildingMoved(old.x, old.y, gridX, gridY);   // its hauling priority follows it (C4c)
             GameLogger.Develop($"[BuildingPlacer] Moved '{building?.displayName ?? "Building"}' ({old.x},{old.y}) -> ({gridX},{gridY}) rotation={rotation} flipped={flipped}");
             return true;
         }
@@ -318,21 +345,19 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>
-        /// Filter (#321) or a building with assignable outputs (#322): its routing rules (saved ones, or
-        /// "everything goes straight through" for a new one). Straight through = the output facing the same
-        /// way items enter.
+        /// Filter (#321) or a building with assignable outputs (#322): its routing rules, one box per output side
+        /// (2026-12-08). Saved rules are kept; any output side without one gets an empty box (everything else),
+        /// so a new building sends anything out of every side that has a belt.
         /// </summary>
         private void AddFilterComponents(Entity entity, int[] portFilters, bool isFilter)
         {
             var rules = PortFilterRules.Parse(portFilters);
-            if (rules.Count == 0)
-            {
-                var ports = _em.GetBuffer<PlacedPortData>(entity, isReadOnly: true);
-                int inFacing = -1;
-                for (int i = 0; i < ports.Length && inFacing < 0; i++)
-                    if (ports[i].PortType == (int)PortType.Input) inFacing = ports[i].Facing;
-                if (inFacing >= 0) rules = PortFilterRules.Default(inFacing);
-            }
+            var ports = _em.GetBuffer<PlacedPortData>(entity, isReadOnly: true);
+            var outFacings = new List<int>(4);
+            for (int i = 0; i < ports.Length; i++)
+                if (ports[i].PortType == (int)PortType.Output && !outFacings.Contains(ports[i].Facing))
+                    outFacings.Add(ports[i].Facing);
+            PortFilterRules.FillEmptySides(rules, outFacings);
 
             // A Filter also moves items through itself and lists what it has seen; a building with assignable
             // outputs (the Decay Chamber, #322) only uses the per-side rules for its own products.

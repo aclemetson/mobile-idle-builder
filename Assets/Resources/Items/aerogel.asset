@@ -28,14 +28,17 @@ MonoBehaviour:
   halfLifeNote: 
   isFissile: 0
   isHarvested: 0
-  world: world_metallurgy
+  world: world_engineering
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: "The lightest solid material ever synthesised \u2014 99.8% air by volume.
-    An extraordinary thermal insulator. Used in Mars rover heat shields and as structural
-    fill in megastructures."
+  codexEntry: A solid that is over 99% air, the lightest ever made. It insulates
+    Mars rovers and spacesuits, and NASA's Stardust probe used it to catch comet
+    dust.
   codexUnlocked: 0
   baseSellValue: 241000000
+  moneyValue: 3133
+  crewDepth: 1
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

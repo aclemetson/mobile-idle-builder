@@ -32,8 +32,12 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'A nucleobase: the C in the genetic code.'
+  codexEntry: The C in DNA and RNA. Chemists modify it to make cancer and antiviral
+    drugs such as gemcitabine.
   codexUnlocked: 0
   baseSellValue: 40300
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

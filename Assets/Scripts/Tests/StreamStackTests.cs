@@ -57,6 +57,41 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void OnlyStreamHarvesters_GetAStackSetting()   // #829
+        {
+            var harvester = UnityEngine.ScriptableObject.CreateInstance<BuildingSO>();
+            harvester.placementRule = PlacementRule.MustBeOnField;
+            harvester.flowDraw = 1f;
+            var crafter = UnityEngine.ScriptableObject.CreateInstance<BuildingSO>();
+            crafter.placementRule = PlacementRule.Anywhere;
+            crafter.flowDraw = 1f;
+            var dryHarvester = UnityEngine.ScriptableObject.CreateInstance<BuildingSO>();
+            dryHarvester.placementRule = PlacementRule.MustBeOnField;
+            try
+            {
+                Assert.IsTrue(StreamStackRules.HasStackSetting(harvester), "a harvester on a stream stacks");
+                Assert.IsFalse(StreamStackRules.HasStackSetting(crafter), "a crafter drops one at a time");
+                Assert.IsFalse(StreamStackRules.HasStackSetting(dryHarvester), "a harvester off the streams has no setting");
+                Assert.IsFalse(StreamStackRules.HasStackSetting(null));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(harvester);
+                UnityEngine.Object.DestroyImmediate(crafter);
+                UnityEngine.Object.DestroyImmediate(dryHarvester);
+            }
+        }
+
+        [Test]
+        public void Grab_TakesWhatFits_UpToTheWholeStack()   // #829
+        {
+            Assert.AreEqual(3, StreamStackRules.Grab(5, 3, 10), "room for 5: takes all 3");
+            Assert.AreEqual(2, StreamStackRules.Grab(8, 5, 10), "room for 2: takes 2");
+            Assert.AreEqual(0, StreamStackRules.Grab(10, 5, 10), "full: takes none");
+            Assert.AreEqual(0, StreamStackRules.Grab(12, 1, 10), "over its cap: takes none");
+        }
+
+        [Test]
         public void VisualScale_GrowsWithTheStack()
         {
             Assert.AreEqual(1f,    StreamStackRules.VisualScale(1), 1e-5f);
@@ -136,7 +171,7 @@ namespace MobileIdleBuilder.Tests
             var sim = _world.CreateSystemManaged<SimulationSystemGroup>();
             sim.AddSystemToUpdateList(_world.CreateSystem<StreamFlowSystem>());
             sim.AddSystemToUpdateList(_world.CreateSystem<ConveyorSystem>());
-            sim.SortSystems();
+            TestSystemOrder.Apply(sim, typeof(StreamFlowSystem), typeof(ConveyorSystem));
         }
 
         [TearDown]
@@ -266,21 +301,96 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void Pickup_LeavesAStackThatDoesNotFit_FloatingOn()
+        public void Pickup_TakesWhatFits_AndLeavesASmallerStackFloatingOn()   // #829
         {
             Research(5);
             Spring();
             var segs = Stream();
             var a = Bank(1, recipeInput: 5);
             SlotBufferUtils.AddToInputBuffer(_em.GetBuffer<BuildingInputSlot>(a), 5, 8);
-            _em.GetBuffer<ConveyorItem>(segs[1]).Add(new ConveyorItem { ItemID = 5, Progress = 0.2f, Stack = 3 });
+            _em.GetBuffer<ConveyorItem>(segs[1]).Add(new ConveyorItem { ItemID = 5, Progress = 0.2f, Stack = 5 });
 
             Tick();
 
-            Assert.AreEqual(8, SlotBufferUtils.CountInInputBuffer(_em.GetBuffer<BuildingInputSlot>(a), 5), "room for 2, not 3");
+            Assert.AreEqual(10, SlotBufferUtils.CountInInputBuffer(_em.GetBuffer<BuildingInputSlot>(a), 5), "room for 2: it takes 2");
             var left = _em.GetBuffer<ConveyorItem>(segs[1]);
-            Assert.AreEqual(1, left.Length, "the stack floats on, whole");
-            Assert.AreEqual(3, left[0].Quantity);
+            Assert.AreEqual(1, left.Length, "the rest floats on");
+            Assert.AreEqual(3, left[0].Quantity, "as a stack of 3");
+        }
+
+        [Test]
+        public void Pickup_LeavingOne_IsAPlainItem()
+        {
+            Research(5);
+            Spring();
+            var segs = Stream();
+            var a = Bank(1, recipeInput: 5);
+            SlotBufferUtils.AddToInputBuffer(_em.GetBuffer<BuildingInputSlot>(a), 5, 9);
+            _em.GetBuffer<ConveyorItem>(segs[1]).Add(new ConveyorItem { ItemID = 5, Progress = 0.2f, Stack = 2 });
+
+            Tick();
+
+            var left = _em.GetBuffer<ConveyorItem>(segs[1]);
+            Assert.AreEqual(1, left.Length);
+            Assert.AreEqual(0, left[0].Stack, "one left: no stack");
+            Assert.AreEqual(1, left[0].Quantity);
+        }
+
+        [Test]
+        public void Pickup_AFullInput_LetsTheStackPass()
+        {
+            Research(5);
+            Spring();
+            var segs = Stream();
+            var a = Bank(1, recipeInput: 5);
+            SlotBufferUtils.AddToInputBuffer(_em.GetBuffer<BuildingInputSlot>(a), 5, 10);
+            _em.GetBuffer<ConveyorItem>(segs[1]).Add(new ConveyorItem { ItemID = 5, Progress = 0.2f, Stack = 4 });
+
+            Tick();
+
+            Assert.AreEqual(4, _em.GetBuffer<ConveyorItem>(segs[1])[0].Quantity, "no room: the whole stack floats on");
+        }
+
+        [Test]
+        public void AdjacentStackedBanks_NeverBlockTheStreamAboveThem()
+        {
+            // Owner report 2026-12-08: Extractors side by side on a stream, all on stacks of 5; items from upstream
+            // stopped behind the Extractors further down. A bank holding a part-filled stack was given a merge turn
+            // on the tile it faces (#206) that pass 4 never takes on a stream, so nothing crossed into that tile.
+            Research(5);
+            Spring();
+            var segs = Stream(10);
+            var banks = new Entity[5];
+            for (int i = 0; i < banks.Length; i++) banks[i] = Bank(2 + i, stack: 5);
+
+            var dropped = new int[banks.Length];
+            var stallRun = new int[segs.Length];
+            var worstStall = new int[segs.Length];
+            var lastFront = new float[segs.Length];
+            for (int t = 0; t < 3000; t++)   // 60 s at 50 fps; each bank makes 1 unit a second
+            {
+                if (t % 50 == 0)
+                    for (int i = 0; i < banks.Length; i++)
+                        SlotBufferUtils.AddToOutputBuffer(_em.GetBuffer<BuildingOutputSlot>(banks[i]), 11 + i, 1);
+                var before = new int[banks.Length];
+                for (int i = 0; i < banks.Length; i++)
+                    before[i] = SlotBufferUtils.CountInOutputBuffer(_em.GetBuffer<BuildingOutputSlot>(banks[i]), 11 + i);
+                Tick();
+                for (int i = 0; i < banks.Length; i++)
+                    dropped[i] += before[i] - SlotBufferUtils.CountInOutputBuffer(_em.GetBuffer<BuildingOutputSlot>(banks[i]), 11 + i);
+                for (int s = 0; s < segs.Length; s++)
+                {
+                    var items = _em.GetBuffer<ConveyorItem>(segs[s]);
+                    float front = items.Length > 0 ? items[0].Progress : -1f;
+                    if (items.Length > 0 && UnityEngine.Mathf.Abs(front - lastFront[s]) < 1e-5f) stallRun[s]++; else stallRun[s] = 0;
+                    worstStall[s] = UnityEngine.Mathf.Max(worstStall[s], stallRun[s]);
+                    lastFront[s] = front;
+                }
+            }
+            for (int s = 0; s < segs.Length; s++)
+                Assert.Less(worstStall[s], 5, $"tile {s}: its front item stopped (worst stall per tile: {string.Join(", ", worstStall)})");
+            for (int i = 0; i < banks.Length; i++)
+                Assert.GreaterOrEqual(dropped[i], 55, $"bank {i} drops its stacks as they fill (dropped: {string.Join(", ", dropped)})");
         }
 
         [Test]

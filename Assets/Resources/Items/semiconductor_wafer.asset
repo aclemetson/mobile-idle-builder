@@ -28,14 +28,17 @@ MonoBehaviour:
   halfLifeNote: 
   isFissile: 0
   isHarvested: 0
-  world: world_metallurgy
+  world: world_engineering
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Ultrapure crystalline silicon sliced to sub-millimetre thickness. The
-    substrate on which every integrated circuit is etched. Grown from molten silica
-    in hydrogen atmosphere.
+  codexEntry: A thin disc of nearly perfect silicon crystal. Chip factories etch
+    billions of transistors onto each one for phones, computers and cars, and solar
+    cells are cut from them too.
   codexUnlocked: 0
   baseSellValue: 203000000
+  moneyValue: 3430.7
+  crewDepth: 2
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

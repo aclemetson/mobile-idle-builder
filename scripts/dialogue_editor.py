@@ -26,6 +26,11 @@ CODE_TRIGGERS = {
     "intro_cyclotron": "First time the Cyclotron Kick opens (CyclotronController)",
     "pve_intro": "First tournament visit, full intro (TournamentIntroController)",
     "pve_intro_weekly": "Tournament intro for the weekly league (TournamentIntroController)",
+    "crew_hint_power": "Engineering: first time a building runs short of power, once per save, never during the tutorial (CrewHintService)",
+    "crew_hint_wear": "Engineering: first time a building drops below the repair line, once per save (CrewHintService)",
+    "crew_hint_lab": "Engineering: first time the lab asks for research goods, once per save (CrewHintService)",
+    "crew_hint_heat": "Engineering: first time the Rolling Mill is built or a load goes cold before it, once per save (CrewHintService)",
+    "crew_hint_megastructure": "Engineering: once Dyson Engineering is researched and the site is in the build menu, once per save (CrewHintService)",
 }
 
 
@@ -94,6 +99,14 @@ def build(gd):
     for did, why in CODE_TRIGGERS.items():
         if did in dialogues:
             other.append({"step": "", "no": 0, "label": label(did), "dialogue": did, "trigger": why,
+                          "repeat": False, "hint": None, "hintKey": ""})
+            used.add(did)
+    names = {r["id"]: r.get("display_name") or r["id"] for r in gd.get("research") or []}
+    for r in gd.get("research") or []:   # research intros (lattice L6, ResearchIntros)
+        did = r.get("intro_dialogue") or ""
+        if did in dialogues and did not in used:
+            other.append({"step": "", "no": 0, "label": label(did), "dialogue": did,
+                          "trigger": f"Plays once per save when {names[r['id']]} is researched (ResearchIntros)",
                           "repeat": False, "hint": None, "hintKey": ""})
             used.add(did)
     for wt in [gd.get("world_tasks")] + list(gd.get("more_world_tasks") or []):

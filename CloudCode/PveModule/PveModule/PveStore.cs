@@ -206,6 +206,26 @@ namespace MobileIdleBuilder.PveModule
             return l.balance;
         }
 
+        // ── Other protected player items (redeem_history) ─────────────────
+
+        public async Task<Locked<T>> GetProtected<T>(string playerId, string key) where T : class
+        {
+            ApiResponse<GetItemsResponse> res;
+            try
+            {
+                res = await _api.CloudSaveData.GetProtectedItemsAsync(_ctx, _ctx.ServiceToken, _ctx.ProjectId,
+                    playerId, new List<string> { key });
+            }
+            catch (ApiException e) when (IsNotFound(e)) { return new Locked<T>(); }
+            foreach (var item in res.Data.Results)
+                if (item.Key == key) return new Locked<T> { Value = Deserialize<T>(item.Value), WriteLock = item.WriteLock };
+            return new Locked<T>();
+        }
+
+        public Task SetProtected<T>(string playerId, string key, T value, string writeLock) =>
+            _api.CloudSaveData.SetProtectedItemAsync(_ctx, _ctx.ServiceToken, _ctx.ProjectId, playerId,
+                new SetItemBody(key, Serialize(value), string.IsNullOrEmpty(writeLock) ? null : writeLock));
+
         // ── Player names ──────────────────────────────────────────────────
 
         /// <summary>The player's chosen name, or null when they have none (never auto-generates one).</summary>

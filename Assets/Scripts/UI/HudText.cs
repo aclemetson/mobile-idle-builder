@@ -153,11 +153,20 @@ namespace MobileIdleBuilder
                 var item   = ItemDatabase.Instance?.Get(input.id);
                 string sym = item?.symbol ?? item?.DisplayName ?? input.id;
 
-                int itemId = ItemDatabase.Instance?.GetItemId(input.id) ?? -1;
-                int count  = (itemId >= 0 && inventoryCounts.TryGetValue(itemId, out int c)) ? c : 0;
-
                 var inputIcon = MakeItemIcon(item?.icon, "recipe-input-icon");
                 if (inputIcon != null) row.Add(inputIcon);
+
+                // No inventory counts (the crew world makes nothing from the inventory): just what one craft takes.
+                if (inventoryCounts == null)
+                {
+                    var plain = new Label($"{input.quantity} {sym}");
+                    plain.AddToClassList("recipe-input-plain");
+                    row.Add(plain);
+                    continue;
+                }
+
+                int itemId = ItemDatabase.Instance?.GetItemId(input.id) ?? -1;
+                int count  = (itemId >= 0 && inventoryCounts.TryGetValue(itemId, out int c)) ? c : 0;
 
                 var lbl = new Label($"{count}/{input.quantity} {sym}");
                 lbl.AddToClassList(count >= input.quantity ? "recipe-input-met" : "recipe-input-missing");

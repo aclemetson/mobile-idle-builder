@@ -57,7 +57,7 @@ namespace MobileIdleBuilder.Dev
     /// levels for the next run are owned and paid for.
     /// The run is what a prestige leaves (<see cref="PrestigeRunReset"/>): no research, an empty Physics grid,
     /// starting entropy plus Entropy Headstart. Worlds, sites and delivery tasks match how far the earlier runs got;
-    /// a world the next run enters for the first time plays its tutorial. Achievements, crystals, managers and
+    /// a world the next run enters for the first time plays its tutorial. Achievements, crystals and
     /// settings are kept, like <see cref="BlockStartPresets"/>.
     /// </summary>
     public static class PrestigeSnapshotPresets
@@ -98,6 +98,7 @@ namespace MobileIdleBuilder.Dev
             save.worldTutorials = new List<WorldTutorialSaveData>();
             BlockStartPresets.OpenWorlds(save, snap.Worlds.ToList(), snap.Sites, worlds, worked.Contains);
             BlockStartPresets.ResetDeliveryTasks(save);
+            BlockStartPresets.MarkResearchedEarlier(save, snap.ResearchedEver);   // packs and intros of earlier runs
 
             // The shop tiers the earlier runs opened (they stay open after a prestige), so the upgrades can be bought.
             var oxygen = System.Array.Find(db?.allResearch ?? System.Array.Empty<ResearchSO>(),

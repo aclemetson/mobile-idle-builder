@@ -62,6 +62,9 @@ namespace MobileIdleBuilder
         public static IReadOnlyList<LifeForm> Line =>
             _line ??= BuildLine(Resources.Load<RecipeDatabaseSO>("RecipeDatabase")?.allRecipes);
 
+        /// <summary>Forgets the line so the next read takes the recipes' current numbers (a live-ops data pack, #765).</summary>
+        internal static void ReloadLine() => _line = null;
+
         internal static List<LifeForm> BuildLine(RecipeSO[] recipes)
         {
             var forms = new Dictionary<string, LifeForm>();
@@ -213,6 +216,21 @@ namespace MobileIdleBuilder
             return true;
         }
 
+        /// <summary>
+        /// What <paramref name="form"/>'s genes do. Growth, Thrift and Reach count its ancestors' genes too; Twins counts only
+        /// its own mutations, because each animal is made from the one before and inherited Twins would multiply up the
+        /// line (always picking Twins turned one Worm into about 11 Mammals).
+        /// </summary>
+        public static GeneEffects EffectsOf(SaveData save, LifeForm form)
+        {
+            var fx = Effects(Genes(save, form));
+            int twins = 0;
+            var own = State(save, form.Id)?.genes;
+            if (own != null) foreach (int g in own) if ((Gene)g == Gene.Twins) twins++;
+            fx.Output = 1f + TwinsStep * twins;
+            return fx;
+        }
+
         public static GeneEffects Effects(IEnumerable<Gene> genes)
         {
             var fx = GeneEffects.None;
@@ -237,7 +255,7 @@ namespace MobileIdleBuilder
             if (_cachedRevision != _revision || _cachedState != save.currentRun.evolution)
             {
                 _effects.Clear();
-                foreach (var f in Line) _effects[f.RecipeId] = Effects(Genes(save, f));
+                foreach (var f in Line) _effects[f.RecipeId] = EffectsOf(save, f);
                 _cachedRevision = _revision;
                 _cachedState    = save.currentRun.evolution;
             }

@@ -14,7 +14,7 @@ namespace MobileIdleBuilder.Tests
     {
         static readonly string[] Worlds =
         {
-            WorldGate.Physics, WorldGate.Chemistry, WorldGate.Biology, WorldGate.Metallurgy, WorldGate.Engineering,
+            WorldGate.Physics, WorldGate.Chemistry, WorldGate.Biology, WorldGate.Engineering,
         };
 
         static ResearchSO[] AllResearch()

@@ -325,7 +325,7 @@
     top: var(--top-bar-height); /* below top bar */
     bottom: 0;
     width: 288px;   /* a caption as long as "Investigación" fits its tile */
-    background-color: rgba(10, 14, 26, 0.97);
+    background-color: rgb(10, 14, 26);   /* opaque: the research strip showed through its title (2026-12-10) */
     border-right-width: 1px;
     border-right-color: var(--color-border);
     flex-direction: column;
@@ -378,6 +378,27 @@
     padding: var(--spacing-xs) var(--spacing-sm);
     color: var(--color-text-primary);
     font-size: var(--font-size-sm);
+}
+
+.drawer-inventory-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.drawer-inventory-row > .drawer-inventory-item {
+    flex-grow: 1;
+}
+
+/* Crew world: sell all of one item from the inventory (owner 2026-12-09). */
+.drawer-sell-btn {
+    margin: 2px var(--spacing-sm) 2px 0;
+    padding: 2px var(--spacing-sm);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+    background-color: rgb(46, 125, 50);
+    border-width: 0;
+    border-radius: 6px;
 }
 
 .drawer-divider {
@@ -723,7 +744,7 @@
     flex-grow: 1;
     flex-basis: 0;
     min-height: 40px;
-    margin: 0 4px 0 0;
+    margin: 0 2px;   /* 4px between buttons; UI Toolkit has no :last-child to drop the last one's */
     border-width: 1px;
     border-color: var(--color-border);
     border-radius: 6px;
@@ -734,12 +755,22 @@
     -unity-text-align: middle-center;
 }
 
-.quality-btn:last-child {
-    margin-right: 0;
-}
-
 .quality-btn:hover {
     border-color: var(--color-primary);
+}
+
+/* Settings > Text size choices (p3): each "Aa" is drawn at its own step's size, in px so it never scales. */
+.text-size-btn--0 { font-size: 11px; }
+.text-size-btn--1 { font-size: 14px; }
+.text-size-btn--2 { font-size: 18px; }
+.text-size-btn--3 { font-size: 22px; }
+
+/* Settings > Text speed (#809): a dialogue-sized sample that replays at the picked speed. */
+.text-speed-sample {
+    font-size: var(--font-size-md);
+    color: var(--color-text-secondary);
+    white-space: normal;
+    margin: var(--spacing-xs) var(--spacing-xs) 0;
 }
 
 .quality-btn--active {
@@ -778,48 +809,431 @@
     padding-bottom: 56px;
 }
 
-/* The building inspector is the primary building UI and needs room for a long
-   recipe list plus upgrades, so anchor it top-and-bottom into a tall panel
-   (overriding the short bottom-anchored popup sizing it inherits from
-   .output-selector). Without this the static block + upgrades eat the capped
-   height and the recipe scroll collapses to nothing. */
+/* The building card (owner 2026-12-10, menu rethink): in portrait a bottom sheet half the screen tall, with the
+   map above it; the tabs split what used to be one long scroll, so each tab fits without scrolling. Landscape
+   turns it into a right-hand side sheet (below). The power card overrides this (components.uss). */
 #building-inspector-panel {
-    top: var(--top-bar-height);
-    max-height: 100%;
+    top: auto;
+    height: 52%;
+    max-height: none;
+    padding: var(--spacing-sm) var(--spacing-sm) 0 var(--spacing-sm);
 }
 
-/* Building inspector, three stacked regions:
-   - static status pinned on top (never scrolls),
-   - the recipe picker and the upgrades below it are two independent scrolls that
-     SHARE the leftover height. Both use flex-basis:0 so neither is collapsed by
-     its own content (the recipe list has 100+ elements; upgrades may grow), and
-     the flex-grow weights just bias how the leftover space is split. */
+/* A power source keeps its small top-right card sized to its content, so the ring on the map stays in view. Needs the id
+   to beat the sheet rule above (components.uss .output-selector--power has the rest). */
+#building-inspector-panel.output-selector--power {
+    top: var(--top-bar-height);
+    height: auto;
+    max-height: 70%;
+    padding: var(--spacing-sm);
+}
+
+/* Tabs + panes: a column in portrait (strip on top), a row in landscape (rail on the left). */
+.inspector-body {
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-height: 0;
+}
+
+.inspector-tabs {
+    flex-direction: row;
+    flex-shrink: 0;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--color-border);
+}
+
+.inspector-tab {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+    height: 52px;
+    margin: 0;
+    padding: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-bottom-width: 3px;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: 0;
+    color: var(--color-text-secondary);
+}
+
+.inspector-tab--selected {
+    border-bottom-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.inspector-tab__icon {
+    width: 20px;
+    height: 20px;
+}
+
+.inspector-tab__label {
+    font-size: var(--font-size-sm);
+    -unity-font-style: bold;
+    color: var(--color-text-secondary);
+    margin: 2px 0 0 0;
+    padding: 0;
+}
+
+.inspector-tab--selected > .inspector-tab__label {
+    color: var(--color-primary);
+}
+
+.inspector-panes {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-height: 0;
+    min-width: 0;
+}
+
+/* One pane shows at a time (the controller hides the rest); it takes the whole height and scrolls only if a tab
+   ever outgrows it. */
 .inspector-scroll {
     padding: var(--spacing-sm);
 }
 
-.inspector-static {
+.inspector-pane {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-height: 0;
+}
+
+/* ---- Building card content (mockup styling, 2026-12-10) ---- */
+
+/* Status: "Making Proton" over the progress bar. */
+.inspector-doing {
+    font-size: var(--font-size-md);
+    -unity-font-style: bold;
+    color: var(--color-text-primary);
+    margin: 0 0 2px 0;
+    padding: 0;
+    white-space: normal;
+}
+
+/* In -> Out: two raised boxes with an arrow between. */
+.inspector-io {
+    flex-direction: row;
+    align-items: stretch;
+    margin-top: var(--spacing-sm);
+}
+
+.inspector-io__box {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background-color: var(--color-surface-raised);
+}
+
+.inspector-io__arrow {
+    -unity-text-align: middle-center;
+    font-size: var(--font-size-lg);
+    color: var(--color-primary);
+    margin: 0 6px;
+    padding: 0;
+}
+
+.inspector-io__title {
+    font-size: var(--font-size-sm);
+    letter-spacing: 1px;
+    color: var(--color-text-secondary);
+    margin: 0 0 4px 0;
+    padding: 0;
+}
+
+.inspector-io__row {
+    flex-direction: row;
+    align-items: center;
+    min-height: 26px;
+}
+
+.inspector-io__row--empty {
+    opacity: 0.45;
+}
+
+.inspector-io__name {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+    margin: 0 0 0 4px;
+    padding: 0;
+}
+
+.inspector-io__count {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    margin: 0 0 0 4px;
+    padding: 0;
+}
+
+/* Tiles: Status shows up to three in a row; Info's facts wrap two to a row. */
+.inspector-tiles {
+    flex-direction: row;
+    margin-top: var(--spacing-sm);
+}
+
+.inspector-facts {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-bottom: var(--spacing-xs);
+}
+
+.inspector-tile-base {
+    padding: 6px 10px;
+    border-radius: 10px;
+    background-color: var(--color-surface-raised);
+}
+
+.inspector-tile {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+    margin-right: 6px;
+}
+
+.inspector-fact {
+    width: 48%;
+    margin: 0 2% 6px 0;
+}
+
+.inspector-tile__label {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    margin: 0;
+    padding: 0;
+}
+
+.inspector-tile__value {
+    font-size: var(--font-size-md);
+    -unity-font-style: bold;
+    color: var(--color-text-primary);
+    margin: 0;
+    padding: 0;
+    white-space: normal;
+}
+
+/* Recipe, Loop and Upgrades lay their cards out three to a row; anything else in the pane (hints, headers,
+   status lines, manager rows) keeps the full width. */
+.inspector-grid .unity-scroll-view__content-container {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: stretch;
+}
+
+.inspector-grid .unity-scroll-view__content-container > * {
+    width: 100%;
+}
+
+.inspector-grid .unity-scroll-view__content-container > .inspector-card {
+    width: 32%;
+    margin: 0 1.3% 8px 0;
+}
+
+/* Recipe tab (#908): the header on its own line, then .recipe-grid holding only the cards: three even columns
+   (32% + two 2% gaps), rows spaced by the same 2% (percent margins measure the width), a fixed card height so
+   rows line up. RecipeGridLayout pads the last row with invisible .recipe-grid__filler cards. */
+.inspector-recipes-header {
+    font-size: var(--font-size-md);
+    -unity-font-style: bold;
+    color: var(--color-text-primary);
+    white-space: normal;
+    margin: 0 0 var(--spacing-sm) 0;
+    padding: 0;
+}
+
+.recipe-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: stretch;
+}
+
+.recipe-grid > .inspector-card,
+.recipe-grid > .recipe-grid__filler {
+    width: 32%;
+    height: 140px;
+    margin: 0 0 2% 0;
+    flex-shrink: 0;
+}
+
+.recipe-grid > .recipe-grid__filler {
+    visibility: hidden;
+}
+
+.recipe-grid > .inspector-recipe-card {
+    overflow: hidden;
+}
+
+.recipe-grid .inspector-recipe-card__name,
+.recipe-grid .inspector-recipe-card__sub {
+    max-width: 100%;
+    flex-shrink: 1;
+    overflow: hidden;
+}
+
+.inspector-hint {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    white-space: normal;
+    margin: 0 0 var(--spacing-xs) 0;
+    padding: 0;
+}
+
+/* In a card grid ("Pick what it makes."): a centred line of its own, the cards start on the next row.
+   A descendant selector on purpose: the "content-container > x" child rules above never match at runtime
+   (checked in Play 2026-12-11: hint 118px wide, cards content-sized, until widths were set inline). */
+.inspector-grid .inspector-hint {
+    width: 100%;
+    flex-basis: 100%;
+    flex-shrink: 0;
+    -unity-text-align: middle-center;
+    font-size: var(--font-size-md);
+    margin: 0 0 var(--spacing-sm) 0;
+}
+
+/* Recipe tab cards (owner 2026-12-11): one fixed size, two to a row in portrait, three in landscape.
+   Descendant selectors (see above); percentages of the pane width, the gaps folded into the margins. */
+.inspector-scroll--recipes .inspector-recipe-card {
+    width: 48%;
+    height: 120px;
+    min-height: 120px;
     flex-grow: 0;
     flex-shrink: 0;
-    padding: var(--spacing-sm);
+    justify-content: center;
+    overflow: hidden;
+    margin: 0 1% 8px 1%;
 }
 
-.inspector-scroll--recipes {
-    flex-grow: 3;
-    flex-shrink: 1;
-    flex-basis: 0;
-    min-height: 0;
-    border-top-width: 1px;
-    border-top-color: var(--color-border);
+.hud--landscape .inspector-scroll--recipes .inspector-recipe-card {
+    width: 31.3%;
 }
 
-.inspector-scroll--upgrades {
-    flex-grow: 2;
-    flex-shrink: 1;
-    flex-basis: 0;
-    min-height: 0;
-    border-top-width: 1px;
-    border-top-color: var(--color-border);
+/* Recipe card: icon on top, name, inputs (or the Chemistry equation). The set recipe is outlined. */
+.inspector-recipe-card {
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 96px;
+    padding: 8px 4px;
+    border-radius: 12px;
+    background-color: var(--color-surface-raised);
+    border-color: var(--color-border);
+    white-space: normal;
+}
+
+.inspector-recipe-card--set {
+    border-color: var(--color-primary);
+    border-width: 2px;
+    background-color: rgba(0, 229, 255, 0.12);
+}
+
+.inspector-recipe-card > .inspector-recipe-card__icon {
+    width: 36px;
+    height: 36px;
+    margin: 0 0 4px 0;
+}
+
+.inspector-recipe-card__name {
+    font-size: var(--font-size-md);
+    -unity-font-style: bold;
+    color: var(--color-text-primary);
+    -unity-text-align: middle-center;
+    white-space: normal;
+    margin: 0;
+    padding: 0;
+}
+
+.inspector-recipe-card__sub {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    -unity-text-align: middle-center;
+    white-space: normal;
+    margin: 2px 0 0 0;
+    padding: 0;
+}
+
+/* Loop cycle buttons: same card shape, text only. */
+.inspector-scroll--loop .craft-btn.inspector-card {
+    min-height: 64px;
+    white-space: normal;
+    border-radius: 12px;
+}
+
+/* Upgrade card: name, level, effect, then the price as the buy button. Scoped: .upgrade-row is shared with
+   other panels. */
+.inspector-upgrade-card {
+    flex-direction: column;
+    padding: 10px;
+    border-radius: 12px;
+    background-color: var(--color-surface-raised);
+    border-width: 1px;
+    border-color: var(--color-border);
+}
+
+.inspector-upgrade-card > .upgrade-row-header {
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.inspector-upgrade-card .upgrade-row-name {
+    font-size: var(--font-size-md);
+    -unity-font-style: bold;
+    white-space: normal;
+}
+
+.inspector-upgrade-card > .upgrade-row-desc {
+    flex-grow: 1;
+    white-space: normal;
+    min-height: 36px;
+}
+
+.inspector-upgrade-card > .upgrade-row-footer {
+    justify-content: center;
+}
+
+.inspector-upgrade-card .upgrade-row-footer > .craft-btn {
+    flex-grow: 1;
+    height: 40px;
+    margin: 0;
+    -unity-font-style: bold;
+    background-color: var(--color-primary);
+    color: var(--color-background);
+}
+
+.inspector-upgrade-card .upgrade-row-footer > .craft-btn:disabled {
+    background-color: rgba(84, 110, 122, 0.10);
+    color: var(--color-text-secondary);
+}
+
+.inspector-upgrade-card .upgrade-row-footer > .inspector-upgrade-card__buy--short:disabled {
+    color: var(--color-danger);
+}
+
+/* The narrow power card keeps its cards one to a row. */
+.output-selector--power .inspector-grid .unity-scroll-view__content-container > .inspector-card {
+    width: 100%;
+    margin-right: 0;
+}
+
+/* The building's description, first on the Info tab. */
+.inspector-description {
+    white-space: normal;
+    color: var(--color-text-primary);
+    font-size: var(--font-size-md);
+    margin: 0 0 var(--spacing-sm) 0;
+    padding: 0;
 }
 
 .recipe-row {
@@ -1523,6 +1937,16 @@
     padding: 0 var(--spacing-md);
 }
 
+/* A choice (ConfirmPrompt.Choose): three full-width buttons, the first choice on top and Cancel last. */
+.confirm-prompt__buttons--stacked {
+    flex-direction: column-reverse;
+}
+
+.confirm-prompt__buttons--stacked .confirm-prompt__btn {
+    flex-grow: 0;
+    margin: var(--spacing-xs) 0;
+}
+
 /* Optional checkbox under the message (e.g. "Don't ask again" on the notification opt-in). */
 .confirm-prompt__checkbox {
     align-self: center;
@@ -1591,17 +2015,162 @@
     font-size: var(--font-size-sm);
 }
 
-/* Builder cards (#487): a horizontal row per tab. The ScrollView scrolls sideways; each tab page is a row. */
-.builder-cards .unity-scroll-view__content-container,
-.recipe-cards .unity-scroll-view__content-container {
+/* Side box (Belt Filters, 2026-12-08): the item a side lets through; dashed-looking empty box = anything. Used on
+   the belt split card and the inspector of buildings with several outputs. SideItemPicker opens on tap. */
+.side-box {
+    min-width: 0;
+    width: 44px;
+    height: 44px;
+    margin: 0 4px;
+    padding: 2px;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 229, 255, 0.04);
+    border-color: var(--color-border);
+    border-width: 2px;
+    border-radius: var(--border-radius);
+    -unity-background-scale-mode: scale-to-fit;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+}
+
+.side-box--set {
+    background-color: rgba(0, 229, 255, 0.18);
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    -unity-font-style: bold;
+}
+
+.side-box--locked {
+    opacity: 0.45;
+}
+
+.side-box-row {
     flex-direction: row;
+    align-items: center;
+    margin-bottom: var(--spacing-xs);
+}
+
+.side-box-row__name {
+    flex-grow: 1;
+    color: var(--color-text-primary);
+}
+
+.side-picker-card {
+    max-width: 480px;
+    max-height: 80%;
+}
+
+.side-picker-list {
+    flex-shrink: 1;
+    padding: 0 var(--spacing-md);
+}
+
+.side-picker-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.side-picker-item {
+    width: 30%;
+    min-width: 0;
+    height: 64px;
+    margin: 4px;
+    padding: 2px;
+    align-items: center;
+    justify-content: center;
+}
+
+.side-picker-item--on {
+    border-color: var(--color-primary);
+    background-color: rgba(0, 229, 255, 0.28);
+}
+
+.side-picker-item__icon {
+    width: 28px;
+    height: 28px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.side-picker-item__name {
+    font-size: var(--font-size-sm);
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+.side-picker-heading {
+    margin: var(--spacing-xs) 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+}
+
+/* Recipe cards (#812): three a row, scrolling down, like the Builder. RecipesPanelSubController lays the grid out
+   with BuilderGrid (card width, gaps, side padding). Every card in a row is as tall as the tallest, so the craft
+   buttons line up. On Elements the cards sit in the sub-pages; the Elements page just stacks them, full width. */
+.recipe-cards .builder-page {
+    flex-wrap: wrap;
+    align-items: stretch;
+}
+
+.recipe-cards .builder-page.recipes-elements-host {
+    flex-direction: column;
+    flex-wrap: nowrap;
+}
+
+/* Recipes second row (2026-12-06): the Elements sub-tabs (Light / Stellar / Spallation / Heavy / Synthetic, only on
+   Elements) and the "Hide locked" switch on the right (every tab). */
+.recipes-filter-row {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    min-height: 34px;
+    padding: var(--spacing-sm) var(--spacing-md) var(--spacing-sm) 0;
+}
+
+.recipes-subtabs {
+    flex-grow: 1;
+    flex-shrink: 1;
     padding-bottom: 0;
+}
+
+.recipes-subtabs .research-tab {
+    font-size: var(--font-size-sm);
+    padding: 2px var(--spacing-xs);
+}
+
+.builder-page > .recipes-element-page {
+    padding: 0;
+}
+
+.recipes-hide-locked {
+    margin: 0 0 0 auto;
+    flex-shrink: 0;
+}
+
+.recipes-hide-locked > .unity-label {
+    min-width: 0;
+    margin-right: var(--spacing-xs);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
 }
 
 .builder-page {
     flex-direction: row;
     align-items: flex-start;
     padding: var(--spacing-xs) var(--spacing-sm);
+}
+
+/* Builder cards (#719): the tiles wrap onto new rows and the menu scrolls down. The content container keeps
+   .recipe-list's bottom padding so the last row clears the hint pill. .builder-page is shared with the
+   Recipes menu, so the wrap is scoped to .builder-cards. Always three a row (#775): BuilderGrid sets each
+   tile's width and side margins and the page's side padding from the viewport width, so the 148px below is
+   only the look before the first layout. */
+.builder-cards .builder-page {
+    flex-wrap: wrap;
+}
+
+.builder-cards .building-tile {
+    margin-bottom: var(--spacing-sm);
 }
 
 .building-tile {
@@ -1616,6 +2185,7 @@
 
 .building-tile__picture {
     width: 84px;
+    max-width: 100%;
     height: 84px;
     margin-bottom: var(--spacing-xs);
     -unity-background-scale-mode: scale-to-fit;
@@ -1662,14 +2232,13 @@
 
 .building-tile__info > .glyph-icon { width: 16px; height: 16px; }
 
-/* Recipe cards (#488): one per item, in a horizontal row per item-type tab. */
+/* Recipe cards (#488, #812): one per item. BuilderGrid sets the width and side margins; 176px is the natural width. */
 .recipe-card {
     flex-direction: column;
     align-items: stretch;
     width: 176px;
-    min-height: 300px;
     flex-shrink: 0;
-    margin: 0 var(--spacing-sm) 0 0;
+    margin: 0 0 var(--spacing-sm) 0;
     padding: var(--spacing-sm);
     background-color: var(--color-surface-raised);
     border-radius: var(--border-radius);
@@ -1687,14 +2256,32 @@
     align-items: center;
 }
 
+/* A narrow portrait grid (cards under RecipeMenu.NarrowCardWidth) gives the text the room. */
+.recipe-cards--narrow .recipe-card__icon {
+    width: 44px;
+    height: 44px;
+}
+
 .recipe-card__name {
     -unity-text-align: middle-center;
     white-space: normal;
     margin-bottom: 2px;
 }
 
+/* The item's own formula under its name (RecipesPanelSubController.BuildCard, RecipeMenu.FormulaText). */
+.recipe-card__formula {
+    -unity-text-align: middle-center;
+    color: var(--color-text-secondary);
+    margin-top: -2px;
+    margin-bottom: 4px;
+}
+
 .recipe-card__inputs {
     justify-content: center;
+}
+
+.recipe-card__inputs > Label {
+    white-space: normal;
 }
 
 .recipe-card__hint {
@@ -1723,9 +2310,21 @@
     margin: 0 0 var(--spacing-xs) 0;
 }
 
-.recipe-card__craft {
+/* x1 / x5 / x10 / Max as a 2 x 2 grid across the card, touch targets at least 40px tall. */
+.recipe-card__craft.craft-qty-group {
     width: 100%;
-    justify-content: center;
+    justify-content: space-between;
+}
+
+.recipe-card__craft > .craft-qty-btn {
+    width: 48%;
+    min-height: 40px;
+    margin: 2px 0;
+}
+
+.recipe-card__craft > .craft-btn:disabled {
+    width: 100%;
+    min-height: 40px;
 }
 
 .recipe-card--unavailable .recipe-card__icon {
@@ -1734,17 +2333,16 @@
 
 .recipe-card--locked > .recipe-card__icon,
 .recipe-card--locked > .recipe-card__name,
+.recipe-card--locked > .recipe-card__formula,
 .recipe-card--locked > .recipe-card__inputs,
 .recipe-card--locked > .recipe-card__meta {
     opacity: 0.5;
 }
 
-/* The method drop-up: opens upward over the card from just above the toggle. */
+/* The method drop-up floats over the cards: up from its card's toggle, or down when there is no room above
+   (RecipesPanelSubController.PlaceDropUp sets left, width and top). */
 .recipe-dropup {
     position: absolute;
-    left: 4px;
-    right: 4px;
-    bottom: 108px;
     padding: 4px;
     background-color: var(--color-surface);
     border-width: 1px;
@@ -1957,6 +2555,31 @@
     -unity-text-align: middle-center;
 }
 
+/* Settings > Redeem Code (#569): code field and button on one row */
+.redeem-row {
+    flex-direction: row;
+    align-items: center;
+    padding: 0 var(--spacing-md) 0 0;
+    margin-bottom: var(--spacing-xs);
+}
+
+.redeem-input {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin-right: var(--spacing-sm);
+}
+
+.redeem-btn {
+    width: auto;
+    flex-shrink: 0;
+    min-height: 44px;
+    margin-bottom: 0;
+    padding: 0 var(--spacing-md);
+    background-color: var(--color-surface-raised);
+    border-color: var(--color-border);
+    -unity-text-align: middle-center;
+}
+
 .name-prompt__error {
     color: var(--color-danger);
     font-size: var(--font-size-sm);
@@ -2039,6 +2662,52 @@
 .surge-offer__decline {
     background-color: var(--color-surface-raised);
     color: var(--color-text-secondary);
+}
+
+/* ---- Simulated ad (ads.mode = simulated) ---- */
+.simulated-ad {
+    background-color: rgb(8, 10, 18);
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-md);
+}
+
+.simulated-ad__title {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-lg);
+}
+
+.simulated-ad__count {
+    color: var(--color-primary);
+    font-size: 72px;
+    -unity-font-style: bold;
+}
+
+.simulated-ad__track {
+    width: 80%;
+    max-width: 380px;
+}
+
+/* Height reserved, so the buttons don't move when the text changes. */
+.simulated-ad__message {
+    max-width: 380px;
+    min-height: 96px;
+    margin-top: var(--spacing-md);
+}
+
+.simulated-ad__buttons {
+    min-height: 48px;
+    align-items: center;
+}
+
+.simulated-ad__ask {
+    flex-direction: row;
+}
+
+.simulated-ad__btn {
+    min-width: 140px;
+    min-height: 44px;
+    margin: 0 var(--spacing-xs);
 }
 
 /* ---- Research tree (#337) ---- */
@@ -2172,56 +2841,86 @@
     -unity-font-style: bold;
 }
 
-/* ---- Building inspector: (i) details card and compact buffer line ---- */
+/* ---- Building inspector: header and compact buffer line ---- */
 
-/* (i) sits just left of the close button; the header reserves room for both. */
+/* The close button floats in the corner; the header reserves room for it. */
 #building-inspector-panel > .panel-header {
-    padding-right: 112px;
+    padding-right: 64px;
 }
 
-.inspector-info-btn {
-    position: absolute;
-    top: var(--spacing-sm);
-    right: 64px;
-    width: 44px;
-    height: 44px;
-    border-radius: 22px;
-    background-color: rgba(255, 255, 255, 0.06);
-    border-color: var(--color-border);
-    border-width: 1px;
+/* Title with the recipe's product under it ("subtitle"; hidden when no recipe is set). */
+.inspector-title-block {
+    flex-direction: column;
+    flex-shrink: 1;
+    flex-grow: 1;
+    min-width: 0;
+}
+
+/* The inspector's name and recipe line wrap instead of ending in "…": "Compound Synthesizer" and a Chemistry
+   equation ("CO₂ + 2NH₃ → CH₄N₂O + H₂O") are too long for one line beside the On / (i) / close buttons. */
+.inspector-title-block > .panel-title,
+.inspector-title-row > .panel-title {
+    white-space: normal;
+    overflow: visible;
+}
+
+/* The name with the On switch at the end of its line. */
+.inspector-title-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.inspector-title-row > .panel-title {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+}
+
+/* The power card's name stays on one line ("Basic Generator" broke after "Basic"): the card grows to fit it
+   (components.uss .output-selector--power, 264-360px), and only a name past that ends in "…". Three classes,
+   so it wins over the wrap rule above. */
+.output-selector--power .inspector-title-block > .panel-title,
+.output-selector--power .inspector-title-row > .panel-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.inspector-subtitle {
     color: var(--color-text-secondary);
-    padding: 0;
-    margin: 0;
+    font-size: var(--font-size-md);
+    margin-top: 4px;
+    white-space: normal;
 }
 
-.inspector-info-btn > .glyph-icon { width: 18px; height: 18px; }
+/* On/off checkbox left of the close button: an off building takes no input (InputOff). */
+.inspector-on-toggle {
+    flex-shrink: 0;
+    margin: 0 var(--spacing-sm) 0 var(--spacing-sm);
+    min-height: 44px;
+    align-items: center;
+}
 
-.inspector-info-btn--active {
-    border-color: var(--color-primary);
+.inspector-on-toggle > .unity-label {
+    min-width: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-md);
+    margin-right: var(--spacing-xs);
+}
+
+.inspector-on-toggle.unity-toggle:checked > .unity-label {
     color: var(--color-primary);
 }
 
-/* Power sources keep their small top-right card with its few rows in view: no (i) there. */
-.output-selector--power .inspector-info-btn {
+.output-selector--power .inspector-on-toggle {
     display: none;
 }
 
-.output-selector--power > .panel-header {
-    padding-right: 60px;
-}
-
-/* Floats over the recipe/upgrade lists, right under the header, so opening it moves nothing.
-   `top` is overwritten in code with the header's measured bottom (PositionInfoCard). */
-.inspector-info-card {
-    position: absolute;
-    top: 110px;
-    right: var(--spacing-sm);
-    left: 20%;
-    padding: var(--spacing-sm) var(--spacing-md);
-    background-color: var(--color-surface-raised);
-    border-width: 1px;
-    border-color: var(--color-primary);
-    border-radius: var(--border-radius);
+/* Room for the power card's smaller corner close button (32px at --spacing-sm) only: the On toggle is
+   hidden there. Needs the id: `#building-inspector-panel > .panel-header` reserves 112px for those buttons and
+   beat every class rule, which left "Basic Generator" ~116px and broke it onto two lines. */
+#building-inspector-panel.output-selector--power > .panel-header {
+    padding-right: 48px;
 }
 
 /* One line: IN [chips] [empty]   OUT [chips] [empty]; wraps only for many-input recipes. */
@@ -2283,26 +2982,32 @@
     padding: 0;
 }
 
-.inspector-empty-btn {
-    width: 32px;
-    height: 32px;
-    margin: 0;
-    padding: 0;
-    border-radius: 6px;
-    background-color: rgba(255, 255, 255, 0.06);
-    border-width: 1px;
-    border-color: var(--color-border);
-    color: var(--color-primary);
+/* "Empty input" / "Empty output" at the foot of Status (mockup): two equal text buttons, 44px tall. */
+.inspector-empties {
+    flex-direction: row;
+    margin-top: var(--spacing-sm);
 }
 
-.inspector-empty-btn > .glyph-icon { width: 18px; height: 18px; }
+.inspector-empty-btn {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 44px;
+    margin: 0 4px 0 0;
+    padding: 0;
+    border-radius: 10px;
+    background-color: var(--color-surface-raised);
+    border-width: 1px;
+    border-color: var(--color-border);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-sm);
+}
 
 .inspector-empty-btn:disabled {
     color: var(--color-text-secondary);
-    opacity: 0.4;
+    opacity: 0.45;
 }
 
-/* Detail rows reuse .recipe-inputs (secondary text); on the raised card that read too dim. */
+/* Detail rows on the Info tab reuse .recipe-inputs (secondary text), which read too dim there. */
 .inspector-info .recipe-inputs {
     color: var(--color-text-primary);
 }
@@ -2467,6 +3172,94 @@
     margin-left: var(--spacing-sm);
 }
 
+/* Floating right-edge buttons. 15% / 25% of a short landscape screen put the Surge icon (and the dev clock)
+   on the right end of the placement and belt bars, where Cancel / Done sit, and the compass on the side
+   sheets' tabs. Below the bars instead; while a side sheet is open the compass moves onto the map beside it
+   (DrawerSubController.RefreshPanelDocking). */
+.hud--landscape .surge-offer-btn,
+.hud--landscape .dev-time-btn {
+    top: 116px;
+}
+
+.hud--landscape .compass-btn {
+    top: 188px;
+}
+
+/* Building card: a right-hand side sheet under the top bar (like the slide panels) with the map in view on the left,
+   a gutter on the right for the compass, and the tabs as a rail down its left edge. */
+.hud--landscape #building-inspector-panel {
+    left: 40%;
+    right: 88px;
+    top: var(--top-bar-height);
+    bottom: var(--spacing-sm); /* the belt button sits in the gutter, so the card can reach the bottom */
+    height: auto;
+    padding-top: var(--spacing-xs);
+    padding-bottom: var(--spacing-sm);
+}
+
+/* The power card is content-sized from the top (components.uss .output-selector--power): no bottom anchor. */
+.hud--landscape #building-inspector-panel.output-selector--power {
+    left: auto;
+    bottom: auto;
+}
+
+.hud--landscape #building-inspector-panel > .panel-header {
+    padding-top: var(--spacing-xs);
+    padding-bottom: var(--spacing-xs);
+}
+
+.hud--landscape .inspector-body {
+    flex-direction: row;
+}
+
+.hud--landscape .inspector-tabs {
+    flex-direction: column;
+    width: 76px;
+    border-bottom-width: 0;
+    border-right-width: 1px;
+    border-right-color: var(--color-border);
+    padding-top: var(--spacing-xs);
+}
+
+.hud--landscape .inspector-tab {
+    flex-grow: 0;
+    flex-basis: auto;
+    height: 64px;
+    border-bottom-width: 0;
+    border-left-width: 3px;
+}
+
+.hud--landscape .inspector-tab--selected {
+    border-left-color: var(--color-primary);
+    background-color: var(--color-surface-raised);
+}
+
+/* The narrow power card keeps its strip on top in landscape too: a rail would eat a third of it. */
+.hud--landscape .output-selector--power .inspector-body {
+    flex-direction: column;
+}
+
+.hud--landscape .output-selector--power .inspector-tabs {
+    flex-direction: row;
+    width: auto;
+    border-right-width: 0;
+    border-bottom-width: 1px;
+    padding-top: 0;
+}
+
+.hud--landscape .output-selector--power .inspector-tab {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 52px;
+    border-left-width: 0;
+    border-bottom-width: 3px;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.hud--landscape .output-selector--power .inspector-tab--selected {
+    border-bottom-color: var(--color-primary);
+}
+
 /* Tutorial highlight on a Builder card and its Place button. Compound selectors: the plain
    .panel-btn--highlight lost to .craft-btn / .building-card (same specificity, declared later),
    so a pulsed Place button never lit up. Colour only, so nothing shifts (#239). */
@@ -2610,4 +3403,747 @@
     border-bottom-left-radius: 2px;
     border-bottom-right-radius: 2px;
     background-color: var(--color-text-secondary);
+}
+
+/* ---- Crew panel, payday wheel and the inspector Crew section (crew world, C2d) ---- */
+
+/* Header: four stats in a wrapping row, so a narrow phone drops two to a second line instead of clipping. */
+.crew-header {
+    flex-direction: row;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    padding: var(--spacing-xs) var(--spacing-sm);
+}
+
+.crew-stat {
+    flex-direction: column;
+    flex-grow: 1;
+    flex-basis: 45%;
+    padding: 2px var(--spacing-xs);
+}
+
+.crew-stat__caption {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+}
+
+.crew-stat__value {
+    font-size: var(--font-size-md);
+    color: var(--color-text-primary);
+    white-space: normal;
+}
+
+.crew-strike-banner {
+    flex-shrink: 0;
+    margin: 0 var(--spacing-sm) var(--spacing-xs) var(--spacing-sm);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    background-color: rgba(255, 23, 68, 0.18);
+    border-width: 1px;
+    border-color: var(--color-danger);
+    border-radius: var(--border-radius);
+    color: var(--color-danger);
+    font-size: var(--font-size-sm);
+    white-space: normal;
+}
+
+.crew-section-title {
+    margin-top: var(--spacing-sm);
+    font-size: var(--font-size-md);
+    color: var(--color-primary);
+    -unity-font-style: bold;
+}
+
+.crew-hint {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    white-space: normal;
+}
+
+/* A role section or a worker: name and numbers on a wrapping row, buttons on the row below. */
+.crew-row-head {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.crew-row-head > Label {
+    white-space: normal;
+    flex-shrink: 1;
+}
+
+.crew-row-buttons {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: var(--spacing-xs);
+}
+
+.crew-row-buttons > Button {
+    flex-shrink: 0;
+    min-height: 44px;
+    margin-right: var(--spacing-xs);
+    margin-bottom: var(--spacing-xs);
+}
+
+.crew-worker--strike {
+    border-color: var(--color-danger);
+}
+
+.crew-role-picker {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.crew-role-picker > Button {
+    min-height: 44px;
+    margin-right: var(--spacing-xs);
+}
+
+/* A transporter's route picker (owner 2026-12-09): a grid of building tiles, icon over the numbered name. */
+.crew-route-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: var(--spacing-xs);
+}
+
+.crew-route-tile {
+    width: 156px;   /* "Metal Harvester 12" on one line (owner 2026-12-10: names wrapped at 96px) */
+    min-height: 84px;
+    margin: 0 var(--spacing-xs) var(--spacing-xs) 0;
+    padding: var(--spacing-xs);
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(255, 255, 255, 0.06);
+    border-width: 2px;
+    border-color: rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+}
+
+.crew-route-icon {
+    width: 36px;
+    height: 36px;
+}
+
+.crew-route-name {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+.crew-route-item {
+    font-size: var(--font-size-sm);
+    color: var(--color-primary);
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin-top: 2px;
+}
+
+.crew-route--on {
+    border-color: rgb(255, 193, 7);
+}
+
+/* Payday wheel: a small ring on the left edge under the drawer handle; the countdown seconds sit in its middle. */
+.payday-wheel {
+    position: absolute;
+    left: 6px;
+    top: 160px;
+    width: 52px;
+    height: 52px;
+    align-items: center;
+    justify-content: center;
+}
+
+.payday-wheel__label {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    -unity-text-align: middle-center;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+    padding: 0;
+    margin: 0;
+}
+
+.payday-wheel--short .payday-wheel__label {
+    color: var(--color-danger);
+}
+
+/* Inspector Crew section: slot rows keep the same height with or without a worker (no layout bounce). */
+.crew-slot {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+}
+
+.crew-slot > Label {
+    flex-shrink: 1;
+    flex-grow: 1;
+    white-space: normal;
+}
+
+.crew-slot > Button {
+    flex-shrink: 0;
+    min-height: 44px;
+}
+
+/* ---- Hauling priority and the Jobs view (crew world, C4c) ---- */
+
+/* Crew panel tabs: two buttons side by side. */
+.crew-tabs {
+    flex-direction: row;
+    flex-shrink: 0;
+    padding: 0 var(--spacing-sm);
+}
+
+.crew-tab {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-height: 44px;
+    margin-right: var(--spacing-xs);
+}
+
+.crew-tab--on {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+/* Jobs rows: text wraps, the item icon sits at the start of the row. */
+.crew-job-row {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.crew-job-icon {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    margin-right: var(--spacing-xs);
+}
+
+.crew-job-text {
+    flex-shrink: 1;
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 120px;
+    white-space: normal;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+}
+
+.crew-job-badge {
+    flex-shrink: 0;
+    padding: 0 var(--spacing-xs);
+    margin-left: var(--spacing-xs);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    border-width: 1px;
+    border-color: var(--color-text-secondary);
+    border-radius: var(--border-radius);
+}
+
+.crew-job-badge--high {
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+.crew-job-badge--off {
+    color: var(--color-danger);
+    border-color: var(--color-danger);
+}
+
+.crew-job-badge--truck {
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+.crew-job-badge--lab {
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+.crew-job-badge--coal {
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+.crew-job-warn {
+    color: var(--color-danger);
+}
+
+/* Inspector hauling priority: a segmented High / Normal / Off toggle that never clips (buttons share the row). */
+.crew-priority {
+    flex-direction: row;
+    min-height: 44px;
+}
+
+.crew-priority__btn {
+    flex-grow: 1;
+    flex-basis: 0;
+    flex-shrink: 1;
+    min-height: 44px;
+}
+
+.crew-priority__btn--on {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.crew-priority-note {
+    min-height: 20px;
+    white-space: normal;
+    color: var(--color-danger);
+}
+
+/* ================================================================
+   Menu shell (menu rethink 2026-12-10, launch row p14; canvas HhAX44sTRv8vx6nHVTPmT8)
+   Every menu's tabs look like the building card's: a strip with a cyan underline, 44px targets, one accent colour.
+   The bars keep their own classes (research-tabs / menu-tabs, crew-tabs, achievements-tabs, shop-tabs) and their
+   own selected class; the child selectors here outrank each menu's older single-class rules.
+   ================================================================ */
+.research-tabs,
+.crew-tabs,
+.achievements-tabs,
+.shop-tabs {
+    flex-direction: row;
+    flex-shrink: 0;
+    padding: 0 var(--spacing-sm);
+    margin: 0 0 var(--spacing-xs) 0;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--color-border);
+}
+
+.research-tabs > .research-tab,
+.crew-tabs > .crew-tab,
+.achievements-tabs > .achievements-tab,
+.shop-tabs > .shop-tab {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 var(--spacing-xs);
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-bottom-width: 3px;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+.research-tabs > .research-tab--selected,
+.crew-tabs > .crew-tab--on,
+.achievements-tabs > .achievements-tab--active,
+.shop-tabs > .shop-tab--active {
+    background-color: rgba(0, 0, 0, 0);
+    border-bottom-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+/* Tabs + content in one body (the Builder): a column in portrait, a row in landscape with the tabs as a rail. */
+.menu-body {
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-height: 0;
+}
+
+.hud--landscape .menu-body {
+    flex-direction: row;
+}
+
+.hud--landscape .menu-body > .research-tabs,
+.hud--landscape .menu-body > .crew-tabs {
+    flex-direction: column;
+    width: 104px;
+    padding: var(--spacing-xs) 0 0 0;
+    margin: 0;
+    border-bottom-width: 0;
+    border-right-width: 1px;
+    border-right-color: var(--color-border);
+}
+
+.hud--landscape .menu-body > .research-tabs > .research-tab,
+.hud--landscape .menu-body > .crew-tabs > .crew-tab {
+    flex-grow: 0;
+    flex-basis: auto;
+    min-height: 56px;
+    border-bottom-width: 0;
+    border-left-width: 3px;
+}
+
+.hud--landscape .menu-body > .research-tabs > .research-tab--selected,
+.hud--landscape .menu-body > .crew-tabs > .crew-tab--on {
+    border-left-color: var(--color-primary);
+    background-color: var(--color-surface-raised);
+}
+
+.hud--landscape .menu-body > .recipe-list {
+    min-width: 0;
+}
+
+/* The Recipes body's main column (owner 2026-12-10): the filter row over the cards, next to the tab rail in landscape. */
+.menu-body__main {
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-width: 0;
+    min-height: 0;
+}
+
+/* Crew sub-tabs (owner 2026-12-10): sort each view by job; they wrap onto a second line on a narrow screen. */
+.crew-subtabs {
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    padding: var(--spacing-xs) var(--spacing-sm) 0 var(--spacing-sm);
+}
+
+.crew-subtabs > .research-tab {
+    flex-grow: 0;
+    flex-basis: auto;
+    min-height: 36px;
+    padding: 0 var(--spacing-sm);
+    font-size: var(--font-size-sm);
+}
+
+/* Crew cards (owner 2026-12-10): Hiring, Crew, Jobs and Routes show cards three a row like the recipe cards (BuilderGrid
+   sets the widths); buttons fill the card's width, stacked at the bottom. */
+.crew-cards {
+    flex-wrap: wrap;
+    align-items: stretch;
+}
+
+.crew-card .crew-card-btn {
+    min-height: 40px;
+    margin: var(--spacing-xs) 0 0 0;
+    white-space: normal;
+}
+
+.crew-card .crew-card-post {
+    margin-top: var(--spacing-xs);
+    font-size: var(--font-size-sm);
+}
+
+.crew-card .crew-card-pair {
+    flex-direction: row;
+    margin-top: var(--spacing-xs);
+}
+
+.crew-card .crew-card-pair > Button {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+    min-height: 40px;
+    margin: 0 2px;
+    padding: 0 2px;
+    font-size: var(--font-size-sm);
+}
+
+.crew-card-icon {
+    width: 36px;
+    height: 36px;
+    align-self: center;
+    margin-bottom: var(--spacing-xs);
+}
+
+.crew-card-text {
+    color: var(--color-text-primary);
+}
+
+.crew-card-badge {
+    align-self: center;
+    margin-top: var(--spacing-xs);
+}
+
+/* Card text with a fixed number of lines (CrewPanelSubController.Lines sets the height from the font size): changing text
+   never moves the cards around it; text that does not fit ends in "...". */
+.crew-fixed-lines {
+    flex-shrink: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: normal;
+}
+
+/* In the full-width picker the building tiles are a third of the width each, so three fit a portrait row. */
+.crew-picker .crew-route-tile {
+    width: 31%;
+    max-width: 200px;
+    margin-right: 2%;
+}
+
+/* An open retrain or route picker: full width over the cards. */
+.crew-picker {
+    margin: 0 var(--spacing-sm) var(--spacing-sm) var(--spacing-sm);
+    padding: var(--spacing-sm);
+    background-color: var(--color-surface-raised);
+    border-radius: var(--border-radius);
+    border-width: 1px;
+    border-color: var(--color-primary);
+}
+
+.crew-hire-tip {
+    margin-top: var(--spacing-sm);
+}
+
+/* A crew-world card's inputs: what one craft takes, no inventory counts. */
+.recipe-input-plain {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+}
+
+/* Statistics: the figures as tiles, two to a row, instead of a list of rows. */
+#stats-list .unity-scroll-view__content-container {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+/* Descendant selectors: the `> *` / `> .upgrade-row` forms never matched, so tiles sized to their text and the
+   footnote ran off the screen (2026-12-10). */
+#stats-list #stats-footnote,
+#stats-list #stats-world-note {
+    width: 100%;
+}
+
+#stats-list .upgrade-row {
+    width: 48.5%;
+    margin: 0 1.5% var(--spacing-sm) 0;
+    padding: var(--spacing-sm);
+    border-radius: 12px;
+}
+
+#stats-list .upgrade-row-header {
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+#stats-list .upgrade-row-name {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    white-space: normal;
+}
+
+#stats-list .stats-value {
+    font-size: var(--font-size-lg);
+    white-space: normal;
+}
+
+#stats-list .upgrade-row-desc {
+    font-size: var(--font-size-sm);
+    white-space: normal;
+}
+
+/* ---- Shell: give the content the height (owner 2026-12-10: "the view window for our scroll is very small compared
+   to the header"). A slimmer title row everywhere, slimmer still in landscape, with the close button inside it. */
+.slide-panel > .panel-header {
+    min-height: 56px;
+    padding: var(--spacing-xs) 60px var(--spacing-xs) var(--spacing-md);
+    margin-top: 0;
+}
+
+.slide-panel > .panel-header > .close-btn {
+    top: 6px;
+}
+
+.hud--landscape .slide-panel > .panel-header {
+    min-height: 52px;
+}
+
+.hud--landscape .slide-panel > .panel-header > .close-btn {
+    top: 4px;
+}
+
+/* Crew panel: the four figures on one line (two lines only on a narrow phone), caption over value. */
+.crew-header > .crew-stat {
+    flex-basis: 22%;
+    padding: 0 var(--spacing-xs);
+}
+
+/* A Hire row is one line: the role and its pay, then the Hire button; a reason why not wraps under it. */
+.crew-role-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    padding-top: var(--spacing-xs);
+    padding-bottom: var(--spacing-xs);
+}
+
+.crew-role-row > .crew-row-head {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.crew-role-row > .crew-row-buttons {
+    margin-top: 0;
+}
+
+.crew-role-row > .crew-row-buttons > Button {
+    margin-bottom: 0;
+    margin-right: 0;
+}
+
+.crew-role-row > .crew-hint {
+    width: 100%;
+}
+
+/* ---- Shell: menus fill the screen under the top bar (owner 2026-12-10), in both orientations. The old 65% bottom
+   sheet and 60% side sheet left the list a sliver. While the tutorial dialogue shows, DrawerSubController raises the
+   open menu's bottom to stop above it. Ids beat the older per-panel rules (#research-panel's 24% left). */
+.slide-panel,
+.hud--landscape .slide-panel,
+.hud--landscape #research-panel {
+    top: var(--top-bar-height);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: auto;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    border-bottom-left-radius: 0;
+    border-left-width: 0;
+}
+
+/* The building card fills the screen under the top bar too (owner 2026-12-10: "extend that to all menus"). The power
+   card keeps its small top-right card, so the ring on the map stays in view. */
+#building-inspector-panel,
+.hud--landscape #building-inspector-panel {
+    top: var(--top-bar-height);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: auto;
+    max-height: none;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-left-width: 0;
+    border-right-width: 0;
+}
+
+#building-inspector-panel.output-selector--power,
+.hud--landscape #building-inspector-panel.output-selector--power {
+    left: auto;
+    right: var(--spacing-lg);
+    bottom: auto;
+    max-height: 70%;
+    border-radius: 12px;
+    border-left-width: 1px;
+    border-right-width: 1px;
+}
+
+/* An empty crew slot's Assign picker (CrewAssignPicker): a short list of workers, each with what it does now. */
+.crew-picker__card {
+    width: 88%;
+    max-width: 420px;
+    max-height: 75%;
+}
+
+.crew-picker__list {
+    flex-shrink: 1;
+    margin: var(--spacing-xs) var(--spacing-sm) var(--spacing-sm) var(--spacing-sm);
+}
+
+.crew-picker__empty {
+    margin: var(--spacing-sm) var(--spacing-md);
+}
+
+.crew-picker__row {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 48px;
+    margin: 0 0 var(--spacing-xs) 0;
+    padding: 0 var(--spacing-md);
+    background-color: var(--color-bg-raised);
+    border-width: 1px;
+    border-color: var(--color-border);
+    border-radius: var(--border-radius);
+}
+
+.crew-picker__name {
+    color: var(--color-text-primary);
+    -unity-font-style: bold;
+}
+
+.crew-picker__status {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    -unity-text-align: middle-right;
+    flex-shrink: 1;
+}
+
+.crew-picker__status--idle {
+    color: var(--color-primary);
+}
+
+/* The card header's second line: what it makes, then the crew facts (condition, role needed, work) on the same line,
+   wrapping under it on a narrow phone. Not align-items: baseline: once the line wraps (portrait) UI Toolkit stacked the
+   facts over the subtitle and past the header into the tabs (2026-12-10). */
+.inspector-subline {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+}
+
+.inspector-subline > .inspector-subtitle {
+    margin-right: var(--spacing-lg);
+}
+
+.inspector-facts {
+    color: var(--color-text-primary);
+}
+
+/* The Crew tab's Builders area: each builder with a Build | Maintain switch. */
+.crew-builder-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.crew-mode-switch {
+    flex-direction: row;
+}
+
+.crew-mode-switch > Button {
+    min-height: 40px;
+    min-width: 96px;
+    margin: 0 0 0 var(--spacing-xs);
+}
+
+.crew-mode-switch > Button.crew-mode--on {
+    background-color: var(--color-primary);
+    color: var(--color-background);
+    -unity-font-style: bold;
+}
+
+/* A transporter's line on the Routes tab: what it carries, or why it waits (amber). */
+.crew-route-status {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    white-space: normal;
+    margin-top: 2px;
+}
+
+.crew-route-status--waiting {
+    color: rgb(255, 193, 7);
+}
+
+/* The Workers / beds figure when every bed is taken. */
+.crew-stat__value--full {
+    color: rgb(255, 193, 7);
 }

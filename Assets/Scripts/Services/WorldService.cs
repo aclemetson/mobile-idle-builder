@@ -127,6 +127,11 @@ namespace MobileIdleBuilder
             int index = IndexOf(worldId);
             var world = GetWorld(index);
             if (world == null || IsUnlocked(index)) return false;
+            if (WorldGate.IsHidden(world.id))
+            {
+                GameLogger.Info($"[WorldService] World '{world.id}' is hidden (engineering.enabled is off): not unlocking.");
+                return false;
+            }
 
             var save = SaveManager.Instance?.Current;
             if (save == null) return false;
@@ -141,6 +146,8 @@ namespace MobileIdleBuilder
 
             SaveManager.Instance?.SaveLocal();
             GameLogger.Info($"[WorldService] Unlocked world '{world.id}' for {world.unlockCost}e.");
+            Sfx.Play(SfxId.WorldUnlock);
+            TelemetryService.Instance?.RecordWorldUnlocked(world.id);
             OnWorldsChanged?.Invoke();
             return true;
         }
@@ -174,6 +181,11 @@ namespace MobileIdleBuilder
             if (save == null) return false;
             var world = GetWorld(index);
             if (world == null || !IsUnlocked(index)) return false;
+            if (WorldGate.IsHidden(world.id))
+            {
+                GameLogger.Info($"[WorldService] World '{world.id}' is hidden (engineering.enabled is off): not switching.");
+                return false;
+            }
             if (index == save.currentRun.activeWorldIndex) return false;
 
             var siteSvc = SiteService.Instance;
@@ -192,6 +204,7 @@ namespace MobileIdleBuilder
             }
 
             bool ok = siteSvc.SwitchTo(siteIndex);   // updates activeWorldIndex via WorldLayout
+            if (ok) Sfx.Play(SfxId.WorldSwitch);     // over the music's fade to the new world's theme
             if (ok) OnWorldsChanged?.Invoke();
             return ok;
         }

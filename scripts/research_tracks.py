@@ -8,7 +8,7 @@ on the Research panel's Improvements tab. Improvements come in LINES of small st
     Overpasses I-V         span 4, 6, 8, 10, 12 tiles                   OverpassSpan
     Appraisal I-X          +20% item value each (x3 at X)               ItemValue
     Grid Expansion I-IV    buildable area 14x14 -> 16, 18, 20, then the whole 22x22 map   BuildArea
-                           (one line per world since P6: Physics, Chemistry, Biology, Metallurgy, Engineering)
+                           (one line per world since P6: Physics, Chemistry, Biology, Engineering)
     ATP Reserves I-V       +5 ATP on the Biology map each (10 to 35)     AtpCapacity
 
 Level n costs first x growth^(n-1), so every run buys the early levels and the top of a line waits for prestige
@@ -73,9 +73,8 @@ WORLD_EXPANSIONS = [
     ("chemistry", "world_chemistry", "chemistry_lab", "chemistry_entry", "Chemistry", 200_000, 4.0),
     # Re-derived in P6 F after the later worlds' entry research was repriced (scripts/wall_gates.py REPRICE).
     ("biology", "world_biology", "biology_lab", "bio_cells", "Biology", 170_000_000, 2.0),
-    ("metallurgy", "world_metallurgy", "ore_prospecting", "metallurgy_ores", "Materials", 6_000_000_000, 2.0),
-    ("engineering", "world_engineering", "circuitry", "engineering_components", "Engineering",
-     100_000_000_000, 2.0),
+    # One crew world since C2a (2026-12-08): the line starts at the ore research, with the old Metallurgy costs.
+    ("engineering", "world_engineering", "ore_prospecting", "metallurgy_ores", "Materials", 6_000_000_000, 2.0),
 ]
 for _key, _world, _prereq, _block, _branch, _first, _growth in WORLD_EXPANSIONS:
     LINES.append(dict(key=f"expansion_{_key}", name="Grid Expansion", levels=4, first=_first, growth=_growth,
@@ -85,7 +84,32 @@ LINES.append(dict(key="atp_reserves", name="ATP Reserves", levels=5, first=150_0
                   ids=lambda n: f"atp_reserves_{n}", prereq="biology_lab", effect="AtpCapacity", value=lambda n: 5,
                   desc=lambda n: f"Up to {10 + 5 * n} ATP can float on the Biology map.",
                   world="world_biology", block="bio_cells", branch="Biology"))
-SINGLE_IMPROVEMENTS = {"gas_compression"}   # Chemistry; one node, the 15 min floor
+# Physics lattice L3 (owner 2026-12-05): each level lets a Fusion Reactor stack one layer higher (2 to 5); reset on
+# prestige with the buildings, so a stack never outlives its research. After the CNO cycle, the first rung pair a
+# stack can fold (Beryllium from Oxygen from Carbon). Stacked recipes: scripts/stack_recipes.py.
+LINES.append(dict(key="fusion_stacking", name="Fusion Stacking", levels=4, first=400_000, growth=3.0,
+                  ids=lambda n: f"fusion_stacking_{n}", prereq="cno_cycle", effect="FusionStack", value=lambda n: 1,
+                  desc=lambda n: (f"Build a Fusion Reactor on top of another: a stack of up to {n + 1} works the "
+                                  f"rungs below as one building, in 80% of their time.") if n == 1
+                  else f"Fusion Reactor stacks up to {n + 1} high.",
+                  block="first_fusion", branch="Astrophysics"))
+# Lattice L4: the Spallation Chamber (cap 5) after the first spallation node, and the Decay Chamber (cap 5: the
+# U -> Pb chain is five decays; owner 2026-12-05) after Heavy Elements.
+LINES.append(dict(key="spallation_stacking", name="Spallation Stacking", levels=4, first=5_000_000, growth=3.0,
+                  ids=lambda n: f"spallation_stacking_{n}", prereq="spallation_1", effect="SpallationStack",
+                  value=lambda n: 1,
+                  desc=lambda n: (f"Build a Spallation Chamber on top of another: a stack of up to {n + 1} chips "
+                                  f"{n + 1} protons off in one go, in 80% of the steps' time.") if n == 1
+                  else f"Spallation Chamber stacks up to {n + 1} high.",
+                  block="metal_descent", branch="Nuclear"))
+LINES.append(dict(key="decay_stacking", name="Decay Stacking", levels=4, first=2_000_000, growth=3.0,
+                  ids=lambda n: f"decay_stacking_{n}", prereq="heavy_elements", effect="DecayStack",
+                  value=lambda n: 1,
+                  desc=lambda n: (f"Build a Decay Chamber on top of another: a stack of up to {n + 1} lets "
+                                  f"{n + 1} decays happen inside, in 80% of their time.") if n == 1
+                  else f"Decay Chamber stacks up to {n + 1} high.",
+                  block="actinide_descent", branch="Nuclear"))
+SINGLE_IMPROVEMENTS = {"gas_compression", "belt_filters"}   # one node each, the 15 min floor
 
 
 def timer(level):

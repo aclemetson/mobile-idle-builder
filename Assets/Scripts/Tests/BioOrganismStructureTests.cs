@@ -32,6 +32,45 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void Phagocyte_HasAllItsBodies_WithinTheDemonBudget()
+        {
+            // Maxwell's Demon in Biology: one 3x3 building, so it gets about three 1x1 budgets.
+            var host = new GameObject("Phagocyte", typeof(MeshFilter), typeof(MeshRenderer));
+            try
+            {
+                host.AddComponent<BioOrganismStructure>().InitializeSink(Entity.Null);
+                long triangles = 0;
+                int parts = 0;
+                foreach (var f in host.GetComponentsInChildren<MeshFilter>())
+                {
+                    Assert.IsNotNull(f.sharedMesh, f.name);
+                    triangles += f.sharedMesh.GetIndexCount(0) / 3;
+                    parts++;
+                }
+                Assert.Greater(parts, 8, "pad, core, mito, wall, vacuoles, glows, shadow");
+                Assert.Less(triangles, 36000);
+            }
+            finally { Object.DestroyImmediate(host); }
+        }
+
+        [TestCase("organic_harvester", BuildingStructureKind.Anemone)]
+        [TestCase("biosynthesizer", BuildingStructureKind.Ribosome)]
+        [TestCase("cell_assembler", BuildingStructureKind.LivingCell)]
+        [TestCase("tissue_culture", BuildingStructureKind.TissueMound)]
+        [TestCase("bioreactor", BuildingStructureKind.LifeEgg)]
+        public void BiologyBuilding_IsItsOrganism(string id, BuildingStructureKind kind)
+        {
+            foreach (var guid in UnityEditor.AssetDatabase.FindAssets("t:BuildingSO"))
+            {
+                var b = UnityEditor.AssetDatabase.LoadAssetAtPath<BuildingSO>(UnityEditor.AssetDatabase.GUIDToAssetPath(guid));
+                if (b.id != id) continue;
+                Assert.AreEqual(kind, b.structureKind);
+                return;
+            }
+            Assert.Fail("no such building");
+        }
+
+        [Test]
         public void SoftBodyShader_IsAlwaysIncluded()
         {
             var settings = UnityEditor.AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/GraphicsSettings.asset")[0];

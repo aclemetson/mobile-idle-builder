@@ -39,7 +39,7 @@ namespace MobileIdleBuilder
             SubscribeToPurchases();
             // IAP kill-switch: hide the real-money Crystals tab. Other tabs spend crystals the player
             // already owns, so they stay available. Default tab is SpeedUps, so nothing breaks.
-            if (_tabCrystals != null && !FeatureFlags.IapEnabled)
+            if (_tabCrystals != null && Mode == IapMode.Disabled)
                 HUDController.SetElementVisible(_tabCrystals, false);
             HUDController.SetElementVisible(_panel, false);
         }
@@ -63,6 +63,7 @@ namespace MobileIdleBuilder
         {
             RefreshBalanceLabel();
             Refresh();
+            TelemetryService.Instance?.RecordShopOpened(_activeTab.ToString(), "hud");
             HUDController.SetElementVisible(_panel, true);
             // Keep the boost-lock countdown live, and unlock the cards the moment the boost ends.
             if (_lockTicker == null && _panel != null) _lockTicker = _panel.schedule.Execute(OnLockTick).Every(1000);
@@ -108,11 +109,19 @@ namespace MobileIdleBuilder
             if (_tabCrystals != null) _tabCrystals.clicked += OnTabCrystals;
         }
 
-        private void OnTabSpeedUps()  { _activeTab = ShopTab.SpeedUps;        UpdateTabStyles(); Refresh(); }
-        private void OnTabTimeWarp()  { _activeTab = ShopTab.TimeWarp;         UpdateTabStyles(); Refresh(); }
-        private void OnTabEntropy()   { _activeTab = ShopTab.Entropy;          UpdateTabStyles(); Refresh(); }
-        private void OnTabPrestige()  { _activeTab = ShopTab.PrestigeCurrency; UpdateTabStyles(); Refresh(); }
-        private void OnTabCrystals()  { _activeTab = ShopTab.Crystals;         UpdateTabStyles(); Refresh(); }
+        private void OnTabSpeedUps()  => PickTab(ShopTab.SpeedUps);
+        private void OnTabTimeWarp()  => PickTab(ShopTab.TimeWarp);
+        private void OnTabEntropy()   => PickTab(ShopTab.Entropy);
+        private void OnTabPrestige()  => PickTab(ShopTab.PrestigeCurrency);
+        private void OnTabCrystals()  => PickTab(ShopTab.Crystals);
+
+        private void PickTab(ShopTab tab)
+        {
+            if (tab != _activeTab) TelemetryService.Instance?.RecordShopOpened(tab.ToString(), "tab");
+            _activeTab = tab;
+            UpdateTabStyles();
+            Refresh();
+        }
 
         private void UpdateTabStyles()
         {
@@ -306,13 +315,17 @@ namespace MobileIdleBuilder
         {
             // Defense-in-depth: the Crystals tab is hidden when IAP is disabled, but guard the
             // build path too in case it is reached (e.g. flag flipped mid-session).
-            if (!FeatureFlags.IapEnabled)
+            if (Mode == IapMode.Disabled)
             {
                 _contextLabel.text = Loc.Ui("Crystal purchases are currently unavailable.");
                 return;
             }
 
             _contextLabel.text = Loc.Ui("Purchase crystals with real money");
+#if UNITY_PURCHASING
+            if (IAPService.Instance != null && IAPService.Instance.IsSimulated)
+                _contextLabel.text = IAPService.Instance.BudgetText ?? Loc.Ui("Simulated purchases: you will not be charged");
+#endif
 
             BuildAdFreeCard();
 
@@ -356,7 +369,7 @@ namespace MobileIdleBuilder
             _tierList.Add(card);
 
 #if UNITY_PURCHASING && UNITY_IOS
-            if (!owned)
+            if (!owned && !(IAPService.Instance?.IsSimulated ?? false))   // simulated: no store to restore from
             {
                 var restore = new Button(() => IAPService.Instance?.RestorePurchases(_ => Refresh())) { text = Loc.Ui("Restore Purchases") };
                 restore.AddToClassList("craft-btn");
@@ -365,6 +378,13 @@ namespace MobileIdleBuilder
             }
 #endif
         }
+
+        // The mode the purchase service started with (the flag itself can change on a mid-session fetch).
+        private static IapMode Mode =>
+#if UNITY_PURCHASING
+            IAPService.Instance?.Mode ??
+#endif
+            FeatureFlags.IapMode;
 
         private void OnIAPBuyPressed(string productId)
         {

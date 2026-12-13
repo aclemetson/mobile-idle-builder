@@ -31,6 +31,7 @@ namespace MobileIdleBuilder
 
         EntityManager _em;
         EntityQuery   _progressQuery;
+        EntityQuery   _moneyQuery;     // crew world money (C2b), created on demand
         EntityQuery   _prestigeQuery;
         EntityQuery   _inventoryQuery;
         EntityQuery   _tutorialQuery;
@@ -87,6 +88,7 @@ namespace MobileIdleBuilder
 
             _em = world.EntityManager;
             _progressQuery  = _em.CreateEntityQuery(ComponentType.ReadWrite<PlayerProgressData>());
+            _moneyQuery     = MoneyWallet.CreateQuery(_em);
             _prestigeQuery  = _em.CreateEntityQuery(ComponentType.ReadWrite<PrestigeData>());
             _inventoryQuery = _em.CreateEntityQuery(
                 ComponentType.ReadOnly<PlayerInventoryTag>(),
@@ -148,6 +150,10 @@ namespace MobileIdleBuilder
             // (SaveManager.TakeCloudSave, live path).
             const float kCloudTimeout = 5f;
             float cloudElapsed = 0f;
+            // A balance data download (new installs, #765) doesn't use up the cloud save's time. It ends by itself
+            // after 10 s; the limit here only covers SaveManager going away mid-download.
+            const float kPackTimeout = 15f;
+            float packElapsed = 0f;
             var sm = SaveManager.Instance;
             // The first-launch sign-in window (SignInChooserPrompt) only ever opens on the loading screen, so it is
             // waited on the same way: a returning player who signs in gets their cloud save, not a reload into it.
@@ -156,7 +162,8 @@ namespace MobileIdleBuilder
                        SaveConflictPrompt.LoadingScreenReady || SaveConflictPrompt.IsShownOnLoadingScreen || SignInChooserPrompt.IsOpen,
                        cloudElapsed, kCloudTimeout))
             {
-                cloudElapsed += Time.unscaledDeltaTime;
+                if (GameDataPackService.IsRunning && packElapsed < kPackTimeout) packElapsed += Time.unscaledDeltaTime;
+                else cloudElapsed += Time.unscaledDeltaTime;
                 yield return null;
             }
             if (sm != null && sm.AwaitingSaveChoice)
@@ -164,6 +171,7 @@ namespace MobileIdleBuilder
             else if (sm != null && !sm.CloudReconcileDone)
                 GameLogger.Warning($"[ECSLoadBridge] Cloud reconcile not done after {cloudElapsed:F1}s — applying current save anyway.");
 
+            GameDataPackService.LockForRun();   // the balance numbers stay put from here to the next launch
             GameLogger.Info("[ECSLoadBridge] Applying save to ECS");
             try
             {
@@ -224,6 +232,47 @@ namespace MobileIdleBuilder
             {
                 save.currentRun.baseCurrency += domainsRefund;
                 GameLogger.Info($"[ECSLoadBridge] Quantum Domains retired: refunded {domainsRefund:N0} entropy.");
+            }
+
+            // Managers retired (C1): refund every ✦ spent on them by lowering prestigeCurrencySpent, before it is
+            // copied into ECS below. The notice is shown by HudChromeSubController.
+            ManagerRetirement.Migrate(save);
+
+            // C2a: Metallurgy folded into Engineering; testers' progress in either world resets once (no migration).
+            {
+                var crewResearch = new HashSet<string>();
+                var allResearch  = Resources.Load<ResearchDatabaseSO>("ResearchDatabase")?.allResearch;
+                if (allResearch != null)
+                    foreach (var r in allResearch)
+                        if (r != null && (r.world == WorldGate.Engineering || r.requiredWorld == WorldGate.Engineering))
+                            crewResearch.Add(r.id);
+                var sites   = Resources.Load<SiteDatabaseSO>("SiteDatabase")?.allSites;
+                int foundry = -1;
+                if (sites != null)
+                    for (int i = 0; i < sites.Length; i++) if (sites[i] != null && sites[i].id == "site_foundry") foundry = i;
+                CrewWorldReset.Migrate(save, crewResearch, foundry, sites?.Length ?? 0);
+            }
+
+            // C11c: the Component Fabricator split into the Assembly Line, Clean Room and Antimatter Lab. A saved Fabricator becomes an Assembly Line
+            // at its cell, or is removed and refunded when that does not fit. Runs before the grid is rebuilt, which would skip the unknown id.
+            {
+                var all = Resources.Load<BuildingDatabaseSO>("BuildingDatabase")?.allBuildings;
+                BuildingSO line = null;
+                var footprints = new Dictionary<int, Vector2Int>();
+                if (all != null)
+                    foreach (var b in all)
+                    {
+                        if (b == null) continue;
+                        footprints[b.buildingId] = b.footprint;
+                        if (b.id == "assembly_line") line = b;
+                    }
+                if (line != null)
+                {
+                    var recipeIds = new HashSet<int>();
+                    if (line.supportedRecipes != null) foreach (var r in line.supportedRecipes) if (r != null) recipeIds.Add(r.recipeId);
+                    CrewAssemblyMigration.Migrate(save, line.buildingId, line.footprint,
+                                                  id => footprints.TryGetValue(id, out var fp) ? fp : Vector2Int.one, recipeIds);
+                }
             }
 
             // Restore purchased permanent upgrades first — effects depend on this. The multipliers are then
@@ -299,18 +348,37 @@ namespace MobileIdleBuilder
                 GameBootstrap.Instance?.gameConfig,
                 PersistentUpgradeService.Instance);
             if (idleResult != null)
+            {
                 _pendingIdleResult = idleResult;
+                TelemetryService.Instance?.RecordOfflineReturn(idleResult, resumed: false);
+            }
+
+            // The SubScene baked these two from the config when the game was built; a data pack or override may have
+            // changed them since (#765).
+            var progress = _progressQuery.GetSingleton<PlayerProgressData>();
+            var config   = GameBootstrap.Instance != null ? GameBootstrap.Instance.gameConfig : null;
+            if (config != null)
+            {
+                progress.PrestigeWallValue = config.prestigeBaseValue * config.prestigeWallMultiplier;
+                if (SaveManager.Instance.IsNewGame) progress.BaseCurrency = config.startingEntropy;
+                _progressQuery.SetSingleton(progress);
+            }
 
             // On fresh install, skip currency + inventory so SubScene baked defaults stand
             if (SaveManager.Instance.IsNewGame) return;
 
             // Currency
-            var progress = _progressQuery.GetSingleton<PlayerProgressData>();
             progress.BaseCurrency      = save.currentRun.baseCurrency;
             progress.TotalEntropySpent      = save.currentRun.totalEntropySpent;
             progress.TotalEntropyDiscounted = BackfillDiscounted(save);
             progress.BaseNetWorth           = save.currentRun.baseNetWorth;
             _progressQuery.SetSingleton(progress);
+
+            // Crew world money (C2b): Live is set by WorldRules.Apply, which runs after this in GridSaveService.LoadGrid.
+            EnsureMoneyQuery();
+            var money = _moneyQuery.GetSingleton<CrewMoney>();
+            MoneyWallet.ApplySave(save.currentRun, ref money);
+            _moneyQuery.SetSingleton(money);
 
             // Inventory
             var invEntity = _inventoryQuery.GetSingletonEntity();
@@ -338,6 +406,12 @@ namespace MobileIdleBuilder
                 _progressQuery.SetSingleton(progress);
                 GameLogger.Info($"[ECSLoadBridge] Sold retired items from the inventory for {retiredEntropy} entropy.");
             }
+        }
+
+        // The money query is made with the others in InitializeAsync; this covers a bridge wired by hand (tests).
+        void EnsureMoneyQuery()
+        {
+            if (_moneyQuery == default) _moneyQuery = MoneyWallet.CreateQuery(_em);
         }
 
         // ── Save path ─────────────────────────────────────────────────────
@@ -368,6 +442,8 @@ namespace MobileIdleBuilder
                 save.currentRun.baseNetWorth           = pp.BaseNetWorth;
                 save.lastKnownNetWorth            = pp.NetWorth;
             }
+            EnsureMoneyQuery();
+            if (!_moneyQuery.IsEmpty) MoneyWallet.WriteSave(_moneyQuery.GetSingleton<CrewMoney>(), save.currentRun);
 
             // Prestige
             if (!_prestigeQuery.IsEmpty)
@@ -433,9 +509,32 @@ namespace MobileIdleBuilder
             _progressQuery.SetSingleton(pp);
         }
 
+        /// <summary>
+        /// Adds crew-world money to the live wallet (held and lifetime, <see cref="MoneyWallet.Earn(EntityQuery, double)"/>): every offline,
+        /// Time Warp and other-world payout of the crew world's money (C9). Works whichever world is live; the singleton always exists.
+        /// </summary>
+        public void AddMoney(double amount, double lifetimeExtra = 0d)
+        {
+            if (!IsLoaded || !(amount > 0d)) return;
+            EnsureMoneyQuery();
+            MoneyWallet.Earn(_moneyQuery, amount);
+            MoneyWallet.CreditLifetime(_moneyQuery, lifetimeExtra);   // C10b: offline lifetime money counts gross
+        }
+
         /// <summary>Live net worth from the ECS singleton; null before the world is loaded.</summary>
         public double? LiveNetWorth =>
             IsLoaded && !_progressQuery.IsEmpty ? _progressQuery.GetSingleton<PlayerProgressData>().NetWorth : null;
+
+        /// <summary>The crew world's lifetime money this run (the money net worth counts); null before the world is loaded.</summary>
+        public double? LiveLifetimeMoney
+        {
+            get
+            {
+                if (!IsLoaded) return null;
+                EnsureMoneyQuery();
+                return _moneyQuery.IsEmpty ? (double?)null : _moneyQuery.GetSingleton<CrewMoney>().Lifetime;
+            }
+        }
 
         /// <summary>Value of the items waiting inside buildings (inputs, staging, outputs); null before the world is loaded.</summary>
         public double? LiveStoredItemValue =>

@@ -19,9 +19,10 @@ namespace MobileIdleBuilder
         readonly Vector2Int _cell;
         readonly object _modalOwner = new();
         VisualElement _modal, _rows;
-        Label _summary;
+        Label _summary, _warning;
         int _inbound, _mask;
         int[] _weights;
+        int[] _filters = new int[4];   // Belt Filters: item per side, 0 = anything
 
         static BeltSplitCard s_open;
 
@@ -40,7 +41,10 @@ namespace MobileIdleBuilder
             if (placer.IsOverpassRamp(cell)) { InventoryPopupController.NotifyWarning(RampMessage); return false; }
             if (!placer.TryGetSplitInfo(cell, out int inbound, out int mask, out int[] weights, out _)) return false;
             s_open?.Close();
-            var card = new BeltSplitCard(root, placer, cell) { _inbound = inbound, _mask = mask, _weights = weights };
+            var card = new BeltSplitCard(root, placer, cell)
+            {
+                _inbound = inbound, _mask = mask, _weights = weights, _filters = placer.SplitFilters(cell),
+            };
             card.Build();
             s_open = card;
             return true;
@@ -82,6 +86,13 @@ namespace MobileIdleBuilder
             hint.style.unityTextAlign = TextAnchor.UpperLeft;
             card.Add(hint);
 
+            var filterHint = new Label(BeltFilterGate.Unlocked
+                ? Loc.Ui("Tap the box beside a side to send only one item that way. Sides left on Any take everything else.")
+                : BeltFilterGate.LockedMessage);
+            filterHint.AddToClassList("game-update-message");
+            filterHint.style.unityTextAlign = TextAnchor.UpperLeft;
+            card.Add(filterHint);
+
             _rows = new VisualElement();
             _rows.AddToClassList("belt-split-rows");
             card.Add(_rows);
@@ -89,6 +100,11 @@ namespace MobileIdleBuilder
             _summary = new Label();
             _summary.AddToClassList("belt-split-summary");
             card.Add(_summary);
+
+            _warning = new Label(SideBoxText.AllNamedWarning);
+            _warning.AddToClassList("belt-split-summary");
+            _warning.style.color = new StyleColor(new Color(1f, 0.75f, 0.3f));
+            card.Add(_warning);
 
             var buttons = new VisualElement();
             buttons.AddToClassList("confirm-prompt__buttons");
@@ -114,6 +130,47 @@ namespace MobileIdleBuilder
             _rows.Clear();
             for (int d = 0; d < 4; d++) _rows.Add(SideRow(d));
             _summary.text = BeltSplitText.Summary(_mask, _inbound, _weights);
+            bool split = BeltSplitRules.Count(_mask & BeltSplitRules.AllowedOutputs(_inbound)) >= BeltSplitRules.MinOutputs;
+            _warning.style.display = split && SideBoxText.NoEmptyBox(_mask, _filters) ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
+        // The side box (Belt Filters): the item this side lets through, or Any. Only on a split's outputs.
+        VisualElement FilterBox(int dir, bool on, bool split)
+        {
+            var box = new Button(() => PickFilter(dir));
+            box.AddToClassList("side-box");
+            int item = on ? _filters[dir] : 0;
+            if (!on || !split)
+            {
+                box.style.visibility = Visibility.Hidden;   // keeps the rows lined up
+                return box;
+            }
+            box.EnableInClassList("side-box--set", item > 0);
+            box.EnableInClassList("side-box--locked", !BeltFilterGate.Unlocked && item <= 0);
+            var icon = item > 0 ? ItemDatabase.Instance?.Get(item)?.icon : null;
+            if (icon != null) box.style.backgroundImage = new StyleBackground(icon);
+            else box.text = SideBoxText.BoxLabel(item);
+            return box;
+        }
+
+        void PickFilter(int dir)
+        {
+            // Before the research a box can only be cleared (a filter could outlive a prestige on another world).
+            if (!BeltFilterGate.Unlocked && _filters[dir] <= 0)
+            {
+                InventoryPopupController.NotifyWarning(BeltFilterGate.LockedMessage);
+                return;
+            }
+            var onMap = SideItemPicker.ItemsOnMap(Unity.Entities.World.DefaultGameObjectInjectionWorld.EntityManager);
+            var suggested = new System.Collections.Generic.List<int>();
+            for (int d = 0; d < 4; d++) if (_filters[d] > 0) suggested.Add(_filters[d]);
+            SideItemPicker.Show(_root, SideBoxText.PickerTitle(SideNames[dir]), suggested, onMap, _filters[dir], item =>
+            {
+                if (!BeltFilterGate.Unlocked && item > 0) return;
+                _placer.SetSplitFilter(_cell, dir, item);
+                _filters = _placer.SplitFilters(_cell);
+                if (_modal != null) Refresh();
+            });
         }
 
         VisualElement SideRow(int dir)
@@ -142,6 +199,7 @@ namespace MobileIdleBuilder
             row.Add(minus);
             row.Add(weight);
             row.Add(plus);
+            row.Add(FilterBox(dir, on, split));
             return row;
         }
 
@@ -176,11 +234,13 @@ namespace MobileIdleBuilder
             {
                 _inbound = inbound; _mask = mask; _weights = weights;
             }
+            _filters = _placer.SplitFilters(_cell);
             if (_modal != null) Refresh();
         }
 
         void Close()
         {
+            SideItemPicker.CloseOpen();
             _modal?.RemoveFromHierarchy();
             _modal = null;
             UIInputBlocker.SetModal(_modalOwner, false);

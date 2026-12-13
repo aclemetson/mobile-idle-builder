@@ -224,7 +224,7 @@ namespace MobileIdleBuilder.Tests
             var group = world.CreateSystemManaged<SimulationSystemGroup>();
             group.AddSystemToUpdateList(world.CreateSystemManaged<ItemValueTableSystem>());
             group.AddSystemToUpdateList(world.CreateSystem<EntropySinkSystem>());
-            group.SortSystems();
+            TestSystemOrder.Apply(group, typeof(ItemValueTableSystem), typeof(EntropySinkSystem));
 
             var player = em.CreateEntity();
             em.AddComponent<PlayerInventoryTag>(player);
@@ -251,7 +251,7 @@ namespace MobileIdleBuilder.Tests
             var group = world.CreateSystemManaged<SimulationSystemGroup>();
             group.AddSystemToUpdateList(world.CreateSystemManaged<ItemValueTableSystem>());
             group.AddSystemToUpdateList(world.CreateSystem<EntropySinkSystem>());
-            group.SortSystems();
+            TestSystemOrder.Apply(group, typeof(ItemValueTableSystem), typeof(EntropySinkSystem));
 
             var player = em.CreateEntity();
             em.AddComponent<PlayerInventoryTag>(player);
@@ -283,7 +283,7 @@ namespace MobileIdleBuilder.Tests
             var group = world.CreateSystemManaged<SimulationSystemGroup>();
             group.AddSystemToUpdateList(world.CreateSystemManaged<ItemValueTableSystem>());
             group.AddSystemToUpdateList(world.CreateSystem<NetWorthSystem>());
-            group.SortSystems();
+            TestSystemOrder.Apply(group, typeof(ItemValueTableSystem), typeof(NetWorthSystem));
 
             var player = em.CreateEntity();
             em.AddComponent<PlayerInventoryTag>(player);

@@ -97,10 +97,13 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void Calorimeter_NeverCountsAsADemonDelivery()
+        public void Calorimeter_CountsAsADelivery()
         {
+            // The Path to Biology is delivered to the Calorimeter (2026-12-07), offline as well as live.
             var s = Run(Grid(B(Spring, 0, 1), B(H2Ex, 1, 1), B(O2Ex, 2, 1), B(Synth, 3, 1), B(Cal, 6, 0)));
-            Assert.IsTrue(s.chains.All(c => c.notDelivered), "the world tasks only count the Demon");
+            var water = s.chains.Where(c => c.itemId == Water).ToList();
+            Assert.IsNotEmpty(water);
+            Assert.IsTrue(water.All(c => !c.notDelivered), "water burned in the Calorimeter counts for the world tasks");
         }
 
         [Test]

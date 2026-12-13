@@ -1,0 +1,4 @@
+# Read inside WSL by bash; CRLF breaks them
+*.sh text eol=lf
+*.yaml text eol=lf
+.env.example text eol=lf

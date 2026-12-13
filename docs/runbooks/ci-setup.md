@@ -32,7 +32,7 @@ flowchart LR
 
 Hardening in place:
 - Every action is pinned to a full commit SHA (with the tag in a comment), and Dependabot proposes updates.
-- Each workflow declares least-privilege `permissions:`. Only the jobs that push a tag or commit get `contents: write`: Bump Version, Prod Release, and the two build-tagging jobs (Release Internal `upload`, Release iOS `distribute`).
+- Each workflow declares least-privilege `permissions:`. Only the jobs that push a tag or commit get `contents: write`: Bump Version, Prod Release, and the build-tagging jobs (Release Internal `upload`, Release QA `upload` and `ios`, Release iOS `distribute`).
 - Self-hosted jobs only run for same-repository PRs. Fork PRs never reach the build machine.
 - Signing keys, the Play service account and Apple credentials live only in GitHub Actions secrets. They are never in the repo.
 
@@ -44,7 +44,7 @@ The pipeline maps each branch to a Google Play track:
 
 | Branch event | Workflow | Track / action |
 |--------------|----------|----------------|
-| Any PR (`develop` / `main` / `release/**`) | `pr-tests.yml` | edit + play mode tests (+ version-code guard on release PRs) |
+| Any PR (`develop` / `main` / `release/**` / `integration/**`) | `pr-tests.yml` | edit + play mode tests, balance checks (+ version-code guard on release PRs) |
 | PR merged **into** `release/**` | `release-internal.yml` | `.aab` → Google Play **internal** |
 | PR merged **into** `release/**` | `release-ios.yml` | `.ipa` → **TestFlight** (`TESTFLIGHT_GROUPS`, "Internal Tests") |
 | `release/**` branch **created** | `bump-version.yml` | stamp version from the branch name onto that branch |
@@ -197,6 +197,26 @@ step failed on this runner (`gzip: command not found`), so every PR test run col
 Edit and play mode tests run directly on the self-hosted runner via `scripts/test-local.ps1`.
 No license secrets needed — Unity is already activated on the machine.
 
+### GitHub-hosted fallback (when server-windows is offline)
+
+A `Pick test runner` job (ubuntu-latest) runs first. If no self-hosted runner with the `unity`
+label is online, the `Edit Mode Tests` job runs on `ubuntu-latest` instead: game-ci
+`unity-test-runner` in Docker, edit and play mode, activated with the same `UNITY_LICENSE`,
+`UNITY_EMAIL` and `UNITY_PASSWORD` secrets as the iOS lane, Library in `actions/cache`. It is the
+same job either way, so the required `Edit Mode Tests` check keeps its name. A cold hosted run
+imports the whole project, so expect it to be slower than the warm self-hosted run.
+
+- **One-time setup:** add a repo secret `RUNNER_STATUS_TOKEN`, a fine-grained personal access
+  token for this repository only with **Administration: Read-only** (reading runner status
+  needs it; `GITHUB_TOKEN` cannot). Without it the picker warns and uses the self-hosted
+  runner, as before.
+- **A runner that is online but busy** still gets the job (it queues). The fallback is only for
+  a runner that GitHub reports offline.
+- **Try the fallback on purpose:** `gh workflow run "PR Tests" --ref <branch> -f runner=github-hosted`
+  (`self-hosted` forces the other way; `auto` is the default).
+- **Re-run a PR that was stuck while the runner was down:** cancel the queued run and push or
+  re-run; the new run picks again.
+
 ### Self-Hosted Runner Approval Gate
 
 Because the runner executes PR code on a physical machine, `pr-tests.yml` requires an
@@ -220,7 +240,7 @@ Net behavior:
 | Any other same-repo author | waits for owner approval | run only after **Approve** |
 | Fork | n/a (blocked by fork check) | never |
 
-This applies to **all** PRs that hit the runner (`develop`, `main`, `release/**`) — the gate
+This applies to **all** PRs that hit the runner (`develop`, `main`, `release/**`, `integration/**`) — the gate
 has no branch filter. The `version-guard` job is unaffected; it runs only on `ubuntu-latest`.
 
 **One-time setup** (already done; recreate if the environment is deleted):
@@ -275,7 +295,7 @@ Windows machine -- iOS archiving requires macOS) on every PR merged into `releas
 with `gh workflow run "Release iOS" --ref release/<x.y>`. It keeps the macOS job small by
 splitting the work, following GameCI's recommended iOS flow:
 
-1. **`build` (ubuntu-latest)** -- `game-ci/unity-builder@v4` generates the Xcode project.
+1. **`build` (ubuntu-latest)** -- `game-ci/unity-builder` v6 (pinned by SHA) generates the Xcode project.
    Unity activation works here via the Docker image (Personal license). Output is uploaded
    as the `ios-xcode-project` artifact.
 2. **`release` (macos-latest)** -- downloads the artifact and runs
@@ -319,6 +339,18 @@ window EDM4U documents), after generation and before `pod install`.
 `*Dependencies.xml` files and fails the build if any of them is absent from the generated
 Podfile, so a dropped pod fails the quick Ubuntu job with the pod named instead of the
 half-hour macOS one.
+
+EDM4U is now Unity's `com.unity.external-dependency-manager` package (it replaced the bundled
+Google DLLs with LevelPlay 9.7.1). Keep **Swift Package Manager Integration** off in
+Project Settings > External Dependency Manager > iOS Resolver. The package turns it on by
+default, which leaves the two IronSource pods out of the Podfile (their XML also declares Swift
+packages) and fails `IOSPodfileVerifier`. Builds read the setting from
+`ProjectSettings/GvhProjectSettings.xml` (`Google.IOSResolver.SwiftPackageManagerEnabled`);
+`ExternalDependencyManagerResolverSettings.asset` is only the copy the settings window shows.
+`IosPodSettingsTests` checks both committed files.
+CocoaPods gets no new releases since December 2026, so a later LevelPlay SDK may exist only as a
+Swift package. Before moving to one, update EDM to 2.2.0 or newer (2.1.1 doesn't embed a Swift
+package's own dependencies in the app), and change the verifier and the test.
 
 ### Dev console
 
@@ -367,7 +399,7 @@ In the **Apple Developer** portal:
 In **App Store Connect**:
 3. Create the app (My Apps -> +) against that bundle ID.
 4. Create an **App Store Connect API key** (Users and Access -> Integrations -> App Store
-   Connect API) with the **App Manager** role. Download the `.p8` (one-time) and note the
+   Connect API) with the **Admin** role (cloud-managed signing fails with App Manager; see `secrets.md`). Download the `.p8` (one-time) and note the
    **Key ID** and **Issuer ID**.
 5. TestFlight: create the tester groups CI hands builds to (see "Tester distribution" below): an
    **internal** group (App Store Connect users, no review) and an **external** group for beta testers
@@ -404,9 +436,12 @@ Every build that reaches a store goes to its testers with notes and gets a git t
 Beta testers get every build, not only promoted ones (decided 2026-11-29). iOS moved from develop to release merges
 on 2026-11-30 (macOS runners are free on this public repo).
 
-**Notes** come from `docs/whats-new.md` (the same text as the in-game what's-new card) plus a last line
-`Build <version> (<build number>), commit <sha>`; `scripts/whats_new.py --tester` writes them and cuts long notes
-on a whole line. A build with no player notes still gets the build line.
+**Notes** come from `docs/what-to-test.md` (what testers should try; the Discord beta post uses it too) plus a last
+line `Build <version> (<build number>), commit <sha>`; `scripts/whats_new.py --tester` writes them and cuts long notes
+on a whole line, so keep the file under 450 characters for Play. Blank tester notes fall back to `docs/whats-new.md`,
+the player text of the in-game what's-new card. Production uses `--store`, which only ever reads the player text.
+Both files are rewritten by hand in the PR into `release/**`. The "Tester notes reminder" step in PR Tests
+(`scripts/ci/check_tester_notes.py`) warns, without failing, when a PR changes the game but not the tester notes.
 
 **iOS distribution** runs in its own `distribute` job on ubuntu, after the macOS upload, so waiting out App
 Store processing (10-30 min, up to 60) is billed at 1x. `scripts/ios/testflight_distribute.py` uses the same App
@@ -459,7 +494,9 @@ Full inventory, blast radius and rotation procedures: `docs/runbooks/secrets.md`
 
 One UGS service account per job (Unity Cloud Dashboard > Administration > Service accounts); roles, scopes and
 rotation are in `docs/runbooks/secrets.md`. After creating or rotating a key, run **UGS Key Check** (it checks each
-key's allowed and refused calls).
+key's allowed and refused calls, and that each `UGS_ENV_ID_*` secret names the right environment); `scripts/rotate-ugs-key.ps1` does that for you. **Secret Rotation Reminder**
+(`secret-rotation-reminder.yml`, Mondays, main only) opens an issue when a UGS key is due, from the
+`UGS_ROTATED_<ACCOUNT>` repository variables.
 
 The Discord secrets, variables and workflows (`discord-sync.yml`, `discord-announce.yml`, the `discord-alert` jobs) are
 set up in `docs/community/discord-server.md` ("Automation"). All of them skip while unset.

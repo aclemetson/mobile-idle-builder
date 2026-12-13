@@ -1,44 +1,133 @@
-using System.Collections.Generic;
 using NUnit.Framework;
 
 namespace MobileIdleBuilder.Tests
 {
     public class RecipeTextTests
     {
-        static List<(string, int)> L(params (string, int)[] a) => new List<(string, int)>(a);
+        [Test]
+        public void Term_ShortSymbol_TakesTheQuantityLikeACoefficient()
+        {
+            Assert.AreEqual("3He", RecipeText.Term("He", "Helium-4", 3));
+            Assert.AreEqual("2H₂", RecipeText.Term("H₂", "Hydrogen Gas", 2));
+            Assert.AreEqual("O₂", RecipeText.Term("O₂", "Oxygen Gas", 1), "one is left out");
+            Assert.AreEqual("p⁺", RecipeText.Term("p⁺", "Proton", 1));
+        }
+
+        [Test]
+        public void Term_IsotopeSymbol_IsSpacedFromItsQuantity()
+        {
+            Assert.AreEqual("2 H-2", RecipeText.Term("H-2", "Deuterium", 2));
+        }
+
+        [Test]
+        public void Term_LongOrMissingSymbol_FallsBackToTheName()
+        {
+            Assert.AreEqual("ATP", RecipeText.Term("C₁₀H₁₆N₅O₁₃P₃", "ATP", 1), "a formula longer than the name");
+            Assert.AreEqual("2 Glucose", RecipeText.Term("C₆H₁₂O₆", "Glucose", 2), "over the symbol length limit");
+            Assert.AreEqual("Urea", RecipeText.Term("CH₄N₂O", "Urea", 1), "the name is shorter");
+            Assert.AreEqual("4 Hydrogen", RecipeText.Term(null, "Hydrogen", 4));
+            Assert.AreEqual("Carb", RecipeText.Term("Carb", "Carbohydrate", 1));
+            Assert.AreEqual("2 Palmitic Acid", RecipeText.Term("C₁₆H₃₂O₂", "Palmitic Acid (fatty acid)", 2), "the note in brackets is dropped");
+        }
+
+        [Test]
+        public void Formula_JoinsTermsAsASum()
+        {
+            Assert.AreEqual("2H₂ + O₂", RecipeText.Formula(new[] { "2H₂", "O₂" }));
+            Assert.AreEqual("", RecipeText.Formula(new string[0]));
+            Assert.AreEqual("", RecipeText.Formula(null));
+        }
 
         [Test]
         public void MethodLine_WithInputs_ListsBuildingAndInputs()
         {
-            string s = RecipeText.MethodLine("Atomic Assembler", "", L(("Proton", 1), ("Neutron", 1), ("Electron", 1)), L());
-            Assert.AreEqual("Atomic Assembler · 1 Proton, 1 Neutron, 1 Electron", s);
+            Assert.AreEqual("Atomic Assembler · p⁺ + n⁰ + e⁻",
+                RecipeText.MethodLine("Atomic Assembler", "", "p⁺ + n⁰ + e⁻", ""));
         }
 
         [Test]
         public void MethodLine_WithMethodLabel_PutsInputsInBrackets()
         {
-            string s = RecipeText.MethodLine("Fusion Reactor", "p-p chain", L(("Hydrogen", 4)), L());
-            Assert.AreEqual("Fusion Reactor · p-p chain (4 Hydrogen)", s);
+            Assert.AreEqual("Fusion Reactor · p-p chain (4H)", RecipeText.MethodLine("Fusion Reactor", "p-p chain", "4H", ""));
         }
 
         [Test]
         public void MethodLine_WithCoProducts_AppendsThem()
         {
-            string s = RecipeText.MethodLine("Fission Reactor", "", L(("Uranium-235", 1)), L(("Krypton", 1), ("Neutron", 3)));
-            Assert.AreEqual("Fission Reactor · 1 Uranium-235 → + 1 Krypton, 3 Neutron", s);
+            Assert.AreEqual("Fission Reactor · U-235 → + Kr + 3n⁰",
+                RecipeText.MethodLine("Fission Reactor", "", "U-235", "Kr + 3n⁰"));
         }
 
         [Test]
         public void MethodLine_NoInputs_IsJustTheBuilding()
         {
-            Assert.AreEqual("Nucleon Harvester", RecipeText.MethodLine("Nucleon Harvester", "", L(), L()));
+            Assert.AreEqual("Nucleon Harvester", RecipeText.MethodLine("Nucleon Harvester", "", "", ""));
             Assert.AreEqual("Nucleon Harvester", RecipeText.MethodLine("Nucleon Harvester", null, null, null));
         }
 
         [Test]
-        public void MethodLine_NullRecipe_IsEmpty()
+        public void InspectorSubtitle_ShowsProductThenIngredients()
+        {
+            Assert.AreEqual("Worm → 2Org", HUDBuildingInspectorSubController.SubtitleText(new[] { "Worm" }, "2Org"));
+            Assert.AreEqual("Proton", HUDBuildingInspectorSubController.SubtitleText(new[] { "Proton" }, ""), "a harvester takes nothing");
+        }
+
+        [Test]
+        public void FormulaTerm_PrefersTheFormulaOverAShorterName()
+        {
+            Assert.AreEqual("CH₄N₂O", RecipeText.FormulaTerm("CH₄N₂O", "Urea", 1), "Chemistry writes the formula");
+            Assert.AreEqual("2NH₃", RecipeText.FormulaTerm("NH₃", "Ammonia", 2));
+            Assert.AreEqual("C₁₆H₃₂O₂", RecipeText.FormulaTerm("C₁₆H₃₂O₂", "Palmitic Acid (fatty acid)", 1));
+            Assert.AreEqual("ATP", RecipeText.FormulaTerm("C₁₀H₁₆N₅O₁₃P₃", "ATP", 1), "past the length limit the name reads better");
+            Assert.AreEqual("Water", RecipeText.FormulaTerm(null, "Water", 1));
+        }
+
+        [Test]
+        public void Equation_PutsInputsBeforeTheArrow()
+        {
+            Assert.AreEqual("CO₂ + 2NH₃ → CH₄N₂O + H₂O", RecipeText.Equation("CO₂ + 2NH₃", "CH₄N₂O + H₂O"));
+            Assert.AreEqual("H₂O", RecipeText.Equation("", "H₂O"), "a harvester takes nothing");
+            Assert.AreEqual("", RecipeText.Equation(null, null));
+        }
+
+        [Test]
+        public void ChemEquation_WritesTheWholeReaction()
+        {
+            var co2   = Item("CO₂", "Carbon Dioxide");
+            var nh3   = Item("NH₃", "Ammonia");
+            var urea  = Item("CH₄N₂O", "Urea");
+            var water = Item("H₂O", "Water");
+            var heat  = Item("γ", "Photon");
+            heat.escapesAsEntropy = true;
+            var r = UnityEngine.ScriptableObject.CreateInstance<RecipeSO>();
+            try
+            {
+                r.inputs         = new[] { new RecipeIngredient { item = co2, quantity = 1 }, new RecipeIngredient { item = nh3, quantity = 2 } };
+                r.outputItem     = urea;
+                r.outputQuantity = 1;
+                r.byproducts     = new[] { new RecipeIngredient { item = water, quantity = 1 }, new RecipeIngredient { item = heat, quantity = 1 } };
+                Assert.AreEqual("CO₂ + 2NH₃ → CH₄N₂O + H₂O", RecipeText.ChemEquation(r), "an escaping byproduct is left out");
+            }
+            finally
+            {
+                foreach (var o in new UnityEngine.Object[] { r, co2, nh3, urea, water, heat }) UnityEngine.Object.DestroyImmediate(o);
+            }
+        }
+
+        static ItemSO Item(string symbol, string name)
+        {
+            var i = UnityEngine.ScriptableObject.CreateInstance<ItemSO>();
+            i.symbol = symbol;
+            i.name   = name;
+            return i;
+        }
+
+        [Test]
+        public void NullRecipe_IsEmpty()
         {
             Assert.AreEqual("", RecipeText.MethodLine((RecipeSO)null));
+            Assert.AreEqual("", RecipeText.InputsFormula(null));
+            Assert.AreEqual("", RecipeText.ChemEquation(null));
         }
     }
 }

@@ -213,7 +213,7 @@ namespace MobileIdleBuilder
         {
             if (_btnToggle == null) return;
             HUDController.SetElementVisible(_btnToggle,
-                _conveyor != null && ConveyorToggle.Visible(_beltsUnlocked, _placingMode, _deconstructMode));
+                _conveyor != null && !CrewBeltRules.Refused && ConveyorToggle.Visible(_beltsUnlocked, _placingMode, _deconstructMode));
             _btnToggle.EnableInClassList(ConveyorToggle.OnClass, _conveyorMode);
         }
 

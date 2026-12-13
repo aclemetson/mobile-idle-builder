@@ -14,15 +14,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: Welcome to the foundry. Here ores are mined, not made, and Maxwell's Demon
-      is back to turn what you smelt into entropy.
+    text: Welcome to the foundry. Here you run a crew, and you pay them from what
+      you sell.
     portrait: {fileID: 0}
     pauseGame: 1
     highlightTarget: 
     action: 
   - speakerName: The Architect
-    text: I have set aside enough entropy to open your first seam. Study Ore Prospecting
-      first.
+    text: 'You start with a little money. Maxwell''s Demon has no work in this world:
+      money is what counts.'
+    portrait: {fileID: 0}
+    pauseGame: 0
+    highlightTarget: 
+    action: 
+  - speakerName: The Architect
+    text: Hire a miner and a transporter, sell what reaches the dock, and put up
+      your first Roaster.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

@@ -22,6 +22,10 @@ namespace MobileIdleBuilder
     /// dashed glows)</item>
     /// <item>Chemistry's feedstocks (<see cref="Feedstocks"/>): graphite / sulfur / phosphorus are the Physics atoms,
     /// the gases are two Physics atoms bonded</item>
+    /// <item>Biology's products, Protein to Early Humans (<see cref="BioItemVisuals"/>): small soft living things
+    /// drawn with the buildings' SoftBody shader; the animals swim head first</item>
+    /// <item>Metallurgy's 16 items (<see cref="MetalItemVisuals"/>, 2026-12-07): ores and metal samples in the
+    /// "Forge glow" look; products glow white-hot beside a forge and cool along the belt</item>
     /// </list>
     ///
     /// All motion is in the shaders, keyed off each item's world position, so a visual has no
@@ -74,7 +78,7 @@ namespace MobileIdleBuilder
             { "up_quark",       p => BuildQuark(p, "up_quark",   UpQuark,   0.05f,  1f) },
             { "down_quark",     p => BuildQuark(p, "down_quark", DownQuark, 0.042f, -1f) },
             { "proton",         p => BuildNucleon(p, "proton",  Proton,  UpQuark, UpQuark, DownQuark) },
-            { "neutron",        p => BuildNucleon(p, "neutron", Neutron, UpQuark, DownQuark, DownQuark) },
+            { "neutron",        p => BuildNucleon(p, "neutron", ColorBlindPalette.Neutron(Neutron), UpQuark, DownQuark, DownQuark) },
             { "alpha_particle", BuildAlpha },
             { "beta_particle",  BuildBeta },
             { "neutrino",       BuildNeutrino },
@@ -129,13 +133,16 @@ namespace MobileIdleBuilder
 
         /// <summary>True when <paramref name="item"/> gets a 3D belt visual (a registered particle, an atom or a molecule).</summary>
         public static bool Has(ItemSO item) =>
-            item != null && (Has(item.id) || IsAtom(item) || IsMolecule(item) || IsFeedstock(item));
+            item != null && (Has(item.id) || IsAtom(item) || IsMolecule(item) || IsFeedstock(item) || BioItemVisuals.Has(item.id)
+                             || MetalItemVisuals.Has(item.id));
 
         /// <summary>How the visual for <paramref name="item"/> should be turned each frame.</summary>
         public static Facing FacingOf(ItemSO item)
         {
             if (item == null) return Facing.Camera;
             if (Has(item.id)) return s_Facing.TryGetValue(item.id, out var f) ? f : Facing.Camera;
+            if (BioItemVisuals.Has(item.id)) return BioItemVisuals.FacingOf(item.id);
+            if (MetalItemVisuals.Has(item.id)) return Facing.Camera;   // baked in the mockup camera's frame
             return Facing.Camera;   // atoms, molecules (their shell rings are built facing the viewer) and icon tiles
         }
 
@@ -162,6 +169,9 @@ namespace MobileIdleBuilder
         {
             if (item == null) return null;
             if (Has(item.id)) return TryCreate(item.id, parent);
+            if (BioItemVisuals.Has(item.id)) return BioItemVisuals.TryCreate(item.id, parent);
+            // Metallurgy's look wins over the molecule look silica and iron oxide had (2026-12-07).
+            if (MetalItemVisuals.Has(item.id)) return MetalItemVisuals.TryCreate(item.id, parent);
             bool feedstock = IsFeedstock(item);
             bool atom = !feedstock && IsAtom(item), molecule = !feedstock && !atom && IsMolecule(item);
             if (!feedstock && !atom && !molecule) return null;
@@ -454,7 +464,7 @@ namespace MobileIdleBuilder
         {
             const float R = 0.13f;
             var root = Root(parent, id);
-            StructureParts.AddMesh("Shell", root.transform, CachedMesh($"energy_shell_{id}", () =>
+            StructureParts.AddMesh("Shell", root.transform, CachedMesh($"energy_shell_{id}{ColorBlindPalette.Key}", () =>
             {
                 var b = new EnergyMeshBuilder();
                 b.Card(Vector3.zero, R * 2f, EnergyMeshBuilder.Heat(shell, 0.1f), 0.18f);
@@ -513,12 +523,13 @@ namespace MobileIdleBuilder
         private static GameObject BuildAlpha(Transform parent)
         {
             var root = Root(parent, "alpha_particle");
-            StructureParts.AddMesh("Nucleus", root.transform, CachedMesh("energy_alpha", () =>
+            StructureParts.AddMesh("Nucleus", root.transform, CachedMesh($"energy_alpha{ColorBlindPalette.Key}", () =>
             {
                 var b = new EnergyMeshBuilder();
                 b.Card(Vector3.zero, 0.4f, EnergyMeshBuilder.Heat(Proton, 0.1f), 0.25f);
                 var spots = new[] { new Vector2(-0.045f, 0.045f), new Vector2(0.045f, -0.045f), new Vector2(0.045f, 0.045f), new Vector2(-0.045f, -0.045f) };
-                var cols = new[] { Proton, Proton, Neutron, Neutron };
+                var neutron = ColorBlindPalette.Neutron(Neutron);
+                var cols = new[] { Proton, Proton, neutron, neutron };
                 for (int k = 0; k < 4; k++)
                 {
                     var c = new Vector3(spots[k].x, spots[k].y, 0f);
@@ -613,10 +624,11 @@ namespace MobileIdleBuilder
             var cfg = AtomStructure.Config(z);
             int period = Mathf.Max(1, cfg.period);
             float core = EnergyNucleusRadius(z);
-            Color hue = AtomStructure.RegimeColor(z);
+            Color hue = ColorBlindPalette.Regime(z);          // colour-blind mode swaps the regime colours (p3)
+            Color neutronMark = ColorBlindPalette.Neutron(Neutron);
             bool noble = AtomStructure.IsNoble(z);
 
-            StructureParts.AddMesh("Nucleus", root.transform, CachedMesh($"energy_nucleus_{z}_{isotopeMarks}", () =>
+            StructureParts.AddMesh("Nucleus", root.transform, CachedMesh($"energy_nucleus_{z}_{isotopeMarks}{ColorBlindPalette.Key}", () =>
             {
                 var b = new EnergyMeshBuilder();
                 b.Card(Vector3.zero, core * 4.5f, EnergyMeshBuilder.Heat(hue, 0.1f), 0.35f);
@@ -625,8 +637,8 @@ namespace MobileIdleBuilder
                 for (int i = 0; i < k; i++)
                 {
                     var p = new Vector3(core * 1.9f, (i - (k - 1) * 0.5f) * core * 1.4f, -0.005f);
-                    if (isotopeMarks > 0) b.Orb(p, core * 0.55f, Neutron, 0.5f, 1.8f);
-                    else b.Ring(p, core * 0.45f, Toward, Neutron, core * 0.2f, 0.4f, 0.95f, 24);
+                    if (isotopeMarks > 0) b.Orb(p, core * 0.55f, neutronMark, 0.5f, 1.8f);
+                    else b.Ring(p, core * 0.45f, Toward, neutronMark, core * 0.2f, 0.4f, 0.95f, 24);
                 }
                 return b.ToMesh($"Nucleus_{z}");
             }), BreatheGlowMaterial(), Vector3.zero);

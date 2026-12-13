@@ -35,7 +35,7 @@ MonoBehaviour:
   atpPerCraft: 0
   isSpring: 0
   streamFlow: 0
-  flowDraw: 1
+  flowDraw: 0
   isPlacedSink: 0
   baseOutputRate: 1
   supportedRecipes:
@@ -54,14 +54,19 @@ MonoBehaviour:
   recipeModeLabels: []
   recipeModePrefixes: []
   footprint: {x: 1, y: 1}
-  structureKind: 0
+  structureKind: 35
   ports: []
   placementRule: 1
   compatibleAdjacentCategories: 
   compatibleFields:
   - Ore
-  world: world_metallurgy
+  fieldLayout: []
+  world: world_engineering
   entropyCost: 20000
+  moneyCost: 300
+  crewRole: 
+  baseOnly: 0
+  onePerWorld: 0
   baseMaxOutputItems: 20
   baseMaxInputItemsPerSlot: 0
   upgradeLevels:
@@ -111,6 +116,9 @@ MonoBehaviour:
     costBaseCurrency: 15360000
     costPrestigeCurrency: 0
   inputUpgradeLevels: []
+  stackCap: 0
+  stackEffect: 0
+  stackEfficiencyLevels: []
   hasSpecialUpgrade: 0
   specialUpgrade: {fileID: 0}
   requiredResearch: {fileID: 11400000, guid: 46e1ca7bf7bba7a479096fb48bb6ead8, type: 2}

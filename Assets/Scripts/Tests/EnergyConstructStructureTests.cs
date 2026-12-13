@@ -28,7 +28,7 @@ namespace MobileIdleBuilder.Tests
                 physics++;
                 Assert.IsTrue(EnergyConstructStructure.Handles(b.structureKind), $"{b.id} ({b.structureKind})");
             }
-            Assert.AreEqual(11, physics, "the eleven Physics buildings (2026-11-29)");
+            Assert.AreEqual(12, physics, "the eleven Physics buildings (2026-11-29) and the Deuterium Extractor (lattice L2)");
         }
 
         [Test]

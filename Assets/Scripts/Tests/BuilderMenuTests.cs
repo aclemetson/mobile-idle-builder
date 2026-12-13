@@ -30,13 +30,24 @@ namespace MobileIdleBuilder.Tests
         [TestCase("atomic_assembler", "production")]
         [TestCase("fusion_reactor", "production")]
         [TestCase("molecular_synthesizer", "production")]
-        [TestCase("filter", "logistics")]
+        [TestCase("storage", "special")]
         [TestCase("basic_generator", "power")]
         [TestCase("power_relay", "power")]
         [TestCase("maxwells_demon", "special")]
         [TestCase("calorimeter", "special")]
         public void Tabs_GroupBuildingsByRole(string id, string tab) =>
             Assert.AreEqual(tab, BuilderMenu.TabOf(Load(id)), id);
+
+        [Test]
+        public void NoLogisticsTab_AndTheFilterBuildingIsGone()
+        {
+            CollectionAssert.DoesNotContain(BuilderMenu.Tabs, "logistics");
+            foreach (var guid in AssetDatabase.FindAssets("t:BuildingSO"))
+            {
+                var b = AssetDatabase.LoadAssetAtPath<BuildingSO>(AssetDatabase.GUIDToAssetPath(guid));
+                Assert.AreNotEqual("filter", b.id, "belt splits sort items now (Belt Filters)");
+            }
+        }
 
         [Test]
         public void EveryBuilding_LandsOnAKnownTab()
@@ -55,10 +66,11 @@ namespace MobileIdleBuilder.Tests
             Assert.IsNotNull(assembler.icon, "rendered icon imported (run Generate Building Icons + Import Game Data)");
             Assert.AreSame(assembler.icon, BuilderMenu.CardSprite(assembler, null));
 
-            var bioreactor = Load("bioreactor");   // shares the Molecular Synthesizer form: no render of its own
-            Assert.IsNull(bioreactor.icon);
+            var bioreactor = Object.Instantiate(Load("bioreactor"));
+            bioreactor.icon = null;   // as a building without a render of its own
             var sprite = BuilderMenu.CardSprite(bioreactor, null);
             Assert.IsNotNull(sprite, "falls back to a product icon");
+            Object.DestroyImmediate(bioreactor);
             Assert.IsNull(BuilderMenu.CardSprite(null, null));
         }
 
@@ -98,13 +110,13 @@ namespace MobileIdleBuilder.Tests
                 root.Add(page);
             }
             var place = new Button { name = TutorialPulseResolver.PlaceButtonName("storage") };
-            pages["logistics"].Add(place);
+            pages["special"].Add(place);
             pages["production"].Add(new Button());
             BuilderMenu.ShowTab(bar, pages, "production");
 
-            Assert.AreEqual(BuilderMenu.TabButtonName("logistics"),
+            Assert.AreEqual(BuilderMenu.TabButtonName("special"),
                 TutorialPulseResolver.Resolve(root, TutorialPulseResolver.PlaceButtonName("storage"))?.name);
-            BuilderMenu.ShowTab(bar, pages, "logistics");
+            BuilderMenu.ShowTab(bar, pages, "special");
             Assert.AreSame(place, TutorialPulseResolver.Resolve(root, TutorialPulseResolver.PlaceButtonName("storage")));
         }
     }

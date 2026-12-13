@@ -132,7 +132,7 @@ namespace MobileIdleBuilder.Tests
         {
             var sim = _world.CreateSystemManaged<SimulationSystemGroup>();
             sim.AddSystemToUpdateList(_world.CreateSystem<CollectorSystem>());
-            sim.SortSystems();
+            TestSystemOrder.Apply(sim, typeof(CollectorSystem));
 
             var opening = Collector(0);
             var later   = Collector(1);

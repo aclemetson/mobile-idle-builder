@@ -28,12 +28,16 @@ MonoBehaviour:
   halfLifeNote: 
   isFissile: 0
   isHarvested: 0
-  world: world_metallurgy
+  world: world_engineering
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'Aluminium won by electrolysis: light, and it never rusts through.'
+  codexEntry: Light, strong aluminium that forms its own rust-proof skin. Drink cans,
+    aircraft, window frames and power lines are made of it.
   codexUnlocked: 0
   baseSellValue: 37800000
+  moneyValue: 638.82
+  crewDepth: 2
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

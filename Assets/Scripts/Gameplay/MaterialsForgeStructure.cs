@@ -5,220 +5,152 @@ using UnityEngine.Rendering;
 namespace MobileIdleBuilder
 {
     /// <summary>
-    /// Procedural "crucible" structure for the Materials Forge (1x1): a solid rounded furnace block
-    /// (<see cref="RoundedBoxMeshBuilder"/> + the <c>MobileIdleBuilder/CollectorStructure</c> shader) with
-    /// a glowing molten pool on top. On each forge a white-hot ingot rises from the pool, cools to steel,
-    /// and the body flares. Steel body with an orange heat glow; door fixtures drawn by
-    /// <see cref="BuildingVisualizer"/>.
+    /// The Materials Forge as Forge A, "crucible pour" (owner pick 2026-12-07, scripts/metal_items/mockup_metallurgy.py):
+    /// an octagonal iron furnace with bolted bands, a firebrick lining and a crusted molten pool, a flue, and a graphite
+    /// crucible on a yoke that tips and pours into a tray of three moulds.
     ///
-    /// Selected data-drivenly by <see cref="BuildingStructureKind.MaterialsForge"/>; production ticks are a
-    /// DROP in <see cref="RecipeProcessData.Progress"/> (reset to 0 on completion).
+    /// Follows the real craft (<see cref="CraftWatch"/>): the crucible heats in the furnace mouth, tips over the last
+    /// quarter of the craft and pours (stream and sparks), and rights itself when the craft finishes; each finish fills
+    /// the first mould white-hot and the ingots before it move down the tray, cooling. Idle, the melt dims. The baked
+    /// meshes come from <see cref="MetalBodies"/> (<c>forge_*</c>); the front (the moulds) faces the output port.
+    /// The forge also joins <see cref="MetalLook"/>'s cooling field, so its products leave it white-hot.
     /// </summary>
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
     public class MaterialsForgeStructure : MonoBehaviour
     {
-        private const int   LongitudeSegments = 28;
-        private const int   LatitudeSegments  = 12;
+        const float TipAngle  = 62f;     // degrees, toward the moulds
+        const float TipStart  = 0.72f;   // craft progress where the crucible starts to tip
+        const float TipFull   = 0.88f;
+        const float RightTime = 0.45f;   // seconds to right itself after a craft
+        const float IngotCool = 0.07f;   // heat lost per second by a poured ingot
 
-        private const float BlockHalfExtent = 0.42f;
-        private const float BlockHeight     = 0.58f;
-        private const float BlockRoundness  = 0.45f;
+        // The crucible's spout, relative to its axle (game units), from the mockup's crucible profile, and the top of the
+        // baked pour stream (building space): the stream is moved and stretched to hang from the spout.
+        static readonly Vector3 SpoutLocal = new(0f, 0.093f, -0.155f);
+        static readonly Vector3 PourTop    = new(0.2875f, 0.48f, -0.3175f);
 
-        private const float InitialPulse    = 0.6f;
-        private const float DecayRate        = 3.5f;
-        private const float SettleThreshold = 0.001f;
+        static readonly int GlowId  = Shader.PropertyToID("_Glow");
+        static readonly int PulseId = Shader.PropertyToID("_Pulse");
+        static readonly int HeatId  = Shader.PropertyToID("_Heat");
 
-        private const float IngotDuration = 1.1f;  // rise + cool time
-        private const float IngotRise     = 0.35f;
-        private const float IngotScale    = 0.17f;
-
-        private const float BobSpeed = 0.8f;
-
-        private static readonly Color BodyColor   = new Color(0.45f, 0.45f, 0.48f); // steel
-        private static readonly Color HeatColor   = new Color(1.0f, 0.5f, 0.15f);   // orange heat crown
-        private static readonly Color MoltenColor = new Color(1.0f, 0.45f, 0.1f);   // molten pool
-        private static readonly Color IngotHot    = new Color(1.0f, 0.95f, 0.85f);  // white-hot
-        private static readonly Color IngotCool   = new Color(0.6f, 0.62f, 0.68f);  // cooled steel
-
-        private static readonly int PulseAmpId  = Shader.PropertyToID("_PulseAmp");
-        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
-        private static readonly int TipColorId  = Shader.PropertyToID("_TipColor");
-
-        private Material  _bodyMat;
-        private Material  _moltenMat;
-        private Material  _ingotMat;
-        private Mesh      _bodyMesh;
-        private Transform _molten;
-        private Transform _ingot;
-        private float     _moltenBaseY;
-
-        private World   _world;
-        private Entity  _entity;
-        private bool    _hasEntity;
-        private float   _lastProgress = -1f;
-        private float   _pulseElapsed = Mathf.Infinity;
-        private float   _ingotElapsed = Mathf.Infinity;
-        private Vector3 _baseLocalPos;
-        private Vector3 _baseScale = Vector3.one;
+        Material _mat;
+        Transform _crucible, _pour;
+        readonly MeshRenderer[] _ingots = new MeshRenderer[3];
+        readonly float[] _ingotHeat = { 0f, 0f, 0f };
+        MaterialPropertyBlock _block;
+        CraftWatch _craft;
+        float _tilt, _pulse, _sinceFinish = 99f, _glow = 1f;
 
         public void Initialize(Entity entity)
         {
-            _entity    = entity;
-            _world     = World.DefaultGameObjectInjectionWorld;
-            _hasEntity = _world != null && _world.IsCreated;
-
-            _baseLocalPos = transform.localPosition;
-            _baseScale    = transform.localScale;
-
-            BuildBody();
-            BuildMoltenAndIngot();
-        }
-
-        private void BuildBody()
-        {
-            _bodyMesh = RoundedBoxMeshBuilder.Build(LongitudeSegments, LatitudeSegments,
-                new RoundedBoxMeshBuilder.RoundedBoxProfile
-                {
-                    HalfWidth = BlockHalfExtent,
-                    HalfDepth = BlockHalfExtent,
-                    Height    = BlockHeight,
-                    Roundness = BlockRoundness
-                });
-            GetComponent<MeshFilter>().sharedMesh = _bodyMesh;
-
-            var renderer = GetComponent<MeshRenderer>();
-            renderer.shadowCastingMode = ShadowCastingMode.Off;
-            renderer.receiveShadows    = false;
-            renderer.lightProbeUsage   = LightProbeUsage.Off;
-
-            var shader = Shader.Find("MobileIdleBuilder/CollectorStructure");
-            if (shader == null)
+            _craft = new CraftWatch(entity);
+            var body = MetalBodies.Get("forge_body");
+            _mat = MetalLook.NewMaterial("MaterialsForge", Color.white);
+            if (body == null || _mat == null)
             {
-                GameLogger.Warning("[MaterialsForgeStructure] Shader 'MobileIdleBuilder/CollectorStructure' not found — keeps placeholder mesh.");
+                GameLogger.Warning("[MaterialsForgeStructure] MetalBodies or the MetalForge shader missing; keeps the placeholder.");
                 return;
             }
+            GetComponent<MeshFilter>().sharedMesh = body;
+            var r = GetComponent<MeshRenderer>();
+            r.sharedMaterial = _mat;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            r.lightProbeUsage = LightProbeUsage.Off;
 
-            _bodyMat = new Material(shader);
-            _bodyMat.SetFloat(PulseAmpId, 0f);
-            _bodyMat.SetColor(BaseColorId, BodyColor);
-            _bodyMat.SetColor(TipColorId, HeatColor);
-            renderer.material = _bodyMat;
+            var cru = MetalLook.AddPart("Crucible", transform, MetalBodies.Get("forge_crucible"), _mat, MetalBodies.Pivot("forge_crucible"));
+            _crucible = cru.transform;
+            var pour = MetalLook.AddPart("Pour", transform, MetalBodies.Get("forge_pour"), _mat, Vector3.zero);
+            _pour = pour.transform;
+            _pour.gameObject.SetActive(false);
+            _block = new MaterialPropertyBlock();
+            for (int k = 0; k < 3; k++)
+            {
+                string name = "forge_ingot" + k;
+                _ingots[k] = MetalLook.AddPart("Ingot" + k, transform, MetalBodies.Get(name), _mat, MetalBodies.Pivot(name));
+                _ingotHeat[k] = k == 2 ? 0f : 0.15f * (2 - k);
+                _block.SetFloat(HeatId, _ingotHeat[k]);   // before the first Update (and for the Builder icon)
+                _ingots[k].SetPropertyBlock(_block);
+            }
+
+            transform.localRotation = Quaternion.Euler(0f, FrontYaw(entity), 0f);
+            MetalLook.AddForge(transform);
         }
 
-        private void BuildMoltenAndIngot()
+        /// <summary>Yaw that turns the model's front (local -Z, the moulds) toward the building's output port.</summary>
+        static float FrontYaw(Entity entity)
         {
-            var opaque = RenderingMaterials.Instance != null ? RenderingMaterials.Instance.Opaque : null;
-            if (opaque == null) return;
-
-            _moltenBaseY = BlockHeight * 0.86f;
-
-            // Molten pool — a flattened lens sitting in the top of the block.
-            var pool = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            pool.name = "MoltenPool";
-            var pcol = pool.GetComponent<Collider>();
-            if (pcol != null) Destroy(pcol);
-            pool.transform.SetParent(transform, worldPositionStays: false);
-            pool.transform.localPosition = new Vector3(0f, _moltenBaseY, 0f);
-            pool.transform.localScale    = new Vector3(0.5f, 0.09f, 0.5f);
-            _moltenMat = new Material(opaque);
-            _moltenMat.SetColor(BaseColorId, MoltenColor);
-            var pmr = pool.GetComponent<MeshRenderer>();
-            pmr.sharedMaterial    = _moltenMat;
-            pmr.shadowCastingMode = ShadowCastingMode.Off;
-            pmr.receiveShadows    = false;
-            pmr.lightProbeUsage   = LightProbeUsage.Off;
-            _molten = pool.transform;
-
-            // Ingot — hidden until a forge completes, then rises and cools.
-            var ingot = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            ingot.name = "Ingot";
-            var icol = ingot.GetComponent<Collider>();
-            if (icol != null) Destroy(icol);
-            ingot.transform.SetParent(transform, worldPositionStays: false);
-            ingot.transform.localPosition = new Vector3(0f, _moltenBaseY, 0f);
-            ingot.transform.localScale    = new Vector3(IngotScale, IngotScale * 0.6f, IngotScale);
-            _ingotMat = new Material(opaque);
-            _ingotMat.SetColor(BaseColorId, IngotHot);
-            var imr = ingot.GetComponent<MeshRenderer>();
-            imr.sharedMaterial    = _ingotMat;
-            imr.shadowCastingMode = ShadowCastingMode.Off;
-            imr.receiveShadows    = false;
-            imr.lightProbeUsage   = LightProbeUsage.Off;
-            _ingot = ingot.transform;
-            _ingot.gameObject.SetActive(false);
+            int dir = (int)OutputDirection.South;
+            var world = World.DefaultGameObjectInjectionWorld;
+            if (entity != Entity.Null && world != null && world.IsCreated)
+            {
+                var em = world.EntityManager;
+                if (em.Exists(entity) && em.HasBuffer<PlacedPortData>(entity))
+                {
+                    var ports = em.GetBuffer<PlacedPortData>(entity);
+                    for (int p = 0; p < ports.Length; p++)
+                        if (ports[p].PortType == (int)PortType.Output) { dir = ports[p].Facing; break; }
+                }
+            }
+            return YawFor(dir);
         }
+
+        /// <summary>Model front is -Z (south): North = 180, East = 270, South = 0, West = 90 degrees.</summary>
+        internal static float YawFor(int dir) => ((dir & 3) * 90f + 180f) % 360f;
+
+        /// <summary>Preview without ECS: a craft at <paramref name="progress"/>.</summary>
+        public void Preview(float progress, bool working) => _craft?.Set(progress, working);
 
         void Update()
         {
-            PollProductionTick();
-
+            if (_mat == null || _crucible == null) return;
             float dt = Time.deltaTime;
-            float t  = Time.time;
+            if (_craft.Poll()) Finish();
+            _sinceFinish += dt;
 
-            float pulse = 0f;
-            if (!float.IsInfinity(_pulseElapsed))
+            // Tip over the end of the craft, right again after it finishes.
+            float p = _craft.Progress;
+            float want = _craft.Working ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(TipStart, TipFull, p)) : 0f;
+            if (_sinceFinish < RightTime) want = 1f - _sinceFinish / RightTime;
+            _tilt = Mathf.MoveTowards(_tilt, want, dt * 3f);
+            _crucible.localRotation = Quaternion.Euler(-TipAngle * _tilt, 0f, 0f);
+
+            bool pouring = _tilt > 0.7f;
+            if (_pour.gameObject.activeSelf != pouring) _pour.gameObject.SetActive(pouring);
+            if (pouring)
             {
-                _pulseElapsed += dt;
-                pulse = WireBounce.Amplitude(_pulseElapsed, InitialPulse, DecayRate);
-                if (pulse <= SettleThreshold) { pulse = 0f; _pulseElapsed = Mathf.Infinity; }
+                // The stream hangs from the spout wherever the crucible has got to.
+                Vector3 spout = _crucible.localPosition + _crucible.localRotation * SpoutLocal;
+                _pour.localPosition = new Vector3(spout.x - PourTop.x, 0f, spout.z - PourTop.z);
+                _pour.localScale = new Vector3(1f, Mathf.Max(0.2f, spout.y / PourTop.y), 1f);
             }
-            if (_bodyMat != null) _bodyMat.SetFloat(PulseAmpId, pulse);
 
-            // Molten pool shimmers, brightening on a forge.
-            if (_moltenMat != null)
+            for (int k = 0; k < 3; k++)
             {
-                float shimmer = 0.85f + 0.15f * Mathf.Sin(t * 3f) + pulse;
-                _moltenMat.SetColor(BaseColorId, MoltenColor * shimmer);
+                _ingotHeat[k] = Mathf.Max(0f, _ingotHeat[k] - IngotCool * dt);
+                _block.SetFloat(HeatId, _ingotHeat[k]);
+                _ingots[k].SetPropertyBlock(_block);
             }
 
-            AnimateIngot(dt);
-
-            // Subtle bob.
-            float bobY = Mathf.Sin(t * BobSpeed) * 0.02f * _baseScale.y;
-            transform.localPosition = _baseLocalPos + new Vector3(0f, bobY, 0f);
+            _glow = Mathf.MoveTowards(_glow, _craft.Working ? 1f : 0.45f, dt);
+            _pulse = Mathf.Max(0f, _pulse - dt * 2.5f);
+            _mat.SetFloat(GlowId, _glow + 0.4f * _tilt);
+            _mat.SetFloat(PulseId, _pulse);
         }
 
-        private void AnimateIngot(float dt)
+        void Finish()
         {
-            if (_ingot == null) return;
-            if (float.IsInfinity(_ingotElapsed)) return;
-
-            _ingotElapsed += dt;
-            float f = _ingotElapsed / IngotDuration;
-            if (f >= 1f)
-            {
-                _ingot.gameObject.SetActive(false);
-                _ingotElapsed = Mathf.Infinity;
-                return;
-            }
-
-            _ingot.localPosition = new Vector3(0f, _moltenBaseY + IngotRise * f, 0f);
-            if (_ingotMat != null)
-                _ingotMat.SetColor(BaseColorId, Color.Lerp(IngotHot, IngotCool, f));
-        }
-
-        private void PollProductionTick()
-        {
-            if (!_hasEntity || !_world.IsCreated) return;
-            var em = _world.EntityManager;
-            if (!em.Exists(_entity) || !em.HasComponent<RecipeProcessData>(_entity)) return;
-
-            float progress = em.GetComponentData<RecipeProcessData>(_entity).Progress;
-            if (_lastProgress >= 0f && progress < _lastProgress - 0.0001f)
-            {
-                _pulseElapsed = 0f;
-                _ingotElapsed = 0f;
-                if (_ingot != null) _ingot.gameObject.SetActive(true);
-            }
-            _lastProgress = progress;
+            _sinceFinish = 0f;
+            _pulse = 0.8f;
+            _ingotHeat[2] = _ingotHeat[1];
+            _ingotHeat[1] = _ingotHeat[0];
+            _ingotHeat[0] = 1f;
         }
 
         void OnDestroy()
         {
-            if (_bodyMat != null)   Destroy(_bodyMat);
-            if (_moltenMat != null) Destroy(_moltenMat);
-            if (_ingotMat != null)  Destroy(_ingotMat);
-            if (_bodyMesh != null)  Destroy(_bodyMesh);
+            MetalLook.RemoveForge(transform);
+            if (_mat != null) Destroy(_mat);
         }
     }
 }

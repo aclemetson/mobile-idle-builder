@@ -32,9 +32,12 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Promethium (Pm), element number 61 with mass number 145. A fission
-    fragment on the long descent from the heavy actinides back toward iron.
+  codexEntry: A rare, radioactive rare earth. It glows in luminous paint and has
+    powered pacemaker and spacecraft batteries.
   codexUnlocked: 0
-  baseSellValue: 76400
+  baseSellValue: 60500
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

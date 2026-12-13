@@ -31,7 +31,8 @@ namespace MobileIdleBuilder
         Alloy,
         Component,
         Fusion,
-        Fission
+        Fission,
+        Particle      // collected light/force carriers (Gamma Photons); appended, so saved values keep their meaning
     }
 
     public enum BuildingCategory
@@ -87,7 +88,31 @@ namespace MobileIdleBuilder
         // Chemistry crystals without a kind of their own yet (CrystalStructure, 2026-12-04). Appended: serialized ints stay put.
         SaltCubes,          // Compound Synthesizer: salt cubes locking together
         Honeycomb,          // Catalytic Reactor: hexagonal columns round a hot core
-        CarbonRing          // Organic Synthesizer: six crystals and their shared electrons
+        CarbonRing,         // Organic Synthesizer: six crystals and their shared electrons
+        // Physics lattice L2 (2026-12-05). Appended: serialized ints stay put.
+        DeuteriumExtractor, // quark wells and a lepton orbit drawn into one Deuterium (EnergyConstructStructure)
+        // Maxwell's Demon in a living world (BioOrganismStructure.InitializeSink, 2026-12-06). Never in data: the
+        // visualizer picks it for the Demon in Biology. Appended: serialized ints stay put.
+        Phagocyte,          // a giant clear cell that engulfs the spare items
+        // Metallurgy "Forge glow" (2026-12-07). Appended: serialized ints stay put.
+        ScrewDrill,         // Metal Harvester: a lattice derrick driving an auger into a glowing seam (MetalDrillStructure)
+        // Crew world (Engineering) buildings in the Forge glow look (owner picks 2026-12-09, CrewBuildingStructure).
+        // Appended: serialized ints stay put.
+        HearthRoaster,      // Roaster: a brick multiple-hearth tower, glowing doors, a turning rabble shaft
+        BlastFurnace,       // Blast Furnace: Forge B, a banded brick furnace with tuyeres and a torpedo ladle
+        RodMill,            // Rolling Mill: a rod stand throwing glowing loops onto a cooling conveyor
+        HoodedCell,         // Electrolysis Cell: a ribbed cell under a hood, copper bus, a crucible of aluminium
+        DiffusionFurnace,   // Fab: a bank of glowing furnace tubes and wafer boats
+        Gantry,             // Assembly Line: a yellow gantry sliding a riveted frame over the work bed
+        PressureDome,       // Clean Room: a ribbed dome with a band of cool light and a roof fan
+        StorageRing,        // Antimatter Lab: a ring of magnets, a violet bunch circling into a trap
+        TruckDock,          // Truck Dock: a brick shed with roll-up doors and a flatbed backed up
+        CoalPlant,          // Coal Power Plant: boiler house, banded chimney, coal heap, turbine
+        CrewLab,            // Research Lab: a brick hall under a glazed sawtooth roof
+        CrewQuarters,       // Crew Quarters: two corrugated huts with lit windows
+        StoragePile,        // Storage Pile: a fenced bay of ingots, a crate and ore
+        PowerPole,          // Power Pole: a lattice mast with insulators and a work lamp
+        MegaSite            // Megastructure Site: a Dyson Sphere stage going up round a captive star
     }
 
     /// <summary>
@@ -96,7 +121,7 @@ namespace MobileIdleBuilder
     /// <c>compatibleFields</c> lists the field-type ids a building can be placed on; and
     /// <c>TutorialFlowSO.collectionFilter</c> restricts manual collection to one type.
     /// The sentinel <see cref="None"/> ("None"/empty/null) means "no type / no restriction".
-    /// Known ids in game_data.json today: None, Quark, Lepton, Uranium, Plutonium, Element.
+    /// Known ids in game_data.json today: None, Quark, Lepton, Neutron, Photon, Uranium, Element, Organic, Ore.
     /// </summary>
     public static class FieldTypes
     {
@@ -267,7 +292,8 @@ namespace MobileIdleBuilder
         StorageTargetSet,   // A Storage has at least one count on its setting (chem cycles)
         CycleRunning,       // A Storage's closed loop completes cycleId (chem cycles)
         StorageLoopClosed,  // A Storage's Loop out channel comes back to the stream that feeds it (chem cycles)
-        PowerSatisfied      // Generators make at least the grid's draw and no powered building is out of range
+        PowerSatisfied,     // Generators make at least the grid's draw and no powered building is out of range
+        BuildingBuilt       // At least minCount buildings of the target type are finished (not under construction): the crew world's Roaster step
     }
 
     /// <summary>How TutorialOverlayController highlights a world target when a step activates.</summary>

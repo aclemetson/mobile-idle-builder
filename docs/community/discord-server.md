@@ -1,8 +1,12 @@
 # Discord Server
 
-The structure of the Quantum Foundry Discord: security, roles, channels, onboarding, templates, automation,
+The structure of the Clemtek Softworks Discord: security, roles, channels, onboarding, templates, automation,
 incentives and moderation. Issue #533. It is the community hub the beta plan relies on (`docs/testing/beta-plan.md`):
 tester recruiting, the beta feedback channel, patch notes and weekly league results.
+
+It is the studio's server (`docs/marketing/studio-brand.md` section 6): a **STUDIO** category for everyone, then a
+category for each game. Quantum Foundry is the only game so far, so its feedback and beta categories are FEEDBACK
+and BETA, and Foundry Bot is its bot. A later game gets its own categories and its own bot.
 
 **Invite (permanent):** https://discord.gg/aVt8Z9ntkC
 
@@ -74,8 +78,8 @@ Order matters: a role can only manage roles below it. Top to bottom:
 | **Foundry Bot** | our bot. Invited with no permissions, so Discord gives it **no role**; its overrides are on the bot member itself | none server-wide; channel overrides on the forums only |
 | **Beta Tester** | testers in an active beta phase | sees the **BETA** category |
 | **League Regular** | optional cosmetic: players who post league results often | none (a colour and recognition) |
-| **Android** / **iPhone** | picked in Onboarding | none (shown on bug reports, helps triage) |
-| **Patch Notes Ping** / **League Ping** / **Beta News Ping** | picked in Onboarding | none; announcements ping these instead of @everyone |
+| **Android** / **iPhone** | not in Onboarding since 2026-12-06 (the questions are studio-wide); kept for later use | none |
+| **Studio News Ping** / **Patch Notes Ping** / **League Ping** / **Beta News Ping** | picked in Onboarding | none; announcements ping these instead of @everyone (Studio News Ping for `#announcements`) |
 | **@everyone** | every member | read and post in public channels, once they've accepted the rules |
 
 There is no "Player" role. The posting gate is rules screening ("Members must accept rules before they can talk"),
@@ -90,8 +94,8 @@ which Discord enforces for @everyone. That keeps Onboarding valid: Discord requi
 | Moderator | green `#34D399` | yes | yes (members can call a mod) | by hand |
 | Beta Tester | amber `#FBBF24` | yes | no | by hand, after adding the tester to Play / TestFlight |
 | League Regular | purple `#A78BFA` | no | no | by hand, weekly |
-| Android / iPhone | none | no | no | Onboarding |
-| Patch Notes / League / Beta News Ping | none | no | no (only the Developer and the webhooks ping them) | Onboarding |
+| Android / iPhone | none | no | no | not given out at the moment |
+| Studio News / Patch Notes / League / Beta News Ping | none | no | no (only the Developer and the webhooks ping them) | Onboarding |
 | @everyone | n/a | n/a | n/a | everyone |
 
 ### Server-level permissions (Server Settings > Roles > the role > Permissions)
@@ -158,10 +162,11 @@ Set these on the **category** and let channels sync, except where a single chann
 
 | Category / channel | Role | Override |
 |---|---|---|
-| START HERE: `#welcome`, `#announcements` | @everyone | Send Messages ❌, Create Public Threads ❌, Add Reactions ✅ |
+| STUDIO: `#welcome`, `#announcements` | @everyone | Send Messages ❌, Create Public Threads ❌, Add Reactions ✅ |
 | `#rules` | @everyone | Send Messages ❌ |
-| GAME: `#patch-notes`, `#league-results` | @everyone | Send Messages ❌, Create Public Threads ✅, Send Messages in Threads ✅ (discuss in threads) |
-| GAME: `#general`, `#screenshots`, `#strategy` | (none) | inherit |
+| STUDIO: `#general` | (none) | inherit |
+| QUANTUM FOUNDRY: `#patch-notes`, `#league-results` | @everyone | Send Messages ❌, Create Public Threads ✅, Send Messages in Threads ✅ (discuss in threads) |
+| QUANTUM FOUNDRY: `#screenshots`, `#strategy` | (none) | inherit |
 | FEEDBACK category | Foundry Bot (the member: Add members or roles > Foundry Bot) | View Channel ✅, Read Message History ✅, Send Messages in Threads ✅, Manage Threads ✅, Embed Links ✅ |
 | BETA category (private) | @everyone | View Channel ❌ |
 | | Beta Tester | View Channel ✅ |
@@ -182,8 +187,8 @@ listed. **Public** means: leave it off. Channels inside a category inherit its p
 
 | Category | Privacy | Who can see it |
 |---|---|---|
-| **START HERE** | Public | everyone |
-| **GAME** | Public | everyone |
+| **STUDIO** | Public | everyone |
+| **QUANTUM FOUNDRY** | Public | everyone |
 | **FEEDBACK** | Public | everyone (+ Foundry Bot override) |
 | **BETA** | **Private** | Beta Tester, Moderator (+ Foundry Bot on `#beta-feedback`) |
 | **VOICE** | Public | everyone |
@@ -194,11 +199,11 @@ its own thread), and read-only channels only allow reactions or threads.
 
 | Category | Channel | Privacy | Type | Who can post | Purpose |
 |---|---|---|---|---|---|
-| **START HERE** | `#welcome` | Public | text, read-only | Developer | the welcome message below |
+| **STUDIO** | `#welcome` | Public | text, read-only | Developer | the welcome message below |
 | | `#rules` | Public | text, read-only | Developer | the rules below; pick it as the Rules channel when enabling Community |
-| | `#announcements` | Public | announcement, read-only | Developer | events, beta phases, big news; other servers can follow it |
-| **GAME** | `#patch-notes` | Public | announcement, read-only (threads allowed) | Developer, webhook | release notes; posted with the **Discord Announce** workflow when a production release rolls out |
+| | `#announcements` | Public | announcement, read-only | Developer | studio news, devlogs and clips, new games, beta phases, events; other servers (a game's own server later) can follow it |
 | | `#general` | Public | text, slowmode 5 s | everyone | general chat |
+| **QUANTUM FOUNDRY** | `#patch-notes` | Public | announcement, read-only (threads allowed) | Developer, webhook | release notes; posted with the **Discord Announce** workflow when a production release rolls out |
 | | `#strategy` | Public | forum (posts only), tags: Physics, Chemistry, Biology, Metallurgy, Engineering, Prestige, Leagues | everyone | builds, layouts, prestige timing |
 | | `#screenshots` | Public | media channel (posts only) | everyone | factory screenshots and clips; good source of marketing material (ask first) |
 | | `#league-results` | Public | text, read-only (threads allowed) | webhook, Developer | weekly PvE league results (#529); players react and discuss in threads |
@@ -234,23 +239,27 @@ players can't apply them, and the bot (Manage Threads) can. The bot looks tags u
 
 Server Settings > Onboarding. Turn on rules screening first (Security above).
 
-**Default channels** (everyone gets these): `#welcome`, `#rules`, `#announcements`, `#patch-notes`, `#general`,
-`#strategy`, `#screenshots`, `#bug-reports`, `#suggestions`. Five of them (`#general`, `#strategy`, `#screenshots`,
+**Default channels** (everyone gets these): `#welcome`, `#rules`, `#announcements`, `#general`,
+`#patch-notes`, `#strategy`, `#screenshots`, `#bug-reports`, `#suggestions`. Five of them (`#general`, `#strategy`, `#screenshots`,
 `#bug-reports`, `#suggestions`) are ones @everyone can post in, which meets Discord's onboarding requirement.
 
 **Questions:**
 
 | # | Question | Shown | Type | Answers -> roles / channels |
 |---|---|---|---|---|
-| 1 | Where do you play Quantum Foundry? | before joining, **required** | single choice | 🤖 Android -> **Android** · 🍎 iPhone or iPad -> **iPhone** · 👀 Not playing yet -> (none) |
-| 2 | Which announcements should ping you? | before joining, optional | multiple choice | 📝 New updates and patch notes -> **Patch Notes Ping** · 🏆 Weekly tournament results -> **League Ping** + `#league-results` · 🧪 Beta builds and tester calls -> **Beta News Ping** |
-| 3 | What are you here for? | after joining, optional | multiple choice | 🏭 Sharing factories -> `#screenshots` · 🧠 Strategy and optimising -> `#strategy` · 🐞 Reporting bugs and ideas -> `#bug-reports`, `#suggestions` · 🧪 I want to beta test -> **Beta News Ping** + `#announcements` |
+| 1 | What brings you here? | before joining, **required** | multiple choice | 🎮 Playing our games -> `#general`, `#patch-notes` · 🛠️ Watching how the games get made -> `#announcements` · 🧪 Testing games before they're released -> **Beta News Ping** · 💬 Just hanging out -> `#general` |
+| 2 | What should ping you? | before joining, optional | multiple choice | 📢 Studio news and new game reveals -> **Studio News Ping** · 📝 Quantum Foundry updates and patch notes -> **Patch Notes Ping** · 🏆 Quantum Foundry tournament results -> **League Ping** + `#league-results` · 🧪 Beta builds and tester calls -> **Beta News Ping** |
 
 Beta Tester itself is never self-assigned: the Developer gives it after adding the person to the Play internal
 testing list or TestFlight (beta plan, "Recruiting").
 
+Both questions are about the studio (2026-12-06); there are no after-joining questions. There is no game role yet:
+with one game, everyone sees the QUANTUM FOUNDRY category. When a second game arrives, add its ping answer to
+question 2, give question 1's "Playing our games" answers per game with each game's role, and make each game's
+categories visible to its role (`docs/marketing/studio-brand.md` section 7).
+
 **Server Guide** (Onboarding > Server Guide):
-- Welcome sign: "Welcome to the Quantum Foundry community! Build, prestige, compare factories."
+- Welcome sign: "Welcome to Clemtek Softworks, home of Quantum Foundry! Build, prestige, compare factories."
 - To-do list: 1) Read the rules (`#rules`). 2) Say hi in `#general`. 3) Share your factory in `#screenshots`.
   4) Found a bug? Use the template in `#bug-reports`.
 - Resource pages: `#welcome`, `#patch-notes`.
@@ -260,16 +269,19 @@ testing list or TestFlight (beta plan, "Recruiting").
 ### `#welcome` (post as the Developer, then lock the channel)
 
 ```
-**Welcome to Quantum Foundry!** ⚛️
-An idle factory game where you build matter from quarks up: atoms, molecules, life.
+**Welcome to Clemtek Softworks!** ⚔️
+An indie studio making games about how things are made. Everything we make lives here.
+Website: https://clemteksoftworks.com
 
-**Get the game**
+**Quantum Foundry** ⚛️
+Our first game: an idle factory where you build matter from quarks up: atoms, molecules, life.
 Google Play: <link from docs/store/store-listing.md>
 App Store: <link>
 
 **Find your way**
-📝 #patch-notes  what changed in each update
+📢 #announcements  studio news, devlogs, new games, beta calls
 💬 #general  chat
+📝 #patch-notes  what changed in each Quantum Foundry update
 🧠 #strategy  builds, layouts, prestige timing
 🏭 #screenshots  show off your factory
 🐞 #bug-reports  one post per bug, use the template
@@ -332,8 +344,8 @@ privately to a Moderator or in #bug-reports.
 
 The bot's replies (template reminder, "now tracked as", "fixed", "won't fix", closing note) are in
 `scripts/discord/forum_sync.py` (`needs_info_reply`, `tracked_reply`, `closed_reply`, `EXPIRED_REPLY`).
-Announcement embeds are in `scripts/discord/notify.py`; their notes text is `docs/whats-new.md`, the same text the
-game's what's-new card shows.
+Announcement embeds are in `scripts/discord/notify.py`; release posts use `docs/whats-new.md`,
+the text of the game's what's-new card, and test builds use `docs/what-to-test.md`.
 
 ## Automation
 
@@ -341,7 +353,7 @@ game's what's-new card shows.
 
 | Trigger | Workflow | Posts to | Content |
 |---|---|---|---|
-| a PR merges into `release/**` (internal build to Play) | `release-internal.yml`, last step of the upload job | `#beta-announcements` (webhook) | "Quantum Foundry X.Y.Z beta build is ready" + what's-new notes, pings **Beta News Ping** |
+| a PR merges into `release/**` (internal build to Play) | `release-internal.yml`, last step of the upload job | `#beta-announcements` (webhook) | "Quantum Foundry X.Y.Z beta build is ready" + the tester notes (`docs/what-to-test.md`), pings **Beta News Ping** |
 | any release workflow fails (internal, prod, iOS) | `discord-alert` job in each | `#ci-alerts` (webhook) | "<workflow> failed on <branch>" + run link |
 | by hand, after a production rollout | `discord-announce.yml` (Actions > Discord Announce > version, channel) | `#patch-notes` (or `#beta-announcements`) | "Quantum Foundry X.Y.Z is out" + what's-new notes, pings **Patch Notes Ping** |
 | every 20 minutes, and when a `from-discord` issue closes or reopens | `discord-sync.yml` | the forum posts | template checks, GitHub issues, status tags (rules in the script's docstring) |
@@ -359,7 +371,7 @@ branch with **dry run** ticked (Actions > Discord Forum Sync > Run workflow).
 
 ### Set up the bot (once)
 
-1. https://discord.com/developers/applications > **New Application** "Foundry Bot" (icon: `docs/store/icon-512.png`).
+1. https://discord.com/developers/applications > **New Application** "Foundry Bot" (icon: https://clemteksoftworks.com/assets/games/quantum-foundry/icon-512.png).
 2. **Bot** tab:
    - **Public Bot: off** (only you can add it to servers).
    - **Message Content Intent: on** (it reads the first message of each forum post; free and unreviewed under
@@ -438,7 +450,7 @@ Set up first. Every rule: block the message, **send an alert to `#mod-log`**, ex
 |---|---|---|
 | **Beta Tester** role + credit in the patch notes | beta phases | no code needed |
 | Weekly shout-outs: best factory screenshot, league top 3 | from the open beta | posted in `#announcements` |
-| Crystal reward codes (join the server, finish a beta) | after the redeem-code feature exists | follow-up issue #569 |
+| Crystal reward codes (join the server, finish a beta) | when staff open a campaign | `/code campaign-open` (staff), members run `/claim` for their own code; once per game account. `docs/runbooks/redeem-codes.md`, "Discord" |
 | Name colour or title for testers in game | later | reuses the PvE cosmetics (name colours, titles) |
 
 Never reward store ratings or reviews: both Google Play and the App Store ban incentivised reviews. A reward
@@ -472,8 +484,12 @@ Never ask for passwords, emails or payment details in public channels.
 
 ## Set-up checklist
 
-- [ ] Create the server; name "Quantum Foundry"; icon `docs/store/icon-512.png`; banner from
-      `docs/store/feature-graphic.png`
+- [x] Create the server
+- [ ] Rebrand to the studio (2026-12-06): name "Clemtek Softworks"; icon
+      `scripts/clemtek_logo/renders/social/youtube_avatar_sword_800.png` (the sword mark; the renders folder is
+      gitignored, regenerate from `clemtek_logo.png`); rename START HERE to STUDIO and GAME to QUANTUM FOUNDRY;
+      move `#general` into STUDIO; update the Onboarding default channels and welcome sign; repost
+      `#welcome`. A server banner needs boost level 2, so skip it
 - [ ] Owner account 2FA (authenticator app) and backup codes
 - [ ] Enable Community; apply the Security settings above
 - [ ] Create roles in the order above, then categories and channels with their privacy and overrides

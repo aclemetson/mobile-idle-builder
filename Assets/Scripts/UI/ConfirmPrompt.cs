@@ -18,6 +18,9 @@ namespace MobileIdleBuilder
         static Label         s_message;
         static Button        s_confirm;
         static Button        s_cancel;
+        static Button        s_alt;       // the second choice, shown only by Choose
+        static VisualElement s_buttons;
+        static Action        s_onAlt;
         static Toggle        s_checkbox;
         static bool          s_checkboxShown;
         static Action        s_onConfirm;
@@ -47,9 +50,12 @@ namespace MobileIdleBuilder
             s_confirm = s_root.Q<Button>("confirm-prompt__confirm");
             s_cancel  = s_root.Q<Button>("confirm-prompt__cancel");
             s_checkbox = s_root.Q<Toggle>("confirm-prompt__checkbox");
+            s_alt     = s_root.Q<Button>("confirm-prompt__alt");
+            s_buttons = s_root.Q("confirm-prompt__buttons");
 
             if (s_confirm != null) s_confirm.clicked += Confirm;
             if (s_cancel  != null) s_cancel.clicked  += Cancel;
+            if (s_alt     != null) s_alt.clicked     += Alt;
             Close();
         }
 
@@ -86,10 +92,45 @@ namespace MobileIdleBuilder
                 s_confirm.EnableInClassList(NeutralClass, !destructive);
             }
             if (s_cancel != null) s_cancel.text = cancelLabel ?? Loc.Ui("Cancel");
+            SetChoiceLayout(null);
 
             IsOpen = true;
             HUDController.SetElementVisible(s_root, true);
             UIInputBlocker.SetModal(s_modalOwner, true);
+        }
+
+        /// <summary>
+        /// Asks the player to pick one of two actions, with Cancel under them: <paramref name="onFirst"/> or
+        /// <paramref name="onSecond"/> runs on its button; Cancel and the back button run neither. Without a HUD the
+        /// first choice runs at once, as <see cref="Show"/> confirms.
+        /// </summary>
+        public static void Choose(string title, string message, string firstLabel, Action onFirst,
+                                  string secondLabel, Action onSecond)
+        {
+            Show(title, message, firstLabel, onFirst, destructive: false);
+            if (!IsOpen || s_alt == null) return;
+            s_onAlt = onSecond;
+            SetChoiceLayout(secondLabel);
+        }
+
+        // Two buttons in a row, or (with a second choice) three stacked.
+        static void SetChoiceLayout(string secondLabel)
+        {
+            bool choice = !string.IsNullOrEmpty(secondLabel);
+            if (s_alt != null)
+            {
+                s_alt.text = secondLabel ?? "";
+                HUDController.SetElementVisible(s_alt, choice);
+            }
+            s_buttons?.EnableInClassList("confirm-prompt__buttons--stacked", choice);
+        }
+
+        static void Alt()
+        {
+            var action = s_onAlt;
+            CaptureCheckbox();
+            Close();
+            action?.Invoke();
         }
 
         /// <summary>Closes without running either callback (e.g. the mode that asked was cancelled).</summary>
@@ -123,6 +164,7 @@ namespace MobileIdleBuilder
             IsOpen      = false;
             s_onConfirm = null;
             s_onCancel  = null;
+            s_onAlt     = null;
             HUDController.SetElementVisible(s_root, false);
             UIInputBlocker.SetModal(s_modalOwner, false);
         }

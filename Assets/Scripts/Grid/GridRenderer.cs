@@ -113,11 +113,21 @@ namespace MobileIdleBuilder
             // Sky: the animated space backdrop for worlds that ask for it, else the solid theme colour.
             var cam = Camera.main;
             if (cam != null) SpaceBackdrop.Apply(cam, theme);
+            PublishPit();
 
             if (_tiles == null) return;
             for (int x = 0; x < width; x++)
                 for (int y = 0; y < height; y++)
                     RestoreCell(x, y);
+        }
+
+        /// <summary>The grid's xz bounds for the quarry sky, which builds its pit around them.</summary>
+        void PublishPit()
+        {
+            var origin = transform.position;
+            var half   = new Vector2(width * cellSize * 0.5f, height * cellSize * 0.5f);
+            var centre = new Vector2(origin.x + (width - 1) * cellSize * 0.5f, origin.z + (height - 1) * cellSize * 0.5f);
+            SpaceBackdrop.SetPit(centre, half);
         }
 
         void BuildGrid()
@@ -175,7 +185,24 @@ namespace MobileIdleBuilder
         /// removing still use <see cref="IsInBounds"/>, so anything already outside keeps working.
         /// </summary>
         public bool IsBuildable(int x, int y) =>
-            IsInBounds(x, y) && (!BuildAreaApplies() || BuildAreaRules.Contains(x, y, BuildAreaRings(), width, height));
+            IsInBounds(x, y) && (!BuildAreaApplies() || BuildAreaRules.Contains(x, y, BuildAreaRings(), width, height))
+            && !IsTruckRoad(x, y);
+
+        // The crew world's truck road (2026-12-10): the dock's columns south of it stay clear. Looked up once a frame.
+        int _roadFrame = -1;
+        bool _hasRoad;
+        RectInt _roadDock;
+
+        bool IsTruckRoad(int x, int y)
+        {
+            if (_roadFrame != Time.frameCount)
+            {
+                _roadFrame = Time.frameCount;
+                var crew = CrewService.Instance;
+                _hasRoad = Crew.CrewNavHost.IsActive && crew != null && crew.TryGetDockRect(out _roadDock);
+            }
+            return _hasRoad && Crew.CrewTruckRoute.IsRoadCell(_roadDock, x, y);
+        }
 
         // Each world grows with its own Grid Expansion line; a world without one builds on its whole map.
         static bool BuildAreaApplies()

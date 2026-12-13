@@ -75,6 +75,7 @@ namespace MobileIdleBuilder
             var progress = _em.GetComponentData<PlayerProgressData>(entity);
             progress.PrestigeRequested = true;
             _em.SetComponentData(entity, progress);
+            Haptics.Play(HapticKind.Heavy);   // prestige and Ascension have no sound yet (cut for cinematics)
         }
 
         /// <summary>The panel's Confirm: prestige now (after ending a tournament run, when one is on).</summary>

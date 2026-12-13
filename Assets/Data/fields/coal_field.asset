@@ -19,7 +19,7 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: 1b45a35c21bca3f47b2dfeeb8003d314, type: 2}
     weight: 1
   tapCooldownSeconds: 3
-  world: world_metallurgy
+  world: world_engineering
   purchaseResearchId: ore_prospecting
   purchaseCostBase: 1000
   purchaseCostMultiplier: 2

@@ -87,6 +87,7 @@ namespace MobileIdleBuilder.Dev
 
             _consoleRoot = root.Q("dev-console-root");
             _logView     = root.Q<ScrollView>("dev-console-log");
+            ScrollEnds.Clamp(_logView);
             _inputField  = root.Q<TextField>("dev-console-input");
 
             // Stale label references belong to the old visual tree.
@@ -151,6 +152,17 @@ namespace MobileIdleBuilder.Dev
             }
             if (Accelerometer.current != null)
                 InputSystem.DisableDevice(Accelerometer.current);
+        }
+
+        /// <summary>'crew test': give the reply a moment on screen, then close (the Editor just stops Play).</summary>
+        private System.Collections.IEnumerator QuitForDevBoot()
+        {
+            yield return new WaitForSecondsRealtime(1.5f);
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
         }
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -424,6 +436,9 @@ namespace MobileIdleBuilder.Dev
             _registry.Register("help", "List all commands",
                 _ => _registry.GetHelpText());
 
+            // ── crew world workers and payroll (C2c) ─────────────────────────
+            CrewDevCommands.Register(_registry);
+
             // ── local notifications (docs/runbooks/notifications-device-testing.md) ──
             _registry.Register("notif status", "Notification flag / toggle / OS permission / active state",
                 _ => NotificationService.Instance?.DevStatus() ?? "Error: NotificationService not running.");
@@ -450,6 +465,10 @@ namespace MobileIdleBuilder.Dev
 
             _registry.Register("push status", "Remote push: registered / why not / device token (for dashboard Test on Device)",
                 _ => RemotePushService.Instance?.DevStatus() ?? "Error: RemotePushService not running.");
+
+            // ── company logo: what happened at this launch (no device log on iOS without a Mac) ──
+            _registry.Register("splash status", "How the company logo video went at this launch",
+                _ => SplashLogoPlayer.LastReport);
 
             // ── crash reporting check (docs/runbooks/cloud-diagnostics-setup.md, #168) ──
             // The registry catches handler exceptions, so throw on the next frame to make it uncaught.
@@ -755,6 +774,19 @@ namespace MobileIdleBuilder.Dev
 
                     rs.ForceUnlock(id);
                     return $"Unlocked research '{id}'.";
+                });
+
+            _registry.Register("research deliver <id>", "Mark a research's Demon delivery pack as delivered (lattice L5)",
+                args =>
+                {
+                    var save = SaveManager.Instance?.Current;
+                    if (save == null) return "Error: no save loaded.";
+                    var r = System.Array.Find(ResearchDeliveries.All, x => x != null && x.id == args[0]);
+                    if (r == null) return $"Error: research '{args[0]}' not found.";
+                    if (!ResearchDeliveries.Needs(r)) return $"Research '{r.id}' needs no deliveries.";
+                    ResearchDeliveries.Complete(save, r);
+                    SaveManager.Instance.SaveLocal();
+                    return $"Delivered the pack for '{r.id}'.";
                 });
 
             _registry.Register("research finish", "Finish the research that is running now",
@@ -1333,6 +1365,21 @@ namespace MobileIdleBuilder.Dev
                     return t == null ? "Error: TelemetryService not found." : t.DevStatus();
                 });
 
+            _registry.Register("analytics log", "Show the 20 newest telemetry events with their values",
+                _ => TelemetryService.Instance == null ? "Error: TelemetryService not found." : TelemetryService.Instance.DevLog(20));
+
+            _registry.Register("analytics log <count>", "Show the newest <count> telemetry events with their values",
+                args => !int.TryParse(args[0], out int count) || count < 1 ? "Error: <count> must be a positive whole number."
+                    : TelemetryService.Instance == null ? "Error: TelemetryService not found."
+                    : TelemetryService.Instance.DevLog(count));
+
+            _registry.Register("analytics coverage", "Which telemetry events fired since launch, and which never did",
+                _ =>
+                {
+                    var t = TelemetryService.Instance;
+                    return t == null ? "Error: TelemetryService not found." : t.DevCoverage();
+                });
+
             _registry.Register("analytics fire", "Fire every telemetry event with sample data, flush, and report what the backend accepted",
                 _ =>
                 {
@@ -1459,6 +1506,37 @@ namespace MobileIdleBuilder.Dev
                     return "Reloading...";
                 });
 
+            // ── crew device test (docs/agents/tasks/crew-c0-spike-results.md) ──
+            // Saves, then closes the app; the next launch boots straight into the CrewSpike scene and runs the
+            // automatic test (no game, no save loaded). The launch after that is the normal game.
+            _registry.Register("crew test", "Save, close the app; reopen it to run the crew device test (~3 min)",
+                _ =>
+                {
+                    SaveManager.Instance?.SaveLocal();
+                    DevBootScene.Request("CrewSpike");
+                    _inputField?.Blur();
+                    StartCoroutine(QuitForDevBoot());
+                    return "Saved. Closing the app: reopen it to start the crew device test.";
+                });
+
+            // Engineering sandbox (Assets/Scenes/Dev/EngineeringSandbox.unity): the crew economy on its own, no save.
+            _registry.Register("engineering", "Save, close the app; reopen it to play the Engineering crew sandbox",
+                _ =>
+                {
+                    SaveManager.Instance?.SaveLocal();
+                    DevBootScene.Request("EngineeringSandbox");
+                    _inputField?.Blur();
+                    StartCoroutine(QuitForDevBoot());
+                    return "Saved. Closing the app: reopen it to play the Engineering sandbox ('crew test cancel' undoes).";
+                });
+
+            _registry.Register("crew test cancel", "Cancel a pending 'crew test' boot",
+                _ =>
+                {
+                    DevBootScene.Cancel();
+                    return "Next launch is the normal game.";
+                });
+
             // ── snapshots (named dev save-states) ─────────────────────────────
             // Capture the entire current game state (grid, currency, inventory, tutorial,
             // prestige, ...) to a named file, then jump back to it later. Snapshots live in
@@ -1484,6 +1562,9 @@ namespace MobileIdleBuilder.Dev
 
             _registry.Register("snapshot list", "List all saved snapshots",
                 _ => SnapshotList());
+
+            _registry.Register("parity", "Log live vs idle-snapshot production for this world since you arrived ([Parity] lines)",
+                _ => IdleParityProbe.Instance != null ? IdleParityProbe.Instance.Log(force: true) : "Parity probe not running.");
 
             // ── research blocks (game phases): start any phase as a first-time arrival ───────
             _registry.Register("block list", "List research blocks (game phases) and what 'block load' gives you",
@@ -1511,10 +1592,15 @@ namespace MobileIdleBuilder.Dev
             _registry.Register("prestige snapshot status", "Time since the last 'prestige snapshot' against the model's expected run length",
                 _ => PrestigeSnapshotStatus());
 
-            _registry.Register("prestige snapshot <n>", "Start as if you just did your Nth prestige, holding the model's prestige currency (buy upgrades yourself). 'visit return' comes back",
+            // Owner 2026-12-05: the plain form buys the plan's levels (the Prestige Test Plan's list), so a test run
+            // starts straight away; 'shop' leaves the prestige currency unspent to buy by hand.
+            _registry.Register("prestige snapshot <n> shop", "Like 'prestige snapshot <n>', but holding the model's prestige currency unspent (buy upgrades yourself)",
                 args => PrestigeSnapshotLoad(args[0], buyPlan: false));
 
-            _registry.Register("prestige snapshot <n> plan", "Like 'prestige snapshot <n>', with the model's upgrade levels for that run already bought",
+            _registry.Register("prestige snapshot <n> plan", "Same as 'prestige snapshot <n>' (kept for old notes)",
+                args => PrestigeSnapshotLoad(args[0], buyPlan: true));
+
+            _registry.Register("prestige snapshot <n>", "Start as if you just did your Nth prestige, with the model's upgrade levels for that run bought from its prestige currency. 'visit return' comes back",
                 args => PrestigeSnapshotLoad(args[0], buyPlan: true));
 
             _registry.Register("snapshot delete <name>", "Delete a saved snapshot",
@@ -1615,7 +1701,7 @@ namespace MobileIdleBuilder.Dev
             if (shop == null) return "Error: PremiumShopService not ready.";
 
             var pack = tiers[tier - 1];
-            shop.AwardCrystals(pack.CrystalAmount);
+            shop.AwardCrystals(pack.CrystalAmount, "dev_console");
             double dollars = double.Parse(pack.DisplayPrice.TrimStart('$'), System.Globalization.CultureInfo.InvariantCulture);
             Playtest.PlaytestBenchmark.Active?.AddPurchase(dollars, pack.CrystalAmount, pack.Name);
             return $"Granted {pack.Name}: +{pack.CrystalAmount} crystals ({pack.DisplayPrice}).";
@@ -1748,9 +1834,11 @@ namespace MobileIdleBuilder.Dev
                 int research = 0;
                 foreach (var r in db.allResearch) if (r != null && r.block == b.id) research++;
                 bool captured = File.Exists(Path.Combine(SnapshotDir, BlockStartPresets.CapturePrefix + b.id + ".json"));
-                int ups = b.startPermanentUpgrades?.Length ?? 0;
+                var plan = BlockStartPresets.PlanSnapshot(db, b);
+                int ups = plan?.PlanLevels.Length ?? b.startPermanentUpgrades?.Length ?? 0;
+                int prestiges = plan?.PrestigesDone ?? b.startPrestigeCount;
                 sb.AppendLine($"  [{n++}] {b.id,-20} {b.displayName,-20} {b.targetHours,5:0.#}h  {research,2} research  " +
-                              $"start: {b.startPrestigeCount} prestiges, {ups} upgrades, {b.startEntropy:N0}e" +
+                              $"start: {prestiges} prestiges, {ups} upgrades, {b.startEntropy:N0}e" +
                               $"  in {BlockStartPresets.BlockWorld(db, b, worldDb)?.displayName ?? "Physics"}" +
                               (captured ? "  [captured save point]" : ""));
             }
@@ -1846,7 +1934,8 @@ namespace MobileIdleBuilder.Dev
             long held = data.prestigeCurrency - data.prestigeCurrencySpent;
             string bought = buyPlan
                 ? $"Bought the plan's levels ({PrestigeSnapshotPresets.DescribeLevels(snap.PlanLevels)}), {held:N0} ✦ left."
-                : $"{held:N0} ✦ to spend; the plan buys {PrestigeSnapshotPresets.DescribeLevels(snap.PlanLevels)}.";
+                : $"{held:N0} ✦ to spend; the plan buys {PrestigeSnapshotPresets.DescribeLevels(snap.PlanLevels)} " +
+                  $"('prestige snapshot {n}' buys them for you).";
             string worldsOpen = snap.Worlds.Length == 0 ? "Physics only"
                 : "open: " + string.Join(", ", System.Linq.Enumerable.Select(snap.Worlds, PrestigeSnapshotPresets.Short));
             return $"Prestige {n}: {bought} Model for run {n + 1}: prestige after '{snap.NextTarget}', " +

@@ -14,6 +14,13 @@ namespace MobileIdleBuilder
     {
         private VisualElement _panel;
 
+        // Tabs (menu rethink 2026-12-10): General / Audio / Accessibility / Account, MenuTabs naming.
+        internal const string TabPrefix = "settings";
+        internal static readonly string[] Tabs = { "general", "audio", "accessibility", "account" };
+        private VisualElement _tabBar;
+        private readonly System.Collections.Generic.Dictionary<string, VisualElement> _pages = new();
+        private string _tab = "general";
+
         private Slider _sliderMaster;
         private Slider _sliderSFX;
         private Slider _sliderMusic;
@@ -27,6 +34,18 @@ namespace MobileIdleBuilder
         private Slider _sliderPanSensitivity;
         private Toggle _toggleInvertTilt;
         private Toggle _toggleProgressBars;
+
+        // Accessibility (p3)
+        private VisualElement _root;
+        private readonly Button[] _btnTextSize = new Button[TextSize.Steps];
+        private readonly Action[] _onTextSize  = new Action[TextSize.Steps];
+        private readonly Button[] _btnTextSpeed = new Button[TextSpeed.Steps];
+        private readonly Action[] _onTextSpeed  = new Action[TextSpeed.Steps];
+        private Label _textSpeedSample;
+        private readonly TextReveal _sampleReveal = new();
+        private IVisualElementScheduledItem _sampleTick;
+        private Toggle _toggleHaptics;
+        private Toggle _toggleColorBlind;
 
         private Toggle _togglePersonalisedAds;   // PrivacyConsent (f2)
         private Toggle _toggleAnalytics;
@@ -49,6 +68,14 @@ namespace MobileIdleBuilder
         private bool   _signingIn;
         private string _accountStatus;   // result of the last Settings sign-in, shown under the account
 
+        // Redeem Code (#569)
+        private Label         _redeemNote;
+        private VisualElement _redeemRow;
+        private TextField     _redeemInput;
+        private Button        _btnRedeem;
+        private Label         _redeemResult;
+        private string        _redeemStatus;
+
         private Button _btnClose;
 
         // ── Lifecycle ─────────────────────────────────────────────────────────
@@ -56,13 +83,19 @@ namespace MobileIdleBuilder
         public void Initialize(VisualElement root)
         {
             Cleanup();
+            _root = root;
             QueryElements(root);
             BindControls();
             HUDController.SetElementVisible(_panel, false);
+            ApplyTextSize(SettingsService.Instance?.Current?.textSize ?? TextSize.Normal);
+            ApplyTextSpeed(SettingsService.Instance?.Current?.textSpeed ?? TextSpeed.Normal);
         }
 
         public void Cleanup()
         {
+            for (int i = 0; i < TextSpeed.Steps; i++)
+                if (_btnTextSpeed[i] != null && _onTextSpeed[i] != null) _btnTextSpeed[i].clicked -= _onTextSpeed[i];
+            _sampleTick?.Pause();
             if (_btnClose            != null) _btnClose.clicked                -= Close;
             if (_sliderMaster        != null) _sliderMaster.UnregisterValueChangedCallback(OnMasterVolumeChanged);
             if (_sliderSFX           != null) _sliderSFX.UnregisterValueChangedCallback(OnSFXVolumeChanged);
@@ -74,6 +107,11 @@ namespace MobileIdleBuilder
             if (_sliderPanSensitivity != null) _sliderPanSensitivity.UnregisterValueChangedCallback(OnPanSensitivityChanged);
             if (_toggleInvertTilt    != null) _toggleInvertTilt.UnregisterValueChangedCallback(OnInvertTiltChanged);
             if (_toggleProgressBars  != null) _toggleProgressBars.UnregisterValueChangedCallback(OnProgressBarsChanged);
+            for (int i = 0; i < TextSize.Steps; i++)
+                if (_btnTextSize[i] != null && _onTextSize[i] != null) _btnTextSize[i].clicked -= _onTextSize[i];
+            if (_toggleHaptics       != null) _toggleHaptics.UnregisterValueChangedCallback(OnHapticsChanged);
+            if (_toggleColorBlind    != null) _toggleColorBlind.UnregisterValueChangedCallback(OnColorBlindChanged);
+            SettingsService.AccessibilityChanged -= OnAccessibilityChanged;
             if (_togglePersonalisedAds != null) _togglePersonalisedAds.UnregisterValueChangedCallback(OnPrivacyChanged);
             if (_toggleAnalytics     != null) _toggleAnalytics.UnregisterValueChangedCallback(OnPrivacyChanged);
             if (_btnSendFeedback     != null) _btnSendFeedback.clicked         -= OnSendFeedback;
@@ -84,7 +122,9 @@ namespace MobileIdleBuilder
             if (_btnAppleSignIn      != null) _btnAppleSignIn.clicked          -= OnAppleSignIn;
             if (_btnPlayerName       != null) _btnPlayerName.clicked           -= OnPlayerName;
             if (_btnDeleteAccount    != null) _btnDeleteAccount.clicked        -= OnDeleteAccount;
+            if (_btnRedeem           != null) _btnRedeem.clicked               -= OnRedeem;
             PlayerNameService.OnNameChanged -= OnNameChanged;
+            Loc.Changed -= LabelTabs;
         }
 
         private void OnDisable() => Cleanup();
@@ -97,6 +137,7 @@ namespace MobileIdleBuilder
             RefreshAccount();
             // Remote Config may have published the invite since the last open.
             _btnDiscord?.EnableInClassList("hidden", !IsDiscordInvite(FeatureFlags.DiscordUrl));
+            ShowTab(_tab);   // the tab last used this session
             HUDController.SetElementVisible(_panel, true);
         }
 
@@ -119,6 +160,13 @@ namespace MobileIdleBuilder
             _sliderPanSensitivity = root.Q<Slider>("slider-pan-sensitivity");
             _toggleInvertTilt     = root.Q<Toggle>("toggle-invert-tilt");
             _toggleProgressBars   = root.Q<Toggle>("toggle-progress-bars");
+            for (int i = 0; i < TextSize.Steps; i++)
+                _btnTextSize[i]   = root.Q<Button>("btn-text-size-" + i);
+            for (int i = 0; i < TextSpeed.Steps; i++)
+                _btnTextSpeed[i]  = root.Q<Button>("btn-text-speed-" + i);
+            _textSpeedSample      = root.Q<Label>("settings-text-speed-sample");
+            _toggleHaptics        = root.Q<Toggle>("toggle-haptics");
+            _toggleColorBlind     = root.Q<Toggle>("toggle-color-blind");
             _togglePersonalisedAds = root.Q<Toggle>("toggle-personalised-ads");
             _toggleAnalytics      = root.Q<Toggle>("toggle-analytics");
             _languageBtns         = root.Q<VisualElement>("settings-language-btns");
@@ -137,8 +185,52 @@ namespace MobileIdleBuilder
             SignInButtonStyle.Apply(_btnAppleSignIn, AccountProvider.Apple);
             _btnPlayerName        = root.Q<Button>("btn-player-name");
             _btnDeleteAccount     = root.Q<Button>("btn-delete-account");
+            _redeemNote           = root.Q<Label>("redeem-note");
+            _redeemRow            = root.Q<VisualElement>("redeem-row");
+            _redeemInput          = root.Q<TextField>("redeem-input");
+            _btnRedeem            = root.Q<Button>("btn-redeem");
+            _redeemResult         = root.Q<Label>("redeem-result");
 
             if (_versionLabel != null) _versionLabel.text = VersionLabel.Format();
+
+            _tabBar = root.Q("settings-tabs");
+            _pages.Clear();
+            foreach (var t in Tabs)
+            {
+                var page = root.Q(MenuTabs.PageName(TabPrefix, t));
+                if (page != null) _pages[t] = page;
+                var btn = root.Q<Button>(MenuTabs.TabButtonName(TabPrefix, t));
+                if (btn == null) continue;
+                string tab = t;
+                btn.clicked += () => ShowTab(tab);
+            }
+            LabelTabs();
+            Loc.Changed -= LabelTabs;
+            Loc.Changed += LabelTabs;   // a language picked on the General tab relabels the bar at once
+        }
+
+        internal static string TabLabel(string tab) => tab switch
+        {
+            "audio"         => Loc.Ui("Audio"),
+            "accessibility" => Loc.Ui("Accessibility"),
+            "account"       => Loc.Ui("Account"),
+            _               => Loc.Ui("General"),
+        };
+
+        private void LabelTabs()
+        {
+            if (_tabBar == null) return;
+            foreach (var t in Tabs)
+            {
+                var btn = _tabBar.Q<Button>(MenuTabs.TabButtonName(TabPrefix, t));
+                if (btn != null) btn.text = TabLabel(t);
+            }
+        }
+
+        private void ShowTab(string tab)
+        {
+            _tab = tab;
+            if (_tabBar != null && _pages.Count > 0) MenuTabs.ShowTab(TabPrefix, _tabBar, _pages, tab);
         }
 
         private void BindControls()
@@ -154,6 +246,21 @@ namespace MobileIdleBuilder
             if (_sliderPanSensitivity != null) _sliderPanSensitivity.RegisterValueChangedCallback(OnPanSensitivityChanged);
             if (_toggleInvertTilt    != null) _toggleInvertTilt.RegisterValueChangedCallback(OnInvertTiltChanged);
             if (_toggleProgressBars  != null) _toggleProgressBars.RegisterValueChangedCallback(OnProgressBarsChanged);
+            for (int i = 0; i < TextSize.Steps; i++)
+            {
+                int step = i;
+                _onTextSize[i] = () => OnTextSizePicked(step);
+                if (_btnTextSize[i] != null) _btnTextSize[i].clicked += _onTextSize[i];
+            }
+            for (int i = 0; i < TextSpeed.Steps; i++)
+            {
+                int step = i;
+                _onTextSpeed[i] = () => OnTextSpeedPicked(step);
+                if (_btnTextSpeed[i] != null) _btnTextSpeed[i].clicked += _onTextSpeed[i];
+            }
+            if (_toggleHaptics       != null) _toggleHaptics.RegisterValueChangedCallback(OnHapticsChanged);
+            if (_toggleColorBlind    != null) _toggleColorBlind.RegisterValueChangedCallback(OnColorBlindChanged);
+            SettingsService.AccessibilityChanged += OnAccessibilityChanged;
             if (_togglePersonalisedAds != null) _togglePersonalisedAds.RegisterValueChangedCallback(OnPrivacyChanged);
             if (_toggleAnalytics     != null) _toggleAnalytics.RegisterValueChangedCallback(OnPrivacyChanged);
             if (_btnSendFeedback     != null) _btnSendFeedback.clicked         += OnSendFeedback;
@@ -164,6 +271,7 @@ namespace MobileIdleBuilder
             if (_btnAppleSignIn      != null) _btnAppleSignIn.clicked          += OnAppleSignIn;
             if (_btnPlayerName       != null) _btnPlayerName.clicked           += OnPlayerName;
             if (_btnDeleteAccount    != null) _btnDeleteAccount.clicked        += OnDeleteAccount;
+            if (_btnRedeem           != null) _btnRedeem.clicked               += OnRedeem;
             PlayerNameService.OnNameChanged += OnNameChanged;
             BuildLanguageButtons();
         }
@@ -230,6 +338,83 @@ namespace MobileIdleBuilder
                 _toggleProgressBars.SetValueWithoutNotify(s.showProgressBars);
 
             ApplyQualityButtonStyles(s.graphicsQuality);
+
+            _toggleHaptics?.SetValueWithoutNotify(s.haptics);
+            _toggleColorBlind?.SetValueWithoutNotify(s.colorBlindMode);
+            ApplyTextSize(s.textSize);
+            ApplyTextSpeed(s.textSpeed);
+        }
+
+        // ── Accessibility (p3) ───────────────────────────────────────────────
+
+        private void OnTextSizePicked(int step)
+        {
+            if (SettingsService.Instance != null) SettingsService.Instance.SetTextSize(step);
+            else ApplyTextSize(step);
+        }
+
+        private void OnTextSpeedPicked(int step)
+        {
+            if (SettingsService.Instance != null) SettingsService.Instance.SetTextSpeed(step);
+            else ApplyTextSpeed(step);
+            PlayTextSpeedSample(step);   // so the player sees the speed they picked
+        }
+
+        /// <summary>Lights the matching Text speed button.</summary>
+        private void ApplyTextSpeed(int step)
+        {
+            int s = TextSpeed.Clamp(step);
+            for (int i = 0; i < TextSpeed.Steps; i++) SetQualityActive(_btnTextSpeed[i], i == s);
+        }
+
+        /// <summary>Replays the sample line under the Text speed row at <paramref name="step"/>, like a dialogue line.</summary>
+        private void PlayTextSpeedSample(int step)
+        {
+            if (_textSpeedSample == null) return;
+            _sampleReveal.Reset(Loc.Ui("Dialogue appears one letter at a time, at this speed."));
+            float cps = TextSpeed.For(step, Loc.RevealScale);
+            if (cps <= 0f) _sampleReveal.Complete();
+            _textSpeedSample.text = _sampleReveal.Markup();
+            if (_sampleReveal.IsComplete) { _sampleTick?.Pause(); return; }
+
+            int shown = _sampleReveal.Visible;
+            _sampleTick?.Pause();
+            _sampleTick = _textSpeedSample.schedule.Execute(() =>
+            {
+                if (_sampleReveal.Advance(Time.unscaledDeltaTime, cps) != shown)
+                {
+                    shown = _sampleReveal.Visible;
+                    _textSpeedSample.text = _sampleReveal.Markup();
+                }
+                if (_sampleReveal.IsComplete) _sampleTick?.Pause();
+            }).Every(0);
+        }
+
+        private void OnHapticsChanged(ChangeEvent<bool> evt)
+        {
+            SettingsService.Instance?.SetHaptics(evt.newValue);
+            if (evt.newValue) Haptics.Play(HapticKind.Medium);   // a sample, so the player feels what they turned on
+        }
+
+        private void OnColorBlindChanged(ChangeEvent<bool> evt)
+            => SettingsService.Instance?.SetColorBlindMode(evt.newValue);
+
+        // Also runs after a settings reset (save wipe), so the HUD never keeps an old text size.
+        private void OnAccessibilityChanged(SettingsData s)
+        {
+            if (this == null || s == null) return;
+            ApplyTextSize(s.textSize);
+            ApplyTextSpeed(s.textSpeed);
+            _toggleHaptics?.SetValueWithoutNotify(s.haptics);
+            _toggleColorBlind?.SetValueWithoutNotify(s.colorBlindMode);
+        }
+
+        /// <summary>Puts the text-size class on the HUD root and lights the matching "Aa" button.</summary>
+        private void ApplyTextSize(int step)
+        {
+            int s = TextSize.Clamp(step);
+            TextSize.Apply(_root, s);
+            for (int i = 0; i < TextSize.Steps; i++) SetQualityActive(_btnTextSize[i], i == s);
         }
 
         private void OnMasterVolumeChanged(ChangeEvent<float> evt)
@@ -323,6 +508,48 @@ namespace MobileIdleBuilder
                 _btnDeleteAccount.SetEnabled(!_deleting && !_signingIn);
                 _btnDeleteAccount.text = _deleting ? Loc.Ui("Deleting account...") : Loc.Ui("Delete account");
             }
+            RefreshRedeem(kind);
+        }
+
+        // ── Redeem Code (#569) ────────────────────────────────────────────────
+
+        /// <summary>Signed-in accounts get the code field; a guest gets the sign-in line (the buttons are just above).</summary>
+        private void RefreshRedeem(CloudAccountKind kind)
+        {
+            bool can = RedeemCodeService.CanRedeem(kind);
+            HUDController.SetElementVisible(_redeemRow, can);
+            if (_redeemNote != null)
+            {
+                _redeemNote.text = AccountSuspension.IsSuspended
+                    ? Loc.Ui("Your account is suspended, so codes can't be redeemed.")
+                    : RedeemCodeService.SignInLine;
+                HUDController.SetElementVisible(_redeemNote, !can);
+            }
+            if (_btnRedeem != null)
+            {
+                _btnRedeem.SetEnabled(can && !RedeemCodeService.Busy && !_signingIn && !_deleting);
+                _btnRedeem.text = RedeemCodeService.Busy ? Loc.Ui("Checking...") : Loc.Ui("Redeem");
+            }
+            if (_redeemResult != null)
+            {
+                _redeemResult.text = _redeemStatus ?? "";
+                HUDController.SetElementVisible(_redeemResult, can && !string.IsNullOrEmpty(_redeemStatus));
+            }
+        }
+
+        private async void OnRedeem()
+        {
+            if (RedeemCodeService.Busy || _redeemInput == null) return;
+            string code = _redeemInput.value;
+            if (string.IsNullOrWhiteSpace(code)) return;
+            _redeemStatus = null;
+            var task = RedeemCodeService.RedeemAsync(code);
+            RefreshAccount();   // shows "Checking..." while the call runs
+            string line = await task;
+            if (this == null) return;
+            if (line != null) _redeemStatus = line;
+            if (line != null && RedeemCodeService.LastSucceeded) _redeemInput.SetValueWithoutNotify("");
+            RefreshAccount();
         }
 
         /// <summary>The account row's status line while the account is suspended (AccountSuspension).</summary>

@@ -3,6 +3,7 @@ using NUnit.Framework;
 using Unity.Core;
 using Unity.Entities;
 using Unity.Mathematics;
+using UnityEngine;
 
 namespace MobileIdleBuilder.Tests
 {
@@ -29,6 +30,31 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(2, ChemFormula.Atoms("H2O")["H"]);
             Assert.IsNull(ChemFormula.Atoms("u"), "a quark symbol is not a formula");
             Assert.IsNull(ChemFormula.Atoms(""));
+        }
+
+        [Test]
+        public void ChemFormula_MultipliesGroups_RejectsBrokenOnes()
+        {
+            var slaked = ChemFormula.Atoms("Ca(OH)₂");
+            Assert.AreEqual(1, slaked["Ca"]);
+            Assert.AreEqual(2, slaked["O"]);
+            Assert.AreEqual(2, slaked["H"]);
+
+            var bone = ChemFormula.Atoms("Ca₃(PO₄)₂");
+            Assert.AreEqual(3, bone["Ca"]);
+            Assert.AreEqual(2, bone["P"]);
+            Assert.AreEqual(8, bone["O"]);
+
+            var nested = ChemFormula.Atoms("K4[Fe(CN)6]");
+            Assert.AreEqual(4, nested["K"]);
+            Assert.AreEqual(1, nested["Fe"]);
+            Assert.AreEqual(6, nested["C"]);
+            Assert.AreEqual(6, nested["N"]);
+
+            Assert.IsNull(ChemFormula.Atoms("Ca(OH"), "unclosed group");
+            Assert.IsNull(ChemFormula.Atoms("CaOH)2"), "stray close");
+            Assert.IsNull(ChemFormula.Atoms("Ca()2"), "empty group");
+            Assert.IsNull(ChemFormula.Atoms("e⁻"), "a charge mark is not a formula");
         }
 
         [Test]
@@ -135,7 +161,7 @@ namespace MobileIdleBuilder.Tests
             var sim = _world.CreateSystemManaged<SimulationSystemGroup>();
             sim.AddSystemToUpdateList(_world.CreateSystemManaged<StorageSystem>());
             sim.AddSystemToUpdateList(_world.CreateSystem<ConveyorSystem>());
-            sim.SortSystems();
+            TestSystemOrder.Apply(sim, typeof(StorageSystem), typeof(ConveyorSystem));
         }
 
         [TearDown]
@@ -347,6 +373,73 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(0, SlotBufferUtils.TotalInOutputBuffer(_em.GetBuffer<BuildingOutputSlot>(storage)), "Loop out gets nothing");
         }
 
+        // ── Live: streams never stall at a Storage (#830) ────────────────────
+
+        [Test]
+        public void Census_FindsWhereTheLoopJoinsTheStream()
+        {
+            var storage = CreateStorage((ItemA, 2));
+            var l = Build(stream: true);
+            Tick(1);
+            Assert.AreEqual(l.Tail, Status(storage).LoopJoin, "the loop rejoins on the tile above the Storage");
+            Assert.AreEqual(l.LoopCorner, Status(storage).LoopFeeder, "its last tile hands into the join");
+        }
+
+        [Test]
+        public void TheLoopHasRightOfWayAtItsJoin()
+        {
+            var storage = CreateStorage((ItemB, 2));
+            var l = Build(stream: true);
+            Tick(1);   // census: the join is known
+            // Both sides ready at the join, and the turn order would pick the stream above (west) first.
+            _em.GetBuffer<ConveyorItem>(l.Tail).Clear();
+            _em.GetBuffer<ConveyorItem>(l.Above).Add(new ConveyorItem { ItemID = ItemA, Progress = 1f });
+            _em.GetBuffer<ConveyorItem>(l.LoopCorner).Add(new ConveyorItem { ItemID = ItemB, Progress = 1f });
+            var tail = _em.GetComponentData<ConveyorSegmentData>(l.Tail);
+            tail.MergeCursor = West;
+            _em.SetComponentData(l.Tail, tail);
+
+            Tick(1);
+
+            var joined = _em.GetBuffer<ConveyorItem>(l.Tail);
+            Assert.AreEqual(1, joined.Length);
+            Assert.AreEqual(ItemB, joined[0].ItemID, "the loop's item goes first");
+            Assert.AreEqual(1, OnBelt(l.Above), "the stream waits for the gap behind it");
+        }
+
+        [Test]
+        public void ABigStack_TheLoopsShortfallJoins_TheRestLeavesByOverflow()
+        {
+            var storage = CreateStorage((ItemA, 2));
+            var cfg = _em.GetComponentData<BuildingInventoryConfig>(storage);
+            cfg.InputCapacity = 3;   // smaller than the stack: it used to be sold at the mouth, loop and all
+            _em.SetComponentData(storage, cfg);
+            var l = Build(stream: true, above: false);
+            _em.GetBuffer<ConveyorItem>(l.Tail).Add(new ConveyorItem { ItemID = ItemA, Progress = 0.95f, Stack = 5 });
+
+            Tick(60);
+
+            Assert.AreEqual(2, Circulating(storage, l), "two of the five join the loop");
+            Assert.AreEqual(3, Status(storage).Overflowed, "the other three leave by Overflow");
+        }
+
+        [Test]
+        public void AFullOverflow_SpillsAtTheSurplusRate_TheInputNeverWaits()
+        {
+            var storage = CreateStorage();   // no setting: everything leaves by Overflow
+            Build(stream: true, loop: false);
+            var overflowHead = Segment(new int2(1, 0), East, East, head: true);
+            _em.AddComponentData(overflowHead, new StreamSegment { Flow = 0f, HasSource = 0 });   // dry: backs up
+            SlotBufferUtils.AddToInputBuffer(_em.GetBuffer<BuildingInputSlot>(storage), ItemB, 30);
+
+            Tick(5);
+
+            Assert.AreEqual(0, SlotBufferUtils.TotalInInputBuffer(_em.GetBuffer<BuildingInputSlot>(storage)),
+                "nothing waits at the input");
+            Assert.LessOrEqual(Overflow(storage), 10, "Overflow's queue stays within its capacity");
+            Assert.AreEqual(30, Status(storage).Overflowed, "all thirty left: queued, on the channel or spilled");
+        }
+
         // ── Live: cycles ─────────────────────────────────────────────────────
 
         Entity Bank(int2 cell, int facing, int recipeId)
@@ -436,6 +529,77 @@ namespace MobileIdleBuilder.Tests
                 Assert.AreEqual(0, OnLoop(above));
             }
             finally { Cycles.SetForTesting(null); }
+        }
+
+        static RecipeSO Recipe(int recipeId, ItemSO input, ItemSO output)
+        {
+            var r = ScriptableObject.CreateInstance<RecipeSO>();
+            r.recipeId   = recipeId;
+            r.inputs     = new[] { new RecipeIngredient { item = input, quantity = 1 } };
+            r.outputItem = output;
+            return r;
+        }
+
+        static ItemSO Item(int itemId)
+        {
+            var i = ScriptableObject.CreateInstance<ItemSO>();
+            i.itemId = itemId;
+            return i;
+        }
+
+        [Test]
+        public void Cycle_ALoopRunningACycle_TakesOnlyThatCyclesItems()
+        {
+            // The list names A and B, but the cycle on the loop only makes and uses A: a stray B (graphite from a field
+            // upstream, say) must not take B's place in the loop.
+            var a = Item(ItemA);
+            Cycles.SetForTesting(new[]
+            {
+                new CycleDef { id = "w", steps = new[] { new CycleStep { recipeId = 901 }, new CycleStep { recipeId = 902 } } },
+            }, new[] { Recipe(901, a, a), Recipe(902, a, a) });
+            try
+            {
+                var storage = CreateStorage((ItemA, 2), (ItemB, 2));
+                var l = Build(stream: true);
+                Bank(new int2(0, -2), South, 901);
+                Bank(new int2(-1, -2), South, 902);
+                Tick(2);
+                Assert.AreEqual(1, Status(storage).Cycle, "the loop runs the cycle");
+
+                var input = _em.GetBuffer<BuildingInputSlot>(storage);
+                SlotBufferUtils.AddToInputBuffer(input, ItemB, 2);
+                SlotBufferUtils.AddToInputBuffer(input, ItemA, 2);
+                Tick(40);
+
+                int b = 0, aOn = 0;
+                foreach (var s in l.Loop)
+                    foreach (var it in _em.GetBuffer<ConveyorItem>(s))
+                    {
+                        if (it.ItemID == ItemB) b++;
+                        if (it.ItemID == ItemA) aOn++;
+                    }
+                b   += SlotBufferUtils.CountInOutputBuffer(_em.GetBuffer<BuildingOutputSlot>(storage), ItemB);
+                aOn += SlotBufferUtils.CountInOutputBuffer(_em.GetBuffer<BuildingOutputSlot>(storage), ItemA)
+                     + SlotBufferUtils.CountInInputBuffer(_em.GetBuffer<BuildingInputSlot>(storage), ItemA);
+                Assert.AreEqual(0, b, "B is not the cycle's: it leaves by Overflow");
+                Assert.AreEqual(2, aOn, "A, the cycle's own, still joins");
+            }
+            finally { Cycles.SetForTesting(null); }
+        }
+
+        [Test]
+        public void Cycle_ItemsOf_ListsEveryStepsInputsOutputsAndByproducts_AndNullForNoCycle()
+        {
+            Cycles.SetForTesting(null);
+            int methane = Cycles.IndexOf("methane_cycle");
+            Assert.GreaterOrEqual(methane, 0, "the Methane Cycle exists");
+            var items = Cycles.ItemsOf(methane);
+            int Id(string id) => Resources.Load<ItemSO>("Items/" + id).itemId;
+            foreach (var id in new[] { "methane", "oxygen_gas", "carbon_dioxide", "water", "hydrogen_gas" })
+                Assert.IsTrue(items.Contains(Id(id)), id);
+            Assert.IsFalse(items.Contains(Id("graphite")), "graphite carries carbon but is not the cycle's");
+            Assert.IsNull(Cycles.ItemsOf(-1));
+            Assert.IsTrue(StorageRules.CycleAdmits(null, Id("graphite")), "no cycle on the loop: elements decide");
         }
 
         // ── Live: water through a Storage (StreamFlowSystem) ─────────────────

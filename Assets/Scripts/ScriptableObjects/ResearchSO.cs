@@ -49,6 +49,7 @@ namespace MobileIdleBuilder
         [Header("Cost")]
         public long costBaseCurrency;       // long: late research costs pass 2^31 under the derived economy
         public int costPrestigeCurrency;    // 0 for most research
+        public long moneyCost;              // $ in the crew world (cost / crew_money_scale, scripts/crew_money.py); 0 elsewhere
 
         [Header("Timer")]
         public int durationSeconds;         // research time in seconds; 0 = instant unlock
@@ -60,6 +61,14 @@ namespace MobileIdleBuilder
 
         [Tooltip("Typed effects (e.g. ConveyorSpeed 0.10 = +10% belt speed). Same-type values add up across unlocked research.")]
         public ResearchEffect[] effects;
+
+        [Tooltip("Physics lattice L5: items Maxwell's Demon must receive before this research can start (a pack). " +
+                 "Survives prestige: ResearchDeliveries.")]
+        public RecipeIngredient[] deliveries;
+
+        [Tooltip("Physics lattice L6: dialogue played once per save, the first time this research completes " +
+                 "(ResearchIntros). Empty = none.")]
+        public string introDialogueId;
 
         [Header("Unlocks")]
         public ItemSO[] unlocksItems;

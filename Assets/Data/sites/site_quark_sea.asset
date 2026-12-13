@@ -21,4 +21,8 @@ MonoBehaviour:
     densityMultiplier: 2
   - field: {fileID: 11400000, guid: f83fb6a6f9e98a24aa388cca0166e7ad, type: 2}
     densityMultiplier: 0
+  baseFields: []
+  baseBuildings: []
+  hasCrewSpawn: 0
+  crewSpawn: {x: 0, y: 0}
   startingBuildings: []

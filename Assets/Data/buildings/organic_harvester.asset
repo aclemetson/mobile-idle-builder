@@ -53,14 +53,19 @@ MonoBehaviour:
   recipeModeLabels: []
   recipeModePrefixes: []
   footprint: {x: 1, y: 1}
-  structureKind: 0
+  structureKind: 25
   ports: []
   placementRule: 1
   compatibleAdjacentCategories: 
   compatibleFields:
   - Organic
+  fieldLayout: []
   world: world_biology
   entropyCost: 500000
+  moneyCost: 0
+  crewRole: 
+  baseOnly: 0
+  onePerWorld: 0
   baseMaxOutputItems: 20
   baseMaxInputItemsPerSlot: 0
   upgradeLevels:
@@ -110,6 +115,9 @@ MonoBehaviour:
     costBaseCurrency: 384000000
     costPrestigeCurrency: 0
   inputUpgradeLevels: []
+  stackCap: 0
+  stackEffect: 0
+  stackEfficiencyLevels: []
   hasSpecialUpgrade: 0
   specialUpgrade: {fileID: 0}
   requiredResearch: {fileID: 11400000, guid: e36ccaa76eca72c44a8fc5f975b07bad, type: 2}

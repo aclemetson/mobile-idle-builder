@@ -32,9 +32,12 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Cadmium (Cd), element number 48 with mass number 114. A fission fragment
-    on the long descent from the heavy actinides back toward iron.
+  codexEntry: A soft, toxic metal. It was used in rechargeable nickel-cadmium batteries,
+    makes bright yellow and red pigments, and absorbs neutrons in control rods.
   codexUnlocked: 0
-  baseSellValue: 138000
+  baseSellValue: 31900
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

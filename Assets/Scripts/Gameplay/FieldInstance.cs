@@ -10,6 +10,9 @@ namespace MobileIdleBuilder
     {
         public FieldSO Field { get; private set; }
 
+        /// <summary>The grid cell this field stands on (set by FieldGenerator when it spawns or moves it).</summary>
+        public Vector2Int Cell { get; internal set; }
+
         private FieldEffect _effect;
         private FieldCooldownIndicator _cooldown;
 

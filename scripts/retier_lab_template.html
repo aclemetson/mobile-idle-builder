@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P6 re-tier lab</title>
+<meta name="claude:search" content="An interactive balance lab for an idle factory game's economy: change research costs, wall gate depth, prestige and crew-world settings and the whole game is re-simulated run by run. Shows days to the first full clear against a 91-day target, the longest grind per run against a 60-minute target, a world-by-world timeline and a run table, on a dark space background. Also called a pacing simulator or prestige planner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#131b34;--line:#26304f;--ink:#e9edf8;--mute:#9ba5c4;--hot:#ff5c6c;--ok:#5ee0a0;
+  --w1:#338ced;--w2:#e76624;--w3:#00a888;--w4:#d28e05}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Exo 2",Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,52px);font-weight:700}
+h2{font-size:clamp(22px,3vw,30px);font-weight:600;margin-bottom:12px}
+h3{font-size:18px;font-weight:600;margin:18px 0 8px}
+.band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:radial-gradient(120% 140% at 85% -20%,#24336b 0%,#0b1020 60%)}
+.find{font-size:clamp(17px,2vw,21px);max-width:62ch;margin:14px 0 22px;color:var(--ink)}
+.mute{color:var(--mute)}small,.small{font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px;background:var(--line);border:2px solid var(--line);border-radius:10px;overflow:hidden}
+.kpi{background:#0f1630;padding:14px 16px}
+.kpi b{display:block;font:700 clamp(26px,3.4vw,38px)/1.1 "Exo 2",sans-serif}
+.kpi span{font-size:13px;color:var(--mute)}
+.kpi.bad b{color:var(--hot)}.kpi.good b{color:var(--ok)}
+.scen{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 6px}
+button,select,input{font:inherit;color:var(--ink)}
+button{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--w1);outline-offset:2px}
+#note{max-width:80ch}
+#status{min-height:1.6em;font-size:14px;color:var(--mute);margin-top:8px}
+.tl{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:8px 12px;align-items:center}
+.tl .bar{position:relative;height:38px;background:#0f1630;border-radius:6px}
+.seg{position:absolute;top:0;bottom:0;border-radius:4px;display:flex;align-items:center;padding:0 6px;font-size:13px;font-weight:600;color:#081020;overflow:hidden;white-space:nowrap;border-right:2px solid var(--bg)}
+.axis{position:relative;height:22px;font-size:13px;color:var(--mute)}
+.axis i{position:absolute;top:0;transform:translateX(-50%);font-style:normal}
+.mark{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--hot)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mute);margin:10px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:28px;margin-top:24px}
+svg{display:block;width:100%;height:220px}
+.tip{position:fixed;pointer-events:none;background:#000c;border:1px solid var(--line);padding:6px 10px;border-radius:6px;font-size:13px;display:none;z-index:5;max-width:280px}
+.cols{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:28px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+details{border-top:1px solid var(--line);padding:6px 0}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.lv{display:grid;grid-template-columns:minmax(0,1fr) 6.5em;gap:6px 10px;align-items:center;margin:6px 0}
+.lv label{font-size:14px}
+.lv label em{font-style:normal;color:var(--mute);font-size:13px;display:block}
+input[type=number],select{width:100%;min-height:44px;font-size:16px;background:#0f1630;border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+input.chg{border-color:var(--w4);color:#ffd27a}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--mute);font-weight:500;position:sticky;top:0;background:var(--bg)}
+td.l,th.l{text-align:left}
+td.hot{color:var(--hot);font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+pre{background:#070b17;border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;font-size:13px;line-height:1.45;max-height:520px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+ul.find2{padding-left:1.2em;max-width:85ch}ul.find2 li{margin:6px 0}
+@media (prefers-reduced-motion:no-preference){.seg{transition:left .25s,width .25s}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <h1>P6 re-tier lab</h1>
+  <p class="find" id="finding">Whole-game simulation of Physics, Chemistry, Biology and Engineering.</p>
+  <div class="kpis" id="kpis"></div>
+  <div class="scen" id="scen" role="group" aria-label="Scenario"></div>
+  <p id="note" class="mute"></p>
+  <div id="status" aria-live="polite"></div>
+</div></header>
+
+<section class="band"><div class="wrap">
+  <h2>Days to the first clear, by world</h2>
+  <div class="legend" id="legend"></div>
+  <div class="tl" id="tl"></div>
+  <div class="charts">
+    <div><h3>Active hours per run</h3><svg id="ch-hours" role="img" aria-label="Active hours per run"></svg></div>
+    <div><h3>Longest grind per run, minutes</h3><svg id="ch-gap" role="img" aria-label="Longest grind per run in minutes"></svg></div>
+  </div>
+</div></section>
+
+<section class="band" style="background:#0e1428"><div class="wrap cols">
+  <div>
+    <h2>Levers</h2>
+    <p class="small mute">Changed values are amber. Every edit re-runs the whole game: an instant estimate first, then the crew world on the crew sim.</p>
+    <div class="row"><button id="reset">Back to the scenario</button></div>
+    <div id="levers"></div>
+  </div>
+  <div>
+    <h2>Runs</h2>
+    <div class="scroll" style="max-height:780px"><table id="runs"></table></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>What the scenarios show</h2>
+  <ul class="find2" id="verdict"></ul>
+  <h3 id="sens-h">Sensitivity</h3>
+  <p class="small mute" id="sens-note"></p>
+  <div class="scroll"><table id="sens"></table></div>
+  <h2 style="margin-top:28px">Copy changes</h2>
+  <p class="small mute">Game-data changes for the current levers, in wall_gates.py and game_config form, then the levers as JSON (paste it back to Claude to apply). Research priced below the research before it is marked: ProgressionBalanceTests needs those raised.</p>
+  <div class="row"><button id="copy">Copy</button><span id="copied" class="small mute"></span></div>
+  <pre id="out"></pre>
+</div></section>
+<div class="tip" id="tip"></div>
+
+<script type="text/plain" id="crew-src">/*CREW_ENGINE*/</script>
+<script type="text/plain" id="eng-src">/*ENGINE*/</script>
+<script>
+{
+const D = /*DATA*/null;
+const WN = {1: "Physics", 2: "Chemistry", 3: "Biology", 4: "Engineering"};
+const WC = w => `var(--w${w})`;
+const KEY = "retier-lab:v1";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[c]);
+const f1 = v => v == null || !isFinite(v) ? "–" : v.toLocaleString(undefined, {maximumFractionDigits: 1, minimumFractionDigits: 1});
+const f0 = v => v == null || !isFinite(v) ? "–" : Math.round(v).toLocaleString();
+const fE = v => { const a = Math.abs(v); for (const [k, s] of [[1e12, "T"], [1e9, "B"], [1e6, "M"], [1e3, "k"]]) if (a >= k) return (v / k).toFixed(a / k >= 100 ? 0 : 1).replace(/\.0$/, "") + s; return Math.round(v).toLocaleString(); };
+const clone = o => JSON.parse(JSON.stringify(o || {}));
+const RX = {}; D.research.forEach((r, i) => RX[r.id] = i);
+const S0 = D.scenarios[0];
+
+let S = {scen: D.recommended || S0.id, levers: null, custom: false};
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.levers) S = s; } catch (e) {}
+const scenOf = id => D.scenarios.find(s => s.id === id) || S0;
+if (!S.levers) S.levers = clone(scenOf(S.scen).levers);
+let shown = S.custom ? null : scenOf(S.scen).result, pending = false;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+// ── lever definitions ──
+const IN = {};
+D.inputRows.forEach(r => { if (r.key) IN[r.key] = r; });
+const GROUPS = [
+  {name: "Player", open: true, items: ["Sessions", "ActiveMin", "AdWatch"].map(k => ({path: ["I", k], label: IN[k].label, base: D.inputs[k], step: k === "AdWatch" ? 0.05 : 1}))},
+  {name: "Prestige and pacing targets", items: ["PScale", "PWall", "GapTarget", "Reprice", "Buildings"].map(k => ({path: ["I", k], label: IN[k].label, base: D.inputs[k], step: k === "Reprice" ? 0.05 : 1}))},
+  {name: "Research cost by world", open: true, items: [1, 2, 3, 4].map(w => ({path: ["worldCost", String(w)], label: WN[w] + " research cost ×", base: 1, step: 0.05}))},
+  {name: "Wall gate depth by world", open: true, note: "Shop levels each wall gate asks for, × this (rounded up). Deeper gates mean more repeat runs, not longer grinds.",
+   items: [1, 2, 3, 4].map(w => ({path: ["gateX", String(w)], label: WN[w] + " gate levels ×", base: 1, step: 0.05}))},
+  {name: "Planner (the simulated player)", items: [
+    ["WallMin", "Prestige before a new research that takes longer than", "min", 5],
+    ["WallRepeats", "…unless the run has stopped there this many times", "runs", 1],
+    ["MaxRunH", "Prestige when a run would pass", "active h", 1],
+    ["PaybackDays", "Buy a shop level if it pays back within", "days", 1],
+    ["CrewSim", "Engineering on the crew sim (1) or entropy estimate (0)", "", 1]].map(([k, l, u, st]) => ({path: ["planner", k], label: l + (u ? ` (${u})` : ""), base: D.planner[k], step: st}))},
+  {name: "Research cost by block", items: D.blocks.map(b => ({path: ["blockCost", b], label: b.replace(/_/g, " ") + " ×", base: 1, step: 0.05}))},
+  {name: "Crew world (game_config crew_*)", items: D.crew.params.filter(p => !["workMult", "maxHours", "decisionInterval", "horizon"].includes(p.key)).map(p => ({path: ["crew", p.key], label: p.label + (p.unit ? ` (${p.unit})` : ""), base: p.key in D.crew.game ? D.crew.game[p.key] : p.value, step: p.step, src: p.key in D.crew.game ? "game" : p.source}))},
+];
+const get = path => { let o = S.levers; for (const k of path) { if (o == null) return undefined; o = o[k]; } return o; };
+const set = (path, v, base) => {
+  let o = S.levers;
+  for (const k of path.slice(0, -1)) o = o[k] = o[k] || {};
+  if (v === base || v === "" || v == null || isNaN(v)) delete o[path[path.length - 1]]; else o[path[path.length - 1]] = v;
+};
+const pid = p => "lv-" + p.join("-");
+
+function leverHTML() {
+  const g = GROUPS.map(gr => `<details${gr.open ? " open" : ""}><summary>${esc(gr.name)}</summary>${gr.note ? `<p class="small mute">${esc(gr.note)}</p>` : ""}${gr.items.map(it => {
+    const v = get(it.path), val = v == null ? it.base : v;
+    return `<div class="lv"><label for="${pid(it.path)}">${esc(it.label)}${it.src && it.src !== "game" ? `<em>${esc(it.src)} value</em>` : ""}</label><input type="number" id="${pid(it.path)}" step="${it.step}" value="${val}" data-p='${JSON.stringify(it.path)}' data-b="${it.base}" class="${v != null ? "chg" : ""}"></div>`;
+  }).join("")}</details>`).join("");
+  const nc = S.levers.nodeCost || {};
+  const opts = D.research.map(r => `<option value="${esc(r.id)}">${r.n}. ${esc(r.name)}</option>`).join("");
+  const nodes = `<details open><summary>Research repriced one by one (${Object.keys(nc).length})</summary><p class="small mute">Cost × for single research, e.g. the grinds the gap fit found.</p>${
+    Object.keys(nc).sort((a, b) => RX[a] - RX[b]).map(id => { const r = D.research[RX[id]]; return `<div class="lv"><label for="${pid(["nodeCost", id])}">${r.n}. ${esc(r.name)}<em>${esc(WN[r.rworld])}, ${fE(r.baseCost)} today</em></label><input type="number" id="${pid(["nodeCost", id])}" step="0.01" value="${nc[id]}" data-p='${JSON.stringify(["nodeCost", id])}' data-b="1" class="chg"></div>`; }).join("")
+  }<div class="lv"><label for="addnode">Add research</label><select id="addnode"><option value="">Choose…</option>${opts}</select></div></details>`;
+  $("levers").innerHTML = g + nodes;
+}
+
+// ── engine in a Web Worker ──
+const wsrc = $("crew-src").textContent + "\n" + $("eng-src").textContent + `
+let D = null;
+onmessage = e => { const m = e.data; if (m.D) { D = m.D; return; }
+  const q = Retier.run(D, m.levers, {useCrew: false}); postMessage({id: m.id, kind: "quick", res: q});
+  if (m.levers.planner && m.levers.planner.CrewSim === 0) { postMessage({id: m.id, kind: "full", res: q}); return; }
+  const f = Retier.run(D, m.levers, {useCrew: true, onRun: (n, t) => postMessage({id: m.id, kind: "prog", n, t})});
+  postMessage({id: m.id, kind: "full", res: f}); };`;
+const wurl = URL.createObjectURL(new Blob([wsrc], {type: "text/javascript"}));
+let worker = null, busy = false, jobId = 0;
+function mkWorker() {
+  worker = new Worker(wurl);
+  worker.postMessage({D});
+  worker.onmessage = e => {
+    const m = e.data;
+    if (m.id !== jobId) return;
+    if (m.kind === "prog") { $("status").textContent = `Crew world on the crew sim: run ${m.n} (${m.t})…`; return; }
+    shown = m.res; pending = m.kind === "quick";
+    if (m.kind === "full") { busy = false; $("status").textContent = ""; }
+    else $("status").textContent = "Estimate shown (Engineering on entropy). Running the crew sim…";
+    render();
+  };
+  worker.onerror = e => { busy = false; $("status").textContent = "Simulation error: " + e.message; };
+}
+let timer = null;
+function simulate() {
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    if (busy && worker) { worker.terminate(); worker = null; }
+    if (!worker) mkWorker();
+    busy = true; jobId++;
+    $("status").textContent = "Simulating…";
+    worker.postMessage({id: jobId, levers: S.levers});
+  }, 350);
+}
+
+// ── render ──
+function worldSpans(res) {
+  const spans = {};
+  res.runs.forEach(r => { const a = r.cum_days - r.days; const s = spans[r.world]; if (!s) spans[r.world] = [a, r.cum_days]; else s[1] = r.cum_days; });
+  return spans;
+}
+function render() {
+  const res = shown; if (!res) return;
+  const h = res.headline, h0 = S0.result.headline, gt = (S.levers.I && S.levers.I.GapTarget) || D.inputs.GapTarget;
+  const sc = scenOf(S.scen);
+  $("finding").textContent = (S.custom ? "Your edits" : `${sc.id} ${sc.name}`) + `: ${h.cleared ? "first clear on day " + f1(h.days) : "not cleared in " + h.runs + " runs (day " + f1(h.days) + ")"}, ${h.over_gap ? h.over_gap + " runs with a grind over " + gt + " min" : "every grind under " + gt + " min"}, ${h.runs} runs and ${f0(h.active_h)} active hours.`;
+  const d = (a, b, u, dec) => a === b ? "" : ` (${sc.id === S0.id && !S.custom ? "" : "S0 " + (dec ? f1(b) : f0(b)) + u})`;
+  const k = [
+    ["First clear, target day 91", (h.cleared ? "Day " : "Day ") + f1(h.days), Math.abs(h.days - 91) <= 5 && h.cleared ? "good" : "bad", d(h.days, h0.days, "", 1)],
+    ["Runs over " + gt + " min", f0(h.over_gap), h.over_gap ? "bad" : "good", d(h.over_gap, h0.over_gap, "", 0)],
+    ["Longest grind (" + (h.worst_gap_node || "–") + ")", f0(h.worst_gap) + " min", h.worst_gap > gt ? "bad" : "", ""],
+    ["Prestige runs", f0(h.runs), "", d(h.runs, h0.runs, "", 0)],
+    ["Active hours", f0(h.active_h), "", d(h.active_h, h0.active_h, "", 0)],
+    ["Engineering opens", "Day " + f1((h.world_entry_day || {})[4]), "", " (timeline 58)"],
+  ];
+  $("kpis").innerHTML = k.map(([l, v, c, x]) => `<div class="kpi ${c}"><b>${esc(v)}</b><span>${esc(l + x)}</span></div>`).join("") +
+    (h.goods_retries || h.stalls ? `<div class="kpi bad"><b>${h.stalls + h.goods_retries}</b><span>crew runs flagged (${h.stalls} stalled, ${h.goods_retries} re-run without goods)</span></div>` : "");
+  $("scen").innerHTML = D.scenarios.map(s => `<button data-s="${s.id}" aria-pressed="${!S.custom && S.scen === s.id}">${esc(s.id + " " + s.name)}</button>`).join("") +
+    (S.custom ? `<button aria-pressed="true" disabled>Your edits</button>` : "");
+  $("note").textContent = S.custom ? "Your edits, starting from " + sc.id + ". " + (pending ? "" : "") : sc.note;
+  // timeline
+  const spans = worldSpans(res), max = Math.max(95, Math.ceil(h.days / 10) * 10 + 5);
+  const plan = {}; D.phases.forEach(p => { const w = {world_physics: 1, world_chemistry: 2, world_biology: 3, world_engineering: 4}[p.world]; if (!w || p.id === "p_deep") return; const s = plan[w]; if (!s) plan[w] = [p.start, p.end]; else { s[0] = Math.min(s[0], p.start); s[1] = Math.max(s[1], p.end); } });
+  const segs = sp => [1, 2, 3, 4].filter(w => sp[w]).map(w => { const [a, b] = sp[w]; return `<div class="seg" style="left:${a / max * 100}%;width:${(b - a) / max * 100}%;background:${WC(w)}" title="${WN[w]}: day ${f1(a)} to ${f1(b)}">${(b - a) / max > 0.09 ? WN[w] + " " + f0(b - a) + " d" : ""}</div>`; }).join("");
+  const ticks = []; for (let t = 0; t <= max; t += 10) ticks.push(`<i style="left:${t / max * 100}%">${t}</i>`);
+  $("tl").innerHTML = `<div>Simulated</div><div class="bar">${segs(spans)}<div class="mark" style="left:${91 / max * 100}%" title="Target: day 91"></div></div>
+    <div class="mute">Item timeline</div><div class="bar">${segs(plan)}<div class="mark" style="left:${91 / max * 100}%"></div></div>
+    <div class="small mute">Day</div><div class="axis">${ticks.join("")}</div>`;
+  $("legend").innerHTML = [1, 2, 3, 4].map(w => `<span><i style="background:${WC(w)}"></i>${WN[w]}</span>`).join("") + `<span><i style="background:var(--hot);width:3px"></i>Day 91 target</span>`;
+  drawBars($("ch-hours"), res.runs, r => r.active_h, r => WC(r.world), null, r => `Run ${r.run} (${WN[r.world]}): ${f1(r.active_h)} active h to ${r.target}`);
+  drawBars($("ch-gap"), res.runs, r => r.gap_min, r => r.gap_min > gt ? "var(--hot)" : "#55608a", gt, r => `Run ${r.run}: ${f0(r.gap_min)} min on ${r.gap_node}`);
+  // run table
+  const up = D.upgrades;
+  $("runs").innerHTML = `<thead><tr><th>Run</th><th class="l">World</th><th class="l">Prestige after</th><th>Active h</th><th>Grind min</th><th class="l">Longest grind</th><th>✦</th><th>Days</th><th>Day</th><th class="l">Stops at</th><th class="l">Bought</th></tr></thead><tbody>` +
+    res.runs.map(r => { const b = {}; r.bought.forEach(u => b[up[u].short] = (b[up[u].short] || 0) + 1);
+      const stop = {wall: "a long grind", gate: "a wall gate", stage: "delivery stages", cap: "run length cap", end: "the end", plan: ""}[r.stop] || r.stop;
+      const crew = r.crew ? ` · crew ${f1(r.crew.h)} h${r.crew.stall ? " STALL" : ""}${r.crew.goodsRetry ? " (no goods)" : ""}` : "";
+      return `<tr><td>${r.run}</td><td class="l"><span class="dot" style="background:${WC(r.world)}"></span>${WN[r.world]}</td><td class="l">${esc(r.target)}${r.mega ? " + Dyson Sphere" : ""}</td><td>${f1(r.active_h)}${crew ? "" : ""}</td><td class="${r.gap_min > gt ? "hot" : ""}">${f0(r.gap_min)}</td><td class="l">${esc(r.gap_node)}</td><td>${f0(r.stars)}</td><td>${f1(r.days)}</td><td>${f1(r.cum_days)}</td><td class="l">${esc(stop)}${r.stop_node ? " (" + esc(r.stop_node) + ")" : ""}</td><td class="l">${esc(Object.entries(b).map(([k2, v]) => k2 + " +" + v).join(", "))}${esc(crew)}</td></tr>`; }).join("") + "</tbody>";
+  $("out").textContent = exportText(res);
+}
+
+const tip = $("tip");
+function drawBars(svg, runs, val, col, line, label) {
+  const W = svg.clientWidth || 600, H = 220, pl = 40, pb = 22, pt = 8, n = runs.length;
+  const max = Math.max(line || 0, ...runs.map(val)) * 1.08 || 1;
+  const bw = (W - pl) / n, y = v => pt + (H - pt - pb) * (1 - v / max);
+  const step = max > 200 ? 100 : max > 80 ? 30 : max > 30 ? 10 : 5;
+  let g = "";
+  for (let t = 0; t <= max; t += step) g += `<line x1="${pl}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="#26304f"/><text x="${pl - 6}" y="${y(t) + 4}" text-anchor="end" fill="#9ba5c4" font-size="12">${t}</text>`;
+  const bars = runs.map((r, i) => { const v = val(r), x = pl + i * bw + Math.min(1, bw * 0.15); const w = Math.max(1, bw - Math.min(2, bw * 0.3));
+    return `<rect x="${x}" y="${y(v)}" width="${w}" height="${Math.max(0, H - pb - y(v))}" rx="${Math.min(4, w / 2)}" fill="${col(r)}" data-i="${i}"/>`; }).join("");
+  const xl = runs.filter((r, i) => i % Math.ceil(n / 10) === 0).map(r => `<text x="${pl + (r.run - 0.5) * bw}" y="${H - 6}" text-anchor="middle" fill="#9ba5c4" font-size="12">${r.run}</text>`).join("");
+  const ln = line ? `<line x1="${pl}" x2="${W}" y1="${y(line)}" y2="${y(line)}" stroke="var(--hot)" stroke-width="2" stroke-dasharray="5 4"/><text x="${W - 4}" y="${y(line) - 6}" text-anchor="end" fill="var(--hot)" font-size="12">${line} min target</text>` : "";
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = g + bars + ln + xl;
+  svg.onmousemove = e => { const i = Math.floor((e.offsetX * W / svg.clientWidth - pl) / bw); const r = runs[i];
+    if (!r) { tip.style.display = "none"; return; } tip.textContent = label(r); tip.style.display = "block"; tip.style.left = Math.min(e.clientX + 12, innerWidth - 290) + "px"; tip.style.top = e.clientY + 12 + "px"; };
+  svg.onmouseleave = () => tip.style.display = "none";
+}
+const ro = new ResizeObserver(() => render()); ro.observe($("ch-hours"));
+
+// ── export ──
+function exportText(res) {
+  const L = S.levers, lines = [`# P6 re-tier lab export, ${new Date().toLocaleDateString()}, ${S.custom ? "your edits from " + S.scen : S.scen}`,
+    `# ${res.headline.cleared ? "first clear day " + f1(res.headline.days) : "NOT cleared"}, ${res.headline.over_gap} runs over the gap target, ${res.headline.runs} runs`];
+  const wc = L.worldCost || {}, bc = L.blockCost || {}, nc = L.nodeCost || {}, gx = L.gateX || {};
+  const mult = r => (wc[r.rworld] || 1) * (bc[r.block] || 1) * (nc[r.id] || 1);
+  const changed = D.research.filter(r => mult(r) !== 1);
+  if (changed.length) {
+    lines.push("", "# Research cost_base_currency (wall_gates.py REPRICE form)");
+    changed.forEach(r => { const i = RX[r.id], nv = Math.round(r.baseCost * mult(r)), prev = i ? D.research[i - 1] : null;
+      const pv = prev ? prev.baseCost * mult(prev) : 0;
+      lines.push(`"${r.id}": ${nv.toLocaleString("en-US").replace(/,/g, "_")},`.padEnd(44) + `# was ${fE(r.baseCost)}, x${+mult(r).toFixed(3)}${prev && nv < pv ? "  CHECK: below " + prev.id + " (" + fE(pv) + ")" : ""}`); });
+  }
+  const gates = D.research.filter(r => r.needs.length && (gx[r.rworld] || 1) !== 1);
+  if (gates.length) {
+    lines.push("", "# Wall gates (wall_gates.py GATES levels)");
+    gates.forEach(r => { const g = gx[r.rworld]; const nn = r.needs.map(([u, l]) => [D.upgrades[u].id, Math.min(D.upgrades[u].costs.length, Math.ceil(l * g - 1e-9))]);
+      lines.push(`"${r.id}": [${nn.map(([u, l]) => `("${u}", ${l})`).join(", ")}],`.padEnd(70) + `# was ${r.needs.map(([u, l]) => D.upgrades[u].short + " " + l).join(", ")}`); });
+  }
+  const cr = L.crew || {};
+  if (Object.keys(cr).length) {
+    lines.push("", "# Crew world game_config");
+    Object.entries(cr).forEach(([k, v]) => lines.push(D.crew.gameKeys[k] ? `"${D.crew.gameKeys[k]}": ${v},` : `# crew_sim ${k}: ${v} (model only, no game_config key)`));
+  }
+  const model = Object.assign({}, L.I || {}, L.planner || {});
+  if (Object.keys(model).length) lines.push("", "# Model assumptions (not game data): " + Object.entries(model).map(([k, v]) => k + " " + v).join(", "));
+  lines.push("", "# Levers", JSON.stringify(L));
+  return lines.join("\n");
+}
+
+// ── events ──
+$("levers").addEventListener("change", e => {
+  const t = e.target;
+  if (t.id === "addnode") { if (t.value) { (S.levers.nodeCost = S.levers.nodeCost || {})[t.value] = 1; leverHTML(); } return; }
+  if (!t.dataset.p) return;
+  const p = JSON.parse(t.dataset.p), b = +t.dataset.b, v = t.value === "" ? null : +t.value;
+  if (p[0] === "nodeCost") { if (v == null || v === 1) delete S.levers.nodeCost[p[1]]; else S.levers.nodeCost[p[1]] = v; }
+  else set(p, v, b);
+  t.classList.toggle("chg", get(p) != null);
+  S.custom = true; save(); simulate();
+});
+$("scen").addEventListener("click", e => {
+  const id = e.target.dataset && e.target.dataset.s; if (!id) return;
+  if (busy && worker) { worker.terminate(); worker = null; busy = false; }
+  S = {scen: id, levers: clone(scenOf(id).levers), custom: false}; save();
+  shown = scenOf(id).result; $("status").textContent = ""; leverHTML(); render();
+});
+$("reset").addEventListener("click", () => { const sc = scenOf(S.scen); S = {scen: sc.id, levers: clone(sc.levers), custom: false}; save(); shown = sc.result; leverHTML(); render(); });
+$("copy").addEventListener("click", () => {
+  navigator.clipboard.writeText($("out").textContent).then(() => $("copied").textContent = "Copied", () => $("copied").textContent = "Copy was refused: select the text below instead");
+});
+$("verdict").innerHTML = (D.verdict || []).map(v => `<li>${esc(v)}</li>`).join("");
+if (D.sensitivity) {
+  const sv = D.sensitivity, base = scenOf(sv.scenario).result.headline;
+  $("sens-note").textContent = `S4: each lever ${Math.round(sv.delta * 100)}% lower and higher on ${sv.scenario} (first clear day ${f1(base.days)}, ${base.over_gap} runs over the grind target). Bars show the first-clear day; red numbers are runs over the target.`;
+  const all = sv.rows.flatMap(r => [r.lo.days, r.hi.days, base.days]), lo = Math.min(...all) - 2, hi = Math.max(...all) + 2;
+  const x = v => ((v - lo) / (hi - lo) * 100).toFixed(2);
+  sv.rows.sort((a, b) => Math.abs(b.hi.days - b.lo.days) - Math.abs(a.hi.days - a.lo.days));
+  $("sens").innerHTML = `<thead><tr><th class="l">Lever</th><th>-25%</th><th>+25%</th><th class="l" style="width:45%">First clear day (base ${f1(base.days)})</th></tr></thead><tbody>` +
+    sv.rows.map(r => { const a = Math.min(r.lo.days, r.hi.days), b = Math.max(r.lo.days, r.hi.days);
+      const c = (q) => `day ${f1(q.days)}${q.cleared ? "" : " (not cleared)"}${q.over ? ` <span style="color:var(--hot)">${q.over} over</span>` : ""}`;
+      return `<tr><td class="l">${esc(r.lever)}</td><td>${c(r.lo)}</td><td>${c(r.hi)}</td><td class="l"><div style="position:relative;height:16px;background:#0f1630;border-radius:4px"><div style="position:absolute;left:${x(a)}%;width:${Math.max(0.6, x(b) - x(a))}%;top:3px;bottom:3px;background:var(--w1);border-radius:4px"></div><div style="position:absolute;left:${x(base.days)}%;top:0;bottom:0;width:2px;background:var(--ink)"></div></div></td></tr>`; }).join("") + "</tbody>";
+} else { $("sens-h").remove(); }
+
+leverHTML();
+if (S.custom) simulate(); else render();
+}
+</script>
+</body>
+</html>

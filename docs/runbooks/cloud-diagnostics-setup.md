@@ -26,7 +26,7 @@ Both platforms report to the **`development`** UGS environment for internal buil
 `DEV_ENVIRONMENT` is added only by `BuildScript`'s Development variant (internal track, TestFlight from release
 merges), so those builds land in `development`. Store builds (`BuildAndroid` / `BuildIOS`, from Prod Release and
 Release iOS `variant=production`) compile without it and report to `production`, keeping production crashes apart
-from internal-test noise (#416).
+from internal-test noise (#416). QA builds (`QA_ENVIRONMENT`, Release QA) report to `qa`.
 
 ## Manual dashboard steps (one-time)
 
@@ -39,7 +39,7 @@ from internal-test noise (#416).
    so without symbols crash frames are raw addresses.
    - **Android:** symbol generation is on in code: `BuildScript.ConfigureAndroidDebugSymbols` sets
      Debug Symbols to **Full** (line numbers) as a **`symbols.zip`** for every Android build. CI keeps it as the
-     `android-symbols-<run>` artifact (90 days) in `release-internal.yml` and `prod-release.yml`. CI uploads
+     `android-symbols-<run>` artifact (90 days) in `release-internal.yml` and `prod-release.yml` (`android-qa-symbols-<run>` in `release-qa.yml`). CI uploads
      the symbols automatically to both places: Unity Diagnostics (the "Upload symbols to Unity Diagnostics"
      step, see Follow-ups below) and Play Console (with the AAB). Only a build made outside CI
      needs a manual upload. The zip is deliberately not embedded in the AAB (full IL2CPP symbols would trip
@@ -65,7 +65,7 @@ from internal-test noise (#416).
   the `com.unity.modules.crashreport` engine module is not in the manifest, so confirm the `CrashReportHandler`
   API resolves before adding the call (a good spot is `SaveManager.ReconcileWithCloud` after auth, in a
   no-throw guarded block). Low priority — native reports already carry device/OS/app-version.
-- **Automated symbol upload (live).** `release-internal.yml` and `prod-release.yml` run
+- **Automated symbol upload (live).** `release-internal.yml`, `prod-release.yml` and `release-qa.yml` run
   `scripts/ci/upload-symbols.ps1` right after the build, before Save Library moves `Library/` away (the symbols
   are read from `Library/Bee/Android/Prj/IL2CPP`). The wrapper fills the downloaded `scripts/ci/usymtool.ps1`
   placeholders into a temp copy and runs it; the committed script stays unedited, so a newer download can
@@ -73,8 +73,8 @@ from internal-test noise (#416).
   and skips when the secrets are missing. Unity docs: "Upload debugging symbols from
   CI/CD pipelines". It uses the `ci-symbols` service account, whose only role is the project role
   **LiveOps > Observability Symbols Uploader** (project level, or uploads get 403). The
-  workflow builds the Authorization header (`Basic ` + base64 of `keyId:secret`) from
-  `UGS_SYMBOLS_SERVICE_KEY_ID` / `..._SECRET` and takes the project ID from `UGS_PROJECT_ID`. This step runs on
+  `upload-symbols.ps1` builds the Authorization header (`Basic ` + base64 of `keyId:secret`). The workflows pass in
+  the `ci-symbols` key from `UGS_SYMBOLS_SERVICE_KEY_ID` / `..._SECRET` and the project ID from `UGS_PROJECT_ID`. This step runs on
   the self-hosted runner, which is why it gets a key that can do nothing else. The
   Windows script comes from Dashboard > project > View Diagnostics > Debugging Symbols > Download CI script,
   and is committed as `scripts/ci/usymtool.ps1`. The script fetches a fresh 7-day

@@ -11,9 +11,9 @@
 ![License](https://img.shields.io/badge/license-source--available-lightgrey)
 
 <p>
-  <img src="docs/media/factory.png" alt="A factory: harvesters on quantum fields feeding belts of particles into machines" width="300">
+  <img src="https://clemteksoftworks.com/assets/games/quantum-foundry/01-factory-small.jpg" alt="A factory: harvesters on quantum fields feeding belts of particles into machines" width="300">
   &nbsp;&nbsp;
-  <img src="docs/media/research-tree.png" alt="The research tree panel over the factory" width="300">
+  <img src="https://clemteksoftworks.com/assets/games/quantum-foundry/02-research-small.jpg" alt="The research tree panel over the factory" width="300">
 </p>
 
 </div>
@@ -41,7 +41,7 @@ It's in closed testing on Google Play's internal track and TestFlight (release 0
 - **Real science as the tech tree**: 186 items and 199 recipes across 48 research nodes. Physics, Chemistry and Biology are separate worlds, each with its own maps.
 - **Idle and offline progress**: an idle snapshot of the factory's flow graph pays out while the app is closed, capped so players come back to collect.
 - **Prestige loop**: net-worth-based prestige currency, a 12-upgrade permanent shop, and a Dyson Sphere megastructure as the endgame project.
-- **Retention systems**: a 28-day login calendar, daily challenges, achievements in daily, weekly, monthly and progression categories, and building managers with star tiers.
+- **Retention systems**: a 28-day login calendar, daily challenges, and achievements in daily, weekly, monthly and progression categories.
 - **A minigame**: the Cyclotron Kick. Tap as a particle crosses the accelerator gap to build energy, which pays out as a timed entropy boost plus Insight for its upgrades.
 - **Live-ops ready**: cloud save across Android and iOS, Remote Config feature flags and kill-switches, a maintenance mode, a forced-update prompt, analytics, crash reporting, rewarded ads and IAP.
 - **84-step tutorial**: data-driven dialogue and research gates, designed to take a new player to their first Carbon atom in 45-60 minutes.
@@ -93,7 +93,7 @@ flowchart TB
   RC -.-> UI
 ```
 
-Boot runs `SplashScene` (auth, cloud reconciliation, maintenance and update checks), then `LoadingScreen`, then `GameScene`. The detailed map lives in [docs/agents/architecture.md](docs/agents/architecture.md), and the major decisions are recorded as ADRs in [docs/adr/](docs/adr/).
+Boot runs `SplashScene` (company logo), then `LoadingScreen` (the title screen: maintenance and update checks, loading), then `GameScene`. The detailed map lives in [docs/agents/architecture.md](docs/agents/architecture.md), and the major decisions are recorded as ADRs in [docs/adr/](docs/adr/).
 
 ## Engineering highlights
 

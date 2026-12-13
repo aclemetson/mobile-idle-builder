@@ -445,7 +445,6 @@ namespace MobileIdleBuilder.Tests
             save.currentRun.grids = new System.Collections.Generic.List<GridSaveData> { GridWithBuilding(1) };
             save.unlockedResearch = new System.Collections.Generic.List<string> { "automation_i" };
             save.activeResearchId = "field_synthesis";
-            save.managerAssignments.Add(new ManagerAssignmentEntry());
 
             PrestigeRunReset.ResetRun(save, 250);
 
@@ -455,7 +454,6 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(0, save.currentRun.grids.Count, "grids wiped");
             Assert.AreEqual(0, save.unlockedResearch.Count, "research resets");
             Assert.IsNull(save.activeResearchId);
-            Assert.AreEqual(0, save.managerAssignments.Count, "managers unassigned");
         }
 
         [Test]
@@ -465,7 +463,6 @@ namespace MobileIdleBuilder.Tests
             save.tutorial.isActive = true;
             save.permanentUpgrades.Add("entropy_headstart:1");
             save.unlockedRecipes.Add("combine_proton");
-            save.hiredManagers.Add("manager_a");
 
             PrestigeRunReset.ResetRun(save, 0);
 
@@ -475,7 +472,6 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(120, save.prestigeCurrency, "earned prestige currency survives");
             Assert.AreEqual(1, save.permanentUpgrades.Count, "permanent upgrades survive");
             Assert.AreEqual(1, save.unlockedRecipes.Count, "recipe knowledge survives");
-            Assert.AreEqual(1, save.hiredManagers.Count, "hired managers survive");
         }
 
         private static GridSaveData GridWithBuilding(int buildingId)

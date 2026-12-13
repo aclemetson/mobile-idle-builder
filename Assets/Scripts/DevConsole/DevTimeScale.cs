@@ -101,8 +101,8 @@ namespace MobileIdleBuilder.Dev
             world.MaximumDeltaTime = _scale > 1f ? Mathf.Max(_origWorldMaxDelta, cap) : _origWorldMaxDelta;
             var sim = world.GetExistingSystemManaged<SimulationSystemGroup>();
             if (sim != null && _scale > 1f && sim.RateManager == null)
-                sim.RateManager = new RateUtils.FixedRateCatchUpManager(SubstepSeconds);
-            else if (sim != null && _scale <= 1f && sim.RateManager is RateUtils.FixedRateCatchUpManager)
+                sim.RateManager = new SubstepRateManager(SubstepSeconds);
+            else if (sim != null && _scale <= 1f && sim.RateManager is SubstepRateManager)
                 sim.RateManager = null;
         }
 
@@ -110,7 +110,7 @@ namespace MobileIdleBuilder.Dev
         {
             if (_substepWorld == null || !_substepWorld.IsCreated) { _substepWorld = null; return; }
             var sim = _substepWorld.GetExistingSystemManaged<SimulationSystemGroup>();
-            if (sim != null && sim.RateManager is RateUtils.FixedRateCatchUpManager) sim.RateManager = null;
+            if (sim != null && sim.RateManager is SubstepRateManager) sim.RateManager = null;
             if (_origWorldMaxDelta > 0) _substepWorld.MaximumDeltaTime = _origWorldMaxDelta;
             _substepWorld = null;
         }
@@ -162,6 +162,34 @@ namespace MobileIdleBuilder.Dev
             RestoreWorld();
             if (_origMaxDelta > 0) Time.maximumDeltaTime = _origMaxDelta;
             if (!Mathf.Approximately(Time.timeScale, 0f)) Time.timeScale = 1f;
+        }
+
+        /// <summary>
+        /// Splits each frame's game time into fixed steps, carrying the remainder to the next frame. Not Unity's
+        /// FixedRateCatchUpManager: that one counts from t=0, so switching it on mid-session replayed all the game
+        /// time since launch as extra production.
+        /// </summary>
+        internal sealed class SubstepRateManager : IRateManager
+        {
+            double _owed;
+            bool   _pushed;
+
+            public float Timestep { get; set; }
+
+            public SubstepRateManager(float step) => Timestep = step;
+
+            public bool ShouldGroupUpdate(ComponentSystemGroup group)
+            {
+                var world = group.World;
+                if (_pushed) { world.PopTime(); _pushed = false; }
+                else _owed += world.Time.DeltaTime;   // first call this frame
+
+                if (_owed < Timestep) return false;
+                _owed -= Timestep;
+                world.PushTime(new Unity.Core.TimeData(world.Time.ElapsedTime - _owed, Timestep));
+                _pushed = true;
+                return true;
+            }
         }
 
         /// <summary>Finds the scene's DialogueController at most once a second (it is reloaded with the scene).</summary>

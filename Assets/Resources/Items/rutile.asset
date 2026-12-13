@@ -28,12 +28,16 @@ MonoBehaviour:
   halfLifeNote: 
   isFissile: 0
   isHarvested: 1
-  world: world_metallurgy
+  world: world_engineering
   fieldType: Ore
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'Titanium dioxide: strong, light titanium is locked inside.'
+  codexEntry: Titanium dioxide ore. Most of it becomes the white pigment in paint,
+    paper and toothpaste; the rest is made into titanium metal.
   codexUnlocked: 0
   baseSellValue: 10700000
+  moneyValue: 107
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

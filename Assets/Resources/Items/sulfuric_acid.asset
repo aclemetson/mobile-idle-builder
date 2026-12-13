@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ItemSO
   id: sulfuric_acid
   displayName: Sulfuric Acid
-  symbol: H2SO4
+  symbol: "H\u2082SO\u2084"
   icon: {fileID: 21300000, guid: 80c459ed160ba44408ebd217bc137a37, type: 3}
   itemId: 156
   tier: 3
@@ -32,9 +32,13 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'The workhorse of industrial chemistry: a strong diprotic acid made
-    from sulfur, oxygen, and hydrogen.'
+  codexEntry: "H\u2082SO\u2084, the most produced chemical in the world. Most of
+    it makes phosphate fertiliser; it also fills car batteries and refines metals
+    and oil."
   codexUnlocked: 0
   baseSellValue: 4810
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

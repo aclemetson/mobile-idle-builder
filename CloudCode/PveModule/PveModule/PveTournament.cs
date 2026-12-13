@@ -308,6 +308,8 @@ namespace MobileIdleBuilder.PveModule
             // Sign in with Apple (#564): revoke the player's Apple token before its private record goes. Never throws,
             // so a revoke failure (logged) does not block the deletion.
             bool appleRevoked = await AppleTokens.RevokeAsync(_api, ctx, _log);
+            // Redeem codes (#569): the player's id leaves the codes' redeemer lists; read from redeem_history, so before it goes.
+            await RedeemCodes.ForgetPlayer(store, ctx.PlayerId);
             await store.DeleteAllPlayerData(ctx.PlayerId);
             return Done(ctx, new PveDeleteResponse { deleted = true, appleRevoked = appleRevoked });
         }

@@ -28,7 +28,7 @@ namespace MobileIdleBuilder.Tests
 
             var simGroup = _world.CreateSystemManaged<SimulationSystemGroup>();
             simGroup.AddSystemToUpdateList(_world.CreateSystem<CollectorSystem>());
-            simGroup.SortSystems();
+            TestSystemOrder.Apply(simGroup, typeof(CollectorSystem));
 
             _buildingEntity = _em.CreateEntity();
             _em.AddComponentData(_buildingEntity, new CollectorData { OutputRate = 1f, Timer = 0f });
@@ -64,6 +64,22 @@ namespace MobileIdleBuilder.Tests
             Tick(deltaTime: 10f); // way past interval
 
             Assert.AreEqual(0, OutputCount(), "Inactive building must produce nothing");
+        }
+
+        [Test]
+        public void SwitchedOff_HarvestsNothing_AndKeepsItsTimer()   // #827
+        {
+            _em.SetComponentData(_buildingEntity, new CollectorData { OutputRate = 1f, Timer = 0.6f });
+            _em.AddComponent<InputOff>(_buildingEntity);
+
+            Tick(deltaTime: 10f);
+
+            Assert.AreEqual(0, OutputCount(), "an off harvester harvests nothing");
+            Assert.AreEqual(0.6f, _em.GetComponentData<CollectorData>(_buildingEntity).Timer, 1e-4f, "its timer holds");
+
+            _em.RemoveComponent<InputOff>(_buildingEntity);
+            Tick(deltaTime: 0.5f);   // 0.6 + 0.5 passes the 1 s interval
+            Assert.AreEqual(1, OutputCount(), "back on, it carries on from where it stopped");
         }
 
         [Test]
@@ -134,21 +150,37 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(0, OutputCount());
         }
 
-        // ── Manager OutputQuantity bonus ──────────────────────────────────────
+        // ── Power (Nucleon Harvester, Deuterium Extractor) ───────────────────
 
         [Test]
-        public void WithOutputQuantityManager_DepositsMultipliedAmountPerInterval()
+        public void PoweredCollector_OutOfGeneratorRange_MakesNothing()
         {
-            // 3x OutputQuantity manager baked onto the collector.
-            _em.AddComponentData(_buildingEntity, new ManagerAssignmentData
-            {
-                ManagerIndex = 0, PreBonusSpeed = 0f, AppliedOutputMult = 3f, AppliedPowerMult = 1f
-            });
+            _em.AddComponentData(_buildingEntity, new PowerStatus { IsConnected = 0, ThrottleRatio = 0f });
 
-            Tick(deltaTime: 1f); // OutputRate=1 → one interval
+            Tick(deltaTime: 10f);
 
-            Assert.AreEqual(3, OutputCount(),
-                "OutputQuantity 3x manager must deposit 3 items per collector interval");
+            Assert.AreEqual(0, OutputCount(), "An unpowered collector must stall like an unpowered crafter");
+        }
+
+        [Test]
+        public void PoweredCollector_InBrownout_RunsAtTheThrottle()
+        {
+            _em.AddComponentData(_buildingEntity, new PowerStatus { IsConnected = 1, ThrottleRatio = 0.5f });
+
+            Tick(deltaTime: 1f);
+            Assert.AreEqual(0, OutputCount(), "At 50% power a 1 s harvest takes 2 s");
+            Tick(deltaTime: 1f);
+            Assert.AreEqual(1, OutputCount());
+        }
+
+        [Test]
+        public void PoweredCollector_FullyPowered_RunsAtFullSpeed()
+        {
+            _em.AddComponentData(_buildingEntity, new PowerStatus { IsConnected = 1, ThrottleRatio = 1f });
+
+            Tick(deltaTime: 1f);
+
+            Assert.AreEqual(1, OutputCount());
         }
 
         // ── Output capacity ──────────────────────────────────────────────────

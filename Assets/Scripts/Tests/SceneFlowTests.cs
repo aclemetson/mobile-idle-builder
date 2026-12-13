@@ -7,7 +7,7 @@ namespace MobileIdleBuilder.Tests
 {
     /// <summary>
     /// Edit-mode tests for the scene-flow refactor:
-    ///   - SplashScreenController field defaults
+    ///   - Splash (company logo) and title screen (loading)
     ///   - HUDPremiumShopSubController panel visibility toggling
     ///   - HUDSettingsSubController panel visibility and quality button styles
     /// </summary>
@@ -19,43 +19,72 @@ namespace MobileIdleBuilder.Tests
         // ================================================================
 
         [Test]
-        public void SplashScreenController_DefaultMinimumDuration_IsOneAndAQuarter()
-        {
-            var go = new GameObject("Splash");
-            go.AddComponent<UIDocument>(); // required by RequireComponent
-            var ctrl = go.AddComponent<SplashScreenController>();
-
-            var field = typeof(SplashScreenController)
-                .GetField("totalDuration", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-            Assert.IsNotNull(field, "totalDuration field must exist");
-            // A minimum: the maintenance gate runs in parallel and can extend it (#190).
-            Assert.AreEqual(1.25f, (float)field.GetValue(ctrl), 0.001f);
-
-            Object.DestroyImmediate(go);
-        }
-
-        [Test]
-        public void SplashScreenController_DefaultFadeInDuration_IsHalfSecond()
-        {
-            var go = new GameObject("Splash");
-            go.AddComponent<UIDocument>();
-            var ctrl = go.AddComponent<SplashScreenController>();
-
-            var field = typeof(SplashScreenController)
-                .GetField("fadeInDuration", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-            Assert.IsNotNull(field, "fadeInDuration field must exist");
-            Assert.AreEqual(0.5f, (float)field.GetValue(ctrl), 0.001f);
-
-            Object.DestroyImmediate(go);
-        }
-
-        [Test]
         public void SplashScreenController_CanBeInstantiated()
         {
             var go = new GameObject("Splash");
             go.AddComponent<UIDocument>();
             Assert.DoesNotThrow(() => go.AddComponent<SplashScreenController>());
             Object.DestroyImmediate(go);
+        }
+
+        // ================================================================
+        // Company logo on the splash
+        // ================================================================
+
+        // Raw files, not imported VideoClips: the iOS build runs Unity on Linux, which cannot import H.264 .mp4.
+        [TestCase(SplashScreenController.PortraitFile)]
+        [TestCase(SplashScreenController.LandscapeFile)]
+        public void SplashLogo_ClipShipsInStreamingAssets(string file)
+        {
+            Assert.IsTrue(System.IO.File.Exists(System.IO.Path.Combine(Application.dataPath, "StreamingAssets", file)), file);
+            StringAssert.EndsWith("/" + file, SplashScreenController.ClipUrl(file));
+        }
+
+        // Phones, tablets and desktop windows, in both orientations.
+        [TestCase(1080, 2400)] [TestCase(1080, 1920)] [TestCase(1536, 2048)] [TestCase(1000, 1000)]
+        [TestCase(2400, 1080)] [TestCase(1920, 1080)] [TestCase(2048, 1536)]
+        public void SplashLogo_IsCentredAndNeverCropsTheLogo(int w, int h)
+        {
+            bool portrait = h >= w;
+            var clip = portrait ? new Vector2(864, 1920) : new Vector2(1920, 864);
+            var safe = portrait ? SplashLogoPlayer.PortraitSafe : SplashLogoPlayer.LandscapeSafe;
+            Rect r = SplashLogoPlayer.FitRect(new Vector2(w, h), clip, safe);
+
+            Assert.AreEqual(w / 2f, r.center.x, 0.1f);
+            Assert.AreEqual(h / 2f, r.center.y, 0.1f);
+            Assert.AreEqual(clip.x / clip.y, r.width / r.height, 0.001f, "must not stretch");
+            Assert.LessOrEqual(r.width * safe.x, w + 0.1f);
+            Assert.LessOrEqual(r.height * safe.y, h + 0.1f);
+        }
+
+        [Test]
+        public void SplashLogo_FillsAPhoneScreen()
+        {
+            Rect r = SplashLogoPlayer.FitRect(new Vector2(1080, 2400), new Vector2(864, 1920), SplashLogoPlayer.PortraitSafe);
+            Assert.AreEqual(1080f, r.width, 0.1f);
+            Assert.AreEqual(2400f, r.height, 0.1f);
+        }
+
+        // The sky shader at a phone's full resolution made the splash stutter.
+        [TestCase(1080, 2400, 480, 1067)] [TestCase(2400, 1080, 1067, 480)] [TestCase(320, 480, 320, 480)]
+        public void TitleSky_IsDrawnSmallAndKeepsTheScreensShape(int w, int h, int skyW, int skyH)
+            => Assert.AreEqual(new Vector2Int(skyW, skyH), TitleSky.SizeFor(w, h));
+
+        // Everything LoadingScreenController and LaunchGate look up by name.
+        [Test]
+        public void TitleScreen_HasTheBarVersionAndLaunchPanels()
+        {
+            var root = UnityEditor.AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/LoadingScreen.uxml").CloneTree();
+            Assert.IsNotNull(root.Q<LoadingBar>("progress-bar"));
+            foreach (string label in new[] { "percent-label", "loading-version", "maintenance-message", "maintenance-time",
+                                             "update-message", "update-versions" })
+                Assert.IsNotNull(root.Q<Label>(label), label);
+            foreach (string button in new[] { "btn-maintenance-retry", "btn-update", "btn-update-later" })
+                Assert.IsNotNull(root.Q<Button>(button), button);
+            Assert.IsNotNull(root.Q("title-sky"));
+            Assert.IsNotNull(root.Q("loading-root"));
+            Assert.IsTrue(root.Q("maintenance-panel").ClassListContains("hidden"));
+            Assert.IsTrue(root.Q("update-panel").ClassListContains("hidden"));
         }
 
         // ================================================================

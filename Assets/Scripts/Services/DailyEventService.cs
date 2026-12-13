@@ -155,6 +155,7 @@ namespace MobileIdleBuilder
             save.lastLoginRewardUtc = now.Date.ToString("o");
 
             SaveManager.Instance.SaveLocal();
+            TelemetryService.Instance?.RecordDailyClaimed(reward.day, reward.crystals, entropy, reward.prestigeCurrency);
             OnChanged?.Invoke();
             GameLogger.Info(
                 $"[DailyEvents] Login reward day {reward.day} claimed — " +
@@ -186,6 +187,7 @@ namespace MobileIdleBuilder
         // loginIndex: the calendar position paid, which seeds the server's own position once (economy.enabled).
         void GrantReward(SaveData save, int crystals, long entropy, int prestigeCurrency, int loginIndex)
         {
+            Sfx.PlayInstead(SfxId.DailyReward, SfxId.Crystals);
             if (crystals > 0)         CrystalWallet.Credit(save, CrystalSource.Login, "", crystals, loginIndex);
             if (entropy  > 0)         ECSLoadBridge.Instance?.AddEntropy(entropy);
             if (prestigeCurrency > 0) ECSLoadBridge.Instance?.AddPrestigeCurrency(prestigeCurrency);

@@ -41,6 +41,8 @@ namespace MobileIdleBuilder
         private int _deliveryLogVersion = -1;
 
         private readonly Dictionary<(int, int), GameObject> _spawnedBelts = new();
+        private readonly Dictionary<(int, int), GameObject> _storageWater = new();   // water drawn under Storage tiles
+        private readonly HashSet<(int, int)>                _segmentCells = new();   // scratch for Refresh
         private readonly Dictionary<(Entity, int), GameObject> _itemSpheres = new();
         private readonly Dictionary<(Entity, int), int>       _itemSpriteIds = new();   // which item each visual shows
         private readonly Dictionary<GameObject, Vector3>      _baseScale     = new();   // each visual's own size, before stream-stack scaling
@@ -49,6 +51,8 @@ namespace MobileIdleBuilder
         // item at the front of a belt leaves, and the 3D particles cost more to build than a quad.
         private const int MaxPooledPerItem = 64;
         private readonly Dictionary<int, Stack<GameObject>> _itemPool = new();
+        // Colour-blind mode (p3): the symbol label on each item visual, placed every frame (ItemLabels).
+        private readonly Dictionary<GameObject, Transform> _labels = new();
         // Item ids drawn as 3D visuals (BeltItemVisuals) and how each is turned; anything else is a billboarded tile.
         private readonly Dictionary<int, BeltItemVisuals.Facing> _particleFacing = new();
         // Per-frame scratch, reused so Update allocates nothing.
@@ -59,8 +63,9 @@ namespace MobileIdleBuilder
         private readonly Dictionary<(int, int, int), bool> _inputPorts = new();
         private readonly HashSet<(int, int)>               _beltCells  = new();
         private readonly List<int>                         _inbound    = new(4);
-        // Stream worlds: per tile, the sides a Spring or a Storage pours into it from (drawn as junction arms).
-        private readonly Dictionary<(int, int), List<int>> _sourceSides = new();
+        // Per tile, a mask of the sides a building's output feeds it from (drawn as junction arms). In stream worlds
+        // only a Spring or a Storage counts: other buildings drop from the bank.
+        private readonly Dictionary<(int, int), int> _sourceSides = new();
         private readonly Dictionary<(int, int), int>       _splitMasks = new();   // belt splits: cell -> output mask
         private readonly List<int>                         _forkExits  = new(3);
         // Overpasses (BeltBridge): ramp-up cell -> (span direction, length in tiles); ramp-down cell -> span direction.
@@ -117,8 +122,41 @@ namespace MobileIdleBuilder
         // Unity lifecycle
         // ----------------------------------------------------------------
 
-        void OnEnable()  => TournamentCosmetics.Changed += ApplyBeltTheme;
-        void OnDisable() => TournamentCosmetics.Changed -= ApplyBeltTheme;
+        void OnEnable()
+        {
+            TournamentCosmetics.Changed += ApplyBeltTheme;
+            SettingsService.AccessibilityChanged += OnAccessibilityChanged;
+            _labelsShown = ColorBlindPalette.Enabled;
+        }
+
+        void OnDisable()
+        {
+            TournamentCosmetics.Changed -= ApplyBeltTheme;
+            SettingsService.AccessibilityChanged -= OnAccessibilityChanged;
+        }
+
+        // Colour-blind mode changes item colours and labels: drop every item visual (shown and pooled) so the next
+        // frame builds them again in the new look. Other accessibility changes leave the belts alone.
+        private bool _labelsShown;
+
+        private void OnAccessibilityChanged(SettingsData s)
+        {
+            if (s == null || s.colorBlindMode == _labelsShown) return;
+            _labelsShown = s.colorBlindMode;
+            DropItemVisuals();
+        }
+
+        internal void DropItemVisuals()
+        {
+            foreach (var go in _itemSpheres.Values) if (go) Destroy(go);
+            foreach (var stack in _itemPool.Values)
+                foreach (var go in stack) if (go) Destroy(go);
+            _itemSpheres.Clear();
+            _itemSpriteIds.Clear();
+            _itemPool.Clear();
+            _baseScale.Clear();
+            _labels.Clear();
+        }
 
         /// <summary>
         /// The belt lattice's colours: the equipped belt theme (#500, bought with Strings) or the default warm
@@ -148,6 +186,7 @@ namespace MobileIdleBuilder
             _portQuery = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<PlacedPortData>());
             _effectsQuery = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ResearchEffects>());
             _clockQuery   = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<FactoryClock>());
+            BeltIntakeLog.Clear();   // anything logged before the first visual pass has no visual to hand over
             _queriesReady = true;
         }
 
@@ -164,12 +203,17 @@ namespace MobileIdleBuilder
             }
 
             foreach (var go in _spawnedBelts.Values) DestroyBelt(go);
+            foreach (var go in _storageWater.Values) DestroyBelt(go);
+            _storageWater.Clear();
             foreach (var go in _itemSpheres.Values)  if (go) Destroy(go);
             foreach (var stack in _itemPool.Values)
                 foreach (var go in stack) if (go) Destroy(go);
             _itemPool.Clear();
             _baseScale.Clear();
+            _labels.Clear();
             TailDeliveryLog.Clear();   // scene reload (e.g. prestige): the next layout starts fresh
+            BeltIntakeLog.Clear();
+            BeltOutflowLog.Clear();
             _spawnedBelts.Clear();
             _itemSpheres.Clear();
             _itemSpriteIds.Clear();
@@ -218,6 +262,9 @@ namespace MobileIdleBuilder
             if (!_queriesReady) return;
             UpdateBeltPhase();
             RedrawTailsIfDeliveryChanged();
+            ProcessIntakes();
+            ProcessTransfers();   // the tick hands items on after it delivers and before it pulls: replay in that order
+            ProcessOutflows();
             if (_itemQuery.IsEmpty)
             {
                 // No belts left: drop any item visuals still showing.
@@ -243,6 +290,7 @@ namespace MobileIdleBuilder
             var seen = _seenSlots;
             seen.Clear();
             if (_cam == null) _cam = Camera.main;
+            var animator = ItemIntakeAnimator.Instance;
 
             for (int i = 0; i < entities.Length; i++)
             {
@@ -277,11 +325,13 @@ namespace MobileIdleBuilder
                         _itemSpriteIds[slot] = item.ItemID;
                     }
 
-                    // Follow the belt's own centreline (round the arc on a corner), inset 5% at each edge. On a
-                    // merge, each item rides the arm it came in on, so side items curve onto the belt.
+                    // Follow the belt's own centreline (round the arc on a corner) edge to edge. On a merge, each item
+                    // rides the arm it came in on, so side items curve onto the belt. No inset: the tick carries an
+                    // item's overshoot into the next tile, so drawing progress 1 at this edge and 0 at the next one's
+                    // keeps it moving smoothly; an inset (it was 5% each side) skipped a tenth of a tile at every edge.
                     int   entry   = item.EntryEdgeOr(inEdge);
                     int   exitDir = isSplit ? item.ExitEdgeOr(beltExit) : beltExit;   // a split's item heads for its branch
-                    float t       = Mathf.Lerp(0.05f, 0.95f, Mathf.Clamp01(item.Progress));
+                    float t       = BeltDrawT(item.Progress);
                     bool  onDeck  = false;
                     Vector3 local;
                     float   lift;
@@ -292,24 +342,33 @@ namespace MobileIdleBuilder
                         onDeck  = s >= 1f;
                         local   = onDeck ? ConveyorFlowMeshBuilder.Dir(rampUp.dir) * cs * (s - 0.5f)
                                          : ConveyorFlowMeshBuilder.CenterlinePoint(cs, entry, rampUp.dir, s);
-                        lift    = onDeck ? OverpassRules.DeckHeight : ConveyorFlowMeshBuilder.RampLift(local, rampUp.dir, cs, true);
+                        // Lifted by distance along the ramp's own path, so items ride a turning ramp smoothly (#813).
+                        lift    = onDeck ? OverpassRules.DeckHeight : ConveyorFlowMeshBuilder.RampLiftAlong(s, true);
                         t       = Mathf.Min(s, 0.98f);
                         exitDir = rampUp.dir;
                     }
                     else
                     {
                         local = ConveyorFlowMeshBuilder.CenterlinePoint(cs, entry, exitDir, t);
-                        lift  = isRampDown ? ConveyorFlowMeshBuilder.RampLift(local, downDir, cs, false) : 0f;
+                        // Down the ramp along the item's own path; an item joining from the side stays on the ground.
+                        lift  = isRampDown && entry == OppositeDir(downDir) ? ConveyorFlowMeshBuilder.RampLiftAlong(t, false) : 0f;
                     }
                     Vector3 pos = cellCenter + local;
                     pos.y       = 0.3f + lift;
                     sphere.transform.localPosition = pos;
 
                     // A stream stack (Chemistry) glows in its stack colour and draws a little bigger (x1.32 at five).
-                    if (!_baseScale.TryGetValue(sphere, out var baseScale))
-                        _baseScale[sphere] = baseScale = sphere.transform.localScale;
+                    // Recorded when the visual was made (RememberBaseScale), never read back from a scale an animation set.
+                    var baseScale = BaseScaleOf(sphere);
                     sphere.transform.localScale = baseScale * StreamStackRules.VisualScale(item.Quantity);
                     BeltItemVisuals.SetStackAura(sphere, item.Quantity, baseScale.x);
+
+                    // Just left a building: it grows out of the building's centre to its place on the belt.
+                    if (animator != null && animator.Emerging(sphere, out var emergeFrom, out float grow, out float along))
+                    {
+                        sphere.transform.localPosition = Vector3.Lerp(emergeFrom, pos, along);
+                        sphere.transform.localScale   *= grow;
+                    }
 
                     // Tiles and atoms face the camera so they stay readable as it orbits; a comet tail or wave
                     // packet points along the belt (round on corners too); round particles are left alone.
@@ -325,6 +384,9 @@ namespace MobileIdleBuilder
                         dir.y = 0f;
                         if (dir.sqrMagnitude > 1e-8f) sphere.transform.localRotation = Quaternion.LookRotation(dir, Vector3.up);
                     }
+
+                    if (_labels.Count > 0 && _labels.TryGetValue(sphere, out var label))
+                        ItemLabels.PlaceBeltLabel(label, sphere.transform.position, cs, _cam != null ? _cam.transform : null);
                 }
             }
 
@@ -343,6 +405,164 @@ namespace MobileIdleBuilder
             }
             foreach (var slot in toRemove) { _itemSpheres.Remove(slot); _itemSpriteIds.Remove(slot); }
         }
+
+        // ----------------------------------------------------------------
+        // Intakes: an item that went into a building keeps its own visual, handed to ItemIntakeAnimator
+        // ----------------------------------------------------------------
+
+        private readonly List<BeltTick.Intake> _intakes = new();
+
+        // Runs before the slot pass, so each removed item's visual is still where it was last drawn. Each intake
+        // mirrors the tick's RemoveAt: its slot's visual leaves, and the visuals behind it move up one slot, so they
+        // keep following their own items instead of popping.
+        private void ProcessIntakes()
+        {
+            if (BeltIntakeLog.Count == 0) return;
+            BeltIntakeLog.Drain(_intakes);
+            var animator = ItemIntakeAnimator.Instance;
+            for (int i = 0; i < _intakes.Count; i++)
+            {
+                var it   = _intakes[i];
+                // Part of a stack taken (#829): the rest stays on the tile, so its visual stays too; the intake plays
+                // without carrying it.
+                if (it.Stays != 0)
+                {
+                    if (animator != null) animator.Launch(this, null, it);
+                    continue;
+                }
+                var slot = (it.Segment, it.Index);
+                GameObject go = null;
+                if (_itemSpheres.TryGetValue(slot, out var shown))
+                {
+                    int shownId = _itemSpriteIds.TryGetValue(slot, out int id) ? id : -1;
+                    _itemSpheres.Remove(slot);
+                    _itemSpriteIds.Remove(slot);
+                    if (shownId == it.ItemID) go = shown;
+                    else ReleaseItemVisual(shownId, shown);
+                }
+                ShiftSlotsDown(_itemSpheres, it.Segment, it.Index);
+                ShiftSlotsDown(_itemSpriteIds, it.Segment, it.Index);
+
+                if (animator != null && animator.Launch(this, go, it)) continue;
+                if (go != null) ReleaseIntakeVisual(it.ItemID, go);
+            }
+            _intakes.Clear();
+        }
+
+        /// <summary>Where along a tile's centreline (0 entry edge .. 1 exit edge) an item at <paramref name="progress"/> is drawn.</summary>
+        internal static float BeltDrawT(float progress) => Mathf.Clamp01(progress);
+
+        private readonly List<BeltTick.Transfer> _transfers = new();
+
+        // Runs after the intakes and before the outflows, as the tick does. Each transfer mirrors the tick's Add at the
+        // next tile's rear and RemoveAt(0) here: the item's own visual goes with it, and the visuals behind it move up a
+        // slot, so every visual stays on its item for the whole trip instead of being swapped at each tile edge.
+        private void ProcessTransfers()
+        {
+            if (BeltTransferLog.Count == 0) return;
+            BeltTransferLog.Drain(_transfers);
+            for (int i = 0; i < _transfers.Count; i++)
+            {
+                var tr = _transfers[i];
+                var (go, shownId) = TakeFront(_itemSpheres, _itemSpriteIds, tr.From);
+                if (go == null) continue;
+                // Not the item that moved (a missed log line): let the slot pass give it a fresh visual instead.
+                if (shownId != tr.ItemID || _itemSpheres.ContainsKey((tr.To, tr.ToIndex)))
+                {
+                    ReleaseItemVisual(shownId, go);
+                    continue;
+                }
+                _itemSpheres[(tr.To, tr.ToIndex)]   = go;
+                _itemSpriteIds[(tr.To, tr.ToIndex)] = shownId;
+            }
+            _transfers.Clear();
+        }
+
+        /// <summary>
+        /// Takes the front slot (index 0) of <paramref name="from"/> out of both maps and moves the slots behind it up one,
+        /// as the tick's RemoveAt(0) moved the items. Returns what was in that slot (null, -1 when nothing was shown),
+        /// for the caller to put on the item's new tile.
+        /// </summary>
+        internal static (T value, int id) TakeFront<T>(Dictionary<(Entity, int), T> visuals, Dictionary<(Entity, int), int> ids,
+                                                      Entity from) where T : class
+        {
+            visuals.Remove((from, 0), out var value);
+            int id = ids.Remove((from, 0), out int shown) ? shown : -1;
+            ShiftSlotsDown(visuals, from, 0);
+            ShiftSlotsDown(ids, from, 0);
+            return (value, id);
+        }
+
+        private readonly List<BeltTick.Emission> _outflows = new();
+
+        // Runs after the intakes (the tick takes items before it adds any) and before the slot pass. Each emission
+        // mirrors the tick's Add/Insert: the visuals from its slot on move up one, so a bank drop mid-stream doesn't
+        // make the items behind it swap looks; the new item gets its own visual, which grows out of the building.
+        private void ProcessOutflows()
+        {
+            if (BeltOutflowLog.Count == 0) return;
+            BeltOutflowLog.Drain(_outflows);
+            var animator = ItemIntakeAnimator.Instance;
+            for (int i = 0; i < _outflows.Count; i++)
+            {
+                var em   = _outflows[i];
+                var slot = (em.Segment, em.Index);
+                ShiftSlotsUp(_itemSpheres, em.Segment, em.Index);
+                ShiftSlotsUp(_itemSpriteIds, em.Segment, em.Index);
+                if (animator == null) continue;   // the slot pass gives it a plain visual
+
+                var go = AcquireItemVisual(em.ItemID);
+                if (go == null) continue;
+                _itemSpheres[slot]   = go;
+                _itemSpriteIds[slot] = em.ItemID;
+                animator.LaunchOut(this, go, em);
+            }
+            _outflows.Clear();
+        }
+
+        /// <summary>
+        /// Before an item is inserted at <paramref name="index"/> in <paramref name="segment"/>'s buffer, moves the keys
+        /// of that slot and the slots behind it up by one, as Insert moves the items, leaving <paramref name="index"/> free.
+        /// </summary>
+        internal static void ShiftSlotsUp<T>(Dictionary<(Entity, int), T> map, Entity segment, int index)
+        {
+            int end = index;
+            while (map.ContainsKey((segment, end))) end++;
+            for (int k = end - 1; k >= index; k--)
+            {
+                map[(segment, k + 1)] = map[(segment, k)];
+                map.Remove((segment, k));
+            }
+        }
+
+        /// <summary>
+        /// After the item at <paramref name="removedIndex"/> left <paramref name="segment"/>'s buffer, moves the keys of
+        /// the slots behind it down by one, as RemoveAt moved the items. Slots are contiguous (the visual pass fills
+        /// every index), so it stops at the first gap.
+        /// </summary>
+        internal static void ShiftSlotsDown<T>(Dictionary<(Entity, int), T> map, Entity segment, int removedIndex)
+        {
+            for (int k = removedIndex + 1; map.Remove((segment, k), out var value); k++)
+                map[(segment, k - 1)] = value;
+        }
+
+        /// <summary>The size <paramref name="go"/> is drawn at on a belt (before stream-stack scaling).</summary>
+        internal Vector3 BaseScaleOf(GameObject go) =>
+            go != null && _baseScale.TryGetValue(go, out var s) ? s : (go != null ? go.transform.localScale : Vector3.one);
+
+        /// <summary>Returns an item visual that played an intake: its belt size back, then into the pool.</summary>
+        internal void ReleaseIntakeVisual(int itemId, GameObject go)
+        {
+            if (go == null) return;
+            go.transform.localScale = BaseScaleOf(go);
+            BeltItemVisuals.SetStackAura(go, 1, go.transform.localScale.x);
+            ReleaseItemVisual(itemId, go);
+        }
+
+        /// <summary>The parent every item visual is drawn under (the grid).</summary>
+        internal Transform ItemParent => gridRenderer != null ? gridRenderer.transform : transform;
+
+        internal float CellSize => gridRenderer != null ? gridRenderer.CellSize : 1f;
 
         /// <summary>Advances the global <c>_BeltPhase</c> at the current conveyor speed (see <see cref="BeltPhaseId"/>).</summary>
         private void UpdateBeltPhase()
@@ -381,26 +601,48 @@ namespace MobileIdleBuilder
             }
 
             var so = ItemDatabase.Instance != null ? ItemDatabase.Instance.Get(itemId) : null;
+            GameObject visual;
             var particle = so != null ? BeltItemVisuals.TryCreate(so, gridRenderer.transform) : null;
             if (particle != null)
             {
                 _particleFacing[itemId] = BeltItemVisuals.FacingOf(so);
-                return particle;
+                visual = particle;
             }
-            var icon = so != null ? so.icon : null;
-            return (icon != null && icon.texture != null)
-                ? CreateItemTile(gridRenderer.transform, icon.texture)
-                : CreateItemSphere(gridRenderer.transform, itemId);
+            else
+            {
+                var icon = so != null ? so.icon : null;
+                visual = (icon != null && icon.texture != null)
+                    ? CreateItemTile(gridRenderer.transform, icon.texture)
+                    : CreateItemSphere(gridRenderer.transform, itemId);
+            }
+            if (ColorBlindPalette.Enabled && so != null)
+            {
+                var label = ItemLabels.AttachBelt(visual, so.symbol);
+                if (label != null) _labels[visual] = label;
+            }
+            return RememberBaseScale(visual);
+        }
+
+        /// <summary>
+        /// Records <paramref name="visual"/>'s belt size the moment it is made. It must come before anything changes the
+        /// scale: an item dropped by a building is zeroed at once to grow out of it (<see cref="ItemIntakeAnimator.LaunchOut"/>),
+        /// and a size read after that was 0, so the visual stayed invisible on the belt and every time the pool reused it.
+        /// </summary>
+        internal GameObject RememberBaseScale(GameObject visual)
+        {
+            if (visual != null && !_baseScale.ContainsKey(visual)) _baseScale[visual] = visual.transform.localScale;
+            return visual;
         }
 
         /// <summary>Hides <paramref name="go"/> in the pool for <paramref name="itemId"/> (destroyed when the pool is full).</summary>
         internal void ReleaseItemVisual(int itemId, GameObject go)
         {
             if (go == null) return;
-            if (itemId < 0) { _baseScale.Remove(go); Destroy(go); return; }
+            ItemIntakeAnimator.Instance?.ForgetOut(go);   // gone before it finished growing out
+            if (itemId < 0) { _baseScale.Remove(go); _labels.Remove(go); Destroy(go); return; }
             if (!_itemPool.TryGetValue(itemId, out var stack))
                 _itemPool[itemId] = stack = new Stack<GameObject>();
-            if (stack.Count >= MaxPooledPerItem) { _baseScale.Remove(go); Destroy(go); return; }
+            if (stack.Count >= MaxPooledPerItem) { _baseScale.Remove(go); _labels.Remove(go); Destroy(go); return; }
             go.SetActive(false);
             stack.Push(go);
         }
@@ -456,9 +698,11 @@ namespace MobileIdleBuilder
             _splitMasks.Clear();
             _rampUps.Clear();
             _rampDowns.Clear();
+            _segmentCells.Clear();
             for (int i = 0; i < entities.Length; i++)
             {
                 var seg = em.GetComponentData<ConveyorSegmentData>(entities[i]);
+                _segmentCells.Add((seg.Cell.x, seg.Cell.y));
                 if (em.HasComponent<BeltSplit>(entities[i]))
                     _splitMasks[(seg.Cell.x, seg.Cell.y)] = em.GetComponentData<BeltSplit>(entities[i]).Mask;
                 if (em.HasComponent<BeltBridge>(entities[i]))
@@ -495,12 +739,17 @@ namespace MobileIdleBuilder
                 var inbound = ComputeInboundEdges(seg.Cell, exitMap, _splitMasks, _inbound);   // read by Build, not kept
                 // A second Spring (or a Storage) pouring into a stream tile joins it: draw the junction, so the water
                 // visibly flows in from that side too. One source alone is just where the stream starts.
-                if (em.HasComponent<StreamSegment>(entities[i]) && _sourceSides.TryGetValue(cell, out var sources))
+                // A belt running past a building's output takes its items too (#206): its arm reaches the building.
+                if (_sourceSides.TryGetValue(cell, out int sources))
                 {
-                    bool addedEntry = false;
-                    if (inbound.Count == 0) { inbound.Add(OppositeDir(seg.EntryDir)); addedEntry = true; }
-                    foreach (int d in sources) if (!inbound.Contains(d)) inbound.Add(d);
-                    if (addedEntry && inbound.Count < 2) inbound.Clear();
+                    if (em.HasComponent<StreamSegment>(entities[i]))
+                    {
+                        bool addedEntry = false;
+                        if (inbound.Count == 0) { inbound.Add(OppositeDir(seg.EntryDir)); addedEntry = true; }
+                        AddArms(inbound, sources);
+                        if (addedEntry && inbound.Count < 2) inbound.Clear();
+                    }
+                    else if (TakesFromBuildingsAlongside(seg)) AddArms(inbound, sources);
                 }
                 // Overpass ramps: a belt under the span never joins one, and a ramp down is fed from the span side.
                 if (_rampUps.TryGetValue(cell, out var ru)) inbound.Remove(ru.dir);
@@ -521,12 +770,13 @@ namespace MobileIdleBuilder
                 {
                     var go = SpawnBeltTrack(seg.Cell.x, seg.Cell.y, seg.EntryDir, exitDir, inbound, cs);
                     if (_rampUps.TryGetValue(cell, out var up)) BuildOverpass(go, up.dir, up.len, cs);
-                    else if (_rampDowns.TryGetValue(cell, out int downDir)) LiftFlow(go, downDir, cs, false);
+                    else if (_rampDowns.TryGetValue(cell, out int downDir)) LiftFlow(go, false, OppositeDir(downDir));
                     _spawnedBelts[cell] = go;
                 }
             }
 
             entities.Dispose();
+            SpawnStorageWater(em, cs);
         }
 
         /// <summary>
@@ -534,8 +784,8 @@ namespace MobileIdleBuilder
         /// (<see cref="TailDeliveryLog"/>), falling back to the TryPickInput ranking before its first
         /// delivery. <paramref name="feeds"/> / <paramref name="sinks"/> are scratch arrays.
         /// </summary>
-        private static int DrawnExit(ConveyorSegmentData seg, Dictionary<(int, int, int), bool> inputPorts,
-                                     bool[] feeds, bool[] sinks)
+        internal static int DrawnExit(ConveyorSegmentData seg, Dictionary<(int, int, int), bool> inputPorts,
+                                      bool[] feeds, bool[] sinks)
         {
             if (seg.NextSegment != Entity.Null) return seg.ExitDir;
             for (int d = 0; d < 4; d++)
@@ -583,39 +833,61 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>
-        /// Every building input port as (cell x, cell y, facing) -> whether its building is an entropy
-        /// sink. A tail at cell C feeds direction d when (C + d, d) is a key, the same test as
-        /// ConveyorSystem.HasMatchingPort; the sink flag feeds TailInputPriority (Demon last).
-        /// Returns the reused <c>_inputPorts</c> map, refilled on each call.
+        /// True for a belt that also takes items from a building whose output faces it: the same rule as
+        /// ConveyorSystem's merge cells. A head starts at its building, and a belt that ends here takes nothing.
         /// </summary>
-        /// <summary>Fills <see cref="_sourceSides"/>: for each tile a Spring or Storage output faces, the side it comes from.</summary>
+        internal static bool TakesFromBuildingsAlongside(in ConveyorSegmentData seg) =>
+            !seg.IsChainHead && seg.NextSegment != Entity.Null;
+
+        /// <summary>Adds each side in <paramref name="sideMask"/> that <paramref name="inbound"/> doesn't have yet.</summary>
+        internal static void AddArms(List<int> inbound, int sideMask)
+        {
+            for (int d = 0; d < 4; d++)
+                if ((sideMask & (1 << d)) != 0 && !inbound.Contains(d)) inbound.Add(d);
+        }
+
+        /// <summary>Fills <see cref="_sourceSides"/>: for each tile a building's output faces, the sides it comes from.</summary>
         private void CollectSourceSides(EntityManager em)
         {
-            foreach (var list in _sourceSides.Values) list.Clear();
             _sourceSides.Clear();
+            bool streams = IsStreamWorld();
             using var q = em.CreateEntityQuery(ComponentType.ReadOnly<PlacedPortData>(), ComponentType.ReadOnly<BuildingData>());
             using var buildings = q.ToEntityArray(Allocator.Temp);
             foreach (var b in buildings)
             {
-                if (!em.HasComponent<StreamSource>(b) && !em.HasComponent<StorageTag>(b)) continue;
+                if (streams && !em.HasComponent<StreamSource>(b) && !em.HasComponent<StorageTag>(b)) continue;
                 var ports = em.GetBuffer<PlacedPortData>(b, isReadOnly: true);
                 for (int k = 0; k < ports.Length; k++)
                 {
                     if (ports[k].PortType != (int)PortType.Output) continue;
                     var into = Adjacent(new int2(ports[k].CellX, ports[k].CellY), ports[k].Facing);
-                    if (!_sourceSides.TryGetValue((into.x, into.y), out var sides))
-                        _sourceSides[(into.x, into.y)] = sides = new List<int>(2);
-                    sides.Add(OppositeDir(ports[k].Facing));
+                    _sourceSides.TryGetValue((into.x, into.y), out int sides);
+                    _sourceSides[(into.x, into.y)] = sides | (1 << OppositeDir(ports[k].Facing));
                 }
             }
         }
 
+        /// <summary>
+        /// Every building input port as (cell x, cell y, facing) -> whether its building is an entropy
+        /// sink. A tail at cell C feeds direction d when (C + d, d) is a key, the same test as
+        /// ConveyorSystem.HasMatchingPort; the sink flag feeds TailInputPriority (Demon last).
+        /// Returns the reused <c>_inputPorts</c> map, refilled on each call.
+        /// </summary>
         private Dictionary<(int, int, int), bool> CollectInputPorts(EntityManager em)
         {
-            var map = _inputPorts;
+            FillInputPorts(em, _portQuery, _inputPorts);
+            return _inputPorts;
+        }
+
+        /// <summary>
+        /// Fills <paramref name="map"/> with every building input port, as <see cref="CollectInputPorts"/> describes.
+        /// Shared with <see cref="EntropySinkStructure"/>, which draws a Demon feed only where a tail is drawn into it.
+        /// </summary>
+        internal static void FillInputPorts(EntityManager em, EntityQuery portQuery, Dictionary<(int, int, int), bool> map)
+        {
             map.Clear();
-            if (_portQuery.IsEmpty) return map;
-            var buildings = _portQuery.ToEntityArray(Allocator.Temp);
+            if (portQuery.IsEmpty) return;
+            var buildings = portQuery.ToEntityArray(Allocator.Temp);
             for (int b = 0; b < buildings.Length; b++)
             {
                 bool isSink = em.HasComponent<EntropySinkTag>(buildings[b]);
@@ -625,7 +897,6 @@ namespace MobileIdleBuilder
                         map[(ports[p].CellX, ports[p].CellY, ports[p].Facing)] = isSink;
             }
             buildings.Dispose();
-            return map;
         }
 
         /// <summary>Destroys all belt ribbons and rebuilds them from current ECS data. Call after any
@@ -634,6 +905,8 @@ namespace MobileIdleBuilder
         {
             foreach (var go in _spawnedBelts.Values) DestroyBelt(go);
             _spawnedBelts.Clear();
+            foreach (var go in _storageWater.Values) DestroyBelt(go);
+            _storageWater.Clear();
             _tailVisualExit.Clear();
             Refresh();
             RefreshGapMarkers();
@@ -771,17 +1044,17 @@ namespace MobileIdleBuilder
         // ----------------------------------------------------------------
 
         // Lifts a ramp tile's ribbon (spawned by SpawnBeltTrack) toward the deck.
-        private static void LiftFlow(GameObject beltRoot, int spanDir, float cs, bool rampUp)
+        private static void LiftFlow(GameObject beltRoot, bool rampUp, int spanEdge = -1)
         {
             var mf = beltRoot.transform.Find("Flow")?.GetComponent<MeshFilter>();
-            if (mf != null && mf.sharedMesh != null) ConveyorFlowMeshBuilder.LiftRamp(mf.sharedMesh, spanDir, cs, rampUp);
+            if (mf != null && mf.sharedMesh != null) ConveyorFlowMeshBuilder.LiftRamp(mf.sharedMesh, rampUp, spanEdge);
         }
 
         // The whole overpass hangs off its ramp-up tile: the ramp, a raised belt over each tile crossed, and a girder
         // along each side of the deck. Removing the ramp-up's visual removes all of it.
         private void BuildOverpass(GameObject rampUpRoot, int spanDir, int len, float cs)
         {
-            LiftFlow(rampUpRoot, spanDir, cs, true);
+            LiftFlow(rampUpRoot, true);
             Vector3 along = ConveyorFlowMeshBuilder.Dir(spanDir);
             float   deckY = ConveyorFlowMeshBuilder.FlowY + OverpassRules.DeckHeight;
             for (int k = 1; k < len; k++)
@@ -828,19 +1101,58 @@ namespace MobileIdleBuilder
         }
 
         // A belt split's tile: the fork mesh in the belts' own material.
-        private GameObject SpawnFork(int x, int y, int inEdgeDir, List<int> exits, float cs)
+        private GameObject SpawnFork(int x, int y, int inEdgeDir, List<int> exits, float cs, Material material = null,
+                                     string name = "BeltSplit")
         {
-            var root = new GameObject($"BeltSplit_{x}_{y}");
+            var root = new GameObject($"{name}_{x}_{y}");
             root.transform.SetParent(gridRenderer.transform, worldPositionStays: false);
             root.transform.localPosition = new Vector3(x * cs, 0f, y * cs);
             var flow = new GameObject("Flow", typeof(MeshFilter), typeof(MeshRenderer));
             flow.transform.SetParent(root.transform, worldPositionStays: false);
             flow.GetComponent<MeshFilter>().sharedMesh = ConveyorFlowMeshBuilder.BuildFork(cs, inEdgeDir, exits);
             var mr = flow.GetComponent<MeshRenderer>();
-            mr.sharedMaterial    = GetFlowMaterial();
+            mr.sharedMaterial    = material != null ? material : GetFlowMaterial();
             mr.shadowCastingMode = ShadowCastingMode.Off;
             mr.receiveShadows    = false;
             return root;
+        }
+
+        /// <summary>
+        /// Stream worlds: the water under each Storage tile, so the river runs on through the building instead
+        /// of stopping at one edge and starting again at the other. Purely visual. The channel comes in at the
+        /// input and leaves straight on; a side outlet is drawn only once a stream leaves it (the loop).
+        /// </summary>
+        private void SpawnStorageWater(EntityManager em, float cs)
+        {
+            if (!IsStreamWorld()) return;
+            using var q = em.CreateEntityQuery(ComponentType.ReadOnly<StorageTag>(), ComponentType.ReadOnly<PlacedPortData>());
+            using var storages = q.ToEntityArray(Allocator.Temp);
+            foreach (var s in storages)
+            {
+                var ports = em.GetBuffer<PlacedPortData>(s, isReadOnly: true);
+                int inIdx = -1;
+                for (int k = 0; k < ports.Length; k++)
+                    if (ports[k].PortType == (int)PortType.Input) { inIdx = k; break; }
+                if (inIdx < 0) continue;
+
+                var cell = (ports[inIdx].CellX, ports[inIdx].CellY);
+                if (_storageWater.ContainsKey(cell)) continue;
+                int travel = ports[inIdx].Facing;
+
+                _forkExits.Clear();
+                for (int k = 0; k < ports.Length; k++)
+                {
+                    if (ports[k].PortType != (int)PortType.Output) continue;
+                    if (ports[k].CellX != cell.Item1 || ports[k].CellY != cell.Item2) continue;
+                    int d  = ports[k].Facing;
+                    var nb = Adjacent(new int2(cell.Item1, cell.Item2), d);
+                    if ((d == travel || _segmentCells.Contains((nb.x, nb.y))) && !_forkExits.Contains(d))
+                        _forkExits.Add(d);
+                }
+                if (_forkExits.Count == 0) _forkExits.Add(travel);
+                _storageWater[cell] = SpawnFork(cell.Item1, cell.Item2, OppositeDir(travel), _forkExits, cs,
+                                                GetStreamMaterial(), "StorageWater");
+            }
         }
 
         // ----------------------------------------------------------------

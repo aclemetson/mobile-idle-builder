@@ -59,6 +59,7 @@ namespace MobileIdleBuilder
 
         private EntityManager _em;
         private EntityQuery _progressQuery;
+        private EntityQuery _moneyQuery;   // crew world money (C2b)
 
         protected override void Awake()
         {
@@ -78,6 +79,7 @@ namespace MobileIdleBuilder
             {
                 _em = world.EntityManager;
                 _progressQuery = _em.CreateEntityQuery(ComponentType.ReadWrite<PlayerProgressData>());
+                _moneyQuery    = MoneyWallet.CreateQuery(_em);
                 _effectsQuery  = _em.CreateEntityQuery(ComponentType.ReadWrite<ResearchEffects>());
                 _effectsReady  = true;
             }
@@ -156,6 +158,14 @@ namespace MobileIdleBuilder
         public string ShopGateText(ResearchSO research) =>
             WallGate.LockText(research, ShopLevel,
                 id => System.Array.Find(PersistentUpgradeService.All, u => u.id == id)?.displayName ?? id);
+
+        /// <summary>False while <paramref name="research"/>'s pack is not yet delivered to the Demon (lattice L5).</summary>
+        public bool DeliveriesMet(ResearchSO research) =>
+            ResearchDeliveries.IsDone(SaveManager.Instance?.Current, research);
+
+        /// <summary>"Deliver to the Demon: Lithium 3/20, ..." while the pack is missing, else null.</summary>
+        public string DeliveryText(ResearchSO research) =>
+            ResearchDeliveries.LockText(SaveManager.Instance?.Current, research);
 
         static int ShopLevel(string id) => PersistentUpgradeService.Instance?.GetLevel(id) ?? 0;
 
@@ -302,10 +312,41 @@ namespace MobileIdleBuilder
         /// </summary>
         public bool CanPurchase(ResearchSO research)
         {
+            if (!IsReachable(research)) return false;
+
+            // Tutorial: while collection is paused only the tutorial's next research can be bought, and a
+            // player already stuck on it gets it for what they hold (TutorialResearchPolicy).
+            if (!TutorialResearchPolicy.CanBuy(research.id, IsUnlocked)) return false;
+
+            // The crew world's research is bought with money (C2b): same prerequisites, other wallet.
+            if (PaysMoney(research)) return MoneyBalance >= EffectiveMoneyCost(research);
+
+            long currentEntropy = GetCurrentEntropy();
+            long cost           = EffectiveCost(research);
+            return currentEntropy >= cost || TutorialResearchPolicy.IsRescue(research.id, currentEntropy, cost);
+        }
+
+        /// <summary>The cheapest research that only its price still stands in front of, or null (telemetry: what the player saves for).</summary>
+        public ResearchSO NextGoal()
+        {
+            ResearchSO best = null;
+            if (_allResearch == null) return null;
+            foreach (var r in _allResearch)
+                if (r != null && !PaysMoney(r) && IsReachable(r) && (best == null || EffectiveCost(r) < EffectiveCost(best))) best = r;
+            return best;
+        }
+
+        /// <summary>How many labs are working.</summary>
+        public int ActiveCount => _active.Count;
+
+        /// <summary>Everything but the price: not done or running, and its world, shop levels, deliveries and prerequisites are met.</summary>
+        private bool IsReachable(ResearchSO research)
+        {
             if (research == null) return false;
             if (IsUnlocked(research.id) || IsActive(research.id)) return false;
             if (!WorldOpen(research)) return false;
             if (!ShopGateMet(research)) return false;
+            if (!DeliveriesMet(research)) return false;
 
             if (research.prerequisites != null)
             {
@@ -315,14 +356,7 @@ namespace MobileIdleBuilder
                         return false;
                 }
             }
-
-            // Tutorial: while collection is paused only the tutorial's next research can be bought, and a
-            // player already stuck on it gets it for what they hold (TutorialResearchPolicy).
-            if (!TutorialResearchPolicy.CanBuy(research.id, IsUnlocked)) return false;
-
-            long currentEntropy = GetCurrentEntropy();
-            long cost           = EffectiveCost(research);
-            return currentEntropy >= cost || TutorialResearchPolicy.IsRescue(research.id, currentEntropy, cost);
+            return true;
         }
 
         /// <summary>
@@ -335,6 +369,44 @@ namespace MobileIdleBuilder
             float global  = PersistentUpgradeService.Instance?.GetEffect(UpgradeEffectType.GlobalResearchDiscount) ?? 0f;
             return ResearchCost.Effective(research.costBaseCurrency, global);
         }
+
+        /// <summary>True for research of the crew world (its tab or its required world): bought with money, always.</summary>
+        public static bool IsCrewResearch(ResearchSO research) =>
+            research != null && (WorldGate.IsCrewWorld(research.world) || WorldGate.IsCrewWorld(research.requiredWorld));
+
+        /// <summary>
+        /// True when buying <paramref name="research"/> costs money: crew research only, wherever it is bought. The
+        /// currency follows the research's world, not the live one: other worlds' research stays on entropy even while
+        /// the crew world is live (pricing it at cost / crew_money_scale made it nearly free).
+        /// </summary>
+        public bool PaysMoney(ResearchSO research) => IsCrewResearch(research);
+
+        /// <summary>True while the crew world is the live world.</summary>
+        public bool CrewLive => _effectsReady && MoneyWallet.IsLive(_moneyQuery);
+
+        /// <summary>$ held (0 before ECS is up).</summary>
+        public double MoneyBalance => _effectsReady ? MoneyWallet.Balance(_moneyQuery) : 0d;
+
+        /// <summary>
+        /// The research's price in $: its <c>moneyCost</c> (cost / crew_money_scale, scripts/crew_money.py), less the
+        /// Memory Resonance discount as for entropy.
+        /// </summary>
+        public long EffectiveMoneyCost(ResearchSO research)
+        {
+            if (research == null) return 0;
+            float global = PersistentUpgradeService.Instance?.GetEffect(UpgradeEffectType.GlobalResearchDiscount) ?? 0f;
+            // moneyCost is the price as given (scripts/crew_money.py); 0 = free (Ore Prospecting: the sim starts with it).
+            return ResearchCost.Effective(System.Math.Max(0L, research.moneyCost), global);
+        }
+
+        /// <summary>The price to show on a card or tree node: "$12k" for money, "◈ 12k" for entropy.</summary>
+        public string CostText(ResearchSO research) =>
+            PaysMoney(research) ? MoneyFormat.Format(EffectiveMoneyCost(research))
+                                : "◈ " + HudText.ShortNumber(EffectiveCost(research));
+
+        /// <summary>True when the player holds the price in the currency <see cref="PaysMoney"/> picks (greyed-button check).</summary>
+        public bool CanAffordCost(ResearchSO research) =>
+            PaysMoney(research) ? MoneyBalance >= EffectiveMoneyCost(research) : GetCurrentEntropy() >= EffectiveCost(research);
 
         /// <summary>Research Overdrive's largest timer cut: 15 levels of 5% (#641; was -50% at 10 levels).</summary>
         public const float MaxTimerCut = 0.75f;
@@ -367,14 +439,27 @@ namespace MobileIdleBuilder
         {
             if (research == null || LabsFull || !CanPurchase(research)) return;
 
+            bool paidMoney = PaysMoney(research);
+            long held = paidMoney ? (long)MoneyBalance : GetCurrentEntropy();
+            long paid = paidMoney ? EffectiveMoneyCost(research) : EffectiveCost(research);
+
             // Check-and-spend in one step; CanPurchase already confirmed the balance.
-            long cost = EffectiveCost(research);
-            if (TutorialResearchPolicy.IsRescue(research.id, GetCurrentEntropy(), cost))
-                cost = EntropyWallet.SpendUpTo(_progressQuery, cost, research.costBaseCurrency);
-            else if (!EntropyWallet.TrySpend(_progressQuery, cost, research.costBaseCurrency)) return;
-            AchievementService.Instance?.NotifyEntropySpent(cost);
+            if (paidMoney)
+            {
+                // Crew world: money through the one spend helper (C2b). No entropy achievement tick for dollars.
+                if (!MoneyWallet.Spend(_progressQuery, _moneyQuery, EffectiveCost(research), research.costBaseCurrency,
+                                       EffectiveMoneyCost(research), forceMoney: true)) return;
+            }
+            else
+            {
+                if (TutorialResearchPolicy.IsRescue(research.id, held, paid))
+                    paid = EntropyWallet.SpendUpTo(_progressQuery, paid, research.costBaseCurrency);
+                else if (!EntropyWallet.TrySpend(_progressQuery, paid, research.costBaseCurrency)) return;
+                AchievementService.Instance?.NotifyEntropySpent(paid);
+            }
 
             int effective = EffectiveDurationSeconds(research);
+            TelemetryService.Instance?.RecordResearchStarted(research.id, paid, held, effective, paidMoney);
             if (effective <= 0)
             {
                 CompleteResearch(research);
@@ -389,6 +474,7 @@ namespace MobileIdleBuilder
             }
 
             GameLogger.Info($"[ResearchService] Started: {research.displayName} ({effective}s)");
+            Sfx.Play(SfxId.ResearchStart);
             OnResearchStarted?.Invoke(research);
         }
 
@@ -438,6 +524,7 @@ namespace MobileIdleBuilder
                     var s = SaveManager.Instance?.Current;
                     if (s == null) return false;
                     s.paidCurrency -= price;
+                    TelemetryService.Instance?.RecordCrystals(-price, "research_skip", research.id, s.paidCurrency);
                     GameLogger.Info($"[ResearchService] Skipped {research.displayName} for {price}◆ (server)");
                     CompleteResearch(research);
                     return true;
@@ -446,6 +533,7 @@ namespace MobileIdleBuilder
             }
 
             save.paidCurrency -= cost;
+            TelemetryService.Instance?.RecordCrystals(-cost, "research_skip", target.id, save.paidCurrency);
             GameLogger.Info($"[ResearchService] Skipped {target.displayName} for {cost}◆");
             CompleteResearch(target); // clears the timer and saves
             return true;
@@ -475,12 +563,15 @@ namespace MobileIdleBuilder
             _effectsDirty = true;
 
             // Mark any JSON recipes gated behind this research as "known" (persists across prestige)
-            MarkGatedRecipesKnown(research.id);
+            int discovered = MarkGatedRecipesKnown(research.id);
 
             GameLogger.Info($"[ResearchService] Completed: {research.displayName}");
+            Sfx.Play(CompletionSound(BuildAreaRules.Grows(research), discovered));
             OnResearchUnlocked?.Invoke(research);
 
             AchievementService.Instance?.NotifyResearchCompleted(research.id);
+            foreach (var wall in WallGate.ReachedBy(research, _allResearch, IsUnlocked, WorldOpen, ShopLevel))
+                TelemetryService.Instance?.RecordWallReached(wall.id);
 
             // Research is the only thing that unlocks codex entries (it is what marks recipes
             // known, just above), so this is the one place the total can change. NotifyCodexUnlocked
@@ -489,13 +580,26 @@ namespace MobileIdleBuilder
             AchievementService.Instance?.NotifyCodexUnlocked(RecipeKnowledgeService.CountCodexEntries());
         }
 
-        private static void MarkGatedRecipesKnown(string researchId)
+        /// <summary>Marks the research's recipes known; returns how many were new to the player (not from an earlier run).</summary>
+        private static int MarkGatedRecipesKnown(string researchId)
         {
             var knowledge = RecipeKnowledgeService.Instance;
-            if (knowledge == null || RecipeDatabase.Instance?.Recipes == null) return;
+            if (knowledge == null || RecipeDatabase.Instance?.Recipes == null) return 0;
+            int discovered = 0;
             foreach (var id in RecipesGatedBy(RecipeDatabase.Instance.Recipes, researchId))
+            {
+                if (!knowledge.IsKnown(id)) discovered++;
                 knowledge.MarkKnown(id);
+            }
+            return discovered;
         }
+
+        /// <summary>
+        /// The research-complete sound: Grid Expansion opens the map, research that teaches a recipe the player
+        /// never had is a discovery (the reveal sting), anything else the discovery chime. Pure.
+        /// </summary>
+        internal static SfxId CompletionSound(bool growsArea, int recipesDiscovered) =>
+            growsArea ? SfxId.Expand : recipesDiscovered > 0 ? SfxId.Discover : SfxId.ResearchDone;
 
         /// <summary>Ids of the JSON recipes that <paramref name="researchId"/> unlocks.</summary>
         internal static IEnumerable<string> RecipesGatedBy(IEnumerable<RecipeJson> recipes, string researchId)
@@ -632,7 +736,7 @@ namespace MobileIdleBuilder
             { "fissile_extraction",           "heavy_elements" },
             // Phase 2: Organic Chemistry became Hydrocarbons (and Alcohols and Acids after it).
             { "organic_chemistry",            "hydrocarbons" },
-            // Phase 3: Biology's precursors are the life chemicals; metals and materials moved to Metallurgy.
+            // Phase 3: Biology's precursors are the life chemicals; metals and materials moved to Engineering.
             { "biochem_precursors",           "energy_currency" },
             { "reaction_engineering",         "ore_prospecting" },
             { "advanced_molecules",           "roasting" },

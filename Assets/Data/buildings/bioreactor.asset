@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Bioreactor
   description: Grows organs into animals, from the first worm to whole ecosystems
     and early humans.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: e2abe55c120f1fe488c8816f149024df, type: 3}
   prefab: {fileID: 0}
   buildingId: 23
   tier: 3
@@ -56,13 +56,18 @@ MonoBehaviour:
   recipeModeLabels: []
   recipeModePrefixes: []
   footprint: {x: 1, y: 1}
-  structureKind: 4
+  structureKind: 29
   ports: []
   placementRule: 0
   compatibleAdjacentCategories: 
   compatibleFields: []
+  fieldLayout: []
   world: world_biology
   entropyCost: 100000000
+  moneyCost: 0
+  crewRole: 
+  baseOnly: 0
+  onePerWorld: 0
   baseMaxOutputItems: 20
   baseMaxInputItemsPerSlot: 30
   upgradeLevels:
@@ -80,7 +85,7 @@ MonoBehaviour:
     outputEV: 0
     influenceRadiusTiles: 0
     linkRadiusTiles: 0
-    costBaseCurrency: -1094967296
+    costBaseCurrency: 3200000000
     costPrestigeCurrency: 0
   - level: 4
     outputRate: 8
@@ -88,7 +93,7 @@ MonoBehaviour:
     outputEV: 0
     influenceRadiusTiles: 0
     linkRadiusTiles: 0
-    costBaseCurrency: -84901888
+    costBaseCurrency: 12800000000
     costPrestigeCurrency: 0
   storageUpgradeLevels:
   - level: 2
@@ -97,11 +102,11 @@ MonoBehaviour:
     costPrestigeCurrency: 0
   - level: 3
     maxOutputItems: 750
-    costBaseCurrency: -2054967296
+    costBaseCurrency: 2240000000
     costPrestigeCurrency: 0
   - level: 4
     maxOutputItems: 4000
-    costBaseCurrency: 370065408
+    costBaseCurrency: 8960000000
     costPrestigeCurrency: 0
   inputUpgradeLevels:
   - level: 2
@@ -110,12 +115,15 @@ MonoBehaviour:
     costPrestigeCurrency: 0
   - level: 3
     maxInputItems: 400
-    costBaseCurrency: -2054967296
+    costBaseCurrency: 2240000000
     costPrestigeCurrency: 0
   - level: 4
     maxInputItems: 1500
-    costBaseCurrency: 370065408
+    costBaseCurrency: 8960000000
     costPrestigeCurrency: 0
+  stackCap: 0
+  stackEffect: 0
+  stackEfficiencyLevels: []
   hasSpecialUpgrade: 0
   specialUpgrade: {fileID: 0}
   requiredResearch: {fileID: 11400000, guid: 64cf24db251a66f4e8e0747f3e455336, type: 2}

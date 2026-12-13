@@ -20,6 +20,7 @@ import json
 import os
 import sys
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -108,7 +109,20 @@ def find_build(app_id, version, build):
         time.sleep(POLL_SECONDS)
 
 
+# App Store Connect refuses some symbols in What to Test ("Text for whatsNew contains invalid characters:'[✦]'",
+# HTTP 409, 2026-12-11). The game's currency glyphs are spelled out; any other symbol (Unicode "So", e.g. dingbats and
+# emoji) is dropped, so a note written for Play or Discord never blocks the TestFlight groups step.
+GLYPH_WORDS = {"✦": "prestige currency", "◆": "crystals"}
+
+
+def app_store_text(text):
+    for glyph, word in GLYPH_WORDS.items():
+        text = text.replace(glyph, word)
+    return "".join(c for c in text if unicodedata.category(c) != "So")
+
+
 def set_what_to_test(build_id, text):
+    text = app_store_text(text)
     locs = call("GET", f"/builds/{build_id}/betaBuildLocalizations")["data"]
     mine = next((l for l in locs if l["attributes"].get("locale") == LOCALE), None)
     if mine:

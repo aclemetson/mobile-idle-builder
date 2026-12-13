@@ -157,6 +157,60 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(2, ts.CurrentStepIndex, "resumes where it was; the chapter was played");
         }
 
+        // ── A chapter that needs a building (2026-12-08: Water Cycle replayed on an empty post-prestige site) ─
+
+        const int SpringId = 77;
+
+        static SaveData FinishedSaveWithBuildings(params int[] buildingIds)
+        {
+            var save = new SaveData();
+            var slot = TutorialFlows.Slot(save, "world_chemistry", create: true);
+            slot.done = true;
+            slot.currentStepId = "w3";
+            slot.chapters = null;
+            var grid = GridSaveService.EnsureActiveGrid(save);
+            foreach (int id in buildingIds)
+                grid.buildings.Add(new BuildingSaveData { buildingId = id, position = new[] { 0, 0 } });
+            return save;
+        }
+
+        [Test]
+        public void ChapterNeedingABuilding_WaitsWhileTheSiteHasNone()
+        {
+            _chem.chapters = new[] { new TutorialChapter { id = "cycle", firstStepId = "w2", requiresBuildingId = SpringId } };
+            var save = FinishedSaveWithBuildings(5);                 // only the Calorimeter after a prestige
+
+            var ts = new TutorialStateData();
+            TutorialFlows.Load(ref ts, save, _chem);
+
+            Assert.IsFalse(ts.IsActive, "no stream to put a Storage on: the chapter does not reopen");
+        }
+
+        [Test]
+        public void ChapterNeedingABuilding_RunsWhenTheSiteHasIt()
+        {
+            _chem.chapters = new[] { new TutorialChapter { id = "cycle", firstStepId = "w2", requiresBuildingId = SpringId } };
+            var save = FinishedSaveWithBuildings(5, SpringId);
+
+            var ts = new TutorialStateData();
+            TutorialFlows.Load(ref ts, save, _chem);
+
+            Assert.IsTrue(ts.IsActive);
+            Assert.AreEqual(1, ts.CurrentStepIndex);
+        }
+
+        [Test]
+        public void ChemistryTutorial_WaterCycleChapter_NeedsASpring()
+        {
+            var flow = UnityEditor.AssetDatabase.LoadAssetAtPath<WorldSO>("Assets/Data/worlds/world_chemistry.asset")?.tutorialFlow;
+            if (flow == null) Assert.Inconclusive("Chemistry world asset not found");
+            var spring = UnityEditor.AssetDatabase.LoadAssetAtPath<BuildingSO>("Assets/Data/buildings/spring.asset");
+            Assert.IsNotNull(spring);
+            var ch = flow.chapters.FirstOrDefault(c => c.id == "water_cycle");
+            Assert.IsNotNull(ch, "water_cycle chapter");
+            Assert.AreEqual(spring.buildingId, ch.requiresBuildingId);
+        }
+
         [Test]
         public void NewPlayer_MeetsTheChapterInOrder()
         {

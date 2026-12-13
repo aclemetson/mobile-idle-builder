@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 namespace MobileIdleBuilder
 {
     /// <summary>
-    /// The test-ad card shown in ad test mode (<c>ads.test_mode</c>, dev builds only) in place of a real
+    /// The test-ad card shown with <c>ads.mode = empty</c> (dev and QA builds only) in place of a real
     /// ad. Finish counts as watching the ad (the reward is granted); Skip and Android back count as
     /// closing it early (no reward). Registers itself as <see cref="TestAdProvider.Presenter"/>.
     ///

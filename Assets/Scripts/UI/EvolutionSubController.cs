@@ -106,7 +106,7 @@ namespace MobileIdleBuilder
                     break;
                 }
 
-                string genes = Summary(Evolution.Effects(Evolution.Genes(Save, form)));
+                string genes = Summary(Evolution.EffectsOf(Save, form));
                 if (genes.Length > 0) row.Add(Text(genes, "upgrade-row-desc"));
                 if (Evolution.Pending(Save, form) > 0) AddChoices(row, form);
             }
@@ -114,7 +114,7 @@ namespace MobileIdleBuilder
 
         void AddChoices(VisualElement row, LifeForm form)
         {
-            row.Add(Text(Loc.Ui("Choose a mutation. Every later form keeps it."), "upgrade-row-prereq"));
+            row.Add(Text(Loc.Ui("Choose a mutation. Later forms keep it, except Twins."), "upgrade-row-prereq"));
             foreach (var gene in Evolution.Options(Save, form))
             {
                 var picked = gene;
@@ -155,7 +155,7 @@ namespace MobileIdleBuilder
             Gene.Growth => Loc.Ui("Fast growth: {0:0}% faster", Evolution.GrowthStep * 100f),
             Gene.Thrift => Loc.Ui("Small appetite: {0:0}% less ATP", Evolution.ThriftStep * 100f),
             Gene.Reach  => Loc.Ui("Long reach: feeds from 1 tile further"),
-            _           => Loc.Ui("Twins: {0:0}% more made", Evolution.TwinsStep * 100f),
+            _           => Loc.Ui("Twins: {0:0}% more of this form", Evolution.TwinsStep * 100f),
         };
 
         static string Summary(GeneEffects fx)

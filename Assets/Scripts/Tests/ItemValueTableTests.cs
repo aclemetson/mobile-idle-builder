@@ -36,7 +36,7 @@ namespace MobileIdleBuilder.Tests
             group.AddSystemToUpdateList(_world.CreateSystemManaged<ItemValueTableSystem>());
             group.AddSystemToUpdateList(_world.CreateSystem<EntropySinkSystem>());
             group.AddSystemToUpdateList(_world.CreateSystem<NetWorthSystem>());
-            group.SortSystems();
+            TestSystemOrder.Apply(group, typeof(ItemValueTableSystem), typeof(EntropySinkSystem), typeof(NetWorthSystem));
 
             _player = _em.CreateEntity();
             _em.AddComponent<PlayerInventoryTag>(_player);

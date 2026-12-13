@@ -32,8 +32,12 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: 'A nucleobase made from five HCN: the A in DNA and the A in ATP.'
+  codexEntry: The A in DNA and RNA. Every DNA test, from medical diagnosis to ancestry
+    kits, reads sequences of it and the other bases.
   codexUnlocked: 0
   baseSellValue: 44600
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

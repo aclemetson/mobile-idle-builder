@@ -12,6 +12,30 @@ namespace MobileIdleBuilder
         public FlagDef(string key, FlagType type) { Key = key; Type = type; }
     }
 
+    /// <summary>How rewarded ads run (<c>ads.mode</c>). Production builds are always <see cref="Real"/>.</summary>
+    public enum AdsMode
+    {
+        /// <summary>No ad: a card with Finish / Skip that closes at once (internal testing).</summary>
+        Empty,
+        /// <summary>No ad network: a countdown as long as a real ad (beta testers).</summary>
+        Simulated,
+        /// <summary>The ad network (LevelPlay); in the Editor the instant mock.</summary>
+        Real,
+    }
+
+    /// <summary>How real-money purchases run (<c>iap.mode</c>). Production builds are <see cref="Disabled"/> or <see cref="Real"/>.</summary>
+    public enum IapMode
+    {
+        /// <summary>No purchases: the shop hides the Crystals tab.</summary>
+        Disabled,
+        /// <summary>In-game pretend purchases, no limit.</summary>
+        Simulated,
+        /// <summary>In-game pretend purchases out of a monthly test budget (beta testers).</summary>
+        SimulatedBudget,
+        /// <summary>The store. Store test accounts (license testers, sandbox) are not charged.</summary>
+        Real,
+    }
+
     /// <summary>
     /// Single source of truth for every feature flag: keys, default values, and typed accessors.
     /// Accessors are null-safe — if <see cref="FeatureFlagService"/> is not yet in the scene or has
@@ -25,10 +49,13 @@ namespace MobileIdleBuilder
     {
         // ── Keys ──────────────────────────────────────────────────────────────
         public const string PveEnabledKey         = "pve.enabled";
-        public const string IapEnabledKey         = "iap.enabled";
+        public const string EngineeringEnabledKey = "engineering.enabled";
+        public const string IapModeKey            = "iap.mode";
+        public const string IapBudgetUsdKey       = "iap.simulated_budget_usd";
         public const string EconomyEnabledKey     = "economy.enabled";
         public const string AdsEnabledKey         = "ads.enabled";
-        public const string AdsTestModeKey        = "ads.test_mode";
+        public const string AdsModeKey            = "ads.mode";
+        public const string AdsSimulatedSecondsKey = "ads.simulated_seconds";
         public const string CloudSaveEnabledKey   = "cloudsave.enabled";
         public const string DailyEventsEnabledKey = "dailyevents.enabled";
         public const string NotificationsEnabledKey = "notifications.enabled";
@@ -40,11 +67,15 @@ namespace MobileIdleBuilder
         public const string MaintenancePollSecondsKey = "maintenance.pollSeconds";
         public const string AnalyticsEnabledKey    = "analytics.enabled";
         public const string AnalyticsPhaseKey      = "analytics.phase";
+        public const string AnalyticsStudioEnabledKey = "analytics.studio.enabled";   // our own event store (#864)
+        public const string AnalyticsStudioUrlKey     = "analytics.studio.url";
         public const string GameDataUpdatedUtcKey  = "gamedata.updatedUtc";
         public const string GameDataVersionKey     = "gamedata.version";
         public const string GameDataNoticeTitleKey = "gamedata.noticeTitle";
         public const string GameDataNoticeMessageKey = "gamedata.noticeMessage";
         public const string GameDataOverridesKey   = "gamedata.overrides";
+        public const string GameDataPackKey        = "gamedata.pack";          // which data pack each build runs (#765)
+        public const string GameDataPackEnabledKey = "gamedata.pack.enabled";
         public const string WhatsNewVersionKey     = "whatsnew.version";   // written by CI with the notes (#502)
         public const string WhatsNewNotesKey       = "whatsnew.notes";
         public const string BroadcastIdKey         = "broadcast.id";   // dev broadcast (#661), written by dev-broadcast.yml
@@ -69,14 +100,17 @@ namespace MobileIdleBuilder
         // ── Defaults ──────────────────────────────────────────────────────────
         // Chosen so a total fetch failure leaves the game in its current shipped behavior.
         public const bool PveEnabledDefault         = true;  // weekly PvE tournaments (kill-switch; backend: docs/runbooks/pve-backend-setup.md)
-        public const bool IapEnabledDefault         = true;
+        // ads.mode and iap.mode default per build (ResolveAdsMode / ResolveIapMode), so a QA build is right even when
+        // the qa Remote Config fetch fails. Blank = use that default.
+        public const string ModeDefault             = "";
+        public const int  IapBudgetUsdDefault       = 20;    // simulated_budget: US dollars per UTC calendar month
+        public const int  AdsSimulatedSecondsDefault = 30;   // a usual rewarded-ad length; clamped to 5-120
+        // Engineering (the one crew world, tasks c13 and C2a). Hidden until the crew world lands for the soft launch;
+        // the development environment sets it true. Default off so a fetch failure never shows an unfinished world.
+        public const bool EngineeringEnabledDefault = false;
         // Server-held Crystals (docs/agents/tasks/feature-economy-crystals.md). Off = the save holds the balance (shipped behaviour).
         public const bool EconomyEnabledDefault     = false;
         public const bool AdsEnabledDefault         = true;  // rewarded-ad placements + Free Rewards panel
-        // Test ads: no ad network, a "test ad" card instead, reward still granted. Defaults ON so a dev
-        // build can never show a real ad unless the dashboard explicitly turns it off. Only read in dev
-        // builds (see AdsTestMode), so production ignores the key entirely.
-        public const bool AdsTestModeDefault        = true;
         public const bool CloudSaveEnabledDefault   = true;
         public const bool DailyEventsEnabledDefault = true;
         public const bool NotificationsEnabledDefault = true;  // local OS notifications (storage full, research done, ...)
@@ -88,6 +122,8 @@ namespace MobileIdleBuilder
         public const int    MaintenancePollSecondsDefault = 300; // mid-session re-fetch interval, clamped by MaintenancePollSchedule
         public const bool   AnalyticsEnabledDefault  = false;     // opt-in: telemetry stays off until a collection phase is opened
         public const string AnalyticsPhaseDefault    = "default"; // label stamped on every event so phases are segmentable
+        public const bool   AnalyticsStudioEnabledDefault = false;   // on once the privacy policy covers it, per environment
+        public const string AnalyticsStudioUrlDefault     = "https://clemteksoftworks.com/api/telemetry";
         // Game-data update notice. updatedUtc drives the once-per-publish popup (blank => never show);
         // version is the human-facing label / low-cardinality telemetry dimension. Defaults keep a fresh
         // install (or any fetch failure) silent until the dashboard publishes a stamp.
@@ -98,13 +134,17 @@ namespace MobileIdleBuilder
         // Curated scalar overrides applied onto the baked ScriptableObjects at boot (config/items/research).
         // JSON blob; default empty => no overrides, the build runs its baked baseline. See GameDataOverrides.
         public const string GameDataOverridesDefault = "{}";
+        // Live-ops data pack (GameDataPackService, #765): blank => every build runs its own numbers. The switch takes all
+        // packs off at the next launch without touching the pointer.
+        public const string GameDataPackDefault        = "";
+        public const bool   GameDataPackEnabledDefault = true;
         // What's-new notes (#502): CI writes both from docs/whats-new.md on each release. Blank => no notice.
         public const string WhatsNewDefault = "";
         // Dev broadcast (#661): blank id or message => no notice. All broadcast.* keys default blank.
         public const string BroadcastDefault = "";
         // Settings > Support links. Remote so the inbox / policy host can move without a release.
-        public const string FeedbackEmailDefault    = "clemtek1@gmail.com";
-        public const string PrivacyPolicyUrlDefault = "https://aclemetson.github.io/mobile-idle-builder/privacy-policy.html";
+        public const string FeedbackEmailDefault    = "support@clemteksoftworks.com";
+        public const string PrivacyPolicyUrlDefault = "https://clemteksoftworks.com/privacy/";
         // Community invite (#533): the server's permanent invite. Remote Config can swap it; blank hides the button.
         public const string DiscordUrlDefault       = "https://discord.gg/aVt8Z9ntkC";
         // QA builds (f6): where Report a bug opens. Point it at the testers' bug forum in the qa environment.
@@ -120,10 +160,13 @@ namespace MobileIdleBuilder
         public static readonly FlagDef[] All =
         {
             new FlagDef(PveEnabledKey,         FlagType.Bool),
-            new FlagDef(IapEnabledKey,         FlagType.Bool),
+            new FlagDef(IapModeKey,            FlagType.String),
+            new FlagDef(IapBudgetUsdKey,       FlagType.Int),
+            new FlagDef(EngineeringEnabledKey, FlagType.Bool),
             new FlagDef(EconomyEnabledKey,     FlagType.Bool),
             new FlagDef(AdsEnabledKey,         FlagType.Bool),
-            new FlagDef(AdsTestModeKey,        FlagType.Bool),
+            new FlagDef(AdsModeKey,            FlagType.String),
+            new FlagDef(AdsSimulatedSecondsKey, FlagType.Int),
             new FlagDef(CloudSaveEnabledKey,   FlagType.Bool),
             new FlagDef(DailyEventsEnabledKey, FlagType.Bool),
             new FlagDef(NotificationsEnabledKey, FlagType.Bool),
@@ -135,11 +178,15 @@ namespace MobileIdleBuilder
             new FlagDef(MaintenancePollSecondsKey, FlagType.Int),
             new FlagDef(AnalyticsEnabledKey,   FlagType.Bool),
             new FlagDef(AnalyticsPhaseKey,     FlagType.String),
+            new FlagDef(AnalyticsStudioEnabledKey, FlagType.Bool),
+            new FlagDef(AnalyticsStudioUrlKey,     FlagType.String),
             new FlagDef(GameDataUpdatedUtcKey,    FlagType.String),
             new FlagDef(GameDataVersionKey,       FlagType.Int),
             new FlagDef(GameDataNoticeTitleKey,   FlagType.String),
             new FlagDef(GameDataNoticeMessageKey, FlagType.String),
             new FlagDef(GameDataOverridesKey,     FlagType.String),
+            new FlagDef(GameDataPackKey,          FlagType.String),
+            new FlagDef(GameDataPackEnabledKey,   FlagType.Bool),
             new FlagDef(WhatsNewVersionKey,       FlagType.String),
             new FlagDef(WhatsNewNotesKey,         FlagType.String),
             new FlagDef(BroadcastIdKey,           FlagType.String),
@@ -164,7 +211,53 @@ namespace MobileIdleBuilder
 
         // ── Typed accessors ───────────────────────────────────────────────────
         public static bool PveEnabled         => GetBool(PveEnabledKey,         PveEnabledDefault);
-        public static bool IapEnabled         => GetBool(IapEnabledKey,         IapEnabledDefault);
+
+        /// <summary>How purchases run. IAPService reads it once per launch; UI should ask <c>IAPService.Mode</c>.</summary>
+        public static IapMode IapMode => ResolveIapMode(GetString(IapModeKey, ModeDefault), IsDevBuild, IsQaBuild);
+
+        /// <summary>The monthly test budget in US dollars (<see cref="IapMode.SimulatedBudget"/>).</summary>
+        public static int IapBudgetUsd => System.Math.Max(0, GetInt(IapBudgetUsdKey, IapBudgetUsdDefault));
+
+        /// <summary>
+        /// Pure rule behind <see cref="IapMode"/>: a missing or unknown value is the build's default (QA: simulated with a
+        /// budget, else the store), and a production build never simulates, whatever the dashboard or a flag cache left
+        /// by a QA build on the same phone says.
+        /// </summary>
+        public static IapMode ResolveIapMode(string value, bool isDev, bool isQa)
+        {
+            IapMode mode;
+            switch ((value ?? "").Trim().ToLowerInvariant())
+            {
+                case "disabled":         mode = IapMode.Disabled;        break;
+                case "simulated":        mode = IapMode.Simulated;       break;
+                case "simulated_budget": mode = IapMode.SimulatedBudget; break;
+                case "real":             mode = IapMode.Real;            break;
+                default:                 mode = isQa ? IapMode.SimulatedBudget : IapMode.Real; break;
+            }
+            bool simulated = mode == IapMode.Simulated || mode == IapMode.SimulatedBudget;
+            return simulated && !isDev && !isQa ? IapMode.Real : mode;
+        }
+
+        /// <summary>Test hook: forces <see cref="EngineeringEnabled"/> (null = read the flag).</summary>
+        internal static bool? EngineeringEnabledOverride;
+
+        /// <summary>
+        /// The Engineering crew world is visible (see <see cref="WorldGate.IsHidden(string)"/>). The Unity Editor
+        /// always sees them, as if the flag were on, so the crew world can be built while every environment keeps
+        /// it off for devices (owner, 2026-12-08). Tests pin it with <see cref="EngineeringEnabledOverride"/>.
+        /// </summary>
+        public static bool EngineeringEnabled
+        {
+            get
+            {
+                if (EngineeringEnabledOverride.HasValue) return EngineeringEnabledOverride.Value;
+#if UNITY_EDITOR
+                return true;
+#else
+                return GetBool(EngineeringEnabledKey, EngineeringEnabledDefault);
+#endif
+            }
+        }
         public static bool EconomyEnabled     => GetBool(EconomyEnabledKey,     EconomyEnabledDefault);
         public static bool AdsEnabled         => GetBool(AdsEnabledKey,         AdsEnabledDefault);
 
@@ -191,15 +284,47 @@ namespace MobileIdleBuilder
         /// <summary>A build installed from a testing track (dev or QA): test ads allowed, TestFlight update link.</summary>
         public static bool IsTestBuild => IsDevBuild || IsQaBuild;
 
-        /// <summary>
-        /// Test ads (<c>ads.test_mode</c>): AdService uses <see cref="TestAdProvider"/> instead of the real
-        /// ad network. Dev and QA builds only; always false in a production build, whatever the dashboard says.
-        /// </summary>
-        public static bool AdsTestMode => ResolveAdsTestMode(IsTestBuild, GetBool(AdsTestModeKey, AdsTestModeDefault));
+        /// <summary>How rewarded ads run. AdService reads it once per launch.</summary>
+        public static AdsMode AdsMode => ResolveAdsMode(GetString(AdsModeKey, ModeDefault), IsDevBuild, IsQaBuild);
 
-        /// <summary>Pure rule behind <see cref="AdsTestMode"/>, unit-tested.</summary>
-        public static bool ResolveAdsTestMode(bool devBuild, bool flagValue) => devBuild && flagValue;
-        public static bool CloudSaveEnabled   => GetBool(CloudSaveEnabledKey,   CloudSaveEnabledDefault);
+        /// <summary>Length of a simulated ad in seconds.</summary>
+        public static int AdsSimulatedSeconds =>
+            ClampAdSeconds(GetInt(AdsSimulatedSecondsKey, AdsSimulatedSecondsDefault));
+
+        internal static int ClampAdSeconds(int seconds) => System.Math.Min(120, System.Math.Max(5, seconds));
+
+        /// <summary>
+        /// Pure rule behind <see cref="AdsMode"/>: production builds always run real ads (so a dashboard mistake can't
+        /// hand out free rewards); a missing or unknown value is the build's default, never real ads (dev: the empty
+        /// card, QA: the countdown).
+        /// </summary>
+        public static AdsMode ResolveAdsMode(string value, bool isDev, bool isQa)
+        {
+            if (!isDev && !isQa) return AdsMode.Real;
+            switch ((value ?? "").Trim().ToLowerInvariant())
+            {
+                case "empty":     return AdsMode.Empty;
+                case "simulated": return AdsMode.Simulated;
+                case "real":      return AdsMode.Real;
+                default:          return isQa ? AdsMode.Simulated : AdsMode.Empty;
+            }
+        }
+        public static bool CloudSaveEnabled   => !LocalOnlySaveInEditor && GetBool(CloudSaveEnabledKey, CloudSaveEnabledDefault);
+
+        /// <summary>EditorPrefs key of the Editor's "local save only" switch (MobileIdleBuilder/Dev menu).</summary>
+        public const string LocalOnlySavePref = "QF.LocalOnlySave";
+
+        /// <summary>
+        /// Editor only: the cloud save is off for this machine, so Play sessions read and write the local save alone
+        /// and never pull or overwrite the account's cloud save (testing on a hand-edited save while a phone plays the
+        /// real one). Play mode only, so the EditMode suite's cloud tests are untouched. Always false in a build.
+        /// </summary>
+        public static bool LocalOnlySaveInEditor =>
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying && UnityEditor.EditorPrefs.GetBool(LocalOnlySavePref, false);
+#else
+            false;
+#endif
         public static bool DailyEventsEnabled => GetBool(DailyEventsEnabledKey, DailyEventsEnabledDefault);
         public static bool NotificationsEnabled => GetBool(NotificationsEnabledKey, NotificationsEnabledDefault);
         public static bool PushEnabled          => GetBool(PushEnabledKey,          PushEnabledDefault);
@@ -210,11 +335,15 @@ namespace MobileIdleBuilder
         public static int    MaintenancePollSeconds => GetInt(MaintenancePollSecondsKey, MaintenancePollSecondsDefault);
         public static bool   AnalyticsEnabled => GetBool(AnalyticsEnabledKey, AnalyticsEnabledDefault);
         public static string AnalyticsPhase   => GetString(AnalyticsPhaseKey,  AnalyticsPhaseDefault);
+        public static bool   AnalyticsStudioEnabled => GetBool(AnalyticsStudioEnabledKey, AnalyticsStudioEnabledDefault);
+        public static string AnalyticsStudioUrl     => GetString(AnalyticsStudioUrlKey, AnalyticsStudioUrlDefault);
         public static string GameDataUpdatedUtc   => GetString(GameDataUpdatedUtcKey,   GameDataUpdatedUtcDefault);
         public static int    GameDataVersion      => GetInt(GameDataVersionKey,         GameDataVersionDefault);
         public static string GameDataNoticeTitle  => Loc.Data(GetString(GameDataNoticeTitleKey,  GameDataNoticeTitleDefault));
         public static string GameDataNoticeMessage => Loc.Data(GetString(GameDataNoticeMessageKey, GameDataNoticeMessageDefault));
         public static string GameDataOverridesJson => GetString(GameDataOverridesKey,    GameDataOverridesDefault);
+        public static string GameDataPackJson     => GetString(GameDataPackKey,         GameDataPackDefault);
+        public static bool   GameDataPackEnabled  => GetBool(GameDataPackEnabledKey,    GameDataPackEnabledDefault);
         public static string WhatsNewVersion      => GetString(WhatsNewVersionKey,      WhatsNewDefault);
         public static string WhatsNewNotes        => GetString(WhatsNewNotesKey,        WhatsNewDefault);
         public static string BroadcastId          => GetString(BroadcastIdKey,          BroadcastDefault);

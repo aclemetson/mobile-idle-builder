@@ -115,6 +115,9 @@ The player moves the map by swiping. Testers do the same with `playtest_input dr
 Tips:
 - Prefer `tap_element` (by name or visible text) for HUD buttons, and `tap` with
   screenshot coordinates for anything else.
+  `tap_element` scrolls a list to a button that is scrolled out of view before tapping it;
+  `playtest_ui list` leaves such buttons out and counts them in `scrolledOutOfView`.
+  `drag` cannot scroll a list: it drives a mouse, and UI Toolkit lists only drag-scroll by touch.
 - Idle waits: raise `time_scale` and `wait`. Game time, research timers and cooldowns all speed
   up together (see "Time"); keep benchmark runs at 10x or less.
 - If a tap did nothing, look again before retrying. "The button didn't respond" is a finding,

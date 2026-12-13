@@ -39,6 +39,7 @@ namespace MobileIdleBuilder
         ResearchTrack   _trackTab = ResearchTrack.Main;
         string          _selectedId;
         bool            _focusPending;
+        bool            _focusGlide;    // the pending focus glides there: a tab switch, not a first open
         ResearchBlock[] _blocks;
         bool            _skipConfirming;
         IVisualElementScheduledItem _ticker;
@@ -117,7 +118,7 @@ namespace MobileIdleBuilder
         internal static bool Shows(ResearchSO r, string worldTab, ResearchTrack trackTab, bool worldHasImprovements,
                                    string tutorialTarget)
         {
-            if (r == null) return false;
+            if (r == null || WorldGate.ResearchHidden(r)) return false;   // crew-world research (c13)
             if (r.id == tutorialTarget) return true;
             if (TabOf(r) != worldTab) return false;
             return !worldHasImprovements || r.track == trackTab;
@@ -142,6 +143,7 @@ namespace MobileIdleBuilder
                     _trackTab     = t;
                     _selectedId   = null;
                     _focusPending = true;
+                    _focusGlide   = true;
                     BuildList();
                 })
                 {
@@ -181,7 +183,11 @@ namespace MobileIdleBuilder
             else                 _ticker.Resume();
         }
 
-        public void Close() => HUDController.SetElementVisible(_panel, false);
+        public void Close()
+        {
+            _tree?.StopMotion();
+            HUDController.SetElementVisible(_panel, false);
+        }
 
         /// <summary>
         /// A research finished. During the tutorial the panel closes: every step after a tutorial research needs
@@ -206,7 +212,7 @@ namespace MobileIdleBuilder
                 for (int i = 0; i < worlds.Count; i++)
                 {
                     var w = worlds[i];
-                    if (w == null || !ws.IsUnlocked(i)) continue;
+                    if (w == null || !ws.IsUnlocked(i) || WorldGate.IsHidden(w.id)) continue;
                     shown++;
                     string id = w.id;
                     var tab = new Button(() =>
@@ -215,6 +221,7 @@ namespace MobileIdleBuilder
                         _worldTab     = id;
                         _selectedId   = null;
                         _focusPending = true;
+                        _focusGlide   = true;
                         BuildList();
                     }) { text = w.DisplayName, name = "research-tab-" + id };
                     tab.AddToClassList("research-tab");
@@ -226,9 +233,19 @@ namespace MobileIdleBuilder
 
         // Updates just the running cards' countdowns + skip costs each second, so an open inline
         // skip confirm is not blown away by a full rebuild.
+        int _deliveryRevision = -1;
+
         void UpdateCountdown()
         {
             if (!IsOpen) { _ticker?.Pause(); return; }
+
+            // Items reached the Demon toward a research pack (lattice L5): redraw the cards' delivery lines.
+            if (_deliveryRevision != ResearchDeliveries.Revision)
+            {
+                _deliveryRevision = ResearchDeliveries.Revision;
+                BuildList();
+                return;
+            }
 
             // MUST run before the HasActiveResearch guard below: "no research running" is exactly
             // the state where Start buttons matter.
@@ -266,6 +283,8 @@ namespace MobileIdleBuilder
 
             // labBusy is part of the key, not just entropy: when a research finishes the lab frees
             // up and every other Start button becomes live again at unchanged entropy.
+            // Money rides the same key (a crew-world research is paid in $, C2b): held dollars fold into the compared value.
+            entropy += (long)_service.MoneyBalance * 1_000_003L;
             if (entropy == _lastAffordEntropy && labBusy == _lastAffordLabBusy) return;
             _lastAffordEntropy = entropy;
             _lastAffordLabBusy = labBusy;
@@ -277,7 +296,7 @@ namespace MobileIdleBuilder
                 btn.SetEnabled(!labBusy && _service.CanPurchase(research));
                 btn.text = StartText(labBusy, research);
                 // Research cost has only an --unaffordable class; there is no --affordable pair.
-                costLabel?.EnableInClassList("research-card-cost--unaffordable", entropy < _service.EffectiveCost(research));
+                costLabel?.EnableInClassList("research-card-cost--unaffordable", !_service.CanAffordCost(research));
             }
         }
 
@@ -317,7 +336,7 @@ namespace MobileIdleBuilder
             // The tutorial never asks for an improvement, so it keeps one plain list without the track tabs.
             string tutorialTarget = tutorialActive ? TutorialTargetId() : null;
             var improvements = _service.AllResearch
-                .Where(r => r != null && TabOf(r) == _worldTab && r.track == ResearchTrack.Improvement).ToList();
+                .Where(r => r != null && !WorldGate.ResearchHidden(r) && TabOf(r) == _worldTab && r.track == ResearchTrack.Improvement).ToList();
             bool trackTabs = improvements.Count > 0 && !tutorialActive;
             if (!trackTabs) _trackTab = ResearchTrack.Main;
             RefreshTrackTabs(trackTabs, improvements.Count(r => !_service.IsUnlocked(r.id) && _service.CanPurchase(r)));
@@ -351,15 +370,20 @@ namespace MobileIdleBuilder
 
         // Prerequisite research done AND its world (WorldGate) open AND, for a wall, its shop levels owned (WallGate).
         bool PrereqsMet(ResearchSO research) =>
-            _service.WorldOpen(research) && _service.ShopGateMet(research) &&
-            (research.prerequisites == null || research.prerequisites.Length == 0 ||
-             System.Array.TrueForAll(research.prerequisites, p => p == null || _service.IsUnlocked(p.id)));
+            _service.WorldOpen(research) && _service.ShopGateMet(research) && ResearchDone(research) &&
+            _service.DeliveriesMet(research);
+
+        bool ResearchDone(ResearchSO research) =>
+            research.prerequisites == null || research.prerequisites.Length == 0 ||
+            System.Array.TrueForAll(research.prerequisites, p => p == null || _service.IsUnlocked(p.id));
 
         /// <summary>"Opens with Chemistry" while the research's world is still locked, else the wall's missing shop
         /// levels ("Needs Catalysis VII (prestige shop)"), else null.</summary>
         string WorldLockText(ResearchSO research) =>
             !_service.WorldOpen(research) ? Loc.Ui("Opens with {0}", WorldGate.DisplayName(research.requiredWorld))
-            : _service.ShopGateText(research);
+            : _service.ShopGateText(research)
+              // its pack (lattice L5), once the research before it is done: until then "Requires: ..." says more
+              ?? (ResearchDone(research) ? _service.DeliveryText(research) : null);
 
         /// <summary>The research the current tutorial step is waiting for, or null when it waits for something else.</summary>
         string TutorialTargetId()
@@ -382,26 +406,25 @@ namespace MobileIdleBuilder
             {
                 ResearchTreeView.NodeState.Done      => Loc.Ui("Researched"),
                 ResearchTreeView.NodeState.Active    => Loc.Ui("In progress · {0}", HudText.FormatResearchTimer(_service.RemainingSeconds(r.id))),
-                ResearchTreeView.NodeState.Available => $"◈ {HudText.ShortNumber(_service.EffectiveCost(r))}" + (currentEntropy >= _service.EffectiveCost(r) ? "  " + Loc.Ui("Ready") : ""),
-                _ => WorldLockText(r) ?? Loc.Ui("Locked · ◈ {0}", HudText.ShortNumber(_service.EffectiveCost(r))),
+                ResearchTreeView.NodeState.Available => _service.CostText(r) + (_service.CanAffordCost(r) ? "  " + Loc.Ui("Ready") : ""),
+                _ => WorldLockText(r) ?? (_service.PaysMoney(r) ? Loc.Ui("Locked · {0}", _service.CostText(r))
+                                                                  : Loc.Ui("Locked · ◈ {0}", HudText.ShortNumber(_service.EffectiveCost(r)))),
             };
 
-            // Open on the research the player is working toward: the one the tutorial is asking for (selected,
-            // so its Start button is on screen), else the one in progress, else the first available.
+            // Every open, tab switch and switch to the tree centres on and selects the research the player is
+            // working toward (ResearchTreeView.PickFocus, #811); the tutorial's target first, so its Start button is
+            // on screen. Rebuild centres once the new tab's layout exists.
+            string focusId = null;
+            bool glide = _focusGlide;
+            _focusGlide = false;
             if (_focusPending)
             {
                 _focusPending = false;
-                var tutorialTarget = all.FirstOrDefault(r => r != null && r.id == tutorialTargetId);
-                if (tutorialTarget != null) _selectedId = tutorialTarget.id;
-                var target = tutorialTarget
-                          ?? all.FirstOrDefault(r => r != null && State(r) == ResearchTreeView.NodeState.Active)
-                          ?? all.Where(r => r != null && State(r) == ResearchTreeView.NodeState.Available)
-                                .OrderBy(r => System.Array.FindIndex(_blocks, b => b.id == r.block)).ThenBy(r => r.costBaseCurrency)
-                                .FirstOrDefault();
-                if (target != null) { _selectedId ??= target.id; _tree.FocusOn(target.id); }
+                var target = ResearchTreeView.PickFocus(all, _blocks, State, tutorialTargetId);
+                if (target != null) _selectedId = focusId = target.id;
             }
 
-            _tree.Rebuild(all, _blocks, State, Meta, _selectedId);
+            _tree.Rebuild(all, _blocks, State, Meta, _selectedId, focusId, glide);
 
             var detail = _tree.Detail;
             detail.Clear();
@@ -490,9 +513,9 @@ namespace MobileIdleBuilder
                 info.AddToClassList("research-card-info");
 
                 long cost       = _service.EffectiveCost(research);
-                var costLabel   = new Label(CostText(cost, research.costBaseCurrency));
+                var costLabel   = new Label(_service.PaysMoney(research) ? _service.CostText(research) : CostText(cost, research.costBaseCurrency));
                 costLabel.AddToClassList("research-card-cost");
-                if (currentEntropy < cost) costLabel.AddToClassList("research-card-cost--unaffordable");
+                if (!_service.CanAffordCost(research)) costLabel.AddToClassList("research-card-cost--unaffordable");
                 info.Add(costLabel);
 
                 var timeLabel = new Label(HudText.ResearchTimeText(_service.EffectiveDurationSeconds(research),

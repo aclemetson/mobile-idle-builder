@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
 using Unity.Entities;
@@ -232,6 +233,91 @@ namespace MobileIdleBuilder.PlayModeTests
             Assert.AreEqual(1, save.megastructureContribKeys.Count);
             Assert.AreEqual(ItemA.ToString(), save.megastructureContribKeys[0]);
             Assert.AreEqual(3, save.megastructureContribValues[0]);
+        }
+
+        // ── The crew world (C11d) ───────────────────────────────────────────────
+
+        [Test]
+        public void CompleteStageFromCrew_GivesTheSameRewardAndSaveStateAsAnInventoryContribution()
+        {
+            // 1. The crew's way: no inventory at all.
+            SpawnServices();
+            int firedCrew = 0;
+            MegastructureService.Instance.OnStageCompleted += _ => firedCrew++;
+            Assert.IsTrue(MegastructureService.Instance.CompleteStageFromCrew());
+            var crewSave = SaveManager.Instance.Current;
+            int stageCrew = crewSave.megastructureStage;
+            int keysCrew = crewSave.megastructureContribKeys.Count;
+            float outCrew = Bonus().OutputMult;
+            float rewardCrew = MegastructureService.Instance.GetOutputBonus();
+            int completedCrew = MegastructureService.Instance.CompletedStages;
+            Assert.AreEqual(0, InventoryQty(ItemA), "the crew path never touches the inventory");
+
+            // 2. The inventory's way, on a fresh save.
+            Object.DestroyImmediate(_serviceGO); _serviceGO = null;
+            Object.DestroyImmediate(_saveManagerGO); _saveManagerGO = null;
+            new LocalSaveService().Delete();
+            _em.SetComponentData(_playerEntity, new GlobalProductionBonus { OutputMult = 1f, SpeedMult = 1f });
+            SpawnServices();
+            int firedInv = 0;
+            MegastructureService.Instance.OnStageCompleted += _ => firedInv++;
+            SetInventory(ItemA, 10);
+            Assert.AreEqual(10, MegastructureService.Instance.ContributeAll(ItemA));
+
+            var invSave = SaveManager.Instance.Current;
+            Assert.AreEqual(stageCrew, invSave.megastructureStage, "the same stage count in the save");
+            Assert.AreEqual(1, stageCrew);
+            Assert.AreEqual(keysCrew, invSave.megastructureContribKeys.Count, "the same (empty) partial contributions");
+            Assert.AreEqual(0, keysCrew, "a finished stage leaves no partials behind");
+            Assert.AreEqual(outCrew, Bonus().OutputMult, 1e-6f, "the same global bonus is pushed to ECS");
+            Assert.AreEqual(1.1f, outCrew, 1e-6f);
+            Assert.AreEqual(rewardCrew, MegastructureService.Instance.GetOutputBonus(), 1e-6f);
+            Assert.AreEqual(completedCrew, MegastructureService.Instance.CompletedStages);
+            Assert.AreEqual(1, firedCrew, "OnStageCompleted fires once");
+            Assert.AreEqual(firedCrew, firedInv, "as it does for a contribution");
+        }
+
+        [Test]
+        public void CompleteStageFromCrew_AdvancesStageByStage_AndIsRefusedWhenTheSphereIsComplete()
+        {
+            SpawnServices();
+            var svc = MegastructureService.Instance;
+            Assert.IsTrue(svc.CompleteStageFromCrew());
+            Assert.AreEqual("ms_stage_2", svc.CurrentStage.id);
+            Assert.AreEqual(1.1f, Bonus().OutputMult, 1e-6f);
+            Assert.IsTrue(svc.CompleteStageFromCrew());
+            Assert.IsTrue(svc.IsComplete);
+            Assert.AreEqual(2, SaveManager.Instance.Current.megastructureStage);
+            Assert.IsFalse(svc.CompleteStageFromCrew(), "nothing left to build");
+            Assert.AreEqual(2, SaveManager.Instance.Current.megastructureStage);
+        }
+
+        [Test]
+        public void CompleteStageFromCrew_DropsAHalfContributedInventoryBill_AndOtherWorldsStillContribute()
+        {
+            SpawnServices();
+            var svc = MegastructureService.Instance;
+            SetInventory(ItemA, 4);
+            Assert.AreEqual(4, svc.Contribute(ItemA, 4), "the inventory path still works (the other worlds)");
+            Assert.AreEqual(4, svc.GetContributed(ItemA));
+            Assert.IsTrue(svc.CompleteStageFromCrew());
+            Assert.AreEqual(0, svc.GetContributed(ItemA), "the finished stage cleared its contributions");
+            Assert.AreEqual(0, InventoryQty(ItemA), "the 4 contributed items stay spent");
+            SetInventory(ItemA, 5);
+            Assert.AreEqual(5, svc.Contribute(ItemA, 5), "and stage 2 takes inventory contributions as before");
+            Assert.AreEqual(5, svc.GetContributed(ItemA));
+        }
+
+        [Test]
+        public void TheSiteCannotBeMovedOrRemovedOnceAStageIsUp()
+        {
+            var site = Resources.Load<BuildingDatabaseSO>("BuildingDatabase").allBuildings.First(b => b != null && b.id == CrewMegasite.SiteId);
+            SpawnServices();
+            Assert.IsTrue(BaseBuildingRules.CanRemoveAt(site, 5, 5, null), "no stage up yet");
+            Assert.IsTrue(BaseBuildingRules.CanMoveAt(site, 5, 5, null));
+            Assert.IsTrue(MegastructureService.Instance.CompleteStageFromCrew());
+            Assert.IsFalse(BaseBuildingRules.CanRemoveAt(site, 5, 5, null), "a stage is up");
+            Assert.IsFalse(BaseBuildingRules.CanMoveAt(site, 5, 5, null));
         }
 
         // ── Helpers ─────────────────────────────────────────────────────────────

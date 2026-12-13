@@ -56,6 +56,11 @@ namespace MobileIdleBuilder
                 WorldTasks.Migrate(save, Data, SaveManager.Instance.IsNewGame);
                 _migrated = true;
                 _dirty = true;
+
+                string active = WorldGate.ActiveWorldId();
+                if (WorldGate.IsHidden(active))
+                    GameLogger.Warning($"[WorldGate] The save is in '{active}', which is hidden (engineering.enabled is off). " +
+                                       "Set the flag true in this environment's Remote Config.");
             }
 
             DrainDeliveries(save);
@@ -98,7 +103,7 @@ namespace MobileIdleBuilder
             if (buffer.Length == 0) return;
 
             // Every unfinished task set delivered in this world counts what reaches its Demon (Physics feeds the
-            // Chemistry gate, Biology feeds Metallurgy's, Metallurgy feeds Engineering's).
+            // Chemistry gate, Biology feeds Engineering's).
             string here = WorldGate.ActiveWorldId();
             foreach (var tasks in WorldTasks.All)
             {
@@ -110,6 +115,15 @@ namespace MobileIdleBuilder
                     if (finished != null) StageFinished(finished);
                 }
             }
+
+            // Research packs (lattice L5) count what reaches the Demon too.
+            var service = ResearchService.Instance;
+            System.Func<string, bool> researched = service != null ? service.IsUnlocked : ResearchDeliveries.ResearchedIn(save);
+            for (int i = 0; i < buffer.Length; i++)
+            {
+                ResearchDeliveries.Credit(save, ResearchDeliveries.All, researched, here, buffer[i].ItemID, buffer[i].Quantity);
+                IdleParityProbe.Delivered(buffer[i].ItemID, buffer[i].Quantity);   // [Parity] log
+            }
             buffer.Clear();
         }
 
@@ -120,15 +134,31 @@ namespace MobileIdleBuilder
         void AnnounceBonusCredits()
         {
             if (_seenRevision != WorldTasks.Revision) { _seenRevision = WorldTasks.Revision; _dirty = true; }
+            AnnounceResearchPacks();
             if (WorldTasks.PendingAnnouncements.Count == 0) return;
             var stages = WorldTasks.PendingAnnouncements.ToArray();
             WorldTasks.PendingAnnouncements.Clear();
             foreach (var stage in stages) StageFinished(stage);
         }
 
+        /// <summary>A research pack is complete (live or offline): say so, save, and let the panel redraw.</summary>
+        void AnnounceResearchPacks()
+        {
+            if (ResearchDeliveries.PendingAnnouncements.Count == 0) return;
+            var done = ResearchDeliveries.PendingAnnouncements.ToArray();
+            ResearchDeliveries.PendingAnnouncements.Clear();
+            foreach (var r in done)
+            {
+                GameLogger.Info($"[ResearchDeliveries] Pack delivered: {r.id}");
+                InventoryPopupController.NotifyWarning(Loc.Ui("Delivered: {0} can start.", r.DisplayName));
+            }
+            SaveManager.Instance?.SaveLocal();
+        }
+
         void StageFinished(WorldTaskStage stage)
         {
             GameLogger.Info($"[WorldTasks] Stage complete: {stage.displayName} ({CompletedStages}/{StageCount})");
+            TelemetryService.Instance?.RecordWorldTaskStage(stage.id, CompletedStages, StageCount);
             SaveManager.Instance?.SaveLocal();
             _dirty = true;
             OnStageCompleted?.Invoke(stage);

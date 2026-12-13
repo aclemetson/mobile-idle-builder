@@ -32,9 +32,12 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Germanium (Ge), element number 32 with mass number 74. A fission fragment
-    on the long descent from the heavy actinides back toward iron.
+  codexEntry: A metalloid that lets infrared light through. It makes the lenses of
+    night-vision and thermal cameras and is used in fibre optics.
   codexUnlocked: 0
-  baseSellValue: 247000
+  baseSellValue: 25700
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

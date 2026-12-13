@@ -39,7 +39,6 @@ namespace MobileIdleBuilder.Editor
         private const string FieldsDir     = "Assets/Data/fields";
         private const string SitesDir      = "Assets/Data/sites";
         private const string WorldsDir     = "Assets/Data/worlds";
-        private const string ManagersDir   = "Assets/Data/managers";
         private const string DialogueDir   = "Assets/Data/dialogue";
         private const string TutorialDir   = "Assets/Data/tutorial";
         private const string ResourcesDir  = "Assets/Resources";
@@ -69,9 +68,9 @@ namespace MobileIdleBuilder.Editor
                 needsImport = true;
             if (AssetDatabase.LoadAssetAtPath<RecipeDatabaseSO>($"{ResourcesDir}/RecipeDatabase.asset") == null)
                 needsImport = true;
-            if (AssetDatabase.LoadAssetAtPath<ManagerDatabaseSO>($"{ResourcesDir}/ManagerDatabase.asset") == null)
-                needsImport = true;
             if (AssetDatabase.LoadAssetAtPath<DialogueDatabaseSO>($"{ResourcesDir}/DialogueDatabase.asset") == null)
+                needsImport = true;
+            if (AssetDatabase.LoadAssetAtPath<GameDataIndexSO>($"{ResourcesDir}/{GameDataIndexSO.ResourcePath}.asset") == null)
                 needsImport = true;
 
             // Check if game_data.json is newer than the tutorial flow asset (proxy for last full import)
@@ -141,13 +140,12 @@ namespace MobileIdleBuilder.Editor
             EnsureDirectory(FieldsDir);
             EnsureDirectory(SitesDir);
             EnsureDirectory(WorldsDir);
-            EnsureDirectory(ManagersDir);
             EnsureDirectory(DialogueDir);
             EnsureDirectory(TutorialDir);
             EnsureDirectory(ResourcesDir);
 
             // ── Step 1: GameConfigSO ─────────────────────────────────────────
-            GenerateGameConfig(data.game_config);
+            GenerateGameConfig(data.game_config, data.crew_roles);
 
             // ── Step 2: TierSO (pass 1 — scalars) ───────────────────────────
             var tierLookup = new Dictionary<string, TierSO>();
@@ -253,7 +251,13 @@ namespace MobileIdleBuilder.Editor
                         if (ch == null || string.IsNullOrEmpty(ch.id)) continue;
                         if (wso.tutorialFlow.steps == null || !System.Array.Exists(wso.tutorialFlow.steps, s => s.id == ch.first_step))
                         { GameLogger.Warning($"[GameDataImporter] world_tutorials '{wt.id}' chapter '{ch.id}': step '{ch.first_step}' not found."); continue; }
-                        chapters.Add(new TutorialChapter { id = ch.id, firstStepId = ch.first_step });
+                        int requires = -1;
+                        if (!string.IsNullOrEmpty(ch.requires_building))
+                        {
+                            if (buildingLookup.TryGetValue(ch.requires_building, out var rb) && rb != null) requires = rb.buildingId;
+                            else GameLogger.Warning($"[GameDataImporter] world_tutorials '{wt.id}' chapter '{ch.id}': building '{ch.requires_building}' not found.");
+                        }
+                        chapters.Add(new TutorialChapter { id = ch.id, firstStepId = ch.first_step, requiresBuildingId = requires });
                     }
                     wso.tutorialFlow.chapters = chapters.ToArray();
                     EditorUtility.SetDirty(wso.tutorialFlow);
@@ -269,12 +273,6 @@ namespace MobileIdleBuilder.Editor
             // ── Step 12.6: BuildingDatabaseSO (data-driven build menu) ───────
             GenerateBuildingDatabase(data.buildings, buildingLookup);
 
-            // ── Step 12.55: ManagerSO + ManagerDatabaseSO (no cross-refs) ────
-            var managerLookup = new Dictionary<string, ManagerSO>();
-            foreach (var m in data.managers)
-                managerLookup[m.id] = GenerateManager(m);
-            GenerateManagerDatabase(data.managers, managerLookup);
-
             // ── Step 12.6: DialogueDatabaseSO ────────────────────────────────
             GenerateDialogueDatabase(data.dialogues, dialogueLookup);
 
@@ -286,9 +284,12 @@ namespace MobileIdleBuilder.Editor
 
             // ── Step 15: WorldTaskSO (Chemistry gate delivery stages; needs itemLookup) ──
             GenerateWorldTasks(data.world_tasks, itemLookup);
-            // The other worlds' tasks (Metallurgy, Engineering): one asset each under Resources/WorldTaskSets.
+            // The other worlds' tasks (Engineering): one asset each under Resources/WorldTaskSets.
             foreach (var more in data.more_world_tasks)
                 GenerateWorldTasks(more, itemLookup, $"{ResourcesDir}/WorldTaskSets", $"WorldTasks_{more?.world}");
+
+            // ── Step 16: GameDataIndexSO (data hash + assets a live-ops pack needs, #765) ──
+            GenerateIndex(data.fields.Select(f => fieldLookup[f.id]).ToArray());
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -298,7 +299,6 @@ namespace MobileIdleBuilder.Editor
                 $"{data.tiers.Count} tiers, {data.research.Count} research, {data.items.Count} items, " +
                 $"{data.recipes.Count} recipes, {data.buildings.Count} buildings, " +
                 $"{data.fields.Count} fields, {data.sites.Count} sites, {data.worlds.Count} worlds, " +
-                $"{data.managers.Count} managers, " +
                 $"{data.dialogues.Count} dialogues, " +
                 $"{data.tutorial_steps.Count} tutorial steps, " +
                 $"{data.daily_rewards.Count} daily rewards."
@@ -307,7 +307,16 @@ namespace MobileIdleBuilder.Editor
 
         // ── Generators ────────────────────────────────────────────────────────
 
-        private static void GenerateGameConfig(GameConfigJson data)
+        private static void GenerateIndex(FieldSO[] fields)
+        {
+            var so = LoadOrCreate<GameDataIndexSO>($"{ResourcesDir}/{GameDataIndexSO.ResourcePath}.asset");
+            so.dataHash = GameDataHash.OfGameData(File.ReadAllBytes(Path.GetFullPath(DataPath)));
+            so.config   = AssetDatabase.LoadAssetAtPath<GameConfigSO>($"{SettingsDir}/game_config.asset");
+            so.fields   = fields;
+            EditorUtility.SetDirty(so);
+        }
+
+        private static void GenerateGameConfig(GameConfigJson data, List<CrewRoleJson> roles = null)
         {
             if (data == null) return;
             string path = $"{SettingsDir}/game_config.asset";
@@ -325,6 +334,60 @@ namespace MobileIdleBuilder.Editor
             so.betaParticleEVValue                = data.beta_particle_ev_value;
             so.startingEntropy                    = data.starting_entropy;
             so.beltItemsPerTile                   = BeltSettings.Clamp(data.belt_items_per_tile);
+            so.crewMoneyScale                     = data.crew_money_scale;
+            so.crewDepthBonus                     = data.crew_depth_bonus;
+            so.crewSeedGrant                      = data.crew_seed_grant;
+            so.crewPrestigeConv                   = data.crew_prestige_conv;
+            so.crewVeinPrice                      = data.crew_vein_price;
+            so.crewVeinCooldown                   = data.crew_vein_cooldown;
+            so.crewPaydaySeconds                  = data.crew_payday_seconds;
+            so.crewSalaryGrowth                   = data.crew_salary_growth;
+            so.crewPromoPaydays                   = data.crew_promo_paydays;
+            so.crewPromoEffect                    = data.crew_promo_effect;
+            so.crewMaxLevel                       = data.crew_max_level;
+            so.crewSlotsPerBuilding               = data.crew_slots_per_building;
+            so.crewBaseBeds                       = data.crew_base_beds;
+            so.crewBedsPerQuarters                = data.crew_beds_per_quarters;
+            so.crewCap                            = data.crew_cap;
+            so.crewWalkSpeed                      = data.crew_walk_speed;
+            so.crewHaulSpeed                      = data.crew_haul_speed;
+            so.crewWalkBonusPerLevel              = data.crew_walk_bonus_per_level;
+            so.crewWorkRate                       = data.crew_work_rate;
+            so.crewCartCapacity                   = data.crew_cart_capacity;
+            so.crewBufferUnits                    = data.crew_buffer_units;
+            so.crewTruckTurnaround                = data.crew_truck_turnaround;
+            so.crewOrderSize                      = data.crew_order_size;
+            so.crewOrderSpan                      = data.crew_order_span;
+            so.crewLoadRate                       = data.crew_load_rate;
+            so.crewOrderPremium                   = data.crew_order_premium;
+            so.crewLoadersPerBay                  = data.crew_loaders_per_bay;
+            so.crewPileCapacity                   = data.crew_pile_capacity;
+            so.crewGoodsShare                     = data.crew_goods_share;
+            so.crewGoodsStartAt                   = data.crew_goods_start_at;
+            so.crewEvPerOperator                  = data.crew_ev_per_operator;
+            so.crewDrawEv                         = data.crew_draw_ev;
+            so.crewDrawEvElectro                  = data.crew_draw_ev_electro;
+            so.crewDrawEvAntimatter               = data.crew_draw_ev_antimatter;
+            so.crewDrawEvHarvester                = data.crew_draw_ev_harvester;
+            so.crewDrawEvDock                     = data.crew_draw_ev_dock;
+            so.crewDrawEvLab                      = data.crew_draw_ev_lab;
+            so.crewDrawEvQuarters                 = data.crew_draw_ev_quarters;
+            so.crewDrawLevelShare                 = data.crew_draw_level_share;
+            so.crewHandRatio                      = data.crew_hand_ratio;
+            so.crewCoalUse                        = data.crew_coal_use;
+            so.crewPlantSlots                     = data.crew_plant_slots;
+            so.crewPlantCost                      = data.crew_plant_cost;
+            so.crewBuildWork                      = data.crew_build_work;
+            so.crewWearRate                       = data.crew_wear_rate;
+            so.crewMaintainRate                   = data.crew_maintain_rate;
+            so.crewHeatSeconds                    = data.crew_heat_seconds;
+            so.crewSupplyTrip                     = data.crew_supply_trip;
+            so.crewSupplyBatch                    = data.crew_supply_batch;
+            so.crewSupplyPrice                    = data.crew_supply_price;
+            so.crewStageBuildWork                 = data.crew_stage_build_work;
+            so.crewOutCap                         = data.crew_out_cap;
+            so.crewRoles                          = (roles ?? new List<CrewRoleJson>())
+                .Select(r => new CrewRoleDef { id = r.id, salary = r.salary, hireable = r.hireable }).ToArray();
             so.buildingPurchaseMultiplierT1       = data.building_purchase_multiplier_t1;
             so.buildingPurchaseMultiplierT2       = data.building_purchase_multiplier_t2;
             so.buildingPurchaseMultiplierT3Plus   = data.building_purchase_multiplier_t3_plus;
@@ -418,6 +481,7 @@ namespace MobileIdleBuilder.Editor
             so.description          = data.description;
             so.depthInTree          = data.depth_in_tree;
             so.costBaseCurrency     = data.cost_base_currency;
+            so.moneyCost            = data.money_cost;
             so.costPrestigeCurrency = data.cost_prestige_currency;
             so.durationSeconds      = data.duration_seconds;
             so.fieldCooldownMult    = data.field_cooldown_mult;
@@ -432,6 +496,7 @@ namespace MobileIdleBuilder.Editor
             so.world                = data.world ?? "";
             so.track                = ParseResearchTrack(data.track, data.id);
             so.requiredUpgrades     = ParseUpgradeRequirements(data);
+            so.introDialogueId      = data.intro_dialogue ?? "";
 
             if (TryParseEnum<ResearchBranch>(data.branch, $"ResearchSO '{data.id}'.branch", out var branch))
                 so.branch = branch;
@@ -450,6 +515,7 @@ namespace MobileIdleBuilder.Editor
             so.unlocksRecipes   = ResolveArray(data.unlocks_recipes,   recipeLookup,   $"ResearchSO '{data.id}'.unlocksRecipes");
             so.unlocksBuildings = ResolveArray(data.unlocks_buildings, buildingLookup, $"ResearchSO '{data.id}'.unlocksBuildings");
             so.unlocksResearch  = ResolveArray(data.unlocks_research,  researchLookup, $"ResearchSO '{data.id}'.unlocksResearch");
+            so.deliveries       = BuildIngredients(data.deliveries,    itemLookup,     $"ResearchSO '{data.id}'.deliveries");
             EditorUtility.SetDirty(so);
         }
 
@@ -474,6 +540,9 @@ namespace MobileIdleBuilder.Editor
             so.particleUses        = (ParticleUse)data.particle_uses;
             so.codexEntry          = data.codex_entry;
             so.baseSellValue       = data.base_sell_value;
+            so.moneyValue          = data.money_value;
+            so.crewDepth           = data.crew_depth;
+            so.crewHot             = data.crew_hot;
             so.isotopeSellMultiplier = data.isotope_sell_multiplier;
             so.escapesAsEntropy    = data.escapes_as_entropy;
 
@@ -505,6 +574,9 @@ namespace MobileIdleBuilder.Editor
             so.id               = data.id;
             so.displayName      = data.display_name;
             so.methodLabel      = data.method_label ?? "";
+            so.crewRole         = data.crew_role ?? "";
+            so.crewPower        = data.crew_power;
+            so.crewHotInput     = data.crew_hot_input;
             so.recipeId         = data.recipe_id;
             so.tier             = data.tier;
             so.outputQuantity   = data.output_quantity;
@@ -515,6 +587,8 @@ namespace MobileIdleBuilder.Editor
             so.openingChain     = data.opening_chain;
             so.evolvesFrom       = data.evolves_from ?? "";
             so.evolveGenerations = data.evolve_generations;
+            so.stackOf           = data.stack_of ?? "";
+            so.minStack          = Mathf.Max(1, data.min_stack);
             so.powerCostIsDynamic = data.power_cost_is_dynamic;
             so.fixedPowerCostEV = data.fixed_power_cost_ev;
             so.canCraftManually = data.can_craft_manually;
@@ -576,6 +650,10 @@ namespace MobileIdleBuilder.Editor
             so.recipeModeLabels    = data.recipe_mode_labels;
             so.recipeModePrefixes  = data.recipe_mode_prefixes;
             so.entropyCost                = data.entropy_cost;
+            so.moneyCost                  = data.money_cost;
+            so.crewRole                   = data.crew_role ?? "";
+            so.baseOnly                   = data.base_only;
+            so.onePerWorld                = data.one_per_world;
             so.baseMaxOutputItems         = data.base_max_output_items;
             so.baseMaxInputItemsPerSlot   = data.base_max_input_items_per_slot;
             so.availableFromStart         = data.available_from_start;
@@ -605,6 +683,17 @@ namespace MobileIdleBuilder.Editor
             so.compatibleAdjacentCategories = ParseEnumArray<BuildingCategory>(
                 data.compatible_adjacent_categories, $"BuildingSO '{data.id}'.compatibleAdjacentCategories");
             so.compatibleFields = data.compatible_fields ?? System.Array.Empty<string>();
+            so.fieldLayout = data.field_layout ?? System.Array.Empty<string>();
+
+            so.stackCap = data.stack_cap;
+            so.stackEffect = default;
+            if (!string.IsNullOrEmpty(data.stack_effect) &&
+                TryParseEnum<ResearchEffectType>(data.stack_effect, $"BuildingSO '{data.id}'.stackEffect", out var se))
+                so.stackEffect = se;
+            so.stackEfficiencyLevels = data.stack_efficiency_levels == null
+                ? System.Array.Empty<BuildingStackEfficiencyLevel>()
+                : data.stack_efficiency_levels.ConvertAll(x => new BuildingStackEfficiencyLevel
+                    { level = x.level, factor = x.factor, costBaseCurrency = x.cost_base_currency }).ToArray();
 
             if (data.upgrade_levels != null)
             {
@@ -737,6 +826,25 @@ namespace MobileIdleBuilder.Editor
                         densityMultiplier = ov.density_multiplier
                     });
 
+            so.baseFields.Clear();
+            if (data.base_fields != null)
+                foreach (var bf in data.base_fields)
+                    so.baseFields.Add(new SiteBaseField
+                    {
+                        field = ResolveRef(bf.field, fieldLookup, $"SiteSO '{data.id}' base_field '{bf.field}'"),
+                        x     = bf.x,
+                        y     = bf.y
+                    });
+
+            so.baseBuildings.Clear();
+            if (data.base_buildings != null)
+                foreach (var bb in data.base_buildings)
+                    if (!string.IsNullOrEmpty(bb.building))
+                        so.baseBuildings.Add(new SiteBaseBuilding { buildingId = bb.building, x = bb.x, y = bb.y });
+
+            so.hasCrewSpawn = data.crew_spawn != null && data.crew_spawn.x >= 0 && data.crew_spawn.y >= 0;
+            so.crewSpawn    = so.hasCrewSpawn ? new Vector2Int(data.crew_spawn.x, data.crew_spawn.y) : Vector2Int.zero;
+
             so.startingBuildings.Clear();
             if (data.starting_buildings != null)
                 foreach (var sb in data.starting_buildings)
@@ -746,47 +854,6 @@ namespace MobileIdleBuilder.Editor
 
             EditorUtility.SetDirty(so);
             return so;
-        }
-
-        private static ManagerSO GenerateManager(ManagerJson data)
-        {
-            string path = $"{ManagersDir}/{Sanitize(data.id)}.asset";
-            var so = LoadOrCreate<ManagerSO>(path);
-
-            so.id               = data.id;
-            so.displayName      = data.display_name;
-            so.description      = data.description;
-            so.bonusValue       = data.bonus_value;
-            so.hireCostPrestige = data.hire_cost_prestige;
-            so.starBonusValues  = data.star_bonus_values ?? new[] { data.bonus_value };
-            so.starCosts        = data.star_costs        ?? new[] { 0 };
-
-            if (so.starBonusValues.Length != so.starCosts.Length)
-                Debug.LogWarning($"ManagerSO '{data.id}': star_bonus_values ({so.starBonusValues.Length}) " +
-                                 $"and star_costs ({so.starCosts.Length}) lengths differ; star upgrades may misbehave.");
-
-            if (TryParseEnum<ManagerBonusType>(data.bonus_type, $"ManagerSO '{data.id}'.bonusType", out var bt))
-                so.bonusType = bt;
-            so.portrait = LoadAssetOrWarn<Sprite>(data.portrait_path, $"ManagerSO '{data.id}'.portrait");
-
-            EditorUtility.SetDirty(so);
-            return so;
-        }
-
-        private static void GenerateManagerDatabase(List<ManagerJson> managers,
-            Dictionary<string, ManagerSO> managerLookup)
-        {
-            EnsureDirectory(ResourcesDir);
-            string path = $"{ResourcesDir}/ManagerDatabase.asset";
-            var db = LoadOrCreate<ManagerDatabaseSO>(path);
-
-            var list = new List<ManagerSO>(managers.Count);
-            foreach (var m in managers)
-                if (managerLookup.TryGetValue(m.id, out var so))
-                    list.Add(so);
-
-            db.allManagers = list.ToArray();
-            EditorUtility.SetDirty(db);
         }
 
         private static void GenerateSiteDatabase(List<SiteJson> sites,
@@ -996,6 +1063,7 @@ namespace MobileIdleBuilder.Editor
                     hintText  = s.hint,
                     isSubstep = s.is_substep,
                     rewardEntropy = s.reward_entropy,
+                    crewSites     = s.crew_sites,
                     rewardItems   = (s.reward_items ?? new()).ConvertAll(r => new ItemCountReq { itemId = r.item_id, quantity = r.quantity }),
                 };
 

@@ -52,16 +52,20 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void IsotopicManipulator_OnlyMakesU235AndDecayChainIsotopes()
+        public void IsotopicManipulator_OnlyMakesU235DecayChainIsotopesAndParts()
         {
+            // Parts since the Physics lattice (2026-12-05): Neutron flux, Tungsten wall, Control rod.
+            var parts = new[] { "neutron_flux", "tungsten_wall", "control_rod" };
             var b = _data.buildings.Single(x => x.id == "isotopic_manipulator");
             foreach (var id in b.supported_recipes)
-                Assert.IsTrue(id == "uranium_235" || id.StartsWith("irradiate_") || id.StartsWith("strip_"), id);
+                Assert.IsTrue(id == "uranium_235" || id.StartsWith("irradiate_") || id.StartsWith("strip_")
+                              || parts.Contains(id), id);
         }
 
         [Test]
-        public void HeavyElements_FollowsTheFusionClimbToManganese() =>
-            CollectionAssert.AreEquivalent(new[] { "silicon_burning" },
+        public void HeavyElements_FollowsOxygenBurning() =>
+            // Physics lattice (2026-12-05): Calcium to Chromium need the Tungsten wall, so the descent comes first.
+            CollectionAssert.AreEquivalent(new[] { "fusion_iii" },
                 _data.research.Single(x => x.id == "heavy_elements").prerequisites);
 
         [TestCase(653, 3, 1959)]

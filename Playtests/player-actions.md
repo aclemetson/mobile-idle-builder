@@ -44,7 +44,7 @@ The camera is locked while the Demon is open.
 | Recipes (hand crafting) | `btn-recipes` | `recipe_panel_opened` |
 | Builder (place buildings) | `btn-buildings` | |
 | Research | `btn-research` | |
-| Other panels | `btn-codex`, `btn-upgrades` (prestige shop), `btn-managers`, `btn-daily`, `btn-achievements`, `btn-sites`, `btn-worlds`, `btn-shop`, `btn-settings` | |
+| Other panels | `btn-codex`, `btn-upgrades` (prestige shop), `btn-daily`, `btn-achievements`, `btn-sites`, `btn-worlds`, `btn-shop`, `btn-settings` | |
 | Close a panel | Its `btn-close-*` button. Opening any panel closes the others and the drawer | |
 
 ### Crafting by hand

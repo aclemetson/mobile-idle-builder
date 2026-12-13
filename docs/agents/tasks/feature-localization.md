@@ -1,6 +1,6 @@
 # Feature: Localization system (f7)
 
-**Status:** started 2026-12-02 (schedule had 2027-01-11 to 01-22). PR 1 (core) on `feat/f7-loc-core`: `Loc`
+**Status:** done 2026-12-03 (f7, #705 #712; on develop). History: started 2026-12-02 (schedule had 2027-01-11 to 01-22). PR 1 (core) on `feat/f7-loc-core`: `Loc`
 (`Assets/Scripts/Localization/Loc.cs`), Settings language picker, culture-aware `NumberFormat`/`DialogueTokens`, `LocTests`.
 PR 2 (game data + dialogue) on `feat/f7-loc-game-data`, 2026-12-03.
 PR 3 (menus and buttons) on `feat/f7-loc-menus`, 2026-12-03. PR 4 (the rest of the C# text) on `feat/f8-loc-code`,
@@ -68,3 +68,5 @@ references), `ui-toolkit.md`.
 ## Out of scope
 
 Store listings and screenshots (p4), right-to-left and CJK scripts, voice-over.
+
+**Ready for RTL and CJK (#809):** the dialogue reveal (`TextReveal`) already steps in reading order through grapheme clusters and lets the text engine place glyphs, so it needs no change when the first RTL language lands. In joining scripts (Arabic, Syriac, N'Ko, Mongolian) the hidden part only starts at word breaks, so those lines appear word by word and shaping never breaks. Dense scripts can reveal slower with an optional `revealScale` (default 1) on their `languages.json` entry. Mirroring the layout, RTL fonts and the Advanced Text Generator remain the RTL work's job; check the colour-tag hiding with the Advanced Text Generator on when it is enabled.

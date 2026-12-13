@@ -32,9 +32,12 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: Manganese (Mn), element number 25 with mass number 55. Forged by fusion,
-    climbing the ladder toward iron, the most stable nucleus.
+  codexEntry: 'A metal steel cannot do without: it makes steel strong. It is also
+    in the cathodes of alkaline and lithium-ion batteries.'
   codexUnlocked: 0
-  baseSellValue: 7550
+  baseSellValue: 105000
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

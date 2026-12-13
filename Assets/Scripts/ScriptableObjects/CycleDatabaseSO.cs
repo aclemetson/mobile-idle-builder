@@ -79,7 +79,48 @@ namespace MobileIdleBuilder
         public static CycleDef At(int index) => index >= 0 && index < All.Count ? All[index] : null;
 
         /// <summary>Tests and tools: replace the cycles (null = reload from Resources on next use).</summary>
-        public static void SetForTesting(CycleDef[] cycles) => _all = cycles;
+        public static void SetForTesting(CycleDef[] cycles, IEnumerable<RecipeSO> recipes = null)
+        {
+            _all = cycles;
+            _items = null;
+            _recipes = recipes;
+        }
+
+        private static HashSet<int>[] _items;
+        private static IEnumerable<RecipeSO> _recipes;
+
+        /// <summary>
+        /// Every item a cycle's steps use or make (inputs, outputs, byproducts), as item ids; null for no cycle.
+        /// A Cycle Filter whose loop runs this cycle lets only these join the loop (StorageSystem), so a stray
+        /// graphite or oxygen from the stream can't take the loop's carbon or oxygen.
+        /// </summary>
+        public static HashSet<int> ItemsOf(int index)
+        {
+            var all = All;
+            if (index < 0 || index >= all.Count) return null;
+            if (_items == null || _items.Length != all.Count)
+            {
+                var recipes = _recipes ?? Resources.Load<RecipeDatabaseSO>("RecipeDatabase")?.allRecipes;
+                var byId = new Dictionary<int, RecipeSO>();
+                if (recipes != null)
+                    foreach (var r in recipes) if (r != null) byId[r.recipeId] = r;
+                _items = new HashSet<int>[all.Count];
+                for (int i = 0; i < all.Count; i++)
+                {
+                    var set = new HashSet<int>();
+                    if (all[i]?.steps != null)
+                        foreach (var s in all[i].steps)
+                        {
+                            if (!byId.TryGetValue(s.recipeId, out var r)) continue;
+                            if (r.outputItem != null) set.Add(r.outputItem.itemId);
+                            if (r.inputs != null) foreach (var x in r.inputs) if (x.item != null) set.Add(x.item.itemId);
+                            if (r.byproducts != null) foreach (var x in r.byproducts) if (x.item != null) set.Add(x.item.itemId);
+                        }
+                    _items[i] = set.Count > 0 ? set : null;   // unknown recipes: no restriction
+                }
+            }
+            return _items[index];
+        }
 
         /// <summary>
         /// The first cycle whose every step recipe is among <paramref name="recipeIds"/> (the recipes set on the

@@ -12,7 +12,7 @@ namespace MobileIdleBuilder
         public float outputEV;               // for generators
         public float influenceRadiusTiles;   // for generators
         public float linkRadiusTiles;        // for power sources: node-to-node connection range
-        public int costBaseCurrency;
+        public long costBaseCurrency;        // long: late upgrade costs pass 2^31
         public int costPrestigeCurrency;     // 0 if not required
     }
 
@@ -21,8 +21,16 @@ namespace MobileIdleBuilder
     {
         public int level;
         public int maxOutputItems;           // max items in output buffer at this upgrade level
-        public int costBaseCurrency;
+        public long costBaseCurrency;        // long: late upgrade costs pass 2^31
         public int costPrestigeCurrency;
+    }
+
+    [Serializable]
+    public struct BuildingStackEfficiencyLevel
+    {
+        public int level;
+        public float factor;                 // share of the layers' time and power a stack takes (0.8 at level 1)
+        public long costBaseCurrency;        // long: late upgrade costs pass 2^31
     }
 
     [Serializable]
@@ -30,7 +38,7 @@ namespace MobileIdleBuilder
     {
         public int level;
         public int maxInputItems;            // max total items in input buffer at this upgrade level
-        public int costBaseCurrency;
+        public long costBaseCurrency;        // long: late upgrade costs pass 2^31
         public int costPrestigeCurrency;
     }
 
@@ -106,10 +114,17 @@ namespace MobileIdleBuilder
         public PlacementRule placementRule;
         public BuildingCategory[] compatibleAdjacentCategories;
         public string[] compatibleFields;   // field-type ids this building can be placed on (see FieldTypes)
+        public string[] fieldLayout;        // optional: the field type under each tile, one row per local y ("Quark,Quark"); see FieldLayout
         public string world;                // world id this building is built in ("" = every world); WorldGate
 
         [Header("Economy")]
         public int entropyCost;             // entropy spent to place this building
+        public int moneyCost;               // $ to place it in the crew world (scripts/crew_money.py); 0 = not sold for money
+        public string crewRole = "";        // C5a: the crew role that staffs it when it has no recipe (the truck dock: loader)
+        [Tooltip("C5a: a base building (the truck dock): placed from the site's baseBuildings, left out of the build menu, never moved or demolished.")]
+        public bool baseOnly;
+        [Tooltip("C11d: only one may stand in its world (the Dyson Sphere's megastructure site).")]
+        public bool onePerWorld;
 
         [Header("Buffers")]
         public int baseMaxOutputItems;      // max items in output buffer before production stalls (0 = no limit)
@@ -119,6 +134,11 @@ namespace MobileIdleBuilder
         public BuildingUpgradeLevel[] upgradeLevels;
         public BuildingStorageUpgradeLevel[] storageUpgradeLevels; // increases maxOutputItems
         public BuildingInputUpgradeLevel[] inputUpgradeLevels;     // increases input buffer capacity
+
+        [Header("Stacking (Physics lattice L3, StackRules)")]
+        public int stackCap;                                       // highest stack; 0 or 1 = not stackable
+        public ResearchEffectType stackEffect;                     // research effect whose total raises the stack
+        public BuildingStackEfficiencyLevel[] stackEfficiencyLevels;
 
         [Header("Special Upgrade")]
         public bool hasSpecialUpgrade;

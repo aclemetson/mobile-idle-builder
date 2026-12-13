@@ -28,12 +28,15 @@ MonoBehaviour:
   track: 0
   requiredUpgrades:
   - upgradeId: spring_pressure
-    level: 2
+    level: 1
   costBaseCurrency: 1690000
   costPrestigeCurrency: 0
+  moneyCost: 0
   durationSeconds: 600
   fieldCooldownMult: 1
   effects: []
+  deliveries: []
+  introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: 44973a2eee4a8b845a02bbae75a2b2e2, type: 2}
   - {fileID: 11400000, guid: d4deaa496883b834f8bc9891ec73973a, type: 2}

@@ -102,6 +102,10 @@ namespace MobileIdleBuilder
         /// Covers a tutorial gate without changing the research's cost for everyone else. 0 = none.
         /// Paid by TutorialSystem, so it only works on state-driven steps, not UiEvent ones.</summary>
         public long rewardEntropy;
+        /// <summary>Crew world (C10a): while this step runs, a building the player places is a construction site that
+        /// builders put up (the normal rule). Steps without it keep placements instant, so nothing stalls before
+        /// anybody is hired. See <see cref="CrewBuild.WorkForPlacement"/>.</summary>
+        public bool crewSites;
         /// <summary>Living worlds: items put in a harvester that makes them when this step advances, so a slow first
         /// product doesn't hold the tutorial up.</summary>
         public List<ItemCountReq> rewardItems = new();
@@ -151,6 +155,12 @@ namespace MobileIdleBuilder
     {
         public string id;
         public string firstStepId;
+        /// <summary>
+        /// A building the chapter's steps work on (BuildingSO.buildingId; -1 = none). A catch-up only replays the
+        /// chapter when the saved site has one: the Water Cycle chapter on an empty post-prestige site asked for a
+        /// Storage on a stream that was not there.
+        /// </summary>
+        public int requiresBuildingId = -1;
     }
 
     [Serializable]

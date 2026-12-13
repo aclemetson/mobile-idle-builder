@@ -1,6 +1,6 @@
 # Feature: PvE Tournaments (weekly 24h league runs)
 
-**Status:** all six phases built. Phases 1-5 merged into `integration/2026-11-23` (PRs #492-#496; module deployed). Phase 6 (onboarding) on `feat/pve-6-onboarding` (2026-11-23). Remaining: the open items at the bottom.
+**Status:** on develop (phase 6 via #652). Phases 1-5 merged (PRs #492-#496; module deployed). Remaining: the open items at the bottom.
 **Size:** XL (6 phases, one PR each, stacked where they share files).
 **Required reading:** `architecture.md`, `save-system.md`, `feature-flags.md`, `ui-toolkit.md`, `economy-balance.md` (currencies), `analytics.md` (snapshot loop). Source design: `docs/pve.txt`.
 

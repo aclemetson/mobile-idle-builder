@@ -146,3 +146,31 @@ MonoBehaviour:
     - item: oxygen_gas
       itemId: 188
       quantity: 12
+  - id: lime_cycle
+    displayName: Lime Cycle
+    description: Burn CaCO3 to CaO + CO2, slake it with water, then Ca(OH)2 + CO2
+      -> CaCO3 + H2O.
+    research: lime_cycle
+    steps:
+    - recipe: calcination
+      recipeId: 664
+      craftsPerLoop: 1
+      displayName: Quicklime
+      building: Combustor
+    - recipe: slaking
+      recipeId: 665
+      craftsPerLoop: 1
+      displayName: Slaked Lime
+      building: Molecular Synthesizer
+    - recipe: carbonation
+      recipeId: 666
+      craftsPerLoop: 1
+      displayName: Limestone
+      building: Sabatier Reactor
+    loopTarget:
+    - item: limestone
+      itemId: 209
+      quantity: 4
+    - item: water
+      itemId: 33
+      quantity: 4

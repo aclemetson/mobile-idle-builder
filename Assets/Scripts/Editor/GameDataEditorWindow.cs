@@ -41,13 +41,13 @@ namespace MobileIdleBuilder.Editor
         private static readonly string[] ItemCategoryOptions =
             { "RawResource", "Nucleon", "Element", "Isotope", "Molecule", "Alloy", "Component", "Particle", "Megastructure" };
         private static readonly string[] RecipeCategoryOptions =
-            { "Quark", "Lepton", "Nucleon", "Element", "Isotope", "Molecule", "Alloy", "Component", "Fusion", "Fission" };
+            { "Quark", "Lepton", "Nucleon", "Element", "Isotope", "Molecule", "Alloy", "Component", "Fusion", "Fission", "Particle" };
         private static readonly string[] BuildingCategoryOptions =
             { "Core", "Transient", "Power", "Megastructure" };
         private static readonly string[] PlacementRuleOptions =
             { "Anywhere", "MustBeOnField", "AdjacentToBuilding" };
         private static readonly string[] FieldTypeOptions =
-            { "None", "Quark", "Lepton", "Uranium", "Plutonium", "Element", "ElementMetal" };
+            { "None", "Quark", "Lepton", "Neutron", "Photon", "Uranium", "Element", "Organic", "Ore" };
         private static readonly string[] DecayTypeOptions =
             { "None", "Alpha", "Beta", "BetaPlus" };
         private static readonly string[] EnvironmentOptions =
@@ -633,7 +633,7 @@ namespace MobileIdleBuilder.Editor
                 ul.power_cost_ev        = FloatField("Power Cost (eV)",     ul.power_cost_ev);
                 ul.output_ev            = FloatField("Output EV",           ul.output_ev);
                 ul.influence_radius_tiles = FloatField("Influence Radius",  ul.influence_radius_tiles);
-                ul.cost_base_currency   = IntField("Cost (Base Currency)",  ul.cost_base_currency);
+                ul.cost_base_currency   = LongField("Cost (Base Currency)", ul.cost_base_currency);
                 ul.cost_prestige_currency = IntField("Cost (Prestige)",     ul.cost_prestige_currency);
                 EditorGUILayout.EndVertical();
                 GUILayout.Space(2);

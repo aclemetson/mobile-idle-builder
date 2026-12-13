@@ -52,7 +52,7 @@ namespace MobileIdleBuilder.Tests
                 var em = world.EntityManager;
                 var simGroup = world.CreateSystemManaged<SimulationSystemGroup>();
                 simGroup.AddSystemToUpdateList(world.CreateSystem<ConveyorSystem>());
-                simGroup.SortSystems();
+                TestSystemOrder.Apply(simGroup, typeof(ConveyorSystem));
 
                 if (speedMult.HasValue)
                 {

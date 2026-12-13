@@ -80,6 +80,9 @@ namespace MobileIdleBuilder
             SaveData loaded = _local.Load();
             IsNewGame = loaded == null;
             _current  = loaded ?? new SaveData { playerId = GeneratePlayerId(), createdUtc = TesterWipe.CreatedStamp() };
+            TelemetryService.Instance?.NoteLaunch(IsNewGame, loaded?.lastSaved);
+
+            SimulatedStore.StripForProduction(_current, FeatureFlags.IsTestBuild);   // a beta tester's save in a production build
 
             if (IsNewGame)
                 GameLogger.Info("[Save] No save file found — starting fresh.");
@@ -277,12 +280,16 @@ namespace MobileIdleBuilder
                 string.IsNullOrEmpty(backgroundedAt) ? null : backgroundedAt);
 
             if (result == null) return;
+            TelemetryService.Instance?.RecordOfflineReturn(result, resumed: true);
 
             // CalculateAndApply only credits SaveData. ECS is already live here (unlike the cold-boot
             // path, which copies save -> ECS afterwards), so the payout must be written through too,
             // or the next FlushToSave overwrites the save with the stale ECS total and it is lost.
             ECSLoadBridge.Instance.AddEntropy(result.EntropyEarned);
+            ECSLoadBridge.Instance.AddMoney(result.MoneyEarned, result.LifetimeExtra);   // crew world (C9); lifetime counts gross (C10b)
             ECSLoadBridge.Instance.AddInventoryItems(result.ItemsEarned);
+            // The crew buildings that wore while away: the saved grid has it; the live ones (crew world live) take it here.
+            CrewService.Instance?.ApplyOfflineWear(result.CrewWearOffline, _current?.currentRun?.activeSiteIndex ?? 0);
 
             // Persist earned resources and the updated idleCollectionApplied stamp.
             // Skip ECS/grid flushes — only currentRun (currency, inventory) changed.
@@ -310,6 +317,10 @@ namespace MobileIdleBuilder
                 var flagTask = FeatureFlagService.Instance.FetchIfStaleAsync();
                 yield return new WaitUntil(() => flagTask.IsCompleted);
             }
+
+            // Live-ops balance data (#765). The launch checks already ran this for a returning player; a new install
+            // reads Remote Config for the first time here, with the loading screen still up (ECSLoadBridge waits).
+            yield return GameDataPackService.Run();
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             // Honor a pending wipe request from the editor tool (MobileIdleBuilder → Clear Save).
@@ -521,6 +532,7 @@ namespace MobileIdleBuilder
         /// <summary>A cloud save from before a wipe counts as none; the next push replaces it.</summary>
         static SaveData WithoutWiped(SaveData cloudSave)
         {
+            SimulatedStore.StripForProduction(cloudSave, FeatureFlags.IsTestBuild);
             if (!TesterWipe.IsDue(cloudSave)) return cloudSave;
             GameLogger.Info("[SaveManager] Ignoring a cloud save from before the tester wipe.");
             return null;

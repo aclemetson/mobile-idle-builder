@@ -66,6 +66,9 @@ namespace MobileIdleBuilder
     /// </summary>
     public static class SurplusSaleLog
     {
+        /// <summary>Entropy every surplus sale paid since launch. Telemetry compares it with <see cref="AutomationIncome.Total"/>.</summary>
+        public static double TotalEarned;
+
         public const float WindowSeconds = 5f;
 
         private static readonly Dictionary<Entity, Queue<(float time, double value)>> Sales = new();

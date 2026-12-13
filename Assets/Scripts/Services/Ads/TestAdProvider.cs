@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 namespace MobileIdleBuilder
 {
     /// <summary>
-    /// Ad provider for test mode (<c>ads.test_mode</c>, dev builds only). Never touches an ad network: a
+    /// Ad provider for <c>ads.mode = empty</c> (the development default; dev and QA builds only). Never touches an ad network: a
     /// "watch" opens a test-ad card (<see cref="TestAdOverlayController"/>) where the tester picks Finish
     /// (reward earned) or Skip (no reward). AdService then grants the reward through its normal path, so
     /// daily caps, cooldowns and saving are all exercised exactly as with a real ad.
@@ -22,7 +22,7 @@ namespace MobileIdleBuilder
 
         public Task InitializeAsync()
         {
-            GameLogger.Info("[Ads] Test mode: no real ads will be shown (ads.test_mode).");
+            GameLogger.Info("[Ads] Empty ads: no real ads will be shown (ads.mode).");
             return Task.CompletedTask;
         }
 
@@ -49,6 +49,6 @@ namespace MobileIdleBuilder
         }
 
         public void LaunchTestSuite() =>
-            GameLogger.Info("[Ads] Test Suite is not available in ad test mode. Turn ads.test_mode off to use it.");
+            GameLogger.Info("[Ads] Test Suite is not available with empty ads. Set ads.mode to real to use it.");
     }
 }

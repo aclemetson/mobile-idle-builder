@@ -32,9 +32,12 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: A sixteen-carbon fatty acid, built two carbons at a time from acetic
-    acid.
+  codexEntry: A sixteen-carbon fatty acid, the most common one in palm oil and animal
+    fat. A main ingredient of soap and candles.
   codexUnlocked: 0
   baseSellValue: 103000
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

@@ -54,6 +54,18 @@ namespace MobileIdleBuilder
         /// that takes (<see cref="Evolution"/>). Blank = not evolved.</summary>
         public string evolvesFrom;
         public int    evolveGenerations;
+        /// <summary>Physics lattice L3: a stacked recipe (scripts/stack_recipes.py) names the plain recipe it folds and
+        /// the layers a stack needs to offer it (<see cref="StackRules"/>). Blank / 1 = an ordinary recipe.</summary>
+        public string stackOf;
+        public int    minStack = 1;
+
+        [Header("Crew")]
+        [Tooltip("Crew world (C2c): the role that runs this recipe (miner, smelter, forger). Empty = not a crew recipe.")]
+        public string crewRole;
+        [Tooltip("Crew world (C6a): power class 0 none, 1 = crew_draw_ev, 2 = crew_draw_ev_electro, 3 = crew_draw_ev_antimatter (scripts/crew_money.py).")]
+        public int crewPower;
+        [Tooltip("Crew world (C7): the building only takes this recipe's hot items hot (a load whose heat ran out is refused; scripts/crew_money.py).")]
+        public bool crewHotInput;
 
         [Header("Power")]
         public bool powerCostIsDynamic;         // true = calculated from atomic mass

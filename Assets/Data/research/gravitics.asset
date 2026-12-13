@@ -28,12 +28,17 @@ MonoBehaviour:
   track: 0
   requiredUpgrades:
   - upgradeId: precision
-    level: 3
+    level: 5
   costBaseCurrency: 183000000000
   costPrestigeCurrency: 0
+  moneyCost: 1830000
   durationSeconds: 3600
   fieldCooldownMult: 1
   effects: []
+  deliveries:
+  - item: {fileID: 11400000, guid: 15ee57d7a12401b4ea36624da0ebbcec, type: 2}
+    quantity: 2
+  introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: f527515f051f9ba49b4323a464712129, type: 2}
   unlocksRecipes:

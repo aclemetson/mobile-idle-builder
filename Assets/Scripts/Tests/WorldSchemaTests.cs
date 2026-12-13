@@ -153,12 +153,12 @@ namespace MobileIdleBuilder.Tests
             CollectionAssert.Contains(physics.siteIds, "site_origin",
                 "world_physics owns the origin site");
 
-            // Biology track: world_biology exists, is gated by the biology_lab research, and owns its site.
+            // Biology track: world_biology exists, opens from the Path to Biology delivered in Chemistry
+            // (2026-12-07; biology_lab is then its first research), and owns its site.
             var bio = System.Array.Find(db.allWorlds, w => w != null && w.id == "world_biology");
             Assert.IsNotNull(bio, "world_biology missing from WorldDatabase");
-            Assert.AreEqual(0, bio.unlockCost, "world_biology cost moved to the biology_lab research");
-            CollectionAssert.Contains(bio.prereqUnlockIds, "biology_lab",
-                "world_biology is gated by the biology_lab research");
+            Assert.AreEqual(0, bio.unlockCost, "world_biology is free: its delivery stages are the gate");
+            Assert.IsTrue(bio.unlockByTasks, "world_biology opens from delivery stages");
             CollectionAssert.Contains(bio.siteIds, "site_bio_lab", "world_biology owns site_bio_lab");
         }
 

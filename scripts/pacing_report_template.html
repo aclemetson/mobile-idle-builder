@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Quantum Foundry: Pacing Report</title>
+<style>
+  :root { --bg:#0f1115; --panel:#171a21; --ink:#e6e8ee; --muted:#9aa3b2; --accent:#5ec8f8; --line:#262b35;
+          --wall:#f2877d; --world:#7fd18b; --tier:#b39ddb; --research:#6b7484; --bar:#2f5f7a; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.5 system-ui,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:16px 24px; border-bottom:1px solid var(--line); display:flex; gap:18px; align-items:center; flex-wrap:wrap; }
+  h1 { font-size:18px; margin:0; font-weight:600; }
+  h2 { font-size:15px; margin:0 0 4px; font-weight:600; }
+  .sub, .note { color:var(--muted); font-size:12px; }
+  main { padding:16px 24px 40px; display:grid; gap:18px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 16px; overflow-x:auto; }
+  .controls { display:flex; gap:16px; flex-wrap:wrap; align-items:center; }
+  .controls label { color:var(--muted); display:flex; gap:6px; align-items:center; }
+  select { background:var(--bg); color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:4px 6px; }
+  .pill { display:inline-block; background:var(--line); color:var(--muted); border-radius:999px; padding:2px 10px; font-size:12px; margin-right:6px; }
+  table { border-collapse:collapse; width:100%; margin-top:8px; font-variant-numeric:tabular-nums; }
+  th, td { text-align:left; padding:5px 10px 5px 0; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th { color:var(--muted); font-weight:500; font-size:12px; }
+  td.num, th.num { text-align:right; }
+  .barcell { display:block; min-width:180px; }
+  .bar { height:10px; background:var(--bar); border-radius:3px; }
+  .hot { color:var(--wall); }
+  .muted { color:var(--muted); }
+  details summary { cursor:pointer; color:var(--accent); margin-top:8px; }
+  svg text { fill:var(--muted); font-size:11px; }
+  .legend span { margin-right:14px; font-size:12px; color:var(--muted); }
+  .sw { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:4px; vertical-align:-1px; }
+  .empty { color:var(--muted); padding:8px 0; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Quantum Foundry: Pacing Report</h1>
+    <div class="sub" id="meta"></div>
+  </div>
+</header>
+<main>
+  <section class="card">
+    <div class="controls">
+      <label>Phase <select id="phase"></select></label>
+      <label><input type="checkbox" id="dev" /> include dev-console players</label>
+      <label><input type="checkbox" id="partial" /> include partial runs</label>
+    </div>
+    <div class="note" style="margin-top:6px">Dev-console players used presets or time skips, so their timings are not real play.
+      A partial run was already under way when the data starts, so its clock may count only its last session.
+      Play time is foreground time; calendar time includes time away (idle).</div>
+    <div style="margin-top:8px" id="counts"></div>
+  </section>
+
+  <section class="card">
+    <h2>Walls</h2>
+    <div class="note">A wall is reached when its last prerequisite finishes while its prestige-shop levels are missing.
+      Time at the wall runs from then to the prestige that ends the run.</div>
+    <div id="walls"></div>
+  </section>
+
+  <section class="card">
+    <h2>Run length by run number</h2>
+    <div class="note">Completed runs only (a prestige ended them). Plan = the research the pacing plan
+      (scripts/prestige_plan.py) has that run reach.</div>
+    <div id="runs"></div>
+  </section>
+
+  <section class="card">
+    <h2>Worlds</h2>
+    <div id="worlds"></div>
+  </section>
+
+  <section class="card">
+    <h2>Research</h2>
+    <div class="note">When each research lands, in play hours into its run. Slow gaps: more than 60 minutes of play
+      since the previous research in the same run.</div>
+    <div id="gaps"></div>
+    <details><summary>Every research</summary><div id="research"></div></details>
+  </section>
+
+  <section class="card">
+    <h2>Player timeline</h2>
+    <div class="controls"><label>Player <select id="player"></select></label></div>
+    <div class="legend" style="margin-top:8px">
+      <span><i class="sw" style="background:var(--research)"></i>research</span>
+      <span><i class="sw" style="background:var(--tier)"></i>tier</span>
+      <span><i class="sw" style="background:var(--wall)"></i>wall</span>
+      <span><i class="sw" style="background:var(--world)"></i>world</span>
+      <span><i class="sw" style="background:var(--accent)"></i>prestige</span>
+    </div>
+    <div id="timeline"></div>
+  </section>
+</main>
+
+<script>
+const DATA = /*DATA*/null;
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rname = (id) => DATA.names.research[id] || id || '?';
+const wname = (id) => DATA.names.worlds[id] || id || '?';
+const short = (pid) => pid.length > 10 ? pid.slice(0, 8) + '…' : pid;
+
+function hours(sec) {
+  if (sec == null || !isFinite(sec)) return '–';
+  if (sec < 3600) return Math.round(sec / 60) + ' m';
+  return (sec / 3600).toFixed(sec < 36000 ? 1 : 0) + ' h';
+}
+function median(a) {
+  const v = a.filter((x) => x != null && isFinite(x)).sort((x, y) => x - y);
+  if (!v.length) return null;
+  const m = v.length >> 1;
+  return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
+}
+function pct(a, p) {
+  const v = a.filter((x) => x != null && isFinite(x)).sort((x, y) => x - y);
+  return v.length ? v[Math.min(v.length - 1, Math.floor(p * v.length))] : null;
+}
+function max(a) { const v = a.filter((x) => x != null && isFinite(x)); return v.length ? Math.max(...v) : null; }
+
+const state = { phase: '', dev: false, partial: false };
+
+function players() {
+  return DATA.players.filter((p) => state.dev || !p.dev);
+}
+// [{player, run}] after the phase / partial filters.
+function runs() {
+  const out = [];
+  for (const p of players())
+    for (const r of p.runs) {
+      if (state.phase && r.phase !== state.phase) continue;
+      if (!state.partial && r.partial) continue;
+      out.push({ p, r });
+    }
+  return out;
+}
+
+function table(head, rows, numeric) {
+  if (!rows.length) return '<div class="empty">No data for this filter.</div>';
+  const th = head.map((h, i) => `<th class="${numeric.includes(i) ? 'num' : ''}">${h}</th>`).join('');
+  const tr = rows.map((r) => '<tr>' + r.map((c, i) => `<td class="${numeric.includes(i) ? 'num' : ''}">${c}</td>`).join('') + '</tr>').join('');
+  return `<table><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table>`;
+}
+const bar = (v, top) => `<div class="bar" style="width:${top ? Math.max(2, 100 * v / top) : 0}%"></div>`;
+
+function renderCounts(list) {
+  const ps = new Set(list.map((x) => x.p.id));
+  const done = list.filter((x) => x.r.prestige).length;
+  const devs = DATA.players.filter((p) => p.dev).length;
+  $('counts').innerHTML =
+    `<span class="pill">${ps.size} players</span><span class="pill">${list.length} runs</span>` +
+    `<span class="pill">${done} completed</span><span class="pill">${devs} dev-console players in file</span>`;
+}
+
+function renderWalls(list) {
+  const by = new Map();
+  for (const { p, r } of list)
+    for (const w of r.walls) {
+      if (!by.has(w.id)) by.set(w.id, { players: new Map(), at: [], cal: [], stuck: 0, sec: [] });
+      const g = by.get(w.id);
+      g.sec.push(w.sec);
+      g.players.set(p.id, Math.min(g.players.get(p.id) ?? Infinity, r.n));
+      if (w.atWall == null) g.stuck++; else { g.at.push(w.atWall); g.cal.push(w.atWallCal); }
+    }
+  // In the order players meet them: by the run they first reach it on, then how far into that run.
+  const key = (id) => [median([...by.get(id).players.values()]), median(by.get(id).sec)];
+  const ids = [...by.keys()].sort((a, b) => key(a)[0] - key(b)[0] || key(a)[1] - key(b)[1]);
+  const top = max(ids.map((id) => median(by.get(id).at))) || 0;
+  $('walls').innerHTML = table(
+    ['Wall', 'Players', 'First reached on run (median)', 'At wall, play (median)', 'Play (90%)', 'Play (max)', 'Calendar (median)', 'Still there', ''],
+    ids.map((id) => {
+      const g = by.get(id), m = median(g.at);
+      return [esc(rname(id)), g.players.size, median([...g.players.values()]) ?? '–', hours(m), hours(pct(g.at, 0.9)),
+              hours(max(g.at)), hours(median(g.cal)), g.stuck || '', `<span class="barcell">${bar(m || 0, top)}</span>`];
+    }), [1, 2, 3, 4, 5, 6, 7]);
+}
+
+function renderRuns(list) {
+  const by = new Map();
+  for (const { r } of list) {
+    if (!r.prestige) continue;
+    if (!by.has(r.n)) by.set(r.n, { play: [], cal: [] });
+    by.get(r.n).play.push(r.prestige.sec);
+    by.get(r.n).cal.push(r.end - r.start);
+  }
+  const ns = [...by.keys()].sort((a, b) => a - b);
+  const top = max(ns.map((n) => median(by.get(n).play))) || 0;
+  $('runs').innerHTML = table(
+    ['Run', 'Runs', 'Play (median)', 'Play (90%)', 'Calendar (median)', 'Plan reaches', ''],
+    ns.map((n) => {
+      const g = by.get(n), m = median(g.play);
+      return [n, g.play.length, hours(m), hours(pct(g.play, 0.9)), hours(median(g.cal)),
+              esc(rname(DATA.plan[n - 1])), `<span class="barcell">${bar(m || 0, top)}</span>`];
+    }), [0, 1, 2, 3, 4]);
+}
+
+function renderWorlds(list) {
+  const by = new Map();
+  for (const { p, r } of list)
+    for (const [sec, id, , total] of r.worlds) {
+      if (!by.has(id)) by.set(id, { players: new Set(), total: [], run: [], sec: [] });
+      const g = by.get(id);
+      g.players.add(p.id); g.total.push(total); g.run.push(r.n); g.sec.push(sec);
+    }
+  const ids = [...by.keys()];
+  $('worlds').innerHTML = table(
+    ['World', 'Players', 'Lifetime play (median)', 'Lifetime play (max)', 'On run (median)', 'Into that run (median)'],
+    ids.map((id) => {
+      const g = by.get(id);
+      return [esc(wname(id)), g.players.size, hours(median(g.total)), hours(max(g.total)), median(g.run) ?? '–', hours(median(g.sec))];
+    }), [1, 2, 3, 4, 5]);
+}
+
+function renderResearch(list) {
+  const at = new Map(), gaps = new Map();
+  for (const { r } of list) {
+    const rs = [...r.research].sort((a, b) => a[0] - b[0]);
+    rs.forEach(([sec, id], i) => {
+      if (!at.has(id)) at.set(id, []);
+      at.get(id).push(sec);
+      const gap = sec - (i ? rs[i - 1][0] : 0);
+      if (gap > 3600) {
+        if (!gaps.has(id)) gaps.set(id, []);
+        gaps.get(id).push(gap);
+      }
+    });
+  }
+  const gapIds = [...gaps.keys()].sort((a, b) => gaps.get(b).length - gaps.get(a).length || median(gaps.get(b)) - median(gaps.get(a)));
+  $('gaps').innerHTML = gapIds.length ? table(
+    ['Research after a slow gap', 'Runs with the gap', 'Of runs reaching it', 'Gap (median)', 'Gap (max)'],
+    gapIds.map((id) => [esc(rname(id)), gaps.get(id).length, at.get(id).length, hours(median(gaps.get(id))), hours(max(gaps.get(id)))]),
+    [1, 2, 3, 4]) : '<div class="empty">No gaps over 60 minutes.</div>';
+  const ids = [...at.keys()].sort((a, b) => median(at.get(a)) - median(at.get(b)));   // as runs reach them
+  $('research').innerHTML = table(
+    ['Research', 'Runs', 'Into the run (median)', '(10%)', '(90%)'],
+    ids.map((id) => [esc(rname(id)), at.get(id).length, hours(median(at.get(id))), hours(pct(at.get(id), 0.1)), hours(pct(at.get(id), 0.9))]),
+    [1, 2, 3, 4]);
+}
+
+function renderPlayerOptions() {
+  const sel = $('player'), keep = sel.value;
+  const ps = players();
+  sel.innerHTML = ps.map((p) =>
+    `<option value="${esc(p.id)}">${esc(short(p.id))}: ${p.runs.length} run(s)${p.dev ? ', dev console' : ''}</option>`).join('');
+  if (ps.some((p) => p.id === keep)) sel.value = keep;
+  renderTimeline();
+}
+
+function renderTimeline() {
+  const p = DATA.players.find((x) => x.id === $('player').value);
+  if (!p) { $('timeline').innerHTML = '<div class="empty">No players for this filter.</div>'; return; }
+  const W = 900, row = 34, left = 70, right = 70;
+  const len = (r) => Math.max(r.prestige ? r.prestige.sec : 0, r.lastSec, 1);
+  const top = Math.max(...p.runs.map(len));
+  const x = (sec) => left + (W - left - right) * sec / top;
+  let svg = `<svg viewBox="0 0 ${W} ${row * p.runs.length + 24}" width="100%" role="img" aria-label="Runs of player ${esc(short(p.id))}">`;
+  p.runs.forEach((r, i) => {
+    const y = 12 + i * row, mid = y + 10;
+    svg += `<text x="0" y="${mid + 4}">Run ${r.n}${r.partial ? '*' : ''}</text>`;
+    svg += `<rect x="${left}" y="${mid - 3}" width="${x(len(r)) - left}" height="6" rx="3" fill="var(--line)"/>`;
+    for (const [sec, id] of r.research)
+      svg += `<rect x="${x(sec) - 1}" y="${mid - 7}" width="2" height="14" fill="var(--research)"><title>${esc(rname(id))} at ${hours(sec)}</title></rect>`;
+    for (const [sec, tier] of r.tiers)
+      svg += `<circle cx="${x(sec)}" cy="${mid - 10}" r="3" fill="var(--tier)"><title>Tier ${tier} at ${hours(sec)}</title></circle>`;
+    for (const [sec, id] of r.worlds)
+      svg += `<rect x="${x(sec) - 4}" y="${mid - 4}" width="8" height="8" fill="var(--world)"><title>${esc(wname(id))} unlocked at ${hours(sec)}</title></rect>`;
+    for (const w of r.walls)
+      svg += `<path d="M${x(w.sec)} ${mid - 9} l6 12 h-12 z" fill="var(--wall)"><title>Wall: ${esc(rname(w.id))} at ${hours(w.sec)}; ${w.atWall == null ? 'still there' : hours(w.atWall) + ' at the wall'}</title></path>`;
+    if (r.prestige)
+      svg += `<circle cx="${x(r.prestige.sec)}" cy="${mid}" r="5" fill="var(--accent)"><title>Prestige at ${hours(r.prestige.sec)}, +${r.prestige.earned ?? '?'} ✦</title></circle>`;
+    svg += `<text x="${x(len(r)) + 8}" y="${mid + 4}">${hours(len(r))}</text>`;
+  });
+  svg += '</svg>';
+  const rows = p.runs.map((r) => [
+    r.n + (r.partial ? ' (partial)' : ''), esc(r.phase || '–'), r.research.length,
+    esc(r.walls.map((w) => rname(w.id)).join(', ') || '–'),
+    esc(r.worlds.map((w) => wname(w[1])).join(', ') || '–'),
+    r.prestige ? hours(r.prestige.sec) : '<span class="muted">running</span>',
+    new Date(r.start * 1000).toISOString().slice(0, 16).replace('T', ' '),
+  ]);
+  $('timeline').innerHTML = svg +
+    `<div class="note">Player ${esc(p.id)}; versions ${esc(p.versions.join(', ') || '–')}. Hover a mark for details. * partial run.</div>` +
+    table(['Run', 'Phase', 'Research', 'Walls', 'Worlds', 'Length (play)', 'First event (UTC)'], rows, [2]);
+}
+
+function render() {
+  const list = runs();
+  renderCounts(list);
+  renderWalls(list);
+  renderRuns(list);
+  renderWorlds(list);
+  renderResearch(list);
+  renderPlayerOptions();
+}
+
+(function init() {
+  $('meta').textContent = `${DATA.source}: ${DATA.eventCount} events, ${DATA.players.length} players` +
+    (DATA.envs.length ? `, ${DATA.envs.join(', ')}` : '') + `. Built ${DATA.generated}.`;
+  const phases = [...new Set(DATA.players.flatMap((p) => p.phases))].sort();
+  $('phase').innerHTML = '<option value="">all</option>' + phases.map((f) => `<option>${esc(f)}</option>`).join('');
+  $('phase').onchange = (e) => { state.phase = e.target.value; render(); };
+  $('dev').onchange = (e) => { state.dev = e.target.checked; render(); };
+  $('partial').onchange = (e) => { state.partial = e.target.checked; render(); };
+  $('player').onchange = renderTimeline;
+  render();
+})();
+</script>
+</body>
+</html>

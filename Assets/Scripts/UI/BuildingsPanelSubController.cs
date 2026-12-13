@@ -19,7 +19,7 @@ namespace MobileIdleBuilder
 
         HUDController _hud;
         EntityManager _em;
-        EntityQuery   _progressQuery, _prestigeQuery;
+        EntityQuery   _progressQuery, _prestigeQuery, _moneyQuery;
         bool          _ecsReady;
 
         VisualElement _panel;
@@ -27,6 +27,7 @@ namespace MobileIdleBuilder
         VisualElement _tabs;
         readonly Dictionary<string, VisualElement> _pages = new();
         string        _tab;
+        float         _gridWidth = float.NaN;   // viewport width the pages were last laid out for (#775)
         FieldGenerator _fieldGenerator;   // source of the fields sold here
 
         // Automation can raise entropy past a cost while the panel is open: buttons re-enable on an entropy
@@ -48,11 +49,18 @@ namespace MobileIdleBuilder
             _em            = em;
             _progressQuery = em.CreateEntityQuery(ComponentType.ReadOnly<PlayerProgressData>());
             _prestigeQuery = em.CreateEntityQuery(ComponentType.ReadOnly<PrestigeData>());
+            _moneyQuery    = MoneyWallet.CreateQuery(em);
             _ecsReady      = true;
         }
 
         long CurrentEntropy => _ecsReady && !_progressQuery.IsEmpty
             ? _em.GetComponentData<PlayerProgressData>(_progressQuery.GetSingletonEntity()).BaseCurrency : 0;
+
+        /// <summary>True while the crew world is live: every price here is in $ (C2b).</summary>
+        bool CrewLive => _ecsReady && MoneyWallet.IsLive(_moneyQuery);
+
+        /// <summary>What the player can spend here: whole $ in the crew world, else entropy. Prices and the affordability checks all read this.</summary>
+        long CurrentFunds => CrewLive ? (long)System.Math.Floor(MoneyWallet.Balance(_moneyQuery)) : CurrentEntropy;
 
         /// <summary>Shows the menu. The caller closes other panels first.</summary>
         public void Open()
@@ -76,7 +84,7 @@ namespace MobileIdleBuilder
         public void Tick()
         {
             if (!IsOpen || !_ecsReady || _progressQuery.IsEmpty || _affordRows.Count == 0) return;
-            long entropy = CurrentEntropy;
+            long entropy = CurrentFunds;
             if (entropy == _lastAffordEntropy) return;
             _lastAffordEntropy = entropy;
 
@@ -100,11 +108,39 @@ namespace MobileIdleBuilder
                 BuilderMenu.ShowTab(_tabs, _pages, tab);
                 _list.scrollOffset = Vector2.zero;
             });
-            _panel.Insert(_panel.IndexOf(_list), _tabs);
-            _list.mode = ScrollViewMode.Horizontal;
-            _list.horizontalScrollerVisibility = ScrollerVisibility.Auto;
-            _list.verticalScrollerVisibility   = ScrollerVisibility.Hidden;
+            // The tabs and the cards share a body (menu rethink 2026-12-10): a column in portrait (tabs on top), a row in
+            // landscape (tabs down a rail on the left; GameHUD.uss .menu-body).
+            var body = new VisualElement { name = "buildings-body" };
+            body.AddToClassList("menu-body");
+            _panel.Insert(_panel.IndexOf(_list), body);
+            body.Add(_tabs);
+            body.Add(_list);
+            // Tiles wrap onto new rows and the menu scrolls down, never sideways (#719, replaces #487's row).
+            _list.mode = ScrollViewMode.Vertical;
+            _list.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            _list.verticalScrollerVisibility   = ScrollerVisibility.Auto;
             _list.AddToClassList("builder-cards");
+            // Three tiles a row at any width (#775): re-lay out whenever the viewport changes size, including when
+            // the vertical scroller appears and takes its strip.
+            _list.contentViewport.RegisterCallback<GeometryChangedEvent>(_ => LayOutGrid(force: false));
+        }
+
+        void LayOutGrid(bool force)
+        {
+            if (_list == null) return;
+            float width = _list.contentViewport.resolvedStyle.width;
+            if (float.IsNaN(width) || width <= 0f)
+            {
+                // Not laid out yet (BuildList runs before Open shows the panel): the geometry event follows. Forget
+                // the last width, or that event brings back the same width, is skipped, and the new tiles keep the
+                // stylesheet's 148px, which wraps every row to two.
+                _gridWidth = float.NaN;
+                return;
+            }
+            if (!force && Mathf.Approximately(width, _gridWidth)) return;
+            _gridWidth = width;
+            var layout = BuilderGrid.For(width);
+            foreach (var page in _pages.Values) BuilderGrid.Apply(page, layout);
         }
 
         void BuildList()
@@ -124,7 +160,8 @@ namespace MobileIdleBuilder
                 _list.Add(page);
             }
 
-            long currentEntropy = CurrentEntropy;
+            long currentEntropy = CurrentFunds;
+            bool crew = CrewLive;
             var placement = _hud != null ? _hud.PlacementController : null;
             var research  = _hud != null ? _hud.Research : null;
 
@@ -142,12 +179,15 @@ namespace MobileIdleBuilder
                 bool living = WorldRules.LivingWorld(SaveManager.Instance?.Current);
                 foreach (var entry in placement.availableBuildings)
                 {
-                    // Belt tools do nothing in a world without belts.
-                    if (living && entry.building != null && (entry.building.isItemFilter || entry.building.isStorage)) continue;
+                    // Belt tools do nothing in a world without belts. (Storage is Chemistry-only through its world, #783.)
+                    if (living && entry.building != null && entry.building.isItemFilter) continue;
 
                     // Skip buildings that belong to another world (the Molecular Synthesizer is built in Chemistry)
                     var bso = entry.building;
                     if (bso != null && !WorldGate.BuildingInWorld(bso, activeWorldId)) continue;
+
+                    // The truck dock comes with the site: it is never built from the menu (C5a).
+                    if (bso != null && bso.baseOnly) continue;
 
                     // Skip buildings whose required research has not been purchased yet
                     if (bso != null && !BuildingUnlocks.IsUnlocked(bso, research))
@@ -159,14 +199,17 @@ namespace MobileIdleBuilder
                     if (IsObsolete(bso, research))
                         detail = Loc.Ui("Obsolete. {0}\n\n{1}", bso.ObsoleteCondition, detail);
 
-                    int rawCost    = entry.building?.entropyCost ?? 0;
+                    long rawCost   = crew ? MoneyWallet.PlacementMoney(bso) : (entry.building?.entropyCost ?? 0);
                     long cost      = FreeHarvesters.PriceNow(bso, EntropyWallet.ReducedCost(rawCost, reduction));
                     bool canAfford = currentEntropy >= cost;
-                    var costLabel  = MakeCostLabel(cost, canAfford);
+                    var costLabel  = MakeCostLabel(cost, canAfford, crew);
 
                     var placeBtn = new Button { text = Loc.Ui("Place") };
                     if (bso != null) placeBtn.name = TutorialPulseResolver.PlaceButtonName(bso.id);
-                    placeBtn.SetEnabled(canAfford);
+                    // C11d: only one megastructure site per world.
+                    bool second = bso != null && CrewService.Instance != null && CrewMegasite.BlocksSecond(bso.onePerWorld, CrewService.Instance.PlacedCount(bso.id));
+                    placeBtn.SetEnabled(canAfford && !second);
+                    if (second) detail = string.IsNullOrEmpty(detail) ? Loc.Ui("Only one fits in this world.") : Loc.Ui("Only one fits in this world.") + "\n\n" + detail;
                     if (cost > 0) _affordRows.Add((placeBtn, costLabel, cost));
 
                     var captured = entry;
@@ -187,6 +230,7 @@ namespace MobileIdleBuilder
             foreach (var kv in _pages) if (kv.Value.childCount > 0) withCards.Add(kv.Key);
             _tab = BuilderMenu.PickTab(_tab, withCards);
             BuilderMenu.ShowTab(_tabs, _pages, _tab);
+            LayOutGrid(force: true);
         }
 
         // The (i) on a Builder card: the building's details in a card (#487). Routed through ListTapRouter like
@@ -217,9 +261,11 @@ namespace MobileIdleBuilder
                 if (!WorldGate.FieldInWorld(field, activeWorldId)) continue;
                 if (!FieldPurchaseService.IsAvailable(field)) continue;
 
+                bool crew      = CrewLive;
                 long cost      = FieldPurchaseService.NextPrice(field);
+                if (crew) cost = MoneyWallet.UpgradeMoney(cost);   // fields cost money in the crew world, cost_e / scale
                 bool canAfford = currentEntropy >= cost;
-                var costLabel  = MakeCostLabel(cost, canAfford);
+                var costLabel  = MakeCostLabel(cost, canAfford, crew);
 
                 var placeBtn = new Button { text = Loc.Ui("Place"), name = TutorialPulseResolver.PlaceButtonName(field.id) };
                 placeBtn.SetEnabled(canAfford);
@@ -259,9 +305,9 @@ namespace MobileIdleBuilder
             && research != null && research.IsUnlocked(bso.obsoletedByResearch);
 
         // Zero-cost buildings (conveyors, Maxwell's Demon) say "Free" rather than leaving the cost blank (#197).
-        static Label MakeCostLabel(long cost, bool canAfford)
+        static Label MakeCostLabel(long cost, bool canAfford, bool money = false)
         {
-            var costLabel = new Label(HudText.FormatBuildCost(cost));
+            var costLabel = new Label(money && cost > 0 ? MoneyFormat.Format(cost) : HudText.FormatBuildCost(cost));
             costLabel.AddToClassList("building-card-cost");
             costLabel.AddToClassList(canAfford ? "building-card-recipe--affordable" : "building-card-recipe--unaffordable");
             return costLabel;

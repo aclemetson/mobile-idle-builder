@@ -1,0 +1,156 @@
+{
+ "scenario": "S0",
+ "delta": 0.25,
+ "rows": [
+  {
+   "lever": "Sessions a day",
+   "lo": {
+    "days": 83.98773835752061,
+    "cleared": true,
+    "over": 0,
+    "worst": 59.17318435754189
+   },
+   "hi": {
+    "days": 79.67048339032476,
+    "cleared": true,
+    "over": 0,
+    "worst": 59.17318435754189
+   }
+  },
+  {
+   "lever": "Active minutes a day",
+   "lo": {
+    "days": 85.8525670966187,
+    "cleared": true,
+    "over": 0,
+    "worst": 59.17318435754189
+   },
+   "hi": {
+    "days": 78.69700891516541,
+    "cleared": true,
+    "over": 0,
+    "worst": 59.17318435754189
+   }
+  },
+  {
+   "lever": "Prestige currency scale",
+   "lo": {
+    "days": 106.73233809283796,
+    "cleared": false,
+    "over": 0,
+    "worst": 59.17318435754189
+   },
+   "hi": {
+    "days": 67.17143134056732,
+    "cleared": true,
+    "over": 0,
+    "worst": 59.17318435754189
+   }
+  },
+  {
+   "lever": "Physics cost",
+   "lo": {
+    "days": 73.60263886742258,
+    "cleared": true,
+    "over": 0,
+    "worst": 50.00077401965523
+   },
+   "hi": {
+    "days": 89.90007848414083,
+    "cleared": true,
+    "over": 10,
+    "worst": 73.96648044692738
+   }
+  },
+  {
+   "lever": "Chemistry cost",
+   "lo": {
+    "days": 77.27541204808621,
+    "cleared": true,
+    "over": 0,
+    "worst": 59.17318435754189
+   },
+   "hi": {
+    "days": 87.4017363299486,
+    "cleared": true,
+    "over": 0,
+    "worst": 59.17318435754189
+   }
+  },
+  {
+   "lever": "Biology cost",
+   "lo": {
+    "days": 78.80092618274806,
+    "cleared": true,
+    "over": 0,
+    "worst": 59.17318435754189
+   },
+   "hi": {
+    "days": 81.24196431434625,
+    "cleared": true,
+    "over": 5,
+    "worst": 68.18287366316622
+   }
+  },
+  {
+   "lever": "Engineering cost",
+   "lo": {
+    "days": 80.28903127735728,
+    "cleared": true,
+    "over": 0,
+    "worst": 59.17318435754189
+   },
+   "hi": {
+    "days": 81.7355722796303,
+    "cleared": true,
+    "over": 0,
+    "worst": 59.17318435754189
+   }
+  },
+  {
+   "lever": "Biology gate depth",
+   "lo": {
+    "days": 80.09590592850496,
+    "cleared": true,
+    "over": 0,
+    "worst": 59.17318435754189
+   },
+   "hi": {
+    "days": 78.12837413423041,
+    "cleared": false,
+    "over": 0,
+    "worst": 59.17318435754189
+   }
+  },
+  {
+   "lever": "Engineering gate depth",
+   "lo": {
+    "days": 98.52815837140683,
+    "cleared": true,
+    "over": 0,
+    "worst": 59.17318435754189
+   },
+   "hi": {
+    "days": 93.18435896005758,
+    "cleared": false,
+    "over": 0,
+    "worst": 59.17318435754189
+   }
+  },
+  {
+   "lever": "Crew work rate",
+   "lo": {
+    "days": 84.67975678232555,
+    "cleared": true,
+    "over": 0,
+    "worst": 59.17318435754189
+   },
+   "hi": {
+    "days": 83.39185313406342,
+    "cleared": true,
+    "over": 0,
+    "worst": 59.17318435754189
+   }
+  }
+ ]
+}

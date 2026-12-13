@@ -30,11 +30,14 @@ MonoBehaviour:
   requiredUpgrades: []
   costBaseCurrency: 334000
   costPrestigeCurrency: 0
+  moneyCost: 0
   durationSeconds: 1977
   fieldCooldownMult: 1
   effects:
   - type: 4
     value: 0.2
+  deliveries: []
+  introDialogueId: 
   unlocksItems: []
   unlocksRecipes: []
   unlocksBuildings: []

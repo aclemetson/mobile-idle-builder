@@ -1,12 +1,38 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <Style src="project://database/Assets/UI/LoadingScreen.uss?fileID=7433441132597879392&amp;guid=9a5d0a56fa6d76b499f6d1bd72f48e2b&amp;type=3#LoadingScreen"/>
     <Style src="SignInButtons.uss"/>
+    <!-- Title screen: the space sky (TitleSky) on black, the game title, and the loading bar with the version. -->
+    <ui:VisualElement name="title-back" class="title-back">
+        <ui:VisualElement name="title-sky" class="title-sky" picking-mode="Ignore"/>
+    </ui:VisualElement>
     <ui:VisualElement name="loading-root" class="loading-root">
+        <ui:Label text="QUANTUM FOUNDRY" class="title-name"/>
+        <ui:VisualElement class="title-rule"/>
+        <ui:Label text="Build. Collapse. Repeat." class="title-tagline"/>
         <ui:VisualElement class="loading-content">
-            <ui:Label name="loading-label" text="Loading..." class="loading-label"/>
-            <ui:ProgressBar name="progress-bar" low-value="0" high-value="100" value="0" class="loading-progress"/>
-            <ui:Label name="percent-label" text="0%" class="percent-label"/>
+            <ui:VisualElement class="loading-row">
+                <ui:Label name="loading-label" text="Loading..." class="loading-label"/>
+                <ui:Label name="percent-label" text="0%" class="loading-label"/>
+            </ui:VisualElement>
+            <MobileIdleBuilder.LoadingBar name="progress-bar" class="loading-progress"/>
             <ui:Label name="loading-version" text="" class="loading-version"/>
+        </ui:VisualElement>
+    </ui:VisualElement>
+
+    <!-- Launch checks (LaunchGate.cs), shown in place of the title. -->
+    <ui:VisualElement name="maintenance-panel" class="gate-panel hidden">
+        <ui:Label text="Under Maintenance" class="gate-panel__title"/>
+        <ui:Label name="maintenance-message" text="" class="gate-panel__message"/>
+        <ui:Label name="maintenance-time" text="" class="gate-panel__detail"/>
+        <ui:Button name="btn-maintenance-retry" text="Retry" class="gate-panel__btn"/>
+    </ui:VisualElement>
+    <ui:VisualElement name="update-panel" class="gate-panel hidden">
+        <ui:Label text="Update Available" class="gate-panel__title"/>
+        <ui:Label name="update-message" text="" class="gate-panel__message"/>
+        <ui:Label name="update-versions" text="" class="gate-panel__detail"/>
+        <ui:VisualElement class="gate-panel__buttons">
+            <ui:Button name="btn-update" text="Update" class="gate-panel__btn"/>
+            <ui:Button name="btn-update-later" text="Later" class="gate-panel__btn gate-panel__btn--secondary"/>
         </ui:VisualElement>
     </ui:VisualElement>
 

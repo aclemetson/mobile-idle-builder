@@ -6,7 +6,7 @@ namespace MobileIdleBuilder.Tests
 {
     /// <summary>
     /// Item Timeline phase 3 (2026-11-23): delivery tasks for more than one world. The Chemistry gate keeps its
-    /// original save fields; every other world's tasks (Metallurgy, delivered in Biology) live in
+    /// original save fields; every other world's tasks (Engineering, delivered in Biology) live in
     /// <see cref="SaveData.worldTaskSets"/>. The set in focus is the unfinished one delivered in the live world.
     /// </summary>
     [TestFixture]
@@ -36,12 +36,13 @@ namespace MobileIdleBuilder.Tests
         [SetUp]
         public void SetUp()
         {
+            FeatureFlags.EngineeringEnabledOverride = true;   // these tests use the crew worlds' task sets (c13)
             _savedData = WorldTasks.Data;
             _savedAll  = WorldTasks.All;
             _carbon  = Item("carbon", 9001);
             _protein = Item("protein", 9002);
             _chem  = Tasks(WorldGate.Chemistry, WorldGate.Physics, _carbon, 10, 2);
-            _metal = Tasks(WorldGate.Metallurgy, WorldGate.Biology, _protein, 5, 2);
+            _metal = Tasks(WorldGate.Engineering, WorldGate.Biology, _protein, 5, 2);
             WorldTasks.Data = _chem;
             WorldTasks.All  = new[] { _chem, _metal };
         }
@@ -51,6 +52,7 @@ namespace MobileIdleBuilder.Tests
         {
             WorldTasks.Data = _savedData;
             WorldTasks.All  = _savedAll;
+            FeatureFlags.EngineeringEnabledOverride = null;
             foreach (var o in new Object[] { _chem, _metal, _carbon, _protein }) Object.DestroyImmediate(o);
         }
 
@@ -59,11 +61,11 @@ namespace MobileIdleBuilder.Tests
         {
             var save = new SaveData();
             WorldTasks.Credit(save, _metal, _protein.itemId, 5, out var done);
-            Assert.IsNotNull(done, "Metallurgy's first stage finished");
+            Assert.IsNotNull(done, "Engineering's first stage finished");
             Assert.AreEqual(1, WorldTasks.CompletedStages(save, _metal));
             Assert.AreEqual(0, WorldTasks.CompletedStages(save, _chem), "the Chemistry gate is untouched");
             Assert.AreEqual(0, save.worldTaskStage, "the gate's own fields are untouched");
-            Assert.AreEqual(1, save.worldTaskSets.Single(e => e.worldId == WorldGate.Metallurgy).stage);
+            Assert.AreEqual(1, save.worldTaskSets.Single(e => e.worldId == WorldGate.Engineering).stage);
 
             WorldTasks.Credit(save, _chem, _carbon.itemId, 4, out _);
             Assert.AreEqual(4, WorldTasks.Delivered(save, _chem, _carbon.itemId));
@@ -85,24 +87,24 @@ namespace MobileIdleBuilder.Tests
         [Test]
         public void For_FindsEachWorldsTasks()
         {
-            Assert.AreSame(_metal, WorldTasks.For(WorldGate.Metallurgy));
+            Assert.AreSame(_metal, WorldTasks.For(WorldGate.Engineering));
             Assert.AreSame(_chem, WorldTasks.For(WorldGate.Chemistry));
-            Assert.IsNull(WorldTasks.For("world_engineering"));
+            Assert.IsNull(WorldTasks.For(WorldGate.Physics), "Physics has no task set of its own");
         }
 
         [Test]
-        public void MetallurgyWorld_UnlocksFromTasksDeliveredInBiology()
+        public void EngineeringWorld_UnlocksFromTasksDeliveredInBiology()
         {
             WorldTasks.Data = _savedData;
             WorldTasks.All  = null;      // the imported data
-            var tasks = WorldTasks.For(WorldGate.Metallurgy);
-            Assert.IsNotNull(tasks, "Resources/WorldTaskSets has Metallurgy's tasks: run Import Game Data");
+            var tasks = WorldTasks.For(WorldGate.Engineering);
+            Assert.IsNotNull(tasks, "Resources/WorldTaskSets has Engineering's tasks: run Import Game Data");
             Assert.AreEqual(WorldGate.Biology, tasks.deliverIn);
             Assert.GreaterOrEqual(tasks.stages.Length, 3);
-            var world = Resources.Load<WorldDatabaseSO>("WorldDatabase").allWorlds.Single(w => w != null && w.id == WorldGate.Metallurgy);
+            var world = Resources.Load<WorldDatabaseSO>("WorldDatabase").allWorlds.Single(w => w != null && w.id == WorldGate.Engineering);
             Assert.IsTrue(world.unlockByTasks);
-            Assert.IsNotNull(world.tutorialFlow, "Metallurgy has its own tutorial");
-            Assert.IsFalse(world.streamTransport, "Metallurgy uses belts and the Demon, not streams");
+            Assert.IsNotNull(world.tutorialFlow, "Engineering has its own tutorial");
+            Assert.IsFalse(world.streamTransport, "Engineering uses belts and the Demon, not streams");
             var save = new SaveData();
             Assert.IsFalse(WorldService.PrereqsMet(save, world));
             WorldTasks.SetStage(save, tasks, tasks.stages.Length);

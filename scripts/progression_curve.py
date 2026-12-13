@@ -38,7 +38,8 @@ def analyse(gd):
     value = {k: float(v.get("base_sell_value") or 0) for k, v in items.items()}
     research = {r["id"]: r for r in gd["research"]}
     block_order = {b["id"]: b.get("order", i) for i, b in enumerate(gd.get("research_blocks") or [])}
-    recipes = gd["recipes"]
+    # Stacked recipes (scripts/stack_recipes.py) need a stacking line, improvement research the curve does not buy.
+    recipes = [r for r in gd["recipes"] if not r.get("stack_of")]
 
     by_research = {}
     free = []
@@ -77,6 +78,16 @@ def analyse(gd):
 
     owned, order = set(), []
     available = newly_usable()
+    # Best recipe per world too (2026-12-07: every world the player reached keeps earning while they play another).
+    building_world = {b["id"]: b.get("world") or "world_physics" for b in gd.get("buildings") or []}
+    best_world = {}
+
+    def track_worlds(rows):
+        for x in rows:
+            w = building_world.get(x["building"], "world_physics")
+            if x["rate"] > best_world.get(w, {"rate": 0})["rate"]:
+                best_world[w] = x
+    track_worlds(available)
     best = max(available, key=lambda x: x["rate"])
     best_value = max(x["value"] for x in available)
     elapsed = 0.0
@@ -101,11 +112,13 @@ def analyse(gd):
             "n": len(order) + 1, "id": node["id"], "name": node.get("display_name", node["id"]),
             "branch": node.get("branch", ""), "block": node.get("block", ""), "cost": cost, "payback_min": payback,
             "elapsed_h": elapsed / 60, "best_rate_before": best["rate"], "best_recipe_before": best["id"],
+            "best_by_world_before": {w: (x["rate"], x["id"]) for w, x in best_world.items()},
             "recipes": rows, "top_value": top_value, "best_value_before": best_value,
             "new_best_rate": new_best["rate"] if new_best else 0,
         })
         owned.add(node["id"])
         available += rows
+        track_worlds(rows)
         if new_best and new_best["rate"] > best["rate"]:
             best = new_best
         best_value = max(best_value, top_value)

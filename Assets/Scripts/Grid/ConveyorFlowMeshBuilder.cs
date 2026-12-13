@@ -317,9 +317,10 @@ namespace MobileIdleBuilder
         public static Vector3 Dir(int dir) => DirVec(dir);
 
         /// <summary>
-        /// How far a point on a ramp tile (relative to the tile centre) is lifted. A ramp up climbs over the half of the
-        /// tile toward the span; a ramp down comes down over the half the span arrives on. Smooth at both ends, and
-        /// <see cref="OverpassRules.DeckHeight"/> at the span edge, so ramps meet the deck.
+        /// How far a point on a STRAIGHT ramp tile (relative to the tile centre) is lifted. A ramp up climbs over the half
+        /// of the tile toward the span; a ramp down comes down over the half the span arrives on. Smooth at both ends, and
+        /// <see cref="OverpassRules.DeckHeight"/> at the span edge, so ramps meet the deck. Only right for a straight
+        /// tile: a ramp that turns is lifted by <see cref="RampLiftAlong"/> (#813).
         /// </summary>
         public static float RampLift(Vector3 local, int spanDir, float cellSize, bool rampUp)
         {
@@ -328,15 +329,48 @@ namespace MobileIdleBuilder
             return OverpassRules.DeckHeight * t * t * (3f - 2f * t);
         }
 
-        /// <summary>Lifts a ramp tile's ribbon in place (<see cref="RampLift"/>).</summary>
-        public static void LiftRamp(Mesh mesh, int spanDir, float cellSize, bool rampUp)
+        /// <summary>
+        /// The lift at fraction <paramref name="along"/> (0 entry edge .. 1 exit edge) of a ramp tile's belt path,
+        /// measured along the belt itself (#813). A ramp up is flat over the first half and climbs to the deck at its exit
+        /// edge; a ramp down leaves the deck at its entry edge and is down by the middle. Every point across the belt at
+        /// one distance gets one height, so a ramp that also turns stays level across its width and its far edge meets
+        /// the next belt flush. On a straight tile it equals <see cref="RampLift"/>.
+        /// </summary>
+        public static float RampLiftAlong(float along, bool rampUp)
         {
-            var v = mesh.vertices;
-            for (int i = 0; i < v.Length; i++) v[i].y += RampLift(v[i], spanDir, cellSize, rampUp);
+            float a = rampUp ? (along - 0.5f) / 0.5f : (0.5f - along) / 0.5f;
+            float t = Mathf.Clamp01(a);
+            return OverpassRules.DeckHeight * t * t * (3f - 2f * t);
+        }
+
+        /// <summary>
+        /// Lifts a ramp tile's ribbon in place by <see cref="RampLiftAlong"/> of each vertex's <c>uv.y</c> (distance along
+        /// its arm). On a ramp up every arm leads onto the span, so every arm climbs. On a ramp down only the arm that
+        /// arrives from the span (entering through edge <paramref name="spanEdge"/>) comes down: a belt joining from the
+        /// side arrives at ground level and stays flat. Arms are the ribbon's vertex blocks, each starting at uv.y 0.
+        /// </summary>
+        public static void LiftRamp(Mesh mesh, bool rampUp, int spanEdge = -1)
+        {
+            var v  = mesh.vertices;
+            var uv = new List<Vector2>();
+            mesh.GetUVs(0, uv);
+            bool lifting = true;
+            for (int i = 0; i + 1 < v.Length && i + 1 < uv.Count; i += 2)
+            {
+                bool armStart = i == 0 || uv[i].y < uv[i - 2].y;
+                if (armStart && !rampUp) lifting = EdgeOf((v[i] + v[i + 1]) * 0.5f) == spanEdge;
+                if (!lifting) continue;
+                v[i].y     += RampLiftAlong(uv[i].y, rampUp);
+                v[i + 1].y += RampLiftAlong(uv[i + 1].y, rampUp);
+            }
             mesh.vertices = v;
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
         }
+
+        /// <summary>The cell edge (direction from the centre) nearest a point on it, in tile-local space.</summary>
+        internal static int EdgeOf(Vector3 local) =>
+            Mathf.Abs(local.x) > Mathf.Abs(local.z) ? (local.x > 0f ? 1 : 3) : (local.z > 0f ? 0 : 2);
 
         /// <summary>An axis-aligned box (the overpass's side girders), centred on <paramref name="center"/>.</summary>
         public static Mesh BuildBox(Vector3 center, Vector3 size)

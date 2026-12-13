@@ -184,6 +184,9 @@ namespace MobileIdleBuilder
                 if (endedFlow?.steps != null && state.CurrentStepIndex >= endedFlow.steps.Length
                     && _lastStepIndex < endedFlow.steps.Length)
                     ReportStep(state.CurrentStepIndex);
+                // A real finish (not a prestige mid-flow): the first tutorial ends at first Carbon.
+                if (endedFlow?.steps != null && state.CurrentStepIndex >= endedFlow.steps.Length)
+                    Sfx.Play(TutorialFlows.WorldFlowActive ? SfxId.TutorialStep : SfxId.FirstCarbon);
                 UnlockAllFields();
                 StopPulseRoutine();
                 tutorialHighlighter?.ClearHighlight();
@@ -219,6 +222,23 @@ namespace MobileIdleBuilder
                     return; // advanced — OnStepChanged already ran
             }
 
+            // Crew world (C4b, C10a): a step waits on a state of the crew, not a click: crew_<role>_hired (that role is on the
+            // roster) or crew_first_sale (the run has earned money). Polled every frame, so a step whose event is already
+            // true when it starts advances at once.
+            var crewFlow = TutorialFlowSO.Current;
+            if (CrewService.Instance != null && crewFlow?.steps != null && state.CurrentStepIndex < crewFlow.steps.Length)
+            {
+                var crewCond = crewFlow.steps[state.CurrentStepIndex].advanceCondition;
+                if (crewCond != null && crewCond.type == ConditionType.UiEvent && CrewTutorial.IsCrewEvent(crewCond.uiEventId)
+                    && CrewTutorial.IsMet(crewCond.uiEventId, CrewService.Instance.Roster, CrewService.Instance.LifetimeMoney))
+                {
+                    int before = state.CurrentStepIndex;
+                    TryAdvanceOnUiEvent(crewCond.uiEventId);
+                    if (_tutorialQuery.GetSingleton<TutorialStateData>().CurrentStepIndex != before)
+                        return; // advanced: OnStepChanged already ran
+                }
+            }
+
             bool stepChanged = state.CurrentStepIndex != _lastStepIndex;
             if (stepChanged)
             {
@@ -227,6 +247,7 @@ namespace MobileIdleBuilder
                 // prevIdx -1 is the first frame after a load (or a flow switch): the step was already reported
                 // when it was entered, so only step 0 (a fresh start) counts as new here.
                 if (prevIdx >= 0 || state.CurrentStepIndex == 0) ReportStep(state.CurrentStepIndex);
+                if (prevIdx >= 0 && state.CurrentStepIndex > prevIdx) Sfx.Play(SfxId.TutorialStep);
                 OnStepChanged(state.CurrentStepIndex, prevIdx);
             }
 
@@ -384,6 +405,7 @@ namespace MobileIdleBuilder
 
             _lastStepIndex = state.CurrentStepIndex;
             ReportStep(state.CurrentStepIndex);
+            if (state.IsActive) Sfx.Play(SfxId.TutorialStep);   // the finish plays its own sting
             OnStepChanged(state.CurrentStepIndex);
         }
 

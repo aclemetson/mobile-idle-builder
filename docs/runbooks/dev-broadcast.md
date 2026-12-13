@@ -1,7 +1,7 @@
 # Dev broadcast message (#661) and tester wipe
 
 A one-time message that dev builds show the next time the app opens, or within about 5 minutes if it is open. It goes through Remote Config in the
-UGS **development** environment, so production builds never see it. Each player sees each message once;
+UGS **development** environment (or **qa** for external testers, `environment=qa`), so production builds never see it. Each player sees each message once;
 sending a new one makes it unread for everyone (including brand-new players).
 
 ## Send a message
@@ -14,7 +14,10 @@ gh workflow run dev-broadcast.yml -f title="Heads up" -f message="New build toni
 
 Optional inputs:
 - `until_utc`: ISO-8601 UTC expiry (e.g. `2026-12-07T00:00:00Z`). After it, nobody sees the message.
+- `expires_in_hours`: expiry in hours from now. Ignored when `until_utc` is set.
 - `min_version`: only builds at this version or newer show it (e.g. a message about a feature in 0.6.200).
+- `environment`: `development` (internal testers, the default) or `qa` (external testers, f6).
+- `dry_run`: show the payload and the result, but do not write Remote Config.
 
 The workflow writes `broadcast.id` (the current UTC time, `yyyyMMddTHHmmZ`), `broadcast.title`,
 `broadcast.message`, `broadcast.untilUtc` and `broadcast.minVersion` in one Remote Config write. Players pick

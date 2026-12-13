@@ -11,7 +11,7 @@ namespace MobileIdleBuilder
         public string displayName;
         [TextArea(1, 3)]
         public string description;
-        public int costBaseCurrency;
+        public long costBaseCurrency;
         public int costPrestigeCurrency;
     }
 }

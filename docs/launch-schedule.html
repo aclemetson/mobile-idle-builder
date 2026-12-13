@@ -1,4 +1,8 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quantum Foundry Launch Schedule</title>
+<meta name="claude:search" content="A launch schedule for a mobile idle factory game, drawn as a swimlane Gantt chart with milestones, a critical path and a list of remaining work by stream. A second tab holds the growth plan: a Gantt of retention, monetization, audience, paid-ads and quality work tied to the same dates, with ticking checklists, go/no-go gates, deadlines and a reminders panel. Works like a project timeline or roadmap.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -142,12 +146,66 @@ p { margin: 0; max-width: 68ch; color: var(--muted); }
 .notes h4 { margin: 0; font: 600 0.85rem var(--font-display); }
 .notes p { font-size: 0.82rem; }
 @media (prefers-reduced-motion: no-preference) { .bar, .ms { transition: opacity .15s ease; } }
+
+/* tabs + growth plan */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.tabs a { font: 600 0.95rem var(--font-display); color: var(--muted); text-decoration: none; padding: 10px 16px; min-height: 44px; display: inline-flex; align-items: center; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.tabs a[aria-current="page"] { color: var(--fg); border-bottom-color: var(--accent); }
+.tabs a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.view { display: flex; flex-direction: column; gap: 28px; }
+.view[hidden] { display: none; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 1px; background: var(--faint); border: 1px solid var(--faint); border-radius: 10px; overflow: hidden; }
+.kpis div { background: var(--surface); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.kpis b { font: 700 1.25rem var(--font-display); color: var(--fg); white-space: nowrap; }
+.kpis span { font-size: 0.75rem; color: var(--muted); line-height: 1.3; }
+.kpis em { font-style: normal; font-family: var(--font-mono); font-size: 0.68rem; color: var(--muted); }
+.due { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 16px 24px; }
+.due section { background: var(--surface); border: 1px solid var(--faint); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.due h3 { margin: 0; font: 600 0.9rem var(--font-display); display: flex; justify-content: space-between; gap: 8px; }
+.due h3 .n { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); }
+.due h3.late { color: var(--today); }
+.due ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.due li { font-size: 0.8rem; line-height: 1.35; display: grid; grid-template-columns: 4.2em minmax(0, 1fr); gap: 8px; }
+.due li .dt { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); white-space: nowrap; padding-top: 1px; }
+.due li a { color: var(--fg); }
+.due .empty { font-size: 0.8rem; color: var(--muted); }
+.who { font: 500 0.66rem var(--font-mono); color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 6px; white-space: nowrap; }
+.ask { font: 600 0.66rem var(--font-mono); color: var(--today); border: 1px solid var(--today); border-radius: 999px; padding: 0 6px; white-space: nowrap; }
+.bar .pg { position: absolute; left: 0; top: 0; bottom: 0; background: color-mix(in srgb, var(--fg) 28%, transparent); border-radius: 4px 0 0 4px; pointer-events: none; }
+.lists { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 20px 28px; align-items: start; }
+.lists .grp > details { border-bottom: 1px solid var(--faint); }
+.lists summary { cursor: pointer; padding: 8px 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; font-size: 0.82rem; list-style: none; min-height: 44px; align-content: center; }
+.lists summary::-webkit-details-marker { display: none; }
+.lists summary .t { font-weight: 600; color: var(--fg); }
+.lists summary .t::before { content: "▸ "; color: var(--muted); }
+.lists details[open] summary .t::before { content: "▾ "; }
+.lists summary .meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted); }
+.lists summary .p { font: 600 0.72rem var(--font-mono); color: var(--muted); white-space: nowrap; }
+.lists details.complete summary .t { text-decoration: line-through; color: var(--muted); }
+.lists .why { font-size: 0.8rem; color: var(--muted); margin: 0 0 6px; }
+.lists .refs { font-size: 0.75rem; color: var(--muted); margin: 0 0 6px; }
+.lists label { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: start; font-size: 0.82rem; padding: 5px 0; cursor: pointer; }
+.lists input[type=checkbox] { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--accent); }
+.lists input:checked + span { color: var(--muted); text-decoration: line-through; }
+.lists input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lists .wk-note { font: 500 0.7rem var(--font-mono); color: var(--muted); margin: 2px 0 6px; }
+.save-state { font-size: 0.75rem; color: var(--muted); }
+.btn { font: 500 0.8rem var(--font-body); color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0 12px; min-height: 36px; cursor: pointer; }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.gates { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px 24px; }
+.gate { background: var(--surface); border: 1px solid var(--faint); border-top: 3px solid var(--accent); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+.gate h3 { margin: 0; font: 600 0.95rem var(--font-display); }
+.gate .when { font: 500 0.72rem var(--font-mono); color: var(--muted); }
+.gate p { font-size: 0.8rem; }
+.gate label { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; font-size: 0.8rem; padding: 3px 0; cursor: pointer; }
+.gate input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--accent); }
+.gate input:checked + span { color: var(--muted); }
 </style>
 
 <div class="wrap">
   <header class="mast">
     <div class="lede">
-      <span class="eyebrow">Release plan · updated 3 Dec 2026</span>
+      <span class="eyebrow">Release plan · updated 10 Dec 2026</span>
       <h1>Quantum Foundry launch schedule</h1>
       <p>Everything left before launch: production readiness, the gameplay rework, three thin worlds, live-ops and clans, audio, accessibility, localization and the beta phases. Android soft launch first, then worldwide on Android and iOS. Full-time solo development with parallel Claude sessions.</p>
     </div>
@@ -158,6 +216,9 @@ p { margin: 0; max-width: 68ch; color: var(--muted); }
     </div>
   </header>
 
+  <nav class="tabs" aria-label="Views"><a href="#schedule" id="tab-schedule">Schedule</a><a href="#growth" id="tab-growth">Growth plan</a></nav>
+
+  <div class="view" id="view-schedule">
   <nav class="ribbon" aria-label="Key milestones"><ol id="ribbon"></ol></nav>
 
   <section style="display:flex;flex-direction:column;gap:12px">
@@ -189,6 +250,59 @@ p { margin: 0; max-width: 68ch; color: var(--muted); }
       <div><h4>Holiday slowdown</h4><p>21 Dec to 1 Jan is planned at reduced capacity. Only small fixes and tuning run in that window.</p></div>
     </div>
   </section>
+  </div>
+
+  <div class="view" id="view-growth" hidden>
+    <section style="display:flex;flex-direction:column;gap:12px">
+      <h2>Growth plan: how we reach the High goals</h2>
+      <p>The forecast's High case needs top-10% retention, a hybrid-casual ARPDAU, a 30,000-install launch and 250 organic installs a day. This plan runs on the schedule's dates and turns each of those numbers into dated work, with checklists and go/no-go gates. Low is the floor: below it, stop and fix before the next phase. The numbers, sources and scenarios are in the forecast artifact (Quantum Foundry: budget, income forecast and KPIs).</p>
+      <div class="kpis" id="gkpis"></div>
+    </section>
+
+    <section style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between">
+        <h2>Reminders and deadlines</h2>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="save-state" id="gcopied" aria-live="polite"></span><button class="btn" id="gcopy">Copy the next 30 days as a list</button></div>
+      </div>
+      <div class="due" id="gdue"></div>
+    </section>
+
+    <section style="display:flex;flex-direction:column;gap:12px">
+      <div class="controls" id="gcontrols" role="group" aria-label="Filter growth streams"></div>
+      <div class="gantt-shell" id="gshell"><div class="gantt" id="ggantt"></div></div>
+      <div class="legend">
+        <span><i></i>Build work (Claude)</span>
+        <span><i class="h"></i>Human-bound (you, or you + Claude)</span>
+        <span><i class="d"></i>Gate or schedule milestone</span>
+        <span><i class="t"></i>Today</span>
+        <span>Dark fill = checklist progress</span>
+        <span><span class="ask">needs your OK</span> new work not on the schedule</span>
+      </div>
+    </section>
+
+    <section style="display:flex;flex-direction:column;gap:12px">
+      <h2>Go / no-go gates</h2>
+      <p>Each gate ticks off against the High target and says what to do below the Low floor. A gate passes when every box is ticked, or when a miss is written down with its fix and a new date.</p>
+      <div class="gates" id="ggates"></div>
+    </section>
+
+    <section style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between">
+        <h2>Checklists</h2><span class="save-state" id="gsave">Ticks are saved in this browser.</span>
+      </div>
+      <div class="lists" id="glists"></div>
+    </section>
+
+    <section style="display:flex;flex-direction:column;gap:16px">
+      <h2>How this plan runs</h2>
+      <div class="notes">
+        <div><h4>One review a week</h4><p>Every Monday: read the digest, tick the weekly list, move any slipped date here and in the schedule. One experiment or fix per week, written in the log.</p></div>
+        <div><h4>Gates decide, dates follow</h4><p>A gate below its Low floor stops the next phase until a fix is shipped and measured again. Between Low and High, go on and keep fixing.</p></div>
+        <div><h4>New features ask first</h4><p>Rows marked "needs your OK" are not on the schedule. The project rules make them post-launch until you approve them. After the content lock (26 Mar) only cloud-data tuning and fixes ship.</p></div>
+        <div><h4>Reminders</h4><p>A reminder shows three days before a row starts (or on the date it names), and a row is overdue once its end date passes with boxes still open. Copy the next 30 days into your calendar or notes with the button above.</p></div>
+      </div>
+    </section>
+  </div>
 </div>
 <div class="tip" id="tip" hidden></div>
 
@@ -206,57 +320,85 @@ const STREAMS = [
 const TASKS = [
   { id: "f1", done: true, s: "found", n: "Production readiness: strip DEV_ENVIRONMENT, prod Android + iOS lanes", iss: "#416", a: "2026-12-01", b: "2026-12-01", est: "1 d", note: "Done 2026-12-01 (estimate was 1 wk) (#671), planned Dec 7-11: dev variant only, x10 store codes, build-once-promote prod lanes. Dashboard setup is o3." },
   { id: "f2", done: true, s: "found", n: "GDPR / ads consent, Analytics consent API, IAP v5", iss: "#536", a: "2026-12-01", b: "2026-12-01", est: "1 d", note: "Done 2026-12-01 (estimate was 1.5 wk, planned to Dec 11): consent card #673, What's new #674, IAP v5 #675, promoted via #676." },
-  { id: "f5", s: "found", n: "iOS ATT, SKAdNetwork IDs, privacy manifest", iss: "#176", a: "2026-12-18", b: "2026-12-22", est: "0.5 wk", deps: ["f2"], note: "Needed for TestFlight external testers in the closed beta. Progress 2026-12-02: the ATT prompt, usage string and LevelPlay SKAdNetwork ids already shipped under #176 (Nov 29); f5 added the app-target PrivacyInfo.xcprivacy and a build check that fails the iOS build when SKAdNetwork ids or the ATT string are missing. Progress 2026-12-04: build 0.6.277 has the ATT string, 82 SKAdNetwork ids and every privacy manifest; coarse location and some missing purposes were added to the app manifest and the App Privacy table. Still open: the owner's check that the prompt shows once on a TestFlight build, and the App Privacy answers in App Store Connect, which this task waits on before it is marked done." },
+  { id: "f5", done: true, s: "found", n: "iOS ATT, SKAdNetwork IDs, privacy manifest", iss: "#176", a: "2026-12-02", b: "2026-12-04", est: "3 d", deps: ["f2"], note: "Done 2026-12-04 (estimate was 0.5 wk, planned Dec 18 to 22). Needed for TestFlight external testers in the closed beta. Progress 2026-12-02: the ATT prompt, usage string and LevelPlay SKAdNetwork ids already shipped under #176 (Nov 29); f5 added the app-target PrivacyInfo.xcprivacy and a build check that fails the iOS build when SKAdNetwork ids or the ATT string are missing. Progress 2026-12-04: build 0.6.277 has the ATT string, 82 SKAdNetwork ids and every privacy manifest; coarse location and some missing purposes were added to the app manifest and the App Privacy table. The owner confirmed the prompt on a TestFlight build and filled in the App Privacy answers." },
   { id: "f3", done: true, s: "found", n: "Account-swap save protection", iss: "#646", a: "2026-12-02", b: "2026-12-02", est: "0.5 d", note: "Done 2026-12-02 (estimate was 0.5 wk, planned Dec 14 to 16). Stop a friend's progressed local save being uploaded to your own cloud account (future-upgrades #6). Most of it shipped as #646 (save owner stamp, no push of another account's save, new game instead of asking); f3 closed the last hole: a launch that could not read the account's identities stamped the friend's save as a guest save, which could then move into your account." },
   { id: "f4", done: true, s: "found", n: "Small fixes: time warp task items, surge stacking, prestige shop effects, PvP-win achievement", iss: "new", a: "2026-12-02", b: "2026-12-02", est: "0.5 d", note: "Done 2026-12-02 (estimate was 0.5 wk, planned Dec 21 to 23). Time Warp task items (#540, #560) and surge stacking (#537) had already shipped. Expanded Vault is now +20% building buffer capacity per level, Turnkey Builder makes the first N harvesters each run free, both listed in the shop (tier 1). The four PvP-win achievements count a tournament finish in the promotion zone (top 3 in Champion), on claim." },
-  { id: "f6", s: "found", n: "QA environment + dev-push CI tagging", iss: "#660", a: "2027-01-04", b: "2027-01-13", est: "1 wk", deps: ["f1"], cp: true, note: "Separate UGS env and closed tracks for testers. The closed beta runs on it. Progress 2026-12-02: code and CI done (QA build variant on UGS qa, build badge and Settings > Report a bug, Release QA on push to develop behind the qa approval, iOS via release-ios.yml variant=qa, qa options for game data and broadcasts). Still open: the owner's one-time setup in docs/runbooks/qa-environment.md (UGS qa environment and ci-qa key, Play closed track, TestFlight external group, GitHub qa environment and secrets) and the first Release QA run, which this task waits on before it is marked done." },
+  { id: "f6", done: true, s: "found", n: "QA environment + dev-push CI tagging", iss: "#660", a: "2026-12-02", b: "2026-12-04", est: "3 d", deps: ["f1"], cp: true, note: "Done 2026-12-04 (estimate was 1 wk, planned 2027-01-04 to 01-13). Separate UGS env and closed tracks for testers. The closed beta runs on it. Progress 2026-12-02: code and CI done (QA build variant on UGS qa, build badge and Settings > Report a bug, Release QA on push to develop behind the qa approval, iOS via release-ios.yml variant=qa, qa options for game data and broadcasts). The owner finished the one-time setup, and the first Release QA run (0.6.281) reached the Play closed track and TestFlight, where it waits on Apple's beta review. Small leftover: UGS_ENV_ID_QA must also be a repository secret, or QA testers get no update prompt or what's-new notes." },
   { id: "f7", done: true, s: "found", n: "Localization: string tables, Spanish game text and dialogue, language choice", iss: "#705 #712", a: "2026-12-02", b: "2026-12-03", est: "2 d", note: "Done 2026-12-03 (the whole localization system was planned 2027-01-11 to 01-22): own JSON tables and language picker (#705), Spanish names, descriptions, dialogue and hints plus the first-launch language window (#712). The remaining text is f8." },
   { id: "f8", done: true, s: "found", n: "Localization: menus, buttons and code text", iss: "#713", a: "2026-12-03", b: "2026-12-03", est: "1 d", deps: ["f7"], note: "Done 2026-12-03 (was due 2026-12-11): every menu label (#713) and the rest of the code text, with Spanish. A test stops new English-only text, so the live-ops features start translatable. Next for localization: p4 in March." },
+  { id: "f9", s: "found", n: "Move iOS builds to Xcode 27", iss: "new", a: "2027-03-15", b: "2027-03-17", est: "0.5 wk", note: "From April 2027 Apple rejects uploads not built with the iOS 27 SDK, TestFlight included (ITMS-90725). CI is pinned to Xcode 26.3 in release-ios.yml. Done before the content lock so there is time to fix what it breaks; check that our Unity version supports Xcode 27 first." },
 
   { id: "r1", done: true, s: "core", n: "Research split + pacing (main vs improvements, 5 s nucleon base, prestige roadmap)", iss: "#641 #645", a: "2026-12-01", b: "2026-12-02", est: "2 d", cp: true, note: "Done 2026-12-02 (estimate was 3 wk, planned Dec 14 to Jan 6). Research split, improvement lines and prestige research tracks (#677-#679), 5 s nucleons (#680), Ignition Drive and shop tiers (#681), pacing plan (#682, #687: about 12.4 active h, 2.6 days with ads over the first three walls). From the owner's hand playtest: atom menu icons (#683), opening times H = D 5 s and Helium 20 s / 40, Rewards after the first prestige (#684), power steps take a generator or an upgrade (#685), 22x22 map with a 14x14 start and fixed tutorial spots (#686). Item Timeline plan checked in CI (#687). Promoted to release/0.6 via #689 (0.6.234). Carried into r2: the owner's call on Ignition Drive costs (run 1 earns about 103 stars, enough to max it at once) and a fresh tutorial playtest of the new layout." },
-  { id: "r2", s: "core", n: "P6 economy re-tier", iss: "new", a: "2026-12-03", b: "2026-12-16", est: "2 wk", deps: ["r1"], cp: true, note: "Moved up to Dec 3 to 16 (planned Jan 6 to 15) because r1 finished early; 2 wk instead of 1.5 for the added scope below. Moves heavy elements and the Megastructure above Biology's ~1B. Regenerate with rebalance_curve.py and prestige_plan.py. Added 2026-12-02 (owner): (1) extend prestige_plan.py past the Silicon wall so Chemistry runs are simulated (walls, gaps, days), as Physics is; (2) give Chemistry, Biology, Metallurgy and Engineering their own Grid Expansion lines (per-world build area from #686 is data-only: research tagged with the world), checking each world's tutorial layout fits its start area (Chemistry's starts at x=0, outside a 14x14, so it needs a moved layout or a per-world start rect). Keep economy_plan.py --check green (CI Balance Checks). Also carried from r1: Ignition Drive costs and a fresh tutorial playtest. Progress 2026-12-02: all of it merged into integration/2026-12-03 (#691-#696: run sim for every world, per-world Grid Expansion, mines paced by worth, upgrade-gated walls Titanium to Dyson Node with reprices, Ignition Drive kept, fresh tutorial playtest) and promoted to release/0.6 for internal builds. Still open: the owner's hand test of the later worlds (Biology, Metallurgy, Engineering), which this task waits on before it is marked done. Use the prestige test plan (docs/testing/prestige-test-plan.html)." },
+  { id: "r2", done: true, s: "core", n: "P6 economy re-tier", iss: "new", a: "2026-12-03", b: "2026-12-11", est: "2 wk", deps: ["r1"], cp: true, note: "Done 2026-12-11, 5 days early (was due 12-16; nothing moves, the closed beta is fixed by date): round 2 applied (#911). Closed 2026-12-11 by the owner: it works well enough, and more hand play testing will not tell us more than beta data will. Moved up to Dec 3 to 16 (planned Jan 6 to 15) because r1 finished early; 2 wk instead of 1.5 for the added scope below. Moves heavy elements and the Megastructure above Biology's ~1B. Regenerate with rebalance_curve.py and prestige_plan.py. Added 2026-12-02 (owner): (1) extend prestige_plan.py past the Silicon wall so Chemistry runs are simulated (walls, gaps, days), as Physics is; (2) give Chemistry, Biology, Metallurgy and Engineering their own Grid Expansion lines (per-world build area from #686 is data-only: research tagged with the world), checking each world's tutorial layout fits its start area (Chemistry's starts at x=0, outside a 14x14, so it needs a moved layout or a per-world start rect). Keep economy_plan.py --check green (CI Balance Checks). Also carried from r1: Ignition Drive costs and a fresh tutorial playtest. Progress 2026-12-02: all of it merged into integration/2026-12-03 (#691-#696: run sim for every world, per-world Grid Expansion, mines paced by worth, upgrade-gated walls Titanium to Dyson Node with reprices, Ignition Drive kept, fresh tutorial playtest) and promoted to release/0.6 for internal builds. Still open: the owner's hand test of the later worlds (Biology, Metallurgy, Engineering), which this task waits on before it is marked done. Use the prestige test plan (docs/testing/prestige-test-plan.html). Round 2 (2026-12-11, nothing moves): managers left (C1), Metallurgy merged into the crew world (C2a) and every world earns at once (r5), so the economy is re-tiered across the 4 worlds with a whole-game sim (scripts/retier_sim.py, Re-tier Lab artifact): today the game clears near day 62 with 13 runs over the 60 min grind target; applied the same day: 12 research repriced and gate depth moved from Chemistry to Biology and Engineering, clearing near day 83 with none over. The dev console's prestige snapshots and block fresh now follow the sim's 80-run plan, and the Prestige Test Plan has a tutorial check per world. Left: hand-testing the new runs." },
   { id: "r3", done: true, s: "core", n: "Build over conveyors + conveyor-mode button", iss: "#648 #649", a: "2026-11-30", b: "2026-11-30", est: "1 d", note: "Done 2026-11-29 (drawn on the chart's first day), before this schedule was written (it was listed for 2027-01-11 to 01-13). future-upgrades #8 and #9." },
   { id: "r4", done: true, s: "core", n: "ConveyorSystem to a Burst ISystem", iss: "#277", a: "2026-12-03", b: "2026-12-03", est: "1 d", note: "Done 2026-12-03 (was 2027-01-18 to 01-26). Same belt behaviour, checked frame by frame against the old system. 215 belts: 14 ms to 0.2 ms per frame in the Editor." },
+  { id: "r5", s: "core", n: "Worlds keep running: other worlds earn in full while online, worlds come back running", iss: "new", a: "2026-12-07", b: "2026-12-07", est: "1 wk", cp: true, done: true, note: "Done 2026-12-07, 8 days early (was due 12-15; nothing else moves). Added 2026-12-07 (owner; moves nothing). Found in the owner's device play: Physics showed 120/s while the player was in Chemistry and 1,200/s live. A world the player was not in earned nothing while online, and its snapshot counted upgraded crafting buildings as level 1. PR 1: OtherWorldsIncome pays every other world its snapshot at the full rate once a second (tasks and life forms credited to that world), snapshots use each crafter's speed level and Craft Speed manager and are rebuilt with today's multipliers on every save. PR 2: a world comes back running (belts, streams, building inputs and part-done crafts at steady state) after a world switch or a return from idle, so long Biology chains do not restart. PR 3: re-run prestige_plan.py with every world earning at once; walls that break early go to the owner. Lands before r2 closes. Result: no wall breaks early (walls are shop gates); the plan goes from ~80 to ~54 days with ads. Owner: keep it and decide on repricing from beta data (the plan's Reprice lever, 1.0 = the old pace). Open: the Biology snapshot's ATP share is tighter than live play (~8%); [Parity] logs in place to read in beta." },
 
   { id: "c1", done: true, s: "cont", n: "Biology tutorial", iss: "new", a: "2026-12-03", b: "2026-12-03", est: "1 d", note: "Done 2026-12-03 (was 2027-01-18 to 01-20). Ten steps from arrival to the first Carbohydrate, about 2.5 minutes, in English and Spanish." },
-  { id: "c4", s: "cont", n: "Biology: living world (from a sugar pool to early humans)", iss: "new", a: "2026-12-03", b: "2027-01-15", est: "3.5 wk", note: "Buildings feed by reach instead of belts. Steps 1 (empty start, ATP, new tutorial), 2 (the climb to early humans) and 3 (evolving) are built; Biology's own building looks are next. Not on the critical path. The Gene Lab can slip to before the content lock." },
+  { id: "c4", done: true, s: "cont", n: "Biology: living world (from a sugar pool to early humans)", iss: "new", a: "2026-12-03", b: "2026-12-11", est: "3.5 wk", note: "Done 2026-12-11, about five weeks early (was due 2027-01-15; moved nothing): steps 1 to 5 shipped; the Twins test is deterministic (#923). Closed 2026-12-11 by the owner: it works well enough, and more hand play testing will not tell us more than beta data will. Buildings feed by reach instead of belts. Steps 1 (empty start, ATP, new tutorial), 2 (the climb to early humans), 3 (evolving) and 4 (living buildings, in the game 2026-12-04) are built. Step 5 balance (2026-12-05): the prices and generation counts fit the plan; the Twins mutation no longer multiplies up the line. A full playtest is next. Not on the critical path. The Gene Lab can slip to before the content lock." },
   { id: "c5", done: true, s: "cont", n: "Chemistry: crystal buildings", iss: "new", a: "2026-12-04", b: "2026-12-04", est: "1 d", note: "Done 2026-12-04 (not on the original plan, moved nothing). All 12 Chemistry buildings are growing crystals, with new Builder icons." },
-  { id: "c2", s: "cont", n: "Expand Metallurgy + Engineering to Chemistry depth", iss: "new", a: "2027-01-20", b: "2027-02-12", est: "3.5 wk", deps: ["r2"], note: "Metallurgy has 2 buildings / 16 items; Engineering 1 building / 7 items / 0 fields." },
-  { id: "c3", s: "cont", n: "Backdrops: Biology (wire BioSky), Metallurgy, Engineering", iss: "new", a: "2027-02-22", b: "2027-03-05", est: "1.5 wk", kind: "human", note: "Blender concepts, then wire them like the Physics and Chemistry skies." },
+  { id: "c6", done: true, s: "cont", n: "Physics lattice L1 + L2: burning lattice, parts, Photon field, Deuterium Extractor", iss: "new", a: "2026-12-05", b: "2026-12-05", est: "2 wk", note: "Done: code landed 2026-12-05 with all of L1 to L6 (#747), 13 days early (was due 12-18; moved nothing). Closed 2026-12-11 by the owner: it works well enough, and more hand play testing will not tell us more than beta data will. Added 2026-12-05 (owner chose scenario D; spec docs/agents/tasks/feature-physics-lattice.md). Not on the original plan; fits before the closed beta and moves nothing on the critical path. L1 (data: lattice recipes, Neutron flux, Tungsten wall, Control rod, U-235 split, research reorder) was written 2026-12-05, PR pending. L2 (Photon field, Plasma, Deuterium Extractor) written 2026-12-05 too; the owner plays all of L together before the PRs. 2026-12-06 (owner, from the play test): the Nucleon Harvester and Deuterium Extractor now need power (they do powered buildings' jobs), and Deuterium Extraction moved from after Stellar Fusion to after CNO Cycle (370K, 5 min); moves nothing." },
+  { id: "c7", done: true, s: "cont", n: "Physics lattice L3: stacking core (Fusion Reactor), 80% time and power", iss: "new", a: "2026-12-05", b: "2026-12-05", est: "2 wk", deps: ["c6"], note: "Done: code landed 2026-12-05 with all of L1 to L6 (#747), about a month early (was due 2027-01-08; moved nothing). Closed 2026-12-11 by the owner: it works well enough, and more hand play testing will not tell us more than beta data will. Stacked recipes generated offline; StackHeight entity, place on top, stack-efficiency upgrades to 50%. Code written 2026-12-05 (started 16 days early), waiting on the owner's play test of all of L; the end date stays until then. If it slips, ship L1 + L2 to the closed beta and L3 to L5 as a closed-beta update before the open beta." },
+  { id: "c8", done: true, s: "cont", n: "Physics lattice L4 to L6: Spallation and Decay stacking, research deliveries, dialogue and docs", iss: "new", a: "2026-12-05", b: "2026-12-05", est: "1 wk", deps: ["c7"], note: "Done: code landed 2026-12-05 with all of L1 to L6 (#747), about six weeks early (was due 2027-01-15; moved nothing). Closed 2026-12-11 by the owner: it works well enough, and more hand play testing will not tell us more than beta data will. Stacking lines for the Spallation Chamber (cap 5) and Decay Chamber (cap 5); Demon deliveries for research packs; EN + ES text. L4 (Spallation and Decay stacking), L5 (research delivery packs) and L6 (intro dialogues EN + ES, docs) written 2026-12-05; waiting on the owner's play test of all of L, then one PR." },
+  { id: "c9", done: true, s: "cont", n: "Music: a theme per world + fades between them", iss: "new", a: "2026-12-05", b: "2026-12-05", est: "1 d", note: "Done 2026-12-05 (not on the original plan, owner's call; moved nothing). Physics, Chemistry and Biology themes from scripts/music/compose.py, played by MusicService with a fade out then in on world changes. Engineering got its own quarry theme 2026-12-10 (moved nothing). Sound effects are next." },
+  { id: "c10", s: "cont", n: "Biology items in 3D (19 items, protein to early humans)", iss: "new", a: "2026-12-06", b: "2026-12-06", est: "1.5 wk", done: true, note: "Done 2026-12-06, two weeks early (was 2026-12-21 to 2027-01-01; moves nothing else): all 19 drawn as soft living things in the buildings' look (owner picked concept A, with organic movement), animals swim head first, menu icons rendered from the models. Added 2026-12-06 (owner; not on the original plan, moves nothing on the critical path, lower priority than c4 and the lattice). None of the 19 Biology items (protein, carbohydrate, lipid membrane, nucleic acid, the cell parts, the cells and the organisms up to early humans) has a 3D look, so where one is shown moving the game draws its flat icon tile instead (ConveyorVisualizer fallback; found while filming the debut trailer). Blender concepts for the owner to pick, then built in code like the belt particles and energy molecules (BeltItemVisuals). May go into the trailer once done. If it slips, it can ship as a closed-beta update." },
+  { id: "c11", done: true, s: "cont", n: "Metallurgy look: Forge glow items, crucible forge, screw drill, ore seams", iss: "new", a: "2026-12-07", b: "2026-12-07", est: "1 d", note: "Done 2026-12-07 (not on the original plan, owner's call; moved nothing). Owner picked the Forge glow look, Forge A (crucible pour) and Harvester A (screw drill) from Blender concepts; baked into MetalBodies.bytes and drawn by the MetalForge shader. All 16 items, products cooling along the belt away from a forge, ore fields as glowing seams, new menu and Builder icons. Splitting the Forge and fixing recipes stay in c2." },
+  { id: "c13", done: true, s: "cont", n: "Chemistry: Lime Cycle + acids and bases (uses for halite, sylvite, limestone)", iss: "new", a: "2026-12-09", b: "2026-12-09", est: "3 d", note: "Done 2026-12-09, 2 days early (was due 12-11; moved nothing): promoted to release/0.6 in #885. Added 2026-12-08 (owner; not on the original plan, moves nothing on the critical path). The Mineral Salts beds had no use but selling. Adds quicklime and a closed Lime Cycle, six acid + base recipes (HCl, gypsum, bone mineral, saltpeter, sal ammoniac, calcium chloride) and bone mineral x30 in Path to Biology stage 3; the formula parser learns parentheses. Spec docs/agents/tasks/feature-chem-acids-bases.md. Rerun prestige_plan.py: the hook puts two cheap nodes on the path to Biology." },
+  { id: "c12", done: true, s: "cont", n: "Belt Filters: item boxes on belt splits + multi-exit buildings", iss: "new", a: "2026-12-08", b: "2026-12-09", est: "1 wk", note: "Done 2026-12-09, 6 days early (was due 12-15; moved nothing): promoted to release/0.6 in #885. Device feel check still open. Added 2026-12-08 at the owner's request (not on the original plan; off the critical path, moves nothing). Press-and-hold card gets a box per side (one item, empty = anything, sorter rule: a named item waits for its side); improvement research belt_filters after Neon Burning. The Decay Chamber and Fission Reactor inspectors use the same boxes. Same day, owner's call: the Filter building is removed (saved Filters become filtered belt splits) and the Logistics builder tab with it (Cycle Filter moved to Special). Code + tests written 2026-12-08; device feel check pending." },
+  { id: "c2", done: true, s: "cont", n: "Expand Metallurgy + Engineering to Chemistry depth", iss: "new", a: "2026-12-08", b: "2026-12-10", est: "3.5 wk", deps: ["r2"], note: "Done 2026-12-10 (was 2027-01-20 to 02-12; moved nothing): Metallurgy folded into one crew world in Engineering, with money, paid workers, power, wear, trucks, offline earnings and the Dyson Sphere (#857 to #886), promoted with #895. Engineering stays behind its flag. Closed 2026-12-11 by the owner: it works well enough, and more hand play testing will not tell us more than beta data will. Metallurgy has 2 buildings / 16 items; Engineering 1 building / 7 items / 0 fields." },
+  { id: "c3", s: "cont", n: "Backdrops: Biology (wire BioSky), Metallurgy, Engineering", iss: "new", a: "2027-02-22", b: "2027-03-05", est: "1.5 wk", kind: "human", note: "Blender concepts, then wire them like the Physics and Chemistry skies. Progress 2026-12-04: Biology's underwater sky is in the game. Metallurgy and Engineering are left." },
 
-  { id: "l2", s: "live", n: "Redeem codes", iss: "#569", a: "2027-01-19", b: "2027-01-21", est: "0.5 wk", note: "Beta incentives for testers and the Discord community." },
-  { id: "l1", s: "live", n: "Live-ops game data in Unity Cloud + anomaly review", iss: "#530", a: "2027-01-25", b: "2027-02-05", est: "2 wk", deps: ["r2"], note: "Events, offers and soft-launch tuning all build on this." },
+  { id: "l2", done: true, s: "live", n: "Redeem codes", iss: "#569", a: "2026-12-06", b: "2026-12-06", est: "1 d", note: "Done 2026-12-06 (estimate was 1.5 wk, planned to Dec 16): script, Settings > Redeem Code, Discord /code + /claim, tested in development. Beta incentives for testers and the Discord community. Moved up from Jan 19 to 21 (started early, 2026-12-06). End moved Dec 11 -> Dec 16 for the Discord commands (/code for staff, /claim campaigns for members, owner 2026-12-06). Tested end to end in development 2026-12-06 (claims once per account); qa and production go live later as o10 and o11. Built: Settings > Redeem Code, Cloud Code RedeemCode (once per account on every device, sign-in required), scripts/redeem_codes.py, runbook docs/runbooks/redeem-codes.md." },
+  { id: "l1", s: "live", n: "Live-ops game data in Unity Cloud + anomaly review", iss: "#530", a: "2026-12-12", b: "2027-01-29", est: "4 wk", deps: ["r2"], note: "Next up: pulled forward 2026-12-11 (owner) from Jan 25 to Feb 5 to start Dec 12, since r2 closed early; starts with #765 (runtime download, cache and apply, the large high-risk phase). Earlier start eases February, where offers (l3), events (l4) and Clans (l6) all build on it. Moves nothing else. Events, offers and soft-launch tuning all build on this. Plan written and approved 2026-12-06 (docs/design/live-ops-game-data.md): CCD carries number-only packs, Remote Config points at them; phases #763-#769. Telemetry (#767) should land before the closed beta. Widened 2026-12-12 (owner): the whole loop, from player data to a review page with checkboxes to a published pack that players are told about. End moves Dec 23 -> Jan 29, still before offers (Feb 8) and events (Feb 15); the closed beta date does not move. Dec 14-17 the game downloads packs (#765); Dec 18-22 play-through and missing events (covers g1); Dec 23-31 our own event store (taken from a2); Jan 4-6 publish, roll back, notices (#766); Jan 18-29 weekly review job, review page, docs (#768, #769). Only the first three must be in the beta build. First review Feb 1. Ahead of plan 2026-12-12: the pack download (#765) is merged, phone checks left; the play-through and missing events are done, so the event store can start Dec 14 instead of Dec 23. End date unchanged. 2026-12-12: the event store is built (game sink, site endpoint and D1 table, account deletion, 180-day retention), switched off by analytics.studio.enabled until the owner approves the privacy policy wording and the site deploy; then a QA play-through matching actions to rows." },
   { id: "l3", s: "live", n: "Limited-time offers", iss: "#643", a: "2027-02-08", b: "2027-02-12", est: "1 wk", deps: ["l1"], note: "Real-money boost items defined in Unity Cloud." },
   { id: "l4", s: "live", n: "Live events + event pass", iss: "#642", a: "2027-02-15", b: "2027-03-05", est: "2.5 wk", deps: ["l1"], note: "Week-long cloud-defined events with point tracks and a paid pass. First live event runs in open beta." },
   { id: "l6", s: "live", n: "Clans: groups, visits, daily gifts, clan power, clan-vs-clan", iss: "#644", a: "2027-02-15", b: "2027-03-19", est: "5 wk", note: "Largest and riskiest item. Lands mid open beta, when there are enough players to match clans." },
-  { id: "l5", s: "live", n: "PvE analytics pipeline (weekly pull, report, email)", iss: "#529", a: "2027-03-08", b: "2027-03-12", est: "1 wk", note: "Leagues have real players from open beta." },
+  { id: "a2", s: "live", n: "Studio analytics dashboard core: telemetry sink, tester funnel, digest (phase B)", iss: "#864", a: "2027-01-07", b: "2027-01-15", est: "1 wk", deps: ["a1"], note: "Moved 2026-12-12 from Dec 28-Jan 8: the telemetry sink and its database are now part of l1 (Dec 23-31), so this is the dashboard, tester funnel and digest. Added 2026-12-08. UGS has no free read API, so the game also sends a small event set to our Worker (same consent and flags). Collector Worker + D1, private dashboard at stats.clemteksoftworks.com (Cloudflare Access), Monday digest to the staff Discord. Tester funnel via personal redeem codes, TestFlight API, survey sheet, Discord role. Off the critical path." },
+  { id: "a3", s: "live", n: "Dashboard: store revenue, ads, reviews, install sources (phase C)", iss: "#865", a: "2027-02-15", b: "2027-02-19", est: "3 d", deps: ["a2"], note: "Added 2026-12-08. Play report bucket + App Store Connect sales and analytics, LevelPlay reporting, store reviews, Play vitals, Play Install Referrer tag. Production IAP products come from o3; lands before the open beta." },
+  { id: "l9", s: "live", n: "Ad networks: accounts and approvals (Google, Amazon, AppLovin, Meta, Liftoff, Mintegral)", iss: "new", a: "2027-01-11", b: "2027-01-29", est: "2 d + waiting", kind: "human", note: "Added 2026-12-12 (owner; moves nothing). LevelPlay has ironSource and Unity Ads today. Open a publisher account with each network, add the Android and iOS apps and a rewarded placement, and fill in payment and tax details. Starts early because approvals can take weeks; check each network's rules for an app that is not public in the store yet. A network that is not approved by Feb 8 is left out of l10 and added later." },
+  { id: "l10", s: "live", n: "Ad networks: add the six to LevelPlay (adapters, consent, privacy forms, device test)", iss: "new", a: "2027-02-08", b: "2027-02-19", est: "1 wk", deps: ["l9"], note: "Added 2026-12-12 (owner; moves nothing). Needs the LevelPlay 9.7.1 update (#902) merged first. Install the adapters, turn on bidding in LevelPlay, add each network to AdConsent.GdprNetworks, update SKAdNetwork ids, iOS privacy manifests, app-ads.txt on the studio site and the Play and App Store privacy answers, then test every network on a registered Android and iOS test device. Compare app size and start-up time before and after. Lands before the open beta, the first phase on production. Not on the critical path: a network that causes trouble is dropped, not waited for." },
+  { id: "l5", s: "live", n: "Dashboard: PvE leagues + social stats (analytics phase D)", iss: "#529", a: "2027-03-08", b: "2027-03-12", est: "1 wk", deps: ["a3"], note: "Re-scoped 2026-12-08: the weekly league pull lands in the studio dashboard and the Monday digest instead of a separate report and email; the same week adds TikTok, Instagram, X (paid, about $5 credit) and Reddit. Leagues have real players from open beta." },
 
-  { id: "p1", s: "pol", n: "Audio: SFX pass + music", iss: "new", a: "2027-01-11", b: "2027-01-29", est: "3 wk", kind: "human", note: "Nothing plays today, though the volume sliders exist. Music from scripts/music + Ableton." },
-  { id: "p2", s: "pol", n: "Device perf + battery pass (low-end Android)", iss: "new", a: "2027-02-08", b: "2027-02-12", est: "1 wk", kind: "human", deps: ["r4"], note: "Frame rate, heat, battery and memory in big factories, before the open beta." },
-  { id: "p3", s: "pol", n: "Accessibility: text size, haptics, colour-blind-safe items", iss: "new", a: "2027-02-15", b: "2027-02-19", est: "1 wk", note: "Settings has none of these today." },
+  { id: "p1", done: true, s: "pol", n: "Audio: SFX pass + music", iss: "new", a: "2026-12-05", b: "2026-12-05", est: "1 d", kind: "human", note: "Done 2026-12-05, five weeks early (moved nothing; the slot is free). Music shipped as c9. Sound effects: 50 sounds kept from the owner's sound review (Sound Review artifact), rendered by scripts/sfx/render_sfx.py from scripts/sfx/recipes.json and played by SfxService (UI, building, belts, rewards, research, milestones, plus ambient beds per world). Open follow-ups: Item crafted and Maxwell's Demon sounds marked tweak (too frequent); prestige and Ascension sounds cut for planned cinematics (not on the chart, post-launch by default)." },
+  { id: "p6", s: "pol", n: "Performance testing + optimization before the closed beta", iss: "new", a: "2027-01-04", b: "2027-01-13", est: "1.5 wk", kind: "human", deps: ["r2"], note: "Profile real builds on a low-end Android phone, an iPhone and an iPad, then fix the worst first: launch and loading freezes, frame rate in big factories in every world, the full-screen skies, memory, heat and battery. Ends two working days before the beta so the build can be reviewed. p2 then checks what testers report." },
+  { id: "p2", s: "pol", n: "Device perf + battery pass (low-end Android)", iss: "new", a: "2027-02-08", b: "2027-02-12", est: "1 wk", kind: "human", deps: ["r4"], note: "Follow-up to p6 with what the closed beta showed: frame rate, heat, battery and memory in big factories, before the open beta." },
+  { id: "p3", done: true, s: "pol", n: "Accessibility: text size, haptics, colour-blind-safe items", iss: "new", a: "2026-12-05", b: "2026-12-05", est: "1 d", note: "Done 2026-12-05 (estimate was 1 wk, planned 2027-02-15 to 02-19; moved nothing, the February slot is free). Settings > Accessibility: text size in 4 steps (text only, the top bar keeps its size), haptics at key moments (placement, rewards, research done, milestones, prestige; Android VibrationEffect, iOS native plugin), and colour-blind mode (item symbols on belts and field tiles, atom and neutron colours checked under simulated protanopia, deuteranopia and tritanopia). English and Spanish. Device check pending: haptics on a phone, label size on belts." },
+  { id: "p7", done: true, s: "pol", n: "Items visibly go into buildings (intake effects)", iss: "new", a: "2026-12-07", b: "2026-12-07", est: "1 d", note: "Done 2026-12-07 (not on the original plan, owner's call; moved nothing). The item itself slides to the building's centre over 0.5 s and shrinks, with a fading trail, a ring at the port and sparks in its colour; Chemistry bank pickups show which building took the item. In Maxwell's Demon the item rides its own belt's feed into the gate, then the sorted orb rises. ItemIntakeAnimator, BeltIntakeLog." },
+  { id: "p8", done: true, s: "pol", n: "Dialogue text reveal (letter by letter) + Text speed setting", iss: "#809", a: "2026-12-07", b: "2026-12-07", est: "0.5 wk", note: "Done 2026-12-07 (was 2027-02-15 to 02-18; moved nothing) via #824: TextReveal hides the unrevealed part with a transparent colour tag (grapheme clusters, RTL-safe, joining scripts word by word), Text speed row in Accessibility. Android 30 fps / GC check and Spanish button fit still to do on device. Added 2026-12-07 (owner; not on the original plan, moves nothing). Tutorial dialogue appears one letter at a time; Settings > Accessibility gets Slow / Normal / Fast / Instant (Instant = today). Must work in every language, right-to-left included: reveal by grapheme cluster in reading order over a line laid out once, never a growing substring. Half-day spike first on hiding glyphs in UI Toolkit (6000.3). Put in the February polish slot p3 freed, before the open beta so its players see it; must land before the content lock (2027-03-26)." },
+  { id: "p9", done: true, s: "pol", n: "Research tree: centre on the lowest available research on every tab + pan momentum", iss: "#811", a: "2026-12-07", b: "2026-12-07", est: "1 d", note: "Done 2026-12-07 (was 2027-02-19; moved nothing) via #822: ResearchTreeView.PickFocus + Rebuild centres after the new layout; PanGlide momentum. Device glide feel still to check. Added 2026-12-07 (owner; not on the original plan, moves nothing). Every tab (world, Main / Improvements) opens centred on and selecting the tutorial target, else the lowest available research, else the one in progress. Cause of today's miss: FocusOn runs before Rebuild, so a tab switch centres with the old tab's positions. Panning keeps gliding after release and slows down (unscaled time, stops at the edges, a tap stops it). Before the open beta, with p8." },
+  { id: "p10", done: true, s: "pol", n: "Recipes menu: three cards a row, scrolling down (like the Builder)", iss: "#812", a: "2026-12-07", b: "2026-12-07", est: "1 d", note: "Done 2026-12-07 (was 2027-02-11 to 02-12; moved nothing) via #823: vertical 3-wide grid through BuilderGrid, 2x2 craft buttons, drop-up opens up or down. Portrait, Extra large text and Spanish still to check on device. Added 2026-12-07 (owner; not on the original plan, moves nothing). The Recipes list moves from one sideways row to the Builder's vertical 3-wide grid, sharing BuilderGrid (#775). Cards fit about a third of the screen (craft buttons 2 x 2, wrapped inputs), and the method drop-up opens downward when there is no room above. Before the open beta, with p8 and p9." },
+  { id: "p11", done: true, s: "pol", n: "Overpass ramps that turn: belt stays connected", iss: "#813", a: "2026-12-07", b: "2026-12-07", est: "1 d", note: "Done 2026-12-07 (was 2027-02-10; moved nothing) via #818: ramps lifted by distance along the belt (RampLiftAlong of uv.y), straight ramps unchanged, a side belt on a ramp down stays on the ground. Added 2026-12-07 (owner, from a device screenshot; not on the original plan, moves nothing). A ramp tile that also turns twists apart because RampLift lifts by position along the span axis; lift by distance along the belt (uv.y) instead, for the mesh and the items. Straight ramps unchanged." },
+  { id: "p12", done: true, s: "pol", n: "Maxwell's Demon: feeds only for belts that deliver into it", iss: "#814", a: "2026-12-07", b: "2026-12-07", est: "0.5 d", note: "Done 2026-12-07 (was 2027-02-09; moved nothing) via #817: feeds only for a tail drawn into the inlet (FeedShows + ConveyorVisualizer.DrawnExit); checked in Play with a belt passing the Demon. Added 2026-12-07 (owner, from a device screenshot; not on the original plan, moves nothing). FedMask lit a feed for any belt on the tile in front of an inlet, so a belt passing the Demon drew feeds into the gate. Use the belts' own tail-delivery rule (a tail delivering into that inlet), shared with ConveyorVisualizer.DrawnExit." },
+  { id: "p13", done: true, s: "pol", n: "Small UI fixes (batch)", iss: "#815", a: "2026-12-07", b: "2026-12-11", est: "0.5 d", note: "Done 2026-12-11 for #908 (Recipe tab grid), #910 (Codex tabs) and #924 (scroll ends) as well. Earlier: Done 2026-12-07 for #815 (was 2027-02-09; moved nothing) via #816. Reopen this row for the next small UI fix. Added 2026-12-07 (owner; not on the original plan, moves nothing). One row for fixes too small for their own bar; add each issue here. #815: remove the 'The Demon' heading above the sink panel's drop zone (shared by every world's sink), keeping the drop zone lined up with the inventory grid." },
+  { id: "p14", done: true, s: "pol", n: "Menu rethink: tabbed building card, then one panel shell for every menu", iss: "new", a: "2026-12-10", b: "2026-12-11", est: "1 wk + 1 wk", note: "Done 2026-12-11, ten weeks early (was due 2027-02-20; moved nothing): the tabbed building card and the one panel shell (Settings split into General / Audio / Accessibility / Account) landed with the Engineering merge (#895, Dec 10); Codex tabs (#910), Recipe grid (#908) and scroll ends (#924) on Dec 11. Translations (p4) no longer wait on the UI. Added 2026-12-10 (owner; not on the original plan, moves nothing on the critical path). Design canvas HhAX44sTRv8vx6nHVTPmT8. Step 1, the building card (2026-12-10, feat/building-card-tabs): the inspector's status block, two stacked scrolls and floating (i) card become tabs (Status, Recipe, Loop / Filter, Upgrades, Info), only the ones with content shown, the last per building type remembered; a half-height bottom sheet in portrait, a right-hand side sheet with a tab rail in landscape. Lands before the closed beta (2027-01-18) so testers see it. The Crew tab joins when Engineering merges in. Step 2 by the open beta (2027-02-22): Builder, Recipes, Research, Crew, Statistics and Settings move onto the same shell (header, tabs, no-scroll content); Settings splits into General / Audio / Accessibility / Account. Must finish before translations (p4, 2027-03-08) since they wait for the UI to settle." },
   { id: "p4", s: "pol", n: "Translations ES / PT-BR / DE / FR + store listings", iss: "new", a: "2027-03-08", b: "2027-03-18", est: "1.5 wk", deps: ["f8"], note: "After the UI settles; ready for global launch." },
   { id: "p5", s: "pol", n: "Perf pass 2 on the release candidate", iss: "new", a: "2027-03-29", b: "2027-04-01", est: "0.5 wk", kind: "human" },
 
-  { id: "o1", s: "ops", n: "Phase 0 exit checklist + tester recruiting (20+)", iss: "beta-plan", a: "2027-01-04", b: "2027-01-15", est: "2 wk", kind: "human", cp: true, note: "No P0 bugs, symbolicated crash, IAP and ads on both stores, telemetry live, survey ready." },
+  { id: "a1", done: true, s: "ops", n: "Beta sign-up list on the studio site (analytics phase A)", iss: "#863", a: "2026-12-08", b: "2026-12-10", est: "3 d", cp: true, note: "Added 2026-12-08 (owner approved the sign-ups and analytics plan). Play keeps pre-registration locked until production access, so the closed beta is recruited from our own list: a form on clemteksoftworks.com into D1, confirmation email via Resend, a privacy policy section. Live by Dec 18 for the recruiting week. Owner step: Resend account and DNS. Done 2026-12-10 (planned Dec 14 to 18; built hidden Dec 8, public Dec 10 via clemteksoftworks-site PR #1): owner decisions 50 testers (30 Android, 20 iPhone) picked for a spread of phone models, a waitlist past 50 for the open beta, closed beta on the qa environment. Nothing downstream moves." },
+  { id: "o1", s: "ops", n: "Phase 0 exit checklist + tester recruiting (20+)", iss: "beta-plan", a: "2027-01-04", b: "2027-01-15", est: "2 wk", kind: "human", deps: ["a1"], cp: true, note: "No P0 bugs, symbolicated crash, IAP and ads on both stores, telemetry live, survey ready." },
+  { id: "o10", s: "ops", n: "Redeem codes + Discord /claim live in qa", iss: "#569", a: "2027-01-11", b: "2027-01-15", est: "0.5 d", kind: "human", deps: ["l2"], note: "Reminder (owner, 2026-12-06): codes and /claim stay in development for testing until here. Deploy the PvE module (RedeemCode with campaigns) to qa; give discord-codes-worker Cloud Save Editor in qa; add qa to the UGS_ENV_IDS Worker secret; CLAIM_ENVS = qa,production; npx wrangler deploy; open the closed-beta tester campaign (role Beta Tester). Runbook docs/runbooks/redeem-codes.md, Discord section." },
   { id: "m1", s: "ops", n: "Closed beta starts", a: "2027-01-18", kind: "ms", cp: true },
   { id: "o2", s: "ops", n: "Closed beta (Play closed + TestFlight external)", iss: "beta-plan", a: "2027-01-18", b: "2027-02-12", est: "4 wk", kind: "human", deps: ["f6", "r2", "o1"], cp: true, note: "Main question: do new players understand it and come back? analytics.phase = beta_closed." },
   { id: "m2", s: "ops", n: "Apply for Play production access", a: "2027-02-02", kind: "ms", cp: true, note: "After 14 days in a row with 12+ testers opted in." },
-  { id: "o3", s: "ops", n: "UGS production env, LevelPlay prod, IAP products, content rating", iss: "#416", a: "2027-02-01", b: "2027-02-19", est: "3 wk", kind: "human", deps: ["f1"], note: "Dashboard and console setup. Never create ads.test_mode in production." },
+  { id: "o3", s: "ops", n: "UGS production env, LevelPlay prod, IAP products, content rating", iss: "#416", a: "2027-02-01", b: "2027-02-19", est: "3 wk", kind: "human", deps: ["f1"], note: "Dashboard and console setup. In production Remote Config set ads.mode = real and iap.mode = real (disabled until the products are live)." },
+  { id: "o11", s: "ops", n: "Redeem codes + Discord /claim live in production", iss: "#569", a: "2027-02-17", b: "2027-02-19", est: "0.5 d", kind: "human", deps: ["l2"], note: "Reminder (owner, 2026-12-06), alongside the production setup (o3): deploy the PvE module to production; give discord-codes-worker Cloud Save Editor in production; add production to UGS_ENV_IDS; deploy the Worker; open the Discord join campaign in production. Close the dev test campaigns." },
   { id: "m3", s: "ops", n: "Open beta starts", a: "2027-02-22", kind: "ms", big: true, cp: true },
   { id: "o4", s: "ops", n: "Open beta (production env)", iss: "beta-plan", a: "2027-02-22", b: "2027-03-26", est: "5 wk", kind: "human", deps: ["m2", "o3"], cp: true, note: "Main question: do the economy and the weekly league hold up with many players?" },
   { id: "m4", s: "ops", n: "Content lock", a: "2027-03-26", kind: "ms", cp: true },
   { id: "o5", s: "ops", n: "Release candidate week", iss: "", a: "2027-03-29", b: "2027-04-02", est: "1 wk", kind: "human", cp: true },
   { id: "m5", s: "ops", n: "Soft launch: Android, CA / AU / NZ", a: "2027-04-05", kind: "ms", big: true, cp: true },
   { id: "o6", s: "ops", n: "Soft launch + tuning via cloud data", iss: "beta-plan", a: "2027-04-05", b: "2027-05-14", est: "6 wk", kind: "human", cp: true, note: "Main question: are retention and revenue good enough to launch worldwide? analytics.phase = soft_launch." },
-  { id: "o7", s: "ops", n: "App Store listing, privacy forms, iOS prod build", iss: "#416", a: "2027-04-19", b: "2027-05-07", est: "1 wk", kind: "human", note: "From April 2027 Apple only accepts uploads built with Xcode 27 (iOS 27 SDK), TestFlight included. CI is pinned to Xcode 26.3: move it before April." },
+  { id: "o7", s: "ops", n: "App Store listing, privacy forms, iOS prod build", iss: "#416", a: "2027-04-19", b: "2027-05-07", est: "1 wk", kind: "human", deps: ["f9"], note: "Needs the Xcode 27 move (f9): Apple rejects older builds from April 2027." },
   { id: "o8", s: "ops", n: "Global RC + App Store review", iss: "", a: "2027-05-17", b: "2027-05-26", est: "1.5 wk", kind: "human", deps: ["o6", "o7"], cp: true },
   { id: "m6", s: "ops", n: "Global launch: Android + iOS", a: "2027-05-27", kind: "ms", big: true, cp: true },
   { id: "o9", s: "ops", n: "Post-launch hotfix window", iss: "", a: "2027-05-27", b: "2027-06-09", est: "2 wk" },
 
   { id: "k1", s: "mkt", n: "Build in public: clips 2-3 a week", iss: "#531", a: "2026-12-07", b: "2027-05-27", est: "ongoing", kind: "cont", note: "Belts, particles, fusion. Screen-only clips with original music." },
-  { id: "k2", s: "mkt", n: "Social handles + Discord growth", iss: "#533", a: "2026-12-07", b: "2026-12-18", est: "0.5 wk", kind: "human" },
+  { id: "k2", done: true, s: "mkt", n: "Social handles + Discord growth", iss: "#533", a: "2026-12-04", b: "2026-12-06", est: "0.5 wk", kind: "human", note: "Done 2026-12-06, 12 days early (was Dec 7 to 18; moved nothing): Discord done Dec 4 (#533 closed); studio handles claimed Dec 6 on TikTok, YouTube, Instagram, Reddit and X (@ClemtekSW). Bluesky, LinkedIn, Threads and Facebook deferred by the owner. Progress 2026-12-04: the Discord server is done. The social handles are still to claim." },
   { id: "k3", s: "mkt", n: "Store screenshots (late game) + captions", iss: "", a: "2027-02-08", b: "2027-02-19", est: "1 wk", kind: "human", note: "Needs a real late save from the closed beta." },
-  { id: "k4", s: "mkt", n: "Press kit page", iss: "#531", a: "2027-02-08", b: "2027-02-19", est: "0.5 wk" },
+  { id: "k4", done: true, s: "mkt", n: "Press kit page", iss: "#531", a: "2026-12-05", b: "2026-12-05", est: "1 d", note: "Done 2026-12-05 (estimate was 0.5 wk, planned Feb 8 to 19): clemteksoftworks.com/quantum-foundry/press/, shipped with the studio website." },
+  { id: "k9", s: "mkt", n: "Google Play pre-registration + launch-week reward code", iss: "", a: "2027-02-09", b: "2027-05-27", est: "ongoing", kind: "cont", deps: ["m2"], note: "Added 2026-12-08. Unlocks with production access (applied Feb 2, review up to about 7 days). Check in Play Console whether it can run in countries the open beta covers; if not, only outside them. Reward: a launch-week redeem code, not Play's billing-based pre-registration reward." },
+  { id: "k10", s: "mkt", n: "App Store pre-order (optional)", iss: "", a: "2027-05-07", b: "2027-05-27", est: "ongoing", kind: "cont", deps: ["o7"], note: "Added 2026-12-08. Needs the first approved App Store build (o7). Only if it adds no work; decide when o7 starts on Apr 19." },
   { id: "k5", s: "mkt", n: "Store listing experiments (icon, short description)", iss: "", a: "2027-02-22", b: "2027-03-26", est: "ongoing", kind: "cont" },
   { id: "k6", s: "mkt", n: "Creator outreach (idle YouTubers, streamers)", iss: "#531", a: "2027-02-22", b: "2027-04-02", est: "ongoing", kind: "human" },
   { id: "k7", s: "mkt", n: "Trailer (30-45 s)", iss: "#531", a: "2027-03-08", b: "2027-03-26", est: "1.5 wk", kind: "human" },
@@ -267,7 +409,7 @@ const EXTRA_RIBBON = [{ a: "2026-12-01", n: "Kickoff: Foundation starts" }, { a:
 
 const DAY = 864e5, PX = 6, LABW = 250;
 const START = new Date("2026-11-30T00:00:00Z"), END = new Date("2027-06-14T00:00:00Z");
-const TODAY = new Date("2026-12-03T00:00:00Z");
+const TODAY = new Date(new Date().toISOString().slice(0, 10) + "T00:00:00Z");
 const d = s => new Date(s + "T00:00:00Z");
 const x = s => Math.round(((typeof s === "string" ? d(s) : s) - START) / DAY) * PX;
 const W = Math.round((END - START) / DAY) * PX;
@@ -368,4 +510,424 @@ document.querySelector(".gantt-shell").addEventListener("scroll", () => tip.hidd
 
 ribbon(); controls(); gantt(); inventory();
 // open scrolled so today sits near the left edge of the timeline
+</script>
+<script>
+// Growth plan tab: the forecast's High goals as dated work, gates, checklists and reminders.
+// Dates follow the schedule's TASKS above; ref ids point at schedule rows. Ticks live in the artifact db
+// (collection "growth", one document per row or gate), or in this browser when db is not available.
+{
+const GSTREAMS = [
+  { id: "gm", name: "Measure and decide", c: "--s1" },
+  { id: "gr", name: "First session and return (D1 40%)", c: "--s2" },
+  { id: "gd", name: "Depth and live-ops (D7 12%, D30 4%)", c: "--s3" },
+  { id: "gp", name: "Monetization (net ARPDAU $0.15)", c: "--s4" },
+  { id: "ga", name: "Audience and installs (30k launch, 250 a day)", c: "--s5" },
+  { id: "gu", name: "Paid ads (CPI at most $1.50)", c: "--s6" },
+  { id: "gq", name: "Quality and rating (4.5+)", c: "--s7" },
+];
+// who: you | claude | both. kind: build | human | cont. weekly: ticks reset every Monday. ask: new work, not on the schedule.
+const GTASKS = [
+  { id: "g1", s: "gm", who: "claude", n: "KPI map: every High target has an event and a dashboard tile", a: "2026-12-18", b: "2026-12-22", ref: ["l1", "a2"],
+    why: "No target can be managed if it is not measured from the first closed-beta day.",
+    items: ["List the 14 forecast KPIs: D1/D7/D30, tutorial completion, daily payer %, net ARPDAU, ads per DAU, playtime, sessions, crash-free, ANR, rating, installs by source, pre-registrations",
+      "Check each against the events we already send (tutorial_step, ad_reward, iap_purchase, sessions, prestige_completed) and list the gaps",
+      "Done 2026-12-12: KPI list, gap check and missing events (docs/analytics/data-dictionary.md). Left: the dashboard tiles, with a2",
+      "Dashboard cohort view: D1/D7/D30 by install week and by install source",
+      "Each dashboard tile draws the Low and High lines from the forecast"] },
+  { id: "g2", s: "gm", who: "both", kind: "cont", weekly: true, n: "Monday KPI review (30 min, every week)", a: "2027-01-18", b: "2027-08-30", ref: ["a2", "l5"],
+    why: "The plan only works if numbers are read every week and turned into one decision.",
+    items: ["Read the Monday digest; note every KPI against its gate line",
+      "Pick at most one experiment or fix for the week and write it in the experiment log",
+      "Check the reminders panel on this tab; move any slipped date here and in the schedule",
+      "Post the human summary in #patch-notes"] },
+  { id: "g3", s: "gm", who: "claude", n: "Experiments on Remote Config (A/B on internal testers, then beta)", a: "2027-01-25", b: "2027-02-05", ref: ["l1"],
+    why: "High needs many small wins; each must be proven, not guessed.",
+    items: ["Experiment flag pattern: the variant comes from Remote Config and is logged on every event",
+      "First run on internal testers (the live-ops plan's A/B rule)",
+      "One test per surface at a time; at least 7 days and 200 players per arm before calling it",
+      "Experiment log in docs/analytics/: hypothesis, metric, result, decision"] },
+  { id: "g4", s: "gm", who: "both", kind: "cont", n: "Refresh the forecast with real numbers after each gate", a: "2027-02-13", b: "2027-06-28",
+    why: "The forecast is a model until real data replaces each assumption.",
+    items: ["13 Feb: closed-beta D1 and D7, tutorial completion, ads per DAU",
+      "27 Mar: open-beta D30, daily payer %, ARPPU, net ARPDAU",
+      "14 May: soft-launch CPI, paid vs organic retention, country ARPDAU",
+      "28 Jun: launch spike size and organic installs per day; reset the goals"] },
+
+  { id: "g10", s: "gr", who: "both", kind: "human", n: "First-session audit: a 'wow' factory moment inside 3 minutes", a: "2026-12-14", b: "2027-01-08", ref: ["r2", "p6"],
+    why: "D1 40% is decided in the first session: top idle games show the fantasy in minutes.",
+    items: ["Record 5 fresh installs by people who have never seen the game (screen + voice)",
+      "Mark the minute of the first belt, the first fusion and the first 'oh'; all inside 3 minutes",
+      "tutorial_step funnel on internal builds: no step loses more than 10%",
+      "Cut or merge any step that is reading rather than doing",
+      "Session one ends with a reason to come back (offline earnings preview, next unlock in sight)",
+      "Fixes merged before the performance pass starts (4 Jan)"] },
+  { id: "g11", s: "gr", who: "claude", n: "Return loop: idle-return screen and notification plan", a: "2027-01-04", b: "2027-01-15",
+    why: "Idle games win D1 and D7 with the return: earnings waiting, a nudge at the right time.",
+    items: ["Idle-return screen: earnings first, then Double (ad); check copy and timing",
+      "Notifications: first at about 20 h (the D1 window), storage-full and research-done triggers, at most 1 a day, quiet hours",
+      "Ask for notification permission after the tutorial ends, not at first launch",
+      "Daily events and the login streak visible from the HUD on return",
+      "Measure the share of D1 returns that came from a notification"] },
+  { id: "g12", s: "gr", who: "both", kind: "human", n: "Closed-beta first-session loop: weekly fix builds", a: "2027-01-18", b: "2027-02-12", ref: ["o2"],
+    why: "Four weekly builds are four chances to move D1 before production.",
+    items: ["Week 1: read the funnel and the survey; pick the top 3 drop points",
+      "Ship fixes in the weekly build (at most one build a week to testers)",
+      "Week 3: re-measure D1 on the newest cohort",
+      "Talk to 5 testers who stopped playing (Discord DM): why?"] },
+  { id: "g13", s: "gr", who: "claude", n: "Open-beta D1 tests (one first-session change at a time)", a: "2027-02-22", b: "2027-03-26", ref: ["o4", "m4"],
+    why: "Open beta has the player numbers for real A/B tests.",
+    items: ["Test tutorial pacing (first Carbon 45 vs 35 min)",
+      "Test the first reward size after the tutorial",
+      "Keep the winners before the content lock (26 Mar)"] },
+
+  { id: "g20", s: "gd", who: "claude", n: "Content runway check: a new goal every day through day 30", a: "2026-12-14", b: "2026-12-18", ref: ["r2", "r5"],
+    why: "D30 4% needs an engaged player to always have a next goal; walls with nothing to do lose them.",
+    items: ["prestige_plan.py: an engaged player has a new goal at least every day through day 30",
+      "List the walls and how long each lasts; none longer than 2 days without a side goal",
+      "Daily events and the weekly league give something in every session",
+      "Write the findings into docs/agents/economy-balance.md"] },
+  { id: "g21", s: "gd", who: "both", n: "Live-ops calendar: the first 12 weeks from open beta", a: "2027-02-15", b: "2027-03-05", ref: ["l4", "l3", "l1"],
+    why: "Weekly events are what bring a day-20 player back on day 21.",
+    items: ["One week-long event each week, rotating through the worlds",
+      "An event pass every 2 weeks; its price is tested in the payer experiments",
+      "Offers on weekends only, never more than one live",
+      "League seasons line up with the events",
+      "The 12-week calendar lives in Unity Cloud data (l1), written ahead from open beta"] },
+  { id: "g22", s: "gd", who: "both", kind: "human", n: "Social at open beta: full leagues, seeded clans", a: "2027-02-22", b: "2027-03-26", ref: ["l6", "o4"],
+    why: "Players in a group stay longer; the first clans need people in them on day one.",
+    items: ["Leagues fill within a day (beta plan target)",
+      "Seed starter clans with Discord regulars",
+      "Clan daily gifts visible on return",
+      "Compare D30 of clan members and non-members"] },
+  { id: "g23", s: "gd", who: "you", kind: "human", n: "Post-launch plan: an update every 2 weeks for 3 months", a: "2027-04-19", b: "2027-05-14",
+    why: "The launch spike decays in weeks; regular updates keep the organic baseline up.",
+    items: ["List 6 updates (events, one world feature, quality of life), each sized for 2 weeks",
+      "Before global launch only cloud data and fixes ship; features come after",
+      "Announce the roadmap at launch (Discord and the store's What's new)"] },
+
+  { id: "g30", s: "gp", who: "claude", n: "Rewarded-ad audit: 5 ads per DAU, each one wanted", a: "2027-01-04", b: "2027-01-15",
+    why: "High needs about $0.06 a DAU from ads: 5 rewarded views at a $12 eCPM.",
+    items: ["All 7 placements reachable in a normal session: Double Offline, Idle Rate 2 h / 4 h, Speed, Time Warp, Crystals, Entropy Surge",
+      "Each reward feels worth 30 seconds (compare with crystal-pack value)",
+      "Daily caps allow 5+ views for an engaged player",
+      "ad_reward per placement in the dashboard",
+      "No interstitial ads (protects the rating)"] },
+  { id: "g31", s: "gp", who: "you", kind: "human", n: "Ad mediation: add bidding networks for a higher eCPM", a: "2027-01-11", b: "2027-02-19", ref: ["l9", "l10", "o3"],
+    why: "More bidders in LevelPlay raise rewarded eCPM. Approved 2026-12-12: schedule rows l9 and l10.",
+    items: ["Turn on LevelPlay bidding for Google, Amazon, AppLovin, Meta, Liftoff and Mintegral, next to ironSource and Unity Ads",
+      "Update the privacy forms and SKAdNetwork ids for each network",
+      "Target net rewarded eCPM of $12+ in tier-1 countries",
+      "Check app size and start-up time after the adapters"] },
+  { id: "g32", s: "gp", who: "claude", n: "Offer ladder: starter pack, offers, event pass", a: "2027-02-08", b: "2027-03-05", ref: ["l3", "l4"],
+    why: "Daily payer 1.2% needs a cheap first purchase at a happy moment, then a reason to buy again.",
+    items: ["Starter pack: one-time, about 3x the value of the $4.99 pack, shown after the first prestige (built as an l3 offer)",
+      "Offer rules: 48 h, one at a time, never at a wall the player cannot pass yet",
+      "Event pass at $4.99 with a free track that is still worth playing",
+      "Regional prices from the Play and App Store price templates",
+      "Ad-free stays $9.99 until the payer experiments test it"] },
+  { id: "g33", s: "gp", who: "claude", n: "Payer experiments in open beta", a: "2027-02-22", b: "2027-03-26", ref: ["o4", "g3"],
+    why: "Prices are guesses until real players pay.",
+    items: ["Test the starter pack price ($1.99 vs $2.99)",
+      "Test the ad-free price ($6.99 vs $9.99)",
+      "Targets: daily payer 1.2%+, net ARPDAU $0.15+",
+      "Keep the winners before the content lock (26 Mar)"] },
+  { id: "g34", s: "gp", who: "both", kind: "cont", n: "Soft-launch monetization tuning (cloud data only)", a: "2027-04-05", b: "2027-05-14", ref: ["o6"],
+    why: "Content lock means tuning moves to numbers in the cloud, not builds.",
+    items: ["Weekly: payer %, ARPPU and ads per DAU by country",
+      "Tune offer timing and pack values through cloud data, no builds",
+      "Compare CA, AU and NZ with the forecast's High line"] },
+
+  { id: "g40", s: "ga", who: "both", kind: "cont", n: "Clips: 3 a week, one hook format tested each week", a: "2026-12-14", b: "2027-05-27", ref: ["k1"],
+    why: "Free reach is the only way to a 30,000-install launch on a small budget; the visuals are the ad.",
+    items: ["Keep a hook log: format, views at 48 h, follows gained",
+      "Each month, double down on the best hook",
+      "Every clip ends with the phase's ask: beta sign-up, then Discord, then pre-register",
+      "Goal: 1 clip in 10 above 10k views by week 8, and one above 100k by launch"] },
+  { id: "g41", s: "ga", who: "you", kind: "cont", n: "Discord: 250 members by open beta, 1,000 by launch", a: "2026-12-14", b: "2027-05-27", ref: ["k2"],
+    why: "A home crowd fills the first leagues and clans and carries word of mouth at launch.",
+    items: ["Weekly dev note with a sneak peek",
+      "Tester role and beta channel; reward codes for helpful reports",
+      "Community codes at 500 and 1,000 members",
+      "Track joins per clip and post source"] },
+  { id: "g42", s: "ga", who: "you", kind: "cont", n: "Reddit: r/incremental_games milestone posts", a: "2027-01-22", b: "2027-05-28", ref: ["k8"],
+    why: "r/incremental_games is the core audience and rewards devs who show up at milestones.",
+    items: ["Fri 22 Jan: Feedback Friday post for the closed beta",
+      "Fri 26 Feb: open beta post",
+      "Fri 28 May: launch post, plus r/AndroidGaming and r/iosgaming",
+      "Reply to every comment in the first 6 hours"] },
+  { id: "g43", s: "ga", who: "both", kind: "human", n: "Creators: list of 50, outreach in two waves", a: "2027-01-11", b: "2027-05-07", ref: ["k6"],
+    why: "One mid-size idle YouTuber can bring more installs than a month of clips.",
+    items: ["50 idle, factory and science creators, tiered by size (10k-100k subscribers first)",
+      "Early-access codes and the press kit link ready",
+      "Wave 1 at open beta (22 Feb), wave 2 before launch (3 May)",
+      "Track replies, videos and installs per creator (Play install referrer)"] },
+  { id: "g44", s: "ga", who: "both", kind: "cont", n: "Pre-registration drive: 24,000 by launch", a: "2027-02-09", b: "2027-05-27", ref: ["k9", "m2"],
+    why: "High's 30,000-install launch assumes 40% of it from pre-registrations at about 50% install rate.",
+    items: ["Pre-register links in every clip, post, the site and Discord",
+      "Launch-week reward code ready (redeem codes)",
+      "Weekly count in the Monday review; on track = 2,000+ a week from March",
+      "Community goals: an extra reward at 10k and 20k pre-registrations",
+      "Decide on the App Store pre-order (k10) when o7 starts"] },
+  { id: "g45", s: "ga", who: "both", n: "Store page: keywords, screenshots, icon test", a: "2027-02-08", b: "2027-03-26", ref: ["k3", "k5", "p4"],
+    why: "Every channel lands on the store page; 30% page-to-install makes every other push worth more.",
+    items: ["Keyword list (idle factory, factory builder, idle science, atoms, chemistry game, ...)",
+      "Title and short-description tests (Play store listing experiments)",
+      "Icon test: the RGB quark triplet vs a factory shot",
+      "Screenshots 1-3 carry the hook (belts, fusion, worlds); captions translated with p4",
+      "Goal: store page to install 30%+"] },
+  { id: "g46", s: "ga", who: "you", kind: "human", n: "Featuring nominations: Apple and Google Play", a: "2027-02-22", b: "2027-05-13", rem: "2027-02-19",
+    why: "Featuring is the biggest free install source; both stores want notice weeks to months ahead.",
+    items: ["App Store Connect > Featuring > Nominations: an App Launch nomination for 27 May, sent by 26 Feb (Apple suggests up to 3 months ahead, 2 weeks minimum)",
+      "Google Play: send the launch plans through the featuring form (games use it for launch plans)",
+      "Play promotional content: launch event sent by 13 May (14 days ahead when asking for featuring)",
+      "Nominate the first live event in open beta too",
+      "Featuring art ready: 16:9 key art without text"] },
+  { id: "g47", s: "ga", who: "both", kind: "human", n: "Press: pitch list and embargoed launch pitches", a: "2027-04-19", b: "2027-05-27", ref: ["k8"],
+    why: "Press coverage on launch day stacks on featuring and pre-registrations.",
+    items: ["40 mobile and indie press contacts",
+      "Pitch 2 weeks before launch, embargo 27 May",
+      "Codes for reviewers",
+      "One follow-up each, no more"] },
+  { id: "g48", s: "ga", who: "both", kind: "human", n: "Launch week: league event, codes, every channel", a: "2027-05-17", b: "2027-06-04", ref: ["k8", "m6"],
+    why: "Concentrate every source in one week so the stores see the spike.",
+    items: ["Launch league event live on 27 May",
+      "Pre-registration reward code goes out",
+      "Posts on every channel on 27 May (scheduled through Postiz)",
+      "Reply to every review for 2 weeks",
+      "Daily check of installs and crashes"] },
+
+  { id: "g50", s: "gu", who: "both", kind: "human", n: "Ad creative kit: 6 videos from the clips", a: "2027-03-08", b: "2027-03-26", ref: ["k7"],
+    why: "CPI is mostly the creative; reuse what already works organically.",
+    items: ["3 portrait 15 s and 3 portrait 30 s; the hook in the first 3 seconds",
+      "Reuse the best organic hooks from the clip log",
+      "End card with the store badge; only real gameplay",
+      "Kept outside the repo (media stays local)"] },
+  { id: "g51", s: "gu", who: "you", kind: "human", n: "Soft-launch ad test: $500, Android, Canada + Australia", a: "2027-04-12", b: "2027-05-07", ref: ["o6"],
+    why: "Measures the real CPI and paid-player quality before any money is scaled.",
+    items: ["Google App Campaigns, install goal, CA + AU, $25 a day cap",
+      "After 7 days: CPI, D1, D7 and ARPDAU of paid vs organic players",
+      "Stop rule: CPI above $3 after the first $150",
+      "Numbers go into the forecast refresh (14 May)"] },
+  { id: "g52", s: "gu", who: "you", kind: "cont", n: "Paid ads at launch, only if Gate 3 says scale", a: "2027-05-27", b: "2027-08-30",
+    why: "Spend grows only while a player is worth more than they cost.",
+    items: ["Start at the CPI the forecast says pays back; raise spend 20% a week while LTV x 1.2 covers CPI",
+      "Apple Search Ads on exact brand and genre keywords",
+      "Weekly cohort payback check in the Monday review",
+      "Cut a channel after 2 weeks below target"] },
+
+  { id: "g60", s: "gq", who: "claude", kind: "cont", n: "Vitals budget: crash under 0.5%, ANR under 0.25%", a: "2027-01-04", b: "2027-08-30", ref: ["p6", "p2", "p5"],
+    why: "Play shows a game less above 1.09% crashes or 0.47% ANRs; staying at half gives room.",
+    items: ["Fix the top crash cluster every week",
+      "A low-end Android phone in every test pass",
+      "Check vitals before each build goes to testers",
+      "Symbolicated crashes on both platforms"] },
+  { id: "g61", s: "gq", who: "claude", ask: true, n: "Rating prompt after a happy moment + review replies", a: "2027-02-08", b: "2027-02-19",
+    why: "Rating drives store conversion and featuring; it is a new small feature, so it needs your OK.",
+    items: ["Native review prompt (Play In-App Review, StoreKit) after a win: first prestige or a league promotion, never after a loss or at a wall",
+      "At most once every 60 days (the stores also limit it)",
+      "Reply to every review within 48 h; file bugs as issues",
+      "Goal: 4.5+ average"] },
+  { id: "g62", s: "gq", who: "both", kind: "cont", n: "Bug intake: triage in 24 h, P0 hotfix in 48 h", a: "2027-01-18", b: "2027-06-09", ref: ["o9"],
+    why: "Fast fixes in beta turn testers into the reviewers who rate 5 stars at launch.",
+    items: ["Settings > Report a bug and Discord reports triaged within 24 h",
+      "P0 hotfix within 48 h",
+      "A weekly 'what we fixed' post"] },
+];
+const GATES = [
+  { id: "G1", n: "Gate 1: closed beta exit", a: "2027-02-12", say: "Below a Low floor: fix it and re-measure before the open beta.",
+    items: ["D1 40%+ (Low floor 22%)", "D7 12%+ (Low floor 4%)", "Tutorial completion 80%+ (Low floor 60%)", "Crash-free users 99.8%+, ANR under 0.25%",
+      "3+ rewarded ads per DAU", "12+ testers opted in for 14 days (applied 2 Feb)", "Survey: no confusion theme above 25%"] },
+  { id: "G2", n: "Gate 2: open beta exit and content lock", a: "2027-03-26", say: "Below a Low floor: hold the soft launch until the fix is shipped and measured.",
+    items: ["D30 4%+ for two weekly cohorts in a row (Low floor 0.8%)", "Daily payer 1.2%+ (Low floor 0.1%)", "Net ARPDAU $0.15+ (Low floor $0.014)",
+      "Playtime per DAU 40 min+ (Low floor 12 min)", "Discord 1,000 members (by launch; 250 at open beta)", "Pre-registrations 8,000+ (on track for 24,000)",
+      "Store page to install 30%+", "Rating 4.5+ from open-beta reviews"] },
+  { id: "G3", n: "Gate 3: soft-launch call", a: "2027-05-14", say: "Retention under Low: delay the global launch. CPI test fails: launch organic only.",
+    items: ["Soft-launch D1/D7/D30 within 10% of the open-beta numbers", "Measured CPI at most $1.50 in Canada and Australia",
+      "LTV x (1 + uplift) at least 1.2 x CPI: scale paid ads; if not, organic only", "Crash under 0.5% and ANR under 0.25% on the production build",
+      "Pre-registrations 18,000+", "Decision written in the schedule's o6 note"] },
+  { id: "G4", n: "Gate 4: launch + 30 days", a: "2027-06-26", say: "Under the Low line: cut paid ads, put every hour into retention and the next update.",
+    items: ["June average DAU 3,800+ (High)", "June revenue after store fees $17k+", "Rating 4.5+ with 500+ ratings", "Featuring placements recorded with their install lift"] },
+  { id: "G5", n: "Gate 5: launch + 90 days", a: "2027-08-25", say: "Set the next 6 months from these numbers.",
+    items: ["Average DAU 2,000+ and steady", "Monthly net $5,000+ (the full-time goal) every month", "Next 6-month roadmap written from the data"] },
+];
+const GKPIS = [["40%", "D1 retention", "Low 22% · GameAnalytics top 10%"], ["12%", "D7 retention", "Low 4%"], ["4%", "D30 retention", "Low 0.8%"],
+  ["$0.15", "Net ARPDAU", "Low $0.014"], ["1.2%", "Daily payers", "Low 0.1%"], ["5", "Rewarded ads per DAU", "Low 1.5"],
+  ["30k", "Launch installs, first 3 weeks", "Low 2k"], ["250", "Organic installs a day", "Low 15"], ["≤ $1.50", "Paid CPI", "Low case $4"],
+  ["24k", "Pre-registrations by 27 May", "derived"], ["4.5+", "Store rating", "Play + App Store"], ["< 0.5%", "Crash rate", "Play line 1.09%"]];
+
+const G0 = new Date("2026-11-30T00:00:00Z"), G1 = new Date("2027-09-06T00:00:00Z"), GPX = 4;
+const gx = s => Math.round(((typeof s === "string" ? d(s) : s) - G0) / DAY) * GPX;
+const GW = Math.round((G1 - G0) / DAY) * GPX;
+const now = new Date(), TD = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+const iso = t => t.toISOString().slice(0, 10);
+const addD = (s, n) => iso(new Date(+d(s) + n * DAY));
+const monday = (() => { const w = (TD.getUTCDay() + 6) % 7; return iso(new Date(+TD - w * DAY)); })();
+const gById = Object.fromEntries([...GTASKS, ...GATES].map(t => [t.id, t]));
+const sById = id => byId[id] || gById[id];
+const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(36); };
+const ikey = (t, it) => hash(it) + (t.weekly ? "@" + monday : "");
+const WHO = { you: "You", claude: "Claude", both: "You + Claude" };
+
+let ticks = {}, mode = "local", ready = true, gHidden = new Set();
+try { ticks = JSON.parse(localStorage.getItem("qf-growth-ticks") || "{}"); } catch (e) {}
+try { gHidden = new Set(JSON.parse(localStorage.getItem("qf-growth-hidden") || "[]")); } catch (e) {}
+const isOn = (t, it) => !!(ticks[t.id] && ticks[t.id][ikey(t, it)]);
+const prog = t => { const n = t.items.filter(it => isOn(t, it)).length; return { n, m: t.items.length, all: n === t.items.length }; };
+
+// ---- views (hash routing) ----
+function route() {
+  const g = location.hash === "#growth";
+  document.getElementById("view-schedule").hidden = g; document.getElementById("view-growth").hidden = !g;
+  document.getElementById("tab-schedule").setAttribute("aria-current", g ? "false" : "page");
+  document.getElementById("tab-growth").setAttribute("aria-current", g ? "page" : "false");
+  if (g) { const sh = document.getElementById("gshell"); if (!sh.dataset.scrolled) { sh.scrollLeft = Math.max(0, gx(TD) - 120); sh.dataset.scrolled = 1; } }
+}
+addEventListener("hashchange", route);
+
+// ---- KPI strip ----
+document.getElementById("gkpis").innerHTML = GKPIS.map(k => `<div><b>${esc(k[0])}</b><span>${esc(k[1])}</span><em>${esc(k[2])}</em></div>`).join("");
+
+// ---- reminders ----
+function dueLists() {
+  const t0 = iso(TD), in7 = addD(t0, 7), in14 = addD(t0, 14);
+  const open = GTASKS.filter(t => !t.weekly && !prog(t).all);
+  const late = open.filter(t => t.b < t0).sort((p, q) => p.b < q.b ? -1 : 1);
+  const starting = GTASKS.filter(t => { const r = t.rem || addD(t.a, -3); return t.a >= t0 && r <= in7 && !prog(t).all; }).sort((p, q) => p.a < q.a ? -1 : 1);
+  const dueSoon = open.filter(t => t.b >= t0 && t.b <= in14).sort((p, q) => p.b < q.b ? -1 : 1);
+  const gates = GATES.filter(g => g.a >= t0 && g.a <= addD(t0, 28) && !prog(g).all);
+  const sched = TASKS.filter(t => !t.done && ((t.a >= t0 && t.a <= in7) || (t.kind !== "ms" && t.b >= t0 && t.b <= in7) || (t.kind === "ms" && t.a <= in14 && t.a >= t0)));
+  const weekly = GTASKS.filter(t => t.weekly && t.a <= t0 && t.b >= t0 && !prog(t).all);
+  return { late, starting, dueSoon, gates, sched, weekly };
+}
+const li = (dt, t, extra) => `<li><span class="dt">${fmt(dt)}</span><span><a href="#g-${t.id}" data-open="${t.id}">${esc(t.n)}</a>${extra || ""}</span></li>`;
+function renderDue() {
+  const L = dueLists(), box = (title, items, cls) => `<section><h3 class="${cls || ""}">${title}<span class="n">${items.length}</span></h3>${items.length ? `<ul>${items.join("")}</ul>` : `<p class="empty">Nothing here.</p>`}</section>`;
+  const pg = t => { const p = prog(t); return ` <span class="who">${p.n}/${p.m}</span>`; };
+  document.getElementById("gdue").innerHTML =
+    box("Overdue", L.late.map(t => li(t.b, t, pg(t))), "late") +
+    box("This week (weekly lists)", L.weekly.map(t => li(monday, t, pg(t)))) +
+    box("Starting soon", L.starting.map(t => li(t.a, t, ` <span class="who">${WHO[t.who]}</span>`))) +
+    box("Due in the next 14 days", L.dueSoon.map(t => li(t.b, t, pg(t)))) +
+    box("Gates in the next 4 weeks", L.gates.map(t => li(t.a, t, pg(t)))) +
+    box("From the schedule, next 7 days", L.sched.map(t => `<li><span class="dt">${fmt(t.a >= iso(TD) ? t.a : t.b)}</span><span><a href="#schedule">${esc(t.n)}</a>${t.cp ? ' <span class="who">critical</span>' : ""}</span></li>`));
+}
+document.getElementById("gcopy").addEventListener("click", async () => {
+  const t0 = iso(TD), end = addD(t0, 30), lines = [];
+  for (const t of GTASKS) { if (prog(t).all && !t.weekly) continue; const r = t.rem || addD(t.a, -3);
+    if (r >= t0 && r <= end) lines.push([r, `Reminder: ${t.n} starts ${fmt(t.a, true)} (${WHO[t.who]})`]);
+    if (t.a >= t0 && t.a <= end) lines.push([t.a, `Start: ${t.n}`]);
+    if (!t.weekly && t.b >= t0 && t.b <= end) lines.push([t.b, `Deadline: ${t.n}`]); }
+  for (const g of GATES) if (g.a >= t0 && g.a <= end) lines.push([g.a, `Gate: ${g.n}`]);
+  for (const t of TASKS) if (!t.done && t.a >= t0 && t.a <= end) lines.push([t.a, `Schedule: ${t.n}`]);
+  for (let w = d(monday); +w <= +d(end); w = new Date(+w + 7 * DAY)) if (iso(w) >= t0 && iso(w) >= "2027-01-18") lines.push([iso(w), "Monday KPI review (30 min)"]);
+  lines.sort((p, q) => p[0] < q[0] ? -1 : 1);
+  const text = lines.map(l => `${fmt(l[0], true)}  ${l[1]}`).join("\n") || "Nothing in the next 30 days.";
+  const out = document.getElementById("gcopied");
+  try { await navigator.clipboard.writeText(text); out.textContent = `Copied ${lines.length} lines.`; } catch (e) { out.textContent = "Copy was blocked by the browser."; }
+});
+
+// ---- gantt ----
+function gControls() {
+  const el = document.getElementById("gcontrols");
+  el.innerHTML = GSTREAMS.map(s => `<button class="chip" data-s="${s.id}" aria-pressed="${!gHidden.has(s.id)}" style="--c:var(${s.c})"><span class="sw"></span>${esc(s.name)}</button>`).join("");
+  el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const s = b.dataset.s;
+    gHidden.has(s) ? gHidden.delete(s) : gHidden.add(s); b.setAttribute("aria-pressed", !gHidden.has(s));
+    try { localStorage.setItem("qf-growth-hidden", JSON.stringify([...gHidden])); } catch (e) {} gGantt(); });
+}
+function gGantt() {
+  const g = document.getElementById("ggantt"); g.style.setProperty("--labw", LABW + "px"); g.style.width = (LABW + GW) + "px";
+  let scale = "", vlines = "";
+  for (let m = new Date(Date.UTC(2026, 11, 1)); m < G1; m = new Date(Date.UTC(m.getUTCFullYear(), m.getUTCMonth() + 1, 1)))
+    scale += `<span class="mon" style="left:${gx(m)}px">${m.toLocaleDateString("en-GB", { timeZone: "UTC", month: "short", ...(m.getUTCMonth() === 0 || +m === Date.UTC(2026, 11, 1) ? { year: "numeric" } : {}) })}</span>`;
+  for (let w = new Date(G0); w < G1; w = new Date(+w + 14 * DAY)) { scale += `<span class="wk" style="left:${gx(w)}px">${w.getUTCDate()}</span>`; vlines += `<span class="vline" style="left:${LABW + gx(w)}px"></span>`; }
+  const ms = (t, cls) => `<button class="ms ${t.big ? "big" : ""} ${cls}" data-g="${t.id}" aria-label="${esc(t.n)}, ${fmt(t.a, true)}" style="left:${gx(t.a) + GPX / 2}px"></button>`;
+  let rows = `<div class="row lane-head" style="--c:var(--accent)"><div class="lab"><span class="sw"></span>Schedule milestones and gates</div><div class="track" style="width:${GW}px"></div></div>`;
+  rows += `<div class="row"><div class="lab"><span class="txt">Schedule milestones</span></div><div class="track" style="width:${GW}px">${RIBBON.map(id => ms(byId[id], "")).join("")}</div></div>`;
+  rows += `<div class="row"><div class="lab"><span class="txt">Go / no-go gates</span></div><div class="track" style="width:${GW}px">${GATES.map(t => ms({ ...t, big: true }, "") + `<span class="ml" style="left:${gx(t.a) + 12}px">${esc(t.id)}</span>`).join("")}</div></div>`;
+  for (const s of GSTREAMS) {
+    if (gHidden.has(s.id)) continue;
+    rows += `<div class="row lane-head" style="--c:var(${s.c})"><div class="lab"><span class="sw"></span>${esc(s.name)}</div><div class="track" style="width:${GW}px"></div></div>`;
+    for (const t of GTASKS.filter(t => t.s === s.id)) {
+      const p = prog(t), done = p.all && !t.weekly, left = gx(t.a), w = gx(t.b) - left + GPX;
+      const bar = `<button class="bar ${t.kind === "human" ? "human" : ""} ${t.kind === "cont" ? "cont" : ""} ${done ? "done" : ""}" data-g="${t.id}" aria-label="${esc(t.n)}, ${fmt(t.a)} to ${fmt(t.b)}, ${p.n} of ${p.m} ticked" style="--c:var(${s.c});left:${left}px;width:${w}px">${t.weekly ? "" : `<span class="pg" style="width:${Math.round(100 * p.n / p.m)}%"></span>`}<span class="bl">${esc(WHO[t.who])}${t.ask ? " · needs your OK" : ""}</span></button>`;
+      rows += `<div class="row${done ? " done" : ""}"><div class="lab"><span class="txt">${esc(t.n)}</span></div><div class="track" style="width:${GW}px">${bar}</div></div>`;
+    }
+  }
+  const hol = `<span class="hol" style="left:${LABW + gx("2026-12-21")}px;width:${gx("2027-01-02") - gx("2026-12-21")}px"></span>`;
+  const lock = `<span class="lock" style="left:${LABW + gx("2027-03-27")}px"></span>`;
+  const today = `<span class="today" style="left:${LABW + gx(TD) + GPX / 2 - 1}px"></span><span class="todayt" style="left:${LABW + gx(TD) + 6}px">Today</span>`;
+  g.innerHTML = `<div class="ghead"><div class="corner"><span class="eyebrow">Growth work</span></div><div class="scale" style="width:${GW}px">${scale}</div></div>${rows}<div class="overlay" style="left:0;width:${LABW + GW}px">${vlines}${hol}${lock}${today}</div>`;
+}
+function gTip(el, cx, cy) {
+  const t = sById(el.dataset.g); if (!t) return;
+  const p = t.items ? prog(t) : null, refs = (t.ref || []).map(id => sById(id)).filter(Boolean);
+  const when = t.b ? `${fmt(t.a, true)} → ${fmt(t.b, true)}` : fmt(t.a, true);
+  tip.innerHTML = `<b>${esc(t.n)}</b><div class="m">${when}${t.who ? " · " + WHO[t.who] : ""}${p ? ` · ${p.n}/${p.m} ticked` : ""}${t.ask ? " · needs your OK" : ""}</div>`
+    + (t.why || t.say ? `<div class="note">${esc(t.why || t.say)}</div>` : "") + (t.note ? `<div class="note">${esc(t.note)}</div>` : "")
+    + (refs.length ? `<div class="note"><span class="m">Schedule:</span> ${refs.map(r => esc(r.n)).join("; ")}</div>` : "");
+  tip.hidden = false; const r = tip.getBoundingClientRect(); let lx = cx + 14, ly = cy + 14;
+  if (lx + r.width > innerWidth - 8) lx = Math.max(8, cx - r.width - 14); if (ly + r.height > innerHeight - 8) ly = Math.max(8, cy - r.height - 14);
+  tip.style.left = lx + "px"; tip.style.top = ly + "px";
+}
+const gg = document.getElementById("ggantt");
+gg.addEventListener("pointermove", e => { const el = e.target.closest("[data-g]"); el ? gTip(el, e.clientX, e.clientY) : (tip.hidden = true); });
+gg.addEventListener("pointerleave", () => tip.hidden = true);
+gg.addEventListener("click", e => { const el = e.target.closest("[data-g]"); if (!el) return; const t = gById[el.dataset.g]; if (t && t.items) openRow(t.id); });
+gg.addEventListener("focusin", e => { const el = e.target.closest("[data-g]"); if (el) { const r = el.getBoundingClientRect(); gTip(el, r.left, r.bottom); } });
+gg.addEventListener("focusout", () => tip.hidden = true);
+document.getElementById("gshell").addEventListener("scroll", () => tip.hidden = true);
+
+// ---- checklists + gates ----
+const box = (t, it) => `<label><input type="checkbox" data-t="${t.id}" data-k="${ikey(t, it)}" ${isOn(t, it) ? "checked" : ""} ${ready ? "" : "disabled"}><span>${esc(it)}</span></label>`;
+function renderLists() {
+  const open = new Set([...document.querySelectorAll("#glists details[open]")].map(x => x.dataset.id));
+  document.getElementById("glists").innerHTML = GSTREAMS.map(s => `<div class="grp" style="--c:var(${s.c})"><h3><span class="sw"></span>${esc(s.name)}</h3>${GTASKS.filter(t => t.s === s.id).map(t => {
+    const p = prog(t), refs = (t.ref || []).map(id => sById(id)).filter(Boolean);
+    return `<details id="g-${t.id}" data-id="${t.id}" class="${p.all && !t.weekly ? "complete" : ""}" ${open.has(t.id) ? "open" : ""}><summary><span class="t">${esc(t.n)}</span><span class="p">${p.n}/${p.m}</span><span class="meta"><span>${fmt(t.a)} – ${fmt(t.b)}</span><span class="who">${WHO[t.who]}</span>${t.ask ? '<span class="ask">needs your OK</span>' : ""}${t.weekly ? '<span class="who">weekly</span>' : ""}</span></summary>
+      <p class="why">${esc(t.why)}</p>${refs.length ? `<p class="refs">Schedule rows: ${refs.map(r => esc(r.n) + (r.a ? ` (${fmt(r.a)}${r.b ? " – " + fmt(r.b) : ""})` : "")).join("; ")}</p>` : ""}
+      ${t.weekly ? `<p class="wk-note">Week of ${fmt(monday, true)}: the boxes reset every Monday.</p>` : ""}${t.items.map(it => box(t, it)).join("")}</details>`; }).join("")}</div>`).join("");
+  document.getElementById("ggates").innerHTML = GATES.map(g => { const p = prog(g); return `<div class="gate" id="g-${g.id}"><h3>${esc(g.n)}</h3><span class="when">${fmt(g.a, true)} · ${p.n}/${p.m} met</span><p>${esc(g.say)}</p>${g.items.map(it => box(g, it)).join("")}</div>`; }).join("");
+}
+function openRow(id) { const el = document.getElementById("g-" + id); if (!el) return; if (el.tagName === "DETAILS") el.open = true; el.scrollIntoView({ block: "center" }); }
+document.getElementById("gdue").addEventListener("click", e => { const a = e.target.closest("[data-open]"); if (a) { e.preventDefault(); openRow(a.dataset.open); } });
+
+// ---- saving ----
+let db = null; const writing = {}, pending = {};
+async function writeDoc(id) {
+  if (writing[id]) { pending[id] = true; return; }
+  writing[id] = true;
+  try { await db.doc("growth/" + id).set({ t: { ...(ticks[id] || {}) } }); }
+  catch (e) { document.getElementById("gsave").textContent = e && e.code === "quota_exceeded" ? "Saving failed: the database is full." : "Saving failed; ticks are kept in this browser for now."; try { localStorage.setItem("qf-growth-ticks", JSON.stringify(ticks)); } catch (x) {} }
+  writing[id] = false;
+  if (pending[id]) { pending[id] = false; writeDoc(id); }
+}
+document.getElementById("view-growth").addEventListener("change", e => {
+  const c = e.target; if (!c.matches("input[type=checkbox][data-t]")) return;
+  const id = c.dataset.t; ticks[id] = { ...(ticks[id] || {}) };
+  if (c.checked) ticks[id][c.dataset.k] = true; else delete ticks[id][c.dataset.k];
+  if (mode === "db") writeDoc(id); else { try { localStorage.setItem("qf-growth-ticks", JSON.stringify(ticks)); } catch (x) {} }
+  renderDue(); gGantt();
+  const t = gById[id], p = prog(t), det = document.getElementById("g-" + id);
+  if (det && det.tagName === "DETAILS") { det.querySelector(".p").textContent = `${p.n}/${p.m}`; det.classList.toggle("complete", p.all && !t.weekly); }
+  else if (det) det.querySelector(".when").textContent = `${fmt(t.a, true)} · ${p.n}/${p.m} met`;
+});
+function all() { renderDue(); gGantt(); renderLists(); }
+(async () => {
+  if (!window.claude || typeof window.claude.use !== "function") return;
+  ready = false; renderLists();
+  const state = document.getElementById("gsave"); state.textContent = "Loading saved ticks…";
+  try { db = await window.claude.use("db"); } catch (e) { db = null; }
+  if (!db) { ready = true; state.textContent = "Ticks are saved in this browser."; renderLists(); return; }
+  const timer = setTimeout(() => { if (!ready) state.textContent = "Saved ticks can't be reached yet; boxes unlock when they load."; }, 10000);
+  db.collection("growth").onSnapshot(snap => {
+    const next = {}; for (const doc of snap.docs) { const t = doc.data() && doc.data().t; if (t && typeof t === "object") next[doc.id] = { ...t }; }
+    for (const id in writing) if (writing[id] || pending[id]) next[id] = ticks[id];
+    ticks = next;
+    if (!snap.metadata.fromCache) { clearTimeout(timer); if (!ready) { ready = true; mode = "db"; state.textContent = "Ticks are saved for everyone who opens this page; only you and editors can change them."; } }
+    all();
+  }, () => { clearTimeout(timer); ready = true; mode = "local"; state.textContent = "Shared ticks are unavailable; saving in this browser."; all(); });
+})();
+
+gControls(); all(); route();
+}
 </script>

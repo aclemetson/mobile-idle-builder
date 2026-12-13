@@ -29,9 +29,12 @@ MonoBehaviour:
   requiredUpgrades: []
   costBaseCurrency: 4070000
   costPrestigeCurrency: 0
+  moneyCost: 0
   durationSeconds: 1500
   fieldCooldownMult: 1
   effects: []
+  deliveries: []
+  introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: e374c3296a9a4c649a984f911cff7475, type: 2}
   - {fileID: 11400000, guid: 74047fd8824c09544a5e2d728139034f, type: 2}
@@ -44,5 +47,6 @@ MonoBehaviour:
   unlocksGridExpansion: 0
   unlocksResearch:
   - {fileID: 11400000, guid: bae6289ff3f6496428e5ae371786f222, type: 2}
+  - {fileID: 11400000, guid: bb4d32e9f0bb6c840863168889b474fa, type: 2}
   resetsOnPrestige: 1
   codexEntry: Calcium carbonate. Shells, bones and the calcium signals in every cell.

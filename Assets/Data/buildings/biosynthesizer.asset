@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Biosynthesizer
   description: 'Assembles organic compounds into the four macromolecules of life:
     proteins, carbohydrates, lipid membranes, and nucleic acids.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: e519b7bcd77cf65449a416922be6bc7f, type: 3}
   prefab: {fileID: 0}
   buildingId: 20
   tier: 3
@@ -53,13 +53,18 @@ MonoBehaviour:
   recipeModeLabels: []
   recipeModePrefixes: []
   footprint: {x: 1, y: 1}
-  structureKind: 4
+  structureKind: 26
   ports: []
   placementRule: 0
   compatibleAdjacentCategories: 
   compatibleFields: []
+  fieldLayout: []
   world: world_biology
   entropyCost: 1000000
+  moneyCost: 0
+  crewRole: 
+  baseOnly: 0
+  onePerWorld: 0
   baseMaxOutputItems: 20
   baseMaxInputItemsPerSlot: 30
   upgradeLevels:
@@ -129,6 +134,9 @@ MonoBehaviour:
     maxInputItems: 24000
     costBaseCurrency: 1433600000
     costPrestigeCurrency: 0
+  stackCap: 0
+  stackEffect: 0
+  stackEfficiencyLevels: []
   hasSpecialUpgrade: 0
   specialUpgrade: {fileID: 0}
   requiredResearch: {fileID: 11400000, guid: e36ccaa76eca72c44a8fc5f975b07bad, type: 2}

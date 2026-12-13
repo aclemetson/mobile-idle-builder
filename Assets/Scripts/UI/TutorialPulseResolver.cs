@@ -37,7 +37,6 @@ namespace MobileIdleBuilder
             ["codex-panel"]         = "btn-codex",
             ["research-panel"]      = "btn-research",
             ["upgrades-panel"]      = "btn-upgrades",
-            ["managers-panel"]      = "btn-managers",
             ["rewards-panel"]       = "btn-rewards",
             ["achievements-panel"]  = "btn-achievements",
             ["worlds-panel"]        = "btn-worlds",

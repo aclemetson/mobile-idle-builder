@@ -61,6 +61,12 @@ namespace MobileIdleBuilder
             if (FeatureFlags.IsDevBuild)
                 LevelPlay.SetMetaData("is_test_suite", "enable");
 
+#if UNITY_IOS
+            // An iOS ad is drawn over a game that keeps running. This stops the game loop while an ad shows and resumes
+            // it on close; the music needs AdService.ShowMuted. Android pauses by itself (and warns on this call).
+            LevelPlay.SetPauseGame(true);
+#endif
+
             // Init can fail when the phone is offline at launch. Retry with backoff rather than giving up
             // for the whole session. Handlers are subscribed once; each attempt gets a fresh completion.
             TaskCompletionSource<bool> attempt = null;

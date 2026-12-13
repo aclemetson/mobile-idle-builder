@@ -147,7 +147,14 @@ namespace MobileIdleBuilder.Playtest.Editor
                 {
                     string target = @params?["target"]?.ToString();
                     if (string.IsNullOrEmpty(target)) return new ErrorResponse("tap_element needs 'target'.");
-                    var el = PlaytestUi.Find(target, @params?["index"]?.Value<int>() ?? 0, out var findError);
+                    int index = @params?["index"]?.Value<int>() ?? 0;
+                    var el = PlaytestUi.Find(target, index, out var findError);
+                    // A row scrolled out of its list: scroll it into view first, as a player would.
+                    if (el == null && PlaytestUi.ScrollIntoView(target))
+                    {
+                        await PlaytestToolUtil.WaitFrames(2);
+                        el = PlaytestUi.Find(target, index, out findError);
+                    }
                     if (el == null) return new ErrorResponse(findError);
                     if (!el.enabled) return new ErrorResponse($"'{target}' is visible but disabled.", el);
                     driver.Tap(new Vector2(el.centerX, el.centerY), () => done.TrySetResult(true));

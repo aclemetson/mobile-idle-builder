@@ -5,12 +5,12 @@ A field collector makes one item per `collector_seconds` at level 1, or one a se
 wage x craft time, where craft time is the seconds one building takes per unit, so a mine running at 1 s paid its
 craft time over in entropy per second (a Hydrogen Seep's Extractor made 130 e/s, the model 32.5; a Hematite mine
 3.48M e/s instead of 58K). This sets collector_seconds = base_craft_time on every field mine in every world:
-Uranium, Chemistry's gases/minerals, the Biology organics and the Metallurgy ores. Physics' opening particles
+Uranium, Chemistry's gases/minerals, the Biology organics and the Engineering ores. Physics' opening particles
 already ran at their craft time (2.5 s, scripts/nucleon_pacing.py) and are unchanged.
 
-Delivery stages (more_world_tasks): their quantities were sized when Biology and Metallurgy mines ran at 1 s, so at
+Delivery stages (more_world_tasks): their quantities were sized when Biology and Engineering (ore) mines ran at 1 s, so at
 the model pace they took 2 to 33 hours of five mines. Each stage is resized to about 3 hours of five mines (about a
-quarter of a ~12 active-hour run, the Chemistry gate's rule). The last Metallurgy stage is one Early Humans: the
+quarter of a ~12 active-hour run, the Chemistry gate's rule). The last stage into Engineering is one Early Humans: the
 Biology capstone is worth ~20 h of five mines on its own, and stage progress survives prestige.
 
     python scripts/mine_pacing.py           # apply to game_data.json
@@ -23,15 +23,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gamedata_edit import GameData  # noqa: E402
 
-# Stage id -> {item: quantity} at ~3 h of five model-paced mines (was: 200/200/150, 40, 20/10, 1, 300, 120/120, 30/5).
+# Stage id -> {item: quantity} at ~3 h of five model-paced mines (was: 200/200/150, 40, 20/10, 1; the Metal-to-Engineering steel/alloy stages went with C2a).
 STAGES = {
     "metal_task_1": {"protein": 55, "carbohydrate": 55, "lipid_membrane": 40},
     "metal_task_2": {"prokaryotic_cell": 10},
     "metal_task_3": {"tissue": 2, "organ": 1},
     "metal_task_4": {"early_humans": 1},
-    "eng_task_1": {"steel": 130},
-    "eng_task_2": {"titanium_alloy": 85, "carbon_fiber": 85},
-    "eng_task_3": {"superconductor": 30, "metamaterial": 5},
 }
 
 

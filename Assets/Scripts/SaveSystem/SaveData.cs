@@ -68,6 +68,7 @@ namespace MobileIdleBuilder
         public string pveBeltTheme;                         // equipped belt theme (own grid only)               // tournament track levels "id:level" (TournamentTrack, #500). Survives prestige.                            // Strings, the tournament currency (#500). Survives prestige and Ascension.
         public long  paidCurrency;                          // Crystals (◆) — earned via achievements / IAP
         public long  crystalsPurchased;                     // Lifetime IAP crystals (audit trail)
+        public List<SimulatedPurchase> simulatedPurchases   = new();   // pretend purchases in dev/QA builds (SimulatedStore): count against the monthly test budget; a production build takes them back. Survives prestige.
         public double lastKnownNetWorth;                    // Snapshot written by ECSLoadBridge; used by shop entropy scaling
         public string speedBoostExpiryUtc;                  // ISO 8601 — null/empty means no active speed boost
         public List<string> achievements                    = new();
@@ -100,6 +101,13 @@ namespace MobileIdleBuilder
         public List<string> hiredManagers                           = new(); // ManagerSO.id list
         public List<ManagerAssignmentEntry> managerAssignments      = new(); // manager -> building binding
         public List<ManagerStarEntry> managerStars                  = new(); // per-manager star tier (missing -> 1)
+        // C1 (2026-12): managers are retired. The three lists above are legacy: read once by ManagerRetirement
+        // (which refunds them and clears them); remove them after global launch (2027-05-27).
+        // managerRefundPending: ✦ refunded and not yet announced (the one-time notice clears it).
+        public long managerRefundPending;
+        /// <summary>C2a crew-world reset applied (<see cref="CrewWorldReset.Version"/>): Metallurgy folded into Engineering,
+        /// testers' progress in either world reset once. 0 = not yet.</summary>
+        public int crewWorldVersion;
         // Megastructure (Dyson Sphere endgame project) — a meta-progression layer ABOVE prestige.
         // Late-game components take days to craft, so completed stages AND partial contributions both
         // survive prestige (these fields live here, not in currentRun, and PrestigeSystem never clears them).
@@ -112,9 +120,19 @@ namespace MobileIdleBuilder
         public List<string> worldTaskProgressKeys     = new(); // item ids (string numeric), toward the current stage
         public List<int>    worldTaskProgressValues   = new(); // delivered counts, parallel to worldTaskProgressKeys
         public int          worldTaskVersion          = 0;     // 0 = not yet migrated (start stage from prestigeCount)
-        // Delivery tasks of the other worlds (Metallurgy, Engineering: 2026-11-23), one entry per world. The Chemistry
+        // Delivery tasks of the other worlds (Engineering: 2026-11-23), one entry per world. The Chemistry
         // gate keeps the fields above. Survive prestige the same way.
         public List<WorldTaskProgressData> worldTaskSets = new();
+        // Research deliveries (Physics lattice L5, ResearchDeliveries): items delivered to the Demon toward a research's
+        // pack, keyed "researchId|itemId". Survive prestige like the world tasks (a pack is delivered once).
+        public List<string> researchDeliveryKeys      = new();
+        public List<int>    researchDeliveryValues    = new(); // parallel to researchDeliveryKeys
+        // Research intro dialogues already played (lattice L6, ResearchIntros): research ids. Survive prestige, so
+        // each plays once per save. researchIntroVersion 0 = not yet migrated (research done before it existed).
+        public List<string> researchIntrosSeen        = new();
+        public int          researchIntroVersion      = 0;
+        // Crew-world first-time hints already shown (C10a, CrewHints): hint dialogue ids. Survive prestige, so each shows once per save.
+        public List<string> crewHintsSeen             = new();
         // Ascension (2026-11-23, AscensionRules): survive prestige and Ascension.
         public int          ascensionCount            = 0;
         public long         megastructureMaterial     = 0;
@@ -126,6 +144,9 @@ namespace MobileIdleBuilder
         // cleared on the server; this list stops a retry of the server step from granting it twice. Newest last,
         // trimmed to TournamentRules.ClaimedWeeksKept. Survives prestige.
         public List<string> pveClaimedWeeks                 = new();
+        // Redeem codes (#569) whose reward this save has applied: stops a replayed answer from granting twice. The
+        // server's per-account record is the real once-per-account rule. Survives prestige.
+        public List<string> redeemedCodes                   = new();
         // PvE onboarding (TournamentIntroController): the full intro has been shown once; tournamentIntroWeek = the
         // week id whose "tournament open" message was last shown (one per entry window). Survive prestige.
         public bool   tournamentIntroSeen;
@@ -139,6 +160,15 @@ namespace MobileIdleBuilder
         public List<IdleChainEntry> chains      = new();
         public List<IdleChainEntry> lifeForms   = new();   // Biology: life forms made per second, eaten or not (Evolution)
         public string snapshotTimestampUtc;
+        // The crew world (C9, CrewIdleAnalyzer): money a second, net of payroll (0 = none or striking; absent in older
+        // saves = 0 and pays nothing), the condition points each wearing building loses an hour offline (net of the
+        // builders' maintain capacity) and the anchor keys of those buildings. Chains stay empty there.
+        public double     moneyPerSecond;
+        // C10b: what the crew earns a second before wages and the supply truck (orders + spot). The money paid offline is net
+        // (moneyPerSecond); lifetime money (the prestige input) grows by this gross rate, as it does online. 0 in older saves = use the net.
+        public double     crewGrossPerSecond;
+        public float      crewWearLossPerHour;
+        public List<int>  crewWearKeys = new();
     }
 
     [Serializable]
@@ -153,15 +183,123 @@ namespace MobileIdleBuilder
         public bool  notDelivered;
     }
 
+    /// <summary>One hired worker (C2c). Ids only grow within a run; the newest worker has the highest id.</summary>
+    [Serializable]
+    public class CrewWorkerSaveData
+    {
+        public int    id;
+        public string role = "";        // CrewRules role id: miner, smelter, forger, ...
+        public int    level = 1;        // 1..crew_max_level (promotion)
+        public int    postPosKey = -1;  // building anchor x * 10000 + y (as BuildingSaveData); -1 = no post
+        public bool   striking;         // unpaid at the last payday: works nothing until paid
+        // A transporter's job (C4b, CrewHauler mirrors it here every tick). Phase 0 = none, 1 = walking to the source,
+        // 2 = carrying. Source and destination are building anchor keys (x * 10000 + y); the item is its string id.
+        public int    haulPhase;
+        public int    haulSource;
+        public int    haulDest;
+        public string haulItem = "";
+        public int    haulQty;
+        public int    haulCarried;
+        public float  haulHeat;         // C7: seconds of heat the carried load has left (0 = cold; old saves are cold)
+        // A builder's target (C6b, CrewHauler mirrors it here every tick): the anchor key (x * 10000 + y) of the construction site it walks to or
+        // works on, 0 = none (a site at the cell (0, 0) cannot exist: the build area starts further in).
+        public int    buildSite;
+        // A builder's mode (C6c): 0 = Build (the sites first; with none open it keeps buildings up too), 1 = Maintain (always keeps buildings up). While
+        // it maintains, buildSite holds the anchor key of the wearing building it repairs (the same walk-to-the-entrance rule as a site).
+        public int    buildMode;
+        // A transporter's route (owner 2026-12-09, CrewRoutes): the anchor keys of the building it picks up from first and the one it
+        // delivers to first; 0 = any. With nothing on its route it works the ordinary job board. Old saves = no route.
+        public int    routeFrom;
+        public int    routeTo;
+    }
+
+    /// <summary>A crew building's name (owner 2026-12-09, <see cref="CrewNames"/>): its number within its type and its creation order.</summary>
+    [Serializable]
+    public class CrewNameEntry
+    {
+        public int    posKey;     // anchor key x * 10000 + y
+        public string building;   // BuildingSO id
+        public int    number;     // 1, 2, ... within the type
+        public int    seq;        // creation order across every crew building of the run
+    }
+
+    /// <summary>The next number a crew building type gives (<see cref="CrewNames"/>).</summary>
+    [Serializable]
+    public class CrewNameCounter
+    {
+        public string building;
+        public int    next;
+    }
+
+    /// <summary>A crew building's hauling priority that is not Normal (C4c; <see cref="CrewPriorities"/>). Keyed by the building's anchor key.</summary>
+    [Serializable]
+    public class CrewPriorityEntry
+    {
+        public int posKey;
+        public int priority;   // CrewPriority: 1 = High, 2 = Off (Normal is never stored)
+    }
+
+    /// <summary>
+    /// One truck bay's state (C5a, <see cref="CrewTrucks"/>): the seconds until the truck is back (0 = waiting at the dock), its
+    /// order (item string id, quantity, loaded so far) and the load accumulator. Run-scoped, in <c>currentRun.crewTrucks</c>.
+    /// </summary>
+    [Serializable]
+    public class CrewTruckSaveData
+    {
+        public int    bay;
+        public float  away;
+        public string item = "";
+        public int    qty;
+        public int    loaded;
+        public float  loadAcc;
+        /// <summary>The order it drives in with, picked as it leaves the tunnel (<see cref="CrewTrucks.ArriveDrive"/> s out); empty until then.</summary>
+        public string next = "";
+        /// <summary>The whole time away set when it left (the drive-out and drive-in are drawn from it); 0 in older saves.</summary>
+        public float  trip;
+        /// <summary>Seconds a full truck waits at its bay for the road out to clear; below 0 when it never stood at the dock.</summary>
+        public float  leave = -1f;
+    }
+
     [Serializable]
     public class CurrentRunData
     {
         public long  baseCurrency;
         public long  totalEntropySpent;
+        // Crew world money (C2b, MoneyWallet): $ held, $ earned this run (the prestige input), $ spent, and whether this
+        // run's $2,000 seed grant was given. Run-scoped (a prestige replaces CurrentRunData); absent in older saves = 0.
+        public double money;
+        public double lifetimeMoney;
+        public double moneySpent;
+        public bool   crewSeeded;
+        // The crew (C2c, CrewService / CrewRules): hired workers, the next worker id, and seconds of factory time since the
+        // last payday. Run-scoped (a prestige replaces CurrentRunData, so the crew starts empty); an older save loads empty.
+        public List<CrewWorkerSaveData> crew = new();
+        public int    crewNextId;
+        public float  paydayTimer;
+        // Hauling priorities of the crew buildings (C4c): only High and Off are stored. Run-scoped; absent in older saves = all Normal.
+        public List<CrewPriorityEntry> crewPriorities = new();
+        // Truck orders at the crew world's dock (C5a): one entry per bay, and the seeded order RNG's state (0 = not started).
+        public List<CrewTruckSaveData> crewTrucks = new();
+        public uint crewTruckRng;
+        // The Ecosystem supply truck (C11c, CrewSupply): on the road or not, its timer, Ecosystems waiting to be unloaded. Run-scoped; absent in older saves = idle.
+        public CrewSupplySaveData crewSupply = new();
+        // The crew world's Dyson Sphere site (C11d, CrewMegasite): the parts hauled to it and the builder-seconds left on the stage. Run-scoped; absent in older saves = empty, a full stage.
+        public CrewMegasiteSaveData crewMegasite = new();
+        // The crew lab's mode (C5b, CrewLabMode): 0 = Auto, 1 = Now, 2 = Hold. Run-scoped; absent in older saves = Auto.
+        public int  crewLabMode;
+        // Crew building names (owner 2026-12-09, CrewNames): each crew building's number within its type ("Roaster 2") and its place in
+        // creation order, keyed by anchor key; and the next number per type (numbers are never reused in a run). Run-scoped; absent in older
+        // saves = numbered on the next load, in board order.
+        public List<CrewNameEntry> crewNames = new();
+        public List<CrewNameCounter> crewNameCounters = new();
+        public int  crewNameSeq;
         public long  totalEntropyDiscounted;   // list price minus price paid; net worth counts purchases at list price
         public double baseNetWorth;
         public int    freeResearchUsed;            // research this run that skipped its timer (Free Research, #491)
         public int    freeHarvestersUsed;          // harvesters placed free this run (Turnkey Builder, f4; FreeHarvesters)
+        // SaveData.playtimeSec when this run began (PrestigeRunReset stamps it), so run play time spans sessions
+        // (#767, RunPlaytime). -1 = a run that began before the field existed.
+        public long   playtimeStartSec             = -1;
         // Labs 2+ (Parallel Labs prestige upgrade, #641): research running beside SaveData.activeResearchId, which
         // stays lab 1 so older saves and readers keep working. Read and write through ActiveResearchSlots.
         public List<ActiveResearchEntry> moreActiveResearch = new();
@@ -261,6 +399,8 @@ namespace MobileIdleBuilder
         public int   atp;                        // living worlds: ATP floating on the map (AtpPool)
         public int[] splits;                     // belt splits, flattened [x, y, mask, w0, w1, w2, w3, ...]
                                                  // (BeltSplitRules.Stride per split); null = none
+        public int[] splitFilters;               // Belt Filters: flattened [x, y, f0, f1, f2, f3, ...] for splits whose
+                                                 // sides name an item (0 = anything); null = none (older saves)
     }
 
     [Serializable]
@@ -303,9 +443,14 @@ namespace MobileIdleBuilder
         public bool  flipped;
         public int   outputDirection; // -1 = not a field-collector
         public int[] portFilters;     // Filter rules [facing, itemId, …] (PortFilterRules); null = none / defaults
-        public int   stackSize;       // stream stack setting (StreamStack, Chemistry producers) 1-5; 0 = 1 (older saves)
+        public int   stackSize;       // stream stack setting (StreamStack, Chemistry harvesters, #829) 1-5; 0 = 1 (older saves)
         public bool  keepOutput;      // living worlds: spare items go to the inventory instead of the Demon
+        public int   stackHeight;     // Physics lattice L3: layers of a stackable building (BuildingStack); 0 = 1
+        public int   stackLevel;      // its stack efficiency level; 0 = 1
         public int[] storageTargets;  // Storage loop list [itemId, count, …] (StorageRules); null = none
+        public bool  inputOff;        // switched off in the inspector: the building stops (InputOff, #827)
+        public float buildWork;       // crew world (C6b): builder-seconds left before it is built (UnderConstruction); 0 = built (every older save)
+        public float crewWear;        // crew world (C6c): condition points lost (100 - CrewCondition.Value); 0 = as new (every older save)
     }
 
     [Serializable]

@@ -29,7 +29,7 @@ MonoBehaviour:
     highlightTarget: 
     action: 
   - speakerName: The Architect
-    text: Sell what you make, and the bar at the top counts the way to Metallurgy.
+    text: 'Sell what you make: every sale pays for the next research.'
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

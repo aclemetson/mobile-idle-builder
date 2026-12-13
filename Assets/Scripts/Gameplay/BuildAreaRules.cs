@@ -69,7 +69,8 @@ namespace MobileIdleBuilder
             return Mathf.RoundToInt(ResearchService.SumEffect(mine, ResearchEffectType.BuildArea));
         }
 
-        static bool Grows(ResearchSO r)
+        /// <summary>True when <paramref name="r"/> grows a world's build area (a Grid Expansion level).</summary>
+        public static bool Grows(ResearchSO r)
         {
             if (r.effects == null) return false;
             foreach (var e in r.effects)

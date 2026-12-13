@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.ItemSO
   id: ethane
   displayName: Ethane
-  symbol: C2H6
+  symbol: "C\u2082H\u2086"
   icon: {fileID: 21300000, guid: eb9b51734d464d54b817430803b4dfca, type: 3}
   itemId: 161
   tier: 3
@@ -32,9 +32,12 @@ MonoBehaviour:
   fieldType: None
   isSecondaryParticle: 0
   particleUses: 0
-  codexEntry: The simplest two-carbon hydrocarbon. A short link in the chain that
-    organic chemistry builds outward without end.
+  codexEntry: "C\u2082H\u2086, the second gas in natural gas. Crackers heat it to
+    make ethylene, the starting point for most plastics."
   codexUnlocked: 0
   baseSellValue: 6970
+  moneyValue: 0
+  crewDepth: 0
+  crewHot: 0
   isotopeSellMultiplier: 1
   escapesAsEntropy: 0

@@ -1,0 +1,65 @@
+# Quantum Foundry overrides for the official Postiz compose file
+# (github.com/gitroomhq/postiz-docker-compose, pinned in install.sh).
+# install.sh copies this file next to the upstream docker-compose.yaml, so
+# `docker compose up -d` merges the two. Every value comes from .env, which
+# install.sh generates on the server and which is never committed.
+# Runbook: docs/runbooks/postiz-self-host.md
+
+services:
+  postiz:
+    image: ghcr.io/gitroomhq/postiz-app:${POSTIZ_VERSION}
+    # No host port: Cloudflare Tunnel reaches the app over the compose network.
+    ports: !reset []
+    environment:
+      MAIN_URL: ${POSTIZ_URL}
+      FRONTEND_URL: ${POSTIZ_URL}
+      NEXT_PUBLIC_BACKEND_URL: ${POSTIZ_URL}/api
+      JWT_SECRET: ${JWT_SECRET}
+      DATABASE_URL: postgresql://postiz-user:${POSTGRES_PASSWORD}@postiz-postgres:5432/postiz-db-local
+      # Set to true once the owner account exists (runbook step 4).
+      DISABLE_REGISTRATION: ${DISABLE_REGISTRATION}
+      X_API_KEY: ${X_API_KEY}
+      X_API_SECRET: ${X_API_SECRET}
+      REDDIT_CLIENT_ID: ${REDDIT_CLIENT_ID}
+      REDDIT_CLIENT_SECRET: ${REDDIT_CLIENT_SECRET}
+      THREADS_APP_ID: ${THREADS_APP_ID}
+      THREADS_APP_SECRET: ${THREADS_APP_SECRET}
+      FACEBOOK_APP_ID: ${FACEBOOK_APP_ID}
+      FACEBOOK_APP_SECRET: ${FACEBOOK_APP_SECRET}
+      INSTAGRAM_APP_ID: ${INSTAGRAM_APP_ID}
+      INSTAGRAM_APP_SECRET: ${INSTAGRAM_APP_SECRET}
+      YOUTUBE_CLIENT_ID: ${YOUTUBE_CLIENT_ID}
+      YOUTUBE_CLIENT_SECRET: ${YOUTUBE_CLIENT_SECRET}
+      TIKTOK_CLIENT_ID: ${TIKTOK_CLIENT_ID}
+      TIKTOK_CLIENT_SECRET: ${TIKTOK_CLIENT_SECRET}
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID}
+      DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET}
+      DISCORD_BOT_TOKEN_ID: ${DISCORD_BOT_TOKEN_ID}
+
+  postiz-postgres:
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+  # Upstream checks health at temporal:7233. Under WSL that lookup can sit on the
+  # upstream DNS past the 5s timeout, so Temporal never turns healthy and nothing
+  # else starts. Check the container's own IP instead (no DNS), with more slack.
+  temporal:
+    healthcheck:
+      test: ["CMD-SHELL", "temporal operator cluster health --address $$(hostname -i):7233"]
+      interval: 10s
+      timeout: 15s
+      retries: 10
+      start_period: 60s
+
+  # Publishes the app at POSTIZ_URL with no open ports on the server.
+  cloudflared:
+    image: cloudflare/cloudflared:${CLOUDFLARED_VERSION}
+    container_name: postiz-cloudflared
+    restart: always
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+    networks:
+      - postiz-network
+    depends_on:
+      - postiz

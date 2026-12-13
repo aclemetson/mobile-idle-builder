@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: storage
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.BuildingSO
   id: storage
-  displayName: Storage
+  displayName: Cycle Filter
   description: 'Place it on a stream. It keeps a set number of each element going
     round a loop: the channel from its side output, past your buildings and back
     onto the stream above it. What the loop does not need carries straight on.'
@@ -63,13 +63,21 @@ MonoBehaviour:
   placementRule: 0
   compatibleAdjacentCategories: 
   compatibleFields: []
-  world: 
+  fieldLayout: []
+  world: world_chemistry
   entropyCost: 5000
+  moneyCost: 0
+  crewRole: 
+  baseOnly: 0
+  onePerWorld: 0
   baseMaxOutputItems: 10
   baseMaxInputItemsPerSlot: 20
   upgradeLevels: []
   storageUpgradeLevels: []
   inputUpgradeLevels: []
+  stackCap: 0
+  stackEffect: 0
+  stackEfficiencyLevels: []
   hasSpecialUpgrade: 0
   specialUpgrade: {fileID: 0}
   requiredResearch: {fileID: 11400000, guid: 5c085c53a899ab445b4b56066019c5c3, type: 2}
