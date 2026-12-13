@@ -213,8 +213,9 @@ every player on their next launch (#530 risk).
 
 - Reuse what exists: the publish workflow's `announce` input stamps `gamedata.updatedUtc`, and the update
   card shows `noticeTitle` / `noticeMessage` once. The notice has to go out in the same PUT as the pointer.
-  The pack and the card both land on the player's next launch, so they line up. (#766 makes the card wait until
-  that pack is really the one running.)
+  The pack and the card both land on the player's next launch, so they line up. The workflow also writes
+  `gamedata.noticePack` (the announced pack's sha256), and the card waits until that pack is really the one
+  running (#766): a slow download shows it a launch later, and a build the pack isn't for never shows it.
 - For a larger re-tune, also send a push campaign (UGS Push, live as of 2026-12-03) and a Discord post
   (the broadcast bot).
 - `game_update_notice` (`data_version`) already measures reach.
@@ -226,7 +227,7 @@ every player on their next launch (#530 risk).
 | 1 (#763, **done** 2026-12-06) | **CCD spike**: a bucket in each environment (dev, qa, prod); upload and release from CI with a service account (UGS CLI, which the docs recommend); confirm the client route (badge route vs the newer environment route), cache headers, gzip, how fast "latest" updates, and whether billing needs a payment card | 0.5 d | Answers the unknowns below before any code |
 | 2 (#764, built 2026-12-06) | **Pack format and generator**: `scripts/gamedata_pack.py build/validate`, the `base` data hash, structural refusal, ranges, the plan sim in the PR, tests | 2 d | Replaces the overrides part of `gamedata_publish.py` |
 | 3 (#765, built 2026-12-12) | **Runtime**: section 3. The `data_pack` dimension moved to the telemetry work | 3 d | `GameDataPackService`, `GameDataPackValues`, `GameDataPackTests` |
-| 4 (#766) | **Publish workflow**: upload to CCD, then update this build's entry in the Remote Config pointer list (keep the other baselines, drop those below `update.minimum.*`) and the notice in one PUT; a `rollback_to` input; production approval | 1 d | Extends `publish-gamedata.yml` |
+| 4 (#766, built 2026-12-13) | **Publish workflow**: upload to CCD, then update this build's entry in the Remote Config pointer list (keep the other baselines, drop those below `update.minimum.*`) and the notice in one PUT; a `rollback_to` input; production approval | 1 d | Extends `publish-gamedata.yml` |
 | 5 (#767) | **Telemetry additions**: `wall_reached`, `world_unlocked`, run time on research and tier events | 0.5 d | Ship before the closed beta so the data exists |
 | 6 (#768) | **Weekly review job** with #529 | 2 d | Report and draft PR only |
 | 7 (#769) | **Docs and runbook**: `docs/runbooks/live-ops-data.md`, `feature-flags.md`, `data-pipeline.md`, `analytics.md` | 0.5 d | |

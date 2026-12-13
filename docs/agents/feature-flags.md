@@ -80,6 +80,7 @@ rollout. Backed by **Unity Remote Config** (UGS) — the same ecosystem as Auth/
 | `gamedata.overrides` | string | `"{}"` | JSON blob of curated **scalar** overrides applied onto the baked SOs at boot (`GameDataOverrides`). Covers `config` (GameConfigSO), `items` (ItemSO sell values), `research` (ResearchSO costs/durations). Empty ⇒ baked baseline. Takes effect next cold start. See "Game-data overrides" below. |
 | `gamedata.pack` | string | `""` | Pointer to the live-ops data packs: the CCD bucket and one entry (`base`, `version`, `path`, `sha256`) per build data hash. See "Data packs" below. Blank ⇒ every build runs its own numbers. |
 | `gamedata.pack.enabled` | bool | `true` | Off switch for data packs: off ⇒ built-in numbers from the next launch, pointer untouched. |
+| `gamedata.noticePack` | string | `""` | sha256 of the pack the update card announces, written by Publish Game Data with `announce` (#766). The card shows only once that pack is running (`GameUpdateNotice.PackReady`). Blank ⇒ the card shows at once (an overrides change). |
 | `links.feedbackEmail` | string | `"support@clemteksoftworks.com"` | Recipient of Settings > Support > **Send Feedback** (`mailto:` prefilled with version, player id, device; built by `HUDSettingsSubController.BuildFeedbackMailto`). Read at tap time. |
 | `links.privacyPolicyUrl` | string | `"https://clemteksoftworks.com/privacy/"` | Opened by Settings > Support > **Privacy Policy**. Source is the `clemteksoftworks-site` repo (`privacy/index.html`, Cloudflare Pages); the old GitHub Pages `docs/privacy-policy.html` now redirects there. Read at tap time. |
 | `links.discordUrl` | string | `"https://discord.gg/aVt8Z9ntkC"` | Community invite (#533), the server's permanent invite. Settings > Support > **Join our Discord** shows only when this is an https `discord.gg/...` or `discord.com/invite/...` link (`HUDSettingsSubController.IsDiscordInvite`); blank or anything else hides it. Checked each time Settings opens. |
@@ -116,6 +117,7 @@ Large re-tunes ship as a pack: the `game_data.json` numbers that differ from one
 - **Failure** (offline, slow, bad checksum, another build's pack, one bad value): the last good pack for this build, else the built-in numbers.
 - **A new tunable number** needs a path in `pack_fields.json` and a setter in `GameDataPackValues`; `GameDataPackTests` fails until both agree with the importer.
 - **Code that copies a balance number into a cache** must be refreshed in `GameDataPackService.AfterChange`, or a new install's first session keeps the old value.
+- **Publishing** (#766): the Publish Game Data workflow uploads a pack to CCD and writes the pointer (`pack` input), rolls back (`rollback_to`), or uploads for an A/B Game Override (`upload_only`). Steps: `live-ops/README.md`, "Publishing a pack". The pointer entries also carry `ref` (the release the pack was made against), which the game ignores and the workflow uses to drop builds below `update.minimum.*`.
 
 ## Maintenance mode
 
