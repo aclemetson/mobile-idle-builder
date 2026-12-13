@@ -63,6 +63,7 @@ namespace MobileIdleBuilder
         {
             RefreshBalanceLabel();
             Refresh();
+            TelemetryService.Instance?.RecordShopOpened(_activeTab.ToString(), "hud");
             HUDController.SetElementVisible(_panel, true);
             // Keep the boost-lock countdown live, and unlock the cards the moment the boost ends.
             if (_lockTicker == null && _panel != null) _lockTicker = _panel.schedule.Execute(OnLockTick).Every(1000);
@@ -108,11 +109,19 @@ namespace MobileIdleBuilder
             if (_tabCrystals != null) _tabCrystals.clicked += OnTabCrystals;
         }
 
-        private void OnTabSpeedUps()  { _activeTab = ShopTab.SpeedUps;        UpdateTabStyles(); Refresh(); }
-        private void OnTabTimeWarp()  { _activeTab = ShopTab.TimeWarp;         UpdateTabStyles(); Refresh(); }
-        private void OnTabEntropy()   { _activeTab = ShopTab.Entropy;          UpdateTabStyles(); Refresh(); }
-        private void OnTabPrestige()  { _activeTab = ShopTab.PrestigeCurrency; UpdateTabStyles(); Refresh(); }
-        private void OnTabCrystals()  { _activeTab = ShopTab.Crystals;         UpdateTabStyles(); Refresh(); }
+        private void OnTabSpeedUps()  => PickTab(ShopTab.SpeedUps);
+        private void OnTabTimeWarp()  => PickTab(ShopTab.TimeWarp);
+        private void OnTabEntropy()   => PickTab(ShopTab.Entropy);
+        private void OnTabPrestige()  => PickTab(ShopTab.PrestigeCurrency);
+        private void OnTabCrystals()  => PickTab(ShopTab.Crystals);
+
+        private void PickTab(ShopTab tab)
+        {
+            if (tab != _activeTab) TelemetryService.Instance?.RecordShopOpened(tab.ToString(), "tab");
+            _activeTab = tab;
+            UpdateTabStyles();
+            Refresh();
+        }
 
         private void UpdateTabStyles()
         {

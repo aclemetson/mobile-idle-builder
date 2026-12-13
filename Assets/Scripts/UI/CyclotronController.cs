@@ -343,6 +343,7 @@ namespace MobileIdleBuilder
                                           out float mult, out int insight, out int crystals);
                 SaveManager.Instance.SaveLocal();
                 SyncBoost(mult);
+                TelemetryService.Instance?.RecordCyclotron(_run.Energy, _run.Kicks, _run.Perfects, mult, crystals);
                 string boostText = FormatMinutes(CyclotronProgress.BoostMinutes(save));
                 string msg = crystals > 0
                     ? Loc.Ui("Cyclotron: {0} entropy for {1}, +{2} Insight, +{3} crystals", FormatMult(mult), boostText, insight, crystals)

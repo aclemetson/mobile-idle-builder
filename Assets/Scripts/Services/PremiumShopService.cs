@@ -100,6 +100,7 @@ namespace MobileIdleBuilder
 
             if (result != PurchaseResult.Success) return result;
 
+            TelemetryService.Instance?.RecordCrystals(newCrystals - save.paidCurrency, "shop", $"speed_up_{tierIndex}", newCrystals);
             save.paidCurrency        = newCrystals;
             save.speedBoostExpiryUtc = newExpiry;
             SaveManager.Instance.SaveLocal();
@@ -121,6 +122,7 @@ namespace MobileIdleBuilder
 
             if (result != PurchaseResult.Success) return result;
 
+            TelemetryService.Instance?.RecordCrystals(newCrystals - save.paidCurrency, "shop", $"entropy_{tierIndex}", newCrystals);
             save.paidCurrency             = newCrystals;
             save.currentRun.baseCurrency += entropyGranted;
 
@@ -145,6 +147,7 @@ namespace MobileIdleBuilder
 
             if (result != PurchaseResult.Success) return result;
 
+            TelemetryService.Instance?.RecordCrystals(newCrystals - save.paidCurrency, "shop", $"prestige_currency_{tierIndex}", newCrystals);
             save.paidCurrency      = newCrystals;
             save.prestigeCurrency += pcGranted;
 
@@ -182,6 +185,7 @@ namespace MobileIdleBuilder
             // Nothing producing — don't charge the player.
             if (result == null || !result.HasAnyOutput) return PurchaseResult.NothingToCollect;
 
+            TelemetryService.Instance?.RecordCrystals(newCrystals - save.paidCurrency, "shop", $"time_warp_{tierIndex}", newCrystals);
             save.paidCurrency = newCrystals;
 
             var bridge = ECSLoadBridge.Instance;
@@ -207,13 +211,14 @@ namespace MobileIdleBuilder
         public float LastTimeWarpHours     { get; private set; }
 
         /// <summary>Called by IAPService after a successful crystal purchase.</summary>
-        public void AwardCrystals(long amount)
+        public void AwardCrystals(long amount, string productId = "")
         {
             var save = SaveManager.Instance?.Current;
             if (save == null) return;
 
             save.paidCurrency     += amount;
             save.crystalsPurchased += amount;
+            TelemetryService.Instance?.RecordCrystals(amount, "iap", productId, save.paidCurrency);
             SaveManager.Instance.SaveLocal();
         }
 

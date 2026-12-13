@@ -199,7 +199,10 @@ namespace MobileIdleBuilder
             if (r.outcome == CrystalRedeemOutcome.Paid || r.outcome == CrystalRedeemOutcome.Duplicate)
             {
                 var save = CurrentSave();
+                long before = save?.paidCurrency ?? 0;
                 ApplyServerBalance(save, r.balance);
+                if (save != null && r.outcome == CrystalRedeemOutcome.Paid)
+                    TelemetryService.Instance?.RecordCrystals(save.paidCurrency - before, "iap", productId, save.paidCurrency);
             }
             return r.outcome;
         }
@@ -216,6 +219,7 @@ namespace MobileIdleBuilder
         {
             if (save == null || amount <= 0) return;
             save.paidCurrency += amount;
+            TelemetryService.Instance?.RecordCrystals(amount, source, id, save.paidCurrency);
             if (!Enabled) return;
             save.pendingCrystalGrants ??= new List<PendingCrystalGrant>();
             save.pendingCrystalGrants.Add(new PendingCrystalGrant { source = source, id = id ?? "", amount = amount, loginIndex = loginIndex });

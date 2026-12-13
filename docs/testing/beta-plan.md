@@ -156,6 +156,9 @@ snapshots. Phase 1 and 2 also need:
 
 Each event also needs its schema registered in the UGS dashboard, with the same names and types. Tracked in #567.
 
+Sessions, offline income, Crystals, recipes, upgrades and factory jams were added on 2026-12-12 for our own store (no
+Unity schema needed). Which event answers which question: `docs/analytics/data-dictionary.md`, "Beta questions and KPIs".
+
 ## Tools
 
 | Need | Tool | Notes |

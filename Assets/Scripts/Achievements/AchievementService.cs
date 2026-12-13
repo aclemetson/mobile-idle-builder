@@ -638,6 +638,8 @@ namespace MobileIdleBuilder
                 save.prestigeCurrency += achievement.prestigeCurrencyReward;
 
             FlushToSave();
+            TelemetryService.Instance?.RecordAchievementClaimed(achievement.id, achievement.category.ToString(),
+                achievement.paidCurrencyReward, achievement.prestigeCurrencyReward);
             OnRewardClaimed?.Invoke(achievement);
 
             GameLogger.Info($"[Achievements] Reward claimed: {id} — ◆{achievement.paidCurrencyReward}");

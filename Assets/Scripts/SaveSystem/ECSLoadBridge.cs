@@ -348,7 +348,10 @@ namespace MobileIdleBuilder
                 GameBootstrap.Instance?.gameConfig,
                 PersistentUpgradeService.Instance);
             if (idleResult != null)
+            {
                 _pendingIdleResult = idleResult;
+                TelemetryService.Instance?.RecordOfflineReturn(idleResult, resumed: false);
+            }
 
             // The SubScene baked these two from the config when the game was built; a data pack or override may have
             // changed them since (#765).

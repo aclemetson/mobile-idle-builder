@@ -80,6 +80,7 @@ namespace MobileIdleBuilder
             SaveData loaded = _local.Load();
             IsNewGame = loaded == null;
             _current  = loaded ?? new SaveData { playerId = GeneratePlayerId(), createdUtc = TesterWipe.CreatedStamp() };
+            TelemetryService.Instance?.NoteLaunch(IsNewGame, loaded?.lastSaved);
 
             SimulatedStore.StripForProduction(_current, FeatureFlags.IsTestBuild);   // a beta tester's save in a production build
 
@@ -279,6 +280,7 @@ namespace MobileIdleBuilder
                 string.IsNullOrEmpty(backgroundedAt) ? null : backgroundedAt);
 
             if (result == null) return;
+            TelemetryService.Instance?.RecordOfflineReturn(result, resumed: true);
 
             // CalculateAndApply only credits SaveData. ECS is already live here (unlike the cold-boot
             // path, which copies save -> ECS afterwards), so the payout must be written through too,
