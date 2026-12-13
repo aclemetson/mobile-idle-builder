@@ -79,7 +79,28 @@ fi
 # Some Unity packages generate a Podfile; if present, archive the workspace.
 BUILD_TARGET_ARGS=(-project "Unity-iPhone.xcodeproj")
 if [ -f "Podfile" ]; then
-    echo "[ios] Podfile found - running pod install"
+    # Xcode 27 rejects any target whose deployment target is below iOS 15.0, and several pods
+    # (IronSource, UnityAds, GoogleUtilities, Promises, ...) still declare 9.0-13.0. Raise every
+    # pod target to at least the app's own minimum (iOSTargetOSVersionString, 15.0). CocoaPods
+    # allows one post_install hook, so stop loudly if EDM4U ever writes its own.
+    MIN_IOS="15.0"
+    if grep -q "post_install" Podfile; then
+        echo "::error::Podfile already has a post_install hook; merge the deployment-target fix into it"
+        exit 1
+    fi
+    cat >> Podfile <<EOF
+
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      if config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < ${MIN_IOS}
+        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '${MIN_IOS}'
+      end
+    end
+  end
+end
+EOF
+    echo "[ios] Podfile found - running pod install (pod targets raised to iOS ${MIN_IOS}+)"
     pod install
     BUILD_TARGET_ARGS=(-workspace "Unity-iPhone.xcworkspace")
 fi
