@@ -114,6 +114,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           unityVersion: 6000.3.30f1
+          # unityci/editor image series. The action defaults to '3', which has no 6000.3.30f1 images
+          # (only ubuntu-6000.3.30f1-ios-4.x exists). Pinned to a full version; bump on purpose.
+          containerRegistryImageVersion: '4.0.0'
           # Pinned so builds are reproducible and "latest" needs no API lookup. Bump on purpose.
           cliVersion: v0.1.76
           targetPlatform: iOS
