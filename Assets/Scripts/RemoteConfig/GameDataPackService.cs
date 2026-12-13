@@ -38,6 +38,9 @@ namespace MobileIdleBuilder
         /// <summary>The pack in effect: 0 = the numbers the build shipped with.</summary>
         public static int ActiveVersion { get; private set; }
 
+        /// <summary>sha256 of the pack in effect; null = the numbers the build shipped with.</summary>
+        public static string ActiveSha => _activeSha;
+
         static GameDataPackValues _values;
         static string _activeSha;
         static string _gaveUpSha;            // already waited the full time for this one this launch

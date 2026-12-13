@@ -32,8 +32,19 @@ permissions:
 
 jobs:
   # ── Job 1: Build AAB on the local Windows machine ────────────────────────────
+  # ── The build must keep the data packs live in production (gamedata-drift.yml). Reading production's
+  #    pointer waits for approval on the `production` environment. ──
+  gamedata-drift:
+    name: Game data drift (production)
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/gamedata-drift.yml
+    with:
+      environment: production
+    secrets: inherit
+
   build:
     name: Android AAB Build
+    needs: gamedata-drift
     if: github.ref == 'refs/heads/main'
     runs-on: [self-hosted, windows, unity]
 
@@ -252,7 +263,7 @@ jobs:
   # -- Staff alert on Discord when any job above fails (#533). Skips while DISCORD_STAFF_WEBHOOK is unset. --
   discord-alert:
     name: Discord failure alert
-    needs: [build, release]
+    needs: [gamedata-drift, build, release]
     if: failure()
     runs-on: ubuntu-latest
     timeout-minutes: 5
