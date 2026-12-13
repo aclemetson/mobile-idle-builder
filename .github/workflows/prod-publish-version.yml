@@ -10,6 +10,8 @@ name: Prod Publish Version
 # Optional: minimum forces a blocking update below that version (update.minimum.<platform>), for breaking save or
 # economy changes. Waits for approval on the protected `production` GitHub environment, which holds
 # UGS_ENV_ID_PRODUCTION. Uses the ci-project service account (Remote Config Admin), like the development writes.
+# A new minimum also retires production's data packs for builds below the lowest update.minimum (both platforms set):
+# nobody can run those builds any more (scripts/gamedata_drift.py retire --below-minimums).
 on:
   workflow_dispatch:
     inputs:
@@ -54,7 +56,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          sparse-checkout: scripts
+          sparse-checkout: |
+            scripts
+            live-ops
           persist-credentials: false
 
       - name: Check inputs
@@ -81,3 +85,15 @@ jobs:
           ./scripts/set-remote-config.ps1 -EnvironmentId $env:ENV_ID -Key "update.minimum.$env:PLATFORM" -Value $env:MINIMUM -DryRun:$dry
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           "update.minimum.$env:PLATFORM = $env:MINIMUM in production (dry run: $dry)" >> $env:GITHUB_STEP_SUMMARY
+
+      - name: Retire packs for builds below the minimum
+        if: inputs.minimum != '' && inputs.dry_run != true
+        run: |
+          curl -fsS -u "$UGS_SERVICE_KEY_ID:$UGS_SERVICE_SECRET" \
+            "https://services.api.unity.com/remote-config/v1/projects/$UGS_PROJECT_ID/environments/$ENV_ID/configs" \
+            -o "$RUNNER_TEMP/configs.json"
+          python3 scripts/gamedata_drift.py retire --configs "$RUNNER_TEMP/configs.json" \
+            --out "$RUNNER_TEMP/retire.json" --below-minimums | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ -f "$RUNNER_TEMP/retire.json" ]; then
+            pwsh ./scripts/set-remote-config.ps1 -EnvironmentId "$ENV_ID" -JsonFile "$RUNNER_TEMP/retire.json"
+          fi

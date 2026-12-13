@@ -116,6 +116,11 @@ baseline matters, and rolling back means pointing at an older one.
   who haven't updated keep their tuning.
 - **Cleanup:** the publish workflow drops entries for baselines below `update.minimum.*`, and an entry
   can be removed by hand once almost nobody runs that build (analytics `data_pack`).
+- **Drift (2026-12-13, owner):** a pack's edit is merged into the integration branch like any change, and Game
+  Data Drift checks each environment's live packs before that environment's build (development, qa,
+  production), failing when the build would undo their tuning. As the reconciled build reaches each environment
+  its old packs are retired: development and qa at once, production when the minimum version passes them
+  (`live-ops/README.md`, "Keeping builds and packs in step").
 - **`gamedata.overrides` (hotfix) has no base.** It applies to every build, so fold its values into
   `game_data.json` and empty it when a build with new data ships.
 

@@ -26,9 +26,21 @@ permissions:
   contents: read
 
 jobs:
+  # ── The build must keep the data packs live in development (gamedata-drift.yml) ──
+  gamedata-drift:
+    name: Game data drift (development)
+    if: >-
+      (github.event_name == 'workflow_dispatch' && startsWith(github.ref_name, 'release/')) ||
+      (github.event.pull_request.merged == true && github.event.pull_request.head.repo.full_name == github.repository)
+    uses: ./.github/workflows/gamedata-drift.yml
+    with:
+      environment: development
+    secrets: inherit
+
   # ── Build the AAB on the local Windows machine ───────────────────────────────
   build:
     name: Android AAB Build
+    needs: gamedata-drift
     # A manual run must target a release branch: the Play internal track only takes release builds.
     if: >-
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref_name, 'release/')) ||
@@ -327,10 +339,20 @@ jobs:
         continue-on-error: true
         run: python3 scripts/discord/notify.py release --kind beta --version "${{ needs.build.outputs.version }}" --webhook-env DISCORD_BETA_WEBHOOK --ping-role-env DISCORD_BETA_PING_ROLE_ID
 
+  # ── Testers are on this build now: drop development's packs for older data ──
+  gamedata-retire:
+    name: Retire old packs (development)
+    needs: upload
+    uses: ./.github/workflows/gamedata-drift.yml
+    with:
+      environment: development
+      mode: retire
+    secrets: inherit
+
   # -- Staff alert on Discord when any job above fails (#533). Skips while DISCORD_STAFF_WEBHOOK is unset. --
   discord-alert:
     name: Discord failure alert
-    needs: [build, cloud-code, upload]
+    needs: [gamedata-drift, build, cloud-code, upload, gamedata-retire]
     if: failure()
     runs-on: ubuntu-latest
     timeout-minutes: 5
