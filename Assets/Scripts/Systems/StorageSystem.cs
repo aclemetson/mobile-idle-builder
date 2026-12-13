@@ -159,6 +159,7 @@ namespace MobileIdleBuilder
             long earned = (long)System.Math.Floor(_saleCarry);
             if (earned <= 0 || !SystemAPI.TryGetSingletonEntity<PlayerProgressData>(out var progressEntity)) return;
             _saleCarry -= earned;
+            SurplusSaleLog.TotalEarned += earned;
             var progress = EntityManager.GetComponentData<PlayerProgressData>(progressEntity);
             progress.BaseCurrency += earned;
             EntityManager.SetComponentData(progressEntity, progress);

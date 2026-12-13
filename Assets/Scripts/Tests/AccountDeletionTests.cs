@@ -121,12 +121,21 @@ namespace MobileIdleBuilder.Tests
             {
                 var fake = new FakeTransport { Reply = "{\"deleted\":true}" };
                 PveApi.Transport = fake;
-                var backend = new UgsAccountDeletionBackend();
+                int analyticsDeletes = 0;
+                string analyticsError = null;
+                var backend = new UgsAccountDeletionBackend(() => { analyticsDeletes++; return Task.FromResult(analyticsError); });
                 Assert.IsNull(backend.DeleteServerDataAsync().GetAwaiter().GetResult());
                 Assert.AreEqual("DeleteMyData", fake.LastFunction);
+                Assert.AreEqual(1, analyticsDeletes, "our analytics store is asked too");
+
+                analyticsError = "analytics data: HTTP 500";
+                Assert.AreEqual(analyticsError, backend.DeleteServerDataAsync().GetAwaiter().GetResult(),
+                    "an analytics delete that failed stops the account deletion, so the player can retry");
+                analyticsError = null;
 
                 fake.Reply = "{}";
                 Assert.IsNotEmpty(backend.DeleteServerDataAsync().GetAwaiter().GetResult(), "no confirmation = failure");
+                Assert.AreEqual(2, analyticsDeletes, "nothing else is deleted when the game server didn't confirm");
             }
             finally
             {

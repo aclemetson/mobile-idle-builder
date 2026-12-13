@@ -5,7 +5,7 @@
   under 450 characters: Google Play allows 500 with the build line, and the rest is cut. Never name features that are
   switched off on phones. Blank = the player notes (docs/whats-new.md) are sent instead. See scripts/whats_new.py.
 -->
-- Loading screen: it now checks for new game data. The game should always start, even in airplane mode or on a slow connection.
-- Fresh install: delete the app, install it again and play the first few minutes. Tell us if loading gets stuck.
-- After updating, check that you are still signed in and your progress is there.
-- Rewarded ads: watch one to the end. The reward should arrive and the game should carry on.
+- Settings > Privacy: turn Gameplay analytics off, then on. The game should carry on normally either way.
+- Close the game for a while and come back. Check the welcome-back income looks right.
+- Loading screen: the game should always start, even in airplane mode or on a slow connection.
+- After updating, check you are still signed in and your progress is there.

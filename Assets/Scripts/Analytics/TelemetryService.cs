@@ -22,7 +22,7 @@ namespace MobileIdleBuilder
     /// <see cref="SaveManager.ReconcileWithCloud"/> once UGS auth + flags are ready.
     /// </summary>
     [DefaultExecutionOrder(-80)]
-    public class TelemetryService : SingletonMonoBehaviour<TelemetryService>
+    public partial class TelemetryService : SingletonMonoBehaviour<TelemetryService>
     {
         protected override bool PersistAcrossScenes => true;
 
@@ -48,7 +48,7 @@ namespace MobileIdleBuilder
         // Events recorded during that window. Held (never sent) until the decision lands: drained if
         // collection starts, discarded unsent if analytics turns out to be disabled — so buffering can
         // never leak data for a player who isn't being collected from.
-        readonly List<(string name, IDictionary<string, object> p)> _preStart = new();
+        readonly List<(string name, IDictionary<string, object> p, IDictionary<string, object> extras)> _preStart = new();
 
         // Session-cumulative count of manual field taps that collected an item (snapshot dimension).
         int    _fieldCollections;
@@ -189,6 +189,7 @@ namespace MobileIdleBuilder
             // which is diagnosable. Staying inert would reproduce the original silent-failure bug.
             _collecting   = true;
             _startDecided = true;
+            StartStudio();   // before the session and buffered events below, so our store gets them too
 
             _sessionStartTime = Time.realtimeSinceStartup;
             _runStartTime     = _sessionStartTime;
@@ -201,6 +202,8 @@ namespace MobileIdleBuilder
             GameLogger.Info($"[Telemetry] Collection started (phase='{_phase}', player='{_playerId}'). {_sink.Describe()}");
             if (!started)
                 GameLogger.Warning("[Telemetry] Backend refused StartCollection — events will NOT reach the dashboard.");
+
+            BeginLaunchSession();
 
             // Anything gameplay produced before this point (offline research completion, and the update
             // notice when the reconcile overran ECSLoadBridge's timeout) is only now stampable — the
@@ -218,6 +221,7 @@ namespace MobileIdleBuilder
             if (_collecting && !PrivacyConsent.Analytics)
             {
                 _sink.StopCollection();
+                _studioSink?.StopCollection();
                 _collecting = false;          // Emit drops from here on
                 StopSnapshotLoop();
                 GameLogger.Info("[Telemetry] Collection stopped: analytics consent withdrawn.");
@@ -251,9 +255,10 @@ namespace MobileIdleBuilder
             // Real time, not scaled: dialogue sets Time.timeScale = 0, which froze a scaled wait for
             // the whole tutorial conversation and skipped snapshots (#191). A fresh instruction each
             // pass so the wait always restarts from now.
-            while (_collecting)
+            // The first ones come early (SnapshotDelay): a player who quits at minute 4 used to leave nothing.
+            for (int i = 0; _collecting; i++)
             {
-                yield return new WaitForSecondsRealtime(SnapshotIntervalSeconds);
+                yield return new WaitForSecondsRealtime(SnapshotDelay(i));
                 if (_collecting) CaptureSnapshot();
             }
         }
@@ -261,7 +266,11 @@ namespace MobileIdleBuilder
         // Lifetime play time runs whether or not analytics is collecting, so the first tutorial_step of a
         // player whose collection starts later still carries their real total. Unscaled: dialogue pauses
         // Time.timeScale but the player is still playing. Update does not run while backgrounded.
-        void Update() => AddPlaytime(SaveManager.Instance?.Current, ref _playtimeCarry, Time.unscaledDeltaTime);
+        void Update()
+        {
+            AddPlaytime(SaveManager.Instance?.Current, ref _playtimeCarry, Time.unscaledDeltaTime);
+            StudioUpdate();
+        }
 
         /// <summary>Adds <paramref name="dt"/> seconds to <c>save.playtimeSec</c>, keeping the fraction in <paramref name="carry"/>.</summary>
         public static void AddPlaytime(SaveData save, ref float carry, float dt)
@@ -284,11 +293,13 @@ namespace MobileIdleBuilder
         // FlushIfPending makes the resulting double-fire on Android harmless.
         void OnApplicationFocus(bool hasFocus)
         {
-            if (!hasFocus) FlushIfPending("focus loss");
+            if (!hasFocus) { FlushIfPending("focus loss"); _studioSink?.Flush(); }
         }
 
         void OnApplicationPause(bool paused)
         {
+            if (paused) OnBackgrounded("pause", GameClock.UtcNow);
+            else        OnForegrounded(GameClock.UtcNow);
             if (paused) FlushIfPending("pause");
         }
 
@@ -296,7 +307,11 @@ namespace MobileIdleBuilder
         // SDK asynchronously, so the process can die before the request completes (exactly what happens
         // when you Stop play mode). The SDK persists its own buffer across sessions, so a truncated flush
         // delays the tail of a session to the next launch rather than losing it.
-        void OnApplicationQuit() => FlushIfPending("quit");
+        void OnApplicationQuit()
+        {
+            OnBackgrounded("quit", GameClock.UtcNow);
+            FlushIfPending("quit");
+        }
 
         // ── Event API (called from gameplay taps; all no-op unless collecting) ─
 
@@ -317,7 +332,8 @@ namespace MobileIdleBuilder
             Emit("prestige_completed", p);
 
             _runStartTime = now;     // the next run's clock starts at the prestige boundary
-            CaptureSnapshot();       // bookend the run with a fresh state sample
+            ResetRunTracking();
+            _prestigeSnapshotAt = now + PrestigeSnapshotDelay;   // the new run's first sample, once its save is in place
         }
 
         /// <summary>A building was placed. Count is read live from ECS so the tap stays a one-liner.</summary>
@@ -490,6 +506,7 @@ namespace MobileIdleBuilder
         /// </summary>
         public void RecordTutorialStep(string stepId, int stepIndex)
         {
+            _lastTutorialStep = stepId ?? "";
             if (!ShouldRecord) return;
             var p = NewParams();
             p["step_id"]            = stepId ?? "";
@@ -574,7 +591,7 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>
-        /// Emits a full player-state snapshot. Called on the 5-minute loop and at each prestige.
+        /// Emits a full player-state snapshot. Called by the snapshot loop (1, 3, 5, 10 min, then every 5) and 10 s after each prestige.
         /// <c>entropy_per_sec</c> is the NetWorth growth rate over the interval since the previous
         /// snapshot — a clean income-rate proxy because spending entropy moves BaseCurrency into
         /// TotalEntropySpent without changing NetWorth, so only actual production raises it.
@@ -618,7 +635,7 @@ namespace MobileIdleBuilder
             p["power_nodes_total"]       = powerNodesTotal;
             p["power_nodes_linked"]      = powerNodesLinked;
             p["dev_console_used"]        = _devConsoleUsedThisSession || (save?.devConsoleUsed ?? false);
-            Emit("player_snapshot", p);
+            Emit("player_snapshot", p, SnapshotExtras());
         }
 
         /// <summary>
@@ -669,13 +686,15 @@ namespace MobileIdleBuilder
         // backend so a broken pipeline is visible ('analytics status') instead of silently looking like
         // success. Values are captured by the caller at record time; the stamps are applied here, because
         // a buffered event's player id and phase are not known until collection starts.
-        bool Emit(string eventName, IDictionary<string, object> p)
+        //
+        // Unity gets p only, and never a studio-only event; our own store gets everything (EmitStudio).
+        bool Emit(string eventName, IDictionary<string, object> p, IDictionary<string, object> extras = null)
         {
             if (!_startDecided)
             {
                 if (_preStart.Count < MaxPreStartEvents)
                 {
-                    _preStart.Add((eventName, p));
+                    _preStart.Add((eventName, p, extras));
                     GameLogger.Debug($"[Telemetry] buffered '{eventName}' (collection not started yet)");
                 }
                 else
@@ -689,6 +708,9 @@ namespace MobileIdleBuilder
 
             p["player_id"]        = _playerId;
             p["collection_phase"] = _phase;
+
+            EmitStudio(eventName, p, extras);
+            if (TelemetryEvents.StudioOnly.Contains(eventName)) return true;
 
             if (_sink.RecordEvent(eventName, p))
             {
@@ -711,8 +733,8 @@ namespace MobileIdleBuilder
 
             var buffered = _preStart.ToArray();
             _preStart.Clear();                    // cleared first: Emit must not re-buffer into it
-            foreach (var (name, p) in buffered)
-                Emit(name, p);
+            foreach (var (name, p, extras) in buffered)
+                Emit(name, p, extras);
 
             GameLogger.Info($"[Telemetry] Drained {buffered.Length} event(s) recorded before collection started.");
         }
@@ -831,6 +853,7 @@ namespace MobileIdleBuilder
             if (!started)
                 GameLogger.Warning("[Telemetry] Backend refused StartCollection — events will NOT reach the dashboard.");
 
+            BeginLaunchSession();
             DrainPreStart();
         }
 
@@ -859,10 +882,9 @@ namespace MobileIdleBuilder
             RecordFeedbackOpened("dev_test");
             RecordWallReached("dev_test_wall");
             RecordWorldUnlocked("dev_test_world");
-            // Sends prestige_completed AND an internal player_snapshot:
             RecordPrestige(runCount: 1, netWorthBefore: 12345f, prestigeCurrencyEarned: 42,
                            buildingCount: 7, highestTier: 3);
-            CaptureSnapshot();   // explicit snapshot in case the prestige one couldn't read ECS
+            CaptureSnapshot();   // the prestige's own snapshot only comes seconds later
 
             bool flushed = Flush();
 
@@ -947,6 +969,7 @@ namespace MobileIdleBuilder
             };
 
             return $"{head}\n{_sink.Describe()}\n" +
+                   (_studioSink != null ? _studioSink.Describe() : $"Studio store: off (analytics.studio.enabled={FeatureFlags.AnalyticsStudioEnabled})") + "\n" +
                    $"collect endpoint: {reach}\n" +
                    $"this session: {_eventsSent} event(s) accepted, {_eventsFailed} refused, " +
                    $"{_pendingEvents} awaiting upload";

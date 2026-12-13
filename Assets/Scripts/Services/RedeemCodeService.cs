@@ -46,6 +46,7 @@ namespace MobileIdleBuilder
                 if (granted)
                 {
                     if (r.serverPaidCrystals) CrystalWallet.ApplyServerBalance(save, r.balance);
+                    TelemetryService.Instance?.RecordCrystals(r.rewardCrystals, "redeem_code", r.codeId, save.paidCurrency);
                     SaveManager.Instance.SaveLocal();
                     if (r.rewardCrystals <= 0) Sfx.Play(SfxId.DailyReward);   // crystals play their own sound (SfxWatchers)
                     GameLogger.Info($"[Redeem] {r.result} {r.codeId}: {r.rewardCrystals} crystals, cosmetics [{string.Join(",", r.cosmetics ?? new List<string>())}]");

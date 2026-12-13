@@ -4,7 +4,7 @@ Player-data collection for **economy balancing** — how currency rates scale, h
 run, when/how often players prestige, how big builds get, where progression stalls. Backed by **UGS
 Analytics** (`com.unity.services.analytics`), the same ecosystem as Auth / Cloud Save / Remote Config.
 
-> Verified against: `feature/player-telemetry-analytics`, 2026-06-23; beta events (#567) 2026-11-26; player consent + EndUserConsent (f2, #536) 2026-12-01; `managers_refunded` (C1) 2026-12-08.
+> Verified against: `feature/player-telemetry-analytics`, 2026-06-23; beta events (#567) 2026-11-26; player consent + EndUserConsent (f2, #536) 2026-12-01; `managers_refunded` (C1) 2026-12-08; studio events (live balance loop step 2) 2026-12-12.
 
 ## How it works
 
@@ -48,9 +48,12 @@ Analytics** (`com.unity.services.analytics`), the same ecosystem as Auth / Cloud
 - `Assets/Scripts/Analytics/IAnalyticsSink.cs` — backend abstraction. Calls return `bool` (accepted or not) and
   `Describe()` reports backend state; implementations must not throw, but must not hide failure either.
 - `Assets/Scripts/Analytics/UnityAnalyticsSink.cs` — live UGS sink (`#if ANALYTICS`).
+- `Assets/Scripts/Analytics/StudioSink.cs` — our own event store (#864); see "Our own store" below.
 - `Assets/Scripts/Analytics/TelemetryService.cs` — singleton: `StartIfEnabled`, `Record*` (all funnelled through
   `Emit`, which counts accepted/refused), snapshot loop, lifecycle flush.
-- Flags: `analytics.enabled` / `analytics.phase` in `FeatureFlags.cs`.
+- `Assets/Scripts/Analytics/TelemetryService.Studio.cs` — sessions, the studio events below, the extra snapshot fields, and
+  `TelemetryEvents` (which events exist and which are studio only).
+- Flags: `analytics.enabled` / `analytics.phase` / `analytics.studio.enabled` / `analytics.studio.url` in `FeatureFlags.cs`.
 - Taps: `SaveManager.InitialCloudReconcile` (start), `AchievementService.Notify{BuildingPlaced,
   ResearchCompleted,TierReached}`, `PrestigeSystem.OnUpdate` (rich pre-reset event), `MegastructureService.Deduct`;
   beta events (#567): `TutorialOverlayController`, `AdService`, `IAPService`, `TournamentService`, `HUDSettingsSubController`.
@@ -90,7 +93,7 @@ stamp existed falls back to this session's run time until its next prestige.
 | `broadcast_shown` | broadcast_id (String) | `HudChromeSubController.MaybeShowBroadcast` when a dev broadcast (#661) is queued for display (`broadcast.id` newer than `SaveData.lastSeenBroadcastId`) |
 | `managers_refunded` | refund_amount (Int) | `HudChromeSubController.MaybeShowManagerRefund`, when the player dismisses the one-time "Managers have retired" card (C1). Once per save: the amount is cleared on dismiss |
 | `game_update_notice` | data_version (Int) | `HUDController.MaybeShowGameUpdateNotice` when the update modal is shown (newer `gamedata.updatedUtc` than the saved marker) |
-| `player_snapshot` | networth (Float), base_currency (Int), entropy_per_sec (Float), prestige_currency (Int), paid_currency (Int), prestige_count (Int), building_count (Int), highest_tier (Int), megastructure_stage (Int), research_unlocked_count (Int), playtime_total_sec (Int), field_collections (Int), field_cooldown_sec (Float), power_nodes_total (Int), power_nodes_linked (Int), dev_console_used (Boolean) | snapshot loop (5 min of real time, `WaitForSecondsRealtime`, so dialogue pauses don't stall it) + each prestige |
+| `player_snapshot` | networth (Float), base_currency (Int), entropy_per_sec (Float), prestige_currency (Int), paid_currency (Int), prestige_count (Int), building_count (Int), highest_tier (Int), megastructure_stage (Int), research_unlocked_count (Int), playtime_total_sec (Int), field_collections (Int), field_cooldown_sec (Float), power_nodes_total (Int), power_nodes_linked (Int), dev_console_used (Boolean) | snapshot loop (1, 3, 5 and 10 min after collection starts, then every 5; `WaitForSecondsRealtime`, so dialogue pauses don't stall it) + 10 s after each prestige, once the new run is saved. Our own store gets more fields, see "Studio events" |
 | `notification_permission` | source (String: `startup_prompt`, `startup_prompt_declined`, `startup_prompt_never`, `settings`; on-time reminders card: `exact_after_opt_in`, `exact_startup`, `exact_dev`, each with a `_declined` variant), granted (Boolean) | `NotificationService.RequestRoutine` after the OS answers; the opt-in card's "Not now" sends `startup_prompt_declined` / false (`startup_prompt_never` when "Don't ask again" is ticked). The on-time card sends `exact_*` / true when "Open settings" is tapped (the OS page's answer is not reported) |
 | `notification_preference` | enabled (Boolean) | `NotificationService.SetEnabledFromSettings` when the Settings toggle changes. Push campaign audiences exclude players whose latest value is false |
 | `notification_opened_local` | notification_kind (String, `NotificationKind` name) | `NotificationService.ReportLaunchNotification` when the app opens from a tapped local notification |
@@ -101,6 +104,64 @@ stamp existed falls back to this session's run time until its next prestige.
 | `pve_league` | action (String: `joined` / `finished`), league_tier (Int, position in `game_config.pve.leagues`, 0 = first, -1 unknown), rank (Int, 0 for joined) | `TournamentService.JoinAsync` (joined) and `ClaimAsync` when the week's reward is applied (finished, final rank). A player who never claims sends no `finished` |
 | `feedback_opened` | source (String: `settings_email`, `settings_discord`, `settings_bug_report`) | `HUDSettingsSubController.OnSendFeedback` / `OnDiscord` / `OnReportBug` after the link opens |
 | `code_redeemed` | result (String: `Ok`, `AlreadyUsed`, `Expired`, `UsedUp`, `Invalid`, `SignInRequired`, `RateLimited`, `RewardClaimed`, `Network`), code_id (String, empty unless Ok/AlreadyUsed), reward_crystals (Int), cosmetics (String, comma-joined ids) | `RedeemCodeService.RedeemAsync` after every server answer (#569); a malformed code never leaves the device and is not sent |
+
+## Our own store (StudioSink, #864)
+
+Every event, Unity's and the studio-only ones, also goes to `POST https://clemteksoftworks.com/api/telemetry`
+(`src/telemetry.js` in the `clemteksoftworks-site` repo), which keeps it in Cloudflare D1 (`telemetry_batches`).
+
+- **Switches:** `analytics.enabled` + the player's consent (as for Unity) **and** `analytics.studio.enabled`
+  (default off, per environment). `TelemetryService.StartStudio` creates the sink when collection starts;
+  withdrawing consent throws away what was still queued and takes nothing new.
+- **Queue:** events wait in `telemetry_queue.jsonl` in the save folder (at most 3,000; oldest dropped first) and go
+  in batches of up to 200: every 5 minutes, at 100 queued, and when the app loses focus or pauses. A failed batch
+  is retried after 60 s, doubling to 30 min; it keeps its id (a hash of its event ids), so the site stores it once
+  even if the first try arrived. A 400/413 answer drops the batch rather than block the queue.
+- **Who sent it:** the player's UGS access token as `Authorization: Bearer`. The site checks Unity's signature
+  (keys at `player-auth.services.api.unity.com/.well-known/jwks.json`), this project (`aud upid:`), and takes the
+  player id (`sub`) and environment (`aud envName:`) from the token; the body never carries a player id.
+  No token yet (not signed in) = the batch waits.
+- **Batch header:** `batch`, `app` (app version), `platform` (android / ios / editor / other), `pack`
+  (`GameDataPackService.ActiveVersion`). Session id and phase are on each event.
+- **Site checks:** event names against an allow-list (a copy of `TelemetryEvents.All`;
+  `StudioSinkTests.TheSiteKnowsEveryEventTheGameSends` fails when they drift: update both), parameter names
+  `[a-z0-9_]`, strings cut at 200 chars, 256 KB and 500 events per batch, 30 batches a minute per player.
+- **Storage:** one row per batch, events gzip-compressed (`events` BLOB); 180 days, then the daily clean-up deletes it.
+- **Deleting:** in-game account deletion calls `DELETE /api/telemetry` (`StudioSink.DeleteRemoteAsync`, after
+  `DeleteMyData`), and `SaveWipe` deletes the local queue. A 404 counts as nothing stored.
+- `analytics status` adds a "Studio store:" line (queued, sent, failed tries, dropped, last answer).
+
+## Studio events (our own store only)
+
+Unity rejects an event or a field whose schema wasn't registered by hand, so these go **only** to the studio sink,
+never to `UnityAnalyticsSink`. They also show in `analytics log` in the dev console. Same flag and consent rules as
+everything else. The studio
+copy of every event also carries `session_id`. To add one: a constant in `TelemetryEvents` + `StudioOnly`, a `Record*`
+method in `TelemetryService.Studio.cs`, a row here. A new field on an existing Unity event goes in `Emit`'s extras.
+
+"run" = also carries `run_count` + `playtime_run_sec`.
+
+| Event | Params | When |
+|---|---|---|
+| `session_start` | new_install, seconds_away, device, os, memory_mb, language, playtime_total_sec (lifetime), run_count | Launch, or return after 30 min or more away |
+| `session_end` | reason (`pause` / `quit`), length_sec, last_tutorial_step, fps_avg, fps_low (worst 5 s), playtime_total_sec (lifetime) | **Every** time the app goes to the background, with the running total, because a phone may kill it there. Keep the last one per `session_id` |
+| `offline_return` (run) | seconds_away, seconds_paid, cap_sec, entropy_earned, money_earned, items_earned, resumed | Income for time away was paid. Nothing is sent when the factory had no production line; `session_start.seconds_away` still shows the absence. Doubled = an `ad_reward` with placement `DoubleOffline` right after |
+| `shop_upgrade_bought` (run) | upgrade_id, level, cost, balance_after | Prestige shop upgrade |
+| `crystals_changed` | amount (+ in, - out), source, item, balance_after | Every Crystal in or out. A dev-console grant has item `dev_console` |
+| `recipe_set` (run) | building_id, recipe_id, auto | Player picks a recipe; `auto` = the only recipe was set for them |
+| `building_upgraded` (run) | building_id, kind (speed, stack, storage, input), level, cost | |
+| `field_bought` (run) | field_id, count, cost | |
+| `research_started` (run) | research_id, cost, balance_before, paid_money, duration_sec, affordable_sec, lab_free_sec | `affordable_sec` = how long they could already pay; `lab_free_sec` = how long a lab stood empty. Both count from this launch |
+| `daily_claimed` | day, crystals, entropy, prestige_currency | |
+| `achievement_claimed` | achievement_id, category, crystals, prestige_currency | |
+| `cyclotron_result` (run) | energy, kicks, perfects, multiplier, crystals | Cyclotron game finished |
+| `world_task_stage` (run) | stage_id, completed, total, world_id | Delivery stage finished |
+| `shop_opened` | tab, source (`hud` / `tab`), balance | Shop opened or tab changed |
+
+Extra `player_snapshot` fields for our store: `playtime_lifetime_sec`, `run_count`, `playtime_run_sec`, `active_world`,
+`buildings_running` / `_blocked` (output full) / `_starved` (inputs missing) / `_unpowered` / `_no_recipe`,
+`surplus_share` (share of income from auto-sold overflow), `next_research_id`, `next_research_cost`, `research_running`.
+Buildings that craft nothing (generators, relays, storage, springs), switched-off buildings and construction sites are not counted.
 
 ### Dev console in alpha builds (#169)
 
@@ -246,7 +307,8 @@ power-building link ranges are mistuned.
 spending entropy moves BaseCurrency→TotalEntropySpent without changing NetWorth (only production raises it).
 Two small exceptions since 2026-11-19: a discounted purchase raises NetWorth by its discount (list price counts),
 and items piling up inside buildings count at their Demon price, so a backed-up factory reads as income until sold.
-`playtime_*_sec` are session-relative (`realtimeSinceStartup`), not lifetime totals.
+`player_snapshot.playtime_total_sec` is session-relative (`realtimeSinceStartup`), not a lifetime total; our store also gets
+`playtime_lifetime_sec`.
 
 ## Reading the data
 Two paths, split by what Data Explorer v2 can do:
@@ -268,6 +330,8 @@ Dev console (`DevConsoleController`, `#if UNITY_EDITOR || DEVELOPMENT_BUILD`):
   every event with sample data, `Flush()`es so they upload immediately, and reports **how many the backend
   accepted vs refused** plus the backend's own state. It reports counters, not a canned string: an earlier
   version printed "Fired: ..." unconditionally, which made a fully broken pipeline look identical to a healthy one.
+- **`analytics log`** / **`analytics log <count>`** - the newest events with their values, marked `both` (Unity and us) or `studio`.
+- **`analytics coverage`** - which events fired since launch and which never did. Use both to walk a feature.
 - **`analytics status`** (`TelemetryService.DevStatus`) — collecting?, phase, player, UGS state, environment, and
   the session's accepted / refused / awaiting-upload counts.
 
