@@ -36,9 +36,18 @@ jobs:
     steps:
       - run: echo "QA release of ${{ github.sha }} approved."
 
+  # The build must keep the data packs live in qa (gamedata-drift.yml).
+  gamedata-drift:
+    name: Game data drift (qa)
+    needs: approve
+    uses: ./.github/workflows/gamedata-drift.yml
+    with:
+      environment: qa
+    secrets: inherit
+
   build:
     name: Android QA AAB Build
-    needs: approve
+    needs: [approve, gamedata-drift]
     runs-on: [self-hosted, windows, unity]
     outputs:
       version: ${{ steps.version.outputs.value }}
@@ -295,7 +304,7 @@ jobs:
 
   ios:
     name: iOS QA (TestFlight external)
-    needs: approve
+    needs: [approve, gamedata-drift]
     uses: ./.github/workflows/release-ios.yml
     with:
       variant: qa
@@ -303,9 +312,19 @@ jobs:
     permissions:
       contents: write   # release-ios.yml's distribute job tags build/ios-qa/<version>
 
+  # Testers are on this build now: drop qa's packs for older data.
+  gamedata-retire:
+    name: Retire old packs (qa)
+    needs: upload
+    uses: ./.github/workflows/gamedata-drift.yml
+    with:
+      environment: qa
+      mode: retire
+    secrets: inherit
+
   discord-alert:
     name: Discord failure alert
-    needs: [build, cloud-code, upload, ios]
+    needs: [gamedata-drift, build, cloud-code, upload, ios, gamedata-retire]
     if: failure()
     runs-on: ubuntu-latest
     timeout-minutes: 5

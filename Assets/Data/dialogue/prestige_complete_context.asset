@@ -21,8 +21,8 @@ MonoBehaviour:
     highlightTarget: 
     action: 
   - speakerName: The Architect
-    text: You carry prestige currency now. Unlike entropy, it does not reset between
-      runs. Spend it on permanent upgrades that will accelerate every future run.
+    text: You carry Higgs Bosons now. Unlike entropy, they do not reset between runs.
+      Spend them on permanent upgrades that will accelerate every future run.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

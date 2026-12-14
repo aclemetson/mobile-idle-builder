@@ -42,26 +42,21 @@ def hole(contour):
     return contour if area(contour) < 0 else contour[::-1]
 
 
-def star4(cx, cy, radius, waist, n=10):
-    """Four points on the axes joined by curves that pull in to the centre: round body, sharp tips."""
-    points = []
-    for quarter in range(4):
-        a0, a1 = quarter * math.pi / 2, (quarter + 1) * math.pi / 2
-        p0 = (cx + radius * math.cos(a0), cy + radius * math.sin(a0))
-        p2 = (cx + radius * math.cos(a1), cy + radius * math.sin(a1))
-        mid = (a0 + a1) / 2
-        ctrl = (cx + radius * waist * math.cos(mid), cy + radius * waist * math.sin(mid))
-        for i in range(n):
-            t = i / n
-            points.append(((1 - t) ** 2 * p0[0] + 2 * t * (1 - t) * ctrl[0] + t * t * p2[0],
-                           (1 - t) ** 2 * p0[1] + 2 * t * (1 - t) * ctrl[1] + t * t * p2[1]))
-    return points
+def stroke(points, width):
+    """A polyline drawn with a round pen: a quad per segment and a disc per point, all solid. Overlapping solids
+    merge (non-zero fill), so tight bends never fold the outline over the way a single offset band would."""
+    half, pieces = width / 2, []
+    for (x0, y0), (x1, y1) in zip(points, points[1:]):
+        length = math.hypot(x1 - x0, y1 - y0)
+        nx, ny = -(y1 - y0) / length * half, (x1 - x0) / length * half
+        pieces.append(solid([(x0 + nx, y0 + ny), (x1 + nx, y1 + ny), (x1 - nx, y1 - ny), (x0 - nx, y0 - ny)]))
+    return pieces + [solid(circle(x, y, half, 16)) for x, y in points]
 
 
-def arc_band(cx, cy, r0, r1, a0, a1, n=14):
-    angles = [math.radians(a0 + (a1 - a0) * i / n) for i in range(n + 1)]
-    return [(cx + r1 * math.cos(a), cy + r1 * math.sin(a)) for a in angles] + \
-           [(cx + r0 * math.cos(a), cy + r0 * math.sin(a)) for a in reversed(angles)]
+def higgs_potential(cx=12, floor=17.4, spread=7.0, depth=5.0, reach=1.5, n=60):
+    """The Mexican-hat curve y = floor - depth * (u^2 - 1)^2: a hump in the middle, a trough each side, then the rims."""
+    return [(cx + spread * u, floor - depth * (u * u - 1) ** 2)
+            for u in (reach * (2 * i / n - 1) for i in range(n + 1))]
 
 
 def bolt(scale):
@@ -76,9 +71,10 @@ ICONS = {
         solid([(11.05, 3.7), (12.95, 3.7), (12.95, 20.3), (11.05, 20.3)]),
         solid(circle(7.2, 9.3, 1.7)), solid(circle(7.8, 14.9, 1.7)),
         solid(circle(16.6, 8.2, 1.05)), solid(circle(15.8, 12.3, 1.05)), solid(circle(17.5, 15.9, 1.05))]),
-    # Prestige: a star held by four arcs, a new cycle around the same centre.
-    0x2726: ("prestige", [solid(star4(12, 12, 7.4, .2))] +
-             [solid(arc_band(12, 12, 9.2, 11.3, a - 27, a + 27)) for a in (45, 135, 225, 315)]),
+    # Higgs Bosons (the prestige currency): the Higgs potential, the "Mexican hat", with the ball balanced on the
+    # hump just before it rolls into a trough. On the hump the ball keeps a clear gap down to 16px; in a trough it
+    # merged with the rim. Still U+2726, so every string that shows the currency keeps working.
+    0x2726: ("prestige", stroke(higgs_potential(), 2.8) + [solid(circle(12, 7.75, 2.5))]),
     # Crystals: a brilliant-cut gem with its facets as gaps.
     0x2666: ("crystal", [solid(p) for p in (
         [(7, 3.5), (8.8, 3.5), (7.7, 8.6), (2.8, 8.6)], [(10, 3.5), (14, 3.5), (15.1, 8.6), (8.9, 8.6)],

@@ -173,7 +173,7 @@ namespace MobileIdleBuilder
 
             new UpgradeDef(
                 "entropy_echo", "Entropy Echo",
-                "Earn +5% more prestige currency per run per level.",
+                "Earn +5% more Higgs Bosons per run per level.",
                 UpgradeEffectType.PrestigeGainMultiplier, 0.05f, 10,
                 new[]{ 200, 600, 1800, 5400, 7000, 9100, 12000, 16000, 21000, 27000 },
                 new[]{ ("entropy_headstart", 3), ("memory_resonance", 3) }, tier: 3),

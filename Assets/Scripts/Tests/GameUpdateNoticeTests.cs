@@ -67,5 +67,32 @@ namespace MobileIdleBuilder.Tests
             // One minute later in a different offset IS newer.
             Assert.IsTrue(GameUpdateNotice.ShouldShow("2026-06-24T14:01:00+02:00", "2026-06-24T12:00:00Z"));
         }
+
+        // ── PackReady (#766): a pack notice waits until that pack is the one running ──
+
+        [Test]
+        public void PackReady_BlankNoticePack_ShowsAtOnce()
+        {
+            Assert.IsTrue(GameUpdateNotice.PackReady("", null));
+            Assert.IsTrue(GameUpdateNotice.PackReady(null, "abc"));
+            Assert.IsTrue(GameUpdateNotice.PackReady("  ", null));
+        }
+
+        [Test]
+        public void PackReady_WaitsUntilThatPackRuns()
+        {
+            Assert.IsFalse(GameUpdateNotice.PackReady("aa11", null));      // still on the built-in numbers
+            Assert.IsFalse(GameUpdateNotice.PackReady("aa11", "bb22"));    // an older pack, or another build's
+            Assert.IsTrue(GameUpdateNotice.PackReady("aa11", "aa11"));
+            Assert.IsTrue(GameUpdateNotice.PackReady("AA11 ", "aa11"));   // case and stray spaces from the dashboard
+        }
+
+        [Test]
+        public void NoticePack_IsARegisteredStringFlag_BlankByDefault()
+        {
+            var flag = System.Linq.Enumerable.Single(FeatureFlags.All, f => f.Key == "gamedata.noticePack");
+            Assert.AreEqual(FlagType.String, flag.Type);
+            Assert.AreEqual("", FeatureFlags.GameDataNoticePackDefault);
+        }
     }
 }

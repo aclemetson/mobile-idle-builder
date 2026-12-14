@@ -76,6 +76,7 @@ namespace MobileIdleBuilder
         public const string GameDataOverridesKey   = "gamedata.overrides";
         public const string GameDataPackKey        = "gamedata.pack";          // which data pack each build runs (#765)
         public const string GameDataPackEnabledKey = "gamedata.pack.enabled";
+        public const string GameDataNoticePackKey  = "gamedata.noticePack";    // sha256 of the pack the notice is about (#766)
         public const string WhatsNewVersionKey     = "whatsnew.version";   // written by CI with the notes (#502)
         public const string WhatsNewNotesKey       = "whatsnew.notes";
         public const string BroadcastIdKey         = "broadcast.id";   // dev broadcast (#661), written by dev-broadcast.yml
@@ -138,6 +139,9 @@ namespace MobileIdleBuilder
         // packs off at the next launch without touching the pointer.
         public const string GameDataPackDefault        = "";
         public const bool   GameDataPackEnabledDefault = true;
+        // The publish workflow writes the announced pack's sha256 here with the notice (#766): the card then waits until
+        // that pack is the one running, and a build the pack is not for never shows it. Blank => show at once.
+        public const string GameDataNoticePackDefault  = "";
         // What's-new notes (#502): CI writes both from docs/whats-new.md on each release. Blank => no notice.
         public const string WhatsNewDefault = "";
         // Dev broadcast (#661): blank id or message => no notice. All broadcast.* keys default blank.
@@ -187,6 +191,7 @@ namespace MobileIdleBuilder
             new FlagDef(GameDataOverridesKey,     FlagType.String),
             new FlagDef(GameDataPackKey,          FlagType.String),
             new FlagDef(GameDataPackEnabledKey,   FlagType.Bool),
+            new FlagDef(GameDataNoticePackKey,    FlagType.String),
             new FlagDef(WhatsNewVersionKey,       FlagType.String),
             new FlagDef(WhatsNewNotesKey,         FlagType.String),
             new FlagDef(BroadcastIdKey,           FlagType.String),
@@ -344,6 +349,7 @@ namespace MobileIdleBuilder
         public static string GameDataOverridesJson => GetString(GameDataOverridesKey,    GameDataOverridesDefault);
         public static string GameDataPackJson     => GetString(GameDataPackKey,         GameDataPackDefault);
         public static bool   GameDataPackEnabled  => GetBool(GameDataPackEnabledKey,    GameDataPackEnabledDefault);
+        public static string GameDataNoticePack   => GetString(GameDataNoticePackKey,   GameDataNoticePackDefault);
         public static string WhatsNewVersion      => GetString(WhatsNewVersionKey,      WhatsNewDefault);
         public static string WhatsNewNotes        => GetString(WhatsNewNotesKey,        WhatsNewDefault);
         public static string BroadcastId          => GetString(BroadcastIdKey,          BroadcastDefault);

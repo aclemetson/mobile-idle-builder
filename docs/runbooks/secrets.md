@@ -172,7 +172,7 @@ to make a job pass without writing it here first.
 | `ci-development` | Unity Environment Viewer | development: Cloud Code Editor | `UGS_DEV_SERVICE_KEY_ID` / `_SECRET` |
 | `ci-symbols` | LiveOps > Observability Symbols Uploader | none | `UGS_SYMBOLS_SERVICE_KEY_ID` / `_SECRET` |
 | `ci-qa` | none | qa: Cloud Code Editor | `UGS_QA_SERVICE_KEY_ID` / `_SECRET` |
-| `ci-ccd` (#530, 2026-12-06) | Unity Environments Viewer; **organization** role Cloud Content Delivery API Public Editor (CCD has no project or environment roles) | none | none yet: local `secrets/ci-ccd.env` (`UGS_CLI_SERVICE_KEY_ID` / `UGS_CLI_SERVICE_SECRET_KEY`); becomes `UGS_CCD_SERVICE_KEY_ID` / `_SECRET` with the publish workflow (#766) |
+| `ci-ccd` (#530, 2026-12-06) | Unity Environments Viewer; **organization** role Cloud Content Delivery API Public Editor (CCD has no project or environment roles) | none | `UGS_CCD_SERVICE_KEY_ID` / `_SECRET` (set 2026-12-13; Publish Game Data uploads packs, #766); local copy `secrets/ci-ccd.env` (`UGS_CLI_SERVICE_KEY_ID` / `UGS_CLI_SERVICE_SECRET_KEY`). In UGS Key Check, the rotation script and the reminder (every 90 days) |
 
 None of them has Unity Environments Admin, Authentication, Cloud Save, Economy or Leaderboards, and only `ci-ccd` has an organization role (it can write CCD buckets in every environment, production included: game data packs).
 A `ci-production` account (production environment roles only) gets created when CI first needs production Cloud

@@ -9,6 +9,7 @@ Accounts (env vars, empty = skipped):
   ci-development  UGS_DEV_SERVICE_KEY_ID / UGS_DEV_SERVICE_KEY_SECRET           Cloud Code Editor (development env)
   ci-symbols      UGS_SYMBOLS_SERVICE_KEY_ID / UGS_SYMBOLS_SERVICE_KEY_SECRET   Observability Symbols Uploader (project)
   ci-qa           UGS_QA_SERVICE_KEY_ID / UGS_QA_SERVICE_KEY_SECRET             Cloud Code Editor (qa env)
+  ci-ccd          UGS_CCD_SERVICE_KEY_ID / UGS_CCD_SERVICE_KEY_SECRET           CCD API Public Editor (organization)
 Also: UGS_PROJECT_ID, UGS_ENV_ID_DEVELOPMENT, UGS_ENV_ID_PRODUCTION (production checks skip without it),
 UGS_ENV_ID_QA (the ci-qa checks skip without it).
 
@@ -91,9 +92,11 @@ def main():
 
     rc = lambda e: f"{API}/remote-config/v1/projects/{project}/environments/{e}/configs"
     cc = lambda e: f"{API}/cloud-code/v1/projects/{project}/environments/{e}/modules"
+    ccd = lambda e: f"{API}/ccd/management/v1/projects/{project}/environments/{e}/buckets"
     symbols = f"{DIAG}/{project}/symbols/token"
 
-    keys = {"PROJECT": auth("PROJECT"), "DEV": auth("DEV"), "SYMBOLS": auth("SYMBOLS"), "QA": auth("QA")}
+    keys = {"PROJECT": auth("PROJECT"), "DEV": auth("DEV"), "SYMBOLS": auth("SYMBOLS"), "QA": auth("QA"),
+            "CCD": auth("CCD")}
     for name, header in keys.items():
         if header is None:
             print(f"::warning::UGS_{name}_SERVICE_KEY_ID / _SECRET not set: its checks are skipped.")
@@ -104,7 +107,7 @@ def main():
     # Not every role may list environments (Remote Config Admin can't), so try each key until one can.
     print("\n== environment ids")
     names, statuses = None, []
-    for key in ("QA", "DEV", "PROJECT", "SYMBOLS"):
+    for key in ("QA", "DEV", "CCD", "PROJECT", "SYMBOLS"):
         if not keys[key]:
             continue
         status, data = call("GET", f"{API}/unity/v1/projects/{project}/environments", keys[key])
@@ -176,6 +179,17 @@ def main():
         if prod:
             check("list Cloud Code modules in production (must be denied)", "GET", cc(prod), h, DENIED)
             check("read production Remote Config (must be denied)", "GET", rc(prod), h, DENIED)
+
+    if keys["CCD"]:
+        h = keys["CCD"]
+        print("\n== ci-ccd (Cloud Content Delivery API Public Editor, organization)")
+        # Publish Game Data uploads packs to each environment's gamedata bucket (#766). CCD has no project or
+        # environment roles, so the key reaches every environment's buckets, production included.
+        check("list CCD buckets in development", "GET", ccd(dev), h, ALLOWED)
+        if qa:
+            check("list CCD buckets in qa", "GET", ccd(qa), h, ALLOWED)
+        check("read development Remote Config (must be denied)", "GET", rc(dev), h, DENIED)
+        check("list Cloud Code modules in development (must be denied)", "GET", cc(dev), h, DENIED)
 
     if not results:
         print("::error::No key was available, so nothing was checked.")

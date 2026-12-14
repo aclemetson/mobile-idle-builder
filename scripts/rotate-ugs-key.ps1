@@ -14,7 +14,7 @@
 
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('ci-project', 'ci-development', 'ci-symbols', 'ci-qa')]
+    [ValidateSet('ci-project', 'ci-development', 'ci-symbols', 'ci-qa', 'ci-ccd')]
     [string]$Account,
 
     # Set the secrets but do not run UGS Key Check (nothing is recorded then). For when Actions is down.
@@ -28,6 +28,7 @@ $prefixes = @{
     'ci-development' = 'DEV'
     'ci-symbols'     = 'SYMBOLS'
     'ci-qa'          = 'QA'
+    'ci-ccd'         = 'CCD'
 }
 $prefix     = $prefixes[$Account]
 $idName     = 'UGS_' + $prefix + '_SERVICE_KEY_ID'
