@@ -283,7 +283,7 @@ namespace MobileIdleBuilder
 
         private void BuildPrestigeCurrencyCards()
         {
-            _contextLabel.text = Loc.Ui("Adds directly to your prestige currency balance");
+            _contextLabel.text = Loc.Ui("Adds directly to your Higgs Boson balance");
 
             long crystals = SaveManager.Instance?.Current?.paidCurrency ?? 0;
             for (int i = 0; i < PremiumShopCalculator.PrestigeCurrencyTiers.Length; i++)
@@ -294,7 +294,7 @@ namespace MobileIdleBuilder
 
                 var card = MakeTierCard(
                     Loc.Data(tier.Name),
-                    Loc.Ui("+{0:N0}✦ prestige currency", tier.PrestigeCurrencyAmount),
+                    Loc.Ui("+{0:N0}✦ Higgs Bosons", tier.PrestigeCurrencyAmount),
                     $"♦ {tier.CrystalCost:N0}",
                     canAfford,
                     false,

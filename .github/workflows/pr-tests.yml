@@ -142,7 +142,9 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
-          unityVersion: 6000.3.6f1
+          unityVersion: 6000.3.30f1
+          # Image series 4: the default '3' has no 6000.3.30f1 images. Keep in step with release-ios.yml.
+          containerRegistryImageVersion: '4'
           testMode: all
           artifactsPath: TestResults
 

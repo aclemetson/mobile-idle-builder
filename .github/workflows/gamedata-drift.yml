@@ -1,0 +1,120 @@
+name: Game Data Drift
+
+# Keeps the game data a build ships in step with the live-ops data packs live in its environment
+# (scripts/gamedata_drift.py, live-ops/README.md "Keeping builds and packs in step").
+#
+#   check   before a build for an environment: fails when the build's game_data.json would undo a live pack's
+#           tuning (a number back at its value from before the pack). Release Internal checks development, Release
+#           QA checks qa, Prod Release checks production (which waits for approval on the `production`
+#           environment, the only place its environment ID lives).
+#   retire  after the build is out in development or qa: drops every pack except the one for this build's data, so
+#           the chain is clean as a build moves dev -> qa -> prod. Production retires in Prod Publish Version, only
+#           below the new update.minimum, so players who haven't updated keep their tuning.
+#
+# Pull requests into integration/** and release/** (built for development) and develop (built for qa) that touch the
+# data get the check early, against that environment's pointer.
+on:
+  pull_request:
+    branches: ['integration/**', 'release/**', develop]
+    paths:
+      - 'Assets/Data/game_data.json'
+      - 'live-ops/**'
+      - 'scripts/gamedata_drift.py'
+      - 'scripts/test_gamedata_drift.py'
+      - 'scripts/gamedata_pack.py'
+      - 'scripts/gamedata_publish.py'
+      - '.github/workflows/gamedata-drift.yml'
+  workflow_call:
+    inputs:
+      environment:
+        description: development, qa or production
+        type: string
+        required: true
+      mode:
+        description: check or retire
+        type: string
+        default: check
+      dry_run:
+        description: retire only - show the change without writing it
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  drift:
+    name: ${{ inputs.mode == 'retire' && 'Retire packs' || 'Drift check' }} (${{ inputs.environment || (github.base_ref == 'develop' && 'qa' || 'development') }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Production's environment ID is a `production` environment secret: reading its pointer waits for approval.
+    environment: ${{ inputs.environment == 'production' && 'production' || '' }}
+    env:
+      ENV_NAME: ${{ inputs.environment || (github.base_ref == 'develop' && 'qa' || 'development') }}
+      MODE: ${{ inputs.mode || 'check' }}
+      UGS_SERVICE_KEY_ID: ${{ secrets.UGS_PROJECT_SERVICE_KEY_ID }}
+      UGS_SERVICE_SECRET: ${{ secrets.UGS_PROJECT_SERVICE_KEY_SECRET }}
+      UGS_PROJECT_ID: ${{ secrets.UGS_PROJECT_ID }}
+      ENV_ID: ${{ inputs.environment == 'production' && secrets.UGS_ENV_ID_PRODUCTION || (inputs.environment == 'qa' || (!inputs.environment && github.base_ref == 'develop')) && secrets.UGS_ENV_ID_QA || secrets.UGS_ENV_ID_DEVELOPMENT }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check the secrets
+        run: |
+          case "$MODE" in check|retire) ;; *) echo "::error::mode must be check or retire, got '$MODE'"; exit 1;; esac
+          missing=""
+          for v in UGS_SERVICE_KEY_ID UGS_SERVICE_SECRET UGS_PROJECT_ID ENV_ID; do
+            [ -z "${!v}" ] && missing="$missing $v"
+          done
+          if [ -n "$missing" ]; then echo "::error::Missing secret(s) for $ENV_NAME:$missing"; exit 1; fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            /live-ops/
+            /scripts/
+            /Assets/Data/game_data.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Unit tests
+        if: github.event_name == 'pull_request'
+        run: python3 -m unittest scripts/test_gamedata_drift.py
+
+      - name: Read the live Remote Config
+        run: |
+          curl -fsS -u "$UGS_SERVICE_KEY_ID:$UGS_SERVICE_SECRET" \
+            "https://services.api.unity.com/remote-config/v1/projects/$UGS_PROJECT_ID/environments/$ENV_ID/configs" \
+            -o "$RUNNER_TEMP/configs.json"
+
+      - name: Check the build keeps the live tuning
+        if: env.MODE == 'check'
+        run: |
+          # Each pack's base data, read through the GitHub API so the job never fetches the whole repo.
+          mkdir -p "$RUNNER_TEMP/bases"
+          for commit in $(python3 scripts/gamedata_drift.py bases --configs "$RUNNER_TEMP/configs.json"); do
+            gh api -H "Accept: application/vnd.github.raw" \
+              "repos/$GITHUB_REPOSITORY/contents/Assets/Data/game_data.json?ref=$commit" > "$RUNNER_TEMP/bases/$commit.json" \
+              || { echo "::warning::can't read game_data.json at $commit"; rm -f "$RUNNER_TEMP/bases/$commit.json"; }
+          done
+          python3 scripts/gamedata_drift.py check --configs "$RUNNER_TEMP/configs.json" --env "$ENV_NAME" \
+            --bases-dir "$RUNNER_TEMP/bases" --summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Work out which packs to retire
+        if: env.MODE == 'retire'
+        run: |
+          if [ "$ENV_NAME" = "production" ]; then
+            echo "::error::Production retires in Prod Publish Version, below the new update.minimum."; exit 1
+          fi
+          python3 scripts/gamedata_drift.py retire --configs "$RUNNER_TEMP/configs.json" \
+            --out "$RUNNER_TEMP/retire.json" --keep-data | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Write the pointer
+        if: env.MODE == 'retire'
+        shell: pwsh
+        run: |
+          $payload = Join-Path $env:RUNNER_TEMP 'retire.json'
+          if (-not (Test-Path $payload)) { "No packs to retire in $env:ENV_NAME." >> $env:GITHUB_STEP_SUMMARY; exit 0 }
+          $dry = '${{ inputs.dry_run }}' -eq 'true'
+          ./scripts/set-remote-config.ps1 -EnvironmentId $env:ENV_ID -JsonFile $payload -DryRun:$dry
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          "Retired old packs in $env:ENV_NAME (dry run: $dry)." >> $env:GITHUB_STEP_SUMMARY

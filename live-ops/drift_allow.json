@@ -1,0 +1,4 @@
+{
+  "_comment": "Numbers a build may put back to their value from before a live pack (scripts/gamedata_drift.py check). One entry per number: {\"s\": section, \"id\": entry id (none for game_config and megastructure), \"p\": path, \"reason\": why}. Remove an entry once the pack it was about is retired.",
+  "allow": []
+}

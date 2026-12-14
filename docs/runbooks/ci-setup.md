@@ -164,13 +164,13 @@ The build and test jobs run on your local machine to avoid consuming GitHub Acti
    ```
 6. Set the `UNITY_PATH` environment variable on the runner machine if Unity is not installed at the default path:
    ```
-   C:\Program Files\Unity\Hub\Editor\6000.3.6f1\Editor\Unity.exe
+   C:\Program Files\Unity\Hub\Editor\6000.3.30f1\Editor\Unity.exe
    ```
    To set permanently: System → Advanced system settings → Environment Variables → add `UNITY_PATH`.
    Restart the runner service afterwards (services only read env vars at start).
    `build-android.ps1`, `sign-aab.ps1` and `test-local.ps1` all honour it.
 
-   Gotcha: newer Unity Hub versions install as `...\Editor\6000.3.6f1-x86_64\`. Either rename
+   Gotcha: newer Unity Hub versions install as `...\Editor\6000.3.30f1-x86_64\`. Either rename
    the folder to the plain version (then re-add it in Hub via **Locate**) or set `UNITY_PATH`.
    A build log whose "Register platform support module" lines list only `WindowsStandalone`
    means CI is running an editor without Android support ("build target was unsupported").
@@ -297,8 +297,12 @@ splitting the work, following GameCI's recommended iOS flow:
 
 1. **`build` (ubuntu-latest)** -- `game-ci/unity-builder` v6 (pinned by SHA) generates the Xcode project.
    Unity activation works here via the Docker image (Personal license). Output is uploaded
-   as the `ios-xcode-project` artifact.
-2. **`release` (macos-latest)** -- downloads the artifact and runs
+   as the `ios-xcode-project` artifact. The `unityci/editor` image series is pinned with
+   `containerRegistryImageVersion` (`4`, also in pr-tests.yml; a whole number, since `4.0.0` becomes `ios-NaN`): the action's default `3` has no
+   images for Unity 6000.3.30f1. After a Unity upgrade, check Docker Hub has
+   `ubuntu-<version>-ios-<series>` before merging.
+2. **`release` (`xcode-27` runner, Xcode 27.1)** -- downloads the artifact, checks the generated Info.plist
+   has a `UIApplicationSceneManifest` (iOS 27 SDK apps without one do not launch), and runs
    `scripts/archive-upload-ios.sh`: `xcodebuild archive` + `-exportArchive` +
    `xcrun altool --upload-app` to TestFlight. Signing is **automatic / cloud-managed**
    via an App Store Connect API key (`-allowProvisioningUpdates`) -- no `.p12` or
@@ -483,7 +487,8 @@ Full inventory, blast radius and rotation procedures: `docs/runbooks/secrets.md`
 | `APP_STORE_CONNECT_API_KEY_P8` | base64 of the `.p8` | iOS archive + TestFlight upload |
 | `APPLE_TEAM_ID` (variable) | Apple Developer Team ID | iOS build + archive |
 | `IOS_SIGNING_CERT_P12_BASE64` / `IOS_SIGNING_CERT_PASSWORD` | fixed Apple Development certificate (`.p12`, base64) and its password; `secrets.md` procedure F | iOS archive (stops a new certificate per run) |
-| `UGS_PROJECT_SERVICE_KEY_ID` / `UGS_PROJECT_SERVICE_KEY_SECRET` | key of UGS service account **`ci-project`** (Remote Config Admin) | Remote Config writes: internal + iOS update prompt, what's new, Publish Game Data |
+| `UGS_PROJECT_SERVICE_KEY_ID` / `UGS_PROJECT_SERVICE_KEY_SECRET` | key of UGS service account **`ci-project`** (Remote Config Admin) | Remote Config writes: internal + iOS update prompt, what's new, Publish Game Data; reads and pack retirement in Game Data Drift |
+| `UGS_CCD_SERVICE_KEY_ID` / `UGS_CCD_SERVICE_KEY_SECRET` | key of **`ci-ccd`** (organization role Cloud Content Delivery API Public Editor) | Publish Game Data: data pack uploads to CCD (#766) |
 | `UGS_DEV_SERVICE_KEY_ID` / `UGS_DEV_SERVICE_KEY_SECRET` | key of **`ci-development`** (Cloud Code Editor in development) | internal: Cloud Code deploy |
 | `UGS_SYMBOLS_SERVICE_KEY_ID` / `UGS_SYMBOLS_SERVICE_KEY_SECRET` | key of **`ci-symbols`** (Observability Symbols Uploader) | internal + prod: Diagnostics symbol upload (Basic header = base64 of `keyId:secret`, built in the workflow) |
 | `UGS_PROJECT_ID` / `UGS_ENV_ID_DEVELOPMENT` | UGS project / development environment ids | internal: Remote Config + symbol upload |

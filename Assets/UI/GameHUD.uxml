@@ -456,7 +456,7 @@
                 <ui:Button name="shop-tab-speedups"  text="⚡ Speed"    class="shop-tab shop-tab--active" />
                 <ui:Button name="shop-tab-timewarp" class="shop-tab glyph-host glyph-host--row"><MobileIdleBuilder.GlyphIcon icon="FastForward" /><ui:Label text="Warp" picking-mode="Ignore" class="glyph-label" /></ui:Button>
                 <ui:Button name="shop-tab-entropy"   text="◈ Entropy"  class="shop-tab" />
-                <ui:Button name="shop-tab-prestige"  text="✦ Prestige" class="shop-tab" />
+                <ui:Button name="shop-tab-prestige"  text="✦ Higgs" class="shop-tab" />
                 <ui:Button name="shop-tab-crystals"  text="♦ Buy"      class="shop-tab" />
             </ui:VisualElement>
             <ui:Label name="shop-context-label" text="" class="shop-context-label" />

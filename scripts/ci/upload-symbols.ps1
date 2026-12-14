@@ -12,7 +12,7 @@
 # these names, so this step on the self-hosted runner never holds a key that can change game data.
 # Missing credentials skip with a warning (exit 0). See docs/runbooks/cloud-diagnostics-setup.md.
 param(
-    [string]$EditorPath = "C:\Program Files\Unity\Hub\Editor\6000.3.6f1",
+    [string]$EditorPath = "C:\Program Files\Unity\Hub\Editor\6000.3.30f1",
     [string]$ProjectPath = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 )
 

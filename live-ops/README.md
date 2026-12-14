@@ -38,8 +38,8 @@ Manual workflows only show up once the workflow file is on `main`.
 
 A data pack carries a re-tune too large for `gamedata.overrides`: any number listed in `pack_fields.json`, as
 changes against one release build's `game_data.json`. Plan and runtime: `docs/design/live-ops-game-data.md`.
-Packs are made and checked here. The game can read them (#765), but nothing uploads them yet (#766), so a pack in
-`packs/` does nothing until then.
+Packs are made and checked here, the game reads them (#765), and **Publish Game Data** uploads them and points the
+game at them (#766). A pack in `packs/` does nothing until it is published.
 
 1. Cut a branch from the release tag players run (for example `build/ios/0.6.312`), not from an integration
    branch: integration may hold new content, and a pack refuses anything but numbers.
@@ -49,13 +49,70 @@ Packs are made and checked here. The game can read them (#765), but nothing uplo
    `packs/gamedata-pack-<base>-<n>.json`. `<base>` is the release's data hash, which the game compares with its
    own, so a pack never reaches another build. Raise `<n>` for each new pack; a name is never reused (CCD keeps
    serving an overwritten file for up to 5 minutes).
-4. Open the PR. **Publish Game Data** validates every pack against its base and puts the prestige plan before
+4. Open the PR into the current integration (or release) branch, like any other change. The branch was cut from
+   the tag, which is already in that branch's history, so the PR carries only the pack and its `game_data.json`
+   edit: that merge is what puts the tuning into the next build. If the branch has changed the same numbers since,
+   the conflict shows here and gets settled here. **Publish Game Data** validates every pack against its base and puts the prestige plan before
    and after the pack in the run summary. Balance Checks run on the edited `game_data.json` as for any PR.
 
 Each pack is complete against its base, never on top of an older pack. Large changes (over 10x either way) are
 printed as warnings. `build` refuses: ids added or removed, any change to text, references, flags or list
 order, fields outside `pack_fields.json` (including `game_config.pve`, daily rewards and
 `belt_items_per_tile`), values out of range, and values moved between 0 and non-zero.
+
+### Publishing a pack (#766)
+
+5. Merge the pack PR. Then Actions > **Publish Game Data** > Run workflow, on the branch that holds the pack, with
+   `pack` set to its file name (for example `gamedata-pack-ab12cd34ef567890-3.json`). Keep `announce` on and put
+   the card text in `gamedata.json` (`notice`, and raise `version`) in the same PR.
+6. The job uploads the pack to the environment's `gamedata` CCD bucket (a new release; older packs stay), downloads
+   it back through the route the game uses and checks the sha256, then writes Remote Config in one PUT:
+   `gamedata.pack` (this pack becomes the entry for its base, other builds keep theirs, builds below every
+   `update.minimum.*` are dropped), the notice keys and, with `announce`, `gamedata.noticePack` = the pack's sha256.
+   The update card then waits until that pack is the one running, and a build the pack isn't for never shows it.
+   The run log lists what changed in the pointer.
+7. Order: development, then qa, then production (`confirm` = `production`, and approval on the `production`
+   GitHub environment). `dry_run` shows the payload without uploading or writing.
+
+**Rolling back:** run the workflow with `rollback_to` set to an earlier pack's file name for the same base (it must
+still be in `packs/` on the branch you run from). There is no upload: the job checks the bucket still serves it,
+then points the base's entry at it. Players get it on their next launch. To take every pack off at once, set
+`gamedata.pack.enabled` to false in the dashboard; the pointer is left as it is.
+
+**A/B with internal testers** (owner decision 2026-12-06: development only): run the workflow on development with
+`pack` = the second pack and `upload_only` on. It uploads the pack and prints a pointer in the run summary without
+changing Remote Config. In the Unity Cloud Dashboard, development environment, Remote Config > Game Overrides,
+create an override for a share of players (or the tester audience) that sets `gamedata.pack` to that pointer.
+Analytics compare the groups by `data_pack`. When the test ends, delete the override (or publish the winner
+normally). A later publish rewrites only the base value, so the override keeps the B pointer until removed.
+
+### Keeping builds and packs in step
+
+A build with new data has a new data hash, so it starts with no pack: whatever a live pack tuned has to be in its
+`game_data.json` already, or players who update fall back to the old balance. Step 4 above puts it there, and
+**Game Data Drift** (`.github/workflows/gamedata-drift.yml`, `scripts/gamedata_drift.py`) makes sure, at each
+step of the chain:
+
+| Environment | Checked before the build (fails on lost tuning) | Old packs retired |
+|---|---|---|
+| development | Release Internal, and PRs into `integration/**` and `release/**` that touch the data | after the Play internal upload: every pack not made for this build's data |
+| qa | Release QA, and PRs into `develop` that touch the data | after the QA track upload, the same way |
+| production | Prod Release (waits for approval: production's environment ID lives in the `production` environment) | by Prod Publish Version when a new `update.minimum` is set: packs for builds below the lowest minimum. Players who haven't updated keep their tuning until they have to update |
+
+For every live pack, each number it changes is compared with the build's data: **carried** (the pack's value) is
+fine; **lost** (back to the value from before the pack) fails; a **third value** (re-tuned since) or a number
+whose entry is **gone** is a warning. A pack made for the build's own data (a code-only release) keeps applying
+and isn't checked. The pack file must be on the branch, with the sha256 the pointer names.
+
+- **A number that should go back:** add it to `drift_allow.json` with a reason, and remove the line once that
+  pack is retired.
+- **`gamedata.overrides`** apply to every build, the new one included, so the check warns while any are live.
+  Fold them into `game_data.json` in the release and empty `overrides` in `gamedata.json`.
+- Publishing also drops entries for builds below every `update.minimum.*`. Remove one by hand in the dashboard
+  sooner if nobody runs that build (analytics `data_pack`).
+
+The upload uses the `ci-ccd` service account (`UGS_CCD_SERVICE_KEY_ID` / `UGS_CCD_SERVICE_KEY_SECRET`,
+docs/runbooks/secrets.md); the pointer goes through `ci-project`, like the rest of this workflow.
 
 Other commands: `validate [pack ...]`, `apply <pack> --base <ref> --out <file>` (base plus pack, for a hand
 check), `hash [file | --ref <ref>]`. `testdata/data_hash_cases.json` (from `hash-cases`) holds the hash

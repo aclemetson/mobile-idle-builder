@@ -431,8 +431,8 @@
     },
     {
       "id":                  "prog_prestige_currency_1000",
-      "displayName":         "Prestige Hoarder",
-      "description":         "Accumulate 1,000 prestige currency earned across all runs.",
+      "displayName":         "Higgs Hoarder",
+      "description":         "Accumulate 1,000 Higgs Bosons earned across all runs.",
       "category":            "Progression",
       "triggerType":         "TotalPrestigeCurrencyEarned",
       "triggerTargetId":     "",

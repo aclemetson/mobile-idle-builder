@@ -113,7 +113,10 @@ jobs:
           # calls from shared runners hit the rate limit (403) and fail the job in seconds.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          unityVersion: 6000.3.6f1
+          unityVersion: 6000.3.30f1
+          # unityci/editor image series. The action defaults to '3', which has no 6000.3.30f1 images
+          # (only ubuntu-6000.3.30f1-ios-4.x exists). A whole number only: the CLI reads it as a number, so '4.0.0' becomes 'ios-NaN'.
+          containerRegistryImageVersion: '4'
           # Pinned so builds are reproducible and "latest" needs no API lookup. Bump on purpose.
           cliVersion: v0.1.76
           targetPlatform: iOS
@@ -132,7 +135,7 @@ jobs:
   release:
     name: Archive and Upload to TestFlight
     needs: build
-    runs-on: macos-latest
+    runs-on: xcode-27
     env:
       UGS_SERVICE_KEY_ID: ${{ secrets.UGS_PROJECT_SERVICE_KEY_ID }}
       UGS_SERVICE_SECRET: ${{ secrets.UGS_PROJECT_SERVICE_KEY_SECRET }}
@@ -152,13 +155,23 @@ jobs:
           name: ios-xcode-project
           path: build/iOS
 
-      # Pin Xcode for reproducible build times. `latest-stable` drifted the
-      # runner to Xcode 26.5, which made the archive ~3x slower (~50 min) and
-      # nearly hit the timeout. 26.3 is the known-good, fast version that
-      # archived this project in ~17 min. Bump deliberately, not implicitly.
+      # Pin Xcode for reproducible build times; bump deliberately, not implicitly.
+      # Xcode 27 (iOS 27 SDK) is required for uploads from April 2027 (ITMS-90725).
+      # 27.1, not 27.2: 27.2 has build-failure reports. Never the `-xlarge` label (billed).
       - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1
         with:
-          xcode-version: '26.3'
+          xcode-version: '27.1'
+
+      # Apps built with the iOS 27 SDK must use the UIScene lifecycle or they do not launch.
+      # Unity 6000.3.8f1+ generates the scene manifest; fail here rather than ship a dead build.
+      - name: Check Info.plist has a UIScene manifest
+        run: |
+          xcodebuild -version
+          if ! /usr/libexec/PlistBuddy -c "Print :UIApplicationSceneManifest" build/iOS/Info.plist >/dev/null 2>&1; then
+            echo "::error::build/iOS/Info.plist has no UIApplicationSceneManifest; an iOS 27 SDK build would not launch"
+            exit 1
+          fi
+          echo "UIApplicationSceneManifest present"
 
       - name: Archive, sign, and upload to TestFlight
         env:
