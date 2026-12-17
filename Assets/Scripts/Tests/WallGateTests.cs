@@ -117,8 +117,14 @@ namespace MobileIdleBuilder.Tests
                 ["ecosystems"]           = new[] { ("growth_media", 4), ("entropy_echo", 1) },
                 ["bio_early_humans"]     = new[] { ("growth_media", 5) },
                 ["light_alloys"]         = new[] { ("furnace_heat", 3) },
+                // Engineering: one level a stage (owner 2026-12-17)
+                ["semiconductors"]       = new[] { ("furnace_heat", 4) },
+                ["superconductors"]      = new[] { ("furnace_heat", 5), ("precision", 1) },
                 ["metamaterials"]        = new[] { ("furnace_heat", 6), ("precision", 2) },
-                ["gravitics"]            = new[] { ("precision", 5) },
+                ["containment"]          = new[] { ("precision", 3) },
+                ["structures"]           = new[] { ("precision", 4) },
+                ["antimatter"]           = new[] { ("precision", 5) },
+                ["gravitics"]            = new[] { ("precision", 6) },
                 ["dyson_engineering"]    = new[] { ("precision", 7) },
             };
             foreach (var kv in expected)

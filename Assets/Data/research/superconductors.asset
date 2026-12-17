@@ -26,7 +26,11 @@ MonoBehaviour:
   requiredWorld: world_engineering
   world: world_engineering
   track: 0
-  requiredUpgrades: []
+  requiredUpgrades:
+  - upgradeId: furnace_heat
+    level: 5
+  - upgradeId: precision
+    level: 1
   costBaseCurrency: 28100000000
   costPrestigeCurrency: 0
   moneyCost: 281000

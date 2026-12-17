@@ -3092,6 +3092,9 @@
       ],
       "world_deliveries": [
         { "item": "hydrochloric_acid", "quantity": 10 }
+      ],
+      "required_upgrades": [
+        { "upgrade": "furnace_heat", "level": 4 }
       ]
     },
     {
@@ -3150,6 +3153,10 @@
       ],
       "world_deliveries": [
         { "item": "reptile", "quantity": 1 }
+      ],
+      "required_upgrades": [
+        { "upgrade": "furnace_heat", "level": 5 },
+        { "upgrade": "precision", "level": 1 }
       ]
     },
     {
@@ -3244,6 +3251,9 @@
       ],
       "world_deliveries": [
         { "item": "ecosystem", "quantity": 1 }
+      ],
+      "required_upgrades": [
+        { "upgrade": "precision", "level": 3 }
       ]
     },
     {
@@ -3271,6 +3281,9 @@
       "money_cost": 1330000,
       "deliveries": [
         { "item": "plasma_containment_ring", "quantity": 3 }
+      ],
+      "required_upgrades": [
+        { "upgrade": "precision", "level": 4 }
       ]
     },
     {
@@ -3301,6 +3314,9 @@
       ],
       "world_deliveries": [
         { "item": "early_humans", "quantity": 1 }
+      ],
+      "required_upgrades": [
+        { "upgrade": "precision", "level": 5 }
       ]
     },
     {
@@ -3326,7 +3342,7 @@
       "world": "world_engineering",
       "planned": true,
       "required_upgrades": [
-        { "upgrade": "precision", "level": 5 }
+        { "upgrade": "precision", "level": 6 }
       ],
       "money_cost": 1830000,
       "deliveries": [

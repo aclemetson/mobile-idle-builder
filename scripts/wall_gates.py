@@ -50,9 +50,16 @@ GATES = {
     "bio_mammals":          ("mammals",         [("memory_resonance", 6)]),
     "ecosystems":           ("ecosystem",       [("growth_media", 4), ("entropy_echo", 1)]),
     "bio_early_humans":     ("early_humans",    [("growth_media", 5)]),
-    "light_alloys":         ("titanium_alloy",  [("furnace_heat", 3)]),                             # FH 3
-    "metamaterials":        ("metamaterial",    [("furnace_heat", 6), ("precision", 2)]),           # FH 6, Pr 1
-    "gravitics":            ("graviton_lens",   [("precision", 5)]),                                # Pr 4
+    # Engineering spread (owner 2026-12-17): one level a stage. Metamaterials held the plan for 22.5 days when it was the
+    # only gate between Light Alloys and Gravitics; the levels asked for in total barely change.
+    "light_alloys":         ("titanium_alloy",  [("furnace_heat", 3)]),
+    "semiconductors":       ("semiconductor_wafer", [("furnace_heat", 4)]),
+    "superconductors":      ("superconductor",  [("furnace_heat", 5), ("precision", 1)]),
+    "metamaterials":        ("metamaterial",    [("furnace_heat", 6), ("precision", 2)]),
+    "containment":          ("plasma_containment_ring", [("precision", 3)]),
+    "structures":           ("orbital_frame",   [("precision", 4)]),
+    "antimatter":           ("antimatter_cell", [("precision", 5)]),
+    "gravitics":            ("graviton_lens",   [("precision", 6)]),
     "dyson_engineering":    ("dyson_node",      [("precision", 7)]),                                # "near max"
 }
 

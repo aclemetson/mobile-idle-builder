@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 99159349759bc444f9d2a63f48801418, type: 3}
   m_Name: GameDataIndex
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.GameDataIndexSO
-  dataHash: fe8348ecd0bca68d
+  dataHash: 30dbb3af44f4ae4c
   config: {fileID: 11400000, guid: b2d7bd090f7eb5b498c6c159c7d7a5b0, type: 2}
   fields:
   - {fileID: 11400000, guid: fdbea0cd763851c40b04eb4df78f4999, type: 2}
