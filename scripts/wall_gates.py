@@ -67,26 +67,37 @@ REPRICE = {
     "fusion_ii":                 331_000,    # was 1.01M (105 min, Sodium)
     "mid_elements":              386_000,    # was 1.48M (112 min, Silicon)
     "fusion_iii":              1_210_000,    # was 1.48M
-    "spallation_9":            9_300_000,    # was 16.8M; below spallation_10 (the fit's 10.0M would not be)
-    "spallation_10":           9_350_000,    # was 17.7M
-    "fatty_acids":            23_300_000,    # was 35.6M
-    "iron_convergence":       56_200_000,    # was 70.8M
-    "energy_currency": 53_100_000,  # round 2 (S3 gap fit)    # was 884M: a 534 min grind (ATP)
-    "spallation_11":   16_500_000,  # round 2 (S3 gap fit)    # was 70.8M: 125 min (Copper)
+    "spallation_9":            75_000_000,    # woven: beside the first Biology research (was 9.3M)
+    "spallation_10":           200_000_000,    # woven: beside the first cells (was 9.35M)
+    "fatty_acids":            20_000_000,    # was 35.6M, then 23.3M
+    "iron_convergence":       17_000_000_000,    # WOVEN, the last one (was 56.2M)
+    "energy_currency": 46_000_000,    # was 53.1M (66 min once the late salts and Photosynthesis moved after it)
+    "spallation_11":   2_000_000_000,  # WOVEN from here on (was 16.5M)
     "decay_branches":   2_180_000,  # round 2 (S3 gap fit)    # was 6.27M: 69 min; 4.54M until the Physics lattice (2026-12-05) moved the
                                       # descent before Explosive Burning (scripts/physics_lattice.py rescaled it)
     # P6 F: past ATP every node whose grind in the first run that reaches it passed 55 min, priced for ~50 min and
     # iterated with the gated run plan until it settled (prices move net worth, so prestige currency). Never below a
     # prerequisite (base_metals stays at ore_prospecting's price, a 68 min gap). Deep Physics is left alone: optional.
-    "biology_lab":           95_400_000,  # round 2 (S3 gap fit)    # was 167M: 30M moved to the bio_* nodes after it (c4)
+    "biology_lab":           10_050_000,  # woven: opens while Chemistry still has research left (was 95.4M)
     "cell_biology":          195_000_000,    # was 1.09B
     "bio_endosymbiosis":     195_000_000,    # these two were multicellular_life, 500M (c4)
     "multicellular_life":    305_000_000,
-    "bio_animals":           305_000_000,    # these five were ecosystems, 1.87B (c4)
-    "bio_land_animals":      330_000_000,
-    "bio_mammals":           360_000_000,
-    "ecosystems":            400_000_000,
-    "bio_early_humans":      475_000_000,
+    "bio_animals":           1_100_000_000,    # WOVEN (was 305M)
+    "bio_land_animals":      1_400_000_000,
+    "bio_mammals":           1_600_000_000,
+    "ecosystems":            2_600_000_000,
+    "bio_early_humans":      9_000_000_000,
+    "explosive_burning":   2_200_000_000,    # WOVEN (was 40.7M)
+    "silicon_burning":     2_400_000_000,    # WOVEN (was 42.8M)
+    "lime_cycle":            700_000_000,    # WOVEN (was 4.48M)
+    "acids_and_bases":       750_000_000,    # WOVEN (was 4.73M)
+    "photosynthesis":      1_500_000_000,    # WOVEN (was 10M)
+    "bio_proteins":           36_000_000,    # these four were 1M and 14M under a 95.4M lab
+    "bio_glycoproteins":      36_000_000,
+    "bio_membranes":          37_000_000,
+    "bio_nucleic_acids":      37_000_000,
+    "fission_i":          17_500_000_000,    # Deep Physics, after Iron: never below its prerequisite (was 3.77B)
+    "transuranic_elements": 18_000_000_000,  # (was 5.76B)
     "ore_prospecting":     5_830_000_000,    # was 12.9B
     "base_metals":         5_830_000_000,    # was 14.6B
     "roasting":            5_830_000_000,    # was 14.6B
@@ -103,6 +114,44 @@ REPRICE = {
     "gravitics":         183_000_000_000,    # was 4.74T
     "dyson_engineering": 418_000_000_000,    # was 4.74T
 }
+
+
+# Woven worlds (owner 2026-12-17): inside one run every world keeps unlocking things, and Iron, the last Physics research,
+# lands about when Engineering finishes (before, Physics, Chemistry, Biology and Engineering ran one after another).
+# Physics, Chemistry and Biology share entropy, so price alone weaves them. Engineering is paid in money, so each stage
+# below also needs an item one of the other worlds makes, delivered there, every run (research[].world_deliveries,
+# ResearchDeliveries.WorldDone). stage -> (item, quantity, the research that unlocks the item).
+WORLD_ITEMS = {
+    "electrolysis":      ("copper", 10, "spallation_11"),
+    "light_alloys":      ("titanium", 10, "explosive_burning"),
+    "semiconductors":    ("hydrochloric_acid", 10, "acids_and_bases"),
+    "superconductors":   ("reptile", 1, "bio_land_animals"),
+    "metamaterials":     ("chromium", 10, "silicon_burning"),
+    "circuitry":         ("mammal", 1, "bio_mammals"),
+    "containment":       ("ecosystem", 1, "ecosystems"),
+    "antimatter":        ("early_humans", 1, "bio_early_humans"),
+    "dyson_engineering": ("iron", 10, "iron_convergence"),
+}
+# The research bought with entropy while Engineering runs, in the order its stages ask for it. OPENING is
+# what a player buys before Engineering opens the first time: the Path to Engineering ends on Mammals.
+WOVEN = ["spallation_11", "bio_animals", "explosive_burning", "lime_cycle", "acids_and_bases", "bio_land_animals",
+         "silicon_burning", "bio_mammals", "photosynthesis", "ecosystems", "bio_early_humans", "iron_convergence"]
+OPENING = ["lime_cycle", "acids_and_bases", "bio_animals", "bio_land_animals", "photosynthesis", "bio_mammals"]
+# Curve position of research woven into an earlier world's stretch (progression_curve.analyse orders by block).
+ORDER_BLOCK = {"spallation_9": "bio_cells", "spallation_10": "bio_multicellular"}
+
+
+def curve_key(rid, block, cost, block_order):
+    """Sort key of the pacing curve: block, then price; WOVEN research sits between Biology and Engineering."""
+    if rid in WOVEN:
+        order = OPENING + [w for w in WOVEN if w not in OPENING]
+        return block_order.get("bio_ecosystems", 0) + 0.5, order.index(rid)
+    return block_order.get(ORDER_BLOCK.get(rid, block), 0), cost
+
+
+def wanted_items(rid):
+    it = WORLD_ITEMS.get(rid)
+    return [{"item": it[0], "quantity": it[1]}] if it else []
 
 
 def wanted(rid):
@@ -123,14 +172,22 @@ def main():
     prices = [rid for rid, c in REPRICE.items() if research[rid]["cost_base_currency"] != c]
     for rid in prices:
         print(f"  {rid:22} cost {research[rid]['cost_base_currency']:,} -> {REPRICE[rid]:,}")
+    items = [r["id"] for r in d["research"] if (r.get("world_deliveries") or []) != wanted_items(r["id"])]
+    for rid in items:
+        print(f"  {rid:22} world items {research[rid].get('world_deliveries') or []} -> {wanted_items(rid)}")
+    for rid, (item, _, source) in WORLD_ITEMS.items():
+        if item not in research[source]["unlocks_items"] or source not in WOVEN:
+            raise SystemExit(f"{rid}: {item} is not unlocked by {source}, or {source} is not WOVEN")
     if "--check" in sys.argv:
-        sys.exit(1 if diffs or prices else 0)
+        sys.exit(1 if diffs or prices or items else 0)
     for rid in diffs:
         g.update("research", rid, required_upgrades=wanted(rid))
     for rid in prices:
         g.update("research", rid, cost_base_currency=REPRICE[rid])
+    for rid in items:
+        g.update("research", rid, world_deliveries=wanted_items(rid))
     g.save()
-    print(f"{len(diffs)} wall gates written, {len(prices)} research repriced")
+    print(f"{len(diffs)} wall gates written, {len(prices)} research repriced, {len(items)} world items")
 
 
 if __name__ == "__main__":

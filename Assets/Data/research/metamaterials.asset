@@ -40,6 +40,9 @@ MonoBehaviour:
   deliveries:
   - item: {fileID: 11400000, guid: 4961c6c0e8079244ebf14e548d2f054f, type: 2}
     quantity: 7
+  worldDeliveries:
+  - item: {fileID: 11400000, guid: 645e50d6505ef684bb44d92ee861a907, type: 2}
+    quantity: 10
   introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: baa79aaa0a014ce4189cb696387a0deb, type: 2}

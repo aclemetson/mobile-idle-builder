@@ -29,13 +29,14 @@ MonoBehaviour:
   world: world_chemistry
   track: 0
   requiredUpgrades: []
-  costBaseCurrency: 4730000
+  costBaseCurrency: 750000000
   costPrestigeCurrency: 0
   moneyCost: 0
   durationSeconds: 900
   fieldCooldownMult: 1
   effects: []
   deliveries: []
+  worldDeliveries: []
   introDialogueId: chem_acids_bases
   unlocksItems:
   - {fileID: 11400000, guid: 6d9f8b3ab58045d4bad8994bb958555b, type: 2}

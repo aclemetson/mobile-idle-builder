@@ -63,7 +63,7 @@ namespace MobileIdleBuilder.Tests
             Assert.IsEmpty(lab.prerequisites, "nothing in Chemistry leads to it: the tasks open Biology");
             var atp = System.Array.Find(rdb.allResearch, r => r != null && r.id == "energy_currency");
             Assert.IsNull(System.Array.Find(atp.unlocksResearch, r => r != null && r.id == "biology_lab"));
-            Assert.GreaterOrEqual(lab.costBaseCurrency, atp.costBaseCurrency, "still priced after ATP");
+            Assert.Less(lab.costBaseCurrency, atp.costBaseCurrency, "woven worlds (2026-12-17): once Biology is open, a run starts it before ATP");
         }
 
         // ── site_bio_lab introduces the organic fields, zeroes the physics fields ─

@@ -516,6 +516,7 @@ namespace MobileIdleBuilder.Editor
             so.unlocksBuildings = ResolveArray(data.unlocks_buildings, buildingLookup, $"ResearchSO '{data.id}'.unlocksBuildings");
             so.unlocksResearch  = ResolveArray(data.unlocks_research,  researchLookup, $"ResearchSO '{data.id}'.unlocksResearch");
             so.deliveries       = BuildIngredients(data.deliveries,    itemLookup,     $"ResearchSO '{data.id}'.deliveries");
+            so.worldDeliveries  = BuildIngredients(data.world_deliveries, itemLookup,  $"ResearchSO '{data.id}'.worldDeliveries");
             EditorUtility.SetDirty(so);
         }
 

@@ -27,7 +27,7 @@ MonoBehaviour:
   world: world_biology
   track: 1
   requiredUpgrades: []
-  costBaseCurrency: 384000000
+  costBaseCurrency: 92200000
   costPrestigeCurrency: 0
   moneyCost: 0
   durationSeconds: 1521
@@ -36,6 +36,7 @@ MonoBehaviour:
   - type: 6
     value: 5
   deliveries: []
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems: []
   unlocksRecipes: []

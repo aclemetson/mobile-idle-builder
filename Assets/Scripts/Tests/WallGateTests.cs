@@ -134,15 +134,15 @@ namespace MobileIdleBuilder.Tests
         [Test]
         public void GateLevels_AreRealShopLevels_InATierOpenByThen()
         {
-            // A shop tier opens at a milestone (ShopTiers.Derived): 2 the Oxygen wall, 3 Chemistry, 4 Iron Convergence,
-            // 5 Ecosystems. A wall may only need tiers whose milestone's block comes no later than the wall's block.
+            // A shop tier opens at a milestone (ShopTiers.Derived): 2 the Oxygen wall, 3 Chemistry, 4 Biology,
+            // 5 Engineering. A wall may only need tiers whose milestone's block comes no later than the wall's block.
             var db = Resources.Load<ResearchDatabaseSO>("ResearchDatabase");
             var byId = db.allResearch.Where(r => r != null).ToDictionary(r => r.id);
             int Order(ResearchSO r) => System.Array.Find(db.blocks, b => b.id == r.block)?.order ?? int.MaxValue;
             var milestone = new Dictionary<int, string>
             {
                 [1] = null, [2] = ShopTiers.OxygenWallResearch, [3] = "chemistry_lab",
-                [4] = ShopTiers.IronResearch, [5] = ShopTiers.EcosystemResearch,
+                [4] = "biology_lab", [5] = "ore_prospecting",
             };
             foreach (var r in byId.Values)
             {

@@ -144,6 +144,16 @@ namespace MobileIdleBuilder
         /// <summary>A research pack is complete (live or offline): say so, save, and let the panel redraw.</summary>
         void AnnounceResearchPacks()
         {
+            if (ResearchDeliveries.PendingWorldAnnouncements.Count > 0)
+            {
+                foreach (var r in ResearchDeliveries.PendingWorldAnnouncements)
+                {
+                    GameLogger.Info($"[ResearchDeliveries] World items delivered: {r.id}");
+                    InventoryPopupController.NotifyWarning(Loc.Ui("Delivered for Engineering: {0}.", r.DisplayName));
+                }
+                ResearchDeliveries.PendingWorldAnnouncements.Clear();
+                SaveManager.Instance?.SaveLocal();
+            }
             if (ResearchDeliveries.PendingAnnouncements.Count == 0) return;
             var done = ResearchDeliveries.PendingAnnouncements.ToArray();
             ResearchDeliveries.PendingAnnouncements.Clear();
