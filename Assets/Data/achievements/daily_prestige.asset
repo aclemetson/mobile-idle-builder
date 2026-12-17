@@ -14,13 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.AchievementSO
   id: daily_prestige
   displayName: Quick Cycle
-  description: Complete a prestige run today.
+  description: Complete a prestige run today. Not needed for Day Well Spent.
   icon: {fileID: 0}
   isHidden: 0
   category: 1
   triggerType: 4
   triggerTargetId: 
   triggerQuantity: 1
+  lastRunShare: 0
+  optionalForBonus: 1
   rewards: []
   paidCurrencyReward: 8
   prestigeCurrencyReward: 0

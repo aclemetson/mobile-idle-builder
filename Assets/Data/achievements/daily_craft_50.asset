@@ -14,13 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.AchievementSO
   id: daily_craft_50
   displayName: Assembly Rush
-  description: Craft 50 items in a single day.
+  description: Craft 300 items in a single day.
   icon: {fileID: 0}
   isHidden: 0
   category: 1
   triggerType: 0
   triggerTargetId: 
-  triggerQuantity: 50
+  triggerQuantity: 300
+  lastRunShare: 0
+  optionalForBonus: 0
   rewards: []
   paidCurrencyReward: 4
   prestigeCurrencyReward: 0

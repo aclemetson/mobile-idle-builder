@@ -14,13 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.AchievementSO
   id: weekly_craft_500
   displayName: Mass Production
-  description: Craft 500 items this week.
+  description: Craft 10,000 items this week.
   icon: {fileID: 0}
   isHidden: 0
   category: 2
   triggerType: 0
   triggerTargetId: 
-  triggerQuantity: 500
+  triggerQuantity: 10000
+  lastRunShare: 0
+  optionalForBonus: 0
   rewards: []
   paidCurrencyReward: 25
   prestigeCurrencyReward: 0

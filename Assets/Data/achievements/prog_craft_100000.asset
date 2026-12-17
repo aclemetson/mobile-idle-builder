@@ -14,13 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.AchievementSO
   id: prog_craft_100000
   displayName: Quantum Factory
-  description: Craft 100,000 items total.
+  description: Craft 300,000 items total.
   icon: {fileID: 0}
   isHidden: 1
   category: 0
   triggerType: 0
   triggerTargetId: 
-  triggerQuantity: 100000
+  triggerQuantity: 300000
+  lastRunShare: 0
+  optionalForBonus: 0
   rewards: []
   paidCurrencyReward: 50
   prestigeCurrencyReward: 0

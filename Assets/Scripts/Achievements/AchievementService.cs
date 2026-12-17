@@ -44,7 +44,7 @@ namespace MobileIdleBuilder
         public event Action<AchievementSO> OnRewardClaimed;
 
         // Runtime state — rebuilt from save on Start
-        readonly Dictionary<string, int> _progress    = new();
+        readonly Dictionary<string, long> _progress   = new();
         readonly HashSet<string>         _completed   = new();
         readonly HashSet<string>         _unclaimed   = new();
 
@@ -78,7 +78,7 @@ namespace MobileIdleBuilder
         static bool TutorialRunning => SaveManager.Instance?.Current?.tutorial?.isActive ?? false;
 
         // Achievement events that arrived before the save was final, replayed by Initialize.
-        readonly List<(AchievementTrigger trigger, string targetId, int delta, bool absolute)> _pendingEvents = new();
+        readonly List<(AchievementTrigger trigger, string targetId, long delta, bool absolute)> _pendingEvents = new();
 
         /// <summary>Longest wait for the save load before initializing anyway (the load has its own timeouts).</summary>
         internal const float SaveWaitTimeoutSeconds = 30f;
@@ -146,7 +146,7 @@ namespace MobileIdleBuilder
 
             if (_pendingEvents.Count == 0) return;
             GameLogger.Info($"[Achievements] Replaying {_pendingEvents.Count} event(s) held during load.");
-            var pending = new List<(AchievementTrigger, string, int, bool)>(_pendingEvents);
+            var pending = new List<(AchievementTrigger, string, long, bool)>(_pendingEvents);
             _pendingEvents.Clear();
             foreach (var (trigger, targetId, delta, absolute) in pending)
                 Evaluate(trigger, targetId, delta, absolute);
@@ -175,10 +175,12 @@ namespace MobileIdleBuilder
                 _completed.Add(id);
 
             foreach (var entry in save.achievementProgress)
-                _progress[entry.id] = entry.count;
+                _progress[entry.id] = Math.Max(0L, entry.count);   // saves from before 2026-12-17 can hold a wrapped negative count
 
+            // An achievement that has left the game can't be claimed; kept, it would light the red dot for good.
             foreach (var id in save.unclaimedAchievements)
-                _unclaimed.Add(id);
+                if (database == null || database.Get(id) != null) _unclaimed.Add(id);
+                else GameLogger.Info($"[Achievements] Dropped unclaimed '{id}': no longer in the game.");
 
             GameLogger.Info($"[Achievements] Loaded from save (player={save.playerId}, lastSaved={save.lastSaved}): " +
                             $"completed {DescribeByCategory(_completed)}; unclaimed {DescribeByCategory(_unclaimed)}; " +
@@ -330,6 +332,8 @@ namespace MobileIdleBuilder
                        : $"UNPARSEABLE deadline '{stored}'";
 
             var cleared = ResetCategory(category);
+            if (category == AchievementCategory.Daily && SaveManager.Instance?.Current is { } current)
+                current.dailyEntropyBase = current.lastRunEntropySpent;
             stored = fresh.ToString("o");
             reset = dirty = true;
 
@@ -350,7 +354,7 @@ namespace MobileIdleBuilder
                 if (a == null || a.category != category) continue;
                 if (_completed.Remove(a.id)) completed.Add(a.id);
                 if (_unclaimed.Remove(a.id)) unclaimed.Add(a.id);
-                if (_progress.TryGetValue(a.id, out int n) && _progress.Remove(a.id)) progress.Add($"{a.id}={n}");
+                if (_progress.TryGetValue(a.id, out long n) && _progress.Remove(a.id)) progress.Add($"{a.id}={n}");
             }
             if (completed.Count + unclaimed.Count + progress.Count == 0) return "nothing";
             return $"completed [{string.Join(", ", completed)}], UNCLAIMED [{string.Join(", ", unclaimed)}], " +
@@ -450,7 +454,7 @@ namespace MobileIdleBuilder
         /// <summary>
         /// Call when the player claims a tournament reward that counts as a win (<see cref="TournamentRules.IsWin"/>:
         /// the promotion zone, or the Champion podium). The trigger keeps its old WinPVP name so saved progress and
-        /// achievements.json stay valid.
+        /// achievements.json stay valid. No achievement uses it since 2026-12-17 (owner: wait until tournaments settle).
         /// </summary>
         public void NotifyTournamentWin() =>
             Evaluate(AchievementTrigger.WinPVP, targetId: "", delta: 1);
@@ -468,13 +472,13 @@ namespace MobileIdleBuilder
         /// <summary>Call whenever entropy is spent; pass the amount spent this transaction.</summary>
         public void NotifyEntropySpent(long amount)
         {
-            Evaluate(AchievementTrigger.SpendEntropy, targetId: "", delta: (int)Mathf.Min(amount, int.MaxValue));
+            Evaluate(AchievementTrigger.SpendEntropy, targetId: "", delta: amount);
         }
 
         /// <summary>Call when the player earns prestige currency; pass the amount earned this prestige.</summary>
         public void NotifyPrestigeCurrencyEarned(long amount) =>
             Evaluate(AchievementTrigger.TotalPrestigeCurrencyEarned, targetId: "",
-                     delta: (int)Mathf.Min(amount, int.MaxValue));
+                     delta: amount);
 
         // ── Evaluation ────────────────────────────────────────────────────────
 
@@ -482,7 +486,7 @@ namespace MobileIdleBuilder
         /// When true, <paramref name="delta"/> replaces the stored count rather than adding to it.
         /// Used for tier and codex totals which are inherently monotonically increasing.
         /// </param>
-        void Evaluate(AchievementTrigger trigger, string targetId, int delta, bool absolute = false)
+        void Evaluate(AchievementTrigger trigger, string targetId, long delta, bool absolute = false)
         {
             if (database == null) return;
 
@@ -508,12 +512,12 @@ namespace MobileIdleBuilder
                 if (!string.IsNullOrEmpty(achievement.triggerTargetId) &&
                     achievement.triggerTargetId != targetId)        continue;
 
-                _progress.TryGetValue(achievement.id, out int current);
-                int updated = absolute ? Mathf.Max(current, delta) : current + delta;
+                _progress.TryGetValue(achievement.id, out long current);
+                long updated = absolute ? Math.Max(current, delta) : AddClamped(current, delta);
                 _progress[achievement.id] = updated;
                 dirty = true;
 
-                if (updated >= achievement.triggerQuantity)
+                if (updated >= TargetFor(achievement))
                 {
                     Complete(achievement);
                     completedCategories.Add(achievement.category);
@@ -526,6 +530,20 @@ namespace MobileIdleBuilder
             foreach (var cat in completedCategories)
                 CheckCategoryComplete(cat);
         }
+
+        /// <summary>Adds without wrapping past long.MaxValue.</summary>
+        internal static long AddClamped(long current, long delta) =>
+            delta > 0 && current > long.MaxValue - delta ? long.MaxValue : current + delta;
+
+        /// <summary>
+        /// The count that completes <paramref name="a"/>: its triggerQuantity or, with a lastRunShare, that share of
+        /// the entropy spent in the last run before today (never below triggerQuantity).
+        /// </summary>
+        public long TargetFor(AchievementSO a) =>
+            TargetFor(a, SaveManager.Instance?.Current?.dailyEntropyBase ?? 0L);
+
+        internal static long TargetFor(AchievementSO a, long entropyBase) =>
+            a.lastRunShare > 0f ? Math.Max(a.triggerQuantity, (long)(entropyBase * (double)a.lastRunShare)) : a.triggerQuantity;
 
         void Complete(AchievementSO achievement)
         {
@@ -582,7 +600,8 @@ namespace MobileIdleBuilder
 
         /// <summary>
         /// If all non-bonus achievements in <paramref name="category"/> are completed,
-        /// auto-completes the category's bonus achievement (e.g. daily_complete).
+        /// auto-completes the category's bonus achievement (e.g. daily_complete). Ones marked
+        /// optionalForBonus (the daily prestige) don't hold it back.
         /// </summary>
         public void CheckCategoryComplete(AchievementCategory category)
         {
@@ -592,7 +611,7 @@ namespace MobileIdleBuilder
             if (string.IsNullOrEmpty(bonusId) || _completed.Contains(bonusId)) return;
 
             bool allDone = database.All
-                .Where(a => a != null && a.category == category && a.id != bonusId)
+                .Where(a => a != null && a.category == category && a.id != bonusId && !a.optionalForBonus)
                 .All(a => _completed.Contains(a.id));
 
             if (!allDone) return;
@@ -673,8 +692,9 @@ namespace MobileIdleBuilder
         public IEnumerable<AchievementSO> GetByCategory(AchievementCategory cat) =>
             database?.All.Where(a => a != null && a.category == cat) ?? Enumerable.Empty<AchievementSO>();
         public bool IsCompleted(string id)                      => _completed.Contains(id);
-        public int  GetProgress(string id)                      => _progress.TryGetValue(id, out var c) ? c : 0;
-        public int  CompletedCount                              => _completed.Count;
+        public long GetProgress(string id)                      => _progress.TryGetValue(id, out var c) ? c : 0;
+        /// <summary>Completed ones still in the game (a save can hold ids of removed achievements).</summary>
+        public int  CompletedCount                              => database == null ? _completed.Count : _completed.Count(id => database.Get(id) != null);
 
         /// <summary>
         /// Returns a human-readable string showing how long until the next reset for a category,

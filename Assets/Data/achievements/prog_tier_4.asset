@@ -21,6 +21,8 @@ MonoBehaviour:
   triggerType: 3
   triggerTargetId: 4
   triggerQuantity: 4
+  lastRunShare: 0
+  optionalForBonus: 0
   rewards: []
   paidCurrencyReward: 35
   prestigeCurrencyReward: 0

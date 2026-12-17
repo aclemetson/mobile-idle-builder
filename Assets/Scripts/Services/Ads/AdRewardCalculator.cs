@@ -213,7 +213,7 @@ namespace MobileIdleBuilder
             if (save?.adWatchCounts == null) return 0;
             string id = p.ToString();
             foreach (var e in save.adWatchCounts)
-                if (e.id == id) return e.count;
+                if (e.id == id) return (int)e.count;
             return 0;
         }
 
