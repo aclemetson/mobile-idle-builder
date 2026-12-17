@@ -26,7 +26,9 @@ MonoBehaviour:
   requiredWorld: 
   world: world_biology
   track: 0
-  requiredUpgrades: []
+  requiredUpgrades:
+  - upgradeId: memory_resonance
+    level: 6
   costBaseCurrency: 360000000
   costPrestigeCurrency: 0
   moneyCost: 0
