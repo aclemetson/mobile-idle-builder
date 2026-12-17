@@ -15,7 +15,7 @@ MonoBehaviour:
   id: bio_membranes
   displayName: Lipid Membranes
   description: Opens the Lipid Film. The Biosynthesizer can line lipids up into membranes.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 7f89919f3b9400945ac4a2d740e52c08, type: 3}
   branch: 5
   prerequisites:
   - {fileID: 11400000, guid: dccc154a9b1bcc047b220f72adfc2a32, type: 2}

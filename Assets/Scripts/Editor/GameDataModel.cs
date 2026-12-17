@@ -251,6 +251,9 @@ namespace MobileIdleBuilder.Editor
         public bool     resets_on_prestige     = true;
         public string   codex_entry            = "";
         public string   icon_path              = "TODO";
+        // Research tree tile picture (p15): an item or building id (its icon), or an asset path. Empty = the
+        // default rule (ResearchIcons.DefaultSource) after Assets/Art/Icons/Research/{id}.png.
+        public string   icon                   = "";
         public string   block                  = "";    // research_blocks id (game phase)
         public int      tree_x                 = -1;    // research tree layout from the editor; -1 = auto layout
         public int      tree_y                 = -1;

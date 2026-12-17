@@ -15,7 +15,7 @@ MonoBehaviour:
   id: bio_animals
   displayName: First Animals
   description: Grow organs into a worm, then a fish. Unlocks the Bioreactor.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 8a6d9292a3fa77544b43d8665332d943, type: 3}
   branch: 5
   prerequisites:
   - {fileID: 11400000, guid: 8c201ae96fdd4c04f9bbb88f15152c83, type: 2}

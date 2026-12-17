@@ -15,7 +15,7 @@ MonoBehaviour:
   id: fatty_acids
   displayName: Fatty Acids
   description: 'Fatty Acids: Palmitic Acid (fatty acid).'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: e57665838a1d063409b9ed6c20f9ce57, type: 3}
   branch: 0
   prerequisites:
   - {fileID: 11400000, guid: d52c36fb019a9ae43aedfbee7ae364d1, type: 2}

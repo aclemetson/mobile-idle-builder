@@ -17,7 +17,7 @@ MonoBehaviour:
   description: 'Unlocks the Power Relay: a mast that carries the grid''s power a
     few tiles further without generating any eV. Chain relays to let one generator
     feed distant buildings.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 610dab15a0bd48e41a842a765f57963a, type: 3}
   branch: 3
   prerequisites:
   - {fileID: 11400000, guid: a73fd95767db1af40ae88cc0b35e971b, type: 2}

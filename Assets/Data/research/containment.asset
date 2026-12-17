@@ -15,7 +15,7 @@ MonoBehaviour:
   id: containment
   displayName: Plasma Containment
   description: 'Plasma Containment: Plasma Containment Ring.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: d209064ae7588764c9caee58013899c3, type: 3}
   branch: 3
   prerequisites:
   - {fileID: 11400000, guid: 407758744366c814d991e87b6a1dd0c1, type: 2}

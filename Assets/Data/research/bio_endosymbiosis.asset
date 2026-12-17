@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Complex Cells
   description: Turn bacteria into mitochondria and grow complex cells around them.
     Harvesters on ATP Springs make ATP twice as fast. Unlocks the Tissue Culture.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: ad1dfb4845436654db836a1cfaa20d45, type: 3}
   branch: 5
   prerequisites:
   - {fileID: 11400000, guid: d2878676895346440b5cd05f90ba887f, type: 2}

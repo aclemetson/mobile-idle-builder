@@ -15,7 +15,7 @@ MonoBehaviour:
   id: decay_stacking_4
   displayName: Decay Stacking IV
   description: Decay Chamber stacks up to 5 high.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: bd89941ac7975794ab826e68aceec19a, type: 3}
   branch: 1
   prerequisites:
   - {fileID: 11400000, guid: 30d0224db45e95948a242aebfaeb4d64, type: 2}

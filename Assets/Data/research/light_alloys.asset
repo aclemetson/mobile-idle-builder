@@ -15,7 +15,7 @@ MonoBehaviour:
   id: light_alloys
   displayName: Light Alloys
   description: 'Light Alloys: Titanium Alloy, Carbon Fiber.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: aff457279579e954ab7b3481adc5a2ad, type: 3}
   branch: 2
   prerequisites:
   - {fileID: 11400000, guid: cb2a1a0069313204aa80255a12b3e9ac, type: 2}

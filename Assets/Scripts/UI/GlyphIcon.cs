@@ -34,6 +34,8 @@ namespace MobileIdleBuilder
             Evolution,
             // Dev console time button
             Clock,
+            // Research tree tile badge (p15): a padlock on locked research
+            Lock,
         }
 
         public const string UssClass     = "glyph-icon";
@@ -146,6 +148,7 @@ namespace MobileIdleBuilder
                 case Kind.FastForward:   DrawFastForward(p, c, h);   break;
                 case Kind.Evolution:     DrawEvolution(p, c, h);     break;
                 case Kind.Clock:         DrawClock(p, c, h);         break;
+                case Kind.Lock:          DrawLock(p, c, h);          break;
             }
         }
 
@@ -183,6 +186,19 @@ namespace MobileIdleBuilder
         {
             Circle(p, c, 0.84f * h);
             Poly(p, c, h, false, 0f, -0.5f, 0f, 0f, 0.35f, 0.2f);
+        }
+
+        /// <summary>Padlock: a filled body with the shackle arched above it.</summary>
+        static void DrawLock(Painter2D p, Vector2 c, float h)
+        {
+            Poly(p, c, h, true, -0.62f, -0.05f, 0.62f, -0.05f, 0.62f, 0.82f, -0.62f, 0.82f);
+            p.Fill();
+            p.BeginPath();
+            p.MoveTo(P(c, h, -0.38f, -0.05f));
+            p.LineTo(P(c, h, -0.38f, -0.42f));
+            p.Arc(P(c, h, 0f, -0.42f), 0.38f * h, new Angle(180f, AngleUnit.Degree), new Angle(360f, AngleUnit.Degree));
+            p.LineTo(P(c, h, 0.38f, -0.05f));
+            p.Stroke();
         }
 
         /// <summary>Fast-forward: two filled triangles pointing right, touching at the middle.</summary>

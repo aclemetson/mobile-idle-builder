@@ -15,7 +15,7 @@ MonoBehaviour:
   id: steelmaking
   displayName: Steelmaking
   description: 'Steelmaking: Pig Iron, Steel.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: a32e33836d9ba6041a3291e3b443a4af, type: 3}
   branch: 2
   prerequisites:
   - {fileID: 11400000, guid: d972fab1d135c7f4694979b3619e3406, type: 2}

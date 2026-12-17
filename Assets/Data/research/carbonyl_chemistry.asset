@@ -15,7 +15,7 @@ MonoBehaviour:
   id: carbonyl_chemistry
   displayName: Carbonyl Chemistry
   description: 'Carbonyl Chemistry: Formaldehyde, Methanol, Formic Acid.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 9b7c44bd7d28ed94c8a6924cd6a6da8b, type: 3}
   branch: 0
   prerequisites:
   - {fileID: 11400000, guid: 8df3263ba828dd242a8e4db2896dc77f, type: 2}

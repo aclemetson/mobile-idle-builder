@@ -129,4 +129,6 @@ Both capacity tracks are research-gated in the UI by `surplus_containment` (Feed
 - Bump `_meta.version` when adding content sections.
 - The prestige-shop upgrade catalogue is NOT in game_data.json — it is hardcoded in `PersistentUpgradeService.cs:59`. Don't look for it in JSON.
 
+**Research icons (p15):** `GameDataImporter.PickResearchIcon` sets `ResearchSO.icon` in research pass 2: `icon_path`; else the research's optional `icon` (an item id, a building id, an `Assets/...` path, or a file name in `Assets/Art/Icons/Research/`); else `Assets/Art/Icons/Research/{id}.png`; else `ResearchIcons.DefaultSource`: the last unlocked item whose icon is a real render (`rendered_icons.txt` + particle renders, never an escaping byproduct), else the first unlocked building with an icon. Null = the tree draws a glyph. `ResearchIconTests` checks every research.
+
 **Building icons (#487):** `MobileIdleBuilder/Generate Building Icons` renders each building's 3D model (the bespoke `*Structure`, the Demon torus, the collector spindle) to `Assets/Art/Icons/Buildings/{id}.png`; `GameDataImporter` assigns it to `BuildingSO.icon` while `icon_path` is `TODO` (same convention as element icons). Re-run both after changing a building's model.

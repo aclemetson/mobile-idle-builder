@@ -15,7 +15,7 @@ MonoBehaviour:
   id: antimatter
   displayName: Antimatter
   description: 'Antimatter: Antimatter Cell.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: b0bd9109ca600c24bb7682763463df29, type: 3}
   branch: 3
   prerequisites:
   - {fileID: 11400000, guid: 7ba831a6a8f7b0149b267ccf87e0ff11, type: 2}

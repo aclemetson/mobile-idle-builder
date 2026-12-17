@@ -15,7 +15,7 @@ MonoBehaviour:
   id: spallation_stacking_2
   displayName: Spallation Stacking II
   description: Spallation Chamber stacks up to 3 high.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: d16bb314a23186f41b5e4682723c6c03, type: 3}
   branch: 1
   prerequisites:
   - {fileID: 11400000, guid: c9a087a056740d74f8cf34f645b099f1, type: 2}
