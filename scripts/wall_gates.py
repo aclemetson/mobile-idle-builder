@@ -40,8 +40,16 @@ GATES = {
     # P6 F (2026-12-02): the later worlds, at 0.6x too. Ecosystem's Echo 3 (2,600 cumulative) held the plan at the
     # wall for 10 runs, so it needs Echo 2. Dyson Node's "every track near max" became Precision 5. Furnace Heat and
     # Precision are shop tier 5, which opens at Ecosystems: every wall that needs them comes after it.
-    "cell_biology":         ("prokaryotic_cell", [("growth_media", 3)]),                            # GM 3
-    "ecosystems":           ("ecosystem",       [("growth_media", 6), ("entropy_echo", 3)]),        # GM 6, Echo 4
+    # Biology spread (g20, owner 2026-12-17): one small gate a node instead of Growth Media 3 at the first cell and
+    # Growth Media 6 + Echo 3 at Ecosystems, which held the plan for 8.6 and 23.8 days (scripts/content_runway.py).
+    "cell_biology":         ("prokaryotic_cell", [("growth_media", 1)]),
+    "bio_endosymbiosis":    ("eukaryotic_cell", [("growth_media", 2)]),
+    "multicellular_life":   ("tissue",          [("growth_media", 3)]),
+    "bio_animals":          ("animals",         [("assembly_line", 5)]),
+    "bio_land_animals":     ("land animals",    [("quantum_yield", 4)]),
+    "bio_mammals":          ("mammals",         [("memory_resonance", 6)]),
+    "ecosystems":           ("ecosystem",       [("growth_media", 4), ("entropy_echo", 1)]),
+    "bio_early_humans":     ("early_humans",    [("growth_media", 5)]),
     "light_alloys":         ("titanium_alloy",  [("furnace_heat", 3)]),                             # FH 3
     "metamaterials":        ("metamaterial",    [("furnace_heat", 6), ("precision", 2)]),           # FH 6, Pr 1
     "gravitics":            ("graviton_lens",   [("precision", 5)]),                                # Pr 4

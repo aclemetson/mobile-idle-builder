@@ -107,8 +107,15 @@ namespace MobileIdleBuilder.Tests
                 ["iron_convergence"]     = new[] { ("fission_yield", 3), ("neutron_economy", 3) },
                 ["energy_currency"]      = new[] { ("catalysis", 3) },
                 // P6 F: the later worlds
-                ["cell_biology"]         = new[] { ("growth_media", 3) },
-                ["ecosystems"]           = new[] { ("growth_media", 6), ("entropy_echo", 3) },
+                // Biology: one small gate a node (g20, owner 2026-12-17)
+                ["cell_biology"]         = new[] { ("growth_media", 1) },
+                ["bio_endosymbiosis"]    = new[] { ("growth_media", 2) },
+                ["multicellular_life"]   = new[] { ("growth_media", 3) },
+                ["bio_animals"]          = new[] { ("assembly_line", 5) },
+                ["bio_land_animals"]     = new[] { ("quantum_yield", 4) },
+                ["bio_mammals"]          = new[] { ("memory_resonance", 6) },
+                ["ecosystems"]           = new[] { ("growth_media", 4), ("entropy_echo", 1) },
+                ["bio_early_humans"]     = new[] { ("growth_media", 5) },
                 ["light_alloys"]         = new[] { ("furnace_heat", 3) },
                 ["metamaterials"]        = new[] { ("furnace_heat", 6), ("precision", 2) },
                 ["gravitics"]            = new[] { ("precision", 5) },

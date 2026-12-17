@@ -2658,7 +2658,7 @@
       "planned": true,
       "_comment": "--- BIOLOGY B2-B4 (Chem/Bio Biology track). Chained after biology_lab; culminates in whole ecosystems, the Biology endgame. Costs are FIRST-PASS (Phase 6 re-tier). ---",
       "required_upgrades": [
-        { "upgrade": "growth_media", "level": 3 }
+        { "upgrade": "growth_media", "level": 1 }
       ]
     },
     {
@@ -2684,6 +2684,9 @@
       "planned": true,
       "effects": [
         { "type": "AtpSpeed", "value": 1 }
+      ],
+      "required_upgrades": [
+        { "upgrade": "growth_media", "level": 2 }
       ]
     },
     {
@@ -2706,7 +2709,10 @@
       "icon_path": "TODO",
       "block": "bio_multicellular",
       "world": "world_biology",
-      "planned": true
+      "planned": true,
+      "required_upgrades": [
+        { "upgrade": "growth_media", "level": 3 }
+      ]
     },
     {
       "id": "bio_animals",
@@ -2728,7 +2734,10 @@
       "icon_path": "TODO",
       "block": "bio_ecosystems",
       "world": "world_biology",
-      "planned": true
+      "planned": true,
+      "required_upgrades": [
+        { "upgrade": "assembly_line", "level": 5 }
+      ]
     },
     {
       "id": "bio_land_animals",
@@ -2750,7 +2759,10 @@
       "icon_path": "TODO",
       "block": "bio_ecosystems",
       "world": "world_biology",
-      "planned": true
+      "planned": true,
+      "required_upgrades": [
+        { "upgrade": "quantum_yield", "level": 4 }
+      ]
     },
     {
       "id": "bio_mammals",
@@ -2772,7 +2784,10 @@
       "icon_path": "TODO",
       "block": "bio_ecosystems",
       "world": "world_biology",
-      "planned": true
+      "planned": true,
+      "required_upgrades": [
+        { "upgrade": "memory_resonance", "level": 6 }
+      ]
     },
     {
       "id": "ecosystems",
@@ -2796,8 +2811,8 @@
       "world": "world_biology",
       "planned": true,
       "required_upgrades": [
-        { "upgrade": "growth_media", "level": 6 },
-        { "upgrade": "entropy_echo", "level": 3 }
+        { "upgrade": "growth_media", "level": 4 },
+        { "upgrade": "entropy_echo", "level": 1 }
       ]
     },
     {
@@ -2820,7 +2835,10 @@
       "icon_path": "TODO",
       "block": "bio_ecosystems",
       "world": "world_biology",
-      "planned": true
+      "planned": true,
+      "required_upgrades": [
+        { "upgrade": "growth_media", "level": 5 }
+      ]
     },
     {
       "id": "ore_prospecting",

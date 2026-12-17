@@ -27,7 +27,9 @@ MonoBehaviour:
   requiredWorld: 
   world: world_biology
   track: 0
-  requiredUpgrades: []
+  requiredUpgrades:
+  - upgradeId: growth_media
+    level: 2
   costBaseCurrency: 195000000
   costPrestigeCurrency: 0
   moneyCost: 0
