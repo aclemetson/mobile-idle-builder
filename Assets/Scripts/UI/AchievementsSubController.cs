@@ -388,8 +388,9 @@ namespace MobileIdleBuilder
             // Progress bar (in-progress achievements with quantity > 1)
             if (!isHidden && !isDone && achievement.triggerQuantity > 1)
             {
-                int progress = _service.GetProgress(achievement.id);
-                float ratio  = Mathf.Clamp01((float)progress / achievement.triggerQuantity);
+                long progress = _service.GetProgress(achievement.id);
+                long target   = _service.TargetFor(achievement);
+                float ratio   = Mathf.Clamp01((float)((double)progress / target));
 
                 var barWrap = new VisualElement();
                 barWrap.AddToClassList("ach-progress-bar");
@@ -399,7 +400,10 @@ namespace MobileIdleBuilder
                 barWrap.Add(fill);
                 row.Add(barWrap);
 
-                var progLabel = new Label($"{progress:N0} / {achievement.triggerQuantity:N0}");
+                // A goal that scales with the player reaches billions: short form, like entropy everywhere else.
+                var progLabel = new Label(achievement.lastRunShare > 0f
+                    ? $"{NumberFormat.Entropy(progress)} / {NumberFormat.Entropy(target)}"
+                    : $"{progress:N0} / {target:N0}");
                 progLabel.AddToClassList("ach-card-desc");
                 row.Add(progLabel);
             }

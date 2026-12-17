@@ -14,13 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.AchievementSO
   id: prog_codex_50
   displayName: Complete Codex
-  description: Unlock 50 codex entries. Knowledge is power.
+  description: Unlock 150 codex entries. Knowledge is power.
   icon: {fileID: 0}
   isHidden: 1
   category: 0
   triggerType: 6
   triggerTargetId: 
-  triggerQuantity: 50
+  triggerQuantity: 150
+  lastRunShare: 0
+  optionalForBonus: 0
   rewards: []
   paidCurrencyReward: 150
   prestigeCurrencyReward: 0

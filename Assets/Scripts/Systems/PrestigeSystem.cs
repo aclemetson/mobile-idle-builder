@@ -40,6 +40,7 @@ namespace MobileIdleBuilder
             // Capture pre-reset values for telemetry before the reset below zeroes them.
             double netWorthBefore = progress.NetWorth;
             int   tierBefore     = progress.CurrentTier;
+            long  entropySpent   = progress.TotalEntropySpent;
 
             // --- Calculate prestige currency earned ---
             // Formula: floor(max(0, log10(netWorth / prestigeBase) × prestigeScale))
@@ -126,6 +127,7 @@ namespace MobileIdleBuilder
                 // reach the save, then wipe the whole run: grids, bought fields, research, craft queue.
                 ECSLoadBridge.Instance?.FlushToSave();
                 PrestigeRunReset.ResetRun(save, cfgEntropy + bonusEntropy);
+                save.lastRunEntropySpent = entropySpent;   // the daily entropy goal scales from it
                 // An Ascension is this prestige plus its own resets: worlds lock, delivery stages restart, the
                 // prestige currency held is spent; megastructure material is paid.
                 if (AscensionRules.Pending)

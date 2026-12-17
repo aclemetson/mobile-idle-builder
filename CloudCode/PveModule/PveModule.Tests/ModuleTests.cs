@@ -116,7 +116,7 @@ public class ModuleTests
     {
         Assert.Equal(75, CrystalRules.Price(CrystalSku.SpeedUp, 0));
         Assert.Equal(2000, CrystalRules.Price(CrystalSku.Entropy, 3));
-        Assert.Equal(3600, CrystalRules.Price(CrystalSku.PrestigeCurrency, 3));
+        Assert.Equal(15000, CrystalRules.Price(CrystalSku.PrestigeCurrency, 3));
         Assert.Equal(350, CrystalRules.Price(CrystalSku.TimeWarp, 0));
         Assert.Equal(-1, CrystalRules.Price(CrystalSku.TimeWarp, 3));   // only three Time Warp tiers
         Assert.Equal(-1, CrystalRules.Price("free_stuff", 0));
@@ -132,7 +132,7 @@ public class ModuleTests
         var t = CrystalGrantTables.Embedded;
         Assert.True(t.Achievements.Count > 30);
         Assert.Equal("Daily", t.Achievements["daily_login"].Category);
-        Assert.Equal(2, t.Achievements["daily_login"].Reward);
+        Assert.Equal(3, t.Achievements["daily_login"].Reward);
         Assert.Equal(28, t.LoginRewards.Count);
         Assert.Equal(10, t.LoginRewards[0]);
     }

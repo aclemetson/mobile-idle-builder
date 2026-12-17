@@ -14,13 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.AchievementSO
   id: prog_craft_10000
   displayName: Mass Manufacturer
-  description: Craft 10,000 items total.
+  description: Craft 50,000 items total.
   icon: {fileID: 0}
   isHidden: 0
   category: 0
   triggerType: 0
   triggerTargetId: 
-  triggerQuantity: 10000
+  triggerQuantity: 50000
+  lastRunShare: 0
+  optionalForBonus: 0
   rewards: []
   paidCurrencyReward: 25
   prestigeCurrencyReward: 0
