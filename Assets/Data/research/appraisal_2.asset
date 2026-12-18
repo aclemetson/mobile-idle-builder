@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Appraisal II
   description: 'Every item is worth 140% of its base price: the Demon, surplus sales
     and net worth all pay more.'
-  icon: {fileID: 21300000, guid: 45f8c552af20fb449b3642d6bc7832ac, type: 3}
+  icon: {fileID: 21300000, guid: b3d03e8f0cae469db1c68b3ed94396c7, type: 3}
   branch: 3
   prerequisites:
   - {fileID: 11400000, guid: ab50147d6cf2f0b4ea60ed81602c5720, type: 2}

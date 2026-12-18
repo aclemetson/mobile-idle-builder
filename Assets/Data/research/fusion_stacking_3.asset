@@ -15,7 +15,7 @@ MonoBehaviour:
   id: fusion_stacking_3
   displayName: Fusion Stacking III
   description: Fusion Reactor stacks up to 4 high.
-  icon: {fileID: 21300000, guid: 4fd0f10c57f621d419dbf072ed7e4381, type: 3}
+  icon: {fileID: 21300000, guid: 81a7b92eea524690ab5c1f4cdc58da4d, type: 3}
   branch: 4
   prerequisites:
   - {fileID: 11400000, guid: 5d6105fb0e747394c9b90ad9074ad485, type: 2}

@@ -13,12 +13,9 @@ namespace MobileIdleBuilder.Tests
     [TestFixture]
     public class ResearchIconTests
     {
-        // Research that ends up with no sprite and draws its fallback glyph until the Blender icons land
-        // (docs/agents/tasks/feature-research-tree-icons.md). Lines, by id prefix.
-        static readonly string[] GlyphLines =
-        {
-            "transportation_", "overpasses", "belt_filters", "grid_expansion_", "preventive_maintenance_",
-        };
+        // Research allowed to have no sprite (draws its fallback glyph), by id prefix. Empty since the style A
+        // icons landed (2026-12-17, docs/agents/tasks/feature-research-tree-icons.md): every research has art.
+        static readonly string[] GlyphLines = { };
 
         [Test]
         public void DefaultSource_PrefersTheLastRenderedItem()

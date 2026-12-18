@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Transportation VIII
   description: Belts run 260% as fast as at the start of the run (5.2 items/s per
     belt).
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 9e5bb8a8deba47d7ab6979d65500147b, type: 3}
   branch: 3
   prerequisites:
   - {fileID: 11400000, guid: d7ccc292a2b1b53408d2687abd3813b1, type: 2}

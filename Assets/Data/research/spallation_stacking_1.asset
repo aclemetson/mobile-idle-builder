@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Spallation Stacking I
   description: 'Build a Spallation Chamber on top of another: a stack of up to 2
     chips 2 protons off in one go, in 80% of the steps'' time.'
-  icon: {fileID: 21300000, guid: d16bb314a23186f41b5e4682723c6c03, type: 3}
+  icon: {fileID: 21300000, guid: ecdce81c228541dc9c1c1bed91c15a96, type: 3}
   branch: 1
   prerequisites:
   - {fileID: 11400000, guid: 0cfd34920e495da4782d7cfc42b81da8, type: 2}

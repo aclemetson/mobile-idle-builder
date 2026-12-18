@@ -15,7 +15,7 @@ MonoBehaviour:
   id: spallation_stacking_4
   displayName: Spallation Stacking IV
   description: Spallation Chamber stacks up to 5 high.
-  icon: {fileID: 21300000, guid: d16bb314a23186f41b5e4682723c6c03, type: 3}
+  icon: {fileID: 21300000, guid: ecdce81c228541dc9c1c1bed91c15a96, type: 3}
   branch: 1
   prerequisites:
   - {fileID: 11400000, guid: 26c57a7d0e9797945a5b73d84b4a2dbd, type: 2}

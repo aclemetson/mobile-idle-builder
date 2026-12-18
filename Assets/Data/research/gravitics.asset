@@ -15,7 +15,7 @@ MonoBehaviour:
   id: gravitics
   displayName: Gravitics
   description: 'Gravitics: Graviton Lens.'
-  icon: {fileID: 21300000, guid: e0b964e67701e2b41b0f3f4d6eeb9cd0, type: 3}
+  icon: {fileID: 21300000, guid: e950cdf1f18d45298f0375649d00f675, type: 3}
   branch: 3
   prerequisites:
   - {fileID: 11400000, guid: c0a30fb846171314ca9e4f7da6cc4265, type: 2}

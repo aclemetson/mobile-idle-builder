@@ -15,7 +15,7 @@ MonoBehaviour:
   id: surplus_containment_ii
   displayName: Surplus Containment II
   description: Buildings can raise their output and input capacity to level 3.
-  icon: {fileID: 21300000, guid: 5bfd95c575834914fbdc0914bf2c59ab, type: 3}
+  icon: {fileID: 21300000, guid: ad567b9b6b204b708e3ffd32dbb8552c, type: 3}
   branch: 3
   prerequisites:
   - {fileID: 11400000, guid: 5c085c53a899ab445b4b56066019c5c3, type: 2}
