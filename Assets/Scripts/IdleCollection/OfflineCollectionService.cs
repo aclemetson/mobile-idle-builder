@@ -82,7 +82,9 @@ namespace MobileIdleBuilder
                 return null;
             }
 
-            float elapsedSeconds = (float)(GameClock.UtcNow - saveTime.ToUniversalTime()).TotalSeconds;
+            var now      = GameClock.UtcNow;
+            var departed = ClockGuard.PayFrom(save, saveTime, now);   // later than saveTime only after a clock that ran ahead
+            float elapsedSeconds = (float)(now - departed).TotalSeconds;
             GameLogger.Debug($"[Idle] Elapsed={elapsedSeconds:F0}s effectiveTimestamp={effectiveTimestamp}");
             if (elapsedSeconds < 30f)
             {
@@ -96,7 +98,6 @@ namespace MobileIdleBuilder
 
             // Timed boosts count only for the part of the time away they actually covered: a 30 min speed
             // burst pays 2x for 30 min of an 8 h absence, not all 8 h. The snapshot itself is unboosted.
-            var departed = saveTime.ToUniversalTime();
             double weighted = BoostWeightedSeconds(
                 cappedSeconds,
                 SecondsLeftAt(save.speedBoostExpiryUtc, departed),   PremiumShopCalculator.SpeedBoostMultiplier,
@@ -117,6 +118,7 @@ namespace MobileIdleBuilder
             // Uses effectiveTimestamp (not save.lastSaved) so both the cold-boot and
             // background-resume paths stamp the same key they checked above.
             save.idleCollectionApplied = effectiveTimestamp;
+            ClockGuard.RecordPaid(save, departed, cappedSeconds);
 
             GameLogger.Debug($"[Idle] Result — entropy={result.EntropyEarned} itemTypes={result.ItemsEarned.Count} elapsed={result.ElapsedSeconds:F0}s capped={result.CappedSeconds:F0}s");
             return result;

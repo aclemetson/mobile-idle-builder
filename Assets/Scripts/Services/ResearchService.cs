@@ -619,9 +619,28 @@ namespace MobileIdleBuilder
         /// <summary>Completes every research whose timer has elapsed. Safe to call any time.</summary>
         public void ProcessActiveTimer()
         {
+            if (!ClockGuard.IsSettled) return;   // the phone's date may have been changed; server time is on its way
+            ClampActiveTimers(GameClock.UtcNow);
             for (int i = _active.Count - 1; i >= 0; i--)
                 if (i < _active.Count && GameClock.UtcNow >= _active[i].completeUtc)
                     CompleteResearch(_active[i].research);
+        }
+
+        // A timer further ahead than the research lasts: the clock ran ahead when it started and was put right since.
+        // Compared with the full length, because a Research Speed level bought meanwhile does not shorten it.
+        void ClampActiveTimers(DateTime now)
+        {
+            bool changed = false;
+            for (int i = 0; i < _active.Count; i++)
+            {
+                var (research, completeUtc) = _active[i];
+                if (research == null || research.durationSeconds <= 0) continue;
+                var latest = now.AddSeconds(research.durationSeconds);
+                if (completeUtc <= latest.AddSeconds(5)) continue;
+                _active[i] = (research, latest);
+                changed = true;
+            }
+            if (changed && SaveManager.Instance?.Current != null) WriteActive(SaveManager.Instance.Current);
         }
 
         int IndexOfActive(string id)

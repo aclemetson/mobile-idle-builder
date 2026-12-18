@@ -16,6 +16,7 @@ One JSON-serialized class, written to `Application.persistentDataPath/save.json`
 | `prestigeSpeedMultiplier / prestigeOutputMultiplier / prestigeCostReduction` | written by `PersistentUpgradeService.cs:355-359` (`FlushEffectsToSave`) from purchased upgrades |
 | `permanentUpgrades` (List<string>) | purchased upgrade ids (`"id:level"` style — check `PersistentUpgradeService.LoadFromSave`) |
 | `prestigeShopTier` | highest prestige shop tier opened (`ShopTiers`, #645). It only goes up, through `ShopTiers.Update` on research load and completion and on shop open. Survives prestige. 0 = never computed |
+| `offlinePaidThroughUtc` | end of the offline time already paid; earlier time is never paid again ("Changed phone clocks") |
 | `idleSnapshot` + `idleCollectionApplied` | active site's offline-earnings chain snapshot + double-apply guard timestamp |
 | `siteSnapshots` (List<IdleCollectionSnapshot>) | per-site offline snapshots, index = site index. Mirrors `idleSnapshot` at the active index; inactive sites keep producing from their stored entries. Populated by `GridSaveService.MirrorActiveSiteSnapshot` on every flush/load. Run state — cleared on prestige by `PrestigeRunReset.ResetSitesForPrestige` |
 | `unlockedRecipes` + `recipeKnowledgeVersion` | recipe knowledge (2026-11-21), mirrored from the device file `recipe_knowledge.json` so it roams with the cloud save; survives prestige. Version 0 = written by an older build: `RecipeKnowledgeService.SyncWithSave` back-fills it from the file. Otherwise a normal launch takes the union of file and save; taking a cloud save (`AdoptProfileKnowledge`) makes the save's list win |
@@ -123,6 +124,15 @@ One save per UGS player. A device only shares a save with another device when bo
 - **Worlds earn while the player is in another one (2026-12-07):** `OtherWorldsIncome` (self-created MonoBehaviour) pays every site except the active one from its snapshot at the FULL rate once a second while the game is loaded (`OtherWorldsEarner`: carries parts of items and entropy per site and chain, Ad-Free and the speed burst included). Entropy goes to ECS (`ECSLoadBridge.AddEntropy`), items to the inventory; Demon deliveries go to that world's tasks (`CreditDemonDeliveries(..., worldId)`) and life forms to `Evolution.Made` every 30 s and on pause. App closed time is still `CalculateAndApply` at the idle rate; Update does not run while paused, so they never overlap.
 - On next launch `OfflineCollectionService.CalculateAndApply()` pays out: elapsed seconds capped by `GetEffectiveIdleCap()` (config base + `IdleTimeCap` upgrade), rate scaled by `IdleCollectionRate` upgrade; `idleCollectionApplied` timestamp prevents double-apply. It iterates **all** `siteSnapshots` (every unlocked site earns for the offline window), falling back to the lone `idleSnapshot` on legacy/single-site saves.
 - `CalculateAndApply` only credits `SaveData.currentRun`. On cold boot that is enough (the save is copied into ECS afterwards). On **resume from background** (`SaveManager.OnReturnFromBackground`) ECS is already live, so the payout is also written through via `ECSLoadBridge.AddEntropy` / `AddInventoryItems`; without that the next `FlushToSave` overwrites it with the stale ECS total (#185). Any new mid-session payout path must do the same (see `AdService.ApplyCollectionResult`).
+
+### Changed phone clocks (`ClockGuard`, 2026-12-18)
+
+Moving the phone's date forward should not pay, and nobody should lose out to a time zone, daylight saving or a clock that is simply wrong.
+
+- **All UTC, server first:** `GameClock` runs on `ServerClock` once synced. `SaveManager` asks for server time on launch and on resume (`ClockGuard.Check`); offline pay, research and the craft queue wait for the answer (`ClockGuard.IsSettled`), at most 5 s. Leaving again during the wait pays first, so nothing is lost.
+- **No connection:** the phone's UTC is used, less the last measured error. A player who stays offline can still jump ahead: that is accepted, so the game works offline. `SaveData.offlinePaidThroughUtc` is the end of the time already paid, and `ClockGuard.PayFrom` never pays before it again, so a jump is borrowed time. It never owes more than 24 h (`MaxOwed`). Research and crafts finished that way stay finished.
+- **Clock put right:** `ClockGuard.ClampTimers` (launch, resume, each check) pulls back boosts, cooldowns, the ad day and the craft queue when they lie further ahead than they can last; `ResearchService` and `FieldGenerator` clamp their own. A new timed stamp in the save needs a line there.
+- `DevSimulateAway` skips the check (its shift is the test) and the dev shift is never recorded as paid time.
 
 ## Research timer (`ResearchService`)
 
