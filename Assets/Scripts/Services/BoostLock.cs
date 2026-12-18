@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 
 namespace MobileIdleBuilder
 {
@@ -84,14 +83,7 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>Parses an ISO 8601 round-trip UTC stamp; false for null, empty or garbage.</summary>
-        public static bool TryParseUtc(string iso, out DateTime utc)
-        {
-            utc = default;
-            if (string.IsNullOrEmpty(iso)) return false;
-            if (!DateTime.TryParse(iso, null, DateTimeStyles.RoundtripKind, out var t)) return false;
-            utc = t.ToUniversalTime();
-            return true;
-        }
+        public static bool TryParseUtc(string iso, out DateTime utc) => TimeStamps.TryParseUtc(iso, out utc);
 
         private static void Consider(TimedBoost kind, string expiryIso, DateTime now, ref TimedBoost best, ref TimeSpan bestLeft)
         {

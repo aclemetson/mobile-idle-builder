@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 
 namespace MobileIdleBuilder
 {
@@ -238,7 +237,7 @@ namespace MobileIdleBuilder
         // ── Internals (shared UTC helpers, same shape as DailyEventService) ─────
 
         static DateTime ParseOrEpoch(string iso) =>
-            DateTime.TryParse(iso, null, DateTimeStyles.RoundtripKind, out var dt) ? dt : DateTime.MinValue;
+            TimeStamps.TryParseUtc(iso, out var dt) ? dt : DateTime.MinValue;
 
         static DateTime NextMidnightUtc(DateTime from) => from.Date.AddDays(1); // 00:00 UTC tomorrow
     }

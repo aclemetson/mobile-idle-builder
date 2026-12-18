@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 
 namespace MobileIdleBuilder
 {
@@ -79,18 +78,14 @@ namespace MobileIdleBuilder
         /// <summary>Returns new expiry: extends existing boost, or sets fresh expiry.</summary>
         public static string CalcSpeedBoostExpiry(string currentExpiryUtc, TimeSpan duration)
         {
-            DateTime baseline = IsBoostActive(currentExpiryUtc)
-                ? DateTime.Parse(currentExpiryUtc, null, DateTimeStyles.RoundtripKind)
-                : GameClock.UtcNow;
+            DateTime now = GameClock.UtcNow;
+            DateTime baseline = TimeStamps.TryParseUtc(currentExpiryUtc, out var expiry) && now < expiry ? expiry : now;
             return (baseline + duration).ToString("O");
         }
 
         public static bool IsBoostActive(string expiryUtc)
         {
-            if (string.IsNullOrEmpty(expiryUtc)) return false;
-            if (!DateTime.TryParse(expiryUtc, null, DateTimeStyles.RoundtripKind, out var expiry))
-                return false;
-            return GameClock.UtcNow < expiry;
+            return TimeStamps.TryParseUtc(expiryUtc, out var expiry) && GameClock.UtcNow < expiry;
         }
 
         public static float GetSpeedBoostMultiplier(string expiryUtc)

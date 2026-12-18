@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using Unity.Entities;
 using UnityEngine;
 
@@ -623,7 +622,7 @@ namespace MobileIdleBuilder
             {
                 var so = FindResearch(e.id);
                 if (so == null || _unlockedIds.Contains(so.id)) continue;
-                if (!DateTime.TryParse(e.completeUtc, null, DateTimeStyles.RoundtripKind, out var done)) continue;
+                if (!TimeStamps.TryParseUtc(e.completeUtc, out var done)) continue;
                 _active.Add((so, done));
             }
         }

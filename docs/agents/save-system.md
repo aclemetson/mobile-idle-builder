@@ -33,6 +33,7 @@ One JSON-serialized class, written to `Application.persistentDataPath/save.json`
 | `pendingCrystalGrants` | `economy.enabled` only: earned crystals (achievement, login, Cyclotron, ads) the server hasn't confirmed yet. `CrystalWallet.Credit` adds the amount to `paidCurrency` at once and queues the grant; the queue is sent (Cloud Code `CrystalGrant`) after the first balance read, and the cached balance is always the server balance plus what is still queued. Survives prestige |
 | `playtimeSec` | lifetime foreground play time in seconds, accumulated by `TelemetryService.Update` (analytics on or off, max 1 s per frame). Sent as `tutorial_step.playtime_total_sec`. Survives prestige; 0 for saves from before #567 |
 | `paidCurrency / crystalsPurchased` | crystals balance / lifetime IAP audit |
+| `grantedPurchases` | store transaction ids of crystal packs already added to this save (newest 100, `economy.enabled` off). `IAPService` confirms a purchase only after the grant is saved, so a purchase delivered again is confirmed without paying twice (#970) |
 | `speedBoostExpiryUtc` | ISO 8601; empty = no boost. THE pattern to copy for any timed effect. Drives `FactoryClock` live; offline, `OfflineCollectionService` weights only the overlap with the absence. A running timed boost locks other boosts (`BoostLock`) |
 | `dailyResetUtc / weeklyResetUtc / monthlyResetUtc` | achievement period deadlines (ISO 8601 UTC, the time each period next expires); compared against `ServerClock` by `AchievementService.RequestPeriodCheck` |
 | `loginStreakIndex / lastLoginRewardUtc` | daily login calendar position + last-claim date (UTC); survives prestige |
@@ -142,7 +143,7 @@ One save per UGS player. A device only shares a save with another device when bo
 1. **Additive only.** Never rename/remove/retype existing fields. New fields get field initializers as defaults — old JSON missing the field deserializes to the default, which must mean "feature never used".
 2. Checklist: field in `SaveData.cs` (+ default) → write site (service or `FlushToSave()`) → read site (`ApplyLoadedSave()` if ECS-visible, or service `LoadFromSave`) → reset-on-prestige decision (a run-scoped field must be cleared in `PrestigeRunReset.ResetRun`, `PrestigeRunReset.cs:27`, called from `PrestigeSystem.cs:123`; `PrestigeSystem.cs:103-110` only updates `TutorialStateData`) → test.
 3. Test: round-trip (save → load → assert) AND legacy-load (deserialize a JSON string *without* your field, assert defaults). Copy patterns in `Assets/Scripts/PlayModeTests/SaveSystemTests.cs`.
-4. Timed effects: store ISO 8601 UTC string, compare with `GameClock.UtcNow` (never `DateTime.UtcNow`), copy `speedBoostExpiryUtc` (store the expiry, read it where it takes effect, e.g. `PremiumShopService.GetSpeedBoostMultiplier`). Never compose a timed multiplier into a persisted ECS value: it outlives its expiry.
+4. Timed effects: store ISO 8601 UTC string, read it with `TimeStamps.TryParseUtc` (never `DateTime.Parse` with the device culture; `TimeStampsTests` fails on it), compare with `GameClock.UtcNow` (never `DateTime.UtcNow`), copy `speedBoostExpiryUtc` (store the expiry, read it where it takes effect, e.g. `PremiumShopService.GetSpeedBoostMultiplier`). Never compose a timed multiplier into a persisted ECS value: it outlives its expiry.
 
 ## Pitfalls
 

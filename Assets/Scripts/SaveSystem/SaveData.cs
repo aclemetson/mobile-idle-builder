@@ -68,6 +68,7 @@ namespace MobileIdleBuilder
         public string pveBeltTheme;                         // equipped belt theme (own grid only)               // tournament track levels "id:level" (TournamentTrack, #500). Survives prestige.                            // Strings, the tournament currency (#500). Survives prestige and Ascension.
         public long  paidCurrency;                          // Crystals (◆) — earned via achievements / IAP
         public long  crystalsPurchased;                     // Lifetime IAP crystals (audit trail)
+        public List<string> grantedPurchases               = new();   // store transaction ids of crystal packs already added to this save (IAPService, #970): a purchase the store delivers again is not paid twice. Newest 100. Survives prestige.
         public List<SimulatedPurchase> simulatedPurchases   = new();   // pretend purchases in dev/QA builds (SimulatedStore): count against the monthly test budget; a production build takes them back. Survives prestige.
         public double lastKnownNetWorth;                    // Snapshot written by ECSLoadBridge; used by shop entropy scaling
         public string speedBoostExpiryUtc;                  // ISO 8601 — null/empty means no active speed boost

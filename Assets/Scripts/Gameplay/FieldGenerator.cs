@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Globalization;
 using Unity.Collections;
 using Unity.Entities;
 using UnityEngine;
@@ -488,7 +487,7 @@ namespace MobileIdleBuilder
         private static void RestoreCooldown(FieldSaveData saved)
         {
             if (string.IsNullOrEmpty(saved.cooldownEndUtc)) return;
-            if (!DateTime.TryParse(saved.cooldownEndUtc, null, DateTimeStyles.RoundtripKind, out var endUtc))
+            if (!TimeStamps.TryParseUtc(saved.cooldownEndUtc, out var endUtc))
                 return;
             if (endUtc <= GameClock.UtcNow) return;
 

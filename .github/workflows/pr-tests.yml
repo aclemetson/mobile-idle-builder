@@ -155,6 +155,23 @@ jobs:
           path: TestResults
           retention-days: 14
 
+  # The Cloud Code module's own tests (#969): crystals, receipts, redeem codes and tournament rules. They used to run
+  # only in the release workflows, after the merge. No path filter: the module also compiles files from Assets/Scripts
+  # and embeds game_data.json, so a client-only PR can break it. No secrets.
+  cloud-code-tests:
+    name: Cloud Code Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Test the Cloud Code module
+        run: dotnet test CloudCode/PveModule/PveModule.sln -c Release --nologo
+
   # Balance models vs game data (2026-12-02): the Item Timeline plan must price every item the way
   # game_data.json does, and the opening chain must keep its tuned times. Standard library only, so it
   # runs on a GitHub-hosted runner in seconds and never touches the self-hosted machine.

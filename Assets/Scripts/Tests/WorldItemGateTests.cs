@@ -83,6 +83,15 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void SharedItem_FillsTheLabPackFirst()
+        {
+            _ironResearch.deliveries = new[] { new RecipeIngredient { item = _iron, quantity = 5 } };
+            Assert.AreEqual(7, Deliver(WorldGate.Physics, _iron, 7));
+            Assert.IsTrue(ResearchDeliveries.IsDone(_save, _ironResearch), "the world's own research comes first");
+            Assert.AreEqual(2, ResearchDeliveries.DeliveredWorld(_save, _stage, _iron.itemId), "Engineering gets the rest");
+        }
+
+        [Test]
         public void ThePrestigeResetAsksAgain()
         {
             Deliver(WorldGate.Physics, _iron, 10);

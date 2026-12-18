@@ -101,21 +101,8 @@ namespace MobileIdleBuilder
         /// <summary>True when the HUD is wider than it is tall (the phone is held sideways).</summary>
         internal static bool IsLandscape(float width, float height) => width > height && height > 0f;
 
-        /// <summary>
-        /// Calculates how much prestige currency a prestige would award.
-        /// Must stay in sync with the formula in <see cref="PrestigeSystem"/>.
-        /// </summary>
-        internal static long CalculatePrestigePreview(double netWorth)
-        {
-            var cfg    = GameBootstrap.Instance?.gameConfig;
-            float pbase  = cfg != null ? cfg.prestigeBaseValue     : 5000f;
-            float pscale = cfg != null ? cfg.prestigeCurrencyScale : 50f;
-            if (pbase <= 0f || netWorth <= 0f) return 0L;
-            long earned = (long)System.Math.Max(0, System.Math.Floor(System.Math.Log10(netWorth / pbase) * pscale));
-            float gainBonus = PersistentUpgradeService.Instance?.GetEffect(UpgradeEffectType.PrestigeGainMultiplier) ?? 0f;
-            if (gainBonus > 0f) earned = (long)(earned * (1f + gainBonus));
-            return earned;
-        }
+        /// <summary>How much prestige currency a prestige would award: the formula <see cref="PrestigeSystem"/> pays with.</summary>
+        internal static long CalculatePrestigePreview(double netWorth) => PrestigeMath.EarnedNow(netWorth);
 
         internal static string BuildInputsText(RecipeJson recipe)
         {
