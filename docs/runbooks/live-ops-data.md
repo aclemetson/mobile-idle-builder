@@ -19,7 +19,7 @@ Only numbers listed in `live-ops/pack_fields.json` can go in a pack.
 ## Before the first pack
 
 - The pack inputs (`pack`, `rollback_to`, `upload_only`) must be in `publish-gamedata.yml` on the branch you run from.
-  On 2026-12-18 they were on `release/0.8` but not yet on `develop` or `main`.
+  On 2026-12-18 they were on `develop` and `release/0.8`, but not on `main`.
 - No pack has been published for real yet. Do the first one on `development`, with `dry_run` on, then off.
 
 ## Make a pack
