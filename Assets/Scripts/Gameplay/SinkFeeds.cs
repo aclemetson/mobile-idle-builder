@@ -9,13 +9,14 @@ namespace MobileIdleBuilder
     /// port a belt or stream delivers into, a ribbon in the belt's own material that leaves the footprint edge on the
     /// belt's heading and curves in to a ring round the centre (<see cref="FeedPath"/>). Its <c>uv.y</c> counts cells
     /// from the edge, so the wave packets or caustics carry on in phase. One mesh per building, rebuilt only when the
-    /// set of fed ports changes (checked at most twice a second).
+    /// set of fed ports changes (checked within half a second of a belt change, and every few seconds in case one was missed).
     /// </summary>
     public sealed class SinkFeeds
     {
         private const int   FeedSamples  = 28;
         private const float FullRun      = 1.2f;   // cells from edge to ring at which the curve has its full handles (the Demon)
         private const float CheckSeconds = 0.5f;
+        internal const int  IdleChecks   = 10;     // with no belt change, look again only every this many checks (5 s)
 
         private struct Inlet
         {
@@ -43,6 +44,7 @@ namespace MobileIdleBuilder
         private bool  _drawn;
         private Mesh  _feedMesh;
         private int   _fedMask = -1;
+        private int   _beltsVersion, _idleChecks;
 
         /// <summary>
         /// Finds the host's input ports and draws the fed ones. <paramref name="cellLocal"/> is one cell in host-local
@@ -64,6 +66,7 @@ namespace MobileIdleBuilder
             _parts        = parts;
             _previewFeeds = previewFeeds;
             _check        = CheckSeconds;
+            _beltsVersion = ConveyorVisualizer.BeltsVersion;
             FindInlets();
             Refresh(force: true);
         }
@@ -74,7 +77,20 @@ namespace MobileIdleBuilder
             _check -= dt;
             if (_check > 0f) return;
             _check = CheckSeconds;
+            if (!CheckDue(ConveyorVisualizer.BeltsVersion, ref _beltsVersion, ref _idleChecks)) return;
             Refresh();
+        }
+
+        /// <summary>
+        /// Whether to read the belts again: they changed since the last look, or <see cref="IdleChecks"/> checks went by.
+        /// Reading them walks every port and belt on the grid.
+        /// </summary>
+        internal static bool CheckDue(int version, ref int seen, ref int idleChecks)
+        {
+            if (version == seen && ++idleChecks < IdleChecks) return false;
+            seen = version;
+            idleChecks = 0;
+            return true;
         }
 
         // ── Pure helpers (tested) ───────────────────────────────────────────────
@@ -212,7 +228,7 @@ namespace MobileIdleBuilder
                 if (_inlets[i].HasFeedCell && occ.IsConveyorCell(_inlets[i].FeedCell.x, _inlets[i].FeedCell.y)) withBelt |= 1 << i;
             if (withBelt == 0 || !_hasEntity || _world == null || !_world.IsCreated) return 0;
 
-            // Only when a belt sits in front of an inlet: read the belts and ports (twice a second at most).
+            // Only when a belt sits in front of an inlet: read the belts and ports.
             var em = _world.EntityManager;
             if (!_queriesMade)
             {
