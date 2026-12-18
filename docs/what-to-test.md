@@ -5,7 +5,7 @@
   under 450 characters: Google Play allows 500 with the build line, and the rest is cut. Never name features that are
   switched off on phones. Blank = the player notes (docs/whats-new.md) are sent instead. See scripts/whats_new.py.
 -->
-- New research tree: every research is a picture tile. Tap one to see its cost and time below the tree, and start it there.
-- Try the tree in portrait and landscape: tiles should line up and the card should not be cut off.
-- Biology opens sooner. Tell us if any research feels too slow or too fast.
-- Higgs Boson packs and achievement targets changed: check they look right.
+- New Telemetry tab in Settings (test builds only). Turn on Gameplay Analytics under Account, then tap all three buttons and tell us anything that is not green.
+- Check the five Settings tabs fit on your screen, portrait and landscape.
+- Research tree: every research is a picture tile. Tiles should line up and the card should not be cut off.
+- Biology opens sooner. Does any research feel too slow or too fast?
