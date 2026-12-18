@@ -227,64 +227,14 @@ namespace MobileIdleBuilder.Dev
             k_PlaceConveyor_Buildings[0],
         };
 
-        // ── Step 34: place_sfc
-        // State: Harvester + Demon connected via conveyor; player places SFC.
-        static readonly BuildingSaveData[] k_PlaceSfc_Buildings        = null; // TODO
-        static readonly ConveyorSaveData[] k_PlaceSfc_Conveyors         = null;
-
-        // ── Step 41: nucleon_loop_complete
-        // State: Harvester(e) + Harvester(q) + SFC + Generator + Maxwell's Demon + full nucleon pipeline.
-        static readonly BuildingSaveData[] k_NucleonLoop_Buildings     = null; // TODO
-        static readonly ConveyorSaveData[] k_NucleonLoop_Conveyors      = null;
-
-        // ── Step 43: place_atom_generator
-        // State: Full nucleon pipeline running; player places Atom Generator.
-        static readonly BuildingSaveData[] k_PlaceAtomGen_Buildings    = null; // TODO
-        static readonly ConveyorSaveData[] k_PlaceAtomGen_Conveyors     = null;
-
-        // ── Step 46: hydrogen_loop_complete
-        // State: Nucleon pipeline + Atom Generator + full hydrogen loop to Maxwell's Demon.
-        static readonly BuildingSaveData[] k_HydrogenLoop_Buildings    = null; // TODO
-        static readonly ConveyorSaveData[] k_HydrogenLoop_Conveyors     = null;
-
-        // ── post_tutorial_intro onward (the upgrade_atom_generator_speed step was removed)
-        // State: Full hydrogen loop; Atom Generator at level 1.
-        static readonly BuildingSaveData[] k_UpgradeSpeed_Buildings    = null; // TODO
-        static readonly ConveyorSaveData[] k_UpgradeSpeed_Conveyors     = null;
-
         // Lookup table: stepId → (buildings, conveyors) pair
-        // Steps not listed here will use the nearest preceding defined checkpoint.
+        // A step not listed here has no saved layout: the jump leaves the grid as it is, and the console says so.
         static readonly Dictionary<string, (BuildingSaveData[] buildings, ConveyorSaveData[] conveyors)> s_GridTable = new()
         {
             { "place_conveyor",               (k_ElectronHarvester_Buildings, k_PlaceConveyor_Conveyors) },
             { "automation_started",           (k_ElectronHarvester_Buildings, k_ElectronBelt_Conveyors) },
             { "place_quark_harvester",        (k_ElectronHarvester_Buildings, k_ElectronBelt_Conveyors) },
             { "intro_sfc",                    (k_PlaceConveyor_Buildings,  k_ElectronBelt_Conveyors) },
-            { "place_sfc",                    (k_PlaceSfc_Buildings,       k_PlaceSfc_Conveyors) },
-            { "place_generator",              (k_PlaceSfc_Buildings,       k_PlaceSfc_Conveyors) },
-            { "link_generator",               (k_PlaceSfc_Buildings,       k_PlaceSfc_Conveyors) },
-            { "route_quarks_to_sfc",          (k_PlaceSfc_Buildings,       k_PlaceSfc_Conveyors) },
-            { "configure_sfc_recipes",        (k_PlaceSfc_Buildings,       k_PlaceSfc_Conveyors) },
-            { "route_nucleons_to_demon",      (k_PlaceSfc_Buildings,       k_PlaceSfc_Conveyors) },
-            { "nucleon_loop_complete",        (k_NucleonLoop_Buildings,    k_NucleonLoop_Conveyors) },
-            { "intro_atom_gen",               (k_NucleonLoop_Buildings,    k_NucleonLoop_Conveyors) },
-            { "place_atom_generator",         (k_PlaceAtomGen_Buildings,   k_PlaceAtomGen_Conveyors) },
-            { "connect_atom_gen_inputs",      (k_PlaceAtomGen_Buildings,   k_PlaceAtomGen_Conveyors) },
-            { "route_hydrogen_to_demon",      (k_PlaceAtomGen_Buildings,   k_PlaceAtomGen_Conveyors) },
-            { "hydrogen_loop_complete",       (k_HydrogenLoop_Buildings,   k_HydrogenLoop_Conveyors) },
-            { "post_tutorial_intro",          (k_UpgradeSpeed_Buildings,   k_UpgradeSpeed_Conveyors) },
-            { "buy_atomic_assembly",          (k_UpgradeSpeed_Buildings,   k_UpgradeSpeed_Conveyors) },
-            { "atomic_assembly_unlocked",     (k_UpgradeSpeed_Buildings,   k_UpgradeSpeed_Conveyors) },
-            { "buy_field_synthesis",          (k_HydrogenLoop_Buildings,   k_HydrogenLoop_Conveyors) },
-            { "place_quark_field_pair",       (k_HydrogenLoop_Buildings,   k_HydrogenLoop_Conveyors) },
-            { "field_pair_placed",            (k_HydrogenLoop_Buildings,   k_HydrogenLoop_Conveyors) },
-            { "place_neutron_harvesters",     (k_HydrogenLoop_Buildings,   k_HydrogenLoop_Conveyors) },
-            { "place_neutron_combiner",       (k_HydrogenLoop_Buildings,   k_HydrogenLoop_Conveyors) },
-            { "set_neutron_recipe",           (k_HydrogenLoop_Buildings,   k_HydrogenLoop_Conveyors) },
-            { "route_quarks_to_neutron_combiner", (k_HydrogenLoop_Buildings, k_HydrogenLoop_Conveyors) },
-            { "route_neutrons_to_atom_gen",   (k_UpgradeSpeed_Buildings,   k_UpgradeSpeed_Conveyors) },
-            { "craft_first_helium",           (k_UpgradeSpeed_Buildings,   k_UpgradeSpeed_Conveyors) },
-            { "first_element_context",        (k_UpgradeSpeed_Buildings,   k_UpgradeSpeed_Conveyors) },
         };
 
         /// <summary>
