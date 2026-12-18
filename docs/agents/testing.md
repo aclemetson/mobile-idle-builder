@@ -8,8 +8,8 @@
 
 | Suite | Location | Assembly | Notes |
 |---|---|---|---|
-| EditMode (261 files) | `Assets/Scripts/Tests/` | `MobileIdleBuilder.Tests` | Pure logic + manually-ticked ECS worlds. Fast. |
-| PlayMode (21 files) | `Assets/Scripts/PlayModeTests/` | `MobileIdleBuilder.PlayModeTests` | Scene/service integration (save round-trips, services). |
+| EditMode (327 files) | `Assets/Scripts/Tests/` | `MobileIdleBuilder.Tests` | Pure logic + manually-ticked ECS worlds. Fast. |
+| PlayMode (20 files) | `Assets/Scripts/PlayModeTests/` | `MobileIdleBuilder.PlayModeTests` | Scene/service integration (save round-trips, services). |
 
 ## Running (the only sanctioned way)
 

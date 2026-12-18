@@ -38,11 +38,12 @@ without touching shipped builds.
 | `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASS`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASS` | Android **upload** keystore and its passwords | `release-internal`, `prod-release`, `release-qa` (build jobs) | **Medium**: sign an APK/AAB Play will accept as ours. Still needs the Play JSON or console access to publish | Not freely. Play App Signing holds the real app key, so a lost or leaked upload key is replaced through Play Console support (upload key reset) |
 | `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_API_KEY_P8` | App Store Connect API key (role **Admin**, needed for cloud signing) | `release-ios` | **High**: Admin on App Store Connect (builds, TestFlight, users, agreements) | Yes: create a new key, swap three secrets, revoke the old one. Apple lets you download a `.p8` only once |
 | `IOS_SIGNING_CERT_P12_BASE64`, `IOS_SIGNING_CERT_PASSWORD` | the fixed **Apple Development** certificate + private key (`.p12`, base64) the iOS archive step signs with | `release-ios` (macOS job; imported into a temporary keychain, deleted at job end) | **Low-Medium**: sign development builds for our team's registered devices. Not App Store or TestFlight signing (export uses cloud-managed distribution) | Yes: procedure F, yearly (the certificate expires after 1 year) |
-| `UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD` | Unity license file and Unity ID login for game-ci activation | `release-ios` | **High**: the password is your **personal Unity ID** | Password: change in Unity ID, then update the secret. License: re-activate |
+| `UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD` | Unity license file and Unity ID login for game-ci activation | `release-ios`, `pr-tests` (the GitHub-hosted fallback) | **High**: the password is your **personal Unity ID** | Password: change in Unity ID, then update the secret. License: re-activate |
 | `DISCORD_BOT_TOKEN` | Foundry Bot token | `discord-sync`, `discord-check` | **Medium**: post, edit and delete as the bot in the server (its role's permissions) | Yes: Reset Token in the Developer Portal, swap the secret |
 | `DISCORD_BETA_WEBHOOK`, `DISCORD_PATCH_NOTES_WEBHOOK`, `DISCORD_STAFF_WEBHOOK` | channel webhook URLs | `discord-announce`, `discord-check`, release workflows (alerts) | **Low**: post spam into that one channel | Yes: delete the webhook, create a new one, swap |
 | `DISCORD_DEV_WEBHOOK` | dev channel webhook URL (`/broadcast` and `/wipe` results) | `dev-broadcast`, `dev-wipe` | **Low**: post spam into the dev channel | Yes: procedure D |
 | `DISCORD_LEAGUE_RESULTS` | webhook URL (set 2026-11-26) | **nothing yet**. Reserved for the weekly league report (#529) | Low | Yes |
+| `RUNNER_STATUS_TOKEN` | fine-grained personal access token, this repo only, Administration: read-only | `pr-tests` (Pick test runner) | **Low**: read this repo's admin settings | Yes: create a new token, `gh secret set RUNNER_STATUS_TOKEN`. It expires; without it PR Tests only warns and assumes server-windows is online, so tests can queue on an offline runner |
 | `GITHUB_TOKEN` | per-run token GitHub issues automatically | several | Scoped to the run | Automatic |
 
 `MATCH_PASSWORD` and `APPLE_APP_SPECIFIC_PASSWORD` (the old fastlane iOS placeholder) are gone: the App Store lane
@@ -163,7 +164,7 @@ The workflow runs on a schedule only from `main`. The other secrets in the sched
 
 ### A. UGS service account keys (`ci-project`, `ci-development`, `ci-symbols`, `ci-qa`, `ci-ccd`)
 
-The three accounts and their roles (Unity Cloud Dashboard > Administration > Service accounts). Never add a role
+The five accounts and their roles (Unity Cloud Dashboard > Administration > Service accounts). Never add a role
 to make a job pass without writing it here first.
 
 | Account | Project roles | Environment roles | GitHub secrets |
