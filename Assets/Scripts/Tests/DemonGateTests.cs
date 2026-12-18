@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace MobileIdleBuilder.Tests
 {
-    /// <summary>Maxwell's Demon sorting gate: belts flow on into the gate along <see cref="EntropySinkStructure.FeedPath"/>.</summary>
+    /// <summary>Maxwell's Demon sorting gate: belts flow on into the gate along <see cref="SinkFeeds.FeedPath"/>.</summary>
     public class DemonGateTests
     {
         // the 12 edge cells of the 3x3 footprint, with the direction items travel in
@@ -23,7 +23,7 @@ namespace MobileIdleBuilder.Tests
         {
             foreach (var (edge, dir) in Inlets)
             {
-                var path = EntropySinkStructure.FeedPath(edge, dir, EntropySinkStructure.GateRadius);
+                var path = SinkFeeds.FeedPath(edge, dir, EntropySinkStructure.GateRadius);
                 Assert.Less((path[0] - edge).magnitude, 1e-4f);
                 var first = (path[1] - path[0]).normalized;
                 Assert.Greater(Vector2.Dot(first, dir), 0.995f, $"feed from {edge} kinks at the footprint edge");
@@ -35,7 +35,7 @@ namespace MobileIdleBuilder.Tests
         {
             foreach (var (edge, dir) in Inlets)
             {
-                var path = EntropySinkStructure.FeedPath(edge, dir, EntropySinkStructure.GateRadius);
+                var path = SinkFeeds.FeedPath(edge, dir, EntropySinkStructure.GateRadius);
                 var end = path[path.Count - 1];
                 Assert.AreEqual(EntropySinkStructure.GateRadius, end.magnitude, 1e-4f);
                 var last = (path[path.Count - 1] - path[path.Count - 2]).normalized;
@@ -47,7 +47,7 @@ namespace MobileIdleBuilder.Tests
         public void Feed_StaysInsideTheFootprint()
         {
             foreach (var (edge, dir) in Inlets)
-                foreach (var p in EntropySinkStructure.FeedPath(edge, dir, EntropySinkStructure.GateRadius))
+                foreach (var p in SinkFeeds.FeedPath(edge, dir, EntropySinkStructure.GateRadius))
                 {
                     Assert.LessOrEqual(Mathf.Abs(p.x), 1.5f + 1e-4f);
                     Assert.LessOrEqual(Mathf.Abs(p.y), 1.5f + 1e-4f);
@@ -75,8 +75,8 @@ namespace MobileIdleBuilder.Tests
         [Test]
         public void FeedWidth_MatchesTheBeltAtTheEdge_AndNarrows()
         {
-            Assert.AreEqual(ConveyorFlowMeshBuilder.WaterWidthFrac, EntropySinkStructure.FeedWidth(0f), 1e-5f);
-            Assert.Less(EntropySinkStructure.FeedWidth(1f), EntropySinkStructure.FeedWidth(0.5f));
+            Assert.AreEqual(ConveyorFlowMeshBuilder.WaterWidthFrac, SinkFeeds.FeedWidth(0f), 1e-5f);
+            Assert.Less(SinkFeeds.FeedWidth(1f), SinkFeeds.FeedWidth(0.5f));
         }
 
         // ── Which feeds show (#814): only belts that deliver into the Demon ──────────────────────────────────
@@ -96,7 +96,7 @@ namespace MobileIdleBuilder.Tests
         {
             bool isTail = seg.NextSegment == Entity.Null;
             int drawn = isTail ? ConveyorVisualizer.DrawnExit(seg, ports, new bool[4], new bool[4]) : seg.ExitDir;
-            return EntropySinkStructure.FeedShows(true, isTail, drawn, North);
+            return SinkFeeds.FeedShows(true, isTail, drawn, North);
         }
 
         [Test]
@@ -144,8 +144,8 @@ namespace MobileIdleBuilder.Tests
         [Test]
         public void FeedShows_NeedsABelt()
         {
-            Assert.IsFalse(EntropySinkStructure.FeedShows(false, true, North, North));
-            Assert.IsFalse(EntropySinkStructure.FeedShows(true, true, South, North));
+            Assert.IsFalse(SinkFeeds.FeedShows(false, true, North, North));
+            Assert.IsFalse(SinkFeeds.FeedShows(true, true, South, North));
         }
     }
 }

@@ -9,3 +9,4 @@
 - Prestige: the amount on the button must match what you get.
 - Close or background the game for a few minutes. Offline pay and research timers should match the real time away.
 - Crystal packs: each purchase adds its crystals once.
+- Chemistry: streams now flow into the Calorimeter's fire.

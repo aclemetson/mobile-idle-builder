@@ -318,6 +318,10 @@ namespace MobileIdleBuilder
                                 for (int p = 0; p < ports.Length; p++)
                                     if (ports[p].PortType == (int)PortType.Output) { outDir = ports[p].Facing; break; }
                             }
+                        }
+                        if (styleKind is BuildingStructureKind.Spring or BuildingStructureKind.Calorimeter)
+                        {
+                            // Their water is the streams' own: out of a Spring, and on into the Calorimeter's fire.
                             if (_conveyorVisualizer == null) _conveyorVisualizer = FindAnyObjectByType<ConveyorVisualizer>();
                             if (_conveyorVisualizer != null) water = _conveyorVisualizer.GetStreamMaterial();
                         }
