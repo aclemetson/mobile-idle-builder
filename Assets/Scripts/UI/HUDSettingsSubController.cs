@@ -17,6 +17,8 @@ namespace MobileIdleBuilder
         // Tabs (menu rethink 2026-12-10): General / Audio / Accessibility / Account, MenuTabs naming.
         internal const string TabPrefix = "settings";
         internal static readonly string[] Tabs = { "general", "audio", "accessibility", "account" };
+        // Plus the one TelemetryCheckPanel adds in dev and QA builds; absent elsewhere, so lookups must allow null.
+        private static readonly string[] AllTabs = { "general", "audio", "accessibility", "account", TelemetryCheckPanel.Tab };
         private VisualElement _tabBar;
         private readonly System.Collections.Generic.Dictionary<string, VisualElement> _pages = new();
         private string _tab = "general";
@@ -195,7 +197,10 @@ namespace MobileIdleBuilder
 
             _tabBar = root.Q("settings-tabs");
             _pages.Clear();
-            foreach (var t in Tabs)
+            if (FeatureFlags.IsTestBuild)   // dev and QA only: players never get the tab
+                TelemetryCheckPanel.AddTo(root, new TelemetryCheck(new UnityWebStudioTransport(),
+                    FeatureFlags.AnalyticsStudioUrl, TelemetryService.PlayerToken));
+            foreach (var t in AllTabs)
             {
                 var page = root.Q(MenuTabs.PageName(TabPrefix, t));
                 if (page != null) _pages[t] = page;
@@ -214,13 +219,14 @@ namespace MobileIdleBuilder
             "audio"         => Loc.Ui("Audio"),
             "accessibility" => Loc.Ui("Accessibility"),
             "account"       => Loc.Ui("Account"),
+            TelemetryCheckPanel.Tab => "Telemetry",   // test builds only, not translated
             _               => Loc.Ui("General"),
         };
 
         private void LabelTabs()
         {
             if (_tabBar == null) return;
-            foreach (var t in Tabs)
+            foreach (var t in AllTabs)
             {
                 var btn = _tabBar.Q<Button>(MenuTabs.TabButtonName(TabPrefix, t));
                 if (btn != null) btn.text = TabLabel(t);

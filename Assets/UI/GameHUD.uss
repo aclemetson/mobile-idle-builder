@@ -2621,6 +2621,18 @@
 }
 
 /* Settings > Redeem Code (#569): code field and button on one row */
+/* Settings > Telemetry (dev and QA builds, TelemetryCheckPanel): full-width buttons, each with its result under it. */
+.telemetry-check-btn {
+    min-height: 44px;
+    background-color: var(--color-surface-raised);
+    border-color: var(--color-border);
+    -unity-text-align: middle-center;
+}
+
+.telemetry-result--good    { color: var(--color-success); }
+.telemetry-result--warning { color: var(--color-warning); }
+.telemetry-result--bad     { color: var(--color-danger); }
+
 .redeem-row {
     flex-direction: row;
     align-items: center;

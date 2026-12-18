@@ -102,7 +102,7 @@ stamp existed falls back to this session's run time until its next prestige.
 | `ad_reward` | placement (String, `AdPlacement` name), granted (Boolean), ad_free (Boolean) | `AdService.ShowInternal` when the ad finishes: `granted` false when skipped or nothing to collect. Ad-Free owners (no ad played) send `ad_free` true. Blocked attempts (cap, cooldown, no fill) send nothing |
 | `iap_purchase` | product_id (String), price (Float), currency (String, ISO) | `IAPService.OnPurchasePending` (IAP v5) for a known product, store's localized price; `IAPService.CompleteSimulated` for a simulated purchase (`iap.mode`, dev and QA builds only: USD, no money moved; filter by environment). The store can re-deliver a purchase (iOS restore, an Android pending purchase finishing on a later launch), so treat it as "purchase processed" and dedupe by player + product for ad_free |
 | `pve_league` | action (String: `joined` / `finished`), league_tier (Int, position in `game_config.pve.leagues`, 0 = first, -1 unknown), rank (Int, 0 for joined) | `TournamentService.JoinAsync` (joined) and `ClaimAsync` when the week's reward is applied (finished, final rank). A player who never claims sends no `finished` |
-| `feedback_opened` | source (String: `settings_email`, `settings_discord`, `settings_bug_report`) | `HUDSettingsSubController.OnSendFeedback` / `OnDiscord` / `OnReportBug` after the link opens |
+| `feedback_opened` | source (String: `settings_email`, `settings_discord`, `settings_bug_report`; `telemetry_test` = the Settings > Telemetry test button, our store only) | `HUDSettingsSubController.OnSendFeedback` / `OnDiscord` / `OnReportBug` after the link opens |
 | `code_redeemed` | result (String: `Ok`, `AlreadyUsed`, `Expired`, `UsedUp`, `Invalid`, `SignInRequired`, `RateLimited`, `RewardClaimed`, `Network`), code_id (String, empty unless Ok/AlreadyUsed), reward_crystals (Int), cosmetics (String, comma-joined ids) | `RedeemCodeService.RedeemAsync` after every server answer (#569); a malformed code never leaves the device and is not sent |
 
 ## Our own store (StudioSink, #864)
@@ -245,6 +245,18 @@ a player behind a blocker has no bug to fix, the game is unaffected, and many bl
 
 To confirm a suspected block, resolve the host from the device and from another network:
 `adb shell ping -c 1 collect.analytics.unity3d.com` — or just retest on cellular.
+
+### Settings > Telemetry (dev and QA builds)
+
+QA builds have no dev console, so `TelemetryCheckPanel` adds a Telemetry tab to Settings in test builds
+(`FeatureFlags.IsTestBuild`; built in code, English only, never in production). The checks are in `TelemetryCheck.cs`:
+
+- **Check connection:** environment, consent, both flags, sign-in, and whether our server and Unity Analytics answer.
+- **Check for VPN blocking:** compares the analytics host with `services.api.unity.com` and our server. Only analytics
+  unreachable = likely a VPN, ad blocker or private DNS. It can't prove who blocks it.
+- **Send a test event:** one `feedback_opened` with `source = telemetry_test`, straight to our store, past the queue and
+  its retry wait, and shows the site's answer. Needs consent and a sign-in, but not the flags (it names a flag that is
+  off). It doesn't go to Unity. Leave `telemetry_test` out when counting feedback.
 
 ### Nothing arriving in the dashboard?
 
