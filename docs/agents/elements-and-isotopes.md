@@ -48,9 +48,9 @@ This supersedes the neutron-capture and fission sections further down (kept for 
 
 ## What exists today vs. what this doc proposes
 
-**Existing (impl):** **all 118 elements (Z=1..118)** plus 8 isotopes (deuterium, U-235 and the 6 decay-chain isotopes; tritium and carbon-14 were retired 2026-11-19, see "Isotope trim") and 4 particles (alpha, beta, and the fusion particles neutrino, gamma photon). The **Atomic Assembler** (`atomic_assembler`, "Atom Generator") builds only H, D, He and the elements past iron from `proton`/`neutron`/`electron`; **Li..Fe (Z3–26) come only from the Fusion Reactor** (see "Fusion-gated ladder"). Isotopes adjusted in the **Isotopic Manipulator** (`isotopic_manipulator`), nucleons made in the **Strong Force Combiner** (`strong_force_combiner`), quarks/electrons tapped from fields by the **Harvester**, decay particles caught by **Radioactive Containment**. The `RecipeCategory.Fusion`/`Fission` enums and the `ResearchBranch.Nuclear` branch already exist but **back no dedicated buildings yet** (every element is currently an Assembler recipe).
+**Existing (impl):** **all 118 elements (Z=1..118)** plus 8 isotopes (deuterium, U-235 and the 6 decay-chain isotopes; tritium and carbon-14 were retired 2026-11-19, see "Isotope trim") and 4 particles (alpha, beta, and the fusion particles neutrino, gamma photon). The **Atomic Assembler** (`atomic_assembler`, "Atom Generator") builds only H, D, He and the elements past iron from `proton`/`neutron`/`electron`; **Li..Fe (Z3–26) come only from the Fusion Reactor** (see "Fusion-gated ladder"). Isotopes adjusted in the **Isotopic Manipulator** (`isotopic_manipulator`), nucleons made in the **Strong Force Combiner** (`strong_force_combiner`), quarks/electrons tapped from fields by the **Harvester**, decay particles caught by **Radioactive Containment**. The `RecipeCategory.Fusion`/`Fission` enums and the `ResearchBranch.Nuclear` branch back the **Fusion Reactor** (`building_id` 11) and **Fission Reactor** (12).
 
-**Also impl (Phase 3a, pre-iron slice — shipped):** **Fusion Reactor** (`fusion_reactor`) and **Fission Reactor** (`fission_reactor`) as *additive shortcut* buildings, the **Nuclear research branch** (`fusion_i/ii/iii`, `fissile_extraction`, `fission_i`), milestone reactor recipes, and **Uranium/Plutonium fissile fields** (`FieldType.Uranium/Plutonium`) + the `site_actinide_vein` purchase. See "Phase 3a implementation status" below.
+**Also impl (Phase 3a, pre-iron slice — shipped):** **Fusion Reactor** (`fusion_reactor`) and **Fission Reactor** (`fission_reactor`) as *additive shortcut* buildings, the **Nuclear research branch** (`fusion_i/ii/iii`, `fissile_extraction`, `fission_i`), milestone reactor recipes, and the **Uranium fissile field** (`field_type` "Uranium"; the Plutonium one was retired 2026-12-07) + the `site_actinide_vein` purchase. See "Phase 3a implementation status" below.
 
 **Proposed (design):** add **Breeder Reactor** and **Particle Accelerator** (post-iron) buildings; extend **Radioactive Containment** with an auto-decay setting; add the **positron** particle (neutrino and gamma photon are now impl); bake the element-tile visuals.
 
@@ -123,10 +123,10 @@ The full table was implemented as pure `game_data.json` data (items `item_id` 52
 
 The Fusion + Fission reactors were introduced as **additive shortcuts** next to Assembler recipes; since the fusion-gated ladder (above) the Fusion Reactor is the *only* source of Li..Fe. Notes for the next agent:
 
-- **Buildings:** `fusion_reactor` (`building_id` 11, gate `fusion_i`) and `fission_reactor` (`building_id` 12, gate `fission_i`), `structure_kind: None` (placeholder cube — bespoke visuals deferred). `category: Transient` (no enum migration).
+- **Buildings:** `fusion_reactor` (`building_id` 11, gate `fusion_i`) and `fission_reactor` (`building_id` 12, gate `fission_i`), `structure_kind: FusionReactor` / `FissionReactor`. `category: Transient` (no enum migration).
 - **Research (Nuclear branch):** `fusion_i` (off `deuterium_synthesis`) → `fusion_ii` → `fusion_iii` (Astrophysics, iron capstone); `fusion_i` → `fissile_extraction` → `fission_i`. Gated by the same `RecipeSO.requiredResearch` filter as Phase 1.
 - **Recipes (milestone, not per-element):** fusion alpha ladder `fuse_helium`,`fuse_carbon`,`fuse_oxygen`…`fuse_iron` (12); fission `fission_u235`→barium, `fission_pu239`→xenon; harvest `collect_uranium`/`collect_plutonium`. Odd-Z / off-ladder elements are `capture_<element>` proton-capture recipes (see "Fusion-gated ladder"); `fuse_deuterium` (2D→He) was added for the tutorial.
-- **Fissile fields:** `uranium_field` (field type `Uranium`) + `site_actinide_vein` (250k unlock, since retired). The Plutonium Vein (`plutonium_field`, `collect_plutonium`) was retired 2026-12-07: plutonium is only bred (`breed_plutonium`); `LegacyRecipeIds` maps old `collect_plutonium` saves. `ManualFieldCollector.FieldTypeToTriggerId` already maps new types via its `_` default.
+- **Fissile fields:** `uranium_field` (field type `Uranium`) + `site_actinide_vein` (250k unlock, since retired). The Plutonium Vein (`plutonium_field`, `collect_plutonium`) was retired 2026-12-07: plutonium is only bred (`breed_plutonium`); `LegacyRecipeIds` maps old `collect_plutonium` saves.
 - **Byproducts are inert, except escaping particles:** `ProductionSystem` emits only the primary `output_item`; byproducts flagged `escapes_as_entropy` pay entropy per craft (see "Fusion-gated ladder"). Fission's second fragment (krypton/zirconium) + spare neutrons are authored in `byproducts[]` but **not produced at runtime** until byproduct emission lands (deferred follow-up #1). So fission currently yields one fragment per craft and the neutron-loop is not self-sustaining.
 - **No scene wiring needed (data-driven):** the build menu is now driven by the generated `BuildingDatabaseSO` (Resources/BuildingDatabase) — `BuildingPlacementController.availableBuildings` is a computed property over it, so a new building in `game_data.json` is placeable as soon as it's imported (no `GameScene.unity` edit). Fissile fields spawn only on `site_actinide_vein` via the site override + `FieldGenerator.IntroducedFields` (they are NOT in the default scene field list). `defaultRecipe` is null for every building (buildings are placed recipe-less; the player picks the recipe in the inspector).
 - **Tutorial:** a Phase ⑫ reactor beat is appended after the existing nuclear steps (intro → research `fusion_i` → place Fusion Reactor → research `fissile_extraction`/`fission_i` → place Fission Reactor → finale), gated only on `ResearchUnlocked`/`BuildingMin` (robust) + 4 new dialogues. Crafting/input-routing is explained in dialogue rather than gated, since a craft gate would either auto-complete on leftover inventory or require reactor-specific connection events that don't exist yet.
@@ -230,12 +230,12 @@ This is the post-iron risk/reward: the synthetics are worth a fortune, but captu
 
 ## Fissile fields (new map purchase)
 
-Past-iron matter has **no cheap fusion route**, so it must *enter* the economy from a field. Add two `FieldType` values alongside the existing `Quark`/`Lepton`:
+Past-iron matter has **no cheap fusion route**, so it must *enter* the economy from a field. Field types are **string ids** (`field_type` in `game_data.json`, helpers in `FieldTypes`), not an enum, so a new field needs data only:
 
-- `FieldType.Uranium` — harvests `uranium` (U-238) and, with `fissile_extraction`, `uranium_235`; its decay chain seeds Th/Pa/Ra/Rn/Po/Pb collection.
-- `FieldType.Plutonium` — harvests `plutonium` (Pu-239); seeds the transuranic chain via breeding.
+- `Uranium` — harvests `uranium` (U-238) and, with `fissile_extraction`, `uranium_235`; its decay chain seeds Th/Pa/Ra/Rn/Po/Pb collection.
+- `Plutonium` — retired 2026-12-07: plutonium is only bred (`breed_plutonium`).
 
-Fissile fields are gated behind a **map purchase**, reusing the multi-grid build-site unlock pattern (purchasable sites, 250,000e+ — see `economy-balance.md` Entropy sinks and the `feature-multi-grids` task). A site tagged with a fissile field type is the only on-ramp for Regime 3/4 matter. Harvesting reuses the existing Harvester/collector flow (the field's `output_item` is the fissile element); no new harvest code is required beyond the new `FieldType` enum values and field authoring.
+Fissile fields are gated behind a **map purchase**, reusing the multi-grid build-site unlock pattern (purchasable sites, 250,000e+ — see `economy-balance.md` Entropy sinks and `tasks/archive/feature-multi-grids.md`). A site tagged with a fissile field type is the only on-ramp for Regime 3/4 matter. Harvesting reuses the existing Harvester/collector flow (the field's `output_item` is the fissile element); no new harvest code is required, only field authoring.
 
 ## Exotic particles
 
@@ -251,7 +251,7 @@ Extend the existing particle set (`ItemCategory.Particle`, with `is_secondary_pa
 | **Neutrino** | `neutrino` | ν | 0 | beta decay & fusion | *educational:* barely interacts — mostly escapes; near-zero capture value | 1 (design) | design |
 
 - Particles are emitted as recipe `byproducts[]` and caught by **Radioactive Containment** (existing `collects_decay_particles` / decay-collection fields). Gamma's `ParticleUse.EnergyRecovery` is the hook to convert captured gammas back into eV — a clean tie to the power grid that makes nuclear loops partially self-powering.
-- **Positron** needs a new `DecayType.BetaPlus` enum value (current `DecayType` = None/Alpha/Beta). Neutrino is deliberately almost worthless to teach that neutrinos are nearly undetectable — consider making capture optional (most "escape" and are never collected).
+- **Positron** uses `DecayType.BetaPlus` (`DecayType` = None/Alpha/Beta/BetaPlus). Neutrino is deliberately almost worthless to teach that neutrinos are nearly undetectable — consider making capture optional (most "escape" and are never collected).
 
 ## Master element table (Z = 1..118)
 
@@ -380,7 +380,7 @@ Columns: **Z** | **Sym** | **Name** | **A** (mass number = Atomic-Assembler craf
 
 ## Milestone deep-dives
 
-**H — Hydrogen (Z1).** `proton + electron` in the Atomic Assembler, 2s, 5e. The universal fusion fuel. Isotopes: protium (H-1), deuterium (H-2, +1n), tritium (H-3, +2n, β-decay). All impl.
+**H — Hydrogen (Z1).** `proton + electron` in the Atomic Assembler, 2s, 5e. The universal fusion fuel. Isotopes: protium (H-1), deuterium (H-2, +1n), tritium (H-3, +2n, β-decay; retired from the game 2026-11-19). The first two are impl.
 
 **He — Helium (Z2).** Real fuel-cycle output of the p-p chain: `4 hydrogen → helium_4 + 2 e⁺ + 2 ν + γ` (via deuterium intermediate) in the Fusion Reactor; Assembler fallback `2p + 2n + 2e` (4s, 10e). Its nucleus *is* the alpha particle. Isotope He-3 is a fusion intermediate. The first reactor the player builds.
 
@@ -501,7 +501,7 @@ The accelerator branch depends on breeding because its **targets are bred actini
 
 ## Known gaps / TBD (reconcile at implementation)
 
-- **Enum additions:** `FieldType.Uranium`/`Plutonium`; `DecayType.BetaPlus` (positron); optional `BuildingCategory.Nuclear` + `BuildingStructureKind.FusionReactor`/`FissionReactor`/`BreederReactor`/`ParticleAccelerator`; optional `RecipeCategory.Breeding`/`Synthesis`; optional `ResearchBranch.Transmutation`/`Accelerator`. Each is a code change outside this doc pass.
+- **Enum additions** (field types are string ids and need none; `DecayType.BetaPlus` and the Fusion/Fission Reactor structures exist): optional `BuildingCategory.Nuclear` + `BuildingStructureKind.FusionReactor`/`FissionReactor`/`BreederReactor`/`ParticleAccelerator`; optional `RecipeCategory.Breeding`/`Synthesis`; optional `ResearchBranch.Transmutation`/`Accelerator`. Each is a code change outside this doc pass.
 - **Radioactive Containment decay setting:** new `BuildingSO` fields `decay_mode` (auto-decay vs hold) + `decay_value_fraction` (default 0.3), plus a per-building persisted setting and an `EntropySinkSystem`-style passive-decay path that pays the fraction and emits decay particles.
 - **Yield rebalance (high priority):** every implemented element value is re-derived from the three formulas — fusion `5 × 2^(Z−1)` (iron = natural peak **167,772,160 e**), fission `round(64 × 2,621,440^((92−Z)/66))` (U→64), synthesis `round(167,772,160 × 2^(Z−92))` (Np→336M, **Pu→671M**, Og→~1.13×10^16, the global max). Old thinned `game_data.json` values are superseded; all (design) particle/isotope yields are placeholders.
 - **Pacing not yet simulated:** "~1 month to iron" and the further post-iron endgame depend on research ✦/crystal costs, power draw, and prestige-multiplier curves that need an idle-sim pass. The value curves are set; the *gates* are shape-only.

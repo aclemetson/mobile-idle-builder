@@ -172,7 +172,7 @@ def extend_capacity(b):
             continue
         while levels[-1]["level"] < CAPACITY_TOP:
             last = levels[-1]
-            if last["cost_base_currency"] * 4 > INT_MAX:   # BuildingSO upgrade prices are C# int
+            if last["cost_base_currency"] * 4 > INT_MAX:   # C# prices are long since #922: this stop is now a balance call
                 break
             levels.append({"level": last["level"] + 1, cap: last[cap] * mult,
                            "cost_base_currency": last["cost_base_currency"] * 4, "cost_prestige_currency": 0})
