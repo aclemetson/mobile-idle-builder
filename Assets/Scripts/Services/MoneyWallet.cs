@@ -241,9 +241,5 @@ namespace MobileIdleBuilder
                 return SpendUpTo(moneyQuery, moneyCost >= 0d ? moneyCost : ToMoney(costEntropy));
             return EntropyWallet.SpendUpTo(progressQuery, costEntropy, listPriceEntropy);
         }
-
-        /// <summary>The balance in the currency <see cref="Spend"/> would use (for "can I afford it" checks and greyed buttons).</summary>
-        public static double SpendableBalance(EntityQuery progressQuery, EntityQuery moneyQuery, bool forceMoney = false) =>
-            forceMoney || IsLive(moneyQuery) ? Balance(moneyQuery) : EntropyWallet.Balance(progressQuery);
     }
 }

@@ -8,8 +8,6 @@ namespace MobileIdleBuilder.Editor
 {
     public static class BuildScript
     {
-        private static readonly string[] Scenes = GetScenePaths();
-
         // The name under the icon on an Android device. Set for the build only: productName in ProjectSettings is
         // also the Editor's save folder (persistentDataPath), so changing it there would orphan local saves.
         public const string AndroidAppName = "Quantum Foundry";
@@ -41,7 +39,7 @@ namespace MobileIdleBuilder.Editor
 
             var options = new BuildPlayerOptions
             {
-                scenes           = Scenes,
+                scenes           = ScenePaths(BuildVariant.Development),
                 locationPathName = outputPath,
                 target           = BuildTarget.StandaloneWindows64,
                 options          = BuildOptions.None,
@@ -83,7 +81,7 @@ namespace MobileIdleBuilder.Editor
             // iOS build output is a folder (Xcode project), not a single file.
             var options = new BuildPlayerOptions
             {
-                scenes           = Scenes,
+                scenes           = ScenePaths(variant),
                 locationPathName = outputDir,
                 target           = BuildTarget.iOS,
                 options          = BuildOptions.None,
@@ -128,7 +126,7 @@ namespace MobileIdleBuilder.Editor
 
             var options = new BuildPlayerOptions
             {
-                scenes = Scenes,
+                scenes = ScenePaths(variant),
                 locationPathName = outputPath,
                 target = BuildTarget.Android,
                 options = BuildOptions.None,
@@ -242,14 +240,17 @@ namespace MobileIdleBuilder.Editor
             return value;
         }
 
-        private static string[] GetScenePaths()
+        // Scenes that only the dev console opens (DevBootScene). They stay enabled in the build list for development
+        // builds; QA and store builds leave them out, since nothing there can open them.
+        private const string DevScenes = "Assets/Scenes/Dev/";
+
+        /// <summary>The scenes a build of <paramref name="variant"/> ships.</summary>
+        public static string[] ScenePaths(BuildVariant variant)
         {
             var scenes = new System.Collections.Generic.List<string>();
             foreach (EditorBuildSettingsScene scene in EditorBuildSettings.scenes)
-            {
-                if (scene.enabled)
+                if (scene.enabled && (variant == BuildVariant.Development || !scene.path.StartsWith(DevScenes, StringComparison.Ordinal)))
                     scenes.Add(scene.path);
-            }
             return scenes.ToArray();
         }
     }

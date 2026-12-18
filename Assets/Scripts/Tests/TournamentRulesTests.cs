@@ -29,6 +29,19 @@ namespace MobileIdleBuilder.Tests
         // ── Unlock, run, lock ─────────────────────────────────────────────────
 
         [Test]
+        public void SpanKey_ChangesExactlyWhenTheTextDoes()
+        {
+            var step = TimeSpan.FromSeconds(0.5);
+            foreach (double from in new[] { 86_430d, 3_660d, 90d })   // across the day, the hour and into the last minute
+            {
+                var t = TimeSpan.FromSeconds(from);
+                for (int i = 0; i < 300; i++, t -= step)
+                    Assert.AreEqual(TournamentRules.FormatSpan(t) == TournamentRules.FormatSpan(t - step),
+                                    TournamentRules.SpanKey(t) == TournamentRules.SpanKey(t - step), t.ToString());
+            }
+        }
+
+        [Test]
         public void Unlock_NeedsTheChemistryTutorialDone()
         {
             var save = new SaveData();

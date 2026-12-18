@@ -99,7 +99,7 @@ rollout. Backed by **Unity Remote Config** (UGS) — the same ecosystem as Auth/
   ```json
   { "config":   [ { "field": "prestigeBaseValue", "value": 600 } ],
     "items":    [ { "id": "iron", "field": "baseSellValue", "value": 2 } ],
-    "research": [ { "id": "automation_1", "field": "durationSeconds", "value": 300 } ] }
+    "research": [ { "id": "automation_i", "field": "durationSeconds", "value": 300 } ] }
   ```
 - **Allow-list:** only fields in the `Set*Field` switches of `GameDataOverrides.cs` are honored (ids/refs/arrays are never overridable, so the importer's cross-references stay intact). Unknown field/id ⇒ ignored. See `Assets/Data/overrides.sample.json` for the documented field set.
 - **Applied at boot** in-place onto the shared loaded SOs by their owners (`GameBootstrap` → GameConfig, `ItemDatabase`, `ResearchService`), so every consumer sees the override with no per-consumer change.

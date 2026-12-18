@@ -206,6 +206,9 @@ jobs:
       - name: Redeem code script rules (#569)
         run: python -m unittest scripts/test_redeem_codes.py
 
+      - name: Test player purge rules
+        run: python -m unittest scripts/test_purge_test_players.py
+
       - name: Pacing report parsing (#767)
         run: python -m unittest scripts/test_pacing_report.py
 

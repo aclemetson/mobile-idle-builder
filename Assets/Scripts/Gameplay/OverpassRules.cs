@@ -72,20 +72,5 @@ namespace MobileIdleBuilder
             Check.RampUnderOverpass => Loc.Ui("Ramps can't sit under an overpass."),
             _                  => null,
         };
-
-        /// <summary>
-        /// The overpass height profile along its path (0 at the ramp-up tile's entry edge, <paramref name="length"/> at
-        /// the ramp-down tile's entry edge): up over the first tile, level over the crossed tiles, down over the last.
-        /// Returns 0..1 of the full height.
-        /// </summary>
-        public static float Height01(float s, float length)
-        {
-            if (s <= 0f || s >= length) return 0f;
-            if (s < 1f) return Smooth(s);
-            if (s > length - 1f) return Smooth(length - s);
-            return 1f;
-        }
-
-        static float Smooth(float t) => t * t * (3f - 2f * t);
     }
 }
