@@ -1163,7 +1163,7 @@
       "branch": "Chemistry",
       "prerequisites": ["sugars"],
       "depth_in_tree": 16,
-      "cost_base_currency": 10000000,
+      "cost_base_currency": 1500000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1500,
       "unlocks_items": [],
@@ -1188,7 +1188,7 @@
       "branch": "Chemistry",
       "prerequisites": ["mineral_salts"],
       "depth_in_tree": 14,
-      "cost_base_currency": 4480000.0,
+      "cost_base_currency": 700000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 600,
       "unlocks_items": ["quicklime", "slaked_lime"],
@@ -1214,7 +1214,7 @@
       "branch": "Chemistry",
       "prerequisites": ["lime_cycle"],
       "depth_in_tree": 15,
-      "cost_base_currency": 4730000.0,
+      "cost_base_currency": 750000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 900,
       "unlocks_items": ["hydrochloric_acid", "sodium_sulfate", "calcium_chloride", "gypsum", "bone_mineral", "potassium_nitrate", "ammonium_chloride"],
@@ -1523,7 +1523,7 @@
       "branch": "Chemistry",
       "prerequisites": ["nucleobases"],
       "depth_in_tree": 17,
-      "cost_base_currency": 23300000,
+      "cost_base_currency": 20000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1500,
       "unlocks_items": ["palmitic_acid"],
@@ -1619,7 +1619,7 @@
       "branch": "Biology",
       "prerequisites": ["membranes"],
       "depth_in_tree": 21,
-      "cost_base_currency": 53100000,
+      "cost_base_currency": 46000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1800,
       "unlocks_items": ["atp"],
@@ -2255,7 +2255,7 @@
       "branch": "Nuclear",
       "prerequisites": ["spallation_8"],
       "depth_in_tree": 21,
-      "cost_base_currency": 9300000,
+      "cost_base_currency": 75000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1200,
       "unlocks_items": ["zirconium", "yttrium", "strontium", "rubidium"],
@@ -2278,7 +2278,7 @@
       "branch": "Nuclear",
       "prerequisites": ["spallation_9"],
       "depth_in_tree": 22,
-      "cost_base_currency": 9350000,
+      "cost_base_currency": 200000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1200,
       "unlocks_items": ["bromine", "selenium", "arsenic", "germanium", "gallium"],
@@ -2301,7 +2301,7 @@
       "branch": "Nuclear",
       "prerequisites": ["spallation_10"],
       "depth_in_tree": 23,
-      "cost_base_currency": 16500000,
+      "cost_base_currency": 2000000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1200,
       "unlocks_items": ["zinc", "copper", "nickel", "cobalt"],
@@ -2328,7 +2328,7 @@
       "branch": "Astrophysics",
       "prerequisites": ["spallation_11"],
       "depth_in_tree": 24,
-      "cost_base_currency": 40700000,
+      "cost_base_currency": 2200000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 600,
       "unlocks_items": ["potassium", "calcium", "scandium", "titanium"],
@@ -2357,7 +2357,7 @@
       "branch": "Astrophysics",
       "prerequisites": ["explosive_burning"],
       "depth_in_tree": 25,
-      "cost_base_currency": 42800000,
+      "cost_base_currency": 2400000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 600,
       "unlocks_items": ["vanadium", "chromium", "manganese"],
@@ -2380,7 +2380,7 @@
       "branch": "Astrophysics",
       "prerequisites": ["silicon_burning"],
       "depth_in_tree": 26,
-      "cost_base_currency": 56200000,
+      "cost_base_currency": 17000000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1800,
       "unlocks_items": ["iron"],
@@ -2414,7 +2414,7 @@
       "branch": "Nuclear",
       "prerequisites": ["iron_convergence"],
       "depth_in_tree": 27,
-      "cost_base_currency": 3770000000,
+      "cost_base_currency": 17500000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 3600,
       "unlocks_items": ["neptunium", "plutonium", "control_rod"],
@@ -2437,7 +2437,7 @@
       "branch": "Nuclear",
       "prerequisites": ["fission_i"],
       "depth_in_tree": 28,
-      "cost_base_currency": 5760000000,
+      "cost_base_currency": 18000000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 3600,
       "unlocks_items": ["americium", "curium", "berkelium", "californium", "einsteinium", "fermium"],
@@ -2530,7 +2530,7 @@
       "branch": "Biology",
       "prerequisites": [],
       "depth_in_tree": 3,
-      "cost_base_currency": 95400000,
+      "cost_base_currency": 10050000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1800,
       "unlocks_items": ["carbohydrate"],
@@ -2554,7 +2554,7 @@
       "branch": "Biology",
       "prerequisites": ["biology_lab"],
       "depth_in_tree": 7,
-      "cost_base_currency": 1000000,
+      "cost_base_currency": 36000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 20,
       "unlocks_items": ["protein"],
@@ -2576,7 +2576,7 @@
       "branch": "Biology",
       "prerequisites": ["bio_proteins"],
       "depth_in_tree": 8,
-      "cost_base_currency": 1000000,
+      "cost_base_currency": 36000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 20,
       "unlocks_items": ["glycoprotein"],
@@ -2598,7 +2598,7 @@
       "branch": "Biology",
       "prerequisites": ["bio_glycoproteins"],
       "depth_in_tree": 9,
-      "cost_base_currency": 14000000,
+      "cost_base_currency": 37000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 600,
       "unlocks_items": ["lipid_membrane"],
@@ -2620,7 +2620,7 @@
       "branch": "Biology",
       "prerequisites": ["bio_membranes"],
       "depth_in_tree": 10,
-      "cost_base_currency": 14000000,
+      "cost_base_currency": 37000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 600,
       "unlocks_items": ["nucleic_acid"],
@@ -2721,7 +2721,7 @@
       "branch": "Biology",
       "prerequisites": ["multicellular_life"],
       "depth_in_tree": 14,
-      "cost_base_currency": 305000000,
+      "cost_base_currency": 1100000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1800,
       "unlocks_items": ["organism", "fish"],
@@ -2746,7 +2746,7 @@
       "branch": "Biology",
       "prerequisites": ["bio_animals"],
       "depth_in_tree": 15,
-      "cost_base_currency": 330000000,
+      "cost_base_currency": 1400000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1800,
       "unlocks_items": ["amphibian", "reptile"],
@@ -2771,7 +2771,7 @@
       "branch": "Biology",
       "prerequisites": ["bio_land_animals"],
       "depth_in_tree": 16,
-      "cost_base_currency": 360000000,
+      "cost_base_currency": 1600000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1800,
       "unlocks_items": ["mammal"],
@@ -2796,7 +2796,7 @@
       "branch": "Biology",
       "prerequisites": ["bio_mammals"],
       "depth_in_tree": 17,
-      "cost_base_currency": 400000000,
+      "cost_base_currency": 2600000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1800,
       "unlocks_items": ["ecosystem"],
@@ -2822,7 +2822,7 @@
       "branch": "Biology",
       "prerequisites": ["ecosystems"],
       "depth_in_tree": 18,
-      "cost_base_currency": 475000000,
+      "cost_base_currency": 9000000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1800,
       "unlocks_items": ["early_humans"],
@@ -2998,6 +2998,9 @@
       "money_cost": 61700,
       "deliveries": [
         { "item": "steel", "quantity": 8 }
+      ],
+      "world_deliveries": [
+        { "item": "copper", "quantity": 10 }
       ]
     },
     {
@@ -3056,6 +3059,9 @@
       "money_cost": 104000,
       "deliveries": [
         { "item": "aluminium_ingot", "quantity": 28 }
+      ],
+      "world_deliveries": [
+        { "item": "titanium", "quantity": 10 }
       ]
     },
     {
@@ -3083,6 +3089,12 @@
       "money_cost": 260000,
       "deliveries": [
         { "item": "titanium_alloy", "quantity": 15 }
+      ],
+      "world_deliveries": [
+        { "item": "hydrochloric_acid", "quantity": 10 }
+      ],
+      "required_upgrades": [
+        { "upgrade": "furnace_heat", "level": 4 }
       ]
     },
     {
@@ -3138,6 +3150,13 @@
       "money_cost": 281000,
       "deliveries": [
         { "item": "semiconductor_wafer", "quantity": 14 }
+      ],
+      "world_deliveries": [
+        { "item": "reptile", "quantity": 1 }
+      ],
+      "required_upgrades": [
+        { "upgrade": "furnace_heat", "level": 5 },
+        { "upgrade": "precision", "level": 1 }
       ]
     },
     {
@@ -3169,6 +3188,9 @@
       "money_cost": 366000,
       "deliveries": [
         { "item": "superconductor", "quantity": 7 }
+      ],
+      "world_deliveries": [
+        { "item": "chromium", "quantity": 10 }
       ]
     },
     {
@@ -3196,6 +3218,9 @@
       "money_cost": 973000,
       "deliveries": [
         { "item": "metamaterial", "quantity": 4 }
+      ],
+      "world_deliveries": [
+        { "item": "mammal", "quantity": 1 }
       ]
     },
     {
@@ -3223,6 +3248,12 @@
       "money_cost": 973000,
       "deliveries": [
         { "item": "quantum_processor", "quantity": 2 }
+      ],
+      "world_deliveries": [
+        { "item": "ecosystem", "quantity": 1 }
+      ],
+      "required_upgrades": [
+        { "upgrade": "precision", "level": 3 }
       ]
     },
     {
@@ -3250,6 +3281,9 @@
       "money_cost": 1330000,
       "deliveries": [
         { "item": "plasma_containment_ring", "quantity": 3 }
+      ],
+      "required_upgrades": [
+        { "upgrade": "precision", "level": 4 }
       ]
     },
     {
@@ -3277,6 +3311,12 @@
       "money_cost": 1370000,
       "deliveries": [
         { "item": "orbital_frame", "quantity": 2 }
+      ],
+      "world_deliveries": [
+        { "item": "early_humans", "quantity": 1 }
+      ],
+      "required_upgrades": [
+        { "upgrade": "precision", "level": 5 }
       ]
     },
     {
@@ -3302,7 +3342,7 @@
       "world": "world_engineering",
       "planned": true,
       "required_upgrades": [
-        { "upgrade": "precision", "level": 5 }
+        { "upgrade": "precision", "level": 6 }
       ],
       "money_cost": 1830000,
       "deliveries": [
@@ -3337,6 +3377,9 @@
       "money_cost": 4180000,
       "deliveries": [
         { "item": "graviton_lens", "quantity": 2 }
+      ],
+      "world_deliveries": [
+        { "item": "iron", "quantity": 10 }
       ]
     },
     {
@@ -4234,7 +4277,7 @@
       "id": "grid_expansion_biology_1",
       "display_name": "Grid Expansion I",
       "branch": "Biology",
-      "cost_base_currency": 170000000,
+      "cost_base_currency": 40000000,
       "duration_seconds": 900,
       "description": "Build on a 16x16 area of this world's map (one more tile on each side).",
       "effects": [
@@ -4261,7 +4304,7 @@
       "id": "grid_expansion_biology_2",
       "display_name": "Grid Expansion II",
       "branch": "Biology",
-      "cost_base_currency": 340000000,
+      "cost_base_currency": 80000000,
       "duration_seconds": 1170,
       "description": "Build on a 18x18 area of this world's map (one more tile on each side).",
       "effects": [
@@ -4288,7 +4331,7 @@
       "id": "grid_expansion_biology_3",
       "display_name": "Grid Expansion III",
       "branch": "Biology",
-      "cost_base_currency": 680000000,
+      "cost_base_currency": 160000000,
       "duration_seconds": 1521,
       "description": "Build on a 20x20 area of this world's map (one more tile on each side).",
       "effects": [
@@ -4315,7 +4358,7 @@
       "id": "grid_expansion_biology_4",
       "display_name": "Grid Expansion IV",
       "branch": "Biology",
-      "cost_base_currency": 1360000000,
+      "cost_base_currency": 320000000,
       "duration_seconds": 1977,
       "description": "Build on the whole 22x22 map of this world.",
       "effects": [
@@ -4454,7 +4497,7 @@
       "id": "atp_reserves_1",
       "display_name": "ATP Reserves I",
       "branch": "Biology",
-      "cost_base_currency": 150000000,
+      "cost_base_currency": 36000000,
       "duration_seconds": 900,
       "description": "Up to 15 ATP can float on the Biology map.",
       "effects": [
@@ -4481,7 +4524,7 @@
       "id": "atp_reserves_2",
       "display_name": "ATP Reserves II",
       "branch": "Biology",
-      "cost_base_currency": 240000000,
+      "cost_base_currency": 57600000,
       "duration_seconds": 1170,
       "description": "Up to 20 ATP can float on the Biology map.",
       "effects": [
@@ -4508,7 +4551,7 @@
       "id": "atp_reserves_3",
       "display_name": "ATP Reserves III",
       "branch": "Biology",
-      "cost_base_currency": 384000000,
+      "cost_base_currency": 92200000,
       "duration_seconds": 1521,
       "description": "Up to 25 ATP can float on the Biology map.",
       "effects": [
@@ -4535,7 +4578,7 @@
       "id": "atp_reserves_4",
       "display_name": "ATP Reserves IV",
       "branch": "Biology",
-      "cost_base_currency": 614000000,
+      "cost_base_currency": 147000000,
       "duration_seconds": 1977,
       "description": "Up to 30 ATP can float on the Biology map.",
       "effects": [
@@ -4562,7 +4605,7 @@
       "id": "atp_reserves_5",
       "display_name": "ATP Reserves V",
       "branch": "Biology",
-      "cost_base_currency": 983000000,
+      "cost_base_currency": 236000000,
       "duration_seconds": 2570,
       "description": "Up to 35 ATP can float on the Biology map.",
       "effects": [
@@ -32121,13 +32164,13 @@
         { "id": "bio_place_atp", "hint": "Place an ATP Spring on the glowing tile.", "advance_condition": {"type": "FieldPurchasedMin", "field_id": "atp_field", "min_count": 1}, "on_enter": {"dialogue_id": "bio_tut_energy", "pulse_button_id": "btn-place-atp_field", "highlight_target": "cells:9,4", "highlight_mode": "Full"} },
         { "id": "bio_harvest_atp", "hint": "Place an Organic Harvester on the ATP Spring.", "advance_condition": {"type": "BuildingMin", "building_id": "organic_harvester", "min_count": 2}, "on_enter": {"pulse_button_id": "btn-place-organic_harvester", "highlight_target": "atp_field", "highlight_mode": "Full"} },
         { "id": "bio_place_synth", "hint": "Place a Biosynthesizer on the glowing tile.", "advance_condition": {"type": "BuildingMin", "building_id": "biosynthesizer", "min_count": 1}, "on_enter": {"dialogue_id": "bio_tut_synth", "pulse_button_id": "btn-place-biosynthesizer", "highlight_target": "spot:biosynthesizer@7,6,0", "highlight_mode": "Full"}, "reward_items": [{"item_id": 150, "quantity": 3}] },
-        { "id": "bio_first_carbohydrate", "hint": "The Biosynthesizer is chaining glucose. Wait for your first carbohydrate.", "advance_condition": {"type": "ItemCraftedMin", "items": [{"item_id": 166, "quantity": 1}]}, "on_enter": {"highlight_target": "biosynthesizer", "highlight_mode": "VisualOnly"}, "reward_entropy": 2900000 },
+        { "id": "bio_first_carbohydrate", "hint": "The Biosynthesizer is chaining glucose. Wait for your first carbohydrate.", "advance_condition": {"type": "ItemCraftedMin", "items": [{"item_id": 166, "quantity": 1}]}, "on_enter": {"highlight_target": "biosynthesizer", "highlight_mode": "VisualOnly"}, "reward_entropy": 37900000 },
         { "id": "bio_research_proteins", "hint": "Open Research and study Proteins.", "advance_condition": {"type": "ResearchUnlocked", "research_id": "bio_proteins"}, "on_enter": {"dialogue_id": "bio_tut_proteins", "pulse_button_id": "btn-research"} },
         { "id": "bio_place_peptides", "hint": "Place a Peptide Pool on the glowing tile.", "advance_condition": {"type": "FieldPurchasedMin", "field_id": "amino_acid_field", "min_count": 1}, "on_enter": {"pulse_button_id": "btn-place-amino_acid_field", "highlight_target": "cells:13,6", "highlight_mode": "Full"} },
         { "id": "bio_harvest_peptides", "hint": "Place an Organic Harvester on the Peptide Pool.", "advance_condition": {"type": "BuildingMin", "building_id": "organic_harvester", "min_count": 3}, "on_enter": {"pulse_button_id": "btn-place-organic_harvester", "highlight_target": "amino_acid_field", "highlight_mode": "Full"} },
         { "id": "bio_place_synth_2", "hint": "Place a second Biosynthesizer on the glowing tile.", "advance_condition": {"type": "BuildingMin", "building_id": "biosynthesizer", "min_count": 2}, "on_enter": {"pulse_button_id": "btn-place-biosynthesizer", "highlight_target": "spot:biosynthesizer@11,6,0", "highlight_mode": "Full"} },
         { "id": "bio_set_protein", "hint": "Tap the new Biosynthesizer and set it to Protein.", "advance_condition": {"type": "BuildingRecipeSet", "building_id": "biosynthesizer", "recipe_id": 193}, "on_enter": {"highlight_target": "biosynthesizer", "highlight_mode": "VisualOnly"}, "reward_items": [{"item_id": 219, "quantity": 3}] },
-        { "id": "bio_first_protein", "hint": "Wait for your first protein.", "advance_condition": {"type": "ItemCraftedMin", "items": [{"item_id": 165, "quantity": 1}]}, "on_enter": {"highlight_target": "biosynthesizer", "highlight_mode": "VisualOnly"}, "reward_entropy": 6000000 },
+        { "id": "bio_first_protein", "hint": "Wait for your first protein.", "advance_condition": {"type": "ItemCraftedMin", "items": [{"item_id": 165, "quantity": 1}]}, "on_enter": {"highlight_target": "biosynthesizer", "highlight_mode": "VisualOnly"}, "reward_entropy": 41000000 },
         { "id": "bio_research_glycoproteins", "hint": "Open Research and study Glycoproteins.", "advance_condition": {"type": "ResearchUnlocked", "research_id": "bio_glycoproteins"}, "on_enter": {"dialogue_id": "bio_tut_combine", "pulse_button_id": "btn-research"} },
         { "id": "bio_place_assembler", "hint": "Place a Cell Assembler on the glowing tile, between the Biosynthesizers.", "advance_condition": {"type": "BuildingMin", "building_id": "cell_assembler", "min_count": 1}, "on_enter": {"dialogue_id": "bio_tut_assembler", "pulse_button_id": "btn-place-cell_assembler", "highlight_target": "spot:cell_assembler@9,6,0", "highlight_mode": "Full"}, "reward_items": [{"item_id": 219, "quantity": 3}] },
         { "id": "bio_first_glycoprotein", "hint": "Carbohydrate and protein meet in the Cell Assembler. Wait for your first glycoprotein.", "advance_condition": {"type": "ItemCraftedMin", "items": [{"item_id": 231, "quantity": 1}]}, "on_enter": {"highlight_target": "cell_assembler", "highlight_mode": "VisualOnly"} },
@@ -32217,7 +32260,7 @@
       "stages": [
         { "id": "bio_task_1", "display_name": "Primordial Soup", "description": "Methane, ammonia and hydrogen cyanide: the raw broth life started in. Send them to the Calorimeter.", "items": [{"item": "methane", "quantity": 200}, {"item": "ammonia", "quantity": 200}, {"item": "hydrogen_cyanide", "quantity": 100}], "dialogue": "" },
         { "id": "bio_task_2", "display_name": "Acids and Oils", "description": "Sulfuric and phosphoric acid, and glycerol: the backbone pieces of every cell.", "items": [{"item": "sulfuric_acid", "quantity": 150}, {"item": "phosphoric_acid", "quantity": 150}, {"item": "glycerol", "quantity": 80}], "dialogue": "" },
-        { "id": "bio_task_3", "display_name": "Building Blocks", "description": "An amino acid, a sugar, a base and bone mineral: the first letters of life's alphabet, and its frame.", "items": [{"item": "glycine", "quantity": 40}, {"item": "glucose", "quantity": 60}, {"item": "adenine", "quantity": 30}, {"item": "bone_mineral", "quantity": 30}], "dialogue": "" },
+        { "id": "bio_task_3", "display_name": "Building Blocks", "description": "An amino acid, a sugar and a base: the first letters of life's alphabet.", "items": [{"item": "glycine", "quantity": 40}, {"item": "glucose", "quantity": 60}, {"item": "adenine", "quantity": 30}], "dialogue": "" },
         { "id": "bio_task_4", "display_name": "Molecules of Life", "description": "Peptides, membranes and ATP. Fill the order and Biology opens.", "items": [{"item": "dipeptide", "quantity": 20}, {"item": "phospholipid", "quantity": 15}, {"item": "atp", "quantity": 20}], "dialogue": "" }
       ]
     },
@@ -32229,7 +32272,7 @@
         { "id": "metal_task_1", "display_name": "Building Blocks", "description": "Life is built from proteins, sugars and membranes. Send them to Maxwell's Demon.", "items": [{"item": "protein", "quantity": 55}, {"item": "carbohydrate", "quantity": 55}, {"item": "lipid_membrane", "quantity": 40}], "dialogue": "" },
         { "id": "metal_task_2", "display_name": "First Cells", "description": "A cell copies itself. Send the first ones.", "items": [{"item": "prokaryotic_cell", "quantity": 10}], "dialogue": "" },
         { "id": "metal_task_3", "display_name": "Bodies", "description": "Tissues and organs: life gets large.", "items": [{"item": "tissue", "quantity": 2}, {"item": "organ", "quantity": 1}], "dialogue": "" },
-        { "id": "metal_task_4", "display_name": "Early Humans", "description": "Send the first people. They are ready to work with metal.", "items": [{"item": "early_humans", "quantity": 1}], "dialogue": "" }
+        { "id": "metal_task_4", "display_name": "Mammals", "description": "Send a pair of mammals. Warm, clever and quick to learn: their world is ready for metal.", "items": [{"item": "mammal", "quantity": 2}], "dialogue": "" }
       ]
     }
   ],

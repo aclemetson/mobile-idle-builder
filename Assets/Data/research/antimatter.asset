@@ -26,7 +26,9 @@ MonoBehaviour:
   requiredWorld: world_engineering
   world: world_engineering
   track: 0
-  requiredUpgrades: []
+  requiredUpgrades:
+  - upgradeId: precision
+    level: 5
   costBaseCurrency: 137000000000
   costPrestigeCurrency: 0
   moneyCost: 1370000
@@ -36,6 +38,9 @@ MonoBehaviour:
   deliveries:
   - item: {fileID: 11400000, guid: 322e03abb99e3884492502befead50cc, type: 2}
     quantity: 2
+  worldDeliveries:
+  - item: {fileID: 11400000, guid: 3fbad7dfd13ee1240918f6095f859153, type: 2}
+    quantity: 1
   introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: 15ee57d7a12401b4ea36624da0ebbcec, type: 2}

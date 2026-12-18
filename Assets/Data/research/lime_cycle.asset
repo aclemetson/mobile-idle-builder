@@ -29,13 +29,14 @@ MonoBehaviour:
   world: world_chemistry
   track: 0
   requiredUpgrades: []
-  costBaseCurrency: 4480000
+  costBaseCurrency: 700000000
   costPrestigeCurrency: 0
   moneyCost: 0
   durationSeconds: 600
   fieldCooldownMult: 1
   effects: []
   deliveries: []
+  worldDeliveries: []
   introDialogueId: chem_lime_cycle
   unlocksItems:
   - {fileID: 11400000, guid: 8ada446c130371946a701ed42f6d9131, type: 2}

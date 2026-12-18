@@ -262,15 +262,7 @@ cycles = [c for c in json.loads(g.text)["cycles"] if c["id"] != CYCLE["id"]] + [
 s, e = g._section("cycles")
 g.text = g.text[:s] + "[\n" + ",\n".join(fmt_obj(c) for c in cycles) + "\n  ]" + g.text[e + 1:]
 
-# Path to Biology, stage 3: bone mineral joins the building blocks.
-OLD_STAGE = ('"description": "An amino acid, a sugar and a base: the first letters of life\'s alphabet.", "items": '
-             '[{"item": "glycine", "quantity": 40}, {"item": "glucose", "quantity": 60}, {"item": "adenine", "quantity": 30}]')
-NEW_STAGE = ('"description": "An amino acid, a sugar, a base and bone mineral: the first letters of life\'s alphabet, '
-             'and its frame.", "items": [{"item": "glycine", "quantity": 40}, {"item": "glucose", "quantity": 60}, '
-             '{"item": "adenine", "quantity": 30}, {"item": "bone_mineral", "quantity": 30}]')
-if NEW_STAGE not in g.text:
-    assert g.text.count(OLD_STAGE) == 1, "bio_task_3 changed: update OLD_STAGE"
-    g.text = g.text.replace(OLD_STAGE, NEW_STAGE)
+# Path to Biology stage 3 asked for bone mineral until 2026-12-17: Acids and Bases now runs beside Engineering.
 
 if "--check" in sys.argv:
     differs = g.text != before

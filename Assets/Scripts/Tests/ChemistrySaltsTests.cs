@@ -86,15 +86,14 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void PathToBiology_StageThree_AsksForBoneMineral()
+        public void PathToBiology_StageThree_NeedsNoLateSalts()
         {
             WorldTasks.All = null;   // the imported sets
             var tasks = WorldTasks.For("world_biology");
             Assert.IsNotNull(tasks, "Resources/WorldTaskSets has Biology's tasks: run Import Game Data");
             var stage = tasks.stages.Single(s => s.id == "bio_task_3");
-            int at = System.Array.FindIndex(stage.items, i => i != null && i.id == "bone_mineral");
-            Assert.GreaterOrEqual(at, 0, "bone mineral is in Building Blocks");
-            Assert.AreEqual(30, stage.quantities[at]);
+            // Acids and Bases is priced to run beside Engineering since 2026-12-17, so Biology can't wait for it.
+            CollectionAssert.AreEqual(new[] { "glycine", "glucose", "adenine" }, stage.items.Select(i => i.id).ToArray());
         }
     }
 }

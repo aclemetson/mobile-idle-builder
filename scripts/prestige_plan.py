@@ -186,6 +186,7 @@ def load_curve():
     """
     sys.path.insert(0, os.path.join(ROOT, "scripts"))
     import progression_curve
+    import wall_gates
     data = progression_curve.load()
     research = {r["id"]: r for r in data["research"]}
     if not DEEP_PHYSICS:
@@ -209,8 +210,13 @@ def load_curve():
             if code: rates[code] = float(w_rate)
         phys_best = by_world.get("world_physics", (0, None))[1]
         WORLD_RATES[o["id"]] = (rates, 1 if phys_best in opening else 0)
-        rows.append((o["id"], r["block"], float(o["cost"]), float(o["best_rate_before"]),
-                     r["duration_seconds"], 0.0, 1 if best in opening else 0,
+        # Research bought beside Engineering (wall_gates.WOVEN) takes no time of its own in a run: retier_sim.py charges it
+        # in full until Engineering first opens, and world_overlap.py times it inside an Engineering run.
+        woven = o["id"] in wall_gates.WOVEN
+        # The crew world's entry research costs $0 (C10b): its entropy price only counts toward net worth.
+        free = r.get("world") == "world_engineering" and r.get("money_cost") == 0 and r.get("track") != "improvement"
+        rows.append((o["id"], r["block"], 0.0 if woven else 1.0 if free else float(o["cost"]), float(o["best_rate_before"]),
+                     0 if woven else r["duration_seconds"], 0.0, 1 if best in opening else 0,
                      WORLD_CODE.get(recipe_world.get(best), 0),
                      1 if (r.get("world") or "world_physics") != "world_physics" else 0))
     CURVE_ROWS.clear()
@@ -219,10 +225,30 @@ def load_curve():
 
 
 def load_gates():
-    """Wall gates (P6, scripts/wall_gates.py): research id -> [(upgrade id, level)] the shop must hold to research it."""
+    """Wall gates (P6, scripts/wall_gates.py): research id -> [(upgrade id, level)] the shop must hold to research it.
+
+    WOVEN research runs beside Engineering, so its gates stand on the Engineering stage that needs its item."""
+    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    import wall_gates
     data = json.load(open(os.path.join(ROOT, "Assets", "Data", "game_data.json"), encoding="utf-8"))
-    return {r["id"]: [(q["upgrade"], q["level"]) for q in r["required_upgrades"]]
-            for r in data["research"] if r.get("required_upgrades")}
+    own = {r["id"]: [(q["upgrade"], q["level"]) for q in r["required_upgrades"]]
+           for r in data["research"] if r.get("required_upgrades")}
+    prereqs = {r["id"]: r.get("prerequisites") or [] for r in data["research"]}
+    out = {rid: list(g) for rid, g in own.items() if rid not in wall_gates.WOVEN}
+    placed = set()
+    for stage, (_, _, source) in wall_gates.WORLD_ITEMS.items():
+        need, todo = dict(out.get(stage, [])), [source]
+        while todo:
+            rid = todo.pop()
+            if rid in placed or rid not in wall_gates.WOVEN:
+                continue
+            placed.add(rid)
+            for u, lv in own.get(rid, []):
+                need[u] = max(need.get(u, 0), lv)
+            todo += prereqs[rid]
+        if need:
+            out[stage] = list(need.items())
+    return out
 
 
 def load_stage_gates(curve):
@@ -237,7 +263,12 @@ def load_stage_gates(curve):
     out = []
     for wt in data.get("more_world_tasks") or []:
         if wt["world"] in first and wt["deliver_in"] in first:
-            out.append((first[wt["world"]], first[wt["deliver_in"]], len(wt["stages"])))
+            # Engineering's last stage asks for Mammals, the last research of the opening stretch (retier_sim.opening_stretch).
+            last = next((k + 1 for k, row in enumerate(curve) if row[0] == "bio_mammals"), None)
+            if wt["world"] == "world_engineering" and last:
+                out.append((first[wt["world"]], last, 1))
+            else:
+                out.append((first[wt["world"]], first[wt["deliver_in"]], len(wt["stages"])))
     return out
 
 

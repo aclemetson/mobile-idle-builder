@@ -28,13 +28,14 @@ MonoBehaviour:
   world: world_chemistry
   track: 0
   requiredUpgrades: []
-  costBaseCurrency: 10000000
+  costBaseCurrency: 1500000000
   costPrestigeCurrency: 0
   moneyCost: 0
   durationSeconds: 1500
   fieldCooldownMult: 1
   effects: []
   deliveries: []
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems: []
   unlocksRecipes:
