@@ -15,7 +15,7 @@ MonoBehaviour:
   id: grid_expansion_chemistry_2
   displayName: Grid Expansion II
   description: Build on a 18x18 area of this world's map (one more tile on each side).
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 4be39081354e4f0db6a298a6e38ca510, type: 3}
   branch: 0
   prerequisites:
   - {fileID: 11400000, guid: 445dfbf550139a1459094289a7f4cf42, type: 2}

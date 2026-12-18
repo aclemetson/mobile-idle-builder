@@ -100,10 +100,10 @@ namespace MobileIdleBuilder.Tests
             var b1 = R("b1", "early", 1); var b2 = R("b2", "early", 2, b1); var b3 = R("b3", "early", 3, b2);
             var tabB = new[] { b1, b2, b3 };
 
-            tree.Rebuild(tabA, Blocks, _ => State.Available, _ => "", null);
+            tree.Rebuild(tabA, Blocks, _ => State.Available, _ => 0, null);
             Assert.IsFalse(tree.TryCenterOffset("b3", new Vector2(800, 600), out _), "tab A has no b3");
 
-            tree.Rebuild(tabB, Blocks, _ => State.Available, _ => "", "b3", focusId: "b3");
+            tree.Rebuild(tabB, Blocks, _ => State.Available, _ => 0, "b3", focusId: "b3");
             Assert.AreEqual("b3", tree.PendingFocusId, "no layout yet: centres on b3 once the viewport has a size");
             Assert.IsTrue(tree.TryCenterOffset("b3", new Vector2(300, 200), out var off));
             Assert.IsTrue(tree.TryCenterOffset("b1", new Vector2(300, 200), out var offFirst));

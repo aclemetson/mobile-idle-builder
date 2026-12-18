@@ -197,6 +197,7 @@ def maintenance_nodes(d):
             "block": g.get("block"),
             "world": CREW_WORLD,
             "track": "improvement",
+            "icon": "preventive_maintenance",  # research tree picture (p15)
         })
         out[rid] = node
     return out

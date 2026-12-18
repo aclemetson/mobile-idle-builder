@@ -15,7 +15,7 @@ MonoBehaviour:
   id: nucleotides
   displayName: Nucleotides
   description: 'Nucleotides: Nucleotide (AMP).'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 200319e352380c6408239f73d2b5e4dd, type: 3}
   branch: 5
   prerequisites:
   - {fileID: 11400000, guid: 0626b96c592cea04582f0afdd48df07f, type: 2}

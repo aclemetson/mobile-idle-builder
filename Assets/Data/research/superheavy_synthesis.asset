@@ -15,7 +15,7 @@ MonoBehaviour:
   id: superheavy_synthesis
   displayName: Superheavy Synthesis
   description: Mendelevium to Darmstadtium.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 512fb15a43fd8124db4dc35866c04e6a, type: 3}
   branch: 1
   prerequisites:
   - {fileID: 11400000, guid: 2b649f01e3ad8b040b31fea0a5bc3909, type: 2}

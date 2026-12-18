@@ -15,7 +15,7 @@ MonoBehaviour:
   id: ecosystems
   displayName: Ecosystems
   description: Bring fish, amphibians, reptiles and mammals together into one ecosystem.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 7d5a1ad7865dfc441bf1aac0a8ac6cbe, type: 3}
   branch: 5
   prerequisites:
   - {fileID: 11400000, guid: c17647e9fc4e3ab4c8764aa24cc5f87f, type: 2}

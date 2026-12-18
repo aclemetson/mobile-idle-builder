@@ -131,6 +131,7 @@ namespace MobileIdleBuilder.Editor
 
         internal static void RunImport(GameDataJson data)
         {
+            s_renderedItemIcons = null;     // re-read rendered_icons.txt: icons may have been rendered since
             EnsureDirectory(SettingsDir);
             EnsureDirectory(TiersDir);
             EnsureDirectory(ResearchDir);
@@ -517,7 +518,54 @@ namespace MobileIdleBuilder.Editor
             so.unlocksResearch  = ResolveArray(data.unlocks_research,  researchLookup, $"ResearchSO '{data.id}'.unlocksResearch");
             so.deliveries       = BuildIngredients(data.deliveries,    itemLookup,     $"ResearchSO '{data.id}'.deliveries");
             so.worldDeliveries  = BuildIngredients(data.world_deliveries, itemLookup,  $"ResearchSO '{data.id}'.worldDeliveries");
+            so.icon             = PickResearchIcon(so, data, itemLookup, buildingLookup);
             EditorUtility.SetDirty(so);
+        }
+
+        // Research tree tiles (p15). Runs in pass 2, after items and buildings have their icons.
+        private static HashSet<string> s_renderedItemIcons;
+
+        /// <summary>
+        /// The research's tile picture: icon_path; else the "icon" field (item id, building id, asset path, or a file
+        /// name in Assets/Art/Icons/Research); else Assets/Art/Icons/Research/{id}.png; else ResearchIcons.DefaultSource
+        /// (last unlocked item with a real render, else first unlocked building with an icon). Null = the UI glyph.
+        /// </summary>
+        private static Sprite PickResearchIcon(ResearchSO so, ResearchJson data,
+            Dictionary<string, ItemSO> itemLookup, Dictionary<string, BuildingSO> buildingLookup)
+        {
+            if (!IsTodo(data.icon_path) && so.icon != null) return so.icon;
+            string ctx = $"ResearchSO '{data.id}'.icon";
+            if (!string.IsNullOrEmpty(data.icon))
+            {
+                if (data.icon.StartsWith("Assets/", StringComparison.Ordinal)) return LoadAssetOrWarn<Sprite>(data.icon, ctx);
+                if (itemLookup.TryGetValue(data.icon, out var item) && item != null && item.icon != null) return item.icon;
+                if (buildingLookup.TryGetValue(data.icon, out var bld) && bld != null && bld.icon != null) return bld.icon;
+                var named = AssetDatabase.LoadAssetAtPath<Sprite>($"{ResearchIcons.Dir}/{Sanitize(data.icon)}.png");
+                if (named != null) return named;
+                GameLogger.Warning($"[GameDataImporter] {ctx}: '{data.icon}' is not an item or building with an icon, nor a sprite; using the default rule.");
+            }
+            var own = AssetDatabase.LoadAssetAtPath<Sprite>($"{ResearchIcons.Dir}/{Sanitize(data.id)}.png");
+            if (own != null) return own;
+
+            if (s_renderedItemIcons == null)
+            {
+                s_renderedItemIcons = ElementIconGenerator.LoadRenderedIconIds();
+                foreach (var id in ParticleIconRenderer.Ids) s_renderedItemIcons.Add(id);
+            }
+            var items = so.unlocksItems ?? Array.Empty<ItemSO>();
+            var buildings = so.unlocksBuildings ?? Array.Empty<BuildingSO>();
+            var (kind, pick) = ResearchIcons.DefaultSource(
+                items.Where(i => i != null).Select(i => i.id).ToList(),
+                // Escaping byproducts (neutrino, gamma photon) are never the picture: Stellar Fusion is its products.
+                id => s_renderedItemIcons.Contains(id) && itemLookup.TryGetValue(id, out var it) && it.icon != null && !it.escapesAsEntropy,
+                buildings.Where(b => b != null).Select(b => b.id).ToList(),
+                id => buildingLookup.TryGetValue(id, out var b) && b.icon != null);
+            return kind switch
+            {
+                ResearchIcons.SourceKind.Item     => itemLookup[pick].icon,
+                ResearchIcons.SourceKind.Building => buildingLookup[pick].icon,
+                _ => null,
+            };
         }
 
         private static ItemSO GenerateItem(ItemJson data, Dictionary<string, TierSO> tierLookup)

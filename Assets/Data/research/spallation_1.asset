@@ -15,7 +15,7 @@ MonoBehaviour:
   id: spallation_1
   displayName: 'Spallation: Mercury to Osmium'
   description: 'Spallation: Mercury to Osmium.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 65776efb52d0174438a3a3930434b469, type: 3}
   branch: 1
   prerequisites:
   - {fileID: 11400000, guid: b9331ed30290719499cca9cf3a6c9773, type: 2}

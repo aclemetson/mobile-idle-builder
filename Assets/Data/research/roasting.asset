@@ -15,7 +15,7 @@ MonoBehaviour:
   id: roasting
   displayName: Roasting
   description: 'Roasting: Iron Oxide.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: cd0a353340471f54e8fc0628f74095d6, type: 3}
   branch: 2
   prerequisites:
   - {fileID: 11400000, guid: 828849a49214dc7408020c77c903ef80, type: 2}

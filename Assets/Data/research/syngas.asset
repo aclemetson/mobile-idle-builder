@@ -15,7 +15,7 @@ MonoBehaviour:
   id: syngas
   displayName: Syngas
   description: 'Syngas: Carbon Monoxide, Hydrogen Peroxide.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 012953c23045a574f8cd14a9f6676161, type: 3}
   branch: 0
   prerequisites:
   - {fileID: 11400000, guid: 1acf37b3105601145a3a999b71cb1ddb, type: 2}

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: atp_reserves_2
   displayName: ATP Reserves II
   description: Up to 20 ATP can float on the Biology map.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: ace7152db0664acdaa83888603aac176, type: 3}
   branch: 5
   prerequisites:
   - {fileID: 11400000, guid: 5581ddecfcedf6b41bb0ef954cadf54f, type: 2}

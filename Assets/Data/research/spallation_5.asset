@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: 'Spallation: Neodymium to Barium'
   description: 'Spallation down to Lanthanum, and the Fission Reactor: Uranium-235
     splits into Barium and Krypton, the heads of the two lower lines.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 6d7e1c9589ecd1945a306f013fb01b06, type: 3}
   branch: 1
   prerequisites:
   - {fileID: 11400000, guid: 40f6f604e8938794ba0efe351cdb00b6, type: 2}

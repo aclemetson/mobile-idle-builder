@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Glycoproteins
   description: Combine carbohydrates and proteins into glycoproteins. Unlocks the
     Cell Assembler.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 6e566348acbafe047bcd6d9baadc830b, type: 3}
   branch: 5
   prerequisites:
   - {fileID: 11400000, guid: 7ec2cdd9b71487947bc7e825fc0f31ab, type: 2}

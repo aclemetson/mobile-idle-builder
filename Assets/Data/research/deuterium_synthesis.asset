@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Deuterium Synthesis
   description: 'Teach the Atom Generator to build Deuterium (1 proton, 1 neutron,
     1 electron): heavy hydrogen, the fuel for your first fusion.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 046849e89b4b0084689ae691edbaaa0a, type: 3}
   branch: 1
   prerequisites:
   - {fileID: 11400000, guid: a73fd95767db1af40ae88cc0b35e971b, type: 2}

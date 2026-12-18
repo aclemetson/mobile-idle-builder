@@ -15,7 +15,7 @@ MonoBehaviour:
   id: overpasses_v
   displayName: Overpasses V
   description: Overpasses cross up to 12 tiles.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 812bffa2f9844290a7e95be94477389a, type: 3}
   branch: 3
   prerequisites:
   - {fileID: 11400000, guid: 741aeee625212484fa09306f904944c1, type: 2}

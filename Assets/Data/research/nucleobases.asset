@@ -15,7 +15,7 @@ MonoBehaviour:
   id: nucleobases
   displayName: Nucleobases
   description: 'Nucleobases: Adenine, Guanine, Cytosine.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 5801ca8d38fc2cd4c9ab215babc2c43a, type: 3}
   branch: 0
   prerequisites:
   - {fileID: 11400000, guid: 6091998ca4dbd32428135e92673ca2a6, type: 2}

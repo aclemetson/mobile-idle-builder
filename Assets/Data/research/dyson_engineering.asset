@@ -15,7 +15,7 @@ MonoBehaviour:
   id: dyson_engineering
   displayName: Dyson Engineering
   description: 'Dyson Engineering: Dyson Node.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: ffb8d758890c33a4da77626ea52c25b0, type: 3}
   branch: 3
   prerequisites:
   - {fileID: 11400000, guid: 80bc36f1f3afb7249a3774024bc40584, type: 2}

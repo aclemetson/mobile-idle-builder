@@ -15,7 +15,7 @@ MonoBehaviour:
   id: spallation_4
   displayName: 'Spallation: Terbium to Promethium'
   description: 'Spallation: Terbium to Promethium.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: fb6c9ce70ec715e469dbb6518ee78e3d, type: 3}
   branch: 1
   prerequisites:
   - {fileID: 11400000, guid: 621a1d20a5d7f7d478631ff482fb6585, type: 2}

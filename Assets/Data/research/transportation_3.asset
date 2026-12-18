@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Transportation III
   description: Belts run 160% as fast as at the start of the run (3.2 items/s per
     belt).
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 9e5bb8a8deba47d7ab6979d65500147b, type: 3}
   branch: 3
   prerequisites:
   - {fileID: 11400000, guid: c1ac57b44a99040488d5ed040b5e8782, type: 2}

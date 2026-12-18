@@ -15,7 +15,7 @@ MonoBehaviour:
   id: bio_mammals
   displayName: Mammals
   description: Grow mammals from reptiles.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 0421f7115ed79724fa66d962dd5c5722, type: 3}
   branch: 5
   prerequisites:
   - {fileID: 11400000, guid: e1133c62a8fe5844a93909c3b6a3fcbf, type: 2}

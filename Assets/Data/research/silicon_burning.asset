@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Silicon Burning
   description: 'Chromium from two Magnesium behind a Tungsten wall, Vanadium and
     Manganese by capture: one step short of Iron.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 521c593de97721245a05863899973e1d, type: 3}
   branch: 4
   prerequisites:
   - {fileID: 11400000, guid: be0475d498b556b438115e57d3a8a740, type: 2}
