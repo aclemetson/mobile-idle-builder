@@ -881,7 +881,7 @@ namespace MobileIdleBuilder
 
         /// <summary>
         /// Fills <paramref name="map"/> with every building input port, as <see cref="CollectInputPorts"/> describes.
-        /// Shared with <see cref="EntropySinkStructure"/>, which draws a Demon feed only where a tail is drawn into it.
+        /// Shared with <see cref="SinkFeeds"/>, which draws a feed only where a tail is drawn into it.
         /// </summary>
         internal static void FillInputPorts(EntityManager em, EntityQuery portQuery, Dictionary<(int, int, int), bool> map)
         {

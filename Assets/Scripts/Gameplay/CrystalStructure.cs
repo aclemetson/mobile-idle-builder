@@ -53,11 +53,14 @@ namespace MobileIdleBuilder
         World    _world;
         Entity   _entity;
         Material _water;
+        SinkFeeds _feeds;
+        int _partedFor;
         int      _burned = -1, _productA = -1, _productB = -1;
         float    _burnRate, _nextProductCheck;
 
         /// <summary><paramref name="outputDir"/>: the side a Spring's stream leaves by (0 N, 1 E, 2 S, 3 W), and
-        /// <paramref name="water"/> the streams' own material, so its water runs on into them.</summary>
+        /// <paramref name="water"/> the streams' own material, so a Spring's water runs on into them and the streams a
+        /// Calorimeter takes run on into its fire.</summary>
         public void Initialize(Entity entity, BuildingStructureKind kind, Color fieldColor, int outputDir = 2, Material water = null)
         {
             _entity = entity;
@@ -487,17 +490,13 @@ namespace MobileIdleBuilder
             if (_glow != null) _glow.SetColor(TintId, LoopRunning);
         }
 
+        // Where the streams' water ends: under the fire ring, inside the dark crystals. Cells from the centre.
+        public const float CalorimeterFireRadius = 0.36f;
+        const float StreamBank = -0.04f;   // a crystal may stand this far into the water's edge
+
         void BuildCalorimeter()
         {
-            Host(22, b =>
-            {
-                foreach (var (n, r, h, w) in new[] { (17, 0.8f, 0.34f, 0.14f), (13, 0.58f, 0.62f, 0.14f) })
-                    foreach (var p in Ring(r, -0.02f, n, r))
-                        b.Shard(p, V(p.x * 0.45f, 1f, p.z * 0.45f), h * b.Range(0.75f, 1.2f) * (p.z < -0.2f ? 0.62f : 1.1f), w, 0x120C1C, 0x6A5488);
-                foreach (var p in Ring(0.36f, 0f, 9, 0.2f))
-                    b.Shard(p, V(p.x * 0.3f, 1f, p.z * 0.3f), 0.36f * b.Range(0.8f, 1.25f) * (p.z < -0.1f ? 0.75f : 1f), 0.1f, 0xA81408, 0xFFB03A, 6, 0.5f);
-                b.Shard(V(0f, -0.1f, 0f), Vector3.up, 0.2f, 0.4f, 0xFF5A10, 0xFFC050, 8, flat: true);
-            }, ("_Wave", 0.015f));
+            Host(22, b => CalorimeterCrystals(b, 0), ("_Wave", 0.015f));
             Light("Glow", b =>
             {
                 b.Card(V(0f, 0.3f, 0f), 1.3f, Hex(0xFF7A1F), 0.4f);
@@ -506,6 +505,53 @@ namespace MobileIdleBuilder
             });
             _energy = FieldEnergyAccent.Create(_parts, transform, FieldVisualStyle.Vortex, Hex(0xFF8A3D), V(0f, 0.15f, 0f), 1.5f,
                                                _parts.Own(FieldEnergyMeshBuilder.BuildChimneyVortex(0.6f, 0.45f)));
+            if (_water != null)
+                _feeds = new SinkFeeds(transform, _entity, cellsAcross: 2, cellLocal: 1f, CalorimeterFireRadius, _water, _parts);
+            PartForStreams();
+        }
+
+        // The two rings of dark crystals: count, radius, height, width.
+        static readonly (int n, float r, float h, float w)[] CalorimeterRings = { (17, 0.8f, 0.34f, 0.14f), (13, 0.58f, 0.62f, 0.14f) };
+
+        // parted: which dark crystals are left out, one bit each.
+        static void CalorimeterCrystals(CrystalMeshBuilder b, int parted)
+        {
+            int i = 0;
+            foreach (var (n, r, h, w) in CalorimeterRings)
+                foreach (var p in Ring(r, -0.02f, n, r))
+                {
+                    b.Hidden = (parted & (1 << i++)) != 0;
+                    b.Shard(p, V(p.x * 0.45f, 1f, p.z * 0.45f), h * b.Range(0.75f, 1.2f) * (p.z < -0.2f ? 0.62f : 1.1f), w, 0x120C1C, 0x6A5488);
+                }
+            b.Hidden = false;
+            foreach (var p in Ring(CalorimeterFireRadius, 0f, 9, 0.2f))
+                b.Shard(p, V(p.x * 0.3f, 1f, p.z * 0.3f), 0.36f * b.Range(0.8f, 1.25f) * (p.z < -0.1f ? 0.75f : 1f), 0.1f, 0xA81408, 0xFFB03A, 6, 0.5f);
+            b.Shard(V(0f, -0.1f, 0f), Vector3.up, 0.2f, 0.4f, 0xFF5A10, 0xFFC050, 8, flat: true);
+        }
+
+        /// <summary>The dark crystals standing in the water of <paramref name="feeds"/>, one bit each.</summary>
+        public static int PartedCrystals(SinkFeeds feeds)
+        {
+            int parted = 0, i = 0;
+            foreach (var (n, r, _, _) in CalorimeterRings)
+                foreach (var p in Ring(r, 0f, n, r))
+                {
+                    if (feeds.Covers(p, StreamBank)) parted |= 1 << i;
+                    i++;
+                }
+            return parted;
+        }
+
+        // The dark crystals part where a stream comes in, so its water is seen reaching the fire, and close again when the
+        // stream goes. The shared mesh is named by the crystals left out, not by the ports: a turned building has its
+        // ports in another order.
+        void PartForStreams()
+        {
+            if (_feeds == null || _feeds.Fed == _partedFor) return;
+            _partedFor = _feeds.Fed;
+            int parted = PartedCrystals(_feeds);
+            GetComponent<MeshFilter>().sharedMesh = Shared(parted == 0 ? _kind.ToString() : $"{_kind}_{parted}", 22,
+                                                           b => CalorimeterCrystals(b, parted));
         }
 
         // ── Motion ────────────────────────────────────────────────────────────
@@ -515,6 +561,7 @@ namespace MobileIdleBuilder
             if (_shader == null || _craft == null) return;
             float dt = Time.deltaTime;
             Watch(dt);
+            if (_feeds != null) { _feeds.Tick(dt); PartForStreams(); }
             float t = Time.time + transform.position.x * 1.7f, progress = _craft.Progress;
             _since += dt;
             _life = Mathf.MoveTowards(_life, _craft.Working ? 1f : 0f, dt * 1.5f);
