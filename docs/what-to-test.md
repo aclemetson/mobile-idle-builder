@@ -5,8 +5,9 @@
   under 450 characters: Google Play allows 500 with the build line, and the rest is cut. Never name features that are
   switched off on phones. Blank = the player notes (docs/whats-new.md) are sent instead. See scripts/whats_new.py.
 -->
-- New Telemetry tab in Settings (test builds only). Turn on Gameplay Analytics under Account, tap all three buttons and report anything not green.
-- Prestige: the amount on the button must match what you get.
-- Close or background the game for a few minutes. Offline pay and research timers should match the real time away.
-- Crystal packs: each purchase adds its crystals once.
-- Chemistry: streams now flow into the Calorimeter's fire.
+- New Telemetry tab in Settings: turn on Gameplay Analytics under Account, tap all three buttons, report any not green.
+- Prestige pays the amount on the button.
+- Offline pay and research match the time away.
+- Each crystal pack adds its crystals once.
+- Chemistry: streams flow into the Calorimeter's fire.
+- Settings > Graphics: try Low and Medium, report anything odd.
