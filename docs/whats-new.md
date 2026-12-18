@@ -7,7 +7,8 @@
   (engineering.enabled, for one).
   HTML comments like this one are stripped. See scripts/whats_new.py.
 -->
-- The research tree has a new look: every research has its own picture, all the same size. Tap one to see what it does, its cost and its time right below the tree.
-- Biology opens sooner, with its upgrades spread out more evenly along the way.
-- Achievement targets now fit their daily, weekly and monthly periods.
-- Higgs Boson packs have new prices.
+- Settings > Graphics now makes a real difference: choose Low or Medium if your phone gets warm or slow.
+- Chemistry streams now flow right into the Calorimeter's fire.
+- Offline pay and research times are right in every phone region.
+- The prestige button now shows exactly what you will get.
+- The Deuterium Extractor has its own picture in the build menu.
