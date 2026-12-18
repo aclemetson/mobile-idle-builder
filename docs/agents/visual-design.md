@@ -281,7 +281,7 @@ Owner picks from the Blender concepts in `scripts/metal_items/mockup_metallurgy.
 look, Forge A (crucible pour) and Harvester A (screw drill). Everything is baked, not built procedurally:
 `scripts/metal_items/bake_meshes.py` (run in Blender over the MCP) execs the mockup with `RUN=[]`, joins each piece,
 Cycles-bakes base colour, emission and roughness into face-corner colours, reads metallic, part and heat mask from the
-material names, and writes `Assets/Resources/MetalBodies.bytes` (29 meshes, about 2 MB). Re-run it after any mockup change;
+material names, and writes `Assets/Resources/MetalBodies.bytes` (51 meshes, about 5.4 MB). Re-run it after any mockup change;
 the bake reverses triangle winding because the Blender-to-Unity axis swap mirrors.
 
 - **Shader** `Assets/Shaders/MetalForge.shader` (in `m_AlwaysIncludedShaders`): its own warm key, cool rim and room
