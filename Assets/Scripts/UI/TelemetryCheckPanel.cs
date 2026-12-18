@@ -22,7 +22,7 @@ namespace MobileIdleBuilder
             string pageName = MenuTabs.PageName(HUDSettingsSubController.TabPrefix, Tab);
             if (bar == null || panel == null || panel.Q(pageName) != null) return null;
 
-            var button = new Button { name = MenuTabs.TabButtonName(HUDSettingsSubController.TabPrefix, Tab), text = "Telemetry" };
+            var button = new Button { name = MenuTabs.TabButtonName(HUDSettingsSubController.TabPrefix, Tab), text = "Telemetry" };   // loc:dev
             button.AddToClassList("research-tab");
             bar.Add(button);
 
