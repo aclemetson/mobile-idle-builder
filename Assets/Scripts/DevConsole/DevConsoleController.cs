@@ -783,7 +783,7 @@ namespace MobileIdleBuilder.Dev
                     if (save == null) return "Error: no save loaded.";
                     var r = System.Array.Find(ResearchDeliveries.All, x => x != null && x.id == args[0]);
                     if (r == null) return $"Error: research '{args[0]}' not found.";
-                    if (!ResearchDeliveries.Needs(r)) return $"Research '{r.id}' needs no deliveries.";
+                    if (!ResearchDeliveries.Needs(r) && !ResearchDeliveries.NeedsWorld(r)) return $"Research '{r.id}' needs no deliveries.";
                     ResearchDeliveries.Complete(save, r);
                     SaveManager.Instance.SaveLocal();
                     return $"Delivered the pack for '{r.id}'.";

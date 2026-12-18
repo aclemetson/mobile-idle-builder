@@ -262,6 +262,7 @@ namespace MobileIdleBuilder.Editor
         public string   track                  = "";    // "main" (default) or "improvement": the Research panel tab (#641)
         public UpgradeRequirementJson[] required_upgrades = Array.Empty<UpgradeRequirementJson>();   // wall gates (P6)
         public List<RecipeIngredientJson> deliveries = null;   // lattice L5: items the Demon must receive first
+        public List<RecipeIngredientJson> world_deliveries = null;   // items another world must deliver this run (scripts/wall_gates.py)
         public string   intro_dialogue         = "";    // lattice L6: dialogue played once per save when it completes
 
         public void Initialize()

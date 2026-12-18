@@ -36,6 +36,7 @@ MonoBehaviour:
   - type: 3
     value: 2
   deliveries: []
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems: []
   unlocksRecipes: []

@@ -29,13 +29,14 @@ MonoBehaviour:
   requiredUpgrades:
   - upgradeId: memory_resonance
     level: 6
-  costBaseCurrency: 360000000
+  costBaseCurrency: 1600000000
   costPrestigeCurrency: 0
   moneyCost: 0
   durationSeconds: 1800
   fieldCooldownMult: 1
   effects: []
   deliveries: []
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: 705d057edce3e174ba68df2b0c0fddd9, type: 2}

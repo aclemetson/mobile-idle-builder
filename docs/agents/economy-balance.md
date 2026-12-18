@@ -125,8 +125,8 @@ Starting a research costs entropy up front and then runs a **real-time timer** i
 | Overpasses I-V | 5 | span 4, then +2 (12 at V) | 600k | x2 | `OverpassSpan`, `OverpassRules.MaxSpan` |
 | Appraisal I-X | 10 | +20% item value (x3 at X) | 81.6k | x1.6 | `ItemValue`, `ItemStars.Multiplier` (every price path) |
 | Grid Expansion I-IV | 4 | buildable area 14x14 (x/y 3-16) -> 16, 18, 20, then the whole 22x22 map; per world | 1.5k | x4 | `BuildArea`, `BuildAreaRules` / `GridRenderer.IsBuildable` |
-| Grid Expansion I-IV, other worlds (P6, 2026-12-02) | 4 each | same rings; ids `grid_expansion_<world>_<n>`, tagged with the world, after its entry research (Chemistry `chemistry_lab`, Biology `biology_lab`, Engineering `ore_prospecting`; one crew world since C2a, 2026-12-08) | 200k / 170M / 6B (just over the entry research, re-derived after P6 F's reprices; Engineering keeps the old Metallurgy line) | x4 / x2 / x2 | same |
-| ATP Reserves I-V, Biology (c4, 2026-12-03) | 5 | +5 ATP floating on the map each (10 to 35); ids `atp_reserves_<n>`, after `biology_lab` | 150M | x1.6 | same |
+| Grid Expansion I-IV, other worlds (P6, 2026-12-02) | 4 each | same rings; ids `grid_expansion_<world>_<n>`, tagged with the world, after its entry research (Chemistry `chemistry_lab`, Biology `biology_lab`, Engineering `ore_prospecting`; one crew world since C2a, 2026-12-08) | 200k / 40M (170M until 2026-12-17) / 6B (just over the entry research, re-derived after P6 F's reprices; Engineering keeps the old Metallurgy line) | x4 / x2 / x2 | same |
+| ATP Reserves I-V, Biology (c4, 2026-12-03) | 5 | +5 ATP floating on the map each (10 to 35); ids `atp_reserves_<n>`, after `biology_lab` | 36M (was 150M until 2026-12-17) | x1.6 | same |
 | Fusion Stacking I-IV (lattice L3, 2026-12-05) | 4 | Fusion Reactor stacks 2..5 high; ids `fusion_stacking_<n>`, after `cno_cycle` | 400k | x3 | `FusionStack`, `StackRules.MaxHeight` (placement, inspector) |
 | Spallation Stacking I-IV (L4) | 4 | Spallation Chamber stacks 2..5 high, after `spallation_1` | 5M | x3 | `SpallationStack`, same |
 | Decay Stacking I-IV (L4) | 4 | Decay Chamber stacks 2..5 high (cap 5: the U chain is 5 decays), after `heavy_elements` | 2M | x3 | `DecayStack`, same |
@@ -149,7 +149,7 @@ Gas Compression (Chemistry, one node) is also an improvement at 15 min. So is **
 
 All bought with Higgs Bosons (✦, the prestige currency); costs roughly double per level early, then grow x1.25 to x1.45 a level (5 → 48,000✦ range, 24 upgrades in all: these 17 core plus 7 world tracks). The core upgrade ids (world tracks below) (no others exist — there is no "Decay Mastery"):
 
-**Shop tiers (#645).** Every `UpgradeDef` has a `tier`. A tier's rows show locked, with what opens them, until the player first gets there: 1 at the start; 2 at the Oxygen wall (all of `cno_cycle`'s prerequisites researched); 3 when Chemistry unlocks; 4 at `iron_convergence`; 5 at `ecosystems`; 6 at the first Ascension (no upgrades yet, kept for post-launch tracks). `ShopTiers` works it out. The highest tier reached is kept in `SaveData.prestigeShopTier`, so prestige doesn't close it again. Older saves start at the highest tier of anything they already own. Tier 0 is hidden (nothing is in it since f4 wired Expanded Vault and Turnkey Builder into tier 1). Tier 2 holds Quantum Yield, Overdrive, Free Research, Parallel Labs, Salvage and Surplus Brokerage. Tier 3 holds Entropy Echo, Fission Yield, Neutron Economy, Spring Pressure and Catalysis. Tier 4 is Growth Media; tier 5 is Furnace Heat and Precision. Tier 1 holds everything else.
+**Shop tiers (#645).** Every `UpgradeDef` has a `tier`. A tier's rows show locked, with what opens them, until the player first gets there: 1 at the start; 2 at the Oxygen wall (all of `cno_cycle`'s prerequisites researched); 3 when Chemistry unlocks; 4 when Biology unlocks; 5 when Engineering unlocks (both since woven worlds, 2026-12-17); 6 at the first Ascension (no upgrades yet, kept for post-launch tracks). `ShopTiers` works it out. The highest tier reached is kept in `SaveData.prestigeShopTier`, so prestige doesn't close it again. Older saves start at the highest tier of anything they already own. Tier 0 is hidden (nothing is in it since f4 wired Expanded Vault and Turnkey Builder into tier 1). Tier 2 holds Quantum Yield, Overdrive, Free Research, Parallel Labs, Salvage and Surplus Brokerage. Tier 3 holds Entropy Echo, Fission Yield, Neutron Economy, Spring Pressure and Catalysis. Tier 4 is Growth Media; tier 5 is Furnace Heat and Precision. Tier 1 holds everything else.
 
 | id | Name | Effect | Levels |
 |---|---|---|---|
@@ -341,7 +341,7 @@ Item values after the tutorial and every post-tutorial research cost are **gener
 
 `scripts/content_runway.py` puts the prestige plan on a calendar (90 active minutes a day, 5 sessions, half the Entropy Surge ads) and lists each day's first-time goals. Needs openpyxl: `uv run --with openpyxl python scripts/content_runway.py` (`--saver`, `--days`, `--summary`). It writes nothing and is not in CI. Model results, not playtest data. New content = main research finished for the first time, or a delivery stage.
 
-**Biology spread, applied 2026-12-17 (owner).** Biology had two big gates: Growth Media 3 at `cell_biology` and Growth Media 6 + Entropy Echo 3 at `ecosystems`. Now each node has a small one (`wall_gates.py` GATES): Growth Media 1 `cell_biology`, 2 `bio_endosymbiosis`, 3 `multicellular_life`; Assembly Line 5 `bio_animals`; Quantum Yield 4 `bio_land_animals`; Memory Resonance 6 `bio_mammals`; Growth Media 4 + Echo 1 `ecosystems`; Growth Media 5 `bio_early_humans`. Prices did not change. Gates are shop levels, which survive Ascension, so this shortens the first loop only.
+**Biology spread, applied 2026-12-17 (owner).** Biology had two big gates: Growth Media 3 at `cell_biology` and Growth Media 6 + Entropy Echo 3 at `ecosystems`. Now each node has a small one (`wall_gates.py` GATES): Growth Media 1 `cell_biology`, 2 `bio_endosymbiosis`, 3 `multicellular_life`; Assembly Line 5 `bio_animals`; Quantum Yield 4 `bio_land_animals`; Memory Resonance 6 `bio_mammals`; Growth Media 4 + Echo 1 `ecosystems`; Growth Media 5 `bio_early_humans`. Prices did not change then. **Superseded the same day by "Woven worlds" below** for `bio_animals` and later.
 
 | | Before | After |
 |---|---|---|
@@ -354,7 +354,7 @@ Item values after the tutorial and every post-tutorial research cost are **gener
 
 **Still open:**
 - **Days 1-30 miss the target of a new goal every day.** 14 days have no new content, and 8 of those (10, 14, 17, 19, 22, 24, 27, 30) have no new shop level either. No gate layout tried fixed this; it needs side goals.
-- **Engineering is now the emptiest world:** waits of 4.5 (Light Alloys), 10.1 (Metamaterials), 6.3 (Gravitics) and 11.5 days (Dyson Engineering).
+- **Engineering is the emptiest world.** With woven worlds its longest waits are 11.6 (Semiconductors), 7.3 (Gravitics) and 6.0 days (Superconductors) in the engaged plan; a player who saves for gates waits at most 6.5 days up to Gravitics and 10.3 for Dyson Engineering. Don't lower single gates to shorten it: that made the plan longer, because the crew factory is then too weak for the next stage.
 - **The Dyson Sphere's five stages finish within about two hours of factory time**, all in the last run.
 - **Daily tasks:** craft 200 and spend 500 entropy are tiny next to a day-10 factory, so expect the first session to clear them. "Complete a prestige run today" fails on the 10 days in 30 with no prestige in the plan, and takes the complete-all reward with it. The weekly "5 prestige runs" is out of reach in week 4 (plan: 7, 5, 5, 4 a week).
 - **Weekly tournament:** one entry day a week (Friday UTC), open after the Chemistry tutorial (about day 5), and only where `pve.enabled` is on.
@@ -556,3 +556,26 @@ In the crew world the Dyson Sphere is built by the crew, not contributed from an
 | Prestige | Completed stages survive (as before). The run's site (parts on it, stage work) is run-scoped: `currentRun.crewMegasite` resets with the grid, so a prestige starts the site empty at a full stage |
 
 Worked example: stage 1 is 10 Dyson Nodes. Builders: 3 at level 1 remove 3 builder-seconds a second, so 1800 / 3 = **600 s** (10 minutes) once the nodes are at the site; level 3 + 1 + 1 would take 360 s. The nodes arrive in two loads of a level-1 cart (8, then 2). A building making nodes can stock 20 + the nodes still needed across all stages (85 at the start, so 105), so the Assembly Lines keep working while the site fills.
+
+## Woven worlds (2026-12-17, owner)
+
+The worlds overlap **inside one run**. Physics, Chemistry and Biology share entropy, so their late research interleaves by price. Engineering is paid in money, so its stages wait for an item delivered from another world instead. `scripts/wall_gates.py` is the source (`REPRICE`, `WOVEN`, `WORLD_ITEMS`; `--check` runs in CI); `scripts/world_overlap.py` reports one run's two clocks.
+
+| Engineering stage | Needs, every run |
+|---|---|
+| `electrolysis` | 10 Copper (Physics) |
+| `light_alloys` | 10 Titanium (Physics) |
+| `semiconductors` | 10 Hydrochloric Acid (Chemistry) |
+| `superconductors` | 1 Reptile (Biology) |
+| `metamaterials` | 10 Chromium (Physics) |
+| `circuitry` | 1 Mammal (Biology) |
+| `containment` | 1 Ecosystem (Biology) |
+| `antimatter` | 1 Early Humans (Biology) |
+| `dyson_engineering` | 10 Iron (Physics) |
+
+- **Data and code:** `world_deliveries` on the research (`ResearchSO.worldDeliveries`). The item is delivered in its own world (`ResearchDeliveries.CreditWorld`, progress key `<research>|w<itemId>`), counts only once Engineering is open and visible, and resets every prestige with the lab goods. Tests: `WorldItemGateTests`.
+- **Engineering opens** from Path to Engineering stage 4, now 2 Mammals (was Early Humans), so most late Physics, Chemistry and Biology research is still ahead when it opens. Biology's lab costs 10.05M (was 95.4M) so later runs start it before ATP. Proteins and Glycoproteins cost 36M; the Biology tutorial grants cover them.
+- **Model results (estimates, not playtest data):** engaged: Biology day 12.0, Engineering 28.1, Dyson Sphere 78.3 (64 runs). Casual: Engineering day 57, Sphere 109.5 (64 runs). Last run: Engineering opens at 5.8 h, Iron lands at 14.1 h, Dyson Engineering at 14.8 h.
+- **Engineering gates, one level a stage** (`GATES`): Furnace Heat 3 `light_alloys`, 4 `semiconductors`, 5 + Precision 1 `superconductors`, 6 + Precision 2 `metamaterials`; Precision 3 `containment`, 4 `structures`, 5 `antimatter`, 6 `gravitics`, 7 `dyson_engineering`. With Metamaterials as the only gate between Light Alloys and Gravitics, the plan went 22.5 days without new research.
+- **While `engineering.enabled` is off** the late entropy research has no Engineering income or goal beside it.
+- **Planner note:** `retier_engine.js` plays runs before Engineering opens on full prices (`opening`), then treats WOVEN research as bought beside the crew world.

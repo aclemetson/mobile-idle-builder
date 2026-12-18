@@ -163,7 +163,7 @@ var Retier = (function () {
     var gapMin = Math.max(pre.gap, g * 60);
     return { P: pre.P + h, crewH: h, gap: gapMin, gapNode: g * 60 > pre.gap ? gNode : pre.gapNode,
              timer: pre.timer, nw: pre.nw + r.lifetime * P.prestigeConv, stars: r.stars, stall: stall,
-             crew: r.crew_total, strikes: r.strike_paydays, stage_h: r.stage_h, goodsRetry: !!r.goodsRetry };
+             crew: r.crew_total, strikes: r.strike_paydays, stage_h: r.stage_h, research_h: r.research_h, goodsRetry: !!r.goodsRetry };
   }
 
   // ── Gates ───────────────────────────────────────────────────────────────────────────────────────────────────
@@ -239,6 +239,10 @@ var Retier = (function () {
     var M = merged(D, L), I = M.I, R = M.R, pl = M.pl, dm = dayModel(I);
     var useCrew = opts.useCrew != null ? opts.useCrew : !!pl.CrewSim;
     var idx = {}; R.forEach(function (r, j) { idx[r.id] = j + 1; });
+    // Until Engineering first opens, the research that later runs beside it costs its full price (retier_sim.opening_stretch):
+    // the same order and indexes, cut at the research whose item opens the world.
+    var mainD = D, mainM = M, opened = !D.opening;
+    if (!opened) { D = Object.assign({}, D, { research: D.opening.research, opening: null }); M = merged(D, L); R = M.R; }
     var lv = D.upgrades.map(function () { return 0; });
     var bank = 0, cum = 0, active = 0, reached = [], maxReached = 0, wallHits = {}, runs = [];
     var nRuns = opts.fixedPlan ? opts.fixedPlan.length : pl.MaxRuns;
@@ -298,11 +302,15 @@ var Retier = (function () {
                   stop_node: stop.node != null ? R[stop.node].id : "", gate: gate, crew: ev.crew ? {
                     h: ev.crew.crewH, stall: ev.crew.stall, size: ev.crew.crew, strikes: ev.crew.strikes,
                     goodsRetry: ev.crew.goodsRetry,
-                    stage_h: ev.crew.stage_h } : null, mega: ev.mega });
+                    stage_h: ev.crew.stage_h, research_h: ev.crew.research_h } : null, mega: ev.mega });
       reached.push(k); maxReached = Math.max(maxReached, k);
+      if (!opened) {
+        if (k >= mainD.opening.k) { opened = true; D = mainD; M = mainM; R = M.R; wallHits = {}; }
+        continue;
+      }
       if (!opts.fixedPlan && k >= R.length) break;
     }
-    return summarize(D, M, runs);
+    return summarize(mainD, mainM, runs);
   }
 
   function summarize(D, M, runs) {

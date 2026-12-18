@@ -32,7 +32,7 @@ MonoBehaviour:
     level: 3
   - upgradeId: neutron_economy
     level: 3
-  costBaseCurrency: 56200000
+  costBaseCurrency: 17000000000
   costPrestigeCurrency: 0
   moneyCost: 0
   durationSeconds: 1800
@@ -49,6 +49,7 @@ MonoBehaviour:
     quantity: 100
   - item: {fileID: 11400000, guid: e62f17f097d33ae4498907181c45f781, type: 2}
     quantity: 100
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: 9ab6b2ff36ba7bb44b7492230edc55d2, type: 2}

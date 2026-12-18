@@ -30,13 +30,14 @@ MonoBehaviour:
   requiredUpgrades:
   - upgradeId: growth_media
     level: 5
-  costBaseCurrency: 475000000
+  costBaseCurrency: 9000000000
   costPrestigeCurrency: 0
   moneyCost: 0
   durationSeconds: 1800
   fieldCooldownMult: 1
   effects: []
   deliveries: []
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: 3fbad7dfd13ee1240918f6095f859153, type: 2}

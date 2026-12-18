@@ -28,6 +28,9 @@ OUT = ROOT / "docs" / "progression-curve.html"
 BUILDINGS = 5          # default "buildings working the best recipe" for the time estimate
 JUMP = 4               # a payback this many times above (or below) the recent trend is a wall (or free)
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import wall_gates  # noqa: E402
+
 
 def load():
     return json.loads(DATA.read_text(encoding="utf-8"))
@@ -98,9 +101,9 @@ def analyse(gd):
             break
         # Order by the cost before any "cost_multiplier" (rebalance_curve.py): the multiplier makes a node dearer
         # where it already sits; ordering by the multiplied cost would push it later and price it again there.
-        node = min(ready, key=lambda r: (block_order.get(r.get("block"), 0),
-                                         (r.get("cost_base_currency") or 0) / max(1.0, float(r.get("cost_multiplier") or 1.0)),
-                                         r["id"]))
+        node = min(ready, key=lambda r: (*wall_gates.curve_key(
+            r["id"], r.get("block"),
+            (r.get("cost_base_currency") or 0) / max(1.0, float(r.get("cost_multiplier") or 1.0)), block_order), r["id"]))
         cost = float(node.get("cost_base_currency") or 0)
         payback = cost / best["rate"] / 60 if best["rate"] > 0 else math.inf
         elapsed += payback / BUILDINGS

@@ -28,13 +28,14 @@ MonoBehaviour:
   world: world_physics
   track: 0
   requiredUpgrades: []
-  costBaseCurrency: 42800000
+  costBaseCurrency: 2400000000
   costPrestigeCurrency: 0
   moneyCost: 0
   durationSeconds: 600
   fieldCooldownMult: 1
   effects: []
   deliveries: []
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: e62f17f097d33ae4498907181c45f781, type: 2}
