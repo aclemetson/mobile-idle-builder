@@ -21,6 +21,7 @@ Layered, token-efficient context for AI coding sessions on this repo. Read this 
 | remote toggles, feature gating, kill-switches, env-specific behavior | `feature-flags.md` |
 | live-ops game data packs, Cloud Content Delivery (CCD), balance changes without a build (#530) | `../design/live-ops-game-data.md` + `feature-flags.md` ("Game-data overrides") |
 | QA builds, the `qa` UGS environment, external testers, Release QA | `../runbooks/qa-environment.md` + `feature-flags.md` |
+| changing balance on a live build (data packs, overrides, rollback, A/B) | `../runbooks/live-ops-data.md` + `feature-flags.md` |
 | Social posting (self-hosted Postiz on server-windows, `tools/postiz/`) | `../runbooks/postiz-self-host.md` + `../marketing/studio-brand.md` section 5 |
 | marketing, social handles, bios, studio website/email, Clemtek Softworks brand | `../marketing/studio-brand.md` (studio-level) + `../marketing/marketing-plan.md` (Quantum Foundry) |
 | telemetry, analytics events, player data collection, balancing dashboards | `analytics.md` |

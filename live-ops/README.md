@@ -1,5 +1,7 @@
 # Live ops: game-data publisher (#210)
 
+Step by step, with rollback and troubleshooting: [docs/runbooks/live-ops-data.md](../docs/runbooks/live-ops-data.md).
+
 `gamedata.json` is the reviewed source for the `gamedata.*` Remote Config keys. Use it to re-tune allow-listed
 numbers and to announce the change, without a store release. Players get the new values on their next cold start.
 
@@ -83,7 +85,7 @@ then points the base's entry at it. Players get it on their next launch. To take
 `pack` = the second pack and `upload_only` on. It uploads the pack and prints a pointer in the run summary without
 changing Remote Config. In the Unity Cloud Dashboard, development environment, Remote Config > Game Overrides,
 create an override for a share of players (or the tester audience) that sets `gamedata.pack` to that pointer.
-Analytics compare the groups by `data_pack`. When the test ends, delete the override (or publish the winner
+Compare the groups in our own telemetry store by the batch's `pack` (pack version). When the test ends, delete the override (or publish the winner
 normally). A later publish rewrites only the base value, so the override keeps the B pointer until removed.
 
 ### Keeping builds and packs in step
@@ -109,7 +111,7 @@ and isn't checked. The pack file must be on the branch, with the sha256 the poin
 - **`gamedata.overrides`** apply to every build, the new one included, so the check warns while any are live.
   Fold them into `game_data.json` in the release and empty `overrides` in `gamedata.json`.
 - Publishing also drops entries for builds below every `update.minimum.*`. Remove one by hand in the dashboard
-  sooner if nobody runs that build (analytics `data_pack`).
+  sooner if nobody runs that build (`pack` in our telemetry store).
 
 The upload uses the `ci-ccd` service account (`UGS_CCD_SERVICE_KEY_ID` / `UGS_CCD_SERVICE_KEY_SECRET`,
 docs/runbooks/secrets.md); the pointer goes through `ci-project`, like the rest of this workflow.
