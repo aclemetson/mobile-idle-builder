@@ -43,7 +43,6 @@ namespace MobileIdleBuilder
         public void SetMusicVolume(float v)          { _current.musicVolume         = v; Apply(); Save(); }
         public void SetGraphicsQuality(int quality)  { _current.graphicsQuality     = quality; Apply(); Save(); }
         public void SetNotifications(bool enabled)   { _current.notificationsEnabled = enabled; Save(); }
-        public void MarkNotificationPromptShown()    => SetNotificationPromptShown(true);
         public void SetNotificationPromptShown(bool shown) { _current.notificationPromptShown = shown; Save(); }
 
         /// <summary>Records an answer to the notification opt-in card (see <see cref="NotificationAskPolicy"/>).</summary>

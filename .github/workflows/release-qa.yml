@@ -49,6 +49,7 @@ jobs:
     name: Android QA AAB Build
     needs: [approve, gamedata-drift]
     runs-on: [self-hosted, windows, unity]
+    timeout-minutes: 200   # Unity stops itself at 150; a hung checkout or upload must not hold the only runner for 6 hours
     outputs:
       version: ${{ steps.version.outputs.value }}
       code: ${{ steps.version.outputs.code }}
@@ -133,6 +134,7 @@ jobs:
 
       - name: Upload symbols to Unity Diagnostics
         continue-on-error: true
+        timeout-minutes: 20
         shell: powershell
         env:
           UGS_SERVICE_KEY_ID: ${{ secrets.UGS_SYMBOLS_SERVICE_KEY_ID }}

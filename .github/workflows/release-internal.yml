@@ -46,6 +46,7 @@ jobs:
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref_name, 'release/')) ||
       (github.event.pull_request.merged == true && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: [self-hosted, windows, unity]
+    timeout-minutes: 200   # Unity stops itself at 150; a hung checkout or upload must not hold the only runner for 6 hours
 
     outputs:
       version: ${{ steps.version.outputs.value }}
@@ -110,6 +111,10 @@ jobs:
             Write-Host "::error::Build reported success but produced no .aab in build\Android."
             exit 1
           }
+          if (-not (Select-String -Path build-android.log -SimpleMatch "Android build variant: Development," -Quiet)) {
+            Write-Host "::error::build-android.log has no Development variant line from BuildScript. Testers would get the wrong build."
+            exit 1
+          }
 
       - name: Sign AAB
         shell: powershell
@@ -134,6 +139,7 @@ jobs:
       # before Save Library. Never blocks the release; see docs/runbooks/cloud-diagnostics-setup.md.
       - name: Upload symbols to Unity Diagnostics
         continue-on-error: true
+        timeout-minutes: 20
         shell: powershell
         env:
           UGS_SERVICE_KEY_ID: ${{ secrets.UGS_SYMBOLS_SERVICE_KEY_ID }}

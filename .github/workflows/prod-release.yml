@@ -47,6 +47,7 @@ jobs:
     needs: gamedata-drift
     if: github.ref == 'refs/heads/main'
     runs-on: [self-hosted, windows, unity]
+    timeout-minutes: 200   # Unity stops itself at 150; a hung checkout or upload must not hold the only runner for 6 hours
 
     outputs:
       version: ${{ steps.version.outputs.value }}
@@ -149,6 +150,7 @@ jobs:
       # before Save Library. Never blocks the release; see docs/runbooks/cloud-diagnostics-setup.md.
       - name: Upload symbols to Unity Diagnostics
         continue-on-error: true
+        timeout-minutes: 20
         shell: powershell
         env:
           UGS_SERVICE_KEY_ID: ${{ secrets.UGS_SYMBOLS_SERVICE_KEY_ID }}

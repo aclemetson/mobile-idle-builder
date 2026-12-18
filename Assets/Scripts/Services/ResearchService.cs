@@ -263,16 +263,8 @@ namespace MobileIdleBuilder
         /// <summary>True while every lab is running a research: nothing more can start.</summary>
         public bool LabsFull => _active.Count >= LabCount;
 
-        /// <summary>The research running now, lab 1 first.</summary>
-        public IReadOnlyList<ResearchSO> ActiveResearchList
-        {
-            get
-            {
-                var list = new List<ResearchSO>(_active.Count);
-                foreach (var a in _active) list.Add(a.research);
-                return list;
-            }
-        }
+        /// <summary>How many researches are running now.</summary>
+        public int ActiveResearchCount => _active.Count;
 
         /// <summary>True while <paramref name="id"/> is running in a lab.</summary>
         public bool IsActive(string id) => IndexOfActive(id) >= 0;
@@ -306,9 +298,6 @@ namespace MobileIdleBuilder
 
         /// <summary>Seconds left on the research that finishes first (0 if none).</summary>
         public double ActiveRemainingSeconds => RemainingSeconds(ActiveResearchId);
-
-        /// <summary>Crystal cost to skip the research that finishes first (0 if none).</summary>
-        public long ActiveSkipCost => SkipCost(ActiveResearchId);
 
         /// <summary>
         /// Returns true if the player can afford this research and all prerequisites
