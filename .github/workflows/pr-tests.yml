@@ -155,6 +155,23 @@ jobs:
           path: TestResults
           retention-days: 14
 
+  # GitHub shows a skipped job as passed, so a PR whose runner approval was rejected, or one from a fork, would look
+  # tested. This job fails unless the Unity tests ran and passed.
+  tests-ran:
+    name: Unity tests ran
+    needs: test
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULT: ${{ needs.test.result }}
+        run: |
+          if [ "$RESULT" != "success" ]; then
+            echo "::error::Edit Mode Tests did not pass (result: $RESULT), so this PR is not tested."
+            exit 1
+          fi
+
   # The Cloud Code module's own tests (#969): crystals, receipts, redeem codes and tournament rules. They used to run
   # only in the release workflows, after the merge. No path filter: the module also compiles files from Assets/Scripts
   # and embeds game_data.json, so a client-only PR can break it. No secrets.
