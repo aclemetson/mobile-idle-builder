@@ -419,9 +419,9 @@ namespace MobileIdleBuilder.Tests
         [Test]
         public void ShippedConfig_IdleCapStartsAtThirtyMinutes()
         {
-            var cfg = ScriptableObject.CreateInstance<GameConfigSO>();
-            try { Assert.AreEqual(1800f, OfflineCollectionService.GetEffectiveIdleCap(cfg, null), 0.01f); }
-            finally { UnityEngine.Object.DestroyImmediate(cfg); }
+            var cfg = UnityEditor.AssetDatabase.LoadAssetAtPath<GameConfigSO>("Assets/Data/settings/game_config.asset");
+            Assert.IsNotNull(cfg, "the config the game ships with");
+            Assert.AreEqual(1800f, OfflineCollectionService.GetEffectiveIdleCap(cfg, null), 0.01f);
         }
 
         [Test]

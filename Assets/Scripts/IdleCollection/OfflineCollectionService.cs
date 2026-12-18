@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 
 namespace MobileIdleBuilder
 {
@@ -77,7 +76,7 @@ namespace MobileIdleBuilder
                 return null;
             }
 
-            if (!DateTime.TryParse(effectiveTimestamp, null, DateTimeStyles.RoundtripKind, out var saveTime))
+            if (!TimeStamps.TryParseUtc(effectiveTimestamp, out var saveTime))
             {
                 GameLogger.Debug($"[Idle] Skipped — could not parse timestamp '{effectiveTimestamp}'");
                 return null;

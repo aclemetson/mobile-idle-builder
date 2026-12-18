@@ -449,7 +449,7 @@ namespace MobileIdleBuilder
             SetQualityActive(_btnQualityHigh,   level == 2);
         }
 
-        private static void SetQualityActive(Button btn, bool active)
+        internal static void SetQualityActive(Button btn, bool active)
         {
             if (btn == null) return;
             if (active) btn.AddToClassList("quality-btn--active");

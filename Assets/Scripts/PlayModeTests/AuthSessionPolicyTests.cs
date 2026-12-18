@@ -73,6 +73,14 @@ namespace MobileIdleBuilder.PlayModeTests
             Assert.IsTrue(AuthSessionPolicy.RequiresInteractiveSignIn());
         }
 
+        [Test]
+        public void RequiresInteractiveSignIn_TrueWhenAStampIsUnreadable()
+        {
+            PlayerPrefs.SetString(AuthSessionPolicy.k_LastFullAuthKey, "garbage");
+            SetLastOpened(DateTime.UtcNow.AddDays(-1));
+            Assert.IsTrue(AuthSessionPolicy.RequiresInteractiveSignIn());
+        }
+
         // ── Policy: silent sign-in allowed ───────────────────────────────────
 
         [Test]

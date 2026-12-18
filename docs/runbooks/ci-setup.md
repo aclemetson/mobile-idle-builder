@@ -44,7 +44,7 @@ The pipeline maps each branch to a Google Play track:
 
 | Branch event | Workflow | Track / action |
 |--------------|----------|----------------|
-| Any PR (`develop` / `main` / `release/**` / `integration/**`) | `pr-tests.yml` | edit + play mode tests, balance checks (+ version-code guard on release PRs) |
+| Any PR (`develop` / `main` / `release/**` / `integration/**`) | `pr-tests.yml` | edit + play mode tests, Cloud Code module tests (`dotnet test`), balance checks (+ version-code guard on release PRs) |
 | PR merged **into** `release/**` | `release-internal.yml` | `.aab` → Google Play **internal** |
 | PR merged **into** `release/**` | `release-ios.yml` | `.ipa` → **TestFlight** (`TESTFLIGHT_GROUPS`, "Internal Tests") |
 | `release/**` branch **created** | `bump-version.yml` | stamp version from the branch name onto that branch |

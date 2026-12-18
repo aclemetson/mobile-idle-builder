@@ -46,6 +46,41 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(IapPendingAction.UnknownConfirm, IAPService.DecidePending(null, true));
         }
 
+        // ── The save a purchase goes to (#970) ────────────────────────────────
+
+        [Test]
+        public void PendingPurchase_WithNoSettledSave_IsHeld_NotConfirmed()
+        {
+            foreach (bool server in new[] { true, false })
+            foreach (string id in IAPService.CrystalAmounts.Keys.Append(AdFree.ProductId))
+                Assert.AreEqual(IapPendingAction.Hold, IAPService.DecidePending(id, server, null, "tx1"), id);
+            Assert.AreEqual(IapPendingAction.UnknownConfirm, IAPService.DecidePending("someone_elses_sku", false, null, "tx1"));
+            Assert.IsNull(IAPService.SettledSave(null));
+        }
+
+        [Test]
+        public void PendingCrystalPack_DeliveredTwice_IsOnlyConfirmedTheSecondTime()
+        {
+            string pack = IAPService.ProductCrystals600;
+            var save = new SaveData();
+            Assert.AreEqual(IapPendingAction.GrantCrystalsLocally, IAPService.DecidePending(pack, false, save, "tx1"));
+            save.grantedPurchases.Add("tx1");
+            Assert.AreEqual(IapPendingAction.AlreadyGranted, IAPService.DecidePending(pack, false, save, "tx1"));
+            Assert.AreEqual(IapPendingAction.AlreadyGranted, IAPService.DecidePending(pack, true, save, "tx1"),
+                "turning the server economy on must not pay it again");
+            Assert.AreEqual(IapPendingAction.GrantCrystalsLocally, IAPService.DecidePending(pack, false, save, "tx2"));
+        }
+
+        [Test]
+        public void WasGranted_IsFalse_WithoutAnId_OrOnAnOldSave()
+        {
+            Assert.IsFalse(PremiumShopService.WasGranted(new SaveData(), null));
+            Assert.IsFalse(PremiumShopService.WasGranted(new SaveData { grantedPurchases = null }, "tx1"));
+            Assert.IsFalse(PremiumShopService.WasGranted(null, "tx1"));
+            var old = UnityEngine.JsonUtility.FromJson<SaveData>("{\"paidCurrency\":600}");
+            Assert.IsFalse(PremiumShopService.WasGranted(old, "tx1"));
+        }
+
         [Test]
         public void OrderHelpers_AreNullSafe()
         {
