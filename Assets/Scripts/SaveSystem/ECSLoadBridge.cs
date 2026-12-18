@@ -171,6 +171,10 @@ namespace MobileIdleBuilder
             else if (sm != null && !sm.CloudReconcileDone)
                 GameLogger.Warning($"[ECSLoadBridge] Cloud reconcile not done after {cloudElapsed:F1}s — applying current save anyway.");
 
+            // Offline pay and timers below need the right time; asks only if this launch has no server time yet.
+            if (ClockGuard.IsSettled) ClockGuard.Check(this, resumed: false);
+            yield return ClockGuard.WaitUntilSettled();
+
             GameDataPackService.LockForRun();   // the balance numbers stay put from here to the next launch
             GameLogger.Info("[ECSLoadBridge] Applying save to ECS");
             try
@@ -341,6 +345,8 @@ namespace MobileIdleBuilder
                 GameLogger.Warning($"[Save] Tutorial entity not present at load — saved step " +
                           $"'{save.tutorial.currentStepId}' was NOT applied; baked default stands.");
             }
+
+            ClockGuard.ClampTimers(save, GameClock.UtcNow);
 
             // Calculate and merge idle earnings before restoring ECS buffers
             var idleResult = OfflineCollectionService.CalculateAndApply(

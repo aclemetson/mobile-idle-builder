@@ -5,7 +5,9 @@
   under 450 characters: Google Play allows 500 with the build line, and the rest is cut. Never name features that are
   switched off on phones. Blank = the player notes (docs/whats-new.md) are sent instead. See scripts/whats_new.py.
 -->
-- New Telemetry tab in Settings (test builds only). Turn on Gameplay Analytics under Account, then tap all three buttons and tell us anything that is not green.
-- Check the five Settings tabs fit on your screen, portrait and landscape.
-- Research tree: every research is a picture tile. Tiles should line up and the card should not be cut off.
-- Biology opens sooner. Does any research feel too slow or too fast?
+- New Telemetry tab in Settings: turn on Gameplay Analytics under Account, tap all three buttons, report any not green.
+- Prestige pays the amount on the button.
+- Offline pay and research match the time away. Changing the phone's clock must not add any.
+- Each crystal pack adds its crystals once.
+- Chemistry: streams flow into the Calorimeter's fire.
+- Settings > Graphics: try Low and Medium.

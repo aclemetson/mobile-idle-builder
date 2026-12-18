@@ -15,7 +15,7 @@ MonoBehaviour:
   id: alloy_forge
   displayName: Alloy Forge
   description: Alloys metals and fibres into light, strong, exotic materials.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: d25637430a23f2d46a6c2a3922bbd690, type: 3}
   prefab: {fileID: 0}
   buildingId: 42
   tier: 4

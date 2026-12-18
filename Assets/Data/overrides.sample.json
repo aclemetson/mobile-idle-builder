@@ -13,7 +13,7 @@
     { "id": "iron", "field": "baseSellValue", "value": 1.0 }
   ],
   "research": [
-    { "id": "automation_1", "field": "costBaseCurrency", "value": 1200 },
-    { "id": "automation_1", "field": "durationSeconds", "value": 300 }
+    { "id": "automation_i", "field": "costBaseCurrency", "value": 1200 },
+    { "id": "automation_i", "field": "durationSeconds", "value": 300 }
   ]
 }

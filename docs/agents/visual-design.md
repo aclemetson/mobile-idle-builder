@@ -281,7 +281,7 @@ Owner picks from the Blender concepts in `scripts/metal_items/mockup_metallurgy.
 look, Forge A (crucible pour) and Harvester A (screw drill). Everything is baked, not built procedurally:
 `scripts/metal_items/bake_meshes.py` (run in Blender over the MCP) execs the mockup with `RUN=[]`, joins each piece,
 Cycles-bakes base colour, emission and roughness into face-corner colours, reads metallic, part and heat mask from the
-material names, and writes `Assets/Resources/MetalBodies.bytes` (29 meshes, about 2 MB). Re-run it after any mockup change;
+material names, and writes `Assets/Resources/MetalBodies.bytes` (51 meshes, about 5.4 MB). Re-run it after any mockup change;
 the bake reverses triangle winding because the Blender-to-Unity axis swap mirrors.
 
 - **Shader** `Assets/Shaders/MetalForge.shader` (in `m_AlwaysIncludedShaders`): its own warm key, cool rim and room
@@ -356,7 +356,7 @@ two floating dishes either side, hot (orange, fast particles) and cold (blue, sl
   is the footprint sigil + ground glow, so it keeps the hover/power tint (`_BaseColor` = `EntropySinkStructure.Ice`,
   `BuildingVisualizer.EntropySinkFoam`). Geometry is authored in cells and divided by 3 (the host is scaled to the
   footprint, one local unit spans it).
-- **Feeds (belts flow in seamlessly):** every input port a belt delivers into gets a ribbon. Polled every 0.5 s:
+- **Feeds (belts flow in seamlessly; `SinkFeeds`, shared with the Calorimeter):** every input port a belt delivers into gets a ribbon. Polled every 0.5 s:
   `FedMask` reads the belt in the feed cell and shows the feed only for a tail drawn exiting into that port
   (`FeedShows` + `ConveyorVisualizer.DrawnExit`, the rule ConveyorSystem delivers by; #814), so a belt that only runs
   past the Demon draws none. The ribbon is drawn with the belt's own material (`ConveyorVisualizer.GetFlowMaterial()`, passed
@@ -608,7 +608,9 @@ door fixtures and a flare on the production tick (DROP in `RecipeProcessData.Pro
   mineral doing its own reaction (`CrystalStructure`, one class switching on kind). Approved mockups:
   `scripts/chem_matter/mockup_chem_crystal.py`. On a real building the crystal shows what its recipe makes (`RecipeOutputSlot`),
   Storage fills with light as its loop fills (ring green while the loop runs a complete cycle, amber otherwise) and the
-  Calorimeter heats up with its burn rate. Crystals get ground arrows, no port holes. `CrystalMeshBuilder` makes
+  Calorimeter heats up with its burn rate. Streams run on into the Calorimeter's fire (#907): `SinkFeeds` with the streams'
+  water, ending under the fire ring, and the dark crystals standing in that water are left out of the mesh
+  (`PartForStreams`), closing again when the stream goes. Crystals get ground arrows, no port holes. `CrystalMeshBuilder` makes
   the meshes in code and the `Crystal` shader (always included) lights and moves them: light climbs with craft progress, and
   highlights take the stone's own colour (white turns grey on dark stone). `CraftWatch` reads the craft for both this and Biology.
   Preview: `Assets/Scenes/Dev/ChemBuildingPreview.unity`, then Play (1 crystals, 2 Physics, 3 Demon, 4 molecules; same

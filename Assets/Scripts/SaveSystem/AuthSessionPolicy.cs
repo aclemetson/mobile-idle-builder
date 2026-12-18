@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 using UnityEngine;
 
 namespace MobileIdleBuilder
@@ -33,20 +32,14 @@ namespace MobileIdleBuilder
             var now = DateTime.UtcNow;
 
             // 90-day mandatory re-verification (also covers first install)
-            string lastFullAuthStr = PlayerPrefs.GetString(k_LastFullAuthKey, "");
-            if (string.IsNullOrEmpty(lastFullAuthStr))
+            if (!TimeStamps.TryParseUtc(PlayerPrefs.GetString(k_LastFullAuthKey, ""), out var lastFullAuth))
                 return true;
-
-            var lastFullAuth = DateTime.Parse(lastFullAuthStr, null, DateTimeStyles.RoundtripKind);
             if ((now - lastFullAuth).TotalDays >= FullAuthIntervalDays)
                 return true;
 
             // 30-day inactivity check
-            string lastOpenedStr = PlayerPrefs.GetString(k_LastOpenedKey, "");
-            if (string.IsNullOrEmpty(lastOpenedStr))
+            if (!TimeStamps.TryParseUtc(PlayerPrefs.GetString(k_LastOpenedKey, ""), out var lastOpened))
                 return true;
-
-            var lastOpened = DateTime.Parse(lastOpenedStr, null, DateTimeStyles.RoundtripKind);
             if ((now - lastOpened).TotalDays >= InactivityDays)
                 return true;
 

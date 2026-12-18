@@ -1,8 +1,8 @@
 # Live-ops game data in Unity Cloud (#530)
 
 Status: plan approved 2026-12-06 (owner decisions at the end), widened 2026-12-12 to the whole loop: collect,
-review, approve, publish, tell players ("Owner decisions (2026-12-12)" at the end). Schedule item l1. Phases 1,
-2 and 5 are done, and phase 3 (the game side) is built.
+review, approve, publish, tell players ("Owner decisions (2026-12-12)" at the end). Schedule item l1. Phases 1
+to 5 and the runbook (phase 7) are done; the weekly review (phase 6) is left.
 
 ## Why this matters
 

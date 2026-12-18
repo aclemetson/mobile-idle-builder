@@ -104,7 +104,7 @@ if ($haveResults) {
     $failed = $run.failed
     $total  = $run.total
     Write-Host "[tests] $passed passed / $failed failed / $total total"
-    if ([int]$failed -gt 0) { Start-Process $resultsFile }
+    if ([int]$failed -gt 0 -and -not $env:CI) { Start-Process $resultsFile }
     $exitCode = if ([int]$failed -gt 0) { 1 } else { 0 }
 
     # A results file with zero failures is still NOT a pass if Unity itself failed. The run can

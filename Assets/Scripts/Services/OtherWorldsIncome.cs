@@ -151,19 +151,5 @@ namespace MobileIdleBuilder
             int w = WorldLayout.WorldIndexForSiteIndex(_worlds, _sites, site);
             return _worlds?.allWorlds != null && w >= 0 && w < _worlds.allWorlds.Length ? _worlds.allWorlds[w]?.id : null;
         }
-
-        /// <summary>
-        /// Entropy a second the worlds the player is not in are paying right now (full rate, speed burst and Ad-Free
-        /// included). 0 before the game is loaded.
-        /// </summary>
-        public static double RatePerSecond(SaveData save)
-        {
-            if (save?.siteSnapshots == null || save.currentRun == null) return 0d;
-            double rate = 0d;
-            for (int site = 0; site < save.siteSnapshots.Count; site++)
-                if (site != save.currentRun.activeSiteIndex) rate += WorldStats.LayoutRate(save.siteSnapshots[site]);
-            return rate * AdFree.IncomeMultiplier(save)
-                        * PremiumShopCalculator.GetSpeedBoostMultiplier(save.speedBoostExpiryUtc);
-        }
     }
 }

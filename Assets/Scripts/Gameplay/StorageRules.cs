@@ -134,18 +134,6 @@ namespace MobileIdleBuilder
             return list;
         }
 
-        /// <summary>What the loop is short of: setting minus held, positive entries only.</summary>
-        public static Dictionary<int, int> Shortfall(Dictionary<int, int> budget, Dictionary<int, int> held)
-        {
-            var d = new Dictionary<int, int>();
-            foreach (var kv in budget)
-            {
-                int have = held != null && held.TryGetValue(kv.Key, out var h) ? h : 0;
-                if (kv.Value > have) d[kv.Key] = kv.Value - have;
-            }
-            return d;
-        }
-
         // ── Decisions ─────────────────────────────────────────────────────────
 
         /// <summary>

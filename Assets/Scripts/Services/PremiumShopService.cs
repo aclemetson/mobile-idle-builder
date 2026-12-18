@@ -210,17 +210,34 @@ namespace MobileIdleBuilder
         public long  LastTimeWarpTaskItems { get; private set; }
         public float LastTimeWarpHours     { get; private set; }
 
-        /// <summary>Called by IAPService after a successful crystal purchase.</summary>
-        public void AwardCrystals(long amount, string productId = "")
+        const int MaxGrantedPurchases = 100;
+
+        /// <summary>
+        /// Called by IAPService for a crystal purchase. False when there is no save to add the crystals to: the purchase
+        /// must then stay pending in the store. <paramref name="transactionId"/> is written in the same save, so the
+        /// same purchase delivered again can be recognised (<see cref="WasGranted"/>).
+        /// </summary>
+        public bool AwardCrystals(long amount, string productId = "", string transactionId = null)
         {
             var save = SaveManager.Instance?.Current;
-            if (save == null) return;
+            if (save == null) return false;
 
             save.paidCurrency     += amount;
             save.crystalsPurchased += amount;
+            if (!string.IsNullOrEmpty(transactionId))
+            {
+                save.grantedPurchases ??= new System.Collections.Generic.List<string>();
+                save.grantedPurchases.Add(transactionId);
+                if (save.grantedPurchases.Count > MaxGrantedPurchases) save.grantedPurchases.RemoveAt(0);
+            }
             TelemetryService.Instance?.RecordCrystals(amount, "iap", productId, save.paidCurrency);
             SaveManager.Instance.SaveLocal();
+            return true;
         }
+
+        /// <summary>True when the crystals of this store transaction are already in <paramref name="save"/>.</summary>
+        public static bool WasGranted(SaveData save, string transactionId) =>
+            !string.IsNullOrEmpty(transactionId) && save?.grantedPurchases != null && save.grantedPurchases.Contains(transactionId);
 
         // ── ECS write-through (optional — only applies if ECS world is loaded) ──
 

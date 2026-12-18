@@ -173,7 +173,7 @@ namespace MobileIdleBuilder
         {
             if (string.IsNullOrEmpty(text) || args == null || args.Length == 0) return text;
             var culture = Culture;
-            text = PluralRe.Replace(text, m =>
+            if (text.IndexOf('|') >= 0) text = PluralRe.Replace(text, m =>
             {
                 int i = int.Parse(m.Groups[1].Value);
                 if (i >= args.Length) return m.Value;

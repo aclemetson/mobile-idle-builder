@@ -689,8 +689,6 @@ namespace MobileIdleBuilder
         // ── Query API (for panel) ─────────────────────────────────────────────
 
         public IReadOnlyList<AchievementSO> GetAll()            => database?.All;
-        public IEnumerable<AchievementSO> GetByCategory(AchievementCategory cat) =>
-            database?.All.Where(a => a != null && a.category == cat) ?? Enumerable.Empty<AchievementSO>();
         public bool IsCompleted(string id)                      => _completed.Contains(id);
         public long GetProgress(string id)                      => _progress.TryGetValue(id, out var c) ? c : 0;
         /// <summary>Completed ones still in the game (a save can hold ids of removed achievements).</summary>

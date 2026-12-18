@@ -63,6 +63,13 @@ JSON is parsed with `JsonUtility` into `GameDataJson` (`Assets/Scripts/Editor/Ga
 
 Generated asset locations: `Assets/Data/settings|tiers|research|recipes|buildings|fields|dialogue|tutorial/` and `Assets/Resources/Items/`, `Assets/Resources/ResearchDatabase.asset`, `Assets/Resources/DailyContent.asset` (login calendar + challenge pool).
 
+## Changing numbers on a live build
+
+A data pack (`live-ops/packs/`, made by `scripts/gamedata_pack.py`) carries number changes to builds players already have.
+It fits one build only: any edit to `game_data.json` gives the build a new data hash, so its tuning must be merged into
+`game_data.json` too. A new tunable number needs a path in `live-ops/pack_fields.json` and a setter in
+`GameDataPackValues`. Steps: `../runbooks/live-ops-data.md`.
+
 ## HARD RULE
 
 After ANY edit to `game_data.json` or `achievements.json`:

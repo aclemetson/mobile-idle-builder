@@ -17,7 +17,7 @@ MonoBehaviour:
   description: Stands over two rows of quark fields and a row of lepton fields and
     pulls whole Deuterium out of them, one a second. Turn it until its lepton end
     covers the lepton fields.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: c9e951595d166ba4eb087f6d6979362a, type: 3}
   prefab: {fileID: 0}
   buildingId: 36
   tier: 1

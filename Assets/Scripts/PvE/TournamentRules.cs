@@ -227,6 +227,16 @@ namespace MobileIdleBuilder
             return $"{t.Minutes}m {t.Seconds:D2}s";
         }
 
+        /// <summary>A number that changes exactly when <see cref="FormatSpan"/> reads differently (hours, then minutes,
+        /// then seconds in the last hour), so a screen can skip formatting the same text every frame.</summary>
+        public static long SpanKey(TimeSpan t)
+        {
+            if (t < TimeSpan.Zero) t = TimeSpan.Zero;
+            if (t.TotalDays >= 1) return 2_000_000L + (long)t.TotalHours;
+            if (t.TotalHours >= 1) return 1_000_000L + (long)t.TotalMinutes;
+            return (long)t.TotalSeconds;
+        }
+
         /// <summary>The prestige button's text during a run: still available, with the run's time left as a reminder.</summary>
         public static string PrestigeInRunText(TimeSpan remaining) => Loc.Ui("⬆ Prestige · 🏆 {0}", FormatSpan(remaining));
 

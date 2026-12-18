@@ -1582,7 +1582,9 @@
 
 .craft-queue__fill {
     height: 100%;
-    width: 0;
+    width: 100%;
+    transform-origin: left;
+    scale: 0 1;
     background-color: var(--color-primary);
 }
 
@@ -3171,7 +3173,9 @@
 
 .cyclotron-energy-fill {
     height: 100%;
-    width: 0;
+    width: 100%;
+    transform-origin: left;
+    scale: 0 1;
     background-color: var(--color-primary);
 }
 

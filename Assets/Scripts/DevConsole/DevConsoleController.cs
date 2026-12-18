@@ -1338,8 +1338,9 @@ namespace MobileIdleBuilder.Dev
 
                     SaveManager.Instance?.SaveLocal();
 
+                    // Before place_conveyor the player has built nothing, so there is no layout to miss.
                     string gridNote = idx >= 31
-                        ? " (grid preset not yet captured — place buildings manually if needed)"
+                        ? " This step has no saved layout, so the grid was left as it was: place the buildings yourself."
                         : string.Empty;
 
                     return $"Skipped to '{canonicalId}' [{idx}]. Entropy: {entropy}e. " +

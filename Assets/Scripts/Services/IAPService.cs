@@ -22,6 +22,10 @@ namespace MobileIdleBuilder
         RedeemOnServer,
         /// <summary>Not one of ours: confirm so the store stops redelivering it.</summary>
         UnknownConfirm,
+        /// <summary>No settled save to grant it to yet: leave it pending in the store and try again once there is one.</summary>
+        Hold,
+        /// <summary>This transaction's crystals are already in the save (the confirm was lost): only confirm it.</summary>
+        AlreadyGranted,
     }
 
     /// <summary>
@@ -218,6 +222,26 @@ namespace MobileIdleBuilder
             return IapPendingAction.UnknownConfirm;
         }
 
+        /// <summary>
+        /// <see cref="DecidePending(string, bool)"/> against the save the purchase goes to (#970). <paramref name="save"/>
+        /// is null until it has settled (<see cref="SettledSave"/>): confirming then would use up a pack nobody received.
+        /// </summary>
+        internal static IapPendingAction DecidePending(string productId, bool serverChecked, SaveData save, string transactionId)
+        {
+            var action = DecidePending(productId, serverChecked);
+            if (action == IapPendingAction.UnknownConfirm) return action;
+            if (save == null) return IapPendingAction.Hold;
+            return action != IapPendingAction.GrantAdFree && PremiumShopService.WasGranted(save, transactionId)
+                ? IapPendingAction.AlreadyGranted : action;
+        }
+
+        /// <summary>
+        /// The save a purchase may be granted to, or null while there is none, or while the cloud save may still replace
+        /// it (startup reconcile, or the "which save?" question is open): the crystals would go with the replaced save.
+        /// </summary>
+        internal static SaveData SettledSave(SaveManager saves) =>
+            saves != null && saves.CloudReconcileDone && !saves.AwaitingSaveChoice ? saves.Current : null;
+
         // ── Purchases ─────────────────────────────────────────────────────────
 
         /// <summary>
@@ -252,20 +276,47 @@ namespace MobileIdleBuilder
 #endif
         }
 
+        // Purchases waiting for a settled save. Still pending in the store, so a restart delivers them again.
+        readonly List<PendingOrder> _held = new();
+
+        void Hold(PendingOrder order, string id)
+        {
+            if (_held.Contains(order)) return;
+            _held.Add(order);
+            GameLogger.Info($"[IAP] {id} is waiting for the save to load; it stays pending in the store.");
+        }
+
+        void Update()
+        {
+            if (_held.Count == 0 || PremiumShopService.Instance == null || SettledSave(SaveManager.Instance) == null) return;
+            var orders = _held.ToArray();
+            _held.Clear();
+            foreach (var order in orders) OnPurchasePending(order);
+        }
+
         void OnPurchasePending(PendingOrder order)
         {
             string id = ProductIds(order).FirstOrDefault();
-            var meta = id != null ? _controller.GetProductById(id)?.metadata : null;
-            var action = DecidePending(id, CrystalWallet.Enabled);
+            string transactionId = order?.Info?.TransactionID;
+            var save   = SettledSave(SaveManager.Instance);
+            var action = DecidePending(id, CrystalWallet.Enabled, save, transactionId);
 
-            if (action != IapPendingAction.UnknownConfirm)
-                TelemetryService.Instance?.RecordIapPurchase(id, meta != null ? (double)meta.localizedPrice : 0d,
-                                                            meta?.isoCurrencyCode ?? "");
             switch (action)
             {
+                case IapPendingAction.Hold:
+                    Hold(order, id);
+                    break;
+
+                case IapPendingAction.AlreadyGranted:
+                    GameLogger.Info($"[IAP] {id} was already added to this save: confirming it only.");
+                    Confirm(order);
+                    OnPurchaseComplete?.Invoke(id, true);
+                    break;
+
                 case IapPendingAction.GrantAdFree:
-                    AdFree.Grant(SaveManager.Instance?.Current);
-                    SaveManager.Instance?.SaveLocal();
+                    RecordPurchase(id);
+                    AdFree.Grant(save);   // false = this save already has it (a restore): still confirm
+                    SaveManager.Instance.SaveLocal();
                     GameLogger.Info("[IAP] Ad-free purchased.");
                     Confirm(order);
                     Sfx.Play(SfxId.Purchase);
@@ -274,7 +325,9 @@ namespace MobileIdleBuilder
 
                 case IapPendingAction.GrantCrystalsLocally:
                     long amount = CrystalAmounts[id];
-                    PremiumShopService.Instance?.AwardCrystals(amount, id);
+                    var shop = PremiumShopService.Instance;
+                    if (shop == null || !shop.AwardCrystals(amount, id, transactionId)) { Hold(order, id); break; }
+                    RecordPurchase(id);
                     GameLogger.Info($"[IAP] Purchase complete: {id} → +{amount}◆");
                     Confirm(order);
                     Sfx.PlayInstead(SfxId.Purchase, SfxId.Crystals);
@@ -284,6 +337,7 @@ namespace MobileIdleBuilder
                 case IapPendingAction.RedeemOnServer:
                     // economy.enabled: the server checks the receipt and grants the pack; the purchase stays pending
                     // in the store until it answers, so an error never costs the player a paid pack.
+                    RecordPurchase(id);
                     _ = RedeemPack(order, id, CrystalAmounts[id]);
                     break;
 
@@ -292,6 +346,13 @@ namespace MobileIdleBuilder
                     Confirm(order);
                     break;
             }
+        }
+
+        void RecordPurchase(string id)
+        {
+            var meta = _controller?.GetProductById(id)?.metadata;
+            TelemetryService.Instance?.RecordIapPurchase(id, meta != null ? (double)meta.localizedPrice : 0d,
+                                                        meta?.isoCurrencyCode ?? "");
         }
 
         void OnPurchaseFailed(FailedOrder order)
@@ -381,8 +442,8 @@ namespace MobileIdleBuilder
                 }
                 else
                 {
-                    if (PremiumShopService.Instance == null) return;   // never charge the budget for nothing
-                    PremiumShopService.Instance.AwardCrystals(crystals, productId);
+                    // Never charge the budget for nothing.
+                    if (PremiumShopService.Instance == null || !PremiumShopService.Instance.AwardCrystals(crystals, productId)) return;
                 }
 
                 SimulatedStore.Record(save, productId, crystals, StoreNow);
