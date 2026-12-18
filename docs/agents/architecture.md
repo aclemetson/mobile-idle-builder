@@ -112,7 +112,7 @@ SaveData (save.json) ◄──ECSLoadBridge.FlushToSave()/ApplyLoadedSave()─�
 
 ## Time
 
-Anything a player waits on (research timers, field cooldowns, speed boosts, offline earnings via the background timestamp, daily/weekly/achievement resets, ad caps) reads `GameClock.UtcNow` (`Assets/Scripts/Services/GameClock.cs`), never `DateTime.UtcNow`. Release builds read the wall clock; editor/dev builds let the AI playtest harness freeze and fast-forward it (`Playtests/README.md`, "Time"). Stays on the wall clock: `SaveData.lastSaved` (cold-boot offline earnings + cloud reconcile), the idle snapshot stamp, auth policy, telemetry.
+Anything a player waits on (research timers, field cooldowns, speed boosts, offline earnings via the background timestamp, daily/weekly/achievement resets, ad caps) reads `GameClock.UtcNow` (`Assets/Scripts/Services/GameClock.cs`), never `DateTime.UtcNow`. It is always UTC, so time zones and daylight saving never matter, and it follows server time (`ServerClock`) once that is known; offline it is the phone's UTC less the last measured error. Payouts wait for that check on launch and resume (`ClockGuard`, see save-system.md "Changed phone clocks"). Editor/dev builds let the AI playtest harness freeze and fast-forward it (`Playtests/README.md`, "Time"). `SaveData.lastSaved` uses `GameClock.RealUtcNow` (the same clock without the editor/dev shift). Auth policy and notification fire times stay on the phone's clock.
  **PvE tournaments are the exception:** the server decides every tournament time (Cloud Code clock); the client shows its run timer and prestige lock from `TournamentService.Now` = the dev console debug time, else `ServerClock.UtcNow`, else the wall clock.
 
 ## Key ECS singletons (components in `Assets/Scripts/Components/`)

@@ -154,7 +154,7 @@ namespace MobileIdleBuilder
 
         void Write(SaveData data, bool rotateBackup)
         {
-            string json = Serialize(data, DateTime.UtcNow.ToString("o"), out ulong contentHash);
+            string json = Serialize(data, GameClock.RealUtcNow.ToString("o"), out ulong contentHash);
 
             // 1. Full new content to the temp file, flushed to the device before anything is replaced.
             using (var fs = new FileStream(_tempPath, FileMode.Create, FileAccess.Write, FileShare.None))

@@ -95,6 +95,10 @@ namespace MobileIdleBuilder
 
             AuthSessionPolicy.RecordAppOpen();
             _cloud = new UGSCloudSaveService();
+
+            // Ask for server time early, so the load rarely waits for it. A new install has nothing to pay yet and
+            // makes no network call this early; ECSLoadBridge asks for it.
+            if (!IsNewGame) ClockGuard.Check(this, resumed: false);
         }
 
         IEnumerator Start()
@@ -127,6 +131,8 @@ namespace MobileIdleBuilder
         {
             if (paused)
             {
+                if (_returnPayPending) PayForTimeAway();   // left again before the clock check ended: don't lose that pay
+
                 // Write departure time to PlayerPrefs immediately — this is the most
                 // reliable record because PlayerPrefs.Save() is OS-managed and
                 // survives even if the process is killed before the JSON file flushes.
@@ -138,8 +144,32 @@ namespace MobileIdleBuilder
             }
             else
             {
-                OnReturnFromBackground();
+                ReturnFromBackground();
             }
+        }
+
+        bool _returnPayPending;
+        bool _simulatingAway;   // DevSimulateAway: the shift is the test, and its callers read the result at once
+
+        // The phone's date may have been changed while the game was away, so server time is asked for first.
+        void ReturnFromBackground()
+        {
+            if (!_simulatingAway) ClockGuard.Check(this, resumed: true);
+            _returnPayPending = true;
+            if (ClockGuard.IsSettled) PayForTimeAway();
+            else                      StartCoroutine(PayWhenClockSettled());
+        }
+
+        IEnumerator PayWhenClockSettled()
+        {
+            yield return ClockGuard.WaitUntilSettled();
+            if (_returnPayPending) PayForTimeAway();
+        }
+
+        void PayForTimeAway()
+        {
+            _returnPayPending = false;
+            OnReturnFromBackground();
         }
 
         /// <summary>
@@ -255,7 +285,7 @@ namespace MobileIdleBuilder
             return now - lastPushStartedAt >= minIntervalSeconds;
         }
 
-        // Called when the app returns from background (OnApplicationPause(false)).
+        // Called when the app returns from background (OnApplicationPause(false)), once the clock is checked.
         // Recalculates idle earnings using the PlayerPrefs departure timestamp so
         // that background→foreground cycles show the modal, not just cold boots.
         // Works identically on Android and iOS — no platform directives needed.
@@ -273,6 +303,7 @@ namespace MobileIdleBuilder
             if (!string.IsNullOrEmpty(backgroundedAt))
                 PlayerPrefs.DeleteKey(BackgroundTimestampKey);
 
+            ClockGuard.ClampTimers(_current, GameClock.UtcNow);
             var result = OfflineCollectionService.CalculateAndApply(
                 _current,
                 gameConfig,
@@ -945,7 +976,9 @@ namespace MobileIdleBuilder
             if (seconds <= 0) return;
             OnApplicationPause(true);
             GameClock.DevShift(TimeSpan.FromSeconds(seconds));
-            OnApplicationPause(false);
+            _simulatingAway = true;
+            try     { OnApplicationPause(false); }
+            finally { _simulatingAway = false; }
         }
 #endif
 

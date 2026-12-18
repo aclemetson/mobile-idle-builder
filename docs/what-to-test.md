@@ -7,7 +7,7 @@
 -->
 - New Telemetry tab in Settings: turn on Gameplay Analytics under Account, tap all three buttons, report any not green.
 - Prestige pays the amount on the button.
-- Offline pay and research match the time away.
+- Offline pay and research match the time away. Changing the phone's clock must not add any.
 - Each crystal pack adds its crystals once.
 - Chemistry: streams flow into the Calorimeter's fire.
-- Settings > Graphics: try Low and Medium, report anything odd.
+- Settings > Graphics: try Low and Medium.
