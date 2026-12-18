@@ -68,6 +68,20 @@ namespace MobileIdleBuilder
             public int WaitingMore;     // open needs past the cap
             public readonly List<MovingRow> Moving = new List<MovingRow>();
             public string MoreText => WaitingMore > 0 ? Loc.Ui("+{0} more", WaitingMore) : "";
+
+            /// <summary>Everything the Jobs tab shows, so it rebuilds its cards only when this changes.</summary>
+            public string Key()
+            {
+                var sb = new System.Text.StringBuilder();
+                sb.Append(Loc.Language).Append('|').Append(Summary).Append('|').Append(HireMore ? HireMoreText : "").Append('|').Append(JobsWaiting).Append('|').Append(WaitingMore);
+                foreach (var r in Waiting)
+                    sb.Append('|').Append(r.Building).Append(',').Append(r.BuildingName).Append(',').Append(r.Item).Append(',').Append((int)r.Priority).Append(',').Append(r.Wanted).Append(',').Append(r.OnTheWay)
+                      .Append(r.IsOrder ? 'o' : '-').Append(r.IsLab ? 'l' : '-').Append(r.IsSite ? 's' : '-').Append(r.IsCoal ? 'c' : '-').Append(r.TooFar ? 'f' : '-');
+                sb.Append("||");
+                foreach (var r in Moving)
+                    sb.Append('|').Append(r.Number).Append(',').Append(r.Item).Append(',').Append(r.Qty).Append(',').Append(r.FromName).Append('>').Append(r.ToName).Append(r.Confused ? '?' : r.Carrying ? 'd' : 'p');
+                return sb.ToString();
+            }
         }
 
         /// <summary>

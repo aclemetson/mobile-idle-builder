@@ -906,11 +906,15 @@ namespace MobileIdleBuilder
             _tailVisualExit.Clear();
             Refresh();
             RefreshGapMarkers();
+            BeltsVersion++;
             BeltsChanged?.Invoke();
         }
 
         /// <summary>Raised after any belt is placed, deleted or relinked; every such change ends in <see cref="RefreshAll"/>.</summary>
         public static event System.Action BeltsChanged;
+
+        /// <summary>Goes up with every <see cref="BeltsChanged"/>, for code that polls instead of subscribing.</summary>
+        public static int BeltsVersion { get; private set; }
 
         // ----------------------------------------------------------------
         // "Not connected" seam markers

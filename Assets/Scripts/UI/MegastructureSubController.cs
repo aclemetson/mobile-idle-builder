@@ -272,7 +272,8 @@ namespace MobileIdleBuilder
         }
 
         // The crew's hauling and building change the panel without MegastructureService firing: refresh it now and then while it is open.
-        float _nextLive;
+        float  _nextLive;
+        string _liveShown;
 
         void Update()
         {
@@ -280,9 +281,26 @@ namespace MobileIdleBuilder
             _nextLive = Time.unscaledTime + 1.5f;
             var crew = CrewService.Instance;
             if (crew == null || !crew.IsLive || _panel.resolvedStyle.display == DisplayStyle.None || !_panel.visible) return;
+            string key = LiveKey(crew);
+            if (key == _liveShown) return;   // a rebuild under a finger would drop the tap
+            _liveShown = key;
             var offset = _list.scrollOffset;
             Refresh();
             _list.scrollOffset = offset;
+        }
+
+        // What the panel shows in the crew world, as text: the parts on site, the stage's work and the Ascension block.
+        private string LiveKey(CrewService crew)
+        {
+            var sb   = new StringBuilder(Loc.Language);
+            var save = SaveManager.Instance?.Current;
+            if (save != null)
+                sb.Append('|').Append(save.megastructureMaterial).Append('|').Append(save.megastructureExpansion).Append('|').Append(save.ascensionCount)
+                  .Append('|').Append(save.unlockedResearch?.Count ?? 0);
+            sb.Append('|').Append(MegastructureService.Instance?.CompletedStages ?? -1).Append('|').Append(Time.unscaledTime < _confirmUntil ? 'c' : '-');
+            if (!crew.TryGetMegasite(out var m)) return sb.ToString();
+            foreach (var part in m.Parts) sb.Append('|').Append(part.Held).Append('/').Append(part.Need);
+            return sb.Append('|').Append(m.SiteBuilt).Append(m.Ready).Append(m.Percent).ToString();
         }
 
         private void Contribute(int itemId, int qty)
