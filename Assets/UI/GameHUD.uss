@@ -629,6 +629,71 @@
     flex-grow: 1;
 }
 
+/* Card head (p15): the research's picture beside its name; the tree's details card adds world and phase. */
+.research-card-head {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.research-card-icon {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    margin-right: var(--spacing-sm);
+    -unity-background-scale-mode: scale-to-fit;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-primary);
+}
+
+.research-card-icon--large {
+    width: 64px;
+    height: 64px;
+}
+
+.research-card-icon > .glyph-icon {
+    width: 70%;
+    height: 70%;
+}
+
+.research-card-titles {
+    flex-direction: column;
+    flex-shrink: 1;
+    flex-grow: 1;
+}
+
+.research-card-head .research-card-name {
+    margin-bottom: 0;
+}
+
+/* The tick before a done research's name: the row had no colour of its own and the tick drew nearly invisible. */
+.research-card-head .glyph-title-row {
+    color: var(--color-success);
+}
+
+.research-card-where {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    white-space: normal;
+    margin-top: 2px;
+}
+
+.research-card-unlocks {
+    color: var(--color-text-primary);
+    font-size: var(--font-size-sm);
+    white-space: normal;
+    margin-bottom: var(--spacing-xs);
+}
+
+.research-card-lock {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    white-space: normal;
+    -unity-font-style: italic;
+    margin-top: 4px;
+}
+
 /* Unlocked research card */
 .research-card--unlocked {
     opacity: 0.55;
@@ -2731,62 +2796,105 @@
     top: 0;
 }
 
+/* Same-size picture tiles (p15, owner 2026-12-17): ResearchTreeView.NodeSize square, the icon fills it, the
+   state is the border colour plus a corner badge (tick, padlock, clock), never colour alone. */
 .rt-node {
     position: absolute;
-    padding: 6px 10px 6px 12px;
-    border-radius: 8px;
-    border-width: 1px;
-    border-left-width: 5px;
-    border-color: rgba(255, 255, 255, 0.12);
+    padding: 8px;
+    border-radius: 14px;
+    border-width: 2px;
+    border-color: rgba(255, 255, 255, 0.14);
     background-color: var(--color-surface-raised);
-    justify-content: space-between;
+    overflow: hidden;
 }
 
-.rt-node-name {
-    color: var(--color-text-primary);
-    font-size: var(--font-size-sm);
-    -unity-font-style: bold;
-    white-space: normal;
-    margin: 0;
-    padding: 0;   /* a two-line name and the cost must fit ResearchTreeView.NodeH */
+.rt-node-icon {
+    flex-grow: 1;
+    -unity-background-scale-mode: scale-to-fit;
+    align-items: center;
+    justify-content: center;
 }
 
-.rt-node-meta {
-    margin: 0;
-    padding: 0;
-    color: var(--color-text-secondary);
-    font-size: 11px;
-}
-
-/* State is shown by the left stripe and the meta text, not colour alone. */
-.rt-node--done {
-    border-left-color: var(--color-success);
-    opacity: 0.7;
-}
-
-.rt-node--available {
-    border-left-color: var(--color-primary);
-}
-
-.rt-node--available .rt-node-meta {
+/* No sprite yet: the fallback glyph, drawn in the text colour. */
+.rt-node-icon--glyph {
     color: var(--color-primary);
 }
 
-.rt-node--active {
-    border-left-color: var(--color-primary);
+.rt-node-icon--glyph > .glyph-icon {
+    width: 56px;
+    height: 56px;
+}
+
+.rt-node-badge {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 26px;
+    height: 26px;
+    padding: 5px;
+    border-radius: 13px;
+    background-color: rgba(10, 14, 22, 0.85);
+    color: var(--color-text-secondary);
+}
+
+.rt-node-badge > .glyph-icon {
+    flex-grow: 1;
+}
+
+.rt-node-badge--done {
+    color: var(--color-success);
+}
+
+.rt-node-badge--active {
+    color: var(--color-primary);
+}
+
+/* Improvement line level, bottom left: "IV". */
+.rt-node-level {
+    position: absolute;
+    left: 4px;
+    bottom: 4px;
+    margin: 0;
+    padding: 1px 6px;
+    border-radius: 8px;
+    background-color: rgba(10, 14, 22, 0.85);
+    color: var(--color-text-primary);
+    font-size: 13px;
+    -unity-font-style: bold;
+}
+
+.rt-node--done {
+    border-color: var(--color-success);
+}
+
+.rt-node--done > .rt-node-icon {
+    opacity: 0.75;
+}
+
+.rt-node--available {
     border-color: var(--color-primary);
-    background-color: rgba(0, 229, 255, 0.10);
+}
+
+.rt-node--active {
+    border-color: var(--color-primary);
+    background-color: rgba(0, 229, 255, 0.14);
 }
 
 .rt-node--locked {
-    opacity: 0.55;
-    border-left-color: rgba(255, 255, 255, 0.25);
+    border-color: rgba(255, 255, 255, 0.10);
+    background-color: rgba(255, 255, 255, 0.03);
 }
 
+.rt-node--locked > .rt-node-icon {
+    opacity: 0.4;
+}
+
+/* Selected: a thick bright ring and a lighter face, so the tile the details card describes stands out. */
 .rt-node--selected {
-    border-color: var(--color-primary);
-    border-width: 2px;
-    border-left-width: 5px;
+    border-width: 4px;
+    border-color: #ffffff;
+    background-color: rgba(0, 229, 255, 0.22);
+    padding: 6px;
 }
 
 .rt-band-label {
@@ -2805,13 +2913,6 @@
     max-height: 45%;
     flex-shrink: 0;
     margin-top: var(--spacing-xs);
-}
-
-.rt-detail-phase {
-    color: var(--color-text-secondary);
-    font-size: 11px;
-    letter-spacing: 1px;
-    margin-bottom: 2px;
 }
 
 /* Tree/List toggle. The header is a row with a shrinking title, and a default Button shrinks too, so it

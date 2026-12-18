@@ -15,7 +15,7 @@ MonoBehaviour:
   id: grid_expansion_2
   displayName: Grid Expansion II
   description: Build on a 18x18 area of this world's map (one more tile on each side).
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 4be39081354e4f0db6a298a6e38ca510, type: 3}
   branch: 3
   prerequisites:
   - {fileID: 11400000, guid: 2972d849c23fee249af7eba3f3deb9ac, type: 2}
@@ -36,6 +36,7 @@ MonoBehaviour:
   - type: 5
     value: 1
   deliveries: []
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems: []
   unlocksRecipes: []

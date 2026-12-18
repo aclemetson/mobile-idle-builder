@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Base Metal Ores
   description: 'Base Metal Ores: Bauxite (aluminium ore), Chalcopyrite (copper ore),
     Rutile (titanium ore).'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: e4f3fb3399d85c64dbedbe31e6a862d0, type: 3}
   branch: 2
   prerequisites:
   - {fileID: 11400000, guid: 46e1ca7bf7bba7a479096fb48bb6ead8, type: 2}
@@ -37,6 +37,7 @@ MonoBehaviour:
   deliveries:
   - item: {fileID: 11400000, guid: a5e38be4f3eb61e4aa12785df059e18a, type: 2}
     quantity: 8
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: 08a42bc6878841e45b2c34dc6d240484, type: 2}

@@ -22,6 +22,10 @@ namespace MobileIdleBuilder
         public AchievementTrigger triggerType;
         public string triggerTargetId;      // item/building/research id if applicable
         public int triggerQuantity;         // e.g. craft 100 of item
+        [Tooltip("SpendEntropy only: the target is this share of the entropy spent in the last run, never below triggerQuantity. 0 = fixed target.")]
+        public float lastRunShare;
+        [Tooltip("Not needed for the category's 'complete all' bonus.")]
+        public bool optionalForBonus;
 
         [Header("Rewards")]
         public CosmeticSO[] rewards;        // cosmetics unlocked on completion

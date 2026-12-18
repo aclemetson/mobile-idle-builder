@@ -74,6 +74,8 @@ namespace MobileIdleBuilder
         public List<string> achievements                    = new();
         public List<AchievementProgressEntry> achievementProgress = new();
         public List<string> unclaimedAchievements           = new(); // completed but reward not yet claimed
+        public long   lastRunEntropySpent;   // entropy spent in the run the last prestige ended. Survives prestige.
+        public long   dailyEntropyBase;      // lastRunEntropySpent when the daily period began: the day's entropy goal scales from it, so a prestige mid-day can't move it
         public string dailyResetUtc;   // ISO 8601 — when current daily period expires
         public string weeklyResetUtc;  // ISO 8601 — when current weekly period expires (Mon 00:00 UTC)
         public string monthlyResetUtc; // ISO 8601 — when current monthly period expires (1st of month)
@@ -500,7 +502,7 @@ namespace MobileIdleBuilder
     public class AchievementProgressEntry
     {
         public string id;
-        public int count;
+        public long count;   // long: entropy counts run into the billions
     }
 
     /// <summary>When a rewarded-ad placement was last watched (starts its cooldown).</summary>

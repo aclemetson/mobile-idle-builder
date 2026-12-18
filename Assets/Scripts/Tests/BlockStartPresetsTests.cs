@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using MobileIdleBuilder.Dev;
 using NUnit.Framework;
@@ -106,12 +107,16 @@ namespace MobileIdleBuilder.Tests
         public void PlanSnapshot_IsTheFirstRunReachingTheBlock_AndGrowsBlockByBlock()
         {
             // 2026-12-11 owner: 'block fresh' owns what 'prestige snapshot' buys for that run (Prestige Test Plan lists).
+            // Woven worlds (2026-12-17): late Physics and Chemistry blocks start among Biology's, so blocks follow each
+            // other in the order the plan first reaches them, not in their authored order.
             int prev = 0;
-            foreach (var b in _db.blocks.OrderBy(b => b.order))
+            int FirstOnCurve(ResearchBlock b) => System.Array.FindIndex(PrestigeSnapshotData.Curve,
+                id => _db.allResearch.Any(r => r.block == b.id && r.id == id));
+            foreach (var b in _db.blocks.Where(b => FirstOnCurve(b) >= 0).OrderBy(FirstOnCurve))
             {
                 var snap = BlockStartPresets.PlanSnapshot(_db, b);
                 if (snap == null) { Assert.AreEqual(0, prev, $"{b.id}: no snapshot after a block that had one"); continue; }
-                Assert.GreaterOrEqual(snap.PrestigesDone, prev, $"{b.id}: a later block never starts earlier in the plan");
+                Assert.GreaterOrEqual(snap.PrestigesDone, prev, $"{b.id}: a block reached later never starts earlier in the plan");
                 prev = snap.PrestigesDone;
                 var inBlock = _db.allResearch.Where(r => r.block == b.id).Select(r => r.id).ToHashSet();
                 var curve = PrestigeSnapshotData.Curve;

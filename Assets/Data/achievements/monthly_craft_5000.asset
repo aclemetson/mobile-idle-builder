@@ -14,13 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.AchievementSO
   id: monthly_craft_5000
   displayName: Quantum Manufacturer
-  description: Craft 5,000 items this month.
+  description: Craft 50,000 items this month.
   icon: {fileID: 0}
   isHidden: 0
   category: 3
   triggerType: 0
   triggerTargetId: 
-  triggerQuantity: 5000
+  triggerQuantity: 50000
+  lastRunShare: 0
+  optionalForBonus: 0
   rewards: []
   paidCurrencyReward: 100
   prestigeCurrencyReward: 0

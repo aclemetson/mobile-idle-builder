@@ -15,7 +15,7 @@ MonoBehaviour:
   id: grid_expansion_biology_4
   displayName: Grid Expansion IV
   description: Build on the whole 22x22 map of this world.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 4be39081354e4f0db6a298a6e38ca510, type: 3}
   branch: 5
   prerequisites:
   - {fileID: 11400000, guid: b6513f89a9b9be94982c83a77d8734b0, type: 2}
@@ -27,7 +27,7 @@ MonoBehaviour:
   world: world_biology
   track: 1
   requiredUpgrades: []
-  costBaseCurrency: 1360000000
+  costBaseCurrency: 320000000
   costPrestigeCurrency: 0
   moneyCost: 0
   durationSeconds: 1977
@@ -36,6 +36,7 @@ MonoBehaviour:
   - type: 5
     value: 1
   deliveries: []
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems: []
   unlocksRecipes: []

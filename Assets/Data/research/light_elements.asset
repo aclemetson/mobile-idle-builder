@@ -15,7 +15,7 @@ MonoBehaviour:
   id: light_elements
   displayName: Light Elements
   description: 'Spallation of Carbon: a fast proton chips it into Lithium and a Helium.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: cac81d9aeade3a34b85c0690a9855966, type: 3}
   branch: 4
   prerequisites:
   - {fileID: 11400000, guid: 645e42d24518f4046a36a5df35a3b2fd, type: 2}
@@ -34,6 +34,7 @@ MonoBehaviour:
   fieldCooldownMult: 1
   effects: []
   deliveries: []
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: 1861494e6440194438a3d3f9af7636d5, type: 2}

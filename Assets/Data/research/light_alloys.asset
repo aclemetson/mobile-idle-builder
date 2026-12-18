@@ -15,7 +15,7 @@ MonoBehaviour:
   id: light_alloys
   displayName: Light Alloys
   description: 'Light Alloys: Titanium Alloy, Carbon Fiber.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: aff457279579e954ab7b3481adc5a2ad, type: 3}
   branch: 2
   prerequisites:
   - {fileID: 11400000, guid: cb2a1a0069313204aa80255a12b3e9ac, type: 2}
@@ -38,6 +38,9 @@ MonoBehaviour:
   deliveries:
   - item: {fileID: 11400000, guid: e55206a266b6ab64d8c01038f32ad411, type: 2}
     quantity: 28
+  worldDeliveries:
+  - item: {fileID: 11400000, guid: 4236c7094747bed418dfcc0397e20a57, type: 2}
+    quantity: 10
   introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: 24398ca4d86eb704b8b607716a77000c, type: 2}

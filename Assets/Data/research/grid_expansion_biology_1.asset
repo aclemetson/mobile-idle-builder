@@ -15,7 +15,7 @@ MonoBehaviour:
   id: grid_expansion_biology_1
   displayName: Grid Expansion I
   description: Build on a 16x16 area of this world's map (one more tile on each side).
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 4be39081354e4f0db6a298a6e38ca510, type: 3}
   branch: 5
   prerequisites:
   - {fileID: 11400000, guid: e36ccaa76eca72c44a8fc5f975b07bad, type: 2}
@@ -27,7 +27,7 @@ MonoBehaviour:
   world: world_biology
   track: 1
   requiredUpgrades: []
-  costBaseCurrency: 170000000
+  costBaseCurrency: 40000000
   costPrestigeCurrency: 0
   moneyCost: 0
   durationSeconds: 900
@@ -36,6 +36,7 @@ MonoBehaviour:
   - type: 5
     value: 1
   deliveries: []
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems: []
   unlocksRecipes: []

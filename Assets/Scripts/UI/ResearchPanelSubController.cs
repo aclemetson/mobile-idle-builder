@@ -402,14 +402,9 @@ namespace MobileIdleBuilder
                 : _service.IsActive(r.id) ? ResearchTreeView.NodeState.Active
                 : PrereqsMet(r) ? ResearchTreeView.NodeState.Available
                 : ResearchTreeView.NodeState.Locked;
-            string Meta(ResearchSO r) => State(r) switch
-            {
-                ResearchTreeView.NodeState.Done      => Loc.Ui("Researched"),
-                ResearchTreeView.NodeState.Active    => Loc.Ui("In progress · {0}", HudText.FormatResearchTimer(_service.RemainingSeconds(r.id))),
-                ResearchTreeView.NodeState.Available => _service.CostText(r) + (_service.CanAffordCost(r) ? "  " + Loc.Ui("Ready") : ""),
-                _ => WorldLockText(r) ?? (_service.PaysMoney(r) ? Loc.Ui("Locked · {0}", _service.CostText(r))
-                                                                  : Loc.Ui("Locked · ◈ {0}", HudText.ShortNumber(_service.EffectiveCost(r)))),
-            };
+            // Tiles carry no text (p15): an improvement line's level is the only thing written on one.
+            var allIds = new HashSet<string>(_service.AllResearch.Where(r => r != null).Select(r => r.id));
+            int Level(ResearchSO r) => r.track == ResearchTrack.Improvement ? ResearchIcons.LineLevel(r.id, allIds) : 0;
 
             // Every open, tab switch and switch to the tree centres on and selects the research the player is
             // working toward (ResearchTreeView.PickFocus, #811); the tutorial's target first, so its Start button is
@@ -424,7 +419,7 @@ namespace MobileIdleBuilder
                 if (target != null) _selectedId = focusId = target.id;
             }
 
-            _tree.Rebuild(all, _blocks, State, Meta, _selectedId, focusId, glide);
+            _tree.Rebuild(all, _blocks, State, Level, _selectedId, focusId, glide);
 
             var detail = _tree.Detail;
             detail.Clear();
@@ -436,19 +431,44 @@ namespace MobileIdleBuilder
                 detail.Add(hint);
                 return;
             }
-            var block = System.Array.Find(_blocks, b => b.id == selected.block);
-            if (block != null)
-            {
-                var phase = new Label(block.DisplayName);
-                phase.AddToClassList("rt-detail-phase");
-                detail.Add(phase);
-            }
-            detail.Add(BuildCard(selected, currentEntropy));
+            detail.Add(BuildCard(selected, currentEntropy, details: true));
         }
 
-        /// <summary>One research card: name, description, and cost/Start, the live timer + skip, or what it requires.
-        /// The list shows one per research; the tree shows the selected node's.</summary>
-        VisualElement BuildCard(ResearchSO research, long currentEntropy)
+        /// <summary>"Physics · Ignition": the research's world and its block (game phase), for the details card.</summary>
+        string WhereText(ResearchSO research)
+        {
+            string world = WorldGate.DisplayName(TabOf(research));
+            var block = System.Array.Find(_blocks ?? System.Array.Empty<ResearchBlock>(), b => b.id == research.block);
+            return block != null ? $"{world} · {block.DisplayName}" : world;
+        }
+
+        /// <summary>"Unlocks: Helium-4, Fusion Reactor": the items and buildings a research opens, or null for none.</summary>
+        internal static string UnlocksText(ResearchSO research)
+        {
+            var names = new List<string>();
+            foreach (var i in research?.unlocksItems ?? System.Array.Empty<ItemSO>())
+                if (i != null && !names.Contains(i.DisplayName)) names.Add(i.DisplayName);
+            foreach (var b in research?.unlocksBuildings ?? System.Array.Empty<BuildingSO>())
+                if (b != null && !names.Contains(b.DisplayName)) names.Add(b.DisplayName);
+            return names.Count == 0 ? null : Loc.Ui("Unlocks: {0}", string.Join(", ", names));
+        }
+
+        /// <summary>The research's picture for a card: its sprite, else its fallback glyph (ResearchIcons).</summary>
+        internal static VisualElement MakeIcon(ResearchSO research, bool large)
+        {
+            var icon = new VisualElement { name = "research-card-icon", pickingMode = PickingMode.Ignore };
+            icon.AddToClassList("research-card-icon");
+            if (large) icon.AddToClassList("research-card-icon--large");
+            if (research.icon != null) icon.style.backgroundImage = new StyleBackground(research.icon);
+            else icon.Add(new GlyphIcon(ResearchIcons.FallbackGlyph(research)));
+            return icon;
+        }
+
+        /// <summary>One research card: picture and name, description, and cost/Start, the live timer + skip, or what it
+        /// requires. The list shows one per research; the tree shows the selected node's as its details card
+        /// (<paramref name="details"/>: a larger picture, world and phase, what it unlocks, and the price and time
+        /// even while it is locked).</summary>
+        VisualElement BuildCard(ResearchSO research, long currentEntropy, bool details = false)
         {
             bool unlocked    = _service.IsUnlocked(research.id);
             bool prereqsMet  = PrereqsMet(research);
@@ -458,9 +478,22 @@ namespace MobileIdleBuilder
             card.AddToClassList("research-card");
             if (unlocked) card.AddToClassList("research-card--unlocked");
 
-            var nameLabel = new Label(research.DisplayName);
+            var nameLabel = new Label(research.DisplayName) { name = "research-card-name" };
             nameLabel.AddToClassList("research-card-name");
-            card.Add(unlocked ? GlyphIcon.TitleRow(GlyphIcon.Kind.Check, nameLabel) : nameLabel);
+            var head = new VisualElement();
+            head.AddToClassList("research-card-head");
+            head.Add(MakeIcon(research, details));
+            var titles = new VisualElement();
+            titles.AddToClassList("research-card-titles");
+            titles.Add(unlocked ? GlyphIcon.TitleRow(GlyphIcon.Kind.Check, nameLabel) : nameLabel);
+            if (details)
+            {
+                var where = new Label(WhereText(research)) { name = "research-card-where" };
+                where.AddToClassList("research-card-where");
+                titles.Add(where);
+            }
+            head.Add(titles);
+            card.Add(head);
 
             if (!string.IsNullOrEmpty(research.Description))
             {
@@ -477,6 +510,14 @@ namespace MobileIdleBuilder
                     card.Add(effectLabel);
                 }
 
+            string unlocks = details ? UnlocksText(research) : null;
+            if (unlocks != null)
+            {
+                var unlocksLabel = new Label(unlocks) { name = "research-card-unlocks" };
+                unlocksLabel.AddToClassList("research-card-unlocks");
+                card.Add(unlocksLabel);
+            }
+
             bool isActive = _service.IsActive(research.id);
             bool labBusy  = _service.LabsFull && !isActive;
             if (isActive) card.AddToClassList("research-card--in-progress");
@@ -492,7 +533,19 @@ namespace MobileIdleBuilder
                 var prereqNames = string.Join(", ",
                     System.Array.ConvertAll(research.prerequisites ?? System.Array.Empty<ResearchSO>(),
                         p => p != null ? p.DisplayName : "?"));
-                var prereqLabel = new Label(WorldLockText(research) ?? Loc.Ui("Requires: {0}", prereqNames));
+                string lockText = WorldLockText(research) ?? Loc.Ui("Requires: {0}", prereqNames);
+                if (details)
+                {
+                    // The details card always says what it will cost and take; the lock (which can be two
+                    // delivery lines) goes on its own line under the price, never squeezed beside it.
+                    footer.Add(PriceAndTime(research, out _));
+                    card.Add(footer);
+                    var lockLabel = new Label(lockText) { name = "research-card-lock" };
+                    lockLabel.AddToClassList("research-card-lock");
+                    card.Add(lockLabel);
+                    return card;
+                }
+                var prereqLabel = new Label(lockText);
                 prereqLabel.AddToClassList("research-card-prereq");
                 footer.Add(prereqLabel);
             }
@@ -507,22 +560,8 @@ namespace MobileIdleBuilder
             }
             else
             {
-                // Cost + effective research time (after the Research Overdrive discount),
-                // stacked so the Start button stays on the right.
-                var info = new VisualElement();
-                info.AddToClassList("research-card-info");
-
-                long cost       = _service.EffectiveCost(research);
-                var costLabel   = new Label(_service.PaysMoney(research) ? _service.CostText(research) : CostText(cost, research.costBaseCurrency));
-                costLabel.AddToClassList("research-card-cost");
-                if (!_service.CanAffordCost(research)) costLabel.AddToClassList("research-card-cost--unaffordable");
-                info.Add(costLabel);
-
-                var timeLabel = new Label(HudText.ResearchTimeText(_service.EffectiveDurationSeconds(research),
-                                                                         _service.FreeResearchLeft));
-                timeLabel.AddToClassList("research-card-time");
-                info.Add(timeLabel);
-                footer.Add(info);
+                // Cost + effective research time, stacked so the Start button stays on the right.
+                footer.Add(PriceAndTime(research, out var costLabel));
 
                 // Start button (disabled while the lab is busy with another research)
                 var startBtn = new Button { text = StartText(labBusy, research) };
@@ -541,6 +580,27 @@ namespace MobileIdleBuilder
 
             card.Add(footer);
             return card;
+        }
+
+        /// <summary>Cost (red while unaffordable) over the effective research time (after the Research Overdrive
+        /// discount).</summary>
+        VisualElement PriceAndTime(ResearchSO research, out Label costLabel)
+        {
+            var info = new VisualElement();
+            info.AddToClassList("research-card-info");
+
+            long cost = _service.EffectiveCost(research);
+            costLabel = new Label(_service.PaysMoney(research) ? _service.CostText(research) : CostText(cost, research.costBaseCurrency))
+                { name = "research-card-cost" };
+            costLabel.AddToClassList("research-card-cost");
+            if (!_service.CanAffordCost(research)) costLabel.AddToClassList("research-card-cost--unaffordable");
+            info.Add(costLabel);
+
+            var timeLabel = new Label(HudText.ResearchTimeText(_service.EffectiveDurationSeconds(research),
+                                                              _service.FreeResearchLeft)) { name = "research-card-time" };
+            timeLabel.AddToClassList("research-card-time");
+            info.Add(timeLabel);
+            return info;
         }
 
         // Free Research (#491): shown on a running research while the run has free ones left, so the player

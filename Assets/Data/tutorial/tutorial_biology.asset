@@ -340,7 +340,7 @@ MonoBehaviour:
       lockedMessages: []
     lockedResearchIds: []
     isSubstep: 0
-    rewardEntropy: 2900000
+    rewardEntropy: 37900000
     crewSites: 0
     rewardItems: []
   - id: bio_research_proteins
@@ -560,7 +560,7 @@ MonoBehaviour:
       lockedMessages: []
     lockedResearchIds: []
     isSubstep: 0
-    rewardEntropy: 6000000
+    rewardEntropy: 41000000
     crewSites: 0
     rewardItems: []
   - id: bio_research_glycoproteins

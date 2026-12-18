@@ -17,7 +17,7 @@ MonoBehaviour:
   description: Burn limestone to quicklime in the Combustor, slake it with water,
     and let the slaked lime take the carbon dioxide back into limestone. A closed
     loop, and your first strong base.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: b3833becd2a22f94abfad789d2af65af, type: 3}
   branch: 0
   prerequisites:
   - {fileID: 11400000, guid: d238da5e193f37444ba3e7afdba207e2, type: 2}
@@ -29,13 +29,14 @@ MonoBehaviour:
   world: world_chemistry
   track: 0
   requiredUpgrades: []
-  costBaseCurrency: 4480000
+  costBaseCurrency: 700000000
   costPrestigeCurrency: 0
   moneyCost: 0
   durationSeconds: 600
   fieldCooldownMult: 1
   effects: []
   deliveries: []
+  worldDeliveries: []
   introDialogueId: chem_lime_cycle
   unlocksItems:
   - {fileID: 11400000, guid: 8ada446c130371946a701ed42f6d9131, type: 2}

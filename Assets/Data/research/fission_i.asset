@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Breeder Reactor
   description: The Fission Reactor breeds Uranium into Neptunium and Plutonium, held
     steady by Control rods.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 9f2216c379cd35241ae48d15673c06da, type: 3}
   branch: 1
   prerequisites:
   - {fileID: 11400000, guid: 38337d98e2e2d9f4ca28b9331c7e1638, type: 2}
@@ -28,13 +28,14 @@ MonoBehaviour:
   world: world_physics
   track: 0
   requiredUpgrades: []
-  costBaseCurrency: 3770000000
+  costBaseCurrency: 17500000000
   costPrestigeCurrency: 0
   moneyCost: 0
   durationSeconds: 3600
   fieldCooldownMult: 1
   effects: []
   deliveries: []
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: 2f5ade56dc84849479196cd977a31212, type: 2}

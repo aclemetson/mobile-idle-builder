@@ -15,7 +15,7 @@ Layered, token-efficient context for AI coding sessions on this repo. Read this 
 | crew world / Engineering (workers, payroll, trucks, power, wear, heat, the Dyson Sphere, crew tutorial and hints, crew dev commands) | `crew-world.md` first, then `economy-balance.md` ("Crew ..." sections), `save-system.md` (crew fields) and `../testing/engineering-playtest.html` (the checklist). The `tasks/crew-c*.md` briefs are history: where they disagree with the code or `crew-world.md`, the code wins |
 | save fields, persistence, cloud, offline earnings, timed effects | `save-system.md` |
 | OS notifications (local reminders), notification permission, Android channels, iOS badge | `notifications.md` |
-| HUD, panels, UXML/USS, sub-controllers | `ui-toolkit.md` |
+| HUD, panels, UXML/USS, sub-controllers | `ui-toolkit.md` (research tree tiles and pictures: also `tasks/feature-research-tree-icons.md`) |
 | ECS systems, components, authoring, Mono↔ECS, multipliers/bonuses | `ecs-patterns.md` |
 | balance numbers, currencies, costs, formulas | `economy-balance.md` (values and research costs are generated: "Derived economy") |
 | remote toggles, feature gating, kill-switches, env-specific behavior | `feature-flags.md` |
@@ -51,9 +51,10 @@ Each task file opens with its own Required-reading line and a Status line; updat
 | `tasks/feature-localization.md` — player-facing text (`Loc.Ui`), language picker, Spanish, translations (f7) | done 2026-12-03 (f7, #705 #712); other languages in March | L (four PRs) |
 | `tasks/feature-economy-crystals.md` — server-held Crystals (Cloud Code + Cloud Save balance, checked grants, Google Play receipt checks) behind `economy.enabled` | code complete (PRs #612-#617), rollout pending (settings item + flag) | XL (6 PRs) |
 | `tasks/feature-chem-cycles.md` — Chemistry cycles (water, methane, nitrogen, methanol, photosynthesis) + Storage building (Chemistry only, #783), loop pay 1.5x wage | on develop; later cycles not yet played | XL (5 PRs) |
-| `tasks/feature-chem-acids-bases.md` — uses for the mined salts: Lime Cycle (quicklime), acid + base -> salt recipes, bone mineral in Path to Biology stage 3; `ChemFormula` parentheses | built 2026-12-08 (`feat/chem-lime-cycle`); play check pending | M (1-2 PRs) |
+| `tasks/feature-chem-acids-bases.md` — uses for the mined salts: Lime Cycle (quicklime), acid + base -> salt recipes, bone mineral (no longer in Path to Biology stage 3); `ChemFormula` parentheses | built 2026-12-08 (`feat/chem-lime-cycle`); play check pending | M (1-2 PRs) |
 | `tasks/feature-sign-in-with-apple.md` — Sign in with Apple on iOS (#564): link/switch like Google, Settings button, Cloud Code token revocation on account deletion | on develop (#731); device check pending | M (2 PRs) |
 | `tasks/feature-account-deletion.md` — Settings "Delete account" (store requirement) + Cloud Code `DeleteMyData` | on develop (#731); device check pending | M |
+| `tasks/feature-research-tree-icons.md` — research tree as same-size picture tiles + details card under the tree (p15), `ResearchIcons` picture rule, research `icon` field | step 1 built 2026-12-17 (`feat/research-tree-icons`); new art waits for the owner's style pick | M (1 wk) |
 | `tasks/feature-redeem-codes.md` — Settings > Redeem Code (#569): server-checked codes, once per account on every device, sign-in required, `scripts/redeem_codes.py` | built 2026-12-06 on feat/569-redeem-codes; module deploy + device check pending | S-M |
 
 ### Done (`tasks/archive/`)

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: bio_membranes
   displayName: Lipid Membranes
   description: Opens the Lipid Film. The Biosynthesizer can line lipids up into membranes.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 7f89919f3b9400945ac4a2d740e52c08, type: 3}
   branch: 5
   prerequisites:
   - {fileID: 11400000, guid: dccc154a9b1bcc047b220f72adfc2a32, type: 2}
@@ -27,13 +27,14 @@ MonoBehaviour:
   world: world_biology
   track: 0
   requiredUpgrades: []
-  costBaseCurrency: 14000000
+  costBaseCurrency: 37000000
   costPrestigeCurrency: 0
   moneyCost: 0
   durationSeconds: 600
   fieldCooldownMult: 1
   effects: []
   deliveries: []
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: 322f1bf46d44c09488ddc3ac803ed97c, type: 2}

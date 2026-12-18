@@ -15,7 +15,7 @@ MonoBehaviour:
   id: containment
   displayName: Plasma Containment
   description: 'Plasma Containment: Plasma Containment Ring.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: cfb21ab0f71c4f3ebe4208c7c322420a, type: 3}
   branch: 3
   prerequisites:
   - {fileID: 11400000, guid: 407758744366c814d991e87b6a1dd0c1, type: 2}
@@ -26,7 +26,9 @@ MonoBehaviour:
   requiredWorld: world_engineering
   world: world_engineering
   track: 0
-  requiredUpgrades: []
+  requiredUpgrades:
+  - upgradeId: precision
+    level: 3
   costBaseCurrency: 97300000000
   costPrestigeCurrency: 0
   moneyCost: 973000
@@ -36,6 +38,9 @@ MonoBehaviour:
   deliveries:
   - item: {fileID: 11400000, guid: 1b66bbcb303b5af4483e4cc80afab64b, type: 2}
     quantity: 2
+  worldDeliveries:
+  - item: {fileID: 11400000, guid: 88e0fca711b528940814ceaa6e48087a, type: 2}
+    quantity: 1
   introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: 39c62c7ea4b8b3e46aa6d4b79f6aa50f, type: 2}

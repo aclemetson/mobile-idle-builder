@@ -14,13 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.AchievementSO
   id: prog_buildings_10
   displayName: Expanding Operations
-  description: Place 10 buildings total.
+  description: Place 50 buildings total.
   icon: {fileID: 0}
   isHidden: 0
   category: 0
   triggerType: 1
   triggerTargetId: 
-  triggerQuantity: 10
+  triggerQuantity: 50
+  lastRunShare: 0
+  optionalForBonus: 0
   rewards: []
   paidCurrencyReward: 10
   prestigeCurrencyReward: 0

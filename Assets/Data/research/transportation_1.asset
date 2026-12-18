@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Transportation I
   description: Belts run 120% as fast as at the start of the run (2.4 items/s per
     belt).
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 9e5bb8a8deba47d7ab6979d65500147b, type: 3}
   branch: 3
   prerequisites:
   - {fileID: 11400000, guid: e35f80e6c63af0c43b4ce435245bc517, type: 2}
@@ -37,6 +37,7 @@ MonoBehaviour:
   - type: 0
     value: 0.2
   deliveries: []
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems: []
   unlocksRecipes: []
