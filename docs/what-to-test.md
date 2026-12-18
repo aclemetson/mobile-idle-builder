@@ -5,8 +5,7 @@
   under 450 characters: Google Play allows 500 with the build line, and the rest is cut. Never name features that are
   switched off on phones. Blank = the player notes (docs/whats-new.md) are sent instead. See scripts/whats_new.py.
 -->
-- New engine version: nothing should look different. Tell us if anything does.
-- Prestige currency is now Higgs Bosons (new symbol: a ball on a hat). Check the top bar, Prestige window and shops.
-- Start from closed: it should open to your save, still signed in.
-- Watch a rewarded ad and buy something small: both should finish normally.
-- Close the game fully, then tap a notification: it should open the game.
+- New research tree: every research is a picture tile. Tap one to see its cost and time below the tree, and start it there.
+- Try the tree in portrait and landscape: tiles should line up and the card should not be cut off.
+- Biology opens sooner. Tell us if any research feels too slow or too fast.
+- Higgs Boson packs and achievement targets changed: check they look right.
