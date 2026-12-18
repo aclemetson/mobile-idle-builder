@@ -1,0 +1,99 @@
+# Live-ops data: change the balance without a store release
+
+For whoever changes numbers on a live build. This page is the order of steps and what to do when something goes
+wrong. The file formats and the checks behind each step are in [live-ops/README.md](../../live-ops/README.md), and
+the design is in [live-ops-game-data.md](../design/live-ops-game-data.md).
+
+## Which route?
+
+| You want to | Use | Reaches players |
+|---|---|---|
+| Change a few game settings, item values or research costs | `overrides` in `live-ops/gamedata.json` | Next cold start, every build |
+| Change recipes, buildings, fields, or a whole curve | A data pack | Next launch, only the build it was made for |
+| Add an item, a recipe, a reference or text | A store release | Not possible here: numbers only |
+| Change daily rewards, tournaments or achievement crystals | A build plus a Cloud Code deploy | Not possible here: the server reads them too |
+| Turn a feature on or off | A flag ([feature-flags.md](../agents/feature-flags.md)) | Next cold start |
+
+Only numbers listed in `live-ops/pack_fields.json` can go in a pack.
+
+## Before the first pack
+
+- The pack inputs (`pack`, `rollback_to`, `upload_only`) must be in `publish-gamedata.yml` on the branch you run from.
+  On 2026-12-18 they were on `release/0.8` but not yet on `develop` or `main`.
+- No pack has been published for real yet. Do the first one on `development`, with `dry_run` on, then off.
+
+## Make a pack
+
+1. Find the release tag players run (for example `build/ios/0.8.3`) and cut a branch from it.
+2. Change `Assets/Data/game_data.json`. Use the generator script when one owns the number
+   (`rebalance_curve.py`, `stack_recipes.py`, `wall_gates.py`), so the numbers built from it change too.
+3. Build and check it:
+   ```
+   python scripts/gamedata_pack.py build --base build/ios/0.8.3 --version 1
+   python scripts/gamedata_pack.py validate
+   ```
+   Use a new `--version` for every pack. Never reuse a file name.
+4. In the same PR, raise `version` in `live-ops/gamedata.json` and write the update card's title and message.
+5. Open the PR into the current integration or release branch. Read the **Prestige plan before and after** table in
+   the run summary: it shows what the change does to run lengths.
+
+## Publish
+
+Actions > **Publish Game Data** > Run workflow, on the branch that holds the pack:
+
+| Step | `environment` | Other inputs | Then |
+|---|---|---|---|
+| 1 | development | `pack`, `dry_run` on | Read the payload |
+| 2 | development | `pack` | Check on a dev build (below) |
+| 3 | qa | `pack` | Approve in GitHub, check on a QA build |
+| 4 | production | `pack`, `confirm` = `production` | Approve in GitHub |
+
+Leave `announce` on to show the update card once. Turn it off for a silent fix.
+
+**Check on a phone:** close the game fully and open it again with a connection. The changed number shows in the game,
+and the update card appears once. The card waits for the pack, so no card can mean that the pack did not load.
+
+## Roll back
+
+Run the same workflow with `rollback_to` set to an earlier pack for the same build, and `pack` empty. Players get it
+on their next launch. What players already earned or bought stays.
+
+There is no earlier pack when the bad one was the first. Then, or when you need every pack off at once, set
+`gamedata.pack.enabled` to false in the Unity Dashboard (Remote Config, right environment). Builds go back to their
+built-in numbers on the next launch. Turn it on again after the fix.
+
+`gamedata.overrides` are applied after a pack and are not touched by a rollback. To undo one, restore the old
+`live-ops/gamedata.json` and publish again.
+
+## Test two versions (A/B)
+
+Development only, with internal testers.
+
+1. Publish version A normally.
+2. Run the workflow with `pack` = version B and `upload_only` on. The summary prints a pointer.
+3. Unity Dashboard > Remote Config > Game Overrides: create an override for part of the testers that sets
+   `gamedata.pack` to that pointer.
+4. Compare the two groups in our own telemetry store: each batch carries the pack version in `pack`.
+5. Delete the override, then publish the winner.
+
+## The next store build
+
+A build with new data ignores old packs, so the tuning must already be in its `game_data.json`. Merging the pack PR
+does that. **Game Data Drift** fails the release if a number would fall back. Either merge the missing change, or, if
+the number should go back, add it to `live-ops/drift_allow.json` with a reason.
+
+## When something goes wrong
+
+| What you see | Cause | Do this |
+|---|---|---|
+| `build` refuses | Something other than an allowed number changed | Read the line it names; undo that edit |
+| "is not on this branch" | The workflow ran on a branch without the pack | Pick the branch that holds it |
+| "not served ... with the right checksum" | The upload did not arrive, or the name was used before | Remote Config was not changed. Run again, or build with a new `--version` |
+| Missing secret `UGS_CCD_...` | The upload key is missing or expired | [secrets.md](secrets.md), `ci-ccd` |
+| Published, but a phone shows old numbers | Another build, offline, or a pack that failed its check | Compare the build with the pack's `baseRef`. The game keeps the last good pack or its built-in numbers |
+| Only some players changed | They have not restarted, or run another build | Wait, or publish a pack for that build too |
+
+## Weekly review
+
+Not built yet (#768). It will compare the week's telemetry with the pacing plan and suggest changes for the owner to
+approve. Until then, use `docs/analytics/pacing.sql` with `python scripts/pacing_report.py`.

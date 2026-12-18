@@ -117,7 +117,7 @@ Large re-tunes ship as a pack: the `game_data.json` numbers that differ from one
 - **Failure** (offline, slow, bad checksum, another build's pack, one bad value): the last good pack for this build, else the built-in numbers.
 - **A new tunable number** needs a path in `pack_fields.json` and a setter in `GameDataPackValues`; `GameDataPackTests` fails until both agree with the importer.
 - **Code that copies a balance number into a cache** must be refreshed in `GameDataPackService.AfterChange`, or a new install's first session keeps the old value.
-- **Publishing** (#766): the Publish Game Data workflow uploads a pack to CCD and writes the pointer (`pack` input), rolls back (`rollback_to`), or uploads for an A/B Game Override (`upload_only`). Steps: `live-ops/README.md`, "Publishing a pack". The pointer entries also carry `ref` (the release the pack was made against), which the game ignores and the workflow uses to drop builds below `update.minimum.*`.
+- **Publishing** (#766): the Publish Game Data workflow uploads a pack to CCD and writes the pointer (`pack` input), rolls back (`rollback_to`), or uploads for an A/B Game Override (`upload_only`). Steps: `../runbooks/live-ops-data.md`; details: `live-ops/README.md`, "Publishing a pack". The pointer entries also carry `ref` (the release the pack was made against), which the game ignores and the workflow uses to drop builds below `update.minimum.*`.
 
 ## Maintenance mode
 
