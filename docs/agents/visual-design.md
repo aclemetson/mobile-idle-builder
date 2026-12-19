@@ -562,10 +562,6 @@ door fixtures and a flare on the production tick (DROP in `RecipeProcessData.Pro
   takes wires at its crossarm.
 - **Metal Harvester — "screw drill"** (`MetalDrillStructure`, kind `ScrewDrill`, since 2026-12-07): see "Metallurgy:
   Forge glow" above. (The Organic Harvester keeps the field-collector cone.)
-- **Component Fabricator — "precision core"** (`ComponentFabricatorStructure`, 1×1; the building was retired in C11c and split into the Assembly Line, Clean Room and Antimatter Lab, which have their own Forge glow looks, so this look is currently unused): a sleek
-  tall violet rounded body crowned by a slowly rotating halo ring (`TorusMeshBuilder`); a charging glow
-  builds with progress, then a crystalline component assembles at the apex and rises with the strongest
-  flare of the chain.
 
 - **Spring — "rock pool"** (`SpringStructure`, 1×1, Chemistry, no arrows or holes): a ring of rough low-poly stones (the
   host mesh, so it keeps hover/selection tints) around a pool of water welling up, open on the output side where a spill lip
