@@ -58,7 +58,7 @@ namespace MobileIdleBuilder
         IsotopicManipulator,// breathing nucleus
         MolecularSynthesizer,// bonding lattice
         MaterialsForge,     // crucible
-        ComponentFabricator,// precision crown
+        ComponentFabricator,// retired, no look; kept because game data parses kinds by name
         RadioactiveContainment, // lead shell
         BasicGenerator,     // energy spire
         PowerRelay,         // broadcast pylon

@@ -169,7 +169,7 @@ Notes:
 - [ ] `spawn building maxwells_demon` → flat gold **torus** filling its 3x3 footprint
 - [ ] `spawn all buildings` → every building shows its bespoke structure (no placeholder cubes remain):
   generator spire, combiner rounded prism, isotopic breathing nucleus, molecular cluster, forge crucible,
-  fabricator precision core, containment lead dome
+  containment lead dome
 
 ---
 
