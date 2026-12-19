@@ -1969,6 +1969,13 @@
 }
 
 /* Release notes can run long (#502): the message scrolls inside the card. */
+/* A button straight on the card (Claim, OK) lines up with the text above it. */
+.idle-return-card > .craft-btn {
+    margin-left: var(--spacing-md);
+    margin-right: var(--spacing-md);
+    min-height: 44px;
+}
+
 .game-update-scroll {
     max-height: 380px;
     flex-shrink: 1;
