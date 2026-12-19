@@ -59,7 +59,7 @@
 
         <!-- ═══ DRAWER HANDLE (always-visible left-edge tab) ═══ -->
         <ui:VisualElement class="drawer-handle-anchor" picking-mode="Ignore">
-            <ui:Button name="btn-drawer-handle" text="≡" class="drawer-handle" />
+            <ui:Button name="btn-drawer-handle" text="" class="drawer-handle glyph-host"><MobileIdleBuilder.GlyphIcon icon="Menu" /></ui:Button>
         </ui:VisualElement>
 
         <!-- ═══ DRAWER BACKDROP (tap outside to close) ═══ -->

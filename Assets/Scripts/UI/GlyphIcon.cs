@@ -36,6 +36,8 @@ namespace MobileIdleBuilder
             Clock,
             // Research tree tile badge (p15): a padlock on locked research
             Lock,
+            // The drawer handle: three lines (a typed U+2261 came out blank on every device)
+            Menu,
         }
 
         public const string UssClass     = "glyph-icon";
@@ -149,6 +151,7 @@ namespace MobileIdleBuilder
                 case Kind.Evolution:     DrawEvolution(p, c, h);     break;
                 case Kind.Clock:         DrawClock(p, c, h);         break;
                 case Kind.Lock:          DrawLock(p, c, h);          break;
+                case Kind.Menu:          DrawMenu(p, c, h);          break;
             }
         }
 
@@ -157,6 +160,12 @@ namespace MobileIdleBuilder
         // ── Menu icons (#486). Same stroke weight and colour rules as the rest, drawn in a [-h, h] box. ──
 
         static Vector2 P(Vector2 c, float h, float x, float y) => c + new Vector2(x * h, y * h);
+
+        /// <summary>Menu: three level lines.</summary>
+        static void DrawMenu(Painter2D p, Vector2 c, float h)
+        {
+            foreach (float y in new[] { -0.6f, 0f, 0.6f }) Poly(p, c, h, false, -0.8f, y, 0.8f, y);
+        }
 
         /// <summary>Evolution: a DNA double helix, two crossing strands with rungs.</summary>
         static void DrawEvolution(Painter2D p, Vector2 c, float h)
