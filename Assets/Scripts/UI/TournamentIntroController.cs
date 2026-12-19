@@ -88,7 +88,7 @@ namespace MobileIdleBuilder
             bool calm = loaded && save != null
                         && !AnyTutorialRunning(save, TutorialFlowSO.Current?.worldId)
                         && (_dialogue == null || !_dialogue.IsPlaying)
-                        && !ConfirmPrompt.IsOpen && !SaveConflictPrompt.IsOpen && !PlayerNamePromptController.IsOpen
+                        && !HudCards.AnyOpen
                         && (_panel == null || !_panel.IsOpen);
 
             if (!ShouldShow(TournamentService.Enabled, save, TournamentService.Now, calm)) { _calmSince = -1f; return; }

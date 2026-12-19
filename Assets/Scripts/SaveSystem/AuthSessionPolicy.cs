@@ -22,6 +22,7 @@ namespace MobileIdleBuilder
 
         public const string k_LastOpenedKey  = "auth_lastOpenedUtc";
         public const string k_LastFullAuthKey = "auth_lastFullAuthUtc";
+        public const string k_QuietGoogleDeclinedKey = "auth_quietGoogleDeclined";
 
         /// <summary>
         /// Returns true when the caller must show the Google account picker instead of
@@ -57,6 +58,23 @@ namespace MobileIdleBuilder
         public static void RecordFullAuth()
         {
             PlayerPrefs.SetString(k_LastFullAuthKey, DateTime.UtcNow.ToString("O"));
+            PlayerPrefs.DeleteKey(k_QuietGoogleDeclinedKey);
+            PlayerPrefs.Save();
+        }
+
+        /// <summary>
+        /// Android: whether a guest session may try Google again at launch. Credential Manager can show a sheet while
+        /// it does, so only a device that has signed in with Google before is asked, and not again once the player
+        /// has closed the sheet. A player who chose to be a guest never sees it.
+        /// </summary>
+        public static bool MayTryQuietGoogle() =>
+            TimeStamps.TryParseUtc(PlayerPrefs.GetString(k_LastFullAuthKey, ""), out _)
+            && PlayerPrefs.GetInt(k_QuietGoogleDeclinedKey, 0) == 0;
+
+        /// <summary>The player closed the launch sheet: leave them alone until they sign in from Settings.</summary>
+        public static void RecordQuietGoogleDeclined()
+        {
+            PlayerPrefs.SetInt(k_QuietGoogleDeclinedKey, 1);
             PlayerPrefs.Save();
         }
     }

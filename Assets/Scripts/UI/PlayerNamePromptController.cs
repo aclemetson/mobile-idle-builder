@@ -112,7 +112,7 @@ namespace MobileIdleBuilder
             bool online = PlayerNameService.Backend != null && PlayerNameService.Backend.IsReady;
             if (!online) { _handledThisLaunch = true; return; }   // can't save offline: try next launch
 
-            bool otherModal = ConfirmPrompt.IsOpen || SaveConflictPrompt.IsOpen;
+            bool otherModal = HudCards.AnyOpen;
             bool canShow = ShouldAutoPrompt(loaded, tutorialActive, PlayerNameService.HasName, save.namePromptSkipped,
                                             online, otherModal, IsDialoguePlaying(), PrestigeRunReset.ReloadPending);
             if (!canShow) { _readySince = -1f; return; }

@@ -134,4 +134,4 @@ Anything a player waits on (research timers, field cooldowns, speed boosts, offl
 - `docs/gameplay-loop.html`, `gameplay-loop.js`, `gameplay-loop.css`, `docs/gameplay_loop_data.js` — human-only reference site; it may lag behind code, so do NOT treat it as authoritative or look balance values up there. For authoritative item/recipe/building/cost values use `Assets/Data/game_data.json` (the single source of truth). Never load the HTML.
 - Generated `.asset` files under `Assets/Data/` and `Assets/Resources/` — regenerate by editing `game_data.json` and re-running the importer (see `data-pipeline.md`).
 - Any UXML other than `Assets/UI/GameHUD.uxml`, `SplashScreen.uxml`, `LoadingScreen.uxml` without first grepping that it is actually loaded at runtime (CLAUDE.md rule).
-- `Assets/GoogleSignIn/` native plugin code.
+- `Assets/GoogleSignIn/` Google sign-in plugin, iOS only; Android is `Assets/Plugins/Android/GoogleCredentialSignIn.java` (its libraries are declared in `Assets/GoogleSignIn/Editor/GoogleSignInDependencies.xml`).

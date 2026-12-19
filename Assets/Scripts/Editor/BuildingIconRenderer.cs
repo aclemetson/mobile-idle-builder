@@ -184,8 +184,6 @@ namespace MobileIdleBuilder.Editor
                     host.AddComponent<MaterialsForgeStructure>().Initialize(Entity.Null); break;
                 case BuildingStructureKind.ScrewDrill:
                     host.AddComponent<MetalDrillStructure>().Initialize(Entity.Null, FirstField(b)); break;
-                case BuildingStructureKind.ComponentFabricator:
-                    host.AddComponent<ComponentFabricatorStructure>().Initialize(Entity.Null); break;
                 default:
                     if (IsCollector(b)) { host.AddComponent<CollectorStructure>().Initialize(Entity.Null, FieldColor(b)); break; }
                     UnityEngine.Object.DestroyImmediate(host);

@@ -191,7 +191,7 @@ namespace MobileIdleBuilder.Tests
             var fri = Start; var sat = Start.AddDays(1).AddHours(2); var sun = Start.AddDays(2).AddHours(2);
             Assert.AreEqual(TournamentPanelState.Disabled, State(Status("Entry"), null, fri, enabled: false));
             Assert.AreEqual(TournamentPanelState.Locked,   State(Status("Entry"), null, fri, unlocked: false));
-            Assert.AreEqual(TournamentPanelState.Offline,  State(null, null, fri));
+            Assert.AreEqual(TournamentPanelState.Loading,  State(null, null, fri), "no answer yet is not an error");
             Assert.AreEqual(TournamentPanelState.Offline,  State(new PveStatusResponse { error = "network:x" }, null, fri));
             Assert.AreEqual(TournamentPanelState.Open,     State(Status("Entry"), null, fri));
             Assert.AreEqual(TournamentPanelState.Running,  State(Status("Entry", joined: true), Entry(), fri.AddHours(1)));

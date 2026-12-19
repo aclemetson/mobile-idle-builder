@@ -49,6 +49,7 @@ namespace MobileIdleBuilder
             PlayerPrefs.DeleteKey(SaveManager.BackgroundTimestampKey);
             PlayerPrefs.DeleteKey(AuthSessionPolicy.k_LastOpenedKey);
             PlayerPrefs.DeleteKey(AuthSessionPolicy.k_LastFullAuthKey);
+            PlayerPrefs.DeleteKey(AuthSessionPolicy.k_QuietGoogleDeclinedKey);
             Loc.ForgetChoice();   // the next launch asks for the language again, as a first launch does
 
             if (scheduleCloudWipe)

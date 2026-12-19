@@ -75,7 +75,6 @@ namespace MobileIdleBuilder
         private static readonly Color InRangePreviewColor = new Color(0.35f, 1f, 0.75f);  // bright teal-green — inside a generator's radius during placement
         private static readonly Color EntropySinkFoam    = EntropySinkStructure.Ice; // Maxwell's Demon footprint outline (cool)
         private static readonly Color MoleculeTeal        = new Color(0.2f, 0.8f, 0.8f);   // Molecular Synthesizer base
-        private static readonly Color FabricatorViolet     = new Color(0.6f, 0.4f, 0.95f);  // Component Fabricator base
         private const float LowHoleScale = 0.55f; // holes on a low plinth, which has little face to fill
         /// <summary>
         /// The base colour a building's model is built with, by structure kind (the same values SyncBuildings
@@ -87,7 +86,6 @@ namespace MobileIdleBuilder
                 BuildingStructureKind.MolecularSynthesizer   => MoleculeTeal,
                 BuildingStructureKind.MaterialsForge         => Color.white,   // baked colours; the tint multiplies
                 BuildingStructureKind.ScrewDrill             => Color.white,
-                BuildingStructureKind.ComponentFabricator    => FabricatorViolet,
                 _ when CrystalStructure.Handles(kind)        => CrystalStructure.BodyColor,
                 _ when BioOrganismStructure.Handles(kind)    => BioOrganismStructure.BodyColor,
                 _                                            => DefaultCubeColor,
@@ -288,10 +286,6 @@ namespace MobileIdleBuilder
                     {
                         baseColor = Color.white; // the forge's colours are baked; the tint multiplies them
                     }
-                    else if (styleKind == BuildingStructureKind.ComponentFabricator)
-                    {
-                        baseColor = FabricatorViolet; // violet precision-core base
-                    }
 
                     // PresenceReceiver owns all colour state for this cube; _baseColors remembers the
                     // logical base so power/hover tints restore to it (not white) afterwards.
@@ -429,14 +423,6 @@ namespace MobileIdleBuilder
                             (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
                         cube.transform.localScale = Vector3.one * cs;
                         cube.AddComponent<MaterialsForgeStructure>().Initialize(ent);
-                    }
-                    else if (styleKind == BuildingStructureKind.ComponentFabricator)
-                    {
-                        cube.name = $"ComponentFabricator_{x}_{y}";
-                        cube.transform.localPosition = new Vector3(
-                            (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
-                        cube.transform.localScale = Vector3.one * cs;
-                        cube.AddComponent<ComponentFabricatorStructure>().Initialize(ent);
                     }
 
                     _spawnedCubes[cell] = cube;
