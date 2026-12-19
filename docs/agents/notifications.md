@@ -70,8 +70,8 @@ Ids are stable per kind (`1000 + kind`). Android sends with an explicit id, iOS 
   - Never asks once "Don't ask again" was ticked (`notificationNeverAsk`), or while notifications are already
     on (OS permission granted and the Settings toggle on).
   - Shows about 8 s after the game is playable (`SaveData.tutorial.isActive == false` and `ECSLoadBridge.IsLoaded`,
-    so a new player gets it right after the tutorial), when no dialogue, `ConfirmPrompt` or save-conflict prompt
-    is open. It uses `ConfirmPrompt` with the `NotificationTexts.Prompt*` copy, a neutral button and the
+    so a new player gets it right after the tutorial), when no dialogue, `ConfirmPrompt`, save-conflict prompt
+    or player-name card (`PlayerNamePromptController.IsOpen`) is open. It uses `ConfirmPrompt` with the `NotificationTexts.Prompt*` copy, a neutral button and the
     optional checkbox (`checkboxLabel`, read back from `ConfirmPrompt.CheckboxChecked`).
   - "Notify me" turns the toggle on, then shows the OS prompt, or opens the OS notification settings if the
     OS already denied it.
