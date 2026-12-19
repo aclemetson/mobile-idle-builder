@@ -212,6 +212,7 @@ namespace MobileIdleBuilder
             _rewards?.Init(root, this);
             _idleReturn?.Init(root, this);
             _gameUpdate?.Init(root, this);
+            HudCards.Bind(this);
             _shop?.Initialize(root);
             _settings?.Initialize(root);
             _worlds?.Init(root, this);
@@ -830,6 +831,9 @@ namespace MobileIdleBuilder
 
         /// <summary>Fires when an open inspector closes, however that happened.</summary>
         public event System.Action BuildingInspectorHidden;
+
+        /// <summary>A centred card of this HUD is on screen; ask <see cref="HudCards.AnyOpen"/> instead.</summary>
+        internal bool OwnCardOpen => HudCards.Open(_gameUpdate, _idleReturn, _surgeOffer, _cyclotron);
 
         // Idle-return modal pass-through (delegated to IdleReturnSubController)
         public void ShowIdleReturn(IdleCollectionResult result) => _idleReturn?.Show(result);
