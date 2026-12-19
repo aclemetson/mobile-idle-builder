@@ -7,7 +7,7 @@
 #   UGS_CLI_SERVICE_KEY_ID=... UGS_CLI_SERVICE_SECRET_KEY=... UGS_PROJECT_ID=... \
 #     ./scripts/deploy-cloud-code.sh <environment-id> [--dry-run]
 #
-# Needs: .NET 9 SDK, the UGS CLI (npm i -g ugs) on PATH, python3, zip. The service account needs the
+# Needs: .NET 9 SDK, the UGS CLI on PATH (CI: scripts/ci/install-ugs-cli.sh; locally: npm i -g ugs), python3, zip. The service account needs the
 # "Cloud Code Editor" project role (docs/runbooks/pve-backend-setup.md, "CI deploy").
 #
 # Same build as the Editor's Deployment window: dotnet publish -c Release -r linux-x64, the output zipped into
