@@ -59,7 +59,8 @@ namespace MobileIdleBuilder
     {
         /// <summary><see cref="AuthSessionPolicy"/> decides (account picker on first install, silent otherwise).</summary>
         Policy,
-        /// <summary>Never show UI; fail if no cached Google credential.</summary>
+        /// <summary>No account picker; fail if no earlier Google sign-in. iOS shows nothing; Android may show Google's
+        /// sheet, within <see cref="AuthSessionPolicy.MayTryQuietGoogle"/>.</summary>
         Silent,
         /// <summary>Always show the account picker (Settings "Sign in with Google").</summary>
         Interactive,
