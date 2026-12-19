@@ -16,14 +16,17 @@ namespace MobileIdleBuilder.PlayModeTests
     {
         string _savedLastOpened;
         string _savedLastFullAuth;
+        int _savedDeclined;
 
         [SetUp]
         public void SetUp()
         {
             _savedLastOpened  = PlayerPrefs.GetString(AuthSessionPolicy.k_LastOpenedKey,  "");
             _savedLastFullAuth = PlayerPrefs.GetString(AuthSessionPolicy.k_LastFullAuthKey, "");
+            _savedDeclined = PlayerPrefs.GetInt(AuthSessionPolicy.k_QuietGoogleDeclinedKey, 0);
             PlayerPrefs.DeleteKey(AuthSessionPolicy.k_LastOpenedKey);
             PlayerPrefs.DeleteKey(AuthSessionPolicy.k_LastFullAuthKey);
+            PlayerPrefs.DeleteKey(AuthSessionPolicy.k_QuietGoogleDeclinedKey);
         }
 
         [TearDown]
@@ -31,6 +34,9 @@ namespace MobileIdleBuilder.PlayModeTests
         {
             PlayerPrefs.DeleteKey(AuthSessionPolicy.k_LastOpenedKey);
             PlayerPrefs.DeleteKey(AuthSessionPolicy.k_LastFullAuthKey);
+            PlayerPrefs.DeleteKey(AuthSessionPolicy.k_QuietGoogleDeclinedKey);
+            if (_savedDeclined != 0)
+                PlayerPrefs.SetInt(AuthSessionPolicy.k_QuietGoogleDeclinedKey, _savedDeclined);
 
             if (!string.IsNullOrEmpty(_savedLastOpened))
                 PlayerPrefs.SetString(AuthSessionPolicy.k_LastOpenedKey, _savedLastOpened);
@@ -129,6 +135,28 @@ namespace MobileIdleBuilder.PlayModeTests
             Assert.IsNotEmpty(raw);
             var parsed = DateTime.Parse(raw, null, DateTimeStyles.RoundtripKind);
             Assert.That((DateTime.UtcNow - parsed).TotalSeconds, Is.LessThan(5));
+        }
+
+        // ── Quiet Google retry at launch (Android may show a sheet) ──────────
+
+        [Test]
+        public void QuietGoogle_NeverForAPlayerWhoOnlyPlayedAsGuest()
+        {
+            SetLastOpened(DateTime.UtcNow);
+            Assert.IsFalse(AuthSessionPolicy.MayTryQuietGoogle());
+        }
+
+        [Test]
+        public void QuietGoogle_StopsOnceDeclined_UntilTheNextFullSignIn()
+        {
+            AuthSessionPolicy.RecordFullAuth();
+            Assert.IsTrue(AuthSessionPolicy.MayTryQuietGoogle());
+
+            AuthSessionPolicy.RecordQuietGoogleDeclined();
+            Assert.IsFalse(AuthSessionPolicy.MayTryQuietGoogle());
+
+            AuthSessionPolicy.RecordFullAuth();
+            Assert.IsTrue(AuthSessionPolicy.MayTryQuietGoogle());
         }
 
         // ── Helpers ───────────────────────────────────────────────────────────

@@ -1,21 +1,20 @@
-#if UNITY_ANDROID && !UNITY_EDITOR || UNITY_IOS && !UNITY_EDITOR
+#if UNITY_IOS && !UNITY_EDITOR
 using System;
 using System.Threading.Tasks;
 using Google;
 using MobileIdleBuilder;
 using UnityEngine;
 
+/// <summary>Google sign-in on iOS. Android uses Credential Manager (GoogleCredentialManagerBridge): Google removed the
+/// Android API this plugin is built on.</summary>
 public static class GoogleSignInBridge
 {
-    // Replace with your Web application client ID from Google Cloud Console
-    const string k_WebClientId = "835677862122-lo96buj4knugl0fh4tpeub9arvtcdh1n.apps.googleusercontent.com";
-
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Register()
     {
         GoogleSignIn.Configuration = new GoogleSignInConfiguration
         {
-            WebClientId    = k_WebClientId,
+            WebClientId    = GoogleClient.WebClientId,
             RequestIdToken = true,
             RequestEmail   = true,   // shown in Settings so both devices can be checked against each other
             UseGameSignIn  = false
@@ -64,12 +63,11 @@ public static class GoogleSignInBridge
     }
 
     // SignInException carries only a status code; give it a message Settings can show, and log it
-    // so logcat has it too.
+    // so the device log has it too.
     static Exception Readable(Exception ex)
     {
         if (!(ex is GoogleSignIn.SignInException sie)) return ex;
-        string text = GoogleSignInErrors.Describe((int)sie.Status, sie.Status.ToString(),
-                                                  Application.platform == RuntimePlatform.Android);
+        string text = GoogleSignInErrors.DescribeIos((int)sie.Status, sie.Status.ToString());
         Debug.LogWarning($"[GoogleSignInBridge] Sign-in failed: {text}");
         return new Exception(text, ex);
     }

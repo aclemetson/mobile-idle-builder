@@ -5,12 +5,12 @@ apply from: '../shared/common.gradle'
 
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
-    implementation 'com.google.android.gms:play-services-auth:20.7.0'
 // Android Resolver Dependencies Start
+    implementation 'androidx.credentials:credentials:1.6.0' // Assets/GoogleSignIn/Editor/GoogleSignInDependencies.xml:7
+    implementation 'androidx.credentials:credentials-play-services-auth:1.6.0' // Assets/GoogleSignIn/Editor/GoogleSignInDependencies.xml:8
     implementation 'com.google.android.gms:play-services-ads-identifier:18.1.0' // Assets/LevelPlay/Editor/IronSourceSDKDependencies.xml:12
-    implementation 'com.google.android.gms:play-services-auth:16+' // Assets/GoogleSignIn/Editor/GoogleSignInDependencies.xml:10
+    implementation 'com.google.android.libraries.identity.googleid:googleid:1.2.1' // Assets/GoogleSignIn/Editor/GoogleSignInDependencies.xml:9
     implementation 'com.google.firebase:firebase-messaging-ktx:22.0.0' // Assets/Push Notifications/Editor/Android/PushSDKDependencies.xml:9
-    implementation 'com.google.signin:google-signin-support:1.0.4' // Assets/GoogleSignIn/Editor/GoogleSignInSupportDependencies.xml:9
     implementation 'com.unity3d.ads-mediation:mediation-sdk:9.8.0' // Assets/LevelPlay/Editor/IronSourceSDKDependencies.xml:5
     implementation 'com.unity3d.ads-mediation:unityads-adapter:5.17.0' // Assets/LevelPlay/Editor/ISUnityAdsAdapterDependencies.xml:5
 // Android Resolver Dependencies End

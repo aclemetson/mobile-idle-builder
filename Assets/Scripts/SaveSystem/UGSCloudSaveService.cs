@@ -47,9 +47,15 @@ namespace MobileIdleBuilder
         bool _hasApple;
         string _env;
 
-        // Set by GoogleSignInBridge on Android / iOS devices before InitializeAsync is called.
+        // Set by GoogleCredentialManagerBridge (Android) / GoogleSignInBridge (iOS) before InitializeAsync is called.
         // Null = fall back to anonymous sign-in (Editor, unsupported platforms).
         public static Func<GoogleAuthMode, Task<GoogleCredential>> GoogleAuthProvider;
+
+        /// <summary>Android: makes Google forget which account this game used, so it asks again (set by the bridge).</summary>
+        public static Action GoogleClearState;
+
+        /// <summary>Android: the launch retry can show Google's sheet, so it waits for <see cref="AuthSessionPolicy.MayTryQuietGoogle"/>.</summary>
+        public static bool QuietGoogleMayShowUi;
 
         // Set by AppleSignInBridge on iOS devices. Null = Sign in with Apple is not offered.
         public static Func<Task<AppleCredential>> AppleAuthProvider;
@@ -167,7 +173,8 @@ namespace MobileIdleBuilder
                     // A device that fell back to guest once used to stay a guest forever, with its own
                     // save. Keep trying a silent Google sign-in (no UI) so it rejoins the Google account.
                     // A player signed in with Apple already has a cross-device account: leave it alone.
-                    if (!_hasGoogle && !_hasApple && GoogleAuthProvider != null)
+                    if (!_hasGoogle && !_hasApple && GoogleAuthProvider != null
+                        && (!QuietGoogleMayShowUi || AuthSessionPolicy.MayTryQuietGoogle()))
                     {
                         var outcome = await SignInWithGoogleAsync(GoogleAuthMode.Silent);
                         GameLogger.Info($"[UGSCloudSave] Guest session; silent Google sign-in: {outcome}" +
@@ -522,6 +529,8 @@ namespace MobileIdleBuilder
             PlayerPrefs.Save();
             if (auth.IsSignedIn) auth.SignOut(true);
             if (auth.SessionTokenExists) auth.ClearSessionToken();   // never resume the deleted player
+            try { GoogleClearState?.Invoke(); }
+            catch (Exception ex) { GameLogger.Warning($"[UGSCloudSave] Clearing the Google choice failed: {ex.Message}"); }
         }
 
         public async Task<bool> StartNewGuestAsync()

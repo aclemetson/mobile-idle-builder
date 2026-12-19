@@ -7,5 +7,6 @@
   (engineering.enabled, for one).
   HTML comments like this one are stripped. See scripts/whats_new.py.
 -->
-- The menu button has its three lines back, and other missing symbols show again: the arrows on buttons, the hourglass on timers and the pictures in pop-up messages.
-- Belt Filters research now costs 400K instead of 1.6M.
+- Android: signing in with Google uses Google's newer sign-in window. Your account and save stay the same.
+- Pop-ups at launch now come one at a time.
+- Tidier shop, achievements and tournament screens.
