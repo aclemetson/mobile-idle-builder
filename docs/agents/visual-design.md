@@ -123,7 +123,7 @@ renders wash the glow colours out). Store copies: `docs/store/` (see `docs/store
 
 Entropy, Higgs Bosons (the prestige currency), crystals and power are single-colour glyphs in a small custom font, so they work inside any text string and take the label's colour. Entropy is Maxwell's Demon's chamber, Higgs Bosons the Higgs potential (the "Mexican hat") with the ball balanced on its hump, crystals a cut gem, power a bolt in a ring. Higgs Bosons keep the U+2726 (✦) code point the prestige star had, so strings and saves didn't change; the Prestige Shop's menu icon (`GlyphIcon.DrawUpgrades`) draws the same hat. A ball sitting in a trough merged with the rim below 24px, which is why it sits on the hump.
 
-To change a shape, edit `ICONS` in `scripts/currency_icons/build_font.py` (24x24 grid, y down; `solid()` / `hole()` set the winding), run it (needs `pip install fonttools`), then run **MobileIdleBuilder > Build Currency Icon Font**. That bakes a static SDF asset, `Assets/Fonts/CurrencyIcons SDF.asset`, and wires it into `gamePanelSettings`. A new symbol must be one the default font lacks (check `FontAsset.HasCharacter`), or it never reaches the fallback. Check the result at 13px in the running game.
+To change a shape, edit `ICONS` in `scripts/currency_icons/build_font.py` (24x24 grid, y down; `solid()` / `hole()` set the winding), run it (needs `pip install fonttools`), then run **MobileIdleBuilder > Build Currency Icon Font**. That bakes a static SDF asset, `Assets/Fonts/CurrencyIcons SDF.asset`, and wires it into `gamePanelSettings`. A symbol for HUD text that isn't a currency goes at the end of `ICONS` and in `CurrencyIconFontBuilder.HudSymbols` (emoji work too: the font stores them under a 16-bit code and the builder registers the real one). The menu command also rewrites `CurrencyIcons TMP SDF.asset` (the popups); commit that only when a currency symbol changed. A new symbol must be one the default font lacks (check `FontAsset.HasCharacter`), or it never reaches the fallback. Check the result at 13px in the running game.
 
 ## Floating popups (world text)
 
@@ -356,7 +356,8 @@ two floating dishes either side, hot (orange, fast particles) and cold (blue, sl
   is the footprint sigil + ground glow, so it keeps the hover/power tint (`_BaseColor` = `EntropySinkStructure.Ice`,
   `BuildingVisualizer.EntropySinkFoam`). Geometry is authored in cells and divided by 3 (the host is scaled to the
   footprint, one local unit spans it).
-- **Feeds (belts flow in seamlessly; `SinkFeeds`, shared with the Calorimeter):** every input port a belt delivers into gets a ribbon. Polled every 0.5 s:
+- **Feeds (belts flow in seamlessly; `SinkFeeds`, shared with the Calorimeter):** every input port a belt delivers into gets a ribbon. Checked every 0.5 s, but
+  the belts are read again only when `ConveyorVisualizer.BeltsVersion` changed, or after `IdleChecks` = 10 checks (5 s) without a change (`SinkFeeds.CheckDue`):
   `FedMask` reads the belt in the feed cell and shows the feed only for a tail drawn exiting into that port
   (`FeedShows` + `ConveyorVisualizer.DrawnExit`, the rule ConveyorSystem delivers by; #814), so a belt that only runs
   past the Demon draws none. The ribbon is drawn with the belt's own material (`ConveyorVisualizer.GetFlowMaterial()`, passed

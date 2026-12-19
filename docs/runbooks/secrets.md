@@ -29,9 +29,10 @@ without touching shipped builds.
 
 | Secret | What it is | Read by | Blast radius if leaked | Rotates |
 |---|---|---|---|---|
-| `UGS_PROJECT_SERVICE_KEY_ID` / `UGS_PROJECT_SERVICE_KEY_SECRET` | key of `ci-project` (project role **Remote Config Admin**) | `release-internal` (upload job), `release-qa` (upload job), `release-ios` (release job), `publish-gamedata`, `dev-broadcast`, `dev-wipe`, `prod-publish-version`, `ugs-key-check` | **High**: edit Remote Config in **every** environment, production included (maintenance mode, kill-switches, game data overrides). Remote Config has no environment roles, so this can't be narrowed. Only GitHub-hosted jobs get it | Yes: procedure A |
+| `UGS_PROJECT_SERVICE_KEY_ID` / `UGS_PROJECT_SERVICE_KEY_SECRET` | key of `ci-project` (project role **Remote Config Admin**) | `release-internal` (upload job), `release-qa` (upload job), `release-ios` (release job), `publish-gamedata`, `gamedata-drift`, `dev-broadcast`, `dev-wipe`, `prod-publish-version`, `ugs-key-check` | **High**: edit Remote Config in **every** environment, production included (maintenance mode, kill-switches, game data overrides). Remote Config has no environment roles, so this can't be narrowed. Only GitHub-hosted jobs get it | Yes: procedure A |
 | `UGS_DEV_SERVICE_KEY_ID` / `UGS_DEV_SERVICE_KEY_SECRET` | key of `ci-development` (environment role **Cloud Code Editor** on development; project role **Unity Environment Viewer**, read-only, because `ugs deploy` lists environments) | `release-internal` (cloud-code job), `ugs-key-check` | **Low**: change the development PvE module (internal testers). Refused in production | Yes: procedure A |
 | `UGS_SYMBOLS_SERVICE_KEY_ID` / `UGS_SYMBOLS_SERVICE_KEY_SECRET` | key of `ci-symbols` (project role **Observability Symbols Uploader** only) | `release-internal`, `prod-release`, `release-qa` (build jobs, **self-hosted runner**), `ugs-key-check` | **Low**: upload junk debug symbols | Yes: procedure A |
+| `UGS_CCD_SERVICE_KEY_ID` / `UGS_CCD_SERVICE_KEY_SECRET` | key of `ci-ccd` (**organization** role Cloud Content Delivery API Public Editor) | `publish-gamedata`, `ugs-key-check` | **High**: write the game data buckets in **every** environment, production included | Yes: procedure A |
 | `UGS_PROJECT_ID`, `UGS_ENV_ID_DEVELOPMENT`, `UGS_ENV_ID_PRODUCTION` | UGS identifiers (`UGS_ENV_ID_PRODUCTION` belongs in the `production` environment, below) | the same workflows | None alone: identifiers, not credentials | n/a |
 | `UGS_ENV_ID_QA`, `UGS_QA_SERVICE_KEY_ID`, `UGS_QA_SERVICE_KEY_SECRET` (f6) | the `qa` environment id and the `ci-qa` service account (Cloud Code Editor in `qa` only) | id: Release QA, Release iOS (`variant=qa`), Publish Game Data / Dev Broadcast with `environment=qa` (all write qa Remote Config with `ci-project`); key: Release QA's Cloud Code deploy, and UGS Key Check (read only) | the key: deploy Cloud Code in `qa` only | Yes: procedure A (`ci-qa`) |
 | `GOOGLE_PLAY_JSON_KEY` | Google Play service account JSON (Release manager) | `pr-tests` (version-code guard), `release-internal`, `prod-release`, `release-qa` (upload), `play-store-listing` | **High**: upload and roll out builds to any Play track, change store listing | Yes: new JSON key on the same service account, swap, delete the old key |
@@ -158,8 +159,8 @@ Log each rotation in the table at the bottom so the next one is easy to date.
 
 **UGS keys are reminded automatically.** The **Secret Rotation Reminder** workflow (Mondays, and by hand) opens a
 `ci`-labelled issue "Rotate UGS key: <account>" 14 days before a UGS key is due. The due date comes from the
-repository variables `UGS_ROTATED_CI_PROJECT`, `UGS_ROTATED_CI_DEVELOPMENT`, `UGS_ROTATED_CI_SYMBOLS` and
-`UGS_ROTATED_CI_QA` (yyyy-MM-dd), which `scripts/rotate-ugs-key.ps1` sets; an account without a date counts as due.
+repository variables `UGS_ROTATED_CI_PROJECT`, `UGS_ROTATED_CI_DEVELOPMENT`, `UGS_ROTATED_CI_SYMBOLS`,
+`UGS_ROTATED_CI_QA` and `UGS_ROTATED_CI_CCD` (yyyy-MM-dd), which `scripts/rotate-ugs-key.ps1` sets; an account without a date counts as due.
 The workflow runs on a schedule only from `main`. The other secrets in the schedule have no reminder yet.
 
 ### A. UGS service account keys (`ci-project`, `ci-development`, `ci-symbols`, `ci-qa`, `ci-ccd`)

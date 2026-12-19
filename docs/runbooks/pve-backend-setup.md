@@ -82,7 +82,8 @@ Logs. Kept 7 days. A new function returns `Done(ctx, response)` instead of seria
 matches the newest internal APK. Job `cloud-code` (ubuntu) runs `scripts/deploy-cloud-code.sh`: module tests, then
 `dotnet publish -c Release -r linux-x64`, zipped into `PveModule.ccm`, then `ugs deploy` with the UGS
 service account `ci-development` (`UGS_DEV_SERVICE_KEY_ID` / `..._SECRET`), to the environment **named**
-`development`. The `.ccm` and the CLI's JSON result are kept as the run's `pve-module-<n>` artifact.
+`development`. The job installs the CLI with `scripts/ci/install-ugs-cli.sh` (pinned version and hash; see
+`ci-setup.md`, "The UGS CLI in CI"). The `.ccm` and the CLI's JSON result are kept as the run's `pve-module-<n>` artifact.
 A failed deploy fails that job only; the Play upload still goes out.
 
 One-time setup: `ci-development` needs **Cloud Code Editor** as an *environment* role on development, plus the

@@ -1927,7 +1927,7 @@
       "branch": "Engineering",
       "prerequisites": ["mid_elements"],
       "depth_in_tree": 8,
-      "cost_base_currency": 1600000,
+      "cost_base_currency": 400000,
       "cost_prestige_currency": 0,
       "duration_seconds": 900,
       "unlocks_items": [],

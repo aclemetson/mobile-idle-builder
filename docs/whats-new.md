@@ -7,8 +7,5 @@
   (engineering.enabled, for one).
   HTML comments like this one are stripped. See scripts/whats_new.py.
 -->
-- Settings > Graphics now makes a real difference: choose Low or Medium if your phone gets warm or slow.
-- Chemistry streams now flow right into the Calorimeter's fire.
-- Offline pay and research times are right in every phone region.
-- The prestige button now shows exactly what you will get.
-- The Deuterium Extractor has its own picture in the build menu.
+- The menu button has its three lines back, and other missing symbols show again: the arrows on buttons, the hourglass on timers and the pictures in pop-up messages.
+- Belt Filters research now costs 400K instead of 1.6M.

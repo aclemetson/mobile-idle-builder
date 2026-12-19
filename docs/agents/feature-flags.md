@@ -14,7 +14,7 @@ rollout. Backed by **Unity Remote Config** (UGS) — the same ecosystem as Auth/
 - **Resolution order (every read):** remote (fetched this session) > on-disk cache (last known values) >
   compile-time default in `FeatureFlags`. Defaults are chosen so a total fetch failure leaves the game in
   its current shipped state.
-- **Cache:** `feature_flags.json` in `LocalSaveService.SaveDirectory` (`FeatureFlagService.cs:65`; `persistentDataPath` unless a test overrides it). Loaded synchronously in
+- **Cache:** `feature_flags.json` in `LocalSaveService.SaveDirectory` (`FeatureFlagService.cs`; `persistentDataPath` unless a test overrides it). Loaded synchronously in
   `FeatureFlagService.Awake`, so reads are correct from the previous session *before* the network fetch
   finishes. `FetchAsync` overlays fresh remote values and rewrites the cache.
 - **Environment:** inherited from the existing UGS init in `UGSCloudSaveService.InitializeAsync`
