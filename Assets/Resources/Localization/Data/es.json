@@ -1411,6 +1411,7 @@
     {"key": "ui.0_h_ago", "text": "hace {0} h", "src": "{0} h ago"},
     {"key": "ui.0_day_ago_days_ago", "text": "{0|hace # día|hace # días}", "src": "{0|# day ago|# days ago}"},
     {"key": "ui.couldn_t_sign_in_with_0_try_again_or_pla", "text": "No se pudo iniciar sesión con {0}. Inténtalo de nuevo o juega como invitado.", "src": "Couldn't sign in with {0}. Try again, or play as a guest."},
+    {"key": "ui.this_game_can_no_longer_use_your_apple_a", "text": "Este juego ya no puede usar tu cuenta de Apple. Vuelve a iniciar sesión con Apple para recuperar tu progreso.", "src": "This game can no longer use your Apple account. Sign in with Apple again to get your progress back."},
     {"key": "ui.signing_in", "text": "Iniciando sesión...", "src": "Signing in..."},
     {"key": "ui.google_sign_in_is_not_available_on_this_", "text": "El inicio de sesión con Google no está disponible en esta plataforma.", "src": "Google sign-in is not available on this platform."},
     {"key": "ui.not_connected", "text": "Sin conexión.", "src": "Not connected."},
