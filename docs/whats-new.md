@@ -7,6 +7,5 @@
   (engineering.enabled, for one).
   HTML comments like this one are stripped. See scripts/whats_new.py.
 -->
-- Android: signing in with Google uses Google's newer sign-in window. Your account and save stay the same.
-- Pop-ups at launch now come one at a time.
-- Tidier shop, achievements and tournament screens.
+- Fixed: signing in on the first screen could add stray Physics fields to another world. Any already there are removed.
+- iPhone and iPad: Sign in with Apple is more secure. Your account and save stay the same.

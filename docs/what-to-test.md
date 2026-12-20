@@ -5,7 +5,6 @@
   under 450 characters: Google Play allows 500 with the build line, and the rest is cut. Never name features that are
   switched off on phones. Blank = the player notes (docs/whats-new.md) are sent instead. See scripts/whats_new.py.
 -->
-- Android: update over the old version. You should still be signed in with the same save.
-- Android: as a guest, Settings > Sign in with Google. Close Google's window once (you stay a guest), then sign in and check your save.
-- Pop-ups at launch should come one at a time, never on top of each other.
-- Tournament, shop and achievements: look for cut-off text or buttons that are hard to tap.
+- iPhone/iPad: Sign in with Apple and Sign in with Google should both work as before, with the same save.
+- iPhone/iPad: in iOS Settings, stop using Apple Account with this game, then reopen it. It should ask you to sign in; Apple brings your save back.
+- Android: save in the cloud, clear storage, then Sign in with Google on the first screen. Your save loads with only its own fields (no stray quark fields in Biology).
