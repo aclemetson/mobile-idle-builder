@@ -574,6 +574,7 @@
                 <ui:Button name="btn-player-name" text="Choose a player name" class="drawer-nav-btn" />
                 <ui:Button name="btn-apple-sign-in" text="" class="drawer-nav-btn sign-in-btn apple-sign-in-btn hidden" />
                 <ui:Button name="btn-google-sign-in" text="" class="drawer-nav-btn sign-in-btn google-sign-in-btn hidden" />
+                <ui:Button name="btn-sign-out" text="Sign out" class="drawer-nav-btn hidden" />
                 <ui:Button name="btn-delete-account" text="Delete account" class="drawer-nav-btn drawer-nav-btn--danger" />
                 <ui:Label text="REDEEM CODE" class="drawer-section-title" />
                 <ui:Label name="redeem-note" text="" class="settings-account hidden" />

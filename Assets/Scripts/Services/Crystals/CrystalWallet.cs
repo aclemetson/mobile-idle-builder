@@ -271,6 +271,9 @@ namespace MobileIdleBuilder
         /// <summary>Test seam: the save to read and cache into, instead of SaveManager's.</summary>
         internal static SaveData SaveOverrideForTests;
 
+        /// <summary>The player signed out: the next player's balance has to be read before anything is spent or granted.</summary>
+        public static void ResetForNewAccount() => HasServerBalance = false;
+
         /// <summary>Test seam.</summary>
         internal static void ResetForTests()
         {

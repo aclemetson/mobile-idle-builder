@@ -232,6 +232,17 @@ namespace MobileIdleBuilder
             }
         }
 
+        /// <summary>Signing out: the next player's events must not carry this player's id. StartIfEnabled starts again.</summary>
+        public void StopForSignOut()
+        {
+            if (!_collecting) return;
+            _sink.StopCollection();
+            _studioSink?.StopCollection();
+            _collecting = false;
+            StopSnapshotLoop();
+            GameLogger.Info("[Telemetry] Collection stopped: the player signed out.");
+        }
+
         /// <summary>Test seam: what the service does when the privacy choice changes.</summary>
         internal void NotifyConsentChangedForTests() => OnConsentChanged();
 

@@ -8,6 +8,14 @@ namespace MobileIdleBuilder.Tests
     [TestFixture]
     public class AppleSignInChecksTests
     {
+        [TestCase(CloudAccountKind.Google, false, true)]
+        [TestCase(CloudAccountKind.Apple,  false, true)]
+        [TestCase(CloudAccountKind.Guest,  false, false)]
+        [TestCase(CloudAccountKind.None,   false, false)]
+        [TestCase(CloudAccountKind.Apple,  true,  false)]
+        public void SignOut_IsOfferedOnlyWhenTheSaveCanComeBack(CloudAccountKind kind, bool suspended, bool offered) =>
+            Assert.AreEqual(offered, HUDSettingsSubController.CanSignOut(kind, suspended));
+
         static string Token(string claimsJson)
         {
             string Part(string s) => Convert.ToBase64String(Encoding.UTF8.GetBytes(s)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
