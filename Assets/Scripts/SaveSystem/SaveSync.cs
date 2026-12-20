@@ -92,6 +92,8 @@ namespace MobileIdleBuilder
     /// </summary>
     public struct AppleCredential
     {
+        /// <summary>Apple's stable id for this person in our apps; what the launch check asks Apple about.</summary>
+        public string UserId;
         public string IdToken;
         public string AuthorizationCode;
         public string Email;
