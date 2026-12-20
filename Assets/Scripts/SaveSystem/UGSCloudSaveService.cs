@@ -54,7 +54,7 @@ namespace MobileIdleBuilder
         // Null = fall back to anonymous sign-in (Editor, unsupported platforms).
         public static Func<GoogleAuthMode, Task<GoogleCredential>> GoogleAuthProvider;
 
-        /// <summary>Android: makes Google forget which account this game used, so it asks again (set by the bridge).</summary>
+        /// <summary>Makes Google forget which account this game used, so it asks again (set by both bridges).</summary>
         public static Action GoogleClearState;
 
         /// <summary>Android: the launch retry can show Google's sheet, so it waits for <see cref="AuthSessionPolicy.MayTryQuietGoogle"/>.</summary>
@@ -381,6 +381,9 @@ namespace MobileIdleBuilder
                         _hasGoogle = choice == FirstSignInChoice.Google || HasIdentity(info, k_GoogleProvider);
                         _hasApple  = choice == FirstSignInChoice.Apple  || HasIdentity(info, k_AppleProvider);
                         LastSignInError = null;
+                        // A save on this device that was never synced (played offline before signing in) is not this
+                        // account's: the player is asked, instead of the newer stamp winning over the real save.
+                        AccountSwitched = !SaveSync.LoadMarker().IsSet;
                         GameLogger.Info($"[UGSCloudSave] First sign-in with {choice}: player {auth.PlayerId}.");
                         return;
                     }
@@ -623,6 +626,35 @@ namespace MobileIdleBuilder
                 GameLogger.Warning($"[UGSCloudSave] Guest sign-in after account deletion failed: {ex.Message}");
                 return false;
             }
+        }
+
+        public void SignOut()
+        {
+            var auth = AuthenticationService.Instance;
+            GameLogger.Info($"[UGSCloudSave] Signing out player {auth.PlayerId} ({AccountKind}).");
+            if (auth.IsSignedIn) auth.SignOut(true);
+            if (auth.SessionTokenExists) auth.ClearSessionToken();   // the next launch must not resume this player
+
+            _initialized = false;   // InitializeAsync runs again and asks with the sign-in window
+            _initFailed  = false;
+            _hasGoogle = false;
+            _hasApple  = false;
+#if UNITY_EDITOR
+            _editorAccount = false;
+#endif
+            AccountSwitched = false;
+            LastFetchFailed = false;
+            LastSignInError = null;
+            PlayerPrefs.DeleteKey(k_GoogleEmailKey);
+            PlayerPrefs.DeleteKey(k_AppleEmailKey);
+            PlayerPrefs.DeleteKey(k_AppleUserKey);
+            // Both would skip the sign-in window: the first goes straight to guest, the second signs in silently.
+            PlayerPrefs.DeleteKey(k_GoogleAutoLinkOffKey);
+            PlayerPrefs.DeleteKey(AuthSessionPolicy.k_LastFullAuthKey);
+            PlayerPrefs.Save();
+            // Without this a player who picks guest next would be signed back in to Google on the next launch.
+            try { GoogleClearState?.Invoke(); }
+            catch (Exception ex) { GameLogger.Warning($"[UGSCloudSave] Clearing the Google choice failed: {ex.Message}"); }
         }
 
         /// <summary>

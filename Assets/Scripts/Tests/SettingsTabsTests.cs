@@ -37,6 +37,7 @@ namespace MobileIdleBuilder.Tests
         [TestCase("accessibility", "toggle-color-blind")]
         [TestCase("accessibility", "settings-text-speed-sample")]
         [TestCase("account", "btn-delete-account")]
+        [TestCase("account", "btn-sign-out")]
         [TestCase("account", "redeem-input")]
         [TestCase("account", "toggle-analytics")]
         [TestCase("account", "btn-privacy-policy")]

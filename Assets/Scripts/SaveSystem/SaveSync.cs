@@ -136,6 +136,9 @@ namespace MobileIdleBuilder
         /// <summary>PlayerPrefs key: "playerId|cloudStamp|localContentHash" of the last cloud exchange.</summary>
         public const string MarkerKey = "cloud_sync_marker";
 
+        /// <summary>Marker player written when an account's cloud save could not be read: matches nobody, so the next launch asks.</summary>
+        internal const string UnreadPlayer = "unread";
+
         public struct Marker
         {
             public string PlayerId;

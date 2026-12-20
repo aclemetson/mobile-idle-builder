@@ -7,5 +7,4 @@
   (engineering.enabled, for one).
   HTML comments like this one are stripped. See scripts/whats_new.py.
 -->
-- Fixed: signing in on the first screen could add stray Physics fields to another world. Any already there are removed.
-- iPhone and iPad: Sign in with Apple is more secure. Your account and save stay the same.
+- New: Sign out in Settings > Account. Your progress is saved to your account first, so signing in again brings it back.
