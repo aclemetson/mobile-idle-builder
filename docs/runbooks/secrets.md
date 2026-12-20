@@ -121,6 +121,7 @@ machine and who can read secrets.
 | `pull_request_target` / `workflow_run` | not used |
 | Default `GITHUB_TOKEN` | read-only; every workflow sets `permissions:` explicitly |
 | Third-party actions | all pinned to commit SHAs; Dependabot updates the pins monthly |
+| Play API client (runs next to `GOOGLE_PLAY_JSON_KEY`) | pinned with hashes in `scripts/ci/play-api/requirements.txt`; edit `requirements.in` and run the command at the top of the `.txt` to update |
 | Script injection | no untrusted event text (issue/PR titles, bodies, branch names) in `run:` steps; `workflow_dispatch` inputs are typed or passed through `env:` |
 | Keystore on the runner | written to `secrets\user.keystore` for the build, removed in an `if: always()` step |
 | Build log artifact | cleaned by `scripts/ci/scrub-build-log.ps1` before upload. Until 2026-12-12 a **failed** Gradle build put every environment variable in it, including the keystore passwords and unrelated passwords set on server-windows (GitHub masks step output, not artifacts). It still shows the Windows user name and runner paths (low risk) |
@@ -133,7 +134,8 @@ machine and who can read secrets.
 internal-build AAB and its symbols. The source is public, so this exposes unreleased builds rather than secrets.
 Since 2026-11-26 the internal AAB is kept **3 days** (was 30): long enough to re-run a failed upload, and Play Console
 keeps every uploaded bundle anyway. Symbols stay 90 days because crash reports need them; they hold no secrets.
-`prod-release` and `release-ios` artifacts are unchanged (production builds are public once released).
+Since 2026-12-20 `prod-release` also keeps its AAB 3 days, and its GitHub Release holds only the tag and notes:
+production builds go to a testing track first, so an attached bundle would be public before launch.
 
 **Where the real risk sits.** Every secret is repository-wide, and only the owner can push, so the attack paths are
 the owner's accounts (GitHub, Unity, Google, Apple, Discord) and a compromised dependency. Strong passwords and 2FA

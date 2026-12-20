@@ -261,7 +261,7 @@ jobs:
           python scripts/ci/check_tester_notes.py "origin/$BASE_REF"
 
       - name: Install Google Play API client
-        run: pip install --quiet google-api-python-client google-auth
+        run: python -m pip install --quiet --require-hashes -r scripts/ci/play-api/requirements.txt
 
       - name: Check version code is new and increasing
         env:

@@ -11,7 +11,9 @@
 
   <!-- iOS Cocoapod dependencies can be specified by each iosPod element. -->
   <iosPods>
-    <iosPod name="GoogleSignIn" version=">= 4.0.2" bitcodeEnabled="false"
+    <!-- Pinned: no Podfile.lock is committed, so an open range takes the newest major on every build, and
+         majors have broken GoogleSignIn.mm before. 10.1.0 is what 0.8.25 shipped with; bump on purpose. -->
+    <iosPod name="GoogleSignIn" version="10.1.0" bitcodeEnabled="false"
         minTargetSdk="6.0">
     </iosPod>
   </iosPods>
