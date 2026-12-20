@@ -439,6 +439,22 @@ namespace MobileIdleBuilder.Dev
             // ── crew world workers and payroll (C2c) ─────────────────────────
             CrewDevCommands.Register(_registry);
 
+            // ── performance readout (#958 items 2 and 5: measure on a phone) ──
+            _registry.Register("perf", "Show the performance readout (frame, script and main-thread ms, GC, building animations, inspector)",
+                _ => { PerfReadout.Show(); return "Readout on. 'perf uncap' lifts the frame cap, 'perf anim off' pauses building animations, 'perf off' hides it."; });
+            _registry.Register("perf off", "Hide the performance readout (restores the frame cap and building animations)",
+                _ => { PerfReadout.Hide(); return "Readout off."; });
+            _registry.Register("perf uncap", "Lift the frame-rate cap while measuring (restored by 'perf cap' or 'perf off')",
+                _ => { PerfReadout.Show(); PerfReadout.Uncap(true); return "Frame cap lifted (120 fps target, vsync off)."; });
+            _registry.Register("perf cap", "Restore the frame-rate cap",
+                _ => { PerfReadout.Uncap(false); return "Frame cap restored."; });
+            _registry.Register("perf copy", "Copy the readout and the device details to the clipboard (paste them into chat or a bug report)",
+                _ => { string r = PerfReadout.Report(); GUIUtility.systemCopyBuffer = r; return "Copied:\n" + r; });
+            _registry.Register("perf anim <on|off>", "Switch every building's animation script on or off, to measure what they cost (#958 item 2)",
+                a => a[0] == "on" || a[0] == "off"
+                    ? $"{PerfReadout.SetAnimations(a[0] == "on")} building scripts switched {a[0]}." + (PerfReadout.Visible ? "" : " Type 'perf' to see the readout.")
+                    : "Error: use 'perf anim on' or 'perf anim off'.");
+
             // ── local notifications (docs/runbooks/notifications-device-testing.md) ──
             _registry.Register("notif status", "Notification flag / toggle / OS permission / active state",
                 _ => NotificationService.Instance?.DevStatus() ?? "Error: NotificationService not running.");
