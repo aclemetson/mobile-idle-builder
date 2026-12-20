@@ -65,9 +65,11 @@ namespace MobileIdleBuilder
         private Button _btnGoogleSignIn;
         private Button _btnAppleSignIn;
         private Button _btnPlayerName;
+        private Button _btnSignOut;
         private Button _btnDeleteAccount;
         private bool   _deleting;
         private bool   _signingIn;
+        private bool   _signingOut;
         private string _accountStatus;   // result of the last Settings sign-in, shown under the account
 
         // Redeem Code (#569)
@@ -123,6 +125,7 @@ namespace MobileIdleBuilder
             if (_btnGoogleSignIn     != null) _btnGoogleSignIn.clicked         -= OnGoogleSignIn;
             if (_btnAppleSignIn      != null) _btnAppleSignIn.clicked          -= OnAppleSignIn;
             if (_btnPlayerName       != null) _btnPlayerName.clicked           -= OnPlayerName;
+            if (_btnSignOut          != null) _btnSignOut.clicked              -= OnSignOut;
             if (_btnDeleteAccount    != null) _btnDeleteAccount.clicked        -= OnDeleteAccount;
             if (_btnRedeem           != null) _btnRedeem.clicked               -= OnRedeem;
             PlayerNameService.OnNameChanged -= OnNameChanged;
@@ -186,6 +189,7 @@ namespace MobileIdleBuilder
             SignInButtonStyle.Apply(_btnGoogleSignIn, AccountProvider.Google);
             SignInButtonStyle.Apply(_btnAppleSignIn, AccountProvider.Apple);
             _btnPlayerName        = root.Q<Button>("btn-player-name");
+            _btnSignOut           = root.Q<Button>("btn-sign-out");
             _btnDeleteAccount     = root.Q<Button>("btn-delete-account");
             _redeemNote           = root.Q<Label>("redeem-note");
             _redeemRow            = root.Q<VisualElement>("redeem-row");
@@ -276,6 +280,7 @@ namespace MobileIdleBuilder
             if (_btnGoogleSignIn     != null) _btnGoogleSignIn.clicked         += OnGoogleSignIn;
             if (_btnAppleSignIn      != null) _btnAppleSignIn.clicked          += OnAppleSignIn;
             if (_btnPlayerName       != null) _btnPlayerName.clicked           += OnPlayerName;
+            if (_btnSignOut          != null) _btnSignOut.clicked              += OnSignOut;
             if (_btnDeleteAccount    != null) _btnDeleteAccount.clicked        += OnDeleteAccount;
             if (_btnRedeem           != null) _btnRedeem.clicked               += OnRedeem;
             PlayerNameService.OnNameChanged += OnNameChanged;
@@ -509,9 +514,15 @@ namespace MobileIdleBuilder
                 SignInButtonStyle.SetText(_btnAppleSignIn, _signingIn ? Loc.Ui("Signing in...") : SignInButtonStyle.Title(AccountProvider.Apple));
             }
             if (_btnPlayerName != null) _btnPlayerName.text = PlayerNameButtonText(PlayerNameService.Current);
+            if (_btnSignOut != null)
+            {
+                HUDController.SetElementVisible(_btnSignOut, CanSignOut(kind, AccountSuspension.IsSuspended));
+                _btnSignOut.SetEnabled(!_signingOut && !_deleting && !_signingIn);
+                _btnSignOut.text = _signingOut ? Loc.Ui("Signing out...") : Loc.Ui("Sign out");
+            }
             if (_btnDeleteAccount != null)
             {
-                _btnDeleteAccount.SetEnabled(!_deleting && !_signingIn);
+                _btnDeleteAccount.SetEnabled(!_deleting && !_signingIn && !_signingOut);
                 _btnDeleteAccount.text = _deleting ? Loc.Ui("Deleting account...") : Loc.Ui("Delete account");
             }
             RefreshRedeem(kind);
@@ -533,7 +544,7 @@ namespace MobileIdleBuilder
             }
             if (_btnRedeem != null)
             {
-                _btnRedeem.SetEnabled(can && !RedeemCodeService.Busy && !_signingIn && !_deleting);
+                _btnRedeem.SetEnabled(can && !RedeemCodeService.Busy && !_signingIn && !_deleting && !_signingOut);
                 _btnRedeem.text = RedeemCodeService.Busy ? Loc.Ui("Checking...") : Loc.Ui("Redeem");
             }
             if (_redeemResult != null)
@@ -560,6 +571,37 @@ namespace MobileIdleBuilder
 
         /// <summary>The account row's status line while the account is suspended (AccountSuspension).</summary>
         internal static string SuspendedLine => Loc.Ui("Account suspended: cloud saves and tournaments are off. Progress is saved on this device.");
+
+        // ── Sign out ──────────────────────────────────────────────────────────
+
+        /// <summary>
+        /// Not for guests: nothing could bring a guest's save back. Not while suspended: the save can't reach the cloud.
+        /// </summary>
+        internal static bool CanSignOut(CloudAccountKind kind, bool suspended) =>
+            SaveSync.IsSignedInAccount(kind) && !suspended;
+
+        internal static string SignOutMessage =>
+            Loc.Ui("Your progress is saved to your account and removed from this device. Sign in with the same account to get it back.");
+
+        private void OnSignOut()
+        {
+            if (_signingOut || _deleting || _signingIn) return;
+            ConfirmPrompt.Show(Loc.Ui("Sign out?"), SignOutMessage, Loc.Ui("Sign out"), RunSignOut, destructive: false);
+        }
+
+        private void RunSignOut()
+        {
+            if (SaveManager.Instance == null) return;
+            _signingOut = true;
+            _accountStatus = null;
+            RefreshAccount();
+            SaveManager.Instance.StartCoroutine(SaveManager.Instance.SignOutFromSettings(error =>
+            {
+                _signingOut = false;
+                _accountStatus = error;
+                if (this != null) RefreshAccount();
+            }));
+        }
 
         // ── Delete account (store requirement) ───────────────────────────────
 

@@ -5,6 +5,7 @@
   under 450 characters: Google Play allows 500 with the build line, and the rest is cut. Never name features that are
   switched off on phones. Blank = the player notes (docs/whats-new.md) are sent instead. See scripts/whats_new.py.
 -->
-- iPhone/iPad: Sign in with Apple and Sign in with Google should both work as before, with the same save.
-- iPhone/iPad: in iOS Settings, stop using Apple Account with this game, then reopen it. It should ask you to sign in; Apple brings your save back.
-- Android: save in the cloud, clear storage, then Sign in with Google on the first screen. Your save loads with only its own fields (no stray quark fields in Biology).
+- Settings > Account > Sign out: the first sign-in screen should open. Sign in with the same account and your whole save returns.
+- Sign out, then use the other account (Apple or Google) or play as guest: a separate game, nothing carried over. Sign back in to the first: still intact.
+- Offline, Sign out should refuse and change nothing.
+- iPhone: cancel the Apple or Google sheet; it should ask again.

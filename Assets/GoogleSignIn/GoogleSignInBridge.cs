@@ -21,6 +21,7 @@ public static class GoogleSignInBridge
         };
 
         UGSCloudSaveService.GoogleAuthProvider = GetCredentialAsync;
+        UGSCloudSaveService.GoogleClearState   = () => GoogleSignIn.DefaultInstance.SignOut();
         Debug.Log("[GoogleSignInBridge] Registered.");
     }
 
