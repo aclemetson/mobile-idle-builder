@@ -19,7 +19,7 @@ namespace MobileIdleBuilder.Editor
     /// against that. scripts/archive-upload-ios.sh runs `pod install` on the macOS runner
     /// and archives the resulting .xcworkspace.
     ///
-    /// Android is unaffected (it uses the native-googlesignin .aar, not this pod).
+    /// Android is unaffected (it signs in through Credential Manager, not this pod).
     /// </summary>
     public static class IOSGoogleSignInPostProcess
     {

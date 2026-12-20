@@ -74,10 +74,18 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 Write-Host "[sign] Verifying signature ..."
-& $jarsigner -verify "$AabPath"
-if ($LASTEXITCODE -ne 0) {
-    Write-Error "jarsigner verification failed with exit code $LASTEXITCODE"
-    exit $LASTEXITCODE
+# An unsigned bundle still exits 0 ("jar is unsigned."), so the output is checked too. Not -strict: it fails
+# on every self-signed certificate, and Android upload keys are self-signed.
+$verifyOutput = & $jarsigner -verify "$AabPath"
+$verifyExit = $LASTEXITCODE
+$verifyOutput | ForEach-Object { Write-Host $_ }
+if ($verifyExit -ne 0) {
+    Write-Error "jarsigner verification failed with exit code $verifyExit"
+    exit $verifyExit
+}
+if (-not ($verifyOutput -match '^jar verified')) {
+    Write-Error "The bundle is not signed: jarsigner did not report 'jar verified'."
+    exit 1
 }
 
 Write-Host "[sign] AAB signed and verified."
