@@ -25,7 +25,7 @@ What the lines mean:
 - **frame**: time between frames, average and p95 (the slowest 5%). Capped at 33 ms unless `perf uncap`.
 - **scripts**: main-thread time from the start of Update to the end of PreLateUpdate (ECS systems, MonoBehaviour Update and LateUpdate). Not affected by the cap. This is the number for item 2.
 - **main thread**: the whole main-thread frame, including UI Toolkit and render submission, but not the wait for the next frame. The number for item 5.
-- **GC alloc**: memory allocated a second. Shows "n/a" when the player does not have that counter.
+- **GC alloc**: managed memory allocated a second, the heap size and how many garbage collections ran in the last 5 s. Our dev builds are not Unity development players, so they show "(heap growth)": the sum of the heap's growth between frames, which reads a little low (memory freed in the same frame is missed) but tracks the allocation rate. Each collection can cause a hitch on Android, so fewer is better.
 - **building anims**: how many building animation scripts are in the scene, and whether they are paused.
 
 ## Steps

@@ -3,6 +3,7 @@ using MobileIdleBuilder.Dev;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.LowLevel;
+using UnityEngine.UIElements;
 
 namespace MobileIdleBuilder.Tests
 {
@@ -39,6 +40,26 @@ namespace MobileIdleBuilder.Tests
             StringAssert.Contains("readout off", r);
             StringAssert.Contains("device ", r);
             StringAssert.Contains("version " + Application.version, r);
+        }
+
+        [Test]
+        public void HeapGrowth_CountsGrowthOnly()
+        {
+            Assert.AreEqual(0, PerfReadout.HeapGrowth(-1, 5000), "first frame has nothing to compare");
+            Assert.AreEqual(300, PerfReadout.HeapGrowth(1000, 1300));
+            Assert.AreEqual(0, PerfReadout.HeapGrowth(5000, 1200), "a collection shrank the heap: not an allocation");
+        }
+
+        [Test]
+        public void InspectorFill_ScalesFromTheLeft_AndClamps()
+        {
+            var fill = new VisualElement();
+            HUDBuildingInspectorSubController.SetFill(fill, 0.25f);
+            Assert.AreEqual(0.25f, fill.style.scale.value.value.x, 1e-5f);
+            HUDBuildingInspectorSubController.SetFill(fill, 1.7f);
+            Assert.AreEqual(1f, fill.style.scale.value.value.x, 1e-5f);
+            HUDBuildingInspectorSubController.SetFill(fill, -1f);
+            Assert.AreEqual(0f, fill.style.scale.value.value.x, 1e-5f);
         }
 
         [Test]
