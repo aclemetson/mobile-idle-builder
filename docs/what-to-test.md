@@ -5,7 +5,6 @@
   under 450 characters: Google Play allows 500 with the build line, and the rest is cut. Never name features that are
   switched off on phones. Blank = the player notes (docs/whats-new.md) are sent instead. See scripts/whats_new.py.
 -->
-- Settings > Account > Sign out: the first sign-in screen should open. Sign in with the same account and your whole save returns.
-- Sign out, then use the other account (Apple or Google) or play as guest: a separate game, nothing carried over. Sign back in to the first: still intact.
-- Offline, Sign out should refuse and change nothing.
-- iPhone: cancel the Apple or Google sheet; it should ask again.
+- Building panels were redrawn in a faster way. Open several buildings and check every tab looks right: cards, buttons, the highlighted recipe, upgrade prices (greyed when you can't afford them), maxed upgrades.
+- Pick a different recipe or buy an upgrade with the panel open: the highlight and card should update straight away.
+- Progress bars in the panel should fill smoothly from the left.
