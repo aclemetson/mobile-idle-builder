@@ -15,7 +15,7 @@ namespace MobileIdleBuilder.Dev
     ///
     /// Over the last 5 seconds it shows frame ms (average and p95), script ms (the main thread from the start of Update to the end of
     /// PreLateUpdate: ECS systems, MonoBehaviour Update and LateUpdate), main-thread ms (EarlyUpdate to the end of PostLateUpdate, so
-    /// including render submission but not the wait for the next frame), GC allocation a second (where the player has that counter),
+    /// including render submission but not the wait for the next frame), GC allocation a second (the profiler counter where the player has it, else the managed heap's growth), heap size, collections,
     /// the number of animated buildings and whether the inspector is open. The frame-rate cap hides headroom, so <c>perf uncap</c>
     /// lifts it while the readout is on; script ms and main-thread ms are not capped either way.
     ///
@@ -46,6 +46,15 @@ namespace MobileIdleBuilder.Dev
         static double _lastScriptMs, _lastMainMs;
 
         struct Sample { public float T, Frame, Script, Main; public long Gc; }
+
+        // The fallback memory counter (#958 follow-up): non-development players lack "GC Allocated In Frame", so the readout sums the
+        // managed heap's growth between frames (a collection shows as a drop, which is skipped) and counts collections.
+        long _lastHeap = -1;
+        int _lastCollections = -1;
+        readonly List<(float t, int n)> _collections = new List<(float, int)>();
+
+        /// <summary>Bytes the heap grew by from <paramref name="last"/> to <paramref name="now"/>: 0 after a collection shrank it.</summary>
+        internal static long HeapGrowth(long last, long now) => last < 0 || now <= last ? 0 : now - last;
 
         readonly List<Sample> _samples = new List<Sample>();
         readonly List<float> _sort = new List<float>();
@@ -118,6 +127,7 @@ namespace MobileIdleBuilder.Dev
 
         void OnEnable()
         {
+            _lastHeap = -1; _lastCollections = -1; _collections.Clear();
             _gc = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame");
             InstallTimers();
         }
@@ -140,15 +150,24 @@ namespace MobileIdleBuilder.Dev
                 if (_animOff) SetAnimations(false);
                 _animatedCount = CountAnimated();
             }
+            long heap = GC.GetTotalMemory(false);
+            long growth = HeapGrowth(_lastHeap, heap);
+            _lastHeap = heap;
+            int collections = GC.CollectionCount(0);
+            if (_lastCollections >= 0 && collections > _lastCollections) _collections.Add((Time.unscaledTime, collections - _lastCollections));
+            _lastCollections = collections;
             _samples.Add(new Sample
             {
                 T = Time.unscaledTime, Frame = Time.unscaledDeltaTime * 1000f, Script = (float)_lastScriptMs, Main = (float)_lastMainMs,
-                Gc = _gc.Valid ? _gc.LastValue : -1,
+                Gc = _gc.Valid ? _gc.LastValue : growth,
             });
             float cutoff = Time.unscaledTime - Window;
             int drop = 0;
             while (drop < _samples.Count && _samples[drop].T < cutoff) drop++;
             if (drop > 0) _samples.RemoveRange(0, drop);
+            int oldGc = 0;
+            while (oldGc < _collections.Count && _collections[oldGc].t < cutoff) oldGc++;
+            if (oldGc > 0) _collections.RemoveRange(0, oldGc);
             if (Time.unscaledTime >= _nextText) { _nextText = Time.unscaledTime + 0.5f; _text = Format(); }
         }
 
@@ -159,15 +178,17 @@ namespace MobileIdleBuilder.Dev
             double span = _samples[n - 1].T - _samples[0].T;
             if (span <= 0.0) return "collecting...";
             float frame = 0, script = 0, main = 0;
-            long gc = 0; bool gcValid = true;
+            long gc = 0;
             foreach (var s in _samples)
             {
-                frame += s.Frame; script += s.Script; main += s.Main;
-                if (s.Gc < 0) gcValid = false; else gc += s.Gc;
+                frame += s.Frame; script += s.Script; main += s.Main; gc += s.Gc;
             }
+            int collections = 0;
+            foreach (var c in _collections) collections += c.n;
             var inspector = FindAnyObjectByType<HUDBuildingInspectorSubController>();
             bool inspectorOpen = inspector != null && inspector.IsOpen;
-            string gcText = gcValid ? $"{gc / span / 1024.0:0.0} KB/s" : "n/a in this build";
+            string source = _gc.Valid ? "" : " (heap growth)";
+            string gcText = $"{gc / span / 1024.0:0.0} KB/s{source}  heap {_lastHeap / 1048576.0:0.0} MB  {collections} GC in {Window:0} s";
             return $"perf  {(_uncapped ? "uncapped" : "capped")}  inspector {(inspectorOpen ? "OPEN" : "closed")}\n"
                  + $"frame {frame / n:0.0} ms avg  {P95(s => s.Frame):0.0} ms p95  ({n / span:0} fps)\n"
                  + $"scripts {script / n:0.00} ms avg  {P95(s => s.Script):0.00} p95\n"
