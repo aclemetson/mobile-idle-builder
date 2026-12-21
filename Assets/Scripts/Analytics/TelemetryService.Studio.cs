@@ -72,6 +72,77 @@ namespace MobileIdleBuilder
         float _fpsTime, _fpsWindowTime, _fpsLow = -1f;
         int   _fpsFrames, _fpsWindowFrames;
 
+        // Beta performance figures (launch schedule p6): what the slowest window looked like, and the phone's state.
+        // Sampled once per fps window (5 s), so a slow phone can be tied to a big factory or a world.
+        int    _fpsLowBuildings = -1, _buildingsMax, _lowMemory, _thermalMax = -1, _batteryStart = -1;
+        string _fpsLowWorld = "";
+        double _heapPeakMb;
+        bool   _onCharger, _loadedNoted;
+
+        /// <summary>One look at the factory and the phone (<see cref="DevicePerf"/>); -1 where unknown.</summary>
+        internal struct PerfSample
+        {
+            public int    Buildings;
+            public string World;
+            public double HeapMb;
+            public int    Thermal;
+            public int    Battery;
+            public bool   OnCharger;
+        }
+
+        /// <summary>Tests replace the real probe.</summary>
+        internal Func<PerfSample> PerfProbeForTesting;
+
+        PerfSample Probe()
+        {
+            if (PerfProbeForTesting != null) return PerfProbeForTesting();
+            try
+            {
+                return new PerfSample
+                {
+                    Buildings = QueryBuildingCount(),
+                    World     = WorldGate.ActiveWorldId() ?? "",
+                    HeapMb    = DevicePerf.HeapMb(),
+                    Thermal   = DevicePerf.ThermalLevel(),
+                    Battery   = DevicePerf.BatteryPercent(),
+                    OnCharger = DevicePerf.OnCharger(),
+                };
+            }
+            catch (Exception e)
+            {
+                // Telemetry must never break a session: a read that fails (say, before the save loads) is unknown.
+                GameLogger.Debug($"[Telemetry] perf sample skipped: {e.Message}");
+                return new PerfSample { Buildings = -1, World = "", Thermal = -1, Battery = -1 };
+            }
+        }
+
+        /// <summary>Folds one sample into the session's figures; <paramref name="newLow"/> = this window is the slowest yet.</summary>
+        internal void NotePerfSample(PerfSample s, bool newLow)
+        {
+            if (s.Buildings > _buildingsMax) _buildingsMax = s.Buildings;
+            if (s.HeapMb > _heapPeakMb)      _heapPeakMb   = s.HeapMb;
+            if (s.Thermal > _thermalMax)     _thermalMax   = s.Thermal;
+            if (s.OnCharger)                 _onCharger    = true;
+            if (newLow) { _fpsLowBuildings = s.Buildings; _fpsLowWorld = s.World ?? ""; }
+        }
+
+        /// <summary>The OS asked the app to free memory (Application.lowMemory); a phone that does this often may kill us in the background.</summary>
+        internal void NoteLowMemory() => _lowMemory++;
+
+        /// <summary>
+        /// The save is applied and the factory is on screen: how long the launch took, from the process start. Once per
+        /// launch; a return from the background is not a load.
+        /// </summary>
+        internal void RecordGameLoaded(float loadSec, PerfSample s)
+        {
+            if (!ShouldRecord) return;
+            var p = NewParams();
+            p["load_sec"]  = Math.Round((double)loadSec, 1);
+            p["buildings"] = (long)Math.Max(0, s.Buildings);
+            p["world_id"]  = s.World ?? "";
+            Emit(TelemetryEvents.GameLoaded, p);
+        }
+
         /// <summary>
         /// What the launch found on disk, before any save rewrites <c>lastSaved</c>. Called from SaveManager.Awake, so
         /// session_start can say how long the player was away.
@@ -98,6 +169,16 @@ namespace MobileIdleBuilder
             _fpsTime = _fpsWindowTime = 0f;
             _fpsFrames = _fpsWindowFrames = 0;
             _fpsLow = -1f;
+            var start = Probe();
+            _fpsLowBuildings = -1;
+            _fpsLowWorld     = "";
+            _buildingsMax    = 0;
+            _heapPeakMb      = 0d;
+            _thermalMax      = -1;
+            _lowMemory       = 0;
+            _onCharger       = false;
+            _batteryStart    = start.Battery;
+            NotePerfSample(start, newLow: false);
 
             var p = NewParams();
             p["new_install"]        = newInstall;
@@ -130,6 +211,17 @@ namespace MobileIdleBuilder
             p["fps_avg"]            = _fpsTime > 0f ? Math.Round(_fpsFrames / (double)_fpsTime, 1) : 0d;
             p["fps_low"]            = _fpsLow >= 0f ? Math.Round((double)_fpsLow, 1) : 0d;
             p["playtime_total_sec"] = SaveManager.Instance?.Current?.playtimeSec ?? 0L;
+            var end = Probe();
+            NotePerfSample(end, newLow: false);
+            p["fps_low_buildings"]  = (long)_fpsLowBuildings;
+            p["fps_low_world"]      = _fpsLowWorld;
+            p["buildings_max"]      = (long)_buildingsMax;
+            p["heap_peak_mb"]       = Math.Round(_heapPeakMb, 1);
+            p["low_memory"]         = (long)_lowMemory;
+            p["thermal_max"]        = (long)_thermalMax;
+            p["battery_start"]      = (long)_batteryStart;
+            p["battery_end"]        = (long)end.Battery;
+            p["on_charger"]         = _onCharger;
             Emit(TelemetryEvents.SessionEnd, p);
         }
 
@@ -160,7 +252,9 @@ namespace MobileIdleBuilder
             _fpsWindowTime += dt;  _fpsWindowFrames++;
             if (_fpsWindowTime < FpsWindowSeconds) return;
             float fps = _fpsWindowFrames / _fpsWindowTime;
-            if (_fpsLow < 0f || fps < _fpsLow) _fpsLow = fps;
+            bool newLow = _fpsLow < 0f || fps < _fpsLow;
+            if (newLow) _fpsLow = fps;
+            NotePerfSample(Probe(), newLow);
             _fpsWindowTime = 0f;
             _fpsWindowFrames = 0;
         }
@@ -169,6 +263,11 @@ namespace MobileIdleBuilder
         {
             var bridge = ECSLoadBridge.Instance;
             bool loaded = bridge != null && bridge.SaveApplied;
+            if (loaded && !_loadedNoted)
+            {
+                _loadedNoted = true;
+                RecordGameLoaded(Time.realtimeSinceStartup, Probe());
+            }
             StudioFrame(Time.unscaledDeltaTime, loaded);
             (_studioSink as StudioSink)?.Tick(Time.realtimeSinceStartup);
             if (loaded) TickPrestigeSnapshot(Time.realtimeSinceStartup);
@@ -615,12 +714,14 @@ namespace MobileIdleBuilder
         public const string CyclotronResult    = "cyclotron_result";
         public const string WorldTaskStage     = "world_task_stage";
         public const string ShopOpened         = "shop_opened";
+        public const string GameLoaded         = "game_loaded";
 
         /// <summary>Never sent to Unity, which has no schema for them.</summary>
         public static readonly HashSet<string> StudioOnly = new()
         {
             SessionStart, SessionEnd, OfflineReturn, ShopUpgradeBought, CrystalsChanged, RecipeSet, BuildingUpgraded,
             FieldBought, ResearchStarted, DailyClaimed, AchievementClaimed, CyclotronResult, WorldTaskStage, ShopOpened,
+            GameLoaded,
         };
 
         /// <summary>Events with a schema in the Unity dashboard; our store gets these too.</summary>
