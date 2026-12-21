@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Unity.Entities;
+using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -36,6 +37,42 @@ namespace MobileIdleBuilder
 
         private Entity _inspectorEntity      = Entity.Null;
         private float  _inspectorRefreshTimer;
+
+        /// <summary>
+        /// Seconds between full rebuilds of the open card (#958 item 5). Was 0.5: on a Galaxy S25+ each rebuild was a
+        /// 3-5 ms frame, and at 30 fps one frame in 15 lands inside the p95. Once a second keeps those frames under 5%;
+        /// the progress bar still moves every frame (UpdateCraftProgressBar) and every tap rebuilds at once.
+        /// </summary>
+        internal const float RefreshSeconds = 1f;
+
+        // Profiler markers so a capture shows which part of a rebuild costs what (Inspector.* in the Profiler).
+        // Only the outermost rebuild is marked: a nested one (a recipe auto-assigned mid-build) would cross the sections.
+        private static readonly ProfilerMarker s_Refresh  = new("Inspector.Refresh");
+        private static readonly ProfilerMarker s_Header   = new("Inspector.Header");
+        private static readonly ProfilerMarker s_Status   = new("Inspector.Status");
+        private static readonly ProfilerMarker s_Values   = new("Inspector.Values");
+        private static readonly ProfilerMarker s_Recipes  = new("Inspector.Recipes");
+        private static readonly ProfilerMarker s_Sections = new("Inspector.Sections");
+        private static readonly ProfilerMarker s_End      = new("Inspector.End");
+        private static readonly ProfilerMarker s_Tabs     = new("Inspector.Tabs");
+        private int             _refreshDepth;
+        private ProfilerMarker? _openSection;
+
+        /// <summary>Ends the open section marker and begins <paramref name="next"/> (outermost rebuild only).</summary>
+        private void Section(ProfilerMarker next)
+        {
+            if (_refreshDepth != 1) return;
+            _openSection?.End();
+            next.Begin();
+            _openSection = next;
+        }
+
+        private void EndSection()
+        {
+            if (_refreshDepth != 1) return;
+            _openSection?.End();
+            _openSection = null;
+        }
         // Live craft-progress bar fill (recreated each rebuild; updated per-frame in Tick).
         private VisualElement _craftProgressFill;
 
@@ -196,9 +233,9 @@ namespace MobileIdleBuilder
             if (_autoRecipeTimer >= 1f) { _autoRecipeTimer = 0f; AssignWaitingLivingRecipes(); }
 
             if (_inspectorEntity == Entity.Null) return;
-            UpdateCraftProgressBar(); // smooth per-frame fill between the 0.5s full rebuilds
+            UpdateCraftProgressBar(); // smooth per-frame fill between the full rebuilds
             _inspectorRefreshTimer += Time.deltaTime;
-            if (_inspectorRefreshTimer < 0.5f) return;
+            if (_inspectorRefreshTimer < RefreshSeconds) return;
             // Hold the rebuild while a finger is down: it replaces every button, so a tap that
             // straddled it was lost (the "finicky" Empty output button). Runs on release instead.
             if (ListTapRouter.GestureInProgress) return;
@@ -247,7 +284,7 @@ namespace MobileIdleBuilder
             if (wasOpen) Hidden?.Invoke();
         }
 
-        // Reuses the inspector's elements across the 0.5s refreshes instead of rebuilding them (#282).
+        // Reuses the inspector's elements across its refreshes (once a second, RefreshSeconds) instead of rebuilding them (#282).
         private readonly ElementReuse _ui = new();
 
         /// <summary>Elements the last refresh had to create (0 when the layout did not change). For tests.</summary>
@@ -261,17 +298,34 @@ namespace MobileIdleBuilder
             if (!_em.Exists(_inspectorEntity)) { HideBuildingInspector(); return; }
 
             // The build below asks _ui for each element; End drops whatever it no longer asked for.
-            _ui.Begin(_inspectorStatic, _inspectorInfo, _inspectorRecipes, _inspectorLoop, _inspectorCrew, _inspectorUpgrades);
-            _craftProgressFill = null; // re-taken below if this building crafts
-            _facts.Clear();
-            try { BuildInspectorContent(); }
-            finally { _ui.End(); }
-            ShowFacts();
-            RefreshTabs();
+            _refreshDepth++;
+            if (_refreshDepth == 1) s_Refresh.Begin();
+            try
+            {
+                _ui.Begin(_inspectorStatic, _inspectorInfo, _inspectorRecipes, _inspectorLoop, _inspectorCrew, _inspectorUpgrades);
+                _craftProgressFill = null; // re-taken below if this building crafts
+                _facts.Clear();
+                try { BuildInspectorContent(); }
+                finally
+                {
+                    Section(s_End);
+                    _ui.End();
+                }
+                Section(s_Tabs);
+                ShowFacts();
+                RefreshTabs();
+            }
+            finally
+            {
+                EndSection();
+                if (_refreshDepth == 1) s_Refresh.End();
+                _refreshDepth--;
+            }
         }
 
         private void BuildInspectorContent()
         {
+            Section(s_Header);
             // Clear any radius visual from a previously-selected generator; re-shown below if this one is a source.
             ClearSelectedPowerVisual();
 
@@ -317,6 +371,7 @@ namespace MobileIdleBuilder
             }
             SetPowerCardCompact(false);
 
+            Section(s_Status);
             // Info: the building's facts as tiles (mockup), then its value lines.
             var facts = _ui.Take<VisualElement>(_inspectorInfo, "facts");
             _ui.Class(facts, "inspector-facts");
@@ -374,7 +429,7 @@ namespace MobileIdleBuilder
             }
 
             // Buffers: one line of item chips, IN then OUT, each with a small "empty to inventory" button.
-            // They keep a stable shape across the 0.5s rebuilds: one chip per item the recipe expects (shown
+            // They keep a stable shape across the 1 s rebuilds: one chip per item the recipe expects (shown
             // at x0 when absent) and an always-present Empty button that is merely disabled when there is
             // nothing to empty. Adding/removing chips as items flow in and out moved buttons out from
             // under the finger.
@@ -458,6 +513,7 @@ namespace MobileIdleBuilder
                         () => { if (EmptyOutputToInventory(captured)) _hud?.ShowNotification("📦", EmptiedMessage(input: false)); });
             }
 
+            Section(s_Values);
             if (_em.HasBuffer<RecipeOutputSlot>(_inspectorEntity))
             {
                 var buf = _em.GetBuffer<RecipeOutputSlot>(_inspectorEntity, isReadOnly: true);
@@ -474,7 +530,7 @@ namespace MobileIdleBuilder
                         for (int i = 0; i < buf.Length; i++) outs.Add((buf[i].ItemID, buf[i].Quantity));
                         foreach (var line in CrafterValueLines(outs, buildingData))
                             AddInspectorRow(_inspectorInfo, line);
-                        // Always present so the 0.5 s rebuild keeps its layout.
+                        // Always present so the 1 s rebuild keeps its layout.
                         var (sold, paid) = SurplusSaleLog.Rate(_inspectorEntity, Time.time);
                         if (!_em.HasComponent<LivingBuilding>(_inspectorEntity))
                             AddInspectorRow(_inspectorInfo, SurplusLine(sold, paid, SurplusSale.CurrentFraction()));
@@ -489,6 +545,7 @@ namespace MobileIdleBuilder
             }
 
             // buildingSO fetched above (before the power-source early-out).
+            Section(s_Recipes);
 
             // Field-collector recipe display: show what the underlying field produces.
             // If the field has exactly one drop item (or only one matching recipe), skip the
@@ -575,6 +632,7 @@ namespace MobileIdleBuilder
                     }
                 }
 
+                Section(s_Sections);
                 if (buildingSO.assignableOutputs && !buildingSO.isItemFilter)
                     AddFilterSection(_inspectorEntity);
 
@@ -1117,7 +1175,7 @@ namespace MobileIdleBuilder
             _ui.Class(btn, "inspector-upgrade-card__buy--short", canUpgrade && !canAfford);
             btn.SetEnabled(canAfford);
             // Routed from the scroll: on touch the ScrollView swallows a Button's own Clickable, and the
-            // 0.5s rebuild would drop a press held across it. See ListTapRouter.
+            // 1 s rebuild would drop a press held across it. See ListTapRouter.
             ListTapRouter.Register(_inspectorUpgrades, btn, onBuy);
         }
 
@@ -2089,7 +2147,7 @@ namespace MobileIdleBuilder
 
         /// <summary>
         /// The inspector's value rows for a crafter: price each, value per craft, value per second. Always three
-        /// rows so the 0.5s rebuild keeps its layout.
+        /// rows so the 1 s rebuild keeps its layout.
         /// </summary>
         internal static string[] ValueLines(float price, double perCraft, float outMult, double perSecond, bool noPower,
                                             int stars = 0)
