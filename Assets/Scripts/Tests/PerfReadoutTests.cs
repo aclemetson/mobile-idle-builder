@@ -63,6 +63,14 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void InspectorRebuild_RunsAtMostOnceASecond()
+        {
+            // #958 item 5: each full rebuild was a 3-5 ms frame on a Galaxy S25+. At 30 fps, twice a second put one frame
+            // in 15 into the p95; once a second keeps them under 5%. Taps still rebuild at once.
+            Assert.GreaterOrEqual(HUDBuildingInspectorSubController.RefreshSeconds, 1f);
+        }
+
+        [Test]
         public void PausedBuildingScripts_HaveNoEnableHooks()
         {
             const System.Reflection.BindingFlags all = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public

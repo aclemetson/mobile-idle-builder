@@ -4,7 +4,7 @@ How to collect frame-time numbers on a real device, for the pre-beta performance
 two #958 audit findings that need a phone before we change code:
 
 - **#958 item 2:** every building runs its animation script every frame, on screen or not.
-- **#958 item 5:** the building inspector restyles its whole panel twice a second.
+- **#958 item 5:** the building inspector rebuilt its whole panel twice a second. 0.8.33 stopped the restyle (no change on the S25+); the Editor profile (2026-12-21) showed the rebuild itself is the spike, so it now runs once a second, with `Inspector.*` profiler markers for the next capture.
 
 Needs a **dev build** (the dev console only exists in dev builds and the Editor).
 
