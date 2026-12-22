@@ -48,6 +48,15 @@ LINES = [
     ("mammal", "mammal", 10, 30, 35, "Warm Blooded", "Raise {n} Mammals.", "Sangre caliente", "Cría {n} Mamíferos."),
     ("steel", "steel", 50, 32, 35, "Forged", "Make {n} Steel.", "Forjado", "Fabrica {n} de Acero."),
     ("copper_wire", "copper_wire", 50, 32, 35, "Live Wire", "Make {n} Copper Wire.", "Cable vivo", "Fabrica {n} de Hilo de cobre."),
+    # Engineering, days 40-71 (g20, 2026-12-22): stage 1 at about 60% of one building's output once the run passes the item's research
+    ("aluminium", "aluminium_ingot", 250, 40, 35, "Light Metal", "Make {n} Aluminium Ingots.", "Metal ligero", "Fabrica {n} Lingotes de aluminio."),
+    ("titanium", "titanium_alloy", 20, 49, 35, "Tough Stuff", "Make {n} Titanium Alloy.", "Material resistente", "Fabrica {n} de Aleación de titanio."),
+    ("carbon_fiber", "carbon_fiber", 40, 51, 35, "Woven Strength", "Make {n} Carbon Fiber.", "Fuerza tejida", "Fabrica {n} de Fibra de carbono."),
+    ("wafer", "semiconductor_wafer", 20, 54, 35, "Clean Room", "Make {n} Semiconductor Wafers.", "Sala blanca", "Fabrica {n} Obleas semiconductoras."),
+    ("superconductor", "superconductor", 20, 62, 35, "Zero Resistance", "Make {n} Superconductors.", "Resistencia cero", "Fabrica {n} Superconductores."),
+    ("containment", "plasma_containment_ring", 6, 65, 35, "Bottled Star", "Make {n} Plasma Containment Rings.", "Estrella embotellada", "Fabrica {n} Anillos de contención de plasma."),
+    ("metamaterial", "metamaterial", 25, 68, 35, "Bending Light", "Make {n} Metamaterial.", "Luz curvada", "Fabrica {n} de Metamaterial."),
+    ("orbital_frame", "orbital_frame", 5, 71, 35, "Space Frame", "Make {n} Orbital Frames.", "Estructura espacial", "Fabrica {n} Armazones orbitales."),
 ]
 
 

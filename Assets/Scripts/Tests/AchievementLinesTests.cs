@@ -86,5 +86,23 @@ namespace MobileIdleBuilder.Tests
                 }
             }
         }
+
+        [Test]
+        public void InHiddenWorld_HidesOnlyCraftGoalsForItemsOfAHiddenWorld()
+        {
+            var steel = Make("prog_line_steel_1", "steel", 1);
+            steel.triggerType = AchievementTrigger.CraftItem; steel.triggerTargetId = "steel";
+            var water = Make("prog_line_water_1", "water", 1);
+            water.triggerType = AchievementTrigger.CraftItem; water.triggerTargetId = "water";
+            var research = Make("prog_first_research");
+            research.triggerType = AchievementTrigger.CompleteResearch;
+            System.Func<string, string> world = id => id == "steel" ? "world_engineering" : "";
+
+            Assert.IsTrue(AchievementLines.InHiddenWorld(steel, world, w => w == "world_engineering"));
+            Assert.IsFalse(AchievementLines.InHiddenWorld(steel, world, w => false), "shown once the world is on");
+            Assert.IsFalse(AchievementLines.InHiddenWorld(water, world, w => true), "shared items always show");
+            Assert.IsFalse(AchievementLines.InHiddenWorld(research, world, w => true));
+            Assert.IsFalse(AchievementLines.InHiddenWorld(null, world, w => true));
+        }
     }
 }
