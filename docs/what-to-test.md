@@ -5,5 +5,5 @@
   under 450 characters: Google Play allows 500 with the build line, and the rest is cut. Never name features that are
   switched off on phones. Blank = the player notes (docs/whats-new.md) are sent instead. See scripts/whats_new.py.
 -->
-- Achievements > Progression: more milestone stages for later in the game. Goals for worlds you can't reach yet are now hidden instead of shown as impossible.
-- Check your earlier achievements still show as done, nothing paid twice, and tell us if a stage feels too slow or too quick.
+- New, shorter tutorial start: your first Harvester comes right after the first sale. Tell us how long it took to place your first building and belt, and anything confusing.
+- Testers with the dev console: 'tutorial fresh' plays it as a first install, then 'visit return' brings your game back.
