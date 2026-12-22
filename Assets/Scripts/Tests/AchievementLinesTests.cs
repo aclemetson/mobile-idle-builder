@@ -62,6 +62,10 @@ namespace MobileIdleBuilder.Tests
             Assert.IsNotNull(db);
             var lines = db.All.Where(a => a != null && !string.IsNullOrEmpty(a.line)).GroupBy(a => a.line).ToList();
             Assert.GreaterOrEqual(lines.Count, 10, "milestone lines are in the database (Import Achievements)");
+            // Owner 2026-12-22: every Progression achievement is a stage of a line (scripts/milestone_lines.py STAGED).
+            var single = db.All.Where(a => a != null && a.category == AchievementCategory.Progression && string.IsNullOrEmpty(a.line))
+                               .Select(a => a.id).ToList();
+            Assert.IsEmpty(single, "Progression achievements outside a line: " + string.Join(", ", single));
             foreach (var line in lines)
             {
                 var stages = line.OrderBy(a => a.stage).ToList();
@@ -70,8 +74,10 @@ namespace MobileIdleBuilder.Tests
                 {
                     Assert.AreEqual(AchievementCategory.Progression, s.category, s.id);
                     Assert.AreEqual(stages[0].triggerType, s.triggerType, s.id);
-                    Assert.AreEqual(stages[0].triggerTargetId, s.triggerTargetId, s.id + ": one item per line");
-                    Assert.IsNotEmpty(s.triggerTargetId, s.id + ": names its item (milestone_lines.py checks it exists)");
+                    // ReachTier names a tier per stage; every other line counts one thing (an item, or "" for any).
+                    if (s.triggerType != AchievementTrigger.ReachTier)
+                        Assert.AreEqual(stages[0].triggerTargetId, s.triggerTargetId, s.id + ": one thing per line");
+                    Assert.IsFalse(s.isHidden, s.id + ": a line's next stage is always shown");
                 }
                 for (int i = 1; i < stages.Count; i++)
                 {

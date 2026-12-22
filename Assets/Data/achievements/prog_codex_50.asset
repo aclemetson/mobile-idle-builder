@@ -16,15 +16,15 @@ MonoBehaviour:
   displayName: Complete Codex
   description: Unlock 150 codex entries. Knowledge is power.
   icon: {fileID: 0}
-  isHidden: 1
+  isHidden: 0
   category: 0
   triggerType: 6
   triggerTargetId: 
   triggerQuantity: 150
   lastRunShare: 0
   optionalForBonus: 0
-  line: 
-  stage: 0
+  line: codex
+  stage: 4
   rewards: []
   paidCurrencyReward: 150
   prestigeCurrencyReward: 0
