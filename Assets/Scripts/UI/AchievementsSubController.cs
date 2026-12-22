@@ -313,6 +313,7 @@ namespace MobileIdleBuilder
             foreach (var achievement in AchievementLines.Visible(all, _service.IsCompleted, _service.IsClaimable))
             {
                 if (achievement.category != _category) continue;
+                if (AchievementLines.InHiddenWorld(achievement, id => ItemDatabase.GetStatic(id)?.world, WorldGate.IsHidden)) continue;
                 _list.Add(BuildCard(achievement));
             }
 

@@ -38,6 +38,19 @@ namespace MobileIdleBuilder
             return list;
         }
 
+        /// <summary>
+        /// True for a "make N of an item" achievement whose item belongs to a world the player can't see (Engineering
+        /// while engineering.enabled is off): the card would be a goal nobody can reach, so the menu leaves it out.
+        /// <paramref name="worldOfItem"/> gives an item's world ("" = shared), <paramref name="worldHidden"/> says
+        /// whether a world is hidden (<see cref="WorldGate.IsHidden(string)"/>).
+        /// </summary>
+        public static bool InHiddenWorld(AchievementSO a, Func<string, string> worldOfItem, Func<string, bool> worldHidden)
+        {
+            if (a == null || a.triggerType != AchievementTrigger.CraftItem || string.IsNullOrEmpty(a.triggerTargetId)) return false;
+            string world = worldOfItem(a.triggerTargetId);
+            return !string.IsNullOrEmpty(world) && worldHidden(world);
+        }
+
         /// <summary>Stages in each line, for "Stage 2 of 5".</summary>
         public static Dictionary<string, int> StageCounts(IEnumerable<AchievementSO> all)
         {
