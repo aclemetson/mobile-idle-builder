@@ -16,15 +16,15 @@ MonoBehaviour:
   displayName: Higgs Hoarder
   description: Accumulate 10,000 Higgs Bosons earned across all runs.
   icon: {fileID: 0}
-  isHidden: 1
+  isHidden: 0
   category: 0
   triggerType: 9
   triggerTargetId: 
   triggerQuantity: 10000
   lastRunShare: 0
   optionalForBonus: 0
-  line: 
-  stage: 0
+  line: higgs
+  stage: 3
   rewards: []
   paidCurrencyReward: 50
   prestigeCurrencyReward: 0

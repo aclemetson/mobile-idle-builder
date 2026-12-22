@@ -7,4 +7,4 @@
   (engineering.enabled, for one).
   HTML comments like this one are stripped. See scripts/whats_new.py.
 -->
-- New: Milestones in Achievements > Progression. Make enough Water, ATP, Fish and more to earn crystals. Each milestone has 5 stages, and each stage asks for more than the last.
+- Achievements: every Progression goal now comes in stages. Claim one and the next, bigger goal appears, with new top stages for crafting, buildings, research, prestige, codex and Higgs.
