@@ -104,11 +104,11 @@
     {
       "id":                  "weekly_prestige_5",
       "displayName":         "Run the Loop",
-      "description":         "Complete 4 prestige runs this week.",
+      "description":         "Complete 3 prestige runs this week.",
       "category":            "Weekly",
       "triggerType":         "Prestige",
       "triggerTargetId":     "",
-      "triggerQuantity":     4,
+      "triggerQuantity":     3,
       "paidCurrencyReward":  50,
       "isHidden":            false
     },
@@ -397,6 +397,138 @@
       "triggerQuantity":     10000,
       "paidCurrencyReward":  50,
       "isHidden":            true
+    },
+    {
+      "id":                  "prog_side_water",
+      "displayName":         "Water Works",
+      "description":         "Make 1,500 Water.",
+      "category":            "Progression",
+      "triggerType":         "CraftItem",
+      "triggerTargetId":     "water",
+      "triggerQuantity":     1500,
+      "paidCurrencyReward":  10,
+      "isHidden":            false
+    },
+    {
+      "id":                  "prog_side_glucose",
+      "displayName":         "Sugar Rush",
+      "description":         "Make 200 Glucose.",
+      "category":            "Progression",
+      "triggerType":         "CraftItem",
+      "triggerTargetId":     "glucose",
+      "triggerQuantity":     200,
+      "paidCurrencyReward":  10,
+      "isHidden":            false
+    },
+    {
+      "id":                  "prog_side_atp",
+      "displayName":         "Charged Up",
+      "description":         "Make 25 ATP.",
+      "category":            "Progression",
+      "triggerType":         "CraftItem",
+      "triggerTargetId":     "atp",
+      "triggerQuantity":     25,
+      "paidCurrencyReward":  15,
+      "isHidden":            false
+    },
+    {
+      "id":                  "prog_side_bacteria",
+      "displayName":         "Petri Dish",
+      "description":         "Grow 30 Bacteria.",
+      "category":            "Progression",
+      "triggerType":         "CraftItem",
+      "triggerTargetId":     "prokaryotic_cell",
+      "triggerQuantity":     30,
+      "paidCurrencyReward":  15,
+      "isHidden":            false
+    },
+    {
+      "id":                  "prog_side_complex_cell",
+      "displayName":         "Inner Workings",
+      "description":         "Grow 25 Complex Cells.",
+      "category":            "Progression",
+      "triggerType":         "CraftItem",
+      "triggerTargetId":     "eukaryotic_cell",
+      "triggerQuantity":     25,
+      "paidCurrencyReward":  15,
+      "isHidden":            false
+    },
+    {
+      "id":                  "prog_side_bacteria_150",
+      "displayName":         "Colony",
+      "description":         "Grow 150 Bacteria.",
+      "category":            "Progression",
+      "triggerType":         "CraftItem",
+      "triggerTargetId":     "prokaryotic_cell",
+      "triggerQuantity":     150,
+      "paidCurrencyReward":  15,
+      "isHidden":            false
+    },
+    {
+      "id":                  "prog_side_mitochondria",
+      "displayName":         "Powerhouse",
+      "description":         "Make 150 Mitochondria.",
+      "category":            "Progression",
+      "triggerType":         "CraftItem",
+      "triggerTargetId":     "mitochondria",
+      "triggerQuantity":     150,
+      "paidCurrencyReward":  15,
+      "isHidden":            false
+    },
+    {
+      "id":                  "prog_side_tissue",
+      "displayName":         "Fabric of Life",
+      "description":         "Grow 10 Tissue.",
+      "category":            "Progression",
+      "triggerType":         "CraftItem",
+      "triggerTargetId":     "tissue",
+      "triggerQuantity":     10,
+      "paidCurrencyReward":  20,
+      "isHidden":            false
+    },
+    {
+      "id":                  "prog_side_worm",
+      "displayName":         "Wriggle Room",
+      "description":         "Raise 10 Worms.",
+      "category":            "Progression",
+      "triggerType":         "CraftItem",
+      "triggerTargetId":     "organism",
+      "triggerQuantity":     10,
+      "paidCurrencyReward":  20,
+      "isHidden":            false
+    },
+    {
+      "id":                  "prog_side_fish",
+      "displayName":         "School's In",
+      "description":         "Raise 20 Fish.",
+      "category":            "Progression",
+      "triggerType":         "CraftItem",
+      "triggerTargetId":     "fish",
+      "triggerQuantity":     20,
+      "paidCurrencyReward":  20,
+      "isHidden":            false
+    },
+    {
+      "id":                  "prog_side_organ",
+      "displayName":         "Inside Story",
+      "description":         "Grow 50 Organs.",
+      "category":            "Progression",
+      "triggerType":         "CraftItem",
+      "triggerTargetId":     "organ",
+      "triggerQuantity":     50,
+      "paidCurrencyReward":  20,
+      "isHidden":            false
+    },
+    {
+      "id":                  "prog_side_amphibian",
+      "displayName":         "Two Lives",
+      "description":         "Raise 10 Amphibians.",
+      "category":            "Progression",
+      "triggerType":         "CraftItem",
+      "triggerTargetId":     "amphibian",
+      "triggerQuantity":     10,
+      "paidCurrencyReward":  25,
+      "isHidden":            false
     }
   ]
 }

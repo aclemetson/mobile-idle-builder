@@ -353,10 +353,29 @@ Item values after the tutorial and every post-tutorial research cost are **gener
 | Days without new content, 1-30 / whole plan | 15 / 64 | 14 / 52 |
 
 **Still open:**
-- **Days 1-30 miss the target of a new goal every day.** 14 days have no new content, and 8 of those (10, 14, 17, 19, 22, 24, 27, 30) have no new shop level either. No gate layout tried fixed this; it needs side goals.
+- **Days 1-30 miss the target of a new goal every day.** Now (woven worlds) 11 days have no new research and 8 of those (10, 15, 17, 19, 21, 23, 26, 28) no new shop level either. No gate layout fixed this; the side goals below fill them.
 - **Engineering is the emptiest world.** With woven worlds its longest waits are 11.6 (Semiconductors), 7.3 (Gravitics) and 6.0 days (Superconductors) in the engaged plan; a player who saves for gates waits at most 6.5 days up to Gravitics and 10.3 for Dyson Engineering. Don't lower single gates to shorten it: that made the plan longer, because the crew factory is then too weak for the next stage.
 - **The Dyson Sphere's five stages finish within about two hours of factory time**, all in the last run.
-- **Daily tasks:** craft 200 and spend 500 entropy are tiny next to a day-10 factory, so expect the first session to clear them. "Complete a prestige run today" fails on the 10 days in 30 with no prestige in the plan, and takes the complete-all reward with it. The weekly "5 prestige runs" is out of reach in week 4 (plan: 7, 5, 5, 4 a week).
+- **Daily tasks** (settled since): craft 300/1,500 a day, the entropy task scales with the last run, and the daily prestige is optional for the complete-all reward. The weekly prestige task is 3 runs since 2026-12-22 (the plan's weeks: 7, 5, 3, 4).
+
+**Side goals (2026-12-22, owner approved).** Twelve item milestones in `achievements.json` (Progression, `CraftItem` with an item id, `prog_side_*`), one for each day 7 to 28 with no new research. Only active production counts (`ProductionAchievementBridge` and manual crafts; idle and offline time do not), so each amount is the item's best recipe rate x 90 active minutes a day x (target day - unlock day), rounded: a model guess assuming about two buildings of it half the time, to be retuned from beta data. 200 ◆ in all, crystals only (no ✦, so the prestige plan is unchanged). The server pays from the JSON embedded in the Cloud Code module, so a change needs the module redeployed.
+
+| Day | Milestone | Item (unlocked) | Amount | ◆ |
+|---|---|---|---|---|
+| 7 | Water Works | Water (4.3) | 1,500 | 10 |
+| 10 | Sugar Rush | Glucose (8.8) | 200 | 10 |
+| 15 | Charged Up | ATP (13.7) | 25 | 15 |
+| 17 | Petri Dish | Bacterium (15.8) | 30 | 15 |
+| 19 | Inner Workings | Complex Cell (17.7) | 25 | 15 |
+| 20 | Colony | Bacterium | 150 | 15 |
+| 21 | Powerhouse | Mitochondria (17.7) | 150 | 15 |
+| 23 | Fabric of Life | Tissue (21.4) | 10 | 20 |
+| 25 | Wriggle Room | Worm (23.3) | 10 | 20 |
+| 26 | School's In | Fish (23.3) | 20 | 20 |
+| 28 | Inside Story | Organ (21.4) | 50 | 20 |
+| 28 | Two Lives | Amphibian (26.5) | 10 | 25 |
+
+Week-long live events (launch schedule l4, #642) cover the rest of the "something every session" goal; side goals cover each player's own walls, which the calendar events cannot.
 - **Weekly tournament:** one entry day a week (Friday UTC), open after the Chemistry tutorial (about day 5), and only where `pve.enabled` is on.
 
 ## Economy health & risks (re-evaluated 2026-06-28 — read before adding more track)
