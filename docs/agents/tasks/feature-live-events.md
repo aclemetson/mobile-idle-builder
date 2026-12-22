@@ -1,8 +1,8 @@
 # Feature: Seasons (live events with a free and a premium track)
 
 Issue #642. Launch schedule: l4a (this design, pulled forward to 2026-12-22), l4b (first season, free track only, in
-the closed beta), l4 (premium pass, open beta), g21 (12-week live-ops calendar), g32 (pass price). Status: **draft
-for the owner's decisions** (bottom of this file).
+the closed beta), l4 (premium pass, open beta), g21 (12-week live-ops calendar), g32 (pass price). Status: **design
+agreed 2026-12-22** (owner decisions at the bottom); build starts with phase 2.
 
 ## Goal
 
@@ -18,10 +18,10 @@ milestone lines (g20) cover each player's own progress walls; seasons cover the 
 
 | Phase | Seasons | Pass | Environments on |
 |---|---|---|---|
-| Closed beta (from 2027-01-19) | Season 0: one 2-week season, free track only | off | development, qa |
+| Closed beta (from 2027-01-19) | Season 0: free track only | off | development, qa |
 | Open beta (2027-02-22) | Seasons run back to back | on, test price (g32 experiments) | development, qa, production for beta testers |
 | Content lock (2027-03-26) | Every task type, reward kind and cosmetic kind must be in the build by now | | |
-| Soft launch, global (04-05, 05-27) | 12-week calendar written ahead (g21); after that, one season authored a month ahead | on | all |
+| Soft launch, global (04-05, 05-27) | 12-week calendar (6 seasons) written ahead (g21); after that, seasons authored a month ahead | on | all |
 
 **After content lock nothing about seasons needs a build.** A new season is data: its dates, tasks, points, track and
 rewards. The only things that need a build are new task types, new reward kinds and new cosmetic art, so the build
@@ -30,12 +30,12 @@ before content lock has to carry enough of each for a year (see Cosmetics).
 ## Structure
 
 ```
-Season (2 or 4 weeks, see Decision 1)
+Season (2 weeks)
  ├─ Theme: a world or a science topic, its look (colour, banner, cosmetics)
- ├─ Chapters: one per week, each with its own tasks; earlier chapters stay open until the season ends
+ ├─ Chapters: one per week (2), each with its own tasks; chapter 1 stays open until the season ends
  │   └─ Tasks: each with up to 3 stages (like the milestone lines), every stage pays points
  ├─ Daily tasks: 3 a day, small, reset at 00:00 UTC
- └─ Track: 30 tiers, a fixed number of points each
+ └─ Track: 20 tiers, a fixed number of points each
      ├─ Free row: a reward on most tiers
      └─ Premium row: a reward on every tier (pass owners)
 ```
@@ -85,12 +85,18 @@ it has open.
 | Prestige currency | ✦ | small | more | yes |
 | Item stars | +1 star on an item (tournament reward) | yes | yes | yes |
 | Cosmetics | season looks, see below | basic | the season's set | **new system** |
-| Permanent upgrade | a small bonus that lasts all game (Decision 2) | ? | ? | new |
+| Permanent upgrade (relic) | a small bonus that lasts all game, capped per kind | one per season, late | one per season | new |
 | Titles and badges | shown next to the nickname on tournament boards | yes | premium-only variants | new, small |
 
-**Season relics (the permanent upgrades).** One relic per season: a small permanent bonus with a theme (for
-example +2% craft speed in Chemistry). Relics stack, but the total of each kind is capped so the hundredth season
-doesn't break the balance. They go into the prestige plan model as an input, like the shop tracks.
+**Season relics (the permanent upgrades).** Two relics per season, one on each row (owner, 2026-12-22): a small
+permanent bonus with a theme (for example +2% craft speed in Chemistry), the free one late on the track so it rewards
+playing. Relics stack, but **every bonus kind has a lifetime cap** (for example +25% for a craft-speed kind), because
+26 seasons a year make about 52 relics; a relic of a kind already at its cap pays crystals instead. Payers reach the
+caps about twice as fast; the caps are what keeps tournaments fair in the long run. Relics are an input to the
+prestige plan model, like the shop tracks, and `seasons.py --check` refuses a season that would pass a cap early.
+
+**Prestige currency** on the premium row is capped per season (owner, 2026-12-22), set against the crystal shop's ✦
+prices.
 
 **Unclaimed rewards** earned before a season ends are delivered automatically at the next login, with a "season
 results" card. Unfinished tasks just expire. Missing a reward you earned feels unfair; missing a task you didn't do
@@ -115,7 +121,7 @@ doesn't.
   Play receipts are checked in Cloud Code like crystal packs; App Store paid unverified and deduplicated until the
   App Store Server API checks land (same as crystals today).
 - Buying late unlocks every premium reward already passed on the track, straight away.
-- Price: $4.99 is the g32 starting point; the price is a store setting, tested in the payer experiments.
+- Price: **$4.99** to start in the open beta (owner, 2026-12-22); a store setting, tested in the payer experiments (g32).
 - QA and closed beta use the existing `iap.mode` (simulated budget), so testers can "buy" it without paying.
 
 ## Server (Cloud Code, the `PveModule` pattern)
@@ -135,7 +141,7 @@ be edited for rewards.
 | `season_progress` | the client reports task progress; the server checks it is plausible (no stage before its start, a rate ceiling per template, the dev console flag as for tournaments) and adds the points |
 | `season_claim` | pays a tier's reward (crystals into the ledger, the rest returned for the client to apply, as `pve_claim`) |
 | `season_pass` | redeems a `season_pass` purchase for the current season |
-| `season_settle` | the Scheduler at season end: works out unclaimed rewards for delivery at next login |
+| `season_settle` | the Scheduler at season end (every second Monday 00:00 UTC): works out unclaimed rewards for delivery at next login |
 
 Season definitions live in the repo (`live-ops/seasons/<id>.json`), are checked by a script (`scripts/seasons.py
 --check`: every task template exists, every reward kind exists, points add up to the target pace, every band can reach
@@ -163,7 +169,7 @@ so a season can run in qa for testers while production stays off.
 - **HUD:** a season button with the time left and a dot when a reward or task is ready (the drawer style the
   tournament button uses).
 - **Season screen:** a tab bar of Track, Tasks and Pass.
-  - **Track:** a horizontal scroll of 30 tiers, the free row and the premium row, with claim buttons.
+  - **Track:** a horizontal scroll of 20 tiers, the free row and the premium row, with claim buttons.
   - **Tasks:** this week's chapter on top, then the earlier chapters and the daily tasks.
   - **Pass:** what it adds, and the buy button.
 - **Notifications:** season start, the last day, a reward waiting. Each one has a switch in the notification settings.
@@ -185,17 +191,17 @@ so a season can run in qa for testers while production stays off.
 | 3. Client, free track | Jan 19-30 (l4b) | HUD entry, screen, task counting and the new hooks, claims, results card, analytics |
 | 4. Season 0 in the closed beta | from about Feb 2, 2 weeks | free track only, qa + development; read the KPIs and tester notes |
 | 5. Pass + cosmetics | Feb 15 - Mar 5 (l4) | `season_pass` product on both stores, cosmetic system and equip screen, relics |
-| 6. Calendar | before Mar 26 (g21) | 12 seasons' worth of themes, art sets in the last build before content lock |
+| 6. Calendar | before Mar 26 (g21) | the first 6 seasons (12 weeks) of themes, art sets for about a year in the last build before content lock |
 
-## Decisions for the owner
+## Decisions (owner, 2026-12-22)
 
-1. **Season length:** 2 weeks (g21's "a pass every 2 weeks") or 4 weeks with weekly chapters. Recommendation: **4
-   weeks**. Half the authoring, one purchase a month like most idle games, and the weekly chapters still give a new
-   goal every week. Season 0 in the beta is 2 weeks either way, to learn faster.
-2. **Permanent upgrades (relics) on the premium row?** The tournaments already allow paid boosts ("leagues sort
-   spenders over time", 2026-11-23), but a permanent bonus that only payers can get stays with them in every future
-   tournament. Recommendation: **relic on the free row** (late on the track, so it rewards playing), and **cosmetics,
-   more crystals and boosts on the premium row**.
-3. **Prestige currency on the premium row:** a small amount is fine (it is sold in the crystal shop already).
-   Recommendation: yes, capped per season.
-4. **Pass price to start testing:** $4.99 (g32), or lower for the open beta.
+| Question | Decision |
+|---|---|
+| Season length | **2 weeks** (g21's pass every 2 weeks); 2 weekly chapters, 20 tiers |
+| Relics | **Both rows**: one free (late on the track), one premium; every bonus kind has a lifetime cap |
+| Prestige currency on the premium row | **Yes, capped per season** |
+| Pass price to start | **$4.99** in the open beta, tested in g32 |
+| Gates | Every part switchable per environment in Remote Config, and enforced by the server |
+
+Twice the seasons means twice the authoring: `seasons.py` should generate most of a season from a theme (world,
+item set, relic kinds) so writing one is a short review, not a day of work.
