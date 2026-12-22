@@ -358,22 +358,7 @@ Item values after the tutorial and every post-tutorial research cost are **gener
 - **The Dyson Sphere's five stages finish within about two hours of factory time**, all in the last run.
 - **Daily tasks** (settled since): craft 300/1,500 a day, the entropy task scales with the last run, and the daily prestige is optional for the complete-all reward. The weekly prestige task is 3 runs since 2026-12-22 (the plan's weeks: 7, 5, 3, 4).
 
-**Side goals (2026-12-22, owner approved).** Twelve item milestones in `achievements.json` (Progression, `CraftItem` with an item id, `prog_side_*`), one for each day 7 to 28 with no new research. Only active production counts (`ProductionAchievementBridge` and manual crafts; idle and offline time do not), so each amount is the item's best recipe rate x 90 active minutes a day x (target day - unlock day), rounded: a model guess assuming about two buildings of it half the time, to be retuned from beta data. 200 ◆ in all, crystals only (no ✦, so the prestige plan is unchanged). The server pays from the JSON embedded in the Cloud Code module, so a change needs the module redeployed.
-
-| Day | Milestone | Item (unlocked) | Amount | ◆ |
-|---|---|---|---|---|
-| 7 | Water Works | Water (4.3) | 1,500 | 10 |
-| 10 | Sugar Rush | Glucose (8.8) | 200 | 10 |
-| 15 | Charged Up | ATP (13.7) | 25 | 15 |
-| 17 | Petri Dish | Bacterium (15.8) | 30 | 15 |
-| 19 | Inner Workings | Complex Cell (17.7) | 25 | 15 |
-| 20 | Colony | Bacterium | 150 | 15 |
-| 21 | Powerhouse | Mitochondria (17.7) | 150 | 15 |
-| 23 | Fabric of Life | Tissue (21.4) | 10 | 20 |
-| 25 | Wriggle Room | Worm (23.3) | 10 | 20 |
-| 26 | School's In | Fish (23.3) | 20 | 20 |
-| 28 | Inside Story | Organ (21.4) | 50 | 20 |
-| 28 | Two Lives | Amphibian (26.5) | 10 | 25 |
+**Milestone lines (2026-12-22, owner approved).** 17 lines of 5 stages (85 Progression achievements, `prog_line_<key>_<stage>`, `CraftItem` with an item id, fields `line` and `stage`), written by `scripts/milestone_lines.py` (CI `--check`). Each line is "make N of an item" counted over the whole game, across prestiges and ascensions, and every stage counts from the start. The menu shows one stage per line, the first not yet claimed (`AchievementLines`, "Stage 2 of 5"). Stage 1 lands on a day the runway model shows with no new research (Plasma day 3, Water 7, Glucose 10, Gold 12, ATP 15, Bacteria 17, Complex Cells 19, Mitochondria 21, Slaked Lime and Tissue 23, Worms 25, Fish 26, Organs and Amphibians 28, Mammals 30, Steel and Copper Wire 32). Only active production counts (`ProductionAchievementBridge`, crew-world buildings included, and manual crafts), so stage 1 = the item's best recipe rate x 90 active minutes a day x days since unlock, rounded: a model guess, retune from beta data. Later stages need 8, 50, 300 and 2,000 times stage 1. Crystals: stage 1 is 25 (to day 20) or 35, later stages x1.2, 1.6, 2 and 3: 525 for all stage 1s, 4,590 for everything, about a tenth of a year of a completionist's free crystals. No prestige currency, so the prestige plan is unchanged; permanent upgrades and ✦ stay event prizes (l4a). The server pays from the JSON embedded in the Cloud Code module, so a change needs the module redeployed (the release workflow does it).
 
 Week-long live events (launch schedule l4, #642) cover the rest of the "something every session" goal; side goals cover each player's own walls, which the calendar events cannot.
 - **Weekly tournament:** one entry day a week (Friday UTC), open after the Chemistry tutorial (about day 5), and only where `pve.enabled` is on.

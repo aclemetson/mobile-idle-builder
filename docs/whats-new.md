@@ -7,4 +7,4 @@
   (engineering.enabled, for one).
   HTML comments like this one are stripped. See scripts/whats_new.py.
 -->
-- New: Sign out in Settings > Account. Your progress is saved to your account first, so signing in again brings it back.
+- New: Milestones in Achievements > Progression. Make enough Water, ATP, Fish and more to earn crystals. Each milestone has 5 stages, and each stage asks for more than the last.
