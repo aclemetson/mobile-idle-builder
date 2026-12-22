@@ -14,13 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.AchievementSO
   id: weekly_prestige_5
   displayName: Run the Loop
-  description: Complete 4 prestige runs this week.
+  description: Complete 3 prestige runs this week.
   icon: {fileID: 0}
   isHidden: 0
   category: 2
   triggerType: 4
   triggerTargetId: 
-  triggerQuantity: 4
+  triggerQuantity: 3
   lastRunShare: 0
   optionalForBonus: 0
   rewards: []
