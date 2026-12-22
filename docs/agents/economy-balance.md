@@ -66,6 +66,7 @@ Every source/sink for each currency, for balancing as new content is added. Amou
 |---|---|---|---|
 | faucet | achievements (daily/weekly/monthly/progression) | 2–200◆ | `AchievementService.cs` |
 | faucet | 28-day login calendar | ~750◆/cycle | `DailyEventService.cs` |
+| faucet | season free track (behind `season.enabled`, off by default) | Season 0: 625◆ + 190✦ + 6 entropy packs per 2-week season | `Assets/Resources/Seasons/season_0.json`, `SeasonService` |
 | faucet | Daily achievements | 45◆/day for all 8 | `Assets/Data/achievements/daily_*.asset` |
 | faucet | Crystal Drop rewarded ad | 25◆, cap 1/day | `AdRewardCalculator.cs` |
 | faucet (paid) | IAP packs | 600 / 3,200 / 7,500 / 20,000◆ | `IAPService.cs` |

@@ -31,7 +31,7 @@ Layered, token-efficient context for AI coding sessions on this repo. Read this 
 | building/structure visuals, procedural meshes, shaders, art direction | `visual-design.md` |
 | rewarded ads, ad SDK, LevelPlay go-live | `../runbooks/levelplay-ads-setup.md` |
 | PvE tournaments, leagues, player names, item stars, Cloud Code module | `tasks/feature-pve-tournaments.md` + `../runbooks/pve-backend-setup.md` |
-| `tasks/feature-live-events.md` — seasons: tasks, points, free + premium track, relics, cosmetics, Remote Config gates per environment (#642, l4a/l4b/l4) | design agreed 2026-12-22 (2-week seasons, relics on both rows, $4.99); build from phase 2 | XL (6 phases) |
+| `tasks/feature-live-events.md` — seasons: tasks, points, free + premium track, relics, cosmetics, Remote Config gates per environment (#642, l4a/l4b/l4) | design agreed 2026-12-22 (2-week seasons, relics on both rows, $4.99); version 1 (free track, client-side, `season.enabled`) built 2026-12-22; server from phase 2 | XL (6 phases) |
 | player support in the Unity Cloud dashboard (ban, delete, logs), account deletion | `../runbooks/player-support.md` + `tasks/feature-account-deletion.md` |
 | redeem codes (Settings > Redeem Code, making codes, `RedeemCode` Cloud Code) | `tasks/feature-redeem-codes.md` + `../runbooks/redeem-codes.md` |
 | sign-in providers (Google, Sign in with Apple), account linking | `save-system.md` (Cross-device saves) + `tasks/feature-sign-in-with-apple.md` + `../runbooks/sign-in-with-apple-setup.md` |

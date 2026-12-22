@@ -420,6 +420,12 @@ namespace MobileIdleBuilder
 
         // ── Public trigger API ────────────────────────────────────────────────
 
+        /// <summary>
+        /// Every counted event (trigger, target id, delta, absolute), once the saved state is loaded. Seasons
+        /// (<see cref="SeasonService"/>) listen here so their tasks count exactly what achievements count.
+        /// </summary>
+        public static event Action<AchievementTrigger, string, long, bool> Triggered;
+
         /// <summary>Call when the player crafts an item (manual or automated output).</summary>
         public void NotifyCraft(string itemId, int quantity = 1)
         {
@@ -497,6 +503,9 @@ namespace MobileIdleBuilder
                 _pendingEvents.Add((trigger, targetId, delta, absolute));
                 return;
             }
+
+            // Seasons count the same events (SeasonService); raised once per event, after the save is loaded.
+            Triggered?.Invoke(trigger, targetId, delta, absolute);
 
             bool dirty = false;
             // Track every category that had at least one completion this call

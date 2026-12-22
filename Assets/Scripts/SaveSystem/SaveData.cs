@@ -63,6 +63,8 @@ namespace MobileIdleBuilder
         public bool  adFree;                                // Ad-free purchase owned (#503): ad rewards without ads + 20% income. Survives prestige.
         public long  pveStrings;
         public List<string> pveTrack = new();
+        // Seasons (#642, SeasonService): points, task stages and claimed tiers of the current season. Account-wide (a prestige keeps it); absent in older saves = no season played.
+        public SeasonSaveData season = new();
         public List<string> pveCosmetics = new();           // owned cosmetic ids (PveCosmetics, #500)
         public string pveNameColor;                         // equipped leaderboard name colour ("" / null = none)
         public string pveTitle;                             // equipped leaderboard title

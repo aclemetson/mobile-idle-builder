@@ -205,3 +205,52 @@
     font-size: var(--font-size-sm);
     -unity-font-style: bold;
 }
+
+/* ---- Season tab (#642, SeasonTabView) ---- */
+.season-header {
+    border-color: var(--color-primary);
+    background-color: rgba(0, 229, 255, 0.08);
+}
+
+.season-header__name {
+    color: var(--color-primary);
+    font-size: var(--font-size-md);
+    -unity-font-style: bold;
+    margin-bottom: 2px;
+}
+
+.season-section {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin: var(--spacing-sm) 2px var(--spacing-xs) 2px;
+}
+
+.season-section__title {
+    color: var(--color-text-primary);
+    font-size: var(--font-size-sm);
+    -unity-font-style: bold;
+}
+
+.season-section__note {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-xs);
+    flex-shrink: 1;
+    white-space: normal;
+    -unity-text-align: lower-right;
+    margin-left: var(--spacing-sm);
+}
+
+.season-tier__number {
+    width: 32px;
+    color: var(--color-currency-crystal);
+    font-size: var(--font-size-md);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    margin-right: var(--spacing-sm);
+}
+
+/* Tiers not reached yet: quieter, so the next claim stands out. */
+.season-tier--locked {
+    opacity: 0.6;
+}

@@ -2,7 +2,9 @@
 
 Issue #642. Launch schedule: l4a (this design, pulled forward to 2026-12-22), l4b (first season, free track only, in
 the closed beta), l4 (premium pass, open beta), g21 (12-week live-ops calendar), g32 (pass price). Status: **design
-agreed 2026-12-22** (owner decisions at the bottom); build starts with phase 2.
+agreed 2026-12-22** (owner decisions at the bottom). **Version 1 built 2026-12-22** (owner: build a first version to
+test now): free track, counted and paid on the client, behind `season.enabled`; see "Version 1" below. Phase 2 moves
+points and payouts to the server.
 
 ## Goal
 
@@ -192,6 +194,103 @@ so a season can run in qa for testers while production stays off.
 | 4. Season 0 in the closed beta | from about Feb 2, 2 weeks | free track only, qa + development; read the KPIs and tester notes |
 | 5. Pass + cosmetics | Feb 15 - Mar 5 (l4) | `season_pass` product on both stores, cosmetic system and equip screen, relics |
 | 6. Calendar | before Mar 26 (g21) | the first 6 seasons (12 weeks) of themes, art sets for about a year in the last build before content lock |
+
+## Version 1 (built 2026-12-22, free track, client-side)
+
+What exists, so testers can play Season 0 before the server work:
+
+| Part | Where |
+|---|---|
+| Definition (dates, 20 tiers, weekly and season tasks, daily pool) | `SeasonDefinition` (JSON), `Assets/Resources/Seasons/season_0.json`; Remote Config `season.def` (whole JSON) wins over the build's copy, `season.id` picks another build file |
+| Rules: dates, weeks, the 3 dailies of a UTC day, counting, tiers, claims, validation | `SeasonRules` (pure, `SeasonRulesTests`) |
+| Counting | `SeasonService` listens to `AchievementService.Triggered`, so tasks count exactly what achievements count (craft, place, research, prestige, login days) |
+| Payouts | as the login calendar: crystals via `CrystalWallet.Credit` (source `season`, id `<season>:<tier>`), entropy as minutes of full production, ✦ via `ECSLoadBridge.AddPrestigeCurrency` |
+| Save | `SaveData.season` (`SeasonSaveData`: points, progress, stages done, claimed tiers, today's dailies, login day, dev start). Account-wide; a new season id starts it over |
+| Screen | a Season tab first in the Achievements menu (`SeasonTabView`): header with tier, points and time left, today's tasks, week 1 and 2 chapters, season-long tasks, the track with Claim buttons; Claim All and the red dots work for it |
+| Gate | `season.enabled` (default off). The dev console's `season on` forces it for a session |
+| Dev console | `season`, `season on/off`, `season start`, `season day <n>`, `season points <n>`, `season reset [all]`, `season reload` |
+
+Not in version 1 (phase 2 and later): server points and claims (with `economy.enabled` on, the server refuses the
+`season` crystal source, so keep seasons to environments with economy off until `season_claim` exists), progress
+bands, the premium row and pass, relics, cosmetics, notifications, the results card, analytics events, translations
+of task text (task text is English data; `Loc.Data` falls back to it).
+
+### Season 0 ("First Light", 2026-12-21 to 2027-01-03)
+
+- **Points:** 100 a tier, 2,000 for the whole track. On offer: 2,600 (12 chapter and season tasks with 3 stages, 1,550;
+  3 dailies a day at 25, 1,050), so the track needs about 77% of everything.
+- **Tasks:** each week: make items (500 / 2,500 / 10,000; week 2 doubled), place buildings, finish research,
+  prestige, play on 2 / 4 / 6 days; all season: make 5,000 / 25,000 / 100,000 items, prestige 2 / 5 / 10 times.
+  Daily pool (3 a day, rotating): make 300 or 1,500 items, place 5 or 15 buildings, finish 1 research, prestige once.
+- For the closed beta, publish a copy with new dates (a Monday start) through `season.def`, or ship `season_1.json`
+  and point `season.id` at it.
+
+## Prizes
+
+Value anchor (economy-balance.md): 150◆ = one skip-hour; the free crystal income of a completionist is about
+3,500◆ a month (about 1,750◆ a season). The free row adds about a third to that; the premium row is worth several
+times the $4.99 price in shop terms without being a crystal pack in disguise.
+
+**Free row, Season 0 (in the build):** 625◆, 190✦ and six entropy packs (30 min to 8 h of production).
+
+| Tier | Free | Tier | Free |
+|---|---|---|---|
+| 1 | 25◆ | 11 | entropy 2 h |
+| 2 | entropy 30 min | 12 | 25✦ |
+| 3 | 10✦ | 13 | 75◆ |
+| 4 | 50◆ | 14 | entropy 3 h |
+| 5 | entropy 1 h | 15 | 30✦ |
+| 6 | 15✦ | 16 | 100◆ |
+| 7 | 50◆ | 17 | entropy 4 h |
+| 8 | entropy 2 h | 18 | 40✦ |
+| 9 | 20✦ | 19 | 100◆ |
+| 10 | 75◆ | 20 | 150◆ + 50✦ + entropy 8 h |
+
+**Premium row (plan for l4, a reward on every tier):**
+
+| Kind | Season total | Notes |
+|---|---|---|
+| Crystals | 1,500◆ | half a $4.99 crystal pack (3,200◆), so the pass is never the cheapest way to buy crystals |
+| Prestige currency | 400✦, the per-season cap | about 4,000◆ at the shop's best rate (10◆ each) |
+| Entropy packs | 6 packs, 1 h to 12 h | double the free row's |
+| Stored speed bursts | 3 x 30 min, used when the player chooses | new "stored boost" reward kind |
+| Item stars | +1 star on 3 items of the season's world | the tournament reward |
+| Relic | one, tier 20: e.g. +2% craft speed in the theme world | lifetime cap per bonus kind (+25%) |
+| Cosmetics | the season's set: a building palette, a belt colour, a field skin tint, a title and badge | needs the cosmetics system (before content lock) |
+| Free-row relic | tier 18 on the free row from Season 1 on | the "free relic, late on the track" decision |
+
+Tier layout: crystals every 4th tier, ✦ every 4th, entropy and boosts between, stars at 6 / 12 / 16, cosmetics at
+5 / 10 / 15 / 19, relic at 20. `seasons.py --check` (phase 2) keeps every season inside these totals.
+
+## Store setup (the pass, phase 5)
+
+One consumable product, `season_pass`, sold every season (the server turns a purchase into "pass owned for the current
+season"). Same id on both stores, like `crystals_tier1`-`crystals_tier4`.
+
+**App Store Connect** (Apps > Quantum Foundry > Monetization > In-App Purchases):
+1. Check the Paid Apps agreement, tax and banking are active (Business; already needed for crystal packs).
+2. "+" > **Consumable**. Reference name "Season Pass"; Product ID `season_pass` (permanent, can't be reused).
+3. Price: $4.99 (USD base; let Apple set the other countries, or set them by hand).
+4. Localizations: English "Season Pass" / "Unlocks this season's premium rewards, including any tiers you have
+   already reached."; Spanish "Pase de temporada" / "Desbloquea las recompensas premium de esta temporada, también
+   las de los niveles que ya has alcanzado."
+5. Review information: a screenshot of the Pass tab and a note ("a consumable that unlocks the premium reward row of
+   the current two-week season; each season is bought again").
+6. The first in-app purchase has to be submitted with an app version: add it to the version under review.
+7. Testing: TestFlight builds buy for free in the sandbox; sandbox testers (Users and Access > Sandbox) for local
+   builds.
+
+**Google Play Console** (Quantum Foundry > Monetize with Play > Products > In-app products):
+1. Payments profile and merchant account active (already needed for crystal packs).
+2. "Create product": Product ID `season_pass`, name "Season Pass", the same description (and Spanish).
+3. Price: $4.99, "Set price" converts the other countries.
+4. Activate. Play has no consumable flag: the app consumes it (Unity IAP `ProductType.Consumable`), which lets the
+   same product be bought again next season.
+5. Testing: add testers under Setup > License testing; their purchases on the internal track are free test orders.
+
+**Code (phase 5):** add `season_pass` as `ProductType.Consumable` in `IAPService`; a `season_pass` Cloud Code function
+redeems it (Google receipt checked like crystal packs, Apple deduplicated by transaction id until the App Store Server
+API checks land); `season.pass_enabled` gates the buy card; `iap.mode` simulated lets dev and QA "buy" it free.
 
 ## Decisions (owner, 2026-12-22)
 
