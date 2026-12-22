@@ -18,7 +18,6 @@ namespace MobileIdleBuilder
     /// </summary>
     public static class CyclotronProgress
     {
-        public const int    UnlockPrestiges      = 2;      // available from the second prestige on
 
         // Cooldown (Faster Recharge): 60 min, -5 min a level, 6 levels -> 30 min.
         public const double BaseCooldownMinutes  = 60.0;
@@ -49,7 +48,10 @@ namespace MobileIdleBuilder
 
         public enum Upgrade { Boost, Cooldown }
 
-        public static bool IsUnlocked(SaveData save) => save != null && save.prestigeCount >= UnlockPrestiges;
+        /// <summary>Open once the main tutorial is done (first Carbon; owner 2026-12-22, was the 2nd prestige): its last line
+        /// tells the player to use it. A prestige also counts, for saves from before the tutorial flag.</summary>
+        public static bool IsUnlocked(SaveData save) =>
+            save != null && (save.prestigeCount >= 1 || (save.tutorial?.hasCompletedFirstRun ?? false));
 
         // ── Cooldown ────────────────────────────────────────────────────────
 

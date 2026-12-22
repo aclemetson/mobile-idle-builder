@@ -265,6 +265,43 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>
+        /// The free place nearest <paramref name="spot"/> (same orientation, tiles <paramref name="footprint"/>), when the
+        /// spot itself is taken: the player's own belts or buildings often sit on a fixed tutorial spot, and the step then
+        /// glowed nothing while its hint said "the glowing tiles" (owner playtest 2026-12-22, Atom Generator). Searches
+        /// rings out to <paramref name="maxDistance"/> tiles, closest first; null when none is free.
+        /// </summary>
+        public static Spot? NearestFreeSpot(Spot spot, Vector2Int footprint, Func<int, int, bool> blocked, int maxDistance)
+        {
+            for (int d = 1; d <= maxDistance; d++)
+            {
+                Spot? best = null;
+                int bestSteps = int.MaxValue;
+                for (int dx = -d; dx <= d; dx++)
+                for (int dy = -d; dy <= d; dy++)
+                {
+                    if (Math.Max(Math.Abs(dx), Math.Abs(dy)) != d) continue;
+                    int steps = Math.Abs(dx) + Math.Abs(dy);
+                    if (steps >= bestSteps) continue;
+                    var a = spot.Anchor + new Vector2Int(dx, dy);
+                    if (!Fits(a, footprint, blocked)) continue;
+                    best = new Spot(a, spot.Orientation);
+                    bestSteps = steps;
+                }
+                if (best != null) return best;
+            }
+            return null;
+        }
+
+        /// <summary>True when none of the tiles a footprint covers from <paramref name="anchor"/> is blocked.</summary>
+        public static bool Fits(Vector2Int anchor, Vector2Int footprint, Func<int, int, bool> blocked)
+        {
+            for (int x = anchor.x; x < anchor.x + footprint.x; x++)
+            for (int y = anchor.y; y < anchor.y + footprint.y; y++)
+                if (blocked(x, y)) return false;
+            return true;
+        }
+
+        /// <summary>
         /// Tiles a spot covers: <paramref name="baseFootprint"/> turned by the orientation when <paramref name="turns"/>
         /// (a building with ports, or a field pair); a Harvester's orientation is its output, so it never turns.
         /// </summary>

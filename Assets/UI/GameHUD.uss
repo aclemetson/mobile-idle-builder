@@ -1137,6 +1137,28 @@
     visibility: hidden;
 }
 
+/* The "content-container > x" rules don't match at runtime (see .inspector-hint below), so the header and the grid
+   took their content width and sat side by side, the cards' 48% measured a tiny grid and "Neutron" broke mid-word
+   (owner playtest 2026-12-22). Descendant selectors: the header on its own line, centered, then the cards centered
+   under it. Centering replaces the filler cards, so they are hidden. */
+.inspector-scroll--recipes .inspector-recipes-header {
+    width: 100%;
+    flex-basis: 100%;
+    flex-shrink: 0;
+    -unity-text-align: middle-center;
+}
+
+.inspector-scroll--recipes .recipe-grid {
+    width: 100%;
+    flex-basis: 100%;
+    flex-shrink: 0;
+    justify-content: center;
+}
+
+.inspector-scroll--recipes .recipe-grid__filler {
+    display: none;
+}
+
 .recipe-grid > .inspector-recipe-card {
     overflow: hidden;
 }
@@ -2934,6 +2956,13 @@
     max-height: 45%;
     flex-shrink: 0;
     margin-top: var(--spacing-xs);
+}
+
+/* The detail card ends at the bottom edge, where the collapsed tutorial hint ("Show hint" pill, 44px + 4px off the edge)
+   covered the lower half of Start (owner playtest 2026-12-22). Room at the end, as the recipe lists have, keeps Start
+   above it. */
+.rt-detail .unity-scroll-view__content-container {
+    padding-bottom: 56px;
 }
 
 /* Tree/List toggle. The header is a row with a shrinking title, and a default Button shrinks too, so it

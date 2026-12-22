@@ -270,19 +270,28 @@ namespace MobileIdleBuilder
 
             var open  = new List<TutorialRouteGuide.Spot>();
             var rects = new List<RectInt>();
+            System.Func<int, int, bool> blocked = (x, y) =>
+                (gridRenderer != null && !gridRenderer.IsInBounds(x, y))
+                || (GridOccupancy.Instance != null && GridOccupancy.Instance.IsOccupied(x, y))
+                || (field != null && FieldGenerator.GetFieldAt(x, y) != null);
             foreach (var s in spots)
             {
                 var fp = TutorialRouteGuide.SpotFootprint(baseFp, turns, s.Orientation);
-                bool free = true;
-                for (int x = s.Anchor.x; x < s.Anchor.x + fp.x && free; x++)
-                for (int y = s.Anchor.y; y < s.Anchor.y + fp.y && free; y++)
-                {
-                    if (GridOccupancy.Instance != null && GridOccupancy.Instance.IsOccupied(x, y)) free = false;
-                    else if (field != null && FieldGenerator.GetFieldAt(x, y) != null) free = false;
-                }
-                if (!free) continue;
+                if (!TutorialRouteGuide.Fits(s.Anchor, fp, blocked)) continue;
                 open.Add(s);
                 rects.Add(new RectInt(s.Anchor.x, s.Anchor.y, fp.x, fp.y));
+            }
+            // Every set spot is taken (usually by the player's own belts): glow the nearest free place instead of nothing.
+            // Only for a building's single spot; a spot list (Harvester pairs, fields) counts down as the player fills it.
+            if (open.Count == 0 && building != null && spots.Count == 1)
+            {
+                var fp   = TutorialRouteGuide.SpotFootprint(baseFp, turns, spots[0].Orientation);
+                var near = TutorialRouteGuide.NearestFreeSpot(spots[0], fp, blocked, 3);
+                if (near is TutorialRouteGuide.Spot n)
+                {
+                    open.Add(n);
+                    rects.Add(new RectInt(n.Anchor.x, n.Anchor.y, fp.x, fp.y));
+                }
             }
             if (open.Count == 0) { TutorialRouteGuide.ClearActiveSpots(); return null; }
             TutorialRouteGuide.SetActiveSpots(key, open);
