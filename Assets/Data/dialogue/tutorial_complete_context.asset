@@ -52,10 +52,10 @@ MonoBehaviour:
     highlightTarget: 
     action: 
   - speakerName: The Architect
-    text: 'One more tool is coming. After your second prestige the Cyclotron opens
-      in the menu: kick a particle around its ring for 30 seconds and everything
-      your factory earns is multiplied, up to three times, for a few minutes. It
-      recharges, so come back to it. Build, balance, and bank the entropy.'
+    text: 'One more tool: the Cyclotron is open in the menu now. Kick a particle
+      around its ring for 30 seconds and everything your factory earns is multiplied,
+      up to three times, for a few minutes. It recharges, so come back to it. Build,
+      balance, and bank the entropy.'
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 
