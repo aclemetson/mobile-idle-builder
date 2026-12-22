@@ -157,7 +157,7 @@
     background-color: rgba(0, 0, 0, 0);
     color: var(--color-text-secondary);
     border-width: 1px;
-    border-color: var(--color-text-secondary);
+    border-color: var(--color-muted-line);
 }
 
 /* ── Save choice at startup (SaveConflictPrompt.cs, loading-screen host) ─── */

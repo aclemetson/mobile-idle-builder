@@ -13,8 +13,9 @@
     --color-surface:        #111827;   /* Panel background */
     --color-surface-raised: #1a2336;   /* Elevated card / row */
     --color-text-primary:   #e0f7fa;   /* Light cyan text */
-    --color-text-secondary: #546e7a;   /* Muted / secondary text */
-    --color-text-on-card:   #b0c8d0;   /* Secondary text on a raised card (about 9:1 on surface-raised) */
+    --color-text-secondary: #9fb4be;   /* Secondary text: readable on every surface (about 7:1 on surface-raised; was #546e7a, 2.9:1) */
+    --color-text-on-card:   #b0c8d0;   /* Card sub-lines, a step brighter than secondary (about 9:1 on surface-raised) */
+    --color-muted-line:     #546e7a;   /* Quiet borders, tracks and the off toggle knob (the old secondary grey) */
     --color-warning:        #ffab00;   /* Alerts, energy warnings */
     --color-danger:         #ff1744;   /* Errors, decay events */
     --color-success:        #00e676;   /* Unlock, completion */
