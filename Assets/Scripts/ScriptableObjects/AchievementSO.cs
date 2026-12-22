@@ -27,6 +27,12 @@ namespace MobileIdleBuilder
         [Tooltip("Not needed for the category's 'complete all' bonus.")]
         public bool optionalForBonus;
 
+        [Header("Milestone line")]
+        [Tooltip("Progression milestones in stages share a line id; the menu shows one stage of a line at a time (AchievementLines). Empty = a single achievement.")]
+        public string line;
+        [Tooltip("1-based stage within the line; each stage needs more of the same thing, counted over the whole game.")]
+        public int stage;
+
         [Header("Rewards")]
         public CosmeticSO[] rewards;        // cosmetics unlocked on completion
         public int paidCurrencyReward;      // Crystals (◆) awarded when claimed

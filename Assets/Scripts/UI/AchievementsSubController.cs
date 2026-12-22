@@ -308,14 +308,18 @@ namespace MobileIdleBuilder
                 return;
             }
 
-            foreach (var achievement in all)
+            // Milestone lines show one stage at a time (AchievementLines).
+            _stageCounts = AchievementLines.StageCounts(all);
+            foreach (var achievement in AchievementLines.Visible(all, _service.IsCompleted, _service.IsClaimable))
             {
-                if (achievement == null || achievement.category != _category) continue;
+                if (achievement.category != _category) continue;
                 _list.Add(BuildCard(achievement));
             }
 
             HUDController.SetElementVisible(_claimAll, _service.ClaimableCount > 0);
         }
+
+        System.Collections.Generic.Dictionary<string, int> _stageCounts;
 
         VisualElement BuildCard(AchievementSO achievement)
         {
@@ -344,6 +348,13 @@ namespace MobileIdleBuilder
             var descLabel = new Label(isHidden ? Loc.Ui("Complete a hidden objective to reveal.") : achievement.Description);
             descLabel.AddToClassList("ach-card-desc");
             body.Add(nameLabel);
+            if (!isHidden && !string.IsNullOrEmpty(achievement.line) && _stageCounts != null
+                && _stageCounts.TryGetValue(achievement.line, out int stageCount) && stageCount > 1)
+            {
+                var stageLabel = new Label(Loc.Ui("Stage {0} of {1}", achievement.stage, stageCount));
+                stageLabel.AddToClassList("ach-card-stage");
+                body.Add(stageLabel);
+            }
             body.Add(descLabel);
 
             // Currency reward hint

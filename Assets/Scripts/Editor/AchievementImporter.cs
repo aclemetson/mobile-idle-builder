@@ -80,6 +80,8 @@ namespace MobileIdleBuilder.Editor
                 so.triggerQuantity      = def.triggerQuantity;
                 so.lastRunShare         = def.lastRunShare;
                 so.optionalForBonus     = def.optionalForBonus;
+                so.line                 = def.line ?? "";
+                so.stage                = def.stage;
                 so.paidCurrencyReward   = def.paidCurrencyReward;
                 so.prestigeCurrencyReward = def.prestigeCurrencyReward;
 
@@ -136,6 +138,8 @@ namespace MobileIdleBuilder.Editor
             public int    triggerQuantity;
             public float  lastRunShare;
             public bool   optionalForBonus;
+            public string line;
+            public int    stage;
             public int    paidCurrencyReward;
             public int    prestigeCurrencyReward;
             public bool   isHidden;

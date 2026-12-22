@@ -151,6 +151,14 @@
     margin-top: 2px;
 }
 
+/* Milestone lines: "Stage 2 of 5" under the name (AchievementLines). */
+.ach-card-stage {
+    color: var(--color-currency-crystal);
+    font-size: var(--font-size-xs);
+    -unity-font-style: bold;
+    margin-top: 1px;
+}
+
 .ach-card-reward {
     color: var(--color-currency-crystal);
     font-size: var(--font-size-xs);
