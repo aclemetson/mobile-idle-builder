@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: Excellent work. You've synthesized protons and neutrons and converted them
-      to entropy. Now, let's make our first atom. Purchase Hydrogen Synthesis in
-      the Research panel.
+    text: 'Your nucleons are flowing. Next, atoms: Hydrogen Synthesis unlocks the
+      Atom Generator, which joins a proton and an electron into hydrogen. Purchase
+      it in the Research panel.'
     portrait: {fileID: 0}
     pauseGame: 1
     highlightTarget: 

@@ -90,6 +90,29 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void FastStart_RemovedHandCraftingSteps_ResumeAtResearch()
+        {
+            MakeFlow("close_demon_panel", "open_research_drawer", "buy_automation_i", "place_first_building");
+            Assert.AreEqual(1, ECSLoadBridge.ResolveStepIndex("sell_quarks_in_demon"));
+            Assert.AreEqual(1, ECSLoadBridge.ResolveStepIndex("gather_for_hydrogen"));
+            Assert.AreEqual(2, ECSLoadBridge.ResolveStepIndex("intro_automation_i"));
+        }
+
+        [Test]
+        public void FastStart_SavePastAutomationWithoutIt_GoesBackToResearch()
+        {
+            MakeFlow("close_demon_panel", "open_research_drawer", "buy_automation_i", "place_first_building",
+                     "buy_recombination_i", "craft_two_protons");
+            var none   = new System.Collections.Generic.List<string> { "recombination_i" };
+            var bought = new System.Collections.Generic.List<string> { "recombination_i", "automation_i" };
+            Assert.AreEqual(1, ECSLoadBridge.ResumeAtUnboughtAutomation(4, none), "old-order save on Recombination I");
+            Assert.AreEqual(1, ECSLoadBridge.ResumeAtUnboughtAutomation(5, null));
+            Assert.AreEqual(5, ECSLoadBridge.ResumeAtUnboughtAutomation(5, bought), "has Automation I");
+            Assert.AreEqual(2, ECSLoadBridge.ResumeAtUnboughtAutomation(2, none), "not past the purchase yet");
+            Assert.AreEqual(0, ECSLoadBridge.ResumeAtUnboughtAutomation(0, none));
+        }
+
+        [Test]
         public void RetiredSteps_AreGoneFromTheFlow_AndPointAtLiveSteps()
         {
             var json = System.IO.File.ReadAllText("Assets/Data/game_data.json");

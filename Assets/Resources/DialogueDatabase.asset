@@ -61,8 +61,6 @@ MonoBehaviour:
     dialogue: {fileID: 11400000, guid: c1f857720c17263428a958ad66e7f481, type: 2}
   - id: hydrogen_to_demon
     dialogue: {fileID: 11400000, guid: 52d2bd5e554a3794fb503869c090d2e2, type: 2}
-  - id: intro_automation_i
-    dialogue: {fileID: 11400000, guid: 365b9f576d8a8894ebcaadfa019a9ee6, type: 2}
   - id: buy_automation_i_context
     dialogue: {fileID: 11400000, guid: ee2bc6f993a0ffd4c8f7af54b8e9a361, type: 2}
   - id: place_conveyor_context
