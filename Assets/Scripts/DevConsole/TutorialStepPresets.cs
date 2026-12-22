@@ -19,16 +19,13 @@ namespace MobileIdleBuilder.Dev
         static readonly Dictionary<string, long> s_EntropyTable = new()
         {
             { "intro_dialogue",               250 },
-            { "buy_recombination_i",          265 },   // enough to afford 100e purchase
-            { "recombination_unlocked",       165 },   // after -100e
-            { "collect_quarks_for_nucleons",  165 },
-            { "buy_hydrogen_synthesis",       177 },   // enough to afford 50e purchase
-            { "gather_for_hydrogen",          127 },   // after -50e
-            { "buy_automation_i",             137 },   // enough to afford 25e purchase
-            { "place_first_building",         112 },   // after -25e; enough for 100e Harvester
-            { "place_conveyor",                12 },   // after -100e Harvester
-            { "automation_started",          387 },   // 12 + place_conveyor reward 375 (#274)
-            { "place_quark_harvester",        375 },   // two more Harvesters: 150e + 225e (1.5x purchase scaling)
+            { "buy_automation_i",             262 },   // 250 + 5 electrons sold; enough for the 25e purchase
+            { "place_first_building",         237 },   // after -25e; enough for the 100e Harvester
+            { "place_conveyor",               137 },   // after -100e Harvester
+            { "automation_started",           512 },   // 137 + place_conveyor reward 375 (#274)
+            { "buy_recombination_i",          512 },   // enough for the 100e purchase
+            { "collect_quarks_for_nucleons",  412 },   // after -100e
+            { "place_quark_harvester",        412 },   // two more Harvesters: 150e + 225e (1.5x purchase scaling)
             { "intro_sfc",                   350 },   // after -375e Harvesters; place_quark_harvester reward 350 (#274)
             { "place_sfc",                   350 },   // Combiner 200e + Generator 150e, both covered by the reward
             { "place_generator",             150 },   // after -200e Combiner
@@ -37,6 +34,7 @@ namespace MobileIdleBuilder.Dev
             { "configure_sfc_recipes",         50 },
             { "route_nucleons_to_demon",        50 },
             { "nucleon_loop_complete",         100 },
+            { "buy_hydrogen_synthesis",       100 },   // g10: moved here from the hand-crafting chain; 50e
             { "intro_atom_gen",               350 },   // enough for 350e Atom Generator
             { "place_atom_generator",         350 },
             { "connect_atom_gen_inputs",        50 },

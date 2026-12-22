@@ -130,6 +130,12 @@ that keeps the checklist and notes.
 - For idle gaps use `away <seconds>` (offline earnings with the idle cap), not a high speed.
 - The speed does not survive an app restart.
 
+**Main tutorial as a new player**: `tutorial fresh` saves your game as the `visit return` point, then loads a brand-new
+save on the same account (no prestige, research, achievements or upgrades; starting entropy; the main tutorial from
+step 0), so the tutorial plays exactly as on a first install. `visit return` brings your game back. Finish with
+`visit return` in the same sitting: until then the test run saves and syncs like normal play. Recipe knowledge is
+separate and stays as it is (2026-12-22, g10).
+
 **World tutorials**: `tutorial worlds` lists every world with the two ways in: `tutorial restart <world>` (keep your
 game, enter that world on a fresh map, its tutorial from the start) and `block load <its first block>` (a typical
 first arrival).

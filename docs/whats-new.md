@@ -7,4 +7,4 @@
   (engineering.enabled, for one).
   HTML comments like this one are stripped. See scripts/whats_new.py.
 -->
-- Achievements: more milestone stages for later in the game, and Progression only shows goals you can reach.
+- A quicker start: new players get their first machine running within the first minute, with less reading and hand-crafting.
