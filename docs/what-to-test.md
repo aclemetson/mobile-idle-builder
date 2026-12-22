@@ -5,5 +5,5 @@
   under 450 characters: Google Play allows 500 with the build line, and the rest is cut. Never name features that are
   switched off on phones. Blank = the player notes (docs/whats-new.md) are sent instead. See scripts/whats_new.py.
 -->
-- New, shorter tutorial start: your first Harvester comes right after the first sale. Tell us how long it took to place your first building and belt, and anything confusing.
-- Testers with the dev console: 'tutorial fresh' plays it as a first install, then 'visit return' brings your game back.
+- The Cyclotron now opens when the tutorial ends (first Carbon), not at the second prestige. Try a kick right away.
+- Fixed: Show hint covered Research's Start; Recipe tab layout; card names breaking mid-word; no glow on the Atom Generator step when a belt sat on its tiles.
