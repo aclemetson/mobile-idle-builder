@@ -346,6 +346,7 @@
             </ui:VisualElement>
             <!-- Category tabs -->
             <ui:VisualElement name="achievements-tabs" class="achievements-tabs">
+                <ui:Button name="ach-tab-season"      text="Season"      class="achievements-tab hidden" />
                 <ui:Button name="ach-tab-daily"       text="Daily"       class="achievements-tab achievements-tab--active" />
                 <ui:Button name="ach-tab-weekly"      text="Weekly"      class="achievements-tab" />
                 <ui:Button name="ach-tab-monthly"     text="Monthly"     class="achievements-tab" />
