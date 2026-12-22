@@ -43,7 +43,7 @@ Slide-in panels share `class="slide-panel hidden"` — visibility is toggled by 
 
 ## Tutorial sell gate (Maxwell's Demon)
 
-During the hand-crafting phase, which runs up to the last tutorial step that advances on `InventoryZero`, the Demon panel only takes what the current step asks for. `TutorialSellPolicy.CanSell` lets a sell step sell its condition items and `demonHighlightItemIds`, and lets any other step in the phase sell nothing. After that phase, or outside the tutorial, everything sells. Belt deliveries never go through the policy.
+During the hand-crafting phase, which runs up to the last tutorial step that advances on `InventoryZero`, the Demon panel only takes what the current step asks for. `TutorialSellPolicy.CanSell` lets a sell step sell its condition items and `demonHighlightItemIds`, and lets any other step in the phase sell nothing. After that phase, or outside the tutorial, everything sells. Belt deliveries never go through the policy. Since the g10 fast start (2026-12-22) the phase is only the first electron sale (`sell_electrons_in_demon`); from Automation I on, belts carry everything to the Demon.
 
 How the panel enforces it (`MaxwellsDemonController`):
 - Rows that can't be sold get `demon-item--locked`: they are dimmed and show no value.

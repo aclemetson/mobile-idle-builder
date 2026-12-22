@@ -34,8 +34,8 @@ MonoBehaviour:
       cell: {x: 0, y: 0}
       cycleId: 
     skipCondition:
-      researchId: recombination_i
-      skipToId: collect_quarks_for_nucleons
+      researchId: automation_i
+      skipToId: place_first_building
     onEnter:
       dialogue: {fileID: 11400000, guid: c8d1a109e3f4550607082930a1a2b3cb, type: 2}
       highlightTarget: 
@@ -215,210 +215,6 @@ MonoBehaviour:
     rewardEntropy: 0
     crewSites: 0
     rewardItems: []
-  - id: explain_quark_field
-    hintText: 
-    advanceCondition:
-      type: 3
-      anyOf: 0
-      items: []
-      uiEventId: dialogue_complete
-      researchId: 
-      minCount: 0
-      buildingType: -1
-      buildingIsEntropySink: 0
-      fromBuildingType: -1
-      minLevel: 0
-      fieldId: 
-      recipeId: -1
-      requireCell: 0
-      cell: {x: 0, y: 0}
-      cycleId: 
-    skipCondition:
-      researchId: 
-      skipToId: 
-    onEnter:
-      dialogue: {fileID: 11400000, guid: e66c4f8154eb5c743a390caebea6173c, type: 2}
-      highlightTarget: quark_field
-      highlightMode: 2
-      blockCollection: 1
-      collectionFilter: None
-      pulseButtonId: 
-      demonHighlightItemIds: 
-      buildingInteractionGate: 0
-      lockedMessages: []
-    lockedResearchIds: []
-    isSubstep: 0
-    rewardEntropy: 0
-    crewSites: 0
-    rewardItems: []
-  - id: collect_quarks
-    hintText: Tap the quark field to collect 5 Up Quarks and 5 Down Quarks.
-    advanceCondition:
-      type: 1
-      anyOf: 0
-      items:
-      - itemId: 1
-        quantity: 5
-      - itemId: 2
-        quantity: 5
-      uiEventId: 
-      researchId: 
-      minCount: 0
-      buildingType: -1
-      buildingIsEntropySink: 0
-      fromBuildingType: -1
-      minLevel: 0
-      fieldId: 
-      recipeId: -1
-      requireCell: 0
-      cell: {x: 0, y: 0}
-      cycleId: 
-    skipCondition:
-      researchId: 
-      skipToId: 
-    onEnter:
-      dialogue: {fileID: 0}
-      highlightTarget: quark_field
-      highlightMode: 2
-      blockCollection: 0
-      collectionFilter: Quark
-      pulseButtonId: 
-      demonHighlightItemIds: 
-      buildingInteractionGate: 1
-      lockedMessages:
-      - triggerId: electron_field
-        message: Time to collect quarks!
-        icon: "\u26A0"
-        modifier: warning
-      - triggerId: building
-        message: Focus on the quark field for now.
-        icon: "\u26A0"
-        modifier: warning
-    lockedResearchIds: []
-    isSubstep: 0
-    rewardEntropy: 0
-    crewSites: 0
-    rewardItems: []
-  - id: direct_to_maxwells_demon_quarks
-    hintText: Bring your quarks to Maxwell's Demon to convert them to entropy.
-    advanceCondition:
-      type: 3
-      anyOf: 0
-      items: []
-      uiEventId: demon_opened
-      researchId: 
-      minCount: 0
-      buildingType: -1
-      buildingIsEntropySink: 0
-      fromBuildingType: -1
-      minLevel: 0
-      fieldId: 
-      recipeId: -1
-      requireCell: 0
-      cell: {x: 0, y: 0}
-      cycleId: 
-    skipCondition:
-      researchId: 
-      skipToId: 
-    onEnter:
-      dialogue: {fileID: 11400000, guid: 590c01a4be3e11045854bc6ca5b6c434, type: 2}
-      highlightTarget: maxwells_demon
-      highlightMode: 1
-      blockCollection: 1
-      collectionFilter: None
-      pulseButtonId: 
-      demonHighlightItemIds: 
-      buildingInteractionGate: 2
-      lockedMessages:
-      - triggerId: electron_field
-        message: Deposit your quarks in Maxwell's Demon!
-        icon: "\u26A0"
-        modifier: warning
-      - triggerId: quark_field
-        message: Deposit your quarks in Maxwell's Demon!
-        icon: "\u26A0"
-        modifier: warning
-    lockedResearchIds: []
-    isSubstep: 0
-    rewardEntropy: 0
-    crewSites: 0
-    rewardItems: []
-  - id: sell_quarks_in_demon
-    hintText: Drag your quarks into the demon to sell them.
-    advanceCondition:
-      type: 2
-      anyOf: 0
-      items:
-      - itemId: 1
-        quantity: 1
-      - itemId: 2
-        quantity: 1
-      uiEventId: 
-      researchId: 
-      minCount: 0
-      buildingType: -1
-      buildingIsEntropySink: 0
-      fromBuildingType: -1
-      minLevel: 0
-      fieldId: 
-      recipeId: -1
-      requireCell: 0
-      cell: {x: 0, y: 0}
-      cycleId: 
-    skipCondition:
-      researchId: 
-      skipToId: 
-    onEnter:
-      dialogue: {fileID: 11400000, guid: 99a19d45a11cdfa4f8ab8d26eef33556, type: 2}
-      highlightTarget: 
-      highlightMode: 0
-      blockCollection: 1
-      collectionFilter: None
-      pulseButtonId: 
-      demonHighlightItemIds: 0100000002000000
-      buildingInteractionGate: 0
-      lockedMessages: []
-    lockedResearchIds: []
-    isSubstep: 0
-    rewardEntropy: 0
-    crewSites: 0
-    rewardItems: []
-  - id: close_demon_panel_quarks
-    hintText: Great! Close the panel when you're ready.
-    advanceCondition:
-      type: 3
-      anyOf: 0
-      items: []
-      uiEventId: demon_closed
-      researchId: 
-      minCount: 0
-      buildingType: -1
-      buildingIsEntropySink: 0
-      fromBuildingType: -1
-      minLevel: 0
-      fieldId: 
-      recipeId: -1
-      requireCell: 0
-      cell: {x: 0, y: 0}
-      cycleId: 
-    skipCondition:
-      researchId: 
-      skipToId: 
-    onEnter:
-      dialogue: {fileID: 11400000, guid: 394d8c01a47720a4cb74d33af6dfb63c, type: 2}
-      highlightTarget: 
-      highlightMode: 0
-      blockCollection: 1
-      collectionFilter: None
-      pulseButtonId: 
-      demonHighlightItemIds: 
-      buildingInteractionGate: 0
-      lockedMessages: []
-    lockedResearchIds: []
-    isSubstep: 0
-    rewardEntropy: 0
-    crewSites: 0
-    rewardItems: []
   - id: open_research_drawer
     hintText: Open the menu on the left to find the Research panel.
     advanceCondition:
@@ -466,760 +262,6 @@ MonoBehaviour:
         message: Find the Research panel.
         icon: "\u26A0"
         modifier: warning
-    lockedResearchIds: []
-    isSubstep: 0
-    rewardEntropy: 0
-    crewSites: 0
-    rewardItems: []
-  - id: buy_recombination_i
-    hintText: Purchase Recombination I to unlock nucleon synthesis.
-    advanceCondition:
-      type: 4
-      anyOf: 0
-      items: []
-      uiEventId: 
-      researchId: recombination_i
-      minCount: 0
-      buildingType: -1
-      buildingIsEntropySink: 0
-      fromBuildingType: -1
-      minLevel: 0
-      fieldId: 
-      recipeId: -1
-      requireCell: 0
-      cell: {x: 0, y: 0}
-      cycleId: 
-    skipCondition:
-      researchId: 
-      skipToId: 
-    onEnter:
-      dialogue: {fileID: 11400000, guid: e1b55df33845ca549bb8c13a921efc47, type: 2}
-      highlightTarget: 
-      highlightMode: 0
-      blockCollection: 1
-      collectionFilter: None
-      pulseButtonId: btn-research
-      demonHighlightItemIds: 
-      buildingInteractionGate: 1
-      lockedMessages:
-      - triggerId: electron_field
-        message: Purchase Recombination I first.
-        icon: "\u26A0"
-        modifier: warning
-      - triggerId: quark_field
-        message: Purchase Recombination I first.
-        icon: "\u26A0"
-        modifier: warning
-      - triggerId: building
-        message: Purchase Recombination I first.
-        icon: "\u26A0"
-        modifier: warning
-      - triggerId: nav_other
-        message: Use the Research panel.
-        icon: "\u26A0"
-        modifier: warning
-    lockedResearchIds: []
-    isSubstep: 0
-    rewardEntropy: 0
-    crewSites: 0
-    rewardItems: []
-  - id: recombination_unlocked
-    hintText: 
-    advanceCondition:
-      type: 3
-      anyOf: 0
-      items: []
-      uiEventId: dialogue_complete
-      researchId: 
-      minCount: 0
-      buildingType: -1
-      buildingIsEntropySink: 0
-      fromBuildingType: -1
-      minLevel: 0
-      fieldId: 
-      recipeId: -1
-      requireCell: 0
-      cell: {x: 0, y: 0}
-      cycleId: 
-    skipCondition:
-      researchId: 
-      skipToId: 
-    onEnter:
-      dialogue: {fileID: 11400000, guid: ae60c9e3c0e19e04d903f7378c04c38f, type: 2}
-      highlightTarget: 
-      highlightMode: 0
-      blockCollection: 1
-      collectionFilter: None
-      pulseButtonId: 
-      demonHighlightItemIds: 
-      buildingInteractionGate: 1
-      lockedMessages: []
-    lockedResearchIds: []
-    isSubstep: 0
-    rewardEntropy: 0
-    crewSites: 0
-    rewardItems: []
-  - id: collect_quarks_for_nucleons
-    hintText: Collect 8 Up Quarks and 8 Down Quarks. You'll need them to synthesize
-      2 Protons and 2 Neutrons.
-    advanceCondition:
-      type: 1
-      anyOf: 0
-      items:
-      - itemId: 1
-        quantity: 8
-      - itemId: 2
-        quantity: 8
-      uiEventId: 
-      researchId: 
-      minCount: 0
-      buildingType: -1
-      buildingIsEntropySink: 0
-      fromBuildingType: -1
-      minLevel: 0
-      fieldId: 
-      recipeId: -1
-      requireCell: 0
-      cell: {x: 0, y: 0}
-      cycleId: 
-    skipCondition:
-      researchId: 
-      skipToId: 
-    onEnter:
-      dialogue: {fileID: 0}
-      highlightTarget: quark_field
-      highlightMode: 2
-      blockCollection: 0
-      collectionFilter: Quark
-      pulseButtonId: 
-      demonHighlightItemIds: 
-      buildingInteractionGate: 1
-      lockedMessages:
-      - triggerId: electron_field
-        message: Focus on quarks for now.
-        icon: "\u26A0"
-        modifier: warning
-      - triggerId: building
-        message: Gather quarks first.
-        icon: "\u26A0"
-        modifier: warning
-    lockedResearchIds:
-    - hydrogen_synthesis
-    isSubstep: 0
-    rewardEntropy: 0
-    crewSites: 0
-    rewardItems: []
-  - id: open_recipe_panel_for_nucleons
-    hintText: Open the Recipe menu to craft nucleons from quarks.
-    advanceCondition:
-      type: 3
-      anyOf: 0
-      items: []
-      uiEventId: recipe_panel_opened
-      researchId: 
-      minCount: 0
-      buildingType: -1
-      buildingIsEntropySink: 0
-      fromBuildingType: -1
-      minLevel: 0
-      fieldId: 
-      recipeId: -1
-      requireCell: 0
-      cell: {x: 0, y: 0}
-      cycleId: 
-    skipCondition:
-      researchId: 
-      skipToId: 
-    onEnter:
-      dialogue: {fileID: 11400000, guid: 6a8e086bcbdf207429ba5033c4ffeed7, type: 2}
-      highlightTarget: 
-      highlightMode: 0
-      blockCollection: 1
-      collectionFilter: None
-      pulseButtonId: btn-recipes
-      demonHighlightItemIds: 
-      buildingInteractionGate: 1
-      lockedMessages:
-      - triggerId: building
-        message: Open the Build menu first.
-        icon: "\u26A0"
-        modifier: warning
-    lockedResearchIds:
-    - hydrogen_synthesis
-    isSubstep: 0
-    rewardEntropy: 0
-    crewSites: 0
-    rewardItems: []
-  - id: craft_two_protons
-    hintText: Craft 2 Protons. Each requires 2 Up Quarks and 1 Down Quark.
-    advanceCondition:
-      type: 1
-      anyOf: 0
-      items:
-      - itemId: 4
-        quantity: 2
-      uiEventId: 
-      researchId: 
-      minCount: 0
-      buildingType: -1
-      buildingIsEntropySink: 0
-      fromBuildingType: -1
-      minLevel: 0
-      fieldId: 
-      recipeId: -1
-      requireCell: 0
-      cell: {x: 0, y: 0}
-      cycleId: 
-    skipCondition:
-      researchId: 
-      skipToId: 
-    onEnter:
-      dialogue: {fileID: 11400000, guid: 016f733804817714ab9c149f22636765, type: 2}
-      highlightTarget: 
-      highlightMode: 0
-      blockCollection: 1
-      collectionFilter: None
-      pulseButtonId: 
-      demonHighlightItemIds: 
-      buildingInteractionGate: 0
-      lockedMessages: []
-    lockedResearchIds:
-    - hydrogen_synthesis
-    isSubstep: 0
-    rewardEntropy: 0
-    crewSites: 0
-    rewardItems: []
-  - id: craft_two_neutrons
-    hintText: Now craft 2 Neutrons. Each requires 1 Up Quark and 2 Down Quarks.
-    advanceCondition:
-      type: 1
-      anyOf: 0
-      items:
-      - itemId: 5
-        quantity: 2
-      uiEventId: 
-      researchId: 
-      minCount: 0
-      buildingType: -1
-      buildingIsEntropySink: 0
-      fromBuildingType: -1
-      minLevel: 0
-      fieldId: 
-      recipeId: -1
-      requireCell: 0
-      cell: {x: 0, y: 0}
-      cycleId: 
-    skipCondition:
-      researchId: 
-      skipToId: 
-    onEnter:
-      dialogue: {fileID: 11400000, guid: d49e59be07ea89246aae507cf4cd2bfa, type: 2}
-      highlightTarget: 
-      highlightMode: 0
-      blockCollection: 1
-      collectionFilter: None
-      pulseButtonId: 
-      demonHighlightItemIds: 
-      buildingInteractionGate: 0
-      lockedMessages: []
-    lockedResearchIds:
-    - hydrogen_synthesis
-    isSubstep: 0
-    rewardEntropy: 0
-    crewSites: 0
-    rewardItems: []
-  - id: direct_to_demon_for_nucleons
-    hintText: Tap Maxwell's Demon to sell your Protons and Neutrons for entropy.
-    advanceCondition:
-      type: 3
-      anyOf: 0
-      items: []
-      uiEventId: demon_opened
-      researchId: 
-      minCount: 0
-      buildingType: -1
-      buildingIsEntropySink: 0
-      fromBuildingType: -1
-      minLevel: 0
-      fieldId: 
-      recipeId: -1
-      requireCell: 0
-      cell: {x: 0, y: 0}
-      cycleId: 
-    skipCondition:
-      researchId: 
-      skipToId: 
-    onEnter:
-      dialogue: {fileID: 11400000, guid: 0a0e1f5b0b80dba48b0db2c6c0afd2ad, type: 2}
-      highlightTarget: maxwells_demon
-      highlightMode: 2
-      blockCollection: 1
-      collectionFilter: None
-      pulseButtonId: 
-      demonHighlightItemIds: 
-      buildingInteractionGate: 2
-      lockedMessages:
-      - triggerId: electron_field
-        message: Sell your nucleons first.
-        icon: "\u26A0"
-        modifier: warning
-      - triggerId: quark_field
-        message: Sell your nucleons first.
-        icon: "\u26A0"
-        modifier: warning
-      - triggerId: building
-        message: Tap Maxwell's Demon to sell.
-        icon: "\u26A0"
-        modifier: warning
-    lockedResearchIds:
-    - hydrogen_synthesis
-    isSubstep: 0
-    rewardEntropy: 0
-    crewSites: 0
-    rewardItems: []
-  - id: sell_protons_and_neutrons
-    hintText: Deposit your Protons and Neutrons into the Demon.
-    advanceCondition:
-      type: 2
-      anyOf: 0
-      items:
-      - itemId: 4
-        quantity: 1
-      - itemId: 5
-        quantity: 1
-      uiEventId: 
-      researchId: 
-      minCount: 0
-      buildingType: -1
-      buildingIsEntropySink: 0
-      fromBuildingType: -1
-      minLevel: 0
-      fieldId: 
-      recipeId: -1
-      requireCell: 0
-      cell: {x: 0, y: 0}
-      cycleId: 
-    skipCondition:
-      researchId: 
-      skipToId: 
-    onEnter:
-      dialogue: {fileID: 11400000, guid: ccb94d126d6922144a5570cd33e62fe4, type: 2}
-      highlightTarget: 
-      highlightMode: 0
-      blockCollection: 1
-      collectionFilter: None
-      pulseButtonId: 
-      demonHighlightItemIds: 0400000005000000
-      buildingInteractionGate: 2
-      lockedMessages: []
-    lockedResearchIds:
-    - hydrogen_synthesis
-    isSubstep: 0
-    rewardEntropy: 0
-    crewSites: 0
-    rewardItems: []
-  - id: close_demon_after_nucleons
-    hintText: Close Maxwell's Demon.
-    advanceCondition:
-      type: 3
-      anyOf: 0
-      items: []
-      uiEventId: demon_closed
-      researchId: 
-      minCount: 0
-      buildingType: -1
-      buildingIsEntropySink: 0
-      fromBuildingType: -1
-      minLevel: 0
-      fieldId: 
-      recipeId: -1
-      requireCell: 0
-      cell: {x: 0, y: 0}
-      cycleId: 
-    skipCondition:
-      researchId: 
-      skipToId: 
-    onEnter:
-      dialogue: {fileID: 11400000, guid: 7f389ddb390897d47bb1dfe84e78c853, type: 2}
-      highlightTarget: 
-      highlightMode: 0
-      blockCollection: 1
-      collectionFilter: None
-      pulseButtonId: 
-      demonHighlightItemIds: 
-      buildingInteractionGate: 2
-      lockedMessages: []
-    lockedResearchIds:
-    - hydrogen_synthesis
-    isSubstep: 0
-    rewardEntropy: 0
-    crewSites: 0
-    rewardItems: []
-  - id: buy_hydrogen_synthesis
-    hintText: Purchase Hydrogen Synthesis in the Research panel to unlock atomic
-      assembly.
-    advanceCondition:
-      type: 4
-      anyOf: 0
-      items: []
-      uiEventId: 
-      researchId: hydrogen_synthesis
-      minCount: 0
-      buildingType: -1
-      buildingIsEntropySink: 0
-      fromBuildingType: -1
-      minLevel: 0
-      fieldId: 
-      recipeId: -1
-      requireCell: 0
-      cell: {x: 0, y: 0}
-      cycleId: 
-    skipCondition:
-      researchId: 
-      skipToId: 
-    onEnter:
-      dialogue: {fileID: 11400000, guid: 418af13f160255247b2400d6b5df1af5, type: 2}
-      highlightTarget: 
-      highlightMode: 0
-      blockCollection: 1
-      collectionFilter: None
-      pulseButtonId: btn-research
-      demonHighlightItemIds: 
-      buildingInteractionGate: 1
-      lockedMessages:
-      - triggerId: electron_field
-        message: Purchase Hydrogen Synthesis first.
-        icon: "\u26A0"
-        modifier: warning
-      - triggerId: quark_field
-        message: Purchase Hydrogen Synthesis first.
-        icon: "\u26A0"
-        modifier: warning
-      - triggerId: building
-        message: Purchase Hydrogen Synthesis first.
-        icon: "\u26A0"
-        modifier: warning
-      - triggerId: nav_other
-        message: Use the Research panel.
-        icon: "\u26A0"
-        modifier: warning
-    lockedResearchIds: []
-    isSubstep: 0
-    rewardEntropy: 0
-    crewSites: 0
-    rewardItems: []
-  - id: gather_for_hydrogen
-    hintText: Collect 4 Up Quarks, 2 Down Quarks, and 2 Electrons to craft Hydrogen
-      atoms.
-    advanceCondition:
-      type: 1
-      anyOf: 0
-      items:
-      - itemId: 1
-        quantity: 4
-      - itemId: 2
-        quantity: 2
-      - itemId: 3
-        quantity: 2
-      uiEventId: 
-      researchId: 
-      minCount: 0
-      buildingType: -1
-      buildingIsEntropySink: 0
-      fromBuildingType: -1
-      minLevel: 0
-      fieldId: 
-      recipeId: -1
-      requireCell: 0
-      cell: {x: 0, y: 0}
-      cycleId: 
-    skipCondition:
-      researchId: 
-      skipToId: 
-    onEnter:
-      dialogue: {fileID: 11400000, guid: 15ccdb3025040554895756ea1907247a, type: 2}
-      highlightTarget: 
-      highlightMode: 0
-      blockCollection: 0
-      collectionFilter: None
-      pulseButtonId: 
-      demonHighlightItemIds: 
-      buildingInteractionGate: 1
-      lockedMessages:
-      - triggerId: building
-        message: Gather resources first.
-        icon: "\u26A0"
-        modifier: warning
-    lockedResearchIds: []
-    isSubstep: 1
-    rewardEntropy: 0
-    crewSites: 0
-    rewardItems: []
-  - id: craft_protons_for_hydrogen
-    hintText: Craft 2 Protons to use in Hydrogen synthesis.
-    advanceCondition:
-      type: 1
-      anyOf: 0
-      items:
-      - itemId: 4
-        quantity: 2
-      uiEventId: 
-      researchId: 
-      minCount: 0
-      buildingType: -1
-      buildingIsEntropySink: 0
-      fromBuildingType: -1
-      minLevel: 0
-      fieldId: 
-      recipeId: -1
-      requireCell: 0
-      cell: {x: 0, y: 0}
-      cycleId: 
-    skipCondition:
-      researchId: 
-      skipToId: 
-    onEnter:
-      dialogue: {fileID: 11400000, guid: 2702c6b2c8bc461449e7913f64f13706, type: 2}
-      highlightTarget: 
-      highlightMode: 0
-      blockCollection: 1
-      collectionFilter: None
-      pulseButtonId: btn-recipes
-      demonHighlightItemIds: 
-      buildingInteractionGate: 0
-      lockedMessages: []
-    lockedResearchIds: []
-    isSubstep: 1
-    rewardEntropy: 0
-    crewSites: 0
-    rewardItems: []
-  - id: craft_hydrogen
-    hintText: Combine a Proton and an Electron to craft 2 Hydrogen atoms.
-    advanceCondition:
-      type: 1
-      anyOf: 0
-      items:
-      - itemId: 6
-        quantity: 2
-      uiEventId: 
-      researchId: 
-      minCount: 0
-      buildingType: -1
-      buildingIsEntropySink: 0
-      fromBuildingType: -1
-      minLevel: 0
-      fieldId: 
-      recipeId: -1
-      requireCell: 0
-      cell: {x: 0, y: 0}
-      cycleId: 
-    skipCondition:
-      researchId: 
-      skipToId: 
-    onEnter:
-      dialogue: {fileID: 11400000, guid: 9cb32db6eea8ef140b3571634f636726, type: 2}
-      highlightTarget: 
-      highlightMode: 0
-      blockCollection: 1
-      collectionFilter: None
-      pulseButtonId: btn-recipes
-      demonHighlightItemIds: 
-      buildingInteractionGate: 0
-      lockedMessages: []
-    lockedResearchIds: []
-    isSubstep: 1
-    rewardEntropy: 0
-    crewSites: 0
-    rewardItems: []
-  - id: hydrogen_crafted
-    hintText: 
-    advanceCondition:
-      type: 3
-      anyOf: 0
-      items: []
-      uiEventId: dialogue_complete
-      researchId: 
-      minCount: 0
-      buildingType: -1
-      buildingIsEntropySink: 0
-      fromBuildingType: -1
-      minLevel: 0
-      fieldId: 
-      recipeId: -1
-      requireCell: 0
-      cell: {x: 0, y: 0}
-      cycleId: 
-    skipCondition:
-      researchId: 
-      skipToId: 
-    onEnter:
-      dialogue: {fileID: 11400000, guid: c1f857720c17263428a958ad66e7f481, type: 2}
-      highlightTarget: 
-      highlightMode: 0
-      blockCollection: 1
-      collectionFilter: None
-      pulseButtonId: 
-      demonHighlightItemIds: 
-      buildingInteractionGate: 1
-      lockedMessages: []
-    lockedResearchIds: []
-    isSubstep: 0
-    rewardEntropy: 0
-    crewSites: 0
-    rewardItems: []
-  - id: direct_to_demon_for_hydrogen
-    hintText: Bring your Hydrogen atoms to Maxwell's Demon.
-    advanceCondition:
-      type: 3
-      anyOf: 0
-      items: []
-      uiEventId: demon_opened
-      researchId: 
-      minCount: 0
-      buildingType: -1
-      buildingIsEntropySink: 0
-      fromBuildingType: -1
-      minLevel: 0
-      fieldId: 
-      recipeId: -1
-      requireCell: 0
-      cell: {x: 0, y: 0}
-      cycleId: 
-    skipCondition:
-      researchId: 
-      skipToId: 
-    onEnter:
-      dialogue: {fileID: 11400000, guid: 52d2bd5e554a3794fb503869c090d2e2, type: 2}
-      highlightTarget: maxwells_demon
-      highlightMode: 1
-      blockCollection: 1
-      collectionFilter: None
-      pulseButtonId: 
-      demonHighlightItemIds: 
-      buildingInteractionGate: 2
-      lockedMessages:
-      - triggerId: electron_field
-        message: Sell your hydrogen first.
-        icon: "\u26A0"
-        modifier: warning
-      - triggerId: quark_field
-        message: Sell your hydrogen first.
-        icon: "\u26A0"
-        modifier: warning
-      - triggerId: building
-        message: Tap Maxwell's Demon to sell.
-        icon: "\u26A0"
-        modifier: warning
-    lockedResearchIds: []
-    isSubstep: 0
-    rewardEntropy: 0
-    crewSites: 0
-    rewardItems: []
-  - id: sell_hydrogen_in_demon
-    hintText: Deposit your Hydrogen atoms to earn entropy.
-    advanceCondition:
-      type: 2
-      anyOf: 0
-      items:
-      - itemId: 6
-        quantity: 1
-      uiEventId: 
-      researchId: 
-      minCount: 0
-      buildingType: -1
-      buildingIsEntropySink: 0
-      fromBuildingType: -1
-      minLevel: 0
-      fieldId: 
-      recipeId: -1
-      requireCell: 0
-      cell: {x: 0, y: 0}
-      cycleId: 
-    skipCondition:
-      researchId: 
-      skipToId: 
-    onEnter:
-      dialogue: {fileID: 0}
-      highlightTarget: 
-      highlightMode: 0
-      blockCollection: 1
-      collectionFilter: None
-      pulseButtonId: 
-      demonHighlightItemIds: 06000000
-      buildingInteractionGate: 2
-      lockedMessages: []
-    lockedResearchIds: []
-    isSubstep: 0
-    rewardEntropy: 0
-    crewSites: 0
-    rewardItems: []
-  - id: close_demon_after_hydrogen
-    hintText: Close Maxwell's Demon when ready.
-    advanceCondition:
-      type: 3
-      anyOf: 0
-      items: []
-      uiEventId: demon_closed
-      researchId: 
-      minCount: 0
-      buildingType: -1
-      buildingIsEntropySink: 0
-      fromBuildingType: -1
-      minLevel: 0
-      fieldId: 
-      recipeId: -1
-      requireCell: 0
-      cell: {x: 0, y: 0}
-      cycleId: 
-    skipCondition:
-      researchId: 
-      skipToId: 
-    onEnter:
-      dialogue: {fileID: 0}
-      highlightTarget: 
-      highlightMode: 0
-      blockCollection: 1
-      collectionFilter: None
-      pulseButtonId: 
-      demonHighlightItemIds: 
-      buildingInteractionGate: 2
-      lockedMessages: []
-    lockedResearchIds: []
-    isSubstep: 0
-    rewardEntropy: 0
-    crewSites: 0
-    rewardItems: []
-  - id: intro_automation_i
-    hintText: Open the Research panel and purchase Automation I.
-    advanceCondition:
-      type: 3
-      anyOf: 0
-      items: []
-      uiEventId: dialogue_complete
-      researchId: 
-      minCount: 0
-      buildingType: -1
-      buildingIsEntropySink: 0
-      fromBuildingType: -1
-      minLevel: 0
-      fieldId: 
-      recipeId: -1
-      requireCell: 0
-      cell: {x: 0, y: 0}
-      cycleId: 
-    skipCondition:
-      researchId: 
-      skipToId: 
-    onEnter:
-      dialogue: {fileID: 11400000, guid: 365b9f576d8a8894ebcaadfa019a9ee6, type: 2}
-      highlightTarget: 
-      highlightMode: 0
-      blockCollection: 1
-      collectionFilter: None
-      pulseButtonId: 
-      demonHighlightItemIds: 
-      buildingInteractionGate: 1
-      lockedMessages: []
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0
@@ -1375,6 +417,184 @@ MonoBehaviour:
       highlightTarget: 
       highlightMode: 0
       blockCollection: 0
+      collectionFilter: None
+      pulseButtonId: 
+      demonHighlightItemIds: 
+      buildingInteractionGate: 0
+      lockedMessages: []
+    lockedResearchIds: []
+    isSubstep: 0
+    rewardEntropy: 0
+    crewSites: 0
+    rewardItems: []
+  - id: buy_recombination_i
+    hintText: Purchase Recombination I to unlock nucleon synthesis.
+    advanceCondition:
+      type: 4
+      anyOf: 0
+      items: []
+      uiEventId: 
+      researchId: recombination_i
+      minCount: 0
+      buildingType: -1
+      buildingIsEntropySink: 0
+      fromBuildingType: -1
+      minLevel: 0
+      fieldId: 
+      recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
+      cycleId: 
+    skipCondition:
+      researchId: hydrogen_synthesis
+      skipToId: place_quark_harvester
+    onEnter:
+      dialogue: {fileID: 11400000, guid: e1b55df33845ca549bb8c13a921efc47, type: 2}
+      highlightTarget: 
+      highlightMode: 0
+      blockCollection: 1
+      collectionFilter: None
+      pulseButtonId: btn-research
+      demonHighlightItemIds: 
+      buildingInteractionGate: 1
+      lockedMessages:
+      - triggerId: electron_field
+        message: Purchase Recombination I first.
+        icon: "\u26A0"
+        modifier: warning
+      - triggerId: quark_field
+        message: Purchase Recombination I first.
+        icon: "\u26A0"
+        modifier: warning
+      - triggerId: building
+        message: Purchase Recombination I first.
+        icon: "\u26A0"
+        modifier: warning
+      - triggerId: nav_other
+        message: Use the Research panel.
+        icon: "\u26A0"
+        modifier: warning
+    lockedResearchIds: []
+    isSubstep: 0
+    rewardEntropy: 0
+    crewSites: 0
+    rewardItems: []
+  - id: collect_quarks_for_nucleons
+    hintText: Tap the quark field to collect 2 Up Quarks and 1 Down Quark.
+    advanceCondition:
+      type: 1
+      anyOf: 0
+      items:
+      - itemId: 1
+        quantity: 2
+      - itemId: 2
+        quantity: 1
+      uiEventId: 
+      researchId: 
+      minCount: 0
+      buildingType: -1
+      buildingIsEntropySink: 0
+      fromBuildingType: -1
+      minLevel: 0
+      fieldId: 
+      recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
+      cycleId: 
+    skipCondition:
+      researchId: 
+      skipToId: 
+    onEnter:
+      dialogue: {fileID: 11400000, guid: e66c4f8154eb5c743a390caebea6173c, type: 2}
+      highlightTarget: quark_field
+      highlightMode: 2
+      blockCollection: 0
+      collectionFilter: Quark
+      pulseButtonId: 
+      demonHighlightItemIds: 
+      buildingInteractionGate: 1
+      lockedMessages:
+      - triggerId: electron_field
+        message: Focus on quarks for now.
+        icon: "\u26A0"
+        modifier: warning
+      - triggerId: building
+        message: Gather quarks first.
+        icon: "\u26A0"
+        modifier: warning
+    lockedResearchIds: []
+    isSubstep: 0
+    rewardEntropy: 0
+    crewSites: 0
+    rewardItems: []
+  - id: open_recipe_panel_for_nucleons
+    hintText: Open the Recipe menu to craft nucleons from quarks.
+    advanceCondition:
+      type: 3
+      anyOf: 0
+      items: []
+      uiEventId: recipe_panel_opened
+      researchId: 
+      minCount: 0
+      buildingType: -1
+      buildingIsEntropySink: 0
+      fromBuildingType: -1
+      minLevel: 0
+      fieldId: 
+      recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
+      cycleId: 
+    skipCondition:
+      researchId: 
+      skipToId: 
+    onEnter:
+      dialogue: {fileID: 11400000, guid: 6a8e086bcbdf207429ba5033c4ffeed7, type: 2}
+      highlightTarget: 
+      highlightMode: 0
+      blockCollection: 1
+      collectionFilter: None
+      pulseButtonId: btn-recipes
+      demonHighlightItemIds: 
+      buildingInteractionGate: 1
+      lockedMessages:
+      - triggerId: building
+        message: Open the Build menu first.
+        icon: "\u26A0"
+        modifier: warning
+    lockedResearchIds: []
+    isSubstep: 0
+    rewardEntropy: 0
+    crewSites: 0
+    rewardItems: []
+  - id: craft_two_protons
+    hintText: 'Craft a Proton: 2 Up Quarks and 1 Down Quark.'
+    advanceCondition:
+      type: 1
+      anyOf: 0
+      items:
+      - itemId: 4
+        quantity: 1
+      uiEventId: 
+      researchId: 
+      minCount: 0
+      buildingType: -1
+      buildingIsEntropySink: 0
+      fromBuildingType: -1
+      minLevel: 0
+      fieldId: 
+      recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
+      cycleId: 
+    skipCondition:
+      researchId: 
+      skipToId: 
+    onEnter:
+      dialogue: {fileID: 11400000, guid: 016f733804817714ab9c149f22636765, type: 2}
+      highlightTarget: 
+      highlightMode: 0
+      blockCollection: 1
       collectionFilter: None
       pulseButtonId: 
       demonHighlightItemIds: 
@@ -1711,6 +931,59 @@ MonoBehaviour:
       demonHighlightItemIds: 
       buildingInteractionGate: 0
       lockedMessages: []
+    lockedResearchIds: []
+    isSubstep: 0
+    rewardEntropy: 0
+    crewSites: 0
+    rewardItems: []
+  - id: buy_hydrogen_synthesis
+    hintText: Purchase Hydrogen Synthesis in the Research panel to unlock the Atom
+      Generator.
+    advanceCondition:
+      type: 4
+      anyOf: 0
+      items: []
+      uiEventId: 
+      researchId: hydrogen_synthesis
+      minCount: 0
+      buildingType: -1
+      buildingIsEntropySink: 0
+      fromBuildingType: -1
+      minLevel: 0
+      fieldId: 
+      recipeId: -1
+      requireCell: 0
+      cell: {x: 0, y: 0}
+      cycleId: 
+    skipCondition:
+      researchId: 
+      skipToId: 
+    onEnter:
+      dialogue: {fileID: 11400000, guid: 418af13f160255247b2400d6b5df1af5, type: 2}
+      highlightTarget: 
+      highlightMode: 0
+      blockCollection: 1
+      collectionFilter: None
+      pulseButtonId: btn-research
+      demonHighlightItemIds: 
+      buildingInteractionGate: 1
+      lockedMessages:
+      - triggerId: electron_field
+        message: Purchase Hydrogen Synthesis first.
+        icon: "\u26A0"
+        modifier: warning
+      - triggerId: quark_field
+        message: Purchase Hydrogen Synthesis first.
+        icon: "\u26A0"
+        modifier: warning
+      - triggerId: building
+        message: Purchase Hydrogen Synthesis first.
+        icon: "\u26A0"
+        modifier: warning
+      - triggerId: nav_other
+        message: Use the Research panel.
+        icon: "\u26A0"
+        modifier: warning
     lockedResearchIds: []
     isSubstep: 0
     rewardEntropy: 0

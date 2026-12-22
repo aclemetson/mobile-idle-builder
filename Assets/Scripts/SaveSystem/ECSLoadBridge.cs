@@ -330,8 +330,8 @@ namespace MobileIdleBuilder
                 {
                     ts.IsActive            = save.tutorial.isActive;
                     ts.FirstRunComplete    = false;
-                    ts.CurrentStepIndex    = ResumeAtUnboughtNucleosynthesis(
-                        ResolveStepIndex(save.tutorial.currentStepId), save.unlockedResearch);
+                    ts.CurrentStepIndex    = ResumeAtUnboughtAutomation(ResumeAtUnboughtNucleosynthesis(
+                        ResolveStepIndex(save.tutorial.currentStepId), save.unlockedResearch), save.unlockedResearch);
                     GameLogger.Debug($"[Save] Tutorial → step {ts.CurrentStepIndex} ('{save.tutorial.currentStepId}')  " +
                               $"active={ts.IsActive}  isNewGame={SaveManager.Instance.IsNewGame}");
                 }
@@ -674,7 +674,47 @@ namespace MobileIdleBuilder
             { "buy_fission_i",                 "tutorial_complete" },
             { "place_fission_reactor",         "tutorial_complete" },
             { "reactors_complete",             "tutorial_complete" },
+            // g10 fast start (2026-12-22): Automation I and the first Harvester come right after the first
+            // Demon sale. The quark, nucleon and hydrogen hand-crafting and Demon trips are gone; those saves
+            // never bought Automation I, so they resume at the Research step (ResumeAtUnboughtAutomation).
+            { "explain_quark_field",             "open_research_drawer" },
+            { "collect_quarks",                  "open_research_drawer" },
+            { "direct_to_maxwells_demon_quarks", "open_research_drawer" },
+            { "sell_quarks_in_demon",            "open_research_drawer" },
+            { "close_demon_panel_quarks",        "open_research_drawer" },
+            { "recombination_unlocked",          "open_research_drawer" },
+            { "craft_two_neutrons",              "open_research_drawer" },
+            { "direct_to_demon_for_nucleons",    "open_research_drawer" },
+            { "sell_protons_and_neutrons",       "open_research_drawer" },
+            { "close_demon_after_nucleons",      "open_research_drawer" },
+            { "gather_for_hydrogen",             "open_research_drawer" },
+            { "craft_protons_for_hydrogen",      "open_research_drawer" },
+            { "craft_hydrogen",                  "open_research_drawer" },
+            { "hydrogen_crafted",                "open_research_drawer" },
+            { "direct_to_demon_for_hydrogen",    "open_research_drawer" },
+            { "sell_hydrogen_in_demon",          "open_research_drawer" },
+            { "close_demon_after_hydrogen",      "open_research_drawer" },
+            { "intro_automation_i",              "buy_automation_i" },
         };
+
+        /// <summary>
+        /// g10 fast start: Automation I moved from after the hand-crafting chain to right after the first Demon
+        /// sale. A save made on a kept step of that chain (Recombination I, the quark and proton steps) under the
+        /// old order now sits past the purchase without having made it, so it goes back to the Research step.
+        /// Steps it already did advance on their own (they read live state, and Recombination I's step skips the
+        /// proton lesson once Hydrogen Synthesis is owned).
+        /// </summary>
+        internal static int ResumeAtUnboughtAutomation(int stepIndex, ICollection<string> unlockedResearch)
+        {
+            if (unlockedResearch != null && unlockedResearch.Contains("automation_i")) return stepIndex;
+
+            var steps = TutorialFlowSO.Current?.steps;
+            if (steps == null) return stepIndex;
+            int purchase = System.Array.FindIndex(steps, s => s.id == "buy_automation_i");
+            int research = System.Array.FindIndex(steps, s => s.id == "open_research_drawer");
+            if (purchase < 0) return stepIndex;
+            return stepIndex > purchase ? (research >= 0 ? research : purchase) : stepIndex;
+        }
 
         /// <summary>
         /// Nucleosynthesis moved ahead of the neutron line. A save made on one of those steps under the old

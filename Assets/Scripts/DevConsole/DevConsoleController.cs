@@ -1636,6 +1636,9 @@ namespace MobileIdleBuilder.Dev
                       $"{File.GetLastWriteTime(Path.Combine(SnapshotDir, VisitReturnName + ".json")):g}."
                     : "Not visiting. 'visit <snapshot>' or 'visit world <id>' saves a return point first.");
 
+            _registry.Register("tutorial fresh", "Save a return point, then play from a first install: a brand-new save (same account), main tutorial from step 0; 'visit return' comes back",
+                _ => FreshInstallVisit());
+
             _registry.Register("tutorial worlds", "List every world's tutorial and the two ways to jump to it",
                 _ => TutorialWorlds());
 
@@ -1763,6 +1766,22 @@ namespace MobileIdleBuilder.Dev
         /// (fields stay), and its own tutorial reset to the start. Reloads the scene so everything
         /// (tutorial overlay included) starts clean. Accepts a world id, its short name or its index.
         /// </summary>
+        private string FreshInstallVisit()
+        {
+            var sm = SaveManager.Instance;
+            if (sm?.Current == null) return "Error: SaveManager not ready.";
+            string saved = SaveVisitReturnPoint();
+            if (saved.StartsWith("Error")) return saved;
+
+            long startEntropy = GameBootstrap.Instance?.gameConfig != null ? GameBootstrap.Instance.gameConfig.startingEntropy : 0;
+            sm.DevReplaceCurrent(WorldVisit.FreshInstall(sm.Current.playerId, startEntropy));
+            SaveManager.ClearLiveRunState();
+            GridSaveService.Instance?.ClearGrid();
+            _inputField?.Blur();
+            SceneLoader.GoTo(SceneManager.GetActiveScene().name);
+            return $"{saved} Starting as a first install (main tutorial from step 0). 'visit return' brings you back.";
+        }
+
         private string VisitWorld(string key)
         {
             var svc = WorldService.Instance;

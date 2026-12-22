@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: Recombination I. This unlocks the strong nuclear force. It is the force
-      that binds quarks into nucleons. Purchase it.
+    text: Electrons alone won't build matter. Recombination I unlocks the strong
+      nuclear force, which binds quarks into protons and neutrons. Purchase it.
     portrait: {fileID: 0}
     pauseGame: 1
     highlightTarget: 

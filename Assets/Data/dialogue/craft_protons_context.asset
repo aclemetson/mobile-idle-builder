@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: 'Two Up Quarks, one Down Quark, bound by the strong force. The result:
-      a proton. Charge +1. The nucleus of the simplest atom in existence. Craft two.'
+    text: 'Two Up Quarks and one Down Quark, bound by the strong force: a proton,
+      the nucleus of the simplest atom. Craft one. Soon a machine will do this for
+      you.'
     portrait: {fileID: 0}
     pauseGame: 1
     highlightTarget: 
