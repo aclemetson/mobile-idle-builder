@@ -1485,7 +1485,7 @@
 
 .craft-btn:disabled {
     background-color: rgba(84, 110, 122, 0.10);
-    border-color: var(--color-text-secondary);
+    border-color: var(--color-muted-line);
     color: var(--color-text-secondary);
     opacity: 0.55;
 }
@@ -2427,9 +2427,9 @@
     opacity: 0.6;
 }
 
-/* Card text that is not the name (owner 2026-12-22: the grey was hard to read on the card). The muted
-   --color-text-secondary is about 2.9:1 on --color-surface-raised; on cards it uses the lighter on-card
-   colour. Have / need counts keep their green and red. */
+/* Card text that is not the name (owner 2026-12-22: the grey was hard to read on the card). Cards use
+   --color-text-on-card, a step brighter than --color-text-secondary (about 9:1 on --color-surface-raised).
+   Have / need counts keep their green and red. */
 .recipe-card .recipe-card__formula,
 .recipe-card .recipe-card__meta,
 .recipe-card .recipe-card__method,
@@ -3568,7 +3568,7 @@
     margin-bottom: 11px; /* balances the N label so the needle pivots on the button centre */
     border-bottom-left-radius: 2px;
     border-bottom-right-radius: 2px;
-    background-color: var(--color-text-secondary);
+    background-color: var(--color-muted-line);
 }
 
 /* ---- Crew panel, payday wheel and the inspector Crew section (crew world, C2d) ---- */
@@ -3808,7 +3808,7 @@
     font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
     border-width: 1px;
-    border-color: var(--color-text-secondary);
+    border-color: var(--color-muted-line);
     border-radius: var(--border-radius);
 }
 
