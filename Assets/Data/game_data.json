@@ -31159,7 +31159,7 @@
         },
         {
           "speaker_name": "The Architect",
-          "text": "One more tool is coming. After your second prestige the Cyclotron opens in the menu: kick a particle around its ring for 30 seconds and everything your factory earns is multiplied, up to three times, for a few minutes. It recharges, so come back to it. Build, balance, and bank the entropy.",
+          "text": "One more tool: the Cyclotron is open in the menu now. Kick a particle around its ring for 30 seconds and everything your factory earns is multiplied, up to three times, for a few minutes. It recharges, so come back to it. Build, balance, and bank the entropy.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -31168,12 +31168,12 @@
       ]
     },
     {
-      "_comment": "2026-11-19: one-shot intro when the Cyclotron unlocks (2nd prestige). Played by CyclotronController; skipped for saves that already ran it (cyclotronIntroSeen).",
+      "_comment": "2026-11-19: one-shot intro when the Cyclotron unlocks (main tutorial finished, 2026-12-22; was the 2nd prestige). Played by CyclotronController; skipped for saves that already ran it (cyclotronIntroSeen).",
       "id": "intro_cyclotron",
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Your second prestige has charged the Cyclotron. Open it from the menu.",
+          "text": "Your first Carbon has charged the Cyclotron. Open it from the menu.",
           "portrait_path": "TODO",
           "pause_game": true,
           "highlight_target": "",

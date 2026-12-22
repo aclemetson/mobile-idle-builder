@@ -118,16 +118,17 @@ namespace MobileIdleBuilder.Tests
         // ── Cooldown ────────────────────────────────────────────────────────
 
         [Test]
-        public void Unlocks_AtTheSecondPrestige()
+        public void Unlocks_WhenTheMainTutorialIsDone()
         {
-            Assert.IsFalse(CyclotronProgress.IsUnlocked(new SaveData { prestigeCount = 1 }));
-            Assert.IsTrue(CyclotronProgress.IsUnlocked(new SaveData { prestigeCount = 2 }));
+            Assert.IsFalse(CyclotronProgress.IsUnlocked(new SaveData()), "mid-tutorial");
+            Assert.IsTrue(CyclotronProgress.IsUnlocked(new SaveData { tutorial = new TutorialSaveData { hasCompletedFirstRun = true } }), "after first Carbon");
+            Assert.IsTrue(CyclotronProgress.IsUnlocked(new SaveData { prestigeCount = 1 }), "any prestige");
         }
 
         [Test]
         public void Intro_PlaysOnce_WhenUnlocked_AndNothingElseIsTalking()
         {
-            Assert.IsFalse(CyclotronController.ShouldPlayIntro(new SaveData { prestigeCount = 1 }, false), "still locked");
+            Assert.IsFalse(CyclotronController.ShouldPlayIntro(new SaveData(), false), "still locked (mid-tutorial)");
             Assert.IsTrue(CyclotronController.ShouldPlayIntro(new SaveData { prestigeCount = 2 }, false));
             Assert.IsFalse(CyclotronController.ShouldPlayIntro(new SaveData { prestigeCount = 2 }, true), "waits for the open dialogue");
             Assert.IsFalse(CyclotronController.ShouldPlayIntro(new SaveData { prestigeCount = 2, cyclotronIntroSeen = true }, false), "once");
