@@ -7,4 +7,5 @@
   (engineering.enabled, for one).
   HTML comments like this one are stripped. See scripts/whats_new.py.
 -->
-- A quicker start: new players get their first machine running within the first minute, with less reading and hand-crafting.
+- The Cyclotron opens as soon as you make your first Carbon.
+- Cleaner cards: names wrap between words, and the Recipe tab is centred.
