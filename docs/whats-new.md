@@ -7,4 +7,4 @@
   (engineering.enabled, for one).
   HTML comments like this one are stripped. See scripts/whats_new.py.
 -->
-- Achievements: every Progression goal now comes in stages. Claim one and the next, bigger goal appears, with new top stages for crafting, buildings, research, prestige, codex and Higgs.
+- Achievements: more milestone stages for later in the game, and Progression only shows goals you can reach.

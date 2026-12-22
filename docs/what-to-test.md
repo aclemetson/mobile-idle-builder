@@ -5,5 +5,5 @@
   under 450 characters: Google Play allows 500 with the build line, and the rest is cut. Never name features that are
   switched off on phones. Blank = the player notes (docs/whats-new.md) are sent instead. See scripts/whats_new.py.
 -->
-- Achievements > Progression is now one card per goal, each in stages: crafting, buildings, research, tiers, prestige, codex, Higgs and the item milestones. Claim a stage and the next appears; nothing is hidden. Check your earlier achievements still show as done and nothing paid twice.
-- Tell us if a stage feels too slow or too quick.
+- Achievements > Progression: more milestone stages for later in the game. Goals for worlds you can't reach yet are now hidden instead of shown as impossible.
+- Check your earlier achievements still show as done, nothing paid twice, and tell us if a stage feels too slow or too quick.
