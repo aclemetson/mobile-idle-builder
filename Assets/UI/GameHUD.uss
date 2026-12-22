@@ -2427,6 +2427,19 @@
     opacity: 0.6;
 }
 
+/* Card text that is not the name (owner 2026-12-22: the grey was hard to read on the card). The muted
+   --color-text-secondary is about 2.9:1 on --color-surface-raised; on cards it uses the lighter on-card
+   colour. Have / need counts keep their green and red. */
+.recipe-card .recipe-card__formula,
+.recipe-card .recipe-card__meta,
+.recipe-card .recipe-card__method,
+.recipe-card .recipe-input-sep,
+.recipe-card .recipe-input-plain,
+.recipe-card .recipe-lock-hint,
+.inspector-recipe-card .inspector-recipe-card__sub {
+    color: var(--color-text-on-card);
+}
+
 .recipe-card--locked > .recipe-card__icon,
 .recipe-card--locked > .recipe-card__name,
 .recipe-card--locked > .recipe-card__formula,

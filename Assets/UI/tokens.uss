@@ -14,6 +14,7 @@
     --color-surface-raised: #1a2336;   /* Elevated card / row */
     --color-text-primary:   #e0f7fa;   /* Light cyan text */
     --color-text-secondary: #546e7a;   /* Muted / secondary text */
+    --color-text-on-card:   #b0c8d0;   /* Secondary text on a raised card (about 9:1 on surface-raised) */
     --color-warning:        #ffab00;   /* Alerts, energy warnings */
     --color-danger:         #ff1744;   /* Errors, decay events */
     --color-success:        #00e676;   /* Unlock, completion */
