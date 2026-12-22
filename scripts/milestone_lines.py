@@ -1,4 +1,10 @@
-"""Milestone lines (g20, 2026-12-22): Progression achievements in 5 stages, written into Assets/Data/achievements.json.
+"""Milestone lines (g20, 2026-12-22): Progression achievements in stages, written into Assets/Data/achievements.json.
+
+Two kinds of line, both shown one stage at a time (AchievementLines):
+  LINES    item lines, "make N of an item", 5 stages, ids prog_line_<key>_<stage>
+  STAGED   the older Progression ladders (crafts, buildings, research, tiers, prestige, codex, prestige currency).
+           Existing achievements keep their id, amount and reward (the server pays Progression once per id), get a
+           line and stage and are no longer hidden; new stages (ids prog_stage_<key>_<stage>) fill each ladder out.
 
 Each line is "make N of an item", counted over the whole game (all runs, prestiges and ascensions). Stage 1 lands on
 a day the content runway (scripts/content_runway.py) shows with no new research; each later stage needs STAGE_X times
@@ -45,6 +51,54 @@ LINES = [
 ]
 
 
+# line key: [(stage, existing id) or (stage, new id, name, description, Spanish name, Spanish description, trigger,
+#            target id, amount, crystals)], stages in order. Top stages from the prestige plan (2026-12-22): about
+#            4,400 main research and 24,000 prestige currency by day 78 (Dyson Sphere); 64 prestiges by then.
+STAGED = {
+    "crafts": [(1, "prog_first_craft"), (2, "prog_craft_1000"), (3, "prog_craft_10000"), (4, "prog_craft_100000"),
+               (5, "prog_stage_crafts_5", "Planet Forge", "Craft 2,000,000 items total.", "Forja planetaria",
+                "Fabrica 2.000.000 objetos en total.", "CraftItem", "", 2000000, 75)],
+    "buildings": [(1, "prog_first_building"), (2, "prog_buildings_10"), (3, "prog_buildings_50"),
+                  (4, "prog_stage_buildings_4", "Urban Sprawl", "Place 2,000 buildings total.", "Expansión urbana",
+                   "Coloca 2.000 edificios en total.", "PlaceBuilding", "", 2000, 40),
+                  (5, "prog_stage_buildings_5", "Megacity", "Place 10,000 buildings total.", "Megaciudad",
+                   "Coloca 10.000 edificios en total.", "PlaceBuilding", "", 10000, 60)],
+    "research": [(1, "prog_first_research"), (2, "prog_research_10"),
+                 (3, "prog_stage_research_3", "Research Fellow", "Complete 1,000 research projects total.",
+                  "Investigación avanzada", "Completa 1.000 investigaciones en total.", "CompleteResearch", "", 1000, 40),
+                 (4, "prog_stage_research_4", "Professor", "Complete 4,000 research projects total.", "Cátedra",
+                  "Completa 4.000 investigaciones en total.", "CompleteResearch", "", 4000, 60),
+                 (5, "prog_stage_research_5", "Theory of Everything", "Complete 15,000 research projects total.",
+                  "Teoría del todo", "Completa 15.000 investigaciones en total.", "CompleteResearch", "", 15000, 100)],
+    "tiers": [(1, "prog_tier_2"), (2, "prog_tier_3"), (3, "prog_tier_4"), (4, "prog_tier_5")],
+    "prestige": [(1, "prog_first_prestige"), (2, "prog_prestige_5"), (3, "prog_prestige_25"), (4, "prog_prestige_100"),
+                 (5, "prog_stage_prestige_5", "Endless Cycle", "Complete 250 prestige runs.", "Ciclo sin fin",
+                  "Completa 250 partidas de prestigio.", "Prestige", "", 250, 300)],
+    "codex": [(1, "prog_stage_codex_1", "First Entries", "Unlock 25 codex entries.", "Primeras entradas",
+               "Desbloquea 25 entradas del códice.", "UnlockCodex", "", 25, 5),
+              (2, "prog_codex_10"),
+              (3, "prog_stage_codex_3", "Naturalist", "Unlock 100 codex entries.", "Naturalista",
+               "Desbloquea 100 entradas del códice.", "UnlockCodex", "", 100, 40),
+              (4, "prog_codex_50"),
+              (5, "prog_stage_codex_5", "Living Encyclopedia", "Unlock 200 codex entries.", "Enciclopedia viviente",
+               "Desbloquea 200 entradas del códice.", "UnlockCodex", "", 200, 200)],
+    "higgs": [(1, "prog_stage_higgs_1", "Higgs Collector", "Accumulate 1,000 Higgs Bosons earned across all runs.",
+               "Coleccionista de Higgs", "Acumula 1.000 bosones de Higgs entre todas las partidas.",
+               "TotalPrestigeCurrencyEarned", "", 1000, 15),
+              (2, "prog_stage_higgs_2", "Higgs Saver", "Accumulate 5,000 Higgs Bosons earned across all runs.",
+               "Ahorrador de Higgs", "Acumula 5.000 bosones de Higgs entre todas las partidas.",
+               "TotalPrestigeCurrencyEarned", "", 5000, 30),
+              (3, "prog_prestige_currency_1000"),
+              (4, "prog_stage_higgs_4", "Higgs Magnate", "Accumulate 25,000 Higgs Bosons earned across all runs.",
+               "Magnate de Higgs", "Acumula 25.000 bosones de Higgs entre todas las partidas.",
+               "TotalPrestigeCurrencyEarned", "", 25000, 75),
+              (5, "prog_stage_higgs_5", "Higgs Field", "Accumulate 100,000 Higgs Bosons earned across all runs.",
+               "Campo de Higgs", "Acumula 100.000 bosones de Higgs entre todas las partidas.",
+               "TotalPrestigeCurrencyEarned", "", 100000, 120)],
+}
+GENERATED = ("prog_line_", "prog_stage_", "prog_side_")
+
+
 def nice(x):
     """Round to 2 significant figures (25, 200, 1,200, 7,500 ...)."""
     if x < 100:
@@ -53,7 +107,7 @@ def nice(x):
     return int(round(x / p) * p)
 
 
-def stages():
+def stages_of_lines():
     for key, item, amount, day, crystals, name, desc, es_name, es_desc in LINES:
         for s, (ax, rx) in enumerate(zip(STAGE_X, REWARD_X), start=1):
             n = nice(amount * ax)
@@ -65,9 +119,43 @@ def stages():
 
 
 def entry(a):
-    keys = ["id", "displayName", "description", "category", "triggerType", "triggerTargetId", "triggerQuantity",
-            "paidCurrencyReward", "isHidden", "line", "stage"]
-    return "    {\n" + ",\n".join(f'      {json.dumps(k) + ":":<22}{json.dumps(a[k], ensure_ascii=False)}' for k in keys) + "\n    }"
+    """One achievement in the file's house format: key and colon padded to 23 columns."""
+    return "    {\n" + ",\n".join(f'      {(json.dumps(k) + ":").ljust(23)}{json.dumps(v, ensure_ascii=False)}'
+                                for k, v in a.items() if not k.startswith("_")) + "\n    }"
+
+
+def build(old):
+    """The whole achievement list: STAGED applied to the existing entries, then the new stages and the item lines."""
+    by_id = {a["id"]: a for a in old}
+    out, es = [], {}
+    staged = {}
+    for key, stages in STAGED.items():
+        for st in stages:
+            staged[st[1]] = (key, st)
+    for a in old:
+        if a["id"].startswith(GENERATED):
+            continue
+        a = dict(a)
+        if a["id"] in staged:
+            key, st = staged[a["id"]]
+            a["isHidden"] = False
+            a["line"], a["stage"] = key, st[0]
+        out.append(a)
+    for key, stages in STAGED.items():
+        for st in stages:
+            if len(st) == 2:
+                if st[1] not in by_id:
+                    sys.exit(f"STAGED names {st[1]}, which achievements.json does not have")
+                continue
+            stage, aid, name, desc, es_name, es_desc, trigger, target, qty, crystals = st
+            out.append({"id": aid, "displayName": name, "description": desc, "category": "Progression",
+                        "triggerType": trigger, "triggerTargetId": target, "triggerQuantity": qty,
+                        "paidCurrencyReward": crystals, "isHidden": False, "line": key, "stage": stage})
+            es[f"achievement.{aid}.name"], es[f"achievement.{aid}.desc"] = es_name, es_desc
+    for a in stages_of_lines():
+        es[f"achievement.{a['id']}.name"], es[f"achievement.{a['id']}.desc"] = a.pop("_es")
+        out.append(a)
+    return out, es
 
 
 def main():
@@ -77,15 +165,11 @@ def main():
     crlf = "\r\n" in raw
     text = raw.replace("\r\n", "\n")
     items = {i["id"] for i in json.load(open(os.path.join(ROOT, "Assets", "Data", "game_data.json"), encoding="utf-8"))["items"]}
-    rows = list(stages())
-    missing = sorted({a["triggerTargetId"] for a in rows} - items)
+    rows, es = build(json.loads(text)["achievements"])
+    missing = sorted({a["triggerTargetId"] for a in rows if a.get("line") in {l[0] for l in LINES}} - items)
     if missing:
         sys.exit(f"unknown items: {missing}")
-    # Drop every line entry (and the 2026-12-22 single side goals they replace), then append the lines in order.
-    blocks = re.split(r"(?=\n    \{\n)", text[text.index("[") + 1:text.rindex("]")])
-    kept = [b for b in blocks if b.strip() and not re.search(r'"id":\s*"prog_(line|side)_', b)]
-    body = ",".join(b.rstrip().rstrip(",") for b in kept).rstrip(",")
-    new = text[:text.index("[") + 1] + body + ",\n" + ",\n".join(entry(a) for a in rows) + "\n  " + text[text.rindex("]"):]
+    new = '{\n  "achievements": [\n' + ",\n".join(entry(a) for a in rows) + "\n  ]\n}\n"
     json.loads(new)
     if "--check" in sys.argv:
         if new != text:
@@ -93,20 +177,21 @@ def main():
         print("milestone lines: ok")
         return
     open(PATH, "w", encoding="utf-8", newline="").write(new.replace("\n", "\r\n") if crlf else new)
-    es = {}
-    for a in rows:
-        es[f"achievement.{a['id']}.name"], es[f"achievement.{a['id']}.desc"] = a["_es"]
     tmp = os.path.join(ROOT, "Temp", "milestone_lines_es.json")
     os.makedirs(os.path.dirname(tmp), exist_ok=True)
     open(tmp, "w", encoding="utf-8").write(json.dumps(es, ensure_ascii=False))
-    subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "localization", "game_text.py"), "--apply", "es", tmp], check=True)
-    print(f"{'line':<14}{'day':>4}  " + "  ".join(f"stage {s}".rjust(14) for s in range(1, 6)))
-    for key, *_ in LINES:
-        st = [a for a in rows if a["line"] == key]
-        print(f"{key:<14}{LINES[[l[0] for l in LINES].index(key)][3]:>4}  "
-              + "  ".join(f"{a['triggerQuantity']:>8,} {a['paidCurrencyReward']:>3}◆" for a in st))
-    print(f"stage 1 total {sum(a['paidCurrencyReward'] for a in rows if a['stage'] == 1)}◆, "
-          f"all stages {sum(a['paidCurrencyReward'] for a in rows)}◆, {len(rows)} achievements")
+    subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "localization", "game_text.py"), "--apply", "es", tmp],
+                   check=True, stdout=subprocess.DEVNULL)
+    lines = {}
+    for a in rows:
+        if a.get("line"):
+            lines.setdefault(a["line"], []).append(a)
+    for key, st in lines.items():
+        st.sort(key=lambda a: a["stage"])
+        print(f"{key:<14}" + "  ".join(f"{a['triggerQuantity']:>9,} {a['paidCurrencyReward']:>3}◆" for a in st))
+    lined = [a for a in rows if a.get("line")]
+    print(f"{len(lines)} lines, {len(lined)} staged achievements, {sum(a['paidCurrencyReward'] for a in lined)}◆ in all; "
+          f"new stages for the old ladders {sum(st[-1] for v in STAGED.values() for st in v if len(st) > 2)}◆")
 
 
 if __name__ == "__main__":

@@ -16,15 +16,15 @@ MonoBehaviour:
   displayName: Eternal Collapser
   description: Complete 100 prestige runs. You are the collapse.
   icon: {fileID: 0}
-  isHidden: 1
+  isHidden: 0
   category: 0
   triggerType: 4
   triggerTargetId: 
   triggerQuantity: 100
   lastRunShare: 0
   optionalForBonus: 0
-  line: 
-  stage: 0
+  line: prestige
+  stage: 4
   rewards: []
   paidCurrencyReward: 200
   prestigeCurrencyReward: 0

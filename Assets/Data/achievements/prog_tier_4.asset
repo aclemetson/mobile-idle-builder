@@ -23,8 +23,8 @@ MonoBehaviour:
   triggerQuantity: 4
   lastRunShare: 0
   optionalForBonus: 0
-  line: 
-  stage: 0
+  line: tiers
+  stage: 3
   rewards: []
   paidCurrencyReward: 35
   prestigeCurrencyReward: 0
