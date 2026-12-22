@@ -5,6 +5,5 @@
   under 450 characters: Google Play allows 500 with the build line, and the rest is cut. Never name features that are
   switched off on phones. Blank = the player notes (docs/whats-new.md) are sent instead. See scripts/whats_new.py.
 -->
-- Building panels now update their numbers once a second instead of twice, to keep the game smoother. Open a few buildings and check the panel still feels right.
-- Tapping in the panel (pick a recipe, buy an upgrade, empty a buffer) should still update straight away.
-- Progress bars in the panel should still fill smoothly.
+- Play as you normally do. If you allowed analytics, this build reports how the game runs on your phone: load time, frame rate, memory, heat and battery. It helps us find slow phones before launch.
+- Tell us if your phone gets hot, the game stutters, or it takes long to load, and which phone you have.

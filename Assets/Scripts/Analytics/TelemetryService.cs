@@ -152,8 +152,17 @@ namespace MobileIdleBuilder
         internal static StartDecision DecideStart(bool flagOn, bool consented)
             => !flagOn ? StartDecision.FlagOff : !consented ? StartDecision.NoConsent : StartDecision.Collect;
 
-        void OnEnable()  => PrivacyConsent.Changed += OnConsentChanged;
-        void OnDisable() => PrivacyConsent.Changed -= OnConsentChanged;
+        void OnEnable()
+        {
+            PrivacyConsent.Changed += OnConsentChanged;
+            Application.lowMemory  += NoteLowMemory;
+        }
+
+        void OnDisable()
+        {
+            PrivacyConsent.Changed -= OnConsentChanged;
+            Application.lowMemory  -= NoteLowMemory;
+        }
 
         /// <summary>
         /// Starts collection iff the <c>analytics.enabled</c> flag is true AND the player consented to analytics

@@ -59,6 +59,7 @@ namespace MobileIdleBuilder.Tests
             _svc.RecordCyclotron(0.5f, 4, 2, 2f, 0);
             _svc.RecordWorldTaskStage("stage_1", 1, 5);
             _svc.RecordShopOpened("SpeedUps", "hud");
+            _svc.RecordGameLoaded(4.2f, new TelemetryService.PerfSample { Buildings = 3, World = "physics" });
             _svc.OnBackgrounded("pause", DateTime.UtcNow);
         }
 
@@ -149,6 +150,84 @@ namespace MobileIdleBuilder.Tests
             var p = _studio.Last("session_end");
             Assert.That((double)p["fps_low"], Is.InRange(19d, 25d));
             Assert.That((double)p["fps_avg"], Is.InRange(35d, 45d));
+        }
+
+        [Test]
+        public void SessionEnd_TiesTheSlowestWindow_ToTheFactoryAndThePhone()
+        {
+            _svc.StartForTesting(_unity);
+            var probe = new TelemetryService.PerfSample { Buildings = 10, World = "physics", HeapMb = 40, Thermal = 0, Battery = 80 };
+            _svc.PerfProbeForTesting = () => probe;
+            _svc.BeginSessionForTesting();
+
+            for (int i = 0; i < 330; i++) _svc.StudioFrame(1f / 60f, true);   // fast, small factory
+            probe = new TelemetryService.PerfSample { Buildings = 120, World = "chemistry", HeapMb = 55, Thermal = 2, Battery = 74 };
+            for (int i = 0; i < 110; i++) _svc.StudioFrame(1f / 20f, true);   // slow, big factory, phone hot
+            probe = new TelemetryService.PerfSample { Buildings = 60, World = "physics", HeapMb = 50, Thermal = 1, Battery = 71 };
+            for (int i = 0; i < 330; i++) _svc.StudioFrame(1f / 60f, true);
+            _svc.NoteLowMemory();
+            _svc.OnBackgrounded("pause", DateTime.UtcNow);
+
+            var p = _studio.Last("session_end");
+            Assert.AreEqual(120L, p["fps_low_buildings"], "the factory size when it ran slowest");
+            Assert.AreEqual("chemistry", p["fps_low_world"]);
+            Assert.AreEqual(120L, p["buildings_max"]);
+            Assert.AreEqual(55d, p["heap_peak_mb"]);
+            Assert.AreEqual(2L, p["thermal_max"]);
+            Assert.AreEqual(1L, p["low_memory"]);
+            Assert.AreEqual(80L, p["battery_start"]);
+            Assert.AreEqual(71L, p["battery_end"]);
+            Assert.AreEqual(false, p["on_charger"]);
+        }
+
+        [Test]
+        public void SessionFigures_StartOverWithANewSession()
+        {
+            _svc.StartForTesting(_unity);
+            var probe = new TelemetryService.PerfSample { Buildings = 50, World = "physics", HeapMb = 60, Thermal = 3, Battery = 90, OnCharger = true };
+            _svc.PerfProbeForTesting = () => probe;
+            _svc.BeginSessionForTesting();
+            for (int i = 0; i < 110; i++) _svc.StudioFrame(1f / 20f, true);
+            _svc.NoteLowMemory();
+            var t = new DateTime(2027, 1, 18, 12, 0, 0, DateTimeKind.Utc);
+            _svc.OnBackgrounded("pause", t);
+
+            probe = new TelemetryService.PerfSample { Buildings = 5, World = "biology", HeapMb = 30, Thermal = 0, Battery = 60 };
+            _svc.OnForegrounded(t.AddHours(2));   // a new session
+            _svc.OnBackgrounded("pause", t.AddHours(2.1));
+
+            var p = _studio.Last("session_end");
+            Assert.AreEqual(-1L, p["fps_low_buildings"], "no full window in this session");
+            Assert.AreEqual(5L, p["buildings_max"]);
+            Assert.AreEqual(0L, p["thermal_max"]);
+            Assert.AreEqual(0L, p["low_memory"]);
+            Assert.AreEqual(60L, p["battery_start"]);
+            Assert.AreEqual(false, p["on_charger"]);
+        }
+
+        [Test]
+        public void GameLoaded_SaysHowLongTheLaunchTook()
+        {
+            _svc.StartForTesting(_unity);
+            _svc.RecordGameLoaded(6.06f, new TelemetryService.PerfSample { Buildings = 42, World = "chemistry" });
+            var p = _studio.Last("game_loaded");
+            Assert.AreEqual(6.1d, p["load_sec"]);
+            Assert.AreEqual(42L, p["buildings"]);
+            Assert.AreEqual("chemistry", p["world_id"]);
+            Assert.IsEmpty(_unity.Events, "studio only");
+        }
+
+        [Test]
+        public void ThermalLevels_ShareOneScale()
+        {
+            Assert.AreEqual(-1, DevicePerf.FromIos(-1));
+            Assert.AreEqual(0, DevicePerf.FromIos(0));
+            Assert.AreEqual(2, DevicePerf.FromIos(2));
+            Assert.AreEqual(3, DevicePerf.FromIos(3));
+            Assert.AreEqual(-1, DevicePerf.FromAndroid(-1));
+            Assert.AreEqual(1, DevicePerf.FromAndroid(1));
+            Assert.AreEqual(3, DevicePerf.FromAndroid(3), "severe");
+            Assert.AreEqual(3, DevicePerf.FromAndroid(6), "shutdown is still the top of our scale");
         }
 
         [Test]
