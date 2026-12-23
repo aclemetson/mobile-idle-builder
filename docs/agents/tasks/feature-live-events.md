@@ -215,7 +215,11 @@ Not in version 1 (phase 2 and later): server points and claims (with `economy.en
 bands, the premium row and pass, relics, cosmetics, notifications, the results card, analytics events, translations
 of task text (task text is English data; `Loc.Data` falls back to it).
 
-### Season 0 ("First Light", 2026-12-21 to 2027-01-03)
+### Telemetry
+
+Five Unity + studio events (2026-12-23): `season_opened`, `season_task_done`, `season_tier_claimed`, `season_daily_done`, `season_ended`. Params in `docs/agents/analytics.md`; each needs its schema in the Unity Analytics dashboard (Event Manager) or Unity drops it (our store keeps it either way). The site shows them on KPIs > Seasons (`src/adminseason.js`).
+
+## Season 0 ("First Light", 2026-12-21 to 2027-01-03)
 
 - **Points:** 100 a tier, 2,000 for the whole track. On offer: 2,600 (12 chapter and season tasks with 3 stages, 1,550;
   3 dailies a day at 25, 1,050), so the track needs about 77% of everything.
