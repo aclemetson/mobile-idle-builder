@@ -10,13 +10,14 @@ namespace MobileIdleBuilder
     /// </summary>
     public static class SeasonApi
     {
-        public static Task<SeasonServerResponse> Status(string seasonId) =>
-            PveApi.Send<SeasonServerResponse>("SeasonStatus", new Dictionary<string, object> { { "seasonId", seasonId } });
+        /// <param name="band">This save's band; the server keeps the first one it hears for the season.</param>
+        public static Task<SeasonServerResponse> Status(string seasonId, int band) =>
+            PveApi.Send<SeasonServerResponse>("SeasonStatus", new Dictionary<string, object> { { "seasonId", seasonId }, { "band", band } });
 
-        public static Task<SeasonServerResponse> Report(string seasonId, List<SeasonStageReport> reports) =>
+        public static Task<SeasonServerResponse> Report(string seasonId, List<SeasonStageReport> reports, int band) =>
             PveApi.Send<SeasonServerResponse>("SeasonReport", new Dictionary<string, object>
             {
-                { "seasonId", seasonId },
+                { "seasonId", seasonId }, { "band", band },
                 { "reports", JsonUtility.ToJson(new SeasonReportRequest { reports = reports }) },
             });
 

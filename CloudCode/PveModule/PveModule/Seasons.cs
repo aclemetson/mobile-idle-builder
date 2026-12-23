@@ -38,13 +38,21 @@ namespace MobileIdleBuilder.PveModule
         public static string StateKey(string seasonId) => "season_" + seasonId;
 
         /// <summary>The caller's points and claimed tiers in <paramref name="seasonId"/>, and the server's clock.</summary>
+        /// <param name="band">The client's band; kept the first time the server hears one for this season.</param>
         [CloudCodeFunction("SeasonStatus")]
-        public async Task<string> SeasonStatus(IExecutionContext ctx, string seasonId)
+        public async Task<string> SeasonStatus(IExecutionContext ctx, string seasonId, int band = -1)
         {
             var store = new PveStore(_api, ctx);
             var (def, error) = await Load(store, seasonId);
             if (def == null) return Done(ctx, Fail(error, seasonId));
-            var state = (await store.GetProtected<SeasonServerState>(ctx.PlayerId, StateKey(def.id))).Value;
+            var state = await PveStore.WithRetry(
+                () => store.GetProtected<SeasonServerState>(ctx.PlayerId, StateKey(def.id)),
+                s =>
+                {
+                    s ??= new SeasonServerState { id = def.id };
+                    return SeasonServerRules.FixBand(s, band) ? s : null;
+                },
+                (s, lk) => store.SetProtected(ctx.PlayerId, StateKey(def.id), s, lk));
             return Done(ctx, Response(def.id, state));
         }
 
@@ -53,7 +61,7 @@ namespace MobileIdleBuilder.PveModule
         /// and adds their points once. Refused reports are listed and add nothing; the rest still count.
         /// </summary>
         [CloudCodeFunction("SeasonReport")]
-        public async Task<string> SeasonReport(IExecutionContext ctx, string seasonId, string reports)
+        public async Task<string> SeasonReport(IExecutionContext ctx, string seasonId, string reports, int band = -1)
         {
             var store = new PveStore(_api, ctx);
             var (def, error) = await Load(store, seasonId);
@@ -74,12 +82,13 @@ namespace MobileIdleBuilder.PveModule
                     added = 0;
                     refused.Clear();
                     s ??= new SeasonServerState { id = def.id };
+                    bool banded = SeasonServerRules.FixBand(s, band);   // before the reports: they use its targets
                     foreach (var r in request.reports)
                     {
                         added += SeasonServerRules.Report(def, s, now, r, out var err);
                         if (err != null) refused.Add(SeasonServerRules.Key(r) + ": " + err);
                     }
-                    return added > 0 ? s : null;   // nothing new: write nothing
+                    return added > 0 || banded ? s : null;   // nothing new: write nothing
                 },
                 (s, lk) => store.SetProtected(ctx.PlayerId, StateKey(def.id), s, lk));
             if (state == null) state = (await store.GetProtected<SeasonServerState>(ctx.PlayerId, StateKey(def.id))).Value;
@@ -187,6 +196,7 @@ namespace MobileIdleBuilder.PveModule
             serverNowUtc = PveRules.Iso(DateTime.UtcNow),
             seasonId = seasonId,
             points = state?.points ?? 0,
+            band = state?.band ?? -1,
             claimed = state?.claimed ?? new List<int>(),
         };
 

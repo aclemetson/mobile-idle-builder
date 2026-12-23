@@ -100,7 +100,7 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void Claim_ReachedTiersWithAFreeReward_Once_UntilAWeekAfterTheEnd()
+        public void Claim_ReachedTiersWithAFreeReward_Once_Until28DaysAfterTheEnd()
         {
             var def = Def();
             var s = new SeasonServerState { id = def.id, points = 250 };
@@ -113,9 +113,9 @@ namespace MobileIdleBuilder.Tests
             Assert.IsNull(SeasonServerRules.Claim(def, s, now, 3, out e));
             Assert.AreEqual(SeasonErrors.NotReached, e);
             s.points = 300;
-            Assert.IsNull(SeasonServerRules.Claim(def, s, Start.AddDays(21), 3, out e));
-            Assert.AreEqual(SeasonErrors.Ended, e, "a week after the end");
-            Assert.IsNotNull(SeasonServerRules.Claim(def, s, Start.AddDays(20), 3, out _), "still open 6 days after the end");
+            Assert.IsNull(SeasonServerRules.Claim(def, s, Start.AddDays(14 + 28), 3, out e));
+            Assert.AreEqual(SeasonErrors.Ended, e, "28 days after the end");
+            Assert.IsNotNull(SeasonServerRules.Claim(def, s, Start.AddDays(14 + 27), 3, out _), "still open 27 days after the end");
             SeasonServerRules.Unclaim(s, 3);
             Assert.IsFalse(s.claimed.Contains(3));
         }
@@ -130,5 +130,93 @@ namespace MobileIdleBuilder.Tests
                 CollectionAssert.AreEqual(SeasonServerRules.DailyFor(def, day), SeasonRules.DailyFor(def, day));
             }
         }
+
+        [Test]
+        public void Bands_UseTheHighestEntryAtOrBelow_ElseTheTasksOwn()
+        {
+            var task = new SeasonTask
+            {
+                id = "t", stages = new long[] { 10, 20 }, points = new[] { 5, 5 },
+                bands = new[]
+                {
+                    new SeasonBand { band = 1, stages = new long[] { 100, 200 } },
+                    new SeasonBand { band = 3, stages = new long[] { 1000, 2000 } },
+                    new SeasonBand { band = 2, stages = new long[] { 1 } },   // wrong stage count: ignored
+                },
+            };
+            CollectionAssert.AreEqual(new long[] { 10, 20 }, SeasonServerRules.StagesFor(task, -1));
+            CollectionAssert.AreEqual(new long[] { 10, 20 }, SeasonServerRules.StagesFor(task, 0));
+            CollectionAssert.AreEqual(new long[] { 100, 200 }, SeasonServerRules.StagesFor(task, 1));
+            CollectionAssert.AreEqual(new long[] { 100, 200 }, SeasonServerRules.StagesFor(task, 2));
+            CollectionAssert.AreEqual(new long[] { 1000, 2000 }, SeasonServerRules.StagesFor(task, 4));
+        }
+
+        [Test]
+        public void Band_IsFixedByTheFirstCallThatSendsOne()
+        {
+            var s = new SeasonServerState();
+            Assert.IsFalse(SeasonServerRules.FixBand(s, -1));
+            Assert.IsTrue(SeasonServerRules.FixBand(s, 9));
+            Assert.AreEqual(SeasonServerRules.BandCount - 1, s.band, "clamped");
+            Assert.IsFalse(SeasonServerRules.FixBand(s, 0), "staying low later changes nothing");
+            Assert.AreEqual(4, s.band);
+        }
+
+        [Test]
+        public void ClientCounting_UsesTheBandsTargets()
+        {
+            var def = Def();
+            def.tasks[0].bands = new[] { new SeasonBand { band = 2, stages = new long[] { 1000, 5000, 10000 } } };
+            var low = new SeasonSaveData { id = def.id, band = 0 };
+            var high = new SeasonSaveData { id = def.id, band = 2 };
+            var now = Start.AddHours(2);
+            SeasonRules.Count(def, low, now, AchievementTrigger.DeliverItem, "", 60, false);
+            SeasonRules.Count(def, high, now, AchievementTrigger.DeliverItem, "", 60, false);
+            Assert.AreEqual(2, SeasonRules.Get(low.stagesDone, "w1_deliver"), "band 0: 10 and 50 reached");
+            Assert.AreEqual(0, SeasonRules.Get(high.stagesDone, "w1_deliver"), "band 2 needs 1,000");
+            Assert.IsEmpty(SeasonRules.Validate(def));
+            def.tasks[0].bands = new[] { new SeasonBand { band = 2, stages = new long[] { 5, 3, 1 } } };
+            Assert.IsNotEmpty(SeasonRules.Validate(def), "band stages must rise");
+        }
+
+        [Test]
+        public void Reminders_Start_LastDay_AndAWaitingReward()
+        {
+            var def = Def();
+            var st = new SeasonSaveData { id = def.id };
+            SeasonRules.Reminders(def, st, Start.AddHours(-6), 0, out var start, out var last, out var reward);
+            Assert.AreEqual(TimeSpan.FromHours(6), start);
+            Assert.AreEqual(TimeSpan.FromDays(13).Add(TimeSpan.FromHours(6)), last);
+            Assert.IsNull(reward, "nothing claimable");
+            SeasonRules.Reminders(def, st, Start.AddDays(13).AddHours(1), 2, out start, out last, out reward);
+            Assert.IsNull(start);
+            Assert.IsNull(last, "the last day has begun");
+            Assert.AreEqual(SeasonRules.RewardReminder, reward);
+        }
+
+        [Test]
+        public void ResultsCard_DueOnceAfterTheEnd_WhenThePlayerTookPart()
+        {
+            var def = Def();
+            var st = new SeasonSaveData { id = def.id, points = 120 };
+            Assert.IsFalse(SeasonRules.ResultsDue(def, st, Start.AddDays(13)), "still running");
+            Assert.IsTrue(SeasonRules.ResultsDue(def, st, Start.AddDays(15)));
+            Assert.IsFalse(SeasonRules.ResultsDue(def, new SeasonSaveData { id = def.id }, Start.AddDays(15)), "no points: no card");
+            st.resultsShown = true;
+            Assert.IsFalse(SeasonRules.ResultsDue(def, st, Start.AddDays(15)));
+            Assert.IsTrue(SeasonRules.ClaimOpen(def, st, Start.AddDays(14 + 27)));
+            Assert.IsFalse(SeasonRules.ClaimOpen(def, st, Start.AddDays(14 + 28)));
+        }
+
+        [Test]
+        public void SeasonReminders_GoToTheSeasonChannel()
+        {
+            var inputs = new NotificationInputs { NowUtc = Start.AddHours(12), SeasonRewardIn = TimeSpan.FromHours(4) };
+            var plan = NotificationPlanner.Plan(inputs);
+            Assert.AreEqual(1, plan.Count);
+            Assert.AreEqual(NotificationKind.SeasonReward, plan[0].Kind);
+            Assert.AreEqual(NotificationChannel.Season, plan[0].Channel);
+        }
     }
+
 }

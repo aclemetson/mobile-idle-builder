@@ -90,6 +90,7 @@ namespace MobileIdleBuilder
             if (Time.unscaledTime < _nextTick) return;
             _nextTick = Time.unscaledTime + TickSeconds;
             UpdateButton();
+            ShowResultsIfDue();
             if (!IsOpen) return;
             if (!Shown) { Close(); return; }
             var svc = SeasonService.Instance;
@@ -130,6 +131,35 @@ namespace MobileIdleBuilder
         }
 
         void OnMessage(string text) => _hud?.ShowNotification("★", text);
+
+        /// <summary>
+        /// The results card (#642 phase 2): at the first look after a season ends, where the player finished and what is
+        /// still waiting on the track, with Claim all (the server pays; tiers stay claimable for 28 days after the end).
+        /// </summary>
+        void ShowResultsIfDue()
+        {
+            var svc = SeasonService.Instance;
+            if (!Shown || TutorialActive || ConfirmPrompt.IsOpen || svc == null || !svc.ResultsDue) return;
+            var def = svc.Definition;
+            var st = svc.State;
+            int tier = SeasonRules.TierReached(def, st.points);
+            int waiting = svc.ClaimableCount;
+            svc.MarkResultsShown();
+            // The season's name goes in the message: the prompt's title is one short line.
+            string message = Loc.Ui("{0} has ended", Loc.Data(def.name)) + ". "
+                           + Loc.Ui("You reached tier {0} of {1} with {2} points.", tier, SeasonRules.TierCount(def), st.points.ToString("N0"));
+            if (waiting > 0)
+            {
+                message += " " + Loc.Ui("{0} rewards are still waiting on the track.", waiting);
+                ConfirmPrompt.Show(Loc.Ui("Season results"), message, Loc.Ui("Claim All"),
+                    () => svc.ClaimAll(), cancelLabel: Loc.Ui("Later"), destructive: false);
+            }
+            else
+            {
+                ConfirmPrompt.Show(Loc.Ui("Season results"), message + " " + Loc.Ui("Thanks for playing it!"),
+                    Loc.Ui("OK"), null, cancelLabel: Loc.Ui("Close"), destructive: false);
+            }
+        }
 
         void Rebuild(bool keepScroll)
         {

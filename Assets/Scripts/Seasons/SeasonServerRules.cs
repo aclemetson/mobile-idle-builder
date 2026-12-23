@@ -19,8 +19,10 @@ namespace MobileIdleBuilder
     {
         /// <summary>Reports from the season's last day still land this long after it ends (a phone that was offline).</summary>
         public const int ReportGraceHours = 24;
-        /// <summary>Reached tiers can be claimed this long after the season ends.</summary>
-        public const int ClaimGraceDays = 7;
+        /// <summary>Reached tiers can be claimed this long after the season ends (the results card claims them).</summary>
+        public const int ClaimGraceDays = 28;
+        /// <summary>Progress bands: 0 Physics, 1 Chemistry, 2 Biology, 3 Engineering, 4 after the Dyson Sphere.</summary>
+        public const int BandCount = 5;
         public const string DailyPrefix = "d:";
 
         // ── Dates ─────────────────────────────────────────────────────────────
@@ -54,6 +56,34 @@ namespace MobileIdleBuilder
             int offset = (dayNumber % pool.Length + pool.Length) % pool.Length;
             for (int i = 0; i < count; i++) result.Add(pool[(offset + i) % pool.Length]);
             return result;
+        }
+
+        // ── Bands ─────────────────────────────────────────────────────────────
+
+        public static int ClampBand(int band) => Math.Max(0, Math.Min(BandCount - 1, band));
+
+        /// <summary>A task's stage targets for a band: the entry with the highest band at or below it, else the task's own.</summary>
+        public static long[] StagesFor(SeasonTask task, int band)
+        {
+            if (task == null) return Array.Empty<long>();
+            long[] best = task.stages ?? Array.Empty<long>();
+            int bestBand = -1;
+            if (task.bands != null)
+                foreach (var b in task.bands)
+                    if (b?.stages != null && b.stages.Length == best.Length && b.band <= band && b.band > bestBand)
+                    {
+                        best = b.stages;
+                        bestBand = b.band;
+                    }
+            return best;
+        }
+
+        /// <summary>Fixes the player's band the first time the server hears one; later calls can't change it.</summary>
+        public static bool FixBand(SeasonServerState state, int band)
+        {
+            if (state == null || state.band >= 0 || band < 0) return false;
+            state.band = ClampBand(band);
+            return true;
         }
 
         // ── Reports ───────────────────────────────────────────────────────────
@@ -93,10 +123,10 @@ namespace MobileIdleBuilder
                 if (task == null) { error = SeasonErrors.UnknownTask; return 0; }
             }
 
-            int stages = task.stages?.Length ?? 0;
-            if (report.stage < 1 || report.stage > stages) { error = SeasonErrors.BadStage; return 0; }
+            var targets = StagesFor(task, state.band);
+            if (report.stage < 1 || report.stage > targets.Length) { error = SeasonErrors.BadStage; return 0; }
             // "Play on N days" can't reach N before the season's day N.
-            if (task.trigger == "Login" && task.stages[report.stage - 1] > Day(start, now)) { error = SeasonErrors.TooSoon; return 0; }
+            if (task.trigger == "Login" && targets[report.stage - 1] > Day(start, now)) { error = SeasonErrors.TooSoon; return 0; }
 
             string key = Key(report);
             int done = (int)Get(state.stages, key);
@@ -164,6 +194,8 @@ namespace MobileIdleBuilder
     {
         public string id = "";
         public int    points;
+        /// <summary>The progress band, fixed by the first call that sends one (-1 = not yet).</summary>
+        public int    band = -1;
         /// <summary>Stages recorded per key (<see cref="SeasonServerRules.Key"/>).</summary>
         public List<SeasonCount> stages = new List<SeasonCount>();
         public List<int> claimed = new List<int>();
@@ -201,6 +233,7 @@ namespace MobileIdleBuilder
         public string serverNowUtc;
         public string seasonId;
         public int    points;
+        public int    band = -1;
         public List<int> claimed = new List<int>();
         /// <summary>SeasonReport: points the reports added; and each refused report as "key: error".</summary>
         public int    added;
