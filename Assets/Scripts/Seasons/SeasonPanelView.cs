@@ -1,41 +1,53 @@
 using System;
 using System.Collections.Generic;
-using System.Text;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace MobileIdleBuilder
 {
     /// <summary>
-    /// The Season tab of the Achievements menu (version 1, free track): a header with the tier and time left,
-    /// today's tasks, this week's chapter, the season-long tasks, then the 20-tier track with claim buttons.
-    /// Built in code with the achievement card styles; <see cref="AchievementsSubController"/> owns the tab.
+    /// The Season panel's list (version 1, free track): a header with the tier and time left, today's tasks, the
+    /// week chapters, the season-long tasks, then the 20-tier track with claim buttons. Built in code with the
+    /// achievement card styles; <see cref="SeasonPanelSubController"/> owns the panel. <see cref="Build"/> returns
+    /// the in-place updates (progress bars, counts, countdowns) the controller runs while the panel is open, so
+    /// progress moves live without rebuilding the list (owner, 2026-12-23: it only changed after reopening).
     /// </summary>
-    public static class SeasonTabView
+    public static class SeasonPanelView
     {
-        public static void Build(VisualElement list, SeasonService svc, Action redraw)
+        public static List<Action> Build(VisualElement list, SeasonService svc, Action redraw)
         {
+            var live = new List<Action>();
             if (svc == null || svc.Definition == null)
             {
                 list.Add(Message(Loc.Ui("No season is running right now.")));
-                return;
+                return live;
             }
             svc.Prepare();
             var def   = svc.Definition;
             var state = svc.State;
             if (!svc.IsLive)
             {
-                list.Add(Message(svc.TryStart(out var start) && GameClock.UtcNow < start
-                    ? Loc.Ui("{0} starts in {1}.", Loc.Data(def.name), Countdown(start - GameClock.UtcNow))
-                    : Loc.Ui("{0} has ended. A new season starts soon.", Loc.Data(def.name))));
-                return;
+                var msg = Message("");
+                void Waiting()
+                {
+                    msg.text = svc.TryStart(out var start) && GameClock.UtcNow < start
+                        ? Loc.Ui("{0} starts in {1}.", Loc.Data(def.name), Countdown(start - GameClock.UtcNow))
+                        : Loc.Ui("{0} has ended. A new season starts soon.", Loc.Data(def.name));
+                }
+                Waiting();
+                list.Add(msg);
+                live.Add(Waiting);
+                return live;
             }
 
-            list.Add(Header(svc, def, state));
+            list.Add(Header(svc, def, state, live));
 
-            list.Add(Section(Loc.Ui("Today's tasks"), Loc.Ui("New tasks in {0}", Countdown(svc.TimeToNextDay))));
+            var today = Section(Loc.Ui("Today's tasks"), "");
+            var todayNote = today.Q<Label>(className: "season-section__note");
+            live.Add(() => todayNote.text = Loc.Ui("New tasks in {0}", Countdown(svc.TimeToNextDay)));
+            list.Add(today);
             foreach (var task in svc.TodaysDailies)
-                list.Add(TaskCard(task, SeasonRules.DailyPrefix + task.id, state));
+                list.Add(TaskCard(task, SeasonRules.DailyPrefix + task.id, state, live));
 
             int week = svc.Week;
             for (int w = 1; w <= 2; w++)
@@ -48,20 +60,21 @@ namespace MobileIdleBuilder
                     continue;
                 }
                 list.Add(Section(Loc.Ui("Week {0}", w), w < week ? Loc.Ui("Still open until the season ends") : ""));
-                foreach (var task in tasks) list.Add(TaskCard(task, task.id, state));
+                foreach (var task in tasks) list.Add(TaskCard(task, task.id, state, live));
             }
 
             var seasonLong = TasksOfWeek(def, 0);
             if (seasonLong.Count > 0)
             {
                 list.Add(Section(Loc.Ui("All season"), ""));
-                foreach (var task in seasonLong) list.Add(TaskCard(task, task.id, state));
+                foreach (var task in seasonLong) list.Add(TaskCard(task, task.id, state, live));
             }
 
             list.Add(Section(Loc.Ui("Reward track"), Loc.Ui("{0} points a tier", def.tierPoints)));
             int reached = SeasonRules.TierReached(def, state.points);
             for (int tier = 1; tier <= SeasonRules.TierCount(def); tier++)
                 list.Add(TierCard(svc, def, state, tier, reached, redraw));
+            return live;
         }
 
         static List<SeasonTask> TasksOfWeek(SeasonDefinition def, int week)
@@ -72,7 +85,7 @@ namespace MobileIdleBuilder
             return result;
         }
 
-        static VisualElement Header(SeasonService svc, SeasonDefinition def, SeasonSaveData state)
+        static VisualElement Header(SeasonService svc, SeasonDefinition def, SeasonSaveData state, List<Action> live)
         {
             var card = new VisualElement();
             card.AddToClassList("ach-card");
@@ -90,24 +103,29 @@ namespace MobileIdleBuilder
 
             int toNext = SeasonRules.PointsToNext(def, state.points);
             float ratio = toNext == 0 ? 1f : 1f - (float)toNext / def.tierPoints;
-            card.Add(Bar(ratio));
+            card.Add(Bar(ratio, out _));
 
-            var info = new Label(toNext > 0
-                ? Loc.Ui("{0} points to tier {1}   ·   week {2}, {3} left", toNext, reached + 1, svc.Week, Countdown(svc.TimeLeft))
-                : Loc.Ui("Track complete!   ·   {0} left", Countdown(svc.TimeLeft)));
+            var info = new Label();
             info.AddToClassList("ach-card-desc");
+            void Info()
+            {
+                info.text = toNext > 0
+                    ? Loc.Ui("{0} points to tier {1}   ·   week {2}, {3} left", toNext, reached + 1, svc.Week, Countdown(svc.TimeLeft))
+                    : Loc.Ui("Track complete!   ·   {0} left", Countdown(svc.TimeLeft));
+            }
+            Info();
+            live.Add(Info);
             card.Add(info);
             return card;
         }
 
-        static VisualElement TaskCard(SeasonTask task, string key, SeasonSaveData state)
+        static VisualElement TaskCard(SeasonTask task, string key, SeasonSaveData state, List<Action> live)
         {
             int stagesDone = (int)SeasonRules.Get(state.stagesDone, key);
             int stageCount = task.stages?.Length ?? 0;
             bool complete  = stagesDone >= stageCount;
             int shown      = Math.Min(stagesDone, Math.Max(0, stageCount - 1));
             long target    = stageCount > 0 ? task.stages[shown] : 0;
-            long progress  = Math.Min(SeasonRules.Get(state.progress, key), target);
             int points     = task.points != null && shown < task.points.Length ? task.points[shown] : 0;
 
             var card = new VisualElement();
@@ -140,10 +158,19 @@ namespace MobileIdleBuilder
 
             if (!complete && target > 1)
             {
-                card.Add(Bar((float)((double)progress / target)));
-                var count = new Label($"{progress:N0} / {target:N0}");
+                card.Add(Bar(0f, out var fill));
+                var count = new Label();
                 count.AddToClassList("ach-card-desc");
                 card.Add(count);
+                // Live: the count and bar follow the saved progress while the panel is open.
+                void Progress()
+                {
+                    long progress = Math.Min(SeasonRules.Get(state.progress, key), target);
+                    fill.style.width = new StyleLength(new Length(Mathf.Clamp01((float)((double)progress / target)) * 100f, LengthUnit.Percent));
+                    count.text = $"{progress:N0} / {target:N0}";
+                }
+                Progress();
+                live.Add(Progress);
             }
             return card;
         }
@@ -158,9 +185,9 @@ namespace MobileIdleBuilder
             var card = new VisualElement();
             card.AddToClassList("ach-card");
             card.AddToClassList("season-tier");
-            if (claimable)                     card.AddToClassList("ach-card--claimable");
+            if (claimable)                                  card.AddToClassList("ach-card--claimable");
             else if (claimed || (tier <= reached && empty)) card.AddToClassList("ach-card--completed");
-            else if (tier > reached)           card.AddToClassList("season-tier--locked");
+            else if (tier > reached)                        card.AddToClassList("season-tier--locked");
 
             var row = new VisualElement();
             row.AddToClassList("ach-card-row");
@@ -216,12 +243,9 @@ namespace MobileIdleBuilder
             var t = new Label(title);
             t.AddToClassList("season-section__title");
             row.Add(t);
-            if (!string.IsNullOrEmpty(note))
-            {
-                var n = new Label(note);
-                n.AddToClassList("season-section__note");
-                row.Add(n);
-            }
+            var n = new Label(note);
+            n.AddToClassList("season-section__note");
+            row.Add(n);
             return row;
         }
 
@@ -232,11 +256,11 @@ namespace MobileIdleBuilder
             return l;
         }
 
-        static VisualElement Bar(float ratio)
+        static VisualElement Bar(float ratio, out VisualElement fill)
         {
             var bar = new VisualElement();
             bar.AddToClassList("ach-progress-bar");
-            var fill = new VisualElement();
+            fill = new VisualElement();
             fill.AddToClassList("ach-progress-fill");
             fill.style.width = new StyleLength(new Length(Mathf.Clamp01(ratio) * 100f, LengthUnit.Percent));
             bar.Add(fill);

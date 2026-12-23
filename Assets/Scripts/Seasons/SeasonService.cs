@@ -17,7 +17,7 @@ namespace MobileIdleBuilder
 
         public const string DefaultSeasonId = "season_0";
 
-        /// <summary>Something changed: points, a stage, a claim, a new definition. The Season tab redraws.</summary>
+        /// <summary>Something changed: points, a stage, a claim, a new definition. The Season panel redraws.</summary>
         public event Action OnChanged;
         /// <summary>A task stage was completed (for the toast).</summary>
         public event Action<SeasonRules.StageDone> OnStageDone;
