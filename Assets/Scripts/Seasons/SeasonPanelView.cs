@@ -179,7 +179,8 @@ namespace MobileIdleBuilder
         {
             var t = SeasonRules.TierAt(def, tier);
             bool claimed   = state.claimed.Contains(tier);
-            bool claimable = SeasonRules.CanClaim(def, state, tier);
+            bool claiming  = svc.IsClaiming(tier);
+            bool claimable = !claiming && SeasonRules.CanClaim(def, state, tier);
             bool empty     = t?.free == null || t.free.IsEmpty;
 
             var card = new VisualElement();
@@ -200,7 +201,8 @@ namespace MobileIdleBuilder
             var reward = new Label(empty ? Loc.Ui("No free reward") : RewardText(t.free));
             reward.AddToClassList("ach-card-name");
             body.Add(reward);
-            var status = new Label(claimed   ? Loc.Ui("Claimed")
+            var status = new Label(claiming  ? Loc.Ui("Claiming...")
+                                 : claimed   ? Loc.Ui("Claimed")
                                  : claimable ? Loc.Ui("Ready to claim")
                                  : tier <= reached ? ""
                                  : Loc.Ui("{0} points", tier * def.tierPoints));

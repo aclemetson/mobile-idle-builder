@@ -1791,6 +1791,8 @@ namespace MobileIdleBuilder.Dev
                 _ => { SeasonService.Instance?.DevReset(clearStart: true); return SeasonStatus(); });
             _registry.Register("season reload", "Read the season definition again (Remote Config season.def, else Resources/Seasons)",
                 _ => { SeasonService.Instance?.Reload(); return SeasonStatus(); });
+            _registry.Register("season sync", "Send the finished stages to the season server now and take its points (the result shows in the log and the next status)",
+                _ => { var svc = SeasonService.Instance; if (svc == null) return "No season service."; var sync = svc.SyncAsync(); return "Syncing with the season server; run `season` in a moment."; });
         }
 
         private static string SeasonStart(int daysAgo)
@@ -1818,6 +1820,10 @@ namespace MobileIdleBuilder.Dev
             {
                 int reached = SeasonRules.TierReached(def, st.points);
                 sb.AppendLine($"Points: {st.points} (tier {reached}/{SeasonRules.TierCount(def)}); claimed: {st.claimed.Count}; claimable: {SeasonRules.ClaimableCount(def, st)}; idle snapshots deliver {SeasonService.ItemRate(SaveManager.Instance?.Current):0.##} items/s at 100% (other worlds count it in full while you play, idle at the idle rate)");
+                var svcS = SeasonService.Instance;
+                sb.AppendLine(svcS != null && svcS.ServerMode
+                    ? $"Server: keeps points and claims; {st.pendingReports.Count} stage(s) waiting to send; seeded {st.serverSeeded}; last error \"{svcS.LastServerError}\""
+                    : "Server: off for a dev-console start (points and claims stay on this device)");
                 var today = new List<string>();
                 foreach (var t in svc.TodaysDailies) today.Add($"{t.id} {SeasonRules.Get(st.progress, SeasonRules.DailyPrefix + t.id)}/{t.stages[0]}");
                 sb.Append("Today: " + string.Join(", ", today));
