@@ -81,6 +81,7 @@ namespace MobileIdleBuilder
             double mult = AdFree.IncomeMultiplier(save);
 
             long entropy = 0;
+            long made = 0;   // items for the season's "make items" tasks (#642)
             double money = 0d;
             double lifetimeExtra = 0d;
             Dictionary<int, int> items = null;
@@ -88,6 +89,7 @@ namespace MobileIdleBuilder
             {
                 if (site == active || snaps[site]?.chains == null) continue;
                 var r = _earner.Tick(snaps[site], site, seconds, mult);
+                made += SeasonRules.ItemsMade(r.ItemsEarned, r.DemonDelivered);
                 entropy += r.EntropyEarned;
                 money   += r.MoneyEarned;
                 lifetimeExtra += r.LifetimeExtra;   // C10b: lifetime money counts the gross
@@ -127,6 +129,7 @@ namespace MobileIdleBuilder
                 MoneyPaid += money;
             }
             if (items != null) bridge.AddInventoryItems(items);
+            SeasonService.CreditOtherWorlds(made);   // other worlds make items at 100% while you play
         }
 
         /// <summary>Hands the deliveries and life forms made since the last call to the world tasks and Evolution.</summary>

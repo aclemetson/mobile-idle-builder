@@ -206,60 +206,33 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void CraftRate_FirstSampleSets_ThenMovesTowardNewSamples()
+        public void ItemsMade_InventoryPlusDeliveries()
         {
-            Assert.AreEqual(2.0, SeasonRules.UpdateCraftRate(0d, 120, 60d), 1e-9, "first sample: 120 items in 60 s");
-            double r = SeasonRules.UpdateCraftRate(2.0, 600, 60d);   // 10/s for a minute
-            Assert.Greater(r, 2.0);
-            Assert.Less(r, 3.0, "one minute barely moves a half-hour average");
-            Assert.AreEqual(2.0, SeasonRules.UpdateCraftRate(2.0, 50, 0d), 1e-9, "no time, no sample");
-            double settled = 2.0;
-            for (int i = 0; i < 300; i++) settled = SeasonRules.UpdateCraftRate(settled, 600, 60d);
-            Assert.AreEqual(10.0, settled, 0.01, "five hours at 10/s settles on 10/s");
+            var items = new System.Collections.Generic.Dictionary<int, int> { { 1, 300 }, { 2, 20 } };
+            var delivered = new System.Collections.Generic.Dictionary<int, long> { { 3, 1000 } };
+            Assert.AreEqual(1320, SeasonRules.ItemsMade(items, delivered));
+            Assert.AreEqual(0, SeasonRules.ItemsMade(null, null));
         }
 
         [Test]
-        public void IdleCrafts_RateTimesCappedTimeTimesCollectionRate()
+        public void ItemRate_EveryChain_ButEntropyOnlyEntries()
         {
-            Assert.AreEqual(7200, SeasonRules.IdleCrafts(2.0, 18000, 0.2), "2/s x 5 h x 20%");
-            Assert.AreEqual(0, SeasonRules.IdleCrafts(0d, 18000, 0.2), "no rate measured yet");
-            Assert.AreEqual(0, SeasonRules.IdleCrafts(2.0, 0, 0.2));
-            Assert.AreEqual(1, SeasonRules.IdleCrafts(0.5, 3, 1.0), "whole items only");
+            var snap = new IdleCollectionSnapshot();
+            snap.chains.Add(new IdleChainEntry { itemsPerSecond = 0.5f, endsAtEntropySink = true });                         // delivered to the Demon
+            snap.chains.Add(new IdleChainEntry { itemsPerSecond = 0.25f });                                                  // to the inventory
+            snap.chains.Add(new IdleChainEntry { itemsPerSecond = 2f, endsAtEntropySink = true, notDelivered = true });       // byproduct entropy: no item
+            Assert.AreEqual(0.75, SeasonRules.ItemRate(snap), 1e-6);
+            Assert.AreEqual(0d, SeasonRules.ItemRate(null), 1e-9);
         }
 
         [Test]
-        public void IdleCrafts_CountTowardAnyItemTasks_NotTargetedOnes()
+        public void OffScreenItems_CountTowardAnyItemTasks_NotTargetedOnes()
         {
             var def = Def();
             var state = Fresh(def, Start);
-            SeasonRules.Count(def, state, Start.AddHours(1), AchievementTrigger.CraftItem, "", SeasonRules.IdleCrafts(2.0, 1800, 0.2), false);
+            SeasonRules.Count(def, state, Start.AddHours(1), AchievementTrigger.CraftItem, "", 720, false);
             Assert.AreEqual(720, SeasonRules.Get(state.progress, "w1_craft"));
-            Assert.AreEqual(0, SeasonRules.Get(state.progress, "s_h"), "a task for one item doesn't take idle items");
-        }
-
-        [Test]
-        public void SiteRates_PerSite_AddUpOverTheRunningSites()
-        {
-            var rates = new System.Collections.Generic.List<SeasonRate>();
-            SeasonRules.SetRate(rates, 0, 2.0);
-            SeasonRules.SetRate(rates, 3, 4.0);
-            SeasonRules.SetRate(rates, 0, 2.5);
-            Assert.AreEqual(2, rates.Count, "one entry a site");
-            Assert.AreEqual(2.5, SeasonRules.RateOf(rates, 0), 1e-9);
-            Assert.AreEqual(0d, SeasonRules.RateOf(rates, 7), 1e-9, "not measured yet");
-            Assert.AreEqual(6.5, SeasonRules.TotalRate(rates, new[] { 0, 3, 7 }), 1e-9);
-        }
-
-        [Test]
-        public void RunningSites_EverySnapshotWithAFactory_PlusTheActiveSite()
-        {
-            var save = new SaveData();
-            save.currentRun.activeSiteIndex = 2;
-            save.siteSnapshots.Add(new IdleCollectionSnapshot { chains = { new IdleChainEntry() } });
-            save.siteSnapshots.Add(new IdleCollectionSnapshot());                                   // no factory
-            save.siteSnapshots.Add(null);
-            save.siteSnapshots.Add(new IdleCollectionSnapshot { chains = { new IdleChainEntry() } });
-            CollectionAssert.AreEquivalent(new[] { 0, 3, 2 }, SeasonService.RunningSites(save));
+            Assert.AreEqual(0, SeasonRules.Get(state.progress, "s_h"), "a task for one item doesn't take off-screen items");
         }
 
         [Test]

@@ -603,10 +603,10 @@ namespace MobileIdleBuilder
         // ── Seasons (#642) ───────────────────────────────────────────────────
 
         /// <summary>
-        /// The Season panel opened: where the player is in the season when they look. <paramref name="craftRate"/>
-        /// (the live items a second the season's idle counting uses) goes to our own store only, as craft_rate.
+        /// The Season panel opened: where the player is in the season when they look. <paramref name="itemRate"/>
+        /// (items a second every world's idle snapshot makes at 100%) goes to our own store only, as item_rate.
         /// </summary>
-        public void RecordSeasonOpened(string seasonId, int day, int week, int tier, int points, int claimable, double craftRate = 0d)
+        public void RecordSeasonOpened(string seasonId, int day, int week, int tier, int points, int claimable, double itemRate = 0d)
         {
             if (!ShouldRecord) return;
             var p = NewParams();
@@ -617,7 +617,7 @@ namespace MobileIdleBuilder
             p["season_points"]    = points;
             p["season_claimable"] = claimable;
             var extras = NewParams();
-            extras["craft_rate"] = Math.Round(craftRate, 3);
+            extras["item_rate"] = Math.Round(itemRate, 3);
             Emit("season_opened", p, extras);
         }
 

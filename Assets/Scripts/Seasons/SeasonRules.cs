@@ -170,51 +170,26 @@ namespace MobileIdleBuilder
             return n;
         }
 
-        /// <summary>Time constant of the craft-rate average: about the last half hour of play.</summary>
-        public const double CraftRateWindowSeconds = 1800d;
-
-        /// <summary>
-        /// Folds <paramref name="crafted"/> items made over <paramref name="seconds"/> of play into the moving
-        /// average (the first sample sets it). A sample with no time is ignored.
-        /// </summary>
-        public static double UpdateCraftRate(double rate, long crafted, double seconds)
+        /// <summary>Items an idle payout or an off-screen world made: inventory items plus Demon deliveries.</summary>
+        public static long ItemsMade(IDictionary<int, int> itemsEarned, IDictionary<int, long> delivered)
         {
-            if (seconds <= 0d) return rate;
-            double sample = Math.Max(0L, crafted) / seconds;
-            if (rate <= 0d) return sample;
-            double alpha = 1d - Math.Exp(-seconds / CraftRateWindowSeconds);
-            return rate + (sample - rate) * alpha;
-        }
-
-        public static double RateOf(List<SeasonRate> rates, int site)
-        {
-            if (rates != null) foreach (var r in rates) if (r != null && r.site == site) return r.rate;
-            return 0d;
-        }
-
-        public static void SetRate(List<SeasonRate> rates, int site, double rate)
-        {
-            if (rates == null) return;
-            foreach (var r in rates) if (r != null && r.site == site) { r.rate = rate; return; }
-            rates.Add(new SeasonRate { site = site, rate = rate });
-        }
-
-        /// <summary>The summed rate of <paramref name="sites"/> (a site with no measured rate adds nothing).</summary>
-        public static double TotalRate(List<SeasonRate> rates, IEnumerable<int> sites)
-        {
-            double total = 0d;
-            if (sites != null) foreach (int s in sites) total += RateOf(rates, s);
-            return total;
+            long n = 0;
+            if (itemsEarned != null) foreach (var kv in itemsEarned) n += Math.Max(0, kv.Value);
+            if (delivered != null)   foreach (var kv in delivered)   n += Math.Max(0L, kv.Value);
+            return n;
         }
 
         /// <summary>
-        /// Items idle time counts toward the "make items" tasks: the live craft rate x the capped time away x the
-        /// idle collection rate (the same cap and rate the idle payout uses).
+        /// Items a second a site's idle snapshot makes at 100% (the chains the idle payout and the other-worlds earner
+        /// run): every chain except entropy-only entries (byproduct escapes, surplus sales), which make no item.
         /// </summary>
-        public static long IdleCrafts(double craftRate, double cappedSeconds, double collectionRate)
+        public static double ItemRate(IdleCollectionSnapshot snap)
         {
-            if (craftRate <= 0d || cappedSeconds <= 0d || collectionRate <= 0d) return 0;
-            return (long)Math.Floor(craftRate * cappedSeconds * collectionRate);
+            double rate = 0d;
+            if (snap?.chains == null) return 0d;
+            foreach (var c in snap.chains)
+                if (c != null && c.itemsPerSecond > 0f && !(c.endsAtEntropySink && c.notDelivered)) rate += c.itemsPerSecond;
+            return rate;
         }
 
         /// <summary>A task completed a stage this event.</summary>

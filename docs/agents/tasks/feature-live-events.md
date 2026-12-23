@@ -217,26 +217,25 @@ of task text (task text is English data; `Loc.Data` falls back to it).
 
 ### Idle time, other worlds and the "make items" targets
 
-Owner 2026-12-23: everything made off screen counts, at the idle collection rate. While the game runs, `SeasonService`
-keeps each site's craft rate in `SeasonSaveData.siteRates` (items a second, every recipe output, a 30-minute moving
-average of play time in that site, sampled each minute; a world switch closes the sample). Then:
-- the world on screen counts every craft, as before;
-- the other running worlds (a saved site snapshot with a factory) count their rate x the time played x the idle
-  collection rate (`CountBackground`, every 15 s);
-- an idle payout (cold start in `ECSLoadBridge`, return in `SaveManager`) counts every running world's rate x the
-  capped time away x the idle collection rate, ad idle boost included (`CreditIdle`, `SeasonRules.IdleCrafts`).
-All as "make any item"; tasks for one item id don't take them. A world not visited since this change has no rate until
-a minute in it. A prestige clears the site snapshots, so a world counts in the background only once rebuilt.
-`season_opened` sends the summed `craft_rate` to our own store only.
+Owner 2026-12-23: the "make items" tasks count the items the game itself makes, from the idle item rates it already has.
+- The world on screen counts every recipe output live (`AchievementService.Triggered`).
+- The other worlds make items at **100%** while you play: `OtherWorldsIncome.Pay` runs each site's idle snapshot
+  (its chains' items a second) and hands the items to `SeasonService.CreditOtherWorlds`.
+- Time away pays every world's snapshot at the **idle collection rate** (Higgs Boson Idle Efficiency raises it; Idle
+  Capacity raises the cap; ad and speed boosts included): `OfflineCollectionService` makes the items, and
+  `SeasonService.CreditIdle` (cold start in `ECSLoadBridge`, return in `SaveManager`) counts them.
+Both count inventory items plus Demon deliveries (`SeasonRules.ItemsMade`), as "make any item": tasks for one item id
+don't take them. A snapshot's rate counts the items its chains finish, not each step on the way, and a prestige clears
+the snapshots (a world counts in the background once rebuilt). `season_opened` sends `item_rate` (every snapshot's items
+a second at 100%) to our own store only; the `season` console status shows it.
 
 Targets come from `scripts/season_pacing.py`: the sim's days (90 min active, 5 sessions, the retier planner's Idle cap
-and Idle rate levels) x an assumed craft rate per world (Physics 2/s, Chemistry 4, Biology 6, Engineering 8), with the
-worlds unlocked before the run's own running at half their rate on average (`BACKGROUND_SHARE`). Idle is 0.5 h a day
-before the Idle cap upgrades and 3.5-11 h after (day 3 on), against 1.5 h active. A new player (closed beta) counts about
-440,000 items in week 1 and 1.19M in week 2 (1.64M a season); 4 weeks in, about 3.2M and 3.6M. Season 0 (new-player
-curve): dailies 1,500 and 6,000 (`craft_day_s` / `craft_day_l`), week 1 10,000 / 50,000 / 300,000, week 2 50,000 /
-300,000 / 1,000,000, the season 100,000 / 600,000 / 1,250,000. Players further in finish sooner; replace the assumed
-rates with real craft_rate and retune through `season.def` without a build.
+and Idle rate levels) with assumed rates: on screen every craft (Physics 2/s, Chemistry 4, Biology 6, Engineering 8);
+snapshots a third of that (`END_SHARE`); earlier worlds in the background at half (`BACKGROUND_SHARE`). A new player
+(closed beta) counts about 223,000 items in week 1, 527,000 in week 2 and 750,000 in the season; 4 weeks in, about
+1.3M and 1.46M. Season 0 (new-player curve): dailies 1,500 and 6,000 (`craft_day_s` / `craft_day_l`), week 1
+10,000 / 50,000 / 150,000, week 2 50,000 / 150,000 / 450,000, the season 100,000 / 300,000 / 600,000. Players further
+in finish sooner; replace the assumed rates with real item_rate and retune through `season.def` without a build.
 
 ## Telemetry
 
