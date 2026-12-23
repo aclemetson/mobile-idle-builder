@@ -312,6 +312,7 @@ namespace MobileIdleBuilder
 
             if (result == null) return;
             TelemetryService.Instance?.RecordOfflineReturn(result, resumed: true);
+            SeasonService.CreditIdle(_current, result);   // idle time counts toward the season's "make items" tasks
 
             // CalculateAndApply only credits SaveData. ECS is already live here (unlike the cold-boot
             // path, which copies save -> ECS afterwards), so the payout must be written through too,

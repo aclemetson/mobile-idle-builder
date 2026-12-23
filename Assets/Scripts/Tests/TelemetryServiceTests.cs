@@ -601,7 +601,7 @@ namespace MobileIdleBuilder.Tests
         {
             var sink = new RecordingSink();
             _svc.StartForTesting(sink, phase: "p", playerId: "u");
-            _svc.RecordSeasonOpened("season_0", 3, 1, 2, 250, 1);
+            _svc.RecordSeasonOpened("season_0", 3, 1, 2, 250, 1, 2.5);
             _svc.RecordSeasonTaskDone("season_0", "w1_craft", "week", 2, 40, 3, 290);
             _svc.RecordSeasonTierClaimed("season_0", 2, 0, 12345, 10, 3);
             _svc.RecordSeasonDailyDone("season_0", 3, 2, 3);
