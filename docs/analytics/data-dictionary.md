@@ -54,6 +54,7 @@ the `collect endpoint:` line. See `docs/agents/analytics.md`.
 | Purchases vs progress | `iap_purchase.product_id` joined by `player_id` to the latest `player_snapshot` | At what point in progression do players buy, and what? | crystal pack sizes, shop pricing |
 | League participation | `pve_league.action` (joined vs finished) by `league_tier`; `rank` distribution (CSV) | How many players enter and finish a league week, and in which leagues? | league bracket sizes, reward bands, run length |
 | Feedback reach | `feedback_opened.source` count vs players | Do testers find the feedback link? | where the feedback entry point lives |
+| Seasons (#642) | `season_opened` players vs `season_task_done` players; highest `season_tier` per player; `season_daily_done.dailies_done / dailies_total`; `season_ended.season_tier` (site: KPIs > Seasons) | Do players find the Season panel, how far up the track do they get, which tasks do they do, do the daily tasks bring them back? | tier points, task targets and points, prize sizes, the pass price |
 
 ## Beta questions and KPIs -> events
 
@@ -71,6 +72,7 @@ Checked 2026-12-12 by playing the game (fresh install, tutorial jump, first pres
 | Does the first prestige land when planned? | `prestige_completed` with `run_count = 1`, `playtime_run_sec` |
 | Is anything confusing? | survey and bug reports; `player_snapshot.buildings_*` shows jammed factories |
 | Do leagues fill and feel fair? | `pve_league`, Cloud Code data |
+| Do players engage with the season? | `season_opened`, `season_task_done`, `season_tier_claimed`, `season_daily_done`, `season_ended` |
 | Does the mid/late economy hold? | `player_snapshot`, `prestige_completed`, `wall_reached`, `research_started`, `shop_upgrade_bought` |
 | Do players use ads? | `ad_reward` |
 | Does anyone pay? | `iap_purchase`, `shop_opened`, `crystals_changed`; store reports for real money |

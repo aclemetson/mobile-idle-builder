@@ -85,6 +85,8 @@ namespace MobileIdleBuilder
         public string lastLoginDay = "";
         /// <summary>Dev console only: the season starts on this day instead of the definition's ("" = the definition's).</summary>
         public string devStartUtc = "";
+        /// <summary>The season_ended event went out for this season (telemetry sends it once).</summary>
+        public bool endReported;
     }
 
     [Serializable]

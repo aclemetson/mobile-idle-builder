@@ -70,6 +70,11 @@ namespace MobileIdleBuilder
             if (!Shown) return;
             Rebuild(keepScroll: false);
             HUDController.SetElementVisible(_panel, true);
+            var svc = SeasonService.Instance;
+            var def = svc.Definition;
+            if (def != null && svc.State != null)
+                TelemetryService.Instance?.RecordSeasonOpened(def.id, svc.IsLive ? svc.Day : 0, svc.IsLive ? svc.Week : 0,
+                    SeasonRules.TierReached(def, svc.State.points), svc.State.points, svc.ClaimableCount);
         }
 
         void Close() => HUDController.SetElementVisible(_panel, false);

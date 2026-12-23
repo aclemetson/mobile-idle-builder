@@ -600,6 +600,78 @@ namespace MobileIdleBuilder
             Emit("feedback_opened", p);
         }
 
+        // ── Seasons (#642) ───────────────────────────────────────────────────
+
+        /// <summary>The Season panel opened: where the player is in the season when they look.</summary>
+        public void RecordSeasonOpened(string seasonId, int day, int week, int tier, int points, int claimable)
+        {
+            if (!ShouldRecord) return;
+            var p = NewParams();
+            p["season_id"]        = seasonId ?? "";
+            p["season_day"]       = day;
+            p["season_week"]      = week;
+            p["season_tier"]      = tier;
+            p["season_points"]    = points;
+            p["season_claimable"] = claimable;
+            Emit("season_opened", p);
+        }
+
+        /// <summary>
+        /// A season task finished a stage. <paramref name="kind"/>: <c>daily</c>, <c>week</c> or <c>season</c>;
+        /// <paramref name="stage"/> is 1-based; <paramref name="totalPoints"/> is the season total after the points.
+        /// </summary>
+        public void RecordSeasonTaskDone(string seasonId, string taskId, string kind, int stage, int points, int day, int totalPoints)
+        {
+            if (!ShouldRecord) return;
+            var p = NewParams();
+            p["season_id"]     = seasonId ?? "";
+            p["task_id"]       = taskId ?? "";
+            p["task_kind"]     = kind ?? "";
+            p["stage"]         = stage;
+            p["points"]        = points;
+            p["season_day"]    = day;
+            p["season_points"] = totalPoints;
+            Emit("season_task_done", p);
+        }
+
+        /// <summary>A season tier's reward was claimed (entropy as paid at claim time).</summary>
+        public void RecordSeasonTierClaimed(string seasonId, int tier, long crystals, long entropy, long prestige, int day)
+        {
+            if (!ShouldRecord) return;
+            var p = NewParams();
+            p["season_id"]       = seasonId ?? "";
+            p["season_tier"]     = tier;
+            p["reward_crystals"] = crystals;
+            p["reward_entropy"]  = (double)entropy;
+            p["reward_prestige"] = prestige;
+            p["season_day"]      = day;
+            Emit("season_tier_claimed", p);
+        }
+
+        /// <summary>A season day the player played has closed: how many of its daily tasks they finished.</summary>
+        public void RecordSeasonDailyDone(string seasonId, int day, int done, int total)
+        {
+            if (!ShouldRecord) return;
+            var p = NewParams();
+            p["season_id"]     = seasonId ?? "";
+            p["season_day"]    = day;
+            p["dailies_done"]  = done;
+            p["dailies_total"] = total;
+            Emit("season_daily_done", p);
+        }
+
+        /// <summary>A season the player took part in has ended (sent once, the first time the game sees it over).</summary>
+        public void RecordSeasonEnded(string seasonId, int tier, int points, int tiersClaimed)
+        {
+            if (!ShouldRecord) return;
+            var p = NewParams();
+            p["season_id"]     = seasonId ?? "";
+            p["season_tier"]   = tier;
+            p["season_points"] = points;
+            p["tiers_claimed"] = tiersClaimed;
+            Emit("season_ended", p);
+        }
+
         /// <summary>
         /// Bumps the session field-collection counter (one manual field tap that yielded an item).
         /// Surfaced as the <c>field_collections</c> snapshot dimension — no per-tap event is emitted.

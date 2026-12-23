@@ -88,6 +88,7 @@ namespace MobileIdleBuilder
                 state.dailyDay = "";
                 state.lastLoginDay = "";
                 state.devStartUtc = devStart;
+                state.endReported = false;
             }
             string today = DayKey(now);
             if (state.dailyDay != today)
@@ -96,6 +97,77 @@ namespace MobileIdleBuilder
                 state.stagesDone.RemoveAll(c => c == null || c.id.StartsWith(DailyPrefix, StringComparison.Ordinal));
                 state.dailyDay = today;
             }
+        }
+
+        /// <summary>What <see cref="Roll"/> found for telemetry: a played day that closed, a season that ended.</summary>
+        public struct Rollover
+        {
+            public bool   dayClosed;
+            public int    closedDay;     // 1-based season day
+            public int    dailiesDone;
+            public int    dailiesTotal;
+            public bool   ended;
+            public string endedId;
+            public int    endedTier;
+            public int    endedPoints;
+            public int    endedClaimed;
+        }
+
+        /// <summary>
+        /// <see cref="Prepare"/>, reporting what it closes: the last played day's daily count (that day inside the
+        /// season) and a season the player took part in (points or claims) that ended, once: a new season id
+        /// replacing it, or this season's end passing (marked in <see cref="SeasonSaveData.endReported"/>).
+        /// </summary>
+        public static Rollover Roll(SeasonSaveData state, SeasonDefinition def, DateTime now)
+        {
+            var r = new Rollover();
+            if (state == null || def == null) return r;
+            bool took = state.points > 0 || state.claimed.Count > 0;
+            if (!string.IsNullOrEmpty(state.id) && state.id != def.id)
+            {
+                if (took && !state.endReported) Ended(ref r, state, def);
+            }
+            else if (!string.IsNullOrEmpty(state.dailyDay) && state.dailyDay != DayKey(now)
+                     && TryParseDay(state.dailyDay, out var played) && TryStart(def, state, out var start)
+                     && played >= start && played < End(start, def))
+            {
+                r.dayClosed    = true;
+                r.closedDay    = Day(start, played);
+                r.dailiesDone  = DailiesDone(state, def);
+                r.dailiesTotal = Math.Max(0, def.dailyCount);
+            }
+            Prepare(state, def, now);
+            if (state.id == def.id && !state.endReported && (state.points > 0 || state.claimed.Count > 0)
+                && TryStart(def, state, out var s0) && now >= End(s0, def))
+            {
+                Ended(ref r, state, def);
+                state.endReported = true;
+            }
+            return r;
+        }
+
+        static void Ended(ref Rollover r, SeasonSaveData state, SeasonDefinition def)
+        {
+            r.ended        = true;
+            r.endedId      = state.id;
+            r.endedPoints  = state.points;
+            r.endedTier    = TierReached(def, state.points);
+            r.endedClaimed = state.claimed.Count;
+        }
+
+        /// <summary>Daily tasks of the state's day with every stage done.</summary>
+        public static int DailiesDone(SeasonSaveData state, SeasonDefinition def)
+        {
+            int n = 0;
+            if (state?.stagesDone == null || def?.daily == null) return 0;
+            foreach (var c in state.stagesDone)
+            {
+                if (c == null || !c.id.StartsWith(DailyPrefix, StringComparison.Ordinal)) continue;
+                string id = c.id.Substring(DailyPrefix.Length);
+                foreach (var t in def.daily)
+                    if (t != null && t.id == id && c.count >= Math.Max(1, t.stages?.Length ?? 1)) { n++; break; }
+            }
+            return n;
         }
 
         /// <summary>A task completed a stage this event.</summary>
