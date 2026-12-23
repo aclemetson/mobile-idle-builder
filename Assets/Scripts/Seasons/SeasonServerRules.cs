@@ -60,6 +60,46 @@ namespace MobileIdleBuilder
 
         // ── Bands ─────────────────────────────────────────────────────────────
 
+        /// <summary>Everything wrong with a definition (empty = usable). Shared with the server module, whose tests check every
+        /// file in live-ops/seasons before the Publish Season workflow writes one.</summary>
+        public static List<string> Validate(SeasonDefinition def)
+        {
+            var errors = new List<string>();
+            if (def == null) { errors.Add("no definition"); return errors; }
+            if (string.IsNullOrEmpty(def.id)) errors.Add("id is empty");
+            if (!TryParseDay(def.startUtc, out _)) errors.Add($"startUtc '{def.startUtc}' is not yyyy-MM-dd");
+            if (def.days < 1) errors.Add("days must be at least 1");
+            if (def.tierPoints < 1) errors.Add("tierPoints must be at least 1");
+            for (int i = 0; i < (def.tiers?.Length ?? 0); i++)
+                if (def.tiers[i] == null || def.tiers[i].tier != i + 1) errors.Add($"tier {i + 1} is missing or out of order");
+            var ids = new HashSet<string>();
+            void CheckTask(SeasonTask t, string where)
+            {
+                if (t == null) { errors.Add($"{where}: empty task"); return; }
+                if (string.IsNullOrEmpty(t.id) || !ids.Add(where + t.id)) errors.Add($"{where}: task id '{t.id}' empty or repeated");
+                if (!Enum.TryParse<AchievementTrigger>(t.trigger, out _)) errors.Add($"{where} {t.id}: unknown trigger '{t.trigger}'");
+                if (t.stages == null || t.stages.Length == 0) errors.Add($"{where} {t.id}: no stages");
+                else
+                {
+                    if (t.points == null || t.points.Length != t.stages.Length) errors.Add($"{where} {t.id}: one points value per stage");
+                    for (int s = 1; s < t.stages.Length; s++)
+                        if (t.stages[s] <= t.stages[s - 1]) errors.Add($"{where} {t.id}: stages must rise");
+                    if (t.bands != null)
+                        foreach (var b in t.bands)
+                        {
+                            if (b == null) continue;
+                            if (b.band < 1 || b.band >= BandCount) errors.Add($"{where} {t.id}: band {b.band} is not 1-{BandCount - 1}");
+                            if (b.stages == null || b.stages.Length != t.stages.Length) { errors.Add($"{where} {t.id}: band {b.band} needs {t.stages.Length} stages"); continue; }
+                            for (int s = 1; s < b.stages.Length; s++)
+                                if (b.stages[s] <= b.stages[s - 1]) errors.Add($"{where} {t.id}: band {b.band} stages must rise");
+                        }
+                }
+            }
+            if (def.tasks != null) foreach (var t in def.tasks) CheckTask(t, "task");
+            if (def.daily != null) foreach (var t in def.daily) CheckTask(t, "daily");
+            return errors;
+        }
+
         public static int ClampBand(int band) => Math.Max(0, Math.Min(BandCount - 1, band));
 
         /// <summary>A task's stage targets for a band: the entry with the highest band at or below it, else the task's own.</summary>
