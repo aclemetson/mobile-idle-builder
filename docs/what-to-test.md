@@ -5,5 +5,5 @@
   under 450 characters: Google Play allows 500 with the build line, and the rest is cut. Never name features that are
   switched off on phones. Blank = the player notes (docs/whats-new.md) are sent instead. See scripts/whats_new.py.
 -->
-- The Cyclotron now opens when the tutorial ends (first Carbon), not at the second prestige. Try a kick right away.
-- Fixed: Show hint covered Research's Start; Recipe tab layout; card names breaking mid-word; no glow on the Atom Generator step when a belt sat on its tiles.
+- Text is easier to read: recipe card details and grey hints, captions and section headers across every panel are brighter. Look for any text that now clashes or is still hard to read.
+- Toggles, borders and greyed-out buttons should look the same as before.
