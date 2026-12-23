@@ -206,6 +206,38 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void CraftRate_FirstSampleSets_ThenMovesTowardNewSamples()
+        {
+            Assert.AreEqual(2.0, SeasonRules.UpdateCraftRate(0d, 120, 60d), 1e-9, "first sample: 120 items in 60 s");
+            double r = SeasonRules.UpdateCraftRate(2.0, 600, 60d);   // 10/s for a minute
+            Assert.Greater(r, 2.0);
+            Assert.Less(r, 3.0, "one minute barely moves a half-hour average");
+            Assert.AreEqual(2.0, SeasonRules.UpdateCraftRate(2.0, 50, 0d), 1e-9, "no time, no sample");
+            double settled = 2.0;
+            for (int i = 0; i < 300; i++) settled = SeasonRules.UpdateCraftRate(settled, 600, 60d);
+            Assert.AreEqual(10.0, settled, 0.01, "five hours at 10/s settles on 10/s");
+        }
+
+        [Test]
+        public void IdleCrafts_RateTimesCappedTimeTimesCollectionRate()
+        {
+            Assert.AreEqual(7200, SeasonRules.IdleCrafts(2.0, 18000, 0.2), "2/s x 5 h x 20%");
+            Assert.AreEqual(0, SeasonRules.IdleCrafts(0d, 18000, 0.2), "no rate measured yet");
+            Assert.AreEqual(0, SeasonRules.IdleCrafts(2.0, 0, 0.2));
+            Assert.AreEqual(1, SeasonRules.IdleCrafts(0.5, 3, 1.0), "whole items only");
+        }
+
+        [Test]
+        public void IdleCrafts_CountTowardAnyItemTasks_NotTargetedOnes()
+        {
+            var def = Def();
+            var state = Fresh(def, Start);
+            SeasonRules.Count(def, state, Start.AddHours(1), AchievementTrigger.CraftItem, "", SeasonRules.IdleCrafts(2.0, 1800, 0.2), false);
+            Assert.AreEqual(720, SeasonRules.Get(state.progress, "w1_craft"));
+            Assert.AreEqual(0, SeasonRules.Get(state.progress, "s_h"), "a task for one item doesn't take idle items");
+        }
+
+        [Test]
         public void Prepare_NewSeasonId_StartsOver_KeepsDevStart()
         {
             var def = Def();

@@ -170,6 +170,32 @@ namespace MobileIdleBuilder
             return n;
         }
 
+        /// <summary>Time constant of the craft-rate average: about the last half hour of play.</summary>
+        public const double CraftRateWindowSeconds = 1800d;
+
+        /// <summary>
+        /// Folds <paramref name="crafted"/> items made over <paramref name="seconds"/> of play into the moving
+        /// average (the first sample sets it). A sample with no time is ignored.
+        /// </summary>
+        public static double UpdateCraftRate(double rate, long crafted, double seconds)
+        {
+            if (seconds <= 0d) return rate;
+            double sample = Math.Max(0L, crafted) / seconds;
+            if (rate <= 0d) return sample;
+            double alpha = 1d - Math.Exp(-seconds / CraftRateWindowSeconds);
+            return rate + (sample - rate) * alpha;
+        }
+
+        /// <summary>
+        /// Items idle time counts toward the "make items" tasks: the live craft rate x the capped time away x the
+        /// idle collection rate (the same cap and rate the idle payout uses).
+        /// </summary>
+        public static long IdleCrafts(double craftRate, double cappedSeconds, double collectionRate)
+        {
+            if (craftRate <= 0d || cappedSeconds <= 0d || collectionRate <= 0d) return 0;
+            return (long)Math.Floor(craftRate * cappedSeconds * collectionRate);
+        }
+
         /// <summary>A task completed a stage this event.</summary>
         public struct StageDone
         {

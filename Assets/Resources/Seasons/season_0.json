@@ -274,9 +274,9 @@
       "week": 1,
       "text": "Make {0} items",
       "stages": [
-        500,
-        2500,
-        10000
+        10000,
+        50000,
+        250000
       ],
       "points": [
         20,
@@ -359,9 +359,9 @@
       "week": 2,
       "text": "Make {0} items",
       "stages": [
-        1000,
-        5000,
-        20000
+        50000,
+        250000,
+        750000
       ],
       "points": [
         20,
@@ -444,9 +444,9 @@
       "week": 0,
       "text": "Make {0} items this season",
       "stages": [
-        5000,
-        25000,
-        100000
+        100000,
+        500000,
+        1000000
       ],
       "points": [
         25,
@@ -474,13 +474,13 @@
   ],
   "daily": [
     {
-      "id": "craft_300",
+      "id": "craft_day_s",
       "trigger": "CraftItem",
       "target": "",
       "week": 0,
       "text": "Make {0} items today",
       "stages": [
-        300
+        1500
       ],
       "points": [
         25
@@ -513,13 +513,13 @@
       ]
     },
     {
-      "id": "craft_1500",
+      "id": "craft_day_l",
       "trigger": "CraftItem",
       "target": "",
       "week": 0,
       "text": "Make {0} items today",
       "stages": [
-        1500
+        6000
       ],
       "points": [
         25

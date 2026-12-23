@@ -215,7 +215,24 @@ Not in version 1 (phase 2 and later): server points and claims (with `economy.en
 bands, the premium row and pass, relics, cosmetics, notifications, the results card, analytics events, translations
 of task text (task text is English data; `Loc.Data` falls back to it).
 
-### Telemetry
+### Idle time and the "make items" targets
+
+Owner 2026-12-23: idle time counts. While the game runs, `SeasonService` keeps `SeasonSaveData.craftRate`, the factory's
+items a second (every recipe output, 30-minute moving average of play time, sampled each minute). When idle time is paid
+(cold start in `ECSLoadBridge`, return from the background in `SaveManager`), `SeasonService.CreditIdle` counts
+`SeasonRules.IdleCrafts` = craftRate x the capped time away x the idle collection rate (ad idle boost included), the
+same cap and rate as the idle payout, as one "make any item" event. Tasks for one item id don't take idle items, and
+other worlds running in the background don't count. `season_opened` carries `craft_rate` to our own store only.
+
+Targets come from `scripts/season_pacing.py`: the sim's production hours a day (90 min active, 5 sessions, Idle cap and
+Idle rate levels the retier planner buys) x an assumed craft rate per world (Physics 2/s, Chemistry 4, Biology 6,
+Engineering 8; replace with the real craft_rate once players send it). Idle is 0.5 h a day before the Idle cap
+upgrades and 3.5-11 h after (day 3 on), against 1.5 h active. A new player (closed beta) counts about 380,000 items in
+week 1 and 920,000 in week 2; a player 4 weeks in, about 1.9M and 2.1M. Season 0 (new-player curve): dailies 1,500
+and 6,000 (`craft_day_s` / `craft_day_l`), week 1 10,000 / 50,000 / 250,000, week 2 50,000 / 250,000 / 750,000, the
+season 100,000 / 500,000 / 1,000,000. Players further in finish these sooner; `season.def` retunes without a build.
+
+## Telemetry
 
 Five Unity + studio events (2026-12-23): `season_opened`, `season_task_done`, `season_tier_claimed`, `season_daily_done`, `season_ended`. Params in `docs/agents/analytics.md`; each needs its schema in the Unity Analytics dashboard (Event Manager) or Unity drops it (our store keeps it either way). The site shows them on KPIs > Seasons (`src/adminseason.js`).
 
