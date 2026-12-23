@@ -206,35 +206,43 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void CraftRate_FirstSampleSets_ThenMovesTowardNewSamples()
+        public void Delivered_SumsSinkDeliveries()
         {
-            Assert.AreEqual(2.0, SeasonRules.UpdateCraftRate(0d, 120, 60d), 1e-9, "first sample: 120 items in 60 s");
-            double r = SeasonRules.UpdateCraftRate(2.0, 600, 60d);   // 10/s for a minute
-            Assert.Greater(r, 2.0);
-            Assert.Less(r, 3.0, "one minute barely moves a half-hour average");
-            Assert.AreEqual(2.0, SeasonRules.UpdateCraftRate(2.0, 50, 0d), 1e-9, "no time, no sample");
-            double settled = 2.0;
-            for (int i = 0; i < 300; i++) settled = SeasonRules.UpdateCraftRate(settled, 600, 60d);
-            Assert.AreEqual(10.0, settled, 0.01, "five hours at 10/s settles on 10/s");
+            var delivered = new System.Collections.Generic.Dictionary<int, long> { { 3, 1000 }, { 4, 20 } };
+            Assert.AreEqual(1020, SeasonRules.Delivered(delivered));
+            Assert.AreEqual(0, SeasonRules.Delivered(null));
         }
 
         [Test]
-        public void IdleCrafts_RateTimesCappedTimeTimesCollectionRate()
+        public void ItemRate_OnlyChainsThatReachASink()
         {
-            Assert.AreEqual(7200, SeasonRules.IdleCrafts(2.0, 18000, 0.2), "2/s x 5 h x 20%");
-            Assert.AreEqual(0, SeasonRules.IdleCrafts(0d, 18000, 0.2), "no rate measured yet");
-            Assert.AreEqual(0, SeasonRules.IdleCrafts(2.0, 0, 0.2));
-            Assert.AreEqual(1, SeasonRules.IdleCrafts(0.5, 3, 1.0), "whole items only");
+            var snap = new IdleCollectionSnapshot();
+            snap.chains.Add(new IdleChainEntry { itemsPerSecond = 0.5f, endsAtEntropySink = true });                         // delivered to the Demon
+            snap.chains.Add(new IdleChainEntry { itemsPerSecond = 0.25f });                                                  // to the inventory: not a delivery
+            snap.chains.Add(new IdleChainEntry { itemsPerSecond = 2f, endsAtEntropySink = true, notDelivered = true });       // byproduct entropy: no item
+            Assert.AreEqual(0.5, SeasonRules.ItemRate(snap), 1e-6);
+            Assert.AreEqual(0d, SeasonRules.ItemRate(null), 1e-9);
         }
 
         [Test]
-        public void IdleCrafts_CountTowardAnyItemTasks_NotTargetedOnes()
+        public void Deliveries_CountOnlyTowardDeliverTasks()
         {
             var def = Def();
+            def.tasks = def.tasks.Concat(new[] { new SeasonTask { id = "w1_deliver", trigger = "DeliverItem", week = 1, text = "Deliver {0} items",
+                                                                 stages = new long[] { 100 }, points = new[] { 10 } } }).ToArray();
             var state = Fresh(def, Start);
-            SeasonRules.Count(def, state, Start.AddHours(1), AchievementTrigger.CraftItem, "", SeasonRules.IdleCrafts(2.0, 1800, 0.2), false);
-            Assert.AreEqual(720, SeasonRules.Get(state.progress, "w1_craft"));
-            Assert.AreEqual(0, SeasonRules.Get(state.progress, "s_h"), "a task for one item doesn't take idle items");
+            SeasonRules.Count(def, state, Start.AddHours(1), AchievementTrigger.DeliverItem, "", 720, false);
+            Assert.AreEqual(720, SeasonRules.Get(state.progress, "w1_deliver"));
+            Assert.AreEqual(0, SeasonRules.Get(state.progress, "w1_craft"), "a craft task doesn't take deliveries");
+        }
+
+        [Test]
+        public void Season0_DeliverTasks_UseTheDeliverTrigger()
+        {
+            var def = UnityEngine.JsonUtility.FromJson<SeasonDefinition>(UnityEngine.Resources.Load<UnityEngine.TextAsset>("Seasons/season_0").text);
+            foreach (var t in def.tasks.Concat(def.daily))
+                if (t.text.StartsWith("Deliver")) Assert.AreEqual("DeliverItem", t.trigger, t.id);
+                else Assert.AreNotEqual("CraftItem", t.trigger, t.id + " says Make/Craft but season 0 has none");
         }
 
         [Test]

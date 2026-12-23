@@ -74,7 +74,7 @@ namespace MobileIdleBuilder
             var def = svc.Definition;
             if (def != null && svc.State != null)
                 TelemetryService.Instance?.RecordSeasonOpened(def.id, svc.IsLive ? svc.Day : 0, svc.IsLive ? svc.Week : 0,
-                    SeasonRules.TierReached(def, svc.State.points), svc.State.points, svc.ClaimableCount, svc.State.craftRate);
+                    SeasonRules.TierReached(def, svc.State.points), svc.State.points, svc.ClaimableCount, SeasonService.ItemRate(SaveManager.Instance?.Current));
         }
 
         void Close() => HUDController.SetElementVisible(_panel, false);

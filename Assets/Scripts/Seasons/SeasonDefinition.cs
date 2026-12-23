@@ -87,12 +87,6 @@ namespace MobileIdleBuilder
         public string devStartUtc = "";
         /// <summary>The season_ended event went out for this season (telemetry sends it once).</summary>
         public bool endReported;
-        /// <summary>
-        /// The factory's live crafting rate (items a second, every recipe output counted, a 30-minute moving average
-        /// of play time). Idle time away counts this rate x the capped time x the idle collection rate toward the
-        /// "make items" tasks. Kept when a new season starts.
-        /// </summary>
-        public double craftRate;
     }
 
     [Serializable]
