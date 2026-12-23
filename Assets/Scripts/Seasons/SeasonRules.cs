@@ -14,11 +14,9 @@ namespace MobileIdleBuilder
 
         // ── Dates ─────────────────────────────────────────────────────────────
 
-        public static bool TryParseDay(string day, out DateTime utc) =>
-            DateTime.TryParseExact(day ?? "", "yyyy-MM-dd", CultureInfo.InvariantCulture,
-                DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out utc);
+        public static bool TryParseDay(string day, out DateTime utc) => SeasonServerRules.TryParseDay(day, out utc);
 
-        public static string DayKey(DateTime utc) => utc.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        public static string DayKey(DateTime utc) => SeasonServerRules.DayKey(utc);
 
         /// <summary>The season's first day: the dev start when set, else the definition's.</summary>
         public static bool TryStart(SeasonDefinition def, SeasonSaveData state, out DateTime start)
@@ -46,18 +44,7 @@ namespace MobileIdleBuilder
         public static bool IsOpen(SeasonTask task, int week) => task != null && (task.week <= 0 || task.week <= week);
 
         /// <summary>The daily tasks for a UTC day: a fixed pick from the pool, the same on every device.</summary>
-        public static List<SeasonTask> DailyFor(SeasonDefinition def, DateTime day)
-        {
-            var result = new List<SeasonTask>();
-            var pool = def?.daily;
-            if (pool == null || pool.Length == 0) return result;
-            int count = Math.Min(Math.Max(0, def.dailyCount), pool.Length);
-            // The day number slides a window along the pool, so the set changes every day and repeats in a cycle.
-            int dayNumber = (int)(day.Date - new DateTime(2000, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalDays;
-            int offset = (dayNumber % pool.Length + pool.Length) % pool.Length;
-            for (int i = 0; i < count; i++) result.Add(pool[(offset + i) % pool.Length]);
-            return result;
-        }
+        public static List<SeasonTask> DailyFor(SeasonDefinition def, DateTime day) => SeasonServerRules.DailyFor(def, day);
 
         public static long Get(List<SeasonCount> list, string id)
         {
@@ -89,6 +76,8 @@ namespace MobileIdleBuilder
                 state.lastLoginDay = "";
                 state.devStartUtc = devStart;
                 state.endReported = false;
+                state.pendingReports?.Clear();
+                state.serverSeeded = false;
             }
             string today = DayKey(now);
             if (state.dailyDay != today)

@@ -62,6 +62,16 @@ dotnet test
   Before deleting, it revokes the caller's Sign in with Apple token if one is stored (`AppleTokens.RevokeAsync`,
   #564; `{"appleRevoked":true}`); a revoke failure is logged (`[Apple] ... revoke failed`) and does not block it.
 
+- `SeasonStatus(seasonId)`, `SeasonReport(seasonId, reports)`, `SeasonClaim(seasonId, tier, economy, record)` (seasons
+  phase 2, #642, `Seasons.cs`; rules in the shared `Assets/Scripts/Seasons/SeasonServerRules.cs`). The caller's season
+  lives in protected player data `season_<id>` (points, recorded stages, claimed tiers), so `DeleteMyData` removes it.
+  The definition is the custom item `season_<id>` / `def` when an environment has one (a season published without a
+  build; it must match the client's `season.def`), else the build's `Assets/Resources/Seasons/<id>.json` embedded in the
+  module. Optional custom item `season_settings` / `settings` (default class is fine): `{"enabled": false}` switches
+  seasons off in that environment, `{"seasons": ["season_1"]}` limits which ids run; missing = on, any season. Claims pay
+  crystals into the `crystal_ledger` when `economy` is true. Until the module is redeployed the game keeps progress
+  queued and claims report "Can't reach the server".
+
 - `StoreAppleToken(authorizationCode)` (Sign in with Apple, #564, `AppleSignIn.cs`): exchanges Apple's one-time
   code for a refresh token (client secret: ES256 JWT from the .p8 key) and keeps it in the caller's **private**
   Cloud Save item `apple_refresh_token`. Needs the Secret Manager secrets `APPLE_TEAM_ID`, `APPLE_KEY_ID` and

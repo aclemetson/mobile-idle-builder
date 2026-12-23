@@ -107,6 +107,7 @@ namespace MobileIdleBuilder
             Unhook();
             svc.OnChanged   += OnChanged;
             svc.OnStageDone += OnStageDone;
+            svc.OnMessage += OnMessage;
             _hooked = svc;
         }
 
@@ -115,6 +116,7 @@ namespace MobileIdleBuilder
             if (_hooked == null) return;
             _hooked.OnChanged   -= OnChanged;
             _hooked.OnStageDone -= OnStageDone;
+            _hooked.OnMessage -= OnMessage;
             _hooked = null;
         }
 
@@ -126,6 +128,8 @@ namespace MobileIdleBuilder
             if (TutorialActive) return;
             _hud?.ShowNotification("★", Loc.Ui("Season task done: +{0} points", d.points));
         }
+
+        void OnMessage(string text) => _hud?.ShowNotification("★", text);
 
         void Rebuild(bool keepScroll)
         {

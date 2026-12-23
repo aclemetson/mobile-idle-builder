@@ -87,6 +87,10 @@ namespace MobileIdleBuilder
         public string devStartUtc = "";
         /// <summary>The season_ended event went out for this season (telemetry sends it once).</summary>
         public bool endReported;
+        /// <summary>Phase 2: finished stages not yet accepted by the server (SeasonReport); kept across launches.</summary>
+        public List<SeasonStageReport> pendingReports = new();
+        /// <summary>Phase 2: the stages and claims this save had before the server kept them were sent once.</summary>
+        public bool serverSeeded;
     }
 
     [Serializable]
