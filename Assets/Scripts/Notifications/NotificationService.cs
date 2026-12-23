@@ -134,7 +134,7 @@ namespace MobileIdleBuilder
 
             var wallNow = DateTime.UtcNow;
             var achievements = AchievementService.Instance;
-            return NotificationInputs.FromSave(
+            var inputs = NotificationInputs.FromSave(
                 save,
                 wallNowUtc: wallNow,
                 gameNow: GameClock.UtcNow,
@@ -143,6 +143,8 @@ namespace MobileIdleBuilder
                 dailyRewardEnabled: FeatureFlags.DailyEventsEnabled && DailyEventService.Instance != null,
                 hasClaimable: achievements != null ? new Func<AchievementCategory, bool>(achievements.HasClaimable) : null,
                 surgeOfferEnabled: FeatureFlags.AdsEnabled);
+            SeasonService.FillNotifications(inputs, save, GameClock.UtcNow);
+            return inputs;
         }
 
         void ClearPending()

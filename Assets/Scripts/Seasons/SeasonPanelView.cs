@@ -122,10 +122,11 @@ namespace MobileIdleBuilder
         static VisualElement TaskCard(SeasonTask task, string key, SeasonSaveData state, List<Action> live)
         {
             int stagesDone = (int)SeasonRules.Get(state.stagesDone, key);
-            int stageCount = task.stages?.Length ?? 0;
+            var targets    = SeasonServerRules.StagesFor(task, state.band);
+            int stageCount = targets.Length;
             bool complete  = stagesDone >= stageCount;
             int shown      = Math.Min(stagesDone, Math.Max(0, stageCount - 1));
-            long target    = stageCount > 0 ? task.stages[shown] : 0;
+            long target    = stageCount > 0 ? targets[shown] : 0;
             int points     = task.points != null && shown < task.points.Length ? task.points[shown] : 0;
 
             var card = new VisualElement();

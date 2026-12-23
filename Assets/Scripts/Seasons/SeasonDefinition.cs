@@ -66,6 +66,19 @@ namespace MobileIdleBuilder
         public string text = "";
         public long[] stages = Array.Empty<long>();
         public int[]  points = Array.Empty<int>();
+        /// <summary>
+        /// Phase 2 bands: other targets for players further in (band 0 Physics, 1 Chemistry, 2 Biology, 3 Engineering,
+        /// 4 after the Dyson Sphere). A player uses the entry with the highest band at or below theirs, else
+        /// <see cref="stages"/>. Same stage count; the points stay per stage.
+        /// </summary>
+        public SeasonBand[] bands = Array.Empty<SeasonBand>();
+    }
+
+    [Serializable]
+    public class SeasonBand
+    {
+        public int    band;
+        public long[] stages = Array.Empty<long>();
     }
 
     /// <summary>The player's state in one season. Account-wide: a prestige keeps it.</summary>
@@ -91,6 +104,10 @@ namespace MobileIdleBuilder
         public List<SeasonStageReport> pendingReports = new();
         /// <summary>Phase 2: the stages and claims this save had before the server kept them were sent once.</summary>
         public bool serverSeeded;
+        /// <summary>The progress band this season (-1 = not fixed yet); the server keeps the first one it is given.</summary>
+        public int band = -1;
+        /// <summary>The results card for this season was shown (at the first login after it ended).</summary>
+        public bool resultsShown;
     }
 
     [Serializable]

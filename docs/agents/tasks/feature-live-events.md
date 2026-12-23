@@ -230,8 +230,17 @@ The server keeps the points and pays the track; the client still counts (it is w
   the server; a refusal or no connection shows a HUD message and pays nothing. A dev-console start (`season start`,
   `season day`) stays local, since the server uses the definition's dates. Console: `season` shows the queue and the
   last server error; `season sync` sends now.
-- **Not yet:** a scheduled settle at season end (unclaimed tiers stay claimable for 7 days instead), progress bands,
-  per-task rate ceilings beyond the time checks.
+- **Bands:** a task may list `bands` (`{band, stages}`, same stage count) for players further in: 0 Physics, 1 Chemistry,
+  2 Biology, 3 Engineering, 4 after the Dyson Sphere (`SeasonService.BandOf`: open worlds, `megastructureStage` 5). The
+  client proposes its band; the server keeps the first one it hears for the season (`FixBand`) and returns it, so
+  staying low later changes nothing. Both sides read targets through `SeasonServerRules.StagesFor`. Season 0's deliver
+  tasks have targets for bands 1-4 from `scripts/season_pacing.py` (about 70% of a band's expected deliveries).
+- **Settle and results:** tiers stay claimable for 28 days after the end (`ClaimGraceDays`). At the first look after a
+  season ends (it had points, `resultsShown` false) the results card says where the player finished and offers Claim
+  All for what is waiting; no scheduled server job.
+- **Notifications:** `SeasonStart`, `SeasonLastDay` and `SeasonReward` on their own Android channel (`qf_season`, the
+  switch); see `docs/agents/notifications.md`.
+- **Not yet:** per-task rate ceilings beyond the time checks.
 
 ### Deliveries, idle time and other worlds
 

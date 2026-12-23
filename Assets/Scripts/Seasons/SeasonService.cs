@@ -113,7 +113,56 @@ namespace MobileIdleBuilder
         /// <summary>The state matches the definition and today's dailies (call before reading the state for display).</summary>
         public void Prepare()
         {
-            if (Definition != null && State != null) Roll();
+            if (Definition != null && State != null) { Roll(); EnsureBand(); }
+        }
+
+        /// <summary>Proposes this save's band the first time a season is seen (the server keeps the first it hears).</summary>
+        void EnsureBand()
+        {
+            var st = State;
+            if (st == null || st.band >= 0 || _def == null || st.id != _def.id) return;
+            st.band = BandOf(Save);
+        }
+
+        /// <summary>0 Physics, 1 Chemistry, 2 Biology, 3 Engineering, 4 after the Dyson Sphere: the furthest the save has reached.</summary>
+        public static int BandOf(SaveData save)
+        {
+            if (save == null) return 0;
+            if (save.megastructureStage >= 5) return 4;
+            var worlds = save.unlockedWorlds;
+            if (WorldGate.IsOpen(WorldGate.Engineering, worlds)) return 3;
+            if (WorldGate.IsOpen(WorldGate.Biology, worlds)) return 2;
+            if (WorldGate.IsOpen(WorldGate.Chemistry, worlds)) return 1;
+            return 0;
+        }
+
+        /// <summary>Tiers can be claimed: from the start until 28 days after the end.</summary>
+        public bool ClaimOpen => FeatureFlags.SeasonEnabled && Definition != null && State != null
+                                 && SeasonRules.ClaimOpen(_def, State, Now);
+
+        /// <summary>The season ended and the player hasn't seen its results card.</summary>
+        public bool ResultsDue => FeatureFlags.SeasonEnabled && Definition != null && State != null
+                                  && SeasonRules.ResultsDue(_def, State, Now);
+
+        public void MarkResultsShown()
+        {
+            if (State == null) return;
+            State.resultsShown = true;
+            SaveManager.Instance?.SaveLocal();
+        }
+
+        /// <summary>Season notification times for <see cref="NotificationService"/> (seasons on, tutorial done).</summary>
+        public static void FillNotifications(NotificationInputs inputs, SaveData save, DateTime now)
+        {
+            var svc = Instance;
+            if (inputs == null || svc == null || !FeatureFlags.SeasonEnabled || save?.tutorial == null || save.tutorial.isActive) return;
+            var def = svc.Definition;
+            var st = svc.State;
+            if (def == null || st == null) return;
+            SeasonRules.Reminders(def, st, now, svc.ClaimableCount, out var start, out var lastDay, out var reward);
+            inputs.SeasonStartIn = start;
+            inputs.SeasonLastDayIn = lastDay;
+            inputs.SeasonRewardIn = reward;
         }
 
         const float RollSeconds = 15f;
@@ -217,7 +266,7 @@ namespace MobileIdleBuilder
         {
             get
             {
-                if (!IsLive) return 0;
+                if (!ClaimOpen) return 0;
                 int n = 0;
                 for (int tier = 1; tier <= SeasonRules.TierCount(_def); tier++)
                     if (!_claiming.Contains(tier) && SeasonRules.CanClaim(_def, State, tier)) n++;
@@ -236,6 +285,7 @@ namespace MobileIdleBuilder
         {
             if (!IsLive) return;
             Roll();
+            EnsureBand();
             var done = SeasonRules.Count(_def, State, Now, trigger, targetId, delta, absolute);
             if (done.Count == 0) return;
             foreach (var d in done)
@@ -284,15 +334,16 @@ namespace MobileIdleBuilder
         /// <summary>Sends the queued stages (and, once, what this save had before the server) and takes the server's state.</summary>
         public async System.Threading.Tasks.Task<bool> SyncAsync()
         {
-            if (_syncing || !IsLive || !ServerMode) return false;
+            if (_syncing || !ClaimOpen || !ServerMode) return false;
             var state = State;
             var def = _def;
             _syncing = true;
             try
             {
                 if (!state.serverSeeded) Seed(state, def);
+                EnsureBand();
                 var sent = new List<SeasonStageReport>(state.pendingReports);
-                var res = sent.Count > 0 ? await SeasonApi.Report(def.id, sent) : await SeasonApi.Status(def.id);
+                var res = sent.Count > 0 ? await SeasonApi.Report(def.id, sent, state.band) : await SeasonApi.Status(def.id, state.band);
                 if (IsNetwork(res.error)) { LastServerError = res.error; return false; }
                 if (State != state || state.id != def.id) return false;   // the season changed meanwhile
                 LastServerError = res.error ?? "";
@@ -336,6 +387,7 @@ namespace MobileIdleBuilder
 
         static void Apply(SeasonSaveData state, SeasonServerResponse res)
         {
+            if (res.band >= 0) state.band = res.band;   // the server's band wins (fixed on its first call)
             state.points = res.points;
             state.claimed.Clear();
             if (res.claimed != null) state.claimed.AddRange(res.claimed);
@@ -349,7 +401,7 @@ namespace MobileIdleBuilder
         /// </summary>
         public bool Claim(int tier)
         {
-            if (!IsLive || _claiming.Contains(tier) || !SeasonRules.CanClaim(_def, State, tier)) return false;
+            if (!ClaimOpen || _claiming.Contains(tier) || !SeasonRules.CanClaim(_def, State, tier)) return false;
             if (!ServerMode) return ClaimLocal(tier);
             _ = ClaimServerAsync(tier);
             return true;

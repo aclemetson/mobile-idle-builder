@@ -29,6 +29,12 @@ namespace MobileIdleBuilder
                                                     Loc.Ui("Research, crafting or storage is finished. Come back to keep it running.")),
             NotificationKind.SurgeReady         => (Loc.Ui("Entropy Surge is back"),
                                                     Loc.Ui("A fresh surge of automation income is waiting. Come back to claim it.")),
+            NotificationKind.SeasonStart        => (Loc.Ui("A new season has started"),
+                                                    Loc.Ui("New season tasks and rewards are waiting. Come and see what's on the track.")),
+            NotificationKind.SeasonLastDay      => (Loc.Ui("Last day of the season"),
+                                                    Loc.Ui("The season ends in 24 hours. Finish a few more tasks to reach the next tier.")),
+            NotificationKind.SeasonReward       => (Loc.Ui("Season reward waiting"),
+                                                    Loc.Ui("You reached a new tier on the season track. Come back to claim it.")),
             NotificationKind.DevTest            => ("Test notification",
                                                     "Local notifications are working on this device."),
             _                                   => ("Quantum Foundry", Loc.Ui("Something is ready.")),
@@ -40,6 +46,7 @@ namespace MobileIdleBuilder
             NotificationChannel.Boosts     => Loc.Ui("Boosts"),
             NotificationChannel.Rewards    => Loc.Ui("Rewards"),
             NotificationChannel.Reminders  => Loc.Ui("Reminders"),
+            NotificationChannel.Season     => Loc.Ui("Season"),
             _                              => Loc.Ui("General"),
         };
 
@@ -49,6 +56,7 @@ namespace MobileIdleBuilder
             NotificationChannel.Boosts     => Loc.Ui("When a timed boost ends or the Entropy Surge is back"),
             NotificationChannel.Rewards    => Loc.Ui("Daily login and achievement rewards"),
             NotificationChannel.Reminders  => Loc.Ui("Occasional reminders when you have been away"),
+            NotificationChannel.Season     => Loc.Ui("Season start, its last day and rewards waiting on the track"),
             _                              => "",
         };
 

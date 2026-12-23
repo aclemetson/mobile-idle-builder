@@ -10,6 +10,7 @@ namespace MobileIdleBuilder
         Boosts,
         Rewards,
         Reminders,
+        Season,       // season start, last day, reward waiting (appended: channel ids derive from the name)
     }
 
     /// <summary>The local notifications the game can schedule. Order is priority: earlier wins the per-day cap.</summary>
@@ -27,6 +28,9 @@ namespace MobileIdleBuilder
         ProductionCombined,   // several production alerts merged into one
         DevTest,              // dev console "notif test": never planned, scheduled by hand
         SurgeReady,           // Entropy Surge ad offer is back (appended: ids derive from the enum value)
+        SeasonStart,          // a published season begins
+        SeasonLastDay,        // the season's last day begins
+        SeasonReward,         // a reached season tier is waiting
     }
 
     /// <summary>One notification ready to hand to the OS.</summary>
@@ -76,6 +80,10 @@ namespace MobileIdleBuilder
         public TimeSpan? DailyRewardIn;
         public TimeSpan? RewardsExpiringIn;
         public TimeSpan? SurgeReadyIn;
+        /// <summary>Season reminders (SeasonService.FillNotifications; seasons on and the tutorial done).</summary>
+        public TimeSpan? SeasonStartIn;
+        public TimeSpan? SeasonLastDayIn;
+        public TimeSpan? SeasonRewardIn;
         /// <summary>Comeback reminders only make sense once the player knows the game (tutorial done).</summary>
         public bool IncludeComeback;
 
@@ -251,6 +259,9 @@ namespace MobileIdleBuilder
             Add(candidates, inputs, NotificationKind.DailyReward,     inputs.DailyRewardIn);
             Add(candidates, inputs, NotificationKind.RewardsExpiring, inputs.RewardsExpiringIn);
             Add(candidates, inputs, NotificationKind.SurgeReady,      inputs.SurgeReadyIn);
+            Add(candidates, inputs, NotificationKind.SeasonStart,     inputs.SeasonStartIn);
+            Add(candidates, inputs, NotificationKind.SeasonLastDay,   inputs.SeasonLastDayIn);
+            Add(candidates, inputs, NotificationKind.SeasonReward,    inputs.SeasonRewardIn);
             if (inputs.IncludeComeback)
             {
                 Add(candidates, inputs, NotificationKind.Comeback24h, Comeback1);
@@ -339,6 +350,9 @@ namespace MobileIdleBuilder
             NotificationKind.RewardsExpiring => NotificationChannel.Rewards,
             NotificationKind.Comeback24h     => NotificationChannel.Reminders,
             NotificationKind.Comeback72h     => NotificationChannel.Reminders,
+            NotificationKind.SeasonStart     => NotificationChannel.Season,
+            NotificationKind.SeasonLastDay   => NotificationChannel.Season,
+            NotificationKind.SeasonReward    => NotificationChannel.Season,
             _                                => NotificationChannel.Production,
         };
 
@@ -351,7 +365,10 @@ namespace MobileIdleBuilder
             NotificationKind.CyclotronReady     => 4,
             NotificationKind.BoostEnded         => 5,
             NotificationKind.RewardsExpiring    => 6,
+            NotificationKind.SeasonLastDay      => 6,
             NotificationKind.DailyReward        => 7,
+            NotificationKind.SeasonReward       => 7,
+            NotificationKind.SeasonStart        => 7,
             NotificationKind.SurgeReady         => 8,   // an ad offer: first to give way under the daily cap
             NotificationKind.Comeback24h        => 9,
             _                                   => 10,
