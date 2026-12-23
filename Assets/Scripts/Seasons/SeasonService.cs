@@ -120,9 +120,58 @@ namespace MobileIdleBuilder
         // Day close and season end are noticed while the game runs, not only when a task counts or the panel opens.
         void Update()
         {
+            // Play time for the craft-rate average: scaled, so a dialogue pause (no production) doesn't count.
+            if (ECSLoadBridge.Instance != null && ECSLoadBridge.Instance.IsLoaded) _rateSeconds += Time.deltaTime;
             if (Time.unscaledTime < _nextRoll) return;
             _nextRoll = Time.unscaledTime + RollSeconds;
+            FoldCraftRate();
+            // Held idle items count once the save is in; with seasons off (or no season running) they are dropped.
+            if (s_pendingIdle > 0 && State != null)
+            {
+                if (IsLive) CountIdle();
+                else s_pendingIdle = 0;
+            }
             if (FeatureFlags.SeasonEnabled && Definition != null && State != null) Roll();
+        }
+
+        // ── Idle time (#642, owner 2026-12-23) ───────────────────────────────
+
+        const double RateSampleSeconds = 60d;
+        long   _rateCrafted;
+        double _rateSeconds;
+        static long s_pendingIdle;
+
+        void FoldCraftRate()
+        {
+            if (_rateSeconds < RateSampleSeconds || State == null) return;
+            State.craftRate = SeasonRules.UpdateCraftRate(State.craftRate, _rateCrafted, _rateSeconds);
+            _rateCrafted = 0;
+            _rateSeconds = 0d;
+        }
+
+        /// <summary>
+        /// Idle time away came back (cold start or return from the background): counts the live craft rate x the
+        /// capped time x the idle collection rate (ad idle boost included) toward the "make items" tasks. Called
+        /// before the service or the save may be ready, so it is held until the next check.
+        /// </summary>
+        public static void CreditIdle(SaveData save, IdleCollectionResult result)
+        {
+            if (save == null || result == null || result.CappedSeconds <= 0f) return;
+            var config = GameBootstrap.Instance?.gameConfig;
+            if (config == null) return;
+            double rate = OfflineCollectionService.GetEffectiveCollectionRate(config, PersistentUpgradeService.Instance)
+                          * OfflineCollectionService.GetAdIdleMultiplier(save);
+            long items = SeasonRules.IdleCrafts(save.season?.craftRate ?? 0d, result.CappedSeconds, rate);
+            if (items <= 0) return;
+            GameLogger.Info($"[Season] Idle {result.CappedSeconds / 3600f:0.##} h x {save.season.craftRate:0.##}/s x {rate:P0} = {items} items toward the season.");
+            s_pendingIdle += items;
+        }
+
+        void CountIdle()
+        {
+            long items = s_pendingIdle;
+            s_pendingIdle = 0;
+            Count(AchievementTrigger.CraftItem, "", items, false, idle: true);
         }
 
         /// <summary>Prepares the state and sends what that closed: season_daily_done, season_ended (seasons on only).</summary>
@@ -153,13 +202,19 @@ namespace MobileIdleBuilder
 
         void OnTriggered(AchievementTrigger trigger, string targetId, long delta, bool absolute)
         {
+            if (trigger == AchievementTrigger.CraftItem && !absolute && delta > 0) _rateCrafted += delta;
+            Count(trigger, targetId, delta, absolute, idle: false);
+        }
+
+        void Count(AchievementTrigger trigger, string targetId, long delta, bool absolute, bool idle)
+        {
             if (!IsLive) return;
             Roll();
             var done = SeasonRules.Count(_def, State, Now, trigger, targetId, delta, absolute);
             if (done.Count == 0) return;
             foreach (var d in done)
             {
-                GameLogger.Info($"[Season] {(d.daily ? "Daily" : "Task")} {d.task.id} stage {d.stage}: +{d.points} points (total {State.points}).");
+                GameLogger.Info($"[Season] {(idle ? "Idle: " : "")}{(d.daily ? "Daily" : "Task")} {d.task.id} stage {d.stage}: +{d.points} points (total {State.points}).");
                 TelemetryService.Instance?.RecordSeasonTaskDone(_def.id, d.task.id,
                     d.daily ? "daily" : d.task.week <= 0 ? "season" : "week", d.stage, d.points, Day, State.points);
                 OnStageDone?.Invoke(d);

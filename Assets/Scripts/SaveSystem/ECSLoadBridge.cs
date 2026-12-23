@@ -357,6 +357,7 @@ namespace MobileIdleBuilder
             {
                 _pendingIdleResult = idleResult;
                 TelemetryService.Instance?.RecordOfflineReturn(idleResult, resumed: false);
+                SeasonService.CreditIdle(save, idleResult);   // idle time counts toward the season's "make items" tasks
             }
 
             // The SubScene baked these two from the config when the game was built; a data pack or override may have
