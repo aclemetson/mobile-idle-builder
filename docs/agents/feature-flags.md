@@ -54,7 +54,7 @@ rollout. Backed by **Unity Remote Config** (UGS) — the same ecosystem as Auth/
 | `ads.simulated_seconds` | int | `30` | Length of a simulated ad, clamped to 5-120. |
 | `cloudsave.enabled` | bool | `true` | `SaveManager` skips cloud data sync (local-only). **UGS still initializes** so Remote Config can load — this gates save sync, not auth. |
 | `dailyevents.enabled` | bool | `true` | `DailyEventService.EnsureToday` no-ops; the login reward card, the Achievements dot for it and its daily notification are hidden. |
-| `season.enabled` | bool | `false` | Seasons (#642, `SeasonService`): the Achievements menu's Season tab, task counting, claims and the red dot. The dev console's `season on` forces it for one session. |
+| `season.enabled` | bool | `false` | Seasons (#642, `SeasonService`): the drawer's Season button and panel, task counting, claims and the red dot. The dev console's `season on` forces it for one session. |
 | `season.id` | string | `""` | Which build-side definition to load from `Resources/Seasons/<id>.json`; empty = `season_0`. |
 | `season.def` | string | `""` | A whole season definition as JSON (the `SeasonDefinition` shape); when set it wins over the build's copy, so a season ships without a build. A definition that fails `SeasonRules.Validate` is refused and logged. |
 | `notifications.enabled` | bool | `true` | Local OS notifications (`NotificationService`): off schedules nothing on background and never shows the post-tutorial opt-in card. Already-scheduled ones are cancelled on the next launch/resume. See `notifications.md`. |

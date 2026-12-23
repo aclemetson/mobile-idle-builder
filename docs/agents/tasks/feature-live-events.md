@@ -206,7 +206,7 @@ What exists, so testers can play Season 0 before the server work:
 | Counting | `SeasonService` listens to `AchievementService.Triggered`, so tasks count exactly what achievements count (craft, place, research, prestige, login days) |
 | Payouts | as the login calendar: crystals via `CrystalWallet.Credit` (source `season`, id `<season>:<tier>`), entropy as minutes of full production, ✦ via `ECSLoadBridge.AddPrestigeCurrency` |
 | Save | `SaveData.season` (`SeasonSaveData`: points, progress, stages done, claimed tiers, today's dailies, login day, dev start). Account-wide; a new season id starts it over |
-| Screen | a Season tab first in the Achievements menu (`SeasonTabView`): header with tier, points and time left, today's tasks, week 1 and 2 chapters, season-long tasks, the track with Claim buttons; Claim All and the red dots work for it |
+| Screen | its own panel from the drawer's Season button (owner 2026-12-23; `SeasonPanelSubController` + `SeasonPanelView`): header with tier, points and time left, today's tasks, week 1 and 2 chapters, season-long tasks, the track with Claim buttons; Claim All and the red dots work for it |
 | Gate | `season.enabled` (default off). The dev console's `season on` forces it for a session |
 | Dev console | `season`, `season on/off`, `season start`, `season day <n>`, `season points <n>`, `season reset [all]`, `season reload` |
 

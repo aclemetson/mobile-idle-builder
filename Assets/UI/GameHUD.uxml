@@ -133,6 +133,11 @@
                     <ui:Label text="Achieve" class="drawer-tile__caption" />
                 </ui:Button>
                 <ui:Label  name="achievements-locked-hint" text="Prestige to Unlock" class="drawer-locked-hint hidden" />
+                <!-- Season (#642, SeasonPanelSubController): shown while season.enabled is on. -->
+                <ui:Button name="btn-season" text="" class="drawer-nav-btn drawer-tile hidden">
+                    <MobileIdleBuilder.GlyphIcon icon="Clock" class="drawer-tile__icon" />
+                    <ui:Label text="Season" class="drawer-tile__caption" />
+                </ui:Button>
                 <ui:Button name="btn-worlds" text="" class="drawer-nav-btn drawer-tile">
                     <MobileIdleBuilder.GlyphIcon icon="Worlds" class="drawer-tile__icon" />
                     <ui:Label text="Worlds" class="drawer-tile__caption" />
@@ -338,6 +343,18 @@
             </ui:ScrollView>
         </ui:VisualElement>
 
+        <!-- ═══ SEASON PANEL (#642, SeasonPanelSubController + SeasonPanelView) ═══ -->
+        <ui:VisualElement name="season-panel" class="slide-panel hidden">
+            <ui:VisualElement class="panel-header">
+                <ui:Label name="season-title" text="Season" class="panel-title" />
+                <ui:Button name="btn-close-season" text="" class="close-btn glyph-host"><MobileIdleBuilder.GlyphIcon icon="Close" /></ui:Button>
+            </ui:VisualElement>
+            <ui:ScrollView name="season-list" class="recipe-list"
+                           vertical-scroller-visibility="Auto"
+                           horizontal-scroller-visibility="Hidden" />
+            <ui:Button name="season-claim-all-btn" text="Claim All" class="achievements-claim-all-btn hidden" />
+        </ui:VisualElement>
+
         <!-- ═══ ACHIEVEMENTS PANEL ═══ -->
         <ui:VisualElement name="achievements-panel" class="slide-panel hidden">
             <ui:VisualElement name="panel-header" class="panel-header">
@@ -346,7 +363,6 @@
             </ui:VisualElement>
             <!-- Category tabs -->
             <ui:VisualElement name="achievements-tabs" class="achievements-tabs">
-                <ui:Button name="ach-tab-season"      text="Season"      class="achievements-tab hidden" />
                 <ui:Button name="ach-tab-daily"       text="Daily"       class="achievements-tab achievements-tab--active" />
                 <ui:Button name="ach-tab-weekly"      text="Weekly"      class="achievements-tab" />
                 <ui:Button name="ach-tab-monthly"     text="Monthly"     class="achievements-tab" />

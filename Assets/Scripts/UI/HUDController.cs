@@ -35,6 +35,7 @@ namespace MobileIdleBuilder
         private EntropySurgeOfferController         _surgeOffer;
         private PlayerNamePromptController          _namePrompt;
         private TournamentPanelController           _tournament;
+        private SeasonPanelSubController            _season;
         private TournamentIntroController           _tournamentIntro;
         private MenuReminderController              _reminders;
         private TestAdOverlayController             _testAd;
@@ -65,7 +66,7 @@ namespace MobileIdleBuilder
         // ---- Panels ----
         private VisualElement _recipePanel, _buildingsPanel, _codexPanel,
                               _researchPanel, _upgradesPanel, _prestigePanel,
-                              _achievementsPanel, _tournamentPanel,
+                              _achievementsPanel, _tournamentPanel, _seasonPanel,
                               _shopPanel, _settingsPanel, _rewardsPanel, _worldsPanel, _megastructurePanel, _statsPanel, _evolutionPanel, _crewPanel;
         private VisualElement[] _allPanels;
 
@@ -164,6 +165,7 @@ namespace MobileIdleBuilder
             _cyclotron    = GetComponent<CyclotronController>() ?? gameObject.AddComponent<CyclotronController>();
             _namePrompt   = GetComponent<PlayerNamePromptController>() ?? gameObject.AddComponent<PlayerNamePromptController>();
             _tournament   = GetComponent<TournamentPanelController>() ?? gameObject.AddComponent<TournamentPanelController>();
+            _season       = GetComponent<SeasonPanelSubController>() ?? gameObject.AddComponent<SeasonPanelSubController>();
             _tournamentIntro = GetComponent<TournamentIntroController>() ?? gameObject.AddComponent<TournamentIntroController>();
         }
 
@@ -367,6 +369,7 @@ namespace MobileIdleBuilder
             _rewardsPanel      = root.Q("rewards-panel");
             _achievementsPanel = root.Q("achievements-panel");
             _tournamentPanel          = root.Q("pve-panel");
+            _seasonPanel       = root.Q("season-panel");
             _prestigePanel     = root.Q("prestige-panel");
             _shopPanel         = root.Q("shop-panel");
             _settingsPanel     = root.Q("settings-panel");
@@ -375,7 +378,7 @@ namespace MobileIdleBuilder
             _allPanels = new[]
             {
                 _recipePanel, _buildingsPanel, _codexPanel,
-                _researchPanel, _upgradesPanel, _statsPanel, _megastructurePanel, _rewardsPanel, _achievementsPanel, _tournamentPanel, _prestigePanel,
+                _researchPanel, _upgradesPanel, _statsPanel, _megastructurePanel, _rewardsPanel, _achievementsPanel, _tournamentPanel, _seasonPanel, _prestigePanel,
                 _shopPanel, _settingsPanel, _worldsPanel, _evolutionPanel, _crewPanel
             };
 
@@ -403,8 +406,10 @@ namespace MobileIdleBuilder
             _cyclotron?.Init(root, this);   // Cyclotron Kick minigame (drawer button from the 2nd prestige)
             _namePrompt?.Init(root, this);  // "Choose your name" card (PvE leaderboards): after the tutorial + Settings
             _tournament?.Init(root, this);  // Tournament panel (pve-panel): status, join, leaderboard, rewards
+            _season?.Init(root, this);      // Season panel (#642): drawer button, list, live progress, Claim All
             _tournamentIntro?.Init(root, this); // "Tournament open" dialogue once per entry window + pulse to the button
             _reminders?.Register("btn-evolution", EvolutionSubController.NeedsChoice, menuRow: true);
+            _season?.RegisterReminders(_reminders);   // red dot when a season tier is ready
             _achievements?.RegisterReminders(_reminders, root);   // red dots: drawer row, its tabs, the ≡ handle
 
             _chrome?.Initialize(root);      // tooltip + ⚡ power-connection toggle
@@ -431,6 +436,7 @@ namespace MobileIdleBuilder
 
             root.Q<Button>("btn-worlds")?.RegisterCallback<UnityEngine.UIElements.ClickEvent>(_ => TryOpenPanel(OpenWorldsPanel));
             root.Q<Button>("btn-tournament").clicked   += () => TryOpenPanel(OpenTournamentPanel);
+            root.Q<Button>("btn-season")?.RegisterCallback<UnityEngine.UIElements.ClickEvent>(_ => TryOpenPanel(OpenSeasonPanel));
             root.Q<Button>("btn-shop").clicked         += () => TryOpenPanel(OpenShopPanel);
 
             // Top bar
@@ -654,6 +660,12 @@ namespace MobileIdleBuilder
         {
             CloseAllPanels();
             _tournament?.Open();
+        }
+
+        private void OpenSeasonPanel()
+        {
+            CloseAllPanels();
+            _season?.Open();
         }
 
         // Prestige requests (PrestigePanelSubController; other controllers call these on the HUD).

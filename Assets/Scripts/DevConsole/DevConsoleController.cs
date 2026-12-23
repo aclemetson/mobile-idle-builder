@@ -1813,7 +1813,7 @@ namespace MobileIdleBuilder.Dev
             var st = svc.State;
             sb.AppendLine($"Season: {def.id} \"{def.name}\" from {svc.DefinitionSource}");
             if (svc.TryStart(out var start))
-                sb.AppendLine($"Starts {SeasonRules.DayKey(start)}{(string.IsNullOrEmpty(st?.devStartUtc) ? "" : " (dev start)")}, {def.days} days; live: {svc.IsLive}; day {svc.Day}, week {svc.Week}, {SeasonTabView.Countdown(svc.TimeLeft)} left");
+                sb.AppendLine($"Starts {SeasonRules.DayKey(start)}{(string.IsNullOrEmpty(st?.devStartUtc) ? "" : " (dev start)")}, {def.days} days; live: {svc.IsLive}; day {svc.Day}, week {svc.Week}, {SeasonPanelView.Countdown(svc.TimeLeft)} left");
             if (st != null)
             {
                 int reached = SeasonRules.TierReached(def, st.points);
