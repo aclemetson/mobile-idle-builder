@@ -120,6 +120,14 @@ namespace MobileIdleBuilder
         // Day close and season end are noticed while the game runs, not only when a task counts or the panel opens.
         void Update()
         {
+            // Live deliveries count about once a second, so the panel moves while you watch.
+            if (_liveDelivered > 0 && Time.unscaledTime >= _nextLive)
+            {
+                _nextLive = Time.unscaledTime + 1f;
+                long items = _liveDelivered;
+                _liveDelivered = 0;
+                Count(AchievementTrigger.DeliverItem, "", items, false, idle: false);
+            }
             if (Time.unscaledTime < _nextRoll) return;
             _nextRoll = Time.unscaledTime + RollSeconds;
             // Held off-screen items count once the save is in; with seasons off (or no season running) they are dropped.
@@ -131,31 +139,40 @@ namespace MobileIdleBuilder
             if (FeatureFlags.SeasonEnabled && Definition != null && State != null) Roll();
         }
 
-        // ── Items made off screen (#642, owner 2026-12-23) ───────────────────
-        // The "make items" tasks count what the game itself makes: the world on screen crafts live; the other worlds
-        // run their idle snapshot at 100% while you play (OtherWorldsIncome); time away pays every world's snapshot at
-        // the idle collection rate, which Higgs Boson upgrades raise (OfflineCollectionService). Both hand their items
-        // here, so the season counts exactly the items those paid.
+        // ── Deliveries (#642, owner 2026-12-23) ──────────────────────────────
+        // The "deliver items" tasks count items that reach a sink (the Demon, the Calorimeter) or ship on a truck
+        // (Engineering), never the steps on the way. The world on screen counts live (the sinks' DemonDelivery log via
+        // WorldTaskService, truck orders via CrewService); the other worlds deliver from their idle snapshots at 100%
+        // while you play (OtherWorldsIncome); time away delivers every world's snapshot at the idle collection rate,
+        // which the Higgs Boson upgrades raise (OfflineCollectionService). Achievements still count every craft.
 
         static long s_pendingOffscreen;
+        long _liveDelivered;
+        float _nextLive;
 
-        /// <summary>An idle payout came back (cold start or return): its items count. Held until the next check.</summary>
+        /// <summary>The world on screen delivered <paramref name="items"/> (a sink or a truck). Counted within a second.</summary>
+        public static void CreditDelivered(long items)
+        {
+            if (items > 0 && Instance != null) Instance._liveDelivered += items;
+        }
+
+        /// <summary>An idle payout came back (cold start or return): its deliveries count. Held until the next check.</summary>
         public static void CreditIdle(SaveData save, IdleCollectionResult result)
         {
             if (result == null) return;
-            long items = SeasonRules.ItemsMade(result.ItemsEarned, result.DemonDelivered);
+            long items = SeasonRules.Delivered(result.DemonDelivered);
             if (items <= 0) return;
-            GameLogger.Info($"[Season] Idle {result.CappedSeconds / 3600f:0.##} h made {items} items toward the season.");
+            GameLogger.Info($"[Season] Idle {result.CappedSeconds / 3600f:0.##} h delivered {items} items toward the season.");
             s_pendingOffscreen += items;
         }
 
-        /// <summary>The other worlds made <paramref name="items"/> while you play (100%). Held until the next check.</summary>
+        /// <summary>The other worlds delivered <paramref name="items"/> while you play (100%). Held until the next check.</summary>
         public static void CreditOtherWorlds(long items)
         {
             if (items > 0) s_pendingOffscreen += items;
         }
 
-        /// <summary>Items a second every world's idle snapshot makes at 100% (telemetry and the dev console).</summary>
+        /// <summary>Items a second every world's idle snapshot delivers at 100% (telemetry and the dev console).</summary>
         public static double ItemRate(SaveData save)
         {
             double rate = 0d;
@@ -168,7 +185,7 @@ namespace MobileIdleBuilder
         {
             long items = s_pendingOffscreen;
             s_pendingOffscreen = 0;
-            Count(AchievementTrigger.CraftItem, "", items, false, idle: true);
+            Count(AchievementTrigger.DeliverItem, "", items, false, idle: true);
         }
 
         /// <summary>Prepares the state and sends what that closed: season_daily_done, season_ended (seasons on only).</summary>
