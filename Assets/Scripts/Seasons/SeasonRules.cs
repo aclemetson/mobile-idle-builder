@@ -170,25 +170,24 @@ namespace MobileIdleBuilder
             return n;
         }
 
-        /// <summary>Items an idle payout or an off-screen world made: inventory items plus Demon deliveries.</summary>
-        public static long ItemsMade(IDictionary<int, int> itemsEarned, IDictionary<int, long> delivered)
+        /// <summary>Items a payout delivered: what reached a sink (the Demon, the Calorimeter). Inventory items don't count.</summary>
+        public static long Delivered(IDictionary<int, long> delivered)
         {
             long n = 0;
-            if (itemsEarned != null) foreach (var kv in itemsEarned) n += Math.Max(0, kv.Value);
-            if (delivered != null)   foreach (var kv in delivered)   n += Math.Max(0L, kv.Value);
+            if (delivered != null) foreach (var kv in delivered) n += Math.Max(0L, kv.Value);
             return n;
         }
 
         /// <summary>
-        /// Items a second a site's idle snapshot makes at 100% (the chains the idle payout and the other-worlds earner
-        /// run): every chain except entropy-only entries (byproduct escapes, surplus sales), which make no item.
+        /// Items a second a site's idle snapshot delivers at 100%: the chains that end at a sink, without entropy-only
+        /// entries (byproduct escapes, surplus sales), which deliver nothing.
         /// </summary>
         public static double ItemRate(IdleCollectionSnapshot snap)
         {
             double rate = 0d;
             if (snap?.chains == null) return 0d;
             foreach (var c in snap.chains)
-                if (c != null && c.itemsPerSecond > 0f && !(c.endsAtEntropySink && c.notDelivered)) rate += c.itemsPerSecond;
+                if (c != null && c.itemsPerSecond > 0f && c.endsAtEntropySink && !c.notDelivered) rate += c.itemsPerSecond;
             return rate;
         }
 

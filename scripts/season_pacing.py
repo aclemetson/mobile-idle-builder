@@ -1,20 +1,21 @@
 """Season pacing (#642): how many items the "make items" tasks see in a season, from the whole-game sim.
 
-The season counts every recipe output in the world on screen, and the items the game itself makes off screen from
-each world's idle snapshot (its chains' items a second): the other worlds at 100% while you play (OtherWorldsIncome)
-and every world at the idle collection rate on an idle return (OfflineCollectionService), the Higgs Boson upgrades
-raising it. On the sim's daily model (prestige_plan.py / retier_engine.js):
+The season's "deliver items" tasks count items that reach a sink (the Demon, the Calorimeter) or ship on a truck,
+never the steps on the way: live in the world on screen, from each world's idle snapshot (its sink chains' items a
+second) at 100% for the other worlds while you play (OtherWorldsIncome), and at the idle collection rate on an idle
+return (OfflineCollectionService), the Higgs Boson upgrades raising it. On the sim's daily model
+(prestige_plan.py / retier_engine.js):
 
-    items a day = active h x craft rate(world on screen)
-                + active h x item rate(other running worlds)
-                + Sessions x min(gap, idle cap) x idle rate x item rate(every running world)
+    items a day = active h x delivery rate(world on screen)
+                + active h x delivery rate(other running worlds)
+                + Sessions x min(gap, idle cap) x idle rate x delivery rate(every running world)
     gap = (24 - ActiveMin/60) / Sessions, idle cap = min(12, IdleBaseH + 0.5 x cap levels), rate = min(1, 0.2 + 0.05 x rate levels)
 
 with the Idle cap / Idle rate levels the sim's planner buys, run by run (retier_sim.py --report). Items = hours x the
 craft rate, which the sim does not model: CRAFT_RATE below is an assumption by world (Lv1 buildings craft one item
-every 5 s; a run's factory has tens of them, levelled). A snapshot's item rate counts the items its chains finish, not
-every step on the way, so it is END_SHARE of the craft rate (an assumption: a chain of about three crafts per item).
-Replace both with the players' real item_rate (sent on season_opened). A prestige clears every world's factory, so the worlds unlocked before the run's own
+every 5 s; a run's factory has tens of them, levelled). Deliveries are END_SHARE of the crafts (an assumption: a chain of
+about three crafts per delivered item). Replace both with the players' real item_rate (sent on season_opened: the
+snapshots' deliveries a second). A prestige clears every world's factory, so the worlds unlocked before the run's own
 run in the background only once rebuilt: BACKGROUND_SHARE is the average share of their rate that runs. season.def in
 Remote Config retunes a season without a build.
 
@@ -63,7 +64,7 @@ def day_model(runs, day):
     idle_h = SESSIONS * min(gap, idle_cap)
     active_h = ACTIVE_MIN / 60
     background = sum(CRAFT_RATE[w] for w in WORLDS[:WORLDS.index(world)]) * BACKGROUND_SHARE * END_SHARE
-    active_items = active_h * 3600 * CRAFT_RATE[world]
+    active_items = active_h * 3600 * CRAFT_RATE[world] * END_SHARE
     background_items = active_h * 3600 * background
     idle_items = idle_h * 3600 * idle_rate * (CRAFT_RATE[world] * END_SHARE + background)
     return world, idle_h * idle_rate, idle_cap, idle_rate, background, (active_items, background_items, idle_items)

@@ -604,7 +604,7 @@ namespace MobileIdleBuilder
 
         /// <summary>
         /// The Season panel opened: where the player is in the season when they look. <paramref name="itemRate"/>
-        /// (items a second every world's idle snapshot makes at 100%) goes to our own store only, as item_rate.
+        /// (items a second every world's idle snapshot delivers at 100%) goes to our own store only, as item_rate.
         /// </summary>
         public void RecordSeasonOpened(string seasonId, int day, int week, int tier, int points, int claimable, double itemRate = 0d)
         {

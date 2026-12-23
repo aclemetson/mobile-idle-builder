@@ -215,27 +215,30 @@ Not in version 1 (phase 2 and later): server points and claims (with `economy.en
 bands, the premium row and pass, relics, cosmetics, notifications, the results card, analytics events, translations
 of task text (task text is English data; `Loc.Data` falls back to it).
 
-### Idle time, other worlds and the "make items" targets
+### Deliveries, idle time and other worlds
 
-Owner 2026-12-23: the "make items" tasks count the items the game itself makes, from the idle item rates it already has.
-- The world on screen counts every recipe output live (`AchievementService.Triggered`).
-- The other worlds make items at **100%** while you play: `OtherWorldsIncome.Pay` runs each site's idle snapshot
-  (its chains' items a second) and hands the items to `SeasonService.CreditOtherWorlds`.
-- Time away pays every world's snapshot at the **idle collection rate** (Higgs Boson Idle Efficiency raises it; Idle
-  Capacity raises the cap; ad and speed boosts included): `OfflineCollectionService` makes the items, and
-  `SeasonService.CreditIdle` (cold start in `ECSLoadBridge`, return in `SaveManager`) counts them.
-Both count inventory items plus Demon deliveries (`SeasonRules.ItemsMade`), as "make any item": tasks for one item id
-don't take them. A snapshot's rate counts the items its chains finish, not each step on the way, and a prestige clears
-the snapshots (a world counts in the background once rebuilt). `season_opened` sends `item_rate` (every snapshot's items
-a second at 100%) to our own store only; the `season` console status shows it.
+Owner 2026-12-23: the season's item tasks ("Deliver N items", trigger `DeliverItem`, season only) count **deliveries**:
+items that reach a sink (Maxwell's Demon, the Calorimeter) or ship on a truck (Engineering), never the steps on the way
+and not items left in the inventory. Achievements still count every craft ("Craft N items", `CraftItem`); world tasks
+already counted deliveries.
+- The world on screen counts live: the sinks' `DemonDelivery` log (`WorldTaskService.DrainDeliveries`) and shipped truck
+  orders (`CrewTruckStep.Shipped` in `CrewService`), both through `SeasonService.CreditDelivered` (counted about once a second).
+- The other worlds deliver at **100%** while you play: `OtherWorldsIncome.Pay` runs each site's idle snapshot and hands its
+  Demon deliveries to `SeasonService.CreditOtherWorlds`.
+- Time away delivers every world's snapshot at the **idle collection rate** (Higgs Boson Idle Efficiency raises it; Idle
+  Capacity raises the cap; ad and speed boosts included): `OfflineCollectionService` pays, `SeasonService.CreditIdle`
+  (cold start in `ECSLoadBridge`, return in `SaveManager`) counts its `DemonDelivered`.
+- Not counted yet: Engineering while it's off screen or idle (its snapshot is money a second, no item rate).
+`season_opened` sends `item_rate` (every snapshot's deliveries a second at 100%) to our own store only; the `season`
+console status shows it.
 
 Targets come from `scripts/season_pacing.py`: the sim's days (90 min active, 5 sessions, the retier planner's Idle cap
-and Idle rate levels) with assumed rates: on screen every craft (Physics 2/s, Chemistry 4, Biology 6, Engineering 8);
-snapshots a third of that (`END_SHARE`); earlier worlds in the background at half (`BACKGROUND_SHARE`). A new player
-(closed beta) counts about 223,000 items in week 1, 527,000 in week 2 and 750,000 in the season; 4 weeks in, about
-1.3M and 1.46M. Season 0 (new-player curve): dailies 1,500 and 6,000 (`craft_day_s` / `craft_day_l`), week 1
-10,000 / 50,000 / 150,000, week 2 50,000 / 150,000 / 450,000, the season 100,000 / 300,000 / 600,000. Players further
-in finish sooner; replace the assumed rates with real item_rate and retune through `season.def` without a build.
+and Idle rate levels) with assumed rates: crafts on screen (Physics 2/s, Chemistry 4, Biology 6, Engineering 8),
+deliveries a third of that (`END_SHARE`), earlier worlds in the background at half (`BACKGROUND_SHARE`). A new player
+(closed beta) delivers about 4,800 items a day in the first Physics days, 151,000 in week 1, 412,000 in week 2 and
+563,000 in the season. Season 0: dailies 750 and 2,500 (`craft_day_s` / `craft_day_l`), week 1 10,000 / 40,000 /
+100,000, week 2 40,000 / 120,000 / 350,000, the season 75,000 / 225,000 / 450,000. Players further in finish sooner;
+replace the assumed rates with real item_rate and retune through `season.def` without a build.
 
 ## Telemetry
 

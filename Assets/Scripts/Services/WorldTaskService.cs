@@ -124,6 +124,9 @@ namespace MobileIdleBuilder
                 ResearchDeliveries.Credit(save, ResearchDeliveries.All, researched, here, buffer[i].ItemID, buffer[i].Quantity);
                 IdleParityProbe.Delivered(buffer[i].ItemID, buffer[i].Quantity);   // [Parity] log
             }
+            long seasonItems = 0;
+            for (int i = 0; i < buffer.Length; i++) seasonItems += System.Math.Max(0, buffer[i].Quantity);
+            SeasonService.CreditDelivered(seasonItems);   // the season's "deliver items" tasks (#642)
             buffer.Clear();
         }
 

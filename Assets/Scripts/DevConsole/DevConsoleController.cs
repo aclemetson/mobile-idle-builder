@@ -1817,7 +1817,7 @@ namespace MobileIdleBuilder.Dev
             if (st != null)
             {
                 int reached = SeasonRules.TierReached(def, st.points);
-                sb.AppendLine($"Points: {st.points} (tier {reached}/{SeasonRules.TierCount(def)}); claimed: {st.claimed.Count}; claimable: {SeasonRules.ClaimableCount(def, st)}; idle snapshots make {SeasonService.ItemRate(SaveManager.Instance?.Current):0.##} items/s at 100% (other worlds count it in full while you play, idle at the idle rate)");
+                sb.AppendLine($"Points: {st.points} (tier {reached}/{SeasonRules.TierCount(def)}); claimed: {st.claimed.Count}; claimable: {SeasonRules.ClaimableCount(def, st)}; idle snapshots deliver {SeasonService.ItemRate(SaveManager.Instance?.Current):0.##} items/s at 100% (other worlds count it in full while you play, idle at the idle rate)");
                 var today = new List<string>();
                 foreach (var t in svc.TodaysDailies) today.Add($"{t.id} {SeasonRules.Get(st.progress, SeasonRules.DailyPrefix + t.id)}/{t.stages[0]}");
                 sb.Append("Today: " + string.Join(", ", today));

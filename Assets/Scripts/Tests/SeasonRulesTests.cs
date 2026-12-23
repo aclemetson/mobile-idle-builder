@@ -206,33 +206,43 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void ItemsMade_InventoryPlusDeliveries()
+        public void Delivered_SumsSinkDeliveries()
         {
-            var items = new System.Collections.Generic.Dictionary<int, int> { { 1, 300 }, { 2, 20 } };
-            var delivered = new System.Collections.Generic.Dictionary<int, long> { { 3, 1000 } };
-            Assert.AreEqual(1320, SeasonRules.ItemsMade(items, delivered));
-            Assert.AreEqual(0, SeasonRules.ItemsMade(null, null));
+            var delivered = new System.Collections.Generic.Dictionary<int, long> { { 3, 1000 }, { 4, 20 } };
+            Assert.AreEqual(1020, SeasonRules.Delivered(delivered));
+            Assert.AreEqual(0, SeasonRules.Delivered(null));
         }
 
         [Test]
-        public void ItemRate_EveryChain_ButEntropyOnlyEntries()
+        public void ItemRate_OnlyChainsThatReachASink()
         {
             var snap = new IdleCollectionSnapshot();
             snap.chains.Add(new IdleChainEntry { itemsPerSecond = 0.5f, endsAtEntropySink = true });                         // delivered to the Demon
-            snap.chains.Add(new IdleChainEntry { itemsPerSecond = 0.25f });                                                  // to the inventory
+            snap.chains.Add(new IdleChainEntry { itemsPerSecond = 0.25f });                                                  // to the inventory: not a delivery
             snap.chains.Add(new IdleChainEntry { itemsPerSecond = 2f, endsAtEntropySink = true, notDelivered = true });       // byproduct entropy: no item
-            Assert.AreEqual(0.75, SeasonRules.ItemRate(snap), 1e-6);
+            Assert.AreEqual(0.5, SeasonRules.ItemRate(snap), 1e-6);
             Assert.AreEqual(0d, SeasonRules.ItemRate(null), 1e-9);
         }
 
         [Test]
-        public void OffScreenItems_CountTowardAnyItemTasks_NotTargetedOnes()
+        public void Deliveries_CountOnlyTowardDeliverTasks()
         {
             var def = Def();
+            def.tasks = def.tasks.Concat(new[] { new SeasonTask { id = "w1_deliver", trigger = "DeliverItem", week = 1, text = "Deliver {0} items",
+                                                                 stages = new long[] { 100 }, points = new[] { 10 } } }).ToArray();
             var state = Fresh(def, Start);
-            SeasonRules.Count(def, state, Start.AddHours(1), AchievementTrigger.CraftItem, "", 720, false);
-            Assert.AreEqual(720, SeasonRules.Get(state.progress, "w1_craft"));
-            Assert.AreEqual(0, SeasonRules.Get(state.progress, "s_h"), "a task for one item doesn't take off-screen items");
+            SeasonRules.Count(def, state, Start.AddHours(1), AchievementTrigger.DeliverItem, "", 720, false);
+            Assert.AreEqual(720, SeasonRules.Get(state.progress, "w1_deliver"));
+            Assert.AreEqual(0, SeasonRules.Get(state.progress, "w1_craft"), "a craft task doesn't take deliveries");
+        }
+
+        [Test]
+        public void Season0_DeliverTasks_UseTheDeliverTrigger()
+        {
+            var def = UnityEngine.JsonUtility.FromJson<SeasonDefinition>(UnityEngine.Resources.Load<UnityEngine.TextAsset>("Seasons/season_0").text);
+            foreach (var t in def.tasks.Concat(def.daily))
+                if (t.text.StartsWith("Deliver")) Assert.AreEqual("DeliverItem", t.trigger, t.id);
+                else Assert.AreNotEqual("CraftItem", t.trigger, t.id + " says Make/Craft but season 0 has none");
         }
 
         [Test]
