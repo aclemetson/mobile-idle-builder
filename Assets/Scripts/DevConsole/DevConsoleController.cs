@@ -1639,6 +1639,8 @@ namespace MobileIdleBuilder.Dev
             _registry.Register("tutorial fresh", "Save a return point, then play from a first install: a brand-new save (same account), main tutorial from step 0; 'visit return' comes back",
                 _ => FreshInstallVisit());
 
+            RegisterSeasonCommands();
+
             _registry.Register("tutorial worlds", "List every world's tutorial and the two ways to jump to it",
                 _ => TutorialWorlds());
 
@@ -1758,6 +1760,69 @@ namespace MobileIdleBuilder.Dev
             _inputField?.Blur();
             SceneLoader.GoTo(SceneManager.GetActiveScene().name);
             return "Returning to the game as it was before your visit...";
+        }
+
+        // ── Seasons (#642) ───────────────────────────────────────────────────
+
+        private void RegisterSeasonCommands()
+        {
+            _registry.Register("season", "Season status: on/off, which season, day and week, points, tier, claimable tiers",
+                _ => SeasonStatus());
+            _registry.Register("season on", "Turn seasons on for this session (as if season.enabled were on); 'season off' goes back to the flag",
+                _ => { FeatureFlags.SeasonEnabledOverride = true; SeasonService.Instance?.Reload(); return "Seasons on for this session.\n" + SeasonStatus(); });
+            _registry.Register("season off", "Seasons follow the season.enabled flag again",
+                _ => { FeatureFlags.SeasonEnabledOverride = null; SeasonService.Instance?.Reload(); return "Seasons follow the flag again.\n" + SeasonStatus(); });
+            _registry.Register("season start", "Start the season today (day 1), keeping its progress",
+                _ => SeasonStart(0));
+            _registry.Register("season day <n>", "Move to day n of the season (1-14): the season starts n-1 days ago",
+                args => int.TryParse(args[0], out int day) && day >= 1 ? SeasonStart(day - 1) : "Error: a day number from 1, e.g. season day 8");
+            _registry.Register("season points <n>", "Add n points to the track (negative takes them away)",
+                args =>
+                {
+                    if (!int.TryParse(args[0], out int pts)) return "Error: a whole number, e.g. season points 300";
+                    var svc = SeasonService.Instance;
+                    if (svc?.Definition == null) return "No season definition (see the log).";
+                    svc.DevAddPoints(pts);
+                    return SeasonStatus();
+                });
+            _registry.Register("season reset", "Forget this season's points, tasks and claims (the start day stays)",
+                _ => { SeasonService.Instance?.DevReset(clearStart: false); return SeasonStatus(); });
+            _registry.Register("season reset all", "Forget this season's progress and the dev start day (back to the definition's dates)",
+                _ => { SeasonService.Instance?.DevReset(clearStart: true); return SeasonStatus(); });
+            _registry.Register("season reload", "Read the season definition again (Remote Config season.def, else Resources/Seasons)",
+                _ => { SeasonService.Instance?.Reload(); return SeasonStatus(); });
+        }
+
+        private static string SeasonStart(int daysAgo)
+        {
+            var svc = SeasonService.Instance;
+            if (svc?.Definition == null) return "No season definition (see the log).";
+            svc.DevStart(daysAgo);
+            return SeasonStatus();
+        }
+
+        private static string SeasonStatus()
+        {
+            var svc = SeasonService.Instance;
+            if (svc == null) return "SeasonService is not running.";
+            var def = svc.Definition;
+            var sb = new StringBuilder();
+            sb.AppendLine($"Seasons: {(FeatureFlags.SeasonEnabled ? "ON" : "off")} (flag season.enabled{(FeatureFlags.SeasonEnabledOverride.HasValue ? ", dev override" : "")})");
+            if (def == null) { sb.Append("No valid season definition (see the log)."); return sb.ToString(); }
+            svc.Prepare();
+            var st = svc.State;
+            sb.AppendLine($"Season: {def.id} \"{def.name}\" from {svc.DefinitionSource}");
+            if (svc.TryStart(out var start))
+                sb.AppendLine($"Starts {SeasonRules.DayKey(start)}{(string.IsNullOrEmpty(st?.devStartUtc) ? "" : " (dev start)")}, {def.days} days; live: {svc.IsLive}; day {svc.Day}, week {svc.Week}, {SeasonTabView.Countdown(svc.TimeLeft)} left");
+            if (st != null)
+            {
+                int reached = SeasonRules.TierReached(def, st.points);
+                sb.AppendLine($"Points: {st.points} (tier {reached}/{SeasonRules.TierCount(def)}); claimed: {st.claimed.Count}; claimable: {SeasonRules.ClaimableCount(def, st)}");
+                var today = new List<string>();
+                foreach (var t in svc.TodaysDailies) today.Add($"{t.id} {SeasonRules.Get(st.progress, SeasonRules.DailyPrefix + t.id)}/{t.stages[0]}");
+                sb.Append("Today: " + string.Join(", ", today));
+            }
+            return sb.ToString();
         }
 
         /// <summary>

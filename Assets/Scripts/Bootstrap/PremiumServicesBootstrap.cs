@@ -25,6 +25,9 @@ namespace MobileIdleBuilder
 #endif
             if (AdService.Instance == null)
                 new GameObject("[AdService]").AddComponent<AdService>();
+            // Seasons (#642): always created; it does nothing unless season.enabled is on.
+            if (SeasonService.Instance == null)
+                new GameObject("[SeasonService]").AddComponent<SeasonService>();
         }
     }
 }

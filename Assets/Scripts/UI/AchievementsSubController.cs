@@ -32,6 +32,10 @@ namespace MobileIdleBuilder
         ScrollView    _list;
         Label         _title, _resetLabel;
         Button        _tabDaily, _tabWeekly, _tabMonthly, _tabProgression, _claimAll;
+        // The Season tab (#642): shown while season.enabled is on; its list is SeasonTabView.
+        Button        _tabSeason;
+        bool          _seasonTab;
+        SeasonService _seasonHooked;
         IVisualElementScheduledItem _resetTicker;
 
         AchievementCategory _category = AchievementCategory.Daily;
@@ -57,12 +61,15 @@ namespace MobileIdleBuilder
             _tabMonthly     = root.Q<Button>("ach-tab-monthly");
             _tabProgression = root.Q<Button>("ach-tab-progression");
             _claimAll       = root.Q<Button>("ach-claim-all-btn");
+            _tabSeason      = root.Q<Button>("ach-tab-season");
 
             if (_tabDaily       != null) _tabDaily.clicked       += OnTabDaily;
             if (_tabWeekly      != null) _tabWeekly.clicked      += OnTabWeekly;
             if (_tabMonthly     != null) _tabMonthly.clicked     += OnTabMonthly;
             if (_tabProgression != null) _tabProgression.clicked += OnTabProgression;
             if (_claimAll       != null) _claimAll.clicked       += OnClaimAll;
+            if (_tabSeason      != null) _tabSeason.clicked      += OnTabSeason;
+            UpdateSeasonTab();
             var close = root.Q<Button>("btn-close-achievements");
             if (close != null) close.clicked += Close;
 
@@ -80,6 +87,8 @@ namespace MobileIdleBuilder
             if (_tabMonthly     != null) _tabMonthly.clicked     -= OnTabMonthly;
             if (_tabProgression != null) _tabProgression.clicked -= OnTabProgression;
             if (_claimAll       != null) _claimAll.clicked       -= OnClaimAll;
+            if (_tabSeason      != null) _tabSeason.clicked      -= OnTabSeason;
+            UnhookSeason();
             if (_panel != null)
             {
                 var close = _panel.Q<Button>("btn-close-achievements");
@@ -100,10 +109,50 @@ namespace MobileIdleBuilder
         void OnTabProgression() => SwitchCategory(AchievementCategory.Progression);
         void OnUnlocked(AchievementSO _) => RefreshIfOpen();
 
+        void OnTabSeason()
+        {
+            _seasonTab = true;
+            Rebuild();
+        }
+
         void OnClaimAll()
         {
-            _service?.ClaimAllRewards();
+            if (_seasonTab && SeasonShown) SeasonService.Instance.ClaimAll();
+            else _service?.ClaimAllRewards();
             Rebuild();
+        }
+
+        // ── Season tab ────────────────────────────────────────────────────────
+
+        static bool SeasonShown => FeatureFlags.SeasonEnabled && SeasonService.Instance != null;
+
+        static bool SeasonRewardWaiting => SeasonShown && SeasonService.Instance.ClaimableCount > 0;
+
+        /// <summary>Shows the Season tab while seasons are on, and hooks the service (it may start after this controller).</summary>
+        void UpdateSeasonTab()
+        {
+            HUDController.SetElementVisible(_tabSeason, SeasonShown);
+            if (!SeasonShown) _seasonTab = false;
+            var svc = SeasonService.Instance;
+            if (svc == null || svc == _seasonHooked) return;
+            UnhookSeason();
+            svc.OnChanged   += RefreshIfOpen;
+            svc.OnStageDone += OnSeasonStage;
+            _seasonHooked = svc;
+        }
+
+        void UnhookSeason()
+        {
+            if (_seasonHooked == null) return;
+            _seasonHooked.OnChanged   -= RefreshIfOpen;
+            _seasonHooked.OnStageDone -= OnSeasonStage;
+            _seasonHooked = null;
+        }
+
+        void OnSeasonStage(SeasonRules.StageDone d)
+        {
+            if (TutorialActive) return;
+            _hud?.ShowNotification("★", Loc.Ui("Season task done: +{0} points", d.points));
         }
 
         void Close() => HUDController.SetElementVisible(_panel, false);
@@ -198,8 +247,9 @@ namespace MobileIdleBuilder
         {
             if (reminders == null) return;
             reminders.Register("btn-achievements",
-                () => !TutorialActive && ((_service != null && _service.ClaimableCount > 0) || LoginRewardWaiting),
+                () => !TutorialActive && ((_service != null && _service.ClaimableCount > 0) || LoginRewardWaiting || SeasonRewardWaiting),
                 menuRow: true);
+            reminders.Register("ach-tab-season", () => !TutorialActive && SeasonRewardWaiting, menuRow: false);
             RegisterTab(reminders, "ach-tab-daily",       AchievementCategory.Daily);
             RegisterTab(reminders, "ach-tab-weekly",      AchievementCategory.Weekly);
             RegisterTab(reminders, "ach-tab-monthly",     AchievementCategory.Monthly);
@@ -256,6 +306,7 @@ namespace MobileIdleBuilder
         void SwitchCategory(AchievementCategory category)
         {
             _category = category;
+            _seasonTab = false;
             Rebuild();
         }
 
@@ -270,6 +321,7 @@ namespace MobileIdleBuilder
         void UpdateResetLabel()
         {
             if (_resetLabel == null) return;
+            if (_seasonTab) { _resetLabel.text = ""; return; }
             _resetLabel.text = _category == AchievementCategory.Progression || !AchievementService.CategoryUnlocked(_category)
                 ? ""
                 : _service?.GetResetCountdown(_category) ?? "";
@@ -279,8 +331,17 @@ namespace MobileIdleBuilder
         {
             if (_list == null) return;
             _list.Clear();
+            UpdateSeasonTab();
             UpdateTabHighlights();
             UpdateResetLabel();
+
+            if (_seasonTab)
+            {
+                if (_title != null) _title.text = Loc.Ui("Season");
+                SeasonTabView.Build(_list, SeasonService.Instance, Rebuild);
+                HUDController.SetElementVisible(_claimAll, SeasonService.Instance.ClaimableCount > 0);
+                return;
+            }
 
             var all = _service?.GetAll();
             if (all == null || all.Count == 0)
@@ -424,10 +485,11 @@ namespace MobileIdleBuilder
 
         void UpdateTabHighlights()
         {
-            TabActive(_tabDaily,       _category == AchievementCategory.Daily);
-            TabActive(_tabWeekly,      _category == AchievementCategory.Weekly);
-            TabActive(_tabMonthly,     _category == AchievementCategory.Monthly);
-            TabActive(_tabProgression, _category == AchievementCategory.Progression);
+            TabActive(_tabDaily,       !_seasonTab && _category == AchievementCategory.Daily);
+            TabActive(_tabWeekly,      !_seasonTab && _category == AchievementCategory.Weekly);
+            TabActive(_tabMonthly,     !_seasonTab && _category == AchievementCategory.Monthly);
+            TabActive(_tabProgression, !_seasonTab && _category == AchievementCategory.Progression);
+            TabActive(_tabSeason,      _seasonTab);
         }
 
         static void TabActive(Button tab, bool active) => tab?.EnableInClassList("achievements-tab--active", active);

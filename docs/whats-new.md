@@ -7,5 +7,4 @@
   (engineering.enabled, for one).
   HTML comments like this one are stripped. See scripts/whats_new.py.
 -->
-- The Cyclotron opens as soon as you make your first Carbon.
-- Cleaner cards: names wrap between words, and the Recipe tab is centred.
+- Easier to read: recipe cards and the grey hints and captions across the game are brighter.
