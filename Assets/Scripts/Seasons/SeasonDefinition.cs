@@ -87,20 +87,6 @@ namespace MobileIdleBuilder
         public string devStartUtc = "";
         /// <summary>The season_ended event went out for this season (telemetry sends it once).</summary>
         public bool endReported;
-        /// <summary>
-        /// Each site's live crafting rate (items a second, every recipe output; a 30-minute moving average of play time
-        /// in that site). Production outside the screen counts toward the "make items" tasks at the idle collection
-        /// rate: other worlds running while you play, and every site's rate x the capped time away on an idle return.
-        /// Kept when a new season starts.
-        /// </summary>
-        public List<SeasonRate> siteRates = new();
-    }
-
-    [Serializable]
-    public class SeasonRate
-    {
-        public int    site;
-        public double rate;
     }
 
     [Serializable]
