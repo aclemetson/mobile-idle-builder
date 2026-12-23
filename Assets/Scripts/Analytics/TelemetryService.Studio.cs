@@ -731,6 +731,7 @@ namespace MobileIdleBuilder
             "megastructure_stage", "broadcast_shown", "managers_refunded", "game_update_notice", "player_snapshot",
             "notification_permission", "notification_preference", "notification_opened_local", "dev_console_used",
             "tutorial_step", "ad_reward", "iap_purchase", "pve_league", "feedback_opened", "code_redeemed",
+            "season_opened", "season_task_done", "season_tier_claimed", "season_daily_done", "season_ended",
         };
 
         public static IEnumerable<string> All

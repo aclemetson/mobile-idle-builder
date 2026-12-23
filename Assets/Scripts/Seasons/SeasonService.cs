@@ -111,7 +111,28 @@ namespace MobileIdleBuilder
         /// <summary>The state matches the definition and today's dailies (call before reading the state for display).</summary>
         public void Prepare()
         {
-            if (Definition != null && State != null) SeasonRules.Prepare(State, _def, Now);
+            if (Definition != null && State != null) Roll();
+        }
+
+        const float RollSeconds = 15f;
+        float _nextRoll;
+
+        // Day close and season end are noticed while the game runs, not only when a task counts or the panel opens.
+        void Update()
+        {
+            if (Time.unscaledTime < _nextRoll) return;
+            _nextRoll = Time.unscaledTime + RollSeconds;
+            if (FeatureFlags.SeasonEnabled && Definition != null && State != null) Roll();
+        }
+
+        /// <summary>Prepares the state and sends what that closed: season_daily_done, season_ended (seasons on only).</summary>
+        void Roll()
+        {
+            var r = SeasonRules.Roll(State, _def, Now);
+            if (!FeatureFlags.SeasonEnabled) return;
+            var t = TelemetryService.Instance;
+            if (r.dayClosed) t?.RecordSeasonDailyDone(_def.id, r.closedDay, r.dailiesDone, r.dailiesTotal);
+            if (r.ended)     t?.RecordSeasonEnded(r.endedId, r.endedTier, r.endedPoints, r.endedClaimed);
         }
 
         public bool TryStart(out DateTime start) => SeasonRules.TryStart(Definition, State, out start);
@@ -133,11 +154,14 @@ namespace MobileIdleBuilder
         void OnTriggered(AchievementTrigger trigger, string targetId, long delta, bool absolute)
         {
             if (!IsLive) return;
+            Roll();
             var done = SeasonRules.Count(_def, State, Now, trigger, targetId, delta, absolute);
             if (done.Count == 0) return;
             foreach (var d in done)
             {
                 GameLogger.Info($"[Season] {(d.daily ? "Daily" : "Task")} {d.task.id} stage {d.stage}: +{d.points} points (total {State.points}).");
+                TelemetryService.Instance?.RecordSeasonTaskDone(_def.id, d.task.id,
+                    d.daily ? "daily" : d.task.week <= 0 ? "season" : "week", d.stage, d.points, Day, State.points);
                 OnStageDone?.Invoke(d);
             }
             OnChanged?.Invoke();
@@ -152,7 +176,8 @@ namespace MobileIdleBuilder
             var save = Save;
             var reward = SeasonRules.Claim(_def, State, tier);
             if (reward == null) return false;
-            Pay(save, reward, _def.id + ":" + tier);
+            long entropy = Pay(save, reward, _def.id + ":" + tier);
+            TelemetryService.Instance?.RecordSeasonTierClaimed(_def.id, tier, reward.crystals, entropy, reward.prestigeCurrency, Day);
             GameLogger.Info($"[Season] Claimed tier {tier} of {_def.id}.");
             SaveManager.Instance?.SaveLocal();
             OnChanged?.Invoke();
@@ -168,13 +193,14 @@ namespace MobileIdleBuilder
             return n;
         }
 
-        static void Pay(SaveData save, SeasonReward reward, string grantId)
+        static long Pay(SaveData save, SeasonReward reward, string grantId)
         {
             Sfx.PlayInstead(SfxId.DailyReward, SfxId.Crystals);
             if (reward.crystals > 0) CrystalWallet.Credit(save, CrystalSource.Season, grantId, reward.crystals);
             long entropy = EntropyFor(reward, save);
             if (entropy > 0) ECSLoadBridge.Instance?.AddEntropy(entropy);
             if (reward.prestigeCurrency > 0) ECSLoadBridge.Instance?.AddPrestigeCurrency(reward.prestigeCurrency);
+            return entropy;
         }
 
         /// <summary>Entropy a reward pays right now: its minutes of full current production (as the login calendar prices it).</summary>

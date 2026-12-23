@@ -153,6 +153,59 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void Roll_ClosedPlayedDay_ReportsDailiesDone_Once()
+        {
+            var def = Def();
+            var state = Fresh(def, Start.AddHours(1));
+            var first = SeasonRules.DailyFor(def, Start)[0];
+            state.stagesDone.Add(new SeasonCount { id = SeasonRules.DailyPrefix + first.id, count = 1 });
+            if (first.stages.Length > 1) state.stagesDone[0].count = first.stages.Length;
+            var same = SeasonRules.Roll(state, def, Start.AddHours(20));
+            Assert.IsFalse(same.dayClosed, "the same day is still open");
+
+            var r = SeasonRules.Roll(state, def, Start.AddDays(1).AddHours(2));
+            Assert.IsTrue(r.dayClosed);
+            Assert.AreEqual(1, r.closedDay);
+            Assert.AreEqual(1, r.dailiesDone);
+            Assert.AreEqual(3, r.dailiesTotal);
+            Assert.IsFalse(SeasonRules.Roll(state, def, Start.AddDays(1).AddHours(3)).dayClosed, "reported once");
+        }
+
+        [Test]
+        public void Roll_SeasonOver_ReportsEndedOnce_OnlyForPlayersWhoTookPart()
+        {
+            var def = Def();
+            var idle = Fresh(def, Start);
+            Assert.IsFalse(SeasonRules.Roll(idle, def, Start.AddDays(15)).ended, "no points, no claims: not a participant");
+
+            var state = Fresh(def, Start);
+            state.points = 430;
+            state.claimed.Add(1);
+            Assert.IsFalse(SeasonRules.Roll(state, def, Start.AddDays(13)).ended, "still running");
+            var r = SeasonRules.Roll(state, def, Start.AddDays(14).AddHours(1));
+            Assert.IsTrue(r.ended);
+            Assert.AreEqual("s_test", r.endedId);
+            Assert.AreEqual(4, r.endedTier);
+            Assert.AreEqual(430, r.endedPoints);
+            Assert.AreEqual(1, r.endedClaimed);
+            Assert.IsFalse(SeasonRules.Roll(state, def, Start.AddDays(15)).ended, "sent once");
+        }
+
+        [Test]
+        public void Roll_NewSeasonReplacesAnUnreportedOne_ReportsTheOldOne()
+        {
+            var def = Def();
+            var state = new SeasonSaveData { id = "old", points = 250, dailyDay = "2026-12-01" };
+            var r = SeasonRules.Roll(state, def, Start);
+            Assert.IsTrue(r.ended);
+            Assert.AreEqual("old", r.endedId);
+            Assert.AreEqual(250, r.endedPoints);
+            Assert.IsFalse(r.dayClosed, "the old season's day is not this season's");
+            Assert.AreEqual("s_test", state.id);
+            Assert.IsFalse(state.endReported);
+        }
+
+        [Test]
         public void Prepare_NewSeasonId_StartsOver_KeepsDevStart()
         {
             var def = Def();
