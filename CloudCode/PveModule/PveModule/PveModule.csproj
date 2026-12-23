@@ -29,6 +29,7 @@
     <Compile Include="..\..\..\Assets\Scripts\Services\RedeemCodeRules.cs" Link="Shared\RedeemCodeRules.cs" />
     <Compile Include="..\..\..\Assets\Scripts\Seasons\SeasonDefinition.cs" Link="Shared\SeasonDefinition.cs" />
     <Compile Include="..\..\..\Assets\Scripts\Seasons\SeasonServerRules.cs" Link="Shared\SeasonServerRules.cs" />
+    <Compile Include="..\..\..\Assets\Scripts\Enums\GameEnums.cs" Link="Shared\GameEnums.cs" />
     <EmbeddedResource Include="..\..\..\Assets\Data\game_data.json" LogicalName="game_data.json" Link="Shared\game_data.json" />
     <EmbeddedResource Include="..\..\..\Assets\Data\achievements.json" LogicalName="achievements.json" Link="Shared\achievements.json" />
     <EmbeddedResource Include="..\..\..\Assets\Resources\Seasons\*.json" LogicalName="Seasons.%(Filename).json" Link="Shared\Seasons\%(Filename).json" />

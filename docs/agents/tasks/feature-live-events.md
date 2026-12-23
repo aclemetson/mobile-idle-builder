@@ -133,7 +133,7 @@ be edited for rewards.
 
 | Store | Key | Contents |
 |---|---|---|
-| Custom item `season_<id>` (per environment) | `def` | the season definition: dates, theme, chapters, tasks with band targets, track tiers, rewards |
+| Custom item `season_<id>` (per environment) | `def` | the season definition: dates, theme, chapters, tasks with band targets, track tiers, rewards. Written with Remote Config `season.def` by the **Publish Season** workflow from `live-ops/seasons/<id>.json` (live-ops/README.md) |
 | Custom item `season_settings` (per environment) | `settings` | the server-side gates (below) |
 | Player protected data | `season_<id>` | band, points, completed task stages, claimed tiers, pass owned, delivered at end |
 
