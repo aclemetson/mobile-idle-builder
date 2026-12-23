@@ -120,11 +120,21 @@ namespace MobileIdleBuilder
         // Day close and season end are noticed while the game runs, not only when a task counts or the panel opens.
         void Update()
         {
-            // Play time for the craft-rate average: scaled, so a dialogue pause (no production) doesn't count.
-            if (ECSLoadBridge.Instance != null && ECSLoadBridge.Instance.IsLoaded) _rateSeconds += Time.deltaTime;
+            var bridge = ECSLoadBridge.Instance;
+            var save   = Save;
+            if (bridge != null && bridge.IsLoaded && save?.currentRun != null)
+            {
+                // A world switch closes the old site's sample (a short one is dropped) and starts the new site's.
+                int site = save.currentRun.activeSiteIndex;
+                if (site != _rateSite) { FoldCraftRate(); _rateSite = site; _rateCrafted = 0; _rateSeconds = 0d; }
+                // Play time, scaled: a dialogue pause stops production, so it doesn't count.
+                _rateSeconds += Time.deltaTime;
+                _backgroundSeconds += Time.deltaTime;
+            }
             if (Time.unscaledTime < _nextRoll) return;
             _nextRoll = Time.unscaledTime + RollSeconds;
-            FoldCraftRate();
+            if (_rateSeconds >= RateSampleSeconds) FoldCraftRate();
+            CountBackground();
             // Held idle items count once the save is in; with seasons off (or no season running) they are dropped.
             if (s_pendingIdle > 0 && State != null)
             {
@@ -134,36 +144,83 @@ namespace MobileIdleBuilder
             if (FeatureFlags.SeasonEnabled && Definition != null && State != null) Roll();
         }
 
-        // ── Idle time (#642, owner 2026-12-23) ───────────────────────────────
+        // ── Idle time and other worlds (#642, owner 2026-12-23) ──────────────
+        // Everything made off screen counts toward the "make items" tasks at the idle collection rate: the other
+        // worlds running while you play, and every world's rate x the capped time away on an idle return.
 
         const double RateSampleSeconds = 60d;
+        int    _rateSite = -1;
         long   _rateCrafted;
         double _rateSeconds;
+        double _backgroundSeconds;
+        double _backgroundCarry;
         static long s_pendingIdle;
 
         void FoldCraftRate()
         {
-            if (_rateSeconds < RateSampleSeconds || State == null) return;
-            State.craftRate = SeasonRules.UpdateCraftRate(State.craftRate, _rateCrafted, _rateSeconds);
+            if (_rateSite >= 0 && _rateSeconds >= RateSampleSeconds && State != null)
+                SeasonRules.SetRate(State.siteRates, _rateSite,
+                    SeasonRules.UpdateCraftRate(SeasonRules.RateOf(State.siteRates, _rateSite), _rateCrafted, _rateSeconds));
             _rateCrafted = 0;
             _rateSeconds = 0d;
         }
 
+        /// <summary>Sites with a factory that keeps running: every saved site snapshot, and the active site.</summary>
+        public static List<int> RunningSites(SaveData save)
+        {
+            var sites = new List<int>();
+            if (save?.siteSnapshots != null)
+                for (int i = 0; i < save.siteSnapshots.Count; i++)
+                    if (save.siteSnapshots[i]?.chains != null && save.siteSnapshots[i].chains.Count > 0) sites.Add(i);
+            int active = save?.currentRun?.activeSiteIndex ?? 0;
+            if (!sites.Contains(active)) sites.Add(active);
+            return sites;
+        }
+
+        /// <summary>Every running site's measured rate added up (items a second).</summary>
+        public static double TotalCraftRate(SaveData save) =>
+            SeasonRules.TotalRate(save?.season?.siteRates, RunningSites(save));
+
+        static double IdleRate(SaveData save, bool adBoost)
+        {
+            var config = GameBootstrap.Instance?.gameConfig;
+            if (config == null || save == null) return 0d;
+            double rate = OfflineCollectionService.GetEffectiveCollectionRate(config, PersistentUpgradeService.Instance);
+            return adBoost ? rate * OfflineCollectionService.GetAdIdleMultiplier(save) : rate;
+        }
+
+        /// <summary>The other worlds' production since the last check, at the idle collection rate.</summary>
+        void CountBackground()
+        {
+            double seconds = _backgroundSeconds;
+            _backgroundSeconds = 0d;
+            var save = Save;
+            if (seconds <= 0d || !IsLive || save == null) { _backgroundCarry = 0d; return; }
+            int active = save.currentRun?.activeSiteIndex ?? 0;
+            var others = RunningSites(save);
+            others.Remove(active);
+            double rate = SeasonRules.TotalRate(State.siteRates, others);
+            if (rate <= 0d) return;
+            _backgroundCarry += rate * seconds * IdleRate(save, adBoost: false);
+            long items = (long)Math.Floor(_backgroundCarry);
+            if (items <= 0) return;
+            _backgroundCarry -= items;
+            Count(AchievementTrigger.CraftItem, "", items, false, idle: true);
+        }
+
         /// <summary>
-        /// Idle time away came back (cold start or return from the background): counts the live craft rate x the
-        /// capped time x the idle collection rate (ad idle boost included) toward the "make items" tasks. Called
-        /// before the service or the save may be ready, so it is held until the next check.
+        /// Idle time away came back (cold start or return from the background): counts every running world's craft
+        /// rate x the capped time x the idle collection rate (ad idle boost included) toward the "make items" tasks.
+        /// Called before the service or the save may be ready, so it is held until the next check.
         /// </summary>
         public static void CreditIdle(SaveData save, IdleCollectionResult result)
         {
             if (save == null || result == null || result.CappedSeconds <= 0f) return;
-            var config = GameBootstrap.Instance?.gameConfig;
-            if (config == null) return;
-            double rate = OfflineCollectionService.GetEffectiveCollectionRate(config, PersistentUpgradeService.Instance)
-                          * OfflineCollectionService.GetAdIdleMultiplier(save);
-            long items = SeasonRules.IdleCrafts(save.season?.craftRate ?? 0d, result.CappedSeconds, rate);
+            double rate = IdleRate(save, adBoost: true);
+            double craft = TotalCraftRate(save);
+            long items = SeasonRules.IdleCrafts(craft, result.CappedSeconds, rate);
             if (items <= 0) return;
-            GameLogger.Info($"[Season] Idle {result.CappedSeconds / 3600f:0.##} h x {save.season.craftRate:0.##}/s x {rate:P0} = {items} items toward the season.");
+            GameLogger.Info($"[Season] Idle {result.CappedSeconds / 3600f:0.##} h x {craft:0.##}/s (all worlds) x {rate:P0} = {items} items toward the season.");
             s_pendingIdle += items;
         }
 

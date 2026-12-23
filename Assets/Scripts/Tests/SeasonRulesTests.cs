@@ -238,6 +238,31 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void SiteRates_PerSite_AddUpOverTheRunningSites()
+        {
+            var rates = new System.Collections.Generic.List<SeasonRate>();
+            SeasonRules.SetRate(rates, 0, 2.0);
+            SeasonRules.SetRate(rates, 3, 4.0);
+            SeasonRules.SetRate(rates, 0, 2.5);
+            Assert.AreEqual(2, rates.Count, "one entry a site");
+            Assert.AreEqual(2.5, SeasonRules.RateOf(rates, 0), 1e-9);
+            Assert.AreEqual(0d, SeasonRules.RateOf(rates, 7), 1e-9, "not measured yet");
+            Assert.AreEqual(6.5, SeasonRules.TotalRate(rates, new[] { 0, 3, 7 }), 1e-9);
+        }
+
+        [Test]
+        public void RunningSites_EverySnapshotWithAFactory_PlusTheActiveSite()
+        {
+            var save = new SaveData();
+            save.currentRun.activeSiteIndex = 2;
+            save.siteSnapshots.Add(new IdleCollectionSnapshot { chains = { new IdleChainEntry() } });
+            save.siteSnapshots.Add(new IdleCollectionSnapshot());                                   // no factory
+            save.siteSnapshots.Add(null);
+            save.siteSnapshots.Add(new IdleCollectionSnapshot { chains = { new IdleChainEntry() } });
+            CollectionAssert.AreEquivalent(new[] { 0, 3, 2 }, SeasonService.RunningSites(save));
+        }
+
+        [Test]
         public void Prepare_NewSeasonId_StartsOver_KeepsDevStart()
         {
             var def = Def();

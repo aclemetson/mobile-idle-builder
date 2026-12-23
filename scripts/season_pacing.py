@@ -1,16 +1,20 @@
 """Season pacing (#642): how many items the "make items" tasks see in a season, from the whole-game sim.
 
-The season counts every recipe output while the game is open, plus idle time away at the live craft rate x the
-capped time x the idle collection rate (SeasonRules.IdleCrafts). That is the sim's daily production model
-(prestige_plan.py / retier_engine.js):
+The season counts every recipe output in the world on screen, and everything made off screen at the idle collection
+rate: the other worlds running while you play, and every world's craft rate x the capped time away on an idle return
+(SeasonService.CountBackground / CreditIdle). On the sim's daily model (prestige_plan.py / retier_engine.js):
 
-    production hours a day = ActiveMin/60 + Sessions x min(gap, idle cap) x idle rate
+    items a day = active h x rate(world on screen)
+                + active h x idle rate x rate(other running worlds)
+                + Sessions x min(gap, idle cap) x idle rate x rate(every running world)
     gap = (24 - ActiveMin/60) / Sessions, idle cap = min(12, IdleBaseH + 0.5 x cap levels), rate = min(1, 0.2 + 0.05 x rate levels)
 
 with the Idle cap / Idle rate levels the sim's planner buys, run by run (retier_sim.py --report). Items = hours x the
 craft rate, which the sim does not model: CRAFT_RATE below is an assumption by world (Lv1 buildings craft one item
-every 5 s; a run's factory has tens of them, levelled), to be replaced by the players' real craftRate (sent on
-season_opened as craft_rate). season.def in Remote Config retunes a season without a build.
+every 5 s; a run's factory has tens of them, levelled), to be replaced by the players' real craft rate (sent on
+season_opened as craft_rate). A prestige clears every world's factory, so the worlds unlocked before the run's own
+run in the background only once rebuilt: BACKGROUND_SHARE is the average share of their rate that runs. season.def in
+Remote Config retunes a season without a build.
 
     uv run --with openpyxl python scripts/season_pacing.py            # per-day table + a 14-day season by start day
 """
@@ -23,6 +27,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ACTIVE_MIN, SESSIONS, IDLE_BASE_H = 90, 5, 0.5          # prestige_plan.py inputs (IdleBaseH from game_config.asset)
 # Items a second while playing (every recipe output), by world. Assumption, see the docstring.
 CRAFT_RATE = {"Physics": 2.0, "Chemistry": 4.0, "Biology": 6.0, "Engineering": 8.0}
+WORLDS = ["Physics", "Chemistry", "Biology", "Engineering"]
+BACKGROUND_SHARE = 0.5   # assumption: other unlocked worlds run at half their rate on average (rebuilt in some runs)
 
 
 def sim_runs():
@@ -44,31 +50,36 @@ def sim_runs():
 
 
 def day_model(runs, day):
-    """(world, production hours, of which idle) on sim day `day`."""
+    """Sim day `day`: world on screen, idle h, idle cap, idle rate, background rate, items (active, background, idle)."""
     for world, end, cap, rate in runs:
         if day < end:
             break
     gap = (24 - ACTIVE_MIN / 60) / SESSIONS
     idle_cap = min(12, IDLE_BASE_H + 0.5 * cap)
     idle_rate = min(1.0, 0.2 + 0.05 * rate)
-    idle = SESSIONS * min(gap, idle_cap) * idle_rate
-    return world, ACTIVE_MIN / 60 + idle, idle, idle_cap, idle_rate
+    idle_h = SESSIONS * min(gap, idle_cap)
+    active_h = ACTIVE_MIN / 60
+    background = sum(CRAFT_RATE[w] for w in WORLDS[:WORLDS.index(world)]) * BACKGROUND_SHARE
+    active_items = active_h * 3600 * CRAFT_RATE[world]
+    background_items = active_h * 3600 * idle_rate * background
+    idle_items = idle_h * 3600 * idle_rate * (CRAFT_RATE[world] + background)
+    return world, idle_h * idle_rate, idle_cap, idle_rate, background, (active_items, background_items, idle_items)
 
 
 def main():
     runs = sim_runs()
-    print("day world        active h  idle h  cap h  rate  items/day")
+    print("day world        idle h  cap h  rate  bg/s   on screen  background     idle   items/day")
     for d in [0, 1, 2, 3, 4, 5, 7, 10, 14, 21, 28, 42, 56, 70]:
-        w, hours, idle, cap, rate = day_model(runs, d + 0.5)
-        print(f"{d:3d} {w:<12} {ACTIVE_MIN / 60:8.1f} {idle:7.1f} {cap:6.1f} {rate:5.2f} {hours * 3600 * CRAFT_RATE[w]:10,.0f}")
+        w, idle, cap, rate, bg, (a, b, i) = day_model(runs, d + 0.5)
+        print(f"{d:3d} {w:<12} {idle:6.1f} {cap:6.1f} {rate:5.2f} {bg:4.1f} {a:11,.0f} {b:11,.0f} {i:8,.0f} {a + b + i:11,.0f}")
 
     print("\n14-day season by the player's sim day at its start: items counted per week and day (median day)")
     print("start  week 1 items  week 2 items  season items  median day items")
     for start in [0, 7, 14, 28, 56]:
         days = []
         for d in range(start, start + 14):
-            w, hours, *_ = day_model(runs, d + 0.5)
-            days.append(hours * 3600 * CRAFT_RATE[w])
+            *_, parts = day_model(runs, d + 0.5)
+            days.append(sum(parts))
         med = sorted(days)[7]
         print(f"{start:5d} {sum(days[:7]):13,.0f} {sum(days[7:]):13,.0f} {sum(days):13,.0f} {med:16,.0f}")
 

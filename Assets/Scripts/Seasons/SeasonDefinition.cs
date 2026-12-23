@@ -88,11 +88,19 @@ namespace MobileIdleBuilder
         /// <summary>The season_ended event went out for this season (telemetry sends it once).</summary>
         public bool endReported;
         /// <summary>
-        /// The factory's live crafting rate (items a second, every recipe output counted, a 30-minute moving average
-        /// of play time). Idle time away counts this rate x the capped time x the idle collection rate toward the
-        /// "make items" tasks. Kept when a new season starts.
+        /// Each site's live crafting rate (items a second, every recipe output; a 30-minute moving average of play time
+        /// in that site). Production outside the screen counts toward the "make items" tasks at the idle collection
+        /// rate: other worlds running while you play, and every site's rate x the capped time away on an idle return.
+        /// Kept when a new season starts.
         /// </summary>
-        public double craftRate;
+        public List<SeasonRate> siteRates = new();
+    }
+
+    [Serializable]
+    public class SeasonRate
+    {
+        public int    site;
+        public double rate;
     }
 
     [Serializable]

@@ -186,6 +186,27 @@ namespace MobileIdleBuilder
             return rate + (sample - rate) * alpha;
         }
 
+        public static double RateOf(List<SeasonRate> rates, int site)
+        {
+            if (rates != null) foreach (var r in rates) if (r != null && r.site == site) return r.rate;
+            return 0d;
+        }
+
+        public static void SetRate(List<SeasonRate> rates, int site, double rate)
+        {
+            if (rates == null) return;
+            foreach (var r in rates) if (r != null && r.site == site) { r.rate = rate; return; }
+            rates.Add(new SeasonRate { site = site, rate = rate });
+        }
+
+        /// <summary>The summed rate of <paramref name="sites"/> (a site with no measured rate adds nothing).</summary>
+        public static double TotalRate(List<SeasonRate> rates, IEnumerable<int> sites)
+        {
+            double total = 0d;
+            if (sites != null) foreach (int s in sites) total += RateOf(rates, s);
+            return total;
+        }
+
         /// <summary>
         /// Items idle time counts toward the "make items" tasks: the live craft rate x the capped time away x the
         /// idle collection rate (the same cap and rate the idle payout uses).
