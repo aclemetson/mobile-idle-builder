@@ -133,7 +133,7 @@ be edited for rewards.
 
 | Store | Key | Contents |
 |---|---|---|
-| Custom item `season_<id>` (per environment) | `def` | the season definition: dates, theme, chapters, tasks with band targets, track tiers, rewards |
+| Custom item `season_<id>` (per environment) | `def` | the season definition: dates, theme, chapters, tasks with band targets, track tiers, rewards. Written with Remote Config `season.def` by the **Publish Season** workflow from `live-ops/seasons/<id>.json` (live-ops/README.md) |
 | Custom item `season_settings` (per environment) | `settings` | the server-side gates (below) |
 | Player protected data | `season_<id>` | band, points, completed task stages, claimed tiers, pass owned, delivered at end |
 
@@ -210,10 +210,37 @@ What exists, so testers can play Season 0 before the server work:
 | Gate | `season.enabled` (default off). The dev console's `season on` forces it for a session |
 | Dev console | `season`, `season on/off`, `season start`, `season day <n>`, `season points <n>`, `season reset [all]`, `season reload` |
 
-Not in version 1 (phase 2 and later): server points and claims (with `economy.enabled` on, the server refuses the
-`season` crystal source, so keep seasons to environments with economy off until `season_claim` exists), progress
-bands, the premium row and pass, relics, cosmetics, notifications, the results card, analytics events, translations
+Not in version 1 (later phases): progress bands, the premium row and pass, relics, cosmetics, notifications, the results card, analytics events, translations
 of task text (task text is English data; `Loc.Data` falls back to it).
+
+### Server points and claims (phase 2, built 2026-12-23)
+
+The server keeps the points and pays the track; the client still counts (it is what sees the factory).
+- **Shared rules:** `SeasonServerRules` (+ `SeasonDefinition.cs`), compiled into the game and the Cloud Code module.
+  A report is one finished stage (`task`, `stage`, `day` for a daily). Accepted when the task exists, its chapter's week
+  has started, a daily is one of that day's picks for today or yesterday, a "play on N days" stage not before day N,
+  and the season is running (reports up to 24 h after the end). Each stage pays its points once; repeats are fine.
+  Claims: a reached tier with a free reward, once, until 7 days after the end. Tests: `SeasonServerRulesTests`.
+- **Module:** `CloudCode/PveModule/PveModule/Seasons.cs`: `SeasonStatus`, `SeasonReport`, `SeasonClaim` (crystals into
+  the ledger when economy is on; `record` marks a tier a version 1 save already paid). Storage and settings:
+  `docs/runbooks/pve-backend-setup.md`.
+- **Client:** `SeasonService` queues every finished stage (`SeasonSaveData.pendingReports`, saved), sends the queue every
+  30 s (2 s after a new stage, and before a claim) through `SeasonApi`, and once the queue is empty takes the server's
+  points and claimed tiers. The first sync of a season sends what the save already had (`serverSeeded`). Claims go to
+  the server; a refusal or no connection shows a HUD message and pays nothing. A dev-console start (`season start`,
+  `season day`) stays local, since the server uses the definition's dates. Console: `season` shows the queue and the
+  last server error; `season sync` sends now.
+- **Bands:** a task may list `bands` (`{band, stages}`, same stage count) for players further in: 0 Physics, 1 Chemistry,
+  2 Biology, 3 Engineering, 4 after the Dyson Sphere (`SeasonService.BandOf`: open worlds, `megastructureStage` 5). The
+  client proposes its band; the server keeps the first one it hears for the season (`FixBand`) and returns it, so
+  staying low later changes nothing. Both sides read targets through `SeasonServerRules.StagesFor`. Season 0's deliver
+  tasks have targets for bands 1-4 from `scripts/season_pacing.py` (about 70% of a band's expected deliveries).
+- **Settle and results:** tiers stay claimable for 28 days after the end (`ClaimGraceDays`). At the first look after a
+  season ends (it had points, `resultsShown` false) the results card says where the player finished and offers Claim
+  All for what is waiting; no scheduled server job.
+- **Notifications:** `SeasonStart`, `SeasonLastDay` and `SeasonReward` on their own Android channel (`qf_season`, the
+  switch); see `docs/agents/notifications.md`.
+- **Not yet:** per-task rate ceilings beyond the time checks.
 
 ### Deliveries, idle time and other worlds
 

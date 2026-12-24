@@ -36,6 +36,30 @@ the only source.
 
 Manual workflows only show up once the workflow file is on `main`.
 
+## Seasons (#642)
+
+Each season is one file, `live-ops/seasons/<id>.json`, in the same shape as `Assets/Resources/Seasons/season_0.json`
+(the id must match the file name). **Publish Season** (Actions, or the admin site's Game config page) writes it to
+one environment in two places, so the game and the server run the same season:
+
+| Where | What | Read by |
+|---|---|---|
+| Cloud Save custom item `season_<id>`, key `def` | the definition | the Cloud Code module (SeasonReport / SeasonClaim) |
+| Remote Config `season.id`, `season.def` (string) | the id and the definition | the game, at the next cold start |
+
+The Cloud Save copy is written first. `season.enabled` is not touched: turn seasons on with the flag.
+
+1. Add or change the file in a PR. The checks run the game's own season rules on every file (the module test
+   `LiveOpsSeasons_AllFilesPassTheGamesChecks`) and `scripts/test_season_publish.py`. A start that is not a Monday
+   warns. Check locally with `python scripts/season_publish.py check live-ops/seasons/<id>.json`.
+2. Actions > **Publish Season** > Run workflow: `season` = the file name, `environment`, `dry_run` on first (it is
+   on by default), then off. Production also needs `confirm` = `production` and approval in GitHub.
+3. Cold-start a build on that environment; `season` in the dev console shows the id and dates.
+
+Don't change the dates, tasks or tiers of a season players are in: their points and claims are kept per season id.
+Fix a running season by publishing a new id. The `ci-project` service account needs **Cloud Save Editor** as well
+as Remote Config Admin.
+
 ## Data packs (#764)
 
 A data pack carries a re-tune too large for `gamedata.overrides`: any number listed in `pack_fields.json`, as

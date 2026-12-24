@@ -14,11 +14,9 @@ namespace MobileIdleBuilder
 
         // ── Dates ─────────────────────────────────────────────────────────────
 
-        public static bool TryParseDay(string day, out DateTime utc) =>
-            DateTime.TryParseExact(day ?? "", "yyyy-MM-dd", CultureInfo.InvariantCulture,
-                DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out utc);
+        public static bool TryParseDay(string day, out DateTime utc) => SeasonServerRules.TryParseDay(day, out utc);
 
-        public static string DayKey(DateTime utc) => utc.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        public static string DayKey(DateTime utc) => SeasonServerRules.DayKey(utc);
 
         /// <summary>The season's first day: the dev start when set, else the definition's.</summary>
         public static bool TryStart(SeasonDefinition def, SeasonSaveData state, out DateTime start)
@@ -46,18 +44,7 @@ namespace MobileIdleBuilder
         public static bool IsOpen(SeasonTask task, int week) => task != null && (task.week <= 0 || task.week <= week);
 
         /// <summary>The daily tasks for a UTC day: a fixed pick from the pool, the same on every device.</summary>
-        public static List<SeasonTask> DailyFor(SeasonDefinition def, DateTime day)
-        {
-            var result = new List<SeasonTask>();
-            var pool = def?.daily;
-            if (pool == null || pool.Length == 0) return result;
-            int count = Math.Min(Math.Max(0, def.dailyCount), pool.Length);
-            // The day number slides a window along the pool, so the set changes every day and repeats in a cycle.
-            int dayNumber = (int)(day.Date - new DateTime(2000, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalDays;
-            int offset = (dayNumber % pool.Length + pool.Length) % pool.Length;
-            for (int i = 0; i < count; i++) result.Add(pool[(offset + i) % pool.Length]);
-            return result;
-        }
+        public static List<SeasonTask> DailyFor(SeasonDefinition def, DateTime day) => SeasonServerRules.DailyFor(def, day);
 
         public static long Get(List<SeasonCount> list, string id)
         {
@@ -89,6 +76,10 @@ namespace MobileIdleBuilder
                 state.lastLoginDay = "";
                 state.devStartUtc = devStart;
                 state.endReported = false;
+                state.pendingReports?.Clear();
+                state.serverSeeded = false;
+                state.band = -1;
+                state.resultsShown = false;
             }
             string today = DayKey(now);
             if (state.dailyDay != today)
@@ -234,16 +225,18 @@ namespace MobileIdleBuilder
         static void CountTask(SeasonTask task, string key, bool daily, string trigger, string targetId, long delta, bool absolute,
                               SeasonSaveData state, List<StageDone> done)
         {
-            if (task == null || task.trigger != trigger || task.stages == null || task.stages.Length == 0) return;
+            if (task == null || task.trigger != trigger) return;
+            var stages = SeasonServerRules.StagesFor(task, state.band);
+            if (stages.Length == 0) return;
             if (!string.IsNullOrEmpty(task.target) && task.target != targetId) return;
             int stagesDone = (int)Get(state.stagesDone, key);
-            if (stagesDone >= task.stages.Length) return;
+            if (stagesDone >= stages.Length) return;
 
             long current = Get(state.progress, key);
             long updated = absolute ? Math.Max(current, delta) : SafeAdd(current, delta);
             Set(state.progress, key, updated);
 
-            while (stagesDone < task.stages.Length && updated >= task.stages[stagesDone])
+            while (stagesDone < stages.Length && updated >= stages[stagesDone])
             {
                 int pts = task.points != null && stagesDone < task.points.Length ? Math.Max(0, task.points[stagesDone]) : 0;
                 stagesDone++;
@@ -254,6 +247,39 @@ namespace MobileIdleBuilder
         }
 
         static long SafeAdd(long a, long b) => b > 0 && a > long.MaxValue - b ? long.MaxValue : a + b;
+
+        // ── Claim window, results and reminders ──────────────────────────────
+
+        /// <summary>Tiers can be claimed from the start until <see cref="SeasonServerRules.ClaimGraceDays"/> after the end.</summary>
+        public static bool ClaimOpen(SeasonDefinition def, SeasonSaveData state, DateTime now) =>
+            TryStart(def, state, out var start) && now >= start
+            && now < End(start, def).AddDays(SeasonServerRules.ClaimGraceDays);
+
+        public static bool HasEnded(SeasonDefinition def, SeasonSaveData state, DateTime now) =>
+            TryStart(def, state, out var start) && now >= End(start, def);
+
+        /// <summary>The results card is due: the season ended, the player took part, and the card wasn't shown.</summary>
+        public static bool ResultsDue(SeasonDefinition def, SeasonSaveData state, DateTime now) =>
+            state != null && def != null && state.id == def.id && !state.resultsShown && state.points > 0
+            && HasEnded(def, state, now) && ClaimOpen(def, state, now);
+
+        /// <summary>A reward waiting is reminded this long after the player leaves.</summary>
+        public static readonly TimeSpan RewardReminder = TimeSpan.FromHours(4);
+
+        /// <summary>
+        /// When the season notifications fire, from now: the season starts (a definition published ahead), its last day
+        /// begins, and a reached tier is waiting (<paramref name="claimable"/>). Null = none.
+        /// </summary>
+        public static void Reminders(SeasonDefinition def, SeasonSaveData state, DateTime now, int claimable,
+                                     out TimeSpan? startIn, out TimeSpan? lastDayIn, out TimeSpan? rewardIn)
+        {
+            startIn = lastDayIn = rewardIn = null;
+            if (!TryStart(def, state, out var start)) return;
+            var lastDay = End(start, def).AddDays(-1);
+            if (now < start) startIn = start - now;
+            if (now < lastDay && lastDay > start) lastDayIn = lastDay - now;
+            if (claimable > 0 && ClaimOpen(def, state, now)) rewardIn = RewardReminder;
+        }
 
         // ── Track ─────────────────────────────────────────────────────────────
 
@@ -308,34 +334,7 @@ namespace MobileIdleBuilder
         /// Checks a definition: a tier per number from 1, known triggers, stages rising with a points value each.
         /// Returns the problems found (empty = fine); the service refuses a definition with problems.
         /// </summary>
-        public static List<string> Validate(SeasonDefinition def)
-        {
-            var errors = new List<string>();
-            if (def == null) { errors.Add("no definition"); return errors; }
-            if (string.IsNullOrEmpty(def.id)) errors.Add("id is empty");
-            if (!TryParseDay(def.startUtc, out _)) errors.Add($"startUtc '{def.startUtc}' is not yyyy-MM-dd");
-            if (def.days < 1) errors.Add("days must be at least 1");
-            if (def.tierPoints < 1) errors.Add("tierPoints must be at least 1");
-            for (int i = 0; i < TierCount(def); i++)
-                if (def.tiers[i] == null || def.tiers[i].tier != i + 1) errors.Add($"tier {i + 1} is missing or out of order");
-            var ids = new HashSet<string>();
-            void CheckTask(SeasonTask t, string where)
-            {
-                if (t == null) { errors.Add($"{where}: empty task"); return; }
-                if (string.IsNullOrEmpty(t.id) || !ids.Add(where + t.id)) errors.Add($"{where}: task id '{t.id}' empty or repeated");
-                if (!Enum.TryParse<AchievementTrigger>(t.trigger, out _)) errors.Add($"{where} {t.id}: unknown trigger '{t.trigger}'");
-                if (t.stages == null || t.stages.Length == 0) errors.Add($"{where} {t.id}: no stages");
-                else
-                {
-                    if (t.points == null || t.points.Length != t.stages.Length) errors.Add($"{where} {t.id}: one points value per stage");
-                    for (int s = 1; s < t.stages.Length; s++)
-                        if (t.stages[s] <= t.stages[s - 1]) errors.Add($"{where} {t.id}: stages must rise");
-                }
-            }
-            if (def.tasks != null) foreach (var t in def.tasks) CheckTask(t, "task");
-            if (def.daily != null) foreach (var t in def.daily) CheckTask(t, "daily");
-            return errors;
-        }
+        public static List<string> Validate(SeasonDefinition def) => SeasonServerRules.Validate(def);
 
         /// <summary>Points on offer all season: chapter and season tasks plus every day's dailies (for the pace check).</summary>
         public static int PointsOnOffer(SeasonDefinition def)
