@@ -121,5 +121,17 @@ namespace MobileIdleBuilder.Tests
             NotificationAskPolicy.Reset(s);
             Assert.IsFalse(s.exactAlarmAsked);
         }
+
+        [Test]
+        public void TutorialAllowsAsk_AfterTheHydrogenLoopOrOnceTheTutorialIsOver()
+        {
+            // g10: a first session is asked once the first factory loop runs, not only after the tutorial.
+            Assert.IsTrue(NotificationAskPolicy.TutorialAllowsAsk(false, -1, 25));
+            Assert.IsFalse(NotificationAskPolicy.TutorialAllowsAsk(true, 10, 25));
+            Assert.IsFalse(NotificationAskPolicy.TutorialAllowsAsk(true, 25, 25));
+            Assert.IsTrue(NotificationAskPolicy.TutorialAllowsAsk(true, 26, 25));
+            Assert.IsFalse(NotificationAskPolicy.TutorialAllowsAsk(true, 30, -1));
+            Assert.IsFalse(NotificationAskPolicy.TutorialAllowsAsk(true, -1, 25));
+        }
     }
 }

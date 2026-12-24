@@ -62,7 +62,8 @@ namespace MobileIdleBuilder
 
         public static string PromptTitle   => Loc.Ui("Stay in the loop?");
         public static string PromptMessage =>
-            Loc.Ui("We can let you know when idle storage is full, research finishes or a reward is waiting. " +
+            Loc.Ui("Your factory keeps earning while you are away. We can let you know when idle storage is full, " +
+            "research finishes or a reward is waiting. " +
             "No spam: at most a few a day, never at night.");
         public static string PromptConfirm => Loc.Ui("Notify me");
         public static string PromptCancel  => Loc.Ui("Not now");

@@ -7,7 +7,8 @@ namespace MobileIdleBuilder
     /// When to show the notification opt-in card ("Stay in the loop?"). Pure logic over
     /// <see cref="SettingsData"/> so it can be unit tested.
     ///
-    /// - Never asked: ask at the next startup (once the tutorial is over).
+    /// - Never asked: ask at the next startup, once the hydrogen loop runs (g10: about 10 minutes into a first
+    ///   session, so a player who stops there can still be reminded to come back), or once the tutorial is over.
     /// - Answered either way: ask again on the first startup after <see cref="ReaskInterval"/> (30 days).
     /// - "Don't ask again" ticked: never ask again (the Settings toggle still works).
     /// - Already on (OS permission granted and the Settings toggle on): nothing to ask.
@@ -33,6 +34,16 @@ namespace MobileIdleBuilder
                 ? t
                 : DateTime.MinValue;
         }
+
+        /// <summary>The tutorial step the card may show after: the first factory loop is running by then.</summary>
+        public const string AskAfterStep = "hydrogen_loop_complete";
+
+        /// <summary>
+        /// Whether the tutorial is far enough along for the card: it is over, or the current step comes after
+        /// <see cref="AskAfterStep"/> (<paramref name="askAfterIndex"/>, -1 when the flow has no such step).
+        /// </summary>
+        public static bool TutorialAllowsAsk(bool tutorialActive, int currentStepIndex, int askAfterIndex)
+            => !tutorialActive || (askAfterIndex >= 0 && currentStepIndex > askAfterIndex);
 
         public static void RecordAsked(SettingsData s, DateTime nowUtc, bool neverAskAgain)
         {

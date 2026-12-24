@@ -30183,17 +30183,9 @@
         },
         {
           "speaker_name": "The Architect",
-          "text": "It keeps working while you are away, too. Close the game and your automated buildings still earn entropy at 20% of their normal rate, for up to 2 hours. You will be able to raise both limits later.",
+          "text": "It keeps working while you are away, too. Close the game and your automated buildings still earn entropy, at a reduced rate and for a limited time. You will be able to raise both limits later.",
           "portrait_path": "TODO",
           "pause_game": true,
-          "highlight_target": "",
-          "action": ""
-        },
-        {
-          "speaker_name": "The Architect",
-          "text": "As production scales, entropy accumulates. But there is a ceiling on each run. When your net worth approaches the prestige threshold, you will have extracted most of this run's value, and it will be time to reset. Each reset pays out Higgs Bosons, which you keep and spend on permanent upgrades.",
-          "portrait_path": "TODO",
-          "pause_game": false,
           "highlight_target": "",
           "action": ""
         }
@@ -30255,24 +30247,11 @@
       ]
     },
     {
-      "id": "intro_sfc_context",
-      "lines": [
-        {
-          "speaker_name": "The Architect",
-          "text": "Your quark Harvesters are running. The Strong Force Combiner fuses quarks into protons. Keep accumulating entropy and we will put those quarks to work.",
-          "portrait_path": "TODO",
-          "pause_game": false,
-          "highlight_target": "",
-          "action": ""
-        }
-      ]
-    },
-    {
       "id": "place_sfc_context",
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Place the Strong Force Combiner on the glowing tiles, just above your quark Harvesters. It will show as unpowered until you connect a generator. We will handle that next.",
+          "text": "Your quark Harvesters are running, and I sent $place_quark_harvester.reward entropy to put them to work. Place a Strong Force Combiner on the glowing tiles above them: it fuses quarks into protons. It shows as unpowered until a generator is in range. That is next.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -30380,19 +30359,6 @@
       ]
     },
     {
-      "id": "intro_atom_gen_context",
-      "lines": [
-        {
-          "speaker_name": "The Architect",
-          "text": "Nucleons are selling. But a proton and an electron together can become something more. The Atom Generator takes one of each and produces hydrogen. It is ready to place.",
-          "portrait_path": "TODO",
-          "pause_game": false,
-          "highlight_target": "",
-          "action": ""
-        }
-      ]
-    },
-    {
       "id": "place_atom_gen_context",
       "lines": [
         {
@@ -30445,6 +30411,14 @@
         {
           "speaker_name": "The Architect",
           "text": "Hydrogen. The simplest atom in existence, and the most abundant in the universe. Your factory is making it continuously, without your input.",
+          "portrait_path": "TODO",
+          "pause_game": true,
+          "highlight_target": "",
+          "action": ""
+        },
+        {
+          "speaker_name": "The Architect",
+          "text": "Next, Nucleosynthesis in the Research panel opens the rest of the periodic table. It costs $atomic_assembly.cost entropy, so let the factory earn it.",
           "portrait_path": "TODO",
           "pause_game": true,
           "highlight_target": "",
@@ -30812,28 +30786,6 @@
     },
 
     {
-      "_comment": "--- POST-TUTORIAL DIALOGUES (Phases ⑧–⑪) ---",
-      "id": "post_tutorial_intro",
-      "lines": [
-        {
-          "speaker_name": "The Architect",
-          "text": "Your factory runs on its own. Hydrogen flows from quark to atom to entropy — that is the foundation. Everything that follows builds on this loop.",
-          "portrait_path": "TODO",
-          "pause_game": true,
-          "highlight_target": "",
-          "action": ""
-        },
-        {
-          "speaker_name": "The Architect",
-          "text": "The Research panel shows your next frontier. Nucleosynthesis opens the rest of the periodic table, but it costs $atomic_assembly.cost entropy. Let the factory accumulate it.",
-          "portrait_path": "TODO",
-          "pause_game": false,
-          "highlight_target": "",
-          "action": ""
-        }
-      ]
-    },
-    {
       "id": "intro_atomic_assembly_context",
       "lines": [
         {
@@ -31143,7 +31095,7 @@
         },
         {
           "speaker_name": "The Architect",
-          "text": "Progress carries over when you prestige, so it takes a few runs. Tap the list to see what the current stage needs.",
+          "text": "Each run has a ceiling. When your net worth nears the prestige threshold, reset: the run pays out Higgs Bosons, which you keep and spend on permanent upgrades. Task progress carries over, so the stages take a few runs. Tap the list to see what the current stage needs.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -31522,7 +31474,7 @@
         "block_collection": true,
         "building_interaction_gate": "BlockAll",
         "locked_messages": [
-          { "trigger_id": "building", "message": "Open the Build menu first.", "icon": "⚠", "modifier": "warning" }
+          { "trigger_id": "building", "message": "Open the Recipe menu first.", "icon": "⚠", "modifier": "warning" }
         ]
       }
     },
@@ -31545,13 +31497,6 @@
         "dialogue_id": "place_quark_harvester_context",
         "pulse_button_id": "btn-place-harvester", "highlight_target": "spot:harvester@4,9,0;5,9,0", "highlight_mode": "Full"
       }
-    },
-    {
-      "_comment": "--- PHASE 6 CONT: NUCLEON PIPELINE (steps 34-41) ---",
-      "id": "intro_sfc",
-      "hint": "The Architect sent $place_quark_harvester.reward entropy: enough for a Strong Force Combiner and a generator to power it.",
-      "advance_condition": { "type": "UiEvent", "ui_event_id": "dialogue_complete" },
-      "on_enter": { "dialogue_id": "intro_sfc_context" }
     },
     {
       "id": "place_sfc",
@@ -31632,13 +31577,6 @@
       }
     },
     {
-      "_comment": "--- PHASE 6 CONT: HYDROGEN AUTOMATION (steps 42-46) ---",
-      "id": "intro_atom_gen",
-      "hint": "Save up entropy to place the Atom Generator.",
-      "advance_condition": { "type": "UiEvent", "ui_event_id": "dialogue_complete" },
-      "on_enter": { "dialogue_id": "intro_atom_gen_context" }
-    },
-    {
       "id": "place_atom_generator",
       "hint": "Place an Atom Generator on the glowing tiles, inside your Basic Generator's power range. It starts turned the right way: a belt fits at each intake and at the output.",
       "advance_condition": { "type": "BuildingMin", "building_id": "atomic_assembler", "min_count": 1 },
@@ -31671,18 +31609,12 @@
     },
     {
       "id": "hydrogen_loop_complete",
-      "hint": "Your factory is producing hydrogen automatically.",
+      "hint": "Your hydrogen loop is running. Save up $atomic_assembly.cost entropy to research Nucleosynthesis.",
       "advance_condition": { "type": "UiEvent", "ui_event_id": "dialogue_complete" },
       "on_enter": { "dialogue_id": "hydrogen_loop_context" }
     },
     { "_comment": "--- PHASE 9b: FUSION, the tutorial's ending (#275). Reactor A fuses Deuterium into Helium, reactor B fuses Helium into Carbon. Heavy elements, isotopes, radioactive isotopes and fission left the tutorial; saves on those steps resume via ECSLoadBridge.RetiredSteps. ---" },
     { "_comment": "--- PHASE 9b: FUSION, the tutorial's ending (#275). Reactor A fuses Deuterium into Helium, reactor B fuses Helium into Carbon. Heavy elements, isotopes, radioactive isotopes and fission left the tutorial; saves on those steps resume via ECSLoadBridge.RetiredSteps. ---" },
-    {
-      "id": "post_tutorial_intro",
-      "hint": "Your hydrogen loop is running. Save up $atomic_assembly.cost entropy to research Nucleosynthesis.",
-      "advance_condition": { "type": "UiEvent", "ui_event_id": "dialogue_complete" },
-      "on_enter": { "dialogue_id": "post_tutorial_intro" }
-    },
     { "_comment": "--- PHASE 9b: FUSION, the tutorial's ending (#275). Reactor A fuses Deuterium into Helium, reactor B fuses Helium into Carbon. Heavy elements, isotopes, radioactive isotopes and fission left the tutorial; saves on those steps resume via ECSLoadBridge.RetiredSteps. ---" },
     {
       "id": "buy_atomic_assembly",

@@ -644,9 +644,9 @@ namespace MobileIdleBuilder
         internal static readonly System.Collections.Generic.Dictionary<string, string> RetiredSteps = new()
         {
             // The 1,000 entropy Atom Generator speed upgrade stalled the early game.
-            { "intro_building_upgrades",      "post_tutorial_intro" },
-            { "upgrade_atom_generator_speed", "post_tutorial_intro" },
-            { "upgrade_context",              "post_tutorial_intro" },
+            { "intro_building_upgrades",      "buy_atomic_assembly" },
+            { "upgrade_atom_generator_speed", "buy_atomic_assembly" },
+            { "upgrade_context",              "buy_atomic_assembly" },
             // Nucleosynthesis now comes before the neutron line, so neutrons never detour to the Demon.
             { "route_neutrons_to_demon",      "route_neutrons_to_atom_gen" },
             { "reroute_neutrons_to_atom_gen", "route_neutrons_to_atom_gen" },
@@ -696,6 +696,10 @@ namespace MobileIdleBuilder
             { "sell_hydrogen_in_demon",          "open_research_drawer" },
             { "close_demon_after_hydrogen",      "open_research_drawer" },
             { "intro_automation_i",              "buy_automation_i" },
+            // g10 first-session cuts (2026-12-23): read-only steps merged into their neighbours.
+            { "intro_sfc",                       "place_sfc" },
+            { "intro_atom_gen",                  "place_atom_generator" },
+            { "post_tutorial_intro",             "buy_atomic_assembly" },
         };
 
         /// <summary>
