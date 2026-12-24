@@ -5,5 +5,5 @@
   under 450 characters: Google Play allows 500 with the build line, and the rest is cut. Never name features that are
   switched off on phones. Blank = the player notes (docs/whats-new.md) are sent instead. See scripts/whats_new.py.
 -->
-- Text is easier to read: recipe card details and grey hints, captions and section headers across every panel are brighter. Look for any text that now clashes or is still hard to read.
-- Toggles, borders and greyed-out buttons should look the same as before.
+- The tutorial is shorter: 3 reading-only steps are gone. On a fresh install (or after /wipe), play to the first hydrogen and tell us anything that still feels like reading instead of doing.
+- The "Stay in the loop?" notification card now comes right after your first hydrogen loop (about 10 minutes in), not at the end of the tutorial. Check it shows once and doesn't get in the way.
