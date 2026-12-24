@@ -70,8 +70,9 @@ Ids are stable per kind (`1000 + kind`). Android sends with an explicit id, iOS 
     `notificationNextAskUtc` (30 days after the last answer, either answer).
   - Never asks once "Don't ask again" was ticked (`notificationNeverAsk`), or while notifications are already
     on (OS permission granted and the Settings toggle on).
-  - Shows about 8 s after the game is playable (`SaveData.tutorial.isActive == false` and `ECSLoadBridge.IsLoaded`,
-    so a new player gets it right after the tutorial), when no dialogue, `ConfirmPrompt`, save-conflict prompt
+  - Shows about 8 s after the game is playable (`ECSLoadBridge.IsLoaded`, and the tutorial is over or past
+    `hydrogen_loop_complete`, `NotificationAskPolicy.TutorialAllowsAsk`; g10 2026-12-23: a new player gets it about
+    10 minutes in, once the first factory loop runs, so one who stops in session one can still be reminded), when no dialogue, `ConfirmPrompt`, save-conflict prompt
     or player-name card (`PlayerNamePromptController.IsOpen`) is open. It uses `ConfirmPrompt` with the `NotificationTexts.Prompt*` copy, a neutral button and the
     optional checkbox (`checkboxLabel`, read back from `ConfirmPrompt.CheckboxChecked`).
   - "Notify me" turns the toggle on, then shows the OS prompt, or opens the OS notification settings if the

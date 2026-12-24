@@ -53,12 +53,23 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void ResolveStepIndex_RemovedUpgradeStep_ResumesAtPostTutorialIntro()
+        public void ResolveStepIndex_RemovedUpgradeStep_ResumesAtNucleosynthesis()
         {
-            MakeFlow("intro", "hydrogen_loop_complete", "post_tutorial_intro", "buy_atomic_assembly");
+            MakeFlow("intro", "hydrogen_loop_complete", "buy_atomic_assembly");
             Assert.AreEqual(2, ECSLoadBridge.ResolveStepIndex("intro_building_upgrades"));
             Assert.AreEqual(2, ECSLoadBridge.ResolveStepIndex("upgrade_atom_generator_speed"));
             Assert.AreEqual(2, ECSLoadBridge.ResolveStepIndex("upgrade_context"));
+        }
+
+        [Test]
+        public void ResolveStepIndex_MergedReadOnlySteps_ResumeAtTheNextStep()
+        {
+            // g10: read-only steps merged into their neighbours (2026-12-23).
+            MakeFlow("place_quark_harvester", "place_sfc", "buy_hydrogen_synthesis", "place_atom_generator",
+                     "hydrogen_loop_complete", "buy_atomic_assembly");
+            Assert.AreEqual(1, ECSLoadBridge.ResolveStepIndex("intro_sfc"));
+            Assert.AreEqual(3, ECSLoadBridge.ResolveStepIndex("intro_atom_gen"));
+            Assert.AreEqual(5, ECSLoadBridge.ResolveStepIndex("post_tutorial_intro"));
         }
 
         [Test]
