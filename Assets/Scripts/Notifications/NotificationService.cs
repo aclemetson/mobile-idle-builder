@@ -294,10 +294,10 @@ namespace MobileIdleBuilder
                 return;
             }
 
-            // Wait until the game is playable: loaded, tutorial over (a new player is asked right after it),
-            // and nothing else on screen.
+            // Wait until the game is playable: loaded, the first factory loop running (a new player is asked
+            // about 10 minutes in, g10) or the tutorial over, and nothing else on screen.
             var save = SaveManager.Instance?.Current;
-            bool ready = save?.tutorial != null && !save.tutorial.isActive
+            bool ready = save?.tutorial != null && TutorialAllowsAsk(save.tutorial)
                          && ECSLoadBridge.Instance != null && ECSLoadBridge.Instance.IsLoaded;
             if (!ready) { _readySince = -1f; return; }
             if (_readySince < 0f) _readySince = Time.unscaledTime;
@@ -312,6 +312,16 @@ namespace MobileIdleBuilder
                 _promptHandledThisLaunch = true;
                 ShowExactPrompt("startup");
             }
+        }
+
+        static bool TutorialAllowsAsk(TutorialSaveData t)
+        {
+            if (!t.isActive) return true;
+            var steps = TutorialFlowSO.Current?.steps;
+            if (steps == null) return false;
+            int current = Array.FindIndex(steps, s => s != null && s.id == t.currentStepId);
+            int after   = Array.FindIndex(steps, s => s != null && s.id == NotificationAskPolicy.AskAfterStep);
+            return NotificationAskPolicy.TutorialAllowsAsk(true, current, after);
         }
 
         void ShowPrompt()

@@ -75,8 +75,6 @@ MonoBehaviour:
     dialogue: {fileID: 11400000, guid: 7218974e81ec4e54ba423dacd78095a1, type: 2}
   - id: spend_prestige_context
     dialogue: {fileID: 11400000, guid: 266ad4298c5fca74d83c38169b56ca79, type: 2}
-  - id: intro_sfc_context
-    dialogue: {fileID: 11400000, guid: 12db07a2dd7fc084d86cd4ccb8412fb2, type: 2}
   - id: place_sfc_context
     dialogue: {fileID: 11400000, guid: e4a40939b3f9df4438fd568bc1a239b1, type: 2}
   - id: place_generator_context
@@ -93,8 +91,6 @@ MonoBehaviour:
     dialogue: {fileID: 11400000, guid: 00cb0a4d452fb4e44a3c1077983150ec, type: 2}
   - id: nucleon_loop_context
     dialogue: {fileID: 11400000, guid: 2378317feac166848b3168a0f19e37cf, type: 2}
-  - id: intro_atom_gen_context
-    dialogue: {fileID: 11400000, guid: c4981c60da6f18c479a7a87ed34193b3, type: 2}
   - id: place_atom_gen_context
     dialogue: {fileID: 11400000, guid: 3de8bb1fc3fea6f4bba01d9e117d3e6a, type: 2}
   - id: connect_atom_gen_context
@@ -179,8 +175,6 @@ MonoBehaviour:
     dialogue: {fileID: 11400000, guid: f486581510f0abe478b7f3298ad5b80a, type: 2}
   - id: upgrade_complete_context
     dialogue: {fileID: 11400000, guid: 2c2556e84dcc14546a4eba82264a32cc, type: 2}
-  - id: post_tutorial_intro
-    dialogue: {fileID: 11400000, guid: 7b5367a1b577c974da0097b3dd852b32, type: 2}
   - id: intro_atomic_assembly_context
     dialogue: {fileID: 11400000, guid: 5f1aae805e109b748a253b7cff0d5ea5, type: 2}
   - id: atomic_assembly_unlocked_context

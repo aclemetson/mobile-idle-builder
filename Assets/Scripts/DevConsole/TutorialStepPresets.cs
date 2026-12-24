@@ -26,7 +26,6 @@ namespace MobileIdleBuilder.Dev
             { "buy_recombination_i",          512 },   // enough for the 100e purchase
             { "collect_quarks_for_nucleons",  412 },   // after -100e
             { "place_quark_harvester",        412 },   // two more Harvesters: 150e + 225e (1.5x purchase scaling)
-            { "intro_sfc",                   350 },   // after -375e Harvesters; place_quark_harvester reward 350 (#274)
             { "place_sfc",                   350 },   // Combiner 200e + Generator 150e, both covered by the reward
             { "place_generator",             150 },   // after -200e Combiner
             { "link_generator",               150 },   // enough for 150e Generator
@@ -35,12 +34,10 @@ namespace MobileIdleBuilder.Dev
             { "route_nucleons_to_demon",        50 },
             { "nucleon_loop_complete",         100 },
             { "buy_hydrogen_synthesis",       100 },   // g10: moved here from the hand-crafting chain; 50e
-            { "intro_atom_gen",               350 },   // enough for 350e Atom Generator
             { "place_atom_generator",         350 },
             { "connect_atom_gen_inputs",        50 },
             { "route_hydrogen_to_demon",        50 },
             { "hydrogen_loop_complete",         50 },
-            { "post_tutorial_intro",          200 },
             { "buy_atomic_assembly",          500 },   // enough for 500e Nucleosynthesis
             { "atomic_assembly_unlocked",      50 },
             { "buy_field_synthesis",          250 },   // enough for 250e Field Synthesis
@@ -111,7 +108,6 @@ namespace MobileIdleBuilder.Dev
             { "place_conveyor",                 100f },   // automation just started
             { "automation_started",             200f },
             { "place_quark_harvester",          250f },
-            { "intro_sfc",                      300f },
             { "place_sfc",                      500f },
             { "place_generator",                700f },
             { "link_generator",               1_000f },
@@ -119,12 +115,10 @@ namespace MobileIdleBuilder.Dev
             { "configure_sfc_recipes",        2_500f },
             { "route_nucleons_to_demon",      3_000f },
             { "nucleon_loop_complete",        4_000f },
-            { "intro_atom_gen",               5_000f },
             { "place_atom_generator",         6_000f },
             { "connect_atom_gen_inputs",      7_000f },
             { "route_hydrogen_to_demon",      8_000f },
             { "hydrogen_loop_complete",      10_000f },
-            { "post_tutorial_intro",         12_000f },
             { "buy_atomic_assembly",         14_000f },
             { "atomic_assembly_unlocked",    16_000f },
             { "buy_field_synthesis",         18_000f },
@@ -188,7 +182,7 @@ namespace MobileIdleBuilder.Dev
             { "place_conveyor",     k_PlaceConveyor_Fields },
             { "automation_started",    k_PlaceConveyor_Fields },
             { "place_quark_harvester", k_PlaceConveyor_Fields },
-            { "intro_sfc",             k_PlaceConveyor_Fields },
+            { "place_sfc",             k_PlaceConveyor_Fields },
         };
 
         public static FieldSaveData[] GetFields(string stepId)
@@ -196,7 +190,7 @@ namespace MobileIdleBuilder.Dev
             return s_FieldTable.TryGetValue(stepId, out var fields) ? fields : null;
         }
 
-        // ── Step 34: intro_sfc (also the source of the electron-only layout below)
+        // ── place_sfc (also the source of the electron-only layout below)
         // State: electron Harvester + one Harvester per quark field (Up / Down recipes), Maxwell's Demon present.
         // Maxwell's Demon (buildingId=7) is intentionally excluded — it is an entropy sink that
         // ClearGrid preserves in place. Including it here would cause LoadGrid to attempt a duplicate.
@@ -232,7 +226,7 @@ namespace MobileIdleBuilder.Dev
             { "place_conveyor",               (k_ElectronHarvester_Buildings, k_PlaceConveyor_Conveyors) },
             { "automation_started",           (k_ElectronHarvester_Buildings, k_ElectronBelt_Conveyors) },
             { "place_quark_harvester",        (k_ElectronHarvester_Buildings, k_ElectronBelt_Conveyors) },
-            { "intro_sfc",                    (k_PlaceConveyor_Buildings,  k_ElectronBelt_Conveyors) },
+            { "place_sfc",                    (k_PlaceConveyor_Buildings,  k_ElectronBelt_Conveyors) },
         };
 
         /// <summary>
