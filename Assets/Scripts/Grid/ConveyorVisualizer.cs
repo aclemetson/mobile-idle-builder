@@ -46,6 +46,7 @@ namespace MobileIdleBuilder
         private readonly Dictionary<(Entity, int), GameObject> _itemSpheres = new();
         private readonly Dictionary<(Entity, int), int>       _itemSpriteIds = new();   // which item each visual shows
         private readonly Dictionary<GameObject, Vector3>      _baseScale     = new();   // each visual's own size, before stream-stack scaling
+        private readonly Dictionary<GameObject, int>          _stackShown    = new();   // the stack size each visual's glow shows (pooled ones keep it)
 
         // Item visuals are pooled per item id instead of destroyed: a slot changes item every time the
         // item at the front of a belt leaves, and the 3D particles cost more to build than a quad.
@@ -155,6 +156,7 @@ namespace MobileIdleBuilder
             _itemSpriteIds.Clear();
             _itemPool.Clear();
             _baseScale.Clear();
+            _stackShown.Clear();
             _labels.Clear();
         }
 
@@ -210,6 +212,7 @@ namespace MobileIdleBuilder
                 foreach (var go in stack) if (go) Destroy(go);
             _itemPool.Clear();
             _baseScale.Clear();
+            _stackShown.Clear();
             _labels.Clear();
             TailDeliveryLog.Clear();   // scene reload (e.g. prestige): the next layout starts fresh
             BeltIntakeLog.Clear();
@@ -361,7 +364,7 @@ namespace MobileIdleBuilder
                     // Recorded when the visual was made (RememberBaseScale), never read back from a scale an animation set.
                     var baseScale = BaseScaleOf(sphere);
                     sphere.transform.localScale = baseScale * StreamStackRules.VisualScale(item.Quantity);
-                    BeltItemVisuals.SetStackAura(sphere, item.Quantity, baseScale.x);
+                    ShowStack(sphere, item.Quantity, baseScale.x);
 
                     // Just left a building: it grows out of the building's centre to its place on the belt.
                     if (animator != null && animator.Emerging(sphere, out var emergeFrom, out float grow, out float along))
@@ -550,12 +553,20 @@ namespace MobileIdleBuilder
         internal Vector3 BaseScaleOf(GameObject go) =>
             go != null && _baseScale.TryGetValue(go, out var s) ? s : (go != null ? go.transform.localScale : Vector3.one);
 
+        // The glow is looked up by name under the visual, so it is only touched when the stack size changes.
+        private void ShowStack(GameObject go, int quantity, float rootScale)
+        {
+            if (_stackShown.TryGetValue(go, out int shown) && shown == quantity) return;
+            _stackShown[go] = quantity;
+            BeltItemVisuals.SetStackAura(go, quantity, rootScale);
+        }
+
         /// <summary>Returns an item visual that played an intake: its belt size back, then into the pool.</summary>
         internal void ReleaseIntakeVisual(int itemId, GameObject go)
         {
             if (go == null) return;
             go.transform.localScale = BaseScaleOf(go);
-            BeltItemVisuals.SetStackAura(go, 1, go.transform.localScale.x);
+            ShowStack(go, 1, go.transform.localScale.x);
             ReleaseItemVisual(itemId, go);
         }
 
@@ -639,10 +650,10 @@ namespace MobileIdleBuilder
         {
             if (go == null) return;
             ItemIntakeAnimator.Instance?.ForgetOut(go);   // gone before it finished growing out
-            if (itemId < 0) { _baseScale.Remove(go); _labels.Remove(go); Destroy(go); return; }
+            if (itemId < 0) { _baseScale.Remove(go); _stackShown.Remove(go); _labels.Remove(go); Destroy(go); return; }
             if (!_itemPool.TryGetValue(itemId, out var stack))
                 _itemPool[itemId] = stack = new Stack<GameObject>();
-            if (stack.Count >= MaxPooledPerItem) { _baseScale.Remove(go); _labels.Remove(go); Destroy(go); return; }
+            if (stack.Count >= MaxPooledPerItem) { _baseScale.Remove(go); _stackShown.Remove(go); _labels.Remove(go); Destroy(go); return; }
             go.SetActive(false);
             stack.Push(go);
         }
@@ -650,21 +661,6 @@ namespace MobileIdleBuilder
         // ----------------------------------------------------------------
         // Refresh — spawn / rebuild belt ribbon visuals
         // ----------------------------------------------------------------
-
-        /// <summary>Destroys and re-spawns the belt ribbon at (x, y) with updated entry/exit directions
-        /// (single-cell, non-merge — merge geometry is recomputed by RefreshAll).</summary>
-        public void RefreshBelt(int x, int y, int entryDir, int exitDir)
-        {
-            var cell = (x, y);
-            if (_spawnedBelts.TryGetValue(cell, out var existing))
-            {
-                DestroyBelt(existing);
-                _spawnedBelts.Remove(cell);
-            }
-            if (!_queriesReady) return;
-
-            _spawnedBelts[cell] = SpawnBeltTrack(x, y, entryDir, exitDir, null, gridRenderer.CellSize);
-        }
 
         /// <summary>Removes the belt ribbon at (x, y). Call after destroying the segment entity.</summary>
         public void RemoveBelt(int x, int y)
@@ -881,7 +877,7 @@ namespace MobileIdleBuilder
 
         /// <summary>
         /// Fills <paramref name="map"/> with every building input port, as <see cref="CollectInputPorts"/> describes.
-        /// Shared with <see cref="EntropySinkStructure"/>, which draws a Demon feed only where a tail is drawn into it.
+        /// Shared with <see cref="SinkFeeds"/>, which draws a feed only where a tail is drawn into it.
         /// </summary>
         internal static void FillInputPorts(EntityManager em, EntityQuery portQuery, Dictionary<(int, int, int), bool> map)
         {
@@ -910,11 +906,15 @@ namespace MobileIdleBuilder
             _tailVisualExit.Clear();
             Refresh();
             RefreshGapMarkers();
+            BeltsVersion++;
             BeltsChanged?.Invoke();
         }
 
         /// <summary>Raised after any belt is placed, deleted or relinked; every such change ends in <see cref="RefreshAll"/>.</summary>
         public static event System.Action BeltsChanged;
+
+        /// <summary>Goes up with every <see cref="BeltsChanged"/>, for code that polls instead of subscribing.</summary>
+        public static int BeltsVersion { get; private set; }
 
         // ----------------------------------------------------------------
         // "Not connected" seam markers

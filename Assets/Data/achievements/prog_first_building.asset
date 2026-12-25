@@ -21,6 +21,10 @@ MonoBehaviour:
   triggerType: 1
   triggerTargetId: 
   triggerQuantity: 1
+  lastRunShare: 0
+  optionalForBonus: 0
+  line: buildings
+  stage: 1
   rewards: []
   paidCurrencyReward: 5
   prestigeCurrencyReward: 0

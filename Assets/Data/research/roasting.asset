@@ -15,7 +15,7 @@ MonoBehaviour:
   id: roasting
   displayName: Roasting
   description: 'Roasting: Iron Oxide.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: cd0a353340471f54e8fc0628f74095d6, type: 3}
   branch: 2
   prerequisites:
   - {fileID: 11400000, guid: 828849a49214dc7408020c77c903ef80, type: 2}
@@ -36,6 +36,7 @@ MonoBehaviour:
   deliveries:
   - item: {fileID: 11400000, guid: 1b45a35c21bca3f47b2dfeeb8003d314, type: 2}
     quantity: 5
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: ef6e4abec0fbe844292c2d7f1b3f91bc, type: 2}

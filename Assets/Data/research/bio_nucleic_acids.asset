@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Nucleic Acids
   description: Opens the Nucleotide Pool. The Biosynthesizer can chain nucleotides
     into nucleic acids.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 624a57493d00aa34782be4f01c5afaeb, type: 3}
   branch: 5
   prerequisites:
   - {fileID: 11400000, guid: 472fb99c7ecc88849874607bde9f12d1, type: 2}
@@ -28,13 +28,14 @@ MonoBehaviour:
   world: world_biology
   track: 0
   requiredUpgrades: []
-  costBaseCurrency: 14000000
+  costBaseCurrency: 37000000
   costPrestigeCurrency: 0
   moneyCost: 0
   durationSeconds: 600
   fieldCooldownMult: 1
   effects: []
   deliveries: []
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: 299eb3c3033840348a05033f42360df2, type: 2}

@@ -17,8 +17,6 @@ namespace MobileIdleBuilder
         /// <summary>A stored step brought back into range (an unknown value reads as Normal).</summary>
         public static int Clamp(int step) => step >= Slow && step <= Instant ? step : Normal;
 
-        public static bool IsInstant(int step) => Clamp(step) == Instant;
-
         /// <summary>
         /// Reveal speed for <paramref name="step"/> in a language whose <c>revealScale</c> is
         /// <paramref name="languageScale"/> (dense scripts such as Chinese can reveal fewer per second). 0 = instant.

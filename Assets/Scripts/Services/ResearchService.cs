@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using Unity.Entities;
 using UnityEngine;
 
@@ -159,13 +158,18 @@ namespace MobileIdleBuilder
             WallGate.LockText(research, ShopLevel,
                 id => System.Array.Find(PersistentUpgradeService.All, u => u.id == id)?.displayName ?? id);
 
-        /// <summary>False while <paramref name="research"/>'s pack is not yet delivered to the Demon (lattice L5).</summary>
+        /// <summary>False while <paramref name="research"/>'s pack (lattice L5) or its items from other worlds are not yet delivered.</summary>
         public bool DeliveriesMet(ResearchSO research) =>
-            ResearchDeliveries.IsDone(SaveManager.Instance?.Current, research);
+            ResearchDeliveries.IsDone(SaveManager.Instance?.Current, research) &&
+            ResearchDeliveries.WorldDone(SaveManager.Instance?.Current, research);
 
         /// <summary>"Deliver to the Demon: Lithium 3/20, ..." while the pack is missing, else null.</summary>
-        public string DeliveryText(ResearchSO research) =>
-            ResearchDeliveries.LockText(SaveManager.Instance?.Current, research);
+        public string DeliveryText(ResearchSO research)
+        {
+            var save = SaveManager.Instance?.Current;
+            string world = ResearchDeliveries.WorldLockText(save, research), pack = ResearchDeliveries.LockText(save, research);
+            return world == null ? pack : pack == null ? world : world + "\n" + pack;
+        }
 
         static int ShopLevel(string id) => PersistentUpgradeService.Instance?.GetLevel(id) ?? 0;
 
@@ -259,16 +263,8 @@ namespace MobileIdleBuilder
         /// <summary>True while every lab is running a research: nothing more can start.</summary>
         public bool LabsFull => _active.Count >= LabCount;
 
-        /// <summary>The research running now, lab 1 first.</summary>
-        public IReadOnlyList<ResearchSO> ActiveResearchList
-        {
-            get
-            {
-                var list = new List<ResearchSO>(_active.Count);
-                foreach (var a in _active) list.Add(a.research);
-                return list;
-            }
-        }
+        /// <summary>How many researches are running now.</summary>
+        public int ActiveResearchCount => _active.Count;
 
         /// <summary>True while <paramref name="id"/> is running in a lab.</summary>
         public bool IsActive(string id) => IndexOfActive(id) >= 0;
@@ -302,9 +298,6 @@ namespace MobileIdleBuilder
 
         /// <summary>Seconds left on the research that finishes first (0 if none).</summary>
         public double ActiveRemainingSeconds => RemainingSeconds(ActiveResearchId);
-
-        /// <summary>Crystal cost to skip the research that finishes first (0 if none).</summary>
-        public long ActiveSkipCost => SkipCost(ActiveResearchId);
 
         /// <summary>
         /// Returns true if the player can afford this research and all prerequisites
@@ -618,7 +611,7 @@ namespace MobileIdleBuilder
             {
                 var so = FindResearch(e.id);
                 if (so == null || _unlockedIds.Contains(so.id)) continue;
-                if (!DateTime.TryParse(e.completeUtc, null, DateTimeStyles.RoundtripKind, out var done)) continue;
+                if (!TimeStamps.TryParseUtc(e.completeUtc, out var done)) continue;
                 _active.Add((so, done));
             }
         }
@@ -626,9 +619,28 @@ namespace MobileIdleBuilder
         /// <summary>Completes every research whose timer has elapsed. Safe to call any time.</summary>
         public void ProcessActiveTimer()
         {
+            if (!ClockGuard.IsSettled) return;   // the phone's date may have been changed; server time is on its way
+            ClampActiveTimers(GameClock.UtcNow);
             for (int i = _active.Count - 1; i >= 0; i--)
                 if (i < _active.Count && GameClock.UtcNow >= _active[i].completeUtc)
                     CompleteResearch(_active[i].research);
+        }
+
+        // A timer further ahead than the research lasts: the clock ran ahead when it started and was put right since.
+        // Compared with the full length, because a Research Speed level bought meanwhile does not shorten it.
+        void ClampActiveTimers(DateTime now)
+        {
+            bool changed = false;
+            for (int i = 0; i < _active.Count; i++)
+            {
+                var (research, completeUtc) = _active[i];
+                if (research == null || research.durationSeconds <= 0) continue;
+                var latest = now.AddSeconds(research.durationSeconds);
+                if (completeUtc <= latest.AddSeconds(5)) continue;
+                _active[i] = (research, latest);
+                changed = true;
+            }
+            if (changed && SaveManager.Instance?.Current != null) WriteActive(SaveManager.Instance.Current);
         }
 
         int IndexOfActive(string id)

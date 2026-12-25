@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Unity.Entities;
+using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -36,6 +37,42 @@ namespace MobileIdleBuilder
 
         private Entity _inspectorEntity      = Entity.Null;
         private float  _inspectorRefreshTimer;
+
+        /// <summary>
+        /// Seconds between full rebuilds of the open card (#958 item 5). Was 0.5: on a Galaxy S25+ each rebuild was a
+        /// 3-5 ms frame, and at 30 fps one frame in 15 lands inside the p95. Once a second keeps those frames under 5%;
+        /// the progress bar still moves every frame (UpdateCraftProgressBar) and every tap rebuilds at once.
+        /// </summary>
+        internal const float RefreshSeconds = 1f;
+
+        // Profiler markers so a capture shows which part of a rebuild costs what (Inspector.* in the Profiler).
+        // Only the outermost rebuild is marked: a nested one (a recipe auto-assigned mid-build) would cross the sections.
+        private static readonly ProfilerMarker s_Refresh  = new("Inspector.Refresh");
+        private static readonly ProfilerMarker s_Header   = new("Inspector.Header");
+        private static readonly ProfilerMarker s_Status   = new("Inspector.Status");
+        private static readonly ProfilerMarker s_Values   = new("Inspector.Values");
+        private static readonly ProfilerMarker s_Recipes  = new("Inspector.Recipes");
+        private static readonly ProfilerMarker s_Sections = new("Inspector.Sections");
+        private static readonly ProfilerMarker s_End      = new("Inspector.End");
+        private static readonly ProfilerMarker s_Tabs     = new("Inspector.Tabs");
+        private int             _refreshDepth;
+        private ProfilerMarker? _openSection;
+
+        /// <summary>Ends the open section marker and begins <paramref name="next"/> (outermost rebuild only).</summary>
+        private void Section(ProfilerMarker next)
+        {
+            if (_refreshDepth != 1) return;
+            _openSection?.End();
+            next.Begin();
+            _openSection = next;
+        }
+
+        private void EndSection()
+        {
+            if (_refreshDepth != 1) return;
+            _openSection?.End();
+            _openSection = null;
+        }
         // Live craft-progress bar fill (recreated each rebuild; updated per-frame in Tick).
         private VisualElement _craftProgressFill;
 
@@ -196,9 +233,9 @@ namespace MobileIdleBuilder
             if (_autoRecipeTimer >= 1f) { _autoRecipeTimer = 0f; AssignWaitingLivingRecipes(); }
 
             if (_inspectorEntity == Entity.Null) return;
-            UpdateCraftProgressBar(); // smooth per-frame fill between the 0.5s full rebuilds
+            UpdateCraftProgressBar(); // smooth per-frame fill between the full rebuilds
             _inspectorRefreshTimer += Time.deltaTime;
-            if (_inspectorRefreshTimer < 0.5f) return;
+            if (_inspectorRefreshTimer < RefreshSeconds) return;
             // Hold the rebuild while a finger is down: it replaces every button, so a tap that
             // straddled it was lost (the "finicky" Empty output button). Runs on release instead.
             if (ListTapRouter.GestureInProgress) return;
@@ -247,7 +284,7 @@ namespace MobileIdleBuilder
             if (wasOpen) Hidden?.Invoke();
         }
 
-        // Reuses the inspector's elements across the 0.5s refreshes instead of rebuilding them (#282).
+        // Reuses the inspector's elements across its refreshes (once a second, RefreshSeconds) instead of rebuilding them (#282).
         private readonly ElementReuse _ui = new();
 
         /// <summary>Elements the last refresh had to create (0 when the layout did not change). For tests.</summary>
@@ -261,17 +298,34 @@ namespace MobileIdleBuilder
             if (!_em.Exists(_inspectorEntity)) { HideBuildingInspector(); return; }
 
             // The build below asks _ui for each element; End drops whatever it no longer asked for.
-            _ui.Begin(_inspectorStatic, _inspectorInfo, _inspectorRecipes, _inspectorLoop, _inspectorCrew, _inspectorUpgrades);
-            _craftProgressFill = null; // re-taken below if this building crafts
-            _facts.Clear();
-            try { BuildInspectorContent(); }
-            finally { _ui.End(); }
-            ShowFacts();
-            RefreshTabs();
+            _refreshDepth++;
+            if (_refreshDepth == 1) s_Refresh.Begin();
+            try
+            {
+                _ui.Begin(_inspectorStatic, _inspectorInfo, _inspectorRecipes, _inspectorLoop, _inspectorCrew, _inspectorUpgrades);
+                _craftProgressFill = null; // re-taken below if this building crafts
+                _facts.Clear();
+                try { BuildInspectorContent(); }
+                finally
+                {
+                    Section(s_End);
+                    _ui.End();
+                }
+                Section(s_Tabs);
+                ShowFacts();
+                RefreshTabs();
+            }
+            finally
+            {
+                EndSection();
+                if (_refreshDepth == 1) s_Refresh.End();
+                _refreshDepth--;
+            }
         }
 
         private void BuildInspectorContent()
         {
+            Section(s_Header);
             // Clear any radius visual from a previously-selected generator; re-shown below if this one is a source.
             ClearSelectedPowerVisual();
 
@@ -317,9 +371,10 @@ namespace MobileIdleBuilder
             }
             SetPowerCardCompact(false);
 
+            Section(s_Status);
             // Info: the building's facts as tiles (mockup), then its value lines.
             var facts = _ui.Take<VisualElement>(_inspectorInfo, "facts");
-            facts.AddToClassList("inspector-facts");
+            _ui.Class(facts, "inspector-facts");
             if (buildingCellX >= 0)
                 AddTile(facts, "cell", Loc.Ui("Position"), $"{buildingCellX}, {buildingCellY}", "inspector-fact");
             // Status: up to three tiles under the In -> Out boxes (filled below the buffers).
@@ -374,7 +429,7 @@ namespace MobileIdleBuilder
             }
 
             // Buffers: one line of item chips, IN then OUT, each with a small "empty to inventory" button.
-            // They keep a stable shape across the 0.5s rebuilds: one chip per item the recipe expects (shown
+            // They keep a stable shape across the 1 s rebuilds: one chip per item the recipe expects (shown
             // at x0 when absent) and an always-present Empty button that is merely disabled when there is
             // nothing to empty. Adding/removing chips as items flow in and out moved buttons out from
             // under the finger.
@@ -387,9 +442,9 @@ namespace MobileIdleBuilder
                 if (recipeIn.Length > 0)
                 {
                     var craftLine = _ui.Take<VisualElement>(_inspectorStatic, "craft-line");
-                    craftLine.AddToClassList("inspector-buffers");
+                    _ui.Class(craftLine, "inspector-buffers");
                     var group = _ui.Take<VisualElement>(craftLine, "group");
-                    group.AddToClassList("inspector-buffer-group");
+                    _ui.Class(group, "inspector-buffer-group");
                     _ui.Label(group, "title", Loc.Ui("CRAFT"), "inspector-buffer-label");
                     for (int i = 0; i < recipeIn.Length; i++)
                     {
@@ -416,7 +471,7 @@ namespace MobileIdleBuilder
             if (showIn || showOut)
             {
                 var io = _ui.Take<VisualElement>(_inspectorStatic, "io");
-                io.AddToClassList("inspector-io");
+                _ui.Class(io, "inspector-io");
 
                 if (showIn)
                 {
@@ -441,14 +496,14 @@ namespace MobileIdleBuilder
             if (tiles.Count > 0)
             {
                 var row = _ui.Take<VisualElement>(_inspectorStatic, "tiles");
-                row.AddToClassList("inspector-tiles");
+                _ui.Class(row, "inspector-tiles");
                 foreach (var (key, label, value) in tiles) AddTile(row, key, label, value, "inspector-tile");
             }
 
             if (showIn || showOut)
             {
                 var empties = _ui.Take<VisualElement>(_inspectorStatic, "empties");
-                empties.AddToClassList("inspector-empties");
+                _ui.Class(empties, "inspector-empties");
                 var captured = _inspectorEntity;
                 if (showIn)
                     MakeEmptyButton(empties, "empty-in", Loc.Ui("Empty input"), inHas,
@@ -458,6 +513,7 @@ namespace MobileIdleBuilder
                         () => { if (EmptyOutputToInventory(captured)) _hud?.ShowNotification("📦", EmptiedMessage(input: false)); });
             }
 
+            Section(s_Values);
             if (_em.HasBuffer<RecipeOutputSlot>(_inspectorEntity))
             {
                 var buf = _em.GetBuffer<RecipeOutputSlot>(_inspectorEntity, isReadOnly: true);
@@ -474,7 +530,7 @@ namespace MobileIdleBuilder
                         for (int i = 0; i < buf.Length; i++) outs.Add((buf[i].ItemID, buf[i].Quantity));
                         foreach (var line in CrafterValueLines(outs, buildingData))
                             AddInspectorRow(_inspectorInfo, line);
-                        // Always present so the 0.5 s rebuild keeps its layout.
+                        // Always present so the 1 s rebuild keeps its layout.
                         var (sold, paid) = SurplusSaleLog.Rate(_inspectorEntity, Time.time);
                         if (!_em.HasComponent<LivingBuilding>(_inspectorEntity))
                             AddInspectorRow(_inspectorInfo, SurplusLine(sold, paid, SurplusSale.CurrentFraction()));
@@ -489,6 +545,7 @@ namespace MobileIdleBuilder
             }
 
             // buildingSO fetched above (before the power-source early-out).
+            Section(s_Recipes);
 
             // Field-collector recipe display: show what the underlying field produces.
             // If the field has exactly one drop item (or only one matching recipe), skip the
@@ -575,6 +632,7 @@ namespace MobileIdleBuilder
                     }
                 }
 
+                Section(s_Sections);
                 if (buildingSO.assignableOutputs && !buildingSO.isItemFilter)
                     AddFilterSection(_inspectorEntity);
 
@@ -680,12 +738,12 @@ namespace MobileIdleBuilder
             {
                 var worker = i < onBuilding.Count ? onBuilding[i] : null;
                 var row = _ui.Take<VisualElement>(_inspectorCrew, "crew-slot-" + i);
-                row.AddToClassList("crew-slot");
+                _ui.Class(row, "crew-slot");
                 _ui.Label(row, "name", Loc.Ui("Slot {0}: {1}", i + 1, CrewText.SlotText(worker, crew.Roster)), "recipe-inputs");
                 var btn = _ui.Take<Button>(row, "unassign");
                 string text = worker != null ? Loc.Ui("Unassign") : Loc.Ui("Assign");
                 if (btn.text != text) btn.text = text;
-                btn.AddToClassList("craft-btn");
+                _ui.Class(btn, "craft-btn");
                 btn.SetEnabled(worker != null || candidates > 0);
                 int id = worker != null ? worker.id : -1;
                 if (worker != null)
@@ -703,7 +761,7 @@ namespace MobileIdleBuilder
             var hire = _ui.Take<Button>(_inspectorCrew, "crew-hire");
             string hireText = role == null ? Loc.Ui("Hire into this slot") : Loc.Ui("Hire {0} into this slot", CrewText.RoleName(role).ToLowerInvariant());
             if (hire.text != hireText) hire.text = hireText;
-            hire.AddToClassList("craft-btn");
+            _ui.Class(hire, "craft-btn");
             hire.SetEnabled(why == CrewResult.Ok);
             string hireRole = role;
             ListTapRouter.Register(_inspectorCrew, hire, () =>
@@ -737,7 +795,7 @@ namespace MobileIdleBuilder
             var hire = _ui.Take<Button>(_inspectorCrew, "crew-hire-builder");
             string hireText = CrewText.HireBuilder;
             if (hire.text != hireText) hire.text = hireText;
-            hire.AddToClassList("craft-btn");
+            _ui.Class(hire, "craft-btn");
             hire.SetEnabled(why == CrewResult.Ok);
             ListTapRouter.Register(_inspectorCrew, hire, () =>
             {
@@ -763,10 +821,10 @@ namespace MobileIdleBuilder
                 var t = crew.TruckAt(i);
                 bool waiting = t != null && t.away <= 0f && !string.IsNullOrEmpty(t.item);
                 var row = _ui.Take<VisualElement>(_inspectorCrew, "crew-bay-" + i);
-                row.AddToClassList("upgrade-row");
-                row.AddToClassList("crew-job-row");
+                _ui.Class(row, "upgrade-row");
+                _ui.Class(row, "crew-job-row");
                 var icon = _ui.Take<VisualElement>(row, "icon");
-                icon.AddToClassList("crew-job-icon");
+                _ui.Class(icon, "crew-job-icon");
                 var sprite = waiting ? ItemDatabase.Instance?.Get(CrewItems.EcsId(t.item))?.icon : null;
                 icon.style.backgroundImage = sprite != null ? new StyleBackground(sprite) : new StyleBackground(StyleKeyword.None);
                 icon.style.display = sprite != null ? DisplayStyle.Flex : DisplayStyle.None;
@@ -828,10 +886,10 @@ namespace MobileIdleBuilder
                 {
                     if (d.item == null) continue;
                     var row = _ui.Take<VisualElement>(_inspectorCrew, "crew-lab-" + r.id + "-" + d.item.itemId);
-                    row.AddToClassList("upgrade-row");
-                    row.AddToClassList("crew-job-row");
+                    _ui.Class(row, "upgrade-row");
+                    _ui.Class(row, "crew-job-row");
                     var icon = _ui.Take<VisualElement>(row, "icon");
-                    icon.AddToClassList("crew-job-icon");
+                    _ui.Class(icon, "crew-job-icon");
                     var sprite = d.item.icon;
                     icon.style.backgroundImage = sprite != null ? new StyleBackground(sprite) : new StyleBackground(StyleKeyword.None);
                     icon.style.display = sprite != null ? DisplayStyle.Flex : DisplayStyle.None;
@@ -844,15 +902,15 @@ namespace MobileIdleBuilder
             var current = crew.LabMode;
             AddInspectorRow(_inspectorCrew, Loc.Ui("Bring goods:"));
             var seg = _ui.Take<VisualElement>(_inspectorCrew, "crew-lab-mode");
-            seg.AddToClassList("crew-priority");
+            _ui.Class(seg, "crew-priority");
             foreach (var m in new[] { CrewLabMode.Auto, CrewLabMode.Now, CrewLabMode.Hold })
             {
                 var btn = _ui.Take<Button>(seg, "crew-lab-mode-" + m.ToString().ToLowerInvariant());
                 string text = CrewLab.ModeName(m);
                 if (btn.text != text) btn.text = text;
-                btn.AddToClassList("craft-btn");
-                btn.AddToClassList("crew-priority__btn");
-                btn.EnableInClassList("crew-priority__btn--on", m == current);
+                _ui.Class(btn, "craft-btn");
+                _ui.Class(btn, "crew-priority__btn");
+                _ui.Class(btn, "crew-priority__btn--on", m == current);
                 var pick = m;
                 ListTapRouter.Register(_inspectorCrew, btn, () =>
                 {
@@ -880,11 +938,11 @@ namespace MobileIdleBuilder
             foreach (var kv in stock)
             {
                 var row = _ui.Take<VisualElement>(_inspectorCrew, "crew-pile-" + kv.Key);
-                row.AddToClassList("upgrade-row");
-                row.AddToClassList("crew-job-row");
+                _ui.Class(row, "upgrade-row");
+                _ui.Class(row, "crew-job-row");
                 var sprite = ItemDatabase.Instance?.Get(kv.Key)?.icon;
                 var icon = _ui.Take<VisualElement>(row, "icon");
-                icon.AddToClassList("crew-job-icon");
+                _ui.Class(icon, "crew-job-icon");
                 icon.style.backgroundImage = sprite != null ? new StyleBackground(sprite) : new StyleBackground(StyleKeyword.None);
                 icon.style.display = sprite != null ? DisplayStyle.Flex : DisplayStyle.None;
                 _ui.Label(row, "text", Loc.Ui("{0} x{1}", ItemDatabase.Instance?.Get(kv.Key)?.DisplayName ?? CrewItems.Name(kv.Key), kv.Value), "crew-job-text");
@@ -901,15 +959,15 @@ namespace MobileIdleBuilder
             var current = crew.GetPriority(posKey);
             AddInspectorRow(_inspectorCrew, Loc.Ui("Hauling priority:"));
             var seg = _ui.Take<VisualElement>(_inspectorCrew, "crew-priority");
-            seg.AddToClassList("crew-priority");
+            _ui.Class(seg, "crew-priority");
             foreach (var p in new[] { CrewPriority.High, CrewPriority.Normal, CrewPriority.Off })
             {
                 var btn = _ui.Take<Button>(seg, "crew-priority-" + p.ToString().ToLowerInvariant());
                 string text = CrewPriorities.Label(p);
                 if (btn.text != text) btn.text = text;
-                btn.AddToClassList("craft-btn");
-                btn.AddToClassList("crew-priority__btn");
-                btn.EnableInClassList("crew-priority__btn--on", p == current);
+                _ui.Class(btn, "craft-btn");
+                _ui.Class(btn, "crew-priority__btn");
+                _ui.Class(btn, "crew-priority__btn--on", p == current);
                 var pick = p;
                 ListTapRouter.Register(_inspectorCrew, btn, () =>
                 {
@@ -1090,13 +1148,13 @@ namespace MobileIdleBuilder
             bool canUpgrade = !isMaxed && !locked && nextDesc != null;
 
             var row = _ui.Take<VisualElement>(_inspectorUpgrades, "upgrade-row");
-            row.AddToClassList("upgrade-row");
-            row.AddToClassList("inspector-card");
-            row.AddToClassList("inspector-upgrade-card");
-            if (isMaxed) row.AddToClassList("upgrade-row--maxed");
+            _ui.Class(row, "upgrade-row");
+            _ui.Class(row, "inspector-card");
+            _ui.Class(row, "inspector-upgrade-card");
+            if (isMaxed) _ui.Class(row, "upgrade-row--maxed");
 
             var header = _ui.Take<VisualElement>(row, "header");
-            header.AddToClassList("upgrade-row-header");
+            _ui.Class(header, "upgrade-row-header");
             _ui.Label(header, "name", title, "upgrade-row-name");
             _ui.Label(header, "level", isMaxed ? Loc.Ui("Level {0} · MAX", currentLevel) : Loc.Ui("Level {0} → {1}", currentLevel, currentLevel + 1),
                       "upgrade-row-level");
@@ -1107,17 +1165,17 @@ namespace MobileIdleBuilder
             bool canAfford = canUpgrade && GetBaseCurrency() >= CostIn(nextCost);
 
             var footer = _ui.Take<VisualElement>(row, "footer");
-            footer.AddToClassList("upgrade-row-footer");
+            _ui.Class(footer, "upgrade-row-footer");
 
             var btn = _ui.Take<Button>(footer, "buy");
             // The button is the price (mockup); red when it can't be afforded yet.
             string btnText = canUpgrade ? CostText(nextCost) : locked ? Loc.Ui("Locked") : Loc.Ui("Maxed");
             if (btn.text != btnText) btn.text = btnText;
-            btn.AddToClassList("craft-btn");
-            btn.EnableInClassList("inspector-upgrade-card__buy--short", canUpgrade && !canAfford);
+            _ui.Class(btn, "craft-btn");
+            _ui.Class(btn, "inspector-upgrade-card__buy--short", canUpgrade && !canAfford);
             btn.SetEnabled(canAfford);
             // Routed from the scroll: on touch the ScrollView swallows a Button's own Clickable, and the
-            // 0.5s rebuild would drop a press held across it. See ListTapRouter.
+            // 1 s rebuild would drop a press held across it. See ListTapRouter.
             ListTapRouter.Register(_inspectorUpgrades, btn, onBuy);
         }
 
@@ -1394,7 +1452,7 @@ namespace MobileIdleBuilder
         private VisualElement RecipeGrid()
         {
             var grid = _ui.Take<VisualElement>(_inspectorRecipes, "recipe-grid");
-            grid.AddToClassList("recipe-grid");
+            _ui.Class(grid, "recipe-grid");
             return grid;
         }
 
@@ -1408,7 +1466,7 @@ namespace MobileIdleBuilder
             for (int i = 0; i < fillers; i++)
             {
                 var f = _ui.Take<VisualElement>(grid, "filler");
-                f.AddToClassList("recipe-grid__filler");
+                _ui.Class(f, "recipe-grid__filler");
                 f.pickingMode = PickingMode.Ignore;
             }
         }
@@ -1443,12 +1501,12 @@ namespace MobileIdleBuilder
                           : withMethodLine ? RecipeText.MethodLine(r)
                           : RecipeText.InputsFormula(r);
             var btn = _ui.Take<Button>(parent, "recipe-card");
-            btn.AddToClassList("craft-btn");
-            btn.AddToClassList("inspector-card");
-            btn.AddToClassList("inspector-recipe-card");
+            _ui.Class(btn, "craft-btn");
+            _ui.Class(btn, "inspector-card");
+            _ui.Class(btn, "inspector-recipe-card");
             bool set = _em.HasComponent<RecipeProcessData>(_inspectorEntity)
                        && _em.GetComponentData<RecipeProcessData>(_inspectorEntity).RecipeID == r.recipeId;
-            btn.EnableInClassList("inspector-recipe-card--set", set);
+            _ui.Class(btn, "inspector-recipe-card--set", set);
             if (btn.text != "") btn.text = "";
             _ui.Own(btn);   // drops an icon left from a recipe that had one
             ItemIcon(btn, r.outputItem?.icon)?.AddToClassList("inspector-recipe-card__icon");
@@ -1464,7 +1522,7 @@ namespace MobileIdleBuilder
         {
             if (icon == null) return null;
             var el = _ui.Take<VisualElement>(parent, "icon");
-            el.AddToClassList("item-icon");
+            _ui.Class(el, "item-icon");
             el.style.backgroundImage = new StyleBackground(icon);
             return el;
         }
@@ -1497,16 +1555,16 @@ namespace MobileIdleBuilder
             if (modes.Count > 1)
             {
                 var row = _ui.Take<VisualElement>(_inspectorRecipes, "mode-row");
-                row.AddToClassList("filter-row");
+                _ui.Class(row, "filter-row");
                 foreach (int m in modes)
                 {
                     int captured = m;
                     string label = so.recipeModeLabels != null && m < so.recipeModeLabels.Length ? Loc.Data(so.recipeModeLabels[m]) : Loc.Ui("Mode {0}", m + 1);
                     var btn = _ui.Take<Button>(row, "mode");
                     if (btn.text != label) btn.text = label;
-                    btn.AddToClassList("filter-side-btn");
-                    btn.AddToClassList("recipe-mode-btn");
-                    btn.EnableInClassList("filter-side-btn--on", m == mode);
+                    _ui.Class(btn, "filter-side-btn");
+                    _ui.Class(btn, "recipe-mode-btn");
+                    _ui.Class(btn, "filter-side-btn--on", m == mode);
                     ListTapRouter.Register(_inspectorRecipes, btn, () =>
                     {
                         _recipeMode[entity] = captured;
@@ -1587,7 +1645,7 @@ namespace MobileIdleBuilder
         private void AddSideBoxRow(Entity entity, int side, int item, int more, List<int> suggested)
         {
             var row = _ui.Take<VisualElement>(_inspectorLoop, "side-box-row");
-            row.AddToClassList("side-box-row");
+            _ui.Class(row, "side-box-row");
             string sideName = BeltSplitCard.SideNames[side & 3];
             string text = SideArrows[side & 3] + " " + sideName + ": "
                         + (item == PortFilterRules.Everything ? Loc.Ui("Anything") : ItemName(item))
@@ -1595,9 +1653,9 @@ namespace MobileIdleBuilder
             _ui.Label(row, "name", text, "side-box-row__name");
 
             var box = _ui.Take<Button>(row, "box");
-            box.AddToClassList("side-box");
+            _ui.Class(box, "side-box");
             bool set = item != PortFilterRules.Everything;
-            box.EnableInClassList("side-box--set", set);
+            _ui.Class(box, "side-box--set", set);
             var icon = set ? ItemDatabase.Instance?.Get(item)?.icon : null;
             box.style.backgroundImage = icon != null ? new StyleBackground(icon) : new StyleBackground(StyleKeyword.None);
             string label = icon != null ? "" : SideBoxText.BoxLabel(set ? item : 0);
@@ -1715,8 +1773,8 @@ namespace MobileIdleBuilder
                 var btn = _ui.Take<Button>(_inspectorLoop, "use-cycle");
                 string text = Loc.Ui("Use {0}", c.DisplayName);
                 if (btn.text != text) btn.text = text;
-                btn.AddToClassList("craft-btn");
-                btn.AddToClassList("inspector-card");
+                _ui.Class(btn, "craft-btn");
+                _ui.Class(btn, "inspector-card");
                 ListTapRouter.Register(_inspectorLoop, btn, () =>
                 {
                     if (!_ecsReady || !_em.Exists(entity) || !_em.HasBuffer<StorageTarget>(entity)) return;
@@ -1743,7 +1801,7 @@ namespace MobileIdleBuilder
         {
             int count = StorageRules.CountOf(targets, itemId);
             var row = _ui.Take<VisualElement>(_inspectorLoop, "storage-row");
-            row.AddToClassList("filter-row");
+            _ui.Class(row, "filter-row");
             ItemIcon(row, itemId >= 0 ? ItemDatabase.Instance?.Get(itemId)?.icon : null);
             _ui.Label(row, "name", StorageRules.KeyName(itemId), "filter-row__name");
             foreach (int delta in new[] { -1, 0, 1 })
@@ -1752,8 +1810,8 @@ namespace MobileIdleBuilder
                 var btn = _ui.Take<Button>(row, "step");
                 string text = delta < 0 ? "-" : delta > 0 ? "+" : count.ToString();
                 if (btn.text != text) btn.text = text;
-                btn.AddToClassList("filter-side-btn");
-                btn.EnableInClassList("filter-side-btn--on", delta == 0 && count > 0);
+                _ui.Class(btn, "filter-side-btn");
+                _ui.Class(btn, "filter-side-btn--on", delta == 0 && count > 0);
                 if (delta == 0) continue;
                 ListTapRouter.Register(_inspectorLoop, btn, () =>
                 {
@@ -1816,16 +1874,16 @@ namespace MobileIdleBuilder
                     : Loc.Ui("Each craft uses {0:0.#} ATP", living.AtpPerCraft * (1f - living.AtpSaving)));
 
             var row = _ui.Take<VisualElement>(_inspectorStatic, "spare-row");
-            row.AddToClassList("filter-row");
+            _ui.Class(row, "filter-row");
             _ui.Label(row, "name", Loc.Ui("Spare items"), "filter-row__name");
             foreach (bool keep in new[] { false, true })
             {
                 var btn = _ui.Take<Button>(row, "spare");
                 string text = keep ? Loc.Ui("Keep") : Loc.Ui("Sell");
                 if (btn.text != text) btn.text = text;
-                btn.AddToClassList("filter-side-btn");
-                btn.AddToClassList("recipe-mode-btn");
-                btn.EnableInClassList("filter-side-btn--on", keep == (living.Keep != 0));
+                _ui.Class(btn, "filter-side-btn");
+                _ui.Class(btn, "recipe-mode-btn");
+                _ui.Class(btn, "filter-side-btn--on", keep == (living.Keep != 0));
                 ListTapRouter.Register(_inspectorStatic, btn, () =>
                 {
                     if (!_ecsReady || !_em.Exists(entity) || !_em.HasComponent<LivingBuilding>(entity)) return;
@@ -1855,7 +1913,7 @@ namespace MobileIdleBuilder
 
             AddInspectorRow(_inspectorStatic, Loc.Ui("—— Stream stacks ——"));
             var row = _ui.Take<VisualElement>(_inspectorStatic, "stack-row");
-            row.AddToClassList("filter-row");
+            _ui.Class(row, "filter-row");
             _ui.Label(row, "name", Loc.Ui("Items per stack"), "filter-row__name");
             for (int size = 1; size <= max; size++)
             {
@@ -1863,8 +1921,8 @@ namespace MobileIdleBuilder
                 var btn = _ui.Take<Button>(row, "stack");
                 string text = size.ToString();
                 if (btn.text != text) btn.text = text;
-                btn.AddToClassList("filter-side-btn");
-                btn.EnableInClassList("filter-side-btn--on", size == current);
+                _ui.Class(btn, "filter-side-btn");
+                _ui.Class(btn, "filter-side-btn--on", size == current);
                 StyleStackButton(btn, size, size == current);
                 ListTapRouter.Register(_inspectorStatic, btn, () =>
                 {
@@ -1916,18 +1974,18 @@ namespace MobileIdleBuilder
             bool canAfford = GetBaseCurrency() >= CostIn(fee);
 
             var row = _ui.Take<VisualElement>(_inspectorUpgrades, "merge-row");
-            row.AddToClassList("upgrade-row");
+            _ui.Class(row, "upgrade-row");
             _ui.Label(row, "name", Loc.Ui("Nucleon Harvester"), "upgrade-row-name");
             _ui.Label(row, "desc", Loc.Ui("Merge with the neighbouring Harvester into one Nucleon Harvester. " +
                                    "It makes protons or neutrons straight from the fields, no Combiner needed."), "upgrade-row-desc");
 
             var footer = _ui.Take<VisualElement>(row, "footer");
-            footer.AddToClassList("upgrade-row-footer");
+            _ui.Class(footer, "upgrade-row-footer");
             var costLabel = _ui.Label(footer, "cost", CostText(fee), "upgrade-row-cost");
-            if (!canAfford) costLabel.AddToClassList("upgrade-row-cost--unaffordable");
+            if (!canAfford) _ui.Class(costLabel, "upgrade-row-cost--unaffordable");
             var btn = _ui.Take<Button>(footer, "merge");
             if (btn.text != Loc.Ui("Merge")) btn.text = Loc.Ui("Merge");
-            btn.AddToClassList("craft-btn");
+            _ui.Class(btn, "craft-btn");
             btn.SetEnabled(canAfford);
             ListTapRouter.Register(_inspectorUpgrades, btn,
                 () => MergeIntoNucleonHarvester(entity, partner, so, nucleon, fee, listFee));
@@ -2089,7 +2147,7 @@ namespace MobileIdleBuilder
 
         /// <summary>
         /// The inspector's value rows for a crafter: price each, value per craft, value per second. Always three
-        /// rows so the 0.5s rebuild keeps its layout.
+        /// rows so the 1 s rebuild keeps its layout.
         /// </summary>
         internal static string[] ValueLines(float price, double perCraft, float outMult, double perSecond, bool noPower,
                                             int stars = 0)
@@ -2316,9 +2374,23 @@ namespace MobileIdleBuilder
 
             var fill = _ui.Take<VisualElement>(bar, "fill");
             fill.style.height          = Length.Percent(100);
+            fill.style.width           = Length.Percent(100);
+            fill.style.transformOrigin = new TransformOrigin(Length.Percent(0), Length.Percent(50));
             fill.style.backgroundColor = color;
-            fill.style.width           = Length.Percent(fraction * 100f);
+            SetFill(fill, fraction);
             return fill;
+        }
+
+        /// <summary>
+        /// Shows a fill's fraction by scaling it from its left edge. A width percent forced a layout pass on every frame the bar
+        /// moved (#958 item 5); scale is a transform, so it skips layout. Skips the write when the bar would not visibly change.
+        /// </summary>
+        internal static void SetFill(VisualElement fill, float fraction)
+        {
+            float f = Mathf.Clamp01(fraction);
+            var now = fill.style.scale.value.value;
+            if (fill.style.scale.keyword == StyleKeyword.Undefined && Mathf.Abs(now.x - f) < 0.001f && Mathf.Approximately(now.y, 1f)) return;
+            fill.style.scale = new Scale(new Vector2(f, 1f));
         }
 
         private void UpdateCraftProgressBar()
@@ -2331,7 +2403,7 @@ namespace MobileIdleBuilder
             else if (_em.HasComponent<RecipeProcessData>(_inspectorEntity))
                 fraction = CraftFraction(_em.GetComponentData<RecipeProcessData>(_inspectorEntity));
             else return;
-            _craftProgressFill.style.width = Length.Percent(fraction * 100f);
+            SetFill(_craftProgressFill, fraction);
         }
 
         // ── Empty buffer into player inventory ────────────────────────────────
@@ -2358,8 +2430,8 @@ namespace MobileIdleBuilder
         private void AddTile(VisualElement parent, string key, string label, string value, string cls)
         {
             var tile = _ui.Take<VisualElement>(parent, key);
-            tile.AddToClassList("inspector-tile-base");
-            tile.AddToClassList(cls);
+            _ui.Class(tile, "inspector-tile-base");
+            _ui.Class(tile, cls);
             _ui.Label(tile, "k", label, "inspector-tile__label");
             _ui.Label(tile, "v", value, "inspector-tile__value");
         }
@@ -2368,21 +2440,21 @@ namespace MobileIdleBuilder
         private void MakeIoBox(VisualElement parent, string key, string label, List<(int itemId, int quantity)> rows)
         {
             var box = _ui.Take<VisualElement>(parent, key);
-            box.AddToClassList("inspector-io__box");
+            _ui.Class(box, "inspector-io__box");
             _ui.Label(box, "title", label, "inspector-io__title");
             foreach (var (itemId, quantity) in rows)
             {
                 var row = _ui.Take<VisualElement>(box, "row");
                 row.pickingMode = PickingMode.Ignore;
-                row.AddToClassList("inspector-io__row");
-                row.EnableInClassList("inspector-io__row--empty", quantity <= 0);
+                _ui.Class(row, "inspector-io__row");
+                _ui.Class(row, "inspector-io__row--empty", quantity <= 0);
                 _ui.Own(row);
                 var icon = ItemDatabase.Instance?.Get(itemId)?.icon;
                 if (icon != null)
                 {
                     var img = _ui.Take<VisualElement>(row, "icon");
                     img.pickingMode = PickingMode.Ignore;
-                    img.AddToClassList("inspector-chip__icon");
+                    _ui.Class(img, "inspector-chip__icon");
                     img.style.backgroundImage = new StyleBackground(icon);
                 }
                 _ui.Label(row, "name", ItemName(itemId), "inspector-io__name").pickingMode = PickingMode.Ignore;
@@ -2394,7 +2466,7 @@ namespace MobileIdleBuilder
         private void MakeEmptyButton(VisualElement parent, string key, string text, bool enabled, System.Action onEmpty)
         {
             var btn = _ui.Take<Button>(parent, key);
-            btn.AddToClassList("inspector-empty-btn");
+            _ui.Class(btn, "inspector-empty-btn");
             if (btn.text != text) btn.text = text;
             btn.SetEnabled(enabled);
             // Routed from the pane (a ScrollView): on touch it swallows a Button's own Clickable. See ListTapRouter.
@@ -2409,15 +2481,15 @@ namespace MobileIdleBuilder
         {
             var chip = _ui.Take<VisualElement>(parent, "chip");
             chip.pickingMode = PickingMode.Ignore;
-            chip.AddToClassList("inspector-chip");
-            if (quantity <= 0) chip.AddToClassList("inspector-chip--empty");
+            _ui.Class(chip, "inspector-chip");
+            if (quantity <= 0) _ui.Class(chip, "inspector-chip--empty");
 
             var icon = ItemDatabase.Instance?.Get(itemId)?.icon;
             if (icon != null)
             {
                 var img = _ui.Take<VisualElement>(chip, "icon");
                 img.pickingMode = PickingMode.Ignore;
-                img.AddToClassList("inspector-chip__icon");
+                _ui.Class(img, "inspector-chip__icon");
                 img.style.backgroundImage = new StyleBackground(icon);
             }
             else
@@ -2461,13 +2533,13 @@ namespace MobileIdleBuilder
             {
                 var captured = tab;
                 var btn = new Button(() => PickTab(captured)) { name = "inspector-tab-" + tab.ToString().ToLowerInvariant() };
-                btn.AddToClassList("inspector-tab");
-                btn.EnableInClassList("inspector-tab--selected", tab == shown);
+                _ui.Class(btn, "inspector-tab");
+                _ui.Class(btn, "inspector-tab--selected", tab == shown);
                 var icon = new GlyphIcon(InspectorTabs.Icon(tab));
-                icon.AddToClassList("inspector-tab__icon");
+                _ui.Class(icon, "inspector-tab__icon");
                 btn.Add(icon);
                 var label = new Label(InspectorTabs.Label(tab, _tabStorage)) { pickingMode = PickingMode.Ignore };
-                label.AddToClassList("inspector-tab__label");
+                _ui.Class(label, "inspector-tab__label");
                 btn.Add(label);
                 _inspectorTabBar.Add(btn);
             }

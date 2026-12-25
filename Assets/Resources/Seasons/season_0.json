@@ -1,0 +1,710 @@
+{
+  "id": "season_0",
+  "name": "Season 0: First Light",
+  "startUtc": "2026-12-21",
+  "days": 14,
+  "tierPoints": 100,
+  "tiers": [
+    {
+      "tier": 1,
+      "free": {
+        "crystals": 25,
+        "entropyMinutes": 0,
+        "prestigeCurrency": 0
+      },
+      "premium": {
+        "crystals": 0,
+        "entropyMinutes": 0,
+        "prestigeCurrency": 0
+      }
+    },
+    {
+      "tier": 2,
+      "free": {
+        "crystals": 0,
+        "entropyMinutes": 30,
+        "prestigeCurrency": 0
+      },
+      "premium": {
+        "crystals": 0,
+        "entropyMinutes": 0,
+        "prestigeCurrency": 0
+      }
+    },
+    {
+      "tier": 3,
+      "free": {
+        "crystals": 0,
+        "entropyMinutes": 0,
+        "prestigeCurrency": 10
+      },
+      "premium": {
+        "crystals": 0,
+        "entropyMinutes": 0,
+        "prestigeCurrency": 0
+      }
+    },
+    {
+      "tier": 4,
+      "free": {
+        "crystals": 50,
+        "entropyMinutes": 0,
+        "prestigeCurrency": 0
+      },
+      "premium": {
+        "crystals": 0,
+        "entropyMinutes": 0,
+        "prestigeCurrency": 0
+      }
+    },
+    {
+      "tier": 5,
+      "free": {
+        "crystals": 0,
+        "entropyMinutes": 60,
+        "prestigeCurrency": 0
+      },
+      "premium": {
+        "crystals": 0,
+        "entropyMinutes": 0,
+        "prestigeCurrency": 0
+      }
+    },
+    {
+      "tier": 6,
+      "free": {
+        "crystals": 0,
+        "entropyMinutes": 0,
+        "prestigeCurrency": 15
+      },
+      "premium": {
+        "crystals": 0,
+        "entropyMinutes": 0,
+        "prestigeCurrency": 0
+      }
+    },
+    {
+      "tier": 7,
+      "free": {
+        "crystals": 50,
+        "entropyMinutes": 0,
+        "prestigeCurrency": 0
+      },
+      "premium": {
+        "crystals": 0,
+        "entropyMinutes": 0,
+        "prestigeCurrency": 0
+      }
+    },
+    {
+      "tier": 8,
+      "free": {
+        "crystals": 0,
+        "entropyMinutes": 120,
+        "prestigeCurrency": 0
+      },
+      "premium": {
+        "crystals": 0,
+        "entropyMinutes": 0,
+        "prestigeCurrency": 0
+      }
+    },
+    {
+      "tier": 9,
+      "free": {
+        "crystals": 0,
+        "entropyMinutes": 0,
+        "prestigeCurrency": 20
+      },
+      "premium": {
+        "crystals": 0,
+        "entropyMinutes": 0,
+        "prestigeCurrency": 0
+      }
+    },
+    {
+      "tier": 10,
+      "free": {
+        "crystals": 75,
+        "entropyMinutes": 0,
+        "prestigeCurrency": 0
+      },
+      "premium": {
+        "crystals": 0,
+        "entropyMinutes": 0,
+        "prestigeCurrency": 0
+      }
+    },
+    {
+      "tier": 11,
+      "free": {
+        "crystals": 0,
+        "entropyMinutes": 120,
+        "prestigeCurrency": 0
+      },
+      "premium": {
+        "crystals": 0,
+        "entropyMinutes": 0,
+        "prestigeCurrency": 0
+      }
+    },
+    {
+      "tier": 12,
+      "free": {
+        "crystals": 0,
+        "entropyMinutes": 0,
+        "prestigeCurrency": 25
+      },
+      "premium": {
+        "crystals": 0,
+        "entropyMinutes": 0,
+        "prestigeCurrency": 0
+      }
+    },
+    {
+      "tier": 13,
+      "free": {
+        "crystals": 75,
+        "entropyMinutes": 0,
+        "prestigeCurrency": 0
+      },
+      "premium": {
+        "crystals": 0,
+        "entropyMinutes": 0,
+        "prestigeCurrency": 0
+      }
+    },
+    {
+      "tier": 14,
+      "free": {
+        "crystals": 0,
+        "entropyMinutes": 180,
+        "prestigeCurrency": 0
+      },
+      "premium": {
+        "crystals": 0,
+        "entropyMinutes": 0,
+        "prestigeCurrency": 0
+      }
+    },
+    {
+      "tier": 15,
+      "free": {
+        "crystals": 0,
+        "entropyMinutes": 0,
+        "prestigeCurrency": 30
+      },
+      "premium": {
+        "crystals": 0,
+        "entropyMinutes": 0,
+        "prestigeCurrency": 0
+      }
+    },
+    {
+      "tier": 16,
+      "free": {
+        "crystals": 100,
+        "entropyMinutes": 0,
+        "prestigeCurrency": 0
+      },
+      "premium": {
+        "crystals": 0,
+        "entropyMinutes": 0,
+        "prestigeCurrency": 0
+      }
+    },
+    {
+      "tier": 17,
+      "free": {
+        "crystals": 0,
+        "entropyMinutes": 240,
+        "prestigeCurrency": 0
+      },
+      "premium": {
+        "crystals": 0,
+        "entropyMinutes": 0,
+        "prestigeCurrency": 0
+      }
+    },
+    {
+      "tier": 18,
+      "free": {
+        "crystals": 0,
+        "entropyMinutes": 0,
+        "prestigeCurrency": 40
+      },
+      "premium": {
+        "crystals": 0,
+        "entropyMinutes": 0,
+        "prestigeCurrency": 0
+      }
+    },
+    {
+      "tier": 19,
+      "free": {
+        "crystals": 100,
+        "entropyMinutes": 0,
+        "prestigeCurrency": 0
+      },
+      "premium": {
+        "crystals": 0,
+        "entropyMinutes": 0,
+        "prestigeCurrency": 0
+      }
+    },
+    {
+      "tier": 20,
+      "free": {
+        "crystals": 150,
+        "entropyMinutes": 480,
+        "prestigeCurrency": 50
+      },
+      "premium": {
+        "crystals": 0,
+        "entropyMinutes": 0,
+        "prestigeCurrency": 0
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "w1_craft",
+      "trigger": "DeliverItem",
+      "target": "",
+      "week": 1,
+      "text": "Deliver {0} items",
+      "stages": [
+        10000,
+        40000,
+        100000
+      ],
+      "points": [
+        20,
+        40,
+        60
+      ],
+      "bands": [
+        {
+          "band": 1,
+          "stages": [
+            30000,
+            120000,
+            300000
+          ]
+        },
+        {
+          "band": 2,
+          "stages": [
+            50000,
+            200000,
+            450000
+          ]
+        },
+        {
+          "band": 3,
+          "stages": [
+            100000,
+            350000,
+            750000
+          ]
+        },
+        {
+          "band": 4,
+          "stages": [
+            100000,
+            400000,
+            950000
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w1_place",
+      "trigger": "PlaceBuilding",
+      "target": "",
+      "week": 1,
+      "text": "Place {0} buildings",
+      "stages": [
+        10,
+        30,
+        75
+      ],
+      "points": [
+        20,
+        40,
+        60
+      ]
+    },
+    {
+      "id": "w1_research",
+      "trigger": "CompleteResearch",
+      "target": "",
+      "week": 1,
+      "text": "Finish {0} research",
+      "stages": [
+        2,
+        5,
+        10
+      ],
+      "points": [
+        20,
+        40,
+        60
+      ]
+    },
+    {
+      "id": "w1_prestige",
+      "trigger": "Prestige",
+      "target": "",
+      "week": 1,
+      "text": "Prestige {0} times",
+      "stages": [
+        1,
+        2,
+        3
+      ],
+      "points": [
+        20,
+        40,
+        60
+      ]
+    },
+    {
+      "id": "w1_login",
+      "trigger": "Login",
+      "target": "",
+      "week": 1,
+      "text": "Play on {0} days",
+      "stages": [
+        2,
+        4,
+        6
+      ],
+      "points": [
+        20,
+        40,
+        60
+      ]
+    },
+    {
+      "id": "w2_craft",
+      "trigger": "DeliverItem",
+      "target": "",
+      "week": 2,
+      "text": "Deliver {0} items",
+      "stages": [
+        40000,
+        120000,
+        350000
+      ],
+      "points": [
+        20,
+        40,
+        60
+      ],
+      "bands": [
+        {
+          "band": 1,
+          "stages": [
+            50000,
+            200000,
+            450000
+          ]
+        },
+        {
+          "band": 2,
+          "stages": [
+            50000,
+            200000,
+            500000
+          ]
+        },
+        {
+          "band": 3,
+          "stages": [
+            100000,
+            350000,
+            850000
+          ]
+        },
+        {
+          "band": 4,
+          "stages": [
+            100000,
+            400000,
+            950000
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w2_place",
+      "trigger": "PlaceBuilding",
+      "target": "",
+      "week": 2,
+      "text": "Place {0} buildings",
+      "stages": [
+        15,
+        40,
+        100
+      ],
+      "points": [
+        20,
+        40,
+        60
+      ]
+    },
+    {
+      "id": "w2_research",
+      "trigger": "CompleteResearch",
+      "target": "",
+      "week": 2,
+      "text": "Finish {0} research",
+      "stages": [
+        3,
+        7,
+        12
+      ],
+      "points": [
+        20,
+        40,
+        60
+      ]
+    },
+    {
+      "id": "w2_prestige",
+      "trigger": "Prestige",
+      "target": "",
+      "week": 2,
+      "text": "Prestige {0} times",
+      "stages": [
+        1,
+        3,
+        5
+      ],
+      "points": [
+        20,
+        40,
+        60
+      ]
+    },
+    {
+      "id": "w2_login",
+      "trigger": "Login",
+      "target": "",
+      "week": 2,
+      "text": "Play on {0} days",
+      "stages": [
+        2,
+        4,
+        6
+      ],
+      "points": [
+        20,
+        40,
+        60
+      ]
+    },
+    {
+      "id": "s_craft",
+      "trigger": "DeliverItem",
+      "target": "",
+      "week": 0,
+      "text": "Deliver {0} items this season",
+      "stages": [
+        75000,
+        225000,
+        450000
+      ],
+      "points": [
+        25,
+        50,
+        100
+      ],
+      "bands": [
+        {
+          "band": 1,
+          "stages": [
+            100000,
+            400000,
+            750000
+          ]
+        },
+        {
+          "band": 2,
+          "stages": [
+            150000,
+            500000,
+            950000
+          ]
+        },
+        {
+          "band": 3,
+          "stages": [
+            250000,
+            900000,
+            1600000
+          ]
+        },
+        {
+          "band": 4,
+          "stages": [
+            300000,
+            1000000,
+            1900000
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s_prestige",
+      "trigger": "Prestige",
+      "target": "",
+      "week": 0,
+      "text": "Prestige {0} times this season",
+      "stages": [
+        2,
+        5,
+        10
+      ],
+      "points": [
+        25,
+        50,
+        100
+      ]
+    }
+  ],
+  "daily": [
+    {
+      "id": "craft_day_s",
+      "trigger": "DeliverItem",
+      "target": "",
+      "week": 0,
+      "text": "Deliver {0} items today",
+      "stages": [
+        750
+      ],
+      "points": [
+        25
+      ],
+      "bands": [
+        {
+          "band": 1,
+          "stages": [
+            5000
+          ]
+        },
+        {
+          "band": 2,
+          "stages": [
+            10000
+          ]
+        },
+        {
+          "band": 3,
+          "stages": [
+            15000
+          ]
+        },
+        {
+          "band": 4,
+          "stages": [
+            20000
+          ]
+        }
+      ]
+    },
+    {
+      "id": "place_5",
+      "trigger": "PlaceBuilding",
+      "target": "",
+      "week": 0,
+      "text": "Place {0} buildings today",
+      "stages": [
+        5
+      ],
+      "points": [
+        25
+      ]
+    },
+    {
+      "id": "research_1",
+      "trigger": "CompleteResearch",
+      "target": "",
+      "week": 0,
+      "text": "Finish {0} research today",
+      "stages": [
+        1
+      ],
+      "points": [
+        25
+      ]
+    },
+    {
+      "id": "craft_day_l",
+      "trigger": "DeliverItem",
+      "target": "",
+      "week": 0,
+      "text": "Deliver {0} items today",
+      "stages": [
+        2500
+      ],
+      "points": [
+        25
+      ],
+      "bands": [
+        {
+          "band": 1,
+          "stages": [
+            15000
+          ]
+        },
+        {
+          "band": 2,
+          "stages": [
+            30000
+          ]
+        },
+        {
+          "band": 3,
+          "stages": [
+            50000
+          ]
+        },
+        {
+          "band": 4,
+          "stages": [
+            60000
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prestige_1",
+      "trigger": "Prestige",
+      "target": "",
+      "week": 0,
+      "text": "Prestige {0} time today",
+      "stages": [
+        1
+      ],
+      "points": [
+        25
+      ]
+    },
+    {
+      "id": "place_15",
+      "trigger": "PlaceBuilding",
+      "target": "",
+      "week": 0,
+      "text": "Place {0} buildings today",
+      "stages": [
+        15
+      ],
+      "points": [
+        25
+      ]
+    }
+  ],
+  "dailyCount": 3
+}

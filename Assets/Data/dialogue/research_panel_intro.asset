@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: The research tree is your progression map. Each node unlocks new processes,
-      new materials, new machinery. Nothing in this facility advances without it.
+    text: Open the menu on the left and find Research. Every new machine and process
+      in this facility starts there.
     portrait: {fileID: 0}
     pauseGame: 1
     highlightTarget: 

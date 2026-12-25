@@ -14,7 +14,7 @@ rollout. Backed by **Unity Remote Config** (UGS) — the same ecosystem as Auth/
 - **Resolution order (every read):** remote (fetched this session) > on-disk cache (last known values) >
   compile-time default in `FeatureFlags`. Defaults are chosen so a total fetch failure leaves the game in
   its current shipped state.
-- **Cache:** `feature_flags.json` in `LocalSaveService.SaveDirectory` (`FeatureFlagService.cs:65`; `persistentDataPath` unless a test overrides it). Loaded synchronously in
+- **Cache:** `feature_flags.json` in `LocalSaveService.SaveDirectory` (`FeatureFlagService.cs`; `persistentDataPath` unless a test overrides it). Loaded synchronously in
   `FeatureFlagService.Awake`, so reads are correct from the previous session *before* the network fetch
   finishes. `FetchAsync` overlays fresh remote values and rewrites the cache.
 - **Environment:** inherited from the existing UGS init in `UGSCloudSaveService.InitializeAsync`
@@ -53,7 +53,10 @@ rollout. Backed by **Unity Remote Config** (UGS) — the same ecosystem as Auth/
 | `ads.mode` | string | per build: dev `empty`, QA `simulated`, production `real` | How rewarded ads run (`AdsMode`, replaced `ads.test_mode` 2026-12-12). `empty`: the "Test Ad" card (`TestAdProvider`, `TestAdOverlayController`): Finish grants the reward at once, Skip/back grants nothing. `simulated`: a full-screen countdown as long as a real ad (`SimulatedAdProvider`, `SimulatedAdOverlayController`, `simulated-ad-modal`); closing early asks first and costs the reward. `real`: LevelPlay on a device, the instant mock in the Editor. **Production builds ignore the key and are always `real`**; a missing or unknown value is the build's default, never real ads in a dev or QA build (`FeatureFlags.ResolveAdsMode`). Read once at startup, so a change applies on the next launch. `ads.enabled` is still the on/off switch. |
 | `ads.simulated_seconds` | int | `30` | Length of a simulated ad, clamped to 5-120. |
 | `cloudsave.enabled` | bool | `true` | `SaveManager` skips cloud data sync (local-only). **UGS still initializes** so Remote Config can load — this gates save sync, not auth. |
-| `dailyevents.enabled` | bool | `true` | `DailyEventService.EnsureToday` no-ops; HUD hides `btn-daily`. |
+| `dailyevents.enabled` | bool | `true` | `DailyEventService.EnsureToday` no-ops; the login reward card, the Achievements dot for it and its daily notification are hidden. |
+| `season.enabled` | bool | `false` | Seasons (#642, `SeasonService`): the drawer's Season button and panel, task counting, claims and the red dot. The dev console's `season on` forces it for one session. |
+| `season.id` | string | `""` | Which build-side definition to load from `Resources/Seasons/<id>.json`; empty = `season_0`. |
+| `season.def` | string | `""` | A whole season definition as JSON (the `SeasonDefinition` shape); when set it wins over the build's copy, so a season ships without a build. A definition that fails `SeasonRules.Validate` is refused and logged. |
 | `notifications.enabled` | bool | `true` | Local OS notifications (`NotificationService`): off schedules nothing on background and never shows the post-tutorial opt-in card. Already-scheduled ones are cancelled on the next launch/resume. See `notifications.md`. |
 | `push.enabled` | bool | `true` | Remote push registration (`RemotePushService`, UGS Push Notifications). Also needs `analytics.enabled` on, since UGS targets the push token through Analytics. Off: the device never registers this launch. Already-registered tokens stay valid until the app is reinstalled. |
 | `maintenance.enabled` | bool | `false` | Master maintenance switch. See "Maintenance mode" below. Default off ⇒ fail-open. |
@@ -99,7 +102,7 @@ rollout. Backed by **Unity Remote Config** (UGS) — the same ecosystem as Auth/
   ```json
   { "config":   [ { "field": "prestigeBaseValue", "value": 600 } ],
     "items":    [ { "id": "iron", "field": "baseSellValue", "value": 2 } ],
-    "research": [ { "id": "automation_1", "field": "durationSeconds", "value": 300 } ] }
+    "research": [ { "id": "automation_i", "field": "durationSeconds", "value": 300 } ] }
   ```
 - **Allow-list:** only fields in the `Set*Field` switches of `GameDataOverrides.cs` are honored (ids/refs/arrays are never overridable, so the importer's cross-references stay intact). Unknown field/id ⇒ ignored. See `Assets/Data/overrides.sample.json` for the documented field set.
 - **Applied at boot** in-place onto the shared loaded SOs by their owners (`GameBootstrap` → GameConfig, `ItemDatabase`, `ResearchService`), so every consumer sees the override with no per-consumer change.
@@ -117,7 +120,7 @@ Large re-tunes ship as a pack: the `game_data.json` numbers that differ from one
 - **Failure** (offline, slow, bad checksum, another build's pack, one bad value): the last good pack for this build, else the built-in numbers.
 - **A new tunable number** needs a path in `pack_fields.json` and a setter in `GameDataPackValues`; `GameDataPackTests` fails until both agree with the importer.
 - **Code that copies a balance number into a cache** must be refreshed in `GameDataPackService.AfterChange`, or a new install's first session keeps the old value.
-- **Publishing** (#766): the Publish Game Data workflow uploads a pack to CCD and writes the pointer (`pack` input), rolls back (`rollback_to`), or uploads for an A/B Game Override (`upload_only`). Steps: `live-ops/README.md`, "Publishing a pack". The pointer entries also carry `ref` (the release the pack was made against), which the game ignores and the workflow uses to drop builds below `update.minimum.*`.
+- **Publishing** (#766): the Publish Game Data workflow uploads a pack to CCD and writes the pointer (`pack` input), rolls back (`rollback_to`), or uploads for an A/B Game Override (`upload_only`). Steps: `../runbooks/live-ops-data.md`; details: `live-ops/README.md`, "Publishing a pack". The pointer entries also carry `ref` (the release the pack was made against), which the game ignores and the workflow uses to drop builds below `update.minimum.*`.
 
 ## Maintenance mode
 

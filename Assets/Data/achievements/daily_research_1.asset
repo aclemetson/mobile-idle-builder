@@ -14,13 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.AchievementSO
   id: daily_research_1
   displayName: Curious Mind
-  description: Complete at least 1 research project today.
+  description: Complete 10 research projects today.
   icon: {fileID: 0}
   isHidden: 0
   category: 1
   triggerType: 2
   triggerTargetId: 
-  triggerQuantity: 1
+  triggerQuantity: 10
+  lastRunShare: 0
+  optionalForBonus: 0
+  line: 
+  stage: 0
   rewards: []
   paidCurrencyReward: 6
   prestigeCurrencyReward: 0

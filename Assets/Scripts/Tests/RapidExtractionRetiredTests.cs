@@ -33,7 +33,7 @@ namespace MobileIdleBuilder.Tests
         {
             var data = Data;
             var t1 = data.research.Single(r => r.id == "transportation_1");
-            CollectionAssert.AreEqual(new[] { "automation_i" }, t1.prerequisites);
+            CollectionAssert.Contains(t1.prerequisites, "automation_i");   // plus hydrogen_synthesis since the g10 fast start
             CollectionAssert.Contains(data.research.Single(r => r.id == "automation_i").unlocks_research, "transportation_1");
         }
 

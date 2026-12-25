@@ -86,6 +86,9 @@ namespace MobileIdleBuilder.PlayModeTests
             public Task<AccountLinkOutcome> SignInWithAppleAsync() => Task.FromResult(AccountLinkOutcome.Failed);
             public Task DeleteAccountAsync()                  => Task.CompletedTask;
             public Task<bool> StartNewGuestAsync()            => Task.FromResult(true);
+            public int SignOuts;
+            public Action OnSignOut;
+            public void SignOut() { SignOuts++; OnSignOut?.Invoke(); }
         }
 
         [Test]
@@ -508,6 +511,130 @@ namespace MobileIdleBuilder.PlayModeTests
             Assert.AreEqual(0, cloud.PushCount, "the account may have a real save we could not read");
             Assert.AreEqual(5, sm.Current.prestigeCount);
             StringAssert.Contains("Restart", message);
+        }
+
+        // ── Sign out ──────────────────────────────────────────────────────────
+
+        /// <summary>A signed-in player with 5 prestiges, ready to sign out.</summary>
+        (SaveManager sm, FakeCloud cloud) SignedIn()
+        {
+            var sm = OwnedSaveManager(5, "player-google", CloudAccountKind.Google);
+            var cloud = new FakeCloud();
+            sm.SetCloudServiceForTesting(cloud);
+            sm.RealtimeNow = () => 0f;
+            Pump(sm.InitialCloudReconcile());
+            return (sm, cloud);
+        }
+
+        [Test]
+        public void SignOut_SavesFirst_ThenTheNextAccountsSaveLoads()
+        {
+            var (sm, cloud) = SignedIn();
+            int pushedBefore = -1;
+            cloud.OnSignOut = () =>
+            {
+                pushedBefore = cloud.LastPushed.prestigeCount;
+                cloud.PlayerId = "player-apple";
+                cloud.Kind     = CloudAccountKind.Apple;
+                cloud.ToReturn = Stamped(2, "2026-11-14T08:00:00.0000000Z");
+            };
+            string error = "not called";
+
+            Pump(sm.SignOutFromSettings(e => error = e));
+
+            Assert.IsNull(error);
+            Assert.AreEqual(5, pushedBefore, "the progress is in the cloud before the session ends");
+            Assert.AreEqual(1, cloud.SignOuts);
+            Assert.AreEqual(1, cloud.PushCount, "nothing of the first account reaches the second");
+            Assert.AreEqual(2, sm.Current.prestigeCount);
+            Assert.AreEqual("player-apple", sm.Current.ownerPlayerId);
+            Assert.IsTrue(sm.CloudReconcileDone);
+            Assert.IsFalse(sm.SigningOut);
+            Assert.IsFalse(sm.CloudPushSuspended);
+        }
+
+        [Test]
+        public void SignOut_BackIntoTheSameAccount_BringsTheProgressBack_WithoutAsking()
+        {
+            var (sm, cloud) = SignedIn();
+            SaveManager.SaveChoiceOverrideForTests = (_, __) => { Assert.Fail("must not ask"); return SaveSyncAction.KeepLocal; };
+            cloud.OnSignOut = () => cloud.ToReturn = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(cloud.LastPushed));
+
+            Pump(sm.SignOutFromSettings(_ => { }));
+
+            Assert.AreEqual(5, sm.Current.prestigeCount);
+            Assert.AreEqual(1, cloud.PushCount, "the blank game in between is never uploaded");
+        }
+
+        [Test]
+        public void SignOut_WhenTheSaveDoesNotReachTheCloud_StaysSignedIn()
+        {
+            var (sm, cloud) = SignedIn();
+            cloud.FailPushes = true;
+            string error = null;
+
+            Pump(sm.SignOutFromSettings(e => error = e));
+
+            StringAssert.Contains("Not signed out", error);
+            Assert.AreEqual(0, cloud.SignOuts);
+            Assert.AreEqual(5, sm.Current.prestigeCount);
+            Assert.IsFalse(sm.CloudPushSuspended);
+        }
+
+        [Test]
+        public void SignOut_Offline_StaysSignedIn()
+        {
+            var (sm, cloud) = SignedIn();
+            cloud.Available = false;
+            string error = null;
+
+            Pump(sm.SignOutFromSettings(e => error = e));
+
+            StringAssert.Contains("offline", error);
+            Assert.AreEqual(0, cloud.SignOuts);
+            Assert.AreEqual(5, sm.Current.prestigeCount);
+        }
+
+        [Test]
+        public void SignOut_WhileTheWindowIsOpen_WritesNothing()
+        {
+            var (sm, cloud) = SignedIn();
+            var routine = sm.SignOutFromSettings(_ => { });
+            for (int i = 0; i < 1000 && cloud.SignOuts == 0; i++)
+            {
+                Assert.IsTrue(routine.MoveNext());
+                if (cloud.SignOuts == 0 && routine.Current is IEnumerator wait) Pump(wait);
+            }
+            Assert.IsTrue(sm.SigningOut);
+            int pushes = cloud.PushCount;
+
+            InvokePrivate(sm, "OnApplicationPause", true);   // the Apple or Google sheet pauses the app
+            Pump(sm.AutoSaveTick());
+            InvokePrivate(sm, "OnApplicationQuit");
+
+            Assert.AreEqual(pushes, cloud.PushCount);
+            Assert.IsFalse(File.Exists(_savePath), "closing the app here still counts as a fresh install");
+            Assert.IsFalse(File.Exists(_bakPath));
+            Assert.IsTrue(File.Exists(Path.Combine(LocalSaveService.SaveDirectory, SaveManager.ReplacedLocalFile)));
+
+            Pump(routine);
+            Assert.IsFalse(sm.SigningOut);
+        }
+
+        [Test]
+        public void NewGame_CloudUnreadableAfterSigningIn_IsNotPushed_AndTheNextLaunchAsks()
+        {
+            var sm = NewSaveManager();
+            var cloud = new FakeCloud { FailFetch = true, Switched = true };
+            sm.SetCloudServiceForTesting(cloud);
+            sm.RealtimeNow = () => 0f;
+
+            Pump(sm.InitialCloudReconcile());
+            Pump(sm.SaveToCloud());
+
+            Assert.AreEqual(0, cloud.PushCount);
+            Assert.AreEqual(SaveSyncAction.AskPlayer, SaveSync.Decide(sm.Current, 1, false,
+                Stamped(6, "2026-11-14T10:00:00.0000000Z"), SaveSync.LoadMarker(), "player-google", false));
         }
 
         // ── Autosave cloud throttling (#280) ──────────────────────────────────

@@ -134,7 +134,7 @@ namespace MobileIdleBuilder
 
             var wallNow = DateTime.UtcNow;
             var achievements = AchievementService.Instance;
-            return NotificationInputs.FromSave(
+            var inputs = NotificationInputs.FromSave(
                 save,
                 wallNowUtc: wallNow,
                 gameNow: GameClock.UtcNow,
@@ -143,6 +143,8 @@ namespace MobileIdleBuilder
                 dailyRewardEnabled: FeatureFlags.DailyEventsEnabled && DailyEventService.Instance != null,
                 hasClaimable: achievements != null ? new Func<AchievementCategory, bool>(achievements.HasClaimable) : null,
                 surgeOfferEnabled: FeatureFlags.AdsEnabled);
+            SeasonService.FillNotifications(inputs, save, GameClock.UtcNow);
+            return inputs;
         }
 
         void ClearPending()
@@ -292,16 +294,16 @@ namespace MobileIdleBuilder
                 return;
             }
 
-            // Wait until the game is playable: loaded, tutorial over (a new player is asked right after it),
-            // and nothing else on screen.
+            // Wait until the game is playable: loaded, the first factory loop running (a new player is asked
+            // about 10 minutes in, g10) or the tutorial over, and nothing else on screen.
             var save = SaveManager.Instance?.Current;
-            bool ready = save?.tutorial != null && !save.tutorial.isActive
+            bool ready = save?.tutorial != null && TutorialAllowsAsk(save.tutorial)
                          && ECSLoadBridge.Instance != null && ECSLoadBridge.Instance.IsLoaded;
             if (!ready) { _readySince = -1f; return; }
             if (_readySince < 0f) _readySince = Time.unscaledTime;
             if (Time.unscaledTime - _readySince < PromptDelaySeconds) return;
 
-            if (!ConfirmPrompt.IsReady || ConfirmPrompt.IsOpen || SaveConflictPrompt.IsOpen || PlayerNamePromptController.IsOpen) return;
+            if (!ConfirmPrompt.IsReady || HudCards.AnyOpen) return;
             if (IsDialoguePlaying()) return;
 
             if (askOptIn) ShowPrompt();
@@ -310,6 +312,16 @@ namespace MobileIdleBuilder
                 _promptHandledThisLaunch = true;
                 ShowExactPrompt("startup");
             }
+        }
+
+        static bool TutorialAllowsAsk(TutorialSaveData t)
+        {
+            if (!t.isActive) return true;
+            var steps = TutorialFlowSO.Current?.steps;
+            if (steps == null) return false;
+            int current = Array.FindIndex(steps, s => s != null && s.id == t.currentStepId);
+            int after   = Array.FindIndex(steps, s => s != null && s.id == NotificationAskPolicy.AskAfterStep);
+            return NotificationAskPolicy.TutorialAllowsAsk(true, current, after);
         }
 
         void ShowPrompt()
@@ -377,7 +389,7 @@ namespace MobileIdleBuilder
             yield return new WaitForSecondsRealtime(0.5f);
             var settings = SettingsService.Instance?.Current;
             if (!NotificationAskPolicy.ShouldAskExact(settings, Permission, ExactNeedsGrant)) yield break;
-            if (!ConfirmPrompt.IsReady || ConfirmPrompt.IsOpen || SaveConflictPrompt.IsOpen || PlayerNamePromptController.IsOpen) yield break;
+            if (!ConfirmPrompt.IsReady || HudCards.AnyOpen) yield break;
             ShowExactPrompt("after_opt_in");
         }
 

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: hydrocarbons
   displayName: Hydrocarbons
   description: 'Hydrocarbons: Ethylene, Acetylene, Ethane.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: eb9b51734d464d54b817430803b4dfca, type: 3}
   branch: 0
   prerequisites:
   - {fileID: 11400000, guid: 3715d00d16193fd4bba40a31aa510d65, type: 2}
@@ -34,6 +34,7 @@ MonoBehaviour:
   fieldCooldownMult: 1
   effects: []
   deliveries: []
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: a9c23b7ed38de9248b1f5d967384e229, type: 2}

@@ -29,6 +29,9 @@ namespace MobileIdleBuilder
         /// <summary>PlayerPrefs: email of the Apple ID last linked on this device (display only; Apple sends it once).</summary>
         public const string k_AppleEmailKey = "auth_apple_email";
 
+        /// <summary>PlayerPrefs: Apple's id of the person last signed in with Apple on this device.</summary>
+        public const string k_AppleUserKey = "auth_apple_user";
+
         /// <summary>PlayerPrefs: email of the Google account last signed in on this device (display only).</summary>
         public const string k_GoogleEmailKey = "auth_google_email";
 
@@ -47,12 +50,24 @@ namespace MobileIdleBuilder
         bool _hasApple;
         string _env;
 
-        // Set by GoogleSignInBridge on Android / iOS devices before InitializeAsync is called.
+        // Set by GoogleCredentialManagerBridge (Android) / GoogleSignInBridge (iOS) before InitializeAsync is called.
         // Null = fall back to anonymous sign-in (Editor, unsupported platforms).
         public static Func<GoogleAuthMode, Task<GoogleCredential>> GoogleAuthProvider;
 
+        /// <summary>Makes Google forget which account this game used, so it asks again (set by both bridges).</summary>
+        public static Action GoogleClearState;
+
+        /// <summary>Android: the launch retry can show Google's sheet, so it waits for <see cref="AuthSessionPolicy.MayTryQuietGoogle"/>.</summary>
+        public static bool QuietGoogleMayShowUi;
+
         // Set by AppleSignInBridge on iOS devices. Null = Sign in with Apple is not offered.
         public static Func<Task<AppleCredential>> AppleAuthProvider;
+
+        /// <summary>
+        /// Asks Apple whether the person (by Apple id) still lets this game use their Apple account. Set by
+        /// AppleSignInBridge on iOS devices; null elsewhere. Answered on the device, so it needs no connection.
+        /// </summary>
+        public static Func<string, Task<AppleAccess>> AppleAccessProvider;
 
         /// <summary>
         /// Called with Apple's one-time authorization code after every successful Apple sign-in, so the server can
@@ -164,10 +179,12 @@ namespace MobileIdleBuilder
                     var info = await PlayerInfoAsync();
                     _hasGoogle = HasIdentity(info, k_GoogleProvider);
                     _hasApple  = HasIdentity(info, k_AppleProvider);
+                    if (await AppleAccessRevokedAsync(info) && await SignInAgainAfterRevokeAsync()) return;
                     // A device that fell back to guest once used to stay a guest forever, with its own
                     // save. Keep trying a silent Google sign-in (no UI) so it rejoins the Google account.
                     // A player signed in with Apple already has a cross-device account: leave it alone.
-                    if (!_hasGoogle && !_hasApple && GoogleAuthProvider != null)
+                    if (!_hasGoogle && !_hasApple && GoogleAuthProvider != null
+                        && (!QuietGoogleMayShowUi || AuthSessionPolicy.MayTryQuietGoogle()))
                     {
                         var outcome = await SignInWithGoogleAsync(GoogleAuthMode.Silent);
                         GameLogger.Info($"[UGSCloudSave] Guest session; silent Google sign-in: {outcome}" +
@@ -251,6 +268,65 @@ namespace MobileIdleBuilder
             }
         }
 
+        /// <summary>The line on the sign-in window when Apple says the player stopped the game using their Apple account.</summary>
+        internal static string AppleRevokedText =>
+            Loc.Ui("This game can no longer use your Apple account. Sign in with Apple again to get your progress back.");
+
+        /// <summary>
+        /// Only a clear "revoked" signs the player out. "Not found" is also what Apple answers for a moment after a
+        /// start or a restore, so acting on it would sign people out by mistake. A player who also has Google stays
+        /// signed in through Google.
+        /// </summary>
+        internal static bool MustSignInAgain(AppleAccess access, bool hasApple, bool hasGoogle) =>
+            hasApple && !hasGoogle && access == AppleAccess.Revoked;
+
+        async Task<bool> AppleAccessRevokedAsync(PlayerInfo info)
+        {
+            if (!_hasApple || _hasGoogle || AppleAccessProvider == null) return false;
+            string user = PlayerPrefs.GetString(k_AppleUserKey, "");
+            if (string.IsNullOrEmpty(user)) user = info?.GetAppleId();   // signed in before the id was kept
+            if (string.IsNullOrEmpty(user)) return false;
+            try
+            {
+                var access = await AppleAccessProvider(user);
+                GameLogger.Info($"[UGSCloudSave] Apple account access: {access}");
+                return MustSignInAgain(access, _hasApple, _hasGoogle);
+            }
+            catch (Exception ex)
+            {
+                GameLogger.Warning($"[UGSCloudSave] Apple account check failed ({ex.Message}); keeping the session.");
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Ends the session and asks with the first sign-in window. The save stays with the old player: signing in
+        /// with the same Apple account again brings it back. Returns false, still signed in, when the window can't
+        /// be shown; the next launch asks then.
+        /// </summary>
+        async Task<bool> SignInAgainAfterRevokeAsync()
+        {
+            var chooser = await WaitForChooserAsync();
+            if (chooser == null) return false;
+
+            GameLogger.Info("[UGSCloudSave] The player revoked Apple access; signing out and asking again.");
+            AuthenticationService.Instance.SignOut(true);
+            _hasApple = false;
+            PlayerPrefs.DeleteKey(k_AppleEmailKey);
+            PlayerPrefs.DeleteKey(k_AppleUserKey);
+            PlayerPrefs.Save();
+            await SignInWithChooserAsync(chooser, AppleRevokedText);
+            GameLogger.Info($"[UGSCloudSave] Signed in again after the revoke. PlayerId: {AuthenticationService.Instance.PlayerId}  Account: {AccountKind}");
+            return true;
+        }
+
+        static void RememberApple(AppleCredential cred)
+        {
+            if (!string.IsNullOrEmpty(cred.Email))  PlayerPrefs.SetString(k_AppleEmailKey, cred.Email);
+            if (!string.IsNullOrEmpty(cred.UserId)) PlayerPrefs.SetString(k_AppleUserKey, cred.UserId);
+            PlayerPrefs.Save();
+        }
+
         static async Task<IFirstSignInChooser> WaitForChooserAsync()
         {
             for (int waited = 0; ; waited += 100)
@@ -268,10 +344,9 @@ namespace MobileIdleBuilder
         /// guest signs in anonymously. A failed or cancelled provider sign-in shows the window again with a line
         /// saying so. The window always closes, even when the host goes away (its pending choice becomes guest).
         /// </summary>
-        async Task SignInWithChooserAsync(IFirstSignInChooser chooser)
+        async Task SignInWithChooserAsync(IFirstSignInChooser chooser, string error = null)
         {
             var auth = AuthenticationService.Instance;
-            string error = null;
             try
             {
                 while (true)
@@ -297,8 +372,7 @@ namespace MobileIdleBuilder
                         {
                             var cred = await AppleAuthProvider();
                             await auth.SignInWithAppleAsync(cred.IdToken);
-                            if (!string.IsNullOrEmpty(cred.Email)) PlayerPrefs.SetString(k_AppleEmailKey, cred.Email);
-                            PlayerPrefs.Save();
+                            RememberApple(cred);
                             await SendAppleAuthorizationCodeAsync(cred.AuthorizationCode);
                         }
 
@@ -307,6 +381,9 @@ namespace MobileIdleBuilder
                         _hasGoogle = choice == FirstSignInChoice.Google || HasIdentity(info, k_GoogleProvider);
                         _hasApple  = choice == FirstSignInChoice.Apple  || HasIdentity(info, k_AppleProvider);
                         LastSignInError = null;
+                        // A save on this device that was never synced (played offline before signing in) is not this
+                        // account's: the player is asked, instead of the newer stamp winning over the real save.
+                        AccountSwitched = !SaveSync.LoadMarker().IsSet;
                         GameLogger.Info($"[UGSCloudSave] First sign-in with {choice}: player {auth.PlayerId}.");
                         return;
                     }
@@ -393,8 +470,7 @@ namespace MobileIdleBuilder
             _hasApple = true;
             // The player chose Apple in Settings: the same opt-back-in as the Google button.
             PlayerPrefs.DeleteKey(k_GoogleAutoLinkOffKey);
-            if (!string.IsNullOrEmpty(cred.Email)) PlayerPrefs.SetString(k_AppleEmailKey, cred.Email);
-            PlayerPrefs.Save();
+            RememberApple(cred);
             await SendAppleAuthorizationCodeAsync(cred.AuthorizationCode);
             return outcome;
         }
@@ -518,10 +594,13 @@ namespace MobileIdleBuilder
             LastSignInError = null;
             PlayerPrefs.DeleteKey(k_GoogleEmailKey);
             PlayerPrefs.DeleteKey(k_AppleEmailKey);
+            PlayerPrefs.DeleteKey(k_AppleUserKey);
             PlayerPrefs.SetInt(k_GoogleAutoLinkOffKey, 1);
             PlayerPrefs.Save();
             if (auth.IsSignedIn) auth.SignOut(true);
             if (auth.SessionTokenExists) auth.ClearSessionToken();   // never resume the deleted player
+            try { GoogleClearState?.Invoke(); }
+            catch (Exception ex) { GameLogger.Warning($"[UGSCloudSave] Clearing the Google choice failed: {ex.Message}"); }
         }
 
         public async Task<bool> StartNewGuestAsync()
@@ -547,6 +626,35 @@ namespace MobileIdleBuilder
                 GameLogger.Warning($"[UGSCloudSave] Guest sign-in after account deletion failed: {ex.Message}");
                 return false;
             }
+        }
+
+        public void SignOut()
+        {
+            var auth = AuthenticationService.Instance;
+            GameLogger.Info($"[UGSCloudSave] Signing out player {auth.PlayerId} ({AccountKind}).");
+            if (auth.IsSignedIn) auth.SignOut(true);
+            if (auth.SessionTokenExists) auth.ClearSessionToken();   // the next launch must not resume this player
+
+            _initialized = false;   // InitializeAsync runs again and asks with the sign-in window
+            _initFailed  = false;
+            _hasGoogle = false;
+            _hasApple  = false;
+#if UNITY_EDITOR
+            _editorAccount = false;
+#endif
+            AccountSwitched = false;
+            LastFetchFailed = false;
+            LastSignInError = null;
+            PlayerPrefs.DeleteKey(k_GoogleEmailKey);
+            PlayerPrefs.DeleteKey(k_AppleEmailKey);
+            PlayerPrefs.DeleteKey(k_AppleUserKey);
+            // Both would skip the sign-in window: the first goes straight to guest, the second signs in silently.
+            PlayerPrefs.DeleteKey(k_GoogleAutoLinkOffKey);
+            PlayerPrefs.DeleteKey(AuthSessionPolicy.k_LastFullAuthKey);
+            PlayerPrefs.Save();
+            // Without this a player who picks guest next would be signed back in to Google on the next launch.
+            try { GoogleClearState?.Invoke(); }
+            catch (Exception ex) { GameLogger.Warning($"[UGSCloudSave] Clearing the Google choice failed: {ex.Message}"); }
         }
 
         /// <summary>

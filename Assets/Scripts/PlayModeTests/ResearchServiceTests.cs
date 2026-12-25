@@ -110,6 +110,50 @@ namespace MobileIdleBuilder.PlayModeTests
             RunStart(svc); // Start() → ECS setup + load unlockedIds from SaveManager
         }
 
+        // ── Items from another world (woven worlds, #973) ──
+
+        [Test]
+        public void WorldDeliveryMissing_ResearchCannotStart_AndTheTextNamesBothPacks()
+        {
+            var iron = ScriptableObject.CreateInstance<ItemSO>();
+            iron.id = "test_iron"; iron.itemId = 9101; iron.displayName = "Test Iron";
+            var ore = ScriptableObject.CreateInstance<ItemSO>();
+            ore.id = "test_ore"; ore.itemId = 9102; ore.displayName = "Test Ore";
+            try
+            {
+                _resA.deliveries      = new[] { new RecipeIngredient { item = ore,  quantity = 3 } };
+                _resA.worldDeliveries = new[] { new RecipeIngredient { item = iron, quantity = 10 } };
+                ResearchDeliveries.All = new[] { _resA };
+                SpawnServices();
+                var svc  = ResearchService.Instance;
+                var save = SaveManager.Instance.Current;
+
+                string text = svc.DeliveryText(_resA);
+                Assert.Less(text.IndexOf("Test Iron 0/10"), text.IndexOf("Test Ore"), "the other world's items come first");
+                StringAssert.Contains("Test Iron 0/10", text);
+
+                // Only the lab's own pack: the world items alone must still hold it.
+                save.researchDeliveryKeys.Add("test_res_a|9102");
+                save.researchDeliveryValues.Add(3);
+                Assert.IsTrue(ResearchDeliveries.IsDone(save, _resA));
+                Assert.IsFalse(svc.DeliveriesMet(_resA));
+                Assert.IsFalse(svc.CanPurchase(_resA));
+                svc.Purchase(_resA);
+                Assert.IsFalse(svc.IsUnlocked("test_res_a"));
+                StringAssert.DoesNotContain("Test Ore", svc.DeliveryText(_resA));
+
+                ResearchDeliveries.Complete(save, _resA);
+                Assert.IsTrue(svc.CanPurchase(_resA));
+                Assert.IsNull(svc.DeliveryText(_resA));
+            }
+            finally
+            {
+                ResearchDeliveries.All = null;
+                Object.DestroyImmediate(iron);
+                Object.DestroyImmediate(ore);
+            }
+        }
+
         // ── Save replaced before the load (startup "which save?" took the cloud save) ──
 
         [Test]

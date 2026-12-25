@@ -47,6 +47,7 @@ Both use the same OS permission and the same Settings toggle.
 | `RewardsExpiring` | rewards | 2 h before the daily/weekly/monthly reset, only if `AchievementService.HasClaimable` for it | achievement resets |
 | `SurgeReady` | boosts | latest of: Entropy Surge cooldown, `BoostLock` (never blocks the surge since 2026-11-24, kept as a guard) and `SurgeMinAway` (2 h); the surge has no daily cap since #489. Only after the first prestige and with `ads.enabled` on | `adLastWatch`, `adWatchCounts` (`NotificationInputs.SurgeReadyDelay`) |
 | `Comeback24h` / `Comeback72h` | reminders | now + 24 h / 72 h (after the tutorial) | none |
+| `SeasonStart` / `SeasonLastDay` / `SeasonReward` | season | the season's start (a definition published ahead), the start of its last day, and 4 h out while a reached tier is waiting (`SeasonRules.Reminders`, filled by `SeasonService.FillNotifications`; `season.enabled` on, after the tutorial) | season definition and `SaveData.season` |
 
 The rules live in `NotificationPlanner` and are covered by the tests:
 - Anything less than 60 s away is skipped.
@@ -69,9 +70,10 @@ Ids are stable per kind (`1000 + kind`). Android sends with an explicit id, iOS 
     `notificationNextAskUtc` (30 days after the last answer, either answer).
   - Never asks once "Don't ask again" was ticked (`notificationNeverAsk`), or while notifications are already
     on (OS permission granted and the Settings toggle on).
-  - Shows about 8 s after the game is playable (`SaveData.tutorial.isActive == false` and `ECSLoadBridge.IsLoaded`,
-    so a new player gets it right after the tutorial), when no dialogue, `ConfirmPrompt` or save-conflict prompt
-    is open. It uses `ConfirmPrompt` with the `NotificationTexts.Prompt*` copy, a neutral button and the
+  - Shows about 8 s after the game is playable (`ECSLoadBridge.IsLoaded`, and the tutorial is over or past
+    `hydrogen_loop_complete`, `NotificationAskPolicy.TutorialAllowsAsk`; g10 2026-12-23: a new player gets it about
+    10 minutes in, once the first factory loop runs, so one who stops in session one can still be reminded), when no dialogue, `ConfirmPrompt`, save-conflict prompt
+    or player-name card (`PlayerNamePromptController.IsOpen`) is open. It uses `ConfirmPrompt` with the `NotificationTexts.Prompt*` copy, a neutral button and the
     optional checkbox (`checkboxLabel`, read back from `ConfirmPrompt.CheckboxChecked`).
   - "Notify me" turns the toggle on, then shows the OS prompt, or opens the OS notification settings if the
     OS already denied it.
@@ -94,7 +96,7 @@ Ids are stable per kind (`1000 + kind`). Android sends with an explicit id, iOS 
   - On, denied: opens the OS notification settings, because the OS won't ask twice.
   - The toggle displays `IsActive`, not just the saved preference.
 - **Android:** target SDK is automatic (33+), so `POST_NOTIFICATIONS` is a runtime permission; the package adds the manifest entry.
-  - Four channels: `qf_production`, `qf_boosts` and `qf_rewards` at default importance, `qf_reminders` at low (silent). Players can mute each channel in OS settings.
+  - Five channels: `qf_production`, `qf_boosts`, `qf_rewards` and `qf_season` at default importance, `qf_reminders` at low (silent). Players can mute each channel in OS settings (the season reminders' switch).
   - **Exact alarms:** "Schedule at exact time" is `ExactWhenAvailable | AddScheduleExactPermission` (`3` in
     `NotificationsSettings.asset`), which adds `SCHEDULE_EXACT_ALARM` only. `USE_EXACT_ALARM` (auto-granted) is NOT
     added: Play restricts it to alarm-clock and calendar apps. When the OS allows exact alarms (below Android 12

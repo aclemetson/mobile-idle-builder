@@ -46,6 +46,7 @@ jobs:
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref_name, 'release/')) ||
       (github.event.pull_request.merged == true && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: [self-hosted, windows, unity]
+    timeout-minutes: 200   # Unity stops itself at 150; a hung checkout or upload must not hold the only runner for 6 hours
 
     outputs:
       version: ${{ steps.version.outputs.value }}
@@ -110,6 +111,10 @@ jobs:
             Write-Host "::error::Build reported success but produced no .aab in build\Android."
             exit 1
           }
+          if (-not (Select-String -Path build-android.log -SimpleMatch "Android build variant: Development," -Quiet)) {
+            Write-Host "::error::build-android.log has no Development variant line from BuildScript. Testers would get the wrong build."
+            exit 1
+          }
 
       - name: Sign AAB
         shell: powershell
@@ -134,6 +139,7 @@ jobs:
       # before Save Library. Never blocks the release; see docs/runbooks/cloud-diagnostics-setup.md.
       - name: Upload symbols to Unity Diagnostics
         continue-on-error: true
+        timeout-minutes: 20
         shell: powershell
         env:
           UGS_SERVICE_KEY_ID: ${{ secrets.UGS_SYMBOLS_SERVICE_KEY_ID }}
@@ -189,7 +195,6 @@ jobs:
       UGS_CLI_SERVICE_KEY_ID: ${{ secrets.UGS_DEV_SERVICE_KEY_ID }}
       UGS_CLI_SERVICE_SECRET_KEY: ${{ secrets.UGS_DEV_SERVICE_KEY_SECRET }}
       UGS_PROJECT_ID: ${{ secrets.UGS_PROJECT_ID }}
-      UGS_CLI_VERSION: 2.1.0
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
       DOTNET_NOLOGO: '1'
 
@@ -200,18 +205,11 @@ jobs:
         with:
           dotnet-version: '9.0.x'
 
-      # The release binary, fetched with the job's own token. The npm "ugs" package's installer asks the GitHub API
-      # for it anonymously, and hosted runners share IPs, so it failed on the anonymous rate limit (Release
-      # Internal #83, 2026-11-27).
       - name: Install UGS CLI
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p "$RUNNER_TEMP/ugs-bin"
-          gh release download "v${UGS_CLI_VERSION}" --repo Unity-Technologies/unity-gaming-services-cli \
-            --pattern ugs-linux-x64 --output "$RUNNER_TEMP/ugs-bin/ugs"
-          chmod +x "$RUNNER_TEMP/ugs-bin/ugs"
-          echo "$RUNNER_TEMP/ugs-bin" >> "$GITHUB_PATH"
+          bash scripts/ci/install-ugs-cli.sh
           "$RUNNER_TEMP/ugs-bin/ugs" --version
 
       - name: Test, build and deploy PveModule

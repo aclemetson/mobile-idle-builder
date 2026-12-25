@@ -33,20 +33,22 @@ namespace MobileIdleBuilder.Tests
         {
             var chem = new SaveData { unlockedWorlds = new List<string> { WorldGate.Chemistry } };
             Assert.AreEqual(3, ShopTiers.Derived(chem, WallPrereqs));
-            Assert.AreEqual(4, ShopTiers.Derived(Save(ShopTiers.IronResearch), WallPrereqs));
-            Assert.AreEqual(5, ShopTiers.Derived(Save(ShopTiers.EcosystemResearch), WallPrereqs));
+            chem.unlockedWorlds.Add(WorldGate.Biology);
+            Assert.AreEqual(4, ShopTiers.Derived(chem, WallPrereqs));
+            chem.unlockedWorlds.Add(WorldGate.Engineering);
+            Assert.AreEqual(5, ShopTiers.Derived(chem, WallPrereqs));
             Assert.AreEqual(6, ShopTiers.Derived(new SaveData { ascensionCount = 1 }, WallPrereqs));
         }
 
         [Test]
         public void Update_IsSticky_ThroughPrestige()
         {
-            var save = Save(ShopTiers.IronResearch);
-            Assert.AreEqual(4, ShopTiers.Update(save, WallPrereqs, null));
-            Assert.AreEqual(4, save.prestigeShopTier);
+            var save = Save(WallPrereqs);
+            Assert.AreEqual(2, ShopTiers.Update(save, WallPrereqs, null));
+            Assert.AreEqual(2, save.prestigeShopTier);
 
             save.unlockedResearch.Clear();   // prestige resets the research that proved it
-            Assert.AreEqual(4, ShopTiers.Update(save, WallPrereqs, null), "a reached tier stays open");
+            Assert.AreEqual(2, ShopTiers.Update(save, WallPrereqs, null), "a reached tier stays open");
         }
 
         [Test]

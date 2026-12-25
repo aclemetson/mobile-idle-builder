@@ -278,17 +278,30 @@ namespace MobileIdleBuilder
 
         private void RefreshAtpLabel()
         {
-            using var query = _em.CreateEntityQuery(ComponentType.ReadOnly<AtpPool>());
-            if (query.IsEmpty) return;
-            var pool = query.GetSingleton<AtpPool>();
+            if (!_atpQueryReady)
+            {
+                _atpQuery      = _em.CreateEntityQuery(ComponentType.ReadOnly<AtpPool>());
+                _atpQueryReady = true;
+            }
+            if (_atpQuery.IsEmpty) return;
+            var pool  = _atpQuery.GetSingleton<AtpPool>();
+            var shown = (pool.Floating, pool.Cap, pool.Waiting, pool.PerMinute > 0f, Loc.Language);
+            // AtpShown marks the shared power cache as ours: any other strip writes its own draw there, so coming back redraws.
+            if (_lastPowerDraw == AtpShown && shown == _lastAtp) return;
+            _lastAtp       = shown;
+            _lastPowerDraw = AtpShown;
             bool low = pool.Waiting > 0;
             string text = Loc.Ui("ATP {0} / {1}", pool.Floating, pool.Cap);
             if (low) text += Loc.Ui("  ({0} waiting)", pool.Waiting);
             _powerLabel.text = low ? "⚠ " + text : text;
             _powerLabel.EnableInClassList("power-brownout", low);
             HUDController.SetElementVisible(_powerStatus, pool.PerMinute > 0f || pool.Floating > 0 || low);
-            _lastPowerDraw = -1f;   // the power and flow strips redraw after leaving Biology
         }
+
+        private const float AtpShown = -2f;   // no strip draws less than nothing, so the power and flow strips redraw after Biology
+        private EntityQuery _atpQuery;
+        private bool        _atpQueryReady;
+        private (int floating, int cap, int waiting, bool making, string language) _lastAtp;
 
         private EntityQuery _flowQuery;
         private bool        _flowQueryReady;
@@ -318,6 +331,7 @@ namespace MobileIdleBuilder
         }
 
         private int _lastOverdrawn;
+        private int _lastResearchOthers = -1;
 
         /// <summary>
         /// The site total, warning when buildings are short of water and when any one stream draws more than its own
@@ -336,6 +350,8 @@ namespace MobileIdleBuilder
 
         private static string PrestigeButtonText => Loc.Ui("⬆ Prestige");
         private string _lastPrestigeText;
+        private long   _lastRunKey = -1L;   // TournamentRules.SpanKey of the run's time left; -1 outside a run
+        private string _lastRunLanguage;
 
         private void RefreshPrestigeButton()
         {
@@ -343,9 +359,14 @@ namespace MobileIdleBuilder
             var progress = _em.GetComponentData<PlayerProgressData>(_progressQuery.GetSingletonEntity());
             // During a tournament run prestige stays available (it asks first, then ends the run) and shows the time left.
             var tournament = TournamentService.Instance;
-            string text = tournament != null && tournament.PrestigeLeavesRun
-                ? TournamentRules.PrestigeInRunText(tournament.RunRemaining)
-                : PrestigeButtonText;
+            bool inRun   = tournament != null && tournament.PrestigeLeavesRun;
+            var  left    = inRun ? tournament.RunRemaining : System.TimeSpan.Zero;
+            long key     = inRun ? TournamentRules.SpanKey(left) : -1L;
+            string text  = !inRun ? PrestigeButtonText
+                : key == _lastRunKey && _lastRunLanguage == Loc.Language ? _lastPrestigeText   // reads the same: don't format it every frame
+                : TournamentRules.PrestigeInRunText(left);
+            _lastRunKey      = key;
+            _lastRunLanguage = Loc.Language;
             if (progress.PrestigeAvailable == _lastPrestigeAvailable && text == _lastPrestigeText) return;
             _lastPrestigeAvailable         = progress.PrestigeAvailable;
             _lastPrestigeText              = text;
@@ -396,9 +417,10 @@ namespace MobileIdleBuilder
 
             // Parallel Labs (#641): the research that finishes first, and how many more are running.
             int    remaining = Mathf.CeilToInt((float)rs.ActiveRemainingSeconds);
-            int    others    = rs.ActiveResearchList.Count - 1;
-            string id        = rs.ActiveResearchId + "|" + others;
-            if (id == _lastResearchId && remaining == _lastResearchRemaining) return;
+            int    others    = rs.ActiveResearchCount - 1;
+            string id        = rs.ActiveResearchId;
+            if (id == _lastResearchId && others == _lastResearchOthers && remaining == _lastResearchRemaining) return;
+            _lastResearchOthers    = others;
             _lastResearchId        = id;
             _lastResearchRemaining = remaining;
 

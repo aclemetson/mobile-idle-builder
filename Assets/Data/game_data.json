@@ -883,8 +883,8 @@
       "display_name": "Automation I",
       "description": "Unlocks the Harvester — a field collector that gathers particles continuously without manual input. Hold a belt to split it.",
       "branch": "Engineering",
-      "prerequisites": ["hydrogen_synthesis"],
-      "depth_in_tree": 2,
+      "prerequisites": [],
+      "depth_in_tree": 0,
       "cost_base_currency": 25,
       "cost_prestige_currency": 0,
       "duration_seconds": 20,
@@ -905,7 +905,7 @@
       "display_name": "Field Synthesis",
       "description": "Condense new quark and lepton fields onto empty tiles. Quark fields come in pairs. Each one costs three times the last.",
       "branch": "Engineering",
-      "prerequisites": ["automation_i"],
+      "prerequisites": ["automation_i", "hydrogen_synthesis"],
       "depth_in_tree": 3,
       "cost_base_currency": 250,
       "cost_prestige_currency": 0,
@@ -1045,6 +1045,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "Squeeze a gas and it takes less room. Chemistry buildings can bundle their products into stacks of up to five, so a crowded stream carries more.",
+      "icon": "hydrogen_gas",
       "icon_path": "TODO",
       "block": "chemistry_entry",
       "required_world": "world_chemistry",
@@ -1123,6 +1124,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "Ammonia is a carbon-free fuel: 4 NH3 + 3 O2 -> 2 N2 + 6 H2O. The Haber process makes it again from the nitrogen and hydrogen.",
+      "icon": "ammonia",
       "icon_path": "TODO",
       "block": "chemistry_entry",
       "required_world": "world_chemistry",
@@ -1148,6 +1150,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "Methanol made from captured CO2 and green hydrogen is one of the fuels a carbon-neutral industry could run on.",
+      "icon": "methanol",
       "icon_path": "TODO",
       "block": "chem_small_molecules",
       "required_world": "world_chemistry",
@@ -1163,7 +1166,7 @@
       "branch": "Chemistry",
       "prerequisites": ["sugars"],
       "depth_in_tree": 16,
-      "cost_base_currency": 10000000,
+      "cost_base_currency": 1500000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1500,
       "unlocks_items": [],
@@ -1188,7 +1191,7 @@
       "branch": "Chemistry",
       "prerequisites": ["mineral_salts"],
       "depth_in_tree": 14,
-      "cost_base_currency": 4480000.0,
+      "cost_base_currency": 700000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 600,
       "unlocks_items": ["quicklime", "slaked_lime"],
@@ -1214,7 +1217,7 @@
       "branch": "Chemistry",
       "prerequisites": ["lime_cycle"],
       "depth_in_tree": 15,
-      "cost_base_currency": 4730000.0,
+      "cost_base_currency": 750000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 900,
       "unlocks_items": ["hydrochloric_acid", "sodium_sulfate", "calcium_chloride", "gypsum", "bone_mineral", "potassium_nitrate", "ammonium_chloride"],
@@ -1523,7 +1526,7 @@
       "branch": "Chemistry",
       "prerequisites": ["nucleobases"],
       "depth_in_tree": 17,
-      "cost_base_currency": 23300000,
+      "cost_base_currency": 20000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1500,
       "unlocks_items": ["palmitic_acid"],
@@ -1619,7 +1622,7 @@
       "branch": "Biology",
       "prerequisites": ["membranes"],
       "depth_in_tree": 21,
-      "cost_base_currency": 53100000,
+      "cost_base_currency": 46000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1800,
       "unlocks_items": ["atp"],
@@ -1643,7 +1646,7 @@
       "display_name": "Surplus Containment I",
       "description": "Buildings can raise their output and input capacity to level 2: automated production keeps stockpiling instead of stalling when buffers fill.",
       "branch": "Engineering",
-      "prerequisites": ["automation_i"],
+      "prerequisites": ["automation_i", "hydrogen_synthesis"],
       "depth_in_tree": 3,
       "cost_base_currency": 139000,
       "cost_prestige_currency": 0,
@@ -1682,6 +1685,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "Once production runs unattended, the bottleneck shifts from speed to storage. Containment fields let a building hold far more feedstock and finished output before it must pause \u2014 the foundation of idle stockpiling.",
+      "icon": "surplus_containment",
       "icon_path": "TODO",
       "block": "foundations",
       "world": "world_physics",
@@ -1709,6 +1713,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "Once production runs unattended, the bottleneck shifts from speed to storage. Containment fields let a building hold far more feedstock and finished output before it must pause \u2014 the foundation of idle stockpiling.",
+      "icon": "surplus_containment",
       "icon_path": "TODO",
       "block": "foundations",
       "world": "world_physics",
@@ -1736,6 +1741,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "Once production runs unattended, the bottleneck shifts from speed to storage. Containment fields let a building hold far more feedstock and finished output before it must pause \u2014 the foundation of idle stockpiling.",
+      "icon": "surplus_containment",
       "icon_path": "TODO",
       "block": "foundations",
       "world": "world_physics",
@@ -1763,6 +1769,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "Once production runs unattended, the bottleneck shifts from speed to storage. Containment fields let a building hold far more feedstock and finished output before it must pause \u2014 the foundation of idle stockpiling.",
+      "icon": "surplus_containment",
       "icon_path": "TODO",
       "block": "foundations",
       "world": "world_physics",
@@ -1834,6 +1841,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "Heavy water is pulled from seawater, one molecule in six thousand. Here the fields hand it over whole.",
+      "icon": "deuterium",
       "icon_path": "TODO",
       "block": "first_fusion",
       "world": "world_physics",
@@ -1919,7 +1927,7 @@
       "branch": "Engineering",
       "prerequisites": ["mid_elements"],
       "depth_in_tree": 8,
-      "cost_base_currency": 1600000,
+      "cost_base_currency": 400000,
       "cost_prestige_currency": 0,
       "duration_seconds": 900,
       "unlocks_items": [],
@@ -2255,7 +2263,7 @@
       "branch": "Nuclear",
       "prerequisites": ["spallation_8"],
       "depth_in_tree": 21,
-      "cost_base_currency": 9300000,
+      "cost_base_currency": 75000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1200,
       "unlocks_items": ["zirconium", "yttrium", "strontium", "rubidium"],
@@ -2278,7 +2286,7 @@
       "branch": "Nuclear",
       "prerequisites": ["spallation_9"],
       "depth_in_tree": 22,
-      "cost_base_currency": 9350000,
+      "cost_base_currency": 200000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1200,
       "unlocks_items": ["bromine", "selenium", "arsenic", "germanium", "gallium"],
@@ -2301,7 +2309,7 @@
       "branch": "Nuclear",
       "prerequisites": ["spallation_10"],
       "depth_in_tree": 23,
-      "cost_base_currency": 16500000,
+      "cost_base_currency": 2000000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1200,
       "unlocks_items": ["zinc", "copper", "nickel", "cobalt"],
@@ -2328,7 +2336,7 @@
       "branch": "Astrophysics",
       "prerequisites": ["spallation_11"],
       "depth_in_tree": 24,
-      "cost_base_currency": 40700000,
+      "cost_base_currency": 2200000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 600,
       "unlocks_items": ["potassium", "calcium", "scandium", "titanium"],
@@ -2357,7 +2365,7 @@
       "branch": "Astrophysics",
       "prerequisites": ["explosive_burning"],
       "depth_in_tree": 25,
-      "cost_base_currency": 42800000,
+      "cost_base_currency": 2400000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 600,
       "unlocks_items": ["vanadium", "chromium", "manganese"],
@@ -2380,7 +2388,7 @@
       "branch": "Astrophysics",
       "prerequisites": ["silicon_burning"],
       "depth_in_tree": 26,
-      "cost_base_currency": 56200000,
+      "cost_base_currency": 17000000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1800,
       "unlocks_items": ["iron"],
@@ -2414,7 +2422,7 @@
       "branch": "Nuclear",
       "prerequisites": ["iron_convergence"],
       "depth_in_tree": 27,
-      "cost_base_currency": 3770000000,
+      "cost_base_currency": 17500000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 3600,
       "unlocks_items": ["neptunium", "plutonium", "control_rod"],
@@ -2437,7 +2445,7 @@
       "branch": "Nuclear",
       "prerequisites": ["fission_i"],
       "depth_in_tree": 28,
-      "cost_base_currency": 5760000000,
+      "cost_base_currency": 18000000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 3600,
       "unlocks_items": ["americium", "curium", "berkelium", "californium", "einsteinium", "fermium"],
@@ -2530,7 +2538,7 @@
       "branch": "Biology",
       "prerequisites": [],
       "depth_in_tree": 3,
-      "cost_base_currency": 95400000,
+      "cost_base_currency": 10050000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1800,
       "unlocks_items": ["carbohydrate"],
@@ -2554,7 +2562,7 @@
       "branch": "Biology",
       "prerequisites": ["biology_lab"],
       "depth_in_tree": 7,
-      "cost_base_currency": 1000000,
+      "cost_base_currency": 36000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 20,
       "unlocks_items": ["protein"],
@@ -2576,7 +2584,7 @@
       "branch": "Biology",
       "prerequisites": ["bio_proteins"],
       "depth_in_tree": 8,
-      "cost_base_currency": 1000000,
+      "cost_base_currency": 36000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 20,
       "unlocks_items": ["glycoprotein"],
@@ -2598,7 +2606,7 @@
       "branch": "Biology",
       "prerequisites": ["bio_glycoproteins"],
       "depth_in_tree": 9,
-      "cost_base_currency": 14000000,
+      "cost_base_currency": 37000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 600,
       "unlocks_items": ["lipid_membrane"],
@@ -2620,7 +2628,7 @@
       "branch": "Biology",
       "prerequisites": ["bio_membranes"],
       "depth_in_tree": 10,
-      "cost_base_currency": 14000000,
+      "cost_base_currency": 37000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 600,
       "unlocks_items": ["nucleic_acid"],
@@ -2658,7 +2666,7 @@
       "planned": true,
       "_comment": "--- BIOLOGY B2-B4 (Chem/Bio Biology track). Chained after biology_lab; culminates in whole ecosystems, the Biology endgame. Costs are FIRST-PASS (Phase 6 re-tier). ---",
       "required_upgrades": [
-        { "upgrade": "growth_media", "level": 3 }
+        { "upgrade": "growth_media", "level": 1 }
       ]
     },
     {
@@ -2684,6 +2692,9 @@
       "planned": true,
       "effects": [
         { "type": "AtpSpeed", "value": 1 }
+      ],
+      "required_upgrades": [
+        { "upgrade": "growth_media", "level": 2 }
       ]
     },
     {
@@ -2706,7 +2717,10 @@
       "icon_path": "TODO",
       "block": "bio_multicellular",
       "world": "world_biology",
-      "planned": true
+      "planned": true,
+      "required_upgrades": [
+        { "upgrade": "growth_media", "level": 3 }
+      ]
     },
     {
       "id": "bio_animals",
@@ -2715,7 +2729,7 @@
       "branch": "Biology",
       "prerequisites": ["multicellular_life"],
       "depth_in_tree": 14,
-      "cost_base_currency": 305000000,
+      "cost_base_currency": 1100000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1800,
       "unlocks_items": ["organism", "fish"],
@@ -2728,7 +2742,10 @@
       "icon_path": "TODO",
       "block": "bio_ecosystems",
       "world": "world_biology",
-      "planned": true
+      "planned": true,
+      "required_upgrades": [
+        { "upgrade": "assembly_line", "level": 5 }
+      ]
     },
     {
       "id": "bio_land_animals",
@@ -2737,7 +2754,7 @@
       "branch": "Biology",
       "prerequisites": ["bio_animals"],
       "depth_in_tree": 15,
-      "cost_base_currency": 330000000,
+      "cost_base_currency": 1400000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1800,
       "unlocks_items": ["amphibian", "reptile"],
@@ -2750,7 +2767,10 @@
       "icon_path": "TODO",
       "block": "bio_ecosystems",
       "world": "world_biology",
-      "planned": true
+      "planned": true,
+      "required_upgrades": [
+        { "upgrade": "quantum_yield", "level": 4 }
+      ]
     },
     {
       "id": "bio_mammals",
@@ -2759,7 +2779,7 @@
       "branch": "Biology",
       "prerequisites": ["bio_land_animals"],
       "depth_in_tree": 16,
-      "cost_base_currency": 360000000,
+      "cost_base_currency": 1600000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1800,
       "unlocks_items": ["mammal"],
@@ -2772,7 +2792,10 @@
       "icon_path": "TODO",
       "block": "bio_ecosystems",
       "world": "world_biology",
-      "planned": true
+      "planned": true,
+      "required_upgrades": [
+        { "upgrade": "memory_resonance", "level": 6 }
+      ]
     },
     {
       "id": "ecosystems",
@@ -2781,7 +2804,7 @@
       "branch": "Biology",
       "prerequisites": ["bio_mammals"],
       "depth_in_tree": 17,
-      "cost_base_currency": 400000000,
+      "cost_base_currency": 2600000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1800,
       "unlocks_items": ["ecosystem"],
@@ -2796,8 +2819,8 @@
       "world": "world_biology",
       "planned": true,
       "required_upgrades": [
-        { "upgrade": "growth_media", "level": 6 },
-        { "upgrade": "entropy_echo", "level": 3 }
+        { "upgrade": "growth_media", "level": 4 },
+        { "upgrade": "entropy_echo", "level": 1 }
       ]
     },
     {
@@ -2807,7 +2830,7 @@
       "branch": "Biology",
       "prerequisites": ["ecosystems"],
       "depth_in_tree": 18,
-      "cost_base_currency": 475000000,
+      "cost_base_currency": 9000000000,
       "cost_prestige_currency": 0,
       "duration_seconds": 1800,
       "unlocks_items": ["early_humans"],
@@ -2820,7 +2843,10 @@
       "icon_path": "TODO",
       "block": "bio_ecosystems",
       "world": "world_biology",
-      "planned": true
+      "planned": true,
+      "required_upgrades": [
+        { "upgrade": "growth_media", "level": 5 }
+      ]
     },
     {
       "id": "ore_prospecting",
@@ -2893,6 +2919,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "preventive_maintenance",
       "icon_path": "TODO",
       "block": "metallurgy_ores",
       "world": "world_engineering",
@@ -2980,6 +3007,9 @@
       "money_cost": 61700,
       "deliveries": [
         { "item": "steel", "quantity": 8 }
+      ],
+      "world_deliveries": [
+        { "item": "copper", "quantity": 10 }
       ]
     },
     {
@@ -3002,6 +3032,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "preventive_maintenance",
       "icon_path": "TODO",
       "block": "metallurgy_alloys",
       "world": "world_engineering",
@@ -3038,6 +3069,9 @@
       "money_cost": 104000,
       "deliveries": [
         { "item": "aluminium_ingot", "quantity": 28 }
+      ],
+      "world_deliveries": [
+        { "item": "titanium", "quantity": 10 }
       ]
     },
     {
@@ -3065,6 +3099,12 @@
       "money_cost": 260000,
       "deliveries": [
         { "item": "titanium_alloy", "quantity": 15 }
+      ],
+      "world_deliveries": [
+        { "item": "hydrochloric_acid", "quantity": 10 }
+      ],
+      "required_upgrades": [
+        { "upgrade": "furnace_heat", "level": 4 }
       ]
     },
     {
@@ -3087,6 +3127,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "preventive_maintenance",
       "icon_path": "TODO",
       "block": "metallurgy_advanced",
       "world": "world_engineering",
@@ -3120,6 +3161,13 @@
       "money_cost": 281000,
       "deliveries": [
         { "item": "semiconductor_wafer", "quantity": 14 }
+      ],
+      "world_deliveries": [
+        { "item": "reptile", "quantity": 1 }
+      ],
+      "required_upgrades": [
+        { "upgrade": "furnace_heat", "level": 5 },
+        { "upgrade": "precision", "level": 1 }
       ]
     },
     {
@@ -3151,6 +3199,9 @@
       "money_cost": 366000,
       "deliveries": [
         { "item": "superconductor", "quantity": 7 }
+      ],
+      "world_deliveries": [
+        { "item": "chromium", "quantity": 10 }
       ]
     },
     {
@@ -3178,6 +3229,9 @@
       "money_cost": 973000,
       "deliveries": [
         { "item": "metamaterial", "quantity": 4 }
+      ],
+      "world_deliveries": [
+        { "item": "mammal", "quantity": 1 }
       ]
     },
     {
@@ -3205,6 +3259,12 @@
       "money_cost": 973000,
       "deliveries": [
         { "item": "quantum_processor", "quantity": 2 }
+      ],
+      "world_deliveries": [
+        { "item": "ecosystem", "quantity": 1 }
+      ],
+      "required_upgrades": [
+        { "upgrade": "precision", "level": 3 }
       ]
     },
     {
@@ -3232,6 +3292,9 @@
       "money_cost": 1330000,
       "deliveries": [
         { "item": "plasma_containment_ring", "quantity": 3 }
+      ],
+      "required_upgrades": [
+        { "upgrade": "precision", "level": 4 }
       ]
     },
     {
@@ -3259,6 +3322,12 @@
       "money_cost": 1370000,
       "deliveries": [
         { "item": "orbital_frame", "quantity": 2 }
+      ],
+      "world_deliveries": [
+        { "item": "early_humans", "quantity": 1 }
+      ],
+      "required_upgrades": [
+        { "upgrade": "precision", "level": 5 }
       ]
     },
     {
@@ -3284,7 +3353,7 @@
       "world": "world_engineering",
       "planned": true,
       "required_upgrades": [
-        { "upgrade": "precision", "level": 5 }
+        { "upgrade": "precision", "level": 6 }
       ],
       "money_cost": 1830000,
       "deliveries": [
@@ -3319,6 +3388,9 @@
       "money_cost": 4180000,
       "deliveries": [
         { "item": "graviton_lens", "quantity": 2 }
+      ],
+      "world_deliveries": [
+        { "item": "iron", "quantity": 10 }
       ]
     },
     {
@@ -3331,7 +3403,7 @@
       "effects": [
         { "type": "ConveyorSpeed", "value": 0.2 }
       ],
-      "prerequisites": ["automation_i"],
+      "prerequisites": ["automation_i", "hydrogen_synthesis"],
       "depth_in_tree": 3,
       "cost_prestige_currency": 0,
       "unlocks_items": [],
@@ -3341,6 +3413,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "transportation",
       "icon_path": "TODO",
       "block": "foundations",
       "world": "world_physics",
@@ -3368,6 +3441,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "transportation",
       "icon_path": "TODO",
       "advances_curve": false,
       "block": "foundations",
@@ -3395,6 +3469,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "transportation",
       "icon_path": "TODO",
       "block": "foundations",
       "world": "world_physics",
@@ -3422,6 +3497,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "transportation",
       "icon_path": "TODO",
       "block": "foundations",
       "world": "world_physics",
@@ -3449,6 +3525,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "transportation",
       "icon_path": "TODO",
       "block": "foundations",
       "world": "world_physics",
@@ -3476,6 +3553,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "transportation",
       "icon_path": "TODO",
       "block": "foundations",
       "world": "world_physics",
@@ -3503,6 +3581,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "transportation",
       "icon_path": "TODO",
       "block": "foundations",
       "world": "world_physics",
@@ -3530,6 +3609,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "transportation",
       "icon_path": "TODO",
       "block": "foundations",
       "world": "world_physics",
@@ -3557,6 +3637,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "transportation",
       "icon_path": "TODO",
       "block": "foundations",
       "world": "world_physics",
@@ -3584,6 +3665,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "transportation",
       "icon_path": "TODO",
       "block": "foundations",
       "world": "world_physics",
@@ -3635,6 +3717,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "A stiffer lattice holds its shape across a longer gap.",
+      "icon": "overpasses",
       "icon_path": "TODO",
       "block": "foundations",
       "world": "world_physics",
@@ -3662,6 +3745,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "Lift the field lattice off the floor and it carries its current through the air: belts can cross without touching.",
+      "icon": "overpasses",
       "icon_path": "TODO",
       "block": "foundations",
       "world": "world_physics",
@@ -3689,6 +3773,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "Lift the field lattice off the floor and it carries its current through the air: belts can cross without touching.",
+      "icon": "overpasses",
       "icon_path": "TODO",
       "block": "foundations",
       "world": "world_physics",
@@ -3716,6 +3801,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "Lift the field lattice off the floor and it carries its current through the air: belts can cross without touching.",
+      "icon": "overpasses",
       "icon_path": "TODO",
       "block": "foundations",
       "world": "world_physics",
@@ -3746,6 +3832,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "appraisal",
       "icon_path": "TODO",
       "block": "foundations",
       "world": "world_physics",
@@ -3773,6 +3860,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "appraisal",
       "icon_path": "TODO",
       "block": "foundations",
       "world": "world_physics",
@@ -3800,6 +3888,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "appraisal",
       "icon_path": "TODO",
       "block": "foundations",
       "world": "world_physics",
@@ -3827,6 +3916,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "appraisal",
       "icon_path": "TODO",
       "block": "foundations",
       "world": "world_physics",
@@ -3854,6 +3944,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "appraisal",
       "icon_path": "TODO",
       "block": "foundations",
       "world": "world_physics",
@@ -3881,6 +3972,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "appraisal",
       "icon_path": "TODO",
       "block": "foundations",
       "world": "world_physics",
@@ -3908,6 +4000,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "appraisal",
       "icon_path": "TODO",
       "block": "foundations",
       "world": "world_physics",
@@ -3935,6 +4028,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "appraisal",
       "icon_path": "TODO",
       "block": "foundations",
       "world": "world_physics",
@@ -3962,6 +4056,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "appraisal",
       "icon_path": "TODO",
       "block": "foundations",
       "world": "world_physics",
@@ -3989,6 +4084,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "appraisal",
       "icon_path": "TODO",
       "block": "foundations",
       "world": "world_physics",
@@ -4006,7 +4102,7 @@
       "effects": [
         { "type": "BuildArea", "value": 1 }
       ],
-      "prerequisites": ["automation_i"],
+      "prerequisites": ["automation_i", "hydrogen_synthesis"],
       "depth_in_tree": 3,
       "cost_prestige_currency": 0,
       "unlocks_items": [],
@@ -4016,6 +4112,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "grid_expansion",
       "icon_path": "TODO",
       "block": "foundations",
       "world": "world_physics",
@@ -4043,6 +4140,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "grid_expansion",
       "icon_path": "TODO",
       "block": "foundations",
       "world": "world_physics",
@@ -4070,6 +4168,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "grid_expansion",
       "icon_path": "TODO",
       "block": "foundations",
       "world": "world_physics",
@@ -4097,6 +4196,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "grid_expansion",
       "icon_path": "TODO",
       "block": "foundations",
       "world": "world_physics",
@@ -4124,6 +4224,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "grid_expansion",
       "icon_path": "TODO",
       "block": "chemistry_entry",
       "world": "world_chemistry",
@@ -4151,6 +4252,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "grid_expansion",
       "icon_path": "TODO",
       "block": "chemistry_entry",
       "world": "world_chemistry",
@@ -4178,6 +4280,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "grid_expansion",
       "icon_path": "TODO",
       "block": "chemistry_entry",
       "world": "world_chemistry",
@@ -4205,6 +4308,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "grid_expansion",
       "icon_path": "TODO",
       "block": "chemistry_entry",
       "world": "world_chemistry",
@@ -4216,7 +4320,7 @@
       "id": "grid_expansion_biology_1",
       "display_name": "Grid Expansion I",
       "branch": "Biology",
-      "cost_base_currency": 170000000,
+      "cost_base_currency": 40000000,
       "duration_seconds": 900,
       "description": "Build on a 16x16 area of this world's map (one more tile on each side).",
       "effects": [
@@ -4232,6 +4336,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "grid_expansion",
       "icon_path": "TODO",
       "block": "bio_cells",
       "world": "world_biology",
@@ -4243,7 +4348,7 @@
       "id": "grid_expansion_biology_2",
       "display_name": "Grid Expansion II",
       "branch": "Biology",
-      "cost_base_currency": 340000000,
+      "cost_base_currency": 80000000,
       "duration_seconds": 1170,
       "description": "Build on a 18x18 area of this world's map (one more tile on each side).",
       "effects": [
@@ -4259,6 +4364,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "grid_expansion",
       "icon_path": "TODO",
       "block": "bio_cells",
       "world": "world_biology",
@@ -4270,7 +4376,7 @@
       "id": "grid_expansion_biology_3",
       "display_name": "Grid Expansion III",
       "branch": "Biology",
-      "cost_base_currency": 680000000,
+      "cost_base_currency": 160000000,
       "duration_seconds": 1521,
       "description": "Build on a 20x20 area of this world's map (one more tile on each side).",
       "effects": [
@@ -4286,6 +4392,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "grid_expansion",
       "icon_path": "TODO",
       "block": "bio_cells",
       "world": "world_biology",
@@ -4297,7 +4404,7 @@
       "id": "grid_expansion_biology_4",
       "display_name": "Grid Expansion IV",
       "branch": "Biology",
-      "cost_base_currency": 1360000000,
+      "cost_base_currency": 320000000,
       "duration_seconds": 1977,
       "description": "Build on the whole 22x22 map of this world.",
       "effects": [
@@ -4313,6 +4420,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "grid_expansion",
       "icon_path": "TODO",
       "block": "bio_cells",
       "world": "world_biology",
@@ -4340,6 +4448,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "grid_expansion",
       "icon_path": "TODO",
       "block": "metallurgy_ores",
       "world": "world_engineering",
@@ -4368,6 +4477,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "grid_expansion",
       "icon_path": "TODO",
       "block": "metallurgy_ores",
       "world": "world_engineering",
@@ -4396,6 +4506,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "grid_expansion",
       "icon_path": "TODO",
       "block": "metallurgy_ores",
       "world": "world_engineering",
@@ -4424,6 +4535,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "grid_expansion",
       "icon_path": "TODO",
       "block": "metallurgy_ores",
       "world": "world_engineering",
@@ -4436,7 +4548,7 @@
       "id": "atp_reserves_1",
       "display_name": "ATP Reserves I",
       "branch": "Biology",
-      "cost_base_currency": 150000000,
+      "cost_base_currency": 36000000,
       "duration_seconds": 900,
       "description": "Up to 15 ATP can float on the Biology map.",
       "effects": [
@@ -4452,6 +4564,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "atp_reserves",
       "icon_path": "TODO",
       "block": "bio_cells",
       "world": "world_biology",
@@ -4463,7 +4576,7 @@
       "id": "atp_reserves_2",
       "display_name": "ATP Reserves II",
       "branch": "Biology",
-      "cost_base_currency": 240000000,
+      "cost_base_currency": 57600000,
       "duration_seconds": 1170,
       "description": "Up to 20 ATP can float on the Biology map.",
       "effects": [
@@ -4479,6 +4592,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "atp_reserves",
       "icon_path": "TODO",
       "block": "bio_cells",
       "world": "world_biology",
@@ -4490,7 +4604,7 @@
       "id": "atp_reserves_3",
       "display_name": "ATP Reserves III",
       "branch": "Biology",
-      "cost_base_currency": 384000000,
+      "cost_base_currency": 92200000,
       "duration_seconds": 1521,
       "description": "Up to 25 ATP can float on the Biology map.",
       "effects": [
@@ -4506,6 +4620,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "atp_reserves",
       "icon_path": "TODO",
       "block": "bio_cells",
       "world": "world_biology",
@@ -4517,7 +4632,7 @@
       "id": "atp_reserves_4",
       "display_name": "ATP Reserves IV",
       "branch": "Biology",
-      "cost_base_currency": 614000000,
+      "cost_base_currency": 147000000,
       "duration_seconds": 1977,
       "description": "Up to 30 ATP can float on the Biology map.",
       "effects": [
@@ -4533,6 +4648,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "atp_reserves",
       "icon_path": "TODO",
       "block": "bio_cells",
       "world": "world_biology",
@@ -4544,7 +4660,7 @@
       "id": "atp_reserves_5",
       "display_name": "ATP Reserves V",
       "branch": "Biology",
-      "cost_base_currency": 983000000,
+      "cost_base_currency": 236000000,
       "duration_seconds": 2570,
       "description": "Up to 35 ATP can float on the Biology map.",
       "effects": [
@@ -4560,6 +4676,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "atp_reserves",
       "icon_path": "TODO",
       "block": "bio_cells",
       "world": "world_biology",
@@ -4587,6 +4704,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "fusion_stacking",
       "icon_path": "TODO",
       "block": "first_fusion",
       "world": "world_physics",
@@ -4615,6 +4733,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "fusion_stacking",
       "icon_path": "TODO",
       "block": "first_fusion",
       "world": "world_physics",
@@ -4642,6 +4761,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "fusion_stacking",
       "icon_path": "TODO",
       "block": "first_fusion",
       "world": "world_physics",
@@ -4669,6 +4789,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "fusion_stacking",
       "icon_path": "TODO",
       "block": "first_fusion",
       "world": "world_physics",
@@ -4696,6 +4817,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "spallation_stacking",
       "icon_path": "TODO",
       "block": "metal_descent",
       "world": "world_physics",
@@ -4724,6 +4846,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "spallation_stacking",
       "icon_path": "TODO",
       "block": "metal_descent",
       "world": "world_physics",
@@ -4751,6 +4874,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "spallation_stacking",
       "icon_path": "TODO",
       "block": "metal_descent",
       "world": "world_physics",
@@ -4778,6 +4902,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "spallation_stacking",
       "icon_path": "TODO",
       "block": "metal_descent",
       "world": "world_physics",
@@ -4805,6 +4930,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "decay_stacking",
       "icon_path": "TODO",
       "block": "actinide_descent",
       "world": "world_physics",
@@ -4833,6 +4959,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "decay_stacking",
       "icon_path": "TODO",
       "block": "actinide_descent",
       "world": "world_physics",
@@ -4860,6 +4987,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "decay_stacking",
       "icon_path": "TODO",
       "block": "actinide_descent",
       "world": "world_physics",
@@ -4887,6 +5015,7 @@
       "unlocks_research": [],
       "resets_on_prestige": true,
       "codex_entry": "",
+      "icon": "decay_stacking",
       "icon_path": "TODO",
       "block": "actinide_descent",
       "world": "world_physics",
@@ -29663,7 +29792,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Welcome. I am The Architect, your guide through the Quantum Foundry. This facility builds matter from scratch, from smallest particles to massive mega-structures.",
+          "text": "Welcome. I am The Architect, your guide through the Quantum Foundry. Here we build matter from scratch, from the smallest particles up to mega-structures.",
           "portrait_path": "TODO",
           "pause_game": true,
           "highlight_target": "",
@@ -29671,15 +29800,7 @@
         },
         {
           "speaker_name": "The Architect",
-          "text": "Everything solid in the universe, such as planets, stars, and you, began as fundamental particles. Your job is to harvest them, combine them, and build upward.",
-          "portrait_path": "TODO",
-          "pause_game": true,
-          "highlight_target": "",
-          "action": ""
-        },
-        {
-          "speaker_name": "The Architect",
-          "text": "See that glowing blue field? That is a Lepton Field. Saturated with free electrons, every atom you will ever build needs them.",
+          "text": "See that glowing blue field? A Lepton Field, full of free electrons. Every atom you will ever build needs them.",
           "portrait_path": "TODO",
           "pause_game": true,
           "highlight_target": "electron_field",
@@ -29700,15 +29821,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Good work. Those electrons gave you your first entropy, but entropy alone cannot build matter.",
-          "portrait_path": "TODO",
-          "pause_game": true,
-          "highlight_target": "",
-          "action": ""
-        },
-        {
-          "speaker_name": "The Architect",
-          "text": "That orange field is a Quark Field. It generates Up Quarks and Down Quarks in equal measure every time you mine it. They are the raw ingredients for every proton and neutron you will ever craft.",
+          "text": "That orange field is a Quark Field: Up and Down Quarks, the ingredients of every proton and neutron. Tap it for two Up Quarks and one Down Quark.",
           "portrait_path": "TODO",
           "pause_game": true,
           "highlight_target": "quark_field",
@@ -29721,7 +29834,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Excellent work. You've synthesized protons and neutrons and converted them to entropy. Now, let's make our first atom. Purchase Hydrogen Synthesis in the Research panel.",
+          "text": "Your nucleons are flowing. Next, atoms: Hydrogen Synthesis unlocks the Atom Generator, which joins a proton and an electron into hydrogen. Purchase it in the Research panel.",
           "portrait_path": "TODO",
           "pause_game": true,
           "highlight_target": "",
@@ -29773,7 +29886,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Good. Those electrons built your first entropy.",
+          "text": "Good. That is your first entropy, the currency of this facility. Tapping by hand is slow, so let's put a machine to work.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -29825,7 +29938,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "The research tree is your progression map. Each node unlocks new processes, new materials, new machinery. Nothing in this facility advances without it.",
+          "text": "Open the menu on the left and find Research. Every new machine and process in this facility starts there.",
           "portrait_path": "TODO",
           "pause_game": true,
           "highlight_target": "",
@@ -29838,7 +29951,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Recombination I. This unlocks the strong nuclear force. It is the force that binds quarks into nucleons. Purchase it.",
+          "text": "Electrons alone won't build matter. Recombination I unlocks the strong nuclear force, which binds quarks into protons and neutrons. Purchase it.",
           "portrait_path": "TODO",
           "pause_game": true,
           "highlight_target": "",
@@ -29885,7 +29998,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Two Up Quarks, one Down Quark, bound by the strong force. The result: a proton. Charge +1. The nucleus of the simplest atom in existence. Craft two.",
+          "text": "Two Up Quarks and one Down Quark, bound by the strong force: a proton, the nucleus of the simplest atom. Craft one. Soon a machine will do this for you.",
           "portrait_path": "TODO",
           "pause_game": true,
           "highlight_target": "",
@@ -30019,40 +30132,11 @@
       ]
     },
     {
-      "id": "intro_automation_i",
-      "lines": [
-        {
-          "speaker_name": "The Architect",
-          "text": "You have enough entropy to unlock Automation I, your first engineering breakthrough. It enables the Harvester: a field collector that gathers particles on a continuous cycle, no tapping required.",
-          "portrait_path": "TODO",
-          "pause_game": true,
-          "highlight_target": "",
-          "action": ""
-        },
-        {
-          "speaker_name": "The Architect",
-          "text": "This is the transition point. Manual harvesting was a lesson. The Harvester is how you scale.",
-          "portrait_path": "TODO",
-          "pause_game": true,
-          "highlight_target": "",
-          "action": ""
-        },
-        {
-          "speaker_name": "The Architect",
-          "text": "Open the Research panel and purchase Automation I.",
-          "portrait_path": "TODO",
-          "pause_game": false,
-          "highlight_target": "",
-          "action": ""
-        }
-      ]
-    },
-    {
       "id": "buy_automation_i_context",
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Automation I. Purchase it and place your first Harvester.",
+          "text": "Automation I unlocks the Harvester: a collector that gathers particles on its own, no tapping required. Purchase it.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -30099,17 +30183,9 @@
         },
         {
           "speaker_name": "The Architect",
-          "text": "It keeps working while you are away, too. Close the game and your automated buildings still earn entropy at 20% of their normal rate, for up to 2 hours. You will be able to raise both limits later.",
+          "text": "It keeps working while you are away, too. Close the game and your automated buildings still earn entropy, at a reduced rate and for a limited time. You will be able to raise both limits later.",
           "portrait_path": "TODO",
           "pause_game": true,
-          "highlight_target": "",
-          "action": ""
-        },
-        {
-          "speaker_name": "The Architect",
-          "text": "As production scales, entropy accumulates. But there is a ceiling on each run. When your net worth approaches the prestige threshold, you will have extracted most of this run's value, and it will be time to reset. Each reset pays out Higgs Bosons, which you keep and spend on permanent upgrades.",
-          "portrait_path": "TODO",
-          "pause_game": false,
           "highlight_target": "",
           "action": ""
         }
@@ -30171,24 +30247,11 @@
       ]
     },
     {
-      "id": "intro_sfc_context",
-      "lines": [
-        {
-          "speaker_name": "The Architect",
-          "text": "Your quark Harvesters are running. The Strong Force Combiner fuses quarks into protons. Keep accumulating entropy and we will put those quarks to work.",
-          "portrait_path": "TODO",
-          "pause_game": false,
-          "highlight_target": "",
-          "action": ""
-        }
-      ]
-    },
-    {
       "id": "place_sfc_context",
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Place the Strong Force Combiner on the glowing tiles, just above your quark Harvesters. It will show as unpowered until you connect a generator. We will handle that next.",
+          "text": "Your quark Harvesters are running, and I sent $place_quark_harvester.reward entropy to put them to work. Place a Strong Force Combiner on the glowing tiles above them: it fuses quarks into protons. It shows as unpowered until a generator is in range. That is next.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -30296,19 +30359,6 @@
       ]
     },
     {
-      "id": "intro_atom_gen_context",
-      "lines": [
-        {
-          "speaker_name": "The Architect",
-          "text": "Nucleons are selling. But a proton and an electron together can become something more. The Atom Generator takes one of each and produces hydrogen. It is ready to place.",
-          "portrait_path": "TODO",
-          "pause_game": false,
-          "highlight_target": "",
-          "action": ""
-        }
-      ]
-    },
-    {
       "id": "place_atom_gen_context",
       "lines": [
         {
@@ -30361,6 +30411,14 @@
         {
           "speaker_name": "The Architect",
           "text": "Hydrogen. The simplest atom in existence, and the most abundant in the universe. Your factory is making it continuously, without your input.",
+          "portrait_path": "TODO",
+          "pause_game": true,
+          "highlight_target": "",
+          "action": ""
+        },
+        {
+          "speaker_name": "The Architect",
+          "text": "Next, Nucleosynthesis in the Research panel opens the rest of the periodic table. It costs $atomic_assembly.cost entropy, so let the factory earn it.",
           "portrait_path": "TODO",
           "pause_game": true,
           "highlight_target": "",
@@ -30728,28 +30786,6 @@
     },
 
     {
-      "_comment": "--- POST-TUTORIAL DIALOGUES (Phases ⑧–⑪) ---",
-      "id": "post_tutorial_intro",
-      "lines": [
-        {
-          "speaker_name": "The Architect",
-          "text": "Your factory runs on its own. Hydrogen flows from quark to atom to entropy — that is the foundation. Everything that follows builds on this loop.",
-          "portrait_path": "TODO",
-          "pause_game": true,
-          "highlight_target": "",
-          "action": ""
-        },
-        {
-          "speaker_name": "The Architect",
-          "text": "The Research panel shows your next frontier. Nucleosynthesis opens the rest of the periodic table, but it costs $atomic_assembly.cost entropy. Let the factory accumulate it.",
-          "portrait_path": "TODO",
-          "pause_game": false,
-          "highlight_target": "",
-          "action": ""
-        }
-      ]
-    },
-    {
       "id": "intro_atomic_assembly_context",
       "lines": [
         {
@@ -31059,7 +31095,7 @@
         },
         {
           "speaker_name": "The Architect",
-          "text": "Progress carries over when you prestige, so it takes a few runs. Tap the list to see what the current stage needs.",
+          "text": "Each run has a ceiling. When your net worth nears the prestige threshold, reset: the run pays out Higgs Bosons, which you keep and spend on permanent upgrades. Task progress carries over, so the stages take a few runs. Tap the list to see what the current stage needs.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -31075,7 +31111,7 @@
         },
         {
           "speaker_name": "The Architect",
-          "text": "One more tool is coming. After your second prestige the Cyclotron opens in the menu: kick a particle around its ring for 30 seconds and everything your factory earns is multiplied, up to three times, for a few minutes. It recharges, so come back to it. Build, balance, and bank the entropy.",
+          "text": "One more tool: the Cyclotron is open in the menu now. Kick a particle around its ring for 30 seconds and everything your factory earns is multiplied, up to three times, for a few minutes. It recharges, so come back to it. Build, balance, and bank the entropy.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -31084,12 +31120,12 @@
       ]
     },
     {
-      "_comment": "2026-11-19: one-shot intro when the Cyclotron unlocks (2nd prestige). Played by CyclotronController; skipped for saves that already ran it (cyclotronIntroSeen).",
+      "_comment": "2026-11-19: one-shot intro when the Cyclotron unlocks (main tutorial finished, 2026-12-22; was the 2nd prestige). Played by CyclotronController; skipped for saves that already ran it (cyclotronIntroSeen).",
       "id": "intro_cyclotron",
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "Your second prestige has charged the Cyclotron. Open it from the menu.",
+          "text": "Your first Carbon has charged the Cyclotron. Open it from the menu.",
           "portrait_path": "TODO",
           "pause_game": true,
           "highlight_target": "",
@@ -31266,7 +31302,7 @@
     {
       "id": "intro_dialogue",
       "hint": "",
-      "skip_condition": { "research_id": "recombination_i", "skip_to_id": "collect_quarks_for_nucleons" },
+      "skip_condition": { "research_id": "automation_i", "skip_to_id": "place_first_building" },
       "advance_condition": { "type": "UiEvent", "ui_event_id": "dialogue_complete" },
       "on_enter": { "dialogue_id": "intro_architect", "block_collection": true }
     },
@@ -31325,76 +31361,6 @@
       "on_enter": { "dialogue_id": "close_demon_first", "block_collection": true }
     },
     {
-      "id": "explain_quark_field",
-      "hint": "",
-      "advance_condition": { "type": "UiEvent", "ui_event_id": "dialogue_complete" },
-      "on_enter": {
-        "dialogue_id": "quark_field_explanation",
-        "highlight_target": "quark_field",
-        "highlight_mode": "VisualOnly",
-        "block_collection": true
-      }
-    },
-    {
-      "id": "collect_quarks",
-      "hint": "Tap the quark field to collect 5 Up Quarks and 5 Down Quarks.",
-      "advance_condition": {
-        "type": "InventoryMin",
-        "items": [
-          { "item_id": 1, "quantity": 5 },
-          { "item_id": 2, "quantity": 5 }
-        ]
-      },
-      "on_enter": {
-        "highlight_target": "quark_field",
-        "highlight_mode": "VisualOnly",
-        "collection_filter": "Quark",
-        "building_interaction_gate": "BlockAll",
-        "locked_messages": [
-          { "trigger_id": "electron_field", "message": "Time to collect quarks!",           "icon": "⚠", "modifier": "warning" },
-          { "trigger_id": "building",       "message": "Focus on the quark field for now.", "icon": "⚠", "modifier": "warning" }
-        ]
-      }
-    },
-    {
-      "id": "direct_to_maxwells_demon_quarks",
-      "hint": "Bring your quarks to Maxwell's Demon to convert them to entropy.",
-      "advance_condition": { "type": "UiEvent", "ui_event_id": "demon_opened" },
-      "on_enter": {
-        "dialogue_id": "demon_quarks_intro",
-        "highlight_target": "maxwells_demon",
-        "highlight_mode": "Full",
-        "block_collection": true,
-        "building_interaction_gate": "EntropySinkOnly",
-        "locked_messages": [
-          { "trigger_id": "electron_field", "message": "Deposit your quarks in Maxwell's Demon!", "icon": "⚠", "modifier": "warning" },
-          { "trigger_id": "quark_field",    "message": "Deposit your quarks in Maxwell's Demon!", "icon": "⚠", "modifier": "warning" }
-        ]
-      }
-    },
-    {
-      "id": "sell_quarks_in_demon",
-      "hint": "Drag your quarks into the demon to sell them.",
-      "advance_condition": {
-        "type": "InventoryZero",
-        "items": [
-          { "item_id": 1 },
-          { "item_id": 2 }
-        ]
-      },
-      "on_enter": {
-        "dialogue_id": "sell_quarks_intro",
-        "block_collection": true,
-        "demon_highlight_item_ids": [1, 2]
-      }
-    },
-    {
-      "id": "close_demon_panel_quarks",
-      "hint": "Great! Close the panel when you're ready.",
-      "advance_condition": { "type": "UiEvent", "ui_event_id": "demon_closed" },
-      "on_enter": { "dialogue_id": "close_demon_quarks", "block_collection": true }
-    },
-    {
       "id": "open_research_drawer",
       "hint": "Open the menu on the left to find the Research panel.",
       "advance_condition": { "type": "UiEvent", "ui_event_id": "drawer_opened" },
@@ -31409,261 +31375,6 @@
           { "trigger_id": "building",       "message": "Open the Research panel first.", "icon": "⚠", "modifier": "warning" },
           { "trigger_id": "nav_other",      "message": "Find the Research panel.",       "icon": "⚠", "modifier": "warning" }
         ]
-      }
-    },
-    {
-      "id": "buy_recombination_i",
-      "hint": "Purchase Recombination I to unlock nucleon synthesis.",
-      "advance_condition": { "type": "ResearchUnlocked", "research_id": "recombination_i" },
-      "on_enter": {
-        "dialogue_id": "recombination_i_context",
-        "pulse_button_id": "btn-research",
-        "block_collection": true,
-        "building_interaction_gate": "BlockAll",
-        "locked_messages": [
-          { "trigger_id": "electron_field", "message": "Purchase Recombination I first.", "icon": "⚠", "modifier": "warning" },
-          { "trigger_id": "quark_field",    "message": "Purchase Recombination I first.", "icon": "⚠", "modifier": "warning" },
-          { "trigger_id": "building",       "message": "Purchase Recombination I first.", "icon": "⚠", "modifier": "warning" },
-          { "trigger_id": "nav_other",      "message": "Use the Research panel.",         "icon": "⚠", "modifier": "warning" }
-        ]
-      }
-    },
-    {
-      "id": "recombination_unlocked",
-      "hint": "",
-      "advance_condition": { "type": "UiEvent", "ui_event_id": "dialogue_complete" },
-      "on_enter": {
-        "dialogue_id": "recombination_unlocked_dialogue",
-        "block_collection": true,
-        "building_interaction_gate": "BlockAll"
-      }
-    },
-    {
-      "id": "collect_quarks_for_nucleons",
-      "hint": "Collect 8 Up Quarks and 8 Down Quarks. You'll need them to synthesize 2 Protons and 2 Neutrons.",
-      "advance_condition": {
-        "type": "InventoryMin",
-        "items": [
-          { "item_id": 1, "quantity": 8 },
-          { "item_id": 2, "quantity": 8 }
-        ]
-      },
-      "locked_research_ids": ["hydrogen_synthesis"],
-      "on_enter": {
-        "highlight_target": "quark_field",
-        "highlight_mode": "VisualOnly",
-        "collection_filter": "Quark",
-        "building_interaction_gate": "BlockAll",
-        "locked_messages": [
-          { "trigger_id": "electron_field", "message": "Focus on quarks for now.", "icon": "⚠", "modifier": "warning" },
-          { "trigger_id": "building",       "message": "Gather quarks first.",       "icon": "⚠", "modifier": "warning" }
-        ]
-      }
-    },
-    {
-      "id": "open_recipe_panel_for_nucleons",
-      "hint": "Open the Recipe menu to craft nucleons from quarks.",
-      "advance_condition": { "type": "UiEvent", "ui_event_id": "recipe_panel_opened" },
-      "locked_research_ids": ["hydrogen_synthesis"],
-      "on_enter": {
-        "dialogue_id": "open_recipe_panel_context",
-        "pulse_button_id": "btn-recipes",
-        "block_collection": true,
-        "building_interaction_gate": "BlockAll",
-        "locked_messages": [
-          { "trigger_id": "building", "message": "Open the Build menu first.", "icon": "⚠", "modifier": "warning" }
-        ]
-      }
-    },
-    {
-      "id": "craft_two_protons",
-      "hint": "Craft 2 Protons. Each requires 2 Up Quarks and 1 Down Quark.",
-      "advance_condition": {
-        "type": "InventoryMin",
-        "items": [{ "item_id": 4, "quantity": 2 }]
-      },
-      "locked_research_ids": ["hydrogen_synthesis"],
-      "on_enter": { "dialogue_id": "craft_protons_context", "block_collection": true }
-    },
-    {
-      "id": "craft_two_neutrons",
-      "hint": "Now craft 2 Neutrons. Each requires 1 Up Quark and 2 Down Quarks.",
-      "advance_condition": {
-        "type": "InventoryMin",
-        "items": [{ "item_id": 5, "quantity": 2 }]
-      },
-      "locked_research_ids": ["hydrogen_synthesis"],
-      "on_enter": { "dialogue_id": "craft_neutrons_context", "block_collection": true }
-    },
-    {
-      "id": "direct_to_demon_for_nucleons",
-      "hint": "Tap Maxwell's Demon to sell your Protons and Neutrons for entropy.",
-      "advance_condition": { "type": "UiEvent", "ui_event_id": "demon_opened" },
-      "locked_research_ids": ["hydrogen_synthesis"],
-      "on_enter": {
-        "dialogue_id": "nucleons_to_demon_context",
-        "highlight_target": "maxwells_demon",
-        "highlight_mode": "VisualOnly",
-        "block_collection": true,
-        "building_interaction_gate": "EntropySinkOnly",
-        "locked_messages": [
-          { "trigger_id": "electron_field", "message": "Sell your nucleons first.",       "icon": "⚠", "modifier": "warning" },
-          { "trigger_id": "quark_field",    "message": "Sell your nucleons first.",       "icon": "⚠", "modifier": "warning" },
-          { "trigger_id": "building",       "message": "Tap Maxwell's Demon to sell.",   "icon": "⚠", "modifier": "warning" }
-        ]
-      }
-    },
-    {
-      "id": "sell_protons_and_neutrons",
-      "hint": "Deposit your Protons and Neutrons into the Demon.",
-      "advance_condition": {
-        "type": "InventoryZero",
-        "items": [
-          { "item_id": 4 },
-          { "item_id": 5 }
-        ]
-      },
-      "locked_research_ids": ["hydrogen_synthesis"],
-      "on_enter": {
-        "dialogue_id": "sell_nucleons_context",
-        "block_collection": true,
-        "demon_highlight_item_ids": [4, 5],
-        "building_interaction_gate": "EntropySinkOnly"
-      }
-    },
-    {
-      "id": "close_demon_after_nucleons",
-      "hint": "Close Maxwell's Demon.",
-      "advance_condition": { "type": "UiEvent", "ui_event_id": "demon_closed" },
-      "locked_research_ids": ["hydrogen_synthesis"],
-      "on_enter": {
-        "dialogue_id": "close_demon_nucleons_context",
-        "block_collection": true,
-        "building_interaction_gate": "EntropySinkOnly"
-      }
-    },
-    {
-      "id": "buy_hydrogen_synthesis",
-      "hint": "Purchase Hydrogen Synthesis in the Research panel to unlock atomic assembly.",
-      "advance_condition": { "type": "ResearchUnlocked", "research_id": "hydrogen_synthesis" },
-      "on_enter": {
-        "dialogue_id": "unlock_hydrogen_synthesis",
-        "pulse_button_id": "btn-research",
-        "block_collection": true,
-        "building_interaction_gate": "BlockAll",
-        "locked_messages": [
-          { "trigger_id": "electron_field", "message": "Purchase Hydrogen Synthesis first.", "icon": "⚠", "modifier": "warning" },
-          { "trigger_id": "quark_field",    "message": "Purchase Hydrogen Synthesis first.", "icon": "⚠", "modifier": "warning" },
-          { "trigger_id": "building",       "message": "Purchase Hydrogen Synthesis first.", "icon": "⚠", "modifier": "warning" },
-          { "trigger_id": "nav_other",      "message": "Use the Research panel.",            "icon": "⚠", "modifier": "warning" }
-        ]
-      }
-    },
-    {
-      "id": "gather_for_hydrogen",
-      "hint": "Collect 4 Up Quarks, 2 Down Quarks, and 2 Electrons to craft Hydrogen atoms.",
-      "is_substep": true,
-      "advance_condition": {
-        "type": "InventoryMin",
-        "items": [
-          { "item_id": 1, "quantity": 4 },
-          { "item_id": 2, "quantity": 2 },
-          { "item_id": 3, "quantity": 2 }
-        ]
-      },
-      "on_enter": {
-        "dialogue_id": "gather_hydrogen_context",
-        "building_interaction_gate": "BlockAll",
-        "locked_messages": [
-          { "trigger_id": "building", "message": "Gather resources first.", "icon": "⚠", "modifier": "warning" }
-        ]
-      }
-    },
-    {
-      "id": "craft_protons_for_hydrogen",
-      "hint": "Craft 2 Protons to use in Hydrogen synthesis.",
-      "is_substep": true,
-      "advance_condition": {
-        "type": "InventoryMin",
-        "items": [{ "item_id": 4, "quantity": 2 }]
-      },
-      "on_enter": {
-        "dialogue_id": "craft_protons_for_h_context",
-        "pulse_button_id": "btn-recipes",
-        "block_collection": true
-      }
-    },
-    {
-      "id": "craft_hydrogen",
-      "hint": "Combine a Proton and an Electron to craft 2 Hydrogen atoms.",
-      "is_substep": true,
-      "advance_condition": {
-        "type": "InventoryMin",
-        "items": [{ "item_id": 6, "quantity": 2 }]
-      },
-      "on_enter": {
-        "dialogue_id": "craft_hydrogen_context",
-        "pulse_button_id": "btn-recipes",
-        "block_collection": true
-      }
-    },
-    {
-      "id": "hydrogen_crafted",
-      "hint": "",
-      "advance_condition": { "type": "UiEvent", "ui_event_id": "dialogue_complete" },
-      "on_enter": {
-        "dialogue_id": "hydrogen_crafted_dialogue",
-        "block_collection": true,
-        "building_interaction_gate": "BlockAll"
-      }
-    },
-    {
-      "id": "direct_to_demon_for_hydrogen",
-      "hint": "Bring your Hydrogen atoms to Maxwell's Demon.",
-      "advance_condition": { "type": "UiEvent", "ui_event_id": "demon_opened" },
-      "on_enter": {
-        "dialogue_id": "hydrogen_to_demon",
-        "highlight_target": "maxwells_demon",
-        "highlight_mode": "Full",
-        "block_collection": true,
-        "building_interaction_gate": "EntropySinkOnly",
-        "locked_messages": [
-          { "trigger_id": "electron_field", "message": "Sell your hydrogen first.", "icon": "⚠", "modifier": "warning" },
-          { "trigger_id": "quark_field",    "message": "Sell your hydrogen first.", "icon": "⚠", "modifier": "warning" },
-          { "trigger_id": "building",       "message": "Tap Maxwell's Demon to sell.",    "icon": "⚠", "modifier": "warning" }
-        ]
-      }
-    },
-    {
-      "id": "sell_hydrogen_in_demon",
-      "hint": "Deposit your Hydrogen atoms to earn entropy.",
-      "advance_condition": {
-        "type": "InventoryZero",
-        "items": [{ "item_id": 6 }]
-      },
-      "on_enter": {
-        "block_collection": true,
-        "demon_highlight_item_ids": [6],
-        "building_interaction_gate": "EntropySinkOnly"
-      }
-    },
-    {
-      "id": "close_demon_after_hydrogen",
-      "hint": "Close Maxwell's Demon when ready.",
-      "advance_condition": { "type": "UiEvent", "ui_event_id": "demon_closed" },
-      "on_enter": {
-        "block_collection": true,
-        "building_interaction_gate": "EntropySinkOnly"
-      }
-    },
-    {
-      "id": "intro_automation_i",
-      "hint": "Open the Research panel and purchase Automation I.",
-      "advance_condition": { "type": "UiEvent", "ui_event_id": "dialogue_complete" },
-      "on_enter": {
-        "dialogue_id": "intro_automation_i",
-        "block_collection": true,
-        "building_interaction_gate": "BlockAll"
       }
     },
     {
@@ -31714,6 +31425,69 @@
       "on_enter": { "dialogue_id": "automation_context" }
     },
     {
+      "id": "buy_recombination_i",
+      "skip_condition": { "research_id": "hydrogen_synthesis", "skip_to_id": "place_quark_harvester" },
+      "hint": "Purchase Recombination I to unlock nucleon synthesis.",
+      "advance_condition": { "type": "ResearchUnlocked", "research_id": "recombination_i" },
+      "on_enter": {
+        "dialogue_id": "recombination_i_context",
+        "pulse_button_id": "btn-research",
+        "block_collection": true,
+        "building_interaction_gate": "BlockAll",
+        "locked_messages": [
+          { "trigger_id": "electron_field", "message": "Purchase Recombination I first.", "icon": "⚠", "modifier": "warning" },
+          { "trigger_id": "quark_field",    "message": "Purchase Recombination I first.", "icon": "⚠", "modifier": "warning" },
+          { "trigger_id": "building",       "message": "Purchase Recombination I first.", "icon": "⚠", "modifier": "warning" },
+          { "trigger_id": "nav_other",      "message": "Use the Research panel.",         "icon": "⚠", "modifier": "warning" }
+        ]
+      }
+    },
+    {
+      "id": "collect_quarks_for_nucleons",
+      "hint": "Tap the quark field to collect 2 Up Quarks and 1 Down Quark.",
+      "advance_condition": {
+        "type": "InventoryMin",
+        "items": [
+          { "item_id": 1, "quantity": 2 },
+          { "item_id": 2, "quantity": 1 }
+        ]
+      },
+      "on_enter": {
+        "dialogue_id": "quark_field_explanation",
+        "highlight_target": "quark_field",
+        "highlight_mode": "VisualOnly",
+        "collection_filter": "Quark",
+        "building_interaction_gate": "BlockAll",
+        "locked_messages": [
+          { "trigger_id": "electron_field", "message": "Focus on quarks for now.", "icon": "⚠", "modifier": "warning" },
+          { "trigger_id": "building",       "message": "Gather quarks first.",       "icon": "⚠", "modifier": "warning" }
+        ]
+      }
+    },
+    {
+      "id": "open_recipe_panel_for_nucleons",
+      "hint": "Open the Recipe menu to craft nucleons from quarks.",
+      "advance_condition": { "type": "UiEvent", "ui_event_id": "recipe_panel_opened" },
+      "on_enter": {
+        "dialogue_id": "open_recipe_panel_context",
+        "pulse_button_id": "btn-recipes",
+        "block_collection": true,
+        "building_interaction_gate": "BlockAll",
+        "locked_messages": [
+          { "trigger_id": "building", "message": "Open the Recipe menu first.", "icon": "⚠", "modifier": "warning" }
+        ]
+      }
+    },
+    {
+      "id": "craft_two_protons",
+      "hint": "Craft a Proton: 2 Up Quarks and 1 Down Quark.",
+      "advance_condition": {
+        "type": "InventoryMin",
+        "items": [{ "item_id": 4, "quantity": 1 }]
+      },
+      "on_enter": { "dialogue_id": "craft_protons_context", "block_collection": true }
+    },
+    {
       "_comment": "Quark harvesters come before the Combiner (#192). min_count 3 = the electron Harvester + one per quark field. reward_entropy covers the Combiner + Basic Generator (200e + 150e) (#274).",
       "id": "place_quark_harvester",
       "reward_entropy": 350,
@@ -31723,13 +31497,6 @@
         "dialogue_id": "place_quark_harvester_context",
         "pulse_button_id": "btn-place-harvester", "highlight_target": "spot:harvester@4,9,0;5,9,0", "highlight_mode": "Full"
       }
-    },
-    {
-      "_comment": "--- PHASE 6 CONT: NUCLEON PIPELINE (steps 34-41) ---",
-      "id": "intro_sfc",
-      "hint": "The Architect sent $place_quark_harvester.reward entropy: enough for a Strong Force Combiner and a generator to power it.",
-      "advance_condition": { "type": "UiEvent", "ui_event_id": "dialogue_complete" },
-      "on_enter": { "dialogue_id": "intro_sfc_context" }
     },
     {
       "id": "place_sfc",
@@ -31793,11 +31560,21 @@
       "on_enter": { "dialogue_id": "nucleon_loop_context" }
     },
     {
-      "_comment": "--- PHASE 6 CONT: HYDROGEN AUTOMATION (steps 42-46) ---",
-      "id": "intro_atom_gen",
-      "hint": "Save up entropy to place the Atom Generator.",
-      "advance_condition": { "type": "UiEvent", "ui_event_id": "dialogue_complete" },
-      "on_enter": { "dialogue_id": "intro_atom_gen_context" }
+      "id": "buy_hydrogen_synthesis",
+      "hint": "Purchase Hydrogen Synthesis in the Research panel to unlock the Atom Generator.",
+      "advance_condition": { "type": "ResearchUnlocked", "research_id": "hydrogen_synthesis" },
+      "on_enter": {
+        "dialogue_id": "unlock_hydrogen_synthesis",
+        "pulse_button_id": "btn-research",
+        "block_collection": true,
+        "building_interaction_gate": "BlockAll",
+        "locked_messages": [
+          { "trigger_id": "electron_field", "message": "Purchase Hydrogen Synthesis first.", "icon": "⚠", "modifier": "warning" },
+          { "trigger_id": "quark_field",    "message": "Purchase Hydrogen Synthesis first.", "icon": "⚠", "modifier": "warning" },
+          { "trigger_id": "building",       "message": "Purchase Hydrogen Synthesis first.", "icon": "⚠", "modifier": "warning" },
+          { "trigger_id": "nav_other",      "message": "Use the Research panel.",            "icon": "⚠", "modifier": "warning" }
+        ]
+      }
     },
     {
       "id": "place_atom_generator",
@@ -31832,22 +31609,13 @@
     },
     {
       "id": "hydrogen_loop_complete",
-      "hint": "Your factory is producing hydrogen automatically.",
+      "hint": "Your hydrogen loop is running. Save up $atomic_assembly.cost entropy to research Nucleosynthesis.",
       "advance_condition": { "type": "UiEvent", "ui_event_id": "dialogue_complete" },
       "on_enter": { "dialogue_id": "hydrogen_loop_context" }
     },
-
-    { "_comment": "--- PHASE ⑦ (building upgrades) was removed: the 1,000 entropy speed upgrade stalled the early game. Saves on those steps resume at post_tutorial_intro (ECSLoadBridge.RetiredSteps). ---" },
-
-    { "_comment": "--- PHASE ⑧: ATOMIC ASSEMBLY ---" },
-    {
-      "id": "post_tutorial_intro",
-      "hint": "Your hydrogen loop is running. Save up $atomic_assembly.cost entropy to research Nucleosynthesis.",
-      "advance_condition": { "type": "UiEvent", "ui_event_id": "dialogue_complete" },
-      "on_enter": { "dialogue_id": "post_tutorial_intro" }
-    },
-
-    { "_comment": "--- ⑧a: Nucleosynthesis unlock (insert motivation/pacing steps before this if needed) ---" },
+    { "_comment": "--- PHASE 9b: FUSION, the tutorial's ending (#275). Reactor A fuses Deuterium into Helium, reactor B fuses Helium into Carbon. Heavy elements, isotopes, radioactive isotopes and fission left the tutorial; saves on those steps resume via ECSLoadBridge.RetiredSteps. ---" },
+    { "_comment": "--- PHASE 9b: FUSION, the tutorial's ending (#275). Reactor A fuses Deuterium into Helium, reactor B fuses Helium into Carbon. Heavy elements, isotopes, radioactive isotopes and fission left the tutorial; saves on those steps resume via ECSLoadBridge.RetiredSteps. ---" },
+    { "_comment": "--- PHASE 9b: FUSION, the tutorial's ending (#275). Reactor A fuses Deuterium into Helium, reactor B fuses Helium into Carbon. Heavy elements, isotopes, radioactive isotopes and fission left the tutorial; saves on those steps resume via ECSLoadBridge.RetiredSteps. ---" },
     {
       "id": "buy_atomic_assembly",
       "hint": "Purchase Nucleosynthesis in the Research panel to unlock Helium-4.",
@@ -31863,8 +31631,7 @@
       "advance_condition": { "type": "UiEvent", "ui_event_id": "dialogue_complete" },
       "on_enter": { "dialogue_id": "atomic_assembly_unlocked_context" }
     },
-
-    { "_comment": "--- PHASE 6b: FIELD SYNTHESIS (more quark fields, so a second Combiner can make neutrons for helium) ---" },
+    { "_comment": "--- PHASE 9b: FUSION, the tutorial's ending (#275). Reactor A fuses Deuterium into Helium, reactor B fuses Helium into Carbon. Heavy elements, isotopes, radioactive isotopes and fission left the tutorial; saves on those steps resume via ECSLoadBridge.RetiredSteps. ---" },
     {
       "id": "buy_field_synthesis",
       "hint": "Save up $field_synthesis.cost entropy and research Field Synthesis.",
@@ -31915,8 +31682,7 @@
       "advance_condition": { "type": "ConveyorLinked", "from_building_id": "strong_force_combiner", "building_id": "atomic_assembler", "min_count": 2 },
       "on_enter": { "pulse_button_id": "btn-place-conveyor", "highlight_target": "route:strong_force_combiner>atomic_assembler", "highlight_mode": "Full" }
     },
-
-    { "_comment": "--- ⑧b: First element — He-4 (insert per-element steps here; Li, C, O, Si, Fe can each get a step) ---" },
+    { "_comment": "--- PHASE 9b: FUSION, the tutorial's ending (#275). Reactor A fuses Deuterium into Helium, reactor B fuses Helium into Carbon. Heavy elements, isotopes, radioactive isotopes and fission left the tutorial; saves on those steps resume via ECSLoadBridge.RetiredSteps. ---" },
     {
       "_comment": "ItemCraftedMin, not InventoryMin: the Atom Generator's belt carries Helium to the Demon, which sells it before it can reach the inventory. The reward covers Deuterium Synthesis (1,200e), Stellar Fusion (4,000e) and most of the first Fusion Reactor (1,500e), so the tutorial fits 45-60 min without cheapening the research for everyone (#275).",
       "id": "craft_first_helium",
@@ -31934,8 +31700,7 @@
       "advance_condition": { "type": "UiEvent", "ui_event_id": "dialogue_complete" },
       "on_enter": { "dialogue_id": "first_element_crafted_context" }
     },
-
-    { "_comment": "--- PHASE 9a: DEUTERIUM, the fuel for the first fusion. The Atom Generator builds only H, D and He; everything heavier comes from the Fusion Reactor. ---" },
+    { "_comment": "--- PHASE 9b: FUSION, the tutorial's ending (#275). Reactor A fuses Deuterium into Helium, reactor B fuses Helium into Carbon. Heavy elements, isotopes, radioactive isotopes and fission left the tutorial; saves on those steps resume via ECSLoadBridge.RetiredSteps. ---" },
     {
       "id": "intro_deuterium",
       "hint": "",
@@ -31958,7 +31723,6 @@
       },
       "on_enter": { "highlight_target": "atomic_assembler", "highlight_mode": "VisualOnly" }
     },
-
     { "_comment": "--- PHASE 9b: FUSION, the tutorial's ending (#275). Reactor A fuses Deuterium into Helium, reactor B fuses Helium into Carbon. Heavy elements, isotopes, radioactive isotopes and fission left the tutorial; saves on those steps resume via ECSLoadBridge.RetiredSteps. ---" },
     {
       "id": "intro_nuclear_reactors",
@@ -32103,13 +31867,13 @@
         { "id": "bio_place_atp", "hint": "Place an ATP Spring on the glowing tile.", "advance_condition": {"type": "FieldPurchasedMin", "field_id": "atp_field", "min_count": 1}, "on_enter": {"dialogue_id": "bio_tut_energy", "pulse_button_id": "btn-place-atp_field", "highlight_target": "cells:9,4", "highlight_mode": "Full"} },
         { "id": "bio_harvest_atp", "hint": "Place an Organic Harvester on the ATP Spring.", "advance_condition": {"type": "BuildingMin", "building_id": "organic_harvester", "min_count": 2}, "on_enter": {"pulse_button_id": "btn-place-organic_harvester", "highlight_target": "atp_field", "highlight_mode": "Full"} },
         { "id": "bio_place_synth", "hint": "Place a Biosynthesizer on the glowing tile.", "advance_condition": {"type": "BuildingMin", "building_id": "biosynthesizer", "min_count": 1}, "on_enter": {"dialogue_id": "bio_tut_synth", "pulse_button_id": "btn-place-biosynthesizer", "highlight_target": "spot:biosynthesizer@7,6,0", "highlight_mode": "Full"}, "reward_items": [{"item_id": 150, "quantity": 3}] },
-        { "id": "bio_first_carbohydrate", "hint": "The Biosynthesizer is chaining glucose. Wait for your first carbohydrate.", "advance_condition": {"type": "ItemCraftedMin", "items": [{"item_id": 166, "quantity": 1}]}, "on_enter": {"highlight_target": "biosynthesizer", "highlight_mode": "VisualOnly"}, "reward_entropy": 2900000 },
+        { "id": "bio_first_carbohydrate", "hint": "The Biosynthesizer is chaining glucose. Wait for your first carbohydrate.", "advance_condition": {"type": "ItemCraftedMin", "items": [{"item_id": 166, "quantity": 1}]}, "on_enter": {"highlight_target": "biosynthesizer", "highlight_mode": "VisualOnly"}, "reward_entropy": 37900000 },
         { "id": "bio_research_proteins", "hint": "Open Research and study Proteins.", "advance_condition": {"type": "ResearchUnlocked", "research_id": "bio_proteins"}, "on_enter": {"dialogue_id": "bio_tut_proteins", "pulse_button_id": "btn-research"} },
         { "id": "bio_place_peptides", "hint": "Place a Peptide Pool on the glowing tile.", "advance_condition": {"type": "FieldPurchasedMin", "field_id": "amino_acid_field", "min_count": 1}, "on_enter": {"pulse_button_id": "btn-place-amino_acid_field", "highlight_target": "cells:13,6", "highlight_mode": "Full"} },
         { "id": "bio_harvest_peptides", "hint": "Place an Organic Harvester on the Peptide Pool.", "advance_condition": {"type": "BuildingMin", "building_id": "organic_harvester", "min_count": 3}, "on_enter": {"pulse_button_id": "btn-place-organic_harvester", "highlight_target": "amino_acid_field", "highlight_mode": "Full"} },
         { "id": "bio_place_synth_2", "hint": "Place a second Biosynthesizer on the glowing tile.", "advance_condition": {"type": "BuildingMin", "building_id": "biosynthesizer", "min_count": 2}, "on_enter": {"pulse_button_id": "btn-place-biosynthesizer", "highlight_target": "spot:biosynthesizer@11,6,0", "highlight_mode": "Full"} },
         { "id": "bio_set_protein", "hint": "Tap the new Biosynthesizer and set it to Protein.", "advance_condition": {"type": "BuildingRecipeSet", "building_id": "biosynthesizer", "recipe_id": 193}, "on_enter": {"highlight_target": "biosynthesizer", "highlight_mode": "VisualOnly"}, "reward_items": [{"item_id": 219, "quantity": 3}] },
-        { "id": "bio_first_protein", "hint": "Wait for your first protein.", "advance_condition": {"type": "ItemCraftedMin", "items": [{"item_id": 165, "quantity": 1}]}, "on_enter": {"highlight_target": "biosynthesizer", "highlight_mode": "VisualOnly"}, "reward_entropy": 6000000 },
+        { "id": "bio_first_protein", "hint": "Wait for your first protein.", "advance_condition": {"type": "ItemCraftedMin", "items": [{"item_id": 165, "quantity": 1}]}, "on_enter": {"highlight_target": "biosynthesizer", "highlight_mode": "VisualOnly"}, "reward_entropy": 41000000 },
         { "id": "bio_research_glycoproteins", "hint": "Open Research and study Glycoproteins.", "advance_condition": {"type": "ResearchUnlocked", "research_id": "bio_glycoproteins"}, "on_enter": {"dialogue_id": "bio_tut_combine", "pulse_button_id": "btn-research"} },
         { "id": "bio_place_assembler", "hint": "Place a Cell Assembler on the glowing tile, between the Biosynthesizers.", "advance_condition": {"type": "BuildingMin", "building_id": "cell_assembler", "min_count": 1}, "on_enter": {"dialogue_id": "bio_tut_assembler", "pulse_button_id": "btn-place-cell_assembler", "highlight_target": "spot:cell_assembler@9,6,0", "highlight_mode": "Full"}, "reward_items": [{"item_id": 219, "quantity": 3}] },
         { "id": "bio_first_glycoprotein", "hint": "Carbohydrate and protein meet in the Cell Assembler. Wait for your first glycoprotein.", "advance_condition": {"type": "ItemCraftedMin", "items": [{"item_id": 231, "quantity": 1}]}, "on_enter": {"highlight_target": "cell_assembler", "highlight_mode": "VisualOnly"} },
@@ -32199,7 +31963,7 @@
       "stages": [
         { "id": "bio_task_1", "display_name": "Primordial Soup", "description": "Methane, ammonia and hydrogen cyanide: the raw broth life started in. Send them to the Calorimeter.", "items": [{"item": "methane", "quantity": 200}, {"item": "ammonia", "quantity": 200}, {"item": "hydrogen_cyanide", "quantity": 100}], "dialogue": "" },
         { "id": "bio_task_2", "display_name": "Acids and Oils", "description": "Sulfuric and phosphoric acid, and glycerol: the backbone pieces of every cell.", "items": [{"item": "sulfuric_acid", "quantity": 150}, {"item": "phosphoric_acid", "quantity": 150}, {"item": "glycerol", "quantity": 80}], "dialogue": "" },
-        { "id": "bio_task_3", "display_name": "Building Blocks", "description": "An amino acid, a sugar, a base and bone mineral: the first letters of life's alphabet, and its frame.", "items": [{"item": "glycine", "quantity": 40}, {"item": "glucose", "quantity": 60}, {"item": "adenine", "quantity": 30}, {"item": "bone_mineral", "quantity": 30}], "dialogue": "" },
+        { "id": "bio_task_3", "display_name": "Building Blocks", "description": "An amino acid, a sugar and a base: the first letters of life's alphabet.", "items": [{"item": "glycine", "quantity": 40}, {"item": "glucose", "quantity": 60}, {"item": "adenine", "quantity": 30}], "dialogue": "" },
         { "id": "bio_task_4", "display_name": "Molecules of Life", "description": "Peptides, membranes and ATP. Fill the order and Biology opens.", "items": [{"item": "dipeptide", "quantity": 20}, {"item": "phospholipid", "quantity": 15}, {"item": "atp", "quantity": 20}], "dialogue": "" }
       ]
     },
@@ -32211,7 +31975,7 @@
         { "id": "metal_task_1", "display_name": "Building Blocks", "description": "Life is built from proteins, sugars and membranes. Send them to Maxwell's Demon.", "items": [{"item": "protein", "quantity": 55}, {"item": "carbohydrate", "quantity": 55}, {"item": "lipid_membrane", "quantity": 40}], "dialogue": "" },
         { "id": "metal_task_2", "display_name": "First Cells", "description": "A cell copies itself. Send the first ones.", "items": [{"item": "prokaryotic_cell", "quantity": 10}], "dialogue": "" },
         { "id": "metal_task_3", "display_name": "Bodies", "description": "Tissues and organs: life gets large.", "items": [{"item": "tissue", "quantity": 2}, {"item": "organ", "quantity": 1}], "dialogue": "" },
-        { "id": "metal_task_4", "display_name": "Early Humans", "description": "Send the first people. They are ready to work with metal.", "items": [{"item": "early_humans", "quantity": 1}], "dialogue": "" }
+        { "id": "metal_task_4", "display_name": "Mammals", "description": "Send a pair of mammals. Warm, clever and quick to learn: their world is ready for metal.", "items": [{"item": "mammal", "quantity": 2}], "dialogue": "" }
       ]
     }
   ],

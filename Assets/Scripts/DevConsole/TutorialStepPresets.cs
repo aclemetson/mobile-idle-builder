@@ -19,17 +19,13 @@ namespace MobileIdleBuilder.Dev
         static readonly Dictionary<string, long> s_EntropyTable = new()
         {
             { "intro_dialogue",               250 },
-            { "buy_recombination_i",          265 },   // enough to afford 100e purchase
-            { "recombination_unlocked",       165 },   // after -100e
-            { "collect_quarks_for_nucleons",  165 },
-            { "buy_hydrogen_synthesis",       177 },   // enough to afford 50e purchase
-            { "gather_for_hydrogen",          127 },   // after -50e
-            { "buy_automation_i",             137 },   // enough to afford 25e purchase
-            { "place_first_building",         112 },   // after -25e; enough for 100e Harvester
-            { "place_conveyor",                12 },   // after -100e Harvester
-            { "automation_started",          387 },   // 12 + place_conveyor reward 375 (#274)
-            { "place_quark_harvester",        375 },   // two more Harvesters: 150e + 225e (1.5x purchase scaling)
-            { "intro_sfc",                   350 },   // after -375e Harvesters; place_quark_harvester reward 350 (#274)
+            { "buy_automation_i",             262 },   // 250 + 5 electrons sold; enough for the 25e purchase
+            { "place_first_building",         237 },   // after -25e; enough for the 100e Harvester
+            { "place_conveyor",               137 },   // after -100e Harvester
+            { "automation_started",           512 },   // 137 + place_conveyor reward 375 (#274)
+            { "buy_recombination_i",          512 },   // enough for the 100e purchase
+            { "collect_quarks_for_nucleons",  412 },   // after -100e
+            { "place_quark_harvester",        412 },   // two more Harvesters: 150e + 225e (1.5x purchase scaling)
             { "place_sfc",                   350 },   // Combiner 200e + Generator 150e, both covered by the reward
             { "place_generator",             150 },   // after -200e Combiner
             { "link_generator",               150 },   // enough for 150e Generator
@@ -37,12 +33,11 @@ namespace MobileIdleBuilder.Dev
             { "configure_sfc_recipes",         50 },
             { "route_nucleons_to_demon",        50 },
             { "nucleon_loop_complete",         100 },
-            { "intro_atom_gen",               350 },   // enough for 350e Atom Generator
+            { "buy_hydrogen_synthesis",       100 },   // g10: moved here from the hand-crafting chain; 50e
             { "place_atom_generator",         350 },
             { "connect_atom_gen_inputs",        50 },
             { "route_hydrogen_to_demon",        50 },
             { "hydrogen_loop_complete",         50 },
-            { "post_tutorial_intro",          200 },
             { "buy_atomic_assembly",          500 },   // enough for 500e Nucleosynthesis
             { "atomic_assembly_unlocked",      50 },
             { "buy_field_synthesis",          250 },   // enough for 250e Field Synthesis
@@ -113,7 +108,6 @@ namespace MobileIdleBuilder.Dev
             { "place_conveyor",                 100f },   // automation just started
             { "automation_started",             200f },
             { "place_quark_harvester",          250f },
-            { "intro_sfc",                      300f },
             { "place_sfc",                      500f },
             { "place_generator",                700f },
             { "link_generator",               1_000f },
@@ -121,12 +115,10 @@ namespace MobileIdleBuilder.Dev
             { "configure_sfc_recipes",        2_500f },
             { "route_nucleons_to_demon",      3_000f },
             { "nucleon_loop_complete",        4_000f },
-            { "intro_atom_gen",               5_000f },
             { "place_atom_generator",         6_000f },
             { "connect_atom_gen_inputs",      7_000f },
             { "route_hydrogen_to_demon",      8_000f },
             { "hydrogen_loop_complete",      10_000f },
-            { "post_tutorial_intro",         12_000f },
             { "buy_atomic_assembly",         14_000f },
             { "atomic_assembly_unlocked",    16_000f },
             { "buy_field_synthesis",         18_000f },
@@ -190,7 +182,7 @@ namespace MobileIdleBuilder.Dev
             { "place_conveyor",     k_PlaceConveyor_Fields },
             { "automation_started",    k_PlaceConveyor_Fields },
             { "place_quark_harvester", k_PlaceConveyor_Fields },
-            { "intro_sfc",             k_PlaceConveyor_Fields },
+            { "place_sfc",             k_PlaceConveyor_Fields },
         };
 
         public static FieldSaveData[] GetFields(string stepId)
@@ -198,7 +190,7 @@ namespace MobileIdleBuilder.Dev
             return s_FieldTable.TryGetValue(stepId, out var fields) ? fields : null;
         }
 
-        // ── Step 34: intro_sfc (also the source of the electron-only layout below)
+        // ── place_sfc (also the source of the electron-only layout below)
         // State: electron Harvester + one Harvester per quark field (Up / Down recipes), Maxwell's Demon present.
         // Maxwell's Demon (buildingId=7) is intentionally excluded — it is an entropy sink that
         // ClearGrid preserves in place. Including it here would cause LoadGrid to attempt a duplicate.
@@ -227,64 +219,14 @@ namespace MobileIdleBuilder.Dev
             k_PlaceConveyor_Buildings[0],
         };
 
-        // ── Step 34: place_sfc
-        // State: Harvester + Demon connected via conveyor; player places SFC.
-        static readonly BuildingSaveData[] k_PlaceSfc_Buildings        = null; // TODO
-        static readonly ConveyorSaveData[] k_PlaceSfc_Conveyors         = null;
-
-        // ── Step 41: nucleon_loop_complete
-        // State: Harvester(e) + Harvester(q) + SFC + Generator + Maxwell's Demon + full nucleon pipeline.
-        static readonly BuildingSaveData[] k_NucleonLoop_Buildings     = null; // TODO
-        static readonly ConveyorSaveData[] k_NucleonLoop_Conveyors      = null;
-
-        // ── Step 43: place_atom_generator
-        // State: Full nucleon pipeline running; player places Atom Generator.
-        static readonly BuildingSaveData[] k_PlaceAtomGen_Buildings    = null; // TODO
-        static readonly ConveyorSaveData[] k_PlaceAtomGen_Conveyors     = null;
-
-        // ── Step 46: hydrogen_loop_complete
-        // State: Nucleon pipeline + Atom Generator + full hydrogen loop to Maxwell's Demon.
-        static readonly BuildingSaveData[] k_HydrogenLoop_Buildings    = null; // TODO
-        static readonly ConveyorSaveData[] k_HydrogenLoop_Conveyors     = null;
-
-        // ── post_tutorial_intro onward (the upgrade_atom_generator_speed step was removed)
-        // State: Full hydrogen loop; Atom Generator at level 1.
-        static readonly BuildingSaveData[] k_UpgradeSpeed_Buildings    = null; // TODO
-        static readonly ConveyorSaveData[] k_UpgradeSpeed_Conveyors     = null;
-
         // Lookup table: stepId → (buildings, conveyors) pair
-        // Steps not listed here will use the nearest preceding defined checkpoint.
+        // A step not listed here has no saved layout: the jump leaves the grid as it is, and the console says so.
         static readonly Dictionary<string, (BuildingSaveData[] buildings, ConveyorSaveData[] conveyors)> s_GridTable = new()
         {
             { "place_conveyor",               (k_ElectronHarvester_Buildings, k_PlaceConveyor_Conveyors) },
             { "automation_started",           (k_ElectronHarvester_Buildings, k_ElectronBelt_Conveyors) },
             { "place_quark_harvester",        (k_ElectronHarvester_Buildings, k_ElectronBelt_Conveyors) },
-            { "intro_sfc",                    (k_PlaceConveyor_Buildings,  k_ElectronBelt_Conveyors) },
-            { "place_sfc",                    (k_PlaceSfc_Buildings,       k_PlaceSfc_Conveyors) },
-            { "place_generator",              (k_PlaceSfc_Buildings,       k_PlaceSfc_Conveyors) },
-            { "link_generator",               (k_PlaceSfc_Buildings,       k_PlaceSfc_Conveyors) },
-            { "route_quarks_to_sfc",          (k_PlaceSfc_Buildings,       k_PlaceSfc_Conveyors) },
-            { "configure_sfc_recipes",        (k_PlaceSfc_Buildings,       k_PlaceSfc_Conveyors) },
-            { "route_nucleons_to_demon",      (k_PlaceSfc_Buildings,       k_PlaceSfc_Conveyors) },
-            { "nucleon_loop_complete",        (k_NucleonLoop_Buildings,    k_NucleonLoop_Conveyors) },
-            { "intro_atom_gen",               (k_NucleonLoop_Buildings,    k_NucleonLoop_Conveyors) },
-            { "place_atom_generator",         (k_PlaceAtomGen_Buildings,   k_PlaceAtomGen_Conveyors) },
-            { "connect_atom_gen_inputs",      (k_PlaceAtomGen_Buildings,   k_PlaceAtomGen_Conveyors) },
-            { "route_hydrogen_to_demon",      (k_PlaceAtomGen_Buildings,   k_PlaceAtomGen_Conveyors) },
-            { "hydrogen_loop_complete",       (k_HydrogenLoop_Buildings,   k_HydrogenLoop_Conveyors) },
-            { "post_tutorial_intro",          (k_UpgradeSpeed_Buildings,   k_UpgradeSpeed_Conveyors) },
-            { "buy_atomic_assembly",          (k_UpgradeSpeed_Buildings,   k_UpgradeSpeed_Conveyors) },
-            { "atomic_assembly_unlocked",     (k_UpgradeSpeed_Buildings,   k_UpgradeSpeed_Conveyors) },
-            { "buy_field_synthesis",          (k_HydrogenLoop_Buildings,   k_HydrogenLoop_Conveyors) },
-            { "place_quark_field_pair",       (k_HydrogenLoop_Buildings,   k_HydrogenLoop_Conveyors) },
-            { "field_pair_placed",            (k_HydrogenLoop_Buildings,   k_HydrogenLoop_Conveyors) },
-            { "place_neutron_harvesters",     (k_HydrogenLoop_Buildings,   k_HydrogenLoop_Conveyors) },
-            { "place_neutron_combiner",       (k_HydrogenLoop_Buildings,   k_HydrogenLoop_Conveyors) },
-            { "set_neutron_recipe",           (k_HydrogenLoop_Buildings,   k_HydrogenLoop_Conveyors) },
-            { "route_quarks_to_neutron_combiner", (k_HydrogenLoop_Buildings, k_HydrogenLoop_Conveyors) },
-            { "route_neutrons_to_atom_gen",   (k_UpgradeSpeed_Buildings,   k_UpgradeSpeed_Conveyors) },
-            { "craft_first_helium",           (k_UpgradeSpeed_Buildings,   k_UpgradeSpeed_Conveyors) },
-            { "first_element_context",        (k_UpgradeSpeed_Buildings,   k_UpgradeSpeed_Conveyors) },
+            { "place_sfc",                    (k_PlaceConveyor_Buildings,  k_ElectronBelt_Conveyors) },
         };
 
         /// <summary>

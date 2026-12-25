@@ -49,6 +49,7 @@ namespace MobileIdleBuilder
     {
         public double Earned;     // pay from the trucks that filled and left
         public int    Paid;       // how many trucks that was
+        public int    Shipped;    // items those trucks carried away (the season's deliveries)
         public int    NewOrders;  // how many trucks came back with an order
     }
 
@@ -236,6 +237,7 @@ namespace MobileIdleBuilder
                 {
                     result.Earned += pay != null ? pay(t.item, t.qty) : 0d;
                     result.Paid++;
+                    result.Shipped += t.qty;
                     t.leave = LeaveDelay(trucks, t, bays);
                     t.away = t.trip = Staggered(trucks, t, bays, c.TruckTurnaround);
                     t.item = ""; t.qty = 0; t.loaded = 0; t.loadAcc = 0f; t.next = "";

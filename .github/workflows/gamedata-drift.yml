@@ -101,6 +101,7 @@ jobs:
 
       - name: Work out which packs to retire
         if: env.MODE == 'retire'
+        shell: bash   # turns on pipefail, so a script failure is not hidden by tee
         run: |
           if [ "$ENV_NAME" = "production" ]; then
             echo "::error::Production retires in Prod Publish Version, below the new update.minimum."; exit 1

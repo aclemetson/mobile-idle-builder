@@ -7,27 +7,33 @@ namespace MobileIdleBuilder.Tests
     public class GoogleSignInErrorsTests
     {
         [Test]
-        public void Android_UsesPlayServicesCodes()
+        public void Android_SaysWhatToDo()
         {
-            StringAssert.StartsWith("DEVELOPER_ERROR (10): ", GoogleSignInErrors.Describe(10, "10", android: true));
-            StringAssert.Contains("SHA-1", GoogleSignInErrors.Describe(10, "10", android: true));
-            StringAssert.StartsWith("SIGN_IN_CANCELLED (12501)", GoogleSignInErrors.Describe(12501, "12501", android: true));
-            // The enum would call 7 InternalError; on Android it is a network error.
-            StringAssert.StartsWith("NETWORK_ERROR (7)", GoogleSignInErrors.Describe(7, "InternalError", android: true));
+            Assert.AreEqual("sign-in was canceled", GoogleSignInErrors.DescribeAndroid("canceled", "activity is cancelled by the user."));
+            StringAssert.Contains("Add one", GoogleSignInErrors.DescribeAndroid("none", "No credentials available"));
+            StringAssert.Contains("Google Play services", GoogleSignInErrors.DescribeAndroid("services", null));
+        }
+
+        [Test]
+        public void Android_ASetupMistake_IsNeverShownAsACancel()
+        {
+            StringAssert.Contains("SHA-1", GoogleSignInErrors.DescribeAndroid("canceled", "[16] Account reauth failed."));
+            StringAssert.Contains("SHA-1", GoogleSignInErrors.DescribeAndroid("unknown", "[28444] Developer console is not set up correctly."));
+        }
+
+        [Test]
+        public void Android_UnknownError_KeepsGooglesMessage()
+        {
+            StringAssert.EndsWith("(boom 42)", GoogleSignInErrors.DescribeAndroid("unknown", "boom 42"));
+            Assert.AreEqual("Google reported an error", GoogleSignInErrors.DescribeAndroid(null, null));
         }
 
         [Test]
         public void Ios_UsesThePluginEnum()
         {
-            StringAssert.StartsWith("DeveloperError (6): ", GoogleSignInErrors.Describe(6, "DeveloperError", android: false));
-            StringAssert.StartsWith("Canceled (2)", GoogleSignInErrors.Describe(2, "Canceled", android: false));
-        }
-
-        [Test]
-        public void UnknownCode_StillShowsTheNumber()
-        {
-            Assert.AreEqual("Status (999)", GoogleSignInErrors.Describe(999, "999", android: true));
-            Assert.AreEqual("Status (999)", GoogleSignInErrors.Describe(999, null, android: false));
+            StringAssert.StartsWith("DeveloperError (6): ", GoogleSignInErrors.DescribeIos(6, "DeveloperError"));
+            StringAssert.StartsWith("Canceled (2)", GoogleSignInErrors.DescribeIos(2, "Canceled"));
+            Assert.AreEqual("Status (999)", GoogleSignInErrors.DescribeIos(999, null));
         }
     }
 }

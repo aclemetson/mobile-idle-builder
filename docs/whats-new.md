@@ -7,11 +7,4 @@
   (engineering.enabled, for one).
   HTML comments like this one are stripped. See scripts/whats_new.py.
 -->
-- The prestige currency has a name: Higgs Bosons, with a new symbol to match.
-- Sort items right on the belt. Research Belt Filters, then choose which item leaves by each side of a split. They replace the Filter building.
-- Items now glide smoothly along belts instead of jumping from tile to tile.
-- Chemistry has a new closed cycle, the Lime Cycle.
-- The Codex has tabs, and every item tells you what it is and where it is used in real life.
-- Power Relays can be rotated. They start with a shorter reach, and upgrades extend it.
-- Research costs after the early game have been rebalanced.
-- Fixed: some late Biology upgrades showed the wrong cost.
+- Easier to read: recipe cards and the grey hints and captions across the game are brighter.

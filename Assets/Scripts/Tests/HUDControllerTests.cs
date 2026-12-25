@@ -160,20 +160,7 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(47L, HudText.CalculatePrestigePreview(44721f));
         }
 
-        [Test]
-        public void CalculatePrestigePreview_MatchesPrestigeSystemRate()
-        {
-            // PrestigeSystem formula: floor(max(0, log10(netWorth / pbase) * pscale))
-            // pbase=5000 (default), pscale=50 (default). GameBootstrap.Instance is null in tests.
-            // This is the contract that keeps HUD display in sync with system behaviour.
-            const float netWorth = 12345f;
-            const float pbase    = 5000f;
-            const float pscale   = 50f;
-            long expected = (long)System.Math.Max(0, System.Math.Floor(System.Math.Log10(netWorth / pbase) * pscale));
-
-            Assert.AreEqual(expected, HudText.CalculatePrestigePreview(netWorth),
-                "HUD preview must match what PrestigeSystem will actually award");
-        }
+        // That the preview equals the real award: PrestigeSystemTests.Preview_IsWhatThePrestigePays_WithShopAndMegastructure.
 
         // ================================================================
         // BuildInputsText
@@ -268,9 +255,35 @@ namespace MobileIdleBuilder.Tests
         [Test]
         public void BuildIngredientsUI_SingleInput_SufficientCount_IsMet()
         {
-            // The green path requires a live ItemDatabase to resolve string→itemId.
-            // Covered by play-mode ManualCraftService integration tests.
-            Assert.Pass("Green path requires play-mode ItemDatabase.");
+            // The green path needs an ItemDatabase to turn the id into an item number.
+            var before = System.Linq.Enumerable.ToArray(ItemDatabase.AllStatic ?? new ItemSO[0]);
+            var item   = UnityEngine.ScriptableObject.CreateInstance<ItemSO>();
+            item.id = "test_quark"; item.itemId = 9001; item.symbol = "q";
+            var instance = typeof(SingletonMonoBehaviour<ItemDatabase>).GetProperty("Instance");
+            var previous = instance.GetValue(null);
+            var go = new UnityEngine.GameObject("ItemDatabase");
+            try
+            {
+                instance.SetValue(null, go.AddComponent<ItemDatabase>());
+                ItemDatabase.InjectForTesting(new[] { item });
+                var recipe = new RecipeJson
+                    { inputs = new List<RecipeIngredientJson> { new RecipeIngredientJson { id = "test_quark", quantity = 2 } } };
+
+                var met = HudText.BuildIngredientsUI(recipe, new Dictionary<int, int> { { 9001, 2 } })[0] as Label;
+                Assert.AreEqual("2/2 q", met.text);
+                Assert.IsTrue(met.ClassListContains("recipe-input-met"));
+                Assert.IsFalse(met.ClassListContains("recipe-input-missing"));
+
+                var short1 = HudText.BuildIngredientsUI(recipe, new Dictionary<int, int> { { 9001, 1 } })[0] as Label;
+                Assert.IsTrue(short1.ClassListContains("recipe-input-missing"), "one short is still missing");
+            }
+            finally
+            {
+                ItemDatabase.InjectForTesting(before);
+                instance.SetValue(null, previous);
+                UnityEngine.Object.DestroyImmediate(go);
+                UnityEngine.Object.DestroyImmediate(item);
+            }
         }
 
         [Test]

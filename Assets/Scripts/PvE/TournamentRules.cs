@@ -7,12 +7,13 @@ namespace MobileIdleBuilder
     {
         Disabled,   // pve.enabled is off
         Locked,     // the Chemistry tutorial isn't finished yet
-        Offline,    // no server status yet (offline or not signed in)
+        Offline,    // the server could not be reached (offline or not signed in)
         Waiting,    // entry closed and not entered this week: countdown to Friday
         Open,       // entry open and not entered: explainer + Start
         Running,    // in the 24h run (or its prestige is still pending)
         Finished,   // run over, results not settled yet
         Results,    // settled: rank, league move, reward
+        Loading,    // the first server answer is still on its way
     }
 
     /// <summary>
@@ -193,7 +194,8 @@ namespace MobileIdleBuilder
             if (!enabled) return TournamentPanelState.Disabled;
             if (!unlocked) return TournamentPanelState.Locked;
             if (InRun(t, nowUtc)) return TournamentPanelState.Running;   // works offline too
-            if (status == null || !string.IsNullOrEmpty(status.error)) return TournamentPanelState.Offline;
+            if (status == null) return TournamentPanelState.Loading;   // a failed first call leaves an error status
+            if (!string.IsNullOrEmpty(status.error)) return TournamentPanelState.Offline;
 
             // A status from before the current phase began (fetched before entry opened, or the panel was left
             // open across the boundary) must not hold the old phase: the clock decides until a refresh lands, and a
@@ -225,6 +227,16 @@ namespace MobileIdleBuilder
             if (t.TotalDays >= 1) return $"{(int)t.TotalDays}d {t.Hours}h";
             if (t.TotalHours >= 1) return $"{(int)t.TotalHours}h {t.Minutes:D2}m";
             return $"{t.Minutes}m {t.Seconds:D2}s";
+        }
+
+        /// <summary>A number that changes exactly when <see cref="FormatSpan"/> reads differently (hours, then minutes,
+        /// then seconds in the last hour), so a screen can skip formatting the same text every frame.</summary>
+        public static long SpanKey(TimeSpan t)
+        {
+            if (t < TimeSpan.Zero) t = TimeSpan.Zero;
+            if (t.TotalDays >= 1) return 2_000_000L + (long)t.TotalHours;
+            if (t.TotalHours >= 1) return 1_000_000L + (long)t.TotalMinutes;
+            return (long)t.TotalSeconds;
         }
 
         /// <summary>The prestige button's text during a run: still available, with the run's time left as a reminder.</summary>

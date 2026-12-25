@@ -171,6 +171,10 @@ namespace MobileIdleBuilder
             else if (sm != null && !sm.CloudReconcileDone)
                 GameLogger.Warning($"[ECSLoadBridge] Cloud reconcile not done after {cloudElapsed:F1}s — applying current save anyway.");
 
+            // Offline pay and timers below need the right time; asks only if this launch has no server time yet.
+            if (ClockGuard.IsSettled) ClockGuard.Check(this, resumed: false);
+            yield return ClockGuard.WaitUntilSettled();
+
             GameDataPackService.LockForRun();   // the balance numbers stay put from here to the next launch
             GameLogger.Info("[ECSLoadBridge] Applying save to ECS");
             try
@@ -326,8 +330,8 @@ namespace MobileIdleBuilder
                 {
                     ts.IsActive            = save.tutorial.isActive;
                     ts.FirstRunComplete    = false;
-                    ts.CurrentStepIndex    = ResumeAtUnboughtNucleosynthesis(
-                        ResolveStepIndex(save.tutorial.currentStepId), save.unlockedResearch);
+                    ts.CurrentStepIndex    = ResumeAtUnboughtAutomation(ResumeAtUnboughtNucleosynthesis(
+                        ResolveStepIndex(save.tutorial.currentStepId), save.unlockedResearch), save.unlockedResearch);
                     GameLogger.Debug($"[Save] Tutorial → step {ts.CurrentStepIndex} ('{save.tutorial.currentStepId}')  " +
                               $"active={ts.IsActive}  isNewGame={SaveManager.Instance.IsNewGame}");
                 }
@@ -342,6 +346,8 @@ namespace MobileIdleBuilder
                           $"'{save.tutorial.currentStepId}' was NOT applied; baked default stands.");
             }
 
+            ClockGuard.ClampTimers(save, GameClock.UtcNow);
+
             // Calculate and merge idle earnings before restoring ECS buffers
             var idleResult = OfflineCollectionService.CalculateAndApply(
                 save,
@@ -351,6 +357,7 @@ namespace MobileIdleBuilder
             {
                 _pendingIdleResult = idleResult;
                 TelemetryService.Instance?.RecordOfflineReturn(idleResult, resumed: false);
+                SeasonService.CreditIdle(save, idleResult);   // idle time counts toward the season's "make items" tasks
             }
 
             // The SubScene baked these two from the config when the game was built; a data pack or override may have
@@ -637,9 +644,9 @@ namespace MobileIdleBuilder
         internal static readonly System.Collections.Generic.Dictionary<string, string> RetiredSteps = new()
         {
             // The 1,000 entropy Atom Generator speed upgrade stalled the early game.
-            { "intro_building_upgrades",      "post_tutorial_intro" },
-            { "upgrade_atom_generator_speed", "post_tutorial_intro" },
-            { "upgrade_context",              "post_tutorial_intro" },
+            { "intro_building_upgrades",      "buy_atomic_assembly" },
+            { "upgrade_atom_generator_speed", "buy_atomic_assembly" },
+            { "upgrade_context",              "buy_atomic_assembly" },
             // Nucleosynthesis now comes before the neutron line, so neutrons never detour to the Demon.
             { "route_neutrons_to_demon",      "route_neutrons_to_atom_gen" },
             { "reroute_neutrons_to_atom_gen", "route_neutrons_to_atom_gen" },
@@ -668,7 +675,51 @@ namespace MobileIdleBuilder
             { "buy_fission_i",                 "tutorial_complete" },
             { "place_fission_reactor",         "tutorial_complete" },
             { "reactors_complete",             "tutorial_complete" },
+            // g10 fast start (2026-12-22): Automation I and the first Harvester come right after the first
+            // Demon sale. The quark, nucleon and hydrogen hand-crafting and Demon trips are gone; those saves
+            // never bought Automation I, so they resume at the Research step (ResumeAtUnboughtAutomation).
+            { "explain_quark_field",             "open_research_drawer" },
+            { "collect_quarks",                  "open_research_drawer" },
+            { "direct_to_maxwells_demon_quarks", "open_research_drawer" },
+            { "sell_quarks_in_demon",            "open_research_drawer" },
+            { "close_demon_panel_quarks",        "open_research_drawer" },
+            { "recombination_unlocked",          "open_research_drawer" },
+            { "craft_two_neutrons",              "open_research_drawer" },
+            { "direct_to_demon_for_nucleons",    "open_research_drawer" },
+            { "sell_protons_and_neutrons",       "open_research_drawer" },
+            { "close_demon_after_nucleons",      "open_research_drawer" },
+            { "gather_for_hydrogen",             "open_research_drawer" },
+            { "craft_protons_for_hydrogen",      "open_research_drawer" },
+            { "craft_hydrogen",                  "open_research_drawer" },
+            { "hydrogen_crafted",                "open_research_drawer" },
+            { "direct_to_demon_for_hydrogen",    "open_research_drawer" },
+            { "sell_hydrogen_in_demon",          "open_research_drawer" },
+            { "close_demon_after_hydrogen",      "open_research_drawer" },
+            { "intro_automation_i",              "buy_automation_i" },
+            // g10 first-session cuts (2026-12-23): read-only steps merged into their neighbours.
+            { "intro_sfc",                       "place_sfc" },
+            { "intro_atom_gen",                  "place_atom_generator" },
+            { "post_tutorial_intro",             "buy_atomic_assembly" },
         };
+
+        /// <summary>
+        /// g10 fast start: Automation I moved from after the hand-crafting chain to right after the first Demon
+        /// sale. A save made on a kept step of that chain (Recombination I, the quark and proton steps) under the
+        /// old order now sits past the purchase without having made it, so it goes back to the Research step.
+        /// Steps it already did advance on their own (they read live state, and Recombination I's step skips the
+        /// proton lesson once Hydrogen Synthesis is owned).
+        /// </summary>
+        internal static int ResumeAtUnboughtAutomation(int stepIndex, ICollection<string> unlockedResearch)
+        {
+            if (unlockedResearch != null && unlockedResearch.Contains("automation_i")) return stepIndex;
+
+            var steps = TutorialFlowSO.Current?.steps;
+            if (steps == null) return stepIndex;
+            int purchase = System.Array.FindIndex(steps, s => s.id == "buy_automation_i");
+            int research = System.Array.FindIndex(steps, s => s.id == "open_research_drawer");
+            if (purchase < 0) return stepIndex;
+            return stepIndex > purchase ? (research >= 0 ? research : purchase) : stepIndex;
+        }
 
         /// <summary>
         /// Nucleosynthesis moved ahead of the neutron line. A save made on one of those steps under the old

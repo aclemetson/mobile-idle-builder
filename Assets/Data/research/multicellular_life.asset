@@ -15,7 +15,7 @@ MonoBehaviour:
   id: multicellular_life
   displayName: Multicellular Life
   description: Grow complex cells into tissues and organs.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: fd29783f1bb5d9a4092c04a0c1662b06, type: 3}
   branch: 5
   prerequisites:
   - {fileID: 11400000, guid: 240993f671ca7ee4dbe584a41e7d081f, type: 2}
@@ -26,7 +26,9 @@ MonoBehaviour:
   requiredWorld: 
   world: world_biology
   track: 0
-  requiredUpgrades: []
+  requiredUpgrades:
+  - upgradeId: growth_media
+    level: 3
   costBaseCurrency: 305000000
   costPrestigeCurrency: 0
   moneyCost: 0
@@ -34,6 +36,7 @@ MonoBehaviour:
   fieldCooldownMult: 1
   effects: []
   deliveries: []
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: a775b60e267e65748a4383af8c453a13, type: 2}

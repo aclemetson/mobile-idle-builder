@@ -59,7 +59,8 @@ namespace MobileIdleBuilder
     {
         /// <summary><see cref="AuthSessionPolicy"/> decides (account picker on first install, silent otherwise).</summary>
         Policy,
-        /// <summary>Never show UI; fail if no cached Google credential.</summary>
+        /// <summary>No account picker; fail if no earlier Google sign-in. iOS shows nothing; Android may show Google's
+        /// sheet, within <see cref="AuthSessionPolicy.MayTryQuietGoogle"/>.</summary>
         Silent,
         /// <summary>Always show the account picker (Settings "Sign in with Google").</summary>
         Interactive,
@@ -91,6 +92,8 @@ namespace MobileIdleBuilder
     /// </summary>
     public struct AppleCredential
     {
+        /// <summary>Apple's stable id for this person in our apps; what the launch check asks Apple about.</summary>
+        public string UserId;
         public string IdToken;
         public string AuthorizationCode;
         public string Email;
@@ -132,6 +135,9 @@ namespace MobileIdleBuilder
     {
         /// <summary>PlayerPrefs key: "playerId|cloudStamp|localContentHash" of the last cloud exchange.</summary>
         public const string MarkerKey = "cloud_sync_marker";
+
+        /// <summary>Marker player written when an account's cloud save could not be read: matches nobody, so the next launch asks.</summary>
+        internal const string UnreadPlayer = "unread";
 
         public struct Marker
         {

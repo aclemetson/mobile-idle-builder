@@ -14,13 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.AchievementSO
   id: daily_complete
   displayName: Day Well Spent
-  description: Complete all daily achievements in a single day.
+  description: Complete every other daily achievement in a single day. Quick Cycle
+    is optional.
   icon: {fileID: 0}
   isHidden: 1
   category: 1
   triggerType: 7
   triggerTargetId: 
   triggerQuantity: 99999
+  lastRunShare: 0
+  optionalForBonus: 0
+  line: 
+  stage: 0
   rewards: []
   paidCurrencyReward: 8
   prestigeCurrencyReward: 0

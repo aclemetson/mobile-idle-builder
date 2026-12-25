@@ -59,7 +59,7 @@
 
         <!-- ═══ DRAWER HANDLE (always-visible left-edge tab) ═══ -->
         <ui:VisualElement class="drawer-handle-anchor" picking-mode="Ignore">
-            <ui:Button name="btn-drawer-handle" text="≡" class="drawer-handle" />
+            <ui:Button name="btn-drawer-handle" text="" class="drawer-handle glyph-host"><MobileIdleBuilder.GlyphIcon icon="Menu" /></ui:Button>
         </ui:VisualElement>
 
         <!-- ═══ DRAWER BACKDROP (tap outside to close) ═══ -->
@@ -133,6 +133,11 @@
                     <ui:Label text="Achieve" class="drawer-tile__caption" />
                 </ui:Button>
                 <ui:Label  name="achievements-locked-hint" text="Prestige to Unlock" class="drawer-locked-hint hidden" />
+                <!-- Season (#642, SeasonPanelSubController): shown while season.enabled is on. -->
+                <ui:Button name="btn-season" text="" class="drawer-nav-btn drawer-tile hidden">
+                    <MobileIdleBuilder.GlyphIcon icon="Clock" class="drawer-tile__icon" />
+                    <ui:Label text="Season" class="drawer-tile__caption" />
+                </ui:Button>
                 <ui:Button name="btn-worlds" text="" class="drawer-nav-btn drawer-tile">
                     <MobileIdleBuilder.GlyphIcon icon="Worlds" class="drawer-tile__icon" />
                     <ui:Label text="Worlds" class="drawer-tile__caption" />
@@ -336,6 +341,18 @@
                 <ui:Label name="rewards-info" text="Watch a short ad for a bonus. Limited per day." class="recipe-inputs" />
                 <ui:VisualElement name="rewards-rows" />
             </ui:ScrollView>
+        </ui:VisualElement>
+
+        <!-- ═══ SEASON PANEL (#642, SeasonPanelSubController + SeasonPanelView) ═══ -->
+        <ui:VisualElement name="season-panel" class="slide-panel hidden">
+            <ui:VisualElement class="panel-header">
+                <ui:Label name="season-title" text="Season" class="panel-title" />
+                <ui:Button name="btn-close-season" text="" class="close-btn glyph-host"><MobileIdleBuilder.GlyphIcon icon="Close" /></ui:Button>
+            </ui:VisualElement>
+            <ui:ScrollView name="season-list" class="recipe-list"
+                           vertical-scroller-visibility="Auto"
+                           horizontal-scroller-visibility="Hidden" />
+            <ui:Button name="season-claim-all-btn" text="Claim All" class="achievements-claim-all-btn hidden" />
         </ui:VisualElement>
 
         <!-- ═══ ACHIEVEMENTS PANEL ═══ -->
@@ -574,6 +591,7 @@
                 <ui:Button name="btn-player-name" text="Choose a player name" class="drawer-nav-btn" />
                 <ui:Button name="btn-apple-sign-in" text="" class="drawer-nav-btn sign-in-btn apple-sign-in-btn hidden" />
                 <ui:Button name="btn-google-sign-in" text="" class="drawer-nav-btn sign-in-btn google-sign-in-btn hidden" />
+                <ui:Button name="btn-sign-out" text="Sign out" class="drawer-nav-btn hidden" />
                 <ui:Button name="btn-delete-account" text="Delete account" class="drawer-nav-btn drawer-nav-btn--danger" />
                 <ui:Label text="REDEEM CODE" class="drawer-section-title" />
                 <ui:Label name="redeem-note" text="" class="settings-account hidden" />

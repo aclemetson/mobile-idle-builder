@@ -1,5 +1,7 @@
 # Live ops: game-data publisher (#210)
 
+Step by step, with rollback and troubleshooting: [docs/runbooks/live-ops-data.md](../docs/runbooks/live-ops-data.md).
+
 `gamedata.json` is the reviewed source for the `gamedata.*` Remote Config keys. Use it to re-tune allow-listed
 numbers and to announce the change, without a store release. Players get the new values on their next cold start.
 
@@ -33,6 +35,30 @@ merging them. Publish `main` again afterwards to put development back on the mer
 the only source.
 
 Manual workflows only show up once the workflow file is on `main`.
+
+## Seasons (#642)
+
+Each season is one file, `live-ops/seasons/<id>.json`, in the same shape as `Assets/Resources/Seasons/season_0.json`
+(the id must match the file name). **Publish Season** (Actions, or the admin site's Game config page) writes it to
+one environment in two places, so the game and the server run the same season:
+
+| Where | What | Read by |
+|---|---|---|
+| Cloud Save custom item `season_<id>`, key `def` | the definition | the Cloud Code module (SeasonReport / SeasonClaim) |
+| Remote Config `season.id`, `season.def` (string) | the id and the definition | the game, at the next cold start |
+
+The Cloud Save copy is written first. `season.enabled` is not touched: turn seasons on with the flag.
+
+1. Add or change the file in a PR. The checks run the game's own season rules on every file (the module test
+   `LiveOpsSeasons_AllFilesPassTheGamesChecks`) and `scripts/test_season_publish.py`. A start that is not a Monday
+   warns. Check locally with `python scripts/season_publish.py check live-ops/seasons/<id>.json`.
+2. Actions > **Publish Season** > Run workflow: `season` = the file name, `environment`, `dry_run` on first (it is
+   on by default), then off. Production also needs `confirm` = `production` and approval in GitHub.
+3. Cold-start a build on that environment; `season` in the dev console shows the id and dates.
+
+Don't change the dates, tasks or tiers of a season players are in: their points and claims are kept per season id.
+Fix a running season by publishing a new id. The `ci-project` service account needs **Cloud Save Editor** as well
+as Remote Config Admin.
 
 ## Data packs (#764)
 
@@ -83,7 +109,7 @@ then points the base's entry at it. Players get it on their next launch. To take
 `pack` = the second pack and `upload_only` on. It uploads the pack and prints a pointer in the run summary without
 changing Remote Config. In the Unity Cloud Dashboard, development environment, Remote Config > Game Overrides,
 create an override for a share of players (or the tester audience) that sets `gamedata.pack` to that pointer.
-Analytics compare the groups by `data_pack`. When the test ends, delete the override (or publish the winner
+Compare the groups in our own telemetry store by the batch's `pack` (pack version). When the test ends, delete the override (or publish the winner
 normally). A later publish rewrites only the base value, so the override keeps the B pointer until removed.
 
 ### Keeping builds and packs in step
@@ -109,7 +135,7 @@ and isn't checked. The pack file must be on the branch, with the sha256 the poin
 - **`gamedata.overrides`** apply to every build, the new one included, so the check warns while any are live.
   Fold them into `game_data.json` in the release and empty `overrides` in `gamedata.json`.
 - Publishing also drops entries for builds below every `update.minimum.*`. Remove one by hand in the dashboard
-  sooner if nobody runs that build (analytics `data_pack`).
+  sooner if nobody runs that build (`pack` in our telemetry store).
 
 The upload uses the `ci-ccd` service account (`UGS_CCD_SERVICE_KEY_ID` / `UGS_CCD_SERVICE_KEY_SECRET`,
 docs/runbooks/secrets.md); the pointer goes through `ci-project`, like the rest of this workflow.

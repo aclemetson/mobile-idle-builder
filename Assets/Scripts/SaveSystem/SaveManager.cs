@@ -95,6 +95,10 @@ namespace MobileIdleBuilder
 
             AuthSessionPolicy.RecordAppOpen();
             _cloud = new UGSCloudSaveService();
+
+            // Ask for server time early, so the load rarely waits for it. A new install has nothing to pay yet and
+            // makes no network call this early; ECSLoadBridge asks for it.
+            if (!IsNewGame) ClockGuard.Check(this, resumed: false);
         }
 
         IEnumerator Start()
@@ -127,6 +131,8 @@ namespace MobileIdleBuilder
         {
             if (paused)
             {
+                if (_returnPayPending) PayForTimeAway();   // left again before the clock check ended: don't lose that pay
+
                 // Write departure time to PlayerPrefs immediately — this is the most
                 // reliable record because PlayerPrefs.Save() is OS-managed and
                 // survives even if the process is killed before the JSON file flushes.
@@ -138,8 +144,32 @@ namespace MobileIdleBuilder
             }
             else
             {
-                OnReturnFromBackground();
+                ReturnFromBackground();
             }
+        }
+
+        bool _returnPayPending;
+        bool _simulatingAway;   // DevSimulateAway: the shift is the test, and its callers read the result at once
+
+        // The phone's date may have been changed while the game was away, so server time is asked for first.
+        void ReturnFromBackground()
+        {
+            if (!_simulatingAway) ClockGuard.Check(this, resumed: true);
+            _returnPayPending = true;
+            if (ClockGuard.IsSettled) PayForTimeAway();
+            else                      StartCoroutine(PayWhenClockSettled());
+        }
+
+        IEnumerator PayWhenClockSettled()
+        {
+            yield return ClockGuard.WaitUntilSettled();
+            if (_returnPayPending) PayForTimeAway();
+        }
+
+        void PayForTimeAway()
+        {
+            _returnPayPending = false;
+            OnReturnFromBackground();
         }
 
         /// <summary>
@@ -255,7 +285,7 @@ namespace MobileIdleBuilder
             return now - lastPushStartedAt >= minIntervalSeconds;
         }
 
-        // Called when the app returns from background (OnApplicationPause(false)).
+        // Called when the app returns from background (OnApplicationPause(false)), once the clock is checked.
         // Recalculates idle earnings using the PlayerPrefs departure timestamp so
         // that background→foreground cycles show the modal, not just cold boots.
         // Works identically on Android and iOS — no platform directives needed.
@@ -273,6 +303,7 @@ namespace MobileIdleBuilder
             if (!string.IsNullOrEmpty(backgroundedAt))
                 PlayerPrefs.DeleteKey(BackgroundTimestampKey);
 
+            ClockGuard.ClampTimers(_current, GameClock.UtcNow);
             var result = OfflineCollectionService.CalculateAndApply(
                 _current,
                 gameConfig,
@@ -281,6 +312,7 @@ namespace MobileIdleBuilder
 
             if (result == null) return;
             TelemetryService.Instance?.RecordOfflineReturn(result, resumed: true);
+            SeasonService.CreditIdle(_current, result);   // idle time counts toward the season's "make items" tasks
 
             // CalculateAndApply only credits SaveData. ECS is already live here (unlike the cold-boot
             // path, which copies save -> ECS afterwards), so the payout must be written through too,
@@ -422,6 +454,9 @@ namespace MobileIdleBuilder
             if (fetchFailed && (accountSwitched || (marker.IsSet && marker.PlayerId != playerId)))
             {
                 _pushesHeldUntilRelaunch = true;
+                // Without a marker the next launch would keep whichever save is newer, so a new game started now would
+                // replace the unread one. A marker no player matches makes it ask instead.
+                if (!marker.IsSet) SaveSync.SaveMarker(SaveSync.UnreadPlayer, SaveSync.UnreadPlayer, 0);
                 GameLogger.Warning("[SaveManager] Cloud save unreadable after an account change: no cloud pushes until the next launch.");
             }
 
@@ -797,8 +832,95 @@ namespace MobileIdleBuilder
             onDone?.Invoke(Loc.Ui("Signed in with {0}.", name));
         }
 
+        // ── Sign out ──────────────────────────────────────────────────────────
+
+        /// <summary>
+        /// True from a sign-out until the next player's save is settled. This device then holds a blank game that
+        /// belongs to nobody, so nothing is written to disk or the cloud.
+        /// </summary>
+        public bool SigningOut { get; private set; }
+
+        /// <summary>
+        /// Settings "Sign out": saves to the account first and stops when that fails, then ends the session, empties
+        /// this device and reloads into the first sign-in window, as a fresh install. <paramref name="onDone"/> gets
+        /// why it stopped, or null once signed out.
+        /// </summary>
+        public IEnumerator SignOutFromSettings(Action<string> onDone)
+        {
+            if (SigningOut || !CloudReconcileDone || AwaitingSaveChoice || CloudPushSuspended || PrestigeRunReset.ReloadPending)
+            {
+                onDone?.Invoke(Loc.Ui("Still loading. Try again in a moment."));
+                yield break;
+            }
+            if (_cloud == null || !_cloud.IsAvailable || !FeatureFlags.CloudSaveEnabled)
+            {
+                onDone?.Invoke(Loc.Ui("Can't sign out while offline: your progress has to be saved to your account first."));
+                yield break;
+            }
+
+            // An older push still uploading could land after this one and leave the account with less progress.
+            var earlier = _pushInFlight;
+            yield return new WaitUntil(() => earlier.IsCompleted);
+            SaveLocal();
+            var push = PushAndRecord();
+            yield return new WaitUntil(() => push.IsCompleted);
+            if (push.IsFaulted || !push.Result)
+            {
+                GameLogger.Warning("[SaveManager] Sign out stopped: the save did not reach the cloud.");
+                onDone?.Invoke(Loc.Ui("Not signed out: your progress couldn't be saved to your account. Try again."));
+                yield break;
+            }
+
+            CloudPushSuspended = true;
+            SigningOut = true;
+            try
+            {
+                var last = _pushInFlight;   // an autosave that started meanwhile
+                yield return new WaitUntil(() => last.IsCompleted);
+
+                string failed = null;
+                try { _cloud.SignOut(); }
+                catch (Exception ex) { failed = ex.Message; }
+                if (failed != null)
+                {
+                    GameLogger.Error($"[SaveManager] Sign out failed: {failed}");
+                    onDone?.Invoke(Loc.Ui("Couldn't sign out. Try again."));
+                    yield break;
+                }
+
+                KeepCopy(_current, ReplacedLocalFile);
+                CloudReconcileDone = false;   // the load waits for the next player, as on a first launch
+                _pushesHeldUntilRelaunch = false;
+                _lastPushedHash = 0;
+                _pushingHash    = 0;
+                PlayerPrefs.DeleteKey(SaveSync.MarkerKey);
+                PlayerPrefs.Save();
+                TelemetryService.Instance?.StopForSignOut();
+                CrystalWallet.ResetForNewAccount();
+
+                bool reloads = ECSLoadBridge.Instance != null && ECSLoadBridge.Instance.SaveApplied;
+                StartFreshSave(null, "Signed out");
+                // No file at all, so closing the app at the sign-in window still counts as a fresh install and the
+                // next sign-in takes its cloud save. This also removes the old account's save.json.bak.
+                _local.Delete();
+                onDone?.Invoke(null);
+
+                // The sign-in window opens on the loading screen, and only while the new scene is loading.
+                if (reloads)
+                    yield return new WaitUntil(() => ECSLoadBridge.Instance != null && !ECSLoadBridge.Instance.IsLoaded);
+                yield return InitialCloudReconcile();
+            }
+            finally
+            {
+                SigningOut = false;
+                CloudPushSuspended = false;
+            }
+        }
+
         public void SaveLocal(bool skipGridFlush = false, bool skipECSFlush = false)
         {
+            if (SigningOut) return;
+
             // Until the save has been applied to ECS, ECS holds baked defaults and an EMPTY grid. Flushing
             // that would overwrite the good save: currency with zeros, and every building, belt and field
             // with nothing. Skip both ECS and grid snapshots; _current still holds the save loaded at
@@ -945,7 +1067,9 @@ namespace MobileIdleBuilder
             if (seconds <= 0) return;
             OnApplicationPause(true);
             GameClock.DevShift(TimeSpan.FromSeconds(seconds));
-            OnApplicationPause(false);
+            _simulatingAway = true;
+            try     { OnApplicationPause(false); }
+            finally { _simulatingAway = false; }
         }
 #endif
 

@@ -130,6 +130,14 @@ that keeps the checklist and notes.
 - For idle gaps use `away <seconds>` (offline earnings with the idle cap), not a high speed.
 - The speed does not survive an app restart.
 
+**Seasons** (#642): `season on` turns seasons on for the session (the `season.enabled` flag stays as it is), then the drawer shows a Season button (its own panel; progress updates live while it is open). `season` prints the day, week, points, tier and today's tasks. `season start` makes today day 1; `season day 8` jumps to week 2; `season points 300` adds points so tiers can be claimed; `season reset` clears this season's points and claims (`season reset all` also drops the dev start day); `season reload` reads the definition again after a Remote Config change. Task counting is real: crafting, placing, research, prestige and the first launch of each UTC day all count. The "Deliver N items" tasks count items that reach the Demon or Calorimeter (or ship on an Engineering truck): live on screen, the other worlds at 100% while you play, and every world's idle payout on a return (logged as `[Season] Idle ... delivered N items`). `season` shows the snapshots' deliveries a second. Claims pay real crystals, entropy and prestige currency into the save, so test on a `tutorial fresh` or `visit` run, or accept the rewards.
+
+**Main tutorial as a new player**: `tutorial fresh` saves your game as the `visit return` point, then loads a brand-new
+save on the same account (no prestige, research, achievements or upgrades; starting entropy; the main tutorial from
+step 0), so the tutorial plays exactly as on a first install. `visit return` brings your game back. Finish with
+`visit return` in the same sitting: until then the test run saves and syncs like normal play. Recipe knowledge is
+separate and stays as it is (2026-12-22, g10).
+
 **World tutorials**: `tutorial worlds` lists every world with the two ways in: `tutorial restart <world>` (keep your
 game, enter that world on a fresh map, its tutorial from the start) and `block load <its first block>` (a typical
 first arrival).
@@ -169,7 +177,7 @@ Notes:
 - [ ] `spawn building maxwells_demon` → flat gold **torus** filling its 3x3 footprint
 - [ ] `spawn all buildings` → every building shows its bespoke structure (no placeholder cubes remain):
   generator spire, combiner rounded prism, isotopic breathing nucleus, molecular cluster, forge crucible,
-  fabricator precision core, containment lead dome
+  containment lead dome
 
 ---
 

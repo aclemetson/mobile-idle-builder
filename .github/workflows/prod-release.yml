@@ -47,6 +47,7 @@ jobs:
     needs: gamedata-drift
     if: github.ref == 'refs/heads/main'
     runs-on: [self-hosted, windows, unity]
+    timeout-minutes: 200   # Unity stops itself at 150; a hung checkout or upload must not hold the only runner for 6 hours
 
     outputs:
       version: ${{ steps.version.outputs.value }}
@@ -149,6 +150,7 @@ jobs:
       # before Save Library. Never blocks the release; see docs/runbooks/cloud-diagnostics-setup.md.
       - name: Upload symbols to Unity Diagnostics
         continue-on-error: true
+        timeout-minutes: 20
         shell: powershell
         env:
           UGS_SERVICE_KEY_ID: ${{ secrets.UGS_SYMBOLS_SERVICE_KEY_ID }}
@@ -172,7 +174,8 @@ jobs:
         with:
           name: android-aab-${{ github.run_number }}
           path: build/Android/*.aab
-          retention-days: 90
+          # Short on purpose, as in release-internal.yml: public repo, and this build goes to a testing track first.
+          retention-days: 3
 
       # IL2CPP debug symbols for crash symbolication; see docs/runbooks/cloud-diagnostics-setup.md.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -250,12 +253,13 @@ jobs:
           status: completed
           whatsNewDirectory: whatsnew
 
+      # Tag and notes only, never the .aab: the repo is public, so an attached bundle would publish a build that is
+      # still on a testing track. Play Console keeps every uploaded bundle (App bundle explorer).
       - name: Create GitHub Release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release create "v${VERSION}" \
-            "${{ steps.aab.outputs.path }}" \
             --title "v${VERSION}" \
             --generate-notes \
             --latest

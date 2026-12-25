@@ -58,6 +58,10 @@ namespace MobileIdleBuilder
         public const string AdsSimulatedSecondsKey = "ads.simulated_seconds";
         public const string CloudSaveEnabledKey   = "cloudsave.enabled";
         public const string DailyEventsEnabledKey = "dailyevents.enabled";
+        // Seasons (#642, docs/agents/tasks/feature-live-events.md): off everywhere until an environment turns it on.
+        public const string SeasonEnabledKey = "season.enabled";
+        public const string SeasonIdKey      = "season.id";
+        public const string SeasonDefKey     = "season.def";
         public const string NotificationsEnabledKey = "notifications.enabled";
         public const string PushEnabledKey          = "push.enabled";
         public const string MaintenanceEnabledKey = "maintenance.enabled";
@@ -114,6 +118,7 @@ namespace MobileIdleBuilder
         public const bool AdsEnabledDefault         = true;  // rewarded-ad placements + Free Rewards panel
         public const bool CloudSaveEnabledDefault   = true;
         public const bool DailyEventsEnabledDefault = true;
+        public const bool SeasonEnabledDefault = false;
         public const bool NotificationsEnabledDefault = true;  // local OS notifications (storage full, research done, ...)
         public const bool PushEnabledDefault          = true;  // remote push registration (UGS Push); also needs analytics.enabled
         public const bool MaintenanceEnabledDefault = false; // default off => fail-open (never locks players out)
@@ -173,6 +178,9 @@ namespace MobileIdleBuilder
             new FlagDef(AdsSimulatedSecondsKey, FlagType.Int),
             new FlagDef(CloudSaveEnabledKey,   FlagType.Bool),
             new FlagDef(DailyEventsEnabledKey, FlagType.Bool),
+            new FlagDef(SeasonEnabledKey, FlagType.Bool),
+            new FlagDef(SeasonIdKey,      FlagType.String),
+            new FlagDef(SeasonDefKey,     FlagType.String),
             new FlagDef(NotificationsEnabledKey, FlagType.Bool),
             new FlagDef(PushEnabledKey,          FlagType.Bool),
             new FlagDef(MaintenanceEnabledKey, FlagType.Bool),
@@ -331,6 +339,15 @@ namespace MobileIdleBuilder
             false;
 #endif
         public static bool DailyEventsEnabled => GetBool(DailyEventsEnabledKey, DailyEventsEnabledDefault);
+
+        /// <summary>Test and dev-console hook: forces <see cref="SeasonEnabled"/> (null = read the flag).</summary>
+        internal static bool? SeasonEnabledOverride;
+        /// <summary>Seasons are on in this environment (HUD tab, task counting, claims).</summary>
+        public static bool SeasonEnabled => SeasonEnabledOverride ?? GetBool(SeasonEnabledKey, SeasonEnabledDefault);
+        /// <summary>The season to show: its id in Resources/Seasons ("" = the build's default, season_0).</summary>
+        public static string SeasonId  => GetString(SeasonIdKey,  "");
+        /// <summary>A whole season definition as JSON, which wins over the build's copy ("" = use the build's).</summary>
+        public static string SeasonDef => GetString(SeasonDefKey, "");
         public static bool NotificationsEnabled => GetBool(NotificationsEnabledKey, NotificationsEnabledDefault);
         public static bool PushEnabled          => GetBool(PushEnabledKey,          PushEnabledDefault);
         public static bool   MaintenanceEnabled  => GetBool(MaintenanceEnabledKey,  MaintenanceEnabledDefault);

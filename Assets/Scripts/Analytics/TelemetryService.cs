@@ -152,8 +152,17 @@ namespace MobileIdleBuilder
         internal static StartDecision DecideStart(bool flagOn, bool consented)
             => !flagOn ? StartDecision.FlagOff : !consented ? StartDecision.NoConsent : StartDecision.Collect;
 
-        void OnEnable()  => PrivacyConsent.Changed += OnConsentChanged;
-        void OnDisable() => PrivacyConsent.Changed -= OnConsentChanged;
+        void OnEnable()
+        {
+            PrivacyConsent.Changed += OnConsentChanged;
+            Application.lowMemory  += NoteLowMemory;
+        }
+
+        void OnDisable()
+        {
+            PrivacyConsent.Changed -= OnConsentChanged;
+            Application.lowMemory  -= NoteLowMemory;
+        }
 
         /// <summary>
         /// Starts collection iff the <c>analytics.enabled</c> flag is true AND the player consented to analytics
@@ -230,6 +239,17 @@ namespace MobileIdleBuilder
             {
                 StartIfEnabled();
             }
+        }
+
+        /// <summary>Signing out: the next player's events must not carry this player's id. StartIfEnabled starts again.</summary>
+        public void StopForSignOut()
+        {
+            if (!_collecting) return;
+            _sink.StopCollection();
+            _studioSink?.StopCollection();
+            _collecting = false;
+            StopSnapshotLoop();
+            GameLogger.Info("[Telemetry] Collection stopped: the player signed out.");
         }
 
         /// <summary>Test seam: what the service does when the privacy choice changes.</summary>
@@ -578,6 +598,83 @@ namespace MobileIdleBuilder
             var p = NewParams();
             p["source"] = source ?? "";
             Emit("feedback_opened", p);
+        }
+
+        // ── Seasons (#642) ───────────────────────────────────────────────────
+
+        /// <summary>
+        /// The Season panel opened: where the player is in the season when they look. <paramref name="itemRate"/>
+        /// (items a second every world's idle snapshot delivers at 100%) goes to our own store only, as item_rate.
+        /// </summary>
+        public void RecordSeasonOpened(string seasonId, int day, int week, int tier, int points, int claimable, double itemRate = 0d)
+        {
+            if (!ShouldRecord) return;
+            var p = NewParams();
+            p["season_id"]        = seasonId ?? "";
+            p["season_day"]       = day;
+            p["season_week"]      = week;
+            p["season_tier"]      = tier;
+            p["season_points"]    = points;
+            p["season_claimable"] = claimable;
+            var extras = NewParams();
+            extras["item_rate"] = Math.Round(itemRate, 3);
+            Emit("season_opened", p, extras);
+        }
+
+        /// <summary>
+        /// A season task finished a stage. <paramref name="kind"/>: <c>daily</c>, <c>week</c> or <c>season</c>;
+        /// <paramref name="stage"/> is 1-based; <paramref name="totalPoints"/> is the season total after the points.
+        /// </summary>
+        public void RecordSeasonTaskDone(string seasonId, string taskId, string kind, int stage, int points, int day, int totalPoints)
+        {
+            if (!ShouldRecord) return;
+            var p = NewParams();
+            p["season_id"]     = seasonId ?? "";
+            p["task_id"]       = taskId ?? "";
+            p["task_kind"]     = kind ?? "";
+            p["stage"]         = stage;
+            p["points"]        = points;
+            p["season_day"]    = day;
+            p["season_points"] = totalPoints;
+            Emit("season_task_done", p);
+        }
+
+        /// <summary>A season tier's reward was claimed (entropy as paid at claim time).</summary>
+        public void RecordSeasonTierClaimed(string seasonId, int tier, long crystals, long entropy, long prestige, int day)
+        {
+            if (!ShouldRecord) return;
+            var p = NewParams();
+            p["season_id"]       = seasonId ?? "";
+            p["season_tier"]     = tier;
+            p["reward_crystals"] = crystals;
+            p["reward_entropy"]  = (double)entropy;
+            p["reward_prestige"] = prestige;
+            p["season_day"]      = day;
+            Emit("season_tier_claimed", p);
+        }
+
+        /// <summary>A season day the player played has closed: how many of its daily tasks they finished.</summary>
+        public void RecordSeasonDailyDone(string seasonId, int day, int done, int total)
+        {
+            if (!ShouldRecord) return;
+            var p = NewParams();
+            p["season_id"]     = seasonId ?? "";
+            p["season_day"]    = day;
+            p["dailies_done"]  = done;
+            p["dailies_total"] = total;
+            Emit("season_daily_done", p);
+        }
+
+        /// <summary>A season the player took part in has ended (sent once, the first time the game sees it over).</summary>
+        public void RecordSeasonEnded(string seasonId, int tier, int points, int tiersClaimed)
+        {
+            if (!ShouldRecord) return;
+            var p = NewParams();
+            p["season_id"]     = seasonId ?? "";
+            p["season_tier"]   = tier;
+            p["season_points"] = points;
+            p["tiers_claimed"] = tiersClaimed;
+            Emit("season_ended", p);
         }
 
         /// <summary>

@@ -29,6 +29,19 @@ namespace MobileIdleBuilder.Tests
         // ── Unlock, run, lock ─────────────────────────────────────────────────
 
         [Test]
+        public void SpanKey_ChangesExactlyWhenTheTextDoes()
+        {
+            var step = TimeSpan.FromSeconds(0.5);
+            foreach (double from in new[] { 86_430d, 3_660d, 90d })   // across the day, the hour and into the last minute
+            {
+                var t = TimeSpan.FromSeconds(from);
+                for (int i = 0; i < 300; i++, t -= step)
+                    Assert.AreEqual(TournamentRules.FormatSpan(t) == TournamentRules.FormatSpan(t - step),
+                                    TournamentRules.SpanKey(t) == TournamentRules.SpanKey(t - step), t.ToString());
+            }
+        }
+
+        [Test]
         public void Unlock_NeedsTheChemistryTutorialDone()
         {
             var save = new SaveData();
@@ -178,7 +191,7 @@ namespace MobileIdleBuilder.Tests
             var fri = Start; var sat = Start.AddDays(1).AddHours(2); var sun = Start.AddDays(2).AddHours(2);
             Assert.AreEqual(TournamentPanelState.Disabled, State(Status("Entry"), null, fri, enabled: false));
             Assert.AreEqual(TournamentPanelState.Locked,   State(Status("Entry"), null, fri, unlocked: false));
-            Assert.AreEqual(TournamentPanelState.Offline,  State(null, null, fri));
+            Assert.AreEqual(TournamentPanelState.Loading,  State(null, null, fri), "no answer yet is not an error");
             Assert.AreEqual(TournamentPanelState.Offline,  State(new PveStatusResponse { error = "network:x" }, null, fri));
             Assert.AreEqual(TournamentPanelState.Open,     State(Status("Entry"), null, fri));
             Assert.AreEqual(TournamentPanelState.Running,  State(Status("Entry", joined: true), Entry(), fri.AddHours(1)));

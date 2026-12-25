@@ -15,7 +15,7 @@ MonoBehaviour:
   id: decay_stacking_3
   displayName: Decay Stacking III
   description: Decay Chamber stacks up to 4 high.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: b5d478a98c10411084ec09118fcc77d8, type: 3}
   branch: 1
   prerequisites:
   - {fileID: 11400000, guid: 16c1996f55be66a47b68643ef2f072c4, type: 2}
@@ -36,6 +36,7 @@ MonoBehaviour:
   - type: 10
     value: 1
   deliveries: []
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems: []
   unlocksRecipes: []

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: 'Spallation: Rhodium to Niobium'
   description: 'Spallation: Rhodium to Niobium, and the Tungsten wall (Tungsten +
     Molybdenum).'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 16109a75022f24a4293cd295c8096f30, type: 3}
   branch: 1
   prerequisites:
   - {fileID: 11400000, guid: 8ff1c81446308d84c91c60340c2f6e81, type: 2}
@@ -35,6 +35,7 @@ MonoBehaviour:
   fieldCooldownMult: 1
   effects: []
   deliveries: []
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: f13668c429e4b6e48aeb6ad248b56403, type: 2}

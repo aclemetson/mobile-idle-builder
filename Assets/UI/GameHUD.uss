@@ -629,6 +629,71 @@
     flex-grow: 1;
 }
 
+/* Card head (p15): the research's picture beside its name; the tree's details card adds world and phase. */
+.research-card-head {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.research-card-icon {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    margin-right: var(--spacing-sm);
+    -unity-background-scale-mode: scale-to-fit;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-primary);
+}
+
+.research-card-icon--large {
+    width: 64px;
+    height: 64px;
+}
+
+.research-card-icon > .glyph-icon {
+    width: 70%;
+    height: 70%;
+}
+
+.research-card-titles {
+    flex-direction: column;
+    flex-shrink: 1;
+    flex-grow: 1;
+}
+
+.research-card-head .research-card-name {
+    margin-bottom: 0;
+}
+
+/* The tick before a done research's name: the row had no colour of its own and the tick drew nearly invisible. */
+.research-card-head .glyph-title-row {
+    color: var(--color-success);
+}
+
+.research-card-where {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    white-space: normal;
+    margin-top: 2px;
+}
+
+.research-card-unlocks {
+    color: var(--color-text-primary);
+    font-size: var(--font-size-sm);
+    white-space: normal;
+    margin-bottom: var(--spacing-xs);
+}
+
+.research-card-lock {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    white-space: normal;
+    -unity-font-style: italic;
+    margin-top: 4px;
+}
+
 /* Unlocked research card */
 .research-card--unlocked {
     opacity: 0.55;
@@ -1072,6 +1137,28 @@
     visibility: hidden;
 }
 
+/* The "content-container > x" rules don't match at runtime (see .inspector-hint below), so the header and the grid
+   took their content width and sat side by side, the cards' 48% measured a tiny grid and "Neutron" broke mid-word
+   (owner playtest 2026-12-22). Descendant selectors: the header on its own line, centered, then the cards centered
+   under it. Centering replaces the filler cards, so they are hidden. */
+.inspector-scroll--recipes .inspector-recipes-header {
+    width: 100%;
+    flex-basis: 100%;
+    flex-shrink: 0;
+    -unity-text-align: middle-center;
+}
+
+.inspector-scroll--recipes .recipe-grid {
+    width: 100%;
+    flex-basis: 100%;
+    flex-shrink: 0;
+    justify-content: center;
+}
+
+.inspector-scroll--recipes .recipe-grid__filler {
+    display: none;
+}
+
 .recipe-grid > .inspector-recipe-card {
     overflow: hidden;
 }
@@ -1398,7 +1485,7 @@
 
 .craft-btn:disabled {
     background-color: rgba(84, 110, 122, 0.10);
-    border-color: var(--color-text-secondary);
+    border-color: var(--color-muted-line);
     color: var(--color-text-secondary);
     opacity: 0.55;
 }
@@ -1517,7 +1604,9 @@
 
 .craft-queue__fill {
     height: 100%;
-    width: 0;
+    width: 100%;
+    transform-origin: left;
+    scale: 0 1;
     background-color: var(--color-primary);
 }
 
@@ -1902,6 +1991,13 @@
 }
 
 /* Release notes can run long (#502): the message scrolls inside the card. */
+/* A button straight on the card (Claim, OK) lines up with the text above it. */
+.idle-return-card > .craft-btn {
+    margin-left: var(--spacing-md);
+    margin-right: var(--spacing-md);
+    min-height: 44px;
+}
+
 .game-update-scroll {
     max-height: 380px;
     flex-shrink: 1;
@@ -2331,6 +2427,19 @@
     opacity: 0.6;
 }
 
+/* Card text that is not the name (owner 2026-12-22: the grey was hard to read on the card). Cards use
+   --color-text-on-card, a step brighter than --color-text-secondary (about 9:1 on --color-surface-raised).
+   Have / need counts keep their green and red. */
+.recipe-card .recipe-card__formula,
+.recipe-card .recipe-card__meta,
+.recipe-card .recipe-card__method,
+.recipe-card .recipe-input-sep,
+.recipe-card .recipe-input-plain,
+.recipe-card .recipe-lock-hint,
+.inspector-recipe-card .inspector-recipe-card__sub {
+    color: var(--color-text-on-card);
+}
+
 .recipe-card--locked > .recipe-card__icon,
 .recipe-card--locked > .recipe-card__name,
 .recipe-card--locked > .recipe-card__formula,
@@ -2556,6 +2665,18 @@
 }
 
 /* Settings > Redeem Code (#569): code field and button on one row */
+/* Settings > Telemetry (dev and QA builds, TelemetryCheckPanel): full-width buttons, each with its result under it. */
+.telemetry-check-btn {
+    min-height: 44px;
+    background-color: var(--color-surface-raised);
+    border-color: var(--color-border);
+    -unity-text-align: middle-center;
+}
+
+.telemetry-result--good    { color: var(--color-success); }
+.telemetry-result--warning { color: var(--color-warning); }
+.telemetry-result--bad     { color: var(--color-danger); }
+
 .redeem-row {
     flex-direction: row;
     align-items: center;
@@ -2731,62 +2852,105 @@
     top: 0;
 }
 
+/* Same-size picture tiles (p15, owner 2026-12-17): ResearchTreeView.NodeSize square, the icon fills it, the
+   state is the border colour plus a corner badge (tick, padlock, clock), never colour alone. */
 .rt-node {
     position: absolute;
-    padding: 6px 10px 6px 12px;
-    border-radius: 8px;
-    border-width: 1px;
-    border-left-width: 5px;
-    border-color: rgba(255, 255, 255, 0.12);
+    padding: 8px;
+    border-radius: 14px;
+    border-width: 2px;
+    border-color: rgba(255, 255, 255, 0.14);
     background-color: var(--color-surface-raised);
-    justify-content: space-between;
+    overflow: hidden;
 }
 
-.rt-node-name {
-    color: var(--color-text-primary);
-    font-size: var(--font-size-sm);
-    -unity-font-style: bold;
-    white-space: normal;
-    margin: 0;
-    padding: 0;   /* a two-line name and the cost must fit ResearchTreeView.NodeH */
+.rt-node-icon {
+    flex-grow: 1;
+    -unity-background-scale-mode: scale-to-fit;
+    align-items: center;
+    justify-content: center;
 }
 
-.rt-node-meta {
-    margin: 0;
-    padding: 0;
-    color: var(--color-text-secondary);
-    font-size: 11px;
-}
-
-/* State is shown by the left stripe and the meta text, not colour alone. */
-.rt-node--done {
-    border-left-color: var(--color-success);
-    opacity: 0.7;
-}
-
-.rt-node--available {
-    border-left-color: var(--color-primary);
-}
-
-.rt-node--available .rt-node-meta {
+/* No sprite yet: the fallback glyph, drawn in the text colour. */
+.rt-node-icon--glyph {
     color: var(--color-primary);
 }
 
-.rt-node--active {
-    border-left-color: var(--color-primary);
+.rt-node-icon--glyph > .glyph-icon {
+    width: 56px;
+    height: 56px;
+}
+
+.rt-node-badge {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 26px;
+    height: 26px;
+    padding: 5px;
+    border-radius: 13px;
+    background-color: rgba(10, 14, 22, 0.85);
+    color: var(--color-text-secondary);
+}
+
+.rt-node-badge > .glyph-icon {
+    flex-grow: 1;
+}
+
+.rt-node-badge--done {
+    color: var(--color-success);
+}
+
+.rt-node-badge--active {
+    color: var(--color-primary);
+}
+
+/* Improvement line level, bottom left: "IV". */
+.rt-node-level {
+    position: absolute;
+    left: 4px;
+    bottom: 4px;
+    margin: 0;
+    padding: 1px 6px;
+    border-radius: 8px;
+    background-color: rgba(10, 14, 22, 0.85);
+    color: var(--color-text-primary);
+    font-size: 13px;
+    -unity-font-style: bold;
+}
+
+.rt-node--done {
+    border-color: var(--color-success);
+}
+
+.rt-node--done > .rt-node-icon {
+    opacity: 0.75;
+}
+
+.rt-node--available {
     border-color: var(--color-primary);
-    background-color: rgba(0, 229, 255, 0.10);
+}
+
+.rt-node--active {
+    border-color: var(--color-primary);
+    background-color: rgba(0, 229, 255, 0.14);
 }
 
 .rt-node--locked {
-    opacity: 0.55;
-    border-left-color: rgba(255, 255, 255, 0.25);
+    border-color: rgba(255, 255, 255, 0.10);
+    background-color: rgba(255, 255, 255, 0.03);
 }
 
+.rt-node--locked > .rt-node-icon {
+    opacity: 0.4;
+}
+
+/* Selected: a thick bright ring and a lighter face, so the tile the details card describes stands out. */
 .rt-node--selected {
-    border-color: var(--color-primary);
-    border-width: 2px;
-    border-left-width: 5px;
+    border-width: 4px;
+    border-color: #ffffff;
+    background-color: rgba(0, 229, 255, 0.22);
+    padding: 6px;
 }
 
 .rt-band-label {
@@ -2807,11 +2971,11 @@
     margin-top: var(--spacing-xs);
 }
 
-.rt-detail-phase {
-    color: var(--color-text-secondary);
-    font-size: 11px;
-    letter-spacing: 1px;
-    margin-bottom: 2px;
+/* The detail card ends at the bottom edge, where the collapsed tutorial hint ("Show hint" pill, 44px + 4px off the edge)
+   covered the lower half of Start (owner playtest 2026-12-22). Room at the end, as the recipe lists have, keeps Start
+   above it. */
+.rt-detail .unity-scroll-view__content-container {
+    padding-bottom: 56px;
 }
 
 /* Tree/List toggle. The header is a row with a shrinking title, and a default Button shrinks too, so it
@@ -3058,7 +3222,9 @@
 
 .cyclotron-energy-fill {
     height: 100%;
-    width: 0;
+    width: 100%;
+    transform-origin: left;
+    scale: 0 1;
     background-color: var(--color-primary);
 }
 
@@ -3402,7 +3568,7 @@
     margin-bottom: 11px; /* balances the N label so the needle pivots on the button centre */
     border-bottom-left-radius: 2px;
     border-bottom-right-radius: 2px;
-    background-color: var(--color-text-secondary);
+    background-color: var(--color-muted-line);
 }
 
 /* ---- Crew panel, payday wheel and the inspector Crew section (crew world, C2d) ---- */
@@ -3642,7 +3808,7 @@
     font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
     border-width: 1px;
-    border-color: var(--color-text-secondary);
+    border-color: var(--color-muted-line);
     border-radius: var(--border-radius);
 }
 

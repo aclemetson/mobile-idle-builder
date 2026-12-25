@@ -5,7 +5,9 @@
 > main, `release/**` and `integration/**`; Release Internal when a PR merges into `release/**`; Release
 > iOS when a PR merges into `release/**` (since 2026-11-30); Bump Version when a `release/**` branch is
 > created. Prod Release is manual-only and builds `main` (#416). All five are enabled in GitHub, and `Edit Mode Tests` is again a required check
-> on the "Protect main and develop" ruleset. Still run the suite locally before each PR
+> on the "Protect main and develop" ruleset. `Unity tests ran` (2026-12-18, #984) should be required too: GitHub counts a
+> skipped check as passed, so without it a PR whose Unity tests never ran can merge. As of 2026-12-19 it is **not** in the
+> ruleset; add it once the job is on `develop` (before that, PRs into develop would wait for a check that never reports). Still run the suite locally before each PR
 > (`scripts/test-local.ps1`, see `docs/agents/testing.md`); CI is the second line.
 >
 > Manual runs still work alongside the triggers: `gh workflow run "PR Tests" --ref <branch>` tests any
@@ -15,7 +17,7 @@
 > (Prod Release, Release iOS `variant=production`, Prod Publish Version) are manual and `main`-only (#416).
 >
 > **To pause again:** set each workflow's `on:` to `workflow_dispatch` only, `gh workflow disable` the
-> ones that should not run, and drop `Edit Mode Tests` from the ruleset's required checks (a required
+> ones that should not run, and drop `Edit Mode Tests` (and `Unity tests ran`, once it is there) from the ruleset's required checks (a required
 > check that never runs blocks every PR into develop/main).
 
 ## At a glance
@@ -44,7 +46,7 @@ The pipeline maps each branch to a Google Play track:
 
 | Branch event | Workflow | Track / action |
 |--------------|----------|----------------|
-| Any PR (`develop` / `main` / `release/**` / `integration/**`) | `pr-tests.yml` | edit + play mode tests, balance checks (+ version-code guard on release PRs) |
+| Any PR (`develop` / `main` / `release/**` / `integration/**`) | `pr-tests.yml` | edit + play mode tests, `Unity tests ran` (fails when the Unity tests were skipped or did not pass), Cloud Code module tests (`dotnet test`), balance checks (+ version-code guard on release PRs) |
 | PR merged **into** `release/**` | `release-internal.yml` | `.aab` → Google Play **internal** |
 | PR merged **into** `release/**` | `release-ios.yml` | `.ipa` → **TestFlight** (`TESTFLIGHT_GROUPS`, "Internal Tests") |
 | `release/**` branch **created** | `bump-version.yml` | stamp version from the branch name onto that branch |
@@ -183,7 +185,7 @@ A cold Android build is ~11 min of asset import plus 60-90 min of IL2CPP C++ com
 machine. Unity caches both in `Library/`, but every checkout's `git clean -ffdx` deletes it (and
 `pr-tests.yml` shares the same workspace). So the release workflows run
 `scripts/ci-library-stash.ps1`: **Save** (`if: always()`) moves `Library/` to
-`<RUNNER_WORKSPACE>\_library-stash\<internal|prod>` after the build, and **Restore** moves it
+`<RUNNER_WORKSPACE>\_library-stash\<internal|prod|qa>` after the build, and **Restore** moves it
 back before the next one. Same-volume moves are instant. Expect the first build after a fresh
 runner (or a deleted stash) to be slow; `build-android.ps1` allows 150 min for that. Delete the
 stash folder to force a cold build.
@@ -478,10 +480,10 @@ Full inventory, blast radius and rotation procedures: `docs/runbooks/secrets.md`
 | `ANDROID_KEYSTORE_PASS` | keystore password | builds |
 | `ANDROID_KEY_ALIAS` | `mobile-idle-builder` | builds |
 | `ANDROID_KEY_PASS` | key password | builds |
-| `GOOGLE_PLAY_JSON_KEY` | GCP service account JSON | internal upload + version guard + Prod Release |
-| `UNITY_LICENSE` | contents of the `.ulf` | iOS build (game-ci activation) |
-| `UNITY_EMAIL` | Unity ID email | iOS build (game-ci activation) |
-| `UNITY_PASSWORD` | Unity ID password | iOS build (game-ci activation) |
+| `GOOGLE_PLAY_JSON_KEY` | GCP service account JSON | internal, QA and Prod Release uploads, version guard, Play Store Listing |
+| `UNITY_LICENSE` | contents of the `.ulf` | iOS build and the hosted PR test fallback (game-ci activation) |
+| `UNITY_EMAIL` | Unity ID email | same as `UNITY_LICENSE` |
+| `UNITY_PASSWORD` | Unity ID password | same as `UNITY_LICENSE` |
 | `APP_STORE_CONNECT_KEY_ID` | ASC API Key ID | iOS archive + TestFlight upload |
 | `APP_STORE_CONNECT_ISSUER_ID` | ASC API Issuer ID | iOS archive + TestFlight upload |
 | `APP_STORE_CONNECT_API_KEY_P8` | base64 of the `.p8` | iOS archive + TestFlight upload |
@@ -490,9 +492,13 @@ Full inventory, blast radius and rotation procedures: `docs/runbooks/secrets.md`
 | `UGS_PROJECT_SERVICE_KEY_ID` / `UGS_PROJECT_SERVICE_KEY_SECRET` | key of UGS service account **`ci-project`** (Remote Config Admin) | Remote Config writes: internal + iOS update prompt, what's new, Publish Game Data; reads and pack retirement in Game Data Drift |
 | `UGS_CCD_SERVICE_KEY_ID` / `UGS_CCD_SERVICE_KEY_SECRET` | key of **`ci-ccd`** (organization role Cloud Content Delivery API Public Editor) | Publish Game Data: data pack uploads to CCD (#766) |
 | `UGS_DEV_SERVICE_KEY_ID` / `UGS_DEV_SERVICE_KEY_SECRET` | key of **`ci-development`** (Cloud Code Editor in development) | internal: Cloud Code deploy |
-| `UGS_SYMBOLS_SERVICE_KEY_ID` / `UGS_SYMBOLS_SERVICE_KEY_SECRET` | key of **`ci-symbols`** (Observability Symbols Uploader) | internal + prod: Diagnostics symbol upload (Basic header = base64 of `keyId:secret`, built in the workflow) |
+| `UGS_SYMBOLS_SERVICE_KEY_ID` / `UGS_SYMBOLS_SERVICE_KEY_SECRET` | key of **`ci-symbols`** (Observability Symbols Uploader) | internal, QA + prod: Diagnostics symbol upload (Basic header = base64 of `keyId:secret`, built in the workflow); UGS Key Check |
 | `UGS_PROJECT_ID` / `UGS_ENV_ID_DEVELOPMENT` | UGS project / development environment ids | internal: Remote Config + symbol upload |
 | `UGS_ENV_ID_PRODUCTION` | production environment id, in the **`production`** GitHub environment | Publish Game Data to production, Prod Publish Version |
+| `UGS_ENV_ID_QA`, `UGS_QA_SERVICE_KEY_ID` / `UGS_QA_SERVICE_KEY_SECRET` | qa environment id and the key of **`ci-qa`** | Release QA, Release iOS (qa), Publish Game Data / Dev Broadcast (qa) |
+| `RUNNER_STATUS_TOKEN` | fine-grained PAT (Administration: read-only) | PR Tests: is server-windows online |
+| `DISCORD_DEV_WEBHOOK` | dev channel webhook URL | Dev Broadcast, Dev Wipe |
+| `QA_LANE_ENABLED`, `PLAY_QA_TRACK`, `TESTFLIGHT_QA_GROUPS` (variables) | QA lane switch, Play track, TestFlight groups | Release QA, Release iOS (qa) |
 | `DISCORD_BOT_TOKEN` | Foundry Bot token (Discord Developer Portal) | Discord Forum Sync |
 | `DISCORD_BETA_WEBHOOK` / `DISCORD_PATCH_NOTES_WEBHOOK` / `DISCORD_STAFF_WEBHOOK` | channel webhook URLs | beta announcement (internal), Discord Announce, failure alerts (all release workflows) |
 | `DISCORD_GUILD_ID`, `DISCORD_*_FORUM_ID`, `DISCORD_*_PING_ROLE_ID` (variables) | Discord IDs (Developer Mode > Copy ID) | Discord Forum Sync, announcements |
@@ -502,6 +508,14 @@ rotation are in `docs/runbooks/secrets.md`. After creating or rotating a key, ru
 key's allowed and refused calls, and that each `UGS_ENV_ID_*` secret names the right environment); `scripts/rotate-ugs-key.ps1` does that for you. **Secret Rotation Reminder**
 (`secret-rotation-reminder.yml`, Mondays, main only) opens an issue when a UGS key is due, from the
 `UGS_ROTATED_<ACCOUNT>` repository variables.
+
+### The UGS CLI in CI
+
+Jobs that call `ugs` (the Cloud Code deploys in Release Internal and Release QA, the pack upload in Publish Game Data, UGS
+Key Check) install it with `scripts/ci/install-ugs-cli.sh`: the GitHub release binary, downloaded with the job's own token
+and run only if it matches the SHA256 pinned in the script. To upgrade, change `VERSION` and `SHA256` there; the hash is the
+asset digest from `gh api repos/Unity-Technologies/unity-gaming-services-cli/releases/tags/v<version>`. If a job fails with
+"does not match its known hash", the binary was not run: find out why the release file changed before touching the pin.
 
 The Discord secrets, variables and workflows (`discord-sync.yml`, `discord-announce.yml`, the `discord-alert` jobs) are
 set up in `docs/community/discord-server.md` ("Automation"). All of them skip while unset.

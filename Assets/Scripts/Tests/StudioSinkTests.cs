@@ -290,7 +290,8 @@ namespace MobileIdleBuilder.Tests
                 "tutorial_step", "ad_reward", "iap_purchase", "pve_league", "feedback_opened", "code_redeemed",
                 "session_start", "session_end", "offline_return", "shop_upgrade_bought", "crystals_changed", "recipe_set",
                 "building_upgraded", "field_bought", "research_started", "daily_claimed", "achievement_claimed", "cyclotron_result",
-                "world_task_stage", "shop_opened",
+                "world_task_stage", "shop_opened", "game_loaded",
+                "season_opened", "season_task_done", "season_tier_claimed", "season_daily_done", "season_ended",
             };
             CollectionAssert.AreEquivalent(site, new List<string>(TelemetryEvents.All));
         }

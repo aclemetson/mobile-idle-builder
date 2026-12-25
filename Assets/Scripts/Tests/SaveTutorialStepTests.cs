@@ -53,12 +53,23 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void ResolveStepIndex_RemovedUpgradeStep_ResumesAtPostTutorialIntro()
+        public void ResolveStepIndex_RemovedUpgradeStep_ResumesAtNucleosynthesis()
         {
-            MakeFlow("intro", "hydrogen_loop_complete", "post_tutorial_intro", "buy_atomic_assembly");
+            MakeFlow("intro", "hydrogen_loop_complete", "buy_atomic_assembly");
             Assert.AreEqual(2, ECSLoadBridge.ResolveStepIndex("intro_building_upgrades"));
             Assert.AreEqual(2, ECSLoadBridge.ResolveStepIndex("upgrade_atom_generator_speed"));
             Assert.AreEqual(2, ECSLoadBridge.ResolveStepIndex("upgrade_context"));
+        }
+
+        [Test]
+        public void ResolveStepIndex_MergedReadOnlySteps_ResumeAtTheNextStep()
+        {
+            // g10: read-only steps merged into their neighbours (2026-12-23).
+            MakeFlow("place_quark_harvester", "place_sfc", "buy_hydrogen_synthesis", "place_atom_generator",
+                     "hydrogen_loop_complete", "buy_atomic_assembly");
+            Assert.AreEqual(1, ECSLoadBridge.ResolveStepIndex("intro_sfc"));
+            Assert.AreEqual(3, ECSLoadBridge.ResolveStepIndex("intro_atom_gen"));
+            Assert.AreEqual(5, ECSLoadBridge.ResolveStepIndex("post_tutorial_intro"));
         }
 
         [Test]
@@ -87,6 +98,29 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(2, ECSLoadBridge.ResumeAtUnboughtNucleosynthesis(2, bought));
             Assert.AreEqual(0, ECSLoadBridge.ResumeAtUnboughtNucleosynthesis(0, none));
             Assert.AreEqual(1, ECSLoadBridge.ResumeAtUnboughtNucleosynthesis(1, none));
+        }
+
+        [Test]
+        public void FastStart_RemovedHandCraftingSteps_ResumeAtResearch()
+        {
+            MakeFlow("close_demon_panel", "open_research_drawer", "buy_automation_i", "place_first_building");
+            Assert.AreEqual(1, ECSLoadBridge.ResolveStepIndex("sell_quarks_in_demon"));
+            Assert.AreEqual(1, ECSLoadBridge.ResolveStepIndex("gather_for_hydrogen"));
+            Assert.AreEqual(2, ECSLoadBridge.ResolveStepIndex("intro_automation_i"));
+        }
+
+        [Test]
+        public void FastStart_SavePastAutomationWithoutIt_GoesBackToResearch()
+        {
+            MakeFlow("close_demon_panel", "open_research_drawer", "buy_automation_i", "place_first_building",
+                     "buy_recombination_i", "craft_two_protons");
+            var none   = new System.Collections.Generic.List<string> { "recombination_i" };
+            var bought = new System.Collections.Generic.List<string> { "recombination_i", "automation_i" };
+            Assert.AreEqual(1, ECSLoadBridge.ResumeAtUnboughtAutomation(4, none), "old-order save on Recombination I");
+            Assert.AreEqual(1, ECSLoadBridge.ResumeAtUnboughtAutomation(5, null));
+            Assert.AreEqual(5, ECSLoadBridge.ResumeAtUnboughtAutomation(5, bought), "has Automation I");
+            Assert.AreEqual(2, ECSLoadBridge.ResumeAtUnboughtAutomation(2, none), "not past the purchase yet");
+            Assert.AreEqual(0, ECSLoadBridge.ResumeAtUnboughtAutomation(0, none));
         }
 
         [Test]

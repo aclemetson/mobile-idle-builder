@@ -35,6 +35,7 @@ namespace MobileIdleBuilder
         private EntropySurgeOfferController         _surgeOffer;
         private PlayerNamePromptController          _namePrompt;
         private TournamentPanelController           _tournament;
+        private SeasonPanelSubController            _season;
         private TournamentIntroController           _tournamentIntro;
         private MenuReminderController              _reminders;
         private TestAdOverlayController             _testAd;
@@ -65,7 +66,7 @@ namespace MobileIdleBuilder
         // ---- Panels ----
         private VisualElement _recipePanel, _buildingsPanel, _codexPanel,
                               _researchPanel, _upgradesPanel, _prestigePanel,
-                              _achievementsPanel, _tournamentPanel,
+                              _achievementsPanel, _tournamentPanel, _seasonPanel,
                               _shopPanel, _settingsPanel, _rewardsPanel, _worldsPanel, _megastructurePanel, _statsPanel, _evolutionPanel, _crewPanel;
         private VisualElement[] _allPanels;
 
@@ -164,6 +165,7 @@ namespace MobileIdleBuilder
             _cyclotron    = GetComponent<CyclotronController>() ?? gameObject.AddComponent<CyclotronController>();
             _namePrompt   = GetComponent<PlayerNamePromptController>() ?? gameObject.AddComponent<PlayerNamePromptController>();
             _tournament   = GetComponent<TournamentPanelController>() ?? gameObject.AddComponent<TournamentPanelController>();
+            _season       = GetComponent<SeasonPanelSubController>() ?? gameObject.AddComponent<SeasonPanelSubController>();
             _tournamentIntro = GetComponent<TournamentIntroController>() ?? gameObject.AddComponent<TournamentIntroController>();
         }
 
@@ -180,6 +182,7 @@ namespace MobileIdleBuilder
             LocalizedLabels.Bind(root);   // before any sub-controller writes text
             UiSfx.Attach(root);           // tap / tab / toggle / slider sounds for every control
             ScrollEnds.ClampAll(root);    // short lists can't be dragged past their content
+            CardWordFit.Attach(root);     // card text wraps between words, never inside one
 
             if (SceneLoader.IsTransitioning)
             {
@@ -212,6 +215,7 @@ namespace MobileIdleBuilder
             _rewards?.Init(root, this);
             _idleReturn?.Init(root, this);
             _gameUpdate?.Init(root, this);
+            HudCards.Bind(this);
             _shop?.Initialize(root);
             _settings?.Initialize(root);
             _worlds?.Init(root, this);
@@ -365,6 +369,7 @@ namespace MobileIdleBuilder
             _rewardsPanel      = root.Q("rewards-panel");
             _achievementsPanel = root.Q("achievements-panel");
             _tournamentPanel          = root.Q("pve-panel");
+            _seasonPanel       = root.Q("season-panel");
             _prestigePanel     = root.Q("prestige-panel");
             _shopPanel         = root.Q("shop-panel");
             _settingsPanel     = root.Q("settings-panel");
@@ -373,7 +378,7 @@ namespace MobileIdleBuilder
             _allPanels = new[]
             {
                 _recipePanel, _buildingsPanel, _codexPanel,
-                _researchPanel, _upgradesPanel, _statsPanel, _megastructurePanel, _rewardsPanel, _achievementsPanel, _tournamentPanel, _prestigePanel,
+                _researchPanel, _upgradesPanel, _statsPanel, _megastructurePanel, _rewardsPanel, _achievementsPanel, _tournamentPanel, _seasonPanel, _prestigePanel,
                 _shopPanel, _settingsPanel, _worldsPanel, _evolutionPanel, _crewPanel
             };
 
@@ -401,8 +406,10 @@ namespace MobileIdleBuilder
             _cyclotron?.Init(root, this);   // Cyclotron Kick minigame (drawer button from the 2nd prestige)
             _namePrompt?.Init(root, this);  // "Choose your name" card (PvE leaderboards): after the tutorial + Settings
             _tournament?.Init(root, this);  // Tournament panel (pve-panel): status, join, leaderboard, rewards
+            _season?.Init(root, this);      // Season panel (#642): drawer button, list, live progress, Claim All
             _tournamentIntro?.Init(root, this); // "Tournament open" dialogue once per entry window + pulse to the button
             _reminders?.Register("btn-evolution", EvolutionSubController.NeedsChoice, menuRow: true);
+            _season?.RegisterReminders(_reminders);   // red dot when a season tier is ready
             _achievements?.RegisterReminders(_reminders, root);   // red dots: drawer row, its tabs, the ≡ handle
 
             _chrome?.Initialize(root);      // tooltip + ⚡ power-connection toggle
@@ -429,6 +436,7 @@ namespace MobileIdleBuilder
 
             root.Q<Button>("btn-worlds")?.RegisterCallback<UnityEngine.UIElements.ClickEvent>(_ => TryOpenPanel(OpenWorldsPanel));
             root.Q<Button>("btn-tournament").clicked   += () => TryOpenPanel(OpenTournamentPanel);
+            root.Q<Button>("btn-season")?.RegisterCallback<UnityEngine.UIElements.ClickEvent>(_ => TryOpenPanel(OpenSeasonPanel));
             root.Q<Button>("btn-shop").clicked         += () => TryOpenPanel(OpenShopPanel);
 
             // Top bar
@@ -654,6 +662,12 @@ namespace MobileIdleBuilder
             _tournament?.Open();
         }
 
+        private void OpenSeasonPanel()
+        {
+            CloseAllPanels();
+            _season?.Open();
+        }
+
         // Prestige requests (PrestigePanelSubController; other controllers call these on the HUD).
 
         /// <summary>The prestige that starts a tournament run: the normal prestige, exempt from the tournament lock.</summary>
@@ -830,6 +844,9 @@ namespace MobileIdleBuilder
 
         /// <summary>Fires when an open inspector closes, however that happened.</summary>
         public event System.Action BuildingInspectorHidden;
+
+        /// <summary>A centred card of this HUD is on screen; ask <see cref="HudCards.AnyOpen"/> instead.</summary>
+        internal bool OwnCardOpen => HudCards.Open(_gameUpdate, _idleReturn, _surgeOffer, _cyclotron);
 
         // Idle-return modal pass-through (delegated to IdleReturnSubController)
         public void ShowIdleReturn(IdleCollectionResult result) => _idleReturn?.Show(result);

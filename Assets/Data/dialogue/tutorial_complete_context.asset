@@ -37,8 +37,10 @@ MonoBehaviour:
     highlightTarget: 
     action: 
   - speakerName: The Architect
-    text: Progress carries over when you prestige, so it takes a few runs. Tap the
-      list to see what the current stage needs.
+    text: 'Each run has a ceiling. When your net worth nears the prestige threshold,
+      reset: the run pays out Higgs Bosons, which you keep and spend on permanent
+      upgrades. Task progress carries over, so the stages take a few runs. Tap the
+      list to see what the current stage needs.'
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 
@@ -52,10 +54,10 @@ MonoBehaviour:
     highlightTarget: 
     action: 
   - speakerName: The Architect
-    text: 'One more tool is coming. After your second prestige the Cyclotron opens
-      in the menu: kick a particle around its ring for 30 seconds and everything
-      your factory earns is multiplied, up to three times, for a few minutes. It
-      recharges, so come back to it. Build, balance, and bank the entropy.'
+    text: 'One more tool: the Cyclotron is open in the menu now. Kick a particle
+      around its ring for 30 seconds and everything your factory earns is multiplied,
+      up to three times, for a few minutes. It recharges, so come back to it. Build,
+      balance, and bank the entropy.'
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

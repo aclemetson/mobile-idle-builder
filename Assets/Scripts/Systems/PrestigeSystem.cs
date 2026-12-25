@@ -40,26 +40,12 @@ namespace MobileIdleBuilder
             // Capture pre-reset values for telemetry before the reset below zeroes them.
             double netWorthBefore = progress.NetWorth;
             int   tierBefore     = progress.CurrentTier;
+            long  entropySpent   = progress.TotalEntropySpent;
 
             // --- Calculate prestige currency earned ---
-            // Formula: floor(max(0, log10(netWorth / prestigeBase) × prestigeScale))
-            var cfg    = GameBootstrap.Instance?.gameConfig;
-            float pbase  = cfg != null ? cfg.prestigeBaseValue       : 5000f;
-            float pscale = cfg != null ? cfg.prestigeCurrencyScale   : 50f;
-            long earned = pbase > 0f
-                ? (long)System.Math.Max(0, System.Math.Floor(System.Math.Log10(progress.NetWorth / pbase) * pscale))
-                : 0L;
-
-            // Apply PrestigeGainMultiplier from permanent upgrades
-            float gainBonus = PersistentUpgradeService.Instance?.GetEffect(UpgradeEffectType.PrestigeGainMultiplier) ?? 0f;
-            if (gainBonus > 0f)
-                earned = (long)(earned * (1f + gainBonus));
-
-            // Apply the megastructure's prestige-gain reward (e.g. Stellar Engine = ×2). Survives prestige,
-            // so it keeps applying every run once unlocked. Managed call is safe: OnUpdate is not Burst-compiled.
-            float megaGainBonus = MegastructureService.Instance?.GetPrestigeGainBonus() ?? 0f;
-            if (megaGainBonus > 0f)
-                earned = (long)(earned * (1f + megaGainBonus));
+            // Shared with the prestige panel's preview. Managed calls are safe: OnUpdate is not Burst-compiled.
+            var  cfg    = GameBootstrap.Instance?.gameConfig;
+            long earned = PrestigeMath.EarnedNow(progress.NetWorth);
 
             prestige.PrestigeCurrency += earned;
             prestige.RunCount += 1;
@@ -126,6 +112,7 @@ namespace MobileIdleBuilder
                 // reach the save, then wipe the whole run: grids, bought fields, research, craft queue.
                 ECSLoadBridge.Instance?.FlushToSave();
                 PrestigeRunReset.ResetRun(save, cfgEntropy + bonusEntropy);
+                save.lastRunEntropySpent = entropySpent;   // the daily entropy goal scales from it
                 // An Ascension is this prestige plus its own resets: worlds lock, delivery stages restart, the
                 // prestige currency held is spent; megastructure material is paid.
                 if (AscensionRules.Pending)

@@ -227,6 +227,20 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void PrestigeTiers_NeverBeatBuyingTime_AndGetCheaperWithSize()
+        {
+            // 150 crystals = 1 skip-hour, which earns about 23 bosons: anything under 6.5 each undercuts every time-skip.
+            float last = float.MaxValue;
+            foreach (var t in PremiumShopCalculator.PrestigeCurrencyTiers)
+            {
+                float each = (float)t.CrystalCost / t.PrestigeCurrencyAmount;
+                Assert.GreaterOrEqual(each, 6.5f, t.Name);
+                Assert.Less(each, last, $"{t.Name} is better value than the tier below");
+                last = each;
+            }
+        }
+
+        [Test]
         public void PrestigeCurrencyPurchase_AllTiers_GrantFlatAmounts()
         {
             long[] expected = { 50, 150, 500, 1500 };

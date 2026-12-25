@@ -14,13 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.AchievementSO
   id: prog_research_10
   displayName: Knowledge Seeker
-  description: Complete 10 research projects total.
+  description: Complete 100 research projects total.
   icon: {fileID: 0}
   isHidden: 0
   category: 0
   triggerType: 2
   triggerTargetId: 
-  triggerQuantity: 10
+  triggerQuantity: 100
+  lastRunShare: 0
+  optionalForBonus: 0
+  line: research
+  stage: 2
   rewards: []
   paidCurrencyReward: 25
   prestigeCurrencyReward: 0

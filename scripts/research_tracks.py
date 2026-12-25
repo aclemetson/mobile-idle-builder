@@ -72,7 +72,7 @@ def _expansion_desc(n):
 WORLD_EXPANSIONS = [
     ("chemistry", "world_chemistry", "chemistry_lab", "chemistry_entry", "Chemistry", 200_000, 4.0),
     # Re-derived in P6 F after the later worlds' entry research was repriced (scripts/wall_gates.py REPRICE).
-    ("biology", "world_biology", "biology_lab", "bio_cells", "Biology", 170_000_000, 2.0),
+    ("biology", "world_biology", "biology_lab", "bio_cells", "Biology", 40_000_000, 2.0),
     # One crew world since C2a (2026-12-08): the line starts at the ore research, with the old Metallurgy costs.
     ("engineering", "world_engineering", "ore_prospecting", "metallurgy_ores", "Materials", 6_000_000_000, 2.0),
 ]
@@ -80,7 +80,7 @@ for _key, _world, _prereq, _block, _branch, _first, _growth in WORLD_EXPANSIONS:
     LINES.append(dict(key=f"expansion_{_key}", name="Grid Expansion", levels=4, first=_first, growth=_growth,
                       ids=lambda n, k=_key: f"grid_expansion_{k}_{n}", prereq=_prereq, effect="BuildArea",
                       value=lambda n: 1, desc=_expansion_desc, world=_world, block=_block, branch=_branch))
-LINES.append(dict(key="atp_reserves", name="ATP Reserves", levels=5, first=150_000_000, growth=1.6,
+LINES.append(dict(key="atp_reserves", name="ATP Reserves", levels=5, first=36_000_000, growth=1.6,
                   ids=lambda n: f"atp_reserves_{n}", prereq="biology_lab", effect="AtpCapacity", value=lambda n: 5,
                   desc=lambda n: f"Up to {10 + 5 * n} ATP can float on the Biology map.",
                   world="world_biology", block="bio_cells", branch="Biology"))
@@ -172,7 +172,7 @@ def extend_capacity(b):
             continue
         while levels[-1]["level"] < CAPACITY_TOP:
             last = levels[-1]
-            if last["cost_base_currency"] * 4 > INT_MAX:   # BuildingSO upgrade prices are C# int
+            if last["cost_base_currency"] * 4 > INT_MAX:   # C# prices are long since #922: this stop is now a balance call
                 break
             levels.append({"level": last["level"] + 1, cap: last[cap] * mult,
                            "cost_base_currency": last["cost_base_currency"] * 4, "cost_prestige_currency": 0})

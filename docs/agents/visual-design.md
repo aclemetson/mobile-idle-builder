@@ -123,7 +123,7 @@ renders wash the glow colours out). Store copies: `docs/store/` (see `docs/store
 
 Entropy, Higgs Bosons (the prestige currency), crystals and power are single-colour glyphs in a small custom font, so they work inside any text string and take the label's colour. Entropy is Maxwell's Demon's chamber, Higgs Bosons the Higgs potential (the "Mexican hat") with the ball balanced on its hump, crystals a cut gem, power a bolt in a ring. Higgs Bosons keep the U+2726 (✦) code point the prestige star had, so strings and saves didn't change; the Prestige Shop's menu icon (`GlyphIcon.DrawUpgrades`) draws the same hat. A ball sitting in a trough merged with the rim below 24px, which is why it sits on the hump.
 
-To change a shape, edit `ICONS` in `scripts/currency_icons/build_font.py` (24x24 grid, y down; `solid()` / `hole()` set the winding), run it (needs `pip install fonttools`), then run **MobileIdleBuilder > Build Currency Icon Font**. That bakes a static SDF asset, `Assets/Fonts/CurrencyIcons SDF.asset`, and wires it into `gamePanelSettings`. A new symbol must be one the default font lacks (check `FontAsset.HasCharacter`), or it never reaches the fallback. Check the result at 13px in the running game.
+To change a shape, edit `ICONS` in `scripts/currency_icons/build_font.py` (24x24 grid, y down; `solid()` / `hole()` set the winding), run it (needs `pip install fonttools`), then run **MobileIdleBuilder > Build Currency Icon Font**. That bakes a static SDF asset, `Assets/Fonts/CurrencyIcons SDF.asset`, and wires it into `gamePanelSettings`. A symbol for HUD text that isn't a currency goes at the end of `ICONS` and in `CurrencyIconFontBuilder.HudSymbols` (emoji work too: the font stores them under a 16-bit code and the builder registers the real one). The menu command also rewrites `CurrencyIcons TMP SDF.asset` (the popups); commit that only when a currency symbol changed. A new symbol must be one the default font lacks (check `FontAsset.HasCharacter`), or it never reaches the fallback. Check the result at 13px in the running game.
 
 ## Floating popups (world text)
 
@@ -281,7 +281,7 @@ Owner picks from the Blender concepts in `scripts/metal_items/mockup_metallurgy.
 look, Forge A (crucible pour) and Harvester A (screw drill). Everything is baked, not built procedurally:
 `scripts/metal_items/bake_meshes.py` (run in Blender over the MCP) execs the mockup with `RUN=[]`, joins each piece,
 Cycles-bakes base colour, emission and roughness into face-corner colours, reads metallic, part and heat mask from the
-material names, and writes `Assets/Resources/MetalBodies.bytes` (29 meshes, about 2 MB). Re-run it after any mockup change;
+material names, and writes `Assets/Resources/MetalBodies.bytes` (51 meshes, about 5.4 MB). Re-run it after any mockup change;
 the bake reverses triangle winding because the Blender-to-Unity axis swap mirrors.
 
 - **Shader** `Assets/Shaders/MetalForge.shader` (in `m_AlwaysIncludedShaders`): its own warm key, cool rim and room
@@ -356,7 +356,8 @@ two floating dishes either side, hot (orange, fast particles) and cold (blue, sl
   is the footprint sigil + ground glow, so it keeps the hover/power tint (`_BaseColor` = `EntropySinkStructure.Ice`,
   `BuildingVisualizer.EntropySinkFoam`). Geometry is authored in cells and divided by 3 (the host is scaled to the
   footprint, one local unit spans it).
-- **Feeds (belts flow in seamlessly):** every input port a belt delivers into gets a ribbon. Polled every 0.5 s:
+- **Feeds (belts flow in seamlessly; `SinkFeeds`, shared with the Calorimeter):** every input port a belt delivers into gets a ribbon. Checked every 0.5 s, but
+  the belts are read again only when `ConveyorVisualizer.BeltsVersion` changed, or after `IdleChecks` = 10 checks (5 s) without a change (`SinkFeeds.CheckDue`):
   `FedMask` reads the belt in the feed cell and shows the feed only for a tail drawn exiting into that port
   (`FeedShows` + `ConveyorVisualizer.DrawnExit`, the rule ConveyorSystem delivers by; #814), so a belt that only runs
   past the Demon draws none. The ribbon is drawn with the belt's own material (`ConveyorVisualizer.GetFlowMaterial()`, passed
@@ -561,10 +562,6 @@ door fixtures and a flare on the production tick (DROP in `RecipeProcessData.Pro
   takes wires at its crossarm.
 - **Metal Harvester — "screw drill"** (`MetalDrillStructure`, kind `ScrewDrill`, since 2026-12-07): see "Metallurgy:
   Forge glow" above. (The Organic Harvester keeps the field-collector cone.)
-- **Component Fabricator — "precision core"** (`ComponentFabricatorStructure`, 1×1; the building was retired in C11c and split into the Assembly Line, Clean Room and Antimatter Lab, which have their own Forge glow looks, so this look is currently unused): a sleek
-  tall violet rounded body crowned by a slowly rotating halo ring (`TorusMeshBuilder`); a charging glow
-  builds with progress, then a crystalline component assembles at the apex and rises with the strongest
-  flare of the chain.
 
 - **Spring — "rock pool"** (`SpringStructure`, 1×1, Chemistry, no arrows or holes): a ring of rough low-poly stones (the
   host mesh, so it keeps hover/selection tints) around a pool of water welling up, open on the output side where a spill lip
@@ -608,7 +605,9 @@ door fixtures and a flare on the production tick (DROP in `RecipeProcessData.Pro
   mineral doing its own reaction (`CrystalStructure`, one class switching on kind). Approved mockups:
   `scripts/chem_matter/mockup_chem_crystal.py`. On a real building the crystal shows what its recipe makes (`RecipeOutputSlot`),
   Storage fills with light as its loop fills (ring green while the loop runs a complete cycle, amber otherwise) and the
-  Calorimeter heats up with its burn rate. Crystals get ground arrows, no port holes. `CrystalMeshBuilder` makes
+  Calorimeter heats up with its burn rate. Streams run on into the Calorimeter's fire (#907): `SinkFeeds` with the streams'
+  water, ending under the fire ring, and the dark crystals standing in that water are left out of the mesh
+  (`PartForStreams`), closing again when the stream goes. Crystals get ground arrows, no port holes. `CrystalMeshBuilder` makes
   the meshes in code and the `Crystal` shader (always included) lights and moves them: light climbs with craft progress, and
   highlights take the stone's own colour (white turns grey on dark stone). `CraftWatch` reads the craft for both this and Biology.
   Preview: `Assets/Scenes/Dev/ChemBuildingPreview.unity`, then Play (1 crystals, 2 Physics, 3 Demon, 4 molecules; same

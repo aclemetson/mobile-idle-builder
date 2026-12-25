@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Globalization;
 using Unity.Collections;
 using Unity.Entities;
 using UnityEngine;
@@ -104,8 +103,37 @@ namespace MobileIdleBuilder
 
         void OnDestroy() { _fieldMap.Clear(); _instanceMap.Clear(); _baseCells.Clear(); } // clean up between Play sessions in the editor
 
-        void OnEnable()  => SettingsService.AccessibilityChanged += OnAccessibilityChanged;
-        void OnDisable() => SettingsService.AccessibilityChanged -= OnAccessibilityChanged;
+        void OnEnable()
+        {
+            SettingsService.AccessibilityChanged += OnAccessibilityChanged;
+            SaveManager.CurrentReplaced          += OnCurrentReplaced;
+        }
+
+        void OnDisable()
+        {
+            SettingsService.AccessibilityChanged -= OnAccessibilityChanged;
+            SaveManager.CurrentReplaced          -= OnCurrentReplaced;
+        }
+
+        private Coroutine _layout;
+        private bool      _layoutStarted;
+
+        /// <summary>
+        /// Another save took over while the game was still loading (signing in on the first screen pulls the
+        /// account's cloud save). The fields laid out so far belong to the old save: without this, a new game's
+        /// quark and electron fields stayed on the map and were saved into whatever world the cloud save was in.
+        /// A running game is left alone; it reloads the scene from the new save instead.
+        /// </summary>
+        internal void OnCurrentReplaced(SaveData save)
+        {
+            if (!_layoutStarted) return;   // Start has not run yet and will read the new save
+            if (ECSLoadBridge.Instance != null && ECSLoadBridge.Instance.SaveApplied) return;
+
+            if (_layout != null) StopCoroutine(_layout);
+            _layout = null;
+            ClearAllFields();
+            if (gridRenderer != null) _layout = StartCoroutine(LayOutFields());
+        }
 
         // Colour-blind mode (p3): every field tile shows its symbols, or none. Hidden fields get theirs too.
         private void OnAccessibilityChanged(SettingsData s)
@@ -189,7 +217,13 @@ namespace MobileIdleBuilder
             return true;
         }
 
-        IEnumerator Start()
+        void Start()
+        {
+            _layoutStarted = true;
+            _layout = StartCoroutine(LayOutFields());
+        }
+
+        IEnumerator LayOutFields()
         {
             _fieldMap.Clear();
             _instanceMap.Clear();
@@ -488,9 +522,11 @@ namespace MobileIdleBuilder
         private static void RestoreCooldown(FieldSaveData saved)
         {
             if (string.IsNullOrEmpty(saved.cooldownEndUtc)) return;
-            if (!DateTime.TryParse(saved.cooldownEndUtc, null, DateTimeStyles.RoundtripKind, out var endUtc))
+            if (!TimeStamps.TryParseUtc(saved.cooldownEndUtc, out var endUtc))
                 return;
             if (endUtc <= GameClock.UtcNow) return;
+            var latest = GameClock.UtcNow.AddSeconds(saved.cooldownDurationSec);
+            if (saved.cooldownDurationSec > 0 && endUtc > latest) endUtc = latest;   // set by a clock that ran ahead
 
             var cd = GetFieldInstanceAt(saved.position[0], saved.position[1])?.Cooldown;
             cd?.RestoreCooldown(endUtc, saved.cooldownDurationSec);

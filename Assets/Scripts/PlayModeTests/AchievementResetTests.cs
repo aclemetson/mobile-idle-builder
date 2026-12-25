@@ -90,6 +90,54 @@ namespace MobileIdleBuilder.PlayModeTests
             if (_testDb        != null) { UnityEngine.Object.DestroyImmediate(_testDb);        _testDb        = null; }
         }
 
+        // ── Scaled targets, big counts, optional dailies (2026-12-17) ─────────
+
+        [Test]
+        public void ScaledTarget_IsAShareOfTheLastRun_LockedForTheDay()
+        {
+            _dailyAch.triggerType = AchievementTrigger.SpendEntropy;
+            _dailyAch.triggerQuantity = 100_000;
+            _dailyAch.lastRunShare = 0.1f;
+            SpawnServices();
+            var svc = AchievementService.Instance;
+            var save = SaveManager.Instance.Current;
+            Assert.AreEqual(100_000, svc.TargetFor(_dailyAch), "no earlier run: the minimum");
+
+            save.lastRunEntropySpent = 50_000_000_000;
+            Assert.AreEqual(100_000, svc.TargetFor(_dailyAch), "a prestige mid-day leaves today's goal alone");
+
+            save.dailyResetUtc = GameClock.UtcNow.AddMinutes(-1).ToString("o");
+            svc.RequestPeriodCheck("test");
+            Assert.AreEqual(5_000_000_000, svc.TargetFor(_dailyAch), 1000, "the next day scales");
+
+            svc.NotifyEntropySpent(4_000_000_000);
+            Assert.IsFalse(svc.IsCompleted(_dailyAch.id));
+            Assert.AreEqual(4_000_000_000, svc.GetProgress(_dailyAch.id));
+            svc.NotifyEntropySpent(4_000_000_000);
+            Assert.IsTrue(svc.IsCompleted(_dailyAch.id));
+        }
+
+        [Test]
+        public void HugeCounts_NeverWrapNegative()
+        {
+            Assert.AreEqual(long.MaxValue, AchievementService.AddClamped(5, long.MaxValue));
+            Assert.AreEqual(7, AchievementService.AddClamped(5, 2));
+        }
+
+        [Test]
+        public void OptionalDaily_DoesNotHoldBackTheBonus()
+        {
+            _progAch.category = AchievementCategory.Daily;
+            _progAch.triggerType = AchievementTrigger.Prestige;
+            _progAch.optionalForBonus = true;
+            SpawnServices();
+
+            AchievementService.Instance.NotifyCraft("any", 2);
+
+            Assert.IsFalse(AchievementService.Instance.IsCompleted(_progAch.id));
+            Assert.IsTrue(AchievementService.Instance.IsCompleted("daily_complete"));
+        }
+
         // ── Pre-first-prestige gating ─────────────────────────────────────────
         // 2026-11-20: Daily achievements (which replaced the Daily tab's challenges) count from the start;
         // Weekly, Monthly and Progression stay dormant until the first prestige.

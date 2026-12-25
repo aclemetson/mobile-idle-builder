@@ -29,20 +29,22 @@ without touching shipped builds.
 
 | Secret | What it is | Read by | Blast radius if leaked | Rotates |
 |---|---|---|---|---|
-| `UGS_PROJECT_SERVICE_KEY_ID` / `UGS_PROJECT_SERVICE_KEY_SECRET` | key of `ci-project` (project role **Remote Config Admin**) | `release-internal` (upload job), `release-qa` (upload job), `release-ios` (release job), `publish-gamedata`, `dev-broadcast`, `dev-wipe`, `prod-publish-version`, `ugs-key-check` | **High**: edit Remote Config in **every** environment, production included (maintenance mode, kill-switches, game data overrides). Remote Config has no environment roles, so this can't be narrowed. Only GitHub-hosted jobs get it | Yes: procedure A |
+| `UGS_PROJECT_SERVICE_KEY_ID` / `UGS_PROJECT_SERVICE_KEY_SECRET` | key of `ci-project` (project roles **Remote Config Admin** and **Cloud Save Editor**, the second for `publish-season`) | `release-internal` (upload job), `release-qa` (upload job), `release-ios` (release job), `publish-gamedata`, `publish-season`, `gamedata-drift`, `dev-broadcast`, `dev-wipe`, `prod-publish-version`, `ugs-key-check` | **High**: edit Remote Config in **every** environment, production included (maintenance mode, kill-switches, game data overrides). Remote Config has no environment roles, so this can't be narrowed. Only GitHub-hosted jobs get it | Yes: procedure A |
 | `UGS_DEV_SERVICE_KEY_ID` / `UGS_DEV_SERVICE_KEY_SECRET` | key of `ci-development` (environment role **Cloud Code Editor** on development; project role **Unity Environment Viewer**, read-only, because `ugs deploy` lists environments) | `release-internal` (cloud-code job), `ugs-key-check` | **Low**: change the development PvE module (internal testers). Refused in production | Yes: procedure A |
 | `UGS_SYMBOLS_SERVICE_KEY_ID` / `UGS_SYMBOLS_SERVICE_KEY_SECRET` | key of `ci-symbols` (project role **Observability Symbols Uploader** only) | `release-internal`, `prod-release`, `release-qa` (build jobs, **self-hosted runner**), `ugs-key-check` | **Low**: upload junk debug symbols | Yes: procedure A |
+| `UGS_CCD_SERVICE_KEY_ID` / `UGS_CCD_SERVICE_KEY_SECRET` | key of `ci-ccd` (**organization** role Cloud Content Delivery API Public Editor) | `publish-gamedata`, `ugs-key-check` | **High**: write the game data buckets in **every** environment, production included | Yes: procedure A |
 | `UGS_PROJECT_ID`, `UGS_ENV_ID_DEVELOPMENT`, `UGS_ENV_ID_PRODUCTION` | UGS identifiers (`UGS_ENV_ID_PRODUCTION` belongs in the `production` environment, below) | the same workflows | None alone: identifiers, not credentials | n/a |
 | `UGS_ENV_ID_QA`, `UGS_QA_SERVICE_KEY_ID`, `UGS_QA_SERVICE_KEY_SECRET` (f6) | the `qa` environment id and the `ci-qa` service account (Cloud Code Editor in `qa` only) | id: Release QA, Release iOS (`variant=qa`), Publish Game Data / Dev Broadcast with `environment=qa` (all write qa Remote Config with `ci-project`); key: Release QA's Cloud Code deploy, and UGS Key Check (read only) | the key: deploy Cloud Code in `qa` only | Yes: procedure A (`ci-qa`) |
 | `GOOGLE_PLAY_JSON_KEY` | Google Play service account JSON (Release manager) | `pr-tests` (version-code guard), `release-internal`, `prod-release`, `release-qa` (upload), `play-store-listing` | **High**: upload and roll out builds to any Play track, change store listing | Yes: new JSON key on the same service account, swap, delete the old key |
 | `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASS`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASS` | Android **upload** keystore and its passwords | `release-internal`, `prod-release`, `release-qa` (build jobs) | **Medium**: sign an APK/AAB Play will accept as ours. Still needs the Play JSON or console access to publish | Not freely. Play App Signing holds the real app key, so a lost or leaked upload key is replaced through Play Console support (upload key reset) |
 | `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_API_KEY_P8` | App Store Connect API key (role **Admin**, needed for cloud signing) | `release-ios` | **High**: Admin on App Store Connect (builds, TestFlight, users, agreements) | Yes: create a new key, swap three secrets, revoke the old one. Apple lets you download a `.p8` only once |
 | `IOS_SIGNING_CERT_P12_BASE64`, `IOS_SIGNING_CERT_PASSWORD` | the fixed **Apple Development** certificate + private key (`.p12`, base64) the iOS archive step signs with | `release-ios` (macOS job; imported into a temporary keychain, deleted at job end) | **Low-Medium**: sign development builds for our team's registered devices. Not App Store or TestFlight signing (export uses cloud-managed distribution) | Yes: procedure F, yearly (the certificate expires after 1 year) |
-| `UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD` | Unity license file and Unity ID login for game-ci activation | `release-ios` | **High**: the password is your **personal Unity ID** | Password: change in Unity ID, then update the secret. License: re-activate |
+| `UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD` | Unity license file and Unity ID login for game-ci activation | `release-ios`, `pr-tests` (the GitHub-hosted fallback) | **High**: the password is your **personal Unity ID** | Password: change in Unity ID, then update the secret. License: re-activate |
 | `DISCORD_BOT_TOKEN` | Foundry Bot token | `discord-sync`, `discord-check` | **Medium**: post, edit and delete as the bot in the server (its role's permissions) | Yes: Reset Token in the Developer Portal, swap the secret |
 | `DISCORD_BETA_WEBHOOK`, `DISCORD_PATCH_NOTES_WEBHOOK`, `DISCORD_STAFF_WEBHOOK` | channel webhook URLs | `discord-announce`, `discord-check`, release workflows (alerts) | **Low**: post spam into that one channel | Yes: delete the webhook, create a new one, swap |
 | `DISCORD_DEV_WEBHOOK` | dev channel webhook URL (`/broadcast` and `/wipe` results) | `dev-broadcast`, `dev-wipe` | **Low**: post spam into the dev channel | Yes: procedure D |
 | `DISCORD_LEAGUE_RESULTS` | webhook URL (set 2026-11-26) | **nothing yet**. Reserved for the weekly league report (#529) | Low | Yes |
+| `RUNNER_STATUS_TOKEN` | fine-grained personal access token, this repo only, Administration: read-only | `pr-tests` (Pick test runner) | **Low**: read this repo's admin settings | Yes: create a new token, `gh secret set RUNNER_STATUS_TOKEN`. It expires; without it PR Tests only warns and assumes server-windows is online, so tests can queue on an offline runner |
 | `GITHUB_TOKEN` | per-run token GitHub issues automatically | several | Scoped to the run | Automatic |
 
 `MATCH_PASSWORD` and `APPLE_APP_SPECIFIC_PASSWORD` (the old fastlane iOS placeholder) are gone: the App Store lane
@@ -119,6 +121,7 @@ machine and who can read secrets.
 | `pull_request_target` / `workflow_run` | not used |
 | Default `GITHUB_TOKEN` | read-only; every workflow sets `permissions:` explicitly |
 | Third-party actions | all pinned to commit SHAs; Dependabot updates the pins monthly |
+| Play API client (runs next to `GOOGLE_PLAY_JSON_KEY`) | pinned with hashes in `scripts/ci/play-api/requirements.txt`; edit `requirements.in` and run the command at the top of the `.txt` to update |
 | Script injection | no untrusted event text (issue/PR titles, bodies, branch names) in `run:` steps; `workflow_dispatch` inputs are typed or passed through `env:` |
 | Keystore on the runner | written to `secrets\user.keystore` for the build, removed in an `if: always()` step |
 | Build log artifact | cleaned by `scripts/ci/scrub-build-log.ps1` before upload. Until 2026-12-12 a **failed** Gradle build put every environment variable in it, including the keystore passwords and unrelated passwords set on server-windows (GitHub masks step output, not artifacts). It still shows the Windows user name and runner paths (low risk) |
@@ -131,7 +134,8 @@ machine and who can read secrets.
 internal-build AAB and its symbols. The source is public, so this exposes unreleased builds rather than secrets.
 Since 2026-11-26 the internal AAB is kept **3 days** (was 30): long enough to re-run a failed upload, and Play Console
 keeps every uploaded bundle anyway. Symbols stay 90 days because crash reports need them; they hold no secrets.
-`prod-release` and `release-ios` artifacts are unchanged (production builds are public once released).
+Since 2026-12-20 `prod-release` also keeps its AAB 3 days, and its GitHub Release holds only the tag and notes:
+production builds go to a testing track first, so an attached bundle would be public before launch.
 
 **Where the real risk sits.** Every secret is repository-wide, and only the owner can push, so the attack paths are
 the owner's accounts (GitHub, Unity, Google, Apple, Discord) and a compromised dependency. Strong passwords and 2FA
@@ -157,13 +161,13 @@ Log each rotation in the table at the bottom so the next one is easy to date.
 
 **UGS keys are reminded automatically.** The **Secret Rotation Reminder** workflow (Mondays, and by hand) opens a
 `ci`-labelled issue "Rotate UGS key: <account>" 14 days before a UGS key is due. The due date comes from the
-repository variables `UGS_ROTATED_CI_PROJECT`, `UGS_ROTATED_CI_DEVELOPMENT`, `UGS_ROTATED_CI_SYMBOLS` and
-`UGS_ROTATED_CI_QA` (yyyy-MM-dd), which `scripts/rotate-ugs-key.ps1` sets; an account without a date counts as due.
+repository variables `UGS_ROTATED_CI_PROJECT`, `UGS_ROTATED_CI_DEVELOPMENT`, `UGS_ROTATED_CI_SYMBOLS`,
+`UGS_ROTATED_CI_QA` and `UGS_ROTATED_CI_CCD` (yyyy-MM-dd), which `scripts/rotate-ugs-key.ps1` sets; an account without a date counts as due.
 The workflow runs on a schedule only from `main`. The other secrets in the schedule have no reminder yet.
 
 ### A. UGS service account keys (`ci-project`, `ci-development`, `ci-symbols`, `ci-qa`, `ci-ccd`)
 
-The three accounts and their roles (Unity Cloud Dashboard > Administration > Service accounts). Never add a role
+The five accounts and their roles (Unity Cloud Dashboard > Administration > Service accounts). Never add a role
 to make a job pass without writing it here first.
 
 | Account | Project roles | Environment roles | GitHub secrets |

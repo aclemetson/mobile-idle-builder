@@ -1100,6 +1100,7 @@ namespace MobileIdleBuilder
                 },
                 (item, qty) => CrewTrucks.OrderPay(cfg, qty, CrewItems.MoneyValue(item), CrewItems.Depth(item)));
             run.crewTruckRng = _rng.State;
+            SeasonService.CreditDelivered(r.Shipped);   // shipped orders are the crew world's deliveries (#642)
             if (r.Earned > 0d)
             {
                 MoneyWallet.Earn(_moneyQuery, r.Earned);

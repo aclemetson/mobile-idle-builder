@@ -251,6 +251,9 @@ namespace MobileIdleBuilder.Editor
         public bool     resets_on_prestige     = true;
         public string   codex_entry            = "";
         public string   icon_path              = "TODO";
+        // Research tree tile picture (p15): an item or building id (its icon), or an asset path. Empty = the
+        // default rule (ResearchIcons.DefaultSource) after Assets/Art/Icons/Research/{id}.png.
+        public string   icon                   = "";
         public string   block                  = "";    // research_blocks id (game phase)
         public int      tree_x                 = -1;    // research tree layout from the editor; -1 = auto layout
         public int      tree_y                 = -1;
@@ -259,6 +262,7 @@ namespace MobileIdleBuilder.Editor
         public string   track                  = "";    // "main" (default) or "improvement": the Research panel tab (#641)
         public UpgradeRequirementJson[] required_upgrades = Array.Empty<UpgradeRequirementJson>();   // wall gates (P6)
         public List<RecipeIngredientJson> deliveries = null;   // lattice L5: items the Demon must receive first
+        public List<RecipeIngredientJson> world_deliveries = null;   // items another world must deliver this run (scripts/wall_gates.py)
         public string   intro_dialogue         = "";    // lattice L6: dialogue played once per save when it completes
 
         public void Initialize()

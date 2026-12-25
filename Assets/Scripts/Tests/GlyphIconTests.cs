@@ -90,6 +90,7 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual(GlyphIcon.Kind.Check,  root.Q<Button>("btn-confirm-place").Q<GlyphIcon>()?.Icon);
             Assert.AreEqual(GlyphIcon.Kind.Rotate, root.Q<Button>("btn-rotate-output").Q<GlyphIcon>()?.Icon);
             Assert.AreEqual(GlyphIcon.Kind.Flip,   root.Q<Button>("btn-flip-building").Q<GlyphIcon>()?.Icon);
+            Assert.AreEqual(GlyphIcon.Kind.Menu,   root.Q<Button>("btn-drawer-handle").Q<GlyphIcon>()?.Icon);
         }
     }
 }

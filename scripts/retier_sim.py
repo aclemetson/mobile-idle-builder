@@ -24,6 +24,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "crew_sim"))
 import prestige_plan as pp   # noqa: E402
+import wall_gates  # noqa: E402
 import crew_sim              # noqa: E402
 
 GAME_DATA = os.path.join(ROOT, "Assets", "Data", "game_data.json")
@@ -65,6 +66,22 @@ def upgrade_tiers():
 PLANNER_DEFAULTS = {"WallMin": 75, "WallRepeats": 3, "MaxRunH": 30, "MaxRuns": 90, "PaybackDays": 30, "CrewSim": 1}
 
 
+def opening_stretch(research, g, pos):
+    """The runs before Engineering first opens: WOVEN research up to Mammals costs its full price and shop levels
+    (afterwards it runs beside Engineering, see prestige_plan.load_curve). Same order and indexes as the main curve."""
+    last = pos["bio_mammals"]
+    res = {r["id"]: r for r in g["research"]}
+    uix = {u: j for j, (u, _, _) in enumerate(pp.UPGRADES)}
+    out = []
+    for r in research[:last + 1]:
+        src = res[r["id"]]
+        if r["id"] in wall_gates.WOVEN:
+            r = dict(r, cost=float(src["cost_base_currency"]), timer=src["duration_seconds"],
+                     needs=[[uix[q["upgrade"]], q["level"]] for q in src.get("required_upgrades") or []])
+        out.append(r)
+    return {"k": last + 1, "research": out}
+
+
 def build_data():
     curve, cfg = pp.load_curve()
     inputs = pp.input_rows(cfg)
@@ -91,18 +108,18 @@ def build_data():
         return next((k for k, r in enumerate(research) if r["rworld"] == w), None)
 
     # Shop tiers (ShopTiers.cs): reached-count thresholds. 2 = Oxygen's research visible, 3 = Chemistry unlocked,
-    # 4 = Iron Convergence researched, 5 = Ecosystems researched.
-    eco = pos.get("ecosystems", pos.get("bio_ecosystems"))
+    # 4 = Biology unlocked, 5 = Engineering unlocked.
     # Shop tiers as ShopTiers.Derived opens them: 2 when Oxygen's research is visible (its prerequisites done), 3 once
-    # Chemistry's first research is done (the world is open), 4 / 5 once Iron Convergence / Ecosystems are researched.
-    tier_at = {2: pos["cno_cycle"], 3: first_world(2) + 1, 4: pos["iron_convergence"] + 1,
-               5: (eco + 1) if eco is not None else None}
+    # Chemistry's first research is done (the world is open), 4 once Biology's is, 5 once Mammals are delivered and Engineering opens.
+    tier_at = {2: pos["cno_cycle"], 3: first_world(2) + 1, 4: first_world(3) + 1,
+               5: pos["bio_mammals"] + 1}
     crew_d = crew_sim.load_data()
     crew_game = {k: g["game_config"][v] for k, v in CREW_GAME.items() if v in g["game_config"]}
     assert ids[-1] == "dyson_engineering", ids[-1]
     return {
         "generated": pp.datetime.date.today().isoformat(),
         "research": research,
+        "opening": opening_stretch(research, g, pos),
         "upgrades": [{"id": u, "short": pp.SHORT[u], "label": label, "costs": costs, "tier": tiers.get(u, 1)}
                      for u, label, costs in pp.UPGRADES],
         "shopStep": pp.SHOP_STEP,

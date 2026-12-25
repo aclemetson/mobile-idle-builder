@@ -124,6 +124,9 @@ namespace MobileIdleBuilder
                 ResearchDeliveries.Credit(save, ResearchDeliveries.All, researched, here, buffer[i].ItemID, buffer[i].Quantity);
                 IdleParityProbe.Delivered(buffer[i].ItemID, buffer[i].Quantity);   // [Parity] log
             }
+            long seasonItems = 0;
+            for (int i = 0; i < buffer.Length; i++) seasonItems += System.Math.Max(0, buffer[i].Quantity);
+            SeasonService.CreditDelivered(seasonItems);   // the season's "deliver items" tasks (#642)
             buffer.Clear();
         }
 
@@ -144,6 +147,16 @@ namespace MobileIdleBuilder
         /// <summary>A research pack is complete (live or offline): say so, save, and let the panel redraw.</summary>
         void AnnounceResearchPacks()
         {
+            if (ResearchDeliveries.PendingWorldAnnouncements.Count > 0)
+            {
+                foreach (var r in ResearchDeliveries.PendingWorldAnnouncements)
+                {
+                    GameLogger.Info($"[ResearchDeliveries] World items delivered: {r.id}");
+                    InventoryPopupController.NotifyWarning(Loc.Ui("Delivered for Engineering: {0}.", r.DisplayName));
+                }
+                ResearchDeliveries.PendingWorldAnnouncements.Clear();
+                SaveManager.Instance?.SaveLocal();
+            }
             if (ResearchDeliveries.PendingAnnouncements.Count == 0) return;
             var done = ResearchDeliveries.PendingAnnouncements.ToArray();
             ResearchDeliveries.PendingAnnouncements.Clear();

@@ -20,3 +20,10 @@ MonoBehaviour:
     pauseGame: 1
     highlightTarget: 
     action: 
+  - speakerName: The Architect
+    text: Next, Nucleosynthesis in the Research panel opens the rest of the periodic
+      table. It costs $atomic_assembly.cost entropy, so let the factory earn it.
+    portrait: {fileID: 0}
+    pauseGame: 1
+    highlightTarget: 
+    action: 

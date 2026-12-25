@@ -58,7 +58,7 @@ namespace MobileIdleBuilder
         IsotopicManipulator,// breathing nucleus
         MolecularSynthesizer,// bonding lattice
         MaterialsForge,     // crucible
-        ComponentFabricator,// precision crown
+        ComponentFabricator,// retired, no look; kept because game data parses kinds by name
         RadioactiveContainment, // lead shell
         BasicGenerator,     // energy spire
         PowerRelay,         // broadcast pylon
@@ -229,7 +229,8 @@ namespace MobileIdleBuilder
         UnlockCodex,
         Login,                        // fires once per game session start
         SpendEntropy,                 // delta = entropy amount spent (additive)
-        TotalPrestigeCurrencyEarned   // delta = PC earned this prestige (additive across runs)
+        TotalPrestigeCurrencyEarned,  // delta = PC earned this prestige (additive across runs)
+        DeliverItem                   // season tasks only (#642): items that reach a sink or ship on a truck; no achievement uses it
     }
 
     /// <summary>

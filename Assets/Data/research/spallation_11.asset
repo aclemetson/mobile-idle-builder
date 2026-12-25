@@ -15,7 +15,7 @@ MonoBehaviour:
   id: spallation_11
   displayName: 'Spallation: Zinc to Cobalt'
   description: 'Spallation: Zinc to Cobalt.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: f520dc028ffa7d9439c72b7a15d09dc3, type: 3}
   branch: 1
   prerequisites:
   - {fileID: 11400000, guid: 2ac06ddcc41be364c91592ce3f9ef477, type: 2}
@@ -31,13 +31,14 @@ MonoBehaviour:
     level: 2
   - upgradeId: quantum_yield
     level: 3
-  costBaseCurrency: 16500000
+  costBaseCurrency: 2000000000
   costPrestigeCurrency: 0
   moneyCost: 0
   durationSeconds: 1200
   fieldCooldownMult: 1
   effects: []
   deliveries: []
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: b28f1a8061c3b71459a2610eb4b6845d, type: 2}

@@ -597,6 +597,43 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void SeasonEvents_EmitTheirParams()
+        {
+            var sink = new RecordingSink();
+            _svc.StartForTesting(sink, phase: "p", playerId: "u");
+            _svc.RecordSeasonOpened("season_0", 3, 1, 2, 250, 1, 2.5);
+            _svc.RecordSeasonTaskDone("season_0", "w1_craft", "week", 2, 40, 3, 290);
+            _svc.RecordSeasonTierClaimed("season_0", 2, 0, 12345, 10, 3);
+            _svc.RecordSeasonDailyDone("season_0", 3, 2, 3);
+            _svc.RecordSeasonEnded("season_0", 17, 1730, 15);
+
+            var o = sink.First("season_opened");
+            Assert.AreEqual("season_0", o["season_id"]);
+            Assert.AreEqual(3, o["season_day"]);
+            Assert.AreEqual(1, o["season_week"]);
+            Assert.AreEqual(2, o["season_tier"]);
+            Assert.AreEqual(250, o["season_points"]);
+            Assert.AreEqual(1, o["season_claimable"]);
+            var t = sink.First("season_task_done");
+            Assert.AreEqual("w1_craft", t["task_id"]);
+            Assert.AreEqual("week", t["task_kind"]);
+            Assert.AreEqual(2, t["stage"]);
+            Assert.AreEqual(40, t["points"]);
+            Assert.AreEqual(290, t["season_points"]);
+            var c = sink.First("season_tier_claimed");
+            Assert.AreEqual(2, c["season_tier"]);
+            Assert.AreEqual(12345.0, (double)c["reward_entropy"], 1e-9);
+            Assert.AreEqual(10L, c["reward_prestige"]);
+            var d = sink.First("season_daily_done");
+            Assert.AreEqual(2, d["dailies_done"]);
+            Assert.AreEqual(3, d["dailies_total"]);
+            var e = sink.First("season_ended");
+            Assert.AreEqual(17, e["season_tier"]);
+            Assert.AreEqual(1730, e["season_points"]);
+            Assert.AreEqual(15, e["tiers_claimed"]);
+        }
+
+        [Test]
         public void RecordFeedbackOpened_EmitsSource()
         {
             var sink = new RecordingSink();

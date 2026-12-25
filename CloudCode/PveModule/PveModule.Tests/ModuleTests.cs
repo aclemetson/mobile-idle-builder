@@ -116,7 +116,7 @@ public class ModuleTests
     {
         Assert.Equal(75, CrystalRules.Price(CrystalSku.SpeedUp, 0));
         Assert.Equal(2000, CrystalRules.Price(CrystalSku.Entropy, 3));
-        Assert.Equal(3600, CrystalRules.Price(CrystalSku.PrestigeCurrency, 3));
+        Assert.Equal(15000, CrystalRules.Price(CrystalSku.PrestigeCurrency, 3));
         Assert.Equal(350, CrystalRules.Price(CrystalSku.TimeWarp, 0));
         Assert.Equal(-1, CrystalRules.Price(CrystalSku.TimeWarp, 3));   // only three Time Warp tiers
         Assert.Equal(-1, CrystalRules.Price("free_stuff", 0));
@@ -132,7 +132,7 @@ public class ModuleTests
         var t = CrystalGrantTables.Embedded;
         Assert.True(t.Achievements.Count > 30);
         Assert.Equal("Daily", t.Achievements["daily_login"].Category);
-        Assert.Equal(2, t.Achievements["daily_login"].Reward);
+        Assert.Equal(3, t.Achievements["daily_login"].Reward);
         Assert.Equal(28, t.LoginRewards.Count);
         Assert.Equal(10, t.LoginRewards[0]);
     }
@@ -257,5 +257,56 @@ public class ModuleTests
         var cfg = PveGameConfig.Parse("{\"game_config\":{}}");
         Assert.Null(cfg.Pve);
         Assert.Empty(cfg.NamePatterns);
+    }
+
+    [Fact]
+    public void Seasons_EmbedTheBuildsSeasonFiles_AndStateRoundTrips()
+    {
+        var def = Seasons.Embedded("season_0");
+        Assert.NotNull(def);
+        Assert.Equal("season_0", def.id);
+        Assert.Equal(20, def.tiers.Length);
+        Assert.NotEmpty(def.daily);
+        Assert.Null(Seasons.Embedded("../season_0"));
+        Assert.Null(Seasons.Embedded("nope"));
+
+        var state = new SeasonServerState { id = "season_0", points = 150 };
+        state.stages.Add(new SeasonCount { id = "w1_craft", count = 2 });
+        state.claimed.Add(1);
+        var back = PveStore.Deserialize<SeasonServerState>(PveStore.Serialize(state));
+        Assert.Equal(150, back.points);
+        Assert.Equal(2, back.stages[0].count);
+        Assert.Equal(new[] { 1 }, back.claimed);
+
+        var req = PveStore.Deserialize<SeasonReportRequest>("{\"reports\":[{\"task\":\"w1_craft\",\"day\":\"\",\"stage\":2}]}");
+        Assert.Equal("w1_craft", req.reports[0].task);
+        Assert.Equal(2, req.reports[0].stage);
+    }
+    /// <summary>
+    /// Every season the Publish Season workflow can write (live-ops/seasons) and every one the build carries passes the
+    /// game's own checks, and its id matches the file name (the server stores it as custom item season_&lt;id&gt;).
+    /// The workflow runs this test before it writes anything.
+    /// </summary>
+    [Fact]
+    public void LiveOpsSeasons_AllFilesPassTheGamesChecks()
+    {
+        var dir = new DirectoryInfo(System.AppContext.BaseDirectory);
+        while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "live-ops"))) dir = dir.Parent;
+        Assert.NotNull(dir);
+        var files = new List<string>();
+        foreach (var folder in new[] { Path.Combine("live-ops", "seasons"), Path.Combine("Assets", "Resources", "Seasons") })
+        {
+            var full = Path.Combine(dir.FullName, folder);
+            if (Directory.Exists(full)) files.AddRange(Directory.GetFiles(full, "*.json"));
+        }
+        Assert.NotEmpty(files);
+        foreach (var file in files)
+        {
+            var def = PveStore.Deserialize<SeasonDefinition>(File.ReadAllText(file));
+            var errors = SeasonServerRules.Validate(def);
+            Assert.True(errors.Count == 0, $"{Path.GetFileName(file)}: {string.Join("; ", errors)}");
+            Assert.Equal(Path.GetFileNameWithoutExtension(file), def.id);
+            Assert.Matches("^[A-Za-z0-9_-]{1,40}$", def.id);
+        }
     }
 }

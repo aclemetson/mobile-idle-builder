@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Recombination I
   description: "Harness the strong nuclear force to bind quarks into protons and
     neutrons \u2014 and combine them with electrons to form the first atoms."
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 4bb5db74bceaa854985f77f4e46217d7, type: 3}
   branch: 1
   prerequisites: []
   depthInTree: 0
@@ -34,6 +34,7 @@ MonoBehaviour:
   fieldCooldownMult: 1
   effects: []
   deliveries: []
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: 7b87185ea0bd04c459c841407cad7496, type: 2}

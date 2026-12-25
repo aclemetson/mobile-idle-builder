@@ -15,7 +15,7 @@ MonoBehaviour:
   id: structures
   displayName: Orbital Structures
   description: 'Orbital Structures: Orbital Frame.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 08ebf6a7a8f6452b91aceb5e17ab161a, type: 3}
   branch: 3
   prerequisites:
   - {fileID: 11400000, guid: 9f39951201fa4d244bc4bb3e898c2a45, type: 2}
@@ -26,7 +26,9 @@ MonoBehaviour:
   requiredWorld: world_engineering
   world: world_engineering
   track: 0
-  requiredUpgrades: []
+  requiredUpgrades:
+  - upgradeId: precision
+    level: 4
   costBaseCurrency: 133000000000
   costPrestigeCurrency: 0
   moneyCost: 1330000
@@ -36,6 +38,7 @@ MonoBehaviour:
   deliveries:
   - item: {fileID: 11400000, guid: 39c62c7ea4b8b3e46aa6d4b79f6aa50f, type: 2}
     quantity: 3
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: 322e03abb99e3884492502befead50cc, type: 2}

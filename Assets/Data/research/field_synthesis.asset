@@ -16,10 +16,11 @@ MonoBehaviour:
   displayName: Field Synthesis
   description: Condense new quark and lepton fields onto empty tiles. Quark fields
     come in pairs. Each one costs three times the last.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: a3dc586bb79b45e8865dd8797f51e6e0, type: 3}
   branch: 3
   prerequisites:
   - {fileID: 11400000, guid: e35f80e6c63af0c43b4ce435245bc517, type: 2}
+  - {fileID: 11400000, guid: 21b86d5a9577aae4f85eabee0a23af96, type: 2}
   depthInTree: 3
   block: ignition
   treeX: -1
@@ -35,6 +36,7 @@ MonoBehaviour:
   fieldCooldownMult: 1
   effects: []
   deliveries: []
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems: []
   unlocksRecipes: []

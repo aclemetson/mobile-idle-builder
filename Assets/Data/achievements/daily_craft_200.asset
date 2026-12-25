@@ -14,13 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.AchievementSO
   id: daily_craft_200
   displayName: Production Line
-  description: Craft 200 items today.
+  description: Craft 1,500 items today.
   icon: {fileID: 0}
   isHidden: 0
   category: 1
   triggerType: 0
   triggerTargetId: 
-  triggerQuantity: 200
+  triggerQuantity: 1500
+  lastRunShare: 0
+  optionalForBonus: 0
+  line: 
+  stage: 0
   rewards: []
   paidCurrencyReward: 6
   prestigeCurrencyReward: 0

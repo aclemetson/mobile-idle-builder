@@ -15,12 +15,13 @@ Layered, token-efficient context for AI coding sessions on this repo. Read this 
 | crew world / Engineering (workers, payroll, trucks, power, wear, heat, the Dyson Sphere, crew tutorial and hints, crew dev commands) | `crew-world.md` first, then `economy-balance.md` ("Crew ..." sections), `save-system.md` (crew fields) and `../testing/engineering-playtest.html` (the checklist). The `tasks/crew-c*.md` briefs are history: where they disagree with the code or `crew-world.md`, the code wins |
 | save fields, persistence, cloud, offline earnings, timed effects | `save-system.md` |
 | OS notifications (local reminders), notification permission, Android channels, iOS badge | `notifications.md` |
-| HUD, panels, UXML/USS, sub-controllers | `ui-toolkit.md` |
+| HUD, panels, UXML/USS, sub-controllers | `ui-toolkit.md` (research tree tiles and pictures: also `tasks/feature-research-tree-icons.md`) |
 | ECS systems, components, authoring, Mono↔ECS, multipliers/bonuses | `ecs-patterns.md` |
 | balance numbers, currencies, costs, formulas | `economy-balance.md` (values and research costs are generated: "Derived economy") |
 | remote toggles, feature gating, kill-switches, env-specific behavior | `feature-flags.md` |
 | live-ops game data packs, Cloud Content Delivery (CCD), balance changes without a build (#530) | `../design/live-ops-game-data.md` + `feature-flags.md` ("Game-data overrides") |
 | QA builds, the `qa` UGS environment, external testers, Release QA | `../runbooks/qa-environment.md` + `feature-flags.md` |
+| changing balance on a live build (data packs, overrides, rollback, A/B) | `../runbooks/live-ops-data.md` + `feature-flags.md` |
 | Social posting (self-hosted Postiz on server-windows, `tools/postiz/`) | `../runbooks/postiz-self-host.md` + `../marketing/studio-brand.md` section 5 |
 | marketing, social handles, bios, studio website/email, Clemtek Softworks brand | `../marketing/studio-brand.md` (studio-level) + `../marketing/marketing-plan.md` (Quantum Foundry) |
 | telemetry, analytics events, player data collection, balancing dashboards | `analytics.md` |
@@ -30,9 +31,9 @@ Layered, token-efficient context for AI coding sessions on this repo. Read this 
 | building/structure visuals, procedural meshes, shaders, art direction | `visual-design.md` |
 | rewarded ads, ad SDK, LevelPlay go-live | `../runbooks/levelplay-ads-setup.md` |
 | PvE tournaments, leagues, player names, item stars, Cloud Code module | `tasks/feature-pve-tournaments.md` + `../runbooks/pve-backend-setup.md` |
+| `tasks/feature-live-events.md` — seasons: tasks, points, free + premium track, relics, cosmetics, Remote Config gates per environment (#642, l4a/l4b/l4) | design agreed 2026-12-22 (2-week seasons, relics on both rows, $4.99); version 1 (free track, client-side, `season.enabled`) built 2026-12-22; server from phase 2 | XL (6 phases) |
 | player support in the Unity Cloud dashboard (ban, delete, logs), account deletion | `../runbooks/player-support.md` + `tasks/feature-account-deletion.md` |
 | redeem codes (Settings > Redeem Code, making codes, `RedeemCode` Cloud Code) | `tasks/feature-redeem-codes.md` + `../runbooks/redeem-codes.md` |
-| `tasks/feature-physics-lattice.md` — Physics lattice (scenario D): wider item tree, Deuterium Extractor, stacking, research deliveries | L1-L6 on release/0.6; owner play test pending | L (six steps) |
 | sign-in providers (Google, Sign in with Apple), account linking | `save-system.md` (Cross-device saves) + `tasks/feature-sign-in-with-apple.md` + `../runbooks/sign-in-with-apple-setup.md` |
 | player-facing text, translations, language picker | `tasks/feature-localization.md` |
 | any code change (before committing) | `testing.md` |
@@ -46,15 +47,17 @@ Each task file opens with its own Required-reading line and a Status line; updat
 
 | Task | Status | Size |
 |---|---|---|
+| `tasks/feature-physics-lattice.md` — Physics lattice (scenario D): wider item tree, Deuterium Extractor, stacking, research deliveries | on develop (#747); closed by the owner 2026-12-11 | L (six steps) |
 | `tasks/feature-worlds-chem-bio.md` — Chemistry & Biology tracks (worlds) | P6 merged (#691-#696); owner hand test pending | XL (5 phases + deferred re-tier) |
 | `tasks/feature-pve-tournaments.md` — weekly 24h league tournaments (UGS Cloud Code), nicknames, item stars | on develop (phase 6 via #652) | XL (6 phases) |
 | `tasks/feature-localization.md` — player-facing text (`Loc.Ui`), language picker, Spanish, translations (f7) | done 2026-12-03 (f7, #705 #712); other languages in March | L (four PRs) |
 | `tasks/feature-economy-crystals.md` — server-held Crystals (Cloud Code + Cloud Save balance, checked grants, Google Play receipt checks) behind `economy.enabled` | code complete (PRs #612-#617), rollout pending (settings item + flag) | XL (6 PRs) |
 | `tasks/feature-chem-cycles.md` — Chemistry cycles (water, methane, nitrogen, methanol, photosynthesis) + Storage building (Chemistry only, #783), loop pay 1.5x wage | on develop; later cycles not yet played | XL (5 PRs) |
-| `tasks/feature-chem-acids-bases.md` — uses for the mined salts: Lime Cycle (quicklime), acid + base -> salt recipes, bone mineral in Path to Biology stage 3; `ChemFormula` parentheses | built 2026-12-08 (`feat/chem-lime-cycle`); play check pending | M (1-2 PRs) |
-| `tasks/feature-sign-in-with-apple.md` — Sign in with Apple on iOS (#564): link/switch like Google, Settings button, Cloud Code token revocation on account deletion | on develop (#731); device check pending | M (2 PRs) |
+| `tasks/feature-chem-acids-bases.md` — uses for the mined salts: Lime Cycle (quicklime), acid + base -> salt recipes, bone mineral (no longer in Path to Biology stage 3); `ChemFormula` parentheses | on develop (#885, 2026-12-09) | M (1-2 PRs) |
+| `tasks/feature-sign-in-with-apple.md` — Sign in with Apple on iOS (#564): link/switch like Google, Settings button, Cloud Code token revocation on account deletion | on develop (#731); device check passed 2026-11-29 | M (2 PRs) |
 | `tasks/feature-account-deletion.md` — Settings "Delete account" (store requirement) + Cloud Code `DeleteMyData` | on develop (#731); device check pending | M |
-| `tasks/feature-redeem-codes.md` — Settings > Redeem Code (#569): server-checked codes, once per account on every device, sign-in required, `scripts/redeem_codes.py` | built 2026-12-06 on feat/569-redeem-codes; module deploy + device check pending | S-M |
+| `tasks/feature-research-tree-icons.md` — research tree as same-size picture tiles + details card under the tree (p15), `ResearchIcons` picture rule, research `icon` field | on release/0.8 (#963), new art included; phone look pending | M (1 wk) |
+| `tasks/feature-redeem-codes.md` — Settings > Redeem Code (#569): server-checked codes, once per account on every device, sign-in required, `scripts/redeem_codes.py` | on develop (#760); production module deploy pending | S-M |
 
 ### Done (`tasks/archive/`)
 

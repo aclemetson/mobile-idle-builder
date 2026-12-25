@@ -47,6 +47,7 @@ namespace MobileIdleBuilder
         {
             if (Instance != this) return;
             if (ECSLoadBridge.Instance == null || !ECSLoadBridge.Instance.IsLoaded) return;
+            if (!ClockGuard.IsSettled) return;   // resume: wait for server time
             TickQueue(GameClock.UtcNow);
         }
 
