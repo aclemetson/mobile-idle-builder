@@ -59,11 +59,13 @@ def fmt_obj(o, ind=4, ascii_=True):
 class GameData:
     def __init__(self, path=PATH):
         self.path = path
-        self.text = open(path, encoding="utf-8").read()
+        with open(path, encoding="utf-8") as f:
+            self.text = f.read()
 
     def save(self):
         json.loads(self.text)  # must still parse
-        open(self.path, "w", encoding="utf-8", newline="\n").write(self.text)
+        with open(self.path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(self.text)
 
     def _section(self, name):
         key = f'\n  "{name}": ['

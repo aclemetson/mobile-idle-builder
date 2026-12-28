@@ -1,0 +1,155 @@
+name: Apply Pacing Review
+
+# Started by the admin site's Pacing review page (#768, clemteksoftworks-site src/adminreview.js) when the owner
+# approves suggested numbers. Writes them as a data pack for the build players run (scripts/pacing_review.py), opens
+# a draft PR into the branch picked on the page, and runs Publish Game Data to qa from that branch. Production is
+# never touched here: it needs its own Publish Game Data run and approval (docs/runbooks/live-ops-data.md).
+# GitHub starts a manual workflow only once this file is on main.
+
+on:
+  workflow_dispatch:
+    inputs:
+      review:
+        description: Review id from the site (environment:week start)
+        type: string
+        required: true
+      base_tag:
+        description: Release tag of the build players run (build/android/0.8.69)
+        type: string
+        required: true
+      into:
+        description: Branch the draft PR goes into (integration/... or release/...)
+        type: string
+        required: true
+      changes:
+        description: 'JSON list of pack changes: [{"s":"research","id":"fusion_i","p":"cost_base_currency","v":30000}]'
+        type: string
+        required: true
+      title:
+        description: Update card title
+        type: string
+        default: ''
+      message:
+        description: Update card message
+        type: string
+        default: ''
+      announce:
+        description: Show the update card
+        type: boolean
+        default: true
+
+concurrency:
+  group: apply-pacing-review
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  apply:
+    name: Pack, draft PR, publish to qa
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      REVIEW: ${{ inputs.review }}
+      BASE_TAG: ${{ inputs.base_tag }}
+      INTO: ${{ inputs.into }}
+      CHANGES: ${{ inputs.changes }}
+      TITLE: ${{ inputs.title }}
+      MESSAGE: ${{ inputs.message }}
+      ANNOUNCE: ${{ inputs.announce }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check the inputs
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          [[ "$REVIEW" =~ ^(development|qa|production):[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || fail "review must be environment:YYYY-MM-DD"
+          [[ "$BASE_TAG" =~ ^build/(android|ios)/[0-9]+(\.[0-9]+){1,3}$ ]] || fail "base_tag must be a release tag like build/android/0.8.69"
+          [[ "$INTO" =~ ^(integration|release)/[A-Za-z0-9._-]{1,80}$ ]] || fail "into must be an integration/ or release/ branch"
+          [[ ${#CHANGES} -le 20000 ]] || fail "changes is too long"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.into }}
+          fetch-depth: 0
+
+      - name: Branch
+        id: branch
+        run: |
+          git rev-parse -q --verify "refs/tags/$BASE_TAG" >/dev/null || { echo "::error::tag $BASE_TAG not found"; exit 1; }
+          name="review/${REVIEW//:/-}-$GITHUB_RUN_ID"
+          git switch -c "$name"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+      - name: Write the numbers and the pack
+        id: apply
+        run: |
+          extra=()
+          [ "$ANNOUNCE" = "true" ] || extra+=(--no-announce)
+          python3 scripts/pacing_review.py apply --base-tag "$BASE_TAG" --changes "$CHANGES" --review "$REVIEW" \
+            --title "$TITLE" --message "$MESSAGE" --summary "$RUNNER_TEMP/summary.md" "${extra[@]}" | tee "$RUNNER_TEMP/apply.log"
+          pack=$(sed -n 's/^PACK=//p' "$RUNNER_TEMP/apply.log")
+          [ -n "$pack" ] || { echo "::error::no pack written"; exit 1; }
+          echo "pack=$pack" >> "$GITHUB_OUTPUT"
+
+      - name: Check it like Publish Game Data does
+        env:
+          PACK: ${{ steps.apply.outputs.pack }}
+        run: |
+          python3 -m unittest scripts/test_gamedata_pack.py scripts/test_pacing_review.py
+          python3 scripts/gamedata_publish.py validate
+          python3 scripts/gamedata_pack.py validate "live-ops/packs/$PACK" --base "$BASE_TAG"
+
+      - name: Prestige plan before and after
+        env:
+          PACK: ${{ steps.apply.outputs.pack }}
+        run: |
+          pip install --quiet openpyxl
+          cp Assets/Data/game_data.json "$RUNNER_TEMP/branch.json"
+          git show "$BASE_TAG:Assets/Data/game_data.json" > "$RUNNER_TEMP/base.json"
+          python3 scripts/gamedata_pack.py apply "live-ops/packs/$PACK" --base-file "$RUNNER_TEMP/base.json" --out "$RUNNER_TEMP/after.json"
+          cp "$RUNNER_TEMP/base.json" Assets/Data/game_data.json
+          python3 scripts/prestige_plan.py --report > "$RUNNER_TEMP/before.txt"
+          cp "$RUNNER_TEMP/after.json" Assets/Data/game_data.json
+          python3 scripts/prestige_plan.py --report > "$RUNNER_TEMP/after.txt"
+          cp "$RUNNER_TEMP/branch.json" Assets/Data/game_data.json
+          {
+            echo; echo "### Prestige plan, the build's data then with the pack"
+            echo "<details><summary>Before</summary>"; echo; echo '```'; cat "$RUNNER_TEMP/before.txt"; echo '```'; echo "</details>"
+            echo; echo "After:"; echo '```'; cat "$RUNNER_TEMP/after.txt"; echo '```'
+          } >> "$RUNNER_TEMP/summary.md"
+          cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit and push
+        env:
+          BRANCH: ${{ steps.branch.outputs.name }}
+          PACK: ${{ steps.apply.outputs.pack }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Assets/Data/game_data.json live-ops/gamedata.json "live-ops/packs/$PACK"
+          git commit -m "balance: pacing review $REVIEW ($PACK)"
+          git push origin "HEAD:refs/heads/$BRANCH"
+
+      - name: Draft PR
+        id: pr
+        env:
+          BRANCH: ${{ steps.branch.outputs.name }}
+        run: |
+          count=$(python3 -c 'import json,os; print(len(json.loads(os.environ["CHANGES"])))')
+          url=$(gh pr create --draft --base "$INTO" --head "$BRANCH" \
+            --title "Pacing review $REVIEW: $count number(s)" --body-file "$RUNNER_TEMP/summary.md")
+          gh pr edit "$url" --add-label game-config || true
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Draft PR: $url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish Game Data to qa
+        env:
+          BRANCH: ${{ steps.branch.outputs.name }}
+          PACK: ${{ steps.apply.outputs.pack }}
+        run: |
+          gh workflow run publish-gamedata.yml --ref "$BRANCH" -f environment=qa -f pack="$PACK" \
+            -f announce="$ANNOUNCE" -f dry_run=false
+          echo "Started Publish Game Data to qa from $BRANCH with $PACK (approve it in GitHub if the qa environment asks)." >> "$GITHUB_STEP_SUMMARY"
