@@ -245,6 +245,60 @@ namespace MobileIdleBuilder
             _previewBelt = SpawnBeltTrack(x, y, dir, dir, null, gridRenderer.CellSize);
         }
 
+        private readonly List<GameObject> _pathPreview = new();
+
+        /// <summary>
+        /// Draws a traced route as real belt pieces, turning at its corners, over the route tint until ✓ or
+        /// cancel (owner 2026-12-28). Cells <paramref name="skip"/> returns true for (belts already there) keep
+        /// their own look. Call <see cref="ClearPathPreview"/> to remove.
+        /// </summary>
+        public void ShowPathPreview(IReadOnlyList<Vector2Int> path, System.Func<Vector2Int, bool> skip)
+        {
+            ClearPathPreview();
+            if (path == null || gridRenderer == null) return;
+            float cs = gridRenderer.CellSize;
+            foreach (var (cell, entry, exit) in PreviewPieces(path))
+            {
+                if (skip != null && skip(cell)) continue;
+                _pathPreview.Add(SpawnBeltTrack(cell.x, cell.y, entry, exit, null, cs));
+            }
+        }
+
+        /// <summary>Removes the route preview, if any.</summary>
+        public void ClearPathPreview()
+        {
+            foreach (var go in _pathPreview) DestroyBelt(go);
+            _pathPreview.Clear();
+        }
+
+        /// <summary>Number of belt pieces in the route preview (tests).</summary>
+        internal int PathPreviewCount => _pathPreview.Count;
+
+        /// <summary>
+        /// Each route cell with the way items enter and leave it: the step from the cell before and the step to
+        /// the cell after (the ends go straight). A route shorter than two cells has no pieces; a repeated cell
+        /// is drawn once.
+        /// </summary>
+        internal static List<(Vector2Int cell, int entry, int exit)> PreviewPieces(IReadOnlyList<Vector2Int> path)
+        {
+            var pieces = new List<(Vector2Int, int, int)>();
+            if (path == null) return pieces;
+            var cells = new List<Vector2Int>(path.Count);
+            foreach (var c in path)
+                if (cells.Count == 0 || cells[^1] != c) cells.Add(c);
+            if (cells.Count < 2) return pieces;
+            for (int i = 0; i < cells.Count; i++)
+            {
+                int exit  = i + 1 < cells.Count ? Step(cells[i], cells[i + 1]) : Step(cells[i - 1], cells[i]);
+                int entry = i > 0               ? Step(cells[i - 1], cells[i]) : exit;
+                pieces.Add((cells[i], entry, exit));
+            }
+            return pieces;
+
+            static int Step(Vector2Int a, Vector2Int b) =>
+                ConveyorTopology.DirBetween(new int2(a.x, a.y), new int2(b.x, b.y));
+        }
+
         /// <summary>Removes the single-cell placement preview, if any.</summary>
         public void ClearSinglePreview()
         {

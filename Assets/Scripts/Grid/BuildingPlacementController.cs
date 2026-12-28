@@ -262,6 +262,28 @@ namespace MobileIdleBuilder
         /// <summary>World-space centre of the candidate footprint (for anchoring the confirm popup).</summary>
         public Vector3 CandidateWorldPosition { get; private set; }
 
+        /// <summary>
+        /// Where the ✓/✕ popup floats from: over the top of the ghost model, so the popup never hides the building
+        /// the player is about to place; the footprint centre when there is no model (fields).
+        /// </summary>
+        public Vector3 CandidatePopupAnchor
+        {
+            get
+            {
+                var p = CandidateWorldPosition;
+                if (_ghostModel == null) return p;
+                bool any = false;
+                float top = 0f;
+                foreach (var r in _ghostModel.GetComponentsInChildren<Renderer>())
+                {
+                    if (!r.enabled) continue;
+                    top = any ? Mathf.Max(top, r.bounds.max.y) : r.bounds.max.y;
+                    any = true;
+                }
+                return any ? new Vector3(p.x, Mathf.Max(p.y, top), p.z) : p;
+            }
+        }
+
         /// <summary>True when the current candidate cell is a legal placement.</summary>
         public bool CandidateValid => _hasCandidate && IsCellValidForPending(_candidateCell.x, _candidateCell.y);
 
@@ -281,6 +303,11 @@ namespace MobileIdleBuilder
 
         // Port-layout ghost arrows
         private readonly List<GameObject> _ghostPortArrows = new();
+
+        // The building's own model, see-through, standing on the ghost until ✓ (owner 2026-12-28)
+        private GameObject _ghostModel;
+        private string     _ghostModelKey;
+        private Vector2Int _ghostModelCell;
 
         // Circular influence-radius preview for power buildings (built in code, no scene wiring).
         private PlacementRadiusIndicator _radiusIndicator;
@@ -890,6 +917,7 @@ namespace MobileIdleBuilder
             var  fp    = GetEffectiveFootprint();
             bool valid = IsCellValidForPending(cell.x, cell.y);
             bool powerGhostDrawn = false;
+            bool powered = true;
             gridRenderer.ClearBlockingBelts();
 
             // Preview the power radius for power buildings: a circular ring on the ground plus lighting up
@@ -917,8 +945,8 @@ namespace MobileIdleBuilder
                 HideRadiusPreview();
                 var nodes = GetPlacementPowerNodes();
                 gridRenderer.ShowPowerCoverage(nodes);
-                gridRenderer.ShowGhost(cell.x, cell.y, fp.x, fp.y, valid,
-                    PlacementPower.IsFootprintPowered(nodes, cell.x, cell.y, fp.x, fp.y));
+                powered = PlacementPower.IsFootprintPowered(nodes, cell.x, cell.y, fp.x, fp.y);
+                gridRenderer.ShowGhost(cell.x, cell.y, fp.x, fp.y, valid, powered);
                 powerGhostDrawn = true;
             }
             else
@@ -930,6 +958,7 @@ namespace MobileIdleBuilder
                 gridRenderer.ShowGhost(cell.x, cell.y, fp.x, fp.y, valid);
             // The belts this placement would remove show red inside the ghost (an invalid ghost is all red already).
             if (valid) gridRenderer.SetBlockingBelts(ReplacedBeltCells(cell.x, cell.y));
+            ShowGhostModel(cell, fp, valid, powered);
             _lastGhostCell = cell;
 
             if (HasPortLayout)
@@ -1405,6 +1434,65 @@ namespace MobileIdleBuilder
         {
             gridRenderer.ClearBlockingBelts();
             gridRenderer.HideGhost();
+            HideGhostModel();
+        }
+
+        /// <summary>
+        /// Stands the building's own model, see-through, on the ghost: cyan where it can go, red where it
+        /// can't, amber outside power. Rebuilt when the building, its turned footprint or (for a harvester,
+        /// which takes its field's colour) the cell changes; otherwise it just slides to the new cell.
+        /// Fields have no model: they keep the tile tint.
+        /// </summary>
+        private void ShowGhostModel(Vector2Int cell, Vector2Int fp, bool valid, bool powered)
+        {
+            var b = _pending.building;
+            if (b == null || _pendingField != null || IsMovingField || buildingVisualizer == null
+                || !gridRenderer.IsInBounds(cell.x, cell.y))
+            {
+                HideGhostModel();
+                return;
+            }
+
+            int    springOut = GhostSpringOutDir(b);
+            bool   harvester = b.placementRule == PlacementRule.MustBeOnField;
+            string key       = $"{b.id}|{fp.x}x{fp.y}|{springOut}";
+            bool   rebuild   = _ghostModel == null || key != _ghostModelKey || (harvester && cell != _ghostModelCell);
+            if (rebuild)
+            {
+                HideGhostModel();
+                _ghostModel    = buildingVisualizer.BuildGhostModel(b, cell.x, cell.y, fp.x, fp.y, springOut);
+                _ghostModelKey = key;
+            }
+            else if (cell != _ghostModelCell)
+            {
+                float cs = gridRenderer.CellSize;
+                _ghostModel.transform.localPosition += new Vector3(
+                    (cell.x - _ghostModelCell.x) * cs, 0f, (cell.y - _ghostModelCell.y) * cs);
+            }
+            _ghostModelCell = cell;
+
+            if (_ghostModel != null && _ghostModel.TryGetComponent<PlacementGhostTint>(out var tint))
+                tint.SetColor(PlacementGhostTint.ColorFor(valid, powered));
+        }
+
+        /// <summary>A Spring's water leaves by its output port, turned the way the ghost is turned.</summary>
+        private int GhostSpringOutDir(BuildingSO b)
+        {
+            if (b.structureKind != BuildingStructureKind.Spring || b.ports == null) return (int)OutputDirection.South;
+            foreach (var port in b.ports)
+                if (port.portType == PortType.Output)
+                {
+                    var (_, dir) = PortUtils.TransformPort(port, GetBaseFootprint(), _flipped, _rotation);
+                    return (int)dir;
+                }
+            return (int)OutputDirection.South;
+        }
+
+        private void HideGhostModel()
+        {
+            if (_ghostModel != null) Destroy(_ghostModel);
+            _ghostModel    = null;
+            _ghostModelKey = null;
         }
 
         /// <summary>
