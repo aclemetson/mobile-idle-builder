@@ -281,7 +281,7 @@ namespace MobileIdleBuilder
             var cam   = Camera.main;
             if (panel == null || cam == null) return;
 
-            Vector2 panelPoint = RuntimePanelUtils.CameraTransformWorldToPanel(panel, _placement.CandidateWorldPosition, cam);
+            Vector2 panelPoint = RuntimePanelUtils.CameraTransformWorldToPanel(panel, _placement.CandidatePopupAnchor, cam);
 
             float w = _confirmPopup.resolvedStyle.width;
             float h = _confirmPopup.resolvedStyle.height;
