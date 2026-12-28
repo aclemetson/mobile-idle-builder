@@ -22,8 +22,8 @@ Element names in `code` are the `GameHUD.uxml` names for `playtest_input tap_ele
 |---|---|
 | Collect from a field | `playtest_input collect target=<field id> count=N`. Each tile has a cooldown (`grid.fields[].cooldownLeft`) |
 | Quark field | Gives Up and Down Quarks in equal amounts |
-| Lepton field | Gives Electrons |
-| Buy a new field | Build menu, after Field Synthesis. A quark pair costs 300e, then 3,000e, then 30,000e (x10 each); a lepton field costs 200e, then 2,000e |
+| Electron field | Gives Electrons |
+| Buy a new field | Build menu, after Field Synthesis. A quark pair costs 300e, then 3,000e, then 30,000e (x10 each); an electron field costs 200e, then 2,000e |
 
 A tap on a blocked target shows a message ("Collect electrons first!"). That message tells you what
 the step wants.
