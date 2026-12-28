@@ -132,6 +132,11 @@ Every event, Unity's and the studio-only ones, also goes to `POST https://clemte
   `StudioSinkTests.TheSiteKnowsEveryEventTheGameSends` fails when they drift: update both), parameter names
   `[a-z0-9_]`, strings cut at 200 chars, 256 KB and 500 events per batch, 30 batches a minute per player.
 - **Storage:** one row per batch, events gzip-compressed (`events` BLOB); 180 days, then the daily clean-up deletes it.
+- **Pacing review (#768):** the pacing events of each batch (`prestige_completed`, `research_completed`,
+  `research_started`, `wall_reached`, `world_unlocked`, `building_placed`, `tutorial_step`, `dev_console_used`, only
+  the fields the review reads) also go to `pacing_events` as plain JSON, deleted with the rest. The weekly review on
+  the admin site's Pacing tab reads them (`docs/runbooks/live-ops-data.md`, "Weekly review"). Renaming one of those
+  params or events breaks the review: update `PACING_PARAMS` / `PACING_EVENTS` in the site's `src/telemetry.js` too.
 - **Deleting:** in-game account deletion calls `DELETE /api/telemetry` (`StudioSink.DeleteRemoteAsync`, after
   `DeleteMyData`), and `SaveWipe` deletes the local queue. A 404 counts as nothing stored.
 - `analytics status` adds a "Studio store:" line (queued, sent, failed tries, dropped, last answer).
