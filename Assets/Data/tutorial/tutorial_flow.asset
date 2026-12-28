@@ -316,7 +316,7 @@ MonoBehaviour:
     crewSites: 0
     rewardItems: []
   - id: place_first_building
-    hintText: Place a Harvester on the lepton field to begin collecting electrons
+    hintText: Place a Harvester on the electron field to begin collecting electrons
       automatically.
     advanceCondition:
       type: 5

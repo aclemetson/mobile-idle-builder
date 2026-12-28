@@ -15,7 +15,7 @@ MonoBehaviour:
   lines:
   - speakerName: The Architect
     text: Hydrogen synthesis is unlocked. To build a hydrogen atom you need a proton
-      and one electron from the Lepton Field.
+      and one electron from the Electron Field.
     portrait: {fileID: 0}
     pauseGame: 1
     highlightTarget: 

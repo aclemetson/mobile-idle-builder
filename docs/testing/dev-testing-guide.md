@@ -370,7 +370,7 @@ Steps in this range have no research gates. Entropy stays at 250. No research un
 
 - [ ] `tutorial skip place_first_building`
   - Expected: `Skipped to 'place_first_building' [30]. Entropy: 112e. 3 research node(s) unlocked.`
-  - In-game: Hint bar shows **"Place a Harvester on the quark or lepton field to begin automatic collection."**
+  - In-game: Hint bar shows **"Place a Harvester on the quark or electron field to begin automatic collection."**
   - Entropy: **112** (enough to afford the 100e Harvester)
   - Research panel: All 3 tutorial research nodes purchased ✓
   - Build menu: **Harvester is available** to place

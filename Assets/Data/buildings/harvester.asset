@@ -127,10 +127,10 @@ MonoBehaviour:
   specialUpgrade: {fileID: 0}
   requiredResearch: {fileID: 11400000, guid: e35f80e6c63af0c43b4ce435245bc517, type: 2}
   availableFromStart: 0
-  tutorialNote: First building the player can place. Goes on the quark or lepton
+  tutorialNote: First building the player can place. Goes on the quark or electron
     field. Unlocked by Automation I research.
   collectsDecayParticles: 0
   decayCollectionRate: 0
   codexEntry: Extracts fundamental particles from quantum fields. Place on a field
     to begin harvesting. Positive fields yield Up Quarks, negative fields yield Down
-    Quarks, lepton fields yield Electrons.
+    Quarks, electron fields yield Electrons.
